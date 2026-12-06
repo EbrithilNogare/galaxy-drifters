@@ -6,7 +6,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "observability": { "enabled": true },
-  "vars": { "VERSION": "dev", "COMMIT": "dev" },
+  "vars": { "VERSION": "dev", "COMMIT": "dev", "ALLOWED_ORIGINS": "http://localhost:8765,http://127.0.0.1:8765" },
   "d1_databases": [
     {
       "binding": "DB",
