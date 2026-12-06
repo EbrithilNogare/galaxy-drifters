@@ -184,3 +184,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-06 — CLOUDFLARE_ACCOUNT_ID is on GitHub too. The local .env holds CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and NEW_RELIC_PUBLIC_KEY, and .env.example mirrors it; other names are added when they are needed. — User.
 - 2026-12-06 — One Cloudflare token for the whole account (Workers Editor and Workers Admin), the same on GitHub and on the user's computer. — User. Risk noted: anything run locally could change production without a commit.
 - 2026-12-06 — Server set up before the design is finished, at the user's request: a Cloudflare Worker (galaxy-drifters, /health only) with a D1 database (EEUR), deployed only by .github/workflows/deploy.yml with a live health check. Login and saves come later. — User.
+- 2026-12-06 — The GitHub secrets are CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and NEW_RELIC_PUBLIC_KEY, the same names as the local .env (replaces CLOUDFLARE_PRIVATE_KEY). — User.

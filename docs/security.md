@@ -22,7 +22,7 @@ Security comes first, even before speed of development.
 ## Where secrets live
 | Secret | Lives in | Read by |
 |---|---|---|
-| Cloudflare deploy token `CLOUDFLARE_PRIVATE_KEY`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
+| Cloudflare deploy token `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
 | Pepper, Google and GitHub sign-in secrets, email key, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
 | New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the build | The game |
 | Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `npm run dev`: Vite (only `VITE_…` and `NEW_RELIC_PUBLIC_KEY`) and `wrangler dev` |

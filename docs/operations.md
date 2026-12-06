@@ -19,8 +19,7 @@ until midnight UTC and the game keeps playing and saving on the device.
 3. `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
 4. Smoke test on production: `/health`, sign in with the test account, save, load, then the CPU check. A failure is a red run on GitHub.
 
-GitHub keeps `CLOUDFLARE_PRIVATE_KEY` (the token; the deploy hands it to Wrangler as `CLOUDFLARE_API_TOKEN`) and `CLOUDFLARE_ACCOUNT_ID`.
-Locally the root `.env` uses Wrangler's own names, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, so `wrangler` finds them without flags.
+GitHub keeps `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as Actions secrets, with the same names as the local `.env`, which are the names Wrangler reads.
 The token needs only: Workers Scripts edit, D1 edit, Account Analytics read (for the CPU check). The Worker keeps its own secrets, set by the deploy.
 
 
