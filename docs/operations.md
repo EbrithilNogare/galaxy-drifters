@@ -8,6 +8,10 @@ fetch does not count). Nothing slow runs on the server: no slow hashing (that is
 - Production is the truth: Cloudflare records the CPU time of every request. After each deploy the smoke test calls every endpoint 50 times,
   then reads the 99th percentile from Cloudflare's analytics API (`workersInvocationsAdaptive`, `cpuTimeP99`). Over 5 ms → the deploy run turns red.
   A daily run does the same for the last 24 hours.
+- **Measured** (sign-in prototype on the live Worker, 2026-12-06, then removed): CPU per request at most 2 ms for every endpoint (register, start,
+  sign-in, who am I, health); analytics over 148 requests: median 0.78 ms, 99th percentile 3.65 ms, no errors. Time inside the Worker: about 30 ms,
+  sign-in 90 ms (database round trips, not CPU). The device hash (PBKDF2, 600 000 rounds) took 70 ms on a desktop browser; a phone is still to measure.
+  `wrangler tail --format json` gives `cpuTime` per request; the analytics query works with the current token.
 
 **Free for up to 100 players a day** (each about 40 requests, 15 saves): about 4 000 of 100 000 requests, 1 500 of 100 000 database writes,
 a few MB of 5 GB storage, about 4 000 of 200 000 log lines. GitHub Pages and Actions are free for a public repository. Over a limit, requests fail
