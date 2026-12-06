@@ -194,3 +194,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-07 — The game never suggests making an account; it is only under the Account icon. — User.
 - 2026-12-07 — Sessions commit and push straight to main; no feature branches or pull requests. — User.
 - 2026-12-07 — No title screen: the player is in the game at once. Until the core pictures load, an HTML loader covers the game (see-through or not, decided with its design). — User.
+- 2026-12-07 — Board tasks get a kind (type), priority 1–3, size S/M/L and blockedBy; the AI takes the ready task with nothing blocking it, by priority, then milestone. The board has a Plan view along the roadmap and a Your turn strip (questions, things to try). Answers to the user: ⚒️ done, 👀 to do, ❔ question. Glossary moved to docs/glossary.md. — User; fields and the next-task rule are AI's.

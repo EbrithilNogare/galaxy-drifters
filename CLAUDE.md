@@ -21,7 +21,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 ## Answering the user
 Think as long as needed, but the final answer is short:
 - Each thing done: one bullet, at most one sentence, starting with ⚒️.
-- Each thing the user should do or decide: one bullet starting with 👀.
+- Each thing the user should do: one bullet starting with 👀. Each question: one bullet starting with ❔.
 - No other prose unless asked. The user adds more rules here over time.
 
 ## Where knowledge lives
@@ -31,6 +31,7 @@ Each fact has one home. Link to it, never copy it.
 | Kind of knowledge | Home |
 |---|---|
 | Tasks, ideas, questions for the user, known problems | The board |
+| Words of the game (tile, module, zone…) | `docs/glossary.md` |
 | When something is good enough | `docs/quality.md` |
 | Numbers and lists: modules, ships, loot, zones, roadmap, open questions | `design/gdd-data.js` |
 | How a mechanic works | `docs/design/*.md` |
@@ -80,16 +81,3 @@ Each fact has one home. Link to it, never copy it.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.
 - No React. UI is plain DOM + CSS (see `docs/architecture.md`).
 - Every gameplay mechanic is a **feature plugin** that can be removed without breaking the core. New content is data, not code (`docs/architecture.md` → How to add things).
-
-## Glossary
-
-- **Tile** — 1 grid cell = 16×16 art pixels.
-- **Module** — a part you own and fit (shield, generator, laser…). Levels M1–M4; Shield, Generator and Cargo grow from 1×1 to 2×2.
-- **Ship class** — Nano, Micro, Mili, Mid/Big/Max variants. **Look** — how it looks outside.
-- **Setup** — the modules fitted to one ship class. Kept even when the ship is lost.
-- **Coins** — the currency.
-- **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun).
-- **Station** — at a planet, named after it, built by whoever owns the system (human ones are round and white). Has a safe zone; the last one you docked at is the respawn point. At most one per star system.
-- **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches.
-- **Fuel cell** — one edge jump to the next star system.
-- **Sunlighters** — the oldest civilization. Never met; known only by what they left.

@@ -1,0 +1,14 @@
+# Glossary
+
+Words used across the project.
+
+- **Tile** — 1 grid cell = 16×16 art pixels.
+- **Module** — a part you own and fit (shield, generator, laser…). Levels M1–M4; Shield, Generator and Cargo grow from 1×1 to 2×2.
+- **Ship class** — Nano, Micro, Mili, Mid/Big/Max variants. **Look** — how it looks outside.
+- **Setup** — the modules fitted to one ship class. Kept even when the ship is lost.
+- **Coins** — the currency.
+- **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun).
+- **Station** — at a planet, named after it, built by whoever owns the system (human ones are round and white). Has a safe zone; the last one you docked at is the respawn point. At most one per star system.
+- **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches.
+- **Fuel cell** — one edge jump to the next star system.
+- **Sunlighters** — the oldest civilization. Never met; known only by what they left.
