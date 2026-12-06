@@ -50,6 +50,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
 | `src/` | Game code (empty until M1) |
+| GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public, all rights reserved: `LICENSE`). The Check action runs `tools/check.js` on every push |
 
 ## Rules
 
