@@ -67,11 +67,18 @@ The game never needs the server to run: without a connection, or with the `cloud
 | In `server/` | Holds |
 |---|---|
 | `src/` | The Worker, TypeScript. Plain `fetch` handler, no framework |
-| `migrations/0001_init.sql`… | Database changes, numbered, never edited after they ran |
+| `migrations/0001_accounts.sql`… | **The source of truth for the database.** Hand-written SQL, numbered, a comment beside every column. Never edited after they ran |
+| `src/db/schema.sql` | Generated: the whole current schema in one file, comments kept. Read this to know the database; never edit it |
+| `src/db/types.ts` | Generated: one type per table (`UserRow`…), used as `.first<UserRow>()` |
 | `wrangler.jsonc` | Names the Worker, binds the D1 database, logs, the allowed game address. Secrets are never in it |
 | `test/` | Vitest in the Workers runtime (`@cloudflare/vitest-pool-workers`), against a local database |
 
-**Tables:** `users` (id, nickname unique ignoring case, email unique, email checked yes/no, client salt, server salt, password check value or empty, Google id or empty, created),
+**Database as code, no ORM.** A small tool of ours (tools/db.js, about 80 lines, no dependencies) applies every migration to an empty
+in-memory database with Node's built-in `node:sqlite`, then writes `schema.sql` and `types.ts`. The check fails when either is out of date or when a
+migration that already ran was changed. Queries are plain D1: `prepare('… WHERE email = ?').bind(email)`; the guard blocks SQL built from text.
+The live database changes only through `wrangler d1 migrations apply --remote` in the deploy.
+
+**Tables (plan; once built, `schema.sql` replaces this list):** `users` (id, nickname unique ignoring case, email unique, email checked yes/no, client salt, server salt, password check value or empty, Google id or empty, created),
 `sessions` (SHA-256 of the token, user, expires), `saves` (user, save, save version, revision, updated), `codes` (hash of an email or reset code, user, kind, tries, expires),
 `tries` (account or network address, failed tries, until).
 

@@ -1,6 +1,38 @@
 # §ops — Running the game: deploy, budget, logs, AI access
 
-How the code is built: `docs/architecture.md`. Secrets and sign-in: `docs/security.md`.
+How the code is built: `docs/architecture.md`. Secrets and sign-in: `docs/security.md`. Below "Live now" and "Runbook" is the plan.
+
+## Live now (2026-12-06)
+| Part | State |
+|---|---|
+| Repository | https://github.com/EbrithilNogare/galaxy-drifters, public, CC BY-NC-ND 4.0, commits straight to `main`, tag `v0.1` on the first commit |
+| Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Only `GET /health` → `{"ok","version","commit"}` |
+| Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations |
+| Worker secrets | None (the prototype's `PEPPER` was deleted) |
+| GitHub Actions | `check.yml` on every push (check, guard over all history). `deploy.yml` on pushes to `main` that touch `server/`, `package*.json` or itself |
+| GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY` |
+| Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later (`docs/decisions.md`) |
+| Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
+| Not set up yet | GitHub Pages, the game (`frontend/`, `shared/`), New Relic sending (keys only), email sender and domain, accounts and saves |
+
+`deploy.yml` today: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations
+(skipped while `server/migrations/` is empty) → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version.
+A failed deploy writes its first error line as a public annotation.
+
+## Runbook for Claude
+- **Load `.env` in bash** (it has Windows line endings; never print values):
+  `while IFS='=' read -r k v; do case "$k" in ''|\#*) continue;; esac; export "$k=${v%$'\r'}"; done < .env`
+- **Run locally:** `.claude/launch.json` → `server` (Wrangler dev on 8787, local D1 in `server/.wrangler/`) and `design-doc` (127.0.0.1:8765).
+  Local secrets go in `server/.dev.vars` (ignored). Local tables: `npx wrangler d1 migrations apply DB --local` in `server/`.
+- **Live:** `curl https://galaxy-drifters.d-3fa.workers.dev/health`. Per-request CPU and wall time: `npx wrangler tail --format json` (fields `cpuTime`, `wallTime`).
+  CPU percentiles: GraphQL `https://api.cloudflare.com/client/v4/graphql`, `workersInvocationsAdaptive` filtered by `scriptName`, `quantiles { cpuTimeP50 cpuTimeP99 }` in µs.
+  Database: `npx wrangler d1 execute DB --remote --command "…"` (read-only queries; changes only through migrations and the deploy).
+- **GitHub runs without signing in** (public repository): `api.github.com/repos/EbrithilNogare/galaxy-drifters/actions/runs?head_sha=…`, then `…/runs/<id>/jobs`
+  for the failed step and `…/check-runs/<job id>/annotations` for its error. Full logs need a signed-in user.
+- **Secrets:** `… | npx wrangler secret put NAME` with the value piped from a generator, never typed or shown; `wrangler secret list` to check.
+- **Traps we hit:** a literal carriage return inside a workflow makes GitHub reject the file (escape it as `\r`); `wrangler d1 create` needs D1 permission
+  on the token; GitHub secrets must be under Actions (the workflow reads secrets or variables); Python's `http.server` serves every network
+  unless `--bind 127.0.0.1`; `wrangler d1 create` answers "no" to its own question in a script, so the id goes into `wrangler.jsonc` by hand.
 
 **CPU budget: every request under 10 ms, aim for 2 ms.** The free plan stops a request after 10 ms of processor time (waiting for the database or a
 fetch does not count). Nothing slow runs on the server: no slow hashing (that is on the device), no save parsing, small JSON only.
@@ -17,14 +49,14 @@ fetch does not count). Nothing slow runs on the server: no slow hashing (that is
 a few MB of 5 GB storage, about 4 000 of 200 000 log lines. GitHub Pages and Actions are free for a public repository. Over a limit, requests fail
 until midnight UTC and the game keeps playing and saving on the device.
 
-**Deploy (GitHub Actions, on every push to `main`)**
+**Deploy, planned in full** (what runs today: "Live now" above)
 1. `node tools/check.js`, the security guard, game tests, server tests.
 2. Build the game with Vite; check that the build has no `window.gd` and no secret; publish it to GitHub Pages.
 3. `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
 4. Smoke test on production: `/health`, sign in with the test account, save, load, then the CPU check. A failure is a red run on GitHub.
 
 GitHub keeps `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as Actions secrets, with the same names as the local `.env`, which are the names Wrangler reads.
-The token needs only: Workers Scripts edit, D1 edit, Account Analytics read (for the CPU check). The Worker keeps its own secrets, set by the deploy.
+The token should need only: Workers Scripts edit, D1 edit, Account Analytics read (for the CPU check). The Worker keeps its own secrets, set by the deploy.
 
 
 ## Versions
