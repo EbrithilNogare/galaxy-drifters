@@ -19,10 +19,10 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 - Check numbers with a script, not by reasoning.
 
 ## Answering the user
-Think as long as needed, but the final answer is short:
-- Each thing done: one bullet, at most one sentence, starting with ⚒️.
-- Each thing the user should do: one bullet starting with 👀. Each question: one bullet starting with ❔.
-- No other prose unless asked. The user adds more rules here over time.
+Think as long as needed, but answer briefly:
+- At most one short paragraph of talk first (optional).
+- Then the list, nothing after it: ⚒️ each thing done, 👀 each thing the user should do, ❔ each question. One sentence each.
+- The user adds more rules here over time.
 
 ## Where knowledge lives
 
