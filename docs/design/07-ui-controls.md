@@ -32,6 +32,7 @@ Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts an
 
 ## Starting the game
 Play first: the game starts at once and saves on the device. Signing in only copies the save to the server for other devices (the `cloud-save` feature).
+The game never asks you to make an account; you find it under the Account icon.
 Sign-in offers Sign in, New account and Google side by side, never "type your name and we will see": nobody may learn which accounts exist (`docs/security.md`).
 
 ## Other modes

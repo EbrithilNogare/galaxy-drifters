@@ -191,3 +191,5 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-07 — Play first: the game starts at once and saves on the device; an account only copies the save to the server for other devices, never a wall before playing. — User.
 - 2026-12-07 — UI split: PixiJS draws the world and the text that belongs to it (damage numbers, names and brackets on ships, radar); everything you click, read in a panel or type into is HTML over the canvas. HTML parts take their pixel look from hud.js (frames drawn into images, CSS border-image, whole-number scaling, Departure Mono as a web font). Sign-in is real HTML forms for password managers, autofill of the email code, Turnstile and the Google button. Refines 2026-11-30. — User; the border-image method is AI's.
 - 2026-12-07 — Account and Settings get their own icon in the menu row for now; the row needs a cleanup later. — User.
+- 2026-12-07 — The game never suggests making an account; it is only under the Account icon. — User.
+- 2026-12-07 — Sessions commit and push straight to main; no feature branches or pull requests. — User.

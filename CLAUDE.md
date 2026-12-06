@@ -11,6 +11,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK) and says how tasks are done.
 2. Read only the files the task needs (table below).
 3. Work on one task. Before saying "done": `node tools/check.js` passes, and `docs/quality.md` is met. Then tell the user to start a new session for the next one.
+4. Commit and push straight to `main`, no feature branches or pull requests. Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
 - Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`.
