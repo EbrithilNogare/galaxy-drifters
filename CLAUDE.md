@@ -32,6 +32,7 @@ Each fact has one home. Link to it, never copy it.
 | Work by other people that we must credit | `docs/credits.md` |
 | The world, its secret, how texts sound | `docs/design/09-world.md`, `design/story-data.js` |
 | How the code is built | `docs/architecture.md` |
+| Deploy, logs, limits, AI access to production | `docs/operations.md` |
 | Security rules, where secrets live | `docs/security.md` |
 | How to do a repeated job | `.claude/skills/<name>/SKILL.md` (add one only when a job repeats) |
 | Rules for every session | this file (max 100 lines) |

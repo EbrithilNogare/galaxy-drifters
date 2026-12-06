@@ -97,34 +97,5 @@ The game never needs the server to run: without a connection, or with the `cloud
 - The lab's offline time and other "while away" clocks use the server's time, not the device's.
 - Email (codes) through a free sender with our own domain (open question in `gdd-data.js`).
 
-**CPU budget: every request under 10 ms, aim for 2 ms.** The free plan stops a request after 10 ms of processor time (waiting for the database or a
-fetch does not count). Nothing slow runs on the server: no slow hashing (that is on the device), no save parsing, small JSON only.
-- Tests: every endpoint has a test that fails if it starts doing heavy work (for example parsing the save).
-- Production is the truth: Cloudflare records the CPU time of every request. After each deploy the smoke test calls every endpoint 50 times,
-  then reads the 99th percentile from Cloudflare's analytics API (`workersInvocationsAdaptive`, `cpuTimeP99`). Over 5 ms → the deploy run turns red.
-  A daily run does the same for the last 24 hours.
 
-**Free for up to 100 players a day** (each about 40 requests, 15 saves): about 4 000 of 100 000 requests, 1 500 of 100 000 database writes,
-a few MB of 5 GB storage, about 4 000 of 200 000 log lines. GitHub Pages and Actions are free for a public repository. Over a limit, requests fail
-until midnight UTC and the game keeps playing and saving on the device.
-
-**Deploy (GitHub Actions, on every push to `main`)**
-1. `node tools/check.js`, the security guard, game tests, server tests.
-2. Build the game with Vite; check that the build has no `window.gd` and no secret; publish it to GitHub Pages.
-3. `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
-4. Smoke test on production: `/health`, sign in with the test account, save, load, then the CPU check. A failure is a red run on GitHub.
-
-GitHub keeps `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The Worker keeps its own secrets, set once with `wrangler secret put`.
-
-## AI can run everything (mandatory)
-Claude must be able to find, reproduce and fix a problem in production without a person there.
-- **Run it locally:** `npm run dev` gives the game and the server with a local database and seeded test accounts (`server/seed.sql`, test values only).
-  `.claude/launch.json` starts it, so Claude can open it in its browser.
-- **Play it:** dev builds expose `window.gd` (never in a production build; the deploy checks the built files): read the state, send player actions,
-  run N ticks fast, load a save, fix the seed. `npm run play <scenario>` plays a scripted run headless (Playwright) and saves screenshots for Claude to look at.
-- **See production:** every log line and error carries the version (git commit).
-  - Server: Workers Logs (3 days, free). The Worker also sends its log lines to New Relic's log API itself, after answering (`waitUntil`),
-    because Cloudflare's export to other services needs the paid plan. Live: `wrangler tail`.
-  - Game: the New Relic browser agent sends errors, slow frames and the version from players' browsers.
-  - Claude reads both with read-only keys from the root `.env` (NRQL through New Relic's API, Cloudflare's log and analytics API).
-- **Reproduce:** a player's save can be loaded into the local game (read-only access to production data). The fix goes back only through a commit and the deploy.
+Deploy, CPU budget, free limits, logs and AI access: `docs/operations.md`.

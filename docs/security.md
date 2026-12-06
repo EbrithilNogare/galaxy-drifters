@@ -22,9 +22,10 @@ Security comes first, even before speed of development.
 ## Where secrets live
 | Secret | Lives in | Read by |
 |---|---|---|
-| Cloudflare deploy token, account id | GitHub → Settings → Secrets | The deploy action only |
-| Pepper, Google and GitHub sign-in secrets, email key, New Relic licence key | Worker secrets (`wrangler secret put`) | The Worker |
-| Local test values | `server/.dev.vars` (ignored by git); placeholders in `server/.dev.vars.example` | `wrangler dev` |
+| Cloudflare deploy token `CLOUDFLARE_PRIVATE_KEY`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
+| Pepper, Google and GitHub sign-in secrets, email key, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
+| New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the build | The game |
+| Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `npm run dev`: Vite (only `VITE_…` and `NEW_RELIC_PUBLIC_KEY`) and `wrangler dev` |
 | AI's read-only keys (New Relic queries, Cloudflare logs and analytics) | `.env` in the repository root (ignored by git) | Claude, on this computer |
 
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.

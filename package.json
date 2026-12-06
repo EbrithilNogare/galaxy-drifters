@@ -1,0 +1,10 @@
+{
+  "name": "galaxy-drifters",
+  "private": true,
+  "workspaces": ["server"],
+  "scripts": {
+    "check": "node tools/check.js",
+    "server": "npm run dev -w server",
+    "typecheck": "npm run typecheck -w server"
+  }
+}
