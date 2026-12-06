@@ -44,7 +44,7 @@ window.GDD = {
       { id: "ts",        name: "TypeScript",        role: "Language, strict mode" },
       { id: "vite",      name: "Vite",              role: "Dev server + build, chosen for its PWA plugin" },
       { id: "pixi",      name: "PixiJS",            role: "Rendering: 2D sprites on the graphics card, crisp pixels, parallax layers" },
-      { id: "dom",       name: "Plain DOM + CSS",   role: "UI/HUD overlay, tiny signals, no React" },
+      { id: "dom",       name: "Plain DOM + CSS",   role: "Everything you click, read in a panel or type, over the canvas; pixel look from hud.js. Tiny signals, no React" },
       { id: "vitest",    name: "Vitest",            role: "Unit tests for pure game logic" },
       { id: "pwa",       name: "PWA",               role: "Installable web app, offline, landscape lock" },
       { id: "capacitor", name: "Capacitor (later)", role: "Wrap the same web build as Android / iOS app" },
@@ -95,7 +95,7 @@ window.GDD = {
       { id: "zone",    pos: "below the map", name: "Place name. Its border, and the map's, has the zone colour" },
       { id: "radar",   pos: "top-right",    name: "Map: ships, and the station as a grey circle. The map's side toward the station is light blue. Click = galaxy map" },
       { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules) · Garage (choose or buy a ship)" },
-      { id: "menu",    pos: "left of the map", name: "Icons: Fit · Lab · Missions · Achievements; at a station also Trade · Garage. Pointing at one shows its name" },
+      { id: "menu",    pos: "left of the map", name: "Icons: Fit · Lab · Missions · Achievements · Account; at a station also Trade · Garage. Pointing at one shows its name" },
       { id: "target",  pos: "above a ship", name: "Name, shield and HP, when focused or hovered" },
     ],
     // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.

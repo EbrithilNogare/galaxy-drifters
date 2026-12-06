@@ -7,7 +7,10 @@ Adding a mechanic means adding one folder. `node tools/check.js` enforces the ru
 - **TypeScript** (strict) + **Vite**, **Vitest** for game logic.
 - **PixiJS**: 2D sprites on the graphics card, sprites from `assets/sprites/` (PixelLab), nearest-neighbour scaling, one locked pixel size (`HUD.pixel`), no zoom. Parallax layers for depth, additive blending for glow.
 - **Hosting:** GitHub Pages serves the built game (public repository, free). The server runs on Cloudflare (below).
-- **UI: plain DOM + CSS**, no React ✓. A tiny in-house `signal()` (≈50 lines) + `h()` helper. If UI grows complex: Lit.
+- **UI: plain DOM + CSS** over the PixiJS canvas, no React ✓. A tiny in-house `signal()` (≈50 lines) + `h()` helper. If UI grows complex: Lit.
+  The split: PixiJS draws the world and text that belongs to it (damage numbers, ship names, target brackets, radar). HTML draws everything you click,
+  read in a panel or type into, sign-in included. HTML parts get the pixel look from `hud.js`: frames drawn into images used as CSS `border-image`,
+  whole-number scaling (`image-rendering: pixelated`, `HUD.pixel`), Departure Mono as a web font.
 - **PWA** (`vite-plugin-pwa`): installable, offline, landscape. **Capacitor** later for the store apps.
 - Save: one `SaveStore` interface, with a version number and an upgrade step for old saves. Always saved on the device first; the `cloud-save` feature copies it to the server (below).
 

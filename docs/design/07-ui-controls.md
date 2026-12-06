@@ -26,9 +26,13 @@ Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts an
 - Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
   The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
 - The side of the map that faces the station is light blue (not while you are over the station).
-- **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit, Lab, Missions and Achievements; over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
+- **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit, Lab, Missions, Achievements and Account (sign-in, settings); over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
 - **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit is the only place with zoom.
 - No virtual stick, no action buttons.
+
+## Starting the game
+Play first: the game starts at once and saves on the device. Signing in only copies the save to the server for other devices (the `cloud-save` feature).
+Sign-in offers Sign in, New account and Google side by side, never "type your name and we will see": nobody may learn which accounts exist (`docs/security.md`).
 
 ## Other modes
 - Map: full-screen system/galaxy map.
