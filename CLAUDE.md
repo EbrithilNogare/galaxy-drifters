@@ -18,6 +18,12 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 - Send agents only as the `work` skill says: for larger, separate tasks.
 - Check numbers with a script, not by reasoning.
 
+## Answering the user
+Think as long as needed, but the final answer is short:
+- Each thing done: one bullet, at most one sentence, starting with ⚒️.
+- Each thing the user should do or decide: one bullet starting with 👀.
+- No other prose unless asked. The user adds more rules here over time.
+
 ## Where knowledge lives
 
 Each fact has one home. Link to it, never copy it.
