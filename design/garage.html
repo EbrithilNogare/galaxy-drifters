@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters Garage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Same look as the design doc: dark hangar, orange accent. Ship strip on top, ship in the middle, module store beside it. */
+:root{color-scheme:dark;--bg:#090c14;--panel:#111827;--line:#2a3650;--fg:#e9ecf3;--muted:#a3adc2;--accent:#ff9f3a;--shield:#5fb8ff;--hull:#d5dbe6;--bad:#ff7166;--ok:#4fd6a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 16px 48px}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;margin:0;line-height:1.1}
+h1{font-size:32px}h2{font-size:26px}h3{font-size:16px;margin:0}
+p{margin:0}.mute{color:var(--muted);font-size:14px}
+img.px,canvas.px{image-rendering:pixelated;display:block}
+button{font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--fg);background:#1c2639;border:1px solid var(--line);border-radius:5px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:#1c1003}
+button:disabled{opacity:.45;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:12px}
+header .coins{font-size:20px;font-weight:600;color:#ffd24a;margin-left:auto;white-space:nowrap}
+.msg{min-height:44px;padding:10px 12px;border-radius:5px;background:var(--panel);margin:12px 0;font-size:15px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px}
+.ship{flex:none;width:128px;display:grid;grid-template-rows:96px auto auto;justify-items:center;align-items:center;gap:2px;padding:8px 4px;text-align:center;background:#05070d}
+.ship[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ship small{font-weight:400;font-size:13px;color:var(--muted)}.ship.own small{color:var(--ok)}.ship.fly small{color:var(--accent)}
+.ship:not(.own) img{opacity:.5}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+.head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}.head>div:first-child{flex:1 1 180px}
+.looks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.looks button{min-height:40px;display:flex;align-items:center;gap:8px;padding:4px 10px;font-weight:400}.looks button[aria-pressed=true]{border-color:var(--accent)}
+.looks i{width:18px;height:18px;border-radius:4px}
+.bay{background:#05070d;border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:14px;justify-items:center}
+.bay{grid-template-columns:112px minmax(0,1fr);align-items:start}
+.picker{display:grid;gap:6px;width:100%}.picker button{padding:8px 4px}.picker small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.picker button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.deck{width:100%;min-height:400px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* The ship picture fills .pic; slots, cells and modules lie on top of it. */
+.pic{position:relative;flex:none}.pic>img{position:absolute;inset:0;width:100%;height:100%}
+.hot{position:absolute;min-height:0;padding:0;border-radius:2px;background:none;border:1px solid transparent}
+.hot.can{background:#4fd68a55;border-color:#7cf0ac}
+.hot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.hot img.side{transform:translate(-50%,-50%) rotate(90deg)}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin-top:14px;font-size:14px}
+.bar{height:14px;background:#1c2639;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%}
+.bars b{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:14px 0 0}dt{color:var(--muted);font-size:13px}dd{margin:0;font-weight:600;font-size:17px}
+.store{background:var(--panel);border-radius:6px;padding:14px}
+.marks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.marks button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.store h3{margin:16px 0 4px;color:var(--k)}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:stretch;padding:4px 0}
+.pick{display:grid;grid-template-columns:64px minmax(0,1fr);justify-items:center;gap:10px;align-items:center;text-align:left;font-weight:400;background:none;border-color:transparent;padding:4px}
+.pick[aria-pressed=true]{border-color:var(--accent);background:#1c2639}
+.pick>div{justify-self:stretch}.pick b{display:block}.pick div span{font-size:13px;color:var(--muted);line-height:1.3;display:block}.pick em{font-style:normal;color:var(--ok)}
+.mod>button:not(.pick){min-width:66px;padding:4px 8px;font-size:13px;white-space:nowrap}
+.test{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.bay{padding:10px 8px;grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}.picker small{font-size:12px}.deck{min-height:300px}}
+@media(hover:hover){.hot:hover{border-color:#fff}}
+@media(max-width:420px){.mod>button:not(.pick){min-width:56px;padding:4px 5px}}
+</style>
+<script src="gdd-data.js"></script>
+<script src="ship-rules.js"></script>
+<script src="ship-sprites.js"></script>
+<script src="ship-interiors.js"></script>
+<script src="world-sprites.js"></script>
+<script src="ship-view.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Garage</h1><span class="mute" id="where"></span><span class="coins" id="coins"></span></header>
+  <div class="strip" id="strip" role="group" aria-label="Ships"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="cols"><main id="main"></main><aside class="store" id="store" aria-label="Modules"></aside></div>
+</div>
+<script>
+{
+const D=GDD,S=SHIPS,{fmt,coins,img,canvas,ship,floor,module}=SHIPVIEW,$=id=>document.getElementById(id);
+let st,view,arm,mark,rot,note,layer; // layer = 'top' (lasers) or a floor number
+const say=(t,k='')=>{note=[t,k];};
+
+// Demo start: mid-game player with a red transporter, sharing modules with the Nano.
+function start(){
+  st=S.newGame();st.coins=1e9;st.xp=1e6;st.paints=D.looks.map(l=>l.id);S.buyShip(st,'micro');S.buyShip(st,'midt');S.setLook(st,'midt','red');
+  for(const [id,m,n] of [['laser',1,2],['thruster',1,1],['cargo',2,2],['generator',2,1],['shield',1,2],['shield',2,1],['repair',1,1],['pickup',1,1]])for(let i=0;i<n;i++)S.buyModule(st,id,m);
+  const put=(ship,id,m,f,x,y)=>S.place(st,ship,{id,m},{kind:'inner',f,x,y});
+  const slot=(ship,id,kind,i)=>S.place(st,ship,{id,m:1},{kind,i});
+  put('midt','cargo',2,0,0,0);put('midt','cargo',2,0,1,0);put('midt','cargo',1,0,2,0);put('midt','repair',1,0,2,1);put('midt','pickup',1,0,0,2);
+  put('midt','shield',2,1,0,0);put('midt','shield',1,1,1,0);put('midt','shield',1,1,1,1);put('midt','generator',2,1,2,0);
+  slot('midt','laser','outer',0);slot('midt','laser','outer',1);slot('midt','thruster','engine',0);slot('midt','thruster','engine',1);
+  slot('micro','laser','outer',0);slot('micro','thruster','engine',0);put('micro','shield',1,0,0,0);put('micro','generator',1,0,1,0);
+  S.switchShip(st,'midt');st.cargo={iron:1200,copper:600,titanium:300};st.coins=1e8;view='midt';arm=null;mark=1;rot=false;layer='top';
+  say('Pick a module on the list, then tap a free cell. Tap a placed module to take it out.');
+}
+const label=p=>`${S.MODULE[p.id].name} M${p.m}, take out`;
+const btn=(act,text,cls='',more='')=>`<button type="button" data-do="${act}" class="${cls}" ${more}>${text}</button>`;
+
+function drawStrip(){
+  const sc=$('strip').scrollLeft;
+  $('strip').innerHTML=D.ships.map(s=>{const own=st.owned.includes(s.id),fly=st.active===s.id,look=S.lookOf(st,s.id);
+    return btn('view|'+s.id,`${(a=>img(...a,Math.min(2,92/canvas(...a).height)))(ship(s.id,{look}))}<span>${s.name}</span><small>${fly?'Flying':own?'In garage':coins(S.shipPrice(st,s.id))}</small>`,`ship ${own?'own':''} ${fly?'fly':''}`,`aria-pressed="${view===s.id}"`);}).join('');
+  $('strip').scrollLeft=sc;
+}
+function drawMain(){
+  const s=S.SHIP[view],own=st.owned.includes(view),fly=st.active===view,set=S.setupOf(st,view),t=S.stats(view,set);
+  const can=k=>own&&arm&&S.MODULE[arm].slot===k&&S.free(st,view,arm+':'+mark)>0?'can':'';
+  const per=s.engines/s.floors,look=S.lookOf(st,view);if(layer!=='top'&&layer>=s.floors)layer=0;
+  const room=innerWidth>860?Math.min(innerWidth,1280)-640:Math.min(innerWidth-50,600),dpr=window.devicePixelRatio||1,snap=z=>Math.max(1,Math.floor(z*dpr))/dpr;
+  // A tap area over the ship picture. x, y, w, h in art pixels.
+  const hot=(act,z,[x,y,w,h],cls,inside,name)=>btn(act,inside,'hot '+cls,`style="left:${x*z}px;top:${y*z}px;width:${w*z}px;height:${h*z}px" aria-label="${name}" title="${name}"`);
+  const pic=(art,z,spots)=>{const c=canvas(...art);return`<div class="pic" style="width:${c.width*z}px;height:${c.height*z}px">${img(...art,0)}${spots}</div>`;};
+  // Top layer: the ship from above. Guns are part of the picture when they are fitted.
+  const topLayer=()=>{const art=ship(view,{look,guns:set.outer.map(p=>p?p.id:false)}),c=canvas(...art),z=snap(Math.min(9,room/c.width,560/c.height)),g=c.info.guns;
+    return pic(art,z,g.map(([x,y,w],i)=>{const p=set.outer[i],near=Math.min(14,...g.filter((_,j)=>j!==i).map(([a,b,k])=>Math.max(Math.abs(a+k/2-x-w/2),Math.abs(b+k/2-y-w/2)))),r=Math.max(w,near);
+      return hot(`${p?'out':'put'}|outer|${i}`,z,[x+w/2-r/2,y+w/2-r/2,r,r],p?'':can('outer'),'',p?label(p):'Empty laser slot '+(i+1));}).join(''));};
+  const floorLayer=f=>{const art=floor(view,f,look),c=canvas(...art),{grid:G,engines:E,cell:k}=c.info,z=snap(Math.min(4,room/(s.w*k+48),720/c.height));
+    const face=p=>{const a=module(p.id,p.m);return img(...a,z,p.rot?'side':'');};let o='';
+    for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)o+=hot(`cell|${f}|${x}|${y}`,z,[G.x+x*k,G.y+y*k,k,k],can('inner'),'',`Floor ${f+1}, column ${x+1}, row ${y+1}`);
+    set.inner.forEach((p,i)=>{if(p.f!==f)return;let[w,h]=S.sizeOf(p.id,p.m);if(p.rot)[w,h]=[h,w];o+=hot('out|inner|'+i,z,[G.x+p.x*k,G.y+p.y*k,w*k,h*k],'',face(p),label(p));});
+    for(let n=0;n<per;n++){const i=f*per+n,p=set.engine[i];o+=hot(`${p?'out':'put'}|engine|${i}`,z,[E.x+n*k,E.y,k,k],p?'':can('engine'),p?face(p):'',p?label(p):'Empty engine slot '+(i+1));}
+    return pic(art,z,o);};
+  const usedOn=f=>set.inner.filter(p=>p.f===f).reduce((n,p)=>n+S.cellsOf(p).length,0);
+  const tab=(id,name,sub)=>btn('layer|'+id,`${name}<small>${sub}</small>`,'',`aria-pressed="${layer===id}"`);
+  const picker=tab('top','Hull',`${set.outer.filter(Boolean).length} / ${s.outer} lasers`)+[...Array(s.floors)].map((_,f)=>tab(f,s.floors>1?'Floor '+(f+1):'Inside',`${usedOn(f)} / ${s.w*s.h} cells`)).join('');
+  const action=fly?'<b style="color:var(--accent)">You fly this ship</b>':own?btn('fly|'+view,'Fly this ship','main',st.docked?'':'disabled'):btn('buy|'+view,s.price?`Buy for ${coins(S.shipPrice(st,s.id))}`:'Take for free','main',st.docked?'':'disabled');
+  $('main').innerHTML=`<div class="head"><div><h2>${s.name}</h2><p class="mute">${s.role}. ${s.floors} floor${s.floors>1?'s':''} of ${s.w}×${s.h}, ${s.outer} laser${s.outer>1?'s':''}, ${s.engines} engine${s.engines>1?'s':''}</p></div>${action}</div>
+  <div class="bay"><div class="picker" role="group" aria-label="Floors">${picker}</div><div class="deck">${layer==='top'?topLayer():floorLayer(layer)}</div></div>
+  ${fly?`<div class="bars"><span>Shield</span><div class="bar"><i id="bS" style="background:var(--shield)"></i></div><b id="tS"></b><span>HP</span><div class="bar"><i id="bH" style="background:var(--hull)"></i></div><b id="tH"></b><span>Battery</span><div class="bar"><i id="bE" style="background:#ffd24a"></i></div><b id="tE"></b><span>Cargo</span><div class="bar"><i style="background:#8fcf6a;width:${S.cargoUsed(st)/t.cargo*100}%"></i></div><b>${fmt(S.cargoUsed(st))} / ${fmt(t.cargo)}</b></div>
+  <p class="mute" style="margin-top:8px">${Object.entries(st.cargo).map(([r,n])=>S.RES[r].name+' '+fmt(n)).join(', ')||'No cargo on board'}</p>
+  <p class="mute">Salvage (kept, not in cargo): ${Object.entries(st.parts||{}).map(([r,n])=>S.RES[r].name+' '+fmt(n)).join(', ')||'none'}</p>
+  <div class="row">${st.docked?btn('leave','Leave station')+btn('sellc','Sell cargo','',S.cargoUsed(st)?'':'disabled'):btn('mine','Collect cargo','',S.cargoUsed(st)<t.cargo?'':'disabled')+btn('dock','Dock at station','',st.combat>0?'disabled':'')}${btn('hit','Take a hit (120)','',st.docked?'disabled':'')}${btn('boom','Lose the ship','',st.docked?'disabled':'')}</div>`:''}
+  <dl><div><dt>Speed</dt><dd>${fmt(t.speed)}</dd></div><div><dt>Laser damage</dt><dd>${fmt(t.dps)} /s</dd></div><div><dt>Shield</dt><dd>${fmt(t.shield)}</dd></div><div><dt>Shield recharge</dt><dd>${t.regen.toFixed(1)} /s</dd></div><div><dt>HP</dt><dd>${fmt(t.hull)}</dd></div><div><dt>Cargo space</dt><dd>${fmt(t.cargo)}</dd></div><div><dt>Power made / needed</dt><dd style="${t.use>t.supply?'color:#ffd24a':''}">${fmt(t.supply)} / ${fmt(t.use)}</dd></div><div><dt>Full speed in combat</dt><dd>${t.lasts===Infinity?'Always':fmt(t.lasts)+' s'}</dd></div><div><dt>Space used</dt><dd>${t.used} / ${t.cells}</dd></div></dl>
+  ${t.use>t.supply?`<p class="mute" style="margin-top:8px">After ${fmt(t.lasts)} s of combat the battery is empty. Lasers, engines and shield recharge then run at ${fmt(t.low*100)}%. Another Generator helps.</p>`:''}
+  <div class="looks" style="margin-top:18px"><b>Paint</b>${D.looks.map(l=>{return btn('look|'+l.id,`<i style="background:linear-gradient(135deg,${l.color} 60%,${l.accent} 60%)"></i>${l.name}`,'',`aria-pressed="${look===l.id}" ${own&&st.docked?'':'disabled'}`);}).join('')}</div>`;
+  bars();
+}
+function drawStore(){
+  const sz=d=>img(...module(d.id,mark),2);
+  const dis=st.docked?'':'disabled';
+  $('store').innerHTML=`<h2>Modules</h2><p class="mute">All ships share these. One laser can be in every ship's setup.</p><div class="marks">${D.marks.map(m=>btn('mark|'+m.id,m.name,'',`aria-pressed="${mark===m.id}"`)).join('')}</div>
+  ${arm&&S.sizeOf(arm,mark)[0]!==S.sizeOf(arm,mark)[1]?btn('rot',rot?'Placing sideways':'Placing upright'):''}
+  ${D.categories.map(c=>`<h3 style="--k:${c.color}">${c.name}</h3>`+D.modules.filter(d=>d.cat===c.id).map(d=>{const k=d.id+':'+mark,n=st.stock[k]||0,need=Object.entries(S.needsOf(d.id,mark)).map(([r,c])=>c+' '+S.RES[r].name).join(', ');
+    return`<div class="mod">${btn('arm|'+d.id,`${sz(d)}<div><b>${d.name}</b><span>${d.note}</span><span>${need?'Also costs '+need+'. ':''}${n?`<em>${n} owned</em>`:'None owned'}</span></div>`,'pick',`aria-pressed="${arm===d.id}"`)}${btn('get|'+d.id,`Buy<br>${fmt(S.modulePrice(d.id,mark))}`,'',dis+` aria-label="Buy ${d.name} M${mark}"`)}${btn('sell|'+d.id,'Sell','',(n&&st.docked?'':'disabled')+` aria-label="Sell ${d.name} M${mark}"`)}</div>`;}).join('')).join('')}
+  <div class="test"><p class="mute">Only for testing</p><div class="row">${btn('rich','+10 000 000 coins')}${btn('rare','Fill cargo with rare resources')}${btn('reset','Start over')}</div></div>`;
+}
+function bars(){if(st.active!==view||!$('bS'))return;const t=S.stats(view,S.setupOf(st,view));
+  $('bS').style.width=(t.shield?st.shield/t.shield*100:0)+'%';$('bH').style.width=st.hull/t.hull*100+'%';$('tS').textContent=`${fmt(st.shield)} / ${fmt(t.shield)}`;$('bE').style.width=st.energy/t.energy*100+'%';$('tE').textContent=`${fmt(st.energy)} / ${fmt(t.energy)}`;$('tH').textContent=`${fmt(st.hull)} / ${fmt(t.hull)}`;}
+function top(){$('where').textContent=st.docked?'At a station':st.combat>0?`In combat, ${Math.ceil(st.combat)} s`:'In open space';}
+function draw(){
+  const f=document.activeElement?.dataset?.do;top();$('coins').textContent=fmt(st.coins)+' coins';
+  drawStrip();drawMain();drawStore();$('msg').textContent=note[0];$('msg').className='msg '+note[1];
+  if(f)document.querySelector(`[data-do="${f}"]`)?.focus({preventScroll:true});
+}
+function lost(gone){const s=S.SHIP[gone];say(`Your ${s.name} was destroyed and its cargo is gone. Coins and modules are safe. Get it back for 10% of its price, with the same setup, or fly another ship. The Nano is always free.`,'bad');}
+const show=id=>{const k=S.MODULE[id].slot;if(k==='outer')layer='top';else if(layer==='top')layer=0;};
+const ACT={
+  view:id=>{view=id;},
+  fly:id=>S.switchShip(st,id),
+  buy:id=>S.buyShip(st,id)||(say(`${S.SHIP[id].name} is in your garage.`,'ok'),null),
+  look:id=>S.setLook(st,view,id),
+  mark:m=>{mark=+m;},
+  layer:f=>{layer=f==='top'?f:+f;},
+  rot:()=>{rot=!rot;},
+  arm:id=>{arm=arm===id?null:id;rot=false;if(arm)show(arm);if(arm&&S.free(st,view,id+':'+mark)<1)say(st.stock[id+':'+mark]?`Every ${S.MODULE[id].name} M${mark} you own is already on this ship. Buy another one to add more.`:`You have no ${S.MODULE[id].name} M${mark} yet. Buy one${st.docked?'':' at a station'}.`);else if(arm)say('Tap a green spot to place it.');},
+  get:id=>{const no=S.buyModule(st,id,mark);if(no)return no;arm=id;show(id);say(`${S.MODULE[id].name} M${mark} bought. Tap a green spot to place it.`,'ok');},
+  sell:id=>S.sellModule(st,id,mark)||(say(`${S.MODULE[id].name} M${mark} sold.`,'ok'),null),
+  out:(kind,i)=>S.remove(st,view,{kind,i:+i}),
+  put:(kind,i)=>arm?S.place(st,view,{id:arm,m:mark},{kind,i:+i}):'Pick a module on the list first.',
+  // The tapped cell only has to be covered by the module, and the other direction is tried too.
+  cell:(f,x,y)=>{if(!arm)return'Pick a module on the list first.';const[w,h]=S.sizeOf(arm,mark);let no;
+    for(const r of w===h?[false]:[rot,!rot]){const[a,b]=r?[h,w]:[w,h];for(let j=0;j<b;j++)for(let i=0;i<a;i++){no=S.place(st,view,{id:arm,m:mark},{kind:'inner',f:+f,x:x-i,y:y-j,rot:r});if(!no)return null;}}return no;},
+  sellc:()=>{const c=st.coins,no=S.sellCargo(st);if(no)return no;say(`Cargo sold for ${fmt(st.coins-c)} coins.`,'ok');},
+  mine:()=>{const r=['iron','copper','titanium','boards'][Math.random()*4|0],no=S.collect(st,r,D.shipRules.loot.asteroid);if(no)return no;say(`${S.RES[r].name} collected. Cargo is lost if your ship is destroyed.`);},
+  rare:()=>{const ids=['cryonite','aurelite','titanium','nexium','pyrax','voidglass','copper'],max=st.active?S.stats(st.active,S.setupOf(st,st.active)).cargo:0;st.cargo=Object.fromEntries(ids.map(r=>[r,Math.min(400,Math.floor(max/ids.length))]).filter(x=>x[1]));st.parts={boards:40,relic:10,core:20,lens:40};say('Your cargo now holds rare ores, and you have salvage, for M3 and M4 modules.','ok');},
+  leave:()=>{st.docked=false;say('In open space you can still swap modules, but not ships.');},
+  dock:()=>{st.docked=true;say('Docked. You can buy, sell and switch ships.');},
+  hit:()=>{const a=st.active;if(S.hit(st,120))lost(a);else say(st.down?'The shield is down. It recharges in 5 s.':'Shields recharge now. HP repairs after combat.');},
+  boom:()=>{const a=st.active;S.hit(st,1e9);lost(a);},
+  rich:()=>{st.coins+=1e7;},reset:()=>start(),
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||b.disabled)return;const[a,...v]=b.dataset.do.split('|');const old=note;note=['',''];const no=ACT[a](...v);if(no)say(no,'bad');else if(!note[0]){if(['mark','rot','layer'].includes(a))note=old;else say({out:'Taken out. It is still yours.',put:'Placed.',cell:'Placed.',fly:'Ready to fly with its saved setup.',look:'New look applied.'}[a]||'Pick a module on the list, then tap a free cell.',['view','arm'].includes(a)?'':'ok');}draw();if((a==='arm'&&arm||a==='get'&&!no)&&innerWidth<=860)document.querySelector('.bay').scrollIntoView({block:'nearest'});});
+start();draw();addEventListener('resize',draw);
+$('strip').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+setInterval(()=>{const was=st.combat>0;S.tick(st,.25);bars();top();if(was&&st.combat<=0){say('Combat is over. HP repairs itself now.','ok');draw();}},250);
+}
+</script>
+</body>
+</html>

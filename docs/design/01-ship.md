@@ -1,0 +1,44 @@
+# §ship / §build / §modules / §power — Ships & fitting
+
+Numbers: `design/gdd-data.js` → `ships`, `looks`, `modules`, `marks`, `shipRules`.
+Rules as code: `design/ship-rules.js` (pure logic, port this to `src/` later). Tests: `node design/ship-rules.test.js`.
+Playable: `design/garage.html` (https://claude.ai/artifact/ScEJ4v25MAtJmpHmnx47ak).
+
+## Ship classes
+11 classes: Nano, Micro, Mili, Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Fighter, Max Transporter.
+A class fixes: floors × inner grid, engine slots, laser slots, base HP / cargo / speed / mass, price.
+Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, and all prices from Mid up, are AI first values.
+
+**Paints** are separate from the class. Some are bought at a station, the others are the reward of a side thread (`09-world.md`); every paint works on every ship. They change only the outside.
+
+## Three places for modules
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated.
+- **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid.
+- **Laser slots:** on the top layer (outside). Only lasers (Pulse, Heavy). Not a grid: slots sit in chunks of at most 2×2 on a hull shape that
+  differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside picture.
+
+**View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
+
+Nothing is mandatory. No bridge, no corridors, no walking inside. An empty ship flies; a ship full of shields works.
+
+## Levels
+M1–M4. **Shield, Generator and Cargo grow:** 1×1, 1×2, 2×2, 2×2. Everything else is always 1×1.
+Bigger levels give more per cell. Power use of growing modules follows their cells. The 1-wide Nano can use growing modules only up to M2.
+
+## Costs
+M1 and M2 cost coins. M3 and M4 also cost ore from the cargo on board and a few pieces of salvage (`02-resources.md`). Selling gives back half the coins, no resources.
+
+## Power
+- Built-in power = 2 + 1 per engine and laser slot, plus a small built-in battery. A Generator adds power and its own battery.
+- Modules draw power only in combat. The battery covers what the generators cannot; outside combat it refills.
+- With an empty battery, modules run at power made ÷ power needed, never below 25%. This slows laser damage, engine thrust and shield recharge.
+- It never lowers shield points, HP, cargo or base speed, and never switches anything off.
+
+## Garage and shared modules
+- Own several ships (one per class), fly one. **Switching ships needs a station.**
+- **Modules can be swapped anywhere**, except in combat. Buying and selling needs a station.
+- Each class remembers its setup, even while not owned.
+- One owned module can sit in the setups of any number of ships, but one ship cannot use the same copy twice.
+- Only selling removes a module from setups, and only where too few copies are left.
+- A swap, sale or ship switch that would not leave room for the carried cargo is refused.
+- Fitting never refills shield points or HP.

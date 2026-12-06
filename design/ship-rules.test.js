@@ -1,0 +1,114 @@
+// Run: node design/ship-rules.test.js
+globalThis.window = globalThis;
+require('./gdd-data.js'); require('./ship-rules.js');
+const assert = require('node:assert/strict'), S = globalThis.SHIPS, D = globalThis.GDD;
+const rich = () => Object.assign(S.newGame(), { coins: 1e9, xp: 1e9 }); // for tests that are not about prices
+const test = (name, fn) => { fn(); console.log('ok  ' + name); };
+const inner = (f, x, y, rot) => ({ kind: 'inner', f, x, y, rot });
+
+test('ship sizes match the brief', () => {
+  const want = { nano: [1,1,3,1,1], micro: [1,2,3,1,1], mili: [1,3,3,1,2], mids: [2,2,5,4,4], midt: [2,3,6,2,4], max: [2,5,8,4] };
+  for (const [id, w] of Object.entries(want)) { const s = S.SHIP[id]; assert.deepEqual([s.floors, s.w, s.h, s.engines, s.outer].slice(0, w.length), w); }
+  for (const s of D.ships) { assert.equal(s.engines % s.floors, 0); assert.ok(s.engines / s.floors <= s.w); }
+});
+test('pictures match the rules: laser slots, grids, engine slots, module sizes', () => {
+  require('./ship-sprites.js'); require('./ship-interiors.js'); require('./world-sprites.js'); const P = globalThis.SPRITES;
+  for (const s of D.ships) {
+    assert.equal(P.pixels(s.id).guns.length, s.outer, s.id);
+    for (let f = 0; f < s.floors; f++) { const p = P.inner(s.id, f); assert.deepEqual([p.grid.cols, p.grid.rows, p.engines.count], [s.w, s.h, s.engines / s.floors]); }
+  }
+  for (const d of D.modules) for (const m of D.marks) { const p = P.module(d.id, m.id), [w, h] = S.sizeOf(d.id, m.id); assert.deepEqual([p.w, p.h], [w * 16, h * 16]); }
+});
+test('an empty ship still flies', () => { for (const s of D.ships) assert.ok(S.stats(s.id, S.emptySetup(s.id)).speed > 0); });
+test('speed ships are the fastest of their size, bigger ones faster still', () => {
+  const top = id => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m: 1 })); return S.stats(id, u).speed; };
+  assert.ok(top('mids') > top('midt') && top('bigs') > top('bigt') && top('maxs') > top('maxf') && top('maxf') > top('max') && top('max') > top('maxt'));
+  assert.ok(top('maxs') > top('bigs') && top('bigs') > top('mids') && top('mids') > top('nano'));
+});
+test('a ship full of shields works, even with no generator', () => {
+  const st = rich(); S.buyShip(st, 'midt');
+  for (let i = 0; i < 36; i++) S.buyModule(st, 'shield', 1);
+  for (let f = 0; f < 2; f++) for (let y = 0; y < 6; y++) for (let x = 0; x < 3; x++) assert.equal(S.place(st, 'midt', { id: 'shield', m: 1 }, inner(f, x, y)), null);
+  const t = S.stats('midt', S.setupOf(st, 'midt'));
+  assert.equal(t.used, t.cells); assert.equal(t.shield, 1800); assert.ok(t.low > 0 && t.speed > 0);
+});
+test('shield, generator and cargo grow from 1×1 to 2×2; lasers and engines stay 1×1', () => {
+  for (const id of ['shield', 'generator', 'cargo']) assert.deepEqual([1, 2, 3, 4].map(m => S.sizeOf(id, m).join('x')), ['1x1', '1x2', '2x2', '2x2']);
+  for (const id of ['laser', 'heavy', 'thruster']) for (const m of [1, 2, 3, 4]) assert.deepEqual(S.sizeOf(id, m), [1, 1]);
+  for (const id of ['shield', 'generator', 'cargo']) for (const m of [2, 3, 4]) { const per = n => { const [w, h] = S.sizeOf(id, n); return Object.values(S.outOf(id, n))[0] / w / h; }; assert.ok(per(m) > per(m - 1)); }
+});
+test('an M3 module does not fit in the 1-wide Nano', () => {
+  const st = S.newGame(); st.stock['shield:3'] = 1; st.setups.nano.inner = [];
+  assert.match(S.place(st, 'nano', { id: 'shield', m: 3 }, inner(0, 0, 0)), /space/);
+});
+test('better modules cost raw resources from the cargo', () => {
+  const st = rich(); assert.match(S.buyModule(st, 'thruster', 3), /100 Titanium/);
+  st.cargo = { titanium: 120 }; assert.equal(S.buyModule(st, 'thruster', 3), null); assert.deepEqual(st.cargo, { titanium: 20 });
+  for (const m of D.modules) for (const n of Object.values(m.needs)) for (const r in n) assert.ok(S.RES[r]);
+});
+test('loot: 1–3 from small and mid enemies, 10–15 from big ones and bosses, tier 5 only from bosses', () => {
+  for (const f of D.factions.filter(f => f.stance !== 'pilot')) for (const s of f.ships) {
+    const L = Object.entries(s.loot), sum = i => L.reduce((a, [, v]) => a + v[i], 0); for (const [r] of L) assert.ok(S.RES[r] && (S.RES[r].tier < 5 || s.boss), s.id + ' ' + r);
+    const big = s.boss || ['Big', 'Max'].includes(D.ships.find(x => x.id === (s.like || s.id)).size);
+    assert.ok(L.length); assert.deepEqual([sum(0), sum(1)], big ? [10, 15] : [1, 3], s.id);
+  }
+});
+test('a generator also adds a battery, and an empty battery only slows modules down', () => {
+  const st = rich(), none = S.emptySetup('nano'), one = S.emptySetup('nano'); one.inner.push({ id: 'generator', m: 1, f: 0, x: 0, y: 0 });
+  assert.ok(S.stats('nano', one).energy > S.stats('nano', none).energy && S.stats('nano', one).supply > S.stats('nano', none).supply);
+  S.buyShip(st, 'mili'); for (let i = 0; i < 9; i++) S.buyModule(st, 'shield', 1); S.buyModule(st, 'laser', 1); S.buyModule(st, 'heavy', 1);
+  for (let k = 0; k < 9; k++) S.place(st, 'mili', { id: 'shield', m: 1 }, inner(0, k % 3, k / 3 | 0));
+  S.place(st, 'mili', { id: 'heavy', m: 1 }, { kind: 'outer', i: 0 }); S.switchShip(st, 'mili'); st.docked = false;
+  for (let i = 0; i < 40; i++) { S.hit(st, 1); S.tick(st, 5); }
+  assert.equal(st.energy, 0); S.hit(st, 300); const a = st.shield; S.tick(st, 1); assert.ok(st.shield > a);
+  S.tick(st, 60); assert.ok(st.energy > 0);
+});
+test('one module serves many ships, but only once per ship', () => {
+  const st = rich(); S.buyShip(st, 'micro'); S.buyShip(st, 'mili');
+  const laser = { id: 'laser', m: 1 };
+  assert.equal(S.place(st, 'micro', laser, { kind: 'outer', i: 0 }), null);
+  assert.equal(S.place(st, 'mili', laser, { kind: 'outer', i: 0 }), null);
+  assert.match(S.place(st, 'mili', laser, { kind: 'outer', i: 1 }), /already on this ship/);
+  S.sellModule(st, 'laser', 1);
+  for (const id of ['nano', 'micro', 'mili']) assert.equal(S.setupOf(st, id).outer[0], null);
+});
+test('modules go only in their own slot, without overlap', () => {
+  const st = rich(); S.buyModule(st, 'cargo', 1); S.buyModule(st, 'laser', 1);
+  assert.match(S.place(st, 'nano', { id: 'laser', m: 1 }, inner(0, 0, 0)), /outside/);
+  assert.match(S.place(st, 'nano', { id: 'cargo', m: 1 }, inner(0, 0, 0)), /space/);
+});
+test('modules change in open space but not in combat; ships change only at a station', () => {
+  const st = rich(); S.buyShip(st, 'micro'); st.docked = false;
+  assert.equal(S.remove(st, 'nano', { kind: 'outer', i: 0 }), null);
+  assert.match(S.switchShip(st, 'micro'), /station/);
+  S.hit(st, 1); assert.match(S.place(st, 'nano', { id: 'laser', m: 1 }, { kind: 'outer', i: 0 }), /combat/);
+});
+test('shields recharge in combat, 5 s after reaching zero; HP only after combat', () => {
+  const st = S.newGame(); st.docked = false; S.hit(st, 100); assert.equal(st.shield, 0); assert.equal(st.hull, 50);
+  S.tick(st, 4.9); assert.equal(st.shield, 0); S.hit(st, 1); S.tick(st, 1); assert.ok(st.shield > 0); assert.equal(st.hull, 49);
+  S.tick(st, 9); assert.equal(st.hull, 49); S.tick(st, 5); assert.ok(st.hull > 49);
+});
+test('a lost ship costs ship and cargo; the rebuy has the same setup', () => {
+  const st = rich(); S.buyShip(st, 'micro'); S.place(st, 'micro', { id: 'laser', m: 1 }, { kind: 'outer', i: 0 });
+  S.switchShip(st, 'micro'); st.cargo = { iron: 200 }; st.docked = false; const coins = st.coins, before = JSON.stringify(st.setups.micro), stock = JSON.stringify(st.stock);
+  assert.equal(S.hit(st, 1e4), true);
+  assert.deepEqual(st.cargo, {}); assert.equal(st.coins, coins); assert.ok(!st.owned.includes('micro')); assert.equal(JSON.stringify(st.stock), stock);
+  assert.equal(S.buyShip(st, 'micro'), null); assert.equal(JSON.stringify(st.setups.micro), before); assert.equal(st.coins, coins - S.SHIP.micro.price * D.shipRules.lostShare);
+});
+test('ships and better modules need a level, a lost ship does not', () => {
+  const st = S.newGame(); st.coins = 1e9; assert.match(S.buyShip(st, 'mids'), /level/); assert.match(S.buyModule(st, 'laser', 2), /level/);
+  st.lost.push('mids'); assert.equal(S.buyShip(st, 'mids'), null); assert.deepEqual(st.lost, []);
+});
+test('the Nano is always free to take again', () => {
+  const st = S.newGame(); st.coins = 0; st.docked = false; S.hit(st, 1e4); assert.equal(st.active, null);
+  assert.equal(S.buyShip(st, 'nano'), null); assert.equal(st.active, 'nano');
+});
+test('cargo cannot be lost by swapping a hold or a ship', () => {
+  const st = rich(); st.cargo = { iron: 600 }; S.buyShip(st, 'micro');
+  assert.match(S.remove(st, 'nano', { kind: 'inner', i: 2 }), /cargo/); assert.match(S.switchShip(st, 'micro'), /cargo/i); assert.match(S.sellModule(st, 'cargo', 1), /cargo/);
+});
+test('paints: some are bought for coins, the others only come from side missions', () => {
+  const st = rich(), sale = D.looks.find(l => l.price), earned = D.looks.find(l => !l.price && l.id !== 'steel');
+  assert.match(S.setLook(st, st.active, sale.id), /Buy this paint/); assert.equal(S.buyLook(st, sale.id), null); assert.equal(S.setLook(st, st.active, sale.id), null);
+  assert.match(S.buyLook(st, earned.id), /not for sale/);
+});

@@ -1,0 +1,41 @@
+# §resources / §craft — Resources & module costs
+
+Lists: `design/gdd-data.js` → `resources`, `shipRules.resourceValue`, `modules[].needs`.
+
+## How to collect
+Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is too far away, the ship flies there first.
+Several clicks make a queue. Any ship can do it, no module needed (a Pickup Booster makes it faster).
+
+| Source | How |
+|---|---|
+| Minerals (`asteroid`) | Rare rocks floating in space, all the same size (32 px). About 2 on a Full HD screen. Each gives 100 pieces. |
+| Salvage (`salvage`) | Only from destroyed ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
+
+## Minerals
+Ten minerals. They all come in the same 4 rocks: dark stone with glowing veins. Only the colour of the veins tells which mineral it is, so no two
+colours may look alike. Same picture in space and in the cargo (`SPRITES.resource(id, shape)`). Some minerals are only for selling, on purpose.
+
+**At most 2 minerals per star system** (`universe.oresPerSystem`), so collecting others means travelling.
+
+**Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out
+(`SPRITES.breakUp`, shown in `gdd.html` → `breakRock`).
+
+## Salvage
+Salvage is kept apart from the cargo: it takes no space, is never lost when the ship is, and is never sold. It only pays for modules, a few pieces each (for example an M3 Repair Bot: 30 000 coins and 10 Circuit Boards).
+
+## Loot tables
+Every enemy ship has its own table (`factions[].ships[].loot`). It always gives everything on it, no luck: small and mid ships 1–3 pieces, big ships and bosses 10–15.
+**Tier 5 comes only from bosses.** Looting a wreck looks like picking up an ore: the items fly to the ship, then the wreck breaks apart and fades (`breakShip`).
+
+## What they are for
+1. Sell ore at stations for coins.
+2. Pay for M3 and M4 modules, together with coins: ore from the cargo on board, salvage from what you keep.
+
+No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
+
+## Tiers & naming
+- Tier 1–2: real names. Tier 3–5: invented.
+- Higher tiers spawn in more dangerous zones, further from Haven.
+
+## Economy
+Currency: coins. Stations buy raw resources and sell modules and ships. How prices are set: `docs/design/08-progress.md`.

@@ -1,0 +1,104 @@
+/* Plays the whole game with numbers only and checks the pace. Explained in docs/design/08-progress.md.
+ *   node tools/balance.js            the year step by step, then pass or fail
+ *   node tools/balance.js --enemies  also who wins against whom
+ *   node tools/balance.js --suggest  also ship prices that would hit the goals
+ * Goals and guesses: design/gdd-data.js → balance. */
+globalThis.window = globalThis;
+require('../design/gdd-data.js'); require('../design/ship-rules.js');
+const D = GDD, S = SHIPS, R = D.shipRules, B = D.balance, A = B.guess;
+const value = tier => R.resourceValue[tier], sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+const PLACE = Object.fromEntries(D.universe.galaxies.map(g => [g.id, g]));
+
+/** A ship filled with the biggest modules up to a level, taking the kinds in turn. share = how much of it is filled. */
+function fill(id, mark, kinds = ['cargo', 'shield', 'generator'], share = 1) {
+  const s = S.SHIP[id], set = S.emptySetup(id), room = s.floors * s.w * s.h * share; let n = 0, used = 0;
+  for (let m = mark; m; m--) for (let f = 0; f < s.floors; f++) for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) for (const rot of [false, true]) {
+    const part = { id: kinds[n % kinds.length], m, f, x, y, rot };
+    if (used < room && S.fits(set, id, part)) { set.inner.push(part); used += S.cellsOf(part).length; n++; }
+  }
+  set.outer = set.outer.map((_, i) => i < s.outer * share ? { id: 'laser', m: mark } : null);
+  set.engine = set.engine.map(() => ({ id: 'thruster', m: mark }));
+  return set;
+}
+
+function enemiesIn(place) {
+  return D.factions.filter(f => f.stance !== 'pilot' && place.zones.includes(f.zone)).flatMap(f => f.ships.map(e => {
+    const id = e.like || e.id, t = S.stats(id, fill(id, 1, ['shield', 'generator'], e.boss ? A.bossFill : A.enemyFill));
+    return { name: f.name + ' ' + e.id, boss: !!e.boss, hostile: f.stance === 'hostile', hp: (t.hull + t.shield) * place.enemies, dps: t.dps * t.low * A.enemyAim * place.enemies,
+      loot: sum(Object.entries(e.loot), ([r, [from, to]]) => (from + to) / 2 * value(S.RES[r].tier)) };
+  }));
+}
+function fight(me, foe) {
+  const time = foe.hp / (me.dps * (me.lasts > 30 ? 1 : me.low)), hurt = Math.max(0, (foe.dps - me.regen) * time);
+  return { ...foe, time, win: hurt < (me.hull + me.shield) * 0.8, seconds: A.findEnemy + time + Math.max(0, hurt - me.shield) / me.repair };
+}
+
+/** Coins per hour for every job one ship can do in one place. */
+function jobs(ship, mark, place) {
+  const me = S.stats(ship, fill(ship, mark)), where = PLACE[place], pace = me.speed * A.straight, hour = 3600 * A.busy, C = R.contracts;
+  const rocks = me.cargo / R.loot.asteroid, trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
+  const mine = trips * me.cargo * sum(where.ores, value) / where.ores.length, best = trips * me.cargo * value(Math.max(...where.ores));
+  const way = 2 * where.stationAway, deliver = hour / (way / pace + A.dock) * me.cargo * way / 1e4 * C.deliver;
+  const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
+  const loot = most(e => e.loot * hour / e.seconds), hunt = most(e => (e.loot + e.hp * C.hunt) * hour / e.seconds);
+  return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect, rocks: trips * rocks, kills: most(e => hour / e.seconds) };
+}
+/** What the player earns with the best of their ships. fast = a player who only does the best-paid thing. */
+function income({ owned, mark, place }, fast) {
+  return owned.map(ship => {
+    const j = jobs(ship, mark, place), contract = Math.max(j.deliver, j.hunt, fast ? j.best * R.contracts.collect : j.collect), day = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, X = R.xp;
+    return { ...j, coins: day.mine * j.mine + day.contract * contract + day.hunt * j.loot,
+      xp: (day.mine + day.contract / 3) * j.rocks * X.ore + day.contract * 60 * A.busy / A.contractMinutes * X.contract + day.hunt * j.kills * X.enemy };
+  }).reduce((a, b) => b.coins > a.coins ? b : a);
+}
+
+/** trick = somebody found a way to earn this many times more coins. */
+function play(fast, trick = 1) {
+  const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship] };
+  const earn = (coins, level = 1) => { // works until the coins and the level are there
+    const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
+    while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
+    hour += h; xp += g.xp * h; return h - early;
+  };
+  return B.path.map(step => {
+    const isNew = !now.owned.includes(step.ship), ship = S.SHIP[step.ship], from = hour, rate = income({ ...now, place: step.place }, fast).coins;
+    now.place = step.place; let waited = isNew ? earn(ship.price, ship.level) : 0; const bought = hour;
+    if (isNew) now.owned = [...now.owned, step.ship];
+    const want = { ...step.also }; for (const p of S.partsOf(fill(step.ship, step.mark))) want[S.key(p)] = (want[S.key(p)] || 0) + (step.also?.[S.key(p)] ? 0 : 1);
+    let modules = 0;
+    for (const [key, n] of Object.entries(want)) {
+      const [id, m] = key.split(':'), more = Math.max(0, n - (have[key] || 0)); have[key] = (have[key] || 0) + more;
+      modules += more * (S.modulePrice(id, +m) + sum(Object.entries(S.needsOf(id, +m)), ([r, k]) => k * value(S.RES[r].tier)));
+    }
+    waited += earn(modules, S.MARK[step.mark].level); now.mark = step.mark;
+    return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: jobs(step.ship, step.mark, step.place).foes };
+  });
+}
+
+const normal = play(false), fast = play(true), bad = [], h = n => n.toFixed(1).padStart(8), c = n => Math.round(n).toLocaleString('en').padStart(12);
+const reached = r => r.isNew ? r.bought : r.hour;
+console.log('step        place        hour    goal   level  ship price     modules     coins/h  earned with  fast player');
+normal.forEach((r, i) => {
+  console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
+  if (process.argv.includes('--enemies')) console.log('   ' + r.foes.map(e => `${e.name}${e.boss ? ' (boss)' : ''}: ${e.win ? 'win' : 'LOSE'} in ${Math.round(e.time)} s`).join(', '));
+  if (Math.abs(reached(r) - r.by) > Math.max(0.3, r.by * B.tolerance)) bad.push(`${r.ship} M${r.mark} comes after ${reached(r).toFixed(1)} h, the goal is ${r.by} h`);
+  const common = r.foes.filter(e => !e.boss); if (!common.some(e => e.win)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
+});
+const JOB = { Transporter: 'deliver', Speed: 'mine', Fighter: 'hunt' };
+for (const s of D.ships.filter(s => JOB[s.role])) { // every ship must be the best of its size at its job
+  const step = B.path.find(p => p.ship === s.id), pay = id => jobs(id, step.mark, step.place)[JOB[s.role]];
+  for (const o of D.ships) if (o.size === s.size && o !== s && pay(o.id) >= pay(s.id)) bad.push(`${o.name} earns more than ${s.name} with ${JOB[s.role]}: ${c(pay(o.id)).trim()} against ${c(pay(s.id)).trim()} coins/h`);
+}
+for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).filter(e => e.boss)) { // hard, but possible
+  const beats = (id, m) => fight(S.stats(id, fill(id, m, ['shield', 'generator'])), boss).win, first = B.path.find(p => p.place === place.id);
+  if (beats(first.ship, first.mark)) bad.push(`${boss.name} (boss) in ${place.name} is too easy for a ${first.ship} M${first.mark}`);
+  if (!D.ships.some(s => beats(s.id, 4))) bad.push(`${boss.name} (boss) in ${place.name} cannot be beaten by any ship`);
+}
+const end = normal.at(-1).hour, quick = fast.at(-1).hour, cheat = play(true, 10).at(-1).hour;
+console.log(`\nEverything owned after ${end.toFixed(0)} h. A player who only does the best-paid thing: ${quick.toFixed(0)} h.
+Somebody who finds a trick for 10 times the coins: ${cheat.toFixed(0)} h, slowed down by levels.`);
+if (quick < end * B.fastest) bad.push(`the fastest way takes ${quick.toFixed(0)} h, it should take at least ${(end * B.fastest).toFixed(0)} h`);
+if (cheat < end * B.trick) bad.push(`with a coin trick everything takes only ${cheat.toFixed(0)} h, levels should keep it above ${(end * B.trick).toFixed(0)} h`);
+if (process.argv.includes('--suggest')) normal.forEach((r, i) => { if (r.isNew) { const p = normal[i - 1]; console.log(r.ship.padEnd(6), c((r.by - p.by) * r.rate - p.modules)); } });
+console.log(bad.length ? 'Problems:\n- ' + bad.join('\n- ') : 'The pace is fine.');
+process.exitCode = bad.length ? 1 : 0;

@@ -1,0 +1,39 @@
+# §progress — Progress, contracts, balance
+
+Numbers: `design/gdd-data.js` → `balance`, `shipRules`, `universe.galaxies`. Test: `node tools/balance.js`.
+
+## Goal
+The player wants to **own everything**: all 11 ships and the best modules for them. At 1 hour a day this takes about a year (365 hours).
+It starts fast (first new ship after half an hour, three in the first 10 days) and slows down a little towards the end. Between two ships there is always a smaller thing to buy.
+Paints are bought or won in side threads. There is no ending: when you own everything, you can keep flying.
+
+## Levels
+XP comes from mining, kills, contracts and missions. It counts what you do, not what it is worth, so levels follow the time played. Kill XP is shared by damage (`03-universe-zones.md`).
+Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for coins. Getting a lost ship back needs no level.
+
+## Skills
+- One skill point per level, plus some from bosses and missions. Take points back at a station for coins, dearer every time.
+- One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play: free jumps, Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research. The other three are open.
+
+## Technology
+A module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 20 and the Sunlighter base mission.
+Achievements count everything else; there is no collection log.
+
+## Enemies
+Their strength depends only on the galaxy (`enemies`), never on the player. Going home later feels easy.
+A boss is too strong for the ship you arrive with, but some fully fitted ship can beat it.
+
+## Contracts
+Stations offer endless small jobs, made by the game. Each kind suits one ship role, so every ship stays useful:
+
+| Kind | Pays for | Best ship |
+|---|---|---|
+| Collect | Minerals, above the normal price | Speed |
+| Deliver | Pieces × distance | Transporter |
+| Hunt | HP and shield of the enemy | Fighter |
+
+## How to balance
+1. Change numbers only in `gdd-data.js`, then run `node tools/balance.js`. It plays the year for a normal player, for one who only does the best-paid thing, and for one with a coin trick.
+2. If it complains, change **prices** first, then XP and levels. Change how ships feel (speed, damage) only for a reason.
+3. `--suggest` prints ship prices that hit the goals, `--enemies` shows every fight.
+4. `balance.guess` holds guesses about how people play. Replace them with measured times as soon as the game runs.

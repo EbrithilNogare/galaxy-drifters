@@ -1,0 +1,35 @@
+# §ui — UI & controls
+
+Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`, `ui.hud`, `ui.controls`, `ui.screens`.
+
+## Movement: point to move (decided)
+- The ship flies to a **place**, never "in a direction" (like Diablo).
+- **Hold** finger / left mouse: the destination keeps following the pointer, so it feels like steering. Camera keeps the ship centred.
+- **Tap / click**: fly to that spot and stop. Releasing a hold = last point becomes the destination.
+- The flight is never drawn: no destination marker, no course line, no circle under the pointer or around a clicked ore.
+- WASD only as a secondary desktop option.
+
+## Fighting
+- **Click / tap a ship:** focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
+- **Double-click / double-tap:** lasers start firing at it. Again: they stop. Focusing another ship also stops them.
+- **Turrets turn toward the target** on their own, on every ship. The ship itself keeps heading where it flies.
+- A ship you hit gets angry and follows you until you are `shipRules.enemyForgets` away. It does not flee or give up earlier.
+- Click an ore or a wreck to pick it up; the ship flies to it when needed.
+
+## GUI
+Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts and the reasons: `docs/design-system.md`.
+- **Pixel size is locked:** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
+  with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
+- Phones keep the pixel size and get larger parts and text (`big`).
+- Top left: level, HP, shield, cargo, XP, coins.
+- Bottom right: an achievement slides in, waits and leaves.
+- Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
+  The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
+- The side of the map that faces the station is light blue (not while you are over the station).
+- **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit, Lab, Missions and Achievements; over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
+- **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit is the only place with zoom.
+- No virtual stick, no action buttons.
+
+## Other modes
+- Map: full-screen system/galaxy map.
+- Station: Trade · Garage · Contracts (later). Repair is automatic and free.

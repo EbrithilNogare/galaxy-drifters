@@ -1,0 +1,75 @@
+/* All automatic checks of the project: node tools/check.js  (what they mean: docs/quality.md, docs/architecture.md) */
+const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
+const root = path.join(__dirname, '..'), SRC = path.join(root, 'src'), bad = [];
+const read = f => fs.readFileSync(f, 'utf8'), lines = f => read(f).trimEnd().split('\n').length;
+const files = (dir, end) => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { recursive: true }).map(f => path.join(dir, f)).filter(f => end.test(f));
+const short = f => path.relative(root, f).replaceAll('\\', '/');
+
+/* 1. Data: no double ids, no links to things that do not exist. */
+globalThis.window = globalThis; require('../design/gdd-data.js'); require('../design/story-data.js');
+const D = GDD, ids = list => new Set(list.map(x => x.id));
+for (const [name, list] of Object.entries({ ...D, features: D.tech.features, galaxies: D.universe.galaxies }))
+  if (Array.isArray(list) && list[0]?.id && ids(list).size !== list.length) bad.push(`gdd-data.js: two entries in ${name} have the same id`);
+const link = (from, list, id) => ids(list).has(id) || bad.push(`gdd-data.js: ${from} points to "${id}", which does not exist`);
+for (const m of D.modules) { link(m.id, D.categories, m.cat); for (const n of Object.values(m.needs)) for (const r in n) link(m.id, D.resources, r); }
+for (const f of D.factions) { link(f.id, D.zones, f.zone); for (const s of f.ships) { link(f.id, D.ships, s.like || s.id); for (const r in s.loot) link(f.id + ' ' + s.id, D.resources, r); } }
+for (const g of D.universe.galaxies) for (const z of g.zones) link(g.id, D.zones, z);
+for (const f of D.tech.features) { link(f.id, D.roadmap, f.milestone); for (const d of f.deps) link(f.id, D.tech.features, d); }
+for (const p of D.balance.path) { link('balance.path', D.ships, p.ship); link('balance.path', D.universe.galaxies, p.place); }
+for (const s of D.ships) if (!D.balance.path.some(p => p.ship === s.id)) bad.push(`gdd-data.js: ${s.id} is missing in balance.path, so nobody checks its price`);
+
+const PIC = { ship: D.ships, module: D.modules, resource: D.resources }, KIND = ['collect', 'deliver', 'hunt', 'find'];
+const T = D.story.threads;
+for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.regions, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (m.art && !fs.existsSync(path.join(root, 'assets/sprites', m.art + '.png'))) bad.push('story-data.js: ' + m.name + ' has no picture ' + m.art); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
+for (const c of D.story.contracts) if (!KIND.includes(c.kind)) bad.push(`story-data.js: unknown kind "${c.kind}"`);
+for (const s of [...D.story.missions.flatMap(m => [m.ask, m.learn]), ...D.story.contracts.map(c => c.line)]) if (/!/.test(s)) bad.push('story-data.js: no exclamation marks, see 09-world.md: ' + s);
+for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < 4) bad.push(`story-data.js: ${th.name} needs at least 4 missions`); if (th.paint) link(th.id, D.looks, th.paint); }
+for (const l of D.looks.slice(1)) if (!l.price && !T.some(th => th.paint === l.id)) bad.push(`gdd-data.js: paint ${l.name} can be neither bought nor earned`);
+if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('story-data.js: two achievements have the same id');
+for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
+for (const k of D.story.kinds) if (D.story.achievements.filter(a => a.kind === k.id).length > 6) bad.push(`story-data.js: ${k.name} has more than 6 achievements, its side of the honeycomb is full`);
+
+/* 2. Docs: short, and every file they name exists. */
+if (lines(path.join(root, 'CLAUDE.md')) > 100) bad.push('CLAUDE.md is longer than 100 lines');
+for (const f of [path.join(root, 'CLAUDE.md'), path.join(root, 'README.md'), ...files(path.join(root, 'docs'), /\.md$/), ...files(path.join(root, '.claude/skills'), /\.md$/)]) {
+  if (short(f) === 'docs/decisions.md') continue; // history may name old files
+  if (lines(f) > 150) bad.push(`${short(f)} is longer than 150 lines`);
+  for (const [, name] of read(f).matchAll(/`((?:design|docs|tools|\.claude)\/[\w./-]+\.(?:js|md|html))/g))
+    if (![root, path.join(root, 'docs')].some(d => fs.existsSync(path.join(d, name)))) bad.push(`${short(f)} names ${name}, which does not exist`);
+}
+
+/* 3. Game code: layers, features, size. */
+const MAY = { core: ['core'], data: ['data'], ui: ['core', 'ui'], render: ['core', 'data', 'render'], features: ['core', 'data', 'ui', 'render'] };
+for (const f of files(SRC, /\.ts$/)) {
+  const at = path.relative(SRC, f).replaceAll('\\', '/'), [layer, feature] = at.split('/'), text = read(f), test = /\.test\.ts$/.test(f), no = why => bad.push(`src/${at}: ${why}`);
+  if (lines(f) > 300) no('longer than 300 lines, split it');
+  if (!test && /Math\.random\(/.test(text)) no('uses Math.random(), use core/random');
+  if (!at.includes('/')) continue;
+  if (!MAY[layer]) { no('unknown folder, see docs/architecture.md'); continue; }
+  const logic = layer === 'core' || layer === 'data' || layer === 'features' && !/\/(view|index)\.ts$/.test(at);
+  if (logic && !test && /\bdocument\./.test(text)) no('logic must not touch the page, move it to view.ts');
+  for (const [, to] of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+    if (/^(react|react-dom)(\/|$)/.test(to)) no('no React');
+    if (/^three(\/|$)/.test(to) && layer !== 'render') no('only src/render may import three');
+    if (!to.startsWith('.')) continue;
+    const [l, x] = path.posix.join(path.posix.dirname(at), to).split('/');
+    if (layer === 'features' && l === 'features') { if (x !== feature) no(`imports the feature "${x}", use the event bus`); }
+    else if (!MAY[layer].includes(l)) no(`${layer} must not import ${l}`);
+    else if (logic && layer === 'features' && !test && (l === 'ui' || l === 'render')) no(`logic must not import ${l}, move it to view.ts`);
+  }
+}
+const FEATURES = path.join(SRC, 'features');
+for (const name of fs.existsSync(FEATURES) ? fs.readdirSync(FEATURES) : []) {
+  const has = files(path.join(FEATURES, name), /\.ts$/);
+  if (!has.some(f => path.basename(f) === 'index.ts')) bad.push(`feature ${name} has no index.ts`);
+  if (!has.some(f => /\.test\.ts$/.test(f))) bad.push(`feature ${name} has no test`);
+  if (!ids(D.tech.features).has(name)) bad.push(`feature ${name} is missing in gdd-data.js → tech.features`);
+}
+
+/* 4. Ship rules and the pace of the year. */
+for (const script of ['design/ship-rules.test.js', 'tools/balance.js']) {
+  const run = spawnSync(process.execPath, [path.join(root, script)], { encoding: 'utf8' });
+  if (run.status) bad.push(`${script} failed:\n${(run.stdout + run.stderr).trim().split('\n').slice(-12).join('\n')}`);
+}
+console.log(bad.length ? `${bad.length} problem(s):\n- ${bad.join('\n- ')}` : 'All checks passed.');
+process.exitCode = bad.length ? 1 : 0;

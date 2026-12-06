@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE a tidy workshop board · IDEA the ship's job board · PICTURE the columns · COLOUR same as the design doc · LAYOUT questions first, then columns */
+:root{--bg:#090c14;--panel:#0f1522;--panel2:#182134;--line:#26314a;--fg:#e7eaf1;--muted:#9aa4ba;--accent:#ff9f3a;--on:#190f00;--bad:#ff8379;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--bad:#c0281e;color-scheme:light}}
+:root[data-theme="light"]{--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--bad:#c0281e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:20px max(16px,2vw) 48px;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:34px}h2{font-size:20px}p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:20px}header h1{flex:1 1 240px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:44px}
+input,textarea,select{width:100%}textarea{min-height:88px;resize:vertical}button{cursor:pointer}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#say{color:var(--muted);margin-bottom:16px}#say:empty{display:none}
+#ask{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:24px}#ask:empty{display:none}
+#ask form{display:grid;gap:10px;align-content:space-between;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:16px}
+#board{display:grid;gap:14px;grid-template-columns:repeat(5,1fr);align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:10px}
+.col.over{border-color:var(--accent)}.col>div{display:grid;gap:8px;min-height:44px}
+.hint,.small{color:var(--muted);font-size:14px}
+.card{display:block;width:100%;text-align:start;background:var(--panel2);padding:10px 12px;overflow-wrap:anywhere}
+.card b{display:block;font-weight:600;line-height:1.35}.card:hover{border-color:var(--accent)}
+dialog{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:20px}
+dialog::backdrop{background:#0009}dialog form{display:grid;gap:14px}label{display:grid;gap:4px;font-size:14px;color:var(--muted)}label>*{font-size:16px;color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row .gap{flex:1}.del{color:var(--bad)}
+@media(max-width:1000px){#board{grid-template-columns:1fr}.col>div{min-height:0}}
+</style>
+<body>
+<header><h1>Galaxy Drifters board</h1><button class="main" id="add">Add a task</button></header>
+<p id="say" role="status">Loading tasks…</p>
+<section id="ask" aria-label="Questions for you"></section>
+<main id="board"></main>
+<dialog id="edit"><form method="dialog">
+  <label>Task<input id="f-title" required maxlength="120"></label>
+  <label>Details<textarea id="f-note"></textarea></label>
+  <label>Column<select id="f-status"></select></label>
+  <div class="row"><button type="button" class="del" id="del">Delete</button><span class="gap"></span><button type="button" id="cancel">Cancel</button><button class="main" id="save">Save</button></div>
+</form></dialog>
+<script>
+{
+/* tasks/<id> = { title, note, status, order, milestone, question, answer }. Claude reads and writes the same data (skill: work). */
+const COLS=[['idea','Ideas','Not decided yet'],['ready','Ready','AI takes the top one'],['doing','Doing','AI works on it'],['check','Try it','Your turn: try it, then move it'],['done','Done','']];
+const $=id=>document.getElementById(id),el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e;};
+let db=null,tasks=[],open=null;
+const say=t=>{$('say').textContent=t;};
+const write=async f=>{if(!db)return say('You can only look at the board here.');try{await f();say('');return true;}catch(e){say('That was not saved. Please try again.');}};
+const inCol=s=>tasks.filter(t=>t.status===s).sort((a,b)=>(a.order||0)-(b.order||0));
+const last=s=>Math.max(0,...inCol(s).map(t=>t.order||0))+10;
+const change=(id,data)=>write(()=>db.doc('tasks/'+id).update(data));
+
+for(const[id,name]of COLS)$('f-status').append(el('option',{value:id,textContent:name}));
+function edit(t){open=t;$('f-title').value=t?t.title||'':'';$('f-note').value=t?t.note||'':'';$('f-status').value=t?t.status:'idea';$('del').hidden=!t;$('del').textContent='Delete';$('edit').showModal();$('f-title').focus();}
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('edit').close();
+$('del').onclick=async()=>{if($('del').textContent==='Delete'){$('del').textContent='Really delete?';return;}if(await write(()=>db.doc('tasks/'+open.id).delete()))$('edit').close();};
+$('edit').querySelector('form').onsubmit=async e=>{e.preventDefault();const status=$('f-status').value,data={title:$('f-title').value.trim(),note:$('f-note').value.trim(),status};
+  if(!open||open.status!==status)data.order=last(status);
+  if(await write(()=>open?db.doc('tasks/'+open.id).update(data):db.collection('tasks').add(data)))$('edit').close();};
+
+function card(t){const b=el('button',{className:'card',draggable:true,onclick:()=>edit(t)},el('b',{textContent:t.title||'Untitled'}),t.milestone?el('span',{className:'small',textContent:t.milestone}):null);
+  b.ondragstart=e=>e.dataTransfer.setData('text/plain',t.id);return b;}
+/** Dropped on a card: goes in front of it. Dropped on empty space: goes to the end. */
+function drop(e,status,cards){e.preventDefault();const t=tasks.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!t)return;
+  const list=inCol(status).filter(x=>x!==t),over=cards.find(([,c])=>c.contains(e.target)),i=over?list.indexOf(over[0]):-1;if(over&&over[0]===t)return;
+  change(t.id,{status,order:i<0?last(status):((list[i].order||0)+(i?list[i-1].order||0:(list[i].order||0)-20))/2});}
+function draw(){
+  const typing=$('ask').contains(document.activeElement);
+  if(!typing)$('ask').replaceChildren(...tasks.filter(t=>t.question&&!t.answer&&t.status!=='done').map(t=>{const a=el('textarea',{required:true,placeholder:'Your answer'});a.setAttribute('aria-label','Your answer');
+    const f=el('form',{},el('div',{},el('span',{className:'small',textContent:t.title}),el('h2',{textContent:t.question})),a,el('button',{className:'main',textContent:'Answer'}));
+    f.onsubmit=e=>{e.preventDefault();a.blur();document.activeElement.blur();change(t.id,{answer:a.value.trim()});};return f;}));
+  $('board').replaceChildren(...COLS.map(([id,name,hint])=>{const list=inCol(id),cards=list.map(t=>[t,card(t)]),c=el('section',{className:'col'},el('h2',{textContent:name+(list.length?' '+list.length:'')}),hint?el('p',{className:'hint',textContent:hint}):null,el('div',{},...cards.map(x=>x[1])));
+    c.ondragover=e=>{e.preventDefault();c.classList.add('over');};c.ondragleave=e=>{if(!c.contains(e.relatedTarget))c.classList.remove('over');};c.ondrop=e=>{c.classList.remove('over');drop(e,id,cards);};return c;}));
+}
+draw();
+(async()=>{db=window.claude?await claude.use('db'):null;if(!db)return say('Open this page on claude.ai, signed in, to see the tasks.');
+  const slow=setTimeout(()=>say('The tasks cannot be reached yet. Still trying…'),10000);
+  db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){clearTimeout(slow);say(tasks.length?'':'No tasks yet. Add the first one.');}draw();},()=>{clearTimeout(slow);say('The tasks could not be loaded. Please open the page again.');});})();
+}
+</script>
+</body>
+</html>
