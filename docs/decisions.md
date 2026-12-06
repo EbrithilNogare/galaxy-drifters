@@ -193,3 +193,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-07 — Account and Settings get their own icon in the menu row for now; the row needs a cleanup later. — User.
 - 2026-12-07 — The game never suggests making an account; it is only under the Account icon. — User.
 - 2026-12-07 — Sessions commit and push straight to main; no feature branches or pull requests. — User.
+- 2026-12-07 — No title screen: the player is in the game at once. Until the core pictures load, an HTML loader covers the game (see-through or not, decided with its design). — User.
