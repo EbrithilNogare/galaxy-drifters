@@ -1,9 +1,9 @@
-# Deploys the server (Cloudflare Worker + D1) on every push to main that touches it. The only way production changes (docs/operations.md).
+# Deploys the server (Cloudflare Worker + D1) when a version tag vX.Y is pushed, or when the user runs it by hand on main.
+# The only way production changes (docs/operations.md).
 name: Deploy server
 on:
   push:
-    branches: [main]
-    paths: ['server/**', 'package.json', 'package-lock.json', '.github/workflows/deploy.yml']
+    tags: ['v[0-9]+.[0-9]+']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    # By hand only from main; tags deploy the tagged commit.
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || vars.CLOUDFLARE_API_TOKEN }}

@@ -9,7 +9,7 @@ How the code is built: `docs/architecture.md`. Secrets and sign-in: `docs/securi
 | Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Only `GET /health` → `{"ok","version","commit"}` |
 | Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations |
 | Worker secrets | None (the prototype's `PEPPER` was deleted) |
-| GitHub Actions | `check.yml` on every push (check, guard over all history). `deploy.yml` on pushes to `main` that touch `server/`, `package*.json` or itself |
+| GitHub Actions | `check.yml` on every push (check, guard over all history). `deploy.yml` only when a version tag `vX.Y` is pushed, or when the user runs it by hand on `main` (Actions → Deploy server → Run workflow) |
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later (`docs/decisions.md`) |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
@@ -61,7 +61,7 @@ The token should need only: Workers Scripts edit, D1 edit, Account Analytics rea
 
 ## Versions
 `X.Y.N`: **X.Y** from the newest git tag `vX.Y`, **N** = commits since that tag. `node tools/version.js` prints it.
-- The tagged commit is `X.Y.0`, the next commit `X.Y.1`. To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when.
+- The tagged commit is `X.Y.0`, the next commit `X.Y.1`. To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when. Pushing the tag deploys the server.
 - Only two-part tags count (`v0.2`); others are ignored. `v0.1` sits on the first commit.
 - The deploy stamps the version and the commit into the Worker; `/health` shows both, and the smoke test checks the version. The game will show it too.
 
