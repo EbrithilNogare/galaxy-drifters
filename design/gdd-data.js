@@ -42,12 +42,15 @@ window.GDD = {
   tech: {
     stack: [
       { id: "ts",        name: "TypeScript",        role: "Language, strict mode" },
-      { id: "vite",      name: "Vite",              role: "Dev server + build" },
-      { id: "three",     name: "three.js",          role: "Rendering (perspective camera, pixel textures)" },
+      { id: "vite",      name: "Vite",              role: "Dev server + build, chosen for its PWA plugin" },
+      { id: "pixi",      name: "PixiJS",            role: "Rendering: 2D sprites on the graphics card, crisp pixels, parallax layers" },
       { id: "dom",       name: "Plain DOM + CSS",   role: "UI/HUD overlay, tiny signals, no React" },
       { id: "vitest",    name: "Vitest",            role: "Unit tests for pure game logic" },
       { id: "pwa",       name: "PWA",               role: "Installable web app, offline, landscape lock" },
       { id: "capacitor", name: "Capacitor (later)", role: "Wrap the same web build as Android / iOS app" },
+      { id: "pages",     name: "GitHub Pages",      role: "Hosts the built game, free for a public repository" },
+      { id: "worker",    name: "Cloudflare Workers + D1", role: "Accounts and cloud saves on the free plan; code in server/, deployed by GitHub Actions" },
+      { id: "newrelic",  name: "New Relic",         role: "Logs and errors from the server and players' browsers; Claude reads them" },
     ],
     // Feature plugins. Remove one from src/features.config.ts and the game still runs.
     features: [
@@ -66,6 +69,7 @@ window.GDD = {
       { id: "combat",     deps: ["flight"],            milestone: "M5", desc: "Lasers, shields, HP" },
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Systems, regions, galaxies, edge jumps, black holes, map" },
+      { id: "cloud-save", deps: [],                    milestone: "M6", desc: "Account, sign-in, save copied to the server for other devices" },
       { id: "lab",        deps: ["cargo"],             milestone: "M7", desc: "Gas, fuel cells, module parts, research" },
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
@@ -143,19 +147,17 @@ window.GDD = {
     ],
   },
 
-  // Flight view: 2D gameplay on one flat plane, rendered in 3D for depth.
-  // Perspective camera looks straight down at the play plane (z = 0) and follows the ship.
+  // Flight view: 2D gameplay on one flat plane. The camera follows the ship.
   // Everything you can touch lives ON the plane and moves 1:1. Background layers sit deeper,
-  // so they drift slower (parallax = camH / (camH + depth)).
+  // so they drift slower (parallax: 1 = moves with the world, 0 = fixed).
   spaceView: {
-    camHeight: 1000,
     shipScreenHeight: "≈ 10% of screen height (Micro). Most of the screen is open space to search.",
     layers: [
-      { id: "play",    name: "Play plane",    depth: 0,     parallax: 1.0,  holds: "Ship, NPCs, rocks, wrecks, stations" },
-      { id: "motes",   name: "Near motes",    depth: 400,   parallax: 0.7,  holds: "Faint specks, gives speed feel" },
-      { id: "nebula",  name: "Nebula",        depth: 3000,  parallax: 0.25, holds: "Coloured gas clouds" },
-      { id: "planets", name: "Planets & sun", depth: 15000, parallax: 0.06, holds: "Planets, star glow" },
-      { id: "stars",   name: "Star field",    depth: 99000, parallax: 0.01, holds: "Distant stars" },
+      { id: "play",    name: "Play plane",    parallax: 1.0,  holds: "Ship, NPCs, rocks, wrecks, stations" },
+      { id: "motes",   name: "Near motes",    parallax: 0.7,  holds: "Faint specks, gives speed feel" },
+      { id: "nebula",  name: "Nebula",        parallax: 0.25, holds: "Coloured gas clouds" },
+      { id: "planets", name: "Planets & sun", parallax: 0.06, holds: "Planets, star glow" },
+      { id: "stars",   name: "Star field",    parallax: 0.01, holds: "Distant stars" },
     ],
     // Locked: 1 art pixel = 2 real pixels on Full HD, for the world and the GUI. Other screens: HUD.pixel in hud.js. No zoom.
     screen: [960, 540], // art pixels on a Full HD screen
@@ -438,6 +440,8 @@ window.GDD = {
 
   // Waiting for the user. When answered: move to `decided` and log in docs/decisions.md.
   openQuestions: [
+    { q: "Which free email sender?", proposal: "The codes need our own domain (about $10 a year), then Resend (3 000 a month) or Brevo (300 a day) send them free. Cloudflare's own sender needs the $5 plan." },
+    { q: "Sign in with GitHub too?", proposal: "Possible and free, like Google. Most players have no GitHub account, so it helps mainly testers." },
     { q: "Sound and music?", proposal: "Open. PixelLab can also make sound effects and music." },
     { q: "The other three keystones?", proposal: "One per branch. Open." },
   ],

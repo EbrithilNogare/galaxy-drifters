@@ -1,0 +1,3 @@
+#!/bin/sh
+# Security guard before every commit. Rules: docs/security.md. Never skip it with --no-verify.
+exec node tools/guard.js --staged

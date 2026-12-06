@@ -1,6 +1,6 @@
 # Galaxy Drifters
 
-Single-player 2D top-down space game (flat play plane, 3D-rendered depth). You own ships from 11 classes and fit them: inner grid for modules, engine slots below it, laser slots outside;
+Single-player 2D top-down space game (flat play plane, parallax depth, PixiJS). You own ships from 11 classes and fit them: inner grid for modules, engine slots below it, laser slots outside;
 fly it across star systems, collect minerals / salvage, trade for coins and modules at stations and fight NPCs in danger zones.
 Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`design/gdd-data.js` → `roadmap`) by one person with Claude Pro.
 
@@ -32,6 +32,7 @@ Each fact has one home. Link to it, never copy it.
 | Work by other people that we must credit | `docs/credits.md` |
 | The world, its secret, how texts sound | `docs/design/09-world.md`, `design/story-data.js` |
 | How the code is built | `docs/architecture.md` |
+| Security rules, where secrets live | `docs/security.md` |
 | How to do a repeated job | `.claude/skills/<name>/SKILL.md` (add one only when a job repeats) |
 | Rules for every session | this file (max 100 lines) |
 | What the user likes, across projects | Claude's own memory, never project facts |
@@ -49,8 +50,10 @@ Each fact has one home. Link to it, never copy it.
 | `assets/sprites/` | Finished PixelLab pictures (none yet) |
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
-| `src/` | Game code (empty until M1) |
-| GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public, all rights reserved: `LICENSE`). The Check action runs `tools/check.js` on every push |
+| `frontend/` | The game: Vite app, code in `frontend/src/`. Empty until M1 |
+| `shared/` | Types both sides use: the save format, the server API. Empty until M1 |
+| `server/` | Login and save server: Cloudflare Worker, D1 migrations, settings. Planned in `docs/architecture.md`, empty until M6 |
+| GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |
 
 ## Rules
 

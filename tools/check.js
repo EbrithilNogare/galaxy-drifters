@@ -1,6 +1,6 @@
 /* All automatic checks of the project: node tools/check.js  (what they mean: docs/quality.md, docs/architecture.md) */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
-const root = path.join(__dirname, '..'), SRC = path.join(root, 'src'), bad = [];
+const root = path.join(__dirname, '..'), SRC = path.join(root, 'frontend/src'), bad = [];
 const read = f => fs.readFileSync(f, 'utf8'), lines = f => read(f).trimEnd().split('\n').length;
 const files = (dir, end) => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { recursive: true }).map(f => path.join(dir, f)).filter(f => end.test(f));
 const short = f => path.relative(root, f).replaceAll('\\', '/');
@@ -34,14 +34,14 @@ if (lines(path.join(root, 'CLAUDE.md')) > 100) bad.push('CLAUDE.md is longer tha
 for (const f of [path.join(root, 'CLAUDE.md'), path.join(root, 'README.md'), ...files(path.join(root, 'docs'), /\.md$/), ...files(path.join(root, '.claude/skills'), /\.md$/)]) {
   if (short(f) === 'docs/decisions.md') continue; // history may name old files
   if (lines(f) > 150) bad.push(`${short(f)} is longer than 150 lines`);
-  for (const [, name] of read(f).matchAll(/`((?:design|docs|tools|\.claude)\/[\w./-]+\.(?:js|md|html))/g))
+  for (const [, name] of read(f).matchAll(/`((?:design|docs|tools|\.claude)\/[\w./-]+\.(?:js|md|html))(?![\w.])/g))
     if (![root, path.join(root, 'docs')].some(d => fs.existsSync(path.join(d, name)))) bad.push(`${short(f)} names ${name}, which does not exist`);
 }
 
 /* 3. Game code: layers, features, size. */
 const MAY = { core: ['core'], data: ['data'], ui: ['core', 'ui'], render: ['core', 'data', 'render'], features: ['core', 'data', 'ui', 'render'] };
 for (const f of files(SRC, /\.ts$/)) {
-  const at = path.relative(SRC, f).replaceAll('\\', '/'), [layer, feature] = at.split('/'), text = read(f), test = /\.test\.ts$/.test(f), no = why => bad.push(`src/${at}: ${why}`);
+  const at = path.relative(SRC, f).replaceAll('\\', '/'), [layer, feature] = at.split('/'), text = read(f), test = /\.test\.ts$/.test(f), no = why => bad.push(`frontend/src/${at}: ${why}`);
   if (lines(f) > 300) no('longer than 300 lines, split it');
   if (!test && /Math\.random\(/.test(text)) no('uses Math.random(), use core/random');
   if (!at.includes('/')) continue;
@@ -50,7 +50,7 @@ for (const f of files(SRC, /\.ts$/)) {
   if (logic && !test && /\bdocument\./.test(text)) no('logic must not touch the page, move it to view.ts');
   for (const [, to] of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
     if (/^(react|react-dom)(\/|$)/.test(to)) no('no React');
-    if (/^three(\/|$)/.test(to) && layer !== 'render') no('only src/render may import three');
+    if (/^pixi\.js(\/|$)/.test(to) && layer !== 'render') no('only frontend/src/render may import pixi.js');
     if (!to.startsWith('.')) continue;
     const [l, x] = path.posix.join(path.posix.dirname(at), to).split('/');
     if (layer === 'features' && l === 'features') { if (x !== feature) no(`imports the feature "${x}", use the event bus`); }
@@ -71,5 +71,11 @@ for (const script of ['design/ship-rules.test.js', 'tools/balance.js']) {
   const run = spawnSync(process.execPath, [path.join(root, script)], { encoding: 'utf8' });
   if (run.status) bad.push(`${script} failed:\n${(run.stdout + run.stderr).trim().split('\n').slice(-12).join('\n')}`);
 }
+
+/* 5. Security (docs/security.md): the guard passes, and on a computer (not GitHub) the pre-commit hook is switched on. */
+const guard = spawnSync(process.execPath, [path.join(root, 'tools/guard.js')], { encoding: 'utf8' });
+if (guard.status) bad.push(guard.stderr.trim());
+if (!process.env.CI && spawnSync('git', ['config', 'core.hooksPath'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== '.githooks')
+  bad.push('the security hook is off: run  git config core.hooksPath .githooks');
 console.log(bad.length ? `${bad.length} problem(s):\n- ${bad.join('\n- ')}` : 'All checks passed.');
 process.exitCode = bad.length ? 1 : 0;

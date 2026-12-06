@@ -3,7 +3,7 @@
 Power rules: see `01-ship.md`.
 
 ## §space — Flight view
-- Gameplay is 2D on one flat **play plane**; rendering is 3D (three.js perspective camera looking straight down, following the ship).
+- Gameplay is 2D on one flat **play plane**, drawn with PixiJS; the camera follows the ship.
 - On the plane (move 1:1 with the world): ship, NPCs, rocks, wrecks, stations.
 - Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`spaceView.layers`).
 - Ship is small on screen (a Micro ≈ 48 px, ~10% of height) so you see lots of space to search.

@@ -38,4 +38,4 @@ Each function returns `{ w, h, data }` (RGBA).
 Every module has its own machine, a light frame, and 1–4 lamps at the bottom that show its level (colours from `marks`).
 
 ## In the game
-three.js: bake the sprites to textures on flat quads on the play plane, nearest-neighbour filtering.
+PixiJS: sprites as textures with nearest-neighbour scaling, so pixels stay crisp.

@@ -11,3 +11,13 @@ Thumbs.db
 # Capacitor native builds (later)
 android/app/build/
 ios/App/Pods/
+# Secrets and local server state: never committed (tools/guard.js checks this list)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+!.env.example
+.wrangler/
+*.pem
+*.key
+*.sqlite
+*.sqlite3
