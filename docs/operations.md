@@ -23,6 +23,12 @@ GitHub keeps `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as Actions secre
 The token needs only: Workers Scripts edit, D1 edit, Account Analytics read (for the CPU check). The Worker keeps its own secrets, set by the deploy.
 
 
+## Versions
+`X.Y.N`: **X.Y** from the newest git tag `vX.Y`, **N** = commits since that tag. `node tools/version.js` prints it.
+- The tagged commit is `X.Y.0`, the next commit `X.Y.1`. To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when.
+- Only two-part tags count (`v0.2`); others are ignored. `v0.1` sits on the first commit.
+- The deploy stamps the version and the commit into the Worker; `/health` shows both, and the smoke test checks the version. The game will show it too.
+
 ## Logs: one place, New Relic
 Every log line from every part ends in New Relic, so one query finds a problem from the player's tap to the database.
 
@@ -34,7 +40,8 @@ Every log line from every part ends in New Relic, so one query finds a problem f
 | `level` | `debug`, `info`, `warn`, `error` | `debug` never leaves `dev` |
 | `message` | short text | What happened, in plain words |
 | `sessionId` | random id | One per game start (not the sign-in token). The game sends it to the server as `X-Session-Id`, so the server's lines carry the same id |
-| `version` | git commit, short | Set by the build |
+| `version` | `0.1.6` | From `tools/version.js` (below), set by the build |
+| `commit` | git commit, short | Points to the exact code |
 | `userId` | account number | Only when signed in. Never the nickname, email, token or save |
 | `timestamp` | milliseconds | |
 Optional: `requestId`, `route`, `status`, `ms` (server); `screen`, `fps`, `device` (game).

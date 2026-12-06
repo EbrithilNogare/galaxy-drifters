@@ -51,6 +51,7 @@ Each fact has one home. Link to it, never copy it.
 | `assets/sprites/` | Finished PixelLab pictures (none yet) |
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
+| `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `frontend/` | The game: Vite app, code in `frontend/src/`. Empty until M1 |
 | `shared/` | Types both sides use: the save format, the server API. Empty until M1 |
 | `server/` | Login and save server: Cloudflare Worker, D1 migrations, settings. Planned in `docs/architecture.md`, empty until M6 |

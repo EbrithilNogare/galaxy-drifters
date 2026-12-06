@@ -38,17 +38,21 @@ jobs:
         run: |
           if ls migrations/*.sql >/dev/null 2>&1; then npx wrangler d1 migrations apply DB --remote
           else echo "No migrations yet"; fi
+      - name: Version
+        run: |
+          echo "VERSION=$(node tools/version.js)" >> "$GITHUB_ENV"
+          echo "COMMIT=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - name: Deploy
         working-directory: server
         # On failure the first error line becomes a public annotation, so Claude can read it without signing in to GitHub.
         run: |
           set -o pipefail
-          npx wrangler deploy --var "VERSION:${GITHUB_SHA::7}" 2>&1 | tee deploy.log || {
+          npx wrangler deploy --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" 2>&1 | tee deploy.log || {
             echo "::error::$(grep -m1 -iE 'error|fail' deploy.log | tr -d '\r' | cut -c1-300)"; exit 1; }
       - name: Smoke test
         run: |
           for i in 1 2 3 4 5 6; do
-            body=$(curl -fsS "$HEALTH_URL") && echo "$body" | grep -q "\"version\":\"${GITHUB_SHA::7}\"" && echo "$body" | grep -q '"ok":true' && { echo "Live: $body"; exit 0; }
+            body=$(curl -fsS "$HEALTH_URL") && echo "$body" | grep -q "\"version\":\"$VERSION\"" && echo "$body" | grep -q '"ok":true' && { echo "Live: $body"; exit 0; }
             sleep 5
           done
           echo "Health check failed: ${body:-no answer}"; exit 1

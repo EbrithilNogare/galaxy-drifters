@@ -88,7 +88,7 @@ The game never needs the server to run: without a connection, or with the `cloud
 | `GET /save` | The save, its revision and the server's time |
 | `PUT /save` | The save and the revision it was based on. Another device saved in between → `409` with the server's copy, and the game asks which one to keep |
 | `DELETE /account` | Deletes the player and the save (privacy law: players must be able to). Asks for the password again |
-| `GET /health` | Version (git commit) and whether the database answers |
+| `GET /health` | Version (`0.1.6`), commit, and whether the database answers |
 
 **Rules**
 - The game uploads after something important (bought, docked, mission done), every 5 minutes while playing, and when the page is hidden.

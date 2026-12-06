@@ -1,7 +1,8 @@
 /* Galaxy Drifters server: accounts and cloud saves. Design: docs/architecture.md, docs/operations.md, docs/security.md. */
 export interface Env {
   DB: D1Database;
-  VERSION: string; // git commit, set by the deploy
+  VERSION: string; // 0.1.6 from tools/version.js, set by the deploy
+  COMMIT: string; // short git commit
 }
 
 const json = (body: unknown, status = 200): Response =>
@@ -21,7 +22,7 @@ async function health(env: Env): Promise<Response> {
   } catch {
     db = false;
   }
-  return json({ ok: db, version: env.VERSION }, db ? 200 : 503);
+  return json({ ok: db, version: env.VERSION, commit: env.COMMIT }, db ? 200 : 503);
 }
 
 export default {
