@@ -491,6 +491,10 @@ window.GDD = {
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
+    { id: "rock-look", q: "Rocks in rich systems give more (x1.5, x2). Should they also look bigger?", why: "Today every rock is the same 32 px picture, and one pixel size is locked for all art.", options: [
+      { a: "No, same 32 px rock; only the pieces it gives change. The system's richness shows on the map.", rec: true },
+      { a: "Yes, rich systems use a bigger 48 px or 64 px rock (more PixelLab pictures to make)." },
+      { a: "Same size, but richer rocks glow brighter in their veins." } ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
