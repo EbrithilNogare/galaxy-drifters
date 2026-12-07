@@ -21,7 +21,7 @@ A call costs the same whether it returns 1 picture or 64. So ask for many at onc
 | `create_sound_effect` | 1 for up to 1.6 s |
 | Import, canvas size, workbench | Free |
 
-Plan: 11 human and 2 Hush ships 300, 16 alien ships 370, modules and salvage 120, 8 bosses 240, sky 40, intro film 150, sounds 100 (M7). **About 1 350 in total**, the rest stays in reserve.
+Plan: 11 human and 2 Hush ships 300, 16 alien ships 370, modules and salvage 120, rocks in 3 sizes 30, 8 bosses 240, sky 40, intro film 150, sounds 100 (M7). **About 1 380 in total**, the rest stays in reserve.
 - Draft with 1 generation until the idea works, then one final call. Pick the best of its pictures, also for later use.
 - Colours, outline, mirroring, cleaning edges, turning, lamps and levels: by script, free.
 - Draw half a ship and mirror it when only symmetry is missing.

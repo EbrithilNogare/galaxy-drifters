@@ -163,7 +163,7 @@ window.GDD = {
     screen: [960, 540], // art pixels on a Full HD screen
     wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
     rocksPerScreen: 2, // on a Full HD screen (1920×1080)
-    rockSize: 32, // px. All rocks have this size, and any ship can pick them up. A Micro is 48 px.
+    rockSize: 32, // px at richness x1; a rock is rockSize × rich (48 px at x1.5, 64 px at x2). Any ship can pick any rock up. A Micro is 48 px. The code-drawn rocks are 32 px stand-ins until PixelLab.
   },
 
   // M1–M4. Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
@@ -491,10 +491,6 @@ window.GDD = {
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
-    { id: "rock-look", q: "Rocks in rich systems give more (x1.5, x2). Should they also look bigger?", why: "Today every rock is the same 32 px picture, and one pixel size is locked for all art.", options: [
-      { a: "No, same 32 px rock; only the pieces it gives change. The system's richness shows on the map.", rec: true },
-      { a: "Yes, rich systems use a bigger 48 px or 64 px rock (more PixelLab pictures to make)." },
-      { a: "Same size, but richer rocks glow brighter in their veins." } ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
@@ -538,7 +534,7 @@ window.GDD = {
     { q: "Fuel cells carried?",         a: "Yours, in the lab's cell store: 4 at the start, upgraded up to 100." },
     { q: "System names?",               a: "Keep the AI's first names for the 18 new systems; rename any later on the board." },
     { q: "Ores in a system?",          a: "Exactly two, nothing else; low tiers at the arm ends (and all around Sol), high tiers next to the black hole; one hot arm, one icy." },
-    { q: "Rich systems?",              a: "A rock gives more: x1 arm end, x1.5 middle, x2 next to the black hole (70 pieces at x1)." },
+    { q: "Rich systems?",              a: "Bigger rocks that give more: x1 arm end (32 px), x1.5 middle (48 px), x2 next to the black hole (64 px); 70 pieces at x1." },
     { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
     { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
     { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },

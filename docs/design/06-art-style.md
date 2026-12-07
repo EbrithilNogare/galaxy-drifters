@@ -13,7 +13,7 @@ PixelLab makes about 90% of the pictures (how: `pixel-art` skill). The code-draw
 | PixelLab | Game code |
 |---|---|
 | Ships from outside (grey), alien and Hush ships | Paint colours, engine fire, guns turning, shield hits, breaking apart |
-| Modules, salvage, wrecks | Level lamps on modules, colours of the mineral veins |
+| Modules, salvage, wrecks, rocks (4 shapes × 3 sizes) | Level lamps on modules, colours of the mineral veins |
 | Planets, suns, nebulas, black holes | Stars, moving background |
 | | The inside of ships (the grid must fit exactly), achievements (made from other sprites) |
 | | Stations (1568 px, PixelLab objects end at 400 px) and the GUI |

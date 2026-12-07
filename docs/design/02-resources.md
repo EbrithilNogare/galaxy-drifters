@@ -8,12 +8,12 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 
 | Source | How |
 |---|---|
-| Minerals (`asteroid`) | Rare rocks floating in space, all the same size (32 px). About 2 on a Full HD screen. Each gives 70 pieces times its system's richness (x1, x1.5 or x2). |
+| Minerals (`asteroid`) | Rare rocks floating in space. About 2 on a Full HD screen. Each gives 70 pieces times its system's richness, and looks as big: 32 px at x1, 48 px at x1.5, 64 px at x2. |
 | Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
 | Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
 
 ## Minerals
-Ten minerals. They all come in the same 4 rocks: dark stone with glowing veins. Only the colour of the veins tells which mineral it is, so no two
+Ten minerals. They all come in the same 4 rock shapes, each in 3 sizes (32, 48, 64 px): dark stone with glowing veins. Only the colour of the veins tells which mineral it is, so no two
 colours may look alike. Same picture in space and in the cargo (`SPRITES.resource(id, shape)`). Some minerals are only for selling, on purpose.
 
 **Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
