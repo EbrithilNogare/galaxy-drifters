@@ -35,7 +35,7 @@ Play first: the game starts at once and saves on the device. Signing in only cop
 The game never asks you to make an account; you find it under the Account icon.
 No title screen: the game opens straight into flight. Only an HTML loader covers it until the core pictures are loaded (it may be see-through).
 Sign-in opens from the Account icon over the running game.
-Sign-in offers Sign in, New account and Google side by side, never "type your name and we will see": nobody may learn which accounts exist (`docs/security.md`).
+Sign-in offers Sign in, New account and Google side by side. An account is a nickname and a password, or Google; no email (`docs/security.md`).
 
 ## Other modes
 - Map: full-screen system/galaxy map.

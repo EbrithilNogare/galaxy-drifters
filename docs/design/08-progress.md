@@ -13,7 +13,8 @@ Ships and module levels need a player level. This keeps the pace even if somebod
 
 ## Skills
 - One skill point per level, plus some from bosses and missions. Take points back at a station for coins, dearer every time.
-- One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play: free jumps, Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research. The other three are open (`key-mining`, `key-combat`, `key-build` on the Questions page).
+- One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play (`skills.keystones`): a mining robot that picks up nearby rocks while on, a 30 s cloak, free jumps, a lab keystone (designed with the lab later), Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research.
+- The mining robot is the one exception to "nothing is picked up automatically" (`02-resources.md`): it has to be switched on.
 
 ## Technology
 A module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 (where a normal player is at hour 24) and the Sunlighter base mission.

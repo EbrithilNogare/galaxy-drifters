@@ -15,7 +15,7 @@ Power rules: see `01-ship.md`.
 - Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
 - speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too.
 - Camera: follows ship, **fixed north-up**; the ship sprite rotates. No zoom; the pixel size is locked (`07-ui-controls.md`).
-  Rotated sprites are not pixel-aligned: how they turn is open (`rotation` on the Questions page).
+  Rotated sprites are not pixel-aligned: how they turn is decided by eye on a test page (board task).
 - No heat to manage on the ship in v1. Region effects: `03-universe-zones.md`.
 
 ## Jumps

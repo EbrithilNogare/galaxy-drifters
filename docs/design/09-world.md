@@ -21,7 +21,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - The Milky Way and the Solar System are real. Everything else is invented, follows real physics, and has our own names.
 - **One Earth**, no human factions; missions come from Earth. The **Wakeful** stay: raiders who left Earth's companies. They are the enemies in the Milky Way.
 - Earth pilots fly in the Milky Way only. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
-- The intro (30–60 s) shows Earth today and your job: find new places to mine. How it is shown without a title screen is open (open question `intro` on the Questions page).
+- The intro: 30–60 s on the first start, skippable, before the first flight. Earth's mining office welcomes you with a short HR training that teaches mining and fighting. Whether you watch or play it, and how far its dry humour goes: open questions `intro-form`, `intro-voice`, `company` on the Questions page.
 
 ## Species
 | Species | Galaxy | Ships | To you | You learn |
@@ -33,7 +33,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile | — |
 
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside. Shapes are tried with PixelLab.
-- 2 alien modules each for now, later 5 or more: odd shapes on the grid, an effect no human module has. The data has one each; the second ones are open (open question `alienmods` on the Questions page). What alien drops are is open too (`drops`).
+- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home region sells them, for coins and its drop (`02-resources.md`).
 - Every species builds its own stations, shaped like its ships. You can dock at all of them: sell, buy, save, respawn. Every station has a safe zone where nobody attacks.
 - No friendly alien pilots: in alien galaxies there are only enemies. You overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears. It comes out around burned-out stars.
@@ -45,7 +45,7 @@ A keystone (`08-progress.md`) also makes it readable.
 
 ## Battlefields
 Where two species meet: the Burn (Krett and Wenna) and the Scar (Oolm and Tesk).
-Radiation burns the hull (shields stop it), wreck fields hold salvage of both species, mines wait in the dark.
+Radiation drains shields in the whole system (`03-universe-zones.md`), wreck fields hold the drops of both species, mines wait in the dark.
 
 ## Voice
 Dark and calm. Short sentences, plain words, things left unsaid. The more frightening it is, the more politely it is said.

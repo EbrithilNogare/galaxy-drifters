@@ -78,22 +78,19 @@ The game never needs the server to run: without a connection, or with the `cloud
 
 **Database as code, no ORM.** A small tool of ours (tools/db.js, about 80 lines, no dependencies) applies every migration to an empty
 in-memory database with Node's built-in `node:sqlite`, then writes `schema.sql` and `types.ts`. The check fails when either is out of date or when a
-migration that already ran was changed. Queries are plain D1: `prepare('… WHERE email = ?').bind(email)`; the guard blocks SQL built from text.
+migration that already ran was changed. Queries are plain D1: `prepare('… WHERE nickname = ?').bind(nickname)`; the guard blocks SQL built from text.
 The live database changes only through `wrangler d1 migrations apply --remote` in the deploy.
 
-**Tables (plan; once built, `schema.sql` replaces this list):** `users` (id, nickname unique ignoring case, email unique, email checked yes/no, client salt, server salt, password check value or empty, Google id or empty, created),
-`sessions` (SHA-256 of the token, user, expires), `saves` (user, save, save version, revision, updated), `codes` (hash of an email or reset code, user, kind, tries, expires),
-`tries` (account or network address, failed tries, until).
+**Tables (plan; once built, `schema.sql` replaces this list):** `users` (id, nickname unique ignoring case, salt, password check value or empty, Google id or empty, created),
+`sessions` (SHA-256 of the token, user, expires), `saves` (user, save, save version, revision, updated), `tries` (account or network address, failed tries, until).
 
 **Endpoints** (how sign-in and tokens work: `docs/security.md`)
 | | |
 |---|---|
-| `POST /auth/register` | nickname, email, client salt, hashed password, Turnstile answer. Emails a 6-digit code |
-| `POST /auth/verify` | The code (15 minutes, 5 tries). Until the email is checked the account cannot save to the server |
-| `POST /auth/start` | nickname **or** email → the salt for the device's hash |
-| `POST /auth/login` | nickname or email, hashed password → bearer token |
-| `GET /auth/google`, `/auth/google/callback` | Google sign-in (OpenID Connect, code flow with PKCE). Google has already checked the email. New player: choose a nickname next |
-| `POST /auth/forgot`, `/auth/reset` | A code by email, then a new password |
+| `POST /auth/register` | nickname, password, Turnstile answer → bearer token |
+| `POST /auth/login` | nickname, password → bearer token |
+| `GET /auth/google`, `/auth/google/callback` | Google sign-in (OpenID Connect, code flow with PKCE). New player: choose a nickname next. Only the Google id is kept, not the email |
+| `POST /auth/password` | Old and new password |
 | `POST /auth/logout` | Ends this device's token (or all of them) |
 | `GET /save` | The save, its revision and the server's time |
 | `PUT /save` | The save and the revision it was based on. Another device saved in between → `409` with the server's copy, and the game asks which one to keep |
@@ -105,7 +102,6 @@ The live database changes only through `wrangler d1 migrations apply --remote` i
 - The save travels gzip-compressed (the browser's `CompressionStream`). **The server never parses it**: it checks the size (at most 256 KB) and stores the bytes.
   The game checks the format when it loads. A single-player save needs no more trust than that.
 - The lab's offline time and other "while away" clocks use the server's time, not the device's.
-- Email (codes) through a free sender with our own domain (open question in `gdd-data.js`).
 
 
 Deploy, CPU budget, free limits, logs and AI access: `docs/operations.md`.

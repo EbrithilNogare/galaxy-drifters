@@ -255,7 +255,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
     <div class="mods" id="minerals"></div>
     <div class="sub-h">Picking up an ore: 100 pieces per rock</div>
     <div class="view" id="pickup" style="padding:0;overflow:hidden"></div>
-    <div class="sub-h">Salvage: only from destroyed ships</div>
+    <div class="sub-h">Salvage and alien drops: only from destroyed ships</div>
     <div class="mods" id="salvage"></div>
     <div class="sub-h">Looting a wreck works the same way</div>
     <div class="view" id="looting" style="padding:0;overflow:hidden"></div>
@@ -527,7 +527,7 @@ for(const[name,gens]of[['No Generator',0],['1 Generator',1],['4 Generators',4]])
 /* ---------- §resources ---------- */
 const usedFor=r=>G.modules.filter(m=>Object.values(m.needs).some(n=>n[r])).map(m=>m.name).join(', ');
 (()=>{const card=(r,style,html)=>el('div',{class:'card',style:`border-top:3px solid ${r.color}`},el('div',{class:'art',style,html}),el('h3',{},r.name),
-    el('dl',{class:'kv',html:[['Sells for',SV.coins(G.shipRules.resourceValue[r.tier])],['Found in',r.where],['Needed for',usedFor(r.id)||'only to sell']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}),el('div',{class:'tags'},el('span',{class:'tag',style:`border-color:${TIERC[r.tier-1]};color:${TIERC[r.tier-1]}`},'Tier '+r.tier),el('span',{class:'tag'},r.real?'real':'invented')));
+    el('dl',{class:'kv',html:[['Sells for',r.src==='asteroid'?SV.coins(G.shipRules.resourceValue[r.tier]):'never sold'],['Found in',r.where],['Needed for',usedFor(r.id)||(r.src==='drop'?'alien modules':'only to sell')]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}),el('div',{class:'tags'},el('span',{class:'tag',style:`border-color:${TIERC[r.tier-1]};color:${TIERC[r.tier-1]}`},'Tier '+r.tier),el('span',{class:'tag'},r.real?'real':'invented')));
   for(const r of G.resources)r.src==='asteroid'?$('#minerals').append(card(r,'display:grid;grid-template-columns:repeat(2,64px);gap:6px 14px',[0,1,2,3].map(k=>SV.img(...res(r.id,k),2)).join(''))):$('#salvage').append(card(r,'height:112px',SV.img(...res(r.id),5)));
   const steps=(H,T,first,paint)=>{const[c,x]=cv(480,H);stars(x,480,H,H,90);T.forEach((t,i)=>{const X=52+i*(T.length>4?92:140);t?paint(x,t,X):put(x,first,X,H/2);});put(x,me('nano',{thrust:0}),452,H/2);return wide(c);};
   $('#pickup').append(steps(84,[0,.35,.7,1,1.35],res('iron'),(x,t,X)=>breakRock(x,'iron',0,t,X,42,0,452,42)));
@@ -569,7 +569,7 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
     badlands:x=>{put(x,me(),76,50);put(x,npc('raiders',1),26,36,.7,1.4);put(x,npc('raiders'),124,42,.5,-1.5);bolt(x,94,48,1);},
     void:x=>{put(x,cloud(150,88,'#5a3d8f',9),75,44);put(x,me(),75,48);for(const[a,b,t]of[[18,18,2],[26,64,1.2],[54,12,2.8],[130,20,-2],[112,74,-.9],[136,56,-1.4]])put(x,npc('hush',0,{thrust:0}),a,b,.8,t);}};
   for(const z of G.zones){const[c,x]=cv(150,88);stars(x,150,88,z.id.length*5,z.id==='void'?14:50);vign[z.id](x);
-    $('#zoneCards').append(el('div',{class:'card zone',style:`--zc:${z.color}`},el('div',{class:'art',style:'padding:0;overflow:hidden'},wide(c)),el('h3',{},z.name),el('p',{class:'small'},z.rule),el('div',{class:'tags'},el('span',{class:'tag'},'NPCs: '+z.npcs),el('span',{class:'tag'},z.weapons?'weapons on':'weapons locked'),el('span',{class:'tag'},'loot T'+z.tiers.join('–')))));}
+    $('#zoneCards').append(el('div',{class:'card zone',style:`--zc:${z.color}`},el('div',{class:'art',style:'padding:0;overflow:hidden'},wide(c)),el('h3',{},z.name),el('p',{class:'small'},z.rule),el('div',{class:'tags'},el('span',{class:'tag'},'NPCs: '+z.npcs),el('span',{class:'tag'},z.weapons?'weapons on':'weapons locked'))));}
   {const[c,x]=cv(320,180);stars(x,320,180,77,90);dots(x,170,90,100,80,'#ff5a4f');dots(x,170,90,62,52,'#f2b84b');put(x,npc('raiders',1),170,92,.8);put(x,me(),34,110,.9);wide(c).style.maxWidth='600px';const host=$('#aggro');host.classList.add('map');host.append(c);
     host.append(el('div',{class:'lbl',style:'left:53%;top:10%;color:#ff5a4f'},'sensor range → attack'),el('div',{class:'lbl',style:'left:53%;top:26%;color:#f2b84b'},'close range'),el('div',{class:'lbl',style:'left:11%;top:88%'},'you: unseen'));}
   for(const f of G.factions){const cl=f.stance==='hostile'?'var(--bad)':'var(--warn)';
@@ -685,7 +685,7 @@ for(const s of G.species){const c=document.createElement('canvas');drawSpecies(c
   new ResizeObserver(draw).observe(cvm.parentElement);
   $('#regionLegend').innerHTML=[['#16203a','People'],...G.species.map(s=>[fillOf(s.id),s.name]),['#2a1a18','Nobody'],...G.zones.map(z=>[z.color,'dot: '+z.name]),['#ff9f3a','you start']].map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('');}
 const OWNER=Object.fromEntries(G.species.map(s=>[s.id,s.name])),GN=Object.fromEntries(G.universe.galaxies.map(g=>[g.id,g.name]));
-$('#regions').innerHTML='<tr><th>Galaxy</th><th>Region</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Home of</th><th>Only here</th></tr>'+G.universe.regions.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${r.home?esc(RES[r.home].name):'—'}</td><td>${esc(r.only)}</td></tr>`).join('');
+$('#regions').innerHTML='<tr><th>Galaxy</th><th>Region</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.regions.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only)}</td></tr>`).join('');
 const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for coins, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.join(', ')+', and three still open.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 20 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
 const L=G.lab;$('#labCards').append(...[['Collect','Four collectors, one per gas, each with its own level: '+L.collectors.map(c=>c.name+' (from level '+c.opens+')').join(', ')+'. Upgrades take time, one at a time.'],['Craft',L.crafts.map(c=>c.name+' ('+c.minutes+' min)').join(', ')+'. Queue of '+L.queue+'. Recipes from levels and missions.'],['Research',L.research.map(r=>r.name).join(', ')+'. One at a time; works up to '+L.offlineHours+' h while you are away.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));}
 const PIC={ship:id=>SV.ship(id),module:id=>mod(id,S.MODULE[id].grows?4:1),resource:id=>res(id)};

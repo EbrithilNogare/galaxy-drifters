@@ -95,6 +95,10 @@
     scrap(s) { s.part([[1, 10], [10, 1], [15, 6], [12, 7], [12, 9], [9, 9], [9, 12], [6, 15]], { g: 'O' }); for (const i of [0, 1, 2]) s.fill(4 + i * 3, 9 - i * 3, 2, 2, 'K', 0); s.box(11, 11, 4, 4, { g: 'M' }); s.fill(12, 12, 2, 2, 'K', 0); },
     lens(s) { s.part([[8, 1], [11, 4], [12, 8], [11, 12], [8, 15], [5, 12], [4, 8], [5, 4]], { g: 'O', t: 3 }); s.fill(6, 4, 2, 7, 'O', 5); s.fill(9, 10, 1, 2, 'O', 1); for (const y of [1, 12]) s.box(3, y, 10, 3, { g: 'M', t: 4 }); },
     core(s) { s.part(circle(8, 8, 6.5, 8), { g: 'M', t: 2 }); s.part(circle(8, 8, 4.4, 10), { g: 'O', t: 3, mode: 'dome' }); s.fill(7, 6, 2, 4, 'O', 5); for (const [x, y] of [[7, 1], [7, 13], [1, 7], [13, 7]]) s.fill(x, y, 2, 2, 'D', 4); },
+    teeth(s) { s.part([[8, 1], [12, 14], [8, 11], [4, 14]], { g: 'O', t: 3 }); s.fill(7, 4, 2, 6, 'O', 5); },
+    silk(s) { s.part(circle(8, 8, 6.5, 10), { g: 'O', t: 1 }); for (const y of [4, 7, 10]) s.fill(3, y, 10, 1, 'O', 5); },
+    gel(s) { s.part(circle(8, 9, 6, 10), { g: 'O', mode: 'dome' }); s.fill(6, 6, 2, 2, 'O', 5); },
+    glyphs(s) { s.part([[8, 1], [15, 8], [8, 15], [1, 8]], { g: 'O', t: 2 }); s.box(6, 6, 4, 4, { g: 'M' }); },
     relic(s) { s.part([[8, 1], [13, 6], [11, 14], [5, 14], [3, 6]], { g: 'O', mode: 'dome' }); s.box(6, 5, 4, 5, { g: 'E', t: 4, round: 1 }); },
   };
   /** Picture of a resource. Minerals are 32×32 rocks in 4 shapes, the rest are 16×16 icons. */

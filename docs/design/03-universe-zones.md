@@ -1,6 +1,6 @@
 # §universe / §zones / §stations — Universe, zones, NPCs, stations
 
-Lists: `design/gdd-data.js` → `universe`, `stars`, `zones`, `factions`, `pilots`, `stations`.
+Lists: `design/gdd-data.js` → `universe`, `stars`, `zones`, `factions`, `bosses`, `pilots`, `stations`.
 
 ## Hierarchy
 Universe → Galaxies (4) → Regions (13) → Star systems → Bodies (star, planets, moons, belts, nebulae, stations, wrecks).
@@ -15,24 +15,31 @@ Universe → Galaxies (4) → Regions (13) → Star systems → Bodies (star, pl
 |---|---|---|
 | Milky Way | Sol, the Narrows, the Fence | people, the Wakeful; the Sunlighter base hides in the Fence |
 | Ember Reach | the Kilns, Trikk, Wehla, the Burn | Krett and Wenna, their battlefield |
-| Shroud | the Scar, Lohun, Setik, — | Oolm and Tesk, their battlefield, the Hush |
+| Shroud | the Scar, Lohun, Setik, the Hollow | Oolm and Tesk, their battlefield, the Hush |
 | The Halo | the Berth, the Halo | the Hush; a galaxy the Sunlighters built |
 
-Each region has one owner; every region holds a clue, and charting all its systems is an achievement. What else each region holds (home ore, modules, boss lairs) is open (open question `homes` on the Questions page).
-Each next module level needs an ore from a region you have not farmed yet.
+Each region has one owner; every region holds a clue, and charting all its systems is an achievement. A species' home region sells its modules. Eight regions hold a named boss's lair (`bosses`).
+
+## Ores
+The galaxy's own geography decides which ores lie where (its centre, the middle of its arms, the arm ends), not the zone. Iron and other common ores are mixed in everywhere as noise.
+Rocks further from the Milky Way are larger and give more. The exact map and amounts: open question `ore-map` on the Questions page. Better module levels need ore from further out.
 
 ## Real physics
-Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. Battlefields have **radiation** (`09-world.md`); what heat and dark regions do is open (open question `effects` on the Questions page). Space is squeezed: a system is about a minute across.
+Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. Region rules (`universe.rules`), each for a whole system:
+- **Radiation** (battlefields): drains shields, never the hull.
+- **Dark**: you see only a small circle around you, the map corner too; enemies also see you later and give up sooner.
+- **Heat**: open question `heat` on the Questions page.
+ Space is squeezed: a system is about a minute across.
 
 ## Zones
-| Zone | NPCs | Weapons | Loot tier |
-|---|---|---|---|
-| Haven | pilots, no enemies | locked | 1 |
-| Frontier | pilots; enemies ignore you until you shoot | yes | 1–3 |
-| Badlands | enemies attack on sight | yes | 3–4 |
-| Deep Void | the Hush in packs, no sunlight | yes | 4–5 |
+| Zone | NPCs | Weapons |
+|---|---|---|
+| Haven | pilots, no enemies | locked |
+| Frontier | pilots; enemies ignore you until you shoot | yes |
+| Badlands | enemies attack on sight | yes |
+| Deep Void | the Hush in packs, no sunlight | yes |
 
-Zones are areas inside systems, and whole systems can be mostly one zone. Whether the galaxy or the zone sets the ore tier is open (open question `tiers` on the Questions page).
+Zones are areas inside systems, and whole systems can be mostly one zone. They set the danger, not the ore.
 
 ## Pilots
 NPC pilots live like players (`pilots` in the data). They mine, sell at stations, fight enemies and take contracts you never see; they never take yours.

@@ -23,36 +23,36 @@ Security comes first, even before speed of development.
 | Secret | Lives in | Read by |
 |---|---|---|
 | Cloudflare deploy token `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
-| Pepper, Google and GitHub sign-in secrets, email key, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
+| Pepper, Google sign-in secret, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
 | New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the build | The game |
 | Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `npm run dev`: Vite (only `VITE_…` and `NEW_RELIC_PUBLIC_KEY`) and `wrangler dev` |
 | AI's read-only keys (New Relic queries, Cloudflare logs and analytics) | `.env` in the repository root (ignored by git) | Claude, on this computer |
 
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.
 
-## Passwords: strong, and still under 1 ms on the server
-The slow, deliberate work happens on the player's device; the server only does fast, keyed work. A stolen database is useless without the pepper,
-and even with it every guess still costs the full slow hash.
-1. `POST /auth/start` with the nickname or email returns that account's salt. An unknown name gets a made-up salt (from the pepper), so nobody can test which accounts exist.
-2. The game computes **PBKDF2-SHA-256, 600 000 rounds** (OWASP's level) of the password with that salt, in the browser (Web Crypto; under a second on a phone).
-   The password itself never leaves the device; what is sent works only for this game.
-3. The server stores and compares **HMAC-SHA-256(pepper, sent value + server salt)**, in constant time. The pepper is a Worker secret, never in the database.
+## Accounts and passwords
+An account is a **nickname and a password**, or **Google**. No email: no email codes, no password reset by email. Forgotten passwords: open question `recovery` on the Questions page.
+1. `POST /auth/register` and `POST /auth/login` send the nickname and the password over HTTPS. The password is never stored or logged.
+2. The server stores **PBKDF2-SHA-256 (password, own random salt, pepper)** with as many rounds as fit 5 ms of CPU (the free plan stops a request at 10 ms),
+   measured when accounts are built; a few thousand. The pepper is a Worker secret, never in the database, so a stolen database alone is useless.
+   This is about 100 times cheaper to guess than the 600 000 rounds OWASP asks for, once the pepper leaks too (open question `hash`).
+3. Compared in constant time. An unknown nickname costs the same time as a wrong password.
 
-**Password rules** (NIST 800-63B): at least 12 characters, at most 128 (only so a phone hashes it quickly), any letters or spaces (normalised NFKC), no "must contain a digit" rules.
+**Password rules** (NIST 800-63B): at least 12 characters, at most 128, any letters or spaces (normalised NFKC), no "must contain a digit" rules.
 The game refuses passwords found in known leaks (Have I Been Pwned range check: only the first 5 characters of a hash leave the device).
 
-**Wrong tries:** 5 per account, then 15 minutes of waiting; also counted per network address. Cloudflare Turnstile (free) on sign-up, sign-in and reset.
+**Wrong tries:** 5 per account, then 15 minutes of waiting; also counted per network address. Cloudflare Turnstile (free) on sign-up and sign-in.
 
 ## Sessions: bearer tokens
 - A successful sign-in returns a **token**: 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry.
 - The game keeps it in `localStorage`, only through `frontend/src/…/session.ts`, and sends `Authorization: Bearer <token>`.
   Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
-- 90 days, renewed on use; one per device. Sign out deletes it; "sign out everywhere" deletes all. Changing the email or password, and deleting the account, ask for the password again.
+- 90 days, renewed on use; one per device. Sign out deletes it; "sign out everywhere" deletes all. Changing the password and deleting the account ask for the password again.
 - A token can only read and write the save. That limits what a stolen one can do.
 
 ## Rules for the server and the game
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.
-- Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens, codes, emails or saves.
+- Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens or saves.
 - The game page carries a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code.
   This is the main shield for the token in `localStorage`, together with the guard's ban on HTML from text.

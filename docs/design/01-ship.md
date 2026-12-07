@@ -26,7 +26,7 @@ M1–M4. **Shield, Generator and Cargo grow:** 1×1, 1×2, 2×2, 2×2. Everythin
 Bigger levels give more per cell. Power use of growing modules follows their cells. The 1-wide Nano can use growing modules only up to M2.
 
 ## Costs
-M1 and M2 cost coins. M3 and M4 also cost ore from the cargo on board and/or a few pieces of salvage (`modules[].needs`, `02-resources.md`). Selling gives back half the coins, no resources.
+M1 and M2 cost coins. M3 and M4 also cost ore from the cargo on board and/or a few pieces of salvage (`modules[].needs`), plus 2 (M3) or 5 (M4) module parts from the lab (`marks[].parts`, `02-resources.md`). Selling gives back half the coins, no resources.
 
 ## Power
 - Built-in power = 2 + 1 per engine and laser slot, plus a small built-in battery. A Generator adds power and its own battery.

@@ -13,7 +13,7 @@ How the code is built: `docs/architecture.md`. Secrets and sign-in: `docs/securi
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later (`docs/decisions.md`) |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
-| Not set up yet | GitHub Pages, the game (`frontend/`, `shared/`), New Relic sending (keys only), email sender and domain, accounts and saves |
+| Not set up yet | GitHub Pages, the game (`frontend/`, `shared/`), New Relic sending (keys only), accounts and saves |
 
 `deploy.yml` today: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations
 (skipped while `server/migrations/` is empty) → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version.
