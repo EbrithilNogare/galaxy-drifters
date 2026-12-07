@@ -68,7 +68,7 @@ window.GDD = {
       { id: "pilots",     deps: ["npc", "stations"],   milestone: "M5", desc: "NPC pilots who live like players, shared kills, chat" },
       { id: "combat",     deps: ["flight"],            milestone: "M5", desc: "Lasers, shields, HP" },
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
-      { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Systems, regions, galaxies, edge jumps, black holes, map" },
+      { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloud-save", deps: [],                    milestone: "M6", desc: "Account, sign-in, save copied to the server for other devices" },
       { id: "lab",        deps: ["cargo"],             milestone: "M7", desc: "Gas, fuel cells, module parts, research" },
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
@@ -133,7 +133,7 @@ window.GDD = {
         "All ship classes in two rows, small ships on top. Yours say Yours, the one you fly says Flying, the rest show their price.",
         "Click one of yours to fly it; click another to buy it." ] },
       { id: "map", name: "Galaxy map", open: "Click the small map", parts: [
-        "Full screen: stars, systems coloured by zone, jump routes. Click anywhere to close." ] },
+        "Full screen: the galaxy's hexagons, one per star system, in the owner's colour with a zone dot; the black hole, and where you are. Neighbours are one edge jump away. Click anywhere to close." ] },
     ],
     controls: [
       { action: "Fly (main)",      touch: "Hold finger where to go",       desktop: "Hold left mouse where to go" },
@@ -331,33 +331,52 @@ window.GDD = {
       { id: "shroud", name: "Shroud",      shape: "irregular",  zones: ["badlands", "void"],     ores: [3, 4],    enemies: 4, stationAway: 20000, note: "Oolm, Tesk, the Hush" },
       { id: "halo",   name: "The Halo",    shape: "ring",       zones: ["void"],                 ores: [4, 5],    enemies: 5, stationAway: 30000, note: "Built by the Sunlighters. The Hush" },
     ],
-    // Placed by hand. The seed only places ores and enemies. own = who owns it; the boss lairs are in `bosses`; rule = only in some of its systems; at = [column, row] of its centre on the map of all galaxies.
-    regions: [
-      { id: "sol",     galaxy: "milky", name: "Sol",         kind: "core",        own: "people",  zone: "haven",    systems: 4,     only: "Earth Station above a grey Earth. The Moon, Mars, the asteroid belt" , at: [1, 4] },
-      { id: "narrows", galaxy: "milky", name: "The Narrows", kind: "core",        own: "people",  zone: "frontier", systems: 4,   only: "The first stars after Sol. Titanium too" , at: [2, 6] },
-      { id: "fence",   galaxy: "milky", name: "The Fence",   kind: "border",      own: "people",  zone: "frontier", systems: 4,   only: "Wakeful raiders. A system too perfect to be natural hides the Sunlighter base" , at: [3, 2] },
-      { id: "kilns",   galaxy: "ember",  name: "The Kilns",   kind: "shared",      own: "nobody",  zone: "frontier", systems: 4, rule: "heat", only: "Out of the Drain. A Krett and a Wenna station side by side" , at: [8, 4] },
-      { id: "trikk",   galaxy: "ember",  name: "Trikk",       kind: "domain",      own: "krett",   zone: "badlands", systems: 4,     rule: "heat", only: "Krett packs and their boss" , at: [9, 2] },
-      { id: "wehla",   galaxy: "ember",  name: "Wehla",       kind: "domain",      own: "wenna",   zone: "frontier", systems: 5, only: "Wenna webs around the richest rocks" , at: [9, 6] },
-      { id: "burn",    galaxy: "ember",  name: "The Burn",    kind: "battlefield", own: "nobody",  zone: "badlands", systems: 4,     rule: "radiation", only: "Where the Krett and Wenna fight. The black hole to Shroud" , at: [11, 4] },
-      { id: "scar",    galaxy: "shroud", name: "The Scar",    kind: "battlefield", own: "nobody",  zone: "badlands", systems: 4,    rule: "radiation", only: "Out of the Swallow into the Oolm–Tesk war. A pulsar" , at: [16, 4] },
-      { id: "lohun",   galaxy: "shroud", name: "Lohun",       kind: "domain",      own: "oolm",    zone: "badlands", systems: 5, rule: "dark", only: "Brown dwarfs. Oolm Gel" , at: [17, 2] },
-      { id: "setik",   galaxy: "shroud", name: "Setik",       kind: "domain",      own: "tesk",    zone: "frontier", systems: 5, only: "The best market. Books in every language. The Seal Key" , at: [17, 6] },
-      { id: "hollow",  galaxy: "shroud", name: "The Hollow",  kind: "dark",        own: "hush",    zone: "void",     systems: 5, rule: "dark", only: "Burned-out stars. The Hush" , at: [19, 4] },
-      { id: "berth",   galaxy: "halo",   name: "The Berth",   kind: "wild",        own: "nobody",  zone: "void",     systems: 6, rule: "dark", only: "A second Sunlighter base. The Hush hive feeds here" , at: [24, 4] },
-      { id: "halo",    galaxy: "halo",   name: "The Halo",    kind: "built",       own: "nobody",  zone: "void",     systems: 3, rule: "dark", only: "Perfect systems, nobody home. The last star map points further" , at: [26, 4] },
+    // Star systems: one hexagon each (pointy top, axial hex = [q, r]: q right, r down-right), placed by hand. The seed only places ores and enemies.
+    // Each side of a system leads to the neighbour on that side (an edge jump); a side with no neighbour is the galaxy's edge.
+    // own = who owns it; the boss lairs are in `bosses`; rule = what the whole system does (`rules`); hole = this system's black hole and when it opens.
+    // Milky Way and Ember: two curved arms of 4 around a black hole. Shroud: 7 packed. Halo: a ring of 6, the black hole on the left.
+    systems: [
+      { id: "drain",     galaxy: "milky",  hex: [0, 0],   name: "The Drain",      kind: "hole",        own: "nobody", zone: "frontier", hole: "Opens after the Sunlighter base", only: "The black hole to Ember Reach" },
+      { id: "fence",     galaxy: "milky",  hex: [1, 0],   name: "The Fence",      kind: "border",      own: "people", zone: "frontier", only: "Wakeful raiders. A system too perfect to be natural hides the Sunlighter base, beside the black hole" },
+      { id: "narrows",   galaxy: "milky",  hex: [2, 0],   name: "The Narrows",    kind: "core",        own: "people", zone: "frontier", only: "The first stars after Sol" },
+      { id: "sol",       galaxy: "milky",  hex: [2, 1],   name: "Sol",            kind: "core",        own: "people", zone: "haven",    only: "Earth Station above a grey Earth. The Moon, Mars, the asteroid belt" },
+      { id: "shallows",  galaxy: "milky",  hex: [1, 2],   name: "The Shallows",   kind: "core",        own: "people", zone: "haven",    only: "Quiet old mines at the end of the arm" },
+      { id: "sieve",     galaxy: "milky",  hex: [-1, 0],  name: "The Sieve",      kind: "border",      own: "people", zone: "badlands", only: "Wakeful ambushes on the way to the black hole" },
+      { id: "greyfield", galaxy: "milky",  hex: [-2, 0],  name: "Greyfield",      kind: "core",        own: "people", zone: "frontier", only: "Earth pilots mining old fields" },
+      { id: "breakers",  galaxy: "milky",  hex: [-2, -1], name: "The Breakers",   kind: "wild",        own: "nobody", zone: "badlands", only: "Wakeful space" },
+      { id: "lastlight", galaxy: "milky",  hex: [-1, -2], name: "Last Light",     kind: "wild",        own: "nobody", zone: "badlands", only: "Where the Wakeful sleep, in their ships. No station" },
+
+      { id: "swallow",   galaxy: "ember",  hex: [0, 0],   name: "The Swallow",    kind: "hole",        own: "nobody", zone: "badlands", hole: "Leads back to the Drain at once, on to Shroud once you can cross", only: "Where you come out of the Drain" },
+      { id: "kilns",     galaxy: "ember",  hex: [1, 0],   name: "The Kilns",      kind: "shared",      own: "nobody", zone: "frontier", rule: "heat", only: "A Krett and a Wenna station side by side" },
+      { id: "trikk",     galaxy: "ember",  hex: [1, 1],   name: "Trikk",          kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett home: their modules and their boss" },
+      { id: "kett",      galaxy: "ember",  hex: [0, 2],   name: "Kett",           kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett packs" },
+      { id: "skarr",     galaxy: "ember",  hex: [-1, 2],  name: "Skarr",          kind: "domain",      own: "krett",  zone: "badlands", only: "The end of the Krett arm" },
+      { id: "burn",      galaxy: "ember",  hex: [-1, 0],  name: "The Burn",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "Where the Krett and Wenna fight" },
+      { id: "wehla",     galaxy: "ember",  hex: [-1, -1], name: "Wehla",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna home: their modules and their boss" },
+      { id: "ulwen",     galaxy: "ember",  hex: [0, -2],  name: "Ulwen",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna webs around the richest rocks" },
+      { id: "senn",      galaxy: "ember",  hex: [1, -2],  name: "Senn",           kind: "domain",      own: "wenna",  zone: "frontier", only: "The end of the Wenna arm" },
+
+      { id: "leaving",   galaxy: "shroud", hex: [0, 0],   name: "The Leaving",    kind: "hole",        own: "nobody", zone: "void",     hole: "On to the Halo with the Seal Key", only: "The road the Sunlighters took" },
+      { id: "scar",      galaxy: "shroud", hex: [1, 0],   name: "The Scar",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "The Oolm–Tesk war. A pulsar" },
+      { id: "lohun",     galaxy: "shroud", hex: [0, 1],   name: "Lohun",          kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm home: their modules and their boss. Brown dwarfs" },
+      { id: "uloh",      galaxy: "shroud", hex: [-1, 1],  name: "Uloh",           kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm drifting in the dark" },
+      { id: "hollow",    galaxy: "shroud", hex: [-1, 0],  name: "The Hollow",     kind: "dark",        own: "hush",   zone: "void",     rule: "dark", only: "Burned-out stars. The Hush" },
+      { id: "setik",     galaxy: "shroud", hex: [0, -1],  name: "Setik",          kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk home: the best market, books in every language, the Seal Key, their boss" },
+      { id: "tessar",    galaxy: "shroud", hex: [1, -1],  name: "Tessar",         kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk tolls on every jump" },
+
+      { id: "threshold", galaxy: "halo",   hex: [-1, 0],  name: "The Threshold",  kind: "hole",        own: "nobody", zone: "void",     hole: "Back to the Leaving. The last star map points past it", only: "Where you come out of the Leaving" },
+      { id: "berth",     galaxy: "halo",   hex: [0, -1],  name: "The Berth",      kind: "wild",        own: "nobody", zone: "void",     rule: "dark", only: "A second Sunlighter base. The Hush hive feeds here" },
+      { id: "even",      galaxy: "halo",   hex: [1, -1],  name: "The Even",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Planets on exact rings" },
+      { id: "halo",      galaxy: "halo",   hex: [1, 0],   name: "The Halo",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Perfect systems, nobody home. The last star map" },
+      { id: "still",     galaxy: "halo",   hex: [0, 1],   name: "The Still",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "A star that was moved" },
+      { id: "plain",     galaxy: "halo",   hex: [-1, 1],  name: "The Plain",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Nothing, very carefully placed" },
     ],
-    // What a region's rule does (regions[].rule). The star itself is only a picture: it never blocks or affects the ship.
+    // What a system's rule does (systems[].rule). The star itself is only a picture: it never blocks or affects the ship.
     rules: {
       radiation: { shieldDrain: 0.02 },              // share of full shield lost per second in the whole system; never the hull
       dark: { view: 300, sensors: 0.5, forgets: 0.5 }, // px you see around you (map corner too); enemies see and follow you at these shares
-      heat: null,                                     // open question "heat"
+      heat: { speed: 0.7 },                           // engines run hot: top speed × this
     },
-    blackHoles: [
-      { name: "The Drain",   from: "milky", to: "ember",  opens: "After the Sunlighter base" , at: [5.5, 4.5] },
-      { name: "The Swallow", from: "ember",  to: "shroud", opens: "Open once you can cross" , at: [13.5, 4.5] },
-      { name: "The Leaving", from: "shroud", to: "halo",   opens: "Needs the Seal Key" , at: [21.5, 4.5] },
-    ],
     oresPerSystem: 2, // at most. Other ores mean flying to another star system.
     // The start: our real Solar System (au = real distance from the Sun).
     homeSystem: {
@@ -390,12 +409,12 @@ window.GDD = {
   species: [
     { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
     { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
-    { id: "oolm",  name: "Oolm",  galaxy: "shroud", grown: true,  accent: "#c8d47a", hull: ["#1c2a1c", "#36502e", "#5c7c44"], look: "Soft jellies that pulse and split", learn: "Turn your lights off and they drift past", drop: "gel", modules: ["Lightless Drive: quiet, harder to see", "Budding Bot: repairs HP slowly, even in combat"] },
+    { id: "oolm",  name: "Oolm",  galaxy: "shroud", grown: true,  accent: "#c8d47a", hull: ["#1c2a1c", "#36502e", "#5c7c44"], look: "Soft jellies that pulse and split", learn: "Turn your lights off and they drift past", drop: "gel", modules: ["Lightless Drive: always on, enemies see you at half the distance", "Budding Bot: repairs HP slowly, even in combat"] },
     { id: "tesk",  name: "Tesk",  galaxy: "shroud", grown: false, accent: "#a0c0ff", hull: ["#1c2230", "#343e54", "#56627c"], look: "Squares inside squares, turned on a corner", learn: "Their prices move; a toll on every jump", drop: "glyphs", modules: ["Vault Cargo: survives your death", "Ledger: sell cargo anywhere for 70%"] },
     { id: "hush",  name: "The Hush", galaxy: "shroud", grown: null, accent: "#d070a0", hull: ["#140e1c", "#2a1f3a", "#463458"], look: "Other ships stuck together", learn: "Life in dark matter. Every species fears it", drop: "voidglass", modules: [] },
   ],
 
-  // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = region of its lair.
+  // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
   bosses: [
     { id: "oru",   name: "Oru",           of: "raiders", ship: "bigs", at: "fence" },
     { id: "quiet", name: "The Quiet One", of: "raiders", ship: "maxf", at: "fence" },
@@ -408,7 +427,7 @@ window.GDD = {
   ],
 
   // Between systems: jump at the edge, arrive at the edge of the next one (docs/design/05-energy-flight.md).
-  travel: { jumpSeconds: 10, cellsPerJump: 1, cellsMax: 100, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
+  travel: { jumpSeconds: 10, cellsPerJump: 1, cellsMax: 100 /* open question cells */, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
 
   // On every ship, not a module (docs/design/10-lab.md). Times are first values.
   lab: {
@@ -449,7 +468,7 @@ window.GDD = {
     branches: ["Mining", "Combat", "Flight", "Build", "Trade", "Science"],
     keystones: [ // one per branch; each changes how you play
       { branch: "Mining",  name: "Mining robot", does: "A module: while on, it picks up the rocks near you by itself" },
-      { branch: "Combat",  name: "Cloak",        does: "A module: 30 s invisible, fuelled by xenon from the lab (open question cloak-fuel)" },
+      { branch: "Combat",  name: "Cloak",        does: "A module: 30 s invisible for 20 xenon from the lab; firing ends it" },
       { branch: "Flight",  name: "Free jumps",   does: "Jumps cost no fuel cell" },
       { branch: "Build",   name: "",             does: "Something that makes the lab more efficient; designed with the lab later" },
       { branch: "Trade",   name: "Earth and back", does: "Jump to Earth Station and from there back to where you were" },
@@ -473,43 +492,17 @@ window.GDD = {
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
-    { id: "heat", q: "What does heat do in a heat region (the Kilns, Trikk)?", why: "Radiation drains shields, dark shortens sight. Heat should feel different, and never come from the star itself.", options: [
-      { a: "Lasers overheat: after 5 s of firing they stop for 2 s, so fights there are in bursts.", rec: true },
-      { a: "Shields recharge at half speed." },
-      { a: "Engines run hot: top speed is 30% lower." },
-      { a: "Generators lose a third of their power, so the battery empties sooner in fights." },
-      { a: "The hull heats while you fly fast and cools when you stop: fly in hops." },
-      { a: "Ore in the cargo slowly cooks and loses value: sell it soon." },
-      { a: "Rocks glow hot: worth double, but picking one up takes twice as long." },
-      { a: "Heat haze: ships further than half a screen blur, yours and the enemies' aim is worse." },
-      { a: "A reward, not a danger: the lab's gas collectors work three times faster there." },
-      { a: "Hot spots: patches of space that burn the hull; the rest of the system is safe." } ] },
-    { id: "ore-map", q: "Is this the ore map you described?", why: "Your answer, made exact. The galaxy's own geography decides the ore, not the zone. Fewer pieces from rarer rocks means prices per piece must rise a lot with the tier; balance.js would set them again.", options: [
-      { a: "Pieces per rock (T1/T2/T3/T4/T5): Milky Way 25/12/5, Ember 50/25/10, Shroud 100/50/20/10, Halo 200/100/40/20/10. Rocks grow from 32 px to 48 px from the Milky Way to the Halo. Milky Way: centre (Sol) iron and cobalt, bottom arm edge (Narrows) copper and titanium, top arm middle (Fence) quartz, top arm tip cryonite. Ember: middle T2 with iron mixed in, arm middles aurelite and cryonite, arm ends pyrax. Shroud: middle T3, arm middles pyrax and voidglass (the Hollow), arm ends pyrax, T1–T2 mixed in. Nexium (T5) only in the Halo, with T4 and lower mixed in.", rec: true },
-      { a: "The same, but Shroud's arm ends already hold nexium (T5)." },
-      { a: "The same tiers and places, but every rock keeps 100 pieces; only the tier changes the value." } ] },
-    { id: "intro-form", q: "Is the intro a film you watch, or a training you play?", why: "You chose a skippable 30–60 s intro on the first start that teaches mining and fighting as an HR training. Doing it teaches faster than watching it.", options: [
-      { a: "A played training: the HR voice talks while you pick up your first rock and shoot a training target, made in the game itself; Skip is always there.", rec: true },
-      { a: "A film you only watch, made in the game itself (sprites and text), then the first flight." },
-      { a: "A film you only watch, drawn as pictures with PixelLab." } ] },
-    { id: "intro-voice", q: "The rest of the game is dark and calm, with no jokes that break the mood. How far does the intro's Portal-like humour go?", options: [
-      { a: "Only the intro: deadpan corporate politeness, never slapstick. Everything after it stays dark and calm.", rec: true },
-      { a: "Every message from Earth keeps a little of that dry corporate humour." },
-      { a: "The whole game's voice becomes funny." } ] },
-    { id: "company", q: "Who gives the HR training? The world has one Earth and no human factions.", options: [
-      { a: "Earth's own Mining Office, part of Earth Station Control: no new faction.", rec: true },
-      { a: "A named Earth company (a new name in the world), the one the Wakeful left." } ] },
-    { id: "cloak-fuel", q: "What fuels the Cloak (30 s invisible), and how is it different from the Oolm's Lightless Drive (quiet, harder to see)?", options: [
-      { a: "Xenon from the lab, 20 per use; firing ends the cloak. The Lightless Drive stays always on and only halves how far enemies see you.", rec: true },
-      { a: "One fuel cell per use; the rest as above." },
-      { a: "The battery: it empties in 30 s; the rest as above." } ] },
-    { id: "recovery", q: "Without email, what happens when a player forgets the password?", options: [
-      { a: "A recovery code is shown once when the account is made; the player keeps it and can set a new password with it.", rec: true },
-      { a: "Nothing: the copy on the server is lost; the save on the device stays." },
-      { a: "Only Google accounts can be recovered (by signing in with Google)." } ] },
-    { id: "hash", q: "Where is the password hashed? Your answer moves it to the server, which must stay under 10 ms of CPU.", why: "On the server only a few thousand rounds fit, about 100 times fewer than now. If the database and the pepper both leak, guessing passwords is that much cheaper.", options: [
-      { a: "On the server, as you said: PBKDF2-SHA-256 with as many rounds as fit 5 ms (measured), plus the secret pepper.", rec: true },
-      { a: "Keep it on the device as planned (600 000 rounds), the server only adds the pepper: stronger, same server cost." } ] },
+    { id: "hole-system", q: "What is a black-hole hexagon like inside?", why: "Every galaxy has one hexagon that is its black hole (the middle one, the left one in the Halo).", options: [
+      { a: "A normal system you fly through, with the black hole in the middle (fly into it to cross); no station, few rocks, enemies around.", rec: true },
+      { a: "Not a place: touching that hexagon on the map crosses at once." },
+      { a: "A normal system with a station beside the black hole, a safe stop before crossing." } ] },
+    { id: "cells", q: "With only 31 systems, how many fuel cells should a ship carry?", why: "Crossing a whole galaxy is at most 4 jumps now; with 100 cells nobody ever needs the lab's fuel cells.", options: [
+      { a: "10, so a long trip needs a stop or the lab.", rec: true },
+      { a: "20." },
+      { a: "Keep 100." } ] },
+    { id: "names", q: "18 systems are new and got first names from the AI (the Shallows, the Sieve, Greyfield, the Breakers, Last Light, Kett, Skarr, Ulwen, Senn, Uloh, Tessar, the Threshold, the Even, the Still, the Plain, and the holes the Drain, the Swallow, the Leaving). Keep them?", options: [
+      { a: "Keep them; rename any later on the board.", rec: true },
+      { a: "I write a list of my own." } ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
@@ -535,12 +528,12 @@ window.GDD = {
     { q: "Currency?",                   a: "Coins." },
     { q: "Do Map / Build pause?",       a: "Never. The world keeps moving." },
     { q: "Art pipeline?",               a: "PixelLab makes most pictures. AI gives direction and checks them. Game code adds paint, guns, fire and effects." },
-    { q: "Universe generation?",        a: "Galaxies, regions and systems by hand. The seed places ores and enemies." },
+    { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
     { q: "Travel between galaxies?",    a: "Black holes, only for you, after the Sunlighter base." },
     { q: "Skills?",                     a: "One point per level on a hexagon board, keystones at the ends. Technology needs a level and a mission." },
     { q: "Other pilots?",               a: "NPC pilots live like players, never fight you, share kills by damage." },
     { q: "Crew NPCs?",                  a: "Never. You are alone on your ship." },
-    { q: "Region effects?",             a: "Radiation drains shields (never the hull) in battlefield systems. Dark shortens how far you and the enemies see. The star never affects the ship." },
+    { q: "System effects?",             a: "Radiation drains shields (never the hull) in battlefield systems. Dark shortens how far you and the enemies see. The star never affects the ship." },
     { q: "Ore tiers?",                  a: "The galaxy's geography decides them (centre, arms, arm ends), not the zone." },
     { q: "Alien drops?",                a: "Like salvage: kept apart, never lost, never sold. They pay for alien modules." },
     { q: "Module parts?",               a: "Made in the lab. M3 needs 2, M4 needs 5, on top of coins, ore and salvage." },
@@ -549,6 +542,9 @@ window.GDD = {
     { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting." },
     { q: "Accounts?",                   a: "Nickname and password, or Google. No email, no email codes, no GitHub sign-in." },
     { q: "Sound and music?",            a: "Silent until M7." },
+    { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
+    { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
+    { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },
     { q: "Camera?",                     a: "Fixed north-up; the ship sprite rotates and stays centred. Interior view is ship-up." },
     { q: "Art style?",                  a: "Outlined top-down pixel art for everything: ships, modules, rocks, stations, planets. 16 px per grid cell." },
     { q: "Ships in flight?",            a: "The same pixel sprites, turned on the flat play plane. Guns and engine fire are separate layers." },
@@ -601,7 +597,7 @@ window.GDD = {
     { id: "M3", name: "Fitting",      goal: "Inner grid, laser and engine slots, shared modules." },
     { id: "M4", name: "Trade",        goal: "Station market, buy ships, garage." },
     { id: "M5", name: "Danger",       goal: "Zones, enemies, NPC pilots, combat, death & respawn." },
-    { id: "M6", name: "Universe",     goal: "Regions, edge jumps, the Sunlighter base, black holes, galaxy map, save/load." },
+    { id: "M6", name: "Universe",     goal: "The 31 hex systems, edge jumps, the Sunlighter base, black holes, galaxy map, save/load." },
     { id: "M7", name: "Depth",        goal: "The lab, skills, story missions, the Milky Way complete." },
     { id: "M8", name: "Ember",        goal: "Krett and Wenna, their stations, the Burn." },
     { id: "M9", name: "Shroud",       goal: "Oolm, Tesk, the Scar, the Hush." },

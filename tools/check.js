@@ -20,7 +20,7 @@ for (const s of D.ships) if (!D.balance.path.some(p => p.ship === s.id)) bad.pus
 
 const PIC = { ship: D.ships, module: D.modules, resource: D.resources }, KIND = ['collect', 'deliver', 'hunt', 'find'];
 const T = D.story.threads;
-for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.regions, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (m.art && !fs.existsSync(path.join(root, 'assets/sprites', m.art + '.png'))) bad.push('story-data.js: ' + m.name + ' has no picture ' + m.art); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
+for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.systems, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (m.art && !fs.existsSync(path.join(root, 'assets/sprites', m.art + '.png'))) bad.push('story-data.js: ' + m.name + ' has no picture ' + m.art); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
 for (const c of D.story.contracts) if (!KIND.includes(c.kind)) bad.push(`story-data.js: unknown kind "${c.kind}"`);
 for (const s of [...D.story.missions.flatMap(m => [m.ask, m.learn]), ...D.story.contracts.map(c => c.line)]) if (/!/.test(s)) bad.push('story-data.js: no exclamation marks, see 09-world.md: ' + s);
 for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < 4) bad.push(`story-data.js: ${th.name} needs at least 4 missions`); if (th.paint) link(th.id, D.looks, th.paint); }
@@ -30,7 +30,17 @@ for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); lin
 for (const k of D.story.kinds) if (D.story.achievements.filter(a => a.kind === k.id).length > 6) bad.push(`story-data.js: ${k.name} has more than 6 achievements, its side of the honeycomb is full`);
 
 for (const sp of D.species) link(sp.id, D.resources, sp.drop);
-for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.regions, b.at); }
+for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); }
+const SYS = D.universe.systems, NEXT = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+for (const g of D.universe.galaxies) { // each galaxy: one black hole, no two systems on one hexagon, all joined by edges
+  const mine = SYS.filter(x => x.galaxy === g.id), at = new Map(mine.map(x => [x.hex.join(), x]));
+  if (mine.filter(x => x.hole).length !== 1) bad.push(`gdd-data.js: ${g.name} needs exactly one black-hole system`);
+  if (at.size !== mine.length) bad.push(`gdd-data.js: two systems of ${g.name} share a hexagon`);
+  const seen = new Set([mine[0]?.hex.join()]), todo = [mine[0]];
+  while (todo.length) { const [q, r] = todo.pop().hex; for (const [dq, dr] of NEXT) { const k = [q + dq, r + dr].join(); if (at.has(k) && !seen.has(k)) { seen.add(k); todo.push(at.get(k)); } } }
+  if (seen.size !== mine.length) bad.push(`gdd-data.js: not every system of ${g.name} can be reached by edge jumps`);
+}
+for (const x of SYS) { link(x.id, D.universe.galaxies, x.galaxy); link(x.id, D.zones, x.zone); }
 for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
 
 /* 2. Docs: short, and every file they name exists. */

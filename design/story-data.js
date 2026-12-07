@@ -11,7 +11,7 @@ GDD.story = {
     { id: "wakeful", name: "The Wakeful", side: true, paint: "red",   note: "Miners who left the companies with the ships." },
     { id: "hush",    name: "The Hush",    side: true, paint: "night", note: "What lives in the dark between stars." },
   ],
-  // goal = the task in a few words (n = how many), place = region id for the map, pic = sprite shown when there is no story picture,
+  // goal = the task in a few words (n = how many), place = system id for the map, pic = sprite shown when there is no story picture,
   // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in assets/sprites/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
     { thread: "milky", at: "milky", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
@@ -50,10 +50,10 @@ GDD.story = {
       ask: "The relay needs Pyrax to keep reaching you. Bring 150 to Setik. We would like to keep talking.", learn: "Earth is two days behind you now. You are not behind anyone." },
     { thread: "shroud", at: "shroud", kind: "deliver", name: "The Tesk price", goal: "Bring Oolm Gel to the Tesk", place: "setik", pic: ["resource", "gel"],
       ask: "The Tesk will sell a key to the Leaving. They want what the Oolm leave behind. Bring it to them.", learn: "The Leaving is the road the Sunlighters took. The Tesk watched them go and wrote it down.", gives: "Seal Key" },
-    { thread: "shroud", at: "shroud", kind: "find",    name: "Go on", goal: "Fly to the Leaving", place: "hollow", pic: ["resource", "voidglass"],
+    { thread: "shroud", at: "shroud", kind: "find",    name: "Go on", goal: "Fly to the Leaving", place: "leaving", pic: ["resource", "voidglass"],
       ask: "If this reaches you, we are proud of you. Go on.", learn: "The next map is in the Halo." },
 
-    { thread: "halo",   at: "halo",   kind: "find",    name: "The Leaving", goal: "Cross the Leaving", place: "halo", pic: ["resource", "nexium"],
+    { thread: "halo",   at: "halo",   kind: "find",    name: "The Leaving", goal: "Cross the Leaving", place: "threshold", pic: ["resource", "nexium"],
       ask: "This is a recording. Go where they went.", learn: "A galaxy where every system is perfect, and nobody is home." },
     { thread: "halo",   at: "halo",   kind: "find",    name: "The second base", goal: "Find the second base", place: "berth", pic: ["resource", "relic"],
       ask: "The relay found a shape like the base in the Fence. Larger. Colder.", learn: "They left bases the way we leave footprints." },

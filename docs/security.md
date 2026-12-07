@@ -31,11 +31,12 @@ Security comes first, even before speed of development.
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.
 
 ## Accounts and passwords
-An account is a **nickname and a password**, or **Google**. No email: no email codes, no password reset by email. Forgotten passwords: open question `recovery` on the Questions page.
+An account is a **nickname and a password**, or **Google**. No email: no email codes, no password reset. A forgotten password loses the server's copy; the save on the device stays. Google accounts sign in with Google.
 1. `POST /auth/register` and `POST /auth/login` send the nickname and the password over HTTPS. The password is never stored or logged.
-2. The server stores **PBKDF2-SHA-256 (password, own random salt, pepper)** with as many rounds as fit 5 ms of CPU (the free plan stops a request at 10 ms),
-   measured when accounts are built; a few thousand. The pepper is a Worker secret, never in the database, so a stolen database alone is useless.
-   This is about 100 times cheaper to guess than the 600 000 rounds OWASP asks for, once the pepper leaks too (open question `hash`).
+2. The server stores **bcrypt, cost 5 (32 rounds, about 2 ms of CPU)** of HMAC-SHA-256(pepper, password) in base64. The pre-hash adds the pepper and
+   keeps every password under bcrypt's 72-byte limit. bcrypt comes from `bcryptjs` (plain JavaScript, runs in a Worker). The pepper is a Worker secret,
+   never in the database, so a stolen database alone is useless. Cost 5 is far below the usual 10 or more: once the pepper leaks too, guesses are cheap.
+   Chosen to fit the free plan's 10 ms limit; measure it when accounts are built.
 3. Compared in constant time. An unknown nickname costs the same time as a wrong password.
 
 **Password rules** (NIST 800-63B): at least 12 characters, at most 128, any letters or spaces (normalised NFKC), no "must contain a digit" rules.

@@ -21,7 +21,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - The Milky Way and the Solar System are real. Everything else is invented, follows real physics, and has our own names.
 - **One Earth**, no human factions; missions come from Earth. The **Wakeful** stay: raiders who left Earth's companies. They are the enemies in the Milky Way.
 - Earth pilots fly in the Milky Way only. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
-- The intro: 30–60 s on the first start, skippable, before the first flight. Earth's mining office welcomes you with a short HR training that teaches mining and fighting. Whether you watch or play it, and how far its dry humour goes: open questions `intro-form`, `intro-voice`, `company` on the Questions page.
+- The intro: a 30–60 s film on the first start, skippable, before the first flight, drawn as pictures with PixelLab. Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
 
 ## Species
 | Species | Galaxy | Ships | To you | You learn |
@@ -33,7 +33,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile | — |
 
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside. Shapes are tried with PixelLab.
-- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home region sells them, for coins and its drop (`02-resources.md`).
+- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home system sells them, for coins and its drop (`02-resources.md`).
 - Every species builds its own stations, shaped like its ships. You can dock at all of them: sell, buy, save, respawn. Every station has a safe zone where nobody attacks.
 - No friendly alien pilots: in alien galaxies there are only enemies. You overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears. It comes out around burned-out stars.
@@ -51,7 +51,9 @@ Radiation drains shields in the whole system (`03-universe-zones.md`), wreck fie
 Dark and calm. Short sentences, plain words, things left unsaid. The more frightening it is, the more politely it is said.
 - Good: "Carry this box to Cinder. If it gets heavier, do not stop."
 - Bad: "An ancient evil awakens! Save the galaxy, hero!"
-- No exclamation marks, no prophecy, no chosen one, no jokes that break the mood. Never explain a mystery in the same mission that shows it.
+- No exclamation marks, no prophecy, no chosen one. Never explain a mystery in the same mission that shows it.
+- **Earth's messages** (missions, contracts, the intro) keep a little dry corporate humour: polite, deadpan, like a safety notice that knows too much. Never slapstick, never winking. Aliens and the world itself stay dark and calm.
+- Good from Earth: "Bring 300 Iron to Earth Station. Your quota is a suggestion. The suggestion is mandatory."
 - A task always has somebody behind it and a reason. Never just "deliver 300 Iron".
 
 ## Missions

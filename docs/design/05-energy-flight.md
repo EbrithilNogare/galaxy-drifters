@@ -16,13 +16,13 @@ Power rules: see `01-ship.md`.
 - speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too.
 - Camera: follows ship, **fixed north-up**; the ship sprite rotates. No zoom; the pixel size is locked (`07-ui-controls.md`).
   Rotated sprites are not pixel-aligned: how they turn is decided by eye on a test page (board task).
-- No heat to manage on the ship in v1. Region effects: `03-universe-zones.md`.
+- No heat to manage on the ship in v1. System effects (heat, dark, radiation): `03-universe-zones.md`.
 
 ## Jumps
-- Systems are joined by **edge jumps**. Fly to the edge of a system, jump (10 s, one fuel cell) and arrive at the edge of the next one. Then fly across, about 60 s in a Nano, to jump again.
+- Every system is a **hexagon** (`universe.systems`). Fly out through one of its six sides, jump (10 s, one fuel cell) and arrive at the matching side of the neighbour on that side. Then fly across, about 60 s in a Nano, to jump again. A side with no neighbour is the edge of the galaxy.
 - One cell takes you one system. Every ship carries up to 100 cells; Fit shows the ship's cells and capacity. Cells are bought at stations or made in the lab (`10-lab.md`). Gas is everywhere, so you can never get stuck.
 - Cargo stays when you jump.
-- **Black holes** lead to other galaxies. Only your ship can cross them, after the Sunlighter base (`09-world.md`).
+- One hexagon of each galaxy is its **black hole**; it leads to the next galaxy's black hole and back. Only your ship can cross, after the Sunlighter base (`09-world.md`). How many cells a ship carries: open question `cells`.
 
 ## Saving
 At any station, or after 30 s out of combat. You get home only by flying or dying.

@@ -8,6 +8,7 @@ Words used across the project.
 - **Paint** — the colours of a ship's outside, for all your ships (`looks` in the data).
 - **Setup** — the modules fitted to one ship class. Kept even when the ship is lost.
 - **Coins** — the currency.
+- **Star system** — one hexagon of a galaxy's map; flying out through a side jumps to the neighbour on that side.
 - **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun).
 - **Station** — at a planet, named after it, built by whoever owns the system (human ones are round and white). Has a safe zone; the last one you docked at is the respawn point. At most one per star system.
 - **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches.

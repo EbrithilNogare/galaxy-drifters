@@ -279,10 +279,10 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
     </div>
     <div class="legend" id="starLegend" style="margin-top:10px"></div>
     <p class="note" id="jumps" style="margin-top:12px"></p>
-    <div class="sub-h">13 regions, placed by hand · one hexagon per star system</div>
-    <div class="view" style="height:clamp(240px,34vw,430px);position:relative"><canvas id="regionMap" role="img" aria-label="Map of four galaxies split into regions, from Sol on the left to the Halo on the right" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-    <div class="legend" id="regionLegend" style="margin:10px 0"></div>
-    <div class="scrollx"><table class="t" id="regions"></table></div>
+    <div class="sub-h">31 star systems, placed by hand · one hexagon each; a side leads to the neighbour on that side</div>
+    <div class="view" style="height:clamp(240px,34vw,430px);position:relative"><canvas id="sysMap" role="img" aria-label="Hexagon maps of the four galaxies: Milky Way, Ember Reach, Shroud and the Halo" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+    <div class="legend" id="sysLegend" style="margin:10px 0"></div>
+    <div class="scrollx"><table class="t" id="systems"></table></div>
   </section>
 
   <!-- §zones -->
@@ -484,12 +484,19 @@ function bay(W,H){const[c,x]=cv(W,H);R(x,0,0,W,H,'#0d101c');const art=SV.floor('
   return c;}
 
 /** Galaxy map in any size: stars, systems coloured by zone, jump routes. */
-const galaxy=(x,W,H)=>{const k=W/420,cx=W/2,cy=H/2,rn=rng(11),r2=rng(12),at=(t,a)=>[cx+Math.cos(a)*t*192*k,cy+Math.sin(a)*t*108*k],dot=(p,s,c)=>R(x,Math.round(p[0]-s/2),Math.round(p[1]-s/2),s,s,c);
-  for(let i=0;i<2600*k*k;i++){const t=rn();dot(at(t,i%2*Math.PI+t*5.2+(rn()-.5)*.5),1,rn()<.3?'#273150':'#171e32');}disc(x,cx,cy,9*k,(d,i,j)=>(i+j)%2||d<4*k?'#ffe2a8':null);
-  const home=[cx+150*k,cy-24*k],bh=[70*k,52*k],sys=[home],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])/k;for(let i=0;i<46;i++){const t=.22+r2()*.78;sys.push(at(t,i%2*Math.PI+t*5.2+(r2()-.5)*.35));}
-  for(const p of sys)for(const q of sys.filter(q=>q!==p).sort((a,b)=>far(a,p)-far(b,p)).slice(0,2)){const n=far(p,q)*k;if(n<70*k)for(let s=0;s<n;s+=3)dot([p[0]+(q[0]-p[0])*s/n,p[1]+(q[1]-p[1])*s/n],1,'#2b3554');}
-  for(const p of sys){const h=far(p,home),d=far(p,[cx,cy]),c=ZONE[h<45?'haven':d<55?'void':h<120?'frontier':'badlands'].color;dot(p,k>1.5?5:3,c+'80');dot(p,k>1.5?3:1,c);}
-  for(let a=0;a<6.28;a+=.25/k)dot([home[0]+Math.cos(a)*6*k,home[1]+Math.sin(a)*6*k],1,'#ff9f3a');put(x,hole(Math.round(9*k)),...bh);return{home,bh,cx,cy};};
+/** Map of star systems: pointy-top hexagons from G.universe.systems, galaxies side by side. o.labels = names, o.you = system id. Returns hex centres. */
+const SYSOWN={people:'#16203a',nobody:'#2a1a18'},sysFill=o=>{if(SYSOWN[o])return SYSOWN[o];const h=G.species.find(q=>q.id===o).hull;return h[1];};
+const hexMap=(x,W,H,gals,o={})=>{const at={},n=gals.length,R3=Math.sqrt(3);x.clearRect(0,0,W,H);
+  gals.forEach((g,gi)=>{const sy=G.universe.systems.filter(q=>q.galaxy===g),c=sy.map(q=>[R3*(q.hex[0]+q.hex[1]/2),1.5*q.hex[1]]),
+    x0=Math.min(...c.map(p=>p[0])),x1=Math.max(...c.map(p=>p[0])),y0=Math.min(...c.map(p=>p[1])),y1=Math.max(...c.map(p=>p[1])),bw=W/n,top=o.labels?24:6,
+    s=Math.min((bw-12)/(x1-x0+R3),(H-top-8)/(y1-y0+2)),ox=bw*gi+bw/2-(x0+x1)/2*s,oy=top+(H-top)/2-(y0+y1)/2*s;
+    if(o.labels){x.fillStyle='#8792ab';x.font=`600 ${Math.max(11,s*.32)|0}px "Pixelify Sans",monospace`;x.textAlign='center';x.fillText(G.universe.galaxies.find(q=>q.id===g).name.toUpperCase(),bw*gi+bw/2,16);}
+    sy.forEach((q,i)=>{const X=ox+c[i][0]*s,Y=oy+c[i][1]*s;at[q.id]=[X,Y];x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;x.lineTo(X+s*.96*Math.cos(a),Y+s*.96*Math.sin(a));}x.closePath();
+      x.fillStyle=sysFill(q.own);x.fill();x.lineWidth=Math.max(1,s*.06);x.strokeStyle=q.id===o.you?'#ff9f3a':'#3a4560';x.stroke();
+      if(q.hole){x.fillStyle='#000';x.beginPath();x.arc(X,Y,s*.3,0,7);x.fill();x.strokeStyle='#e7eaf1';x.lineWidth=Math.max(1,s*.05);x.beginPath();for(let t=0;t<12;t+=.25)x.lineTo(X+Math.cos(t)*s*(.06+t*.022),Y+Math.sin(t)*s*(.06+t*.022));x.stroke();}
+      else{x.fillStyle=q.id===o.you?'#ff9f3a':ZONE[q.zone].color;x.beginPath();x.arc(X,Y,Math.max(2,s*.12),0,7);x.fill();}
+      if(o.labels){const f=Math.max(9,s*.2)|0;x.font=`500 ${f}px "IBM Plex Sans",sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#05070d';const t=q.name.replace(/^The /,'');x.strokeText(t,X,Y+s*.5);x.fillStyle='#dfe6f3';x.fillText(t,X,Y+s*.5);}});});
+  return at;};
 
 /* ---------- §loop ---------- */
 (()=>{const host=$('#ring');
@@ -538,16 +545,11 @@ const usedFor=r=>G.modules.filter(m=>Object.values(m.needs).some(n=>n[r])).map(m
 $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`).join('')+'</tr>'+G.modules.map(d=>`<tr><td><b>${d.name}</b></td>${G.marks.map(m=>`<td>${SV.coins(S.modulePrice(d.id,m.id))}${needText(d.id,m.id)?'<br><span class="small">'+needText(d.id,m.id)+'</span>':''}</td>`).join('')}</tr>`).join('');
 
 /* ---------- §universe ---------- */
-(()=>{['Universe · placed by hand','4 Galaxies · linked by black holes','13 Regions','Star systems · linked by edge jumps','Planets · belts · nebulae · stations · wrecks'].forEach((s,i)=>{if(i)$('#hier').append(el('span',{class:'arrow'},'›'));$('#hier').append(el('span',{class:'chip'},s));});
-  for(const g of G.universe.galaxies){const[c,x]=cv(120,90),rn=rng(g.id.length*31+7);for(let k=0;k<900;k++){let px,py;const t=rn();
-      if(g.shape==='spiral'){const arm=k%2,r=t*40,a=arm*Math.PI+t*5+(rn()-.5)*.6;px=60+Math.cos(a)*r;py=45+Math.sin(a)*r*.6;}else if(g.shape==='barred'){if(k%3===0){px=60+(rn()-.5)*36;py=45+(rn()-.5)*6;}else{const arm=k%2,r=18+t*24,a=arm*Math.PI+t*2.6;px=60+Math.cos(a)*r;py=45+Math.sin(a)*r*.6;}}
-      else if(g.shape==='ring'){const a=rn()*6.28,r=30+(rn()-.5)*7;px=60+Math.cos(a)*r;py=45+Math.sin(a)*r*.6;}else{const cl=Math.floor(rn()*4);px=38+cl*14+(rn()+rn()+rn()-1.5)*18;py=36+(cl%2)*16+(rn()+rn()+rn()-1.5)*14;}
-      const d=Math.hypot(px-60,(py-45)/.6)/45;R(x,Math.round(px),Math.round(py),1,1,d<.2?'#ffe9b0':rn()<.5?'#9fb4e8':'#5a6a98');}
-    if(g.shape!=='ring')disc(x,60,45,4,d=>d<2?'#ffffff':'#ffe9b0');c.style.width='100%';
+(()=>{['Universe · placed by hand','4 Galaxies · linked by black holes','31 Star systems · one hexagon each, linked by edge jumps','Planets · belts · nebulae · stations · wrecks'].forEach((s,i)=>{if(i)$('#hier').append(el('span',{class:'arrow'},'›'));$('#hier').append(el('span',{class:'chip'},s));});
+  for(const g of G.universe.galaxies){const c=document.createElement('canvas');c.width=480;c.height=320;c.style.width='100%';c.style.background='#070a12';hexMap(c.getContext('2d'),480,320,[g.id]);
     $('#galaxies').append(el('div',{class:'card'},el('div',{class:'art',style:'padding:0;overflow:hidden'},c),el('h3',{},g.name),el('div',{class:'tags'},g.zones.map(z=>el('span',{class:'tag',style:`color:${ZONE[z].color};border-color:${ZONE[z].color}`},ZONE[z].name)),el('span',{class:'tag'},g.note))));}
-  {const W=420,H=260,[c,x]=cv(W,H),{home,bh,cx,cy}=galaxy(x,W,H);c.style.width='100%';const host=$('#gmap');host.append(c);
-    const lbl=(t,px,py,cls='')=>host.append(el('div',{class:'lbl '+cls,style:`left:${px/W*100}%;top:${py/H*100}%`},t));lbl('Sol · start',home[0]-6,home[1]-14);lbl('Sagittarius A* · core',cx,cy+20,'z');lbl('Black hole',bh[0]+4,bh[1]+16);
-    host.append(el('div',{class:'legend',style:'position:absolute;left:10px;bottom:8px'},G.zones.map(z=>el('span',{style:'color:#dfe6f3'},el('i',{class:'sw',style:`background:${z.color}`}),z.name))));}
+  {const c=document.createElement('canvas');c.width=840;c.height=520;c.style.cssText='width:100%;background:#070a12';hexMap(c.getContext('2d'),840,520,['milky'],{labels:true,you:'sol'});$('#gmap').append(c);
+    $('#gmap').append(el('div',{class:'legend',style:'position:absolute;left:10px;bottom:8px'},G.zones.map(z=>el('span',{style:'color:#dfe6f3'},el('i',{class:'sw',style:`background:${z.color}`}),z.name))));}
   {const W=480,H=300,[c,x]=cv(W,H),cx=W/2,cy=H/2,ry=.62,hs=G.universe.homeSystem;stars(x,W,H,21,260);const rad=au=>22+Math.sqrt(au)*44;
     for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const a=Math.atan2((j-cy)/ry,i-cx),d=Math.hypot(i-cx,(j-cy)/ry);if(d>rad(2.2)+8&&a>-.75&&a<.55&&(i+j)%6===0)R(x,i,j,1,1,'#2b161c');if(d>rad(8)+16&&(i*3+j)%9===0)R(x,i,j,1,1,'#191530');}
     put(x,cloud(130,80,'#c05a9a',7),400,56);for(const b of hs.bodies)dots(x,cx,cy,rad(b.au),rad(b.au)*ry,'#28314a');dots(x,cx,cy,rad(1.4),rad(1.4)*ry,'#3fd6a8');dots(x,cx,cy,rad(5.8),rad(5.8)*ry,'#f2b84b');
@@ -560,7 +562,7 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
     for(const b of hs.bodies){const[px,py]=pos[b.name];L(b.type==='belt'?b.name+': '+hs.ores.map(o=>RES[o].name).join(', '):b.name,px,py+(size[b.type]||4)+8);}L('Earth Station',pos.Earth[0]-4,pos.Earth[1]+50);
     L('nebula',412,14);L('Edge: jump to the next star',380,284);
     L('Haven',cx,cy-rad(1.4)*ry-6,'z','#3fd6a8');L('Frontier',cx,cy-rad(5.8)*ry-6,'z','#f2b84b');L('Badlands',446,146,'z','#ff5a4f');L('Deep Void',60,22,'z','#a070ff');}
-  {const T=G.travel;$('#jumps').textContent=`Jumps: fly to the edge of a system, jump (${T.jumpSeconds} s, ${T.cellsPerJump} fuel cell) to the edge of the next one, then fly across (about ${T.crossSeconds} s in a Nano). Every ship carries up to ${T.cellsMax} cells. Black holes lead to other galaxies, only for you, after the Sunlighter base. Save at a station or after ${T.saveAfterCombat} s out of combat.`;}
+  {const T=G.travel;$('#jumps').textContent=`Jumps: every system is a hexagon; fly out through one of its sides and jump (${T.jumpSeconds} s, ${T.cellsPerJump} fuel cell) to the neighbour on that side, then fly across (about ${T.crossSeconds} s in a Nano). Every ship carries up to ${T.cellsMax} cells. Each galaxy has one black-hole hexagon; it leads to the next galaxy's and back, only for you, after the Sunlighter base. Save at a station or after ${T.saveAfterCombat} s out of combat.`;}
   $('#starLegend').innerHTML=G.stars.map(s=>`<span><i class="sw" style="background:${s.color}"></i>${s.name}</span>`).join('');})();
 
 /* ---------- §zones ---------- */
@@ -660,33 +662,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('#ages').innerHTML=G.history.map(a=>`<tr><td class="small" style="white-space:nowrap">${esc(a.when)}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.text)}</td></tr>`).join('');
 for(const s of G.species){const c=document.createElement('canvas');drawSpecies(c,s);c.style.cssText='width:96px;image-rendering:pixelated';const gal=G.universe.galaxies.find(g=>g.id===s.galaxy).name;
   $('#speciesCards').append(el('div',{class:'card'},el('div',{class:'art'},c),el('h3',{},s.name),el('div',{class:'tags'},el('span',{class:'tag'},gal),el('span',{class:'tag'},s.grown===null?'no ships of its own':s.grown?'grown ships':'built ships'),el('span',{class:'tag',style:'color:'+s.accent+';border-color:'+s.accent},s.accent)),el('p',{class:'small'},s.look+'. '+s.learn+'. Drops '+s.drop+'.'+(s.modules.length?' Module: '+s.modules.join(', ')+'.':''))));}
-/* map of all galaxies: flat-top hexagons, one per star system; each galaxy grows as one blob, each cell goes to the nearest region with room */
-{const REG=G.universe.regions.map(r=>({...r,cells:[]})),GAL=G.universe.galaxies,SPC=Object.fromEntries(G.species.map(s=>[s.id,s])),cells=new Map(),key=(q,r)=>q+','+r,ax=(c,row)=>[c,row-Math.floor(c/2)],dist=(a,b)=>(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[0]+a[1]-b[0]-b[1]))/2;
-  const hash=(a,b)=>{let h=a*374761393+b*668265263;h=(h^h>>13)*1274126177;return(h^h>>16)>>>0;},mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
-  const OWNF={people:'#16203a',nobody:'#2a1a18'},fillOf=o=>OWNF[o]||mix(SPC[o].hull[0],SPC[o].hull[1],.6);
-  for(const g of GAL){const rs=REG.filter(r=>r.galaxy===g.id),mc=Math.round(rs.reduce((t,r)=>t+r.at[0],0)/rs.length),mr=rs.reduce((t,r)=>t+r.at[1],0)/rs.length,m=ax(mc,Math.round(mr)),pool=[];
-    for(let c=Math.max(0,mc-5);c<=mc+5;c++)for(let row=0;row<9;row++){const q=ax(c,row);pool.push({d:dist(q,m)*(1+Math.abs(row-mr)*.04)+(hash(c,row)%100)/300,a:q,c,row});}
-    pool.sort((x,y)=>x.d-y.d);const mine=pool.slice(0,rs.reduce((t,r)=>t+r.systems,0));
-    const pairs=mine.flatMap(p=>rs.map(r=>({p,r,d:dist(p.a,ax(...r.at))+(hash(p.c*7,p.row)%10)/40}))).sort((x,y)=>x.d-y.d);
-    for(const{p,r}of pairs)if(!cells.has(key(...p.a))&&r.cells.length<r.systems){cells.set(key(...p.a),r);r.cells.push(p);}}
-  const DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]],cvm=$('#regionMap'),cx=cvm.getContext('2d');
-  function draw(){const box=cvm.parentElement,W=box.clientWidth,H=box.clientHeight,dp=devicePixelRatio||1;if(!W)return;cvm.width=W*dp;cvm.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);
-    const s=Math.min(W/(1.5*28+.5),H/(Math.sqrt(3)*9.6+1.6)),ox=(W-s*(1.5*27+2))/2+s,oy=(H-s*Math.sqrt(3)*9.5)/2+s*1.3;
-    const P=(c,row)=>[ox+1.5*s*c,oy+Math.sqrt(3)*s*(row+(c&1)/2)],corner=(x,y,k,k2=s)=>[x+k2*Math.cos(Math.PI/3*k),y+k2*Math.sin(Math.PI/3*k)];
-    cx.clearRect(0,0,W,H);cx.textAlign='center';cx.font=`500 ${Math.max(10,s*.5)}px "IBM Plex Mono",monospace`;cx.fillStyle='#5d6880';
-    for(const g of GAL){const xs=REG.filter(r=>r.galaxy===g.id).flatMap(r=>r.cells.map(c=>P(c.c,c.row)[0]));cx.fillText(g.name.toUpperCase(),(Math.min(...xs)+Math.max(...xs))/2,oy-s*1.6+Math.max(10,s*.5));}
-    for(const r of REG)for(const{c,row}of r.cells){const[x,y]=P(c,row);cx.beginPath();for(let k=0;k<6;k++)cx.lineTo(...corner(x,y,k,s*.97));cx.closePath();cx.fillStyle=fillOf(r.own);cx.fill();
-      cx.beginPath();cx.arc(x,y,Math.max(2,s*.16),0,7);cx.fillStyle=r.id==='sol'&&c===r.cells[0].c&&row===r.cells[0].row?'#ff9f3a':ZONE[r.zone].color;cx.fill();}
-    cx.lineWidth=Math.max(1.5,s*.1);cx.strokeStyle='#05070d';
-    for(const r of REG)for(const{a,c,row}of r.cells){const[x,y]=P(c,row);DIRS.forEach(([dq,dr],k)=>{if(cells.get(key(a[0]+dq,a[1]+dr))===r)return;cx.beginPath();cx.moveTo(...corner(x,y,k));cx.lineTo(...corner(x,y,k+1));cx.stroke();});}
-    for(const h of G.universe.blackHoles){const[x,y]=P(h.at[0],h.at[1]-.5);cx.beginPath();cx.arc(x,y,s*.45,0,7);cx.fillStyle='#000';cx.fill();cx.strokeStyle='#e7eaf1';cx.lineWidth=1.5;cx.beginPath();for(let t=0;t<12;t+=.2)cx.lineTo(x+Math.cos(t)*s*(.12+t*.05),y+Math.sin(t)*s*(.12+t*.05));cx.stroke();cx.fillStyle='#8792ab';cx.fillText(h.name.toUpperCase(),x,y+s*1.25);}
-    cx.font=`600 ${Math.max(10,s*.5)}px "Pixelify Sans",monospace`;
-    for(const r of REG){const ps=r.cells.map(c=>P(c.c,c.row)),x=ps.reduce((a,p)=>a+p[0],0)/ps.length,y=ps.reduce((a,p)=>a+p[1],0)/ps.length,n=r.name.toUpperCase();cx.lineWidth=3;cx.strokeStyle='#05070d';cx.strokeText(n,x,y+s*.2);cx.fillStyle='#dfe6f3';cx.fillText(n,x,y+s*.2);}}
+/* map of all galaxies: one hexagon per star system (hexMap) */
+{const cvm=$("#sysMap"),cx=cvm.getContext('2d');
+  function draw(){const box=cvm.parentElement,W=box.clientWidth,H=box.clientHeight,dp=devicePixelRatio||1;if(!W)return;cvm.width=W*dp;cvm.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);hexMap(cx,W,H,G.universe.galaxies.map(g=>g.id),{labels:true,you:'sol'});}
   new ResizeObserver(draw).observe(cvm.parentElement);
-  $('#regionLegend').innerHTML=[['#16203a','People'],...G.species.map(s=>[fillOf(s.id),s.name]),['#2a1a18','Nobody'],...G.zones.map(z=>[z.color,'dot: '+z.name]),['#ff9f3a','you start']].map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('');}
+  $("#sysLegend").innerHTML=[['#16203a','People'],...G.species.filter(s=>G.universe.systems.some(q=>q.own===s.id)).map(s=>[sysFill(s.id),s.name]),['#2a1a18','Nobody'],...G.zones.map(z=>[z.color,'dot: '+z.name]),['#ff9f3a','you start'],['#000','black hole']].map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('');}
 const OWNER=Object.fromEntries(G.species.map(s=>[s.id,s.name])),GN=Object.fromEntries(G.universe.galaxies.map(g=>[g.id,g.name]));
-$('#regions').innerHTML='<tr><th>Galaxy</th><th>Region</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.regions.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only)}</td></tr>`).join('');
-const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for coins, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.join(', ')+', and three still open.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 20 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
+$("#systems").innerHTML='<tr><th>Galaxy</th><th>System</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.systems.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only+(r.hole?'. '+r.hole:''))}</td></tr>`).join('');
+const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for coins, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.map(k=>k.name||'a lab keystone (later)').join(', ')+'.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
 const L=G.lab;$('#labCards').append(...[['Collect','Four collectors, one per gas, each with its own level: '+L.collectors.map(c=>c.name+' (from level '+c.opens+')').join(', ')+'. Upgrades take time, one at a time.'],['Craft',L.crafts.map(c=>c.name+' ('+c.minutes+' min)').join(', ')+'. Queue of '+L.queue+'. Recipes from levels and missions.'],['Research',L.research.map(r=>r.name).join(', ')+'. One at a time; works up to '+L.offlineHours+' h while you are away.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));}
 const PIC={ship:id=>SV.ship(id),module:id=>mod(id,S.MODULE[id].grows?4:1),resource:id=>res(id)};
 /** Picture of an achievement, small enough for its hexagon. */
@@ -911,7 +894,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     if(story){const k=Math.max(1,Math.min(Math.floor(pw/story.naturalWidth),Math.floor(ph/story.naturalHeight)))||1,dw=story.naturalWidth*k,dh=story.naturalHeight*k;x.drawImage(story,fx+(pw-dw)/2|0,py+(ph-dh)/2|0,dw,dh);}
     else{x.fillStyle='#0b1422';for(let gx=fx;gx<fx+pw;gx+=16)x.fillRect(gx,py,1,ph);for(let gy=py;gy<py+ph;gy+=16)x.fillRect(fx,gy,pw,1);const p=PIC[m.pic[0]]?.(m.pic[1]);if(p){const s=SV.canvas(...p);put(x,p,fx+pw/2,py+ph/2,Math.max(1,Math.floor(Math.min((pw-20)/s.width,(ph-20)/s.height,4))));}}
     x.fillStyle='#00000040';for(let gy=py;gy<py+ph;gy+=2)x.fillRect(fx,gy,pw,1);
-    const reg=G.universe.regions.find(r=>r.id===m.place),pin=reg?reg.name.toUpperCase()+' · '+G.universe.galaxies.find(g=>g.id===reg.galaxy).name.toUpperCase():'';
+    const reg=G.universe.systems.find(r=>r.id===m.place),pin=reg?reg.name.toUpperCase()+' · '+G.universe.galaxies.find(g=>g.id===reg.galaxy).name.toUpperCase():'';
     if(pin){const pw2=HUD.width(pin,1)+14;HUD.frame(x,fx+6,py+ph-20,pw2+10,16,{fill:'#0e1424e8'});HUD.text(x,pin,fx+16,py+ph-16,'#ffb45f');}
     // the words arrive like a transmission
     let ty=py+ph+12;const words=sel.c?m.line:m.ask,shown=reduce?words:words.slice(0,Math.floor(age*70));for(const l of HUD.wrap(shown,pw,z)){HUD.text(x,l,fx,ty,'#e9eef7',{size:z});ty+=big?20:12;}
@@ -1023,9 +1006,9 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     const nx=X+lw+30,nw=big?130:108,mw=Math.floor((w-lw-nw-48)/4),mh=big?49:44;G.modules.forEach((m,i)=>{const Y0=top+i*mh;const words=big?m.name.split(' '):[m.name];words.forEach((s,j)=>HUD.text(x,s,nx,Y0+mh/2-2-7*z/2+(j-(words.length-1)/2)*17,'#dfe6f3',{size:z}));for(let l=1;l<5;l++){const X0=nx+nw+(l-1)*mw,k=m.id+':'+l,p=SHIPS.modulePrice(m.id,l),needs=st.sandbox?{}:SHIPS.needsOf(m.id,l),can=st.coins>=p&&Object.keys(needs).every(r=>(st.cargo[r]||0)>=needs[r]);
       cell(A,X0,Y0,mw-3,mh-3,()=>SHIPS.buyModule(st,m.id,l)||m.name+' M'+l+' bought. Use Fit to put it on your ship.',false,!can);x.globalAlpha=can?1:.5;put(x,mod(m.id,l),X0+22,Y0+mh/2-2|0);x.globalAlpha=1;const q=fits(SV.fmt(p),mw-50);HUD.text(x,SV.fmt(p),X0+mw-10,Y0+mh/2-1-4*q,can?'#ffc23d':'#8a94a6',{size:q,align:1});if(st.stock[k])HUD.text(x,st.stock[k],X0+mw-10,Y0+mh-15,'#3fd6a8',{align:1});}});return A;}
   // the galaxy map covers the screen; the world keeps moving behind it
-  const showMap=()=>{const k=Math.min((W-20)/420,(H-50)/260),w=Math.round(420*k),h=Math.round(260*k);if(!S.sky||S.sky.width!==w){S.sky=document.createElement('canvas');S.sky.width=w;S.sky.height=h;S.at=galaxy(S.sky.getContext('2d'),w,h);}
-    const X=(W-w)/2|0,Y=(H-h)/2|0,z=big?2:1,say=(t,p,dy,c='#e9eef7')=>HUD.text(x,t,X+p[0],Y+p[1]+dy,c,{align:.5,rim:true,size:z});x.fillStyle='#04060b';x.fillRect(0,0,W,H);x.drawImage(S.sky,X,Y);
-    HUD.text(x,G.universe.galaxies[0].name,W/2,10,'#fff',{size:2,align:.5,rim:true});say(G.universe.homeSystem.name,S.at.home,-28*z,'#ffb45f');say('Black hole',S.at.bh,30);say('Deep Void',[S.at.cx,S.at.cy],30,ZONE.void.color);G.zones.forEach((q,i)=>HUD.text(x,q.name,W/2+(i-1.5)*76*z,H-10-7*z,q.color,{align:.5,size:z}));};
+  const showMap=()=>{const k=Math.min((W-20)/420,(H-50)/260),w=Math.round(420*k),h=Math.round(260*k);if(!S.sky||S.sky.width!==w){S.sky=document.createElement('canvas');S.sky.width=w;S.sky.height=h;S.at=hexMap(S.sky.getContext('2d'),w,h,['milky'],{you:'sol'});}
+    const X=(W-w)/2|0,Y=(H-h)/2|0,z=big?2:1;x.fillStyle='#04060b';x.fillRect(0,0,W,H);x.drawImage(S.sky,X,Y);
+    HUD.text(x,G.universe.galaxies[0].name,W/2,10,'#fff',{size:2,align:.5,rim:true});for(const q of G.universe.systems.filter(q=>q.galaxy==='milky')){const p=S.at[q.id];HUD.text(x,q.name.replace(/^The /,''),X+p[0],Y+p[1]+14*z,q.id==='sol'?'#ffb45f':'#e9eef7',{align:.5,rim:true,size:z});}G.zones.forEach((q,i)=>HUD.text(x,q.name,W/2+(i-1.5)*76*z,H-10-7*z,q.color,{align:.5,size:z}));};
   const still=()=>reduce&&S.z===+S.fit&&!S.hold&&!S.want.length&&!S.fx.length&&S.tx==null&&Math.hypot(S.vx,S.vy)<1&&!S.fire&&!S.dead&&!S.shots.length&&!foes.some(q=>q.angry||q.hits.length)&&!you.hits.length;
   function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000||0));last=t;step(dt);draw();if(visible&&!still())requestAnimationFrame(frame);else running=false;}
   function kick(){if(!running){running=true;last=performance.now();requestAnimationFrame(frame);}}

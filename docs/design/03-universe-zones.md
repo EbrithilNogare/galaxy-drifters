@@ -3,32 +3,33 @@
 Lists: `design/gdd-data.js` → `universe`, `stars`, `zones`, `factions`, `bosses`, `pilots`, `stations`.
 
 ## Hierarchy
-Universe → Galaxies (4) → Regions (13) → Star systems → Bodies (star, planets, moons, belts, nebulae, stations, wrecks).
-- Inside a system: free flight.
-- System → system: **edge jumps** with fuel cells (`05-energy-flight.md`).
-- Galaxy → galaxy: **black holes**. Only your ship can cross them, after the Sunlighter base.
-- Galaxies, regions and systems are **placed by hand**. The seed only places ores and enemies, never which species lives where.
+Universe → Galaxies (4) → Star systems (31, one hexagon each) → Bodies (star, planets, moons, belts, nebulae, stations, wrecks).
+- Inside a system: free flight. A system's area is a hexagon about a minute across.
+- System → system: **edge jumps** through a side of the hexagon to the neighbour on that side (`05-energy-flight.md`).
+- Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. What it is like inside: open question `hole-system`.
+- Galaxies and systems are **placed by hand** (`universe.systems`). The seed only places ores and enemies, never which species lives where.
 - The start is Sol, our Solar System, with Earth Station above Earth.
 
-## Galaxies and regions
-| Galaxy | Regions | Who |
+## Galaxies
+Few systems, laid out in the galaxy's own shape. The map draws them as they are (`gdd.html` → Universe).
+| Galaxy | Shape | Who |
 |---|---|---|
-| Milky Way | Sol, the Narrows, the Fence | people, the Wakeful; the Sunlighter base hides in the Fence |
-| Ember Reach | the Kilns, Trikk, Wehla, the Burn | Krett and Wenna, their battlefield |
-| Shroud | the Scar, Lohun, Setik, the Hollow | Oolm and Tesk, their battlefield, the Hush |
-| The Halo | the Berth, the Halo | the Hush; a galaxy the Sunlighters built |
+| Milky Way | 9: the Drain in the middle, two curved arms of 4. Sol is second from the end of the right arm | people, the Wakeful; the Sunlighter base hides in the Fence, beside the Drain |
+| Ember Reach | 9: the Swallow in the middle, two arms of 4 curling round it | Krett on one arm, Wenna on the other, the Burn where they meet |
+| Shroud | 7 packed: the Leaving in the middle | Oolm and Tesk, their battlefield the Scar, the Hush in the Hollow |
+| The Halo | 6 in a ring with a hole in the middle, the Threshold on the left | the Hush; built by the Sunlighters |
 
-Each region has one owner; every region holds a clue, and charting all its systems is an achievement. A species' home region sells its modules. Eight regions hold a named boss's lair (`bosses`).
+Each system has one owner and holds a clue; visiting every system of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses`).
 
 ## Ores
 The galaxy's own geography decides which ores lie where (its centre, the middle of its arms, the arm ends), not the zone. Iron and other common ores are mixed in everywhere as noise.
-Rocks further from the Milky Way are larger and give more. The exact map and amounts: open question `ore-map` on the Questions page. Better module levels need ore from further out.
+Rocks further from the Milky Way are larger and give more. Two ores per system at most; which ones and how rich follows the galaxy and the place in it, decided next on the new map (board task). Better module levels need ore from further out.
 
 ## Real physics
-Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. Region rules (`universe.rules`), each for a whole system:
+Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. System rules (`universe.rules`), each for a whole system:
 - **Radiation** (battlefields): drains shields, never the hull.
 - **Dark**: you see only a small circle around you, the map corner too; enemies also see you later and give up sooner.
-- **Heat**: open question `heat` on the Questions page.
+- **Heat**: engines run hot; top speed is 30% lower.
  Space is squeezed: a system is about a minute across.
 
 ## Zones
