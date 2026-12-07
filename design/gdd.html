@@ -927,21 +927,21 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     return A;}
   const badges=new Map();
   /** Achievements: one big hexagon cut into six triangles, one per kind (Mining, Fight, Fleet, Travel, Missions, History), each facing its own edge.
-   *  The grid fits the achievements: the smallest size whose triangles hold the largest kind. The cells on the six spokes stay empty and each triangle
-   *  is pulled a little toward the middle, so a gap runs between kinds. The middle is your total; each triangle fills from the middle outward.
+   *  The grid fits the achievements: the smallest size whose triangles hold the largest kind. The triangles touch: each takes the spoke of cells on
+   *  one of its sides. The middle is your total; each triangle fills from the middle outward.
    *  Gold = earned, orange edge = the three you are closest to. Click one to see it on the right. */
   const bigPic=(a,max)=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.max(1,Math.floor(max/Math.max(art.width,art.height))),c=document.createElement('canvas');c.width=art.width*k;c.height=art.height*k;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(art,0,0,c.width,c.height);return c;};
-  const AIM=[-120,180,120,60,0,-60],comb=most=>{let R=2;while(R*(R-1)/2<most)R++;const out=AIM.map(()=>[]);
-    for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){const t=-q-r;if(!q||!r||!t||Math.abs(t)>R)continue;const a=Math.atan2(Math.sqrt(3)*(r+q/2),1.5*q)*180/Math.PI,k=(Math.round(a/60)*60+540)%360-180;
+  const AIM=[-120,180,120,60,0,-60],comb=most=>{let R=1;while(R*(R+1)/2<most)R++;const out=AIM.map(()=>[]);
+    for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){const t=-q-r;if((!q&&!r)||Math.abs(t)>R)continue;const a0=Math.atan2(Math.sqrt(3)*(r+q/2),1.5*q)*180/Math.PI,a=a0+(!q||!r||!t?30:0),k=(Math.round(a/60)*60+540)%360-180;
       out[AIM.indexOf(k===-180?180:k)].push({q,r,ring:(Math.abs(q)+Math.abs(r)+Math.abs(t))/2,off:Math.abs(((a-k)+540)%360-180)});}
     return {R,sides:out.map(c=>c.sort((u,v)=>u.ring-v.ring||u.off-v.off))};};
   function awards(){const w=Math.min(W-16,big?1150:900),h=big?520:470,[X,Y,A]=sheet('Achievements',w,h,true),all=G.story.achievements,count=a=>Math.min(S.counts[a.when[0]]||0,a.when[1]),has=a=>S.earned.has(a.id)||count(a)>=a.when[1];
-    const n=all.filter(has).length,near=all.filter(a=>!has(a)).sort((a,b)=>count(b)/b.when[1]-count(a)/a.when[1]).slice(0,3),cx=X+(big?330:300),cy=Y+h/2+18,s=30,pull=s*.5,
+    const n=all.filter(has).length,near=all.filter(a=>!has(a)).sort((a,b)=>count(b)/b.when[1]-count(a)/a.when[1]).slice(0,3),cx=X+(big?330:300),cy=Y+h/2+18,s=30,pull=0,
       C=comb(Math.max(...G.story.kinds.map(kd=>all.filter(a=>a.kind===kd.id).length))),P=(q,r,i)=>{const b=AIM[i]*Math.PI/180;return[Math.round(cx+s*1.5*q-pull*Math.cos(b)),Math.round(cy+s*Math.sqrt(3)*(r+q/2)-pull*Math.sin(b))];};
     if(!S.award)S.award=near[0]?.id||all[0].id;
     G.story.kinds.forEach((kd,i)=>{const list=all.filter(a=>a.kind===kd.id),cells=C.sides[i],got=list.filter(has).length;
       x.globalAlpha=.5;for(const c of cells){const[px,py]=P(c.q,c.r,i);HUD.hex(x,px-34,py-31,68,62,kd.color);}x.globalAlpha=1;
-      cells.forEach((c,j)=>{const[px,py]=P(c.q,c.r,i),a=list[j];if(!a){HUD.frame(x,px-29,py-26,58,52,{edge:'#1f2738',dark:'#161c2a',fill:'#080b14'});return;}
+      cells.forEach((c,j)=>{const[px,py]=P(c.q,c.r,i),a=list[j];if(!a){HUD.frame(x,px-29,py-26,58,52,{edge:'#1f2738',dark:'#161c2a',fill:'#'+[1,3,5].map(i=>Math.round(parseInt(kd.color.substr(i,2),16)*.22+[8,11,20][i>>1]*.78).toString(16).padStart(2,'0')).join('')});return;}
         if(!badges.has(a.id))badges.set(a.id,badge(a));const on=S.award===a.id;
         if(near.includes(a)||on){HUD.frame(x,px-29,py-26,58,52,on?{edge:'#ffe09a',dark:'#b5641a',fill:'#2a1a10'}:{edge:'#ff9f3a',dark:'#8a4a14',fill:'#171018'});const p=badges.get(a.id);x.globalAlpha=has(a)?1:.6;x.drawImage(p,px-p.width/2|0,py-p.height/2|0);x.globalAlpha=1;}
         else HUD.badge(x,px-29,py-26,badges.get(a.id),has(a));

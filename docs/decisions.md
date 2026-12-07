@@ -198,3 +198,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-07 — The server deploys only when a version tag vX.Y is pushed or when the user runs the deploy by hand on main; plain pushes to main no longer deploy. — User.
 - 2026-12-07 — Achievements come first: each must be worth earning, and the honeycomb is fitted around them. The six kinds stay, but no kind is filled with weak achievements just to fill its cells. — User.
 - 2026-12-07 — Achievements screen: six separate solid-colour triangles, centre to edge, with gaps (spoke cells empty); the grid grows to fit the largest kind. — User chose 1A.
+- 2026-12-07 — Achievements triangles touch, no gaps: on a hex grid each triangle takes the row of cells on one of its sides, so the six turn slightly like a pinwheel; empty cells are tinted in the kind's colour. Replaces the gaps of the same day. — User; the pinwheel and tint are AI's.
