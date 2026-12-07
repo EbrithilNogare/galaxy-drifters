@@ -22,6 +22,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 Think as long as needed, but answer briefly:
 - At most one short paragraph of talk first (optional).
 - Then the list, nothing after it: ⚒️ each thing done, 👀 each thing the user should do, ❔ each question. One sentence each.
+- A question is numbered (❔ 1) …) and makes sense without the text above it. Its options go one per line, lettered A), B), C), the recommended one marked **recommended**.
 - The user adds more rules here over time.
 
 ## Where knowledge lives
