@@ -29,6 +29,8 @@ if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('st
 for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
 for (const k of D.story.kinds) if (D.story.achievements.filter(a => a.kind === k.id).length > 6) bad.push(`story-data.js: ${k.name} has more than 6 achievements, its side of the honeycomb is full`);
 
+for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
+
 /* 2. Docs: short, and every file they name exists. */
 if (lines(path.join(root, 'CLAUDE.md')) > 100) bad.push('CLAUDE.md is longer than 100 lines');
 for (const f of [path.join(root, 'CLAUDE.md'), path.join(root, 'README.md'), ...files(path.join(root, 'docs'), /\.md$/), ...files(path.join(root, '.claude/skills'), /\.md$/)]) {

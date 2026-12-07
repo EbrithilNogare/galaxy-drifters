@@ -60,13 +60,14 @@
   }
   const banner = (x, X, Y, s, c, big) => { const z = big ? 2 : 1, h = big ? 26 : 16, w = width(s, z) + h * 1.5 | 0; frame(x, X - w / 2 | 0, Y, w, h, { edge: c, dark: c }); text(x, s, X, Y + (h - 7 * z) / 2, c, { size: z, align: .5 }); };
   /** Menu pictures in one colour, 24 × 24: [lines, inside], one base-36 number per row, lowest bit = left pixel.
-   * Pixel Icon Library by HackerNoon, CC BY 4.0, see docs/credits.md. The ship and the flask are our own. */
+   * Pixel Icon Library by HackerNoon, CC BY 4.0, see docs/credits.md. The ship, the flask and the person are our own. */
   const ICONS = {
     Fit: ['0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0', '0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0'],
     Missions: ['0 0 0 0 18y60 4zsou 4ok66 47pdi 3za06 3v2di 3syo6 3rx1i 3reo6 3r6di 3qz9i 3quiu 3quiu 3quiu 4zsou 2hwcc 0 0 0 0', '0 0 0 0 0 0 b8io s3bc 10ioo 14qbc 16u0o 17vnc 18e0o 18mbc 18tfc 18y60 18y60 18y60 0 0 0 0 0 0'],
     Achievements: ['0 0 5m80 5m80 4yebi 4yebi 40oo6 3v2di 3v2di 20cjw 1xjf0 ztso hxdc awo0 5m80 ow0 4qo 4qo 4qo 2t1c 2t1c 2t1c 0 0', '0 0 0 0 1edc 1edc z40o 14qbc 14qbc hjsg kcxc 94dc 4jpc buo 0 0 0 0 0 0 0 0 0 0'],
     Trade: ['0 5kow mgow 2cbk0 4dbwg 4dbls 4u9j4 4uvp4 3tkji 3sydi 4qo06 4ra66 3tnni 3t1hi 4qo06 29dtq 2t4u 26yu 23uu 23uu 2q0u pa0 340 0', '0 0 0 0 0 0 0 0 340 pa0 pa0 340 0 m60 pa0 340 0 m60 pa0 pa0 340 0 0 0'],
     Garage: ['0 4qo 740 d1c d1c phc u80 wlc wlc u80 245c 3io0 6bs0 by1c n6ko 19nno 1i350 1mavo 1w4r0 1edc d1c ow0 0 0', '0 0 4qo buo buo ow0 k5c hs0 hs0 k5c ow0 23k0 4wqo aj1c lrlc 188oo zt7c n5zc ow0 0 buo 0 0 0'],
+    Account: ['0 0 ow0 1edc 245c 245c 245c 245c 245c 245c 1edc ow0 0 5m80 b8io guuo guuo guuo guuo guuo mh2o mh2o 0 0', '0 0 0 0 ow0 ow0 ow0 ow0 ow0 ow0 0 0 0 0 0 5m80 5m80 5m80 5m80 5m80 0 0 0 0'],
     Lab: ['0 1kw 6bk 1edc d1c d1c d1c d1c phc 1eo0 2t6o 5mao mh2o mh3c 19atg 18ykk 18y6c 1bxms 18y6c 18y6c 2hwcc 0 0 0', '0 0 0 0 0 0 0 0 0 0 0 0 0 mh2o 18liw 18xrs 18y60 15ypk 18y60 18y60 0 0 0 0'],
   };
   for (const id in ICONS) ICONS[id] = ICONS[id].map(t => t.split(' ').map(r => parseInt(r, 36)));
@@ -106,7 +107,7 @@
     if (s.station) { const [a, b, r] = s.station.map(v => v * k); x.fillStyle = '#5d6676'; for (let j = -h / 2 + 3; j < h / 2 - 3; j++) { const q = r * r - (j - b) ** 2, L = Math.round(Math.max(a - Math.sqrt(q), -side(j))), E = Math.round(Math.min(a + Math.sqrt(q), side(j))); if (q > 0 && E > L) x.fillRect(cx + L, cy + j, E - L, 1); } }
     for (const [a, b, c] of [...s.dots, [0, 0, '#5fe0ff']]) { const px = Math.round(a * k), py = Math.round(b * k); if (Math.abs(py) > h / 2 - 6 || Math.abs(px) > side(py) - 2) continue; x.fillStyle = K; x.fillRect(cx + px - 2, cy + py - 2, 5, 5); x.fillStyle = c; x.fillRect(cx + px - 1, cy + py - 1, 3, 3); }
     const lw = width(s.place, z) + (big ? 39 : 24); banner(x, Math.round(Math.min(cx, R - lw / 2)), Y + h + 1, s.place, s.zone, big);
-    const step = bw - bh / 4 + 2, keys = ['Fit', 'Lab', 'Missions', 'Achievements', ...s.docked ? ['Trade', 'Garage'] : []].map((id, i) => { const a = { id, x: Math.round(X + w * .09 - bw - i * step), y: Y + (i % 2) * (bh / 2 + 1), w: bw, h: bh }; button(x, a.x, a.y, bw, ''); icon(x, id, a.x + bw / 2, a.y + bh / 2, z); return a; });
+    const step = bw - bh / 4 + 2, keys = ['Fit', 'Lab', 'Missions', 'Achievements', 'Account', ...s.docked ? ['Trade', 'Garage'] : []].map((id, i) => { const a = { id, x: Math.round(X + w * .09 - bw - i * step), y: Y + (i % 2) * (bh / 2 + 1), w: bw, h: bh }; button(x, a.x, a.y, bw, ''); icon(x, id, a.x + bw / 2, a.y + bh / 2, z); return a; });
     const [mx, my] = s.mouse || [-1, -1], over = keys.find(a => mx >= a.x && mx < a.x + a.w && my >= a.y && my < a.y + a.h); if (over) banner(x, over.x + bw / 2, Y + bh * 1.5 + 4, over.id === 'Fit' ? 'Fit your ship' : over.id, '#c9d2e2', big);
     // the station lights up the side of the map it is on
     if (s.station && Math.hypot(s.station[0], s.station[1]) > s.station[2]) { const n = Math.round((Math.atan2(s.station[1], s.station[0]) * 180 / Math.PI + 450) / 60) % 6, T = 2 + z; x.fillStyle = '#d4f5ff';

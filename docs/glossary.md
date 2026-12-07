@@ -4,7 +4,8 @@ Words used across the project.
 
 - **Tile** — 1 grid cell = 16×16 art pixels.
 - **Module** — a part you own and fit (shield, generator, laser…). Levels M1–M4; Shield, Generator and Cargo grow from 1×1 to 2×2.
-- **Ship class** — Nano, Micro, Mili, Mid/Big/Max variants. **Look** — how it looks outside.
+- **Ship class** — Nano, Micro, Mili, Mid/Big/Max variants.
+- **Paint** — the colours of a ship's outside, for all your ships (`looks` in the data).
 - **Setup** — the modules fitted to one ship class. Kept even when the ship is lost.
 - **Coins** — the currency.
 - **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun).

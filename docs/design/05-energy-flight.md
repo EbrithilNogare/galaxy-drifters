@@ -15,8 +15,8 @@ Power rules: see `01-ship.md`.
 - Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
 - speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too.
 - Camera: follows ship, **fixed north-up**; the ship sprite rotates. No zoom; the pixel size is locked (`07-ui-controls.md`).
-  Rotated sprites are not pixel-aligned: use NearestFilter and accept the shimmer, or snap rotation to small steps (decide in M1).
-- No heat system in v1.
+  Rotated sprites are not pixel-aligned: how they turn is open (`rotation` on the Questions page).
+- No heat to manage on the ship in v1. Region effects: `03-universe-zones.md`.
 
 ## Jumps
 - Systems are joined by **edge jumps**. Fly to the edge of a system, jump (10 s, one fuel cell) and arrive at the edge of the next one. Then fly across, about 60 s in a Nano, to jump again.

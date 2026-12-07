@@ -89,6 +89,10 @@ for (const s of D.ships.filter(s => JOB[s.role])) { // every ship must be the be
   const step = B.path.find(p => p.ship === s.id), pay = id => jobs(id, step.mark, step.place)[JOB[s.role]];
   for (const o of D.ships) if (o.size === s.size && o !== s && pay(o.id) >= pay(s.id)) bad.push(`${o.name} earns more than ${s.name} with ${JOB[s.role]}: ${c(pay(o.id)).trim()} against ${c(pay(s.id)).trim()} coins/h`);
 }
+for (const s of D.ships.filter(s => s.role === 'Fighter')) { // fighting must be worth it: a fighter earns most with hunt contracts
+  const step = B.path.find(p => p.ship === s.id), j = jobs(s.id, step.mark, step.place);
+  for (const k of ['mine', 'collect', 'deliver']) if (j[k] >= j.hunt) bad.push(`${s.name} earns more with ${k} than with hunt contracts`);
+}
 for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).filter(e => e.boss)) { // hard, but possible
   const beats = (id, m) => fight(S.stats(id, fill(id, m, ['shield', 'generator'])), boss).win, first = B.path.find(p => p.place === place.id);
   if (beats(first.ship, first.mark)) bad.push(`${boss.name} (boss) in ${place.name} is too easy for a ${first.ship} M${first.mark}`);

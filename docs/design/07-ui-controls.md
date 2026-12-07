@@ -39,4 +39,4 @@ Sign-in offers Sign in, New account and Google side by side, never "type your na
 
 ## Other modes
 - Map: full-screen system/galaxy map.
-- Station: Trade · Garage · Contracts (later). Repair is automatic and free.
+- Station: Trade · Garage. Contracts are in Missions → Contracts. Repair is automatic and free (`04-combat-death.md`).

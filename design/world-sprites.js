@@ -1,4 +1,4 @@
-/* WORLD SPRITES — modules, resources, rocks, planets and swarm ships in the same pixel art as the ships.
+/* WORLD SPRITES — modules, resources, rocks, planets and Hush ships in the same pixel art as the ships.
  * Needs gdd-data.js and ship-sprites.js. Every function returns { w, h, data } (RGBA). Same pixel size everywhere: 1 grid cell = 16 px. */
 (function (root) {
   const { Ship, ramp, palette, paintInto, FLEET, pixels } = root.SPRITES, D = root.GDD, K6 = Array(6).fill([7, 7, 12]);
@@ -104,7 +104,7 @@
     ICONS[id](s); s.outline(); return out(s, { O: r.color });
   }
 
-  /* ---------- swarm: living ships, usable like any other ship ---------- */
+  /* ---------- the Hush: living ships made of other ships ---------- */
   FLEET.drone = { look: 'Hush drone', size: [32, 32], draw(s) {
     s.part([[13, 12], [4, 3], [1, 10], [3, 18], [5, 12], [11, 20]], { g: 'A' }); s.part([[10, 18], [4, 22], [5, 30], [8, 24], [13, 24]], { g: 'B' });
     s.hull([[16, 5], [12, 8], [9, 16], [12, 25], [16, 28]], { mode: 'dome' }); s.box(12, 11, 2, 2, { g: 'B', t: 5, mode: 'flat' }); s.mid(4, 18, 5, { g: 'B', t: 4, mode: 'dome' }); } };

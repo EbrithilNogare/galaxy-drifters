@@ -4,7 +4,7 @@
 GDD.story = {
   // Main chapters in order, one per galaxy, then side threads. A side thread's last mission gives its paint.
   threads: [
-    { id: "cradle", name: "Milky Way",   note: "From miner to the one who found the base." },
+    { id: "milky", name: "Milky Way",   note: "From miner to the one who found the base." },
     { id: "ember",  name: "Ember Reach", note: "Two species, one war, the first Sunlighter map." },
     { id: "shroud", name: "Shroud",      note: "The relay grows slow. The Tesk know where the road goes." },
     { id: "halo",   name: "The Halo",    note: "Where the Sunlighters went. They are still going." },
@@ -14,17 +14,17 @@ GDD.story = {
   // goal = the task in a few words (n = how many), place = region id for the map, pic = sprite shown when there is no story picture,
   // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in assets/sprites/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
-    { thread: "cradle", at: "cradle", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
+    { thread: "milky", at: "milky", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
       ask: "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
-    { thread: "cradle", at: "cradle", kind: "deliver", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
+    { thread: "milky", at: "milky", kind: "deliver", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
       ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something." },
-    { thread: "cradle", at: "cradle", kind: "find",    name: "First jump", goal: "Jump to the next star", place: "narrows", pic: ["module", "thruster"],
+    { thread: "milky", at: "milky", kind: "find",    name: "First jump", goal: "Jump to the next star", place: "narrows", pic: ["module", "thruster"],
       ask: "Fly to the edge of Sol and jump to the next star. Tell us if its rocks are ours.", learn: "Every star near Sol has been mined. Somebody was quicker.", gives: "Fuel cell recipe" },
-    { thread: "cradle", at: "cradle", kind: "collect", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
+    { thread: "milky", at: "milky", kind: "collect", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
       ask: "200 Copper from the Narrows. The charts there are old. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
-    { thread: "cradle", at: "cradle", kind: "find",    name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
+    { thread: "milky", at: "milky", kind: "find",    name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
       ask: "The Fence has a system our charts call impossible. Go and tell us we are wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
-    { thread: "cradle", at: "cradle", kind: "find",    name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"], art: "story/perfect-system",
+    { thread: "milky", at: "milky", kind: "find",    name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"], art: "story/perfect-system",
       ask: "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
 
     { thread: "ember",  at: "ember",  kind: "find",    name: "The other side", goal: "Look around the Kilns", place: "kilns", pic: ["resource", "aurelite"],
@@ -62,13 +62,13 @@ GDD.story = {
     { thread: "halo",   at: "halo",   kind: "find",    name: "Further", goal: "Follow the last map", place: "halo", pic: ["resource", "relic"],
       ask: "The last map points past the Halo. There is no road there yet.", learn: "They are still going. So can you." },
 
-    { thread: "wakeful", at: "cradle", kind: "hunt",   name: "Raiders at the belt", goal: "Destroy the Wakeful ship", n: 1, place: "sol", pic: ["ship", "mili"],
+    { thread: "wakeful", at: "milky", kind: "hunt",   name: "Raiders at the belt", goal: "Destroy the Wakeful ship", n: 1, place: "sol", pic: ["ship", "mili"],
       ask: "A Wakeful ship is stripping the belt near Mars. Make it stop.", learn: "The Wakeful were miners once. They left the companies and took the ships." },
-    { thread: "wakeful", at: "cradle", kind: "find",   name: "Where they sleep", goal: "Find their place", place: "fence", pic: ["ship", "bigs"],
+    { thread: "wakeful", at: "milky", kind: "find",   name: "Where they sleep", goal: "Find their place", place: "fence", pic: ["ship", "bigs"],
       ask: "The Wakeful have a place without a station. Look at it. Touch nothing.", learn: "They live in their ships and never dock again." },
-    { thread: "wakeful", at: "cradle", kind: "hunt",   name: "Oru, again", goal: "Destroy Oru", n: 1, place: "fence", pic: ["ship", "bigs"],
+    { thread: "wakeful", at: "milky", kind: "hunt",   name: "Oru, again", goal: "Destroy Oru", n: 1, place: "fence", pic: ["ship", "bigs"],
       ask: "Destroy a pilot called Oru. He will be back. He always is.", learn: "He laughed and said: not at the station. Please." },
-    { thread: "wakeful", at: "cradle", kind: "hunt",   name: "The quiet one", goal: "Destroy the quiet one", n: 1, place: "fence", pic: ["ship", "maxf"],
+    { thread: "wakeful", at: "milky", kind: "hunt",   name: "The quiet one", goal: "Destroy the quiet one", n: 1, place: "fence", pic: ["ship", "maxf"],
       ask: "She shut a station down for eleven minutes. Stop her before she learns to do it longer.", learn: "She wanted Earth to hear how quiet it is out here." },
 
     { thread: "hush",   at: "shroud", kind: "find",    name: "A missing sun", goal: "Find the missing sun", place: "dark", pic: ["resource", "voidglass"],

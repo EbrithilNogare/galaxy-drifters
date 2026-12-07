@@ -395,8 +395,8 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
     return () => { /* uninstall */ };
   },
 });</pre></div>
-        <div class="panel"><div class="cap">src/</div><pre>core/      loop · world · bus · input · save · loader
-render/    three.js scene · camera · pixel textures
+        <div class="panel"><div class="cap">frontend/src/</div><pre>core/      loop · world · bus · input · save · loader
+render/    PixiJS stage · camera · pixel textures
 ui/        signal() · h() · HUD · drawers
 data/      game data (from design/gdd-data.js)
 features/  flight power collect cargo fitting fleet …
@@ -567,7 +567,7 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
 (()=>{const vign={haven:x=>{put(x,st(HOME),75,-322,.5);put(x,npc('pilots',1),75,26,.5);},
     frontier:x=>{put(x,res('copper',1),18,20);put(x,res('titanium',2),134,74);put(x,npc('pilots'),48,44);put(x,npc('pilots',1),104,46,.9);},
     badlands:x=>{put(x,me(),76,50);put(x,npc('raiders',1),26,36,.7,1.4);put(x,npc('raiders'),124,42,.5,-1.5);bolt(x,94,48,1);},
-    void:x=>{put(x,cloud(150,88,'#5a3d8f',9),75,44);put(x,me(),75,48);for(const[a,b,t]of[[18,18,2],[26,64,1.2],[54,12,2.8],[130,20,-2],[112,74,-.9],[136,56,-1.4]])put(x,npc('swarm',0,{thrust:0}),a,b,.8,t);}};
+    void:x=>{put(x,cloud(150,88,'#5a3d8f',9),75,44);put(x,me(),75,48);for(const[a,b,t]of[[18,18,2],[26,64,1.2],[54,12,2.8],[130,20,-2],[112,74,-.9],[136,56,-1.4]])put(x,npc('hush',0,{thrust:0}),a,b,.8,t);}};
   for(const z of G.zones){const[c,x]=cv(150,88);stars(x,150,88,z.id.length*5,z.id==='void'?14:50);vign[z.id](x);
     $('#zoneCards').append(el('div',{class:'card zone',style:`--zc:${z.color}`},el('div',{class:'art',style:'padding:0;overflow:hidden'},wide(c)),el('h3',{},z.name),el('p',{class:'small'},z.rule),el('div',{class:'tags'},el('span',{class:'tag'},'NPCs: '+z.npcs),el('span',{class:'tag'},z.weapons?'weapons on':'weapons locked'),el('span',{class:'tag'},'loot T'+z.tiers.join('–')))));}
   {const[c,x]=cv(320,180);stars(x,320,180,77,90);dots(x,170,90,100,80,'#ff5a4f');dots(x,170,90,62,52,'#f2b84b');put(x,npc('raiders',1),170,92,.8);put(x,me(),34,110,.9);wide(c).style.maxWidth='600px';const host=$('#aggro');host.classList.add('map');host.append(c);
@@ -596,7 +596,7 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
     for(const s of shots){s.s+=dt*300;if(s.stop)continue;if(!s.in&&s.s>=s.edge){s.in=true;if(shield>0){s.stop=s.edge;quiet=0;shield-=10;if(!shield)down=G.shipRules.shieldPause;hits.push({a:Math.atan2(s.Y+s.dy*s.edge-cy,s.X+s.dx*s.edge-cx),t:0});}}
       if(!s.stop&&s.s>=s.skin){s.stop=s.skin;quiet=0;hull=Math.max(10,hull-9);for(let i=0;i<9;i++){const a=s.a+Math.PI+(Math.random()-.5)*2;sparks.push({X:s.X+s.dx*s.skin,Y:s.Y+s.dy*s.skin,vx:Math.cos(a)*(20+Math.random()*50),vy:Math.sin(a)*(20+Math.random()*50),t:0});}if(hull<60)calm=7;}}
     shots=shots.filter(s=>s.s-12<(s.stop||420));for(const h of hits)h.t+=dt/.75;hits=hits.filter(h=>h.t<1);for(const p of sparks){p.t+=dt*2.2;p.X+=p.vx*dt;p.Y+=p.vy*dt;}sparks=sparks.filter(p=>p.t<1);}
-  function draw(){x.drawImage(sky[0],0,0,W,H);foes.forEach(f=>{const[X,Y]=f();put(x,npc('swarm',0,{thrust:0}),X,Y,1,Math.atan2(cy-Y,cx-X)+Math.PI/2);});
+  function draw(){x.drawImage(sky[0],0,0,W,H);foes.forEach(f=>{const[X,Y]=f();put(x,npc('hush',0,{thrust:0}),X,Y,1,Math.atan2(cy-Y,cx-X)+Math.PI/2);});
     for(const s of shots){const to=Math.min(s.s,s.stop||900),from=Math.max(0,s.s-12);if(to>from)laser(x,s.X+s.dx*from,s.Y+s.dy*from,s.a,to-from);}
     put(x,ship,cx,cy);for(const p of sparks)R(x,Math.round(p.X),Math.round(p.Y),p.t<.5?2:1,p.t<.5?2:1,'#ff9f3a');
     for(const h of hits)shieldFx(x,r,h,cx,cy);
@@ -634,7 +634,7 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
 /* ---------- §tech ---------- */
 (()=>{const T2=G.tech,L=$('#layersTech');
   L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Browser','PWA install','Capacitor → Android','Capacitor → iOS'].map(t=>el('span',{class:'feat'},t))));
-  L.append(el('div',{class:'layer'},el('b',{},'UI · DOM'),['HUD','drawers','point-to-move input','signal()','h()'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · three.js'),['perspective camera','pixel textures','glow'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'UI · DOM'),['HUD','drawers','point-to-move input','signal()','h()'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · PixiJS'),['parallax layers','pixel textures','locked pixel size'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer',style:'border-color:var(--accent)'},el('b',{},'Features'),T2.features.map(f=>el('span',{class:'feat',title:f.desc},f.id,' ',el('small',{},f.milestone+(f.deps.length?' ← '+f.deps.join(','):''))))));
   L.append(el('div',{class:'layer'},el('b',{},'Core'),['game loop (fixed 30 Hz)','world / components','event bus','input','save store','feature loader'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer'},el('b',{},'Tools'),T2.stack.map(s=>el('span',{class:'feat',title:s.role},s.name))));
@@ -699,7 +699,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
 (()=>{const[c,x]=cv(600,250);stars(x,600,250,3,200);const t=(s,X,Y,col,o)=>HUD.text(x,s,X,Y,col,o),news=G.story.achievements[0];
   t('Titles',16,14,'#fff',{size:2});t('Normal text',16,38,'#dfe6f3');t('Less important',16,52,'#8fa3c2');t('Coins',120,38,'#ffc23d');t('Good',120,52,'#3fd6a8');t('Bad',176,52,'#ff8d84');t('Chosen',176,38,'#ffb45f');
   [['hp','HP',100,100],['shield','Shield',21,50],['cargo','Cargo',300,700],['xp','XP',58,165]].forEach(([id,n,v,m],i)=>HUD.bar(x,16,74+i*17,160,16,id,v,m,{label:n}));
-  ['Fit','Lab','Missions','Achievements','Trade','Garage'].forEach((id,i)=>{HUD.button(x,240+i*64,14,54,'');HUD.icon(x,id,267+i*64,38);t(id,267+i*64,i%2?77:66,'#8fa3c2',{align:.5});});
+  ['Fit','Lab','Missions','Achievements','Account','Trade','Garage'].forEach((id,i)=>{HUD.button(x,222+i*55,14,54,'');HUD.icon(x,id,249+i*55,38);t(id,249+i*55,i%2?77:66,'#8fa3c2',{align:.5});});
   [['Can buy',{edge:'#6d7a90',dark:'#465066',fill:'#111828'},'#fff'],['Chosen',{edge:'#ffc07a',dark:'#b5641a',fill:'#2a1a10'},'#ffd9a8'],['Too dear',{edge:'#3c465a',dark:'#2a3142',fill:'#111828'},'#8a94a6']].forEach(([n,o,col],i)=>{HUD.card(x,240+i*104,92,96,40,{corner:6,...o});t(n,288+i*104,108,col,{align:.5});});
   HUD.target(x,96,206,{name:'The Wakeful',shield:56,maxShield:100,hp:90,maxHp:100});HUD.toast(x,600,250,{...news,pic:badge(news)},1);
   c.style.cssText='display:block;width:100%;height:auto;image-rendering:pixelated';$('#kit').append(c);})();
@@ -710,8 +710,8 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   for(const[id,name,text]of[['maxs','Collect','Speed ships reach more rocks.'],['maxt','Deliver','Transporters carry the most.'],['maxf','Hunt','Fighters beat the strongest enemies.']])$('#jobs').append(el('div',{class:'card'},el('div',{class:'art'},fit(SV.ship(id),160,110,1)),el('h3',{},name),el('span',{class:'small'},text)));})();
 
 /* ---------- §roadmap ---------- */
-(()=>{for(const m of G.roadmap){const fs=G.tech.features.filter(f=>f.milestone===m.id);$('#track').append(el('div',{class:'ms'+(m.id==='M0'?' now':'')},el('span',{class:'id'},m.id+' · week '+m.weeks+(m.id==='M0'?' · now':'')),el('b',{},m.name),el('span',{class:'small'},m.goal),el('div',{class:'tags'},fs.map(f=>el('span',{class:'tag'},f.id)))));}
-  G.openQuestions.forEach((o,i)=>$('#oq').append(el('div',{class:'oq'},el('i',{},'Q'+(i+1)),el('b',{},o.q),el('span',{},o.proposal))));
+(()=>{for(const m of G.roadmap){const fs=G.tech.features.filter(f=>f.milestone===m.id);$('#track').append(el('div',{class:'ms'+(m.id==='M0'?' now':'')},el('span',{class:'id'},m.id+(m.id==='M0'?' · now':'')),el('b',{},m.name),el('span',{class:'small'},m.goal),el('div',{class:'tags'},fs.map(f=>el('span',{class:'tag'},f.id)))));}
+  G.openQuestions.forEach((o,i)=>$('#oq').append(el('div',{class:'oq'},el('i',{},'Q'+(i+1)),el('b',{},o.q),el('span',{},'Recommended: '+o.options.find(x=>x.rec).a))));
   (G.decided||[]).forEach(o=>$('#decided').append(el('div',{class:'oq'},el('i',{style:'color:var(--ok)'},'✓'),el('b',{},o.q),el('span',{},o.a))));})();
 
 /* ---------- §space: live flight view ---------- */
@@ -732,7 +732,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   const you={a:-Math.PI/2,rel:0,n:0,x:0,y:0,down:0,hits:[],fight:0};
   /** Take over the numbers of the active ship. fresh = full HP and shield. */
   const board=fresh=>{ME=SHIPS.stats(st.active,kit());Object.assign(you,{id:st.active,maxHp:ME.hull,maxShield:ME.shield});you.hp=fresh?ME.hull:Math.min(you.hp,ME.hull);you.shield=fresh?ME.shield:Math.min(you.shield,ME.shield);};board(true);
-  const S={vx:0,vy:0,tx:null,ty:null,hold:false,px:0,py:0,mx:-1,my:-1,fx:[],want:[],gone:new Set(),drops:[],shots:[],sparks:[],foe:null,fire:false,tap:0,gun:0,dead:0,t:0,touched:false,areas:[],dots:[],map:false,panel:null,say:'',fit:false,z:0,layer:0,pick:null,look:0,earned:new Set(),counts:{rocks:640,minerals:6,deaths:2,kills:37,bosses:0,ships:4,m4:0,earned:420000,jumps:12,galaxies:1,contracts:23,learned:6,paints:2,chapters:0},award:null,people:'cradle',story:{cradle:5,wakeful:3,hush:2},comms:{tab:'active',pick:null,at:0}};
+  const S={vx:0,vy:0,tx:null,ty:null,hold:false,px:0,py:0,mx:-1,my:-1,fx:[],want:[],gone:new Set(),drops:[],shots:[],sparks:[],foe:null,fire:false,tap:0,gun:0,dead:0,t:0,touched:false,areas:[],dots:[],map:false,panel:null,say:'',fit:false,z:0,layer:0,pick:null,look:0,earned:new Set(),counts:{rocks:640,minerals:6,deaths:2,kills:37,bosses:0,ships:4,m4:0,earned:420000,jumps:12,galaxies:1,contracts:23,learned:6,paints:2,chapters:0},award:null,people:'milky',story:{milky:5,wakeful:3,hush:2},comms:{tab:'active',pick:null,at:0}};
   const foes=[['pilots',0,300,120],['pilots',1,-330,190],['raiders',0,-640,-60],['raiders',1,900,760]].map(([f,i,X,Y],n)=>{const id=FAC[f].ships[i].id,hp=SHIPS.SHIP[id].hull;return{f,i,id,n,name:FAC[f].name,hx:X,hy:Y,x:X,y:Y,vx:0,vy:0,a:n,hp,maxHp:hp,shield:hp/2,maxShield:hp/2,down:0,angry:false,rel:0,n:0,gun:n*.3,hits:[],fight:0,back:0};});
   const objsIn=(cx,cy)=>{const k=hash(cx,cy,7),shape=Math.floor(hash(cx,cy,3)*4),ore=ORES[k<.6?0:1],o={id:cx+','+cy,x:(cx+.12+hash(cx,cy,1)*.76)*CH,y:(cy+.12+hash(cx,cy,2)*.76)*CH,rot:hash(cx,cy,4)*6.28},mine=S.drops.filter(d=>Math.floor(d.x/CH)===cx&&Math.floor(d.y/CH)===cy);
     if(Math.hypot(o.x,o.y-SY)<840)return mine;return[{...o,ore,shape,c:SV.canvas(...res(ore,shape))},...mine].filter(o=>!S.gone.has(o.id));};
@@ -875,9 +875,9 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   const HOLO=['#06161c','#0f3d48','#1f7d8e','#4fc3d6','#bff4ff'],holo={},hologram=p=>{if(holo[p])return holo[p];const i=img(p);if(!i)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);
     const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){if(!a[k+3])continue;const l=(a[k]*.3+a[k+1]*.59+a[k+2]*.11)/255,row=(k/4/c.width|0)%2,h=HOLO[Math.min(4,Math.max(1,Math.round(l*4.6)-row))],v=[1,3,5].map(n=>parseInt(h.substr(n,2),16));a.set(v,k);a[k+3]=230;}g.putImageData(d,0,0);return holo[p]=c;};
   const SENDER={earth:{name:'EARTH STATION CONTROL',face:'portraits/earth-control'},krett:{name:'KRETT STATION, THE KILNS',face:'portraits/krett'}};
-  const DELAY={cradle:'RELAY DELAY 0 S',ember:'RELAY DELAY 4 H',shroud:'RELAY DELAY 2 D',halo:'RECORDING'};
-  const CONTRACTS=[{from:'earth',at:'cradle',kind:'collect',line:G.story.contracts[0].line.replace('{n}','400').replace('{ore}','Cobalt'),pic:['resource','cobalt'],n:400,goal:'Bring Cobalt',place:'sol',pay:6400},
-    {from:'earth',at:'cradle',kind:'hunt',line:G.story.contracts[2].line.replace('{ship}','Wakeful Mili').replace('{place}','the Narrows'),pic:['ship','mili'],n:1,goal:'Destroy the Wakeful Mili',place:'narrows',pay:9000},
+  const DELAY={milky:'RELAY DELAY 0 S',ember:'RELAY DELAY 4 H',shroud:'RELAY DELAY 2 D',halo:'RECORDING'};
+  const CONTRACTS=[{from:'earth',at:'milky',kind:'collect',line:G.story.contracts[0].line.replace('{n}','400').replace('{ore}','Cobalt'),pic:['resource','cobalt'],n:400,goal:'Bring Cobalt',place:'sol',pay:6400},
+    {from:'earth',at:'milky',kind:'hunt',line:G.story.contracts[2].line.replace('{ship}','Wakeful Mili').replace('{place}','the Narrows'),pic:['ship','mili'],n:1,goal:'Destroy the Wakeful Mili',place:'narrows',pay:9000},
     {from:'krett',at:'ember',kind:'collect',line:G.story.contracts[5].line.replace('{n}','150').replace('{ore}','Aurelite'),pic:['resource','aurelite'],n:150,goal:'Bring Aurelite',place:'kilns',pay:21000,alien:true}];
   function missions(){const w=Math.min(W-16,big?1160:880),h=big?520:420,[X,Y,A]=sheet('Comms',w,h,true),lw=big?350:256,rx=X+lw+40,rw=w-lw-66,top=Y+(big?50:40),C=S.comms;
     const tabs=[['active','ACTIVE'],['done','DONE']],tw=Math.floor((lw-4)/2);
@@ -899,13 +899,13 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
       y+=rh;}
     x.restore();if(tot>vh){const bh=Math.max(20,vh*vh/tot|0),by2=vt+(vh-bh)*C.scroll/(tot-vh)|0;x.fillStyle='#1f2738';x.fillRect(X+lw+12,vt,3,vh);x.fillStyle='#8793a8';x.fillRect(X+lw+12,by2,3,bh);}
     // the message
-    const sel=items[C.pick];if(!sel)return A;const m=sel.m,from=sel.c?.from||'earth',who=SENDER[from],at=m.at||'cradle',age=S.t-(C.at||0);
+    const sel=items[C.pick];if(!sel)return A;const m=sel.m,from=sel.c?.from||'earth',who=SENDER[from],at=m.at||'milky',age=S.t-(C.at||0);
     HUD.card(x,rx-6,top,rw+12,h-(top-Y)-(big?60:44),{corner:12,fill:'#081018f0',edge:'#5d6b82',dark:'#2c3446'});
     const fs=big?84:60,fx=rx+6,fy=top+10;x.fillStyle='#06161c';x.fillRect(fx,fy,fs,fs);const face=hologram(who.face);
     if(face&&!(!reduce&&age<.5&&Math.random()<.35)){x.imageSmoothingEnabled=false;const k=Math.max(1,Math.floor(fs/face.width));x.drawImage(face,fx+(fs-face.width*k)/2|0,fy+(fs-face.height*k)/2|0,face.width*k,face.height*k);}
     x.fillStyle='#4fc3d6';for(const[a,b,c,d]of[[0,0,fs,1],[0,fs-1,fs,1],[0,0,1,fs],[fs-1,0,1,fs]])x.fillRect(fx+a,fy+b,c,d);
     HUD.text(x,who.name,fx+fs+12,fy+4,'#bff4ff',{size:z});HUD.text(x,sel.c?.alien?'TRANSLATED BY YOUR LAB':DELAY[at],fx+fs+12,fy+(big?26:17),'#4fc3d6',{size:1});
-    for(let i=0;i<4;i++){x.fillStyle=i<(at==='cradle'?4:at==='ember'?3:at==='shroud'?2:1)?'#4fc3d6':'#1f3a44';x.fillRect(fx+fs+12+i*7,fy+(big?42:30)-i*2,5,6+i*2);}
+    for(let i=0;i<4;i++){x.fillStyle=i<(at==='milky'?4:at==='ember'?3:at==='shroud'?2:1)?'#4fc3d6':'#1f3a44';x.fillRect(fx+fs+12+i*7,fy+(big?42:30)-i*2,5,6+i*2);}
     // picture: the story, or the thing itself, on a camera feed with scanlines
     const py=fy+fs+10,ph=big?150:104,pw=rw-12;x.fillStyle='#03060c';x.fillRect(fx,py,pw,ph);const story=m.art&&img(m.art);x.imageSmoothingEnabled=false;
     if(story){const k=Math.max(1,Math.min(Math.floor(pw/story.naturalWidth),Math.floor(ph/story.naturalHeight)))||1,dw=story.naturalWidth*k,dh=story.naturalHeight*k;x.drawImage(story,fx+(pw-dw)/2|0,py+(ph-dh)/2|0,dw,dh);}

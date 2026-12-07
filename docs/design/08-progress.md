@@ -13,10 +13,10 @@ Ships and module levels need a player level. This keeps the pace even if somebod
 
 ## Skills
 - One skill point per level, plus some from bosses and missions. Take points back at a station for coins, dearer every time.
-- One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play: free jumps, Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research. The other three are open.
+- One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play: free jumps, Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research. The other three are open (`key-mining`, `key-combat`, `key-build` on the Questions page).
 
 ## Technology
-A module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 20 and the Sunlighter base mission.
+A module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 (where a normal player is at hour 24) and the Sunlighter base mission.
 Achievements count everything else; there is no collection log.
 
 ## Enemies
@@ -24,7 +24,7 @@ Their strength depends only on the galaxy (`enemies`), never on the player. Goin
 A boss is too strong for the ship you arrive with, but some fully fitted ship can beat it.
 
 ## Contracts
-Stations offer endless small jobs, made by the game. Each kind suits one ship role, so every ship stays useful:
+Endless small jobs made by the game, under Missions → Contracts: from Earth Station Control in the Milky Way, from the owner's station elsewhere (`story-data.js` → `contracts`). Each kind suits one ship role, so every ship stays useful:
 
 | Kind | Pays for | Best ship |
 |---|---|---|

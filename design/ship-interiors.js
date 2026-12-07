@@ -36,7 +36,7 @@
   };
   /** What fills the rooms on each floor: living deck, machine deck, storage deck. */
   const DECKS = [['bunk', 'desk', 'plant', 'locker', 'cells', 'tank', 'small', 'pump'], ['bigTank', 'fan', 'pipes', 'cells', 'pump', 'tank', 'small'], ['crate', 'crate2', 'small', 'bigTank', 'crate', 'locker']];
-  const DECK_NAMES = ['Crew deck', 'Machine deck', 'Storage deck'];
+  const DECK_NAMES = ['Living deck', 'Machine deck', 'Storage deck'];
 
   function draw(id, floor) {
     const S = root.GDD.ships.find(s => s.id === id), H = HULLS[id], gw = S.w * CELL, gh = S.h * CELL, per = S.engines / S.floors;

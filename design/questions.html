@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters Questions</title>
+<meta name="claude:search" content="The open design questions of the Galaxy Drifters game, each with lettered options and one recommended answer. You pick an option per question, add a note if needed, and the choice is saved for the next work session. A dark workshop checklist in pixel lettering, like a ship's decision log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE a calm decision log for one person · IDEA the ship's decision console: each open question a card, one lamp per card that lights when answered
+   PICTURE the row of lamps on top (the whole state at a glance) and the cards themselves · COLOUR same dark steel as the board, orange = recommended / chosen
+   TYPE Pixelify Sans titles + IBM Plex Sans text · LAYOUT lamps, then one column of cards, max 860px; phones the same, full width */
+:root{--bg:#090c14;--panel:#0f1522;--panel2:#182134;--line:#26314a;--fg:#e7eaf1;--muted:#9aa4ba;--accent:#ff9f3a;--on:#190f00;--good:#6fd08c;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--good:#1d7a3c;color-scheme:light}}
+:root[data-theme="light"]{--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--good:#1d7a3c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:24px max(16px,3vw) 64px;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:20px}
+p{margin:0}.muted{color:var(--muted)}
+header{display:grid;gap:10px;margin-bottom:18px}
+.lamps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.lamps a{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--muted);text-decoration:none;font:600 13px "Pixelify Sans",monospace}
+.lamps a.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#say{min-height:1.5em}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin:14px 0;display:grid;gap:12px;scroll-margin-top:16px}
+.q.done{border-color:var(--accent)}
+.top{display:flex;gap:12px;align-items:baseline}.top i{font:600 15px "Pixelify Sans",monospace;font-style:normal;color:var(--muted);flex:none}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;text-align:left;width:100%;padding:12px 14px;min-height:44px;font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.opt b{font:600 16px "Pixelify Sans",monospace;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:3px}
+.opt .rec{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);white-space:nowrap}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt[aria-pressed="true"] b{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.opt:disabled{cursor:default;opacity:.7}
+textarea{width:100%;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:9px 12px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.state{font-size:14px;color:var(--muted)}.state.ok{color:var(--good)}
+.all{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.all button{font:inherit;min-height:44px;padding:9px 14px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--on);font-weight:600;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.lamps a,.q{transition:background .2s,border-color .2s}}
+</style>
+<body>
+<main>
+  <header>
+    <h1>Open questions</h1>
+    <p class="muted">Pick one option per question; a note is optional (use it for “other”). Every pick is saved at once and read by the next work session. The orange tag marks the AI's recommendation.</p>
+    <nav class="lamps" id="lamps" aria-label="Questions"></nav>
+    <div class="all"><p id="count"></p><button id="rest" type="button">Take the recommendation for all the rest</button></div>
+    <p id="say" class="muted" role="status"></p>
+  </header>
+  <div id="list"></div>
+</main>
+<script src="gdd-data.js"></script>
+<script>
+{
+  const Q = (window.GDD && GDD.openQuestions) || [], L = 'ABCDEFG';
+  const $ = id => document.getElementById(id);
+  const ans = {}; let db = null, busy = false;
+  const say = t => { $('say').textContent = t; };
+
+  function card(q, i) {
+    const s = document.createElement('section'); s.className = 'q'; s.id = q.id;
+    const top = document.createElement('div'); top.className = 'top';
+    const n = document.createElement('i'); n.textContent = i + 1;
+    const h = document.createElement('h2'); h.textContent = q.q; top.append(n, h); s.append(top);
+    if (q.why) { const w = document.createElement('p'); w.className = 'muted'; w.textContent = q.why; s.append(w); }
+    const opts = document.createElement('div'); opts.className = 'opts';
+    q.options.forEach((o, k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.pick = L[k];
+      const letter = document.createElement('b'); letter.textContent = L[k];
+      const t = document.createElement('span'); t.textContent = o.a;
+      if (o.rec) { const r = document.createElement('span'); r.className = 'rec'; r.textContent = 'recommended'; t.append(r); }
+      b.append(letter, t); b.addEventListener('click', () => save(q, L[k])); opts.append(b);
+    });
+    s.append(opts);
+    const note = document.createElement('textarea'); note.rows = 1; note.placeholder = 'Note or another answer (optional)'; note.setAttribute('aria-label', 'Note for question ' + (i + 1));
+    let timer; note.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => save(q, ans[q.id]?.pick || '', note.value), 700); });
+    const st = document.createElement('p'); st.className = 'state';
+    s.append(note, st);
+    return s;
+  }
+
+  function paint() {
+    let done = 0;
+    for (const q of Q) {
+      const a = ans[q.id], s = $(q.id); if (!s) continue;
+      const has = !!(a && (a.pick || a.note));
+      if (has) done++;
+      s.classList.toggle('done', has);
+      s.querySelectorAll('.opt').forEach(b => { b.setAttribute('aria-pressed', String(!!a && b.dataset.pick === a.pick)); b.disabled = !db; });
+      const ta = s.querySelector('textarea'); if (document.activeElement !== ta) ta.value = a?.note || ''; ta.disabled = !db;
+      const st = s.querySelector('.state'); st.textContent = has ? 'Saved' + (a.pick ? ': ' + a.pick : '') : 'Not answered yet'; st.classList.toggle('ok', has);
+      const lamp = $('lamp-' + q.id); lamp.classList.toggle('on', has);
+    }
+    $('count').textContent = done + ' of ' + Q.length + ' answered';
+    $('rest').disabled = !db || done === Q.length;
+  }
+
+  async function save(q, pick, note) {
+    if (!db) return;
+    const old = ans[q.id] || {}, next = { q: q.q, pick, answer: pick ? q.options[L.indexOf(pick)].a : '', note: note ?? old.note ?? '' };
+    if (old.pick === next.pick && old.note === next.note) return;
+    ans[q.id] = next; paint();
+    try { await db.doc('answers/' + q.id).set(next); say(''); }
+    catch (e) { ans[q.id] = old; paint(); say('Not saved: ' + (e && e.message || 'try again')); }
+  }
+
+  $('rest').addEventListener('click', async () => {
+    if (busy) return; busy = true;
+    for (const q of Q) if (!ans[q.id]?.pick) { await save(q, L[q.options.findIndex(o => o.rec)]); await new Promise(r => setTimeout(r, 300)); }
+    busy = false;
+  });
+
+  if (!Q.length) say('No open questions. Everything is decided.');
+  Q.forEach((q, i) => {
+    $('list').append(card(q, i));
+    const a = document.createElement('a'); a.href = '#' + q.id; a.id = 'lamp-' + q.id; a.textContent = i + 1; a.title = q.q; $('lamps').append(a);
+  });
+  paint();
+  say('Connecting…');
+
+  (async () => {
+    db = window.claude ? await claude.use('db') : null;
+    if (!db) { say('Open this page on claude.ai, signed in, to save answers.'); paint(); return; }
+    const slow = setTimeout(() => say('Still loading the saved answers…'), 10000);
+    db.collection('answers').onSnapshot(s => {
+      clearTimeout(slow);
+      for (const d of s.docs) ans[d.id] = d.data();
+      say(''); paint();
+    }, e => { clearTimeout(slow); say('Could not load answers: ' + (e && e.message || 'error')); });
+  })();
+}
+</script>
+</body>
+</html>

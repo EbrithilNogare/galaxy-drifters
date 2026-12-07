@@ -31,7 +31,8 @@ Each fact has one home. Link to it, never copy it.
 
 | Kind of knowledge | Home |
 |---|---|
-| Tasks, ideas, questions for the user, known problems | The board |
+| Tasks, ideas, known problems | The board |
+| Open design questions with options | `design/gdd-data.js` → `openQuestions`, answered on the Questions page |
 | Words of the game (tile, module, zone…) | `docs/glossary.md` |
 | When something is good enough | `docs/quality.md` |
 | Numbers and lists: modules, ships, loot, zones, roadmap, open questions | `design/gdd-data.js` |
@@ -59,6 +60,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
 | `assets/sprites/` | Finished PixelLab pictures (none yet) |
 | `design/board.html` | The page of the board. Its tasks live in its database |
+| `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `frontend/` | The game: Vite app, code in `frontend/src/`. Empty until M1 |

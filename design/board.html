@@ -177,7 +177,7 @@ function plan(){const m=nowMs(),rows=[...ROAD,{id:'',name:'No milestone',goal:'T
     const bar=el('div',{className:'prog',role:'img'},...['done','check','doing'].map(s=>el('i',{style:'width:'+(100*list.filter(t=>t.status===s).length/tot)+'%;background:'+SC[s]})));
     bar.setAttribute('aria-label',list.filter(t=>t.status==='done').length+' of '+tot+' done');
     return el('section',{className:'ms'+(m&&r.id===m.id?' now':'')},
-      el('div',{},el('span',{className:'id',textContent:(r.id?r.id+(r.weeks?' · week '+r.weeks:''):'')+(m&&r.id===m.id?' · now':'')}),el('h2',{textContent:r.name}),el('p',{className:'small',textContent:r.goal})),
+      el('div',{},el('span',{className:'id',textContent:(r.id||'')+(m&&r.id===m.id?' · now':'')}),el('h2',{textContent:r.name}),el('p',{className:'small',textContent:r.goal})),
       el('div',{},bar,el('div',{className:'list'},...list.map(t=>{const p=colour(el('button',{className:'pill '+t.status,onclick:()=>edit(t)},el('i',{className:'dot',style:'--c:'+SC[t.status]}),t.title,waits(t).length?el('span',{className:'wait',textContent:'· waits'}):null),t);p.title=COLS.find(c=>c[0]===t.status)[1];return p;}),
         list.length?null:el('span',{className:'small',textContent:'No tasks yet.'}))));}));}
 

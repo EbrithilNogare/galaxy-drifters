@@ -17,6 +17,8 @@ Status: `idea` (not decided) → `ready` → `doing` → `check` (the user tries
 
 ## Steps
 1. **Read the board.** An `answer` that is new: log it in `docs/decisions.md`, update the design, clear `question` and `answer`.
+   Then the Questions page: `db_list`, slug `c3c77ac2-a260-44a3-a870-bc6c92655a27`, collection `answers` (doc id = question id: `pick`, `answer`, `note`).
+   For each answer: apply it, move the question from `openQuestions` to `decided`, log it, delete the answer doc, and republish the page with `gdd-data.js` (`publish_files`).
 2. **Take** the next task and set it to `doing`. Nothing ready? Suggest which idea to decide next.
 3. **Grill the user** before building: 2–4 sharp questions with a recommended answer. Ask about anything open, and say it when a wish costs too much time, hurts the balance or contradicts an older decision. If the user is away, write one question on the card and take another task.
 4. **Build.** Small task: do it yourself. Larger and separate task: send one agent (Agent tool) with a complete brief: goal, files to read, files it may change, what done means, "run `node tools/check.js`". Two agents at once only if the user asks and they touch different files; then each in its own worktree.
