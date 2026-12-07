@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galaxy Drifters – 3D low poly art prototype</title>
+<style>
+:root {
+  --ink: #e9eef7; --dim: #9aa6ba; --panel: rgba(18, 22, 40, .88); --line: #3a4466; --hex: #2a3150;
+  --hp: #e0484a; --sh: #3f8fe6; --cargo: #6c7894; --xp: #9a5fe0; --coin: #ffcf3f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0b16; color: var(--ink);
+  font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+.hex { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.hexv { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* top left stats */
+#stats { position: fixed; left: 10px; top: 10px; display: flex; gap: 6px; align-items: flex-start; pointer-events: none; }
+#lvl { width: 78px; height: 70px; background: #6a5cd6; display: grid; place-items: center; padding: 3px; }
+#lvl > div { width: 100%; height: 100%; background: #2c2d5c; display: grid; place-items: center; text-align: center; }
+#lvl small { display: block; font-size: 11px; letter-spacing: 1px; color: #d4d0ff; }
+#lvl b { font-size: 26px; line-height: 1; }
+.bars { display: grid; gap: 3px; width: 210px; }
+.bar { position: relative; height: 16px; background: #1b2036; border: 1px solid #39436a; border-radius: 2px 8px 8px 2px; overflow: hidden; }
+.bar i { position: absolute; inset: 0; transform-origin: left; }
+.bar span { position: relative; display: flex; justify-content: space-between; padding: 0 8px; font-size: 11px; line-height: 14px; text-shadow: 0 1px 1px #0008; }
+#coins { margin-top: 3px; display: inline-flex; gap: 6px; align-items: center; padding: 1px 10px; border: 1px solid #39436a; border-radius: 9px; background: #1b2036; font-size: 12px; }
+#coins::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--coin); box-shadow: 0 0 4px var(--coin); }
+
+/* top right: menu + map */
+#tr { position: fixed; right: 10px; top: 8px; display: flex; gap: 2px; align-items: flex-start; }
+#menu { display: flex; flex-wrap: wrap; width: 290px; justify-content: flex-end; gap: 2px 0; margin-top: 4px; }
+.mbtn { width: 58px; height: 52px; background: var(--line); padding: 2px; cursor: pointer; border: 0; margin-left: -6px; }
+.mbtn:nth-child(even) { margin-top: 26px; }
+.mbtn > div { width: 100%; height: 100%; background: #20263f; display: grid; place-items: center; color: #c9d3ea; transition: background .15s; }
+.mbtn:hover > div { background: #34406a; }
+.mbtn svg { width: 22px; height: 22px; fill: currentColor; }
+.mbtn.hidden { display: none; }
+.mbtn.station > div { color: #9fe0ff; }
+#mapwrap { text-align: center; }
+#map { width: 150px; height: 130px; cursor: pointer; display: block; }
+#place { display: inline-block; margin-top: 2px; padding: 1px 12px; border: 1px solid #39436a; border-radius: 8px; background: #1b2036; font-size: 11px; letter-spacing: 1px; }
+
+#tip { position: fixed; left: 12px; bottom: 10px; color: var(--dim); font-size: 12px; font-weight: 500; pointer-events: none; max-width: 60vw; }
+#toasts { position: fixed; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; pointer-events: none; }
+.toast { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #ffcf3f; padding: 8px 12px; border-radius: 4px; animation: tin .3s ease-out; max-width: 320px; }
+@keyframes tin { from { transform: translateX(40px); opacity: 0; } }
+#label { position: fixed; pointer-events: none; transform: translate(-50%, -100%); text-align: center; display: none; font-size: 11px; text-shadow: 0 1px 2px #000; }
+#label .mini { width: 90px; height: 5px; background: #0008; margin: 2px auto 0; border-radius: 3px; overflow: hidden; }
+#label .mini i { display: block; height: 100%; }
+#dock { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--panel); border: 1px solid #5fb8ff66; padding: 6px 14px; border-radius: 14px; color: #9fe0ff; display: none; pointer-events: none; }
+
+/* overlays */
+.ov { position: fixed; inset: 5vh 4vw; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: none; flex-direction: column; backdrop-filter: blur(4px); }
+.ov.open { display: flex; }
+.ov header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.ov header h2 { margin: 0; font-size: 16px; letter-spacing: 1px; }
+.ov header .sp { flex: 1; }
+.ov .body { flex: 1; display: flex; min-height: 0; }
+.ov .side { width: 230px; overflow: auto; padding: 10px; border-right: 1px solid var(--line); }
+.ov .side.r { border-right: 0; border-left: 1px solid var(--line); width: 270px; }
+.ov .view { flex: 1; position: relative; min-width: 0; }
+.ov .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+button.b { background: #2a3254; color: var(--ink); border: 1px solid #47538a; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+button.b:hover { background: #3a4677; }
+button.b.on { background: #4b5bd0; border-color: #8090ff; }
+button.b:disabled { opacity: .4; cursor: default; }
+.list { display: grid; gap: 4px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.item:hover { background: #ffffff0d; }
+.item.on { background: #4b5bd033; border-color: #6b7bf0; }
+.item .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.item .n { flex: 1; }
+.item .c { color: var(--dim); font-size: 11px; }
+.muted { color: var(--dim); font-weight: 500; }
+h3 { margin: 12px 0 6px; font-size: 12px; letter-spacing: 1px; color: var(--dim); text-transform: uppercase; }
+.lift { display: grid; gap: 6px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 12px; }
+.kv span:nth-child(odd) { color: var(--dim); font-weight: 500; }
+.lv { display: flex; gap: 4px; margin: 6px 0; }
+.lv button { flex: 1; padding: 4px 0; }
+.hint { position: absolute; left: 12px; bottom: 10px; color: var(--dim); font-size: 12px; font-weight: 500; pointer-events: none; }
+.swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 34px; height: 34px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; position: relative; overflow: hidden; }
+.swatch i { position: absolute; right: 0; bottom: 0; width: 45%; height: 45%; }
+.swatch.on { border-color: #fff; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0a0b16; font-size: 15px; color: var(--dim); z-index: 10; }
+#death { position: fixed; inset: 0; display: none; place-items: center; background: #200a0ccc; z-index: 5; }
+#death.open { display: grid; }
+#death > div { background: var(--panel); border: 1px solid var(--line); padding: 20px 26px; border-radius: 10px; text-align: center; display: grid; gap: 10px; }
+@media (max-height: 500px) { .ov { inset: 2vh 2vw; } .ov .side { width: 180px; } .ov .side.r { width: 210px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="stats">
+  <div id="lvl" class="hex"><div class="hex"><div><small>LEVEL</small><b id="lvlN">1</b></div></div></div>
+  <div>
+    <div class="bars">
+      <div class="bar"><i id="bHp" style="background:var(--hp)"></i><span><em>HP</em><em id="tHp"></em></span></div>
+      <div class="bar"><i id="bSh" style="background:var(--sh)"></i><span><em>SHIELD</em><em id="tSh"></em></span></div>
+      <div class="bar"><i id="bCa" style="background:var(--cargo)"></i><span><em>CARGO</em><em id="tCa"></em></span></div>
+      <div class="bar"><i id="bXp" style="background:var(--xp)"></i><span><em>XP</em><em id="tXp"></em></span></div>
+    </div>
+    <div id="coins">0</div>
+  </div>
+</div>
+
+<div id="tr">
+  <div id="menu"></div>
+  <div id="mapwrap"><canvas id="map" width="300" height="260" class="hexv"></canvas><div id="place">SOL</div></div>
+</div>
+<div id="dock">Over Earth Station · saved · Trade and Garage are open</div>
+<div id="label"></div>
+<div id="tip">Click / hold: fly · click an ore or wreck: collect · click a ship: focus · double-click: fire · WASD works too</div>
+<div id="toasts"></div>
+
+<div class="ov" id="ov">
+  <header><h2 id="ovTitle"></h2><span class="muted" id="ovSub"></span><span class="sp"></span><button class="b" id="ovClose">Close (Esc)</button></header>
+  <div class="body">
+    <div class="side" id="ovLeft"></div>
+    <div class="view" id="ovView"><canvas id="vcan"></canvas><div class="hint" id="ovHint"></div></div>
+    <div class="side r" id="ovRight"></div>
+  </div>
+</div>
+<div id="death"><div><h2 style="margin:0">Ship lost</h2><div class="muted" id="deathTxt"></div><div id="deathBtns" style="display:flex;gap:8px;justify-content:center"></div></div></div>
+<div id="loading">Loading low poly models…</div>
+
+<script src="models/models.js"></script>
+<script src="game.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+window.startGame({ THREE, GLTFLoader, EffectComposer, RenderPass, UnrealBloomPass, OutputPass });
+</script>
+</body>
+</html>
