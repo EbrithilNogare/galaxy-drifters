@@ -123,7 +123,7 @@ window.GDD = {
         "The words arrive like a transmission. Then the goal with its progress and the reward: XP or coins, technology, paint. A discovery's reward shows as unknown until it is done.",
         "Set course points you to the place." ] },
       { id: "achievements", name: "Achievements", open: "Achievements button (cup), anywhere", parts: [
-        "One honeycomb. Each of its six sides is a kind (Mining, Fight, Fleet, Travel, Missions, History), each with its own faint colour, filled from the middle outward. Each side's name and count sit outside it.",
+        "One big hexagon cut into six triangles with gaps between them, one per kind (Mining, Fight, Fleet, Travel, Missions, History), each facing its own edge in the kind's colour and filled from the middle outward. The name and count sit beside each triangle. The grid is sized to the largest kind, never the other way round.",
         "The centre hexagon is your total. Gold = earned, orange edge = the three you are closest to.",
         "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },
       { id: "trade", name: "Trade", open: "Trade button, only at a station", parts: [
