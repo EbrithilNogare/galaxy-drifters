@@ -218,7 +218,7 @@ window.GDD = {
       deliver: 0.25,                         // coins per piece and 10 000 px
       hunt: 0.5 },                           // coins per HP and shield point of the enemy
     xp: { ore: 1, enemy: 8, boss: 50, contract: 40, perLevel: 55 }, // level n needs n × perLevel XP for the next one
-    loot: { asteroid: 100 }, // pieces per rock. Ships have their own loot tables in factions
+    loot: { asteroid: 70 }, // pieces per rock at richness x1 (systems[].rich multiplies it). Ships have their own loot tables in factions
     start: { coins: 500, ship: "nano", modules: { "laser:1": 1, "thruster:1": 1, "shield:1": 1, "generator:1": 1, "cargo:1": 1 } },
   },
 
@@ -255,16 +255,16 @@ window.GDD = {
   // src: asteroid (rocks in space) | salvage (sucked out of destroyed ships, see factions[].ships[].loot)
   //    | drop (alien drops: like salvage, kept apart, never lost or sold; they pay for alien modules and what missions ask for)
   resources: [
-    { id: "iron",      name: "Iron",            src: "asteroid", tier: 1, real: true,  color: "#f04a10", where: "Every belt" },
-    { id: "cobalt",    name: "Cobalt",          src: "asteroid", tier: 1, real: true,  color: "#0a22e8", where: "Every belt" },
-    { id: "copper",    name: "Copper",          src: "asteroid", tier: 2, real: true,  color: "#07cfb3", where: "Frontier belts" },
-    { id: "quartz",    name: "Rose Quartz",     src: "asteroid", tier: 2, real: true,  color: "#ff6dca", where: "Rocky moons, belts" },
-    { id: "titanium",  name: "Titanium",        src: "asteroid", tier: 2, real: true,  color: "#e6eaee", where: "Frontier belts" },
-    { id: "aurelite",  name: "Aurelite",        src: "asteroid", tier: 3, real: false, color: "#f0bc00", where: "Hot inner belts" },
-    { id: "cryonite",  name: "Cryonite",        src: "asteroid", tier: 3, real: false, color: "#128df9", where: "Icy outer belts" },
-    { id: "pyrax",     name: "Pyrax",           src: "asteroid", tier: 4, real: false, color: "#70fe04", where: "Badlands" },
-    { id: "voidglass", name: "Voidglass",       src: "asteroid", tier: 4, real: false, color: "#a816fd", where: "Deep Void" },
-    { id: "nexium",    name: "Nexium",          src: "asteroid", tier: 5, real: false, color: "#089a30", where: "Relic fields" },
+    { id: "iron",      name: "Iron",            src: "asteroid", tier: 1, real: true,  color: "#f04a10" },
+    { id: "cobalt",    name: "Cobalt",          src: "asteroid", tier: 1, real: true,  color: "#0a22e8" },
+    { id: "copper",    name: "Copper",          src: "asteroid", tier: 2, real: true,  color: "#07cfb3" },
+    { id: "quartz",    name: "Rose Quartz",     src: "asteroid", tier: 2, real: true,  color: "#ff6dca" },
+    { id: "titanium",  name: "Titanium",        src: "asteroid", tier: 2, real: true,  color: "#e6eaee" },
+    { id: "aurelite",  name: "Aurelite",        src: "asteroid", tier: 3, real: false, color: "#f0bc00" },
+    { id: "cryonite",  name: "Cryonite",        src: "asteroid", tier: 3, real: false, color: "#128df9" },
+    { id: "pyrax",     name: "Pyrax",           src: "asteroid", tier: 4, real: false, color: "#70fe04" },
+    { id: "voidglass", name: "Voidglass",       src: "asteroid", tier: 4, real: false, color: "#a816fd" },
+    { id: "nexium",    name: "Nexium",          src: "asteroid", tier: 5, real: false, color: "#089a30" },
 
     { id: "scrap",     name: "Scrap",           src: "salvage",  tier: 1, real: true,  color: "#b08a6c", where: "Small Wakeful ships, the Hush" },
     { id: "boards",    name: "Circuit Boards",  src: "salvage",  tier: 2, real: true,  color: "#3fae6a", where: "Big Wakeful ships" },
@@ -324,52 +324,52 @@ window.GDD = {
   ],
 
   universe: {
-    // ores = mineral tiers found there. enemies = how strong they are there (× HP and damage), never depends on the player. stationAway = px from the rocks to a station, jumps included.
+    // enemies = how strong they are there (× HP and damage), never depends on the player. stationAway = px from the rocks to a station, jumps included.
     galaxies: [
-      { id: "milky", name: "Milky Way",   shape: "spiral",     zones: ["haven", "frontier", "badlands"],    ores: [1, 2],    enemies: 0.5, stationAway: 6000, note: "Ours. Start, Earth" },
-      { id: "ember",  name: "Ember Reach", shape: "barred",     zones: ["frontier", "badlands"], ores: [2, 3],    enemies: 1.5, stationAway: 12000, note: "Krett and Wenna" },
-      { id: "shroud", name: "Shroud",      shape: "irregular",  zones: ["badlands", "void"],     ores: [3, 4],    enemies: 4, stationAway: 20000, note: "Oolm, Tesk, the Hush" },
-      { id: "halo",   name: "The Halo",    shape: "ring",       zones: ["void"],                 ores: [4, 5],    enemies: 5, stationAway: 30000, note: "Built by the Sunlighters. The Hush" },
+      { id: "milky", name: "Milky Way",   shape: "spiral",     zones: ["haven", "frontier", "badlands"],    enemies: 0.5, stationAway: 6000, note: "Ours. Start, Earth" },
+      { id: "ember",  name: "Ember Reach", shape: "barred",     zones: ["frontier", "badlands"], enemies: 1.5, stationAway: 12000, note: "Krett and Wenna" },
+      { id: "shroud", name: "Shroud",      shape: "irregular",  zones: ["badlands", "void"],     enemies: 4, stationAway: 20000, note: "Oolm, Tesk, the Hush" },
+      { id: "halo",   name: "The Halo",    shape: "ring",       zones: ["void"],                 enemies: 5, stationAway: 30000, note: "Built by the Sunlighters. The Hush" },
     ],
     // Star systems: one hexagon each (pointy top, axial hex = [q, r]: q right, r down-right), placed by hand. The seed only places ores and enemies.
     // Each side of a system leads to the neighbour on that side (an edge jump); a side with no neighbour is the galaxy's edge.
-    // own = who owns it; the boss lairs are in `bosses`; rule = what the whole system does (`rules`); hole = this system's black hole and when it opens.
+    // own = who owns it; the boss lairs are in `bosses`; rule = what the whole system does (`rules`); ores = its two ores; rich = how much a rock gives (x1 arm end, x1.5 arm middle, x2 next to the black hole; Shroud like noise, Halo richest opposite its black hole); hole = this system's black hole and when it opens.
     // Milky Way and Ember: two curved arms of 4 around a black hole. Shroud: 7 packed. Halo: a ring of 6, the black hole on the left.
     systems: [
-      { id: "drain",     galaxy: "milky",  hex: [0, 0],   name: "The Drain",      kind: "hole",        own: "nobody", zone: "frontier", hole: "Opens after the Sunlighter base", only: "The black hole to Ember Reach" },
-      { id: "fence",     galaxy: "milky",  hex: [1, 0],   name: "The Fence",      kind: "border",      own: "people", zone: "frontier", only: "Wakeful raiders. A system too perfect to be natural hides the Sunlighter base, beside the black hole" },
-      { id: "narrows",   galaxy: "milky",  hex: [2, 0],   name: "The Narrows",    kind: "core",        own: "people", zone: "frontier", only: "The first stars after Sol" },
-      { id: "sol",       galaxy: "milky",  hex: [2, 1],   name: "Sol",            kind: "core",        own: "people", zone: "haven",    only: "Earth Station above a grey Earth. The Moon, Mars, the asteroid belt" },
-      { id: "shallows",  galaxy: "milky",  hex: [1, 2],   name: "The Shallows",   kind: "core",        own: "people", zone: "haven",    only: "Quiet old mines at the end of the arm" },
-      { id: "sieve",     galaxy: "milky",  hex: [-1, 0],  name: "The Sieve",      kind: "border",      own: "people", zone: "badlands", only: "Wakeful ambushes on the way to the black hole" },
-      { id: "greyfield", galaxy: "milky",  hex: [-2, 0],  name: "Greyfield",      kind: "core",        own: "people", zone: "frontier", only: "Earth pilots mining old fields" },
-      { id: "breakers",  galaxy: "milky",  hex: [-2, -1], name: "The Breakers",   kind: "wild",        own: "nobody", zone: "badlands", only: "Wakeful space" },
-      { id: "lastlight", galaxy: "milky",  hex: [-1, -2], name: "Last Light",     kind: "wild",        own: "nobody", zone: "badlands", only: "Where the Wakeful sleep, in their ships. No station" },
+      { id: "drain",     galaxy: "milky",  hex: [0, 0], ores: ["titanium", "quartz"], rich: 2,   name: "The Drain",      kind: "hole",        own: "nobody", zone: "frontier", hole: "Opens after the Sunlighter base", only: "The black hole to Ember Reach" },
+      { id: "fence",     galaxy: "milky",  hex: [1, 0], ores: ["copper", "titanium"], rich: 2,   name: "The Fence",      kind: "border",      own: "people", zone: "frontier", only: "Wakeful raiders. A system too perfect to be natural hides the Sunlighter base, beside the black hole" },
+      { id: "narrows",   galaxy: "milky",  hex: [2, 0], ores: ["cobalt", "copper"], rich: 1.5,   name: "The Narrows",    kind: "core",        own: "people", zone: "frontier", only: "The first stars after Sol" },
+      { id: "sol",       galaxy: "milky",  hex: [2, 1], ores: ["iron", "cobalt"], rich: 1.5,   name: "Sol",            kind: "core",        own: "people", zone: "haven",    only: "Earth Station above a grey Earth. The Moon, Mars, the asteroid belt" },
+      { id: "shallows",  galaxy: "milky",  hex: [1, 2], ores: ["iron", "cobalt"], rich: 1,   name: "The Shallows",   kind: "core",        own: "people", zone: "haven",    only: "Quiet old mines at the end of the arm" },
+      { id: "sieve",     galaxy: "milky",  hex: [-1, 0], ores: ["quartz", "titanium"], rich: 2,  name: "The Sieve",      kind: "border",      own: "people", zone: "badlands", only: "Wakeful ambushes on the way to the black hole" },
+      { id: "greyfield", galaxy: "milky",  hex: [-2, 0], ores: ["iron", "quartz"], rich: 1.5,  name: "Greyfield",      kind: "core",        own: "people", zone: "frontier", only: "Earth pilots mining old fields" },
+      { id: "breakers",  galaxy: "milky",  hex: [-2, -1], ores: ["cobalt", "copper"], rich: 1.5, name: "The Breakers",   kind: "wild",        own: "nobody", zone: "badlands", only: "Wakeful space" },
+      { id: "lastlight", galaxy: "milky",  hex: [-1, -2], ores: ["iron", "cobalt"], rich: 1, name: "Last Light",     kind: "wild",        own: "nobody", zone: "badlands", only: "Where the Wakeful sleep, in their ships. No station" },
 
-      { id: "swallow",   galaxy: "ember",  hex: [0, 0],   name: "The Swallow",    kind: "hole",        own: "nobody", zone: "badlands", hole: "Leads back to the Drain at once, on to Shroud once you can cross", only: "Where you come out of the Drain" },
-      { id: "kilns",     galaxy: "ember",  hex: [1, 0],   name: "The Kilns",      kind: "shared",      own: "nobody", zone: "frontier", rule: "heat", only: "A Krett and a Wenna station side by side" },
-      { id: "trikk",     galaxy: "ember",  hex: [1, 1],   name: "Trikk",          kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett home: their modules and their boss" },
-      { id: "kett",      galaxy: "ember",  hex: [0, 2],   name: "Kett",           kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett packs" },
-      { id: "skarr",     galaxy: "ember",  hex: [-1, 2],  name: "Skarr",          kind: "domain",      own: "krett",  zone: "badlands", only: "The end of the Krett arm" },
-      { id: "burn",      galaxy: "ember",  hex: [-1, 0],  name: "The Burn",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "Where the Krett and Wenna fight" },
-      { id: "wehla",     galaxy: "ember",  hex: [-1, -1], name: "Wehla",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna home: their modules and their boss" },
-      { id: "ulwen",     galaxy: "ember",  hex: [0, -2],  name: "Ulwen",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna webs around the richest rocks" },
-      { id: "senn",      galaxy: "ember",  hex: [1, -2],  name: "Senn",           kind: "domain",      own: "wenna",  zone: "frontier", only: "The end of the Wenna arm" },
+      { id: "swallow",   galaxy: "ember",  hex: [0, 0], ores: ["aurelite", "cryonite"], rich: 2,   name: "The Swallow",    kind: "hole",        own: "nobody", zone: "badlands", hole: "Leads back to the Drain at once, on to Shroud once you can cross", only: "Where you come out of the Drain" },
+      { id: "kilns",     galaxy: "ember",  hex: [1, 0], ores: ["aurelite", "cryonite"], rich: 2,   name: "The Kilns",      kind: "shared",      own: "nobody", zone: "frontier", rule: "heat", only: "A Krett and a Wenna station side by side" },
+      { id: "trikk",     galaxy: "ember",  hex: [1, 1], ores: ["aurelite", "copper"], rich: 1.5,   name: "Trikk",          kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett home: their modules and their boss" },
+      { id: "kett",      galaxy: "ember",  hex: [0, 2], ores: ["aurelite", "titanium"], rich: 1.5,   name: "Kett",           kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett packs" },
+      { id: "skarr",     galaxy: "ember",  hex: [-1, 2], ores: ["copper", "titanium"], rich: 1,  name: "Skarr",          kind: "domain",      own: "krett",  zone: "badlands", only: "The end of the Krett arm" },
+      { id: "burn",      galaxy: "ember",  hex: [-1, 0], ores: ["cryonite", "quartz"], rich: 2,  name: "The Burn",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "Where the Krett and Wenna fight" },
+      { id: "wehla",     galaxy: "ember",  hex: [-1, -1], ores: ["cryonite", "quartz"], rich: 1.5, name: "Wehla",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna home: their modules and their boss" },
+      { id: "ulwen",     galaxy: "ember",  hex: [0, -2], ores: ["cryonite", "titanium"], rich: 1.5,  name: "Ulwen",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna webs around the cryonite rocks" },
+      { id: "senn",      galaxy: "ember",  hex: [1, -2], ores: ["quartz", "copper"], rich: 1,  name: "Senn",           kind: "domain",      own: "wenna",  zone: "frontier", only: "The end of the Wenna arm" },
 
-      { id: "leaving",   galaxy: "shroud", hex: [0, 0],   name: "The Leaving",    kind: "hole",        own: "nobody", zone: "void",     hole: "On to the Halo with the Seal Key", only: "The road the Sunlighters took" },
-      { id: "scar",      galaxy: "shroud", hex: [1, 0],   name: "The Scar",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "The Oolm–Tesk war. A pulsar" },
-      { id: "lohun",     galaxy: "shroud", hex: [0, 1],   name: "Lohun",          kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm home: their modules and their boss. Brown dwarfs" },
-      { id: "uloh",      galaxy: "shroud", hex: [-1, 1],  name: "Uloh",           kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm drifting in the dark" },
-      { id: "hollow",    galaxy: "shroud", hex: [-1, 0],  name: "The Hollow",     kind: "dark",        own: "hush",   zone: "void",     rule: "dark", only: "Burned-out stars. The Hush" },
-      { id: "setik",     galaxy: "shroud", hex: [0, -1],  name: "Setik",          kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk home: the best market, books in every language, the Seal Key, their boss" },
-      { id: "tessar",    galaxy: "shroud", hex: [1, -1],  name: "Tessar",         kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk tolls on every jump" },
+      { id: "leaving",   galaxy: "shroud", hex: [0, 0], ores: ["pyrax", "voidglass"], rich: 2,   name: "The Leaving",    kind: "hole",        own: "nobody", zone: "void",     hole: "On to the Halo with the Seal Key", only: "The road the Sunlighters took" },
+      { id: "scar",      galaxy: "shroud", hex: [1, 0], ores: ["pyrax", "aurelite"], rich: 2,   name: "The Scar",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "The Oolm–Tesk war. A pulsar" },
+      { id: "lohun",     galaxy: "shroud", hex: [0, 1], ores: ["voidglass", "cryonite"], rich: 1.5,   name: "Lohun",          kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm home: their modules and their boss. Brown dwarfs" },
+      { id: "uloh",      galaxy: "shroud", hex: [-1, 1], ores: ["cryonite", "pyrax"], rich: 1,  name: "Uloh",           kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm drifting in the dark" },
+      { id: "hollow",    galaxy: "shroud", hex: [-1, 0], ores: ["voidglass", "aurelite"], rich: 2,  name: "The Hollow",     kind: "dark",        own: "hush",   zone: "void",     rule: "dark", only: "Burned-out stars. The Hush" },
+      { id: "setik",     galaxy: "shroud", hex: [0, -1], ores: ["aurelite", "cryonite"], rich: 1,  name: "Setik",          kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk home: the best market, books in every language, the Seal Key, their boss" },
+      { id: "tessar",    galaxy: "shroud", hex: [1, -1], ores: ["pyrax", "cryonite"], rich: 1.5,  name: "Tessar",         kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk tolls on every jump" },
 
-      { id: "threshold", galaxy: "halo",   hex: [-1, 0],  name: "The Threshold",  kind: "hole",        own: "nobody", zone: "void",     hole: "Back to the Leaving. The last star map points past it", only: "Where you come out of the Leaving" },
-      { id: "berth",     galaxy: "halo",   hex: [0, -1],  name: "The Berth",      kind: "wild",        own: "nobody", zone: "void",     rule: "dark", only: "A second Sunlighter base. The Hush hive feeds here" },
-      { id: "even",      galaxy: "halo",   hex: [1, -1],  name: "The Even",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Planets on exact rings" },
-      { id: "halo",      galaxy: "halo",   hex: [1, 0],   name: "The Halo",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Perfect systems, nobody home. The last star map" },
-      { id: "still",     galaxy: "halo",   hex: [0, 1],   name: "The Still",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "A star that was moved" },
-      { id: "plain",     galaxy: "halo",   hex: [-1, 1],  name: "The Plain",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Nothing, very carefully placed" },
+      { id: "threshold", galaxy: "halo",   hex: [-1, 0], ores: ["pyrax", "voidglass"], rich: 1,  name: "The Threshold",  kind: "hole",        own: "nobody", zone: "void",     hole: "Back to the Leaving. The last star map points past it", only: "Where you come out of the Leaving" },
+      { id: "berth",     galaxy: "halo",   hex: [0, -1], ores: ["pyrax", "voidglass"], rich: 1,  name: "The Berth",      kind: "wild",        own: "nobody", zone: "void",     rule: "dark", only: "A second Sunlighter base. The Hush hive feeds here" },
+      { id: "even",      galaxy: "halo",   hex: [1, -1], ores: ["pyrax", "nexium"], rich: 1.5,  name: "The Even",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Planets on exact rings" },
+      { id: "halo",      galaxy: "halo",   hex: [1, 0], ores: ["nexium", "voidglass"], rich: 2,   name: "The Halo",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Perfect systems, nobody home. The last star map" },
+      { id: "still",     galaxy: "halo",   hex: [0, 1], ores: ["voidglass", "nexium"], rich: 1.5,   name: "The Still",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "A star that was moved" },
+      { id: "plain",     galaxy: "halo",   hex: [-1, 1], ores: ["voidglass", "pyrax"], rich: 1,  name: "The Plain",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Nothing, very carefully placed" },
     ],
     // What a system's rule does (systems[].rule). The star itself is only a picture: it never blocks or affects the ship.
     rules: {
@@ -377,10 +377,8 @@ window.GDD = {
       dark: { view: 300, sensors: 0.5, forgets: 0.5 }, // px you see around you (map corner too); enemies see and follow you at these shares
       heat: { speed: 0.7 },                           // engines run hot: top speed × this
     },
-    oresPerSystem: 2, // at most. Other ores mean flying to another star system.
     // The start: our real Solar System (au = real distance from the Sun).
     homeSystem: {
-      ores: ["iron", "cobalt"],
       name: "Sol", star: "yellow",
       bodies: [
         { name: "Mercury",  type: "rocky",  au: 0.39 },
@@ -493,18 +491,6 @@ window.GDD = {
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
-    { id: "ore-noise", q: "Each system has 2 ores. Does that include the common iron found everywhere?", why: "The docs say iron and other common ores are mixed in everywhere as noise; that would make 3 kinds in a system.", options: [
-      { a: "2 main ores per system, plus a few iron rocks everywhere as noise (iron is cheap, so the noise never pays well).", rec: true },
-      { a: "Exactly 2 ores per system, no noise; iron only where it is one of the 2." },
-      { a: "2 main ores, plus noise of every tier 1 ore (iron and cobalt) everywhere." } ] },
-    { id: "ore-pattern", q: "How does the place in a galaxy choose its ores?", why: "Sol is near the end of an arm, so this decides what a new player mines first and where they go next.", options: [
-      { a: "Like a real galaxy: the galaxy's lower tier at the arm ends, its higher tier next to the black hole; the two arms differ in kind (one hot, one icy). The Shroud: higher tier in the middle. The Halo: higher tier opposite the black hole.", rec: true },
-      { a: "Each arm has its own ores, with the same tier from end to centre; only richness grows toward the black hole." },
-      { a: "I write the 31 systems' ores myself on the board." } ] },
-    { id: "richness", q: "What does a rich system give?", why: "Today a galaxy only sets the ore tier; richness is new and changes how fast the year goes, so prices get balanced again after it.", options: [
-      { a: "Bigger rocks: a rock gives more (arm end x1, arm middle x1.5, next to the black hole x2).", rec: true },
-      { a: "More rocks: they lie closer together, so less flying between them." },
-      { a: "No richness; the tier is enough." } ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
@@ -547,6 +533,8 @@ window.GDD = {
     { q: "Black-hole hexagon?",         a: "A normal system you fly through, the black hole in the middle (fly into it to cross); no station, few rocks, enemies around." },
     { q: "Fuel cells carried?",         a: "Yours, in the lab's cell store: 4 at the start, upgraded up to 100." },
     { q: "System names?",               a: "Keep the AI's first names for the 18 new systems; rename any later on the board." },
+    { q: "Ores in a system?",          a: "Exactly two, nothing else; low tiers at the arm ends (and all around Sol), high tiers next to the black hole; one hot arm, one icy." },
+    { q: "Rich systems?",              a: "A rock gives more: x1 arm end, x1.5 middle, x2 next to the black hole (70 pieces at x1)." },
     { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
     { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
     { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },

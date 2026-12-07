@@ -36,12 +36,16 @@ function fight(me, foe) {
 /** Coins per hour for every job one ship can do in one place. */
 function jobs(ship, mark, place) {
   const me = S.stats(ship, fill(ship, mark)), where = PLACE[place], pace = me.speed * A.straight, hour = 3600 * A.busy, C = R.contracts;
-  const rocks = me.cargo / R.loot.asteroid, trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
-  const mine = trips * me.cargo * sum(where.ores, value) / where.ores.length, best = trips * me.cargo * value(Math.max(...where.ores));
+  // mining: the galaxy's systems with rocks (not its black hole); rich = bigger rocks, so fewer rocks fill the cargo
+  const field = D.universe.systems.filter(q => q.galaxy === place && !q.hole).map(q => {
+    const rocks = me.cargo / (R.loot.asteroid * q.rich), trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
+    return { rocks: trips * rocks, mine: trips * me.cargo * sum(q.ores, r => value(S.RES[r].tier)) / q.ores.length, best: trips * me.cargo * Math.max(...q.ores.map(r => value(S.RES[r].tier))) };
+  });
+  const mine = sum(field, f => f.mine) / field.length, best = Math.max(...field.map(f => f.best)), rocks = sum(field, f => f.rocks) / field.length;
   const way = 2 * where.stationAway, deliver = hour / (way / pace + A.dock) * me.cargo * way / 1e4 * C.deliver;
   const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
   const loot = most(e => e.loot * hour / e.seconds), hunt = most(e => (e.loot + e.hp * C.hunt) * hour / e.seconds);
-  return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect, rocks: trips * rocks, kills: most(e => hour / e.seconds) };
+  return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect, rocks, kills: most(e => hour / e.seconds) };
 }
 /** What the player earns with the best of their ships. fast = a player who only does the best-paid thing. */
 function income({ owned, mark, place }, fast) {

@@ -253,7 +253,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
     <div class="sh"></div>
     <p class="note">Minerals float in space as small rocks. Click one to pick it up; your ship flies to it. All minerals come in the same rocks; the colour of the glowing veins tells you which one it is.</p>
     <div class="mods" id="minerals"></div>
-    <div class="sub-h">Picking up an ore: 100 pieces per rock</div>
+    <div class="sub-h">Picking up an ore: 70 pieces per rock, times the system’s richness (x1, x1.5, x2)</div>
     <div class="view" id="pickup" style="padding:0;overflow:hidden"></div>
     <div class="sub-h">Salvage and alien drops: only from destroyed ships</div>
     <div class="mods" id="salvage"></div>
@@ -283,6 +283,9 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
     <div class="view" style="height:clamp(240px,34vw,430px);position:relative"><canvas id="sysMap" role="img" aria-label="Hexagon maps of the four galaxies: Milky Way, Ember Reach, Shroud and the Halo" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
     <div class="legend" id="sysLegend" style="margin:10px 0"></div>
     <div class="scrollx"><table class="t" id="systems"></table></div>
+    <div class="sub-h">Ores: two per system, nothing else · low tiers at the arm ends (and around Sol), high tiers next to the black hole · ×richness = how much a rock gives</div>
+    <div class="view" style="height:clamp(240px,34vw,430px);position:relative"><canvas id="oreMap" role="img" aria-label="Which two ores each star system holds, and how rich its rocks are" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+    <div class="legend" id="oreLegend" style="margin:10px 0"></div>
   </section>
 
   <!-- §zones -->
@@ -484,7 +487,7 @@ function bay(W,H){const[c,x]=cv(W,H);R(x,0,0,W,H,'#0d101c');const art=SV.floor('
   return c;}
 
 /** Galaxy map in any size: stars, systems coloured by zone, jump routes. */
-/** Map of star systems: pointy-top hexagons from G.universe.systems, galaxies side by side. o.labels = names, o.you = system id. Returns hex centres. */
+/** Map of star systems: pointy-top hexagons from G.universe.systems, galaxies side by side. o.labels = names, o.you = system id, o.ores = each system's two ores and richness. Returns hex centres. */
 const SYSOWN={people:'#16203a',nobody:'#2a1a18'},sysFill=o=>{if(SYSOWN[o])return SYSOWN[o];const h=G.species.find(q=>q.id===o).hull;return h[1];};
 const hexMap=(x,W,H,gals,o={})=>{const at={},n=gals.length,R3=Math.sqrt(3);x.clearRect(0,0,W,H);
   gals.forEach((g,gi)=>{const sy=G.universe.systems.filter(q=>q.galaxy===g),c=sy.map(q=>[R3*(q.hex[0]+q.hex[1]/2),1.5*q.hex[1]]),
@@ -495,7 +498,8 @@ const hexMap=(x,W,H,gals,o={})=>{const at={},n=gals.length,R3=Math.sqrt(3);x.cle
       x.fillStyle=sysFill(q.own);x.fill();x.lineWidth=Math.max(1,s*.06);x.strokeStyle=q.id===o.you?'#ff9f3a':'#3a4560';x.stroke();
       if(q.hole){x.fillStyle='#000';x.beginPath();x.arc(X,Y,s*.3,0,7);x.fill();x.strokeStyle='#e7eaf1';x.lineWidth=Math.max(1,s*.05);x.beginPath();for(let t=0;t<12;t+=.25)x.lineTo(X+Math.cos(t)*s*(.06+t*.022),Y+Math.sin(t)*s*(.06+t*.022));x.stroke();}
       else{x.fillStyle=q.id===o.you?'#ff9f3a':ZONE[q.zone].color;x.beginPath();x.arc(X,Y,Math.max(2,s*.12),0,7);x.fill();}
-      if(o.labels){const f=Math.max(9,s*.2)|0;x.font=`500 ${f}px "IBM Plex Sans",sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#05070d';const t=q.name.replace(/^The /,'');x.strokeText(t,X,Y+s*.5);x.fillStyle='#dfe6f3';x.fillText(t,X,Y+s*.5);}});});
+      if(o.ores){const k=Math.max(4,s*.2)|0;q.ores.forEach((r,j)=>{x.fillStyle='#05070d';x.fillRect(X+(j?.06*s:-.06*s-k)-1|0,Y-s*.58-1|0,k+2,k+2);x.fillStyle=RES[r].color;x.fillRect(X+(j?.06*s:-.06*s-k)|0,Y-s*.58|0,k,k);});}
+      if(o.labels){const f=Math.max(9,s*.2)|0;x.font=`500 ${f}px "IBM Plex Sans",sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#05070d';const t=q.name.replace(/^The /,'')+(o.ores?' ×'+q.rich:'');x.strokeText(t,X,Y+s*.5);x.fillStyle='#dfe6f3';x.fillText(t,X,Y+s*.5);}});});
   return at;};
 
 /* ---------- §loop ---------- */
@@ -534,7 +538,7 @@ for(const[name,gens]of[['No Generator',0],['1 Generator',1],['4 Generators',4]])
 /* ---------- §resources ---------- */
 const usedFor=r=>G.modules.filter(m=>Object.values(m.needs).some(n=>n[r])).map(m=>m.name).join(', ');
 (()=>{const card=(r,style,html)=>el('div',{class:'card',style:`border-top:3px solid ${r.color}`},el('div',{class:'art',style,html}),el('h3',{},r.name),
-    el('dl',{class:'kv',html:[['Sells for',r.src==='asteroid'?SV.coins(G.shipRules.resourceValue[r.tier]):'never sold'],['Found in',r.where],['Needed for',usedFor(r.id)||(r.src==='drop'?'alien modules':'only to sell')]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}),el('div',{class:'tags'},el('span',{class:'tag',style:`border-color:${TIERC[r.tier-1]};color:${TIERC[r.tier-1]}`},'Tier '+r.tier),el('span',{class:'tag'},r.real?'real':'invented')));
+    el('dl',{class:'kv',html:[['Sells for',r.src==='asteroid'?SV.coins(G.shipRules.resourceValue[r.tier]):'never sold'],['Found in',r.src==='asteroid'?G.universe.systems.filter(q=>q.ores.includes(r.id)).map(q=>q.name).join(', '):r.where],['Needed for',usedFor(r.id)||(r.src==='drop'?'alien modules':'only to sell')]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}),el('div',{class:'tags'},el('span',{class:'tag',style:`border-color:${TIERC[r.tier-1]};color:${TIERC[r.tier-1]}`},'Tier '+r.tier),el('span',{class:'tag'},r.real?'real':'invented')));
   for(const r of G.resources)r.src==='asteroid'?$('#minerals').append(card(r,'display:grid;grid-template-columns:repeat(2,64px);gap:6px 14px',[0,1,2,3].map(k=>SV.img(...res(r.id,k),2)).join(''))):$('#salvage').append(card(r,'height:112px',SV.img(...res(r.id),5)));
   const steps=(H,T,first,paint)=>{const[c,x]=cv(480,H);stars(x,480,H,H,90);T.forEach((t,i)=>{const X=52+i*(T.length>4?92:140);t?paint(x,t,X):put(x,first,X,H/2);});put(x,me('nano',{thrust:0}),452,H/2);return wide(c);};
   $('#pickup').append(steps(84,[0,.35,.7,1,1.35],res('iron'),(x,t,X)=>breakRock(x,'iron',0,t,X,42,0,452,42)));
@@ -550,16 +554,16 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
     $('#galaxies').append(el('div',{class:'card'},el('div',{class:'art',style:'padding:0;overflow:hidden'},c),el('h3',{},g.name),el('div',{class:'tags'},g.zones.map(z=>el('span',{class:'tag',style:`color:${ZONE[z].color};border-color:${ZONE[z].color}`},ZONE[z].name)),el('span',{class:'tag'},g.note))));}
   {const c=document.createElement('canvas');c.width=840;c.height=520;c.style.cssText='width:100%;background:#070a12';hexMap(c.getContext('2d'),840,520,['milky'],{labels:true,you:'sol'});$('#gmap').append(c);
     $('#gmap').append(el('div',{class:'legend',style:'position:absolute;left:10px;bottom:8px'},G.zones.map(z=>el('span',{style:'color:#dfe6f3'},el('i',{class:'sw',style:`background:${z.color}`}),z.name))));}
-  {const W=480,H=300,[c,x]=cv(W,H),cx=W/2,cy=H/2,ry=.62,hs=G.universe.homeSystem;stars(x,W,H,21,260);const rad=au=>22+Math.sqrt(au)*44;
+  {const W=480,H=300,[c,x]=cv(W,H),cx=W/2,cy=H/2,ry=.62,hs=G.universe.homeSystem,HO=G.universe.systems.find(q=>q.id==='sol').ores;stars(x,W,H,21,260);const rad=au=>22+Math.sqrt(au)*44;
     for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const a=Math.atan2((j-cy)/ry,i-cx),d=Math.hypot(i-cx,(j-cy)/ry);if(d>rad(2.2)+8&&a>-.75&&a<.55&&(i+j)%6===0)R(x,i,j,1,1,'#2b161c');if(d>rad(8)+16&&(i*3+j)%9===0)R(x,i,j,1,1,'#191530');}
     put(x,cloud(130,80,'#c05a9a',7),400,56);for(const b of hs.bodies)dots(x,cx,cy,rad(b.au),rad(b.au)*ry,'#28314a');dots(x,cx,cy,rad(1.4),rad(1.4)*ry,'#3fd6a8');dots(x,cx,cy,rad(5.8),rad(5.8)*ry,'#f2b84b');
-    const rb=rng(5);for(let k=0;k<32;k++){const a=k/32*6.28+rb()*.08,r=rad(hs.bodies.find(b=>b.type==='belt').au)+(rb()-.5)*12;put(x,res(hs.ores[k%2],k%4),cx+Math.cos(a)*r,cy+Math.sin(a)*r*ry,.16);}
+    const rb=rng(5);for(let k=0;k<32;k++){const a=k/32*6.28+rb()*.08,r=rad(hs.bodies.find(b=>b.type==='belt').au)+(rb()-.5)*12;put(x,res(HO[k%2],k%4),cx+Math.cos(a)*r,cy+Math.sin(a)*r*ry,.16);}
     put(x,sun(13,'#ffd86b'),cx,cy);
     const pos={},ang={Mercury:2.4,Venus:-2.1,Earth:-.7,Mars:1.5,'The Belt':2.9,Jupiter:.9,Saturn:-2.5},size={rocky:5,terran:8,gas:14,ice:8};
     for(const b of hs.bodies){const a=ang[b.name]??0,r=rad(b.au),px=Math.round(cx+Math.cos(a)*r),py=Math.round(cy+Math.sin(a)*r*ry);pos[b.name]=[px,py];if(b.type!=='belt')put(x,planet(b.type,size[b.type],b.name.length),px,py);}
     put(x,st(HOME),pos.Earth[0]-4,pos.Earth[1]+32,.016);
     for(const[a,b]of[[438,186],[452,166],[420,206]])put(x,npc('raiders',1,{thrust:0}),a,b,.16);const host=$('#smap');host.append(wide(c));const L=(t,px,py,cls='',cl)=>host.append(el('div',{class:'lbl '+cls,style:`left:${px/W*100}%;top:${py/H*100}%;${cl?'color:'+cl:''}`},t));
-    for(const b of hs.bodies){const[px,py]=pos[b.name];L(b.type==='belt'?b.name+': '+hs.ores.map(o=>RES[o].name).join(', '):b.name,px,py+(size[b.type]||4)+8);}L('Earth Station',pos.Earth[0]-4,pos.Earth[1]+50);
+    for(const b of hs.bodies){const[px,py]=pos[b.name];L(b.type==='belt'?b.name+': '+HO.map(o=>RES[o].name).join(', '):b.name,px,py+(size[b.type]||4)+8);}L('Earth Station',pos.Earth[0]-4,pos.Earth[1]+50);
     L('nebula',412,14);L('Edge: jump to the next star',380,284);
     L('Haven',cx,cy-rad(1.4)*ry-6,'z','#3fd6a8');L('Frontier',cx,cy-rad(5.8)*ry-6,'z','#f2b84b');L('Badlands',446,146,'z','#ff5a4f');L('Deep Void',60,22,'z','#a070ff');}
   {const T=G.travel;$('#jumps').textContent=`Jumps: every system is a hexagon; fly out through one of its sides and jump (${T.jumpSeconds} s, ${T.cellsPerJump} fuel cell) to the neighbour on that side, then fly across (about ${T.crossSeconds} s in a Nano). Cells sit in the lab's cell store: ${G.lab.machines.find(m=>m.id==='store').holds.join(' > ')} by level. Each galaxy has one black-hole hexagon; it leads to the next galaxy's and back, only for you, after the Sunlighter base. Save at a station or after ${T.saveAfterCombat} s out of combat.`;}
@@ -666,9 +670,11 @@ for(const s of G.species){const c=document.createElement('canvas');drawSpecies(c
 {const cvm=$("#sysMap"),cx=cvm.getContext('2d');
   function draw(){const box=cvm.parentElement,W=box.clientWidth,H=box.clientHeight,dp=devicePixelRatio||1;if(!W)return;cvm.width=W*dp;cvm.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);hexMap(cx,W,H,G.universe.galaxies.map(g=>g.id),{labels:true,you:'sol'});}
   new ResizeObserver(draw).observe(cvm.parentElement);
+  const om=$("#oreMap"),ox=om.getContext('2d');new ResizeObserver(()=>{const box=om.parentElement,W=box.clientWidth,H=box.clientHeight,dp=devicePixelRatio||1;if(!W)return;om.width=W*dp;om.height=H*dp;ox.setTransform(dp,0,0,dp,0,0);hexMap(ox,W,H,G.universe.galaxies.map(g=>g.id),{labels:true,ores:true});}).observe(om.parentElement);
+  $("#oreLegend").innerHTML=G.resources.filter(r=>r.src==='asteroid').map(r=>`<span><i class="sw" style="background:${r.color}"></i>${r.name} · T${r.tier}</span>`).join('');
   $("#sysLegend").innerHTML=[['#16203a','People'],...G.species.filter(s=>G.universe.systems.some(q=>q.own===s.id)).map(s=>[sysFill(s.id),s.name]),['#2a1a18','Nobody'],...G.zones.map(z=>[z.color,'dot: '+z.name]),['#ff9f3a','you start'],['#000','black hole']].map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('');}
 const OWNER=Object.fromEntries(G.species.map(s=>[s.id,s.name])),GN=Object.fromEntries(G.universe.galaxies.map(g=>[g.id,g.name]));
-$("#systems").innerHTML='<tr><th>Galaxy</th><th>System</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.systems.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only+(r.hole?'. '+r.hole:''))}</td></tr>`).join('');
+$("#systems").innerHTML='<tr><th>Galaxy</th><th>System</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Ores</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.systems.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(r.ores.map(o=>RES[o].name).join(', ')+' ×'+r.rich)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only+(r.hole?'. '+r.hole:''))}</td></tr>`).join('');
 const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for coins, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.map(k=>k.name||'a lab keystone (later)').join(', ')+'.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
 const L=G.lab;$('#labCards').append(...[['Collect','Four collectors, one per gas, each with its own level: '+L.collectors.map(c=>c.name+' (from level '+c.opens+')').join(', ')+'. Upgrades take time, one at a time.'],['Craft',L.crafts.map(c=>c.name+' ('+c.minutes+' min)').join(', ')+'. Queue of '+L.queue+'. Recipes from levels and missions.'],['Research',L.research.map(r=>r.name).join(', ')+'. One at a time; works up to '+L.offlineHours+' h while you are away.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));}
 const PIC={ship:id=>SV.ship(id),module:id=>mod(id,S.MODULE[id].grows?4:1),resource:id=>res(id)};
@@ -703,7 +709,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   // one art pixel = a whole number of real pixels, the same for world and GUI
   let W,H;const resize=()=>{const full=document.fullscreenElement===wrap,w=full?innerWidth*devicePixelRatio:1920,h=full?innerHeight*devicePixelRatio:1080,p=HUD.pixel(w,h);W=Math.ceil(w/p);H=Math.ceil(h/p);C.width=W*p;C.height=H*p;x.scale(p,p);x.imageSmoothingEnabled=false;};resize();
   // one rock per 510×510 px = 2 on a Full HD screen; only the ores of this star system
-  const ORES=G.universe.homeSystem.ores,CH=Math.round(Math.sqrt(960*540/SVD.rocksPerScreen)),SY=-890; // the station is above the start
+  const SOL=G.universe.systems.find(q=>q.id==='sol'),ORES=SOL.ores,CH=Math.round(Math.sqrt(960*540/SVD.rocksPerScreen)),SY=-890; // the station is above the start
   const hash=(a,b,c)=>{let h=(Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c,1274126177))|0;h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296;};
   const tile=(S,seed,n,col,size=1)=>{const c=document.createElement('canvas');c.width=c.height=S;const cx=c.getContext('2d'),rn=rng(seed);for(let k=0;k<n;k++){const v=rn();cx.fillStyle=col(v);const s=v>.97?size+1:size;cx.fillRect(Math.floor(rn()*S),Math.floor(rn()*S),s,s);}return c;};
   const Ltiles={stars:tile(512,3,260,v=>v>.95?'#6b7690':v>.75?'#3a445c':'#1c2334'),motes:tile(384,9,40,()=>'#20283a')},neb=SV.canvas(...cloud(900,600,'#7a3a78',21)),planetC=SV.canvas(...planet('gas',80,4));
@@ -746,7 +752,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   function heal(q,dt,regen,repair){q.fight=Math.max(0,q.fight-dt);q.down=Math.max(0,q.down-dt);if(!q.down)q.shield=Math.min(q.maxShield,q.shield+regen*dt);if(!q.fight)q.hp=Math.min(q.maxHp,q.hp+repair*dt);for(const h of q.hits)h.t+=dt/.75;q.hits=q.hits.filter(h=>h.t<1);}
   function step(dt){S.t+=dt;st.docked=safe();st.combat=you.fight;if(!st.docked&&(S.panel==='Garage'||S.panel==='Trade'))S.panel=null;if(S.dead)S.fit=false;S.z=Math.max(0,Math.min(1,S.z+(S.fit?dt:-dt)*2.2));
     if(S.dead){S.dead-=dt;if(S.dead<=0){S.dead=0;st.docked=true;st.cargo={};st.owned=st.owned.filter(i=>i!==st.active);if(!st.owned.includes('nano'))SHIPS.buyShip(st,'nano');SHIPS.switchShip(st,'nano');board(true);Object.assign(you,{x:0,y:0,down:0,fight:0,hits:[]});S.vx=S.vy=0;}return;}
-    const o=S.want[0];if(o){const d=Math.hypot(o.x-you.x,o.y-you.y);if(d<135){S.gone.add(o.id);let room=ME.cargo-SHIPS.cargoUsed(st)-S.fx.reduce((n,f)=>n+(f.t<1?f.got.reduce((m,g)=>m+g[1],0):0),0);const got=(o.wreck?Object.entries(FAC[o.wreck[0]].ships[o.wreck[1]].loot).map(([r,[a,b]])=>[r,Math.round(a+Math.random()*(b-a))]):[[o.ore,RULE.loot.asteroid]]).map(([r,n])=>{if(RES[r].src==='salvage')return[r,n];n=Math.min(n,room);room-=n;return[r,n];});S.fx.push({...o,t:0,rot:o.rot+S.t*(o.wreck?.05:.3),got});if(!o.wreck){st.xp+=RULE.xp.ore;S.earned.add('rock1');S.news??={...G.story.achievements[0],pic:badge(G.story.achievements[0]),at:S.t};}S.want.shift();S.tx=S.ty=null;}else{S.tx=o.x-(o.x-you.x)/d*110;S.ty=o.y-(o.y-you.y)/d*110;}}
+    const o=S.want[0];if(o){const d=Math.hypot(o.x-you.x,o.y-you.y);if(d<135){S.gone.add(o.id);let room=ME.cargo-SHIPS.cargoUsed(st)-S.fx.reduce((n,f)=>n+(f.t<1?f.got.reduce((m,g)=>m+g[1],0):0),0);const got=(o.wreck?Object.entries(FAC[o.wreck[0]].ships[o.wreck[1]].loot).map(([r,[a,b]])=>[r,Math.round(a+Math.random()*(b-a))]):[[o.ore,Math.round(RULE.loot.asteroid*SOL.rich)]]).map(([r,n])=>{if(RES[r].src==='salvage')return[r,n];n=Math.min(n,room);room-=n;return[r,n];});S.fx.push({...o,t:0,rot:o.rot+S.t*(o.wreck?.05:.3),got});if(!o.wreck){st.xp+=RULE.xp.ore;S.earned.add('rock1');S.news??={...G.story.achievements[0],pic:badge(G.story.achievements[0]),at:S.t};}S.want.shift();S.tx=S.ty=null;}else{S.tx=o.x-(o.x-you.x)/d*110;S.ty=o.y-(o.y-you.y)/d*110;}}
     if(S.hold)[S.tx,S.ty]=toWorld(S.px,S.py);else if(S.tx==null&&!reduce&&!S.touched&&!S.fit){const a=S.t*.18;S.tx=you.x+Math.cos(a)*120;S.ty=you.y+Math.abs(Math.sin(a*1.3))*90;}
     let ax=-S.vx*1.6,ay=-S.vy*1.6;if(S.tx!=null){const dx=S.tx-you.x,dy=S.ty-you.y,d=Math.hypot(dx,dy);if(d<6&&!S.hold)S.tx=S.ty=null;else{const sp=Math.min(ME.speed,d*1.4);ax=(dx/d*sp-S.vx)*2.2;ay=(dy/d*sp-S.vy)*2.2;}}
     S.vx+=ax*dt;S.vy+=ay*dt;you.x+=S.vx*dt;you.y+=S.vy*dt;const f=S.foe,far=f&&Math.hypot(f.x-you.x,f.y-you.y),v=Math.hypot(S.vx,S.vy);

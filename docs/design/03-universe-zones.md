@@ -22,8 +22,12 @@ Few systems, laid out in the galaxy's own shape. The map draws them as they are 
 Each system has one owner and holds a clue; visiting every system of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses`).
 
 ## Ores
-The galaxy's own geography decides which ores lie where (its centre, the middle of its arms, the arm ends), not the zone. Iron and other common ores are mixed in everywhere as noise.
-Rocks further from the Milky Way are larger and give more. Two ores per system at most; which ones and how rich follows the galaxy and the place in it, decided next on the new map (board task). Better module levels need ore from further out.
+Every system holds **exactly two ores** and nothing else (`universe.systems[].ores`). Its **richness** (`rich`) multiplies how much a rock gives: 70 pieces at x1. The galaxy's geography decides both, never the zone:
+- **Milky Way, Ember Reach** (two arms): the galaxy's lower tier at the arm ends, its higher tier next to the black hole; x1 at an arm end, x1.5 in the middle, x2 next to the hole. In the Milky Way, Sol's end of the arm has only tier 1, so a new player starts on iron and cobalt.
+- In Ember the Krett arm is hot (Aurelite) and the Wenna arm icy (Cryonite); the Kilns, where both meet, hold both.
+- **Shroud** (packed): the higher tier in the middle; tiers and richness mixed like noise around it.
+- **The Halo** (ring): the higher tier and x2 opposite its black hole, x1 beside it. Only here is Nexium.
+- A black-hole system has the galaxy's best two ores, but few rocks.
 
 ## Real physics
 Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. System rules (`universe.rules`), each for a whole system:

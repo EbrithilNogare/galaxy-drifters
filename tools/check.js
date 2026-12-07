@@ -41,6 +41,9 @@ for (const g of D.universe.galaxies) { // each galaxy: one black hole, no two sy
   if (seen.size !== mine.length) bad.push(`gdd-data.js: not every system of ${g.name} can be reached by edge jumps`);
 }
 for (const x of SYS) { link(x.id, D.universe.galaxies, x.galaxy); link(x.id, D.zones, x.zone); }
+for (const x of SYS) if (x.ores?.length !== 2 || new Set(x.ores).size !== 2 || x.ores.some(r => D.resources.find(q => q.id === r)?.src !== 'asteroid') || ![1, 1.5, 2].includes(x.rich))
+  bad.push(`gdd-data.js: system ${x.id} needs two different asteroid ores and rich 1, 1.5 or 2`);
+for (const r of D.resources) if (r.src === 'asteroid' && !SYS.some(x => x.ores?.includes(r.id))) bad.push(`gdd-data.js: ${r.id} lies in no system`);
 for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
 
 /* 2. Docs: short, and every file they name exists. */

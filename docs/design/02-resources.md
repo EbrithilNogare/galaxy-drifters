@@ -8,7 +8,7 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 
 | Source | How |
 |---|---|
-| Minerals (`asteroid`) | Rare rocks floating in space, all the same size (32 px). About 2 on a Full HD screen. Each gives 100 pieces. |
+| Minerals (`asteroid`) | Rare rocks floating in space, all the same size (32 px). About 2 on a Full HD screen. Each gives 70 pieces times its system's richness (x1, x1.5 or x2). |
 | Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
 | Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
 
@@ -16,7 +16,7 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 Ten minerals. They all come in the same 4 rocks: dark stone with glowing veins. Only the colour of the veins tells which mineral it is, so no two
 colours may look alike. Same picture in space and in the cargo (`SPRITES.resource(id, shape)`). Some minerals are only for selling, on purpose.
 
-**At most 2 minerals per star system** (`universe.oresPerSystem`), so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
+**Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
 
 **Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out
 (`SPRITES.breakUp`, shown in `gdd.html` → `breakRock`).
@@ -38,7 +38,7 @@ No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
 
 ## Tiers & naming
 - Tier 1–2: real names. Tier 3–5: invented.
-- Higher tiers lie further out in each galaxy and in later galaxies (`03-universe-zones.md`).
+- Higher tiers lie nearer each galaxy's black hole and in later galaxies (`03-universe-zones.md` → Ores).
 
 ## Economy
 Currency: coins. Stations buy raw resources and sell modules and ships. How prices are set: `docs/design/08-progress.md`.
