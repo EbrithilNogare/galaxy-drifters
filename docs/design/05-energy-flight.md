@@ -20,9 +20,9 @@ Power rules: see `01-ship.md`.
 
 ## Jumps
 - Every system is a **hexagon** (`universe.systems`). Fly out through one of its six sides, jump (10 s, one fuel cell) and arrive at the matching side of the neighbour on that side. Then fly across, about 60 s in a Nano, to jump again. A side with no neighbour is the edge of the galaxy.
-- One cell takes you one system. Every ship carries up to 100 cells; Fit shows the ship's cells and capacity. Cells are bought at stations or made in the lab (`10-lab.md`). Gas is everywhere, so you can never get stuck.
+- One cell takes you one system. Cells are yours, not the ship's: they sit in the lab's **cell store**, which holds 4 at the start and up to 100 when upgraded (`10-lab.md`). Cells are bought at stations or made in the lab (`10-lab.md`). Gas is everywhere, so you can never get stuck.
 - Cargo stays when you jump.
-- One hexagon of each galaxy is its **black hole**; it leads to the next galaxy's black hole and back. Only your ship can cross, after the Sunlighter base (`09-world.md`). How many cells a ship carries: open question `cells`.
+- One hexagon of each galaxy is its **black hole**; it leads to the next galaxy's black hole and back. Only your ship can cross, after the Sunlighter base (`09-world.md`). The black-hole hexagon is a normal system you fly through: the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
 
 ## Saving
 At any station, or after 30 s out of combat. You get home only by flying or dying.

@@ -562,7 +562,7 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
     for(const b of hs.bodies){const[px,py]=pos[b.name];L(b.type==='belt'?b.name+': '+hs.ores.map(o=>RES[o].name).join(', '):b.name,px,py+(size[b.type]||4)+8);}L('Earth Station',pos.Earth[0]-4,pos.Earth[1]+50);
     L('nebula',412,14);L('Edge: jump to the next star',380,284);
     L('Haven',cx,cy-rad(1.4)*ry-6,'z','#3fd6a8');L('Frontier',cx,cy-rad(5.8)*ry-6,'z','#f2b84b');L('Badlands',446,146,'z','#ff5a4f');L('Deep Void',60,22,'z','#a070ff');}
-  {const T=G.travel;$('#jumps').textContent=`Jumps: every system is a hexagon; fly out through one of its sides and jump (${T.jumpSeconds} s, ${T.cellsPerJump} fuel cell) to the neighbour on that side, then fly across (about ${T.crossSeconds} s in a Nano). Every ship carries up to ${T.cellsMax} cells. Each galaxy has one black-hole hexagon; it leads to the next galaxy's and back, only for you, after the Sunlighter base. Save at a station or after ${T.saveAfterCombat} s out of combat.`;}
+  {const T=G.travel;$('#jumps').textContent=`Jumps: every system is a hexagon; fly out through one of its sides and jump (${T.jumpSeconds} s, ${T.cellsPerJump} fuel cell) to the neighbour on that side, then fly across (about ${T.crossSeconds} s in a Nano). Cells sit in the lab's cell store: ${G.lab.machines.find(m=>m.id==='store').holds.join(' > ')} by level. Each galaxy has one black-hole hexagon; it leads to the next galaxy's and back, only for you, after the Sunlighter base. Save at a station or after ${T.saveAfterCombat} s out of combat.`;}
   $('#starLegend').innerHTML=G.stars.map(s=>`<span><i class="sw" style="background:${s.color}"></i>${s.name}</span>`).join('');})();
 
 /* ---------- §zones ---------- */
@@ -694,6 +694,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
 
 /* ---------- §roadmap ---------- */
 (()=>{for(const m of G.roadmap){const fs=G.tech.features.filter(f=>f.milestone===m.id);$('#track').append(el('div',{class:'ms'+(m.id==='M0'?' now':'')},el('span',{class:'id'},m.id+(m.id==='M0'?' · now':'')),el('b',{},m.name),el('span',{class:'small'},m.goal),el('div',{class:'tags'},fs.map(f=>el('span',{class:'tag'},f.id)))));}
+  if(!G.openQuestions.length)$('#oq').append(el('p',{},'None open: everything is decided.'));
   G.openQuestions.forEach((o,i)=>$('#oq').append(el('div',{class:'oq'},el('i',{},'Q'+(i+1)),el('b',{},o.q),el('span',{},'Recommended: '+o.options.find(x=>x.rec).a))));
   (G.decided||[]).forEach(o=>$('#decided').append(el('div',{class:'oq'},el('i',{style:'color:var(--ok)'},'✓'),el('b',{},o.q),el('span',{},o.a))));})();
 
@@ -961,7 +962,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     {hot(SPOT.crafter,'craft');const[cx,cy]=U(65,88),job=LAB.crafts.find(r=>r.id===L.queue[0]);plate(job?job.name+' · '+mins(job.minutes*(1-(S.t/40)%1)):'Crafter idle',cx,cy,job?'#3fd6a8':'#5d6880',{bar:job?(S.t/40)%1:null,edge:job?'#3fd6a8':'#3c465a'});if(L.queue.length>1)plate('+'+(L.queue.length-1)+' in queue',cx,cy+(big?36:24),'#8fa3c2');}
     {hot(SPOT.desk,'research');const t=LAB.research.find(r=>r.id===L.study),[cx,cy]=U(103,48);if(t){const p=(.4+S.t/300)%1;plate(t.name,cx,cy,'#c58cff',{bar:p,edge:'#c58cff'});plate(mins(t.minutes*(1-p))+' left',cx,cy+(big?36:24),'#8fa3c2');}else plate('Desk idle',cx,cy,'#5d6880');}
     if(L.up&&MARK_UP[L.up.id]){const[cx,cy]=U(...MARK_UP[L.up.id]);plate('Upgrading · '+mins(L.up.left),cx,cy,'#ffb45f',{edge:'#ffb45f'});}
-    {hot(SPOT.racks,'craft');const[cx,cy]=U(64,121);plate(L.made.cell+' cells · '+L.made.parts+' parts',cx,cy,'#fff');}
+    {hot(SPOT.racks,'craft');const[cx,cy]=U(64,121);plate(L.made.cell+'/'+LAB.machines.find(m=>m.id==='store').holds[2]+' cells · '+L.made.parts+' parts',cx,cy,'#fff');}
     // the right side: what the chosen machine does
     const px=ix+128*k+20*z,pw=X+w-20-px,tabs=[['collect','Collect'],['craft','Craft'],['research','Research']],th=big?32:22,tw=Math.floor((pw-8)/3);let y=iy;
     tabs.forEach(([id,t],i)=>{cell(A,px+i*(tw+4),y,tw,th,()=>{L.tab=id;},L.tab===id);HUD.text(x,t.toUpperCase(),px+i*(tw+4)+tw/2,y+(th-7*z)/2,L.tab===id?'#ffe09a':'#c8d0dc',{size:z,align:.5});});y+=th+12*z;
@@ -986,7 +987,8 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
       button('ADD TO QUEUE',bx+6*z,y,free>0,()=>{if(!free)return'The queue is full.';const r=LAB.crafts[L.craft];for(let i=0;i<Math.min(L.count,free);i++)L.queue.push(r.id);L.count=1;return '';});y+=th+12*z;
       HUD.text(x,('Queue '+L.queue.length+'/'+slots).toUpperCase(),px,y,'#8fa3c2',{size:z});y+=14*z;
       for(let i=0;i<slots;i++){const id=L.queue[i],r=id&&LAB.crafts.find(c=>c.id===id);HUD.frame(x,px,y,pw,rh-10*z,{fill:'#0d1220',edge:r?'#465066':'#1f2738',dark:'#161c2a'});if(r){HUD.text(x,r.name.toUpperCase(),px+10*z,y+(rh-10*z)/2-3.5*z,i?'#8fa3c2':'#fff',{size:z});HUD.text(x,i?mins(r.minutes):mins(r.minutes*(1-(S.t/40)%1)),px+pw-40*z,y+(rh-10*z)/2-3.5*z,i?'#5d6880':'#ffe09a',{size:z,align:1});A.unshift({x:px+pw-30*z,y,w:24*z,h:rh-10*z,run:()=>{L.queue.splice(i,1);return r.name+' taken out of the queue.';}});HUD.text(x,'X',px+pw-18*z,y+(rh-10*z)/2-3.5*z,'#ff8d84',{size:z,align:.5});if(!i){x.fillStyle='#3fd6a8';x.fillRect(px+6*z,y+rh-10*z-4,(pw-12*z)*((S.t/40)%1)|0,2*z);}}else HUD.text(x,'EMPTY',px+10*z,y+(rh-10*z)/2-3.5*z,'#3c465a',{size:z});y+=rh-6*z;}
-      y+=6*z;HUD.text(x,'CRAFTER LV 1  ·  '+LAB.machines[0].does.toUpperCase(),px,y,'#fff',{size:1});y+=14*z;upgrade('crafter','Crafter',1,'helium',y);}
+      y+=6*z;HUD.text(x,'CRAFTER LV 1  ·  '+LAB.machines[0].does.toUpperCase(),px,y,'#fff',{size:1});y+=14*z;y=upgrade('crafter','Crafter',1,'helium',y)+2*z;
+      {const st=LAB.machines.find(m=>m.id==='store');HUD.text(x,('Cell store LV 3  ·  holds '+st.holds[2]+(st.holds[3]?' > '+st.holds[3]:'')).toUpperCase(),px,y,'#fff',{size:1});}}
     else{LAB.research.forEach((r,i)=>{const run=L.study===r.id,done=L.done.includes(r.id),book=r.from!=='book'||r.id==='krett',on=L.topic===i;cell(A,px,y,pw,rh-4,()=>{L.topic=i;},on,!book||done);
         HUD.text(x,r.name.toUpperCase(),px+10*z,y+6*z,book?'#fff':'#5d6880',{size:z});HUD.text(x,(r.from==='book'?book?'From a book':'Needs a book from their station':r.from==='drop'?'Alien drop':'Lab').toUpperCase(),px+10*z,y+(big?26:19),book?'#8fa3c2':'#ffb45f');
         HUD.text(x,done?'DONE':run?mins(r.minutes*(1-(.4+S.t/300)%1)):mins(r.minutes),px+pw-10*z,y+6*z,done?'#6fd38f':run?'#c58cff':'#8fa3c2',{size:z,align:1});if(run){x.fillStyle='#c58cff';x.fillRect(px+10*z,y+rh-8,(pw-20*z)*((.4+S.t/300)%1)|0,2*z);}y+=rh;});

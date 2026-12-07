@@ -6,7 +6,7 @@ Lists: `design/gdd-data.js` → `universe`, `stars`, `zones`, `factions`, `bosse
 Universe → Galaxies (4) → Star systems (31, one hexagon each) → Bodies (star, planets, moons, belts, nebulae, stations, wrecks).
 - Inside a system: free flight. A system's area is a hexagon about a minute across.
 - System → system: **edge jumps** through a side of the hexagon to the neighbour on that side (`05-energy-flight.md`).
-- Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. What it is like inside: open question `hole-system`.
+- Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. Inside it is a normal system with the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
 - Galaxies and systems are **placed by hand** (`universe.systems`). The seed only places ores and enemies, never which species lives where.
 - The start is Sol, our Solar System, with Earth Station above Earth.
 

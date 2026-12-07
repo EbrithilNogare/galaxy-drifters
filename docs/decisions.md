@@ -222,3 +222,6 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-07 — Cloak: 20 xenon from the lab, 30 s, firing ends it. The Lightless Drive stays always on and halves how far enemies see you. — User chose the AI's proposal.
 - 2026-12-07 — The intro is a film drawn with PixelLab, by Earth's Mining Office (part of Earth Station Control). Every message from Earth keeps a little dry corporate humour; aliens and the world stay dark and calm. Replaces "no jokes". — User.
 - 2026-12-07 — Passwords: bcrypt cost 5 on the server (about 2 ms), over an HMAC with the pepper; no recovery for forgotten passwords, the device save stays. — User; the HMAC pre-hash and bcryptjs are AI's.
+- 2026-12-07 — Black-hole hexagon: a normal system with the hole in the middle (fly into it to cross); no station, few rocks, enemies around. Why: the crossing should feel like a place, not a menu click.
+- 2026-12-07 — Fuel cells live in the lab's new cell store, not the ship: 4 at the start, 4 > 10 > 25 > 50 > 100 by level. Why: with 31 systems, 100 cells from the start made the lab's cells pointless.
+- 2026-12-07 — The 18 new system names from the AI stay; any can be renamed later on the board.

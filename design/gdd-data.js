@@ -110,7 +110,7 @@ window.GDD = {
         "Drag a module from a drawer onto the ship (or tap it, then tap a place). Places where it fits get an orange edge. Dropping it on a fitted module swaps them, if it fits; if not, the old one stays. Click a module on the ship to take it out.",
         "Buying is only in Trade." ] },
       { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
-        "Left: the lab room picture, large, with its numbers on the machines: each tank's level (or the time left on its upgrade) and how full it is, the crafter's job and queue, the research topic and time left, the finished cells and parts on the racks.",
+        "Left: the lab room picture, large, with its numbers on the machines: each tank's level (or the time left on its upgrade) and how full it is, the crafter's job and queue, the research topic and time left, the finished cells (out of what the cell store holds) and parts on the racks.",
         "Click a machine, or a tab (Collect, Craft, Research), to open its part on the right; the chosen machine gets an orange outline.",
         "Collect: the four collectors with level, rate per hour and tank. The chosen one shows its next level, the cost (its own gas and coins), the level it needs, the time, and Upgrade.",
         "Craft: recipes with gas costs and time, an amount (- and +), Add to queue, the queue with progress; X takes a job out. Then the crafter's upgrade.",
@@ -427,7 +427,7 @@ window.GDD = {
   ],
 
   // Between systems: jump at the edge, arrive at the edge of the next one (docs/design/05-energy-flight.md).
-  travel: { jumpSeconds: 10, cellsPerJump: 1, cellsMax: 100 /* open question cells */, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
+  travel: { jumpSeconds: 10, cellsPerJump: 1, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
 
   // On every ship, not a module (docs/design/10-lab.md). Times are first values.
   lab: {
@@ -444,6 +444,7 @@ window.GDD = {
       { id: "crafter", name: "Crafter", does: "-15% craft time per level" },
       { id: "desk", name: "Research desk", does: "-20% research time per level" },
       { id: "rack", name: "Queue rack", does: "+1 queue slot per level" },
+      { id: "store", name: "Cell store", does: "Holds your fuel cells", holds: [4, 10, 25, 50, 100] }, // holds: index = level - 1
     ],
     queue: 3, // crafting queue at the start; research runs one topic at a time
     crafts: [
@@ -492,17 +493,18 @@ window.GDD = {
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
-    { id: "hole-system", q: "What is a black-hole hexagon like inside?", why: "Every galaxy has one hexagon that is its black hole (the middle one, the left one in the Halo).", options: [
-      { a: "A normal system you fly through, with the black hole in the middle (fly into it to cross); no station, few rocks, enemies around.", rec: true },
-      { a: "Not a place: touching that hexagon on the map crosses at once." },
-      { a: "A normal system with a station beside the black hole, a safe stop before crossing." } ] },
-    { id: "cells", q: "With only 31 systems, how many fuel cells should a ship carry?", why: "Crossing a whole galaxy is at most 4 jumps now; with 100 cells nobody ever needs the lab's fuel cells.", options: [
-      { a: "10, so a long trip needs a stop or the lab.", rec: true },
-      { a: "20." },
-      { a: "Keep 100." } ] },
-    { id: "names", q: "18 systems are new and got first names from the AI (the Shallows, the Sieve, Greyfield, the Breakers, Last Light, Kett, Skarr, Ulwen, Senn, Uloh, Tessar, the Threshold, the Even, the Still, the Plain, and the holes the Drain, the Swallow, the Leaving). Keep them?", options: [
-      { a: "Keep them; rename any later on the board.", rec: true },
-      { a: "I write a list of my own." } ] },
+    { id: "ore-noise", q: "Each system has 2 ores. Does that include the common iron found everywhere?", why: "The docs say iron and other common ores are mixed in everywhere as noise; that would make 3 kinds in a system.", options: [
+      { a: "2 main ores per system, plus a few iron rocks everywhere as noise (iron is cheap, so the noise never pays well).", rec: true },
+      { a: "Exactly 2 ores per system, no noise; iron only where it is one of the 2." },
+      { a: "2 main ores, plus noise of every tier 1 ore (iron and cobalt) everywhere." } ] },
+    { id: "ore-pattern", q: "How does the place in a galaxy choose its ores?", why: "Sol is near the end of an arm, so this decides what a new player mines first and where they go next.", options: [
+      { a: "Like a real galaxy: the galaxy's lower tier at the arm ends, its higher tier next to the black hole; the two arms differ in kind (one hot, one icy). The Shroud: higher tier in the middle. The Halo: higher tier opposite the black hole.", rec: true },
+      { a: "Each arm has its own ores, with the same tier from end to centre; only richness grows toward the black hole." },
+      { a: "I write the 31 systems' ores myself on the board." } ] },
+    { id: "richness", q: "What does a rich system give?", why: "Today a galaxy only sets the ore tier; richness is new and changes how fast the year goes, so prices get balanced again after it.", options: [
+      { a: "Bigger rocks: a rock gives more (arm end x1, arm middle x1.5, next to the black hole x2).", rec: true },
+      { a: "More rocks: they lie closer together, so less flying between them." },
+      { a: "No richness; the tier is enough." } ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
@@ -542,6 +544,9 @@ window.GDD = {
     { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting." },
     { q: "Accounts?",                   a: "Nickname and password, or Google. No email, no email codes, no GitHub sign-in." },
     { q: "Sound and music?",            a: "Silent until M7." },
+    { q: "Black-hole hexagon?",         a: "A normal system you fly through, the black hole in the middle (fly into it to cross); no station, few rocks, enemies around." },
+    { q: "Fuel cells carried?",         a: "Yours, in the lab's cell store: 4 at the start, upgraded up to 100." },
+    { q: "System names?",               a: "Keep the AI's first names for the 18 new systems; rename any later on the board." },
     { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
     { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
     { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },
