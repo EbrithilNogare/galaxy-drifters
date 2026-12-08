@@ -236,8 +236,32 @@ def maxt_cat(b, sh):
     b.plates(-2.2, -5.9, 2.2, -4.95, .98, 4, 1, 'paint_main', h=.04)
     b.box(0, .4, -.06, 4.0, 12.0, .08, 'metal_dark', bevel=.02)
 
+class Tall:
+    """Wraps the builder and stretches every height by K: taller hulls, decks and tanks; widths, lengths and radii stay."""
+    def __init__(s, b, k): s.b, s.k = b, k
+    def __getattr__(s, n): return getattr(s.b, n)
+    def _p(s, p): return (p[0], p[1], p[2] * s.k)
+    def box(s, cx, cy, z0, sx, sy, sz, m, *a, **k): return s.b.box(cx, cy, z0 * s.k, sx, sy, sz * s.k, m, *a, **k)
+    def prism(s, pts, z0, z1, m, *a, **k): return s.b.prism(pts, z0 * s.k, z1 * s.k, m, *a, **k)
+    def stack(s, pts, layers): return s.b.stack(pts, [(z0 * s.k, z1 * s.k) + tuple(l[2:]) for l in layers for z0, z1 in [l[:2]]])
+    def plates(s, x0, y0, x1, y1, z, *a, **k): return s.b.plates(x0, y0, x1, y1, z * s.k, *a, **k)
+    def hazard(s, cx, cy, z, *a, **k): return s.b.hazard(cx, cy, z * s.k, *a, **k)
+    def vents(s, cx, cy, z, *a, **k): return s.b.vents(cx, cy, z * s.k, *a, **k)
+    def lamp(s, x, y, z, *a, **k): return s.b.lamp(x, y, z * s.k, *a, **k)
+    def rivets(s, pts, z, *a, **k): return s.b.rivets(pts, z * s.k, *a, **k)
+    def socket(s, x, y, z, *a, **k): return s.b.socket(x, y, z * s.k, *a, **k)
+    def engine(s, x, y, z, *a, **k): return s.b.engine(x, y, z * s.k, *a, **k)
+    def lathe(s, p0, p1, *a, **k): return s.b.lathe(s._p(p0), s._p(p1), *a, **k)
+    def cyl(s, p0, p1, *a, **k): return s.b.cyl(s._p(p0), s._p(p1), *a, **k)
+    def pipe(s, pts, *a, **k): return s.b.pipe([s._p(p) for p in pts], *a, **k)
+    def tank(s, x, y0, y1, z, *a, **k): return s.b.tank(x, y0, y1, z * s.k, *a, **k)
+    def at(s, loc=(0, 0, 0), *a, scale=1.0, **k):
+        sc = (scale[0], scale[1], scale[2] * s.k) if isinstance(scale, tuple) else (scale, scale, scale * s.k)
+        return s.b.at(s._p(loc), *a, scale=sc, **k)
+
+K = 1.5   # how much taller than the flat first pass
 VARIANTS = {'nano_dart': nano_dart, 'nano_barrel': nano_barrel, 'nano_frame': nano_frame,
             'maxt_bulker': maxt_bulker, 'maxt_tanker': maxt_tanker, 'maxt_cat': maxt_cat}
 for _id, _fn in VARIANTS.items():
-    ships.DESIGNS[_id] = _fn
+    ships.DESIGNS[_id] = (lambda f: lambda b, sh: f(Tall(b, K), sh))(_fn)
     ships.SHIPS[_id] = ships.SHIPS[_id.split('_')[0]]
