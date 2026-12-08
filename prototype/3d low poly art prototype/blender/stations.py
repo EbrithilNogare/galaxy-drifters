@@ -122,82 +122,116 @@ def dock(b, pts, z=TOP, lamps=3.0):
         b.decal([(*o[k], z + .01), (*o[(k + 1) % 6], z + .01), (*i[(k + 1) % 6], z + .01), (*i[k], z + .01)], 'hazard', (0, 0, 1))
     b.anchor('dock', (cx, cy, z))
 
-# ---------------------------------------------------------------- the four human looks
+# ---------------------------------------------------------------- the four human looks (150 cells across: more than a screen)
+def along(poly, every, inset=0.0):
+    """Points every `every` cells along a closed outline, moved `inset` inward, with the edge's angle: [(x, y, angle)]."""
+    out, n = [], len(poly)
+    cx = sum(p[0] for p in poly) / n; cy = sum(p[1] for p in poly) / n
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0); k = max(1, int(L / every))
+        for j in range(k):
+            t = (j + .5) / k
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            d = math.hypot(cx - x, cy - y) or 1
+            out.append((x + (cx - x) / d * inset, y + (cy - y) * inset / d, math.atan2(y1 - y0, x1 - x0)))
+    return out
+
+def yard(b, x, y, a, z, rnd):
+    """One spot of harbour clutter: containers, a tank or a radiator."""
+    put(b, rnd.choice(('containers', 'containers', 'tank', 'radiator')), x, y, a, z=z)
+
 def wheel(b):
-    """A ring of habitats on four truss spokes round a hub; the hub is the dock."""
-    dock(b, hexagon(12, phase=math.pi / 6))
-    b.prism(hexagon(13.5, phase=math.pi / 6), TOP - 2.4, TOP - 1.2, 'station_grey', top='station_white')
-    ring(b, 0, 0, 25, 31, 12)
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        truss(b, 12 * math.cos(a), 12 * math.sin(a), 25.2 * math.cos(a), 25.2 * math.sin(a), TOP - .3)
-        put(b, 'radiator', 18 * math.cos(a) + 2.2 * math.sin(a), 18 * math.sin(a) - 2.2 * math.cos(a), a)
-    for sx in (-1, 1):
-        truss(b, sx * 31, 0, sx * 39, 0, TOP - .3)
-        for k in (33.5, 36.5): put(b, 'solar', sx * k, 0, math.pi / 2, z=TOP - .4)
+    """A ring of habitats on six truss spokes round a hub; the hub is the dock."""
+    rnd = random.Random(1)
+    dock(b, hexagon(22, phase=math.pi / 6))
+    b.prism(hexagon(25, phase=math.pi / 6), TOP - 2.6, TOP - 1.2, 'station_grey', top='station_white')
+    for x, y, a in along(hexagon(25, phase=math.pi / 6), 6, 1.6):
+        put(b, 'crane' if rnd.random() < .3 else 'containers', x, y, a + math.pi / 2, z=TOP - 1.2)
+    ring(b, 0, 0, 52, 62, 24)
+    for k in range(24):
+        a = (k + .5) * math.pi / 12
+        yard(b, 57 * math.cos(a), 57 * math.sin(a), a + math.pi / 2, TOP, rnd)
     for k in range(6):
         a = k * math.pi / 3
-        put(b, 'crane', 12.5 * math.cos(a), 12.5 * math.sin(a), a + math.pi, z=TOP)
-    put(b, 'tower', 0, 13.8, z=TOP + .2)
-    for k in range(12):
-        a = (k + .5) * math.pi / 6
-        put(b, 'containers' if k % 3 else 'tank', 28 * math.cos(a), 28 * math.sin(a), a + math.pi / 2, (1, 1, 1), TOP)
+        c, s_ = math.cos(a), math.sin(a)
+        truss(b, 22 * c, 22 * s_, 52.2 * c, 52.2 * s_, TOP - .3)
+        for t in (30, 42): put(b, 'radiator', t * c + 2.2 * -s_, t * s_ + 2.2 * c, a, z=TOP - .4)
+        put(b, 'hab', 36 * c - 2.4 * -s_, 36 * s_ - 2.4 * c, a, z=TOP - .4)
+    for sx in (-1, 1):
+        truss(b, sx * 62, 0, sx * 75, 0, TOP - .3)
+        for k in range(2):
+            for sy in (-1, 1): put(b, 'solar', sx * (65.5 + k * 6.5), sy * 2.2, 0, z=TOP - .4)
+    put(b, 'tower', 0, 25.5, z=TOP + .2)
 
 def disc(b):
-    """Earth Station: a flat stepped hexagon like an oil rig deck; its roof is the dock."""
-    b.prism(hexagon(39), TOP - 5, TOP - 3.2, 'station_dark', top='station_grey', inset=.6)
-    b.prism(hexagon(31), TOP - 3.2, TOP - 1.4, 'station_grey', top='station_white', inset=.4)
-    dock(b, hexagon(22))
+    """Earth Station: a flat stepped hexagon like an oil rig deck; the middle of its roof is the dock."""
+    rnd = random.Random(2)
+    b.prism(hexagon(75), TOP - 5, TOP - 3.2, 'station_dark', top='station_grey', inset=.6)
+    b.prism(hexagon(60), TOP - 3.2, TOP - 1.4, 'station_grey', top='station_white', inset=.4)
+    b.prism(hexagon(44), TOP - 1.4, TOP - .1, 'station_grey', top='station_white', inset=.3)
+    dock(b, hexagon(24), TOP + .1)
+    for x, y, a in along(hexagon(75), 7, 4):            # the outer ledge: the yard
+        if rnd.random() < .25: put(b, 'crane', x, y, a - math.pi / 2, z=TOP - 3.2)
+        else: yard(b, x, y, a, TOP - 3.2, rnd)
+    for x, y, a in along(hexagon(60), 9.5, 4):          # the middle step: habitats
+        put(b, 'hab', x, y, a, z=TOP - 1.4)
+    for x, y, a in along(hexagon(44), 8, 5):            # the roof round the dock
+        put(b, rnd.choice(('radiator', 'tank', 'containers')), x, y, a, z=TOP - .1)
     for k in range(6):
         a = k * math.pi / 3 + math.pi / 6
-        c, s = math.cos(a), math.sin(a)
-        put(b, 'hab', 26.5 * c, 26.5 * s, a + math.pi / 2, z=TOP - 1.4)                         # habitats on the middle step
-        for t in (-1, 1):
-            put(b, 'containers', 34 * c + t * 8 * -s, 34 * s + t * 8 * c, a + math.pi / 2, z=TOP - 3.2)
-        put(b, 'tank', 34 * c, 34 * s, a, z=TOP - 2.4)
-        put(b, 'crane', 36 * math.cos(a - math.pi / 6), 36 * math.sin(a - math.pi / 6), a + math.pi * .8, z=TOP - 3.2)
-        put(b, 'radiator', 24 * math.cos(a - math.pi / 6), 24 * math.sin(a - math.pi / 6), a + math.pi / 3, z=TOP - .2)
-    put(b, 'tower', 0, 18.5, z=TOP + .2)
+        put(b, 'tower', 33 * math.cos(a), 33 * math.sin(a), z=TOP + .1)
 
 def rings(b):
     """Twin Ring: two rings side by side, joined by a long dock in the middle."""
-    dock(b, chamfer_rect(0, 0, 14, 24, 2))
+    rnd = random.Random(3)
+    dock(b, chamfer_rect(0, 0, 22, 40, 3))
     for sx in (-1, 1):
-        ring(b, sx * 21, 0, 12, 17, 8)
-        b.prism(hexagon(5, sx * 21, 0), TOP - 2, TOP - .3, 'station_grey', top='station_white', inset=.3)
-        for k in range(3):
-            a = k * 2 * math.pi / 3 + (math.pi / 2 if sx > 0 else -math.pi / 2)
-            truss(b, sx * 21 + 5 * math.cos(a), 5 * math.sin(a), sx * 21 + 12.2 * math.cos(a), 12.2 * math.sin(a), TOP - .4)
-        truss(b, sx * 7, 0, sx * 9.2, 0, TOP - .3)
-        put(b, 'radiator', sx * 21, 0, 0, z=TOP - .2)
-        for y in (-8, 0, 8): put(b, 'crane', sx * 7.6, y, math.pi if sx > 0 else 0)
+        ring(b, sx * 42, 0, 24, 32, 16)
+        b.prism(hexagon(9, sx * 42, 0), TOP - 2, TOP - .3, 'station_grey', top='station_white', inset=.3)
+        put(b, 'tower', sx * 42, 0, z=TOP)
+        for k in range(16):
+            a = (k + .5) * math.pi / 8
+            yard(b, sx * 42 + 28 * math.cos(a), 28 * math.sin(a), a + math.pi / 2, TOP, rnd)
+        for k in range(4):
+            a = k * math.pi / 2 + math.pi / 4
+            truss(b, sx * 42 + 9 * math.cos(a), 9 * math.sin(a), sx * 42 + 24.2 * math.cos(a), 24.2 * math.sin(a), TOP - .4)
+            put(b, 'radiator', sx * 42 + 16 * math.cos(a) - 2 * math.sin(a), 16 * math.sin(a) + 2 * math.cos(a), a, z=TOP - .5)
+        truss(b, sx * 11, 0, sx * 18.2, 0, TOP - .3)
+        for y in (-14, -5, 5, 14): put(b, 'crane', sx * 11.6, y, math.pi if sx > 0 else 0)
     for sy in (-1, 1):
-        truss(b, 0, sy * 12, 0, sy * 30, TOP - .3)
-        for k in range(3): put(b, 'solar', 0, sy * (16 + k * 5), 0, z=TOP - .4)
-        put(b, 'tank', -3, sy * 10.5, 0, z=TOP - .3); put(b, 'tank', 3, sy * 10.5, 0, z=TOP - .3)
-    put(b, 'tower', 0, 13.2, z=TOP + .2)
+        truss(b, 0, sy * 20, 0, sy * 74, TOP - .3)
+        for k in range(8):
+            for sx in (-1, 1): put(b, 'solar', sx * 3.3, sy * (25 + k * 6.6), 0, z=TOP - .4)
+        for x in (-6, 0, 6): put(b, 'tank', x, sy * 22, 0, z=TOP - .3)
 
 def piers(b):
     """Open Docks: a long spine with piers to both sides, cranes over the berths; the dock is the spine's middle."""
-    dock(b, chamfer_rect(0, 0, 22, 22, 2.5))
+    rnd = random.Random(4)
+    dock(b, chamfer_rect(0, 0, 40, 40, 4))
     for sy in (-1, 1):
-        b.prism(chamfer_rect(0, sy * 25, 8, 28, 1), TOP - 2.2, TOP - .4, 'station_grey', top='station_white', inset=.3)
-        for y in (14, 26, 37):
+        b.prism(chamfer_rect(0, sy * 47, 12, 56, 1.5), TOP - 2.2, TOP - .4, 'station_grey', top='station_white', inset=.3)
+        for k in range(6): put(b, 'tank', 0, sy * (24 + k * 8.5), math.pi / 2, z=TOP - .4)
+        put(b, 'hab', 0, sy * 73, 0, z=TOP - .4)
+        for y in (26, 42, 58, 72):
             for sx in (-1, 1):
-                b.prism(chamfer_rect(sx * 17, sy * y, 26, 3.2, .6), TOP - 1.8, TOP - .5, 'station_grey', top='station_white')
-                b.box(sx * 30, sy * y, TOP - .5, .3, .3, .06, 'lamp_r')
-                put(b, 'containers', sx * 13, sy * y, 0, z=TOP - .5)
-                put(b, 'crane', sx * 21, sy * (y - 5.5), 0 if sx > 0 else math.pi, z=TOP - .2)
-        for k in range(4): put(b, 'tank', 0, sy * (14 + k * 6.5), math.pi / 2, z=TOP - .4)
-        put(b, 'hab', 0, sy * 38.5, 0, z=TOP - .4)
+                b.prism(chamfer_rect(sx * 39, sy * y, 66, 4, .8), TOP - 1.8, TOP - .5, 'station_grey', top='station_white')
+                b.box(sx * 72, sy * y, TOP - .5, .3, .3, .06, 'lamp_r')
+                for k in range(6): yard(b, sx * (12 + k * 10), sy * y, 0, TOP - .5, rnd)
+                if y < 72:
+                    for k in range(2): put(b, 'crane', sx * (28 + k * 22), sy * (y + 8), math.pi / 2 if sy > 0 else -math.pi / 2, z=TOP - .2)
     for sx in (-1, 1):
-        put(b, 'radiator', sx * 14, 0, math.pi / 2, z=TOP - .4)
-        put(b, 'solar', sx * 15.5, 6, math.pi / 2, z=TOP - .6); put(b, 'solar', sx * 15.5, -6, math.pi / 2, z=TOP - .6)
-    put(b, 'tower', 0, 12.5, z=TOP + .2)
+        for y in (-12, -4, 4, 12): put(b, 'solar', sx * 26, y, math.pi / 2, z=TOP - .6)
+        put(b, 'radiator', sx * 23, 0, math.pi / 2, z=TOP - .4)
+    put(b, 'tower', 0, 21.5, z=TOP + .2)
 
 # ---------------------------------------------------------------- the Sunlighter base
 def sunlighter(b):
-    """The only perfect geometry: nested hexagonal rings of slabs with exact gaps, monoliths, one cold line of light."""
+    """The only perfect geometry: nested hexagonal rings of slabs with exact gaps, monoliths, one cold line of light. 200 cells."""
+    with b.at(scale=(2, 2, 1)):
+        _sunlighter(b)
+
+def _sunlighter(b):
     for r0, r1, z0, z1, gap in ((43, 49, -3.2, -2.2, 1.6), (29, 33, -2.2, -1.2, 1.2), (15, 18, -1.4, -.4, .8)):
         for k in range(6):
             a0, a1 = k * math.pi / 3, (k + 1) * math.pi / 3

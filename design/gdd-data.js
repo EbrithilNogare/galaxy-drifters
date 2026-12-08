@@ -479,7 +479,7 @@ window.GDD = {
   // Human stations: one of four looks (station-sprites.js). Alien stations look like their species' ships.
   stations: {
     perSystem: 1, // at most
-    size: 1568,   // px across, 10 times the longest ship
+    size: 3000,   // px across on Full HD: 150 grid cells (1.1 km), 10 times the longest ship, more than a screen
     services: ["market", "garage", "contracts", "respawn"],
     looks: [
       { id: "wheel", name: "Wheel" },
@@ -530,7 +530,7 @@ window.GDD = {
       { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
       { id: "detail", what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
       { id: "floor", what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { id: "lab", what: "The lab (same on every ship)", tris: 1500 },
-      { id: "station", what: "Station (every maker), Sunlighter base", tris: 15000 }, { id: "module", what: "Module (2 × 2: four machine units)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
+      { id: "station", what: "Station (every maker), Sunlighter base", tris: 25000 }, { id: "module", what: "Module (2 × 2: four machine units)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, bolt, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
       { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon", tris: 400 },
@@ -554,15 +554,15 @@ window.GDD = {
       { id: "wreck",    family: "loot",     kinds: ["fresh", "old"],                       size: [2, 20],    budget: "wreck", note: "cut from any ship model" },
       { id: "salvage",  family: "loot",     kinds: ["crate"],                              size: [0.3, 0.5], budget: "small" },
       { id: "drop",     family: "loot",     kinds: ["teeth", "silk", "gel", "glyphs"],     size: [0.3, 0.5], budget: "small" },
-      { id: "station",  family: "stations", kinds: ["wheel", "disc", "rings", "piers"],    size: [70, 80],   budget: "station" },
-      { id: "base",     family: "stations", kinds: ["sunlighter"],                         size: [90, 110],  budget: "station" },
+      { id: "station",  family: "stations", kinds: ["wheel", "disc", "rings", "piers"],    size: [140, 160], budget: "station" },
+      { id: "base",     family: "stations", kinds: ["sunlighter"],                         size: [190, 210], budget: "station" },
       { id: "sun",      family: "space",    kinds: ["star"],                               size: [8, 12],    budget: "planet", note: "background, not to scale" },
       { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },
       { id: "ringed",   family: "space",    kinds: ["gas"],                                size: [8, 16],    budget: "ringed" },
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
-      { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [70, 80],   budget: "station" },
+      { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
     ],
   },
 

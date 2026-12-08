@@ -25,9 +25,9 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 | Rock | 2 / 3 / 4 (richness x1 / x1.5 / x2) | 15–29 | 40–80 px |
 | Human ships | 3 (Nano) to 14 (Max) | 22–105 | 60–290 px |
 | Alien scout / worker / warship / carrier / boss | 4 / 7 / 12 / 16 / 22 | 30–160 | |
-| Station (every maker) | 78 | 570 | 1568 px, most of the screen |
+| Station (every maker) | 150 | 1090 | about 3000 px: you fly across it |
 | Black hole (its disc) | 30 | 220 | |
-| Sunlighter base | 100 | 730 | more than a screen |
+| Sunlighter base | 200 | 1450 | two screens: bigger than any station |
 | Planets, suns | not to scale | | background layer (`spaceView.layers`), 2–10% of the screen |
 
 ## Shared rules for every model
@@ -66,7 +66,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Human stations
 **What for:** the harbour: safety, trade, repair, respawn. From above it must read as "land here" before it reads as anything else.
-- 78 cells across (1568 px). Ships fly over it, so it lies under the play plane: its top at z = −1.5, under the keels.
+- 150 cells across, more than a screen: you fly across it to the dock. Ships fly over it, so it lies under the play plane: its top at z = −1.5, under the keels.
 - Every look has a **dock**: a big flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights and painted lines, anchor `dock` in its middle. Around it: control tower, hab blocks with window dashes, cranes, container stacks, tanks, radiators, solar wings, comm masts.
 - Concrete grey (`station_*`), rust trim, dark runways. Built from one set of station parts, so the four looks share them:
   - **Wheel:** a ring of hab blocks on four truss spokes round a hub; the dock is the hub.
@@ -88,14 +88,14 @@ Sizes: scout 4, worker 7, warship 12, carrier 16, boss 22 cells long.
 - **Wenna** (grown, Ember Reach): *threads and webs spun between rocks.* Small rocks bound by thin threads, flat web membranes stretched between them, glowing knots where threads meet. Scout: one rock under a kite of web. Worker: two rocks with a net hanging between them. Warship: three rocks and web sails. Carrier: a web wheel between five rocks with egg sacs (its scouts). Boss: a web cathedral round a big rock.
 - **Oolm** (grown, Shroud): *soft jellies that pulse and split.* Faceted hexagonal bells with a skirt and trailing strips; a dim accent core inside (they hunt what shines, so they barely shine). Scout: one small bell. Worker: a bell with a long net of strips. Warship: three bells fused. Carrier: a big bell with buds on its skirt. Boss: a colony of many bells.
 - **Tesk** (built, Shroud): *squares inside squares, turned on a corner.* Diamonds (squares at 45°) stepped up like a pyramid, perfectly symmetric, a grid of small square accent windows. Scout: one diamond, two steps. Worker: a diamond with cargo cubes at its corners. Warship: a diamond with a gun diamond at each corner. Carrier: a 3 × 3 lattice of diamonds. Boss: a five-step diamond inside a ring of diamonds.
-- **Their stations** (78 cells): the shape rule at station size with a dock in the middle: a Krett spire field, a Wenna web between asteroids, an Oolm bell colony, a Tesk stepped market.
+- **Their stations** (150 cells): the shape rule at station size with a dock in the middle: a Krett spire field, a Wenna web between asteroids, an Oolm bell colony, a Tesk stepped market.
 
 ## The Hush
 *Other ships stuck together.* Life in dark matter that wears what it caught: chunks of human and alien hulls (the wreck chunks, reused) fused by dark violet growth (`hush_body`), thin pink glow where the pieces join (`hush_glow`). No engines, no windows of its own; old lit windows in a chunk stay dark. Built from a seed and whatever ships exist, so it changes as the fleet grows.
 Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunks round a growth sac. Warship: four chunks, claws to the front. Carrier: a growth shell with drones stuck on it. The Hive (boss, like a Max): a ball of a dozen chunks round a growth core with a glowing mouth.
 
 ## The Sunlighter base
-*A system too perfect to be natural.* The only model with perfect geometry: nested hexagonal rings and long flat monolith slabs, all aligned, floating apart with exact gaps, a spire in the middle. Pale weathered stone (`sunlighter_*`), older than any ship; one cold white line of light (`sunlighter_glow`) runs through it. 100 cells: more than a screen, you fly across it. No windows, no doors, nothing at human size: they were never your size.
+*A system too perfect to be natural.* The only model with perfect geometry: nested hexagonal rings and long flat monolith slabs, all aligned, floating apart with exact gaps, a dark well in a dais in the middle. Pale weathered stone (`sl_stone*`), older than any ship; one cold white line of light (`sl_glow`) runs through it. 200 cells: two screens, you fly across it. No windows, no doors, nothing at human size: they were never your size.
 
 ## Files
 | File (`blender/`) | Builds |

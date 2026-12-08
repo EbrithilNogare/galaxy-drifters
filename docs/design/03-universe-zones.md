@@ -63,6 +63,6 @@ Idle/Patrol → (sees player AND hostile) → Alert → Attack → (player very 
 ## Stations
 - At most one per star system, at a planet, named after it. The last station you docked at is your respawn point.
 - Built by whoever owns the system and shaped like their ships. Human stations are round and white, four looks (`stations.looks`).
-- 1568 px across (10 times the longest ship). Every ship fits into every dock. Ships fly over a station, they never bump into it.
+- 150 grid cells across (1.1 km, about 3000 px: 10 times the longest ship, more than a screen). Every ship fits into every dock. Ships fly over a station, they never bump into it.
 - Every station has a **safe zone**, even an alien one: nobody attacks you there. You can dock at every station: sell, buy, save, respawn.
 - Docking: fly over the station → its buttons appear.

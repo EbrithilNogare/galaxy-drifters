@@ -18,10 +18,26 @@ def diamond(r, cx=0, cy=0, k=1.0):
 def chevron(w, L, notch=.35):
     return [(0, L / 2), (-w / 2, -L / 2), (0, -L / 2 + L * notch), (w / 2, -L / 2)]
 
+def shard(b, x, y, z, angle, length, r=.08):
+    """A small crystal splinter from (x, y, z), pointing along angle (0 = backward) and a little up."""
+    c, s = math.sin(angle), -math.cos(angle)
+    b.lathe((x, y, z), (x + c * length, y + s * length, z + length * .35), [(0, r), (1, 0)], 3, 'krett_3', phase=math.pi / 2)
+
 def k_core(b, w, L, z0, z1, y=0.0):
+    """An arrowhead hull: stepped crystal facets on top, splinters along its edges, one glowing seam down the spine."""
     with b.at((0, y, 0)):
         b.prism(chevron(w, L), z0, z1, 'krett_1', top='krett_2', inset=min(w, L) * .08)
-        b.box(0, L * .05, z1 - .02, .14, L * .55, .06, 'krett_glow')        # the seam down the spine
+        for k, m in ((1, 'krett_3'), (2, 'krett_2')):                     # facets: smaller arrowheads stacked forward
+            f = 1 - .28 * k
+            with b.at((0, L * .1 * k, z1 + (k - 1) * .1)):
+                b.prism(chevron(w * f, L * f, .4), 0, .1, 'krett_1', top=m, inset=.04)
+        b.box(0, L * .12, z1 + .17, .12, L * .4, .06, 'krett_glow')        # the seam down the spine
+        n = max(2, int(L / 1.2))
+        for i in range(1, n):                                            # splinters along both leading edges, swept back
+            t = i / n
+            for sx in (-1, 1):
+                shard(b, sx * w / 2 * t * .96, L / 2 - L * t, (z0 + z1) / 2, sx * .9, min(.9, w * .15), .07 + .02 * (w > 6))
+        for sx in (-1, 1): shard(b, sx * w / 2 * .9, -L / 2 + .1, z1 * .5, sx * .3, min(1.4, L * .2), .12)
 
 def k_blade(b, x, y, angle, length, width, z=0.1, h=.5):
     """A pale crystal blade from (x, y) swept along angle (0 = backward); a glowing seam at its root."""
@@ -29,6 +45,11 @@ def k_blade(b, x, y, angle, length, width, z=0.1, h=.5):
     tx, ty = x + s * length, y - c * length
     nx, ny = c * width / 2, s * width / 2
     blade(b, [(tx + nx * .1, ty + ny * .1), (tx - nx * .1, ty - ny * .1), (x - nx, y - ny), (x + nx, y + ny)], z - .1, z, z + h, 'krett_2', 'krett_3')
+    sx = 1 if s >= 0 else -1                                             # a splinter grows beside every blade
+    l2, w2 = length * .55, width * .45
+    x2, y2 = x + c * width * .35 * sx, y + s * width * .35 * sx
+    t2x, t2y = x2 + math.sin(angle + .25 * sx) * l2, y2 - math.cos(angle + .25 * sx) * l2
+    blade(b, [(t2x, t2y), (t2x, t2y), (x2 - nx * .45, y2 - ny * .45), (x2 + nx * .45, y2 + ny * .45)], z - .05, z, z + h * .7, 'krett_2', 'krett_3')
 
 def krett(role):
     L = ROLES[role]
@@ -73,6 +94,10 @@ def krett(role):
     return f
 
 def krett_station(b):
+    with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
+        _krett_station(b)
+
+def _krett_station(b):
     """A field of crystal spires round a flat landing chevron."""
     b.prism(hexagon(14, phase=math.pi / 6), -3, -1.5, 'krett_1', top='krett_2')
     b.anchor('dock', (0, 0, -1.5))
@@ -89,16 +114,39 @@ def krett_station(b):
 WENNA = ('wenna_2', 'wenna_1', 'wenna_3')
 
 def w_rock(b, x, y, r, seed):
+    """A nest rock wrapped in two bands of silk, a tuft of web on its top."""
     lump(b, (x, y, 0), r, (1, .9, .7), seed, mats=WENNA)
+    rnd = random.Random(seed)
+    for k in range(2):
+        a = rnd.uniform(0, math.pi)
+        with b.at((x, y, 0), rz=a, rx=rnd.uniform(-.5, .5)):
+            o = [(r * 1.02 * math.cos(j * math.pi / 4), r * .92 * math.sin(j * math.pi / 4)) for j in range(8)]
+            i_ = [(px * .93, py * .93) for px, py in o]
+            b.ring(o, i_, -.06 * r, .06 * r, 'wenna_3')
+    t = [(x + r * .1, y + r * .3), (x - r * .3, y + r * .85), (x + r * .45, y + r * .8)]
+    web(b, t, r * .5, 'wenna_1', fine=False)
 
 def thread(b, p0, p1, r=.05):
+    """A silk thread; long ones carry beads of dew."""
     b.cyl(p0, p1, r, r, 3, 'wenna_3')
+    L = math.dist(p0, p1)
+    for k in range(1, int(L / 1.6)):
+        t = k / int(L / 1.6)
+        p = [p0[i] + (p1[i] - p0[i]) * t for i in range(3)]
+        b.prism(hexagon(r * 1.8, p[0], p[1]), p[2] - r * 1.2, p[2] + r * 1.2, 'wenna_3')
 
-def web(b, pts, z=0.0, m='wenna_2'):
-    """A flat membrane stretched between points (a fan from the first)."""
+def web(b, pts, z=0.0, m='wenna_2', fine=True):
+    """A flat membrane stretched between points (a fan from the first); fine: spider threads across it."""
     v = [b.vert((x, y, z)) for x, y in pts]
     for i in range(1, len(v) - 1):
         b.face((v[0], v[i], v[i + 1]), m)
+    if not fine: return
+    (x0, y0) = pts[0]
+    for i in range(1, len(pts) - 1):
+        (x1, y1), (x2, y2) = pts[i], pts[i + 1]
+        b.cyl((x0, y0, z + .02), ((x1 + x2) / 2, (y1 + y2) / 2, z + .02), .025, .025, 3, 'wenna_3')
+        for t in (.45, .75):
+            b.cyl((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + .02), (x0 + (x2 - x0) * t, y0 + (y2 - y0) * t, z + .02), .02, .02, 3, 'wenna_3')
 
 def knot(b, x, y, z=0.0, r=.18):
     b.prism(hexagon(r, x, y), z - .1, z + .1, 'wenna_glow')
@@ -167,6 +215,10 @@ def wenna(role):
     return f
 
 def wenna_station(b):
+    with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
+        _wenna_station(b)
+
+def _wenna_station(b):
     """A web between big rocks, with a woven landing floor in the middle."""
     R = 30
     pts = [(R * math.sin(k * math.pi / 4), R * math.cos(k * math.pi / 4)) for k in range(8)]
@@ -187,6 +239,18 @@ def bell(b, x, y, r, z=0.0, segs=6):
     b.lathe((x, y, z - r * .35), (x, y, z + r * .75), [(0, r * 1.08), (.15, r), (.5, r * .8), (.8, r * .45), (1, 0)], segs,
             ['oolm_1', 'oolm_2', 'oolm_3', 'oolm_3'], phase=math.pi / 6)
     b.prism(hexagon(r * .09, x, y), z + r * .66, z + r * .77, 'oolm_glow')
+    for k in range(segs):                       # pale spots round the dome, a frill of flaps under the skirt
+        a = k * 2 * math.pi / segs + math.pi / segs + math.pi / 6
+        c, s = math.cos(a), math.sin(a)
+        rr, zz = r * .83, z - r * .35 + .45 * r * 1.1
+        u = (-s * r * .12, c * r * .12)
+        b.decal([(x + c * rr + u[0], y + s * rr + u[1], zz - r * .08), (x + c * rr * .9 + u[0] * .6, y + s * rr * .9 + u[1] * .6, zz + r * .12),
+                 (x + c * rr * .9 - u[0] * .6, y + s * rr * .9 - u[1] * .6, zz + r * .12), (x + c * rr - u[0], y + s * rr - u[1], zz - r * .08)][::-1], 'oolm_1', (c, s, .6))
+        a2 = a - math.pi / segs
+        c2, s2 = math.cos(a2), math.sin(a2)
+        p0 = (x + c2 * r * 1.08, y + s2 * r * 1.08, z - r * .35)
+        b.face([b.vert(p0), b.vert((x + math.cos(a2 + .25) * r * 1.0, y + math.sin(a2 + .25) * r * 1.0, z - r * .35)),
+                b.vert((x + c2 * r * 1.22, y + s2 * r * 1.22, z - r * .5))], 'oolm_2')
 
 def strip(b, x, y, length, w=.3, z=-.2, sway=.35, seed=1, n=4):
     """A trailing strip behind (-Y), zig-zagging a little."""
@@ -194,6 +258,8 @@ def strip(b, x, y, length, w=.3, z=-.2, sway=.35, seed=1, n=4):
     pts = [(x + (sway * (1 if k % 2 else -1) * k / n if k else 0), y - length * k / n) for k in range(n + 1)]
     v = [(b.vert((px - w / 2 * (1 - k / (n + 1)), py, z)), b.vert((px + w / 2 * (1 - k / (n + 1)), py, z))) for k, (px, py) in enumerate(pts)]
     for (a0, a1), (c0, c1) in zip(v, v[1:]): b.face((a0, a1, c1, c0), 'oolm_1')
+    for k, (px, py) in enumerate(pts[1:-1]):    # nodules along it
+        b.prism(hexagon(w * .32, px, py), z, z + w * .3, 'oolm_2')
 
 def oolm(role):
     L = ROLES[role]
@@ -231,6 +297,10 @@ def oolm(role):
     return f
 
 def oolm_station(b):
+    with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
+        _oolm_station(b)
+
+def _oolm_station(b):
     """A colony of great bells round a calm middle where you land."""
     b.prism(hexagon(10, phase=math.pi / 6), -3, -2.2, 'oolm_1', top='oolm_2')
     b.anchor('dock', (0, 0, -2.2))
@@ -247,6 +317,16 @@ def steps(b, cx, cy, r, n, h, z0=0.0, k=1.0, windows=True):
     for i in range(n):
         ri = r * (1 - i / (n + .5))
         b.prism(diamond(ri, cx, cy, k), z0 + i * h, z0 + (i + 1) * h, 'tesk_1', top=mats[min(i, 2) if i < n - 1 else 2])
+    for i in range(n - 1):                      # every terrace: an inlaid square and a pylon at each corner
+        r0, r1 = r * (1 - i / (n + .5)), r * (1 - (i + 1) / (n + .5))
+        rm, zt = (r0 + r1) / 2, z0 + (i + 1) * h
+        q = diamond(rm, cx, cy, k)
+        for (xa, ya), (xb, yb) in zip(q, q[1:] + q[:1]):
+            bar(b, xa, ya, xb, yb, zt, w=min(.06, (r0 - r1) * .12), h=.02, m='tesk_3')
+        pw = min(.22, (r0 - r1) * .25)
+        for px, py in q:
+            b.prism(diamond(pw, px, py), zt, zt + pw * 1.4, 'tesk_1', top='tesk_3')
+    b.prism(diamond(r * .12, cx, cy, k), z0 + n * h, z0 + n * h + .06, 'tesk_1', top='tesk_3')     # the glyph on top
     if windows and n > 1:
         rr = (r + r * (1 - 1 / (n + .5))) / 2
         for t in (-.5, -.25, 0, .25, .5):
@@ -298,6 +378,10 @@ def tesk(role):
     return f
 
 def tesk_station(b):
+    with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
+        _tesk_station(b)
+
+def _tesk_station(b):
     """A stepped market: a great diamond pyramid, flat on top where you land."""
     steps(b, 0, 0, 36, 6, .5, -4.5)
     b.anchor('dock', (0, 0, -1.5))
