@@ -4,7 +4,7 @@ import sys, os, math, importlib
 import bpy
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kit, ships, props, variants
+import kit, ships, props, variants, scifi
 args = sys.argv[sys.argv.index('--') + 1:]
 name, out = args[0], args[1]
 main, accent = (args[2], args[3]) if len(args) > 3 else ('#3f7fe0', '#d8433a')
@@ -19,7 +19,7 @@ def shade(c, k, to):
 kit.mat('paint_main', main); kit.mat('paint_main_dark', shade(main, .3, '#20242e'))
 kit.mat('paint_accent', accent); kit.mat('paint_accent_light', shade(accent, .45, '#eef1f4')); kit.mat('paint_accent_dark', shade(accent, .3, '#20242e'))
 
-obs = ships.build(name) if name in ships.DESIGNS or name.startswith('interior_') else props.build(name)
+obs = scifi.build(name) if name in scifi.DESIGNS else ships.build(name) if name in ships.DESIGNS or name.startswith('interior_') else props.build(name)
 obs = obs if isinstance(obs, list) else [obs]
 bpy.context.view_layer.update()
 pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
