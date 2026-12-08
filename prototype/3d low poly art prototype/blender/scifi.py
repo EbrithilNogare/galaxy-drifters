@@ -1,4 +1,6 @@
 # Sci-fi style test: the Max Transporter as a real-size ship, cargo inside, three looks. Low triangle count.
+# The top-down plan comes from the pixel art (design/ship-sprites.js, 'maxt'): cab nose, long body, two pods per side, 8 guns, 6 engines.
+# Pixel -> unit: the pods' outer edges are 106 px apart and must be 10 units (200 m), so 1 px = 0.0943 units = 1.9 m.
 # SCALE: 1 unit = 20 m (one grid cell). The ship is 10 units = 200 m wide (the short edge). A person is 0.09 units, so everything inside
 # is tiny (a window is 1.5 m); only the guns and thrusters are big, and the guns are small next to the ship.
 # Style: sharp faceted hulls lofted from cross sections, big flat plates with thin seams, no round caps, no bevels,
@@ -9,7 +11,7 @@
 import math, json
 import bpy
 import kit
-from kit import B, mirror_x, half_width
+from kit import B, mirror_x
 
 M_PER_UNIT = 20.0
 GRID_W, GRID_H = 5.0, 9.0          # inner grid in cells
@@ -78,13 +80,6 @@ class Hull:
                 ya = y0 + (y1 - y0) * i / n; yb = ya + (y1 - y0) / n * .68; ym = (ya + yb) / 2
                 s.b.box(sgn * (s.w(ym) - inset), ym, s.z(ym), .06, abs(yb - ya), .03, 'window' if i % 4 else 'window_cool')
 
-class Tiers:
-    """Stepped hull made of prisms: answers the same questions as Hull."""
-    def __init__(s, tiers): s.tiers = [(mirror_x(p), z0, z1) for p, z0, z1 in tiers]
-    def halfw(s, y, z):
-        return max([half_width(p, y) for p, z0, z1 in s.tiers if z0 <= z <= z1] or [0])
-    def z(s, y): return max([z1 for p, z0, z1 in s.tiers if half_width(p, y) >= GRID_W / 2])
-
 def fit_report(H, name):
     """Does the grid box (x +-2.5, y +-4.5, floors z .25 .. 1.75) fit inside the hull with a wall around it?"""
     worst, ceil = 99, 99
@@ -147,143 +142,176 @@ def mast(b, x, y, z, h):
     b.box(x, y, z, .05, .05, h, 'metal')
     b.box(x, y, z + h, .07, .07, .05, 'lamp_r')
 
-# ================================================================= A: Dagger. Long wedge, stepped tower aft, six hex thrusters.
-SECS_A = [
-    (10.2, ring8(.25, .4, .4, .2, .35, .5, .6, .8)),
-    (8.5, ring8(1.0, 1.9, 1.9, 1.0, .15, .5, .9, 1.5)),
-    (5.5, ring8(2.9, 3.8, 3.8, 2.4, 0, .6, 1.2, 2.0)),
-    (1.0, ring8(3.6, 5.0, 5.0, 3.5, 0, .7, 1.4, 2.2)),
-    (-5.5, ring8(3.7, 5.0, 5.0, 3.5, 0, .7, 1.4, 2.4)),
-    (-7.8, ring8(3.5, 4.7, 4.7, 3.3, 0, .7, 1.4, 2.4)),
-]
+# ---------------------------------------------------------------- the plan from the pixel art
+UNIT = 10.0 / 106       # units per pixel
+CY = 86                 # pixel row that sits at y = 0 (the middle of the grid)
+def X(dx): return dx * UNIT                 # pixels from the centre line
+def Y(py): return (CY - py) * UNIT          # pixel row (down) -> y (nose up)
+def R(pts): return [(X(dx), Y(py)) for dx, py in pts]
 
-def dagger(b):
-    H = Hull(b, SECS_A)
-    for y in (6.0, 2.0, -.8):
-        H.seam(y)
-    H.strip(0, 9.0, 3.8, .45, .1, 'paint_main_dark')
-    for sgn in (-1, 1):
-        H.strip(lambda y, s=sgn: s * (H.w(y) - .12), 8.0, -7.3, .05, .04, 'paint_accent')
-    H.top_lights(7.5, -2.0, 6, inset=.4)
-    # the loading hatch (the cargo is inside)
-    z = H.z(1.4)
-    b.box(0, 1.5, z - .02, 2.5, 2.8, .1, 'metal_dark')
-    hazard(b, 0, 1.5, z + .08, 2.2, 2.4)
-    # stepped tower aft
-    b.prism(mirror_x([(0, -2.5), (1.8, -2.5), (2.1, -3.0), (2.1, -6.6), (1.6, -7.2), (0, -7.2)]), 2.0, 3.1, 'paint_main_dark', top='paint_main', inset=.22)
-    b.prism(mirror_x([(0, -3.2), (1.2, -3.2), (1.4, -3.6), (1.4, -6.0), (1.0, -6.4), (0, -6.4)]), 3.1, 3.9, 'paint_main_dark', top='paint_main', inset=.15)
-    b.box(0, -3.9, 3.9, 4.8, 1.0, .4, 'paint_main_dark')
-    b.box(0, -3.42, 4.05, 4.4, .06, .17, 'window_cool')
-    band_x(b, -2.62, -1.6, 1.6, 2.6, 4)
-    band_x(b, -2.62, -1.6, 1.6, 2.85, 4)
-    for sgn in (-1, 1):
-        band_y(b, sgn * 2.13, -3.3, -6.3, 2.7, 3)
-        mast(b, sgn * .9, -5.6, 3.9, .9)
-    # flank walls: a window band and two bay doors
-    for sgn in (-1, 1):
-        x = sgn * 4.965
-        band_y(b, x, .7, -5.3, 1.05, 5)
-        for y in (-.6, -3.2):
-            b.box(x, y, .72, .06, 1.5, .48, 'metal_black')
-    # stern wall and six hex thrusters
-    b.prism(mirror_x([(0, -7.7), (4.7, -7.7), (4.7, -8.0), (0, -8.0)]), .15, 2.35, 'metal_dark')
-    for x in (.8, 2.2, 3.6):
-        for s in (-1, 1):
-            thruster(b, s * x, -8.0, 1.25, .62)
-    b.box(0, -7.85, 2.2, 8.6, .08, .06, 'paint_accent')
+# half width of the body from the nose (px): cab flares, then the shoulders step out, then the stern tapers
+BODY_PX = [(3, 14), (9, 24), (20, 30), (28, 30), (28.4, 34), (38, 34), (134, 32), (142, 28)]
+FRONT_POD = [(34, 5.5), (36, 7.5), (68, 7.5), (70, 5.5)]       # centre 44.5 px from the middle, y rows, half widths
+REAR_POD = [(82, 4.5), (88, 8.5), (130, 8.5), (138, 4.5)]
+POD_CX = 44.5
+GUN_ROWS = [46, 60, 102, 118]                                   # the 4 gun rows per side (px)
+GUN_DX = 45
+
+def body_secs(ring):
+    return [(Y(py), ring(X(hw), py)) for py, hw in BODY_PX]
+
+def hexring(wb, wm, wt, z0, zm, z1):
+    return [(-wb, z0), (wb, z0), (wm, zm), (wt, z1), (-wt, z1), (-wm, zm)]
+HEX_MATS = ['metal_dark', 'metal_mid', 'paint_main_dark', 'paint_main', 'paint_main_dark', 'metal_mid']
+
+class Pod:
+    """A pod hanging off the body: a lofted hexagonal tube along the pixel-art outline. z(y) = height of its top."""
+    def __init__(s, b, secs, z0, zt):
+        s.cx = X(POD_CX)
+        s.rows = [(Y(py), X(hw), (zt(py) if callable(zt) else zt)) for py, hw in secs]
+        rings = []
+        for y, hw, z1 in s.rows:
+            zm = z0 + (z1 - z0) * .45
+            rings.append((y, [(s.cx + x, z) for x, z in hexring(.75 * hw, hw, .7 * hw, z0, zm, z1)]))
+        loft(b, rings, HEX_MATS)
+    def z(s, y):
+        for (y0, _, z0), (y1, _, z1) in zip(s.rows, s.rows[1:]):
+            if y1 <= y <= y0: return z0 + (z1 - z0) * (y0 - y) / (y0 - y1)
+        return s.rows[0][2]
+
+def guns_on(front, rear):
     out = []
-    for x, y in ((1.15, 6.3), (2.1, 3.2), (2.7, -.6), (2.8, -5.2)):
+    for py in GUN_ROWS:
         for s in (-1, 1):
-            out.append((s * x, y, H.z(y)))
-    return H, out
+            y = Y(py)
+            out.append((s * X(GUN_DX), y, (front if py < 80 else rear).z(y)))
+    return out
 
-# ================================================================= B: Shard. Wide delta body to the grid, long nose spike, swept blade wings, boxy thruster bar.
-SECS_B = [
-    (11.0, ring8(.1, .2, .2, .1, .5, .6, .7, .9)),
-    (7.5, ring8(1.3, 1.9, 1.9, 1.1, .2, .7, 1.2, 1.7)),
-    (4.5, ring8(3.1, 3.4, 3.4, 2.6, 0, .7, 1.3, 2.1)),
-    (-4.5, ring8(3.3, 3.6, 3.6, 2.8, 0, .8, 1.4, 2.5)),
-    (-7.0, ring8(2.5, 2.9, 2.9, 2.3, 0, .8, 1.4, 2.4)),
-]
-
-def shard(b):
-    H = Hull(b, SECS_B)
-    for y in (6.0, 2.0, -2.0):
-        H.seam(y, inset=.2)
-    H.strip(0, 10.0, 5.0, .12, .06, 'paint_accent')
-    def wings():
-        b.prism([(3.0, 4.0), (5.0, -4.4), (5.0, -7.4), (2.4, -7.0)], .2, 1.3, 'paint_main_dark', top='paint_main', inset=.35)
-        b.prism([(3.3, 3.2), (4.95, -3.9), (4.85, -3.9), (3.2, 3.2)], 1.3, 1.34, 'paint_accent')            # rust leading-edge stripe
-        b.box(4.1, -5.6, 1.28, 1.2, 1.2, .04, 'metal_dark')
-        b.prism([(2.2, -4.2), (2.8, -7.0), (2.4, -7.2), (2.0, -5.0)], 2.2, 3.4, 'paint_main_dark', top='paint_main', inset=.12)   # tail fin
-        b.box(2.42, -6.0, 3.0, .04, 1.4, .06, 'window')
-    b.sym(wings)
-    # low bridge wedge with a window band
-    b.prism(mirror_x([(0, 3.6), (1.2, 2.6), (1.5, -.5), (0, -.5)]), 2.0, 2.8, 'paint_main_dark', top='paint_main', inset=.3)
-    band_x(b, 3.0, -.9, .9, 2.4, 4, cool=True)
-    for sgn in (-1, 1):
-        b.box(sgn * 1.0, 1.2, 2.8, .12, 3.0, .03, 'paint_accent')
-    H.top_lights(9.0, -6.5, 10, inset=.3)
-    H.strip(0, -1.0, -6.2, .08, .06, 'metal_black', lift=0)
-    # thruster bar: three boxy nozzles each side
-    b.prism(mirror_x([(0, -6.9), (2.6, -6.9), (2.6, -7.1), (0, -7.1)]), .3, 2.1, 'metal_dark')
-    for x in (.8, 2.0):
+def body_engines(b, z, r=.5, L=.7):
+    for dx in (7, 22):
         for s in (-1, 1):
-            bar_thruster(b, s * x, -7.0, 1.2, .95, 1.1)
+            thruster(b, s * X(dx), Y(142), z, r, L)
+
+def pod_engines(b, z, r=.45, L=.7):
     for s in (-1, 1):
-        bar_thruster(b, s * 3.7, -7.4, .9, .95, 1.0)
-    out = []
-    for x, y, z in ((1.0, 4.6, None), (1.6, .2, None), (4.0, -2.3, 1.3), (4.3, -5.2, 1.3)):
-        for s in (-1, 1):
-            out.append((s * x, y, H.z(y) if z is None else z))
-    return H, out
+        thruster(b, s * X(42), Y(138), z, r, L)
 
-# ================================================================= C: Citadel. Three stepped tiers (one per floor), broadside gun shelves, cargo door in the bow.
-TIERS = [
-    ([(0, 9.0), (3.0, 9.0), (5.0, 7.0), (5.0, -6.5), (4.2, -8.0), (0, -8.0)], 0, 1.3),
-    ([(0, 7.6), (2.2, 7.6), (3.1, 6.6), (3.1, -5.5), (2.6, -7.0), (0, -7.0)], 1.5, 2.45),
-    ([(0, 5.5), (1.5, 5.5), (2.0, 4.6), (2.0, -4.0), (1.6, -5.5), (0, -5.5)], 2.6, 3.35),
-]
+def hatch_rows(b, ztop, mat='paint_main'):
+    """Four rows of flush loading hatches where the pixel art stacks its cargo (the cargo is inside). Dark spine between them."""
+    b.box(0, Y(77), ztop - .02, X(8), (122 - 32) * UNIT, .05, 'metal_dark')
+    for k in range(6):
+        b.box(0, Y(40 + k * 16), ztop + .02, X(1.8), 3.5 * UNIT, .03, 'window')
+    for y0 in (34, 56, 78, 100):
+        yc = Y(y0 + 9.5)
+        b.box(0, yc, ztop - .02, X(62), 19 * UNIT, .04, 'metal_black')
+        for dx in (10.5, 24.5):
+            for s in (-1, 1):
+                b.box(s * X(dx), yc, ztop, X(10 if dx < 20 else 12), 17 * UNIT, .05, mat)
 
-def citadel(b):
-    t = Tiers(TIERS)
-    b.prism(mirror_x(TIERS[0][0]), 0, 1.6, 'metal_mid', top='paint_main_dark', bevel=.3, bev='paint_main_dark')
-    b.prism(mirror_x(TIERS[1][0]), 1.5, 2.7, 'metal_mid', top='paint_main', bevel=.25, bev='paint_main_dark')
-    b.prism(mirror_x(TIERS[2][0]), 2.6, 3.6, 'metal_mid', top='paint_main', bevel=.25, bev='paint_main_dark')
-    for y in (4.6, 2.6, .6, -1.0):
-        b.box(0, y, 3.58, 3.4, .035, .03, 'metal_black')
-    # tower aft on the top tier
-    b.prism(mirror_x([(0, -1.0), (1.3, -1.0), (1.5, -1.5), (1.5, -4.4), (1.1, -4.9), (0, -4.9)]), 3.5, 4.5, 'paint_main_dark', top='paint_main', bevel=.15, bev='paint_main_dark')
-    b.box(0, -2.2, 4.5, 3.6, 1.0, .4, 'paint_main_dark')
-    b.box(0, -1.68, 4.62, 3.4, .06, .16, 'window_cool')
-    band_x(b, -1.0, -1.1, 1.1, 3.85, 4)
+# ================================================================= A: Hauler. The pixel plan, stepped: raised bridge, flush hatches, low hanging pods.
+def hauler(b):
+    def ring(w, py):
+        zt = 1.5 if py < 10 else 2.0
+        return ring8(w - .35, w, w, w - .45, 0, .6, zt - .4, zt)
+    H = Hull(b, body_secs(ring))
+    # raised bridge on the cab, window band on its front
+    b.prism(mirror_x(R([(0, 6), (11, 6), (18, 11), (18, 20), (14, 24), (0, 24)])), 1.5, 2.8, 'paint_main_dark', top='paint_main', inset=.15)
+    b.prism(mirror_x(R([(0, 9), (10, 9), (15, 13), (15, 17), (0, 17)])), 2.78, 2.84, 'window_cool')
+    band_x(b, Y(6) - .05, -X(9), X(9), 2.0, 4, sz=.08)
+    for s in (-1, 1):
+        b.box(s * X(26), Y(26), 1.9, .05, .5, .06, 'lamp_y')
+    hatch_rows(b, 2.0)
     for sgn in (-1, 1):
-        band_y(b, sgn * 1.5, -1.7, -4.2, 3.85, 3)
-        mast(b, sgn * .7, -4.2, 4.5, .9)
-        # window bands on every tier wall, bay doors on the lowest
-        band_y(b, sgn * 4.965, 6.2, -5.6, .95, 6)
-        band_y(b, sgn * 3.08, 5.8, -4.8, 1.95, 5)
-        band_y(b, sgn * 1.98, 4.2, -3.6, 3.0, 4)
-        for y in (3.5, .1, -3.3):
-            b.box(sgn * 4.965, y, .15, .06, 1.6, .55, 'metal_black')
-        b.box(sgn * 2.0, 0, 3.58, .04, 9.4, .03, 'paint_accent')
-        b.box(sgn * 3.1, 0, 2.65, .04, 12.0, .03, 'paint_accent')
-    # big cargo door in the bow
-    b.box(0, 8.2, 1.58, 4.4, 1.1, .06, 'metal_dark')
-    hazard(b, 0, 8.2, 1.64, 4.0, .8)
-    b.box(0, 8.2, 1.7, 2.8, .45, .03, 'metal_black')
-    # stern wall and thrusters: a big central pair and four smaller ones
-    b.prism(mirror_x([(0, -7.9), (4.2, -7.9), (4.2, -8.2), (0, -8.2)]), .05, 1.55, 'metal_dark')
-    for x, r in ((1.0, .72), (2.45, .46), (3.55, .46)):
-        for s_ in (-1, 1):
-            thruster(b, s_ * x, -8.2, .8, r)
-    out = []
-    for y in (5.2, 1.8, -1.6, -5.0):
-        for s_ in (-1, 1):
-            out.append((s_ * 3.85, y, 1.6))
-    return t, out
+        H.strip(lambda y, s=sgn: s * (H.w(y) - .1), Y(34), Y(124), .05, .04, 'paint_accent')
+    # rear service panel and flank bay door in the gap between the pods
+    b.prism(mirror_x(R([(0, 122), (22, 122), (28, 128), (28, 138), (22, 142), (0, 142)])), 1.98, 2.06, 'paint_main_dark')
+    for s in (-1, 1):
+        b.box(s * (X(34) - .02), Y(76), .65, .06, 10 * UNIT, .5, 'metal_black')
+        b.box(s * (X(34) - .02), Y(76), 1.15, .07, 10 * UNIT, .04, 'hazard')
+        band_y(b, s * (X(34) - .02), Y(36), Y(70), 1.0, 3)
+        band_y(b, s * (X(34) - .02), Y(84), Y(126), 1.0, 4)
+    # pods and struts
+    fp, rp = [None], [None]
+    def pods():
+        fp[0] = Pod(b, FRONT_POD, .35, 1.3)
+        rp[0] = Pod(b, REAR_POD, .35, 1.2)
+        for py in (52, 104, 124):
+            b.box(X(36.2), Y(py), .7, X(4), 5 * UNIT, .4, 'metal_dark')
+        b.box(X(POD_CX), Y(110), 1.19, X(1.6), 52 * UNIT, .04, 'paint_accent')
+    b.sym(pods)
+    body_engines(b, 1.0); pod_engines(b, .75)
+    return H, guns_on(fp[0], rp[0])
 
-DESIGNS = {'max_dagger': dagger, 'max_shard': shard, 'max_citadel': citadel}
+# ================================================================= B: Wedge. Low prow, the top climbs to a tall stern; pods climb with it.
+def wedge(b):
+    def ring(w, py):
+        # low prow, then the top climbs from 1.95 (over the grid) to 2.9 at the stern
+        zt = 1.3 if py < 20 else 1.3 + (py - 20) / 18 * .65 if py < 38 else 1.95 + (py - 38) / 104 * .95
+        return ring8(w - .3, w, w, w - .5, 0, .6, max(.8, zt - .45), zt)
+    H = Hull(b, body_secs(ring))
+    # pointed bridge wedge rising out of the slope
+    b.prism(mirror_x(R([(0, 7), (9, 14), (16, 24), (16, 34), (0, 34)])), 1.5, 2.35, 'paint_main_dark', top='paint_main', inset=.3)
+    b.box(0, Y(14), 1.95, X(14), .05, .22, 'window_cool')
+    for s in (-1, 1):
+        H.strip(lambda y, s=s: s * (H.w(y) - .15), Y(40), Y(130), .05, .04, 'paint_accent')
+    H.strip(0, Y(40), Y(128), X(4), .12, 'paint_main_dark')
+    for k in range(5):
+        H.strip(0, Y(47 + k * 18), Y(50 + k * 18), X(1.8), .15, 'window')
+    for y0 in (46, 72, 98):
+        for s in (-1, 1):
+            H.strip(s * X(16), Y(y0), Y(y0 + 18), X(9), .07, 'metal_dark', lift=0)
+    H.top_lights(Y(36), Y(126), 8, inset=.25)
+    # tall stern shroud with two vents
+    b.prism(mirror_x(R([(0, 118), (24, 118), (30, 126), (30, 140), (22, 142), (0, 142)])), 2.4, 3.1, 'paint_main_dark', top='paint_main', inset=.2)
+    for s in (-1, 1):
+        b.box(s * X(14), Y(130), 3.08, X(14), 14 * UNIT, .04, 'metal_black')
+        b.box(s * (X(34) - .02), Y(104), 1.2, .06, 24 * UNIT, .4, 'metal_black')
+    fp, rp = [None], [None]
+    def pods():
+        fp[0] = Pod(b, FRONT_POD, .3, lambda py: .9 + (py - 34) / 36 * .6)
+        rp[0] = Pod(b, REAR_POD, .3, lambda py: 1.3 + (py - 82) / 56 * .9)
+        for py in (52, 104, 124):
+            b.box(X(36.2), Y(py), .6, X(4), 5 * UNIT, .5, 'metal_dark')
+        b.box(X(POD_CX), Y(110), 2.0, X(1.6), 52 * UNIT, .04, 'paint_accent')
+    b.sym(pods)
+    body_engines(b, 1.1, r=.55); pod_engines(b, .85)
+    return H, guns_on(fp[0], rp[0])
+
+# ================================================================= C: Spine. Low hull with a tall dorsal keel and ribs, forward prow, pods on pylons.
+def spine(b):
+    def ring(w, py):
+        zt = 1.5 if py < 10 else 2.0
+        return ring8(w - .45, w, w - .15, w - .55, 0, .5, zt - .3, zt)
+    H = Hull(b, body_secs(ring))
+    # tall prow: a forward-leaning bridge, notched in the middle
+    b.prism(mirror_x(R([(0, 14), (12, 6), (22, 12), (22, 30), (0, 30)])), 1.4, 3.2, 'paint_main_dark', top='paint_main', inset=.35)
+    b.box(0, Y(10), 2.35, X(16), .05, .3, 'window_cool')
+    for s in (-1, 1):
+        b.box(s * X(21), Y(24), 2.4, .05, .8, .08, 'window')
+    # dorsal keel with ribs
+    b.prism(mirror_x(R([(0, 34), (5, 34), (6, 40), (6, 116), (4, 124), (0, 124)])), 1.85, 2.9, 'paint_main_dark', top='paint_main', inset=.1)
+    for k in range(7):
+        b.box(0, Y(44 + k * 12), 2.89, X(1.8), 3 * UNIT, .04, 'window')
+    for y0 in (34, 56, 78, 100):
+        for s in (-1, 1):
+            b.prism([(s * X(6), Y(y0 + 9)), (s * X(31), Y(y0 + 9)), (s * X(31), Y(y0 + 12)), (s * X(6), Y(y0 + 12))], 1.8, 2.3, 'paint_accent_dark', inset=.04)
+            b.box(s * X(19), Y(y0 + 4), 1.88, X(24), 8 * UNIT, .04, 'metal_black')
+    for s in (-1, 1):
+        H.strip(lambda y, s=s: s * (H.w(y) - .1), Y(34), Y(124), .05, .04, 'paint_accent')
+        b.box(s * (X(34) - .02), Y(76), .55, .06, 10 * UNIT, .5, 'metal_black')
+    b.prism(mirror_x(R([(0, 126), (26, 126), (30, 130), (30, 140), (22, 142), (0, 142)])), 1.88, 2.3, 'paint_main_dark', top='paint_main', inset=.15)
+    fp, rp = [None], [None]
+    def pods():
+        fp[0] = Pod(b, FRONT_POD, 1.0, 1.9)
+        rp[0] = Pod(b, REAR_POD, 1.0, 1.9)
+        for py in (40, 64, 90, 112, 132):                     # pylons joining the pods to the hull
+            b.box(X(35.6), Y(py), .9, X(5.5), 5 * UNIT, .8, 'metal_dark')
+        b.box(X(POD_CX), Y(110), 1.88, X(2), 54 * UNIT, .04, 'paint_accent')
+    b.sym(pods)
+    body_engines(b, 1.0); pod_engines(b, 1.3)
+    return H, guns_on(fp[0], rp[0])
+
+DESIGNS = {'max_hauler': hauler, 'max_wedge': wedge, 'max_spine': spine}
 
 def tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
