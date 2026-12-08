@@ -493,7 +493,7 @@ window.GDD = {
   // material: [colour, glow, metal, roughness]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
   art: {
     materials: {
-      paint:  { note: "Three paint channels a look can recolour: base (the dark hull), 1 (big panels), 2 (small accents). _dark = sides and undersides, worked out in the game (30% toward #20242e). paint_main/accent: the old models until they are rebuilt",
+      paint:  { note: "Three paint channels: base (the dark hull, never changes), 1 (big panels = a look's colour), 2 (small accents = a look's accent). _dark = sides and undersides, worked out in the game (30% toward #20242e). paint_main/accent: the old models until they are rebuilt",
         paint_base: ["#383c43"], paint_base_dark: ["#272a30"], paint_1: ["#4a4f57"], paint_1_dark: ["#343840"], paint_2: ["#b0602c"], paint_2_dark: ["#7e4422"],
         paint_main: ["#4a4f57"], paint_main_dark: ["#363a41"], paint_accent: ["#b0602c"], paint_accent_light: ["#c98a5c"], paint_accent_dark: ["#7e4422"] },
       metal:  { note: "Gunmetal: the frame, plates, pipes and vents of everything",
@@ -522,12 +522,14 @@ window.GDD = {
     // Most triangles one model may have (measured on the prototype, rounded up).
     budget: [
       { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
-      { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2000, note: "new style: the whole ship with every gun and thruster" },
-      { what: "One floor inside a ship", tris: 6000 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
+      { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
+      { what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
+      { what: "One floor inside a ship (seen zoomed in on the fit screen, one at a time)", tris: 8000 }, { what: "The lab (same on every ship)", tris: 1500 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
       { what: "Rock with ore", tris: 900 }, { what: "Plain rock, bolt, salvage", tris: 100 }, { what: "Wreck, Hush drone", tris: 500 }, { what: "Hush boss, ringed planet", tris: 2000 }, { what: "Planet, sun, moon", tris: 400 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
-    scale: { person: 1.8, floor: 5, door: 2.4, window: 1.2, wall: 1, shipWidth: { maxf: 100, maxt: 200 } },
+    // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].
+    scale: { cell: 7.27, person: 1.8, floor: 5, door: 2.4, window: 1.2, wall: 1, lab: [16, 9] },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
   },
 

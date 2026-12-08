@@ -22,14 +22,14 @@ Space is near black, so the shapes read by their lit tops and their few lights. 
 Every ship class is built the same way. The code is `blender/shipkit.py`; a class only adds its heights and shape (`blender/fleet.py`).
 
 1. **The plan comes from the pixel art.** `blender/plan.js <ship>` reads the class's top-down plan from `design/ship-interiors.js` (body, pods, fins, struts, grid, engine slots) in grid cells. The model never moves an edge of it: seen from above, the model is the plan. To change a ship's outline, change the plan there and both the pixel picture and the model follow.
-2. **Real size.** 1 Blender unit = 1 grid cell. A cell's size in metres = the ship's width (`art.scale.shipWidth`) ÷ the plan's width. Inside, everything is at human size: `art.scale` gives the person, the floor height (deck to deck), doors, windows and walls in metres.
+2. **Real size.** 1 Blender unit = 1 grid cell, and a cell is the same size in every ship (`art.scale.cell`, 7.27 m): a module is the same machine everywhere, so a ship's size comes from its plan (the Max Fighter and the Max Transporter are both 13.75 cells, 100 m, wide). Inside, everything is at human size: `art.scale` gives the person, the floor height (deck to deck), doors, windows and walls in metres.
 3. **Height comes from the floors.** The grid is a box: the grid's cells across, one floor height per floor, deck 0 at z = 0. The hull must hold it with at least one wall all round; the build checks it (`FIT ... OK`). Then shape the height freely around it.
-4. **Shape, not boxes.** Loft the hull through cross sections at the plan's corners: a narrow keel, the widest chine at deck 0 (that is the plan's outline), walls up to a sloped roof. Then make the height change along the ship: a low nose, a raised spine or bridge, roof plates that step, pods lower than the body, fins as swept blades. Every raised part has a job (bridge, sensors, radiators, armour).
+4. **Shape, not boxes.** Loft the hull through cross sections at the plan's corners: a narrow keel, the widest chine at deck 0 (that is the plan's outline), then a ledge and a narrower upper hull for the upper floors, which can pinch in and step out along the ship. Make the height change along the ship: a low nose, a spine, roof plates that step, a raised engine house, pods lower than the body, fins as swept blades. Every raised part has a job (sensors, radiators, armour, engines).
 5. **Slots, not parts.** The hull only carries mounts; guns and thrusters are their own models, placed by the game on anchors:
-   - laser slot: anchor `laser_<n>` on a roof, with a flat dark hexagon under it. With no gun bought, the hexagon is all you see;
+   - laser slot: anchor `laser_<n>` on a raised hexagonal mount (about 1.8 m), so the gun turns 360°: its barrels sweep over the roof, the fins and the detail, and never through another gun. The build checks it (`SWING ... OK`). With no gun bought, the mount shows a dark top;
    - engine slot: anchor `engine_<n>` on the stern, one behind each engine slot tile of the plan, in the middle of that tile's floor, with a dark hexagonal socket. With no thruster bought, there is no nozzle and no fire;
    - the numbering goes front to back, left to right (the kit sorts it), the same order as the slots in the fit screen.
-6. **Paint.** Every face takes one material. A paint (a look) recolours three channels; the game works out the `_dark` shade (sides and undersides) from each colour:
+6. **Paint.** Every face takes one material. The base channel is the dark hull of every ship and never changes; a paint (a look, `gdd-data.js` → `looks`: colour + accent) recolours channels 1 and 2. The game works out the `_dark` shade (sides and undersides) from each colour:
 
    | Channel | Where | Share of the top view |
    |---|---|---|
@@ -39,14 +39,18 @@ Every ship class is built the same way. The code is `blender/shipkit.py`; a clas
    | fixed | Gunmetal frame, keel, struts, sockets; glass, windows, lamps | the rest |
 
    The build prints the shares (`PAINT`), so a new ship can be compared with the others.
-7. **Human scale.** Show size with a few lit window bands (one per floor, 1.2 m tall, 1.2 m above the deck), airlock doors at 2.4 m, a lamp or two. They are flat decal faces, two triangles each. Nothing else smaller than a few metres: at the game camera it would be noise.
-8. **Inside: one model per floor.** The same plan cut at that floor: the deck, walls cut at 3 m, the grid as plates exactly on the cells in a metal well, the engine slot tiles behind it with a blue arrow, and rooms around the grid at human size (consoles, lockers, bunks, tanks). The check render puts 1.8 m people in it; the game does not.
-9. **Check it** (the build prints every line):
+7. **The top first.** The camera sees the roof, so detail goes there, not on the sides or the bottom: windows as skylights on the upper slopes, airlocks on the ledges, lamps on the roof. They are flat decal faces, two triangles each. Sides and keel stay plain.
+8. **Human scale.** Show size with lit window dashes (1.2 m tall), airlock hatches for 2.4 m doors, a lamp or two.
+9. **Detail layer: the player's ship only.** Industrial noise on everything seen from above (vents, hatches, pipe runs, tanks, radiators, equipment boxes, masts, 2–3 m each) is its own model, `<ship>_detail`, which the game draws only on the player's ship; other ships use the plain hull. Its budget is separate (`art.budget`). It stays under the gun barrels and off the mounts.
+10. **Inside: one model per floor.** The same plan cut at that floor (an upper floor follows the narrower upper hull): the deck, walls cut at 3 m with ribs and pipe runs, the grid as plates exactly on the cells in a metal well, the engine slot tiles behind it with a blue arrow, and full rooms around the grid at human size: crew quarters, mess, consoles, stairs between the floors, machinery, magazines with an ammunition hoist under every gun. The player only sees them zoomed in on the fit screen, so they carry the detail. The check render puts 1.8 m people in it; the game does not.
+11. **The lab.** Every ship has the same lab (`10-lab.md`): a room of `art.scale.lab` (16 × 9 m, wider than long) placed where it makes sense on the ship, in the Max Fighter the nose of deck 1, which therefore has no window. The floor model gives the room and a `lab` anchor; the lab itself is one shared model (now a plain stand-in from the pixel art: gas tanks, crafter, research desk, cell store).
+12. **Check it** (the build prints every line):
    - `PLAN`: the model's width = the plan's width;
    - `FIT OK`: the grid box and all floors are inside with a wall;
+   - `SWING OK`: every gun turns 360°;
    - `PAINT`: the channel shares;
-   - `TRIS`: hull + every gun + every thruster against `art.budget`.
-   Render the check sheet: the pixel plan next to the game camera view with a scale bar, a 3/4 view in three paints, the stern with and without thrusters, every floor with people.
+   - `TRIS`: hull + every gun + every thruster, and the detail layer, against `art.budget`.
+   Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters, every floor with people and close-ups.
 
 ## Camera and light
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, no zoom (`art.camera`).
@@ -59,7 +63,7 @@ Blender builds every model from Python (the kit in the prototype); the AI models
 
 | Blender (by code) | Game code |
 |---|---|
-| The 11 ships from outside, every floor inside | Paint colours (three channels and their dark shades), level lamps on modules, vein colour per mineral |
+| The 11 ships from outside, every floor inside | Paint colours (channels 1 and 2 and their dark shades), the detail layer on the player's ship only, level lamps on modules, vein colour per mineral |
 | Modules, guns, thrusters, bolts | Engine fire that grows with thrust, guns turning, shield hits, breaking apart |
 | Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
 | The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
