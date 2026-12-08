@@ -493,7 +493,8 @@ window.GDD = {
   // material: [colour, glow, metal, roughness]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
   art: {
     materials: {
-      paint:  { note: "Swapped per look and faction in the game; the shades are worked out from the two colours",
+      paint:  { note: "Three paint channels a look can recolour: base (the dark hull), 1 (big panels), 2 (small accents). _dark = sides and undersides, worked out in the game (30% toward #20242e). paint_main/accent: the old models until they are rebuilt",
+        paint_base: ["#383c43"], paint_base_dark: ["#272a30"], paint_1: ["#4a4f57"], paint_1_dark: ["#343840"], paint_2: ["#b0602c"], paint_2_dark: ["#7e4422"],
         paint_main: ["#4a4f57"], paint_main_dark: ["#363a41"], paint_accent: ["#b0602c"], paint_accent_light: ["#c98a5c"], paint_accent_dark: ["#7e4422"] },
       metal:  { note: "Gunmetal: the frame, plates, pipes and vents of everything",
         metal: ["#6c7077", 0, 0, .6], metal_light: ["#8b8f95", 0, 0, .6], metal_mid: ["#4e5258", 0, 0, .65], metal_dark: ["#2b2e33"], metal_black: ["#141518"], hazard: ["#b88a2c"],
@@ -501,7 +502,7 @@ window.GDD = {
       glow:   { note: "The only things that shine: engines, lasers, ore, shields and a few lamps",
         engine_glow: ["#5fd0f0", 3], laser_glow: ["#ff6a5f", 4], vein: ["#ffffff", 2.5], shield_glow: ["#7fc8ef", 1.3], core_glow: ["#5fc8e8", 1.6], screen: ["#3fb8c8", 1],
         glass: ["#2f6e88", .2, 0, .15], glass_dark: ["#1d3a4c", .1, 0, .15], lamp: ["#59f07a", 2], lamp_y: ["#ffad42", 1.6], lamp_r: ["#e8452f", 1.6], lamp_g: ["#5fd08a", 1.2], lamp_b: ["#6fc8e8", 1.2],
-        light_orange: ["#ffad3b", 2.5], light_blue: ["#7fe3ff", 2.5], light_red: ["#ff4a3d", 2.5], salvage_glow: ["#ffd36b", 2.5] },
+        window: ["#ffc47a", .9], window_cool: ["#9fd6ff", .8], light_orange: ["#ffad3b", 2.5], light_blue: ["#7fe3ff", 2.5], light_red: ["#ff4a3d", 2.5], salvage_glow: ["#ffd36b", 2.5] },
       module: { note: "Category colours of modules, darkened so they sit in the metal",
         mod_defense: ["#4c6f8e"], mod_power: ["#a8863a"], mod_power_glow: ["#ffb84a", 2], mod_cargo: ["#5f7348"], mod_boost: ["#6a5684"], mod_boost_glow: ["#b88aff", 1.6], mod_laser: ["#9a4436"], mod_engine: ["#3c7270"] },
       station: { note: "Stations: concrete grey, rust trim, dark runways",
@@ -521,10 +522,12 @@ window.GDD = {
     // Most triangles one model may have (measured on the prototype, rounded up).
     budget: [
       { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
-      { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 6000 },
+      { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2000, note: "new style: the whole ship with every gun and thruster" },
       { what: "One floor inside a ship", tris: 6000 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
       { what: "Rock with ore", tris: 900 }, { what: "Plain rock, bolt, salvage", tris: 100 }, { what: "Wreck, Hush drone", tris: 500 }, { what: "Hush boss, ringed planet", tris: 2000 }, { what: "Planet, sun, moon", tris: 400 },
     ],
+    // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
+    scale: { person: 1.8, floor: 5, door: 2.4, window: 1.2, wall: 1, shipWidth: { maxf: 100, maxt: 200 } },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
   },
 

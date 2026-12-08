@@ -125,6 +125,7 @@ class B:
         s.mask = None    # (polygon, zmin): see part()
         s.depth = 0
         s.interior = False
+        s.decals = []    # (face index, normal): single faces that must face one way
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -132,6 +133,11 @@ class B:
 
     def face(s, idx, m):
         s.f.append(tuple(idx)); s.m.append(m)
+
+    def decal(s, pts, m, normal):
+        """One flat face (2 triangles for a quad) lying on a surface, facing `normal`: windows, slot rings, seams."""
+        s.face([s.vert(p) for p in pts], m)
+        s.decals.append((len(s.f) - 1, s.T.to_3x3() @ Vector(normal)))
 
     def anchor(s, kind, p):
         s.anchors.append((kind, s.T @ Vector(p)))
@@ -351,6 +357,9 @@ class B:
         me.update()
         bm = bmesh.new(); bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.ensure_lookup_table()
+        for i, n in s.decals:
+            if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # flat shading in the game: welding is free
         bm.to_mesh(me); bm.free()
         for p in me.polygons:

@@ -101,6 +101,11 @@
     return { s, grid: { x: gx, y: T, cols: S.w, rows: S.h }, engines: { x: ex, y: slotY, count: per } };
   }
   /** Picture of one floor, with the pixel position of its grid and engine slots (cell = 16 px). */
+  /** The top-down plan of a ship in pixels (cell = 16 px): hull parts, grid and engine slots. The 3D models are built from it. */
+  root.SPRITES.plan = id => {
+    const S = root.GDD.ships.find(s => s.id === id), H = HULLS[id], T = H.nose, B = T + S.h * CELL, slotY = B + 5, E = slotY + CELL + 6;
+    return { cell: CELL, half: H.half, grid: { w: S.w, h: S.h, top: T }, engineRow: slotY, end: E, perFloor: S.engines / S.floors, parts: H.parts(S.w * CELL / 2, T, B, E) };
+  };
   root.SPRITES.inner = (id, floor = 0, paint) => {
     const { s, grid, engines } = draw(id, floor), p = palette(paint), add = palette({ main: '#46536b', accent: '#4f9e54' }); p.F = add.A; p.V = add.B;
     return { w: s.w, h: s.h, data: paintInto(s, p), grid, engines, cell: CELL, name: DECK_NAMES[floor] };
