@@ -84,10 +84,10 @@ PixelLab no longer draws game pictures. It may come back for music and for conce
 
 ## Ships
 - The Max Fighter is the first ship built by the recipe; the other classes still use the first models (`blender/ships.py`) until they are rebuilt.
-- The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`09-world.md`).
+- The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`11-models.md`).
 
-## Modules
-A machine on a square base plate: its category colour (darkened, `art.materials.module`) on the machine, 1–4 lamps at the bottom edge for its level.
+## Every other model
+Modules, guns, rocks, loot, stations, planets, aliens, the Hush and the Sunlighter base: what each should look like is in `11-models.md`.
 
 ## Check a model
 1. Render it: `blender -b --factory-startup -P blender/preview.py -- <model> <out>` (view A is the game camera).

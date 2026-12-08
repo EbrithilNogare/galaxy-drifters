@@ -514,6 +514,10 @@ window.GDD = {
         rock: ["#5e5a62"], rock_dark: ["#423f46"], rock_light: ["#7a7680"], rock_plain: ["#55525a"], rock_plain_dark: ["#3c3a40"], wreck: ["#2a2724"], wreck_burn: ["#ff6a1f", 1.8] },
       hush:   { note: "The Hush: dark violet bodies, one pink glow",
         hush_body: ["#33283f"], hush_dark: ["#1c1524"], hush_light: ["#4a3a5c"], hush_glow: ["#e04fc0", 2.4] },
+      sunlighter: { note: "The Sunlighter base: pale weathered stone, one cold white line of light",
+        sl_stone: ["#8c877b"], sl_stone_light: ["#a8a294"], sl_stone_dark: ["#5d5950"], sl_glow: ["#e6f2ff", 3] },
+      hole:   { note: "A black hole: the black ball and its glowing disc, hot inside",
+        hole: ["#020203", 0, 0, .3], hole_ring: ["#fff3dc", 5], hole_disc_1: ["#ffd9a0", 3.2], hole_disc_2: ["#e88a4a", 2.2], hole_disc_3: ["#8a3c24", 1.4] },
       planet: { note: "Planets and suns, muted so they stay background",
         sand_1: ["#8f7a5e"], sand_2: ["#7a6550"], sand_3: ["#625040"], sand_4: ["#a08a6c"], ring_1: ["#7d6c58"], ring_2: ["#55483c"], ring_3: ["#93826c"],
         ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#c3c8cd"],
@@ -524,9 +528,12 @@ window.GDD = {
     budget: [
       { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
       { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
-      { what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
-      { what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { what: "The lab (same on every ship)", tris: 1500 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
-      { what: "Rock with ore", tris: 900 }, { what: "Plain rock, bolt, salvage", tris: 100 }, { what: "Wreck, Hush drone", tris: 500 }, { what: "Hush boss, ringed planet", tris: 2000 }, { what: "Planet, sun, moon", tris: 400 },
+      { id: "detail", what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
+      { id: "floor", what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { id: "lab", what: "The lab (same on every ship)", tris: 1500 },
+      { id: "station", what: "Station (every maker), Sunlighter base", tris: 15000 }, { id: "module", what: "Module", tris: 600 }, { id: "gun", what: "Gun, thruster", tris: 300 },
+      { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, bolt, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
+      { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
+      { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon", tris: 400 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
     // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].
@@ -534,21 +541,38 @@ window.GDD = {
     // Lights inside a ship (the game draws them deferred): a light_<kind> anchor in a floor model is a lamp 3.5 m above the deck. range in metres.
     lights: { warm: ["#ffcf9a", 12], cool: ["#cfe6ff", 12], lab: ["#e8f6ff", 10], red: ["#ff6a52", 10], teal: ["#62e3d2", 10] },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
+    // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
+    // budget = an id in art.budget. The Blender catalog (blender/catalog.py) checks every model against both.
+    models: [
+      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size; lamps show the level" },
+      { id: "gun",      family: "gear",     kinds: ["laser", "heavy"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
+      { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [0.7, 1],   budget: "gun" },
+      { id: "bolt",     family: "gear",     kinds: ["laser", "heavy"],                     size: [1, 1.6],   budget: "small" },
+      { id: "rock",     family: "rocks",    kinds: ["round", "long", "split", "cluster"],  size: [2, 4],     budget: "rock", note: "× 3 sizes: rockSize × universe.systems[].rich" },
+      { id: "stone",    family: "rocks",    kinds: ["a", "b", "c"],                        size: [1, 6],     budget: "small" },
+      { id: "piece",    family: "rocks",    kinds: ["ore"],                                size: [0.2, 0.4], budget: "small" },
+      { id: "wreck",    family: "loot",     kinds: ["fresh", "old"],                       size: [2, 16],    budget: "wreck", note: "cut from any ship model" },
+      { id: "salvage",  family: "loot",     kinds: ["crate"],                              size: [0.3, 0.5], budget: "small" },
+      { id: "drop",     family: "loot",     kinds: ["teeth", "silk", "gel", "glyphs"],     size: [0.3, 0.5], budget: "small" },
+      { id: "station",  family: "stations", kinds: ["wheel", "disc", "rings", "piers"],    size: [70, 80],   budget: "station" },
+      { id: "base",     family: "stations", kinds: ["sunlighter"],                         size: [90, 110],  budget: "station" },
+      { id: "sun",      family: "space",    kinds: ["star"],                               size: [8, 12],    budget: "planet", note: "background, not to scale" },
+      { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },
+      { id: "ringed",   family: "space",    kinds: ["gas"],                                size: [8, 16],    budget: "ringed" },
+      { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
+      { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
+        budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
+      { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [70, 80],   budget: "station" },
+    ],
   },
 
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
-    { id: "engine", q: "Which engine draws the 3D world?",
-      why: "The prototype runs in three.js. Unity brings an editor, lighting and phone builds, but a heavy web build (about 10–20 MB, slow start on phones), C# instead of TypeScript, and the HTML GUI would sit outside it. Decide before M1 (first game code).",
-      options: [
-        { a: "three.js: the prototype's way; the web build stays small, the pixel GUI stays HTML over the canvas, all code TypeScript.", rec: true },
-        { a: "Unity (WebGL build): editor, lights and shaders ready; the GUI moves into Unity and the plan in docs/architecture.md is rewritten." },
-        { a: "Decide later with a small test: the same scene in both, measured on a phone." },
-      ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
+    { q: "Which engine draws the 3D world?", a: "Decided later by a test: the same scene in three.js and in Unity, measured on a phone." },
     { q: "Game name?",                  a: "Galaxy Drifters." },
     { q: "Main goal?",                  a: "Own everything. About a year at 1 hour a day." },
     { q: "XP and levels?",              a: "Levels unlock ships and better modules." },

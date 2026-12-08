@@ -1,0 +1,113 @@
+# §art — Model sheet: every model besides the human ships
+
+What each 3D model of the world should look like, so that a session can build it, and the user can say "yes, that" or "no".
+The rules every model follows are in `06-art-style.md` (flat colours, faceted, glow is rare, the top carries the shape). Human ships have their own recipe there.
+Numbers (sizes, how many kinds, triangle budgets): `design/gdd-data.js` → `art.models` and `art.budget`. The code: `prototype/3d low poly art prototype/blender/`, one file per family (Files, below).
+
+## One world, three makers
+Everything in space was made by someone, and you can tell who from above at a glance:
+
+| Maker | Shape rule | Colours | Lights |
+|---|---|---|---|
+| **People** (Earth's companies) | Plates on gunmetal frames, hexagon sockets, the ship recipe's language. Everything is a tool | Dark paint, gunmetal, hazard yellow trim, rust orange | Warm window dashes, small lamps, cyan engines |
+| **Aliens** (Krett, Wenna, Oolm, Tesk) | One shape rule per species (`species[].look`), never human parts: no windows, no hazard stripes, no hexagon sockets | The species' three hull colours (`species[].hull`), dark to light | Only the species' accent (`species[].accent`) |
+| **Nature** (rocks, planets, suns, black holes) | No straight edges and no symmetry; faceted lumps | Muted greys and earth colours | Only ore veins, suns and the black hole's disc |
+
+The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** are the one maker with perfect geometry.
+
+## Size ladder
+1 Blender unit = 1 grid cell = 7.27 m, the same for every model in the play plane. On a Full HD screen a cell is about 20 px (the camera shows about 54 cells top to bottom, 96 across).
+
+| Thing | Cells across | Metres | On screen |
+|---|---|---|---|
+| Ore piece, bolt, salvage, drop | 0.2–0.5 | 1.5–4 | a speck, read by its glow |
+| Module (fit screen only) | 1 × 1 to 2 × 2 | 7–15 | — |
+| Rock | 2 / 3 / 4 (richness x1 / x1.5 / x2) | 15–29 | 40–80 px |
+| Human ships | 3 (Nano) to 14 (Max) | 22–105 | 60–290 px |
+| Alien scout / worker / warship / carrier / boss | 4 / 7 / 12 / 16 / 22 | 30–160 | |
+| Station (every maker) | 78 | 570 | 1568 px, most of the screen |
+| Black hole (its disc) | 30 | 220 | |
+| Sunlighter base | 100 | 730 | more than a screen |
+| Planets, suns | not to scale | | background layer (`spaceView.layers`), 2–10% of the screen |
+
+## Shared rules for every model
+- **Origin and axes:** the middle of the model at 0, its front +Y, up +Z; the play plane is z = 0. Anything that turns (guns) turns round its origin.
+- **Anchors** are empty nodes the game uses: `laser_<n>` (a gun or a bolt leaves here), `engine_<n>` (fire), `light_<kind>`, `dock` (stations: where the dock buttons appear), `pickup` (where pieces fly from). Numbered front to back, left to right.
+- **Swapped colours:** the game recolours by material name, so a model is built once: `paint_1`/`paint_2` (looks, factions), `vein` (per mineral), `lamp` (per module level), `<species>_glow` (alien accent), `star` (per star type).
+- **One glow per model**, at most about 5% of what the camera sees.
+- **Reuse:** everything that repeats is a library part (`kit.part_def`) placed as copies; a family file starts from the parts that exist.
+- **Variation by seed, not by hand:** rocks, wrecks and the Hush are built from a seed, so there are as many as needed and each is rebuilt the same.
+
+## Gear: modules, guns, thrusters, bolts
+**What for:** the fit screen shows them inside the ship; guns and thrusters sit outside on the ship's anchors and are seen all the time.
+- **Module:** a machine on a square base plate of its cells (1 × 1, 1 × 2 or 2 × 2, `marks[].size`), at most 5 m (0.69 cell) tall, so it fits under the deck above. The machine wears its category colour (`mod_<category>`), the frame is gunmetal; 1–4 small lamps at the front edge show its level (material `lamp`, the game sets the mark's colour). A bigger mark is the same machine with more of it (two drums instead of one), not the same machine scaled up.
+  - **Shield:** a hexagonal emitter dish facing up in a frame, a blue core (`shield_glow`).
+  - **Generator:** an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`).
+  - **Cargo:** a stack of containers held by a gantry, no glow.
+  - **Repair Bot:** a docking cradle with a folded robot arm and a small drone on top, one violet lamp.
+  - **Pickup Booster:** a ring of tractor coils round an upward funnel, a violet core.
+  - Alien modules: the same base plate, the species' shape on it.
+- **Guns** turn 360° on the hexagonal mount (`06-art-style.md` → Slots). Both fit every laser slot and reach no further than 1.2 cells, so the ship's swing check holds for both.
+  - **Pulse Laser:** the twin cannon of the recipe.
+  - **Heavy Laser:** the same housing, taller, one thick barrel with cooling rings, a radiator box at the back.
+- **Thruster:** the recipe's hexagonal nozzle; the fire is drawn by the game.
+- **Bolts:** a long thin hexagonal prism of pure glow (`laser_glow`, the game sets the side's colour): Pulse 1 cell long, Heavy 1.6 cells and thicker.
+
+## Rocks and ore
+**What for:** the thing you hunt for most of the year. A rock must say "pick me" from far away, and its ore must be readable by colour.
+- **Rock with ore:** a faceted lump (never a smooth ball), wider than tall, with crystal clusters of its ore breaking out of the top and veins as flat faces on the slopes (material `vein`, the game sets the mineral colour). Four shapes: round, long, split in two, a cluster of three. Size by richness: 2, 3 or 4 cells across; a richer rock has more crystals, not only a bigger body. Anchor `pickup` on top.
+- **Plain rock:** the same family without ore, 1–6 cells, very few triangles: the field round the ore rocks and the Belt.
+- **Ore piece:** a single crystal shard (0.3 cell) that flies to the ship.
+
+## Loot: wrecks, salvage, drops
+- **Wreck:** made by code from the ship it was: the hull cut by two or three planes into 3–5 chunks drifting a little apart. The paint turns to burnt `wreck`, the cut faces glow `wreck_burn` (fresh) or are dark (an old wreck found in space). So every ship, alien ships too, has its own wreck for free.
+- **Salvage:** a sealed hexagonal canister (0.4 cell) with a band in the tier's colour and a gold ring (`salvage_glow`).
+- **Alien drops** (0.4 cell, the species' accent glow): Krett Teeth = a curved crystal fang; Wenna Silk = a wound cocoon; Oolm Gel = a blob in a membrane; Tesk Glyphs = a tablet of nested squares.
+
+## Human stations
+**What for:** the harbour: safety, trade, repair, respawn. From above it must read as "land here" before it reads as anything else.
+- 78 cells across (1568 px). Ships fly over it, so it lies just under the play plane (top at z = 0).
+- Every look has a **dock**: a big flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights and painted lines, anchor `dock` in its middle. Around it: control tower, hab blocks with window dashes, cranes, container stacks, tanks, radiators, solar wings, comm masts.
+- Concrete grey (`station_*`), rust trim, dark runways. Built from one set of station parts, so the four looks share them:
+  - **Wheel:** a ring of hab blocks on four truss spokes round a hub; the dock is the hub.
+  - **Disc:** a flat, stepped, hexagonal platform like an oil rig deck; the dock is its roof. Earth Station.
+  - **Twin Ring:** two rings side by side, joined by a long dock in the middle.
+  - **Open Docks:** a long spine with piers to both sides, berths between them, cranes over the berths; the dock is the spine's middle.
+
+## Space: suns, planets, black holes
+**What for:** where you are. They stay dull and simple so ships, rocks and enemies stand out (Muted background).
+- **Sun:** a faceted ball with patches of three shades (material `star`, the game sets `stars[].color`); the glow round it is the game's.
+- **Planets**, one model per type of `homeSystem.bodies[].type`, faceted balls with flat colour patches, no textures:
+  - **rocky:** grey or red-brown, a few crater dents; **terran:** ocean with land patches, ice caps, a cloud band; **gas:** bands round it, optionally a ring of flat plates; **moon:** small and grey. The Belt is plain rocks.
+- **Black hole:** in the play plane, 30 cells across. A black faceted ball with a flat disc of three glowing rings round it (hot white inside to dull orange outside), tilted a little toward the camera, and one thin bright ring tight round the ball.
+
+## Aliens
+Each species has 5 ships (scout, worker, warship, carrier, boss, `09-world.md`) and a station, all from **one shape rule** in code, so a new ship is a new set of numbers. No insides. Guns are part of the hull; `laser_` anchors are where their bolts leave; `engine_` anchors where their (accent-coloured) fire is.
+Sizes: scout 4, worker 7, warship 12, carrier 16, boss 22 cells long.
+- **Krett** (built, Ember Reach): *triangles and blades of pale crystal.* A dark core hull in arrowhead shapes, wrapped by pale crystal blades swept backward; the accent glows only in the thin seams between blades. Scout: one arrowhead and two blades. Worker: a broad wedge with crystal mandibles for ore. Warship: stacked chevrons, a forest of blades. Carrier: a long keel with racks of little arrowheads. Boss: a crown of huge blades round a glowing seam.
+- **Wenna** (grown, Ember Reach): *threads and webs spun between rocks.* Small rocks bound by thin threads, flat web membranes stretched between them, glowing knots where threads meet. Scout: one rock under a kite of web. Worker: two rocks with a net hanging between them. Warship: three rocks and web sails. Carrier: a web wheel between five rocks with egg sacs (its scouts). Boss: a web cathedral round a big rock.
+- **Oolm** (grown, Shroud): *soft jellies that pulse and split.* Faceted hexagonal bells with a skirt and trailing strips; a dim accent core inside (they hunt what shines, so they barely shine). Scout: one small bell. Worker: a bell with a long net of strips. Warship: three bells fused. Carrier: a big bell with buds on its skirt. Boss: a colony of many bells.
+- **Tesk** (built, Shroud): *squares inside squares, turned on a corner.* Diamonds (squares at 45°) stepped up like a pyramid, perfectly symmetric, a grid of small square accent windows. Scout: one diamond, two steps. Worker: a diamond with cargo cubes at its corners. Warship: a diamond with a gun diamond at each corner. Carrier: a 3 × 3 lattice of diamonds. Boss: a five-step diamond inside a ring of diamonds.
+- **Their stations** (78 cells): the shape rule at station size with a dock in the middle: a Krett spire field, a Wenna web between asteroids, an Oolm bell colony, a Tesk stepped market.
+
+## The Hush
+*Other ships stuck together.* Life in dark matter that wears what it caught: chunks of human and alien hulls (the wreck chunks, reused) fused by dark violet growth (`hush_body`), thin pink glow where the pieces join (`hush_glow`). No engines, no windows of its own; old lit windows in a chunk stay dark. Built from a seed and whatever ships exist, so it changes as the fleet grows.
+Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunks round a growth sac. Warship: four chunks, claws to the front. Carrier: a growth shell with drones stuck on it. The Hive (boss, like a Max): a ball of a dozen chunks round a growth core with a glowing mouth.
+
+## The Sunlighter base
+*A system too perfect to be natural.* The only model with perfect geometry: nested hexagonal rings and long flat monolith slabs, all aligned, floating apart with exact gaps, a spire in the middle. Pale weathered stone (`sunlighter_*`), older than any ship; one cold white line of light (`sunlighter_glow`) runs through it. 100 cells: more than a screen, you fly across it. No windows, no doors, nothing at human size: they were never your size.
+
+## Files
+| File (`blender/`) | Builds |
+|---|---|
+| `catalog.py` | The list of models: `@model` registers a builder, its family and its budget; `build(id)`, `check(id)` |
+| `gear.py` | Modules, guns, thruster, bolts |
+| `rocks.py` | Ore rocks, plain rocks, ore pieces |
+| `loot.py` | Wrecks (from any model), salvage, drops |
+| `stations.py` | The station parts, the four human looks, the Sunlighter base |
+| `space.py` | Suns, planets, moons, the black hole |
+| `aliens.py` | The four species' shape rules: ships and stations |
+| `hush.py` | The Hush, from wreck chunks |
+| `review.py` | Renders a family's check sheet (game camera and 3/4, the Max Fighter beside it for scale) |
+
+Check a model: `blender -b --factory-startup -P review.py -- <family|id> <out dir>`, then `python3 sheet.py <out dir> <out.png> catalog "<title>"`. Every model prints `TRIS` against its budget and `SIZE` against `art.models`.
