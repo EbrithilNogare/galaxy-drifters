@@ -507,7 +507,8 @@ window.GDD = {
         mod_defense: ["#4c6f8e"], mod_power: ["#a8863a"], mod_power_glow: ["#ffb84a", 2], mod_cargo: ["#5f7348"], mod_boost: ["#6a5684"], mod_boost_glow: ["#b88aff", 1.6], mod_laser: ["#9a4436"], mod_engine: ["#3c7270"] },
       station: { note: "Stations: concrete grey, rust trim, dark runways",
         station_white: ["#6e7278"], station_grey: ["#50545a"], station_dark: ["#2c2f34"], solar: ["#1e2a3e", 0, .4, .35], trim_orange: ["#9c5428"], runway: ["#1b1d21"] },
-      inside: { note: "Inside a ship: dark deck, the module grid as plates",
+      inside: { note: "Inside a ship: dark deck, the module grid as plates. Furniture is light grey on dark frames with thin cyan glowing edges and a few yellow accents (the user's reference); fixed colours, never the paint",
+        deck_plate: ["#2a2e34"], furn_light: ["#c3c8cf"], furn_mid: ["#7c838d"], furn_dark: ["#343940"], furn_yellow: ["#e0a12a"], trim_glow: ["#5fe3ff", 2.4], trim_yellow: ["#ffbf3a", 1.6],
         deck: ["#1a1c20"], tile: ["#3b4048"], tile_edge: ["#565c66"], tile_engine: ["#1f3a44"] },
       rock:   { note: "Rocks and wrecks; the vein colour is set per mineral in the game",
         rock: ["#5e5a62"], rock_dark: ["#423f46"], rock_light: ["#7a7680"], rock_plain: ["#55525a"], rock_plain_dark: ["#3c3a40"], wreck: ["#2a2724"], wreck_burn: ["#ff6a1f", 1.8] },
@@ -524,12 +525,14 @@ window.GDD = {
       { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
       { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
       { what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
-      { what: "One floor inside a ship (seen zoomed in on the fit screen, one at a time)", tris: 8000 }, { what: "The lab (same on every ship)", tris: 1500 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
+      { what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { what: "The lab (same on every ship)", tris: 1500 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
       { what: "Rock with ore", tris: 900 }, { what: "Plain rock, bolt, salvage", tris: 100 }, { what: "Wreck, Hush drone", tris: 500 }, { what: "Hush boss, ringed planet", tris: 2000 }, { what: "Planet, sun, moon", tris: 400 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
     // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].
     scale: { cell: 7.27, person: 1.8, floor: 5, door: 2.4, window: 1.2, wall: 1, lab: [16, 9] },
+    // Lights inside a ship (the game draws them deferred): a light_<kind> anchor in a floor model is a lamp 3.5 m above the deck. range in metres.
+    lights: { warm: ["#ffcf9a", 12], cool: ["#cfe6ff", 12], lab: ["#e8f6ff", 10], red: ["#ff6a52", 10], teal: ["#62e3d2", 10] },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
   },
 

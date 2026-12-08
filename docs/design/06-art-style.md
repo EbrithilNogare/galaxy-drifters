@@ -11,7 +11,7 @@ Space is near black, so the shapes read by their lit tops and their few lights. 
 - **Flat colours, no textures.** Every face has one colour from the palette. Detail is geometry or a flat decal face (window, seam, slot ring), never a texture.
 - **Faceted, not rounded.** Hulls are lofted from cross sections with hard edges. No subdivision, no smooth shading, no round caps; hexagons instead of cylinders.
 - **Few colours.** Three paint channels (Paint, below) and gunmetal for everything else.
-- **Glow is rare.** Only engines, lasers, ore veins, shields, lamps and windows shine. Never a glowing hull, never neon edges.
+- **Glow is rare outside.** Only engines, lasers, ore veins, shields, lamps and windows shine. Never a glowing hull, never neon edges. Inside, thin cyan light strips are part of the furniture style (Inside, below).
 - **Low poly.** Stay inside the triangle budget (`art.budget`); spend triangles on the outline, not on small parts.
 - **Readable from above.** The camera looks almost straight down, so the top carries the shape: the plan, the roof steps, guns, engines. Sides show as a thin rim.
 - **Machines tell their job.** Cargo ships are holds and hatches, fighters are guns and armour, speed ships are engines with a cockpit. The Hush is grown, not built: no straight lines.
@@ -42,7 +42,13 @@ Every ship class is built the same way. The code is `blender/shipkit.py`; a clas
 7. **The top first.** The camera sees the roof, so detail goes there, not on the sides or the bottom: windows as skylights on the upper slopes, airlocks on the ledges, lamps on the roof. They are flat decal faces, two triangles each. Sides and keel stay plain.
 8. **Human scale.** Show size with lit window dashes (1.2 m tall), airlock hatches for 2.4 m doors, a lamp or two.
 9. **Detail layer: the player's ship only.** Industrial noise on everything seen from above (vents, hatches, pipe runs, tanks, radiators, equipment boxes, masts, 2–3 m each) is its own model, `<ship>_detail`, which the game draws only on the player's ship; other ships use the plain hull. Its budget is separate (`art.budget`). It stays under the gun barrels and off the mounts.
-10. **Inside: one model per floor.** The same plan cut at that floor (an upper floor follows the narrower upper hull): the deck, walls cut at 3 m with ribs and pipe runs, the grid as plates exactly on the cells in a metal well, the engine slot tiles behind it with a blue arrow, and full rooms around the grid at human size: crew quarters, mess, consoles, stairs between the floors, machinery, magazines with an ammunition hoist under every gun. The player only sees them zoomed in on the fit screen, so they carry the detail. The check render puts 1.8 m people in it; the game does not.
+10. **Inside: one model per floor, a lit cutaway.** The same plan cut at that floor (an upper floor follows the narrower upper hull). The player only sees it zoomed in on the fit screen, so it carries the detail (`art.budget`). The check render puts 1.8 m people in it; the game does not.
+   - **Cut low:** walls stop at 1.6 m with a light cap, so the camera sees into every room.
+   - **Lit by its own lights:** every room has ceiling lights as `light_<kind>` anchors 3.5 m above the deck (warm for crew, cool for work, red for magazines and airlocks, teal for engines, `art.lights`); the game draws them deferred. The deck is dark between the pools of light.
+   - **Joined by walkways:** grated walkways with yellow edges run beside the grid, across its front, through the struts and down every pod.
+   - **Packed like the pixel art:** rooms are full of equipment with only walkways free: rows against the walls (lockers, sleeping capsules, screens, servers, charge racks, suits, tools) and pieces in the middle (tables, consoles, tanks, machines, drones).
+   - **The furniture style** (the user's references): light grey chamfered bodies on dark frames, yellow corner accents and bands, thin cyan light strips at edges and feet, screens with cyan lines, crates in yellow, olive and grey, plants in white hexagonal pots. Fixed colours only (`art.materials.inside`), never the paint.
+   - **Every room has a job:** Max Fighter deck 1 = lab, command room with the holo table, suits and airlock, crew pods, engine room; deck 2 = sensor room, workshop, life support, magazines with an ammunition hoist under every gun, power room.
 11. **The lab.** Every ship has the same lab (`10-lab.md`): a room of `art.scale.lab` (16 × 9 m, wider than long) placed where it makes sense on the ship, in the Max Fighter the nose of deck 1, which therefore has no window. The floor model gives the room and a `lab` anchor; the lab itself is one shared model (now a plain stand-in from the pixel art: gas tanks, crafter, research desk, cell store).
 12. **Check it** (the build prints every line):
    - `PLAN`: the model's width = the plan's width;
@@ -50,7 +56,7 @@ Every ship class is built the same way. The code is `blender/shipkit.py`; a clas
    - `SWING OK`: every gun turns 360°;
    - `PAINT`: the channel shares;
    - `TRIS`: hull + every gun + every thruster, and the detail layer, against `art.budget`.
-   Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters, every floor with people and close-ups.
+   Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters; and every floor lit by its light anchors, from above and close up, with people.
 
 ## Camera and light
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, no zoom (`art.camera`).
