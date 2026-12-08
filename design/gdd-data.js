@@ -574,7 +574,7 @@ window.GDD = {
     { q: "Module parts?",               a: "Made in the lab. M3 needs 2, M4 needs 5, on top of coins, ore and salvage." },
     { q: "Named bosses?",               a: "Two per galaxy: the Wakeful's Oru and the Quiet One, a Krett, a Wenna, an Oolm and a Tesk boss, and two of the Hush." },
     { q: "Keystones?",                  a: "Mining robot, Cloak, Free jumps, a lab one (later), Earth and back, Read alien chat." },
-    { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting." },
+    { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting, made of scenes with the game's own 3D models." },
     { q: "Accounts?",                   a: "Nickname and password, or Google. No email, no email codes, no GitHub sign-in." },
     { q: "Sound and music?",            a: "Silent until M7." },
     { q: "Black-hole hexagon?",         a: "A normal system you fly through, the black hole in the middle (fly into it to cross); no station, few rocks, enemies around." },

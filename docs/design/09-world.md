@@ -21,7 +21,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - The Milky Way and the Solar System are real. Everything else is invented, follows real physics, and has our own names.
 - **One Earth**, no human factions; missions come from Earth. The **Wakeful** stay: raiders who left Earth's companies. They are the enemies in the Milky Way.
 - Earth pilots fly in the Milky Way only. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
-- The intro: a 30–60 s film on the first start, skippable, before the first flight. How it is drawn is open now that PixelLab draws no pictures (board task `intro`). Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
+- The intro: a 30–60 s film on the first start, skippable, before the first flight. It is made of scenes built from the game's own 3D models, with text lines on top. Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
 
 ## Species
 | Species | Galaxy | Ships | To you | You learn |
