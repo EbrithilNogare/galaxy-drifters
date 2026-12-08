@@ -15,7 +15,7 @@ Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, an
 - **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated.
 - **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid.
 - **Laser slots:** on the top layer (outside). Only lasers (Pulse, Heavy). Not a grid: slots sit in chunks of at most 2×2 on a hull shape that
-  differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside picture.
+  differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside model.
 
 **View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
 

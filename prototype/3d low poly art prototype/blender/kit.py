@@ -1,6 +1,6 @@
 # Modelling kit: materials and a small mesh builder for flat-coloured low poly parts.
 # Axes: +Y = nose, +Z = up, 1 unit = 1 grid cell.
-import bpy, bmesh, math, random
+import bpy, bmesh, math, random, os, json, subprocess
 from contextlib import contextmanager
 from mathutils import Vector, Matrix
 
@@ -33,41 +33,19 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7):
     m.diffuse_color = (*col, 1)
     MATS[name] = m
 
+def palette():
+    """The materials from design/gdd-data.js -> art.materials, the one home of the colours (docs/design/06-art-style.md)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    data = os.path.normpath(os.path.join(here, '..', '..', '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
+    js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.art.materials))" % data
+    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+
 def materials():
-    # paint: swapped per look / faction in the game (derived shades are computed there too)
-    mat('paint_main', '#8b94a0'); mat('paint_main_dark', '#5f6873')
-    mat('paint_accent', '#b9c0c9'); mat('paint_accent_light', '#dde1e6'); mat('paint_accent_dark', '#7d858f')
-    # metal
-    mat('metal', '#a3abb8'); mat('metal_light', '#cfd5de'); mat('metal_mid', '#6f7784')
-    mat('metal_dark', '#3a404c'); mat('metal_black', '#1a1d24')
-    mat('hazard', '#f2c230')
-    mat('glass', '#4fc3f0', emit=0.5, rough=0.15); mat('glass_dark', '#1f5f8f', emit=0.2, rough=0.15)
-    mat('engine_glow', '#61dcff', emit=3.0)
-    mat('lamp_y', '#ffd24a', emit=2.5); mat('lamp_r', '#ff4a3d', emit=2.5); mat('lamp_g', '#59f07a', emit=2.5); mat('lamp_b', '#7fe3ff', emit=2.5)
-    mat('core_glow', '#61dcff', emit=2.0)
-    mat('screen', '#3fd6e8', emit=1.6)
-    # modules (category colours from gdd-data.js -> categories); lamp and laser_glow are recoloured in the game
-    mat('mod_defense', '#5fb8ff'); mat('mod_power', '#ffd24a'); mat('mod_power_glow', '#ffd24a', emit=2.5)
-    mat('mod_cargo', '#8fcf6a'); mat('mod_boost', '#c78bff'); mat('mod_boost_glow', '#c78bff', emit=2.2)
-    mat('mod_laser', '#ff6a5f'); mat('mod_engine', '#4fd1c5'); mat('shield_glow', '#8fd6ff', emit=1.6, rough=.2)
-    mat('lamp', '#59f07a', emit=2.0); mat('laser_glow', '#ff6a5f', emit=4.0)
-    # the Hush, wrecks, rocks, planets
-    mat('hush_body', '#4a3560'); mat('hush_dark', '#2b1f38'); mat('hush_light', '#6c4f8a'); mat('hush_glow', '#ff4fd8', emit=3.0)
-    mat('wreck', '#3a3530'); mat('wreck_burn', '#ff7a2a', emit=2.2); mat('salvage_glow', '#ffd36b', emit=2.5)
-    mat('rock', '#5d5763'); mat('rock_dark', '#3f3a45'); mat('rock_light', '#77717e'); mat('vein', '#ffffff', emit=2.5)
-    mat('rock_plain', '#77737b'); mat('rock_plain_dark', '#58545d')
-    mat('station_white', '#e9ecf0'); mat('station_grey', '#a8afb9'); mat('station_dark', '#565d6b'); mat('solar', '#2f4f93', metal=.4, rough=.35)
-    mat('trim_orange', '#e39a3c'); mat('runway', '#2c313c')
-    for n, c in [('sand_1', '#d9b07a'), ('sand_2', '#c4935e'), ('sand_3', '#a8774a'), ('sand_4', '#e8c896'), ('ring_1', '#c9a676'), ('ring_2', '#8f7254'), ('ring_3', '#e0c79e'),
-                 ('ocean', '#2c6fc4'), ('ocean_deep', '#1f529a'), ('ocean_shallow', '#3f8fd6'), ('land', '#4f9e55'), ('land_dark', '#3c7f45'), ('land_dry', '#a99a5c'), ('ice', '#eef3f7'), ('cloud', '#f4f7fa'),
-                 ('moon_1', '#8a8a92'), ('moon_2', '#6c6c75'), ('moon_3', '#a3a3ab'), ('mars_1', '#c2552f'), ('mars_2', '#9b3f22'), ('mars_3', '#d98a5a')]:
-        mat(n, c)
-    mat('sun', '#ffd27a', emit=4.0); mat('sun_hot', '#fff1c0', emit=5.0); mat('sun_dark', '#ffab4a', emit=3.5)
-    # inside the ship
-    mat('deck', '#232833'); mat('tile', '#55637a'); mat('tile_edge', '#7c8aa3'); mat('tile_engine', '#24485a')
-    # old names still used by props
-    mat('hull_light', '#d4d8de'); mat('hull_mid', '#7d8590'); mat('hull_dark', '#454b57')
-    mat('light_orange', '#ffad3b', emit=2.5); mat('light_blue', '#7fe3ff', emit=2.5); mat('light_red', '#ff4a3d', emit=2.5)
+    for group in palette().values():
+        for name, v in group.items():
+            if name == 'note': continue
+            v = list(v) + [0, 0, .7][len(v) - 1:]
+            mat(name, v[0], emit=v[1], metal=v[2], rough=v[3])
 
 # ---------------------------------------------------------------- geometry helpers
 def poly_area(pts):
@@ -331,7 +309,10 @@ class B:
         for c in range(cols):
             for r in range(rows):
                 if (c, r) in skip: continue
-                s.box(x0 + w * (c + .5), y0 + hh * (r + .5), z, w - gap, hh - gap, h, m, bevel=min(.02, h * .5))
+                # patchwork: some plates were replaced with darker ones
+                m2 = {'paint_main': 'paint_main_dark', 'station_white': 'station_grey', 'paint_accent': 'paint_accent_dark'}.get(m)
+                mm = m2 if m2 and (c * 7 + r * 13 + int(abs(x0) * 10) + int(abs(y0) * 10)) % 4 == 0 else m
+                s.box(x0 + w * (c + .5), y0 + hh * (r + .5), z, w - gap, hh - gap, h, mm, bevel=min(.02, h * .5))
 
     @part
     def hazard(s, cx, cy, z, sx, sy, n=4):

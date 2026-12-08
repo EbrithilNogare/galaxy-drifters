@@ -1,41 +1,52 @@
-# §art — Art style: outlined top-down pixel art
+# §art — Art style: dark industrial low poly 3D
 
-Chosen by the user for everything (`docs/decisions.md`, 2026-12-03).
+Chosen by the user from the 3D prototype (`docs/decisions.md`, 2026-12-08). Only the world changed: the GUI stays the pixel-art hexagon look of `docs/design-system.md`.
+Colours, triangle budgets and the camera are numbers: `design/gdd-data.js` → `art`. The reference models: `prototype/3d low poly art prototype/` (Blender kit + three.js page).
+
+## The idea
+Working machines in the dark. Mining ships are tools bought by companies, not toys: gunmetal plates, rust-orange trim, bolts and vents you can count.
+Space is near black, so the shapes read by their lit tops and their few lights. If a part has no job you could explain, it goes.
 
 ## Rules
-- Seen from straight above, light from the top-left, 1 px black outline, overlapping parts cut apart by black lines, 6 shades per colour, visible machinery.
-- **1 grid cell = 16×16 px**, and one art pixel has the same size everywhere. Module pictures: 1×1 = 16×16, 1×2 = 16×32, 2×2 = 32×32 px.
-- Designs are original: no copied ships, names or looks.
+- **Flat colours, no textures.** Every face has one colour from the palette. Detail is real geometry: chamfered plates, vents, pipes, sockets, bolts.
+- **Few colours.** Gunmetal greys carry everything; one paint pair per ship (main + accent); rust and dirty yellow only as trim and hazard stripes.
+- **Glow is rare.** Only engines, lasers, ore veins, shields and small lamps shine, and the bloom is soft. Never a glowing hull, never neon edges.
+- **Low poly, chamfered.** Edges are cut at 45°, not smooth. No subdivision, no smooth shading over hard edges. Stay inside the triangle budget.
+- **Readable from above.** The camera looks almost straight down, so the top of a model carries its shape: canopy, grid area, guns, engines. Sides only show as a thin rim.
+- **Machines tell their job.** Cargo ships are boxes and racks, fighters are guns and armour, speed ships are engines with a cockpit. The Hush is grown, not built: no straight lines.
+- **Muted background.** Planets and suns are dull and simple, so ships, rocks and enemies always stand out.
+- **Original designs:** no copied ships, names or looks.
+
+## Scale and axes
+- **1 unit = 1 grid cell.** The inner grid sits in the middle of the hull, so the inside view lines up with the fit screen.
+- In Blender: nose +Y, up +Z, the ship's centre at 0. Exported as glTF (+Y up).
+- Rocks: 2 cells across at richness x1, 3 at x1.5, 4 at x2 (`gdd-data.js` → `spaceView.rockSize`).
+
+## Camera and light
+- Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, no zoom (`art.camera`).
+- One warm key light from the upper left, a weak cool sky light, space black `#07080b` behind, ACES tone mapping, soft bloom.
 
 ## Who makes what
-PixelLab makes about 90% of the pictures (how: `pixel-art` skill). The code-drawn sprites are its style reference and stand in until they are replaced.
+Blender builds every model from Python (the kit in the prototype); the AI models, renders a check picture and shows it. The game adds what changes while you play.
 
-| PixelLab | Game code |
+| Blender (by code) | Game code |
 |---|---|
-| Ships from outside (grey), alien and Hush ships | Paint colours, engine fire, guns turning, shield hits, breaking apart |
-| Modules, salvage, wrecks, rocks (4 shapes × 3 sizes) | Level lamps on modules, colours of the mineral veins |
-| Planets, suns, nebulas, black holes | Stars, moving background |
-| | The inside of ships (the grid must fit exactly), achievements (made from other sprites) |
-| | Stations (1568 px, PixelLab objects end at 400 px) and the GUI |
+| The 11 ships from outside, every floor inside | Paint colours (main + accent and their shades), level lamps on modules, vein colour per mineral |
+| Modules, guns, bolts | Engine fire that grows with thrust, guns turning, shield hits, breaking apart |
+| Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
+| The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
 
-## Code-drawn sprites
-Each function returns `{ w, h, data }` (RGBA).
-
-| File | Draws |
-|---|---|
-| `design/ship-sprites.js` | Drawing kit, the 11 ships from outside |
-| `design/ship-interiors.js` | Every floor of every ship |
-| `design/world-sprites.js` | Modules, minerals and other resources, planets, suns, black hole, nebula, wrecks, Hush ships |
-| `design/station-sprites.js` | The four stations and where their docks are |
-| `design/ship-view.js` | Helpers to show these on a page |
+PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 
 ## Ships
-- **Outside layers:** grey base, paint (main + accent colour, one pair per look), guns (one per fitted laser; empty slots show a socket), engine fire (grows with thrust). Guns and fire are never in the base. In flight every gun is its own sprite (`SPRITES.gun`) that turns on its slot. `SPRITES.pixels(id, { main, accent, guns, thrust, phase })`.
-- **Inside, one picture per floor:** one plain tile for the whole grid; engine slots add a blue arrow. The hull around it is decoration. `SPRITES.inner(id, floor, paint)` also returns where the grid is.
-- **The Wakeful** fly the human ship classes in their own colours (`gdd-data.js` → `factions[].ships`, `pal`). Every alien species and the Hush fly their own ships (`09-world.md`).
+- **Outside:** hull in paint main, trim in paint accent, the rest gunmetal. Guns are separate models on their laser slots (an empty slot shows a socket); engine fire is a separate glow that grows with thrust.
+- **Inside, one model per floor:** a dark deck, the grid as flat metal plates with a light edge, engine slots below with a blue arrow. The hull around it is decoration.
+- The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`09-world.md`).
 
 ## Modules
-Every module has its own machine, a light frame, and 1–4 lamps at the bottom that show its level (colours from `marks`).
+A machine on a square base plate: its category colour (darkened, `art.materials.module`) on the machine, 1–4 lamps at the bottom edge for its level.
 
-## In the game
-PixiJS: sprites as textures with nearest-neighbour scaling, so pixels stay crisp.
+## Check a model
+1. Render it: `blender -b --factory-startup -P blender/preview.py -- <model> <out>` (view A is the game camera).
+2. Look at it over black and next to a ship it meets in the game. Does it read at real size? Is the glow only where it has a job?
+3. Count triangles (the render prints them) against `art.budget`.

@@ -21,7 +21,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - The Milky Way and the Solar System are real. Everything else is invented, follows real physics, and has our own names.
 - **One Earth**, no human factions; missions come from Earth. The **Wakeful** stay: raiders who left Earth's companies. They are the enemies in the Milky Way.
 - Earth pilots fly in the Milky Way only. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
-- The intro: a 30–60 s film on the first start, skippable, before the first flight, drawn as pictures with PixelLab. Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
+- The intro: a 30–60 s film on the first start, skippable, before the first flight. How it is drawn is open now that PixelLab draws no pictures (board task `intro`). Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
 
 ## Species
 | Species | Galaxy | Ships | To you | You learn |
@@ -32,7 +32,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **Tesk** | Shroud | built: turned squares | hostile ships, but the best market | prices move, tolls on jumps |
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile | — |
 
-- 5 ships each (scout, worker, warship, carrier, boss), no grid inside. Shapes are tried with PixelLab.
+- 5 ships each (scout, worker, warship, carrier, boss), no grid inside. Low poly models like the rest (`06-art-style.md`).
 - 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home system sells them, for coins and its drop (`02-resources.md`).
 - Every species builds its own stations, shaped like its ships. You can dock at all of them: sell, buy, save, respawn. Every station has a safe zone where nobody attacks.
 - No friendly alien pilots: in alien galaxies there are only enemies. You overhear their chat.
@@ -63,4 +63,4 @@ Paints: steel from the start, three bought at stations, two won by finishing a s
 
 ## Achievements
 Only for the player, like on Steam: a picture, a name, a line. They give nothing in the game. Each one is a number the game already counts, reaching a goal.
-Their pictures are existing sprites in a hexagon, so they cost no PixelLab generations.
+Their pictures are existing sprites in a hexagon, so they cost no new art.

@@ -120,6 +120,35 @@ def truss(b, p0, p1, w, m='station_grey'):
             q2 = p0 + d * (L * (i + 1) / k)
             b.cyl(q - n * (1 if i % 2 else -1), q2 + n * (1 if i % 2 else -1), .08, .08, 4, 'station_dark')
 
+def crane(b, x, y, z, h, jib, rz=0.0):
+    """Lattice tower with a jib, counterweight, cab and a hanging hook."""
+    with b.at((x, y, z), rz=rz):
+        s = .32
+        corners = [(-s, -s), (s, -s), (s, s), (-s, s)]
+        for cx, cy in corners:
+            b.cyl((cx, cy, 0), (cx, cy, h), .06, .06, 4, 'trim_orange')
+        k = int(h / .7)
+        for i in range(k):
+            z0, z1 = h * i / k, h * (i + 1) / k
+            for j in range(4):
+                a, c = corners[j], corners[(j + 1) % 4]
+                b.cyl((a[0], a[1], z0), (c[0], c[1], z1), .03, .03, 4, 'paint_accent_dark')
+        b.box(0, 0, h, .9, .9, .3, 'station_dark', bevel=.04)
+        b.box(.45, 0, h + .3, .5, .5, .4, 'trim_orange', bevel=.05)
+        b.box(.68, 0, h + .38, .04, .34, .2, 'glass')
+        # jib and counter-jib
+        for sy in (-.15, .15):
+            b.cyl((-1.4, sy, h + .35), (jib, sy, h + .35), .05, .05, 4, 'trim_orange')
+        b.cyl((-1.4, 0, h + .7), (jib, 0, h + .55), .04, .04, 4, 'trim_orange')
+        for i in range(int((jib + 1.4) / .6)):
+            xx = -1.4 + i * .6
+            b.cyl((xx, -.15, h + .35), (xx + .3, 0, h + .65), .025, .025, 4, 'paint_accent_dark')
+            b.cyl((xx, .15, h + .35), (xx + .3, 0, h + .65), .025, .025, 4, 'paint_accent_dark')
+        b.box(-1.2, 0, h + .05, .6, .6, .32, 'station_dark', bevel=.04)
+        b.cyl((jib * .75, 0, h + .33), (jib * .75, 0, h * .45), .015, .015, 3, 'metal_black')
+        b.box(jib * .75, 0, h * .45 - .2, .2, .2, .2, 'hazard', bevel=.03)
+        b.box(0, 0, h + .9, .1, .1, .08, 'lamp_r')
+
 def station():
     b = B()
     R, N = 16, 12
@@ -150,6 +179,14 @@ def station():
                 b.box(-L * .18, 0, 1.03, .8, .8, .3, 'station_grey', bevel=.06)
                 b.lathe((L * .2, .3, 1.03), (L * .2, .3, 1.35), [(0, .35), (1, .3)], 8, 'station_grey', cap1='station_dark')
                 b.lathe((L * .2, .3, 1.35), (L * .2, .3, 1.7), [(0, .05), (.4, .05), (.5, .45), (1, .5)], 8, ['metal', 'station_white', 'station_white'], cap1='station_grey')
+                if i in (2, 8):
+                    crane(b, L * .36, -1.3, 1.0, 4.2, 4.0, rz=-.6)
+            # support legs below the ring
+            for sx in (-L * .3, L * .3):
+                b.box(sx, 0, -3.4, .5, 3.2, .5, 'station_dark', bevel=.05)
+                b.cyl((sx, -1.5, -3.2), (sx, -1.5, -1.2), .12, .12, 5, 'station_grey')
+                b.cyl((sx, 1.5, -3.2), (sx, 1.5, -1.2), .12, .12, 5, 'station_grey')
+                b.cyl((sx, -1.5, -3.2), (sx, 1.5, -1.2), .07, .07, 4, 'station_dark')
             # window strips on both sides
             for sy in (-2.22, 2.22):
                 b.box(0, sy, -.05, L * .7, .06, .35, 'glass_dark')

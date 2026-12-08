@@ -40,12 +40,12 @@ const MARKS = [null,
   { name: 'M3', size: [2, 2], grow: 6, mult: 2.2, price: 100, color: '#4aa8ff' },
   { name: 'M4', size: [2, 2], grow: 10, mult: 3.2, price: 1000, color: '#ffb03a' }];
 const LOOKS = [
-  { id: 'steel', name: 'Steel', main: '#8b94a0', accent: '#b9c0c9' },
-  { id: 'red', name: 'Wakeful', main: '#d8433a', accent: '#e6e2d8' },
-  { id: 'blue', name: 'Ocean', main: '#3f7fe0', accent: '#d8433a', price: 20000 },
-  { id: 'green', name: 'Moss', main: '#4da365', accent: '#e3b04b', price: 50000 },
-  { id: 'sand', name: 'Sand', main: '#d9a758', accent: '#8a4b34', price: 100000 },
-  { id: 'night', name: 'Hush', main: '#4a5068', accent: '#a673e0' }];
+  { id: 'steel', name: 'Steel', main: '#4a4f57', accent: '#b0602c' },
+  { id: 'red', name: 'Wakeful', main: '#5c2f2a', accent: '#8f8a80' },
+  { id: 'blue', name: 'Ocean', main: '#2c4560', accent: '#a0442c', price: 20000 },
+  { id: 'green', name: 'Moss', main: '#3a4a3c', accent: '#a08236', price: 50000 },
+  { id: 'sand', name: 'Sand', main: '#6e5f4a', accent: '#5a3626', price: 100000 },
+  { id: 'night', name: 'Hush', main: '#2c2e3a', accent: '#6c4f96' }];
 const ORES = [
   ['iron', 'Iron', 1, '#f04a10'], ['cobalt', 'Cobalt', 1, '#0a22e8'], ['copper', 'Copper', 2, '#07cfb3'], ['quartz', 'Rose Quartz', 2, '#ff6dca'],
   ['titanium', 'Titanium', 2, '#e6eaee'], ['aurelite', 'Aurelite', 3, '#f0bc00'], ['cryonite', 'Cryonite', 3, '#128df9'],
@@ -60,7 +60,7 @@ const ZONES = {
   badlands: { name: 'Badlands', color: '#ff5a4f', weapons: true, ores: ['aurelite', 'cryonite', 'pyrax'] },
   void: { name: 'Deep Void', color: '#a070ff', weapons: true, ores: ['voidglass', 'nexium'] },
 };
-const PAL = { pilot: { main: '#8f8578', accent: '#ff8a2a' }, wakeful: { main: '#6f4b44', accent: '#ff4a3d' } };
+const PAL = { pilot: { main: '#5a5650', accent: '#b8782e' }, wakeful: { main: '#3e2c28', accent: '#a83a2c' } };
 const LASER_RANGE = 36, FORGET = 250, SENSOR = 62, WORLD = 680;
 const STATION = new V3(0, 0, 0), STATION_R = 42, HAVEN_R = 190;
 const BAD = new V3(430, 0, -340), BAD_R = 225, VOID = new V3(-440, 0, 350), VOID_R = 215;
@@ -70,18 +70,19 @@ const canvas = $('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = .95;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0b0a1c');
+scene.background = new THREE.Color('#07080b');
 const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 1500);
 const CAM_OFF = new V3(0, 68, 30);
-const hemi = new THREE.HemisphereLight('#c9d6ff', '#2a2240', 1.1);
-const sunL = new THREE.DirectionalLight('#fff3e0', 2.4);
+const hemi = new THREE.HemisphereLight('#aeb8c8', '#1a1a20', .7);
+const sunL = new THREE.DirectionalLight('#ffe8cc', 2.6);
 sunL.position.set(-40, 80, -30);
 scene.add(hemi, sunL, sunL.target);
-const composer = new L.EffectComposer(renderer);
+// post-processing skips the canvas antialiasing, so render into a 4x multisampled target instead
+const composer = new L.EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
 composer.addPass(new L.RenderPass(scene, camera));
-const bloom = new L.UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 0.9);
+const bloom = new L.UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.4, 0.88);
 composer.addPass(bloom);
 composer.addPass(new L.OutputPass());
 function resize() {
@@ -103,6 +104,14 @@ function loadModels() {
       }
     });
     for (const n of [...g.scene.children]) LIB[n.name] = n;
+    // planets shade smooth: normals point away from the centre (rings stay faceted)
+    for (const name of ['planet_earth', 'planet_ringed', 'planet_red', 'moon', 'sun']) LIB[name].traverse(m => {
+      if (!m.isMesh || m.material.name.startsWith('ring')) return;
+      m.material = m.material.clone(); m.material.flatShading = false; m.material.needsUpdate = true;
+      const p = m.geometry.attributes.position, nrm = new Float32Array(p.count * 3), v = new V3();
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); nrm.set([v.x, v.y, v.z], i * 3); }
+      m.geometry.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    });
     res();
   }, rej));
 }
@@ -132,7 +141,7 @@ function eachMat(o, f) { o.traverse(m => { if (m.isMesh) f(m.material, m); }); }
 
 // ---------------------------------------------------------------- shared fx
 const FLAME_GEO = new THREE.ConeGeometry(.3, 1.3, 8).translate(0, .5, 0).rotateX(Math.PI / 2);
-const flameMat = new THREE.MeshBasicMaterial({ color: '#7fe8ff', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false });
+const flameMat = new THREE.MeshBasicMaterial({ color: '#6fd0f0', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false });
 const hushFlameMat = flameMat.clone(); hushFlameMat.color.set('#ff4fd8');
 const CHUNK_GEO = new THREE.IcosahedronGeometry(.32, 0);
 const SPARK_GEO = new THREE.OctahedronGeometry(.13, 0);
@@ -169,7 +178,7 @@ function addFx(obj, life, update) { scene.add(obj); fx.push({ obj, t: 0, life, u
 // ---------------------------------------------------------------- state
 const S = {
   coins: 10000000, xp: 0, level: 1, cargo: {}, salvage: {},
-  owned: {}, setups: {}, ships: ['nano'], cls: 'nano', look: 'blue', looksOwned: ['steel', 'red', 'night', 'blue'],
+  owned: {}, setups: {}, ships: ['nano'], cls: 'nano', look: 'steel', looksOwned: ['steel', 'red', 'night'],
   queue: [], achievements: new Set(),
 };
 for (const id in MODS) for (let l = 1; l <= 4; l++) S.owned[id + ':' + l] = [6, 3, 2, 1][l - 1];
@@ -227,14 +236,14 @@ function points(n, spread, y, size, color, opacity) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   return new THREE.Points(g, new THREE.PointsMaterial({ size, color, transparent: true, opacity, sizeAttenuation: false, depthWrite: false }));
 }
-starL.add(points(1800, 260, -260, 1.6, '#cfd8ff', .8), points(400, 260, -250, 2.6, '#fff1d6', .9));
+starL.add(points(1800, 260, -260, 1.5, '#b8c0cc', .6), points(400, 260, -250, 2.4, '#e8dcc4', .7));
 moteL.add(points(1600, 700, -4, 1.4, '#8f9cc8', .35));
 function nebula(color, x, z, s, o) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.position.set(x, -60, z); nebL.add(m);
 }
-nebula('#5a2f8a', -90, -40, 260, .22); nebula('#1f4f8a', 120, 90, 300, .2); nebula('#8a2f5a', 160, -140, 220, .14); nebula('#2f6a8a', -160, 160, 260, .16);
+nebula('#2c2a3a', -90, -40, 260, .25); nebula('#1c2a3a', 120, 90, 300, .22); nebula('#3a2a24', 160, -140, 220, .16); nebula('#22303a', -160, 160, 260, .18);
 
 // ---------------------------------------------------------------- world objects
 const ents = [];      // ships
@@ -315,22 +324,23 @@ function spawnOre(zone, pos) {
   const ore = ORE[pick(ZONES[z].ores)];
   const g = model('ore_' + Math.floor(rnd(0, 4)), { vein: ore.color });
   g.position.copy(p); g.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6));
-  const glow = glowSprite(ore.color, 4.5, .35); glow.position.y = -.2; const holder = new THREE.Group(); holder.add(g, glow); holder.position.copy(p); g.position.set(0, 0, 0);
+  g.scale.setScalar(2.2);
+  const glow = glowSprite(ore.color, 8, .2); glow.position.y = -.2; const holder = new THREE.Group(); holder.add(g, glow); holder.position.copy(p); g.position.set(0, 0, 0);
   scene.add(holder);
-  ores.push({ type: 'ore', g: holder, rock: g, pos: holder.position, ore, radius: 1.3, spin: new V3(rnd(-.4, .4), rnd(-.4, .4), rnd(-.4, .4)), taken: false });
+  ores.push({ type: 'ore', g: holder, rock: g, pos: holder.position, ore, radius: 2.6, spin: new V3(rnd(-.4, .4), rnd(-.4, .4), rnd(-.4, .4)), taken: false });
 }
 
 function buildWorld() {
   station = model('station_wheel');
   station.scale.setScalar(2); station.position.set(0, -13, 0); scene.add(station);
-  const sg = glowSprite('#7fd8ff', 60, .1); sg.position.set(0, -14, 0); scene.add(sg);
+  const sg = glowSprite('#8fb0c0', 60, .05); sg.position.set(0, -14, 0); scene.add(sg);
   earth = model('planet_earth'); earth.scale.setScalar(2);
   const tilt = new THREE.Group(); tilt.rotation.set(1.2, 0, .4); tilt.position.set(40, -95, -4); tilt.add(earth); planetL.add(tilt);
   const moon = model('moon'); moon.position.set(58, -95, -30); planetL.add(moon);
   const ringed = model('planet_ringed'); ringed.scale.setScalar(1.6); ringed.position.set(-60, -150, 48); ringed.rotation.z = .3; planetL.add(ringed);
   const red = model('planet_red'); red.rotation.set(1.1, 0, .5); red.position.set(70, -140, 60); planetL.add(red);
   const sun = model('sun'); sun.scale.setScalar(.6); sun.position.set(-170, -260, -210); planetL.add(sun);
-  const sglow = glowSprite('#ffcf7a', 80, .28); sglow.position.copy(sun.position); planetL.add(sglow);
+  const sglow = glowSprite('#e8a860', 80, .2); sglow.position.copy(sun.position); planetL.add(sglow);
   for (let i = 0; i < 55; i++) spawnOre();
   // plain rocks for decoration
   for (let i = 0; i < 90; i++) {
@@ -344,8 +354,8 @@ function buildWorld() {
       new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .16, depthWrite: false }));
     ring.position.set(c.x, -16, c.z); scene.add(ring);
   }
-  const vglow = glowSprite('#3a1f66', 420, .5); vglow.position.set(VOID.x, -40, VOID.z); scene.add(vglow);
-  const bglow = glowSprite('#6a1f1f', 400, .35); bglow.position.set(BAD.x, -40, BAD.z); scene.add(bglow);
+  const vglow = glowSprite('#24163a', 420, .45); vglow.position.set(VOID.x, -40, VOID.z); scene.add(vglow);
+  const bglow = glowSprite('#3a1a14', 400, .3); bglow.position.set(BAD.x, -40, BAD.z); scene.add(bglow);
   // NPCs
   for (let i = 0; i < 6; i++) spawnPilot();
   for (let i = 0; i < 5; i++) spawnEnemy('wakeful', 'mili', BAD, true);
@@ -758,7 +768,7 @@ const mapC = $('map').getContext('2d');
 function drawMap(z) {
   const c = mapC, W = 300, H = 260;
   c.clearRect(0, 0, W, H);
-  c.fillStyle = '#121633'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#121418'; c.fillRect(0, 0, W, H);
   const s = 118 / WORLD, cx = W / 2, cy = H / 2;
   const P = p => [cx + p.x * s, cy + p.z * s];
   c.globalAlpha = .18;
@@ -780,7 +790,7 @@ function drawMap(z) {
     c.beginPath(); c.moveTo(0, -8); c.lineTo(6, 6); c.lineTo(-6, 6); c.fill(); c.restore();
     if (!docked) {   // side of the map that faces the station
       const a = Math.atan2(STATION.z - player.pos.z, STATION.x - player.pos.x);
-      c.strokeStyle = '#7fd8ff'; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, 150, a - .35, a + .35); c.stroke();
+      c.strokeStyle = '#8fb0c0'; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, 150, a - .35, a + .35); c.stroke();
     }
   }
   c.strokeStyle = ZONES[z].color; c.lineWidth = 10;
@@ -809,7 +819,7 @@ const vr = new THREE.WebGLRenderer({ canvas: vcan, antialias: true, alpha: true 
 vr.setPixelRatio(Math.min(devicePixelRatio, 2)); vr.toneMapping = THREE.ACESFilmicToneMapping;
 const vscene = new THREE.Scene();
 const vcam = new THREE.PerspectiveCamera(35, 1, .1, 500);
-vscene.add(new THREE.HemisphereLight('#d6e0ff', '#2a2240', 1.3));
+vscene.add(new THREE.HemisphereLight('#c8d0dc', '#1a1a20', 1.0));
 const vsun = new THREE.DirectionalLight('#fff3e0', 2.4); vsun.position.set(-4, 10, -3); vscene.add(vsun);
 const vroot = new THREE.Group(); vscene.add(vroot);
 const ov = { kind: null, spin: true, yaw: 0, pitch: .9, dist: 10 };
@@ -1149,7 +1159,7 @@ function tick(t) {
   for (const l of layers) { const k = 1 - l.userData.f; l.position.set(focus.x * k, 0, focus.z * k); }
   sunL.position.set(focus.x - 40, 80, focus.z - 30); sunL.target.position.copy(focus);
   const dark = player.pos.distanceTo(VOID) < VOID_R ? .25 : 1;
-  sunL.intensity += (2.4 * dark - sunL.intensity) * Math.min(1, dt * 2);
+  sunL.intensity += (2.6 * dark - sunL.intensity) * Math.min(1, dt * 2);
   updateHud(dt); updateLabel();
   composer.render();
   renderViewer(dt);

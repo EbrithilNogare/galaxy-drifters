@@ -9,7 +9,8 @@
  *  - Looks are only paint / shape. They never change the grid.
  *  - Module outputs are M1 values; marks[].mult scales them.
  *  - Rules that use these numbers: design/ship-rules.js (code) and docs/design/01-ship.md (text).
- *  - Pictures: ship-sprites.js (outside), ship-interiors.js (floors), world-sprites.js (modules, rocks, sky), station-sprites.js.
+ *  - Pictures: low poly 3D models (art below, docs/design/06-art-style.md). Until the design doc is redrawn it still shows the old
+ *    code-drawn sprites: ship-sprites.js, ship-interiors.js, world-sprites.js, station-sprites.js.
  */
 window.GDD = {
   meta: { title: "Galaxy Drifters", version: "0.6", updated: "2026-12-07" },
@@ -43,7 +44,7 @@ window.GDD = {
     stack: [
       { id: "ts",        name: "TypeScript",        role: "Language, strict mode" },
       { id: "vite",      name: "Vite",              role: "Dev server + build, chosen for its PWA plugin" },
-      { id: "pixi",      name: "PixiJS",            role: "Rendering: 2D sprites on the graphics card, crisp pixels, parallax layers" },
+      { id: "engine",    name: "three.js or Unity", role: "Rendering: low poly 3D models on the flat play plane, slightly tilted camera, real lights. Which one: open question `engine`" },
       { id: "dom",       name: "Plain DOM + CSS",   role: "Everything you click, read in a panel or type, over the canvas; pixel look from hud.js. Tiny signals, no React" },
       { id: "vitest",    name: "Vitest",            role: "Unit tests for pure game logic" },
       { id: "pwa",       name: "PWA",               role: "Installable web app, offline, landscape lock" },
@@ -159,11 +160,11 @@ window.GDD = {
       { id: "planets", name: "Planets & sun", parallax: 0.06, holds: "Planets, star glow" },
       { id: "stars",   name: "Star field",    parallax: 0.01, holds: "Distant stars" },
     ],
-    // Locked: 1 art pixel = 2 real pixels on Full HD, for the world and the GUI. Other screens: HUD.pixel in hud.js. No zoom.
-    screen: [960, 540], // art pixels on a Full HD screen
+    // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera height, no zoom.
+    screen: [960, 540], // GUI art pixels on a Full HD screen
     wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
     rocksPerScreen: 2, // on a Full HD screen (1920×1080)
-    rockSize: 32, // px at richness x1; a rock is rockSize × rich (48 px at x1.5, 64 px at x2). Any ship can pick any rock up. A Micro is 48 px. The code-drawn rocks are 32 px stand-ins until PixelLab.
+    rockSize: 2, // grid cells across at richness x1; a rock is rockSize × rich (3 at x1.5, 4 at x2). Any ship can pick any rock up. A Micro is 3 cells long.
   },
 
   // M1–M4. Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
@@ -193,12 +194,12 @@ window.GDD = {
   ],
   // Paints for all your ships. price = bought at a station; from = the side thread whose last mission gives it (story-data.js).
   looks: [
-    { id: "steel", name: "Steel", color: "#8b94a0", accent: "#b9c0c9" }, // from the start
-    { id: "red",   name: "Wakeful", from: "wakeful", color: "#d8433a", accent: "#e6e2d8" },
-    { id: "blue",  name: "Ocean",   price: 20000,  color: "#3f7fe0", accent: "#d8433a" },
-    { id: "green", name: "Moss",    price: 50000,  color: "#4da365", accent: "#e3b04b" },
-    { id: "sand",  name: "Sand",    price: 100000, color: "#d9a758", accent: "#8a4b34" },
-    { id: "night", name: "Hush",    from: "hush",    color: "#4a5068", accent: "#a673e0" },
+    { id: "steel", name: "Steel", color: "#4a4f57", accent: "#b0602c" }, // from the start; dark industrial paints (docs/design/06-art-style.md)
+    { id: "red",   name: "Wakeful", from: "wakeful", color: "#5c2f2a", accent: "#8f8a80" },
+    { id: "blue",  name: "Ocean",   price: 20000,  color: "#2c4560", accent: "#a0442c" },
+    { id: "green", name: "Moss",    price: 50000,  color: "#3a4a3c", accent: "#a08236" },
+    { id: "sand",  name: "Sand",    price: 100000, color: "#6e5f4a", accent: "#5a3626" },
+    { id: "night", name: "Hush",    from: "hush",    color: "#2c2e3a", accent: "#6c4f96" },
   ],
 
   shipRules: {
@@ -302,21 +303,21 @@ window.GDD = {
   // loot = what a destroyed ship always gives, [from, to] pieces of salvage: 1–3 from small and mid ships, 10–15 from big ones and bosses. Tier 5 only from bosses.
   factions: [
     { id: "pilots",  name: "Earth pilots",      stance: "pilot",     zone: "frontier",
-      pal: { hull: "#8f8578", stripe: "#ff8a2a" }, note: "Miners and haulers from Earth. They never fight you, and you cannot shoot them.",
+      pal: { hull: "#5a5650", stripe: "#b8782e" }, note: "Miners and haulers from Earth. They never fight you, and you cannot shoot them.",
       ships: [
         { id: "micro", loot: {} },
         { id: "midt", loot: {} },
         { id: "maxt", loot: {} },
       ] },
     { id: "raiders", name: "The Wakeful",       stance: "hostile",   zone: "badlands",
-      pal: { hull: "#6f4b44", stripe: "#ff4a3d" }, note: "Miners who left the companies and took the ships. They never dock again.",
+      pal: { hull: "#3e2c28", stripe: "#a83a2c" }, note: "Miners who left the companies and took the ships. They never dock again.",
       ships: [
         { id: "mili", loot: { scrap: [1, 3] } },
         { id: "bigs", loot: { boards: [6, 9], lens: [4, 6] } },
         { id: "maxf", boss: true, loot: { core: [6, 9], relic: [4, 6] } },
       ] },
     { id: "hush",    name: "The Hush",          stance: "hostile",   zone: "void",
-      pal: { hull: "#4a3560", stripe: "#ff4fd8" }, note: "Life in dark matter. It comes out around burned-out stars.",
+      pal: { hull: "#33283f", stripe: "#e04fc0" }, note: "Life in dark matter. It comes out around burned-out stars.",
       ships: [
         { id: "drone", like: "nano", loot: { scrap: [1, 3] } },
         { id: "hive", like: "max", boss: true, loot: { core: [4, 6], relic: [6, 9] } },
@@ -403,7 +404,7 @@ window.GDD = {
     { when: "Your story",                 name: "You",             text: "A miner finds a Sunlighter base, crosses black holes, studies every species, and follows a dream." },
   ],
 
-  // Alien species. ships: scout, worker, warship, carrier, boss (pictures later, PixelLab). drop = resource id. Modules: 2 each for now, paid with coins and their drop.
+  // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with coins and their drop.
   species: [
     { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
     { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
@@ -488,9 +489,55 @@ window.GDD = {
     ],
   },
 
+  // The look of the 3D models (rules: docs/design/06-art-style.md). The Blender kit (prototype/…/blender/kit.py) builds its materials from this list.
+  // material: [colour, glow, metal, roughness]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
+  art: {
+    materials: {
+      paint:  { note: "Swapped per look and faction in the game; the shades are worked out from the two colours",
+        paint_main: ["#4a4f57"], paint_main_dark: ["#363a41"], paint_accent: ["#b0602c"], paint_accent_light: ["#c98a5c"], paint_accent_dark: ["#7e4422"] },
+      metal:  { note: "Gunmetal: the frame, plates, pipes and vents of everything",
+        metal: ["#6c7077", 0, 0, .6], metal_light: ["#8b8f95", 0, 0, .6], metal_mid: ["#4e5258", 0, 0, .65], metal_dark: ["#2b2e33"], metal_black: ["#141518"], hazard: ["#b88a2c"],
+        hull_light: ["#d4d8de"], hull_mid: ["#7d8590"], hull_dark: ["#454b57"] },
+      glow:   { note: "The only things that shine: engines, lasers, ore, shields and a few lamps",
+        engine_glow: ["#5fd0f0", 3], laser_glow: ["#ff6a5f", 4], vein: ["#ffffff", 2.5], shield_glow: ["#7fc8ef", 1.3], core_glow: ["#5fc8e8", 1.6], screen: ["#3fb8c8", 1],
+        glass: ["#2f6e88", .2, 0, .15], glass_dark: ["#1d3a4c", .1, 0, .15], lamp: ["#59f07a", 2], lamp_y: ["#ffad42", 1.6], lamp_r: ["#e8452f", 1.6], lamp_g: ["#5fd08a", 1.2], lamp_b: ["#6fc8e8", 1.2],
+        light_orange: ["#ffad3b", 2.5], light_blue: ["#7fe3ff", 2.5], light_red: ["#ff4a3d", 2.5], salvage_glow: ["#ffd36b", 2.5] },
+      module: { note: "Category colours of modules, darkened so they sit in the metal",
+        mod_defense: ["#4c6f8e"], mod_power: ["#a8863a"], mod_power_glow: ["#ffb84a", 2], mod_cargo: ["#5f7348"], mod_boost: ["#6a5684"], mod_boost_glow: ["#b88aff", 1.6], mod_laser: ["#9a4436"], mod_engine: ["#3c7270"] },
+      station: { note: "Stations: concrete grey, rust trim, dark runways",
+        station_white: ["#6e7278"], station_grey: ["#50545a"], station_dark: ["#2c2f34"], solar: ["#1e2a3e", 0, .4, .35], trim_orange: ["#9c5428"], runway: ["#1b1d21"] },
+      inside: { note: "Inside a ship: dark deck, the module grid as plates",
+        deck: ["#1a1c20"], tile: ["#3b4048"], tile_edge: ["#565c66"], tile_engine: ["#1f3a44"] },
+      rock:   { note: "Rocks and wrecks; the vein colour is set per mineral in the game",
+        rock: ["#5e5a62"], rock_dark: ["#423f46"], rock_light: ["#7a7680"], rock_plain: ["#55525a"], rock_plain_dark: ["#3c3a40"], wreck: ["#2a2724"], wreck_burn: ["#ff6a1f", 1.8] },
+      hush:   { note: "The Hush: dark violet bodies, one pink glow",
+        hush_body: ["#33283f"], hush_dark: ["#1c1524"], hush_light: ["#4a3a5c"], hush_glow: ["#e04fc0", 2.4] },
+      planet: { note: "Planets and suns, muted so they stay background",
+        sand_1: ["#8f7a5e"], sand_2: ["#7a6550"], sand_3: ["#625040"], sand_4: ["#a08a6c"], ring_1: ["#7d6c58"], ring_2: ["#55483c"], ring_3: ["#93826c"],
+        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#c3c8cd"],
+        moon_1: ["#5e5e64"], moon_2: ["#48484e"], moon_3: ["#707076"], mars_1: ["#8a4a32"], mars_2: ["#6c3826"], mars_3: ["#9c6a4c"],
+        sun: ["#ffc070", 3], sun_hot: ["#ffe2a8", 3.5], sun_dark: ["#e8903a", 2.6] },
+    },
+    // Most triangles one model may have (measured on the prototype, rounded up).
+    budget: [
+      { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
+      { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 6000 },
+      { what: "One floor inside a ship", tris: 6000 }, { what: "Station", tris: 15000 }, { what: "Module", tris: 600 }, { what: "Gun", tris: 300 },
+      { what: "Rock with ore", tris: 900 }, { what: "Plain rock, bolt, salvage", tris: 100 }, { what: "Wreck, Hush drone", tris: 500 }, { what: "Hush boss, ringed planet", tris: 2000 }, { what: "Planet, sun, moon", tris: 400 },
+    ],
+    camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
+  },
+
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
   // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
   openQuestions: [
+    { id: "engine", q: "Which engine draws the 3D world?",
+      why: "The prototype runs in three.js. Unity brings an editor, lighting and phone builds, but a heavy web build (about 10–20 MB, slow start on phones), C# instead of TypeScript, and the HTML GUI would sit outside it. Decide before M1 (first game code).",
+      options: [
+        { a: "three.js: the prototype's way; the web build stays small, the pixel GUI stays HTML over the canvas, all code TypeScript.", rec: true },
+        { a: "Unity (WebGL build): editor, lights and shaders ready; the GUI moves into Unity and the plan in docs/architecture.md is rewritten." },
+        { a: "Decide later with a small test: the same scene in both, measured on a phone." },
+      ] },
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
@@ -515,7 +562,7 @@ window.GDD = {
     { q: "Repair?",                     a: "Free. Shields recharge even in combat (5 s pause after reaching zero), HP only outside combat." },
     { q: "Currency?",                   a: "Coins." },
     { q: "Do Map / Build pause?",       a: "Never. The world keeps moving." },
-    { q: "Art pipeline?",               a: "PixelLab makes most pictures. AI gives direction and checks them. Game code adds paint, guns, fire and effects." },
+    { q: "Art pipeline?",               a: "Blender builds every model from code (the kit in the 3D prototype); AI models and checks renders. Game code adds paint, guns, fire and effects. No PixelLab for models." },
     { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
     { q: "Travel between galaxies?",    a: "Black holes, only for you, after the Sunlighter base." },
     { q: "Skills?",                     a: "One point per level on a hexagon board, keystones at the ends. Technology needs a level and a mission." },
@@ -534,16 +581,17 @@ window.GDD = {
     { q: "Fuel cells carried?",         a: "Yours, in the lab's cell store: 4 at the start, upgraded up to 100." },
     { q: "System names?",               a: "Keep the AI's first names for the 18 new systems; rename any later on the board." },
     { q: "Ores in a system?",          a: "Exactly two, nothing else; low tiers at the arm ends (and all around Sol), high tiers next to the black hole; one hot arm, one icy." },
-    { q: "Rich systems?",              a: "Bigger rocks that give more: x1 arm end (32 px), x1.5 middle (48 px), x2 next to the black hole (64 px); 70 pieces at x1." },
+    { q: "Rich systems?",              a: "Bigger rocks that give more: x1 arm end (2 cells), x1.5 middle (3 cells), x2 next to the black hole (4 cells); 70 pieces at x1." },
     { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
     { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
     { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },
-    { q: "Camera?",                     a: "Fixed north-up; the ship sprite rotates and stays centred. Interior view is ship-up." },
-    { q: "Art style?",                  a: "Outlined top-down pixel art for everything: ships, modules, rocks, stations, planets. 16 px per grid cell." },
-    { q: "Ships in flight?",            a: "The same pixel sprites, turned on the flat play plane. Guns and engine fire are separate layers." },
-    { q: "Ship colours?",               a: "Grey by default, then a paint with a main and an accent colour." },
+    { q: "Camera?",                     a: "Fixed north-up, looking almost straight down with a slight perspective (about 24° tilt); the ship model turns and stays centred. Interior view is ship-up." },
+    { q: "Art style?",                  a: "Dark industrial low poly 3D for the world: ships, modules, rocks, stations, planets. The GUI stays pixel art." },
+    { q: "Ships in flight?",            a: "Live 3D models that turn freely on the flat play plane. Guns and engine fire are separate parts." },
+    { q: "Ship colours?",               a: "Gunmetal and rust by default, then a paint with a main and an accent colour." },
+    { q: "Fit screen?",                 a: "The ship's inside as a 3D model from above; the module grid is flat metal plates." },
     { q: "Fighting?",                   a: "Click a ship to focus it, double-click to start or stop firing. An angry enemy follows you until you are very far away." },
-    { q: "Pixel size?",                 a: "Locked for everything, GUI included: 2 real pixels on Full HD. No zoom." },
+    { q: "Pixel size?",                 a: "GUI only: 2 real pixels on Full HD. The 3D world has a fixed camera height, no zoom." },
     { q: "Controls?",                   a: "Point-to-move: hold to steer toward the pointer, tap/click to fly to a spot. WASD only secondary." },
   ],
 

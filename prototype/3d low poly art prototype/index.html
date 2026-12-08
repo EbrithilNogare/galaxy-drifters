@@ -6,11 +6,11 @@
 <title>Galaxy Drifters – 3D low poly art prototype</title>
 <style>
 :root {
-  --ink: #e9eef7; --dim: #9aa6ba; --panel: rgba(18, 22, 40, .88); --line: #3a4466; --hex: #2a3150;
-  --hp: #e0484a; --sh: #3f8fe6; --cargo: #6c7894; --xp: #9a5fe0; --coin: #ffcf3f;
+  --ink: #dfe2e6; --dim: #8e949c; --panel: rgba(16, 17, 20, .9); --line: #3c4047; --hex: #26292e;
+  --hp: #b8443a; --sh: #3f7fb0; --cargo: #5c6168; --xp: #7a5aa0; --coin: #d8a640;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0b16; color: var(--ink);
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07080b; color: var(--ink);
   font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
 canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
 .hex { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
@@ -18,15 +18,15 @@ canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 10
 
 /* top left stats */
 #stats { position: fixed; left: 10px; top: 10px; display: flex; gap: 6px; align-items: flex-start; pointer-events: none; }
-#lvl { width: 78px; height: 70px; background: #6a5cd6; display: grid; place-items: center; padding: 3px; }
-#lvl > div { width: 100%; height: 100%; background: #2c2d5c; display: grid; place-items: center; text-align: center; }
-#lvl small { display: block; font-size: 11px; letter-spacing: 1px; color: #d4d0ff; }
+#lvl { width: 78px; height: 70px; background: #5a5f68; display: grid; place-items: center; padding: 3px; }
+#lvl > div { width: 100%; height: 100%; background: #1f2126; display: grid; place-items: center; text-align: center; }
+#lvl small { display: block; font-size: 11px; letter-spacing: 1px; color: #b8bcc2; }
 #lvl b { font-size: 26px; line-height: 1; }
 .bars { display: grid; gap: 3px; width: 210px; }
-.bar { position: relative; height: 16px; background: #1b2036; border: 1px solid #39436a; border-radius: 2px 8px 8px 2px; overflow: hidden; }
+.bar { position: relative; height: 16px; background: #16181c; border: 1px solid #3c4047; border-radius: 2px 8px 8px 2px; overflow: hidden; }
 .bar i { position: absolute; inset: 0; transform-origin: left; }
 .bar span { position: relative; display: flex; justify-content: space-between; padding: 0 8px; font-size: 11px; line-height: 14px; text-shadow: 0 1px 1px #0008; }
-#coins { margin-top: 3px; display: inline-flex; gap: 6px; align-items: center; padding: 1px 10px; border: 1px solid #39436a; border-radius: 9px; background: #1b2036; font-size: 12px; }
+#coins { margin-top: 3px; display: inline-flex; gap: 6px; align-items: center; padding: 1px 10px; border: 1px solid #3c4047; border-radius: 9px; background: #16181c; font-size: 12px; }
 #coins::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--coin); box-shadow: 0 0 4px var(--coin); }
 
 /* top right: menu + map */
@@ -34,14 +34,14 @@ canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 10
 #menu { display: flex; flex-wrap: wrap; width: 290px; justify-content: flex-end; gap: 2px 0; margin-top: 4px; }
 .mbtn { width: 58px; height: 52px; background: var(--line); padding: 2px; cursor: pointer; border: 0; margin-left: -6px; }
 .mbtn:nth-child(even) { margin-top: 26px; }
-.mbtn > div { width: 100%; height: 100%; background: #20263f; display: grid; place-items: center; color: #c9d3ea; transition: background .15s; }
-.mbtn:hover > div { background: #34406a; }
+.mbtn > div { width: 100%; height: 100%; background: #1c1e22; display: grid; place-items: center; color: #b8bcc2; transition: background .15s; }
+.mbtn:hover > div { background: #2e3238; }
 .mbtn svg { width: 22px; height: 22px; fill: currentColor; }
 .mbtn.hidden { display: none; }
-.mbtn.station > div { color: #9fe0ff; }
+.mbtn.station > div { color: #e09a5a; }
 #mapwrap { text-align: center; }
 #map { width: 150px; height: 130px; cursor: pointer; display: block; }
-#place { display: inline-block; margin-top: 2px; padding: 1px 12px; border: 1px solid #39436a; border-radius: 8px; background: #1b2036; font-size: 11px; letter-spacing: 1px; }
+#place { display: inline-block; margin-top: 2px; padding: 1px 12px; border: 1px solid #3c4047; border-radius: 8px; background: #16181c; font-size: 11px; letter-spacing: 1px; }
 
 #tip { position: fixed; left: 12px; bottom: 10px; color: var(--dim); font-size: 12px; font-weight: 500; pointer-events: none; max-width: 60vw; }
 #toasts { position: fixed; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; pointer-events: none; }
@@ -50,7 +50,7 @@ canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 10
 #label { position: fixed; pointer-events: none; transform: translate(-50%, -100%); text-align: center; display: none; font-size: 11px; text-shadow: 0 1px 2px #000; }
 #label .mini { width: 90px; height: 5px; background: #0008; margin: 2px auto 0; border-radius: 3px; overflow: hidden; }
 #label .mini i { display: block; height: 100%; }
-#dock { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--panel); border: 1px solid #5fb8ff66; padding: 6px 14px; border-radius: 14px; color: #9fe0ff; display: none; pointer-events: none; }
+#dock { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--panel); border: 1px solid #b0602c88; padding: 6px 14px; border-radius: 14px; color: #e0a070; display: none; pointer-events: none; }
 
 /* overlays */
 .ov { position: fixed; inset: 5vh 4vw; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: none; flex-direction: column; backdrop-filter: blur(4px); }
@@ -63,14 +63,14 @@ canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 10
 .ov .side.r { border-right: 0; border-left: 1px solid var(--line); width: 270px; }
 .ov .view { flex: 1; position: relative; min-width: 0; }
 .ov .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-button.b { background: #2a3254; color: var(--ink); border: 1px solid #47538a; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
-button.b:hover { background: #3a4677; }
-button.b.on { background: #4b5bd0; border-color: #8090ff; }
+button.b { background: #24272c; color: var(--ink); border: 1px solid #44484f; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+button.b:hover { background: #30343a; }
+button.b.on { background: #7a4824; border-color: #b0602c; }
 button.b:disabled { opacity: .4; cursor: default; }
 .list { display: grid; gap: 4px; }
 .item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
 .item:hover { background: #ffffff0d; }
-.item.on { background: #4b5bd033; border-color: #6b7bf0; }
+.item.on { background: #b0602c26; border-color: #b0602c; }
 .item .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .item .n { flex: 1; }
 .item .c { color: var(--dim); font-size: 11px; }
@@ -86,7 +86,7 @@ h3 { margin: 12px 0 6px; font-size: 12px; letter-spacing: 1px; color: var(--dim)
 .swatch { width: 34px; height: 34px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; position: relative; overflow: hidden; }
 .swatch i { position: absolute; right: 0; bottom: 0; width: 45%; height: 45%; }
 .swatch.on { border-color: #fff; }
-#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0a0b16; font-size: 15px; color: var(--dim); z-index: 10; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #07080b; font-size: 15px; color: var(--dim); z-index: 10; }
 #death { position: fixed; inset: 0; display: none; place-items: center; background: #200a0ccc; z-index: 5; }
 #death.open { display: grid; }
 #death > div { background: var(--panel); border: 1px solid var(--line); padding: 20px 26px; border-radius: 10px; text-align: center; display: grid; gap: 10px; }

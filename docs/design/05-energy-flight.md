@@ -3,10 +3,10 @@
 Power rules: see `01-ship.md`.
 
 ## §space — Flight view
-- Gameplay is 2D on one flat **play plane**, drawn with PixiJS; the camera follows the ship.
+- Gameplay is 2D on one flat **play plane**, drawn as low poly 3D (`06-art-style.md`); the camera follows the ship.
 - On the plane (move 1:1 with the world): ship, NPCs, rocks, wrecks, stations.
 - Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`spaceView.layers`).
-- Ship is small on screen (a Micro ≈ 48 px, ~10% of height) so you see lots of space to search.
+- Ship is small on screen (a Micro ≈ 3 grid cells, ~10% of height) so you see lots of space to search.
 - Rocks: one small size. Click one to pick it up (see `02-resources.md`).
 - Wrecks are rare: 1 for every 100 living ships (`spaceView.wrecksPerShip`), plus the ships you destroy.
 - The background is dim and low in contrast, so rocks and ships stand out.
@@ -14,8 +14,7 @@ Power rules: see `01-ship.md`.
 ## Flight
 - Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
 - speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too.
-- Camera: follows ship, **fixed north-up**; the ship sprite rotates. No zoom; the pixel size is locked (`07-ui-controls.md`).
-  Rotated sprites are not pixel-aligned: how they turn is decided by eye on a test page (board task).
+- Camera: follows ship, **fixed north-up**; the ship model turns freely. Looks almost straight down, about 24° tilted, fixed height, no zoom (`gdd-data.js` → `art.camera`).
 - No heat to manage on the ship in v1. System effects (heat, dark, radiation): `03-universe-zones.md`.
 
 ## Jumps

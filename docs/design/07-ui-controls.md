@@ -18,7 +18,7 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 
 ## GUI
 Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts and the reasons: `docs/design-system.md`.
-- **Pixel size is locked:** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
+- **Pixel size is locked (GUI only; the world is 3D):** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
   with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
 - Phones keep the pixel size and get larger parts and text (`big`).
 - Top left: level, HP, shield, cargo, XP, coins.

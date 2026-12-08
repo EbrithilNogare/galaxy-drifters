@@ -17,7 +17,7 @@ Bigger, better ship = longer reach (more cargo, survives hostile zones).
 ## Game modes
 | Mode | What you do | Notes |
 |---|---|---|
-| Fly | Pilot in space, collect, fight | Default mode. Camera fixed north-up, ship sprite rotates |
+| Fly | Pilot in space, collect, fight | Default mode. Camera fixed north-up, ship model turns |
 | Fit | Place and remove modules | Anywhere out of combat. Switching ships needs a station |
 | Map | System map and galaxy map, find jump edges and black holes | |
 

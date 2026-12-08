@@ -1,6 +1,6 @@
 # Galaxy Drifters
 
-Single-player 2D top-down space game (flat play plane, parallax depth, PixiJS). You own ships from 11 classes and fit them: inner grid for modules, engine slots below it, laser slots outside;
+Single-player top-down space game (flat play plane, dark industrial low poly 3D models, pixel-art GUI). You own ships from 11 classes and fit them: inner grid for modules, engine slots below it, laser slots outside;
 fly it across star systems, collect minerals / salvage, trade for coins and modules at stations and fight NPCs in danger zones.
 Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`design/gdd-data.js` → `roadmap`) by one person with Claude Pro.
 
@@ -14,7 +14,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 4. Commit and push straight to `main`, no feature branches or pull requests. Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
-- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`.
+- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, the prototype's `game.js`, `blender/ships.py`, `blender/props.py` (never `models/*`).
 - Send agents only as the `work` skill says: for larger, separate tasks.
 - Check numbers with a script, not by reasoning.
 
@@ -56,9 +56,11 @@ Each fact has one home. Link to it, never copy it.
 | `design/garage.html` | Playable garage (https://claude.ai/artifact/ScEJ4v25MAtJmpHmnx47ak) |
 | `design/fleet.html` | Fleet page (https://claude.ai/artifact/CHRVDcqafoTpWjnCqeBvtL) |
 | `design/ship-rules.js` | Ship rules as pure code. Test: `node design/ship-rules.test.js` |
-| `design/ship-sprites.js`, `ship-interiors.js`, `world-sprites.js`, `station-sprites.js` | Sprites drawn by code. PixelLab replaces most of them, see `docs/design/06-art-style.md` |
+| `design/ship-sprites.js`, `ship-interiors.js`, `world-sprites.js`, `station-sprites.js` | Old pixel sprites drawn by code; the design doc shows them until it is redrawn in 3D |
+| `prototype/3d low poly art prototype/` | Blender kit that builds every 3D model (`blender/`), and the three.js art test. Art rules: `docs/design/06-art-style.md` |
+| `design/renders/` | Blender renders of the models for the design doc |
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
-| `assets/sprites/` | Finished PixelLab pictures (none yet) |
+| `assets/sprites/` | PixelLab drafts the design doc still shows (lab, faces, story) |
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
@@ -78,7 +80,7 @@ Each fact has one home. Link to it, never copy it.
   2. log it in `docs/decisions.md`,
   3. make sure `design/gdd.html` still renders it, then republish the artifact (same link).
 - **The game must not look made by AI.** Think like an art director first: what is this for, what in the world would answer it? Then build it only from the design system, which the user chose. Never restyle what the user already likes.
-- **Pictures:** use the `pixel-art` skill. PixelLab draws, the AI gives direction and checks. Only 2000 generations a month.
+- **3D models:** Blender builds them by code (the kit in the prototype); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures.
 - Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.

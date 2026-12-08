@@ -372,13 +372,14 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
   <!-- §art -->
   <section class="sec" id="art">
     <div class="sh"></div>
-    <p class="note">Outlined pixel art seen from straight above. One picture pixel is the same size everywhere, and one grid cell is 16 pixels.</p>
-    <div class="view" style="padding:16px;overflow-x:auto"><div id="zoomLadder" style="display:flex;gap:28px;align-items:flex-end;min-width:max-content"></div></div>
+    <p class="note">Dark industrial low poly 3D: working machines in the dark, seen from the game camera (about 24° from straight down). Flat colours, chamfered plates, glow only where it has a job. Only the world is 3D; the GUI stays pixel art (§system). The other sections still show the old pixel sprites until they are redrawn.</p>
+    <div class="grid g4" id="renders"></div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="panel"><div class="cap" style="margin-bottom:8px">Module levels</div><div class="legend" id="tierSw"></div></div>
-      <div class="panel"><div class="cap" style="margin-bottom:8px">Faction colours</div><div class="legend" id="facSw"></div></div>
-      <div class="panel"><div class="cap" style="margin-bottom:8px">Rules</div><div class="small">Black outline · light from top-left · visible machinery · grey until painted · made with PixelLab</div></div>
+      <div class="panel"><div class="cap" style="margin-bottom:8px">Rules</div><div class="small">Flat colours, no textures · detail is real geometry · gunmetal carries everything · one paint pair per ship · glow only on engines, lasers, ore, shields, lamps · chamfered edges, no smoothing · the top tells the shape · muted planets · built in Blender by code</div></div>
+      <div class="panel"><div class="cap" style="margin-bottom:8px">Paints</div><div class="legend" id="lookSw"></div><div class="cap" style="margin:12px 0 8px">Factions</div><div class="legend" id="facSw"></div><div class="cap" style="margin:12px 0 8px">Module levels (lamps)</div><div class="legend" id="tierSw"></div></div>
+      <div class="panel"><div class="cap" style="margin-bottom:8px">Triangles per model, at most</div><table class="t" id="triBudget"></table></div>
     </div>
+    <div class="grid g3" style="margin-top:12px" id="palette"></div>
   </section>
 
   <!-- §tech -->
@@ -632,15 +633,21 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
   $('#controls').innerHTML='<tr><th>Action</th><th>Phone</th><th>Desktop</th></tr>'+G.ui.controls.map(c=>`<tr><td>${c.action}</td><td>${c.touch}</td><td class="mono">${c.desktop}</td></tr>`).join('');})();
 
 /* ---------- §art ---------- */
-(()=>{const host=$('#zoomLadder'),add=(h,t)=>host.append(el('div',{style:'display:grid;gap:8px;justify-items:center',html:h+`<span class="cap">${t}</span>`}));
-  add(SV.img(...SV.ship('maxt',{look:'steel'}),1),'Max Transporter 1×');add(SV.img(...me('mids',{thrust:0}),2),'Mid Speed 2×');add(SV.img(...me('nano',{thrust:0}),4),'Nano 4×');add(SV.img(...mod('shield',4),5),'Shield M4 5×');add(SV.img(...mod('generator',1),5),'Generator M1 5×');add(SV.img(...res('cryonite'),4),'Cryonite 4×');
+(()=>{// renders: Blender preview.py view A (the game camera), design/renders/
+  for(const[f,t,d]of[['ship-nano','Nano','Starter. Paint Steel: gunmetal and rust'],['ship-maxf','Max Fighter','Guns and armour pods; engines in a row at the back'],['inside-max','Max, inside','The grid as flat plates, engine slots below'],['modules','Modules and guns','Machine on a base plate, level lamps at the bottom'],
+    ['rocks','Rocks, wreck, salvage','White veins are coloured per mineral in the game'],['station','Earth Station','Concrete grey, rust trim, dark runways'],['hush','The Hush','Grown, not built: no straight lines, one pink glow'],['planets','Planets and sun','Dull and simple, so the play plane stands out']])
+    $('#renders').append(el('div',{class:'card'},el('div',{class:'art',style:'padding:0;overflow:hidden'},el('img',{src:`renders/${f}.webp`,alt:t,style:'width:100%;display:block'})),el('h3',{},t),el('span',{class:'small'},d)));
+  $('#lookSw').innerHTML=G.looks.map(l=>`<span><i class="sw" style="background:linear-gradient(90deg,${l.color} 60%,${l.accent} 60%)"></i>${l.name}</span>`).join('');
+  $('#triBudget').innerHTML=G.art.budget.map(b=>`<tr><td>${b.what}</td><td class="mono" style="text-align:right">${b.tris.toLocaleString('en')}</td></tr>`).join('');
+  for(const[k,g]of Object.entries(G.art.materials)){const sw=Object.entries(g).filter(([n])=>n!=='note');
+    $('#palette').append(el('div',{class:'panel'},el('div',{class:'cap',style:'margin-bottom:6px'},k),el('p',{class:'small',style:'margin:0 0 8px'},g.note),el('div',{class:'legend',html:sw.map(([n,[c,glow]])=>`<span title="${c}${glow?' · glow '+glow:''}"><i class="sw" style="background:${c}${glow?`;box-shadow:0 0 6px ${c}`:''}"></i>${n}</span>`).join('')})));}
   $('#tierSw').innerHTML=G.marks.map(t=>`<span><i class="sw" style="background:${t.color}"></i>${t.name}</span>`).join('');
   $('#facSw').innerHTML=G.factions.map(f=>`<span><i class="sw" style="background:linear-gradient(90deg,${f.pal.hull} 60%,${f.pal.stripe} 60%)"></i>${f.name}</span>`).join('');})();
 
 /* ---------- §tech ---------- */
 (()=>{const T2=G.tech,L=$('#layersTech');
   L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Browser','PWA install','Capacitor → Android','Capacitor → iOS'].map(t=>el('span',{class:'feat'},t))));
-  L.append(el('div',{class:'layer'},el('b',{},'UI · DOM'),['HUD','drawers','point-to-move input','signal()','h()'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · PixiJS'),['parallax layers','pixel textures','locked pixel size'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'UI · DOM'),['HUD','drawers','point-to-move input','signal()','h()'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · three.js or Unity'),['low poly models','tilted camera','soft bloom'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer',style:'border-color:var(--accent)'},el('b',{},'Features'),T2.features.map(f=>el('span',{class:'feat',title:f.desc},f.id,' ',el('small',{},f.milestone+(f.deps.length?' ← '+f.deps.join(','):''))))));
   L.append(el('div',{class:'layer'},el('b',{},'Core'),['game loop (fixed 30 Hz)','world / components','event bus','input','save store','feature loader'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer'},el('b',{},'Tools'),T2.stack.map(s=>el('span',{class:'feat',title:s.role},s.name))));

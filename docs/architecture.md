@@ -5,10 +5,10 @@ Adding a mechanic means adding one folder. `node tools/check.js` enforces the ru
 
 ## Stack
 - **TypeScript** (strict) + **Vite**, **Vitest** for game logic.
-- **PixiJS**: 2D sprites on the graphics card, sprites from `assets/sprites/` (PixelLab), nearest-neighbour scaling, one locked pixel size (`HUD.pixel`), no zoom. Parallax layers for depth, additive blending for glow.
+- **3D renderer: three.js or Unity** (open question `engine`): low poly glTF models from Blender on the flat play plane, perspective camera about 24° from straight down, fixed height, no zoom (`docs/design/06-art-style.md`). Parallax layers for depth, additive blending for glow.
 - **Hosting:** GitHub Pages serves the built game (public repository, free). The server runs on Cloudflare (below).
-- **UI: plain DOM + CSS** over the PixiJS canvas, no React ✓. A tiny in-house `signal()` (≈50 lines) + `h()` helper. If UI grows complex: Lit.
-  The split: PixiJS draws the world and text that belongs to it (damage numbers, ship names, target brackets, radar). HTML draws everything you click,
+- **UI: plain DOM + CSS** over the 3D canvas, no React ✓. A tiny in-house `signal()` (≈50 lines) + `h()` helper. If UI grows complex: Lit.
+  The split: the renderer draws the world and text that belongs to it (damage numbers, ship names, target brackets, radar). HTML draws everything you click,
   read in a panel or type into, sign-in included. HTML parts get the pixel look from `hud.js`: frames drawn into images used as CSS `border-image`,
   whole-number scaling (`image-rendering: pixelated`, `HUD.pixel`), Departure Mono as a web font.
 - **PWA** (`vite-plugin-pwa`): installable, offline, landscape. **Capacitor** later for the store apps.
@@ -21,7 +21,7 @@ Adding a mechanic means adding one folder. `node tools/check.js` enforces the ru
 | `frontend/src/core/` | Loop, world, event bus, save, random numbers, feature loader | `core` |
 | `frontend/src/data/` | All lists and numbers. No logic | `data` |
 | `frontend/src/ui/` | DOM kit, input, buttons, panels | `core`, `ui` |
-| `frontend/src/render/` | PixiJS stage, camera, textures. The only place that imports `pixi.js` | `core`, `data`, `render` |
+| `frontend/src/render/` | 3D scene, camera, lights, models. The only place that imports the renderer | `core`, `data`, `render` |
 | `frontend/src/features/<name>/` | One mechanic each | everything above and itself, **never another feature** |
 | `frontend/src/main.ts`, `frontend/src/features.config.ts` | Start the game, list the features that are on | everything |
 
@@ -55,7 +55,7 @@ Features talk through the **event bus** (`ship.destroyed`, `cargo.sold`…) and 
 ## Repository: two apps
 | Folder | What | Runs on |
 |---|---|---|
-| `frontend/` | The game (Vite, PixiJS, PWA). Code in `frontend/src/`, rules above | The player's browser |
+| `frontend/` | The game (Vite, the 3D renderer, PWA). Code in `frontend/src/`, rules above | The player's browser |
 | `server/` | Accounts and cloud saves (below) | Cloudflare |
 | `shared/` | Types both use: the save format, the API's requests and answers | Both, imported as `@gd/shared` |
 | `design/`, `docs/`, `tools/`, `assets/` | Design mock-ups, documents, checks, pictures | Not shipped (pictures are copied in by the build) |

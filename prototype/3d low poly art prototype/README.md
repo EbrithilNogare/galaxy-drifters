@@ -1,7 +1,7 @@
 # 3D low poly art prototype
 
 An art test: the game from the design docs redone as flat-coloured low poly 3D (Blender + three.js).
-Not game code, and nothing in `design/` or `docs/` was changed for it.
+Not game code. The user chose this look (`docs/design/06-art-style.md`); its colours come from `design/gdd-data.js` → `art.materials`.
 
 ## Play
 Open `index.html` (double-click works). three.js loads from the jsDelivr CDN, so it needs internet.
@@ -17,7 +17,7 @@ Open `index.html` (double-click works). three.js loads from the jsDelivr CDN, so
 | `blender/pack.js` | Packs `models.glb` into `models.js` so the page runs from `file://` |
 | `game.js` | The prototype (three.js) |
 
-Paint: `paint_main` / `paint_accent` and their shades are swapped per look and faction in the game; `vein` per mineral; `lamp` per module level; `laser_glow` per side.
+Paint (`kit.py` reads the colours from `gdd-data.js`, so Blender needs `node`): `paint_main` / `paint_accent` and their shades are swapped per look and faction in the game; `vein` per mineral; `lamp` per module level; `laser_glow` per side.
 
 ## Rebuild the models
 ```

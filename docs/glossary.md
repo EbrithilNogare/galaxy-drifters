@@ -2,7 +2,7 @@
 
 Words used across the project.
 
-- **Tile** — 1 grid cell = 16×16 art pixels.
+- **Tile** — 1 grid cell = 1 unit in the 3D models.
 - **Module** — a part you own and fit (shield, generator, laser…). Levels M1–M4; Shield, Generator and Cargo grow from 1×1 to 2×2.
 - **Ship class** — Nano, Micro, Mili, Mid/Big/Max variants.
 - **Paint** — the colours of a ship's outside, for all your ships (`looks` in the data).

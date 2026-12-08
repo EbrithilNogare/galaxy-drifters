@@ -36,7 +36,7 @@ sc.view_settings.view_transform = 'Standard'
 w = bpy.data.worlds.new('w'); sc.world = w
 try: w.use_nodes = True
 except Exception: pass
-bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.012, 0.01, 0.03, 1); bg.inputs[1].default_value = 1
+bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*kit.lin('#07080b'), 1); bg.inputs[1].default_value = 1  # the game's space black
 def light(kind, energy, rot, color=(1, 1, 1)):
     l = bpy.data.objects.new(kind, bpy.data.lights.new(kind, 'SUN')); sc.collection.objects.link(l)
     l.data.energy = energy; l.data.color = color; l.rotation_euler = rot
