@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import kit
-from kit import B
+from kit import B, part_def
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GDD = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
@@ -123,15 +123,26 @@ def engine_mount(b, x, z, y, r):
     b.anchor('engine', (x, y - .01, z))
 
 def gun(g, x, y, z):
-    """Twin laser cannon, its own model: a 4.4 m housing 1.6 m tall, barrels 8.7 m. Turns round its anchor; points to +Y."""
+    """Place the gun part on a slot (the game does the same on every laser_ anchor)."""
+    g.place(part_def('gun', _gun), (x, y, z))
+
+def _gun(g, x=0, y=0, z=0):
+    """Twin laser cannon: a 4.4 m housing 1.6 m tall, barrels 8.7 m. Turns round its anchor; points to +Y."""
     r, t, bz, L = GUN['r'], GUN['top'], GUN['barrel_z'], GUN['reach']
     with g.at((x, y, z)):
         g.prism(hexagon(r), 0, t, 'metal_dark', top='metal_mid', inset=.06)
         for sx in (-.09, .09):
             g.lathe((sx, r * .3, bz), (sx, L, bz), [(0, .055), (1, .04)], 3, 'metal_mid', cap1='laser_glow', phase=math.pi / 2)
 
-def thruster(t, x, y, z, r, L):
-    """A thruster, its own model: a hexagonal nozzle opening backwards (-Y)."""
+THRUSTER = {'r': .36, 'L': .95}
+
+def thruster(t, x, y, z):
+    """Place the thruster part on an engine slot (the game does the same on every engine_ anchor)."""
+    t.place(part_def('thruster', _thruster), (x, y, z))
+
+def _thruster(t):
+    """A thruster: a hexagonal nozzle 5 m wide opening backwards (-Y) from its anchor."""
+    x, y, z, r, L = 0, 0, 0, THRUSTER['r'], THRUSTER['L']
     t.lathe((x, y, z), (x, y - L, z), [(0, r), (.35, r * 1.04), (1, r * 1.16)], 6, ['metal_dark', 'metal_mid'], cap1='engine_glow', phase=math.pi / 6)
 
 def blade(b, pts, zb, z_tip, z_root, m, top):
@@ -214,10 +225,19 @@ def check_plan(S, ob):
     print('PLAN', S.id, 'model %.1f x %.1f x %.1f m' % ((max(xs) - min(xs)) * S.m, (max(ys) - min(ys)) * S.m, (max(zs) - min(zs)) * S.m),
           '| plan width %.1f m' % (pw * S.m), 'OK' if abs((max(xs) - min(xs)) - pw) < .05 else 'DIFFERENT')
 
+def world_bvh(obs):
+    """One BVH tree over models and all their placed parts, in world space."""
+    verts, polys = [], []
+    for o in obs:
+        for c in [o] + [c for c in o.children if c.type == 'MESH']:
+            M, k = c.matrix_world, len(verts)
+            verts += [M @ v.co for v in c.data.vertices]
+            polys += [[k + i for i in p.vertices] for p in c.data.polygons]
+    return BVHTree.FromPolygons(verts, polys)
+
 def check_swing(S, slots, hulls):
     """Every gun must turn 360 degrees: its barrels sweep a circle that may touch no hull, detail or other gun."""
-    dg = bpy.context.evaluated_depsgraph_get()
-    trees = [BVHTree.FromObject(o, dg) for o in hulls]
+    trees = [world_bvh(hulls)]
     bad = 0
     for i, (x, y, z) in enumerate(slots):
         zb = z + GUN['barrel_z']
@@ -248,61 +268,95 @@ def slope_dashes(b, L, i, j, y0, y1, n, t0, t1, m, fill=.6, out=.006):
         b.decal(pts, m, (nx / l, 0, nz / l))
 
 # ---------------------------------------------------------------- industrial detail for the player's ship (its own model)
+def _gpart(name, draw):
+    """A machinery piece of the detail layer, 1 x 1 x 1 unit, bottom at z = 0: placed stretched to its tile."""
+    return part_def('g_' + name, draw)
+
+def _g_vent(col):
+    def d(b):
+        b.box(0, 0, 0, 1, 1, 1, 'metal_dark', top=col)
+        for k in range(3): decal_rect(b, (0, -.3 + .3 * k, 1.004), (.75, .12), (0, 0, 1), 'metal_black')
+    return _gpart('vent_' + col, d)
+def _g_hatch(b):
+    decal_rect(b, (0, 0, .004), (.9, .9), (0, 0, 1), 'hazard'); b.box(0, 0, 0, .75, .75, 1, 'metal_mid', top='metal_dark')
+def _g_pipes(n):
+    def d(b):
+        for k in range(n): b.box(-.3 + .6 * k / max(1, n - 1), 0, .45, .16, 1, .5, 'metal')
+        b.box(0, 0, 0, .9, .12, .45, 'metal_dark')
+    return _gpart('pipes%d' % n, d)
+def _g_tank(b):
+    b.lathe((0, -.5, .5), (0, .5, .5), [(0, .35), (.12, .5), (.88, .5), (1, .35)], 6, ['metal_mid', 'metal_light', 'metal_mid'])
+def _g_radiator(b):
+    for k in range(5): b.box(-.4 + .2 * k, 0, 0, .08, 1, 1, 'metal_light' if k % 2 else 'metal_mid')
+def _g_box(col):
+    def d(b):
+        b.box(0, 0, 0, 1, .6, .6, col, top='metal_light'); b.box(.15, -.1, .6, .4, .3, .4, 'metal_dark')
+    return _gpart('box_' + col, d)
+def _g_mast(lamp):
+    def d(b):
+        b.box(0, 0, 0, .3, .3, .1, 'metal_dark'); b.box(0, 0, 0, .08, .08, 1, 'metal'); b.box(0, 0, 1, .14, .14, .08, lamp)
+    return _gpart('mast_' + lamp, d)
+def _g_conduit(b):
+    b.box(0, 0, 0, .25, 1, 1, 'metal_dark', top='metal_mid')
+
 def greeble(b, S, x0, y0, x1, y1, z, hmax, seed, avoid=(), density=.75, paint=.15):
-    """Fill a flat rectangle of a roof with machinery: vents, hatches, pipes, tanks, radiators, boxes, masts.
-    Nothing is taller than hmax; nothing touches the circles in avoid [(x, y, r)]. Sizes are real: a hatch is 2-3 m."""
+    """Fill a flat rectangle of a roof with machinery, each piece a library part stretched to its tile:
+    vents, hatches, pipe runs, tanks, radiators, boxes, masts, conduits. Nothing is taller than hmax; nothing touches the circles
+    in avoid [(x, y, r)]. Sizes are real: a tile is about 3 m."""
     import random
     rnd = random.Random(seed)
     u = S.u
-    c = u(3.2)                                                    # one tile of machinery is about 3 m
+    c = u(3.2)
     nx, ny = max(1, int((x1 - x0) / c)), max(1, int((y1 - y0) / c))
     cw, ch = (x1 - x0) / nx, (y1 - y0) / ny
-    used = set()
     for i in range(nx):
         for j in range(ny):
-            if (i, j) in used or rnd.random() > density: continue
+            if rnd.random() > density: continue
             cx, cy = x0 + (i + .5) * cw, y0 + (j + .5) * ch
-            if any(math.hypot(cx - ax, cy - ay) < ar + c * .8 for ax, ay, ar in avoid): continue
+            if any(math.hypot(cx - ax, cy - ay) < ar + max(cw, ch) * .5 for ax, ay, ar in avoid): continue
             kind = rnd.choice('vvhhppttrrbbmk')
             col = 'paint_1' if rnd.random() < paint else 'metal_mid'
             w, d = cw * .8, ch * .8
             h = min(hmax, u(rnd.choice((.6, 1.0, 1.5))))
-            if kind == 'v':     # vent: a low box with dark slats
-                b.box(cx, cy, z, w, d, h, 'metal_dark', top=col)
-                for k in range(3):
-                    decal_rect(b, (cx, cy - d * .3 + d * .3 * k, z + h + .004), (w * .75, d * .12), (0, 0, 1), 'metal_black')
-            elif kind == 'h':   # hatch: frame, lid, warning edge
-                decal_rect(b, (cx, cy, z + .004), (w * .9, d * .9), (0, 0, 1), 'hazard')
-                b.box(cx, cy, z, w * .75, d * .75, min(h, u(.3)), 'metal_mid', top='metal_dark')
-            elif kind == 'p':   # pipe run: two or three pipes along the ship, on low supports
-                for k in range(rnd.choice((2, 3))):
-                    px = cx - w * .3 + w * .3 * k
-                    b.box(px, cy, z + u(.3), u(.5), ch, u(.5), 'metal')
-                b.box(cx, cy, z, w * .9, u(.4), u(.3), 'metal_dark')
-            elif kind == 't':   # tank lying along the ship
-                r = min(w, h * 2) * .45
-                b.lathe((cx, cy - d / 2, z + r), (cx, cy + d / 2, z + r), [(0, r * .7), (.12, r), (.88, r), (1, r * .7)], 6, ['metal_mid', 'metal_light', 'metal_mid'])
-            elif kind == 'r':   # radiator: a row of thin fins
-                for k in range(5):
-                    b.box(cx - w * .4 + w * .2 * k, cy, z, u(.25), d, h, 'metal_light' if k % 2 else 'metal_mid')
-            elif kind == 'b':   # boxes of equipment
-                b.box(cx, cy, z, w, d * .6, h * .6, col, top='metal_light')
-                b.box(cx + w * .15, cy - d * .1, z + h * .6, w * .4, d * .3, h * .4, 'metal_dark')
-            elif kind == 'm':   # mast with a lamp
-                b.box(cx, cy, z, u(1.2), u(1.2), u(.4), 'metal_dark')
-                b.box(cx, cy, z, u(.3), u(.3), min(hmax, u(4)), 'metal')
-                b.box(cx, cy, z + min(hmax, u(4)), u(.5), u(.5), u(.3), rnd.choice(('lamp_r', 'lamp_y', 'lamp_g')))
-            elif kind == 'k':   # cable conduit: a long low box
-                b.box(cx, cy, z, u(.8), ch * 1.0, u(.5), 'metal_dark', top='metal_mid')
+            if kind == 'v': b.place(_g_vent(col), (cx, cy, z), 0, (w, d, h))
+            elif kind == 'h': b.place(_gpart('hatch', _g_hatch), (cx, cy, z), 0, (w, d, min(h, u(.3))))
+            elif kind == 'p': b.place(_g_pipes(rnd.choice((2, 3))), (cx, cy, z), 0, (w, ch, h))
+            elif kind == 't':
+                r = min(w, h * 2) * .9
+                b.place(_gpart('tank', _g_tank), (cx, cy, z), 0, (r, d, r))
+            elif kind == 'r': b.place(_gpart('radiator', _g_radiator), (cx, cy, z), 0, (w, d, h))
+            elif kind == 'b': b.place(_g_box(col), (cx, cy, z), 0, (w, d, h))
+            elif kind == 'm': b.place(_g_mast(rnd.choice(('lamp_r', 'lamp_y', 'lamp_g'))), (cx, cy, z), 0, (u(4), u(4), min(hmax, u(4))))
+            elif kind == 'k': b.place(_gpart('conduit', _g_conduit), (cx, cy, z), 0, (u(3.2), ch, u(.5)))
 
 # ---------------------------------------------------------------- furniture inside, at human size (metres)
+def _key(name, a, k):
+    f = lambda v: str(round(v, 3) if isinstance(v, float) else v)
+    return name + ''.join(':' + f(v) for v in a) + ''.join(':%s=%s' % (kk, f(v)) for kk, v in sorted(k.items()))
+
+def part(fn):
+    """A Props piece placed as a copy of one library part: fn(s, x, y, rot, *params) draws it; the key is its name and params."""
+    def wrap(s, x, y, rot=0, *a, **k):
+        if s.direct: return fn(s, x, y, rot, *a, **k)
+        key = part_def(_key(fn.__name__, a, k), lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, 0, *a, **k))
+        s.b.place(key, (x, y, s.z), math.radians(rot))
+    return wrap
+
+def part_norot(fn):
+    """The same for pieces without a facing: fn(s, x, y, *params); rot may still be given as a keyword."""
+    def wrap(s, x, y, *a, rot=0, **k):
+        if s.direct: return fn(s, x, y, *a, **k)
+        key = part_def(_key(fn.__name__, a, k), lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, *a, **k))
+        s.b.place(key, (x, y, s.z), math.radians(rot))
+    return wrap
+
 class Props:
     """Rooms at human size, in the inside style (the user's references): light grey chamfered furniture on dark frames,
     yellow corner accents, thin cyan light strips, cyan screens. Fixed colours only, never the paint.
     Sizes in metres; x, y in units; rot in degrees. A piece faces +Y: its user stands at -Y, its screens look back at them."""
     L, M, DK, Y, GLOW = 'furn_light', 'furn_mid', 'furn_dark', 'furn_yellow', 'trim_glow'
-    def __init__(s, b, S, z):
-        s.b, s.S, s.z, s.u = b, S, z, S.u
+    def __init__(s, b, S, z, direct=False):
+        s.b, s.S, s.z, s.u, s.direct = b, S, z, S.u, direct      # direct: draw into b (inside a library part) instead of placing copies
     def _at(s, x, y, rot, z=0):
         return s.b.at((x, y, s.z + z), rz=math.radians(rot))
     def box(s, x, y, w, d, h, m, z=0, top=None, chamfer=0):            # metres, local to the current transform
@@ -312,11 +366,13 @@ class Props:
         decal_rect(s.b, (s.u(x), s.u(y), s.u(z)), (s.u(w), s.u(h)), n, m)
 
     # ---- furniture
+    @part
     def locker(s, x, y, rot=0):
         with s._at(x, y, rot):
             s.box(0, 0, .7, .55, .12, s.DK); s.box(0, 0, .7, .55, 2.0, s.L, z=.12, chamfer=.06)
             s.face(0, -.28, 1.12, .03, 1.8, s.M); s.face(.25, -.28, 2.0, .2, .14, s.Y); s.face(-.25, -.28, 2.0, .2, .14, s.Y)
             s.face(.12, -.28, 1.2, .04, .3, s.GLOW)
+    @part
     def desk(s, x, y, rot=0, w=1.6, d=.8, glow=True):
         with s._at(x, y, rot):
             s.box(0, 0, w, d, .08, s.L, z=.68, chamfer=.08)
@@ -324,6 +380,7 @@ class Props:
             s.box(0, .05, w - .3, .06, .4, s.DK, z=.28)
             if glow: s.face(0, -d / 2 - .002, .72, w - .3, .03, s.GLOW)
             s.face(-w / 2 + .12, -d / 2 - .002, .72, .2, .06, s.Y)
+    @part
     def console(s, x, y, rot=0, screens=2):
         s.desk(x, y, rot, 1.6, .8)
         with s._at(x, y, rot):
@@ -331,6 +388,7 @@ class Props:
                 dx = (k - (screens - 1) / 2) * .62
                 s.box(dx, .28, .58, .05, .42, s.DK, z=.85)
                 s.face(dx, .25, 1.06, .5, .34, 'screen'); s.face(dx - .1, .249, 1.12, .22, .025, s.GLOW); s.face(dx + .08, .249, .99, .14, .1, s.GLOW)
+    @part
     def seat(s, x, y, rot=0, m=None):
         """A tall-backed chair on a pedestal with a glowing ring. m = the cushion colour (yellow for the command seat)."""
         with s._at(x, y, rot):
@@ -341,9 +399,11 @@ class Props:
             s.box(0, -.25, .5, .08, .8, s.M, z=.5)
             s.face(-.2, -.205, .9, .03, .6, s.GLOW, (0, 1, 0)); s.face(.2, -.205, .9, .03, .6, s.GLOW, (0, 1, 0))
             for e in (-1, 1): s.box(e * .3, 0, .06, .45, .06, s.DK, z=.62)
+    @part_norot
     def stool(s, x, y):
         with s._at(x, y, 0):
             s.box(0, 0, .1, .1, .42, s.DK); s.box(0, 0, .42, .42, .07, s.L, z=.42)
+    @part
     def table(s, x, y, rot=0, seats=4):
         with s._at(x, y, rot):
             s.box(0, 0, .3, .3, .72, s.DK); s.box(0, 0, .8, .5, .05, s.DK)
@@ -353,6 +413,7 @@ class Props:
             dx, dy = (-.7, .7)[k % 2] * s.u(1), (-.45, .45)[k // 2] * s.u(1)
             a = math.radians(rot)
             s.stool(x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a))
+    @part
     def bunk(s, x, y, rot=0):
         """A double bunk, 2.1 x 1 m: grey frame, yellow blankets, a light strip under the upper bed."""
         with s._at(x, y, rot):
@@ -361,38 +422,48 @@ class Props:
                 s.box(0, 0, 1.0, 2.1, .2, s.L, z=zz)
                 s.box(0, -.15, .92, 1.6, .12, s.Y, z=zz + .2); s.box(0, .8, .7, .3, .1, s.L, z=zz + .2)
             s.face(-.5, 0, 1.3, .02, 1.9, s.GLOW, (-1, 0, 0))
-    def crates(s, x, y, rot=0, n=3, m=None):
-        cols = (s.Y, 'mod_cargo', s.L, s.M)
+    @part
+    def crate(s, x, y, rot=0, c='furn_yellow', top=None):
+        """A chamfered crate 1.2 m, with a dark band; top = a second, smaller crate on it."""
         with s._at(x, y, rot):
-            for k in range(n):
-                c = m or cols[(k + int(abs(x) * 7 + abs(y) * 3)) % 4]
-                yy = (k - (n - 1) / 2) * 1.3
-                s.box(0, yy, 1.2, 1.2, 1.0, c, chamfer=.12, top=c)
-                s.face(0, yy - .601, .5, 1.21, .12, s.DK)
-                if k % 2 == 0:
-                    c2 = m or cols[(k + 1) % 4]; s.box(0, yy, 1.0, 1.0, .8, c2, z=1.0, chamfer=.1)
+            s.box(0, 0, 1.2, 1.2, 1.0, c, chamfer=.12, top=c); s.face(0, -.601, .5, 1.21, .12, s.DK)
+            if top: s.box(0, 0, 1.0, 1.0, .8, top, z=1.0, chamfer=.1)
+    def crates(s, x, y, rot=0, n=3, m=None):
+        """A row of n crates along the piece's y, colours from the reference (yellow, olive, light, mid) unless m is given."""
+        cols = (s.Y, 'mod_cargo', s.L, s.M)
+        a = math.radians(rot)
+        for k in range(n):
+            c = m or cols[(k + int(abs(x) * 7 + abs(y) * 3)) % 4]
+            yy = s.u((k - (n - 1) / 2) * 1.3)
+            s.crate(x - yy * math.sin(a), y + yy * math.cos(a), rot, c, (m or cols[(k + 1) % 4]) if k % 2 == 0 else None)
+    @part_norot
     def tank(s, x, y, r=1.0, h=2.8, m=None, glow=None):
         u = s.u
         s.b.lathe((x, y, s.z), (x, y, s.z + u(h)), [(0, u(r)), (.1, u(r)), (.12, u(r * .9)), (.86, u(r * .9)), (.9, u(r)), (1, u(r * .8))], 6,
                   [s.DK, s.Y, m or s.L, s.DK, s.DK], cap1=glow or s.M)
+    @part
     def pump(s, x, y, rot=0):
         with s._at(x, y, rot):
             s.box(0, 0, 1.4, 1.0, .3, s.DK)
             s.b.lathe((0, s.u(-.45), s.u(.78)), (0, s.u(.45), s.u(.78)), [(0, s.u(.45)), (.2, s.u(.45)), (.25, s.u(.4)), (1, s.u(.4))], 6, [s.Y, s.Y, s.L], cap0=s.DK, cap1=s.DK)
             s.box(.55, 0, .2, .2, 2.4, s.M); s.face(.55, -.102, 1.6, .12, .4, s.GLOW)
+    @part
     def cells(s, x, y, rot=0):
         with s._at(x, y, rot):
             s.box(0, 0, 1.2, .5, 1.9, s.DK, top=s.L)
             for k in range(4): s.face(0, -.252, .3 + k * .4, .9, .2, 'core_glow')
+    @part_norot
     def fan(s, x, y, size=1.6):
         with s._at(x, y, 0):
             s.box(0, 0, size, size, .12, s.DK)
             for k in range(4): s.face(0, -size * .3 + k * size * .2, .125, size * .8, .06, s.M, (0, 0, 1))
+    @part_norot
     def plant(s, x, y):
         """A plant in a white hexagonal pot."""
         u = s.u
         s.b.lathe((x, y, s.z), (x, y, s.z + u(.55)), [(0, u(.28)), (.2, u(.36)), (1, u(.4))], 6, [s.DK, s.L], cap1='rock_dark')
         s.b.lathe((x, y, s.z + u(.5)), (x, y, s.z + u(1.3)), [(0, u(.15)), (.4, u(.55)), (1, u(.05))], 5, 'land', phase=.4)
+    @part_norot
     def hoist(s, x, y, h=4.4):
         """The ammunition lift under a gun: a column from the magazine up to the gun mount."""
         u = s.u
@@ -404,6 +475,7 @@ class Props:
         for k in range(n):
             zz = s.z + u(h0 + .7 * k)
             s.b.lathe((x0, y0, zz), (x1, y1, zz), [(0, u(r)), (1, u(r))], 4, m or (s.L, s.Y, s.M)[k % 3], phase=math.pi / 4)
+    @part
     def stairs(s, x, y, rot=0, w=1.4, steps=10):
         """Stairs up to the next floor (5 m)."""
         with s._at(x, y, rot):
@@ -424,6 +496,7 @@ class Props:
         u = s.u
         if abs(x1 - x0) > abs(y1 - y0): decal_rect(s.b, ((x0 + x1) / 2, (y0 + y1) / 2, s.z + .003), (abs(x1 - x0), u(w)), (0, 0, 1), m)
         else: decal_rect(s.b, ((x0 + x1) / 2, (y0 + y1) / 2, s.z + .003), (u(w), abs(y1 - y0)), (0, 0, 1), m)
+    @part
     def door(s, x, y, rot=0, w=1.6):
         """A doorway: a dark frame with yellow corners and a light strip over it."""
         with s._at(x, y, rot):
@@ -432,53 +505,72 @@ class Props:
             s.box(0, 0, w + .6, .5, .25, s.DK, z=2.35); s.face(0, -.252, 2.47, w, .06, s.GLOW)
 
     # ---- rows of equipment against a wall
+    UNIT = {'lockers': (.6, 2.0), 'cells': (.6, 2.0), 'screens': (.8, 1.2), 'racks': (.7, 1.8), 'galley': (.7, 1.0), 'charges': (.7, 2.2),
+            'capsules': (2.2, 2.4), 'suits': (1.0, 2.2), 'servers': (.6, 2.0), 'tools': (.7, 1.8), 'pipes': (1.0, 3.2)}   # standard depth, height (m)
     def bank(s, x0, y0, x1, y1, d, h, kind, side=1):
         """A row of equipment against a wall, from (x0, y0) to (x1, y1) (along x or y), d deep (m) on the given side, h tall:
-        one chamfered body with flat faces on its front, one unit every ~0.8 m, a yellow band on top and a light strip at the foot.
-        kind: lockers | cells | screens | racks | galley | charges | capsules | suits | servers | tools."""
+        copies of one standard unit of its kind (~0.8 m wide), stretched to fill the row, with an end panel at each end.
+        kind: lockers | cells | screens | racks | galley | charges | capsules | suits | servers | tools | pipes."""
         u = s.u
+        d0, h0 = s.UNIT[kind]
         along_y = abs(y1 - y0) > abs(x1 - x0)
         L = abs(y1 - y0) if along_y else abs(x1 - x0)
-        n = max(1, int(L * s.S.m / (1.1 if kind == 'capsules' else .8)))
-        dark = kind in ('charges', 'servers', 'cells')
-        body = s.DK if dark else s.L
-        if along_y:
-            s.b.box(x0 + side * u(d) / 2, (y0 + y1) / 2, s.z, u(d), L, u(h), body, top=s.M if dark else s.L)
-            fx, nrm = x0 + side * (u(d) + .003), (side, 0, 0)
-        else:
-            s.b.box((x0 + x1) / 2, y0 + side * u(d) / 2, s.z, L, u(d), u(h), body, top=s.M if dark else s.L)
-            fy, nrm = y0 + side * (u(d) + .003), (0, side, 0)
+        n = max(1, round(L * s.S.m / (1.1 if kind == 'capsules' else .8)))
         lo = min(y0, y1) if along_y else min(x0, x1)
-        def face(t, dz, w, hh, m):
-            c = (fx, t, s.z + u(dz)) if along_y else (t, fy, s.z + u(dz))
-            decal_rect(s.b, c, (w, u(hh)), nrm, m)
-        mid = lo + L / 2
-        face(mid, h - .1, L, .12, s.Y)                                              # yellow band along the top
-        face(mid, .06, L, .05, s.GLOW)                                              # light strip at the foot
+        uw = L / n * s.S.m
         for k in range(n):
-            t = lo + (k + .5) * L / n; uw = L / n
-            if kind == 'lockers':
-                face(t + uw / 2, h / 2, u(.03), h * .8, s.M); face(t, h * .55, u(.04), .3, s.GLOW)
-            elif kind == 'cells':
-                for r in range(3): face(t, .4 + r * .5, uw * .7, .18, 'core_glow')
-            elif kind == 'screens':
-                face(t, 1.3, uw * .75, .45, 'screen'); face(t, 1.38, uw * .4, .03, s.GLOW); face(t, .9, uw * .5, .05, s.Y if k % 2 else s.GLOW)
-            elif kind == 'racks':
-                for r in range(3): face(t, .3 + r * .6, uw * .75, .4, (s.Y, 'mod_cargo', s.M)[(k + r) % 3])
-            elif kind == 'galley':
-                face(t, .95, uw * .8, .05, s.M); face(t, 1.6, uw * .65, .5, s.DK); face(t, .45, uw * .4, .3, s.M)
-            elif kind == 'charges':
-                for r in range(4): face(t, .3 + r * .45, uw * .7, .25, 'mod_laser')
-            elif kind == 'capsules':      # sleeping capsules, two high: a dark opening, a yellow blanket, a reading light
-                for zz in (.25, 1.3):
-                    face(t, zz + .42, uw * .8, .78, s.DK); face(t, zz + .14, uw * .7, .1, s.Y); face(t, zz + .76, uw * .5, .05, 'window')
-            elif kind == 'suits':         # space suits on a rack: white with a yellow chest panel and a visor
-                face(t, 1.0, uw * .5, 1.1, s.L); face(t, 1.15, uw * .3, .25, s.Y); face(t, 1.75, uw * .3, .3, s.M); face(t, 1.75, uw * .2, .12, 'glass')
-            elif kind == 'servers':
-                face(t, 1.0, uw * .8, 1.7, 'metal_black')
-                for r in range(3): face(t, .5 + r * .5, u(.08), .05, (s.GLOW, 'lamp_g', s.GLOW, 'lamp_y')[(k + r) % 4])
-            elif kind == 'tools':
-                face(t, 1.5, uw * .8, .8, s.DK); face(t, 1.5, u(.1), .5, (s.Y, s.L)[k % 2]); face(t, .85, uw * .85, .05, s.Y)
+            t = lo + (k + .5) * L / n
+            if along_y: loc, rot = (x0 + side * u(d), t, s.z), 90 * side
+            else: loc, rot = (t, y0 + side * u(d), s.z), (180 if side > 0 else 0)
+            if along_y and side > 0 or not along_y and side < 0: kk = k
+            else: kk = n - 1 - k                                                     # so the ends are the row's ends after turning
+            todo = [('unit:%s:%d' % (kind, k % 2), lambda b, kind=kind, v=k % 2: Props(b, s.S, 0, direct=True).unit(kind, v), (uw, d / d0, h / h0))]
+            if kk == 0: todo.append(('unit_end:' + kind, lambda b, kind=kind: Props(b, s.S, 0, direct=True).unit_end(kind), (uw, d / d0, h / h0)))
+            if kk == n - 1: todo.append(('unit_end:' + kind, lambda b, kind=kind: Props(b, s.S, 0, direct=True).unit_end(kind), (-uw, d / d0, h / h0)))
+            for key, draw, sc in todo:
+                if s.direct:
+                    with s.b.at(loc, rz=math.radians(rot), scale=sc): draw(s.b)
+                else:
+                    s.b.place(part_def(key, draw), loc, math.radians(rot), sc)
+    def unit_end(s, kind):
+        """The side panel at the left end of a row (x = -0.5 m), facing -x."""
+        d, h = s.UNIT[kind]; dark = kind in ('charges', 'servers', 'cells', 'pipes')
+        s.b.decal([(s.u(-.5), 0, 0), (s.u(-.5), s.u(d), 0), (s.u(-.5), s.u(d), s.u(h)), (s.u(-.5), 0, s.u(h))], s.DK if dark else s.M, (-1, 0, 0))
+    def unit(s, kind, v):
+        """One unit of a row, 1 m wide (x), its standard depth (back at +y) and height; its front at y = 0 faces -y.
+        Only the front and the top are drawn: the back is against a wall, the sides against the next unit. v: 0 or 1, a small variation."""
+        d, h = s.UNIT[kind]
+        dark = kind in ('charges', 'servers', 'cells', 'pipes')
+        s.face(0, 0, h / 2, 1.0, h, s.DK if dark else s.L)
+        s.b.decal([(s.u(-.5), 0, s.u(h)), (s.u(.5), 0, s.u(h)), (s.u(.5), s.u(d), s.u(h)), (s.u(-.5), s.u(d), s.u(h))], s.M if dark else s.L, (0, 0, 1))
+        f = lambda x, z, w, hh, m: s.face(x, -.025, z, w, hh, m)
+        f(0, h - .1, 1.0, .12, s.Y)                                                      # yellow band on top
+        if not dark: f(0, .06, 1.0, .05, s.GLOW)                                         # light strip at the foot (not on the dark machines)
+        if kind == 'lockers':
+            f(.5, h / 2, .03, h * .8, s.M); f(0, h * .55, .04, .3, s.GLOW if v else 'lamp_g')
+        elif kind == 'cells':
+            for r in range(3): f(0, .4 + r * .5, .7, .18, 'core_glow')
+        elif kind == 'screens':
+            f(0, 1.3, .75, .45, 'screen'); f(-.1, 1.38, .4, .03, s.GLOW); f(0, .9, .5, .05, s.Y if v else s.GLOW)
+        elif kind == 'racks':
+            for r in range(3): f(0, .3 + r * .6, .75, .4, (s.Y, 'mod_cargo', s.M)[(v + r) % 3])
+        elif kind == 'galley':
+            f(0, .95, .8, .05, s.M); f(0, 1.6, .65, .5, s.DK); f(0, .45, .4, .3, s.M)
+        elif kind == 'charges':
+            for r in range(2): f(0, .55 + r * .9, .7, .55, 'mod_laser')
+        elif kind == 'capsules':
+            for zz in (.25, 1.3):
+                f(0, zz + .42, .8, .78, s.DK); f(0, zz + .14, .7, .1, s.Y); f(0, zz + .76, .5, .05, 'window')
+        elif kind == 'suits':
+            f(0, 1.0, .5, 1.1, s.L); f(0, 1.15, .3, .25, s.Y); f(0, 1.75, .3, .3, s.M); f(0, 1.75, .2, .12, 'glass')
+        elif kind == 'servers':
+            f(0, 1.0, .8, 1.7, 'metal_black')
+            for r in range(3): f(-.25 + r * .25, .5 + (r + v) % 3 * .5, .08, .05, (s.GLOW, 'lamp_g', 'lamp_y')[(v + r) % 3])
+        elif kind == 'tools':
+            f(0, 1.5, .8, .8, s.DK); f(0, 1.5, .1, .5, s.Y if v else s.L); f(0, .85, .85, .05, s.Y)
+        elif kind == 'pipes':         # a wall of pipes and valves (technical rooms)
+            for r in range(3): f(0, .5 + r * .6, 1.0, .12, (s.M, s.Y, s.DK)[(r + v) % 3])
+            f(0, 1.2, .2, .3, s.GLOW if v else 'lamp_g')
     def wall_y(s, x, y0, y1, h=1.6, gaps=(), t=.3):
         """A partition wall along y at x, with door gaps [(y, width m)]."""
         u = s.u; cuts = sorted([(gy - u(w) / 2, gy + u(w) / 2) for gy, w in gaps]); a = min(y0, y1); end = max(y0, y1)
@@ -512,6 +604,7 @@ class Props:
         for e in (-1, 1):
             if along_y: decal_rect(s.b, (cx + e * (w / 2 - u(.08)), cy, z + .005), (u(.12), d), (0, 0, 1), s.Y)
             else: decal_rect(s.b, (cx, cy + e * (d / 2 - u(.08)), z + .005), (w, u(.12)), (0, 0, 1), s.Y)
+    @part_norot
     def holo_table(s, x, y, r=1.6):
         """The command table: a hexagon with a yellow rim and screens, the ship's hologram over it."""
         u = s.u
@@ -519,9 +612,10 @@ class Props:
         s.b.prism(hexagon(u(r * 1.06), x, y), s.z + u(.8), s.z + u(.92), s.Y, top='screen', inset=u(.08))
         s.b.lathe((x, y, s.z + u(.95)), (x, y, s.z + u(2.3)), [(0, u(r * .65)), (1, u(.1))], 6, 'shield_glow')
         s.b.box(x, y, s.z + u(1.3), u(.9), u(1.6), u(.25), 'light_blue')
-    def machine(s, x, y, w, d, h, m=None, glow=None, rot=0):
+    @part_norot
+    def machine(s, x, y, w, d, h, m=None, glow=None):
         """A big block of machinery: chamfered body, a top panel, pipes, yellow corners, light strips."""
-        with s._at(x, y, rot):
+        with s._at(x, y, 0):
             s.box(0, 0, w, d, h, m or s.L, top=s.DK, chamfer=.3)
             s.box(0, 0, w * .7, d * .6, .25, s.M, z=h, top=glow or s.L)
             for dx in (-w * .3, w * .3): s.box(dx, d / 2 + .1, .35, .35, h * .8, s.DK)
@@ -534,6 +628,7 @@ class Props:
         for dx in (-.3, .3):
             s.b.box(x + u(dx), y, s.z, u(.08), u(.08), u(4.5), s.Y)
         s.b.anchor('light_red', (x, y, s.z + s.u(3.0)))
+    @part
     def drone(s, x, y, rot=0):
         """A repair drone on its pad."""
         with s._at(x, y, rot):
@@ -550,8 +645,7 @@ def lab_room(b, S):
     a specimen tank, the cell store and the queue rack along the back wall either side of the door. The real lab model replaces it later."""
     W, D = S.lab
     u = S.u
-    P = Props(b, S, 0)
-    m = lambda v: v / S.m                                       # metres -> units (local helper)
+    P = Props(b, S, 0, direct=True)                                       # metres -> units (local helper)
     b.box(0, 0, -.004, W, D, .006, 'tile', top='tile')
     for k in range(8):                                          # floor tiles
         decal_rect(b, (-W / 2 + (k + .5) * W / 8, 0, .004), (u(.06), D), (0, 0, 1), 'tile_edge')
@@ -581,6 +675,3 @@ def lab_room(b, S):
     P.tank(W / 2 - u(.9), -u(.3), r=.75, h=2.6, m='light_blue', glow='furn_light')            # specimen tank on the right wall
     P.bank(-W / 2 + u(.3), -D / 2, -u(1.6), -D / 2, .6, 1.9, 'cells', side=1)                   # the cell store
     P.bank(u(1.6), -D / 2, W / 2 - u(.3), -D / 2, .6, 1.9, 'racks', side=1)                     # the queue rack: parts waiting
-    for x in (-W / 4, W / 4):
-        b.anchor('light_lab', (x, 0, u(3.5)))
-    b.anchor('lab', (0, 0, 0))

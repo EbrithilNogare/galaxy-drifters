@@ -126,6 +126,7 @@ class B:
         s.depth = 0
         s.interior = False
         s.decals = []    # (face index, normal): single faces that must face one way
+        s.instances = [] # (part name, Matrix): copies of a library part, see place()
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -138,6 +139,10 @@ class B:
         """One flat face (2 triangles for a quad) lying on a surface, facing `normal`: windows, slot rings, seams."""
         s.face([s.vert(p) for p in pts], m)
         s.decals.append((len(s.f) - 1, s.T.to_3x3() @ Vector(normal)))
+
+    def place(s, name, loc=(0, 0, 0), rz=0.0, scale=(1, 1, 1)):
+        """Put a copy of the library part `name` here (see part_def). Every copy shares one mesh."""
+        s.instances.append((name, s.T @ Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((*scale, 1))))
 
     def anchor(s, kind, p):
         s.anchors.append((kind, s.T @ Vector(p)))
@@ -347,6 +352,18 @@ class B:
             s.box(x, y, z, size, size, .025, m)
 
     def build(s, name):
+        ob = bpy.data.objects.new(name, s.mesh(name))
+        bpy.context.scene.collection.objects.link(ob)
+        s._anchors(ob, name)
+        for i, (part, M) in enumerate(s.instances):
+            o = bpy.data.objects.new('%s#%d_%s' % (part, i, name), lib_mesh(part))
+            bpy.context.scene.collection.objects.link(o)
+            o.parent = ob
+            o.matrix_basis = M
+            o['part'] = part
+        return ob
+
+    def mesh(s, name):
         me = bpy.data.meshes.new(name)
         me.from_pydata(s.v, [], s.f)
         names = list(dict.fromkeys(s.m))
@@ -364,8 +381,9 @@ class B:
         bm.to_mesh(me); bm.free()
         for p in me.polygons:
             p.use_smooth = False
-        ob = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(ob)
+        return me
+
+    def _anchors(s, ob, name):
         # anchors -> empties named <kind>_<i>_<object>, numbered by kind in order, sorted front to back, left to right
         kinds = {}
         for kind, p in s.anchors:
@@ -378,4 +396,30 @@ class B:
                 bpy.context.scene.collection.objects.link(e)
                 e.parent = ob
                 e.location = p
-        return ob
+
+
+# ---------------------------------------------------------------- the part library: repeating pieces built once, placed many times
+LIBRARY = {}     # name -> draw function f(b) that draws the part at the origin
+MESHES = {}      # name -> its mesh, built the first time it is placed
+
+def part_def(name, fn):
+    """Register a library part. Names that already exist keep their first definition (a part is the same everywhere).
+    Long names are shortened with a hash (Blender keeps names under 64 characters)."""
+    if len(name) > 40:
+        import hashlib
+        name = name[:30] + '~' + hashlib.md5(name.encode()).hexdigest()[:8]
+    LIBRARY.setdefault(name, fn)
+    return name
+
+def lib_mesh(name):
+    if name not in MESHES:
+        b = B(); LIBRARY[name](b)
+        if b.instances or b.anchors: print('WARNING part %s: anchors and nested parts are ignored' % name)
+        MESHES[name] = b.mesh('part_' + name)
+    return MESHES[name]
+
+def tri_count(ob, drawn=True):
+    """Triangles of a model with its placed parts: drawn = every copy counted; else each mesh once."""
+    obs = [ob] + [c for c in ob.children if c.type == 'MESH']
+    meshes = [o.data for o in obs] if drawn else list({o.data.name: o.data for o in obs}.values())
+    return sum(len(p.vertices) - 2 for me in meshes for p in me.polygons)

@@ -1,0 +1,39 @@
+---
+name: ship-model
+description: Build, change or check a 3D ship model by the ship model recipe (Blender by code, part library, check sheet, export). Use when the user asks for a ship's 3D model, its inside, its furniture, or to continue 3D ship work from an earlier session.
+---
+
+# Build a ship model
+
+The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
+Code: `prototype/3d low poly art prototype/blender/` (run everything from there). Done so far: the Max Fighter (`maxf`).
+
+## Files
+| File | What |
+|---|---|
+| `plan.js` | The ship's top-down plan from the pixel art (`design/ship-interiors.js`), in grid cells |
+| `kit.py` | Mesh builder, materials from `gdd-data.js`, the **part library** (`part_def`, `B.place`, `lib_mesh`, `tri_count`) |
+| `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, the checks |
+| `fleet.py` | One block per ship: `<id>_hull`, `<id>_detail`, `<id>_floor`, `<id>_people`, listed in `DESIGNS` |
+| `check.py` + `sheet.py` | The check pictures and the sheet for the user |
+| `export.py` | `models/ships/<id>.glb` (own geometry, anchors, `part:` placements) and `models/ships/parts.glb` (every part once) |
+| `preview.py` | One quick render of one model |
+Never read `ships.py` or `props.py` (the old models) whole.
+
+## Reuse before you model
+Everything that repeats is a library part, built once and placed as copies. Before drawing something new, use what exists:
+- furniture (`Props`): `locker desk console seat stool table bunk crate(s) tank pump cells fan plant hoist stairs door drone holo_table machine`;
+- rows against a wall (`Props.bank`, one stretched unit per kind): `lockers cells screens racks galley charges capsules suits servers tools pipes`;
+- roof detail (`greeble`): vents, hatches, pipe runs, tanks, radiators, boxes, masts, conduits;
+- slots and parts: `barbette` + `gun`, `engine_mount` + `thruster`; the lab (`lab_room`, placed on the `lab` anchor).
+A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank kind, so the next ship has it too.
+
+## Steps
+1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
+2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
+3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
+4. Export: `blender -b --factory-startup -P export.py -- ../models/ships <id>`.
+5. `node tools/check.js` from the repo root, commit, push.
+
+## Where things stand
+Read the last lines of `docs/decisions.md` that mention ship models, and the newest `design/renders/variants/*.png`, before changing anything.

@@ -4,7 +4,7 @@
 import math
 import bpy
 import kit
-from kit import B
+from kit import B, part_def, tri_count
 from shipkit import (Ship, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
                      decal_rect, slope_dashes, greeble, Props, lab_room, person, tris, check_fit, check_paint, check_plan, check_swing)
 
@@ -140,12 +140,13 @@ def maxf_detail(b, S):
     b.lathe((-1.1, -4.2, 2.0), (-1.1, -4.2, 2.0 + S.u(2.2)), [(0, S.u(.6)), (.5, S.u(.6)), (.55, S.u(2.6)), (1, S.u(2.9))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
 def maxf_floor(b, S, f):
-    """One deck seen from inside, as a cutaway: walls cut low with light caps so the camera sees into every room, grated walkways
-    joining everything, rooms packed with equipment like the pixel art, and ceiling lights as light_<kind> anchors (art.lights)."""
+    """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
+    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, art.lights) only where people work: the lab,
+    the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
     z = f * S.F
     u = S.u
     P = Props(b, S, z)
-    cut = u(1.6)
+    cut = S.F
     def shell(poly, deck='deck_plate'):
         inner = kit.offset_poly(poly, S.wall)
         b.prism(inner, z - .04, z, deck)
@@ -186,22 +187,20 @@ def maxf_floor(b, S, f):
         sy = [y for y in struts if min(ys) < y < max(ys)][0]
         P.walk(xc - .2, ya - .25, xc + .2, yb + .25)
         P.walk(x0, sy - .2, xc - .2, sy + .2)
-        if f == 0:                     # crew deck: sleeping capsules along both walls, tables, galley, lockers
-            P.bank(x1, ya, x1, yb, 2.2, 2.4, 'capsules', side=-1)
-            P.bank(x0, ya, x0, sy - .3, 2.2, 2.4, 'capsules', side=1)
-            P.bank(x0, sy + .3, x0, yb, 2.2, 2.4, 'capsules', side=1)
+        if f == 0:                     # gun power: capacitor banks, pipe walls, coolant tanks and pumps, no lights, no crew
+            P.bank(x1, ya, x1, yb, 1.6, 3.6, 'cells', side=-1)
+            P.bank(x0, ya, x0, sy - .3, 1.2, 3.4, 'pipes', side=1)
+            P.bank(x0, sy + .3, x0, yb, 1.2, 3.4, 'pipes', side=1)
             for k in range(3):
-                P.table((xc + .2 + x1 - u(2.2)) / 2 + .02, ya + .35 + k * (yb - ya - .7) / 2, 90)
-            for k in range(2):
-                P.locker((xc + .2 + x1 - u(2.2)) / 2 + .02, ya + .35 + (k + .5) * (yb - ya - .7) / 2, 90)
-            for yy in (ya + .5, yb - .5):
-                P.table((x0 + u(2.2) + xc - .2) / 2, yy, 90)
-            P.console((x0 + u(2.2) + xc - .2) / 2, (sy + (yb - .5 if sy < (ya + yb) / 2 else ya + .5)) / 2, 0)
-            P.bank(xc - .75, max(ys) - S.wall - .02, xc + .75, max(ys) - S.wall - .02, .7, 1.0, 'galley', side=-1)
-            P.bank(xc - .75, min(ys) + S.wall + .02, xc + .75, min(ys) + S.wall + .02, .6, 2.0, 'lockers', side=1)
-            P.plant(xc - .45, sy + .45); P.plant(xc + .45, sy - .45)
-            P.lamps(x0, ya, x1, yb, 'warm', 8)
-        else:                          # magazine: racks of charges, an ammunition hoist under every gun, loader rails
+                yy = ya + .35 + k * (yb - ya - .7) / 2
+                P.tank((xc + .2 + x1 - u(1.6)) / 2 + .02, yy, r=1.5, h=3.8, m='furn_mid', glow='trim_glow')
+                if k < 2: P.pump((xc + .2 + x1 - u(1.6)) / 2 + .02, yy + (yb - ya - .7) / 4, 90)
+            for yy in (ya + .45, yb - .45):
+                P.machine((x0 + u(1.2) + xc - .2) / 2, yy, 3.4, 3.0, 3.2, m='furn_mid', glow='mod_power_glow')
+            P.fan((x0 + u(1.2) + xc - .2) / 2, (ya + yb) / 2 + (.5 if sy < (ya + yb) / 2 else -.5), 2.4)
+            P.bank(xc - .75, max(ys) - S.wall - .02, xc + .75, max(ys) - S.wall - .02, .8, 3.0, 'servers', side=-1)
+            P.bank(xc - .75, min(ys) + S.wall + .02, xc + .75, min(ys) + S.wall + .02, .8, 3.0, 'pipes', side=1)
+        else:                          # magazine, automatic and dark: racks of charges, an ammunition hoist under every gun, loader rails
             P.bank(x1, ya, x1, yb, 1.4, 2.4, 'charges', side=-1)
             P.bank(x0, ya, x0, sy - .3, 1.4, 2.4, 'charges', side=1)
             P.bank(x0, sy + .3, x0, yb, 1.4, 2.4, 'charges', side=1)
@@ -216,8 +215,7 @@ def maxf_floor(b, S, f):
                         P.bank(bx0, yy, bx1, yy, .7, 2.2, 'charges', side=1); P.bank(bx0, yy, bx1, yy, .7, 2.2, 'charges', side=-1)
             for gx, gy in MAXF_GUNS:
                 if gx > 0 and min(ys) < gy < max(ys):
-                    P.crates(gx + (.42 if gx < xc else -.42), gy, 0, n=1, m='mod_laser'); P.seat(gx, gy - .38, 0)
-            P.lamps(x0, ya, x1, yb, 'red', 9)
+                    P.crates(gx + (.42 if gx < xc else -.42), gy, 0, n=1, m='mod_laser')
 
     def side():
         P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                    # walkway beside the grid
@@ -239,8 +237,6 @@ def maxf_floor(b, S, f):
             P.bank(wall(1.15), 1.15, wall(.95), .95, .6, 2.0, 'lockers', side=-1)
             P.airlock(2.65, .45)
             P.bank(wall(-.1), -.1, wall(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
-            for y in (-.35, -.95):
-                P.seat(wall(y) - u(1.7), y, 90)
             P.stairs(wall(-2.0) - u(1.0), -2.0, 0)
             P.bank(wall(-2.6), -2.6, wall(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0), 3.4, 'cool', 9)
@@ -274,15 +270,15 @@ def maxf_floor(b, S, f):
         low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
         P.door(0, lab_y - D / 2 - t / 2, 0, w=3.2)
         b.anchor('lab', (0, lab_y, z))
+        b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z))              # the shared lab model, placed like the game does
+        for x in (-W / 4, W / 4):
+            b.anchor('light_lab', (x, lab_y, z + u(3.5)))
         cy = (hy + .42 + lab_y - D / 2) / 2
         P.holo_table(0, cy - .03, 1.8)
         for e in (-1, 1):
             P.bank(e * u(2.0), lab_y - D / 2 - t, e * 2.15, lab_y - D / 2 - t, .8, 1.1, 'screens', side=-1)
-            for k in range(3):
-                P.seat(e * (u(3.0) + k * .3), lab_y - D / 2 - t - u(1.4), 180)
             P.console(e * .45, cy - .03, -90 * e)
-            P.console(e * 1.65, cy, 0, screens=3); P.seat(e * 1.65, cy - .12, 0)
-            P.plant(e * 2.1, hy + .55)
+            P.console(e * 1.65, cy, 0, screens=3)
         P.seat(0, cy - .4, 0, m='furn_yellow')
         P.lamps(-2.2, hy + .42, 2.2, lab_y - D / 2, 'cool', 9)
         b.anchor('light_red', (0, cy, z + u(3.5)))
@@ -295,12 +291,11 @@ def maxf_floor(b, S, f):
         P.tank(0, 5.55, r=1.8, h=3.0, glow='core_glow')
         for e in (-1, 1):
             P.bank(e * 1.0, 4.65, e * 1.0, 5.8, .6, 2.0, 'servers', side=-e)
-            P.console(e * .5, 4.85, 180 + 30 * e); P.seat(e * .5, 4.7, 30 * e)
-            P.console(e * .62, 5.6, 90 * e); P.seat(e * .5, 5.6, -90 * e)
+            P.console(e * .5, 4.85, 180 + 30 * e); P.console(e * .62, 5.6, 90 * e)
         P.lamps(-1.0, 4.5, 1.0, 6.2, 'cool', 8)
         P.drone(-1.6, 4.05); P.drone(-.95, 4.05)
         P.bank(.3, 4.43, 2.0, 4.43, .7, 1.8, 'tools', side=-1)
-        P.desk(.6, 4.05, 0, 2.4, 1.0); P.desk(1.2, 4.05, 0, 2.4, 1.0); P.seat(.6, 3.97, 0); P.seat(1.2, 3.97, 0)
+        P.desk(.6, 4.05, 0, 2.4, 1.0); P.desk(1.2, 4.05, 0, 2.4, 1.0)
         P.crates(1.85, 4.05, 0, n=2); P.crates(-2.05, 4.0, 90, n=2)
         P.bank(-.3, 4.43, -1.3, 4.43, .7, 1.8, 'racks', side=-1)
         P.lamps(-2.1, hy + .42, 2.1, 4.45, 'warm', 9)
@@ -308,16 +303,17 @@ def maxf_floor(b, S, f):
 def maxf_people(b, S, f):
     """People for the check render: crew at work, at human size (1.8 m)."""
     z = f * S.F
-    spots = {0: [(2.3, 1.0), (2.3, 1.12), (-.35, 4.25), (.35, 4.2), (-1.4, 4.45), (5.38, 3.8), (5.0, 2.4), (-5.38, -2.2), (1.3, -4.2), (-2.3, -.6)],
-             1: [(5.3, 3.4), (-5.4, -2.6), (.5, 4.65), (-.5, 4.7), (-1.0, 4.2), (2.25, 2.4), (1.5, -3.85)]}
+    spots = {0: [(2.3, 1.0), (-.35, 4.25), (.35, 4.2), (-1.2, 4.45), (1.3, -4.2), (-2.3, -.6)],
+             1: [(.5, 4.65), (-1.0, 4.2), (2.25, 2.4), (1.5, -3.85)]}
     for x, y in spots[f]:
         person(b, S, x, y, z)
 
 DESIGNS = {'maxf': (maxf_hull, maxf_detail, maxf_floor, maxf_people)}
 
 def build(name, people=False):
-    """'maxf' -> [hull, detail, guns, thrusters]: guns and thrusters are their own models on every slot, the detail only on the player's ship.
-    'maxf_floor_0' -> [floor (+ lab on deck 1)] (+ people with people=True)."""
+    """'maxf' -> [hull, detail, guns, thrusters]: guns and thrusters are copies of one library part on every slot (the game places
+    them on the laser_ and engine_ anchors); the detail only on the player's ship.
+    'maxf_floor_0' -> [deck] (+ people with people=True). Furniture, machines and the lab are copies of library parts."""
     sid = name.split('_floor_')[0]
     S = Ship(sid)
     hull, detail, floor, crowd = DESIGNS[sid]
@@ -325,14 +321,9 @@ def build(name, people=False):
         f = int(name.split('_floor_')[1])
         b = B(); floor(b, S, f)
         out = [b.build(name)]
-        bpy.context.view_layer.update()
-        labs = [o for o in bpy.data.objects if o.name.startswith('lab_') and o.parent == out[0]]
-        if labs:
-            l = B(); lab_room(l, S); lob = l.build('lab'); lob.location = labs[0].location
-            out.append(lob); print('LAB_TRIS', tris(lob))
         if people:
             p = B(); crowd(p, S, f); out.append(p.build(name + '_people'))
-        print('FLOOR_TRIS', f, tris(out[0]))
+        print('FLOOR_TRIS', f, 'drawn', tri_count(out[0]), 'unique', tri_count(out[0], drawn=False), 'parts', len(out[0].children))
         return out
     b, d, g, t = B(), B(), B(), B()
     H, slots = hull(b, S)
@@ -340,11 +331,12 @@ def build(name, people=False):
     for x, y, z in slots:
         gun(g, x, y, z)
     for x, z in S.engine_slots():
-        thruster(t, x, S.end - .01, z, .36, .95)
+        thruster(t, x, S.end - .01, z)
     ship, det, guns, thr = b.build(sid), d.build(sid + '_detail'), g.build(sid + '_guns'), t.build(sid + '_thrusters')
     bpy.context.view_layer.update()
     check_plan(S, ship); check_fit(S, ship); check_swing(S, slots, [ship, det]); check_paint(ship)
     n = lambda k: sum(1 for o in bpy.data.objects if o.name.startswith(k + '_') and o.parent == ship)
-    print('TRIS hull', tris(ship), 'guns', tris(guns), 'thrusters', tris(thr), 'total', tris(ship) + tris(guns) + tris(thr),
-          '| detail', tris(det), '| laser slots', n('laser'), 'engine slots', n('engine'))
+    T = lambda o: tri_count(o)
+    print('TRIS hull', T(ship), 'guns', T(guns), 'thrusters', T(thr), 'total', T(ship) + T(guns) + T(thr),
+          '| detail drawn', T(det), 'unique', tri_count(det, drawn=False), '| laser slots', n('laser'), 'engine slots', n('engine'))
     return [ship, det, guns, thr]
