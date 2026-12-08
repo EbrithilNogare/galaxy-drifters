@@ -33,14 +33,14 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 ## Shared rules for every model
 - **Origin and axes:** the middle of the model at 0, its front +Y, up +Z; the play plane is z = 0. Anything that turns (guns) turns round its origin.
 - **Anchors** are empty nodes the game uses: `laser_<n>` (a gun or a bolt leaves here), `engine_<n>` (fire), `light_<kind>`, `dock` (stations: where the dock buttons appear), `pickup` (where pieces fly from). Numbered front to back, left to right.
-- **Swapped colours:** the game recolours by material name, so a model is built once: `paint_1`/`paint_2` (looks, factions), `vein` (per mineral), `lamp` (per module level), `<species>_glow` (alien accent), `star` (per star type).
+- **Swapped colours:** the game recolours by material name, so a model is built once: `paint_1`/`paint_2` (looks, factions), `vein` (the resource's colour: ore, a salvage band), `level_1`…`level_4` (module lamps: the first <level> are lit), `laser_glow` (the side's bolt colour), `sun`/`sun_hot`/`sun_dark` (tinted by `stars[].color`).
 - **One glow per model**, at most about 5% of what the camera sees.
 - **Reuse:** everything that repeats is a library part (`kit.part_def`) placed as copies; a family file starts from the parts that exist.
 - **Variation by seed, not by hand:** rocks, wrecks and the Hush are built from a seed, so there are as many as needed and each is rebuilt the same.
 
 ## Gear: modules, guns, thrusters, bolts
 **What for:** the fit screen shows them inside the ship; guns and thrusters sit outside on the ship's anchors and are seen all the time.
-- **Module:** a machine on a square base plate of its cells (1 × 1, 1 × 2 or 2 × 2, `marks[].size`), at most 5 m (0.69 cell) tall, so it fits under the deck above. The machine wears its category colour (`mod_<category>`), the frame is gunmetal; 1–4 small lamps at the front edge show its level (material `lamp`, the game sets the mark's colour). A bigger mark is the same machine with more of it (two drums instead of one), not the same machine scaled up.
+- **Module:** a machine on a square base plate of its cells (1 × 1, 1 × 2 or 2 × 2, `marks[].size`), at most 5 m (0.69 cell) tall, so it fits under the deck above. The machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show its level (`level_1`…`level_4`: the game lights the first <level> in the mark's colour). A bigger mark is the same machine with more of it (two drums instead of one), not the same machine scaled up.
   - **Shield:** a hexagonal emitter dish facing up in a frame, a blue core (`shield_glow`).
   - **Generator:** an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`).
   - **Cargo:** a stack of containers held by a gantry, no glow.
@@ -66,7 +66,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Human stations
 **What for:** the harbour: safety, trade, repair, respawn. From above it must read as "land here" before it reads as anything else.
-- 78 cells across (1568 px). Ships fly over it, so it lies just under the play plane (top at z = 0).
+- 78 cells across (1568 px). Ships fly over it, so it lies under the play plane: its top at z = −1.5, under the keels.
 - Every look has a **dock**: a big flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights and painted lines, anchor `dock` in its middle. Around it: control tower, hab blocks with window dashes, cranes, container stacks, tanks, radiators, solar wings, comm masts.
 - Concrete grey (`station_*`), rust trim, dark runways. Built from one set of station parts, so the four looks share them:
   - **Wheel:** a ring of hab blocks on four truss spokes round a hub; the dock is the hub.
@@ -76,7 +76,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Space: suns, planets, black holes
 **What for:** where you are. They stay dull and simple so ships, rocks and enemies stand out (Muted background).
-- **Sun:** a faceted ball with patches of three shades (material `star`, the game sets `stars[].color`); the glow round it is the game's.
+- **Sun:** a faceted ball with patches of three shades (`sun`, `sun_hot`, `sun_dark`, tinted by `stars[].color`); the glow round it is the game's.
 - **Planets**, one model per type of `homeSystem.bodies[].type`, faceted balls with flat colour patches, no textures:
   - **rocky:** grey or red-brown, a few crater dents; **terran:** ocean with land patches, ice caps, a cloud band; **gas:** bands round it, optionally a ring of flat plates; **moon:** small and grey. The Belt is plain rocks.
 - **Black hole:** in the play plane, 30 cells across. A black faceted ball with a flat disc of three glowing rings round it (hot white inside to dull orange outside), tilted a little toward the camera, and one thin bright ring tight round the ball.
@@ -108,6 +108,8 @@ Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunk
 | `space.py` | Suns, planets, moons, the black hole |
 | `aliens.py` | The four species' shape rules: ships and stations |
 | `hush.py` | The Hush, from wreck chunks |
-| `review.py` | Renders a family's check sheet (game camera and 3/4, the Max Fighter beside it for scale) |
+| `review.py` | Renders a family's check sheet (game camera and 3/4, a line-up beside the Max Fighter for scale) |
+| `export.py` | `models/<family>/<id>.glb` for the game, copies of library parts as `part:` nodes filled from `models/parts.glb` |
 
-Check a model: `blender -b --factory-startup -P review.py -- <family|id> <out dir>`, then `python3 sheet.py <out dir> <out.png> catalog "<title>"`. Every model prints `TRIS` against its budget and `SIZE` against `art.models`.
+Check a model: `blender -b --factory-startup -P review.py -- <family|group|id|prefix> <out dir>`, then `python3 sheet.py <out dir> <out.png> catalog "<title>"`. Every model prints `TRIS` against its budget and `SIZE` against `art.models` (`catalog.py` alone checks without rendering).
+To improve a model, change its family file and render again; to add one, register it there (`draw(id, group, f)`) and give its group a line in `art.models`. The check sheets of the first prototypes: `design/renders/models/`.

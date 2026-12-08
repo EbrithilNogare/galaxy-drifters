@@ -1,0 +1,123 @@
+# Loot: wrecks (cut by code from any model), salvage, alien drops (docs/design/11-models.md -> Loot). 1 unit = 1 grid cell.
+import math, random
+import bpy, bmesh
+from mathutils import Vector, Matrix
+import kit
+from shipkit import hexagon
+from catalog import draw, register
+
+DEAD = {'window': 'metal_black', 'window_cool': 'metal_black', 'glass': 'glass_dark', 'screen': 'metal_black',
+        'engine_glow': 'metal_black', 'laser_glow': 'metal_black', 'lamp': 'metal_black', 'lamp_y': 'metal_black',
+        'lamp_r': 'metal_black', 'lamp_g': 'metal_black', 'lamp_b': 'metal_black'}
+
+def burnt(name):
+    """What a material becomes on a wreck: paint burns to `wreck`, lights die, metal stays."""
+    if name.startswith('paint_') or name.startswith('hush_') or name[:-2] in ('krett', 'wenna', 'oolm', 'tesk'): return 'wreck'
+    if name.endswith('_glow'): return 'metal_black'
+    return DEAD.get(name, name)
+
+def merged(objs):
+    """One bmesh of everything drawn in objs (library-part copies included), in world space, materials as names."""
+    bm, names = bmesh.new(), []
+    bpy.context.view_layer.update()
+    for root in objs:
+        for o in [root] + list(root.children_recursive):
+            if o.type != 'MESH': continue
+            me = o.data.copy(); me.transform(o.matrix_world)
+            base = len(names); names += [m.name for m in me.materials]
+            for p in me.polygons: p.material_index += base
+            bm.from_mesh(me); bpy.data.meshes.remove(me)
+    return bm, names
+
+def pieces(objs, cuts, seed):
+    """Cut objs by `cuts` vertical planes through the middle (random angles): up to 2^cuts chunks.
+    -> [(bmesh, material names, cut face indices, centre)]"""
+    rnd = random.Random(seed)
+    bm, names = merged(objs)
+    ctr = sum((v.co for v in bm.verts), Vector()) / max(1, len(bm.verts))
+    planes = []
+    for k in range(cuts):
+        a = rnd.uniform(0, math.pi) + k * math.pi / cuts
+        planes.append((ctr + Vector((rnd.uniform(-.15, .15), rnd.uniform(-.15, .15), 0)) * 3, Vector((math.cos(a), math.sin(a), rnd.uniform(-.25, .25)))))
+    out = []
+    for sides in range(2 ** cuts):
+        p = bm.copy(); cutf = set()
+        for k, (co, no) in enumerate(planes):
+            n = no if (sides >> k) & 1 else -no
+            r = bmesh.ops.bisect_plane(p, geom=p.verts[:] + p.edges[:] + p.faces[:], plane_co=co, plane_no=n, clear_inner=True)
+            edges = [e for e in r['geom_cut'] if isinstance(e, bmesh.types.BMEdge) and e.is_valid]
+            if edges:
+                try: cutf |= {f for f in bmesh.ops.triangle_fill(p, use_beauty=True, use_dissolve=False, edges=edges)['geom'] if isinstance(f, bmesh.types.BMFace)}
+                except Exception: pass
+        if len(p.faces) < 8: p.free(); continue
+        c = sum((v.co for v in p.verts), Vector()) / len(p.verts)
+        out.append((p, names, cutf, c))
+    bm.free()
+    return out, ctr
+
+def chunk_object(p, names, cutf, c, recolour, cut_mat, name):
+    """A chunk (bmesh from pieces) as an object with its origin at its centre c: materials through recolour, cut faces in cut_mat."""
+    mats = list(dict.fromkeys([recolour(n) for n in names] + [cut_mat]))
+    for f in p.faces:
+        f.material_index = mats.index(cut_mat if f in cutf else recolour(names[f.material_index]))
+    for v in p.verts: v.co -= c
+    me = bpy.data.meshes.new(name); p.to_mesh(me); p.free()
+    for m in mats: me.materials.append(kit.MATS[m])
+    for poly in me.polygons: poly.use_smooth = False
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+def wreck(objs, name, seed=1, fresh=True, cuts=2, drift=.12):
+    """A wreck of the model objs: its chunks drifting a little apart, burnt paint, dead lights; the cut faces glow when fresh."""
+    rnd = random.Random(seed)
+    root = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(root)
+    chunks, ctr = pieces(objs, cuts, seed)
+    size = max(max(v.co.x for p, *_ in chunks for v in p.verts) - min(v.co.x for p, *_ in chunks for v in p.verts), 1)
+    for i, (p, names, cutf, c) in enumerate(chunks):
+        o = chunk_object(p, names, cutf, c, burnt, 'wreck_burn' if fresh else 'metal_black', '%s_%d' % (name, i))
+        o.parent = root
+        away = (c - ctr); away.z = 0
+        o.location = c - ctr + away.normalized() * size * drift * rnd.uniform(.6, 1.2) if away.length else c - ctr
+        o.rotation_euler = (rnd.uniform(-.2, .2), rnd.uniform(-.2, .2), rnd.uniform(-.35, .35))
+    for o in objs:
+        for x in [o] + list(o.children_recursive): bpy.data.objects.remove(x)
+    return root
+
+def ship_wreck(fresh, seed):
+    def fn(name):
+        import fleet
+        objs = fleet.build('maxf')
+        bpy.data.objects.remove(objs[1])            # the detail layer is the player's ship only
+        return wreck([objs[0], objs[2]], name, seed, fresh)
+    return fn
+
+def salvage(b):
+    """A sealed canister: two gold rings and a band in the tier's colour (`vein`)."""
+    b.lathe((-.2, 0, 0), (.2, 0, 0), [(0, .08), (.08, .14), (.25, .15), (.4, .14), (.6, .14), (.75, .15), (.92, .14), (1, .08)], 6,
+            ['metal_mid', 'salvage_glow', 'metal_mid', 'vein', 'metal_mid', 'salvage_glow', 'metal_mid'], phase=math.pi / 6)
+
+def teeth(b):
+    pts = [(-.12, -.18, 0), (-.06, -.02, .04), (.02, .12, .06), (.14, .2, .05)]
+    rs = [.07, .06, .04, 0]
+    for (p0, r0), (p1, r1) in zip(zip(pts, rs), zip(pts[1:], rs[1:])):
+        b.lathe(p0, p1, [(0, r0), (1, max(r1, .001))], 4, 'krett_3')
+    b.lathe((-.14, -.21, 0), (-.1, -.15, .02), [(0, .08), (1, .08)], 4, 'krett_glow')
+
+def silk(b):
+    b.lathe((0, -.2, 0), (0, .2, 0), [(0, 0), (.25, .11), (.5, .13), (.75, .11), (1, 0)], 6, 'wenna_3')
+    for t in (-.07, .07): b.lathe((0, t - .012, 0), (0, t + .012, 0), [(0, .135), (1, .135)], 6, 'wenna_glow')
+
+def gel(b):
+    b.ico(1, .16, lambda c, n, i: 'oolm_3' if n.z > -.3 else 'oolm_2', jitter=.15, scale=(1, 1, .7), seed=4)
+    b.ico(1, .07, lambda c, n, i: 'oolm_glow', jitter=.1, center=(.03, .02, .09), seed=5)
+
+def glyphs(b):
+    for k, (r, z, m) in enumerate(((.2, .05, 'tesk_1'), (.14, .08, 'tesk_2'), (.08, .11, 'tesk_3'))):
+        b.prism([(r, 0), (0, r), (-r, 0), (0, -r)], -.05 if k == 0 else z - .03, z, m)
+    b.prism([(.03, 0), (0, .03), (-.03, 0), (0, -.03)], .11, .12, 'tesk_glow')
+
+register('wreck_fresh', 'wreck', ship_wreck(True, 3))
+register('wreck_old', 'wreck', ship_wreck(False, 8))
+draw('salvage_crate', 'salvage', salvage)
+for n, f in (('teeth', teeth), ('silk', silk), ('gel', gel), ('glyphs', glyphs)):
+    draw('drop_' + n, 'drop', f)

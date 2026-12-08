@@ -1,5 +1,7 @@
-# Exports ships built by the recipe for the game (docs/design/06-art-style.md -> Files).
-# blender -b --factory-startup -P export.py -- <out dir> [ship ...]      (no ship = every ship in fleet.DESIGNS)
+# Exports the models for the game (docs/design/06-art-style.md -> Files; docs/design/11-models.md).
+# blender -b --factory-startup -P export.py -- <out dir> [all | ship | family | id ...]     (nothing = all)
+# Ships go to <out>/ships/, catalog models to <out>/<family>/<id>.glb. parts.glb gets the parts of this run only: export all
+# before giving it to the game.
 # <ship>.glb  its own geometry only: hull, <ship>_detail, <ship>_floor_<n>; the anchors (laser_, engine_, light_, lab);
 #             and every copy of a library part as an empty node 'part:<name>#<n>' that the game fills from parts.glb.
 # parts.glb   every library part once, as mesh 'part:<name>' at its own origin: furniture, rows, machines, roof detail, gun,
@@ -8,12 +10,13 @@ import sys, os
 import bpy
 from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kit, fleet, shipkit
+import kit, fleet, shipkit, catalog
 
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT = args[0]
-ships = args[1:] or list(fleet.DESIGNS)
-os.makedirs(OUT, exist_ok=True)
+want = args[1:] or ['all']
+ships = [s for s in fleet.DESIGNS if 'all' in want or s in want]
+models = [m for w in want if w not in fleet.DESIGNS for m in catalog.ids(w)]
 
 def export(objs, path):
     bpy.ops.object.select_all(action='DESELECT')
@@ -22,8 +25,17 @@ def export(objs, path):
                               export_yup=True, export_normals=False, export_extras=False)
     print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
 
+def placements(root):
+    """Copies of library parts -> empty nodes 'part:<name>#<n>' that the game fills from parts.glb (instancing)."""
+    for i, c in enumerate([c for c in root.children_recursive if c.type == 'MESH' and 'part' in c]):
+        e = bpy.data.objects.new('part:%s#%d' % (c['part'], i), None)
+        bpy.context.scene.collection.objects.link(e)
+        e.parent = c.parent; e.matrix_basis = c.matrix_basis.copy()
+        bpy.data.objects.remove(c)
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
-kit.materials()
+catalog.materials()
+os.makedirs(os.path.join(OUT, 'ships'), exist_ok=True)
 for sid in ships:
     S = shipkit.Ship(sid)
     ship, det, guns, thr = fleet.build(sid)
@@ -32,15 +44,19 @@ for sid in ships:
         bpy.data.objects.remove(o)
     roots = [ship, det] + [fleet.build('%s_floor_%d' % (sid, f))[0] for f in range(S.floors)]
     bpy.context.view_layer.update()
-    for root in roots:                          # copies of parts -> empty placement nodes
-        for i, c in enumerate([c for c in root.children if c.type == 'MESH' and 'part' in c]):
-            e = bpy.data.objects.new('part:%s#%d' % (c['part'], i), None)
-            bpy.context.scene.collection.objects.link(e)
-            e.parent = root; e.matrix_basis = c.matrix_basis.copy()
-            bpy.data.objects.remove(c)
-    export([o for r in roots for o in [r] + list(r.children_recursive)], os.path.join(OUT, sid + '.glb'))
+    for root in roots: placements(root)
+    export([o for r in roots for o in [r] + list(r.children_recursive)], os.path.join(OUT, 'ships', sid + '.glb'))
     for r in roots:
         for o in [r] + list(r.children_recursive): bpy.data.objects.remove(o)
+
+for mid in models:
+    root = catalog.build(mid)
+    root.location = (0, 0, 0)
+    placements(root)
+    fam = catalog.MODELS[mid][1]
+    os.makedirs(os.path.join(OUT, fam), exist_ok=True)
+    export([root] + list(root.children_recursive), os.path.join(OUT, fam, mid + '.glb'))
+    for o in [root] + list(root.children_recursive): bpy.data.objects.remove(o)
 
 parts = []
 for i, (name, me) in enumerate(sorted(kit.MESHES.items())):

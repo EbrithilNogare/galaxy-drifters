@@ -67,7 +67,7 @@ Every ship class is built the same way. The code is `blender/shipkit.py`; a clas
 ## Parts and files
 - **Code is the source.** Every model is built by the Python in `blender/` and rebuilt from it; nobody edits a `.blend` by hand (it cannot be merged or reviewed). How to work on a ship: the `ship-model` skill.
 - **Part library.** Everything that repeats (furniture, rows of equipment, machines, roof detail, the gun, the thruster, the lab) is one library part, built once and placed as copies: a new ship reuses the parts and adds only what it lacks. Rows are one standard unit per kind, stretched to fit.
-- **Files for the game, glTF binary (`.glb`):** `models/ships/<ship>.glb` holds the ship's own geometry (hull, detail layer, one mesh per floor), its anchors (`laser_`, `engine_`, `light_`, `lab`) and every copy of a part as an empty node `part:<name>#<n>`; `models/ships/parts.glb` holds every part once. The game loads the parts once and draws all copies of each in one call (instancing). glTF keeps the material names (paint channels), the anchors and the shared meshes; OBJ keeps none of them.
+- **Files for the game, glTF binary (`.glb`):** `models/ships/<ship>.glb` holds the ship's own geometry (hull, detail layer, one mesh per floor), its anchors (`laser_`, `engine_`, `light_`, `lab`) and every copy of a part as an empty node `part:<name>#<n>`; `models/parts.glb` holds every part once. The game loads the parts once and draws all copies of each in one call (instancing). glTF keeps the material names (paint channels), the anchors and the shared meshes; OBJ keeps none of them.
 - **Budgets count every copy** (`art.budget`): instancing saves memory and draw calls, not triangles.
 
 ## Who makes what

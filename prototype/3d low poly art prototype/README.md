@@ -9,9 +9,12 @@ Open `index.html` (double-click works). three.js loads from the jsDelivr CDN, so
 ## Files
 | Path | What |
 |---|---|
-| `blender/kit.py` | Materials and the mesh builder: bevelled hulls, lathed tanks and nozzles, plates, vents, hazard stripes, pipes, sockets |
+| `blender/kit.py` | Materials and the mesh builder: bevelled hulls, lathed tanks and nozzles, plates, vents, hazard stripes, pipes, sockets; the part library |
+| `blender/shipkit.py`, `fleet.py`, `check.py` | Ships by the recipe (`docs/design/06-art-style.md`, skill `ship-model`) |
+| `blender/catalog.py` + `gear.py rocks.py loot.py stations.py space.py aliens.py hush.py` | Every other model, one file per family (`docs/design/11-models.md`); `review.py` renders their check sheets |
+| `blender/export.py` | glTF for the game: `models/<family>/<id>.glb`, `models/ships/`, shared `models/parts.glb` |
 | `blender/ships.py` | The 11 ship classes, each after its pixel-art look in `design/ship-sprites.js`, and every floor's inside view |
-| `blender/props.py` | Modules, turrets, bolts, Earth Station, ore and rocks, wreck, salvage, the Hush, planets |
+| `blender/props.py` | The art test's first modules, turrets, bolts, station, rocks, wreck, salvage, Hush, planets (replaced by the catalog families; kept for `game.js` until it loads the new files) |
 | `blender/build_models.py` | Builds everything and exports `models/models.glb` + `models.blend` |
 | `blender/preview.py` | Renders one model (two views) to check it while modelling |
 | `blender/pack.js` | Packs `models.glb` into `models.js` so the page runs from `file://` |

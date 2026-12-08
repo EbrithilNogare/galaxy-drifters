@@ -1,5 +1,5 @@
 # Composes the pictures of check.py into one sheet for the user (needs Pillow; plain python3, not Blender).
-# python3 sheet.py <check dir> <out.png> outside|inside "<title>"
+# python3 sheet.py <check dir> <out.png> outside|inside|catalog "<title>"     (catalog: the cells listed by review.py)
 import sys, os, json
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,13 +12,22 @@ CELLS = {
                 ('3/4, Steel paint', 'q_steel'), ('3/4, Ocean paint (colours 1 and 2)', 'q_ocean'), ('Stern: no thrusters, no guns', 'rear_empty')],
     'inside': [(label % (f + 1), key % (f + 1)) for f in range(4) for label, key in
                (('Deck %d from above', 'deck%d'), ('Deck %d: front', 'deck%d_front'), ('Deck %d: a pod', 'deck%d_pod'), ('Deck %d: beside the grid', 'deck%d_side'))],
+    'catalog': [],
 }[kind]
-cells = [(l, k) for l, k in CELLS if os.path.exists(os.path.join(src, k + '.png'))]
 meta = json.load(open(os.path.join(src, 'meta.json'))) if os.path.exists(os.path.join(src, 'meta.json')) else {}
-cols = 4; rows = (len(cells) + cols - 1) // cols
+CELLS = CELLS or [tuple(c) for c in meta.get('cells', [])]
+cells = [(l, k) for l, k in CELLS if os.path.exists(os.path.join(src, k + '.png'))]
+cols = 4
+wide = [c for c in cells if c[1] == 'lineup']             # the line-up fills the first row
+cells = [c for c in cells if c[1] != 'lineup']
+rows = (len(cells) + cols - 1) // cols + len(wide)
 sheet = Image.new('RGB', (cols * W, rows * (H + pad) + 40), (14, 15, 18)); d = ImageDraw.Draw(sheet)
 d.text((10, 10), title, fill=(220, 220, 220), font=font)
+for label, key in wide:
+    sheet.paste(Image.open(os.path.join(src, key + '.png')).convert('RGB').resize((cols * W, H), Image.LANCZOS), (0, 40 + pad))
+    d.text((8, 46), label, fill=(200, 200, 200), font=font)
 for i, (label, key) in enumerate(cells):
+    i += cols * len(wide)
     x, y = (i % cols) * W, 40 + (i // cols) * (H + pad)
     sheet.paste(Image.open(os.path.join(src, key + '.png')).convert('RGB').resize((W, H), Image.LANCZOS), (x, y + pad))
     d.text((x + 8, y + 6), label, fill=(200, 200, 200), font=font)

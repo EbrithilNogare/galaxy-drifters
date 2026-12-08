@@ -16,7 +16,7 @@ Code: `prototype/3d low poly art prototype/blender/` (run everything from there)
 | `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, the checks |
 | `fleet.py` | One block per ship: `<id>_hull`, `<id>_detail`, `<id>_floor`, `<id>_people`, listed in `DESIGNS` |
 | `check.py` + `sheet.py` | The check pictures and the sheet for the user |
-| `export.py` | `models/ships/<id>.glb` (own geometry, anchors, `part:` placements) and `models/ships/parts.glb` (every part once) |
+| `export.py` | `models/ships/<id>.glb` (own geometry, anchors, `part:` placements), the other models (`11-models.md`) and `models/parts.glb` (every part once) |
 | `preview.py` | One quick render of one model |
 Never read `ships.py` or `props.py` (the old models) whole.
 
@@ -32,7 +32,7 @@ A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank
 1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
 2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
 3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
-4. Export: `blender -b --factory-startup -P export.py -- ../models/ships <id>`.
+4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../models`.
 5. `node tools/check.js` from the repo root, commit, push.
 
 ## Where things stand
