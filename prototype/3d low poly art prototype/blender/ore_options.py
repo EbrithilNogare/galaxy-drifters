@@ -120,16 +120,6 @@ def cut_half(p, co, no):
     return f
 
 # ------------------------------------------------------------------ the 25 designs. s = cells across, sd = seed
-def v01(r, s, sd):   # crystal crown: the rule today
-    rnd = random.Random(sd); sc = (1, .92, .62); rad = s / 2
-    lump(r, (0, 0, 0), rad, sc, sd, vein=.12 + .04 * s)
-    for k in range({2: 3, 3: 5, 4: 7}[s]):
-        a = rnd.uniform(0, 6.3); t = rnd.uniform(0, .45) * rad
-        x, y = math.cos(a) * t, math.sin(a) * t * .9; z = topz(rad, sc, x, y) * .85
-        for j in range(rnd.choice((2, 3, 3))):
-            crystal(r, (x + rnd.uniform(-.04, .04) * s, y + rnd.uniform(-.04, .04) * s, z), (rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), 1),
-                    s * .45 * rnd.uniform(.35, .6), s * .45 * rnd.uniform(.06, .09), 4)
-
 def crack_paths(rnd, s, n=4):
     """Branching crack lines in the plan: [(a, b, w, hot)]."""
     segs = []; c0 = Vector((rnd.uniform(-.1, .1) * s, rnd.uniform(-.1, .1) * s))
@@ -161,35 +151,6 @@ def v02(r, s, sd):   # glowing cracks, like the pixel art
         if best[0] < .9: return 'vein_dark'
         return 'rock_light' if rnd.random() < .1 else 'rock'
     paint(r, p, f); r.add(p)
-
-def v03(r, s, sd):   # split geode: two halves fallen open
-    rnd = random.Random(sd)
-    for k in (-1, 1):
-        p = ico(2, s * .42, (1, .9, .8), .13, sd + k)
-        paint(r, p, rockmat(random.Random(sd + k)))
-        cap = cut_half(p, (0, 0, 0), (-k, 0, 0))
-        for f in cap: f.material_index = r.mi('rock_light')
-        ring = bmesh.ops.inset_region(p, faces=cap, thickness=.05 * s, depth=0)['faces']
-        ring2 = bmesh.ops.inset_region(p, faces=cap, thickness=.05 * s, depth=0)['faces']
-        for f in ring2: f.material_index = r.mi('vein_dark')
-        walls = bmesh.ops.inset_region(p, faces=cap, thickness=.02 * s, depth=-.1 * s)['faces']
-        for f in walls: f.material_index = r.mi('vein')
-        for f in cap: f.material_index = r.mi('vein_hot')
-        M = Matrix.Translation((k * .3 * s, 0, -.05 * s)) @ Matrix.Rotation(k * math.radians(58), 4, 'Y')
-        r.add(p, M)
-
-def v04(r, s, sd):   # glowing core behind a broken top
-    rnd = random.Random(sd); rad = s / 2
-    p = ico(2, rad, (1, .95, .72), .15, sd)
-    rm = rockmat(rnd)
-    kill = [f for f in p.faces if f.normal.z > .55 and f.calc_center_median().z > rad * .45 and abs(f.calc_center_median().x + .1 * s) < .3 * s]
-    bmesh.ops.delete(p, geom=kill, context='FACES')
-    edge = {v for e in p.edges if e.is_boundary for v in e.verts}
-    paint(r, p, lambda c, n, i: 'rock_light' if any(v in edge for v in p.faces[i].verts) else rm(c, n, i))
-    r.add(p)
-    q = ico(1, .36 * s, (1, .95, .85), .2, sd + 3)
-    paint(r, q, lambda c, n, i: 'vein_hot' if n.z > .55 else ('vein' if n.z > -.2 else 'vein_dark'))
-    r.add(q, Matrix.Translation((-.1 * s, 0, .02 * s)))
 
 def v05(r, s, sd):   # strata: rock and ore in layers, a contour map from above
     rnd = random.Random(sd); pts = blob(rnd, 9, s / 2)
@@ -233,15 +194,6 @@ def v08(r, s, sd):   # basalt columns, some of them ore
         if n in ore: prism(r, hexa(x, y, d * .5), -.12 * s, h + .06 * s, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot', inset=.015 * s)
         else: prism(r, hexa(x, y, d * .52), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', inset=.012 * s)
 
-def v09(r, s, sd):   # a floating ore crystal with rock chunks held round it
-    rnd = random.Random(sd)
-    crystal(r, (0, 0, .05 * s), (.35, .2, 1), .32 * s, .12 * s, 5, bi=True)
-    for k in range(7):
-        a = 2 * math.pi * k / 7 + rnd.uniform(-.3, .3); q = rnd.uniform(.32, .45) * s
-        lump(r, (math.cos(a) * q, math.sin(a) * q * .85, rnd.uniform(-.06, .04) * s), rnd.uniform(.06, .12) * s, (1, .9, .75), sd + k, sub=1, jit=.25)
-    for k in range(4):
-        a = rnd.uniform(0, 6.3); octa(r, (math.cos(a) * .22 * s, math.sin(a) * .2 * s, .0), .025 * s, rnd)
-
 def v10(r, s, sd):   # cracked shell: rock plates drift off a glowing core
     rnd = random.Random(sd); rad = s / 2; sc = (1, .95, .7)
     q = ico(1, rad * .86, sc, .1, sd + 2)
@@ -280,25 +232,6 @@ def v11(r, s, sd):   # spine: a ridge of ore blades along the back
             p.faces.new([a[i] for i in fv]).material_index = r.mi(m)
         r.add(p)
 
-def cut_cap(r, p, z, band, s):
-    cap = cut_half(p, (0, 0, z), (0, 0, 1))
-    for f in cap: f.material_index = r.mi('rock_light')
-    bmesh.ops.inset_region(p, faces=cap, thickness=.03 * s, depth=0)
-    geom = cap + list({e for f in cap for e in f.edges}) + list({v for f in cap for v in f.verts})
-    d = Vector((math.cos(band[0]), math.sin(band[0]), 0))
-    for off in (band[1] - band[2], band[1] + band[2]):
-        res = bmesh.ops.bisect_plane(p, geom=geom, dist=1e-5, plane_co=d * off, plane_no=d)
-        geom = [g for g in res['geom'] if isinstance(g, (bmesh.types.BMFace, bmesh.types.BMEdge, bmesh.types.BMVert))]
-    for f in p.faces:
-        c = f.calc_center_median()
-        if abs(c.z - z) < 1e-3 and abs(f.normal.z) > .99 and abs(c.dot(d) - band[1]) < band[2]: f.material_index = r.mi('vein_hot')
-
-def v12(r, s, sd):   # quarry steps: machine-cut flats show the ore seam
-    rnd = random.Random(sd); band = (rnd.uniform(0, 3), 0, .07 * s)
-    p = ico(2, s / 2, (1, .92, .66), .12, sd); paint(r, p, rockmat(rnd, .04)); cut_cap(r, p, .1 * s, band, s); r.add(p)
-    q = ico(2, .26 * s, (1, .9, 1), .12, sd + 1); paint(r, q, rockmat(rnd)); cut_cap(r, q, .08 * s, (band[0], .0, .07 * s), s)
-    r.add(q, Matrix.Translation((-.13 * s * math.sin(band[0]), .13 * s * math.cos(band[0]), .1 * s)))
-
 def v13(r, s, sd):   # one giant crystal stuck through the rock
     rnd = random.Random(sd); rad = .42 * s; sc = (1, .9, .6)
     lump(r, (-.08 * s, 0, 0), rad, sc, sd)
@@ -328,41 +261,6 @@ def v14(r, s, sd):   # flat floe with an ore mosaic on top
             f.material_index = r.mi('vein_hot' if d < .06 else 'vein' if d < .12 else 'vein_dark' if d < .15 else ('rock_light' if rnd.random() < .25 else 'rock'))
     r.add(p)
 
-def v15(r, s, sd):   # a band of ore wrapped round the rock
-    rnd = random.Random(sd); n0 = Vector((rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), 1)).normalized()
-    p = ico(2, s / 2, (1, .92, .66), .18, sd, fine=1)
-    def f(c, n, i):
-        d = abs(c.dot(n0) - .05 * s) / s
-        if d < .025: return 'vein_hot'
-        if d < .065: return 'vein'
-        if d < .085: return 'vein_dark'
-        return 'rock_dark' if n.z < -.2 else ('rock_light' if rnd.random() < .1 else 'rock')
-    paint(r, p, f); r.add(p)
-
-def v16(r, s, sd):   # ring rock with ore grown in the hole
-    rnd = random.Random(sd); M, m = 7, 5; R0, r0 = .33 * s, .16 * s
-    p = bmesh.new(); vs = []
-    for i in range(M):
-        a = 2 * math.pi * i / M; row = []
-        for j in range(m):
-            b = 2 * math.pi * j / m; k = 1 + rnd.uniform(-.18, .18)
-            rr = R0 + r0 * k * math.cos(b)
-            row.append(p.verts.new((rr * math.cos(a), rr * math.sin(a) * .9, r0 * k * math.sin(b) * .75)))
-        vs.append(row)
-    for i in range(M):
-        for j in range(m):
-            p.faces.new((vs[i][j], vs[(i + 1) % M][j], vs[(i + 1) % M][(j + 1) % m], vs[i][(j + 1) % m]))
-    bmesh.ops.triangulate(p, faces=p.faces[:])
-    paint(r, p, rockmat(rnd)); r.add(p)
-    for k in range(5):
-        crystal(r, (rnd.uniform(-.05, .05) * s, rnd.uniform(-.05, .05) * s, -.08 * s), (rnd.uniform(-.5, .5), rnd.uniform(-.5, .5), 1), rnd.uniform(.18, .28) * s, .05 * s, 4)
-
-def v17(r, s, sd):   # skewered: two long crystals right through
-    rnd = random.Random(sd)
-    lump(r, (0, 0, 0), .38 * s, (1, .9, .68), sd)
-    crystal(r, (-.05 * s, 0, .1 * s), (1, .3, .3), .62 * s, .075 * s, 5, bi=True)
-    crystal(r, (.05 * s, -.08 * s, .1 * s), (-.35, 1, .35), .55 * s, .065 * s, 5, bi=True)
-
 def v18(r, s, sd):   # cubic habit: intergrown blocks, some of them ore
     rnd = random.Random(sd)
     for k in range(11):
@@ -372,34 +270,6 @@ def v18(r, s, sd):   # cubic habit: intergrown blocks, some of them ore
         sq = [(-e / 2, -e / 2), (e / 2, -e / 2), (e / 2, e / 2), (-e / 2, e / 2)]
         if ore: prism(r, sq, -e / 2, e / 2, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot', 'vein_dark', M=M)
         else: prism(r, sq, -e / 2, e / 2, lambda i: 'rock' if i % 2 else 'rock_dark', 'rock_light' if k % 2 else 'rock', M=M)
-
-def v19(r, s, sd):   # a dust ring of ore specks round a plain rock
-    rnd = random.Random(sd)
-    lump(r, (0, 0, 0), .36 * s, (1, .92, .65), sd, vein=.06)
-    M = Matrix.Rotation(math.radians(14), 4, 'X') @ Matrix.Rotation(math.radians(-8), 4, 'Y')
-    for k in range(10 + 6 * s):
-        a = rnd.uniform(0, 6.3); q = rnd.uniform(.44, .58) * s
-        octa(r, M @ Vector((math.cos(a) * q, math.sin(a) * q * .9, rnd.uniform(-.02, .02) * s)), s * rnd.uniform(.018, .035), rnd, 'vein_hot', 'vein_hot')
-
-def v20(r, s, sd):   # glowing pools in craters on top
-    rnd = random.Random(sd); rad = s / 2; sc = (1, .92, .62)
-    p = ico(2, rad, sc, .15, sd, fine=2)
-    pools = []
-    for k in range(3):
-        a = rnd.uniform(0, 6.3) + k * 2.1; t = rnd.uniform(.1, .28) * s
-        pools.append((Vector((math.cos(a) * t, math.sin(a) * t * .9)), rnd.uniform(.09, .14) * s))
-    lvl = {}
-    for v in p.verts:
-        for c, pr in pools:
-            if v.co.z > 0 and (Vector((v.co.x, v.co.y)) - c).length < pr:
-                v.co.z = min(v.co.z, topz(rad, sc, c.x, c.y) - .07 * s)
-    def f(c, n, i):
-        for q, pr in pools:
-            d = (Vector((c.x, c.y)) - q).length / pr
-            if d < 1 and n.z > .9: return 'vein_hot' if d < .45 else 'vein'
-            if d < 1.15 and c.z > 0: return 'rock_light'
-        return 'rock_dark' if n.z < -.2 else ('rock_light' if rnd.random() < .08 else 'rock')
-    paint(r, p, f); r.add(p)
 
 def v21(r, s, sd):   # open druse: a bowl of rock lined with crystals
     rnd = random.Random(sd); od = Vector((0, -.4, 1)).normalized(); rad = s / 2
@@ -420,29 +290,6 @@ def v21(r, s, sd):   # open druse: a bowl of rock lined with crystals
         d.normalize(); base = Vector((d.x, d.y * .95, d.z * .8)) * rad * .84 + Vector((0, 0, -.12 * s))
         crystal(r, base, (od * .9 - d).normalized(), rnd.uniform(.12, .2) * s, .035 * s, 4)
 
-def v22(r, s, sd):   # shattered: chunks drifting apart, ore on the broken faces
-    rnd = random.Random(sd); n = 5; a0 = rnd.uniform(0, 6.3)
-    for k in range(n):
-        a = a0 + 2 * math.pi * k / n + rnd.uniform(-.2, .2); out = Vector((math.cos(a), math.sin(a), 0))
-        c = out * .27 * s
-        p = ico(1, rnd.uniform(.16, .21) * s, (1, .9, .7), .25, sd + k)
-        def f(cc, nn, i, out=out):
-            t = nn.dot(-out)
-            if t > .75: return 'vein_hot'
-            if t > .45: return 'vein'
-            return 'rock_dark' if nn.z < -.2 else 'rock'
-        paint(r, p, f); r.add(p, Matrix.Translation(c))
-    octa(r, (0, 0, .03 * s), .07 * s, rnd)
-
-def v23(r, s, sd):   # comet fan: crystals burst from one end only
-    rnd = random.Random(sd); a = rnd.uniform(0, 6.3); d = Vector((math.cos(a), math.sin(a), 0))
-    M = Matrix.Rotation(a, 4, 'Z')
-    p = ico(2, .36 * s, (1.25, .8, .62), .15, sd); paint(r, p, rockmat(rnd, .05)); r.add(p, M @ Matrix.Translation((.12 * s, 0, 0)))
-    for k in range(7):
-        sp = (k - 3) / 3
-        crystal(r, M @ Vector((-.2 * s, sp * .08 * s, .05 * s)), M.to_3x3() @ Vector((-1, sp * .9, .45 + rnd.uniform(-.15, .15))),
-                rnd.uniform(.25, .42) * s * (1 - .3 * abs(sp)), .05 * s, 4)
-
 def v24(r, s, sd):   # a cut gem of ore in a rock crust
     rnd = random.Random(sd)
     p = bmesh.new(); segs = 8; rows = [(-.2 * s, 0), (0, .38 * s), (.1 * s, .3 * s), (.16 * s, .2 * s)]
@@ -460,43 +307,297 @@ def v24(r, s, sd):   # a cut gem of ore in a rock crust
         a = rnd.uniform(0, 6.3) + k * 1.6
         lump(r, (math.cos(a) * .3 * s, math.sin(a) * .25 * s, -.02 * s), rnd.uniform(.14, .2) * s, (1, .9, .75), sd + k, sub=1, jit=.25)
 
-def v25(r, s, sd):   # drill holes: old core samples, glowing at the bottom
-    rnd = random.Random(sd); rad = s / 2; sc = (1, .92, .62)
-    lump(r, (0, 0, 0), rad, sc, sd, vein=.05)
-    for k in range(2 + s // 2):
-        a = rnd.uniform(0, 6.3) + k * 2.4; t = rnd.uniform(0, .25) * s
-        x, y = math.cos(a) * t, math.sin(a) * t * .9; z = topz(rad, sc, x, y); hr = rnd.uniform(.05, .075) * s
-        hexa = lambda rr: [(x + rr * math.cos(i * math.pi / 3), y + rr * math.sin(i * math.pi / 3)) for i in range(6)]
-        prism(r, hexa(hr * 1.6), z - .08 * s, z + .015 * s, 'metal_dark', 'hazard', 'metal_dark')
-        prism(r, hexa(hr), z - .02 * s, z + .02 * s, 'vein', 'vein_hot', 'vein')
+# ---- round 2: twenty new looks from what ranked well (cracks, columns, cubes, nuggets, seams); see ROUND below
+def hexa(x, y, rr, rot=math.pi / 6):
+    return [(x + rr * math.cos(rot + k * math.pi / 3), y + rr * math.sin(rot + k * math.pi / 3)) for k in range(6)]
 
-VARIANTS = [
-    ('Crystal crown', 'Lump, crystal clusters on top, ore faces on the slopes (the rule today)', v01),
-    ('Glowing cracks', 'Blocky lump split by branching glowing cracks, hot in the middle (the pixel art)', v02),
-    ('Split geode', 'Two halves fallen open, the cut faces show a ring and a glowing hollow', v03),
-    ('Broken top', 'The top of the shell is broken off, a glowing ore core sits inside', v04),
-    ('Strata', 'Stacked slabs, thin ore layers between them: glowing contour rings from above', v05),
-    ('Urchin', 'A small core with long crystals all round: a star shape from above', v06),
-    ('Studded', 'Ore nuggets half buried all over the lump', v07),
-    ('Basalt columns', 'Hexagonal columns, a quarter of them ore with glowing tops', v08),
-    ('Held crystal', 'A floating ore crystal with rock chunks orbiting it', v09),
-    ('Cracked shell', 'Rock plates drift off a glowing core, light in the gaps', v10),
-    ('Spine', 'Long rock with a ridge of ore blades along its back', v11),
-    ('Quarry steps', 'Machine-cut flat steps, a glowing ore seam across the cuts', v12),
-    ('Giant crystal', 'One huge hexagonal crystal stuck through the rock, two small ones', v13),
-    ('Ore floe', 'A flat slab of rock, a mosaic of ore patches on its top', v14),
-    ('Ore belt', 'A tilted band of ore wrapped round the lump', v15),
-    ('Ring rock', 'A rock ring, ore crystals grow in the hole', v16),
-    ('Skewered', 'Two long double-pointed crystals right through the rock', v17),
-    ('Cubic', 'Intergrown blocks, every third one ore', v18),
-    ('Dust ring', 'Plain rock with a ring of tiny glowing ore specks round it', v19),
-    ('Glow pools', 'Craters on top filled flat with glowing ore', v20),
-    ('Open druse', 'A rock bowl opened toward you, lined with crystals', v21),
-    ('Shattered', 'Chunks drifting apart, the broken inner faces glow', v22),
-    ('Comet fan', 'Crystals burst out of one end only, like a tail', v23),
-    ('Cut gem', 'A big cut gem of ore with rock crust stuck on its sides', v24),
-    ('Drill holes', 'Old drill collars in the rock, ore glowing at the bottom', v25),
-]
+def hexgrid(s, d, rx=.5, ry=.42):
+    out = []
+    for j in range(-6, 7):
+        for i in range(-6, 7):
+            x, y = (i + (j % 2) * .5) * d, j * d * .866
+            q = (x / (rx * s)) ** 2 + (y / (ry * s)) ** 2
+            if q < 1: out.append((x, y, q))
+    return out
+
+def crack_mat(segs, rnd, cut=-.25, dark=True):
+    """Material by distance to the crack lines (in the plan): hot core, ore, dark ore edge, else rock."""
+    def f(c, n, i):
+        if n.z < cut: return 'rock_dark'
+        q = Vector((c.x, c.y)); best = None
+        for a, b, w, hot in segs:
+            d = segdist(q, a, b) / w
+            if best is None or d < best[0]: best = (d, hot)
+        if best[0] < .45: return 'vein_hot' if best[1] else 'vein'
+        if dark and best[0] < .9: return 'vein_dark'
+        return 'rock_light' if rnd.random() < .1 else 'rock'
+    return f
+
+def box_mesh(e, fine=0):
+    p = bmesh.new(); bmesh.ops.create_cube(p, size=1)
+    for v in p.verts: v.co = Vector((v.co.x * e[0], v.co.y * e[1], v.co.z * e[2]))
+    if fine: bmesh.ops.subdivide_edges(p, edges=p.edges[:], cuts=fine, use_grid_fill=True)
+    return p
+
+def placed(p, M):
+    for v in p.verts: v.co = M @ v.co
+    return p
+
+def v26(r, s, sd):   # seamed columns: rock columns, glowing ore in every gap between them
+    rnd = random.Random(sd); d = .15 * s; fill = .16 * s
+    prism(r, blob(rnd, 12, .44 * s, .84), -.12 * s, fill, 'vein', 'vein_hot', 'vein_dark')
+    for x, y, q in hexgrid(s, d):
+        h = max(fill + .04 * s, (.1 + .3 * math.sqrt(1 - q)) * s * rnd.uniform(.85, 1.1))
+        prism(r, hexa(x, y, d * .45), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', inset=.01 * s)
+
+def v27(r, s, sd):   # cracked cubes: stone blocks, one crack network running across all of them
+    rnd = random.Random(sd); segs = crack_paths(rnd, s, 3)
+    for k in range(7):
+        a = rnd.uniform(0, 6.3) + k * .9; t = math.sqrt(rnd.random()) * .28 * s; e = rnd.uniform(.28, .38) * s * (1.15 - t / s)
+        M = Matrix.Translation((math.cos(a) * t, math.sin(a) * t * .85, .1 * s - t * .45)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rnd.uniform(-.35, .35), 4, 'X')
+        p = placed(box_mesh((e, e, e), 3), M); paint(r, p, crack_mat(segs, rnd)); r.add(p)
+
+def v28(r, s, sd):   # cubes in the rock: big ore cubes half buried in a lump
+    rnd = random.Random(sd); sc = (1, .9, .62); rad = .46 * s
+    lump(r, (0, 0, 0), rad, sc, sd)
+    for k in range(4):
+        a = rnd.uniform(0, 6.3) + k * 1.6; t = rnd.uniform(.05, .3) * s; e = rnd.uniform(.14, .24) * s
+        x, y = math.cos(a) * t, math.sin(a) * t * .9
+        M = Matrix.Translation((x, y, topz(rad, sc, x, y) - e * .25)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rnd.uniform(-.6, .6), 4, 'X') @ Matrix.Rotation(rnd.uniform(-.6, .6), 4, 'Y')
+        sq = [(-e / 2, -e / 2), (e / 2, -e / 2), (e / 2, e / 2), (-e / 2, e / 2)]
+        prism(r, sq, -e / 2, e / 2, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot', 'vein_dark', M=M)
+
+def v29(r, s, sd):   # faulted blocks: two straight faults, the blocks slid a little, the fault faces glow
+    rnd = random.Random(sd); a = rnd.uniform(0, 3.1); n = Vector((math.cos(a), math.sin(a), 0)); offs = (-.14 * s, .14 * s)
+    for k in range(3):
+        p = ico(2, s / 2, (1, .92, .66), .14, sd); paint(r, p, rockmat(random.Random(sd)))
+        caps = []
+        if k > 0: caps += cut_half(p, n * offs[k - 1], -n)
+        if k < 2: caps += cut_half(p, n * offs[k], n)
+        for f in caps:
+            f.material_index = r.mi('vein')
+            bmesh.ops.inset_region(p, faces=[f], thickness=.04 * s, depth=0); f.material_index = r.mi('vein_hot')
+        r.add(p, Matrix.Translation(n * (k - 1) * .045 * s + Vector((0, 0, (.05, -.03, .03)[k] * s))))
+
+def v30(r, s, sd):   # crackle crust: the top split into many small plates, ore glowing between them
+    rnd = random.Random(sd); rad = s / 2; sc = (1, .94, .66)
+    q = ico(2, rad * .93, sc, .08, sd + 2); paint(r, q, lambda c, n, i: 'vein_hot' if n.z > .5 else 'vein'); r.add(q)
+    seeds = [Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(.1, 1))).normalized() for _ in range(16)] + [Vector((0, 0, -1))]
+    p = ico(3, rad, sc, .06, sd); p.normal_update(); groups = {}
+    for f in p.faces:
+        c = f.calc_center_median().normalized(); g = max(range(len(seeds)), key=lambda k: c.dot(seeds[k]))
+        groups.setdefault(g, []).append(f)
+    rm = rockmat(rnd)
+    for g, fs in groups.items():
+        piece = bmesh.new(); vm = {}
+        for f in fs:
+            vs = []
+            for v in f.verts:
+                if v not in vm: vm[v] = piece.verts.new(v.co)
+                vs.append(vm[v])
+            piece.faces.new(vs)
+        cen = sum((v.co for v in piece.verts), Vector()) / len(piece.verts)
+        for v in piece.verts: v.co = cen + (v.co - cen) * .9
+        paint(r, piece, rm); r.add(piece, Matrix.Translation(seeds[g] * .03 * s))
+
+def v31(r, s, sd):   # raised veins: the cracks stand up as glowing ridges on the rock
+    rnd = random.Random(sd); rad = s / 2; sc = (1, .95, .66); segs = crack_paths(rnd, s, 4)
+    lump(r, (0, 0, 0), rad, sc, sd, jit=.07)
+    for a, b, w, hot in segs:
+        p = bmesh.new(); d = (b - a); L = d.length
+        if L < 1e-4: continue
+        nrm = Vector((-d.y, d.x)) / L * w * .45
+        pts = []
+        for q in (a, b):
+            z = topz(rad * 1.02, sc, q.x, q.y)
+            if z <= 0: z = -1
+            pts.append((q, z))
+        if pts[0][1] < 0 or pts[1][1] < 0: continue
+        (qa, za), (qb, zb) = pts; hh = w * .7
+        vs = [p.verts.new((qa.x + nrm.x, qa.y + nrm.y, za - .02 * s)), p.verts.new((qb.x + nrm.x, qb.y + nrm.y, zb - .02 * s)),
+              p.verts.new((qb.x, qb.y, zb + hh)), p.verts.new((qa.x, qa.y, za + hh)),
+              p.verts.new((qa.x - nrm.x, qa.y - nrm.y, za - .02 * s)), p.verts.new((qb.x - nrm.x, qb.y - nrm.y, zb - .02 * s))]
+        for fv, m in (((0, 1, 2, 3), 'vein'), ((5, 4, 3, 2), 'vein'), ((3, 4, 0), 'vein_dark'), ((1, 5, 2), 'vein_dark')):
+            p.faces.new([vs[i] for i in fv]).material_index = r.mi('vein_hot' if hot and m == 'vein' else m)
+        r.add(p)
+
+def v32(r, s, sd):   # crack nodes: glowing cracks with ore nuggets bulging where they meet
+    v02(r, s, sd)
+    rnd = random.Random(sd); segs = crack_paths(rnd, s); sc = (1, .95, .66)
+    nodes = [segs[0][0]] + [b for k, (a, b, w, hot) in enumerate(segs) if k % 4 in (1, 2) and rnd.random() < .6]
+    for q in nodes[:6]:
+        z = topz(s / 2, sc, q.x, q.y)
+        if z > .05 * s: octa(r, (q.x, q.y, z - .01 * s), s * rnd.uniform(.06, .09), rnd)
+
+def v33(r, s, sd):   # column rosette: stone hex columns radiating out, their glowing ends face outward
+    rnd = random.Random(sd); n = 10; a0 = rnd.uniform(0, 6.3)
+    lump(r, (0, 0, 0), .22 * s, (1, 1, .8), sd, sub=2, jit=.12)
+    for k in range(n):
+        a = a0 + 2 * math.pi * k / n + rnd.uniform(-.15, .15); el = rnd.uniform(.2, .6); L = rnd.uniform(.32, .44) * s
+        d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        u = d.orthogonal().normalized(); w = d.cross(u); p = bmesh.new()
+        ring = lambda t: [p.verts.new(d * t + (u * math.cos(k * math.pi / 3) + w * math.sin(k * math.pi / 3)) * .085 * s) for k in range(6)]
+        a_, b_ = ring(0), ring(L)
+        for i in range(6):
+            p.faces.new((a_[i], a_[(i + 1) % 6], b_[(i + 1) % 6], b_[i])).material_index = r.mi('rock' if i % 2 else 'rock_dark')
+        p.faces.new(b_).material_index = r.mi('vein_hot'); p.faces.new(a_[::-1]).material_index = r.mi('rock_dark'); r.add(p)
+
+def v34(r, s, sd):   # ziggurat: columns stepped in rings, every other ring capped with ore
+    rnd = random.Random(sd); d = .15 * s
+    for x, y, q in hexgrid(s, d, .5, .46):
+        ringi = min(4, int(math.sqrt(q) * 4.2)); h = (.42 - .08 * ringi) * s
+        ore = ringi % 2 == 1
+        prism(r, hexa(x, y, d * .5), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'vein_hot' if ore else ('rock_light' if rnd.random() < .3 else 'rock'), inset=.012 * s)
+
+def v35(r, s, sd):   # crusted prism: a fat ore prism lying down, rock crust plates on it, glowing seams
+    rnd = random.Random(sd)
+    crystal(r, (-.42 * s, 0, .02 * s), (1, .2, .12), .84 * s, .2 * s, 6, mats=('vein', 'vein_dark', 'vein_hot'), bi=True, twist=.4)
+    for k in range(6):
+        t = (k % 3 - 1) * .24 * s; side = 1 if k < 3 else -1
+        lump(r, (t, side * .07 * s, .1 * s + rnd.uniform(-.02, .02) * s), rnd.uniform(.16, .2) * s, (1, .95, .62), sd + k, sub=1, jit=.2)
+
+def v36(r, s, sd):   # cube shell: blocks set round a glowing core, light between them
+    rnd = random.Random(sd); rad = .42 * s
+    q = ico(2, rad * .82, (1, .95, .75), .08, sd); paint(r, q, lambda c, n, i: 'vein_hot' if n.z > .5 else 'vein'); r.add(q)
+    N = 26; g = math.pi * (3 - math.sqrt(5))
+    for k in range(N):
+        z = 1 - 2 * (k + .5) / N; rr = math.sqrt(1 - z * z); a = g * k
+        n = Vector((math.cos(a) * rr, math.sin(a) * rr, z)); e = rnd.uniform(.15, .19) * s
+        R_ = n.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        M = Matrix.Translation(Vector((n.x, n.y, n.z * .75)) * rad) @ R_ @ Matrix.Rotation(rnd.uniform(0, 1.5), 4, 'Z')
+        sq = [(-e / 2, -e / 2), (e / 2, -e / 2), (e / 2, e / 2), (-e / 2, e / 2)]
+        prism(r, sq, -e * .4, e * .25, lambda i: 'rock' if i % 2 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', 'rock_dark', M=M)
+
+def v37(r, s, sd):   # nugget columns: stone columns, ore nuggets sitting on some of their tops
+    rnd = random.Random(sd); d = .16 * s
+    for x, y, q in hexgrid(s, d):
+        h = (.08 + .32 * math.sqrt(1 - q)) * s * rnd.uniform(.75, 1.1)
+        prism(r, hexa(x, y, d * .5), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', inset=.012 * s)
+        if rnd.random() < .4: octa(r, (x, y, h), d * rnd.uniform(.28, .4), rnd)
+
+def v38(r, s, sd):   # ore heart columns: stone columns round the edge, tall glowing ore columns in the middle
+    rnd = random.Random(sd); d = .15 * s
+    for x, y, q in hexgrid(s, d, .5, .44):
+        ore = q < .22
+        h = ((.46 if ore else .3) - .18 * q) * s * rnd.uniform(.88, 1.08)
+        if ore: prism(r, hexa(x, y, d * .48), -.12 * s, h, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot', inset=.02 * s)
+        else: prism(r, hexa(x, y, d * .5), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', inset=.012 * s)
+
+def v39(r, s, sd):   # cracked slabs: three stacked stone slabs, each split by a glowing crack
+    rnd = random.Random(sd); pts = blob(rnd, 9, s / 2)
+    z = -.15 * s; ins = 0
+    for k, h in enumerate((.13, .11, .1)):
+        P = kit.offset_poly(pts, ins * s) if ins else pts
+        a = rnd.uniform(0, 3.1); n = (math.cos(a), math.sin(a))
+        for side in (-1, 1):
+            cut = [Vector(p) for p in P]
+            poly = []
+            for i in range(len(cut)):
+                p0, p1 = cut[i], cut[(i + 1) % len(cut)]
+                d0, d1 = p0.dot(Vector(n)) * side, p1.dot(Vector(n)) * side
+                if d0 >= 0: poly.append(p0)
+                if (d0 >= 0) != (d1 >= 0): poly.append(p0 + (p1 - p0) * (d0 / (d0 - d1)))
+            poly = [(p.x + n[0] * .03 * s * side, p.y + n[1] * .03 * s * side) for p in poly]
+            if len(poly) > 2: prism(r, poly, z, z + h * s, 'rock' if side > 0 else 'rock_dark', 'rock_light' if k == 2 else 'rock', 'rock_dark', inset=.015 * s)
+        L = (.4 - ins) * s; t = (-n[1], n[0])
+        wall = [(-t[0] * L - n[0] * .02 * s, -t[1] * L - n[1] * .02 * s), (t[0] * L - n[0] * .02 * s, t[1] * L - n[1] * .02 * s),
+                (t[0] * L + n[0] * .02 * s, t[1] * L + n[1] * .02 * s), (-t[0] * L + n[0] * .02 * s, -t[1] * L + n[1] * .02 * s)]
+        prism(r, wall, z + .01 * s, z + h * s - .005 * s, 'vein', 'vein_hot', 'vein_dark')
+        z += h * s; ins += .07
+
+def octa_mesh(e):
+    p = bmesh.new(); v = [p.verts.new(c) for c in ((e[0], 0, 0), (-e[0], 0, 0), (0, e[1], 0), (0, -e[1], 0), (0, 0, e[2]), (0, 0, -e[2]))]
+    for a, b, c in ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)): p.faces.new((v[a], v[b], v[c]))
+    return p
+
+def v40(r, s, sd):   # octahedral habit: intergrown eight-sided crystals, every third one ore
+    rnd = random.Random(sd)
+    for k in range(8):
+        a = rnd.uniform(0, 6.3); t = math.sqrt(rnd.random()) * .26 * s; e = rnd.uniform(.22, .32) * s * (1.2 - t / s)
+        M = Matrix.Translation((math.cos(a) * t, math.sin(a) * t * .85, .08 * s - t * .4)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rnd.uniform(-.4, .4), 4, 'X')
+        p = placed(octa_mesh((e, e * .9, e * 1.1)), M); ore = k % 3 == 0
+        paint(r, p, (lambda c, n, i: 'vein_hot' if n.z > .4 else ('vein' if i % 2 else 'vein_dark')) if ore else (lambda c, n, i: 'rock_dark' if n.z < -.2 else ('rock_light' if i % 4 == 0 else 'rock')))
+        r.add(p)
+
+def v41(r, s, sd):   # crystal bed: stubby flat-topped ore columns growing out of a lump
+    rnd = random.Random(sd); rad = .46 * s; sc = (1, .9, .6)
+    lump(r, (0, 0, 0), rad, sc, sd)
+    cx, cy = rnd.uniform(-.06, .06) * s, rnd.uniform(-.05, .05) * s; d = .1 * s
+    for x, y, q in hexgrid(s, d, .2, .17):
+        if rnd.random() < .2: continue
+        z0 = topz(rad, sc, cx + x, cy + y) - .06 * s; h = (.2 - .12 * q) * s * rnd.uniform(.7, 1.15)
+        prism(r, hexa(cx + x, cy + y, d * .46), z0, z0 + h, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot', inset=.012 * s)
+
+def v42(r, s, sd):   # cracked block: a squared-off stone block, glowing cracks across it
+    rnd = random.Random(sd); segs = crack_paths(rnd, s, 3)
+    p = box_mesh((.78 * s, .66 * s, .42 * s), 6)
+    for v in p.verts:
+        v.co += Vector((rnd.uniform(-.03, .03), rnd.uniform(-.03, .03), rnd.uniform(-.03, .03))) * s
+    paint(r, p, crack_mat(segs, rnd)); r.add(p, Matrix.Rotation(rnd.uniform(-.3, .3), 4, 'Z') @ Matrix.Rotation(.12, 4, 'X'))
+
+def v43(r, s, sd):   # bead veins: ore nuggets lined up along vein lines across the lump
+    rnd = random.Random(sd); rad = s / 2; sc = (1, .92, .62); segs = crack_paths(rnd, s, 3)
+    lump(r, (0, 0, 0), rad, sc, sd)
+    for a, b, w, hot in segs:
+        for t in (0, .5):
+            q = a + (b - a) * t; z = topz(rad, sc, q.x, q.y)
+            if z > .06 * s: octa(r, (q.x, q.y, z - .015 * s), w * (1.0 if hot else .8), rnd)
+
+def v44(r, s, sd):   # split columns: a column cluster with a glowing fault through it, one side raised
+    rnd = random.Random(sd); d = .15 * s; a = rnd.uniform(0, 3.1); n = Vector((math.cos(a), math.sin(a)))
+    for x, y, q in hexgrid(s, d):
+        side = 1 if Vector((x, y)).dot(n) > 0 else -1
+        if abs(Vector((x, y)).dot(n)) < d * .3: continue
+        h = (.08 + .3 * math.sqrt(1 - q)) * s * rnd.uniform(.85, 1.08) + (.07 * s if side > 0 else 0)
+        prism(r, hexa(x + n.x * .03 * s * side, y + n.y * .03 * s * side, d * .5), -.12 * s, h, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock', inset=.012 * s)
+    t = Vector((-n.y, n.x)) * .5 * s; w = n * .035 * s
+    prism(r, [tuple(-t - w), tuple(t - w), tuple(t + w), tuple(-t + w)], -.1 * s, .22 * s, 'vein', 'vein_hot', 'vein_dark', M=Matrix.Scale(.86, 4, Vector((t.x, t.y, 0)).normalized()))
+
+def v45(r, s, sd):   # honeycomb inlay: patches of flush hexagonal ore tiles set into the lump
+    rnd = random.Random(sd); rad = s / 2; sc = (1, .92, .62); hr = .055 * s
+    lump(r, (0, 0, 0), rad, sc, sd, jit=.08)
+    for k in range(3):
+        a = rnd.uniform(0, 6.3) + k * 2.1; t = rnd.uniform(.08, .26) * s; cx, cy = math.cos(a) * t, math.sin(a) * t * .9
+        for x, y, q in hexgrid(s, hr * 1.9, .15, .13):
+            if rnd.random() < .2: continue
+            z = topz(rad, sc, cx + x, cy + y)
+            prism(r, hexa(cx + x, cy + y, hr * .92), z - .06 * s, z + .035 * s, 'vein_dark', 'vein_hot' if q < .3 else 'vein', 'vein_dark')
+
+VARIANTS = {
+    2: ('Glowing cracks', 'Blocky lump split by branching glowing cracks, hot in the middle (the pixel art)', v02),
+    5: ('Strata', 'Stacked slabs, thin ore layers between them: glowing contour rings from above', v05),
+    6: ('Urchin', 'A small core with long crystals all round: a star shape from above', v06),
+    7: ('Studded', 'Ore nuggets half buried all over the lump', v07),
+    8: ('Basalt columns', 'Hexagonal columns, a quarter of them ore with glowing tops', v08),
+    10: ('Cracked shell', 'Rock plates drift off a glowing core, light in the gaps', v10),
+    11: ('Spine', 'Long rock with a ridge of ore blades along its back', v11),
+    13: ('Giant crystal', 'One huge hexagonal crystal stuck through the rock, two small ones', v13),
+    14: ('Ore floe', 'A flat slab of rock, a mosaic of ore patches on its top', v14),
+    18: ('Cubic', 'Intergrown blocks, every third one ore', v18),
+    21: ('Open druse', 'A rock bowl opened toward you, lined with crystals', v21),
+    24: ('Cut gem', 'A big cut gem of ore with rock crust stuck on its sides', v24),
+    26: ('Seamed columns', 'Stone columns packed tight, glowing ore in every gap between them', v26),
+    27: ('Cracked cubes', 'Stone blocks with one crack network running across all of them', v27),
+    28: ('Cubes in rock', 'Big ore cubes half buried in a lump', v28),
+    29: ('Faulted blocks', 'Two straight faults, the blocks slid a little, the fault faces glow', v29),
+    30: ('Crackle crust', 'The surface split into many small plates, ore glowing between them', v30),
+    31: ('Raised veins', 'The cracks stand up from the rock as glowing ridges', v31),
+    32: ('Crack nodes', 'Glowing cracks with ore nuggets bulging where they meet', v32),
+    33: ('Column rosette', 'Stone hex columns radiating out, their ends glow', v33),
+    34: ('Ziggurat', 'Columns stepped in rings, every other ring capped with ore', v34),
+    35: ('Crusted prism', 'A fat ore prism lying down, stone plates stuck on it', v35),
+    36: ('Cube shell', 'Blocks set round a glowing core, light between them', v36),
+    37: ('Nugget columns', 'Stone columns, ore nuggets sitting on some of their tops', v37),
+    38: ('Ore heart', 'Stone columns round the edge, tall glowing ore columns in the middle', v38),
+    39: ('Cracked slabs', 'Three stacked stone slabs, each split by a glowing crack', v39),
+    40: ('Octahedra', 'Intergrown eight-sided crystals, every third one ore', v40),
+    41: ('Crystal bed', 'Stubby flat-topped ore columns growing out of a lump', v41),
+    42: ('Cracked block', 'A squared-off stone block with glowing cracks across it', v42),
+    43: ('Bead veins', 'Ore nuggets lined up along vein lines across the lump', v43),
+    44: ('Split columns', 'A column cluster with a glowing fault through it, one side raised', v44),
+    45: ('Honeycomb inlay', 'Patches of flush hexagonal ore tiles set into the lump', v45),
+}
+ROUND = list(VARIANTS)       # round 2: the A-C picks of round 1 (2, 5-8, 10, 11, 13, 14, 18, 21, 24) and 26-45
 
 # ------------------------------------------------------------------ scene
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -586,42 +687,44 @@ def shoot(tag, fn, minerals, seed):
 meta = {'grid': grid_lines() if MODE not in ('board', 'cards') else [], 'panels': []}
 if MODE == 'all':
     pick = [MIN[0], MIN[6], MIN[5]]      # iron, cryonite, aurelite
-    which = [int(x) for x in args[2].split(',')] if len(args) > 2 else range(1, 26)
+    which = [int(x) for x in args[2].split(',')] if len(args) > 2 else ROUND
     for n in which:
-        name, desc, fn = VARIANTS[n - 1]
+        name, desc, fn = VARIANTS[n]
         t = shoot('v%02d' % n, fn, pick, 100 + n)
         meta['panels'].append({'tag': 'v%02d' % n, 'label': 'V%d' % n, 'name': name, 'desc': desc, 'tris': t, 'minerals': [m['name'] for m in pick]})
         print('VARIANT', n, name, 'TRIS(4-cell)', t)
 elif MODE == 'cards':        # one picture per look for the ranking page: the 4-cell rock, iron, from the game camera angle
     m = MIN[0]; d = Vector((0, -CAM['back'], CAM['height'])).normalized()
-    for n, (name, desc, fn) in enumerate(VARIANTS):
-        r = R(); fn(r, 4, 101 + n); o = r.build('card%d' % n)
+    for n in ROUND:
+        name, desc, fn = VARIANTS[n]
+        r = R(); fn(r, 4, 100 + n); o = r.build('card%d' % n)
         for i, mt in enumerate(o.data.materials):
             if mt.name in ('vein', 'vein_hot', 'vein_dark'): o.data.materials[i] = kit.MATS[mt.name + '_' + m['id']]
         o.location = INSET_AT
         ctr = INSET_AT + Vector((0, 0, .3)); cam.location = ctr + d * 24; cam.data.angle_y = math.radians(14)
         cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
-        render(os.path.join(OUT, 'v%02d_card.png' % (n + 1)), 480, 360)
+        render(os.path.join(OUT, 'v%02d_card.png' % n), 480, 360)
         bpy.data.objects.remove(o)
-        meta['panels'].append({'tag': 'v%02d' % (n + 1), 'label': 'V%d' % (n + 1), 'name': name, 'desc': desc})
-elif MODE == 'board':        # every look once, 5 x 5 to the right of the three ships, no grid
+        meta['panels'].append({'tag': 'v%02d' % n, 'label': 'V%d' % n, 'name': name, 'desc': desc})
+elif MODE == 'board':        # every look of the round once, 8 x 4 to the right of the three ships, no grid
     from bpy_extras.object_utils import world_to_camera_view
     for o in [o for o in bpy.data.objects if o.name.startswith('stone')]: bpy.data.objects.remove(o)
     m = next(x for x in MIN if x['id'] == (args[2] if len(args) > 2 else 'iron'))
     spots = []
-    for n, (name, desc, fn) in enumerate(VARIANTS):
-        x, y = 15 + (n % 5) * 9, 18 - (n // 5) * 9
-        r = R(); fn(r, 4, 101 + n); o = r.build('v%d' % (n + 1))
+    for k, n in enumerate(ROUND):
+        name, desc, fn = VARIANTS[n]
+        x, y = 13 + (k % 8) * 8, 15 - (k // 8) * 9
+        r = R(); fn(r, 4, 100 + n); o = r.build('v%d' % n)
         for i, mt in enumerate(o.data.materials):
             if mt.name in ('vein', 'vein_hot', 'vein_dark'): o.data.materials[i] = kit.MATS[mt.name + '_' + m['id']]
-        o.location = (x, y, 0); spots.append(('V%d' % (n + 1), name, x, y - 3.1))
+        o.location = (x, y, 0); spots.append(('V%d' % n, name, x, y - 3.1))
     spots += [('Nano', '', 3, -5.5), ('Mid Transporter', '', -10, -19.5), ('Max Fighter', '', -27, -4.5)]
-    ctr = Vector((11, 1, 0)); cam.location = ctr + Vector((0, -CAM['back'], CAM['height'])) * 1.1
+    ctr = Vector((20, 0, 0)); cam.location = ctr + Vector((0, -CAM['back'], CAM['height'])) * 1.2
     cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.view_layer.update()
     meta = {'board': [[a, b, world_to_camera_view(sc, cam, Vector((x, y, 0))).x, 1 - world_to_camera_view(sc, cam, Vector((x, y, 0))).y] for a, b, x, y in spots], 'mineral': m['name']}
     render(os.path.join(OUT, 'board.png'), 3840, 2160)
 else:
-    n = int(args[2]); name, desc, fn = VARIANTS[n - 1]
+    n = int(args[2]); name, desc, fn = VARIANTS[n]
     for i, m in enumerate(MIN):
         t = shoot('c%02d' % (i + 1), fn, [m], 100 + n)
         meta['panels'].append({'tag': 'c%02d' % (i + 1), 'label': 'C%d' % (i + 1), 'name': m['name'], 'desc': 'tier %d  %s' % (m['tier'], m['color']), 'tris': t, 'minerals': [m['name']]})

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rank the ore rocks</title>
-<meta name="claude:search" content="A tier list for 25 low poly 3D ore rock designs of the Galaxy Drifters game. Drag each rock picture into one of six columns from A (best) to F (worst), or tap a rock and then a column. Dark steel page with glowing orange ore on grey faceted rocks; the ranking is saved for the next work session.">
+<meta name="claude:search" content="A tier list for 32 low poly 3D ore rock designs of the Galaxy Drifters game. Drag each rock picture into one of six columns from A (best) to F (worst), or tap a rock and then a column. Dark steel page with glowing orange ore on grey faceted rocks; the ranking is saved for the next work session.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -61,45 +61,52 @@ dialog .bar{margin-top:12px}
 <body>
 <main>
   <header style="display:grid;gap:8px">
-    <h1>Rank the ore rocks</h1>
-    <p class="muted">Drag each rock into a column: A is the best, F the worst. On a phone, tap a rock, then tap a column. Keys work too: focus a rock and press A–F, or 0 to put it back. Double-click a rock to see it bigger. Every move is saved and read by the next work session.</p>
+    <h1>Rank the ore rocks: round 2</h1>
+    <p class="muted">Round 2: your A–C picks from round 1 (their old column is on the card) and 20 new looks made from what you liked. Drag each rock into a column: A is the best, F the worst. On a phone, tap a rock, then tap a column. Keys work too: focus a rock and press A–F, or 0 to put it back. Double-click a rock to see it bigger. Every move is saved and read by the next work session.</p>
     <div class="bar"><span id="count"></span><button id="undo" type="button" disabled>Undo</button><label><input type="checkbox" id="big"> Large pictures</label></div>
     <p id="say" class="muted" role="status"></p>
   </header>
   <section id="tray" class="zone" data-col=""><div class="tray-h"><strong>Not ranked yet</strong><span class="muted">Every rock is 4 cells, iron, seen from the game camera angle</span></div><div class="cards"></div></section>
   <div class="cols" id="cols"></div>
-  <details><summary>See all 25 beside the Nano, Mid Transporter and Max Fighter at true size</summary><img src="board.webp" alt="All 25 rock looks in a 5 by 5 block beside the three ships, at true size" loading="lazy"></details>
+  <details><summary>See all 32 beside the Nano, Mid Transporter and Max Fighter at true size</summary><img src="board.webp" alt="All 32 rock looks in an 8 by 4 block beside the three ships, at true size" loading="lazy"></details>
 </main>
 <dialog id="big-view"><img id="bv-img" alt=""><h2 id="bv-t"></h2><p id="bv-d" class="muted"></p><div class="bar" id="bv-bar"></div></dialog>
 <script>
 {
-  const ROCKS = [
-    ['Crystal crown', 'Lump, crystal clusters on top, ore faces on the slopes (the rule today)'],
-    ['Glowing cracks', 'Blocky lump split by branching glowing cracks, hot in the middle (the pixel art)'],
-    ['Split geode', 'Two halves fallen open, the cut faces show a ring and a glowing hollow'],
-    ['Broken top', 'The top of the shell is broken off, a glowing ore core sits inside'],
-    ['Strata', 'Stacked slabs, thin ore layers between them: glowing contour rings from above'],
-    ['Urchin', 'A small core with long crystals all round: a star shape from above'],
-    ['Studded', 'Ore nuggets half buried all over the lump'],
-    ['Basalt columns', 'Hexagonal columns, a quarter of them ore with glowing tops'],
-    ['Held crystal', 'A floating ore crystal with rock chunks orbiting it'],
-    ['Cracked shell', 'Rock plates drift off a glowing core, light in the gaps'],
-    ['Spine', 'Long rock with a ridge of ore blades along its back'],
-    ['Quarry steps', 'Machine-cut flat steps, a glowing ore seam across the cuts'],
-    ['Giant crystal', 'One huge hexagonal crystal stuck through the rock, two small ones'],
-    ['Ore floe', 'A flat slab of rock, a mosaic of ore patches on its top'],
-    ['Ore belt', 'A tilted band of ore wrapped round the lump'],
-    ['Ring rock', 'A rock ring, ore crystals grow in the hole'],
-    ['Skewered', 'Two long double-pointed crystals right through the rock'],
-    ['Cubic', 'Intergrown blocks, every third one ore'],
-    ['Dust ring', 'Plain rock with a ring of tiny glowing ore specks round it'],
-    ['Glow pools', 'Craters on top filled flat with glowing ore'],
-    ['Open druse', 'A rock bowl opened toward you, lined with crystals'],
-    ['Shattered', 'Chunks drifting apart, the broken inner faces glow'],
-    ['Comet fan', 'Crystals burst out of one end only, like a tail'],
-    ['Cut gem', 'A big cut gem of ore with rock crust stuck on its sides'],
-    ['Drill holes', 'Old drill collars in the rock, ore glowing at the bottom'],
-  ].map(([name, desc], i) => ({ id: 'v' + String(i + 1).padStart(2, '0'), n: i + 1, name, desc }));
+  const ROCKS = [            // [number, name, description, round 1 column]
+    [2, "Glowing cracks", "Blocky lump split by branching glowing cracks, hot in the middle (the pixel art)", "A"],
+    [5, "Strata", "Stacked slabs, thin ore layers between them: glowing contour rings from above", "C"],
+    [6, "Urchin", "A small core with long crystals all round: a star shape from above", "C"],
+    [7, "Studded", "Ore nuggets half buried all over the lump", "B"],
+    [8, "Basalt columns", "Hexagonal columns, a quarter of them ore with glowing tops", "A"],
+    [10, "Cracked shell", "Rock plates drift off a glowing core, light in the gaps", "B"],
+    [11, "Spine", "Long rock with a ridge of ore blades along its back", "C"],
+    [13, "Giant crystal", "One huge hexagonal crystal stuck through the rock, two small ones", "C"],
+    [14, "Ore floe", "A flat slab of rock, a mosaic of ore patches on its top", "C"],
+    [18, "Cubic", "Intergrown blocks, every third one ore", "B"],
+    [21, "Open druse", "A rock bowl opened toward you, lined with crystals", "C"],
+    [24, "Cut gem", "A big cut gem of ore with rock crust stuck on its sides", "C"],
+    [26, "Seamed columns", "Stone columns packed tight, glowing ore in every gap between them", ""],
+    [27, "Cracked cubes", "Stone blocks with one crack network running across all of them", ""],
+    [28, "Cubes in rock", "Big ore cubes half buried in a lump", ""],
+    [29, "Faulted blocks", "Two straight faults, the blocks slid a little, the fault faces glow", ""],
+    [30, "Crackle crust", "The surface split into many small plates, ore glowing between them", ""],
+    [31, "Raised veins", "The cracks stand up from the rock as glowing ridges", ""],
+    [32, "Crack nodes", "Glowing cracks with ore nuggets bulging where they meet", ""],
+    [33, "Column rosette", "Stone hex columns radiating out, their ends glow", ""],
+    [34, "Ziggurat", "Columns stepped in rings, every other ring capped with ore", ""],
+    [35, "Crusted prism", "A fat ore prism lying down, stone plates stuck on it", ""],
+    [36, "Cube shell", "Blocks set round a glowing core, light between them", ""],
+    [37, "Nugget columns", "Stone columns, ore nuggets sitting on some of their tops", ""],
+    [38, "Ore heart", "Stone columns round the edge, tall glowing ore columns in the middle", ""],
+    [39, "Cracked slabs", "Three stacked stone slabs, each split by a glowing crack", ""],
+    [40, "Octahedra", "Intergrown eight-sided crystals, every third one ore", ""],
+    [41, "Crystal bed", "Stubby flat-topped ore columns growing out of a lump", ""],
+    [42, "Cracked block", "A squared-off stone block with glowing cracks across it", ""],
+    [43, "Bead veins", "Ore nuggets lined up along vein lines across the lump", ""],
+    [44, "Split columns", "A column cluster with a glowing fault through it, one side raised", ""],
+    [45, "Honeycomb inlay", "Patches of flush hexagonal ore tiles set into the lump", ""]
+  ].map(([n, name, desc, was]) => ({ id: 'v' + String(n).padStart(2, '0'), n, name, desc, was }));
   const COLS = [['A', '#6fd08c', 'best'], ['B', '#a9d46a'], ['C', '#e2cf5a'], ['D', '#f0a64a'], ['E', '#ec7a45'], ['F', '#e0524a', 'worst']];
   const $ = id => document.getElementById(id);
   const state = {};                     // id -> {col: 'A'..'F' or '', order}
@@ -118,7 +125,7 @@ dialog .bar{margin-top:12px}
     b.type = 'button'; b.className = 'card'; b.dataset.id = r.id; b.title = r.desc;
     b.innerHTML = `<img src="rocks/${r.id}.webp" alt="" width="480" height="360"><span><b></b><i></i></span>`;
     b.querySelector('img').alt = 'V' + r.n + ' ' + r.name;
-    b.querySelector('b').textContent = 'V' + r.n; b.querySelector('i').textContent = r.name; b.querySelector('i').style.fontStyle = 'normal';
+    b.querySelector('b').textContent = 'V' + r.n + (r.was ? ' (' + r.was + ')' : ''); b.querySelector('i').textContent = r.name; b.querySelector('i').style.fontStyle = 'normal';
     cards[r.id] = b;
   }
 
@@ -132,7 +139,7 @@ dialog .bar{margin-top:12px}
       if (col && h && !COLS.find(c => c[0] === col)[2]) h.remove();
     }
     const done = ROCKS.filter(r => state[r.id].col).length;
-    $('count').textContent = done + ' of 25 ranked';
+    $('count').textContent = done + ' of ' + ROCKS.length + ' ranked';
     $('undo').disabled = !undo.length;
     for (const id in cards) cards[id].classList.toggle('sel', id === sel);
     zones.forEach(z => z.classList.toggle('pick', !!sel));
@@ -148,14 +155,14 @@ dialog .bar{margin-top:12px}
     if (record) undo.push([id, old]);
     state[id] = next; paint();
     if (!db) return;
-    try { await db.doc('ranks/' + id).set({ col: next.col, order: next.order, name: ROCKS.find(r => r.id === id).name }); say(''); }
+    try { await db.doc('ranks2/' + id).set({ col: next.col, order: next.order, name: ROCKS.find(r => r.id === id).name }); say(''); }
     catch (e) { state[id] = old; paint(); say('Not saved: ' + (e && e.message || 'try again')); }
   }
 
   $('undo').addEventListener('click', () => { const u = undo.pop(); if (u) { state[u[0]] = { ...state[u[0]] }; moveTo(u[0], u[1]); } });
   async function moveTo(id, s) {                 // undo: put back exactly
     state[id] = { ...s }; paint();
-    if (db) try { await db.doc('ranks/' + id).set({ col: s.col, order: s.order, name: ROCKS.find(r => r.id === id).name }); } catch (e) { say('Not saved: ' + (e && e.message || 'try again')); }
+    if (db) try { await db.doc('ranks2/' + id).set({ col: s.col, order: s.order, name: ROCKS.find(r => r.id === id).name }); } catch (e) { say('Not saved: ' + (e && e.message || 'try again')); }
   }
 
   $('big').addEventListener('change', e => document.documentElement.style.setProperty('--cw', e.target.checked ? '220px' : '124px'));
@@ -214,7 +221,7 @@ dialog .bar{margin-top:12px}
     const c = e.target.closest('.card'); if (!c || !dlg.showModal) return;
     const r = ROCKS.find(x => x.id === c.dataset.id);
     $('bv-img').src = 'rocks/' + r.id + '.webp'; $('bv-img').alt = r.name;
-    $('bv-t').textContent = 'V' + r.n + ' ' + r.name; $('bv-d').textContent = r.desc;
+    $('bv-t').textContent = 'V' + r.n + ' ' + r.name + (r.was ? ', round 1: ' + r.was : ', new'); $('bv-d').textContent = r.desc;
     $('bv-bar').replaceChildren(...[...COLS.map(c => c[0]), 'Back to tray', 'Close'].map(L => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = L;
       b.addEventListener('click', () => { if (L !== 'Close') move(r.id, L.length === 1 ? L : '', null); sel = null; dlg.close(); paint(); });
@@ -229,7 +236,7 @@ dialog .bar{margin-top:12px}
     db = window.claude ? await claude.use('db') : null;
     if (!db) { say('Open this page on claude.ai, signed in, to save the ranking.'); return; }
     const slow = setTimeout(() => say('Still loading the saved ranking…'), 10000);
-    db.collection('ranks').onSnapshot(s => {
+    db.collection('ranks2').onSnapshot(s => {
       clearTimeout(slow);
       for (const d of s.docs) if (state[d.id]) { const v = d.data(); state[d.id] = { col: String(v.col || ''), order: Number(v.order) || 0 }; }
       say(''); paint();
