@@ -4,7 +4,7 @@ Single-player top-down space game (flat play plane, dark industrial low poly 3D 
 fly it across star systems, collect minerals / salvage, trade for coins and modules at stations and fight NPCs in danger zones.
 Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`design/gdd-data.js` → `roadmap`) by one person with Claude Pro.
 
-**Do not start game code until the user says so.** `garage.html`, `gdd.html` and `ship-rules.js` are design mock-ups, not game code.
+**Game code has started** in Unity (`game/`), by the tasks of `PLAN.md`; read it first. `garage.html`, `gdd.html` and `ship-rules.js` are design mock-ups, not game code.
 
 ## Every session
 
@@ -66,8 +66,8 @@ Each fact has one home. Link to it, never copy it.
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
-| `frontend/` | The game: Vite app, code in `frontend/src/`. Empty until M1 |
-| `shared/` | Types both sides use: the save format, the server API. Empty until M1 |
+| `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
+| `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
 | `server/` | Login and save server: Cloudflare Worker, D1 migrations, settings. Planned in `docs/architecture.md`, empty until M6 |
 | GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |
 

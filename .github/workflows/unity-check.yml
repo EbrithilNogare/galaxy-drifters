@@ -1,0 +1,48 @@
+# Purpose: on every push that touches the game or its data, GitHub imports and compiles the Unity project and runs
+# Unity's tests with GameCI (no build, about 10-15 min), then fails if Unity rewrote a tracked file (PLAN.md §2 #7b).
+# A red run is fixed first by the next PC session.
+name: Unity check
+on:
+  push:
+    paths: ['game/**', 'data/**', '.github/workflows/unity-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Free disk space for the Unity image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: game/Library
+          key: library-test-${{ hashFiles('game/Packages/packages-lock.json', 'game/ProjectSettings/**', 'game/Assets/**') }}
+          restore-keys: library-test-
+      - uses: game-ci/unity-test-runner@fa6ced25861c16ef56187828c43f76d00df43a23 # v4.3.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: game
+          testMode: editmode
+          artifactsPath: out/test-results
+      - name: Unity changed nothing
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" game out
+          if [ -n "$(git status --porcelain -- game)" ]; then
+            git status --porcelain -- game; git diff -- game | head -100
+            echo "::error::Unity rewrote tracked files. Run the Editor method in a PC session and commit what Unity writes."; exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: unity-test-results
+          path: out/test-results
+          if-no-files-found: ignore

@@ -249,3 +249,20 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-09 — Ore rocks: five looks stay, all used in the game (Crack nodes, Cubic, Crackle crust, Basalt columns, Glowing cracks), chosen from 45 in two ranking rounds; the user picks later which ore gets which look. Rock size by galaxy and tier, and how it combines with richness, are left for later. — User.
 - 2026-12-09 — Unity 6.7 LTS (6000.7.0f1) instead of 6.3 LTS: GameCI has its images. GUI in uGUI instead of UI Toolkit, screens built in C# from the UI kit, no hand-edited prefabs. Both change `PLAN.md` decisions 1 and 13. — User; screens from code is AI's.
 - 2026-12-09 — Vertical slice = M1–M5 in Sol. Sol becomes Frontier (was Haven): enemies there are passive, and hitting one angers only that ship, never its group. — User; Krett packs keeping their call for help is AI's reading.
+- 2026-12-09 — Engine: Unity 6.7 LTS, URP, IL2CPP, for web, Android and iOS. Closes the question `engine` and replaces "decide by a phone test" (2026-12-08). — User (three.js rejected: the user wants Unity). PLAN.md §2 #1.
+- 2026-12-09 — Game code may start: infrastructure first, then M1 flight. Replaces "no game code until the user says so" (2026-12-07). — User. PLAN.md §2 #2.
+- 2026-12-09 — Commits stay straight on `main`; a red main is fixed first by the next session. No PRs, no try branches. — User (try branch + CI gate rejected). PLAN.md §2 #3.
+- 2026-12-09 — Unity runs on GitHub with GameCI (free Personal licence as the secrets UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD) and in AI sessions on the user's PC through Unity's command line. Cloud sessions never run Unity. — User. PLAN.md §2 #4.
+- 2026-12-09 — The web build stays on GitHub Pages (decompression fallback, the spike measures which compression starts fastest); the server stays on Cloudflare. — User. PLAN.md §2 #5.
+- 2026-12-09 — Phone start: at most 15 s the first time, 5 s when cached (was 5 s). — User. PLAN.md §2 #6.
+- 2026-12-09 — Three build workflows started by hand (web → Pages, Android, iOS); store accounts only at the first store release. GitHub compiles and tests Unity on every push that touches game/ or data/ (no build). — User. PLAN.md §2 #7, #7b.
+- 2026-12-09 — Remote balance config: the server serves the balance numbers from data/, so store apps can be tuned without a release. — User. PLAN.md §2 #8.
+- 2026-12-09 — Functional core: every rule is plain C# without Unity (the Sim), built by Unity and by dotnet; Unity code (the View) only draws, plays sound and turns input into commands. — AI. PLAN.md §2 #9.
+- 2026-12-09 — A mechanic is one feature folder game/Assets/_Game/Features/<Name>/ with Sim/, View/, Tests~/. — AI. PLAN.md §2 #10.
+- 2026-12-09 — Game data in data/*.json, one file per topic, moved out of gdd-data.js when the game first needs it; C# records are the schema. — AI (ScriptableObjects rejected: Unity-only). PLAN.md §2 #11.
+- 2026-12-09 — Flat folder layout by purpose (PLAN.md §3): game/ is the Unity project; frontend/ and shared/ are never created. — AI. PLAN.md §2 #12.
+- 2026-12-09 — Assets by code: one scene (Boot.unity), everything else spawned from code and data; models are .glb (glTFast), shaders hand-written HLSL, project settings changed by Editor methods. No hand-edited prefabs, no Shader Graph. — AI. PLAN.md §2 #14.
+- 2026-12-09 — Server stays TypeScript on Cloudflare Worker + D1. No Git LFS until sound arrives (M7). — AI. PLAN.md §2 #15, #16.
+- 2026-12-09 — The Unity Hub template in game/ is stripped to the minimum: no tutorial, sample scene, PC render settings or unused packages; the Mobile URP settings stay. — User.
+- 2026-12-09 — The spike's GameRoot draws the Max Fighter (maxf.glb + parts.glb). — User.
+- 2026-12-09 — The AI starts the spike's build-web runs itself (gh workflow run) and measures the three compressions. — User.

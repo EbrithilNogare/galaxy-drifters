@@ -1,0 +1,81 @@
+using GD.App.View;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace GD.EditorTools
+{
+    /// <summary>Project settings by code (PLAN.md decision 14): node tools/unity.js run GD.EditorTools.ProjectSetup.Run
+    /// Safe to run again; commit everything it changes.</summary>
+    public static class ProjectSetup
+    {
+        public const string BootScene = "Assets/_Game/App/View/Boot.unity";
+        const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
+        const string ShipModel = "Assets/_Game/Art/Models/Ships/maxf.glb";
+        const string PartsModel = "Assets/_Game/Art/Models/parts.glb";
+
+        public static void Run()
+        {
+            Rendering();
+            Models();
+            Player();
+            Boot();
+            AssetDatabase.SaveAssets();
+            Debug.Log("ProjectSetup: done");
+        }
+
+        /// <summary>One quality level, "Mobile", with the Mobile URP asset, for web and phones alike.</summary>
+        static void Rendering()
+        {
+            var rp = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(RenderAsset);
+            GraphicsSettings.defaultRenderPipeline = rp;
+            var qs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            var levels = qs.FindProperty("m_QualitySettings");
+            for (var i = levels.arraySize - 1; i >= 0; i--)
+                if (levels.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != "Mobile")
+                    levels.DeleteArrayElementAtIndex(i);
+            qs.FindProperty("m_CurrentQuality").intValue = 0;
+            var perPlatform = qs.FindProperty("m_PerPlatformDefaultQuality");
+            for (var i = 0; i < perPlatform.arraySize; i++)
+                perPlatform.GetArrayElementAtIndex(i).FindPropertyRelative("second").intValue = 0;
+            qs.ApplyModifiedPropertiesWithoutUndo();
+            QualitySettings.renderPipeline = rp;
+        }
+
+        /// <summary>glTFast picks its shaders by the render pipeline at import time, so import again after setting URP.</summary>
+        static void Models()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { "Assets/_Game/Art/Models" }))
+                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+        }
+
+        /// <summary>Name, IL2CPP on phones, no template leftovers. The bundle id waits for the user (PLAN.md §12).</summary>
+        static void Player()
+        {
+            PlayerSettings.productName = "Galaxy Drifters";
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.WebGL.dataCaching = true;
+            EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
+            EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
+        }
+
+        /// <summary>Boot.unity holds only the GameRoot; everything else is spawned by code.</summary>
+        static void Boot()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject("GameRoot").AddComponent<GameRoot>();
+            var so = new SerializedObject(root);
+            so.FindProperty("ship").objectReferenceValue = Load(ShipModel);
+            so.FindProperty("parts").objectReferenceValue = Load(PartsModel);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene, BootScene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScene, true) };
+        }
+
+        static GameObject Load(string path) =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? throw new BuildFailedException($"{path} did not import as a model");
+    }
+}

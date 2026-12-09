@@ -8,9 +8,6 @@ Thumbs.db
 .env
 .env.*
 .claude/settings.local.json
-# Capacitor native builds (later)
-android/app/build/
-ios/App/Pods/
 # Secrets and local server state: never committed (tools/guard.js checks this list)
 .dev.vars
 .dev.vars.*
@@ -21,3 +18,18 @@ ios/App/Pods/
 *.key
 *.sqlite
 *.sqlite3
+# Unity (game/): what Unity rebuilds or keeps per computer
+game/[Ll]ibrary/
+game/[Tt]emp/
+game/[Ll]ogs/
+game/[Uu]ser[Ss]ettings/
+game/[Oo]bj/
+game/Data/
+game/.vs/
+game/.utmp/
+game/*.csproj
+game/*.sln
+game/Assets/_Game/Generated/
+game/Assets/_Game/Generated.meta
+# Local output: builds, play results
+out/
