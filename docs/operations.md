@@ -13,7 +13,8 @@ How the code is built: `docs/architecture.md`. Secrets and sign-in: `docs/securi
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later (`docs/decisions.md`) |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
-| Not set up yet | GitHub Pages, the game (`frontend/`, `shared/`), New Relic sending (keys only), accounts and saves |
+| Web build | GitHub Pages at https://ebrithilnogare.github.io/galaxy-drifters/, published by `build-web.yml`, run by hand |
+| Not set up yet | The game (`frontend/`, `shared/`), New Relic sending (keys only), accounts and saves |
 
 `deploy.yml` today: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations
 (skipped while `server/migrations/` is empty) → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version.
@@ -61,7 +62,7 @@ The token should need only: Workers Scripts edit, D1 edit, Account Analytics rea
 
 ## Versions
 `X.Y.N`: **X.Y** from the newest git tag `vX.Y`, **N** = commits since that tag. `node tools/version.js` prints it.
-- The tagged commit is `X.Y.0`, the next commit `X.Y.1`. To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when. Pushing the tag deploys the server.
+- The tagged commit is `X.Y.0`, the next commit `X.Y.1`. To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when. Pushing the tag deploys the server. Then update the two `v0.1` badges in `README.md` (the tag name, and its time in seconds: `git log -1 --format=%ct vX.Y`).
 - Only two-part tags count (`v0.2`); others are ignored. `v0.1` sits on the first commit.
 - The deploy stamps the version and the commit into the Worker; `/health` shows both, and the smoke test checks the version. The game will show it too.
 
