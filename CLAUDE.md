@@ -11,7 +11,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, modeler, guard, reviewer) skip this section and "Answering the user": they do their brief and report.
 1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), sends the agents and says when to stop.
 2. Read only the files the task needs (table below).
-3. One task at a time, at most 3 a session. Before saying "done": `node tools/check.js` passes, guard and reviewer passed, and `docs/quality.md` is met.
+3. One task at a time; `/loop continue` may run many. Before saying "done": `node tools/check.js` passes, guard and reviewer passed, and `docs/quality.md` is met.
 4. Commit and push straight to `main`, no feature branches or pull requests. Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):

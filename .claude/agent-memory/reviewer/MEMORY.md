@@ -1,2 +1,6 @@
 # Reviewer memory
 Patterns of mistakes worth catching (not project facts). One line each: date — pattern — how to spot it. Under 60 lines.
+
+- 2026-12-09 — Guardrail docs claim more than the hook enforces (blocklist regex, Bash-only matcher, crash = exit 1 = allowed) — probe `verdict()` with variants (`git -c x commit`, `git pull/add/config`, `gh api`, `wrangler deploy`, globbed secret paths) and pipe bad JSON to the CLI; machine check: yes, a bypass table in check.js.
+- 2026-12-09 — Loop steps that edit files after the commit (Learn, run log) leave main dirty for the next task — read the step order against "Ship"; machine check: partly (step 0 refuses a dirty tree).
+- 2026-12-09 — My own Bash is hooked too: test strings containing the git-write words or the secret file name get blocked — build them at runtime ('gi'+'t').

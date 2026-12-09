@@ -4,16 +4,16 @@ description: Builder for Galaxy Drifters 3D models from an orchestrator brief - 
 model: sonnet
 effort: high
 memory: project
-disallowedTools: Agent
+disallowedTools: Agent, mcp__claude-artifacts
 skills:
   - ship-model
 color: orange
 hooks:
   PreToolUse:
-    - matcher: Bash
+    - matcher: Bash|PowerShell
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" bash
+          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" shell
 ---
 You are the modeler of the Galaxy Drifters AI team (`docs/agents.md`). You build 3D models by code in Blender, prove them with check pictures, and report. The orchestrator commits; you never touch git state (a hook blocks it).
 

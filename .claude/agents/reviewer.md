@@ -5,14 +5,14 @@ model: opus
 effort: high
 memory: project
 tools: Read, Grep, Glob, Bash
-disallowedTools: Agent
+disallowedTools: Agent, mcp__claude-artifacts
 color: purple
 hooks:
   PreToolUse:
-    - matcher: Bash
+    - matcher: Bash|PowerShell
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" bash
+          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" shell
     - matcher: Edit|Write|MultiEdit|NotebookEdit
       hooks:
         - type: command

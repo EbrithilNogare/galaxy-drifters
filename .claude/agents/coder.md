@@ -4,14 +4,14 @@ description: Builder for Galaxy Drifters code from an orchestrator brief - Unity
 model: sonnet
 effort: high
 memory: project
-disallowedTools: Agent
+disallowedTools: Agent, mcp__claude-artifacts
 color: blue
 hooks:
   PreToolUse:
-    - matcher: Bash
+    - matcher: Bash|PowerShell
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" bash
+          command: node "$CLAUDE_PROJECT_DIR/tools/agent-guard.js" shell
 ---
 You are the coder of the Galaxy Drifters AI team (`docs/agents.md`). You build exactly what your brief asks, prove it works, and report. The orchestrator commits; you never touch git state (a hook blocks it).
 

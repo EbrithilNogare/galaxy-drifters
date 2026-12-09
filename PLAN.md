@@ -5,7 +5,7 @@ The plan was argued by a second agent before it was written; its corrections are
 **When every task in section 13 is done, delete this file.** Its lasting facts must by then live in their homes (section 14).
 
 ## 1. How to follow this plan
-- Read this file, then `CLAUDE.md`. Use the `work` skill as always: the tasks in section 13 go onto the board first (step 0), then one task per session.
+- Read this file, then `CLAUDE.md`. Use the `work` skill as always: the tasks in section 13 go onto the board first (step 0, done 2026-12-09), then one task at a time by the loop (`docs/agents.md`).
 - Each task says what "done" means. A Unity task is done only when Unity built it (in a PC session or on GitHub) and the AI looked at its output.
 - **Two kinds of session** (section 7): on the user's PC, with Unity, and in the cloud, without Unity. Tasks marked `[PC]` need Unity: do them in a PC session. In a cloud session, take a task without `[PC]`: Sim, data, server, tools, docs or design.
 - If GitHub's Unity check (section 7) is red, the next PC session fixes it first.
