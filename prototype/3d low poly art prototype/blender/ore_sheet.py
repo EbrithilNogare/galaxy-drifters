@@ -107,14 +107,17 @@ if 'board' in meta:           # one scene: ships, then the 25 looks with their l
     out = np.asarray(bg, float)[..., :3]
     for g, k in zip(bloom(main), (.45, .35)): out = out + np.asarray(g, float) * k
     img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
-    for a, b, x, y in meta['board']:
-        if b:
+    for a, b, x, y, *col in meta['board']:
+        if col and col[0]:      # a column header in the ore's own colour
+            d.text((x * W, y * H), a, font=font(28), fill=col[0], anchor='ma')
+            d.text((x * W, y * H + 34), b, font=font(22, False), fill=(150, 160, 172), anchor='ma')
+        elif b:
             d.text((x * W, y * H), a, font=font(44), fill=(255, 214, 90), anchor='ma')
             d.text((x * W, y * H + 50), b, font=font(24, False), fill=(190, 198, 208), anchor='ma')
         else:
             d.text((x * W, y * H), a, font=font(28, False), fill=(150, 160, 172), anchor='ma')
     d.text((40, 30), TITLE, font=font(48), fill=(235, 238, 242))
-    d.text((40, 92), 'game camera angle, true size: every rock 4 cells (29 m), all %s; background: %s (stand-in)' % (meta['mineral'], gname), font=font(26, False), fill=(150, 160, 172))
+    d.text((40, 92), 'game camera angle, true size: every rock 4 cells (29 m), %s; background: %s (stand-in)' % (meta['mineral'], gname), font=font(26, False), fill=(150, 160, 172))
     img.save(OUT, optimize=True); print('SHEET', OUT, img.size); sys.exit()
 ps = meta['panels']; PH = H + 282
 rows = math.ceil(len(ps) / COLS); G = 8; top = 70
