@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -61,7 +63,24 @@ namespace GD.EditorTools
                 Debug.Log($"Build {target}: {s.result}, {s.totalSize / 1048576f:0.0} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors → {path}");
                 if (s.result != BuildResult.Succeeded) throw new BuildFailedException($"{target} build {s.result}");
             }
-            finally { PlayerSettings.bundleVersion = version; }
+            finally
+            {
+                PlayerSettings.bundleVersion = version;
+                ForgetRuntimeSettings();
+            }
+        }
+
+        /// <summary>URP lists its runtime settings in the global settings asset during a build, and a fresh import
+        /// empties the list again; keep it empty, so a build never leaves a changed file behind.</summary>
+        static void ForgetRuntimeSettings()
+        {
+            const string path = "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset";
+            AssetDatabase.SaveAssets();
+            var text = File.ReadAllText(path);
+            var empty = Regex.Replace(text, @"(\n    m_RuntimeSettings:\n      m_List:)\n(      - rid: \d+\n)+", "$1 []\n");
+            if (empty == text) return;
+            File.WriteAllText(path, empty);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         }
 
         static string Arg(string name)

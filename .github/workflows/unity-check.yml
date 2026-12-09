@@ -31,7 +31,8 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: game
-          containerRegistryImageVersion: 4 # 6000.7.0f1 images exist only for image version 4
+          # the base image: the default linux-il2cpp one makes Unity add Linux toolchain packages to the manifest
+          customImage: unityci/editor:ubuntu-6000.7.0f1-base-4
           testMode: editmode
           artifactsPath: out/test-results
       - name: Unity changed nothing
