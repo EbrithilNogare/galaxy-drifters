@@ -14,7 +14,7 @@ The plan was argued by a second agent before it was written; its corrections are
 ## 2. Decisions (log each in `docs/decisions.md` in task 1, dated 2026-12-09)
 | # | Decision | Who | Rejected and why |
 |---|---|---|---|
-| 1 | **Unity 6.3 LTS** (newest 6000.3 patch; 6000.3.30f1 seen 2026-12-08), URP, IL2CPP, for web, Android, iOS. One planned upgrade to the next LTS (6.7, in beta in Nov 2026). Closes the open question `engine` and the 2026-12-08 decision "decide by a phone test". | User | three.js (better for AI and web start time, but the user wants Unity) |
+| 1 | **Unity 6.7 LTS** (6000.7.0f1; GameCI images for webgl, android and ios exist since 2026-12-09), URP, IL2CPP, for web, Android, iOS. Replaces 6.3 LTS plus a later upgrade. Closes the open question `engine` and the 2026-12-08 decision "decide by a phone test". | User | three.js (better for AI and web start time, but the user wants Unity) |
 | 2 | **Game code may start**: infrastructure, then M1 flight. Replaces "no game code until the user says so". | User | |
 | 3 | **Commits go straight to `main`**, as today. A red main is fixed first by the next session. No PRs, no try branches. | User | try branch + CI gate (AI's recommendation), PR auto-merge |
 | 4 | **Unity runs in two places**: on GitHub with **GameCI**, on GitHub's own machines, with the free Personal licence as the secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`; and in **AI sessions on the user's PC** through Unity's command line (about half the work). Cloud sessions never run Unity. | User | a self-hosted runner on the PC; the licence in cloud sessions; a Unity Pro serial (costs money) |
@@ -27,7 +27,7 @@ The plan was argued by a second agent before it was written; its corrections are
 | 10 | **Feature folders**: a mechanic is one folder `game/Assets/_Game/Features/<Name>/` with `Sim/`, `View/`, `Tests~/`. Delete the folder and two list lines, and the mechanic is gone. | AI | separate top-level `sim/` package (every feature split over two trees) |
 | 11 | **Data**: game data in `data/*.json`, one file per topic, moved out of `design/gdd-data.js` topic by topic when the game first needs it. C# records are its schema and validator. | AI | ScriptableObjects (Unity-only, design pages can't read them); JSON Schema + codegen (extra tool) |
 | 12 | **Flat layout by purpose** (section 3). | AI | `apps/` + `packages/` (an extra level with no Nx/Turborepo behind it); Unity project at the root (Library, Temp and Logs at the root) |
-| 13 | **UI Toolkit** (UXML + USS, text files close to the decided "DOM + CSS"), the pixel look from `docs/design-system.md`. No uGUI. | AI | uGUI (prefab-heavy, hard for AI to edit) |
+| 13 | **uGUI** (Canvas), the pixel look from `docs/design-system.md`: 9-sliced frame sprites with Point filter, Departure Mono in TextMesh Pro, whole-number Canvas scale. Screens are built in C# from the UI kit, never as hand-edited prefabs (decision 14). No UI Toolkit. | User (2026-12-09, replaces the AI's UI Toolkit) | UI Toolkit (text files close to "DOM + CSS", easier for AI to edit) |
 | 14 | **Assets by code**: one scene (`Boot.unity`); everything else is spawned from code and data. Models are `.glb` from the Blender kit (glTFast). Shaders are hand-written HLSL, input is `.inputactions` JSON, project settings are changed by Editor methods run through Unity's command line in a PC session. | AI | Shader Graph and hand-edited prefabs (binary-like YAML with GUIDs that the AI can't safely edit) |
 | 15 | **Server stays TypeScript** on the Cloudflare Worker + D1 free plan. | AI | ASP.NET (costs money); .NET in a Worker (does not fit 3 MB / 10 ms); Unity Gaming Services (lock-in) |
 | 16 | **No Git LFS** for now: models are small and generated, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7). | AI | LFS now (eats the free 10 GiB of bandwidth a month through CI checkouts) |
@@ -52,7 +52,7 @@ game/               the Unity project
     Core/Sim/       loop at 30 Hz, world, commands, events, seeded random, save + upgrade steps   [no engine]
     Core/View/      tick driver, interpolation, camera, input → commands, model lookup
     Data/           C# records for data/*.json, loader, validation                                [no engine]
-    UI/             UI Toolkit kit: theme USS, pixel frames, font, controls (with the first screen)
+    UI/             uGUI kit, built from code: pixel frames, font, controls, Canvas scale (with the first screen)
     Features/<F>/   Sim/ [no engine] · View/ · Tests~/ (dotnet tests + scenarios; Unity ignores "~" folders)
     App/Sim/        FeatureList.cs: the Sim features that are on                                  [no engine]
     App/View/       Boot.unity, GameRoot (composition root), view feature list, platform services (storage, http, log sinks)
@@ -138,7 +138,7 @@ The interpreter is written once, in C# (`DevTools/Scenarios`, no engine), and th
 
 ## 7. Where Unity runs, and the pipelines
 **Two kinds of AI session:**
-- **PC session** (about half the work): Claude Code on the user's Windows PC. Unity 6.3 LTS is installed through Unity Hub, with its licence active.
+- **PC session** (about half the work): Claude Code on the user's Windows PC. Unity 6.7 LTS is installed through Unity Hub, with its licence active.
   - `npm run unity -- compile | test | build-web-dev | build-android | run <Editor method>` (`tools/unity.js`): finds Unity from `ProjectVersion.txt` (the Hub's default folder, or `UNITY_EXE`), runs it in batch mode and prints the errors from its log.
   - Unity locks a project it has open. If the editor is open, the tool says so, and the AI asks the user to close it.
   - Every tool is a node script, so it runs on Windows and Linux alike: no bash-only commands in npm scripts or Claude hooks. A PC session also needs node 22, git, the .NET SDK 10 and Playwright's Chromium (the AI installs Chromium with `npx playwright install chromium`).
@@ -233,7 +233,7 @@ The interpreter is written once, in C# (`DevTools/Scenarios`, no engine), and th
 - Also offer the user to put Blender into it (as in their `Blender (headless)` environment), so art and code share one environment.
 
 ## 12. The user's jobs (the AI cannot do these)
-1. Install Unity Hub and Unity **6.3 LTS** (the exact patch named in task `unity-spike-build`) with the WebGL, Android (SDK, NDK, JDK) and iOS modules, and sign in. That activates the free Personal licence.
+1. Install Unity Hub and Unity **6.7 LTS** (6000.7.0f1, or the patch named in task `unity-spike-build`) with the WebGL, Android (SDK, NDK, JDK) and iOS modules, and sign in. That activates the free Personal licence.
 2. Add the GitHub Actions secrets `UNITY_LICENSE` (the contents of `C:\ProgramData\Unity\Unity_lic.ulf`), `UNITY_EMAIL` and `UNITY_PASSWORD`.
 3. Set up PC sessions: Claude Code on the PC, with node 22, git and the .NET SDK 10.
 4. GitHub settings: Pages → source "GitHub Actions"; Dependabot alerts on.
@@ -257,7 +257,7 @@ The interpreter is written once, in C# (`DevTools/Scenarios`, no engine), and th
 | `play-loop` `[PC]` | M | M1 | `unity-shell` | Scenario format + interpreter, `npm run sim` (SVG → PNG), `npm run play` (local build on the PC, `dev` artifact in the cloud), replay export, `ci:*` scripts, a `play` skill. |
 | `m1-fly` (exists) `[PC]` | M | M1 | `play-loop` | Flight as a feature (Sim, View, `Tests~`, scenarios). The ship data moved into `data/`. The Nano model (`<ship>.glb` + `parts.glb`, instanced) flies; the AI looked at the screenshots. A `playtester` agent exists. The three.js art test, `props.py` and the old exports are deleted. |
 | `nr-web` `[PC]` | S | M1 | `unity-shell` | The New Relic browser agent and logger sinks; `game_ready` visible through NRQL by the AI; the runbook's queries. |
-| `ui-kit` (was `ui-split-test`) `[PC]` | S | M1 | `unity-shell` | The pixel GUI in UI Toolkit, pixel for pixel at phone, Full HD and 1.5× (screenshots compared). |
+| `ui-kit` (was `ui-split-test`) `[PC]` | S | M1 | `unity-shell` | The pixel GUI in uGUI, built from code, pixel for pixel at phone, Full HD and 1.5× (screenshots compared). |
 | `remote-config` `[PC]` | S | M4 | `m1-fly` | `/config` + game fetch + validation, with a test that an old app gets new numbers. |
 
 Ideas for the board (status `idea`, wait for their trigger): `contracts` (M6, accounts), `store-release` (stores, New Relic mobile, signing, fastlane), `addressables` (when the web build passes its size budget), `unused-assets`, `alerts`, `privacy`.
@@ -267,7 +267,7 @@ Ideas for the board (status `idea`, wait for their trigger): `contracts` (M6, ac
   - Delete `engine-test` (decided), `m1-base` (replaced by `sim-core` / `unity-shell` / `play-loop`) and `retire-props` (inside `m1-fly`).
   - Rewrite `ui-split-test` as `ui-kit`; set `m1-fly` blocked by `play-loop`; put `[PC]` in the notes of tasks that need Unity.
   - `infra-next` note: GitHub Pages stays, Dependabot alerts, New Relic in `nr-web`.
-- **`gdd-data.js`**: `tech.stack` becomes C#, Unity 6.3 LTS + URP, UI Toolkit, NUnit (dotnet), Unity's PWA template, Unity native Android/iOS (not Capacitor), GitHub Pages, Workers + D1, New Relic, GameCI on GitHub Actions. Remove TypeScript-for-the-game, Vite, Vitest, Capacitor and DOM. `openQuestions` `engine` → `decided`.
+- **`gdd-data.js`**: `tech.stack` becomes C#, Unity 6.7 LTS + URP, uGUI, NUnit (dotnet), Unity's PWA template, Unity native Android/iOS (not Capacitor), GitHub Pages, Workers + D1, New Relic, GameCI on GitHub Actions. Remove TypeScript-for-the-game, Vite, Vitest, Capacitor and DOM. `openQuestions` `engine` → `decided`.
 - **Docs** lose every mention of Vite, `frontend/`, `shared/`, `window.gd` in TS, `features.config.ts`, `localStorage` `session.ts`, PixiJS.
 - **This file**: deleted in the last task of section 13 that is not an idea.
 
@@ -294,7 +294,7 @@ Ideas for the board (status `idea`, wait for their trigger): `contracts` (M6, ac
 - GameCI's documentation (Unity in GitHub Actions).
 
 **Facts checked on 2026-12-08/09**:
-- Unity 6.3 LTS (Dec 2025) is current, and 6000.3.30f1 has GameCI images.
+- Unity 6.7 LTS (6000.7.0f1) is the newest LTS; GameCI has its ubuntu webgl, android and ios images (Docker Hub `unityci/editor`, checked 2026-12-09).
 - Unity Personal can't be activated from the command line (only the Hub does it), so GameCI uses the licence file.
 - Unity web needs Content-Encoding headers, or the decompression fallback.
 - The New Relic Unity agent covers Android and iOS only.

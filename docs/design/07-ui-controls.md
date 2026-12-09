@@ -13,7 +13,7 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 - **Click / tap a ship:** focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
 - **Double-click / double-tap:** lasers start firing at it. Again: they stop. Focusing another ship also stops them.
 - **Turrets turn toward the target** on their own, on every ship. The ship itself keeps heading where it flies.
-- A ship you hit gets angry and follows you until you are `shipRules.enemyForgets` away. It does not flee or give up earlier.
+- A ship you hit gets angry and follows you until you are `shipRules.enemyForgets` away. It does not flee or give up earlier. Only that ship: its neighbours stay calm (Krett packs are the one exception, `09-world.md`).
 - Click an ore or a wreck to pick it up; the ship flies to it when needed.
 
 ## GUI

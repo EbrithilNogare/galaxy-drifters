@@ -40,7 +40,7 @@ Stars behave like real ones (list in `stars`), but the star is only a background
 | Zone | NPCs | Weapons |
 |---|---|---|
 | Haven | pilots, no enemies | locked |
-| Frontier | pilots; enemies ignore you until you shoot | yes |
+| Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
 | Badlands | enemies attack on sight | yes |
 | Deep Void | the Hush in packs, no sunlight | yes |
 
