@@ -14,3 +14,4 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-09 · ai-team · guard sonnet/low PASS, reviewer opus/high FIX (8 must-fix), guard again · 27k + 65k + 33k · 1 round · Check green · guardrails too weak, loop left dirty trees
 - 2026-12-09 · ai-team-answers · guard sonnet/low FAIL (rule the safety check refused, not written) · reviewer sonnet/high PASS · 22k + 22k · 0 rounds · — · auto mode refused "skip the reviewer for docs": keep reviewing every change
 - 2026-12-09 · staging-rule · guard sonnet/low PASS ×2, reviewer sonnet/high FIX (step 0 would stash foreign changes) · 20k + 23k + ? · 1 round · — · lesson: a new rule must be read against every other step
+- 2026-12-09 · unity-spike-play (AI half) · coder sonnet/high, guard sonnet/low PASS, reviewer sonnet/high PASS (hardenings done by me) · 112k + 24k + 29k · 0 rounds · Check green · another session committed my package.json in its own commit: two sessions in one tree
