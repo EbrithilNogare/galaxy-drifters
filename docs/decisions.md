@@ -246,3 +246,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-08 — The Max Fighter recipe and the model prototypes go to main. — User.
 - 2026-12-09 — GitHub Actions are pinned to full commit hashes (checkout and setup-node at v4.4.0), the version kept as a comment; tools/check.js fails on any action used without a hash. — User asked for hashes; the check is AI's.
 - 2026-12-09 — The pinned actions stay on v4 until Dependabot or the GameCI work touches the workflows; no major upgrade now. — User.
+- 2026-12-09 — Ore rocks: five looks stay, all used in the game (Crack nodes, Cubic, Crackle crust, Basalt columns, Glowing cracks), chosen from 45 in two ranking rounds; the user picks later which ore gets which look. Rock size by galaxy and tier, and how it combines with richness, are left for later. — User.

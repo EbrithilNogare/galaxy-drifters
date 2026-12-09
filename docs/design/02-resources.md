@@ -13,7 +13,7 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 | Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
 
 ## Minerals
-Ten minerals. They all come in the same 4 rock shapes, each in 3 sizes (2, 3, 4 cells): low poly dark stone with glowing veins. Only the colour of the veins tells which mineral it is, so no two
+Ten minerals. Each has one of five rock looks (`11-models.md` → Rocks and ore), in 3 sizes (2, 3, 4 cells): low poly dark stone with glowing ore. Looks are shared, so the colour of the glow tells which mineral it is, so no two
 colours may look alike. Same model in space and in the cargo. Some minerals are only for selling, on purpose.
 
 **Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.

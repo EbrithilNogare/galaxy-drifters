@@ -55,7 +55,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Rocks and ore
 **What for:** the thing you hunt for most of the year. A rock must say "pick me" from far away, and its ore must be readable by colour.
-- **Rock with ore:** a faceted lump (never a smooth ball), wider than tall, with crystal clusters of its ore breaking out of the top and veins as flat faces on the slopes (material `vein`, the game sets the mineral colour). Four shapes: round, long, split in two, a cluster of three. Size by richness: 2, 3 or 4 cells across; a richer rock has more crystals, not only a bigger body. Anchor `pickup` on top.
+- **Rock with ore:** a faceted stone body with its ore built into it, glowing (materials `vein`, `vein_hot`, `vein_dark`: the game sets the mineral's colour). Five looks, picked by the user in two rounds of ranking (`blender/ore_options.py` builds them, `design/renders/variants/ore-best-colors.webp` shows each in every ore): **Crack nodes** (glowing cracks, ore nuggets where they meet), **Cubic** (intergrown blocks, every third one ore), **Crackle crust** (the surface split into small plates, ore glowing between them), **Basalt columns** (hexagonal columns, a quarter of them ore), **Glowing cracks** (branching cracks, hot in the middle, after the pixel art). Each ore gets one look (the user picks which). Size by richness: 2, 3 or 4 cells across (open: size by galaxy and tier, see the board). Anchor `pickup` on top.
 - **Plain rock:** the same family without ore, 1–6 cells, very few triangles: the field round the ore rocks and the Belt.
 - **Ore piece:** a single crystal shard (0.3 cell) that flies to the ship.
 
