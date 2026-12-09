@@ -453,7 +453,11 @@ def game_cam():
 def place(obs, x, y, rz):
     for o in obs:
         if o.parent is None: o.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(rz), 4, 'Z') @ o.matrix_world
-nano = ships.build('nano'); place([nano], 3, -2, -65)
+nano = [o for o in fleet.build('nano') if o.name != 'nano_detail']
+for o in bpy.data.objects:
+    if o.name == 'nano_detail':
+        for x in [o] + list(o.children_recursive): x.hide_render = True
+place(nano, 3, -2, -65)
 mid = ships.build('midt'); place([mid], -10, -13, 25)
 mf = [o for o in fleet.build('maxf') if o.name != 'maxf_detail']
 for o in bpy.data.objects:

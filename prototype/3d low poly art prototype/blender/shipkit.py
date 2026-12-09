@@ -1,6 +1,7 @@
 # The ship model recipe in code (docs/design/06-art-style.md -> Ship model recipe). A ship file (fleet.py) only adds heights and shape.
 # Units: 1 Blender unit = 1 grid cell. Metres come from art.scale in design/gdd-data.js.
 import json, math, os, subprocess
+from types import SimpleNamespace
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -61,6 +62,23 @@ class Ship:
         s.lab = (s.u(sc['lab'][0]), s.u(sc['lab'][1]))           # the lab room: across, along
         s.engine_x = [(-s.per / 2 + k + .5) for k in range(s.per)]   # one engine slot tile = one thruster, per floor
         print('SCALE', sid, '1 cell = %.2f m' % s.m, 'floor %.3f u' % s.F, 'person %.3f u' % s.person)
+
+    def lab_place(s, gap=.3, wall=.4):
+        """Where the lab goes on deck 1, in front of the grid: scale, y of its centre, wall thickness t and the edges of the cross walkway (y0, y1). The lab is the same room on every ship (art.scale.lab,
+        16 x 9 m); in a ship too narrow for it, it is scaled down evenly (shape and furniture proportions kept) to the largest scale at
+        which its footprint (room + walls of `wall` m) lies inside the hull (the plan less the outer wall), clear of the grid and a
+        cross walkway of `gap` cells. scale = min(1, fit). The hull is widest and the lab deepest in the body: the lab sits as far back as it may."""
+        inner = kit.offset_poly(s.body[0], s.wall)
+        t, w0 = s.u(wall), s.gh / 2 + .12
+        y0 = w0 + gap
+        sc = 1.0
+        while sc > .2:
+            w, d = s.lab[0] * sc + 2 * t, s.lab[1] * sc + 2 * t
+            a, b = span(inner, y0), span(inner, y0 + d)
+            if a and b and min(-a[0], a[1], -b[0], b[1]) >= w / 2:
+                return SimpleNamespace(scale=sc, y=y0 + d / 2, t=t, walk=(w0, y0))
+            sc = round(sc - .005, 3)
+        raise ValueError('no lab fits in ' + s.id)
 
     def floor_mid(s, f): return (f + .5) * s.F
     def engine_slots(s):
@@ -224,6 +242,24 @@ def check_plan(S, ob):
     pw = 2 * max(max(x for x, _ in plan), max(q['x1'] for q in S.bars))
     print('PLAN', S.id, 'model %.1f x %.1f x %.1f m' % ((max(xs) - min(xs)) * S.m, (max(ys) - min(ys)) * S.m, (max(zs) - min(zs)) * S.m),
           '| plan width %.1f m' % (pw * S.m), 'OK' if abs((max(xs) - min(xs)) - pw) < .05 else 'DIFFERENT')
+
+def check_lab(S, ob):
+    """The lab on a deck: its room (16 x 9 m, scaled evenly when the ship is narrow) must lie inside the hull less the outer wall
+    and in front of the grid. Reports the scale; fails on any overlap."""
+    labs = [c for c in ob.children if c.type == 'MESH' and c.get('part') == 'lab']
+    if not labs: return True
+    inner = kit.offset_poly(S.body[0], S.wall)
+    ok = True
+    for c in labs:
+        sc, (cx, cy) = c.matrix_basis.to_scale().x, c.matrix_basis.translation.xy
+        w, d = S.lab[0] * sc / 2, S.lab[1] * sc / 2
+        for y in (cy - d, cy + d):
+            sp = span(inner, y)
+            if not sp or sp[0] > cx - w + 1e-4 or sp[1] < cx + w - 1e-4: ok = False       # outside the hull
+        if cy - d < S.gh / 2 and cx - w < S.gw / 2 and cx + w > -S.gw / 2: ok = False        # on the grid
+        print('LAB', S.id, 'scale %.3f' % sc, 'room %.1f x %.1f m' % (2 * w * S.m, 2 * d * S.m), 'full %.0f x %.0f m' % (S.lab[0] * S.m, S.lab[1] * S.m),
+              'OK' if ok else 'DOES NOT FIT (hull or grid)')
+    return ok
 
 def world_bvh(obs):
     """One BVH tree over models and all their placed parts, in world space."""

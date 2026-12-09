@@ -121,7 +121,7 @@ class B:
     def __init__(s):
         s.v, s.f, s.m = [], [], []
         s.T = Matrix.Identity(4)
-        s.anchors = []   # (kind, Vector)
+        s.anchors = []   # (kind, Vector, scale)
         s.mask = None    # (polygon, zmin): see part()
         s.depth = 0
         s.interior = False
@@ -144,8 +144,9 @@ class B:
         """Put a copy of the library part `name` here (see part_def). Every copy shares one mesh."""
         s.instances.append((name, s.T @ Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((*scale, 1))))
 
-    def anchor(s, kind, p):
-        s.anchors.append((kind, s.T @ Vector(p)))
+    def anchor(s, kind, p, scale=1.0):
+        """A named point (an empty in the model). scale: the size of what the game puts there (the lab is scaled in a narrow ship)."""
+        s.anchors.append((kind, s.T @ Vector(p), scale))
 
     @contextmanager
     def at(s, loc=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, scale=1.0):
@@ -386,16 +387,17 @@ class B:
     def _anchors(s, ob, name):
         # anchors -> empties named <kind>_<i>_<object>, numbered by kind in order, sorted front to back, left to right
         kinds = {}
-        for kind, p in s.anchors:
-            kinds.setdefault(kind, []).append(p)
+        for kind, p, sc in s.anchors:
+            kinds.setdefault(kind, []).append((p, sc))
         for kind, ps in kinds.items():
-            ps.sort(key=lambda p: (-round(p.y, 2), round(p.x, 2), -p.z))
-            for i, p in enumerate(ps):
+            ps.sort(key=lambda t: (-round(t[0].y, 2), round(t[0].x, 2), -t[0].z))
+            for i, (p, sc) in enumerate(ps):
                 e = bpy.data.objects.new('%s_%d_%s' % (kind, i, name), None)
                 e.empty_display_size = .15
                 bpy.context.scene.collection.objects.link(e)
                 e.parent = ob
                 e.location = p
+                e.scale = (sc, sc, sc)
 
 
 # ---------------------------------------------------------------- the part library: repeating pieces built once, placed many times

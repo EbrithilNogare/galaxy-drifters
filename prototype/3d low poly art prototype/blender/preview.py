@@ -4,7 +4,7 @@ import sys, os, math, importlib
 import bpy
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kit, ships, props, variants, fleet
+import kit, ships, props, fleet
 args = sys.argv[sys.argv.index('--') + 1:]
 name, out = args[0], args[1]
 main, accent = (args[2], args[3]) if len(args) > 3 else ('#3f7fe0', '#d8433a')

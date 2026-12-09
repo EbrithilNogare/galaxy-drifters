@@ -6,7 +6,7 @@ description: Build, change or check a 3D ship model by the ship model recipe (Bl
 # Build a ship model
 
 The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
-Code: `prototype/3d low poly art prototype/blender/` (run everything from there). Done so far: the Max Fighter (`maxf`).
+Code: `prototype/3d low poly art prototype/blender/` (run everything from there). Done so far: the Max Fighter (`maxf`), the Nano (`nano`).
 
 ## Files
 | File | What |
@@ -31,7 +31,7 @@ A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank
 ## Steps
 1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
 2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
-3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
+3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`, `LAB`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
 4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../models`.
 5. `node tools/check.js` from the repo root, commit, push.
 
