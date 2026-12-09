@@ -26,8 +26,8 @@ jobs:
         with: { node-version: 22 }
       - id: v
         run: echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
-      - name: Free disk space for the Unity image
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Disk before the Unity image (the runner has about 75 GB free; the image and Library need under 15)
+        run: df -h /
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: game/Library
