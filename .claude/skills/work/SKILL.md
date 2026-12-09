@@ -57,7 +57,7 @@ Checks: <commands that must pass>      Evidence: <pictures, numbers to return>
 Default one builder at a time: commits go straight to `main` and Unity locks its project. Two at once only when the user asks, or when the tasks touch different tools and files (modeler in Blender + coder on the server): each with `isolation: worktree` (it branches from `main`, so commit first), merge one by one, run the checks after each. Never two agents running Unity.
 
 ## Learn (after every task, in at most 5 minutes)
-- Add one line to the run log in the orchestrator memory: `date · task · agents/model/effort · review rounds · CI · what went wrong`.
+- Add one line to the run log in the orchestrator memory: `date · task · agents/model/effort · agent tokens (from the task notifications) · review rounds · CI · what went wrong`. After every 5 tasks, look at the tokens per task and say in the summary whether the single `/loop` session got too costly (decision 2026-12-09).
 - Something went wrong or cost too much → fix the cause in the most automatic place: a check in `tools/` > an agent file or this skill > an agent's memory > a board card. Log each process change in `docs/decisions.md` (`Process: …`).
 - Never weaken a check, the guard, a hook, a workflow or a permission without the user's yes.
 - Keep every memory file under 60 lines: merge repeats into one lesson, delete lessons that became checks or docs.

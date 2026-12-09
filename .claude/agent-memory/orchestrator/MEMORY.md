@@ -8,6 +8,7 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-09 — Review your own guardrails like an attacker would: the first hook was a blocklist on Bash only and failed open; the reviewer found 14 bypasses in one pass.
 - 2026-12-09 — A running agent keeps the hooks it started with: after changing an agent file, send a fresh agent, not SendMessage.
 
-## Run log (date · task · agents/model/effort · review rounds · CI · what went wrong)
+## Run log (date · task · agents/model/effort · agent tokens · review rounds · CI · what went wrong)
 - 2026-12-09 · unity-spike-build · none (before the team) · 0 · Unity check red 2× (image version 3, Unity rewrote files) · fixed in 3 pushes
-- 2026-12-09 · ai-team · guard sonnet/low PASS, reviewer opus/high FIX (8 must-fix) · 1 round · Check green · guardrails too weak, loop left dirty trees
+- 2026-12-09 · ai-team · guard sonnet/low PASS, reviewer opus/high FIX (8 must-fix), guard again · 27k + 65k + 33k · 1 round · Check green · guardrails too weak, loop left dirty trees
+- 2026-12-09 · ai-team-answers · guard sonnet/low FAIL (rule the safety check refused, not written) · reviewer sonnet/high PASS · 22k + 22k · 0 rounds · — · auto mode refused "skip the reviewer for docs": keep reviewing every change

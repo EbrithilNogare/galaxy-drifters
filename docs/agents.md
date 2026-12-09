@@ -28,7 +28,7 @@ Board → think (what else it touches, risks) → ask you if a choice is open �
 
 ## Guardrails
 - Hooks (`tools/agent-guard.js`, on Bash and PowerShell): agents only read git and GitHub runs, never deploy, never read `.env` / `.dev.vars`; the guard and the reviewer edit only their own memory, and the orchestrator checks they changed nothing else. The hooks stop accidents, not an attacker; `tools/check.js` tests them against every way around them found so far.
-- `.claude/settings.json` denies reading secret files and force pushes for every session.
+- `.claude/settings.json` denies reading secret files and force pushes for every session; GitHub's ruleset on `main` refuses force pushes and deletion anyway (`docs/security.md`).
 - The guard flags any change that loosens a check, hook, workflow or permission: only you can say yes to that.
 - Machine checks stay the last word: `node tools/check.js` and the security guard before every commit, GitHub's checks after every push.
 - Stop rules, parking unfinished work and the unattended loop: the `work` skill.

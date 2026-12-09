@@ -1,10 +1,15 @@
 {
   "name": "galaxy-drifters",
   "private": true,
-  "workspaces": ["server"],
+  "workspaces": [
+    "server"
+  ],
   "scripts": {
     "check": "node tools/check.js",
     "server": "npm run dev -w server",
     "typecheck": "npm run typecheck -w server"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
   }
 }
