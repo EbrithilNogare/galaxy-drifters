@@ -44,6 +44,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: game
+          containerRegistryImageVersion: 4 # 6000.7.0f1 images exist only for image version 4
           targetPlatform: WebGL
           buildMethod: GD.EditorTools.Build.Web
           buildsPath: out/build
