@@ -244,3 +244,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-08 — Stations are 150 grid cells across (1.1 km, about 3000 px), 10 times the longest ship and more than a screen: you fly across one to its dock. Alien stations the same; the Sunlighter base 200 cells. Station budget 25 000 triangles. Replaces 1568 px. — User (chose the big station over 78 cells).
 - 2026-12-08 — Alien ships get surface detail now, inside their budgets (scout/worker 1500, warship/carrier 3000, boss 5000), each species in its own shape rule. — User (chose detail now over silhouettes first).
 - 2026-12-08 — The Max Fighter recipe and the model prototypes go to main. — User.
+- 2026-12-09 — GitHub Actions are pinned to full commit hashes (checkout and setup-node at v4.4.0), the version kept as a comment; tools/check.js fails on any action used without a hash. — User asked for hashes; the check is AI's.

@@ -90,6 +90,8 @@ for (const script of ['design/ship-rules.test.js', 'tools/balance.js']) {
 }
 
 /* 5. Security (docs/security.md): the guard passes, and on a computer (not GitHub) the pre-commit hook is switched on. */
+for (const f of files(path.join(root, '.github/workflows'), /\.ya?ml$/)) for (const [, use] of read(f).matchAll(/uses:\s*([^\s#]+)/g))
+  if (!use.startsWith('./') && !/@[0-9a-f]{40}$/.test(use)) bad.push(`${short(f)}: pin ${use} to a full commit hash (docs/security.md)`);
 const guard = spawnSync(process.execPath, [path.join(root, 'tools/guard.js')], { encoding: 'utf8' });
 if (guard.status) bad.push(guard.stderr.trim());
 if (!process.env.CI && spawnSync('git', ['config', 'core.hooksPath'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== '.githooks')
