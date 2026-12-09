@@ -42,8 +42,10 @@ Each fact has one home. Link to it, never copy it.
 | How the GUI looks and why | `docs/design-system.md` |
 | Work by other people that we must credit | `docs/credits.md` |
 | The world, its secret, how texts sound | `docs/design/09-world.md`, `design/story-data.js` |
-| How the code is built | `docs/architecture.md` |
-| Deploy, logs, limits, AI access to production | `docs/operations.md` |
+| How the code is built | `docs/architecture.md` (Unity rules for AI: `game/CLAUDE.md`) |
+| How the AI plays, sees and tests the game; what runs where | `docs/testing.md` |
+| What we depend on, pinned how, how to add one | `docs/dependencies.md` |
+| Sessions (PC, cloud), pipelines, deploy, logs, limits, AI access to production | `docs/operations.md` |
 | Security rules, where secrets live | `docs/security.md` |
 | How to do a repeated job | `.claude/skills/<name>/SKILL.md` (add one only when a job repeats) |
 | The AI team: roles, loop, guardrails, how to use it | `docs/agents.md`; each agent in `.claude/agents/<name>.md` |
@@ -67,13 +69,13 @@ Each fact has one home. Link to it, never copy it.
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (round 1 `ranks`, round 2 `ranks2`); delete after the pick |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
-| `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
+| `tools/check.js`, `tools/balance.js` | All automatic checks, `npm run check` (GitHub runs them too); plays the whole year in numbers |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
-| `tools/unity.js`, `tools/play.js` | Unity command line on the PC (compile, test, build); plays the web build in headless Chromium and checks it draws (not black) |
-| `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
+| `tools/unity.js`, `tools/play.js` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`) |
+| `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`; rules for working in it: `game/CLAUDE.md`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
 | `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
-| `server/` | Login and save server: Cloudflare Worker, D1 migrations, settings. Planned in `docs/architecture.md`, empty until M6 |
+| `server/` | Cloudflare Worker + D1 (`npm run server`, `npm run typecheck`). Only `GET /health` until M6; the plan is in `docs/architecture.md` |
 | GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |
 
 ## Rules
@@ -90,5 +92,5 @@ Each fact has one home. Link to it, never copy it.
 - Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.
-- No React. UI is plain DOM + CSS (see `docs/architecture.md`).
+- No React. UI is uGUI built from C# (see `docs/architecture.md`).
 - Every gameplay mechanic is a **feature plugin** that can be removed without breaking the core. New content is data, not code (`docs/architecture.md` → How to add things).

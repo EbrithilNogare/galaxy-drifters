@@ -10,7 +10,7 @@ const mode = (process.argv[2] || '--all').trim(), bad = [];
 /* Files that hold secrets or player data. The .example copies are allowed, they hold only placeholders. */
 const SECRET_FILE = [
   [/(^|\/)\.env(\.[\w-]+)?$/, 'environment file'], [/(^|\/)\.dev\.vars(\.[\w-]+)?$/, 'Wrangler local secrets'],
-  [/\.(pem|key|p12|pfx|jks|keystore|crt|cer|der|asc|gpg)$/i, 'key or certificate'], [/(^|\/)id_(rsa|dsa|ecdsa|ed25519)/, 'SSH key'],
+  [/\.(pem|key|p12|pfx|jks|keystore|crt|cer|der|asc|gpg|p8|mobileprovision)$/i, 'key or certificate'], [/\.(ulf|alf)$/i, 'Unity licence'], [/(^|\/)id_(rsa|dsa|ecdsa|ed25519)/, 'SSH key'],
   [/(^|\/)(credentials|service-account[\w-]*|client_secret[\w-]*)\.json$/i, 'credentials file'], [/(^|\/)\.npmrc$/, 'npm login'],
   [/(^|\/)settings\.local\.json$/, 'local settings'], [/\.(sqlite3?|db)(-wal|-shm)?$/i, 'database copy (may hold player data)'],
   [/(^|\/)\.wrangler\//, 'Wrangler local state'], [/\.(har|log)$/i, 'log or network capture'],

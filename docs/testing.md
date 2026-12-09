@@ -1,0 +1,51 @@
+# Testing: how the AI plays, sees and checks the game
+
+What "good enough" means, and "looking is part of done": `docs/quality.md`. Where sessions run, the workflows and `tools/unity.js`: `docs/operations.md`.
+The code split that makes this possible: `docs/architecture.md`.
+
+## What runs where
+| Where | Can run | Cannot run |
+|---|---|---|
+| **Cloud session** (no Unity) | `node tools/check.js`, `dotnet test` (from `sim-core`), the Sim runner (from `play-loop`), server tests, `tools/play.js --build <run-id>` on a dev artifact (SwiftShader) | Unity compile, tests and builds |
+| **PC session** (Unity installed) | everything above, plus `tools/unity.js` (commands: `docs/operations.md`), and `tools/play.js` with the PC's graphics card | Unity while the editor has the project open |
+| **GitHub** | `check.yml` on every push; `unity-check.yml` on pushes touching `game/` or `data/`; builds by hand (`docs/operations.md`) | |
+
+## `node tools/check.js` (any session, GitHub runs it too)
+Data without broken links or double ids, ship rules, the pace of the whole year, docs (length, paths that exist, links), GitHub Actions pinned by hash,
+the agents' hooks, the security guard, and that the pre-commit hook is on. It must pass before anything is called done. More checks arrive with `repo-move` and `sim-core`
+(folder map, dependencies, assemblies, `dotnet test`).
+
+## The three runners
+One scenario interpreter, written once in C# without the engine (`DevTools/Scenarios`), is used by all three. It and the Sim runner come with task `play-loop`.
+
+| # | Runner | Where, how long | What it does |
+|---|---|---|---|
+| 1 | **Sim runner** (planned: `play-loop`) | any session, seconds | `npm run sim -- <scenario>` → `out/sim/<name>/`: `state-<snapshot>.json`, `events.ndjson`, `map-<snapshot>.svg` (a top-down drawing of ships, headings, rocks, zones, pick-up radii; `tools/play` turns it into a PNG so the AI can look). The Sim's unit tests run earlier, with `dotnet test` from `sim-core` |
+| 2 | **Unity check** | GitHub, automatic, about 10–15 min; on a PC `tools/unity.js test` | Today: import, compile, the editmode tests (`Editor/Tests`, 2 tests) and the "Unity changed nothing" check. Planned in `unity-shell`: a PlayMode smoke test (`Boot` runs 300 frames with no error). No build. Sim tests are not copied in: they run in dotnet (NUnit 4; Unity has 3.5) |
+| 3 | **Real build** | minutes | The web build played in headless Chromium; saves PNGs, state and console log |
+
+**Real build, in a PC session:** `tools/unity.js build-web-dev`, then `node tools/play.js` against `out/build/web`.
+**In a cloud session:** the AI starts `build-web` with input `dev` (a release run is the user's); `node tools/play.js --build <run-id>` downloads the artifact with `gh run download` and serves it.
+
+## `tools/play.js` today
+The spike's check that a build draws something. Needs `playwright` (`npm ci`; the browser: `npx playwright install chromium`).
+- `node tools/play.js` serves `out/build/web` with Unity's headers (`.gz` files with `Content-Encoding`, the type under the suffix) and plays it with the PC's graphics card.
+  It prints the WebGL renderer name and fails when Chromium fell back to software.
+- `--swiftshader`: software drawing, the way it must run without a graphics card. Chromium then needs `--use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader`
+  (the tool sets them), or WebGL draws black. Without `--swiftshader` it uses `--enable-gpu --ignore-gpu-blocklist`.
+- `--build <run-id>`: serves the web artifact of a GitHub run (cached in `out/build/run-<id>/`).
+- **Output** in `out/play/spike/<gpu|swiftshader>[-run-<id>]/`: `phone.png` (844×390 at 3×, touch), `desktop.png` (1920×1080), `console.log`, `result.json`. Exit 1 on a black shot or a page error.
+- **Black** means under 1% of the canvas has a pixel brighter than 40 of 255. The tool waits until Unity's loading logo is gone and the picture has stopped changing, so a splash is not taken for the game.
+- **Always open the PNGs** (Read tool): a green run proves little. Dev builds have no MSAA; anti-aliasing has been reported to give black screenshots in headless Chromium.
+
+`npm run play -- <scenario>` replaces it in task `play-loop`: the same, driven by a scenario through the TestBridge, PNGs into `out/play/<name>/`.
+
+## Scenarios and replays (planned: task `play-loop`)
+A **scenario** is JSON: what it starts from (seed, data overrides, a save or a small fixture) and a timeline of steps at given ticks: commands,
+expectations on the state (with tolerances) and snapshots (camera, name). A feature's scenarios live in its `Tests~/`; whole-game runs in `tests/scenarios/`.
+A **replay** is a scenario recorded from real play: dev builds record seed + data hash + commands, and `exportReplay()` saves it. A playtester's "it broke" becomes a scenario.
+Runners compare events and values with tolerances, never exact floats (`docs/architecture.md`).
+
+## TestBridge API (dev builds only, planned: tasks `unity-shell`, `play-loop`)
+`ready` · `runScenario(json)` · `step(ticks)` · `state()` · `command(json)` · `camera(json)` · `exportReplay()` · `log()` · `perf()` ·
+`frames(n)`: waits for n rendered frames. Unity web renders on the browser's frame clock, so time is frozen and driven by `step`, and the View animates by Sim time.

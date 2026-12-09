@@ -13,22 +13,30 @@ Security comes first, even before speed of development.
   - **Secrets by their shape:** private keys, GitHub, Google, New Relic, AWS, Slack, Stripe and Resend keys, JWTs, passwords inside URLs,
     and any long value given to a name like `password`, `token`, `apiKey`, `secret`.
   - **Big files:** over 5 MB.
-  - **Unsafe shortcuts** in `frontend/`, `server/` and `shared/`: `eval`, HTML from text (`innerHTML`), SQL built from text, `Access-Control-Allow-Origin: *`,
-    switched-off HTTPS checks, secrets in `console.*`, `Math.random`, `localStorage` holding a token outside `session.ts`, `debugger`.
+  - **Unsafe shortcuts** in `server/` code: `eval`, HTML from text (`innerHTML`), SQL built from text, `Access-Control-Allow-Origin: *`,
+    switched-off HTTPS checks, secrets in `console.*`, `Math.random`, `debugger`.
     A real exception needs `guard:allow <reason>` on that line; the reason is read in review. Secrets have no exception.
+  - **For the Unity project**: secret files `*.keystore`, `*.jks`, `*.p12`, `*.p8`, `*.mobileprovision`, `*.ulf`, `*.alf` (Unity licence files) are blocked today; the C# rules come in task `sim-core`:
+    - no certificate bypass (`certificateHandler`, `ServerCertificateValidationCallback`), no `BinaryFormatter`, no token in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets;
+    - the Sim bans of `docs/architecture.md` (threads, file IO, `DateTime.Now`, unseeded random, mutable statics, reflection).
+  - **The release web build** is scanned for secrets, the New Relic licence key, and the names of DevTools and the TestBridge, once the release build exists in its final form (task `unity-shell`).
 - A false alarm is fixed in the guard (with a line in `docs/decisions.md`), never by hiding the value.
 - GitHub's own secret scanning and push protection are on too (free for public repositories).
 - **`main` is protected by a GitHub ruleset** ("Protect main", Settings → Rules): no force push, no deleting the branch. Normal pushes are unchanged.
 - **GitHub Actions are pinned to a full commit hash**, with the version as a comment (`actions/checkout@11d5960… # v4.4.0`): a moved or hijacked tag cannot change what runs. `node tools/check.js` fails on any `uses:` without a hash. To update: take the new tag's commit (`git ls-remote --tags https://github.com/actions/<name>`) and change hash and comment together.
+- **Workflows:** the Unity workflows (the only ones with Unity secrets) are triggered only by `push` and `workflow_dispatch`; nobody uses `pull_request_target`;
+  GitHub gives no secrets to pull requests from forks anyway. Jobs get `permissions: contents: read`;
+  only the Pages deploy job also gets `pages: write` and `id-token: write`. Dependabot **alerts** are on (security only, no update pull requests).
 
 ## Where secrets live
 | Secret | Lives in | Read by |
 |---|---|---|
 | Cloudflare deploy token `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
 | Pepper, Google sign-in secret, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
-| New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the build | The game |
-| Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `npm run dev`: Vite (only `VITE_…` and `NEW_RELIC_PUBLIC_KEY`) and `wrangler dev` |
-| AI's read-only keys (New Relic queries, Cloudflare logs and analytics) | `.env` in the repository root (ignored by git) | Claude, on this computer |
+| New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the web build | The game |
+| **Unity licence** `UNITY_LICENSE` (contents of `Unity_lic.ulf`), `UNITY_EMAIL`, `UNITY_PASSWORD` | GitHub → Actions secrets | **Only the Unity workflows** (`unity-check`, `build-*`); the guard blocks `*.ulf` so the licence never lands in the repository |
+| Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `wrangler dev` (`--env-file`) |
+| AI's read-only keys (New Relic queries, Cloudflare logs and analytics) | `.env` in the repository root (ignored by git); in cloud sessions a network secret | Claude |
 
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.
 
@@ -48,8 +56,8 @@ The game refuses passwords found in known leaks (Have I Been Pwned range check: 
 
 ## Sessions: bearer tokens
 - A successful sign-in returns a **token**: 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry.
-- The game keeps it in `localStorage`, only through `frontend/src/…/session.ts`, and sends `Authorization: Bearer <token>`.
-  Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
+- The game keeps it only through `SessionStore` (a C# class, planned for M6): IndexedDB on web, behind the CSP (below); the Keychain on iOS and the Keystore on Android when accounts reach the apps.
+  It sends `Authorization: Bearer <token>`. Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
 - 90 days, renewed on use; one per device. Sign out deletes it; "sign out everywhere" deletes all. Changing the password and deleting the account ask for the password again.
 - A token can only read and write the save. That limits what a stolen one can do.
 
@@ -57,5 +65,7 @@ The game refuses passwords found in known leaks (Have I Been Pwned range check: 
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.
 - Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens or saves.
-- The game page carries a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code.
-  This is the main shield for the token in `localStorage`, together with the guard's ban on HTML from text.
+- **Planned, not there yet:** today the page uses Unity's default WebGL template (`APPLICATION:Default`), which has an inline script and no CSP. Our own template in `Platform/Web`
+  (tasks `unity-shell`, `nr-web`) carries a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
+  (the New Relic loader is a file). Unity web needs `'wasm-unsafe-eval'` in it. This is the main shield for the token in IndexedDB, so no token is stored on web before it exists.
+- Sign-in rules stay as above. iOS apps that offer Google sign-in may need Sign in with Apple (App Store guideline 4.8): decide at M6.

@@ -1,107 +1,122 @@
-# §tech — Architecture (planned, no code yet)
+# §tech — Architecture
 
 **The idea:** a small core, data that describes everything in the game, and features that plug in. Adding a ship or a module means adding data.
-Adding a mechanic means adding one folder. `node tools/check.js` enforces the rules marked ✓.
+Adding a mechanic means adding one folder. Rules marked ✓ get a machine check (tasks `repo-move`, `sim-core`); until then the reviewer holds them.
+Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What we depend on: `docs/dependencies.md`.
+
+## Today and planned
+| Part | State |
+|---|---|
+| `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Editor/` (`Build`, `ProjectSetup`, `Snapshot`, tests), `Art/Models` (`.glb`) | Exists (the spike: one ship drawn) |
+| `Core/Sim`, `Data`, `tools/dotnet`, `tools/unity-meta` | Planned: task `sim-core` |
+| `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
+| `DevTools/` (scenarios, TestBridge), `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
+| `UI/` | Planned: task `ui-kit` |
+| `Features/<F>/` | Planned: the first one, flight, in task `m1-fly` |
+| `server/` | Worker with `GET /health` only; accounts and saves are planned (M6) |
+
+The sections below are the rules for the code that exists and for the code to come; the table says which is which.
 
 ## Stack
-- **TypeScript** (strict) + **Vite**, **Vitest** for game logic.
-- **3D renderer: three.js or Unity** (open question `engine`): low poly glTF models from Blender on the flat play plane, perspective camera about 24° from straight down, fixed height, no zoom (`docs/design/06-art-style.md`). Parallax layers for depth, additive blending for glow.
-- **Hosting:** GitHub Pages serves the built game (public repository, free). The server runs on Cloudflare (below).
-- **UI: plain DOM + CSS** over the 3D canvas, no React ✓. A tiny in-house `signal()` (≈50 lines) + `h()` helper. If UI grows complex: Lit.
-  The split: the renderer draws the world and text that belongs to it (damage numbers, ship names, target brackets, radar). HTML draws everything you click,
-  read in a panel or type into, sign-in included. HTML parts get the pixel look from `hud.js`: frames drawn into images used as CSS `border-image`,
-  whole-number scaling (`image-rendering: pixelated`, `HUD.pixel`), Departure Mono as a web font.
-- **PWA** (`vite-plugin-pwa`): installable, offline, landscape. **Capacitor** later for the store apps.
-- Save: one `SaveStore` interface, with a version number and an upgrade step for old saves. Always saved on the device first; the `cloud-save` feature copies it to the server (below).
+- **C#** in **Unity 6.7 LTS** (6000.7.0f1), **URP**, **IL2CPP**, for web, Android and iOS. Pins: `docs/dependencies.md`.
+- **3D:** low poly `.glb` models from Blender (glTFast) on a flat play plane, perspective camera about 24° from straight down, fixed height, no zoom (`docs/design/06-art-style.md`).
+- **UI: uGUI** (Canvas), the pixel look of `docs/design-system.md`: 9-sliced frames with Point filter, Departure Mono in TextMesh Pro, whole-number Canvas scale.
+  Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
+- **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
+  project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
+- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping Medium with a `link.xml`, Input System only, splash screen off, fast Play Mode (no domain reload).
+  **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback.
+  **Not yet:** the splash screen is still **on**, and the "Made with Unity" logo costs about 3 s of the 5 s cached-start rule (`docs/quality.md`); stripping is at Unity's default and there is no `link.xml` (it comes with `GD.Data`, task `sim-core`).
+- **Web:** Unity's PWA template on GitHub Pages (`docs/operations.md`). **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 
-## Folders and who may use whom ✓
+## Sim and View (functional core, imperative shell)
+- **Sim:** every game rule is plain C# with no Unity reference. It is built by Unity and by `dotnet`, so cloud sessions (no Unity) run it and its tests.
+- **View:** Unity code. It draws the Sim's state, plays sound and turns input into commands. If logic can live in the Sim, it lives there.
+- **Loop:** a fixed 30 Hz tick, driven by `Core/View`. The View interpolates between the last two states and reads them, never owns them.
+- **Commands** (input, from the View) go into the Sim; **events** (`ship.destroyed`, `cargo.sold`…) come out. Features talk through events and Core components, never directly.
+- **Determinism:** same build, seed and commands → the same run. Runtimes (dotnet x64, IL2CPP on wasm, ARM) may differ in float math,
+  so comparisons between runners use events and values with tolerances, never exact floats.
+- **Banned in the Sim** ✓: threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random),
+  mutable statics (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `link.xml` keeps it under IL2CPP).
 
-| Folder | Holds | May import |
+## Folders under `game/Assets/_Game/` (everything of ours; other folders in `Assets` are generated or third party)
+| Folder | Holds | Engine |
 |---|---|---|
-| `frontend/src/core/` | Loop, world, event bus, save, random numbers, feature loader | `core` |
-| `frontend/src/data/` | All lists and numbers. No logic | `data` |
-| `frontend/src/ui/` | DOM kit, input, buttons, panels | `core`, `ui` |
-| `frontend/src/render/` | 3D scene, camera, lights, models. The only place that imports the renderer | `core`, `data`, `render` |
-| `frontend/src/features/<name>/` | One mechanic each | everything above and itself, **never another feature** |
-| `frontend/src/main.ts`, `frontend/src/features.config.ts` | Start the game, list the features that are on | everything |
+| `Core/Sim/` | Loop, world, commands, events, seeded random, save and upgrade steps | none |
+| `Core/View/` | Tick driver, interpolation, camera, input → commands, model lookup | Unity |
+| `Data/` | C# records for `data/*.json`, loader (`GD.Data`), validation | none |
+| `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
+| `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
+| `App/Sim/`, `App/View/` | `FeatureList.cs` (features that are on), `Boot.unity`, `GameRoot` (composition root), platform services (storage, http, log sinks) | Sim none |
+| `DevTools/` | `Scenarios/` interpreter (none) · `Bridge/` TestBridge and debug overlay, **dev builds only** | mixed |
+| `Platform/Web/` | WebGL template (no inline scripts), `.jslib` bridges | web |
+| `Art/`, `Editor/` | `Models` (`.glb` made by the Blender kit), `Shaders`, `Fonts`, `Textures` · build entry points, data bake, import settings, setup methods | Unity |
 
-Files in a feature:
+Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves that must still load), `tools/`, `server/`, `design/`, `docs/`. Each top-level entry is named in `CLAUDE.md`.
 
-| File | Holds | May touch |
-|---|---|---|
-| `index.ts` ✓ | `defineFeature({ id, deps, install })`: registers the rest | all of the feature |
-| `rules.ts`, `system.ts` | Pure logic | `core`, `data`. No `ui`, `render` or `document` ✓ |
-| `view.ts` | What the player sees | `ui`, `render` |
-| `*.test.ts` ✓ | Tests for the rules | |
+## Assemblies ✓ (checked on the asmdef files)
+- Sim assemblies have `noEngineReferences: true` and compile under `dotnet` from one generated project outside `game/` (output in `out/dotnet/`); netstandard2.1, C# 9, like Unity.
+- `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
+- **A feature never uses another feature** (asmdef references, and `GD.Features.<Other>` in code).
+- `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]` and compiles only with the `GD_DEV` define.
 
-Features talk through the **event bus** (`ship.destroyed`, `cargo.sold`…) and shared components. Remove a line in `features.config.ts` → the mechanic is gone and the game still runs.
+## Features: plugins that can be removed
+A mechanic is one folder `Features/<Name>/`. Delete it and its two lines in `App/Sim/FeatureList.cs` and `App/View/FeatureList.cs`, and the mechanic is gone and the core still runs.
+Every feature is in both lists, in `design/gdd-data.js` → `tech.features` (with its deps), and has tests ✓.
+
+## Data
+- `data/*.json`, one file per topic, is the only source of numbers and lists. A topic moves out of `design/gdd-data.js` when the game first needs it, never copied (✓).
+- **One parse path:** `GD.Data` loads a map of topic → JSON text and validates it (types, ids, links; today's data checks move here and run in `dotnet test`).
+  The dotnet runner fills the map from `data/`. Unity fills it from `Generated/Resources/gd-data.json`, which an Editor bake writes (git-ignored) on editor load, before Play and before every build.
+- Project data (sections, open questions, decided, roadmap, tech, UI mock-ups) stays in `design/gdd-data.js`: only the design pages read it.
+- The design pages keep loading `design/gdd-data.js`, which merges a generated file (`data.gen`, written from `data/` by a tool; the check fails when it is out of date). Node tools and the Blender kit read `data/` directly.
+- **Remote balance config** (task `remote-config`, M4): the Worker serves the numbers of `data/`; the game fetches them at start (2 s timeout, keeps the last good copy)
+  and applies them over the bundled data. `GD.Data` refuses anything that adds or removes ids.
+- `ship-rules.js` is deleted when the fitting feature ports it to C# (M3); `balance.js` moves into the dotnet runner when the trade formulas exist in the Sim (M4).
+
+## DevTools and TestBridge (dev builds only)
+DevTools holds the scenario interpreter and the TestBridge, a JavaScript object the real web build exposes so the AI can drive it (API: `docs/testing.md`).
+Release builds never contain it: it needs `GD_DEV`, and the release build is scanned for its names (`docs/security.md`).
 
 ## How to add things
-
 | New… | Do this |
 |---|---|
-| Module, ship, mineral, enemy, galaxy | One entry in the data + one picture. If it needs an `if` with its id in the code, the data is missing a field: add the field |
-| Contract, boss, story chapter | One entry in the data |
-| Mechanic | One folder in `frontend/src/features/`, one line in `features.config.ts`, one entry in `tech.features` |
-| Screen | `view.ts` of the feature that owns it, made from `frontend/src/ui/` parts |
+| Module, ship, mineral, enemy, galaxy, contract, boss, story chapter | One entry in `data/` and its model. If code needs an `if` with its id, the data lacks a field: add the field |
+| Mechanic | One folder in `Features/`, one line in each feature list, one entry in `tech.features`, tests |
+| Screen | `View/` of the feature that owns it, built in C# from `UI/` parts |
+| Setting of the Unity project | An `Editor/` method run with `tools/unity.js run`; commit what Unity wrote |
 
 ## Rules
-- Fixed time step (30 Hz), rendering interpolates. Rendering reads the game state, never owns it.
-- Random numbers come from `core/random` (seeded), never `Math.random()` ✓. The same seed places the same ores and enemies.
-- Numbers about the game live in the data, not in the code.
-- At most 300 lines per file ✓. Split before that.
-- In M1 `design/gdd-data.js` moves to `frontend/src/data/`, split by topic, and `ship-rules.js` into its features. The design pages then read those, so each number still exists once.
-
-## Repository: two apps
-| Folder | What | Runs on |
-|---|---|---|
-| `frontend/` | The game (Vite, the 3D renderer, PWA). Code in `frontend/src/`, rules above | The player's browser |
-| `server/` | Accounts and cloud saves (below) | Cloudflare |
-| `shared/` | Types both use: the save format, the API's requests and answers | Both, imported as `@gd/shared` |
-| `design/`, `docs/`, `tools/`, `assets/` | Design mock-ups, documents, checks, pictures | Not shipped (pictures are copied in by the build) |
-
-One `package.json` at the root with npm workspaces. `npm run dev` starts the game and the server together; `npm test` runs every test.
-Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.
+- Numbers about the game live in `data/`, not in the code. At most 300 lines per file ✓, C# included. A file or folder under `game/Assets` has a `.meta` and no `.meta` is left alone ✓.
+- Unity's own files: GitHub's Unity check fails when Unity changed or created a tracked file (`docs/operations.md`).
+- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load ✓. Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB).
+  Always saved on the device first; the `cloud-save` feature copies it to the server.
+- No Git LFS for now: models are small, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7).
+- Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.
 
 ## Server: accounts and cloud saves (planned)
-**Cloudflare Worker + D1 database** on the **free plan**, all of it code in `server/`. Play on the computer, close it, open it on the phone, same progress.
-The game never needs the server to run: without a connection, or with the `cloud-save` feature removed, it plays and saves on the device.
+**Cloudflare Worker + D1** on the **free plan**, code in `server/`. Play on the computer, close it, open it on the phone, same progress.
+The game never needs the server: without a connection, or without the `cloud-save` feature, it plays and saves on the device.
 
 | In `server/` | Holds |
 |---|---|
-| `src/` | The Worker, TypeScript. Plain `fetch` handler, no framework |
-| `migrations/0001_accounts.sql`… | **The source of truth for the database.** Hand-written SQL, numbered, a comment beside every column. Never edited after they ran |
-| `src/db/schema.sql` | Generated: the whole current schema in one file, comments kept. Read this to know the database; never edit it |
-| `src/db/types.ts` | Generated: one type per table (`UserRow`…), used as `.first<UserRow>()` |
-| `wrangler.jsonc` | Names the Worker, binds the D1 database, logs, the allowed game address. Secrets are never in it |
-| `test/` | Vitest in the Workers runtime (`@cloudflare/vitest-pool-workers`), against a local database |
+| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework |
+| `migrations/0001_accounts.sql`… | **The source of truth for the database:** hand-written SQL, numbered, never edited after they ran |
+| `src/db/schema.sql`, `src/db/types.ts` | Generated from the migrations (all current tables; one type per table). Read, never edit |
+| `wrangler.jsonc` | Worker name, D1 binding, logs, the allowed game address. No secrets |
+| `test/` | Vitest in the Workers runtime, against a local database |
 
-**Database as code, no ORM.** A small tool of ours (tools/db.js, about 80 lines, no dependencies) applies every migration to an empty
-in-memory database with Node's built-in `node:sqlite`, then writes `schema.sql` and `types.ts`. The check fails when either is out of date or when a
-migration that already ran was changed. Queries are plain D1: `prepare('… WHERE nickname = ?').bind(nickname)`; the guard blocks SQL built from text.
+**Database as code, no ORM:** a small tool of ours (tools/db.js, planned, no dependencies) applies the migrations to an empty in-memory database
+(`node:sqlite`) and writes `schema.sql` and `types.ts`; the check fails when they are out of date. Queries are plain D1 with `?` and `.bind()`.
 The live database changes only through `wrangler d1 migrations apply --remote` in the deploy.
+**Tables (plan):** `users` (id, nickname unique ignoring case, salt, password check value, Google id, created), `sessions` (SHA-256 of the token, user, expires),
+`saves` (user, save, save version, revision, updated), `tries` (account or address, failed tries, until).
+With accounts (M6) `contracts/api.yaml` (OpenAPI 3.1) becomes the one home of the API: server types are generated from it, C# DTOs are tested against its examples.
 
-**Tables (plan; once built, `schema.sql` replaces this list):** `users` (id, nickname unique ignoring case, salt, password check value or empty, Google id or empty, created),
-`sessions` (SHA-256 of the token, user, expires), `saves` (user, save, save version, revision, updated), `tries` (account or network address, failed tries, until).
+**Endpoints** (sign-in and tokens: `docs/security.md`): `POST /auth/register` and `/auth/login` (nickname, password, Turnstile → bearer token) · `GET /auth/google` + `/callback` (OpenID Connect, PKCE; only the Google id is kept) ·
+`POST /auth/password` · `POST /auth/logout` · `GET /save` (save, revision, server time) · `PUT /save` (save + base revision; another device saved in between → `409` with the server's copy, the game asks which to keep) ·
+`DELETE /account` (asks for the password) · `GET /health` (version, commit, database answers) · `GET /config?schema=<n>` (balance numbers, task `remote-config`).
 
-**Endpoints** (how sign-in and tokens work: `docs/security.md`)
-| | |
-|---|---|
-| `POST /auth/register` | nickname, password, Turnstile answer → bearer token |
-| `POST /auth/login` | nickname, password → bearer token |
-| `GET /auth/google`, `/auth/google/callback` | Google sign-in (OpenID Connect, code flow with PKCE). New player: choose a nickname next. Only the Google id is kept, not the email |
-| `POST /auth/password` | Old and new password |
-| `POST /auth/logout` | Ends this device's token (or all of them) |
-| `GET /save` | The save, its revision and the server's time |
-| `PUT /save` | The save and the revision it was based on. Another device saved in between → `409` with the server's copy, and the game asks which one to keep |
-| `DELETE /account` | Deletes the player and the save (privacy law: players must be able to). Asks for the password again |
-| `GET /health` | Version (`0.1.6`), commit, and whether the database answers |
-
-**Rules**
-- The game uploads after something important (bought, docked, mission done), every 5 minutes while playing, and when the page is hidden.
-- The save travels gzip-compressed (the browser's `CompressionStream`). **The server never parses it**: it checks the size (at most 256 KB) and stores the bytes.
-  The game checks the format when it loads. A single-player save needs no more trust than that.
-- The lab's offline time and other "while away" clocks use the server's time, not the device's.
-
-
+**Rules:** the game uploads after something important (bought, docked, mission done), every 5 minutes while playing, and when the page is hidden.
+**The server never parses the save:** it checks the size (at most 256 KB) and stores the bytes; the game checks the format on load. "While away" clocks use the server's time.
 Deploy, CPU budget, free limits, logs and AI access: `docs/operations.md`.

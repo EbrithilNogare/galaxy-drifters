@@ -390,21 +390,18 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
       <div class="layers" id="layersTech"></div>
       <div style="display:grid;gap:12px;align-content:start">
         <div class="panel"><div class="cap" style="margin-bottom:8px">Ship it</div><div class="flow" id="ship-it"></div></div>
-        <div class="panel"><div class="cap">A feature</div><pre>export default defineFeature({
-  id: 'collect',
-  deps: ['flight'],
-  install(game) {
-    game.systems.add(pickupSystem);
-    game.ui.hudButton('pickup', …);
-    return () => { /* uninstall */ };
-  },
-});</pre></div>
-        <div class="panel"><div class="cap">frontend/src/</div><pre>core/      loop · world · bus · input · save · loader
-render/    PixiJS stage · camera · pixel textures
-ui/        signal() · h() · HUD · drawers
-data/      game data (from design/gdd-data.js)
-features/  flight power collect cargo fitting fleet …
-main.ts    features.config.ts</pre></div>
+        <div class="panel"><div class="cap">A feature (a folder)</div><pre>Features/Collect/
+  Sim/     rules and systems, plain C#, no engine
+  View/    what the player sees (Unity)
+  Tests~/  dotnet tests and scenarios
++ one line in each FeatureList.cs
+  delete both and the mechanic is gone</pre></div>
+        <div class="panel"><div class="cap">game/Assets/_Game/</div><pre>Core/Sim   loop 30 Hz · world · commands · events · save
+Core/View  tick driver · interpolation · camera · input
+Data/      records and loader for data/*.json
+UI/        uGUI kit built from code
+Features/  flight power collect cargo fitting fleet …
+App/       feature lists · Boot scene · services</pre></div>
       </div>
     </div>
   </section>
@@ -646,12 +643,12 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
 
 /* ---------- §tech ---------- */
 (()=>{const T2=G.tech,L=$('#layersTech');
-  L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Browser','PWA install','Capacitor → Android','Capacitor → iOS'].map(t=>el('span',{class:'feat'},t))));
-  L.append(el('div',{class:'layer'},el('b',{},'UI · DOM'),['HUD','drawers','point-to-move input','signal()','h()'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · three.js or Unity'),['low poly models','tilted camera','soft bloom'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Web on GitHub Pages','PWA install','Unity → Android','Unity → iOS'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'View · uGUI'),['HUD','drawers','point-to-move input','UI kit from code'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · Unity URP'),['low poly models','tilted camera','soft bloom'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer',style:'border-color:var(--accent)'},el('b',{},'Features'),T2.features.map(f=>el('span',{class:'feat',title:f.desc},f.id,' ',el('small',{},f.milestone+(f.deps.length?' ← '+f.deps.join(','):''))))));
-  L.append(el('div',{class:'layer'},el('b',{},'Core'),['game loop (fixed 30 Hz)','world / components','event bus','input','save store','feature loader'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'Core · Sim'),['game loop (fixed 30 Hz)','world / components','commands','events','seeded random','save + upgrades','data loader'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer'},el('b',{},'Tools'),T2.stack.map(s=>el('span',{class:'feat',title:s.role},s.name))));
-  ['TypeScript','Vite build','static web (dist/)','PWA: install from browser','Capacitor: .aab / .ipa'].forEach((t,i)=>{if(i)$('#ship-it').append(el('span',{class:'arrow'},'→'));$('#ship-it').append(el('span',{class:'chip'},t));});})();
+  ['C#','Unity build (GameCI)','web files → GitHub Pages','PWA: install from browser','Unity: APK / Xcode project'].forEach((t,i)=>{if(i)$('#ship-it').append(el('span',{class:'arrow'},'→'));$('#ship-it').append(el('span',{class:'chip'},t));});})();
 
 /* ---------- §world ---------- */
 {const SHAPE={

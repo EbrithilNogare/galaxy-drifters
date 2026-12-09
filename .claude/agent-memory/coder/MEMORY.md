@@ -5,3 +5,4 @@ Lessons about how to work here (not project facts: those go to their home). One 
 - 2026-12-09 — Shell heredocs and python one-liners eat backslashes (`\n`, `\d`) in C# strings: edit code with the Edit tool.
 - 2026-12-09 — Batch mode aborts when the Library still remembers a deleted asset (a build profile): delete `game/Library` and import again (about 1 minute).
 - 2026-12-09 — Headless Chromium picks SwiftShader on the PC unless given `--enable-gpu --ignore-gpu-blocklist`: always print the WebGL renderer string. Unity draws its own "Made with Unity" splash (~3 s) over a non-black canvas: wait for a settled picture, not for the first lit pixel.
+- 2026-12-10 — Docs: check.js fails on any backticked design/docs/tools/.claude path ending .js/.md/.html that does not exist, so write planned files without the extension or the folder prefix; docs max 150 lines. Shell has no python3, and recursive grep in Bash is blocked: use the Grep tool.

@@ -1,5 +1,5 @@
 # Purpose: on every push that touches the game or its data, GitHub imports and compiles the Unity project and runs
-# Unity's tests with GameCI (no build, about 10-15 min), then fails if Unity rewrote a tracked file (PLAN.md §2 #7b).
+# Unity's tests with GameCI (no build, about 10-15 min), then fails if Unity rewrote a tracked file (docs/decisions.md, 2026-12-09).
 # A red run is fixed first by the next PC session.
 name: Unity check
 on:

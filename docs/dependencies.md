@@ -1,0 +1,47 @@
+# Dependencies: what we depend on, and why
+
+Every direct dependency has one line here: what it does and why we need it. A check for this (an unlisted one fails) arrives with task `repo-move`.
+Code is a liability: before adding one, look for a way without it.
+
+## Rules
+- **One version.** Each thing exists in one version in the whole repository (Unity project, dotnet side, server). Newtonsoft is the same version in Unity and in NuGet.
+- **Pinned.** Exact versions in lock files (`game/Packages/packages-lock.json`, `package-lock.json`); GitHub Actions by full commit hash with the tag as a comment
+  (`docs/security.md`); Unity by `game/ProjectSettings/ProjectVersion.txt`.
+- **To add one, ask the user** (CLAUDE.md, "Grill the user"): say what it is for, what it costs (size in the web build, licence, upkeep) and what the alternative is.
+  Then pin it, add its line here, and log the choice in `docs/decisions.md`. Template packages nobody named are removed in task `repo-move`.
+- Licences of art and fonts we use: `docs/credits.md`.
+
+## Engine and game
+| Dependency | Pin | Why |
+|---|---|---|
+| Unity Editor | 6.7 LTS, `6000.7.0f1` | The engine. Newest LTS; GameCI has images for web, Android and iOS. Free Personal licence |
+| Universal Render Pipeline (`com.unity.render-pipelines.universal`) | 17.7.0 | Light, mobile-friendly rendering; one "Mobile" quality level for web and phones |
+| glTFast (`com.unity.cloud.gltfast`) | 6.21.0 | Loads the `.glb` models the Blender kit makes |
+| Input System (`com.unity.inputsystem`) | 6.7.0 | Touch and mouse input; actions in `.inputactions` JSON |
+| uGUI (`com.unity.ugui`) | 2.7.0 | The pixel GUI (Canvas, TextMesh Pro) |
+| Test Framework (`com.unity.test-framework`) | 1.9.0 | Unity's tests (NUnit 3.5) |
+| Visual Studio editor support (`com.unity.ide.visualstudio`) | 2.0.29 | Template package that makes the C# projects for the IDE; removed in task `repo-move` unless that task names a reason to keep it |
+| Unity built-in modules (`com.unity.modules.*`) | 1.0.0 | Part of the editor's template; the unused ones are removed in task `repo-move` |
+| Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`) | planned, task `sim-core` | Reads `data/*.json` and saves in `GD.Data`, the one place that may use reflection |
+| .NET SDK | 10.0.x, `global.json` (task `repo-move`) | `dotnet build` and `dotnet test` of the Sim in cloud sessions; netstandard2.1 and C# 9, like Unity |
+| NUnit 4 (NuGet) | planned, task `sim-core` | Sim tests under `dotnet test` |
+
+## Tools and pipelines
+| Dependency | Pin | Why |
+|---|---|---|
+| node | 22 | Every tool is a node script, so it runs on Windows and Linux alike |
+| Playwright (`playwright`) | 1.65.2 (root `package.json`) | Plays the web build in headless Chromium (`tools/play.js`) |
+| GameCI `unity-test-runner`, `unity-builder` | v4.3.2, v5.0.1, by hash. Builder: `containerRegistryImageVersion: 4`. Test runner: `customImage: unityci/editor:ubuntu-6000.7.0f1-base-4` | Unity on GitHub's machines (`docs/operations.md`). Version 4 is the only one with `6000.7.0f1` images; the default il2cpp test image makes Unity add Linux toolchain packages to the manifest, so the base image is used |
+| `actions/checkout`, `setup-node`, `cache`, `upload-artifact`, `download-artifact`, `upload-pages-artifact`, `deploy-pages` | by hash, tags in the workflows | Check out, node, cache `game/Library`, pass build files, publish to GitHub Pages |
+| GitHub CLI (`gh`) | pre-installed in cloud sessions | Starts and watches runs, downloads artifacts |
+| Dependabot alerts | on, security only | Warns of known holes; no update pull requests |
+
+## Server (`server/package.json`)
+| Dependency | Pin | Why |
+|---|---|---|
+| wrangler | `^4.171.0` | Runs and deploys the Cloudflare Worker, D1 migrations |
+| `@cloudflare/workers-types` | `^5.20261203.1` | Types of the Worker runtime |
+| typescript | `^7.0.2` | Type-check (`npm run typecheck`) |
+| Cloudflare Workers + D1, Turnstile | free plan | The server, its database, sign-in bot protection (`docs/architecture.md`) |
+| New Relic | free plan | One place for logs and errors (`docs/operations.md`) |
+| `bcryptjs`, Vitest | with accounts (M6) | Password hashing that runs in a Worker; server tests |

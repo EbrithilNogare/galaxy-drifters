@@ -42,18 +42,18 @@ window.GDD = {
   // Technology (see docs/architecture.md)
   tech: {
     stack: [
-      { id: "ts",        name: "TypeScript",        role: "Language, strict mode" },
-      { id: "vite",      name: "Vite",              role: "Dev server + build, chosen for its PWA plugin" },
-      { id: "engine",    name: "three.js or Unity", role: "Rendering: low poly 3D models on the flat play plane, slightly tilted camera, real lights. Which one: open question `engine`" },
-      { id: "dom",       name: "Plain DOM + CSS",   role: "Everything you click, read in a panel or type, over the canvas; pixel look from hud.js. Tiny signals, no React" },
-      { id: "vitest",    name: "Vitest",            role: "Unit tests for pure game logic" },
-      { id: "pwa",       name: "PWA",               role: "Installable web app, offline, landscape lock" },
-      { id: "capacitor", name: "Capacitor (later)", role: "Wrap the same web build as Android / iOS app" },
-      { id: "pages",     name: "GitHub Pages",      role: "Hosts the built game, free for a public repository" },
-      { id: "worker",    name: "Cloudflare Workers + D1", role: "Accounts and cloud saves on the free plan; code in server/, deployed by GitHub Actions" },
-      { id: "newrelic",  name: "New Relic",         role: "Logs and errors from the server and players' browsers; Claude reads them" },
+      { id: "csharp",    name: "C#",                role: "The one language of the game. The rules (Sim) are plain C# with no engine; Unity code (View) only draws, plays sound and turns input into commands" },
+      { id: "engine",    name: "Unity 6.7 LTS + URP", role: "Engine and renderer: low poly 3D models on the flat play plane, slightly tilted camera, real lights. IL2CPP for web, Android and iOS" },
+      { id: "ugui",      name: "uGUI",              role: "Everything you click, read in a panel or type: Canvas screens built in C# from the UI kit (pixel frames, Departure Mono), never hand-edited prefabs" },
+      { id: "nunit",     name: "NUnit (dotnet for the Sim)", role: "Tests of the Sim and its scenarios run with dotnet in any session, without Unity; Unity's own test runner covers the View" },
+      { id: "pwa",       name: "Unity's web template (PWA)", role: "Installable web app, landscape; gzip files with Unity's decompression fallback" },
+      { id: "native",    name: "Unity native Android / iOS", role: "Store apps built by Unity itself, from the same project (not Capacitor)" },
+      { id: "pages",     name: "GitHub Pages",      role: "Hosts the web build, free for a public repository; started by hand from GitHub Actions" },
+      { id: "worker",    name: "Cloudflare Workers + D1", role: "Accounts, cloud saves and the remote balance config on the free plan; TypeScript in server/, deployed by GitHub Actions" },
+      { id: "newrelic",  name: "New Relic",         role: "Logs and errors from the server and the game; Claude reads them" },
+      { id: "gameci",    name: "GameCI on GitHub Actions", role: "Compiles and tests Unity on every push, builds web, Android and iOS by hand; the free Personal licence" },
     ],
-    // Feature plugins. Remove one from frontend/src/features.config.ts and the game still runs.
+    // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
@@ -572,7 +572,7 @@ window.GDD = {
   ],
   // Answered design questions (full log with dates: docs/decisions.md)
   decided: [
-    { q: "Which engine draws the 3D world?", a: "Decided later by a test: the same scene in three.js and in Unity, measured on a phone." },
+    { q: "Which engine draws the 3D world?", a: "Unity 6.7 LTS with URP, for web, Android and iOS. The user wants Unity; three.js was rejected." },
     { q: "Game name?",                  a: "Galaxy Drifters." },
     { q: "Main goal?",                  a: "Own everything. About a year at 1 hour a day." },
     { q: "XP and levels?",              a: "Levels unlock ships and better modules." },
