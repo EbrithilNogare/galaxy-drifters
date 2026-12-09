@@ -9,6 +9,9 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-09 — A running agent keeps the hooks it started with: after changing an agent file, send a fresh agent, not SendMessage.
 - 2026-12-09 — `git add -A` swept someone else's package.json change (Playwright) into my commit: stage the task's paths only.
 
+- 2026-12-10 — A release build-web deploys to Pages: auto mode refuses it, so ask the user; a dev run (artifact only) is fine.
+- 2026-12-10 — ProjectSetup.Run rewrites Boot.unity with new random ids: revert that churn, commit only the settings it meant to change.
+
 ## Run log (date · task · agents/model/effort · agent tokens · review rounds · CI · what went wrong)
 - 2026-12-09 · unity-spike-build · none (before the team) · 0 · Unity check red 2× (image version 3, Unity rewrote files) · fixed in 3 pushes
 - 2026-12-09 · ai-team · guard sonnet/low PASS, reviewer opus/high FIX (8 must-fix), guard again · 27k + 65k + 33k · 1 round · Check green · guardrails too weak, loop left dirty trees
@@ -16,3 +19,5 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-09 · staging-rule · guard sonnet/low PASS ×2, reviewer sonnet/high FIX (step 0 would stash foreign changes) · 20k + 23k + ? · 1 round · — · lesson: a new rule must be read against every other step
 - 2026-12-09 · unity-spike-play (AI half) · coder sonnet/high, guard sonnet/low PASS, reviewer sonnet/high PASS (hardenings done by me) · 112k + 24k + 29k · 0 rounds · Check green · another session committed my package.json in its own commit: two sessions in one tree
 - 2026-12-09 · readme · written by me, guard sonnet/low FAIL then PASS, reviewer sonnet/high FIX (5 must-fix) · 40k + 65k + recheck · 1 round · Check on push · checked links resolve, not that claims were true or setup works on a fresh clone
+- 2026-12-10 · web-gzip (user's question mid-loop) · me + guard sonnet/low FAIL→PASS ×2, reviewer sonnet/high PASS (variant: project setting) · 26k+30k+33k · 1 round · Check + Unity check green, dev build green · auto mode refuses build-web release (deploys Pages): the user starts it
+- 2026-12-10 · model-nano · modeler sonnet/high (blocked: lab too wide → user chose scale) , guard sonnet/low PASS ×2, reviewer opus/high FIX (hatch ≠ airlock, rule doc, skill LAB line) · 260k+22k+70k · 1 round · Check green · a builder that stops and asks with options saved a wrong rebuild
