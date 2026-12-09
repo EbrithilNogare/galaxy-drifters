@@ -1,7 +1,7 @@
 /* Unity's command line, for PC sessions (cloud sessions never run Unity): node tools/unity.js <command>
    compile                          open the project, import and compile
    test [editmode|playmode]         Unity's tests (default editmode), results in out/unity/tests.xml
-   build-web-dev [brotli|gzip|none] dev web build into out/build/web
+   build-web-dev                    dev web build into out/build/web (Unity never compresses dev builds)
    build-android                    APK into out/build/android
    shot                             picture of the Boot scene drawn by the editor: out/unity/boot.png
    run <Namespace.Class.Method>     an Editor method, e.g. GD.EditorTools.ProjectSetup.Run
@@ -29,7 +29,7 @@ function editorOpen() { // Unity locks a project it has open
 const ARGS = {
   compile: () => ['-quit'],
   test: () => ['-runTests', '-testPlatform', arg || 'editmode', '-testResults', path.join(out, 'tests.xml')],
-  'build-web-dev': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-compression', arg || 'brotli', '-dev'],
+  'build-web-dev': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-dev'],
   'build-android': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Android', '-customBuildPath', path.join(root, 'out/build/android/galaxy-drifters.apk'), '-buildTarget', 'Android'],
   shot: () => ['-quit', '-executeMethod', 'GD.EditorTools.Snapshot.Boot'],
   run: () => { if (!arg) throw new Error('run needs a method, e.g. GD.EditorTools.ProjectSetup.Run'); return ['-quit', '-executeMethod', arg]; },

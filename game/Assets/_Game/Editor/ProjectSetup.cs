@@ -58,6 +58,8 @@ namespace GD.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip; // gzip only (decisions 2026-12-09): Pages sends no
+            PlayerSettings.WebGL.decompressionFallback = true;                    // Content-Encoding, so Unity's JavaScript unpacks it
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
             EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
         }

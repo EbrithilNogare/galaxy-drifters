@@ -10,30 +10,12 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>Build entry points for GameCI (buildMethod) and tools/unity.js. Arguments GameCI passes:
-    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -compression brotli|gzip|none, -dev.
+    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -dev.
     /// Settings changed for one build are put back afterwards, so a build never changes tracked files.</summary>
     public static class Build
     {
-        public static void Web()
-        {
-            var format = PlayerSettings.WebGL.compressionFormat;
-            var fallback = PlayerSettings.WebGL.decompressionFallback;
-            var compression = Arg("-compression") ?? "brotli";
-            PlayerSettings.WebGL.compressionFormat = compression switch
-            {
-                "brotli" => WebGLCompressionFormat.Brotli,
-                "gzip" => WebGLCompressionFormat.Gzip,
-                "none" => WebGLCompressionFormat.Disabled,
-                _ => throw new BuildFailedException($"unknown -compression {compression}"),
-            };
-            PlayerSettings.WebGL.decompressionFallback = compression != "none"; // GitHub Pages sends no Content-Encoding
-            try { Player(BuildTarget.WebGL, Arg("-customBuildPath") ?? "../out/build/web"); }
-            finally
-            {
-                PlayerSettings.WebGL.compressionFormat = format;
-                PlayerSettings.WebGL.decompressionFallback = fallback;
-            }
-        }
+        /// <summary>Compression (gzip + fallback) is a project setting, set by ProjectSetup.</summary>
+        public static void Web() => Player(BuildTarget.WebGL, Arg("-customBuildPath") ?? "../out/build/web");
 
         public static void Android()
         {

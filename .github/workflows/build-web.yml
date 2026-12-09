@@ -1,13 +1,9 @@
 # Purpose: the web build, started by hand. Release → GitHub Pages; dev (with DevTools later) → an artifact only, never on Pages.
-# The summary lists every file's size. Compression: PLAN.md §2 #5 (Pages sends no Content-Encoding, so the fallback is on).
+# The summary lists every file's size. Compression: gzip with Unity's decompression fallback (Build.cs; Pages sends no Content-Encoding).
 name: Build web
 on:
   workflow_dispatch:
     inputs:
-      compression:
-        type: choice
-        options: [brotli, gzip, none]
-        default: brotli
       dev:
         type: boolean
         default: false
@@ -50,20 +46,20 @@ jobs:
           buildsPath: out/build
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
-          customParameters: -compression ${{ inputs.compression }}${{ inputs.dev && ' -dev' || '' }}
+          customParameters: ${{ inputs.dev && '-dev' || '' }}
       - name: Sizes
         run: |
           sudo chown -R "$(id -u):$(id -g)" out
           dir=out/build/WebGL/WebGL
           {
-            echo "### Web ${{ steps.v.outputs.version }}: ${{ inputs.compression }}${{ inputs.dev && ', dev' || '' }}"
+            echo "### Web ${{ steps.v.outputs.version }}${{ inputs.dev && ', dev' || '' }}"
             echo '| File | KB |'; echo '|---|---:|'
             find "$dir" -type f -printf '%s %P\n' | sort -rn | awk '{ printf "| %s | %.0f |\n", $2, $1 / 1024 }'
             echo "| **total** | **$(du -sk "$dir" | cut -f1)** |"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: web-${{ inputs.compression }}${{ inputs.dev && '-dev' || '' }}-${{ steps.v.outputs.version }}
+          name: web${{ inputs.dev && '-dev' || '' }}-${{ steps.v.outputs.version }}
           path: out/build/WebGL/WebGL
       - if: ${{ !inputs.dev }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
