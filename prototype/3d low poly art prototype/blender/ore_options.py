@@ -3,6 +3,7 @@
 # ore_sheet.py once the pick is built into rocks.py.
 # blender -b --factory-startup -P ore_options.py -- <out dir> all [1,2,..]   -> v01..v25 (iron, cryonite, aurelite)
 # blender -b --factory-startup -P ore_options.py -- <out dir> colors <n>     -> look n in every asteroid mineral (c01..c10)
+# blender -b --factory-startup -P ore_options.py -- <out dir> board [mineral] -> all 25 looks in one scene beside the ships
 # python3 ore_sheet.py <out dir> <sheet.png> "<title>"                       -> design/renders/variants/ore-*.webp
 import sys, os, math, random, json
 import bpy, bmesh
@@ -580,7 +581,7 @@ def shoot(tag, fn, minerals, seed):
     for o in made: bpy.data.objects.remove(o)
     return tris
 
-meta = {'grid': grid_lines(), 'panels': []}
+meta = {'grid': grid_lines() if MODE != 'board' else [], 'panels': []}
 if MODE == 'all':
     pick = [MIN[0], MIN[6], MIN[5]]      # iron, cryonite, aurelite
     which = [int(x) for x in args[2].split(',')] if len(args) > 2 else range(1, 26)
@@ -589,6 +590,22 @@ if MODE == 'all':
         t = shoot('v%02d' % n, fn, pick, 100 + n)
         meta['panels'].append({'tag': 'v%02d' % n, 'label': 'V%d' % n, 'name': name, 'desc': desc, 'tris': t, 'minerals': [m['name'] for m in pick]})
         print('VARIANT', n, name, 'TRIS(4-cell)', t)
+elif MODE == 'board':        # every look once, 5 x 5 to the right of the three ships, no grid
+    from bpy_extras.object_utils import world_to_camera_view
+    for o in [o for o in bpy.data.objects if o.name.startswith('stone')]: bpy.data.objects.remove(o)
+    m = next(x for x in MIN if x['id'] == (args[2] if len(args) > 2 else 'iron'))
+    spots = []
+    for n, (name, desc, fn) in enumerate(VARIANTS):
+        x, y = 15 + (n % 5) * 9, 18 - (n // 5) * 9
+        r = R(); fn(r, 4, 101 + n); o = r.build('v%d' % (n + 1))
+        for i, mt in enumerate(o.data.materials):
+            if mt.name in ('vein', 'vein_hot', 'vein_dark'): o.data.materials[i] = kit.MATS[mt.name + '_' + m['id']]
+        o.location = (x, y, 0); spots.append(('V%d' % (n + 1), name, x, y - 3.1))
+    spots += [('Nano', '', 3, -5.5), ('Mid Transporter', '', -10, -19.5), ('Max Fighter', '', -27, -4.5)]
+    ctr = Vector((11, 1, 0)); cam.location = ctr + Vector((0, -CAM['back'], CAM['height'])) * 1.1
+    cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.view_layer.update()
+    meta = {'board': [[a, b, world_to_camera_view(sc, cam, Vector((x, y, 0))).x, 1 - world_to_camera_view(sc, cam, Vector((x, y, 0))).y] for a, b, x, y in spots], 'mineral': m['name']}
+    render(os.path.join(OUT, 'board.png'), 3840, 2160)
 else:
     n = int(args[2]); name, desc, fn = VARIANTS[n - 1]
     for i, m in enumerate(MIN):

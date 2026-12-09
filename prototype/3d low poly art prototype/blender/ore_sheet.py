@@ -1,5 +1,5 @@
 # Put the renders together: galaxy background + cell grid + render + bloom + close-up + label, panels in one sheet.
-# python3 sheet.py <render dir> <out.png> "<title>" [cols]
+# python3 ore_sheet.py <render dir> <out.png> "<title>" [cols]     (a board render: one picture instead of panels)
 import sys, json, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -93,6 +93,22 @@ def panel(p, i):
     d.text((W - 10, 32), '%d tris (4-cell rock)' % p['tris'], font=font(13, False), fill=(110, 120, 130), anchor='ra')
     return img
 
+if 'board' in meta:           # one scene: ships, then the 25 looks with their labels
+    main = Image.open(os.path.join(D, 'board.png')).convert('RGBA'); W, H = main.size
+    bg, gname = galaxy(0, 11)
+    bg.alpha_composite(main)
+    out = np.asarray(bg, float)[..., :3]
+    for g, k in zip(bloom(main), (.45, .35)): out = out + np.asarray(g, float) * k
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
+    for a, b, x, y in meta['board']:
+        if b:
+            d.text((x * W, y * H), a, font=font(44), fill=(255, 214, 90), anchor='ma')
+            d.text((x * W, y * H + 50), b, font=font(24, False), fill=(190, 198, 208), anchor='ma')
+        else:
+            d.text((x * W, y * H), a, font=font(28, False), fill=(150, 160, 172), anchor='ma')
+    d.text((40, 30), TITLE, font=font(48), fill=(235, 238, 242))
+    d.text((40, 92), 'game camera angle, true size: every rock 4 cells (29 m), all %s; background: %s (stand-in)' % (meta['mineral'], gname), font=font(26, False), fill=(150, 160, 172))
+    img.save(OUT, optimize=True); print('SHEET', OUT, img.size); sys.exit()
 ps = meta['panels']; PH = H + 282
 rows = math.ceil(len(ps) / COLS); G = 8; top = 70
 sheet = Image.new('RGB', (COLS * W + (COLS + 1) * G, top + rows * (PH + G) + G), (20, 22, 26))
