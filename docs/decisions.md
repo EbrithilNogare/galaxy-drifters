@@ -245,3 +245,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-08 — Alien ships get surface detail now, inside their budgets (scout/worker 1500, warship/carrier 3000, boss 5000), each species in its own shape rule. — User (chose detail now over silhouettes first).
 - 2026-12-08 — The Max Fighter recipe and the model prototypes go to main. — User.
 - 2026-12-09 — GitHub Actions are pinned to full commit hashes (checkout and setup-node at v4.4.0), the version kept as a comment; tools/check.js fails on any action used without a hash. — User asked for hashes; the check is AI's.
+- 2026-12-09 — The pinned actions stay on v4 until Dependabot or the GameCI work touches the workflows; no major upgrade now. — User.
