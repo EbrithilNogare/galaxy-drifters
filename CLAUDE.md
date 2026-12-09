@@ -8,14 +8,15 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 
 ## Every session
 
-1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK) and says how tasks are done.
+The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, modeler, guard, reviewer) skip this section and "Answering the user": they do their brief and report.
+1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), sends the agents and says when to stop.
 2. Read only the files the task needs (table below).
-3. Work on one task. Before saying "done": `node tools/check.js` passes, and `docs/quality.md` is met. Then tell the user to start a new session for the next one.
+3. One task at a time, at most 3 a session. Before saying "done": `node tools/check.js` passes, guard and reviewer passed, and `docs/quality.md` is met.
 4. Commit and push straight to `main`, no feature branches or pull requests. Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
 - Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, the prototype's `game.js`, `blender/ships.py`, `blender/props.py` (never `models/*`).
-- Send agents only as the `work` skill says: for larger, separate tasks.
+- Agents, models and effort: only as the `work` skill's table says (builders default to Sonnet).
 - Check numbers with a script, not by reasoning.
 
 ## Answering the user
@@ -45,6 +46,8 @@ Each fact has one home. Link to it, never copy it.
 | Deploy, logs, limits, AI access to production | `docs/operations.md` |
 | Security rules, where secrets live | `docs/security.md` |
 | How to do a repeated job | `.claude/skills/<name>/SKILL.md` (add one only when a job repeats) |
+| The AI team: roles, loop, guardrails, how to use it | `docs/agents.md`; each agent in `.claude/agents/<name>.md` |
+| What one agent learned about working here | `.claude/agent-memory/<agent>/MEMORY.md` (never project facts) |
 | Rules for every session | this file (max 100 lines) |
 | What the user likes, across projects | Claude's own memory, never project facts |
 
@@ -65,6 +68,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (round 1 `ranks`, round 2 `ranks2`); delete after the pick |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
+| `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
 | `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |

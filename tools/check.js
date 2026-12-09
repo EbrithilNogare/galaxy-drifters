@@ -92,6 +92,21 @@ for (const script of ['design/ship-rules.test.js', 'tools/balance.js']) {
 /* 5. Security (docs/security.md): the guard passes, and on a computer (not GitHub) the pre-commit hook is switched on. */
 for (const f of files(path.join(root, '.github/workflows'), /\.ya?ml$/)) for (const [, use] of read(f).matchAll(/uses:\s*([^\s#]+)/g))
   if (!use.startsWith('./') && !/@[0-9a-f]{40}$/.test(use)) bad.push(`${short(f)}: pin ${use} to a full commit hash (docs/security.md)`);
+/* The AI team (docs/agents.md): every agent keeps its git hook and its memory, spawns no agents; memories stay short. */
+for (const f of files(path.join(root, '.claude/agents'), /\.md$/)) {
+  const name = path.basename(f, '.md'), head = read(f).split('\n---')[0], no = why => bad.push(`${short(f)}: ${why}`);
+  if (!new RegExp(`^name: ${name}$`, 'm').test(head)) no(`name must be ${name}`);
+  if (!/^model: (sonnet|opus|haiku|fable)$/m.test(head)) no('needs a model');
+  if (!/^disallowedTools:.*\bAgent\b/m.test(head)) no('must not spawn agents (disallowedTools: Agent)');
+  if (!head.includes('agent-guard.js" bash')) no('lost its git and secrets hook (tools/agent-guard.js bash)');
+  if (/^tools:/m.test(head) && !/^tools:.*\b(Edit|Write)\b/m.test(head) && !head.includes(`agent-guard.js" memory ${name}`)) no('read-only agent must keep its memory-only write hook');
+  if (!fs.existsSync(path.join(root, '.claude/agent-memory', name, 'MEMORY.md'))) no(`has no .claude/agent-memory/${name}/MEMORY.md`);
+}
+for (const f of files(path.join(root, '.claude/agent-memory'), /MEMORY\.md$/)) if (lines(f) > 60) bad.push(`${short(f)} is longer than 60 lines: merge or prune lessons`);
+const { verdict } = require('./agent-guard.js');
+for (const [cmd, blocked] of [['git status', false], ['git diff HEAD', false], ['git commit -m x', true], ['git push', true], ['cat .env', true], ['cat .env.example', false]])
+  if (!!verdict({ tool_input: { command: cmd } }, 'bash') !== blocked) bad.push(`tools/agent-guard.js: "${cmd}" should be ${blocked ? 'blocked' : 'allowed'}`);
+
 const guard = spawnSync(process.execPath, [path.join(root, 'tools/guard.js')], { encoding: 'utf8' });
 if (guard.status) bad.push(guard.stderr.trim());
 if (!process.env.CI && spawnSync('git', ['config', 'core.hooksPath'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== '.githooks')
