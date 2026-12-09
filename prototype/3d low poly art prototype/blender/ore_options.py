@@ -4,6 +4,8 @@
 # blender -b --factory-startup -P ore_options.py -- <out dir> all [1,2,..]   -> v01..v25 (iron, cryonite, aurelite)
 # blender -b --factory-startup -P ore_options.py -- <out dir> colors <n>     -> look n in every asteroid mineral (c01..c10)
 # blender -b --factory-startup -P ore_options.py -- <out dir> board [mineral] -> all 25 looks in one scene beside the ships
+# blender -b --factory-startup -P ore_options.py -- <out dir> cards           -> one picture per look; then
+#     python3 ore_sheet.py <out dir> ../../../design/ore-rank/rocks cards
 # python3 ore_sheet.py <out dir> <sheet.png> "<title>"                       -> design/renders/variants/ore-*.webp
 import sys, os, math, random, json
 import bpy, bmesh
@@ -581,7 +583,7 @@ def shoot(tag, fn, minerals, seed):
     for o in made: bpy.data.objects.remove(o)
     return tris
 
-meta = {'grid': grid_lines() if MODE != 'board' else [], 'panels': []}
+meta = {'grid': grid_lines() if MODE not in ('board', 'cards') else [], 'panels': []}
 if MODE == 'all':
     pick = [MIN[0], MIN[6], MIN[5]]      # iron, cryonite, aurelite
     which = [int(x) for x in args[2].split(',')] if len(args) > 2 else range(1, 26)
@@ -590,6 +592,18 @@ if MODE == 'all':
         t = shoot('v%02d' % n, fn, pick, 100 + n)
         meta['panels'].append({'tag': 'v%02d' % n, 'label': 'V%d' % n, 'name': name, 'desc': desc, 'tris': t, 'minerals': [m['name'] for m in pick]})
         print('VARIANT', n, name, 'TRIS(4-cell)', t)
+elif MODE == 'cards':        # one picture per look for the ranking page: the 4-cell rock, iron, from the game camera angle
+    m = MIN[0]; d = Vector((0, -CAM['back'], CAM['height'])).normalized()
+    for n, (name, desc, fn) in enumerate(VARIANTS):
+        r = R(); fn(r, 4, 101 + n); o = r.build('card%d' % n)
+        for i, mt in enumerate(o.data.materials):
+            if mt.name in ('vein', 'vein_hot', 'vein_dark'): o.data.materials[i] = kit.MATS[mt.name + '_' + m['id']]
+        o.location = INSET_AT
+        ctr = INSET_AT + Vector((0, 0, .3)); cam.location = ctr + d * 24; cam.data.angle_y = math.radians(14)
+        cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        render(os.path.join(OUT, 'v%02d_card.png' % (n + 1)), 480, 360)
+        bpy.data.objects.remove(o)
+        meta['panels'].append({'tag': 'v%02d' % (n + 1), 'label': 'V%d' % (n + 1), 'name': name, 'desc': desc})
 elif MODE == 'board':        # every look once, 5 x 5 to the right of the three ships, no grid
     from bpy_extras.object_utils import world_to_camera_view
     for o in [o for o in bpy.data.objects if o.name.startswith('stone')]: bpy.data.objects.remove(o)

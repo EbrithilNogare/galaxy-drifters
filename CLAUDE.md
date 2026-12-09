@@ -62,6 +62,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
 | `assets/sprites/` | PixelLab drafts the design doc still shows (lab, faces, story) |
 | `design/board.html` | The page of the board. Its tasks live in its database |
+| `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (`ranks`); delete after the pick |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |

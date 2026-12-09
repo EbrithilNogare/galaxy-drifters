@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank the ore rocks</title>
+<meta name="claude:search" content="A tier list for 25 low poly 3D ore rock designs of the Galaxy Drifters game. Drag each rock picture into one of six columns from A (best) to F (worst), or tap a rock and then a column. Dark steel page with glowing orange ore on grey faceted rocks; the ranking is saved for the next work session.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE a quick sorting job for one person, calm and direct · IDEA a tier list on the ship's console: a tray of loose rocks above six labelled bins
+   PICTURE the rocks themselves, rendered from the game camera, as cards; the bins fill as you sort · COLOUR the same dark steel as the board and
+   Questions pages, orange accent, bin letters graded green to red · TYPE Pixelify Sans titles + IBM Plex Sans text
+   LAYOUT title, tray, six columns side by side; three under 900px, two under 520px */
+:root{--bg:#090c14;--panel:#0f1522;--panel2:#182134;--line:#26314a;--fg:#e7eaf1;--muted:#9aa4ba;--accent:#ff9f3a;--on:#190f00;--good:#6fd08c;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--good:#1d7a3c;color-scheme:light}}
+:root[data-theme="light"]{--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--good:#1d7a3c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:22px max(14px,2.5vw) 64px;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1500px;margin:0 auto;display:grid;gap:16px}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:clamp(30px,4.5vw,44px)}
+p{margin:0}.muted{color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar button,.bar label{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bar button:disabled{opacity:.5;cursor:default}
+#say{min-height:1.5em;font-size:14px}
+.zone{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;transition:border-color .15s,background .15s}
+.zone.over{border-color:var(--accent);background:var(--panel2)}
+.zone.pick{border-style:dashed;border-color:var(--accent);cursor:pointer}
+#tray .cards{display:flex;flex-wrap:wrap;gap:8px}
+#tray .cards .card{width:var(--cw,124px)}
+.tray-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
+.col{min-height:220px;display:flex;flex-direction:column;gap:8px}
+.col h2{display:flex;align-items:baseline;gap:8px;font-size:34px;padding:2px 4px 6px;border-bottom:3px solid var(--c);color:var(--c)}
+.col h2 small{font:500 13px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.col .cards{display:flex;flex-direction:column;gap:8px;flex:1;min-height:120px}
+.card{all:unset;box-sizing:border-box;display:grid;background:#07080b;border:1px solid var(--line);border-radius:5px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.card span{display:flex;gap:6px;align-items:baseline;padding:5px 8px 6px;background:var(--panel2);color:var(--fg);font-size:13px;line-height:1.25}
+.card b{font:600 16px "Pixelify Sans",monospace;color:var(--accent);flex:none}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card.sel{outline:3px solid var(--accent);outline-offset:-3px}
+.card.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 12px 30px #000a;width:150px}
+.card.lift{opacity:.25}
+.empty{color:var(--muted);font-size:14px;padding:8px 4px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+summary{cursor:pointer;min-height:28px}
+details img{width:100%;margin-top:10px;border-radius:4px;display:block}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:16px;max-width:min(720px,94vw)}
+dialog::backdrop{background:#000b}
+dialog img{width:100%;border-radius:4px;display:block;background:#07080b}
+dialog h2{font-size:26px;margin:12px 0 4px}
+dialog .bar{margin-top:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}#tray .cards .card{width:calc(33.3% - 6px)}}
+@media (prefers-reduced-motion:reduce){.zone{transition:none}}
+</style>
+<body>
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Rank the ore rocks</h1>
+    <p class="muted">Drag each rock into a column: A is the best, F the worst. On a phone, tap a rock, then tap a column. Keys work too: focus a rock and press A–F, or 0 to put it back. Double-click a rock to see it bigger. Every move is saved and read by the next work session.</p>
+    <div class="bar"><span id="count"></span><button id="undo" type="button" disabled>Undo</button><label><input type="checkbox" id="big"> Large pictures</label></div>
+    <p id="say" class="muted" role="status"></p>
+  </header>
+  <section id="tray" class="zone" data-col=""><div class="tray-h"><strong>Not ranked yet</strong><span class="muted">Every rock is 4 cells, iron, seen from the game camera angle</span></div><div class="cards"></div></section>
+  <div class="cols" id="cols"></div>
+  <details><summary>See all 25 beside the Nano, Mid Transporter and Max Fighter at true size</summary><img src="board.webp" alt="All 25 rock looks in a 5 by 5 block beside the three ships, at true size" loading="lazy"></details>
+</main>
+<dialog id="big-view"><img id="bv-img" alt=""><h2 id="bv-t"></h2><p id="bv-d" class="muted"></p><div class="bar" id="bv-bar"></div></dialog>
+<script>
+{
+  const ROCKS = [
+    ['Crystal crown', 'Lump, crystal clusters on top, ore faces on the slopes (the rule today)'],
+    ['Glowing cracks', 'Blocky lump split by branching glowing cracks, hot in the middle (the pixel art)'],
+    ['Split geode', 'Two halves fallen open, the cut faces show a ring and a glowing hollow'],
+    ['Broken top', 'The top of the shell is broken off, a glowing ore core sits inside'],
+    ['Strata', 'Stacked slabs, thin ore layers between them: glowing contour rings from above'],
+    ['Urchin', 'A small core with long crystals all round: a star shape from above'],
+    ['Studded', 'Ore nuggets half buried all over the lump'],
+    ['Basalt columns', 'Hexagonal columns, a quarter of them ore with glowing tops'],
+    ['Held crystal', 'A floating ore crystal with rock chunks orbiting it'],
+    ['Cracked shell', 'Rock plates drift off a glowing core, light in the gaps'],
+    ['Spine', 'Long rock with a ridge of ore blades along its back'],
+    ['Quarry steps', 'Machine-cut flat steps, a glowing ore seam across the cuts'],
+    ['Giant crystal', 'One huge hexagonal crystal stuck through the rock, two small ones'],
+    ['Ore floe', 'A flat slab of rock, a mosaic of ore patches on its top'],
+    ['Ore belt', 'A tilted band of ore wrapped round the lump'],
+    ['Ring rock', 'A rock ring, ore crystals grow in the hole'],
+    ['Skewered', 'Two long double-pointed crystals right through the rock'],
+    ['Cubic', 'Intergrown blocks, every third one ore'],
+    ['Dust ring', 'Plain rock with a ring of tiny glowing ore specks round it'],
+    ['Glow pools', 'Craters on top filled flat with glowing ore'],
+    ['Open druse', 'A rock bowl opened toward you, lined with crystals'],
+    ['Shattered', 'Chunks drifting apart, the broken inner faces glow'],
+    ['Comet fan', 'Crystals burst out of one end only, like a tail'],
+    ['Cut gem', 'A big cut gem of ore with rock crust stuck on its sides'],
+    ['Drill holes', 'Old drill collars in the rock, ore glowing at the bottom'],
+  ].map(([name, desc], i) => ({ id: 'v' + String(i + 1).padStart(2, '0'), n: i + 1, name, desc }));
+  const COLS = [['A', '#6fd08c', 'best'], ['B', '#a9d46a'], ['C', '#e2cf5a'], ['D', '#f0a64a'], ['E', '#ec7a45'], ['F', '#e0524a', 'worst']];
+  const $ = id => document.getElementById(id);
+  const state = {};                     // id -> {col: 'A'..'F' or '', order}
+  ROCKS.forEach(r => state[r.id] = { col: '', order: r.n });
+  let db = null, sel = null, drag = null;
+  const undo = [];
+  const say = t => $('say').textContent = t;
+
+  $('cols').innerHTML = COLS.map(([L, c, w]) => `<section class="zone col" data-col="${L}" style="--c:${c}"><h2>${L}${w ? ` <small>${w}</small>` : ''}</h2><div class="cards"></div></section>`).join('');
+  const zones = [...document.querySelectorAll('.zone')];
+  const zoneOf = col => zones.find(z => z.dataset.col === col);
+
+  const cards = {};
+  for (const r of ROCKS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'card'; b.dataset.id = r.id; b.title = r.desc;
+    b.innerHTML = `<img src="rocks/${r.id}.webp" alt="" width="480" height="360"><span><b></b><i></i></span>`;
+    b.querySelector('img').alt = 'V' + r.n + ' ' + r.name;
+    b.querySelector('b').textContent = 'V' + r.n; b.querySelector('i').textContent = r.name; b.querySelector('i').style.fontStyle = 'normal';
+    cards[r.id] = b;
+  }
+
+  function paint() {
+    for (const z of zones) {
+      const box = z.querySelector('.cards'), col = z.dataset.col;
+      const ids = ROCKS.map(r => r.id).filter(id => state[id].col === col).sort((a, b) => state[a].order - state[b].order);
+      box.replaceChildren(...ids.map(id => cards[id]));
+      if (!ids.length) { const e = document.createElement('p'); e.className = 'empty'; e.textContent = col ? 'Drop here' : 'All ranked.'; box.append(e); }
+      const h = z.querySelector('h2 small');
+      if (col && h && !COLS.find(c => c[0] === col)[2]) h.remove();
+    }
+    const done = ROCKS.filter(r => state[r.id].col).length;
+    $('count').textContent = done + ' of 25 ranked';
+    $('undo').disabled = !undo.length;
+    for (const id in cards) cards[id].classList.toggle('sel', id === sel);
+    zones.forEach(z => z.classList.toggle('pick', !!sel));
+  }
+
+  async function move(id, col, before, record = true) {
+    const old = { ...state[id] };
+    const ids = ROCKS.map(r => r.id).filter(x => x !== id && state[x].col === col).sort((a, b) => state[a].order - state[b].order);
+    const i = before ? ids.indexOf(before) : -1, at = i < 0 ? ids.length : i;
+    const lo = at > 0 ? state[ids[at - 1]].order : 0, hi = at < ids.length ? state[ids[at]].order : lo + 2;
+    const next = { col, order: col ? (lo + hi) / 2 : ROCKS.find(r => r.id === id).n };
+    if (old.col === next.col && (old.order === next.order || !col)) { paint(); return; }
+    if (record) undo.push([id, old]);
+    state[id] = next; paint();
+    if (!db) return;
+    try { await db.doc('ranks/' + id).set({ col: next.col, order: next.order, name: ROCKS.find(r => r.id === id).name }); say(''); }
+    catch (e) { state[id] = old; paint(); say('Not saved: ' + (e && e.message || 'try again')); }
+  }
+
+  $('undo').addEventListener('click', () => { const u = undo.pop(); if (u) { state[u[0]] = { ...state[u[0]] }; moveTo(u[0], u[1]); } });
+  async function moveTo(id, s) {                 // undo: put back exactly
+    state[id] = { ...s }; paint();
+    if (db) try { await db.doc('ranks/' + id).set({ col: s.col, order: s.order, name: ROCKS.find(r => r.id === id).name }); } catch (e) { say('Not saved: ' + (e && e.message || 'try again')); }
+  }
+
+  $('big').addEventListener('change', e => document.documentElement.style.setProperty('--cw', e.target.checked ? '220px' : '124px'));
+
+  // ---- pointer drag (mouse and touch), tap to select
+  function zoneAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.closest('.zone'); }
+  function beforeAt(z, x, y) {
+    const list = [...z.querySelectorAll('.card')].filter(c => c.dataset.id !== drag.id);
+    for (const c of list) { const r = c.getBoundingClientRect(); if (z.dataset.col ? y < r.top + r.height / 2 : (y < r.bottom && x < r.left + r.width / 2) || y < r.top) return c.dataset.id; }
+    return null;
+  }
+  document.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.card'); if (!c || c.classList.contains('ghost') || e.button > 0) return;
+    drag = { id: c.dataset.id, x: e.clientX, y: e.clientY, on: false, el: c };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+      drag.on = true; drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('ghost'); drag.ghost.classList.remove('sel');
+      document.body.append(drag.ghost); drag.el.classList.add('lift');
+    }
+    if (!drag.on) return;
+    e.preventDefault();
+    drag.ghost.style.left = e.clientX - 75 + 'px'; drag.ghost.style.top = e.clientY - 50 + 'px';
+    const z = zoneAt(e.clientX, e.clientY); zones.forEach(q => q.classList.toggle('over', q === z));
+    drag.vy = e.clientY < 70 ? -14 : e.clientY > innerHeight - 70 ? 14 : 0;
+    if (drag.vy && !drag.t) drag.t = setInterval(() => drag && drag.vy ? scrollBy(0, drag.vy) : 0, 16);
+  }, { passive: false });
+  document.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag; drag = null; clearInterval(d.t); zones.forEach(q => q.classList.remove('over'));
+    if (!d.on) return;
+    d.ghost.remove(); d.el.classList.remove('lift');
+    const z = zoneAt(e.clientX, e.clientY);
+    if (z) { drag = d; const b = beforeAt(z, e.clientX, e.clientY); drag = null; sel = null; move(d.id, z.dataset.col, b); }
+    d.el.dataset.dragged = '1'; setTimeout(() => delete d.el.dataset.dragged, 50);
+  });
+  document.addEventListener('pointercancel', () => { if (drag) clearInterval(drag.t); if (drag && drag.on) { drag.ghost.remove(); drag.el.classList.remove('lift'); } drag = null; zones.forEach(q => q.classList.remove('over')); });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.card');
+    if (c) { if (c.dataset.dragged) return; sel = sel === c.dataset.id ? null : c.dataset.id; paint(); return; }
+    const z = e.target.closest('.zone');
+    if (z && sel) { const id = sel; sel = null; move(id, z.dataset.col, null); }
+  });
+  document.addEventListener('keydown', e => {
+    const c = document.activeElement && document.activeElement.closest && document.activeElement.closest('.card');
+    if (!c || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toUpperCase();
+    if ('ABCDEF'.includes(k) && k.length === 1) { e.preventDefault(); move(c.dataset.id, k, null); c.focus(); }
+    else if (k === '0' || k === 'BACKSPACE') { e.preventDefault(); move(c.dataset.id, '', null); c.focus(); }
+  });
+
+  // ---- bigger view
+  const dlg = $('big-view');
+  document.addEventListener('dblclick', e => {
+    const c = e.target.closest('.card'); if (!c || !dlg.showModal) return;
+    const r = ROCKS.find(x => x.id === c.dataset.id);
+    $('bv-img').src = 'rocks/' + r.id + '.webp'; $('bv-img').alt = r.name;
+    $('bv-t').textContent = 'V' + r.n + ' ' + r.name; $('bv-d').textContent = r.desc;
+    $('bv-bar').replaceChildren(...[...COLS.map(c => c[0]), 'Back to tray', 'Close'].map(L => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = L;
+      b.addEventListener('click', () => { if (L !== 'Close') move(r.id, L.length === 1 ? L : '', null); sel = null; dlg.close(); paint(); });
+      return b;
+    }));
+    sel = null; paint(); dlg.showModal();
+  });
+
+  paint();
+  say('Connecting…');
+  (async () => {
+    db = window.claude ? await claude.use('db') : null;
+    if (!db) { say('Open this page on claude.ai, signed in, to save the ranking.'); return; }
+    const slow = setTimeout(() => say('Still loading the saved ranking…'), 10000);
+    db.collection('ranks').onSnapshot(s => {
+      clearTimeout(slow);
+      for (const d of s.docs) if (state[d.id]) { const v = d.data(); state[d.id] = { col: String(v.col || ''), order: Number(v.order) || 0 }; }
+      say(''); paint();
+    }, e => { clearTimeout(slow); say('Could not load the ranking: ' + (e && e.message || 'error')); });
+  })();
+}
+</script>
+</body>
+</html>
