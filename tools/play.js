@@ -1,0 +1,124 @@
+/* Plays the Unity web build in headless Chromium and checks that it draws something: node tools/play.js [--swiftshader] [--build <run-id>]
+   (no option)        serves out/build/web (npm run unity -- build-web-dev) with Unity's headers; Chromium uses the PC's graphics card
+   --swiftshader      Chromium draws in software, the way it must in the cloud (these 3 flags, or WebGL draws black)
+   --build <run-id>   serves the web artifact of a GitHub run instead (gh run download, into out/build/run-<id>/, kept)
+   Saves out/play/spike/<gpu|swiftshader>[-run-<id>]/: phone.png (844x390 at 3x), desktop.png (1920x1080), console.log, result.json.
+   A shot is black when under 1% of the canvas has a pixel brighter than 40 of 255. WebGL that fails shows a pure black canvas or the page's
+   dark grey (35,31,32); a drawn frame, even a dark one, has a lit ship or stars well above 1%. Exit 1 when a shot is black or the page threw. */
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), { spawnSync } = require('node:child_process');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..'), args = process.argv.slice(2);
+const soft = args.includes('--swiftshader'), runId = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
+const SHOTS = [
+  { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' }, // Unity's page fills the screen only for a phone
+  { name: 'desktop', viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
+];
+const TIMEOUT = 60000, BRIGHT = 40, MIN_LIT = 0.01, CALM = 3;
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm', '.data': 'application/octet-stream', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
+
+function findIndex(dir) { // the folder holding index.html, however deep the artifact put it
+  if (fs.existsSync(path.join(dir, 'index.html'))) return dir;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const found = e.isDirectory() && findIndex(path.join(dir, e.name));
+    if (found) return found;
+  }
+  return null;
+}
+
+function buildDir() {
+  if (!runId) return path.join(root, 'out/build/web');
+  if (!/^\d+$/.test(runId || '')) throw new Error('--build needs a GitHub run id (digits)'); // it reaches a shell on Windows
+  const dir = path.join(root, 'out/build', `run-${runId}`);
+  if (!fs.existsSync(dir)) {
+    const r = spawnSync('gh', ['run', 'download', runId, '--pattern', 'web-*', '--dir', dir], { stdio: 'inherit', shell: process.platform === 'win32' });
+    if (r.status !== 0) { fs.rmSync(dir, { recursive: true, force: true }); throw new Error(`gh run download ${runId} failed`); } // no half download kept as a cache
+  }
+  return dir;
+}
+
+function serve(dir) { // Unity's rules: .gz and .br files say how they are packed, the type is the one under the suffix
+  const server = http.createServer((req, res) => {
+    let file;
+    try { file = path.join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { res.writeHead(400).end(); return; }
+    const rel = path.relative(dir, file);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) { res.writeHead(403).end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file)) { res.writeHead(404).end(); return; }
+    const enc = { '.gz': 'gzip', '.br': 'br' }[path.extname(file)];
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(enc ? file.slice(0, -path.extname(file).length) : file)] || 'application/octet-stream',
+      ...(enc && { 'Content-Encoding': enc }), 'Cache-Control': 'no-store', 'Content-Length': fs.statSync(file).size });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise(ok => server.listen(0, '127.0.0.1', () => ok(server)));
+}
+
+/** Mean brightness (0-255) and the share of lit pixels of a PNG region, read by a page's canvas: no extra dependency. */
+function analyse(page, png, box, scale) {
+  return page.evaluate(async ({ b64, box, scale, bright }) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const x = Math.round(box.x * scale), y = Math.round(box.y * scale), w = Math.round(box.width * scale), h = Math.round(box.height * scale);
+    const c = new OffscreenCanvas(w, h), g = c.getContext('2d');
+    g.drawImage(bmp, x, y, w, h, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    let sum = 0, lit = 0;
+    for (let i = 0; i < d.length; i += 4) { sum += (d[i] + d[i + 1] + d[i + 2]) / 3; if (Math.max(d[i], d[i + 1], d[i + 2]) > bright) lit++; }
+    return { mean: sum / (d.length / 4), lit: lit / (d.length / 4) };
+  }, { b64: png.toString('base64'), box, scale, bright: BRIGHT });
+}
+
+async function main() {
+  const dir = findIndex(buildDir());
+  if (!dir) throw new Error('no index.html found: build first (node tools/unity.js build-web-dev)');
+  const out = path.join(root, 'out/play/spike', `${soft ? 'swiftshader' : 'gpu'}${runId ? `-run-${runId}` : ''}`);
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const server = await serve(dir), url = `http://127.0.0.1:${server.address().port}/`;
+  const log = [], note = (...a) => log.push(`${new Date().toISOString()} ${a.join(' ')}`);
+  const browser = await chromium.launch({ args: soft ? ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] : ['--enable-gpu', '--ignore-gpu-blocklist'] }); // headless Chromium falls back to software unless told
+  const tool = await (await browser.newContext()).newPage(); // a blank page: reads pictures and asks which graphics card WebGL got
+  const gpu = await tool.evaluate(() => {
+    const gl = new OffscreenCanvas(1, 1).getContext('webgl2'), i = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    return gl ? (i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : 'webgl2 (name hidden)') : 'no webgl2';
+  });
+  console.log(`serving ${path.relative(root, dir)} at ${url}\nWebGL: ${gpu}`);
+  const result = { build: path.relative(root, dir), mode: soft ? 'swiftshader' : 'gpu', webgl: gpu, shots: [], errors: 0 };
+  if (!soft && /swiftshader|llvmpipe|no webgl/i.test(gpu)) { result.errors++; console.error('no graphics card: Chromium fell back to software (use --swiftshader on a machine without one)'); }
+  for (const s of SHOTS) {
+    const { name, ...opts } = s;
+    const context = await browser.newContext(opts), page = await context.newPage();
+    page.on('console', m => note(`[${name}] ${m.type()}: ${m.text()}`));
+    page.on('pageerror', e => { result.errors++; note(`[${name}] PAGE ERROR: ${e.stack || e.message}`); });
+    page.on('requestfailed', r => note(`[${name}] request failed: ${r.url()} ${r.failure()?.errorText}`));
+    const started = Date.now(), canvas = page.locator('#unity-canvas');
+    await page.goto(url, { waitUntil: 'commit' });
+    let box, stats, prev, calm = 0, firstCalm = 0, loadMs = null;
+    while (Date.now() - started < TIMEOUT) { // poll, no fixed sleep; done when the picture is lit and has stopped changing (the engine's own splash fades first)
+      await page.waitForTimeout(250);
+      box = await canvas.boundingBox().catch(() => null);
+      if (!box || !box.width || !box.height) continue;
+      if (await page.locator('#unity-loading-container').isVisible()) continue; // Unity's loading logo is drawn over the canvas
+      stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);
+      const same = prev && Math.abs(stats.mean - prev.mean) < 0.05 && Math.abs(stats.lit - prev.lit) < 0.002;
+      if (!same) firstCalm = Date.now() - started;
+      calm = same ? calm + 1 : 0;
+      prev = stats;
+      if (stats.lit >= MIN_LIT && calm >= CALM) { loadMs = firstCalm; break; }
+    }
+    const png = await page.screenshot(); // the whole page, as a person would see it
+    fs.writeFileSync(path.join(out, `${name}.png`), png);
+    if (box) stats = await analyse(tool, png, box, opts.deviceScaleFactor);
+    const black = loadMs === null || stats.lit < MIN_LIT; // no timeout: a stuck loader draws a lit logo
+    result.shots.push({ name, file: `${name}.png`, mean: stats && +stats.mean.toFixed(2), litShare: stats && +stats.lit.toFixed(4), verdict: black ? 'black' : 'drawn', loadMs });
+    console.log(`${name}: ${black ? 'BLACK' : 'drawn'}, mean ${stats?.mean.toFixed(1)}, lit ${((stats?.lit ?? 0) * 100).toFixed(1)}%, ${loadMs === null ? 'timed out' : `${loadMs} ms`}`);
+    await context.close();
+  }
+  await browser.close();
+  server.close();
+  result.ok = result.errors === 0 && result.shots.every(s => s.verdict === 'drawn');
+  fs.writeFileSync(path.join(out, 'console.log'), log.join('\n') + '\n');
+  fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
+  console.log(`${result.errors} page error(s). Saved ${path.relative(root, out)}/ (${result.ok ? 'ok' : 'FAILED'})`);
+  process.exitCode = result.ok ? 0 : 1;
+}
+main().catch(e => { console.error(e.message); process.exitCode = 1; });

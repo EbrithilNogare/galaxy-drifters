@@ -70,6 +70,7 @@ Each fact has one home. Link to it, never copy it.
 | `tools/check.js`, `tools/balance.js` | All automatic checks (GitHub runs them too); plays the whole year in numbers |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
+| `tools/unity.js`, `tools/play.js` | Unity command line on the PC (compile, test, build); plays the web build in headless Chromium and checks it draws (not black) |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
 | `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
 | `server/` | Login and save server: Cloudflare Worker, D1 migrations, settings. Planned in `docs/architecture.md`, empty until M6 |
