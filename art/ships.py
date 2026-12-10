@@ -5,7 +5,6 @@ import math
 from kit import B, mirror_x, chamfer_rect
 
 SHIPS = {s['id']: s for s in [
-    dict(id='micro', role='Starter', floors=1, w=2, h=3, engines=1, outer=1),
     dict(id='mili', role='All-round', floors=1, w=3, h=3, engines=1, outer=2),
     dict(id='mids', role='Speed', floors=2, w=2, h=5, engines=4, outer=4),
     dict(id='midt', role='Transporter', floors=2, w=3, h=6, engines=2, outer=4),
@@ -34,57 +33,6 @@ def canopy(b, right, z, h=.14, frame='metal_dark'):
     # glint strip
     ys = [p[1] for p in right]
     b.box(-.08, max(ys) - (max(ys) - min(ys)) * .35, z + .05 + h - .005, .06, (max(ys) - min(ys)) * .3, .02, 'metal_light')
-
-# ---------------------------------------------------------------- Micro: tug with grabber arms
-def claw(b, x, y, z, reach=1.0, s=1.0):
-    """Grabber on an arm, pointing forward (+Y), centred on x."""
-    b.cyl((x, y, z), (x, y + .5 * s, z), .2 * s, .2 * s, 8, 'metal_dark', cap1='metal_mid')
-    b.cyl((x, y + .5 * s, z), (x, y + .75 * s, z), .12 * s, .12 * s, 8, 'metal')
-    b.box(x, y + .9 * s, z - .17 * s, .62 * s, .32 * s, .34 * s, 'metal', bevel=.04 * s, chamfer=.06 * s)
-    for side in (-1, 1):
-        fx = x + side * .22 * s
-        b.prism([(fx - .07 * s, y + .95 * s), (fx + .07 * s, y + .95 * s), (fx + .06 * s, y + (.95 + reach * .6) * s), (fx - .06 * s, y + (.95 + reach * .6) * s)], z - .1 * s, z + .1 * s, 'metal', bevel=.025 * s)
-        tip = y + (.95 + reach * .6) * s
-        b.prism([(fx - .06 * s, tip - .02), (fx + .06 * s, tip - .02), (fx - side * .02 * s, tip + .22 * s), (fx - side * .16 * s, tip + .2 * s)], z - .09 * s, z + .09 * s, 'metal_light')
-        b.cyl((fx, y + .95 * s, z), (fx, y + .95 * s, z + .14 * s), .06 * s, .06 * s, 6, 'metal_dark')
-    b.cyl((x - .2 * s, y + .4 * s, z + .2 * s), (x - .2 * s, y + .95 * s, z + .1 * s), .04 * s, .04 * s, 5, 'metal_light')
-
-def micro(b, sh):
-    top = .78
-    hull(b, [(0, 2.5), (.7, 2.45), (1.08, 2.2), (1.3, 1.75), (1.32, -2.2), (1.15, -2.65), (.6, -2.82), (0, -2.85)], 0, top)
-    # red hood over the front, glass in it
-    hood = mirror_x([(0, 2.52), (.72, 2.47), (1.1, 2.22), (1.24, 1.8), (1.2, .95), (0, .9)])
-    b.stack(hood, [(top - .1, top + .12, 0, 0, 'paint_accent'), (top + .12, top + .22, 0, .1, 'paint_accent')])
-    canopy(b, [(0, 2.25), (.62, 2.2), (.85, 1.95), (.88, 1.55), (.7, 1.3), (0, 1.28)], top + .2)
-    b.box(0, 1.0, top + .12, 1.9, .14, .08, 'paint_accent_dark')
-
-    def side():
-        # side pod with accent band and vents, arm with claw in front of it
-        b.tank(1.8, -2.45, .55, .45, .44, 'paint_main', bands=(.3, .34), band='paint_accent', ends='metal')
-        b.vents(1.8, -1.55, .87, .42, .7, 4)
-        b.box(1.8, -.1, .55, .16, .4, .38, 'metal_dark', bevel=.03)
-        b.lamp(1.8, -2.35, .86, 'lamp_r', .07)
-        claw(b, 1.8, .3, .45, reach=1.1, s=1.35)
-        b.box(1.65, -.35, top + .02, .55, .42, .1, 'metal_dark', bevel=.03)
-        b.cyl((1.4, -.35, top + .07), (1.95, -.35, top + .07), .07, .07, 6, 'metal')
-        # struts to the hull
-        b.box(1.5, -1.9, .3, .5, .36, .32, 'metal_dark', bevel=.04)
-        b.box(1.5, -.6, .3, .5, .36, .32, 'metal_dark', bevel=.04)
-        # nose thruster
-        b.cyl((1.25, 2.05, .4), (1.45, 2.05, .4), .08, .1, 6, 'metal_dark', cap1='metal_black')
-    b.sym(side)
-
-    # crossbar with the gun in the middle
-    b.box(0, -.35, top - .02, 1.5, .55, .12, 'metal_dark', bevel=.04, chamfer=.06)
-    b.socket(0, -.35, top + .1, .28)
-    b.plates(-1.05, -2.05, 1.05, -.75, top - .02, 2, 2, 'paint_main', h=.05)
-    b.plates(-1.05, .05, 1.05, .8, top - .02, 2, 1, 'paint_main', h=.05)
-    b.hazard(0, -2.35, top - .02, 1.3, .3, 6)
-    # engine block
-    b.box(0, -2.75, .1, 1.05, .6, .55, 'metal_dark', bevel=.06)
-    b.vents(0, -2.75, .65, .7, .4, 3, axis='y')
-    b.engine(0, -3.05, .38, .38, .55)
-    b.box(0, -.2, -.06, .9, 3.8, .08, 'metal_dark', bevel=.02)
 
 # ---------------------------------------------------------------- Mili: gunboat with twin gun pods
 def gun_pod(b, x, y0, y1, z, r):
@@ -503,12 +451,11 @@ def maxt(b, sh):
     b.sym(side)
     b.box(0, .4, -.06, 4.0, 12.0, .08, 'metal_dark', bevel=.02)
 
-DESIGNS = {'micro': micro, 'mili': mili, 'mids': mids, 'midt': midt, 'bigs': bigs, 'bigt': bigt, 'max': max_, 'maxs': maxs, 'maxf': maxf, 'maxt': maxt}
+DESIGNS = {'mili': mili, 'mids': mids, 'midt': midt, 'bigs': bigs, 'bigt': bigt, 'max': max_, 'maxs': maxs, 'maxf': maxf, 'maxt': maxt}
 
 # ---------------------------------------------------------------- inside views
 # The hull outline the tub follows (must hold the grid and the engine row) and the wall height.
 INSIDE = {
-    'micro': ([(0, 2.5), (.7, 2.45), (1.08, 2.2), (1.3, 1.75), (1.32, -2.2), (1.15, -2.65), (.6, -2.82), (0, -2.85)], .78),
     'mili': ([(0, 3.25), (.45, 3.1), (1.0, 2.45), (1.62, 1.6), (1.8, .8), (1.8, -2.3), (1.55, -2.85), (.8, -3.02), (0, -3.02)], .85),
     'mids': ([(0, 5.0), (.25, 4.6), (.62, 3.6), (1.32, 2.75), (1.32, 1.6), (1.32, -3.0), (1.1, -3.55), (.5, -3.72), (0, -3.72)], .8),
     'midt': ([(0, 4.75), (.9, 4.72), (1.55, 4.35), (1.85, 3.7), (2.02, 2.7), (2.02, -3.9), (1.75, -4.3), (0, -4.35)], .85),

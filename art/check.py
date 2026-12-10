@@ -5,6 +5,7 @@
 import sys, os, math, json
 import bpy
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view as w2c
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, fleet, shipkit
 
@@ -45,7 +46,7 @@ cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.ob
 meta = {}
 
 def tree(o): return [o] + [c for c in o.children_recursive]
-def shot(name, show, d, zoom, look=None):
+def shot(name, show, d, zoom, look=None, fit=False):          # fit: ignore zoom, back the camera off until the whole shown bounding box is in the frame
     if only and name not in only: return
     vis = {x for o in show for x in tree(o)}
     for o in sc.objects:
@@ -54,11 +55,18 @@ def shot(name, show, d, zoom, look=None):
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     ctr = (lo + hi) / 2 if look is None else Vector(look); rad = (hi - lo).length / 2
     d = Vector(d).normalized(); cam.data.lens = 50
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     cam.location = ctr + d * (rad * 3.1 * zoom if zoom > 0 else -zoom)       # zoom < 0: a distance in cells
-    cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    if fit:
+        corners = [o.matrix_world @ Vector(c) for o in show for c in o.bound_box]
+        dist = rad
+        while dist < rad * 12:
+            cam.location = ctr + d * dist; bpy.context.view_layer.update()
+            uv = [w2c(sc, cam, p) for p in corners]
+            if all(.05 < v.x < .95 and .05 < v.y < .95 for v in uv): break
+            dist *= 1.03
     sc.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
     if name == 'top':                      # where 100 m lies on the picture, for the scale bar
-        from bpy_extras.object_utils import world_to_camera_view as w2c
         pw = 2 * max(x for q in S.p['parts'] if 'pts' in q for x, _ in q['pts']) * S.m
         bar = 100 if pw >= 60 else 25                       # metres: a bar as wide as the ship, not wider than the picture
         half = bar / 2 / S.m; y = S.end - .4; meta['bar_m'] = bar
@@ -98,9 +106,7 @@ if what in ('inside', 'all'):
     edge = Vector((-(S.gw / 2 + .4), -1.0, 0))
     for f, objs in enumerate(floors):
         o = objs[0].location + Vector((0, 0, f * S.F))
-        pts = [p for q in S.p['parts'] if 'pts' in q for p in q['pts']]
-        ratio = (max(y for _, y in pts) - min(y for _, y in pts)) / (2 * max(x for x, _ in pts))          # length / width
-        shot('deck%d' % (f + 1), objs, (0, -.42, .91), .8 * max(1, ratio / 1.3))      # a long narrow ship needs the picture wider
+        shot('deck%d' % (f + 1), objs, (0, -.42, .91), 0, fit=True)
         shot('deck%d_front' % (f + 1), objs, (.25, -.7, .75), .26, o + front)
         pw, pl = max(x for x, _ in pod) - min(x for x, _ in pod), max(y for _, y in pod) - min(y for _, y in pod)
         shot('deck%d_pod' % (f + 1), objs, (-.35, -.65, .75), .24 if pw > 1.5 else -1.6 * pl, o + pc)       # a narrow pod: stand back by its length

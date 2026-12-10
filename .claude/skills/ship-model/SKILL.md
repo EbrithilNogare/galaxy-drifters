@@ -6,7 +6,7 @@ description: Build, change or check a 3D ship model by the ship model recipe (Bl
 # Build a ship model
 
 The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
-Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`).
+Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`), the Micro (`micro`).
 
 ## Files
 | File | What |
