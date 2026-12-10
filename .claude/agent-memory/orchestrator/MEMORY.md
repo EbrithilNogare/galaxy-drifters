@@ -12,6 +12,8 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-10 — A release build-web deploys to Pages: auto mode refuses it, so ask the user; a dev run (artifact only) is fine.
 - 2026-12-10 — ProjectSetup.Run rewrites Boot.unity with new random ids: revert that churn, commit only the settings it meant to change.
 
+- 2026-12-10 — Never poll gh in a loop without a pause: an `until` loop with no sleep spent the GitHub API limit in minutes (403 for an hour). Find the run id once after a short wait (Monitor with sleep 10), then `gh run watch`.
+
 ## Run log (date · task · agents/model/effort · agent tokens · review rounds · CI · what went wrong)
 - 2026-12-09 · unity-spike-build · none (before the team) · 0 · Unity check red 2× (image version 3, Unity rewrote files) · fixed in 3 pushes
 - 2026-12-09 · ai-team · guard sonnet/low PASS, reviewer opus/high FIX (8 must-fix), guard again · 27k + 65k + 33k · 1 round · Check green · guardrails too weak, loop left dirty trees
