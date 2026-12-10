@@ -25,3 +25,4 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-10 · repo-move · coder sonnet/high, committed at the user's request, then reviewer sonnet/high FIX (2 small) · 204k+61k · 0 rounds · green · merged the other session's branch; the new dependency check caught its unlisted action
 - 2026-12-10 · web-loader · coder sonnet/high, guard PASS ×2, reviewer opus/high FIX (error path, PWA docs) · 130k+30k+55k · 1 round · green · –2.6 s to first frame
 - 2026-12-10 · debug-models · coder sonnet/high, guard FAIL (copied 7.27) →, reviewer opus/high FIX (not really removable) · 263k+22k+82k · 1 round · pending · cells shown as metres: I caught it in the picture, not a test
+- 2026-12-10 · build-fast · coder sonnet/high, guard PASS ×2, reviewer opus/high FIX (WebGL-only editor API would break unity-check and phone builds) · 190k+22k+61k · 1 round · pending · platform APIs in Editor code need #if: card build-followups has the check idea
