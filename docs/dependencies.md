@@ -33,6 +33,7 @@ Code is a liability: before adding one, look for a way without it.
 | Playwright (`playwright`) | 1.65.2 (root `package.json`) | Plays the web build in headless Chromium (`tools/play.js`) |
 | GameCI `game-ci/unity-test-runner`, `game-ci/unity-builder` | v4.3.2, v5.0.1, by hash. Builder: `containerRegistryImageVersion: 4`. Test runner: `customImage: unityci/editor:ubuntu-6000.7.0f1-base-4` | Unity on GitHub's machines (`docs/operations.md`). Version 4 is the only one with `6000.7.0f1` images; the default il2cpp test image makes Unity add Linux toolchain packages to the manifest, so the base image is used |
 | `actions/checkout`, `actions/setup-node`, `actions/cache`, `actions/upload-artifact`, `actions/download-artifact`, `actions/upload-pages-artifact`, `actions/deploy-pages` | by hash, tags in the workflows | Check out, node, cache `game/Library`, pass build files, publish to GitHub Pages |
+| `jlumbroso/free-disk-space` | v1.3.1, by hash | Frees disk on the runner before the Android build (the Android image is the largest) |
 | GitHub CLI (`gh`) | pre-installed in cloud sessions | Starts and watches runs, downloads artifacts |
 | Dependabot alerts | on, security only | Warns of known holes; no update pull requests |
 
