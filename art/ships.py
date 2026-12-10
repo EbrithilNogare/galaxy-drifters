@@ -5,7 +5,6 @@ import math
 from kit import B, mirror_x, chamfer_rect
 
 SHIPS = {s['id']: s for s in [
-    dict(id='mili', role='All-round', floors=1, w=3, h=3, engines=1, outer=2),
     dict(id='mids', role='Speed', floors=2, w=2, h=5, engines=4, outer=4),
     dict(id='midt', role='Transporter', floors=2, w=3, h=6, engines=2, outer=4),
     dict(id='bigs', role='Speed', floors=2, w=3, h=7, engines=6, outer=6),
@@ -33,49 +32,6 @@ def canopy(b, right, z, h=.14, frame='metal_dark'):
     # glint strip
     ys = [p[1] for p in right]
     b.box(-.08, max(ys) - (max(ys) - min(ys)) * .35, z + .05 + h - .005, .06, (max(ys) - min(ys)) * .3, .02, 'metal_light')
-
-# ---------------------------------------------------------------- Mili: gunboat with twin gun pods
-def gun_pod(b, x, y0, y1, z, r):
-    """Armoured pod: pointed armoured nose ring, painted body, gun socket on top, small thruster behind."""
-    L = y1 - y0
-    b.lathe((x, y0, z), (x, y1, z),
-            [(0, r * .55), (.04, r * .85), (.08, r), (.62, r), (.62, r * 1.06), (.7, r * 1.06), (.7, r), (.86, r * .9), (.96, r * .55), (1, r * .2)],
-            12, ['metal_dark', 'metal_dark', 'paint_main', 'paint_accent', 'paint_accent', 'paint_accent', 'paint_main', 'metal', 'metal'], cap0='metal_black')
-    b.box(x, y0 + L * .42, z + r * .82, r * 1.2, L * .4, .12, 'paint_main_dark', bevel=.04, chamfer=.08)
-    b.socket(x, y0 + L * .42, z + r * .82 + .12, .3)
-    b.vents(x, y0 + L * .14, z + r * .9, r * .9, L * .12, 3)
-    b.engine(x, y0 + .02, z, r * .42, .3)
-
-def mili(b, sh):
-    top = .85
-    hull(b, [(0, 3.25), (.45, 3.1), (1.0, 2.45), (1.62, 1.6), (1.8, .8), (1.8, -2.3), (1.55, -2.85), (.8, -3.02), (0, -3.02)], 0, top)
-    nose = mirror_x([(0, 3.27), (.47, 3.12), (1.0, 2.47), (1.2, 2.2), (0, 2.2)])
-    b.stack(nose, [(top - .1, top + .04, 0, 0, 'paint_accent'), (top + .04, top + .2, 0, .32, 'paint_accent')])
-    canopy(b, [(0, 2.05), (.4, 1.95), (.62, 1.55), (.62, .95), (.4, .75), (0, .72)], top - .02)
-
-    def side():
-        gun_pod(b, 2.85, -2.45, 2.15, .5, .56)
-        # strut with pipes
-        b.prism([(1.7, -1.3), (2.4, -1.6), (2.4, .7), (1.7, .5)], .25, .62, 'metal_dark', bevel=.05)
-        b.pipe([(1.75, -.9, .72), (2.35, -.9, .72)], .07)
-        b.pipe([(1.75, .1, .72), (2.35, .1, .72)], .07)
-        # deck side panels
-        b.vents(1.1, -1.15, top - .02, .5, 1.1, 5)
-        b.lamp(1.55, -2.55, top - .03, 'lamp_y', .07)
-        b.box(1.62, 1.4, .45, .12, .3, .1, 'lamp_r')
-    b.sym(side)
-
-    # metal crossbar over the deck, plates, hazard, engine
-    b.cyl((-2.35, -.35, top + .12), (2.35, -.35, top + .12), .14, .14, 8, 'metal')
-    for x in (-1.2, 1.2):
-        b.box(x, -.35, top - .02, .3, .4, .16, 'metal_dark', bevel=.03)
-    b.plates(-.65, -2.3, .65, -.65, top - .02, 2, 2, 'paint_main', h=.05)
-    b.box(0, .15, top - .02, .9, .7, .08, 'metal_mid', bevel=.03, chamfer=.08)
-    b.vents(0, .15, top + .06, .6, .45, 3)
-    b.hazard(0, -2.6, top - .02, 1.2, .26, 6)
-    b.box(0, -2.85, .1, 1.2, .55, .6, 'metal_dark', bevel=.06)
-    b.engine(0, -3.1, .42, .45, .6)
-    b.box(0, -.2, -.06, 1.4, 4.4, .08, 'metal_dark', bevel=.02)
 
 # ---------------------------------------------------------------- Mid Speed: racer between two engine booms
 def mids(b, sh):
@@ -451,12 +407,11 @@ def maxt(b, sh):
     b.sym(side)
     b.box(0, .4, -.06, 4.0, 12.0, .08, 'metal_dark', bevel=.02)
 
-DESIGNS = {'mili': mili, 'mids': mids, 'midt': midt, 'bigs': bigs, 'bigt': bigt, 'max': max_, 'maxs': maxs, 'maxf': maxf, 'maxt': maxt}
+DESIGNS = {'mids': mids, 'midt': midt, 'bigs': bigs, 'bigt': bigt, 'max': max_, 'maxs': maxs, 'maxf': maxf, 'maxt': maxt}
 
 # ---------------------------------------------------------------- inside views
 # The hull outline the tub follows (must hold the grid and the engine row) and the wall height.
 INSIDE = {
-    'mili': ([(0, 3.25), (.45, 3.1), (1.0, 2.45), (1.62, 1.6), (1.8, .8), (1.8, -2.3), (1.55, -2.85), (.8, -3.02), (0, -3.02)], .85),
     'mids': ([(0, 5.0), (.25, 4.6), (.62, 3.6), (1.32, 2.75), (1.32, 1.6), (1.32, -3.0), (1.1, -3.55), (.5, -3.72), (0, -3.72)], .8),
     'midt': ([(0, 4.75), (.9, 4.72), (1.55, 4.35), (1.85, 3.7), (2.02, 2.7), (2.02, -3.9), (1.75, -4.3), (0, -4.35)], .85),
     'bigs': ([(0, 7.3), (.2, 6.9), (.55, 5.3), (1.2, 4.4), (1.85, 3.75), (1.85, -4.5), (1.55, -4.95), (.6, -5.0), (0, -5.0)], .85),

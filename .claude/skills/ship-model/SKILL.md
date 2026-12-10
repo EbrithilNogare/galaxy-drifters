@@ -6,7 +6,7 @@ description: Build, change or check a 3D ship model by the ship model recipe (Bl
 # Build a ship model
 
 The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
-Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`), the Micro (`micro`).
+Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`), the Micro (`micro`), the Mili (`mili`).
 
 ## Files
 | File | What |
@@ -32,7 +32,7 @@ A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank
 1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
 2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
 3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`, `LAB`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
-4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../game/Assets/_Game/Art/Models`; a new `.glb` gets its `.meta` from `node tools/unity.js compile` (Unity closed). `export all` restamps every `.glb` (2 bytes of Blender version): restore the unrelated ones from git.
+4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../game/Assets/_Game/Art/Models`; a new `.glb` gets its `.meta` from `node tools/unity.js compile` (Unity closed). `export all` restamps every `.glb` (2 bytes of Blender version): restore the unrelated ones from git. A new model also needs the model viewer's catalog: `node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run`, keep `ModelCatalog.asset`, revert the id churn in `ModelViewer.unity`.
 5. `node tools/check.js` from the repo root, commit, push.
 
 ## Where things stand

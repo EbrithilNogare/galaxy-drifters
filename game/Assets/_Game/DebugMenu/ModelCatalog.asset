@@ -23,6 +23,10 @@ MonoBehaviour:
     path: Ships/micro.glb
     model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
   - group: Ships
+    name: Mili
+    path: Ships/mili.glb
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - group: Ships
     name: Nano
     path: Ships/nano.glb
     model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}

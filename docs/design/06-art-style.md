@@ -83,7 +83,7 @@ Blender builds every model from Python (the kit in `art/`); the AI models, rende
 PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 
 ## Ships
-- The Max Fighter, the Nano and the Micro are built by the recipe; the other classes still use the first models (`art/ships.py`) until they are rebuilt.
+- The Max Fighter, the Nano, the Micro and the Mili are built by the recipe; the other classes still use the first models (`art/ships.py`) until they are rebuilt.
 - The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`11-models.md`).
 
 ## Every other model
