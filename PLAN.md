@@ -76,7 +76,7 @@ out/                local output: dotnet build, play results (git-ignored)
 ## 4. Game architecture rules (✓ = a check enforces it)
 - **Sim assemblies**: `noEngineReferences: true` ✓; compiled by `dotnet`, one project per asmdef, outside `game/` ✓ (`tools/dotnet.js`, output in `out/dotnet/`, never inside `Assets`); netstandard2.1 and C# 9, the same as Unity ✓.
   - Banned in the Sim ✓ (check, `tools/check/sim.js`): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random), mutable statics (Unity's fast Play Mode skips domain reloads), reflection.
-  - Only `GD.Data` may use reflection: Newtonsoft through `com.unity.nuget.newtonsoft-json`, with the same version pinned in NuGet ✓, and a `link.xml` so IL2CPP keeps it. Records need an `IsExternalInit` shim in Unity.
+  - No reflection anywhere in the engine-free code ✓: GD.Data reads JSON with our own small parser (Newtonsoft was dropped for its 2.2 MB, decisions 2026-12-10). Records need an `IsExternalInit` shim in Unity.
 - **Assembly graph** ✓ (checked on the asmdef files):
   - `Features.X.Sim` uses only `Core.Sim` and `Data`.
   - `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
@@ -93,7 +93,7 @@ out/                local output: dotnet build, play results (git-ignored)
 - **Project settings**:
   - URP, linear colour, WebGL 2, IL2CPP everywhere, stripping High (`Data/link.xml` keeps what GD.Data needs); web IL2CPP OptimizeSize, release code optimization DiskSize (decisions 2026-12-10).
   - Input System only; splash screen off; fast Play Mode (no domain reload); text serialisation with visible `.meta` files (Unity's defaults).
-- **Packages**: start with URP, Input System, glTFast, Newtonsoft and Test Framework. Remove every template package nobody named. Each one has a line in `docs/dependencies.md` ✓.
+- **Packages**: start with URP, Input System, glTFast and Test Framework. Remove every template package nobody named. Each one has a line in `docs/dependencies.md` ✓.
 
 ## 5. Data
 - `data/*.json` is the only source. A topic moves from `gdd-data.js` when the game first needs it, starting in m1-fly with what flight needs. A topic is never in both places ✓.
@@ -174,7 +174,7 @@ The interpreter is written once, in C# (`DevTools/Scenarios`, no engine), and th
 
 ## 8. Nothing dead, nothing unknown (each a check in `tools/check/`)
 - Every top-level entry of the repository is in the `CLAUDE.md` Files table; an unknown one fails. Deeper structure has exactly one home, `docs/architecture.md`. No README in every folder; `art/README.md` and `game/CLAUDE.md` are the only folder guides.
-- Every direct dependency (npm, NuGet, Unity package, GitHub Action) is in `docs/dependencies.md` with one line on why; else fail. It also checks the one-version rule: the same Newtonsoft version in Unity and NuGet.
+- Every direct dependency (npm, NuGet, Unity package, GitHub Action) is in `docs/dependencies.md` with one line on why; else fail. It also checks the one-version rule: a package used both in Unity and as a NuGet has one version.
 - Every `npm run` script is named in `CLAUDE.md`; every workflow file starts with a comment saying why it exists and when it runs.
 - No `.meta` without its file and no file without a `.meta`; no `bin/` or `obj/` inside `game/`.
 - `TODO` only as `TODO(<board-task-id>)`, and the task must exist.

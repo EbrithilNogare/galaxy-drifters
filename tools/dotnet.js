@@ -9,11 +9,9 @@
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), game = path.join(root, 'game/Assets/_Game'), out = path.join(root, 'out/dotnet');
 
-/* NuGet pins (docs/dependencies.md). Newtonsoft is the version inside the Unity package com.unity.nuget.newtonsoft-json
-   UNITY_NEWTONSOFT (one-version rule; tools/check/dependencies.js compares it with game/Packages/manifest.json). */
-const NUGET = { 'Newtonsoft.Json': '13.0.2', NUnit: '4.6.1', NUnit3TestAdapter: '6.4.0', 'Microsoft.NET.Test.Sdk': '18.13.0' };
-const UNITY_NEWTONSOFT = '3.2.2';
-const PRECOMPILED = { 'Newtonsoft.Json.dll': 'Newtonsoft.Json' };   // Unity precompiled reference → NuGet package
+/* NuGet pins (docs/dependencies.md): only the test tools. The Sim needs no package, so an engine-free asmdef may not list precompiled
+   references (tools/check/sim.js checks it; here it stops the build). */
+const NUGET = { NUnit: '4.6.1', NUnit3TestAdapter: '6.4.0', 'Microsoft.NET.Test.Sdk': '18.13.0' };
 const TESTS = 'GD.Tests';
 
 /* Every folder under dir, depth first, skipping what Unity skips ("~" and "." folders) unless asked to enter them. */
@@ -28,7 +26,7 @@ function walk(dir, visit, enterHidden = false) {
 const csIn = dir => fs.readdirSync(dir).filter(f => f.endsWith('.cs')).map(f => path.join(dir, f));
 const asmdefIn = dir => fs.readdirSync(dir).find(f => f.endsWith('.asmdef'));
 
-/* The engine-free assemblies: { name, dir, refs, packages, files }. */
+/* The engine-free assemblies: { name, dir, refs, files }. */
 function assemblies() {
   const all = [];
   walk(game, dir => {
@@ -38,8 +36,8 @@ function assemblies() {
     if (def.noEngineReferences !== true) return;
     const files = csIn(dir);
     walk(dir, sub => { if (asmdefIn(sub)) return false; files.push(...csIn(sub)); });
-    const packages = (def.precompiledReferences || []).map(dll => PRECOMPILED[dll] || fail(`${file}: precompiled reference ${dll} has no NuGet twin in tools/dotnet.js`));
-    all.push({ name: def.name, dir, refs: def.references || [], packages, files });
+    if ((def.precompiledReferences || []).length) fail(`${file}: an engine-free asmdef may not use precompiled references (${def.precompiledReferences}): the Sim needs no package`);
+    all.push({ name: def.name, dir, refs: def.references || [], files });
   });
   const names = new Set(all.map(a => a.name));
   for (const a of all) for (const r of a.refs) if (!names.has(r)) fail(`${a.name} uses ${r}, which is not engine-free: the Sim cannot use Unity code (docs/architecture.md)`);
@@ -80,13 +78,13 @@ function generate() {
     write(path.join(dir, a.name + '.csproj'), project(dir,
       { ...common, TargetFramework: 'netstandard2.1', LangVersion: '9.0', AssemblyName: a.name, TreatWarningsAsErrors: 'true', EnforceCodeStyleInBuild: 'true' },
       [items('Compile', a.files.map(f => `Include="${rel(dir, f)}"`)), items('GlobalAnalyzerConfigFiles', ['Include="../sim.globalconfig"']),
-        items('ProjectReference', a.refs.map(r => `Include="../${r}/${r}.csproj"`)), items('PackageReference', a.packages.map(pkg))].filter(Boolean)));
+        items('ProjectReference', a.refs.map(r => `Include="../${r}/${r}.csproj"`))].filter(Boolean)));
   }
   const dir = path.join(out, TESTS);
   write(path.join(dir, TESTS + '.csproj'), project(dir,
     { ...common, TargetFramework: 'net10.0', AssemblyName: TESTS, IsPackable: 'false', IsTestProject: 'true' },
     [items('Compile', testFiles().map(f => `Include="${rel(dir, f)}"`)), items('ProjectReference', list.map(a => `Include="../${a.name}/${a.name}.csproj"`)),
-      items('PackageReference', ['NUnit', 'NUnit3TestAdapter', 'Microsoft.NET.Test.Sdk', ...new Set(list.flatMap(a => a.packages))].map(pkg))].filter(Boolean)));
+      items('PackageReference', ['NUnit', 'NUnit3TestAdapter', 'Microsoft.NET.Test.Sdk'].map(pkg))].filter(Boolean)));
   return path.join(dir, TESTS + '.csproj');
 }
 
@@ -103,7 +101,7 @@ function main() {
   process.exitCode = run.status ?? 1;
 }
 
-module.exports = { NUGET, UNITY_NEWTONSOFT, available };
+module.exports = { NUGET, available };
 if (require.main === module) {
   try { main(); } catch (e) { console.error('tools/dotnet.js: ' + e.message); process.exitCode = 1; }
 }

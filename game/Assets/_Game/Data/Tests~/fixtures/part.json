@@ -1,4 +1,4 @@
 [
-  { "id": "plate", "price": 40, "needs": ["iron"] },
+  { "id": "plate", "price": 40, "needs": ["iron"], "slots": [{ "name": "bolt", "count": 4 }] },
   { "id": "wire", "price": 15, "needs": ["copper", "iron"] }
 ]

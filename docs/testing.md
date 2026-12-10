@@ -13,7 +13,7 @@ The code split that makes this possible: `docs/architecture.md`.
 ## `node tools/check.js` (any session, GitHub runs it too)
 One entry, one file per topic in `tools/check/`: `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
 `security` (the agents' hooks, the security guard, the pre-commit hook is on), `workflows` (purpose comment, actions pinned by hash), `layout` (every top-level entry in `CLAUDE.md`,
-`npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id), `dependencies` (every one in `docs/dependencies.md`, one Newtonsoft version)
+`npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id), `dependencies` (every one in `docs/dependencies.md`, the one-version rule)
 and `sim` (engine-free asmdefs, the Sim's bans, C# files at most 300 lines, then `node tools/dotnet.js test`; without the .NET SDK it says so and skips the tests, except on GitHub). It must pass before anything is called done.
 
 ## The Sim's tests (`node tools/dotnet.js test`, any session)
@@ -42,7 +42,7 @@ The check that a build starts and draws something. Needs `playwright` (`npm ci`;
 - `--build <run-id>`: serves the web artifact of a GitHub run (cached in `out/build/run-<id>/`).
 - **Output** in `out/play/spike/<gpu|swiftshader>[-run-<id>]/`: `phone.png` (844×390 at 3×, touch), `desktop.png` (1920×1080), `console.log`, `result.json`. Exit 1 on a black shot or a page error.
 - **Waits** for `window.gd.ready` and 10 frames when the build has the TestBridge (dev), then saves `<shot>-state.json` (`gd.state()`, also printed) and `<shot>-log.json`; a release build has none, so it waits until the picture is calm.
-  Either way the game must log `data_ok` (the data loaded, and a record topic came back whole under IL2CPP: `App/Sim/DataProbe`), or the run fails.
+  Either way the game must log `data_ok` (the bundle was read and every topic checked: `App/View/GameData`), or the run fails.
 - **Black** means under 1% of the canvas has a pixel brighter than 40 of 255. The tool waits until our page loader (`#loader`) is gone and the picture has stopped changing, so the loader is not taken for the game.
 - **Always open the PNGs** (Read tool): a green run proves little. Dev builds have no MSAA; anti-aliasing has been reported to give black screenshots in headless Chromium.
 

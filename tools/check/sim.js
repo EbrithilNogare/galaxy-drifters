@@ -1,6 +1,6 @@
 /* Check topic: the Sim (docs/architecture.md → Sim and View, Assemblies). Engine-free folders have asmdefs with
    "noEngineReferences": true, and their code avoids what breaks determinism or fast Play Mode: threads and tasks, file IO,
-   the clock, unseeded random, mutable statics, reflection (only GD.Data may reflect: Newtonsoft). Every C# file has at most
+   the clock, unseeded random, mutable statics, reflection (nobody: the JSON tree and hand-written readers need none). Every C# file has at most
    300 lines. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const { root, bad, read, lines, files, short } = require('./ctx');
@@ -17,11 +17,15 @@ const BANS = [
   [/\bstatic\s+(readonly\s+)?event\b/, 'a static event (its listeners outlive the run)'],
   [/\bstatic\s+\([^)]*\)\s+\w+\s*(=(?![>=])|;|\{\s*(get|set))/, 'a mutable static tuple'],
 ];
-const REFLECTION = [/\bSystem\.Reflection\b|\bActivator\b|\btypeof\s*\(|\.GetType\s*\(|\bType\.GetType\b|\bAssembly\.|\bdynamic\b|\bJsonConvert\b|\bJsonSerializer\b|\.ToObject\s*<|\.FromObject\s*\(/, 'reflection (only GD.Data may use it)'];
+const REFLECTION = [/\bSystem\.Reflection\b|\bActivator\b|\btypeof\s*\(|\.GetType\s*\(|\bType\.GetType\b|\bAssembly\.|\bdynamic\b|\bJsonConvert\b|\bJsonSerializer\b|\.ToObject\s*<|\.FromObject\s*\(/, 'reflection'];
+
+/* The problem of one engine-free asmdef, or null: no engine, and no precompiled references (the Sim needs no package). */
+const asmdefProblem = def => def.noEngineReferences !== true ? 'an engine-free folder needs "noEngineReferences": true'
+  : (def.precompiledReferences || []).length ? 'an engine-free asmdef may not use precompiled references (the Sim needs no package)' : null;
 
 /* The problems of one engine-free C# file: comments and strings are not code. */
-function bans(text, reflectionAllowed) {
-  const found = [], rules = reflectionAllowed ? BANS : [...BANS, REFLECTION];
+function bans(text) {
+  const found = [], rules = [...BANS, REFLECTION];
   text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n').forEach((line, i) => {
     const code = line.replace(/@?"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'/g, '""').replace(/\/\/.*$/, '');
     for (const [re, what] of rules) if (re.test(code)) found.push(`${i + 1}: ${what}`);
@@ -29,7 +33,7 @@ function bans(text, reflectionAllowed) {
   return found;
 }
 
-const CASES = { // line → must it be banned? (in the Sim, where reflection is banned too)
+const CASES = { // line → must it be banned? (reflection is banned in every engine-free folder)
   'using System.Threading.Tasks;': 1, 'await Task.Delay(1);': 1, 'new Thread(Run).Start();': 1, 'lock (gate) { }': 1,
   'var t = File.ReadAllText(p);': 1, 'using System.IO;': 1, 'var now = DateTime.Now;': 1, 'var t = DateTime.UtcNow;': 1, 'var w = Stopwatch.StartNew();': 1,
   'var r = new Random(3);': 1, 'var r = new System.Random();': 1, 'float f = UnityEngine.Random.value;': 1, 'var g = Guid.NewGuid();': 1,
@@ -43,15 +47,17 @@ const CASES = { // line → must it be banned? (in the Sim, where reflection is 
 };
 
 module.exports = () => {
+  for (const [def, wrong] of [[{ noEngineReferences: true }, 0], [{ noEngineReferences: true, precompiledReferences: [] }, 0], [{ noEngineReferences: true, precompiledReferences: ['Some.dll'] }, 1], [{}, 1]])
+    if (!!asmdefProblem(def) !== !!wrong) bad.push(`tools/check/sim.js: asmdef ${JSON.stringify(def)} should be ${wrong ? 'refused' : 'allowed'}`);
   for (const [line, banned] of Object.entries(CASES))
-    if (!!bans(line, false).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
+    if (!!bans(line).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
 
   for (const f of files(GAME, /\.(cs|asmdef)$/)) {
     const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
     if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);
     if (hidden || !ENGINE_FREE.test(where)) continue;
-    if (f.endsWith('.asmdef')) { if (JSON.parse(read(f)).noEngineReferences !== true) bad.push(`${short(f)}: an engine-free folder needs "noEngineReferences": true`); continue; }
-    for (const p of bans(read(f), where.startsWith('Data/'))) bad.push(`${short(f)}:${p.replace(": ", ": uses ")}, which the Sim bans (docs/architecture.md)`);
+    if (f.endsWith('.asmdef')) { const p = asmdefProblem(JSON.parse(read(f))); if (p) bad.push(`${short(f)}: ${p}`); continue; }
+    for (const p of bans(read(f))) bad.push(`${short(f)}:${p.replace(": ", ": uses ")}, which the Sim bans (docs/architecture.md)`);
   }
   for (const dir of ['Core/Sim', 'Data']) if (fs.existsSync(path.join(GAME, dir)) && !files(path.join(GAME, dir), /\.asmdef$/).length) bad.push(`game/Assets/_Game/${dir} has no .asmdef`);
 

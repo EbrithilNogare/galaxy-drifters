@@ -293,3 +293,5 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-10 — The model viewer keeps every model in public builds, the Hush and aliens included: everyone playing before the store release is a tester. — User.
 - 2026-12-10 — Newtonsoft is replaced by our own small JSON reader and writer (data and saves): the package cost +2.2 MB (+23%) of the web download, measured in unity-shell. Replaces the 2026-12-10 line that kept Newtonsoft unless too big. — AI, by the user's speed goal.
 - 2026-12-10 — Refines the line above: first measure Newtonsoft without its own link.xml and converters (most of the 2.2 MB may be System.Xml/System.Data); keep it only if under 0.5 MB remains and the user agrees, else our own reader. — AI, after review.
+- 2026-12-10 — Iron's ore rocks use look V18 Cubic (the first ore of the vertical slice; the other ores pick later). — User.
+- 2026-12-10 — Each finished task is deployed: after its commit, a release build-web puts it on GitHub Pages. — User ("do task, commit, deploy, do another task, repeat").

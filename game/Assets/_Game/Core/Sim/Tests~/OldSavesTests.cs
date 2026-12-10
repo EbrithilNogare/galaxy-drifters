@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using GD.Core.Sim;
-using Newtonsoft.Json.Linq;
+using GD.Data;
 using NUnit.Framework;
 
 namespace GD.Core.Sim.Tests
@@ -32,7 +32,7 @@ namespace GD.Core.Sim.Tests
             var sim = new Simulation(0, new Motion());
             Save.Read(json, sim);
             sim.Step(30);   // and plays on
-            if (JObject.Parse(json).Value<int>("version") == Save.Upgrades.Current)
+            if (Json.Parse(json).Need("version").AsInt() == Save.Upgrades.Current)
             {
                 var again = new Simulation(0, new Motion());
                 Save.Read(json, again);

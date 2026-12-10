@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace GD.Data
 {
@@ -39,14 +38,6 @@ namespace GD.Data
 
         static DataSet Read(IReadOnlyDictionary<string, string> files, IReadOnlyList<Topic> known, List<string> problems)
         {
-            var settings = new JsonSerializerSettings
-            {
-                MissingMemberHandling = MissingMemberHandling.Error,   // a misspelt field is an error, not silently ignored
-                TypeNameHandling = TypeNameHandling.None,
-                MetadataPropertyHandling = MetadataPropertyHandling.Ignore,
-                DateParseHandling = DateParseHandling.None,
-                CheckAdditionalContent = true,
-            };
             var names = new HashSet<string>();
             foreach (var t in known) names.Add(t.Name);
             foreach (var name in files.Keys)
@@ -56,7 +47,7 @@ namespace GD.Data
             foreach (var topic in known)
             {
                 if (!files.TryGetValue(topic.Name, out var json)) { problems.Add($"{topic.Name}.json is missing"); continue; }
-                try { topics[topic.Name] = topic.Parse(json, settings); }
+                try { topics[topic.Name] = topic.Parse(Json.Parse(json)); }
                 catch (JsonException e) { problems.Add($"{topic.Name}.json: {e.Message}"); continue; }
                 CheckIds(topic.Name, topics[topic.Name], problems);
             }
@@ -68,13 +59,9 @@ namespace GD.Data
 
         static void CheckLinks(string from, IEntry entry, ILinks links, Dictionary<string, IReadOnlyList<IEntry>> topics, List<string> problems)
         {
-            try
-            {
-                foreach (var (topic, id) in links.Links())
-                    if (!topics.TryGetValue(topic, out var list) || !HasId(list, id))
-                        problems.Add($"{from}.json: {entry.Id} points to {topic} \"{id}\", which does not exist");
-            }
-            catch (Exception e) when (e is NullReferenceException || e is ArgumentNullException) { problems.Add($"{from}.json: {entry.Id} lacks a field its links need"); }
+            foreach (var (topic, id) in links.Links())
+                if (!topics.TryGetValue(topic, out var list) || !HasId(list, id))
+                    problems.Add($"{from}.json: {entry.Id} points to {topic} \"{id}\", which does not exist");
         }
 
         static void CheckIds(string topic, IReadOnlyList<IEntry> entries, List<string> problems)

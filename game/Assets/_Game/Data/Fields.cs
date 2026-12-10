@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+
+namespace GD.Data
+{
+    /// <summary>One entry of a data file, read field by field by the topic's own function (no reflection). A field read twice is fine;
+    /// an optional one is asked for with <see cref="Has"/> first. When the function returns, a field it never read is an error, so a
+    /// misspelt field is never silently ignored. Every mismatch is a <see cref="JsonException"/> that names the entry and the field.</summary>
+    public sealed class Fields
+    {
+        readonly Json entry;
+        readonly HashSet<string> read = new HashSet<string>();
+
+        Fields(Json entry)
+        {
+            entry.Expect(JsonKind.Object);
+            this.entry = entry;
+        }
+
+        /// <summary>Reads an object into a record with <paramref name="map"/>, then checks that every field of it was read.</summary>
+        internal static T Map<T>(Json json, Func<Fields, T> map)
+        {
+            var fields = new Fields(json);
+            var record = map(fields);
+            foreach (var key in json.Keys)
+                if (!fields.read.Contains(key)) throw new JsonException($"{json.Where}: unknown field \"{key}\" (misspelt?)");
+            return record;
+        }
+
+        public bool Has(string name) => entry.Has(name);
+
+        public string String(string name) => Take(name).AsString();
+        public int Int(string name) => Take(name).AsInt();
+        public float Float(string name) => Take(name).AsFloat();
+
+        /// <summary>An array of strings.</summary>
+        public string[] Strings(string name)
+        {
+            var items = Take(name).Items;
+            var result = new string[items.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = items[i].AsString();
+            return result;
+        }
+
+        /// <summary>An array of objects, each read into a record by <paramref name="map"/> (same rules as an entry).</summary>
+        public T[] Records<T>(string name, Func<Fields, T> map)
+        {
+            var items = Take(name).Items;
+            var result = new T[items.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = Map(items[i], map);
+            return result;
+        }
+
+        Json Take(string name)
+        {
+            var value = entry.Need(name);
+            read.Add(name);
+            return value;
+        }
+    }
+}

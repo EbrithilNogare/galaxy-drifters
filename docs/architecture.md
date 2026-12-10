@@ -24,11 +24,9 @@ The sections below are the rules for the code that exists and for the code to co
   Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
   project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
-- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (data records are kept by `Editor/DataLinks`, below), Input System only, splash screen off, fast Play Mode (no domain reload).
+- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High, Input System only, splash screen off, fast Play Mode (no domain reload).
   **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template, managed stripping High, web IL2CPP code generation "OptimizeSize", web code optimization DiskSize (release) or BuildTimes (dev), only the packages we use (effects: `docs/operations.md` → Build speed and size).
-  **Records under stripping:** Newtonsoft builds data records by reflection, so the linker saw no caller of their constructors and stripped them (a release build failed: "Unable to find a constructor").
-  `Editor/DataLinks` (an `IUnityLinkerProcessor`) writes a link file at every build that keeps the record type of each topic in `App/Sim/FeatureList.Topics()` (and the probe's), and every type of ours those records hold: a feature's records need nothing of their own.
-  `App/Sim/DataProbe` loads a record topic at every start and logs it (`data_ok … probe=ok`, which `tools/play.js` requires) until the first real topic does the same (task `m1-fly`).
+  **Nothing reflects:** data records and the save are read by hand-written code from a JSON tree, so stripping High needs no link file for them (Newtonsoft needed one, and cost +2.2 MB: replaced in task `json-reader`).
 - **Web:** our own WebGL template on GitHub Pages (`docs/operations.md`): `game/Assets/WebGLTemplates/GD/` (Unity only finds templates under `Assets/WebGLTemplates/`; `ProjectSetup` selects it).
   Plain loader, fullscreen button, no libraries. The `Platform/Web/` row below holds only the `.jslib` bridges. **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 
@@ -41,21 +39,20 @@ The sections below are the rules for the code that exists and for the code to co
 - **Determinism:** same build, seed and commands → the same run. Runtimes (dotnet x64, IL2CPP on wasm, ARM) may differ in float math,
   so comparisons between runners use events and values with tolerances, never exact floats.
 - **Banned in the Sim** ✓ (a check, `tools/check/sim.js`, not the guard): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random),
-  mutable statics, static events and static collections (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `Editor/DataLinks` keeps the records under IL2CPP).
-  `Core/Sim` uses Newtonsoft only for the save, and only its JSON tree (`JObject`, in `Save.cs`), which needs no reflection.
+  mutable statics, static events and static collections (Unity's fast Play Mode skips domain reloads), reflection (nowhere in the engine-free folders, `GD.Data` included: JSON is read through `GD.Data.Json`, a tree of values, never into types by reflection).
 - **Short-lived things are not entities:** shots, effects and particles live in their own system's pooled arrays. Entity numbers are never reused and every store and loop runs to `NextId`
   (at most `World.MaxIds`), so an entity per shot would grow them without end. Entities are ships, rocks, stations, loot: things that last.
 
 ## Folders under `game/Assets/_Game/` (everything of ours; other folders in `Assets` are generated or third party)
 | Folder | Holds | Engine |
 |---|---|---|
-| `Core/Sim/` | `Simulation` (the 30 Hz tick, systems in order, `Command`s in, `Event`s out, `Hash()` of the state), `World` (entities as numbers, one `Store<T>` per component, Core's `Body`: position, previous position, velocity; made with `Body.At`, so a new one does not slide in from the origin), `Motion`, `Rng` (PCG32), `Save` and `SaveUpgrades` (JSON tree, no reflection) | none |
+| `Core/Sim/` | `Simulation` (the 30 Hz tick, systems in order, `Command`s in, `Event`s out, `Hash()` of the state), `World` (entities as numbers, one `Store<T>` per component, Core's `Body`: position, previous position, velocity; made with `Body.At`, so a new one does not slide in from the origin), `Motion`, `Rng` (PCG32), `Save` and `SaveUpgrades` (a `GD.Data.Json` tree, field by field) | none |
 | `Core/View/` | `TickDriver` (the clock, `Alpha` between ticks), `BodyViews` (an entity's object follows its body), `GameCamera` (fov 40, 68 cells up, 30 back: about 24°; `ToPlane` turns a screen point into Sim units) and `SimSpace` (Sim x, y → Unity x, z), `PointerInput` (point to move → `move.to` commands; a press that starts on the GUI is the GUI's), `ViewContext` (what a feature's View gets), `ModelParts` (fills a ship's `part:<name>#n` nodes from `parts.glb`, used by `GameRoot` and the viewer) and `Starfield` (the star background: one mesh from a seed, `Resources/Starfield.shader`, no per-frame work; `Starfield.Create()`; behind the game camera and the viewer) | Unity |
 | `DebugMenu/` | The Debug item of the menu row and its panel (a list of tools: the model viewer today, a console later); the viewer scene `ModelViewer.unity` and `ModelCatalog.asset` (every `.glb` under `Art/Models`, written by `Editor/DebugMenuSetup`, which `ProjectSetup` runs; an editmode test fails when it is out of date). In every build, until the store release (`docs/decisions.md` 2026-12-10) | Unity |
-| `Data/` | `GD.Data`: `Topic<T>` (a `data/<name>.json` file as C# records), `DataSet.Load` / `Check` (types, ids, links), `Bundle` (all topics in one text: the baked form), `Topic.EntryType` (the record type; the topics the game reads are listed by `App/Sim/FeatureList.Topics()`: none yet) | none |
+| `Data/` | `GD.Data`: `Json` (our own small JSON tree: strict parser with depth, length and number limits, writer with stable key order; floats are printed by our own integer code, `FloatText`, because Mono's "R" prints other text than CoreCLR's and a save must not change with the runner (an edit-mode test runs the old saves and 7000 seeded floats on Unity's runtime); `JsonException` is a `FormatException`), `Topic<T>` (a `data/<name>.json` file as C# records, read by a function of the feature: `Fields`), `DataSet.Load` / `Check` (types, unknown fields, ids, links), `Bundle` (all topics in one text: the baked form); the topics the game reads are listed by `App/Sim/FeatureList.Topics()`: none yet | none |
 | `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
-| `App/Sim/`, `App/View/` | `FeatureList.cs` in each (features that are on: data topics and systems in tick order · View starts), `NewGame` (the Sim and the player's ship), `DataProbe`; `Boot.unity`, `GameRoot` (composition root), `GameData` (loads the bake), later platform services (storage, http, log sinks); `App/Tests` the PlayMode smoke test | Sim none |
+| `App/Sim/`, `App/View/` | `FeatureList.cs` in each (features that are on: data topics and systems in tick order · View starts), `NewGame` (the Sim and the player's ship); `Boot.unity`, `GameRoot` (composition root), `GameData` (loads the bake), later platform services (storage, http, log sinks); `App/Tests` the PlayMode smoke test | Sim none |
 | `DevTools/` | `Scenarios/` interpreter (none yet) · `Bridge/` TestBridge (`TestBridge.cs` + `.jslib`: `window.gd`), later a debug overlay; **dev builds only** (asmdef constraint `GD_DEV \|\| UNITY_EDITOR`) | mixed |
 | `Platform/Web/` | `.jslib` bridges (the WebGL template is `Assets/WebGLTemplates/GD/`) | web |
 | `Art/`, `Editor/` | `Models` (`.glb` made by the Blender kit), `Shaders`, `Fonts`, `Textures` · build entry points, data bake, import settings, setup methods | Unity |
@@ -64,8 +61,8 @@ Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves t
 
 ## Assemblies ✓ (checked on the asmdef files)
 - Sim assemblies have `noEngineReferences: true` and compile under `dotnet` from projects that `tools/dotnet.js` generates from their asmdefs (one each, plus one test project with every `Tests~`) outside `game/`, in `out/dotnet/`; netstandard2.1, C# 9, like Unity.
-  An engine-free asmdef may use only other engine-free ones; its precompiled references (`Newtonsoft.Json.dll`, with `overrideReferences`) map to their NuGet twins.
-- `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
+  An engine-free asmdef may use only other engine-free ones; it lists no precompiled reference (a check): the Sim needs no package.
+- `Core.Sim` uses `Data` (the JSON tree); `Data` uses nothing. `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
 - **A feature never uses another feature** (asmdef references, and `GD.Features.<Other>` in code).
 - `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]`; in a player it compiles only with the `GD_DEV` define (asmdef constraint `GD_DEV || UNITY_EDITOR`: the editor compiles it too, for its tests and Play mode).
 
@@ -76,6 +73,7 @@ Every feature is in both lists, in `design/gdd-data.js` → `tech.features` (wit
 ## Data
 - `data/*.json`, one file per topic, is the only source of numbers and lists. A topic moves out of `design/gdd-data.js` when the game first needs it, never copied (✓).
 - **One parse path:** `GD.Data` loads a map of topic → JSON text and validates it (types, ids, links; today's data checks move here and run in `dotnet test`).
+  **A topic** is a record, a `Topic<T>(name, f => new T(f.String("id"), f.Int("price"), f.Strings("needs")))` in the feature (required fields by name; `f.Has` first for an optional one; a field the function never reads is an error, so a misspelling is caught), and one line in `Topics()` of the feature: no link file, no attribute.
   The dotnet runner fills the map from `data/`. Unity fills it from `Generated/Resources/gd-data.json`, which the Editor bake (`Editor/DataBake`) writes (git-ignored) on editor load, before Play and before every build; data problems stop a build.
 - Project data (sections, open questions, decided, roadmap, tech, UI mock-ups) stays in `design/gdd-data.js`: only the design pages read it.
 - The design pages keep loading `design/gdd-data.js`, which merges a generated file (`data.gen`, written from `data/` by a tool; the check fails when it is out of date). Node tools and the Blender kit read `data/` directly.
@@ -103,7 +101,7 @@ Release builds never contain it: in a player it needs `GD_DEV` (given to `-dev` 
 ## Rules
 - Numbers about the game live in `data/`, not in the code. At most 300 lines per file ✓, C# included. A file or folder under `game/Assets` has a `.meta` and no `.meta` is left alone ✓.
 - Unity's own files: GitHub's Unity check fails when Unity changed or created a tracked file (`docs/operations.md`).
-- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB).
+- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB). `Save.Read` refuses a text over `Save.MaxChars` (256 KB, the server's limit) before parsing it.
   Always saved on the device first; the `cloud-save` feature copies it to the server.
 - No Git LFS for now: models are small, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7).
 - Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.

@@ -18,12 +18,10 @@ module.exports = () => {
   for (const f of files(path.join(root, '.github/workflows'), /\.ya?ml$/))
     for (const [, use] of read(f).matchAll(/uses:\s*([^\s#@]+)/g)) if (!use.startsWith('./')) need(use, short(f));
 
-  /* NuGet (pinned in tools/dotnet.js), and the one-version rule: Unity's Newtonsoft package is the one whose DLL is the NuGet version. */
-  const { NUGET, UNITY_NEWTONSOFT } = require('../dotnet.js');
+  /* NuGet (pinned in tools/dotnet.js: only the test tools; the Sim uses no package, and sim.js refuses precompiled references in engine-free asmdefs). */
+  const { NUGET } = require('../dotnet.js');
   for (const [name, version] of Object.entries(NUGET)) {
     need(name, 'tools/dotnet.js');
     if (!doc.split('\n').some(l => l.includes('`' + name + '`') && l.includes(version))) bad.push(`tools/dotnet.js: NuGet ${name} ${version} is not the version docs/dependencies.md names`);
   }
-  const unity = JSON.parse(read(path.join(root, 'game/Packages/manifest.json'))).dependencies['com.unity.nuget.newtonsoft-json'];
-  if (unity !== UNITY_NEWTONSOFT) bad.push(`one version: game/Packages/manifest.json has com.unity.nuget.newtonsoft-json ${unity}, tools/dotnet.js pairs NuGet Newtonsoft.Json ${NUGET['Newtonsoft.Json']} with ${UNITY_NEWTONSOFT}: change both together`);
 };

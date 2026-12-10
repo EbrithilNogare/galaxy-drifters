@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
 
 namespace GD.Data
 {
@@ -23,25 +22,22 @@ namespace GD.Data
 
         protected Topic(string name) { Name = name; }
 
-        /// <summary>The record type of an entry (the build keeps it, and the records it holds, under IL2CPP stripping: Editor/DataLinks).</summary>
-        public abstract Type EntryType { get; }
-
-        internal abstract IReadOnlyList<IEntry> Parse(string json, JsonSerializerSettings settings);
+        internal abstract IReadOnlyList<IEntry> Parse(Json file);
     }
 
-    /// <summary>A topic whose entries are records of type <typeparamref name="T"/> (positional records; JSON names match
-    /// the record's members, any case).</summary>
+    /// <summary>A topic whose entries are records of type <typeparamref name="T"/>, read by a function of the feature that owns the topic
+    /// (no reflection, so nothing for the build to keep): <c>new Topic&lt;Part&gt;("part", f =&gt; new Part(f.String("id"), f.Int("price"), f.Strings("needs")))</c>.</summary>
     public sealed class Topic<T> : Topic where T : IEntry
     {
-        public Topic(string name) : base(name) { }
+        readonly Func<Fields, T> read;
 
-        public override Type EntryType => typeof(T);
+        public Topic(string name, Func<Fields, T> read) : base(name) { this.read = read; }
 
-        internal override IReadOnlyList<IEntry> Parse(string json, JsonSerializerSettings settings)
+        internal override IReadOnlyList<IEntry> Parse(Json file)
         {
-            var list = JsonConvert.DeserializeObject<List<T>>(json, settings) ?? throw new JsonSerializationException("the file is empty or null, it needs a JSON array");
-            var entries = new List<IEntry>(list.Count);
-            foreach (var e in list) entries.Add(e);
+            var items = file.Items;
+            var entries = new List<IEntry>(items.Count);
+            foreach (var item in items) entries.Add(Fields.Map(item, read));
             return entries;
         }
     }

@@ -35,8 +35,5 @@ namespace GD.App.Sim.Tests
         [Test]
         public void TheSameSeedGivesTheSameGame() =>
             Assert.That(NewGame.Create(5, NoData(), out _).Hash(), Is.EqualTo(NewGame.Create(5, NoData(), out _).Hash()));
-
-        [Test]
-        public void TheDataProbeReadsItsRecords() => Assert.That(DataProbe.Run(), Is.EqualTo("ok entries=2"));
     }
 }

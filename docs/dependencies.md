@@ -4,7 +4,7 @@ Every direct dependency has one line here: what it does and why we need it. `too
 Code is a liability: before adding one, look for a way without it.
 
 ## Rules
-- **One version.** Each thing exists in one version in the whole repository (Unity project, dotnet side, server). Newtonsoft is the same version in Unity and in NuGet: `tools/dotnet.js` pairs the two, the check compares it with the manifest.
+- **One version.** Each thing exists in one version in the whole repository (Unity project, dotnet side, server).
 - **Pinned.** Exact versions in lock files (`game/Packages/packages-lock.json`, `package-lock.json`); GitHub Actions by full commit hash with the tag as a comment
   (`docs/security.md`); Unity by `game/ProjectSettings/ProjectVersion.txt`.
 - **To add one, ask the user** (CLAUDE.md, "Grill the user"): say what it is for, what it costs (size in the web build, licence, upkeep) and what the alternative is.
@@ -23,7 +23,7 @@ Code is a liability: before adding one, look for a way without it.
 | Built-in modules (`com.unity.modules.*`) named in the manifest: `imageconversion`, `unitywebrequesttexture`, `androidjni` | 1.0.0 | glTFast loads `.glb` models with pictures through them, `Snapshot` saves a PNG (`EncodeToPNG`), the Android player needs `androidjni`. Cost in the web build: almost nothing, Unity strips what the code does not call |
 | Modules that stay only because a package needs them (not in the manifest; the lock file lists them) | 1.0.0 | `ui`, `imgui` (uGUI); `uielements` with `physics`, `animation`, `accessibility`, `hierarchycore` (Input System); `jsonserialize`, `unitywebrequest` (glTFast) |
 | Removed in task `build-fast` | | `com.unity.ide.visualstudio` (template, only makes the IDE's C# projects: add it back locally in Package Manager if Visual Studio is wanted) and the modules `adaptiveperformance`, `assetbundle`, `audio` (add it back with the first sound), `director`, `particlesystem`, `screencapture`, `tetgen`, `timelinefoundation`, `unitywebrequestassetbundle`, `unitywebrequestaudio`, `unitywebrequestwww`. Effect on size and time: `docs/operations.md` → Build speed and size |
-| Newtonsoft JSON: Unity `com.unity.nuget.newtonsoft-json`, NuGet `Newtonsoft.Json` | 3.2.2 in Unity, whose DLL is Json.NET 13.0.2; NuGet 13.0.2 | Reads `data/*.json` into records in `GD.Data` (the one place that may use reflection); the save is written and read through its JSON tree (`JObject`, no reflection) in `Core/Sim`. Size in the web build: not measured yet |
+| Removed in task `json-reader` | | Newtonsoft JSON (Unity package `com.unity.nuget.newtonsoft-json` and NuGet): it added +2.2 MB gzip (+23%) to the web build, and no setting, link file or use of only its JSON tree gave any of it back (measured, `docs/operations.md`). Our own `GD.Data.Json` reads and writes JSON instead (`docs/architecture.md` → Data) |
 | .NET SDK | 10.0.x, `global.json` (any 10.0 feature band) | `dotnet build` and `dotnet test` of the Sim (`tools/dotnet.js`) on the PC, in cloud sessions and on GitHub; builds netstandard2.1 and C# 9, like Unity |
 | NuGet `NUnit`, `NUnit3TestAdapter`, `Microsoft.NET.Test.Sdk` | 4.6.1, 6.4.0, 18.13.0 (exact, in `tools/dotnet.js`) | The Sim's tests under `dotnet test` (NUnit 4; Unity's own tests keep its NUnit 3.5) |
 

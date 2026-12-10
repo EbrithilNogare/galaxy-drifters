@@ -77,15 +77,5 @@ namespace GD.EditorTools.Tests
             Assert.NotNull(baked, $"{DataBake.Output} was not imported");
             Assert.AreEqual(DataBake.Files(), GD.Data.Bundle.Read(baked.text));
         }
-
-        [Test]
-        public void EveryDataRecordAndTheRecordsInsideItAreKeptWholeInBuilds()
-        {
-            var xml = DataLinks.Xml();
-            StringAssert.Contains("<assembly fullname=\"GD.App.Sim\">", xml);
-            StringAssert.Contains("<type fullname=\"GD.App.Sim.DataProbe/Probe\" preserve=\"all\" />", xml);
-            StringAssert.Contains("<type fullname=\"GD.App.Sim.DataProbe/Tip\" preserve=\"all\" />", xml);
-            StringAssert.DoesNotContain("System.", xml, "only our own types");
-        }
     }
 }

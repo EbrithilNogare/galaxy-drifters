@@ -2,7 +2,6 @@
   "dependencies": {
     "com.unity.cloud.gltfast": "6.21.0",
     "com.unity.inputsystem": "6.7.0",
-    "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.test-framework": "1.9.0",
     "com.unity.ugui": "2.7.0",
