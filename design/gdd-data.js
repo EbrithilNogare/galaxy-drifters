@@ -46,7 +46,7 @@ window.GDD = {
       { id: "engine",    name: "Unity 6.7 LTS + URP", role: "Engine and renderer: low poly 3D models on the flat play plane, slightly tilted camera, real lights. IL2CPP for web, Android and iOS" },
       { id: "ugui",      name: "uGUI",              role: "Everything you click, read in a panel or type: Canvas screens built in C# from the UI kit (pixel frames, Departure Mono), never hand-edited prefabs" },
       { id: "nunit",     name: "NUnit (dotnet for the Sim)", role: "Tests of the Sim and its scenarios run with dotnet in any session, without Unity; Unity's own test runner covers the View" },
-      { id: "pwa",       name: "Unity's web template (PWA)", role: "Installable web app, landscape; gzip files with Unity's decompression fallback" },
+      { id: "pwa",       name: "Our WebGL template", role: "Plain web page, landscape; PWA install later; gzip files with Unity's decompression fallback" },
       { id: "native",    name: "Unity native Android / iOS", role: "Store apps built by Unity itself, from the same project (not Capacitor)" },
       { id: "pages",     name: "GitHub Pages",      role: "Hosts the web build, free for a public repository; started by hand from GitHub Actions" },
       { id: "worker",    name: "Cloudflare Workers + D1", role: "Accounts, cloud saves and the remote balance config on the free plan; TypeScript in server/, deployed by GitHub Actions" },

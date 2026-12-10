@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07070c">
+<title>{{{ PRODUCT_NAME }}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="TemplateData/style.css">
+<script defer src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script defer src="TemplateData/boot.js"></script>
+</head>
+<body>
+<div id="game">
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loader">
+<div id="loader-name">{{{ PRODUCT_NAME }}}</div>
+<div id="loader-track"><div id="loader-line"></div></div>
+<div id="loader-error" hidden></div>
+</div>
+<button id="fullscreen" type="button" title="Fullscreen" aria-label="Fullscreen" hidden>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg>
+</button>
+</div>
+<!-- Not run as script: the data of the build (file names Unity chooses), read by boot.js -->
+<script type="application/json" id="unity-config">
+{
+#if PROGRESSIVE_ASSET_LOADING
+"primaryDataUrls": {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+"secondaryDataUrls": {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+"dataUrl": "Build/{{{ DATA_FILENAME }}}",
+#endif
+"frameworkUrl": "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+"codeUrl": "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+"symbolsUrl": "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+"companyName": {{{ JSON.stringify(COMPANY_NAME) }}},
+"productName": {{{ JSON.stringify(PRODUCT_NAME) }}},
+"productVersion": {{{ JSON.stringify(PRODUCT_VERSION) }}},
+"streamingAssetsUrl": "StreamingAssets"
+}
+</script>
+</body>
+</html>

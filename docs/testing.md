@@ -36,7 +36,7 @@ The spike's check that a build draws something. Needs `playwright` (`npm ci`; th
   (the tool sets them), or WebGL draws black. Without `--swiftshader` it uses `--enable-gpu --ignore-gpu-blocklist`.
 - `--build <run-id>`: serves the web artifact of a GitHub run (cached in `out/build/run-<id>/`).
 - **Output** in `out/play/spike/<gpu|swiftshader>[-run-<id>]/`: `phone.png` (844×390 at 3×, touch), `desktop.png` (1920×1080), `console.log`, `result.json`. Exit 1 on a black shot or a page error.
-- **Black** means under 1% of the canvas has a pixel brighter than 40 of 255. The tool waits until Unity's loading logo is gone and the picture has stopped changing, so a splash is not taken for the game.
+- **Black** means under 1% of the canvas has a pixel brighter than 40 of 255. The tool waits until our page loader (`#loader`) is gone and the picture has stopped changing, so the loader is not taken for the game.
 - **Always open the PNGs** (Read tool): a green run proves little. Dev builds have no MSAA; anti-aliasing has been reported to give black screenshots in headless Chromium.
 
 `npm run play -- <scenario>` replaces it in task `play-loop`: the same, driven by a scenario through the TestBridge, PNGs into `out/play/<name>/`.

@@ -643,12 +643,12 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
 
 /* ---------- §tech ---------- */
 (()=>{const T2=G.tech,L=$('#layersTech');
-  L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Web on GitHub Pages','PWA install','Unity → Android','Unity → iOS'].map(t=>el('span',{class:'feat'},t))));
+  L.append(el('div',{class:'layer'},el('b',{},'Platform'),['Web on GitHub Pages','PWA install (later)','Unity → Android','Unity → iOS'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer'},el('b',{},'View · uGUI'),['HUD','drawers','point-to-move input','UI kit from code'].map(t=>el('span',{class:'feat'},t)),el('b',{style:'min-width:0;margin-left:auto'},'Render · Unity URP'),['low poly models','tilted camera','soft bloom'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer',style:'border-color:var(--accent)'},el('b',{},'Features'),T2.features.map(f=>el('span',{class:'feat',title:f.desc},f.id,' ',el('small',{},f.milestone+(f.deps.length?' ← '+f.deps.join(','):''))))));
   L.append(el('div',{class:'layer'},el('b',{},'Core · Sim'),['game loop (fixed 30 Hz)','world / components','commands','events','seeded random','save + upgrades','data loader'].map(t=>el('span',{class:'feat'},t))));
   L.append(el('div',{class:'layer'},el('b',{},'Tools'),T2.stack.map(s=>el('span',{class:'feat',title:s.role},s.name))));
-  ['C#','Unity build (GameCI)','web files → GitHub Pages','PWA: install from browser','Unity: APK / Xcode project'].forEach((t,i)=>{if(i)$('#ship-it').append(el('span',{class:'arrow'},'→'));$('#ship-it').append(el('span',{class:'chip'},t));});})();
+  ['C#','Unity build (GameCI)','web files → GitHub Pages','PWA install: later','Unity: APK / Xcode project'].forEach((t,i)=>{if(i)$('#ship-it').append(el('span',{class:'arrow'},'→'));$('#ship-it').append(el('span',{class:'chip'},t));});})();
 
 /* ---------- §world ---------- */
 {const SHAPE={

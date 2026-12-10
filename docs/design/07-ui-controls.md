@@ -22,7 +22,7 @@ Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts an
   with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
 - Phones keep the pixel size and get larger parts and text (`big`).
 - Top left: level, HP, shield, cargo, XP, coins.
-- Bottom right: an achievement slides in, waits and leaves.
+- Bottom right: an achievement slides in, waits and leaves. On web the corner itself belongs to the HTML fullscreen button (40 px, 12 px from the edges): the achievement sits above it.
 - Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
   The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
 - The side of the map that faces the station is light blue (not while you are over the station).

@@ -57,7 +57,7 @@ game/               the Unity project
     App/Sim/        FeatureList.cs: the Sim features that are on                                  [no engine]
     App/View/       Boot.unity, GameRoot (composition root), view feature list, platform services (storage, http, log sinks)
     DevTools/       Scenarios/ [no engine] scenario interpreter · Bridge/ TestBridge, debug overlay — dev builds only
-    Platform/Web/   WebGL template (Unity's PWA template, no inline scripts), .jslib bridges
+    Platform/Web/   .jslib bridges (the WebGL template must live in Assets/WebGLTemplates/GD/: Unity's rule; no PWA yet)
     Art/            Models/ (.glb exported by art/), Shaders/ (HLSL), Fonts/, Textures/
     Editor/         build entry points (GameCI and `npm run unity`), data bake, import settings, project setup methods
     Generated/      baked data (git-ignored)

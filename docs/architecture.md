@@ -25,9 +25,10 @@ The sections below are the rules for the code that exists and for the code to co
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
   project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
 - **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping Medium with a `link.xml`, Input System only, splash screen off, fast Play Mode (no domain reload).
-  **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback.
-  **Not yet:** the splash screen is still **on**, and the "Made with Unity" logo costs about 3 s of the 5 s cached-start rule (`docs/quality.md`); stripping is at Unity's default and there is no `link.xml` (it comes with `GD.Data`, task `sim-core`).
-- **Web:** Unity's PWA template on GitHub Pages (`docs/operations.md`). **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
+  **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template.
+  **Not yet:** stripping is at Unity's default and there is no `link.xml` (it comes with `GD.Data`, task `sim-core`).
+- **Web:** our own WebGL template on GitHub Pages (`docs/operations.md`): `game/Assets/WebGLTemplates/GD/` (Unity only finds templates under `Assets/WebGLTemplates/`; `ProjectSetup` selects it).
+  Plain loader, fullscreen button, no libraries. The `Platform/Web/` row below holds only the `.jslib` bridges. **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 
 ## Sim and View (functional core, imperative shell)
 - **Sim:** every game rule is plain C# with no Unity reference. It is built by Unity and by `dotnet`, so cloud sessions (no Unity) run it and its tests.
@@ -49,7 +50,7 @@ The sections below are the rules for the code that exists and for the code to co
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
 | `App/Sim/`, `App/View/` | `FeatureList.cs` (features that are on), `Boot.unity`, `GameRoot` (composition root), platform services (storage, http, log sinks) | Sim none |
 | `DevTools/` | `Scenarios/` interpreter (none) · `Bridge/` TestBridge and debug overlay, **dev builds only** | mixed |
-| `Platform/Web/` | WebGL template (no inline scripts), `.jslib` bridges | web |
+| `Platform/Web/` | `.jslib` bridges (the WebGL template is `Assets/WebGLTemplates/GD/`) | web |
 | `Art/`, `Editor/` | `Models` (`.glb` made by the Blender kit), `Shaders`, `Fonts`, `Textures` · build entry points, data bake, import settings, setup methods | Unity |
 
 Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves that must still load), `tools/`, `server/`, `design/`, `docs/`. Each top-level entry is named in `CLAUDE.md`.

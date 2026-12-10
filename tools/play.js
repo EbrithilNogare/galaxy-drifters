@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..'), args = process.argv.slice(2);
 const soft = args.includes('--swiftshader'), runId = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
 const SHOTS = [
   { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
-    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' }, // Unity's page fills the screen only for a phone
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' }, // a phone, as the page sees it: touch, 3x
   { name: 'desktop', viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
 ];
 const TIMEOUT = 60000, BRIGHT = 40, MIN_LIT = 0.01, CALM = 3;
@@ -93,11 +93,12 @@ async function main() {
     const started = Date.now(), canvas = page.locator('#unity-canvas');
     await page.goto(url, { waitUntil: 'commit' });
     let box, stats, prev, calm = 0, firstCalm = 0, loadMs = null;
-    while (Date.now() - started < TIMEOUT) { // poll, no fixed sleep; done when the picture is lit and has stopped changing (the engine's own splash fades first)
+    while (Date.now() - started < TIMEOUT) { // poll, no fixed sleep; done when the picture is lit and has stopped changing (the loader goes first)
       await page.waitForTimeout(250);
       box = await canvas.boundingBox().catch(() => null);
       if (!box || !box.width || !box.height) continue;
-      if (await page.locator('#unity-loading-container').isVisible()) continue; // Unity's loading logo is drawn over the canvas
+      if (await page.locator('#loader-error').isVisible()) { result.errors++; note(`[${name}] LOADER ERROR: ${await page.locator('#loader-error').innerText()}`); break; } // the page says it could not start: no use waiting
+      if (await page.locator('#loader').isVisible()) continue; // our loader (name and line) is drawn over the canvas until the instance is ready
       stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);
       const same = prev && Math.abs(stats.mean - prev.mean) < 0.05 && Math.abs(stats.lit - prev.lit) < 0.002;
       if (!same) firstCalm = Date.now() - started;
@@ -108,7 +109,7 @@ async function main() {
     const png = await page.screenshot(); // the whole page, as a person would see it
     fs.writeFileSync(path.join(out, `${name}.png`), png);
     if (box) stats = await analyse(tool, png, box, opts.deviceScaleFactor);
-    const black = loadMs === null || stats.lit < MIN_LIT; // no timeout: a stuck loader draws a lit logo
+    const black = loadMs === null || stats.lit < MIN_LIT; // no timeout or loader error: the loader draws a lit name, so the pixels alone would not say
     result.shots.push({ name, file: `${name}.png`, mean: stats && +stats.mean.toFixed(2), litShare: stats && +stats.lit.toFixed(4), verdict: black ? 'black' : 'drawn', loadMs });
     console.log(`${name}: ${black ? 'BLACK' : 'drawn'}, mean ${stats?.mean.toFixed(1)}, lit ${((stats?.lit ?? 0) * 100).toFixed(1)}%, ${loadMs === null ? 'timed out' : `${loadMs} ms`}`);
     await context.close();

@@ -51,12 +51,15 @@ namespace GD.EditorTools
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
         }
 
-        /// <summary>Name, IL2CPP on phones, no template leftovers. The bundle id waits for the user (PLAN.md §12).</summary>
+        /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (PLAN.md §12).</summary>
         static void Player()
         {
             PlayerSettings.productName = "Galaxy Drifters";
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.SplashScreen.show = false; // no "Made with Unity" (about 3 s); the page's own loader shows progress
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.WebGL.template = "PROJECT:GD"; // Assets/WebGLTemplates/GD: Unity wants templates in this folder
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip; // gzip only (decisions 2026-12-09): Pages sends no
             PlayerSettings.WebGL.decompressionFallback = true;                    // Content-Encoding, so Unity's JavaScript unpacks it

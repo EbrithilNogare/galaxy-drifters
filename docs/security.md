@@ -65,7 +65,7 @@ The game refuses passwords found in known leaks (Have I Been Pwned range check: 
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.
 - Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens or saves.
-- **Planned, not there yet:** today the page uses Unity's default WebGL template (`APPLICATION:Default`), which has an inline script and no CSP. Our own template in `Platform/Web`
-  (tasks `unity-shell`, `nr-web`) carries a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
+- **Partly there:** our own template (`game/Assets/WebGLTemplates/GD/`) has no inline script and no inline handler (a non-run JSON block holds the build's file names, `boot.js` starts Unity), but no CSP yet.
+  The CSP comes with tasks `unity-shell`, `nr-web`: a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
   (the New Relic loader is a file). Unity web needs `'wasm-unsafe-eval'` in it. This is the main shield for the token in IndexedDB, so no token is stored on web before it exists.
 - Sign-in rules stay as above. iOS apps that offer Google sign-in may need Sign in with Apple (App Store guideline 4.8): decide at M6.
