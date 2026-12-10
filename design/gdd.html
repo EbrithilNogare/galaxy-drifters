@@ -535,10 +535,11 @@ for(const[name,gens]of[['No Generator',0],['1 Generator',1],['4 Generators',4]])
   $('#budget').append(el('div',{class:'card',html:`<h3>${name}</h3><p class="small">Mid Transporter, 4 lasers, 2 engines, ${12-gens} shields</p>${bar('Power made',t.supply,'#ffd24a')}${bar('Power needed',t.use,'#ff6a5f')}<dl class="kv"><dt>Full speed in combat</dt><dd>${t.lasts===Infinity?'always':Math.round(t.lasts)+' s'}</dd><dt>Then modules run at</dt><dd>${Math.round(t.low*100)}%</dd><dt>Laser damage</dt><dd>${t.dps.toFixed(0)}${t.low<1?' → '+e.dps.toFixed(0):''} /s</dd><dt>Shield</dt><dd>${t.shield}</dd></dl>`}));}
 
 /* ---------- §resources ---------- */
+const img=(f,alt)=>`<img src="renders/${f}.webp" width="480" height="360" loading="lazy" alt="${alt}" style="width:100%;height:auto;display:block">`;
 const usedFor=r=>G.modules.filter(m=>Object.values(m.needs).some(n=>n[r])).map(m=>m.name).join(', ');
 (()=>{const card=(r,style,html)=>el('div',{class:'card',style:`border-top:3px solid ${r.color}`},el('div',{class:'art',style,html}),el('h3',{},r.name),
     el('dl',{class:'kv',html:[['Sells for',r.src==='asteroid'?SV.coins(G.shipRules.resourceValue[r.tier]):'never sold'],['Found in',r.src==='asteroid'?G.universe.systems.filter(q=>q.ores.includes(r.id)).map(q=>q.name).join(', '):r.where],['Needed for',usedFor(r.id)||(r.src==='drop'?'alien modules':'only to sell')]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}),el('div',{class:'tags'},el('span',{class:'tag',style:`border-color:${TIERC[r.tier-1]};color:${TIERC[r.tier-1]}`},'Tier '+r.tier),el('span',{class:'tag'},r.real?'real':'invented')));
-  for(const r of G.resources)r.src==='asteroid'?$('#minerals').append(card(r,'display:grid;grid-template-columns:repeat(2,64px);gap:6px 14px',[0,1,2,3].map(k=>SV.img(...res(r.id,k),2)).join(''))):$('#salvage').append(card(r,'height:112px',SV.img(...res(r.id),5)));
+  for(const r of G.resources)r.src==='asteroid'?$('#minerals').append(card(r,'display:grid;grid-template-columns:repeat(2,64px);gap:6px 14px',[0,1,2,3].map(k=>SV.img(...res(r.id,k),2)).join(''))):$('#salvage').append(card(r,'',img('world/'+(r.src==='drop'?'drop-'+r.id:'salvage-crate'),r.name+(r.src==='drop'?' drop':' salvage crate'))));
   const steps=(H,T,first,paint)=>{const[c,x]=cv(480,H);stars(x,480,H,H,90);T.forEach((t,i)=>{const X=52+i*(T.length>4?92:140);t?paint(x,t,X):put(x,first,X,H/2);});put(x,me('nano',{thrust:0}),452,H/2);return wide(c);};
   $('#pickup').append(steps(84,[0,.35,.7,1,1.35],res('iron'),(x,t,X)=>breakRock(x,'iron',0,t,X,42,0,452,42)));
   $('#looting').append(steps(124,[0,.6,1.2],wreckOf('raiders',1),(x,t,X)=>breakShip(x,'raiders',1,t,X,62,0,452,62)));
@@ -582,10 +583,8 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
 })();
 
 /* ---------- §stations ---------- */
-for(const s of G.stations.looks){const c=document.createElement('canvas');c.width=c.height=1100;c.style.cssText='display:block;width:100%;height:auto';c.setAttribute('role','img');c.setAttribute('aria-label',s.name+' station');const tag=el('span',{class:'tag'});
-  $('#stationCards').append(el('div',{class:'card'},el('div',{class:'art',style:'padding:10px'},c),el('h3',{},s.name),el('div',{class:'tags'},tag)));
-  // large pictures: drawn only when scrolled to
-  new IntersectionObserver((es,ob)=>{if(!es.some(e=>e.isIntersecting))return;ob.disconnect();busy(c.getContext('2d'),s.id,550,550,.7);tag.textContent=P.docks(s.id).length+' docks';},{rootMargin:'300px'}).observe(c);}
+for(const s of G.stations.looks)
+  $('#stationCards').append(el('div',{class:'card'},el('div',{class:'art',html:img('world/station-'+s.id,s.name+' station')}),el('h3',{},s.name),el('div',{class:'tags'},el('span',{class:'tag'},P.docks(s.id).length+' docks'))));
 $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stations.services.map(v=>el('span',{class:'tag',style:'color:var(--fg)'},v))));
 
 /* ---------- §combat ---------- */
@@ -652,25 +651,10 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
   ['C#','Unity build (GameCI)','web files → GitHub Pages','PWA install: later','Unity: APK / Xcode project'].forEach((t,i)=>{if(i)$('#ship-it').append(el('span',{class:'arrow'},'→'));$('#ship-it').append(el('span',{class:'chip'},t));});})();
 
 /* ---------- §world ---------- */
-{const SHAPE={
-  krett: (x, y) => { const t = (cx, cy, w, h) => { const k = (y - cy + h / 2) / h; return k >= 0 && k <= 1 && Math.abs(x - cx) <= w / 2 * k; }; if (t(24, 22, 12, 32)) return Math.abs(x - 24) < 1 && y > 12 && y < 30 ? 2 : 1; return t(12, 30, 8, 18) || t(36, 30, 8, 18) ? 1 : 0; },
-  oolm: (x, y) => { if (((x - 24) / 16) ** 2 + ((y - 19) / 12) ** 2 < 1 && y < 25) return ((x - 18) ** 2 + (y - 17) ** 2 < 5 || (x - 29) ** 2 + (y - 15) ** 2 < 4) ? 2 : 1; for (const tx of [13, 19, 24, 29, 35]) if (y >= 24 && y < 44 - Math.abs(tx - 24) / 2 && Math.abs(x - tx - Math.sin(y * .45 + tx) * 1.6) < 1.3) return 1; return 0; },
-  tesk: (x, y) => { const m = Math.abs(x - 24) + Math.abs(y - 24); return m < 4 ? 2 : m < 21 && !(m >= 15 && m < 17) && !(m >= 9 && m < 11) ? 1 : 0; },
-  wenna: (x, y) => { const pts = Array.from({ length: 7 }, (_, k) => [24 + Math.cos(k * .9 + .3) * 19, 24 + Math.sin(k * .9 + .3) * 18]); if ((x - 24) ** 2 + (y - 24) ** 2 < 14) return 2;
-    const seg = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < .8; };
-    if (pts.some(p => seg([24, 24], p))) return 1; const r = Math.hypot(x - 24, y - 24); return (Math.abs(r - 9) < .7 || Math.abs(r - 15) < .7) ? 1 : 0; },
-  hush: (x, y) => { const R = [[10, 14, 16, 8], [20, 8, 6, 20], [24, 24, 14, 6], [8, 26, 10, 10], [28, 12, 10, 5], [18, 32, 8, 8]]; for (const [a, b, w, h] of R) if (x >= a && x < a + w && y >= b && y < b + h) return (x + y) % 11 === 0 ? 2 : 1; return 0; },
-};
-function drawSpecies(c, s) { const N = 48, g = c.getContext('2d'), f = SHAPE[s.id], im = g.createImageData(N, N), at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? 0 : f(x, y), rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = at(x, y); let col = null;
-    if (!v) { if (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1)) col = '#07070c'; }
-    else if (v === 2) col = s.accent; else col = !at(x - 1, y - 1) ? s.hull[2] : !at(x + 1, y + 1) ? s.hull[0] : s.hull[1];
-    if (col) { const [r, gg, b] = rgb(col), i = (y * N + x) * 4; im.data.set([r, gg, b, 255], i); } }
-  c.width = c.height = N; g.putImageData(im, 0, 0); }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+{const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 $('#ages').innerHTML=G.history.map(a=>`<tr><td class="small" style="white-space:nowrap">${esc(a.when)}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.text)}</td></tr>`).join('');
-for(const s of G.species){const c=document.createElement('canvas');drawSpecies(c,s);c.style.cssText='width:96px;image-rendering:pixelated';const gal=G.universe.galaxies.find(g=>g.id===s.galaxy).name;
-  $('#speciesCards').append(el('div',{class:'card'},el('div',{class:'art'},c),el('h3',{},s.name),el('div',{class:'tags'},el('span',{class:'tag'},gal),el('span',{class:'tag'},s.grown===null?'no ships of its own':s.grown?'grown ships':'built ships'),el('span',{class:'tag',style:'color:'+s.accent+';border-color:'+s.accent},s.accent)),el('p',{class:'small'},s.look+'. '+s.learn+'. Drops '+s.drop+'.'+(s.modules.length?' Module: '+s.modules.join(', ')+'.':''))));}
+for(const s of G.species){const gal=G.universe.galaxies.find(g=>g.id===s.galaxy).name;
+  $('#speciesCards').append(el('div',{class:'card'},el('div',{class:'art',html:img('world/alien-'+s.id,s.name+' warship')}),el('h3',{},s.name),el('div',{class:'tags'},el('span',{class:'tag'},gal),el('span',{class:'tag'},s.grown===null?'no ships of its own':s.grown?'grown ships':'built ships'),el('span',{class:'tag',style:'color:'+s.accent+';border-color:'+s.accent},s.accent)),el('p',{class:'small'},s.look+'. '+s.learn+'. Drops '+s.drop+'.'+(s.modules.length?' Module: '+s.modules.join(', ')+'.':''))));}
 /* map of all galaxies: one hexagon per star system (hexMap) */
 {const cvm=$("#sysMap"),cx=cvm.getContext('2d');
   function draw(){const box=cvm.parentElement,W=box.clientWidth,H=box.clientHeight,dp=devicePixelRatio||1;if(!W)return;cvm.width=W*dp;cvm.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);hexMap(cx,W,H,G.universe.galaxies.map(g=>g.id),{labels:true,you:'sol'});}

@@ -1,6 +1,6 @@
 # Check pictures of catalog models (docs/design/11-models.md): every model from the game camera and at 3/4, and one line-up
 # of the family at true size beside the Max Fighter. Then: python3 sheet.py <out dir> <out.png> catalog "<title>"
-# blender -b --factory-startup -P review.py -- <family|group|id> <out dir> [no-lineup]
+# blender -b --factory-startup -P review.py -- <family|group|id> <out dir> [no-lineup] [far]   (far: camera 3.3 instead of 2.6, nothing cropped; the design doc's stills)
 import sys, os, math, json
 import bpy
 from mathutils import Vector
@@ -9,6 +9,7 @@ import kit, catalog
 
 args = sys.argv[sys.argv.index('--') + 1:]
 which, OUT = args[0], args[1]
+FAR = 3.3 if 'far' in args else 2.6
 lineup = 'no-lineup' not in args and which not in ('gear', 'space')   # too small or not to scale
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -43,7 +44,7 @@ def shot(key, obs, d, zoom=1.0):
         if o.type in ('MESH', 'EMPTY'): o.hide_render = o not in vis
     ctr, rad = bounds(obs)
     d = Vector(d).normalized(); cam.data.lens = 50
-    cam.location = ctr + d * rad * 2.6 * zoom
+    cam.location = ctr + d * rad * FAR * zoom
     cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = os.path.join(OUT, key + '.png'); bpy.ops.render.render(write_still=True)
 
