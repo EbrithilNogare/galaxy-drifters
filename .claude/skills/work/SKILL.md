@@ -34,14 +34,20 @@ The user may leave the loop running until the plan's limits run out. Each firing
 | Work | Agent | Model | Effort |
 |---|---|---|---|
 | Mechanical: rename, move, docs or data in sync, small test | coder | sonnet | medium |
-| A normal feature, tool, workflow, server route, test suite | coder | sonnet | high |
+| A normal feature (slice features follow m1-fly's pattern), tool, workflow, server route, test suite | coder | sonnet | high |
 | New core system, architecture, a hard bug, speed, after 2 failed rounds | coder | opus | high |
 | A model by the recipe, parts, exports | modeler | sonnet | high |
 | A new model family or a new look | modeler | opus | high |
-| Review of small, low-risk work | reviewer | sonnet | high |
-| Review of core code, anything visible, anything risky | reviewer | opus | high |
+| Review (default) | reviewer | sonnet | high |
+| Review of a new core system or a risky change (security, saves, guards) | reviewer | opus | high |
 | Playtest a visible change (scenario on sim + web, judge the pictures) | playtester | sonnet | high |
 Design, story and balance text: do it yourself with the user; agents build what was decided.
+
+## Cost rules (user, 2026-12-10)
+- One task per session: after a task ships, tell the user to start a fresh session (`continue`); the orchestrator's own context is the largest cost.
+- Briefs are narrow: only the card's Done when; side jobs (agents, refactors, doc sweeps) become cards.
+- One web build + play run per task, at the end; in fix rounds use dotnet, Unity compile/test and editor shots.
+- Bundle slice tasks that touch the same screen or scene into one brief and one review.
 
 ## Brief template (the agent knows nothing else)
 ```
