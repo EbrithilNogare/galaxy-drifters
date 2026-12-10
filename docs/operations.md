@@ -6,7 +6,7 @@ How the code is built: `docs/architecture.md`. Tests: `docs/testing.md`. Secrets
 - **PC session:** Claude Code on the user's Windows PC, with Unity 6.7 LTS from Unity Hub (licence active), node 22, git, the .NET SDK 10 and Playwright's Chromium (`npx playwright install chromium`).
   About half the work is here. Every tool is a node script, so no bash-only commands in npm scripts or Claude hooks.
 - **Cloud session:** no Unity, ever. Sim, data, server, tools, docs and design. Environment `galaxy-drifters env`: Ubuntu, unrestricted network, node 22, Playwright + Chromium and `gh` pre-installed;
-  `apt-get install -y dotnet-sdk-10.0` adds the .NET SDK (task `sim-core` saves a setup script: that, then `npm ci`). A cloud session may touch View code a little, but until `tools/unity-meta` exists (task `sim-core`) only in files that already exist under `game/Assets`: a new file has no `.meta`, and that turns the Unity check red.
+  its setup script is to be saved in the cloud environment as `bash tools/cloud-setup.sh` (untested on Linux so far; it installs the .NET SDK 10 with `apt-get install -y dotnet-sdk-10.0`, `npm ci`, Playwright's Chromium, a first dotnet build). A cloud session may touch View code a little; new files under `game/Assets` get their `.meta` from the hook (`game/CLAUDE.md`).
   GitHub's Unity check catches its other mistakes.
 - A board task that needs Unity has `[PC]` at the start of its note. **A red Unity check on GitHub is fixed first by the next PC session.**
 - No PC session for long → cloud tasks go on; if it becomes a habit, ask the user about the licence in cloud sessions (the editor download works there).

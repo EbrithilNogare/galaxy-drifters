@@ -8,5 +8,15 @@
       "Bash(git push -f:*)",
       "Bash(git push --force-with-lease:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/unity-meta.js\" hook" }
+        ]
+      }
+    ]
   }
 }

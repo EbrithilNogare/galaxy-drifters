@@ -6,22 +6,27 @@ The code split that makes this possible: `docs/architecture.md`.
 ## What runs where
 | Where | Can run | Cannot run |
 |---|---|---|
-| **Cloud session** (no Unity) | `node tools/check.js`, `dotnet test` (from `sim-core`), the Sim runner (from `play-loop`), server tests, `tools/play.js --build <run-id>` on a dev artifact (SwiftShader) | Unity compile, tests and builds |
+| **Cloud session** (no Unity) | `node tools/check.js`, `node tools/dotnet.js test`, the Sim runner (from `play-loop`), server tests, `tools/play.js --build <run-id>` on a dev artifact (SwiftShader) | Unity compile, tests and builds |
 | **PC session** (Unity installed) | everything above, plus `tools/unity.js` (commands: `docs/operations.md`), and `tools/play.js` with the PC's graphics card | Unity while the editor has the project open |
 | **GitHub** | `check.yml` on every push; `unity-check.yml` on pushes touching `game/` or `data/`; builds by hand (`docs/operations.md`) | |
 
 ## `node tools/check.js` (any session, GitHub runs it too)
 One entry, one file per topic in `tools/check/`: `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
 `security` (the agents' hooks, the security guard, the pre-commit hook is on), `workflows` (purpose comment, actions pinned by hash), `layout` (every top-level entry in `CLAUDE.md`,
-`npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id) and `dependencies` (every one in `docs/dependencies.md`). It must pass before anything is called done.
-More arrive with `sim-core` (assemblies, `dotnet test`).
+`npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id), `dependencies` (every one in `docs/dependencies.md`, one Newtonsoft version)
+and `sim` (engine-free asmdefs, the Sim's bans, C# files at most 300 lines, then `node tools/dotnet.js test`; without the .NET SDK it says so and skips the tests, except on GitHub). It must pass before anything is called done.
+
+## The Sim's tests (`node tools/dotnet.js test`, any session)
+NUnit 4 tests in each engine-free folder's `Tests~/` (Unity ignores `~` folders), built by the .NET SDK from projects that `tools/dotnet.js` generates from the asmdefs into `out/dotnet/`.
+They hold the determinism test (same seed and commands → the same state hash every tick, `Core/Sim/Tests~/SimTests.cs`), the save round trip and upgrade step, the random numbers against PCG32's reference,
+a tick that allocates nothing, and the data loader on fixtures (`Data/Tests~/fixtures/`). Options after `test` go to `dotnet test` (e.g. `--filter Save`).
 
 ## The three runners
 One scenario interpreter, written once in C# without the engine (`DevTools/Scenarios`), is used by all three. It and the Sim runner come with task `play-loop`.
 
 | # | Runner | Where, how long | What it does |
 |---|---|---|---|
-| 1 | **Sim runner** (planned: `play-loop`) | any session, seconds | `npm run sim -- <scenario>` → `out/sim/<name>/`: `state-<snapshot>.json`, `events.ndjson`, `map-<snapshot>.svg` (a top-down drawing of ships, headings, rocks, zones, pick-up radii; `tools/play` turns it into a PNG so the AI can look). The Sim's unit tests run earlier, with `dotnet test` from `sim-core` |
+| 1 | **Sim runner** (planned: `play-loop`) | any session, seconds | `npm run sim -- <scenario>` → `out/sim/<name>/`: `state-<snapshot>.json`, `events.ndjson`, `map-<snapshot>.svg` (a top-down drawing of ships, headings, rocks, zones, pick-up radii; `tools/play` turns it into a PNG so the AI can look). The Sim's unit tests run earlier, with `node tools/dotnet.js test` |
 | 2 | **Unity check** | GitHub, automatic, about 10–15 min; on a PC `tools/unity.js test` | Today: import, compile, the editmode tests (`Editor/Tests`: the boot scene and ship parts, the model catalog matches the Models folder, every model finds its parts, the viewer scene, the starfield) and the "Unity changed nothing" check. Planned in `unity-shell`: a PlayMode smoke test (`Boot` runs 300 frames with no error). No build. Sim tests are not copied in: they run in dotnet (NUnit 4; Unity has 3.5) |
 | 3 | **Real build** | minutes | The web build played in headless Chromium; saves PNGs, state and console log |
 

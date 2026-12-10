@@ -1,0 +1,5 @@
+<!-- Keeps GD.Data whole in IL2CPP builds (managed stripping is High): Newtonsoft builds the data records by reflection,
+     so their constructors and properties have no direct callers and would be stripped. -->
+<linker>
+  <assembly fullname="GD.Data" preserve="all" />
+</linker>

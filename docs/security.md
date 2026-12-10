@@ -13,12 +13,13 @@ Security comes first, even before speed of development.
   - **Secrets by their shape:** private keys, GitHub, Google, New Relic, AWS, Slack, Stripe and Resend keys, JWTs, passwords inside URLs,
     and any long value given to a name like `password`, `token`, `apiKey`, `secret`.
   - **Big files:** over 5 MB.
-  - **Unsafe shortcuts** in `server/` code: `eval`, HTML from text (`innerHTML`), SQL built from text, `Access-Control-Allow-Origin: *`,
+  - **Unsafe shortcuts** in `server/` code and the game's web code (`.jslib` bridges, the WebGL template): `eval`, HTML from text (`innerHTML`), SQL built from text, `Access-Control-Allow-Origin: *`,
     switched-off HTTPS checks, secrets in `console.*`, `Math.random`, `debugger`.
     A real exception needs `guard:allow <reason>` on that line; the reason is read in review. Secrets have no exception.
-  - **For the Unity project**: secret files `*.keystore`, `*.jks`, `*.p12`, `*.p8`, `*.mobileprovision`, `*.ulf`, `*.alf` (Unity licence files) are blocked today; the C# rules come in task `sim-core`:
-    - no certificate bypass (`certificateHandler`, `ServerCertificateValidationCallback`), no `BinaryFormatter`, no token in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets;
-    - the Sim bans of `docs/architecture.md` (threads, file IO, `DateTime.Now`, unseeded random, mutable statics, reflection).
+  - **For the Unity project**: secret files `*.keystore`, `*.jks`, `*.p12`, `*.p8`, `*.mobileprovision`, `*.ulf`, `*.alf` (Unity licence files); and in every `.cs` file of `game/`:
+    - no certificate bypass (`certificateHandler`, `CertificateHandler` subclasses, `ServerCertificateValidationCallback`), no `BinaryFormatter` (or its unsafe kin), no token in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets.
+      Each rule has a bad sample in `tools/check/security.js`.
+    - The Sim's bans of `docs/architecture.md` (threads, file IO, `DateTime.Now`, unseeded random, mutable statics, reflection) are a check, not the guard: `tools/check/sim.js`.
   - **The release web build** is scanned for secrets, the New Relic licence key, and the names of DevTools and the TestBridge, once the release build exists in its final form (task `unity-shell`).
 - A false alarm is fixed in the guard (with a line in `docs/decisions.md`), never by hiding the value.
 - GitHub's own secret scanning and push protection are on too (free for public repositories).

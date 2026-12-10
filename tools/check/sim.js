@@ -1,0 +1,68 @@
+/* Check topic: the Sim (docs/architecture.md → Sim and View, Assemblies). Engine-free folders have asmdefs with
+   "noEngineReferences": true, and their code avoids what breaks determinism or fast Play Mode: threads and tasks, file IO,
+   the clock, unseeded random, mutable statics, reflection (only GD.Data may reflect: Newtonsoft). Every C# file has at most
+   300 lines. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
+const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
+const { root, bad, read, lines, files, short } = require('./ctx');
+
+const GAME = path.join(root, 'game/Assets/_Game');
+const ENGINE_FREE = /^(Core\/Sim|Data|App\/Sim|Features\/[^/]+\/Sim|DevTools\/Scenarios)(\/|$)/;   // relative to _Game
+const BANS = [
+  [/\bSystem\.Threading\b|\bThread(Pool)?\b|\bTask\b|\basync\b|\bawait\b|\bParallel\.|\bInterlocked\b|\block\s*\(/, 'threads and tasks'],
+  [/\bSystem\.IO\b|\b(File|Directory|Path)\.\w+\(|\b(StreamReader|StreamWriter|FileStream)\b/, 'file IO'],
+  [/\bDateTime(Offset)?\.(Now|UtcNow|Today)\b|\bStopwatch\b|\bEnvironment\.TickCount/, 'the clock (the Sim counts ticks)'],
+  [/\bSystem\.Random\b|\bnew\s+Random\s*\(|\bUnityEngine\.Random\b|\bGuid\.NewGuid\b/, 'unseeded random (use the Sim\'s Rng)'],
+  [/\bstatic\s+(?!readonly\b|class\b|partial\b|void\b|extern\b|implicit\b|explicit\b|async\b)[\w<>[\],.?]+(\s*<[^>]*>)?\s+\w+\s*(=(?![>=])|;|\{\s*(get|set))/, 'a mutable static (fast Play Mode keeps it between runs)'],
+  [/\bstatic\s+readonly\s+(?!(int|uint|long|ulong|short|ushort|byte|sbyte|float|double|bool|char|string|decimal)\s+\w+\s*[=;])/, 'a static readonly object (its insides can still change between runs; only numbers, bools and strings)'],
+  [/\bstatic\s+(readonly\s+)?event\b/, 'a static event (its listeners outlive the run)'],
+  [/\bstatic\s+\([^)]*\)\s+\w+\s*(=(?![>=])|;|\{\s*(get|set))/, 'a mutable static tuple'],
+];
+const REFLECTION = [/\bSystem\.Reflection\b|\bActivator\b|\btypeof\s*\(|\.GetType\s*\(|\bType\.GetType\b|\bAssembly\.|\bdynamic\b|\bJsonConvert\b|\bJsonSerializer\b|\.ToObject\s*<|\.FromObject\s*\(/, 'reflection (only GD.Data may use it)'];
+
+/* The problems of one engine-free C# file: comments and strings are not code. */
+function bans(text, reflectionAllowed) {
+  const found = [], rules = reflectionAllowed ? BANS : [...BANS, REFLECTION];
+  text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n').forEach((line, i) => {
+    const code = line.replace(/@?"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'/g, '""').replace(/\/\/.*$/, '');
+    for (const [re, what] of rules) if (re.test(code)) found.push(`${i + 1}: ${what}`);
+  });
+  return found;
+}
+
+const CASES = { // line → must it be banned? (in the Sim, where reflection is banned too)
+  'using System.Threading.Tasks;': 1, 'await Task.Delay(1);': 1, 'new Thread(Run).Start();': 1, 'lock (gate) { }': 1,
+  'var t = File.ReadAllText(p);': 1, 'using System.IO;': 1, 'var now = DateTime.Now;': 1, 'var t = DateTime.UtcNow;': 1, 'var w = Stopwatch.StartNew();': 1,
+  'var r = new Random(3);': 1, 'var r = new System.Random();': 1, 'float f = UnityEngine.Random.value;': 1, 'var g = Guid.NewGuid();': 1,
+  'static int count;': 1, 'public static float Speed = 2f;': 1, 'static List<int> cache = new List<int>();': 1, 'public static int Count { get; set; }': 1,
+  'var t = typeof(Body);': 1, 'x.GetType().Name': 1, 'using System.Reflection;': 1, 'JsonConvert.DeserializeObject<Body>(s)': 1, 'Activator.CreateInstance(t)': 1,
+  'static readonly int[] Steps = { 1 };': 1, 'static readonly List<int> shared = new List<int>();': 1, 'private static readonly Dictionary<string, int> ids = new();': 1,
+  'public static event Action<int> Died;': 1, 'static event System.Action Ticked;': 1, 'static (int, float) last;': 1, 'static (int a, int b) pair = (1, 2);': 1, 'static readonly (int, int) Origin = (0, 0);': 1,
+  'public const int TickRate = 30;': 0, 'static readonly int Max = 3;': 0, 'public static readonly string Name = "x";': 0, 'static (int, int) Split(int v) => (v, v);': 0, 'public static Vec2 Zero => default;': 0, 'public static string Write(Simulation sim)': 0,
+  'public static Vec2 operator +(Vec2 a, Vec2 b) => a;': 0, 'public static bool operator ==(Vec2 a, Vec2 b) => true;': 0, 'public static class Save': 0, 'var e = new Event("task.done", 1);': 0, '// a Thread here is a comment': 0,
+  'foreach (var c in sim.Commands)': 0, 'ref var b = ref bodies.Get(id);': 0, 'static T Need<T>(JObject o, string name)': 0,
+};
+
+module.exports = () => {
+  for (const [line, banned] of Object.entries(CASES))
+    if (!!bans(line, false).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
+
+  for (const f of files(GAME, /\.(cs|asmdef)$/)) {
+    const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
+    if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);
+    if (hidden || !ENGINE_FREE.test(where)) continue;
+    if (f.endsWith('.asmdef')) { if (JSON.parse(read(f)).noEngineReferences !== true) bad.push(`${short(f)}: an engine-free folder needs "noEngineReferences": true`); continue; }
+    for (const p of bans(read(f), where.startsWith('Data/'))) bad.push(`${short(f)}:${p.replace(": ", ": uses ")}, which the Sim bans (docs/architecture.md)`);
+  }
+  for (const dir of ['Core/Sim', 'Data']) if (fs.existsSync(path.join(GAME, dir)) && !files(path.join(GAME, dir), /\.asmdef$/).length) bad.push(`game/Assets/_Game/${dir} has no .asmdef`);
+
+  const dotnet = require('../dotnet.js');
+  if (!dotnet.available()) {
+    if (process.env.CI) bad.push('dotnet is missing on GitHub: check.yml must install it (actions/setup-dotnet)');
+    else console.log('Skipped the Sim tests: the .NET SDK 10 is not installed (cloud session: bash tools/cloud-setup.sh; PC: docs/operations.md).');
+    return;
+  }
+  const run = spawnSync(process.execPath, [path.join(root, 'tools/dotnet.js'), 'test'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const text = (run.stdout + run.stderr).trim().split('\n');
+  if (run.status) bad.push(`node tools/dotnet.js test failed:\n${text.filter(l => /error|fail/i.test(l)).slice(0, 15).join('\n') || text.slice(-15).join('\n')}`);
+  else console.log('Sim tests: ' + (text.find(l => /Passed!|Total:/.test(l)) || 'passed').trim());
+};

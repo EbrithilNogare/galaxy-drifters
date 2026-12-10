@@ -6,9 +6,11 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 - Our code lives only in `Assets/_Game/`. Other folders in `Assets/` (`Settings/`) are generated or third party: do not put our code there.
 - The Sim (rules) is plain C# with no Unity reference. If logic can live there, it lives there; the View only draws, plays sound and turns input into commands.
 - Files at most 300 lines. New content is data in `data/`, not code.
+- Engine-free code (`Core/Sim`, `Data`, later `Features/*/Sim`) is built and tested outside Unity too: `node tools/dotnet.js test` (NUnit 4 tests in `Tests~/`, which Unity ignores).
 
 ## Never hand-edit Unity's files
-- Scenes (`.unity`), prefabs, `.asset`, `.mat`, `ProjectSettings/`, `Packages/manifest.json` and the other YAML Unity writes: they hold GUIDs and file ids that a text edit breaks silently.
+- Scenes (`.unity`), prefabs, `.asset`, `.mat`, `ProjectSettings/`, `Packages/packages-lock.json` and the other YAML Unity writes: they hold GUIDs and file ids that a text edit breaks silently.
+- **Packages:** add, remove or change one package line in `Packages/manifest.json`; a PC session then runs Unity `compile`, which writes `packages-lock.json`; commit both. Never hand-edit the lock.
 - Change them with an Editor method in `Assets/_Game/Editor/` (for example `ProjectSetup`), run it with `tools/unity.js run <method>`, then commit **what Unity wrote**. Make the method safe to run again.
 - **Id churn:** when Unity rewrites a file only to renumber ids or reorder lines, it is not a change. Agents cannot touch git: **list those files in your report**, and the orchestrator reverts them.
   GitHub's Unity check fails when Unity changes or creates a tracked file.
@@ -17,7 +19,8 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 ## `.meta` files
 - Every file and folder under `Assets/` has a `.meta` next to it, and no `.meta` is left without its file. Commit them together with the file; move or delete both together.
 - A new asset gets its `.meta` from Unity (`tools/unity.js compile` in a PC session), never from a copy: a copied GUID is a bug that shows up much later.
-- **Cloud sessions:** until `tools/unity-meta` exists (task `sim-core`), edit only files that already exist under `Assets/`. A new file has no `.meta`, and the Unity check turns red.
+- **Cloud sessions:** a hook (`.claude/settings.json`) runs `tools/unity-meta.js` after every Write: a new file or folder under `Assets/` gets a `.meta` with a fresh GUID, in Unity's own form.
+  Files made another way (shell `mv`, `cp`, `mkdir`) do not: run `npm run fix`. `node tools/check.js` fails on any file without its `.meta`. Do not make scenes, prefabs or `.asset` files there: they need Unity.
 
 ## Running Unity (PC sessions only)
 - Cloud sessions never run Unity. Commands and the project lock: `docs/operations.md`. Never run two Unity commands at once.
@@ -25,4 +28,4 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 - `Library/`, `Temp/`, `Logs/`, `UserSettings/` and `*.csproj` are not committed.
 
 ## Before you say done
-`node tools/check.js`, then Unity `compile` and `test`.
+`node tools/check.js` (it runs the dotnet tests), then Unity `compile` and `test`.

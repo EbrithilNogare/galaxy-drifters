@@ -30,6 +30,20 @@ module.exports = () => {
   const crash = spawnSync(process.execPath, [path.join(root, 'tools/agent-guard.js'), 'shell'], { input: 'not json', encoding: 'utf8' });
   if (crash.status !== 2) bad.push('tools/agent-guard.js must block (exit 2) when its input is broken');
   
+  const { problems } = require('../guard.js');
+  const GUARD_CASES = [ // [file, one line, must the guard stop it?] Every rule has a bad sample; good ones prove it is not too wide.
+    ['game/Assets/_Game/App/View/Net.cs', 'request.certificateHandler = new AcceptAll();', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : UnityEngine.Networking.CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'var h = (CertificateHandler)null;', 1],
+    ['game/Assets/_Game/App/View/Net.cs', 'ServicePointManager.ServerCertificateValidationCallback = (a, b, c, d) => true;', 1],
+    ['game/Assets/_Game/App/View/Saves.cs', 'new BinaryFormatter().Deserialize(stream);', 1],
+    ['game/Assets/_Game/App/View/Login.cs', 'PlayerPrefs.SetString("token", value);', 1], ['game/Assets/_Game/App/View/SessionStore.cs', 'PlayerPrefs.SetString("token", value);', 0],
+    ['game/Assets/_Game/App/View/Login.cs', 'Debug.Log($"signed in with {token}");', 1], ['game/Assets/_Game/App/View/Login.cs', 'Debug.LogError("bad password " + password);', 1],
+    ['game/Assets/_Game/App/View/Login.cs', 'Debug.Log("signed in"); PlayerPrefs.SetInt("volume", 3);', 0], ['game/Assets/_Game/App/View/Net.cs', 'request.certificateHandler = pin; // guard:allow pinned key, review 2027', 0],
+    ['game/Assets/_Game/Platform/Web/Store.jslib', 'localStorage.setItem("token", t);', 1], ['game/Assets/_Game/Platform/Web/Store.jslib', 'eval(code);', 1],
+    ['game/Assets/WebGLTemplates/GD/TemplateData/boot.js', 'el.innerHTML = message;', 1], ['game/Assets/_Game/Platform/Web/Store.jslib', 'el.textContent = message;', 0],
+  ];
+  for (const [file, line, stop] of GUARD_CASES)
+    if (!!problems(file, line).length !== !!stop) bad.push(`tools/guard.js: "${line}" in ${file} should be ${stop ? 'stopped' : 'let through'}`);
+
   const guard = spawnSync(process.execPath, [path.join(root, 'tools/guard.js')], { encoding: 'utf8' });
   if (guard.status) bad.push(guard.stderr.trim());
   if (!process.env.CI && spawnSync('git', ['config', 'core.hooksPath'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== '.githooks')

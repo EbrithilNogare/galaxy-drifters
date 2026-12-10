@@ -30,8 +30,8 @@ const SECRET = [
 ];
 const PLACEHOLDER = /example|placeholder|your[_-]|xxx|<[^>]*>|\$\{|process\.env|env\.|changeme|dummy|test[_-]?only|\*{3}/i;
 
-/* Unsafe shortcuts in app code (server/). A real exception needs `guard:allow <reason>` on the same line. */
-const APP = /^server\/.*\.(ts|tsx|js|mjs|cjs|html)$/;
+/* Unsafe shortcuts in app code (server/, and the game's web code: .jslib bridges, the WebGL template). A real exception needs `guard:allow <reason>` on the same line. */
+const APP = /^(server\/.*\.(ts|tsx|js|mjs|cjs|html)|game\/.*\.jslib|game\/Assets\/WebGLTemplates\/.*\.(js|html))$/;
 const TOKEN_RULE = 'keeps a secret where any script can read it; only session.ts may store the token';
 const UNSAFE = [
   [/\beval\s*\(|\bnew\s+Function\s*\(/, 'runs text as code'],
@@ -44,6 +44,15 @@ const UNSAFE = [
   [/\blocalStorage\.\w+\([^)]*\b(token|session|password)\b/i, TOKEN_RULE],
   [/\bdebugger\s*;/, 'left-over debugger stop'],
 ];
+/* Unsafe shortcuts in the game's C# (every .cs file in game/); the same guard:allow exception. The Sim's own bans: tools/check/sim.js. */
+const CS = /^game\/.*\.cs$/;
+const PREFS_RULE = 'keeps a secret where any app can read it; only SessionStore may store the token';
+const UNSAFE_CS = [
+  [/\b[cC]ertificateHandler\b|\b(Server|Remote)CertificateValidationCallback\b/, 'bypasses or replaces HTTPS certificate checks'],
+  [/\b(BinaryFormatter|SoapFormatter|NetDataContractSerializer|LosFormatter|ObjectStateFormatter)\b/, 'unsafe deserializer: it can run code from a file; use JSON'],
+  [/\bPlayerPrefs\.Set\w*\s*\([^)]*\b(token|session|password|secret)/i, PREFS_RULE],
+  [/\b(Debug\.Log\w*|Console\.Write\w*)\s*\([^;]*\b(password|passwd|token|secret|cookie|authorization|session)\b/i, 'may print a secret into the logs'],
+];
 const MAX_MB = 5;
 
 function check(file, buf) {
@@ -52,20 +61,25 @@ function check(file, buf) {
   if (buf.length > MAX_MB * 1048576) bad.push(`${f}: ${(buf.length / 1048576).toFixed(1)} MB, more than ${MAX_MB} MB (big files do not belong in git)`);
   if (buf.subarray(0, 8000).includes(0)) return; // picture or other binary file
   const lines = buf.toString('utf8').split('\n');
-  lines.forEach((line, i) => scan(`${f}:${i + 1}`, line, APP.test(f) && !/\.test\.[jt]s$/.test(f)));
+  const rules = APP.test(f) && !/\.test\.[jt]s$/.test(f) ? UNSAFE : CS.test(f) ? UNSAFE_CS : null;
+  lines.forEach((line, i) => scan(`${f}:${i + 1}`, line, rules));
 }
-function scan(where, line, app) {
+function scan(where, line, rules) {
   for (const [re, what] of SECRET) { const m = line.match(re); if (m && !(what.startsWith('value') && PLACEHOLDER.test(m[0]))) bad.push(`${where}: looks like a ${what}`); }
-  if (app && !/guard:allow \S/.test(line)) for (const [re, what] of UNSAFE)
-    if (re.test(line) && !(what === TOKEN_RULE && /\/session\.ts:/.test(where))) bad.push(`${where}: ${what}`);
+  if (rules && !/guard:allow \S/.test(line)) for (const [re, what] of rules)
+    if (re.test(line) && !(what === TOKEN_RULE && /\/session\.ts:/.test(where)) && !(what === PREFS_RULE && /\/SessionStore\.cs:/.test(where))) bad.push(`${where}: ${what}`);
 }
+
+/* For the check's own tests (tools/check/security.js): the problems the guard finds in one file. */
+module.exports = { problems(file, text) { const from = bad.length; check(file, Buffer.from(text)); return bad.splice(from); } };
+if (require.main !== module) return;
 
 if (mode === '--history') {
   let commit = '', file = '', n = 0;
   for (const line of git('log', '-p', '--all', '--no-color', '--format=@@commit %h').toString('utf8').split('\n')) {
     if (line.startsWith('@@commit ')) commit = line.slice(9);
     else if (line.startsWith('+++ b/')) { file = line.slice(6); n = 0; for (const [re, what] of SECRET_FILE) if (re.test(file) && !EXAMPLE.test(file)) bad.push(`${commit} ${file}: ${what} in history`); }
-    else if (line.startsWith('+') && !line.startsWith('+++')) scan(`${commit} ${file}`, line.slice(1), false, ++n);
+    else if (line.startsWith('+') && !line.startsWith('+++')) scan(`${commit} ${file}`, line.slice(1), null, ++n);
   }
 } else {
   const staged = mode === '--staged';

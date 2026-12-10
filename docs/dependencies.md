@@ -4,7 +4,7 @@ Every direct dependency has one line here: what it does and why we need it. `too
 Code is a liability: before adding one, look for a way without it.
 
 ## Rules
-- **One version.** Each thing exists in one version in the whole repository (Unity project, dotnet side, server). Newtonsoft is the same version in Unity and in NuGet.
+- **One version.** Each thing exists in one version in the whole repository (Unity project, dotnet side, server). Newtonsoft is the same version in Unity and in NuGet: `tools/dotnet.js` pairs the two, the check compares it with the manifest.
 - **Pinned.** Exact versions in lock files (`game/Packages/packages-lock.json`, `package-lock.json`); GitHub Actions by full commit hash with the tag as a comment
   (`docs/security.md`); Unity by `game/ProjectSettings/ProjectVersion.txt`.
 - **To add one, ask the user** (CLAUDE.md, "Grill the user"): say what it is for, what it costs (size in the web build, licence, upkeep) and what the alternative is.
@@ -23,9 +23,9 @@ Code is a liability: before adding one, look for a way without it.
 | Built-in modules (`com.unity.modules.*`) named in the manifest: `imageconversion`, `unitywebrequesttexture`, `androidjni` | 1.0.0 | glTFast loads `.glb` models with pictures through them, `Snapshot` saves a PNG (`EncodeToPNG`), the Android player needs `androidjni`. Cost in the web build: almost nothing, Unity strips what the code does not call |
 | Modules that stay only because a package needs them (not in the manifest; the lock file lists them) | 1.0.0 | `ui`, `imgui` (uGUI); `uielements` with `physics`, `animation`, `accessibility`, `hierarchycore` (Input System); `jsonserialize`, `unitywebrequest` (glTFast) |
 | Removed in task `build-fast` | | `com.unity.ide.visualstudio` (template, only makes the IDE's C# projects: add it back locally in Package Manager if Visual Studio is wanted) and the modules `adaptiveperformance`, `assetbundle`, `audio` (add it back with the first sound), `director`, `particlesystem`, `screencapture`, `tetgen`, `timelinefoundation`, `unitywebrequestassetbundle`, `unitywebrequestaudio`, `unitywebrequestwww`. Effect on size and time: `docs/operations.md` → Build speed and size |
-| Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`) | planned, task `sim-core` | Reads `data/*.json` and saves in `GD.Data`, the one place that may use reflection |
-| .NET SDK | 10.0.x, `global.json` (task `sim-core`) | `dotnet build` and `dotnet test` of the Sim in cloud sessions; netstandard2.1 and C# 9, like Unity |
-| NUnit 4 (NuGet) | planned, task `sim-core` | Sim tests under `dotnet test` |
+| Newtonsoft JSON: Unity `com.unity.nuget.newtonsoft-json`, NuGet `Newtonsoft.Json` | 3.2.2 in Unity, whose DLL is Json.NET 13.0.2; NuGet 13.0.2 | Reads `data/*.json` into records in `GD.Data` (the one place that may use reflection); the save is written and read through its JSON tree (`JObject`, no reflection) in `Core/Sim`. Size in the web build: not measured yet |
+| .NET SDK | 10.0.x, `global.json` (any 10.0 feature band) | `dotnet build` and `dotnet test` of the Sim (`tools/dotnet.js`) on the PC, in cloud sessions and on GitHub; builds netstandard2.1 and C# 9, like Unity |
+| NuGet `NUnit`, `NUnit3TestAdapter`, `Microsoft.NET.Test.Sdk` | 4.6.1, 6.4.0, 18.13.0 (exact, in `tools/dotnet.js`) | The Sim's tests under `dotnet test` (NUnit 4; Unity's own tests keep its NUnit 3.5) |
 
 ## Tools and pipelines
 | Dependency | Pin | Why |
@@ -33,7 +33,7 @@ Code is a liability: before adding one, look for a way without it.
 | node | 22 | Every tool is a node script, so it runs on Windows and Linux alike |
 | Playwright (`playwright`) | 1.65.2 (root `package.json`) | Plays the web build in headless Chromium (`tools/play.js`) |
 | GameCI `game-ci/unity-test-runner`, `game-ci/unity-builder` | v4.3.2, v5.0.1, by hash. Builder: `containerRegistryImageVersion: 4`. Test runner: `customImage: unityci/editor:ubuntu-6000.7.0f1-base-4` | Unity on GitHub's machines (`docs/operations.md`). Version 4 is the only one with `6000.7.0f1` images; the default il2cpp test image makes Unity add Linux toolchain packages to the manifest, so the base image is used |
-| `actions/checkout`, `actions/setup-node`, `actions/cache`, `actions/upload-artifact`, `actions/download-artifact`, `actions/upload-pages-artifact`, `actions/deploy-pages` | by hash, tags in the workflows | Check out, node, cache `game/Library`, pass build files, publish to GitHub Pages |
+| `actions/checkout`, `actions/setup-node`, `actions/setup-dotnet`, `actions/cache`, `actions/upload-artifact`, `actions/download-artifact`, `actions/upload-pages-artifact`, `actions/deploy-pages` | by hash, tags in the workflows | Check out, node, the .NET SDK (from `global.json`), cache `game/Library`, pass build files, publish to GitHub Pages |
 | `jlumbroso/free-disk-space` | v1.3.1, by hash | Frees disk on the runner before the Android build (the Android image is the largest) |
 | GitHub CLI (`gh`) | pre-installed in cloud sessions | Starts and watches runs, downloads artifacts |
 | Dependabot alerts | on, security only | Warns of known holes; no update pull requests |

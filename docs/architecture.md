@@ -8,7 +8,7 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 | Part | State |
 |---|---|
 | `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Core/View` (`ModelParts`, `Starfield`), `DebugMenu/` (Debug button, model viewer), `Editor/` (`Build`, `ProjectSetup`, `DebugMenuSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported; Debug menu with the model viewer) |
-| `Core/Sim`, `Data`, `tools/dotnet`, `tools/unity-meta` | Planned: task `sim-core` |
+| `Core/Sim`, `Data` (engine-free, NUnit 4 tests in their `Tests~/`), `tools/dotnet.js` (builds and tests them outside Unity), `tools/unity-meta.js` (`.meta` files in cloud sessions) | Exists (the core with no feature yet; `GD.Data` with no topic yet) |
 | the rest of `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
 | `DevTools/` (scenarios, TestBridge), `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
 | `UI/` | Planned: task `ui-kit` |
@@ -24,9 +24,9 @@ The sections below are the rules for the code that exists and for the code to co
   Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
   project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
-- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (a `link.xml` only if something breaks), Input System only, splash screen off, fast Play Mode (no domain reload).
+- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (a `link.xml` only where reflection needs one: today `Data/link.xml`), Input System only, splash screen off, fast Play Mode (no domain reload).
   **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template, managed stripping High, web IL2CPP code generation "OptimizeSize", web code optimization DiskSize (release) or BuildTimes (dev), only the packages we use (effects: `docs/operations.md` → Build speed and size).
-  **Not yet:** a `link.xml` (nothing needed it so far; `GD.Data` may, task `sim-core`).
+  `Data/link.xml` exists: it keeps `GD.Data` whole under stripping (Newtonsoft builds its records by reflection); not yet tried in a build, as nothing loads data there before task `unity-shell`.
 - **Web:** our own WebGL template on GitHub Pages (`docs/operations.md`): `game/Assets/WebGLTemplates/GD/` (Unity only finds templates under `Assets/WebGLTemplates/`; `ProjectSetup` selects it).
   Plain loader, fullscreen button, no libraries. The `Platform/Web/` row below holds only the `.jslib` bridges. **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 
@@ -37,16 +37,19 @@ The sections below are the rules for the code that exists and for the code to co
 - **Commands** (input, from the View) go into the Sim; **events** (`ship.destroyed`, `cargo.sold`…) come out. Features talk through events and Core components, never directly.
 - **Determinism:** same build, seed and commands → the same run. Runtimes (dotnet x64, IL2CPP on wasm, ARM) may differ in float math,
   so comparisons between runners use events and values with tolerances, never exact floats.
-- **Banned in the Sim** ✓: threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random),
-  mutable statics (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `link.xml` keeps it under IL2CPP).
+- **Banned in the Sim** ✓ (a check, `tools/check/sim.js`, not the guard): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random),
+  mutable statics, static events and static collections (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `Data/link.xml` keeps it under IL2CPP).
+  `Core/Sim` uses Newtonsoft only for the save, and only its JSON tree (`JObject`, in `Save.cs`), which needs no reflection.
+- **Short-lived things are not entities:** shots, effects and particles live in their own system's pooled arrays. Entity numbers are never reused and every store and loop runs to `NextId`
+  (at most `World.MaxIds`), so an entity per shot would grow them without end. Entities are ships, rocks, stations, loot: things that last.
 
 ## Folders under `game/Assets/_Game/` (everything of ours; other folders in `Assets` are generated or third party)
 | Folder | Holds | Engine |
 |---|---|---|
-| `Core/Sim/` | Loop, world, commands, events, seeded random, save and upgrade steps | none |
+| `Core/Sim/` | `Simulation` (the 30 Hz tick, systems in order, `Command`s in, `Event`s out, `Hash()` of the state), `World` (entities as numbers, one `Store<T>` per component, Core's `Body`: position, previous position, velocity), `Motion`, `Rng` (PCG32), `Save` and `SaveUpgrades` (JSON tree, no reflection) | none |
 | `Core/View/` | Tick driver, interpolation, camera, input → commands, model lookup. Today: `ModelParts` (fills a ship's `part:<name>#n` nodes from `parts.glb`, used by `GameRoot` and the viewer) and `Starfield` (the star background: one mesh from a seed, `Resources/Starfield.shader`, no per-frame work; `Starfield.Create()`; the game scene will use it too) | Unity |
 | `DebugMenu/` | The Debug item of the menu row and its panel (a list of tools: the model viewer today, a console later); the viewer scene `ModelViewer.unity` and `ModelCatalog.asset` (every `.glb` under `Art/Models`, written by `Editor/DebugMenuSetup`, which `ProjectSetup` runs; an editmode test fails when it is out of date). In every build, until the store release (`docs/decisions.md` 2026-12-10) | Unity |
-| `Data/` | C# records for `data/*.json`, loader (`GD.Data`), validation | none |
+| `Data/` | `GD.Data`: `Topic<T>` (a `data/<name>.json` file as C# records), `DataSet.Load` / `Check` (types, ids, links), `GameTopics` (the topics the game reads: none yet) | none |
 | `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
 | `App/Sim/`, `App/View/` | `FeatureList.cs` (features that are on), `Boot.unity`, `GameRoot` (composition root), platform services (storage, http, log sinks) | Sim none |
@@ -57,7 +60,8 @@ The sections below are the rules for the code that exists and for the code to co
 Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves that must still load), `tools/`, `server/`, `design/`, `docs/`. Each top-level entry is named in `CLAUDE.md`.
 
 ## Assemblies ✓ (checked on the asmdef files)
-- Sim assemblies have `noEngineReferences: true` and compile under `dotnet` from one generated project outside `game/` (output in `out/dotnet/`); netstandard2.1, C# 9, like Unity.
+- Sim assemblies have `noEngineReferences: true` and compile under `dotnet` from projects that `tools/dotnet.js` generates from their asmdefs (one each, plus one test project with every `Tests~`) outside `game/`, in `out/dotnet/`; netstandard2.1, C# 9, like Unity.
+  An engine-free asmdef may use only other engine-free ones; its precompiled references (`Newtonsoft.Json.dll`, with `overrideReferences`) map to their NuGet twins.
 - `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
 - **A feature never uses another feature** (asmdef references, and `GD.Features.<Other>` in code).
 - `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]` and compiles only with the `GD_DEV` define.
@@ -96,7 +100,7 @@ Release builds never contain it: it needs `GD_DEV`, and the release build is sca
 ## Rules
 - Numbers about the game live in `data/`, not in the code. At most 300 lines per file ✓, C# included. A file or folder under `game/Assets` has a `.meta` and no `.meta` is left alone ✓.
 - Unity's own files: GitHub's Unity check fails when Unity changed or created a tracked file (`docs/operations.md`).
-- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load ✓. Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB).
+- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB).
   Always saved on the device first; the `cloud-save` feature copies it to the server.
 - No Git LFS for now: models are small, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7).
 - Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.

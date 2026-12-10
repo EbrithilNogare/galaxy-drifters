@@ -67,15 +67,16 @@ Each fact has one home. Link to it, never copy it.
 | `design/renders/` | Blender renders of the models for the design doc |
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
 | `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
-| `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup, repo settings, npm commands, licence, readme |
+| `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `global.json`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup (a hook writes missing `.meta` files in cloud sessions), repo settings, the .NET SDK pin, npm commands, licence, readme |
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (round 1 `ranks`, round 2 `ranks2`); delete after the pick |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
-| `tools/check.js`, `tools/check/`, `tools/balance.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers |
+| `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/dotnet.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers; builds and tests the Sim with dotnet, `npm run test` |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
-| `tools/unity.js`, `tools/play.js` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`) |
+| `tools/unity.js`, `tools/play.js`, `tools/unity-meta.js`, `tools/cloud-setup.sh` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`); writes missing `.meta` files, `npm run fix`; what a cloud session installs |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`; rules for working in it: `game/CLAUDE.md`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
+| `tests/` | Tests across features: `saves/` holds old saves that must keep loading (a dotnet test reads every file); whole-game scenarios come later |
 | `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
 | `server/` | Cloudflare Worker + D1 (`npm run server`, `npm run typecheck`). Only `GET /health` until M6; the plan is in `docs/architecture.md` |
 | GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |

@@ -74,8 +74,8 @@ out/                local output: dotnet build, play results (git-ignored)
 `frontend/` and `shared/` are never created; drop every mention. `contracts/` (OpenAPI shared by game and server) comes only with accounts (M6). Until then the log-field table in `docs/operations.md` is the one home.
 
 ## 4. Game architecture rules (✓ = a check enforces it)
-- **Sim assemblies**: `noEngineReferences: true` ✓; compiled by `dotnet` from one generated `Sim.csproj` outside `game/` ✓ (`tools/dotnet.js`, output in `out/dotnet/`, never inside `Assets`); netstandard2.1 and C# 9, the same as Unity ✓.
-  - Banned in the Sim ✓ (guard): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random), mutable statics (Unity's fast Play Mode skips domain reloads), reflection.
+- **Sim assemblies**: `noEngineReferences: true` ✓; compiled by `dotnet`, one project per asmdef, outside `game/` ✓ (`tools/dotnet.js`, output in `out/dotnet/`, never inside `Assets`); netstandard2.1 and C# 9, the same as Unity ✓.
+  - Banned in the Sim ✓ (check, `tools/check/sim.js`): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random), mutable statics (Unity's fast Play Mode skips domain reloads), reflection.
   - Only `GD.Data` may use reflection: Newtonsoft through `com.unity.nuget.newtonsoft-json`, with the same version pinned in NuGet ✓, and a `link.xml` so IL2CPP keeps it. Records need an `IsExternalInit` shim in Unity.
 - **Assembly graph** ✓ (checked on the asmdef files):
   - `Features.X.Sim` uses only `Core.Sim` and `Data`.
@@ -91,7 +91,7 @@ out/                local output: dotnet build, play results (git-ignored)
   - `tools/unity-meta.js --fix` writes them with fresh GUIDs; a Claude Code hook runs it after each edit there.
 - **Unity's own files**: GitHub's Unity check fails if Unity changed or created any tracked file (it prints the diff). Settings change only through `Editor/` setup methods, run in a PC session (`npm run unity -- run <Method>`); the AI then commits what Unity wrote.
 - **Project settings**:
-  - URP, linear colour, WebGL 2, IL2CPP everywhere, stripping High (no `link.xml` needed so far); web IL2CPP OptimizeSize, release code optimization DiskSize (decisions 2026-12-10).
+  - URP, linear colour, WebGL 2, IL2CPP everywhere, stripping High (`Data/link.xml` keeps what GD.Data needs); web IL2CPP OptimizeSize, release code optimization DiskSize (decisions 2026-12-10).
   - Input System only; splash screen off; fast Play Mode (no domain reload); text serialisation with visible `.meta` files (Unity's defaults).
 - **Packages**: start with URP, Input System, glTFast, Newtonsoft and Test Framework. Remove every template package nobody named. Each one has a line in `docs/dependencies.md` ✓.
 

@@ -1,0 +1,9 @@
+{
+    "name": "GD.Core.Sim",
+    "rootNamespace": "GD.Core.Sim",
+    "references": [],
+    "overrideReferences": true,
+    "precompiledReferences": ["Newtonsoft.Json.dll"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}
