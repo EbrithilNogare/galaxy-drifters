@@ -13,7 +13,7 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 | `DevTools/Scenarios`, the rest of the TestBridge, `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
 | `UI/` | Planned: task `ui-kit` |
 | `Features/<F>/` | Planned: the first one, flight, in task `m1-fly` |
-| `server/` | Worker with `GET /health` only; accounts and saves are planned (M6) |
+| `server/` | Worker with `GET /health` and the guest save (`GET`/`PUT /save`); accounts and the account save are planned (M6) |
 
 The sections below are the rules for the code that exists and for the code to come; the table says which is which.
 
@@ -103,29 +103,34 @@ Release builds never contain it: in a player it needs `GD_DEV` (given to `-dev` 
 - Unity's own files: GitHub's Unity check fails when Unity changed or created a tracked file (`docs/operations.md`).
 - **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB). `Save.Read` refuses a text over `Save.MaxChars` (256 KB, the server's limit) before parsing it.
   Always saved on the device first; the `cloud-save` feature copies it to the server.
-- No Git LFS for now: models are small, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7).
+- No Git LFS, ever: plain git only (decisions 2026-12-10; a check fails on `filter=lfs` or `.lfsconfig`). Models are small, and the guard keeps every file under 5 MB.
 - Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.
 
-## Server: accounts and cloud saves (planned)
+## Server: guest saves (built), accounts and cloud saves (planned)
 **Cloudflare Worker + D1** on the **free plan**, code in `server/`. Play on the computer, close it, open it on the phone, same progress.
 The game never needs the server: without a connection, or without the `cloud-save` feature, it plays and saves on the device.
 
 | In `server/` | Holds |
 |---|---|
-| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework |
-| `migrations/0001_accounts.sql`… | **The source of truth for the database:** hand-written SQL, numbered, never edited after they ran |
+| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework: `index.ts` (routes, CORS, one log line per request), `save.ts` (the guest save), `http.ts`, `log.ts`, `env.ts` |
+| `migrations/0001_guests.sql`… | **The source of truth for the database:** hand-written SQL, numbered, never edited after they ran |
 | `src/db/schema.sql`, `src/db/types.ts` | Generated from the migrations (all current tables; one type per table). Read, never edit |
-| `wrangler.jsonc` | Worker name, D1 binding, logs, the allowed game address. No secrets |
-| `test/` | Vitest in the Workers runtime, against a local database |
+| `wrangler.jsonc` | Worker name, D1 binding, rate limits, logs, the allowed game address. No secrets. Local overrides: `.dev.vars` (copy `.dev.vars.example`) |
+| `test/` | `node:test` against the real Worker in a local Workers runtime and local D1 (wrangler's test harness, no extra package): `npm run test -w server` |
 
-**Database as code, no ORM:** a small tool of ours (tools/db.js, planned, no dependencies) applies the migrations to an empty in-memory database
+**Database as code, no ORM:** `tools/db.js` (no dependencies) applies the migrations to an empty in-memory database
 (`node:sqlite`) and writes `schema.sql` and `types.ts`; the check fails when they are out of date. Queries are plain D1 with `?` and `.bind()`.
 The live database changes only through `wrangler d1 migrations apply --remote` in the deploy.
-**Tables (plan):** `users` (id, nickname unique ignoring case, salt, password check value, Google id, created), `sessions` (SHA-256 of the token, user, expires),
-`saves` (user, save, save version, revision, updated), `tries` (account or address, failed tries, until).
+**Tables:** `guests` ✓ (built: id, SHA-256 of the device key, save bytes, length, save version, created, updated). Plan: `users` (id, nickname unique ignoring case, salt, password check value, Google id, created), `sessions` (SHA-256 of the token, user, expires),
+`saves` (user, save, save version, revision, updated; an account takes over its guest's row), `tries` (account or address, failed tries, until).
+
+**Guest save ✓** (task `guest-save-server`; the device side is `guest-save-game`): one save per device, found by the SHA-256 of a random key the device made (32 bytes, base64url or hex). No account, no cookie.
+`PUT /save` (`Authorization: Bearer <key>`, body = the save bytes, at most 256 KB → else `413`; optional `X-Save-Version`) → `201` the first time, `200` after, `{ok, updated}` (server time, ms) ·
+`GET /save` → the bytes, `X-Updated`, `X-Save-Version`; `404` if none. Errors are `{error, message}` where the message says what to do: `400` weak or malformed key, bad version, empty body · `401` no `Authorization` · `403` another web address ·
+`405` · `429` with `Retry-After`. Last write wins: no revision and no `409` yet (they come with accounts). Rate limit and CORS: `docs/security.md`.
 With accounts (M6) `contracts/api.yaml` (OpenAPI 3.1) becomes the one home of the API: server types are generated from it, C# DTOs are tested against its examples.
 
-**Endpoints** (sign-in and tokens: `docs/security.md`): `POST /auth/register` and `/auth/login` (nickname, password, Turnstile → bearer token) · `GET /auth/google` + `/callback` (OpenID Connect, PKCE; only the Google id is kept) ·
+**Endpoints with accounts** (planned; `/health` and the guest `/save` above exist; sign-in and tokens: `docs/security.md`): `POST /auth/register` and `/auth/login` (nickname, password, Turnstile → bearer token) · `GET /auth/google` + `/callback` (OpenID Connect, PKCE; only the Google id is kept) ·
 `POST /auth/password` · `POST /auth/logout` · `GET /save` (save, revision, server time) · `PUT /save` (save + base revision; another device saved in between → `409` with the server's copy, the game asks which to keep) ·
 `DELETE /account` (asks for the password) · `GET /health` (version, commit, database answers) · `GET /config?schema=<n>` (balance numbers, task `remote-config`).
 

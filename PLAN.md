@@ -30,7 +30,7 @@ The plan was argued by a second agent before it was written; its corrections are
 | 13 | **uGUI** (Canvas), the pixel look from `docs/design-system.md`: 9-sliced frame sprites with Point filter, Departure Mono in TextMesh Pro, whole-number Canvas scale. Screens are built in C# from the UI kit, never as hand-edited prefabs (decision 14). No UI Toolkit. | User (2026-12-09, replaces the AI's UI Toolkit) | UI Toolkit (text files close to "DOM + CSS", easier for AI to edit) |
 | 14 | **Assets by code**: one scene (`Boot.unity`); everything else is spawned from code and data. Models are `.glb` from the Blender kit (glTFast). Shaders are hand-written HLSL, input is `.inputactions` JSON, project settings are changed by Editor methods run through Unity's command line in a PC session. | AI | Shader Graph and hand-edited prefabs (binary-like YAML with GUIDs that the AI can't safely edit) |
 | 15 | **Server stays TypeScript** on the Cloudflare Worker + D1 free plan. | AI | ASP.NET (costs money); .NET in a Worker (does not fit 3 MB / 10 ms); Unity Gaming Services (lock-in) |
-| 16 | **No Git LFS** for now: models are small and generated, and the guard keeps every file under 5 MB. Revisit when sound arrives (M7). | AI | LFS now (eats the free 10 GiB of bandwidth a month through CI checkouts) |
+| 16 | **No Git LFS, ever** (the user, 2026-12-10): plain git only; models are small and generated, and the guard keeps every file under 5 MB. | AI | LFS now (eats the free 10 GiB of bandwidth a month through CI checkouts) |
 
 ## 3. Target layout
 Folders appear when their first file is needed, never empty "for later".

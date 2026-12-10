@@ -14,6 +14,9 @@ module.exports = () => {
 
   /* 2. Line endings are fixed for every computer (the Windows PC and the Linux cloud agree). */
   if (!/^\* text=auto eol=lf$/m.test(read(path.join(root, '.gitattributes')))) bad.push('.gitattributes must contain the line "* text=auto eol=lf"');
+  // No Git LFS, ever (decisions 2026-12-10): plain git only.
+  if (/filter=lfs/.test(read(path.join(root, '.gitattributes')))) bad.push('.gitattributes uses Git LFS (filter=lfs): this project uses plain git only, never LFS');
+  if (fs.existsSync(path.join(root, '.lfsconfig'))) bad.push('.lfsconfig exists: this project uses plain git only, never LFS');
 
   /* 3. Every npm script is named in CLAUDE.md as `npm run <name>`, or run by another script. */
   const scripts = ['package.json', 'server/package.json'].flatMap(p => Object.entries(JSON.parse(read(path.join(root, p))).scripts || {}).map(([name, cmd]) => ({ p, name, cmd })));
