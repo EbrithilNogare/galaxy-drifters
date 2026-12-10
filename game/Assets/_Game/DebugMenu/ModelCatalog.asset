@@ -23,6 +23,18 @@ MonoBehaviour:
     path: Ships/nano.glb
     model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
   - group: Rocks
+    name: Ore Cubic 2
+    path: Rocks/ore_cubic_2.glb
+    model: {fileID: 3178138717970524700, guid: e13a8b2ec8af3db4b98348d0ffbab099, type: 3}
+  - group: Rocks
+    name: Ore Cubic 3
+    path: Rocks/ore_cubic_3.glb
+    model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
+  - group: Rocks
+    name: Ore Cubic 4
+    path: Rocks/ore_cubic_4.glb
+    model: {fileID: 2313827925508073275, guid: 5039085203b270a498f4834c7bf8ac65, type: 3}
+  - group: Rocks
     name: Piece Ore
     path: Rocks/piece_ore.glb
     model: {fileID: -8184944825322100456, guid: c30a2a51f1b35e14bb8896b035accfd6, type: 3}
