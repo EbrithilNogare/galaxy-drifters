@@ -1,6 +1,6 @@
 # Purpose: an Android APK (debug signing), started by hand when the game is in good shape. Upload to Google Play
 # joins at the first store release. versionCode = the number of commits.
-# "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy.yml ignore it) with the APK attached.
+# "release" also makes a GitHub release `vX.Y.N` (a 3-part tag: version.js and deploy-server.yml ignore it) with the APK attached.
 name: Build Android
 on:
   workflow_dispatch:
