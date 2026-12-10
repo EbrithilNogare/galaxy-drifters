@@ -1,7 +1,11 @@
-# Purpose: the web build, started by hand. Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
+# Purpose: the web build, runs on every push (skipping intermediate commits) and can also be started by hand.
+# Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
 # The summary lists every file's size. Compression: gzip with Unity's decompression fallback (Build.cs; Pages sends no Content-Encoding).
 name: Build web
 on:
+  push:
+    branches:
+      - main # Change this if your default branch has a different name
   workflow_dispatch:
     inputs:
       dev:
@@ -11,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: build-web
+  group: build-web-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -83,3 +87,4 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
