@@ -1,0 +1,1 @@
+{"v":2,"at":{"sys":"sol","x":12.5,"y":-3.0,"fly":"mili"},"pilot":{"coins":500,"xp":42,"level":3,"shield":40},"ships":[{"id":"nano","paint":"steel","hp":80},{"id":"mili","paint":"blue","hp":300}],"setups":[{"id":"micro","fit":"A100"},{"id":"mili","fit":"A100G40aG40b"},{"id":"nano","fit":"A100b101C102H103F104"}],"stock":"A11 B11 C11 D34 F11 G42 H11","cargo":"12,0,340"}

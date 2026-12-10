@@ -18,15 +18,6 @@ namespace GD.Core.Sim.Tests
         }
 
         [Test]
-        public void ContinuesFromItsState()
-        {
-            var a = new Rng(7);
-            a.Next(100);
-            var b = Rng.FromState(a.State);
-            for (int i = 0; i < 100; i++) Assert.That(b.NextUInt(), Is.EqualTo(a.NextUInt()));
-        }
-
-        [Test]
         public void StaysInItsRanges()
         {
             var rng = new Rng(1);

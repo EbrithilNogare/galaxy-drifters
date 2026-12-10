@@ -86,7 +86,7 @@ out/                local output: dotnet build, play results (git-ignored)
 - **Loop**: fixed 30 Hz tick; the View interpolates between the last two states and reads them, never owns them. Input becomes commands. Features talk through Sim events and Core components, as in today's `docs/architecture.md`.
 - **Feature lists**: one line per feature in `App/Sim/FeatureList.cs` and `App/View/FeatureList.cs`. Every feature folder is in both lists, in `gdd-data.js` `tech.features`, and has tests ✓.
 - **Determinism**: same build, same seed, same commands → the same run, exactly. Different runtimes (dotnet x64, IL2CPP on wasm, ARM phones) may differ in float math, so comparisons between runners use events and values with tolerances, never exact floats.
-- **Save**: JSON with a version number and upgrade steps. Every file in `tests/saves/` must load ✓. No gzip (`GZipStream` is unreliable on web; the server's 256 KB limit is plenty). Revisit only if a save passes 128 KB.
+- **Save**: JSON with a version number and upgrade steps. Every file in `tests/saves/` must load ✓. No gzip (`GZipStream` is unreliable on web; the server's 16 KB limit is plenty (a save is about 4 KB at worst)). Revisit only if a save passes 128 KB.
 - **Files** at most 300 lines ✓, C# included. Every file and folder under `game/Assets` has a `.meta`, and no `.meta` is left without its file ✓.
   - `tools/unity-meta.js --fix` writes them with fresh GUIDs; a Claude Code hook runs it after each edit there.
 - **Unity's own files**: GitHub's Unity check fails if Unity changed or created any tracked file (it prints the diff). Settings change only through `Editor/` setup methods, run in a PC session (`npm run unity -- run <Method>`); the AI then commits what Unity wrote.

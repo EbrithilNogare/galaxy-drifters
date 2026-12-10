@@ -52,6 +52,10 @@ module.exports = () => {
   for (const [line, banned] of Object.entries(CASES))
     if (!!bans(line).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
 
+  const cap = (file, re) => (read(path.join(root, file)).match(re) || [])[1];   // the save cap in KB: the game and the server must agree (docs/design/12-save.md)
+  const gameCap = cap('game/Assets/_Game/Core/Sim/Save.cs', /MaxBytes\s*=\s*(\d+) \* 1024/), serverCap = cap('server/src/save.ts', /MAX_SAVE_BYTES\s*=\s*(\d+) \* 1024/);
+  if (!gameCap || gameCap !== serverCap) bad.push(`Save.MaxBytes (${gameCap}) and MAX_SAVE_BYTES in server/src/save.ts (${serverCap}) must be the same number of KB`);
+
   for (const f of files(GAME, /\.(cs|asmdef)$/)) {
     const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
     if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);

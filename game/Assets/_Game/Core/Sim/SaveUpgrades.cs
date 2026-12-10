@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using GD.Data;
+
+namespace GD.Core.Sim
+{
+    /// <summary>The steps that bring an old save up to today's format, one per version: step i turns version i+1 into i+2.
+    /// A step edits the JSON tree in place. Never edit a step after release: add a new one (old saves in tests/saves/ must keep loading).
+    /// Version 1 called its version number "version", version 2 on call it "v".</summary>
+    public sealed class SaveUpgrades
+    {
+        public delegate void Step(Json save);
+
+        readonly Step[] steps;
+
+        public SaveUpgrades(params Step[] steps) { this.steps = steps; }
+
+        /// <summary>The version a save has after all steps: today's format.</summary>
+        public int Current => steps.Length + 1;
+
+        /// <summary>The version a save says it has, from "v" or, in the first format, "version".</summary>
+        public static int VersionOf(Json save)
+        {
+            save.Expect(JsonKind.Object);
+            return (save["v"] ?? save["version"] ?? throw new FormatException("save has no version")).AsInt();
+        }
+
+        public Json Upgrade(Json save)
+        {
+            int version = VersionOf(save);
+            if (version < 1 || version > Current) throw new FormatException($"save version {version} is unknown (this game reads 1 to {Current})");
+            for (; version < Current; version++)
+            {
+                steps[version - 1](save);
+                save.Remove("version");
+                save.Set("v", Json.Of(version + 1));
+            }
+            return save;
+        }
+    }
+
+    /// <summary>The upgrade steps of the game itself.</summary>
+    static class SaveSteps
+    {
+        /// <summary>Version 1 saved the Sim's world (tick, random state, every entity's body: only the drift test world ever wrote it).
+        /// Version 2 saves the player's things only. What a version 1 save becomes: a new pilot (500 coins, a Nano, no modules) at the position
+        /// of entity 1, the player's body (the origin when there is none); the rest of the world is dropped, because it is made from the seed.
+        /// Frozen: the numbers below are the start of design/gdd-data.js at the time, not today's.</summary>
+        public static void V1ToV2(Json save)
+        {
+            float x = 0, y = 0;
+            var entities = save["entities"];
+            if (entities != null && entities.Kind == JsonKind.Array)
+                foreach (var e in entities.Items)
+                {
+                    if (e.Kind != JsonKind.Object || e["id"]?.Kind != JsonKind.Number || e["id"].AsInt() != 1) continue;
+                    var pos = e["body"]?["pos"];
+                    if (pos != null && pos.Kind == JsonKind.Array && pos.Count == 2 && pos.Items[0].Kind == JsonKind.Number && pos.Items[1].Kind == JsonKind.Number)
+                    {
+                        x = pos.Items[0].AsFloat();
+                        y = pos.Items[1].AsFloat();
+                    }
+                }
+            foreach (var key in new List<string>(save.Keys)) save.Remove(key);
+            var nano = Json.Obj().Add("id", Json.Of("nano")).Add("paint", Json.Of("steel")).Add("hp", Json.Of(100));
+            save.Add("at", Json.Obj().Add("sys", Json.Of("sol")).Add("x", Json.Of(x)).Add("y", Json.Of(y)).Add("fly", Json.Of("nano")))
+                .Add("pilot", Json.Obj().Add("coins", Json.Of(500)).Add("xp", Json.Of(0)).Add("level", Json.Of(1)).Add("shield", Json.Of(0)))
+                .Add("ships", Json.Arr().Add(nano))
+                .Add("setups", Json.Arr())
+                .Add("stock", Json.Of(""))
+                .Add("cargo", Json.Of(""));
+        }
+    }
+}

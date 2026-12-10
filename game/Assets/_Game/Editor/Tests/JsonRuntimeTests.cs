@@ -19,19 +19,17 @@ namespace GD.EditorTools.Tests
         [Test]
         public void EveryOldSaveLoadsAndTodaysFormatIsWrittenBackByteForByte()
         {
+            // The ship grids the samples use (design/gdd-data.js → ships: floors, w, h, engines, outer).
+            var rules = new SaveRules(id => id == "nano" ? new ShipShape(1, 1, 3, 1, 1) : id == "micro" ? new ShipShape(1, 2, 3, 1, 1)
+                : id == "mili" ? new ShipShape(1, 3, 3, 1, 2) : (ShipShape?)null);
             var files = Directory.GetFiles(SavesFolder, "*.json");
             Assert.That(files, Is.Not.Empty);
             foreach (var file in files)
             {
                 var json = File.ReadAllText(file).Trim();
-                var sim = new Simulation(0, new GD.Core.Sim.Motion());
-                Save.Read(json, sim);
-                if (Json.Parse(json).Need("version").AsInt() == Save.Upgrades.Current)
-                {
-                    var again = new Simulation(0, new GD.Core.Sim.Motion());
-                    Save.Read(json, again);
-                    Assert.AreEqual(json, Save.Write(again), $"{Path.GetFileName(file)} came back different on this runtime");
-                }
+                var data = Save.Read(json, rules);
+                if (SaveUpgrades.VersionOf(Json.Parse(json)) == Save.Upgrades.Current)
+                    Assert.AreEqual(json, Save.Write(data, rules), $"{Path.GetFileName(file)} came back different on this runtime");
             }
         }
 

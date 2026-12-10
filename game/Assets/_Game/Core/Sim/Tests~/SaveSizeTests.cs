@@ -1,0 +1,80 @@
+using System.Linq;
+using System.Text;
+using GD.Core.Sim;
+using NUnit.Framework;
+
+namespace GD.Core.Sim.Tests
+{
+    /// <summary>The worst case of docs/design/12-save.md against the 16 KB cap, and the module letters against design/gdd-data.js.</summary>
+    public class SaveSizeTests
+    {
+        [Test]
+        public void TheLettersAreTheModulesOfTheDataInTheirOrderWithTheirSlots()
+        {
+            var modules = SaveSamples.Modules();
+            Assert.That(modules, Has.Count.EqualTo(ModuleKinds.Count), "a new module kind needs the next letter in ModuleKinds (never reuse one)");
+            for (int i = 0; i < modules.Count; i++)
+            {
+                char letter = (char)('A' + i);
+                Assert.That(ModuleKinds.Find(letter, out var id, out var slot), Is.True);
+                Assert.That((id, slot.ToString().ToLowerInvariant()), Is.EqualTo(modules[i]), "letter " + letter);
+                Assert.That(ModuleKinds.LetterOf(id), Is.EqualTo(letter));
+            }
+            Assert.That(ModuleKinds.Find((char)('A' + modules.Count), out _, out _), Is.False);
+            Assert.That(ModuleKinds.Find('a', out _, out _), Is.False, "lower case means turned, never a kind");
+            Assert.That(ModuleKinds.LetterOf("ghost"), Is.EqualTo('\0'));
+        }
+
+        [Test]
+        public void EveryResourceHasARoomInTheCargoString()
+        {
+            Assert.That(SaveSamples.Resources(), Is.LessThanOrEqualTo(64));
+        }
+
+        /// <summary>All 11 ships owned, each with its own setup: every inner cell, engine and laser slot filled with a 1x1 module (a growing
+        /// module only at M1, the others at any mark), all 32 kinds and marks in stock and the cargo full.</summary>
+        [Test]
+        public void TheWorstCaseStaysFarUnderTheCap()
+        {
+            var modules = SaveSamples.Modules();
+            var growing = SaveSamples.Growing();
+            Assert.That(growing, Is.EqualTo(new[] { "shield", "generator", "cargo" }), "the sample below must stay valid: update it with the data");
+            string[] inner = modules.Where(m => m.Slot == "inner").Select(m => m.Id).ToArray(),
+                engines = modules.Where(m => m.Slot == "engine").Select(m => m.Id).ToArray(),
+                outer = modules.Where(m => m.Slot == "outer").Select(m => m.Id).ToArray();
+            var d = new SaveData { System = "andromeda-12", X = 123456.78f, Y = -98765.43f, Coins = 1_000_000_000, Xp = 1_000_000_000, Level = 99, Shield = 2000 };
+            d.Ships.Clear();
+            int placed = 0, k = 0;
+            foreach (var pair in SaveSamples.Ships())
+            {
+                var s = pair.Value;
+                d.Ships.Add(new OwnedShip { Id = pair.Key, Paint = "steel", Hp = 3500 });
+                var setup = new ShipSetup { Ship = pair.Key };
+                for (int cell = 0; cell < s.Inner; cell++, k++)
+                {
+                    string id = inner[k % inner.Length];
+                    setup.Fitting.Add(new Placed(id, growing.Contains(id) ? 1 : 1 + k % 4, cell, turned: k % 2 == 0));
+                }
+                for (int e = 0; e < s.Engines; e++) setup.Fitting.Add(new Placed(engines[0], 4, s.Inner + e));
+                for (int o = 0; o < s.Outer; o++) setup.Fitting.Add(new Placed(outer[o % outer.Length], 4, s.Inner + s.Engines + o));
+                placed += setup.Fitting.Count;
+                d.Setups.Add(setup);
+            }
+            Assert.That(d.Ships, Has.Count.EqualTo(11));
+            Assert.That(placed, Is.EqualTo(606), "the spec's worst case: 499 inner cells, 41 engines, 66 lasers");
+            for (char letter = 'A'; letter < 'A' + ModuleKinds.Count; letter++)
+            {
+                ModuleKinds.Find(letter, out var id, out _);
+                for (int mark = 1; mark <= 4; mark++) d.Stock.Add(new Stocked(id, mark, 10_000_000));
+            }
+            d.Cargo.AddRange(Enumerable.Repeat(10_000_000, SaveSamples.Resources()));
+
+            var text = Save.Write(d, SaveSamples.Rules());   // reads itself back, so it is a valid save
+            int bytes = Encoding.UTF8.GetByteCount(text);
+            TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo)");
+            System.Console.WriteLine($"SAVE WORST CASE: {bytes} bytes of {Save.MaxBytes}");
+            Assert.That(bytes, Is.LessThan(Save.MaxBytes / 3), "the cap is meant to be 4x the worst case, with room for the sections that come later");
+            Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");
+        }
+    }
+}

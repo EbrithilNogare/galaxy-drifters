@@ -1,6 +1,5 @@
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using GD.Core.Sim;
 using GD.Data;
 using NUnit.Framework;
@@ -12,32 +11,26 @@ namespace GD.Core.Sim.Tests
     /// When the version goes up, keep the old files and add one written by the new version.</summary>
     public class OldSavesTests
     {
-        static string Folder([CallerFilePath] string here = "")
-        {
-            var dir = new DirectoryInfo(Path.GetDirectoryName(here));
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
-            Assert.That(dir, Is.Not.Null, "repository root (global.json) not found");
-            return Path.Combine(dir.FullName, "tests", "saves");
-        }
+        static readonly SaveRules Rules = SaveSamples.Rules();
 
-        static string[] Files() => Directory.GetFiles(Folder(), "*.json").OrderBy(f => f).ToArray();
+        static string[] Files() => Directory.GetFiles(Path.Combine(SaveSamples.Root(), "tests", "saves"), "*.json").OrderBy(f => f).ToArray();
 
         [Test]
-        public void ThereAreOldSaves() => Assert.That(Files(), Is.Not.Empty);
+        public void ThereAreOldSaves()
+        {
+            Assert.That(Files(), Is.Not.Empty);
+            var versions = Files().Select(f => SaveUpgrades.VersionOf(Json.Parse(File.ReadAllText(f)))).Distinct().OrderBy(v => v).ToArray();
+            Assert.That(versions, Is.EqualTo(Enumerable.Range(1, Save.Upgrades.Current).ToArray()), "one sample of every version, the oldest included");
+        }
 
         [TestCaseSource(nameof(Files))]
         public void LoadsAndTodaysFormatIsUnchanged(string file)
         {
             var json = File.ReadAllText(file).Trim();
-            var sim = new Simulation(0, new Motion());
-            Save.Read(json, sim);
-            sim.Step(30);   // and plays on
-            if (Json.Parse(json).Need("version").AsInt() == Save.Upgrades.Current)
-            {
-                var again = new Simulation(0, new Motion());
-                Save.Read(json, again);
-                Assert.That(Save.Write(again), Is.EqualTo(json), "Save.Write changed its format: raise the version and add an upgrade step");
-            }
+            var data = Save.Read(json, Rules);
+            Assert.That(data.Ships, Is.Not.Empty);
+            if (SaveUpgrades.VersionOf(Json.Parse(json)) == Save.Upgrades.Current)
+                Assert.That(Save.Write(data, Rules), Is.EqualTo(json), "Save.Write changed its format: raise the version and add an upgrade step");
         }
     }
 }

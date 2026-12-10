@@ -1,12 +1,12 @@
 namespace GD.Core.Sim
 {
     /// <summary>The Sim's only random source: PCG32 (O'Neill), integer math only, so every runtime gives the same numbers
-    /// from the same seed. Its whole state is one number, saved with the game.</summary>
+    /// from the same seed. Its whole state is one number (it goes into the Sim's hash; the world is not saved, only made from a seed).</summary>
     public sealed class Rng
     {
         const ulong Mul = 6364136223846793005UL, Inc = 1442695040888963407UL;
 
-        /// <summary>The whole state; <see cref="FromState"/> continues exactly where this one stands.</summary>
+        /// <summary>The whole state.</summary>
         public ulong State { get; private set; }
 
         /// <summary>A new sequence from a seed (PCG32's reference seeding).</summary>
@@ -16,10 +16,6 @@ namespace GD.Core.Sim
             State += seed;
             NextUInt();
         }
-
-        Rng() { }
-
-        public static Rng FromState(ulong state) => new Rng { State = state };
 
         public uint NextUInt()
         {

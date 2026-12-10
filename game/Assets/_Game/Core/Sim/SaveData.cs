@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+
+namespace GD.Core.Sim
+{
+    /// <summary>One module placed in a ship: its kind (a module id), mark 1 to 4, the cell of its anchor (see <see cref="ShipShape"/>) and whether
+    /// it is turned. A module bigger than one cell (a Shield, Generator or Cargo from M2 up) takes more cells; the save keeps only the anchor,
+    /// the fitting feature checks the footprint.</summary>
+    public readonly struct Placed
+    {
+        public readonly string Module;
+        public readonly int Mark, Cell;
+        public readonly bool Turned;
+
+        public Placed(string module, int mark, int cell, bool turned = false)
+        {
+            Module = module; Mark = mark; Cell = cell; Turned = turned;
+        }
+    }
+
+    /// <summary>Owned copies of one module kind and mark (placed or not: one copy may sit in the setups of many ships).</summary>
+    public readonly struct Stocked
+    {
+        public readonly string Module;
+        public readonly int Mark, Count;
+
+        public Stocked(string module, int mark, int count)
+        {
+            Module = module; Mark = mark; Count = count;
+        }
+    }
+
+    /// <summary>A ship the player owns: its class, paint and HP now.</summary>
+    public sealed class OwnedShip
+    {
+        public string Id = "nano", Paint = "steel";
+        public int Hp;
+    }
+
+    /// <summary>What a ship class carries (docs/design/01-ship.md → Garage): one per class, kept while the class is not owned.</summary>
+    public sealed class ShipSetup
+    {
+        public string Ship = "nano";
+        public List<Placed> Fitting = new List<Placed>();
+    }
+
+    /// <summary>Everything a player owns and has done, and nothing else: the world is made fresh from its seed when a system loads
+    /// (docs/design/12-save.md). Features fill it in when they save and read from it when they load; <see cref="Save"/> turns it into text.
+    /// Lists that follow a data list (cargo by resource) keep that list's order; only the first entries need to be there.
+    /// Skills, lab, achievements, missions and settings join in later versions, when their features exist.</summary>
+    public sealed class SaveData
+    {
+        public string System = "sol";
+        public float X, Y;
+        /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
+        public string Flying = "nano";
+
+        public int Coins, Xp, Level = 1;
+        /// <summary>Shield points of the ship flown (its HP is in <see cref="Ships"/>).</summary>
+        public int Shield;
+
+        /// <summary>The ships owned, at most one per class.</summary>
+        public List<OwnedShip> Ships = new List<OwnedShip> { new OwnedShip() };
+        /// <summary>The setups, at most one per class; a class that is not owned may have one too.</summary>
+        public List<ShipSetup> Setups = new List<ShipSetup>();
+        public List<Stocked> Stock = new List<Stocked>();
+        public List<int> Cargo = new List<int>();
+    }
+}

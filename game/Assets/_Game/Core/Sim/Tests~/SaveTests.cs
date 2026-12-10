@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using GD.Core.Sim;
 using GD.Data;
@@ -8,96 +9,182 @@ namespace GD.Core.Sim.Tests
 {
     public class SaveTests
     {
+        static readonly SaveRules Rules = SaveSamples.Rules();
+
         [Test]
-        public void SaveLoadAndPlayOnIsTheSameAsNeverSaving()
+        public void TheFormatAtAGlance()
         {
-            var straight = SimTests.Make(77);
-            SimTests.Play(straight, 400);
-
-            var first = SimTests.Make(77);
-            SimTests.Play(first, 250);   // entity 3 died at tick 200
-            var json = Save.Write(first);
-            var loaded = new Simulation(0, new Drift(), new Motion());
-            Save.Read(json, loaded);
-            Assert.That(loaded.Hash(), Is.EqualTo(first.Hash()), "the loaded state differs");
-            Assert.That(loaded.World.Alive(3), Is.False);
-
-            SimTests.Play(loaded, 150);
-            Assert.That(loaded.Hash(), Is.EqualTo(straight.Hash()), "the run after loading went another way");
-            Assert.That(Save.Write(loaded), Is.EqualTo(Save.Write(straight)));
+            Assert.That(Save.Write(SaveSamples.Rich(), Rules), Is.EqualTo(SaveSamples.RichText));
         }
 
         [Test]
-        public void AnUpgradeStepBringsAnOldSaveToToday()
+        public void EverythingComesBackAndTheTextIsTheSameAgain()
         {
-            // A made-up history for the mechanism: version 1 called the tick "ticks", version 2 renamed it.
-            var upgrades = new SaveUpgrades(save =>
-            {
-                save.Set("tick", save.Remove("ticks"));
-            });
-            Assert.That(upgrades.Current, Is.EqualTo(2));
-            const string v1 = "{\"version\":1,\"ticks\":90,\"rng\":\"00000000000000ff\",\"nextId\":3,"
-                + "\"entities\":[{\"id\":2,\"body\":{\"pos\":[1.5,-2],\"prev\":[1,-2],\"vel\":[15,0]}}]}";
-            var sim = new Simulation(0, new Motion());
-            Save.Read(v1, sim, upgrades);
-            Assert.That(sim.Tick, Is.EqualTo(90));
-            Assert.That(sim.Rng.State, Is.EqualTo(255UL));
-            Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(new Vec2(1.5f, -2f)));
-            Assert.That(sim.World.Alive(1), Is.False);
-            Assert.That(sim.World.Create(), Is.EqualTo(3));
+            var d = Save.Read(SaveSamples.RichText, Rules);
+            Assert.That((d.System, d.X, d.Y, d.Flying), Is.EqualTo(("sol", 12.5f, -3f, "mili")));
+            Assert.That((d.Coins, d.Xp, d.Level, d.Shield), Is.EqualTo((500, 42, 3, 40)));
+            Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/80", "mili/blue/300" }));
+            Assert.That(d.Setups.Select(s => s.Ship), Is.EqualTo(new[] { "micro", "mili", "nano" }), "a class that is not owned keeps its setup");
+            var fit = d.Setups.Single(s => s.Ship == "nano").Fitting;
+            Assert.That(fit.Select(p => p.Module + p.Mark + "@" + p.Cell + (p.Turned ? "t" : "")),
+                Is.EqualTo(new[] { "shield1@0", "generator1@1t", "cargo1@2", "thruster1@3", "laser1@4" }), "sorted by cell, turned kept");
+            Assert.That(d.Stock.Select(s => s.Module + s.Mark + "x" + s.Count),
+                Is.EqualTo(new[] { "shield1x1", "generator1x1", "cargo1x1", "repair3x4", "laser1x1", "heavy4x2", "thruster1x1" }));
+            Assert.That(d.Cargo, Is.EqualTo(new[] { 12, 0, 340 }), "zeros at the end are left out");
+            Assert.That(Save.Write(d, Rules), Is.EqualTo(SaveSamples.RichText));
+        }
 
-            var upgraded = upgrades.Upgrade(Json.Parse(v1));
-            Assert.That(upgraded.Need("version").AsInt(), Is.EqualTo(2));
-            Assert.That(upgraded.Has("ticks"), Is.False);
+        [Test]
+        public void ADefaultSaveIsAValidSave()
+        {
+            var text = Save.Write(new SaveData(), Rules);
+            Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
         }
 
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            var json = Json.Parse(Save.Write(SimTests.Make(1)));
-            Assert.That(json.Need("version").AsInt(), Is.EqualTo(Save.Upgrades.Current));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(2));
+            Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 
         [Test]
-        public void TheSaveIsTheSameTextEveryTimeAndFloatsKeepTheirDecimalPoint()
+        public void AnUpgradeStepBringsAnOldSaveToToday()
         {
-            var sim = new Simulation(0, new Motion());
-            sim.World.Bodies.Set(sim.World.Create(), new Body { Pos = new Vec2(2f, -0.5f), Prev = Vec2.Zero, Vel = new Vec2(1e-5f, 3f) });
-            const string expected = "{\"version\":1,\"tick\":0,\"rng\":\"0000000000000000\",\"nextId\":2,\"entities\":[{\"id\":1,"
-                + "\"body\":{\"pos\":[2.0,-0.5],\"prev\":[0.0,0.0],\"vel\":[1E-05,3.0]}}]}";
-            var text = Save.Write(sim);
-            Assert.That(text.Replace(sim.Rng.State.ToString("x16"), "0000000000000000"), Is.EqualTo(expected));
-            Assert.That(Save.Write(sim), Is.EqualTo(text));
+            // A made-up history for the mechanism: version 1 called the tick "ticks", version 2 renamed it, version 3 added a field.
+            var upgrades = new SaveUpgrades(save => save.Set("tick", save.Remove("ticks")), save => save.Add("extra", Json.Of(7)));
+            Assert.That(upgrades.Current, Is.EqualTo(3));
+            var upgraded = upgrades.Upgrade(Json.Parse("{\"version\":1,\"ticks\":90}"));
+            Assert.That(upgraded.Need("v").AsInt(), Is.EqualTo(3), "the number is called v from version 2 on");
+            Assert.That(upgraded.Has("version") || upgraded.Has("ticks"), Is.False);
+            Assert.That((upgraded.Need("tick").AsInt(), upgraded.Need("extra").AsInt()), Is.EqualTo((90, 7)));
+            Assert.That(upgrades.Upgrade(Json.Parse("{\"v\":2,\"tick\":5}")).Need("extra").AsInt(), Is.EqualTo(7), "only the steps after version 2 run");
+            Assert.Throws<FormatException>(() => upgrades.Upgrade(Json.Parse("{\"v\":4}")));
+            Assert.Throws<FormatException>(() => upgrades.Upgrade(Json.Parse("{\"v\":0}")));
         }
 
         [Test]
-        public void ASaveOverTheServersLimitIsRefusedBeforeItIsParsed()
+        public void AVersion1SaveBecomesANewPilotAtTheBodyOfEntityOne()
         {
-            var good = Save.Write(SimTests.Make(1));
-            Save.Read(good + new string(' ', Save.MaxChars - good.Length), new Simulation(0, new Motion()));   // exactly the limit: fine
-            var e = Assert.Throws<FormatException>(() => Save.Read(good + new string(' ', Save.MaxChars - good.Length + 1), new Simulation(0, new Motion())));
-            Assert.That(e.Message, Does.Contain("save is broken").And.Contain("the limit is " + Save.MaxChars));
-            Assert.Throws<FormatException>(() => Save.Read("[" + string.Join(",", Enumerable.Repeat("1", 200_000)) + "]", new Simulation(0, new Motion())));
+            const string v1 = "{\"version\":1,\"tick\":90,\"rng\":\"00000000000000ff\",\"nextId\":4,\"entities\":["
+                + "{\"id\":2,\"body\":{\"pos\":[9,9],\"prev\":[1,-2],\"vel\":[15,0]}},{\"id\":1,\"body\":{\"pos\":[1.5,-2],\"prev\":[1,-2],\"vel\":[15,0]}}]}";
+            var d = Save.Read(v1, Rules);
+            Assert.That((d.X, d.Y, d.System, d.Coins, d.Level, d.Flying), Is.EqualTo((1.5f, -2f, "sol", 500, 1, "nano")));
+            Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/100" }));
+            Assert.That(d.Setups, Is.Empty);
+            Assert.That(d.Stock, Is.Empty);
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("v").AsInt(), Is.EqualTo(2));
+        }
+
+        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1,'entities':[]}")]
+        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':3,'entities':[{'id':2,'body':{'pos':[5,5],'prev':[0,0],'vel':[0,0]}}]}")]
+        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':3,'entities':[{'id':1}]}")]
+        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':3,'entities':[{'id':1,'body':{'pos':[1,2,3]}}]}")]
+        [TestCase("{'version':1}")]
+        public void AVersion1SaveWithoutAPlayerBodyStartsAtTheOrigin(string v1)
+        {
+            var d = Save.Read(v1.Replace('\'', '"'), Rules);
+            Assert.That((d.X, d.Y), Is.EqualTo((0f, 0f)));
+            Assert.That(d.Ships, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void TheWriterNeverWritesWhatTheReaderWouldRefuse()
+        {
+            void Refuses(Action<SaveData> spoil, string says)
+            {
+                var d = SaveSamples.Rich();
+                spoil(d);
+                Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain(says));
+            }
+            Refuses(d => d.Coins = -1, "coins -1 is outside");
+            Refuses(d => d.Level = 0, "level 0 is outside");
+            Refuses(d => d.System = "Sol", "system id must be");
+            Refuses(d => d.Flying = "micro", "is not a ship owned");
+            Refuses(d => d.Ships.Add(new OwnedShip { Id = "nano" }), "owned twice");
+            Refuses(d => d.Ships.Add(new OwnedShip { Id = "ghost" }), "no ship class");
+            Refuses(d => d.Setups.Add(new ShipSetup { Ship = "nano" }), "two setups");
+            Refuses(d => d.Setups.Add(new ShipSetup { Ship = "ghost" }), "no ship class");
+            Refuses(d => d.Setups[0].Fitting.Add(new Placed("shield", 1, 0)), "two modules in cell 0");
+            Refuses(d => d.Setups[0].Fitting.Add(new Placed("ghost", 1, 9)), "no letter");
+            Refuses(d => d.Setups[0].Fitting.Add(new Placed("shield", 5, 9)), "mark 5 is outside");
+            Refuses(d => d.Setups[0].Fitting.Add(new Placed("shield", 1, 1296)), "cell 1296 is outside");
+            Refuses(d => d.Setups[0].Fitting.Add(new Placed("laser", 1, 9)), "slot of this ship");   // a cell beyond the ship: the reader's check
+            Refuses(d => d.Stock.Add(new Stocked("shield", 1, 7)), "shield mark 1 twice");
+            Refuses(d => d.Stock.Add(new Stocked("cargo", 2, 0)), "stock count 0 is outside");
+            Refuses(d => d.Stock.Add(new Stocked("cargo", 2, 10_000_001)), "is outside 1 to 10000000");
+            Refuses(d => d.Cargo.AddRange(Enumerable.Repeat(1, 70)), "at most 64");
+            Refuses(d => d.X = float.NaN, "NaN");
+        }
+
+        [Test]
+        public void ASetupMayNotUseMoreCopiesThanOwnedButCopiesMayBeSharedBetweenSetups()
+        {
+            var d = SaveSamples.Rich();
+            Save.Write(d, Rules);   // one shield is in three setups: fine
+            d.Stock.RemoveAll(s => s.Module == "heavy");
+            Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain("uses 1 heavy of mark 4, only 0 owned"));
+            d.Stock.Add(new Stocked("heavy", 4, 1));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain("uses 2 heavy of mark 4, only 1 owned"));
+            d.Stock.Clear();
+            d.Stock.AddRange(new[] { new Stocked("heavy", 4, 2), new Stocked("shield", 1, 1) });
+            d.Setups.RemoveAll(s => s.Ship == "nano");
+            Assert.That(Save.Read(Save.Write(d, Rules), Rules).Setups, Has.Count.EqualTo(2), "the one shield sits in the Mili and in the Micro, which is not owned");
+        }
+
+        [Test]
+        public void TheSaveIsTheSameTextEveryTime()
+        {
+            var d = SaveSamples.Rich();
+            Assert.That(Save.Write(d, Rules), Is.EqualTo(Save.Write(d, Rules)));
+            d.Setups.Reverse();
+            d.Setups[2].Fitting.Reverse();
+            Assert.That(Save.Write(d, Rules), Is.EqualTo(SaveSamples.RichText), "the order of the lists and of placing does not change the text");
+            d.X = 1e-5f;
+            Assert.That(Save.Write(d, Rules), Does.Contain("\"x\":1E-05"), "floats are written by our own code, the same on every runtime");
+        }
+
+        [Test]
+        public void ASaveIsLimitedInBytesOnTheDeviceAndOnTheServer()
+        {
+            Assert.That(Save.MaxBytes, Is.EqualTo(16384));
+            var good = SaveSamples.RichText;
+            Save.Read(good + new string(' ', Save.MaxBytes - good.Length), Rules);   // exactly the limit: fine
+            var e = Assert.Throws<FormatException>(() => Save.Read(good + new string(' ', Save.MaxBytes - good.Length + 1), Rules));
+            Assert.That(e.Message, Does.Contain("the limit is " + Save.MaxBytes));
+            // Few characters but many bytes: "é" is two bytes in UTF-8.
+            var wide = good.Substring(0, good.Length - 1) + ",\"pad\":\"" + new string('é', 9000) + "\"}";
+            Assert.That(wide.Length, Is.LessThan(Save.MaxBytes));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(wide, Rules)).Message, Does.Contain("the limit is"));
+            Assert.Throws<FormatException>(() => Save.Read("[" + string.Join(",", Enumerable.Repeat("1", 200_000)) + "]", Rules));
+            var big = SaveSamples.Rich();
+            for (int i = 0; i < 2000; i++) big.Setups.Add(new ShipSetup { Ship = "nano" });
+            Assert.That(Assert.Throws<InvalidOperationException>(() => Save.Write(big, Rules)).Message, Does.Contain("the limit is 16384"));
+        }
+
+        [Test]
+        public void NothingIsNotASave()
+        {
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(null, Rules)).Message, Does.Contain("missing"));
+            Assert.Throws<FormatException>(() => Save.Read("", Rules));
         }
 
         [Test]
         public void ASaveWithAByteOrderMarkLoads()
         {
-            var sim = new Simulation(0, new Motion());
-            Save.Read("﻿" + Save.Write(SimTests.Make(1)), sim);
-            Assert.That(sim.Tick, Is.EqualTo(0));
+            Assert.That(Save.Read("﻿" + SaveSamples.RichText, Rules).Coins, Is.EqualTo(500));
         }
 
         [Test]
         public void NoMutationOfASaveEscapesAsAnythingButAFormatException()
         {
             // Every one-character change, cut and duplicated piece of a real save is read, and the only way to fail is FormatException.
-            var good = Save.Write(SimTests.Make(3));
-            var junk = new[] { '"', '\\', '{', '}', '[', ']', ',', ':', '-', '9', 'e', '.', 'N', '\u0000', '﻿' };
+            var good = SaveSamples.RichText;
+            var junk = new[] { '"', '\\', '{', '}', '[', ']', ',', ':', ' ', '-', '9', 'e', '.', 'N', 'Z', 'z', 'a', '\u0000', '﻿' };
             int refused = 0;
             void Try(string text)
             {
-                try { Save.Read(text, new Simulation(0, new Motion())); }
+                try { Save.Read(text, Rules); }
                 catch (FormatException) { refused++; }
             }
             for (int i = 0; i < good.Length; i++)
@@ -109,66 +196,13 @@ namespace GD.Core.Sim.Tests
             Assert.That(refused, Is.GreaterThan(good.Length * 2));
         }
 
-        // Single quotes stand for double quotes. Hostile numbers must fail fast, never allocate or loop by them.
-        [TestCase("{'version':99,'tick':0,'rng':'0','nextId':1,'entities':[]}", "unknown")]
-        [TestCase("{'tick':0}", "no version")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1}", "entities is missing")]
-        [TestCase("{'version':'one','tick':0,'rng':'0','nextId':1,'entities':[]}", "version: expected a number")]
-        [TestCase("{'version':1.5,'tick':0,'rng':'0','nextId':1,'entities':[]}", "not a whole number")]
-        [TestCase("{'version':1,'tick':'soon','rng':'0','nextId':1,'entities':[]}", "tick: expected a number, found a string")]
-        [TestCase("{'version':1,'tick':1e999,'rng':'0','nextId':1,'entities':[]}", "not a whole number")]
-        [TestCase("{'version':1,'tick':99999999999999999999,'rng':'0','nextId':1,'entities':[]}", "not a whole number")]
-        [TestCase("{'version':1,'tick':NaN,'rng':'0','nextId':1,'entities':[]}", "unexpected 'N'")]
-        [TestCase("{'version':1,'tick':Infinity,'rng':'0','nextId':1,'entities':[]}", "unexpected 'I'")]
-        [TestCase("{'version':1,'version':1,'tick':0,'rng':'0','nextId':1,'entities':[]}", "twice in one object")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1,'entities':[],}", "a name in quotes")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1,'entities':[]", "ends too soon")]
-        [TestCase("{'version':1,'tick':0,'rng':'\\u00zz','nextId':1,'entities':[]}", "four hex digits")]
-        [TestCase("{'version':1,'tick':0,'rng':'\\q','nextId':1,'entities':[]}", "not an escape")]
-        [TestCase("{'version':1,'tick':0,'rng':'abc,'nextId':1,'entities':[]}", "broken")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2,'body':{'pos':[1e999,1],'prev':[0,0],'vel':[0,0]}}]}", "too big")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2,'body':{'prev':[0,0],'vel':[0,0]}}]}", "body.pos is missing")]
-        [TestCase("[]", "expected an object")]
-        [TestCase("null", "expected an object")]
-        [TestCase("", "ends too soon")]
-        [TestCase("{'version':1,'tick':-5,'rng':'0','nextId':1,'entities':[]}", "negative")]
-        [TestCase("{'version':1,'tick':0,'rng':'zz','nextId':1,'entities':[]}", "rng is not a hex number")]
-        [TestCase("{'version':1,'tick':0,'rng':'1ffffffffffffffff','nextId':1,'entities':[]}", "rng is not a hex number")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':0,'entities':[]}", "nextId 0 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':2000000000,'entities':[]}", "nextId 2000000000 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':{}}", "entities: expected an array, found an object")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[5]}", "entities[0]: expected an object, found a number")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':-1}]}", "id -1 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':0}]}", "id 0 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':5}]}", "id 5 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2000000000}]}", "id 2000000000 is outside")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2},{'id':2}]}", "appears twice")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2,'body':{'pos':['a',1],'prev':[0,0],'vel':[0,0]}}]}", "needs two numbers")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2,'body':{'pos':[1,2,3],'prev':[0,0],'vel':[0,0]}}]}", "needs two numbers")]
-        [TestCase("{'version':1,'tick':0,'rng':'0','nextId':5,'entities':[{'id':2,'body':{'pos':[{},1],'prev':[0,0],'vel':[0,0]}}]}", "needs two numbers")]
-        [TestCase("not json", "broken")]
-        public void ABrokenFutureOrHostileSaveIsRefused(string json, string says)
-        {
-            var e = Assert.Throws<FormatException>(() => Save.Read(json.Replace('\'', '"'), new Simulation(0)));
-            Assert.That(e.Message, Does.Contain(says));
-        }
-
         [Test]
-        public void ANextIdAboveTheEntitiesIsKeptAndSafe()
+        public void TheV1FileOfTheRepositoryBecomesAValidV2Save()
         {
-            var sim = new Simulation(0, new Motion());
-            Save.Read("{\"version\":1,\"tick\":3,\"rng\":\"0\",\"nextId\":500,\"entities\":[{\"id\":7}]}", sim);
-            Assert.That(sim.World.Alive(400), Is.False);
-            sim.Step();
-            sim.Hash();
-            Assert.That(sim.World.Create(), Is.EqualTo(500));
-        }
-
-        [Test]
-        public void LoadsOnlyIntoANewSimulation()
-        {
-            var sim = SimTests.Make(1);
-            Assert.Throws<InvalidOperationException>(() => Save.Read(Save.Write(sim), sim));
+            var v1 = File.ReadAllText(Path.Combine(SaveSamples.Root(), "tests", "saves", "v1-drift-250-ticks.json"));
+            var d = Save.Read(v1, Rules);
+            Assert.That((d.X, d.Y), Is.EqualTo((-29.291441f, 7.5304627f)));
+            Assert.That(Save.Read(Save.Write(d, Rules), Rules).X, Is.EqualTo(d.X));
         }
     }
 }

@@ -1,78 +1,62 @@
 using System;
-using System.Globalization;
+using System.Collections.Generic;
+using System.Text;
 using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>The steps that bring an old save up to today's format, one per version: step i turns version i+1 into i+2.
-    /// A step edits the JSON tree in place and never fails on data it does not know. Never edit a step after release:
-    /// add a new one (old saves in tests/saves/ must keep loading).</summary>
-    public sealed class SaveUpgrades
-    {
-        public delegate void Step(Json save);
-
-        readonly Step[] steps;
-
-        public SaveUpgrades(params Step[] steps) { this.steps = steps; }
-
-        /// <summary>The version a save has after all steps: today's format.</summary>
-        public int Current => steps.Length + 1;
-
-        public Json Upgrade(Json save)
-        {
-            int version = (save["version"] ?? throw new FormatException("save has no version")).AsInt();
-            if (version < 1 || version > Current) throw new FormatException($"save version {version} is unknown (this game reads 1 to {Current})");
-            for (; version < Current; version++)
-            {
-                steps[version - 1](save);
-                save.Set("version", Json.Of(version + 1));
-            }
-            return save;
-        }
-    }
-
-    /// <summary>The save: JSON with a version number (docs/architecture.md → Save). Written and read through GD.Data's JSON tree,
-    /// field by field, with no reflection. Today it holds the Core state: tick, random, entities and their bodies.</summary>
+    /// <summary>The save: JSON with a version number (docs/architecture.md → Save, format: docs/design/12-save.md). It holds what the player
+    /// owns and has done (<see cref="SaveData"/>) and never the world. Written and read through GD.Data's JSON tree, field by field, with no
+    /// reflection; the long repeated parts are short strings (<see cref="SaveText"/>).</summary>
     public static class Save
     {
-        /// <summary>The most characters a save may have: the server stores at most 256 KB (docs/architecture.md → Save), and a bigger text
-        /// must be refused before its tree can fill a phone's memory.</summary>
-        public const int MaxChars = 256 * 1024;
+        /// <summary>The most bytes (UTF-8) a save may have: the device and the server (<c>PUT /save</c>, MAX_SAVE_BYTES in server/src/save.ts;
+        /// a check keeps the two equal) both refuse more. The worst case of the game is about a quarter of it (a test measures it).</summary>
+        public const int MaxBytes = 16 * 1024;
 
-        /// <summary>The game's upgrade steps. Version 1 is the first format, so there are none yet.</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades();
+        const int MaxLevel = 1000;
 
-        public static string Write(Simulation sim)
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2);
+
+        /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
+        /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
+        /// ship, more modules in a setup than owned) and <see cref="InvalidOperationException"/> when the text would be over <see cref="MaxBytes"/>.</summary>
+        public static string Write(SaveData d, SaveRules rules)
         {
-            var entities = Json.Arr();
-            var world = sim.World;
-            for (int id = 1; id < world.NextId; id++)
-            {
-                if (!world.Alive(id)) continue;
-                var e = Json.Obj().Add("id", Json.Of(id));
-                if (world.Bodies.Has(id))
-                {
-                    ref var b = ref world.Bodies.Get(id);
-                    e.Add("body", Json.Obj().Add("pos", Pair(b.Pos)).Add("prev", Pair(b.Prev)).Add("vel", Pair(b.Vel)));
-                }
-                entities.Add(e);
-            }
-            return Json.Obj()
-                .Add("version", Json.Of(Upgrades.Current))
-                .Add("tick", Json.Of(sim.Tick))
-                .Add("rng", Json.Of(sim.Rng.State.ToString("x16", CultureInfo.InvariantCulture)))
-                .Add("nextId", Json.Of(world.NextId))
-                .Add("entities", entities)
+            var ships = Json.Arr();
+            foreach (var s in d.Ships)
+                ships.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Id, "ship id"))).Add("paint", Json.Of(SaveText.Id(s.Paint, "paint id"))).Add("hp", Count(s.Hp, "ship hp")));
+            var setups = Json.Arr();
+            var sorted = new List<ShipSetup>(d.Setups);
+            sorted.Sort((a, b) => string.CompareOrdinal(a.Ship, b.Ship));
+            foreach (var s in sorted)
+                setups.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Ship, "ship id"))).Add("fit", Json.Of(SaveText.Fitting(s.Fitting))));
+            var text = Json.Obj()
+                .Add("v", Json.Of(Upgrades.Current))
+                .Add("at", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
+                    .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown"))))
+                .Add("pilot", Json.Obj().Add("coins", Count(d.Coins, "coins")).Add("xp", Count(d.Xp, "xp"))
+                    .Add("level", Json.Of(SaveText.Number(d.Level, 1, MaxLevel, "level"))).Add("shield", Count(d.Shield, "shield")))
+                .Add("ships", ships)
+                .Add("setups", setups)
+                .Add("stock", Json.Of(SaveText.Stock(d.Stock)))
+                .Add("cargo", Json.Of(SaveText.Cargo(d.Cargo)))
                 .ToString();
+            int bytes = Encoding.UTF8.GetByteCount(text);
+            if (bytes > MaxBytes) throw new InvalidOperationException($"the save has {bytes} bytes, the limit is {MaxBytes}");
+            try { Read(text, rules); }
+            catch (FormatException e) { throw new FormatException("save: the game would not load what was written: " + e.Message, e); }
+            return text;
         }
 
-        /// <summary>Loads a save into a new simulation (made with the systems of the game, nothing else done to it yet).
-        /// Old versions are upgraded first. A save that is unknown, broken or hostile throws <see cref="FormatException"/>
-        /// and nothing else (then throw the simulation away: it may hold part of the save).</summary>
-        public static void Read(string json, Simulation into, SaveUpgrades upgrades = null)
+        static Json Count(int value, string what) => Json.Of(SaveText.Number(value, 0, SaveText.MaxSingle, what));
+
+        /// <summary>Reads a save, upgrading an old version first. A save that is unknown, broken or hostile throws <see cref="FormatException"/>
+        /// and nothing else. <paramref name="rules"/> says which ships exist and how big their grids are.</summary>
+        public static SaveData Read(string json, SaveRules rules, SaveUpgrades upgrades = null)
         {
-            if (into.Tick != 0 || into.World.NextId != 1) throw new InvalidOperationException("load a save only into a new simulation");
-            try { ReadInto(json, into, upgrades ?? Upgrades); }
+            try { return ReadInto(json ?? throw new FormatException("save is missing (null)"), rules, upgrades ?? Upgrades); }
             catch (JsonException e) { throw new FormatException("save is broken: " + e.Message, e); }
             catch (Exception e) when (e is ArgumentException || e is InvalidOperationException || e is OverflowException || e is IndexOutOfRangeException)
             {
@@ -80,40 +64,63 @@ namespace GD.Core.Sim
             }
         }
 
-        static void ReadInto(string json, Simulation into, SaveUpgrades upgrades)
+        static SaveData ReadInto(string json, SaveRules rules, SaveUpgrades upgrades)
         {
-            var save = Json.Parse(json, maxLength: MaxChars);
+            // A character is at least one byte, so a longer text is refused without counting; the byte count is the real limit.
+            int bytes = json.Length > MaxBytes ? json.Length : Encoding.UTF8.GetByteCount(json);
+            if (bytes > MaxBytes) throw new FormatException($"save is {(json.Length > MaxBytes ? "at least " : "")}{bytes} bytes, the limit is {MaxBytes}");
+            var save = Json.Parse(json, maxLength: MaxBytes);
             save.Expect(JsonKind.Object);
             upgrades.Upgrade(save);
 
-            // Numbers bound every loop and array: a hostile save must not freeze the game or eat its memory.
-            int nextId = save.Need("nextId").AsInt(), tick = save.Need("tick").AsInt();
-            if (nextId < 1 || nextId > World.MaxIds) throw new FormatException($"save: nextId {nextId} is outside 1 to {World.MaxIds}");
-            if (tick < 0) throw new FormatException($"save: tick {tick} is negative");
-            if (!ulong.TryParse(save.Need("rng").AsString(), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rng))
-                throw new FormatException("save: rng is not a hex number of at most 16 digits");
-            into.Restore(tick, rng);
-            foreach (var e in save.Need("entities").Items)
+            var d = new SaveData();
+            var at = save.Need("at");
+            d.System = SaveText.Id(at.Need("sys").AsString(), "system id");
+            d.X = at.Need("x").AsFloat();
+            d.Y = at.Need("y").AsFloat();
+            d.Flying = SaveText.Id(at.Need("fly").AsString(), "ship flown");
+
+            var pilot = save.Need("pilot");
+            d.Coins = Single(pilot.Need("coins"), "coins");
+            d.Xp = Single(pilot.Need("xp"), "xp");
+            d.Level = SaveText.Number(pilot.Need("level").AsInt(), 1, MaxLevel, "level");
+            d.Shield = Single(pilot.Need("shield"), "shield");
+
+            d.Ships.Clear();
+            var owned = new HashSet<string>();
+            foreach (var s in save.Need("ships").Items)
             {
-                e.Expect(JsonKind.Object);
-                int id = e.Need("id").AsInt();
-                if (id < 1 || id >= nextId) throw new FormatException($"save: {e.Path}: id {id} is outside 1 to nextId - 1");
-                if (into.World.Alive(id)) throw new FormatException($"save: {e.Path}: id {id} appears twice");
-                into.World.CreateAt(id);
-                var b = e["body"];
-                if (b != null)
-                    into.World.Bodies.Set(id, new Body { Pos = Pair(b.Need("pos")), Prev = Pair(b.Need("prev")), Vel = Pair(b.Need("vel")) });
+                var ship = new OwnedShip { Id = SaveText.Id(s.Need("id").AsString(), "ship id"), Paint = SaveText.Id(s.Need("paint").AsString(), "paint id"), Hp = Single(s.Need("hp"), "ship hp") };
+                if (rules.Ship(ship.Id) == null) throw new FormatException($"save: {s.Path}: there is no ship class \"{ship.Id}\"");
+                if (!owned.Add(ship.Id)) throw new FormatException($"save: {s.Path}: the ship class \"{ship.Id}\" is owned twice");
+                d.Ships.Add(ship);
             }
-            into.World.SkipTo(nextId);
+            if (!owned.Contains(d.Flying)) throw new FormatException($"save: at.fly \"{d.Flying}\" is not a ship owned");
+
+            d.Stock = SaveText.ReadStock(save.Need("stock").AsString());
+            var copies = new Dictionary<string, int>();
+            foreach (var s in d.Stock) copies[s.Module + s.Mark] = s.Count;
+            var classes = new HashSet<string>();
+            foreach (var s in save.Need("setups").Items)
+            {
+                var setup = new ShipSetup { Ship = SaveText.Id(s.Need("id").AsString(), "ship id") };
+                var shape = rules.Ship(setup.Ship) ?? throw new FormatException($"save: {s.Path}: there is no ship class \"{setup.Ship}\"");
+                if (!classes.Add(setup.Ship)) throw new FormatException($"save: {s.Path}: the ship class \"{setup.Ship}\" has two setups");
+                setup.Fitting = SaveText.ReadFitting(s.Need("fit").AsString(), shape, s.Path + ".fit");
+                var used = new Dictionary<string, int>();
+                foreach (var p in setup.Fitting)
+                {
+                    used.TryGetValue(p.Module + p.Mark, out int n);
+                    used[p.Module + p.Mark] = ++n;
+                    copies.TryGetValue(p.Module + p.Mark, out int have);
+                    if (n > have) throw new FormatException($"save: {s.Path}: uses {n} {p.Module} of mark {p.Mark}, only {have} owned");
+                }
+                d.Setups.Add(setup);
+            }
+            d.Cargo = SaveText.ReadCargo(save.Need("cargo").AsString());
+            return d;
         }
 
-        static Json Pair(Vec2 v) => Json.Arr().Add(Json.Of(v.X)).Add(Json.Of(v.Y));
-
-        static Vec2 Pair(Json a)
-        {
-            var items = a.Items;
-            if (items.Count == 2 && items[0].Kind == JsonKind.Number && items[1].Kind == JsonKind.Number) return new Vec2(items[0].AsFloat(), items[1].AsFloat());
-            throw new FormatException($"save: {a.Path} needs two numbers");
-        }
+        static int Single(Json number, string what) => SaveText.Number(number.AsInt(), 0, SaveText.MaxSingle, what);
     }
 }

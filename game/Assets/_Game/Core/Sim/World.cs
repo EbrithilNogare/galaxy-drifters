@@ -39,7 +39,15 @@ namespace GD.Core.Sim
             return store;
         }
 
-        public int Create() => CreateAt(NextId);
+        public int Create()
+        {
+            int id = NextId;
+            if (id >= MaxIds) throw new InvalidOperationException($"entity number {id} is outside 1 to {MaxIds - 1}");
+            if (id >= alive.Length) Array.Resize(ref alive, Math.Max(alive.Length * 2, id + 1));
+            alive[id] = true;
+            NextId = id + 1;
+            return id;
+        }
 
         public bool Alive(int id) => id > 0 && id < NextId && id < alive.Length && alive[id];
 
@@ -49,20 +57,6 @@ namespace GD.Core.Sim
             alive[id] = false;
             foreach (var store in stores) store.Remove(id);
         }
-
-        /// <summary>Recreates an entity under its old number (loading a save).</summary>
-        internal int CreateAt(int id)
-        {
-            if (id < 1 || id >= MaxIds) throw new InvalidOperationException($"entity number {id} is outside 1 to {MaxIds - 1}");
-            if (id < NextId && alive[id]) throw new InvalidOperationException($"entity {id} exists already");
-            if (id >= alive.Length) Array.Resize(ref alive, Math.Max(alive.Length * 2, id + 1));
-            alive[id] = true;
-            if (id >= NextId) NextId = id + 1;
-            return id;
-        }
-
-        /// <summary>Moves the next number on, so numbers of entities that died before a save are not given out again.</summary>
-        internal void SkipTo(int nextId) => NextId = Math.Max(NextId, Math.Min(nextId, MaxIds));
     }
 
     interface IStore

@@ -78,13 +78,6 @@ namespace GD.Core.Sim
             return h;
         }
 
-        /// <summary>Puts the saved tick and random state back (<see cref="Save"/>).</summary>
-        internal void Restore(int tick, ulong rngState)
-        {
-            Tick = tick;
-            Rng = Rng.FromState(rngState);
-        }
-
         static ulong Bits(Vec2 v) => ((ulong)(uint)BitConverter.SingleToInt32Bits(v.X) << 32) | (uint)BitConverter.SingleToInt32Bits(v.Y);
 
         static ulong Mix(ulong h, ulong v)
