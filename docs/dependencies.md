@@ -46,4 +46,7 @@ Code is a liability: before adding one, look for a way without it.
 | `typescript` | `^7.0.2` | Type-check (`npm run typecheck`) |
 | Cloudflare Workers + D1, Turnstile | free plan | The server, its database, sign-in bot protection (`docs/architecture.md`) |
 | New Relic | free plan | One place for logs and errors (`docs/operations.md`) |
-| `bcryptjs`, Vitest | with accounts (M6) | Password hashing that runs in a Worker; server tests |
+| Server tests: `node:test` (built into node 22) + `createTestHarness` of `wrangler` | no package added | Runs the real Worker and a local D1 in the Workers runtime (`server/test/`). Chosen over Vitest + `@cloudflare/vitest-pool-workers`: that pool pins its own `wrangler` and `miniflare` (a second version of each, against the one-version rule) and needs Vitest 4 on top |
+| `node:sqlite` (built into node 22) | no package | `tools/db.js` builds `schema.sql` and `types.ts` from the migrations |
+| Cloudflare Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) | free plan, no package | Limits for `PUT /save`; counts per location, approximate (`docs/security.md`) |
+| `bcryptjs` | with accounts (M6) | Password hashing that runs in a Worker |

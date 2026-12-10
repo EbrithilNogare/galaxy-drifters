@@ -1,34 +1,75 @@
-/* Galaxy Drifters server: accounts and cloud saves. Design: docs/architecture.md, docs/operations.md, docs/security.md. */
-export interface Env {
-  DB: D1Database;
-  VERSION: string; // 0.1.6 from tools/version.js, set by the deploy
-  COMMIT: string; // short git commit
-}
+/* Galaxy Drifters server: accounts and cloud saves. Design: docs/architecture.md, docs/operations.md, docs/security.md.
+   Built so far: GET /health and the guest save (GET and PUT /save). */
+import { addressKey } from './address';
+import type { Env } from './env';
+import { ApiError, corsHeaders, errorResponse, json, originAllowed, preflight } from './http';
+import { log, sessionIdOf, type Line } from './log';
+import { getSave, putSave, type Done } from './save';
 
-const json = (body: unknown, status = 200): Response =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-    },
-  });
+export type { Env };
 
-async function health(env: Env): Promise<Response> {
+async function health(env: Env): Promise<Done> {
   let db = false;
   try {
     db = (await env.DB.prepare('SELECT 1 AS ok').first<{ ok: number }>())?.ok === 1;
   } catch {
     db = false;
   }
-  return json({ ok: db, version: env.VERSION, commit: env.COMMIT }, db ? 200 : 503);
+  return { response: json({ ok: db, version: env.VERSION, commit: env.COMMIT }, db ? 200 : 503), message: db ? 'health ok' : 'health: database does not answer' };
+}
+
+const ROUTES = ['/health', '/save'];
+
+async function route(request: Request, env: Env, pathname: string): Promise<Done> {
+  const ip = addressKey(request.headers.get('cf-connecting-ip') ?? 'unknown'); // set by Cloudflare's edge, which replaces anything a client sends; IPv6 counts by its /64
+  if (pathname === '/health' && request.method === 'GET') return health(env);
+  if (pathname === '/save' && request.method === 'GET') return getSave(request, env);
+  if (pathname === '/save' && request.method === 'PUT') return putSave(request, env, ip);
+  if (ROUTES.includes(pathname)) throw new ApiError(405, 'wrong_method', 'Use GET or PUT on /save, GET on /health.', { allow: pathname === '/save' ? 'GET, PUT, OPTIONS' : 'GET' });
+  throw new ApiError(404, 'not_found', 'There is nothing at this address.');
 }
 
 export default {
   async fetch(request, env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (request.method === 'GET' && pathname === '/health') return health(env);
-    return json({ error: 'not found' }, 404);
+    const started = Date.now();
+    const url = new URL(request.url);
+    const origin = request.headers.get('origin');
+    const line: Omit<Line, 'level' | 'message' | 'status' | 'ms'> = {
+      route: ROUTES.includes(url.pathname) ? url.pathname : 'other', // never the raw path: a client could put anything there
+      requestId: crypto.randomUUID(),
+      sessionId: sessionIdOf(request),
+      environment: url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? 'dev' : 'prod',
+    };
+
+    let response: Response;
+    let message: string;
+    let level: Line['level'] = 'info';
+    let size: number | undefined;
+    try {
+      if (origin !== null && !originAllowed(env, origin)) throw new ApiError(403, 'origin_not_allowed', 'This web address may not use the server. Play the game from its own address.');
+      if (request.method === 'OPTIONS' && origin !== null && ROUTES.includes(url.pathname)) {
+        response = preflight(origin);
+        message = 'preflight';
+      } else {
+        const done = await route(request, env, url.pathname);
+        response = done.response;
+        message = done.message;
+        size = done.bytes;
+      }
+    } catch (e) {
+      if (e instanceof ApiError) {
+        response = errorResponse(e);
+        message = `refused: ${e.code}`;
+        level = e.status >= 500 ? 'error' : 'warn';
+      } else {
+        response = errorResponse(new ApiError(500, 'server_error', 'The server had a problem. Keep playing; the game tries again later.'));
+        message = `failed: ${e instanceof Error ? e.name : 'unknown'}`; // never the error text: it could carry a value
+        level = 'error';
+      }
+    }
+
+    if (origin !== null && originAllowed(env, origin)) for (const [k, v] of Object.entries(corsHeaders(origin))) response.headers.set(k, v);
+    log(env, { ...line, level: response.status >= 500 ? 'error' : level, message, status: response.status, ms: Date.now() - started, ...(size === undefined ? {} : { bytes: size }) });
+    return response;
   },
 } satisfies ExportedHandler<Env>;

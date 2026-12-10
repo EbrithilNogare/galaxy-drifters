@@ -1,0 +1,2 @@
+# Copy to .dev.vars (the repository ignores it): values for localhost only, they override wrangler.jsonc. No real secrets here either.
+ALLOWED_ORIGINS=http://127.0.0.1:*,http://localhost:*

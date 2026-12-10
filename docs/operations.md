@@ -69,8 +69,8 @@ The old key hashed `Assets/**`, so an asset change used the older-cache fallback
 | Part | State |
 |---|---|
 | Repository | https://github.com/EbrithilNogare/galaxy-drifters, public, CC BY-NC-ND 4.0, commits straight to `main`, tag `v0.1` on the first commit |
-| Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Only `GET /health` → `{"ok","version","commit"}` |
-| Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations |
+| Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Live: `GET /health` → `{"ok","version","commit"}`. Written, **not deployed yet** (the next tag `vX.Y` does it): the guest save, `GET`/`PUT /save` (`docs/architecture.md`) |
+| Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations; `0001_guests.sql` is applied by the next deploy |
 | Worker secrets | None |
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later |
@@ -78,14 +78,14 @@ The old key hashed `Assets/**`, so an asset change used the older-cache fallback
 | Web build | On Pages, from `build-web.yml` (the spike: one ship drawn) |
 | Not set up yet | The game itself, New Relic sending (keys only; task `nr-web`), accounts and saves |
 
-`deploy-server.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (skipped while `server/migrations/` is empty)
+`deploy-server.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (`wrangler d1 migrations apply DB --remote`, before the new code goes live; skipped while `server/migrations/` is empty; every migration must therefore work with the code that is still live: add first, remove later)
 → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version. A failed deploy writes its first error line as a public annotation.
 
 ## Runbook for Claude
 - **Load `.env` in bash** (Windows line endings; never print values):
   `while IFS='=' read -r k v; do case "$k" in ''|\#*) continue;; esac; export "$k=${v%$'\r'}"; done < .env`
 - **Run locally:** `.claude/launch.json` → `server` (Wrangler dev on 8787, local D1 in `server/.wrangler/`) and `design-doc` (127.0.0.1:8765). Local secrets in `server/.dev.vars` (ignored).
-  Local tables: `npx wrangler d1 migrations apply DB --local` in `server/`.
+  Local tables: `npx wrangler d1 migrations apply DB --local` in `server/`. A game on localhost needs its address allowed: copy `server/.dev.vars.example` to `server/.dev.vars` (`http://127.0.0.1:*`). After a change to `server/migrations/`: `node tools/db.js`. Tests: `npm run test -w server` (also in `node tools/check.js`; `npm ci` once).
 - **Live:** `curl https://galaxy-drifters.d-3fa.workers.dev/health`. CPU and wall time per request: `npx wrangler tail --format json` (`cpuTime`, `wallTime`).
   CPU percentiles: GraphQL `https://api.cloudflare.com/client/v4/graphql`, `workersInvocationsAdaptive` by `scriptName`, `quantiles { cpuTimeP50 cpuTimeP99 }` in µs.
   Database: `npx wrangler d1 execute DB --remote --command "…"` (read-only queries; changes only through migrations and the deploy).

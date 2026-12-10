@@ -64,10 +64,28 @@ The game refuses passwords found in known leaks (Have I Been Pwned range check: 
 - 90 days, renewed on use; one per device. Sign out deletes it; "sign out everywhere" deletes all. Changing the password and deleting the account ask for the password again.
 - A token can only read and write the save. That limits what a stolen one can do.
 
+## Guest saves: the device key
+Before an account exists, a device's save is found by a **device key**: 32 random bytes from the crypto generator, written as base64url (43 characters) or hex (64), made once by the game.
+- It goes in `Authorization: Bearer <key>`. The server checks the alphabet (`A-Z a-z 0-9 - _`), the length (43 to 128; all-hex keys 64) and that it is not one repeated pattern (at least 10 different characters), and answers `400` to anything weaker.
+  That check cannot prove randomness; the game's generator does.
+- The database keeps only its **SHA-256** (`guests.secret_hash`). The row is found by an index on that hash, so the key is never compared to anything and there is no timing to hide: constant-time compare is not needed.
+  A stolen database cannot give back a key, and 256 random bits cannot be guessed, so `GET` is not rate limited (every try is also a `404`).
+- Whoever has the key has the save: it can read and write this one save and nothing else. A lost key loses the server's copy; the device copy stays.
+- Where the key lives on the device is the game's job, **planned in `guest-save-game`** (`SessionStore`, same rules as the token above: no key in `localStorage`, none in logs).
+- **Rate limit** on `PUT /save`, Cloudflare's Rate Limiting binding (free on every plan; the counting itself writes nothing to D1): **10 per minute per key hash**, **30 per minute per network address**
+  (`CF-Connecting-IP`, which Cloudflare sets itself; IPv6 counts by its /64). Over it: `429` and `Retry-After: 60`. Per location and approximate by design: it stops loops and slows abuse, it does **not** stop a determined attacker. The arithmetic:
+  - **Writes** (free: 100 000 rows a day; a new guest writes 2 rows, the table and its index): one address at the limit is 30 × 60 × 24 = 43 200 saves a day, up to about 86 000 rows, most of the day. A second address uses up the rest.
+    Then every save fails until midnight UTC, and the game keeps playing and saving on the device. Real players: about 15 saves a day each.
+  - **Space** (free: 500 MB a database): a new key per save at the 16 KB cap is 30 × 16 KB ≈ 0.5 MB a minute from one address, about 0.7 GB a day: the limit alone would fill the database in about 14 hours (faster from many addresses). Real players: about 4 KB each at worst, 100 players under 1 MB.
+  - So there is a **storage guard**: above `NEW_GUEST_DB_LIMIT_BYTES` (400 MB, `wrangler.jsonc`) the server refuses **new** devices with `503` "Cloud save is full. Keep playing: your game stays saved on this device." (it reads the database size from D1 and checks that the row does not exist yet: reads only).
+    Devices that already have a row keep saving, and 100 MB stay free under D1's hard limit. A full database is a log line at level `error`: someone has to look. There is no automatic cleanup yet (idea: delete guests whose save was written once and never read).
+- **CORS:** `ALLOWED_ORIGINS` in `wrangler.jsonc` is the game's address (`https://ebrithilnogare.github.io`). A browser call from any other address gets `403` (preflight included) and changes nothing; no cookies, no `Allow-Credentials`.
+  Local development adds `http://127.0.0.1:*` (any port) only in `server/.dev.vars`, never in production. Calls without an `Origin` (the apps, tools) are allowed: the key protects them.
+
 ## Rules for the server and the game
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.
-- Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens or saves.
+- Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, keys, tokens or saves: the Worker writes one line per request (route name, status, time, size; `app: "galaxy-drifters"` on every line), a test reads the lines to prove it.
 - **Partly there:** our own template (`game/Assets/WebGLTemplates/GD/`) has no inline script and no inline handler (a non-run JSON block holds the build's file names, `boot.js` starts Unity), but no CSP yet.
   The CSP comes with task `nr-web`: a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
   (the New Relic loader is a file). Unity web needs `'wasm-unsafe-eval'` in it. This is the main shield for the token in IndexedDB, so no token is stored on web before it exists.
