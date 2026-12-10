@@ -28,3 +28,4 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-10 · web-loader · coder sonnet/high, guard PASS ×2, reviewer opus/high FIX (error path, PWA docs) · 130k+30k+55k · 1 round · green · –2.6 s to first frame
 - 2026-12-10 · debug-models · coder sonnet/high, guard FAIL (copied 7.27) →, reviewer opus/high FIX (not really removable) · 263k+22k+82k · 1 round · pending · cells shown as metres: I caught it in the picture, not a test
 - 2026-12-10 · build-fast · coder sonnet/high, guard PASS ×2, reviewer opus/high FIX (WebGL-only editor API would break unity-check and phone builds) · 190k+22k+61k · 1 round · pending · platform APIs in Editor code need #if: card build-followups has the check idea
+- 2026-12-10 · sim-core · coder opus/high, guard PASS ×2, reviewer opus/high FIX (hostile saves crash/freeze, a ✓ claim without a test, stale plan lines) · 243k+28k+100k · 1 round · pending · ask reviewers to probe loaders with hostile input
