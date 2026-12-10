@@ -1,4 +1,5 @@
 using System;
+using GD.Core.View;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -89,6 +90,8 @@ namespace GD.DebugMenu
             title.gameObject.AddComponent<LayoutElement>().preferredHeight = 12;
             foreach (var (name, open) in Tools) DebugUi.Plate(box.transform, name, 96, () => open());
             DebugUi.Plate(box.transform, "Close", 96, () => panel.SetActive(false));
+            var info = DebugUi.Label(box.transform, BuildInfo.Line, DebugUi.Text, size: 6);
+            info.gameObject.AddComponent<LayoutElement>().preferredHeight = 8;
             panel = root.gameObject;
         }
     }

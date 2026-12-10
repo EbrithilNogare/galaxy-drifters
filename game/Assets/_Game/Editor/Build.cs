@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>Build entry points for GameCI (buildMethod) and tools/unity.js. Arguments GameCI passes:
-    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -dev (a development build with DevTools: the GD_DEV define).
+    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -buildCommit (with -buildVersion, both go to the game: BuildInfo), -dev (a development build with DevTools: the GD_DEV define).
     /// The data bake runs first.
     /// Settings changed for one build are put back afterwards, so a build never changes tracked files.</summary>
     public static class Build
@@ -44,6 +44,7 @@ namespace GD.EditorTools
 #endif
             try
             {
+                WriteBuildInfo(Arg("-buildVersion"), Arg("-buildCommit"));
                 if (DataBake.Run().Count > 0) throw new BuildFailedException("data/ has problems; see the log");
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
@@ -61,8 +62,19 @@ namespace GD.EditorTools
             finally
             {
                 PlayerSettings.bundleVersion = version;
+                AssetDatabase.DeleteAsset(BuildInfoPath);
                 ForgetRuntimeSettings();
             }
+        }
+
+        const string BuildInfoPath = "Assets/_Game/Core/View/Resources/BuildInfo.txt";
+
+        /// <summary>The game reads its version and commit from this file (GD.Core.View.BuildInfo); Player() deletes it after the build.</summary>
+        static void WriteBuildInfo(string version, string commit)
+        {
+            if (version == null || commit == null) return;
+            File.WriteAllText(BuildInfoPath, $"{version} {commit}");
+            AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
         }
 
         /// <summary>URP lists its runtime settings in the global settings asset during a build, and a fresh import

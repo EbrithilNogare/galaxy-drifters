@@ -23,7 +23,7 @@ namespace GD.App.View
         void Start()
         {
             Show();
-            Debug.Log($"game_ready ship={ship.name}");
+            Debug.Log($"game_ready ship={ship.name} version={BuildInfo.Version} commit={BuildInfo.Commit}");
         }
 
         /// <summary>Builds the game; returns the camera (Editor/Snapshot.cs draws with it).</summary>

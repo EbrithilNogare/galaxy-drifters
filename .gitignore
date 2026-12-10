@@ -31,5 +31,7 @@ game/*.csproj
 game/*.sln
 game/Assets/_Game/Generated/
 game/Assets/_Game/Generated.meta
+game/Assets/_Game/Core/View/Resources/BuildInfo.txt
+game/Assets/_Game/Core/View/Resources/BuildInfo.txt.meta
 # Local output: builds, play results
 out/

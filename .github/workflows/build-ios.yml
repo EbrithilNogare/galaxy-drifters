@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - id: v
-        run: echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(node -p "require('./tools/version').version().commit")" >> "$GITHUB_OUTPUT"
       - name: Free disk space for the Unity image
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -38,6 +40,7 @@ jobs:
           buildsPath: out/build
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
+          customParameters: -buildCommit ${{ steps.v.outputs.commit }}
       - run: sudo chown -R "$(id -u):$(id -g)" out && tar -czf xcode.tgz -C out/build/iOS iOS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

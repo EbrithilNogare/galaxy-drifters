@@ -25,7 +25,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - id: v
-        run: echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(node -p "require('./tools/version').version().commit")" >> "$GITHUB_OUTPUT"
       - name: Disk before the Unity image (the runner has about 75 GB free; the image and Library need under 15)
         run: df -h /
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -47,7 +49,7 @@ jobs:
           buildsPath: out/build
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
-          customParameters: ${{ inputs.dev && '-dev' || '' }}
+          customParameters: -buildCommit ${{ steps.v.outputs.commit }} ${{ inputs.dev && '-dev' || '' }}
       - name: Sizes
         run: |
           sudo chown -R "$(id -u):$(id -g)" out

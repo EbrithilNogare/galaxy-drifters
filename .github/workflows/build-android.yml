@@ -26,6 +26,7 @@ jobs:
         run: |
           echo "version=$(node tools/version.js)" >> "$GITHUB_OUTPUT"
           echo "code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(node -p "require('./tools/version').version().commit")" >> "$GITHUB_OUTPUT"
       - name: Free disk space for the Unity image (the Android image is large)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with:
@@ -56,6 +57,7 @@ jobs:
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
           androidVersionCode: ${{ steps.v.outputs.code }}
+          customParameters: -buildCommit ${{ steps.v.outputs.commit }}
       - run: |
           sudo chown -R "$(id -u):$(id -g)" out
           echo "### Android ${{ steps.v.outputs.version }} (code ${{ steps.v.outputs.code }}): $(du -k out/build/Android/*.apk | cut -f1) KB" >> "$GITHUB_STEP_SUMMARY"

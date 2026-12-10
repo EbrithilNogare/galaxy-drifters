@@ -109,7 +109,7 @@ GitHub Pages and Actions are free for a public repository. Over a limit, request
 ## Versions
 `X.Y.N`: **X.Y** from the newest git tag `vX.Y`, **N** = commits since that tag. `node tools/version.js` prints it. Android `versionCode` and the iOS build number are the commit count.
 - To start 0.2: `git tag -a v0.2 -m "…"` and `git push origin v0.2`; the user decides when. Pushing the tag deploys the server. Then update the two `v0.1` badges in `README.md` (the tag name, and its time in seconds: `git log -1 --format=%ct vX.Y`).
-- Only two-part tags count. The deploy stamps version and commit into the Worker (`/health`); the game shows them too.
+- Only two-part tags count. The deploy stamps version and commit into the Worker (`/health`); the game shows them too: every Unity build (`tools/unity.js`, and GitHub's builds through `-buildCommit` in `customParameters`) gets `-buildVersion` and `-buildCommit` from `tools/version.js`, `Build.cs` writes them to a temporary `Resources/BuildInfo.txt` (deleted after the build), the `game_ready` log line carries `version=` and `commit=`, and the Debug panel shows `v0.1.N · abc1234`. In the editor both are `dev`. A check keeps `tools/version.js` the only place that reads the tags.
 
 ## Logs: one place, New Relic
 Every log line from every part ends in New Relic, so one query finds a problem from the player's tap to the database.

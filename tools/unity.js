@@ -1,6 +1,7 @@
 /* Unity's command line, for PC sessions (cloud sessions never run Unity): node tools/unity.js <command>
    compile                          open the project, import and compile
    test [editmode|playmode]         Unity's tests (default editmode), results in out/unity/tests.xml
+   The build commands pass the version and commit of tools/version.js to the game (-buildVersion, -buildCommit).
    build-web-dev                    dev web build into out/build/web (Unity never compresses dev builds)
    build-web                        release web build (gzip) into out/build/web
    build-android                    APK into out/build/android
@@ -11,6 +12,8 @@
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), game = path.join(root, 'game'), out = path.join(root, 'out', 'unity');
 const [cmd, arg] = process.argv.slice(2);
+const { version } = require('./version'); // the one place the version is computed (a check keeps it so)
+const stamp = () => { const v = version(); return ['-buildVersion', v.version, '-buildCommit', v.commit]; };
 
 function editor() {
   if (process.env.UNITY_EXE) return process.env.UNITY_EXE;
@@ -30,9 +33,9 @@ function editorOpen() { // Unity locks a project it has open
 const ARGS = {
   compile: () => ['-quit'],
   test: () => ['-runTests', '-testPlatform', arg || 'editmode', '-testResults', path.join(out, 'tests.xml')],
-  'build-web-dev': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', '-dev'],
-  'build-web': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL'],
-  'build-android': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Android', '-customBuildPath', path.join(root, 'out/build/android/galaxy-drifters.apk'), '-buildTarget', 'Android'],
+  'build-web-dev': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', '-dev', ...stamp()],
+  'build-web': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', ...stamp()],
+  'build-android': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Android', '-customBuildPath', path.join(root, 'out/build/android/galaxy-drifters.apk'), '-buildTarget', 'Android', ...stamp()],
   shot: () => ['-quit', '-executeMethod', 'GD.EditorTools.Snapshot.Boot'],
   run: () => { if (!arg) throw new Error('run needs a method, e.g. GD.EditorTools.ProjectSetup.Run'); return ['-quit', '-executeMethod', arg]; },
 };
