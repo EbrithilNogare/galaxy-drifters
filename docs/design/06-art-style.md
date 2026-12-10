@@ -1,7 +1,7 @@
 # §art — Art style: dark industrial low poly 3D
 
 Chosen by the user from the 3D prototype (`docs/decisions.md`, 2026-12-08). Only the world changed: the GUI stays the pixel-art hexagon look of `docs/design-system.md`.
-Colours, triangle budgets, real sizes and the camera are numbers: `design/gdd-data.js` → `art`. The Blender kit that builds them: `art/`; the old three.js art test is in `prototype/3d low poly art prototype/` until task m1-fly deletes it.
+Colours, triangle budgets, real sizes and the camera are numbers: `design/gdd-data.js` → `art`. The Blender kit that builds them: `art/`.
 
 ## The idea
 Working machines in the dark, at real size. Mining ships are tools bought by companies, not toys: sharp faceted hulls, big flat plates, a few lines of lit windows that tell you how big they are.

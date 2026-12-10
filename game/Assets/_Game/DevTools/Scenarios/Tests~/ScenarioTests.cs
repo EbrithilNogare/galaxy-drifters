@@ -13,7 +13,7 @@ namespace GD.DevTools.Scenarios.Tests
         // Single quotes stand for double quotes.
         static string Q(string s) => s.Replace('\'', '"');
 
-        static Simulation Game(ulong seed) => NewGame.Create(seed, DataSet.Load(new Dictionary<string, string>(), FeatureList.Topics()), out _);
+        static Simulation Game(ulong seed) => NewGame.Create(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _);
 
         static ScenarioResult Run(string json) => ScenarioRun.Start(Scenario.Parse(Q(json)), Game).Run();
 
@@ -123,6 +123,8 @@ namespace GD.DevTools.Scenarios.Tests
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'command':{'type':'x','pont':[1,1]}}]}", "unknown key \"pont\"")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'command':{'type':'x','point':[1,'a']}}]}", "expected a number")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'camera':{},'snapshot':'a'}]}", "steps[0].camera: not yet")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'b','differs':'a'},{'at':2,'snapshot':'a'}]}", "steps[0].differs: \"a\" is not an earlier snapshot")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'path':'tick','value':1},'differs':'a'}]}", "steps[0].differs: only a snapshot")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':0,'snapshot':'a'},{'at':1,'expect':{'path':'tick','value':1e40}}]}", "steps[1].expect.value")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'path':'tick','min':-1e40}}]}", "steps[0].expect.min")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'path':'tick','value':1,'tolerance':1e99}}]}", "steps[0].expect.tolerance")]
@@ -172,7 +174,7 @@ namespace GD.DevTools.Scenarios.Tests
         public void ARecordedRunReplaysToTheSameState()
         {
             var recorder = new CommandRecorder();
-            var sim = NewGame.Create(7, DataSet.Load(new Dictionary<string, string>(), FeatureList.Topics()), out var player, recorder);
+            var sim = NewGame.Create(7, GD.App.Sim.Tests.AppSimTests.RepoData(), out var player, recorder);
             sim.World.Bodies.Get(player).Vel = new Vec2(0.5f, 0.25f);
             sim.Step(10);
             sim.Send(new Command("move.to", player, new Vec2(1.25f, -3f)));

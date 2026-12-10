@@ -15,7 +15,7 @@ The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Su
 4. Commit and push straight to `main`, no feature branches or pull requests, and never Git LFS (plain git only). Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
-- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, the prototype's `game.js` and `props.py`, `art/ships.py` (never `*.glb`, `*.blend`).
+- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
 - Agents, models and effort: only as the `work` skill's table says (builders default to Sonnet).
 - Check numbers with a script, not by reasoning.
 
@@ -63,7 +63,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/ship-rules.js` | Ship rules as pure code. Test: `node design/ship-rules.test.js` |
 | `design/ship-sprites.js`, `ship-interiors.js`, `world-sprites.js`, `station-sprites.js` | Old pixel sprites drawn by code; the design doc shows them until it is redrawn in 3D |
 | `art/` | Blender kit (Python) that builds every 3D model by code and exports it into `game/Assets/_Game/Art/Models/`. Art rules: `docs/design/06-art-style.md`; how: skill `ship-model` |
-| `prototype/` | The old three.js art test; deleted in task `m1-fly` |
+| `data/` | All game data the game reads, one JSON file per topic (`ships`, `flight`, `layers`; the rest moves out of `design/gdd-data.js` when the game first needs it). `node tools/data.js` copies it into `design/data.gen.js` for the design pages |
 | `design/renders/` | Blender renders of the models for the design doc |
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
 | `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
@@ -90,7 +90,7 @@ Each fact has one home. Link to it, never copy it.
 - The user reads **visuals**, the AI reads **text**. When design changes:
   1. update `design/gdd-data.js` (numbers/lists) and/or `docs/design/*.md` (rules),
   2. log it in `docs/decisions.md`,
-  3. make sure `design/gdd.html` still renders it, then republish the artifact (same link).
+  3. make sure `design/gdd.html` still renders it, then republish the artifact with `gdd-data.js` and `data.gen.js` (same link).
 - **The game must not look made by AI.** Think like an art director first: what is this for, what in the world would answer it? Then build it only from the design system, which the user chose. Never restyle what the user already likes.
 - **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures.
 - Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.

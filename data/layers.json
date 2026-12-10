@@ -1,0 +1,7 @@
+[
+  { "id": "play", "name": "Play plane", "parallax": 1.0, "holds": "Ship, NPCs, rocks, wrecks, stations" },
+  { "id": "motes", "name": "Near motes", "parallax": 0.7, "holds": "Faint specks, gives speed feel", "perScreen": 36, "size": 1, "color": "#8fa3c2", "light": 0.45 },
+  { "id": "nebula", "name": "Nebula", "parallax": 0.25, "holds": "Coloured gas clouds" },
+  { "id": "planets", "name": "Planets & sun", "parallax": 0.06, "holds": "Planets, star glow" },
+  { "id": "stars", "name": "Star field", "parallax": 0.01, "holds": "Distant stars" }
+]

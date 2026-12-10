@@ -5,7 +5,7 @@ namespace GD.Core.View
 {
     /// <summary>The game camera (docs/design/06-art-style.md → Camera and light): perspective, above and a little behind
     /// (south of) the point it looks at, about 24° from straight down, fixed height, north up, no zoom; space black behind
-    /// the starfield. Following the ship is the flight feature's (task m1-fly): it calls <see cref="LookAt"/>.</summary>
+    /// the starfield. Following the ship is the flight feature's: its View calls <see cref="LookAt"/> every frame.</summary>
     public sealed class GameCamera : MonoBehaviour
     {
         // art.camera in design/gdd-data.js, in grid cells (1 world unit = 1 cell): atan(30 / 68) = 23.8°. Into data/ with the art topic.
@@ -13,6 +13,8 @@ namespace GD.Core.View
         static readonly Color Space = new Color32(0x07, 0x08, 0x0b, 0xff);
 
         public Camera Camera { get; private set; }
+        /// <summary>The point on the play plane the camera looks at (Unity world space).</summary>
+        public Vector3 Focus { get; private set; }
 
         public static GameCamera Create(Transform parent = null)
         {
@@ -34,6 +36,7 @@ namespace GD.Core.View
 
         public void LookAt(Vector3 focus)
         {
+            Focus = focus;
             transform.position = focus + new Vector3(0f, Height, -Back);
             transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
         }

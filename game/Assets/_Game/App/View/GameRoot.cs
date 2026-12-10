@@ -1,4 +1,5 @@
 using GD.App.Sim;
+using GD.Core.Sim;
 using GD.Core.View;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace GD.App.View
     /// <summary>Composition root, the only object in Boot.unity: loads the data, makes the Sim with the features of
     /// App/Sim/FeatureList.cs, the clock that steps it, the camera, the sun, the views and the pointer input, then starts
     /// the View features (FeatureList.cs). The player's ship is a Sim entity; its model is the ship's own .glb with every
-    /// empty node "part:name#n" filled by a copy of "part:name" from parts.glb.</summary>
+    /// empty node "part:name#n" filled by a copy of "part:name" from parts.glb, and a thruster on each engine_ anchor.</summary>
     public sealed class GameRoot : MonoBehaviour
     {
         public const ulong Seed = 1; // one fixed world seed for every player (decision 2026-12-10); the TestBridge restarts the same game from it to record a replay
@@ -35,10 +36,13 @@ namespace GD.App.View
             Driver.Run(sim);
             var camera = GameCamera.Create();
             Light();
+            foreach (var layer in data.Get(SpaceLayer.Topic()))
+                if (layer.PerScreen > 0) Motes.Create(camera, layer); // the specks that show the flight (data/layers.json)
             Bodies = BodyViews.Create(Driver);
             var body = Instantiate(ship);
             body.name = ship.name;
             ModelParts.Fill(body, parts);
+            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // the Nano's starting thruster (design/ship-rules.js newGame) on its engine slot
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body);
             gameObject.AddComponent<PointerInput>().Init(Driver, camera, player);

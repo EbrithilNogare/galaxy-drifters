@@ -159,6 +159,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
+<script src="data.gen.js"></script>
 <script src="gdd-data.js"></script>
 <script src="story-data.js"></script>
 <script src="ship-rules.js"></script>
@@ -758,9 +759,9 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     if(S.dead){S.dead-=dt;if(S.dead<=0){S.dead=0;st.docked=true;st.cargo={};st.owned=st.owned.filter(i=>i!==st.active);if(!st.owned.includes('nano'))SHIPS.buyShip(st,'nano');SHIPS.switchShip(st,'nano');board(true);Object.assign(you,{x:0,y:0,down:0,fight:0,hits:[]});S.vx=S.vy=0;}return;}
     const o=S.want[0];if(o){const d=Math.hypot(o.x-you.x,o.y-you.y);if(d<135){S.gone.add(o.id);let room=ME.cargo-SHIPS.cargoUsed(st)-S.fx.reduce((n,f)=>n+(f.t<1?f.got.reduce((m,g)=>m+g[1],0):0),0);const got=(o.wreck?Object.entries(FAC[o.wreck[0]].ships[o.wreck[1]].loot).map(([r,[a,b]])=>[r,Math.round(a+Math.random()*(b-a))]):[[o.ore,Math.round(RULE.loot.asteroid*SOL.rich)]]).map(([r,n])=>{if(RES[r].src==='salvage')return[r,n];n=Math.min(n,room);room-=n;return[r,n];});S.fx.push({...o,t:0,rot:o.rot+S.t*(o.wreck?.05:.3),got});if(!o.wreck){st.xp+=RULE.xp.ore;S.earned.add('rock1');S.news??={...G.story.achievements[0],pic:badge(G.story.achievements[0]),at:S.t};}S.want.shift();S.tx=S.ty=null;}else{S.tx=o.x-(o.x-you.x)/d*110;S.ty=o.y-(o.y-you.y)/d*110;}}
     if(S.hold)[S.tx,S.ty]=toWorld(S.px,S.py);else if(S.tx==null&&!reduce&&!S.touched&&!S.fit){const a=S.t*.18;S.tx=you.x+Math.cos(a)*120;S.ty=you.y+Math.abs(Math.sin(a*1.3))*90;}
-    let ax=-S.vx*1.6,ay=-S.vy*1.6;if(S.tx!=null){const dx=S.tx-you.x,dy=S.ty-you.y,d=Math.hypot(dx,dy);if(d<6&&!S.hold)S.tx=S.ty=null;else{const sp=Math.min(ME.speed,d*1.4);ax=(dx/d*sp-S.vx)*2.2;ay=(dy/d*sp-S.vy)*2.2;}}
+    const FL=G.flight.find(f=>f.id==='default');let ax=-S.vx*FL.drag,ay=-S.vy*FL.drag;if(S.tx!=null){const dx=S.tx-you.x,dy=S.ty-you.y,d=Math.hypot(dx,dy);if(d<FL.arrive&&!S.hold)S.tx=S.ty=null;else{const sp=Math.min(ME.speed,d*FL.approach);ax=(dx/d*sp-S.vx)*FL.steer;ay=(dy/d*sp-S.vy)*FL.steer;}}
     S.vx+=ax*dt;S.vy+=ay*dt;you.x+=S.vx*dt;you.y+=S.vy*dt;const f=S.foe,far=f&&Math.hypot(f.x-you.x,f.y-you.y),v=Math.hypot(S.vx,S.vy);
-    if(S.fit)turn(you,-Math.PI/2,Math.min(1,dt*9));else if(v>8)turn(you,Math.atan2(S.vy,S.vx),Math.min(1,dt*5));aim(you,S.fire&&f,dt);
+    if(S.fit)turn(you,-Math.PI/2,Math.min(1,dt*9));else if(v>FL.turnFrom)turn(you,Math.atan2(S.vy,S.vx),Math.min(1,dt*FL.turn));aim(you,S.fire&&f,dt);
     S.gun-=dt;if(S.fire&&S.gun<0&&ME.dps&&far<RULE.laserRange&&!safe()){S.gun=.4;shoot(you,f,ME.dps*.4);}
     heal(you,dt,ME.regen,ME.repair);
     for(const q of foes){if(q.back){q.back=Math.max(0,q.back-dt);if(!q.back)Object.assign(q,{x:q.hx,y:q.hy,hp:q.maxHp,shield:q.maxShield,down:0,hits:[]});continue;}heal(q,dt,2,q.maxHp*.02);
@@ -1027,7 +1028,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)kick();}).observe(C);draw();
   const fs=$('#svFull');if(document.fullscreenEnabled){fs.onclick=()=>wrap.requestFullscreen().catch(()=>fs.remove());document.addEventListener('fullscreenchange',()=>{resize();draw();kick();});addEventListener('resize',()=>{if(document.fullscreenElement===wrap){resize();draw();}});}else fs.remove();
   // depth diagram
-  {const L=SVD.layers;let s=`<rect x="0" y="0" width="520" height="220" fill="#05070d" rx="4"/>`;s+=`<text x="12" y="20" fill="#8792ab" font-size="11" font-family="IBM Plex Mono,monospace">camera ▼ follows ship</text><path d="M60 26 L40 52 M60 26 L80 52" stroke="#ff9f3a" stroke-width="1.5"/>`;
+  {const L=G.layers;let s=`<rect x="0" y="0" width="520" height="220" fill="#05070d" rx="4"/>`;s+=`<text x="12" y="20" fill="#8792ab" font-size="11" font-family="IBM Plex Mono,monospace">camera ▼ follows ship</text><path d="M60 26 L40 52 M60 26 L80 52" stroke="#ff9f3a" stroke-width="1.5"/>`;
     const ys=[62,96,128,160,192];L.forEach((l,i)=>{const y=ys[i];s+=`<line x1="110" x2="508" y1="${y}" y2="${y}" stroke="${i?'#2a3552':'#ff9f3a'}" stroke-width="${i?1:2}" ${i?'stroke-dasharray="3 4"':''}/>`+
       `<text x="12" y="${y+4}" fill="${i?'#dfe6f3':'#ff9f3a'}" font-size="11" font-family="IBM Plex Mono,monospace">${l.name}</text><text x="508" y="${y-5}" fill="#8792ab" font-size="10" text-anchor="end" font-family="IBM Plex Mono,monospace">moves ×${l.parallax} · ${l.holds}</text>`;});
     s+=`<rect x="300" y="54" width="14" height="14" fill="#c2c8d2"/><circle cx="360" cy="61" r="4" fill="#b0704f"/><circle cx="390" cy="60" r="3" fill="#e07a3f"/>`;$('#depthSvg').innerHTML=s;}

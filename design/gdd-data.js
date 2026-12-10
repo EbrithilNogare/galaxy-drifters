@@ -153,13 +153,7 @@ window.GDD = {
   // so they drift slower (parallax: 1 = moves with the world, 0 = fixed).
   spaceView: {
     shipScreenHeight: "≈ 10% of screen height (Micro). Most of the screen is open space to search.",
-    layers: [
-      { id: "play",    name: "Play plane",    parallax: 1.0,  holds: "Ship, NPCs, rocks, wrecks, stations" },
-      { id: "motes",   name: "Near motes",    parallax: 0.7,  holds: "Faint specks, gives speed feel" },
-      { id: "nebula",  name: "Nebula",        parallax: 0.25, holds: "Coloured gas clouds" },
-      { id: "planets", name: "Planets & sun", parallax: 0.06, holds: "Planets, star glow" },
-      { id: "stars",   name: "Star field",    parallax: 0.01, holds: "Distant stars" },
-    ],
+    // The depth layers (play plane, motes, nebula, planets, stars) and their parallax: data/layers.json (GDD.layers).
     // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera height, no zoom.
     screen: [960, 540], // GUI art pixels on a Full HD screen
     wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
@@ -177,21 +171,10 @@ window.GDD = {
     { id: 4, name: "M4", level: 42, size: [2, 2], grow: 10,  mult: 3.2, price: 1000, parts: 5, color: "#ffb03a" },
   ],
 
-  // Ship classes. Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the
-  // floors, always under the bottom row. level = needed to buy it (not to get a lost one back). outer = laser slots. speed = with no engines fitted.
-  ships: [
-    { id: "nano",  name: "Nano",            size: "Small", role: "Starter",     level: 1,  price: 0,       floors: 1, w: 1, h: 3, engines: 1, outer: 1,  hull: 100,  cargo: 200,   speed: 100, mass: 4 },
-    { id: "micro", name: "Micro",           size: "Small", role: "Starter",     level: 1,  price: 5000,    floors: 1, w: 2, h: 3, engines: 1, outer: 1,  hull: 160,  cargo: 300,   speed: 100, mass: 6 },
-    { id: "mili",  name: "Mili",            size: "Small", role: "All-round",   level: 3,  price: 30000,   floors: 1, w: 3, h: 3, engines: 1, outer: 2,  hull: 300,  cargo: 500,   speed: 100, mass: 10 },
-    { id: "mids",  name: "Mid Speed",       size: "Mid",   role: "Speed",       level: 6,  price: 110000,  floors: 2, w: 2, h: 5, engines: 4, outer: 4,  hull: 400,  cargo: 600,   speed: 130, mass: 12 },
-    { id: "midt",  name: "Mid Transporter", size: "Mid",   role: "Transporter", level: 10, price: 500000,  floors: 2, w: 3, h: 6, engines: 2, outer: 4,  hull: 700,  cargo: 5000,  speed: 85,  mass: 24 },
-    { id: "bigs",  name: "Big Speed",       size: "Big",   role: "Speed",       level: 14, price: 900000,  floors: 2, w: 3, h: 7, engines: 6, outer: 6,  hull: 800,  cargo: 1000,  speed: 150, mass: 16 },
-    { id: "bigt",  name: "Big Transporter", size: "Big",   role: "Transporter", level: 20, price: 1800000, floors: 2, w: 4, h: 8, engines: 4, outer: 6,  hull: 1500, cargo: 15000, speed: 75,  mass: 45 },
-    { id: "max",   name: "Max",             size: "Max",   role: "All-round",   level: 25, price: 2800000, floors: 2, w: 5, h: 8, engines: 4, outer: 10, hull: 2400, cargo: 5000,  speed: 90,  mass: 50 },
-    { id: "maxs",  name: "Max Speed",       size: "Max",   role: "Speed",       level: 30, price: 3800000, floors: 2, w: 4, h: 6, engines: 8, outer: 8,  hull: 1200, cargo: 1500,  speed: 180, mass: 19 },
-    { id: "maxf",  name: "Max Fighter",     size: "Max",   role: "Fighter",     level: 35, price: 5200000, floors: 2, w: 4, h: 7, engines: 4, outer: 16, hull: 3000, cargo: 1500,  speed: 115, mass: 32 },
-    { id: "maxt",  name: "Max Transporter", size: "Max",   role: "Transporter", level: 40, price: 7500000, floors: 3, w: 5, h: 9, engines: 6, outer: 8,  hull: 3500, cargo: 40000, speed: 65,  mass: 90 },
-  ],
+  // Ship classes: data/ships.json (the game reads it; tools/data.js copies it into data.gen.js, merged below as GDD.ships).
+  // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
+  // level = needed to buy it (not to get a lost one back). outer = laser slots. speed = px per second on Full HD with no engines fitted.
+
   // Paints for all your ships. price = bought at a station; from = the side thread whose last mission gives it (story-data.js).
   looks: [
     { id: "steel", name: "Steel", color: "#4a4f57", accent: "#b0602c" }, // from the start; dark industrial paints (docs/design/06-art-style.md)
@@ -677,3 +660,12 @@ window.GDD = {
     { id: "M10", name: "Halo",        goal: "The Halo, M4 modules, relics, polish." },
   ],
 };
+
+// Topics that moved to data/ (the only source, read by the game): design/data.gen.js, written from it by tools/data.js. The pages load it
+// before this file; node tools get it here. A topic lives in one place: the same name here and in data/ is an error.
+if (!window.GDD_DATA && typeof require === 'function') require('./data.gen.js');
+if (!window.GDD_DATA) throw new Error('design/data.gen.js is not loaded: add <script src="data.gen.js"></script> before gdd-data.js');
+for (const [topic, list] of Object.entries(window.GDD_DATA)) {
+  if (topic in window.GDD) throw new Error(`gdd-data.js: ${topic} is in data/${topic}.json too: a topic lives in one place`);
+  window.GDD[topic] = list;
+}

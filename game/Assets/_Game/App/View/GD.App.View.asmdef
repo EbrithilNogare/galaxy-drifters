@@ -1,6 +1,6 @@
 {
     "name": "GD.App.View",
     "rootNamespace": "GD.App.View",
-    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.App.Sim"],
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.App.Sim", "GD.Features.Flight.View"],
     "autoReferenced": true
 }

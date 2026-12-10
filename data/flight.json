@@ -1,0 +1,3 @@
+[
+  { "id": "default", "steer": 2.2, "approach": 0.55, "drag": 1.6, "arrive": 6, "turn": 5, "turnFrom": 8 }
+]

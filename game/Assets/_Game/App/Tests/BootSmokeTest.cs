@@ -25,7 +25,7 @@ namespace GD.App.Tests
             Assert.Greater(sim.Tick, 0, "the clock steps the Sim");
             Assert.AreEqual(1, root.Bodies.Count, "the ship is drawn");
 
-            sim.Send(new Command(Commands.MoveTo, 1, new Vec2(5, 5))); // the command path: no feature reads it yet (flight: task m1-fly)
+            sim.Send(new Command(Commands.MoveTo, 1, new Vec2(5, 5))); // the command path; what a feature does with it is the feature's test
             var tick = sim.Tick;
             root.Driver.Freeze();
             root.Driver.Step(30);

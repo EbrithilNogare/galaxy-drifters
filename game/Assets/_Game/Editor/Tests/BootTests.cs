@@ -70,6 +70,19 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void TheNearMotesDriftAtTheirLayersParallax()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            Object.FindAnyObjectByType<GameRoot>().Show();
+            var motes = Object.FindAnyObjectByType<Motes>();
+            Assert.NotNull(motes, "a layer of data/layers.json with perScreen is drawn as motes");
+            Assert.AreEqual(0.7f, motes.Parallax, 1e-6f, "data/layers.json → motes");
+            Assert.Greater(motes.Count, 0);
+            Assert.AreEqual("GD/Motes", motes.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Motes.shader found");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        [Test]
         public void TheDataBakeWritesEveryTopicOfDataIntoTheBundle()
         {
             Assert.IsEmpty(DataBake.Run(), "data/ has problems");

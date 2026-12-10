@@ -70,7 +70,7 @@ tests/              cross-feature only: scenarios/ (whole-game runs), saves/ (ol
 tools/              check/ (checks split by topic), guard.js, version.js, balance.js, unity.js (Unity's command line, PC), unity-meta.js, dotnet.js, play/sim (C#), play/web (Playwright)
 out/                local output: dotnet build, play results (git-ignored)
 ```
-**Leaves:** `prototype/` (Blender kit → `art/`; the three.js art test, `models.js`, `models.blend`, `models.glb`, `pack.js` and `props.py` are deleted once the Nano flies in Unity), `assets/` (→ `design/drafts/`).
+**Left:** `prototype/` (Blender kit → `art/`; the three.js art test, `models.js`, `models.blend`, `models.glb`, `pack.js` and `props.py` deleted in `m1-fly`, 2026-12-10), `assets/` (→ `design/drafts/`).
 `frontend/` and `shared/` are never created; drop every mention. `contracts/` (OpenAPI shared by game and server) comes only with accounts (M6). Until then the log-field table in `docs/operations.md` is the one home.
 
 ## 4. Game architecture rules (✓ = a check enforces it)
@@ -111,7 +111,7 @@ out/                local output: dotnet build, play results (git-ignored)
 - `ship-rules.js` is deleted when the fitting feature ports it to C# (M3), together with the garage mock-up's logic. `balance.js` moves into the dotnet runner when the trade formulas exist in the Sim (M4), so each formula exists once.
 
 ## 6. How the AI plays, sees and tests the game
-**Status (2026-12-10, task `play-loop`):** built: the scenario format and interpreter, `npm run sim`, `npm run play -- <scenario>`, `runScenario`, `exportReplay`, `perf` (details: `docs/testing.md`). Not yet: `gd.camera`, starting from a save or fixture, `ci:*` scripts, the `play` skill, `play -- <scenario> --build <run-id>` in a cloud session (not tried).
+**Status (2026-12-10, tasks `play-loop`, `m1-fly`):** built: the `playtester` agent, snapshots that must differ (`differs`), the scenario format and interpreter, `npm run sim`, `npm run play -- <scenario>`, `runScenario`, `exportReplay`, `perf` (details: `docs/testing.md`). Not yet: `gd.camera`, starting from a save or fixture, `ci:*` scripts, the `play` skill, `play -- <scenario> --build <run-id>` in a cloud session (not tried).
 **Scenario** = JSON:
 - what it starts from: seed, data overrides, a save or a small fixture;
 - a timeline of steps at given ticks: commands, expectations on the state (with tolerances), and snapshots (camera, name).
@@ -256,7 +256,7 @@ The interpreter is written once, in C# (`DevTools/Scenarios`, no engine), and th
 | `sim-core` | M | M1 | `repo-move` | `Core/Sim`, `GD.Data` (loader and validator, no topics yet), `tools/dotnet.js`, `tools/unity-meta.js` + hook, guard C# rules, `dotnet test` in check. Cloud setup script saved. |
 | `unity-shell` `[PC]` | M | M1 | `sim-core` | `Core/View` (tick driver, interpolation, camera at about 24°, point-to-move input → commands), `App` (feature lists, Boot), data bake, smoke test, DevTools bridge for web. |
 | `play-loop` `[PC]` | M | M1 | `unity-shell` | Scenario format + interpreter, `npm run sim` (SVG → PNG), `npm run play` (local build on the PC, `dev` artifact in the cloud), replay export, `ci:*` scripts, a `play` skill. |
-| `m1-fly` (exists) `[PC]` | M | M1 | `play-loop` | Flight as a feature (Sim, View, `Tests~`, scenarios). The ship data moved into `data/`. The Nano model (`<ship>.glb` + `parts.glb`, instanced) flies; the AI looked at the screenshots. A `playtester` agent exists. The three.js art test, `props.py` and the old exports are deleted. |
+| `m1-fly` (exists) `[PC]` | M | M1 | `play-loop` | Flight as a feature (Sim, View, `Tests~`, scenarios). The ship data moved into `data/`. The Nano model (`<ship>.glb` + `parts.glb`, instanced) flies; the AI looked at the screenshots. A `playtester` agent exists. The three.js art test, `props.py` and the old exports are deleted. ✓ Built 2026-12-10 (flight, `data/ships.json` and `flight.json`, playtester, `prototype/` gone). |
 | `nr-web` `[PC]` | S | M1 | `unity-shell` | The New Relic browser agent and logger sinks; `game_ready` visible through NRQL by the AI; the runbook's queries. |
 | `ui-kit` (was `ui-split-test`) `[PC]` | S | M1 | `unity-shell` | The pixel GUI in uGUI, built from code, pixel for pixel at phone, Full HD and 1.5× (screenshots compared). |
 | `remote-config` `[PC]` | S | M4 | `m1-fly` | `/config` + game fetch + validation, with a test that an old app gets new numbers. |

@@ -17,11 +17,7 @@ namespace GD.Core.View
         /// without the detail layer); returns how many parts were placed. Call <see cref="Show"/> after it to change the view.</summary>
         public static int Fill(GameObject body, GameObject library)
         {
-            var byName = new Dictionary<string, GameObject>();
-            if (library)
-                foreach (var t in library.GetComponentsInChildren<Transform>(true))
-                    if (t.name.StartsWith("part:") && !t.name.Contains("#")) byName[t.name] = t.gameObject;
-
+            var byName = Library(library);
             var placed = 0;
             foreach (var node in body.GetComponentsInChildren<Transform>(true))
             {
@@ -32,13 +28,50 @@ namespace GD.Core.View
                     Debug.LogWarning($"{body.name}: no {node.name[..hash]} in parts.glb");
                     continue;
                 }
-                var copy = Object.Instantiate(part, node, false);
-                copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                copy.transform.localScale = Vector3.one;
+                Place(part, node);
                 placed++;
             }
             Show(body, Side.Outside);
             return placed;
+        }
+
+        /// <summary>Puts a copy of the library part <paramref name="part"/> (e.g. "part:thruster") on every anchor of the body whose name starts
+        /// with <paramref name="anchor"/> (e.g. "engine_": docs/design/06-art-style.md → slots, not parts); returns how many. The copies are
+        /// gear, not hull: <see cref="Show"/> leaves them drawn on either side.</summary>
+        public static int Mount(GameObject body, GameObject library, string anchor, string part)
+        {
+            if (!Library(library).TryGetValue(part, out var mesh))
+            {
+                Debug.LogWarning($"{body.name}: no {part} in parts.glb");
+                return 0;
+            }
+            var placed = 0;
+            foreach (var node in body.GetComponentsInChildren<Transform>(true))
+            {
+                if (!IsAnchor(node.name, anchor)) continue;
+                Place(mesh, node);
+                placed++;
+            }
+            return placed;
+        }
+
+        /// <summary>An anchor of a kind: "engine_" + its number (engine_0_nano), so other nodes that merely start alike never count.</summary>
+        public static bool IsAnchor(string name, string kind) => name.Length > kind.Length && name.StartsWith(kind) && char.IsDigit(name[kind.Length]);
+
+        static Dictionary<string, GameObject> Library(GameObject library)
+        {
+            var byName = new Dictionary<string, GameObject>();
+            if (library)
+                foreach (var t in library.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith("part:") && !t.name.Contains("#")) byName[t.name] = t.gameObject;
+            return byName;
+        }
+
+        static void Place(GameObject part, Transform node)
+        {
+            var copy = Object.Instantiate(part, node, false);
+            copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            copy.transform.localScale = Vector3.one;
         }
 
         static bool IsDetail(string name) => name.EndsWith("_detail");

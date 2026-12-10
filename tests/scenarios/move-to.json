@@ -1,18 +1,20 @@
 {
   "version": 1,
   "name": "move-to",
-  "note": "Point to move: the ship gets move.to (10, 0). Until flight reads it (task m1-fly) nothing steers the ship, so TODAY it stays at the centre: the expectations below say what is true now. With m1-fly change the two position values to 10 and 0 (tolerance 0.5) and add a snapshot at the tick it arrives.",
+  "note": "Point to move: a tap at (10, 0), ten cells east. The Nano (5 cells a second) turns its nose from north to east, flies there, brakes, says ship.arrived once and stops on the spot; the camera follows it and the near motes drift past.",
   "start": { "seed": 1 },
   "steps": [
     { "at": 0, "snapshot": "start" },
     { "at": 0, "command": { "type": "move.to", "entity": 1, "point": [10, 0] } },
     { "at": 1, "expect": { "path": "commands[0].type", "value": "move.to" } },
-    { "at": 1, "expect": { "path": "commands[0].entity", "value": 1 } },
-    { "at": 1, "expect": { "path": "commands[0].point[0]", "value": 10, "tolerance": 0.001 } },
-    { "at": 60, "expect": { "path": "tick", "value": 60 } },
-    { "at": 60, "expect": { "path": "entities[id=1].pos[0]", "value": 0, "tolerance": 0.001 } },
-    { "at": 60, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.001 } },
-    { "at": 60, "expect": { "event": "ship.arrived", "count": 0 } },
-    { "at": 60, "snapshot": "after-60-ticks" }
+    { "at": 1, "expect": { "path": "entities[id=1].dest[0]", "value": 10 } },
+    { "at": 30, "expect": { "path": "entities[id=1].heading", "value": 0, "tolerance": 0.05 } },
+    { "at": 120, "expect": { "event": "ship.arrived", "count": 0 } },
+    { "at": 200, "expect": { "event": "ship.arrived", "entity": 1, "count": 1 } },
+    { "at": 240, "expect": { "path": "entities[id=1].pos[0]", "value": 10, "tolerance": 0.3 } },
+    { "at": 240, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.01 } },
+    { "at": 240, "expect": { "path": "entities[id=1].vel[0]", "value": 0, "tolerance": 0.05 } },
+    { "at": 240, "expect": { "path": "entities[id=1].dest", "value": null } },
+    { "at": 240, "snapshot": "arrived", "differs": "start" }
   ]
 }

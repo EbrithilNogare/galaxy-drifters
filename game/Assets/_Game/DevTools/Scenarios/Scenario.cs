@@ -42,6 +42,8 @@ namespace GD.DevTools.Scenarios
         public Command Command { get; init; }
         public Expectation Expect { get; init; }
         public string Snapshot { get; init; }
+        /// <summary>A snapshot's earlier snapshot whose picture this one must differ from (the real build checks it: the View drew the change).</summary>
+        public string Differs { get; init; }
     }
 
     public sealed class StartBody
@@ -109,6 +111,8 @@ namespace GD.DevTools.Scenarios
                 if (step.Kind == StepKind.Snapshot)
                 {
                     if (snapshots.TryGetValue(step.Snapshot, out var first)) throw new ScenarioException($"steps[{i}].snapshot: \"{step.Snapshot}\" is already used by steps[{first}]", i);
+                    if (step.Differs != null && !snapshots.ContainsKey(step.Differs))
+                        throw new ScenarioException($"steps[{i}].differs: \"{step.Differs}\" is not an earlier snapshot", i);
                     snapshots[step.Snapshot] = i;
                 }
                 steps.Add(step);
@@ -125,17 +129,18 @@ namespace GD.DevTools.Scenarios
             var where = $"steps[{i}]";
             try
             {
-                Only(s, where, "at", "command", "expect", "snapshot", "camera");
+                Only(s, where, "at", "command", "expect", "snapshot", "camera", "differs");
                 int at = s.Need("at").AsInt();
                 if (at < 0 || at > MaxTick) throw new ScenarioException($"{where}.at: {at} is outside 0 to {MaxTick}", i);
                 int kinds = (s["command"] != null ? 1 : 0) + (s["expect"] != null ? 1 : 0) + (s["snapshot"] != null ? 1 : 0);
                 if (kinds != 1) throw new ScenarioException($"{where}: needs exactly one of command, expect, snapshot (found {kinds})", i);
                 if (s["camera"] != null) throw new ScenarioException($"{where}.camera: not yet: a snapshot is drawn by the default camera (a camera API for the View comes later)", i);
+                if (s["differs"] != null && s["snapshot"] == null) throw new ScenarioException($"{where}.differs: only a snapshot can differ from another", i);
                 if (s["command"] != null) return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(s["command"]) };
                 if (s["expect"] != null) return new Step { Index = i, At = at, Kind = StepKind.Expect, Expect = Expectations.Read(s["expect"]) };
                 var name = s["snapshot"].AsString();
                 if (!Names.Ok(name)) throw new ScenarioException($"{where}.snapshot: \"{name}\" must be 1 to 40 letters, digits, - or _ (it names files)", i);
-                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name };
+                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name, Differs = s["differs"] == null ? null : s["differs"].AsString() };
             }
             catch (JsonException e) { throw new ScenarioException(e.Message, i); }
             catch (ScenarioException e) when (e.Step < 0) { throw new ScenarioException(e.Message, i); }

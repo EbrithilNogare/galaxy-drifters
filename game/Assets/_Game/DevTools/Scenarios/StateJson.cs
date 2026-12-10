@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.DevTools.Scenarios
 {
     /// <summary>The state document that expectations read, snapshots keep and <c>gd.state()</c> answers: tick, the Sim's hash, every
-    /// entity with its body (<c>pos</c>, <c>vel</c>), and the commands the last tick ran. It grows with the Sim.</summary>
+    /// entity with what its stores write (<c>pos</c>, <c>vel</c>, <c>ship</c>, a feature's own), and the commands the last tick ran. It grows with the Sim.</summary>
     public static class StateJson
     {
         public static Json Of(Simulation sim)
@@ -15,11 +15,7 @@ namespace GD.DevTools.Scenarios
             {
                 if (!sim.World.Alive(id)) continue;
                 var e = Json.Obj().Add("id", Json.Of(id));
-                if (sim.World.Bodies.Has(id))
-                {
-                    ref var b = ref sim.World.Bodies.Get(id);
-                    e.Add("pos", Vec(b.Pos)).Add("vel", Vec(b.Vel));
-                }
+                sim.World.Describe(id, e); // every component a store writes: Core's pos, vel, ship; a feature's own (flight: heading, dest)
                 entities.Add(e);
             }
             var commands = Json.Arr();
@@ -33,12 +29,9 @@ namespace GD.DevTools.Scenarios
 
         public static Json EventJson(in EventRecord e) =>
             Json.Obj().Add("tick", Json.Of(e.Tick)).Add("type", Json.Of(e.Type)).Add("entity", Json.Of(e.Entity)).Add("other", Json.Of(e.Other))
-                .Add("point", Vec(e.Point)).Add("value", Num(e.Value));
+                .Add("point", Vec(e.Point)).Add("value", SimHash.ToJson(e.Value));
 
-        public static Json Vec(Vec2 v) => Json.Arr().Add(Num(v.X)).Add(Num(v.Y));
-
-        /// <summary>A float; a number that went wrong (NaN, infinity) is null, so the state can still be written and read.</summary>
-        static Json Num(float f) => float.IsNaN(f) || float.IsInfinity(f) ? Json.Null() : Json.Of(f);
+        public static Json Vec(Vec2 v) => SimHash.ToJson(v);
     }
 
     /// <summary>One event the Sim emitted, with the tick it came in.</summary>

@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace GD.Data.Tests
 {
-    // Two made-up topics that prove the path until the first real one (ships, task m1-fly) arrives in data/.
+    // Two made-up topics that test the loader on its own (the real ones, data/ships.json and data/flight.json, are read by the App and flight tests).
     // This is all a feature writes for a topic: a record and one function that reads it.
     public sealed record Metal(string Id, float Weight) : IEntry;
 

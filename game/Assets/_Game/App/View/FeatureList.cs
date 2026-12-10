@@ -7,8 +7,7 @@ namespace GD.App.View
     {
         public static void Start(ViewContext view)
         {
-            // One line per feature, e.g. GD.Features.Flight.View.FlightView.Start(view); (the first one: task m1-fly)
-            _ = view;
+            GD.Features.Flight.View.FlightView.Start(view);
         }
     }
 }

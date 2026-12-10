@@ -126,7 +126,7 @@ namespace GD.Core.Sim.Tests
         public void DestroyedEntitiesLeaveEveryStoreAndTheirNumberIsNotReused()
         {
             var sim = new Simulation(1);
-            var cargo = sim.World.AddStore<int>();
+            var cargo = sim.World.AddStore((ulong h, in int v) => SimHash.Mix(h, (ulong)v));
             int a = sim.World.Create();
             sim.World.Bodies.Set(a, new Body());
             cargo.Set(a, 7);
@@ -134,6 +134,37 @@ namespace GD.Core.Sim.Tests
             Assert.That(sim.World.Alive(a) || sim.World.Bodies.Has(a) || cargo.Has(a), Is.False);
             Assert.That(sim.World.Create(), Is.Not.EqualTo(a));
             Assert.That(sim.World.Alive(0), Is.False);
+        }
+
+        [Test]
+        public void AStoreRefusesNumbersThatAreNotAlive()
+        {
+            var world = new Simulation(1).World;
+            int a = world.Create();
+            world.Destroy(a);
+            Assert.Throws<ArgumentOutOfRangeException>(() => world.Bodies.Set(a, new Body()), "dead");
+            Assert.Throws<ArgumentOutOfRangeException>(() => world.Bodies.Set(a + 1, new Body()), "never made");
+            Assert.Throws<ArgumentOutOfRangeException>(() => world.Bodies.Set(0, new Body()), "zero");
+            Assert.That(world.Bodies.Has(a), Is.False);
+        }
+
+        [Test]
+        public void EveryStoreIsInTheHashAndWritesItsOwnState()
+        {
+            Simulation Run(int cargo)
+            {
+                var sim = new Simulation(1);
+                var store = sim.World.AddStore((ulong h, in int v) => SimHash.Mix(h, (ulong)v), (in int v, GD.Data.Json e) => e.Add("cargo", GD.Data.Json.Of(v)));
+                int id = sim.World.Create();
+                store.Set(id, cargo);
+                sim.World.Ships.Set(id, new Ship { Class = "nano" });
+                return sim;
+            }
+            Assert.That(Run(3).Hash(), Is.Not.EqualTo(Run(4).Hash()), "a feature's component changes the hash");
+            Assert.That(Run(3).Hash(), Is.EqualTo(Run(3).Hash()));
+            var e = GD.Data.Json.Obj();
+            Run(5).World.Describe(1, e);
+            Assert.That(e.ToString(), Is.EqualTo("{\"ship\":\"nano\",\"cargo\":5}"), "Core's ship, then the feature's cargo: stores in the order they were added");
         }
 
         [Test]

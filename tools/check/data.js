@@ -1,8 +1,9 @@
-/* Check topic: game data (design/gdd-data.js, story-data.js): no double ids, no links to things that do not exist. */
+/* Check topic: game data (data/ via design/data.gen.js, design/gdd-data.js, story-data.js): the copy for the pages is fresh, no double ids, no links to things that do not exist. */
 const fs = require('node:fs'), path = require('node:path');
 const { root, bad } = require('./ctx');
 
 module.exports = () => {
+  if (!require('../data').fresh()) bad.push('design/data.gen.js is out of date with data/: run node tools/data.js');
   globalThis.window = globalThis; require('../../design/gdd-data.js'); require('../../design/story-data.js');
   const D = GDD, ids = list => new Set(list.map(x => x.id));
   for (const [name, list] of Object.entries({ ...D, features: D.tech.features, galaxies: D.universe.galaxies }))

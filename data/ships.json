@@ -1,0 +1,13 @@
+[
+  { "id": "nano", "name": "Nano", "size": "Small", "role": "Starter", "level": 1, "price": 0, "floors": 1, "w": 1, "h": 3, "engines": 1, "outer": 1, "hull": 100, "cargo": 200, "speed": 100, "mass": 4 },
+  { "id": "micro", "name": "Micro", "size": "Small", "role": "Starter", "level": 1, "price": 5000, "floors": 1, "w": 2, "h": 3, "engines": 1, "outer": 1, "hull": 160, "cargo": 300, "speed": 100, "mass": 6 },
+  { "id": "mili", "name": "Mili", "size": "Small", "role": "All-round", "level": 3, "price": 30000, "floors": 1, "w": 3, "h": 3, "engines": 1, "outer": 2, "hull": 300, "cargo": 500, "speed": 100, "mass": 10 },
+  { "id": "mids", "name": "Mid Speed", "size": "Mid", "role": "Speed", "level": 6, "price": 110000, "floors": 2, "w": 2, "h": 5, "engines": 4, "outer": 4, "hull": 400, "cargo": 600, "speed": 130, "mass": 12 },
+  { "id": "midt", "name": "Mid Transporter", "size": "Mid", "role": "Transporter", "level": 10, "price": 500000, "floors": 2, "w": 3, "h": 6, "engines": 2, "outer": 4, "hull": 700, "cargo": 5000, "speed": 85, "mass": 24 },
+  { "id": "bigs", "name": "Big Speed", "size": "Big", "role": "Speed", "level": 14, "price": 900000, "floors": 2, "w": 3, "h": 7, "engines": 6, "outer": 6, "hull": 800, "cargo": 1000, "speed": 150, "mass": 16 },
+  { "id": "bigt", "name": "Big Transporter", "size": "Big", "role": "Transporter", "level": 20, "price": 1800000, "floors": 2, "w": 4, "h": 8, "engines": 4, "outer": 6, "hull": 1500, "cargo": 15000, "speed": 75, "mass": 45 },
+  { "id": "max", "name": "Max", "size": "Max", "role": "All-round", "level": 25, "price": 2800000, "floors": 2, "w": 5, "h": 8, "engines": 4, "outer": 10, "hull": 2400, "cargo": 5000, "speed": 90, "mass": 50 },
+  { "id": "maxs", "name": "Max Speed", "size": "Max", "role": "Speed", "level": 30, "price": 3800000, "floors": 2, "w": 4, "h": 6, "engines": 8, "outer": 8, "hull": 1200, "cargo": 1500, "speed": 180, "mass": 19 },
+  { "id": "maxf", "name": "Max Fighter", "size": "Max", "role": "Fighter", "level": 35, "price": 5200000, "floors": 2, "w": 4, "h": 7, "engines": 4, "outer": 16, "hull": 3000, "cargo": 1500, "speed": 115, "mass": 32 },
+  { "id": "maxt", "name": "Max Transporter", "size": "Max", "role": "Transporter", "level": 40, "price": 7500000, "floors": 3, "w": 5, "h": 9, "engines": 6, "outer": 8, "hull": 3500, "cargo": 40000, "speed": 65, "mass": 90 }
+]

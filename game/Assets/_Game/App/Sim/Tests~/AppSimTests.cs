@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
 using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Data;
@@ -8,32 +10,42 @@ namespace GD.App.Sim.Tests
 {
     public class AppSimTests
     {
-        static DataSet NoData() => DataSet.Load(new Dictionary<string, string>(), FeatureList.Topics());
-
-        [Test]
-        public void NoFeatureHasTopicsYet() => Assert.That(FeatureList.Topics(), Is.Empty);
-
-        [Test]
-        public void ThePlayersShipStartsStillAtTheCentre()
+        /// <summary>The game's data: every topic of data/ (the repo root is the folder with global.json).</summary>
+        internal static DataSet RepoData([CallerFilePath] string here = "")
         {
-            var sim = NewGame.Create(1, NoData(), out var player);
-            ref var b = ref sim.World.Bodies.Get(player);
-            Assert.That((b.Pos, b.Prev, b.Vel), Is.EqualTo((Vec2.Zero, Vec2.Zero, Vec2.Zero)));
+            var dir = new DirectoryInfo(Path.GetDirectoryName(here));
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
+            Assert.That(dir, Is.Not.Null, "repository root not found");
+            var files = new Dictionary<string, string>();
+            foreach (var f in Directory.GetFiles(Path.Combine(dir.FullName, "data"), "*.json")) files[Path.GetFileNameWithoutExtension(f)] = File.ReadAllText(f);
+            return DataSet.Load(files, FeatureList.Topics());
         }
 
         [Test]
-        public void ANewGameHasThePlayersShipAsABodyAndTicks()
+        public void EveryTopicOfDataIsReadAndChecked() =>
+            Assert.That(DataSet.Check(new Dictionary<string, string>(), FeatureList.Topics()), Has.Some.Contains("ships.json is missing"));
+
+        [Test]
+        public void ThePlayersShipIsTheFirstShipStandingStillAtTheCentre()
         {
-            var sim = NewGame.Create(1, NoData(), out var player);
-            Assert.That(sim.World.Alive(player) && sim.World.Bodies.Has(player));
+            var sim = NewGame.Create(1, RepoData(), out var player);
+            ref var b = ref sim.World.Bodies.Get(player);
+            Assert.That((b.Pos, b.Prev, b.Vel), Is.EqualTo((Vec2.Zero, Vec2.Zero, Vec2.Zero)));
+            Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo(new SaveData().Flying));
+        }
+
+        [Test]
+        public void ANewGameTicksAndMovesBodies()
+        {
+            var sim = NewGame.Create(1, RepoData(), out var player);
             sim.World.Bodies.Get(player).Vel = new Vec2(3, 0);
             sim.Step(30);
             Assert.That(sim.Tick, Is.EqualTo(30));
-            Assert.That(sim.World.Bodies.Get(player).Pos.X, Is.EqualTo(3f).Within(1e-3f), "Motion is on");
+            Assert.That(sim.World.Bodies.Get(player).Pos.X, Is.GreaterThan(0.5f), "Motion is on (flight's drag slows the push down)");
         }
 
         [Test]
         public void TheSameSeedGivesTheSameGame() =>
-            Assert.That(NewGame.Create(5, NoData(), out _).Hash(), Is.EqualTo(NewGame.Create(5, NoData(), out _).Hash()));
+            Assert.That(NewGame.Create(5, RepoData(), out _).Hash(), Is.EqualTo(NewGame.Create(5, RepoData(), out _).Hash()));
     }
 }

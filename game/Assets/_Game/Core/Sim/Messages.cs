@@ -19,7 +19,7 @@ namespace GD.Core.Sim
     {
         /// <summary>Point to move (docs/design/07-ui-controls.md): <see cref="Command.Point"/> becomes the destination of
         /// <see cref="Command.Entity"/>. The View sends it on a tap, and while a hold moves (at most once per tick), and on release;
-        /// the flight feature reads it (task m1-fly).</summary>
+        /// the flight feature (Features/Flight) flies the ship there.</summary>
         public const string MoveTo = "move.to";
     }
 

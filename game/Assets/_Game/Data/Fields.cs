@@ -29,6 +29,9 @@ namespace GD.Data
 
         public bool Has(string name) => entry.Has(name);
 
+        /// <summary>The error for a field whose value the topic refuses (out of range...), naming the entry and the field: throw it.</summary>
+        public JsonException Bad(string name, string why) => new JsonException($"{entry.Where}.{name}: {why}");
+
         public string String(string name) => Take(name).AsString();
         public int Int(string name) => Take(name).AsInt();
         public float Float(string name) => Take(name).AsFloat();

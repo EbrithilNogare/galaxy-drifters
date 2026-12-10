@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 
 namespace GD.EditorTools
@@ -13,7 +14,7 @@ namespace GD.EditorTools
     {
         public const string BootScene = "Assets/_Game/App/View/Boot.unity";
         const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
-        const string ShipModel = "Assets/_Game/Art/Models/Ships/maxf.glb";
+        const string ShipModel = "Assets/_Game/Art/Models/Ships/nano.glb"; // the ship a new game flies (SaveData.Flying); a test keeps them equal
         const string PartsModel = "Assets/_Game/Art/Models/parts.glb";
 
         public static void Run()
@@ -76,14 +77,27 @@ namespace GD.EditorTools
         /// <summary>Boot.unity holds only the GameRoot; everything else is spawned by code.</summary>
         static void Boot()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("GameRoot").AddComponent<GameRoot>();
+            var (scene, root) = OneObjectScene<GameRoot>(BootScene, "GameRoot");
             var so = new SerializedObject(root);
             so.FindProperty("ship").objectReferenceValue = Load(ShipModel);
             so.FindProperty("parts").objectReferenceValue = Load(PartsModel);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.SaveScene(scene, BootScene);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScene, true) };
+        }
+
+        /// <summary>A scene that holds one object with <typeparamref name="T"/>: the saved one when it exists (only its fields change, so Unity
+        /// keeps its file ids and running a setup again rewrites nothing it did not mean to), else a new one.</summary>
+        public static (Scene scene, T component) OneObjectScene<T>(string path, string name) where T : Component
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
+            {
+                var open = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var found = Object.FindAnyObjectByType<T>();
+                if (found) return (open, found);
+            }
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            return (scene, new GameObject(name).AddComponent<T>());
         }
 
         static GameObject Load(string path) =>

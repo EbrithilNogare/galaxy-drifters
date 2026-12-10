@@ -15,10 +15,11 @@ One **orchestrator** runs a loop over the board; **builders** do the work; the *
 | coder | `.claude/agents/coder.md` | Unity C#, tools, workflows, server | commits, touches git, reads secrets |
 | modeler | `.claude/agents/modeler.md` | Blender models by code, check sheets, exports | commits, hand-made art |
 | reviewer | `.claude/agents/reviewer.md` | asks if it can be done better, names variants, judges pictures | changes files |
+| playtester | `.claude/agents/playtester.md` | runs scenarios on the Sim and in the web build, opens every picture, judges it against `docs/quality.md` | changes files, builds unasked |
 Each agent file names its default model; the orchestrator picks model and effort per task (table in the `work` skill); a builder that fails twice gets a stronger model, then you are asked.
 
 ## The loop
-Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **gate** → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `check` → learn → next.
+Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **gate** → **playtest** (anything the player sees or feels) → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `check` → learn → next.
 
 ## Memory, skills, knowledge
 - **Memory**: `.claude/agent-memory/<agent>/MEMORY.md`, loaded into that agent at start (first 200 lines). Lessons about *how to work*, never project facts. The orchestrator's file also holds the run log.

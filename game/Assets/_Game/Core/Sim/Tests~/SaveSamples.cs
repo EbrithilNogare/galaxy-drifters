@@ -3,12 +3,13 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using GD.Core.Sim;
+using GD.Data;
 using NUnit.Framework;
 
 namespace GD.Core.Sim.Tests
 {
-    /// <summary>What the save tests share: the repository folders, the ship grids and module kinds read from design/gdd-data.js (the data
-    /// path of the tests until ships and modules move to data/), and a save with something in every field.</summary>
+    /// <summary>What the save tests share: the repository folders, the ship grids (data/ships.json) and module kinds (design/gdd-data.js,
+    /// until modules move to data/), and a save with something in every field.</summary>
     static class SaveSamples
     {
         public static string Root([CallerFilePath] string here = "")
@@ -28,12 +29,12 @@ namespace GD.Core.Sim.Tests
             return text.Substring(start, text.IndexOf("\n  ],", start, System.StringComparison.Ordinal) - start);
         }
 
+        /// <summary>The ship grids of data/ships.json, read by the game's own topic.</summary>
         public static Dictionary<string, ShipShape> Ships()
         {
+            var files = new Dictionary<string, string> { [Sim.Ships.Name] = File.ReadAllText(Path.Combine(Root(), "data", Sim.Ships.Name + ".json")) };
             var ships = new Dictionary<string, ShipShape>();
-            foreach (Match m in Regex.Matches(Block("ships"), @"\{ id: ""(\w+)"".*?floors: (\d+), w: (\d+), h: (\d+), engines: (\d+), outer: (\d+)"))
-                ships.Add(m.Groups[1].Value, new ShipShape(int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value), int.Parse(m.Groups[4].Value),
-                    int.Parse(m.Groups[5].Value), int.Parse(m.Groups[6].Value)));
+            foreach (var s in DataSet.Load(files, new Topic[] { Sim.Ships.Topic() }).Get(Sim.Ships.Topic())) ships.Add(s.Id, s.Shape);
             Assert.That(ships.Count, Is.EqualTo(11));
             return ships;
         }

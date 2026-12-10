@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.Flight.View.Tests",
+    "rootNamespace": "GD.Features.Flight.View.Tests",
+    "references": ["GD.Core.View", "GD.Features.Flight.Sim", "GD.Features.Flight.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -28,7 +28,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 | Station (every maker) | 150 | 1090 | about 3000 px: you fly across it |
 | Black hole (its disc) | 30 | 220 | |
 | Sunlighter base | 200 | 1450 | two screens: bigger than any station |
-| Planets, suns | not to scale | | background layer (`spaceView.layers`), 2–10% of the screen |
+| Planets, suns | not to scale | | background layer (`data/layers.json`), 2–10% of the screen |
 
 ## Shared rules for every model
 - **Origin and axes:** the middle of the model at 0, its front +Y, up +Z; the play plane is z = 0. Anything that turns (guns) turns round its origin.

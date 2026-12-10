@@ -5,7 +5,7 @@ Power rules: see `01-ship.md`.
 ## §space — Flight view
 - Gameplay is 2D on one flat **play plane**, drawn as low poly 3D (`06-art-style.md`); the camera follows the ship.
 - On the plane (move 1:1 with the world): ship, NPCs, rocks, wrecks, stations.
-- Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`spaceView.layers`).
+- Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`data/layers.json`).
 - Ship is small on screen (a Micro ≈ 3 grid cells, ~10% of height) so you see lots of space to search.
 - Rocks: one small size. Click one to pick it up (see `02-resources.md`).
 - Wrecks are rare: 1 for every 100 living ships (`spaceView.wrecksPerShip`), plus the ships you destroy.
@@ -13,7 +13,8 @@ Power rules: see `01-ship.md`.
 
 ## Flight
 - Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
-- speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too.
+- speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too. Built (task m1-fly): the base speed only; thrust ÷ mass joins with fitting (M3).
+- Point to move, in numbers (`data/flight.json`, which the design doc's playable space view reads too): the velocity eases toward the wanted one (`steer` per second); the wanted speed is the top speed, or the distance × `approach` near the point, so the ship slows down; closer than `arrive` px it has arrived (`ship.arrived`) and light `drag` settles it a few pixels short of the point (`approach` 0.55 brakes without overshoot, user 2026-12-10). The nose follows the velocity (`turn` per second) once faster than `turnFrom` px a second. Distances and speeds are Full HD pixels; 20 px = one grid cell, the Sim's unit.
 - Camera: follows ship, **fixed north-up**; the ship model turns freely. Looks almost straight down, about 24° tilted, fixed height, no zoom (`gdd-data.js` → `art.camera`).
 - No heat to manage on the ship in v1. System effects (heat, dark, radiation): `03-universe-zones.md`.
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using GD.Core.Sim;
+using GD.Data;
 using GD.DebugMenu;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,7 +21,7 @@ namespace GD.EditorTools
         public const string CatalogPath = "Assets/_Game/DebugMenu/ModelCatalog.asset";
         public const string ModelsRoot = "Assets/_Game/Art/Models";
         const string PartsModel = ModelsRoot + "/parts.glb";
-        const string ShipNames = "../design/gdd-data.js"; // read from the game folder; the ship data moves to data/ with task sim-core
+        const string DesignData = "../design/gdd-data.js"; // read from the game folder: art.scale stays there (project data)
         static readonly string[] GroupOrder = { "Ships", "Rocks", "Space", "Stations", "Aliens", "Hush", "Loot", "Gear" };
 
         public static void Run()
@@ -75,8 +77,7 @@ namespace GD.EditorTools
         /// <summary>ModelViewer.unity holds one object: the viewer, with the catalog and parts.glb. The scene is added to the build list when it is not there.</summary>
         static void BuildScene()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var viewer = new GameObject("ModelViewer").AddComponent<ModelViewer>();
+            var (scene, viewer) = ProjectSetup.OneObjectScene<ModelViewer>(ViewerScene, "ModelViewer");
             var so = new SerializedObject(viewer);
             so.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath);
             so.FindProperty("parts").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PartsModel);
@@ -94,20 +95,19 @@ namespace GD.EditorTools
         /// <summary>Metres in one grid cell (art.scale.cell in the design data); null when the file is not there.</summary>
         public static float? ReadCellMeters()
         {
-            var file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ShipNames));
+            var file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", DesignData));
             if (!File.Exists(file)) return null;
             var m = Regex.Match(File.ReadAllText(file), "scale:\\s*\\{\\s*cell:\\s*([0-9.]+)");
             return m.Success ? float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null;
         }
 
-        /// <summary>Ship names from the design data (id: "maxf", name: "Max Fighter"); empty when the file is not there.</summary>
+        /// <summary>Ship names from data/ships.json, read by the game's own topic (id "maxf" → "Max Fighter").</summary>
         static Dictionary<string, string> ReadShipNames()
         {
             var names = new Dictionary<string, string>();
-            var file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ShipNames));
-            if (!File.Exists(file)) return names;
-            foreach (Match m in Regex.Matches(File.ReadAllText(file), "id:\\s*\"(\\w+)\",\\s*name:\\s*\"([^\"]+)\""))
-                names.TryAdd(m.Groups[1].Value, m.Groups[2].Value);
+            var files = DataBake.Files();
+            var only = new Dictionary<string, string> { [Ships.Name] = files[Ships.Name] };
+            foreach (var s in DataSet.Load(only, new Topic[] { Ships.Topic() }).Get(Ships.Topic())) names[s.Id] = s.Name;
             return names;
         }
     }

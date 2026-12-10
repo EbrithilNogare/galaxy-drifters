@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.DevTools.Scenarios
 {
-    /// <summary>A top-down drawing of a state document, for the AI to look at (tools/play.js turns it into a PNG): a grid in metres
+    /// <summary>A top-down drawing of a state document, for the AI to look at (tools/play.js turns it into a PNG): a grid in grid cells, the Sim's unit
     /// (x right, y up), every entity with a body as a dot with its number, a line for its heading (the state's <c>heading</c> in
     /// radians once the Sim has one; until then the direction it moves in) and an arrow for where its velocity takes it in one second.
     /// It draws what the state holds, so it grows with the Sim: more kinds of things get their own look as features add them.</summary>
@@ -15,7 +15,7 @@ namespace GD.DevTools.Scenarios
 
         public static string Draw(Json state, string title)
         {
-            double reach = 10;   // the half-width of the picture in metres: at least 10, enough for every body and where it goes in a second
+            double reach = 10;   // the half-width of the picture in cells: at least 10, enough for every body and where it goes in a second
             foreach (var e in state.Need("entities").Items)
             {
                 if (e["pos"] == null) continue;
@@ -39,7 +39,7 @@ namespace GD.DevTools.Scenarios
                 sb.Append($"<text x=\"{F(X(m))}\" y=\"{Size - Margin + 16}\" fill=\"#7a869a\" text-anchor=\"middle\">{F(m)}</text>\n");
                 sb.Append($"<text x=\"{Margin - 6}\" y=\"{F(Y(m) + 4)}\" fill=\"#7a869a\" text-anchor=\"end\">{F(m)}</text>\n");
             }
-            sb.Append($"<text x=\"{Size - Margin}\" y=\"{Size - 8}\" fill=\"#7a869a\" text-anchor=\"end\">metres (grid {F(step)} m)</text>\n");
+            sb.Append($"<text x=\"{Size - Margin}\" y=\"{Size - 8}\" fill=\"#7a869a\" text-anchor=\"end\">grid cells (lines every {F(step)})</text>\n");
             sb.Append($"<text x=\"{Margin}\" y=\"24\" fill=\"#e6e9ef\">{Escape(title)}  tick {state.Need("tick").AsInt()}  hash {Escape(state.Need("hash").AsString())}</text>\n");
 
             foreach (var e in state.Need("entities").Items)

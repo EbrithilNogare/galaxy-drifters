@@ -9,6 +9,13 @@ namespace GD.Core.Sim
         void Tick(Simulation sim);
     }
 
+    /// <summary>A system with components of its own: the Simulation calls <see cref="AddStores"/> once, when its world is made, and the
+    /// system keeps the stores it added (they are the world's: a system makes one Simulation only).</summary>
+    public interface IHasStores
+    {
+        void AddStores(World world);
+    }
+
     /// <summary>The game's rules running at a fixed 30 ticks per second: world, seeded random, commands in, events out.
     /// Same seed and same commands at the same ticks give the same run (<see cref="Hash"/> proves it).
     /// A tick allocates nothing once the buffers have grown.</summary>
@@ -36,6 +43,8 @@ namespace GD.Core.Sim
             World = new World();
             Rng = new Rng(seed);
             this.systems = systems;
+            foreach (var system in systems)
+                if (system is IHasStores owner) owner.AddStores(World);
         }
 
         /// <summary>Queues a command for the next tick.</summary>
@@ -59,30 +68,19 @@ namespace GD.Core.Sim
             for (int i = 0; i < ticks; i++) Step();
         }
 
-        /// <summary>A fingerprint of the Core state (tick, random, entities, bodies; float bits, exact). Equal on the same
+        /// <summary>A fingerprint of the state (tick, random, entities, every component of every store; float bits, exact). Equal on the same
         /// build and runtime; between runtimes compare values with tolerances instead (docs/architecture.md).</summary>
         public ulong Hash()
         {
             ulong h = 14695981039346656037UL;
-            h = Mix(h, (ulong)Tick);
-            h = Mix(h, Rng.State);
-            h = Mix(h, (ulong)World.NextId);
+            h = SimHash.Mix(h, (ulong)Tick);
+            h = SimHash.Mix(h, Rng.State);
+            h = SimHash.Mix(h, (ulong)World.NextId);
             for (int id = 1; id < World.NextId; id++)
             {
                 if (!World.Alive(id)) continue;
-                h = Mix(h, (ulong)id);
-                if (!World.Bodies.Has(id)) continue;
-                ref var b = ref World.Bodies.Get(id);
-                h = Mix(Mix(h, Bits(b.Pos)), Mix(Bits(b.Prev), Bits(b.Vel)));
+                h = World.Hash(SimHash.Mix(h, (ulong)id), id);
             }
-            return h;
-        }
-
-        static ulong Bits(Vec2 v) => ((ulong)(uint)BitConverter.SingleToInt32Bits(v.X) << 32) | (uint)BitConverter.SingleToInt32Bits(v.Y);
-
-        static ulong Mix(ulong h, ulong v)
-        {
-            for (int i = 0; i < 8; i++, v >>= 8) h = (h ^ (v & 0xFF)) * 1099511628211UL;
             return h;
         }
     }

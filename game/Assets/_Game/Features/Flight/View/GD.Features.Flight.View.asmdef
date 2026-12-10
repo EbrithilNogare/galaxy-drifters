@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Flight.View",
+    "rootNamespace": "GD.Features.Flight.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Features.Flight.Sim"],
+    "autoReferenced": true
+}
