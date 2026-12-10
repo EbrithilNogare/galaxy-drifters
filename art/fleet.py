@@ -5,7 +5,7 @@ import math
 import bpy
 import kit
 from kit import B, part_def, tri_count
-from shipkit import (Ship, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
+from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
                      decal_rect, slope_dashes, greeble, Props, lab_room, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
 
 POD_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
@@ -143,42 +143,11 @@ def maxf_floor(b, S, f):
     """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
     rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, art.lights) only where people work: the lab,
     the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
-    z = f * S.F
-    u = S.u
-    P = Props(b, S, z)
-    cut = S.F
-    def shell(poly, deck='deck_plate'):
-        inner = kit.offset_poly(poly, S.wall)
-        b.prism(inner, z - .04, z, deck)
-        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
-        return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
-    body = shell(S.body[0] if f == 0 else maxf_upper(S))
-    for poly in S.pods:
-        shell(poly); shell(flip(poly))
-    wall = lambda y: span(body, y)[1]
-    hx, hy = S.gw / 2, S.gh / 2
-    W, D = S.lab
-    lab_y = 6.1 - D / 2
-
-    # the grid in its well, lit edges; the engine slot tiles behind it
-    b.box(0, 0, z, 2 * hx + .24, 2 * hy + .24, .015, 'furn_dark', top='tile_edge')
-    for i in range(S.gw):                                                                  # the cells: flat plates, one face each
-        for j in range(S.gh):
-            decal_rect(b, (-hx + i + .5, -hy + j + .5, z + .018), (.94, .94), (0, 0, 1), 'tile')
-    for e in (-1, 1):
-        decal_rect(b, (e * (hx + .09), 0, z + .018), (u(.2), 2 * hy + .1), (0, 0, 1), 'lamp_b')
-        decal_rect(b, (0, e * (hy + .09), z + .018), (2 * hx + .1, u(.2)), (0, 0, 1), 'lamp_b')
-    ey0, ey1 = S.p['engineRow']['y0'], S.p['engineRow']['y1']
-    b.box(0, (ey0 + ey1) / 2, z, S.per + .24, 1.24, .015, 'furn_dark', top='tile_edge')
-    for x in S.engine_x:
-        decal_rect(b, (x, (ey0 + ey1) / 2, z + .018), (.94, .94), (0, 0, 1), 'tile_engine')
-    for x in S.engine_x:
-        b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
+    K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1)
+    z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts
+    D, lab_y, t = K.D, K.lab_y, K.t
     P.walk(-2.45, hy + .12, 2.45, hy + .42)                                               # cross walkway in front of the grid
 
-    struts = [((q['y0'] + q['y1']) / 2) for q in S.bars]
     def pod(poly):
         xs = [x for x, _ in poly]; ys = [y for _, y in poly]
         x0, x1 = min(xs) + S.wall, max(xs) - S.wall
@@ -262,17 +231,7 @@ def maxf_floor(b, S, f):
 
     if f == 0:
         # the lab fills the nose (its own model on the 'lab' anchor); behind it the command room with the holo table
-        t = u(.4)
-        for x0, x1 in ((-W / 2 - t, -u(1.6)), (u(1.6), W / 2 + t)):
-            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
-        for e in (-1, 1):
-            low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
-        low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
-        P.door(0, lab_y - D / 2 - t / 2, 0, w=3.2)
-        b.anchor('lab', (0, lab_y, z))
-        b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z))              # the shared lab model, placed like the game does
-        for x in (-W / 4, W / 4):
-            b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+        K.lab_walls(1.6, 3.2)
         cy = (hy + .42 + lab_y - D / 2) / 2
         P.holo_table(0, cy - .03, 1.8)
         for e in (-1, 1):
@@ -413,43 +372,13 @@ def nano_floor(b, S, f):
     """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab sits in front of
     the grid (scaled to fit), two seats at its door; the side walls carry lockers, suits and screens, an airlock under the roof hatch;
     the engine room is behind the grid; the two pods are dark machinery (power and fuel). Furniture and the lab are library parts."""
-    z = f * S.F
-    u = S.u
-    P = Props(b, S, z)
-    cut = S.F
-    def shell(poly, deck='deck_plate'):
-        inner = kit.offset_poly(poly, S.wall)
-        b.prism(inner, z - .04, z, deck)
-        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
-        return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
-    body = shell(S.body[0])
-    for poly in S.pods:
-        shell(poly); shell(flip(poly))
-    wall = lambda y: span(body, y)[1]
-    hx, hy = S.gw / 2, S.gh / 2
-    L = S.lab_place()
-    sc, lab_y, t = L.scale, L.y, L.t
-    W, D = S.lab[0] * sc, S.lab[1] * sc
-
-    # the grid in its well, lit edges; the engine slot tile behind it
-    b.box(0, 0, z, 2 * hx + .24, 2 * hy + .24, .015, 'furn_dark', top='tile_edge')
-    for i in range(S.gw):
-        for j in range(S.gh):
-            decal_rect(b, (-hx + i + .5, -hy + j + .5, z + .018), (.94, .94), (0, 0, 1), 'tile')
-    for e in (-1, 1):
-        decal_rect(b, (e * (hx + .09), 0, z + .018), (u(.2), 2 * hy + .1), (0, 0, 1), 'lamp_b')
-        decal_rect(b, (0, e * (hy + .09), z + .018), (2 * hx + .1, u(.2)), (0, 0, 1), 'lamp_b')
-    ey0, ey1 = S.p['engineRow']['y0'], S.p['engineRow']['y1']
-    b.box(0, (ey0 + ey1) / 2, z, S.per + .24, 1.24, .015, 'furn_dark', top='tile_edge')
-    for x in S.engine_x:
-        decal_rect(b, (x, (ey0 + ey1) / 2, z + .018), (.94, .94), (0, 0, 1), 'tile_engine')
-        b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
+    K = deck_core(b, S, f)
+    z, u, P, cut, low_wall, wall, hx, hy = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy
+    L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
     P.walk(-.93, L.walk[0], .93, L.walk[1])                                               # cross walkway in front of the grid
     P.walk(-.93, -hy - .31, .93, -hy - .1)                                                # and behind it
 
-    struts = [((q['y0'] + q['y1']) / 2) for q in S.bars]
+    struts = K.struts
     def pod(poly):
         xs = [x for x, _ in poly]; ys = [y for _, y in poly]
         x0, x1 = min(xs) + S.wall, max(xs) - S.wall
@@ -494,16 +423,7 @@ def nano_floor(b, S, f):
     P.pipes(-.62, -1.95, -.62, -2.6, n=2, h0=2.2)
 
     # the lab in front of the grid, scaled to fit (S.lab_place); a door in its back wall; two seats facing screens beside it
-    for x0, x1 in ((-W / 2 - t, -u(1.2)), (u(1.2), W / 2 + t)):
-        low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
-    for e in (-1, 1):
-        low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
-    low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
-    P.door(0, lab_y - D / 2 - t / 2, 0, w=2.4)
-    b.anchor('lab', (0, lab_y, z), scale=sc)
-    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
-    for x in (-W / 4, W / 4):
-        b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+    K.lab_walls()
     wy = lab_y - D / 2 - t
     for e in (-1, 1):
         P.bank(e * .5, wy, e * .78, wy, .5, 1.1, 'screens', side=-1)
@@ -632,41 +552,10 @@ def micro_floor(b, S, f):
     """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab fills the nose
     (scaled to fit, S.lab_place), the grid is in the middle with a walkway all round, suits and an airlock under the roof hatch on the
     right, a galley and screens on the left, the engine room behind; the pods are dark machinery: fuel tanks (left), power cells (right)."""
-    z = f * S.F
-    u = S.u
-    P = Props(b, S, z)
-    cut = S.F
-    def shell(poly, deck='deck_plate'):
-        inner = kit.offset_poly(poly, S.wall)
-        b.prism(inner, z - .04, z, deck)
-        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
-        return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
-    body = shell(S.body[0])
-    wx = span(body, 0)[1]                                                                  # inner wall of the body beside the grid
-    for poly in S.pods:                                                                    # a pod shares the body's flank wall
-        pod = [(wx, y) if x < wx else (x, y) for x, y in poly]
-        shell(pod); shell(flip(pod))
-    wall = lambda y: span(body, y)[1]
-    hx, hy = S.gw / 2, S.gh / 2
-    L = S.lab_place()
-    sc, lab_y, t = L.scale, L.y, L.t
-    W, D = S.lab[0] * sc, S.lab[1] * sc
-
-    # the grid in its well, lit edges; the engine slot tile behind it
-    b.box(0, 0, z, 2 * hx + .24, 2 * hy + .24, .015, 'furn_dark', top='tile_edge')
-    for i in range(S.gw):
-        for j in range(S.gh):
-            decal_rect(b, (-hx + i + .5, -hy + j + .5, z + .018), (.94, .94), (0, 0, 1), 'tile')
-    for e in (-1, 1):
-        decal_rect(b, (e * (hx + .09), 0, z + .018), (u(.2), 2 * hy + .1), (0, 0, 1), 'lamp_b')
-        decal_rect(b, (0, e * (hy + .09), z + .018), (2 * hx + .1, u(.2)), (0, 0, 1), 'lamp_b')
-    ey0, ey1 = S.p['engineRow']['y0'], S.p['engineRow']['y1']
-    b.box(0, (ey0 + ey1) / 2, z, S.per + .24, 1.24, .015, 'furn_dark', top='tile_edge')
-    for x in S.engine_x:
-        decal_rect(b, (x, (ey0 + ey1) / 2, z + .018), (.94, .94), (0, 0, 1), 'tile_engine')
-        b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
+    wx = span(kit.offset_poly(S.body[0], S.wall), 0)[1]                                    # inner wall of the body beside the grid
+    K = deck_core(b, S, f, pods=[[(wx, y) if x < wx else (x, y) for x, y in poly] for poly in S.pods])   # a pod shares the body's flank wall
+    z, u, P, cut, wall, hx, hy = K.z, K.u, K.P, K.cut, K.wall, K.hx, K.hy
+    L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
     P.walk(-1.52, L.walk[0], 1.52, L.walk[1])                                              # cross walkway in front of the grid
     P.walk(-1.52, -hy - .31, 1.52, -hy - .1)                                               # and behind it
     P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                         # walkways down both sides of the grid
@@ -714,16 +603,7 @@ def micro_floor(b, S, f):
     P.pipes(-1.62, -2.0, -1.62, -2.9, n=2, h0=2.2)
 
     # the lab in the nose, scaled to fit (S.lab_place); a door in its back wall; two seats facing screens beside it
-    for x0, x1 in ((-W / 2 - t, -u(1.2)), (u(1.2), W / 2 + t)):
-        low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
-    for e in (-1, 1):
-        low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
-    low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
-    P.door(0, lab_y - D / 2 - t / 2, 0, w=2.4)
-    b.anchor('lab', (0, lab_y, z), scale=sc)
-    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
-    for x in (-W / 4, W / 4):
-        b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+    K.lab_walls()
     wy = lab_y - D / 2 - t
     for e in (-1, 1):
         P.bank(e * .6, wy, e * .9, wy, .5, 1.1, 'screens', side=-1)
@@ -850,41 +730,12 @@ def mili_floor(b, S, f):
     (scaled to fit, S.lab_place); the grid is in the middle with a walkway all round; beside it suits, tools and lockers on the right,
     screens, sleeping capsules and racks on the left; the engine room behind with the airlock under the roof hatch. Two corridors
     through the struts lead into the pods: power cells (right) and fuel tanks (left), dark machinery."""
-    z = f * S.F
-    u = S.u
-    P = Props(b, S, z)
-    cut = S.F
-    def shell(poly, deck='deck_plate'):
-        inner = kit.offset_poly(poly, S.wall)
-        b.prism(inner, z - .04, z, deck)
-        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
-        return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
-    body = shell(S.body[0])
-    for poly in S.pods:
-        shell(poly); shell(flip(poly))
-    wall = lambda y: span(body, y)[1]
-    hx, hy = S.gw / 2, S.gh / 2
-    L = S.lab_place()
-    sc, lab_y, t = L.scale, L.y, L.t
-    W, D = S.lab[0] * sc, S.lab[1] * sc
+    K = deck_core(b, S, f)
+    z, u, P, cut, low_wall, wall, hx, hy = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy
+    L, sc, lab_y, t, W, D = K.L, K.sc, K.lab_y, K.t, K.W, K.D
     sw = hx + .3                                                                           # outer edge of the walkways beside the grid
-    struts = sorted((q['y0'] + q['y1']) / 2 for q in S.bars)
+    struts = sorted(K.struts)
 
-    # the grid in its well, lit edges; the engine slot tile behind it
-    b.box(0, 0, z, 2 * hx + .24, 2 * hy + .24, .015, 'furn_dark', top='tile_edge')
-    for i in range(S.gw):
-        for j in range(S.gh):
-            decal_rect(b, (-hx + i + .5, -hy + j + .5, z + .018), (.94, .94), (0, 0, 1), 'tile')
-    for e in (-1, 1):
-        decal_rect(b, (e * (hx + .09), 0, z + .018), (u(.2), 2 * hy + .1), (0, 0, 1), 'lamp_b')
-        decal_rect(b, (0, e * (hy + .09), z + .018), (2 * hx + .1, u(.2)), (0, 0, 1), 'lamp_b')
-    ey0, ey1 = S.p['engineRow']['y0'], S.p['engineRow']['y1']
-    b.box(0, (ey0 + ey1) / 2, z, S.per + .24, 1.24, .015, 'furn_dark', top='tile_edge')
-    for x in S.engine_x:
-        decal_rect(b, (x, (ey0 + ey1) / 2, z + .018), (.94, .94), (0, 0, 1), 'tile_engine')
-        b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
     scr = u(.55)                                                                           # the screens on the lab's front wall stand clear of the walkway
     P.walk(-sw, L.walk[0], sw, L.walk[1] - scr)                                            # cross walkway in front of the grid
     P.walk(-.2, L.walk[1] - scr, .2, L.walk[1])                                            # to the lab door

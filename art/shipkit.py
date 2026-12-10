@@ -711,3 +711,75 @@ def lab_room(b, S):
     P.tank(W / 2 - u(.9), -u(.3), r=.75, h=2.6, m='light_blue', glow='furn_light')            # specimen tank on the right wall
     P.bank(-W / 2 + u(.3), -D / 2, -u(1.6), -D / 2, .6, 1.9, 'cells', side=1)                   # the cell store
     P.bank(u(1.6), -D / 2, W / 2 - u(.3), -D / 2, .6, 1.9, 'racks', side=1)                     # the queue rack: parts waiting
+
+# ---------------------------------------------------------------- the deck every ship shares (the floor block of a ship file starts here)
+def grid_well(b, S, z):
+    """The grid in its well: dark rim, one flat plate per cell, lit edges."""
+    u, hx, hy = S.u, S.gw / 2, S.gh / 2
+    b.box(0, 0, z, 2 * hx + .24, 2 * hy + .24, .015, 'furn_dark', top='tile_edge')
+    for i in range(S.gw):
+        for j in range(S.gh):
+            decal_rect(b, (-hx + i + .5, -hy + j + .5, z + .018), (.94, .94), (0, 0, 1), 'tile')
+    for e in (-1, 1):
+        decal_rect(b, (e * (hx + .09), 0, z + .018), (u(.2), 2 * hy + .1), (0, 0, 1), 'lamp_b')
+        decal_rect(b, (0, e * (hy + .09), z + .018), (2 * hx + .1, u(.2)), (0, 0, 1), 'lamp_b')
+
+def engine_tile(b, S, z):
+    """The engine slot tiles behind the grid, one per thruster, each with its lit chevron."""
+    ey0, ey1 = S.p['engineRow']['y0'], S.p['engineRow']['y1']
+    b.box(0, (ey0 + ey1) / 2, z, S.per + .24, 1.24, .015, 'furn_dark', top='tile_edge')
+    for x in S.engine_x:
+        decal_rect(b, (x, (ey0 + ey1) / 2, z + .018), (.94, .94), (0, 0, 1), 'tile_engine')
+        b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
+    return ey0, ey1
+
+def deck_core(b, S, f, body=None, pods=None, lab_front=None):
+    """What every deck starts with: the shell (floor plate and full-height wall with a light cap) of the body and the pods, `low_wall`,
+    the grid well, the engine slot tiles and the lab's place. A ship's floor function adds only its rooms, props and walkways.
+    body: the body polygon (default S.body[0]; a ship whose upper deck is narrower passes it). pods: the right-side pod polygons
+    (default S.pods; mirrored here). lab_front: y of the lab's front wall for a ship that keeps the full-size lab at a fixed spot
+    (the Max Fighter; then L.walk is None); None: S.lab_place(), the lab scaled to fit in front of the grid (always sized
+    to S.body[0], not to body=). The lab is rectangular with its door centred at x 0. Returns a namespace:
+      z u P cut  deck height, metres->units, the Props on this deck, wall height
+      shell low_wall  the two wall builders      body wall(y)  inner body outline, its right wall's x at y
+      hx hy ey0 ey1 struts  half grid, engine row y, y of every strut (plan order)
+      L sc lab_y t W D  the lab's place (L.walk: edges of the cross walkway), its scale, centre y, wall thickness, its size here
+      lab_walls(gap, door)  the lab's front/side/back walls with the door, the 'lab' anchor, the lab part and its lights."""
+    z, u, cut = f * S.F, S.u, S.F
+    K = SimpleNamespace(z=z, u=u, cut=cut, P=Props(b, S, z))
+    def shell(poly, deck='deck_plate'):
+        inner = kit.offset_poly(poly, S.wall)
+        b.prism(inner, z - .04, z, deck)
+        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
+        return inner
+    def low_wall(x0, y0, x1, y1, t=.4):
+        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
+    K.shell, K.low_wall = shell, low_wall
+    K.body = shell(S.body[0] if body is None else body)
+    for poly in (S.pods if pods is None else pods):
+        shell(poly); shell(flip(poly))
+    K.wall = lambda y: span(K.body, y)[1]
+    K.hx, K.hy = S.gw / 2, S.gh / 2
+    if lab_front is None:
+        K.L = S.lab_place()
+    else:
+        K.L = SimpleNamespace(scale=1.0, y=lab_front - S.lab[1] / 2, t=u(.4), walk=None)
+    K.sc, K.lab_y, K.t = K.L.scale, K.L.y, K.L.t
+    K.W, K.D = S.lab[0] * K.sc, S.lab[1] * K.sc
+    grid_well(b, S, z)
+    K.ey0, K.ey1 = engine_tile(b, S, z)
+    K.struts = [((q['y0'] + q['y1']) / 2) for q in S.bars]
+    def lab_walls(gap=1.2, door=2.4):
+        W, D, t, lab_y, sc = K.W, K.D, K.t, K.lab_y, K.sc
+        for x0, x1 in ((-W / 2 - t, -u(gap)), (u(gap), W / 2 + t)):                       # front wall, open at the door
+            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
+        for e in (-1, 1):
+            low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
+        low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
+        K.P.door(0, lab_y - D / 2 - t / 2, 0, w=door)
+        b.anchor('lab', (0, lab_y, z), scale=sc)
+        b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))   # the shared lab model, placed like the game does
+        for x in (-W / 4, W / 4):
+            b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+    K.lab_walls = lab_walls
+    return K

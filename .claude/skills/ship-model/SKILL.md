@@ -13,7 +13,7 @@ Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender 
 |---|---|
 | `plan.js` | The ship's top-down plan from the pixel art (`design/ship-interiors.js`), in grid cells |
 | `kit.py` | Mesh builder, materials from `gdd-data.js`, the **part library** (`part_def`, `B.place`, `lib_mesh`, `tri_count`) |
-| `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, the checks |
+| `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, `deck_core` (the deck every ship starts with), the checks |
 | `fleet.py` | One block per ship: `<id>_hull`, `<id>_detail`, `<id>_floor`, `<id>_people`, listed in `DESIGNS` |
 | `check.py` + `sheet.py` | The check pictures and the sheet for the user |
 | `export.py` | `Ships/<id>.glb` (own geometry, anchors, `part:` placements), the other models (`11-models.md`) and `parts.glb` (every part once), straight into `game/Assets/_Game/Art/Models/` |
@@ -30,7 +30,7 @@ A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank
 
 ## Steps
 1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
-2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
+2. In `fleet.py`, copy the block of the nearest ship (Nano: a body with pods; Max Fighter: two decks, fixed lab; Mili: wide with detached pods) for its hull and detail only. The floor function starts with `K = deck_core(b, S, f)` (`shipkit.py`: shells, `low_wall`, grid well, engine tiles, the lab's place; `K.lab_walls()` builds the lab's walls, door, anchors and the lab part); write only the ship's own walkways, rooms, props and shape. Options: `body=` (a narrower upper deck), `pods=` (changed pod outlines; Micro: pods flush with the body), `lab_front=` (a full-size lab at a fixed spot).
 3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`, `LAB`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
 4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../game/Assets/_Game/Art/Models`; a new `.glb` gets its `.meta` from `node tools/unity.js compile` (Unity closed). `export all` restamps every `.glb` (2 bytes of Blender version): restore the unrelated ones from git. A new model also needs the model viewer's catalog: `node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run`, keep `ModelCatalog.asset`, revert the id churn in `ModelViewer.unity`.
 5. `node tools/check.js` from the repo root, commit, push.
