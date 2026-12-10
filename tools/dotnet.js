@@ -1,7 +1,8 @@
 /* The Sim outside Unity (docs/architecture.md → Assemblies, docs/testing.md): builds every engine-free assembly with the
    .NET SDK and runs the NUnit tests of the Tests~ folders. Works the same on Windows and Linux.
-     node tools/dotnet.js test [dotnet test options]   build and test (node tools/check.js runs this)
+     node tools/dotnet.js test [dotnet test options]   build and test (node tools/check.js runs this); the tests reference the Sim runner, so it is built too
      node tools/dotnet.js build                       build only
+     node tools/dotnet.js run <args>                  the Sim runner (DevTools/Scenarios/Runner~), run from the repo root: npm run sim
    The projects are generated from the .asmdef files on every run, into out/dotnet/ (never inside game/):
    one netstandard2.1 / C# 9 project per asmdef with "noEngineReferences": true, made of the .cs files of its folder
    (not those of a deeper asmdef, not "~" folders), plus one test project (net10.0, NUnit 4) with every Tests~ folder.
@@ -12,7 +13,7 @@ const root = path.join(__dirname, '..'), game = path.join(root, 'game/Assets/_Ga
 /* NuGet pins (docs/dependencies.md): only the test tools. The Sim needs no package, so an engine-free asmdef may not list precompiled
    references (tools/check/sim.js checks it; here it stops the build). */
 const NUGET = { NUnit: '4.6.1', NUnit3TestAdapter: '6.4.0', 'Microsoft.NET.Test.Sdk': '18.13.0' };
-const TESTS = 'GD.Tests';
+const TESTS = 'GD.Tests', RUNNER = 'GD.Sim.Runner', RUNNER_DIR = path.join(game, 'DevTools/Scenarios/Runner~');
 
 /* Every folder under dir, depth first, skipping what Unity skips ("~" and "." folders) unless asked to enter them. */
 function walk(dir, visit, enterHidden = false) {
@@ -83,9 +84,13 @@ function generate() {
   const dir = path.join(out, TESTS);
   write(path.join(dir, TESTS + '.csproj'), project(dir,
     { ...common, TargetFramework: 'net10.0', AssemblyName: TESTS, IsPackable: 'false', IsTestProject: 'true' },
-    [items('Compile', testFiles().map(f => `Include="${rel(dir, f)}"`)), items('ProjectReference', list.map(a => `Include="../${a.name}/${a.name}.csproj"`)),
+    [items('Compile', testFiles().map(f => `Include="${rel(dir, f)}"`)), items('ProjectReference', [...list.map(a => `Include="../${a.name}/${a.name}.csproj"`), `Include="../${RUNNER}/${RUNNER}.csproj"`]),
       items('PackageReference', ['NUnit', 'NUnit3TestAdapter', 'Microsoft.NET.Test.Sdk'].map(pkg))].filter(Boolean)));
-  return path.join(dir, TESTS + '.csproj');
+  const runnerDir = path.join(out, RUNNER);   // the Sim runner (docs/testing.md): one console program that plays a scenario, with every engine-free assembly
+  write(path.join(runnerDir, RUNNER + '.csproj'), project(runnerDir,
+    { ...common, OutputType: 'Exe', TargetFramework: 'net10.0', AssemblyName: RUNNER },
+    [items('Compile', csIn(RUNNER_DIR).map(f => `Include="${rel(runnerDir, f)}"`)), items('ProjectReference', list.map(a => `Include="../${a.name}/${a.name}.csproj"`))]));
+  return { tests: path.join(dir, TESTS + '.csproj'), runner: path.join(runnerDir, RUNNER + '.csproj') };
 }
 
 /* Is the .NET SDK installed? (node tools/check.js skips the tests with a message when it is not, except on GitHub.) */
@@ -93,10 +98,17 @@ const available = () => spawnSync('dotnet', ['--version'], { cwd: root, encoding
 
 function main() {
   const [command = 'test', ...rest] = process.argv.slice(2);
-  if (!['build', 'test'].includes(command)) fail(`unknown command ${command}: use build or test`);
+  if (!['build', 'test', 'run'].includes(command)) fail(`unknown command ${command}: use build, test or run`);
   if (!available()) fail('the .NET SDK 10 is not installed (PC: docs/operations.md; cloud: bash tools/cloud-setup.sh)');
-  const tests = generate();
+  const { tests, runner } = generate();
   const env = { ...process.env, DOTNET_NOLOGO: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false' };
+  if (command === 'run') {   // the Sim runner: build quietly, then run its dll from the repo root with the arguments (tools/sim.js)
+    const built = spawnSync('dotnet', ['build', runner, '--nologo', '-v', 'q', '-clp:NoSummary'], { cwd: root, encoding: 'utf8', env });
+    if (built.status) { process.stdout.write(built.stdout + built.stderr); process.exitCode = 3; return; }   // 3: the runner itself does not build (1 and 2 are the runner's own answers)
+    const dll = path.join(path.dirname(runner), 'bin/Debug/net10.0', RUNNER + '.dll');
+    process.exitCode = spawnSync('dotnet', [dll, ...rest], { cwd: root, stdio: 'inherit', env }).status ?? 1;
+    return;
+  }
   const run = spawnSync('dotnet', [command, tests, '--nologo', ...rest], { cwd: root, stdio: 'inherit', env });
   process.exitCode = run.status ?? 1;
 }

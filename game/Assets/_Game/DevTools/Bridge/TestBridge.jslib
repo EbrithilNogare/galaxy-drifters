@@ -19,6 +19,27 @@ var GDBridgeLib = {
       command: function (command) { return call('OnCommand', typeof command === 'string' ? command : JSON.stringify(command)); },
       step: function (ticks) { return call('OnStep', ticks === undefined ? 1 : ticks); },
       log: function () { return call('OnLog'); },
+      perf: function () { return call('OnPerf'); },
+      exportReplay: function () { return call('OnExportReplay'); },
+      // Runs a scenario (JSON text or object) in the game: its Sim replaces the game's, the clock stops. At each snapshot it waits two drawn
+      // frames, then awaits onSnapshot({name, tick, state}) (the tool takes its picture there). Resolves with the summary
+      // {name, ticks, hash, checked, failures: [{step, tick, message}], events, snapshots: [{name, tick}]}; throws on an invalid scenario.
+      runScenario: function (scenario, onSnapshot) {
+        call('OnScenarioStart', typeof scenario === 'string' ? scenario : JSON.stringify(scenario));
+        var taken = [];
+        return new Promise(function (resolve, reject) {
+          var advance = function () {
+            var next;
+            try { next = call('OnScenarioNext'); } catch (e) { reject(e); return; }
+            if (next.done) { next.result.snapshots = taken; resolve(next.result); return; }
+            window.gd.frames(2).then(function () {
+              taken.push({ name: next.snapshot.name, tick: next.snapshot.tick });
+              return onSnapshot ? onSnapshot(next.snapshot) : null;
+            }).then(advance, reject);
+          };
+          advance();
+        });
+      },
       frames: function (n) {
         var until = GDBridge.frames + (n === undefined ? 1 : n);
         return new Promise(function (done) { GDBridge.waiting.push({ until: until, done: done }); });

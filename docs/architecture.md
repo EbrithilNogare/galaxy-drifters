@@ -9,8 +9,9 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 |---|---|
 | `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Core/View` (`ModelParts`, `Starfield`), `DebugMenu/` (Debug button, model viewer), `Editor/` (`Build`, `ProjectSetup`, `DebugMenuSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported; Debug menu with the model viewer) |
 | `Core/Sim`, `Data` (engine-free, NUnit 4 tests in their `Tests~/`), `tools/dotnet.js` (builds and tests them outside Unity), `tools/unity-meta.js` (`.meta` files in cloud sessions) | Exists (the core with no feature yet; `GD.Data` with no topic yet) |
-| the shell: `Core/View` (tick driver, interpolation, camera, pointer input), `App/Sim` and `App/View` (feature lists, `GameRoot` making the Sim and the player's ship as an entity), the data bake, `DevTools/Bridge` (TestBridge: `ready`, `state`, `command`, `step`, `frames`, `log`), the PlayMode smoke test | Exists (task `unity-shell`; no feature yet, so the ship does not move: flight reads `move.to` in task `m1-fly`) |
-| `DevTools/Scenarios`, the rest of the TestBridge, `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
+| the shell: `Core/View` (tick driver, interpolation, camera, pointer input), `App/Sim` and `App/View` (feature lists, `GameRoot` making the Sim and the player's ship as an entity), the data bake, `DevTools/Bridge` (TestBridge, API in `docs/testing.md`), the PlayMode smoke test | Exists (task `unity-shell`; no feature yet, so the ship does not move: flight reads `move.to` in task `m1-fly`) |
+| `DevTools/Scenarios` (the interpreter, the Sim runner, replays; task `play-loop`), the TestBridge's `runScenario`, `exportReplay`, `perf` | Exists |
+| `Platform/Web` | Planned: task `nr-web` |
 | `UI/` | Planned: task `ui-kit` |
 | `Features/<F>/` | Planned: the first one, flight, in task `m1-fly` |
 | `server/` | Worker with `GET /health` and the guest save (`GET`/`PUT /save`); accounts and the account save are planned (M6) |
@@ -35,6 +36,7 @@ The sections below are the rules for the code that exists and for the code to co
 - **View:** Unity code. It draws the Sim's state, plays sound and turns input into commands. If logic can live in the Sim, it lives there.
 - **Loop:** a fixed 30 Hz tick, driven by `Core/View/TickDriver` from Unity's frame loop (at most 5 ticks a frame; the rest of a backlog is dropped). The View interpolates between the last two states (`Body.Prev`, `Body.Pos`) and reads them, never owns them.
   Order in a frame: pointer input (queues commands for the next tick), the tick driver, then the views (LateUpdate). A frozen driver moves only by `Step` (TestBridge, tests).
+- **The Sim can be replaced while the game runs** (the TestBridge restarts it, a scenario swaps it): a view reads `driver.Sim` every frame, never keeps a `Simulation` or `World` in a field, and does not change the Sim in `Start`.
 - **Commands** (input, from the View) go into the Sim; **events** (`ship.destroyed`, `cargo.sold`…) come out. Features talk through events and Core components, never directly.
 - **Determinism:** same build, seed and commands → the same run. Runtimes (dotnet x64, IL2CPP on wasm, ARM) may differ in float math,
   so comparisons between runners use events and values with tolerances, never exact floats.
@@ -53,7 +55,7 @@ The sections below are the rules for the code that exists and for the code to co
 | `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
 | `App/Sim/`, `App/View/` | `FeatureList.cs` in each (features that are on: data topics and systems in tick order · View starts), `NewGame` (the Sim and the player's ship); `Boot.unity`, `GameRoot` (composition root), `GameData` (loads the bake), later platform services (storage, http, log sinks); `App/Tests` the PlayMode smoke test | Sim none |
-| `DevTools/` | `Scenarios/` interpreter (none yet) · `Bridge/` TestBridge (`TestBridge.cs` + `.jslib`: `window.gd`), later a debug overlay; **dev builds only** (asmdef constraint `GD_DEV \|\| UNITY_EDITOR`) | mixed |
+| `DevTools/` | `Scenarios/` the scenario interpreter, the Sim runner (`Runner~`), the map drawing (engine-free; dev only like Bridge: the same asmdef constraint) · `Bridge/` TestBridge (`TestBridge.cs` + `.jslib`: `window.gd`), later a debug overlay; **dev builds only** (asmdef constraint `GD_DEV \|\| UNITY_EDITOR`) | mixed |
 | `Platform/Web/` | `.jslib` bridges (the WebGL template is `Assets/WebGLTemplates/GD/`) | web |
 | `Art/`, `Editor/` | `Models` (`.glb` made by the Blender kit), `Shaders`, `Fonts`, `Textures` · build entry points, data bake, import settings, setup methods | Unity |
 

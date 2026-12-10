@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "drift",
+  "note": "The Core's Motion on its own: a body that starts with a velocity moves by it, one tick's worth at a time (30 ticks per second). Two extra bodies next to the player's ship; the picture shows where each one is and where its velocity takes it in a second.",
+  "start": {
+    "seed": 1,
+    "bodies": [
+      { "pos": [-6, -4], "vel": [2, 1.5] },
+      { "pos": [8, 5], "vel": [-1, 0] }
+    ]
+  },
+  "steps": [
+    { "at": 0, "snapshot": "start" },
+    { "at": 30, "expect": { "path": "entities[id=2].pos[0]", "value": -4, "tolerance": 0.01 } },
+    { "at": 30, "expect": { "path": "entities[id=2].pos[1]", "value": -2.5, "tolerance": 0.01 } },
+    { "at": 90, "expect": { "path": "entities[id=3].pos[0]", "value": 5, "tolerance": 0.01 } },
+    { "at": 90, "expect": { "path": "entities[id=1].vel[0]", "value": 0 } },
+    { "at": 90, "snapshot": "after-3-seconds" }
+  ]
+}

@@ -30,9 +30,12 @@ namespace GD.App.Sim
     /// <summary>A new run: the Sim with every feature on, and the player's ship (a body at the centre; its data arrives with flight).</summary>
     public static class NewGame
     {
-        public static Simulation Create(ulong seed, DataSet data, out int player)
+        /// <param name="last">Systems that run after every feature's: the dev build's command recorder (DevTools), tests. The game passes none.</param>
+        public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last)
         {
-            var sim = new Simulation(seed, FeatureList.Systems(data));
+            var systems = new List<ISystem>(FeatureList.Systems(data));
+            systems.AddRange(last);
+            var sim = new Simulation(seed, systems.ToArray());
             player = sim.World.Create();
             sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
             return sim;

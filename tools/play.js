@@ -1,5 +1,9 @@
-/* Plays the Unity web build in headless Chromium and checks that it draws something: node tools/play.js [--swiftshader] [--build <run-id>]
+/* Plays the Unity web build in headless Chromium and checks that it draws something: node tools/play.js [scenario.json] [--swiftshader] [--build <run-id>]
    (no option)        serves out/build/web (npm run unity -- build-web-dev) with Unity's headers; Chromium uses the PC's graphics card
+   <scenario.json>    (npm run play -- <scenario>) also runs the scenario in the dev build through window.gd.runScenario (the C# interpreter of
+                      DevTools/Scenarios), phone and desktop each: out/play/<name>/<shot>-<snapshot>.png, state-<snapshot>.json, console.log, result.json;
+                      exit 1 on a failed expectation, a page error, or a phone and a desktop run that end in different Sim hashes
+   --svg <files>      no game: turns SVG maps (npm run sim -- <scenario> writes them) into PNGs next to them, to look at
    --swiftshader      Chromium draws in software, the way it must in the cloud (these 3 flags, or WebGL draws black)
    --build <run-id>   serves the web artifact of a GitHub run instead (gh run download, into out/build/run-<id>/, kept)
    Saves out/play/spike/<gpu|swiftshader>[-run-<id>]/: phone.png (844x390 at 3x), desktop.png (1920x1080), console.log, result.json;
@@ -11,6 +15,8 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), args = process.argv.slice(2);
 const soft = args.includes('--swiftshader'), runId = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
+const svgFiles = args.includes('--svg') ? args.slice(args.indexOf('--svg') + 1).filter(a => !a.startsWith('--')) : null; // --svg: draw maps to PNG and stop
+const scenarioFile = svgFiles ? null : args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--build'); // a scenario to play (docs/testing.md → Scenarios), else the spike's check
 const SHOTS = [
   { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' }, // a phone, as the page sees it: touch, 3x
@@ -69,10 +75,47 @@ function analyse(page, png, box, scale) {
   }, { b64: png.toString('base64'), box, scale, bright: BRIGHT });
 }
 
+/** --svg: each SVG map becomes a PNG next to it (the Sim runner draws them; the AI looks at the PNG). No game, no graphics card. */
+async function drawMaps(files) {
+  if (!files.length) throw new Error('--svg needs SVG files');
+  const browser = await chromium.launch(), page = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage();
+  for (const f of files) {
+    await page.setContent(`<body style="margin:0">${fs.readFileSync(f, 'utf8')}</body>`);
+    const png = f.replace(/\.svg$/i, '') + '.png';
+    await page.locator('svg').screenshot({ path: png });
+    console.log(`${path.relative(root, png)}`);
+  }
+  await browser.close();
+}
+
+/** Plays the scenario in the page (gd.runScenario, the C# interpreter): one PNG per snapshot, state JSON from the first shot. Returns the run's summary. */
+async function playScenario(page, shot, scenario, out, result, note) {
+  await page.exposeFunction('__gdSnapshot', async snap => {
+    await page.screenshot({ path: path.join(out, `${shot}-${snap.name}.png`) });
+    if (shot === SHOTS[0].name) fs.writeFileSync(path.join(out, `state-${snap.name}.json`), JSON.stringify(snap.state, null, 2) + '\n');
+    console.log(`${shot}: snapshot ${snap.name} at tick ${snap.tick}`);
+  });
+  let run;
+  try { run = await page.evaluate(json => window.gd.runScenario(json, window.__gdSnapshot), scenario.text); }
+  catch (e) { result.errors++; note(`[${shot}] SCENARIO ERROR: ${e.message}`); console.error(`${shot}: scenario error: ${e.message}`); return null; }
+  run.perf = await page.evaluate(() => window.gd.perf()).catch(() => null);
+  for (const f of run.failures) { result.errors++; note(`[${shot}] FAILED steps[${f.step}] (tick ${f.tick}): ${f.message}`); console.error(`${shot}: FAILED steps[${f.step}] (tick ${f.tick}): ${f.message}`); }
+  console.log(`${shot}: scenario ${run.name}: ${run.ticks} ticks, hash ${run.hash}, ${run.checked} expectation(s), ${run.failures.length} failed${run.perf ? `, frames avg ${run.perf.avgMs} ms max ${run.perf.maxMs} ms` : ''}`);
+  return run;
+}
+
 async function main() {
+  if (svgFiles) return drawMaps(svgFiles);
+  let scenario = null;
+  if (scenarioFile) {
+    const text = fs.readFileSync(path.resolve(scenarioFile), 'utf8');
+    let name = null;
+    try { name = JSON.parse(text).name; } catch { /* the interpreter says what is wrong with it */ }
+    scenario = { text, name: String(name || path.basename(scenarioFile, '.json')).replace(/[^\w-]/g, '_') };
+  }
   const dir = findIndex(buildDir());
   if (!dir) throw new Error('no index.html found: build first (node tools/unity.js build-web-dev)');
-  const out = path.join(root, 'out/play/spike', `${soft ? 'swiftshader' : 'gpu'}${runId ? `-run-${runId}` : ''}`);
+  const out = scenario ? path.join(root, 'out/play', scenario.name) : path.join(root, 'out/play/spike', `${soft ? 'swiftshader' : 'gpu'}${runId ? `-run-${runId}` : ''}`);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   const server = await serve(dir), url = `http://127.0.0.1:${server.address().port}/`;
@@ -84,7 +127,7 @@ async function main() {
     return gl ? (i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : 'webgl2 (name hidden)') : 'no webgl2';
   });
   console.log(`serving ${path.relative(root, dir)} at ${url}\nWebGL: ${gpu}`);
-  const result = { build: path.relative(root, dir), mode: soft ? 'swiftshader' : 'gpu', webgl: gpu, shots: [], errors: 0 };
+  const result = { build: path.relative(root, dir), mode: soft ? 'swiftshader' : 'gpu', webgl: gpu, shots: [], errors: 0 }, runs = [];
   if (!soft && /swiftshader|llvmpipe|no webgl/i.test(gpu)) { result.errors++; console.error('no graphics card: Chromium fell back to software (use --swiftshader on a machine without one)'); }
   for (const s of SHOTS) {
     const { name, ...opts } = s;
@@ -113,6 +156,7 @@ async function main() {
         const state = await page.evaluate(() => window.gd.state());
         fs.writeFileSync(path.join(out, `${name}-state.json`), JSON.stringify(state, null, 2) + '\n');
         console.log(`${name}: gd.state() = ${JSON.stringify(state)}`);
+        if (scenario) { const run = await playScenario(page, name, scenario, out, result, note); if (run) runs.push({ shot: name, ...run }); }
         break;
       }
       stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);
@@ -134,10 +178,15 @@ async function main() {
   }
   await browser.close();
   server.close();
+  if (scenario) {
+    result.scenario = { name: scenario.name, runs };
+    if (runs.length !== SHOTS.length) { result.errors++; console.error(`the scenario ran in ${runs.length} of ${SHOTS.length} shots (a dev build with the TestBridge is needed)`); }
+    else if (new Set(runs.map(r => r.hash)).size > 1) { result.errors++; console.error(`phone and desktop ended in different Sim hashes (${runs.map(r => r.hash)}): the run is not deterministic`); }
+  }
   result.ok = result.errors === 0 && result.shots.every(s => s.verdict === 'drawn');
   fs.writeFileSync(path.join(out, 'console.log'), log.join('\n') + '\n');
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
-  console.log(`${result.errors} page error(s). Saved ${path.relative(root, out)}/ (${result.ok ? 'ok' : 'FAILED'})`);
+  console.log(`${result.errors} error(s) (page errors, failed expectations). Saved ${path.relative(root, out)}/ (${result.ok ? 'ok' : 'FAILED'})`);
   process.exitCode = result.ok ? 0 : 1;
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

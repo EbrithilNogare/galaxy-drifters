@@ -10,7 +10,7 @@ namespace GD.App.View
     /// empty node "part:name#n" filled by a copy of "part:name" from parts.glb.</summary>
     public sealed class GameRoot : MonoBehaviour
     {
-        const ulong Seed = 1; // until new games and saves choose one
+        public const ulong Seed = 1; // one fixed world seed for every player (decision 2026-12-10); the TestBridge restarts the same game from it to record a replay
 
         [SerializeField] GameObject ship;
         [SerializeField] GameObject parts;

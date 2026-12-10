@@ -111,6 +111,7 @@ out/                local output: dotnet build, play results (git-ignored)
 - `ship-rules.js` is deleted when the fitting feature ports it to C# (M3), together with the garage mock-up's logic. `balance.js` moves into the dotnet runner when the trade formulas exist in the Sim (M4), so each formula exists once.
 
 ## 6. How the AI plays, sees and tests the game
+**Status (2026-12-10, task `play-loop`):** built: the scenario format and interpreter, `npm run sim`, `npm run play -- <scenario>`, `runScenario`, `exportReplay`, `perf` (details: `docs/testing.md`). Not yet: `gd.camera`, starting from a save or fixture, `ci:*` scripts, the `play` skill, `play -- <scenario> --build <run-id>` in a cloud session (not tried).
 **Scenario** = JSON:
 - what it starts from: seed, data overrides, a save or a small fixture;
 - a timeline of steps at given ticks: commands, expectations on the state (with tolerances), and snapshots (camera, name).

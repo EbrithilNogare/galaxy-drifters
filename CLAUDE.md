@@ -75,9 +75,9 @@ Each fact has one home. Link to it, never copy it.
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/gate.js`, `tools/ci.js` | Every machine check on a change before review (the `work` skill's gate); waits for GitHub runs without burning the API limit |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
-| `tools/unity.js`, `tools/play.js`, `tools/unity-meta.js`, `tools/cloud-setup.sh` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`); writes missing `.meta` files, `npm run fix`; what a cloud session installs |
+| `tools/unity.js`, `tools/play.js`, `tools/sim.js`, `tools/unity-meta.js`, `tools/cloud-setup.sh` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); `npm run play -- <scenario>` plays the web build in headless Chromium, `npm run sim -- <scenario>` plays it on the Sim in seconds (`docs/testing.md`); writes missing `.meta` files, `npm run fix`; what a cloud session installs |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`; rules for working in it: `game/CLAUDE.md`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
-| `tests/` | Tests across features: `saves/` holds old saves that must keep loading (a dotnet test reads every file); whole-game scenarios come later |
+| `tests/` | Tests across features: `saves/` holds old saves that must keep loading (a dotnet test reads every file); `scenarios/` holds whole-game scenarios (`npm run sim`, `npm run play`) |
 | `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
 | `server/` | Cloudflare Worker + D1 (`npm run server`, `npm run typecheck`). `GET /health` and the guest save (`GET`/`PUT /save`, `npm run test -w server`); accounts in M6; the plan is in `docs/architecture.md` |
 | GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |

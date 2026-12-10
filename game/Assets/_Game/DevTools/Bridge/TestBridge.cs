@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Text;
 using GD.Core.Sim;
 using GD.Core.View;
+using GD.Data;
+using GD.DevTools.Scenarios;
 using UnityEngine;
 using UnityEngine.Scripting;
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -13,10 +15,10 @@ using System.Runtime.InteropServices;
 namespace GD.DevTools.Bridge
 {
     /// <summary>The TestBridge (docs/testing.md): window.gd in dev web builds, so tools drive and read the game.
-    /// Built today: ready, state(), command(json), step(ticks), frames(n), log(). Compiles only with GD_DEV (dev builds) and in the
-    /// editor (where it only keeps the log); nothing refers to it, it starts itself. The JavaScript side is TestBridge.jslib:
+    /// API: ready, state(), command(json), step(ticks), frames(n), log(), runScenario(json), exportReplay(), perf(); the scenario and replay
+    /// parts are in TestBridge.Scenario.cs. Compiles only with GD_DEV (dev builds) and in the editor; nothing refers to it, it starts itself. The JavaScript side is TestBridge.jslib:
     /// it calls the methods below by SendMessage, and each answers with one JSON text through GDBridge_Return.</summary>
-    public sealed class TestBridge : MonoBehaviour
+    public sealed partial class TestBridge : MonoBehaviour
     {
         const int LogLines = 300;
 
@@ -62,12 +64,16 @@ namespace GD.DevTools.Bridge
         void LateUpdate()
         {
             if (!driver) driver = FindAnyObjectByType<TickDriver>();
-            if (!ready && driver && driver.Sim != null) { ready = true; GDBridge_Ready(); }
+            if (!ready && driver && driver.Sim != null) { Restart(GD.App.View.GameRoot.Seed); ready = true; GDBridge_Ready(); }
+            Timed(Time.unscaledDeltaTime);
             GDBridge_Frame();
         }
 
         // Called from JavaScript by SendMessage (so the linker must keep them). Each answers once, with JSON.
-        [Preserve] public void OnState(string _) => Answer(() => StateJson());
+        /// <summary>The Core state (tick, hash, entities, last commands: <see cref="StateJson"/>) and whether the clock is stopped.</summary>
+        string State() => StateJson.Of(driver.Sim).Add("frozen", Json.Of(driver.Frozen)).ToString();
+
+        [Preserve] public void OnState(string _) => Answer(State);
 
         [Preserve] public void OnCommand(string json) => Answer(() =>
         {
@@ -83,7 +89,7 @@ namespace GD.DevTools.Bridge
         {
             driver.Freeze();
             driver.Step(Math.Max(0, int.Parse(string.IsNullOrEmpty(ticks) ? "1" : ticks, CultureInfo.InvariantCulture)));
-            return StateJson();
+            return State();
         });
 
         [Preserve] public void OnLog(string _) => Answer(() =>
@@ -104,39 +110,6 @@ namespace GD.DevTools.Bridge
             catch (Exception e) { json = $"{{\"error\":{Str(e.Message)}}}"; }
             GDBridge_Return(json);
         }
-
-        /// <summary>The Core state: tick, the Sim's hash, the clock, every entity and its body, the commands of the last tick.</summary>
-        string StateJson()
-        {
-            var sim = driver.Sim;
-            var sb = new StringBuilder();
-            sb.Append("{\"tick\":").Append(sim.Tick).Append(",\"hash\":\"").Append(sim.Hash().ToString("x16")).Append('"')
-              .Append(",\"frozen\":").Append(driver.Frozen ? "true" : "false").Append(",\"entities\":[");
-            var first = true;
-            for (var id = 1; id < sim.World.NextId; id++)
-            {
-                if (!sim.World.Alive(id)) continue;
-                sb.Append(first ? "" : ",").Append("{\"id\":").Append(id);
-                first = false;
-                if (sim.World.Bodies.Has(id))
-                {
-                    ref var b = ref sim.World.Bodies.Get(id);
-                    sb.Append(",\"pos\":").Append(Vec(b.Pos)).Append(",\"vel\":").Append(Vec(b.Vel));
-                }
-                sb.Append('}');
-            }
-            sb.Append("],\"commands\":["); // those the last tick ran
-            first = true;
-            foreach (var c in sim.Commands)
-            {
-                sb.Append(first ? "" : ",").Append("{\"type\":").Append(Str(c.Type)).Append(",\"entity\":").Append(c.Entity).Append(",\"point\":").Append(Vec(c.Point)).Append('}');
-                first = false;
-            }
-            return sb.Append("]}").ToString();
-        }
-
-        static string Vec(Vec2 v) => $"[{Num(v.X)},{Num(v.Y)}]";
-        static string Num(float f) => float.IsFinite(f) ? f.ToString("R", CultureInfo.InvariantCulture) : "null";
 
         static string Str(string s)
         {

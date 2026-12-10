@@ -1,0 +1,8 @@
+{
+    "name": "GD.DevTools.Scenarios",
+    "rootNamespace": "GD.DevTools.Scenarios",
+    "references": ["GD.Core.Sim", "GD.Data"],
+    "autoReferenced": false,
+    "noEngineReferences": true,
+    "defineConstraints": ["GD_DEV || UNITY_EDITOR"]
+}

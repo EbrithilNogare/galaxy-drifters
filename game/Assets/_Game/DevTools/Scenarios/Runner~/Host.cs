@@ -1,0 +1,34 @@
+using System.Collections.Generic;
+using System.IO;
+using GD.App.Sim;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.DevTools.Scenarios.Runner
+{
+    /// <summary>What a scenario runs on outside Unity: the data of data/ (the same files the Editor bakes), the hash of their bundle and a new
+    /// game of every feature. The one place that reads data/ for the Sim runner and for the tests of the repo's scenario files (file IO is
+    /// not allowed in the engine-free folders, so it lives here, in Runner~).</summary>
+    public sealed class Host
+    {
+        public DataSet Data { get; }
+        public string DataHash { get; }
+
+        Host(DataSet data, string dataHash) { Data = data; DataHash = dataHash; }
+
+        /// <param name="root">The repo root (the folder with data/).</param>
+        public static Host Load(string root)
+        {
+            var files = new Dictionary<string, string>();
+            var dir = Path.Combine(root, "data");
+            if (Directory.Exists(dir))
+                foreach (var f in Directory.GetFiles(dir, "*.json")) files[Path.GetFileNameWithoutExtension(f)] = File.ReadAllText(f);
+            return new Host(DataSet.Load(files, FeatureList.Topics()), GD.DevTools.Scenarios.DataHash.Of(Bundle.Write(files)));
+        }
+
+        public Simulation NewGame(ulong seed) => GD.App.Sim.NewGame.Create(seed, Data, out _);
+
+        /// <summary>The scenario started on a new game (it refuses data other than its own <c>start.dataHash</c>).</summary>
+        public ScenarioRun Start(Scenario scenario) => ScenarioRun.Start(scenario, NewGame, DataHash);
+    }
+}
