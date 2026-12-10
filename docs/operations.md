@@ -20,6 +20,7 @@ How the code is built: `docs/architecture.md`. Tests: `docs/testing.md`. Secrets
 | `test [editmode\|playmode]` | Unity's tests (default editmode), results in `out/unity/tests.xml` |
 | `shot` | A picture of the Boot scene drawn by the editor: `out/unity/boot.png` |
 | `build-web-dev` | Dev web build into `out/build/web` (play it with `tools/play.js`) |
+| `build-web` | Release web build (gzip) into `out/build/web`. Both web commands pass `-buildTarget WebGL`: `Build.Web` needs WebGL as the active target |
 | `build-android` | APK into `out/build/android` |
 | `run <Namespace.Class.Method>` | An Editor method, e.g. `GD.EditorTools.ProjectSetup.Run` |
 
@@ -37,7 +38,7 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 | `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server; `/config` from `data/` is added with task `remote-config` |
 
 A release run (`build-web` without `dev`) publishes to Pages: **the user starts it**. The AI may start dev runs (`gh workflow run build-web.yml -f dev=true`) and read their summaries.
-**GameCI:** `game-ci/unity-test-runner` and `unity-builder`, pinned by hash. Image pins: `docs/dependencies.md`. `game/Library` is cached (`actions/cache`, key from `packages-lock.json`, `ProjectSettings`, `Assets`).
+**GameCI:** `game-ci/unity-test-runner` and `unity-builder`, pinned by hash. Image pins: `docs/dependencies.md`. `game/Library` is cached (`actions/cache`, one entry per run, restored from the newest one: see "Build speed and size").
 The Unity image is big and the machine has about 14 GB free, so the first step frees disk space.
 **Licence:** the free Personal licence is the secrets `UNITY_LICENSE` (the contents of the PC's `Unity_lic.ulf` after Hub activation), `UNITY_EMAIL`, `UNITY_PASSWORD`; only the Unity workflows read them (`docs/security.md`).
 When GameCI reports an expired licence: the user activates again in Unity Hub and updates `UNITY_LICENSE`. If GameCI cannot use the Personal licence at all: ask the user (self-hosted runner on the PC, or a Pro seat).
@@ -45,6 +46,23 @@ When GameCI reports an expired licence: the user activates again in Unity Hub an
 ## GitHub Pages: the web build
 `https://ebrithilnogare.github.io/galaxy-drifters/`, source "GitHub Actions". **Compression: gzip only, with Unity's decompression fallback** (decided 2026-12-09, reasons in `docs/decisions.md`).
 Size and start time rules: `docs/quality.md`. The page's Content-Security-Policy: `docs/security.md`.
+
+## Build speed and size (task build-fast, measured 2026-12-10 on the PC, one run each, about ±10 %)
+Release web build, Bee cache deleted before each run (`Build WebGL` seconds from Unity; gzip bytes of `Build/`, the whole download). Each row adds one setting to the rows above it.
+| Setting | Build | Download | What it does |
+|---|---:|---:|---|
+| Before (template packages, default stripping, "BuildTimes") | 174 s | 13.84 MB | |
+| Drop unused packages (`docs/dependencies.md`) | 165 s | 13.70 MB | −0.14 MB code, fewer assemblies to import; no change in build time |
+| WebGL code optimization **DiskSize** (`Build.cs`, release) | 169 s | 12.67 MB | −1.0 MB wasm at the same build time. **Release uses it** |
+| DiskSize**LTO** instead | 316 s | 12.83 MB | link-time optimization: twice the build time and bigger than DiskSize here. Not used |
+| Managed stripping **Medium** | 138 s | 11.29 MB | −1.4 MB, faster build |
+| Managed stripping **High** (`ProjectSetup`, all three players) | 147 s | 10.88 MB | −0.4 MB more than Medium, same build time. **Used**; a `link.xml` was not needed (glTFast and the Input System load; Debug menu shows ships and rocks) |
+| IL2CPP code generation **OptimizeSize** (`ProjectSetup`, web only) | 89 s | 9.59 MB | −1.3 MB and a much faster C++ step; some runtime speed is traded away (not measured). Android and iOS keep OptimizeSpeed |
+Dev build (`-dev`, `Build.cs` uses code optimization **BuildTimes**, no gzip): cold build 127 s → 79 s, `web.wasm` 81 MB → 42 MB, whole download 91 MB → 49 MB; a run with nothing changed takes about 11 s (Bee's cache).
+Already at the cheapest value, so unchanged: exception support "explicitly thrown only", debug symbols off, `stripEngineCode` on. The editor user setting for code optimization is not tracked, so `Build.cs` sets it on every web build.
+**GitHub:** the build step is the Docker image pull (about 3 min, cannot be cached) plus Unity. Unity's C++ step needs `Library/Bee`: with it 98 s (run 48421495364), without a usable one 354 s (run 48426604557, though the cache was "hit": its Bee was not reusable; cause not found).
+The old key hashed `Assets/**`, so an asset change used the older-cache fallback and an unchanged hash restored an old entry without ever saving a newer one. The key is now `library-<kind>-<hash of ProjectVersion.txt>-<commit>` with the restore key
+`library-<kind>-<hash of ProjectVersion.txt>-`: every run starts from the newest Library of the same Unity version and saves its own (about 580 MB each; GitHub drops the oldest at 10 GB). The first run after the change starts cold. Effect on GitHub times: not measured yet (a workflow run is the orchestrator's).
 
 ## Live now (2026-12-10)
 | Part | State |

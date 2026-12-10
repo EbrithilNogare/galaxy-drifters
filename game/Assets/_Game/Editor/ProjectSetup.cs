@@ -64,6 +64,11 @@ namespace GD.EditorTools
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip; // gzip only (decisions 2026-12-09): Pages sends no
             PlayerSettings.WebGL.decompressionFallback = true;                    // Content-Encoding, so Unity's JavaScript unpacks it
+            // Smaller and faster builds (task build-fast; effects in docs/operations.md). Stripping High on all three players; web only: IL2CPP
+            // "OptimizeSize" (the native Android and iOS builds keep "OptimizeSpeed", runtime speed matters more there than the download; web on phones gets OptimizeSize).
+            foreach (var target in new[] { NamedBuildTarget.WebGL, NamedBuildTarget.Android, NamedBuildTarget.iOS })
+                PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
+            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
             EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
         }

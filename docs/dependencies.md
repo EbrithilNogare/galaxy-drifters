@@ -8,7 +8,7 @@ Code is a liability: before adding one, look for a way without it.
 - **Pinned.** Exact versions in lock files (`game/Packages/packages-lock.json`, `package-lock.json`); GitHub Actions by full commit hash with the tag as a comment
   (`docs/security.md`); Unity by `game/ProjectSettings/ProjectVersion.txt`.
 - **To add one, ask the user** (CLAUDE.md, "Grill the user"): say what it is for, what it costs (size in the web build, licence, upkeep) and what the alternative is.
-  Then pin it, add its line here, and log the choice in `docs/decisions.md`. Template packages nobody named are removed in task `build-fast`.
+  Then pin it, add its line here, and log the choice in `docs/decisions.md`.
 - Licences of art and fonts we use: `docs/credits.md`.
 
 ## Engine and game
@@ -20,8 +20,9 @@ Code is a liability: before adding one, look for a way without it.
 | Input System (`com.unity.inputsystem`) | 6.7.0 | Touch and mouse input; actions in `.inputactions` JSON |
 | uGUI (`com.unity.ugui`) | 2.7.0 | The pixel GUI (Canvas, TextMesh Pro) |
 | Test Framework (`com.unity.test-framework`) | 1.9.0 | Unity's tests (NUnit 3.5) |
-| Visual Studio editor support (`com.unity.ide.visualstudio`) | 2.0.29 | Template package that makes the C# projects for the IDE; removed in task `build-fast` unless that task names a reason to keep it |
-| Unity built-in modules (`com.unity.modules.*`) | 1.0.0 | Part of the editor's template; the unused ones are removed in task `build-fast` |
+| Built-in modules (`com.unity.modules.*`) named in the manifest: `imageconversion`, `unitywebrequesttexture`, `androidjni` | 1.0.0 | glTFast loads `.glb` models with pictures through them, `Snapshot` saves a PNG (`EncodeToPNG`), the Android player needs `androidjni`. Cost in the web build: almost nothing, Unity strips what the code does not call |
+| Modules that stay only because a package needs them (not in the manifest; the lock file lists them) | 1.0.0 | `ui`, `imgui` (uGUI); `uielements` with `physics`, `animation`, `accessibility`, `hierarchycore` (Input System); `jsonserialize`, `unitywebrequest` (glTFast) |
+| Removed in task `build-fast` | | `com.unity.ide.visualstudio` (template, only makes the IDE's C# projects: add it back locally in Package Manager if Visual Studio is wanted) and the modules `adaptiveperformance`, `assetbundle`, `audio` (add it back with the first sound), `director`, `particlesystem`, `screencapture`, `tetgen`, `timelinefoundation`, `unitywebrequestassetbundle`, `unitywebrequestaudio`, `unitywebrequestwww`. Effect on size and time: `docs/operations.md` → Build speed and size |
 | Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`) | planned, task `sim-core` | Reads `data/*.json` and saves in `GD.Data`, the one place that may use reflection |
 | .NET SDK | 10.0.x, `global.json` (task `sim-core`) | `dotnet build` and `dotnet test` of the Sim in cloud sessions; netstandard2.1 and C# 9, like Unity |
 | NUnit 4 (NuGet) | planned, task `sim-core` | Sim tests under `dotnet test` |

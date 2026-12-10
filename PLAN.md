@@ -91,7 +91,7 @@ out/                local output: dotnet build, play results (git-ignored)
   - `tools/unity-meta.js --fix` writes them with fresh GUIDs; a Claude Code hook runs it after each edit there.
 - **Unity's own files**: GitHub's Unity check fails if Unity changed or created any tracked file (it prints the diff). Settings change only through `Editor/` setup methods, run in a PC session (`npm run unity -- run <Method>`); the AI then commits what Unity wrote.
 - **Project settings**:
-  - URP, linear colour, WebGL 2, IL2CPP everywhere, stripping Medium with `link.xml`.
+  - URP, linear colour, WebGL 2, IL2CPP everywhere, stripping High (no `link.xml` needed so far); web IL2CPP OptimizeSize, release code optimization DiskSize (decisions 2026-12-10).
   - Input System only; splash screen off; fast Play Mode (no domain reload); text serialisation with visible `.meta` files (Unity's defaults).
 - **Packages**: start with URP, Input System, glTFast, Newtonsoft and Test Framework. Remove every template package nobody named. Each one has a line in `docs/dependencies.md` ✓.
 

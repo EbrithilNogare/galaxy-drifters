@@ -22,8 +22,9 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: game/Library
-          key: library-test-${{ hashFiles('game/Packages/packages-lock.json', 'game/ProjectSettings/**', 'game/Assets/**') }}
-          restore-keys: library-test-
+          # one cache per run, restored from the newest one of the same Unity version: Unity re-imports only what changed (docs/operations.md)
+          key: library-test-${{ hashFiles('game/ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: library-test-${{ hashFiles('game/ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-test-runner@fa6ced25861c16ef56187828c43f76d00df43a23 # v4.3.2
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

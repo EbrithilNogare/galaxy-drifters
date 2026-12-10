@@ -18,7 +18,7 @@ Later (`docs/testing.md`): the Sim's `dotnet test`, the folder and dependency ma
 9. **Safe:** an old saved game still loads.
 
 **Web size budget (AI's proposal, 20 MB gzip, not yet agreed by the user):** the gzip build that GitHub Pages serves is at most **20 MB** to download.
-Today, with the spike's one ship, it is about 12.4 MB. `build-web` lists every file's size in its run summary; failing the run over the budget is not built yet.
+The current size: `build-web` lists every file's size in its run summary; failing the run over the budget is not built yet.
 When the game passes the budget, ask the user: shrink first (Addressables, textures, stripping) or raise it.
 
 ## Looking is part of done

@@ -24,9 +24,9 @@ The sections below are the rules for the code that exists and for the code to co
   Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
   project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
-- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping Medium with a `link.xml`, Input System only, splash screen off, fast Play Mode (no domain reload).
-  **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template.
-  **Not yet:** stripping is at Unity's default and there is no `link.xml` (it comes with `GD.Data`, task `sim-core`).
+- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (a `link.xml` only if something breaks), Input System only, splash screen off, fast Play Mode (no domain reload).
+  **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template, managed stripping High, web IL2CPP code generation "OptimizeSize", web code optimization DiskSize (release) or BuildTimes (dev), only the packages we use (effects: `docs/operations.md` → Build speed and size).
+  **Not yet:** a `link.xml` (nothing needed it so far; `GD.Data` may, task `sim-core`).
 - **Web:** our own WebGL template on GitHub Pages (`docs/operations.md`): `game/Assets/WebGLTemplates/GD/` (Unity only finds templates under `Assets/WebGLTemplates/`; `ProjectSetup` selects it).
   Plain loader, fullscreen button, no libraries. The `Platform/Web/` row below holds only the `.jslib` bridges. **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 

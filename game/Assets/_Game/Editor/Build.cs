@@ -32,6 +32,15 @@ namespace GD.EditorTools
         {
             var version = PlayerSettings.bundleVersion;
             PlayerSettings.bundleVersion = Arg("-buildVersion") ?? version;
+            // WebGL code optimization lives in the editor user settings (Library, not tracked), so it is set for every build:
+            // dev = build time, release = download size (DiskSize; the LTO variant builds twice as long and is bigger: docs/operations.md).
+            // Its API is in the WebGL module, which only compiles while WebGL is the active build target (tools/unity.js passes -buildTarget WebGL).
+#if UNITY_WEBGL
+            if (target == BuildTarget.WebGL)
+                UnityEditor.WebGL.UserBuildSettings.codeOptimization = Has("-dev") ? UnityEditor.WebGL.WasmCodeOptimization.BuildTimes : UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
+#else
+            if (target == BuildTarget.WebGL) throw new BuildFailedException("Build the web player with -buildTarget WebGL (node tools/unity.js build-web-dev or build-web)");
+#endif
             try
             {
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
