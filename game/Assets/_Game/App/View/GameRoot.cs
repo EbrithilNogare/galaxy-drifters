@@ -39,6 +39,7 @@ namespace GD.App.View
             var body = Instantiate(ship);
             body.name = ship.name;
             ModelParts.Fill(body, parts);
+            ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body);
             gameObject.AddComponent<PointerInput>().Init(Driver, camera, player);
             FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player));

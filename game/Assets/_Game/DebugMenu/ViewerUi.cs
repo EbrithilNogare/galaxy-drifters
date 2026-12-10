@@ -1,24 +1,26 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.View;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace GD.DebugMenu
 {
     /// <summary>The viewer's screen: a transparent gesture surface over the whole screen, a scrolling list of every model on the left
-    /// (grouped by folder), a Back button, and a line with the model's name and size. Plain stand-in for the UI kit (task ui-kit).</summary>
+    /// (grouped by folder), a Back button, an Outside / Inside switch, and a line with the model's name and size. Plain stand-in for the UI kit (task ui-kit).</summary>
     public sealed class ViewerUi
     {
-        const int PanelWidth = 112, Margin = 6, ItemWidth = 96;
+        const int PanelWidth = 112, Margin = 6, ItemWidth = 96, SideWidth = 56;
 
         public readonly ViewerGestures Gestures;
+        Button outside, inside;
         readonly Canvas canvas;
         readonly RectTransform panel;
         readonly Text info;
         readonly List<Button> items = new();
         int selected = -1;
 
-        public ViewerUi(ModelCatalog catalog, Action<int> pick, Action back)
+        public ViewerUi(ModelCatalog catalog, Action<int> pick, Action back, Action<Side> side)
         {
             canvas = DebugUi.NewCanvas("ViewerCanvas", 0);
             var surface = DebugUi.Rect("Gestures", canvas.transform).gameObject.AddComponent<Image>(); // clear, but it catches the pointer
@@ -34,6 +36,7 @@ namespace GD.DebugMenu
             var backButton = DebugUi.Plate(panel, "Back", 48, () => back());
             DebugUi.Anchor((RectTransform)backButton.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, DebugUi.Touch), new Vector2(Margin, -Margin));
             BuildList(catalog, pick);
+            BuildSide(side);
 
             info = DebugUi.Label(canvas.transform, "", DebugUi.White, TextAnchor.LowerCenter, 10);
             var rt = info.rectTransform;
@@ -53,12 +56,37 @@ namespace GD.DebugMenu
             Paint(index, true);
         }
 
-        void Paint(int index, bool on)
+        void Paint(int index, bool on) => Paint(items[index], ItemWidth, on);
+
+        static void Paint(Button button, int width, bool on)
         {
-            var img = items[index].GetComponent<Image>();
-            img.sprite = PixelFrames.Plate(ItemWidth, DebugUi.Touch, on);
-            items[index].GetComponentInChildren<Text>().color = on ? DebugUi.Accent : DebugUi.Text;
+            button.GetComponent<Image>().sprite = PixelFrames.Plate(width, DebugUi.Touch, on);
+            button.GetComponentInChildren<Text>().color = on ? DebugUi.Accent : DebugUi.Text;
         }
+
+        /// <summary>Outside / Inside, top right of the free part of the screen; the one on show is lit.</summary>
+        void BuildSide(Action<Side> pick)
+        {
+            var row = DebugUi.Rect("Side", canvas.transform);
+            DebugUi.Anchor(row, Vector2.one, Vector2.one, new Vector2(0, DebugUi.Touch), new Vector2(-Margin, -Margin));
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.UpperRight; layout.spacing = 2;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            row.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            outside = DebugUi.Plate(row, "Outside", SideWidth, () => pick(Side.Outside));
+            inside = DebugUi.Plate(row, "Inside", SideWidth, () => pick(Side.Inside));
+            SetSide(Side.Outside);
+        }
+
+        public void SetSide(Side side)
+        {
+            Paint(outside, SideWidth, side == Side.Outside);
+            Paint(inside, SideWidth, side == Side.Inside);
+        }
+
+        /// <summary>A model with no decks (a station, an alien) has no inside to show: the Inside button is off.</summary>
+        public void SetInside(bool available) => inside.interactable = available;
 
         void BuildList(ModelCatalog catalog, Action<int> pick)
         {

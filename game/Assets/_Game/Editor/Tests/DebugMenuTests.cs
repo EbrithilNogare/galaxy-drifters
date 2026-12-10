@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GD.Core.View;
 using GD.DebugMenu;
@@ -49,6 +50,85 @@ namespace GD.EditorTools.Tests
                     var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
                     Assert.AreEqual(nodes, ModelParts.Fill(body, parts), $"{e.path}: a part is missing in parts.glb");
                     Assert.Greater(ModelParts.BoundsOf(body).size.magnitude, 0f, $"{e.path} draws nothing");
+                }
+                finally { Object.DestroyImmediate(body); }
+            }
+        }
+
+        static int Drawn(Transform t) => t.GetComponentsInChildren<Renderer>(true).Count(r => r.enabled);
+        static IEnumerable<Transform> Layers(GameObject body, string mark) => body.transform.Cast<Transform>().Where(t => t.name.Contains(mark));
+
+        [Test]
+        public void AShipDrawsItsOutsideOrItsInsideNeverBothAndTheDefaultIsOutside()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>($"{DebugMenuSetup.ModelsRoot}/parts.glb");
+            var ships = Catalog.entries.Where(e => e.group == "Ships").ToArray();
+            Assert.GreaterOrEqual(ships.Length, 3, "the ships are missing in the catalog");
+            foreach (var e in ships)
+            {
+                var body = Object.Instantiate(e.model);
+                try
+                {
+                    ModelParts.Fill(body, parts);   // the default: the outside, no detail layer
+                    var decks = Layers(body, "_floor_").ToArray();
+                    var detail = Layers(body, "_detail").Single();
+                    var hull = body.transform.Cast<Transform>().Single(t => !decks.Contains(t) && t != detail);
+                    Assert.IsTrue(ModelParts.HasInside(body), $"{e.name} has no decks");
+                    Assert.IsTrue(decks.All(d => d.GetComponentsInChildren<Renderer>(true).Length > 1), $"{e.name}: a deck has no furniture parts to hide");
+                    Assert.IsTrue(hull.GetComponent<Renderer>().enabled, $"{e.name}: the default does not draw the hull");
+                    Assert.AreEqual(0, decks.Sum(Drawn), $"{e.name}: a renderer under a floor node is drawn on the outside");
+                    Assert.AreEqual(0, Drawn(detail), $"{e.name}: a plain outside (not the player's ship) draws the detail layer");
+
+                    ModelParts.Show(body, Side.Outside, detail: true);
+                    Assert.AreEqual(0, decks.Sum(Drawn), $"{e.name}: the player's outside draws a deck");
+                    Assert.AreEqual(detail.GetComponentsInChildren<Renderer>(true).Length, Drawn(detail), $"{e.name}: the player's ship lacks its detail layer");
+
+                    ModelParts.Show(body, Side.Inside);
+                    Assert.IsFalse(hull.GetComponent<Renderer>().enabled, $"{e.name}: the inside draws the hull");
+                    Assert.AreEqual(0, Drawn(detail), $"{e.name}: the inside draws the detail layer");
+                    foreach (var d in decks) Assert.AreEqual(d.GetComponentsInChildren<Renderer>(true).Length, Drawn(d), $"{d.name} is not fully drawn inside");
+                    Assert.Greater(hull.GetComponentsInChildren<Transform>().Length, 1, "the anchors must stay under the hull");
+
+                    ModelParts.Show(body, Side.Outside);   // back again: same as the default
+                    Assert.AreEqual(0, decks.Sum(Drawn));
+                    Assert.IsTrue(hull.GetComponent<Renderer>().enabled);
+                }
+                finally { Object.DestroyImmediate(body); }
+            }
+        }
+
+        [Test]
+        public void BoundsOfCountsOnlyWhatIsDrawn()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>($"{DebugMenuSetup.ModelsRoot}/parts.glb");
+            var body = Object.Instantiate(Catalog.entries.First(x => x.name == "Max Fighter").model);
+            try
+            {
+                ModelParts.Fill(body, parts);
+                ModelParts.Show(body, Side.Outside, detail: true);
+                var outside = ModelParts.BoundsOf(body);
+                foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                Assert.AreEqual(0f, ModelParts.BoundsOf(body).size.magnitude, "a hidden model still has a size");
+                ModelParts.Show(body, Side.Inside);
+                Assert.Less(ModelParts.BoundsOf(body).size.y, outside.size.y, "the decks alone are lower than the hull with its detail");
+            }
+            finally { Object.DestroyImmediate(body); }
+        }
+
+        [Test]
+        public void AModelWithNoDecksAlwaysDrawsItsHull()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>($"{DebugMenuSetup.ModelsRoot}/parts.glb");
+            foreach (var e in Catalog.entries.Where(e => e.group != "Ships"))
+            {
+                var body = Object.Instantiate(e.model);
+                try
+                {
+                    ModelParts.Fill(body, parts);
+                    var before = Drawn(body.transform);
+                    Assert.IsFalse(ModelParts.HasInside(body), $"{e.path} has decks: it needs the inside rule too");
+                    ModelParts.Show(body, Side.Inside, detail: true);
+                    Assert.AreEqual(before, Drawn(body.transform), $"{e.path}: Show changed a model with no layers");
                 }
                 finally { Object.DestroyImmediate(body); }
             }

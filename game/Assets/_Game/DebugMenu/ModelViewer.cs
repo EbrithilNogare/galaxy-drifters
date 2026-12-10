@@ -19,6 +19,8 @@ namespace GD.DebugMenu
         Quaternion spin = Quaternion.identity;
         float radius = 1f, zoom = 1f;
         ViewerUi ui;
+        GameObject body;       // the model on show
+        Side side = Side.Outside;
 
         void Start()
         {
@@ -28,7 +30,7 @@ namespace GD.DebugMenu
             Starfield.Create(cam.transform);
             pivot = new GameObject("Pivot").transform;
 
-            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0));
+            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0), SetSide);
             ui.Gestures.Turn = Turn;
             ui.Gestures.Zoom = f => zoom = Mathf.Clamp(zoom * f, MinZoom, MaxZoom);
             if (catalog.entries.Length > 0) Pick(0);
@@ -64,15 +66,28 @@ namespace GD.DebugMenu
             spin = Quaternion.identity;
             pivot.rotation = spin;
 
-            var body = Instantiate(entry.model, pivot, false);
+            body = Instantiate(entry.model, pivot, false);
             body.name = entry.name;
             ModelParts.Fill(body, parts);
-            var bounds = ModelParts.BoundsOf(body);
+            ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
+            var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
+            var inside = ModelParts.HasInside(body);
+            if (!inside && side == Side.Inside) { side = Side.Outside; ui.SetSide(side); } // no inside here: the lit button must match what is drawn
+            ModelParts.Show(body, side, detail: true);
             body.transform.localPosition = -bounds.center;
             radius = Mathf.Max(0.01f, bounds.extents.magnitude);
             zoom = 1f;
             ui.Select(index);
+            ui.SetInside(inside);
             ui.SetInfo($"{entry.name}   {SizeText(bounds.size, catalog.metersPerUnit)}");
+        }
+
+        /// <summary>Outside / Inside: the model stays where it is and in the same frame; only what is drawn changes.</summary>
+        void SetSide(Side to)
+        {
+            side = to;
+            ui.SetSide(side);
+            if (body) ModelParts.Show(body, side, detail: true);
         }
 
         /// <summary>"100 x 25 x 99 m"; a side of 1000 m or more is shown in km ("1.1 km"). The models are in grid cells, so size × metersPerUnit.</summary>
