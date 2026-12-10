@@ -101,7 +101,7 @@ Release builds never contain it: in a player it needs `GD_DEV` (given to `-dev` 
 ## Rules
 - Numbers about the game live in `data/`, not in the code. At most 300 lines per file ✓, C# included. A file or folder under `game/Assets` has a `.meta` and no `.meta` is left alone ✓.
 - Unity's own files: GitHub's Unity check fails when Unity changed or created a tracked file (`docs/operations.md`).
-- **Save:** JSON with a version number and upgrade steps; every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and 256 KB is plenty; revisit past 128 KB). `Save.Read` refuses a text over `Save.MaxChars` (256 KB, the server's limit) before parsing it.
+- **Save:** JSON with a version number and upgrade steps (what is in it and the format: `docs/design/12-save.md`, cap 16 KB); every file in `tests/saves/` must load, and a save of today's version must be written back byte for byte, so a format change needs a new version ✓ (`Core/Sim/Tests~/OldSavesTests.cs`). Not gzipped (`GZipStream` is unreliable on web, and the save is small; revisit past 128 KB). `Save.Read` refuses a text over `Save.MaxChars` (256 KB for now; the server's limit is 16 KB, the game follows with the save format) before parsing it.
   Always saved on the device first; the `cloud-save` feature copies it to the server.
 - No Git LFS, ever: plain git only (decisions 2026-12-10; a check fails on `filter=lfs` or `.lfsconfig`). Models are small, and the guard keeps every file under 5 MB.
 - Commits go straight to `main`; the checks and the security guard (`docs/security.md`) are the gate.
@@ -125,9 +125,9 @@ The live database changes only through `wrangler d1 migrations apply --remote` i
 `saves` (user, save, save version, revision, updated; an account takes over its guest's row), `tries` (account or address, failed tries, until).
 
 **Guest save ✓** (task `guest-save-server`; the device side is `guest-save-game`): one save per device, found by the SHA-256 of a random key the device made (32 bytes, base64url or hex). No account, no cookie.
-`PUT /save` (`Authorization: Bearer <key>`, body = the save bytes, at most 256 KB → else `413`; optional `X-Save-Version`) → `201` the first time, `200` after, `{ok, updated}` (server time, ms) ·
+`PUT /save` (`Authorization: Bearer <key>`, body = the save bytes, at most 16 KB (player state is about 4 KB at worst) → else `413`; optional `X-Save-Version`) → `201` the first time, `200` after, `{ok, updated}` (server time, ms) ·
 `GET /save` → the bytes, `X-Updated`, `X-Save-Version`; `404` if none. Errors are `{error, message}` where the message says what to do: `400` weak or malformed key, bad version, empty body · `401` no `Authorization` · `403` another web address ·
-`405` · `429` with `Retry-After`. Last write wins: no revision and no `409` yet (they come with accounts). Rate limit and CORS: `docs/security.md`.
+`405` · `429` with `Retry-After` · `503` the database is nearly full and this device is new (`docs/security.md`). Last write wins: no revision and no `409` yet (they come with accounts). Rate limit and CORS: `docs/security.md`.
 With accounts (M6) `contracts/api.yaml` (OpenAPI 3.1) becomes the one home of the API: server types are generated from it, C# DTOs are tested against its examples.
 
 **Endpoints with accounts** (planned; `/health` and the guest `/save` above exist; sign-in and tokens: `docs/security.md`): `POST /auth/register` and `/auth/login` (nickname, password, Turnstile → bearer token) · `GET /auth/google` + `/callback` (OpenID Connect, PKCE; only the Google id is kept) ·
@@ -135,5 +135,5 @@ With accounts (M6) `contracts/api.yaml` (OpenAPI 3.1) becomes the one home of th
 `DELETE /account` (asks for the password) · `GET /health` (version, commit, database answers) · `GET /config?schema=<n>` (balance numbers, task `remote-config`).
 
 **Rules:** the game uploads after something important (bought, docked, mission done), every 5 minutes while playing, and when the page is hidden.
-**The server never parses the save:** it checks the size (at most 256 KB) and stores the bytes; the game checks the format on load. "While away" clocks use the server's time.
+**The server never parses the save:** it checks the size (at most 16 KB) and stores the bytes; the game checks the format on load. "While away" clocks use the server's time.
 Deploy, CPU budget, free limits, logs and AI access: `docs/operations.md`.
