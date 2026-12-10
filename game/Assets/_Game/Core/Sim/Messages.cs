@@ -14,6 +14,15 @@ namespace GD.Core.Sim
         public override string ToString() => $"{Type} #{Entity} {Point}";
     }
 
+    /// <summary>The command types Core knows; features name their own.</summary>
+    public static class Commands
+    {
+        /// <summary>Point to move (docs/design/07-ui-controls.md): <see cref="Command.Point"/> becomes the destination of
+        /// <see cref="Command.Entity"/>. The View sends it on a tap, and while a hold moves (at most once per tick), and on release;
+        /// the flight feature reads it (task m1-fly).</summary>
+        public const string MoveTo = "move.to";
+    }
+
     /// <summary>Output of the Sim: what happened in the last tick ("ship.destroyed", "cargo.sold"...). Features and the View
     /// react to events, never to each other.</summary>
     public readonly struct Event

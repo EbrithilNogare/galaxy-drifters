@@ -45,11 +45,10 @@ namespace GD.Data.Tests
         }
 
         [Test]
-        public void TheGameHasNoTopicsYetAndAnEmptyMapIsFine()
-        {
-            Assert.That(GameTopics.All(), Is.Empty);
-            Assert.That(DataSet.Check(new Dictionary<string, string>(), GameTopics.All()), Is.Empty);
-        }
+        public void NoTopicsAndAnEmptyMapIsFine() => Assert.That(DataSet.Check(new Dictionary<string, string>(), new Topic[0]), Is.Empty);
+
+        [Test]
+        public void ATopicNamesItsRecordType() => Assert.That(Parts.EntryType, Is.EqualTo(typeof(Part)));
 
         [TestCase("part", "[{\"id\":\"plate\",\"price\":\"cheap\",\"needs\":[]}]", "part.json: Could not convert string to integer")]
         [TestCase("part", "[{\"id\":\"plate\",\"prize\":4,\"needs\":[]}]", "part.json: Could not find member 'prize'")]

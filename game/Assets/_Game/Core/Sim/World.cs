@@ -8,6 +8,10 @@ namespace GD.Core.Sim
     public struct Body
     {
         public Vec2 Pos, Prev, Vel;
+
+        /// <summary>A body standing at <paramref name="pos"/>: its previous position is the same, so the View does not draw it
+        /// sliding in from the origin on its first frame. Create bodies with this.</summary>
+        public static Body At(Vec2 pos, Vec2 vel = default) => new Body { Pos = pos, Prev = pos, Vel = vel };
     }
 
     /// <summary>The things of the game: an entity is a number (never 0, never reused), and its data sits in stores, one per

@@ -2,7 +2,9 @@
    (no option)        serves out/build/web (npm run unity -- build-web-dev) with Unity's headers; Chromium uses the PC's graphics card
    --swiftshader      Chromium draws in software, the way it must in the cloud (these 3 flags, or WebGL draws black)
    --build <run-id>   serves the web artifact of a GitHub run instead (gh run download, into out/build/run-<id>/, kept)
-   Saves out/play/spike/<gpu|swiftshader>[-run-<id>]/: phone.png (844x390 at 3x), desktop.png (1920x1080), console.log, result.json.
+   Saves out/play/spike/<gpu|swiftshader>[-run-<id>]/: phone.png (844x390 at 3x), desktop.png (1920x1080), console.log, result.json;
+   a dev build (TestBridge, window.gd) also <shot>-state.json (gd.state()) and <shot>-log.json (gd.log()). With window.gd it waits for gd.ready
+   and 10 frames; without it (release) until the picture is calm. Either way the game must log its "data_ok" line (App/View/GameData.cs).
    A shot is black when under 1% of the canvas has a pixel brighter than 40 of 255. WebGL that fails shows a pure black canvas or the page's
    dark grey (35,31,32); a drawn frame, even a dark one, has a lit ship or stars well above 1%. Exit 1 when a shot is black or the page threw. */
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), { spawnSync } = require('node:child_process');
@@ -90,15 +92,29 @@ async function main() {
     page.on('console', m => note(`[${name}] ${m.type()}: ${m.text()}`));
     page.on('pageerror', e => { result.errors++; note(`[${name}] PAGE ERROR: ${e.stack || e.message}`); });
     page.on('requestfailed', r => note(`[${name}] request failed: ${r.url()} ${r.failure()?.errorText}`));
+    let dataOk = false;
+    page.on('console', m => { if (/^data_ok /.test(m.text())) dataOk = true; });
     const started = Date.now(), canvas = page.locator('#unity-canvas');
     await page.goto(url, { waitUntil: 'commit' });
-    let box, stats, prev, calm = 0, firstCalm = 0, loadMs = null;
+    let box, stats, prev, calm = 0, firstCalm = 0, loadMs = null, bridge = null;
     while (Date.now() - started < TIMEOUT) { // poll, no fixed sleep; done when the picture is lit and has stopped changing (the loader goes first)
       await page.waitForTimeout(250);
       box = await canvas.boundingBox().catch(() => null);
       if (!box || !box.width || !box.height) continue;
       if (await page.locator('#loader-error').isVisible()) { result.errors++; note(`[${name}] LOADER ERROR: ${await page.locator('#loader-error').innerText()}`); break; } // the page says it could not start: no use waiting
       if (await page.locator('#loader').isVisible()) continue; // our loader (name and line) is drawn over the canvas until the instance is ready
+      bridge = await page.evaluate(() => (window.gd ? !!window.gd.ready : null)).catch(() => null); // dev builds have the TestBridge
+      if (bridge === false) continue;
+      if (bridge) { // ready: the Sim runs; let it draw a few frames, then one shot, no waiting for calm
+        await page.evaluate(() => window.gd.frames(10));
+        stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);
+        if (stats.lit < MIN_LIT) continue;
+        loadMs = Date.now() - started;
+        const state = await page.evaluate(() => window.gd.state());
+        fs.writeFileSync(path.join(out, `${name}-state.json`), JSON.stringify(state, null, 2) + '\n');
+        console.log(`${name}: gd.state() = ${JSON.stringify(state)}`);
+        break;
+      }
       stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);
       const same = prev && Math.abs(stats.mean - prev.mean) < 0.05 && Math.abs(stats.lit - prev.lit) < 0.002;
       if (!same) firstCalm = Date.now() - started;
@@ -110,8 +126,10 @@ async function main() {
     fs.writeFileSync(path.join(out, `${name}.png`), png);
     if (box) stats = await analyse(tool, png, box, opts.deviceScaleFactor);
     const black = loadMs === null || stats.lit < MIN_LIT; // no timeout or loader error: the loader draws a lit name, so the pixels alone would not say
-    result.shots.push({ name, file: `${name}.png`, mean: stats && +stats.mean.toFixed(2), litShare: stats && +stats.lit.toFixed(4), verdict: black ? 'black' : 'drawn', loadMs });
-    console.log(`${name}: ${black ? 'BLACK' : 'drawn'}, mean ${stats?.mean.toFixed(1)}, lit ${((stats?.lit ?? 0) * 100).toFixed(1)}%, ${loadMs === null ? 'timed out' : `${loadMs} ms`}`);
+    if (!dataOk) { result.errors++; note(`[${name}] no "data_ok" line: the game data did not load (App/View/GameData.cs)`); }
+    if (bridge) fs.writeFileSync(path.join(out, `${name}-log.json`), JSON.stringify(await page.evaluate(() => window.gd.log()), null, 2) + '\n');
+    result.shots.push({ name, file: `${name}.png`, mean: stats && +stats.mean.toFixed(2), litShare: stats && +stats.lit.toFixed(4), verdict: black ? 'black' : 'drawn', loadMs, bridge: !!bridge, dataOk });
+    console.log(`${name}: ${black ? 'BLACK' : 'drawn'}, mean ${stats?.mean.toFixed(1)}, lit ${((stats?.lit ?? 0) * 100).toFixed(1)}%, ${loadMs === null ? 'timed out' : `${loadMs} ms`}, ${bridge ? 'waited for gd.ready' : 'no TestBridge (pixel check)'}, data ${dataOk ? 'ok' : 'MISSING'}`);
     await context.close();
   }
   await browser.close();

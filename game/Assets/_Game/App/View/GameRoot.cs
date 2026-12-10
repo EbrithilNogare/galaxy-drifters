@@ -1,17 +1,24 @@
+using GD.App.Sim;
 using GD.Core.View;
 using UnityEngine;
 
 namespace GD.App.View
 {
-    /// <summary>Composition root, the only object in Boot.unity. For now (Unity spike) it draws one ship:
-    /// the ship's own .glb, with every empty node "part:name#n" filled by a copy of "part:name" from parts.glb.</summary>
+    /// <summary>Composition root, the only object in Boot.unity: loads the data, makes the Sim with the features of
+    /// App/Sim/FeatureList.cs, the clock that steps it, the camera, the sun, the views and the pointer input, then starts
+    /// the View features (FeatureList.cs). The player's ship is a Sim entity; its model is the ship's own .glb with every
+    /// empty node "part:name#n" filled by a copy of "part:name" from parts.glb.</summary>
     public sealed class GameRoot : MonoBehaviour
     {
+        const ulong Seed = 1; // until new games and saves choose one
+
         [SerializeField] GameObject ship;
         [SerializeField] GameObject parts;
 
         public GameObject Ship => ship;
         public GameObject Parts => parts;
+        public TickDriver Driver { get; private set; }
+        public BodyViews Bodies { get; private set; }
 
         void Start()
         {
@@ -19,16 +26,26 @@ namespace GD.App.View
             Debug.Log($"game_ready ship={ship.name}");
         }
 
-        /// <summary>Spawns the ship, its parts, a sun and the camera; returns the camera.</summary>
+        /// <summary>Builds the game; returns the camera (Editor/Snapshot.cs draws with it).</summary>
         public Camera Show()
         {
+            var data = GameData.Load();
+            var sim = NewGame.Create(Seed, data, out var player);
+            Driver = gameObject.AddComponent<TickDriver>();
+            Driver.Run(sim);
+            var camera = GameCamera.Create();
+            Light();
+            Bodies = BodyViews.Create(Driver);
             var body = Instantiate(ship);
             body.name = ship.name;
             ModelParts.Fill(body, parts);
-            Light();
-            return Frame(body);
+            Bodies.Add(player, body);
+            gameObject.AddComponent<PointerInput>().Init(Driver, camera, player);
+            FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player));
+            return camera.Camera;
         }
 
+        /// <summary>One warm key light from the upper left, a weak cool ambient (docs/design/06-art-style.md).</summary>
         static void Light()
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
@@ -36,22 +53,6 @@ namespace GD.App.View
             sun.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
             sun.intensity = 1.2f;
             RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.2f);
-        }
-
-        /// <summary>Camera above and a little behind (south of) the ship, 24° from straight down, north up.</summary>
-        static Camera Frame(GameObject body)
-        {
-            var bounds = ModelParts.BoundsOf(body);
-            var cam = new GameObject("Camera").AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.03f, 0.035f, 0.045f);
-            cam.fieldOfView = 40f;
-            cam.transform.rotation = Quaternion.Euler(90f - 24f, 0f, 0f);
-            var distance = bounds.extents.magnitude / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.1f;
-            cam.transform.position = bounds.center - cam.transform.forward * distance;
-            cam.nearClipPlane = Mathf.Max(0.1f, distance * 0.05f);
-            cam.farClipPlane = distance * 4f;
-            return cam;
         }
     }
 }

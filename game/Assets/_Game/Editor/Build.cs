@@ -10,7 +10,8 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>Build entry points for GameCI (buildMethod) and tools/unity.js. Arguments GameCI passes:
-    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -dev.
+    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -dev (a development build with DevTools: the GD_DEV define).
+    /// The data bake runs first.
     /// Settings changed for one build are put back afterwards, so a build never changes tracked files.</summary>
     public static class Build
     {
@@ -43,12 +44,15 @@ namespace GD.EditorTools
 #endif
             try
             {
+                if (DataBake.Run().Count > 0) throw new BuildFailedException("data/ has problems; see the log");
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                     target = target,
                     locationPathName = path,
                     options = Has("-dev") ? BuildOptions.Development : BuildOptions.None,
+                    // DevTools (the TestBridge) compile only with GD_DEV: dev builds. Given per build, so no project setting changes.
+                    extraScriptingDefines = Has("-dev") ? new[] { "GD_DEV" } : null,
                 });
                 var s = report.summary;
                 Debug.Log($"Build {target}: {s.result}, {s.totalSize / 1048576f:0.0} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors → {path}");

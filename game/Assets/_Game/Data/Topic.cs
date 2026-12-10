@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
@@ -22,6 +23,9 @@ namespace GD.Data
 
         protected Topic(string name) { Name = name; }
 
+        /// <summary>The record type of an entry (the build keeps it, and the records it holds, under IL2CPP stripping: Editor/DataLinks).</summary>
+        public abstract Type EntryType { get; }
+
         internal abstract IReadOnlyList<IEntry> Parse(string json, JsonSerializerSettings settings);
     }
 
@@ -31,6 +35,8 @@ namespace GD.Data
     {
         public Topic(string name) : base(name) { }
 
+        public override Type EntryType => typeof(T);
+
         internal override IReadOnlyList<IEntry> Parse(string json, JsonSerializerSettings settings)
         {
             var list = JsonConvert.DeserializeObject<List<T>>(json, settings) ?? throw new JsonSerializationException("the file is empty or null, it needs a JSON array");
@@ -38,12 +44,5 @@ namespace GD.Data
             foreach (var e in list) entries.Add(e);
             return entries;
         }
-    }
-
-    /// <summary>The topics the game reads. They arrive with the first feature that needs them (ships with flight, task m1-fly);
-    /// a topic moves here from design/gdd-data.js, never copied (docs/architecture.md → Data).</summary>
-    public static class GameTopics
-    {
-        public static Topic[] All() => new Topic[0];
     }
 }

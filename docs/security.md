@@ -20,7 +20,9 @@ Security comes first, even before speed of development.
     - no certificate bypass (`certificateHandler`, `CertificateHandler` subclasses, `ServerCertificateValidationCallback`), no `BinaryFormatter` (or its unsafe kin), no token in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets.
       Each rule has a bad sample in `tools/check/security.js`.
     - The Sim's bans of `docs/architecture.md` (threads, file IO, `DateTime.Now`, unseeded random, mutable statics, reflection) are a check, not the guard: `tools/check/sim.js`.
-  - **The release web build** is scanned for secrets, the New Relic licence key, and the names of DevTools and the TestBridge, once the release build exists in its final form (task `unity-shell`).
+  - **The web build** is scanned by `tools/check/release.js` (a step of `build-web.yml`, and by hand after a local `tools/unity.js build-web`): the guard's secret patterns (the New Relic licence key among them)
+    over every file, unpacked; a release must not contain the names of DevTools and the TestBridge, and a dev build must (`--dev`: proves the scan sees them).
+    DevTools compile only with the `GD_DEV` define, which `Editor/Build.cs` gives dev builds alone; the bridge's `.jslib` functions are linked only when C# calls them.
 - A false alarm is fixed in the guard (with a line in `docs/decisions.md`), never by hiding the value.
 - GitHub's own secret scanning and push protection are on too (free for public repositories).
 - **`main` is protected by a GitHub ruleset** ("Protect main", Settings → Rules): no force push, no deleting the branch. Normal pushes are unchanged.
@@ -67,6 +69,6 @@ The game refuses passwords found in known leaks (Have I Been Pwned range check: 
 - CORS allows only the game's address and local development.
 - Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, tokens or saves.
 - **Partly there:** our own template (`game/Assets/WebGLTemplates/GD/`) has no inline script and no inline handler (a non-run JSON block holds the build's file names, `boot.js` starts Unity), but no CSP yet.
-  The CSP comes with tasks `unity-shell`, `nr-web`: a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
+  The CSP comes with task `nr-web`: a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
   (the New Relic loader is a file). Unity web needs `'wasm-unsafe-eval'` in it. This is the main shield for the token in IndexedDB, so no token is stored on web before it exists.
 - Sign-in rules stay as above. iOS apps that offer Google sign-in may need Sign in with Apple (App Store guideline 4.8): decide at M6.

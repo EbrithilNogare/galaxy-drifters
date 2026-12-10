@@ -9,8 +9,8 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 |---|---|
 | `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Core/View` (`ModelParts`, `Starfield`), `DebugMenu/` (Debug button, model viewer), `Editor/` (`Build`, `ProjectSetup`, `DebugMenuSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported; Debug menu with the model viewer) |
 | `Core/Sim`, `Data` (engine-free, NUnit 4 tests in their `Tests~/`), `tools/dotnet.js` (builds and tests them outside Unity), `tools/unity-meta.js` (`.meta` files in cloud sessions) | Exists (the core with no feature yet; `GD.Data` with no topic yet) |
-| the rest of `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
-| `DevTools/` (scenarios, TestBridge), `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
+| the shell: `Core/View` (tick driver, interpolation, camera, pointer input), `App/Sim` and `App/View` (feature lists, `GameRoot` making the Sim and the player's ship as an entity), the data bake, `DevTools/Bridge` (TestBridge: `ready`, `state`, `command`, `step`, `frames`, `log`), the PlayMode smoke test | Exists (task `unity-shell`; no feature yet, so the ship does not move: flight reads `move.to` in task `m1-fly`) |
+| `DevTools/Scenarios`, the rest of the TestBridge, `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
 | `UI/` | Planned: task `ui-kit` |
 | `Features/<F>/` | Planned: the first one, flight, in task `m1-fly` |
 | `server/` | Worker with `GET /health` only; accounts and saves are planned (M6) |
@@ -24,21 +24,24 @@ The sections below are the rules for the code that exists and for the code to co
   Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,
   project settings change only through `Editor/` methods run by `tools/unity.js` (`game/CLAUDE.md`).
-- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (a `link.xml` only where reflection needs one: today `Data/link.xml`), Input System only, splash screen off, fast Play Mode (no domain reload).
+- **Project settings** (by `Editor/` methods): URP, linear colour, WebGL 2, IL2CPP everywhere, managed stripping High (data records are kept by `Editor/DataLinks`, below), Input System only, splash screen off, fast Play Mode (no domain reload).
   **Set today:** URP, linear colour, Input System only, fast Play Mode, IL2CPP on Android (web is always IL2CPP), WebGL gzip with the decompression fallback, splash screen and Unity logo off, our WebGL template, managed stripping High, web IL2CPP code generation "OptimizeSize", web code optimization DiskSize (release) or BuildTimes (dev), only the packages we use (effects: `docs/operations.md` → Build speed and size).
-  `Data/link.xml` exists: it keeps `GD.Data` whole under stripping (Newtonsoft builds its records by reflection); not yet tried in a build, as nothing loads data there before task `unity-shell`.
+  **Records under stripping:** Newtonsoft builds data records by reflection, so the linker saw no caller of their constructors and stripped them (a release build failed: "Unable to find a constructor").
+  `Editor/DataLinks` (an `IUnityLinkerProcessor`) writes a link file at every build that keeps the record type of each topic in `App/Sim/FeatureList.Topics()` (and the probe's), and every type of ours those records hold: a feature's records need nothing of their own.
+  `App/Sim/DataProbe` loads a record topic at every start and logs it (`data_ok … probe=ok`, which `tools/play.js` requires) until the first real topic does the same (task `m1-fly`).
 - **Web:** our own WebGL template on GitHub Pages (`docs/operations.md`): `game/Assets/WebGLTemplates/GD/` (Unity only finds templates under `Assets/WebGLTemplates/`; `ProjectSetup` selects it).
   Plain loader, fullscreen button, no libraries. The `Platform/Web/` row below holds only the `.jslib` bridges. **Mobile:** Unity's own Android and iOS builds. **Server:** TypeScript on a Cloudflare Worker + D1 (below).
 
 ## Sim and View (functional core, imperative shell)
 - **Sim:** every game rule is plain C# with no Unity reference. It is built by Unity and by `dotnet`, so cloud sessions (no Unity) run it and its tests.
 - **View:** Unity code. It draws the Sim's state, plays sound and turns input into commands. If logic can live in the Sim, it lives there.
-- **Loop:** a fixed 30 Hz tick, driven by `Core/View`. The View interpolates between the last two states and reads them, never owns them.
+- **Loop:** a fixed 30 Hz tick, driven by `Core/View/TickDriver` from Unity's frame loop (at most 5 ticks a frame; the rest of a backlog is dropped). The View interpolates between the last two states (`Body.Prev`, `Body.Pos`) and reads them, never owns them.
+  Order in a frame: pointer input (queues commands for the next tick), the tick driver, then the views (LateUpdate). A frozen driver moves only by `Step` (TestBridge, tests).
 - **Commands** (input, from the View) go into the Sim; **events** (`ship.destroyed`, `cargo.sold`…) come out. Features talk through events and Core components, never directly.
 - **Determinism:** same build, seed and commands → the same run. Runtimes (dotnet x64, IL2CPP on wasm, ARM) may differ in float math,
   so comparisons between runners use events and values with tolerances, never exact floats.
 - **Banned in the Sim** ✓ (a check, `tools/check/sim.js`, not the guard): threads and tasks, file IO, `DateTime.Now`, `System.Random` and `UnityEngine.Random` (use the Sim's seeded random),
-  mutable statics, static events and static collections (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `Data/link.xml` keeps it under IL2CPP).
+  mutable statics, static events and static collections (Unity's fast Play Mode skips domain reloads), reflection. Only `GD.Data` may use reflection (Newtonsoft; `Editor/DataLinks` keeps the records under IL2CPP).
   `Core/Sim` uses Newtonsoft only for the save, and only its JSON tree (`JObject`, in `Save.cs`), which needs no reflection.
 - **Short-lived things are not entities:** shots, effects and particles live in their own system's pooled arrays. Entity numbers are never reused and every store and loop runs to `NextId`
   (at most `World.MaxIds`), so an entity per shot would grow them without end. Entities are ships, rocks, stations, loot: things that last.
@@ -46,14 +49,14 @@ The sections below are the rules for the code that exists and for the code to co
 ## Folders under `game/Assets/_Game/` (everything of ours; other folders in `Assets` are generated or third party)
 | Folder | Holds | Engine |
 |---|---|---|
-| `Core/Sim/` | `Simulation` (the 30 Hz tick, systems in order, `Command`s in, `Event`s out, `Hash()` of the state), `World` (entities as numbers, one `Store<T>` per component, Core's `Body`: position, previous position, velocity), `Motion`, `Rng` (PCG32), `Save` and `SaveUpgrades` (JSON tree, no reflection) | none |
-| `Core/View/` | Tick driver, interpolation, camera, input → commands, model lookup. Today: `ModelParts` (fills a ship's `part:<name>#n` nodes from `parts.glb`, used by `GameRoot` and the viewer) and `Starfield` (the star background: one mesh from a seed, `Resources/Starfield.shader`, no per-frame work; `Starfield.Create()`; the game scene will use it too) | Unity |
+| `Core/Sim/` | `Simulation` (the 30 Hz tick, systems in order, `Command`s in, `Event`s out, `Hash()` of the state), `World` (entities as numbers, one `Store<T>` per component, Core's `Body`: position, previous position, velocity; made with `Body.At`, so a new one does not slide in from the origin), `Motion`, `Rng` (PCG32), `Save` and `SaveUpgrades` (JSON tree, no reflection) | none |
+| `Core/View/` | `TickDriver` (the clock, `Alpha` between ticks), `BodyViews` (an entity's object follows its body), `GameCamera` (fov 40, 68 cells up, 30 back: about 24°; `ToPlane` turns a screen point into Sim units) and `SimSpace` (Sim x, y → Unity x, z), `PointerInput` (point to move → `move.to` commands; a press that starts on the GUI is the GUI's), `ViewContext` (what a feature's View gets), `ModelParts` (fills a ship's `part:<name>#n` nodes from `parts.glb`, used by `GameRoot` and the viewer) and `Starfield` (the star background: one mesh from a seed, `Resources/Starfield.shader`, no per-frame work; `Starfield.Create()`; behind the game camera and the viewer) | Unity |
 | `DebugMenu/` | The Debug item of the menu row and its panel (a list of tools: the model viewer today, a console later); the viewer scene `ModelViewer.unity` and `ModelCatalog.asset` (every `.glb` under `Art/Models`, written by `Editor/DebugMenuSetup`, which `ProjectSetup` runs; an editmode test fails when it is out of date). In every build, until the store release (`docs/decisions.md` 2026-12-10) | Unity |
-| `Data/` | `GD.Data`: `Topic<T>` (a `data/<name>.json` file as C# records), `DataSet.Load` / `Check` (types, ids, links), `GameTopics` (the topics the game reads: none yet) | none |
+| `Data/` | `GD.Data`: `Topic<T>` (a `data/<name>.json` file as C# records), `DataSet.Load` / `Check` (types, ids, links), `Bundle` (all topics in one text: the baked form), `Topic.EntryType` (the record type; the topics the game reads are listed by `App/Sim/FeatureList.Topics()`: none yet) | none |
 | `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
-| `App/Sim/`, `App/View/` | `FeatureList.cs` (features that are on), `Boot.unity`, `GameRoot` (composition root), platform services (storage, http, log sinks) | Sim none |
-| `DevTools/` | `Scenarios/` interpreter (none) · `Bridge/` TestBridge and debug overlay, **dev builds only** | mixed |
+| `App/Sim/`, `App/View/` | `FeatureList.cs` in each (features that are on: data topics and systems in tick order · View starts), `NewGame` (the Sim and the player's ship), `DataProbe`; `Boot.unity`, `GameRoot` (composition root), `GameData` (loads the bake), later platform services (storage, http, log sinks); `App/Tests` the PlayMode smoke test | Sim none |
+| `DevTools/` | `Scenarios/` interpreter (none yet) · `Bridge/` TestBridge (`TestBridge.cs` + `.jslib`: `window.gd`), later a debug overlay; **dev builds only** (asmdef constraint `GD_DEV \|\| UNITY_EDITOR`) | mixed |
 | `Platform/Web/` | `.jslib` bridges (the WebGL template is `Assets/WebGLTemplates/GD/`) | web |
 | `Art/`, `Editor/` | `Models` (`.glb` made by the Blender kit), `Shaders`, `Fonts`, `Textures` · build entry points, data bake, import settings, setup methods | Unity |
 
@@ -64,16 +67,16 @@ Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves t
   An engine-free asmdef may use only other engine-free ones; its precompiled references (`Newtonsoft.Json.dll`, with `overrideReferences`) map to their NuGet twins.
 - `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
 - **A feature never uses another feature** (asmdef references, and `GD.Features.<Other>` in code).
-- `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]` and compiles only with the `GD_DEV` define.
+- `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]`; in a player it compiles only with the `GD_DEV` define (asmdef constraint `GD_DEV || UNITY_EDITOR`: the editor compiles it too, for its tests and Play mode).
 
 ## Features: plugins that can be removed
-A mechanic is one folder `Features/<Name>/`. Delete it and its two lines in `App/Sim/FeatureList.cs` and `App/View/FeatureList.cs`, and the mechanic is gone and the core still runs.
+A mechanic is one folder `Features/<Name>/`. Delete it and its lines in `App/Sim/FeatureList.cs` (topics, systems) and `App/View/FeatureList.cs`, and the mechanic is gone and the core still runs.
 Every feature is in both lists, in `design/gdd-data.js` → `tech.features` (with its deps), and has tests ✓.
 
 ## Data
 - `data/*.json`, one file per topic, is the only source of numbers and lists. A topic moves out of `design/gdd-data.js` when the game first needs it, never copied (✓).
 - **One parse path:** `GD.Data` loads a map of topic → JSON text and validates it (types, ids, links; today's data checks move here and run in `dotnet test`).
-  The dotnet runner fills the map from `data/`. Unity fills it from `Generated/Resources/gd-data.json`, which an Editor bake writes (git-ignored) on editor load, before Play and before every build.
+  The dotnet runner fills the map from `data/`. Unity fills it from `Generated/Resources/gd-data.json`, which the Editor bake (`Editor/DataBake`) writes (git-ignored) on editor load, before Play and before every build; data problems stop a build.
 - Project data (sections, open questions, decided, roadmap, tech, UI mock-ups) stays in `design/gdd-data.js`: only the design pages read it.
 - The design pages keep loading `design/gdd-data.js`, which merges a generated file (`data.gen`, written from `data/` by a tool; the check fails when it is out of date). Node tools and the Blender kit read `data/` directly.
 - **Remote balance config** (task `remote-config`, M4): the Worker serves the numbers of `data/`; the game fetches them at start (2 s timeout, keeps the last good copy)
@@ -87,7 +90,7 @@ The viewer turns the model, never the sun: the camera and the one directional li
 
 ## DevTools and TestBridge (dev builds only)
 DevTools holds the scenario interpreter and the TestBridge, a JavaScript object the real web build exposes so the AI can drive it (API: `docs/testing.md`).
-Release builds never contain it: it needs `GD_DEV`, and the release build is scanned for its names (`docs/security.md`).
+Release builds never contain it: in a player it needs `GD_DEV` (given to `-dev` builds by `Editor/Build.cs`), and every web build is scanned for its names (`docs/security.md`). Nothing refers to it: it starts itself before the first scene.
 
 ## How to add things
 | New… | Do this |

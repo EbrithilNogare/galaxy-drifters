@@ -1,0 +1,9 @@
+{
+    "name": "GD.App.Tests",
+    "rootNamespace": "GD.App.Tests",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

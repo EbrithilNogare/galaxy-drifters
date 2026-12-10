@@ -1,5 +1,5 @@
 # Purpose: on every push that touches the game or its data, GitHub imports and compiles the Unity project and runs
-# Unity's tests with GameCI (no build, about 10-15 min), then fails if Unity rewrote a tracked file (docs/decisions.md, 2026-12-09).
+# Unity's tests with GameCI (editmode and playmode; no build, about 10-15 min), then fails if Unity rewrote a tracked file (docs/decisions.md, 2026-12-09).
 # A red run is fixed first by the next PC session.
 name: Unity check
 on:
@@ -34,7 +34,7 @@ jobs:
           projectPath: game
           # the base image: the default linux-il2cpp one makes Unity add Linux toolchain packages to the manifest
           customImage: unityci/editor:ubuntu-6000.7.0f1-base-4
-          testMode: editmode
+          testMode: all # editmode (Editor/Tests) and playmode (App/Tests: the Boot smoke test)
           artifactsPath: out/test-results
       - name: Unity changed nothing
         run: |

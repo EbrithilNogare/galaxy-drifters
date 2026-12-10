@@ -50,7 +50,7 @@ namespace GD.Data
             var names = new HashSet<string>();
             foreach (var t in known) names.Add(t.Name);
             foreach (var name in files.Keys)
-                if (!names.Contains(name)) problems.Add($"{name}.json: no topic of that name (add it to GameTopics, or delete the file)");
+                if (!names.Contains(name)) problems.Add($"{name}.json: no topic of that name (add it to its feature's Topics(), listed in App/Sim/FeatureList.cs, or delete the file)");
 
             var topics = new Dictionary<string, IReadOnlyList<IEntry>>();
             foreach (var topic in known)

@@ -1,4 +1,4 @@
-# Purpose: the web build, started by hand. Release → GitHub Pages; dev (with DevTools later) → an artifact only, never on Pages.
+# Purpose: the web build, started by hand. Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
 # The summary lists every file's size. Compression: gzip with Unity's decompression fallback (Build.cs; Pages sends no Content-Encoding).
 name: Build web
 on:
@@ -58,6 +58,8 @@ jobs:
             find "$dir" -type f -printf '%s %P\n' | sort -rn | awk '{ printf "| %s | %.0f |\n", $2, $1 / 1024 }'
             echo "| **total** | **$(du -sk "$dir" | cut -f1)** |"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: No secrets; DevTools only in dev builds (docs/security.md)
+        run: node tools/check/release.js out/build/WebGL/WebGL ${{ inputs.dev && '--dev' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web${{ inputs.dev && '-dev' || '' }}-${{ steps.v.outputs.version }}

@@ -1,0 +1,7 @@
+{
+    "name": "GD.DevTools.Bridge",
+    "rootNamespace": "GD.DevTools.Bridge",
+    "references": ["GD.Core.Sim", "GD.Core.View"],
+    "autoReferenced": false,
+    "defineConstraints": ["GD_DEV || UNITY_EDITOR"]
+}

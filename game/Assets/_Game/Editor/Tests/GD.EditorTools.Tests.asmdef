@@ -1,7 +1,7 @@
 {
     "name": "GD.EditorTools.Tests",
     "rootNamespace": "GD.EditorTools.Tests",
-    "references": ["GD.EditorTools", "GD.App.View", "GD.Core.View", "GD.DebugMenu", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GD.EditorTools", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.DebugMenu", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

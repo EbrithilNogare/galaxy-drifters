@@ -1,0 +1,64 @@
+using GD.Core.Sim;
+using UnityEngine;
+
+namespace GD.Core.View
+{
+    /// <summary>Steps the Sim at its fixed 30 Hz from Unity's frame loop and says how far the frame is between the last two
+    /// ticks (<see cref="Alpha"/>), so views draw between <see cref="Body.Prev"/> and <see cref="Body.Pos"/>.
+    /// Runs after the input (which queues commands for the next tick) and before the views (LateUpdate).
+    /// <see cref="Freeze"/> stops the clock: then only <see cref="Step"/> moves the Sim (the TestBridge, tests).</summary>
+    [DefaultExecutionOrder(-50)]
+    public sealed class TickDriver : MonoBehaviour
+    {
+        /// <summary>A slow frame catches up at most this many ticks; the rest of the backlog is dropped (the game slows down
+        /// rather than freezing in a spiral of ever longer frames).</summary>
+        public const int MaxTicksPerFrame = 5;
+
+        float carry;
+
+        public Simulation Sim { get; private set; }
+        /// <summary>0 = draw the previous tick's state, 1 = the last tick's.</summary>
+        public float Alpha { get; private set; } = 1f;
+        public bool Frozen { get; private set; }
+
+        public void Run(Simulation sim)
+        {
+            Sim = sim;
+            carry = 0f;
+            Alpha = 1f;
+        }
+
+        /// <summary>Stops the clock for good: time moves only by <see cref="Step"/>, and views draw the last tick.</summary>
+        public void Freeze()
+        {
+            Frozen = true;
+            Alpha = 1f;
+        }
+
+        public void Step(int ticks)
+        {
+            Sim.Step(ticks);
+            Alpha = 1f;
+        }
+
+        void Update() => Advance(Time.deltaTime);
+
+        /// <summary>Lets <paramref name="seconds"/> of time pass: runs the ticks that are due (at most <see cref="MaxTicksPerFrame"/>),
+        /// keeps the rest for the next frame and sets <see cref="Alpha"/>. Returns the ticks run (none while frozen).</summary>
+        public int Advance(float seconds)
+        {
+            if (Sim == null || Frozen) return 0;
+            carry += seconds;
+            var ticks = 0;
+            while (carry >= Simulation.Dt && ticks < MaxTicksPerFrame)
+            {
+                Sim.Step();
+                carry -= Simulation.Dt;
+                ticks++;
+            }
+            if (carry >= Simulation.Dt) carry %= Simulation.Dt;
+            Alpha = Mathf.Clamp(carry / Simulation.Dt, 0f, 0.9999f);
+            return ticks;
+        }
+    }
+}

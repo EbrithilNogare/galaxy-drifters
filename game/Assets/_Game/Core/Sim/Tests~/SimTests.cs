@@ -114,6 +114,15 @@ namespace GD.Core.Sim.Tests
         }
 
         [Test]
+        public void ABodyMadeAtAPointWasThereTheTickBefore()
+        {
+            var b = Body.At(new Vec2(40f, -7f), new Vec2(1f, 0f));
+            Assert.That(b.Prev, Is.EqualTo(b.Pos), "the View draws it there from the first frame, not sliding in from the origin");
+            Assert.That(b.Pos, Is.EqualTo(new Vec2(40f, -7f)));
+            Assert.That(b.Vel, Is.EqualTo(new Vec2(1f, 0f)));
+        }
+
+        [Test]
         public void DestroyedEntitiesLeaveEveryStoreAndTheirNumberIsNotReused()
         {
             var sim = new Simulation(1);

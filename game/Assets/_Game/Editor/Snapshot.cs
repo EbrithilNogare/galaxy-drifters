@@ -13,8 +13,9 @@ namespace GD.EditorTools
     {
         public static void Boot()
         {
+            DataBake.Run(); // Show() loads the baked data; in batch mode the bake on editor load may not have run yet
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
-            var cam = Object.FindAnyObjectByType<GameRoot>().Show();
+            var cam =Object.FindAnyObjectByType<GameRoot>().Show();
             var rt = new RenderTexture(1280, 720, 24);
             cam.targetTexture = rt;
             cam.aspect = 1280f / 720f;
