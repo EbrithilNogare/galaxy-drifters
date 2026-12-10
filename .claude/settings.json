@@ -17,6 +17,14 @@
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/unity-meta.js\" hook" }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-guard.js\" poll" }
+        ]
+      }
     ]
   }
 }

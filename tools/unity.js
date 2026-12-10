@@ -56,4 +56,5 @@ function main() {
   console.log(`Unity ${cmd}: exit ${run.status} after ${Math.round((Date.now() - started) / 1000)} s (log: ${path.relative(root, log)})`);
   process.exitCode = run.status ?? 1;
 }
-main();
+if (require.main === module) main();
+module.exports = { editor };

@@ -37,7 +37,7 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |
 | `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server; `/config` from `data/` is added with task `remote-config` |
 
-A release run (`build-web` without `dev`) publishes to Pages: **the user starts it**. The AI may start dev runs (`gh workflow run build-web.yml -f dev=true`) and read their summaries.
+A release run (`build-web` without `dev`) publishes to Pages: **the user starts it**. The AI may start dev runs (`node tools/ci.js start build-web.yml -f dev=true`) and read their summaries. Waiting for runs goes through `tools/ci.js` only: the GitHub API allows 5,000 calls an hour for all sessions and agents together, and a polling loop used it all up (2026-12-10).
 **GameCI:** `game-ci/unity-test-runner` and `unity-builder`, pinned by hash. Image pins: `docs/dependencies.md`. `game/Library` is cached (`actions/cache`, one entry per run, restored from the newest one: see "Build speed and size").
 The Unity image is big and the machine has about 14 GB free, so the first step frees disk space.
 **Licence:** the free Personal licence is the secrets `UNITY_LICENSE` (the contents of the PC's `Unity_lic.ulf` after Hub activation), `UNITY_EMAIL`, `UNITY_PASSWORD`; only the Unity workflows read them (`docs/security.md`).

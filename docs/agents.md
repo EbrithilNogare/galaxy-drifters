@@ -1,6 +1,6 @@
 # The AI team
 
-One **orchestrator** runs a loop over the board; **builders** do the work; a **guard** and a **reviewer** check it. Each agent has its own memory; all share the project's knowledge (CLAUDE.md → Where knowledge lives).
+One **orchestrator** runs a loop over the board; **builders** do the work; the **gate** (`tools/gate.js`, every machine check) and a **reviewer** check it. Each agent has its own memory; all share the project's knowledge (CLAUDE.md → Where knowledge lives).
 
 ## How to use it
 1. Open a Code session in this folder on the PC (Unity and Blender run only there). Pick **Opus** and effort **High**.
@@ -14,12 +14,11 @@ One **orchestrator** runs a loop over the board; **builders** do the work; a **g
 | orchestrator | `.claude/skills/work/SKILL.md` | picks tasks, asks you, briefs, verifies the evidence, commits, learns | builds big things itself |
 | coder | `.claude/agents/coder.md` | Unity C#, tools, workflows, server | commits, touches git, reads secrets |
 | modeler | `.claude/agents/modeler.md` | Blender models by code, check sheets, exports | commits, hand-made art |
-| guard | `.claude/agents/guard.md` | runs every check, holds the change to the brief and the rules | changes files |
 | reviewer | `.claude/agents/reviewer.md` | asks if it can be done better, names variants, judges pictures | changes files |
 Each agent file names its default model; the orchestrator picks model and effort per task (table in the `work` skill); a builder that fails twice gets a stronger model, then you are asked.
 
 ## The loop
-Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **guard** → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `check` → learn → next.
+Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **gate** → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `check` → learn → next.
 
 ## Memory, skills, knowledge
 - **Memory**: `.claude/agent-memory/<agent>/MEMORY.md`, loaded into that agent at start (first 200 lines). Lessons about *how to work*, never project facts. The orchestrator's file also holds the run log.
@@ -27,9 +26,9 @@ Board → think (what else it touches, risks) → ask you if a choice is open �
 - **Knowledge**: the docs, each fact in one home (CLAUDE.md table). Agents get file paths in their brief, not copies.
 
 ## Guardrails
-- Hooks (`tools/agent-guard.js`, on Bash and PowerShell): agents only read git and GitHub runs, never deploy, never read `.env` / `.dev.vars`; the guard and the reviewer edit only their own memory, and the orchestrator checks they changed nothing else. The hooks stop accidents, not an attacker; `tools/check.js` tests them against every way around them found so far.
+- Hooks (`tools/agent-guard.js`, on Bash and PowerShell): agents only read git and GitHub runs, never deploy, never read `.env` / `.dev.vars`; the reviewer edits only its own memory, and the orchestrator checks it changed nothing else; only the orchestrator starts GitHub runs (`tools/ci.js start`). Every session, the orchestrator too, has a hook against loops around `gh` (they used up the shared API limit once): `tools/ci.js` waits instead. The hooks stop accidents, not an attacker; `tools/check.js` tests them against every way around them found so far.
 - `.claude/settings.json` denies reading secret files and force pushes for every session; GitHub's ruleset on `main` refuses force pushes and deletion anyway (`docs/security.md`).
-- The guard flags any change that loosens a check, hook, workflow or permission: only you can say yes to that.
+- The gate lists every change to a check, hook, workflow or permission file; the orchestrator reads it, and only you can say yes to loosening one.
 - Machine checks stay the last word: `node tools/check.js` and the security guard before every commit, GitHub's checks after every push.
 - Stop rules, parking unfinished work and the unattended loop: the `work` skill.
 

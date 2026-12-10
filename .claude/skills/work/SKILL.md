@@ -1,6 +1,6 @@
 ---
 name: work
-description: The orchestrator loop of the AI team - read the board, pick the next task, brief builder agents (coder, modeler), run the guard and the reviewer, verify the evidence, commit, learn. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a task is added, changed or finished.
+description: The orchestrator loop of the AI team - read the board, pick the next task, brief builder agents (coder, modeler), run the gate and the reviewer, verify the evidence, commit, learn. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a task is added, changed or finished.
 ---
 
 # Work: the orchestrator loop
@@ -19,10 +19,10 @@ Status: `idea` → `ready` → `doing` → `check` (the user tries it) → `done
 2. **Think before deciding.** What else does it touch (data, docs, other features, web / Android / iOS, saves, server, CI)? Risks, benefits, can it be undone? A choice not in `docs/decisions.md` → ask the user 2–4 sharp questions with a recommended answer; say it when a wish costs too much, hurts the balance or contradicts a decision. User away → write the question on the card, take another task. A task stuck after the 2 rounds of step 6 with the user away: park it (step 0) and take another.
 3. **Brief** (template below). A small change (a few edits, no Unity or Blender run): do it yourself and go to 5.
 4. **Build**: send the builder with the model and effort from the table. One builder at a time (Parallel below).
-5. **Guard**: send `guard` with the brief. After the guard and the reviewer, `git status --porcelain` must be what it was, apart from their `MEMORY.md` (they must not change files). `FAIL` → back to the builder (SendMessage to the same agent keeps its context). `USER` → ask the user before going on.
-6. **Review**: send `reviewer` (fresh) with the brief and the builder's evidence. `FIX` → builder fixes the must-fix items, then guard again. At most 2 rounds, then one row up in the table, then stop and ask the user. Better variants: cheap and clearly better → do now; else an idea card. User questions → collect them.
+5. **Gate** (a script, not an agent): `node tools/gate.js --may "<the brief's May change, comma-separated globs>" --before <snapshot>` (take the snapshot before step 4: `node tools/gate.js --snapshot <scratchpad>/before.json`). It runs check.js, the security guard, Unity compile + test when `game/` changed, balance when numbers changed, and fails on files outside the brief. `FAIL` (exit 1) → back to the builder (SendMessage to the same agent keeps its context). `LOOK` (exit 3) → read the diff of the protected files it lists; a removed, loosened or skipped check → ask the user before going on. After the reviewer, `git status --porcelain` must be what it was, apart from its `MEMORY.md`.
+6. **Review**: send `reviewer` (fresh) with the brief and the builder's evidence. `FIX` → builder fixes the must-fix items, then the gate again. At most 2 rounds, then one row up in the table, then stop and ask the user. Better variants: cheap and clearly better → do now; else an idea card. User questions → collect them.
 7. **Verify yourself**: open the pictures, read the test numbers and logs. An agent's report is not proof. Visible change → you looked at a picture of it.
-8. **Ship**: stage only the task's files (`git add <paths>`, never `git add -A`: the user or another session may be changing other files; leave those and mention them), commit to `main` (what and why, the attribution lines), push. Wait for the checks it starts with `gh run watch` in the background (`run_in_background`; the Unity check takes 10–15 min, longer than a foreground command may run); in a `/loop`, leave it to the next firing's step 0. Red → fix now.
+8. **Ship**: stage only the task's files (`git add <paths>`, never `git add -A`: the user or another session may be changing other files; leave those and mention them), commit to `main` (what and why, the attribution lines), push. Wait for the checks it starts with `node tools/ci.js wait check.yml unity-check.yml` in the background (`run_in_background`; the Unity check takes 10–15 min); start a workflow with `node tools/ci.js start <file> -f …`. Never poll `gh` in a loop of your own: the API limit (5,000 calls an hour) is shared by every session and agent; ci.js sleeps to the reset when it runs low. In a `/loop`, leave it to the next firing's step 0. Red → fix now.
 9. **Board**: task → `check` only when its checks are green, with one line in `note` on how to try it. New ideas → `idea` cards, never extra work now.
 10. **Learn** (below), and commit what Learn changed on its own (`Process: …`), so none of our changes are left for the next task.
 11. **Next**: go on while a ready task exists that needs no answer from the user. Else stop and answer in the CLAUDE.md format.
@@ -38,7 +38,6 @@ The user may leave the loop running until the plan's limits run out. Each firing
 | New core system, architecture, a hard bug, speed, after 2 failed rounds | coder | opus | high |
 | A model by the recipe, parts, exports | modeler | sonnet | high |
 | A new model family or a new look | modeler | opus | high |
-| Every change | guard | sonnet | low |
 | Review of small, low-risk work | reviewer | sonnet | high |
 | Review of core code, anything visible, anything risky | reviewer | opus | high |
 Design, story and balance text: do it yourself with the user; agents build what was decided.

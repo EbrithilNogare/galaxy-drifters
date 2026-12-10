@@ -2,7 +2,8 @@
    exit code 2 blocks the call and tells the agent why. Any error also blocks (fail closed).
    It stops accidents, not an attacker. Rules and why: docs/agents.md → Guardrails. Cases: tools/check.js → AI team.
    node tools/agent-guard.js shell           Bash / PowerShell: git and gh only to read, no deploys, no secret files
-   node tools/agent-guard.js memory <agent>  Edit / Write: only inside .claude/agent-memory/<agent>/ (guard, reviewer) */
+   node tools/agent-guard.js poll            Bash / PowerShell, every session: no polling loop around gh
+   node tools/agent-guard.js memory <agent>  Edit / Write: only inside .claude/agent-memory/<agent>/ (reviewer) */
 const path = require('node:path');
 const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'ls-tree', 'rev-parse', 'rev-list', 'grep', 'describe', 'shortlog', 'cat-file', 'check-ignore', 'merge-base', '--version']);
 const GIT_OPTION_WITH_VALUE = /^(-c|-C|--git-dir|--work-tree|--namespace|--exec-path|--config-env)$/;
@@ -25,12 +26,22 @@ function shell(cmd) {
   }
   for (const word of w) if (SECRET.test(word) && !/example$/i.test(word)) return `agents never read secret files (${word}); see docs/security.md.`;
   if (RECURSIVE_GREP.test(cmd)) return 'a recursive grep in the shell can print secret files: use the Grep tool, it skips ignored files.';
+  for (let i = 1; i < w.length - 1; i++)
+    if (/^node(\.exe)?$/i.test(w[i - 1].split(/[\\/]/).pop()) && w[i].split(/[\\/]/).pop() === 'ci.js' && w[i + 1] === 'start') return 'tools/ci.js start runs a workflow: only the orchestrator starts runs (agents may use ci.js wait).';
+  return poll(cmd);
   return null;
+}
+
+/* Every session (settings.json → poll): no loop of our own around gh. The API allows 5,000 calls an hour for all
+   sessions and agents together; a loop without a pause used it all up (2026-12-10). tools/ci.js waits cheaply. */
+function poll(cmd) {
+  return /\b(until|while)\b/.test(cmd) && /\bgh(\.exe)?\s+(run|api|workflow|pr)\b/.test(cmd) ? 'a loop around gh burns the shared GitHub API limit: wait with `node tools/ci.js wait <workflow>` (run_in_background) instead.' : null;
 }
 
 function verdict(call, mode, agent) {
   const t = call.tool_input || {};
   if (mode === 'shell') return shell(String(t.command || ''));
+  if (mode === 'poll') return poll(String(t.command || ''));
   if (mode === 'memory') {
     const norm = p => { const r = path.resolve(p); return process.platform === 'win32' ? r.toLowerCase() : r; };
     const file = norm(String(t.file_path || t.notebook_path || '')), mine = norm(path.join(__dirname, '..', '.claude/agent-memory', agent || '?')) + path.sep;

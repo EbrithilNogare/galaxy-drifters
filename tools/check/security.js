@@ -24,9 +24,19 @@ module.exports = () => {
     'git pull': 1, 'git add -A': 1, 'git rm x': 1, 'git config core.hooksPath ""': 1, 'git stash': 1, 'git reset --hard': 1,
     'gh api -X PUT repos/x/contents/y': 1, 'gh workflow run deploy-server.yml': 1, 'gh auth token': 1, 'npx wrangler deploy': 1, 'wrangler d1 execute db --remote --command x': 1,
     'cat .env': 1, 'cat ./.env*': 1, 'Get-Content server/.dev.vars': 1, 'grep -r TOKEN .': 1, 'grep -rn x .': 1,
+    'node tools/ci.js start build-web.yml -f dev=false': 1, 'node tools/ci.js wait check.yml': 0, 'node "tools/ci.js" "start" x.yml': 1, "node 'tools/ci.js' start x.yml": 1,
+    'node.exe tools\\ci.js start x.yml': 1, 'git grep "ci.js start" docs': 0, 'until [ -n "$id" ]; do id=$(gh run list); done': 1, 'while ($true) { gh run view 1 }': 1,
   };
   for (const [cmd, blocked] of Object.entries(SHELL_CASES))
     if (!!verdict({ tool_input: { command: cmd } }, 'shell') !== !!blocked) bad.push(`tools/agent-guard.js: "${cmd}" should be ${blocked ? 'blocked' : 'allowed'}`);
+  for (const [cmd, blocked] of Object.entries({ 'until [ -n "$id" ]; do id=$(gh run list); done': 1, 'gh run watch 1 --interval 60': 0, 'node tools/ci.js start build-web.yml': 0, 'git push': 0 }))
+    if (!!verdict({ tool_input: { command: cmd } }, 'poll') !== !!blocked) bad.push(`tools/agent-guard.js poll: "${cmd}" should be ${blocked ? 'blocked' : 'allowed'}`);
+  if (!/agent-guard\.js\\?" poll/.test(read(path.join(root, '.claude/settings.json')))) bad.push('.claude/settings.json lost its poll hook (PreToolUse Bash|PowerShell → tools/agent-guard.js poll)');
+  const { glob, parseStatus } = require('../gate.js');
+  const GLOBS = [['game/**/x.cs', 'game/x.cs', 1], ['game/**/x.cs', 'game/a/b/x.cs', 1], ['game/**/x.cs', 'game/ax.cs', 0], ['tools/*.js', 'tools/check/a.js', 0],
+    ['tools/*.js', 'tools/gate.js', 1], ['docs/', 'docs/design/12-save.md', 1], ['a.md', 'aXmd', 0], ['tests/saves/**', 'tests/saves/v2.json', 1]];
+  for (const [g, f, hit] of GLOBS) if (glob(g).test(f) !== !!hit) bad.push(`tools/gate.js glob "${g}" should ${hit ? '' : 'not '}match ${f}`);
+  if (parseStatus(' M a b.md\0R  new name.cs\0old.cs\0?? x/y.js\0').join('|') !== 'a b.md|new name.cs|x/y.js') bad.push('tools/gate.js parseStatus reads git status -z wrong');
   const crash = spawnSync(process.execPath, [path.join(root, 'tools/agent-guard.js'), 'shell'], { input: 'not json', encoding: 'utf8' });
   if (crash.status !== 2) bad.push('tools/agent-guard.js must block (exit 2) when its input is broken');
   

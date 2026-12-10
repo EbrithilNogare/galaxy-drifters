@@ -8,10 +8,10 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 
 ## Every session
 
-The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, modeler, guard, reviewer) skip this section and "Answering the user": they do their brief and report.
+The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, modeler, reviewer) skip this section and "Answering the user": they do their brief and report.
 1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), sends the agents and says when to stop.
 2. Read only the files the task needs (table below).
-3. One task at a time; `/loop continue` may run many. Before saying "done": `node tools/check.js` passes, guard and reviewer passed, and `docs/quality.md` is met.
+3. One task at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` and the reviewer passed, and `docs/quality.md` is met.
 4. Commit and push straight to `main`, no feature branches or pull requests, and never Git LFS (plain git only). Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
@@ -73,6 +73,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
+| `tools/gate.js`, `tools/ci.js` | Every machine check on a change before review (the `work` skill's gate); waits for GitHub runs without burning the API limit |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `tools/unity.js`, `tools/play.js`, `tools/unity-meta.js`, `tools/cloud-setup.sh` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`); writes missing `.meta` files, `npm run fix`; what a cloud session installs |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`; rules for working in it: `game/CLAUDE.md`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
