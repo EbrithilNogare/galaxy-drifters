@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - main # Change this if your default branch has a different name
+    paths:
+      - 'game/**'
   workflow_dispatch:
     inputs:
       dev:
