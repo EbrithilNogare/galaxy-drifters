@@ -1,14 +1,15 @@
 # Galaxy Drifters - 3D low poly art prototype: builds every model and exports them.
-# Run:  blender -b --factory-startup -P blender/build_models.py -- models
-# Writes <out>/models.glb and <out>/models.blend. Then: node blender/pack.js
+# Run:  blender -b --factory-startup -P blender/build_models.py -- models   (from the art test's folder)
+# Writes <out>/models.glb and <out>/models.blend. Then: node blender/pack.js. The kit (kit.py, ships.py) is in art/.
 #
 # kit.py      materials + mesh builder (flat colours only, no textures)
 # ships.py    the 11 ship classes and their floors (inside views)
 # props.py    modules, turrets, bolts, station, rocks, ore, wreck, the Hush, planets
-# preview.py  renders one model to check it while modelling
+# (preview.py in art/ renders one model to check it while modelling)
 import sys, os
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'art'))   # the kit (kit.py, ships.py) lives in art/
 import kit, ships, props
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'models'

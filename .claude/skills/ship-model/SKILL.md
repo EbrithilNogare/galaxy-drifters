@@ -6,7 +6,7 @@ description: Build, change or check a 3D ship model by the ship model recipe (Bl
 # Build a ship model
 
 The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
-Code: `prototype/3d low poly art prototype/blender/` (run everything from there). Done so far: the Max Fighter (`maxf`), the Nano (`nano`).
+Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`).
 
 ## Files
 | File | What |
@@ -16,7 +16,7 @@ Code: `prototype/3d low poly art prototype/blender/` (run everything from there)
 | `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, the checks |
 | `fleet.py` | One block per ship: `<id>_hull`, `<id>_detail`, `<id>_floor`, `<id>_people`, listed in `DESIGNS` |
 | `check.py` + `sheet.py` | The check pictures and the sheet for the user |
-| `export.py` | `models/ships/<id>.glb` (own geometry, anchors, `part:` placements), the other models (`11-models.md`) and `models/parts.glb` (every part once) |
+| `export.py` | `Ships/<id>.glb` (own geometry, anchors, `part:` placements), the other models (`11-models.md`) and `parts.glb` (every part once), straight into `game/Assets/_Game/Art/Models/` |
 | `preview.py` | One quick render of one model |
 Never read `ships.py` or `props.py` (the old models) whole.
 
@@ -32,7 +32,7 @@ A new piece goes into `shipkit.py` as a `@part` / `@part_norot` method or a bank
 1. `node plan.js <id>`: read the plan (body, pods, fins, struts, grid, engine slots).
 2. In `fleet.py`, copy the Max Fighter block and change the heights, shape and rooms; keep the plan's outline.
 3. Check: `blender -b --factory-startup -P check.py -- <id> <dir> all` → every line must say OK (`PLAN`, `FIT`, `SWING`, `LAB`), triangles within `art.budget` (drawn), then `python3 sheet.py <dir> <out.png> outside|inside "<title>"`; look at it, then show it to the user (`design/renders/variants/<id>-*.png`).
-4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../models`.
+4. Export everything (parts.glb must hold every part): `blender -b --factory-startup -P export.py -- ../game/Assets/_Game/Art/Models`; a new `.glb` gets its `.meta` from `node tools/unity.js compile` (Unity closed). `export all` restamps every `.glb` (2 bytes of Blender version): restore the unrelated ones from git.
 5. `node tools/check.js` from the repo root, commit, push.
 
 ## Where things stand

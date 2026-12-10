@@ -30,8 +30,8 @@ const SECRET = [
 ];
 const PLACEHOLDER = /example|placeholder|your[_-]|xxx|<[^>]*>|\$\{|process\.env|env\.|changeme|dummy|test[_-]?only|\*{3}/i;
 
-/* Unsafe shortcuts in app code (frontend/, server/, shared/, src/). A real exception needs `guard:allow <reason>` on the same line. */
-const APP = /^(frontend|server|shared|src)\/.*\.(ts|tsx|js|mjs|cjs|html)$/;
+/* Unsafe shortcuts in app code (server/). A real exception needs `guard:allow <reason>` on the same line. */
+const APP = /^server\/.*\.(ts|tsx|js|mjs|cjs|html)$/;
 const TOKEN_RULE = 'keeps a secret where any script can read it; only session.ts may store the token';
 const UNSAFE = [
   [/\beval\s*\(|\bnew\s+Function\s*\(/, 'runs text as code'],
@@ -40,7 +40,7 @@ const UNSAFE = [
   [/Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]\*['"]/, 'lets every website call the server'],
   [/rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED/, 'turns off HTTPS checks'],
   [/console\.\w+\([^)]*\b(password|passwd|token|secret|cookie|authorization|session)\b/i, 'may print a secret into the logs'],
-  [/\bMath\.random\s*\(/, 'not random enough for tokens and breaks replays; use core/random or crypto.getRandomValues'],
+  [/\bMath\.random\s*\(/, 'not random enough for tokens and breaks replays; use crypto.getRandomValues'],
   [/\blocalStorage\.\w+\([^)]*\b(token|session|password)\b/i, TOKEN_RULE],
   [/\bdebugger\s*;/, 'left-over debugger stop'],
 ];
@@ -70,7 +70,10 @@ if (mode === '--history') {
 } else {
   const staged = mode === '--staged';
   const list = staged ? git('diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR') : git('ls-files', '-z');
-  for (const f of list.toString('utf8').split('\0').filter(Boolean)) check(f, staged ? git('show', ':' + f) : require('node:fs').readFileSync(path.join(root, f)));
+  for (const f of list.toString('utf8').split('\0').filter(Boolean)) {
+    if (!staged && !require('node:fs').existsSync(path.join(root, f))) continue; // tracked but already moved or deleted on disk: nothing to scan (--history still reads it)
+    check(f, staged ? git('show', ':' + f) : require('node:fs').readFileSync(path.join(root, f)));
+  }
   const ignore = require('node:fs').readFileSync(path.join(root, '.gitignore'), 'utf8');
   for (const need of ['.env', '.dev.vars', '.wrangler/', '*.pem', '*.sqlite']) if (!ignore.split(/\r?\n/).includes(need)) bad.push(`.gitignore must list ${need}`);
 }

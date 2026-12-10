@@ -12,7 +12,7 @@ GDD.story = {
     { id: "hush",    name: "The Hush",    side: true, paint: "night", note: "What lives in the dark between stars." },
   ],
   // goal = the task in a few words (n = how many), place = system id for the map, pic = sprite shown when there is no story picture,
-  // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in assets/sprites/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
+  // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in design/drafts/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
     { thread: "milky", at: "milky", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
       ask: "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },

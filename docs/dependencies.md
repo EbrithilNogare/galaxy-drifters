@@ -1,6 +1,6 @@
 # Dependencies: what we depend on, and why
 
-Every direct dependency has one line here: what it does and why we need it. A check for this (an unlisted one fails) arrives with task `repo-move`.
+Every direct dependency has one line here: what it does and why we need it. `tools/check/dependencies.js` fails on an unlisted one (npm, Unity packages, GitHub Actions).
 Code is a liability: before adding one, look for a way without it.
 
 ## Rules
@@ -31,17 +31,17 @@ Code is a liability: before adding one, look for a way without it.
 |---|---|---|
 | node | 22 | Every tool is a node script, so it runs on Windows and Linux alike |
 | Playwright (`playwright`) | 1.65.2 (root `package.json`) | Plays the web build in headless Chromium (`tools/play.js`) |
-| GameCI `unity-test-runner`, `unity-builder` | v4.3.2, v5.0.1, by hash. Builder: `containerRegistryImageVersion: 4`. Test runner: `customImage: unityci/editor:ubuntu-6000.7.0f1-base-4` | Unity on GitHub's machines (`docs/operations.md`). Version 4 is the only one with `6000.7.0f1` images; the default il2cpp test image makes Unity add Linux toolchain packages to the manifest, so the base image is used |
-| `actions/checkout`, `setup-node`, `cache`, `upload-artifact`, `download-artifact`, `upload-pages-artifact`, `deploy-pages` | by hash, tags in the workflows | Check out, node, cache `game/Library`, pass build files, publish to GitHub Pages |
+| GameCI `game-ci/unity-test-runner`, `game-ci/unity-builder` | v4.3.2, v5.0.1, by hash. Builder: `containerRegistryImageVersion: 4`. Test runner: `customImage: unityci/editor:ubuntu-6000.7.0f1-base-4` | Unity on GitHub's machines (`docs/operations.md`). Version 4 is the only one with `6000.7.0f1` images; the default il2cpp test image makes Unity add Linux toolchain packages to the manifest, so the base image is used |
+| `actions/checkout`, `actions/setup-node`, `actions/cache`, `actions/upload-artifact`, `actions/download-artifact`, `actions/upload-pages-artifact`, `actions/deploy-pages` | by hash, tags in the workflows | Check out, node, cache `game/Library`, pass build files, publish to GitHub Pages |
 | GitHub CLI (`gh`) | pre-installed in cloud sessions | Starts and watches runs, downloads artifacts |
 | Dependabot alerts | on, security only | Warns of known holes; no update pull requests |
 
 ## Server (`server/package.json`)
 | Dependency | Pin | Why |
 |---|---|---|
-| wrangler | `^4.171.0` | Runs and deploys the Cloudflare Worker, D1 migrations |
+| `wrangler` | `^4.171.0` | Runs and deploys the Cloudflare Worker, D1 migrations |
 | `@cloudflare/workers-types` | `^5.20261203.1` | Types of the Worker runtime |
-| typescript | `^7.0.2` | Type-check (`npm run typecheck`) |
+| `typescript` | `^7.0.2` | Type-check (`npm run typecheck`) |
 | Cloudflare Workers + D1, Turnstile | free plan | The server, its database, sign-in bot protection (`docs/architecture.md`) |
 | New Relic | free plan | One place for logs and errors (`docs/operations.md`) |
 | `bcryptjs`, Vitest | with accounts (M6) | Password hashing that runs in a Worker; server tests |

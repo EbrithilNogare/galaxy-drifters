@@ -2,7 +2,7 @@
 
 What each 3D model of the world should look like, so that a session can build it, and the user can say "yes, that" or "no".
 The rules every model follows are in `06-art-style.md` (flat colours, faceted, glow is rare, the top carries the shape). Human ships have their own recipe there.
-Numbers (sizes, how many kinds, triangle budgets): `design/gdd-data.js` → `art.models` and `art.budget`. The code: `prototype/3d low poly art prototype/blender/`, one file per family (Files, below).
+Numbers (sizes, how many kinds, triangle budgets): `design/gdd-data.js` → `art.models` and `art.budget`. The code: `art/`, one file per family (Files, below).
 
 ## One world, three makers
 Everything in space was made by someone, and you can tell who from above at a glance:
@@ -55,7 +55,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Rocks and ore
 **What for:** the thing you hunt for most of the year. A rock must say "pick me" from far away, and its ore must be readable by colour.
-- **Rock with ore:** a faceted stone body with its ore built into it, glowing (materials `vein`, `vein_hot`, `vein_dark`: the game sets the mineral's colour). Five looks, picked by the user in two rounds of ranking (`blender/ore_options.py` builds them, `design/renders/variants/ore-best-colors.webp` shows each in every ore): **Crack nodes** (glowing cracks, ore nuggets where they meet), **Cubic** (intergrown blocks, every third one ore), **Crackle crust** (the surface split into small plates, ore glowing between them), **Basalt columns** (hexagonal columns, a quarter of them ore), **Glowing cracks** (branching cracks, hot in the middle, after the pixel art). Each ore gets one look (the user picks which). Size by richness: 2, 3 or 4 cells across (open: size by galaxy and tier, see the board). Anchor `pickup` on top.
+- **Rock with ore:** a faceted stone body with its ore built into it, glowing (materials `vein`, `vein_hot`, `vein_dark`: the game sets the mineral's colour). Five looks, picked by the user in two rounds of ranking (`art/ore_options.py` builds them, `design/renders/variants/ore-best-colors.webp` shows each in every ore): **Crack nodes** (glowing cracks, ore nuggets where they meet), **Cubic** (intergrown blocks, every third one ore), **Crackle crust** (the surface split into small plates, ore glowing between them), **Basalt columns** (hexagonal columns, a quarter of them ore), **Glowing cracks** (branching cracks, hot in the middle, after the pixel art). Each ore gets one look (the user picks which). Size by richness: 2, 3 or 4 cells across (open: size by galaxy and tier, see the board). Anchor `pickup` on top.
 - **Plain rock:** the same family without ore, 1–6 cells, very few triangles: the field round the ore rocks and the Belt.
 - **Ore piece:** a single crystal shard (0.3 cell) that flies to the ship.
 
@@ -98,7 +98,7 @@ Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunk
 *A system too perfect to be natural.* The only model with perfect geometry: nested hexagonal rings and long flat monolith slabs, all aligned, floating apart with exact gaps, a dark well in a dais in the middle. Pale weathered stone (`sl_stone*`), older than any ship; one cold white line of light (`sl_glow`) runs through it. 200 cells: two screens, you fly across it. No windows, no doors, nothing at human size: they were never your size.
 
 ## Files
-| File (`blender/`) | Builds |
+| File (`art/`) | Builds |
 |---|---|
 | `catalog.py` | The list of models: `@model` registers a builder, its family and its budget; `build(id)`, `check(id)` |
 | `gear.py` | Modules, guns, thruster, bolts |
@@ -109,7 +109,7 @@ Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunk
 | `aliens.py` | The four species' shape rules: ships and stations |
 | `hush.py` | The Hush, from wreck chunks |
 | `review.py` | Renders a family's check sheet (game camera and 3/4, a line-up beside the Max Fighter for scale) |
-| `export.py` | `models/<family>/<id>.glb` for the game, copies of library parts as `part:` nodes filled from `models/parts.glb` |
+| `export.py` | `game/Assets/_Game/Art/Models/<Family>/<id>.glb` for the game, copies of library parts as `part:` nodes filled from `Models/parts.glb` |
 
 Check a model: `blender -b --factory-startup -P review.py -- <family|group|id|prefix> <out dir>`, then `python3 sheet.py <out dir> <out.png> catalog "<title>"`. Every model prints `TRIS` against its budget and `SIZE` against `art.models` (`catalog.py` alone checks without rendering).
 To improve a model, change its family file and render again; to add one, register it there (`draw(id, group, f)`) and give its group a line in `art.models`. The check sheets of the first prototypes: `design/renders/models/`.

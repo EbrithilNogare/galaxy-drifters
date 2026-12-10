@@ -15,7 +15,7 @@ The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Su
 4. Commit and push straight to `main`, no feature branches or pull requests. Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
-- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, the prototype's `game.js`, `blender/ships.py`, `blender/props.py` (never `models/*`).
+- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, the prototype's `game.js` and `props.py`, `art/ships.py` (never `*.glb`, `*.blend`).
 - Agents, models and effort: only as the `work` skill's table says (builders default to Sonnet).
 - Check numbers with a script, not by reasoning.
 
@@ -62,14 +62,16 @@ Each fact has one home. Link to it, never copy it.
 | `design/fleet.html` | Fleet page (https://claude.ai/artifact/CHRVDcqafoTpWjnCqeBvtL) |
 | `design/ship-rules.js` | Ship rules as pure code. Test: `node design/ship-rules.test.js` |
 | `design/ship-sprites.js`, `ship-interiors.js`, `world-sprites.js`, `station-sprites.js` | Old pixel sprites drawn by code; the design doc shows them until it is redrawn in 3D |
-| `prototype/3d low poly art prototype/` | Blender kit that builds every 3D model (`blender/`), and the three.js art test. Art rules: `docs/design/06-art-style.md` |
+| `art/` | Blender kit (Python) that builds every 3D model by code and exports it into `game/Assets/_Game/Art/Models/`. Art rules: `docs/design/06-art-style.md`; how: skill `ship-model` |
+| `prototype/` | The old three.js art test; deleted in task `m1-fly` |
 | `design/renders/` | Blender renders of the models for the design doc |
 | `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
-| `assets/sprites/` | PixelLab drafts the design doc still shows (lab, faces, story) |
+| `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
+| `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup, repo settings, npm commands, licence, readme |
 | `design/board.html` | The page of the board. Its tasks live in its database |
 | `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (round 1 `ranks`, round 2 `ranks2`); delete after the pick |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
-| `tools/check.js`, `tools/balance.js` | All automatic checks, `npm run check` (GitHub runs them too); plays the whole year in numbers |
+| `tools/check.js`, `tools/check/`, `tools/balance.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `tools/unity.js`, `tools/play.js` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); plays the web build in headless Chromium and checks it draws (`docs/testing.md`) |
@@ -88,7 +90,7 @@ Each fact has one home. Link to it, never copy it.
   2. log it in `docs/decisions.md`,
   3. make sure `design/gdd.html` still renders it, then republish the artifact (same link).
 - **The game must not look made by AI.** Think like an art director first: what is this for, what in the world would answer it? Then build it only from the design system, which the user chose. Never restyle what the user already likes.
-- **3D models:** Blender builds them by code (the kit in the prototype); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures.
+- **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures.
 - Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.

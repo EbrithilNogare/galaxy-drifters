@@ -1,0 +1,37 @@
+/* Check topic: security (docs/security.md): the AI team's hooks and memory, the agent guard's cases, the secret guard,
+   and on a computer (not GitHub) the pre-commit hook switched on. */
+const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
+const { root, bad, read, lines, files, short } = require('./ctx');
+
+module.exports = () => {
+  /* The AI team (docs/agents.md): every agent keeps its git hook and its memory, spawns no agents; memories stay short. */
+  for (const f of files(path.join(root, '.claude/agents'), /\.md$/)) {
+    const name = path.basename(f, '.md'), head = read(f).split('\n---')[0], no = why => bad.push(`${short(f)}: ${why}`);
+    if (!new RegExp(`^name: ${name}$`, 'm').test(head)) no(`name must be ${name}`);
+    if (!/^model: (sonnet|opus|haiku|fable)$/m.test(head)) no('needs a model');
+    if (!/^disallowedTools:.*\bAgent\b/m.test(head)) no('must not spawn agents (disallowedTools: Agent)');
+    if (!/matcher: Bash\|PowerShell\n\s+hooks:\n\s+- type: command\n\s+command: node "\$CLAUDE_PROJECT_DIR\/tools\/agent-guard\.js" shell/.test(head.replace(/\r/g, ''))) no('lost its shell hook (matcher Bash|PowerShell → tools/agent-guard.js shell)');
+    for (const [, script] of head.matchAll(/command: node "\$CLAUDE_PROJECT_DIR\/([^"]+)"/g)) if (!fs.existsSync(path.join(root, script))) no(`its hook runs ${script}, which does not exist (a missing hook lets every call through)`);
+    if (/^tools:/m.test(head) && !/^tools:.*\b(Edit|Write)\b/m.test(head) && !head.includes(`agent-guard.js" memory ${name}`)) no('read-only agent must keep its memory-only write hook');
+    if (!fs.existsSync(path.join(root, '.claude/agent-memory', name, 'MEMORY.md'))) no(`has no .claude/agent-memory/${name}/MEMORY.md`);
+  }
+  for (const f of files(path.join(root, '.claude/agent-memory'), /MEMORY\.md$/)) if (lines(f) > 60) bad.push(`${short(f)} is longer than 60 lines: merge or prune lessons`);
+  const { verdict } = require('../agent-guard.js');
+  const SHELL_CASES = { // command → must it be blocked? Every bypass found in a review becomes a line here.
+    'git status': 0, 'git diff HEAD': 0, 'git log --oneline -5': 0, 'git -C game status': 0, 'git show HEAD:CLAUDE.md': 0, 'git grep TOKEN': 0,
+    'gh run list --limit 5': 0, 'gh run view 1 --log-failed': 0, 'npx wrangler dev': 0, 'node tools/unity.js test': 0, 'cat .env.example': 0, 'rg TOKEN': 0,
+    'git commit -m x': 1, 'git push': 1, 'git -c user.name=x commit': 1, 'git --no-pager commit': 1, 'git.exe commit': 1, 'bash -c "git commit"': 1,
+    'git pull': 1, 'git add -A': 1, 'git rm x': 1, 'git config core.hooksPath ""': 1, 'git stash': 1, 'git reset --hard': 1,
+    'gh api -X PUT repos/x/contents/y': 1, 'gh workflow run deploy-server.yml': 1, 'gh auth token': 1, 'npx wrangler deploy': 1, 'wrangler d1 execute db --remote --command x': 1,
+    'cat .env': 1, 'cat ./.env*': 1, 'Get-Content server/.dev.vars': 1, 'grep -r TOKEN .': 1, 'grep -rn x .': 1,
+  };
+  for (const [cmd, blocked] of Object.entries(SHELL_CASES))
+    if (!!verdict({ tool_input: { command: cmd } }, 'shell') !== !!blocked) bad.push(`tools/agent-guard.js: "${cmd}" should be ${blocked ? 'blocked' : 'allowed'}`);
+  const crash = spawnSync(process.execPath, [path.join(root, 'tools/agent-guard.js'), 'shell'], { input: 'not json', encoding: 'utf8' });
+  if (crash.status !== 2) bad.push('tools/agent-guard.js must block (exit 2) when its input is broken');
+  
+  const guard = spawnSync(process.execPath, [path.join(root, 'tools/guard.js')], { encoding: 'utf8' });
+  if (guard.status) bad.push(guard.stderr.trim());
+  if (!process.env.CI && spawnSync('git', ['config', 'core.hooksPath'], { cwd: root, encoding: 'utf8' }).stdout.trim() !== '.githooks')
+    bad.push('the security hook is off: run  git config core.hooksPath .githooks');
+};

@@ -1,7 +1,7 @@
 # §art — Art style: dark industrial low poly 3D
 
 Chosen by the user from the 3D prototype (`docs/decisions.md`, 2026-12-08). Only the world changed: the GUI stays the pixel-art hexagon look of `docs/design-system.md`.
-Colours, triangle budgets, real sizes and the camera are numbers: `design/gdd-data.js` → `art`. The reference models: `prototype/3d low poly art prototype/` (Blender kit + three.js page).
+Colours, triangle budgets, real sizes and the camera are numbers: `design/gdd-data.js` → `art`. The Blender kit that builds them: `art/`; the old three.js art test is in `prototype/3d low poly art prototype/` until task m1-fly deletes it.
 
 ## The idea
 Working machines in the dark, at real size. Mining ships are tools bought by companies, not toys: sharp faceted hulls, big flat plates, a few lines of lit windows that tell you how big they are.
@@ -19,9 +19,9 @@ Space is near black, so the shapes read by their lit tops and their few lights. 
 - **Original designs:** no copied ships, names or looks.
 
 ## Ship model recipe
-Every ship class is built the same way. The code is `blender/shipkit.py`; a class only adds its heights and shape (`blender/fleet.py`).
+Every ship class is built the same way. The code is `art/shipkit.py`; a class only adds its heights and shape (`art/fleet.py`).
 
-1. **The plan comes from the pixel art.** `blender/plan.js <ship>` reads the class's top-down plan from `design/ship-interiors.js` (body, pods, fins, struts, grid, engine slots) in grid cells. The model never moves an edge of it: seen from above, the model is the plan. To change a ship's outline, change the plan there and both the pixel picture and the model follow.
+1. **The plan comes from the pixel art.** `art/plan.js <ship>` reads the class's top-down plan from `design/ship-interiors.js` (body, pods, fins, struts, grid, engine slots) in grid cells. The model never moves an edge of it: seen from above, the model is the plan. To change a ship's outline, change the plan there and both the pixel picture and the model follow.
 2. **Real size.** 1 Blender unit = 1 grid cell, and a cell is the same size in every ship (`art.scale.cell`, 7.27 m): a module is the same machine everywhere, so a ship's size comes from its plan (the Max Fighter and the Max Transporter are both 13.75 cells, 100 m, wide). Inside, everything is at human size: `art.scale` gives the person, the floor height (deck to deck), doors, windows and walls in metres.
 3. **Height comes from the floors.** The grid is a box: the grid's cells across, one floor height per floor, deck 0 at z = 0. The hull must hold it with at least one wall all round; the build checks it (`FIT ... OK`). Then shape the height freely around it.
 4. **Shape, not boxes.** Loft the hull through cross sections at the plan's corners: a narrow keel, the widest chine at deck 0 (that is the plan's outline), then a ledge and a narrower upper hull for the upper floors, which can pinch in and step out along the ship. Make the height change along the ship: a low nose, a spine, roof plates that step, a raised engine house, pods lower than the body, fins as swept blades. Every raised part has a job (sensors, radiators, armour, engines).
@@ -65,13 +65,13 @@ Every ship class is built the same way. The code is `blender/shipkit.py`; a clas
 - Rocks: 2 cells across at richness x1, 3 at x1.5, 4 at x2 (`gdd-data.js` → `spaceView.rockSize`).
 
 ## Parts and files
-- **Code is the source.** Every model is built by the Python in `blender/` and rebuilt from it; nobody edits a `.blend` by hand (it cannot be merged or reviewed). How to work on a ship: the `ship-model` skill.
+- **Code is the source.** Every model is built by the Python in `art/` and rebuilt from it; nobody edits a `.blend` by hand (it cannot be merged or reviewed). How to work on a ship: the `ship-model` skill.
 - **Part library.** Everything that repeats (furniture, rows of equipment, machines, roof detail, the gun, the thruster, the lab) is one library part, built once and placed as copies: a new ship reuses the parts and adds only what it lacks. Rows are one standard unit per kind, stretched to fit.
-- **Files for the game, glTF binary (`.glb`):** `models/ships/<ship>.glb` holds the ship's own geometry (hull, detail layer, one mesh per floor), its anchors (`laser_`, `engine_`, `light_`, `lab`) and every copy of a part as an empty node `part:<name>#<n>`; `models/parts.glb` holds every part once. The game loads the parts once and draws all copies of each in one call (instancing). glTF keeps the material names (paint channels), the anchors and the shared meshes; OBJ keeps none of them.
+- **Files for the game, glTF binary (`.glb`):** `game/Assets/_Game/Art/Models/Ships/<ship>.glb` holds the ship's own geometry (hull, detail layer, one mesh per floor), its anchors (`laser_`, `engine_`, `light_`, `lab`) and every copy of a part as an empty node `part:<name>#<n>`; `Models/parts.glb` holds every part once. The game loads the parts once and draws all copies of each in one call (instancing). glTF keeps the material names (paint channels), the anchors and the shared meshes; OBJ keeps none of them.
 - **Budgets count every copy** (`art.budget`): instancing saves memory and draw calls, not triangles.
 
 ## Who makes what
-Blender builds every model from Python (the kit in the prototype); the AI models, renders a check picture and shows it. The game adds what changes while you play.
+Blender builds every model from Python (the kit in `art/`); the AI models, renders a check picture and shows it. The game adds what changes while you play.
 
 | Blender (by code) | Game code |
 |---|---|
@@ -83,13 +83,13 @@ Blender builds every model from Python (the kit in the prototype); the AI models
 PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 
 ## Ships
-- The Max Fighter is the first ship built by the recipe; the other classes still use the first models (`blender/ships.py`) until they are rebuilt.
+- The Max Fighter is the first ship built by the recipe; the other classes still use the first models (`art/ships.py`) until they are rebuilt.
 - The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`11-models.md`).
 
 ## Every other model
 Modules, guns, rocks, loot, stations, planets, aliens, the Hush and the Sunlighter base: what each should look like is in `11-models.md`.
 
 ## Check a model
-1. Render it: `blender -b --factory-startup -P blender/preview.py -- <model> <out>` (view A is the game camera).
+1. Render it: `blender -b --factory-startup -P art/preview.py -- <model> <out>` (view A is the game camera).
 2. Look at it over black and next to a ship it meets in the game. Does it read at real size? Is the glow only where it has a job?
 3. Count triangles (the render prints them) against `art.budget`.

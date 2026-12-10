@@ -7,7 +7,7 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 ## Today and planned
 | Part | State |
 |---|---|
-| `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Editor/` (`Build`, `ProjectSetup`, `Snapshot`, tests), `Art/Models` (`.glb`) | Exists (the spike: one ship drawn) |
+| `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Editor/` (`Build`, `ProjectSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported) |
 | `Core/Sim`, `Data`, `tools/dotnet`, `tools/unity-meta` | Planned: task `sim-core` |
 | `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
 | `DevTools/` (scenarios, TestBridge), `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |

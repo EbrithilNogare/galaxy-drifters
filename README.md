@@ -53,7 +53,7 @@ One person and an AI team (Claude Code). Models are built by code in Blender, th
 | Part | What |
 |---|---|
 | Game | Unity 6.7 LTS in [`game/`](game/), web first, Android and iOS later |
-| Models | Blender by code, in [`prototype/`](prototype/) |
+| Models | Blender by code, in [`art/`](art/) |
 | Server | Cloudflare Worker + D1 for login and saves (planned) |
 | Process | [The AI team](docs/agents.md), [architecture](docs/architecture.md), [quality bar](docs/quality.md) |
 

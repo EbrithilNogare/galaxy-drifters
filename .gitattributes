@@ -1,2 +1,47 @@
+# One line ending everywhere: the Windows PC and the Linux cloud agree. Binaries are never touched.
+* text=auto eol=lf
+
+# Unity YAML is text; Unity writes LF
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+*.mat text eol=lf
+*.controller text eol=lf
+*.anim text eol=lf
+
+# Binary
+*.glb binary
+*.gltf text eol=lf
+*.fbx binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.psd binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.gz binary
+*.zip binary
+*.dll binary
+*.so binary
+*.exe binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.exr binary
+*.hdr binary
+*.tga binary
+*.cubemap binary
+*.unitypackage binary
+*.lighting binary
+*.navmesh binary
+
 # Hooks run in sh and must keep LF line endings
 .githooks/** text eol=lf

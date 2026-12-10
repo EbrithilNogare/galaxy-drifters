@@ -1,3 +1,4 @@
+# Purpose: on every push, run all automatic checks (node tools/check.js) and the security guard over all history; fails the push if either finds a problem.
 name: Check
 on: [push, pull_request]
 permissions:

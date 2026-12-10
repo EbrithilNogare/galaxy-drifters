@@ -34,7 +34,7 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 | `build-web.yml` | **by hand** | GameCI builder: release web build → GitHub Pages. Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
 | `build-android.yml` | **by hand, the user** | Android APK (debug signing) as an artifact; `versionCode` = commit count |
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |
-| `deploy.yml` | tag `vX.Y`; by hand | Deploys the server. Still named `deploy.yml`; `repo-move` renames it `deploy-server.yml` and adds `/config` from `data/` |
+| `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server; `/config` from `data/` is added with task `remote-config` |
 
 A release run (`build-web` without `dev`) publishes to Pages: **the user starts it**. The AI may start dev runs (`gh workflow run build-web.yml -f dev=true`) and read their summaries.
 **GameCI:** `game-ci/unity-test-runner` and `unity-builder`, pinned by hash. Image pins: `docs/dependencies.md`. `game/Library` is cached (`actions/cache`, key from `packages-lock.json`, `ProjectSettings`, `Assets`).
@@ -59,7 +59,7 @@ Size and start time rules: `docs/quality.md`. The page's Content-Security-Policy
 | Web build | On Pages, from `build-web.yml` (the spike: one ship drawn) |
 | Not set up yet | The game itself, New Relic sending (keys only; task `nr-web`), accounts and saves |
 
-`deploy.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (skipped while `server/migrations/` is empty)
+`deploy-server.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (skipped while `server/migrations/` is empty)
 → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version. A failed deploy writes its first error line as a public annotation.
 
 ## Runbook for Claude

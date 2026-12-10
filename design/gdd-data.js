@@ -489,7 +489,7 @@ window.GDD = {
     ],
   },
 
-  // The look of the 3D models (rules: docs/design/06-art-style.md). The Blender kit (prototype/…/blender/kit.py) builds its materials from this list.
+  // The look of the 3D models (rules: docs/design/06-art-style.md). The Blender kit (art/kit.py) builds its materials from this list.
   // material: [colour, glow, metal, roughness]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
   art: {
     materials: {
@@ -542,7 +542,7 @@ window.GDD = {
     lights: { warm: ["#ffcf9a", 12], cool: ["#cfe6ff", 12], lab: ["#e8f6ff", 10], red: ["#ff6a52", 10], teal: ["#62e3d2", 10] },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
-    // budget = an id in art.budget. The Blender catalog (blender/catalog.py) checks every model against both.
+    // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
       { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size; lamps show the level" },
       { id: "gun",      family: "gear",     kinds: ["laser", "heavy"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
@@ -594,7 +594,7 @@ window.GDD = {
     { q: "Repair?",                     a: "Free. Shields recharge even in combat (5 s pause after reaching zero), HP only outside combat." },
     { q: "Currency?",                   a: "Coins." },
     { q: "Do Map / Build pause?",       a: "Never. The world keeps moving." },
-    { q: "Art pipeline?",               a: "Blender builds every model from code (the kit in the 3D prototype); AI models and checks renders. Game code adds paint, guns, fire and effects. No PixelLab for models." },
+    { q: "Art pipeline?",               a: "Blender builds every model from code (the kit in art/); AI models and checks renders. Game code adds paint, guns, fire and effects. No PixelLab for models." },
     { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
     { q: "Travel between galaxies?",    a: "Black holes, only for you, after the Sunlighter base." },
     { q: "Skills?",                     a: "One point per level on a hexagon board, keystones at the ends. Technology needs a level and a mission." },

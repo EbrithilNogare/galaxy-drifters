@@ -36,5 +36,5 @@ Show the picture in the report. Models also follow `docs/design/06-art-style.md`
 - A change nobody asked for inside another task. Put it on the board instead.
 - `TODO` in code without a board task: only `TODO(<task-id>)` of a task that exists. No README in every folder (`art/README.md` and `game/CLAUDE.md` are the only folder guides).
 - A script in `package.json` that `CLAUDE.md` does not name. A `bin/` or `obj/` folder inside `game/`. Unused private C# code (IDE0051 and IDE0052 are errors in the Sim build).
-  (These get machine checks in task `repo-move`; until then the reviewer holds them.)
+  (`tools/check/layout.js` checks all of these but unused C# code, which comes with the Sim build; until then the reviewer holds it.)
 - Saying "done" without having played it, or without looking at what the player sees.

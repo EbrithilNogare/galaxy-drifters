@@ -11,9 +11,10 @@ The code split that makes this possible: `docs/architecture.md`.
 | **GitHub** | `check.yml` on every push; `unity-check.yml` on pushes touching `game/` or `data/`; builds by hand (`docs/operations.md`) | |
 
 ## `node tools/check.js` (any session, GitHub runs it too)
-Data without broken links or double ids, ship rules, the pace of the whole year, docs (length, paths that exist, links), GitHub Actions pinned by hash,
-the agents' hooks, the security guard, and that the pre-commit hook is on. It must pass before anything is called done. More checks arrive with `repo-move` and `sim-core`
-(folder map, dependencies, assemblies, `dotnet test`).
+One entry, one file per topic in `tools/check/`: `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
+`security` (the agents' hooks, the security guard, the pre-commit hook is on), `workflows` (purpose comment, actions pinned by hash), `layout` (every top-level entry in `CLAUDE.md`,
+`npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id) and `dependencies` (every one in `docs/dependencies.md`). It must pass before anything is called done.
+More arrive with `sim-core` (assemblies, `dotnet test`).
 
 ## The three runners
 One scenario interpreter, written once in C# without the engine (`DevTools/Scenarios`), is used by all three. It and the Sim runner come with task `play-loop`.
