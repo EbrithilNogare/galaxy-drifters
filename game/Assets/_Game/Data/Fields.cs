@@ -29,8 +29,9 @@ namespace GD.Data
 
         public bool Has(string name) => entry.Has(name);
 
-        /// <summary>The error for a field whose value the topic refuses (out of range...), naming the entry and the field: throw it.</summary>
-        public JsonException Bad(string name, string why) => new JsonException($"{entry.Where}.{name}: {why}");
+        /// <summary>The error for a field whose value the topic refuses (out of range...), naming the entry and the field: throw it.
+        /// <paramref name="why"/> is an interpolated string, formatted invariantly: 1.5 stays "1.5" on a machine set to Czech.</summary>
+        public JsonException Bad(string name, FormattableString why) => new JsonException($"{entry.Where}.{name}: {FormattableString.Invariant(why)}");
 
         public string String(string name) => Take(name).AsString();
         public int Int(string name) => Take(name).AsInt();
