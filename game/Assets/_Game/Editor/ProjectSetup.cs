@@ -22,6 +22,7 @@ namespace GD.EditorTools
             Models();
             Player();
             Boot();
+            DebugMenuSetup.Run(); // the model catalog and the viewer scene; adds the scene to the build list after Boot
             AssetDatabase.SaveAssets();
             Debug.Log("ProjectSetup: done");
         }

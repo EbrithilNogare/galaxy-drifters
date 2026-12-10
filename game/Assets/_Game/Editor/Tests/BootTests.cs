@@ -1,5 +1,6 @@
 using System.Linq;
 using GD.App.View;
+using GD.Core.View;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -10,8 +11,8 @@ namespace GD.EditorTools.Tests
     public class BootTests
     {
         [Test]
-        public void BootIsTheOnlySceneInTheBuild() =>
-            Assert.AreEqual(new[] { ProjectSetup.BootScene }, EditorBuildSettings.scenes.Select(s => s.path).ToArray());
+        public void BootComesFirstInTheBuild() =>
+            Assert.AreEqual(ProjectSetup.BootScene, EditorBuildSettings.scenes.First().path);
 
         [Test]
         public void TheShipGetsEveryPart()
@@ -24,7 +25,7 @@ namespace GD.EditorTools.Tests
             {
                 var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
                 Assert.Greater(nodes, 0, "the ship places no parts");
-                Assert.AreEqual(nodes, GameRoot.FillParts(body, root.Parts), "some parts are missing in parts.glb");
+                Assert.AreEqual(nodes, ModelParts.Fill(body, root.Parts), "some parts are missing in parts.glb");
             }
             finally { Object.DestroyImmediate(body); }
         }

@@ -1,0 +1,344 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83458f03eee7e044099f1da0ceac1e42, type: 3}
+  m_Name: ModelCatalog
+  m_EditorClassIdentifier: GD.DebugMenu::GD.DebugMenu.ModelCatalog
+  metersPerUnit: 7.27
+  entries:
+  - group: Ships
+    name: Max Fighter
+    path: Ships/maxf.glb
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - group: Ships
+    name: Nano
+    path: Ships/nano.glb
+    model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
+  - group: Rocks
+    name: Piece Ore
+    path: Rocks/piece_ore.glb
+    model: {fileID: -8184944825322100456, guid: c30a2a51f1b35e14bb8896b035accfd6, type: 3}
+  - group: Rocks
+    name: Rock Cluster 2
+    path: Rocks/rock_cluster_2.glb
+    model: {fileID: 4493296130321392304, guid: f2e16fa5d7919244789c25d36b19aa20, type: 3}
+  - group: Rocks
+    name: Rock Cluster 3
+    path: Rocks/rock_cluster_3.glb
+    model: {fileID: -1919184239333184245, guid: 0126012938742b7409a4ddac19f4f41b, type: 3}
+  - group: Rocks
+    name: Rock Cluster 4
+    path: Rocks/rock_cluster_4.glb
+    model: {fileID: 3336519545044906805, guid: 4515c3d0cc643cd4eb11c539c8e1c5ef, type: 3}
+  - group: Rocks
+    name: Rock Long 2
+    path: Rocks/rock_long_2.glb
+    model: {fileID: -5741000813139795471, guid: b93b84d9d3d7ed94a86d4e7e2892cd09, type: 3}
+  - group: Rocks
+    name: Rock Long 3
+    path: Rocks/rock_long_3.glb
+    model: {fileID: 6397441971044591041, guid: 1a685f4877da7c64c9d1edffb2cee7a6, type: 3}
+  - group: Rocks
+    name: Rock Long 4
+    path: Rocks/rock_long_4.glb
+    model: {fileID: 8070879553569077419, guid: 438f9446c6fec094480394c531097fb3, type: 3}
+  - group: Rocks
+    name: Rock Round 2
+    path: Rocks/rock_round_2.glb
+    model: {fileID: -8593489855065563819, guid: c577290d652fb194a939fc36e75906e0, type: 3}
+  - group: Rocks
+    name: Rock Round 3
+    path: Rocks/rock_round_3.glb
+    model: {fileID: -4187286424496459140, guid: e084bff082e50534096f720d3d6cff30, type: 3}
+  - group: Rocks
+    name: Rock Round 4
+    path: Rocks/rock_round_4.glb
+    model: {fileID: -6900401420834384196, guid: 1669dc2a3c961c54e95cfc951f909e58, type: 3}
+  - group: Rocks
+    name: Rock Split 2
+    path: Rocks/rock_split_2.glb
+    model: {fileID: 2703028750847862726, guid: ae8229848e283474bb384a7d2977e27d, type: 3}
+  - group: Rocks
+    name: Rock Split 3
+    path: Rocks/rock_split_3.glb
+    model: {fileID: 5304195962502068019, guid: 57b4e29b2e5497c44989d974c03fc356, type: 3}
+  - group: Rocks
+    name: Rock Split 4
+    path: Rocks/rock_split_4.glb
+    model: {fileID: 8219786283275845054, guid: 568ccee43a47e7942839e6a420a36c1e, type: 3}
+  - group: Rocks
+    name: Stone A
+    path: Rocks/stone_a.glb
+    model: {fileID: -7330074685633671194, guid: 0f3cb8890cbb74b46978b219aa280340, type: 3}
+  - group: Rocks
+    name: Stone B
+    path: Rocks/stone_b.glb
+    model: {fileID: 8196991007837141030, guid: a771aee9e0830784785e0172c5c03ac4, type: 3}
+  - group: Rocks
+    name: Stone C
+    path: Rocks/stone_c.glb
+    model: {fileID: 6309490072114169446, guid: d256bc3aaffc08446b696b6e803f898a, type: 3}
+  - group: Space
+    name: Hole Black
+    path: Space/hole_black.glb
+    model: {fileID: -2626434085134606753, guid: b5dd5fbba3b9c974c9da0fb898a35410, type: 3}
+  - group: Space
+    name: Planet Gas
+    path: Space/planet_gas.glb
+    model: {fileID: -450496162581571895, guid: 648839dc889a6ca47b0aaf15cb0f50c9, type: 3}
+  - group: Space
+    name: Planet Moon
+    path: Space/planet_moon.glb
+    model: {fileID: 6923111007878304762, guid: c33ce85228b736540b2ee5f47013736b, type: 3}
+  - group: Space
+    name: Planet Rocky
+    path: Space/planet_rocky.glb
+    model: {fileID: 1136586872128398739, guid: c20c799f6bcf37e4ebbe216a62d923fb, type: 3}
+  - group: Space
+    name: Planet Terran
+    path: Space/planet_terran.glb
+    model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
+  - group: Space
+    name: Ringed Gas
+    path: Space/ringed_gas.glb
+    model: {fileID: 7521616740973858072, guid: 9e99373b61449dd42b634b539376feef, type: 3}
+  - group: Space
+    name: Sun Star
+    path: Space/sun_star.glb
+    model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}
+  - group: Stations
+    name: Base Sunlighter
+    path: Stations/base_sunlighter.glb
+    model: {fileID: -7084436661722288825, guid: d460aa71f51b2854ea7ca8ff5eb4c5e7, type: 3}
+  - group: Stations
+    name: Station Disc
+    path: Stations/station_disc.glb
+    model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
+  - group: Stations
+    name: Station Piers
+    path: Stations/station_piers.glb
+    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
+  - group: Stations
+    name: Station Rings
+    path: Stations/station_rings.glb
+    model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
+  - group: Stations
+    name: Station Wheel
+    path: Stations/station_wheel.glb
+    model: {fileID: -487465780212048873, guid: b66568ebff840e345a120efd21091798, type: 3}
+  - group: Aliens
+    name: Astation Krett
+    path: Aliens/astation_krett.glb
+    model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
+  - group: Aliens
+    name: Astation Oolm
+    path: Aliens/astation_oolm.glb
+    model: {fileID: 8150115513574124601, guid: b7e27b36d1c6f2e4483b8635f4b4fc78, type: 3}
+  - group: Aliens
+    name: Astation Tesk
+    path: Aliens/astation_tesk.glb
+    model: {fileID: -3636324352418395955, guid: a32f5d6b381b966478ead1525e0b190e, type: 3}
+  - group: Aliens
+    name: Astation Wenna
+    path: Aliens/astation_wenna.glb
+    model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
+  - group: Aliens
+    name: Krett Boss
+    path: Aliens/krett_boss.glb
+    model: {fileID: 450923823089314550, guid: d0cfcc49fe8c39341a2dd25eab48905c, type: 3}
+  - group: Aliens
+    name: Krett Carrier
+    path: Aliens/krett_carrier.glb
+    model: {fileID: 7746425496593814727, guid: fb870aac2fd8b9542bb2fa67a70c741e, type: 3}
+  - group: Aliens
+    name: Krett Scout
+    path: Aliens/krett_scout.glb
+    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
+  - group: Aliens
+    name: Krett Warship
+    path: Aliens/krett_warship.glb
+    model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
+  - group: Aliens
+    name: Krett Worker
+    path: Aliens/krett_worker.glb
+    model: {fileID: 6954570624449710974, guid: 06e0244a80c85174daeaddc5abc26b61, type: 3}
+  - group: Aliens
+    name: Oolm Boss
+    path: Aliens/oolm_boss.glb
+    model: {fileID: -7452404480742338186, guid: 358f7ad70fc3ec546aa0777086e94d19, type: 3}
+  - group: Aliens
+    name: Oolm Carrier
+    path: Aliens/oolm_carrier.glb
+    model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}
+  - group: Aliens
+    name: Oolm Scout
+    path: Aliens/oolm_scout.glb
+    model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
+  - group: Aliens
+    name: Oolm Warship
+    path: Aliens/oolm_warship.glb
+    model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}
+  - group: Aliens
+    name: Oolm Worker
+    path: Aliens/oolm_worker.glb
+    model: {fileID: -4950781752111057025, guid: 3e200e86c246f204db87c65f359bd886, type: 3}
+  - group: Aliens
+    name: Tesk Boss
+    path: Aliens/tesk_boss.glb
+    model: {fileID: 8531424897183643853, guid: 6a2b7eccb07b3f749b0fa72ae4124c38, type: 3}
+  - group: Aliens
+    name: Tesk Carrier
+    path: Aliens/tesk_carrier.glb
+    model: {fileID: -1777977494897574845, guid: 233c6b6179b9b89429f2e0e2f4953b83, type: 3}
+  - group: Aliens
+    name: Tesk Scout
+    path: Aliens/tesk_scout.glb
+    model: {fileID: -1620187645151489253, guid: 39cca746e6660bc438db41f11f3865ab, type: 3}
+  - group: Aliens
+    name: Tesk Warship
+    path: Aliens/tesk_warship.glb
+    model: {fileID: 2156526279314250647, guid: 3334c6e1d618d4943aeedf46c4236162, type: 3}
+  - group: Aliens
+    name: Tesk Worker
+    path: Aliens/tesk_worker.glb
+    model: {fileID: 784652119605757465, guid: fa78aff4059838a4785a22892c5cc160, type: 3}
+  - group: Aliens
+    name: Wenna Boss
+    path: Aliens/wenna_boss.glb
+    model: {fileID: 3453896470859654945, guid: 34064c0b24eea404985a8bc3a7ac1195, type: 3}
+  - group: Aliens
+    name: Wenna Carrier
+    path: Aliens/wenna_carrier.glb
+    model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}
+  - group: Aliens
+    name: Wenna Scout
+    path: Aliens/wenna_scout.glb
+    model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
+  - group: Aliens
+    name: Wenna Warship
+    path: Aliens/wenna_warship.glb
+    model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}
+  - group: Aliens
+    name: Wenna Worker
+    path: Aliens/wenna_worker.glb
+    model: {fileID: -5442530614166481505, guid: 2e1f5543592092440a079a90c719cbbb, type: 3}
+  - group: Hush
+    name: Hush Boss
+    path: Hush/hush_boss.glb
+    model: {fileID: 2867911142364656861, guid: c8f56e2ab5690bb4fb200c4158a215cc, type: 3}
+  - group: Hush
+    name: Hush Carrier
+    path: Hush/hush_carrier.glb
+    model: {fileID: -2820362504797218753, guid: f174335fa5e2c7348be80ae975d56082, type: 3}
+  - group: Hush
+    name: Hush Scout
+    path: Hush/hush_scout.glb
+    model: {fileID: -3050792949848154371, guid: 705fc16ecf761dd41878c7f7bea65db4, type: 3}
+  - group: Hush
+    name: Hush Warship
+    path: Hush/hush_warship.glb
+    model: {fileID: 7162337095123509455, guid: 36dc92f0609a4cf46b1a2824fe4e731a, type: 3}
+  - group: Hush
+    name: Hush Worker
+    path: Hush/hush_worker.glb
+    model: {fileID: 5778418900681079532, guid: b79092982e465c3458fe431b2278e924, type: 3}
+  - group: Loot
+    name: Drop Gel
+    path: Loot/drop_gel.glb
+    model: {fileID: 433621306489520675, guid: ad51f3f7356f73d489feb8c98e85fa92, type: 3}
+  - group: Loot
+    name: Drop Glyphs
+    path: Loot/drop_glyphs.glb
+    model: {fileID: -892178371491226517, guid: 75185f05e4e82cf409593b5baaff12e1, type: 3}
+  - group: Loot
+    name: Drop Silk
+    path: Loot/drop_silk.glb
+    model: {fileID: 5165634801069431592, guid: d36cb8dd46631884eadb6df4171f1d90, type: 3}
+  - group: Loot
+    name: Drop Teeth
+    path: Loot/drop_teeth.glb
+    model: {fileID: -5358926417019940920, guid: 97d882d0b1bb7a74087cd73d0e7bc0de, type: 3}
+  - group: Loot
+    name: Salvage Crate
+    path: Loot/salvage_crate.glb
+    model: {fileID: -5562591347090477334, guid: f60ba5ec369a9024ba56b84ad6351037, type: 3}
+  - group: Loot
+    name: Wreck Fresh
+    path: Loot/wreck_fresh.glb
+    model: {fileID: 3787237525392659945, guid: 0275438d240419f45812621a78d494c3, type: 3}
+  - group: Loot
+    name: Wreck Old
+    path: Loot/wreck_old.glb
+    model: {fileID: -1713828243924351091, guid: f06b68e03bd842a48a6712088eaffff3, type: 3}
+  - group: Gear
+    name: Bolt Heavy
+    path: Gear/bolt_heavy.glb
+    model: {fileID: 5740675396646015376, guid: 15ceb2a830000ef4486aa65602373c9b, type: 3}
+  - group: Gear
+    name: Bolt Laser
+    path: Gear/bolt_laser.glb
+    model: {fileID: -6158110193655747434, guid: 4f4a6029ee9caf04a9afdcb094bee823, type: 3}
+  - group: Gear
+    name: Gun Heavy
+    path: Gear/gun_heavy.glb
+    model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}
+  - group: Gear
+    name: Gun Laser
+    path: Gear/gun_laser.glb
+    model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
+  - group: Gear
+    name: Module Cargo 1x1
+    path: Gear/module_cargo_1x1.glb
+    model: {fileID: -7486128472747467664, guid: 40a9631e58c1dcc4494476dbbd5c1196, type: 3}
+  - group: Gear
+    name: Module Cargo 1x2
+    path: Gear/module_cargo_1x2.glb
+    model: {fileID: 6550089895726913391, guid: 04c5eb3abccce7549b18855b0acaabc8, type: 3}
+  - group: Gear
+    name: Module Cargo 2x2
+    path: Gear/module_cargo_2x2.glb
+    model: {fileID: -7904419990374798297, guid: 26d4cebe9aab274429a5338dcbbf9abc, type: 3}
+  - group: Gear
+    name: Module Generator 1x1
+    path: Gear/module_generator_1x1.glb
+    model: {fileID: 1438136119442948360, guid: ca68ee8147e4e77468f52cd9a66349ce, type: 3}
+  - group: Gear
+    name: Module Generator 1x2
+    path: Gear/module_generator_1x2.glb
+    model: {fileID: -6659643885382271989, guid: 5497bb178e7a6484285e1474b6ce03fc, type: 3}
+  - group: Gear
+    name: Module Generator 2x2
+    path: Gear/module_generator_2x2.glb
+    model: {fileID: 94680582587806498, guid: 60b2ea1ed519c44438952531ded83eb3, type: 3}
+  - group: Gear
+    name: Module Pickup 1x1
+    path: Gear/module_pickup_1x1.glb
+    model: {fileID: -2801171182344570587, guid: e02241bd1d067984aa45b4be8e7c24fb, type: 3}
+  - group: Gear
+    name: Module Repair 1x1
+    path: Gear/module_repair_1x1.glb
+    model: {fileID: -2401382234449803474, guid: 2b62468c6e42f7f489821d99401f65c9, type: 3}
+  - group: Gear
+    name: Module Shield 1x1
+    path: Gear/module_shield_1x1.glb
+    model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
+  - group: Gear
+    name: Module Shield 1x2
+    path: Gear/module_shield_1x2.glb
+    model: {fileID: -8421824349169396570, guid: ad62188693ef85047b8d9d869000ead4, type: 3}
+  - group: Gear
+    name: Module Shield 2x2
+    path: Gear/module_shield_2x2.glb
+    model: {fileID: -4630786683513882635, guid: b8a43238e9f8d964183ef0db2e6e7891, type: 3}
+  - group: Gear
+    name: Thruster
+    path: Gear/thruster.glb
+    model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}

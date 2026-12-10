@@ -7,9 +7,9 @@ Decisions and their dates: `docs/decisions.md`. Tests: `docs/testing.md`. What w
 ## Today and planned
 | Part | State |
 |---|---|
-| `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Editor/` (`Build`, `ProjectSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported) |
+| `game/` Unity project: `App/View` (`Boot.unity`, `GameRoot`), `Core/View` (`ModelParts`, `Starfield`), `DebugMenu/` (Debug button, model viewer), `Editor/` (`Build`, `ProjectSetup`, `DebugMenuSetup`, `Snapshot`, tests), `Art/Models` (`.glb`, exported by the Blender kit in `art/`: `Ships/`, `parts.glb`, one folder per other family) | Exists (the spike: one ship drawn; 83 models imported; Debug menu with the model viewer) |
 | `Core/Sim`, `Data`, `tools/dotnet`, `tools/unity-meta` | Planned: task `sim-core` |
-| `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
+| the rest of `Core/View`, `App/Sim`, the rest of `App/View`, data bake | Planned: task `unity-shell` |
 | `DevTools/` (scenarios, TestBridge), `Platform/Web` | Planned: tasks `play-loop`, `nr-web` |
 | `UI/` | Planned: task `ui-kit` |
 | `Features/<F>/` | Planned: the first one, flight, in task `m1-fly` |
@@ -44,7 +44,8 @@ The sections below are the rules for the code that exists and for the code to co
 | Folder | Holds | Engine |
 |---|---|---|
 | `Core/Sim/` | Loop, world, commands, events, seeded random, save and upgrade steps | none |
-| `Core/View/` | Tick driver, interpolation, camera, input → commands, model lookup | Unity |
+| `Core/View/` | Tick driver, interpolation, camera, input → commands, model lookup. Today: `ModelParts` (fills a ship's `part:<name>#n` nodes from `parts.glb`, used by `GameRoot` and the viewer) and `Starfield` (the star background: one mesh from a seed, `Resources/Starfield.shader`, no per-frame work; `Starfield.Create()`; the game scene will use it too) | Unity |
+| `DebugMenu/` | The Debug item of the menu row and its panel (a list of tools: the model viewer today, a console later); the viewer scene `ModelViewer.unity` and `ModelCatalog.asset` (every `.glb` under `Art/Models`, written by `Editor/DebugMenuSetup`, which `ProjectSetup` runs; an editmode test fails when it is out of date). In every build, until the store release (`docs/decisions.md` 2026-12-10) | Unity |
 | `Data/` | C# records for `data/*.json`, loader (`GD.Data`), validation | none |
 | `UI/` | uGUI kit built from code: pixel frames, font, controls, Canvas scale | Unity |
 | `Features/<F>/` | `Sim/` · `View/` · `Tests~/` (dotnet tests and scenarios; Unity ignores `~` folders) | Sim none |
@@ -74,6 +75,11 @@ Every feature is in both lists, in `design/gdd-data.js` → `tech.features` (wit
 - **Remote balance config** (task `remote-config`, M4): the Worker serves the numbers of `data/`; the game fetches them at start (2 s timeout, keeps the last good copy)
   and applies them over the bundled data. `GD.Data` refuses anything that adds or removes ids.
 - `ship-rules.js` is deleted when the fitting feature ports it to C# (M3); `balance.js` moves into the dotnet runner when the trade formulas exist in the Sim (M4).
+
+## Debug menu (every build)
+`DebugMenu/` is a plugin like a feature: it starts itself (`RuntimeInitializeOnLoadMethod` after the first scene), nothing refers to it, so the game runs without it.
+To remove it: delete `DebugMenu/`, `Editor/DebugMenuSetup.cs` and `Editor/Tests/DebugMenuTests.cs`, the one call in `ProjectSetup`, and `GD.DebugMenu` in the references of `Editor/GD.EditorTools.asmdef` and `Editor/Tests/GD.EditorTools.Tests.asmdef`; then run `ProjectSetup` again (it rewrites the build list, so the deleted scene leaves it). Its plain uGUI (legacy `Text`, frames drawn by code) is a stand-in until the UI kit (task `ui-kit`).
+The viewer turns the model, never the sun: the camera and the one directional light never move; the Input System's pointer events give drag, wheel and pinch.
 
 ## DevTools and TestBridge (dev builds only)
 DevTools holds the scenario interpreter and the TestBridge, a JavaScript object the real web build exposes so the AI can drive it (API: `docs/testing.md`).

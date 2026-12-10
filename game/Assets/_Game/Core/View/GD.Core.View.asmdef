@@ -1,0 +1,6 @@
+{
+    "name": "GD.Core.View",
+    "rootNamespace": "GD.Core.View",
+    "references": [],
+    "autoReferenced": true
+}

@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using GD.DebugMenu;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GD.EditorTools
+{
+    /// <summary>The model viewer's two assets, written from the Models folder: node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run
+    /// (ProjectSetup runs it). Safe to run again; a new or removed .glb changes the catalog, and the editmode test says so until it is run.
+    /// To remove the Debug menu: delete DebugMenu/, this file, its test and the one call in ProjectSetup.</summary>
+    public static class DebugMenuSetup
+    {
+        public const string ViewerScene = "Assets/_Game/DebugMenu/ModelViewer.unity";
+        public const string CatalogPath = "Assets/_Game/DebugMenu/ModelCatalog.asset";
+        public const string ModelsRoot = "Assets/_Game/Art/Models";
+        const string PartsModel = ModelsRoot + "/parts.glb";
+        const string ShipNames = "../design/gdd-data.js"; // read from the game folder; the ship data moves to data/ with task sim-core
+        static readonly string[] GroupOrder = { "Ships", "Rocks", "Space", "Stations", "Aliens", "Hush", "Loot", "Gear" };
+
+        public static void Run()
+        {
+            WriteCatalog();
+            BuildScene();
+            Debug.Log($"DebugMenuSetup: done, {AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath).entries.Length} models");
+        }
+
+        /// <summary>Every .glb in a folder under Models (parts.glb, which only holds shared meshes, is not a model to look at), in list order.</summary>
+        public static ModelCatalog.Entry[] Scan()
+        {
+            var shipNames = ReadShipNames();
+            return AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { ModelsRoot })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => Path.GetDirectoryName(p).Replace('\\', '/') != ModelsRoot)
+                .Select(p =>
+                {
+                    var rel = p.Substring(ModelsRoot.Length + 1);
+                    var group = rel.Substring(0, rel.IndexOf('/'));
+                    var id = Path.GetFileNameWithoutExtension(rel);
+                    return new ModelCatalog.Entry
+                    {
+                        group = group, path = rel, model = AssetDatabase.LoadAssetAtPath<GameObject>(p),
+                        name = group == "Ships" && shipNames.TryGetValue(id, out var n) ? n : Readable(id),
+                    };
+                })
+                .OrderBy(e => Rank(e.group))
+                .ThenBy(e => e.group, StringComparer.Ordinal).ThenBy(e => e.name, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        static int Rank(string group)
+        {
+            var i = Array.IndexOf(GroupOrder, group);
+            return i >= 0 ? i : GroupOrder.Length; // a new folder goes last
+        }
+
+        public static void WriteCatalog()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath);
+            if (!catalog)
+            {
+                catalog = ScriptableObject.CreateInstance<ModelCatalog>();
+                AssetDatabase.CreateAsset(catalog, CatalogPath);
+            }
+            catalog.entries = Scan();
+            catalog.metersPerUnit = ReadCellMeters() ?? catalog.metersPerUnit;
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>ModelViewer.unity holds one object: the viewer, with the catalog and parts.glb. The scene is added to the build list when it is not there.</summary>
+        static void BuildScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var viewer = new GameObject("ModelViewer").AddComponent<ModelViewer>();
+            var so = new SerializedObject(viewer);
+            so.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath);
+            so.FindProperty("parts").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PartsModel);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene, ViewerScene);
+            var scenes = EditorBuildSettings.scenes;
+            if (!scenes.Any(s => s.path == ViewerScene)) // the build list is ProjectSetup's (Boot first); this only adds its own scene
+                EditorBuildSettings.scenes = scenes.Append(new EditorBuildSettingsScene(ViewerScene, true)).ToArray();
+        }
+
+        /// <summary>"rock_round_2" → "Rock Round 2".</summary>
+        public static string Readable(string id) =>
+            string.Join(" ", id.Split('_').Select(w => w.Length == 0 ? w : char.ToUpperInvariant(w[0]) + w.Substring(1)));
+
+        /// <summary>Metres in one grid cell (art.scale.cell in the design data); null when the file is not there.</summary>
+        public static float? ReadCellMeters()
+        {
+            var file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ShipNames));
+            if (!File.Exists(file)) return null;
+            var m = Regex.Match(File.ReadAllText(file), "scale:\\s*\\{\\s*cell:\\s*([0-9.]+)");
+            return m.Success ? float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null;
+        }
+
+        /// <summary>Ship names from the design data (id: "maxf", name: "Max Fighter"); empty when the file is not there.</summary>
+        static Dictionary<string, string> ReadShipNames()
+        {
+            var names = new Dictionary<string, string>();
+            var file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ShipNames));
+            if (!File.Exists(file)) return names;
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), "id:\\s*\"(\\w+)\",\\s*name:\\s*\"([^\"]+)\""))
+                names.TryAdd(m.Groups[1].Value, m.Groups[2].Value);
+            return names;
+        }
+    }
+}

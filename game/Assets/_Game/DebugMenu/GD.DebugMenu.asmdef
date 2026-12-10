@@ -1,0 +1,6 @@
+{
+    "name": "GD.DebugMenu",
+    "rootNamespace": "GD.DebugMenu",
+    "references": ["GD.Core.View", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

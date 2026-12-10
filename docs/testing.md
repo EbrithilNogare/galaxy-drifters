@@ -22,7 +22,7 @@ One scenario interpreter, written once in C# without the engine (`DevTools/Scena
 | # | Runner | Where, how long | What it does |
 |---|---|---|---|
 | 1 | **Sim runner** (planned: `play-loop`) | any session, seconds | `npm run sim -- <scenario>` → `out/sim/<name>/`: `state-<snapshot>.json`, `events.ndjson`, `map-<snapshot>.svg` (a top-down drawing of ships, headings, rocks, zones, pick-up radii; `tools/play` turns it into a PNG so the AI can look). The Sim's unit tests run earlier, with `dotnet test` from `sim-core` |
-| 2 | **Unity check** | GitHub, automatic, about 10–15 min; on a PC `tools/unity.js test` | Today: import, compile, the editmode tests (`Editor/Tests`, 2 tests) and the "Unity changed nothing" check. Planned in `unity-shell`: a PlayMode smoke test (`Boot` runs 300 frames with no error). No build. Sim tests are not copied in: they run in dotnet (NUnit 4; Unity has 3.5) |
+| 2 | **Unity check** | GitHub, automatic, about 10–15 min; on a PC `tools/unity.js test` | Today: import, compile, the editmode tests (`Editor/Tests`: the boot scene and ship parts, the model catalog matches the Models folder, every model finds its parts, the viewer scene, the starfield) and the "Unity changed nothing" check. Planned in `unity-shell`: a PlayMode smoke test (`Boot` runs 300 frames with no error). No build. Sim tests are not copied in: they run in dotnet (NUnit 4; Unity has 3.5) |
 | 3 | **Real build** | minutes | The web build played in headless Chromium; saves PNGs, state and console log |
 
 **Real build, in a PC session:** `tools/unity.js build-web-dev`, then `node tools/play.js` against `out/build/web`.

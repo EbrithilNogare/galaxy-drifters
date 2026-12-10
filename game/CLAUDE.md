@@ -12,7 +12,7 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 - Change them with an Editor method in `Assets/_Game/Editor/` (for example `ProjectSetup`), run it with `tools/unity.js run <method>`, then commit **what Unity wrote**. Make the method safe to run again.
 - **Id churn:** when Unity rewrites a file only to renumber ids or reorder lines, it is not a change. Agents cannot touch git: **list those files in your report**, and the orchestrator reverts them.
   GitHub's Unity check fails when Unity changes or creates a tracked file.
-- One scene, `Boot.unity`. Everything else is spawned from code and data. No Shader Graph; shaders are hand-written HLSL.
+- Scenes: `Boot.unity` (the game) and the Debug menu's `ModelViewer.unity` (a tool, decisions 2026-12-10), both made by Editor methods. Everything else is spawned from code and data. No Shader Graph; shaders are hand-written HLSL.
 
 ## `.meta` files
 - Every file and folder under `Assets/` has a `.meta` next to it, and no `.meta` is left without its file. Commit them together with the file; move or delete both together.

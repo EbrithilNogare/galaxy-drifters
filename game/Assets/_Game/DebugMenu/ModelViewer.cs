@@ -1,0 +1,106 @@
+using GD.Core.View;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GD.DebugMenu
+{
+    /// <summary>The model viewer scene (ModelViewer.unity holds only this component; the rest is made here). Pick any model of the game
+    /// from the list: one at a time is made, the one before is destroyed. Drag turns the model, wheel and pinch zoom. The camera and the
+    /// sun never move: one directional light fixed in the world, almost behind the camera, a little up and to the side.</summary>
+    public sealed class ModelViewer : MonoBehaviour
+    {
+        const float Fov = 40f, Pitch = 50f, TurnPerPixel = 0.4f, FitMargin = 1.1f, MinZoom = 0.2f, MaxZoom = 4f;
+
+        [SerializeField] ModelCatalog catalog;
+        [SerializeField] GameObject parts;   // parts.glb: the meshes that ship files place by "part:name#n" nodes
+
+        Camera cam;
+        Transform pivot;       // the model turns with this; the bounds' centre of the model sits on it
+        Quaternion spin = Quaternion.identity;
+        float radius = 1f, zoom = 1f;
+        ViewerUi ui;
+
+        void Start()
+        {
+            DebugUi.EnsureEventSystem();
+            MakeCamera();
+            MakeSun();
+            Starfield.Create(cam.transform);
+            pivot = new GameObject("Pivot").transform;
+
+            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0));
+            ui.Gestures.Turn = Turn;
+            ui.Gestures.Zoom = f => zoom = Mathf.Clamp(zoom * f, MinZoom, MaxZoom);
+            if (catalog.entries.Length > 0) Pick(0);
+            if (DebugMenu.ViewerRequestedAt > 0f)
+                Debug.Log($"viewer_ready ms={(Time.realtimeSinceStartup - DebugMenu.ViewerRequestedAt) * 1000f:0} models={catalog.entries.Length}");
+        }
+
+        void MakeCamera()
+        {
+            cam = new GameObject("Camera").AddComponent<Camera>();
+            cam.tag = "MainCamera";
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = PixelFrames.Hex("#07080b"); // space black (docs/design/06-art-style.md)
+            cam.fieldOfView = Fov;
+            cam.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f); // north up, looking down at an angle; it never turns
+        }
+
+        /// <summary>Fixed in the world for good: the light comes from behind the camera, a little up and from the right.</summary>
+        void MakeSun()
+        {
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.None;
+            sun.intensity = 1.25f;
+            sun.transform.rotation = cam.transform.rotation * Quaternion.Euler(18f, -24f, 0f);
+            RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.2f);
+        }
+
+        void Pick(int index)
+        {
+            var entry = catalog.entries[index];
+            for (var i = pivot.childCount - 1; i >= 0; i--) Destroy(pivot.GetChild(i).gameObject);
+            spin = Quaternion.identity;
+            pivot.rotation = spin;
+
+            var body = Instantiate(entry.model, pivot, false);
+            body.name = entry.name;
+            ModelParts.Fill(body, parts);
+            var bounds = ModelParts.BoundsOf(body);
+            body.transform.localPosition = -bounds.center;
+            radius = Mathf.Max(0.01f, bounds.extents.magnitude);
+            zoom = 1f;
+            ui.Select(index);
+            ui.SetInfo($"{entry.name}   {SizeText(bounds.size, catalog.metersPerUnit)}");
+        }
+
+        /// <summary>"100 x 25 x 99 m"; a side of 1000 m or more is shown in km ("1.1 km"). The models are in grid cells, so size × metersPerUnit.</summary>
+        public static string SizeText(Vector3 size, float metersPerUnit)
+        {
+            static string One(float m) => m >= 1000f ? $"{m / 1000f:0.#} km" : m >= 10f ? $"{m:0} m" : $"{m:0.#} m";
+            return $"{One(size.x * metersPerUnit)} x {One(size.y * metersPerUnit)} x {One(size.z * metersPerUnit)}";
+        }
+
+        void Turn(Vector2 pixels)
+        {
+            spin = Quaternion.AngleAxis(-pixels.x * TurnPerPixel, Vector3.up) * Quaternion.AngleAxis(pixels.y * TurnPerPixel, cam.transform.right) * spin;
+            pivot.rotation = spin;
+        }
+
+        /// <summary>Every frame, because the screen may change shape: the model sits in the free part of the screen (right of the list),
+        /// and zoom 1 is the distance at which its bounding sphere just fits there.</summary>
+        void LateUpdate()
+        {
+            var covered = ui.CoveredFraction;
+            var tanV = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
+            var tanH = tanV * cam.aspect;                                     // half the screen's width at distance 1
+            var fit = radius / Mathf.Sin(Mathf.Atan(Mathf.Min(tanV, tanH * (1f - covered)))) * FitMargin;
+            var distance = fit * zoom;
+            var t = cam.transform;
+            t.position = -t.forward * distance - t.right * (covered * distance * tanH);   // the list takes the left: slide the view
+            cam.nearClipPlane = Mathf.Max(0.001f, distance * 0.01f);
+            cam.farClipPlane = (distance + radius) * 20f;
+        }
+    }
+}

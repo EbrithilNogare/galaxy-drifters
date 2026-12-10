@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/App/View/Boot.unity
     guid: 8c36de4740b005843aa252c77c7014ba
+  - enabled: 1
+    path: Assets/_Game/DebugMenu/ModelViewer.unity
+    guid: 662031481cda98b469d678becb430246
   m_configObjects: {}

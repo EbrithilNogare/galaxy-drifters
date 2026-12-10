@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using GD.Core.View;
 using UnityEngine;
 
 namespace GD.App.View
@@ -24,34 +24,9 @@ namespace GD.App.View
         {
             var body = Instantiate(ship);
             body.name = ship.name;
-            FillParts(body, parts);
+            ModelParts.Fill(body, parts);
             Light();
             return Frame(body);
-        }
-
-        /// <summary>Puts a copy of the library part into every "part:name#n" node; returns how many.</summary>
-        public static int FillParts(GameObject body, GameObject library)
-        {
-            var byName = new Dictionary<string, GameObject>();
-            foreach (var t in library.GetComponentsInChildren<Transform>(true))
-                if (t.name.StartsWith("part:") && !t.name.Contains("#")) byName[t.name] = t.gameObject;
-
-            var placed = 0;
-            foreach (var node in body.GetComponentsInChildren<Transform>(true))
-            {
-                var hash = node.name.IndexOf('#');
-                if (!node.name.StartsWith("part:") || hash < 0) continue;
-                if (!byName.TryGetValue(node.name[..hash], out var part))
-                {
-                    Debug.LogWarning($"{body.name}: no {node.name[..hash]} in parts.glb");
-                    continue;
-                }
-                var copy = Instantiate(part, node, false);
-                copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                copy.transform.localScale = Vector3.one;
-                placed++;
-            }
-            return placed;
         }
 
         static void Light()
@@ -66,9 +41,7 @@ namespace GD.App.View
         /// <summary>Camera above and a little behind (south of) the ship, 24° from straight down, north up.</summary>
         static Camera Frame(GameObject body)
         {
-            var bounds = new Bounds(body.transform.position, Vector3.zero);
-            foreach (var r in body.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
-
+            var bounds = ModelParts.BoundsOf(body);
             var cam = new GameObject("Camera").AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.03f, 0.035f, 0.045f);

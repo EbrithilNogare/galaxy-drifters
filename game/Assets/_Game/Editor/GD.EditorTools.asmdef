@@ -1,7 +1,7 @@
 {
     "name": "GD.EditorTools",
     "rootNamespace": "GD.EditorTools",
-    "references": ["GD.App.View"],
+    "references": ["GD.App.View", "GD.Core.View", "GD.DebugMenu"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }
