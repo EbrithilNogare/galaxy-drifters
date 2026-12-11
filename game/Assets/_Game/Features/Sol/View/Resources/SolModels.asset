@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fddf2dc86581468d9d6ee2fc8a3c772, type: 3}
+  m_Name: SolModels
+  m_EditorClassIdentifier: GD.Features.Sol.View::GD.Features.Sol.View.SolModels
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: station_disc
+    model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
+  - id: sun_star
+    model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}
+  - id: planet_terran
+    model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
+  - id: micro
+    model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - id: maxf
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}

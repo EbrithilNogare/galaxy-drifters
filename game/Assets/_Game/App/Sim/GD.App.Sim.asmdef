@@ -1,7 +1,7 @@
 {
     "name": "GD.App.Sim",
     "rootNamespace": "GD.App.Sim",
-    "references": ["GD.Core.Sim", "GD.Data", "GD.Features.Flight.Sim"],
+    "references": ["GD.Core.Sim", "GD.Data", "GD.Features.Flight.Sim", "GD.Features.Sol.Sim"],
     "autoReferenced": true,
     "noEngineReferences": true
 }

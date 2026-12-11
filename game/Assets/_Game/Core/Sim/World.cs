@@ -125,6 +125,9 @@ namespace GD.Core.Sim
 
         public bool Has(int id) => id > 0 && id < has.Length && has[id];
 
+        /// <summary>How many entities have this component.</summary>
+        public int Count { get; private set; }
+
         /// <summary>The component by reference, to change it in place. The entity must have one.</summary>
         public ref T Get(int id)
         {
@@ -142,6 +145,7 @@ namespace GD.Core.Sim
                 Array.Resize(ref items, size);
                 Array.Resize(ref has, size);
             }
+            if (!has[id]) Count++;
             items[id] = value;
             has[id] = true;
         }
@@ -149,6 +153,7 @@ namespace GD.Core.Sim
         public void Remove(int id)
         {
             if (!Has(id)) return;
+            Count--;
             has[id] = false;
             items[id] = default;
         }

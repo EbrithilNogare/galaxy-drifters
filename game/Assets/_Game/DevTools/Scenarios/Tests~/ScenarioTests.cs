@@ -13,7 +13,7 @@ namespace GD.DevTools.Scenarios.Tests
         // Single quotes stand for double quotes.
         static string Q(string s) => s.Replace('\'', '"');
 
-        static Simulation Game(ulong seed) => NewGame.Create(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _);
+        static Simulation Game(ulong seed) => NewGame.Bare(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _); // a bare world: these tests count entities
 
         static ScenarioResult Run(string json) => ScenarioRun.Start(Scenario.Parse(Q(json)), Game).Run();
 
@@ -182,7 +182,7 @@ namespace GD.DevTools.Scenarios.Tests
             sim.Send(new Command("move.to", player, new Vec2(9f, 0.1f)));
             sim.Step(20);
             var text = recorder.Export(7, "abcd", sim.Tick);
-            var replayed = ScenarioRun.Start(Scenario.Parse(text), Game, "abcd");
+            var replayed = ScenarioRun.Start(Scenario.Parse(text), seed => NewGame.Create(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _), "abcd"); // the whole game, pilots and all
             Assert.That(text, Does.Contain("\"at\":10,\"command\"").And.Contain("\"at\":15,\"command\""));
             replayed.Sim.World.Bodies.Get(player).Vel = new Vec2(0.5f, 0.25f); // the recorded run set this by hand: no command carries it yet
             var r = replayed.Run();

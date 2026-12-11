@@ -176,5 +176,17 @@ namespace GD.Core.Sim.Tests
             for (int t = 0; t < 1000; t++) sim.Step();
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
         }
+
+        [Test]
+        public void AStoreCountsItsComponents()
+        {
+            var world = new World();
+            var a = world.Create(); var b = world.Create();
+            Assert.That(world.Bodies.Count, Is.Zero);
+            world.Bodies.Set(a, Body.At(Vec2.Zero)); world.Bodies.Set(b, Body.At(Vec2.Zero)); world.Bodies.Set(b, Body.At(new Vec2(1, 1)));
+            Assert.That(world.Bodies.Count, Is.EqualTo(2), "setting twice is one");
+            world.Destroy(a);
+            Assert.That(world.Bodies.Count, Is.EqualTo(1));
+        }
     }
 }

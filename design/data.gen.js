@@ -47,6 +47,20 @@ window.GDD_DATA = {
    "holds": "Distant stars"
   }
  ],
+ "pilotflight": [
+  {
+   "id": "default",
+   "pace": 0.6,
+   "steer": 1.4,
+   "approach": 0.5,
+   "turn": 3,
+   "turnFrom": 10,
+   "arrive": 8,
+   "waitMin": 2,
+   "waitMax": 7,
+   "legMax": 60
+  }
+ ],
  "ships": [
   {
    "id": "nano",
@@ -234,6 +248,98 @@ window.GDD_DATA = {
    "cargo": 40000,
    "speed": 65,
    "mass": 90
+  }
+ ],
+ "systems": [
+  {
+   "id": "sol",
+   "name": "Sol",
+   "star": "yellow",
+   "bodies": [
+    {
+     "name": "Mercury",
+     "type": "rocky",
+     "au": 0.39
+    },
+    {
+     "name": "Venus",
+     "type": "rocky",
+     "au": 0.72
+    },
+    {
+     "name": "Earth",
+     "type": "terran",
+     "au": 1,
+     "station": "disc"
+    },
+    {
+     "name": "Mars",
+     "type": "rocky",
+     "au": 1.52
+    },
+    {
+     "name": "The Belt",
+     "type": "belt",
+     "au": 2.7
+    },
+    {
+     "name": "Jupiter",
+     "type": "gas",
+     "au": 5.2
+    },
+    {
+     "name": "Saturn",
+     "type": "gas",
+     "au": 9.5
+    }
+   ],
+   "startX": 0,
+   "startY": 0,
+   "stations": [
+    {
+     "name": "Earth Station",
+     "body": "Earth",
+     "model": "station_disc",
+     "x": 89,
+     "y": 6,
+     "cells": 150
+    }
+   ],
+   "backdrop": [
+    {
+     "id": "sun",
+     "model": "sun_star",
+     "layer": "planets",
+     "x": -131,
+     "y": 151,
+     "depth": 160,
+     "size": 16,
+     "tint": "#ffe9b0",
+     "mute": 0.35,
+     "glow": 4
+    },
+    {
+     "id": "earth",
+     "body": "Earth",
+     "model": "planet_terran",
+     "layer": "planets",
+     "x": 37,
+     "y": 115,
+     "depth": 130,
+     "size": 14,
+     "tint": "#d4dbe6",
+     "mute": 0.5,
+     "glow": 0
+    }
+   ],
+   "pilots": [
+    "micro",
+    "mili",
+    "maxf"
+   ],
+   "pilotX": 40,
+   "pilotY": 5,
+   "pilotArea": 55
   }
  ]
 };

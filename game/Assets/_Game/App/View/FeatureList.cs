@@ -8,6 +8,7 @@ namespace GD.App.View
         public static void Start(ViewContext view)
         {
             GD.Features.Flight.View.FlightView.Start(view);
+            GD.Features.Sol.View.SolView.Start(view);
         }
     }
 }

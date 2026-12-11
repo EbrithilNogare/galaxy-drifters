@@ -1,0 +1,26 @@
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Sol.Sim
+{
+    /// <summary>The Sol feature (task slice-sol; docs/design/03-universe-zones.md): the start system laid out on the play plane from data/systems.json,
+    /// Earth Station at true size, and a few Earth pilots flying round it. The planets and the sun behind are only pictures (its View draws them from
+    /// the same data). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>, <see cref="Systems"/> and <see cref="Begin"/>; its View is SolView.</summary>
+    public static class SolFeature
+    {
+        /// <summary>The system a new game starts in.</summary>
+        public const string StartSystem = "sol";
+
+        public static Topic[] Topics() => new Topic[] { StarSystem.Topic(), PilotTuning.Topic() };
+
+        /// <param name="scenery">False: no station and no pilots (NewGame.Bare).</param>
+        public static ISystem[] Systems(DataSet data, bool scenery = true) => new ISystem[] { new Pilots(data, scenery) };
+
+        /// <summary>The start system's data.</summary>
+        public static StarSystem Home(DataSet data) =>
+            StarSystem.Find(data, StartSystem) ?? throw new DataException(new[] { $"systems.json: no system \"{StartSystem}\" (the one a new game starts in)" });
+
+        /// <summary>A new game: the player stands at the system's start point. The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
+        public static void Begin(Simulation sim, DataSet data, int player) => sim.World.Bodies.Set(player, Body.At(Home(data).Start));
+    }
+}

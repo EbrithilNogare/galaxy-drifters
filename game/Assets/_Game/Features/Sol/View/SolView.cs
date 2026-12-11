@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Sol.Sim;
+using UnityEngine;
+
+namespace GD.Features.Sol.View
+{
+    /// <summary>Sol's View: draws what the Sim holds (the station and the pilots, each an entity with a body, so <see cref="BodyViews"/> moves them),
+    /// turns the pilots' models to their headings, and draws the planets and the sun behind the play plane. The background is not in the Sim
+    /// (no rule reads it): data/systems.json says where, how deep and how big, and its layer in data/layers.json how fast it drifts as the camera
+    /// follows the player. Reads the Sim afresh every frame, so a Sim swapped in by a scenario is drawn too. Runs after Flight's View (the camera has moved).</summary>
+    [DefaultExecutionOrder(115)]
+    public sealed class SolView : MonoBehaviour
+    {
+        ViewContext view;
+        SolModels models;
+        StarSystem system;
+        readonly List<BackdropView> backdrop = new List<BackdropView>();
+
+        public int Backdrops => backdrop.Count;
+
+        public static SolView Start(ViewContext view)
+        {
+            var self = new GameObject("Sol").AddComponent<SolView>();
+            self.view = view;
+            self.system = StarSystem.Find(view.Data, SolFeature.StartSystem);
+            self.models = Resources.Load<SolModels>(SolModels.Resource);
+            if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
+            else if (self.system != null) self.MakeBackdrop();
+            self.Draw();
+            return self;
+        }
+
+        void MakeBackdrop()
+        {
+            foreach (var b in system.Backdrop)
+            {
+                var model = models.Find(b.Model);
+                if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
+                var layer = SpaceLayer.Find(view.Data, b.Layer);
+                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), layer.Parallax, view.Camera.transform.rotation));
+            }
+        }
+
+        void LateUpdate() => Draw();
+
+        /// <summary>One frame of drawing (the editmode tests call it: Unity runs no LateUpdate there).</summary>
+        public void Draw()
+        {
+            var sim = view.Driver.Sim;
+            if (sim == null || !models) return;
+            var focus = view.Camera.Focus;
+            foreach (var b in backdrop) b.Place(focus);
+
+            var stations = sim.World.Find<Station>();
+            var pilots = sim.World.Find<Pilot>();
+            for (int id = 1; id < sim.World.NextId; id++)
+            {
+                if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false);
+                if (pilots == null || !pilots.Has(id)) continue;
+                if (!view.Bodies.Of(id)) Show(id, models.Find(pilots.Get(id).Class), true);
+                var model = view.Bodies.Of(id);
+                if (!model) continue;
+                ref var p = ref pilots.Get(id);
+                model.rotation = SimSpace.Facing(p.PrevHeading + Wrap(p.Heading - p.PrevHeading) * view.Driver.Alpha);
+            }
+        }
+
+        /// <summary>A copy of the model with its parts filled in, drawn at the body of the entity; a ship gets a thruster on each engine slot
+        /// (like the player's ship) and no detail layer (that is the player's alone, docs/design/06-art-style.md rule 9).</summary>
+        void Show(int entity, GameObject model, bool ship)
+        {
+            if (!model) { Debug.LogError($"Sol: no model for entity {entity} in SolModels"); return; }
+            var body = Instantiate(model);
+            body.name = model.name;
+            ModelParts.Fill(body, models.parts);
+            if (ship) ModelParts.Mount(body, models.parts, "engine_", "part:thruster");
+            ModelParts.Show(body, Side.Outside);
+            view.Bodies.Add(entity, body);
+        }
+
+        static float Wrap(float a)
+        {
+            const float Tau = 2f * Mathf.PI;
+            a %= Tau;
+            if (a > Mathf.PI) a -= Tau;
+            else if (a <= -Mathf.PI) a += Tau;
+            return a;
+        }
+    }
+}

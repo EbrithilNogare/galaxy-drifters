@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using GD.App.Sim;
+using GD.App.Sim.Tests;
+using GD.Core.Sim;
+using GD.Data;
+using GD.Features.Sol.Sim;
+using NUnit.Framework;
+
+namespace GD.Features.Sol.Tests
+{
+    /// <summary>Sol: its data (data/systems.json, data/pilotflight.json), the station and the Earth pilots in a new game.</summary>
+    public class SolTests
+    {
+        static StarSystem Sol(DataSet data) => SolFeature.Home(data);
+
+        /// <summary>A new game one tick in: Sol's station and pilots are made in the first tick.</summary>
+        static Simulation Game(ulong seed = 1)
+        {
+            var sim = NewGame.Create(seed, AppSimTests.RepoData(), out _);
+            sim.Step();
+            return sim;
+        }
+
+        static List<int> Pilots(Simulation sim)
+        {
+            var store = sim.World.Find<Pilot>();
+            var ids = new List<int>();
+            for (int id = 1; id < sim.World.NextId; id++) if (store.Has(id)) ids.Add(id);
+            return ids;
+        }
+
+        // --- the data
+
+        [Test]
+        public void SolIsEarthStationAtTrueSizeEarthAndTheSunBehindAndAFewPilots()
+        {
+            var sol = Sol(AppSimTests.RepoData());
+            Assert.That(sol.Stations, Has.Length.EqualTo(1));
+            Assert.That((sol.Stations[0].Model, sol.Stations[0].Cells, sol.Stations[0].Body), Is.EqualTo(("station_disc", 150f, "Earth")), "docs/design/11-models.md: 150 cells across");
+            Assert.That(sol.Bodies.Length, Is.EqualTo(7));
+            Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
+            Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
+            Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Model, Is.EqualTo("sun_star"));
+            Assert.That(sol.Pilots.Length, Is.InRange(3, 5));
+            Assert.That(sol.Pilots, Is.SubsetOf(new[] { "micro", "mili", "maxf" }), "the Nano is the player's: pilots fly the other human ships");
+        }
+
+        [Test]
+        public void TheStationIsBesideTheStart()
+        {
+            var sol = Sol(AppSimTests.RepoData());
+            var edge = (sol.Stations[0].At - sol.Start).Length - sol.Stations[0].Cells / 2;
+            Assert.That(edge, Is.InRange(-sol.Stations[0].Cells / 2, 40f), "the player starts over or just beside the station, not a screen away");
+        }
+
+        [TestCase("\"depth\": 160", "\"depth\": 5", "depth")]
+        [TestCase("\"depth\": 160", "\"depth\": 5000", "depth")]
+        [TestCase("\"size\": 16", "\"size\": 0", "size")]
+        [TestCase("\"cells\": 150", "\"cells\": 3", "cells")]
+        [TestCase("\"pilotArea\": 55", "\"pilotArea\": 2", "pilotArea")]
+        [TestCase("\"pilotArea\": 55", "\"pilotArea\": 9000", "pilotArea")]
+        [TestCase("\"pilots\": [\"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\"]", "pilots")]
+        [TestCase("\"pilots\": [\"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"micro\", \"cruiser\"]", "cruiser")]
+        [TestCase("\"layer\": \"planets\"", "\"layer\": \"fog\"", "fog")]
+        [TestCase("\"body\": \"Earth\", \"model\": \"station_disc\"", "\"body\": \"Pluto\", \"model\": \"station_disc\"", "Pluto")]
+        [TestCase("\"x\": 89, \"y\": 6", "\"x\": 0, \"y\": 1e9", "y")]
+        public void TheSystemsDataRefusesWhatIsOutOfRangeOrPointsNowhere(string from, string to, string saysSo)
+        {
+            var files = AppSimTests.RepoFiles();
+            Assert.That(files["systems"], Does.Contain(from), "the test's text is in data/systems.json");
+            files["systems"] = files["systems"].Replace(from, to);
+            Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains(saysSo));
+        }
+
+        [Test]
+        public void ANewGameNeedsTheStartSystem()
+        {
+            var files = AppSimTests.RepoFiles();
+            files["systems"] = files["systems"].Replace("\"id\": \"sol\"", "\"id\": \"terra\"");
+            var data = DataSet.Load(files, FeatureList.Topics());
+            Assert.That(() => NewGame.Create(1, data, out _), Throws.TypeOf<DataException>().With.Message.Contains("sol"));
+        }
+
+        [Test]
+        public void ASecondStationInOneSystemIsRefused()
+        {
+            var files = AppSimTests.RepoFiles();
+            var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_disc\", \"x\": 89, \"y\": 6, \"cells\": 150 }";
+            Assert.That(files["systems"], Does.Contain(one));
+            files["systems"] = files["systems"].Replace(one, one + ", " + one);
+            Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("at most one"));
+        }
+
+        [TestCase("\"pace\": 0.6", "\"pace\": 0", "pace")]
+        [TestCase("\"pace\": 0.6", "\"pace\": 1.5", "pace")]
+        [TestCase("\"steer\": 1.4", "\"steer\": 40", "steer")]
+        [TestCase("\"waitMin\": 2", "\"waitMin\": 20", "waitMax")]
+        [TestCase("\"legMax\": 60", "\"legMax\": 0", "legMax")]
+        [TestCase("\"arrive\": 8", "\"arrive\": 0", "arrive")]
+        public void ThePilotFlightDataRefusesWhatIsOutOfRange(string from, string to, string saysSo)
+        {
+            var files = AppSimTests.RepoFiles();
+            Assert.That(files["pilotflight"], Does.Contain(from));
+            files["pilotflight"] = files["pilotflight"].Replace(from, to);
+            Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains(saysSo));
+        }
+
+        // --- a new game
+
+        [Test]
+        public void ANewGameHasThePlayerFirstThenTheStationThenThePilots()
+        {
+            var sim = NewGame.Create(1, AppSimTests.RepoData(), out var player);
+            var sol = Sol(AppSimTests.RepoData());
+            Assert.That(player, Is.EqualTo(1), "scenarios send the player's commands to entity 1");
+            Assert.That(sim.World.NextId, Is.EqualTo(2), "before the first tick only the player exists");
+            sim.Step();
+            Assert.That(sim.World.Bodies.Get(1).Pos, Is.EqualTo(sol.Start));
+            var station = sim.World.Find<Station>();
+            Assert.That(station.Has(2) && !station.Has(1), Is.True);
+            Assert.That(station.Get(2).Model, Is.EqualTo("station_disc"));
+            Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(sol.Stations[0].At));
+            Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5 }));
+            Assert.That(Pilots(sim).ConvertAll(id => sim.World.Find<Pilot>().Get(id).Class), Is.EqualTo(sol.Pilots));
+            Assert.That(sim.World.Ships.Has(3), Is.False, "pilots are not Flight's ships: Flight would drag them");
+        }
+
+        [Test]
+        public void ABareGameHasOnlyThePlayerEvenAfterTicks()
+        {
+            var sim = NewGame.Bare(1, AppSimTests.RepoData(), out _);
+            sim.Step(60);
+            Assert.That(sim.World.NextId, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void WhatIsMadeBeforeTheFirstTickKeepsItsNumber()
+        {
+            var sim = NewGame.Create(1, AppSimTests.RepoData(), out _);
+            var first = sim.World.Create();   // what a scenario starts with
+            var second = sim.World.Create();
+            sim.World.Bodies.Set(first, Body.At(Vec2.Zero)); sim.World.Bodies.Set(second, Body.At(Vec2.Zero));
+            sim.Step();
+            Assert.That((first, second), Is.EqualTo((2, 3)), "removing Sol must not renumber anything");
+            Assert.That(sim.World.Find<Station>().Has(4), Is.True, "the station comes after them");
+        }
+
+        [Test]
+        public void TheCoreRunsWithoutSol()
+        {
+            var sim = new Simulation(1, new Motion());
+            var id = sim.World.Create();
+            sim.World.Bodies.Set(id, Body.At(Vec2.Zero, new Vec2(1, 0)));
+            sim.Step(30);
+            Assert.That(sim.World.Bodies.Get(id).Pos.X, Is.EqualTo(1f).Within(0.01f));
+            Assert.That(sim.World.Find<Pilot>(), Is.Null);
+        }
+
+        // --- the pilots fly
+
+        [Test]
+        public void TheSameSeedGivesTheSamePilotsAndAnotherSeedGivesOthers()
+        {
+            ulong Run(ulong seed) { var sim = Game(seed); sim.Step(30 * 90); return sim.Hash(); }
+            Assert.That(Run(4), Is.EqualTo(Run(4)));
+            Assert.That(Run(4), Is.Not.EqualTo(Run(5)));
+        }
+
+        [Test]
+        public void PilotsStayInTheAreaAndNeverStop()
+        {
+            var data = AppSimTests.RepoData();
+            var sol = Sol(data);
+            var sim = NewGame.Create(2, data, out _);
+            sim.Step();
+            var ids = Pilots(sim);
+            var store = sim.World.Find<Pilot>();
+            var centre = sol.PilotAt;
+            var tuning = data.Get(PilotTuning.Topic())[0];
+            int longest = (int)((tuning.WaitMax + tuning.LegMax) * Simulation.TickRate) + 60;   // rest, then one flight at the most, before a new point
+            var still = new int[ids.Count];
+            var visited = new List<HashSet<Vec2>>();
+            foreach (var _ in ids) visited.Add(new HashSet<Vec2>());
+            var travelled = new float[ids.Count];
+            float worst = 0;
+            for (int t = 0; t < 30 * 600; t++)   // ten minutes
+            {
+                sim.Step();
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    ref var b = ref sim.World.Bodies.Get(ids[i]);
+                    worst = Math.Max(worst, (b.Pos - centre).Length);
+                    travelled[i] += (b.Pos - b.Prev).Length;
+                    visited[i].Add(store.Get(ids[i]).Target);
+                    still[i] = b.Vel.Length < 0.05f ? still[i] + 1 : 0;
+                    Assert.That(still[i], Is.LessThan(longest), $"pilot {ids[i]} stood still for {still[i] / 30f} s");
+                }
+            }
+            Assert.That(worst, Is.LessThan(sol.PilotArea + 6), "pilots stay round the station (a little overshoot at most)");
+            for (int i = 0; i < ids.Count; i++)
+            {
+                Assert.That(visited[i].Count, Is.GreaterThan(10), $"pilot {ids[i]} kept finding new points");
+                Assert.That(travelled[i], Is.GreaterThan(300f), $"pilot {ids[i]} flew {travelled[i]} cells in 10 minutes");
+            }
+        }
+
+        [Test]
+        public void EveryPilotFliesAtMostItsClassesPace()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = NewGame.Create(3, data, out _);
+            sim.Step();
+            var pace = data.Get(PilotTuning.Topic())[0].Pace;
+            var store = sim.World.Find<Pilot>();
+            var top = new Dictionary<int, float>();
+            foreach (var id in Pilots(sim)) top[id] = Ships.Find(data, store.Get(id).Class).Speed / Ships.PixelsPerCell * pace;
+            for (int t = 0; t < 30 * 120; t++)
+            {
+                sim.Step();
+                foreach (var pair in top) Assert.That(sim.World.Bodies.Get(pair.Key).Vel.Length, Is.LessThanOrEqualTo(pair.Value * 1.001f), $"pilot {pair.Key}");
+            }
+        }
+
+        [Test]
+        public void ThePlayersFlightIsNotDisturbedByTheScenery()
+        {
+            var sim = Game();
+            sim.Send(new Command(Commands.MoveTo, 1, new Vec2(10, 0)));
+            sim.Step(240);
+            Assert.That((sim.World.Bodies.Get(1).Pos - new Vec2(10, 0)).Length, Is.LessThan(0.5f));
+            Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(Sol(AppSimTests.RepoData()).Stations[0].At), "the station stays where it is");
+        }
+
+        [Test]
+        public void AFlyingGameIsStillATickThatAllocatesNothing()
+        {
+            var sim = Game();
+            sim.Step(60);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            sim.Step(300);
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(2048), "bytes allocated by 300 ticks");
+        }
+    }
+}

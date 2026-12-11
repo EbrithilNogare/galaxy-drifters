@@ -1,0 +1,144 @@
+using System.Linq;
+using GD.App.View;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Sol.Sim;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GD.Features.Sol.View.Tests
+{
+    /// <summary>Sol's View on the real models and the real data: the model list is current, the station is its true size, the game builds with the
+    /// feature and without it, the pilots are drawn and turn to their headings, the background drifts at its layer's parallax.</summary>
+    public class SolViewTests
+    {
+        [OneTimeSetUp]
+        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+
+        [TearDown]
+        public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        static StarSystem Sol() => SolFeature.Home(GameData.Load());
+
+        static GameRoot Game()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            return root;
+        }
+
+        [Test]
+        public void TheModelListHasEveryModelTheDataNames()
+        {
+            var models = AssetDatabase.LoadAssetAtPath<SolModels>(SolSetup.Asset);
+            Assert.NotNull(models, $"{SolSetup.Asset} is missing: run ProjectSetup");
+            Assert.NotNull(models.parts, "parts.glb");
+            var wanted = SolSetup.Wanted();
+            CollectionAssert.AreEqual(wanted, models.models.Select(e => e.id).ToArray(), "out of date: run ProjectSetup");
+            foreach (var id in wanted) Assert.NotNull(models.Find(id), $"no model {id}.glb under Art/Models");
+        }
+
+        [Test]
+        public void TheStationIsItsTrueSizeAcross()
+        {
+            var station = Sol().Stations[0];
+            var body = Object.Instantiate(SolSetup.Load(station.Model));
+            try
+            {
+                ModelParts.Fill(body, AssetDatabase.LoadAssetAtPath<GameObject>(SolSetup.Parts));
+                var size = ModelParts.BoundsOf(body).size;
+                Assert.That(Mathf.Max(size.x, size.z), Is.EqualTo(station.Cells).Within(station.Cells * 0.03f), "docs/design/11-models.md: a station is 150 cells across");
+            }
+            finally { Object.DestroyImmediate(body); }
+        }
+
+        [Test]
+        public void TheGameBuildsWithSolStationPilotsAndBackground()
+        {
+            var root = Game();
+            var sol = Sol();
+            var view = Object.FindAnyObjectByType<SolView>();
+            Assert.NotNull(view, "SolView started");
+            Assert.AreEqual(1, root.Bodies.Count, "before the first tick only the player exists");
+            root.Driver.Freeze();
+            root.Driver.Step(1);   // Sol makes its station and pilots in the first tick
+            view.Draw();
+            Assert.AreEqual(1 + sol.Stations.Length + sol.Pilots.Length, root.Bodies.Count, "the player, the station and every pilot are drawn");
+            Assert.AreEqual(sol.Backdrop.Length, view.Backdrops);
+            Assert.NotNull(root.Bodies.Of(2), "entity 2 is the station");
+            Assert.AreEqual(sol.Stations[0].At.X, root.Bodies.Of(2).position.x, 1e-3f);
+            Assert.AreEqual(sol.Stations[0].At.Y, root.Bodies.Of(2).position.z, 1e-3f);
+            Assert.AreEqual(sol.Start.X, root.Bodies.Of(1).position.x, 1e-3f, "the player starts at the start point");
+            Assert.NotNull(GameObject.Find("sun")?.GetComponentInChildren<MeshRenderer>(), "the sun is drawn");
+            Assert.NotNull(GameObject.Find("sun/Glow"), "with its glow");
+            Assert.Null(GameObject.Find("earth/Glow"), "the planet has none");
+        }
+
+        [Test]
+        public void TheGameBuildsWithoutSolToo()
+        {
+            // A Sim made without Sol's systems (what the lists give once its lines are deleted) and a View that is asked to draw Sol anyway: nothing is drawn, nothing fails.
+            var driver = new GameObject("Driver").AddComponent<TickDriver>();
+            var sim = new Simulation(1, new GD.Core.Sim.Motion());
+            var player = sim.World.Create();
+            sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
+            driver.Run(sim);
+            var camera = GameCamera.Create();
+            var bodies = BodyViews.Create(driver);
+            var view = SolView.Start(new ViewContext(driver, camera, bodies, GameData.Load(), player));
+            driver.Step(5);
+            Assert.AreEqual(0, bodies.Count, "no station and no pilots in this Sim, so none drawn");
+            Assert.NotNull(view);
+            Assert.IsNull(sim.World.Find<Pilot>());
+        }
+
+        [Test]
+        public void EveryPilotIsDrawnAndItsNosePointsWhereItsHeadingSays()
+        {
+            var root = Game();
+            var sim = root.Driver.Sim;
+            root.Driver.Freeze();
+            root.Driver.Step(90);
+            Object.FindAnyObjectByType<SolView>().Draw();
+            var pilots = sim.World.Find<Pilot>();
+            var seen = 0;
+            for (int id = 1; id < sim.World.NextId; id++)
+            {
+                if (!pilots.Has(id)) continue;
+                var model = root.Bodies.Of(id);
+                Assert.NotNull(model, $"pilot {id} is drawn");
+                seen++;
+            }
+            Assert.AreEqual(Sol().Pilots.Length, seen);
+            root.Driver.Step(1);
+            Object.FindAnyObjectByType<SolView>().Draw();
+            for (int id = 1; id < sim.World.NextId; id++)
+            {
+                if (!pilots.Has(id)) continue;
+                Assert.Less(Quaternion.Angle(SimSpace.Facing(pilots.Get(id).Heading), root.Bodies.Of(id).rotation), 1f, $"pilot {id}");
+            }
+        }
+
+        [Test]
+        public void TheBackgroundDriftsAtItsLayersParallaxOnly()
+        {
+            Game();
+            var parallax = SpaceLayer.Find(GameData.Load(), "planets").Parallax;
+            var sun = GameObject.Find("sun").transform;
+            var camera = Object.FindAnyObjectByType<GameCamera>();
+            camera.LookAt(Vector3.zero);
+            Object.FindAnyObjectByType<SolView>().Draw();
+            var home = sun.position;
+            camera.LookAt(new Vector3(200f, 0f, 100f));
+            Object.FindAnyObjectByType<SolView>().Draw();
+            var moved = sun.position - home;
+            Assert.AreEqual((1f - parallax) * 200f, moved.x, 1e-2f, "it follows the camera except for its parallax share");
+            Assert.AreEqual((1f - parallax) * 100f, moved.z, 1e-2f);
+            Assert.Less(sun.position.y, -20f, "far below the play plane");
+        }
+    }
+}

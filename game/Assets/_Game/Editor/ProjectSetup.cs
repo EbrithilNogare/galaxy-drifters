@@ -23,6 +23,7 @@ namespace GD.EditorTools
             Models();
             Player();
             Boot();
+            SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
             UiKitSetup.Run(); // the pixel font assets and TextMesh Pro's settings (UI/Resources)
             DebugMenuSetup.Run(); // the model catalog and the viewer scene; adds the scene to the build list after Boot
             AssetDatabase.SaveAssets();

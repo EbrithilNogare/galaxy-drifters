@@ -8,7 +8,7 @@ Universe → Galaxies (4) → Star systems (31, one hexagon each) → Bodies (st
 - System → system: **edge jumps** through a side of the hexagon to the neighbour on that side (`05-energy-flight.md`).
 - Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. Inside it is a normal system with the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
 - Galaxies and systems are **placed by hand** (`universe.systems`). The seed only places ores and enemies, never which species lives where.
-- The start is Sol, our Solar System, with Earth Station above Earth.
+- The start is Sol, our Solar System, with Earth Station above Earth. Its layout is `data/systems.json` (the design's planet list with real distances in au, and what the game draws on the play plane): the player starts at the plane's origin, just off the west corner of Earth Station (the disc, 150 cells): its rim, container ring and next step show as nested chevrons on the right of the first screen, with open space to fly into; Earth and the Sun are background pictures (layer `planets`, not to scale, dulled): Earth upper middle, the Sun with its glow upper left, where the key light comes from.
 
 ## Galaxies
 Few systems, laid out in the galaxy's own shape. The map draws them as they are (`gdd.html` → Universe).
@@ -49,6 +49,7 @@ Zones are areas inside systems, and whole systems can be mostly one zone. They s
 ## Pilots
 NPC pilots live like players (`pilots` in the data). They mine, sell at stations, fight enemies and take contracts you never see; they never take yours.
 They never attack you or each other, and you cannot attack them. Their ship fits their level and zone. More pilots in safe zones, few in danger; no names.
+In Sol 3 Earth pilots (a Micro, Mili and Max Fighter: the Nano is the player's, so the player knows which ship is theirs, `pilots` in `data/systems.json`) fly between random points round Earth Station and rest a few seconds at each (`data/pilotflight.json`; neutral for now: no fighting, no docking).
 They die and respawn like you and drop nothing. Only stations buy and sell, at fixed prices.
 Their chat: a few lines, mostly calls for help with bosses. Pilots exist only in the Milky Way; nobody else can cross a black hole.
 

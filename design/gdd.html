@@ -441,7 +441,7 @@ const npc=(f,i=0,o={})=>SV.ship(FAC[f].ships[i].id,{main:FAC[f].pal.hull,accent:
 const mounts=(art,X,Y,head,has)=>{const c=SV.canvas(...art),s=Math.sin(head+Math.PI/2),k=Math.cos(head+Math.PI/2);return c.info.guns.map((g,i)=>{const a=g[0]+g[2]/2-c.width/2,b=g[1]+g[2]/2-c.height/2;return{g,id:has?has[i]:'laser',x:X+a*k-b*s,y:Y+a*s+b*k};}).filter(m=>m.id);};
 /** Ship with turrets that turn on their own. art = ship without guns, aim = direction of the guns, has = laser id per slot (all slots if left out). */
 const armed=(x,art,X,Y,head,aim,has)=>{put(x,art,X,Y,1,head+Math.PI/2);for(const m of mounts(art,X,Y,head,has))put(x,['gun'+m.id+m.g.slice(2),()=>P.gun(m.g,m.id)],m.x,m.y,1,aim+Math.PI/2);};
-const st=id=>['station'+id,()=>P.station(id)],HOME=G.universe.homeSystem.bodies.find(b=>b.station).station;
+const st=id=>['station'+id,()=>P.station(id)],HOMESYS=G.systems.find(s=>s.id==='sol'),HOME=HOMESYS.bodies.find(b=>b.station).station;
 /** Station with ships in some of its docks. */
 const PARKED=[['pilots',1],['pilots',0],['pilots',2],['pilots',0],['pilots',1],['pilots',2]];
 const busy=(x,id,cx,cy,z=1)=>{put(x,st(id),cx,cy,z);P.docks(id).forEach((d,i)=>{if(i%3===1)put(x,npc(...PARKED[(i/3|0)%6],{thrust:0}),cx+d.x*z,cy+d.y*z,z,d.a-Math.PI/2);});};
@@ -554,7 +554,7 @@ $('#costs').innerHTML='<tr><th>Module</th>'+G.marks.map(m=>`<th>${m.name}</th>`)
     $('#galaxies').append(el('div',{class:'card'},el('div',{class:'art',style:'padding:0;overflow:hidden'},c),el('h3',{},g.name),el('div',{class:'tags'},g.zones.map(z=>el('span',{class:'tag',style:`color:${ZONE[z].color};border-color:${ZONE[z].color}`},ZONE[z].name)),el('span',{class:'tag'},g.note))));}
   {const c=document.createElement('canvas');c.width=840;c.height=520;c.style.cssText='width:100%;background:#070a12';hexMap(c.getContext('2d'),840,520,['milky'],{labels:true,you:'sol'});$('#gmap').append(c);
     $('#gmap').append(el('div',{class:'legend',style:'position:absolute;left:10px;bottom:8px'},G.zones.map(z=>el('span',{style:'color:#dfe6f3'},el('i',{class:'sw',style:`background:${z.color}`}),z.name))));}
-  {const W=480,H=300,[c,x]=cv(W,H),cx=W/2,cy=H/2,ry=.62,hs=G.universe.homeSystem,HO=G.universe.systems.find(q=>q.id==='sol').ores;stars(x,W,H,21,260);const rad=au=>22+Math.sqrt(au)*44;
+  {const W=480,H=300,[c,x]=cv(W,H),cx=W/2,cy=H/2,ry=.62,hs=HOMESYS,HO=G.universe.systems.find(q=>q.id==='sol').ores;stars(x,W,H,21,260);const rad=au=>22+Math.sqrt(au)*44;
     for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const a=Math.atan2((j-cy)/ry,i-cx),d=Math.hypot(i-cx,(j-cy)/ry);if(d>rad(2.2)+8&&a>-.75&&a<.55&&(i+j)%6===0)R(x,i,j,1,1,'#2b161c');if(d>rad(8)+16&&(i*3+j)%9===0)R(x,i,j,1,1,'#191530');}
     put(x,cloud(130,80,'#c05a9a',7),400,56);for(const b of hs.bodies)dots(x,cx,cy,rad(b.au),rad(b.au)*ry,'#28314a');dots(x,cx,cy,rad(1.4),rad(1.4)*ry,'#3fd6a8');dots(x,cx,cy,rad(5.8),rad(5.8)*ry,'#f2b84b');
     const rb=rng(5);for(let k=0;k<32;k++){const a=k/32*6.28+rb()*.08,r=rad(hs.bodies.find(b=>b.type==='belt').au)+(rb()-.5)*12;put(x,res(HO[k%2],k%4),cx+Math.cos(a)*r,cy+Math.sin(a)*r*ry,.16);}
@@ -786,7 +786,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     if(S.t>=S.look){S.look=S.t+.25;S.dots=foes.filter(q=>!q.back).map(q=>[(q.x-you.x)/1300,(q.y-you.y)/1300,q.angry||FAC[q.f].stance==='hostile'?'#ff9f3a':'#aab4c4']);}
     S.areas=HUD.screen(x,W,H,gui(),big);if(S.news)HUD.toast(x,W,H,S.news,S.t-S.news.at,big);
     if(S.panel)S.areas=PANEL[S.panel]();if(S.map)showMap();}
-  const gui=()=>({level:SHIPS.levelOf(st.xp).level,xp:[SHIPS.levelOf(st.xp).have,SHIPS.levelOf(st.xp).need],hp:[Math.max(0,you.hp),you.maxHp],shield:[you.shield,you.maxShield],cargo:[SHIPS.cargoUsed(st),ME.cargo],coins:st.coins,docked:safe(),place:G.universe.homeSystem.name,zone:ZONE[safe()?'haven':'frontier'].color,dots:S.dots,station:[-you.x/1300,(SY-you.y)/1300,784/1300],mouse:[S.mx,S.my]});
+  const gui=()=>({level:SHIPS.levelOf(st.xp).level,xp:[SHIPS.levelOf(st.xp).have,SHIPS.levelOf(st.xp).need],hp:[Math.max(0,you.hp),you.maxHp],shield:[you.shield,you.maxShield],cargo:[SHIPS.cargoUsed(st),ME.cargo],coins:st.coins,docked:safe(),place:HOMESYS.name,zone:ZONE[safe()?'haven':'frontier'].color,dots:S.dots,station:[-you.x/1300,(SY-you.y)/1300,784/1300],mouse:[S.mx,S.my]});
   // station screens. Every part that reacts to a click has run(), which returns what to say
   const z=big?2:1,fits=(s,w)=>big&&HUD.width(s,2)<w?2:1,sheet=(title,w,h,free)=>{const X=Math.round((W-w)/2),Y=Math.round((H-h)/2);x.fillStyle='#04060bb0';x.fillRect(0,0,W,H);HUD.card(x,X,Y,w,h,{corner:12,fill:'#0b101df8'});HUD.text(x,title,X+26,Y+10,'#fff',{size:2});if(!free)HUD.text(x,SV.fmt(st.coins)+' coins',X+w-26,Y+(big?10:13),'#ffc23d',{size:z,align:1});HUD.text(x,S.say,W/2,Y+h-8-7*z,'#ffb45f',{size:z,align:.5});return[X,Y,[{x:X,y:Y,w,h}]];};
   const cell=(A,X,Y,w,h,run,on,dim)=>{HUD.card(x,X,Y,w,h,{corner:6,...on?{edge:'#ffc07a',dark:'#b5641a',fill:'#2a1a10'}:{edge:dim?'#3c465a':'#6d7a90',dark:dim?'#2a3142':'#465066',fill:'#111828'}});A.unshift({x:X,y:Y,w,h,run});};

@@ -56,6 +56,7 @@ window.GDD = {
     // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
+      { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, Earth and the Sun behind, Earth pilots" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
       { id: "collect",    deps: ["flight"],            milestone: "M2", desc: "Every ship picks up rocks and salvage" },
       { id: "cargo",      deps: [],                    milestone: "M2", desc: "Inventory & holds" },
@@ -361,19 +362,7 @@ window.GDD = {
       dark: { view: 300, sensors: 0.5, forgets: 0.5 }, // px you see around you (map corner too); enemies see and follow you at these shares
       heat: { speed: 0.7 },                           // engines run hot: top speed × this
     },
-    // The start: our real Solar System (au = real distance from the Sun).
-    homeSystem: {
-      name: "Sol", star: "yellow",
-      bodies: [
-        { name: "Mercury",  type: "rocky",  au: 0.39 },
-        { name: "Venus",    type: "rocky",  au: 0.72 },
-        { name: "Earth",    type: "terran", au: 1.0, station: "disc" },
-        { name: "Mars",     type: "rocky",  au: 1.52 },
-        { name: "The Belt", type: "belt",   au: 2.7 },
-        { name: "Jupiter",  type: "gas",    au: 5.2 },
-        { name: "Saturn",   type: "gas",    au: 9.5 },
-      ],
-    },
+    // The start, our real Solar System (planets, au = real distance from the Sun, and the play layout): data/systems.json, merged as GDD.systems.
   },
 
   // The history behind the world (docs/design/09-world.md). Told by story missions, never all at once.

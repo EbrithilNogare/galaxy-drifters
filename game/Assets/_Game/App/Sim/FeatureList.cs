@@ -14,26 +14,39 @@ namespace GD.App.Sim
         {
             var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic() }; // Core's: the ship classes, the space view's depth layers
             topics.AddRange(GD.Features.Flight.Sim.Flight.Topics());
+            topics.AddRange(GD.Features.Sol.Sim.SolFeature.Topics());
             return topics.ToArray();
         }
 
         /// <summary>Every feature's systems, in tick order.</summary>
-        public static ISystem[] Systems(DataSet data)
+        /// <param name="scenery">False: features add no world of their own (Sol's station and pilots): a bare world for tests of the core.</param>
+        public static ISystem[] Systems(DataSet data, bool scenery = true)
         {
             var systems = new List<ISystem>();
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
+            systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, scenery));
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }
+
+        /// <summary>What features do to a new game once the player exists (entity 1): Sol puts the player at its start point. What features add to the
+        /// world (Sol's station and pilots) they add in the first tick, so nothing made before it is renumbered.</summary>
+        public static void Begin(Simulation sim, DataSet data, int player) => GD.Features.Sol.Sim.SolFeature.Begin(sim, data, player);
     }
 
     /// <summary>A new run: the Sim with every feature on, and the player's ship (the class a new save flies, standing still at the centre).</summary>
     public static class NewGame
     {
         /// <param name="last">Systems that run after every feature's: the dev build's command recorder (DevTools), tests. The game passes none.</param>
-        public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last)
+        public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last) => Make(seed, data, out player, true, last);
+
+        /// <summary>The same game with the player alone: no station, no pilots (the features' own scenery), the player at the origin (tests of the scenario interpreter count entities and need a bare world).</summary>
+        public static Simulation Bare(ulong seed, DataSet data, out int player) => Make(seed, data, out player, false, new ISystem[0]);
+
+        static Simulation Make(ulong seed, DataSet data, out int player, bool populate, ISystem[] last)
         {
-            var systems = new List<ISystem>(FeatureList.Systems(data));
+            var features = FeatureList.Systems(data, populate);
+            var systems = new List<ISystem>(features);
             systems.AddRange(last);
             var sim = new Simulation(seed, systems.ToArray());
             var flown = new SaveData().Flying;
@@ -41,6 +54,7 @@ namespace GD.App.Sim
             player = sim.World.Create();
             sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
             sim.World.Ships.Set(player, new Ship { Class = flown });
+            if (populate) FeatureList.Begin(sim, data, player);
             return sim;
         }
     }

@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Sol.Sim
+{
+    /// <summary>A neutral NPC pilot (docs/design/03-universe-zones.md → NPC pilots), Sol's component: it flies from point to point round the station,
+    /// rests there for a while and picks the next point with the Sim's seeded random. It is not a Core <see cref="Ship"/> on purpose: Flight
+    /// flies every Ship by commands, these fly themselves (inside the Sim step, no commands, so a replay has nothing to record).</summary>
+    public struct Pilot
+    {
+        /// <summary>The ship class, an id of data/ships.json: its model and its top speed.</summary>
+        public string Class;
+        /// <summary>The point it flies to (while <see cref="Wait"/> is 0), and the ticks it still rests, and the ticks of this flight so far.</summary>
+        public Vec2 Target;
+        public int Wait, Leg;
+        /// <summary>Where the nose points, radians from east toward north, in -π to π; <see cref="PrevHeading"/> one tick earlier (the View turns the model between the two).</summary>
+        public float Heading, PrevHeading;
+
+        internal static ulong Hash(ulong h, in Pilot p) =>
+            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
+                (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading));
+
+        internal static void State(in Pilot p, Json e) =>
+            e.Add("pilot", Json.Of(p.Class ?? "")).Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
+    }
+
+    /// <summary>A station on the play plane (Sol's component, next to Core's <see cref="Body"/> that holds its middle). Its model is an id under Art/Models.</summary>
+    public struct Station
+    {
+        public string Model, Name;
+        public float Cells;
+
+        internal static ulong Hash(ulong h, in Station s) => SimHash.Mix(SimHash.Text(SimHash.Text(h, s.Model), s.Name), SimHash.Bits(s.Cells));
+
+        internal static void State(in Station s, Json e) => e.Add("station", Json.Of(s.Model ?? "")).Add("cells", SimHash.ToJson(s.Cells));
+    }
+
+    /// <summary>Flies every <see cref="Pilot"/>; runs before Core's Motion, which moves the bodies. The velocity eases toward the wanted one (toward
+    /// the point at the pilot's pace, slower near it), like Flight's: same feel, own rules. Never stuck: a pilot that has not arrived within
+    /// <see cref="PilotTuning.LegMax"/> picks a new point.</summary>
+    public sealed class Pilots : ISystem, IHasStores
+    {
+        readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
+        readonly PilotTuning t;
+        readonly float arrive, turnFrom, legMax, waitMin, waitMax;
+        readonly Vec2 centre;
+        readonly float radius;
+        readonly StarSystem system;
+        readonly bool scenery;
+        Store<Pilot> pilots;
+        Store<Station> stations;
+
+        /// <param name="scenery">False: no station and no pilots are made (a bare world for tests of the core).</param>
+        public Pilots(DataSet data, bool scenery = true)
+        {
+            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.Speed / Ships.PixelsPerCell;
+            PilotTuning tuning = null;
+            foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
+            t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
+            system = SolFeature.Home(data);
+            this.scenery = scenery;
+            centre = system.PilotAt;
+            radius = system.PilotArea;
+            arrive = t.Arrive / Ships.PixelsPerCell;
+            turnFrom = t.TurnFrom / Ships.PixelsPerCell;
+            legMax = t.LegMax * Simulation.TickRate;
+            waitMin = t.WaitMin; waitMax = t.WaitMax;
+        }
+
+        /// <summary>Once: a Pilots flies one Simulation (it keeps that world's stores).</summary>
+        public void AddStores(World world)
+        {
+            if (pilots != null) throw new InvalidOperationException("this Pilots already belongs to a Simulation: make one per Simulation (SolFeature.Systems)");
+            pilots = world.AddStore<Pilot>(Pilot.Hash, Pilot.State);
+            stations = world.AddStore<Station>(Station.Hash, Station.State);
+        }
+
+        /// <summary>A point inside the pilots' area (the Sim's random: a point in the square, kept when it is in the circle, so no trigonometry is needed).</summary>
+        public Vec2 Pick(Simulation sim)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                float x = sim.Rng.Range(-radius, radius), y = sim.Rng.Range(-radius, radius);
+                if (x * x + y * y <= radius * radius) return centre + new Vec2(x, y);
+            }
+            return centre;
+        }
+
+        int Rest(Simulation sim) => (int)(sim.Rng.Range(waitMin, waitMax) * Simulation.TickRate);
+
+        /// <summary>Puts the station and the pilots into the world: in the first tick, so that everything made before the first tick (the player, the
+        /// bodies a scenario starts with) keeps its number and the feature can be removed without renumbering anything.</summary>
+        void Populate(Simulation sim)
+        {
+            foreach (var s in system.Stations)
+            {
+                var id = sim.World.Create();
+                sim.World.Bodies.Set(id, Body.At(s.At));
+                stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
+            }
+            foreach (var cls in system.Pilots)
+            {
+                var id = sim.World.Create();
+                sim.World.Bodies.Set(id, Body.At(Pick(sim)));
+                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = North, PrevHeading = North });
+            }
+        }
+
+        /// <summary>North, up the screen: where a ship's nose points before it has flown (the same as Flight's).</summary>
+        const float North = 1.5707964f;
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            if (scenery && sim.Tick == 1) Populate(sim);
+            for (int id = 1; id < world.NextId; id++)
+                if (pilots.Has(id) && world.Bodies.Has(id)) Fly(sim, ref pilots.Get(id), ref world.Bodies.Get(id));
+        }
+
+        void Fly(Simulation sim, ref Pilot p, ref Body b)
+        {
+            var want = Vec2.Zero;
+            if (p.Wait > 0) p.Wait--;
+            else
+            {
+                var to = p.Target - b.Pos;
+                var distance = to.Length;
+                if (distance < arrive || ++p.Leg > legMax)
+                {
+                    p.Wait = Rest(sim);
+                    p.Target = Pick(sim);
+                    p.Leg = 0;
+                }
+                else want = to * (Math.Min(Top(p.Class) * t.Pace, distance * t.Approach) / distance);
+            }
+            b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
+
+            p.PrevHeading = p.Heading;
+            if (b.Vel.Length > turnFrom)
+            {
+                var off = Wrap(MathF.Atan2(b.Vel.Y, b.Vel.X) - p.Heading);
+                p.Heading = Wrap(p.Heading + off * Math.Min(1f, Simulation.Dt * t.Turn));
+            }
+        }
+
+        float Top(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v
+            : throw new InvalidOperationException($"pilots: no ship class \"{shipClass}\" in data/ships.json");
+
+        static float Wrap(float a)
+        {
+            const float Tau = 2f * MathF.PI;
+            a %= Tau;
+            if (a > MathF.PI) a -= Tau;
+            else if (a <= -MathF.PI) a += Tau;
+            return a;
+        }
+    }
+}

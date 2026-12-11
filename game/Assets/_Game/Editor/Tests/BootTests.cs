@@ -41,9 +41,9 @@ namespace GD.EditorTools.Tests
             var root = Object.FindAnyObjectByType<GameRoot>();
             root.Show();
             var world = root.Driver.Sim.World;
-            Assert.AreEqual(1, root.Bodies.Count, "one body drawn: the player's ship");
+            Assert.AreEqual(world.Bodies.Count, root.Bodies.Count, "every entity with a body is drawn, and nothing else is (whatever features are on)");
             Assert.IsTrue(world.Alive(1) && world.Bodies.Has(1), "the ship is entity 1 with a body");
-            Assert.AreEqual(Vector3.zero, root.Bodies.transform.GetChild(0).position);
+            Assert.AreEqual(Vector3.zero, root.Bodies.Of(1).position, "the player starts at the origin");
             root.Driver.Step(3);
             Assert.AreEqual(3, root.Driver.Sim.Tick);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

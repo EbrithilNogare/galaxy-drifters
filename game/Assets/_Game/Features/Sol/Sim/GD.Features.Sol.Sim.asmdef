@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Sol.Sim",
+    "rootNamespace": "GD.Features.Sol.Sim",
+    "references": ["GD.Core.Sim", "GD.Data"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

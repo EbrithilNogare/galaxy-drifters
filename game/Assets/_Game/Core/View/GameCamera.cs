@@ -59,6 +59,12 @@ namespace GD.Core.View
         public static Vector3 ToWorld(Vec2 p) => new Vector3(p.X, 0f, p.Y);
         public static Vec2 ToSim(Vector3 p) => new Vec2(p.x, p.z);
 
+        /// <summary>The models' nose points along -Z in Unity (glTFast turns the Blender kit's export round), so a heading of north needs half a turn.</summary>
+        public const float ModelYaw = 180f;
+
+        /// <summary>The rotation of a ship model whose nose points at <paramref name="heading"/> (radians from east toward north, the Sim's).</summary>
+        public static Quaternion Facing(float heading) => Quaternion.Euler(0f, 90f - heading * Mathf.Rad2Deg + ModelYaw, 0f);
+
         /// <summary>A body where the View draws it: between its last two ticks.</summary>
         public static Vector3 Drawn(in Body b, float alpha) => ToWorld(b.Prev + (b.Pos - b.Prev) * alpha);
     }

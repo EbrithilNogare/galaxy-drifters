@@ -11,9 +11,8 @@ namespace GD.Features.Flight.View
     [DefaultExecutionOrder(110)]
     public sealed class FlightView : MonoBehaviour
     {
-        /// <summary>The models' nose points along -Z in Unity (glTFast turns the Blender kit's export round), so a heading of north needs
-        /// half a turn; Editor/Tests/FlightViewTests proves the stern ends up south.</summary>
-        public const float ModelYaw = 180f;
+        /// <summary>Half a turn: <see cref="SimSpace.ModelYaw"/>; this feature's tests prove the stern ends up south.</summary>
+        public const float ModelYaw = SimSpace.ModelYaw;
 
         ViewContext view;
 
@@ -45,6 +44,6 @@ namespace GD.Features.Flight.View
         }
 
         /// <summary>The rotation of a model whose nose points at <paramref name="heading"/> (radians from east toward north, the Sim's).</summary>
-        public static Quaternion Facing(float heading) => Quaternion.Euler(0f, 90f - heading * Mathf.Rad2Deg + ModelYaw, 0f);
+        public static Quaternion Facing(float heading) => SimSpace.Facing(heading);
     }
 }
