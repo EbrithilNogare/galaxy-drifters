@@ -12,12 +12,14 @@ Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, an
 **Paints** are separate from the class. Some are bought at a station, the others are the reward of a side thread (`09-world.md`); every paint works on every ship. They change only the outside.
 
 ## Three places for modules
-- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated.
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated: a tap on a cell tries every way the module can cover it, unturned first, then turned (as `design/ship-rules.js` does); a command with the turned flag forces the turn.
 - **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid.
 - **Laser slots:** on the top layer (outside). Only lasers (Pulse, Heavy). Not a grid: slots sit in chunks of at most 2×2 on a hull shape that
   differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside model.
 
 **View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
+
+**A new game** (`data/start.json`): the Nano with a Shield, a Generator and a Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 coins (so it holds 700 and flies at 160). Dropping a module on a fitted one swaps them; the rules are in C# (`Features/Fit/Sim/FitRules`), ported from `design/ship-rules.js`.
 
 Nothing is mandatory. No bridge, no corridors, no walking inside. An empty ship flies; a ship full of shields works.
 

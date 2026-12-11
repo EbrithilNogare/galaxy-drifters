@@ -1,0 +1,10 @@
+[
+  { "id": "haven", "name": "Haven", "color": "#3fd6a8", "npcs": "none", "weapons": false,
+    "rule": "Weapons locked. Trade, repair, build, respawn." },
+  { "id": "frontier", "name": "Frontier", "color": "#f2b84b", "npcs": "neutral", "weapons": true,
+    "rule": "Pilots never start a fight. Enemies ignore you until you shoot; only the ship you hit gets angry (it follows you and shoots back), the rest stay calm." },
+  { "id": "badlands", "name": "Badlands", "color": "#ff5a4f", "npcs": "hostile", "weapons": true,
+    "rule": "NPCs attack the moment their sensors see you." },
+  { "id": "void", "name": "Deep Void", "color": "#a070ff", "npcs": "hostile", "weapons": true,
+    "rule": "Around burned-out stars. No sunlight. The Hush hunts in packs." }
+]

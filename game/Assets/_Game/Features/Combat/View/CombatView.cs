@@ -55,8 +55,33 @@ namespace GD.Features.Combat.View
             self.effects = new Effects(self.transform, self.set ? self.set.Find("bolt_laser") : null);
             foreach (var s in view.Data.Get(Core.Sim.Ships.Topic())) self.shipNames[s.Id] = s.Name;
             view.Pointer?.AddClaim(self);
+            self.PutOnHud(view.Hud);
             self.Draw();
             return self;
+        }
+
+        /// <summary>What the HUD shows of this feature: your HP and shield, who is angry (orange on the map) and your salvage.</summary>
+        void PutOnHud(HudSlots hud)
+        {
+            hud.Stat(HudSlots.Hp, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Hp, f.Get(id).HpMax) : ((float, float)?)null; });
+            hud.Stat(HudSlots.Shield, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Shield, f.Get(id).ShieldMax) : ((float, float)?)null; });
+            hud.Angry((sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) && f.Get(id).Angry; });
+            hud.Line((sim, id) => Salvage(sim.World.Find<Salvage>() is { } store && store.Has(id) ? store.Get(id).Items : null));
+        }
+
+        string salvageText = "";
+        int salvageTotal = -1;
+
+        /// <summary>"SALVAGE SCRAP 3": the loot kept apart from the cargo (docs/design/02-resources.md); built again only when the total changes.</summary>
+        string Salvage(Stock s)
+        {
+            var total = s == null ? 0 : s.Total;
+            if (total == salvageTotal) return salvageText;
+            salvageTotal = total;
+            if (total == 0) return salvageText = "";
+            var sb = new System.Text.StringBuilder("SALVAGE");
+            for (int i = 0; i < s.Count; i++) if (s.AmountAt(i) > 0) sb.Append("  ").Append(s.IdAt(i)).Append(' ').Append(s.AmountAt(i));
+            return salvageText = sb.ToString();
         }
 
         void LateUpdate() => Draw();
@@ -78,8 +103,6 @@ namespace GD.Features.Combat.View
             }
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id));
             Focus(sim, fighters, now);
-            var salvage = world.Find<Salvage>();
-            if (fighters.Has(view.Player)) hud.Draw(fighters.Get(view.Player), salvage != null && salvage.Has(view.Player) ? salvage.Get(view.Player).Items : null);
         }
 
         // ---- ships: guns, bolts, patches

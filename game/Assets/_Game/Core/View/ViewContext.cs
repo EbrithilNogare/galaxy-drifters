@@ -15,10 +15,12 @@ namespace GD.Core.View
         public int Player { get; }
         /// <summary>The pointer: a View that wants presses first adds an <see cref="IPointerClaim"/> (null in a scene with no pointer).</summary>
         public PointerInput Pointer { get; }
+        /// <summary>Where features put what the in-flight GUI shows (never null).</summary>
+        public HudSlots Hud { get; }
 
-        public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null)
+        public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {
-            Driver = driver; Camera = camera; Bodies = bodies; Data = data; Player = player; Pointer = pointer;
+            Driver = driver; Camera = camera; Bodies = bodies; Data = data; Player = player; Pointer = pointer; Hud = hud ?? new HudSlots();
         }
     }
 }

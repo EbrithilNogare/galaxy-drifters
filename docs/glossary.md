@@ -15,5 +15,7 @@ Words used across the project.
 - **Fuel cell** — one edge jump to the next star system.
 - **Sunlighters** — the oldest civilization. Never met; known only by what they left.
 - **Wreck** — what a destroyed ship leaves: click it to loot its salvage (it breaks up and fades), like picking up an ore rock.
+- **Dock** — a station's landing disc (its radius is half the station's size): over it a ship can trade and the Trade and Garage buttons show.
+- **Locker** — the module copies the player owns, placed or not; a bought module goes in, fitting takes copies out for the ship.
 - **Salvage** — what wrecks give (Scrap, Circuit Boards…): kept apart from the cargo, never lost with the ship, never sold; it only pays for modules.
 - **Focus** — the ship you clicked: it gets a ring of dots and its name, shield and HP; a double click makes your lasers fire at it.

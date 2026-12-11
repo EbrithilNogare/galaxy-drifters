@@ -1,0 +1,8 @@
+[
+  { "id": "defense", "name": "Defense",      "color": "#5fb8ff" },
+  { "id": "power",   "name": "Power",        "color": "#ffd24a" },
+  { "id": "cargo",   "name": "Cargo",        "color": "#8fcf6a" },
+  { "id": "boost",   "name": "Improvements", "color": "#c78bff" },
+  { "id": "laser",   "name": "Lasers",       "color": "#ff6a5f" },
+  { "id": "engine",  "name": "Engines",      "color": "#4fd1c5" }
+]

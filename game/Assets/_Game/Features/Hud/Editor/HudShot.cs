@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using System.IO;
+using GD.App.View;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Hud.View;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace GD.Features.Hud.Editor
+{
+    /// <summary>The HUD's pictures for <c>node tools/unity.js shot</c> (out/unity/hud-*.png): the game with its GUI on a desktop screen and on a phone, over the station with the
+    /// name of Garage shown, a menu screen open, and zoomed all the way in and out. An overlay canvas is not in a camera's picture, so the GUI is drawn by a second camera on a clear
+    /// background and put over the game's picture here.</summary>
+    public static class HudShot
+    {
+        /// <summary>Runs <paramref name="shots"/> with the render scale at 1 (the GUI of a picture is crisp, like the overlay canvas of the game) and puts it back.</summary>
+        public static void Crisp(System.Action shots)
+        {
+            var rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            var scale = rp ? rp.renderScale : 1f;
+            if (rp) rp.renderScale = 1f;
+            try { shots(); }
+            finally { if (rp) rp.renderScale = scale; }
+        }
+
+        [SnapshotShot(5)]
+        public static void Shots(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            var rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            var scale = rp ? rp.renderScale : 1f;
+            if (rp) rp.renderScale = 1f;   // the GUI of a picture is crisp at full scale, like the overlay canvas of the game
+            try
+            {
+                Take(root, cam, hud, 1920, 1080, false, "hud-desktop");
+                Take(root, cam, hud, 2340, 1080, true, "hud-phone");
+                Go(root, hud, true);
+                Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(6));
+                Take(root, cam, hud, 2340, 1080, true, "hud-screen", h => h.Open("Lab"));
+                hud.Close();
+                var zoom = Object.FindAnyObjectByType<GameCamera>();
+                zoom.SetZoom(0f);
+                Take(root, cam, hud, 1920, 1080, false, "hud-zoom-in");
+                zoom.SetZoom(100f);
+                Take(root, cam, hud, 1920, 1080, false, "hud-zoom-out");
+                zoom.SetZoom(1f);
+                Go(root, hud, false);
+            }
+            finally { if (rp) rp.renderScale = scale; }
+        }
+
+        /// <summary>Puts the ship on the station's middle (or back at the start) and lets the Sim and the view catch up.</summary>
+        public static void Go(GameRoot root, HudView hud, bool station)
+        {
+            var sim = root.Driver.Sim;
+            var marks = new List<MapMark>();
+            hud.Slots.CollectMarks(sim, 1, marks);
+            var to = Vec2.Zero;
+            foreach (var m in marks) if (m.Kind == MapKind.Station && station) to = m.Pos;
+            sim.World.Bodies.Get(1) = Body.At(to);
+            root.Driver.Step(2);
+            Snapshot.DrawAll(root);
+            Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);
+        }
+
+        /// <summary>A picture of the game with its GUI (out/unity/&lt;name&gt;.png); <paramref name="then"/> runs once the GUI is sized (a feature's own canvas is drawn there).</summary>
+        public static void Take(GameRoot root, Camera cam, HudView hud, int w, int h, bool big, string name, System.Action<HudView> then = null)
+        {
+            Snapshot.DrawAll(root);
+            Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);
+            var world = new RenderTexture(w, h, 24);
+            cam.targetTexture = world;
+            cam.aspect = (float)w / h;
+            cam.Render();
+            cam.targetTexture = null;
+
+            var uiGo = new GameObject("HudShotCamera");
+            var ui = uiGo.AddComponent<Camera>();
+            ui.orthographic = true; ui.orthographicSize = h / 2f; ui.nearClipPlane = 0.1f; ui.farClipPlane = 1000f;
+            ui.clearFlags = CameraClearFlags.SolidColor; ui.backgroundColor = Color.clear;
+            // This camera must draw only the GUI: with the default mask it also saw the world (the Sun, its glow, Earth, the shield) as tiny things on the
+            // screen's middle, one unit a pixel, and the glow's opaque black square blotted the picture (the "bugs" of hud-station.png were this, not the game).
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) SetLayer(canvas.transform, UiLayer);
+            ui.cullingMask = 1 << UiLayer;
+            var glass = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            ui.targetTexture = glass;
+            hud.DrawThrough(ui, w, h, big);
+            then?.Invoke(hud);
+            hud.Draw();
+            Canvas.ForceUpdateCanvases();
+            ui.Render();
+            Canvas.ForceUpdateCanvases();
+            ui.Render();
+
+            var below = Read(world, w, h);
+            var above = Read(glass, w, h);
+            var a = above.GetPixels32();
+            var b = below.GetPixels32();
+            for (var i = 0; i < b.Length; i++)   // the GUI's pixels are premultiplied by their alpha (they were drawn over black)
+            {
+                int k = 255 - a[i].a;
+                b[i] = new Color32((byte)Mathf.Min(255, a[i].r + b[i].r * k / 255), (byte)Mathf.Min(255, a[i].g + b[i].g * k / 255), (byte)Mathf.Min(255, a[i].b + b[i].b * k / 255), 255);
+            }
+            below.SetPixels32(b);
+            Magnify(below, w, h, "../out/unity/" + name + "-corner.png");
+            var path = Path.GetFullPath($"../out/unity/{name}.png");
+            File.WriteAllBytes(path, below.EncodeToPNG());
+            Debug.Log($"Snapshot: {path} (GUI scale {hud.Root.Scale}, art {hud.Root.Width} x {hud.Root.Height}, big {big})");
+            RenderTexture.active = null;
+            ui.targetTexture = null;
+            Object.DestroyImmediate(uiGo); Object.DestroyImmediate(world); Object.DestroyImmediate(glass); Object.DestroyImmediate(below); Object.DestroyImmediate(above);
+        }
+
+        const int UiLayer = 5;
+
+        static void SetLayer(Transform t, int layer)
+        {
+            t.gameObject.layer = layer;
+            foreach (Transform child in t) SetLayer(child, layer);
+        }
+
+        /// <summary>The top right corner (the map and the menu), twice as large: the pixels of the map are small.</summary>
+        static void Magnify(Texture2D picture, int w, int h, string path)
+        {
+            int cw = Mathf.Min(w, 760), ch = Mathf.Min(h, 400);
+            var big = new Texture2D(cw * 2, ch * 2, TextureFormat.RGB24, false);
+            var from = picture.GetPixels32();
+            var to = new Color32[cw * 2 * ch * 2];
+            for (var y = 0; y < ch * 2; y++)
+                for (var x = 0; x < cw * 2; x++) to[y * cw * 2 + x] = from[(h - ch + y / 2) * w + (w - cw + x / 2)];
+            big.SetPixels32(to);
+            File.WriteAllBytes(Path.GetFullPath(path), big.EncodeToPNG());
+            Object.DestroyImmediate(big);
+        }
+
+        static Texture2D Read(RenderTexture rt, int w, int h)
+        {
+            RenderTexture.active = rt;
+            var png = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            png.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            return png;
+        }
+    }
+}

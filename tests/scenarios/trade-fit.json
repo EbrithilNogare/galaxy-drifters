@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "name": "trade-fit",
+  "note": "The first hour in one go: the Nano mines two Iron rocks (105 pieces each), flies to Earth Station (the dock is the station's disc), sells the cargo (210 coins; the first sale makes the XP), buys a Repair Bot (300 coins), drops it on the Generator's place (the Generator goes back to the stock), takes the Thruster out (the ship slows from 160 to 100) takes the Shield out (the fight reads it at once: shield 50 to 0) and flies on. Every number is the Sim's. At tick 1030 a levels.grant (the tool of scenarios and the Debug menu) gives 60 XP: the ship reaches level 2 (a level really comes from 55 XP, which the first hour of mining and selling does not reach), and the snapshot level-up shows the HUD and the popup.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    {
+      "at": 1,
+      "snapshot": "start"
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].coins",
+        "value": 500
+      }
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].stats.speed",
+        "value": 160,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].level",
+        "value": 1
+      }
+    },
+    {
+      "at": 2,
+      "command": {
+        "type": "pickup.take",
+        "entity": 6
+      }
+    },
+    {
+      "at": 2,
+      "command": {
+        "type": "pickup.take",
+        "entity": 7
+      }
+    },
+    {
+      "at": 700,
+      "expect": {
+        "path": "entities[id=1].cargoUsed",
+        "value": 210
+      }
+    },
+    {
+      "at": 700,
+      "expect": {
+        "path": "entities[id=1].xp",
+        "value": 2
+      }
+    },
+    {
+      "at": 701,
+      "command": {
+        "type": "move.to",
+        "entity": 1,
+        "point": [
+          89,
+          6
+        ]
+      }
+    },
+    {
+      "at": 1000,
+      "snapshot": "docked"
+    },
+    {
+      "at": 1001,
+      "command": {
+        "type": "trade.sell",
+        "entity": 1
+      }
+    },
+    {
+      "at": 1005,
+      "expect": {
+        "path": "entities[id=1].coins",
+        "value": 710
+      }
+    },
+    {
+      "at": 1005,
+      "expect": {
+        "path": "entities[id=1].cargoUsed",
+        "value": 0
+      }
+    },
+    {
+      "at": 1005,
+      "expect": {
+        "path": "entities[id=1].xp",
+        "value": 4
+      }
+    },
+    {
+      "at": 1006,
+      "command": {
+        "type": "trade.buy:repair:1",
+        "entity": 1
+      }
+    },
+    {
+      "at": 1010,
+      "expect": {
+        "path": "entities[id=1].coins",
+        "value": 410
+      }
+    },
+    {
+      "at": 1011,
+      "command": {
+        "type": "fit.place:repair:1",
+        "entity": 1,
+        "point": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "at": 1015,
+      "expect": {
+        "path": "entities[id=1].fitted.nano_1",
+        "value": "repair:1"
+      }
+    },
+    {
+      "at": 1015,
+      "expect": {
+        "path": "entities[id=1].modules.generator:1",
+        "value": 1
+      }
+    },
+    {
+      "at": 1015,
+      "expect": {
+        "path": "entities[id=1].stats.repair",
+        "value": 2
+      }
+    },
+    {
+      "at": 1016,
+      "command": {
+        "type": "fit.take",
+        "entity": 1,
+        "point": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "at": 1020,
+      "expect": {
+        "path": "entities[id=1].stats.speed",
+        "value": 100,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "at": 1020,
+      "expect": {
+        "path": "entities[id=1].shield",
+        "value": 50,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "at": 1021,
+      "command": {
+        "type": "fit.take",
+        "entity": 1,
+        "point": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "at": 1021,
+      "command": {
+        "type": "move.to",
+        "entity": 1,
+        "point": [
+          40,
+          6
+        ]
+      }
+    },
+    {
+      "at": 1025,
+      "expect": {
+        "path": "entities[id=1].shield",
+        "value": 0,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "at": 1030,
+      "command": {
+        "type": "levels.grant",
+        "entity": 1,
+        "point": [
+          60,
+          0
+        ]
+      }
+    },
+    {
+      "at": 1034,
+      "expect": {
+        "path": "entities[id=1].level",
+        "value": 2
+      }
+    },
+    {
+      "at": 1034,
+      "expect": {
+        "path": "entities[id=1].xp",
+        "value": 64
+      }
+    },
+    {
+      "at": 1036,
+      "snapshot": "level-up"
+    },
+    {
+      "at": 1500,
+      "expect": {
+        "path": "entities[id=1].pos[0]",
+        "value": 40,
+        "tolerance": 1
+      }
+    },
+    {
+      "at": 1500,
+      "snapshot": "fitted-and-away",
+      "differs": "docked"
+    }
+  ]
+}

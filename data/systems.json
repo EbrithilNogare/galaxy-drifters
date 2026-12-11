@@ -1,6 +1,6 @@
 [
   {
-    "id": "sol", "name": "Sol", "star": "yellow",
+    "id": "sol", "name": "Sol", "star": "yellow", "zone": "haven",
     "bodies": [
       { "name": "Mercury",  "type": "rocky",  "au": 0.39 },
       { "name": "Venus",    "type": "rocky",  "au": 0.72 },

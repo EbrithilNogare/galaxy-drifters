@@ -11,6 +11,10 @@ namespace GD.App.View
             GD.Features.Sol.View.SolView.Start(view);
             GD.Features.Mining.View.MiningView.Start(view);
             GD.Features.Combat.View.CombatView.Start(view);
+            GD.Features.Fit.View.FitView.Start(view);
+            GD.Features.Trade.View.TradeView.Start(view);
+            GD.Features.Levels.View.LevelsView.Start(view);
+            GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }
 }

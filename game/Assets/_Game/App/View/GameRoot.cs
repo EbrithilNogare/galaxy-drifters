@@ -35,6 +35,7 @@ namespace GD.App.View
             Driver = gameObject.AddComponent<TickDriver>();
             Driver.Run(sim);
             var camera = GameCamera.Create();
+            camera.UseTuning(CameraTuning.Of(data));
             Light();
             foreach (var layer in data.Get(SpaceLayer.Topic()))
                 if (layer.PerScreen > 0) Motes.Create(camera, layer); // the specks that show the flight (data/layers.json)
@@ -42,7 +43,7 @@ namespace GD.App.View
             var body = Instantiate(ship);
             body.name = ship.name;
             ModelParts.Fill(body, parts);
-            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // the Nano's starting thruster (design/ship-rules.js newGame) on its engine slot
+            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body);
             var pointer = gameObject.AddComponent<PointerInput>();

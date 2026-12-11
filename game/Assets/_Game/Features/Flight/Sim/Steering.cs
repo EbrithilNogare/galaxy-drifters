@@ -8,7 +8,7 @@ namespace GD.Features.Flight.Sim
     /// <summary>Flies every ship (an entity with a Core <see cref="Ship"/> and <see cref="Body"/>) toward its destination; runs before
     /// Core's Motion, which moves the bodies. Arcade-Newtonian (docs/design/05-energy-flight.md): the velocity eases toward the wanted one,
     /// the wanted speed is the ship's top speed until it gets close, then shrinks with the distance; with nowhere to go, light drag.
-    /// Top speed = the class's base speed (thrust ÷ mass joins it with the fitting feature).</summary>
+    /// Top speed = the ship's <see cref="ShipStats.Speed"/> (the class's speed plus thrust ÷ mass, when the fitting feature is on) or else the class's base speed.</summary>
     public sealed class Steering : ISystem, IHasStores
     {
         readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
@@ -54,7 +54,7 @@ namespace GD.Features.Flight.Sim
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!flying.Has(id) || !world.Bodies.Has(id) || !world.Ships.Has(id)) continue;
-                Fly(sim, id, ref flying.Get(id), ref world.Bodies.Get(id), TopSpeed(world.Ships.Get(id).Class));
+                Fly(sim, id, ref flying.Get(id), ref world.Bodies.Get(id), world.Stats.Has(id) ? world.Stats.Get(id).Speed / Ships.PixelsPerCell : TopSpeed(world.Ships.Get(id).Class));
             }
         }
 

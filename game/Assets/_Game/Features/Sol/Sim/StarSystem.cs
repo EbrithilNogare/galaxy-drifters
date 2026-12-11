@@ -16,6 +16,8 @@ namespace GD.Features.Sol.Sim
         public string Id { get; }
         public string Name { get; }
         public string Star { get; }
+        /// <summary>The zone it lies in, an id of data/zones.json: its colour is the border of the HUD's map.</summary>
+        public string Zone { get; }
         public SystemBody[] Bodies { get; }
         public Vec2 Start { get; }
         public SystemStation[] Stations { get; }
@@ -28,7 +30,7 @@ namespace GD.Features.Sol.Sim
 
         public StarSystem(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name"); Star = f.String("star");
+            Id = f.String("id"); Name = f.String("name"); Star = f.String("star"); Zone = f.String("zone");
             Bodies = f.Records("bodies", b => new SystemBody(b));
             Start = Point(f, "startX", "startY");
             Stations = f.Records("stations", s => new SystemStation(s));
@@ -61,6 +63,7 @@ namespace GD.Features.Sol.Sim
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
+            yield return ("zones", Zone);
             foreach (var p in Pilots) yield return (Ships.Name, p);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);
         }

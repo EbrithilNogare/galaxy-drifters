@@ -57,13 +57,15 @@ window.GDD = {
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, Earth and the Sun behind, Earth pilots" },
+      { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
       { id: "mining",     deps: ["flight"],            milestone: "M2", desc: "Ore rocks: click, fly there, pick up into the cargo (the pickup itself is Core: wrecks use it too)" },
       { id: "cargo",      deps: [],                    milestone: "M2", desc: "Inventory & holds" },
-      { id: "fitting",    deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules" },
+      { id: "fit",        deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules: place, swap, move, take out; the ship's numbers follow (first slice: the Nano)" },
+      { id: "trade",      deps: [],                    milestone: "M4", desc: "Over a station: sell the cargo for coins, buy the shop's modules (first slice: Earth Station, tier 1)" },
       { id: "stations",   deps: ["cargo"],             milestone: "M4", desc: "Docking, market, shipyard" },
       { id: "fleet",      deps: ["stations"],          milestone: "M4", desc: "Own several ships, switch at stations, paints" },
-      { id: "levels",     deps: [],                    milestone: "M4", desc: "XP and levels unlock ships and modules" },
+      { id: "levels",     deps: [],                    milestone: "M4", desc: "XP from what the player does (data/xp.json), levels, the level-up popup; later they unlock ships and modules" },
       { id: "contracts",  deps: ["stations"],          milestone: "M4", desc: "Endless jobs: collect, deliver, hunt" },
       { id: "zones",      deps: [],                    milestone: "M5", desc: "Haven / Frontier / Badlands / Void rules" },
       { id: "npc",        deps: ["flight", "zones"],   milestone: "M5", desc: "Enemies, AI states" },
@@ -103,7 +105,7 @@ window.GDD = {
     // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.
     screens: [
       { id: "fit", name: "Fit", open: "Fit button, anywhere outside combat", parts: [
-        "The world (enemies too) zooms in on the ship, which turns nose up in the top two thirds of the screen. This is the only zoom in the game; the floor picture always has whole pixels.",
+        "The world (enemies too) zooms in on the ship, which turns nose up in the top two thirds of the screen. This is its own zoom; the flight view also zooms with the wheel and a pinch (data/camera.json). The floor picture always has whole pixels.",
         "The lift beside the ship: Floor 2, Floor 1 from the top, Hull (outside, for lasers) at the bottom.",
         "The bottom third is the ship's own console, a steel plate with screws and three screens.",
         "Screen 1, stats: segment gauges for HP, shield, regen, cargo, speed, damage and power in use. What the held module (or the one under the pointer) would change shows on the bar: green segments gained, red lost, and the number beside it.",
@@ -155,22 +157,15 @@ window.GDD = {
   spaceView: {
     shipScreenHeight: "≈ 10% of screen height (Micro). Most of the screen is open space to search.",
     // The depth layers (play plane, motes, nebula, planets, stars) and their parallax: data/layers.json (GDD.layers).
-    // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera height, no zoom.
+    // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera angle; the player zooms between the limits of data/camera.json.
     screen: [960, 540], // GUI art pixels on a Full HD screen
     wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
     rocksPerScreen: 2, // on a Full HD screen (1920×1080)
     rockSize: 2, // grid cells across at richness x1; a rock is rockSize × rich (3 at x1.5, 4 at x2). Any ship can pick any rock up. A Micro is 3 cells long.
   },
 
-  // M1–M4. Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
-  // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price.
-  // parts = module parts from the lab, paid on top of coins and needs.
-  marks: [
-    { id: 1, name: "M1", level: 1,  size: [1, 1], grow: 1,   mult: 1.0, price: 1,  color: "#a9b3c4" },
-    { id: 2, name: "M2", level: 5,  size: [1, 2], grow: 2.5, mult: 1.5, price: 20,  color: "#5fd17a" },
-    { id: 3, name: "M3", level: 18, size: [2, 2], grow: 6,   mult: 2.2, price: 100, parts: 2, color: "#4aa8ff" },
-    { id: 4, name: "M4", level: 42, size: [2, 2], grow: 10,  mult: 3.2, price: 1000, parts: 5, color: "#ffb03a" },
-  ],
+  // Module levels M1–M4: data/marks.json (GDD.marks). Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
+  // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of coins and needs.
 
   // Ship classes: data/ships.json (the game reads it; tools/data.js copies it into data.gen.js, merged below as GDD.ships).
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
@@ -186,30 +181,17 @@ window.GDD = {
     { id: "night", name: "Hush",    from: "hush",    color: "#2c2e3a", accent: "#6c4f96" },
   ],
 
-  // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json) and loot.asteroid (data/mining.json perRock) are merged in at the end of this file.
+  // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json), loot.asteroid (data/mining.json perRock), corePower, coreEnergy, minPower (data/fit.json),
+  // resourceValue, sellShare (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.
   shipRules: {
-    corePower: { base: 2, perSlot: 1 },      // built-in power = base + perSlot × (engine slots + laser slots)
-    coreEnergy: 60,                          // built-in battery
-    minPower: 0.25,                          // with an empty battery, modules never run slower than this
-    sellShare: 0.5,                          // modules sell for half their price
-    resourceValue: [0, 1, 2, 3, 5, 8],       // selling price per unit, by resource tier
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
     contracts: { collect: 1.2,               // × the normal selling price
       deliver: 0.25,                         // coins per piece and 10 000 px
       hunt: 0.5 },                           // coins per HP and shield point of the enemy
-    xp: { ore: 1, enemy: 8, boss: 50, contract: 40, perLevel: 55 }, // level n needs n × perLevel XP for the next one
-    start: { coins: 500, ship: "nano", modules: { "laser:1": 1, "thruster:1": 1, "shield:1": 1, "generator:1": 1, "cargo:1": 1 } },
   },
 
-  categories: [
-    { id: "defense",    name: "Defense",    color: "#5fb8ff" },
-    { id: "power",      name: "Power",      color: "#ffd24a" },
-    { id: "cargo",      name: "Cargo",      color: "#8fcf6a" },
-    { id: "boost",      name: "Improvements", color: "#c78bff" },
-    { id: "laser",      name: "Lasers",     color: "#ff6a5f" },
-    { id: "engine",     name: "Engines",    color: "#4fd1c5" },
-  ],
+  // Module kinds and their colours: data/categories.json (GDD.categories).
   // modules: data/modules.json. slot: inner (grid cells, may be rotated) | outer (laser slot) | engine. use = power per second and cell.
   // needs = raw resources paid on top of coins, per level. Nothing is mandatory: any mix of modules, or none, still flies.
 
@@ -225,16 +207,7 @@ window.GDD = {
     { id: "brown",  name: "Brown dwarf", color: "#8a4a3a" },
   ],
 
-  zones: [
-    { id: "haven",    name: "Haven",     color: "#3fd6a8", npcs: "none",    weapons: false,
-      rule: "Weapons locked. Trade, repair, build, respawn." },
-    { id: "frontier", name: "Frontier",  color: "#f2b84b", npcs: "neutral", weapons: true,
-      rule: "Pilots never start a fight. Enemies ignore you until you shoot; only the ship you hit gets angry (it follows you and shoots back), the rest stay calm." },
-    { id: "badlands", name: "Badlands",  color: "#ff5a4f", npcs: "hostile", weapons: true,
-      rule: "NPCs attack the moment their sensors see you." },
-    { id: "void",     name: "Deep Void", color: "#a070ff", npcs: "hostile", weapons: true,
-      rule: "Around burned-out stars. No sunlight. The Hush hunts in packs." },
-  ],
+  // The zones (haven, frontier, badlands, void): data/zones.json (GDD.zones).
 
   // like = fights like this ship class (for ships the player cannot buy).
   // loot = what a destroyed ship always gives, [from, to] pieces of salvage: 1–3 from small and mid ships, 10–15 from big ones and bosses. Tier 5 only from bosses.
@@ -548,7 +521,7 @@ window.GDD = {
     { q: "Ship colours?",               a: "Gunmetal and rust by default, then a paint with a main and an accent colour." },
     { q: "Fit screen?",                 a: "The ship's inside as a 3D model from above; the module grid is flat metal plates." },
     { q: "Fighting?",                   a: "Click a ship to focus it, double-click to start or stop firing. An angry enemy follows you until you are very far away." },
-    { q: "Pixel size?",                 a: "GUI only: 2 real pixels on Full HD. The 3D world has a fixed camera height, no zoom." },
+    { q: "Pixel size?",                 a: "GUI only: 2 real pixels on Full HD. The 3D world has a fixed camera angle; the player zooms with the wheel or a pinch." },
     { q: "Controls?",                   a: "Point-to-move: hold to steer toward the pointer, tap/click to fly to a spot. WASD only secondary." },
   ],
 
@@ -618,4 +591,9 @@ for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   const combat = one('combat'), mining = one('mining');
   if (combat) for (const k of ['hullRepair', 'laserRange', 'enemyForgets', 'shieldPause', 'combatSeconds']) window.GDD.shipRules[k] = combat[k];
   if (mining) window.GDD.shipRules.loot = { asteroid: mining.perRock };
+  const fit = one('fit'), trade = one('trade'), levels = one('levels'), start = one('start'), R = window.GDD.shipRules;
+  if (fit) { R.corePower = { base: fit.powerBase, perSlot: fit.powerPerSlot }; R.coreEnergy = fit.energy; R.minPower = fit.minPower; }
+  if (trade) { R.resourceValue = trade.resourceValue; R.sellShare = trade.sellShare; }
+  if (levels && window.GDD.xp) R.xp = Object.assign({ perLevel: levels.perLevel }, ...window.GDD.xp.map(e => ({ [e.id]: e.xp })));
+  if (start) R.start = { coins: start.coins, ship: start.ship, modules: start.modules, fitting: start.fitting };
 }

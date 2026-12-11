@@ -1,0 +1,11 @@
+[
+  { "id": "default", "coins": 500, "ship": "nano",
+    "modules": { "laser:1": 1, "thruster:1": 1, "shield:1": 1, "generator:1": 1, "cargo:1": 1 },
+    "fitting": [
+      { "module": "shield",    "mark": 1, "cell": 0 },
+      { "module": "generator", "mark": 1, "cell": 1 },
+      { "module": "cargo",     "mark": 1, "cell": 2 },
+      { "module": "thruster",  "mark": 1, "cell": 3 },
+      { "module": "laser",     "mark": 1, "cell": 4 }
+    ] }
+]

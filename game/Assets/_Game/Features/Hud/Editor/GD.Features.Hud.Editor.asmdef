@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Hud.Editor",
+    "rootNamespace": "GD.Features.Hud.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

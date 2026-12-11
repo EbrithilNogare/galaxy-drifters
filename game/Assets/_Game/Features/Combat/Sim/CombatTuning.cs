@@ -6,7 +6,7 @@ namespace GD.Features.Combat.Sim
 {
     /// <summary>The rules of a fight, data/combat.json (one entry, "default"; the numbers of design/gdd-data.js → shipRules, docs/design/04-combat-death.md).
     /// Distances are Full HD pixels like everything in the data (<see cref="Ships.PixelsPerCell"/> per cell), times in seconds.
-    /// The player's own guns and shield are the module ids <see cref="Lasers"/> and <see cref="Shield"/> until the fitting feature reads the ship's setup.</summary>
+    /// The player's own guns and shield are the module ids <see cref="Lasers"/> and <see cref="Shield"/> only when no fitting feature is on; with it, the fitted modules count (<see cref="ShipStats"/>).</summary>
     public sealed class CombatTuning : IEntry, ILinks
     {
         public const string Default = "default";

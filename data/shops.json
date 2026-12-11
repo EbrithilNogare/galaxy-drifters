@@ -1,0 +1,3 @@
+[
+  { "id": "earth", "station": "Earth Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "laser", "repair"] }
+]

@@ -59,7 +59,7 @@ Every ship class is built the same way. The code is `art/shipkit.py`; a class on
    Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters; and every floor lit by its light anchors, from above and close up, with people.
 
 ## Camera and light
-- Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, no zoom (`art.camera`).
+- Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, the player zooms by wheel or pinch (`art.camera`).
 - One warm key light from the upper left, a weak cool sky light, space black `#07080b` behind, ACES tone mapping, soft bloom.
 - In Blender: nose +Y, up +Z, the grid's centre at 0, deck 0 at z = 0. Exported as glTF (+Y up).
 - Rocks: 2 cells across at richness x1, 3 at x1.5, 4 at x2 (`gdd-data.js` → `spaceView.rockSize`).

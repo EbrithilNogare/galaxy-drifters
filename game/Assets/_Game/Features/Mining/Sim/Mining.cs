@@ -33,17 +33,6 @@ namespace GD.Features.Mining.Sim
         internal static void State(in Rock r, Json e) => e.Add("rock", Json.Of(r.Ore ?? "")).Add("left", Json.Of(r.Left)).Add("cells", SimHash.ToJson(r.Cells));
     }
 
-    /// <summary>The ship's cargo hold: what it carries now and how much it can (its class's cargo, data/ships.json).</summary>
-    public struct Hold
-    {
-        public Stock Items;
-        public int Capacity;
-
-        internal static ulong Hash(ulong h, in Hold c) => SimHash.Mix(c.Items.Hash(h), (ulong)(uint)c.Capacity);
-
-        internal static void State(in Hold c, Json e) => e.Add("cargo", c.Items.Describe()).Add("cargoMax", Json.Of(c.Capacity)).Add("cargoUsed", Json.Of(c.Items.Total));
-    }
-
     /// <summary>How mining pays, data/mining.json (one entry, "default"; design/gdd-data.js → shipRules.loot.asteroid).</summary>
     public sealed class MiningTuning : IEntry
     {

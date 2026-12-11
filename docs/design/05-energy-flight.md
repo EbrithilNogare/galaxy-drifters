@@ -15,7 +15,7 @@ Power rules: see `01-ship.md`.
 - Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
 - speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too. Built (task m1-fly): the base speed only; thrust ÷ mass joins with fitting (M3).
 - Point to move, in numbers (`data/flight.json`, which the design doc's playable space view reads too): the velocity eases toward the wanted one (`steer` per second); the wanted speed is the top speed, or the distance × `approach` near the point, so the ship slows down; closer than `arrive` px it has arrived (`ship.arrived`) and light `drag` settles it a few pixels short of the point (`approach` 0.55 brakes without overshoot, user 2026-12-10). The nose follows the velocity (`turn` per second) once faster than `turnFrom` px a second. Distances and speeds are Full HD pixels; 20 px = one grid cell, the Sim's unit.
-- Camera: follows ship, **fixed north-up**; the ship model turns freely. Looks almost straight down, about 24° tilted, fixed height, no zoom (`gdd-data.js` → `art.camera`).
+- Camera: follows ship, **fixed north-up**; the ship model turns freely. Looks almost straight down, about 24° tilted, fixed height, zoom by wheel or pinch (07-ui-controls.md) (`gdd-data.js` → `art.camera`).
 - No heat to manage on the ship in v1. System effects (heat, dark, radiation): `03-universe-zones.md`.
 
 ## Jumps

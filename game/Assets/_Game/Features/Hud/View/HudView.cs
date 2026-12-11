@@ -1,0 +1,106 @@
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Hud.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GD.Features.Hud.View
+{
+    /// <summary>The in-flight GUI (docs/design/07-ui-controls.md → GUI), built from the UI kit: the status block top left, the map top right with the place name, the menu row beside
+    /// it, and the frames of the menu screens. It knows no other feature: what it shows is what the features put on <see cref="ViewContext.Hud"/> (their numbers, the station, who
+    /// is angry, their screens), so a feature that is removed takes its part away. Reads the Sim afresh every frame. Runs after the other Views have drawn. Made again when the
+    /// screen changes shape (phone or desktop, width).</summary>
+    [DefaultExecutionOrder(140)]
+    public sealed class HudView : MonoBehaviour
+    {
+        ViewContext view;
+        HudTuning tuning;
+        UiRoot root;
+        ScreenFrame frame;
+        StatusPanel status;
+        MapPanel map;
+        MenuPanel menu;
+
+        public HudSlots Slots => view.Hud;
+        public UiRoot Root => root;
+        public UiRoot FrameRoot => frame.Root;
+        /// <summary>The id of the menu screen that is open, or null.</summary>
+        public string OpenScreen => frame.Open;
+        public bool OverStation => map.OverStation;
+        public int MenuButtons { get { var n = 0; for (var i = 0; i < MenuPanel.Entries.Length; i++) if (menu.Visible(i)) n++; return n; } }
+        public bool BarShown(int i) => status.BarShown(i);
+        public bool CaptionShown => menu.CaptionShown;
+
+        public static HudView Start(ViewContext view)
+        {
+            var self = new GameObject("Hud").AddComponent<HudView>();
+            self.view = view;
+            self.tuning = HudTuning.Of(view.Data);
+            view.Hud.TapMin = self.tuning.PhoneTapMin;
+            if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
+            self.root = UiRoot.Create("Hud", 10, self.transform);
+            self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin);
+            self.root.Resized += self.Build;
+            self.Build();
+            self.Draw();
+            return self;
+        }
+
+        void OnDestroy() => MenuRow.SetUsed(0);
+
+        void Build()
+        {
+            Parts.Clear(root.Art);
+            status = StatusPanel.Build(root, view.Hud);
+            map = MapPanel.Build(root, view.Hud, tuning.MapRange);
+            menu = MenuPanel.Build(root, Open);
+            menu.Refresh(map.OverStation);
+            menu.SetOpen(frame.Open);
+            Draw();
+        }
+
+        public void Open(string id)
+        {
+            frame.Show(id);
+            menu.SetOpen(id);
+        }
+
+        public void Close()
+        {
+            frame.Close();
+            menu.SetOpen(null);
+        }
+
+        /// <summary>Pointing at a menu button (the pointer does it by itself; pictures and tests call it).</summary>
+        public void Point(int index) => menu.Show(index);
+
+        void Update()
+        {
+            var keys = Keyboard.current;
+            if (frame.Open != null && keys != null && keys.escapeKey.wasPressedThisFrame) Close();
+        }
+
+        void LateUpdate() => Draw();
+
+        /// <summary>One frame of drawing (the editmode tests call it: Unity runs no LateUpdate there).</summary>
+        public void Draw()
+        {
+            var sim = view.Driver.Sim;
+            if (sim == null) return;
+            status.Draw(view.Hud, sim, view.Player, root.Big);
+            map.Draw(sim, view.Hud, view.Player);
+            menu.Refresh(map.OverStation);
+            if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim
+        }
+
+        /// <summary>Draws both canvases through a camera at this size (the editor's pictures: an overlay canvas is not in a camera's picture).</summary>
+        public void DrawThrough(Camera camera, int width, int height, bool big)
+        {
+            root.DrawThrough(camera);
+            frame.Root.DrawThrough(camera);
+            root.Apply(width, height, big);
+            frame.Root.Apply(width, height, big);
+        }
+    }
+}

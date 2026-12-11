@@ -52,6 +52,8 @@ namespace GD.Core.Sim
         public float Use { get; }
         /// <summary>Bigger than one cell from mark 2 up.</summary>
         public bool Grows { get; }
+        /// <summary>Where it can be fitted.</summary>
+        public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
         public IReadOnlyDictionary<string, float> Out { get; }
 
         public ModuleKind(Fields f)

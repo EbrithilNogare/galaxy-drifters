@@ -9,7 +9,7 @@ namespace GD.Features.Mining.View
     /// <summary>Mining's View: draws every ore rock of the Sim (an entity with a body, so <see cref="BodyViews"/> moves it) with its veins glowing in the mineral's colour
     /// (data/resources.json), turns it slowly, and plays the pickup (docs/design/02-resources.md → Pickup animation): the glowing ore leaves the veins and flows to the
     /// ship, then the empty rock breaks apart and fades. The break-up is timed by the Sim's own ticks (<see cref="Pickup.Taken"/>), so it holds still when the clock does.
-    /// Reads the Sim afresh every frame. Also the cargo bar (<see cref="MiningHud"/>).</summary>
+    /// Reads the Sim afresh every frame. Also the cargo bar of the HUD: it puts the number on <see cref="ViewContext.Hud"/>.</summary>
     [DefaultExecutionOrder(125)]
     public sealed class MiningView : MonoBehaviour
     {
@@ -17,7 +17,6 @@ namespace GD.Features.Mining.View
 
         ViewContext view;
         ModelSet set;
-        MiningHud hud;
         PickupTuning pickup;
         readonly Dictionary<int, RockView> rocks = new Dictionary<int, RockView>();
 
@@ -30,9 +29,18 @@ namespace GD.Features.Mining.View
             self.pickup = PickupTuning.Of(view.Data);
             self.set = Resources.Load<ModelSet>(Models);
             if (!self.set) Debug.LogError($"Mining: Resources/{Models}.asset is missing: run ProjectSetup (Editor/MiningSetup)");
-            self.hud = MiningHud.Create(view);
+            view.Hud.Stat(HudSlots.Cargo, Cargo);
             self.Draw();
             return self;
+        }
+
+        /// <summary>The cargo bar: what the hold holds and how much it can.</summary>
+        static (float, float)? Cargo(Simulation sim, int player)
+        {
+            var holds = sim.World.Find<Hold>();
+            if (holds == null || !holds.Has(player)) return null;
+            ref var hold = ref holds.Get(player);
+            return (hold.Items.Total, hold.Capacity);
         }
 
         void LateUpdate() => Draw();
@@ -57,7 +65,6 @@ namespace GD.Features.Mining.View
                 var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
                 rock.Update(now, taken == 0 ? -1f : (now - taken) / pickup.BreakTicks, ship ? ship.position : rock.Root.position);
             }
-            hud.Draw(sim, view.Player);
         }
 
         RockView Make(int id, in Rock data)

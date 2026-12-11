@@ -9,7 +9,7 @@ Paints are bought or won in side threads. There is no ending: when you own every
 
 ## Levels
 XP comes from mining, kills, contracts and missions. It counts what you do, not what it is worth, so levels follow the time played. Kill XP is shared by damage (`03-universe-zones.md`).
-Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for coins. Getting a lost ship back needs no level.
+What pays XP is data (`data/xp.json`: the event that pays and how much; today a rock taken pays 1, each kind of mineral sold 2, and the numbers for kills, bosses and contracts wait for their features), level n needs n × 55 XP for the next one (`data/levels.json`). Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for coins. Getting a lost ship back needs no level.
 
 ## Skills
 - One skill point per level, plus some from bosses and missions. Take points back at a station for coins, dearer every time.

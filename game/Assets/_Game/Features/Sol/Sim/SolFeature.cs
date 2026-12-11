@@ -11,7 +11,7 @@ namespace GD.Features.Sol.Sim
         /// <summary>The system a new game starts in.</summary>
         public const string StartSystem = "sol";
 
-        public static Topic[] Topics() => new Topic[] { StarSystem.Topic(), PilotTuning.Topic() };
+        public static Topic[] Topics() => new Topic[] { StarSystem.Topic(), PilotTuning.Topic(), Zone.Topic() };
 
         /// <param name="scenery">False: no station and no pilots (NewGame.Bare).</param>
         public static ISystem[] Systems(DataSet data, bool scenery = true) => new ISystem[] { new Pilots(data, scenery) };

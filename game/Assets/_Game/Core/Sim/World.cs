@@ -19,6 +19,8 @@ namespace GD.Core.Sim
     public struct Ship
     {
         public string Class;
+        /// <summary>The tick until which the ship counts as in combat (the feature that fights sets it when the ship is hit); the fitting feature refuses changes until then.</summary>
+        public int CombatUntil;
     }
 
     /// <summary>Mixes a component into the Sim's hash (use <see cref="SimHash"/>); every store has one, so <see cref="Simulation.Hash"/> sees every component.</summary>
@@ -45,14 +47,23 @@ namespace GD.Core.Sim
         public Store<Ship> Ships { get; }
         public Store<Npc> Npcs { get; }
         public Store<Pickup> Pickups { get; }
+        /// <summary>Gear every feature may read: what a ship can do now, the modules the player owns, the places where it can trade.</summary>
+        public Store<ShipStats> Stats { get; }
+        public Store<Locker> Lockers { get; }
+        public Store<Spare> Spares { get; }
+        public Store<Dock> Docks { get; }
 
         public World()
         {
             Npcs = AddStore<Npc>(Npc.Hash, Npc.State);
             Pickups = AddStore<Pickup>(Pickup.Hash, Pickup.State);
+            Stats = AddStore<ShipStats>(ShipStats.Hash, ShipStats.State);
+            Lockers = AddStore<Locker>(Locker.Hash, Locker.State);
+            Spares = AddStore<Spare>(Spare.Hash, Spare.State);
+            Docks = AddStore<Dock>(Dock.Hash, Dock.State);
             Bodies = AddStore((ulong h, in Body b) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(b.Pos)), SimHash.Mix(SimHash.Bits(b.Prev), SimHash.Bits(b.Vel))),
                 (in Body b, Json e) => e.Add("pos", SimHash.ToJson(b.Pos)).Add("vel", SimHash.ToJson(b.Vel)));
-            Ships = AddStore((ulong h, in Ship s) => SimHash.Text(h, s.Class), (in Ship s, Json e) => e.Add("ship", Json.Of(s.Class ?? "")));
+            Ships = AddStore((ulong h, in Ship s) => SimHash.Mix(SimHash.Text(h, s.Class), (ulong)(uint)s.CombatUntil), (in Ship s, Json e) => e.Add("ship", Json.Of(s.Class ?? "")));
         }
 
         /// <summary>A new component store. <paramref name="hash"/> puts the component into the Sim's hash (so two runs that differ in it

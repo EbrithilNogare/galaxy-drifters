@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using GD.Core.Sim;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace GD.Core.View
@@ -22,7 +21,6 @@ namespace GD.Core.View
         /// <summary>A click this far (cells) outside a thing still hits it: fingers are not exact.</summary>
         const float ClickSlack = 1.5f;
 
-        readonly List<RaycastResult> hits = new List<RaycastResult>();
         TickDriver driver;
         GameCamera view;
         bool held;
@@ -49,6 +47,7 @@ namespace GD.Core.View
         {
             var pointer = Pointer.current;
             if (pointer == null || driver == null || driver.Sim == null || Entity == 0) return;
+            if (view.Zoomer != null && view.Zoomer.Pinching) { held = false; return; }   // two fingers zoom, they steer nothing
             var press = pointer.press;
             var at = pointer.position.ReadValue();
             var fresh = press.wasPressedThisFrame;
@@ -96,13 +95,6 @@ namespace GD.Core.View
             sentTick = driver.Sim.Tick;
         }
 
-        bool OverGui(Vector2 at)
-        {
-            var events = EventSystem.current;
-            if (!events) return false;
-            hits.Clear();
-            events.RaycastAll(new PointerEventData(events) { position = at }, hits);
-            return hits.Count > 0;
-        }
+        static bool OverGui(Vector2 at) => GuiHits.Over(at);
     }
 }

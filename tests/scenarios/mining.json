@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "mining",
-  "note": "Three clicks on ore rocks (entities 6, 7 and 8 of data/rocks.json, 105 pieces each at richness 1.5) queue up: the Nano flies to the first (tick 186) and empties it into the cargo, flies on to the second (443) and takes what fits (the Nano holds 200 pieces: 95 of 105), then reaches the third (849), finds the hold full and leaves it as it is.",
+  "note": "Three clicks on ore rocks (entities 6, 7 and 8 of data/rocks.json, 105 pieces each at richness 1.5) queue up: the Nano, fitted with its start gear (a cargo module: the hold is 700, docs/design/01-ship.md), flies to the first and empties it into the cargo, then to the second and the third: 315 pieces. The cap of a full hold is tested in the Mining feature's own tests (a hold of 200).",
   "start": {
     "seed": 1
   },
@@ -35,7 +35,7 @@
       "at": 1,
       "expect": {
         "path": "entities[id=1].cargoMax",
-        "value": 200
+        "value": 700
       }
     },
     {
@@ -86,54 +86,26 @@
       "at": 600,
       "expect": {
         "event": "ore.taken",
-        "count": 2
+        "count": 3
       }
     },
     {
       "at": 600,
       "expect": {
         "path": "entities[id=1].cargo.iron",
-        "value": 200
-      }
-    },
-    {
-      "at": 600,
-      "expect": {
-        "path": "entities[id=7].left",
-        "value": 10
-      }
-    },
-    {
-      "at": 1000,
-      "expect": {
-        "event": "cargo.full",
-        "count": 2
-      }
-    },
-    {
-      "at": 1000,
-      "expect": {
-        "event": "ore.taken",
-        "count": 2
-      }
-    },
-    {
-      "at": 1000,
-      "expect": {
-        "path": "entities[id=8].left",
-        "value": 105
+        "value": 315
       }
     },
     {
       "at": 1000,
       "expect": {
         "path": "entities[id=1].cargo.iron",
-        "value": 200
+        "value": 315
       }
     },
     {
       "at": 1000,
-      "snapshot": "full",
+      "snapshot": "three-taken",
       "differs": "first-taken"
     }
   ]

@@ -28,6 +28,7 @@ namespace GD.Features.Sol.View
             self.models = Resources.Load<SolModels>(SolModels.Resource);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
+            self.PutOnHud(view.Hud);
             self.Draw();
             return self;
         }
@@ -41,6 +42,19 @@ namespace GD.Features.Sol.View
                 var layer = SpaceLayer.Find(view.Data, b.Layer);
                 backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), layer.Parallax, view.Camera.transform.rotation));
             }
+        }
+
+        /// <summary>What the HUD shows of this feature: the system's name with its zone's colour, and the station on the map.</summary>
+        void PutOnHud(HudSlots hud)
+        {
+            var zone = system == null ? null : Zone.Find(view.Data, system.Zone);
+            if (zone != null && ColorUtility.TryParseHtmlString(zone.Color, out var color)) hud.Place(system.Name, color);
+            hud.Map((sim, player, into) =>
+            {
+                var stations = sim.World.Find<Station>();
+                for (int id = 1; stations != null && id < sim.World.NextId; id++)
+                    if (stations.Has(id) && sim.World.Bodies.Has(id)) into.Add(new MapMark { Pos = sim.World.Bodies.Get(id).Pos, Radius = stations.Get(id).Cells / 2f, Kind = MapKind.Station });
+            });
         }
 
         void LateUpdate() => Draw();

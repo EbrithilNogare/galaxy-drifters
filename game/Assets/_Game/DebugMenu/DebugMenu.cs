@@ -38,14 +38,16 @@ namespace GD.DebugMenu
         {
             DontDestroyOnLoad(gameObject);
             UiRoot.EnsureEventSystem();
-            root = UiRoot.Create("DebugCanvas", 100, transform);
+            root = UiRoot.Create("DebugCanvas", 45, transform);
             root.Resized += Build;
+            root.Resized += Place;
+            MenuRow.Changed += Place;
             Build();
             SceneManager.sceneLoaded += OnSceneLoaded;
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
 
-        void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
+        void OnDestroy() { SceneManager.sceneLoaded -= OnSceneLoaded; MenuRow.Changed -= Place; }
 
         /// <summary>The viewer has its own Back button, and its own event system and list; the menu hides there.</summary>
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -68,12 +70,22 @@ namespace GD.DebugMenu
             row.SetActive(SceneManager.GetActiveScene().name != ViewerScene);
         }
 
-        /// <summary>The menu row: hexagon buttons from the right edge inwards, 8 art pixels in. Debug is the only one today.</summary>
+        /// <summary>The menu row (docs/design/07-ui-controls.md → GUI): Debug is the last button of it, in the place after the ones the HUD uses (<see cref="MenuRow"/>).</summary>
         void BuildRow()
         {
-            int w = root.Big ? 100 : 54, size = root.Big ? 2 : 1;
-            var debug = Kit.Button(root.Art, 8, 8, w, Kit.HexHeight(w), "Debug", () => panel.SetActive(true), size, corner: Corner.TopRight);
+            int w = MenuRow.ButtonWidth(root.Big), size = root.Big ? 2 : 1;
+            var debug = Kit.Button(root.Art, 0, 0, w, Kit.HexHeight(w), "Debug", () => panel.SetActive(true), size);
             row = debug.gameObject;
+            Place();
+        }
+
+        /// <summary>Puts the Debug button in its place of the row: after the HUD's buttons, whatever the screen's width.</summary>
+        void Place()
+        {
+            if (!row) return;
+            var (x, y) = MenuRow.Slot(MenuRow.Used, root.Width, root.Big);
+            var rt = (RectTransform)row.transform;
+            rt.anchoredPosition = new Vector2(x, -y);
         }
 
         void BuildPanel()

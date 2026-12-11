@@ -47,6 +47,24 @@ namespace GD.Data
             return result;
         }
 
+        /// <summary>An array of whole numbers.</summary>
+        public int[] Ints(string name)
+        {
+            var items = Take(name).Items;
+            var result = new int[items.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = items[i].AsInt();
+            return result;
+        }
+
+        /// <summary>An array of numbers.</summary>
+        public float[] Floats(string name)
+        {
+            var items = Take(name).Items;
+            var result = new float[items.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = items[i].AsFloat();
+            return result;
+        }
+
         /// <summary>An object whose members are all numbers (a module's output: <c>{"dps": 20}</c>), by name.</summary>
         public Dictionary<string, float> Numbers(string name)
         {

@@ -70,7 +70,7 @@ namespace GD.Features.Combat.Sim
             if (fighters.Has(id) || !world.Bodies.Has(id)) return;
             if (world.Ships.Has(id))
             {
-                fighters.Set(id, PlayerFighter(world.Ships.Get(id).Class));
+                fighters.Set(id, PlayerFighter(world, id, world.Ships.Get(id).Class));
                 salvage.Set(id, new Salvage { Items = new Stock(salvageIds) });
             }
             else if (world.Npcs.Has(id) && foes.TryGetValue(world.Npcs.Get(id).Class, out var foe))
@@ -80,9 +80,15 @@ namespace GD.Features.Combat.Sim
             }
         }
 
-        Fighter PlayerFighter(string shipClass)
+        /// <summary>The player's ship fights with what is fitted in it (its <see cref="ShipStats"/>); with no fitting feature, with the start gear of data/combat.json.</summary>
+        Fighter PlayerFighter(World world, int id, string shipClass)
         {
             var hp = classes[shipClass].Hull;
+            if (world.Stats.Has(id))
+            {
+                var s = world.Stats.Get(id);
+                return new Fighter { Hp = hp, HpMax = hp, Shield = s.Shield, ShieldMax = s.Shield, Regen = s.Regen, Dps = s.Dps };
+            }
             return new Fighter { Hp = hp, HpMax = hp, Shield = shieldOut, ShieldMax = shieldOut, Regen = shieldRegen, Dps = playerDps };
         }
 
@@ -111,11 +117,18 @@ namespace GD.Features.Combat.Sim
         void Step(Simulation sim, int id, ref Fighter f)
         {
             var world = sim.World;
+            var boost = 1f;
+            if (world.Ships.Has(id) && world.Stats.Has(id))   // a refit changes the guns and the shield at once, never the points the ship has (docs/design/01-ship.md → Garage)
+            {
+                var s = world.Stats.Get(id);
+                f.ShieldMax = s.Shield; f.Regen = s.Regen; f.Dps = s.Dps; boost = s.RepairBoost;
+                if (f.Shield > f.ShieldMax) f.Shield = f.ShieldMax;
+            }
             if (f.Cooldown > 0) f.Cooldown--;
             if (f.ShieldDown > 0) f.ShieldDown--;
             f.Quiet++;
             if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
-            if (f.Quiet >= quietTicks && f.Hp < f.HpMax) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * Simulation.Dt);
+            if (f.Quiet >= quietTicks && f.Hp < f.HpMax) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * boost * Simulation.Dt);
 
             var here = world.Bodies.Get(id).Pos;
             if (f.Angry) Forget(world, id, ref f, here);
@@ -149,7 +162,8 @@ namespace GD.Features.Combat.Sim
         void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
         {
             ref var f = ref fighters.Get(target);
-            f.Hits++; f.Quiet = 0; f.HitDir = towardShooter; f.HitShield = f.Shield > 0;
+            f.Hits++; f.Quiet = 0;
+            if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0;
             var soaked = Math.Min(f.Shield, damage);
             f.Shield -= soaked;
             f.Hp -= damage - soaked;
@@ -200,7 +214,7 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             world.Ships.Get(id).Class = freeShip;
-            fighters.Set(id, PlayerFighter(freeShip));
+            fighters.Set(id, PlayerFighter(world, id, freeShip));
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && !world.Ships.Has(p)) Calm(world, p, ref fighters.Get(p));
             sim.Emit(new Event(ShipEvents.Lost, id, point: world.Bodies.Get(id).Pos));

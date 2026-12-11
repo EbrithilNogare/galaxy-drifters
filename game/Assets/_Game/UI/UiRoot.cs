@@ -47,6 +47,15 @@ namespace GD.UI
             return root;
         }
 
+        /// <summary>Draws this canvas through a camera, sized by hand with <see cref="Apply"/> (the editor's pictures: an overlay canvas is not in a camera's picture).</summary>
+        public void DrawThrough(Camera camera)
+        {
+            Canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            Canvas.worldCamera = camera;
+            Canvas.planeDistance = camera.nearClipPlane + 0.5f;
+            manual = true;
+        }
+
         void Update()
         {
             if (!manual) Apply(Screen.width, Screen.height, Pixel.IsBig(Screen.width, Screen.height, Screen.dpi, Application.isMobilePlatform));

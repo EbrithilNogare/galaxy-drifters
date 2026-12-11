@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GD.Core.View
 {
     /// <summary>The game camera (docs/design/06-art-style.md → Camera and light): perspective, above and a little behind
-    /// (south of) the point it looks at, about 24° from straight down, fixed height, north up, no zoom; space black behind
+    /// (south of) the point it looks at, about 24° from straight down, north up, a fixed height that the player's zoom scales (<see cref="Zoom"/>); space black behind
     /// the starfield. Following the ship is the flight feature's: its View calls <see cref="LookAt"/> every frame.</summary>
     public sealed class GameCamera : MonoBehaviour
     {
@@ -30,14 +30,38 @@ namespace GD.Core.View
             var self = go.AddComponent<GameCamera>();
             self.Camera = cam;
             self.LookAt(Vector3.zero);
+            self.Zoomer = go.AddComponent<CameraZoom>();
             Starfield.Create(go.transform);
             return self;
+        }
+
+        /// <summary>How far the camera is from the plane, as a share of its normal distance (the angle stays): 1 = the start, the player's wheel and pinch change it
+        /// (<see cref="CameraZoom"/>) between <see cref="ZoomMin"/> and <see cref="ZoomMax"/>, data/camera.json.</summary>
+        public float Zoom { get; private set; } = 1f;
+        public float ZoomMin { get; private set; } = 1f;
+        public float ZoomMax { get; private set; } = 1f;
+        public float WheelStep { get; private set; } = 0.12f;
+        public CameraZoom Zoomer { get; private set; }
+
+        /// <summary>The limits of the zoom, from the data; a camera that was not given any stays at 1.</summary>
+        public void UseTuning(CameraTuning t)
+        {
+            ZoomMin = t.ZoomMin; ZoomMax = t.ZoomMax; WheelStep = t.WheelStep;
+            SetZoom(Zoom);
+        }
+
+        /// <summary>Zooms to this, kept inside the limits; returns what it became. Takes effect at the next <see cref="LookAt"/>.</summary>
+        public float SetZoom(float zoom)
+        {
+            Zoom = Mathf.Clamp(zoom, ZoomMin, ZoomMax);
+            LookAt(Focus);
+            return Zoom;
         }
 
         public void LookAt(Vector3 focus)
         {
             Focus = focus;
-            transform.position = focus + new Vector3(0f, Height, -Back);
+            transform.position = focus + new Vector3(0f, Height, -Back) * Zoom;
             transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
         }
 

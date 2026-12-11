@@ -91,6 +91,24 @@ namespace GD.UI
             return ui;
         }
 
+        /// <summary>A filled hexagon (hud.js hex), w × h, in one colour: the coin of the HUD.</summary>
+        public static PixelRects Hex(Transform parent, int x, int y, int w, int h, Color32 color)
+        {
+            var rects = Rect("Hex", parent, x, y, w, h).gameObject.AddComponent<PixelRects>();
+            rects.raycastTarget = false;
+            for (var j = 0; j < h; j++) rects.Add(Shapes.Tip(j, h), j, w - 2 * Shapes.Tip(j, h), 1, color);
+            return rects;
+        }
+
+        /// <summary>A label in a plate of one colour (hud.js banner): the place name under the map, a button's name. Centred on x; y is its top. Returns the plate.</summary>
+        public static Image Banner(Transform parent, string text, float x, int y, Color32 color, int size = 1)
+        {
+            int h = size == 1 ? 16 : 26, w = PixelFont.Width(PixelFont.Normalize(text), size) + (int)(h * 1.5f);
+            var plate = Plate(parent, Pixel.Round(x - w / 2f), y, w, h, new FrameStyle(color, color, Palette.Hex("#0e1424e8")));
+            Text(plate.transform, text, w / 2f, (h - 7 * size) / 2f, color, size, .5f);
+            return plate;
+        }
+
         /// <summary>The height of the menu's hexagon button w wide (hud.js button).</summary>
         public static int HexHeight(int w) => Pixel.Round(w * .88f / 2) * 2;
 

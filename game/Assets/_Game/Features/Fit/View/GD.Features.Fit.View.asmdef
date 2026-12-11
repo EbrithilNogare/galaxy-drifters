@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Fit.View",
+    "rootNamespace": "GD.Features.Fit.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Fit.Sim", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

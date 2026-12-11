@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Trade.Editor",
+    "rootNamespace": "GD.Features.Trade.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Trade.Sim", "GD.Features.Trade.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Fit.Editor",
+    "rootNamespace": "GD.Features.Fit.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Fit.Sim", "GD.Features.Fit.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

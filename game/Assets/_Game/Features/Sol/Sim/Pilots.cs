@@ -99,6 +99,7 @@ namespace GD.Features.Sol.Sim
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(s.At));
                 stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
+                sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
             }
             foreach (var cls in system.Pilots)
             {

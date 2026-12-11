@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Levels.Editor",
+    "rootNamespace": "GD.Features.Levels.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Levels.Sim", "GD.Features.Levels.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -9,6 +9,7 @@ namespace GD.UI
         public readonly Color32 Edge, Dark, Fill;
 
         public FrameStyle(string edge, string dark, string fill) { Edge = Palette.Hex(edge); Dark = Palette.Hex(dark); Fill = Palette.Hex(fill); }
+        public FrameStyle(Color32 edge, Color32 dark, Color32 fill) { Edge = edge; Dark = dark; Fill = fill; }
 
         public static readonly FrameStyle Default = new("#8793a8", "#465066", "#0e1424e8");
         public static readonly FrameStyle Accent = new("#ffc07a", "#b5641a", "#3a210ef0");   // the button that is on

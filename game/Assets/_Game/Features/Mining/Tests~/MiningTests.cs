@@ -10,9 +10,24 @@ namespace GD.Features.Mining.Tests
     /// <summary>Mining: rocks from data, the cargo's cap, the click queue. Rocks are entities 6 on, in the order of data/rocks.json.</summary>
     public class MiningTests
     {
-        static Simulation Game(out int player)
+        /// <summary>A text replace in a data file that fails loudly when the key it hunts is not there (a renamed field must not turn a test into a pass about nothing).</summary>
+        static string Replaced(string text, string from, string to)
         {
-            var sim = NewGame.Create(1, AppSimTests.RepoData(), out player);
+            Assert.That(text, Does.Contain(from), "the data file no longer holds the text this test changes");
+            return text.Replace(from, to);
+        }
+
+        /// <summary>smallHold: the cargo module of the fitted Nano gives nothing, so the hold is the class's own 200 (a cap test must not depend on the fitting feature's start gear).</summary>
+        static Simulation Game(out int player, bool smallHold = false)
+        {
+            var data = AppSimTests.RepoData();
+            if (smallHold)
+            {
+                var files = AppSimTests.RepoFiles();
+                files["modules"] = Replaced(files["modules"], "\"cargo\":500", "\"cargo\":0");
+                data = GD.Data.DataSet.Load(files, FeatureList.Topics());
+            }
+            var sim = NewGame.Create(1, data, out player);
             sim.Step();
             return sim;
         }
@@ -32,7 +47,7 @@ namespace GD.Features.Mining.Tests
         public void ARockOfAMineralWithoutALookIsRefusedNotLeftInvisible()
         {
             var files = AppSimTests.RepoFiles();
-            files["resources"] = files["resources"].Replace(",\"look\":\"cubic\"", "");
+            files["resources"] = Replaced(files["resources"], ",\"look\":\"cubic\"", "");
             var data = GD.Data.DataSet.Load(files, FeatureList.Topics());
             var e = Assert.Throws<GD.Data.DataException>(() => NewGame.Create(1, data, out _));
             Assert.That(e.Message, Does.Contain("rocks.json").And.Contain("iron").And.Contain("look"));
@@ -41,7 +56,7 @@ namespace GD.Features.Mining.Tests
         [Test]
         public void SeveralClicksQueueTheShipFliesToEachInOrderAndTheCargoCapStopsTheLast()
         {
-            var sim = Game(out var player);
+            var sim = Game(out var player, smallHold: true);
             var events = new List<(string Type, int Other, float Value)>();
             sim.Send(new Command(Pickups.Take, 6));    // (-30, 11): 105
             sim.Send(new Command(Pickups.Take, 7));    // (4, -21): the hold has 95 left of 200

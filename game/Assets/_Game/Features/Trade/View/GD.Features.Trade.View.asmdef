@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Trade.View",
+    "rootNamespace": "GD.Features.Trade.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Trade.Sim", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

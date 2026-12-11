@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using GD.App.View;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Hud.Sim;
+using GD.UI;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Hud.View.Tests
+{
+    /// <summary>The HUD on the real game: the features' numbers are on it, the menu grows over the station, a screen opens and closes, a phone's buttons are tall enough to tap,
+    /// and the zoom stays between the limits of data/camera.json.</summary>
+    public class HudViewTests
+    {
+        [OneTimeSetUp]
+        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+
+        [TearDown]
+        public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        static HudView Game(out GameRoot root)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            foreach (var sol in Object.FindObjectsByType<GD.Features.Sol.View.SolView>(FindObjectsSortMode.None)) sol.Draw();
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Draw();
+            return hud;
+        }
+
+        [Test]
+        public void EveryFeaturesNumberIsOnTheHudAndAFeatureThatIsNotThereLeavesNoBar()
+        {
+            var hud = Game(out _);
+            for (var i = 0; i < 4; i++) Assert.IsTrue(hud.BarShown(i), "HP, shield, cargo and XP (XP shows 0 until the levels feature is there)");
+            var bare = new HudSlots();
+            Assert.IsNull(bare.ReadStat(HudSlots.Hp, null, 1), "nobody put HP on it: no bar");
+        }
+
+        [Test]
+        public void TradeAndGarageComeOnlyOverTheStationAndTheDebugButtonStepsAside()
+        {
+            var hud = Game(out var root);
+            Assert.AreEqual(5, hud.MenuButtons, "Fit, Lab, Missions, Achievements, Account");
+            Assert.AreEqual(5, MenuRow.Used);
+            var marks = new List<MapMark>();
+            hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
+            Assert.AreEqual(MapKind.Station, marks[0].Kind);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);
+            hud.Draw(); hud.Draw();
+            Assert.IsTrue(hud.OverStation);
+            Assert.AreEqual(7, hud.MenuButtons, "and Trade, Garage");
+            Assert.AreEqual(7, MenuRow.Used);
+        }
+
+        [Test]
+        public void AScreenOpensWithItsTitleAndClosesAgain()
+        {
+            var hud = Game(out _);
+            hud.Open("Lab");
+            Assert.AreEqual("Lab", hud.OpenScreen);
+            Assert.Greater(hud.FrameRoot.Art.childCount, 0);
+            hud.Close();
+            Assert.IsNull(hud.OpenScreen);
+            Assert.AreEqual(0, hud.FrameRoot.Art.childCount);
+        }
+
+        [Test]
+        public void OnAPhoneEveryButtonIsAtLeastThePhoneTapHeightHigh()
+        {
+            var hud = Game(out var root);
+            var min = HudTuning.Of(GameData.Load()).PhoneTapMin;
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+            hud.Open("Lab");
+            var buttons = hud.GetComponentsInChildren<Button>(true);
+            Assert.Greater(buttons.Length, 6);
+            foreach (var b in buttons) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, b.name);
+        }
+
+        [Test]
+        public void TheZoomStaysBetweenTheLimitsAndStartsAtOne()
+        {
+            Game(out var root);
+            var cam = Object.FindAnyObjectByType<GameCamera>();
+            var tuning = CameraTuning.Of(GameData.Load());
+            Assert.AreEqual(1f, cam.Zoom);
+            Assert.AreEqual(tuning.ZoomMin, cam.SetZoom(0f));
+            Assert.AreEqual(tuning.ZoomMax, cam.SetZoom(100f));
+            var near = cam.transform.position.y;
+            cam.SetZoom(1f);
+            Assert.AreEqual(GameCamera.Height, cam.transform.position.y, 1e-3f, "zoom 1 is where the camera always was");
+            Assert.Greater(near, GameCamera.Height);
+        }
+    }
+}
