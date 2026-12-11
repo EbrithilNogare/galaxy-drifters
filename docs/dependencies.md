@@ -18,7 +18,8 @@ Code is a liability: before adding one, look for a way without it.
 | Universal Render Pipeline (`com.unity.render-pipelines.universal`) | 17.7.0 | Light, mobile-friendly rendering; one "Mobile" quality level for web and phones |
 | glTFast (`com.unity.cloud.gltfast`) | 6.21.0 | Loads the `.glb` models the Blender kit makes |
 | Input System (`com.unity.inputsystem`) | 6.7.0 | Touch and mouse input; actions in `.inputactions` JSON |
-| uGUI (`com.unity.ugui`) | 2.7.0 | The pixel GUI (Canvas, TextMesh Pro) |
+| uGUI (`com.unity.ugui`) | 2.7.0 | The pixel GUI (Canvas, TextMesh Pro). TextMesh Pro's Bitmap shader is copied from its Essential Resources package into `UI/TextMeshPro` (the rest of that package is not used) |
+| Departure Mono (font file, not a package) | v1.500 | The GUI's only font, `game/Assets/_Game/UI/Fonts/DepartureMono-Regular.otf`, made into TextMesh Pro font assets by `Editor/UiKitSetup`. Source: github.com/rektdeckard/departure-mono releases; licence: `docs/credits.md` |
 | Test Framework (`com.unity.test-framework`) | 1.9.0 | Unity's tests (NUnit 3.5) |
 | Built-in modules (`com.unity.modules.*`) named in the manifest: `imageconversion`, `unitywebrequesttexture`, `androidjni` | 1.0.0 | glTFast loads `.glb` models with pictures through them, `Snapshot` saves a PNG (`EncodeToPNG`), the Android player needs `androidjni`. Cost in the web build: almost nothing, Unity strips what the code does not call |
 | Modules that stay only because a package needs them (not in the manifest; the lock file lists them) | 1.0.0 | `ui`, `imgui` (uGUI); `uielements` with `physics`, `animation`, `accessibility`, `hierarchycore` (Input System); `jsonserialize`, `unitywebrequest` (glTFast) |

@@ -1,6 +1,6 @@
 # §system — Design system of the GUI
 
-Code: `design/hud.js`. Seen live in `gdd.html` → Design system.
+Code: the game's kit `game/Assets/_Game/UI`, a port of `design/hud.js` (which stays the design doc's copy). Seen live in `gdd.html` → Design system.
 **The user chose this look and likes it. Do not restyle it.** New screens are built from these parts, and a missing part is added in the same style.
 
 ## The look
@@ -22,7 +22,7 @@ Chunky pixel art made of hexagons, like a game console in an old cockpit.
 | Zone colour | Border of the map and the place name |
 
 ## Letters
-Departure Mono, always capitals: 7 px per letter, 8 px high (`hud.js` → `FONT`). Size 1 on desktop, size 2 for titles and for everything on phones, size 4 for one thing per screen. No other fonts.
+Departure Mono, always capitals: 7 px per letter, 8 px high (the font file `game/Assets/_Game/UI/Fonts/DepartureMono-Regular.otf` in the game, `hud.js` → `FONT` in the design doc). Size 1 on desktop, size 2 for titles and for everything on phones, size 4 for one thing per screen. No other fonts.
 
 ## Parts
 | Part | Use |

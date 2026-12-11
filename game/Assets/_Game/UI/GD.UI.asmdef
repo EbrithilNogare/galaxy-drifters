@@ -1,0 +1,6 @@
+{
+    "name": "GD.UI",
+    "rootNamespace": "GD.UI",
+    "references": ["Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "autoReferenced": true
+}

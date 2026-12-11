@@ -8,7 +8,7 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>A picture of the Boot scene as the game shows it, drawn by the editor: node tools/unity.js shot
-    /// → out/unity/boot.png (1280 × 720). Needs a graphics card, so not on GitHub.</summary>
+    /// → out/unity/boot.png (1280 × 720), and the UI kit sample, out/unity/ui-*.png (UiKitShot). Needs a graphics card, so not on GitHub.</summary>
     public static class Snapshot
     {
         public static void Boot()
@@ -31,6 +31,7 @@ namespace GD.EditorTools
             foreach (var s in shaders)
                 foreach (var msg in ShaderUtil.GetShaderMessages(s))
                     Debug.LogError($"Snapshot: shader {s.name}: {msg.message} ({msg.platform}, line {msg.line})");
+            UiKitShot.Run(); // the UI kit sample at three screen sizes (the run command has no graphics device)
         }
     }
 }

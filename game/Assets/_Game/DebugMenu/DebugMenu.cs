@@ -1,5 +1,6 @@
 using System;
 using GD.Core.View;
+using GD.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -9,7 +10,7 @@ namespace GD.DebugMenu
     /// <summary>The Debug item of the menu row (top right, beside the map) and the panel it opens: a list of tools.
     /// A feature plugin: it starts itself after the first scene loads and nothing refers to it, so deleting this folder removes it
     /// (and the viewer scene from the build list, by ProjectSetup). In every build until the store release (docs/decisions.md 2026-12-10).
-    /// The plain look is a stand-in for the UI kit (task ui-kit).</summary>
+    /// Built from the UI kit (GD.UI).</summary>
     public sealed class DebugMenu : MonoBehaviour
     {
         public const string ViewerScene = "ModelViewer";
@@ -23,7 +24,9 @@ namespace GD.DebugMenu
             ("Model viewer", () => { ViewerRequestedAt = Time.realtimeSinceStartup; SceneManager.LoadScene(ViewerScene); }),
         };
 
+        UiRoot root;
         GameObject row, panel;
+        bool builtBig, built;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Start()
@@ -34,11 +37,10 @@ namespace GD.DebugMenu
         void Awake()
         {
             DontDestroyOnLoad(gameObject);
-            DebugUi.EnsureEventSystem();
-            var canvas = DebugUi.NewCanvas("DebugCanvas", 100);
-            canvas.transform.SetParent(transform, false);
-            BuildRow(canvas.transform);
-            BuildPanel(canvas.transform);
+            UiRoot.EnsureEventSystem();
+            root = UiRoot.Create("DebugCanvas", 100, transform);
+            root.Resized += Build;
+            Build();
             SceneManager.sceneLoaded += OnSceneLoaded;
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
@@ -48,51 +50,66 @@ namespace GD.DebugMenu
         /// <summary>The viewer has its own Back button, and its own event system and list; the menu hides there.</summary>
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            DebugUi.EnsureEventSystem();
+            UiRoot.EnsureEventSystem();
             panel.SetActive(false);
             row.SetActive(scene.name != ViewerScene);
         }
 
-        /// <summary>The menu row: hexagon buttons from the right edge inwards. Debug is the only one today.</summary>
-        void BuildRow(Transform canvas)
+        /// <summary>Made again when the screen changes between phone and desktop: a phone gets larger parts and size-2 text.</summary>
+        void Build()
         {
-            var rt = DebugUi.Rect("MenuRow", canvas);
-            DebugUi.Anchor(rt, Vector2.one, Vector2.one, new Vector2(0, 42), new Vector2(-6, -6));
-            var layout = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.UpperRight; layout.spacing = 2;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            rt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            DebugUi.Plate(rt, "Debug", 48, () => panel.SetActive(true), 42);
-            row = rt.gameObject;
+            if (built && builtBig == root.Big) return;
+            var wasOpen = built && panel.activeSelf;
+            foreach (Transform child in root.Art) Destroy(child.gameObject);
+            built = true; builtBig = root.Big;
+            BuildRow();
+            BuildPanel();
+            panel.SetActive(wasOpen);
+            row.SetActive(SceneManager.GetActiveScene().name != ViewerScene);
         }
 
-        void BuildPanel(Transform canvas)
+        /// <summary>The menu row: hexagon buttons from the right edge inwards, 8 art pixels in. Debug is the only one today.</summary>
+        void BuildRow()
         {
-            var root = DebugUi.Rect("Debug panel", canvas);
-            DebugUi.Stretch(root);
-            var dim = DebugUi.Rect("Dim", root).gameObject.AddComponent<Image>(); // dims the game, and closes when tapped outside the box
-            DebugUi.Stretch(dim.rectTransform);
-            dim.color = new Color(0, 0, 0, 0.55f);
+            int w = root.Big ? 100 : 54, size = root.Big ? 2 : 1;
+            var debug = Kit.Button(root.Art, 8, 8, w, Kit.HexHeight(w), "Debug", () => panel.SetActive(true), size, corner: Corner.TopRight);
+            row = debug.gameObject;
+        }
+
+        void BuildPanel()
+        {
+            int size = root.Big ? 2 : 1, th = root.Big ? 40 : 24, inset = 16, gap = 4;
+            var info = PixelFont.Normalize(BuildInfo.Line);
+            var labels = new string[Tools.Length + 1];
+            for (var i = 0; i < Tools.Length; i++) labels[i] = Tools[i].name;
+            labels[Tools.Length] = "Close";
+            var widest = 0;
+            foreach (var l in labels) widest = Mathf.Max(widest, PixelFont.Width(l, size));
+            var bw = Mathf.Max(96, widest + 2 * (Shapes.Tip(0, th) + 8));
+            var pw = Mathf.Max(bw, PixelFont.Width(info, size)) + 2 * inset;
+            var titleH = 14;
+            var ph = 14 + titleH + 8 + labels.Length * (th + gap) + 4 + 7 * size + 14;
+
+            var rootRect = Kit.Rect("Debug panel", root.Art, 0, 0, 0, 0);
+            rootRect.anchorMin = Vector2.zero; rootRect.anchorMax = Vector2.one; rootRect.offsetMin = rootRect.offsetMax = Vector2.zero;
+            var dim = Kit.Dim(rootRect); // dims the game, and closes when tapped outside the box
             dim.gameObject.AddComponent<Button>().onClick.AddListener(() => panel.SetActive(false));
 
-            var box = DebugUi.Panel(root, "Box");
-            DebugUi.Anchor(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), Vector2.zero);
-            var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 8, 8); layout.spacing = 4;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fit = box.gameObject.AddComponent<ContentSizeFitter>();
-            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var title = DebugUi.Label(box.transform, "Debug", DebugUi.Title);
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 12;
-            foreach (var (name, open) in Tools) DebugUi.Plate(box.transform, name, 96, () => open());
-            DebugUi.Plate(box.transform, "Close", 96, () => panel.SetActive(false));
-            var info = DebugUi.Label(box.transform, BuildInfo.Line, DebugUi.Text, size: 6);
-            info.gameObject.AddComponent<LayoutElement>().preferredHeight = 8;
-            panel = root.gameObject;
+            var card = Kit.Card(rootRect, 0, 0, pw, ph, 12);
+            card.raycastTarget = true; // a press on the box is not a press outside it
+            card.gameObject.AddComponent<Centered>();
+            Kit.Text(card.transform, "Debug", pw / 2f, 14, Palette.CoinText, 2, .5f);
+            var y = 14 + titleH + 8;
+            for (var i = 0; i < Tools.Length; i++)
+            {
+                var open = Tools[i].open;
+                Kit.Button(card.transform, (pw - bw) / 2, y, bw, th, Tools[i].name, () => open(), size);
+                y += th + gap;
+            }
+            Kit.Button(card.transform, (pw - bw) / 2, y, bw, th, "Close", () => panel.SetActive(false), size);
+            y += th + gap + 4;
+            Kit.Text(card.transform, info, pw / 2f, y, Palette.Dim, size, .5f);
+            panel = rootRect.gameObject;
         }
     }
 }

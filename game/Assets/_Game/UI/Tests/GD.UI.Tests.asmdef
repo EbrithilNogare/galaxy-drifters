@@ -1,0 +1,10 @@
+{
+    "name": "GD.UI.Tests",
+    "rootNamespace": "GD.UI.Tests",
+    "references": ["GD.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI", "Unity.TextMeshPro"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

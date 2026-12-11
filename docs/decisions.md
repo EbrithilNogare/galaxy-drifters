@@ -309,3 +309,4 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-11 — The design doc shows the 3D models as Blender still pictures (webp) in each section, re-rendered when a model changes; world sections first, ship sections as each ship is rebuilt by the recipe (task gdd-3d). — User (A).
 - 2026-12-11 — ui-kit is rebuilt from scratch on the Mac; the half-built "parked ui-kit" stash on the PC is dropped. — User.
 - 2026-12-11 — Process: the dotnet tests run under cs-CZ on every machine (a culture that writes 1,5), so text that follows the machine's culture fails everywhere, not only on a Czech one. — Orchestrator, after fix-locale.
+- 2026-12-11 — Game text: TextMesh Pro with the official Departure Mono v1.500 (.otf in game/Assets/_Game/UI/Fonts, OFL), not a bitmap copy of hud.js FONT; the official zero, no longer a plain zero. — User.

@@ -1,4 +1,5 @@
 using GD.Core.View;
+using GD.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -24,7 +25,7 @@ namespace GD.DebugMenu
 
         void Start()
         {
-            DebugUi.EnsureEventSystem();
+            UiRoot.EnsureEventSystem();
             MakeCamera();
             MakeSun();
             Starfield.Create(cam.transform);
@@ -43,7 +44,7 @@ namespace GD.DebugMenu
             cam = new GameObject("Camera").AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = PixelFrames.Hex("#07080b"); // space black (docs/design/06-art-style.md)
+            cam.backgroundColor = Palette.Space;
             cam.fieldOfView = Fov;
             cam.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f); // north up, looking down at an angle; it never turns
         }
