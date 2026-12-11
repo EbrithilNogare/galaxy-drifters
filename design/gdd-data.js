@@ -431,6 +431,7 @@ window.GDD = {
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
+      { id: "lab",      family: "lab",      kinds: [],                                      size: [2, 2.4],  budget: "lab", note: "the lab room on its own (rim walls on three sides), for its screen; on a ship it is the part without walls" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
     ],
   },
