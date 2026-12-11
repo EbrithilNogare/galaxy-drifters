@@ -33,6 +33,9 @@ The inside palette (`furn_*`, `tile`, `deck`), yellow marks, thin cyan light (`t
 ## Anchors
 `plate_<machine>` at the top centre of each machine, where the screen puts its plate (x, y = the machine's origin, z = its highest point): `plate_collector_hydrogen`, `plate_collector_helium`, `plate_collector_neon`, `plate_collector_xenon`, `plate_crafter`, `plate_desk`, `plate_store`, `plate_rack`, `plate_specimen`. `light_lab` in the room's middle, 3.5 m above the floor. Exported as empties like the ships' anchors.
 
+The Lab screen does not show this standalone model: it zooms from the Fit view onto the lab of the player's own ship (floor 1) and tilts the camera up to about 60 degrees from straight down. So every ship's own glb carries the same nine anchors next to its `lab` anchor, on its floor 1 object: `plate_<machine>_0_<ship>_floor_0` (the ships' anchor naming), at the machine's top centre in the ship's frame, its height scaled by the ship's lab scale (`lab` anchor scale), plus the two `light_lab` anchors. One code path puts them there (`shipkit.lab_anchors`, called by `deck_core.lab_walls` and by Mili's own lab walls).
+The ships' lab has its south wall (the camera side, with the door) as a 1.2 m half wall (`shipkit.LAB_FRONT_WALL`) instead of the full 5 m floor height, so a tilted camera sees into the lab. `art/labtilt.py` checks it: from the south at 0, 45 and 60 degrees every plate anchor is visible in all four ships (with the full-height wall the rack and the store were hidden at 45, and at 60 on the Nano also two collectors, the desk and the specimen tank). Hidden by shape at 60 degrees: the door frame covers the crafter's front.
+
 ## Never
 Rim walls on the ship's part (the ship has its own walls), a person, more than 1500 triangles, glow on anything that does no work, a machine that does not face the camera (-y), a name other than the ones above (the game finds machines and plates by name).
 

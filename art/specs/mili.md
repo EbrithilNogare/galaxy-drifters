@@ -11,6 +11,9 @@ The Small All-round you fly: Mili class.
 ## Look
 The all-rounder: a broad low armoured body holding the 3 x 3 grid, a gun pod either side on two struts (fuel left, power right; one laser slot on the roof of each pod), one engine. The lab sits in the nose, scaled to fit (S.lab_place). The crew sleep in capsules beside the grid. Body stations: y -> (keel z, chine z, roof z); the roof is as wide as the plan less a 3 m shoulder. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 3 x 3 for modules, 1 floor(s), 1 engine slot(s) below it, 2 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
 
+## Lab anchors
+Floor 1 carries the `lab` anchor (its scale is the lab's scale here) and, next to it, the nine plate anchors of the lab model (`plate_collector_hydrogen|helium|neon|xenon`, `plate_crafter`, `plate_desk`, `plate_store`, `plate_rack`, `plate_specimen`, each named `<name>_0_mili_floor_0` in the glb) at the top centre of each machine, and `light_lab` x2. The lab's south wall is a 1.2 m half wall so the tilted Lab screen sees in (`art/specs/lab.md`).
+
 ## Never
 Textures, round caps, smooth shading, a glowing hull.
 

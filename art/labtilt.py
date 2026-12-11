@@ -10,7 +10,9 @@ import kit, fleet, shipkit
 
 args = sys.argv[sys.argv.index('--') + 1:]
 sid, OUT = args[0], args[1]
-angles = [float(a) for a in args[2].split(',')] if len(args) > 2 else [0, 45, 60]
+angles = [float(a) for a in args[2].split(',')] if len(args) > 2 and args[2] != '-' else [0, 45, 60]
+tall = 'tall' in args        # draw the lab's south wall at the full 5 m floor height, as before the half wall (to see what it hid)
+if tall: shipkit.LAB_FRONT_WALL = fleet.LAB_FRONT_WALL = 5.0
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 kit.materials()
@@ -53,4 +55,4 @@ for a in angles:
         hit = bvh.ray_cast(cam.location, v.normalized(), v.length - .004)
         if hit[0] is not None: hidden.append(n)
     print('TILT %s %d hidden: %s' % (sid, a, ', '.join(hidden) if hidden else 'none'), flush=True)
-    sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (sid, a)); bpy.ops.render.render(write_still=True)
+    if not tall: sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (sid, a)); bpy.ops.render.render(write_still=True)

@@ -11,6 +11,9 @@ The Max Fighter you fly: Max Fighter class.
 ## Look
 A gun platform: a long armoured body holding the grid, four gun pods on struts with four guns each (16 laser slots), 4 engine slots. The lab fills the nose of deck 1; the bridge is not a window but the sensors and screens of the crew. Body stations: y -> (keel z, chine z, upper hull half width, roof z). The upper hull pinches in at the waist between the pods and rises at the stern into the engine house. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 4 x 7 for modules, 2 floor(s), 4 engine slot(s) below it, 16 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
 
+## Lab anchors
+Floor 1 carries the `lab` anchor (its scale is the lab's scale here) and, next to it, the nine plate anchors of the lab model (`plate_collector_hydrogen|helium|neon|xenon`, `plate_crafter`, `plate_desk`, `plate_store`, `plate_rack`, `plate_specimen`, each named `<name>_0_maxf_floor_0` in the glb) at the top centre of each machine, and `light_lab` x2. The lab's south wall is a 1.2 m half wall so the tilted Lab screen sees in (`art/specs/lab.md`).
+
 ## Never
 Textures, round caps, smooth shading, a glowing hull.
 

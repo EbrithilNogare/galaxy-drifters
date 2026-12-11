@@ -679,6 +679,7 @@ class Props:
 # draws each into its own named object. Everything faces -y (toward the camera: the game camera looks from the south), 16 x 9 m,
 # x across, y along, the room's centre at 0, the floor at z 0. Metres in the tables, units inside (S.u).
 LAB_GAS_FRONT = 3.3                  # y of the back row: collectors, research desk, specimen tank
+LAB_FRONT_WALL = 1.2                 # metres: the lab's south wall (the camera side) is a half wall, so a tilted camera sees into the lab
 LAB_NAMES = ['collector_hydrogen', 'collector_helium', 'collector_neon', 'collector_xenon', 'crafter', 'desk', 'store', 'rack', 'specimen']
 
 def lab_ctx():
@@ -891,8 +892,8 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
         b.prism(inner, z - .04, z, deck)
         b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
         return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
+    def low_wall(x0, y0, x1, y1, t=.4, h=None):
+        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut if h is None else u(h), 'furn_dark', top='furn_light')
     K.shell, K.low_wall = shell, low_wall
     K.body = shell(S.body[0] if body is None else body)
     for poly in (S.pods if pods is None else pods):
@@ -911,7 +912,7 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
     def lab_walls(gap=1.2, door=2.4):
         W, D, t, lab_y, sc = K.W, K.D, K.t, K.lab_y, K.sc
         for x0, x1 in ((-W / 2 - t, -u(gap)), (u(gap), W / 2 + t)):                       # front wall, open at the door
-            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
+            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2, h=LAB_FRONT_WALL)
         for e in (-1, 1):
             low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
         low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
