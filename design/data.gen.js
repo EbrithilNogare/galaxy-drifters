@@ -373,7 +373,7 @@ window.GDD_DATA = {
   {
    "id": "default",
    "zoomSeconds": 0.6,
-   "tilt": 40,
+   "tilt": 45,
    "fill": 0.8,
    "labCells": [
     2.2,
