@@ -79,7 +79,8 @@ def ship_story(sid):
     """What the code's own comments say about this ship: the header line of ships.py, or the comment block under it in fleet.py."""
     S = next(s for s in shipkit.gdd('ships') if s['id'] == sid)
     if sid in fleet.DESIGNS:
-        t = open(os.path.join(HERE, 'fleet.py')).read()
+        own = os.path.join(HERE, 'fleet_%s.py' % sid)
+        t = open(own if os.path.exists(own) else os.path.join(HERE, 'fleet.py')).read()
         m = re.search(r'# =+ ' + re.escape(S['name'].upper()) + r'\n((?:#.*\n)+)', t)
         return ' '.join(l.lstrip('# ').strip() for l in m.group(1).splitlines()) if m else ''
     t = open(os.path.join(HERE, 'ships.py')).read()
@@ -215,7 +216,7 @@ def main():
             obs = fleet.build(mid) if mid in fleet.DESIGNS else [ships.build('ship_' + mid)]
             S = next(s for s in shipkit.gdd('ships') if s['id'] == mid)
             f = facts(obs[:1] + obs[2:] if len(obs) > 2 else obs, mid)
-            write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'design/ship-sprites.js', ship_seed(mid), f)
+            write(mid, S['name'], 'ships', ('art/fleet_%s.py' % mid if os.path.exists(os.path.join(HERE, 'fleet_%s.py' % mid)) else 'art/fleet.py') if mid in fleet.DESIGNS else 'art/ships.py', 'design/ship-sprites.js', ship_seed(mid), f)
         else:
             ob = catalog.build(mid)
             group, fam, _, _ = catalog.MODELS[mid]

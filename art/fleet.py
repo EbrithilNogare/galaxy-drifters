@@ -363,7 +363,7 @@ def nano_detail(b, S):
         g(lo, -1.65, hi, 1.3, NANO_POD_TOP, S.u(1.2), density=.8)                          # pod roofs
         for bar in S.bars:                                                                  # cable runs on the struts
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
+            for dy in (0,):
                 b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .42 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(.5, 1.0, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.5, 1.0, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.3, -1.75, .95), (.3, -1.75, .95 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
@@ -720,10 +720,9 @@ def mili_detail(b, S):
         g(lo, -2.1, hi, -.1, MILI_POD_TOP, S.u(1.2), density=.8)                             # pod roofs, behind the gun
         for bar in S.bars:                                                                  # cable runs on the struts
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
+            for dy in (0,):
                 b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .45 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(-.8, -1.2, 1.0, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(-.8, -1.2, 1.0 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
-    b.lathe((-1.45, -2.5, 1.0), (-1.45, -2.5, 1.0 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
 def mili_floor(b, S, f):
     """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab fills the nose
@@ -851,3 +850,9 @@ def build(name, people=False):
     print('TRIS hull', T(ship), 'guns', T(guns), 'thrusters', T(thr), 'total', T(ship) + T(guns) + T(thr),
           '| detail drawn', T(det), 'unique', tri_count(det, drawn=False), '| laser slots', n('laser'), 'engine slots', n('engine'))
     return [ship, det, guns, thr]
+
+# One file per newer ship: art/fleet_<id>.py defines <id>_hull, <id>_detail, <id>_floor, <id>_people and DESIGN = (hull, detail, floor, people).
+import glob, importlib, os
+for _p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fleet_*.py'))):
+    _m = importlib.import_module(os.path.basename(_p)[:-3])
+    DESIGNS[os.path.basename(_p)[6:-3]] = _m.DESIGN

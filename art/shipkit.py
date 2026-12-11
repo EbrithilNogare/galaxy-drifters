@@ -40,6 +40,10 @@ def lerp_table(table, y):
     return table[-1][1]
 
 # ---------------------------------------------------------------- the ship: plan + scale
+# How much machinery the roof carries, as a share of what the Micro and the Max Fighter carry (user, 2026-12-11): small ships a quarter,
+# the biggest a half. greeble() multiplies its density by it, so every new ship reads sparse from above like the two reference ships.
+DETAIL = {'nano': .25, 'mili': .25, 'mids': .35, 'midt': .35, 'bigs': .42, 'bigt': .42, 'maxs': .5, 'max': .5, 'maxt': .5}
+
 class Ship:
     """The plan of one class from the pixel art (plan.js) and its real size."""
     def __init__(s, sid):
@@ -51,6 +55,7 @@ class Ship:
         s.pods = [q['pts'] for q in p['parts'] if q['kind'] == 'pod']          # right side; draw them with b.sym
         s.fins = [q['pts'] for q in p['parts'] if q['kind'] == 'fin']
         s.bars = [q for q in p['parts'] if q['kind'] == 'bar']
+        s.detail = DETAIL.get(sid, 1.0)                          # roof machinery share (DETAIL above); micro and maxf stay 1
         s.m = sc['cell']                                         # metres per cell, the same in every ship
         s.u = lambda metres: metres / s.m                        # metres -> units
         s.floors, s.F = p['floors'], s.u(sc['floor'])            # floor height, deck to deck
@@ -342,6 +347,7 @@ def greeble(b, S, x0, y0, x1, y1, z, hmax, seed, avoid=(), density=.75, paint=.1
     import random
     rnd = random.Random(seed)
     u = S.u
+    density *= S.detail
     c = u(3.2)
     nx, ny = max(1, int((x1 - x0) / c)), max(1, int((y1 - y0) / c))
     cw, ch = (x1 - x0) / nx, (y1 - y0) / ny
