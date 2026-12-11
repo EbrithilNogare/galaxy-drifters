@@ -15,7 +15,6 @@ Words used across the project.
 - **Gas** — hydrogen, helium, neon, xenon: what the lab's collectors gather; spent on crafts and upgrades, never sold.
 - **Fuel cell** — what a jump costs; lives in the lab's cell store, crafted from gas or bought at a station.
 - **Module parts** — crafted by the lab; M3 modules need 2, M4 need 5.
-- **Fuel cell** — one edge jump to the next star system.
 - **Sunlighters** — the oldest civilization. Never met; known only by what they left.
 - **Wreck** — what a destroyed ship leaves: click it to loot its salvage (it breaks up and fades), like picking up an ore rock.
 - **Dock** — a station's landing disc (its radius is half the station's size): over it a ship can trade and the Trade and Garage buttons show.

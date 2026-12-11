@@ -1,6 +1,6 @@
 # §lab — The lab
 
-Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab: the Lab button zooms from the Fit view onto the lab on your own ship (floor 1, the camera tilting to about 40°, never past 60°), with a plate over each machine. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
+Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab: the Lab button zooms from the Fit view onto the lab on your own ship (floor 1, the camera tilting to 45°, never past 60°), with a plate over each machine. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
 
 Every ship has the same lab. It is not a module: you cannot move or remove it, and it follows you to whatever ship you fly. Its progress is yours, not the ship's.
 

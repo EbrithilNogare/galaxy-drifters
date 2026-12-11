@@ -835,7 +835,7 @@ def lab_plates(S):
 
 def lab_anchors(b, S, lab_y, z, sc):
     """The lab's anchors on a ship's floor: `lab` (its scale is the lab's scale), a plate_<machine> at the top centre of each of the nine machines
-    (the Lab screen puts its plates there; the same names and places as in Models/Lab/lab.glb, moved and scaled to this ship), `light_lab`."""
+    (the Lab screen puts its plates there; the same names and places as in the standalone lab (art/lab.py), moved and scaled to this ship), `light_lab`."""
     b.anchor('lab', (0, lab_y, z), scale=sc)
     for name, (x, y, h) in lab_plates(S).items():
         b.anchor('plate_' + name, (x * sc, lab_y + y * sc, z + h * sc))
