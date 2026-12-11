@@ -348,23 +348,12 @@ def nano_hull(b, S):
     return H, [(gx, gy, z + NANO_MOUNT)]
 
 def nano_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
-    avoid = [(NANO_GUN[0], NANO_GUN[1], .4), (*NANO_AIRLOCK, .3)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=40 + k, avoid=avoid, **a)
-    g(-.36, -1.8, -.2, 1.3, .95, S.u(1.2), density=.8)                                    # between the ridge and the plates
-    g(.2, -1.8, .36, 1.3, .95, S.u(1.2), density=.8)
-    g(-.8, 1.5, .8, 2.05, .93, S.u(1.0), density=.7)                                       # in front of the plates
-    g(-.5, -3.0, .5, -2.1, 1.12, S.u(1.4), density=.9, paint=0)                            # engine house roof
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries a quarter of the Micro's roof machinery per area:
+    a cable run on each strut, one antenna and one dish."""
     for sx in (-1, 1):
-        lo, hi = sorted((sx * 1.5, sx * 1.85))
-        g(lo, -1.65, hi, 1.3, NANO_POD_TOP, S.u(1.2), density=.8)                          # pod roofs
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
-                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .42 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
+            b.box(sx * (bar['x0'] + bar['x1']) / 2, yc, .42 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(.5, 1.0, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.5, 1.0, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.3, -1.75, .95), (.3, -1.75, .95 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
@@ -701,27 +690,14 @@ def mili_hull(b, S):
     return H, slots
 
 def mili_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries a quarter of the Micro's roof machinery per area:
+    one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
     avoid = [(*g, .5) for g in MILI_GUNS] + [(*MILI_AIRLOCK, .35), (0, 2.35, .4)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=80 + k, avoid=avoid, **a)
+    greeble(b, S, -.95, -3.0, .95, -2.15, 1.2, S.u(1.4), seed=81, avoid=avoid, density=.6, paint=0)    # engine house roof
     for sx in (-1, 1):
-        lo, hi = sorted((sx * .4, sx * 1.15))
-        g(lo, 1.6, hi, -.1, 1.0, S.u(1.3), density=.8)                                      # the machinery field beside the ridge
-        g(lo, -.2, hi, -1.75, 1.0, S.u(1.3), density=.8)
-    g(-1.0, 2.05, 1.0, 2.2, .98, S.u(.8), density=.5)
-    g(-1.2, 2.65, 1.2, 3.0, .88, S.u(.8), density=.5)                                       # the nose
-    g(-.95, -3.0, .95, -2.15, 1.2, S.u(1.4), density=.9, paint=0)                           # engine house roof
-    g(-1.8, -2.0, -1.2, -2.9, 1.0, S.u(1.2), density=.8, paint=0)
-    for sx in (-1, 1):
-        lo, hi = sorted((sx * 2.9, sx * 3.6))
-        g(lo, -2.1, hi, -.1, MILI_POD_TOP, S.u(1.2), density=.8)                             # pod roofs, behind the gun
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
-                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .45 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
+            b.box(sx * (bar['x0'] + bar['x1']) / 2, yc, .45 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(-.8, -1.2, 1.0, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(-.8, -1.2, 1.0 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((-1.45, -2.5, 1.0), (-1.45, -2.5, 1.0 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
@@ -851,3 +827,6 @@ def build(name, people=False):
     print('TRIS hull', T(ship), 'guns', T(guns), 'thrusters', T(thr), 'total', T(ship) + T(guns) + T(thr),
           '| detail drawn', T(det), 'unique', tri_count(det, drawn=False), '| laser slots', n('laser'), 'engine slots', n('engine'))
     return [ship, det, guns, thr]
+
+import fleet2                                   # the seven bigger classes (art/fleet2.py), built the same way
+DESIGNS.update(fleet2.DESIGNS)

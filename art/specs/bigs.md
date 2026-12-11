@@ -2,17 +2,36 @@
 id: bigs
 name: Big Speed
 family: ships
-code: art/ships.py
-source: design/ship-sprites.js
+code: art/fleet2.py
+source: design/ship-sprites.js (the plan, via art/plan.js)
 ---
 ## Job
-The Big Speed you fly: Big Speed class.
+The delta: a big fast ship that wants to dive in, shoot and leave.
 
-## Look
-Long-nosed interceptor. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 3 x 7 for modules, 2 floor(s), 6 engine slot(s) below it, 6 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
+## Look in one line
+A long dagger body with a swept wing on each side, a gun nacelle on the wing and a fin on its edge; two more guns on the nose spine.
+
+## Size
+11.5 cells (84 m) across over the fins, 12.75 long; two decks; grid 3 x 7, 6 engine slots (3 per deck), 6 laser slots. About 1,400 triangles for hull, guns and thrusters.
+
+## Layout
+1. **Lower hull** is the plan (nose y 7.56, 2.19 half wide from y 3.5 to -4.125, stern -5.19 at 1.94). Stations y -> (keel, chine, roof z): 6.75 -> (0, .22, 1.05); 4.875 -> (-.2, .12, 1.25); 3.7 to -4.125 -> (-.4, 0, 1.6); stern -> (-.25, .05, 1.78).
+2. **Upper hull**: the plan less 0.5, at least grid + .42 (half 1.92).
+3. **Roof**: a sensor head at y 6.0, cool window dashes on the nose slopes, warm dashes along the body, two armour plates each side (y 3.2 to .8, .4 to -1.8).
+4. **Stern**: radiator block (y -3.7), engine frame, three sockets (x -1, 0, 1).
+5. **Wings**: the plan's delta (one deck, roof z .8, base paint on top), its part inside the body not built. **Nacelles**: the plan's second pod on each wing, two decks high (roof 1.42), window dashes; **fins**: blades on the wing's outer edge (tip .55, root .95).
+6. **Guns**: six: (+-3.6, -.7) and (+-3.6, -3.4) on the nacelles (barbettes .25), (0, 4.9) and (0, -3.3) on the body roof (barbettes .4).
+7. **Detail layer**: behind the plates, on the nacelles and wings, in the nose, one antenna, no cable runs (no struts).
+8. **Inside**: deck 1 has the lab (scaled to 0.75), suits, lockers, tools, screens, galley, racks, the engine room, and in the wings power cells (right) and fuel tanks (left); deck 2 is capsules, racks, a bridge with a holo table in the nose, and the nacelles' magazines with a hoist under every gun.
+
+## Colour and light
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+
+## Anchors
+`laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
 
 ## Never
-Textures, round caps, smooth shading, a glowing hull.
+Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

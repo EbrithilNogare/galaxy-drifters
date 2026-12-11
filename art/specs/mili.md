@@ -9,7 +9,7 @@ source: design/ship-sprites.js
 The Small All-round you fly: Mili class.
 
 ## Look
-The all-rounder: a broad low armoured body holding the 3 x 3 grid, a gun pod either side on two struts (fuel left, power right; one laser slot on the roof of each pod), one engine. The lab sits in the nose, scaled to fit (S.lab_place). The crew sleep in capsules beside the grid. Body stations: y -> (keel z, chine z, roof z); the roof is as wide as the plan less a 3 m shoulder. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 3 x 3 for modules, 1 floor(s), 1 engine slot(s) below it, 2 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
+The all-rounder: a broad low armoured body holding the 3 x 3 grid, a gun pod either side on two struts (fuel left, power right; one laser slot on the roof of each pod), one engine. The lab sits in the nose, scaled to fit (S.lab_place). The crew sleep in capsules beside the grid. Body stations: y -> (keel z, chine z, roof z); the roof is as wide as the plan less a 3 m shoulder. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 3 x 3 for modules, 1 floor(s), 1 engine slot(s) below it, 2 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`). Roof machinery is light on purpose (user, 2026-12-11): a quarter of the Micro's per area, so the detail layer is a cable run on each strut, one antenna and one dish and one block of machinery on the engine house.
 
 ## Never
 Textures, round caps, smooth shading, a glowing hull.

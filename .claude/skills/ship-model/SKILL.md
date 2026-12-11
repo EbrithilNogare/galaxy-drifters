@@ -6,7 +6,7 @@ description: Build, change or check a 3D ship model by the ship model recipe (Bl
 # Build a ship model
 
 The rules are in `docs/design/06-art-style.md` → Ship model recipe. Read that first; this file is only how to do it.
-Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done so far: the Max Fighter (`maxf`), the Nano (`nano`), the Micro (`micro`), the Mili (`mili`).
+Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, the 4.x folders have no exe). Done: all 11 classes. `fleet.py` holds the Max Fighter, Nano, Micro, Mili; `fleet2.py` the other seven (shared helpers `tier_hull`, `stations`, `pod_loft`, `stern`, `detail`, the generic `deck`; a class is a rows table, a hull function, a detail list and a `cfg` for its deck).
 
 ## Files
 | File | What |
@@ -14,6 +14,7 @@ Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender 
 | `plan.js` | The ship's top-down plan from the pixel art (`design/ship-interiors.js`), in grid cells |
 | `kit.py` | Mesh builder, materials from `gdd-data.js`, the **part library** (`part_def`, `B.place`, `lib_mesh`, `tri_count`) |
 | `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, `deck_core` (the deck every ship starts with), the checks |
+| `fleet2.py` | The Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Transporter on shared helpers (`DESIGNS` of `fleet.py` includes it). A plan with a separate nose (Mid and Max Transporter) names one outline in `shipkit.BODY` |
 | `fleet.py` | One block per ship: `<id>_hull`, `<id>_detail`, `<id>_floor`, `<id>_people`, listed in `DESIGNS` |
 | `check.py` + `sheet.py` | The check pictures and the sheet for the user |
 | `export.py` | `Ships/<id>.glb` (own geometry, anchors, `part:` placements), the other models (`11-models.md`) and `parts.glb` (every part once), straight into `game/Assets/_Game/Art/Models/` |

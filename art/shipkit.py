@@ -40,6 +40,8 @@ def lerp_table(table, y):
     return table[-1][1]
 
 # ---------------------------------------------------------------- the ship: plan + scale
+BODY = {}        # a ship whose plan has several body parts (a nose and a hull) names ONE outline here (right half, nose to stern); fleet2.py fills it
+
 class Ship:
     """The plan of one class from the pixel art (plan.js) and its real size."""
     def __init__(s, sid):
@@ -48,6 +50,7 @@ class Ship:
         s.p = p
         sc = gdd('art.scale')
         s.body = [mirror(q['pts']) for q in p['parts'] if q['kind'] == 'body']
+        if sid in BODY: s.body = [mirror(BODY[sid])]
         s.pods = [q['pts'] for q in p['parts'] if q['kind'] == 'pod']          # right side; draw them with b.sym
         s.fins = [q['pts'] for q in p['parts'] if q['kind'] == 'fin']
         s.bars = [q for q in p['parts'] if q['kind'] == 'bar']
@@ -239,7 +242,7 @@ def check_plan(S, ob):
     """The model seen from above must keep the plan: same width and length."""
     xs = [v.co.x for v in ob.data.vertices]; ys = [v.co.y for v in ob.data.vertices]; zs = [v.co.z for v in ob.data.vertices]
     plan = [pt for q in S.p['parts'] if 'pts' in q for pt in q['pts']]
-    pw = 2 * max(max(x for x, _ in plan), max(q['x1'] for q in S.bars))
+    pw = 2 * max([x for x, _ in plan] + [q['x1'] for q in S.bars])
     print('PLAN', S.id, 'model %.1f x %.1f x %.1f m' % ((max(xs) - min(xs)) * S.m, (max(ys) - min(ys)) * S.m, (max(zs) - min(zs)) * S.m),
           '| plan width %.1f m' % (pw * S.m), 'OK' if abs((max(xs) - min(xs)) - pw) < .05 else 'DIFFERENT')
 

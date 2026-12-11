@@ -2,17 +2,36 @@
 id: bigt
 name: Big Transporter
 family: ships
-code: art/ships.py
-source: design/ship-sprites.js
+code: art/fleet2.py
+source: design/ship-sprites.js (the plan, via art/plan.js)
 ---
 ## Job
-The Big Transporter you fly: Big Transporter class.
+The freighter: the biggest hold of the lower classes, with enough guns to look unfriendly.
 
-## Look
-Armoured bulk freighter. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 4 x 8 for modules, 2 floor(s), 4 engine slot(s) below it, 6 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
+## Look in one line
+A wide slab hold under three rows of paired cargo hatches, a cab in front, two sponsons either side that carry the guns.
+
+## Size
+9.5 cells (69 m) across over the sponsons, 12.6 long; two decks; grid 4 x 8, 4 engine slots (2 per deck), 6 laser slots. About 1,400 triangles for hull, guns and thrusters.
+
+## Layout
+1. **Lower hull** is the plan (nose y 6.94, widest 3.5 from y 4.6 to -4.75, stern -5.69 at 2.63). Stations y -> (keel, chine, roof z): 6.25 -> (0, .2, 1.3); 4.7 -> (-.3, .05, 1.6); 4.2 to -4.75 -> (-.42, 0, 1.62); stern -> (-.25, .05, 1.78).
+2. **Upper hull**: the plan less 0.7 (ledge 0.7 wide along both flanks).
+3. **Roof**: eight hatch plates (colour 1) in two columns, four rows, a dark seam down the middle, a sensor head at y 5.6, cool window dashes on the cab slopes; an airlock hatch (hazard frame) on each ledge at y .5.
+4. **Stern**: radiator block (y -3.9), engine frame, two sockets (x +-.5).
+5. **Sponsons**: the plan's two pods per side, roof z 1.0, only the part outside the body (x from 3.3).
+6. **Guns**: six, three each side on the sponsons at x +-4.1, y 3.0, 1.1 and -2.4, barbettes .3 high.
+7. **Detail layer**: machinery on the sponson roofs, behind the last hatch, near the cab, one antenna.
+8. **Inside**: the hold: crates along both sides on deck 1, stacks of three on deck 2; the lab (full size) in the nose, suits and lockers by the cab; an airlock under each ledge hatch; sponsons are cargo bays on deck 1; the bridge on deck 2.
+
+## Colour and light
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+
+## Anchors
+`laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
 
 ## Never
-Textures, round caps, smooth shading, a glowing hull.
+Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

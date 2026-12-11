@@ -2,17 +2,36 @@
 id: midt
 name: Mid Transporter
 family: ships
-code: art/ships.py
-source: design/ship-sprites.js
+code: art/fleet2.py
+source: design/ship-sprites.js (the plan, via art/plan.js)
 ---
 ## Job
-The Mid Transporter you fly: Mid Transporter class.
+The hauler you fly: a hold with an engine, and just enough guns to argue.
 
-## Look
-Container hauler. Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 3 x 6 for modules, 2 floor(s), 2 engine slot(s) below it, 4 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
+## Look in one line
+A boxy hold under two columns of cargo hatches, a rounded cab in front, two cargo pods either side on short struts, a gun on every pod.
+
+## Size
+8.5 cells (62 m) across over the pods, 10.5 long; two decks; grid 3 x 6, 2 engine slots (1 per deck), 4 laser slots (one per pod). About 1,200 triangles for hull, guns and thrusters.
+
+## Layout
+1. **Lower hull**: one outline for the plan's nose and hull (nose y 5.81, 1.125 half wide, widening to 2.44 at y 4.1, straight to y -4 at 2.375, stern -4.69 at 1.75). Stations y -> (keel, chine, roof z): 5.81 -> (.1, .3, 1.1); 5.19 -> (0, .2, 1.35); 4.4 -> (-.35, .05, 1.55); 3.7 to -4 -> (-.45, 0, 1.62); stern -> (-.25, .05, 1.75).
+2. **Upper hull** is the plan less 0.55, at least grid + .42 wide (half 1.92).
+3. **Roof**: six hatch plates (colour 1) in two columns, three rows (y 3 to 1, .8 to -1.2, -1.4 to -3), a dark seam down the middle, a sensor head at y 4.9, three cool window dashes each side on the cab slopes.
+4. **Stern**: radiator block (y -3.3, half 1.0), engine frame, two sockets (x +-0.5).
+5. **Cargo pods**: the plan's two pods per side, roof z 1.42 (two decks high), joined to the body by two hexagonal struts (z .55).
+6. **Guns**: four, one on each pod: (+-3.55, 2.3) and (+-3.55, -2.25), barbettes .25 high.
+7. **Detail layer**: machinery on the pod roofs and behind the last hatch, one antenna, one cable run on each strut.
+8. **Inside**: the grid is the hold; crates stack along both sides of it on both decks, suits and lockers by the cab, the lab (full size) in the nose on deck 1, a bridge with a holo table in the nose on deck 2; the pods are cargo bays (crates and racks).
+
+## Colour and light
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+
+## Anchors
+`laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
 
 ## Never
-Textures, round caps, smooth shading, a glowing hull.
+Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

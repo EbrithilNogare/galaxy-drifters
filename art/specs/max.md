@@ -2,17 +2,36 @@
 id: max
 name: Max
 family: ships
-code: art/ships.py
-source: design/ship-sprites.js
+code: art/fleet2.py
+source: design/ship-sprites.js (the plan, via art/plan.js)
 ---
 ## Job
-The Max All-round you fly: Max class.
+The line ship: the all-rounder of the Max class, a lot of guns on two long pods.
 
-## Look
- Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid 5 x 8 for modules, 2 floor(s), 4 engine slot(s) below it, 10 laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).
+## Look in one line
+A long body with a spine, two big gun pods on struts (four guns in a column on each), two more guns on the nose shoulders.
+
+## Size
+13 cells (95 m) across over the pods, 13 long; two decks; grid 5 x 8, 4 engine slots (2 per deck), 10 laser slots. About 1,600 triangles for hull, guns and thrusters.
+
+## Layout
+1. **Lower hull** is the plan (nose y 7.31, widest 3.75 from y 4.5 to -4.625, stern -5.69 at 2.75). Stations y -> (keel, chine, roof z): 6.75 -> (0, .22, 1.2); 5.5 -> (-.2, .1, 1.45); 4.6 to -4.625 -> (-.42, 0, 1.65); stern -> (-.25, .05, 1.85).
+2. **Upper hull**: the plan less 0.7, at least grid + .42; a ledge 0.7 wide at z .74.
+3. **Roof**: a spine ridge y 3.9 to -2.9 (half .35, .13 high), a sensor head at y 6.3, two armour plates each side, window dashes on the slopes, an airlock hatch on each ledge at y .5.
+4. **Stern**: radiator block (y -3.5, half 1.2), engine frame, two sockets (x +-.5).
+5. **Pods**: the plan's pod on each side, roof z 1.42, two struts each (z .55).
+6. **Guns**: ten: four on each pod at x +-5.375, y 3.2, 1.2, -.8, -2.8 (barbettes .25), two on the nose shoulders at (+-1.15, 5.3) (barbettes .4).
+7. **Detail layer**: machinery behind the plates, on the pod roofs and the nose shoulders, one antenna, a dish, one cable run on each strut.
+8. **Inside**: deck 1: the lab (full size), suits, lockers and tools, screens, galley, capsules, racks, stairs, the engine room, and gun-power pods (cells, tanks, pumps); deck 2: servers, racks, capsules, a bridge with a holo table, and magazines with a hoist under each gun.
+
+## Colour and light
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+
+## Anchors
+`laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
 
 ## Never
-Textures, round caps, smooth shading, a glowing hull.
+Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
