@@ -27,7 +27,10 @@ The brief page scores each on story, many contracts, phone, build cost and fit w
 ## Suggestion (AI's, not decided)
 01 as the skeleton, 08 for the contracts tab, 09's fixed paragraph order, 19's ready / fix chips, 03 for the map, 18 for phones. 04 or 10 if a stronger personality is wanted.
 
-## Open questions
-1. How far the new look goes: everything (recommended), screens only, or Missions as an experiment.
-2. Contract slots (3?) and whether abandoning costs anything.
-3. Tracking: one mission on the HUD (recommended), all, or the map pin only.
+## Decided (2026-12-11)
+1. The new look covers everything: HUD bars, menu row, all screens.
+2. Contracts: 3 slots at once, abandoning is free.
+3. Tracking: one mission shown on the HUD as one line (the user said A or B; A taken, B is a small change later).
+
+## Still open
+Which direction (or mix) of the 20.
