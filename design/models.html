@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters Models</title>
+<meta name="claude:search" content="A dashboard of the 3D models of a space game. Each model shows its Blender render, its exact text description and a box to write feedback that the AI picks up to change the model. Dark workshop look, one card per model, filter by family.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE a tidy workshop · IDEA a model shop window: the render, the words that define it, one box to say what to change · COLOUR same as the board */
+:root{--bg:#090c14;--panel:#0f1522;--panel2:#182134;--line:#26314a;--fg:#e7eaf1;--muted:#9aa4ba;--accent:#ff9f3a;--on:#190f00;--bad:#ff8379;--good:#6fd08c;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#edf0f5;--panel:#fff;--panel2:#f3f5f9;--line:#cdd4e0;--fg:#131926;--muted:#556079;--accent:#b45700;--on:#fff;--bad:#c0281e;--good:#1d7a3c;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px max(16px,2vw) 48px;background:var(--bg);color:var(--fg);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;margin:0;line-height:1.1}h1{font-size:34px}h2{font-size:22px}
+button,input,textarea{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:44px}
+input,textarea{width:100%}textarea{min-height:96px;resize:vertical}button{cursor:pointer}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}header h1{flex:1 1 240px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+#say{color:var(--muted);margin-bottom:12px}#say:empty{display:none}
+#list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:12px;align-content:start}
+.card.new{border-color:var(--accent)}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.head span{color:var(--muted);font-size:14px}
+.pic{background:#07080b;border-radius:4px;border:1px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.views{display:flex;gap:6px}.views button{min-height:36px;padding:4px 12px}
+details{border:1px solid var(--line);border-radius:4px;padding:8px 12px}summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}
+pre.spec{white-space:pre-wrap;font:14px/1.55 "IBM Plex Sans",system-ui,sans-serif;margin:8px 0 0}
+.meta{color:var(--muted);font-size:13px;word-break:break-word}
+.fb{display:grid;gap:8px}.state{font-size:14px;color:var(--muted)}.state b{color:var(--accent)}.reply{background:var(--panel2);border-radius:4px;padding:8px 12px;font-size:14px}
+</style>
+<body>
+<header><h1>Models</h1></header>
+<div class="tools"><input id="find" type="search" placeholder="Search models or their text" aria-label="Search"><span id="fams" style="display:contents"></span></div>
+<div id="say" role="status"></div>
+<div id="list"></div>
+<script>
+let db=null,models=[],fb={},fam='',find='',view={};
+const $=id=>document.getElementById(id),say=t=>{$('say').textContent=t||''};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const STATE={new:'Waiting for the AI',doing:'The AI is changing it',done:'Done',asked:'The AI asks you something'};
+function bar(){const f=$('fams');f.textContent='';['',...new Set(models.map(m=>m.family))].forEach(k=>{const b=el('button','chip',k||'All');b.setAttribute('aria-pressed',String(k===fam));b.onclick=()=>{fam=k;bar();draw();};f.append(b);});}
+function card(m){
+  const c=el('section','card'+(fb[m.id]&&fb[m.id].status==='new'?' new':'')),h=el('div','head');c.id='m-'+m.id;
+  h.append(el('h2',0,m.name),el('span',0,m.id+' · '+m.family));c.append(h);
+  const v=view[m.id]||(m.q?'q':'top'),pic=el('div','pic');
+  if(m.q||m.top){const i=el('img');i.alt=m.name+(v==='q'?', 3/4 view':', game camera view');i.src='renders/'+m.id+'_'+v+'.webp';pic.append(i);}else pic.textContent='No render yet';
+  const vs=el('div','views');[['q','3/4 view'],['top','Game camera']].forEach(([k,t])=>{if(!m[k])return;const b=el('button',0,t);b.setAttribute('aria-pressed',String(v===k));b.onclick=()=>{view[m.id]=k;draw();};vs.append(b);});
+  c.append(pic,vs);
+  const d=el('details'),s=el('summary',0,'Text description');d.open=!!view[m.id+'_open'];d.ontoggle=()=>{view[m.id+'_open']=d.open};
+  d.append(s,el('pre','spec',m.spec),el('div','meta','Code: '+m.code+(m.source?'  ·  Pixel source: '+m.source:'')));c.append(d);
+  const f=el('div','fb'),t=el('textarea');t.setAttribute('aria-label','Feedback for '+m.name);t.placeholder='What should be different? e.g. "fewer bays, taller dome"';t.value=(fb[m.id]&&fb[m.id].draft)||'';
+  t.oninput=()=>{fb[m.id]=Object.assign({},fb[m.id],{draft:t.value})};
+  const row=el('div','state'),cur=fb[m.id];
+  if(cur&&cur.status)row.append(el('b',0,STATE[cur.status]||cur.status),el('span',0,cur.text?' · "'+cur.text+'"':''));
+  const go=el('button','main','Send to the AI');go.onclick=async()=>{const x=t.value.trim();if(!x)return;if(!db)return say('Open this page on claude.ai, signed in, to send feedback.');
+    try{await db.doc('feedback/'+m.id).set({text:x,status:'new',reply:'',at:new Date().toISOString()});t.value='';say('');}catch(e){say('That was not saved. Please try again.');}};
+  f.append(t,go,row);if(cur&&cur.reply){f.append(el('div','reply','AI: '+cur.reply));}c.append(f);return c;}
+function draw(){const L=$('list'),ae=document.activeElement,keep=ae&&ae.tagName==='TEXTAREA'?ae:null;
+  L.textContent='';const q=find.toLowerCase();models.filter(m=>(!fam||m.family===fam)&&(!q||(m.name+m.id+m.spec).toLowerCase().includes(q))).forEach(m=>L.append(card(m)));
+  if(!L.children.length)say(models.length?'No model matches.':'');}
+$('find').oninput=e=>{find=e.target.value;draw();};
+(async()=>{try{models=await (await fetch('models.json')).json();}catch(e){return say('The models could not be loaded.');}
+  bar();draw();
+  db=window.claude?await claude.use('db'):null;if(!db)return say('Open this page on claude.ai, signed in, to send feedback.');
+  const slow=setTimeout(()=>say('Feedback cannot be reached yet. Still trying…'),10000);
+  db.collection('feedback').onSnapshot(s=>{clearTimeout(slow);say('');const was=document.activeElement;fb=Object.fromEntries(s.docs.map(d=>[d.id,Object.assign({},fb[d.id]&&{draft:fb[d.id].draft},d.data())]));
+    if(!(was&&was.tagName==='TEXTAREA'))draw();else{document.querySelectorAll('.card').forEach(c=>{const m=models.find(x=>'m-'+x.id===c.id);if(!m)return;const n=card(m),old=c.querySelector('.fb'),nw=n.querySelector('.fb');if(!old.contains(was)){old.replaceWith(nw);}else{old.querySelector('.state').replaceWith(nw.querySelector('.state'));const r=old.querySelector('.reply'),nr=nw.querySelector('.reply');if(r&&nr)r.replaceWith(nr);else if(nr)old.append(nr);}c.className=n.className;});}},
+    ()=>{clearTimeout(slow);say('Feedback could not be loaded. Please open the page again.');});})();
+</script>
+</body>
+</html>

@@ -92,7 +92,7 @@ Each fact has one home. Link to it, never copy it.
   2. log it in `docs/decisions.md`,
   3. make sure `design/gdd.html` still renders it, then republish the artifact with `gdd-data.js` and `data.gen.js` (same link).
 - **The game must not look made by AI.** Think like an art director first: what is this for, what in the world would answer it? Then build it only from the design system, which the user chose. Never restyle what the user already likes.
-- **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures.
+- **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures. Every model has a text spec `art/specs/<id>.md` above its code: change spec → code → export → render (`06-art-style.md` → Model spec); the user steers on `design/models.html` (https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH; `node tools/models.js pack <dir>`).
 - Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.

@@ -58,6 +58,14 @@ Every ship class is built the same way. The code is `art/shipkit.py`; a class on
    - `TRIS`: hull + every gun + every thruster, and the detail layer, against `art.budget`.
    Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters; and every floor lit by its light anchors, from above and close up, with people.
 
+## Model spec: text first (user, 2026-12-11)
+Every model has three layers, and the text is the top one:
+1. **Spec** `art/specs/<id>.md`: an exact description in cells, colours (palette names), counts, heights, what is where and what never. Format: `art/specs/station_disc.md` (front matter `id, name, family, code, source`; sections Job, Look in one line, Size, Layout, Colour and light, Anchors, Never).
+2. **Code** (the family's `.py` in `art/`): builds exactly what the spec says. A number in the spec is the same number in the code.
+3. **Render** (`design/renders/spec/<id>_q.webp` 3/4 and `<id>_top.webp` game camera): proof that the code shows the spec.
+Changing a model always goes **spec → code → export → render**, never code alone. If the spec and the code disagree, the spec wins. A new model starts with its spec. A pixel picture (`design/*-sprites.js`) is a source: study its layout and style, write what you see into the spec, then build.
+The user steers all models on the Models page (`design/models.html`): render, spec and a feedback box per model. Feedback lives in its database (`feedback/<id>`); the `work` skill → "Model feedback" says how it is picked up.
+
 ## Camera and light
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, the player zooms by wheel or pinch (`art.camera`).
 - One warm key light from the upper left, a weak cool sky light, space black `#07080b` behind, ACES tone mapping, soft bloom.

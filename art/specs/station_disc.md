@@ -1,0 +1,36 @@
+---
+id: station_disc
+name: Earth Station
+family: stations
+code: art/stations.py -> disc()
+source: design/station-sprites.js -> DESIGNS.disc (the pixel picture it follows)
+---
+## Job
+The harbour of the first system: safety, trade, repair, respawn. From above it must read as "land here" before anything else.
+
+## Look in one line
+A round white-grey stepped disc like an oil-rig deck, 16 dark landing bays notched into its rim, a glass dome in the middle.
+
+## Size
+150 cells across (radius 74.5). Top at z = TOP (-1.5), the dome peak at most 0.5 above it. Lies under the play plane; ships fly over it. About 11k triangles.
+
+## Layout, from the rim to the middle (cells from the centre; heights below TOP)
+1. **Base slab** r 74.5, dark (`station_dark`, top `runway`), 1.8 thick. Its top is the floor of the bays.
+2. **Rim ring** r 54 to 74.5: 16 piers (`station_grey`, white roof, sloped edge) 1.5 tall, with 16 bays cut between them. A bay is 13 wide and 16 deep, centred at angles k * 22.5 deg (one points along +x).
+   - Bay: dark floor, 4 yellow centre dashes (`lamp_y`), 5 yellow edge lamps per side, one cyan stop bar (`light_blue`) at the inner end.
+   - Pier (the part between two bays): 3 cyan window dashes (`window_cool`) near the outer edge, one silo (r 1.25) at r 69, one flat roof unit (3.2 x 2.2) at r 65.
+3. **Middle step** r 54, top 2.9 above the pier tops, white roof, sloped edge. An orange ring (`trim_orange`, r 50.7 to 51.7, 0.14 high) near its edge, with a short dotted arc of 7 cyan dashes outside it between every two bays.
+   - 8 big hab blocks (9.5 x 6.5, 0.8 tall, a dark vent grille on the roof) at r 41, with a small block (4 x 3.6) on each side at r 42.6, 8.6 to the side.
+   - 8 comm dishes (r 2.6) at r 45.5, between the hab blocks; 8 small roof units at r 46.5.
+4. **Dark band** r 35 to 37.3, `station_dark`, 24 small yellow marks along it.
+5. **Inner disc** r 35, white roof. 12 silos (r 1.8, 1.1 tall) at r 30.2, between the hab blocks' angles.
+6. **Glass dome** r 24.4: two faceted tiers (24 facets each) with white frame bars along the facet edges. Outer tier `glass` (bright), inner tier `glass_dark`, a white frame ring between them at r 15, a white hub r 6.9, an orange eye (`trim_orange`) r 2.9 in its middle.
+
+## Colour and light
+Concrete greys (`station_*`), rust trim, dark runways, no neon. Light only where it has a job: bay lamps and stop bars, window dashes, dome glass.
+
+## Anchors
+`dock` in the middle, on top of the hub (the dock is the middle of the roof; the 16 bays are for show).
+
+## Never
+Hexagons (this one is round), towers, a bright glowing hull.
