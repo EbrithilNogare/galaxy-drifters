@@ -75,10 +75,21 @@ def seed(mid, group, fam):
         return ('A %s %s, hostile.' % (k[0].capitalize(), k[1]), '%s %s, %s: %s. Guns are part of the hull; `laser_` anchors are where bolts leave, `engine_` anchors where the accent fire is. Shape rule of the species: %s.' % (k[0].capitalize(), k[1], size, how[k[0]], SPECIES[k[0]]), 'Human parts: no windows, no hazard stripes, no hexagon sockets. Light other than the species accent.')
     raise KeyError(mid)
 
+def ship_story(sid):
+    """What the code's own comments say about this ship: the header line of ships.py, or the comment block under it in fleet.py."""
+    S = next(s for s in shipkit.gdd('ships') if s['id'] == sid)
+    if sid in fleet.DESIGNS:
+        t = open(os.path.join(HERE, 'fleet.py')).read()
+        m = re.search(r'# =+ ' + re.escape(S['name'].upper()) + r'\n((?:#.*\n)+)', t)
+        return ' '.join(l.lstrip('# ').strip() for l in m.group(1).splitlines()) if m else ''
+    t = open(os.path.join(HERE, 'ships.py')).read()
+    m = re.search(r'# -+ ' + re.escape(S['size'] + ' ' + S['role']) + r': ([^\n]*)', t)
+    return m.group(1).capitalize() + '.' if m else ''
+
 def ship_seed(sid):
     S = next(s for s in shipkit.gdd('ships') if s['id'] == sid)
     return ('The %s %s you fly: %s class.' % (S['size'], S['role'], S['name']),
-            'Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid %d x %d for modules, %d floor(s), %d engine slot(s) below it, %d laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).' % (S['w'], S['h'], S['floors'], S['engines'], S['outer']),
+            ship_story(sid) + ' Human ship, dark paint and gunmetal, plates on frames, hexagon sockets, a few warm window dashes, cyan engines. Inner grid %d x %d for modules, %d floor(s), %d engine slot(s) below it, %d laser slot(s) outside. Built by the ship recipe (`06-art-style.md`).' % (S['w'], S['h'], S['floors'], S['engines'], S['outer']),
             'Textures, round caps, smooth shading, a glowing hull.')
 
 # ---------------------------------------------------------------- facts from the built model
@@ -101,20 +112,85 @@ def facts(objs, mid=''):
     tot = sum(area.values()) or 1
     anchors = collections.Counter(re.sub(r'_\d+$', '', re.sub(r'_?' + re.escape(mid) + r'$', '', x.name.split('.')[0])) for x in allo if x.type == 'EMPTY' and not x.name.startswith('part:'))
     parts = collections.Counter(x.name.split('.')[0] for x in allo if x.type == 'MESH' and x.data and x.parent is not None and x.name.startswith('part'))
-    return dict(size=[round(hi[i] - lo[i], 2) for i in range(3)], low=round(lo[2], 2), high=round(hi[2], 2), tris=n,
+    lay = layout(allo, lo, hi, mid)
+    return dict(layout=lay, size=[round(hi[i] - lo[i], 2) for i in range(3)], low=round(lo[2], 2), high=round(hi[2], 2), tris=n,
                 mats=[(m, round(100 * a / tot)) for m, a in area.most_common(8) if a / tot >= .005], anchors=dict(anchors), parts=parts)
 
-def block(f, budget=None):
-    L = [A, '## Measured', '- Size: %g x %g x %g cells (across x along x height); lowest z %g, highest z %g.' % (*f['size'], f['low'], f['high']),
+
+def emissive(m):
+    try:
+        b = m.node_tree.nodes.get('Principled BSDF')
+        return b is not None and b.inputs['Emission Strength'].default_value > 0
+    except Exception: return False
+
+LETTERS = 'abcdefghijklmnopqrstuvwxyz'
+
+def layout(allo, lo, hi, mid):
+    """The model as text: a height map and a paint map seen from above (front = top row), lights, anchors and parts with places."""
+    sx, sy = hi[0] - lo[0], hi[1] - lo[1]
+    cell = max(max(sx, sy) / 12, .05)
+    nx, ny = max(1, round(sx / cell)), max(1, round(sy / cell))
+    cx, cy = sx / nx, sy / ny
+    H = [[None] * nx for _ in range(ny)]; Mt = [[collections.Counter() for _ in range(nx)] for _ in range(ny)]
+    lights = collections.defaultdict(list); order = collections.Counter()
+    def at(p): return min(nx - 1, int((p[0] - lo[0]) / cx)), min(ny - 1, int((p[1] - lo[1]) / cy))
+    for x in allo:
+        if x.type != 'MESH': continue
+        me, W = x.data, x.matrix_world
+        vs = [W @ v.co for v in me.vertices]
+        for v in vs:
+            i, j = at(v)
+            if H[j][i] is None or v.z > H[j][i]: H[j][i] = v.z
+        Rn = W.to_3x3()
+        for p in me.polygons:
+            m = me.materials[p.material_index] if p.material_index < len(me.materials) else None
+            name = m.name if m else '?'
+            c = W @ p.center
+            if emissive(m): lights[name].append(c)
+            if (Rn @ p.normal).z > .5:
+                i, j = at(c); a = p.area * abs(Rn.determinant()) ** (2 / 3); Mt[j][i][name] += a; order[name] += a
+    names = [n for n, _ in order.most_common(len(LETTERS))]; key = {n: LETTERS[k] for k, n in enumerate(names)}
+    zlo, zhi = lo[2], hi[2]; step = max((zhi - zlo) / 9, 1e-6)
+    hm, mm = [], []
+    for j in range(ny - 1, -1, -1):
+        hm.append(''.join('.' if H[j][i] is None else str(min(9, int((H[j][i] - zlo) / step))) for i in range(nx)))
+        mm.append(''.join(key[Mt[j][i].most_common(1)[0][0]] if Mt[j][i] else '.' for i in range(nx)))
+    anchors = sorted((x.name.split('.')[0], x.matrix_world.translation) for x in allo if x.type == 'EMPTY' and not x.name.startswith('part:'))
+    parts = collections.defaultdict(list)
+    for x in allo:
+        if x.type == 'MESH' and x.parent is not None and x.name.startswith('part'): parts[x.name.split('.')[0]].append(x.matrix_world.translation)
+    return dict(cell=(round(cx, 2), round(cy, 2)), hm=hm, mm=mm, key=key, zlo=zlo, step=step, anchors=anchors, parts=dict(parts),
+                lights={k: v for k, v in lights.items()}, origin=(lo[0], hi[1]))
+
+def pts(vs, k=10):
+    vs = sorted(vs, key=lambda v: (-round(v.y, 1), v.x))[:k]
+    return ' '.join('(%.1f,%.1f)' % (v.x, v.y) for v in vs) + (' ...' if len(vs) == k else '')
+
+def layout_text(l, mid):
+    L = ['', '### Top view (front = top row, one character = %g x %g cells, left = -x)' % l['cell'],
+         'Height map: `.` empty, `0`..`9` = highest point from z %.2f up in steps of %.2f.' % (l['zlo'], l['step']), '```'] + l['hm'] + ['```',
+         'Paint map of what is seen from above:', '```'] + l['mm'] + ['```',
+         'Key: ' + ', '.join('`%s` = `%s`' % (v, k) for k, v in l['key'].items() if any(v in r for r in l['mm'])) + '.']
+    if l['anchors']:
+        L += ['', '### Anchors (x, y, z in cells)'] + ['- `%s` at (%.2f, %.2f, %.2f)' % (re.sub(r'_?' + re.escape(mid) + r'$', '', n), p.x, p.y, p.z) for n, p in l['anchors'][:40]]
+        if len(l['anchors']) > 40: L.append('- ... and %d more' % (len(l['anchors']) - 40))
+    if l['lights']:
+        L += ['', '### Lit faces (the only glow)'] + ['- `%s`: %d faces, e.g. %s' % (k, len(v), pts(v)) for k, v in sorted(l['lights'].items(), key=lambda kv: -len(kv[1]))]
+    if l['parts']:
+        L += ['', '### Library parts placed (x, y)'] + ['- `%s` x%d: %s' % (k.replace('part:', ''), len(v), pts(v)) for k, v in sorted(l['parts'].items(), key=lambda kv: -len(kv[1]))[:14]]
+    return '\n'.join(L)
+
+def block(f, budget=None, mid=''):
+    L = [A, '## Measured', '', '- Size: %g x %g x %g cells (across x along x height); lowest z %g, highest z %g.' % (*f['size'], f['low'], f['high']),
          '- Triangles: %d%s.' % (f['tris'], ' of %d allowed' % budget if budget else '')]
     L.append('- Materials by surface area: ' + ', '.join('`%s` %d%%' % m for m in f['mats']) + '.')
     L.append('- Anchors: ' + (', '.join('%s x%d' % kv for kv in sorted(f['anchors'].items())) if f['anchors'] else 'none') + '.')
     if f['parts']: L.append('- Library parts placed: ' + ', '.join('%s x%d' % kv for kv in f['parts'].most_common(8)) + '.')
-    return '\n'.join(L + [Z])
+    return '\n'.join(L) + layout_text(f['layout'], mid) + '\n' + Z
 
 def write(mid, name, fam, code, source, seedv, f, budget=None):
     path = os.path.join(SPECS, mid + '.md')
-    m = block(f, budget)
+    m = block(f, budget, mid)
     if os.path.exists(path):
         t = open(path).read()
         t = (re.sub(re.escape(A) + r'[\s\S]*?' + re.escape(Z), lambda _: m, t) if A in t else t.rstrip() + '\n\n' + m + '\n')

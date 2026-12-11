@@ -28,6 +28,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14p
 .tile{width:100%;height:100%;background-repeat:no-repeat}
 .views{display:flex;gap:6px}.views button{min-height:36px;padding:4px 12px}
 details{border:1px solid var(--line);border-radius:4px;padding:8px 12px}summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}
+pre.spec.mono{font:12px/1.15 ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);border-radius:4px;padding:8px;overflow-x:auto;white-space:pre}
 pre.spec{white-space:pre-wrap;font:14px/1.55 "IBM Plex Sans",system-ui,sans-serif;margin:8px 0 0}
 .meta{color:var(--muted);font-size:13px;word-break:break-word}
 .fb{display:grid;gap:8px}.state{font-size:14px;color:var(--muted)}.state b{color:var(--accent)}.reply{background:var(--panel2);border-radius:4px;padding:8px 12px;font-size:14px}
@@ -51,7 +52,7 @@ function card(m){
   const vs=el('div','views');[['q','3/4 view'],['top','Game camera']].forEach(([k,t])=>{if(!m[k])return;const b=el('button',0,t);b.setAttribute('aria-pressed',String(v===k));b.onclick=()=>{view[m.id]=k;draw();};vs.append(b);});
   c.append(pic,vs);
   const d=el('details'),s=el('summary',0,'Text description');d.open=!!view[m.id+'_open'];d.ontoggle=()=>{view[m.id+'_open']=d.open};
-  d.append(s,el('pre','spec',m.spec),el('div','meta','Code: '+m.code+(m.source?'  ·  Pixel source: '+m.source:'')));c.append(d);
+  const sp=el('div','specbox');m.spec.split('```').forEach((c,k)=>{if(c.trim())sp.append(el('pre',k%2?'spec mono':'spec',c.replace(/^\n|\n$/g,'')));});d.append(s,sp,el('div','meta','Code: '+m.code+(m.source?'  ·  Pixel source: '+m.source:'')));c.append(d);
   const f=el('div','fb'),t=el('textarea');t.setAttribute('aria-label','Feedback for '+m.name);t.placeholder='What should be different? e.g. "fewer bays, taller dome"';t.value=(fb[m.id]&&fb[m.id].draft)||'';
   t.oninput=()=>{fb[m.id]=Object.assign({},fb[m.id],{draft:t.value})};
   const row=el('div','state'),cur=fb[m.id];

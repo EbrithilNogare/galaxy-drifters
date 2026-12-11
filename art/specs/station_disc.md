@@ -37,8 +37,51 @@ Hexagons (this one is round), towers, a bright glowing hull.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
+
 - Size: 149 x 149 x 11.75 cells (across x along x height); lowest z -11.8, highest z -0.05.
 - Triangles: 10964.
 - Materials by surface area: `station_dark` 31%, `station_white` 23%, `station_grey` 23%, `runway` 19%, `trim_orange` 1%, `glass` 1%, `glass_dark` 1%.
 - Anchors: dock x1.
+### Top view (front = top row, one character = 12.42 x 12.42 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -11.80 up in steps of 1.31.
+```
+..55666655..
+.4666666664.
+566677776665
+566778877665
+667788887766
+667889988766
+667889988766
+667788887766
+566778877665
+566677776665
+.4666666664.
+..55666655..
+```
+Paint map of what is seen from above:
+```
+...jajjaj...
+.jaaiffiaaj.
+.aiffaaffia.
+jafaggggafaj
+aifgaddagfia
+jfagdcedgafj
+jfagdabdgafj
+aifgaddagfia
+jafaggggafaj
+.aiffaaffia.
+.jaaiffiaaj.
+...jajjaj...
+```
+Key: `a` = `station_white`, `b` = `runway`, `c` = `station_dark`, `d` = `glass`, `e` = `glass_dark`, `f` = `trim_orange`, `g` = `station_grey`, `i` = `light_blue`, `j` = `lamp_y`.
+
+### Anchors (x, y, z in cells)
+- `dock_0` at (0.00, 0.00, -0.05)
+
+### Lit faces (the only glow)
+- `lamp_y`: 1216 faces, e.g. (-5.8,72.2) (5.8,72.2) (-5.9,72.1) (-5.8,72.1) (-5.8,72.1) (-5.7,72.1) (5.7,72.1) (5.8,72.1) (5.8,72.1) (5.9,72.1) ...
+- `window_cool`: 160 faces, e.g. (-12.5,70.4) (12.5,70.4) (-13.9,70.1) (13.9,70.1) (-15.4,69.8) (15.4,69.8) (-38.5,60.3) (38.5,60.3) (-39.7,59.5) (39.7,59.5) ...
+- `glass`: 24 faces, e.g. (-2.5,19.4) (2.5,19.4) (-7.5,18.0) (7.5,18.0) (-11.9,15.5) (11.9,15.5) (-15.5,11.9) (15.5,11.9) (-18.0,7.5) (18.0,7.5) ...
+- `glass_dark`: 24 faces, e.g. (-1.4,10.5) (1.4,10.5) (-4.0,9.8) (4.0,9.8) (-6.4,8.4) (6.4,8.4) (-8.4,6.4) (8.4,6.4) (-9.8,4.0) (9.8,4.0) ...
+- `light_blue`: 16 faces, e.g. (-0.0,59.2) (-22.7,54.7) (22.7,54.7) (-41.9,41.9) (41.9,41.9) (-54.7,22.7) (54.7,22.7) (-59.2,-0.0) (59.2,0.0) (-54.7,-22.7) ...
 <!-- measured:end -->

@@ -15,8 +15,47 @@ More than 0.69 cell tall (it must fit under the deck above).
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
+
 - Size: 0.94 x 1.94 x 0.68 cells (across x along x height); lowest z 0, highest z 0.68.
 - Triangles: 376.
 - Materials by surface area: `mod_cargo` 28%, `metal_dark` 25%, `metal_mid` 17%, `deck_plate` 15%, `metal` 13%, `metal_light` 3%.
 - Anchors: none.
+### Top view (front = top row, one character = 0.16 x 0.16 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.08.
+```
+9....9
+.7744.
+.4444.
+.4444.
+977449
+9....9
+9....9
+977449
+.4444.
+.4444.
+.7744.
+911..9
+```
+Paint map of what is seen from above:
+```
+f..f.f
+..db..
+..c...
+..bd..
+......
+f..a.f
+f..f.f
+......
+..db..
+..c...
+..bd..
+fg.f.f
+```
+Key: `a` = `deck_plate`, `b` = `mod_cargo`, `c` = `metal_dark`, `d` = `metal_light`, `f` = `metal`, `g` = `level_3`.
+
+### Lit faces (the only glow)
+- `level_1`: 6 faces, e.g. (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-1.0)
+- `level_2`: 6 faces, e.g. (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-1.0)
+- `level_3`: 6 faces, e.g. (-0.3,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-1.0)
+- `level_4`: 6 faces, e.g. (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.1,-0.9) (-0.2,-1.0)
 <!-- measured:end -->
