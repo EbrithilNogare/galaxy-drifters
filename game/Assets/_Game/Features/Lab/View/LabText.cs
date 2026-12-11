@@ -19,6 +19,13 @@ namespace GD.Features.Lab.View
             return N(s) + " S";
         }
 
+        /// <summary>The largest unit of a time only (for a plate with no room): "1 H", "20 M", "5 S".</summary>
+        public static string TimeShort(long ticks)
+        {
+            var s = (ticks + 29) / 30;
+            return s >= 3600 ? N(s / 3600) + " H" : s >= 60 ? N(s / 60) + " M" : N(s) + " S";
+        }
+
         /// <summary>The whole units a collector gathers an hour at <paramref name="level"/> (rounded), with the place the lab is in and the research that is done counted.</summary>
         public static int PerHour(LabRoom room, int gas, int level)
         {

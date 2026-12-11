@@ -112,6 +112,7 @@ window.GDD_DATA = {
   {
    "id": "hydrogen",
    "name": "Hydrogen",
+   "symbol": "H2",
    "color": "#c8d0dc",
    "opens": 1,
    "rate": [
@@ -132,6 +133,7 @@ window.GDD_DATA = {
   {
    "id": "helium",
    "name": "Helium",
+   "symbol": "He",
    "color": "#ffd24a",
    "opens": 1,
    "rate": [
@@ -152,6 +154,7 @@ window.GDD_DATA = {
   {
    "id": "neon",
    "name": "Neon",
+   "symbol": "Ne",
    "color": "#ff9f3a",
    "opens": 8,
    "rate": [
@@ -172,6 +175,7 @@ window.GDD_DATA = {
   {
    "id": "xenon",
    "name": "Xenon",
+   "symbol": "Xe",
    "color": "#c58cff",
    "opens": 15,
    "rate": [

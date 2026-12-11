@@ -35,6 +35,7 @@ namespace GD.Features.Lab.View
         Transform pictureFrame;
         readonly List<Action<LabRoom>> live = new List<Action<LabRoom>>();
         readonly Dictionary<string, Color32> colours = new Dictionary<string, Color32>();
+        readonly Dictionary<string, string> symbols = new Dictionary<string, string>();
 
         public int Tab => tab;
         public string Chosen => chosen;
@@ -46,7 +47,7 @@ namespace GD.Features.Lab.View
             this.view = view; this.state = state; this.big = big;
             look = LabLook.Of(view.Data);
             root = (RectTransform)transform;
-            foreach (var g in view.Data.Get(Gas.Topic())) colours[g.Id] = Palette.Hex(g.Color);
+            foreach (var g in view.Data.Get(Gas.Topic())) { colours[g.Id] = Palette.Hex(g.Color); symbols[g.Id] = g.Symbol; }
             Build();
         }
 

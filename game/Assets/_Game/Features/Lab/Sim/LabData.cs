@@ -10,6 +10,8 @@ namespace GD.Features.Lab.Sim
     {
         public string Id { get; }
         public string Name { get; }
+        /// <summary>The short name for a place too small for the name (H2, He, Ne, Xe): the Lab screen's plate of a tank.</summary>
+        public string Symbol { get; }
         public string Color { get; }
         public int Opens { get; }
         public int[] Rate { get; }
@@ -17,7 +19,8 @@ namespace GD.Features.Lab.Sim
 
         public Gas(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Opens = f.Int("opens"); Rate = f.Ints("rate"); Tank = f.Ints("tank");
+            Id = f.String("id"); Name = f.String("name"); Symbol = f.String("symbol"); Color = f.String("color"); Opens = f.Int("opens"); Rate = f.Ints("rate"); Tank = f.Ints("tank");
+            if (Symbol.Length < 1 || Symbol.Length > 3) throw f.Bad("symbol", $"is \"{Symbol}\", must be 1 to 3 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
             if (Opens < 1 || Opens > 1000) throw f.Bad("opens", $"is {Opens}, must be 1 to 1000");
             if (Rate.Length != Tank.Length || Rate.Length < 1 || Rate.Length > LabTuning.MostLevels) throw f.Bad("rate", $"has {Rate.Length} numbers and tank {Tank.Length}: one for each level, the same number, 1 to {LabTuning.MostLevels}");

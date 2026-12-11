@@ -30,6 +30,8 @@ namespace GD.Features.Lab.Tests
             Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
         }
 
+        [TestCase("labgases", "\"symbol\": \"H2\"", "\"symbol\": \"Hydrogen\"", "must be 1 to 3 characters")]
+        [TestCase("labgases", "\"symbol\": \"H2\"", "\"simbol\": \"H2\"", "symbol is missing")]
         [TestCase("labview", "\"tilt\": 45", "\"tilt\": 75", "must be 0 to 60 degrees")]
         [TestCase("labview", "\"zoomSeconds\": 0.6", "\"zoomSeconds\": -1", "must be 0 to 5")]
         [TestCase("labview", "[2.2, 1.24, 0.6]", "[2.2]", "must be three numbers")]
