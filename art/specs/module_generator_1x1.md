@@ -1,0 +1,22 @@
+---
+id: module_generator_1x1
+name: Module Generator 1X1
+family: gear
+code: art/gear.py
+---
+## Job
+Seen only on the fit screen, inside the ship.
+
+## Look
+A generator on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`). A bigger mark is the same machine with more of it, not scaled up.
+
+## Never
+More than 0.69 cell tall (it must fit under the deck above).
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+- Size: 0.94 x 0.94 x 0.67 cells (across x along x height); lowest z 0, highest z 0.67.
+- Triangles: 244.
+- Materials by surface area: `metal_dark` 56%, `deck_plate` 14%, `mod_power` 14%, `metal_mid` 9%, `metal_light` 5%, `mod_power_glow` 2%.
+- Anchors: none.
+<!-- measured:end -->

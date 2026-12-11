@@ -34,3 +34,11 @@ Concrete greys (`station_*`), rust trim, dark runways, no neon. Light only where
 
 ## Never
 Hexagons (this one is round), towers, a bright glowing hull.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+- Size: 149 x 149 x 11.75 cells (across x along x height); lowest z -11.8, highest z -0.05.
+- Triangles: 10964.
+- Materials by surface area: `station_dark` 31%, `station_white` 23%, `station_grey` 23%, `runway` 19%, `trim_orange` 1%, `glass` 1%, `glass_dark` 1%.
+- Anchors: dock x1.
+<!-- measured:end -->
