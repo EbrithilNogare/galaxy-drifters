@@ -65,5 +65,16 @@ namespace GD.Features.Lab.Tests
             var ex = Assert.Throws<DataException>(() => new LabPlan(DataSet.Load(files, FeatureList.Topics())));
             Assert.That(string.Join("\n", ex.Problems), Does.Contain(says));
         }
+
+        /// <summary>An upgrade is paid out of a tank, so a step's gas must fit the tank of the level you pay at: otherwise a collector or a machine stops short of its top level for good (found by the first pace check).</summary>
+        [Test]
+        public void EveryUpgradeStepCanBePaidFromATankOfTheLevelBefore()
+        {
+            var data = AppSimTests.RepoData();
+            var table = LabTuning.Of(data).Upgrade;
+            foreach (var gas in data.Get(Gas.Topic()))
+                for (var step = 0; step < table.Gas.Length; step++)
+                    Assert.That(gas.Tank[step], Is.GreaterThanOrEqualTo(table.Gas[step]), $"{gas.Id}: the step to level {step + 2} costs {table.Gas[step]} but its level {step + 1} tank holds {gas.Tank[step]}");
+        }
     }
 }

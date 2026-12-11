@@ -1,5 +1,5 @@
 [
   { "id": "default", "queue": 3, "offlineHours": 8, "maxLevel": 5, "partsMax": 99,
-    "upgrade": { "coins": [5000, 15000, 40000, 100000], "gas": [100, 250, 600, 1500], "minutes": [10, 30, 120, 360], "level": [1, 5, 10, 20] },
+    "upgrade": { "coins": [5000, 15000, 40000, 100000], "gas": [50, 120, 300, 700], "minutes": [10, 30, 120, 360], "level": [1, 5, 10, 20] },
     "places": { "haven": 1, "frontier": 1.2, "badlands": 1.5, "void": 2 } }
 ]

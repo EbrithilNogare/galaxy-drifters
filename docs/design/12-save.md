@@ -3,7 +3,7 @@
 **What for:** carry the player from one session (and one device) to the next. Only what the player owns and has done is saved, never the world:
 rocks, wrecks and enemies are made fresh from the seed when a system loads. So a save stays a few KB and loads at once.
 
-## What is in it (version 2)
+## What is in it (version 3)
 - `v`: the format version (upgrade steps bring an old save to today: `docs/architecture.md` → Save).
 - Where (`at`): system id, position (x, y) and the class of the ship flown (`fly`, one of the owned ships).
 - The pilot: coins, XP, level and the shield of the ship flown. HP is saved in one place only: in `ships`, for the ship flown like for every other.
@@ -12,9 +12,12 @@ rocks, wrecks and enemies are made fresh from the seed when a system loads. So a
 - **Module stock** (`stock`): the copies owned of each kind and mark, placed or not. One copy may sit in the setups of many ships, so the reader only checks that
   **no setup uses more copies of a kind and mark than are owned** (one ship cannot use the same copy twice).
 - Cargo: a count per resource.
-- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, lab state (machine levels, the running
-  craft and research with time left), achievements, mission progress, settings. Expected size, from their data: skills (60) about 0.8 KB, lab 0.2 KB, achievements (100) about 1.7 KB,
-  missions (30 active, 100 done) about 2.3 KB, settings 0.3 KB: about 5 KB together, so the worst case with all of them stays under 10 KB.
+- **The lab** (`lab`, version 3, `docs/design/10-lab.md`): the level of every collector and machine, the gas in each tank (whole units: the part of a unit still gathering is not kept), the fuel cells and module parts,
+  the queue (recipe ids, the first one is crafting) with the ticks it has left, the upgrade that runs (part, the level it brings, ticks left), the research that runs (topic, ticks left), the research done, the books and drops waiting,
+  the zone it was in, and `t`, the unix second it was saved at, so the next start can tell how long the game was closed. The game works out the time away from the clock (the server's when there is one, at most the data's offline hours, 8) and runs it through the lab in one step.
+  What does not fit today's data when it is loaded is made to fit (a level over the top, gas over the tank, an id the data lost: dropped), so a save from an older build never breaks the lab; the reader only checks the shape.
+- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, achievements, mission progress, settings. Expected size, from their data: skills (60) about 0.8 KB,
+  achievements (100) about 1.7 KB, missions (30 active, 100 done) about 2.3 KB, settings 0.3 KB: about 5 KB together, so the worst case with all of them stays under 10 KB.
 
 ## Format: JSON with short strings for what repeats
 A JSON object, so it stays readable and the strict reader and the upgrade steps keep working, but the big repeated parts are short strings:
@@ -26,8 +29,12 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
   **The cell is the anchor only:** a Shield, Generator or Cargo from M2 up takes more than one cell (`marks[].size`). The save does not check footprints or overlaps: that is the fitting feature's job.
 - **Stock** is `A1n A2n …` (kind, mark, count: `A11 B34`), **cargo** a comma list in `resources[]` order, the zeros at the end left out. A stock or cargo count is at most 10 000 000
   (so a sum over the lists fits an int); coins, XP, HP and shield at most 1 000 000 000. Ids are 1 to 32 characters of a-z, 0-9, `_` and `-`.
-- Everything else is plain JSON fields with short names (`Core/Sim/Save.cs`): `at` {sys, x, y, fly}, `pilot` {coins, xp, level, shield}, `ships` [{id, paint, hp}], `setups` [{id, fit}], `stock`, `cargo`.
+- Everything else is plain JSON fields with short names (`Core/Sim/Save.cs`): `at` {sys, x, y, fly}, `pilot` {coins, xp, level, shield}, `ships` [{id, paint, hp}], `setups` [{id, fit}], `stock`, `cargo`, `lab`.
+- **The lab** is plain short strings too: `lv` and `mv` the levels of the collectors and of the machines, one digit each, in the order of `data/labgases.json` and of crafter, desk, rack, store (empty: a new lab); `gas` a comma list like the cargo;
+  `cells`, `parts`, `qt` (ticks left of the first job) and numbers; `q`, `done`, `books`, `drops` words separated by one space (at most 16 jobs, 64 topics, no word twice except in the queue); `up` is `part level ticks`, `rs` is `topic ticks`
+  (empty: nothing runs); `z` a zone id; `t` the unix seconds as text (it passes 2^31 in 2038). `A new lab` is every text empty and `t` "0": no time away.
 - **Writing never produces a save the reader refuses:** `Save.Write(data, rules)` reads its own text back before it returns. The reader throws `FormatException` and nothing else.
+- **Upgrade 2 → 3:** a version 2 save gets a new lab (every lab text empty). Nothing else changes.
 - **Upgrade 1 → 2:** version 1 saved the Sim's world (only tests ever wrote it); it becomes a new pilot (500 coins, a Nano, no modules) at the position of entity 1, the rest dropped.
   No version 2 save existed before this shape was fixed (task `save-format`), so it was changed once, before any release.
 
@@ -39,4 +46,5 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
 | C. Binary, base64 inside JSON | 0.6 KB | 2.2 KB |
 B is 8× smaller than A in the worst case and only 1.7 KB more than C, while it stays readable in a text editor and in logs of tests.
 **Cap: 16 KB** (16384 bytes of UTF-8) on the device and on the server (`MAX_SAVE_BYTES` in `server/src/save.ts`; a check keeps the two equal): 4× the worst case, room for the sections that come later.
-Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, all 32 kinds and marks in stock, full cargo): 3.7 KB.
+Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, all 32 kinds and marks in stock, full cargo, the lab at its fullest for today's data): 4.2 KB, the lab 0.36 KB of it (a new lab 0.13 KB).
+The most the reader allows of the lab (every list full of 32-letter ids, `SaveLabTests`) is 7.1 KB, so even that with the worst fleet stays under the cap.

@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "name": "lab",
+  "note": "The lab in a whole new game, in hours at a time: 8 hours away fills what 8 hours gather (hydrogen 60 an hour, helium 30: 480 and 240), two fuel cells are queued (40 hydrogen and 10 helium each, paid when queued) and crafted in 2 minutes each, Core's Cells holds them; faster collecting I is studied (120 minutes, done inside the next 8 hours away), the tanks are full again, two more cells are paid and then one more hour away gathers 69 hydrogen, not 60: the bonus of the research (+15 percent) applied. Every number is the Sim's.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].lab.levels.hydrogen",
+        "value": 1
+      }
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].lab.levels.neon",
+        "value": 0
+      }
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].cells.max",
+        "value": 4
+      }
+    },
+    {
+      "at": 1,
+      "expect": {
+        "path": "entities[id=1].zone",
+        "value": "haven"
+      }
+    },
+    {
+      "at": 2,
+      "command": {
+        "type": "lab.away:28800",
+        "entity": 1
+      }
+    },
+    {
+      "at": 4,
+      "expect": {
+        "path": "entities[id=1].lab.gas.hydrogen",
+        "value": 480
+      }
+    },
+    {
+      "at": 4,
+      "expect": {
+        "path": "entities[id=1].lab.gas.helium",
+        "value": 240
+      }
+    },
+    {
+      "at": 4,
+      "command": {
+        "type": "lab.craft:cell",
+        "entity": 1
+      }
+    },
+    {
+      "at": 4,
+      "command": {
+        "type": "lab.craft:cell",
+        "entity": 1
+      }
+    },
+    {
+      "at": 6,
+      "expect": {
+        "path": "entities[id=1].cells.queued",
+        "value": 2
+      }
+    },
+    {
+      "at": 6,
+      "expect": {
+        "path": "entities[id=1].lab.gas.hydrogen",
+        "value": 400
+      }
+    },
+    {
+      "at": 6,
+      "expect": {
+        "path": "entities[id=1].lab.gas.helium",
+        "value": 220
+      }
+    },
+    {
+      "at": 6,
+      "expect": {
+        "path": "entities[id=1].lab.queue[0]",
+        "value": "cell"
+      }
+    },
+    {
+      "at": 6,
+      "snapshot": "crafting"
+    },
+    {
+      "at": 7270,
+      "expect": {
+        "path": "entities[id=1].cells.count",
+        "value": 2
+      }
+    },
+    {
+      "at": 7270,
+      "expect": {
+        "path": "entities[id=1].cells.queued",
+        "value": 0
+      }
+    },
+    {
+      "at": 7270,
+      "expect": {
+        "path": "entities[id=1].lab.note",
+        "value": "Fuel cell crafted."
+      }
+    },
+    {
+      "at": 7270,
+      "expect": {
+        "event": "lab.finished",
+        "entity": 1,
+        "count": 2
+      }
+    },
+    {
+      "at": 7280,
+      "command": {
+        "type": "lab.study:faster1",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7282,
+      "expect": {
+        "path": "entities[id=1].lab.research.topic",
+        "value": "faster1"
+      }
+    },
+    {
+      "at": 7284,
+      "command": {
+        "type": "lab.away:28800",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7290,
+      "expect": {
+        "path": "entities[id=1].lab.done[0]",
+        "value": "faster1"
+      }
+    },
+    {
+      "at": 7290,
+      "expect": {
+        "path": "entities[id=1].lab.gather",
+        "value": 15
+      }
+    },
+    {
+      "at": 7290,
+      "expect": {
+        "path": "entities[id=1].lab.research",
+        "value": null
+      }
+    },
+    {
+      "at": 7290,
+      "expect": {
+        "path": "entities[id=1].lab.gas.hydrogen",
+        "value": 500
+      }
+    },
+    {
+      "at": 7290,
+      "expect": {
+        "path": "entities[id=1].lab.gas.helium",
+        "value": 300
+      }
+    },
+    {
+      "at": 7292,
+      "command": {
+        "type": "lab.craft:cell",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7292,
+      "command": {
+        "type": "lab.craft:cell",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7296,
+      "expect": {
+        "path": "entities[id=1].cells.queued",
+        "value": 2
+      }
+    },
+    {
+      "at": 7296,
+      "expect": {
+        "path": "entities[id=1].lab.gas.hydrogen",
+        "value": 420
+      }
+    },
+    {
+      "at": 7296,
+      "expect": {
+        "path": "entities[id=1].lab.gas.helium",
+        "value": 280
+      }
+    },
+    {
+      "at": 7296,
+      "command": {
+        "type": "lab.away:3600",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7300,
+      "expect": {
+        "path": "entities[id=1].lab.gas.hydrogen",
+        "value": 489,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "at": 7300,
+      "snapshot": "later"
+    }
+  ]
+}
