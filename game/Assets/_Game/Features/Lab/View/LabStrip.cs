@@ -5,22 +5,24 @@ using UnityEngine;
 namespace GD.Features.Lab.View
 {
     /// <summary>The strip under the tabs: what runs now, the three slots of the lab (one upgrade, one craft, one research, each with what runs and the time left), the one-line note of what finished last and the Sim's reason for the last
-    /// refusal. Every line is measured with the font: the name of what runs is cut short to leave room for its time, the note and the reason to the width of the strip. The words are made only when what runs or its seconds change.</summary>
+    /// refusal. It is always in size 1 text and five lines high, also on a phone, so it leaves the lists their room. Every line is measured with the font: the name of what runs is cut short to leave room for its time, the note and the reason to the width of the strip. The words are made only when what runs or its seconds change.</summary>
     public sealed partial class LabScreen
     {
-        int StripHeight() => 5 * Line + 10;
+        const int StripLine = 11;
+
+        int StripHeight() => 5 * StripLine + 10;
 
         void Strip(LabRoom room, Transform parent, int y, int height)
         {
             var card = Kit.Card(parent, 0, y, rw, height, 3, Plain);
-            int labelW = PixelFont.Width(PixelFont.Normalize("Research"), z) + 10, full = rw - 16;
+            int labelW = PixelFont.Width(PixelFont.Normalize("Research"), 1) + 10, full = rw - 16;
             for (var slot = 0; slot < 3; slot++)
             {
                 var s = slot;
-                var ty = 5 + slot * Line;
-                Txt(card.transform, slot == 0 ? "Upgrade" : slot == 1 ? "Craft" : "Research", 8, ty, Palette.Dim);
-                var what = Txt(card.transform, "", 8 + labelW, ty, Palette.White);
-                var time = Txt(card.transform, "", rw - 8, ty, Palette.Chosen, 1f);
+                var ty = 5 + slot * StripLine;
+                Kit.Text(card.transform, slot == 0 ? "Upgrade" : slot == 1 ? "Craft" : "Research", 8, ty, Palette.Dim, 1);
+                var what = Kit.Text(card.transform, "", 8 + labelW, ty, Palette.White, 1);
+                var time = Kit.Text(card.transform, "", rw - 8, ty, Palette.Chosen, 1, 1f);
                 var last = long.MinValue;
                 live.Add(r =>
                 {
@@ -39,12 +41,12 @@ namespace GD.Features.Lab.View
                     var text = name == null ? "" : LabText.Time(left);
                     time.Text = text;
                     // the name takes what the label and the time leave
-                    what.Text = name == null ? "Idle" : Short(name, full - labelW - PixelFont.Width(PixelFont.Normalize(text), z) - 10, z);
+                    what.Text = name == null ? "Idle" : Short(name, full - labelW - PixelFont.Width(PixelFont.Normalize(text), 1) - 10, 1);
                     what.Color = name == null ? Palette.Dim : Palette.White;
                 });
             }
-            Txt(card.transform, Short(room.Done == null ? "Nothing has finished yet." : "Last: " + room.Done, full, z), 8, 5 + 3 * Line, Palette.Good);
-            if (room.Message != null) Txt(card.transform, Short(room.Message, full, z), 8, 5 + 4 * Line, Palette.Bad);
+            Kit.Text(card.transform, Short(room.Done == null ? "Nothing has finished yet." : "Last: " + room.Done, full, 1), 8, 5 + 3 * StripLine, Palette.Good, 1);
+            if (room.Message != null) Kit.Text(card.transform, Short(room.Message, full, 1), 8, 5 + 4 * StripLine, Palette.Bad, 1);
         }
     }
 }

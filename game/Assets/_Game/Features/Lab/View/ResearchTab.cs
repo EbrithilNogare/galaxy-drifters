@@ -38,7 +38,7 @@ namespace GD.Features.Lab.View
             var from = plan.TopicFrom[t] == LabPlan.FromBook ? "A book from an alien station" : plan.TopicFrom[t] == LabPlan.FromDrop ? "An alien drop" : "Studied in the lab";
             var no = Blocked(room, t);
             var running = room.ResTopic == t;
-            var lines = new Lines();
+            var lines = new Lines(z);
             lines.Add(plan.TopicName[t], Palette.White);
             lines.Add(from + ", " + LabText.Time(room.StudyTicks(t)), Palette.Dim);
             if (!running) lines.Add(no ?? "Ready", no == null || no == "Done" ? Palette.Good : Palette.Bad);   // a running topic has a line of its own that follows the time

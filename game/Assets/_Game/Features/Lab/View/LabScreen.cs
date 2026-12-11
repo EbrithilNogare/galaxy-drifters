@@ -182,11 +182,17 @@ namespace GD.Features.Lab.View
             }
             var stripH = StripHeight();
             var top = btn + 6;
-            var viewport = h - top - stripH - 6;
+            // the Collect tab keeps the chosen collector's upgrade card whole under its list (smaller text on a phone, so list and card both have room)
+            var part = room.Plan.PartOf(chosen);
+            var pinned = tab == TabCollect && part >= 0 && part < room.Plan.Gases && room.Level[part] > 0;
+            var pinSize = big ? 1 : 0;
+            var pinH = pinned ? UpgradeHeight(room, part, pinSize) + 6 : 0;
+            var viewport = h - top - stripH - 6 - pinH;
             body = UiScroll.Make(right, 0, top, rw, viewport);
             var end = tab == TabCollect ? CollectTab(room, body.Content) : tab == TabCraft ? CraftTab(room, body.Content) : ResearchTab(room, body.Content);
             body.SetContentHeight(end);
             body.Content.anchoredPosition = new Vector2(0f, Mathf.Clamp(scrollY, 0f, Mathf.Max(0f, end - viewport)));   // the list stays where it was
+            if (pinned) UpgradeCard(room, right, h - stripH - pinH, part, pinSize);
             Strip(room, right, h - stripH, stripH);
         }
 

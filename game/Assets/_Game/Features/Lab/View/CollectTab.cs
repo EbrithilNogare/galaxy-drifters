@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The Collect tab: the four collectors with level, rate an hour (the place and the research counted) and tank, a click chooses one; the chosen one shows its next level, what it costs, the level it needs, the time, and Upgrade.</summary>
+    /// <summary>The Collect tab: the four collectors with level, rate an hour (the place and the research counted) and tank, a click chooses one; the chosen one shows its next level, what it costs, the level it needs, the time, and Upgrade, in a card under the list that is always whole (the list above it scrolls).</summary>
     public sealed partial class LabScreen
     {
         int CollectTab(LabRoom room, Transform parent)
@@ -42,9 +42,7 @@ namespace GD.Features.Lab.View
                 }
                 y += rowH + 4;
             }
-            var part = plan.PartOf(chosen);
-            if (part >= 0 && part < plan.Gases && room.Level[part] > 0) y += UpgradeCard(room, parent, y, part) + 4;
-            return y;
+            return y;   // the chosen collector's upgrade card is not in the list: the screen keeps it whole under the list (BuildRight)
         }
     }
 }

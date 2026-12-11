@@ -269,9 +269,9 @@ namespace GD.Features.Lab.View
                 b = units + "/" + (int)(room.Capacity(p.Part) / LabPlan.Unit);
                 if (!Fits(b, p)) b = units.ToString();
                 c = up >= 0 ? LabText.Time(up) : "L" + level + " +" + rate + " H";
-                if (up >= 0 && !Fits(c, p)) c = LabText.TimeShort(up);
-                if (up < 0 && !Fits(c, p)) c = "+" + rate + " H";
-                if (!Fits(a, p)) a = symbol + " " + level;   // the symbol and the level, which the line below has dropped
+                var levelInC = up < 0 && Fits(c, p);
+                if (!Fits(c, p)) c = up >= 0 ? LabText.TimeShort(up) : "+" + rate + " H";
+                if (!Fits(a, p) || (up < 0 && !levelInC)) a = symbol + " " + level;   // the symbol and the level, when the name or the level of the line below does not fit
             }
             if (!Fits(a, p)) a = symbol;
             Say(p, sig, a, b, c, up >= 0);
