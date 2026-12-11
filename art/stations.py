@@ -164,23 +164,117 @@ def wheel(b):
             for sy in (-1, 1): put(b, 'solar', sx * (65.5 + k * 6.5), sy * 2.2, 0, z=TOP - .4)
     put(b, 'tower', 0, 25.5, z=TOP + .2)
 
+# ---- Earth Station: made after its pixel picture (design/station-sprites.js -> disc): a round white stepped disc, 16 landing bays notched
+# into the rim, an orange trim ring, big hab blocks and dishes on the middle step, a dark band, silos, and a ribbed glass dome with an orange hub.
+def circ(r, n=48, phase=0.0):
+    return [(r * math.cos(phase + 2 * math.pi * k / n), r * math.sin(phase + 2 * math.pi * k / n)) for k in range(n)]
+
+def _silo(b):
+    """A round tank standing on the roof: a drum with a band and a cap (bottom at z = 0, 1 cell wide)."""
+    b.lathe((0, 0, 0), (0, 0, .9), [(0, 1), (.12, 1), (.18, .8), (.82, .8), (.88, 1), (1, 1)][:1] + [(1, 1)], 10, 'station_grey', cap1='station_white')
+    b.lathe((0, 0, .45), (0, 0, .6), [(0, 1.06), (1, 1.06)], 10, 'trim_orange')
+    b.box(0, 0, .9, .3, .3, .08, 'lamp_y')
+
+def _dish(b):
+    """A comm dish on a drum."""
+    b.lathe((0, 0, 0), (0, 0, .5), [(0, 1), (1, 1)], 8, 'station_dark', cap1='station_dark')
+    b.lathe((0, 0, .5), (0, 0, 1.0), [(0, .15), (.5, .6), (1, .95)][::1], 8, 'metal_light', cap1='metal_mid')
+    b.lathe((0, 0, .5), (0, 0, .9), [(0, .08), (1, .08)], 6, 'metal_dark')
+
+def _house(b):
+    """A hab block 1 x 1, .8 tall: chamfered white box, a dark vent grille on the roof, a lit window strip on one side."""
+    b.prism(chamfer_rect(0, 0, 1, 1, .08), 0, .8, 'station_grey', top='station_white', inset=.05)
+    b.box(0, 0, .8, .62, .32, .03, 'station_dark')
+    for k in range(4): b.box(0, -.12 + k * .08, .83, .56, .03, .02, 'metal_dark')
+
+def _plate(b):
+    """A small roof unit 1 x 1, .4 tall, one dark slot."""
+    b.prism(chamfer_rect(0, 0, 1, 1, .1), 0, .4, 'station_grey', top='station_white', inset=.04)
+    b.box(0, 0, .4, .5, .3, .02, 'station_dark')
+
+for _k, _f in (('silo', _silo), ('dish', _dish), ('house', _house), ('plate', _plate)): P[_k] = part_def('st_' + _k, _f)
+
+def _facets(b, r0, z0, r1, z1, n, mats, off=0.0):
+    """A ring of flat glass facets from radius r0 (height z0) up to r1 (height z1)."""
+    for k in range(n):
+        a0, a1 = off + 2 * math.pi * k / n, off + 2 * math.pi * (k + 1) / n
+        q = [(r0 * math.cos(a0), r0 * math.sin(a0), z0), (r0 * math.cos(a1), r0 * math.sin(a1), z0),
+             (r1 * math.cos(a1), r1 * math.sin(a1), z1), (r1 * math.cos(a0), r1 * math.sin(a0), z1)]
+        b.face([b.vert(p) for p in q], mats[k % len(mats)])
+
+def _ribs(b, r0, z0, r1, z1, n, off=0.0, w=.14):
+    """White frame bars lying along the facet edges of a dome tier."""
+    for k in range(n):
+        a = off + 2 * math.pi * k / n
+        c, s_ = math.cos(a), math.sin(a)
+        pts = [((r0 * c - s_ * w), (r0 * s_ + c * w), z0 + .03), ((r0 * c + s_ * w), (r0 * s_ - c * w), z0 + .03),
+               ((r1 * c + s_ * w), (r1 * s_ - c * w), z1 + .03), ((r1 * c - s_ * w), (r1 * s_ + c * w), z1 + .03)]
+        b.decal(pts, 'station_white', (0, 0, 1))
+
+def _bay(b, a, R, w, d, z):
+    """One landing bay in the rim: dark floor, a dashed yellow centre line, edge lamps, a cyan stop bar at the inner end."""
+    c, s_ = math.cos(a), math.sin(a)
+    with b.at((c * (R - d / 2), s_ * (R - d / 2), z), rz=a):          # local x = outward, y = across
+        L = d - 3
+        for k in range(4):
+            x0 = -L / 2 + 1 + k * L / 4
+            b.decal([(x0, -.12, .02), (x0 + L / 4 * .55, -.12, .02), (x0 + L / 4 * .55, .12, .02), (x0, .12, .02)], 'lamp_y', (0, 0, 1))
+        b.decal([(-d / 2 + .5, -w / 2 + 1.5, .02), (-d / 2 + 1.0, -w / 2 + 1.5, .02), (-d / 2 + 1.0, w / 2 - 1.5, .02), (-d / 2 + .5, w / 2 - 1.5, .02)], 'light_blue', (0, 0, 1))
+        for sy in (-1, 1):
+            for k in range(5): b.box(-d / 2 + 2 + k * (d - 3) / 4.5, sy * (w / 2 - .7), z, .22, .22, .05, 'lamp_y')
+
 def disc(b):
-    """Earth Station: a flat stepped hexagon like an oil rig deck; the middle of its roof is the dock."""
+    """Earth Station, 150 cells across: a round stepped disc, top about at TOP. The dock is the middle of the roof, under the dome."""
     rnd = random.Random(2)
-    b.prism(hexagon(75), TOP - 5, TOP - 3.2, 'station_dark', top='station_grey', inset=.6)
-    b.prism(hexagon(60), TOP - 3.2, TOP - 1.4, 'station_grey', top='station_white', inset=.4)
-    b.prism(hexagon(44), TOP - 1.4, TOP - .1, 'station_grey', top='station_white', inset=.3)
-    dock(b, hexagon(24), TOP + .1)
-    for x, y, a in along(hexagon(75), 7, 4):            # the outer ledge: the yard
-        if rnd.random() < .25: put(b, 'crane', x, y, a - math.pi / 2, z=TOP - 3.2)
-        else: yard(b, x, y, a, TOP - 3.2, rnd)
-    for x, y, a in along(hexagon(60), 9.5, 4):          # the middle step: habitats
-        put(b, 'hab', x, y, a, z=TOP - 1.4)
-    for x, y, a in along(hexagon(44), 8, 5):            # the roof round the dock
-        put(b, rnd.choice(('radiator', 'tank', 'containers')), x, y, a, z=TOP - .1)
-    for k in range(6):
-        a = k * math.pi / 3 + math.pi / 6
-        put(b, 'tower', 33 * math.cos(a), 33 * math.sin(a), z=TOP + .1)
+    R, W, D, N = 74.5, 13.0, 16.0, 16                                # rim radius, bay width and depth, number of bays
+    zf, zp, zm, zb, zi = TOP - 4.4, TOP - 2.9, TOP - 1.6, TOP - 1.0, TOP - .5      # bay floor, pier tops, middle step, dark band, inner disc
+    b.prism(circ(R, 64), TOP - 6.2, zf, 'station_dark', top='runway', inset=.5)                       # the base slab: it is the bay floors
+    hw = W / 2 + .5                                                                                  # walls: a little wider than the floor line
+    def pt(v, s_, a): return (v * math.cos(a) - s_ * math.sin(a), v * math.sin(a) + s_ * math.cos(a))
+    for k in range(N):                                                                               # the piers between the bays
+        a0, a1 = 2 * math.pi * k / N, 2 * math.pi * (k + 1) / N
+        d0, d1 = math.asin(hw / R), math.asin(hw / R)
+        arc_ = [(R * math.cos(t), R * math.sin(t)) for t in [a0 + d0 + (a1 - a0 - d0 - d1) * j / 3 for j in range(4)]]
+        poly = arc_ + [pt(R - D, -hw, a1), pt(R - D, hw, a0)]
+        b.prism(poly, zf, zp, 'station_grey', top='station_white', inset=.3)
+        am = (a0 + a1) / 2; c, s_ = math.cos(am), math.sin(am)
+        for q in (-1, 0, 1):                                                                         # window dashes along the outer edge
+            x, y = pt(R - 3.0, q * 1.5, am)
+            b.decal([pt(R - 3.0 + e, q * 1.5 + f, am) + (zp + .04,) for e, f in ((-.5, -.3), (.5, -.3), (.5, .3), (-.5, .3))], 'window_cool', (0, 0, 1))
+        x, y = pt(R - 5.5, 0, am); b.place(P['silo'], (x, y, zp), 0, (1.25, 1.25, 1))
+        x, y = pt(R - 9.5, 0, am); b.place(P['plate'], (x, y, zp), am, (3.2, 2.2, 1))
+    for k in range(N): _bay(b, 2 * math.pi * k / N, R, W, D, zf)
+    b.prism(circ(54, 48), zf, zm, 'station_grey', top='station_white', inset=.4)                     # the middle step
+    b.ring(circ(51.7, 64), circ(50.7, 64), zm, zm + .14, 'trim_orange')                              # orange trim ring
+    for k in range(N):                                                                               # dotted lights beside the trim ring
+        am = 2 * math.pi * (k + .5) / N
+        for q in range(-3, 4):
+            b.decal([(((53.0 + e) * math.cos(am + q * .027)) - f * math.sin(am + q * .027), ((53.0 + e) * math.sin(am + q * .027)) + f * math.cos(am + q * .027), zm + .04) for e, f in ((-.2, -.3), (.2, -.3), (.2, .3), (-.2, .3))], 'window_cool', (0, 0, 1))
+    for k in range(8):                                                                               # big hab blocks with a small one at each side
+        a = 2 * math.pi * k / 8
+        x, y = pt(41, 0, a); b.place(P['house'], (x, y, zm), a, (9.5, 6.5, 1))
+        for q in (-1, 1):
+            x, y = pt(42.6, q * 8.6, a); b.place(P['house'], (x, y, zm), a, (4, 3.6, 1))
+        x, y = pt(45.5, 0, a + math.pi / 8); b.place(P['dish'], (x, y, zm), 0, (2.6, 2.6, 1.3))
+    for k in range(16):
+        x, y = pt(46.5, 0, 2 * math.pi * (k + .5) / 16 * 1.0); b.place(P['plate'], (x, y, zm), 2 * math.pi * (k + .5) / 16, (1.6, 1.6, 1)) if k % 2 else None
+    b.prism(circ(37.3, 48), zm, zb, 'station_dark', top='station_dark', inset=.3)                    # the dark band
+    for k in range(24):
+        a = 2 * math.pi * (k + .5) / 24
+        b.decal([pt(36.3 + e, f, a) + (zb + .04,) for e, f in ((-.35, -.5), (.35, -.5), (.35, .5), (-.35, .5))], 'lamp_y', (0, 0, 1))
+    b.prism(circ(35, 48), zb, zi, 'station_grey', top='station_white', inset=.4)                     # the inner disc
+    for k in range(12):
+        x, y = pt(30.2, 0, 2 * math.pi * (k + .5) / 12); b.place(P['silo'], (x, y, zi), 0, (1.8, 1.8, 1.2))
+    # the glass dome: two faceted tiers, white frame bars, a white hub with an orange eye
+    b.prism(circ(25.2, 48), zi, zi + .25, 'station_white', top='station_white', inset=.2)
+    zd = zi + .25
+    _facets(b, 24.4, zd, 15, zd + .75, 24, ['glass'])
+    b.ring(circ(15.3, 24), circ(14.6, 24), zd + .7, zd + .95, 'station_white')
+    _facets(b, 14.6, zd + .95, 6.7, zd + 1.35, 24, ['glass_dark'])
+    _ribs(b, 24.4, zd, 15, zd + .75, 24); _ribs(b, 14.6, zd + .95, 6.7, zd + 1.35, 24)
+    b.lathe((0, 0, zd + 1.3), (0, 0, zd + 1.6), [(0, 6.9), (1, 6.4)], 24, 'station_white', cap1='station_white')
+    b.lathe((0, 0, zd + 1.6), (0, 0, zd + 1.7), [(0, 2.9), (1, 2.9)], 12, 'trim_orange', cap1='trim_orange')
+    b.anchor('dock', (0, 0, zd + 1.7))
 
 def rings(b):
     """Twin Ring: two rings side by side, joined by a long dock in the middle."""

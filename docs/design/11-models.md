@@ -70,7 +70,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 - Every look has a **dock**: a big flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights and painted lines, anchor `dock` in its middle. Around it: control tower, hab blocks with window dashes, cranes, container stacks, tanks, radiators, solar wings, comm masts.
 - Concrete grey (`station_*`), rust trim, dark runways. Built from one set of station parts, so the four looks share them:
   - **Wheel:** a ring of hab blocks on four truss spokes round a hub; the dock is the hub.
-  - **Disc:** a flat, stepped, hexagonal platform like an oil rig deck; the dock is its roof. Earth Station.
+  - **Disc:** Earth Station, made after its pixel picture: a round stepped white disc, 16 landing bays notched into the rim, an orange trim ring, hab blocks and dishes on the middle step, a dark band, silos, and a ribbed glass dome with an orange hub; the `dock` anchor is under the dome.
   - **Twin Ring:** two rings side by side, joined by a long dock in the middle.
   - **Open Docks:** a long spine with piers to both sides, berths between them, cranes over the berths; the dock is the spine's middle.
 
