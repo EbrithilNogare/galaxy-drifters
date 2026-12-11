@@ -27,9 +27,9 @@ Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts an
   The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
 - The side of the map that faces the station is light blue (not while you are over the station).
 - **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit, Lab, Missions, Achievements and Account (sign-in, settings); over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
-- **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit has its own zoom on the ship.
+- **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit has its own zoom on the ship; the Lab is the same kind of picture: it opens zoomed from the whole ship onto its lab (about 0.6 s, the camera tilting to 40 degrees), with a plate on every machine.
 - **Camera zoom (decided 2026-12-11):** the player zooms the flight view with the mouse wheel and a two-finger pinch, between limits in `data/camera.json` (1 = how the game starts; the angle stays). Over a screen frame or a button nothing zooms; two fingers on the world steer nothing.
-- **Phones:** a button that is tapped is at least `data/hud.json` `phoneTapMin` (56) art pixels high: the menu hexagons (88), the map, the Close button of a screen. Screens open from the menu; Lab, Missions and Achievements say they are not built yet until their features come. Taps on the GUI never fly the ship.
+- **Phones:** a button that is tapped is at least `data/hud.json` `phoneTapMin` (56) art pixels high: the menu hexagons (88), the map, the Close button of a screen. Screens open from the menu; Missions and Achievements say they are not built yet until their features come (so does the Lab when the game has no lab feature). A dot on a menu button means news: the Lab's shows while something finished that its screen has not shown. Taps on the GUI never fly the ship.
 - No virtual stick, no action buttons.
 
 ## Starting the game

@@ -14,6 +14,7 @@ namespace GD.App.View
             GD.Features.Fit.View.FitView.Start(view);
             GD.Features.Trade.View.TradeView.Start(view);
             GD.Features.Levels.View.LevelsView.Start(view);
+            GD.Features.Lab.View.LabView.Start(view);
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }

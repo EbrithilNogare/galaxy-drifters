@@ -1,6 +1,6 @@
 # §lab — The lab
 
-Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
+Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab: the Lab button zooms from the Fit view onto the lab on your own ship (floor 1, the camera tilting to about 40°, never past 60°), with a plate over each machine. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
 
 Every ship has the same lab. It is not a module: you cannot move or remove it, and it follows you to whatever ship you fly. Its progress is yours, not the ship's.
 
@@ -15,7 +15,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 ## Time
 - The lab lives in real time: the Sim ticks 30 times a second, and every hour of the numbers is 108 000 ticks of play. It is exact: gas is counted in whole ticks, never as a floating-point sum, so an hour is the same on every machine.
 - **While the game is closed** it keeps working up to 8 hours (`labtuning.offlineHours`): the game saves when and where it closed, and on the next start the lab runs the time between (at most 8 hours, from the server's clock when there is one) in one step, in the place you were. Running 8 hours at once gives exactly what 8 hours of ticks give (a test holds this).
-- A craft, an upgrade or a research that finishes tells the player once: a small note on the screen while it is open, a dot on the Lab button when something finished or the crafter is idle.
+- A craft, an upgrade or a research that finishes tells the player once: a small note on the screen while it is open, a dot on the Lab button when something finished since you last opened the screen.
 
 ## What the player gets for it (the slice)
 - **Fuel cells** for jumps between systems (later, M6), bought at any station for coins when the store has room (`data/trade.json` `cellPrice`) or crafted for gas.

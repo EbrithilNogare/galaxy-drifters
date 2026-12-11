@@ -44,6 +44,12 @@ namespace GD.DevTools.Scenarios
         public string Snapshot { get; init; }
         /// <summary>A snapshot's earlier snapshot whose picture this one must differ from (the real build checks it: the View drew the change).</summary>
         public string Differs { get; init; }
+        /// <summary>A snapshot of the real build may show a menu screen: its id ("Lab", "Trade"), or "" to close the open one; null leaves the GUI as it is. The Sim runner ignores it.</summary>
+        public string Screen { get; init; }
+        /// <summary>With <see cref="Screen"/>: the moment of the screen's own animation to freeze it at, in seconds (the Lab's zoom), or -1 to let it run.</summary>
+        public float ScreenAt { get; init; } = -1f;
+        /// <summary>With <see cref="Screen"/>: the tab to show ("Craft"), or null.</summary>
+        public string ScreenTab { get; init; }
     }
 
     public sealed class StartBody
@@ -129,18 +135,26 @@ namespace GD.DevTools.Scenarios
             var where = $"steps[{i}]";
             try
             {
-                Only(s, where, "at", "command", "expect", "snapshot", "camera", "differs");
+                Only(s, where, "at", "command", "expect", "snapshot", "camera", "differs", "screen", "screenAt", "screenTab");
                 int at = s.Need("at").AsInt();
                 if (at < 0 || at > MaxTick) throw new ScenarioException($"{where}.at: {at} is outside 0 to {MaxTick}", i);
                 int kinds = (s["command"] != null ? 1 : 0) + (s["expect"] != null ? 1 : 0) + (s["snapshot"] != null ? 1 : 0);
                 if (kinds != 1) throw new ScenarioException($"{where}: needs exactly one of command, expect, snapshot (found {kinds})", i);
                 if (s["camera"] != null) throw new ScenarioException($"{where}.camera: not yet: a snapshot is drawn by the default camera (a camera API for the View comes later)", i);
                 if (s["differs"] != null && s["snapshot"] == null) throw new ScenarioException($"{where}.differs: only a snapshot can differ from another", i);
+                if (s["snapshot"] == null && (s["screen"] != null || s["screenAt"] != null || s["screenTab"] != null)) throw new ScenarioException($"{where}: screen, screenAt and screenTab belong to a snapshot", i);
                 if (s["command"] != null) return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(s["command"]) };
                 if (s["expect"] != null) return new Step { Index = i, At = at, Kind = StepKind.Expect, Expect = Expectations.Read(s["expect"]) };
                 var name = s["snapshot"].AsString();
                 if (!Names.Ok(name)) throw new ScenarioException($"{where}.snapshot: \"{name}\" must be 1 to 40 letters, digits, - or _ (it names files)", i);
-                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name, Differs = s["differs"] == null ? null : s["differs"].AsString() };
+                var screen = s["screen"] == null ? null : s["screen"].AsString();
+                if (screen != null && screen.Length > 0 && !Names.Ok(screen)) throw new ScenarioException($"{where}.screen: \"{screen}\" must be a screen id (letters and digits), or \"\" to close", i);
+                var screenAt = s["screenAt"] == null ? -1f : s["screenAt"].AsFloat();
+                if (screenAt > 60f) throw new ScenarioException($"{where}.screenAt: {screenAt} is more than 60 seconds", i);
+                var tab = s["screenTab"] == null ? null : s["screenTab"].AsString();
+                if ((s["screenAt"] != null || tab != null) && screen == null) throw new ScenarioException($"{where}: screenAt and screenTab need a screen", i);
+                if (tab != null && !Names.Ok(tab)) throw new ScenarioException($"{where}.screenTab: \"{tab}\" must be a tab name (letters and digits)", i);
+                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name, Differs = s["differs"] == null ? null : s["differs"].AsString(), Screen = screen, ScreenAt = screenAt, ScreenTab = tab };
             }
             catch (JsonException e) { throw new ScenarioException(e.Message, i); }
             catch (ScenarioException e) when (e.Step < 0) { throw new ScenarioException(e.Message, i); }

@@ -369,6 +369,19 @@ window.GDD_DATA = {
    }
   }
  ],
+ "labview": [
+  {
+   "id": "default",
+   "zoomSeconds": 0.6,
+   "tilt": 40,
+   "fill": 0.8,
+   "labCells": [
+    2.2,
+    1.24,
+    0.6
+   ]
+  }
+ ],
  "layers": [
   {
    "id": "play",
@@ -1105,6 +1118,17 @@ window.GDD_DATA = {
     "laser",
     "repair"
    ]
+  },
+  {
+   "id": "earth3",
+   "station": "Earth Station",
+   "mark": 3,
+   "modules": [
+    "cargo",
+    "shield",
+    "laser",
+    "thruster"
+   ]
   }
  ],
  "start": [
@@ -1252,7 +1276,8 @@ window.GDD_DATA = {
     5,
     8
    ],
-   "sellShare": 0.5
+   "sellShare": 0.5,
+   "cellPrice": 50
   }
  ],
  "xp": [

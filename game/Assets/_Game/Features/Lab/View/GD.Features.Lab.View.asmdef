@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Lab.View",
+    "rootNamespace": "GD.Features.Lab.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Lab.Sim", "UnityEngine.UI"],
+    "autoReferenced": true
+}

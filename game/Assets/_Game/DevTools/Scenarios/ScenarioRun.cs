@@ -11,6 +11,10 @@ namespace GD.DevTools.Scenarios
         public string Name { get; init; }
         public int Tick { get; init; }
         public Json State { get; init; }
+        /// <summary>What the step asked the real build to show (see <see cref="Step.Screen"/>); null when it asked nothing.</summary>
+        public string Screen { get; init; }
+        public float ScreenAt { get; init; } = -1f;
+        public string ScreenTab { get; init; }
     }
 
     /// <summary>An expectation that did not hold.</summary>
@@ -85,7 +89,7 @@ namespace GD.DevTools.Scenarios
                         if (problem != null) failures.Add(new Failure { Step = step.Index, Tick = Sim.Tick, Message = problem });
                         break;
                     default:
-                        snapshot = new Snapshot { Name = step.Snapshot, Tick = Sim.Tick, State = StateJson.Of(Sim) };
+                        snapshot = new Snapshot { Name = step.Snapshot, Tick = Sim.Tick, State = StateJson.Of(Sim), Screen = step.Screen, ScreenAt = step.ScreenAt, ScreenTab = step.ScreenTab };
                         return true;
                 }
             }
