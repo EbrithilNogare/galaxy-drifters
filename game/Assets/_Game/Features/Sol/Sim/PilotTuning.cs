@@ -12,6 +12,10 @@ namespace GD.Features.Sol.Sim
         public string Id { get; }
         /// <summary>Share of the ship class's top speed a pilot cruises at (0 to 1).</summary>
         public float Pace { get; }
+        /// <summary>Share of the top speed a pilot flies at when it follows someone (an angry pilot chasing the player: <see cref="Npc.Follow"/>), 0 to 1.</summary>
+        public float Chase { get; }
+        /// <summary>A pilot that follows someone never comes closer than this share of the distance it was asked to keep (<see cref="Npc.Keep"/>), 0 to 1: it is pushed out at once, even when the player flies into it.</summary>
+        public float Gap { get; }
         /// <summary>How fast the velocity turns into the wanted one.</summary>
         public float Steer { get; }
         /// <summary>Near the point the wanted speed is distance × this, so the pilot slows down and settles on it.</summary>
@@ -30,7 +34,7 @@ namespace GD.Features.Sol.Sim
 
         public PilotTuning(Fields f)
         {
-            Id = f.String("id"); Pace = Range(f, "pace", 0.05f, 1f); Steer = Rate(f, "steer"); Approach = Rate(f, "approach");
+            Id = f.String("id"); Pace = Range(f, "pace", 0.05f, 1f); Chase = Range(f, "chase", 0.05f, 1f); Gap = Range(f, "gap", 0f, 1f); Steer = Rate(f, "steer"); Approach = Rate(f, "approach");
             Turn = Rate(f, "turn"); TurnFrom = Range(f, "turnFrom", 0f, 1000f); Arrive = Range(f, "arrive", 1f, 1000f);
             WaitMin = Range(f, "waitMin", 0f, 600f); WaitMax = Range(f, "waitMax", 0f, 600f); LegMax = Range(f, "legMax", 1f, 3600f);
             if (WaitMax < WaitMin) throw f.Bad("waitMax", $"is {WaitMax}, less than waitMin {WaitMin}");

@@ -24,6 +24,8 @@ namespace GD.EditorTools
             Player();
             Boot();
             SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
+            MiningSetup.Run(); // Mining's and Combat's model lists (Features/*/View/Resources)
+            CombatSetup.Run();
             UiKitSetup.Run(); // the pixel font assets and TextMesh Pro's settings (UI/Resources)
             DebugMenuSetup.Run(); // the model catalog and the viewer scene; adds the scene to the build list after Boot
             AssetDatabase.SaveAssets();

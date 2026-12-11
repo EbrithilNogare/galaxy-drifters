@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace GD.Core.Sim.Tests
 {
-    /// <summary>The worst case of docs/design/12-save.md against the 16 KB cap, and the module letters against design/gdd-data.js.</summary>
+    /// <summary>The worst case of docs/design/12-save.md against the 16 KB cap, and the module letters against data/modules.json.</summary>
     public class SaveSizeTests
     {
         [Test]

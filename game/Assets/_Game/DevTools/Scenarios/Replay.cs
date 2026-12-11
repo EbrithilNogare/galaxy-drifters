@@ -28,7 +28,7 @@ namespace GD.DevTools.Scenarios
         public void Tick(Simulation sim)
         {
             // A command sent when the Sim was at tick N runs in tick N + 1, so a scenario step "at N" sends it again.
-            foreach (var c in sim.Commands) commands.Add((sim.Tick - 1, c));
+            foreach (var c in sim.Commands) if (!c.Internal) commands.Add((sim.Tick - 1, c));   // the rules send the others again themselves
         }
 
         /// <summary>The run so far as a scenario: the seed, the data hash, the commands, and a snapshot "end" at the tick now.

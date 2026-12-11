@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.Combat.View.Tests",
+    "rootNamespace": "GD.Features.Combat.View.Tests",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.Features.Combat.Sim", "GD.Features.Combat.View", "GD.Features.Sol.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

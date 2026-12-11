@@ -1,3 +1,3 @@
 [
-  { "id": "default", "pace": 0.6, "steer": 1.4, "approach": 0.5, "turn": 3, "turnFrom": 10, "arrive": 8, "waitMin": 2, "waitMax": 7, "legMax": 60 }
+  { "id": "default", "pace": 0.6, "chase": 0.9, "gap": 0.5, "steer": 1.4, "approach": 0.5, "turn": 3, "turnFrom": 10, "arrive": 8, "waitMin": 2, "waitMax": 7, "legMax": 60 }
 ]

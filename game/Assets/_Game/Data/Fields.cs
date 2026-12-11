@@ -36,6 +36,7 @@ namespace GD.Data
         public string String(string name) => Take(name).AsString();
         public int Int(string name) => Take(name).AsInt();
         public float Float(string name) => Take(name).AsFloat();
+        public bool Bool(string name) => Take(name).AsBool();
 
         /// <summary>An array of strings.</summary>
         public string[] Strings(string name)
@@ -45,6 +46,19 @@ namespace GD.Data
             for (int i = 0; i < result.Length; i++) result[i] = items[i].AsString();
             return result;
         }
+
+        /// <summary>An object whose members are all numbers (a module's output: <c>{"dps": 20}</c>), by name.</summary>
+        public Dictionary<string, float> Numbers(string name)
+        {
+            var obj = Take(name);
+            obj.Expect(JsonKind.Object);
+            var result = new Dictionary<string, float>();
+            foreach (var key in obj.Keys) result[key] = obj[key].AsFloat();
+            return result;
+        }
+
+        /// <summary>Marks a field as read without reading it: for a field only other tools use (the design pages and their checks); it must exist.</summary>
+        public void Skip(string name) => Take(name);
 
         /// <summary>An array of objects, each read into a record by <paramref name="map"/> (same rules as an entry).</summary>
         public T[] Records<T>(string name, Func<Fields, T> map)

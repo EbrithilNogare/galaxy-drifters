@@ -19,7 +19,7 @@ namespace GD.DevTools.Scenarios
                 entities.Add(e);
             }
             var commands = Json.Arr();
-            foreach (var c in sim.Commands) commands.Add(CommandJson(c));
+            foreach (var c in sim.Commands) if (!c.Internal) commands.Add(CommandJson(c));
             return Json.Obj().Add("tick", Json.Of(sim.Tick)).Add("hash", Json.Of(sim.Hash().ToString("x16", CultureInfo.InvariantCulture)))
                 .Add("entities", entities).Add("commands", commands);
         }

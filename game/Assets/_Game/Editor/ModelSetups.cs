@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.App.Sim;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Data;
+using UnityEditor;
+using UnityEngine;
+
+namespace GD.EditorTools
+{
+    /// <summary>Writes the model lists of the Mining and Combat Views (Features/*/View/Resources/*Models.asset, a <see cref="ModelSet"/>): the models they draw, found by id under
+    /// Art/Models, plus parts.glb. A model reaches a player only when something refers to it, so this asset is that reference; ProjectSetup runs it, it is safe to run again, and an
+    /// editmode test fails when an asset is out of date. To remove a feature, delete its setup class here and its call in ProjectSetup (docs/architecture.md).</summary>
+    public static class ModelSetups
+    {
+        public const string ModelsFolder = "Assets/_Game/Art/Models";
+        public const string Parts = "Assets/_Game/Art/Models/parts.glb";
+
+        public static void Run(string asset, IReadOnlyList<string> ids)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ModelSet>(asset);
+            var created = !set;
+            if (created) set = ScriptableObject.CreateInstance<ModelSet>();
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>(Parts);
+            var entries = ids.Select(id => new ModelSet.Entry { id = id, model = Load(id) }).ToArray();
+            var same = !created && set.parts == parts && set.models.Length == entries.Length && set.models.Zip(entries, (a, b) => a.id == b.id && a.model == b.model).All(x => x);
+            if (same) return;
+            set.parts = parts;
+            set.models = entries;
+            if (created) AssetDatabase.CreateAsset(set, asset);
+            else EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"ModelSetups: {entries.Length} model(s) → {asset}");
+        }
+
+        /// <summary>The .glb of that id under Art/Models, or null.</summary>
+        public static GameObject Load(string id)
+        {
+            foreach (var guid in AssetDatabase.FindAssets($"glob:\"{id}.glb\"", new[] { ModelsFolder }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == id && path.EndsWith(".glb")) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            }
+            return null;
+        }
+
+        internal static DataSet Data() => DataSet.Load(DataBake.Files(), FeatureList.Topics());
+    }
+
+    /// <summary>Mining's models: the rock of each mineral that has a look, in 2, 3 and 4 cells, the ore piece and the plain stones it breaks into.</summary>
+    public static class MiningSetup
+    {
+        public const string Asset = "Assets/_Game/Features/Mining/View/Resources/MiningModels.asset";
+
+        public static void Run() => ModelSetups.Run(Asset, Wanted());
+
+        public static List<string> Wanted()
+        {
+            var ids = new List<string>();
+            foreach (var r in ModelSetups.Data().Get(Resource.Topic()))
+                if (r.Look != null) for (int cells = 2; cells <= 4; cells++) ids.Add($"ore_{r.Look}_{cells}");
+            ids.AddRange(new[] { "piece_ore", "stone_a", "stone_b", "stone_c" });
+            return ids.Distinct().ToList();
+        }
+    }
+
+    /// <summary>Combat's models: the Pulse laser's bolt, the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
+    public static class CombatSetup
+    {
+        public const string Asset = "Assets/_Game/Features/Combat/View/Resources/CombatModels.asset";
+
+        public static void Run() => ModelSetups.Run(Asset, Wanted());
+
+        public static List<string> Wanted() => new List<string> { "bolt_laser", "wreck_fresh", "salvage_crate" };
+    }
+}

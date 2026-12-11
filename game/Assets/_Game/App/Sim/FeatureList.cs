@@ -12,9 +12,11 @@ namespace GD.App.Sim
         /// <summary>The data/ files the game reads (the bake checks them, the game loads them, the build keeps their records).</summary>
         public static Topic[] Topics()
         {
-            var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic() }; // Core's: the ship classes, the space view's depth layers
+            var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic(), Resource.Topic(), ModuleKind.Topic(), PickupTuning.Topic() }; // Core's: the ship classes, the depth layers, the resources and modules, how picking up works
             topics.AddRange(GD.Features.Flight.Sim.Flight.Topics());
             topics.AddRange(GD.Features.Sol.Sim.SolFeature.Topics());
+            topics.AddRange(GD.Features.Combat.Sim.Combat.Topics());
+            topics.AddRange(GD.Features.Mining.Sim.Mining.Topics());
             return topics.ToArray();
         }
 
@@ -23,8 +25,11 @@ namespace GD.App.Sim
         public static ISystem[] Systems(DataSet data, bool scenery = true)
         {
             var systems = new List<ISystem>();
-            systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
+            systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
+            systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, scenery));
+            systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
+            systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }

@@ -1,0 +1,10 @@
+[
+  { "id": "sol-1",  "system": "sol", "ore": "iron", "x": -30, "y": 11,  "rich": 1.5 },
+  { "id": "sol-2",  "system": "sol", "ore": "iron", "x": 4,   "y": -21, "rich": 1.5 },
+  { "id": "sol-3",  "system": "sol", "ore": "iron", "x": -66, "y": -30, "rich": 1.5 },
+  { "id": "sol-4",  "system": "sol", "ore": "iron", "x": -72, "y": 42,  "rich": 1.5 },
+  { "id": "sol-5",  "system": "sol", "ore": "iron", "x": -18, "y": 62,  "rich": 1.5 },
+  { "id": "sol-6",  "system": "sol", "ore": "iron", "x": -2,  "y": -72, "rich": 1.5 },
+  { "id": "sol-7",  "system": "sol", "ore": "iron", "x": -112, "y": 8,  "rich": 1.5 },
+  { "id": "sol-8",  "system": "sol", "ore": "iron", "x": 40,  "y": 82,  "rich": 1.5 }
+]

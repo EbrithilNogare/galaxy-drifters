@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Combat.Editor",
+    "rootNamespace": "GD.Features.Combat.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.Features.Combat.Sim"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

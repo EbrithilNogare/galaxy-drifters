@@ -47,8 +47,21 @@ namespace GD.Core.Sim
                 if (system is IHasStores owner) owner.AddStores(World);
         }
 
-        /// <summary>Queues a command for the next tick.</summary>
-        public void Send(in Command command) => queued.Add(command);
+        bool stepping;
+
+        /// <summary>Queues a command for the next tick. One sent by a system, while a tick runs, is marked <see cref="Command.Internal"/>.</summary>
+        public void Send(in Command command) => queued.Add(stepping ? new Command(command.Type, command.Entity, command.Point, true) : command);
+
+        /// <summary>Takes back the commands of <paramref name="type"/> for <paramref name="entity"/> that systems sent in this tick and that wait for the next one
+        /// (a feature that puts a ship somewhere by hand, so a move the rules sent a moment ago does not undo it). The View's commands stay.</summary>
+        public void Withdraw(string type, int entity)
+        {
+            for (int i = queued.Count - 1; i >= 0; i--)
+            {
+                var c = queued.Items[i];
+                if (c.Internal && c.Type == type && c.Entity == entity) queued.RemoveAt(i);
+            }
+        }
 
         public void Emit(in Event e) => Events.Add(e);
 
@@ -60,7 +73,9 @@ namespace GD.Core.Sim
             queued.Clear();
             Events.Clear();
             Tick++;
-            foreach (var system in systems) system.Tick(this);
+            stepping = true;
+            try { foreach (var system in systems) system.Tick(this); }
+            finally { stepping = false; }
         }
 
         public void Step(int ticks)

@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "name": "combat",
+  "note": "The player stands still at the start. A Micro pilot (entity 3) wanders past; at tick 290 the player focuses it and at 300 double-taps: the lasers fire. Its shield (20) goes first, then its HP (160); it gets angry (follows and shoots back; entities 4 and 5 stay calm). It is destroyed at tick 565 and leaves a wreck (entity 14), which a click then loots (the ship flies the 13 cells to it first, tick 626): 1 to 3 Scrap into the salvage, none into the cargo, and the wreck breaks up and is gone.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    {
+      "at": 1,
+      "snapshot": "start"
+    },
+    {
+      "at": 290,
+      "command": {
+        "type": "combat.focus",
+        "entity": 3
+      }
+    },
+    {
+      "at": 292,
+      "snapshot": "focused"
+    },
+    {
+      "at": 292,
+      "expect": {
+        "path": "entities[id=1].target",
+        "value": 3
+      }
+    },
+    {
+      "at": 292,
+      "expect": {
+        "path": "entities[id=1].firing",
+        "value": false
+      }
+    },
+    {
+      "at": 300,
+      "command": {
+        "type": "combat.fire",
+        "entity": 3
+      }
+    },
+    {
+      "at": 330,
+      "snapshot": "firing"
+    },
+    {
+      "at": 330,
+      "expect": {
+        "path": "entities[id=3].angry",
+        "value": true
+      }
+    },
+    {
+      "at": 330,
+      "expect": {
+        "path": "entities[id=3].follow",
+        "value": 1
+      }
+    },
+    {
+      "at": 330,
+      "expect": {
+        "path": "entities[id=4].angry",
+        "value": false
+      }
+    },
+    {
+      "at": 330,
+      "expect": {
+        "path": "entities[id=3].shield",
+        "max": 0.5
+      }
+    },
+    {
+      "at": 330,
+      "expect": {
+        "event": "laser.shot",
+        "min": 2
+      }
+    },
+    {
+      "at": 566,
+      "expect": {
+        "event": "ship.destroyed",
+        "count": 1
+      }
+    },
+    {
+      "at": 567,
+      "expect": {
+        "path": "entities[id=14].wreck",
+        "value": "micro"
+      }
+    },
+    {
+      "at": 567,
+      "snapshot": "wreck",
+      "differs": "firing"
+    },
+    {
+      "at": 568,
+      "command": {
+        "type": "pickup.take",
+        "entity": 14
+      }
+    },
+    {
+      "at": 640,
+      "snapshot": "looting"
+    },
+    {
+      "at": 640,
+      "expect": {
+        "path": "entities[id=14].taken",
+        "min": 1
+      }
+    },
+    {
+      "at": 720,
+      "expect": {
+        "event": "wreck.looted",
+        "count": 1
+      }
+    },
+    {
+      "at": 720,
+      "expect": {
+        "path": "entities[id=1].salvage.scrap",
+        "min": 1,
+        "max": 3
+      }
+    },
+    {
+      "at": 720,
+      "expect": {
+        "path": "entities[id=1].cargoMax",
+        "value": 200
+      }
+    },
+    {
+      "at": 720,
+      "snapshot": "after-loot",
+      "differs": "wreck"
+    }
+  ]
+}

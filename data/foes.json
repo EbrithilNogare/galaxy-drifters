@@ -1,0 +1,5 @@
+[
+  { "id": "micro", "shield": 20, "dps": 8,  "loot": "scrap", "lootMin": 1,  "lootMax": 3 },
+  { "id": "mili",  "shield": 40, "dps": 12, "loot": "scrap", "lootMin": 1,  "lootMax": 3 },
+  { "id": "maxf",  "shield": 100, "dps": 18, "loot": "scrap", "lootMin": 10, "lootMax": 15 }
+]

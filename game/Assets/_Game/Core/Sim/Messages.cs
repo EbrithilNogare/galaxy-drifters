@@ -9,8 +9,11 @@ namespace GD.Core.Sim
         public readonly string Type;
         public readonly int Entity;
         public readonly Vec2 Point;
+        /// <summary>True when a system sent it while a tick ran (not the View, a scenario or a replay): it follows from the rules, so a replay
+        /// must not send it again. <see cref="Simulation.Send"/> sets it.</summary>
+        public readonly bool Internal;
 
-        public Command(string type, int entity, Vec2 point = default) { Type = type; Entity = entity; Point = point; }
+        public Command(string type, int entity, Vec2 point = default, bool isInternal = false) { Type = type; Entity = entity; Point = point; Internal = isInternal; }
         public override string ToString() => $"{Type} #{Entity} {Point}";
     }
 
@@ -58,5 +61,24 @@ namespace GD.Core.Sim
             Array.Clear(items, 0, Count);
             Count = 0;
         }
+
+        /// <summary>Removes the item at <paramref name="index"/>; the ones after it move up.</summary>
+        public void RemoveAt(int index)
+        {
+            Array.Copy(items, index + 1, items, index, Count - index - 1);
+            items[--Count] = default;
+        }
+    }
+}
+
+namespace GD.Core.Sim
+{
+    /// <summary>Events several features share, so none needs to know the others.</summary>
+    public static class ShipEvents
+    {
+        /// <summary>The player's ship was destroyed (entity = the ship; Combat emits it). Whoever owns a respawn point puts the ship there (Sol), whoever holds its cargo empties it (Mining).</summary>
+        public const string Lost = "ship.lost";
+        /// <summary>A feature put a ship somewhere by hand (entity = the ship, point = where); Flight forgets where the ship was flying.</summary>
+        public const string Placed = "ship.placed";
     }
 }

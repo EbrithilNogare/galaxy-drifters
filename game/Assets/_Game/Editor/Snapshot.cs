@@ -9,6 +9,14 @@ namespace GD.EditorTools
 {
     /// <summary>A picture of the Boot scene as the game shows it, drawn by the editor: node tools/unity.js shot
     /// → out/unity/boot.png (1280 × 720), boot-phone.png (2340 × 1080) and boot-desktop.png (1920 × 1080), and the UI kit sample, out/unity/ui-*.png (UiKitShot). Needs a graphics card, so not on GitHub.</summary>
+    /// <summary>Marks a static method <c>(GameRoot, Camera)</c> that takes a feature's pictures after the boot ones; lower <see cref="Order"/> first (the world goes on from one to the next).</summary>
+    [System.AttributeUsage(System.AttributeTargets.Method)]
+    public sealed class SnapshotShotAttribute : System.Attribute
+    {
+        public int Order { get; }
+        public SnapshotShotAttribute(int order) { Order = order; }
+    }
+
     public static class Snapshot
     {
         public static void Boot()
@@ -23,6 +31,7 @@ namespace GD.EditorTools
             Render(cam, 1280, 720, "boot");
             Render(cam, 2340, 1080, "boot-phone");   // a phone in landscape
             Render(cam, 1920, 1080, "boot-desktop"); // Full HD
+            FeatureShots(root, cam);
             var shaders = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).SelectMany(r => r.sharedMaterials).Where(m => m).Select(m => m.shader).Distinct();
             foreach (var s in shaders)
                 foreach (var msg in ShaderUtil.GetShaderMessages(s))
@@ -30,8 +39,29 @@ namespace GD.EditorTools
             UiKitShot.Run(); // the UI kit sample at three screen sizes (the run command has no graphics device)
         }
 
+        /// <summary>Every feature's own pictures: the static methods marked <see cref="SnapshotShotAttribute"/> (in the feature's Editor assembly, so a feature
+        /// removed takes its pictures with it), in their order.</summary>
+        static void FeatureShots(GameRoot root, Camera cam)
+        {
+            var shots = TypeCache.GetMethodsWithAttribute<SnapshotShotAttribute>()
+                .OrderBy(m => ((SnapshotShotAttribute)System.Attribute.GetCustomAttribute(m, typeof(SnapshotShotAttribute))).Order);
+            foreach (var m in shots) m.Invoke(null, new object[] { root, cam });
+        }
+
+        /// <summary>What LateUpdate would do in play: the bodies, then every feature view that has a public <c>Draw()</c> (editor pictures run no LateUpdate).</summary>
+        public static void DrawAll(GameRoot root)
+        {
+            root.Bodies.Draw();
+            foreach (var view in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                var type = view.GetType();
+                if (type.Namespace == null || !type.Namespace.StartsWith("GD.Features")) continue;
+                type.GetMethod("Draw", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance, null, System.Type.EmptyTypes, null)?.Invoke(view, null);
+            }
+        }
+
         /// <summary>The camera's picture at that size → out/unity/&lt;name&gt;.png.</summary>
-        static void Render(Camera cam, int width, int height, string name)
+        public static void Render(Camera cam, int width, int height, string name)
         {
             var rt = new RenderTexture(width, height, 24);
             cam.targetTexture = rt;

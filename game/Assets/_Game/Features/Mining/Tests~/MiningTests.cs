@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using GD.App.Sim;
+using GD.App.Sim.Tests;
+using GD.Core.Sim;
+using GD.Features.Mining.Sim;
+using NUnit.Framework;
+
+namespace GD.Features.Mining.Tests
+{
+    /// <summary>Mining: rocks from data, the cargo's cap, the click queue. Rocks are entities 6 on, in the order of data/rocks.json.</summary>
+    public class MiningTests
+    {
+        static Simulation Game(out int player)
+        {
+            var sim = NewGame.Create(1, AppSimTests.RepoData(), out player);
+            sim.Step();
+            return sim;
+        }
+
+        [Test]
+        public void RocksFloatWhereTheDataSaysAndGiveSeventyTimesTheRichness()
+        {
+            var sim = Game(out _);
+            var rocks = sim.World.Find<Rock>();
+            Assert.That(rocks.Count, Is.EqualTo(8));
+            ref var r = ref rocks.Get(6);
+            Assert.That((r.Ore, r.Left, r.Cells), Is.EqualTo(("iron", 105, 3f)), "70 x 1.5, 3 cells across (docs/design/02-resources.md)");
+            Assert.That(sim.World.Bodies.Get(6).Pos, Is.EqualTo(new Vec2(-30, 11)));
+        }
+
+        [Test]
+        public void ARockOfAMineralWithoutALookIsRefusedNotLeftInvisible()
+        {
+            var files = AppSimTests.RepoFiles();
+            files["resources"] = files["resources"].Replace(",\"look\":\"cubic\"", "");
+            var data = GD.Data.DataSet.Load(files, FeatureList.Topics());
+            var e = Assert.Throws<GD.Data.DataException>(() => NewGame.Create(1, data, out _));
+            Assert.That(e.Message, Does.Contain("rocks.json").And.Contain("iron").And.Contain("look"));
+        }
+
+        [Test]
+        public void SeveralClicksQueueTheShipFliesToEachInOrderAndTheCargoCapStopsTheLast()
+        {
+            var sim = Game(out var player);
+            var events = new List<(string Type, int Other, float Value)>();
+            sim.Send(new Command(Pickups.Take, 6));    // (-30, 11): 105
+            sim.Send(new Command(Pickups.Take, 7));    // (4, -21): the hold has 95 left of 200
+            sim.Send(new Command(Pickups.Take, 8));    // (-66, -30): no room
+            for (int i = 0; i < 90 * 30; i++)
+            {
+                sim.Step();
+                foreach (var e in sim.Events.Items) if (e.Type == Mining.Sim.Mining.Taken || e.Type == Mining.Sim.Mining.Full) events.Add((e.Type, e.Other, e.Value));
+            }
+            Assert.That(events[0], Is.EqualTo((Mining.Sim.Mining.Taken, 6, 105f)), "the first click first");
+            Assert.That(events[1], Is.EqualTo((Mining.Sim.Mining.Full, 7, 0f)).Or.EqualTo((Mining.Sim.Mining.Taken, 7, 95f)));
+            var hold = sim.World.Find<Hold>().Get(player);
+            Assert.That(hold.Items.Of("iron"), Is.EqualTo(200), "capped by the Nano's cargo (data/ships.json)");
+            Assert.That(sim.World.Find<Rock>().Get(7).Left, Is.EqualTo(10), "what did not fit stays in the rock");
+            Assert.That(sim.World.Alive(6), Is.False, "an emptied rock breaks up and goes");
+            Assert.That(sim.World.Alive(8), Is.True, "no room: the third rock stays");
+        }
+
+        [Test]
+        public void SteeringYourselfCancelsTheQueue()
+        {
+            var sim = Game(out var player);
+            sim.Send(new Command(Pickups.Take, 6));
+            sim.Step(30);
+            sim.Send(new Command(Commands.MoveTo, player, new Vec2(40, 0)));
+            sim.Step(60 * 30);
+            Assert.That(sim.World.Find<Hold>().Get(player).Items.Total, Is.EqualTo(0));
+            Assert.That(sim.World.Bodies.Get(player).Pos.X, Is.GreaterThan(30f), "it went where the player said");
+        }
+    }
+}

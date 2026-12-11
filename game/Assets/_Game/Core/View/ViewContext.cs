@@ -13,10 +13,12 @@ namespace GD.Core.View
         public BodyViews Bodies { get; }
         public DataSet Data { get; }
         public int Player { get; }
+        /// <summary>The pointer: a View that wants presses first adds an <see cref="IPointerClaim"/> (null in a scene with no pointer).</summary>
+        public PointerInput Pointer { get; }
 
-        public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player)
+        public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null)
         {
-            Driver = driver; Camera = camera; Bodies = bodies; Data = data; Player = player;
+            Driver = driver; Camera = camera; Bodies = bodies; Data = data; Player = player; Pointer = pointer;
         }
     }
 }

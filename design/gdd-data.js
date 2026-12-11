@@ -58,7 +58,7 @@ window.GDD = {
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, Earth and the Sun behind, Earth pilots" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
-      { id: "collect",    deps: ["flight"],            milestone: "M2", desc: "Every ship picks up rocks and salvage" },
+      { id: "mining",     deps: ["flight"],            milestone: "M2", desc: "Ore rocks: click, fly there, pick up into the cargo (the pickup itself is Core: wrecks use it too)" },
       { id: "cargo",      deps: [],                    milestone: "M2", desc: "Inventory & holds" },
       { id: "fitting",    deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules" },
       { id: "stations",   deps: ["cargo"],             milestone: "M4", desc: "Docking, market, shipyard" },
@@ -68,7 +68,7 @@ window.GDD = {
       { id: "zones",      deps: [],                    milestone: "M5", desc: "Haven / Frontier / Badlands / Void rules" },
       { id: "npc",        deps: ["flight", "zones"],   milestone: "M5", desc: "Enemies, AI states" },
       { id: "pilots",     deps: ["npc", "stations"],   milestone: "M5", desc: "NPC pilots who live like players, shared kills, chat" },
-      { id: "combat",     deps: ["flight"],            milestone: "M5", desc: "Lasers, shields, HP" },
+      { id: "combat",     deps: ["flight"],            milestone: "M2", desc: "Focus, lasers, shields, HP, anger, wrecks and their salvage, ship loss (first slice: Earth pilots)" },
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloud-save", deps: [],                    milestone: "M6", desc: "Account, sign-in, save copied to the server for other devices" },
@@ -186,15 +186,11 @@ window.GDD = {
     { id: "night", name: "Hush",    from: "hush",    color: "#2c2e3a", accent: "#6c4f96" },
   ],
 
+  // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json) and loot.asteroid (data/mining.json perRock) are merged in at the end of this file.
   shipRules: {
     corePower: { base: 2, perSlot: 1 },      // built-in power = base + perSlot × (engine slots + laser slots)
     coreEnergy: 60,                          // built-in battery
     minPower: 0.25,                          // with an empty battery, modules never run slower than this
-    hullRepair: 0.02,                        // share of full HP per second, free, outside combat only
-    laserRange: 430,                         // px, nearly half a Full HD screen
-    enemyForgets: 3000,                      // px. An angry enemy follows you until you are this far away (3 screens)
-    shieldPause: 5,                          // seconds without recharge after the shield reached zero
-    combatSeconds: 10,                       // combat ends this long after the last hit
     sellShare: 0.5,                          // modules sell for half their price
     resourceValue: [0, 1, 2, 3, 5, 8],       // selling price per unit, by resource tier
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
@@ -203,7 +199,6 @@ window.GDD = {
       deliver: 0.25,                         // coins per piece and 10 000 px
       hunt: 0.5 },                           // coins per HP and shield point of the enemy
     xp: { ore: 1, enemy: 8, boss: 50, contract: 40, perLevel: 55 }, // level n needs n × perLevel XP for the next one
-    loot: { asteroid: 70 }, // pieces per rock at richness x1 (systems[].rich multiplies it). Ships have their own loot tables in factions
     start: { coins: 500, ship: "nano", modules: { "laser:1": 1, "thruster:1": 1, "shield:1": 1, "generator:1": 1, "cargo:1": 1 } },
   },
 
@@ -215,53 +210,11 @@ window.GDD = {
     { id: "laser",      name: "Lasers",     color: "#ff6a5f" },
     { id: "engine",     name: "Engines",    color: "#4fd1c5" },
   ],
-  // slot: inner (grid cells, may be rotated) | outer (laser slot) | engine. use = power per second and cell.
+  // modules: data/modules.json. slot: inner (grid cells, may be rotated) | outer (laser slot) | engine. use = power per second and cell.
   // needs = raw resources paid on top of coins, per level. Nothing is mandatory: any mix of modules, or none, still flies.
-  modules: [
-    { id: "shield",    name: "Shield",          cat: "defense", slot: "inner",  grows: true, price: 200,  use: 1, out: { shield: 50, regen: 2 },
-      needs: { 3: { cryonite: 200 }, 4: { cryonite: 400, nexium: 100 } }, note: "Takes hits first and recharges itself." },
-    { id: "generator", name: "Generator",       cat: "power",   slot: "inner",  grows: true, price: 250,  use: 0, out: { power: 4, energy: 60 },
-      needs: { 3: { aurelite: 200 }, 4: { aurelite: 400, nexium: 100 } }, note: "Makes power and stores it in its own battery." },
-    { id: "cargo",     name: "Cargo",           cat: "cargo",   slot: "inner",  grows: true, price: 150,  use: 0, out: { cargo: 500 },
-      needs: { 3: { titanium: 200, scrap: 10 }, 4: { titanium: 400, core: 10 } }, note: "More space for what you collect." },
-    { id: "repair",    name: "Repair Bot",      cat: "boost",   slot: "inner",  price: 300,  use: 0, out: { repair: 100 },
-      needs: { 3: { boards: 10 }, 4: { boards: 20, relic: 5 } },       note: "Faster HP repair outside combat." },
-    { id: "pickup",    name: "Pickup Booster",  cat: "boost",   slot: "inner",  price: 250,  use: 0, out: { pickup: 50 },
-      needs: { 3: { copper: 200 }, 4: { copper: 400, voidglass: 100 } },  note: "Faster cargo pickup." },
-    { id: "laser",     name: "Pulse Laser",     cat: "laser",   slot: "outer",  price: 300,  use: 2, out: { dps: 20 },
-      needs: { 3: { lens: 10 }, 4: { lens: 20, pyrax: 100 } },  note: "The standard gun." },
-    { id: "heavy",     name: "Heavy Laser",     cat: "laser",   slot: "outer",  price: 1200, use: 4, out: { dps: 36 },
-      needs: { 3: { pyrax: 100 }, 4: { pyrax: 200, voidglass: 100 } },    note: "Hits harder, needs more power." },
-    { id: "thruster",  name: "Thruster",        cat: "engine",  slot: "engine", price: 300,  use: 2, out: { thrust: 240 },
-      needs: { 3: { titanium: 100 }, 4: { titanium: 200, voidglass: 100 } }, note: "Adds speed: thrust ÷ ship mass." },
-  ],
 
-  // Ore is sold for coins or paid for M3 and M4 modules. Salvage is kept apart from cargo, never lost and never sold: it only pays for modules.
-  // src: asteroid (rocks in space) | salvage (sucked out of destroyed ships, see factions[].ships[].loot)
-  //    | drop (alien drops: like salvage, kept apart, never lost or sold; they pay for alien modules and what missions ask for)
-  resources: [
-    { id: "iron",      name: "Iron",            src: "asteroid", tier: 1, real: true,  color: "#f04a10" },
-    { id: "cobalt",    name: "Cobalt",          src: "asteroid", tier: 1, real: true,  color: "#0a22e8" },
-    { id: "copper",    name: "Copper",          src: "asteroid", tier: 2, real: true,  color: "#07cfb3" },
-    { id: "quartz",    name: "Rose Quartz",     src: "asteroid", tier: 2, real: true,  color: "#ff6dca" },
-    { id: "titanium",  name: "Titanium",        src: "asteroid", tier: 2, real: true,  color: "#e6eaee" },
-    { id: "aurelite",  name: "Aurelite",        src: "asteroid", tier: 3, real: false, color: "#f0bc00" },
-    { id: "cryonite",  name: "Cryonite",        src: "asteroid", tier: 3, real: false, color: "#128df9" },
-    { id: "pyrax",     name: "Pyrax",           src: "asteroid", tier: 4, real: false, color: "#70fe04" },
-    { id: "voidglass", name: "Voidglass",       src: "asteroid", tier: 4, real: false, color: "#a816fd" },
-    { id: "nexium",    name: "Nexium",          src: "asteroid", tier: 5, real: false, color: "#089a30" },
-
-    { id: "scrap",     name: "Scrap",           src: "salvage",  tier: 1, real: true,  color: "#b08a6c", where: "Small Wakeful ships, the Hush" },
-    { id: "boards",    name: "Circuit Boards",  src: "salvage",  tier: 2, real: true,  color: "#3fae6a", where: "Big Wakeful ships" },
-    { id: "lens",      name: "Pulse Lens",      src: "salvage",  tier: 3, real: false, color: "#ff5a36", where: "Big Wakeful ships" },
-    { id: "core",      name: "Flux Core",       src: "salvage",  tier: 4, real: false, color: "#ff4fd8", where: "The Wakeful, bosses" },
-    { id: "relic",     name: "Relic Fragment",  src: "salvage",  tier: 5, real: false, color: "#ffd36b", where: "Bosses only" },
-
-    { id: "teeth",     name: "Krett Teeth",     src: "drop",     tier: 3, real: false, color: "#8ce0c8", where: "Krett ships" },
-    { id: "silk",      name: "Wenna Silk",      src: "drop",     tier: 3, real: false, color: "#d8b0f0", where: "Wenna ships" },
-    { id: "gel",       name: "Oolm Gel",        src: "drop",     tier: 4, real: false, color: "#c8d47a", where: "Oolm ships" },
-    { id: "glyphs",    name: "Tesk Glyphs",     src: "drop",     tier: 4, real: false, color: "#a0c0ff", where: "Tesk ships" },
-  ],
+  // resources: data/resources.json. Ore is sold for coins or paid for M3 and M4 modules. Salvage is kept apart from cargo, never lost and never sold: it only pays for modules.
+  // src: asteroid (rocks in space) | salvage (sucked out of destroyed ships) | drop (alien drops, like salvage); look = the rock model of a mineral.
 
   stars: [
     { id: "yellow", name: "Yellow star", color: "#ffe28a" },
@@ -276,7 +229,7 @@ window.GDD = {
     { id: "haven",    name: "Haven",     color: "#3fd6a8", npcs: "none",    weapons: false,
       rule: "Weapons locked. Trade, repair, build, respawn." },
     { id: "frontier", name: "Frontier",  color: "#f2b84b", npcs: "neutral", weapons: true,
-      rule: "Pilots never fight you. Enemies ignore you until you shoot; only the ship you hit fights back, the rest stay calm." },
+      rule: "Pilots never start a fight. Enemies ignore you until you shoot; only the ship you hit gets angry (it follows you and shoots back), the rest stay calm." },
     { id: "badlands", name: "Badlands",  color: "#ff5a4f", npcs: "hostile", weapons: true,
       rule: "NPCs attack the moment their sensors see you." },
     { id: "void",     name: "Deep Void", color: "#a070ff", npcs: "hostile", weapons: true,
@@ -287,7 +240,7 @@ window.GDD = {
   // loot = what a destroyed ship always gives, [from, to] pieces of salvage: 1–3 from small and mid ships, 10–15 from big ones and bosses. Tier 5 only from bosses.
   factions: [
     { id: "pilots",  name: "Earth pilots",      stance: "pilot",     zone: "frontier",
-      pal: { hull: "#5a5650", stripe: "#b8782e" }, note: "Miners and haulers from Earth. They never fight you, and you cannot shoot them.",
+      pal: { hull: "#5a5650", stripe: "#b8782e" }, note: "Miners and haulers from Earth. They never start a fight; shoot one and only that ship fights back, and its wreck gives Scrap (data/foes.json).",
       ships: [
         { id: "micro", loot: {} },
         { id: "midt", loot: {} },
@@ -570,7 +523,7 @@ window.GDD = {
     { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
     { q: "Travel between galaxies?",    a: "Black holes, only for you, after the Sunlighter base." },
     { q: "Skills?",                     a: "One point per level on a hexagon board, keystones at the ends. Technology needs a level and a mission." },
-    { q: "Other pilots?",               a: "NPC pilots live like players, never fight you, share kills by damage." },
+    { q: "Other pilots?",               a: "NPC pilots live like players, never start a fight with you (only the one you hit fights back), share kills by damage." },
     { q: "Crew NPCs?",                  a: "Never. You are alone on your ship." },
     { q: "System effects?",             a: "Radiation drains shields (never the hull) in battlefield systems. Dark shortens how far you and the enemies see. The star never affects the ship." },
     { q: "Ore tiers?",                  a: "The galaxy's geography decides them (centre, arms, arm ends), not the zone." },
@@ -657,4 +610,12 @@ if (!window.GDD_DATA) throw new Error('design/data.gen.js is not loaded: add <sc
 for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   if (topic in window.GDD) throw new Error(`gdd-data.js: ${topic} is in data/${topic}.json too: a topic lives in one place`);
   window.GDD[topic] = list;
+}
+
+// Numbers that left shipRules for the mechanic that reads them (data/combat.json, data/mining.json): the design pages and tools still look in shipRules.
+{
+  const one = topic => (window.GDD[topic] || []).find(e => e.id === 'default');
+  const combat = one('combat'), mining = one('mining');
+  if (combat) for (const k of ['hullRepair', 'laserRange', 'enemyForgets', 'shieldPause', 'combatSeconds']) window.GDD.shipRules[k] = combat[k];
+  if (mining) window.GDD.shipRules.loot = { asteroid: mining.perRock };
 }

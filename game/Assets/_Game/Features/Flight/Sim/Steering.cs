@@ -40,6 +40,9 @@ namespace GD.Features.Flight.Sim
                 if (world.Ships.Has(id) && world.Bodies.Has(id) && !flying.Has(id))
                     flying.Set(id, new Flying { Heading = Flight.North, PrevHeading = Flight.North });
 
+            foreach (var e in sim.Events.Items)
+                if (e.Type == ShipEvents.Placed && flying.Has(e.Entity)) flying.Get(e.Entity).Going = false;   // put somewhere by hand: it forgets where it was flying
+
             foreach (var c in sim.Commands)
             {
                 if (c.Type != Commands.MoveTo || !flying.Has(c.Entity)) continue;

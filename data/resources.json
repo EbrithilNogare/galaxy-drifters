@@ -1,0 +1,21 @@
+[
+  {"id":"iron","name":"Iron","src":"asteroid","tier":1,"real":true,"color":"#f04a10","look":"cubic"},
+  {"id":"cobalt","name":"Cobalt","src":"asteroid","tier":1,"real":true,"color":"#0a22e8"},
+  {"id":"copper","name":"Copper","src":"asteroid","tier":2,"real":true,"color":"#07cfb3"},
+  {"id":"quartz","name":"Rose Quartz","src":"asteroid","tier":2,"real":true,"color":"#ff6dca"},
+  {"id":"titanium","name":"Titanium","src":"asteroid","tier":2,"real":true,"color":"#e6eaee"},
+  {"id":"aurelite","name":"Aurelite","src":"asteroid","tier":3,"real":false,"color":"#f0bc00"},
+  {"id":"cryonite","name":"Cryonite","src":"asteroid","tier":3,"real":false,"color":"#128df9"},
+  {"id":"pyrax","name":"Pyrax","src":"asteroid","tier":4,"real":false,"color":"#70fe04"},
+  {"id":"voidglass","name":"Voidglass","src":"asteroid","tier":4,"real":false,"color":"#a816fd"},
+  {"id":"nexium","name":"Nexium","src":"asteroid","tier":5,"real":false,"color":"#089a30"},
+  {"id":"scrap","name":"Scrap","src":"salvage","tier":1,"real":true,"color":"#b08a6c","where":"Small Wakeful ships, the Hush"},
+  {"id":"boards","name":"Circuit Boards","src":"salvage","tier":2,"real":true,"color":"#3fae6a","where":"Big Wakeful ships"},
+  {"id":"lens","name":"Pulse Lens","src":"salvage","tier":3,"real":false,"color":"#ff5a36","where":"Big Wakeful ships"},
+  {"id":"core","name":"Flux Core","src":"salvage","tier":4,"real":false,"color":"#ff4fd8","where":"The Wakeful, bosses"},
+  {"id":"relic","name":"Relic Fragment","src":"salvage","tier":5,"real":false,"color":"#ffd36b","where":"Bosses only"},
+  {"id":"teeth","name":"Krett Teeth","src":"drop","tier":3,"real":false,"color":"#8ce0c8","where":"Krett ships"},
+  {"id":"silk","name":"Wenna Silk","src":"drop","tier":3,"real":false,"color":"#d8b0f0","where":"Wenna ships"},
+  {"id":"gel","name":"Oolm Gel","src":"drop","tier":4,"real":false,"color":"#c8d47a","where":"Oolm ships"},
+  {"id":"glyphs","name":"Tesk Glyphs","src":"drop","tier":4,"real":false,"color":"#a0c0ff","where":"Tesk ships"}
+]

@@ -45,8 +45,9 @@ namespace GD.App.View
             ModelParts.Mount(body, parts, "engine_", "part:thruster"); // the Nano's starting thruster (design/ship-rules.js newGame) on its engine slot
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body);
-            gameObject.AddComponent<PointerInput>().Init(Driver, camera, player);
-            FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player));
+            var pointer = gameObject.AddComponent<PointerInput>();
+            pointer.Init(Driver, camera, player);
+            FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player, pointer));
             return camera.Camera;
         }
 

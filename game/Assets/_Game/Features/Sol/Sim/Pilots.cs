@@ -105,6 +105,7 @@ namespace GD.Features.Sol.Sim
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(Pick(sim)));
                 pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = North, PrevHeading = North });
+                sim.World.Npcs.Set(id, new Npc { Class = cls });
             }
         }
 
@@ -115,14 +116,18 @@ namespace GD.Features.Sol.Sim
         {
             var world = sim.World;
             if (scenery && sim.Tick == 1) Populate(sim);
+            foreach (var e in sim.Events.Items)
+                if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) WakeAtStation(sim, e.Entity);
             for (int id = 1; id < world.NextId; id++)
-                if (pilots.Has(id) && world.Bodies.Has(id)) Fly(sim, ref pilots.Get(id), ref world.Bodies.Get(id));
+                if (pilots.Has(id) && world.Bodies.Has(id)) Fly(sim, ref pilots.Get(id), ref world.Bodies.Get(id), world.Npcs.Has(id) ? world.Npcs.Get(id) : default);
         }
 
-        void Fly(Simulation sim, ref Pilot p, ref Body b)
+        void Fly(Simulation sim, ref Pilot p, ref Body b, in Npc npc)
         {
             var want = Vec2.Zero;
-            if (p.Wait > 0) p.Wait--;
+            var following = npc.Follow != 0 && sim.World.Bodies.Has(npc.Follow);
+            if (following) want = Chase(sim.World.Bodies.Get(npc.Follow).Pos - b.Pos, npc.Keep, Top(p.Class) * t.Chase);
+            else if (p.Wait > 0) p.Wait--;
             else
             {
                 var to = p.Target - b.Pos;
@@ -136,6 +141,7 @@ namespace GD.Features.Sol.Sim
                 else want = to * (Math.Min(Top(p.Class) * t.Pace, distance * t.Approach) / distance);
             }
             b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
+            if (following) KeepApart(ref b, sim.World.Bodies.Get(npc.Follow), npc.Keep * t.Gap);
 
             p.PrevHeading = p.Heading;
             if (b.Vel.Length > turnFrom)
@@ -143,6 +149,39 @@ namespace GD.Features.Sol.Sim
                 var off = Wrap(MathF.Atan2(b.Vel.Y, b.Vel.X) - p.Heading);
                 p.Heading = Wrap(p.Heading + off * Math.Min(1f, Simulation.Dt * t.Turn));
             }
+        }
+
+        /// <summary>The wanted velocity of a pilot that follows someone <paramref name="to"/> away: toward them while farther than <paramref name="keep"/> (slowing down as it comes close,
+        /// never faster than <paramref name="top"/>), backing off at half that speed when nearer, so it hovers at <paramref name="keep"/> and never sits on top of the one it follows.</summary>
+        Vec2 Chase(Vec2 to, float keep, float top)
+        {
+            var distance = to.Length;
+            var dir = distance < 1e-4f ? new Vec2(1f, 0f) : to * (1f / distance);
+            var speed = Math.Max(-top * 0.5f, Math.Min(top, (distance - keep) * t.Approach));
+            return dir * speed;
+        }
+
+        /// <summary>No overlap, ever: where this tick's motion would leave the follower closer than <paramref name="gap"/> to the one it follows, it is moved out to exactly
+        /// <paramref name="gap"/> (the other's own move counted, so a player flying into it pushes it ahead) and its velocity loses the part that closes in.</summary>
+        static void KeepApart(ref Body b, in Body other, float gap)
+        {
+            var next = b.Pos + b.Vel * Simulation.Dt;
+            var away = next - (other.Pos + other.Vel * Simulation.Dt);
+            var distance = away.Length;
+            if (distance >= gap) return;
+            var dir = distance < 1e-4f ? new Vec2(1f, 0f) : away * (1f / distance);
+            b.Pos += dir * (gap - distance);
+            var rel = b.Vel - other.Vel;
+            var closing = rel.X * dir.X + rel.Y * dir.Y;
+            if (closing < 0f) b.Vel -= dir * closing;
+        }
+
+        /// <summary>The player's ship was lost: it wakes at the system's start point beside the station (docs/design/04-combat-death.md), standing still.</summary>
+        void WakeAtStation(Simulation sim, int ship)
+        {
+            sim.Withdraw(Commands.MoveTo, ship);   // a walk-up the rules sent this tick would fly the woken ship back to where it was lost
+            sim.World.Bodies.Get(ship) = Body.At(system.Start);
+            sim.Emit(new Event(ShipEvents.Placed, ship, point: system.Start));
         }
 
         float Top(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v

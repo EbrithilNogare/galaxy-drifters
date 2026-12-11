@@ -190,6 +190,20 @@ namespace GD.DevTools.Scenarios.Tests
         }
 
         [Test]
+        public void ACommandTheRulesSendThemselvesIsNotRecordedSoReplayDoesNotDoubleIt()
+        {
+            var recorder = new CommandRecorder();
+            var sim = NewGame.Create(3, GD.App.Sim.Tests.AppSimTests.RepoData(), out _, recorder);
+            sim.Step(2);
+            sim.Send(new Command("pickup.take", 6)); // a click on a rock: Core's Errands answer by sending the ship a move.to of their own
+            sim.Step(300);
+            var text = recorder.Export(3, null, sim.Tick);
+            Assert.That(text, Does.Contain("pickup.take").And.Not.Contain("move.to"), "only the click is recorded");
+            var r = ScenarioRun.Start(Scenario.Parse(text), seed => NewGame.Create(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _)).Run();
+            Assert.That(r.Hash, Is.EqualTo(sim.Hash().ToString("x16")), "the replay does the same without the doubled command");
+        }
+
+        [Test]
         public void TheMapDrawsEveryBodyWithItsNumberAndVelocity()
         {
             var svg = MapSvg.Draw(Run(Drift).Snapshots[1].State, "drift & <test>");

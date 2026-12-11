@@ -1,0 +1,3 @@
+[
+  { "id": "default", "laserRange": 430, "enemyForgets": 3000, "shieldPause": 5, "combatSeconds": 10, "hullRepair": 0.02, "shotEvery": 0.4, "shield": "shield", "lasers": ["laser"] }
+]

@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.Mining.View.Tests",
+    "rootNamespace": "GD.Features.Mining.View.Tests",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.Features.Mining.Sim", "GD.Features.Mining.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

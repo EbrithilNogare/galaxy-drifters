@@ -1,0 +1,10 @@
+[
+  {"id":"shield","name":"Shield","cat":"defense","slot":"inner","grows":true,"price":200,"use":1,"out":{"shield":50,"regen":2},"needs":{"3":{"cryonite":200},"4":{"cryonite":400,"nexium":100}},"note":"Takes hits first and recharges itself."},
+  {"id":"generator","name":"Generator","cat":"power","slot":"inner","grows":true,"price":250,"use":0,"out":{"power":4,"energy":60},"needs":{"3":{"aurelite":200},"4":{"aurelite":400,"nexium":100}},"note":"Makes power and stores it in its own battery."},
+  {"id":"cargo","name":"Cargo","cat":"cargo","slot":"inner","grows":true,"price":150,"use":0,"out":{"cargo":500},"needs":{"3":{"titanium":200,"scrap":10},"4":{"titanium":400,"core":10}},"note":"More space for what you collect."},
+  {"id":"repair","name":"Repair Bot","cat":"boost","slot":"inner","price":300,"use":0,"out":{"repair":100},"needs":{"3":{"boards":10},"4":{"boards":20,"relic":5}},"note":"Faster HP repair outside combat."},
+  {"id":"pickup","name":"Pickup Booster","cat":"boost","slot":"inner","price":250,"use":0,"out":{"pickup":50},"needs":{"3":{"copper":200},"4":{"copper":400,"voidglass":100}},"note":"Faster cargo pickup."},
+  {"id":"laser","name":"Pulse Laser","cat":"laser","slot":"outer","price":300,"use":2,"out":{"dps":20},"needs":{"3":{"lens":10},"4":{"lens":20,"pyrax":100}},"note":"The standard gun."},
+  {"id":"heavy","name":"Heavy Laser","cat":"laser","slot":"outer","price":1200,"use":4,"out":{"dps":36},"needs":{"3":{"pyrax":100},"4":{"pyrax":200,"voidglass":100}},"note":"Hits harder, needs more power."},
+  {"id":"thruster","name":"Thruster","cat":"engine","slot":"engine","price":300,"use":2,"out":{"thrust":240},"needs":{"3":{"titanium":100},"4":{"titanium":200,"voidglass":100}},"note":"Adds speed: thrust ÷ ship mass."}
+]

@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Combat.Sim",
+    "rootNamespace": "GD.Features.Combat.Sim",
+    "references": ["GD.Core.Sim", "GD.Data"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

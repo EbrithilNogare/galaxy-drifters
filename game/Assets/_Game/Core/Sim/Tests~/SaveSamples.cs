@@ -1,15 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using GD.Core.Sim;
 using GD.Data;
 using NUnit.Framework;
 
 namespace GD.Core.Sim.Tests
 {
-    /// <summary>What the save tests share: the repository folders, the ship grids (data/ships.json) and module kinds (design/gdd-data.js,
-    /// until modules move to data/), and a save with something in every field.</summary>
+    /// <summary>What the save tests share: the repository folders, the ship grids, module kinds and resources (data/), and a save with something in every field.</summary>
     static class SaveSamples
     {
         public static string Root([CallerFilePath] string here = "")
@@ -18,15 +16,6 @@ namespace GD.Core.Sim.Tests
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
             Assert.That(dir, Is.Not.Null, "repository root (global.json) not found");
             return dir.FullName;
-        }
-
-        /// <summary>The lines of one list of design/gdd-data.js, between "  name: [" and "  ]," (lists are indented two spaces).</summary>
-        static string Block(string name)
-        {
-            var text = File.ReadAllText(Path.Combine(Root(), "design", "gdd-data.js"));
-            int start = text.IndexOf("\n  " + name + ": [", System.StringComparison.Ordinal);
-            Assert.That(start, Is.GreaterThan(0), name + " not found in design/gdd-data.js");
-            return text.Substring(start, text.IndexOf("\n  ],", start, System.StringComparison.Ordinal) - start);
         }
 
         /// <summary>The ship grids of data/ships.json, read by the game's own topic.</summary>
@@ -39,24 +28,29 @@ namespace GD.Core.Sim.Tests
             return ships;
         }
 
-        /// <summary>The module ids with their slot, in the order of design/gdd-data.js.</summary>
+        static IReadOnlyList<T> Topic<T>(Topic<T> topic) where T : IEntry
+        {
+            var files = new Dictionary<string, string> { [topic.Name] = File.ReadAllText(Path.Combine(Root(), "data", topic.Name + ".json")) };
+            return DataSet.Load(files, new Topic[] { topic }).Get(topic);
+        }
+
+        /// <summary>The module ids with their slot, in the order of data/modules.json.</summary>
         public static List<(string Id, string Slot)> Modules()
         {
             var modules = new List<(string, string)>();
-            foreach (Match m in Regex.Matches(Block("modules"), @"\{ id: ""(\w+)"".*?slot: ""(\w+)"""))
-                modules.Add((m.Groups[1].Value, m.Groups[2].Value));
+            foreach (var m in Topic(ModuleKind.Topic())) modules.Add((m.Id, m.Slot));
             return modules;
         }
 
-        /// <summary>The modules that grow from M2 up (design/gdd-data.js → modules[].grows): only at M1 are they one cell.</summary>
+        /// <summary>The modules that grow from M2 up (data/modules.json → grows): only at M1 are they one cell.</summary>
         public static List<string> Growing()
         {
             var growing = new List<string>();
-            foreach (Match m in Regex.Matches(Block("modules"), @"\{ id: ""(\w+)"".*?grows: true")) growing.Add(m.Groups[1].Value);
+            foreach (var m in Topic(ModuleKind.Topic())) if (m.Grows) growing.Add(m.Id);
             return growing;
         }
 
-        public static int Resources() => Regex.Matches(Block("resources"), @"\{ id: ""(\w+)"", name").Count;
+        public static int Resources() => Topic(Resource.Topic()).Count;
 
         public static SaveRules Rules()
         {

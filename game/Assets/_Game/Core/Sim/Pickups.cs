@@ -1,0 +1,187 @@
+using System;
+using GD.Data;
+
+namespace GD.Core.Sim
+{
+    /// <summary>Something the player picks up by clicking it (an ore rock, a wreck; docs/design/02-resources.md → How to collect), Core's component so that
+    /// the walking-up and the queue are written once. <see cref="Radius"/> is how big it is (cells): for a click, and the ship's middle must come within it plus <see cref="PickupTuning.Reach"/>. The feature that owns the thing reacts to <see cref="Pickups.Reached"/> and sets <see cref="Taken"/> (the tick it was taken):
+    /// its View shows the break-up by it, and Core removes the entity <see cref="PickupTuning.BreakTicks"/> later.</summary>
+    public struct Pickup
+    {
+        public float Radius;
+        public int Taken;
+
+        internal static ulong Hash(ulong h, in Pickup p) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(p.Radius)), (ulong)(uint)p.Taken);
+
+        internal static void State(in Pickup p, Json e)
+        {
+            if (p.Taken != 0) e.Add("taken", Json.Of(p.Taken));
+        }
+    }
+
+    /// <summary>How picking up works, data/pickup.json (one entry, "default").</summary>
+    public sealed class PickupTuning : IEntry
+    {
+        public const string Default = "default";
+
+        public string Id { get; }
+        /// <summary>The ship's middle must come this close (Full HD pixels) to the thing's edge.</summary>
+        public float Reach { get; }
+        /// <summary>The break-up takes this long (seconds); then the thing is gone.</summary>
+        public float BreakSeconds { get; }
+        /// <summary>How many clicks wait in the queue.</summary>
+        public int Queue { get; }
+
+        public PickupTuning(Fields f)
+        {
+            Id = f.String("id"); Reach = f.Float("reach"); BreakSeconds = f.Float("breakSeconds"); Queue = f.Int("queue");
+            if (!(Reach >= 0 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 0 to 2000 px");
+            if (!(BreakSeconds >= 0.1f && BreakSeconds <= 10)) throw f.Bad("breakSeconds", $"is {BreakSeconds}, must be 0.1 to 10");
+            if (Queue < 1 || Queue > 32) throw f.Bad("queue", $"is {Queue}, must be 1 to 32");
+        }
+
+        public int BreakTicks => (int)(BreakSeconds * Simulation.TickRate);
+
+        public static Topic<PickupTuning> Topic() => new Topic<PickupTuning>("pickup", f => new PickupTuning(f));
+
+        public static PickupTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
+            throw new DataException(new[] { $"pickup.json: no entry \"{Default}\"" });
+        }
+    }
+
+    /// <summary>The names of the pickup commands and event.</summary>
+    public static class Pickups
+    {
+        /// <summary>Click on a <see cref="Pickup"/>: <see cref="Command.Entity"/> is the thing; the ship flies there if far and takes it (several clicks queue).</summary>
+        public const string Take = "pickup.take";
+        /// <summary>Empties the queue (a feature sends it when the ship is lost). A move command of the player's does the same.</summary>
+        public const string Cancel = "pickup.cancel";
+        /// <summary>Emitted when the ship is close enough: entity = the ship, other = the thing, point = where it lies.</summary>
+        public const string Reached = "pickup.reached";
+    }
+
+    /// <summary>The player's queue of things to pick up (one per <see cref="Ship"/>), kept in the world.</summary>
+    public struct Errand
+    {
+        public int[] Queue;
+        public int Count;
+        /// <summary>True while the queue has sent the ship to <see cref="Head"/>; its own move commands are marked <see cref="Command.Internal"/>, so they are told from the player's.</summary>
+        public bool Active;
+        public int Head;
+
+        internal static ulong Hash(ulong h, in Errand e)
+        {
+            h = SimHash.Mix(SimHash.Mix(h, (ulong)(uint)e.Count), ((ulong)(uint)e.Head << 1) | (e.Active ? 1UL : 0UL));
+            for (int i = 0; i < e.Count; i++) h = SimHash.Mix(h, (ulong)(uint)e.Queue[i]);
+            return h;
+        }
+
+        internal static void State(in Errand e, Json j)
+        {
+            if (e.Count == 0) return;
+            var q = Json.Arr();
+            for (int i = 0; i < e.Count; i++) q.Add(Json.Of(e.Queue[i]));
+            j.Add("queue", q);
+        }
+    }
+
+    /// <summary>Walks the ship up to what it was told to pick up. Runs first in a tick, before the features that react to <see cref="Pickups.Reached"/>.
+    /// It sends the ship Core's own <see cref="Commands.MoveTo"/> (queued for the next tick, like a click), so Flight needs no knowledge of it;
+    /// a move command that is not its own (the player steers) empties the queue.</summary>
+    public sealed class Errands : ISystem, IHasStores
+    {
+        readonly int queueMax, breakTicks;
+        readonly float reach;
+        Store<Errand> errands;
+
+        public Errands(DataSet data)
+        {
+            var t = PickupTuning.Of(data);
+            queueMax = t.Queue; breakTicks = t.BreakTicks; reach = t.Reach / Ships.PixelsPerCell;
+        }
+
+        public void AddStores(World world)
+        {
+            if (errands != null) throw new InvalidOperationException("this Errands already belongs to a Simulation: make one per Simulation");
+            errands = world.AddStore<Errand>(Errand.Hash, Errand.State);
+        }
+
+        /// <summary>How close (cells) the ship's middle must come to a thing of that radius.</summary>
+        public float Range(float radius) => radius + reach;
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (world.Ships.Has(id) && !errands.Has(id)) errands.Set(id, new Errand { Queue = new int[queueMax] });
+                if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken != 0 && sim.Tick - world.Pickups.Get(id).Taken >= breakTicks) world.Destroy(id);
+            }
+            foreach (var c in sim.Commands)
+                for (int id = 1; id < world.NextId; id++)
+                {
+                    if (!errands.Has(id)) continue;
+                    ref var e = ref errands.Get(id);
+                    if (c.Type == Pickups.Take && world.Alive(c.Entity) && world.Pickups.Has(c.Entity)) Add(ref e, c.Entity);
+                    else if (c.Type == Pickups.Cancel) Clear(ref e);
+                    else if (c.Type == Commands.MoveTo && c.Entity == id && !c.Internal) Clear(ref e);
+                }
+            for (int id = 1; id < world.NextId; id++)
+                if (errands.Has(id) && world.Bodies.Has(id)) Work(sim, id, ref errands.Get(id));
+        }
+
+        void Add(ref Errand e, int thing)
+        {
+            for (int i = 0; i < e.Count; i++) if (e.Queue[i] == thing) return;
+            if (e.Count < queueMax) e.Queue[e.Count++] = thing;
+        }
+
+        static void Clear(ref Errand e)
+        {
+            e.Count = 0;
+            e.Active = false;
+            e.Head = 0;
+        }
+
+        static void Pop(ref Errand e)
+        {
+            for (int i = 1; i < e.Count; i++) e.Queue[i - 1] = e.Queue[i];
+            e.Count--;
+        }
+
+        void Work(Simulation sim, int ship, ref Errand e)
+        {
+            var world = sim.World;
+            while (e.Count > 0 && (!world.Alive(e.Queue[0]) || !world.Pickups.Has(e.Queue[0]) || world.Pickups.Get(e.Queue[0]).Taken != 0 || !world.Bodies.Has(e.Queue[0]))) Pop(ref e);
+            var here = world.Bodies.Get(ship).Pos;
+            if (e.Count == 0)
+            {
+                if (e.Active) Send(sim, ship, here);   // the queue is done: stop where the ship is
+                e.Active = false;
+                return;
+            }
+            var thing = e.Queue[0];
+            var at = world.Bodies.Get(thing).Pos;
+            if ((at - here).Length <= Range(world.Pickups.Get(thing).Radius))
+            {
+                sim.Emit(new Event(Pickups.Reached, ship, thing, at));
+                Pop(ref e);
+                if (e.Count == 0) { Send(sim, ship, here); e.Active = false; }
+                return;
+            }
+            if (!e.Active || e.Head != thing)
+            {
+                Send(sim, ship, at);
+                e.Active = true;
+                e.Head = thing;
+            }
+        }
+
+        static void Send(Simulation sim, int ship, Vec2 point)
+        {
+            sim.Send(new Command(Commands.MoveTo, ship, point));
+        }
+    }
+}

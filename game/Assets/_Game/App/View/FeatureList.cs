@@ -9,6 +9,8 @@ namespace GD.App.View
         {
             GD.Features.Flight.View.FlightView.Start(view);
             GD.Features.Sol.View.SolView.Start(view);
+            GD.Features.Mining.View.MiningView.Start(view);
+            GD.Features.Combat.View.CombatView.Start(view);
         }
     }
 }

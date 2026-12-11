@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "loss",
+  "note": "Mining and Combat meet at the ship's loss. The Nano takes the first rock (105 iron into the cargo, tick 185), flies to the Max Fighter (entity 5) and shoots it; the Max Fighter shoots back and the Nano is lost at tick 858: the cargo goes with the ship, Sol wakes the Nano at the station (0, 0), standing still. A click on the second rock at tick 857 reaches the Sim in tick 858, the tick of the loss: the walk-up it starts there must not fly the woken ship off again (it stays at 0, 0).",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    { "at": 1, "command": { "type": "pickup.take", "entity": 6 } },
+    { "at": 200, "expect": { "path": "entities[id=1].cargoUsed", "value": 105 } },
+    { "at": 200, "command": { "type": "move.to", "entity": 1, "point": [42, 31] } },
+    { "at": 601, "command": { "type": "combat.focus", "entity": 5 } },
+    { "at": 605, "command": { "type": "combat.fire", "entity": 5 } },
+    { "at": 800, "snapshot": "fight" },
+    { "at": 800, "expect": { "path": "entities[id=1].cargoUsed", "value": 105 } },
+    { "at": 857, "command": { "type": "pickup.take", "entity": 7 } },
+    { "at": 858, "expect": { "event": "ship.lost", "entity": 1, "count": 1 } },
+    { "at": 900, "snapshot": "woken" },
+    { "at": 900, "expect": { "path": "entities[id=1].cargoUsed", "value": 0 } },
+    { "at": 900, "expect": { "path": "entities[id=1].ship", "value": "nano" } },
+    { "at": 900, "expect": { "path": "entities[id=1].hp", "value": 100 } },
+    { "at": 900, "expect": { "path": "entities[id=1].pos[0]", "value": 0, "tolerance": 0.01 } },
+    { "at": 900, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.01 } },
+    { "at": 900, "expect": { "path": "entities[id=1].vel[0]", "value": 0, "tolerance": 0.01 } },
+    { "at": 900, "expect": { "path": "entities[id=1].dest", "value": null } },
+    { "at": 900, "expect": { "path": "entities[id=5].angry", "value": false } }
+  ]
+}

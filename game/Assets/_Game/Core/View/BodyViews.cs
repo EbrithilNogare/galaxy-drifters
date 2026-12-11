@@ -34,7 +34,10 @@ namespace GD.Core.View
         /// <summary>The object drawn for the entity, or null (features turn it, the camera follows it).</summary>
         public Transform Of(int entity) => views.TryGetValue(entity, out var view) && view ? view : null;
 
-        void LateUpdate() => Place(driver.Alpha);
+        void LateUpdate() => Draw();
+
+        /// <summary>One frame of placing (the editmode tests and the editor's pictures call it: Unity runs no LateUpdate there).</summary>
+        public void Draw() => Place(driver.Alpha);
 
         void Place(float alpha)
         {

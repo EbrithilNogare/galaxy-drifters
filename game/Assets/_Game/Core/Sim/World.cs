@@ -43,9 +43,13 @@ namespace GD.Core.Sim
         public int NextId { get; private set; } = 1;
         public Store<Body> Bodies { get; }
         public Store<Ship> Ships { get; }
+        public Store<Npc> Npcs { get; }
+        public Store<Pickup> Pickups { get; }
 
         public World()
         {
+            Npcs = AddStore<Npc>(Npc.Hash, Npc.State);
+            Pickups = AddStore<Pickup>(Pickup.Hash, Pickup.State);
             Bodies = AddStore((ulong h, in Body b) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(b.Pos)), SimHash.Mix(SimHash.Bits(b.Prev), SimHash.Bits(b.Vel))),
                 (in Body b, Json e) => e.Add("pos", SimHash.ToJson(b.Pos)).Add("vel", SimHash.ToJson(b.Vel)));
             Ships = AddStore((ulong h, in Ship s) => SimHash.Text(h, s.Class), (in Ship s, Json e) => e.Add("ship", Json.Of(s.Class ?? "")));
