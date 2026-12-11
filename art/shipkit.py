@@ -822,6 +822,25 @@ def strip_undersides(me):
     bm.to_mesh(me); bm.free(); me.update()
     return me
 
+_PLATES = {}
+def lab_plates(S):
+    """name -> (x, y, z) in units of every machine's plate point in the room at scale 1: its origin's x, y and its highest point."""
+    if not _PLATES:
+        for name in LAB_NAMES:
+            tmp = B(); lab_machine(name, tmp, S)
+            x, y = LAB_AT[name]
+            _PLATES[name] = (S.u(x), S.u(y), max(v[2] for v in tmp.v))
+    return _PLATES
+
+def lab_anchors(b, S, lab_y, z, sc):
+    """The lab's anchors on a ship's floor: `lab` (its scale is the lab's scale), a plate_<machine> at the top centre of each of the nine machines
+    (the Lab screen puts its plates there; the same names and places as in Models/Lab/lab.glb, moved and scaled to this ship), `light_lab`."""
+    b.anchor('lab', (0, lab_y, z), scale=sc)
+    for name, (x, y, h) in lab_plates(S).items():
+        b.anchor('plate_' + name, (x * sc, lab_y + y * sc, z + h * sc))
+    for x in (-S.lab[0] * sc / 4, S.lab[0] * sc / 4):
+        b.anchor('light_lab', (x, lab_y, z + S.u(3.5)))
+
 def lab_room(b, S):
     """The lab as one mesh (the ship's `lab` part): the floor and every machine at its place; the standalone model is art/lab.py."""
     lab_materials()
@@ -897,9 +916,7 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
             low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
         low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
         K.P.door(0, lab_y - D / 2 - t / 2, 0, w=door)
-        b.anchor('lab', (0, lab_y, z), scale=sc)
         b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))   # the shared lab model, placed like the game does
-        for x in (-W / 4, W / 4):
-            b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+        lab_anchors(b, S, lab_y, z, sc)
     K.lab_walls = lab_walls
     return K
