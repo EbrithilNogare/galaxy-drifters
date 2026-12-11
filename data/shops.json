@@ -1,3 +1,4 @@
 [
-  { "id": "earth", "station": "Earth Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "laser", "repair"] }
+  { "id": "earth",  "station": "Earth Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "laser", "repair"] },
+  { "id": "earth3", "station": "Earth Station", "mark": 3, "modules": ["cargo", "shield", "laser", "thruster"] }
 ]

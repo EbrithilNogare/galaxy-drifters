@@ -1,4 +1,6 @@
 using System;
+using GD.Core.Sim;
+using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -42,6 +44,7 @@ namespace GD.Features.Hud.View
         };
 
         readonly UiButton[] buttons = new UiButton[Entries.Length];
+        readonly GameObject[] dots = new GameObject[Entries.Length];
         UiRoot root;
         GameObject caption;
         bool atStation;
@@ -68,9 +71,32 @@ namespace GD.Features.Hud.View
                 var pointed = b.gameObject.AddComponent<PointedAt>();
                 pointed.Index = i; pointed.Enter = self.Show; pointed.Exit = self.Hide;
                 self.buttons[i] = b;
+                self.dots[i] = Dot(b.transform, bw, root.Big);
             }
             return self;
         }
+
+        /// <summary>The small dot of a button (docs/design/07-ui-controls.md → GUI): an orange hexagon with a dark rim in the top right corner of the button; off until a badge says so.</summary>
+        static GameObject Dot(Transform button, int bw, bool big)
+        {
+            int w = big ? 20 : 12, h = big ? 18 : 10;
+            var rim = Kit.Hex(button, bw - w - (big ? 8 : 4) - 2, big ? 6 : 2, w + 4, h + 4, Palette.Outline);
+            Kit.Hex(rim.transform, 2, 2, w, h, Palette.Chosen);
+            rim.gameObject.SetActive(false);
+            return rim.gameObject;
+        }
+
+        /// <summary>Lights the dot of every shown button whose screen's badge (<see cref="HudSlots.Badge"/>) says true.</summary>
+        public void Badges(HudSlots slots, Simulation sim, int player)
+        {
+            for (var i = 0; i < Entries.Length; i++)
+            {
+                var on = buttons[i].gameObject.activeSelf && slots.HasBadge(Entries[i].Id, sim, player);
+                if (dots[i].activeSelf != on) dots[i].SetActive(on);
+            }
+        }
+
+        public bool DotShown(int i) => dots[i].activeSelf;
 
         /// <summary>Hides Trade and Garage unless over the station, and tells the row how many places are used.</summary>
         public void Refresh(bool station)

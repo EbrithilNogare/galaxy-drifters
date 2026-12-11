@@ -90,6 +90,100 @@ namespace GD.Features.Trade.Tests
             Assert.That(Purse(sim, player).Coins, Is.EqualTo(350), "it is gone: no second payment");
         }
 
+        [Test]
+        public void AFuelCellCostsTheCellPriceAndNeedsRoomInTheCellStore()
+        {
+            var sim = Game(out var player);
+            Dock(sim, player, true);
+            Assert.That(sim.World.Find<Cells>().Get(player), Is.EqualTo(new Cells { Count = 0, Max = 4, Queued = 0 }), "the lab's store: 4 at the start");
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That((Purse(sim, player).Coins, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((450, 1)));
+            for (var i = 0; i < 3; i++) Do(sim, TradeFeature.Cell, player);
+            Assert.That((Purse(sim, player).Coins, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((300, 4)));
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That((Purse(sim, player).Coins, Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((300, "The cell store is full.", 4)), "full: nothing is bought");
+            Dock(sim, player, false);
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That(Purse(sim, player).Message, Is.EqualTo("Only at a station."));
+        }
+
+        [Test]
+        public void AFuelCellNeedsTheCoinsAndAJobInTheQueueTakesItsPlaceInTheStore()
+        {
+            var sim = Game(out var player);
+            Dock(sim, player, true);
+            Purse(sim, player).Coins = 49;
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That((Purse(sim, player).Coins, Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((49, "Not enough coins.", 0)));
+            Purse(sim, player).Coins = 500;
+            sim.Send(new Command(GD.Features.Lab.Sim.LabFeature.AwayOf(36000), player));
+            sim.Step(2);
+            for (var i = 0; i < 4; i++) sim.Send(new Command(GD.Features.Lab.Sim.LabFeature.CraftOf("cell"), player));
+            sim.Step(2);
+            Assert.That(sim.World.Find<Cells>().Get(player).Queued, Is.EqualTo(3), "the queue has 3 slots");
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That(sim.World.Find<Cells>().Get(player).Count, Is.EqualTo(1), "1 in the store and 3 in the queue make 4: it is full");
+            Do(sim, TradeFeature.Cell, player);
+            Assert.That((Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo(("The cell store is full.", 1)), "the jobs in the queue take the place of the cells they will make");
+        }
+
+        [Test]
+        public void WithoutTheLabNoFuelCellIsSold()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = new Simulation(1, new TradeSystem(data));
+            var station = sim.World.Create();
+            sim.World.Bodies.Set(station, Body.At(Vec2.Zero));
+            sim.World.Docks.Set(station, new Dock { Radius = 10, Name = "Earth Station" });
+            var ship = sim.World.Create();
+            sim.World.Ships.Set(ship, new Ship { Class = "nano" });
+            sim.World.Bodies.Set(ship, Body.At(Vec2.Zero));
+            sim.Step();
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Coins, Purse(sim, ship).Message), Is.EqualTo((500, "You have no store for fuel cells.")));
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That(Purse(sim, ship).Message, Is.EqualTo("Needs level 18."), "level 1 without Levels");
+        }
+
+        static void Level(Simulation sim, int player, int xp) { sim.Send(new Command("levels.grant", player, new Vec2(xp, 0))); sim.Step(2); }
+
+        [Test]
+        public void AnM3ModuleNeedsTheLevelTwoModulePartsAndTheCoins()
+        {
+            var sim = Game(out var player);
+            Dock(sim, player, true);
+            Purse(sim, player).Coins = 100000;
+            sim.World.Find<ModuleParts>().Get(player).Count = 5;
+            sim.Step(2);
+            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
+            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count), Is.EqualTo(("Needs level 18.", 5)), "the level comes first: nothing is taken");
+            Level(sim, player, 9000);
+            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(18));
+            var before = Purse(sim, player).Coins;
+            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
+            Assert.That(Purse(sim, player).Message, Is.Null);
+            Assert.That(sim.World.Find<ModuleParts>().Get(player).Count, Is.EqualTo(3), "2 module parts taken");
+            Assert.That(before - Purse(sim, player).Coins, Is.GreaterThan(0));
+            Assert.That(Locker.Of(sim.World, player).Items.Count("cargo", 3), Is.EqualTo(1));
+            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
+            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
+            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count, Locker.Of(sim.World, player).Items.Count("cargo", 3)), Is.EqualTo(("Not enough module parts.", 1, 2)));
+            Do(sim, TradeFeature.BuyOf("repair", 3), player);
+            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "the M3 list has no Repair Bot");
+        }
+
+        [Test]
+        public void AnM3ModuleNeedsCoinsToo()
+        {
+            var sim = Game(out var player);
+            Dock(sim, player, true);
+            Level(sim, player, 9000);
+            sim.World.Find<ModuleParts>().Get(player).Count = 5;
+            sim.Step(2);
+            Do(sim, TradeFeature.BuyOf("shield", 3), player);
+            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count), Is.EqualTo(("Not enough coins.", 5)), "nothing is taken when the coins are short");
+        }
+
         /// <summary>Stands in for a feature that spends coins before Trade runs in the tick (the lab): pays <see cref="Pay"/> from Core's <see cref="Wallet"/>.</summary>
         sealed class Spender : ISystem
         {

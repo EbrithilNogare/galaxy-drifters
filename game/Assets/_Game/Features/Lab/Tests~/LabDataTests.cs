@@ -9,7 +9,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Lab.Tests
 {
-    /// <summary>The five data files of the lab are read strictly: a misspelt field, a number out of range, an id that points nowhere, or files that do not fit each other are an error that says where.</summary>
+    /// <summary>The data files of the lab are read strictly: a misspelt field, a number out of range, an id that points nowhere, or files that do not fit each other are an error that says where.</summary>
     public class LabDataTests
     {
         static List<string> Problems(string file, string from, string to)
@@ -21,15 +21,18 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
-        public void TheFiveFilesLoadAndAreInTheGamesTopics()
+        public void TheFilesLoadAndAreInTheGamesTopics()
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
-            Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning" }));
+            Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning", "labview" }));
             var plan = new LabPlan(AppSimTests.RepoData());
             Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.MaxLevel, plan.MaxSlots), Is.EqualTo((4, 2, 11, 5, 7)));
             Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
         }
 
+        [TestCase("labview", "\"tilt\": 40", "\"tilt\": 75", "must be 0 to 60 degrees")]
+        [TestCase("labview", "\"zoomSeconds\": 0.6", "\"zoomSeconds\": -1", "must be 0 to 5")]
+        [TestCase("labview", "[2.2, 1.24, 0.6]", "[2.2]", "must be three numbers")]
         [TestCase("labgases", "\"opens\"", "\"opnes\"", "opens is missing")]
         [TestCase("labgases", "\"opens\": 1,", "\"opens\": 1, \"extra\": 5,", "unknown field")]
         [TestCase("labgases", "\"rate\": [60,", "\"rate\": [0,", "must be 1 to 100000")]

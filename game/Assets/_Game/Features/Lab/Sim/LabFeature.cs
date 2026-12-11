@@ -36,7 +36,7 @@ namespace GD.Features.Lab.Sim
         public static string DropOf(string resource) => Drop + ":" + resource;
         public static string AwayOf(long seconds) => Away + ":" + seconds.ToString(CultureInfo.InvariantCulture);
 
-        public static Topic[] Topics() => new Topic[] { Gas.Topic(), Machine.Topic(), Recipe.Topic(), Research.Topic(), LabTuning.Topic() };
+        public static Topic[] Topics() => new Topic[] { Gas.Topic(), Machine.Topic(), Recipe.Topic(), Research.Topic(), LabTuning.Topic(), LabLook.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new LabSystem(data) };
 
