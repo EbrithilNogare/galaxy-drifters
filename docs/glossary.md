@@ -11,7 +11,10 @@ Words used across the project.
 - **Star system** — one hexagon of a galaxy's map; flying out through a side jumps to the neighbour on that side.
 - **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun).
 - **Station** — at a planet, named after it, built by whoever owns the system (human ones are round and white). Has a safe zone; the last one you docked at is the respawn point. At most one per star system.
-- **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches.
+- **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches (`docs/design/10-lab.md`).
+- **Gas** — hydrogen, helium, neon, xenon: what the lab's collectors gather; spent on crafts and upgrades, never sold.
+- **Fuel cell** — what a jump costs; lives in the lab's cell store, crafted from gas or bought at a station.
+- **Module parts** — crafted by the lab; M3 modules need 2, M4 need 5.
 - **Fuel cell** — one edge jump to the next star system.
 - **Sunlighters** — the oldest civilization. Never met; known only by what they left.
 - **Wreck** — what a destroyed ship leaves: click it to loot its salvage (it breaks up and fades), like picking up an ore rock.

@@ -1,0 +1,4 @@
+[
+  { "id": "cell",  "name": "Fuel cell",    "minutes": 2,  "level": 1, "cost": { "hydrogen": 40, "helium": 10 } },
+  { "id": "parts", "name": "Module parts", "minutes": 20, "level": 8, "cost": { "helium": 20, "neon": 10 } }
+]

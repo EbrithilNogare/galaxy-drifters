@@ -108,6 +108,267 @@ window.GDD_DATA = {
    "phoneTapMin": 56
   }
  ],
+ "labgases": [
+  {
+   "id": "hydrogen",
+   "name": "Hydrogen",
+   "color": "#c8d0dc",
+   "opens": 1,
+   "rate": [
+    60,
+    90,
+    130,
+    180,
+    240
+   ],
+   "tank": [
+    500,
+    800,
+    1200,
+    1800,
+    2500
+   ]
+  },
+  {
+   "id": "helium",
+   "name": "Helium",
+   "color": "#ffd24a",
+   "opens": 1,
+   "rate": [
+    30,
+    45,
+    65,
+    90,
+    120
+   ],
+   "tank": [
+    300,
+    500,
+    800,
+    1200,
+    1800
+   ]
+  },
+  {
+   "id": "neon",
+   "name": "Neon",
+   "color": "#ff9f3a",
+   "opens": 8,
+   "rate": [
+    10,
+    16,
+    24,
+    34,
+    46
+   ],
+   "tank": [
+    150,
+    250,
+    400,
+    600,
+    900
+   ]
+  },
+  {
+   "id": "xenon",
+   "name": "Xenon",
+   "color": "#c58cff",
+   "opens": 15,
+   "rate": [
+    4,
+    6,
+    9,
+    13,
+    18
+   ],
+   "tank": [
+    60,
+    100,
+    160,
+    240,
+    360
+   ]
+  }
+ ],
+ "labmachines": [
+  {
+   "id": "crafter",
+   "name": "Crafter",
+   "does": "Each level crafts in 0.85 times the time",
+   "timeFactor": 0.85
+  },
+  {
+   "id": "desk",
+   "name": "Research desk",
+   "does": "Each level researches in 0.8 times the time",
+   "timeFactor": 0.8
+  },
+  {
+   "id": "rack",
+   "name": "Queue rack",
+   "does": "+1 queue slot per level",
+   "queuePerLevel": 1
+  },
+  {
+   "id": "store",
+   "name": "Cell store",
+   "does": "Holds your fuel cells",
+   "holds": [
+    4,
+    10,
+    25,
+    50,
+    100
+   ]
+  }
+ ],
+ "labrecipes": [
+  {
+   "id": "cell",
+   "name": "Fuel cell",
+   "minutes": 2,
+   "level": 1,
+   "cost": {
+    "hydrogen": 40,
+    "helium": 10
+   }
+  },
+  {
+   "id": "parts",
+   "name": "Module parts",
+   "minutes": 20,
+   "level": 8,
+   "cost": {
+    "helium": 20,
+    "neon": 10
+   }
+  }
+ ],
+ "labresearch": [
+  {
+   "id": "faster1",
+   "name": "Faster collecting I",
+   "from": "lab",
+   "minutes": 120,
+   "level": 1,
+   "gather": 15
+  },
+  {
+   "id": "faster2",
+   "name": "Faster collecting II",
+   "from": "lab",
+   "minutes": 480,
+   "level": 8,
+   "gather": 15,
+   "after": "faster1"
+  },
+  {
+   "id": "faster3",
+   "name": "Faster collecting III",
+   "from": "lab",
+   "minutes": 1440,
+   "level": 15,
+   "gather": 20,
+   "after": "faster2"
+  },
+  {
+   "id": "krett",
+   "name": "Krett language",
+   "from": "book",
+   "minutes": 240,
+   "level": 1
+  },
+  {
+   "id": "wenna",
+   "name": "Wenna language",
+   "from": "book",
+   "minutes": 240,
+   "level": 1
+  },
+  {
+   "id": "oolm",
+   "name": "Oolm language",
+   "from": "book",
+   "minutes": 480,
+   "level": 1
+  },
+  {
+   "id": "tesk",
+   "name": "Tesk language",
+   "from": "book",
+   "minutes": 480,
+   "level": 1
+  },
+  {
+   "id": "teeth",
+   "name": "Krett Teeth",
+   "from": "drop",
+   "minutes": 45,
+   "level": 1
+  },
+  {
+   "id": "silk",
+   "name": "Wenna Silk",
+   "from": "drop",
+   "minutes": 45,
+   "level": 1
+  },
+  {
+   "id": "gel",
+   "name": "Oolm Gel",
+   "from": "drop",
+   "minutes": 60,
+   "level": 1
+  },
+  {
+   "id": "glyphs",
+   "name": "Tesk Glyphs",
+   "from": "drop",
+   "minutes": 60,
+   "level": 1
+  }
+ ],
+ "labtuning": [
+  {
+   "id": "default",
+   "queue": 3,
+   "offlineHours": 8,
+   "maxLevel": 5,
+   "partsMax": 99,
+   "upgrade": {
+    "coins": [
+     5000,
+     15000,
+     40000,
+     100000
+    ],
+    "gas": [
+     100,
+     250,
+     600,
+     1500
+    ],
+    "minutes": [
+     10,
+     30,
+     120,
+     360
+    ],
+    "level": [
+     1,
+     5,
+     10,
+     20
+    ]
+   },
+   "places": {
+    "haven": 1,
+    "frontier": 1.2,
+    "badlands": 1.5,
+    "void": 2
+   }
+  }
+ ],
  "layers": [
   {
    "id": "play",
