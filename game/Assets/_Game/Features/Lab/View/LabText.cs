@@ -27,40 +27,25 @@ namespace GD.Features.Lab.View
             return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.GatherPercent) + 5000) / 10000);
         }
 
-        /// <summary>The ticks left of a collector's tank to fill (0 when full or closed), for the plate's "full in" line.</summary>
-        public static long FullIn(LabRoom room, int gas)
-        {
-            var gain = room.Gain(gas);
-            if (gain <= 0) return 0;
-            var missing = room.Capacity(gas) - room.Gas[gas];
-            return missing <= 0 ? 0 : (missing + gain - 1) / gain;
-        }
-
-        /// <summary>The cost of the next level of a part as words: "120 HELIUM  15000 COINS".</summary>
+        /// <summary>The cost of the next level of a part as words: "120 HELIUM and 15000 COINS".</summary>
         public static string Cost(LabRoom room, int part)
         {
             var p = room.Plan;
             var step = room.Level[part] - 1;   // the step to level n is entry n - 2: the part is at level n - 1
-            return N(p.UpGas[step]) + " " + p.GasName[p.UpgradeGas(part)] + "  " + N(p.UpCoins[step]) + " COINS";
+            return N(p.UpGas[step]) + " " + p.GasName[p.UpgradeGas(part)] + " and " + N(p.UpCoins[step]) + " coins";
         }
 
-        /// <summary>What a recipe costs in gas: "40 HYDROGEN 10 HELIUM".</summary>
+        /// <summary>What a recipe costs in gas: "40 HYDROGEN and 10 HELIUM".</summary>
         public static string Cost(LabPlan plan, int recipe)
         {
             var text = "";
             for (var g = 0; g < plan.Gases; g++)
-                if (plan.Cost[recipe][g] > 0) text += (text.Length > 0 ? "  " : "") + N(plan.Cost[recipe][g]) + " " + plan.GasName[g];
+                if (plan.Cost[recipe][g] > 0) text += (text.Length > 0 ? " and " : "") + N(plan.Cost[recipe][g]) + " " + plan.GasName[g];
             return text;
         }
 
         /// <summary>The number as text (the screens use it for counts).</summary>
         public static string Num(long n) => N(n);
-
-        /// <summary>The name of a part with its level: "Crafter 2".</summary>
-        public static string Part(LabRoom room, int part) => room.Plan.PartName(part) + " " + N(room.Level[part]);
-
-        /// <summary>True when the part can be upgraded at all: open and under the top level.</summary>
-        public static bool CanUpgrade(LabRoom room, int part) => room.Level[part] >= 1 && room.Level[part] < room.Plan.MaxLevel;
 
         /// <summary>The name of the recipe in the queue at <paramref name="index"/>.</summary>
         public static string Job(LabRoom room, int index) => room.Plan.RecipeName[room.Queue[index]];

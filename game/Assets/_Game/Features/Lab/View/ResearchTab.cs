@@ -34,17 +34,32 @@ namespace GD.Features.Lab.View
         int TopicCard(LabRoom room, Transform parent, int y, int t)
         {
             var plan = room.Plan;
-            int bw = big ? 110 : 64, height = Mathf.Max(3 * Line + 10, btn + 8);
-            var card = Card(parent, y, height, false);
+            int bw = big ? 110 : 64, width = rw - bw - 20;   // the room left of the Start button
             var from = plan.TopicFrom[t] == LabPlan.FromBook ? "A book from an alien station" : plan.TopicFrom[t] == LabPlan.FromDrop ? "An alien drop" : "Studied in the lab";
-            Txt(card.transform, plan.TopicName[t], 8, 5, Palette.White);
-            Txt(card.transform, from + ", " + LabText.Time(room.StudyTicks(t)), 8, 5 + Line, Palette.Dim);
             var no = Blocked(room, t);
-            var state = Txt(card.transform, no ?? "Ready", 8, 5 + 2 * Line, no == null ? Palette.Good : no == "Done" ? Palette.Good : Palette.Bad);
-            if (room.ResTopic == t) live.Add(r => { if (r.ResTopic == t) { state.Color = Palette.Chosen; state.Text = "Running, " + LabText.Time(r.ResLeft) + " left"; } });
-            if (no == "Done") return height;
+            var running = room.ResTopic == t;
+            var lines = new Lines();
+            lines.Add(plan.TopicName[t], Palette.White);
+            lines.Add(from + ", " + LabText.Time(room.StudyTicks(t)), Palette.Dim);
+            if (!running) lines.Add(no ?? "Ready", no == null || no == "Done" ? Palette.Good : Palette.Bad);   // a running topic has a line of its own that follows the time
+            var done = no == "Done";
+            var height = Mathf.Max(Height(lines, done ? rw - 16 : width) + (running ? Line : 0) + 10, done ? 0 : btn + 8);
+            var card = Card(parent, y, height, false);
+            var after = Draw(card.transform, lines, 8, 5, done ? rw - 16 : width);
+            if (running)
+            {
+                var state = Txt(card.transform, "", 8, after, Palette.Chosen);
+                var last = long.MinValue;
+                live.Add(r =>
+                {
+                    if (r.ResTopic != t || Seconds(r.ResLeft) == last) return;
+                    last = Seconds(r.ResLeft);
+                    state.Text = "Running, " + LabText.Time(r.ResLeft) + " left";
+                });
+            }
+            if (done) return height;
             var start = Kit.Button(card.transform, rw - bw - 6, (height - btn) / 2, bw, btn, "Start", () => Send(LabFeature.StudyOf(plan.TopicId[t])), z);
-            start.Interactable = no == null && room.ResTopic != t;
+            start.Interactable = no == null && !running;
             return height;
         }
     }

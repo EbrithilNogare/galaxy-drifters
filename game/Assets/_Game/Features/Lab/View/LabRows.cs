@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Features.Lab.Sim;
 using GD.UI;
 using UnityEngine;
@@ -6,13 +7,64 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The rows the tabs share: a card that can be pressed, and the upgrade card of a part (a collector, or the crafter, the desk, the rack, the store): the next level, what it brings, what it costs, the level it needs, the time, and Upgrade.</summary>
+    /// <summary>The rows the tabs share: a card that can be pressed, text measured with the font and wrapped, and the upgrade card of a part (a collector, or the crafter, the desk, the rack, the store): the next level, what it brings,
+    /// what it costs, the level it needs, the time, and Upgrade. Every line is measured with <see cref="PixelFont.Width"/> and wrapped to the room left of the button, so on a phone (text size 2) nothing runs under it.</summary>
     public sealed partial class LabScreen
     {
         static void Clickable(Image card, Action press)
         {
             card.raycastTarget = true;
             card.gameObject.AddComponent<LabClick>().Do = press;
+        }
+
+        /// <summary>The words of a text in lines no wider than <paramref name="width"/> art pixels at the screen's text size (a word wider than that has a line of its own).</summary>
+        List<string> Wrap(string text, int width)
+        {
+            var lines = new List<string>();
+            var line = "";
+            foreach (var word in text.Split(' '))
+            {
+                if (word.Length == 0) continue;
+                var next = line.Length == 0 ? word : line + " " + word;
+                if (line.Length > 0 && PixelFont.Width(PixelFont.Normalize(next), z) > width) { lines.Add(line); next = word; }
+                line = next;
+            }
+            if (line.Length > 0) lines.Add(line);
+            return lines;
+        }
+
+        /// <summary>A text shortened with a full stop until it is at most <paramref name="width"/> wide at the screen's text size.</summary>
+        string Short(string text, int width, int size)
+        {
+            while (text.Length > 3 && PixelFont.Width(PixelFont.Normalize(text), size) > width) text = text.Substring(0, text.Length - 2) + ".";
+            return text;
+        }
+
+        /// <summary>The lines of a card's text, each with its colour: gathered first, so the card's height is known before it is drawn.</summary>
+        sealed class Lines
+        {
+            public readonly List<(string text, Color32 colour)> Items = new List<(string, Color32)>();
+            public void Add(string text, Color32 colour) => Items.Add((text, colour));
+        }
+
+        /// <summary>Draws the lines wrapped to <paramref name="width"/> from (x, y); returns the y under the last one.</summary>
+        int Draw(Transform parent, Lines lines, int x, int y, int width)
+        {
+            foreach (var (text, colour) in lines.Items)
+                foreach (var line in Wrap(text, width))
+                {
+                    Txt(parent, line, x, y, colour);
+                    y += Line;
+                }
+            return y;
+        }
+
+        /// <summary>How many art pixels the lines take once wrapped to <paramref name="width"/>.</summary>
+        int Height(Lines lines, int width)
+        {
+            var n = 0;
+            foreach (var (text, _) in lines.Items) n += Wrap(text, width).Count;
+            return n * Line;
         }
 
         /// <summary>The upgrade card of a part at <paramref name="y"/> in <paramref name="parent"/>; returns its height. The Sim refuses what cannot be done (another upgrade runs, not enough gas or coins, the level) and the strip says why.</summary>
@@ -22,25 +74,22 @@ namespace GD.Features.Lab.View
             var level = room.Level[part];
             var id = plan.PartId(part);
             var top = level >= plan.MaxLevel;
-            int lines = top ? 1 : part < plan.Gases ? 4 : 3, bw = big ? 130 : 76;
-            var height = Mathf.Max(lines * Line + 10, btn + 8);
+            int bw = big ? 130 : 76, width = rw - bw - 20;   // the room left of the button
+            var lines = new Lines();
+            lines.Add(plan.PartName(part) + " " + level + (top ? ", the top level" : " to " + (level + 1)), Palette.White);
+            if (!top)
+            {
+                var to = level + 1;
+                var step = to - 2;
+                if (part < plan.Gases) lines.Add("+" + LabText.PerHour(room, part, to) + " an hour, tank " + plan.Tank[part][to - 1], Palette.Dim);
+                lines.Add(LabText.Cost(room, part), Palette.CoinText);
+                lines.Add("Needs level " + plan.UpLevel[step] + ", takes " + LabText.Time(room.UpgradeTicks(to)), PlayerLevel() < plan.UpLevel[step] ? Palette.Bad : Palette.Dim);
+            }
+            var height = Mathf.Max(Height(lines, top ? rw - 16 : width) + 10, top ? 0 : btn + 8);
             var card = Card(parent, y, height, chosen == id);
             Clickable(card, () => Pick(id));
-            Txt(card.transform, plan.PartName(part) + " " + level + (top ? ", the top level" : " to " + (level + 1)), 8, 5, Palette.White);
-            if (top) return height;
-            var to = level + 1;
-            var step = to - 2;
-            var ly = 5 + Line;
-            if (part < plan.Gases)
-            {
-                Txt(card.transform, "+" + LabText.PerHour(room, part, to) + " an hour, tank " + plan.Tank[part][to - 1], 8, ly, Palette.Dim);
-                ly += Line;
-            }
-            Txt(card.transform, LabText.Cost(room, part), 8, ly, Palette.CoinText);
-            ly += Line;
-            var low = PlayerLevel() < plan.UpLevel[step];
-            Txt(card.transform, "Needs level " + plan.UpLevel[step] + "   " + LabText.Time(room.UpgradeTicks(to)), 8, ly, low ? Palette.Bad : Palette.Dim);
-            Kit.Button(card.transform, rw - bw - 6, (height - btn) / 2, bw, btn, "Upgrade", () => Send(LabFeature.UpgradeOf(id)), z);
+            Draw(card.transform, lines, 8, 5, top ? rw - 16 : width);
+            if (!top) Kit.Button(card.transform, rw - bw - 6, (height - btn) / 2, bw, btn, "Upgrade", () => Send(LabFeature.UpgradeOf(id)), z);
             return height;
         }
     }

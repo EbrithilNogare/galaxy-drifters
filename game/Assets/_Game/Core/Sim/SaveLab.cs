@@ -10,6 +10,8 @@ namespace GD.Core.Sim
     /// much a level may be is the lab's to check when it loads a <see cref="LabSave"/> (it drops what it does not know and clamps what is too much). An empty list or text means "a new lab": the reader of a version 2 save makes one.</summary>
     public sealed class LabSave
     {
+        /// <summary>The most jobs a queue may ever hold: the save keeps at most this many, and the lab refuses data whose queue could grow past it (the one home of the number).</summary>
+        public const int MaxJobs = 16;
         /// <summary>The level of every collector and then every machine, in the order of the lab's data (a digit each).</summary>
         public List<int> Collectors = new List<int>(), Machines = new List<int>();
         /// <summary>Whole units of gas in each tank, in the order of the collectors (the part of a unit that was still gathering is not kept).</summary>
@@ -34,14 +36,14 @@ namespace GD.Core.Sim
     /// <summary>The lab part of a save: short strings, strict reader that throws <see cref="FormatException"/> and nothing else (the same rules as <see cref="SaveText"/>).</summary>
     static class SaveLab
     {
-        public const int MaxJobs = 16, MaxTopics = 64, MaxParts = 16, MaxLevel = 9;
+        public const int MaxTopics = 64, MaxParts = 16, MaxLevel = 9;
         /// <summary>The latest time a save may say (year 5138): a unix second count of at most 11 digits.</summary>
         public const long MaxTime = 99_999_999_999L;
 
         public static Json Write(LabSave l) => Json.Obj()
             .Add("lv", Json.Of(Levels(l.Collectors, "collector levels"))).Add("mv", Json.Of(Levels(l.Machines, "machine levels")))
             .Add("gas", Json.Of(SaveText.Cargo(l.Gas))).Add("cells", Num(l.Cells, "cells")).Add("parts", Num(l.Parts, "parts"))
-            .Add("q", Json.Of(Ids(l.Queue, MaxJobs, true, "queue"))).Add("qt", Num(l.CraftLeft, "craft time"))
+            .Add("q", Json.Of(Ids(l.Queue, LabSave.MaxJobs, true, "queue"))).Add("qt", Num(l.CraftLeft, "craft time"))
             .Add("up", Json.Of(Running(l.Upgrade, l.UpgradeTo, l.UpgradeLeft, true))).Add("rs", Json.Of(Running(l.Research, 0, l.ResearchLeft, false)))
             .Add("done", Json.Of(Ids(l.Done, MaxTopics, false, "finished research"))).Add("books", Json.Of(Ids(l.Books, MaxTopics, false, "books")))
             .Add("drops", Json.Of(Ids(l.Drops, MaxTopics, false, "drops")))
@@ -56,7 +58,7 @@ namespace GD.Core.Sim
                 Collectors = ReadLevels(lab.Need("lv").AsString(), "collector levels"), Machines = ReadLevels(lab.Need("mv").AsString(), "machine levels"),
                 Gas = SaveText.ReadCargo(lab.Need("gas").AsString()),
                 Cells = Count(lab.Need("cells").AsInt(), "cells"), Parts = Count(lab.Need("parts").AsInt(), "parts"),
-                Queue = ReadIds(lab.Need("q").AsString(), MaxJobs, true, "queue"), CraftLeft = Count(lab.Need("qt").AsInt(), "craft time"),
+                Queue = ReadIds(lab.Need("q").AsString(), LabSave.MaxJobs, true, "queue"), CraftLeft = Count(lab.Need("qt").AsInt(), "craft time"),
                 Done = ReadIds(lab.Need("done").AsString(), MaxTopics, false, "finished research"), Books = ReadIds(lab.Need("books").AsString(), MaxTopics, false, "books"),
                 Drops = ReadIds(lab.Need("drops").AsString(), MaxTopics, false, "drops"),
             };

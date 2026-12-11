@@ -1,5 +1,6 @@
 using System;
 using GD.Core.Sim;
+using GD.Data;
 
 namespace GD.Features.Lab.Sim
 {
@@ -15,11 +16,14 @@ namespace GD.Features.Lab.Sim
         }
 
         /// <summary>Puts a saved lab into the ship's lab, made to fit today's data, then runs <paramref name="secondsAway"/> seconds of the time the game was closed through it (at most the data's offline hours; none when it is 0 or less).
-        /// The lab is given to a ship on the first tick, so step the Sim once before this. A game without the lab does nothing.</summary>
-        public static void Import(Simulation sim, int ship, LabSave save, long secondsAway)
+        /// A ship that has no lab yet (the lab is given on the first tick) gets one here, made from <paramref name="data"/>, so loading does not depend on whether the Sim has stepped. A game without the lab does nothing.</summary>
+        public static void Import(DataSet data, Simulation sim, int ship, LabSave save, long secondsAway)
         {
-            if (sim.World.Find<Laboratory>() == null) return;
-            var room = RoomOf(sim.World, ship) ?? throw new InvalidOperationException($"the ship {ship} has no lab yet: the lab is given on the first tick, step the Sim once first");
+            var labs = sim.World.Find<Laboratory>();
+            if (labs == null) return;
+            if (!sim.World.Ships.Has(ship)) throw new InvalidOperationException($"entity {ship} is not a ship");
+            if (!labs.Has(ship)) labs.Set(ship, new Laboratory { Room = new LabRoom(new LabPlan(data)) });   // the system gives every ship its lab on its first tick: it finds this one there
+            var room = labs.Get(ship).Room;
             room.Load(save);
             var most = room.Plan.OfflineHours * 3600L;
             room.Advance(Math.Min(Math.Max(secondsAway, 0), most) * Simulation.TickRate);

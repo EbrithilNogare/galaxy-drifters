@@ -185,7 +185,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(sim.World.Find<Cells>(), Is.Null, "no lab, no cells: Trade sells none");
             Assert.That(LabFeature.RoomOf(sim.World, ship), Is.Null);
             Assert.That(LabFeature.Export(sim.World, ship, 99).Saved, Is.EqualTo(99));
-            Assert.DoesNotThrow(() => LabFeature.Import(sim, ship, new LabSave(), 100));
+            Assert.DoesNotThrow(() => LabFeature.Import(Repo(), sim, ship, new LabSave(), 100));
         }
 
         [Test]

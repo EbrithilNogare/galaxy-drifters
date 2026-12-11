@@ -15,8 +15,6 @@ namespace GD.Features.Lab.Sim
         /// <summary>Sub-units of one whole gas unit: an hour of ticks, times 100 (the place multiplier is a whole percent) and 100 (the research bonus is a whole percent). One tick gathers rate × place percent × (100 + research percent) sub-units.</summary>
         public const long Unit = (long)Hour * 100 * 100;
         public const int MinuteTicks = Simulation.TickRate * 60;
-        /// <summary>The most jobs a queue may ever hold (the save keeps at most this many).</summary>
-        public const int MostJobs = 16;
         /// <summary>The gas a machine's upgrade is paid in (a collector pays in its own).</summary>
         public const string MachineGas = "helium";
         public const int Crafter = 0, Desk = 1, Rack = 2, Store = 3, Machines = 4;
@@ -59,7 +57,7 @@ namespace GD.Features.Lab.Sim
             StoreHolds = store?.Holds ?? new int[0];
             if (store != null && StoreHolds.Length != MaxLevel) problems.Add($"labmachines.json: store holds {StoreHolds.Length} numbers, maxLevel is {MaxLevel}");
             MaxSlots = Queue + QueuePerLevel * (MaxLevel - 1);
-            if (MaxSlots > MostJobs) problems.Add($"labtuning.json: the queue can grow to {MaxSlots} jobs, at most {MostJobs}");
+            if (MaxSlots > LabSave.MaxJobs) problems.Add($"labtuning.json: the queue can grow to {MaxSlots} jobs, at most {LabSave.MaxJobs}");
 
             Recipes = recipes.Count;
             RecipeId = new string[Recipes]; RecipeName = new string[Recipes]; RecipeMinutes = new int[Recipes]; RecipeLevel = new int[Recipes]; Makes = new int[Recipes]; Cost = new int[Recipes][];

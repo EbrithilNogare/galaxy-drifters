@@ -30,6 +30,8 @@ namespace GD.Features.Lab.View
         float clock, nextLive;
         bool posed;
         LabPicture picture;
+        UiScroll body;   // the list of the tab; its place is kept when the screen is made again
+        float scrollY;
         Transform pictureFrame;
         readonly List<Action<LabRoom>> live = new List<Action<LabRoom>>();
         readonly Dictionary<string, Color32> colours = new Dictionary<string, Color32>();
@@ -118,9 +120,11 @@ namespace GD.Features.Lab.View
         public void Pick(string id)
         {
             chosen = id;
+            var was = tab;
             if (id == "desk") tab = TabResearch;
             else if (id == "crafter" || id == "rack" || id == "store") tab = TabCraft;
             else tab = TabCollect;
+            if (tab != was) scrollY = 0f;   // another tab starts at its top; the same one stays where the player scrolled to
             ui++;
             Build();
         }
@@ -129,6 +133,7 @@ namespace GD.Features.Lab.View
 
         void Build()
         {
+            if (body) scrollY = body.Content.anchoredPosition.y;
             live.Clear();
             for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
             var room = Room;
@@ -176,9 +181,11 @@ namespace GD.Features.Lab.View
             }
             var stripH = StripHeight();
             var top = btn + 6;
-            var body = UiScroll.Make(right, 0, top, rw, h - top - stripH - 6);
+            var viewport = h - top - stripH - 6;
+            body = UiScroll.Make(right, 0, top, rw, viewport);
             var end = tab == TabCollect ? CollectTab(room, body.Content) : tab == TabCraft ? CraftTab(room, body.Content) : ResearchTab(room, body.Content);
             body.SetContentHeight(end);
+            body.Content.anchoredPosition = new Vector2(0f, Mathf.Clamp(scrollY, 0f, Mathf.Max(0f, end - viewport)));   // the list stays where it was
             Strip(room, right, h - stripH, stripH);
         }
 

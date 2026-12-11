@@ -68,10 +68,12 @@ namespace GD.Features.Lab.View
             if (index == 0)
             {
                 var bar = Bar(card.transform, 8, 4 + Line + 1, rw - btn - 24, 6, Palette.Chosen);
+                var last = long.MinValue;
                 live.Add(r =>
                 {
                     if (r.QueueCount == 0) return;
-                    time.Text = LabText.Time(r.CraftLeft);
+                    var seconds = Seconds(r.CraftLeft);
+                    if (seconds != last) { last = seconds; time.Text = LabText.Time(r.CraftLeft); }
                     bar(1f - (float)r.CraftLeft / r.CraftTicks(r.Queue[0]));
                 });
             }

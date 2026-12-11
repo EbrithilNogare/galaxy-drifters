@@ -38,7 +38,8 @@ namespace GD.Features.Trade.Sim
                 if (!purses.Has(id)) continue;
                 if (!wallets.Has(id)) wallets.Set(id, new Wallet { Coins = purses.Get(id).Coins });
                 ref var wallet = ref wallets.Get(id);
-                purses.Get(id).Coins -= wallet.Spent;   // what others paid since the last step
+                // what others paid since the last step; a spender that skipped TryPay must not push the purse below 0 (a negative purse would sell and buy with debt), so it stops at 0
+                purses.Get(id).Coins = Math.Max(0, purses.Get(id).Coins - wallet.Spent);
                 wallet.Spent = 0;
             }
             foreach (var c in sim.Commands)

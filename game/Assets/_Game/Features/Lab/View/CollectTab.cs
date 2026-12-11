@@ -25,11 +25,18 @@ namespace GD.Features.Lab.View
                     var rate = Txt(card.transform, "", rw - 8, 4, Palette.White, 1f);
                     var tank = Txt(card.transform, "", 8, 4 + Line, Palette.White);
                     var bar = Bar(card.transform, rw / 2, 4 + Line + (7 * z - 6) / 2, rw / 2 - 8, 6, GasColor(id));
+                    var last = long.MinValue;
                     live.Add(r =>
                     {
-                        var cap = (int)(r.Capacity(gas) / LabPlan.Unit);
-                        rate.Text = "+" + LabText.PerHour(r, gas, r.Level[gas]) + " an hour";
-                        tank.Text = "Tank " + r.Units(gas) + "/" + cap;
+                        var units = r.Units(gas);
+                        var perHour = LabText.PerHour(r, gas, r.Level[gas]);
+                        var sig = Mix(units, perHour);
+                        if (sig != last)   // the words are made only when a number in them changed
+                        {
+                            last = sig;
+                            rate.Text = "+" + perHour + " an hour";
+                            tank.Text = "Tank " + units + "/" + (int)(r.Capacity(gas) / LabPlan.Unit);
+                        }
                         bar(r.Capacity(gas) == 0 ? 0f : (float)((double)r.Gas[gas] / r.Capacity(gas)));
                     });
                 }

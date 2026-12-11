@@ -90,98 +90,106 @@ namespace GD.Features.Trade.Tests
             Assert.That(Purse(sim, player).Coins, Is.EqualTo(350), "it is gone: no second payment");
         }
 
+        /// <summary>A Sim of Trade alone: a station, a ship standing on it, and the Core stores that the lab and Levels would write (cells, module parts, rank), made here by hand only when asked for (a negative count: no store), so Trade's tests need no other feature.</summary>
+        static Simulation Shop(out int ship, int cells = -1, int cellQueued = 0, int parts = -1, int level = 0)
+        {
+            var sim = new Simulation(1, new TradeSystem(AppSimTests.RepoData()));
+            var station = sim.World.Create();
+            sim.World.Bodies.Set(station, Body.At(Vec2.Zero));
+            sim.World.Docks.Set(station, new Dock { Radius = 10, Name = "Earth Station" });
+            ship = sim.World.Create();
+            sim.World.Ships.Set(ship, new Ship { Class = "nano" });
+            sim.World.Bodies.Set(ship, Body.At(Vec2.Zero));
+            if (cells >= 0) sim.World.AddStore<Cells>(Cells.Hash, Cells.State).Set(ship, new Cells { Count = cells, Max = 4, Queued = cellQueued });
+            if (parts >= 0) sim.World.AddStore<ModuleParts>(ModuleParts.Hash, ModuleParts.State).Set(ship, new ModuleParts { Count = parts, Max = 99 });
+            if (level > 0) sim.World.AddStore<Rank>(Rank.Hash).Set(ship, new Rank { Level = level });
+            sim.Step();
+            return sim;
+        }
+
+        static Cells CellsOf(Simulation sim, int ship) => sim.World.Find<Cells>().Get(ship);
+
+        static int PartsOf(Simulation sim, int ship) => sim.World.Find<ModuleParts>().Get(ship).Count;
+
         [Test]
         public void AFuelCellCostsTheCellPriceAndNeedsRoomInTheCellStore()
         {
-            var sim = Game(out var player);
-            Dock(sim, player, true);
-            Assert.That(sim.World.Find<Cells>().Get(player), Is.EqualTo(new Cells { Count = 0, Max = 4, Queued = 0 }), "the lab's store: 4 at the start");
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That((Purse(sim, player).Coins, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((450, 1)));
-            for (var i = 0; i < 3; i++) Do(sim, TradeFeature.Cell, player);
-            Assert.That((Purse(sim, player).Coins, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((300, 4)));
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That((Purse(sim, player).Coins, Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((300, "The cell store is full.", 4)), "full: nothing is bought");
-            Dock(sim, player, false);
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That(Purse(sim, player).Message, Is.EqualTo("Only at a station."));
+            var sim = Shop(out var ship, cells: 0);
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Coins, CellsOf(sim, ship).Count), Is.EqualTo((450, 1)));
+            for (var i = 0; i < 3; i++) Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Coins, CellsOf(sim, ship).Count), Is.EqualTo((300, 4)));
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Coins, Purse(sim, ship).Message, CellsOf(sim, ship).Count), Is.EqualTo((300, "The cell store is full.", 4)), "full: nothing is bought");
+            sim.World.Bodies.Get(ship) = Body.At(new Vec2(0, 300));
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That(Purse(sim, ship).Message, Is.EqualTo("Only at a station."));
         }
 
         [Test]
         public void AFuelCellNeedsTheCoinsAndAJobInTheQueueTakesItsPlaceInTheStore()
         {
-            var sim = Game(out var player);
-            Dock(sim, player, true);
-            Purse(sim, player).Coins = 49;
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That((Purse(sim, player).Coins, Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo((49, "Not enough coins.", 0)));
-            Purse(sim, player).Coins = 500;
-            sim.Send(new Command(GD.Features.Lab.Sim.LabFeature.AwayOf(36000), player));
-            sim.Step(2);
-            for (var i = 0; i < 4; i++) sim.Send(new Command(GD.Features.Lab.Sim.LabFeature.CraftOf("cell"), player));
-            sim.Step(2);
-            Assert.That(sim.World.Find<Cells>().Get(player).Queued, Is.EqualTo(3), "the queue has 3 slots");
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That(sim.World.Find<Cells>().Get(player).Count, Is.EqualTo(1), "1 in the store and 3 in the queue make 4: it is full");
-            Do(sim, TradeFeature.Cell, player);
-            Assert.That((Purse(sim, player).Message, sim.World.Find<Cells>().Get(player).Count), Is.EqualTo(("The cell store is full.", 1)), "the jobs in the queue take the place of the cells they will make");
+            var sim = Shop(out var ship, cells: 0, cellQueued: 3);
+            Purse(sim, ship).Coins = 49;
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Coins, Purse(sim, ship).Message, CellsOf(sim, ship).Count), Is.EqualTo((49, "Not enough coins.", 0)));
+            Purse(sim, ship).Coins = 500;
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That(CellsOf(sim, ship).Count, Is.EqualTo(1), "1 in the store and 3 in the queue make 4: it is full");
+            Do(sim, TradeFeature.Cell, ship);
+            Assert.That((Purse(sim, ship).Message, CellsOf(sim, ship).Count), Is.EqualTo(("The cell store is full.", 1)), "the jobs in the queue take the place of the cells they will make");
         }
 
         [Test]
-        public void WithoutTheLabNoFuelCellIsSold()
+        public void WithoutTheLabNoFuelCellIsSoldAndNoModuleWithPartsEither()
         {
-            var data = AppSimTests.RepoData();
-            var sim = new Simulation(1, new TradeSystem(data));
-            var station = sim.World.Create();
-            sim.World.Bodies.Set(station, Body.At(Vec2.Zero));
-            sim.World.Docks.Set(station, new Dock { Radius = 10, Name = "Earth Station" });
-            var ship = sim.World.Create();
-            sim.World.Ships.Set(ship, new Ship { Class = "nano" });
-            sim.World.Bodies.Set(ship, Body.At(Vec2.Zero));
-            sim.Step();
+            var sim = Shop(out var ship);
             Do(sim, TradeFeature.Cell, ship);
             Assert.That((Purse(sim, ship).Coins, Purse(sim, ship).Message), Is.EqualTo((500, "You have no store for fuel cells.")));
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That(Purse(sim, ship).Message, Is.EqualTo("Needs level 18."), "level 1 without Levels");
+            var high = Shop(out var other, level: 18);
+            Purse(high, other).Coins = 100000;
+            Do(high, TradeFeature.BuyOf("cargo", 3), other);
+            Assert.That((Purse(high, other).Coins, Purse(high, other).Message), Is.EqualTo((100000, "Not enough module parts.")), "no module parts store: M3 is not for sale");
         }
-
-        static void Level(Simulation sim, int player, int xp) { sim.Send(new Command("levels.grant", player, new Vec2(xp, 0))); sim.Step(2); }
 
         [Test]
         public void AnM3ModuleNeedsTheLevelTwoModulePartsAndTheCoins()
         {
-            var sim = Game(out var player);
-            Dock(sim, player, true);
-            Purse(sim, player).Coins = 100000;
-            sim.World.Find<ModuleParts>().Get(player).Count = 5;
-            sim.Step(2);
-            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
-            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count), Is.EqualTo(("Needs level 18.", 5)), "the level comes first: nothing is taken");
-            Level(sim, player, 9000);
-            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(18));
-            var before = Purse(sim, player).Coins;
-            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
-            Assert.That(Purse(sim, player).Message, Is.Null);
-            Assert.That(sim.World.Find<ModuleParts>().Get(player).Count, Is.EqualTo(3), "2 module parts taken");
-            Assert.That(before - Purse(sim, player).Coins, Is.GreaterThan(0));
-            Assert.That(Locker.Of(sim.World, player).Items.Count("cargo", 3), Is.EqualTo(1));
-            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
-            Do(sim, TradeFeature.BuyOf("cargo", 3), player);
-            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count, Locker.Of(sim.World, player).Items.Count("cargo", 3)), Is.EqualTo(("Not enough module parts.", 1, 2)));
-            Do(sim, TradeFeature.BuyOf("repair", 3), player);
-            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "the M3 list has no Repair Bot");
+            var sim = Shop(out var ship, parts: 5, level: 1);
+            Purse(sim, ship).Coins = 100000;
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Needs level 18.", 5)), "the level comes first: nothing is taken");
+            sim.World.Find<Rank>().Get(ship).Level = 18;
+            var before = Purse(sim, ship).Coins;
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That(Purse(sim, ship).Message, Is.Null);
+            Assert.That(PartsOf(sim, ship), Is.EqualTo(3), "2 module parts taken");
+            Assert.That(before - Purse(sim, ship).Coins, Is.GreaterThan(0));
+            Assert.That(Locker.Of(sim.World, ship).Items.Count("cargo", 3), Is.EqualTo(1));
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship), Locker.Of(sim.World, ship).Items.Count("cargo", 3)), Is.EqualTo(("Not enough module parts.", 1, 2)));
+            Do(sim, TradeFeature.BuyOf("repair", 3), ship);
+            Assert.That(Purse(sim, ship).Message, Does.Contain("not sold here"), "the M3 list has no Repair Bot");
         }
 
         [Test]
         public void AnM3ModuleNeedsCoinsToo()
         {
-            var sim = Game(out var player);
-            Dock(sim, player, true);
-            Level(sim, player, 9000);
-            sim.World.Find<ModuleParts>().Get(player).Count = 5;
-            sim.Step(2);
-            Do(sim, TradeFeature.BuyOf("shield", 3), player);
-            Assert.That((Purse(sim, player).Message, sim.World.Find<ModuleParts>().Get(player).Count), Is.EqualTo(("Not enough coins.", 5)), "nothing is taken when the coins are short");
+            var sim = Shop(out var ship, parts: 5, level: 18);
+            Do(sim, TradeFeature.BuyOf("shield", 3), ship);
+            Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Not enough coins.", 5)), "nothing is taken when the coins are short");
+        }
+
+        [Test]
+        public void TheWalletNeverTakesThePurseBelowZero()
+        {
+            var sim = Shop(out var ship);
+            sim.World.Find<Wallet>().Get(ship).Spent = 700;   // more than the 500 coins there are (a spender that forgot TryPay)
+            sim.Step();
+            Assert.That(Purse(sim, ship).Coins, Is.EqualTo(0), "clamped at 0, never negative");
         }
 
         /// <summary>Stands in for a feature that spends coins before Trade runs in the tick (the lab): pays <see cref="Pay"/> from Core's <see cref="Wallet"/>.</summary>
