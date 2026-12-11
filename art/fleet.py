@@ -109,6 +109,7 @@ def maxf_detail(b, S):
     k = 0
     def g(x0, y0, x1, y1, z, h, **a):
         nonlocal k; k += 1
+        a['density'] = a.get('density', .75) * .5                                          # half the roof machinery (user, 2026-12-11)
         greeble(b, S, x0, y0, x1, y1, z, h, seed=k, avoid=avoid, **a)
     for sx in (-1, 1):
         lo, hi = sorted((sx * .95, sx * .2))                                              # roof between the spine and the plates
@@ -132,10 +133,10 @@ def maxf_detail(b, S):
     for sx in (-1, 1):
         for bar in S.bars:
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.12, .12):
+            for dy in (0,):
                 b.box(sx * ((bar['x0'] + bar['x1']) / 2 + .1), yc + dy, .55 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     # antennas on the spine and a dish on the engine house
-    for y in (3.3, -1.4):
+    for y in (-1.4,):
         b.box(.25, y, 2.04, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.25, y, 2.04 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')
     b.lathe((-1.1, -4.2, 2.0), (-1.1, -4.2, 2.0 + S.u(2.2)), [(0, S.u(.6)), (.5, S.u(.6)), (.55, S.u(2.6)), (1, S.u(2.9))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
@@ -516,24 +517,14 @@ def micro_hull(b, S):
     return H, [(gx, gy, MICRO_DECK + MICRO_MOUNT)]
 
 def micro_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries about 6 detail triangles per cell of plan:
+    one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
     avoid = [(MICRO_GUN[0], MICRO_GUN[1], .8), (*MICRO_AIRLOCK, .3), (0, 1.55, .35)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=60 + k, avoid=avoid, **a)
-    g(-.5, -1.85, .5, -.45, .95, S.u(1.2), density=.8)                                    # behind the gun deck
-    g(-.5, 1.0, .5, 2.0, .95, S.u(1.0), density=.7)                                       # in front of it
-    g(-.7, 2.1, .7, 2.9, .85, S.u(.8), density=.6)                                        # the nose
-    g(-.95, -3.0, .95, -2.15, 1.12, S.u(1.4), density=.9, paint=0)                         # engine house roof
-    g(-1.5, -1.9, -.75, -1.5, .95, S.u(1.0), density=.8, paint=0)
+    greeble(b, S, -.95, -3.0, .95, -2.15, 1.12, S.u(1.4), seed=61, avoid=avoid, density=.35, paint=0)       # engine house roof
     for sx in (-1, 1):
-        lo, hi = sorted((sx * 2.0, sx * 2.6))
-        g(lo, -1.8, hi, .6, MICRO_POD_TOP, S.u(1.2), density=.8)                           # pod roofs
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             xc = (bar['x0'] + bar['x1']) / 2
-            for dx in (-.1, .1):
-                b.box(sx * xc + dx, (bar['y0'] + bar['y1'] - .18) / 2, .4 + (bar['x1'] - bar['x0']) / 2 * .8, S.u(.6), bar['y1'] - bar['y0'] - .18, S.u(.6), 'metal')
+            b.box(sx * xc, (bar['y0'] + bar['y1'] - .18) / 2, .4 + (bar['x1'] - bar['x0']) / 2 * .8, S.u(.6), bar['y1'] - bar['y0'] - .18, S.u(.6), 'metal')
     b.box(-.5, -1.25, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(-.5, -1.25, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.4, -2.6, 1.12), (.4, -2.6, 1.12 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
