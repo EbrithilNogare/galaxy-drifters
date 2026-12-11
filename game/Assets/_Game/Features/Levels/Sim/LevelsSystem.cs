@@ -12,6 +12,7 @@ namespace GD.Features.Levels.Sim
         readonly int perLevel;
         readonly List<XpGain> gains = new List<XpGain>();
         Store<Experience> experience;
+        Store<Rank> ranks;
 
         public LevelsSystem(DataSet data)
         {
@@ -23,6 +24,7 @@ namespace GD.Features.Levels.Sim
         {
             if (experience != null) throw new InvalidOperationException("this LevelsSystem already belongs to a Simulation: make one per Simulation (LevelsFeature.Systems)");
             experience = world.AddStore<Experience>(Experience.Hash, Experience.State);
+            ranks = world.AddStore<Rank>(Rank.Hash);   // Core's Rank: the level, for the features that only read it (the lab)
         }
 
         public void Tick(Simulation sim)
@@ -34,6 +36,7 @@ namespace GD.Features.Levels.Sim
                 var x = new Experience();
                 Update(ref x);
                 experience.Set(id, x);
+                ranks.Set(id, new Rank { Level = x.Level });
             }
             var count = sim.Events.Count;   // XP's own event is added below: do not read it back
             for (int i = 0; i < count; i++)
@@ -56,6 +59,7 @@ namespace GD.Features.Levels.Sim
             var before = x.Level;
             x.Xp += xp;
             Update(ref x);
+            ranks.Get(id).Level = x.Level;
             if (x.Level > before) sim.Emit(new Event(LevelsFeature.Up, id, value: x.Level));
         }
 

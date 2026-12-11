@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.App.Sim;
+using GD.App.Sim.Tests;
+using GD.Core.Sim;
+using GD.Data;
+using GD.Features.Lab.Sim;
+using NUnit.Framework;
+
+namespace GD.Features.Lab.Tests
+{
+    /// <summary>The five data files of the lab are read strictly: a misspelt field, a number out of range, an id that points nowhere, or files that do not fit each other are an error that says where.</summary>
+    public class LabDataTests
+    {
+        static List<string> Problems(string file, string from, string to)
+        {
+            var files = AppSimTests.RepoFiles();
+            Assert.That(files[file], Does.Contain(from), "the test's text is not in data/" + file + ".json");
+            files[file] = files[file].Replace(from, to);
+            return DataSet.Check(files, FeatureList.Topics());
+        }
+
+        [Test]
+        public void TheFiveFilesLoadAndAreInTheGamesTopics()
+        {
+            Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
+            Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning" }));
+            var plan = new LabPlan(AppSimTests.RepoData());
+            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.MaxLevel, plan.MaxSlots), Is.EqualTo((4, 2, 11, 5, 7)));
+            Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
+        }
+
+        [TestCase("labgases", "\"opens\"", "\"opnes\"", "opens is missing")]
+        [TestCase("labgases", "\"opens\": 1,", "\"opens\": 1, \"extra\": 5,", "unknown field")]
+        [TestCase("labgases", "\"rate\": [60,", "\"rate\": [0,", "must be 1 to 100000")]
+        [TestCase("labgases", "\"color\": \"#c8d0dc\"", "\"color\": \"grey\"", "must be #rrggbb")]
+        [TestCase("labmachines", "\"timeFactor\": 0.85", "\"timeFactor\": 1.5", "must be above 0 and at most 1")]
+        [TestCase("labrecipes", "\"helium\": 10", "\"argon\": 10", "points to labgases \"argon\"")]
+        [TestCase("labrecipes", "\"minutes\": 2,", "\"minutes\": 0,", "must be 1 to 100000")]
+        [TestCase("labrecipes", "\"hydrogen\": 40", "\"hydrogen\": 4.5", "must be a whole number")]
+        [TestCase("labresearch", "\"after\": \"faster1\"", "\"after\": \"faster0\"", "points to labresearch \"faster0\"")]
+        [TestCase("labresearch", "\"from\": \"lab\"", "\"from\": \"sky\"", "must be lab, book or drop")]
+        [TestCase("labtuning", "\"queue\": 3", "\"queue\": 0", "queue")]
+        [TestCase("labtuning", "\"maxLevel\": 5", "\"maxLevel\": 12", "maxLevel")]
+        [TestCase("labtuning", "\"coins\": [5000,", "\"coin\": [5000,", "coins is missing")]
+        [TestCase("labtuning", "\"coins\": [5000,", "\"cost\": 1, \"coins\": [5000,", "unknown field")]
+        [TestCase("labtuning", "\"level\": [1, 5, 10, 20]", "\"level\": [1, 5, 10]", "same number of entries")]
+        public void AWrongFileIsAnErrorThatSaysWhere(string file, string from, string to, string says)
+        {
+            Assert.That(Problems(file, from, to), Has.Some.Contains(says).And.Some.Contains(file + ".json"));
+        }
+
+        [TestCase("labmachines", "\"id\": \"desk\"", "\"id\": \"table\"", "no machine \"desk\"")]
+        [TestCase("labrecipes", "\"id\": \"cell\"", "\"id\": \"battery\"", "not something the lab can make")]
+        [TestCase("labtuning", "\"haven\": 1,", "", "no \"haven\"")]
+        [TestCase("labtuning", "\"frontier\": 1.2", "\"frontier\": 1.255", "whole number of percent")]
+        [TestCase("labmachines", "\"holds\": [4, 10, 25, 50, 100]", "\"holds\": [4, 10, 25, 50]", "holds 4 numbers")]
+        [TestCase("labgases", "\"tank\": [500, 800, 1200, 1800, 2500]", "\"tank\": [500, 800, 1200, 1800]", "rate")]
+        [TestCase("labtuning", "\"queue\": 3", "\"queue\": 15", "grow to 19 jobs")]
+        public void FilesThatDoNotFitEachOtherAreRefusedWhenTheLabIsMade(string file, string from, string to, string says)
+        {
+            var files = AppSimTests.RepoFiles();
+            Assert.That(files[file], Does.Contain(from), "the test's text is not in data/" + file + ".json");
+            files[file] = files[file].Replace(from, to);
+            var ex = Assert.Throws<DataException>(() => new LabPlan(DataSet.Load(files, FeatureList.Topics())));
+            Assert.That(string.Join("\n", ex.Problems), Does.Contain(says));
+        }
+    }
+}

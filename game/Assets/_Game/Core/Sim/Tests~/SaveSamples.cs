@@ -84,14 +84,32 @@ namespace GD.Core.Sim.Tests
                 new Stocked("repair", 3, 4), new Stocked("laser", 1, 1), new Stocked("thruster", 1, 1),
             });
             d.Cargo.AddRange(new[] { 12, 0, 340, 0, 0 });
+            var lab = d.Lab;   // a lab in the middle of its work: levels, gas, a queue, an upgrade and a research running, one topic done, a book and a drop waiting
+            lab.Collectors.AddRange(new[] { 3, 2, 1, 0 }); lab.Machines.AddRange(new[] { 2, 1, 2, 3 }); lab.Gas.AddRange(new[] { 500, 120, 8, 0 });
+            lab.Cells = 2; lab.Parts = 1; lab.Queue.AddRange(new[] { "cell", "parts", "cell" }); lab.CraftLeft = 1234;
+            lab.Upgrade = "crafter"; lab.UpgradeTo = 3; lab.UpgradeLeft = 4000; lab.Research = "faster1"; lab.ResearchLeft = 300;
+            lab.Done.Add("krett"); lab.Books.Add("wenna"); lab.Drops.Add("teeth"); lab.Zone = "frontier"; lab.Saved = 1765432100;
             return d;
         }
 
+        /// <summary>The lab at its fullest for today's data (docs/design/10-lab.md): every part at level 5, every tank full, the queue at its longest, an upgrade and a research running, every topic done or waiting.</summary>
+        public static void WorstLab(LabSave l)
+        {
+            l.Collectors.AddRange(new[] { 5, 5, 5, 5 }); l.Machines.AddRange(new[] { 5, 5, 5, 5 }); l.Gas.AddRange(new[] { 2500, 1800, 900, 360 });
+            l.Cells = 100; l.Parts = 99; l.Queue.AddRange(System.Linq.Enumerable.Repeat("parts", 7)); l.CraftLeft = 100_000_000;
+            l.Upgrade = "hydrogen"; l.UpgradeTo = 5; l.UpgradeLeft = 648_000; l.Research = "faster3"; l.ResearchLeft = 2_592_000;
+            l.Done.AddRange(new[] { "faster1", "faster2", "krett", "wenna", "oolm", "tesk", "teeth", "silk", "gel", "glyphs" });
+            l.Books.AddRange(new[] { "krett", "wenna", "oolm", "tesk" }); l.Drops.AddRange(new[] { "teeth", "silk", "gel", "glyphs" });
+            l.Zone = "badlands"; l.Saved = 1_765_432_100;
+        }
+
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":2,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":3,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"coins\":500,\"xp\":42,\"level\":3,\"shield\":40},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],"
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
-            + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\"}";
+            + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\","
+            + "\"lab\":{\"lv\":\"3210\",\"mv\":\"2123\",\"gas\":\"500,120,8\",\"cells\":2,\"parts\":1,\"q\":\"cell parts cell\",\"qt\":1234,\"up\":\"crafter 3 4000\",\"rs\":\"faster1 300\","
+            + "\"done\":\"krett\",\"books\":\"wenna\",\"drops\":\"teeth\",\"z\":\"frontier\",\"t\":\"1765432100\"}}";
     }
 }

@@ -78,6 +78,9 @@ namespace GD.Data
         /// <summary>Marks a field as read without reading it: for a field only other tools use (the design pages and their checks); it must exist.</summary>
         public void Skip(string name) => Take(name);
 
+        /// <summary>A nested object, read into a record by <paramref name="map"/> (same rules as an entry: a field it does not read is an error).</summary>
+        public T Object<T>(string name, Func<Fields, T> map) => Map(Take(name), map);
+
         /// <summary>An array of objects, each read into a record by <paramref name="map"/> (same rules as an entry).</summary>
         public T[] Records<T>(string name, Func<Fields, T> map)
         {

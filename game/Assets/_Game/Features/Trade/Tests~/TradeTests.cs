@@ -89,5 +89,40 @@ namespace GD.Features.Trade.Tests
             Do(sim, TradeFeature.ResellOf("repair", 1), player);
             Assert.That(Purse(sim, player).Coins, Is.EqualTo(350), "it is gone: no second payment");
         }
+
+        /// <summary>Stands in for a feature that spends coins before Trade runs in the tick (the lab): pays <see cref="Pay"/> from Core's <see cref="Wallet"/>.</summary>
+        sealed class Spender : ISystem
+        {
+            public int Pay, Ship;
+            public bool Paid;
+            public void Tick(Simulation sim)
+            {
+                if (Pay == 0) return;
+                Paid = sim.World.Find<Wallet>().Get(Ship).TryPay(Pay);
+                Pay = 0;
+            }
+        }
+
+        [Test]
+        public void CoinsSpentFromTheWalletBeforeTradeRunsComeOffThePurseAndTheWalletFollowsThePurse()
+        {
+            var spender = new Spender();
+            var sim = new Simulation(1, spender, new TradeSystem(AppSimTests.RepoData()));
+            var ship = spender.Ship = sim.World.Create();
+            sim.World.Ships.Set(ship, new Ship { Class = "nano" });
+            sim.World.Bodies.Set(ship, Body.At(Vec2.Zero));
+            sim.Step();
+            Assert.That(sim.World.Find<Wallet>().Get(ship), Is.EqualTo(new Wallet { Coins = 500, Spent = 0 }), "Trade publishes the purse");
+            spender.Pay = 200;
+            sim.Step();
+            Assert.That((spender.Paid, Purse(sim, ship).Coins, sim.World.Find<Wallet>().Get(ship)), Is.EqualTo((true, 300, new Wallet { Coins = 300 })));
+            spender.Pay = 301;
+            sim.Step();
+            Assert.That((spender.Paid, Purse(sim, ship).Coins), Is.EqualTo((false, 300)), "more than there is: nothing is paid");
+            spender.Pay = 100;
+            sim.Step(2);
+            Assert.That((Purse(sim, ship).Coins, sim.World.Find<Wallet>().Get(ship).Coins), Is.EqualTo((200, 200)), "paid once, not again");
+            Assert.That(new Wallet { Coins = 5 }.TryPay(-1), Is.False);
+        }
     }
 }

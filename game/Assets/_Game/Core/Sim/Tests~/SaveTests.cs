@@ -44,7 +44,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(2));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(3));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 
@@ -73,7 +73,9 @@ namespace GD.Core.Sim.Tests
             Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/100" }));
             Assert.That(d.Setups, Is.Empty);
             Assert.That(d.Stock, Is.Empty);
-            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("v").AsInt(), Is.EqualTo(2));
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("v").AsInt(), Is.EqualTo(3));
+            Assert.That(d.Lab.Saved, Is.EqualTo(0), "a lab upgrade step: version 2 had none, so a new one");
+            Assert.That((d.Lab.Collectors, d.Lab.Queue, d.Lab.Upgrade), Is.EqualTo((new System.Collections.Generic.List<int>(), new System.Collections.Generic.List<string>(), "")));
         }
 
         [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1,'entities':[]}")]

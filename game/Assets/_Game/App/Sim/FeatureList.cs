@@ -21,6 +21,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Fit.Sim.FitFeature.Topics());
             topics.AddRange(GD.Features.Trade.Sim.TradeFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
+            topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
             return topics.ToArray();
         }
 
@@ -33,6 +34,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, scenery));
+            systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's

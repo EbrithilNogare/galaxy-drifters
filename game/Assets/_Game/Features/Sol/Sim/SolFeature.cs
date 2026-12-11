@@ -20,7 +20,11 @@ namespace GD.Features.Sol.Sim
         public static StarSystem Home(DataSet data) =>
             StarSystem.Find(data, StartSystem) ?? throw new DataException(new[] { $"systems.json: no system \"{StartSystem}\" (the one a new game starts in)" });
 
-        /// <summary>A new game: the player stands at the system's start point. The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
-        public static void Begin(Simulation sim, DataSet data, int player) => sim.World.Bodies.Set(player, Body.At(Home(data).Start));
+        /// <summary>A new game: the player stands at the system's start point, in the zone of the system (Core's <see cref="Place"/>). The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
+        public static void Begin(Simulation sim, DataSet data, int player)
+        {
+            sim.World.Bodies.Set(player, Body.At(Home(data).Start));
+            sim.World.Find<Place>()?.Set(player, new Place { Zone = Home(data).Zone });
+        }
     }
 }

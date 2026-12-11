@@ -13,6 +13,7 @@ namespace GD.Features.Trade.Sim
         readonly TradeTuning tuning;
         readonly int startCoins;
         Store<Purse> purses;
+        Store<Wallet> wallets;
 
         public TradeSystem(DataSet data)
         {
@@ -25,13 +26,21 @@ namespace GD.Features.Trade.Sim
         {
             if (purses != null) throw new InvalidOperationException("this TradeSystem already belongs to a Simulation: make one per Simulation (TradeFeature.Systems)");
             purses = world.AddStore<Purse>(Purse.Hash, Purse.State);
+            wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the coins (Core's Wallet): Trade keeps it in step with the purse
         }
 
         public void Tick(Simulation sim)
         {
             var world = sim.World;
             for (int id = 1; id < world.NextId; id++)
+            {
                 if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Coins = startCoins });
+                if (!purses.Has(id)) continue;
+                if (!wallets.Has(id)) wallets.Set(id, new Wallet { Coins = purses.Get(id).Coins });
+                ref var wallet = ref wallets.Get(id);
+                purses.Get(id).Coins -= wallet.Spent;   // what others paid since the last step
+                wallet.Spent = 0;
+            }
             foreach (var c in sim.Commands)
             {
                 if (!c.Type.StartsWith("trade.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !purses.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
@@ -41,6 +50,8 @@ namespace GD.Features.Trade.Sim
                 if (no == null) { purse.Message = null; purse.Version++; }
                 else { purse.Message = no; purse.Refused++; }
             }
+            for (int id = 1; id < world.NextId; id++)
+                if (purses.Has(id)) wallets.Get(id).Coins = purses.Get(id).Coins;
         }
 
         static string Docked(World world, int ship, out Dock dock) =>

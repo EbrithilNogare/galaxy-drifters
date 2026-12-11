@@ -46,7 +46,7 @@ namespace GD.Core.Sim
     /// <summary>Everything a player owns and has done, and nothing else: the world is made fresh from its seed when a system loads
     /// (docs/design/12-save.md). Features fill it in when they save and read from it when they load; <see cref="Save"/> turns it into text.
     /// Lists that follow a data list (cargo by resource) keep that list's order; only the first entries need to be there.
-    /// Skills, lab, achievements, missions and settings join in later versions, when their features exist.</summary>
+    /// Skills, achievements, missions and settings join in later versions, when their features exist.</summary>
     public sealed class SaveData
     {
         public string System = "sol";
@@ -64,5 +64,7 @@ namespace GD.Core.Sim
         public List<ShipSetup> Setups = new List<ShipSetup>();
         public List<Stocked> Stock = new List<Stocked>();
         public List<int> Cargo = new List<int>();
+        /// <summary>The lab (docs/design/10-lab.md): levels, gas, queue, what runs, research and when it was saved. A new game has a new lab.</summary>
+        public LabSave Lab = new LabSave();
     }
 }

@@ -147,6 +147,15 @@ namespace GD.Features.Sol.Tests
         }
 
         [Test]
+        public void ANewGameTellsCoreWhichZoneThePlayerIsIn()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = NewGame.Create(1, data, out var player);
+            Assert.That(sim.World.Find<Place>().Get(player).Zone, Is.EqualTo(Sol(data).Zone), "the zone of the system the player starts in");
+            Assert.That(NewGame.Bare(1, data, out var bare).World.Find<Place>().Has(bare), Is.False, "a bare world has none: whoever reads it takes the safe zone");
+        }
+
+        [Test]
         public void TheCoreRunsWithoutSol()
         {
             var sim = new Simulation(1, new Motion());
