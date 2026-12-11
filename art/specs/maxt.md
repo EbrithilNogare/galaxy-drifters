@@ -36,62 +36,66 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 8.95 x 13.54 x 1.53 cells (across x along x height); lowest z -0.06, highest z 1.47.
-- Triangles: 5776.
-- Materials by surface area: `metal_dark` 41%, `paint_main` 19%, `metal_mid` 15%, `paint_accent_light` 6%, `paint_accent_dark` 5%, `paint_main_dark` 5%, `paint_accent` 4%, `metal` 1%.
-- Anchors: engine_0_ship x1, engine_1_ship x1, engine_2_ship x1, engine_3_ship x1, engine_4_ship x1, engine_5_ship x1, socket_0_ship x1, socket_1_ship x1, socket_2_ship x1, socket_3_ship x1, socket_4_ship x1, socket_5_ship x1, socket_6_ship x1, socket_7_ship x1.
-### Top view (front = top row, one character = 1.12 x 1.13 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -0.06 up in steps of 0.17.
+- Size: 13.75 x 15.33 x 2.87 cells (across x along x height); lowest z -0.45, highest z 2.42.
+- Triangles: 1760.
+- Materials by surface area: `paint_base_dark` 30%, `metal_dark` 26%, `paint_base` 15%, `paint_1` 12%, `metal_mid` 9%, `paint_1_dark` 7%, `metal_black` 1%.
+- Anchors: engine x6, laser x8.
+### Top view (front = top row, one character = 1.25 x 1.28 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.45 up in steps of 0.32.
 ```
-..8988..
-.787887.
-67888876
-67888876
-67888876
-67888876
-67888876
-77888877
-67888876
-77888877
-66666666
-66666666
+...65756...
+..3706073..
+75780808757
+763.....367
+7..8.8.8..7
+763.....367
+7538.8.8357
+7638.8.8367
+7338.8.8337
+7638.8.8367
+55788888755
+..1988891..
 ```
 Paint map of what is seen from above:
 ```
-..cadc..
-.ccccec.
-cccgdccc
-iacgdfai
-ccccffcc
-cadcagac
-hbfbacbh
-cafdgcac
-eagfcdde
-iagfcdai
-cceccccc
-hcbccbch
+...caaac...
+..dc.a.cd..
+bdcababacdb
+cc.db.bd.cc
+bd.db.bd.db
+bc.db.bd.cb
+b.cababac.b
+ec.db.bd.ce
+bd.db.bd.db
+ec.db.bd.ce
+b.cababac.b
+.....cc....
 ```
-Key: `a` = `metal_dark`, `b` = `metal_mid`, `c` = `paint_main`, `d` = `paint_accent_light`, `e` = `paint_main_dark`, `f` = `paint_accent_dark`, `g` = `paint_accent`, `h` = `metal`, `i` = `metal_black`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `metal_mid`, `d` = `paint_1_dark`, `e` = `metal_dark`.
 
 ### Anchors (x, y, z in cells)
-- `engine_0_ship` at (-3.75, -6.53, 0.50)
-- `engine_1_ship` at (3.75, -6.53, 0.50)
-- `engine_2_ship` at (-1.95, -6.63, 0.50)
-- `engine_3_ship` at (-0.90, -6.63, 0.50)
-- `engine_4_ship` at (0.90, -6.63, 0.50)
-- `engine_5_ship` at (1.95, -6.63, 0.50)
-- `socket_0_ship` at (-3.75, 3.40, 1.05)
-- `socket_1_ship` at (3.75, 3.40, 1.05)
-- `socket_2_ship` at (-3.75, 1.30, 1.05)
-- `socket_3_ship` at (3.75, 1.30, 1.05)
-- `socket_4_ship` at (-3.75, -1.60, 1.14)
-- `socket_5_ship` at (3.75, -1.60, 1.14)
-- `socket_6_ship` at (-3.75, -3.60, 1.14)
-- `socket_7_ship` at (3.75, -3.60, 1.14)
+- `engine_0` at (-0.50, -6.20, 1.72)
+- `engine_1` at (-0.50, -6.20, 1.03)
+- `engine_2` at (-0.50, -6.20, 0.34)
+- `engine_3` at (0.50, -6.20, 1.72)
+- `engine_4` at (0.50, -6.20, 1.03)
+- `engine_5` at (0.50, -6.20, 0.34)
+- `laser_0` at (-5.90, 3.70, 1.67)
+- `laser_1` at (5.90, 3.70, 1.67)
+- `laser_2` at (-5.90, 1.60, 1.67)
+- `laser_3` at (5.90, 1.60, 1.67)
+- `laser_4` at (-5.90, -1.40, 1.67)
+- `laser_5` at (5.90, -1.40, 1.67)
+- `laser_6` at (-5.90, -3.90, 1.67)
+- `laser_7` at (5.90, -3.90, 1.67)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 96 faces, e.g. (0.0,3.6) (-0.1,3.5) (0.0,3.5) (0.0,3.5) (0.1,3.5) (0.0,3.4) (-0.1,3.0) (0.0,3.0) (0.0,3.0) (0.0,3.0) ...
-- `glass`: 18 faces, e.g. (-0.4,6.7) (0.4,6.7) (-0.4,6.6) (0.4,6.6) (-1.1,6.5) (-1.1,6.5) (1.1,6.5) (1.1,6.5) (-0.0,6.3) (-0.0,6.3) ...
-- `lamp_r`: 12 faces, e.g. (-4.5,4.2) (-4.4,4.2) (-4.4,4.2) (-4.4,4.2) (-4.4,4.2) (-4.4,4.2) (4.4,4.2) (4.4,4.2) (4.4,4.2) (4.4,4.2) ...
-- `engine_glow`: 6 faces, e.g. (-3.8,-6.5) (3.8,-6.5) (-2.0,-6.6) (-0.9,-6.6) (0.9,-6.6) (2.0,-6.6)
+- `window`: 16 faces, e.g. (-6.8,3.9) (6.8,3.9) (-6.8,3.1) (6.8,3.1) (-6.8,2.2) (6.8,2.2) (-6.8,1.4) (6.8,1.4) (-6.8,-1.3) (6.8,-1.3) ...
+- `laser_glow`: 16 faces, e.g. (-6.0,4.9) (-5.8,4.9) (5.8,4.9) (6.0,4.9) (-6.0,2.8) (-5.8,2.8) (5.8,2.8) (6.0,2.8) (-6.0,-0.2) (-5.8,-0.2) ...
+- `lamp_y`: 10 faces, e.g. (-4.5,3.5) (4.5,3.5) (-4.5,1.5) (4.5,1.5) (-3.5,0.1) (3.5,0.1) (-4.5,-1.9) (4.5,-1.9) (-4.5,-3.9) (4.5,-3.9) ...
+- `window_cool`: 6 faces, e.g. (-2.3,7.2) (2.3,7.2) (-2.4,6.7) (2.5,6.7) (-2.6,6.2) (2.6,6.2)
+- `engine_glow`: 6 faces, e.g. (-0.5,-7.1) (-0.5,-7.1) (-0.5,-7.1) (0.5,-7.1) (0.5,-7.1) (0.5,-7.1)
+- `lamp_g`: 2 faces, e.g. (6.5,4.2) (6.5,-4.8)
+- `lamp_r`: 2 faces, e.g. (-6.5,4.2) (-6.5,-4.8)
+- `lamp_b`: 1 faces, e.g. (0.0,7.2)
 <!-- measured:end -->
