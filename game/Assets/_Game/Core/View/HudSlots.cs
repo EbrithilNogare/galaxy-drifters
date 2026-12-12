@@ -35,6 +35,7 @@ namespace GD.Core.View
         readonly List<MapSource> sources = new List<MapSource>();
         readonly List<LineReader> lines = new List<LineReader>();
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
+        readonly Dictionary<string, List<Func<Simulation, int, bool>>> badges = new Dictionary<string, List<Func<Simulation, int, bool>>>();
 
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the HUD sets it, a feature's screen reads it.</summary>
         public int TapMin { get; set; } = 56;
@@ -77,5 +78,19 @@ namespace GD.Core.View
         public void Screen(string id, ScreenFill fill) => screens[id] = fill;
 
         public ScreenFill ScreenOf(string id) => screens.TryGetValue(id, out var fill) ? fill : null;
+
+        /// <summary>A small dot on the menu button of this screen while <paramref name="says"/> is true (the Lab: something finished). Several features may add one to the same button; any true one lights it.</summary>
+        public void Badge(string screenId, Func<Simulation, int, bool> says)
+        {
+            if (!badges.TryGetValue(screenId, out var list)) badges[screenId] = list = new List<Func<Simulation, int, bool>>();
+            list.Add(says);
+        }
+
+        public bool HasBadge(string screenId, Simulation sim, int player)
+        {
+            if (!badges.TryGetValue(screenId, out var list)) return false;
+            for (int i = 0; i < list.Count; i++) if (list[i](sim, player)) return true;
+            return false;
+        }
     }
 }

@@ -9,7 +9,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 
-FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush'] if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f + '.py'))]
+FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab'] if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f + '.py'))]
 MODELS = {}      # id -> (group, family, fn, role)
 _loaded = False
 

@@ -13,6 +13,7 @@ namespace GD.Features.Trade.Sim
         readonly TradeTuning tuning;
         readonly int startCoins;
         Store<Purse> purses;
+        Store<Wallet> wallets;
 
         public TradeSystem(DataSet data)
         {
@@ -25,22 +26,56 @@ namespace GD.Features.Trade.Sim
         {
             if (purses != null) throw new InvalidOperationException("this TradeSystem already belongs to a Simulation: make one per Simulation (TradeFeature.Systems)");
             purses = world.AddStore<Purse>(Purse.Hash, Purse.State);
+            wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the coins (Core's Wallet): Trade keeps it in step with the purse
         }
 
         public void Tick(Simulation sim)
         {
             var world = sim.World;
             for (int id = 1; id < world.NextId; id++)
+            {
                 if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Coins = startCoins });
+                if (!purses.Has(id)) continue;
+                if (!wallets.Has(id)) wallets.Set(id, new Wallet { Coins = purses.Get(id).Coins });
+                ref var wallet = ref wallets.Get(id);
+                // what others paid since the last step; a spender that skipped TryPay must not push the purse below 0 (a negative purse would sell and buy with debt), so it stops at 0
+                purses.Get(id).Coins = Math.Max(0, purses.Get(id).Coins - wallet.Spent);
+                wallet.Spent = 0;
+            }
             foreach (var c in sim.Commands)
             {
                 if (!c.Type.StartsWith("trade.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !purses.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
                 ref var purse = ref purses.Get(c.Entity);
                 var no = Docked(world, c.Entity, out var dock);
-                if (no == null) no = c.Type.StartsWith(TradeFeature.Resell + ":", StringComparison.Ordinal) ? Resell(sim, c, ref purse) : c.Type.StartsWith(TradeFeature.Sell, StringComparison.Ordinal) ? Sell(sim, c, ref purse) : c.Type.StartsWith(TradeFeature.Buy + ":", StringComparison.Ordinal) ? Buy(sim, c, dock, ref purse) : null;
+                if (no == null) no = Deal(sim, c, dock, ref purse);
                 if (no == null) { purse.Message = null; purse.Version++; }
                 else { purse.Message = no; purse.Refused++; }
             }
+            for (int id = 1; id < world.NextId; id++)
+                if (purses.Has(id)) wallets.Get(id).Coins = purses.Get(id).Coins;
+        }
+
+        string Deal(Simulation sim, in Command c, in Dock dock, ref Purse purse)
+        {
+            if (c.Type == TradeFeature.Cell) return BuyCell(sim, c, ref purse);
+            if (c.Type.StartsWith(TradeFeature.Resell + ":", StringComparison.Ordinal)) return Resell(sim, c, ref purse);
+            if (c.Type.StartsWith(TradeFeature.Sell, StringComparison.Ordinal)) return Sell(sim, c, ref purse);
+            if (c.Type.StartsWith(TradeFeature.Buy + ":", StringComparison.Ordinal)) return Buy(sim, c, dock, ref purse);
+            return null;
+        }
+
+        /// <summary>One fuel cell for <see cref="TradeTuning.CellPrice"/> coins, when Core's <see cref="Cells"/> store (the lab's) has room for it.</summary>
+        string BuyCell(Simulation sim, in Command c, ref Purse purse)
+        {
+            var cells = sim.World.Find<Cells>();
+            if (cells == null || !cells.Has(c.Entity)) return "You have no store for fuel cells.";
+            ref var store = ref cells.Get(c.Entity);
+            if (!store.HasRoom) return "The cell store is full.";
+            if (purse.Coins < tuning.CellPrice) return "Not enough coins.";
+            purse.Coins -= tuning.CellPrice;
+            store.Count++;
+            sim.Emit(new Event(TradeFeature.CellBought, c.Entity, tuning.CellPrice));
+            return null;
         }
 
         static string Docked(World world, int ship, out Dock dock) =>
@@ -86,12 +121,18 @@ namespace GD.Features.Trade.Sim
         string Buy(Simulation sim, in Command c, in Dock dock, ref Purse purse)
         {
             var parts = c.Type.Split(':');
-            var shop = TradeFeature.ShopAt(data, dock.Name);
-            if (shop == null) return "Nobody here sells anything.";
+            if (TradeFeature.ShopsAt(data, dock.Name).Count == 0) return "Nobody here sells anything.";
             var module = parts.Length == 3 ? ModuleKind.Find(data, parts[1]) : null;
-            if (module == null || !int.TryParse(parts[2], out var number) || number != shop.Mark || Array.IndexOf(shop.Modules, module.Id) < 0) return "This is not sold here.";
-            var price = module.Price * Mark.Find(data, number).Price;
+            if (module == null || !int.TryParse(parts[2], out var number) || TradeFeature.ShopFor(data, dock.Name, module.Id, number) == null) return "This is not sold here.";
+            var mark = Mark.Find(data, number);
+            var price = module.Price * mark.Price;
+            var ranks = sim.World.Find<Rank>();   // Levels writes it; without it the player is level 1
+            var level = ranks != null && ranks.Has(c.Entity) ? Math.Max(1, ranks.Get(c.Entity).Level) : 1;
+            if (level < mark.Level) return "Needs level " + mark.Level + ".";
+            var owned = sim.World.Find<ModuleParts>();
+            if (mark.Parts > 0 && (owned == null || !owned.Has(c.Entity) || owned.Get(c.Entity).Count < mark.Parts)) return "Not enough module parts.";
             if (purse.Coins < price) return "Not enough coins.";
+            if (mark.Parts > 0) owned.Get(c.Entity).Count -= mark.Parts;
             purse.Coins -= price;
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, 1);
             sim.Emit(new Event(TradeFeature.Bought, c.Entity, price));

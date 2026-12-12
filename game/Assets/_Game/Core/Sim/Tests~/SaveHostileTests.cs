@@ -96,9 +96,9 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':2,", "", "no version")]
-        [TestCase("'v':2", "'v':'2'", "expected a number")]
-        [TestCase("'v':2", "'v':3", "unknown")]
+        [TestCase("'v':3,", "", "no version")]
+        [TestCase("'v':3", "'v':'3'", "expected a number")]
+        [TestCase("'v':3", "'v':4", "unknown")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
         {
             old = old.Replace('\'', '"');

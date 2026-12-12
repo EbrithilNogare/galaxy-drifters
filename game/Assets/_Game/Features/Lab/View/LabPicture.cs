@@ -1,0 +1,93 @@
+using GD.Core.View;
+using GD.Features.Lab.Sim;
+using UnityEngine;
+
+namespace GD.Features.Lab.View
+{
+    /// <summary>The 3D picture behind the Lab screen (the user's design, design/gdd-data.js → ui.screens → lab): Core.View's <see cref="ShipPicture"/> (a copy of the player's own ship, its camera and texture) with floor 1 only (the deck with
+    /// the lab, no hull). <see cref="Pose"/> moves the camera between the whole-ship framing of the Fit screen (0) and the lab (1): it zooms in and tilts from straight down to the tilt of data/labview.json while it goes.
+    /// <see cref="Where"/> says where a point of the model is in the picture, so the plates follow the moving camera. A model without a deck or without the lab anchor just never zooms; a missing plate anchor is a plate that does not show.</summary>
+    sealed class LabPicture : System.IDisposable
+    {
+        /// <summary>The names of the machines' plate anchors in a ship's model (art/specs/lab.md): "plate_" + one of these.</summary>
+        public static readonly string[] Machines = { "collector_hydrogen", "collector_helium", "collector_neon", "collector_xenon", "crafter", "desk", "store", "rack", "specimen" };
+
+        readonly ShipPicture ship;
+        readonly LabLook look;
+        readonly Vector3 wholeCenter, labCenter;
+        readonly float wholeSize, labSize;
+        float shown = -1f;
+
+        public RenderTexture Texture => ship.Texture;
+        /// <summary>True when the model has the lab's anchor, so there is something to zoom onto.</summary>
+        public bool HasLab { get; }
+
+        /// <summary>Null when the ship has no model to copy.</summary>
+        public static LabPicture Make(ViewContext view, int pixelsW, int pixelsH)
+        {
+            var ship = ShipPicture.Make(view, "Lab picture", pixelsW, pixelsH);
+            return ship != null ? new LabPicture(view, ship) : null;
+        }
+
+        LabPicture(ViewContext view, ShipPicture ship)
+        {
+            this.ship = ship;
+            look = LabLook.Of(view.Data);
+            ModelParts.Show(ship.Copy, Side.Outside, true);
+            var bounds = ModelParts.BoundsOf(ship.Copy);
+            ModelParts.Show(ship.Copy, Side.Inside);
+            OnlyFirstFloor();
+            bounds.Encapsulate(ModelParts.BoundsOf(ship.Copy));
+            wholeCenter = bounds.center;
+            wholeSize = Mathf.Max(bounds.size.z / 2f, bounds.size.x / 2f / ship.Aspect) / 0.88f;   // the whole ship fills 88% of the picture, as in Fit
+            HasLab = ship.FindAnchor("lab_", 0, out var lab);
+            labCenter = wholeCenter; labSize = wholeSize;
+            if (HasLab)
+            {
+                var s = lab.lossyScale.x;
+                float across = look.LabCells[0] * s, along = look.LabCells[1] * s, high = look.LabCells[2] * s, tilt = look.Tilt * Mathf.Deg2Rad;
+                labCenter = lab.position + Vector3.up * high * 0.5f;
+                labSize = Mathf.Max(across / (2f * ship.Aspect * look.Fill), (along * Mathf.Cos(tilt) + high * Mathf.Sin(tilt)) / (2f * look.Fill));
+            }
+            Pose(0f);
+        }
+
+        /// <summary>The lab is on floor 1 (the model's "_floor_0"): the other decks, which would hang over it under a tilted camera, are not drawn.</summary>
+        void OnlyFirstFloor()
+        {
+            foreach (Transform layer in ship.Copy.transform)
+            {
+                if (!layer.name.Contains("_floor_") || layer.name.EndsWith("_floor_0")) continue;
+                foreach (var r in layer.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            }
+        }
+
+        /// <summary>Where the camera is at <paramref name="progress"/> (0 = the whole ship from straight above, 1 = the lab at the tilt of the data), with the zoom eased at both ends. Draws the picture again when it moved.</summary>
+        public void Pose(float progress)
+        {
+            progress = Mathf.Clamp01(progress);
+            if (Mathf.Abs(progress - shown) < 0.0005f) return;
+            shown = progress;
+            var e = progress * progress * (3f - 2f * progress);
+            var rotation = Quaternion.Euler(90f - look.Tilt * e, 0f, 0f);   // 90 = straight down, the screen's up = north; a smaller number looks from the south, as the game camera does
+            ship.Camera.orthographicSize = wholeSize * Mathf.Pow(labSize / wholeSize, e);
+            ship.Camera.transform.SetPositionAndRotation(Vector3.Lerp(wholeCenter, labCenter, e) - rotation * Vector3.forward * 100f, rotation);
+            ship.Camera.Render();
+        }
+
+        /// <summary>Where a world point is in the picture: 0..1 from the left, 0..1 from the top.</summary>
+        public Vector2 Where(Vector3 world)
+        {
+            var v = ship.Where(world);
+            return new Vector2(v.x, v.y);
+        }
+
+        /// <summary>How many art pixels one world unit of the model is across, when the camera is zoomed in on the lab and the picture is <paramref name="artWidth"/> art pixels wide.</summary>
+        public float ArtPerUnit(int artWidth) => artWidth / (2f * labSize * ship.Aspect);
+
+        /// <summary>The plate anchor of a machine (<see cref="Machines"/>) in the model, or null when this ship's model has none. Looked up once, when the plates are made.</summary>
+        public Transform PlateNode(string machine) => ship.FindAnchor("plate_" + machine + "_", 0, out var node) ? node : null;
+
+        public void Dispose() => ship.Dispose();
+    }
+}

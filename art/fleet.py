@@ -6,7 +6,7 @@ import bpy
 import kit
 from kit import B, part_def, tri_count
 from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
-                     decal_rect, slope_dashes, greeble, Props, lab_room, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
+                     decal_rect, slope_dashes, greeble, Props, lab_room, lab_anchors, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
 
 POD_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 # the two-tier body: keel, chine (the plan's outline), lower wall up to a ledge at floor 2, the upper hull, its sloped edge and the roof
@@ -764,15 +764,13 @@ def mili_floor(b, S, f):
 
     # the lab in the nose, scaled to fit (S.lab_place); a door in its back wall, screens beside it
     for x0_, x1_ in ((-W / 2 - t, -u(1.2)), (u(1.2), W / 2 + t)):
-        low_wall(x0_, lab_y - D / 2 - t / 2, x1_, lab_y - D / 2 - t / 2)
+        low_wall(x0_, lab_y - D / 2 - t / 2, x1_, lab_y - D / 2 - t / 2, h=LAB_FRONT_WALL)
     for e in (-1, 1):
         low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
     low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
     P.door(0, lab_y - D / 2 - t / 2, 0, w=2.4)
-    b.anchor('lab', (0, lab_y, z), scale=sc)
     b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
-    for x in (-W / 4, W / 4):
-        b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+    lab_anchors(b, S, lab_y, z, sc)
     wy = lab_y - D / 2 - t
     for e in (-1, 1):
         P.bank(e * .45, wy, e * .95, wy, .5, 1.1, 'screens', side=-1)

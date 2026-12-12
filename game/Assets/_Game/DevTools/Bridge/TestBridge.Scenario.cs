@@ -58,6 +58,7 @@ namespace GD.DevTools.Bridge
             if (run == null) throw new InvalidOperationException("no scenario is running: call gd.runScenario(json)");
             if (run.Advance(out var snap))
             {
+                if (snap.Screen != null) GD.Core.View.ScreenRemote.Open?.Invoke(snap.Screen, snap.ScreenAt, snap.ScreenTab);   // the snapshot shows a menu screen (the tool draws two frames, then takes the picture)
                 var o = Json.Obj().Add("name", Json.Of(snap.Name)).Add("tick", Json.Of(snap.Tick)).Add("state", snap.State);
                 return Json.Obj().Add("done", Json.Of(false)).Add("snapshot", o).ToString();
             }

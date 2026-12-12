@@ -1,0 +1,6 @@
+[
+  { "id": "crafter", "name": "Crafter",       "does": "Each level crafts in 0.85 times the time", "timeFactor": 0.85 },
+  { "id": "desk",    "name": "Research desk", "does": "Each level researches in 0.8 times the time", "timeFactor": 0.8 },
+  { "id": "rack",    "name": "Queue rack",    "does": "+1 queue slot per level", "queuePerLevel": 1 },
+  { "id": "store",   "name": "Cell store",    "does": "Holds your fuel cells", "holds": [4, 10, 25, 50, 100] }
+]

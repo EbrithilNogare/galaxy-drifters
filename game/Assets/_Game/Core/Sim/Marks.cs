@@ -18,6 +18,8 @@ namespace GD.Core.Sim
         public float Grow { get; }
         public float Mult { get; }
         public int Price { get; }
+        /// <summary>The module parts (made in the lab) a module of this mark costs on top of its coins; 0 for none.</summary>
+        public int Parts { get; }
 
         public Mark(Fields f)
         {
@@ -28,7 +30,8 @@ namespace GD.Core.Sim
             if (Number < 1 || Number > 9) throw f.Bad("id", $"is {Number}, must be 1 to 9");
             if (Level < 1 || Price < 1 || !(Grow > 0) || !(Mult > 0)) throw f.Bad("level", $"level, price, grow and mult must be above 0");
             f.Skip("color");
-            if (f.Has("parts")) f.Skip("parts");
+            Parts = f.Has("parts") ? f.Int("parts") : 0;
+            if (Parts < 0 || Parts > 99) throw f.Bad("parts", $"is {Parts}, must be 0 to 99");
         }
 
         public static Topic<Mark> Topic() => new Topic<Mark>("marks", f => new Mark(f));

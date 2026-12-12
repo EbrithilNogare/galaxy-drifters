@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "name": "lab-screen",
+  "note": "The Lab screen and the cells in Trade, as pictures of the real build (npm run play): 3 hours away fill the tanks (hydrogen 180, helium 90), one fuel cell is crafted (the Lab button gets its dot: something finished), then two more cells are queued and faster collecting I is studied. Snapshots: lab-dot (the HUD, the dot on the Lab button), lab-zoom-start (the Lab screen open on the whole ship, as in Fit), lab-zoom-mid (0.3 s into the zoom, the camera half way and tilting; the plates show only from 60 percent of the zoom), lab-zoomed (the lab, 40 degrees from vertical, plates on every machine), lab-craft and lab-research (the other tabs), lab-closed. Then the ship flies to Earth Station and buys a fuel cell for 50 coins: trade-cells (the cell row with 1 cell of 4, price 50, Buy; the M3 rows with their parts and level) and trade-cells-bought (2 cells of 4 and two cell jobs waiting: the store is full, Buy is dimmed; it is compared with lab-closed, because one number of the row is too little to change 0.1 percent of the picture). A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them. Every number is the Sim's.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    { "at": 1, "expect": { "path": "entities[id=1].lab.levels.hydrogen", "value": 1 } },
+    { "at": 2, "command": { "type": "lab.away:10800", "entity": 1 } },
+    { "at": 4, "expect": { "path": "entities[id=1].lab.gas.hydrogen", "value": 180 } },
+    { "at": 4, "expect": { "path": "entities[id=1].lab.gas.helium", "value": 90 } },
+    { "at": 5, "command": { "type": "lab.craft:cell", "entity": 1 } },
+    { "at": 6, "command": { "type": "lab.away:300", "entity": 1 } },
+    { "at": 8, "expect": { "path": "entities[id=1].cells.count", "value": 1 } },
+    { "at": 8, "expect": { "path": "entities[id=1].lab.noted", "value": 1 } },
+    { "at": 9, "command": { "type": "lab.craft:cell", "entity": 1 } },
+    { "at": 9, "command": { "type": "lab.craft:cell", "entity": 1 } },
+    { "at": 9, "command": { "type": "lab.study:faster1", "entity": 1 } },
+    { "at": 12, "expect": { "path": "entities[id=1].cells.queued", "value": 2 } },
+    { "at": 12, "expect": { "path": "entities[id=1].lab.gas.hydrogen", "value": 65 } },
+    { "at": 12, "expect": { "path": "entities[id=1].lab.research.topic", "value": "faster1" } },
+    { "at": 14, "snapshot": "lab-dot" },
+    { "at": 15, "snapshot": "lab-zoom-start", "screen": "Lab", "screenAt": 0, "screenTab": "Collect" },
+    { "at": 15, "snapshot": "lab-zoom-mid", "screen": "Lab", "screenAt": 0.3, "differs": "lab-zoom-start" },
+    { "at": 15, "snapshot": "lab-zoomed", "screen": "Lab", "screenAt": 5, "differs": "lab-zoom-mid" },
+    { "at": 15, "snapshot": "lab-craft", "screen": "Lab", "screenAt": 5, "screenTab": "Craft", "differs": "lab-zoomed" },
+    { "at": 15, "snapshot": "lab-research", "screen": "Lab", "screenAt": 5, "screenTab": "Research", "differs": "lab-craft" },
+    { "at": 16, "snapshot": "lab-closed", "screen": "" },
+    { "at": 17, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
+    { "at": 699, "snapshot": "trade-cells", "screen": "Trade" },
+    { "at": 700, "command": { "type": "trade.cell", "entity": 1 } },
+    { "at": 705, "expect": { "path": "entities[id=1].coins", "value": 450 } },
+    { "at": 705, "expect": { "path": "entities[id=1].cells.count", "value": 2 } },
+    { "at": 706, "snapshot": "trade-cells-bought", "screen": "Trade", "differs": "lab-closed" }
+  ]
+}

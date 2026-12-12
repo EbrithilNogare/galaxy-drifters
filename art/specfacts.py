@@ -49,6 +49,7 @@ PLANET = {
 def seed(mid, group, fam):
     """(job, look, never) for a model: one honest sentence each, from the model sheet."""
     k = mid.split('_')
+    if group == 'lab': return ('The lab room seen on its own on the Lab screen.', 'See the spec file: the same machines as on every ship, with a low rim wall on three sides.', 'Walls on the front side, textures.')
     if group == 'module':
         return ('Seen only on the fit screen, inside the ship.', 'A %s on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: %s. A bigger mark is the same machine with more of it, not scaled up.' % (k[1], MOD[k[1]]), 'More than 0.69 cell tall (it must fit under the deck above).')
     if group == 'gun':

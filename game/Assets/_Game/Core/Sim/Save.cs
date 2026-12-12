@@ -16,8 +16,8 @@ namespace GD.Core.Sim
 
         const int MaxLevel = 1000;
 
-        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2);
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -42,6 +42,7 @@ namespace GD.Core.Sim
                 .Add("setups", setups)
                 .Add("stock", Json.Of(SaveText.Stock(d.Stock)))
                 .Add("cargo", Json.Of(SaveText.Cargo(d.Cargo)))
+                .Add("lab", SaveLab.Write(d.Lab))
                 .ToString();
             int bytes = Encoding.UTF8.GetByteCount(text);
             if (bytes > MaxBytes) throw new InvalidOperationException($"the save has {bytes} bytes, the limit is {MaxBytes}");
@@ -118,6 +119,7 @@ namespace GD.Core.Sim
                 d.Setups.Add(setup);
             }
             d.Cargo = SaveText.ReadCargo(save.Need("cargo").AsString());
+            d.Lab = SaveLab.Read(save.Need("lab"));
             return d;
         }
 

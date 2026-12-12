@@ -18,6 +18,7 @@ OUT = args[0]
 want = args[1:] or ['all']
 ships = [s for s in fleet.DESIGNS if 'all' in want or s in want]
 models = [m for w in want if w not in fleet.DESIGNS for m in catalog.ids(w)]
+if 'lab' not in want: models = [m for m in models if catalog.MODELS[m][1] != 'lab']   # the lab on its own is for pictures (art/lab.py): the game draws the lab on each ship; `export.py -- <dir> lab` still writes it
 
 def export(objs, path):
     bpy.ops.object.select_all(action='DESELECT')

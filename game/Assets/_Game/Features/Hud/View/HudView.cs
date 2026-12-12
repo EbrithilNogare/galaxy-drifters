@@ -1,3 +1,4 @@
+using System;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Hud.Sim;
@@ -44,10 +45,17 @@ namespace GD.Features.Hud.View
             self.root.Resized += self.Build;
             self.Build();
             self.Draw();
+            ScreenRemote.Open = self.opener = self.Show;
             return self;
         }
 
-        void OnDestroy() => MenuRow.SetUsed(0);
+        Action<string, float, string> opener;
+
+        void OnDestroy()
+        {
+            MenuRow.SetUsed(0);
+            if (ScreenRemote.Open == opener) ScreenRemote.Open = null;
+        }
 
         void Build()
         {
@@ -72,6 +80,14 @@ namespace GD.Features.Hud.View
             menu.SetOpen(null);
         }
 
+        /// <summary>What a scenario's snapshot asks, through <see cref="ScreenRemote"/>: opens a screen (empty text closes) and poses its own animation at a moment, on a tab.</summary>
+        void Show(string id, float seconds, string tab)
+        {
+            if (string.IsNullOrEmpty(id)) { Close(); return; }
+            Open(id);
+            if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenPose>()) screen.Pose(seconds, tab);
+        }
+
         /// <summary>Pointing at a menu button (the pointer does it by itself; pictures and tests call it).</summary>
         public void Point(int index) => menu.Show(index);
 
@@ -91,6 +107,7 @@ namespace GD.Features.Hud.View
             status.Draw(view.Hud, sim, view.Player, root.Big);
             map.Draw(sim, view.Hud, view.Player);
             menu.Refresh(map.OverStation);
+            menu.Badges(view.Hud, sim, view.Player);
             if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim
         }
 

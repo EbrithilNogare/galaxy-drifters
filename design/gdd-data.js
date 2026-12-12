@@ -74,7 +74,7 @@ window.GDD = {
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloud-save", deps: [],                    milestone: "M6", desc: "Account, sign-in, save copied to the server for other devices" },
-      { id: "lab",        deps: ["cargo"],             milestone: "M7", desc: "Gas, fuel cells, module parts, research" },
+      { id: "lab",        deps: [],                    milestone: "M1", desc: "Gas collectors, fuel cells and module parts, research; offline up to 8 h (first slice: the whole lab)" },
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["contracts"],         milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
@@ -114,12 +114,12 @@ window.GDD = {
         "Drag a module from a drawer onto the ship (or tap it, then tap a place). Places where it fits get an orange edge. Dropping it on a fitted module swaps them, if it fits; if not, the old one stays. Click a module on the ship to take it out.",
         "Buying is only in Trade." ] },
       { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
-        "Left: the lab room picture, large, with its numbers on the machines: each tank's level (or the time left on its upgrade) and how full it is, the crafter's job and queue, the research topic and time left, the finished cells (out of what the cell store holds) and parts on the racks.",
+        "Left: the lab room as the game's own 3D model seen from above at an angle, large, with a small plate on each machine: a tank's gas, level and how full it is (or the time left on its upgrade), the crafter's job and queue, the research desk's topic and time left, the cell store's cells out of what it holds, the rack's parts and queue slots.",
         "Click a machine, or a tab (Collect, Craft, Research), to open its part on the right; the chosen machine gets an orange outline.",
-        "Collect: the four collectors with level, rate per hour and tank. The chosen one shows its next level, the cost (its own gas and coins), the level it needs, the time, and Upgrade.",
-        "Craft: recipes with gas costs and time, an amount (- and +), Add to queue, the queue with progress; X takes a job out. Then the crafter's upgrade.",
-        "Research: topics, where they come from and how long they take; a language needs its book. Start. Then the research desk's upgrade.",
-        "Running now: the three slots, one upgrade, one craft and one research, each with what runs and the time left." ] },
+        "Collect: the four collectors with level, rate per hour (times the place and the research) and tank; a collector that opens at a higher player level says which. The chosen one shows its next level, the cost (its own gas and coins), the level it needs, the time, and Upgrade.",
+        "Craft: recipes with gas costs and time, an amount (- and +), Add to queue (refused with the reason when the queue or the cell store is full), the queue with progress; X takes a job out and gives its gas back. Then the crafter's, the rack's and the cell store's upgrades (helium).",
+        "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade.",
+        "Running now: the three slots, one upgrade, one craft and one research, each with what runs and the time left. A short line says what finished since you last looked." ] },
       { id: "missions", name: "Missions (comms)", open: "Missions button, anywhere", parts: [
         "Tabs Active and Done on top. Under Active: Main, Side and Contracts one below the other. Done lists finished missions with what you learned. Long lists scroll (wheel, or drag on phones).",
         "Right: the message. The sender is a hologram (flat cyan pixels and scanlines, no glow) with name and relay delay; the delay grows with the galaxy, alien senders are translated by your lab.",
@@ -326,36 +326,7 @@ window.GDD = {
   // Between systems: jump at the edge, arrive at the edge of the next one (docs/design/05-energy-flight.md).
   travel: { jumpSeconds: 10, cellsPerJump: 1, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
 
-  // On every ship, not a module (docs/design/10-lab.md). Times are first values.
-  lab: {
-    // One collector per gas, each with its own level. rate = per hour, tank = how much it holds; index = level - 1. The place changes the rate.
-    collectors: [
-      { gas: "hydrogen", name: "Hydrogen", color: "#c8d0dc", opens: 1, rate: [60, 90, 130, 180, 240], tank: [500, 800, 1200, 1800, 2500] },
-      { gas: "helium", name: "Helium", color: "#ffd24a", opens: 1, rate: [30, 45, 65, 90, 120], tank: [300, 500, 800, 1200, 1800] },
-      { gas: "neon", name: "Neon", color: "#ff9f3a", opens: 8, rate: [10, 16, 24, 34, 46], tank: [150, 250, 400, 600, 900] },
-      { gas: "xenon", name: "Xenon", color: "#c58cff", opens: 15, rate: [4, 6, 9, 13, 18], tank: [60, 100, 160, 240, 360] },
-    ],
-    // Upgrades take time; only one runs at a time in the whole lab. index = the new level - 2. gas: a collector pays in its own gas, a machine in helium.
-    upgrade: { coins: [5000, 15000, 40000, 100000], gas: [100, 250, 600, 1500], minutes: [10, 30, 120, 360], level: [1, 5, 10, 20] },
-    machines: [
-      { id: "crafter", name: "Crafter", does: "-15% craft time per level" },
-      { id: "desk", name: "Research desk", does: "-20% research time per level" },
-      { id: "rack", name: "Queue rack", does: "+1 queue slot per level" },
-      { id: "store", name: "Cell store", does: "Holds your fuel cells", holds: [4, 10, 25, 50, 100] }, // holds: index = level - 1
-    ],
-    queue: 3, // crafting queue at the start; research runs one topic at a time
-    crafts: [
-      { id: "cell", name: "Fuel cell", minutes: 2, cost: { hydrogen: 40, helium: 10 } },
-      { id: "parts", name: "Module parts", minutes: 20, cost: { helium: 20, neon: 10 } },
-    ],
-    research: [
-      { id: "krett", name: "Krett language", from: "book", minutes: 240 },
-      { id: "wenna", name: "Wenna language", from: "book", minutes: 240 },
-      { id: "shard", name: "Crystal shard", from: "drop", minutes: 45 },
-      { id: "faster", name: "Faster collecting", from: "lab", minutes: 120 },
-    ],
-    offlineHours: 8,
-  },
+  // The lab (docs/design/10-lab.md) lives in data/labgases.json, labmachines.json, labrecipes.json, labresearch.json and labtuning.json; GDD.lab is built from them at the end of this file.
 
 
   // NPC pilots, only in the Milky Way (docs/design/03-universe-zones.md).
@@ -460,6 +431,7 @@ window.GDD = {
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
+      { id: "lab",      family: "lab",      kinds: [],                                      size: [2, 2.4],  budget: "lab", note: "the lab room on its own (rim walls on three sides), for pictures only, not shipped; on a ship it is the part without walls" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
     ],
   },
@@ -569,7 +541,7 @@ window.GDD = {
     { id: "M4", name: "Trade",        goal: "Station market, buy ships, garage." },
     { id: "M5", name: "Danger",       goal: "Zones, enemies, NPC pilots, combat, death & respawn." },
     { id: "M6", name: "Universe",     goal: "The 31 hex systems, edge jumps, the Sunlighter base, black holes, galaxy map, save/load." },
-    { id: "M7", name: "Depth",        goal: "The lab, skills, story missions, the Milky Way complete." },
+    { id: "M7", name: "Depth",        goal: "Skills, story missions, the Milky Way complete." },
     { id: "M8", name: "Ember",        goal: "Krett and Wenna, their stations, the Burn." },
     { id: "M9", name: "Shroud",       goal: "Oolm, Tesk, the Scar, the Hush." },
     { id: "M10", name: "Halo",        goal: "The Halo, M4 modules, relics, polish." },
@@ -583,6 +555,16 @@ if (!window.GDD_DATA) throw new Error('design/data.gen.js is not loaded: add <sc
 for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   if (topic in window.GDD) throw new Error(`gdd-data.js: ${topic} is in data/${topic}.json too: a topic lives in one place`);
   window.GDD[topic] = list;
+}
+
+// GDD.lab, the lab's numbers in the shape the design pages and art/shipkit.py read (collectors, upgrade, machines, queue, crafts, research, offlineHours), from the topics in data/.
+{
+  const D = window.GDD_DATA, t = (D.labtuning || []).find(e => e.id === 'default');
+  if (t) window.GDD.lab = {
+    collectors: D.labgases.map(g => Object.assign({ gas: g.id }, g)),
+    upgrade: t.upgrade, machines: D.labmachines, queue: t.queue, crafts: D.labrecipes, research: D.labresearch,
+    offlineHours: t.offlineHours, maxLevel: t.maxLevel, partsMax: t.partsMax, places: t.places,
+  };
 }
 
 // Numbers that left shipRules for the mechanic that reads them (data/combat.json, data/mining.json): the design pages and tools still look in shipRules.

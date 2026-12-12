@@ -15,6 +15,10 @@ namespace GD.Features.Trade.Sim
         public const string Buy = "trade.buy";
         /// <summary>Sell a module that is owned but not fitted back, for <see cref="TradeTuning.SellShare"/> of its price: type <c>trade.resell:&lt;module id&gt;:&lt;mark&gt;</c> (use <see cref="ResellOf"/>). Only over a dock.</summary>
         public const string Resell = "trade.resell";
+        /// <summary>Buy one fuel cell for <see cref="TradeTuning.CellPrice"/> coins: type <c>trade.cell</c>. Only over a dock, and only when Core's <see cref="Cells"/> store exists (the lab makes it) and has room.</summary>
+        public const string Cell = "trade.cell";
+        /// <summary>A fuel cell was bought: entity = the ship, other = the coins it cost.</summary>
+        public const string CellBought = "cell.bought";
         /// <summary>A resource was sold: entity = the ship, other = the coins it paid, value = the pieces. One event per resource.</summary>
         public const string Sold = "cargo.sold";
         /// <summary>A module was bought: entity = the ship, other = the coins it cost.</summary>
@@ -30,10 +34,18 @@ namespace GD.Features.Trade.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new TradeSystem(data) };
 
-        /// <summary>The shop of a station, or null.</summary>
-        public static Shop ShopAt(DataSet data, string station)
+        /// <summary>Every shop of a station (one for each mark it sells), in file order; empty when it sells nothing.</summary>
+        public static List<Shop> ShopsAt(DataSet data, string station)
         {
-            foreach (var s in data.Get(Shop.Topic())) if (s.Station == station) return s;
+            var list = new List<Shop>();
+            foreach (var s in data.Get(Shop.Topic())) if (s.Station == station) list.Add(s);
+            return list;
+        }
+
+        /// <summary>The shop of the station that lists this module at this mark, or null.</summary>
+        public static Shop ShopFor(DataSet data, string station, string module, int mark)
+        {
+            foreach (var s in ShopsAt(data, station)) if (s.Mark == mark && System.Array.IndexOf(s.Modules, module) >= 0) return s;
             return null;
         }
     }
@@ -59,10 +71,13 @@ namespace GD.Features.Trade.Sim
         public string Id { get; }
         public float[] ResourceValue { get; }
         public float SellShare { get; }
+        /// <summary>The coins one fuel cell costs at any dock.</summary>
+        public int CellPrice { get; }
 
         public TradeTuning(Fields f)
         {
-            Id = f.String("id"); ResourceValue = f.Floats("resourceValue"); SellShare = f.Float("sellShare");
+            Id = f.String("id"); ResourceValue = f.Floats("resourceValue"); SellShare = f.Float("sellShare"); CellPrice = f.Int("cellPrice");
+            if (CellPrice < 1 || CellPrice > 100000) throw f.Bad("cellPrice", $"is {CellPrice}, must be 1 to 100000");
             if (ResourceValue.Length != 6) throw f.Bad("resourceValue", $"has {ResourceValue.Length} numbers, must be 6 (one for each tier 0 to 5)");
             foreach (var v in ResourceValue) if (!(v >= 0 && v <= 100000)) throw f.Bad("resourceValue", $"has {v}, must be 0 to 100000");
             if (!(SellShare >= 0 && SellShare <= 1)) throw f.Bad("sellShare", $"is {SellShare}, must be 0 to 1");
@@ -77,7 +92,7 @@ namespace GD.Features.Trade.Sim
         }
     }
 
-    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and the modules it lists, all at one mark.</summary>
+    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and the modules it lists, all at one mark (a station that sells two marks has two entries).</summary>
     public sealed class Shop : IEntry, ILinks
     {
         public string Id { get; }

@@ -59,5 +59,18 @@ namespace GD.Features.Levels.Tests
             var x = sim.World.Find<Experience>().Get(player);
             Assert.That((x.Level, x.Xp), Is.EqualTo((2, 60)));
         }
+
+        [Test]
+        public void TheLevelIsAlsoCoreRankForFeaturesThatOnlyReadIt()
+        {
+            var sim = new Simulation(1, new LevelsSystem(AppSimTests.RepoData()));
+            var player = sim.World.Create();
+            sim.World.Ships.Set(player, new Ship { Class = "nano" });
+            sim.Step();
+            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(1));
+            sim.Send(new Command(LevelsFeature.Grant, player, new Vec2(60, 0)));
+            sim.Step(2);
+            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(2));
+        }
     }
 }

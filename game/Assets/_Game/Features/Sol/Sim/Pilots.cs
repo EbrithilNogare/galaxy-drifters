@@ -75,6 +75,7 @@ namespace GD.Features.Sol.Sim
             if (pilots != null) throw new InvalidOperationException("this Pilots already belongs to a Simulation: make one per Simulation (SolFeature.Systems)");
             pilots = world.AddStore<Pilot>(Pilot.Hash, Pilot.State);
             stations = world.AddStore<Station>(Station.Hash, Station.State);
+            world.AddStore<Place>(Place.Hash, Place.State);   // Core's Place: the zone a ship is in (the lab's rate depends on it)
         }
 
         /// <summary>A point inside the pilots' area (the Sim's random: a point in the square, kept when it is in the circle, so no trigonometry is needed).</summary>
