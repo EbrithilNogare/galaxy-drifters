@@ -71,14 +71,14 @@ namespace GD.EditorTools
         const string BuildInfoPath = "Assets/_Game/Core/View/Resources/BuildInfo.txt";
 
         /// <summary>The game reads its version, commit and New Relic browser key (public by design, docs/security.md) from this file
-        /// (GD.Core.View.BuildInfo); Player() deletes it after the build. A key that is empty or not a browser key (NRJS-… or …NRJB) is left out
+        /// (GD.Core.View.BuildInfo); Player() deletes it after the build. A key that is empty or not a browser key (NRJS-…, NRBR-… or …NRJB) is left out
         /// (the game then sends no logs); its value is never printed.</summary>
         static void WriteBuildInfo(string version, string commit, string key)
         {
             if (version == null || commit == null) return;
             key = key?.Trim() ?? "";
-            var valid = Regex.IsMatch(key, "^(NRJS-[A-Za-z0-9]+|[A-Za-z0-9]{16,64}NRJB)$"); // only a browser key (old form NRJS-…, API-keys form …NRJB): anything else (a licence key ends in NRAL and is secret) never goes into a public build
-            if (key.Length > 0 && !valid) Debug.LogWarning($"NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-… or …NRJB): it is left out of the build and this build sends no logs. Its shape: {key.Length} characters, {(Regex.IsMatch(key, "^[A-Za-z0-9-]+$") ? "letters, digits and dashes only" : "other characters too (spaces? quotes?)")}, ends in {(key.Length > 8 && Regex.IsMatch(key.Substring(key.Length - 4), "^[A-Z]{4}$") ? key.Substring(key.Length - 4) : "no type marker")}."); // the last 4 capitals are New Relic's key type (NRAL, NRJB), not key material
+            var valid = Regex.IsMatch(key, "^(NRJS-[A-Za-z0-9]+|NRBR-[A-Za-z0-9]+|[A-Za-z0-9]{16,64}NRJB)$"); // only a browser key (NRJS-…, NRBR-… or …NRJB): anything else (a licence key ends in NRAL and is secret) never goes into a public build
+            if (key.Length > 0 && !valid) Debug.LogWarning($"NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-…, NRBR-… or …NRJB): it is left out of the build and this build sends no logs. Its shape: {key.Length} characters, {(Regex.IsMatch(key, "^[A-Za-z0-9-]+$") ? "letters, digits and dashes only" : "other characters too (spaces? quotes?)")}, ends in {(key.Length > 8 && Regex.IsMatch(key.Substring(key.Length - 4), "^[A-Z]{4}$") ? key.Substring(key.Length - 4) : "no type marker")}."); // the last 4 capitals are New Relic's key type (NRAL, NRJB), not key material
             File.WriteAllText(BuildInfoPath, valid ? $"{version} {commit} {key}" : $"{version} {commit}");
             AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
         }

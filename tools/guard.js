@@ -22,7 +22,7 @@ const SECRET = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'], [/\bAKIA[0-9A-Z]{16}\b/, 'AWS key'],
   [/\bgh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'], [/\bgithub_pat_[A-Za-z0-9_]{40,}/, 'GitHub token'],
   [/\bAIza[0-9A-Za-z_-]{35}\b/, 'Google API key'], [/\bGOCSPX-[A-Za-z0-9_-]{20,}/, 'Google OAuth secret'],
-  [/\bNRAK-[A-Z0-9]{20,}/, 'New Relic user key'], [/\b[a-z0-9]{36}NRAL\b/i, 'New Relic licence key']  /* EU keys start with "eu01x", so not only hex */, [/\bNRJS-[a-f0-9]{16,}/, 'New Relic browser key'], [/\b[a-z0-9]{36}NRJB\b/i, 'New Relic browser key'],
+  [/\bNRAK-[A-Z0-9]{20,}/, 'New Relic user key'], [/\b[a-z0-9]{36}NRAL\b/i, 'New Relic licence key']  /* EU keys start with "eu01x", so not only hex */, [/\bNRJS-[a-f0-9]{16,}/, 'New Relic browser key'], [/\b[a-z0-9]{36}NRJB\b/i, 'New Relic browser key'], [/\bNRBR-[a-f0-9]{16,}/i, 'New Relic browser key'],
   [/\bxox[abposr]-[A-Za-z0-9-]{10,}/, 'Slack token'], [/\b[rs]k_live_[A-Za-z0-9]{16,}/, 'Stripe key'], [/\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}/, 'Resend key'],
   [/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, 'signed token (JWT)'],
   [/\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@'"`]+:[^\s/@'"`]{3,}@/i, 'password inside a URL'],
