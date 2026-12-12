@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.CloudSave.View",
+    "rootNamespace": "GD.Features.CloudSave.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.Features.CloudSave.Sim"],
+    "autoReferenced": true
+}

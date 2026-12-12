@@ -1,3 +1,4 @@
+using System;
 using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Core.View;
@@ -31,7 +32,20 @@ namespace GD.App.View
         public Camera Show()
         {
             var data = GameData.Load();
-            var sim = NewGame.Create(Seed, data, out var player);
+            var rules = GameSave.Rules(data);
+            var basis = DeviceSave.Enabled ? ReadDeviceSave(rules) : null; // the Editor starts a new game: its PlayerPrefs would leak from one test run into the next
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            Simulation sim;
+            int player;
+            try { sim = NewGame.Create(Seed, data, out player, basis, now); }
+            catch (Exception) when (basis != null) // a save that reads but does not start (data changed under it): keep it, start new
+            {
+                Debug.LogWarning("device save does not fit this version: kept as a backup, starting a new game");
+                DeviceSave.KeepBackup(DeviceSave.Text);
+                basis = null;
+                sim = NewGame.Create(Seed, data, out player, null, now);
+            }
+            DeviceSave.Started();
             Driver = gameObject.AddComponent<TickDriver>();
             Driver.Run(sim);
             var camera = GameCamera.Create();
@@ -48,8 +62,23 @@ namespace GD.App.View
             Bodies.Add(player, body);
             var pointer = gameObject.AddComponent<PointerInput>();
             pointer.Init(Driver, camera, player);
+            if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
             FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player, pointer));
             return camera.Camera;
+        }
+
+        /// <summary>The save on the device as a SaveData, or null (none, or unreadable: then the text is kept as a backup and a warning says so, without any of its content).</summary>
+        static SaveData ReadDeviceSave(SaveRules rules)
+        {
+            var text = DeviceSave.Text;
+            if (text == null) return null;
+            try { return Save.Read(text, rules); }
+            catch (FormatException)
+            {
+                Debug.LogWarning($"device save unreadable ({text.Length} characters): kept as a backup, starting a new game");
+                DeviceSave.KeepBackup(text);
+                return null;
+            }
         }
 
         /// <summary>One warm key light from the upper left, a weak cool ambient (docs/design/06-art-style.md).</summary>

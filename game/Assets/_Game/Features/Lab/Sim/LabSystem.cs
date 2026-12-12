@@ -6,12 +6,26 @@ namespace GD.Features.Lab.Sim
 {
     /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place and coins when something writes them, opens the collectors
     /// the level reaches, carries out the lab's commands, moves the lab one tick forward and writes the cells and parts to Core. Runs after Sol and before Trade (Trade reads what it writes) and Levels.</summary>
-    public sealed class LabSystem : ISystem, IHasStores
+    public sealed class LabSystem : ISystem, IHasStores, ISaves
     {
+        readonly DataSet data;
         readonly LabPlan plan;
         Store<Laboratory> labs;
 
-        public LabSystem(DataSet data) { plan = new LabPlan(data); }
+        public LabSystem(DataSet data) { this.data = data; plan = new LabPlan(data); }
+
+        /// <summary>The save's lab is this ship's, saved at <paramref name="unixNow"/>.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (labs.Has(player)) into.Lab = LabFeature.Export(sim.World, player, unixNow);
+        }
+
+        /// <summary>The saved lab, then the time since it was saved (none when it never was, or the clock says earlier) run through it: at most the data's offline hours (<see cref="LabFeature.Import"/>).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var away = from.Lab.Saved > 0 && unixNow > from.Lab.Saved ? unixNow - from.Lab.Saved : 0;
+            LabFeature.Import(data, sim, player, from.Lab, away);
+        }
 
         public void AddStores(World world)
         {

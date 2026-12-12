@@ -22,6 +22,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Trade.Sim.TradeFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
+            topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
             return topics.ToArray();
         }
 
@@ -48,28 +49,43 @@ namespace GD.App.Sim
         public static void Begin(Simulation sim, DataSet data, int player) => GD.Features.Sol.Sim.SolFeature.Begin(sim, data, player);
     }
 
-    /// <summary>A new run: the Sim with every feature on, and the player's ship (the class a new save flies, standing still at the centre).</summary>
+    /// <summary>A new run: the Sim with every feature on, and the player's ship (the class a new save flies, standing still at the centre), or the game a save left off.</summary>
     public static class NewGame
     {
         /// <param name="last">Systems that run after every feature's: the dev build's command recorder (DevTools), tests. The game passes none.</param>
-        public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last) => Make(seed, data, out player, true, last);
+        public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last) => Create(seed, data, out player, null, 0, last);
 
-        /// <summary>The same game with the player alone: no station, no pilots (the features' own scenery), the player at the origin (tests of the scenario interpreter count entities and need a bare world).</summary>
-        public static Simulation Bare(ulong seed, DataSet data, out int player) => Make(seed, data, out player, false, new ISystem[0]);
-
-        static Simulation Make(ulong seed, DataSet data, out int player, bool populate, ISystem[] last)
+        /// <summary>The game started from a save (none: a new game with the start kit). <paramref name="unixNow"/> is the time now in unix seconds (the caller's clock: the Sim reads none),
+        /// so the lab runs the time the game was closed (at most the data's offline hours; docs/design/12-save.md).</summary>
+        public static Simulation Create(ulong seed, DataSet data, out int player, SaveData save, long unixNow, params ISystem[] last)
         {
-            var features = FeatureList.Systems(data, populate);
-            var systems = new List<ISystem>(features);
+            var systems = new List<ISystem>(FeatureList.Systems(data));
             systems.AddRange(last);
             var sim = new Simulation(seed, systems.ToArray());
-            var flown = new SaveData().Flying;
-            if (Ships.Find(data, flown) == null) throw new InvalidOperationException($"the first ship \"{flown}\" is not in data/ships.json");
-            player = sim.World.Create();
+            player = Start(sim, data, save, unixNow);
+            return sim;
+        }
+
+        /// <summary>The same game with the player alone: no station, no pilots (the features' own scenery), the player at the origin (tests of the scenario interpreter count entities and need a bare world).</summary>
+        public static Simulation Bare(ulong seed, DataSet data, out int player)
+        {
+            var sim = new Simulation(seed, FeatureList.Systems(data, false));
+            player = Start(sim, data, null, 0, false);
+            return sim;
+        }
+
+        /// <summary>Puts the player's ship into a Sim that has not stepped, made of any systems (a test leaves a feature out): the class of the save (a new save's without one), the features' <see cref="FeatureList.Begin"/>
+        /// when <paramref name="populate"/>, then the save over it (<see cref="GameSave.Apply"/>). Returns the player's entity.</summary>
+        public static int Start(Simulation sim, DataSet data, SaveData save, long unixNow, bool populate = true)
+        {
+            var flown = (save ?? new SaveData()).Flying;
+            if (Ships.Find(data, flown) == null) throw new InvalidOperationException($"the ship \"{flown}\" is not in data/ships.json");
+            var player = sim.World.Create();
             sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
             sim.World.Ships.Set(player, new Ship { Class = flown });
             if (populate) FeatureList.Begin(sim, data, player);
-            return sim;
+            if (save != null) GameSave.Apply(sim, player, save, unixNow);
+            return player;
         }
     }
 }

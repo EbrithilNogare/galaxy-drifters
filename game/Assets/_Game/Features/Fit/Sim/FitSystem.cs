@@ -8,7 +8,7 @@ namespace GD.Features.Fit.Sim
     /// <summary>Runs before Combat, Flight and Mining (so they read this tick's <see cref="ShipStats"/>). On the first tick a ship exists it gets its <see cref="Fitted"/> and, for the class a new game
     /// flies, the start kit (data/start.json: the module copies owned and where they sit). Then it carries out the fitting commands and writes the ship's stats.
     /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (design/ship-rules.js canFit, overloaded).</summary>
-    public sealed class FitSystem : ISystem, IHasStores
+    public sealed class FitSystem : ISystem, IHasStores, ISaves
     {
         readonly FitRules rules;
         readonly StartKit start;
@@ -80,6 +80,31 @@ namespace GD.Features.Fit.Sim
             foreach (var m in start.Modules) locker.Items.Add(m.module, m.mark, m.count);
             setups.Add(new ShipSetup { Ship = start.Ship, Fitting = new List<Placed>(start.Fitting) });
             fitted.Set(id, new Fitted { Setups = setups });
+        }
+
+        /// <summary>The save's setups are the ship's (an empty one is no setup); the module copies owned are Core's <see cref="Locker"/>, which Core saves.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!fitted.Has(player)) return;
+            into.Setups = new List<ShipSetup>();
+            foreach (var s in fitted.Get(player).Setups)
+                if (s.Fitting.Count > 0) into.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
+        }
+
+        /// <summary>The saved setups, made to fit today's data and the copies owned (Core loads the <see cref="Locker"/> first): a class the data lost, or a module that no longer fits as placed, is dropped.</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var stock = Locker.Of(sim.World, player).Items;
+            var setups = new List<ShipSetup>();
+            foreach (var s in from.Setups)
+            {
+                var ship = rules.Ship(s.Ship);
+                if (ship == null) continue;
+                var kept = new List<Placed>();
+                foreach (var p in s.Fitting) rules.Keep(ship.Shape, stock, kept, p);
+                setups.Add(new ShipSetup { Ship = s.Ship, Fitting = kept });
+            }
+            fitted.Set(player, new Fitted { Setups = setups });
         }
 
         static ShipSetup Setup(ref Fitted f, string shipClass)

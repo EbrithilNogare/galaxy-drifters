@@ -73,7 +73,7 @@ window.GDD = {
       { id: "combat",     deps: ["flight"],            milestone: "M2", desc: "Focus, lasers, shields, HP, anger, wrecks and their salvage, ship loss (first slice: Earth pilots)" },
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
-      { id: "cloud-save", deps: [],                    milestone: "M6", desc: "Account, sign-in, save copied to the server for other devices" },
+      { id: "cloudsave",  deps: [],                    milestone: "M6", desc: "The device save copied to the server's guest save (the newer copy wins at start, silently); account sign-in comes later" },
       { id: "lab",        deps: [],                    milestone: "M1", desc: "Gas collectors, fuel cells and module parts, research; offline up to 8 h (first slice: the whole lab)" },
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },

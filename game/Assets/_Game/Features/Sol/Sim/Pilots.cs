@@ -40,7 +40,7 @@ namespace GD.Features.Sol.Sim
     /// <summary>Flies every <see cref="Pilot"/>; runs before Core's Motion, which moves the bodies. The velocity eases toward the wanted one (toward
     /// the point at the pilot's pace, slower near it), like Flight's: same feel, own rules. Never stuck: a pilot that has not arrived within
     /// <see cref="PilotTuning.LegMax"/> picks a new point.</summary>
-    public sealed class Pilots : ISystem, IHasStores
+    public sealed class Pilots : ISystem, IHasStores, ISaves
     {
         readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
         readonly PilotTuning t;
@@ -113,6 +113,17 @@ namespace GD.Features.Sol.Sim
 
         /// <summary>North, up the screen: where a ship's nose points before it has flown (the same as Flight's).</summary>
         const float North = 1.5707964f;
+
+        /// <summary>The save's system is the one Sol lays out (the only one today).</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow) => into.System = system.Id;
+
+        /// <summary>A save from a system this game does not lay out, or from a point outside this one (<see cref="StarSystem.Far"/>: far out, float steps are lost and the ship could never fly back),
+        /// starts at this system's start point (Core has put the ship at the saved position).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var inside = from.X >= -StarSystem.Far && from.X <= StarSystem.Far && from.Y >= -StarSystem.Far && from.Y <= StarSystem.Far;
+            if (from.System != system.Id || !inside) sim.World.Bodies.Set(player, Body.At(system.Start));
+        }
 
         public void Tick(Simulation sim)
         {

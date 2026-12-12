@@ -155,6 +155,13 @@ namespace GD.Features.Fit.Sim
             return null;
         }
 
+        /// <summary>A saved module, when it still fits as it was placed (a module and level the data knows, the right slot, nothing under it, a copy owned and free): added to <paramref name="next"/>, true. No swap.</summary>
+        public bool Keep(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p) =>
+            modules.ContainsKey(p.Module) && marks.ContainsKey(p.Mark) && Geometry(shape, p) == null && Overlapping(shape, next, p).Count == 0
+            && Free(stock, next, p.Module, p.Mark) >= 1 && Add(next, p);
+
+        static bool Add(List<Placed> next, in Placed p) { next.Add(p); return true; }
+
         /// <summary>Like <see cref="Put"/> for a tap on a cell of the grid, as design/ship-rules.js does: when the module is not turned and does not go with its corner on that cell, it tries every
         /// way it could cover the cell, unturned first and then turned (only a module that is not square can be turned). The first that fits is kept on <paramref name="next"/>.</summary>
         public string PutAround(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p)

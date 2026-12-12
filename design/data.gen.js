@@ -40,6 +40,15 @@ window.GDD_DATA = {
    "color": "#4fd1c5"
   }
  ],
+ "cloud": [
+  {
+   "id": "default",
+   "url": "https://galaxy-drifters.d-3fa.workers.dev",
+   "uploadEverySeconds": 300,
+   "afterChangeSeconds": 10,
+   "timeoutSeconds": 10
+  }
+ ],
  "combat": [
   {
    "id": "default",

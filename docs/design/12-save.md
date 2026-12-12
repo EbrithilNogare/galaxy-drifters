@@ -38,6 +38,12 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
 - **Upgrade 1 → 2:** version 1 saved the Sim's world (only tests ever wrote it); it becomes a new pilot (500 coins, a Nano, no modules) at the position of entity 1, the rest dropped.
   No version 2 save existed before this shape was fixed (task `save-format`), so it was changed once, before any release.
 
+## Loading
+A game starts from a save before its first tick, and what does not fit today's data or rules is made to fit, never refused: the level is worked out from the XP (the saved level is only a copy), XP stops one point short of level 1001;
+a saved HP of 0 is a whole hull, HP above the hull is the hull, a shield above what is fitted comes down to it; a module that no longer fits as placed (unknown module or mark, wrong slot, over another module, no free copy) is dropped from its setup;
+a point outside the system (more than 100 000 cells from its centre each way) or a system the game does not lay out starts at the system's start point; the lab runs the time since `t` (above).
+Writing brings every count back inside the limits above (coins at most 1 000 000 000 and so on): a save at a limit that earns more loses what is over, never the save.
+
 ## Size (measured by script from `design/gdd-data.js`, 2026-12-10)
 | Variant | Typical (3 ships) | Worst (all 11 ships packed with 1×1 modules, 606 placed) |
 |---|---:|---:|

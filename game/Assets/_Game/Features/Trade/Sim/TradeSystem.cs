@@ -7,7 +7,7 @@ namespace GD.Features.Trade.Sim
 {
     /// <summary>Gives the ship its coins on the first tick (data/start.json), then carries out the deals of the tick's commands. A deal needs the ship to be over a <see cref="Dock"/>; the cargo is Core's
     /// <see cref="Hold"/> (Mining's store, none without Mining) and the modules go to the <see cref="Locker"/>.</summary>
-    public sealed class TradeSystem : ISystem, IHasStores
+    public sealed class TradeSystem : ISystem, IHasStores, ISaves
     {
         readonly DataSet data;
         readonly TradeTuning tuning;
@@ -53,6 +53,19 @@ namespace GD.Features.Trade.Sim
             }
             for (int id = 1; id < world.NextId; id++)
                 if (purses.Has(id)) wallets.Get(id).Coins = purses.Get(id).Coins;
+        }
+
+        /// <summary>The save's coins are the purse's (less what a spender took since Trade's last step).</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!purses.Has(player)) return;
+            into.Coins = Math.Max(0, purses.Get(player).Coins - (wallets.Has(player) ? wallets.Get(player).Spent : 0));
+        }
+
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            purses.Set(player, new Purse { Coins = from.Coins });
+            wallets.Set(player, new Wallet { Coins = from.Coins });
         }
 
         string Deal(Simulation sim, in Command c, in Dock dock, ref Purse purse)

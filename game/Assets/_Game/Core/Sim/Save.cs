@@ -14,7 +14,13 @@ namespace GD.Core.Sim
         /// a check keeps the two equal) both refuse more. The worst case of the game is about a quarter of it (a test measures it).</summary>
         public const int MaxBytes = 16 * 1024;
 
-        const int MaxLevel = 1000;
+        /// <summary>The highest level a save holds.</summary>
+        public const int MaxLevel = 1000;
+        /// <summary>The most a single number may be (coins, XP, HP, shield): never summed with a list.</summary>
+        public const int MaxSingle = 1_000_000_000;
+        /// <summary>The most one entry of a list may be (a stock count, a cargo amount): with at most 64 entries (cargo) or 32 (stock: 8 kinds x
+        /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
+        public const int MaxCount = 10_000_000;
 
         /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins).</summary>
         public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3);

@@ -32,6 +32,9 @@ namespace GD.Core.Sim
         public World World { get; }
         public Rng Rng { get; private set; }
 
+        /// <summary>The systems in tick order (the save walks them: <see cref="GameSave"/>).</summary>
+        public ReadOnlySpan<ISystem> Systems => systems;
+
         /// <summary>The commands of the tick being run (systems read these).</summary>
         public ReadOnlySpan<Command> Commands => commands.Items;
         /// <summary>The events of the last tick; cleared when the next one starts.</summary>

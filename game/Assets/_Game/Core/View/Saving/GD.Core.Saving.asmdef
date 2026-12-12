@@ -1,0 +1,7 @@
+{
+    "name": "GD.Core.Saving",
+    "rootNamespace": "GD.Core.Saving",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

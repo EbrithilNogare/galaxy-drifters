@@ -12,6 +12,8 @@ namespace GD.Features.Sol.Sim
     public sealed class StarSystem : IEntry, ILinks
     {
         public const string TopicName = "systems";
+        /// <summary>How far from the centre (cells, each way) anything of a system may be: the data has no size of a system, so this is the bound of every point in it.</summary>
+        public const float Far = 100000f;
 
         public string Id { get; }
         public string Name { get; }
@@ -55,7 +57,6 @@ namespace GD.Features.Sol.Sim
         internal static Vec2 Point(Fields f, string x, string y)
         {
             var px = f.Float(x); var py = f.Float(y);
-            const float Far = 100000f;
             if (!(px >= -Far && px <= Far)) throw f.Bad(x, $"is {px}, must be within {Far} cells of the start");
             if (!(py >= -Far && py <= Far)) throw f.Bad(y, $"is {py}, must be within {Far} cells of the start");
             return new Vec2(px, py);

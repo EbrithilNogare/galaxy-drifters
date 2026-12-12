@@ -7,9 +7,11 @@ namespace GD.Features.Levels.Sim
 {
     /// <summary>Gives every ship an <see cref="Experience"/> on its first tick, then adds the XP of the events of the last tick (they are the earlier systems' of this tick, and the commands' results of the
     /// one before). Emits <see cref="LevelsFeature.Up"/> when a level is reached.</summary>
-    public sealed class LevelsSystem : ISystem, IHasStores
+    public sealed class LevelsSystem : ISystem, IHasStores, ISaves
     {
         readonly int perLevel;
+        /// <summary>The most XP there is: a point short of level <see cref="GD.Core.Sim.Save.MaxLevel"/> + 1 (or the save's limit), so the level never passes what a save holds.</summary>
+        readonly int maxXp;
         readonly List<XpGain> gains = new List<XpGain>();
         Store<Experience> experience;
         Store<Rank> ranks;
@@ -17,6 +19,7 @@ namespace GD.Features.Levels.Sim
         public LevelsSystem(DataSet data)
         {
             perLevel = LevelTuning.Of(data).PerLevel;
+            maxXp = (int)Math.Min(GD.Core.Sim.Save.MaxSingle, (long)perLevel * GD.Core.Sim.Save.MaxLevel * (GD.Core.Sim.Save.MaxLevel + 1) / 2 - 1);
             foreach (var g in data.Get(XpGain.Topic())) if (g.Event != null) gains.Add(g);
         }
 
@@ -53,11 +56,28 @@ namespace GD.Features.Levels.Sim
                 if (c.Type == LevelsFeature.Grant && experience.Has(c.Entity) && c.Point.X > 0f) Give(sim, c.Entity, (int)c.Point.X);
         }
 
+        /// <summary>The save's XP and level are the player's <see cref="Experience"/>.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!experience.Has(player)) return;
+            into.Xp = experience.Get(player).Xp;
+            into.Level = experience.Get(player).Level;
+        }
+
+        /// <summary>The level comes from the XP by today's data (the saved level follows from it).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var x = new Experience { Xp = Math.Min(maxXp, Math.Max(0, from.Xp)) };
+            Update(ref x);
+            experience.Set(player, x);
+            ranks.Set(player, new Rank { Level = x.Level });
+        }
+
         void Give(Simulation sim, int id, int xp)
         {
             ref var x = ref experience.Get(id);
             var before = x.Level;
-            x.Xp += xp;
+            x.Xp = (int)Math.Min(maxXp, (long)x.Xp + xp);
             Update(ref x);
             ranks.Get(id).Level = x.Level;
             if (x.Level > before) sim.Emit(new Event(LevelsFeature.Up, id, value: x.Level));

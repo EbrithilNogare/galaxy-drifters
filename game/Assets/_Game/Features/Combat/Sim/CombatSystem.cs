@@ -8,12 +8,13 @@ namespace GD.Features.Combat.Sim
     /// <summary>Runs every fight, once per tick, before Sol and Flight (so a lost ship is put home in the same tick). Hits are instant (a laser is a ray: the View draws
     /// the bolt), damage goes to the shield first and the rest to HP; see <see cref="Hit"/>. The ship you hit gets angry and follows you (<see cref="Npc.Follow"/>, which
     /// the feature that flies it obeys), shoots back, and forgets you beyond <see cref="CombatTuning.EnemyForgets"/>.</summary>
-    public sealed class CombatSystem : ISystem, IHasStores
+    public sealed class CombatSystem : ISystem, IHasStores, ISaves
     {
         readonly CombatTuning t;
         readonly Dictionary<string, Foe> foes = new Dictionary<string, Foe>();
         readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
         readonly string[] salvageIds;
+        readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
         readonly float range, forgets, shieldRegen, shieldOut, playerDps;
         readonly int pauseTicks, quietTicks, shotTicks;
         readonly string freeShip = new SaveData().Flying;
@@ -31,6 +32,7 @@ namespace GD.Features.Combat.Sim
             var ids = new List<string>();
             foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage) ids.Add(r.Id);
             salvageIds = ids.ToArray();
+            salvagePlaces = GameSave.CargoPlaces(data, salvageIds);
             foreach (var f in foes.Values)
                 if (Array.IndexOf(salvageIds, f.Loot) < 0) throw new DataException(new[] { $"foes.json: {f.Id} drops \"{f.Loot}\", which is not salvage in resources.json" });
             var shield = ModuleKind.Find(data, t.Shield);
@@ -92,6 +94,32 @@ namespace GD.Features.Combat.Sim
             return new Fighter { Hp = hp, HpMax = hp, Shield = shieldOut, ShieldMax = shieldOut, Regen = shieldRegen, Dps = playerDps };
         }
 
+        // ---- the save: the shield and the HP of the ship flown, the salvage
+
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (fighters.Has(player))
+            {
+                var f = fighters.Get(player);
+                into.Shield = Math.Max(0, (int)Math.Floor(f.Shield));
+                var flown = into.Ships.Find(s => s.Id == into.Flying);   // Core adds it to the list before any system writes
+                if (flown != null) flown.Hp = Math.Max(0, (int)Math.Ceiling(f.Hp));   // a ship that still flies keeps at least 1
+            }
+            if (salvage.Has(player)) GameSave.PutCargo(salvage.Get(player).Items, salvagePlaces, into);
+        }
+
+        /// <summary>The ship flown fights with the saved points: HP up to its hull (0, a save that never had any: a whole hull), the shield as saved (its first tick brings it down to what is fitted).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var world = sim.World;
+            var f = PlayerFighter(world, player, world.Ships.Get(player).Class);
+            var flown = from.Ships.Find(s => s.Id == from.Flying);
+            if (flown != null && flown.Hp > 0) f.Hp = Math.Min(f.HpMax, flown.Hp);
+            f.Shield = from.Shield;
+            fighters.Set(player, f);
+            salvage.Set(player, new Salvage { Items = GameSave.TakeCargo(salvageIds, salvagePlaces, from) });
+        }
+
         bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && fighters.Get(id).Hp > 0;
 
         void Command(World world, in Command c)
@@ -122,8 +150,8 @@ namespace GD.Features.Combat.Sim
             {
                 var s = world.Stats.Get(id);
                 f.ShieldMax = s.Shield; f.Regen = s.Regen; f.Dps = s.Dps; boost = s.RepairBoost;
-                if (f.Shield > f.ShieldMax) f.Shield = f.ShieldMax;
             }
+            if (f.Shield > f.ShieldMax) f.Shield = f.ShieldMax;   // a saved shield waits for this tick's stats
             if (f.Cooldown > 0) f.Cooldown--;
             if (f.ShieldDown > 0) f.ShieldDown--;
             f.Quiet++;

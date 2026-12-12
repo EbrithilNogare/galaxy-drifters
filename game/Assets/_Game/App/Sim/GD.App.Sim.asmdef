@@ -1,7 +1,7 @@
 {
     "name": "GD.App.Sim",
     "rootNamespace": "GD.App.Sim",
-    "references": ["GD.Core.Sim", "GD.Data", "GD.Features.Flight.Sim", "GD.Features.Sol.Sim", "GD.Features.Combat.Sim", "GD.Features.Mining.Sim", "GD.Features.Hud.Sim", "GD.Features.Fit.Sim", "GD.Features.Trade.Sim", "GD.Features.Levels.Sim", "GD.Features.Lab.Sim"],
+    "references": ["GD.Core.Sim", "GD.Data", "GD.Features.Flight.Sim", "GD.Features.Sol.Sim", "GD.Features.Combat.Sim", "GD.Features.Mining.Sim", "GD.Features.Hud.Sim", "GD.Features.Fit.Sim", "GD.Features.Trade.Sim", "GD.Features.Levels.Sim", "GD.Features.Lab.Sim", "GD.Features.CloudSave.Sim"],
     "autoReferenced": true,
     "noEngineReferences": true
 }

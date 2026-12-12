@@ -7,12 +7,13 @@ namespace GD.Features.Mining.Sim
 {
     /// <summary>Makes the system's rocks in the first tick (so nothing made before it is renumbered), and empties a rock into the cargo when the ship reaches it
     /// (<see cref="Pickups.Reached"/>). What does not fit stays in the rock; a full hold takes nothing.</summary>
-    public sealed class MiningSystem : ISystem, IHasStores
+    public sealed class MiningSystem : ISystem, IHasStores, ISaves
     {
         readonly MiningTuning tuning;
         readonly List<RockSpot> spots = new List<RockSpot>();
         readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
         readonly string[] oreIds;
+        readonly int[] cargoPlaces;   // where each ore sits in the save's cargo list
         Store<Rock> rocks;
         Store<Hold> holds;
 
@@ -24,6 +25,7 @@ namespace GD.Features.Mining.Sim
             var looks = new Dictionary<string, string>();
             foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Asteroid) { ids.Add(r.Id); looks[r.Id] = r.Look; }
             oreIds = ids.ToArray();
+            cargoPlaces = GameSave.CargoPlaces(data, oreIds);
             foreach (var s in data.Get(RockSpot.Topic()))
             {
                 if (!scenery || s.System != system) continue;
@@ -56,6 +58,16 @@ namespace GD.Features.Mining.Sim
                 else if (e.Type == Pickups.Reached && rocks.Has(e.Other) && holds.Has(e.Entity)) Take(sim, e.Entity, e.Other);
             }
         }
+
+        /// <summary>The ores of the save's cargo are the hold's (the other resources are not Mining's: they stay as they were).</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (holds.Has(player)) GameSave.PutCargo(holds.Get(player).Items, cargoPlaces, into);
+        }
+
+        /// <summary>The hold gets its ores back, even more than the ship can carry now (it then takes nothing until it sells).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow) =>
+            holds.Set(player, new Hold { Items = GameSave.TakeCargo(oreIds, cargoPlaces, from) });
 
         void Populate(World world)
         {
