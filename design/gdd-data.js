@@ -311,28 +311,14 @@ window.GDD = {
     { id: "hush",  name: "The Hush", galaxy: "shroud", grown: null, accent: "#d070a0", hull: ["#140e1c", "#2a1f3a", "#463458"], look: "Other ships stuck together", learn: "Life in dark matter. Every species fears it", drop: "voidglass", modules: [] },
   ],
 
-  // Candidate races (docs/design/13-races.md): not placed in the world yet. One shape rule each, three ships (scout, worker, warship: art/race_<id>.py).
+  // Candidate races kept by the user (docs/design/13-races.md): not placed in the world yet. One shape rule each, three ships (scout, worker, warship: art/race_<id>.py).
   // hull = three greys of the race, dark to light; accent = its only light. Same fields as species[] where they overlap.
   races: [
     { id: "merrow", name: "Merrow", evolved: "Ocean world: they swim, so everything flies like a ray", look: "Manta wings: flat diamond wings with a ridge spine and a whip tail", hull: ["#0f2430", "#1b4256", "#2f6c82"], accent: "#ff8a5c" },
-    { id: "quill", name: "Quill", evolved: "Sky-world fliers: every ship is built like a wing", look: "Feathers: a rachis (spine) with barbs swept back in overlapping plates", hull: ["#1c2236", "#323e66", "#5568a0"], accent: "#f2e6a0" },
-    { id: "bruum", name: "Bruum", evolved: "Hive insects: one queen, thousands of builders", look: "Honeycomb: wax-coloured hexagonal cells, open at the top, clustered in a flower", hull: ["#2e2410", "#5e4818", "#9a7a2c"], accent: "#ff9a2a" },
     { id: "ossa", name: "Ossa", evolved: "Hard-skeleton life: the bones are on the outside", look: "Bone: a spine of vertebrae, curved rib cages, a jaw prow with teeth", hull: ["#262420", "#6b665a", "#b8b2a0"], accent: "#ff5a5a" },
-    { id: "spirel", name: "Spirel", evolved: "Shell-dwellers: they grow their home one chamber at a time", look: "Spirals: a shell that coils outward, each chamber bigger than the last", hull: ["#34201c", "#7a4636", "#c07c5c"], accent: "#5ad0ff" },
-    { id: "myrr", name: "Myrr", evolved: "Fungal network: one organism with a thousand bodies", look: "Caps and gills: round mushroom caps, ringed gills, stalks, bracket shelves", hull: ["#2b1c24", "#573040", "#8c4a66"], accent: "#7dff9a" },
-    { id: "korah", name: "Korah", evolved: "Reef builders: they grew a city, never built one", look: "Coral: branching trees, every branch forks again, brain-fold domes", hull: ["#2e1a1a", "#6a3a38", "#c06a58"], accent: "#ffe9a8" },
     { id: "torin", name: "Torin", evolved: "Magnetic life in a gas giant belt: they live on field lines", look: "Rings and coils: toroids, crossed hoops, a rod through the middle", hull: ["#1e2024", "#3c424a", "#707a86"], accent: "#c05aff" },
-    { id: "dunar", name: "Dunar", evolved: "Desert wanderers: the wind shaped them and their ships", look: "Dunes: low crescent mounds with a steep lee side and ripples", hull: ["#3a2e1e", "#7a6240", "#c4a272"], accent: "#ffe9a0" },
-    { id: "echin", name: "Echin", evolved: "Armoured spheres from a high-gravity moon", look: "Urchins: a round core with radial spikes of different length", hull: ["#1a1426", "#3a2a52", "#68488a"], accent: "#38e0ff" },
-    { id: "aerith", name: "Aerith", evolved: "Gas-giant floaters: they never touched ground", look: "Balloons: smooth pale envelopes with a small gondola hung below", hull: ["#3a3a46", "#7c7c92", "#c4c4da"], accent: "#ffa0a0" },
-    { id: "pyrrh", name: "Pyrrh", evolved: "Volcanic crust dwellers: they live in the cracks", look: "Cracked crust: dark slabs floating apart, lava light in the gaps", hull: ["#1a1616", "#352c2c", "#574a48"], accent: "#ff5a1a" },
     { id: "umbra", name: "Umbra", evolved: "Cave dwellers who see with sound", look: "Ears and horns: parabolic dishes, horns and fans round a narrow body", hull: ["#0e1020", "#1c2040", "#2c3466"], accent: "#e0e8ff" },
-    { id: "vireo", name: "Vireo", evolved: "Plant minds: slow, patient, sunlit", look: "Leaves: lens-shaped leaf plates with a midrib, stems, seed pods", hull: ["#16301e", "#2e6b3c", "#6cbd5c"], accent: "#ff6ab0" },
     { id: "myriad", name: "Myriad", evolved: "Swarm intelligence: no ship, only a thousand shards that agree", look: "Swarm: dozens of small identical tetra shards flying as one shape", hull: ["#202020", "#484848", "#8c8c8c"], accent: "#5aff5a" },
-    { id: "verm", name: "Verm", evolved: "Burrowers from deep soil: long, segmented, ancient", look: "Segments: a chain of rings that swell and taper, a mandible head", hull: ["#2e2222", "#6a4a40", "#b08a78"], accent: "#d8ff5a" },
-    { id: "cogit", name: "Cogit", evolved: "Machine minds that outlived their makers", look: "Gears: toothed wheels that mesh, hubs, rims, rods", hull: ["#2a2418", "#6a5a2c", "#b8a04c"], accent: "#54e6ff" },
-    { id: "helio", name: "Helio", evolved: "Sun-worshippers from a dim, cold world", look: "Mirror petals: rings of flat mirrors round a bright focus", hull: ["#3a3a3a", "#9a9488", "#e8e0cc"], accent: "#ffa81a" },
-    { id: "fold", name: "Fold", evolved: "Paper-thin life from a world of constant storms", look: "Pleats: sharp flat planes folded in zigzags, never curved", hull: ["#2a1018", "#6a1c30", "#b8344c"], accent: "#ffe6ea" },
     { id: "sparr", name: "Sparr", evolved: "Zero-gravity web spinners: all structure, no walls", look: "Trusses: open triangle frames with pods hung at the nodes", hull: ["#1c1c1c", "#4a3a2a", "#8a6a4a"], accent: "#ffcc00" },
   ],
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
