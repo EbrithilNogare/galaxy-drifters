@@ -7,8 +7,8 @@ namespace GD.Core.Sim
     /// Nothing is paid twice and nothing is lost, as long as Trade runs after the spender in the tick (the order of App/Sim/FeatureList.cs).</summary>
     public struct Wallet
     {
-        /// <summary>The coins the purse held when Trade last finished a step, and what spenders have taken since then.</summary>
-        public int Coins, Spent;
+        /// <summary>The coins the purse held when Trade last finished a step, what spenders have taken since then and what earners (missions) have paid since then.</summary>
+        public int Coins, Spent, Earned;
 
         /// <summary>The coins that can still be spent now.</summary>
         public readonly int Free => Coins - Spent;
@@ -21,7 +21,33 @@ namespace GD.Core.Sim
             return true;
         }
 
-        public static ulong Hash(ulong h, in Wallet w) => SimHash.Mix(SimHash.Mix(h, (ulong)(uint)w.Coins), (ulong)(uint)w.Spent);
+        /// <summary>Pays the player: Trade adds it to the purse at the start of its next step. A negative amount is ignored.</summary>
+        public void Earn(int coins)
+        {
+            if (coins > 0) Earned = (int)System.Math.Min((long)Earned + coins, Save.MaxSingle);
+        }
+
+        public static ulong Hash(ulong h, in Wallet w)
+        {
+            var hash = SimHash.Mix(SimHash.Mix(h, (ulong)(uint)w.Coins), (ulong)(uint)w.Spent);
+            return w.Earned == 0 ? hash : SimHash.Mix(hash, (ulong)(uint)w.Earned);   // 0 adds nothing, so replays recorded before earners existed keep their hashes
+        }
+    }
+
+    /// <summary>What a shop pays per piece of a resource, by its tier (index 0 is never used): Trade writes it on every ship it gives a purse (data/trade.json resourceValue), so others (contracts) can price cargo
+    /// without knowing Trade. A game without Trade has no <see cref="Market"/> store.</summary>
+    public struct Market
+    {
+        public float[] ValueByTier;
+
+        /// <summary>The coins one piece of a resource of this tier sells for; 0 for a tier the market does not know.</summary>
+        public readonly float Value(int tier) => ValueByTier != null && tier >= 0 && tier < ValueByTier.Length ? ValueByTier[tier] : 0f;
+
+        public static ulong Hash(ulong h, in Market m)
+        {
+            if (m.ValueByTier != null) foreach (var v in m.ValueByTier) h = SimHash.Mix(h, SimHash.Bits(v));
+            return h;
+        }
     }
 
     /// <summary>The player's fuel cells (docs/design/10-lab.md): the lab writes <see cref="Max"/> (what its cell store holds) and <see cref="Queued"/> (cell jobs waiting in its queue) every tick, and takes <see cref="Count"/> back

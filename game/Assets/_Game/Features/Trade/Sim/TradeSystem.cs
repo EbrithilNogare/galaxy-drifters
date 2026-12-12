@@ -14,6 +14,7 @@ namespace GD.Features.Trade.Sim
         readonly int startCoins;
         Store<Purse> purses;
         Store<Wallet> wallets;
+        Store<Market> markets;
 
         public TradeSystem(DataSet data)
         {
@@ -27,6 +28,7 @@ namespace GD.Features.Trade.Sim
             if (purses != null) throw new InvalidOperationException("this TradeSystem already belongs to a Simulation: make one per Simulation (TradeFeature.Systems)");
             purses = world.AddStore<Purse>(Purse.Hash, Purse.State);
             wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the coins (Core's Wallet): Trade keeps it in step with the purse
+            markets = world.AddStore<Market>(Market.Hash);   // what a piece of cargo is worth, for features that price it (contracts)
         }
 
         public void Tick(Simulation sim)
@@ -37,10 +39,12 @@ namespace GD.Features.Trade.Sim
                 if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Coins = startCoins });
                 if (!purses.Has(id)) continue;
                 if (!wallets.Has(id)) wallets.Set(id, new Wallet { Coins = purses.Get(id).Coins });
+                if (!markets.Has(id)) markets.Set(id, new Market { ValueByTier = tuning.ResourceValue });
                 ref var wallet = ref wallets.Get(id);
                 // what others paid since the last step; a spender that skipped TryPay must not push the purse below 0 (a negative purse would sell and buy with debt), so it stops at 0
-                purses.Get(id).Coins = Math.Max(0, purses.Get(id).Coins - wallet.Spent);
-                wallet.Spent = 0;
+                purses.Get(id).Coins = (int)Math.Min((long)Math.Max(0, purses.Get(id).Coins - wallet.Spent) + wallet.Earned, int.MaxValue);   // and what earners (missions) paid
+                if (wallet.Earned > 0) purses.Get(id).Version++;
+                wallet.Spent = 0; wallet.Earned = 0;
             }
             foreach (var c in sim.Commands)
             {
@@ -55,11 +59,12 @@ namespace GD.Features.Trade.Sim
                 if (purses.Has(id)) wallets.Get(id).Coins = purses.Get(id).Coins;
         }
 
-        /// <summary>The save's coins are the purse's (less what a spender took since Trade's last step).</summary>
+        /// <summary>The save's coins are the purse's (less what a spender took and plus what an earner paid since Trade's last step).</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
         {
             if (!purses.Has(player)) return;
-            into.Coins = Math.Max(0, purses.Get(player).Coins - (wallets.Has(player) ? wallets.Get(player).Spent : 0));
+            var w = wallets.Has(player) ? wallets.Get(player) : default;
+            into.Coins = (int)Math.Min((long)Math.Max(0, purses.Get(player).Coins - w.Spent) + w.Earned, GD.Core.Sim.Save.MaxSingle);
         }
 
         public void Load(Simulation sim, int player, SaveData from, long unixNow)

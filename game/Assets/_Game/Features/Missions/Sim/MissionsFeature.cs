@@ -1,0 +1,168 @@
+using System.Collections.Generic;
+using System.Globalization;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Missions.Sim
+{
+    /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other, and the contracts
+    /// Earth Station Control offers (data/contracts.json): collect jobs that pay above the market. Both are handed in at a station's dock from the cargo, a part at a time. Coins go through Core's
+    /// <see cref="Wallet"/> (Trade folds them into the purse; without Trade nothing is paid), XP through the events <see cref="ContractDone"/> and <see cref="MissionDone"/> (data/xp.json).
+    /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is MissionsView.</summary>
+    public static class MissionsFeature
+    {
+        /// <summary>Take an offered contract: <c>missions.accept:&lt;offer index&gt;</c> (use <see cref="AcceptOf"/>). Anywhere (orders come by relay), while a slot is free.</summary>
+        public const string Accept = "missions.accept";
+        /// <summary>Give up an accepted contract, nothing lost but what was handed in: <c>missions.drop:&lt;index&gt;</c>.</summary>
+        public const string Drop = "missions.drop";
+        /// <summary>Hand in the cargo for the main mission (<c>missions.give:m</c>) or a contract (<c>missions.give:c&lt;index&gt;</c>, use <see cref="GiveOf"/>). Only over its station's dock.</summary>
+        public const string Give = "missions.give";
+        /// <summary>Show one order on the HUD: <c>missions.track:m</c>, <c>missions.track:c&lt;index&gt;</c> or <c>missions.track:-</c> (none).</summary>
+        public const string Track = "missions.track";
+        /// <summary>A contract was finished: entity = the ship, other = the coins it paid.</summary>
+        public const string ContractDone = "contract.done";
+        /// <summary>A main mission was finished: entity = the ship, other = the coins it paid.</summary>
+        public const string MissionDone = "mission.done";
+        /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
+        public const string Main = "m";
+
+        public static string AcceptOf(int offer) => Accept + ":" + offer.ToString(CultureInfo.InvariantCulture);
+        public static string DropOf(int contract) => Drop + ":" + contract.ToString(CultureInfo.InvariantCulture);
+        public static string Contract(int index) => "c" + index.ToString(CultureInfo.InvariantCulture);
+        public static string GiveOf(string order) => Give + ":" + order;
+        public static string TrackOf(string order) => Track + ":" + (order ?? "-");
+
+        public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic() };
+
+        public static ISystem[] Systems(DataSet data) => new ISystem[] { new MissionsSystem(data) };
+
+        /// <summary>The main mission the player is on: the first of data/missions.json not done, or null when all are done.</summary>
+        public static MainMission Current(DataSet data, in Orders o)
+        {
+            foreach (var m in data.Get(MainMission.Topic())) if (o.MainDone == null || !o.MainDone.Contains(m.Id)) return m;
+            return null;
+        }
+
+        /// <summary>What <paramref name="n"/> pieces sell for at the market (Core's <see cref="Market"/>, written by Trade).</summary>
+        public static int Worth(DataSet data, in Market market, string resource, int n) => (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier));
+
+        /// <summary>The coins a collect contract of <paramref name="n"/> pieces pays: their market price times <see cref="ContractTuning.Collect"/>.</summary>
+        public static int Pay(DataSet data, ContractTuning t, in Market market, string resource, int n) =>
+            (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier) * t.Collect);
+
+        /// <summary>The words Earth sends with a contract: its line with {n} and {ore} filled in.</summary>
+        public static string Line(DataSet data, ContractTuning t, in Job j) =>
+            t.Lines[j.Line % t.Lines.Length].Replace("{n}", j.N.ToString(CultureInfo.InvariantCulture)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
+    }
+
+    /// <summary>One job: bring <see cref="N"/> pieces of a resource; <see cref="Done"/> are handed in. <see cref="Pay"/> is paid when all are; <see cref="Line"/> picks what Earth says.</summary>
+    public struct Job
+    {
+        public string Resource;
+        public int N, Done, Pay, Line;
+
+        public readonly int Left => N - Done;
+
+        internal static ulong Hash(ulong h, in Job j) =>
+            SimHash.Mix(SimHash.Mix(SimHash.Text(h, j.Resource), ((ulong)(uint)j.N << 32) | (uint)j.Done), ((ulong)(uint)j.Pay << 32) | (uint)j.Line);
+    }
+
+    /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
+    /// how many contracts were finished, the order shown on the HUD (<see cref="Track"/>: "m", "c0".. or null). <see cref="Message"/> says why the last command was refused, <see cref="Version"/> grows with every change.</summary>
+    public struct Orders
+    {
+        public List<string> MainDone;
+        public int Progress;
+        public List<Job> Active, Offers;
+        public int OffersAt, ContractsDone;
+        public string Track, Message;
+        public int Refused, Version;
+
+        internal static ulong Hash(ulong h, in Orders o)
+        {
+            foreach (var id in o.MainDone) h = SimHash.Text(h, id);
+            h = SimHash.Mix(h, ((ulong)(uint)o.Progress << 32) | (uint)o.ContractsDone);
+            foreach (var j in o.Active) h = Job.Hash(h, j);
+            foreach (var j in o.Offers) h = Job.Hash(h, j);
+            h = SimHash.Text(SimHash.Text(SimHash.Mix(h, (uint)o.OffersAt), o.Track), o.Message);
+            return SimHash.Mix(h, ((ulong)(uint)o.Refused << 32) | (uint)o.Version);
+        }
+
+        internal static void State(in Orders o, Json e)
+        {
+            var active = Json.Arr();
+            foreach (var j in o.Active) active.Add(Json.Obj().Add("res", Json.Of(j.Resource)).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay)));
+            e.Add("missions", Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("contracts", active)
+                .Add("offers", Json.Of(o.Offers.Count)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused)));
+        }
+    }
+
+    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions): bring <see cref="N"/> of a resource to a station's dock,
+    /// paid <see cref="Coins"/> and the XP of data/xp.json "mission". <see cref="Learn"/> is the line it adds to the history page.</summary>
+    public sealed class MainMission : IEntry, ILinks
+    {
+        public string Id { get; }
+        public string Arc { get; }
+        public string Name { get; }
+        public string Resource { get; }
+        public int N { get; }
+        public string Station { get; }
+        public int Coins { get; }
+        public string Ask { get; }
+        public string Learn { get; }
+
+        public MainMission(Fields f)
+        {
+            Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Resource = f.String("resource"); N = f.Int("n"); Station = f.String("station");
+            Coins = f.Int("coins"); Ask = f.String("ask"); Learn = f.String("learn");
+            if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
+            if (Coins < 0 || Coins > 10000000) throw f.Bad("coins", $"is {Coins}, must be 0 to 10000000");
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links() { yield return ("resources", Resource); }
+
+        public static Topic<MainMission> Topic() => new Topic<MainMission>("missions", f => new MainMission(f));
+    }
+
+    /// <summary>How contracts are offered, data/contracts.json (one entry, "default"): the station they come from and are handed in at, how many may be taken (<see cref="Slots"/>) and offered at once,
+    /// how often the offers change, the pay over the market (<see cref="Collect"/>, design/gdd-data.js → shipRules.contracts.collect), the amounts (<see cref="Min"/> to <see cref="Max"/> in steps) and resources, and Earth's lines.</summary>
+    public sealed class ContractTuning : IEntry, ILinks
+    {
+        public const string Default = "default";
+
+        public string Id { get; }
+        public string From { get; }
+        public int Slots { get; }
+        public int Offers { get; }
+        public float RefreshMinutes { get; }
+        public float Collect { get; }
+        public int Min { get; }
+        public int Max { get; }
+        public int Step { get; }
+        public string[] Resources { get; }
+        public string[] Lines { get; }
+
+        public ContractTuning(Fields f)
+        {
+            Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
+            Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
+            if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");
+            if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
+            if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
+            if (!(Collect >= 0 && Collect <= 10)) throw f.Bad("collect", $"is {Collect}, must be 0 to 10");
+            if (Step < 1 || Min < Step || Max < Min || Max > 100000) throw f.Bad("max", $"min {Min}, max {Max}, step {Step}: need 1 <= step <= min <= max <= 100000");
+            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
+            if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links() { foreach (var r in Resources) yield return ("resources", r); }
+
+        public static Topic<ContractTuning> Topic() => new Topic<ContractTuning>("contracts", f => new ContractTuning(f));
+
+        public static ContractTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
+            throw new DataException(new[] { "contracts.json: no entry \"default\"" });
+        }
+    }
+}

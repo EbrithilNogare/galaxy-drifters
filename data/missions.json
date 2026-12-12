@@ -1,0 +1,5 @@
+[
+  { "id": "night-shift", "thread": "milky", "name": "Night shift", "resource": "iron", "n": 300, "station": "Earth Station", "coins": 600,
+    "ask": "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.",
+    "learn": "Earth stopped growing anything in the ground eighty years ago." }
+]

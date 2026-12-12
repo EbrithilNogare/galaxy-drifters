@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Missions.Sim
+{
+    /// <summary>Gives every ship its <see cref="Orders"/> on its first tick, makes new contract offers every <see cref="ContractTuning.RefreshMinutes"/> (from their own random numbers, so the world's stay as they were),
+    /// then carries out the tick's commands. Handing in takes the pieces out of Core's <see cref="Hold"/>; the pay goes to Core's <see cref="Wallet"/>.</summary>
+    public sealed class MissionsSystem : ISystem, IHasStores, ISaves
+    {
+        readonly DataSet data;
+        readonly ContractTuning tuning;
+        readonly int refreshTicks;
+        Store<Orders> orders;
+
+        public MissionsSystem(DataSet data)
+        {
+            this.data = data;
+            tuning = ContractTuning.Of(data);
+            refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
+        }
+
+        public void AddStores(World world)
+        {
+            if (orders != null) throw new InvalidOperationException("this MissionsSystem already belongs to a Simulation: make one per Simulation (MissionsFeature.Systems)");
+            orders = world.AddStore<Orders>(Orders.Hash, Orders.State);
+        }
+
+        static Orders Fresh() => new Orders { MainDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>(), Track = MissionsFeature.Main };
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            var markets = world.Find<Market>();
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
+                if (!orders.Has(id)) continue;
+                ref var o = ref orders.Get(id);
+                if (sim.Tick < o.OffersAt) continue;
+                if (markets == null || !markets.Has(id)) continue;   // no market (no Trade): nothing to price, nothing offered
+                Offer(sim, id, ref o, markets.Get(id));
+            }
+            foreach (var c in sim.Commands)
+            {
+                if (!c.Type.StartsWith("missions.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !orders.Has(c.Entity)) continue;
+                ref var o = ref orders.Get(c.Entity);
+                var no = Do(sim, c, ref o);
+                if (no == null) { o.Message = null; o.Version++; }
+                else { o.Message = no; o.Refused++; }
+            }
+        }
+
+        /// <summary>New offers: <see cref="ContractTuning.Offers"/> collect jobs of a random resource and amount; the old ones go. The random numbers come from the tick and the ship, never from the world's.</summary>
+        void Offer(Simulation sim, int id, ref Orders o, in Market market)
+        {
+            var rng = new Rng(((ulong)(uint)sim.Tick << 20) ^ ((ulong)(uint)id * 0x9E3779B97F4A7C15UL) ^ 0x4D495353UL);
+            o.Offers.Clear();
+            int steps = (tuning.Max - tuning.Min) / tuning.Step + 1;
+            for (int i = 0; i < tuning.Offers; i++)
+            {
+                var res = tuning.Resources[rng.Next(tuning.Resources.Length)];
+                var n = tuning.Min + rng.Next(steps) * tuning.Step;
+                o.Offers.Add(new Job { Resource = res, N = n, Pay = MissionsFeature.Pay(data, tuning, market, res, n), Line = rng.Next(tuning.Lines.Length) });
+            }
+            o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));
+            o.OffersAt = sim.Tick + refreshTicks;
+            o.Version++;
+        }
+
+        string Do(Simulation sim, in Command c, ref Orders o)
+        {
+            var colon = c.Type.IndexOf(':');
+            var arg = colon > 0 ? c.Type.Substring(colon + 1) : "";
+            var kind = colon > 0 ? c.Type.Substring(0, colon) : c.Type;
+            switch (kind)
+            {
+                case MissionsFeature.Accept:
+                    if (!Index(arg, o.Offers.Count, out var offer)) return "That offer is gone.";
+                    if (o.Active.Count >= tuning.Slots) return "All " + tuning.Slots + " contract slots are taken.";
+                    o.Active.Add(o.Offers[offer]);
+                    o.Offers.RemoveAt(offer);
+                    if (o.Track == null) o.Track = MissionsFeature.Contract(o.Active.Count - 1);
+                    return null;
+                case MissionsFeature.Drop:
+                    if (!Index(arg, o.Active.Count, out var drop)) return "No such contract.";
+                    Remove(ref o, drop);
+                    return null;
+                case MissionsFeature.Track:
+                    if (arg == "-") { o.Track = null; return null; }
+                    if (arg == MissionsFeature.Main ? MissionsFeature.Current(data, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
+                    o.Track = arg;
+                    return null;
+                case MissionsFeature.Give:
+                    return Give(sim, c.Entity, arg, ref o);
+                default:
+                    return "Unknown order.";
+            }
+        }
+
+        static bool Index(string text, int count, out int index) =>
+            int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out index) && index >= 0 && index < count;
+
+        /// <summary>Takes contract <paramref name="index"/> off the list; the HUD keeps tracking the same order (or the main mission, when it was this one).</summary>
+        void Remove(ref Orders o, int index)
+        {
+            o.Active.RemoveAt(index);
+            if (o.Track == null || o.Track == MissionsFeature.Main || !Index(o.Track.Substring(1), int.MaxValue, out var t)) return;
+            if (t == index) o.Track = MissionsFeature.Current(data, o) != null ? MissionsFeature.Main : (o.Active.Count > 0 ? MissionsFeature.Contract(0) : null);
+            else if (t > index) o.Track = MissionsFeature.Contract(t - 1);
+        }
+
+        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its coins and emits its event.</summary>
+        string Give(Simulation sim, int ship, string order, ref Orders o)
+        {
+            var world = sim.World;
+            var main = order == MissionsFeature.Main ? MissionsFeature.Current(data, o) : null;
+            int index = -1;
+            if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
+            var station = main != null ? main.Station : tuning.From;
+            if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return "Hand it in at " + station + ".";
+            var resource = main != null ? main.Resource : o.Active[index].Resource;
+            var left = main != null ? main.N - o.Progress : o.Active[index].Left;
+            var holds = world.Find<Hold>();
+            var have = holds != null && holds.Has(ship) ? holds.Get(ship).Items.Of(resource) : 0;
+            var take = Math.Min(have, left);
+            if (take <= 0) return "No " + Resource.Find(data, resource).Name + " in the hold.";
+            holds.Get(ship).Items.Add(resource, -take);
+            var wallets = world.Find<Wallet>();
+            if (main != null)
+            {
+                o.Progress += take;
+                if (o.Progress < main.N) return null;
+                o.MainDone.Add(main.Id);
+                o.Progress = 0;
+                if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Coins);
+                sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Coins));
+                if (o.Track == MissionsFeature.Main && MissionsFeature.Current(data, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
+                return null;
+            }
+            var job = o.Active[index];
+            job.Done += take;
+            o.Active[index] = job;
+            if (job.Left > 0) return null;
+            Remove(ref o, index);
+            o.ContractsDone = Math.Min(o.ContractsDone + 1, GD.Core.Sim.Save.MaxSingle);
+            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(job.Pay);
+            sim.Emit(new Event(MissionsFeature.ContractDone, ship, job.Pay));
+            return null;
+        }
+
+        /// <summary>The save's missions: the main missions done, the pieces handed in for the current one, the contracts taken, how many were finished and what the HUD tracks. Offers are not saved: a loaded game gets new ones.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!orders.Has(player)) return;
+            var o = orders.Get(player);
+            var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "" };
+            foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line));
+            into.Missions = m;
+        }
+
+        /// <summary>Loads them made to fit today's data: an unknown mission or resource is dropped, progress and amounts stay inside what the order wants, at most <see cref="ContractTuning.Slots"/> contracts.</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var o = Fresh();
+            var m = from.Missions ?? new MissionsSave();
+            var known = new HashSet<string>();
+            foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
+            foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
+            var current = MissionsFeature.Current(data, o);
+            o.Progress = current == null ? 0 : Math.Max(0, Math.Min(m.Progress, current.N - 1));
+            foreach (var j in m.Contracts)
+            {
+                if (o.Active.Count >= tuning.Slots || !Known(j.Resource) || j.N < 1) continue;
+                o.Active.Add(new Job { Resource = j.Resource, N = j.N, Done = Math.Max(0, Math.Min(j.Done, j.N - 1)), Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) });
+            }
+            o.ContractsDone = Math.Max(0, m.ContractsDone);
+            o.Track = m.Track == "" ? null : m.Track;
+            if (o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
+                o.Track = current != null ? MissionsFeature.Main : null;
+            orders.Set(player, o);
+        }
+
+        bool Known(string resource)
+        {
+            foreach (var r in data.Get(Resource.Topic())) if (r.Id == resource) return true;
+            return false;
+        }
+    }
+}

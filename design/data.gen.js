@@ -64,6 +64,26 @@ window.GDD_DATA = {
    ]
   }
  ],
+ "contracts": [
+  {
+   "id": "default",
+   "from": "Earth Station",
+   "slots": 3,
+   "offers": 4,
+   "refreshMinutes": 10,
+   "collect": 1.2,
+   "min": 40,
+   "max": 200,
+   "step": 10,
+   "resources": [
+    "iron"
+   ],
+   "lines": [
+    "{n} {ore} for the cities on the water. They will not say thank you. We will.",
+    "{n} {ore}. Earth is building something. Earth is always building something."
+   ]
+  }
+ ],
  "fit": [
   {
    "id": "default",
@@ -530,6 +550,19 @@ window.GDD_DATA = {
    "id": "default",
    "perRock": 70,
    "cellsAtX1": 2
+  }
+ ],
+ "missions": [
+  {
+   "id": "night-shift",
+   "thread": "milky",
+   "name": "Night shift",
+   "resource": "iron",
+   "n": 300,
+   "station": "Earth Station",
+   "coins": 600,
+   "ask": "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.",
+   "learn": "Earth stopped growing anything in the ground eighty years ago."
   }
  ],
  "modules": [
@@ -1346,7 +1379,13 @@ window.GDD_DATA = {
   },
   {
    "id": "contract",
-   "xp": 40
+   "xp": 40,
+   "event": "contract.done"
+  },
+  {
+   "id": "mission",
+   "xp": 60,
+   "event": "mission.done"
   }
  ],
  "zones": [

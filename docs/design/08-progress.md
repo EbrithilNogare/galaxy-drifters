@@ -33,6 +33,10 @@ Endless small jobs made by the game, under Missions → Contracts: from Earth St
 | Deliver | Pieces × distance | Transporter |
 | Hunt | HP and shield of the enemy | Fighter |
 
+**How they work** (`data/contracts.json`; built for the slice with Collect only, Iron at Earth Station): Earth offers a few jobs at a time (4) and changes them every 10 minutes; up to 3 are taken at once, from anywhere (orders come by relay).
+A job is handed in at its station from the cargo, a part at a time (a Nano holds less than a big job), and pays when the last piece is in; dropping one costs nothing but what was handed in. Each finished contract gives the XP of `data/xp.json` "contract".
+**Main missions** (`data/missions.json`, the playable ones of `design/story-data.js` → `missions`) come one after another the same way, paid in coins and the XP of "mission". The slice has the first, Night shift (300 Iron to Earth Station).
+
 ## How to balance
 1. Change numbers only in `gdd-data.js`, then run `node tools/balance.js`. It plays the year for a normal player, for one who only does the best-paid thing, and for one with a coin trick.
 2. If it complains, change **prices** first, then XP and levels. Change how ships feel (speed, damage) only for a reason.

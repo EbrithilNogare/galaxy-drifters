@@ -66,5 +66,7 @@ namespace GD.Core.Sim
         public List<int> Cargo = new List<int>();
         /// <summary>The lab (docs/design/10-lab.md): levels, gas, queue, what runs, research and when it was saved. A new game has a new lab.</summary>
         public LabSave Lab = new LabSave();
+        /// <summary>Version 4: the missions and contracts (<see cref="MissionsSave"/>).</summary>
+        public MissionsSave Missions = new MissionsSave();
     }
 }

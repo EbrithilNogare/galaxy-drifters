@@ -51,7 +51,7 @@ namespace GD.Features.Hud.View
             Kit.Hex(plate.transform, h / 2 - 2 + 1, h / 4 + 1, (int)(h * .6f) - 2, h / 2 - 2, Palette.Coins);
             self.coinText = Kit.Text(plate.transform, "0", 0, (h - 7 * z) / 2f, Palette.CoinText, z, 1);
             for (var i = 0; i < slots.LineCount; i++)
-                self.lines.Add(Kit.Text(root.Art, "", X + 2, cy + h + 5 + i * (8 * z), Palette.Dim, z, 0, true));
+                self.lines.Add(Kit.Text(root.Art, "", X + 2, cy + h + 5 + i * (9 * z), Palette.Text, z, 0, true));   // bright with a rim: it sits over pale stations too
             self.shownCoins = null;
             return self;
         }

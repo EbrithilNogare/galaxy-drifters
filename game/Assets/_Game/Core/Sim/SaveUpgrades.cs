@@ -74,5 +74,8 @@ namespace GD.Core.Sim
         /// <summary>Version 3 saves the lab too (docs/design/12-save.md). A version 2 save has none: it gets a new lab (empty texts mean a new lab; see <see cref="LabSave"/>). Frozen: it writes its own literal.</summary>
         public static void V2ToV3(Json save) => save.Add("lab", Json.Obj().Add("lv", Json.Of("")).Add("mv", Json.Of("")).Add("gas", Json.Of("")).Add("cells", Json.Of(0)).Add("parts", Json.Of(0)).Add("q", Json.Of("")).Add("qt", Json.Of(0))
             .Add("up", Json.Of("")).Add("rs", Json.Of("")).Add("done", Json.Of("")).Add("books", Json.Of("")).Add("drops", Json.Of("")).Add("z", Json.Of("")).Add("t", Json.Of("0")));
+
+        /// <summary>Version 4 saves the missions (docs/design/12-save.md). A version 3 save has none: nothing done, no contracts, the main mission tracked. Frozen: it writes its own literal.</summary>
+        public static void V3ToV4(Json save) => save.Add("miss", Json.Obj().Add("done", Json.Of("")).Add("p", Json.Of(0)).Add("c", Json.Of("")).Add("cd", Json.Of(0)).Add("tr", Json.Of("m")));
     }
 }

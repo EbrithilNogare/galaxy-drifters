@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "missions",
+  "note": "Missions in the slice: the Nano takes two of Earth's contracts from where it starts (by relay), mines two Iron rocks (210 pieces), flies to Earth Station, hands in for Night shift (210 of 300: no pay yet), then for the first contract with what is left (nothing: the hold is empty, refused). Pictures: the Contracts tab with two taken, the Active tab at the dock with the Hand in button lit, and the HUD line of the tracked order after the hand-in.",
+  "start": { "seed": 1 },
+  "steps": [
+    { "at": 1, "snapshot": "start" },
+    { "at": 2, "command": { "type": "missions.accept:0", "entity": 1 } },
+    { "at": 4, "command": { "type": "missions.accept:0", "entity": 1 } },
+    { "at": 6, "snapshot": "contracts", "screen": "Missions", "screenTab": "Contracts" },
+    { "at": 7, "snapshot": "contracts-closed", "screen": "" },
+    { "at": 8, "command": { "type": "pickup.take", "entity": 6 } },
+    { "at": 8, "command": { "type": "pickup.take", "entity": 7 } },
+    { "at": 700, "expect": { "path": "entities[id=1].cargoUsed", "value": 210 } },
+    { "at": 701, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
+    { "at": 1000, "snapshot": "docked-active", "screen": "Missions", "screenTab": "Active" },
+    { "at": 1001, "command": { "type": "missions.give:m", "entity": 1 } },
+    { "at": 1005, "expect": { "path": "entities[id=1].missions.progress", "value": 210 } },
+    { "at": 1005, "expect": { "path": "entities[id=1].cargoUsed", "value": 0 } },
+    { "at": 1005, "expect": { "path": "entities[id=1].coins", "value": 500 } },
+    { "at": 1006, "command": { "type": "missions.give:c0", "entity": 1 } },
+    { "at": 1010, "expect": { "path": "entities[id=1].missions.refused", "value": 1 } },
+    { "at": 1012, "snapshot": "handed-in", "screen": "" }
+  ]
+}

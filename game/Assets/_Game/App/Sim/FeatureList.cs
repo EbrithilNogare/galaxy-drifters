@@ -20,6 +20,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Hud.Sim.HudFeature.Topics());
             topics.AddRange(GD.Features.Fit.Sim.FitFeature.Topics());
             topics.AddRange(GD.Features.Trade.Sim.TradeFeature.Topics());
+            topics.AddRange(GD.Features.Missions.Sim.MissionsFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
             topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
@@ -39,7 +40,8 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
-            systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // last of the features: it reads the events of Mining and Trade
+            systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
+            systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // last of the features: it reads the events of Mining, Trade and Missions
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }

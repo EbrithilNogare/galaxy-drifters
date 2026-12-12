@@ -78,6 +78,7 @@ namespace GD.Features.Sol.View
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);
                 model.rotation = SimSpace.Facing(p.PrevHeading + Wrap(p.Heading - p.PrevHeading) * view.Driver.Alpha);
+                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Thrust(sim, id, p.Class), 3f * Time.deltaTime);
             }
         }
 
@@ -89,9 +90,18 @@ namespace GD.Features.Sol.View
             var body = Instantiate(model);
             body.name = model.name;
             ModelParts.Fill(body, models.parts);
-            if (ship) ModelParts.Mount(body, models.parts, "engine_", "part:thruster");
+            if (ship) { ModelParts.Mount(body, models.parts, "engine_", "part:thruster"); Exhaust.Fit(body); }   // and the fire behind them, by speed (Draw)
             ModelParts.Show(body, Side.Outside);
             view.Bodies.Add(entity, body);
+        }
+
+        /// <summary>How hard a pilot's engines look to work, 0 to 1: its speed over its class's top speed (pilots fly at a steady speed, so speed is the thrust a player reads).</summary>
+        float Thrust(Simulation sim, int id, string cls)
+        {
+            if (!sim.World.Bodies.Has(id)) return 0f;
+            var ship = Ships.Find(view.Data, cls);
+            var top = ship == null ? 0f : ship.Speed / Ships.PixelsPerCell;
+            return top > 0f ? Mathf.Clamp01(sim.World.Bodies.Get(id).Vel.Length / top) : 0f;
         }
 
         static float Wrap(float a)

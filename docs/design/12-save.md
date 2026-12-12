@@ -3,7 +3,7 @@
 **What for:** carry the player from one session (and one device) to the next. Only what the player owns and has done is saved, never the world:
 rocks, wrecks and enemies are made fresh from the seed when a system loads. So a save stays a few KB and loads at once.
 
-## What is in it (version 3)
+## What is in it (version 4)
 - `v`: the format version (upgrade steps bring an old save to today: `docs/architecture.md` → Save).
 - Where (`at`): system id, position (x, y) and the class of the ship flown (`fly`, one of the owned ships).
 - The pilot: coins, XP, level and the shield of the ship flown. HP is saved in one place only: in `ships`, for the ship flown like for every other.
@@ -16,7 +16,9 @@ rocks, wrecks and enemies are made fresh from the seed when a system loads. So a
   the queue (recipe ids, the first one is crafting) with the ticks it has left, the upgrade that runs (part, the level it brings, ticks left), the research that runs (topic, ticks left), the research done, the books and drops waiting,
   the zone it was in, and `t`, the unix second it was saved at, so the next start can tell how long the game was closed. The game works out the time away from the clock (the server's when there is one, at most the data's offline hours, 8) and runs it through the lab in one step.
   What does not fit today's data when it is loaded is made to fit (a level over the top, gas over the tank, an id the data lost: dropped), so a save from an older build never breaks the lab; the reader only checks the shape.
-- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, achievements, mission progress, settings. Expected size, from their data: skills (60) about 0.8 KB,
+- **Missions** (`miss`, version 4, `08-progress.md` → Contracts): the main missions done (`done`, ids in story order), the pieces handed in for the current one (`p`), the contracts taken (`c`: `resource n done pay line`, joined by commas, at most 8),
+  how many contracts were finished (`cd`) and what the HUD tracks (`tr`: `m`, `c0` to `c7`, or empty). The offers are not saved: a loaded game gets new ones. Loading drops unknown ids and keeps progress short of done.
+- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, achievements, settings. Expected size, from their data: skills (60) about 0.8 KB,
   achievements (100) about 1.7 KB, missions (30 active, 100 done) about 2.3 KB, settings 0.3 KB: about 5 KB together, so the worst case with all of them stays under 10 KB.
 
 ## Format: JSON with short strings for what repeats
@@ -34,6 +36,7 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
   `cells`, `parts`, `qt` (ticks left of the first job) and numbers; `q`, `done`, `books`, `drops` words separated by one space (at most 16 jobs, 64 topics, no word twice except in the queue); `up` is `part level ticks`, `rs` is `topic ticks`
   (empty: nothing runs); `z` a zone id; `t` the unix seconds as text (it passes 2^31 in 2038). `A new lab` is every text empty and `t` "0": no time away.
 - **Writing never produces a save the reader refuses:** `Save.Write(data, rules)` reads its own text back before it returns. The reader throws `FormatException` and nothing else.
+- **Upgrade 3 → 4:** a version 3 save gets no missions done, no contracts, the main mission tracked. Nothing else changes.
 - **Upgrade 2 → 3:** a version 2 save gets a new lab (every lab text empty). Nothing else changes.
 - **Upgrade 1 → 2:** version 1 saved the Sim's world (only tests ever wrote it); it becomes a new pilot (500 coins, a Nano, no modules) at the position of entity 1, the rest dropped.
   No version 2 save existed before this shape was fixed (task `save-format`), so it was changed once, before any release.

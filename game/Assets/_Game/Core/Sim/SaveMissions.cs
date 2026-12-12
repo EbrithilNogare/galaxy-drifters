@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using GD.Data;
+
+namespace GD.Core.Sim
+{
+    /// <summary>One contract as the save keeps it: bring <see cref="N"/> of a resource, <see cref="Done"/> handed in, <see cref="Pay"/> coins when finished, <see cref="Line"/> the words Earth sent.</summary>
+    public readonly struct SavedJob
+    {
+        public readonly string Resource;
+        public readonly int N, Done, Pay, Line;
+
+        public SavedJob(string resource, int n, int done, int pay, int line) { Resource = resource; N = n; Done = done; Pay = pay; Line = line; }
+    }
+
+    /// <summary>The missions as the save keeps them (docs/design/12-save.md → Missions, version 4): main missions done (ids, story order), the pieces handed in for the current one, the contracts taken,
+    /// how many contracts were finished and what the HUD tracks ("m", "c0".., "" none). Which ids exist is the missions feature's to check when it loads (it drops what it does not know).</summary>
+    public sealed class MissionsSave
+    {
+        public const int MaxContracts = 8, MaxMissions = 128;
+        public List<string> Done = new List<string>();
+        public int Progress, ContractsDone;
+        public List<SavedJob> Contracts = new List<SavedJob>();
+        public string Track = "m";
+    }
+
+    /// <summary>The missions part of a save: short strings, a strict reader that throws <see cref="FormatException"/> and nothing else. Contracts are "resource n done pay line" joined by commas.</summary>
+    static class SaveMissions
+    {
+        public static Json Write(MissionsSave m)
+        {
+            if (m.Done.Count > MissionsSave.MaxMissions) throw new FormatException($"save: {m.Done.Count} missions done, at most {MissionsSave.MaxMissions}");
+            if (m.Contracts.Count > MissionsSave.MaxContracts) throw new FormatException($"save: {m.Contracts.Count} contracts, at most {MissionsSave.MaxContracts}");
+            var done = new StringBuilder();
+            foreach (var id in m.Done) done.Append(done.Length > 0 ? " " : "").Append(SaveText.Id(id, "mission id"));
+            var jobs = new StringBuilder();
+            foreach (var j in m.Contracts)
+                jobs.Append(jobs.Length > 0 ? "," : "").Append(SaveText.Id(j.Resource, "resource id")).Append(' ').Append(N(j.N)).Append(' ').Append(N(j.Done)).Append(' ').Append(N(j.Pay)).Append(' ').Append(N(j.Line));
+            return Json.Obj().Add("done", Json.Of(done.ToString())).Add("p", Json.Of(Count(m.Progress, "mission progress")))
+                .Add("c", Json.Of(jobs.ToString())).Add("cd", Json.Of(Count(m.ContractsDone, "contracts done"))).Add("tr", Json.Of(Track(m.Track)));
+        }
+
+        public static MissionsSave Read(Json miss)
+        {
+            miss.Expect(JsonKind.Object);
+            var m = new MissionsSave { Progress = Count(miss.Need("p").AsInt(), "mission progress"), ContractsDone = Count(miss.Need("cd").AsInt(), "contracts done"), Track = Track(miss.Need("tr").AsString()) };
+            var done = miss.Need("done").AsString();
+            if (done.Length > 0)
+                foreach (var id in done.Split(' '))
+                {
+                    if (m.Done.Count >= MissionsSave.MaxMissions) throw new FormatException($"save: more than {MissionsSave.MaxMissions} missions done");
+                    if (m.Done.Contains(SaveText.Id(id, "mission id"))) throw new FormatException($"save: mission \"{id}\" is done twice");
+                    m.Done.Add(id);
+                }
+            var jobs = miss.Need("c").AsString();
+            if (jobs.Length > 0)
+                foreach (var text in jobs.Split(','))
+                {
+                    if (m.Contracts.Count >= MissionsSave.MaxContracts) throw new FormatException($"save: more than {MissionsSave.MaxContracts} contracts");
+                    var p = text.Split(' ');
+                    if (p.Length != 5) throw new FormatException($"save: contract \"{text}\" is not \"resource n done pay line\"");
+                    m.Contracts.Add(new SavedJob(SaveText.Id(p[0], "resource id"), Parse(p[1]), Parse(p[2]), Parse(p[3]), Parse(p[4])));
+                }
+            return m;
+        }
+
+        static string Track(string t) => t == "" || t == "m" || (t.Length == 2 && t[0] == 'c' && t[1] >= '0' && t[1] <= '7') ? t : throw new FormatException($"save: tracked order \"{t}\" is not m, c0 to c7 or empty");
+
+        static int Count(int value, string what) => SaveText.Number(value, 0, SaveText.MaxSingle, what);
+
+        static string N(int value) => Count(value, "contract number").ToString(CultureInfo.InvariantCulture);
+
+        static int Parse(string text)
+        {
+            if (text.Length == 0 || text.Length > 10 || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n)) throw new FormatException($"save: \"{text}\" is not a whole number");
+            return Count(n, "contract number");
+        }
+    }
+}
