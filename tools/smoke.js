@@ -36,7 +36,11 @@ async function live() {
   for (let i = 0; i < 12; i++) {
     try {
       const h = await (await call('/health')).json();
-      if (h.ok === true && h.version === version) { console.log(`ok   live: version ${h.version}, commit ${h.commit}`); return true; }
+      if (h.ok === true && h.version === version) {
+        console.log(`ok   live: version ${h.version}, commit ${h.commit}; waiting 20 s until every Cloudflare location runs it`);
+        await sleep(20000); // seen 2026-12-12: right after the first answer with the new version, other requests still reached the old code
+        return true;
+      }
     } catch { /* not up yet */ }
     await sleep(5000);
   }
