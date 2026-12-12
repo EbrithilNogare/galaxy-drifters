@@ -89,6 +89,8 @@ Blender builds every model from Python (the kit in `art/`); the AI models, rende
 | Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
 | The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
 
+**Background and fire** (user's picks, 2026-12-12): a star is one art pixel (2×2 real pixels on Full HD; about 330 on a screen, three brightnesses, 2% warm) and one in 24 more is a plus-shaped glint three pixels across; the near and far grit are one art pixel too. The debris is 8 and 5 art pixel pieces of seven dark flat-shaded facets (`#3c465a`, lit toward the upper left), 8 and 12 a screen, turning at most 0.45 rad/s: dark on purpose, so they never pull the eye from rocks and ships. The engine fire is the design document's (`design/ship-sprites.js`, `pixels()`): a tapering flame of three bands (light near the nozzle, cyan, the see-through tip), (nozzle × 0.9 + 2) × thrust art pixels long (at most 10), flickering by one pixel; none without a thruster.
+
 PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 
 ## Ships

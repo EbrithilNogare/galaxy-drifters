@@ -4,10 +4,10 @@ using UnityEngine.Rendering;
 
 namespace GD.Core.View
 {
-    /// <summary>A layer of specks between the play plane and the stars (data/layers.json, a layer with perScreen): it drifts at the layer's
-    /// parallax as the camera follows the ship, so flying shows (docs/design/05-energy-flight.md). View only: the Sim never sees it, nothing
-    /// hits it. One mesh, one draw call: the specks sit in a square tile around the point the camera looks at, and Motes.shader wraps
-    /// them round it, so the field never ends. Square whole art pixels like the stars, faint, in the starfield's colours.</summary>
+    /// <summary>A layer of grit between the play plane and the stars (data/layers.json, a layer with perScreen and no kind): it drifts at the
+    /// layer's parallax as the camera follows the ship, so flying shows (docs/design/05-energy-flight.md). View only: the Sim never sees it,
+    /// nothing hits it. One mesh, one draw call: the specks sit in a square tile around the point the camera looks at, and Motes.shader wraps
+    /// them round it, so the field never ends. Whole art pixels like the stars (the layer's size is the width), faint, in the starfield's colours.</summary>
     [DefaultExecutionOrder(120)]
     public sealed class Motes : MonoBehaviour
     {
@@ -25,7 +25,15 @@ namespace GD.Core.View
         public float Parallax { get; private set; }
         public int Count { get; private set; }
 
-        public static Motes Create(GameCamera view, SpaceLayer layer, int seed = 11)
+        /// <summary>A number made of a layer's id, the same on every run, so two layers never share their random places.</summary>
+        public static int SeedOf(string id)
+        {
+            var h = 17;
+            foreach (var c in id) h = h * 31 + c;
+            return h;
+        }
+
+        public static Motes Create(GameCamera view, SpaceLayer layer)
         {
             var shader = Resources.Load<Shader>("Motes");
             if (!shader) Debug.LogError("Motes: shader missing");
@@ -35,11 +43,12 @@ namespace GD.Core.View
             self.Parallax = layer.Parallax;
             self.Count = Mathf.Max(1, Mathf.RoundToInt(layer.PerScreen * Tile * Tile / ScreenCells));
             ColorUtility.TryParseHtmlString(layer.Color, out var tint);
-            go.AddComponent<MeshFilter>().sharedMesh = Build(seed, self.Count, layer.Size, tint * layer.Light);
+            go.AddComponent<MeshFilter>().sharedMesh = Build(SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light);
             var r = go.AddComponent<MeshRenderer>();
             self.material = new Material(shader) { name = "Motes" };
             self.material.SetFloat(ParallaxId, layer.Parallax);
             self.material.SetFloat(TileId, Tile);
+            self.material.renderQueue = 2001 + Mathf.RoundToInt(layer.Parallax * 100); // the far layers first, then the near ones over them
             r.sharedMaterial = self.material;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
@@ -52,7 +61,7 @@ namespace GD.Core.View
         /// <summary>After the camera has moved this frame (flight's View, order 110).</summary>
         void LateUpdate() => material.SetVector(FocusId, view.Focus);
 
-        /// <summary>Each speck: its place in the tile (x, z; y = below the plane), its corner and half size, a colour from 60 to 100% of the tint.</summary>
+        /// <summary>Each speck: its place in the tile (x, z; y = below the plane), its corner and width, a colour from 60 to 100% of the tint.</summary>
         static Mesh Build(int seed, int count, int size, Color tint)
         {
             var rnd = new System.Random(seed);
@@ -68,7 +77,7 @@ namespace GD.Core.View
                 {
                     var v = s * 4 + k;
                     places[v] = at;
-                    corners[v] = new Vector3(k % 2 == 0 ? -1 : 1, k < 2 ? -1 : 1, size);
+                    corners[v] = new Vector3(k % 2, k < 2 ? 0 : 1, size);
                     colors[v] = c;
                 }
                 var t = s * 6;

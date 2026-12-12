@@ -72,7 +72,7 @@ namespace GD.Features.Flight.Sim
                 }
                 else
                 {
-                    var want = to * (Math.Min(top, distance * approach) / distance);
+                    var want = to * (WantedSpeed(top, distance, approach) / distance);
                     accel = (want - b.Vel) * steer;
                 }
             }
@@ -85,6 +85,9 @@ namespace GD.Features.Flight.Sim
                 f.Heading = Wrap(f.Heading + off * Math.Min(1f, Simulation.Dt * turn));
             }
         }
+
+        /// <summary>The speed a ship wants: its top speed, less as the point gets near (distance × approach). The Flight View sizes the engine fire by it.</summary>
+        public static float WantedSpeed(float top, float distance, float approach) => Math.Min(top, distance * approach);
 
         float TopSpeed(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v
             : throw new InvalidOperationException($"flight: no ship class \"{shipClass}\" in data/ships.json");

@@ -156,7 +156,7 @@ window.GDD = {
   // so they drift slower (parallax: 1 = moves with the world, 0 = fixed).
   spaceView: {
     shipScreenHeight: "≈ 10% of screen height (Micro). Most of the screen is open space to search.",
-    // The depth layers (play plane, motes, nebula, planets, stars) and their parallax: data/layers.json (GDD.layers).
+    // The depth layers (play plane, grit, debris, nebula, planets, stars) and their parallax: data/layers.json (GDD.layers).
     // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera angle; the player zooms between the limits of data/camera.json.
     screen: [960, 540], // GUI art pixels on a Full HD screen
     wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
