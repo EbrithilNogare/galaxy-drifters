@@ -34,6 +34,7 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7, alpha=1.0):
     if alpha < 1:      # see-through (clouds): exported as glTF alphaMode BLEND
         b.inputs['Alpha'].default_value = alpha
         m.diffuse_color = (*col, alpha)
+        m.use_backface_culling = True      # single-sided: the far side of a shell is not drawn through the near side
         if hasattr(m, 'surface_render_method'): m.surface_render_method = 'BLENDED'
         elif hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
     MATS[name] = m

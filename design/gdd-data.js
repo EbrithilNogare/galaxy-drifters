@@ -418,7 +418,7 @@ window.GDD = {
         hole: ["#020203", 0, 0, 1], hole_ring: ["#fff3dc", 4], hole_disc_1: ["#e8b878", 1.6], hole_disc_2: ["#c0663a", 1.1], hole_disc_3: ["#7a3420", .8] },
       planet: { note: "Planets and suns, muted so they stay background",
         sand_1: ["#8f7a5e"], sand_2: ["#7a6550"], sand_3: ["#625040"], sand_4: ["#a08a6c"], ring_1: ["#7d6c58"], ring_2: ["#55483c"], ring_3: ["#93826c"],
-        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#c3c8cd", 0, 0, .9, .5],
+        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#e2ddd0", 0, 0, .9, .35],
         moon_1: ["#5e5e64"], moon_2: ["#48484e"], moon_3: ["#707076"], mars_1: ["#8a4a32"], mars_2: ["#6c3826"], mars_3: ["#9c6a4c"],
         sun: ["#ffc070", 3], sun_hot: ["#ffe2a8", 3.5], sun_dark: ["#e8903a", 2.6] },
     },

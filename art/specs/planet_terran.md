@@ -12,7 +12,7 @@ A faceted ball of 1,280 small faces with flat colour patches, no textures. The l
 - **Sea:** deep ocean in the middle of the water, ocean, then a band of shallows along every coast.
 - **Land:** a dry beach strip on the coast, green lowland, dark forest and hills higher up, a dry desert patch or two near the equator, snow on the highest peaks.
 - **Ice caps:** both poles, with a ragged edge (never a clean circle).
-- **Clouds:** a second thin shell just above the ground (0.18 cell), made of patches in loose swirling bands at mid latitudes and a broken belt at the equator, about a fifth of what you see covered. The `cloud` material is half see-through (alpha 0.5, glTF alphaMode BLEND), so the land and sea show through.
+- **Clouds:** a second thin shell just above the ground (0.18 cell), made of patches in loose swirling bands at mid latitudes and a broken belt at the equator, about a fifth of what you see covered. The `cloud` material is mostly see-through, a warm white unlike the cold ice (alpha 0.35, glTF alphaMode BLEND, single-sided), so the land and sea show through.
 More detail than the other planets on purpose (user, 2026-12-11): it is Earth, the planet the player sees from the start.
 
 ## Never
