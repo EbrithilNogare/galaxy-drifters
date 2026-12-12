@@ -20,9 +20,9 @@ namespace GD.Core.Sim.Tests
             var data = DataSet.Load(new Dictionary<string, string> { ["layers"] = Layers }, new Topic[] { SpaceLayer.Topic() });
             Assert.That(SpaceLayer.Find(data, "play").PerScreen, Is.Zero, "no specks");
             var grit = SpaceLayer.Find(data, "grit");
-            Assert.That((grit.Kind, grit.Parallax, grit.PerScreen, grit.Size, grit.Color, grit.Light), Is.EqualTo((SpaceLayer.Specks, 0.8f, 30, 1, "#aab4c4", 0.8f)));
+            Assert.That((grit.Kind, grit.Parallax, grit.PerScreen, grit.Size, grit.Color, grit.Light), Is.EqualTo((SpaceLayer.Specks, 0.8f, 30, 1f, "#aab4c4", 0.8f)));
             var scrap = SpaceLayer.Find(data, "scrap");
-            Assert.That((scrap.Kind, scrap.PerScreen, scrap.Size), Is.EqualTo((SpaceLayer.Debris, 8, 8)));
+            Assert.That((scrap.Kind, scrap.PerScreen, scrap.Size), Is.EqualTo((SpaceLayer.Debris, 8, 8f)));
         }
 
         [TestCase("\"parallax\":0.8", "\"parallax\":1.5", "parallax: is 1.5")]

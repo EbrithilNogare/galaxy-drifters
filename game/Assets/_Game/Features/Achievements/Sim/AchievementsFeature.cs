@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Achievements.Sim
+{
+    /// <summary>The achievements feature (docs/design/09-world.md → Achievements): pictures for the player, like on Steam, that change nothing in the game. A counter is a number the game counts from events
+    /// (data/achcounts.json names the event types, so this feature knows no other feature), an achievement is a counter reaching a goal (data/achievements.json), in one of six kinds (data/achkinds.json).
+    /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is AchievementsView (the screen in Settings and the popup).</summary>
+    public static class AchievementsFeature
+    {
+        /// <summary>An achievement was earned: entity = the ship, other = its place in data/achievements.json, value = how many are earned now.</summary>
+        public const string Unlocked = "achievement.unlocked";
+
+        public static Topic[] Topics() => new Topic[] { AchievementKind.Topic(), Counter.Topic(), Achievement.Topic() };
+
+        public static ISystem[] Systems(DataSet data) => new ISystem[] { new AchievementsSystem(data) };
+    }
+
+    /// <summary>What the player has counted and earned, on the ship that flies: one number per counter and one flag per achievement, both in the order of the data.</summary>
+    public struct Achieved
+    {
+        public int[] Counts;
+        public bool[] Got;
+        public int Total, Last;
+        /// <summary>The counters' ids, kept for the state document (the same array as the system's).</summary>
+        public string[] Ids;
+
+        internal static ulong Hash(ulong h, in Achieved a)
+        {
+            for (int i = 0; i < a.Counts.Length; i++) h = SimHash.Mix(h, (ulong)(uint)a.Counts[i]);
+            for (int i = 0; i < a.Got.Length; i++) if (a.Got[i]) h = SimHash.Mix(h, (ulong)(uint)(i + 1));
+            return SimHash.Mix(h, (ulong)(uint)a.Last);
+        }
+
+        internal static void State(in Achieved a, Json e)
+        {
+            var counts = Json.Obj();
+            for (int i = 0; i < a.Counts.Length; i++) if (a.Counts[i] != 0) counts.Add(a.Ids[i], Json.Of(a.Counts[i]));
+            e.Add("ach", Json.Obj().Add("total", Json.Of(a.Total)).Add("counts", counts));
+        }
+    }
+
+    /// <summary>One of the six sides of the honeycomb, an entry of data/achkinds.json: its name and colour.</summary>
+    public sealed class AchievementKind : IEntry
+    {
+        public string Id { get; }
+        public string Name { get; }
+        public string Color { get; }
+
+        public AchievementKind(Fields f)
+        {
+            Id = f.String("id"); Name = f.String("name"); Color = f.String("color");
+            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
+        }
+
+        public static Topic<AchievementKind> Topic() => new Topic<AchievementKind>("achkinds", f => new AchievementKind(f));
+    }
+
+    /// <summary>A number the game counts, an entry of data/achcounts.json. It adds up the events of the types in <see cref="Events"/> (none: the thing that would count it is not built yet, the entry only keeps the design's number).
+    /// <see cref="Amount"/>: "one" a count of events, "value" the event's value, "other" its other number (coins of a sale or a contract). <see cref="Who"/>: "self" the event is about the player's ship (its entity),
+    /// "other" it is about something else (a victim) and counts for the player.</summary>
+    public sealed class Counter : IEntry
+    {
+        public const string One = "one", Value = "value", Other = "other", Self = "self";
+
+        public string Id { get; }
+        public string[] Events { get; }
+        public string Amount { get; }
+        public string Who { get; }
+
+        public Counter(Fields f)
+        {
+            Id = f.String("id"); Events = f.Strings("events"); Amount = f.String("amount"); Who = f.String("who");
+            if (Amount != One && Amount != Value && Amount != Other) throw f.Bad("amount", $"is \"{Amount}\", must be \"{One}\", \"{Value}\" or \"{Other}\"");
+            if (Who != Self && Who != Other) throw f.Bad("who", $"is \"{Who}\", must be \"{Self}\" or \"{Other}\"");
+        }
+
+        public static Topic<Counter> Topic() => new Topic<Counter>("achcounts", f => new Counter(f));
+    }
+
+    /// <summary>One achievement, an entry of data/achievements.json: a name and a line, its kind, the counter and the goal it needs, and its picture (a ship, module or resource in a hexagon).</summary>
+    public sealed class Achievement : IEntry, ILinks
+    {
+        public string Id { get; }
+        public string Kind { get; }
+        public string Name { get; }
+        public string Text { get; }
+        public string Counter { get; }
+        public int Goal { get; }
+        /// <summary>"ship", "module" or "resource", then an id of that topic.</summary>
+        public string PicKind { get; }
+        public string Pic { get; }
+
+        public Achievement(Fields f)
+        {
+            Id = f.String("id"); Kind = f.String("kind"); Name = f.String("name"); Text = f.String("text"); Counter = f.String("counter"); Goal = f.Int("goal");
+            var pic = f.Strings("pic");
+            if (pic.Length != 2) throw f.Bad("pic", $"has {pic.Length} items, must be two: ship, module or resource, then an id");
+            PicKind = pic[0]; Pic = pic[1];
+            if (PicKind != "ship" && PicKind != "module" && PicKind != "resource") throw f.Bad("pic", $"starts with \"{PicKind}\", must be ship, module or resource");
+            if (Goal < 1 || Goal > 100_000_000) throw f.Bad("goal", $"is {Goal}, must be 1 to 100000000");
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links()
+        {
+            yield return ("achkinds", Kind);
+            yield return ("achcounts", Counter);
+            yield return (PicKind == "ship" ? Ships.Name : PicKind == "module" ? "modules" : "resources", Pic);
+        }
+
+        public static Topic<Achievement> Topic() => new Topic<Achievement>("achievements", f => new Achievement(f));
+    }
+}

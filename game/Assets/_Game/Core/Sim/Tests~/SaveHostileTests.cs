@@ -96,9 +96,22 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':4,", "", "no version")]
-        [TestCase("'v':4", "'v':'4'", "expected a number")]
-        [TestCase("'v':4", "'v':5", "unknown")]
+        [TestCase("'v':5,", "", "no version")]
+        [TestCase("'v':5", "'v':'5'", "expected a number")]
+        [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
+        [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
+        [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
+        [TestCase("'got':'rock1 kill1'", "'got':1", "expected a string")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2,kills'", "is not \"id n\"")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2,'", "is not \"id n\"")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths -2'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2.5'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 99999999999'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 1000000001'", "is outside")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
+        [TestCase(",'ach':", ",'achz':", "ach is missing")]
+        [TestCase("'v':5", "'v':6", "unknown")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
         {
             old = old.Replace('\'', '"');
@@ -138,6 +151,33 @@ namespace GD.Core.Sim.Tests
             d.Coins = d.Xp = d.Shield = 1_000_000_000;
             var text = Save.Write(d, Rules);
             Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
+        }
+
+        static string WithAch(string got, string n) => SaveSamples.RichText.Replace("\"got\":\"rock1 kill1\"", "\"got\":\"" + got + "\"").Replace("\"n\":\"deaths 2,kills 1,rocks 12\"", "\"n\":\"" + n + "\"");
+
+        /// <summary>What the achievements reader lets through (the feature drops what its data does not know): a counter at 0, ids no data has, a counter named twice, nothing at all.</summary>
+        [TestCase("", "")]
+        [TestCase("rock1", "rocks 0")]
+        [TestCase("gone-since rock1", "never-heard-of 5,rocks 1")]
+        [TestCase("rock1", "rocks 1,rocks 2")]
+        public void TheAchievementsReaderAcceptsWhatTheFeatureCanDropAndTheLimitsAreExact(string got, string n)
+        {
+            var d = Save.Read(WithAch(got, n), Rules);
+            Assert.That(d.Achievements.Got.Count, Is.EqualTo(got.Length == 0 ? 0 : got.Split(' ').Length));
+            Assert.That(d.Achievements.Counts.Count, Is.EqualTo(n.Length == 0 ? 0 : n.Split(',').Length));
+        }
+
+        [Test]
+        public void AtMostSoManyAchievementsAndCountersAreReadOrWritten()
+        {
+            string Ids(int count) => string.Join(" ", System.Linq.Enumerable.Range(0, count).Select(i => "a" + i));
+            string Counts(int count) => string.Join(",", System.Linq.Enumerable.Range(0, count).Select(i => "c" + i + " 1"));
+            Assert.DoesNotThrow(() => Save.Read(WithAch(Ids(AchievementsSave.MaxGot), Counts(AchievementsSave.MaxCounts)), Rules));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithAch(Ids(AchievementsSave.MaxGot + 1), ""), Rules)).Message, Does.Contain("more than"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithAch("", Counts(AchievementsSave.MaxCounts + 1)), Rules)).Message, Does.Contain("more than"));
+            var d = new SaveData();
+            for (var i = 0; i <= AchievementsSave.MaxGot; i++) d.Achievements.Got.Add("a" + i);
+            Assert.Throws<FormatException>(() => Save.Write(d, Rules));
         }
     }
 }

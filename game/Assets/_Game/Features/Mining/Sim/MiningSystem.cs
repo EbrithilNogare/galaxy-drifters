@@ -52,6 +52,12 @@ namespace GD.Features.Mining.Sim
                 if (!holds.Has(id)) holds.Set(id, new Hold { Items = new Stock(oreIds) });
                 holds.Get(id).Capacity = world.Stats.Has(id) ? (int)world.Stats.Get(id).Cargo : classes[world.Ships.Get(id).Class].Cargo;   // the fitted modules' cargo when ships are fitted
             }
+            foreach (var c in sim.Commands)
+                if (c.Type == Mining.Fill && holds.Has(c.Entity) && spots.Count > 0)
+                {
+                    var hold = holds.Get(c.Entity);
+                    if (hold.Capacity > hold.Items.Total) hold.Items.Add(spots[0].Ore, hold.Capacity - hold.Items.Total);
+                }
             foreach (var e in sim.Events.Items)
             {
                 if (e.Type == ShipEvents.Lost && holds.Has(e.Entity)) holds.Get(e.Entity).Items.Clear();

@@ -44,12 +44,14 @@ test('a nickname taken in another case is 409 nickname_taken', async () => {
 });
 
 test('bad nicknames, passwords and bodies are 400 (or 413) with a code', async () => {
-  for (const nickname of ['ab', 'a'.repeat(21), 'with space', 'pilotä', 'dot.name', 42, null])
+  for (const nickname of ['', 'a'.repeat(33), 'with space', 'pilotä', 'dot.name', 42, null])
     assert.equal(await errorOf(await s.register({ nickname })), 'bad_nickname', String(nickname));
-  for (const password of ['short pass1', 'x'.repeat(129), 12345678901234, undefined])
+  for (const password of ['abc', 'x'.repeat(65), '', 12345678901234, undefined])
     assert.equal(await errorOf(await s.register({ password })), 'bad_password', String(password).slice(0, 20));
-  assert.equal((await s.register({ password: '🚀'.repeat(12) })).status, 201, '12 code points are enough, whatever they are');
-  assert.equal((await s.register({ password: 'é'.repeat(128) })).status, 201, '128 is the most');
+  assert.equal((await s.register({ password: '🚀'.repeat(4) })).status, 201, '4 code points are enough, whatever they are');
+  assert.equal((await s.register({ password: 'é'.repeat(64) })).status, 201, '64 is the most');
+  assert.equal((await s.register({ nickname: 'a' })).status, 201, 'a nickname of 1 character');
+  assert.equal((await s.register({ nickname: 'n'.repeat(32) })).status, 201, 'and of 32');
   for (const body of ['not json', '[1,2]', 'null', '"text"']) {
     const res = await s.send('POST', '/auth/register', { body });
     assert.equal(res.status, 400);
@@ -109,8 +111,8 @@ test('known and unknown nicknames answer alike: 401 wrong_login, then 429 within
 
 test('RL_AUTH: 10 account requests a minute from one address, then 429 slow_down', async () => {
   const ip = newIp();
-  for (let i = 0; i < 10; i++) assert.equal((await s.register({ nickname: 'x' }, { ip })).status, 400, `request ${i}`);
-  const res = await s.register({ nickname: 'x' }, { ip });
+  for (let i = 0; i < 10; i++) assert.equal((await s.register({ nickname: 'no spaces' }, { ip })).status, 400, `request ${i}`);
+  const res = await s.register({ nickname: 'no spaces' }, { ip });
   assert.equal(res.status, 429);
   assert.equal(await errorOf(res), 'slow_down');
 });
@@ -210,7 +212,7 @@ test('storage guard: over NEW_GUEST_DB_LIMIT_BYTES register is 503 storage_full 
     assert.equal((await full.env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 1, 'no account was made');
     assert.equal((await full.env.DB.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 0, 'no place of the day was used');
     assert.equal(await errorOf(await full.register({ nickname: 'early' })), 'nickname_taken', 'a taken nickname is still 409');
-    assert.equal(await errorOf(await full.register({ nickname: 'x' })), 'bad_nickname');
+    assert.equal(await errorOf(await full.register({ nickname: 'x'.repeat(33) })), 'bad_nickname');
     assert.equal((await full.send('GET', '/auth/me', { token })).status, 200);
   } finally {
     await full.close();

@@ -37,7 +37,7 @@ namespace GD.Features.Sol.Tests
         {
             var sol = Sol(AppSimTests.RepoData());
             Assert.That(sol.Stations, Has.Length.EqualTo(1));
-            Assert.That((sol.Stations[0].Model, sol.Stations[0].Cells, sol.Stations[0].Body), Is.EqualTo(("station_disc", 150f, "Earth")), "docs/design/11-models.md: 150 cells across");
+            Assert.That((sol.Stations[0].Model, sol.Stations[0].Cells, sol.Stations[0].Body), Is.EqualTo(("station_disc", 105f, "Earth")), "data/systems.json: Earth Station is 105 cells across (user, 2026-12-12; it was 150)");
             Assert.That(sol.Bodies.Length, Is.EqualTo(7));
             Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
@@ -57,7 +57,7 @@ namespace GD.Features.Sol.Tests
         [TestCase("\"depth\": 160", "\"depth\": 5", "depth")]
         [TestCase("\"depth\": 160", "\"depth\": 5000", "depth")]
         [TestCase("\"size\": 16", "\"size\": 0", "size")]
-        [TestCase("\"cells\": 150", "\"cells\": 3", "cells")]
+        [TestCase("\"cells\": 105", "\"cells\": 3", "cells")]
         [TestCase("\"pilotArea\": 55", "\"pilotArea\": 2", "pilotArea")]
         [TestCase("\"pilotArea\": 55", "\"pilotArea\": 9000", "pilotArea")]
         [TestCase("\"pilots\": [\"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\"]", "pilots")]
@@ -86,7 +86,7 @@ namespace GD.Features.Sol.Tests
         public void ASecondStationInOneSystemIsRefused()
         {
             var files = AppSimTests.RepoFiles();
-            var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_disc\", \"x\": 89, \"y\": 6, \"cells\": 150 }";
+            var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_disc\", \"x\": 89, \"y\": 6, \"cells\": 105 }";
             Assert.That(files["systems"], Does.Contain(one));
             files["systems"] = files["systems"].Replace(one, one + ", " + one);
             Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("at most one"));

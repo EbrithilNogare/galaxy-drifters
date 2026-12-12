@@ -77,10 +77,14 @@ namespace GD.Features.CloudSave.Sim
             return true;
         }
 
+        /// <summary>Accounts are closed on the server (no pepper set yet): not a fault, the game keeps saving on the device.</summary>
+        public const string AccountsClosed = "Accounts are not open yet. Keep playing: your game saves on this device.";
+
         /// <summary>What the player reads after a failed request: the server's message (it says what to do) when it sent a sane one, else a sentence for the status (0 or less: no answer);
         /// a 429 without one waits for its Retry-After (<paramref name="retryAfter"/>, the header as sent).</summary>
         public static string MessageFor(long status, string body, string retryAfter = null)
         {
+            if (Text(Parse(body), "error") == "accounts_closed") return AccountsClosed;   // the server has not opened accounts yet (503): always this sentence, whatever else it sent
             var message = Text(Parse(body), "message");
             if (message != null && message.Length > 0 && message.Length <= 300 && Printable(message)) return message;
             if (status <= 0) return NoAnswer;

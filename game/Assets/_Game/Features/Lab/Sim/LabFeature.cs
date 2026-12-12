@@ -25,6 +25,8 @@ namespace GD.Features.Lab.Sim
         public const string Drop = "lab.drop";
         /// <summary><c>lab.away:&lt;seconds&gt;</c>: the game was closed for that long: the lab works through it, at most <see cref="LabTuning.OfflineHours"/> hours of it.</summary>
         public const string Away = "lab.away";
+        /// <summary><c>lab.fill:gas</c>: a debug tool: every gas tank full.</summary>
+        public const string Fill = "lab.fill";
         /// <summary>Something finished in the lab (a craft, an upgrade, a research, a collector that opened): entity = the ship, value = how many things have finished so far.</summary>
         public const string Finished = "lab.finished";
 

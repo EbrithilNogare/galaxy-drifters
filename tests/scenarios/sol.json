@@ -1,14 +1,14 @@
 {
   "version": 1,
   "name": "sol",
-  "note": "Two minutes of Sol with nobody steering: the player stands at the start point, Earth Station (made in the first tick) is entity 2 (150 cells across, its west corner 14 cells east of the start), and three Earth pilots (entities 3 to 5: Micro, Mili, Max Fighter) fly between points in a circle of 55 cells round (40, 5), rest a few seconds at each and fly on. Every pilot stays inside that circle (plus a little overshoot). The map shows the pilots' headings and where their velocity takes them; the pictures show them over the station with Earth and the Sun behind.",
+  "note": "Two minutes of Sol with nobody steering: the player stands at the start point, Earth Station (made in the first tick) is entity 2 (105 cells across, its west corner 36.5 cells east of the start), and three Earth pilots (entities 3 to 5: Micro, Mili, Max Fighter) fly between points in a circle of 55 cells round (40, 5), rest a few seconds at each and fly on. Every pilot stays inside that circle (plus a little overshoot). The map shows the pilots' headings and where their velocity takes them; the pictures show them over the station with Earth and the Sun behind.",
   "start": { "seed": 1 },
   "steps": [
     { "at": 1, "snapshot": "start" },
     { "at": 1, "expect": { "path": "entities[id=1].pos[0]", "value": 0, "tolerance": 0.001 } },
     { "at": 1, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.001 } },
     { "at": 1, "expect": { "path": "entities[id=2].station", "value": "station_disc" } },
-    { "at": 1, "expect": { "path": "entities[id=2].cells", "value": 150 } },
+    { "at": 1, "expect": { "path": "entities[id=2].cells", "value": 105 } },
     { "at": 1, "expect": { "path": "entities[id=2].pos[1]", "value": 6, "tolerance": 0.001 } },
     { "at": 1, "expect": { "path": "entities[id=3].pilot", "value": "micro" } },
     { "at": 1, "expect": { "path": "entities[id=5].pilot", "value": "maxf" } },

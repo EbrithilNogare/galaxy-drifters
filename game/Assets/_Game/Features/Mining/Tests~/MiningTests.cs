@@ -76,6 +76,25 @@ namespace GD.Features.Mining.Tests
         }
 
         [Test]
+        public void TheShipTakesARockFromOneShipLengthAwayNotFromOnTopOfIt()
+        {
+            var sim = Game(out var player);
+            var length = Ships.Find(AppSimTests.RepoData(), "nano").Length;
+            var radius = sim.World.Pickups.Get(6).Radius;
+            Assert.That(length, Is.GreaterThan(5f), "data/ships.json: the Nano's length, measured from its model");
+            sim.Send(new Command(Pickups.Take, 6));
+            var distance = -1f;
+            for (int i = 0; i < 40 * 30 && distance < 0; i++)
+            {
+                sim.Step();
+                foreach (var e in sim.Events.Items)
+                    if (e.Type == Mining.Sim.Mining.Taken && e.Other == 6) distance = (sim.World.Bodies.Get(6).Pos - sim.World.Bodies.Get(player).Pos).Length;
+            }
+            Assert.That(distance, Is.GreaterThan(0f), "the rock was taken");
+            Assert.That(distance, Is.InRange(radius + length - 0.5f, radius + length + 0.01f), "from the rock's edge plus one ship length (data/pickup.json reachShips)");
+        }
+
+        [Test]
         public void SteeringYourselfCancelsTheQueue()
         {
             var sim = Game(out var player);

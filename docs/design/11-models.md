@@ -25,7 +25,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 | Rock | 2 / 3 / 4 (richness x1 / x1.5 / x2) | 15–29 | 40–80 px |
 | Human ships | 3 (Nano) to 14 (Max) | 22–105 | 60–290 px |
 | Alien scout / worker / warship / carrier / boss | 4 / 7 / 12 / 16 / 22 | 30–160 | |
-| Station (every maker) | 150 | 1090 | about 3000 px: you fly across it |
+| Station (every maker; Earth Station 105, 2026-12-12) | 150 | 1090 | about 3000 px: you fly across it |
 | Black hole (its disc) | 30 | 220 | |
 | Sunlighter base | 200 | 1450 | two screens: bigger than any station |
 | Planets, suns | not to scale | | background layer (`data/layers.json`), 2–10% of the screen |

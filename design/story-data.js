@@ -1,4 +1,4 @@
-/* Missions, contract lines and achievements. What is behind them, and how they must sound: docs/design/09-world.md.
+/* Missions and contract lines (the achievements are in data/). What is behind them, and how they must sound: docs/design/09-world.md.
  * Loads after gdd-data.js. thread = id in threads, at = id in universe.galaxies. kind: collect | deliver | hunt | find (fly to a place).
  * Every mission comes from Earth Station Control, by relay; the further you are, the later and quieter it gets. */
 GDD.story = {
@@ -92,30 +92,9 @@ GDD.story = {
     { from: "station", kind: "hunt",    line: "{ship} near {place}. Remove. Payment after." },
     { from: "station", kind: "deliver", line: "Carry {n} {ore} to {place}. Do not open." },
   ],
-
-  // The six sides of the honeycomb on the Achievements screen, clockwise from the top.
-  kinds: [{ id: "mining", name: "Mining" , color: "#ff9f3a" }, { id: "fight", name: "Fight" , color: "#ff5a4f" }, { id: "fleet", name: "Fleet" , color: "#4a8dff" }, { id: "travel", name: "Travel" , color: "#3fd6a8" }, { id: "missions", name: "Missions" , color: "#ffc23d" }, { id: "history", name: "History" , color: "#c58cff" }],
-  // kind = its side of the honeycomb. when = [a number the game counts, the goal]. pic = [ship | module | resource, id].
-  achievements: [
-    { id: "rock1", kind: "mining",    name: "First rock",         text: "Pick up your first rock",            when: ["rocks", 1],       pic: ["resource", "iron"] },
-    { id: "rock1k", kind: "mining",   name: "Prospector",         text: "Pick up 1 000 rocks",                when: ["rocks", 1000],    pic: ["resource", "cobalt"] },
-    { id: "rock20k", kind: "mining",  name: "Still digging",      text: "Pick up 20 000 rocks",               when: ["rocks", 20000],   pic: ["resource", "nexium"] },
-    { id: "ores", kind: "mining",     name: "Ten colours",        text: "Carry every mineral once",           when: ["minerals", 10],   pic: ["resource", "voidglass"] },
-    { id: "death1", kind: "fight",   name: "Good morning",       text: "Wake up at a station",               when: ["deaths", 1],      pic: ["ship", "nano"] },
-    { id: "death10", kind: "fight",  name: "Good morning again", text: "Wake up 10 times",                   when: ["deaths", 10],     pic: ["ship", "micro"] },
-    { id: "kill1", kind: "fight",    name: "Not the last time",  text: "Destroy a ship",                     when: ["kills", 1],       pic: ["module", "laser"] },
-    { id: "kill1k", kind: "fight",   name: "Too many to count",  text: "Destroy 1 000 ships",                when: ["kills", 1000],    pic: ["module", "heavy"] },
-    { id: "boss1", kind: "fight",    name: "It had a name",      text: "Destroy a boss",                     when: ["bosses", 1],      pic: ["resource", "relic"] },
-    { id: "ship3", kind: "fleet",    name: "Three boats",        text: "Own 3 ships",                        when: ["ships", 3],       pic: ["ship", "mili"] },
-    { id: "ship11", kind: "fleet",   name: "Eleven boats",       text: "Own every ship",                     when: ["ships", 11],      pic: ["ship", "maxt"] },
-    { id: "m4", kind: "fleet",       name: "Like new",           text: "Own an M4 module",                   when: ["m4", 1],          pic: ["module", "generator"] },
-    { id: "coins1m", kind: "fleet",  name: "Paid in full",       text: "Earn 1 000 000 coins",               when: ["earned", 1e6],    pic: ["resource", "aurelite"] },
-    { id: "jump1", kind: "travel",    name: "The first fold",     text: "Jump to another star",               when: ["jumps", 1],       pic: ["module", "thruster"] },
-    { id: "galaxy4", kind: "travel",  name: "Somebody built this", text: "Reach the Halo",                    when: ["galaxies", 4],    pic: ["resource", "pyrax"] },
-    { id: "contract", kind: "missions", name: "No questions",       text: "Finish 100 contracts",               when: ["contracts", 100], pic: ["module", "cargo"] },
-    { id: "learn5", kind: "history",   name: "It does not add up", text: "Fill 5 lines of your history page",  when: ["learned", 5],     pic: ["resource", "boards"] },
-    { id: "learnAll", kind: "history", name: "It adds up",         text: "Fill every line of your history page", when: ["learned", 30],  pic: ["resource", "lens"] },
-    { id: "paints", kind: "fleet",   name: "Every colour",       text: "Own every paint",                    when: ["paints", 6],      pic: ["ship", "maxs"] },
-    { id: "further", kind: "missions",  name: "Further",            text: "Finish the Halo chapter",            when: ["chapters", 4],    pic: ["resource", "core"] },
-  ],
 };
+
+// The achievements and the six sides of the honeycomb live in data/ (achievements.json, achkinds.json: the game reads them, 2026-12-12). The pages keep the shape they had:
+// when = [the number the game counts, the goal].
+GDD.story.kinds = GDD.achkinds;
+GDD.story.achievements = GDD.achievements.map(a => ({ ...a, when: [a.counter, a.goal] }));

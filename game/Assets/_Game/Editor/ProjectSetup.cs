@@ -22,6 +22,7 @@ namespace GD.EditorTools
             Rendering();
             Models();
             Player();
+            Background();
             Boot();
             SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
             MiningSetup.Run(); // Mining's and Combat's model lists (Features/*/View/Resources)
@@ -55,6 +56,13 @@ namespace GD.EditorTools
         {
             foreach (var guid in AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { "Assets/_Game/Art/Models" }))
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+        }
+
+        /// <summary>The game keeps running when the window or tab loses focus, in menus too (user, 2026-12-12). The game also sets <c>Application.runInBackground</c> when it starts. Run alone: node tools/unity.js run GD.EditorTools.ProjectSetup.Background.</summary>
+        public static void Background()
+        {
+            PlayerSettings.runInBackground = true;
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (board card store-release).</summary>

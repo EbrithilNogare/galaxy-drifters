@@ -16,18 +16,14 @@ export const newIp = () => `10.1.${Math.floor(++ipCounter / 250)}.${(ipCounter %
 
 /* extraSecrets override the production values for one server (a secret of the same name also beats a .dev.vars on the developer's computer).
    configPath: another Worker for tests of code that no route reaches (test/fixtures/). */
-export async function start(extraSecrets = {}, configPath = './wrangler.jsonc') {
+export async function start(extraSecrets = {}, configPath = './wrangler.jsonc', { migrate = true } = {}) {
   const harness = createTestHarness({
     root: fileURLToPath(serverDir),
     workers: [{ configPath, secrets: { ALLOWED_ORIGINS: GAME, ...extraSecrets } }],
   });
   await harness.listen();
   const env = await harness.getWorker().getEnv();
-  const dir = new URL('migrations/', serverDir);
-  for (const name of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
-    const statements = readFileSync(new URL(name, dir), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean);
-    await env.DB.batch(statements.map(s => env.DB.prepare(s)));
-  }
+  if (migrate) await applyMigrations(env);
   const call = (method, key, { body, headers = {}, ip = newIp() } = {}) =>
     harness.fetch('/save', { method, body, headers: { ...(key === null ? {} : { authorization: `Bearer ${key}` }), 'cf-connecting-ip': ip, ...headers } });
   return {
@@ -37,6 +33,15 @@ export async function start(extraSecrets = {}, configPath = './wrangler.jsonc') 
     put: (key, body, headers, ip) => call('PUT', key, { body, headers, ip }),
     get: (key, headers) => call('GET', key, { headers }),
   };
+}
+
+/* Applies the migrations whose file name is in [from, to] (all by default), the way the deploy does: each file as one batch. */
+export async function applyMigrations(env, { from = "", to = "\uffff" } = {}) {
+  const dir = new URL("migrations/", serverDir);
+  for (const name of readdirSync(dir).filter(f => f.endsWith(".sql") && f >= from && f.slice(0, 4) <= to).sort()) {
+    const statements = readFileSync(new URL(name, dir), "utf8").replace(/--.*$/gm, "").split(";").map(s => s.trim()).filter(Boolean);
+    await env.DB.batch(statements.map(s => env.DB.prepare(s)));
+  }
 }
 
 /* A stand-in for New Relic's browser logs endpoint on this computer: keeps every POST it gets. mode: 'ok' answers 202, a number answers with that status, 'hang' never answers. */

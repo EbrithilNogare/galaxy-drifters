@@ -75,7 +75,7 @@ namespace GD.Features.Mining.View
             if (!model) { Debug.LogError($"Mining: no model ore_{resource.Look}_{cells} in {Models}"); return null; }
             ColorUtility.TryParseHtmlString(resource.Color, out var glow);
             var rock = RockView.Create(id, model, glow, set.Find("piece_ore"), new[] { set.Find("stone_a"), set.Find("stone_b"), set.Find("stone_c") });
-            view.Bodies.Add(id, rock.Root.gameObject);
+            view.Bodies.Add(id, rock.Root.gameObject, HeightTuning.Of(view.Data).Rock);
             return rock;
         }
     }

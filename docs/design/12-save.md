@@ -3,7 +3,7 @@
 **What for:** carry the player from one session (and one device) to the next. Only what the player owns and has done is saved, never the world:
 rocks, wrecks and enemies are made fresh from the seed when a system loads. So a save stays a few KB and loads at once.
 
-## What is in it (version 4)
+## What is in it (version 5)
 - `v`: the format version (upgrade steps bring an old save to today: `docs/architecture.md` → Save).
 - Where (`at`): system id, position (x, y) and the class of the ship flown (`fly`, one of the owned ships).
 - The pilot: coins, XP, level and the shield of the ship flown. HP is saved in one place only: in `ships`, for the ship flown like for every other.
@@ -18,8 +18,9 @@ rocks, wrecks and enemies are made fresh from the seed when a system loads. So a
   What does not fit today's data when it is loaded is made to fit (a level over the top, gas over the tank, an id the data lost: dropped), so a save from an older build never breaks the lab; the reader only checks the shape.
 - **Missions** (`miss`, version 4, `08-progress.md` → Contracts): the main missions done (`done`, ids in story order), the pieces handed in for the current one (`p`), the contracts taken (`c`: `resource n done pay line`, joined by commas, at most 8),
   how many contracts were finished (`cd`) and what the HUD tracks (`tr`: `m`, `c0` to `c7`, or empty). The offers are not saved: a loaded game gets new ones. Loading drops unknown ids and keeps progress short of done.
-- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, achievements, settings. Expected size, from their data: skills (60) about 0.8 KB,
-  achievements (100) about 1.7 KB, missions (30 active, 100 done) about 2.3 KB, settings 0.3 KB: about 5 KB together, so the worst case with all of them stays under 10 KB.
+- **Achievements** (`ach`, version 5, `09-world.md` → Achievements): the ids earned (`got`, joined by spaces, at most 32) and every number counted for them above zero (`n`: `id n` joined by commas, at most 24). Loading drops ids the data lost. A version 4 save gets nothing earned and nothing counted.
+- **Left out until their features exist** (no guessed shape is frozen; each joins as the next version, with an upgrade step): skills learned, settings (the graphics choices are PlayerPrefs on the device, not the save). Expected size, from their data: skills (60) about 0.8 KB,
+  missions (30 active, 100 done) about 2.3 KB, settings 0.3 KB: about 5 KB together, so the worst case with all of them stays under 10 KB.
 
 ## Format: JSON with short strings for what repeats
 A JSON object, so it stays readable and the strict reader and the upgrade steps keep working, but the big repeated parts are short strings:
@@ -55,5 +56,5 @@ Writing brings every count back inside the limits above (coins at most 1 000 000
 | C. Binary, base64 inside JSON | 0.6 KB | 2.2 KB |
 B is 8× smaller than A in the worst case and only 1.7 KB more than C, while it stays readable in a text editor and in logs of tests.
 **Cap: 16 KB** (16384 bytes of UTF-8) on the device and on the server (`MAX_SAVE_BYTES` in `server/src/save.ts`; a check keeps the two equal): 4× the worst case, room for the sections that come later.
-Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, all 32 kinds and marks in stock, full cargo, the lab at its fullest for today's data): 4.2 KB, the lab 0.36 KB of it (a new lab 0.13 KB).
+Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, all 32 kinds and marks in stock, full cargo, the lab at its fullest for today's data, the achievements' lists full of long ids): 5.2 KB, the lab 0.36 KB and the achievements 1 KB of it (a new lab 0.13 KB). The achievements' lists hold 32 ids and 24 counters; a test keeps the data inside them.
 The most the reader allows of the lab (every list full of 32-letter ids, `SaveLabTests`) is 7.1 KB, so even that with the worst fleet stays under the cap.

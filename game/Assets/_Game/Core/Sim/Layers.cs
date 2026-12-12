@@ -18,7 +18,7 @@ namespace GD.Core.Sim
         public string Kind { get; } = Specks;
         public int PerScreen { get; }
         /// <summary>The width of one speck, or the mean width of one piece of scrap, in art pixels.</summary>
-        public int Size { get; }
+        public float Size { get; }
         public string Color { get; }
         public float Light { get; }
 
@@ -30,9 +30,9 @@ namespace GD.Core.Sim
             if (f.Has("kind")) Kind = f.String("kind");
             if (Kind != Specks && Kind != Debris) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Specks}\" or \"{Debris}\"");
             if (!f.Has("perScreen")) return;
-            PerScreen = f.Int("perScreen"); Size = f.Int("size"); Color = f.String("color"); Light = f.Float("light");
+            PerScreen = f.Int("perScreen"); Size = f.Float("size"); Color = f.String("color"); Light = f.Float("light");
             if (PerScreen < 1 || PerScreen > 2000) throw f.Bad("perScreen", $"is {PerScreen}, must be 1 to 2000");
-            if (Size < 1 || Size > 16) throw f.Bad("size", $"is {Size}, must be 1 to 16 art pixels");
+            if (!(Size >= 1 && Size <= 16)) throw f.Bad("size", $"is {Size}, must be 1 to 16 art pixels");
             if (Color.Length != 7 || Color[0] != '#' || !IsHex(Color)) throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
             if (!(Light > 0 && Light <= 1)) throw f.Bad("light", $"is {Light}, must be above 0 and at most 1");
         }

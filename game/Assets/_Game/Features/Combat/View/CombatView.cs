@@ -212,7 +212,7 @@ namespace GD.Features.Combat.View
                 if (resource != null) ColorUtility.TryParseHtmlString(resource.Color, out band);
                 wreck = WreckView.Create(id, model, data.Size, band, set.Find("salvage_crate"), data.Pieces);
                 wrecks[id] = wreck;
-                view.Bodies.Add(id, wreck.Root.gameObject);
+                view.Bodies.Add(id, wreck.Root.gameObject, HeightTuning.Of(view.Data).Wreck);
             }
             var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
             var ship = view.Bodies.Of(view.Player);

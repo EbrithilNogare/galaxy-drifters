@@ -12,11 +12,12 @@ namespace GD.UI
         /// <summary>How see-through the inside of an icon is: 30% on the design doc's canvas, which blends the colours as they are written (gamma). The project draws in linear colour,
         /// where 30% white over the dark plate shows twice as bright, so there 10% gives the same grey (worked out for white over the plate's fill, #0e1424).</summary>
         public static float SoftAlpha => QualitySettings.activeColorSpace == ColorSpace.Linear ? 0.1f : 0.3f;
-        public static readonly string[] Ids = { "Fit", "Missions", "Achievements", "Trade", "Garage", "Account", "Lab" };
+        public static readonly string[] Ids = { "Fit", "Settings", "Missions", "Achievements", "Trade", "Garage", "Account", "Lab" };
 
         static string[] Source(string id) => id switch
         {
-            "Fit" => new[] { "0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0", "0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0" },
+            "Fit" => new[] { "0 0 0 2pz4 1czk ohs ohs nrpc 10etc 18nwg 18bnk 16800 mfeo b7pc c80 640 320 1j0 rg dq 70 3g g 0", "0 0 0 0 0 0 0 35s 35s 9hc m4g 2pz4 1kw sg e8 74 3k 1s w g 0 0 0 0" },   // a wrench: a placeholder until the user picks the final icon (his proposals page)
+            "Settings" => new[] { "0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0", "0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0" },   // the gear (it was the Fit icon until 2026-12-12)
             "Missions" => new[] { "0 0 0 0 18y60 4zsou 4ok66 47pdi 3za06 3v2di 3syo6 3rx1i 3reo6 3r6di 3qz9i 3quiu 3quiu 3quiu 4zsou 2hwcc 0 0 0 0", "0 0 0 0 0 0 b8io s3bc 10ioo 14qbc 16u0o 17vnc 18e0o 18mbc 18tfc 18y60 18y60 18y60 0 0 0 0 0 0" },
             "Achievements" => new[] { "0 0 5m80 5m80 4yebi 4yebi 40oo6 3v2di 3v2di 20cjw 1xjf0 ztso hxdc awo0 5m80 ow0 4qo 4qo 4qo 2t1c 2t1c 2t1c 0 0", "0 0 0 0 1edc 1edc z40o 14qbc 14qbc hjsg kcxc 94dc 4jpc buo 0 0 0 0 0 0 0 0 0 0" },
             "Trade" => new[] { "0 5kow mgow 2cbk0 4dbwg 4dbls 4u9j4 4uvp4 3tkji 3sydi 4qo06 4ra66 3tnni 3t1hi 4qo06 29dtq 2t4u 26yu 23uu 23uu 2q0u pa0 340 0", "0 0 0 0 0 0 0 0 340 pa0 pa0 340 0 m60 pa0 340 0 m60 pa0 pa0 340 0 0 0" },

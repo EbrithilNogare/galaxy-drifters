@@ -45,19 +45,17 @@ namespace GD.Features.Hud.View.Tests
         }
 
         [Test]
-        public void TradeAndGarageComeOnlyOverTheStationAndTheDebugButtonStepsAside()
+        public void TradeAndGarageComeOnlyOverTheStation()
         {
             var hud = Game(out var root);
-            Assert.AreEqual(5, hud.MenuButtons, "Fit, Lab, Missions, Achievements, Account");
-            Assert.AreEqual(5, MenuRow.Used);
+            Assert.AreEqual(4, hud.MenuButtons, "Fit, Lab, Missions, Settings");
             var marks = new List<MapMark>();
             hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
             Assert.AreEqual(MapKind.Station, marks[0].Kind);
             root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);
             hud.Draw(); hud.Draw();
             Assert.IsTrue(hud.OverStation);
-            Assert.AreEqual(7, hud.MenuButtons, "and Trade, Garage");
-            Assert.AreEqual(7, MenuRow.Used);
+            Assert.AreEqual(6, hud.MenuButtons, "and Trade, Garage");
         }
 
         [Test]

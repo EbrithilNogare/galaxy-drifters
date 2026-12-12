@@ -266,8 +266,8 @@ namespace GD.UI.Tests
                     Assert.AreEqual(24, rows.Length);
                     Assert.IsTrue(rows.All(r => r >= 0 && r < 1 << 24), $"{id} layer {layer} has a bit past the 24th column");
                 }
-            Assert.AreEqual(Icons.Base36("buo"), Icons.Rows("Fit", 0)[1]);
-            Assert.AreEqual(0, Icons.Rows("Fit", 0)[0]);
+            Assert.AreEqual(Icons.Base36("buo"), Icons.Rows("Settings", 0)[1], "the gear");
+            Assert.AreEqual(0, Icons.Rows("Settings", 0)[0]);
             var px = Icons.Pixels("Fit", Palette.Text, .3f);
             Assert.IsTrue(px.Any(p => p.a == 255) && px.Any(p => p.a > 0 && p.a < 255), "lines are solid, the inside is soft");
             Assert.AreEqual(Icons.Size * Icons.Size, Icons.Sprite("Fit", .3f).texture.GetPixels32().Length);

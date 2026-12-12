@@ -8,7 +8,7 @@ Chunky pixel art made of hexagons, like a game console in an old cockpit.
 - **Plates:** long hexagons, pointed left and right. Black outline, metal border that is light on top and darker below, dark blue inside, slightly see-through.
 - **Bars:** full, strong colours with a light top edge, a dark bottom edge and hexagon notches. Name on the left and `value/max` on the right, on top of the bar, white with a black rim.
 - **Level:** the large purple hexagon that the four bars grow out of. Coins hang below it on their own small plate.
-- **Menu:** one row of hexagon buttons beside the map, with one-colour icons instead of words (white lines, softly filled). Every new menu goes there.
+- **Menu:** one row of hexagon buttons beside the map, with one-colour icons instead of words (white lines, softly filled): Fit (a wrench, a placeholder), Lab, Missions, Settings (the gear), and Trade and Garage over a station. A new menu goes there; a new setting or list of the player's own goes into Settings as a section.
 
 ## Colours
 | Colour | Means |
@@ -32,7 +32,7 @@ Departure Mono, always capitals: 7 px per letter, 8 px high (the font file `game
 | `bar` | Everything with a maximum |
 | `button` + `icon` | The menu. A new icon is 24 × 24, one colour, 2 px lines, from the same library (`docs/credits.md`) or drawn like it |
 | `stats` | Numbers of a ship, with what a module would change |
-| `status`, `radar`, `target`, `focus`, `toast`, `badge` | Fixed parts of the flight screen, achievements |
+| `status`, `radar`, `target`, `focus`, `toast`, `badge` | Fixed parts of the flight screen, achievements. A number of the status block that changes flashes its bar (three flat steps) and floats a small +N or -N beside it; coins count to the new number |
 
 ## Before drawing a new screen
 Think like an art director, so that the game does not look made by AI:

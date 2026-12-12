@@ -22,8 +22,8 @@ namespace GD.Core.Sim
         /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
         public const int MaxCount = 10_000_000;
 
-        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4);
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -50,6 +50,7 @@ namespace GD.Core.Sim
                 .Add("cargo", Json.Of(SaveText.Cargo(d.Cargo)))
                 .Add("lab", SaveLab.Write(d.Lab))
                 .Add("miss", SaveMissions.Write(d.Missions ?? new MissionsSave()))
+                .Add("ach", SaveAchievements.Write(d.Achievements ?? new AchievementsSave()))
                 .ToString();
             int bytes = Encoding.UTF8.GetByteCount(text);
             if (bytes > MaxBytes) throw new InvalidOperationException($"the save has {bytes} bytes, the limit is {MaxBytes}");
@@ -128,6 +129,7 @@ namespace GD.Core.Sim
             d.Cargo = SaveText.ReadCargo(save.Need("cargo").AsString());
             d.Lab = SaveLab.Read(save.Need("lab"));
             d.Missions = SaveMissions.Read(save.Need("miss"));
+            d.Achievements = SaveAchievements.Read(save.Need("ach"));
             return d;
         }
 

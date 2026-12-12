@@ -14,7 +14,8 @@ namespace GD.UI
     {
         public Canvas Canvas { get; private set; }
         public RectTransform Art { get; private set; }
-        public int Scale { get; private set; } = 1;
+        /// <summary>Real pixels per art pixel: the whole-number <see cref="Pixel.Scale"/> times the GUI's factor (<see cref="UiScale"/>); a whole number except on a desktop made smaller.</summary>
+        public float Scale { get; private set; } = 1f;
         public int Width { get; private set; }
         public int Height { get; private set; }
         public bool Big { get; private set; }
@@ -24,7 +25,7 @@ namespace GD.UI
 
         CanvasScaler scaler;
         bool manual;
-        int shownW = -1, shownH = -1;
+        int shownW = -1, shownH = -1, shownScale = -1;
         bool shownBig;
 
         /// <summary>A new canvas. With a camera it draws through it (pictures made by the editor, <see cref="Apply"/> sets the size by hand); without, it covers the screen.</summary>
@@ -64,13 +65,13 @@ namespace GD.UI
         /// <summary>Sets the screen size in real pixels and whether it is a phone.</summary>
         public void Apply(int screenW, int screenH, bool big)
         {
-            if (screenW == shownW && screenH == shownH && big == shownBig) return;
-            shownW = screenW; shownH = screenH; shownBig = big;
-            Scale = Pixel.Scale(screenW, screenH);
+            if (screenW == shownW && screenH == shownH && big == shownBig && shownScale == UiScale.Version) return;
+            shownW = screenW; shownH = screenH; shownBig = big; shownScale = UiScale.Version;
+            Scale = UiScale.Scale(Pixel.Scale(screenW, screenH), UiScale.Factor(big));
             Big = big;
             scaler.scaleFactor = Scale;
             Canvas.scaleFactor = Scale;
-            Width = screenW / Scale; Height = screenH / Scale;
+            Width = (int)(screenW / Scale); Height = (int)(screenH / Scale);
             Art.sizeDelta = new Vector2(Width, Height);
             Resized?.Invoke();
         }

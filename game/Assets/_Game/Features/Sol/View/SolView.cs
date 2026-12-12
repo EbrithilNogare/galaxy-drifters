@@ -16,6 +16,7 @@ namespace GD.Features.Sol.View
         ViewContext view;
         SolModels models;
         StarSystem system;
+        HeightTuning heights;
         readonly List<BackdropView> backdrop = new List<BackdropView>();
 
         public int Backdrops => backdrop.Count;
@@ -25,6 +26,7 @@ namespace GD.Features.Sol.View
             var self = new GameObject("Sol").AddComponent<SolView>();
             self.view = view;
             self.system = StarSystem.Find(view.Data, SolFeature.StartSystem);
+            self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
@@ -71,7 +73,7 @@ namespace GD.Features.Sol.View
             var pilots = sim.World.Find<Pilot>();
             for (int id = 1; id < sim.World.NextId; id++)
             {
-                if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false);
+                if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false, stations.Get(id).Cells);
                 if (pilots == null || !pilots.Has(id)) continue;
                 if (!view.Bodies.Of(id)) Show(id, models.Find(pilots.Get(id).Class), true);
                 var model = view.Bodies.Of(id);
@@ -84,7 +86,7 @@ namespace GD.Features.Sol.View
 
         /// <summary>A copy of the model with its parts filled in, drawn at the body of the entity; a ship gets a thruster on each engine slot
         /// (like the player's ship) and no detail layer (that is the player's alone, docs/design/06-art-style.md rule 9).</summary>
-        void Show(int entity, GameObject model, bool ship)
+        void Show(int entity, GameObject model, bool ship, float cells = 0f)
         {
             if (!model) { Debug.LogError($"Sol: no model for entity {entity} in SolModels"); return; }
             var body = Instantiate(model);
@@ -92,7 +94,14 @@ namespace GD.Features.Sol.View
             ModelParts.Fill(body, models.parts);
             if (ship) { ModelParts.Mount(body, models.parts, "engine_", "part:thruster"); Exhaust.Fit(body); }   // and the fire behind them, by speed (Draw)
             ModelParts.Show(body, Side.Outside);
-            view.Bodies.Add(entity, body);
+            if (!ship && cells > 0f) body.transform.localScale = Vector3.one * (cells / Mathf.Max(0.01f, MaxSide(body)));   // the station is drawn as wide as data/systems.json says
+            view.Bodies.Add(entity, body, ship ? heights.Npc : heights.Station);
+        }
+
+        static float MaxSide(GameObject model)
+        {
+            var size = ModelParts.BoundsOf(model).size;
+            return Mathf.Max(size.x, size.z);
         }
 
         /// <summary>How hard a pilot's engines look to work, 0 to 1: its speed over its class's top speed (pilots fly at a steady speed, so speed is the thrust a player reads).</summary>

@@ -135,7 +135,7 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void TheViewerShowsMetresNotCells()
+        public void TheCatalogKnowsTheCellSizeInMetres()
         {
             Assert.AreEqual(DebugMenuSetup.ReadCellMeters().Value, Catalog.metersPerUnit, 1e-4f, "the catalog's metres per cell is not art.scale.cell (run DebugMenuSetup.Run)");
             var e = Catalog.entries.First(x => x.name == "Max Fighter");
@@ -145,10 +145,25 @@ namespace GD.EditorTools.Tests
                 ModelParts.Fill(body, AssetDatabase.LoadAssetAtPath<GameObject>($"{DebugMenuSetup.ModelsRoot}/parts.glb"));
                 var size = ModelParts.BoundsOf(body).size;
                 Assert.AreEqual(100f, Mathf.Max(size.x, size.z) * Catalog.metersPerUnit, 2f, "the Max Fighter is about 100 m long");
-                StringAssert.Contains(" m", ModelViewer.SizeText(size, Catalog.metersPerUnit));
             }
             finally { Object.DestroyImmediate(body); }
-            Assert.AreEqual("1.1 km x 30 m x 5.5 m", ModelViewer.SizeText(new Vector3(550f, 15f, 2.75f), 2f)); // any scale: the formatting, not the cell size
+        }
+
+        /// <summary>The viewer's buttons did not answer: its clear gesture surface was made after the art rect, so it sat on top and swallowed every press. It is the first child of the canvas now.</summary>
+        [Test]
+        public void TheViewersGestureSurfaceSitsBehindItsButtons()
+        {
+            var again = 0;
+            var ui = new ViewerUi(Catalog, _ => { }, () => { }, _ => { }, () => again++);
+            var canvas = ui.Gestures.transform.parent;
+            try
+            {
+                Assert.AreEqual(0, ui.Gestures.transform.GetSiblingIndex(), "the surface is behind everything");
+                Assert.Greater(canvas.Find("Art").GetSiblingIndex(), ui.Gestures.transform.GetSiblingIndex(), "the buttons are in front of it");
+                canvas.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Button Reset view").onClick.Invoke();
+                Assert.AreEqual(1, again, "Reset view is there and calls what it was given");
+            }
+            finally { Object.DestroyImmediate(canvas.gameObject); }
         }
 
         [Test]

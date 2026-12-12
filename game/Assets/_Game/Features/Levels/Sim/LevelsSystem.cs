@@ -54,6 +54,7 @@ namespace GD.Features.Levels.Sim
             }
             foreach (var c in sim.Commands)   // a tool for the Debug menu and for scenarios (a level-up in one step); nothing in the game sends it
                 if (c.Type == LevelsFeature.Grant && experience.Has(c.Entity) && c.Point.X > 0f) Give(sim, c.Entity, (int)c.Point.X);
+                else if (c.Type == LevelsFeature.Nearly && experience.Has(c.Entity)) Nearly(sim, c.Entity);
         }
 
         /// <summary>The save's XP and level are the player's <see cref="Experience"/>.</summary>
@@ -71,6 +72,17 @@ namespace GD.Features.Levels.Sim
             Update(ref x);
             experience.Set(player, x);
             ranks.Set(player, new Rank { Level = x.Level });
+        }
+
+        /// <summary>Where the bar is nearly full: 99% of <paramref name="need"/>, but at least one point short of it.</summary>
+        static int Almost(int need) => need - Math.Max(1, need / 100);
+
+        /// <summary>99% of the way to the next level; a ship that is there already goes up one level first (so pressing again always climbs).</summary>
+        void Nearly(Simulation sim, int id)
+        {
+            var x = experience.Get(id);
+            if (x.Have >= Almost(x.Need)) { Give(sim, id, x.Need - x.Have); x = experience.Get(id); }
+            Give(sim, id, Almost(x.Need) - x.Have);
         }
 
         void Give(Simulation sim, int id, int xp)

@@ -45,6 +45,26 @@ namespace GD.EditorTools.Tests
             finally { Object.DestroyImmediate(body); }
         }
 
+        /// <summary>data/ships.json `length` is what pickups use as the distance to stop at: it must be the real length of the model (the longer flat side of the drawn ship, with its detail layer), within 5%.</summary>
+        [Test]
+        public void EveryShipsLengthInTheDataIsItsModelsLength()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>(DebugMenuSetup.ModelsRoot + "/parts.glb");
+            var data = GameData.Load();
+            foreach (var ship in data.Get(GD.Core.Sim.Ships.Topic()))
+            {
+                var body = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(DebugMenuSetup.ModelsRoot + "/Ships/" + ship.Id + ".glb"));
+                try
+                {
+                    ModelParts.Fill(body, parts);
+                    ModelParts.Show(body, Side.Outside, detail: true);
+                    var size = ModelParts.BoundsOf(body).size;
+                    Assert.AreEqual(Mathf.Max(size.x, size.z), ship.Length, ship.Length * 0.05f, $"{ship.Id}: data/ships.json length is {ship.Length}");
+                }
+                finally { Object.DestroyImmediate(body); }
+            }
+        }
+
         /// <summary>A ship's file has a "lab" anchor (where the room is, its scale the size) and the lab part placed on it: the game draws
         /// the placed copy and puts nothing on the anchor, so the lab is drawn once.</summary>
         [Test]

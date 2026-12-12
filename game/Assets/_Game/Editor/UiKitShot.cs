@@ -78,7 +78,7 @@ namespace GD.EditorTools
             }
 
             int mw = big ? 100 : 54, mh = Kit.HexHeight(mw), mx = big ? 300 : 222, pitch = big ? 101 : 55;
-            var menu = new[] { "Fit", "Lab", "Missions", "Achievements", "Account", "Trade", "Garage" };   // the order of the design doc
+            var menu = new[] { "Fit", "Lab", "Missions", "Settings", "Trade", "Garage" };   // the order of the menu row
             for (var i = 0; i < menu.Length; i++)
             {
                 var id = menu[i];

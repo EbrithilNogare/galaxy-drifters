@@ -11,6 +11,8 @@ namespace GD.Features.Trade.Sim
     {
         /// <summary>Sell the whole cargo (type <c>trade.sell</c>) or one resource (<c>trade.sell:iron</c>, use <see cref="SellOf"/>). Only over a dock.</summary>
         public const string Sell = "trade.sell";
+        /// <summary>Debug tool, anywhere: adds <c>point.x</c> coins to the purse. Entity = the ship.</summary>
+        public const string Grant = "debug.coins";
         /// <summary>Buy one module: type <c>trade.buy:&lt;module id&gt;:&lt;mark&gt;</c> (use <see cref="BuyOf"/>). Only over a dock whose shop lists it.</summary>
         public const string Buy = "trade.buy";
         /// <summary>Sell a module that is owned but not fitted back, for <see cref="TradeTuning.SellShare"/> of its price: type <c>trade.resell:&lt;module id&gt;:&lt;mark&gt;</c> (use <see cref="ResellOf"/>). Only over a dock.</summary>

@@ -11,8 +11,8 @@ namespace GD.Features.Flight.Tests
     {
         // Two ship classes (speed in Full HD pixels per second: 100 px = 5 cells) and the tuning of data/flight.json.
         const string ShipsJson = "[" +
-            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4}," +
-            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":200,\"mass\":4}]";
+            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}," +
+            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":200,\"mass\":4,\"length\":6.6}]";
         const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8}]";
 
         static DataSet Data(string flight = FlightJson) => DataSet.Load(new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = flight },

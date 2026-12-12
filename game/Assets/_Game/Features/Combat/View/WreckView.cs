@@ -61,7 +61,7 @@ namespace GD.Features.Combat.View
                 if (s <= 0f || s >= 1f) continue;
                 var e = s * s * (3f - 2f * s);
                 var p = Vector3.Lerp(from[i], ship, e);
-                p.y = 0.6f + Mathf.Sin(Mathf.PI * s) * 2.4f;
+                p.y += 0.6f + Mathf.Sin(Mathf.PI * s) * 2.4f;   // from the wreck's height to the ship's
                 pieces[i].position = p;
                 pieces[i].localScale = Vector3.one * (3.4f - 1.6f * e);
                 pieces[i].rotation = Quaternion.Euler(0f, s * 360f, 0f);

@@ -18,6 +18,7 @@ namespace GD.Features.Lab.Sim
             else if (Is(type, LabFeature.Book, out arg)) no = Give(arg, LabPlan.FromBook, "That is not a book of ours.");
             else if (Is(type, LabFeature.Drop, out arg)) no = Give(arg, LabPlan.FromDrop, "That is not a drop we study.");
             else if (Is(type, LabFeature.Away, out arg)) no = Away(arg);
+            else if (Is(type, LabFeature.Fill, out arg)) { for (int g = 0; g < Plan.Gases; g++) Gas[g] = Math.Max(Gas[g], Capacity(g)); no = null; }
             else return;   // not a command of the lab (a name that only starts like one)
             if (no == null) { Message = null; Version++; }
             else { Message = no; Refused++; }

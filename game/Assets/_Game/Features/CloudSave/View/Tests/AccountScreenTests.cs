@@ -81,12 +81,12 @@ namespace GD.Features.CloudSave.View.Tests
             var fields = screen.GetComponentsInChildren<UiInput>();
             Assert.AreEqual(2, fields.Length, "nickname and password");
             Assert.AreEqual(TMP_InputField.ContentType.Password, fields[1].Field.contentType, "the password shows stars");
-            fields[0].Text = "ab";
+            fields[0].Text = "bad name";
             fields[1].Text = "anything at all";
             screen.GetComponentsInChildren<Button>().First(b => b.name == "Button Sign in").onClick.Invoke();
             screen.Refresh();
             var said = string.Join(" ", screen.GetComponentsInChildren<PixelText>().Select(t => t.Text));
-            StringAssert.Contains("A NICKNAME HAS 3 TO 20 CHARACTERS", said);
+            StringAssert.Contains("A NICKNAME HAS 1 TO 32 CHARACTERS", said);
         }
 
         [TestCase(1920, 1080, false)]

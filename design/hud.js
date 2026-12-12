@@ -62,7 +62,8 @@
   /** Menu pictures in one colour, 24 × 24: [lines, inside], one base-36 number per row, lowest bit = left pixel.
    * Pixel Icon Library by HackerNoon, CC BY 4.0, see docs/credits.md. The ship, the flask and the person are our own. */
   const ICONS = {
-    Fit: ['0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0', '0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0'],
+    Fit: ['0 0 0 2pz4 1czk ohs ohs nrpc 10etc 18nwg 18bnk 16800 mfeo b7pc c80 640 320 1j0 rg dq 70 3g g 0', '0 0 0 0 0 0 0 35s 35s 9hc m4g 2pz4 1kw sg e8 74 3k 1s w g 0 0 0 0'],   // a wrench, a placeholder until the final icon is picked (2026-12-12)
+    Settings: ['0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0', '0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0'],   // the gear: it was the Fit icon
     Missions: ['0 0 0 0 18y60 4zsou 4ok66 47pdi 3za06 3v2di 3syo6 3rx1i 3reo6 3r6di 3qz9i 3quiu 3quiu 3quiu 4zsou 2hwcc 0 0 0 0', '0 0 0 0 0 0 b8io s3bc 10ioo 14qbc 16u0o 17vnc 18e0o 18mbc 18tfc 18y60 18y60 18y60 0 0 0 0 0 0'],
     Achievements: ['0 0 5m80 5m80 4yebi 4yebi 40oo6 3v2di 3v2di 20cjw 1xjf0 ztso hxdc awo0 5m80 ow0 4qo 4qo 4qo 2t1c 2t1c 2t1c 0 0', '0 0 0 0 1edc 1edc z40o 14qbc 14qbc hjsg kcxc 94dc 4jpc buo 0 0 0 0 0 0 0 0 0 0'],
     Trade: ['0 5kow mgow 2cbk0 4dbwg 4dbls 4u9j4 4uvp4 3tkji 3sydi 4qo06 4ra66 3tnni 3t1hi 4qo06 29dtq 2t4u 26yu 23uu 23uu 2q0u pa0 340 0', '0 0 0 0 0 0 0 0 340 pa0 pa0 340 0 m60 pa0 340 0 m60 pa0 pa0 340 0 0 0'],
@@ -100,14 +101,14 @@
   function badge(x, X, Y, pic, got) { frame(x, X, Y, 58, 52, got ? { edge: '#ffc23d', dark: '#8a5a14', fill: '#171028' } : { edge: '#3c465a', dark: '#2a3142', fill: '#0a0e1a' }); x.globalAlpha = got ? 1 : .3; x.drawImage(pic, X + 29 - pic.width / 2 | 0, Y + 26 - pic.height / 2 | 0); x.globalAlpha = 1; }
   /** One hexagon button. on = highlighted. */
   const button = (x, X, Y, w, s, { on, size = 1 } = {}) => { const h = Math.round(w * .88 / 2) * 2; frame(x, X, Y, w, h, on ? { edge: '#ffc07a', dark: '#b5641a', fill: '#3a210ef0' } : {}); text(x, s, X + w / 2, Y + (h - 7 * size) / 2, on ? '#ffd9a8' : '#c9d2e2', { size, align: .5 }); };
-  /** Map of the ships around you, with the place name below and the menu beside it: Fit, Missions, Achievements, and at a station Trade and Garage. The border colour is the zone.
+  /** Map of the ships around you, with the place name below and the menu beside it: Fit, Lab, Missions, Settings, and at a station Trade and Garage. The border colour is the zone.
    * s = { place, zone: colour, docked, mouse: [x, y], dots: [[x, y, colour]], station: [x, y, r] }, distances from you, 1 = half the map's height. */
   function radar(x, R, Y, s, big) {
     const z = big ? 2 : 1, w = big ? 150 : 104, h = Math.round(w * .88 / 2) * 2, X = R - w, cx = X + w / 2, cy = Y + h / 2, k = h / 2 - 4, side = j => w / 2 - 4 - Math.abs(j) / 2, bw = big ? 100 : 54, bh = Math.round(bw * .88 / 2) * 2; frame(x, X, Y, w, h, { edge: s.zone, dark: s.zone, fill: '#07131ee8' });
     if (s.station) { const [a, b, r] = s.station.map(v => v * k); x.fillStyle = '#5d6676'; for (let j = -h / 2 + 3; j < h / 2 - 3; j++) { const q = r * r - (j - b) ** 2, L = Math.round(Math.max(a - Math.sqrt(q), -side(j))), E = Math.round(Math.min(a + Math.sqrt(q), side(j))); if (q > 0 && E > L) x.fillRect(cx + L, cy + j, E - L, 1); } }
     for (const [a, b, c] of [...s.dots, [0, 0, '#5fe0ff']]) { const px = Math.round(a * k), py = Math.round(b * k); if (Math.abs(py) > h / 2 - 6 || Math.abs(px) > side(py) - 2) continue; x.fillStyle = K; x.fillRect(cx + px - 2, cy + py - 2, 5, 5); x.fillStyle = c; x.fillRect(cx + px - 1, cy + py - 1, 3, 3); }
     const lw = width(s.place, z) + (big ? 39 : 24); banner(x, Math.round(Math.min(cx, R - lw / 2)), Y + h + 1, s.place, s.zone, big);
-    const step = bw - bh / 4 + 2, keys = ['Fit', 'Lab', 'Missions', 'Achievements', 'Account', ...s.docked ? ['Trade', 'Garage'] : []].map((id, i) => { const a = { id, x: Math.round(X + w * .09 - bw - i * step), y: Y + (i % 2) * (bh / 2 + 1), w: bw, h: bh }; button(x, a.x, a.y, bw, ''); icon(x, id, a.x + bw / 2, a.y + bh / 2, z); return a; });
+    const step = bw - bh / 4 + 2, keys = ['Fit', 'Lab', 'Missions', 'Settings', ...s.docked ? ['Trade', 'Garage'] : []].map((id, i) => { const a = { id, x: Math.round(X + w * .09 - bw - i * step), y: Y + (i % 2) * (bh / 2 + 1), w: bw, h: bh }; button(x, a.x, a.y, bw, ''); icon(x, id, a.x + bw / 2, a.y + bh / 2, z); return a; });
     const [mx, my] = s.mouse || [-1, -1], over = keys.find(a => mx >= a.x && mx < a.x + a.w && my >= a.y && my < a.y + a.h); if (over) banner(x, over.x + bw / 2, Y + bh * 1.5 + 4, over.id === 'Fit' ? 'Fit your ship' : over.id, '#c9d2e2', big);
     // the station lights up the side of the map it is on
     if (s.station && Math.hypot(s.station[0], s.station[1]) > s.station[2]) { const n = Math.round((Math.atan2(s.station[1], s.station[0]) * 180 / Math.PI + 450) / 60) % 6, T = 2 + z; x.fillStyle = '#d4f5ff';

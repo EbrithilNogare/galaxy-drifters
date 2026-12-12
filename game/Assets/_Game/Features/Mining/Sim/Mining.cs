@@ -11,6 +11,8 @@ namespace GD.Features.Mining.Sim
     {
         /// <summary>A rock was emptied into the cargo: entity = the ship, other = the rock, value = the pieces taken.</summary>
         public const string Taken = "ore.taken";
+        /// <summary>Debug tool: fills the hold with the ore of this system's first rock spot. Entity = the ship.</summary>
+        public const string Fill = "debug.cargo";
         /// <summary>The cargo had no room (all or part of the rock stays): entity = the ship, other = the rock.</summary>
         public const string Full = "cargo.full";
 

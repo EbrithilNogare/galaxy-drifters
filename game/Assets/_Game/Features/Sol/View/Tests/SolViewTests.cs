@@ -43,17 +43,19 @@ namespace GD.Features.Sol.View.Tests
         }
 
         [Test]
-        public void TheStationIsItsTrueSizeAcross()
+        public void TheStationIsDrawnAsWideAsTheDataSays()
         {
+            var root = Game();
             var station = Sol().Stations[0];
-            var body = Object.Instantiate(SolSetup.Load(station.Model));
-            try
-            {
-                ModelParts.Fill(body, AssetDatabase.LoadAssetAtPath<GameObject>(SolSetup.Parts));
-                var size = ModelParts.BoundsOf(body).size;
-                Assert.That(Mathf.Max(size.x, size.z), Is.EqualTo(station.Cells).Within(station.Cells * 0.03f), "docs/design/11-models.md: a station is 150 cells across");
-            }
-            finally { Object.DestroyImmediate(body); }
+            root.Driver.Freeze();
+            root.Driver.Step(1);
+            Object.FindAnyObjectByType<SolView>().Draw();
+            var stations = root.Driver.Sim.World.Find<Station>();
+            var id = Enumerable.Range(1, root.Driver.Sim.World.NextId - 1).First(i => stations.Has(i));
+            var drawn = root.Bodies.Of(id);
+            var size = ModelParts.BoundsOf(drawn.gameObject).size;
+            Assert.That(Mathf.Max(size.x, size.z), Is.EqualTo(station.Cells).Within(station.Cells * 0.03f), "data/systems.json: cells across (150 before 2026-12-12, 105 now)");
+            Assert.AreEqual(HeightTuning.Of(GameData.Load()).Station, drawn.position.y, 1e-4f, "at its own height");
         }
 
         [Test]

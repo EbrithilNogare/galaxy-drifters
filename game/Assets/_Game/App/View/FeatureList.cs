@@ -14,6 +14,8 @@ namespace GD.App.View
             GD.Features.Fit.View.FitView.Start(view);
             GD.Features.Trade.View.TradeView.Start(view);
             GD.Features.Levels.View.LevelsView.Start(view);
+            GD.Features.Achievements.View.AchievementsView.Start(view);
+            GD.Features.Settings.View.SettingsView.Start(view);
             GD.Features.Lab.View.LabView.Start(view);
             GD.Features.Missions.View.MissionsView.Start(view);
             GD.Features.CloudSave.View.CloudSaveView.Start(view);

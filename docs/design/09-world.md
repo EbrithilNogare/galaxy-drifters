@@ -63,4 +63,4 @@ Paints: steel from the start, three bought at stations, two won by finishing a s
 
 ## Achievements
 Only for the player, like on Steam: a picture, a name, a line. They give nothing in the game. Each one is a number the game already counts, reaching a goal.
-Their pictures are existing sprites in a hexagon, so they cost no new art.
+Their pictures are existing sprites in a hexagon, so they cost no new art (in the game, pictograms of the kit until the sprites come over: a gem in the mineral's colour, the ship, the wrench). Built in task achievements-build (2026-12-12): the list is `data/achievements.json` (kinds `achkinds.json`, the numbers counted `achcounts.json`, each naming the events that feed it), the screen is Settings → Achievements, a small popup shows when one is earned, the save keeps them (version 5). Counters whose feature is not built yet (jumps, galaxies, paints, ships owned...) stay at 0.

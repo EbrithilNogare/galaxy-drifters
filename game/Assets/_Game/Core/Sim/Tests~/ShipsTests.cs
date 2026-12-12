@@ -8,7 +8,7 @@ namespace GD.Core.Sim.Tests
     public class ShipsTests
     {
         const string Nano = "[{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3," +
-            "\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4}]";
+            "\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}]";
 
         static List<string> Check(string json) => DataSet.Check(new Dictionary<string, string> { [Ships.Name] = json }, new Topic[] { Ships.Topic() });
 

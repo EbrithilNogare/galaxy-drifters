@@ -24,7 +24,7 @@ namespace GD.Core.View
         public float Parallax { get; private set; }
         public int Count { get; private set; }
 
-        public static Debris Create(GameCamera view, SpaceLayer layer)
+        public static Debris Create(GameCamera view, SpaceLayer layer, float depth = Motes.Depth)
         {
             var shader = Resources.Load<Shader>("Debris");
             if (!shader) Debug.LogError("Debris: shader missing");
@@ -34,7 +34,7 @@ namespace GD.Core.View
             self.Parallax = layer.Parallax;
             self.Count = Mathf.Max(1, Mathf.RoundToInt(layer.PerScreen * Motes.Tile * Motes.Tile / ScreenCells));
             ColorUtility.TryParseHtmlString(layer.Color, out var tint);
-            go.AddComponent<MeshFilter>().sharedMesh = Build(Motes.SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light);
+            go.AddComponent<MeshFilter>().sharedMesh = Build(Motes.SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light, depth);
             var r = go.AddComponent<MeshRenderer>();
             self.material = new Material(shader) { name = "Debris" };
             self.material.SetFloat(ParallaxId, layer.Parallax);
@@ -54,7 +54,7 @@ namespace GD.Core.View
 
         /// <summary>Each piece: an irregular ring of <see cref="Facets"/> corners round a middle point, 0.65 to 1.15 of its half width, one flat triangle per side.
         /// A vertex holds the piece's place in the tile (x, z; y = below the plane), its offset from the middle in art pixels, where the piece's turn starts and how fast, and the angle its facet faces.</summary>
-        static Mesh Build(int seed, int count, int size, Color tint)
+        static Mesh Build(int seed, int count, float size, Color tint, float depth)
         {
             var rnd = new System.Random(seed);
             var places = new Vector3[count * Facets * 3];
@@ -64,7 +64,7 @@ namespace GD.Core.View
             var tris = new int[count * Facets * 3];
             for (var s = 0; s < count; s++)
             {
-                var at = new Vector3((float)rnd.NextDouble() * Motes.Tile, -Motes.Depth, (float)rnd.NextDouble() * Motes.Tile);
+                var at = new Vector3((float)rnd.NextDouble() * Motes.Tile, -depth, (float)rnd.NextDouble() * Motes.Tile);
                 var half = size * 0.5f * (0.7f + 0.6f * (float)rnd.NextDouble());
                 var turn0 = (float)rnd.NextDouble() * Mathf.PI * 2;
                 var spin = ((float)rnd.NextDouble() * 2 - 1) * Spin;

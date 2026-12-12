@@ -48,6 +48,13 @@ namespace GD.Features.Trade.Sim
             }
             foreach (var c in sim.Commands)
             {
+                if (c.Type == TradeFeature.Grant && purses.Has(c.Entity) && c.Point.X > 0f)
+                {
+                    ref var rich = ref purses.Get(c.Entity);
+                    rich.Coins = (int)Math.Min((long)rich.Coins + (long)c.Point.X, GD.Core.Sim.Save.MaxSingle);
+                    rich.Version++;
+                    continue;
+                }
                 if (!c.Type.StartsWith("trade.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !purses.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
                 ref var purse = ref purses.Get(c.Entity);
                 var no = Docked(world, c.Entity, out var dock);

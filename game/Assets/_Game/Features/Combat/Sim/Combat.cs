@@ -11,6 +11,8 @@ namespace GD.Features.Combat.Sim
     {
         /// <summary>Click on a ship: focus it (<see cref="Command.Entity"/> = that ship).</summary>
         public const string Focus = "combat.focus";
+        /// <summary>Debug tool: full HP and full shield for the player's ship (entity).</summary>
+        public const string Heal = "debug.heal";
         /// <summary>Double click: start firing at that ship, or stop when already firing at it.</summary>
         public const string Fire = "combat.fire";
         /// <summary>A laser hit: entity = the shooter, other = the target, value = the damage.</summary>

@@ -92,6 +92,8 @@ namespace GD.Core.Sim.Tests
             var m = d.Missions;   // one main mission done, two contracts taken (one half handed in), the second one tracked
             m.Done.Add("night-shift"); m.Progress = 40; m.ContractsDone = 7; m.Track = "c1";
             m.Contracts.Add(new SavedJob("iron", 150, 60, 180, 1)); m.Contracts.Add(new SavedJob("iron", 40, 0, 48, 0));
+            d.Achievements.Got.AddRange(new[] { "rock1", "kill1" });   // two achievements earned and three numbers counted for them
+            d.Achievements.Counts.AddRange(new[] { new SavedCount("deaths", 2), new SavedCount("kills", 1), new SavedCount("rocks", 12) });
             return d;
         }
 
@@ -107,13 +109,14 @@ namespace GD.Core.Sim.Tests
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":4,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":5,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"coins\":500,\"xp\":42,\"level\":3,\"shield\":40},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],"
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
             + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\","
             + "\"lab\":{\"lv\":\"3210\",\"mv\":\"2123\",\"gas\":\"500,120,8\",\"cells\":2,\"parts\":1,\"q\":\"cell parts cell\",\"qt\":1234,\"up\":\"crafter 3 4000\",\"rs\":\"faster1 300\","
             + "\"done\":\"krett\",\"books\":\"wenna\",\"drops\":\"teeth\",\"z\":\"frontier\",\"t\":\"1765432100\"},"
-            + "\"miss\":{\"done\":\"night-shift\",\"p\":40,\"c\":\"iron 150 60 180 1,iron 40 0 48 0\",\"cd\":7,\"tr\":\"c1\"}}";
+            + "\"miss\":{\"done\":\"night-shift\",\"p\":40,\"c\":\"iron 150 60 180 1,iron 40 0 48 0\",\"cd\":7,\"tr\":\"c1\"},"
+            + "\"ach\":{\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"}}";
     }
 }

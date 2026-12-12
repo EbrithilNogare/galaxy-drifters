@@ -36,8 +36,12 @@ namespace GD.Core.View
         /// <summary>A feature's View asks to be offered presses first.</summary>
         public void AddClaim(IPointerClaim claim) => claims.Add(claim);
 
-        public void Init(TickDriver driver, GameCamera view, int entity)
+        /// <summary>How high things are drawn (data/heights.json): a press lands on the plane of what it points at, so a ship drawn above the rocks is steered and picked where it looks to be.</summary>
+        HeightTuning heights;
+
+        public void Init(TickDriver driver, GameCamera view, int entity, HeightTuning heights = null)
         {
+            this.heights = heights;
             this.driver = driver;
             this.view = view;
             Entity = entity;
@@ -54,7 +58,7 @@ namespace GD.Core.View
             if (fresh) held = !OverGui(at) && !Claimed(at);
             if (!held) return;
             var up = press.wasReleasedThisFrame || !press.isPressed;
-            if (view.ToPlane(at, out var point))
+            if (view.ToPlane(at, out var point, heights?.Player ?? 0f))
             {
                 var moved = (point - sent).Length >= MinMove;
                 if (fresh || (up && moved) || (moved && driver.Sim.Tick != sentTick)) Send(point);
@@ -67,9 +71,9 @@ namespace GD.Core.View
         {
             taps = Time.unscaledTime - lastPress <= DoubleTapTime && (at - lastAt).magnitude <= DoubleTapDistance ? taps + 1 : 1;
             lastPress = Time.unscaledTime; lastAt = at;
-            if (!view.ToPlane(at, out var plane)) return false;
+            if (!view.ToPlane(at, out var plane, heights?.Npc ?? 0f)) return false;   // the claims are about ships: the pilots fly at their own height
             foreach (var claim in claims) if (claim.Claim(at, plane, taps)) return true;
-            return PickUp(plane);
+            return view.ToPlane(at, out var ground, heights?.Rock ?? 0f) && PickUp(ground);
         }
 
         bool PickUp(Vec2 plane)

@@ -124,6 +124,12 @@ namespace GD.Features.Combat.Sim
 
         void Command(World world, in Command c)
         {
+            if (c.Type == Combat.Heal && world.Ships.Has(c.Entity) && fighters.Has(c.Entity))
+            {
+                ref var h = ref fighters.Get(c.Entity);
+                h.Hp = h.HpMax; h.Shield = h.ShieldMax;
+                return;
+            }
             if (c.Type != Combat.Focus && c.Type != Combat.Fire) return;
             if (!Fightable(world, c.Entity)) return;
             for (int id = 1; id < world.NextId; id++)

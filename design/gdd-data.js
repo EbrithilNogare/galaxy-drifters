@@ -78,7 +78,8 @@ window.GDD = {
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["missions"],          milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
-      { id: "achievements", deps: [],                  milestone: "M7", desc: "Pictures for the player, no effect in the game" },
+      { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the honeycomb screen in Settings, a popup, saved in the save" },
+      { id: "settings",   deps: [],                    milestone: "M1", desc: "The gear screen: Graphics (anti-aliasing, quality, GUI scale) and the sections other features and the Debug plugin add (Achievements, Account, Debug)" },
     ],
   },
 
@@ -99,7 +100,7 @@ window.GDD = {
       { id: "zone",    pos: "below the map", name: "Place name. Its border, and the map's, has the zone colour" },
       { id: "radar",   pos: "top-right",    name: "Map: ships, and the station as a grey circle. The map's side toward the station is light blue. Click = galaxy map" },
       { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules) · Garage (choose or buy a ship)" },
-      { id: "menu",    pos: "left of the map", name: "Icons: Fit · Lab · Missions · Achievements · Account; at a station also Trade · Garage. Pointing at one shows its name" },
+      { id: "menu",    pos: "left of the map", name: "Icons: Fit (wrench) · Lab · Missions · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one shows its name" },
       { id: "target",  pos: "above a ship", name: "Name, shield and HP, when focused or hovered" },
     ],
     // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.
@@ -126,7 +127,7 @@ window.GDD = {
         "Active, right: the chosen order: what kind and where, its name large, Earth's words in a card with sender and relay delay, the objective with its bar, the reward and what the hold has of it. Under it Hand in (lit at its station with cargo for it), Set course (flies to the station), Track (shows it on the HUD) and, for a contract, Drop.",
         "Contracts (design 08 Contract Exchange): the station, its slots, what the taken ones pay and when new offers come; a table of job, route, zone, pay and the pay against the market, the taken ones first with their bars. A press on a row opens Earth's words and Accept (or Open and Drop).",
         "Done: the main missions finished with the line each added to your history, and how many contracts were done." ] },
-      { id: "achievements", name: "Achievements", open: "Achievements button (cup), anywhere", parts: [
+      { id: "achievements", name: "Achievements", open: "Settings (gear) → Achievements, anywhere", parts: [
         "One big hexagon cut into six touching triangles, one per kind (Mining, Fight, Fleet, Travel, Missions, History), each facing its own edge, its empty cells tinted in the kind's colour, filled from the middle outward. The name and count sit beside each triangle. The grid is sized to the largest kind, never the other way round.",
         "The centre hexagon is your total. Gold = earned, orange edge = the three you are closest to.",
         "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },

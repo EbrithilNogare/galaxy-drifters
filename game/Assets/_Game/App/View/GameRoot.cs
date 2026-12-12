@@ -24,6 +24,7 @@ namespace GD.App.View
 
         void Start()
         {
+            Application.runInBackground = true;   // also set in the project (ProjectSetup.Background): a lost focus pauses nothing, in menus too
             Show();
             Debug.Log($"game_ready ship={ship.name} version={BuildInfo.Version} commit={BuildInfo.Commit}");
         }
@@ -51,11 +52,12 @@ namespace GD.App.View
             var camera = GameCamera.Create();
             camera.UseTuning(CameraTuning.Of(data));
             Light();
+            var heights = HeightTuning.Of(data);
             foreach (var layer in data.Get(SpaceLayer.Topic()))
             {
                 if (layer.PerScreen == 0) continue;
-                if (layer.Kind == SpaceLayer.Debris) Debris.Create(camera, layer); // the scrap and the grit that show the flight (data/layers.json)
-                else Motes.Create(camera, layer);
+                if (layer.Kind == SpaceLayer.Debris) Debris.Create(camera, layer, -heights.Dust); // the scrap and the grit that show the flight (data/layers.json)
+                else Motes.Create(camera, layer, -heights.Dust);
             }
             Bodies = BodyViews.Create(Driver);
             var body = Instantiate(ship);
@@ -64,9 +66,9 @@ namespace GD.App.View
             ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
             Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
-            Bodies.Add(player, body);
+            Bodies.Add(player, body, heights.Player);
             var pointer = gameObject.AddComponent<PointerInput>();
-            pointer.Init(Driver, camera, player);
+            pointer.Init(Driver, camera, player, heights);
             if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
             FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player, pointer));
             return camera.Camera;

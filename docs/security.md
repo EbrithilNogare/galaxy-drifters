@@ -51,9 +51,8 @@ An account is a **nickname and a password**, or **Google** (planned, board card 
    never in the database, so a stolen database alone is useless. Cost 5 is far below the usual 10 or more: once the pepper leaks too, guesses are cheap. Chosen to fit the free plan's 10 ms limit.
 3. Compared in constant time. An unknown nickname (or a deactivated account) runs the same try check and one bcrypt compare against a fixed dummy hash, so it costs the same work as a wrong password; both answer `401 wrong_login`.
 
-**Nicknames:** 3 to 20 characters of `A-Z a-z 0-9 _ -`, unique ignoring case, stored as typed. Taken: `409 nickname_taken` (so a script can ask which names exist, at 10 requests a minute per address).
-**Password rules** (NIST 800-63B): at least 12 characters, at most 128 (code points after NFKC normalisation), any letters or spaces, no "must contain a digit" rules.
-The game refuses passwords found in known leaks (Have I Been Pwned range check: only the first 5 characters of a hash leave the device).
+**Nicknames:** 1 to 32 characters of `A-Z a-z 0-9 _ -`, unique ignoring case, stored as typed. Taken: `409 nickname_taken` (so a script can ask which names exist, at 10 requests a minute per address).
+**Password rules** (user, 2026-12-12, **looser than NIST 800-63B**, which asks for 8 or more and a leak check): 4 to 64 characters (code points after NFKC normalisation), any letters or spaces, no "must contain a digit" rules. A short password is guessable, so the limits below (one try per 2 seconds, bcrypt, the pepper) are what protect an account; there is no leak check in the game (it was planned, and a 4-character password is in every leak list anyway).
 
 **Wrong passwords never lock an account.** Every password try, right or wrong, is slowed down instead: **one try per 2 seconds** per nickname on sign-in (keyed by the SHA-256 of the lowercased nickname, so known and unknown nicknames behave alike and no nickname is stored)
 and per account on password change and account delete; a faster try is `429 slow_down` with `Retry-After: 2`. The check runs before bcrypt, in one atomic statement, and `tries` keeps only the latest try time (the daily cleanup drops rows older than 15 minutes).

@@ -39,7 +39,7 @@ namespace GD.Features.Hud.Editor
                 Take(root, cam, hud, 1920, 1080, false, "hud-desktop");
                 Take(root, cam, hud, 2340, 1080, true, "hud-phone");
                 Go(root, hud, true);
-                Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(6));
+                Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(5));
                 Take(root, cam, hud, 2340, 1080, true, "hud-screen", h => h.Open("Lab"));
                 hud.Close();
                 var zoom = Object.FindAnyObjectByType<GameCamera>();

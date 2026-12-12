@@ -45,6 +45,7 @@ namespace GD.Features.CloudSave.View
             instance.tuning = tuning;
             var account = instance;
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view.Hud.TapMin, big));
+            view.Hud.Section(Screen, Screen);   // a section of the Settings screen (the gear), not a button of its own
         }
 
         /// <summary>The server said signed out (401): the token is forgotten silently and the home page says so. The caller starts the cloud save again.</summary>

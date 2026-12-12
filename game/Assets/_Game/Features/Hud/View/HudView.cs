@@ -33,6 +33,12 @@ namespace GD.Features.Hud.View
         public bool BarShown(int i) => status.BarShown(i);
         public bool CaptionShown => menu.CaptionShown;
 
+        /// <summary>The clock the status block's animations run on: real time, unless a picture or a test sets it (then the animation shows that moment).</summary>
+        public float Clock => PoseTime ?? Time.unscaledTime;
+        public float? PoseTime { get; set; }
+        public bool StatFlashing(int stat) => status.Flashing(stat);
+        public string StatFloater(int stat) => status.Floater(stat);
+
         public static HudView Start(ViewContext view)
         {
             var self = new GameObject("Hud").AddComponent<HudView>();
@@ -53,7 +59,6 @@ namespace GD.Features.Hud.View
 
         void OnDestroy()
         {
-            MenuRow.SetUsed(0);
             if (ScreenRemote.Open == opener) ScreenRemote.Open = null;
         }
 
@@ -67,6 +72,9 @@ namespace GD.Features.Hud.View
             menu.SetOpen(frame.Open);
             Draw();
         }
+
+        /// <summary>Makes the whole GUI again, as a change of the screen's shape does (a picture or a test wants a start with nothing seen before: the status block's animations judge a number by the last one they drew).</summary>
+        public void Remake() => Build();
 
         public void Open(string id)
         {
@@ -104,7 +112,7 @@ namespace GD.Features.Hud.View
         {
             var sim = view.Driver.Sim;
             if (sim == null) return;
-            status.Draw(view.Hud, sim, view.Player, root.Big);
+            status.Draw(view.Hud, sim, view.Player, root.Big, Clock);
             map.Draw(sim, view.Hud, view.Player);
             menu.Refresh(map.OverStation);
             menu.Badges(view.Hud, sim, view.Player);

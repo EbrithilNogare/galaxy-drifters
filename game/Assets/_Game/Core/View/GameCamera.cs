@@ -60,18 +60,20 @@ namespace GD.Core.View
 
         public void LookAt(Vector3 focus)
         {
+            focus.y = 0f;   // it looks at the play plane, whatever height the thing it follows is drawn at
             Focus = focus;
             transform.position = focus + new Vector3(0f, Height, -Back) * Zoom;
             transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
         }
 
-        /// <summary>Where a screen point (pixels) lands on the play plane, in Sim units; false when the ray misses it.</summary>
-        public bool ToPlane(Vector2 screen, out Vec2 point)
+        /// <summary>Where a screen point (pixels) lands on the flat plane <paramref name="height"/> cells above the play plane, in Sim units: a thing drawn that high is
+        /// under the pointer where the pointer meets its own plane (data/heights.json). False when the ray misses it.</summary>
+        public bool ToPlane(Vector2 screen, out Vec2 point, float height = 0f)
         {
             var ray = Camera.ScreenPointToRay(screen);
             point = default;
             if (ray.direction.y > -1e-4f) return false;
-            var at = ray.origin + ray.direction * (-ray.origin.y / ray.direction.y);
+            var at = ray.origin + ray.direction * ((height - ray.origin.y) / ray.direction.y);
             point = SimSpace.ToSim(at);
             return true;
         }

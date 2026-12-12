@@ -22,6 +22,32 @@ namespace GD.Core.View
     /// <summary>Fills the inside of a menu screen: its rect (art pixels, top-left corner at the rect's) and whether it is a phone.</summary>
     public delegate void ScreenFill(RectTransform content, bool big);
 
+    /// <summary>A section of the Settings screen: its id, the name in the list and, for a section that brings its own inside (the Debug menu), what fills it (null: the HUD's screen of the same id).</summary>
+    public readonly struct SettingsSection
+    {
+        public readonly string Id, Title;
+        public readonly ScreenFill Fill;
+
+        public SettingsSection(string id, string title, ScreenFill fill) { Id = id; Title = title; Fill = fill; }
+    }
+
+    /// <summary>The sections of the Settings screen that plugins add (the Debug menu starts itself and nothing refers to it, so it cannot use the HUD's slots): by id, a second add of the same id replaces the first.</summary>
+    public static class SettingsSections
+    {
+        static readonly List<SettingsSection> Plugins = new List<SettingsSection>();
+
+        public static IReadOnlyList<SettingsSection> All => Plugins;
+
+        /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the Settings screen sets it for the plugins' sections, which have no data of their own.</summary>
+        public static int TapMin { get; set; } = 56;
+
+        public static void Add(string id, string title, ScreenFill fill)
+        {
+            Plugins.RemoveAll(s => s.Id == id);
+            Plugins.Add(new SettingsSection(id, title, fill));
+        }
+    }
+
     /// <summary>The places on the in-flight GUI where a feature puts what it owns (docs/architecture.md → Features): Combat its HP, shield and who is angry, Mining the cargo, Sol the
     /// place and the station, later features their screens. The HUD feature (Features/Hud) draws what is here and nothing more, so a feature that is removed takes its part of the GUI
     /// with it, and the HUD does not know any feature. The View reads <c>Driver.Sim</c> afresh every frame, so a reader gets the Sim each time.</summary>
@@ -35,6 +61,7 @@ namespace GD.Core.View
         readonly List<MapSource> sources = new List<MapSource>();
         readonly List<LineReader> lines = new List<LineReader>();
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
+        readonly List<SettingsSection> sections = new List<SettingsSection>();
         readonly Dictionary<string, List<Func<Simulation, int, bool>>> badges = new Dictionary<string, List<Func<Simulation, int, bool>>>();
 
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the HUD sets it, a feature's screen reads it.</summary>
@@ -74,8 +101,13 @@ namespace GD.Core.View
 
         public void Place(string name, Color32 color) { PlaceName = name; PlaceColor = color; }
 
-        /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Achievements, Account, Trade, Garage). A button with none shows an empty frame.</summary>
+        /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Settings, Trade, Garage; Achievements and Account are screens inside Settings, see <see cref="Section"/>). A button with none shows an empty frame.</summary>
         public void Screen(string id, ScreenFill fill) => screens[id] = fill;
+
+        /// <summary>The Settings screen lists this screen as one of its sections (Achievements, Account): <paramref name="screenId"/> is a screen made with <see cref="Screen"/>, <paramref name="title"/> its name in the list.</summary>
+        public void Section(string screenId, string title) { if (!sections.Exists(s => s.Id == screenId)) sections.Add(new SettingsSection(screenId, title, null)); }
+
+        public IReadOnlyList<SettingsSection> Sections => sections;
 
         public ScreenFill ScreenOf(string id) => screens.TryGetValue(id, out var fill) ? fill : null;
 

@@ -5,16 +5,16 @@ using NUnit.Framework;
 
 namespace GD.Features.CloudSave.Tests
 {
-    /// <summary>The field checks mirror server/src/password.ts: nickname 3-20 of A-Z a-z 0-9 _ -, password 12-128 code points after NFKC, the new password typed twice the same.</summary>
+    /// <summary>The field checks mirror server/src/password.ts: nickname 1-32 of A-Z a-z 0-9 _ -, password 4-64 code points after NFKC, the new password typed twice the same.</summary>
     public class AccountRulesTests
     {
         static readonly string Fi = ((char)0xFB01).ToString();   // the "fi" ligature: one character, two after NFKC
         static readonly string Smile = char.ConvertFromUtf32(0x1F600);   // a pair of surrogates: one code point
 
-        [TestCase("abc")] [TestCase("A_b-9")] [TestCase("abcdefghijklmnopqrst")] [TestCase("___")]
+        [TestCase("a")] [TestCase("A_b-9")] [TestCase("abcdefghijklmnopqrstuvwxyz012345")] [TestCase("___")]
         public void GoodNicknames(string n) => Assert.That(AccountRules.NicknameProblem(n), Is.Null);
 
-        [TestCase("ab")] [TestCase("abcdefghijklmnopqrstu")] [TestCase("a b")] [TestCase("anna!")] [TestCase("")] [TestCase(null)] [TestCase("ab.c")]
+        [TestCase("abcdefghijklmnopqrstuvwxyz0123456")] [TestCase("a b")] [TestCase("anna!")] [TestCase("")] [TestCase(null)] [TestCase("ab.c")]
         public void BadNicknamesSayTheServersWords(string n) => Assert.That(AccountRules.NicknameProblem(n), Is.EqualTo(AccountRules.BadNickname));
 
         [Test] public void ANicknameWithALetterOutsideAsciiIsRefused() => Assert.That(AccountRules.NicknameProblem("ann" + (char)0xE9), Is.EqualTo(AccountRules.BadNickname));
@@ -32,37 +32,37 @@ namespace GD.Features.CloudSave.Tests
         [Test]
         public void NewPasswordBounds()
         {
-            Assert.That(AccountRules.NewPasswordProblem(new string('x', 11)), Is.EqualTo(AccountRules.BadPassword));
-            Assert.That(AccountRules.NewPasswordProblem(new string('x', 12)), Is.Null);
-            Assert.That(AccountRules.NewPasswordProblem(new string('x', 128)), Is.Null);
-            Assert.That(AccountRules.NewPasswordProblem(new string('x', 129)), Is.EqualTo(AccountRules.BadPassword));
+            Assert.That(AccountRules.NewPasswordProblem(new string('x', 3)), Is.EqualTo(AccountRules.BadPassword));
+            Assert.That(AccountRules.NewPasswordProblem(new string('x', 4)), Is.Null);
+            Assert.That(AccountRules.NewPasswordProblem(new string('x', 64)), Is.Null);
+            Assert.That(AccountRules.NewPasswordProblem(new string('x', 65)), Is.EqualTo(AccountRules.BadPassword));
             Assert.That(AccountRules.NewPasswordProblem("a short sentence works"), Is.Null, "spaces and any characters count");
         }
 
         [Test]
         public void NfkcDecidesAsTheServerDoes()
         {
-            var six = string.Concat(System.Linq.Enumerable.Repeat(Fi, 6));   // 6 typed, 12 after NFKC: enough
+            var six = string.Concat(System.Linq.Enumerable.Repeat(Fi, 2));   // 2 typed, 4 after NFKC: enough
             Assert.That(AccountRules.NewPasswordProblem(six), Is.Null);
-            var seventy = string.Concat(System.Linq.Enumerable.Repeat(Fi, 70));   // 70 typed, 140 after NFKC: too long
+            var seventy = string.Concat(System.Linq.Enumerable.Repeat(Fi, 40));   // 40 typed, 80 after NFKC: too long
             Assert.That(AccountRules.NewPasswordProblem(seventy), Is.EqualTo(AccountRules.BadPassword));
-            var emoji = string.Concat(System.Linq.Enumerable.Repeat(Smile, 12));   // 24 UTF-16 units, 12 code points
+            var emoji = string.Concat(System.Linq.Enumerable.Repeat(Smile, 4));   // 8 UTF-16 units, 4 code points
             Assert.That(AccountRules.NewPasswordProblem(emoji), Is.Null);
-            Assert.That(AccountRules.NewPasswordProblem(string.Concat(System.Linq.Enumerable.Repeat(Smile, 11))), Is.EqualTo(AccountRules.BadPassword));
+            Assert.That(AccountRules.NewPasswordProblem(string.Concat(System.Linq.Enumerable.Repeat(Smile, 3))), Is.EqualTo(AccountRules.BadPassword));
         }
 
         [Test]
         public void FormsCheckInOrder()
         {
             var pw = "long enough words";
-            Assert.That(AccountRules.SignInProblem("ab", pw), Is.EqualTo(AccountRules.BadNickname));
+            Assert.That(AccountRules.SignInProblem("bad name", pw), Is.EqualTo(AccountRules.BadNickname));
             Assert.That(AccountRules.SignInProblem("anna", ""), Is.EqualTo(AccountRules.NoPassword));
             Assert.That(AccountRules.SignInProblem("anna", "short"), Is.Null, "signing in checks no length: an old password is whatever the server has");
             Assert.That(AccountRules.NewAccountProblem("anna", pw, pw), Is.Null);
-            Assert.That(AccountRules.NewAccountProblem("anna", "short", "short"), Is.EqualTo(AccountRules.BadPassword));
+            Assert.That(AccountRules.NewAccountProblem("anna", "abc", "abc"), Is.EqualTo(AccountRules.BadPassword));
             Assert.That(AccountRules.NewAccountProblem("anna", pw, pw + "!"), Is.EqualTo(AccountRules.Differ));
             Assert.That(AccountRules.ChangeProblem("", pw, pw), Is.EqualTo(AccountRules.NoPassword));
-            Assert.That(AccountRules.ChangeProblem("old", "short", "short"), Is.EqualTo(AccountRules.BadPassword));
+            Assert.That(AccountRules.ChangeProblem("old", "abc", "abc"), Is.EqualTo(AccountRules.BadPassword));
             Assert.That(AccountRules.ChangeProblem("old", pw, pw.ToUpperInvariant()), Is.EqualTo(AccountRules.Differ));
             Assert.That(AccountRules.ChangeProblem("old", pw, pw), Is.Null);
             Assert.That(AccountRules.DeleteProblem(""), Is.EqualTo(AccountRules.NoPassword));

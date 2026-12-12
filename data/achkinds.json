@@ -1,0 +1,8 @@
+[
+  {"id": "mining", "name": "Mining", "color": "#ff9f3a"},
+  {"id": "fight", "name": "Fight", "color": "#ff5a4f"},
+  {"id": "fleet", "name": "Fleet", "color": "#4a8dff"},
+  {"id": "travel", "name": "Travel", "color": "#3fd6a8"},
+  {"id": "missions", "name": "Missions", "color": "#ffc23d"},
+  {"id": "history", "name": "History", "color": "#c58cff"}
+]

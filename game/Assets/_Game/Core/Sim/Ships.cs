@@ -18,13 +18,15 @@ namespace GD.Core.Sim
         public int Cargo { get; }
         public float Speed { get; }
         public float Mass { get; }
+        /// <summary>How long the ship is, nose to tail, in cells (measured from its model; a test keeps it true): pickups are taken from a ship length away.</summary>
+        public float Length { get; }
 
         public ShipClass(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
             Level = f.Int("level"); Price = f.Int("price");
             Shape = new ShipShape(AtLeastOne(f, "floors"), AtLeastOne(f, "w"), AtLeastOne(f, "h"), f.Int("engines"), f.Int("outer"));
-            Hull = f.Int("hull"); Cargo = f.Int("cargo"); Speed = Positive(f, "speed"); Mass = Positive(f, "mass");
+            Hull = f.Int("hull"); Cargo = f.Int("cargo"); Speed = Positive(f, "speed"); Mass = Positive(f, "mass"); Length = Positive(f, "length");
         }
 
         static int AtLeastOne(Fields f, string name)

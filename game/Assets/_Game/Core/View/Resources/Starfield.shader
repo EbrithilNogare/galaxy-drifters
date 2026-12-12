@@ -36,8 +36,8 @@ Shader "GD/Starfield"
                 Varyings o;
                 float3 v = mul((float3x3)UNITY_MATRIX_V, i.dir);   // the camera's turn only, not its place
                 float4 clip = mul(UNITY_MATRIX_P, float4(v, 1.0));
-                // one art pixel is 2 real pixels on a Full HD screen (docs/design-system.md): the star sits in one art pixel of the grid
-                float scale = max(1.0, floor(_ScreenParams.y / 540.0 + 0.5));
+                // half an art pixel: one real pixel on a Full HD screen, two on 4K (user, 2026-12-12: the stars were too big)
+                float scale = max(1.0, floor(_ScreenParams.y / 1080.0 + 0.5));
                 float2 cell = floor((clip.xy / clip.w * 0.5 + 0.5) * _ScreenParams.xy / scale);
                 float2 px = (cell + i.off + i.rect.xy * i.rect.zw) * scale;
                 clip.xy = ((px / _ScreenParams.xy) * 2.0 - 1.0) * clip.w;

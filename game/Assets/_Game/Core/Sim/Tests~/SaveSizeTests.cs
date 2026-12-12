@@ -70,9 +70,11 @@ namespace GD.Core.Sim.Tests
             d.Cargo.AddRange(Enumerable.Repeat(10_000_000, SaveSamples.Resources()));
 
             SaveSamples.WorstLab(d.Lab);
+            for (var i = 0; i < AchievementsSave.MaxGot; i++) d.Achievements.Got.Add("achievement-" + i);   // every list of the achievements full, with ids longer than the real ones
+            for (var i = 0; i < AchievementsSave.MaxCounts; i++) d.Achievements.Counts.Add(new SavedCount("counter-" + i, 1_000_000_000));
             var text = Save.Write(d, SaveSamples.Rules());   // reads itself back, so it is a valid save
             int bytes = Encoding.UTF8.GetByteCount(text);
-            TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab at its fullest)");
+            TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab and the achievements at their fullest)");
             System.Console.WriteLine($"SAVE WORST CASE: {bytes} bytes of {Save.MaxBytes}");
             Assert.That(bytes, Is.LessThan(Save.MaxBytes / 3), "the cap is meant to be 4x the worst case, with room for the sections that come later");
             Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");

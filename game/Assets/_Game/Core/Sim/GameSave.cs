@@ -108,11 +108,13 @@ namespace GD.Core.Sim
         public static SaveData Copy(SaveData d)
         {
             var c = new SaveData { System = d.System, X = d.X, Y = d.Y, Flying = d.Flying, Coins = d.Coins, Xp = d.Xp, Level = d.Level, Shield = d.Shield,
-                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()) };
+                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()) };
             foreach (var s in d.Ships) c.Ships.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
             foreach (var s in d.Setups) c.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
             return c;
         }
+
+        static AchievementsSave Copy(AchievementsSave a) => new AchievementsSave { Got = new List<string>(a.Got), Counts = new List<SavedCount>(a.Counts) };
 
         static MissionsSave Copy(MissionsSave m) => new MissionsSave
         {

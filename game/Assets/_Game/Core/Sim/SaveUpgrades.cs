@@ -77,5 +77,8 @@ namespace GD.Core.Sim
 
         /// <summary>Version 4 saves the missions (docs/design/12-save.md). A version 3 save has none: nothing done, no contracts, the main mission tracked. Frozen: it writes its own literal.</summary>
         public static void V3ToV4(Json save) => save.Add("miss", Json.Obj().Add("done", Json.Of("")).Add("p", Json.Of(0)).Add("c", Json.Of("")).Add("cd", Json.Of(0)).Add("tr", Json.Of("m")));
+
+        /// <summary>Version 5 saves the achievements (docs/design/12-save.md). A version 4 save has none: nothing earned, nothing counted. Frozen: it writes its own literal.</summary>
+        public static void V4ToV5(Json save) => save.Add("ach", Json.Obj().Add("got", Json.Of("")).Add("n", Json.Of("")));
     }
 }

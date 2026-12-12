@@ -13,8 +13,8 @@ namespace GD.Core.View
     {
         /// <summary>The tile's side in cells: wider than what the camera shows (about 96 × 54 cells, more toward the top), so no edge is seen.</summary>
         public const float Tile = 160f;
-        /// <summary>How far below the play plane the specks are drawn (cells): ships always cover them.</summary>
-        public const float Depth = 4f;
+        /// <summary>How far below the play plane the specks are drawn when nothing says (cells); the game takes it from data/heights.json (dust), below the station's underside.</summary>
+        public const float Depth = 14f;
         const float ScreenCells = 96f * 54f;   // a Full HD screen at the game camera (docs/design/11-models.md)
 
         static readonly int FocusId = Shader.PropertyToID("_Focus"), ParallaxId = Shader.PropertyToID("_Parallax"), TileId = Shader.PropertyToID("_Tile");
@@ -33,7 +33,8 @@ namespace GD.Core.View
             return h;
         }
 
-        public static Motes Create(GameCamera view, SpaceLayer layer)
+        /// <param name="depth">Cells below the play plane (data/heights.json: dust).</param>
+        public static Motes Create(GameCamera view, SpaceLayer layer, float depth = Depth)
         {
             var shader = Resources.Load<Shader>("Motes");
             if (!shader) Debug.LogError("Motes: shader missing");
@@ -43,7 +44,7 @@ namespace GD.Core.View
             self.Parallax = layer.Parallax;
             self.Count = Mathf.Max(1, Mathf.RoundToInt(layer.PerScreen * Tile * Tile / ScreenCells));
             ColorUtility.TryParseHtmlString(layer.Color, out var tint);
-            go.AddComponent<MeshFilter>().sharedMesh = Build(SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light);
+            go.AddComponent<MeshFilter>().sharedMesh = Build(SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light, depth);
             var r = go.AddComponent<MeshRenderer>();
             self.material = new Material(shader) { name = "Motes" };
             self.material.SetFloat(ParallaxId, layer.Parallax);
@@ -62,7 +63,7 @@ namespace GD.Core.View
         void LateUpdate() => material.SetVector(FocusId, view.Focus);
 
         /// <summary>Each speck: its place in the tile (x, z; y = below the plane), its corner and width, a colour from 60 to 100% of the tint.</summary>
-        static Mesh Build(int seed, int count, int size, Color tint)
+        static Mesh Build(int seed, int count, float size, Color tint, float depth)
         {
             var rnd = new System.Random(seed);
             var places = new Vector3[count * 4];
@@ -71,7 +72,7 @@ namespace GD.Core.View
             var tris = new int[count * 6];
             for (var s = 0; s < count; s++)
             {
-                var at = new Vector3((float)rnd.NextDouble() * Tile, -Depth, (float)rnd.NextDouble() * Tile);
+                var at = new Vector3((float)rnd.NextDouble() * Tile, -depth, (float)rnd.NextDouble() * Tile);
                 var c = (Color32)(tint * (0.6f + 0.4f * (float)rnd.NextDouble()));
                 for (var k = 0; k < 4; k++)
                 {

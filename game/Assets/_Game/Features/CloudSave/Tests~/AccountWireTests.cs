@@ -74,6 +74,8 @@ namespace GD.Features.CloudSave.Tests
             Assert.That(AccountWire.MessageFor(-1, ""), Is.EqualTo(AccountWire.NoAnswer));
             Assert.That(AccountWire.MessageFor(502, "<html>bad gateway</html>"), Is.EqualTo(AccountWire.ServerTrouble));
             Assert.That(AccountWire.MessageFor(503, ""), Is.EqualTo(AccountWire.ServerTrouble));
+            Assert.That(AccountWire.MessageFor(503, "{\"error\":\"accounts_closed\"}"), Is.EqualTo(AccountWire.AccountsClosed), "the code alone is enough");
+            Assert.That(AccountWire.MessageFor(503, "{\"error\":\"accounts_closed\",\"message\":\"anything\"}"), Is.EqualTo(AccountWire.AccountsClosed));
             Assert.That(AccountWire.MessageFor(400, "{\"error\":\"x\"}"), Is.EqualTo(AccountWire.Unreadable));
             Assert.That(AccountWire.MessageFor(400, "{\"error\":\"x\",\"message\":\"line\\nbreak\"}"), Is.EqualTo(AccountWire.Unreadable), "a control character is not shown");
             Assert.That(AccountWire.MessageFor(400, "{\"message\":\"" + new string('a', 301) + "\"}"), Is.EqualTo(AccountWire.Unreadable));

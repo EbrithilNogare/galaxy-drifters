@@ -28,8 +28,8 @@ namespace GD.Features.Hud.View
         public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     }
 
-    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon buttons with icons, Fit, Lab, Missions, Achievements and Account always, Trade and Garage
-    /// only while over the station. The Debug menu adds its button after these (<see cref="MenuRow"/>). Pointing at one shows its name; a press opens its screen.</summary>
+    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon buttons with icons, Fit (a wrench), Lab, Missions and Settings (the gear) always, Trade and Garage
+    /// only while over the station. Achievements, Account and the Debug menu are sections inside Settings. Pointing at one shows its name; a press opens its screen.</summary>
     sealed class MenuPanel
     {
         public static readonly MenuEntry[] Entries =
@@ -37,8 +37,7 @@ namespace GD.Features.Hud.View
             new MenuEntry("Fit", "Fit", "Fit your ship"),
             new MenuEntry("Lab", "Lab", "Lab"),
             new MenuEntry("Missions", "Missions", "Missions"),
-            new MenuEntry("Achievements", "Achievements", "Achievements"),
-            new MenuEntry("Account", "Account", "Account"),
+            new MenuEntry("Settings", "Settings", "Settings"),
             new MenuEntry("Trade", "Trade", "Trade", true),
             new MenuEntry("Garage", "Garage", "Garage", true),
         };
@@ -98,12 +97,11 @@ namespace GD.Features.Hud.View
 
         public bool DotShown(int i) => dots[i].activeSelf;
 
-        /// <summary>Hides Trade and Garage unless over the station, and tells the row how many places are used.</summary>
+        /// <summary>Hides Trade and Garage unless over the station.</summary>
         public void Refresh(bool station)
         {
             atStation = station;
             for (var i = 0; i < Entries.Length; i++) buttons[i].gameObject.SetActive(!Entries[i].AtStation || station);
-            MenuRow.SetUsed(Count(station));
         }
 
         /// <summary>Lights the button whose screen is open.</summary>

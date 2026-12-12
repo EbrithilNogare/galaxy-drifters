@@ -12,7 +12,7 @@ namespace GD.App.Sim
         /// <summary>The data/ files the game reads (the bake checks them, the game loads them, the build keeps their records).</summary>
         public static Topic[] Topics()
         {
-            var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic(), Resource.Topic(), ModuleKind.Topic(), PickupTuning.Topic(), CameraTuning.Topic(), Mark.Topic(), Category.Topic(), StartKit.Topic() }; // Core's: the ship classes, the depth layers, the resources and modules (their levels, kinds), how picking up works, how far the camera zooms, what a new game starts with
+            var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic(), Resource.Topic(), ModuleKind.Topic(), PickupTuning.Topic(), CameraTuning.Topic(), HeightTuning.Topic(), Mark.Topic(), Category.Topic(), StartKit.Topic() }; // Core's: the ship classes, the depth layers, the resources and modules (their levels, kinds), how picking up works, how far the camera zooms, how high each kind of thing is drawn, what a new game starts with
             topics.AddRange(GD.Features.Flight.Sim.Flight.Topics());
             topics.AddRange(GD.Features.Sol.Sim.SolFeature.Topics());
             topics.AddRange(GD.Features.Combat.Sim.Combat.Topics());
@@ -23,6 +23,8 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Missions.Sim.MissionsFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
+            topics.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Topics());
+            topics.AddRange(GD.Features.Settings.Sim.SettingsFeature.Topics());
             topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
             return topics.ToArray();
         }
@@ -41,7 +43,8 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
-            systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // last of the features: it reads the events of Mining, Trade and Missions
+            systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
+            systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }

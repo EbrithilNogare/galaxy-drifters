@@ -30,9 +30,9 @@ CREATE TABLE tries (
   last_try INTEGER NOT NULL          -- ms of the latest try, right or wrong: one try per 2 seconds; the daily cleanup deletes rows older than 15 minutes
 , used INTEGER NOT NULL DEFAULT 0);
 
-CREATE TABLE users (
+CREATE TABLE "users" (
   id INTEGER PRIMARY KEY,
-  nickname TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(nickname) BETWEEN 3 AND 20), -- as typed, unique ignoring case; the Worker allows only A-Z a-z 0-9 _ -
+  nickname TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (length(nickname) BETWEEN 1 AND 32), -- as typed, unique ignoring case; the Worker allows only A-Z a-z 0-9 _ -
   password_hash TEXT NOT NULL,       -- bcrypt cost 5 of base64(HMAC-SHA-256(pepper, NFKC password)); the pepper is a Worker secret, never here
   created INTEGER NOT NULL,          -- milliseconds since 1970 (the server's clock)
   deactivated INTEGER                -- null = active; else ms when DELETE /account deactivated it: tokens and sign-in stop, the nickname stays taken, no row is removed

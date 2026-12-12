@@ -7,10 +7,10 @@ namespace GD.Features.CloudSave.Sim
     /// hears at once what the server would say. Each returns null when the input is fine, else the message to show under the fields (the server's words where it has them). The server checks again.</summary>
     public static class AccountRules
     {
-        public const int NicknameMin = 3, NicknameMax = 20, PasswordMin = 12, PasswordMax = 128;
+        public const int NicknameMin = 1, NicknameMax = 32, PasswordMin = 4, PasswordMax = 64;
 
-        public const string BadNickname = "A nickname has 3 to 20 characters: letters A-Z, digits, _ and -. Pick another.";
-        public const string BadPassword = "A password has 12 to 128 characters; any letters, digits, spaces or symbols. A short sentence works well.";
+        public const string BadNickname = "A nickname has 1 to 32 characters: letters A-Z, digits, _ and -. Pick another.";
+        public const string BadPassword = "A password has 4 to 64 characters; any letters, digits, spaces or symbols.";
         public const string NoPassword = "Type your password.";
         public const string Differ = "The two new passwords differ. Type the same one twice.";
 
@@ -40,7 +40,7 @@ namespace GD.Features.CloudSave.Sim
             return n;
         }
 
-        /// <summary>The rule for a new password: 12 to 128 characters after NFKC, nothing else.</summary>
+        /// <summary>The rule for a new password: 4 to 64 characters after NFKC, nothing else.</summary>
         public static string NewPasswordProblem(string password)
         {
             var n = PasswordLength(password);

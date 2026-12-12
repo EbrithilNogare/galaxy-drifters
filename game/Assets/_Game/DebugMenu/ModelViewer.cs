@@ -31,7 +31,7 @@ namespace GD.DebugMenu
             Starfield.Create(cam.transform);
             pivot = new GameObject("Pivot").transform;
 
-            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0), SetSide);
+            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0), SetSide, ResetView);
             ui.Gestures.Turn = Turn;
             ui.Gestures.Zoom = f => zoom = Mathf.Clamp(zoom * f, MinZoom, MaxZoom);
             if (catalog.entries.Length > 0) Pick(0);
@@ -80,8 +80,18 @@ namespace GD.DebugMenu
             zoom = 1f;
             ui.Select(index);
             ui.SetInside(inside);
-            ui.SetInfo($"{entry.name}   {SizeText(bounds.size, catalog.metersPerUnit)}");
         }
+
+        /// <summary>The Reset view button: the model turned back to how it was made and the zoom back to the one that frames it. The camera is always centred on the model; there is no lock.</summary>
+        public void ResetView()
+        {
+            spin = Quaternion.identity;
+            pivot.rotation = spin;
+            zoom = 1f;
+        }
+
+        public float Zoom => zoom;
+        public Quaternion Spin => spin;
 
         /// <summary>Outside / Inside: the model stays where it is and in the same frame; only what is drawn changes.</summary>
         void SetSide(Side to)
@@ -89,13 +99,6 @@ namespace GD.DebugMenu
             side = to;
             ui.SetSide(side);
             if (body) ModelParts.Show(body, side, detail: true);
-        }
-
-        /// <summary>"100 x 25 x 99 m"; a side of 1000 m or more is shown in km ("1.1 km"). The models are in grid cells, so size × metersPerUnit.</summary>
-        public static string SizeText(Vector3 size, float metersPerUnit)
-        {
-            static string One(float m) => m >= 1000f ? $"{m / 1000f:0.#} km" : m >= 10f ? $"{m:0} m" : $"{m:0.#} m";
-            return $"{One(size.x * metersPerUnit)} x {One(size.y * metersPerUnit)} x {One(size.z * metersPerUnit)}";
         }
 
         void Turn(Vector2 pixels)

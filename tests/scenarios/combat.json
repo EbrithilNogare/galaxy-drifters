@@ -108,11 +108,11 @@
       }
     },
     {
-      "at": 640,
+      "at": 610,
       "snapshot": "looting"
     },
     {
-      "at": 640,
+      "at": 610,
       "expect": {
         "path": "entities[id=14].taken",
         "min": 1

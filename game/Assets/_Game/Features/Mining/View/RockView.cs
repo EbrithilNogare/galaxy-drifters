@@ -74,7 +74,7 @@ namespace GD.Features.Mining.View
                 if (s <= 0f || s >= 1f) continue;
                 var e = s * s * (3f - 2f * s);
                 var p = Vector3.Lerp(from[i], ship, e);
-                p.y = 0.5f + Mathf.Sin(Mathf.PI * s) * 2.2f;
+                p.y += 0.5f + Mathf.Sin(Mathf.PI * s) * 2.2f;   // p.y already runs from the rock's height to the ship's (data/heights.json): the piece flies up into the ship, not under it
                 pieces[i].position = p;
                 pieces[i].localScale = Vector3.one * (3.2f - 1.6f * e);
             }

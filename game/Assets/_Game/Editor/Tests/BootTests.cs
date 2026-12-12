@@ -34,6 +34,25 @@ namespace GD.EditorTools.Tests
             finally { Object.DestroyImmediate(body); }
         }
 
+        /// <summary>A press lands on the plane of the thing it points at (data/heights.json): the ship drawn 6 cells up is where the pointer is when the press is asked on that plane, and the flat plane would be off by the height.</summary>
+        [Test]
+        public void APressOnAThingDrawnHighLandsOnItsOwnPlane()
+        {
+            var cam = GameCamera.Create();
+            try
+            {
+                var at = new Vector3(10f, 6f, 5f);
+                var screen = (Vector2)cam.Camera.WorldToScreenPoint(at);
+                Assert.IsTrue(cam.ToPlane(screen, out var onItsPlane, 6f));
+                Assert.AreEqual(10f, onItsPlane.X, 1e-2f); Assert.AreEqual(5f, onItsPlane.Y, 1e-2f);
+                Assert.IsTrue(cam.ToPlane(screen, out var flat));
+                Assert.Greater((flat - onItsPlane).Length, 1f, "the flat plane is a few cells away from where a high ship is");
+                cam.LookAt(new Vector3(3f, 6f, 2f));
+                Assert.AreEqual(0f, cam.Focus.y, "the camera looks at the play plane whatever height its ship is drawn at");
+            }
+            finally { Object.DestroyImmediate(cam.gameObject); }
+        }
+
         [Test]
         public void TheShipIsASimEntityDrawnAtItsBody()
         {
@@ -43,7 +62,9 @@ namespace GD.EditorTools.Tests
             var world = root.Driver.Sim.World;
             Assert.AreEqual(world.Bodies.Count, root.Bodies.Count, "every entity with a body is drawn, and nothing else is (whatever features are on)");
             Assert.IsTrue(world.Alive(1) && world.Bodies.Has(1), "the ship is entity 1 with a body");
-            Assert.AreEqual(Vector3.zero, root.Bodies.Of(1).position, "the player starts at the origin");
+            var at = root.Bodies.Of(1).position;
+            Assert.AreEqual(Vector3.zero, new Vector3(at.x, 0f, at.z), "the player starts at the origin");
+            Assert.AreEqual(GD.Core.Sim.HeightTuning.Of(GD.App.View.GameData.Load()).Player, at.y, 1e-4f, "drawn at its own height (data/heights.json)");
             root.Driver.Step(3);
             Assert.AreEqual(3, root.Driver.Sim.Tick);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
