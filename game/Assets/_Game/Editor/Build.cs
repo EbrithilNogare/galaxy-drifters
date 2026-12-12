@@ -77,8 +77,8 @@ namespace GD.EditorTools
         {
             if (version == null || commit == null) return;
             key = key?.Trim() ?? "";
-            var valid = Regex.IsMatch(key, "^(NRJS-[A-Za-z0-9]+|[A-Za-z0-9]{36}NRJB)$"); // only a browser key (old form NRJS-…, API-keys form …NRJB): anything else (a licence key ends in NRAL and is secret) never goes into a public build
-            if (key.Length > 0 && !valid) Debug.LogWarning("NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-… or …NRJB): it is left out of the build and this build sends no logs.");
+            var valid = Regex.IsMatch(key, "^(NRJS-[A-Za-z0-9]+|[A-Za-z0-9]{16,64}NRJB)$"); // only a browser key (old form NRJS-…, API-keys form …NRJB): anything else (a licence key ends in NRAL and is secret) never goes into a public build
+            if (key.Length > 0 && !valid) Debug.LogWarning($"NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-… or …NRJB): it is left out of the build and this build sends no logs. Its shape: {key.Length} characters, {(Regex.IsMatch(key, "^[A-Za-z0-9-]+$") ? "letters, digits and dashes only" : "other characters too (spaces? quotes?)")}, ends in {(key.Length > 8 && Regex.IsMatch(key.Substring(key.Length - 4), "^[A-Z]{4}$") ? key.Substring(key.Length - 4) : "no type marker")}."); // the last 4 capitals are New Relic's key type (NRAL, NRJB), not key material
             File.WriteAllText(BuildInfoPath, valid ? $"{version} {commit} {key}" : $"{version} {commit}");
             AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
         }
