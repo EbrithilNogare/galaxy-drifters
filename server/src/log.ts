@@ -1,6 +1,8 @@
-/* One logger per request (and per cron run). It collects the lines, then sends them once, after the answer: to the console (Workers Logs) and, when the Worker secret is set, to New Relic.
+/* One logger per request (and per cron run). It collects the lines, then sends them once, after the answer: to the console (Workers Logs) and, when the Worker secret
+   NEW_RELIC_PUBLIC_KEY (the browser key, as the web game uses) is set, to New Relic's browser logs endpoint.
    Fields: docs/operations.md → Logs. A line can only hold the fields below, with the types below: no key, hash, save, password, nickname, token or raw path can enter it. */
 import type { Env } from './env';
+import { localOverride } from './http';
 
 export type Level = 'debug' | 'info' | 'warn' | 'error';
 export type Environment = 'prod' | 'dev';
@@ -11,6 +13,7 @@ export interface Extra {
   bytes?: number;
   count?: number;
   reason?: string;
+  stack?: string; // error lines only: the stack frames from framesOf, never the message
 }
 
 interface Line extends Extra {
@@ -31,15 +34,30 @@ export interface Context {
   environment: Environment;
 }
 
-const NEW_RELIC_URL = 'https://log-api.eu.newrelic.com/log/v1';
+const NEW_RELIC_URL = 'https://bam.eu01.nr-data.net/browser/logs'; // the browser agent's own raw logs endpoint, EU; the key goes in the query
+const SENT_LEVELS: ReadonlySet<Level> = new Set(['info', 'warn', 'error']); // debug never leaves the console
 const REASON = /^[a-z0-9_]{1,40}$/;
 const MESSAGE_MAX = 200;
+const STACK_MAX = 2000;
+const FRAME = /^\s*at /;
+
+/* The stack frames of an error ("    at fn (file.ts:1:2)" lines), without the first lines that hold its name and message (they could carry a value), at most 2000 characters. */
+export function framesOf(e: unknown): string | undefined {
+  if (!(e instanceof Error) || typeof e.stack !== 'string') return undefined;
+  const headerLines = String(e.message).split('\n').length; // V8 starts the stack with "Name: message", which can span lines
+  const frames = e.stack.split('\n').slice(headerLines).filter(l => FRAME.test(l));
+  return frames.length === 0 ? undefined : frames.join('\n').slice(0, STACK_MAX);
+}
 
 const count = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 
 /* Keeps only the fields that have the right shape; anything else is dropped, never written. */
-function clean(extra: Extra): Extra {
+function clean(level: Level, extra: Extra): Extra {
   const out: Extra = {};
+  if (level === 'error' && typeof extra.stack === 'string') {
+    const frames = extra.stack.split('\n').filter(l => FRAME.test(l)).join('\n').slice(0, STACK_MAX); // only frame lines, whatever a caller passed
+    if (frames) out.stack = frames;
+  }
   if (count(extra.userId)) out.userId = extra.userId;
   if (count(extra.bytes)) out.bytes = extra.bytes;
   if (count(extra.count)) out.count = extra.count;
@@ -78,27 +96,29 @@ export class Logger {
 
   private add(level: Level, message: string, extra: Extra, more: { status?: number; ms?: number }): void {
     const { route, requestId, sessionId } = this.context;
-    this.lines.push({ level, message: message.slice(0, MESSAGE_MAX), timestamp: Date.now(), requestId, route, ...(sessionId === undefined ? {} : { sessionId }), ...more, ...clean(extra) });
+    this.lines.push({ level, message: message.slice(0, MESSAGE_MAX), timestamp: Date.now(), requestId, route, ...(sessionId === undefined ? {} : { sessionId }), ...more, ...clean(level, extra) });
   }
 
-  /* Call after the response is ready: writes every line to the console, then hands one send to New Relic to the runtime, which finishes it after the answer left. */
+  /* Call after the response is ready: writes every line to the console, then hands one send (info, warn and error lines) to the runtime, which finishes it after the answer left. */
   flush(ctx: ExecutionContext): void {
     const { env, context } = this;
     const common = { app: 'galaxy-drifters', platform: 'server', version: env.VERSION, commit: env.COMMIT, environment: context.environment };
     const lines = this.lines.map(l => (this.user === undefined || l.userId !== undefined ? l : { ...l, userId: this.user }));
     this.lines = [];
     for (const line of lines) console.log(JSON.stringify({ ...common, ...line }));
-    if (!env.NEW_RELIC_LICENSE_KEY || lines.length === 0) return;
-    const logs = lines.map(({ timestamp, message, ...attributes }) => ({ timestamp, message, attributes }));
-    ctx.waitUntil(send(env.NEW_RELIC_LOG_URL || NEW_RELIC_URL, env.NEW_RELIC_LICENSE_KEY, JSON.stringify([{ common: { attributes: common }, logs }]), common));
+    const sent = lines.filter(l => SENT_LEVELS.has(l.level));
+    if (!env.NEW_RELIC_PUBLIC_KEY || sent.length === 0) return;
+    const logs = sent.map(({ timestamp, message, ...attributes }) => ({ timestamp, message, level: attributes.level, attributes }));
+    const url = `${localOverride(env.NEW_RELIC_LOG_URL, NEW_RELIC_URL)}?browser_monitoring_key=${encodeURIComponent(env.NEW_RELIC_PUBLIC_KEY)}`;
+    ctx.waitUntil(send(url, JSON.stringify([{ common: { attributes: common }, logs }]), common));
   }
 }
 
-/* One try, five seconds at most, never repeated. A failure writes one console line with the status or the error name: never the key, never the answer's text. */
-async function send(url: string, key: string, body: string, common: Record<string, string>): Promise<void> {
+/* One try, five seconds at most, never repeated. A failure writes one console line with the status or the error name: never the key (it is in the URL), never the answer's text. */
+async function send(url: string, body: string, common: Record<string, string>): Promise<void> {
   let reason: string | undefined;
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'api-key': key }, body, signal: AbortSignal.timeout(5000) });
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'text/plain' }, body, signal: AbortSignal.timeout(5000) });
     if (!res.ok) reason = `http_${res.status}`;
     await res.body?.cancel();
   } catch (e) {

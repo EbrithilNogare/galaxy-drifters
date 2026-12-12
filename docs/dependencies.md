@@ -50,4 +50,4 @@ Code is a liability: before adding one, look for a way without it.
 | Server tests: `node:test` (built into node 22) + `createTestHarness` of `wrangler` | no package added | Runs the real Worker and a local D1 in the Workers runtime (`server/test/`). Chosen over Vitest + `@cloudflare/vitest-pool-workers`: that pool pins its own `wrangler` and `miniflare` (a second version of each, against the one-version rule) and needs Vitest 4 on top |
 | `node:sqlite` (built into node 22) | no package | `tools/db.js` builds `schema.sql` and `types.ts` from the migrations |
 | Cloudflare Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) | free plan, no package | Limits for `PUT /save`; counts per location, approximate (`docs/security.md`) |
-| `bcryptjs` | with accounts (M6) | Password hashing that runs in a Worker |
+| `bcryptjs` | `3.0.3` exact | Password hashing that runs in a Worker |

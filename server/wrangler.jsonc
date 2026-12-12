@@ -6,6 +6,10 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "observability": { "enabled": true },
+  // Workers Logs then show the TypeScript file and line of an error's stack frames (src/log.ts → framesOf).
+  "upload_source_maps": true,
+  // bcryptjs imports Node's "crypto" but uses globalThis.crypto in a Worker: point the import at an empty module (src/no-node-crypto.ts).
+  "alias": { "crypto": "./src/no-node-crypto.ts" },
   // Daily housekeeping at 03:17 UTC (src/cron.ts).
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
@@ -16,10 +20,12 @@
     // D1 stops at 500 MB per database; above 400 MB no new guest is accepted (docs/security.md).
     "NEW_GUEST_DB_LIMIT_BYTES": "400000000"
   },
-  // Rate limits for PUT /save, per Cloudflare location, approximate (docs/operations.md). Free on every plan, no database writes.
+  // Rate limits for saves (PUT and DELETE /save) and account routes, per Cloudflare location, approximate (docs/operations.md). Free on every plan, no database writes.
   "ratelimits": [
     { "name": "RL_IP", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
-    { "name": "RL_KEY", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "RL_KEY", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    // Register, login, password change and account delete per network address (docs/security.md).
+    { "name": "RL_AUTH", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } }
   ],
   "d1_databases": [
     {

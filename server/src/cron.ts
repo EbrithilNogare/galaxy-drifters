@@ -1,14 +1,18 @@
-/* The daily run (wrangler.jsonc → triggers, 03:17 UTC): housekeeping and one line "cron done". It never deletes a guest save (docs/decisions.md). */
+/* The daily run (wrangler.jsonc → triggers, 03:17 UTC): housekeeping and one line "cron done". It never deletes a guest or a save (docs/decisions.md). */
 import type { Env } from './env';
-import { Logger } from './log';
+import { Logger, framesOf } from './log';
+import { OLD_TRY_MS } from './tries';
 
-/* A named cleanup. `run` returns how many rows it removed. The accounts task adds "delete expired sessions" and "delete old tries" here. */
+/* A named cleanup. `run` returns how many rows it removed. */
 export interface CleanupStep {
   name: string;
   run(env: Env): Promise<number | void>;
 }
 
-export const CLEANUP_STEPS: CleanupStep[] = [];
+export const CLEANUP_STEPS: CleanupStep[] = [
+  { name: 'delete expired sessions', run: async env => (await env.DB.prepare('DELETE FROM sessions WHERE expires < ?1').bind(Date.now()).run()).meta.changes },
+  { name: 'delete old tries', run: async env => (await env.DB.prepare('DELETE FROM tries WHERE last_try < ?1').bind(Date.now() - OLD_TRY_MS).run()).meta.changes },
+];
 
 export async function runCron(env: Env, ctx: ExecutionContext, steps: CleanupStep[] = CLEANUP_STEPS): Promise<void> {
   const logger = new Logger(env, { route: 'cron', requestId: crypto.randomUUID(), environment: 'prod' }); // a run has no address, so no localhost: never dev
@@ -17,7 +21,7 @@ export async function runCron(env: Env, ctx: ExecutionContext, steps: CleanupSte
       const removed = await step.run(env);
       logger.event('info', `cleanup: ${step.name}`, typeof removed === 'number' ? { count: removed } : {});
     } catch (e) {
-      logger.event('error', `cleanup failed: ${step.name}: ${e instanceof Error ? e.name : 'unknown'}`); // never the error text: it could carry a value
+      logger.event('error', `cleanup failed: ${step.name}: ${e instanceof Error ? e.name : 'unknown'}`, { stack: framesOf(e) }); // never the error text: it could carry a value
     }
   }
   try {

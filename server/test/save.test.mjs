@@ -162,7 +162,7 @@ test('CORS: any other address (a site, local development in production) is refus
 
 test('unknown address is 404, wrong method is 405 with what is allowed', async () => {
   assert.equal((await harness.fetch('/nothing')).status, 404);
-  const res = await harness.fetch('/save', { method: 'DELETE' });
+  const res = await harness.fetch('/save', { method: 'POST' }); // DELETE /save exists since the accounts task
   assert.equal(res.status, 405);
   assert.match(res.headers.get('allow'), /PUT/);
 });

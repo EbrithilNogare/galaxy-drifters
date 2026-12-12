@@ -39,7 +39,7 @@ export async function start(extraSecrets = {}, configPath = './wrangler.jsonc') 
   };
 }
 
-/* A stand-in for New Relic's Log API on this computer: keeps every POST it gets. mode: 'ok' answers 202, a number answers with that status, 'hang' never answers. */
+/* A stand-in for New Relic's browser logs endpoint on this computer: keeps every POST it gets. mode: 'ok' answers 202, a number answers with that status, 'hang' never answers. */
 export async function receiver(mode = 'ok') {
   const posts = [];
   const sockets = new Set();
