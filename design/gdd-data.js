@@ -443,6 +443,10 @@ window.GDD = {
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
       { id: "lab",      family: "lab",      kinds: [],                                      size: [2, 2.4],  budget: "lab", note: "the lab room on its own (rim walls on three sides), for pictures only, not shipped; on a ship it is the part without walls" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
+      // The kept candidate races (docs/design/13-races.md): scout, worker and warship are in art/race_<id>.py; these are the working fleet and the station.
+      { id: "race",     family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], roles: { miner: 9, fighter: 8, transporter: 15, boss: 22 },
+        budgets: { miner: "alien_m", fighter: "alien_m", transporter: "alien_m", boss: "alien_boss" }, note: "roles = cells long; every one has a hold and a place for passengers and a weapon of its race (never a laser)" },
+      { id: "rstation", family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], size: [140, 160], budget: "station" },
     ],
   },
 
