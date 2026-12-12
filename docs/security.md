@@ -63,7 +63,7 @@ and per account on password change and account delete; a faster try is `429 slow
 
 ## Sessions: bearer tokens (built ✓)
 - A successful sign-in returns a **token**: `s1.` + base64url of 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry. `/save` tells a token from a guest key by the `s1.` prefix ("." is outside the key alphabet).
-- The game keeps it only through `SessionStore` (a C# class, planned for M6): IndexedDB on web, behind the CSP (below); the Keychain on iOS and the Keystore on Android when accounts reach the apps.
+- The game keeps it only in `SessionStore` (`Core/View/SessionStore.cs`, with its expiry, user id and nickname) → PlayerPrefs → IndexedDB on web, behind the CSP (below); cleared on sign-out, on `401` and at expiry (by this device's clock only: 80 days after the sign-in and after each answer that accepted it, as the server renews it), never logged; the Keychain on iOS and the Keystore on Android when accounts reach the apps.
   It sends `Authorization: Bearer <token>`. Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
 - 90 days; renewed to 90 on use only when fewer than 80 are left (at most one write per ~10 days per device); expired → `401 signed_out`. At most 20 per account: a sign-in deletes the oldest beyond 20.
   Sign out deletes it; "sign out everywhere" deletes all. Changing the password (ends every other session) and deleting the account ask for the password again (wrong: `403 wrong_password`).
@@ -97,5 +97,5 @@ Before an account exists, a device's save is found by a **device key**: 32 rando
   `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self' blob: https://galaxy-drifters.d-3fa.workers.dev https://bam.eu01.nr-data.net; img-src 'self' data: blob:; style-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'`.
   No New Relic script is loaded (the game sends its own log lines: `docs/operations.md` → Logs), so the only outside hosts are the Worker and New Relic's log endpoint, both in `connect-src`.
   `'wasm-unsafe-eval'` lets Unity compile its WebAssembly (not JavaScript `eval`). `blob:` in `script-src` is there because the build uses gzip with Unity's decompression fallback (Pages sends no `Content-Encoding`), where the loader unpacks the framework in JavaScript and runs it from a blob address; a blob address can only be made by script that already runs, so it opens nothing for an injected tag. `worker-src` and `img-src` list `blob:` for the loader too, `data:` is for the empty icon.
-  This is the main shield for the token in IndexedDB, so no token is stored on web before it exists. Not yet seen in a browser: the first web build with it must start with an empty console (task `nr-web`).
+  This is the main shield for the token in IndexedDB. Seen in a headless Chromium check of the live page on 2026-12-12 (no CSP error in the console).
 - Sign-in rules stay as above. iOS apps that offer Google sign-in may need Sign in with Apple (App Store guideline 4.8): decide at M6.

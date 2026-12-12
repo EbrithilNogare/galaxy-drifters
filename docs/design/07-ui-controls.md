@@ -33,11 +33,11 @@ Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts an
 - No virtual stick, no action buttons.
 
 ## Starting the game
-Play first: the game starts at once and saves on the device. Signing in only copies the save to the server for other devices (the `cloud-save` feature).
+Play first: the game starts at once and saves on the device. Signing in only copies the save to the server for other devices (the `CloudSave` feature); between devices the newest copy wins, silently.
 The game never asks you to make an account; you find it under the Account icon.
 No title screen: the game opens straight into flight. Only an HTML loader covers it until the core pictures are loaded (it may be see-through).
-Sign-in opens from the Account icon over the running game.
-Sign-in offers Sign in, New account and Google side by side. An account is a nickname and a password, or Google; no email (`docs/security.md`).
+**Account** (the Account icon, over the running game): signed out it says "Saved on this device" (and when the last cloud copy was made) with Sign in and New account; signed in the nickname is the largest thing, with the last cloud copy, Sign out, Sign out everywhere, Change password and Delete account (asks for the password; cannot be undone).
+Forms are a label beside each field, one action, Back, and the server's message under the fields. An account is a nickname and a password (Google later, board card `google-signin`); no email, so a forgotten password cannot be recovered (`docs/security.md`).
 
 ## Other modes
 - Map: full-screen system/galaxy map.

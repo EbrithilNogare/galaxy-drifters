@@ -21,6 +21,10 @@ namespace GD.Features.CloudSave.Sim
             return serverUpdatedMs.Value > deviceWrittenMs.Value + skewMs ? SyncAction.TakeServer : SyncAction.Upload;   // both changed: the newer wins (a tie keeps the device's)
         }
 
+        /// <summary>The last sync to decide with. Each pair is remembered with the count of copies this device had taken from a server by then (guest and accounts alike); a pair whose count
+        /// is behind the count now was made before another copy replaced the device save (another account's, the guest's), so it no longer describes it: (0, 0), never synced.</summary>
+        public static (long device, long server) LastSync(long deviceMs, long serverUpdated, long takenAt, long takenNow) => takenAt < takenNow ? (0, 0) : (deviceMs, serverUpdated);
+
         /// <summary>Whether the device save is not the one last synced. A device time of 0 or less (the time was never stored) counts as changed: nothing proves the save is the synced one.</summary>
         public static bool DeviceChanged(long deviceWrittenMs, long lastSyncDeviceMs) => deviceWrittenMs <= 0 || deviceWrittenMs != lastSyncDeviceMs;
     }

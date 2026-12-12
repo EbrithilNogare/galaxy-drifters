@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.CloudSave.View.Tests",
+    "rootNamespace": "GD.Features.CloudSave.View.Tests",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.CloudSave.Sim", "GD.Features.CloudSave.View", "Unity.TextMeshPro", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

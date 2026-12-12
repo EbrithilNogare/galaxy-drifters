@@ -1,0 +1,215 @@
+using GD.Core.View;
+using GD.Features.CloudSave.Sim;
+using UnityEngine;
+
+namespace GD.Features.CloudSave.View
+{
+    /// <summary>The pages of the Account screen.</summary>
+    public enum AccountPage { Home, SignIn, NewAccount, ChangePassword, Delete }
+
+    /// <summary>The account (docs/architecture.md → Server → Accounts; docs/security.md → Accounts, Sessions): make one, sign in and out (here or everywhere), change the password, delete it. Optional: the game
+    /// never suggests it, it lives only under the Account icon (docs/decisions.md 2026-12-07). The field checks and the wire are the Sim's (<see cref="AccountRules"/>, <see cref="AccountWire"/>); the token is kept by
+    /// <see cref="SessionStore"/>; after every sign-in or sign-out the cloud save starts again with the copy that now applies (<see cref="CloudSaveView.Switch"/>). One object for the whole run: the screen is made
+    /// again on every resize and the game may start again from a server copy, but what the player is doing stays. Logs say what happened and the HTTP status, never the nickname, password, token or save.</summary>
+    sealed class Account
+    {
+        public const string Screen = "Account";
+        public const string SignedOutHere = "Signed out on this device.";
+        const string Deleted = "Account deleted. The game stays saved on this device.";
+        const string Changed = "Password changed. Your other devices are signed out.";
+
+        static Account instance;
+        static string notice;   // said once on the home page (a signed-out token, a deleted account); survives the reload
+
+        CloudTuning tuning;
+
+        public AccountPage Page { get; private set; }
+        /// <summary>The message under the fields: a local check's or the server's.</summary>
+        public string Message { get; private set; }
+        /// <summary>Goes up when the page changes (the screen is made again) and when the message changes (only its lines are).</summary>
+        public int PageVersion { get; private set; }
+        public int MessageVersion { get; private set; }
+        /// <summary>The nickname typed in a form, kept when the screen is made again (never stored, never logged).</summary>
+        public string TypedNickname { get; set; } = "";
+        public static string Notice => notice;
+
+        /// <summary>A request runs, or a sign-out waits for its last upload: the action buttons and fields are off.</summary>
+        public bool Busy => leaving || (client && client.Busy);
+        AccountClient client;
+        bool leaving;
+
+        /// <summary>Puts the Account screen on the HUD's Account button (CloudSave's; without the feature the button shows the HUD's placeholder text).</summary>
+        public static void Register(ViewContext view, CloudTuning tuning)
+        {
+            instance ??= new Account();
+            instance.tuning = tuning;
+            var account = instance;
+            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view.Hud.TapMin, big));
+        }
+
+        /// <summary>The server said signed out (401): the token is forgotten silently and the home page says so. The caller starts the cloud save again.</summary>
+        public static void DroppedHere()
+        {
+            Forget(SignedOutHere);
+            instance?.Show(AccountPage.Home);
+        }
+
+        public void Show(AccountPage page)
+        {
+            if (page != AccountPage.Home) notice = null;
+            Page = page;
+            Message = null;
+            PageVersion++;
+        }
+
+        void Say(string message) { Message = message; MessageVersion++; }
+
+        AccountClient Client => client ? client : client = AccountClient.Get(tuning);
+
+        // ---- What the buttons do
+
+        public void SignIn(string nickname, string password)
+        {
+            var problem = AccountRules.SignInProblem(nickname, password);
+            if (problem != null) { Say(problem); return; }
+            Send("POST", "/auth/login", AccountWire.SignInBody(nickname, password, DeviceKey()), null, a => SignInAnswered(a, false, "sign in"));
+        }
+
+        public void Create(string nickname, string password, string again)
+        {
+            var problem = AccountRules.NewAccountProblem(nickname, password, again);
+            if (problem != null) { Say(problem); return; }
+            Send("POST", "/auth/register", AccountWire.SignInBody(nickname, password, DeviceKey()), null, a => SignInAnswered(a, true, "new account"));
+        }
+
+        /// <summary>The account copy first gets what this device has (once, <see cref="CloudSaveView.UploadThen"/>), then the server's session ends (POST /auth/logout, queued after any
+        /// request; its answer does not matter), the token is forgotten here and the guest save takes over.</summary>
+        public void SignOut()
+        {
+            if (Busy) return;
+            if (SessionStore.Token == null) { DroppedHere(); Restart(); return; }
+            Say(null);
+            UploadFirst(() =>
+            {
+                var token = SessionStore.Token;
+                if (token != null) Client.Send("POST", "/auth/logout", null, token, _ => { });
+                Debug.Log("signed out");
+                Forget(null);
+                Show(AccountPage.Home);
+                Restart();
+            });
+        }
+
+        public void SignOutEverywhere()
+        {
+            if (Busy) return;
+            Say(null);
+            UploadFirst(() => WithToken("POST", "/auth/logout-all", null, "sign out everywhere", 204, () =>
+            {
+                Debug.Log("signed out");
+                Forget(null);
+                Show(AccountPage.Home);
+                Restart();
+            }));
+        }
+
+        /// <summary>Runs <paramref name="then"/> once the account copy holds this device's save (or the upload failed, or there is no cloud save: the Editor).</summary>
+        void UploadFirst(System.Action then)
+        {
+            var sync = CloudSaveView.Current;
+            if (!sync) { then(); return; }
+            leaving = true;
+            sync.UploadThen(() => { leaving = false; then(); });
+        }
+
+        public void ChangePassword(string current, string next, string again)
+        {
+            var problem = AccountRules.ChangeProblem(current, next, again);
+            if (problem != null) { Say(problem); return; }
+            WithToken("POST", "/auth/password", AccountWire.ChangeBody(current, next), "change", 200, () =>
+            {
+                Debug.Log("password changed"); // guard:allow fixed words, nothing of the player's
+                Show(AccountPage.Home);
+                Say(Changed);
+            });
+        }
+
+        public void Delete(string password)
+        {
+            var problem = AccountRules.DeleteProblem(password);
+            if (problem != null) { Say(problem); return; }
+            WithToken("DELETE", "/account", AccountWire.DeleteBody(password), "delete", 204, () =>
+            {
+                Debug.Log("account deleted");
+                Forget(Deleted);
+                Show(AccountPage.Home);
+                Restart();
+            });
+        }
+
+        // ---- Answers
+
+        void SignInAnswered(AccountAnswer a, bool created, string what)
+        {
+            if ((a.Status == 200 || a.Status == 201) && AccountWire.TryParseSignedIn(a.Body, out var signedIn))
+            {
+                var guest = CloudMemory.GuestPair;
+                var carried = AccountSavePlan.AfterAdoption(signedIn.Adopted, guest.device, guest.server);
+                if (carried != null) CloudMemory.Remember(signedIn.UserId, carried.Value.device, carried.Value.server); // the adopted copy is this device's own guest copy: the usual check
+                SessionStore.SignIn(signedIn.Token, signedIn.UserId, signedIn.Nickname, AccountRules.ExpiryAfterUse(0, NowMs()));   // by this device's clock only: never mixed with the server's
+                notice = null;
+                Debug.Log(created ? "account created" : "signed in");
+                TypedNickname = "";
+                Show(AccountPage.Home);
+                Restart(); // the cloud save now uses the account save, at once
+                return;
+            }
+            Failed(a, what);
+        }
+
+        /// <summary>A request that needs the token; on <paramref name="okStatus"/> runs <paramref name="ok"/>, on 401 drops the token, else shows the server's message.</summary>
+        void WithToken(string method, string path, string json, string what, long okStatus, System.Action ok)
+        {
+            var token = SessionStore.Token;
+            if (token == null) { DroppedHere(); Restart(); return; }
+            Send(method, path, json, token, a =>
+            {
+                if (a.Status == okStatus) { TokenWorked(); ok(); }
+                else if (AccountSavePlan.SignedOut(a.Status)) { DroppedHere(); Restart(); }
+                else Failed(a, what);
+            });
+        }
+
+        void Send(string method, string path, string json, string token, System.Action<AccountAnswer> answered)
+        {
+            if (Busy) return;
+            Say(null);
+            Client.Send(method, path, json, token, answered);
+        }
+
+        void Failed(AccountAnswer a, string what)
+        {
+            Say(a.Status == 200 || a.Status == 201 ? AccountWire.Unreadable : AccountWire.MessageFor(a.Status, a.Body, a.RetryAfter));
+            Debug.LogWarning("account " + what + " failed: " + (a.Status > 0 ? a.Status.ToString() : "no answer"));
+        }
+
+        /// <summary>The server accepted the token just now: this device keeps it at least <see cref="AccountRules.TokenDaysAfterUse"/> days more (the server renews it on use).</summary>
+        public static void TokenWorked() => SessionStore.Extend(AccountRules.ExpiryAfterUse(SessionStore.ExpiresMs, NowMs()));
+
+        static long NowMs() => System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        static string DeviceKey() => DeviceSave.Enabled ? SessionStore.GetOrCreateDeviceKey() : null; // the guest save to adopt; none in the Editor
+
+        static void Forget(string why)
+        {
+            SessionStore.SignOut();   // the account's last sync stays (CloudMemory): signing back in here gets the usual check
+            notice = why;
+        }
+
+        static void Restart()
+        {
+            var sync = CloudSaveView.Current;
+            if (sync) sync.Switch();
+        }
+    }
+}
