@@ -77,8 +77,8 @@ namespace GD.EditorTools
         {
             if (version == null || commit == null) return;
             key = key?.Trim() ?? "";
-            var valid = Regex.IsMatch(key, "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$");
-            if (key.Length > 0 && !valid) Debug.LogWarning("The New Relic browser key has characters a key never has (only letters, digits and single dashes): this build sends no logs.");
+            var valid = Regex.IsMatch(key, "^NRJS-[A-Za-z0-9]+$"); // only a browser key: anything else (a licence key ends in NRAL and is secret) never goes into a public build
+            if (key.Length > 0 && !valid) Debug.LogWarning("NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-…): it is left out of the build and this build sends no logs.");
             File.WriteAllText(BuildInfoPath, valid ? $"{version} {commit} {key}" : $"{version} {commit}");
             AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
         }

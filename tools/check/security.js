@@ -42,6 +42,7 @@ module.exports = () => {
   
   const { problems } = require('../guard.js');
   const GUARD_CASES = [ // [file, one line, must the guard stop it?] Every rule has a bad sample; good ones prove it is not too wide.
+    ['server/src/log.ts', `const key = '${'eu01x' + '0'.repeat(31) + 'NRAL'}';`, 1], ['server/src/log.ts', `const key = '${'f'.repeat(36) + 'NRAL'}';`, 1], // New Relic licence keys, EU (eu01x…) and US form: made at run time so this file holds none
     ['game/Assets/_Game/App/View/Net.cs', 'request.certificateHandler = new AcceptAll();', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : UnityEngine.Networking.CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'var h = (CertificateHandler)null;', 1],
     ['game/Assets/_Game/App/View/Net.cs', 'ServicePointManager.ServerCertificateValidationCallback = (a, b, c, d) => true;', 1],
     ['game/Assets/_Game/App/View/Saves.cs', 'new BinaryFormatter().Deserialize(stream);', 1],
