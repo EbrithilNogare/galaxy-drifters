@@ -59,7 +59,7 @@ namespace GD.Features.Achievements.Sim
     }
 
     /// <summary>A number the game counts, an entry of data/achcounts.json. It adds up the events of the types in <see cref="Events"/> (none: the thing that would count it is not built yet, the entry only keeps the design's number).
-    /// <see cref="Amount"/>: "one" a count of events, "value" the event's value, "other" its other number (coins of a sale or a contract). <see cref="Who"/>: "self" the event is about the player's ship (its entity),
+    /// <see cref="Amount"/>: "one" a count of events, "value" the event's value, "other" its other number (lode of a sale or a contract). <see cref="Who"/>: "self" the event is about the player's ship (its entity),
     /// "other" it is about something else (a victim) and counts for the player.</summary>
     public sealed class Counter : IEntry
     {

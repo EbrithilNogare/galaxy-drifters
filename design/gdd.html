@@ -265,7 +265,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
   <!-- §craft -->
   <section class="sec" id="craft">
     <div class="sh"></div>
-    <p class="note">M1 and M2 cost only coins. M3 and M4 also cost ore from your cargo and a few pieces of salvage, which you keep apart from the cargo and never lose. The lab crafts fuel cells and module parts from gas.</p>
+    <p class="note">M1 and M2 cost only Lode. M3 and M4 also cost ore from your cargo and a few pieces of salvage, which you keep apart from the cargo and never lose. The lab crafts fuel cells and module parts from gas.</p>
     <div class="scrollx"><table class="t" id="costs"></table></div>
   </section>
 
@@ -319,7 +319,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
   <!-- §lab -->
   <section class="sec" id="lab">
     <div class="sh"></div>
-    <p class="note">Every ship has the same lab. It is not a module; it moves with you to whatever ship you fly. It does three things at once, each one at a time: one upgrade, one craft, one research. Upgrades cost gas and coins, need a level and take time. It keeps working while the game is closed. The screen: §ui → Screens.</p>
+    <p class="note">Every ship has the same lab. It is not a module; it moves with you to whatever ship you fly. It does three things at once, each one at a time: one upgrade, one craft, one research. Upgrades cost gas and Lode, need a level and take time. It keeps working while the game is closed. The screen: §ui → Screens.</p>
     <div class="grid g3" id="labCards"></div>
   </section>
 
@@ -611,7 +611,7 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
   [['Shield','#5fd3ff'],['HP','#d23c46'],['HP at zero = ship lost','#ff5a4f']].forEach(([t,cl],i)=>{if(i)$('#layers').append(el('span',{class:'arrow'},'→'));$('#layers').append(el('span',{class:'chip',style:`border-color:${cl}`},el('i',{class:'sw',style:`background:${cl}`}),t));});
   $('#weapons').innerHTML='<tr><th>Laser</th><th>Damage, M1</th><th>Power</th></tr>'+G.modules.filter(m=>m.cat==='laser').map(m=>`<tr><td>${m.name}</td><td class="mono">${m.out.dps} /s</td><td class="mono">${m.use}</td></tr>`).join('');
   $('#layers').append(el('p',{class:'small',style:'flex-basis:100%;margin-top:6px'},'Shields recharge even in combat. A shield shot down to zero waits 5 s first. HP repairs itself outside combat. Both are free.'));
-  [['Ship destroyed'],['Ship and cargo lost','var(--bad)'],['Coins and modules kept','var(--ok)'],['Get the ship back for 10% of its price: same setup'],['or take a free Nano']].forEach(([t,cl],i)=>{if(i)$('#death').append(el('span',{class:'arrow'},'→'));$('#death').append(el('span',{class:'chip',style:cl?`border-color:${cl}`:''},t));});
+  [['Ship destroyed'],['Ship and cargo lost','var(--bad)'],['Lode and modules kept','var(--ok)'],['Get the ship back for 10% of its price: same setup'],['or take a free Nano']].forEach(([t,cl],i)=>{if(i)$('#death').append(el('span',{class:'arrow'},'→'));$('#death').append(el('span',{class:'chip',style:cl?`border-color:${cl}`:''},t));});
   $('#death').append(el('p',{class:'small',style:'flex-basis:100%;margin-top:6px'},'You risk the ship and the haul. A cheaper ship is a safer bet in danger zones.'));})();
 
 /* ---------- §ui ---------- */
@@ -664,7 +664,7 @@ for(const s of G.species){const gal=G.universe.galaxies.find(g=>g.id===s.galaxy)
   $("#sysLegend").innerHTML=[['#16203a','People'],...G.species.filter(s=>G.universe.systems.some(q=>q.own===s.id)).map(s=>[sysFill(s.id),s.name]),['#2a1a18','Nobody'],...G.zones.map(z=>[z.color,'dot: '+z.name]),['#ff9f3a','you start'],['#000','black hole']].map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('');}
 const OWNER=Object.fromEntries(G.species.map(s=>[s.id,s.name])),GN=Object.fromEntries(G.universe.galaxies.map(g=>[g.id,g.name]));
 $("#systems").innerHTML='<tr><th>Galaxy</th><th>System</th><th>Kind</th><th>Owner</th><th>Zone</th><th>Ores</th><th>Boss lair</th><th>Only here</th></tr>'+G.universe.systems.map(r=>`<tr><td>${esc(GN[r.galaxy])}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.kind)}${r.rule?' · '+esc(r.rule):''}</td><td>${esc(OWNER[r.own]||r.own)}</td><td style="color:${ZONE[r.zone].color}">${esc(ZONE[r.zone].name)}</td><td>${esc(r.ores.map(o=>RES[o].name).join(', ')+' ×'+r.rich)}</td><td>${esc(G.bosses.filter(b=>b.at===r.id).map(b=>b.name||'A '+(OWNER[b.of]||b.of)+' boss').join(', ')||'—')}</td><td>${esc(r.only+(r.hole?'. '+r.hole:''))}</td></tr>`).join('');
-const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for coins, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.map(k=>k.name||'a lab keystone (later)').join(', ')+'.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
+const K=G.skills;$('#skillCards').append(...[['Skill points',K.pointsPerLevel+' per level, plus some from bosses and missions. Take them back at a station for Lode, dearer every time.'],['Skill board','One hexagon board, start in the middle, six branches: '+K.branches.join(', ')+'. Most points give a few percent; each branch ends in a keystone: '+K.keystones.map(k=>k.name||'a lab keystone (later)').join(', ')+'.'],['Technology','Needs a level and the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));
 const L=G.lab;$('#labCards').append(...[['Collect','Four collectors, one per gas, each with its own level: '+L.collectors.map(c=>c.name+' (from level '+c.opens+')').join(', ')+'. Upgrades take time, one at a time.'],['Craft',L.crafts.map(c=>c.name+' ('+c.minutes+' min)').join(', ')+'. Queue of '+L.queue+'. Recipes from levels and missions.'],['Research',L.research.map(r=>r.name).join(', ')+'. One at a time; works up to '+L.offlineHours+' h while you are away.']].map(([h,p])=>el('div',{class:'card'},el('h3',{},h),el('p',{class:'small'},p))));}
 const PIC={ship:id=>SV.ship(id),module:id=>mod(id,S.MODULE[id].grows?4:1),resource:id=>res(id)};
 /** Picture of an achievement, small enough for its hexagon. */
@@ -675,7 +675,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
 
 /* ---------- §system ---------- */
 (()=>{const[c,x]=cv(600,250);stars(x,600,250,3,200);const t=(s,X,Y,col,o)=>HUD.text(x,s,X,Y,col,o),news=G.story.achievements[0];
-  t('Titles',16,14,'#fff',{size:2});t('Normal text',16,38,'#dfe6f3');t('Less important',16,52,'#8fa3c2');t('Coins',120,38,'#ffc23d');t('Good',120,52,'#3fd6a8');t('Bad',176,52,'#ff8d84');t('Chosen',176,38,'#ffb45f');
+  t('Titles',16,14,'#fff',{size:2});t('Normal text',16,38,'#dfe6f3');t('Less important',16,52,'#8fa3c2');t('Lode',120,38,'#c070ff');t('Good',120,52,'#3fd6a8');t('Bad',176,52,'#ff8d84');t('Chosen',176,38,'#ffb45f');
   [['hp','HP',100,100],['shield','Shield',21,50],['cargo','Cargo',300,700],['xp','XP',58,165]].forEach(([id,n,v,m],i)=>HUD.bar(x,16,74+i*17,160,16,id,v,m,{label:n}));
   ['Fit','Lab','Missions','Settings','Trade','Garage'].forEach((id,i)=>{HUD.button(x,222+i*55,14,54,'');HUD.icon(x,id,249+i*55,38);t(id,249+i*55,i%2?77:66,'#8fa3c2',{align:.5});});
   [['Can buy',{edge:'#6d7a90',dark:'#465066',fill:'#111828'},'#fff'],['Chosen',{edge:'#ffc07a',dark:'#b5641a',fill:'#2a1a10'},'#ffd9a8'],['Too dear',{edge:'#3c465a',dark:'#2a3142',fill:'#111828'},'#8a94a6']].forEach(([n,o,col],i)=>{HUD.card(x,240+i*104,92,96,40,{corner:6,...o});t(n,288+i*104,108,col,{align:.5});});
@@ -874,7 +874,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
       if(r.state==='next'){HUD.text(x,'???',X+34,y+(rh-4)/2-4*z,'#5d6880',{size:z});}
       else{const p=PIC[r.m.pic[0]]?.(r.m.pic[1]);if(p)put(x,p,X+18+rh/2,y+(rh-4)/2,Math.min(1,(rh-14)/Math.max(...(()=>{const s=SV.canvas(...p);return[s.width,s.height];})())));
         HUD.text(x,r.m.name,X+18+rh+4,y+(big?10:7),dim?'#8a94a6':'#fff',{size:fits(r.m.name,lw-rh-24)});
-        HUD.text(x,r.state==='done'?'DONE':r.c?SV.fmt(r.c.pay)+' COINS':r.th?r.th.name.toUpperCase():r.m.goal,X+18+rh+4,y+(big?32:24),r.state==='done'?'#6fd38f':r.c?'#ffc23d':'#ffb45f',{size:1});}
+        HUD.text(x,r.state==='done'?'DONE':r.c?SV.fmt(r.c.pay)+' LD':r.th?r.th.name.toUpperCase():r.m.goal,X+18+rh+4,y+(big?32:24),r.state==='done'?'#6fd38f':r.c?'#ffc23d':'#ffb45f',{size:1});}
       y+=rh;}
     x.restore();if(tot>vh){const bh=Math.max(20,vh*vh/tot|0),by2=vt+(vh-bh)*C.scroll/(tot-vh)|0;x.fillStyle='#1f2738';x.fillRect(X+lw+12,vt,3,vh);x.fillStyle='#8793a8';x.fillRect(X+lw+12,by2,3,bh);}
     // the message
@@ -899,7 +899,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     ty=Math.max(ty+6,top+h-(top-Y)-(big?60:44)-(big?92:66));HUD.text(x,'GOAL',fx,ty,'#8fa3c2',{size:1});ty+=big?14:11;
     if(m.n){const have=sel.state==='done'?m.n:Math.floor(m.n*.4);HUD.bar(x,fx,ty,Math.min(pw,big?420:300),big?20:16,'cargo',have,m.n,{label:m.goal.toUpperCase(),size:z});}else HUD.text(x,'□ '+m.goal.toUpperCase(),fx,ty+2,'#fff',{size:z});
     ty+=big?30:22;HUD.text(x,'REWARD',fx,ty,'#8fa3c2',{size:1});ty+=big?14:11;let rx2=fx;
-    for(const[t,c]of m.secret&&sel.state!=='done'?[['UNKNOWN','#8fa3c2']]:[[sel.c?SV.fmt(sel.c.pay)+' COINS':'+'+RULE.xp.contract+' XP',sel.c?'#ffc23d':'#c58cff'],...(m.gives?[['TECH: '+m.gives.toUpperCase(),'#4fc3d6']]:[]),...(G.story.threads.find(t=>t.id===m.thread&&t.paint)&&thread(m.thread).at(-1)===m?[['PAINT: '+G.looks.find(l=>l.id===G.story.threads.find(t=>t.id===m.thread).paint).name.toUpperCase(),'#ff9f3a']]:[])]){
+    for(const[t,c]of m.secret&&sel.state!=='done'?[['UNKNOWN','#8fa3c2']]:[[sel.c?SV.fmt(sel.c.pay)+' LD':'+'+RULE.xp.contract+' XP',sel.c?'#ffc23d':'#c58cff'],...(m.gives?[['TECH: '+m.gives.toUpperCase(),'#4fc3d6']]:[]),...(G.story.threads.find(t=>t.id===m.thread&&t.paint)&&thread(m.thread).at(-1)===m?[['PAINT: '+G.looks.find(l=>l.id===G.story.threads.find(t=>t.id===m.thread).paint).name.toUpperCase(),'#ff9f3a']]:[])]){
       const cw=HUD.width(t,z)+20;HUD.card(x,rx2,ty,cw,big?24:16,{corner:6,edge:c,dark:'#2c3446',fill:'#111828'});HUD.text(x,t,rx2+10,ty+(big?6:4),c,{size:z});rx2+=cw+6;}
     // set course
     const bw=big?170:120,by=Y+h-(big?54:40);if(sel.state!=='done')cell(A,X+w-bw-26,by,bw,big?32:24,()=>reg?'Course set: '+reg.name+'. Fly to the edge and jump.':'',true);if(sel.state!=='done')HUD.text(x,'SET COURSE',X+w-bw/2-26,by+(big?9:8),'#ffe09a',{size:z,align:.5});
@@ -961,7 +961,7 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     // the right side: what the chosen machine does
     const px=ix+128*k+20*z,pw=X+w-20-px,tabs=[['collect','Collect'],['craft','Craft'],['research','Research']],th=big?32:22,tw=Math.floor((pw-8)/3);let y=iy;
     tabs.forEach(([id,t],i)=>{cell(A,px+i*(tw+4),y,tw,th,()=>{L.tab=id;},L.tab===id);HUD.text(x,t.toUpperCase(),px+i*(tw+4)+tw/2,y+(th-7*z)/2,L.tab===id?'#ffe09a':'#c8d0dc',{size:z,align:.5});});y+=th+12*z;
-    const chips=(list,X0,Y0)=>{let cx=X0;for(const[g,n]of list){const c=g==='coins'?{name:'C',color:'#ffc23d'}:gas(g),s=(SV.fmt(n)+' '+(g==='coins'?'coins':c.name)).toUpperCase(),cw=HUD.width(s,1)+12*z,short=g!=='coins'&&(L.have[g]||0)<n;HUD.frame(x,cx,Y0,cw,10+6*z,{edge:short?'#ff5a4f':c.color,dark:'#2c3446',fill:'#111828'});HUD.text(x,s,cx+6*z,Y0+3+2*z,short?'#ff8d84':c.color);cx+=cw+4*z;}return cx;};
+    const chips=(list,X0,Y0)=>{let cx=X0;for(const[g,n]of list){const c=g==='coins'?{name:'C',color:'#ffc23d'}:gas(g),s=(SV.fmt(n)+' '+(g==='coins'?'LD':c.name)).toUpperCase(),cw=HUD.width(s,1)+12*z,short=g!=='coins'&&(L.have[g]||0)<n;HUD.frame(x,cx,Y0,cw,10+6*z,{edge:short?'#ff5a4f':c.color,dark:'#2c3446',fill:'#111828'});HUD.text(x,s,cx+6*z,Y0+3+2*z,short?'#ff8d84':c.color);cx+=cw+4*z;}return cx;};
     const button=(t,bx,by,on,run)=>{const bw=HUD.width(t,z)+24*z;cell(A,bx,by,bw,th,run,on,!on);HUD.text(x,t,bx+bw/2,by+(th-7*z)/2,on?'#ffe09a':'#5d6880',{size:z,align:.5});return bw;};
     const upgrade=(id,name,lv,payGas,yy)=>{const n=lv-1,need=LAB.upgrade.level[n],busy=L.up&&L.up.id===id,locked=LABLV<need;
       if(n>=LAB.upgrade.coins.length){HUD.text(x,'HIGHEST LEVEL',px,yy,'#6fd38f',{size:z});return yy+16*z;}
@@ -997,8 +997,8 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
       cell(A,X0,cy,cw,H0,()=>on?'You are flying this ship.':mine?SHIPS.switchShip(st,s.id)||(board(true),s.name+' is ready.'):SHIPS.buyShip(st,s.id)||s.name+' bought. Click it again to fly it.',on,!can);x.globalAlpha=can?1:.45;put(x,SV.ship(s.id,{look:'blue',guns:[],thrust:0}),Math.round(c),Math.round(cy+tall/2+7));x.globalAlpha=1;
       const name=s.name.replace('Transporter',big?'Cargo':'Transp.');HUD.text(x,name,c,cy+tall+(big?4:6),can?'#fff':'#8a94a6',{size:fits(name,cw-4),align:.5});HUD.text(x,on?'Flying':mine?'Yours':SV.fmt(SHIPS.shipPrice(st,s.id)),c,cy+tall+(big?26:18),on?'#ffb45f':mine?'#3fd6a8':can?'#ffc23d':'#8a94a6',{size:mine?z:fits(SV.fmt(SHIPS.shipPrice(st,s.id)),cw-8),align:.5});});cy+=H0+4;}return A;}
   function trade(){const w=Math.min(W-16,big?1150:924),h=big?500:440,[X,Y,A]=sheet('Trade',w,h),lw=big?320:300,top=Y+(big?58:52),goods=Object.keys(st.cargo).filter(r=>st.cargo[r]),cw=lw/2-4;HUD.text(x,'Sell your cargo',X+20,Y+34,'#8fa3c2',{size:z});HUD.text(x,'Buy modules',X+lw+30,Y+34,'#8fa3c2',{size:z});
-    const sell=r=>{const was=st.coins,no=SHIPS.sellCargo(st,r);return no||'Sold for '+SV.fmt(st.coins-was)+' coins.';};if(!goods.length)HUD.text(x,'Nothing to sell',X+20,top+10,'#8a94a6',{size:z});
-    goods.slice(0,14).forEach((r,i)=>{const X0=X+16+i%2*(cw+4),Y0=top+(i>>1)*46,q=RES[r];cell(A,X0,Y0,cw,42,()=>sell(r));put(x,res(r),X0+21,Y0+21);HUD.text(x,st.cargo[r]+' '+q.name,X0+40,Y0+10,'#fff');HUD.text(x,SV.fmt(st.cargo[r]*RULE.resourceValue[q.tier])+(big?'':' coins'),X0+40,Y0+(big?21:24),'#ffc23d',{size:z});});
+    const sell=r=>{const was=st.coins,no=SHIPS.sellCargo(st,r);return no||'Sold for '+SV.fmt(st.coins-was)+' LD.';};if(!goods.length)HUD.text(x,'Nothing to sell',X+20,top+10,'#8a94a6',{size:z});
+    goods.slice(0,14).forEach((r,i)=>{const X0=X+16+i%2*(cw+4),Y0=top+(i>>1)*46,q=RES[r];cell(A,X0,Y0,cw,42,()=>sell(r));put(x,res(r),X0+21,Y0+21);HUD.text(x,st.cargo[r]+' '+q.name,X0+40,Y0+10,'#fff');HUD.text(x,SV.fmt(st.cargo[r]*RULE.resourceValue[q.tier])+(big?'':' LD'),X0+40,Y0+(big?21:24),'#ffc23d',{size:z});});
     if(goods.length){const Y0=Y+h-(big?76:62);cell(A,X+16,Y0,lw-4,big?40:30,()=>sell(),true);HUD.text(x,'Sell all',X+14+lw/2,Y0+(big?13:12),'#ffd9a8',{size:z,align:.5});}
     const nx=X+lw+30,nw=big?130:108,mw=Math.floor((w-lw-nw-48)/4),mh=big?49:44;G.modules.forEach((m,i)=>{const Y0=top+i*mh;const words=big?m.name.split(' '):[m.name];words.forEach((s,j)=>HUD.text(x,s,nx,Y0+mh/2-2-7*z/2+(j-(words.length-1)/2)*17,'#dfe6f3',{size:z}));for(let l=1;l<5;l++){const X0=nx+nw+(l-1)*mw,k=m.id+':'+l,p=SHIPS.modulePrice(m.id,l),needs=st.sandbox?{}:SHIPS.needsOf(m.id,l),can=st.coins>=p&&Object.keys(needs).every(r=>(st.cargo[r]||0)>=needs[r]);
       cell(A,X0,Y0,mw-3,mh-3,()=>SHIPS.buyModule(st,m.id,l)||m.name+' M'+l+' bought. Use Fit to put it on your ship.',false,!can);x.globalAlpha=can?1:.5;put(x,mod(m.id,l),X0+22,Y0+mh/2-2|0);x.globalAlpha=1;const q=fits(SV.fmt(p),mw-50);HUD.text(x,SV.fmt(p),X0+mw-10,Y0+mh/2-1-4*q,can?'#ffc23d':'#8a94a6',{size:q,align:1});if(st.stock[k])HUD.text(x,st.stock[k],X0+mw-10,Y0+mh-15,'#3fd6a8',{align:1});}});return A;}

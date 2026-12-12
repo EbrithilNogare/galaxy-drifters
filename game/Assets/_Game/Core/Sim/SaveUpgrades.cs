@@ -80,5 +80,18 @@ namespace GD.Core.Sim
 
         /// <summary>Version 5 saves the achievements (docs/design/12-save.md). A version 4 save has none: nothing earned, nothing counted. Frozen: it writes its own literal.</summary>
         public static void V4ToV5(Json save) => save.Add("ach", Json.Obj().Add("got", Json.Of("")).Add("n", Json.Of("")));
+
+        /// <summary>Version 6: the currency "coins" is called Lode (<c>pilot.coins</c> becomes <c>pilot.lode</c>, same number) and the premium currency Antimatter joins (<c>pilot.am</c>, none owned).
+        /// Frozen: it writes its own literals. A pilot object that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V5ToV6(Json save)
+        {
+            var pilot = save["pilot"];
+            if (pilot == null || pilot.Kind != JsonKind.Object) return;
+            if (pilot["lode"] != null) throw new FormatException("save: a version 5 save names the currency pilot.coins, but this one has pilot.lode too");
+            if (pilot["am"] != null) throw new FormatException("save: pilot.am (Antimatter) came in version 6, but this version 5 save has it");
+            var coins = pilot["coins"];
+            if (coins != null) { pilot.Remove("coins"); pilot.Add("lode", coins); }
+            pilot.Add("am", Json.Of(0));
+        }
     }
 }

@@ -7,7 +7,7 @@ namespace GD.Features.Lab.Sim
     /// <summary>The player's orders to the lab (LabFeature names them): each is checked as a whole, then done as a whole; a refusal changes nothing, says why in <see cref="Message"/> in the game's plain voice and counts in <see cref="Refused"/>.</summary>
     public sealed partial class LabRoom
     {
-        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the coins an upgrade is paid from.</summary>
+        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the lode an upgrade is paid from.</summary>
         public void Run(string type, int rank, ref Wallet wallet)
         {
             string no;
@@ -48,7 +48,7 @@ namespace GD.Features.Lab.Sim
             if (rank < Plan.UpLevel[step]) return Needs(Plan.UpLevel[step]);
             var gas = Plan.UpgradeGas(part);
             if (Gas[gas] < Plan.UpGas[step] * LabPlan.Unit) return NotEnough(gas);
-            if (!wallet.TryPay(Plan.UpCoins[step])) return "Not enough coins.";
+            if (!wallet.TryPay(Plan.UpLode[step])) return "Not enough Lode.";
             Gas[gas] -= Plan.UpGas[step] * LabPlan.Unit;
             UpPart = part; UpTo = to; UpLeft = UpgradeTicks(to);
             return null;

@@ -14,8 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
   parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
   models:
-  - id: bolt_laser
-    model: {fileID: -6158110193655747434, guid: 4f4a6029ee9caf04a9afdcb094bee823, type: 3}
   - id: wreck_fresh
     model: {fileID: 3787237525392659945, guid: 0275438d240419f45812621a78d494c3, type: 3}
   - id: salvage_crate

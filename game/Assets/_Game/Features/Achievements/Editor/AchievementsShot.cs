@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GD.Features.Achievements.Editor
 {
     /// <summary>Achievements' pictures for <c>node tools/unity.js shot</c>: the screen with some earned and some counted (out/unity/achievements.png), on a phone (achievements-phone.png), and the popup over the game
-    /// (achievement-popup.png). The numbers are made by commands (<c>debug.coins</c> and the events they cause are not the point: the counters are set by events the Sim would send, so the picture feeds the system the
+    /// (achievement-popup.png). The numbers are made by commands (<c>debug.lode</c> and the events they cause are not the point: the counters are set by events the Sim would send, so the picture feeds the system the
     /// events the data names).</summary>
     public static class AchievementsShot
     {

@@ -19,7 +19,7 @@ namespace GD.Features.Lab.Tests
 
         static Simulation Busy(out int ship)
         {
-            var sim = Game(out ship, rank: 8, coins: 100000, zone: "frontier");
+            var sim = Game(out ship, rank: 8, lode: 100000, zone: "frontier");
             var room = RoomOf(sim, ship);
             Fill(room, "hydrogen", 300); Fill(room, "helium", 200); Fill(room, "neon", 30);
             foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("parts"), LabFeature.CraftOf("cell"), LabFeature.UpgradeOf("helium"), LabFeature.StudyOf("faster1"), LabFeature.BookOf("krett"), LabFeature.DropOf("silk") })

@@ -54,7 +54,9 @@ namespace GD.Core.Sim
         /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
         public string Flying = "nano";
 
-        public int Coins, Xp, Level = 1;
+        public int Lode, Xp, Level = 1;
+        /// <summary>Version 6: Antimatter, the premium currency (Core's <see cref="Antimatter"/>; nothing spends it yet).</summary>
+        public int Antimatter;
         /// <summary>Shield points of the ship flown (its HP is in <see cref="Ships"/>).</summary>
         public int Shield;
 

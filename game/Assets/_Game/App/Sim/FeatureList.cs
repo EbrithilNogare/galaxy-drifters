@@ -34,6 +34,7 @@ namespace GD.App.Sim
         public static ISystem[] Systems(DataSet data, bool scenery = true)
         {
             var systems = new List<ISystem>();
+            systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick

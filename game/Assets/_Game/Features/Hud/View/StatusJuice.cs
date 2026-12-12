@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>The feedback when a number of the status block changes (task polish-batch, the user's playtest list): the bar flashes and a small +N or -N rises from its end, and the coins count up or down to
+    /// <summary>The feedback when a number of the status block changes (task polish-batch, the user's playtest list): the bar flashes and a small +N or -N rises from its end, and the lode count up or down to
     /// the new number. In the pixel style of docs/design-system.md: whole-pixel steps, three flat steps of brightness and no glow. Cheap: the floaters are made once (a few per stat) and reused, nothing is made
     /// while a number stays the same, and a number that changes every tick (the shield recharging) shows nothing. A new number is judged against the last one drawn, so the first look and a new game
     /// show nothing, and a change of the maximum (a new level) only moves the baseline.</summary>
@@ -45,9 +45,9 @@ namespace GD.Features.Hud.View
 
         readonly Stat[] stats;
 
-        // coins
-        float coinsFrom, coinsTo, coinsAt = -100f;
-        bool coinsKnown;
+        // lode
+        float lodeFrom, lodeTo, lodeAt = -100f;
+        bool lodeKnown;
 
         public StatusJuice(int count) { stats = new Stat[count]; }
 
@@ -55,7 +55,7 @@ namespace GD.Features.Hud.View
         public void Add(int index, Rule rule, RectTransform bar, Transform parent, float x, float y, int size)
         {
             var s = new Stat { Rule = rule, X = x, Y = y, Floaters = new Floater[Pool] };
-            if (bar != null)   // the coins have none: their plate changes width with the number, so their text takes the colour instead (<see cref="Tint"/>)
+            if (bar != null)   // the lode have none: their plate changes width with the number, so their text takes the colour instead (<see cref="Tint"/>)
             {
                 var rt = bar.sizeDelta;
                 s.Flash = Kit.Hex(bar, 0, 0, (int)rt.x, (int)rt.y, new Color32(255, 255, 255, 255));
@@ -71,7 +71,7 @@ namespace GD.Features.Hud.View
             stats[index] = s;
         }
 
-        /// <summary>Moves where the next floaters of a stat start (the coins' plate grows with the number).</summary>
+        /// <summary>Moves where the next floaters of a stat start (the lode' plate grows with the number).</summary>
         public void SetStart(int index, float x) { if (stats[index] != null) stats[index].X = x; }
 
         /// <summary>The number of stat <paramref name="index"/> now. <paramref name="now"/> is the clock the animation runs on.</summary>
@@ -97,29 +97,29 @@ namespace GD.Features.Hud.View
             s.FlashColor = delta > 0f ? s.Rule.GainColor : s.Rule.LossColor;
         }
 
-        /// <summary>The coins now: they count to the new number over <see cref="CountSeconds"/> and a floater says the difference. Returns the number to show.</summary>
-        public long Coins(long value, float now, int stat)
+        /// <summary>The lode now: they count to the new number over <see cref="CountSeconds"/> and a floater says the difference. Returns the number to show.</summary>
+        public long Lode(long value, float now, int stat)
         {
-            if (!coinsKnown) { coinsKnown = true; coinsFrom = coinsTo = value; return value; }
-            if (value != (long)coinsTo)
+            if (!lodeKnown) { lodeKnown = true; lodeFrom = lodeTo = value; return value; }
+            if (value != (long)lodeTo)
             {
-                var shown = ShownCoins(now);
-                if (stats[stat] != null) Note(stats[stat], value - coinsTo, now);
-                coinsFrom = shown; coinsTo = value; coinsAt = now;
+                var shown = ShownLode(now);
+                if (stats[stat] != null) Note(stats[stat], value - lodeTo, now);
+                lodeFrom = shown; lodeTo = value; lodeAt = now;
             }
-            return Mathf.RoundToInt(ShownCoins(now));
+            return Mathf.RoundToInt(ShownLode(now));
         }
 
         /// <summary>Counting: eased, ending exactly on the new number.</summary>
-        float ShownCoins(float now)
+        float ShownLode(float now)
         {
-            var t = (now - coinsAt) / CountSeconds;
-            if (t >= 1f) return coinsTo;
-            if (t <= 0f) return coinsFrom;
-            return coinsFrom + (coinsTo - coinsFrom) * (1f - (1f - t) * (1f - t));
+            var t = (now - lodeAt) / CountSeconds;
+            if (t >= 1f) return lodeTo;
+            if (t <= 0f) return lodeFrom;
+            return lodeFrom + (lodeTo - lodeFrom) * (1f - (1f - t) * (1f - t));
         }
 
-        public bool CountingCoins(float now) => now - coinsAt < CountSeconds;
+        public bool CountingLode(float now) => now - lodeAt < CountSeconds;
 
         /// <summary>Moves the animations to <paramref name="now"/>: the flash steps, the floaters rise, gathered changes go out. Call every frame; it makes nothing while nothing animates.</summary>
         public void Update(float now)
@@ -149,7 +149,7 @@ namespace GD.Features.Hud.View
         /// <summary>Do any of the stat's pieces show now (the tests ask).</summary>
         public bool Flashing(int index) => stats[index] != null && (stats[index].Flash != null ? stats[index].Flash.gameObject.activeSelf : stats[index].FlashAt > -50f && Time.unscaledTime - stats[index].FlashAt < FlashSeconds);
 
-        /// <summary>The colour a stat's text takes while it flashes (the coins): the gain or loss colour for the first moments, then <paramref name="normal"/>.</summary>
+        /// <summary>The colour a stat's text takes while it flashes (the lode): the gain or loss colour for the first moments, then <paramref name="normal"/>.</summary>
         public Color32 Tint(int index, float now, Color32 normal) => stats[index] != null && now - stats[index].FlashAt < FlashSeconds ? stats[index].FlashColor : normal;
 
         public string FloaterText(int index)

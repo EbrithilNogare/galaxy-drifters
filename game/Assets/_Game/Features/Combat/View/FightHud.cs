@@ -37,12 +37,13 @@ namespace GD.Features.Combat.View
         }
 
         /// <summary>Shows the label of a ship above <paramref name="above"/> (a point in the world, on the screen's up side of the ship).</summary>
-        public void ShowLabel(string name, in Fighter f, Vector3 above, Camera camera)
+        public void ShowLabel(string name, Color32 color, in Fighter f, Vector3 above, Camera camera)
         {
             var sp = camera.WorldToScreenPoint(above);
             if (sp.z <= 0f) { HideLabel(); return; }
             label.gameObject.SetActive(true);
             nameText.Text = name;
+            nameText.Color = color;
             labelShield.Set(f.Shield, f.ShieldMax, "");
             labelHp.Set(f.Hp, f.HpMax, "");
             label.anchoredPosition = new Vector2(Pixel.Round(sp.x / root.Scale - LabelW / 2f), -Pixel.Round((Screen.height - sp.y) / root.Scale - (7 + 2 * LabelBar + 4)));

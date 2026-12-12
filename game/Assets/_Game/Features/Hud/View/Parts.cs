@@ -25,7 +25,7 @@ namespace GD.Features.Hud.View
             }
         }
 
-        /// <summary>Thousands apart by a space, like the design doc's coins.</summary>
+        /// <summary>Thousands apart by a space, like the design doc's lode.</summary>
         public static string Spaced(long n)
         {
             var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);

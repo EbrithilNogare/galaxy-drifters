@@ -36,15 +36,33 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void CreditsPlusAddsCoinsAnywhereNotOnlyAtTheStation()
+        public void LodePlusAddsLodeAnywhereNotOnlyAtTheStation()
         {
             var sim = Game(out var player);
-            var before = sim.World.Find<Purse>().Get(player).Coins;
+            var before = sim.World.Find<Purse>().Get(player).Lode;
             Assert.That(Dock.At(sim.World, sim.World.Bodies.Get(player).Pos, out _), Is.False, "not docked: the start is beside the station");
             sim.Send(new Command(TradeFeature.Grant, player, new Vec2(100000, 0)));
             sim.Step(3);
-            Assert.That(sim.World.Find<Purse>().Get(player).Coins, Is.EqualTo(before + 100000));
-            Assert.That(sim.World.Find<Wallet>().Get(player).Coins, Is.EqualTo(before + 100000), "the lab sees it too");
+            Assert.That(sim.World.Find<Purse>().Get(player).Lode, Is.EqualTo(before + 100000));
+            Assert.That(sim.World.Find<Wallet>().Get(player).Lode, Is.EqualTo(before + 100000), "the lab sees it too");
+        }
+
+        [Test]
+        public void AntimatterPlusAddsAndTheSaveKeepsIt()
+        {
+            var sim = Game(out var player);
+            Assert.That(sim.World.Find<Antimatter>().Has(player), Is.False, "none until something gives some: a game that never has any is unchanged");
+            sim.Send(new Command(Treasury.Grant, player, new Vec2(5, 0)));
+            sim.Send(new Command(Treasury.Grant, player, new Vec2(-3, 0)));   // a negative grant does nothing
+            sim.Step(2);
+            sim.Send(new Command(Treasury.Grant, player, new Vec2(2, 0)));
+            sim.Step(2);
+            Assert.That(sim.World.Find<Antimatter>().Get(player).Amount, Is.EqualTo(7));
+            var saved = GameSave.Capture(sim, player, null, 0);
+            Assert.That(saved.Antimatter, Is.EqualTo(7));
+            var again = NewGame.Create(1, AppSimTests.RepoData(), out var p2, saved, 0);
+            again.Step(2);
+            Assert.That(again.World.Find<Antimatter>().Get(p2).Amount, Is.EqualTo(7), "loaded back");
         }
 
         [Test]

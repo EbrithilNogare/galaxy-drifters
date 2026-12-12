@@ -6,7 +6,7 @@ using GD.Data;
 namespace GD.Features.Missions.Sim
 {
     /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other, and the contracts
-    /// Earth Station Control offers (data/contracts.json): collect jobs that pay above the market. Both are handed in at a station's dock from the cargo, a part at a time. Coins go through Core's
+    /// Earth Station Control offers (data/contracts.json): collect jobs that pay above the market. Both are handed in at a station's dock from the cargo, a part at a time. Lode go through Core's
     /// <see cref="Wallet"/> (Trade folds them into the purse; without Trade nothing is paid), XP through the events <see cref="ContractDone"/> and <see cref="MissionDone"/> (data/xp.json).
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is MissionsView.</summary>
     public static class MissionsFeature
@@ -19,9 +19,9 @@ namespace GD.Features.Missions.Sim
         public const string Give = "missions.give";
         /// <summary>Show one order on the HUD: <c>missions.track:m</c>, <c>missions.track:c&lt;index&gt;</c> or <c>missions.track:-</c> (none).</summary>
         public const string Track = "missions.track";
-        /// <summary>A contract was finished: entity = the ship, other = the coins it paid.</summary>
+        /// <summary>A contract was finished: entity = the ship, other = the lode it paid.</summary>
         public const string ContractDone = "contract.done";
-        /// <summary>A main mission was finished: entity = the ship, other = the coins it paid.</summary>
+        /// <summary>A main mission was finished: entity = the ship, other = the lode it paid.</summary>
         public const string MissionDone = "mission.done";
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
         public const string Main = "m";
@@ -46,7 +46,7 @@ namespace GD.Features.Missions.Sim
         /// <summary>What <paramref name="n"/> pieces sell for at the market (Core's <see cref="Market"/>, written by Trade).</summary>
         public static int Worth(DataSet data, in Market market, string resource, int n) => (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier));
 
-        /// <summary>The coins a collect contract of <paramref name="n"/> pieces pays: their market price times <see cref="ContractTuning.Collect"/>.</summary>
+        /// <summary>The lode a collect contract of <paramref name="n"/> pieces pays: their market price times <see cref="ContractTuning.Collect"/>.</summary>
         public static int Pay(DataSet data, ContractTuning t, in Market market, string resource, int n) =>
             (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier) * t.Collect);
 
@@ -98,7 +98,7 @@ namespace GD.Features.Missions.Sim
     }
 
     /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions): bring <see cref="N"/> of a resource to a station's dock,
-    /// paid <see cref="Coins"/> and the XP of data/xp.json "mission". <see cref="Learn"/> is the line it adds to the history page.</summary>
+    /// paid <see cref="Lode"/> and the XP of data/xp.json "mission". <see cref="Learn"/> is the line it adds to the history page.</summary>
     public sealed class MainMission : IEntry, ILinks
     {
         public string Id { get; }
@@ -107,16 +107,16 @@ namespace GD.Features.Missions.Sim
         public string Resource { get; }
         public int N { get; }
         public string Station { get; }
-        public int Coins { get; }
+        public int Lode { get; }
         public string Ask { get; }
         public string Learn { get; }
 
         public MainMission(Fields f)
         {
             Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Resource = f.String("resource"); N = f.Int("n"); Station = f.String("station");
-            Coins = f.Int("coins"); Ask = f.String("ask"); Learn = f.String("learn");
+            Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
             if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
-            if (Coins < 0 || Coins > 10000000) throw f.Bad("coins", $"is {Coins}, must be 0 to 10000000");
+            if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
         }
 
         public IEnumerable<(string Topic, string Id)> Links() { yield return ("resources", Resource); }

@@ -100,6 +100,48 @@ namespace GD.UI
             return rects;
         }
 
+        /// <summary>A cut crystal w × h (Lode's icon): a dark rim, the left half light and the right half dark, a bright ridge down the middle, pointed at the top and the bottom.</summary>
+        public static PixelRects Crystal(Transform parent, int x, int y, int w, int h, Color32 rim, Color32 light, Color32 dark, Color32 ridge)
+        {
+            var rects = Rect("Crystal", parent, x, y, w, h).gameObject.AddComponent<PixelRects>();
+            rects.raycastTarget = false;
+            for (var j = 0; j < h; j++)
+            {
+                var half = CrystalHalf(j, h) * w / 2f;
+                int a = Pixel.Round(w / 2f - half), b = Pixel.Round(w / 2f + half), mid = w / 2;
+                rects.Add(a, j, b - a, 1, rim);
+                if (b - a > 2) rects.Add(a + 1, j, mid - a - 1, 1, light);
+                if (b - a > 2) rects.Add(mid, j, b - mid - 1, 1, dark);
+                if (b - a > 2) rects.Add(mid - 1, j, 1, 1, ridge);
+            }
+            return rects;
+        }
+
+        /// <summary>The half width (0 to 1 of half the box) of the crystal at row <paramref name="j"/> of <paramref name="h"/>: a short pointed top, the widest at a third, a long point below.</summary>
+        static float CrystalHalf(int j, int h)
+        {
+            var t = (j + .5f) / h;
+            return t < .34f ? Mathf.Lerp(.45f, 1f, t / .34f) : Mathf.Lerp(1f, .12f, (t - .34f) / .66f);
+        }
+
+        /// <summary>A ring with a core (Antimatter's icon) in a d × d box: the ring in <paramref name="color"/>, the core bright, both on a dark rim.</summary>
+        public static PixelRects Orbit(Transform parent, int x, int y, int d, Color32 rim, Color32 color, Color32 core)
+        {
+            var rects = Rect("Orbit", parent, x, y, d, d).gameObject.AddComponent<PixelRects>();
+            rects.raycastTarget = false;
+            float c = d / 2f, outer = d / 2f, inner = d / 2f - 1.6f, coreR = Mathf.Max(1f, d / 6f);
+            for (var j = 0; j < d; j++)
+                for (var i = 0; i < d; i++)
+                {
+                    var r = Mathf.Sqrt((i + .5f - c) * (i + .5f - c) + (j + .5f - c) * (j + .5f - c));
+                    if (r > outer) continue;
+                    if (r <= coreR) rects.Add(i, j, 1, 1, core);
+                    else if (r >= inner) rects.Add(i, j, 1, 1, color);
+                    else if (r >= inner - 1f) rects.Add(i, j, 1, 1, rim);
+                }
+            return rects;
+        }
+
         /// <summary>A label in a plate of one colour (hud.js banner): the place name under the map, a button's name. Centred on x; y is its top. Returns the plate.</summary>
         public static Image Banner(Transform parent, string text, float x, int y, Color32 color, int size = 1)
         {

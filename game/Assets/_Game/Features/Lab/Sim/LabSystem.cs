@@ -4,7 +4,7 @@ using GD.Data;
 
 namespace GD.Features.Lab.Sim
 {
-    /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place and coins when something writes them, opens the collectors
+    /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place and lode when something writes them, opens the collectors
     /// the level reaches, carries out the lab's commands, moves the lab one tick forward and writes the cells and parts to Core. Runs after Sol and before Trade (Trade reads what it writes) and Levels.</summary>
     public sealed class LabSystem : ISystem, IHasStores, ISaves
     {

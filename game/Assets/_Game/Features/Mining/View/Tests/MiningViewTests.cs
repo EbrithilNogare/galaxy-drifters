@@ -63,15 +63,48 @@ namespace GD.Features.Mining.View.Tests
         }
 
         [Test]
+        public void ARockTheShipFliesToGetsFourCornersAndAQueuedOneDimmerOnesAndTheyGoWhenTheQueueIsEmpty()
+        {
+            var root = Game();
+            var view = Object.FindAnyObjectByType<MiningView>();
+            var sim = root.Driver.Sim;
+            view.Draw();
+            Assert.AreEqual(0, view.Marks.Shown, "nothing asked for: no corners");
+            sim.Send(new Command(Pickups.Take, 8));
+            sim.Send(new Command(Pickups.Take, 9));
+            root.Driver.Step(1);
+            view.PoseTime = 50f;
+            view.Draw();
+            Assert.AreEqual(2, view.Marks.Shown, "the rock flown to and the one queued");
+            var near = view.Marks.Of(8);
+            var queued = view.Marks.Of(9);
+            Assert.NotNull(near); Assert.NotNull(queued);
+            Assert.AreEqual(8, near.GetComponent<GD.UI.PixelRects>().Rects.Count, "four corners of two bars each");
+            Assert.Greater(near.GetComponent<GD.UI.PixelRects>().Rects[0].c.r, queued.GetComponent<GD.UI.PixelRects>().Rects[0].c.r, "the queued corners are dimmer");
+            view.PoseTime = 50.05f;
+            view.Draw();
+            var closing = near.sizeDelta.x;
+            view.PoseTime = 52f;
+            view.Draw();
+            Assert.Greater(closing, near.sizeDelta.x, "they snap in: bigger at first, then the size of the rock");
+            sim.Send(new Command(Pickups.Cancel, 1));
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.AreEqual(0, view.Marks.Shown, "no longer the target: the corners are gone");
+            view.PoseTime = null;
+        }
+
+        [Test]
         public void TheGameDrawsTheRocksOfTheDataAndThePickupLetsPiecesFlyBeforeItBreaksUp()
         {
             var root = Game();
             var view = Object.FindAnyObjectByType<MiningView>();
             view.Draw();
-            Assert.AreEqual(8, view.Rocks, "data/rocks.json");
             var sim = root.Driver.Sim;
-            sim.World.Pickups.Get(6).Taken = sim.Tick;
-            var rock = root.Bodies.Of(6);
+            Assert.GreaterOrEqual(view.Rocks, 8, "the 8 rocks of data/rocks.json are all near the start");
+            Assert.Less(view.Rocks, sim.World.Find<Rock>().Count, "the ore field has rocks far away: nothing is made for them (data/mining.json near)");
+            sim.World.Pickups.Get(8).Taken = sim.Tick;
+            var rock = root.Bodies.Of(8);
             view.Draw();
             Assert.LessOrEqual(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore") && t.gameObject.activeInHierarchy), 2, "hardly anything has left the veins at the first instant (a piece and its model node)");
             root.Driver.Step(12);   // about a third of the break-up: a few pieces are on their way

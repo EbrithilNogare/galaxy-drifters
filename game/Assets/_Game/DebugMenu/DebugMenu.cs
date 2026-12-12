@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace GD.DebugMenu
 {
-    /// <summary>The Debug section of the Settings screen (the gear in the menu row): the model viewer and buttons that make testing quick (XP, coins, cargo, health, lab gas). A plugin: it adds its
+    /// <summary>The Debug section of the Settings screen (the gear in the menu row): the model viewer and buttons that make testing quick (XP, lode, cargo, health, lab gas). A plugin: it adds its
     /// section to <see cref="SettingsSections"/> when the first scene has loaded and nothing refers to it, so deleting this folder removes it (and the viewer scene from the build list, by ProjectSetup).
     /// In every build until the store release (docs/decisions.md 2026-12-10). Built from the UI kit (GD.UI). It knows no feature: each button sends a Sim command by its name (the Sim side of each is tested in
     /// App/Sim/Tests~/DebugCommandsTests.cs) to the player's ship.</summary>
@@ -16,8 +16,10 @@ namespace GD.DebugMenu
         public const string ViewerScene = "ModelViewer";
         public const string Id = "Debug";
 
-        /// <summary>How many coins "Credits +" gives.</summary>
+        /// <summary>How much Lode "Lode +" gives.</summary>
         public const int Credits = 100000;
+        /// <summary>How much Antimatter "Antimatter +" gives.</summary>
+        public const int Premium = 10;
 
         /// <summary>When the viewer was asked for, so it can say how long the scene took to open.</summary>
         public static float ViewerRequestedAt;
@@ -27,7 +29,8 @@ namespace GD.DebugMenu
         {
             ("Model viewer", () => { ViewerRequestedAt = Time.realtimeSinceStartup; SceneManager.LoadScene(ViewerScene); }),
             ("XP +", () => Send("levels.nearly")),
-            ("Credits +", () => Send("debug.coins", new Vec2(Credits, 0))),
+            ("Lode +", () => Send("debug.lode", new Vec2(Credits, 0))),
+            ("Antimatter +", () => Send("debug.antimatter", new Vec2(Premium, 0))),
             ("Fill cargo", () => Send("debug.cargo")),
             ("Heal", () => Send("debug.heal")),
             ("Lab gas", () => Send("lab.fill:gas")),

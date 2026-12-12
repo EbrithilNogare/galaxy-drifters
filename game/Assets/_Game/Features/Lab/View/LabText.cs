@@ -34,12 +34,12 @@ namespace GD.Features.Lab.View
             return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.GatherPercent) + 5000) / 10000);
         }
 
-        /// <summary>The cost of the next level of a part as words: "120 HELIUM and 15000 COINS".</summary>
+        /// <summary>The cost of the next level of a part as words: "120 HELIUM and 15000 LD".</summary>
         public static string Cost(LabRoom room, int part)
         {
             var p = room.Plan;
             var step = room.Level[part] - 1;   // the step to level n is entry n - 2: the part is at level n - 1
-            return N(p.UpGas[step]) + " " + p.GasName[p.UpgradeGas(part)] + " and " + N(p.UpCoins[step]) + " coins";
+            return N(p.UpGas[step]) + " " + p.GasName[p.UpgradeGas(part)] + " and " + N(p.UpLode[step]) + " LD";
         }
 
         /// <summary>What a recipe costs in gas: "40 HYDROGEN and 10 HELIUM".</summary>

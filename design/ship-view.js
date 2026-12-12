@@ -1,6 +1,6 @@
 /* Sprites on a page: text and picture helpers shared by garage.html and gdd.html. Needs gdd-data.js, ship-sprites.js, ship-interiors.js, world-sprites.js. */
 (function (root) {
-  const S = root.SPRITES, fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ' '), coins = n => n ? fmt(n) + (n === 1 ? ' coin' : ' coins') : 'Free';
+  const S = root.SPRITES, fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ' '), coins = n => n ? fmt(n) + ' LD' : 'Free';
   const store = new Map(), memo = (k, f) => { if (!store.has(k)) store.set(k, f()); return store.get(k); };
   /** Sprite as a canvas, made once per key. */
   const canvas = (key, make) => memo('c' + key, () => { const p = make(), c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(p.data, p.w, p.h), 0, 0); c.info = p; return c; });

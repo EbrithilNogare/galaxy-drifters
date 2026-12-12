@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "trade-fit",
-  "note": "The first hour in one go: the Nano mines two Iron rocks (105 pieces each), flies to Earth Station (the dock is the station's disc), sells the cargo (210 coins; the first sale makes the XP), buys a Repair Bot (300 coins), drops it on the Generator's place (the Generator goes back to the stock), takes the Thruster out (the ship slows from 160 to 100) takes the Shield out (the fight reads it at once: shield 50 to 0) and flies on. Every number is the Sim's. At tick 1030 a levels.grant (the tool of scenarios and the Debug menu) gives 60 XP: the ship reaches level 2 (a level really comes from 55 XP, which the first hour of mining and selling does not reach), and the snapshot level-up shows the HUD and the popup.",
+  "note": "The first hour in one go: the Nano mines two Iron rocks (105 pieces each), flies to Earth Station (the dock is the station's disc), sells the cargo (210 Lode; the first sale makes the XP), buys a Repair Bot (300 Lode), drops it on the Generator's place (the Generator goes back to the stock), takes the Thruster out (the ship slows from 160 to 100) takes the Shield out (the fight reads it at once: shield 50 to 0) and flies on. Every number is the Sim's. At tick 1030 a levels.grant (the tool of scenarios and the Debug menu) gives 60 XP: the ship reaches level 2 (a level really comes from 55 XP, which the first hour of mining and selling does not reach), and the snapshot level-up shows the HUD and the popup.",
   "start": {
     "seed": 1
   },
@@ -13,7 +13,7 @@
     {
       "at": 1,
       "expect": {
-        "path": "entities[id=1].coins",
+        "path": "entities[id=1].lode",
         "value": 500
       }
     },
@@ -36,14 +36,14 @@
       "at": 2,
       "command": {
         "type": "pickup.take",
-        "entity": 6
+        "entity": 8
       }
     },
     {
       "at": 2,
       "command": {
         "type": "pickup.take",
-        "entity": 7
+        "entity": 9
       }
     },
     {
@@ -85,7 +85,7 @@
     {
       "at": 1005,
       "expect": {
-        "path": "entities[id=1].coins",
+        "path": "entities[id=1].lode",
         "value": 710
       }
     },
@@ -113,7 +113,7 @@
     {
       "at": 1010,
       "expect": {
-        "path": "entities[id=1].coins",
+        "path": "entities[id=1].lode",
         "value": 410
       }
     },

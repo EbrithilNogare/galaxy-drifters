@@ -83,7 +83,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void TheStoresAreTheTruthBetweenTicksSoAnotherFeatureMayAddCells()
         {
-            var sim = Game(out var ship, coins: 0);
+            var sim = Game(out var ship, lode: 0);
             var room = RoomOf(sim, ship);
             ref var cells = ref sim.World.Find<Cells>().Get(ship);
             cells.Count = 3;   // what a station selling a cell does
@@ -130,7 +130,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void ASteadyTickAllocatesNothingEvenWithAQueueAndAnUpgradeRunning()
         {
-            var sim = Game(out var ship, rank: 8, coins: 100000);
+            var sim = Game(out var ship, rank: 8, lode: 100000);
             var room = RoomOf(sim, ship);
             Fill(room, "hydrogen", 400); Fill(room, "helium", 250);
             sim.Send(new Command(LabFeature.CraftOf("cell"), ship));
@@ -149,7 +149,7 @@ namespace GD.Features.Lab.Tests
         {
             ulong Run()
             {
-                var sim = Game(out var ship, rank: 8, coins: 100000, zone: "badlands");
+                var sim = Game(out var ship, rank: 8, lode: 100000, zone: "badlands");
                 Fill(RoomOf(sim, ship), "hydrogen", 100); Fill(RoomOf(sim, ship), "helium", 100);
                 foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("cell"), LabFeature.StudyOf("faster1"), LabFeature.UpgradeOf("helium"), LabFeature.AwayOf(3 * 3600) })
                     sim.Send(new Command(c, ship));

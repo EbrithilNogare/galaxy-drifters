@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Lab.Sim
 {
     /// <summary>The lab of one player, as plain data (docs/design/10-lab.md): levels of every part, the gas in the tanks, the cells and parts it made, the queue and what runs. <see cref="Advance"/> (LabRoom.Time.cs) moves all of it
-    /// forward by any number of ticks, the commands (LabRoom.Commands.cs) change it. It knows nothing of the rest of the game: the system hands it the player's level and coins. Everything is whole numbers and ticks, so the same
+    /// forward by any number of ticks, the commands (LabRoom.Commands.cs) change it. It knows nothing of the rest of the game: the system hands it the player's level and lode. Everything is whole numbers and ticks, so the same
     /// ticks give the same lab on every machine, and one call for n ticks gives what n calls for one tick give (a test holds this).</summary>
     public sealed partial class LabRoom
     {

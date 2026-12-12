@@ -167,7 +167,7 @@ namespace GD.Features.Fit.View
                 for (var u = 0; u < mw; u++)
                     for (var v = 0; v < mh; v++) Fill(consoleRoot, tx + 36 * z + u * 7 * z, ty + v * 7 * z - z, 6 * z, 6 * z, Colour(held));
                 ty += (mh * 7 + 4) * z;
-                Kit.Text(consoleRoot, "Power " + (kind.Use * mw * mh).ToString("0.#"), tx, ty, Palette.Coins, z); ty += step;
+                Kit.Text(consoleRoot, "Power " + (kind.Use * mw * mh).ToString("0.#"), tx, ty, Palette.Gold, z); ty += step;
                 Kit.Text(consoleRoot, FitRules.Free(stock, fitting, held, heldMark) + " free of " + stock.Count(held, heldMark), tx, ty, Palette.Dim, z);
             }
             else Wrapped(consoleRoot, "Drag a module onto the ship, or tap it, then tap a place. Tap a fitted one to take it out.", tx, ty, width - 16 * z, Palette.Dim);

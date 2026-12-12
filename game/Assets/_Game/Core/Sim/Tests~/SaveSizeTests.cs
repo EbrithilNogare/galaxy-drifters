@@ -42,7 +42,7 @@ namespace GD.Core.Sim.Tests
             string[] inner = modules.Where(m => m.Slot == "inner").Select(m => m.Id).ToArray(),
                 engines = modules.Where(m => m.Slot == "engine").Select(m => m.Id).ToArray(),
                 outer = modules.Where(m => m.Slot == "outer").Select(m => m.Id).ToArray();
-            var d = new SaveData { System = "andromeda-12", X = 123456.78f, Y = -98765.43f, Coins = 1_000_000_000, Xp = 1_000_000_000, Level = 99, Shield = 2000 };
+            var d = new SaveData { System = "andromeda-12", X = 123456.78f, Y = -98765.43f, Lode = 1_000_000_000, Xp = 1_000_000_000, Level = 99, Shield = 2000 };
             d.Ships.Clear();
             int placed = 0, k = 0;
             foreach (var pair in SaveSamples.Ships())

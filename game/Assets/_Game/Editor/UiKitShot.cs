@@ -59,13 +59,13 @@ namespace GD.EditorTools
             if (!big)
             {
                 Kit.Text(a, "Normal text", 16, 38, Palette.Normal); Kit.Text(a, "Less important", 16, 52, Palette.Dim);
-                Kit.Text(a, "Coins", 120, 38, Palette.Coins); Kit.Text(a, "Good", 120, 52, Palette.Good);
+                Kit.Text(a, "Gold", 120, 38, Palette.Gold); Kit.Text(a, "Good", 120, 52, Palette.Good);
                 Kit.Text(a, "Bad", 176, 52, Palette.Bad); Kit.Text(a, "Chosen", 176, 38, Palette.Chosen);
             }
             else
             {
                 Kit.Text(a, "Normal text", 16, 38, Palette.Normal, 2); Kit.Text(a, "Less important", 16, 56, Palette.Dim, 2);
-                Kit.Text(a, "Coins", 16, 76, Palette.Coins, 2); Kit.Text(a, "Good", 96, 76, Palette.Good, 2);
+                Kit.Text(a, "Gold", 16, 76, Palette.Gold, 2); Kit.Text(a, "Good", 96, 76, Palette.Good, 2);
                 Kit.Text(a, "Bad", 160, 76, Palette.Bad, 2); Kit.Text(a, "Chosen", 210, 76, Palette.Chosen, 2);
             }
 

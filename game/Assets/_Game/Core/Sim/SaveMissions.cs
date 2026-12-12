@@ -6,7 +6,7 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>One contract as the save keeps it: bring <see cref="N"/> of a resource, <see cref="Done"/> handed in, <see cref="Pay"/> coins when finished, <see cref="Line"/> the words Earth sent.</summary>
+    /// <summary>One contract as the save keeps it: bring <see cref="N"/> of a resource, <see cref="Done"/> handed in, <see cref="Pay"/> lode when finished, <see cref="Line"/> the words Earth sent.</summary>
     public readonly struct SavedJob
     {
         public readonly string Resource;

@@ -21,7 +21,7 @@ A single-player top-down space game for phone and desktop browsers: dark industr
 </div>
 
 > [!NOTE]
-> **Early.** The first slice is playable in the web build: fly the Nano around Earth Station, mine Iron, fight Earth pilots, sell, fit a module, level up and run the lab. Everything else is still design.
+> **Early.** The first slice is playable in the web build: fly the Nano around Earth Station, mine Iron, fight the Earth Mining crew, sell, fit a module, level up and run the lab. Everything else is still design.
 
 ## The game
 

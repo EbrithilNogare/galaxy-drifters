@@ -22,7 +22,7 @@ namespace GD.Core.Sim.Tests
         {
             var d = Save.Read(SaveSamples.RichText, Rules);
             Assert.That((d.System, d.X, d.Y, d.Flying), Is.EqualTo(("sol", 12.5f, -3f, "mili")));
-            Assert.That((d.Coins, d.Xp, d.Level, d.Shield), Is.EqualTo((500, 42, 3, 40)));
+            Assert.That((d.Lode, d.Xp, d.Level, d.Shield), Is.EqualTo((500, 42, 3, 40)));
             Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/80", "mili/blue/300" }));
             Assert.That(d.Setups.Select(s => s.Ship), Is.EqualTo(new[] { "micro", "mili", "nano" }), "a class that is not owned keeps its setup");
             var fit = d.Setups.Single(s => s.Ship == "nano").Fitting;
@@ -44,7 +44,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(5));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(6));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 
@@ -69,7 +69,7 @@ namespace GD.Core.Sim.Tests
             const string v1 = "{\"version\":1,\"tick\":90,\"rng\":\"00000000000000ff\",\"nextId\":4,\"entities\":["
                 + "{\"id\":2,\"body\":{\"pos\":[9,9],\"prev\":[1,-2],\"vel\":[15,0]}},{\"id\":1,\"body\":{\"pos\":[1.5,-2],\"prev\":[1,-2],\"vel\":[15,0]}}]}";
             var d = Save.Read(v1, Rules);
-            Assert.That((d.X, d.Y, d.System, d.Coins, d.Level, d.Flying), Is.EqualTo((1.5f, -2f, "sol", 500, 1, "nano")));
+            Assert.That((d.X, d.Y, d.System, d.Lode, d.Level, d.Flying), Is.EqualTo((1.5f, -2f, "sol", 500, 1, "nano")));
             Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/100" }));
             Assert.That(d.Setups, Is.Empty);
             Assert.That(d.Stock, Is.Empty);
@@ -99,7 +99,7 @@ namespace GD.Core.Sim.Tests
                 spoil(d);
                 Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain(says));
             }
-            Refuses(d => d.Coins = -1, "coins -1 is outside");
+            Refuses(d => d.Lode = -1, "lode -1 is outside");
             Refuses(d => d.Level = 0, "level 0 is outside");
             Refuses(d => d.System = "Sol", "system id must be");
             Refuses(d => d.Flying = "micro", "is not a ship owned");
@@ -174,7 +174,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void ASaveWithAByteOrderMarkLoads()
         {
-            Assert.That(Save.Read("﻿" + SaveSamples.RichText, Rules).Coins, Is.EqualTo(500));
+            Assert.That(Save.Read("﻿" + SaveSamples.RichText, Rules).Lode, Is.EqualTo(500));
         }
 
         [Test]

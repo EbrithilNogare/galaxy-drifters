@@ -88,7 +88,7 @@ namespace GD.DebugMenu
                 {
                     group = entries[i].group;
                     y += 6;
-                    Kit.Text(list.Content, group, 0, y, Palette.CoinText, size);
+                    Kit.Text(list.Content, group, 0, y, Palette.GoldText, size);
                     y += 7 * size + 6;
                 }
                 var index = i;

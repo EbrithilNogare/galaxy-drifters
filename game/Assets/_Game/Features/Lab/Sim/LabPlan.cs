@@ -26,7 +26,7 @@ namespace GD.Features.Lab.Sim
         public readonly string[] GasId, GasName, RecipeId, RecipeName, TopicId, TopicName, PlaceId;
         public readonly int[] Opens, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicGather, TopicAfter, TopicFrom, StoreHolds, PlacePercent;
         public readonly int[][] Rate, Tank, Cost;
-        public readonly int[] UpCoins, UpGas, UpMinutes, UpLevel;
+        public readonly int[] UpLode, UpGas, UpMinutes, UpLevel;
 
         public const int FromLab = 0, FromBook = 1, FromDrop = 2;
 
@@ -39,7 +39,7 @@ namespace GD.Features.Lab.Sim
             var research = data.Get(Research.Topic());
             var problems = new List<string>();
             Queue = tuning.Queue; MaxLevel = tuning.MaxLevel; PartsMax = tuning.PartsMax; OfflineHours = tuning.OfflineHours;
-            UpCoins = tuning.Upgrade.Coins; UpGas = tuning.Upgrade.Gas; UpMinutes = tuning.Upgrade.Minutes; UpLevel = tuning.Upgrade.Level;
+            UpLode = tuning.Upgrade.Lode; UpGas = tuning.Upgrade.Gas; UpMinutes = tuning.Upgrade.Minutes; UpLevel = tuning.Upgrade.Level;
 
             Gases = gases.Count;
             GasId = new string[Gases]; GasName = new string[Gases]; Opens = new int[Gases]; Rate = new int[Gases][]; Tank = new int[Gases][];

@@ -26,6 +26,9 @@
   /* ---------- hexagons: pointed left and right, flat on top, any length ---------- */
   const tip = (j, h) => Math.floor(Math.max(0, h / 2 - .5 - Math.min(j, h - 1 - j)) / 2);
   const hex = (x, X, Y, w, h, c) => { x.fillStyle = c; for (let j = 0; j < h; j++) x.fillRect(X + tip(j, h), Y + j, w - 2 * tip(j, h), 1); };
+  /** A cut crystal w × h (Lode's icon, game/Assets/_Game/UI/Kit.cs Crystal): dark rim, left half light, right half dark, a pale ridge, pointed at the top and the bottom. */
+  const crystal = (x, X, Y, w, h) => { for (let j = 0; j < h; j++) { const t = (j + .5) / h, half = (t < .34 ? .45 + .55 * t / .34 : 1 - .88 * (t - .34) / .66) * w / 2, a = Math.round(w / 2 - half), b = Math.round(w / 2 + half), m = w >> 1;
+    x.fillStyle = '#4e2380'; x.fillRect(X + a, Y + j, b - a, 1); if (b - a > 2) { x.fillStyle = '#c070ff'; x.fillRect(X + a + 1, Y + j, m - a - 1, 1); x.fillStyle = '#8a3fd0'; x.fillRect(X + m, Y + j, b - m - 1, 1); x.fillStyle = '#e3c2ff'; x.fillRect(X + m - 1, Y + j, 1, 1); } } };
   /** Hexagon with a black outline and a metal frame, light from the top. For anything that is not a hexagon use card. */
   function frame(x, X, Y, w, h, { edge = '#8793a8', dark = '#465066', fill = '#0e1424e8' } = {}) {
     for (let j = 0; j < h; j++) { const t = tip(j, h), L = X + t, W = w - 2 * t, end = j === 0 || j === h - 1, rim = j === 1 || j === h - 2, c = j < h / 2 ? edge : dark;
@@ -51,12 +54,12 @@
     const ty = Y + Math.round((h - 7 * size) / 2); if (label) text(x, label, X + 5 + h / 3, ty, '#fff', { size, rim: true }); if (value) text(x, value, label ? X + w - 4 - h / 3 : X + w / 2, ty, '#fff', { size, align: label ? 1 : .5, rim: true });
   }
 
-  /* ---------- the parts on screen. s = { level, xp:[v,max], hp, shield, cargo, coins } ---------- */
+  /* ---------- the parts on screen. s = { level, xp:[v,max], hp, shield, cargo, lode (or the old name coins) } ---------- */
   function status(x, X, Y, s, big) {
     const z = big ? 2 : 1, h = big ? 26 : 16, H = 4 * h, W = Math.round(H * 1.14), bw = big ? 250 : 150;
     [['hp', 'HP'], ['shield', 'Shield'], ['cargo', 'Cargo'], ['xp', 'XP']].forEach(([id, label], i) => { const c = (i + .5) * h; bar(x, X + W - tip(c, H) - Math.round(h / 3), Y + i * h, bw, h, id, s[id][0], s[id][1], { label, size: z }); });
     frame(x, X, Y, W, H, { edge: '#cfa6ff', dark: '#6b3fa8', fill: '#171028f4' }); text(x, 'Level', X + W / 2, Y + H * .2, '#cfa6ff', { size: z, align: .5 }); text(x, s.level, X + W / 2, Y + H * .42, '#fff', { size: z * 2, align: .5 });
-    const c = String(s.coins).replace(/\B(?=(\d{3})+$)/g, ' '), cw = width(c, z) + h * 1.9 | 0, cx = X + H / 4 | 0, cy = Y + H + 1; frame(x, cx, cy, cw, h); hex(x, cx + h / 2 - 2 | 0, cy + h / 4 | 0, h * .6 | 0, h / 2 | 0, '#8a5a14'); hex(x, (cx + h / 2 - 2 | 0) + 1, (cy + h / 4 | 0) + 1, (h * .6 | 0) - 2, (h / 2 | 0) - 2, '#ffc23d'); text(x, c, cx + cw - h / 2 - 1, cy + (h - 7 * z) / 2, '#ffe09a', { size: z, align: 1 });
+    const c = String(s.lode ?? s.coins).replace(/\B(?=(\d{3})+$)/g, ' '), cw = width(c, z) + h * 1.9 | 0, cx = X + H / 4 | 0, cy = Y + H + 1; frame(x, cx, cy, cw, h); crystal(x, cx + h / 2 - (h * .25 | 0) | 0, cy + (h - (h * .7 | 0)) / 2 | 0, h * .5 | 0, h * .7 | 0); text(x, c, cx + cw - h / 2 - 1, cy + (h - 7 * z) / 2, '#e3c2ff', { size: z, align: 1 });
   }
   const banner = (x, X, Y, s, c, big) => { const z = big ? 2 : 1, h = big ? 26 : 16, w = width(s, z) + h * 1.5 | 0; frame(x, X - w / 2 | 0, Y, w, h, { edge: c, dark: c }); text(x, s, X, Y + (h - 7 * z) / 2, c, { size: z, align: .5 }); };
   /** Menu pictures in one colour, 24 × 24: [lines, inside], one base-36 number per row, lowest bit = left pixel.

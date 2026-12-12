@@ -82,7 +82,7 @@ namespace GD.Features.Achievements.View
             var a = list[popup];
             int z = root.Big ? 2 : 1, h = 38 * z + 6, nameSize = z * 2, w = Mathf.Max((root.Big ? 190 : 150) * z, PixelFont.Width(PixelFont.Normalize(a.Name), nameSize) + 24 * z), x = (root.Width - w) / 2, y = root.Big ? 130 : 100;
             var card = Kit.Card(root.Art, x, y, w, h, 6, new FrameStyle("#ffc23d", "#8a5a14", "#201808f4"));
-            Kit.Text(card.transform, "Achievement", w / 2f, 6 * z, Palette.Coins, z, .5f);
+            Kit.Text(card.transform, "Achievement", w / 2f, 6 * z, Palette.Gold, z, .5f);
             Kit.Text(card.transform, a.Name, w / 2f, 6 * z + 12 * z, Palette.White, nameSize, .5f);
         }
     }

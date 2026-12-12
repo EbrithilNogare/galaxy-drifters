@@ -5,7 +5,8 @@ using GD.Data;
 
 namespace GD.Features.Mining.Sim
 {
-    /// <summary>Makes the system's rocks in the first tick (so nothing made before it is renumbered), and empties a rock into the cargo when the ship reaches it
+    /// <summary>Makes the system's rocks in the first tick (so nothing made before it is renumbered): the fixed ones of data/rocks.json, then the ore field scattered over the whole system
+    /// (<see cref="OreField"/>, kept full by <see cref="Scatter"/>), and empties a rock into the cargo when the ship reaches it
     /// (<see cref="Pickups.Reached"/>). What does not fit stays in the rock; a full hold takes nothing.</summary>
     public sealed class MiningSystem : ISystem, IHasStores, ISaves
     {
@@ -14,8 +15,10 @@ namespace GD.Features.Mining.Sim
         readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
         readonly string[] oreIds;
         readonly int[] cargoPlaces;   // where each ore sits in the save's cargo list
+        readonly OreField field;
         Store<Rock> rocks;
         Store<Hold> holds;
+        Scatter scatter;
 
         public MiningSystem(DataSet data, string system, bool scenery = true)
         {
@@ -33,6 +36,13 @@ namespace GD.Features.Mining.Sim
                 if (looks[s.Ore] == null) throw new DataException(new[] { $"rocks.json: {s.Id} holds \"{s.Ore}\", which has no \"look\" (a rock model) in resources.json, so the rock would be invisible" });
                 spots.Add(s);
             }
+            foreach (var o in data.Get(OreField.Topic()))
+            {
+                if (!scenery || o.System != system) continue;
+                foreach (var ore in o.Ores)
+                    if (Array.IndexOf(oreIds, ore) < 0 || looks[ore] == null) throw new DataException(new[] { $"orefield.json: {o.Id} scatters \"{ore}\", which is not a mineral with a rock model (\"look\") in resources.json" });
+                field = o;
+            }
         }
 
         public void AddStores(World world)
@@ -40,12 +50,13 @@ namespace GD.Features.Mining.Sim
             if (rocks != null) throw new InvalidOperationException("this MiningSystem already belongs to a Simulation: make one per Simulation (Mining.Systems)");
             rocks = world.AddStore<Rock>(Rock.Hash, Rock.State);
             holds = world.AddStore<Hold>(Hold.Hash, Hold.State);
+            if (field != null) scatter = new Scatter(field, tuning, rocks);
         }
 
         public void Tick(Simulation sim)
         {
             var world = sim.World;
-            if (sim.Tick == 1) Populate(world);
+            if (sim.Tick == 1) { Populate(world); scatter?.Populate(sim); }
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Ships.Has(id)) continue;
@@ -58,6 +69,7 @@ namespace GD.Features.Mining.Sim
                     var hold = holds.Get(c.Entity);
                     if (hold.Capacity > hold.Items.Total) hold.Items.Add(spots[0].Ore, hold.Capacity - hold.Items.Total);
                 }
+            scatter?.Tick(sim);
             foreach (var e in sim.Events.Items)
             {
                 if (e.Type == ShipEvents.Lost && holds.Has(e.Entity)) holds.Get(e.Entity).Items.Clear();

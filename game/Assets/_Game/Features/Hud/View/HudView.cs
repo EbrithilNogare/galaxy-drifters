@@ -45,6 +45,7 @@ namespace GD.Features.Hud.View
             self.view = view;
             self.tuning = HudTuning.Of(view.Data);
             view.Hud.TapMin = self.tuning.PhoneTapMin;
+            view.Hud.Stat(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? (s.Get(id).Amount, 0f) : ((float, float)?)null; });   // Core's premium currency: no feature owns it
             if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
             self.root = UiRoot.Create("Hud", 10, self.transform);
             self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin);

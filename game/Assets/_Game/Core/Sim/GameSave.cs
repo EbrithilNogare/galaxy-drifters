@@ -42,7 +42,7 @@ namespace GD.Core.Sim
         /// (docs/design/12-save.md → Loading): what is over the limit is lost, never the save.</summary>
         public static void FitToLimits(SaveData d)
         {
-            d.Coins = Clamp(d.Coins, 0, Save.MaxSingle); d.Xp = Clamp(d.Xp, 0, Save.MaxSingle); d.Shield = Clamp(d.Shield, 0, Save.MaxSingle);
+            d.Lode = Clamp(d.Lode, 0, Save.MaxSingle); d.Antimatter = Clamp(d.Antimatter, 0, Save.MaxSingle); d.Xp = Clamp(d.Xp, 0, Save.MaxSingle); d.Shield = Clamp(d.Shield, 0, Save.MaxSingle);
             d.Level = Clamp(d.Level, 1, Save.MaxLevel);
             foreach (var s in d.Ships) s.Hp = Clamp(s.Hp, 0, Save.MaxSingle);
             for (int i = 0; i < d.Stock.Count; i++) { var s = d.Stock[i]; d.Stock[i] = new Stocked(s.Module, s.Mark, Clamp(s.Count, 1, Save.MaxCount)); }
@@ -107,7 +107,7 @@ namespace GD.Core.Sim
         /// <summary>A copy that shares nothing that can change with the original.</summary>
         public static SaveData Copy(SaveData d)
         {
-            var c = new SaveData { System = d.System, X = d.X, Y = d.Y, Flying = d.Flying, Coins = d.Coins, Xp = d.Xp, Level = d.Level, Shield = d.Shield,
+            var c = new SaveData { System = d.System, X = d.X, Y = d.Y, Flying = d.Flying, Lode = d.Lode, Antimatter = d.Antimatter, Xp = d.Xp, Level = d.Level, Shield = d.Shield,
                 Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()) };
             foreach (var s in d.Ships) c.Ships.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
             foreach (var s in d.Setups) c.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });

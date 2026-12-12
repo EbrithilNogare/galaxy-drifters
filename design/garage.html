@@ -144,13 +144,13 @@ function drawStore(){
   ${arm&&S.sizeOf(arm,mark)[0]!==S.sizeOf(arm,mark)[1]?btn('rot',rot?'Placing sideways':'Placing upright'):''}
   ${D.categories.map(c=>`<h3 style="--k:${c.color}">${c.name}</h3>`+D.modules.filter(d=>d.cat===c.id).map(d=>{const k=d.id+':'+mark,n=st.stock[k]||0,need=Object.entries(S.needsOf(d.id,mark)).map(([r,c])=>c+' '+S.RES[r].name).join(', ');
     return`<div class="mod">${btn('arm|'+d.id,`${sz(d)}<div><b>${d.name}</b><span>${d.note}</span><span>${need?'Also costs '+need+'. ':''}${n?`<em>${n} owned</em>`:'None owned'}</span></div>`,'pick',`aria-pressed="${arm===d.id}"`)}${btn('get|'+d.id,`Buy<br>${fmt(S.modulePrice(d.id,mark))}`,'',dis+` aria-label="Buy ${d.name} M${mark}"`)}${btn('sell|'+d.id,'Sell','',(n&&st.docked?'':'disabled')+` aria-label="Sell ${d.name} M${mark}"`)}</div>`;}).join('')).join('')}
-  <div class="test"><p class="mute">Only for testing</p><div class="row">${btn('rich','+10 000 000 coins')}${btn('rare','Fill cargo with rare resources')}${btn('reset','Start over')}</div></div>`;
+  <div class="test"><p class="mute">Only for testing</p><div class="row">${btn('rich','+10 000 000 LD')}${btn('rare','Fill cargo with rare resources')}${btn('reset','Start over')}</div></div>`;
 }
 function bars(){if(st.active!==view||!$('bS'))return;const t=S.stats(view,S.setupOf(st,view));
   $('bS').style.width=(t.shield?st.shield/t.shield*100:0)+'%';$('bH').style.width=st.hull/t.hull*100+'%';$('tS').textContent=`${fmt(st.shield)} / ${fmt(t.shield)}`;$('bE').style.width=st.energy/t.energy*100+'%';$('tE').textContent=`${fmt(st.energy)} / ${fmt(t.energy)}`;$('tH').textContent=`${fmt(st.hull)} / ${fmt(t.hull)}`;}
 function top(){$('where').textContent=st.docked?'At a station':st.combat>0?`In combat, ${Math.ceil(st.combat)} s`:'In open space';}
 function draw(){
-  const f=document.activeElement?.dataset?.do;top();$('coins').textContent=fmt(st.coins)+' coins';
+  const f=document.activeElement?.dataset?.do;top();$('coins').textContent=fmt(st.coins)+' LD';
   drawStrip();drawMain();drawStore();$('msg').textContent=note[0];$('msg').className='msg '+note[1];
   if(f)document.querySelector(`[data-do="${f}"]`)?.focus({preventScroll:true});
 }
@@ -172,7 +172,7 @@ const ACT={
   // The tapped cell only has to be covered by the module, and the other direction is tried too.
   cell:(f,x,y)=>{if(!arm)return'Pick a module on the list first.';const[w,h]=S.sizeOf(arm,mark);let no;
     for(const r of w===h?[false]:[rot,!rot]){const[a,b]=r?[h,w]:[w,h];for(let j=0;j<b;j++)for(let i=0;i<a;i++){no=S.place(st,view,{id:arm,m:mark},{kind:'inner',f:+f,x:x-i,y:y-j,rot:r});if(!no)return null;}}return no;},
-  sellc:()=>{const c=st.coins,no=S.sellCargo(st);if(no)return no;say(`Cargo sold for ${fmt(st.coins-c)} coins.`,'ok');},
+  sellc:()=>{const c=st.coins,no=S.sellCargo(st);if(no)return no;say(`Cargo sold for ${fmt(st.coins-c)} LD.`,'ok');},
   mine:()=>{const r=['iron','copper','titanium','boards'][Math.random()*4|0],no=S.collect(st,r,D.shipRules.loot.asteroid);if(no)return no;say(`${S.RES[r].name} collected. Cargo is lost if your ship is destroyed.`);},
   rare:()=>{const ids=['cryonite','aurelite','titanium','nexium','pyrax','voidglass','copper'],max=st.active?S.stats(st.active,S.setupOf(st,st.active)).cargo:0;st.cargo=Object.fromEntries(ids.map(r=>[r,Math.min(400,Math.floor(max/ids.length))]).filter(x=>x[1]));st.parts={boards:40,relic:10,core:20,lens:40};say('Your cargo now holds rare ores, and you have salvage, for M3 and M4 modules.','ok');},
   leave:()=>{st.docked=false;say('In open space you can still swap modules, but not ships.');},

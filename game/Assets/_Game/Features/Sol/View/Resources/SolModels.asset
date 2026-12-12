@@ -20,6 +20,8 @@ MonoBehaviour:
     model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}
   - id: planet_terran
     model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
+  - id: midt
+    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
   - id: micro
     model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
   - id: mili

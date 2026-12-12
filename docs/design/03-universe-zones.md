@@ -48,8 +48,9 @@ Zones are areas inside systems, and whole systems can be mostly one zone. They s
 
 ## Pilots
 NPC pilots live like players (`pilots` in the data). They mine, sell at stations, fight enemies and take contracts you never see; they never take yours.
-They never attack you or each other, and you cannot attack them. Their ship fits their level and zone. More pilots in safe zones, few in danger; no names.
-In Sol 3 Earth pilots (a Micro, Mili and Max Fighter: the Nano is the player's, so the player knows which ship is theirs, `pilots` in `data/systems.json`) fly between random points round Earth Station and rest a few seconds at each (`data/pilotflight.json`; neutral for now: no fighting, no docking).
+They never attack you or each other, and **you cannot attack your own race**: human ships (Earth pilots) are friendly traffic, a click on one is a move (`04-combat-death.md` → Own race). Their ship fits their level and zone. More pilots in safe zones, few in danger; no names.
+In Sol 5 pilots (`pilots` in `data/systems.json`) fly between random points round Earth Station and rest a few seconds at each (`data/pilotflight.json`; no docking): 3 are Earth traffic (a Micro, Mili and Max Fighter: the Nano is the player's, so the player knows which ship is theirs), friendly, never attackable;
+2 are the **Mining crew**, Earth Mining Operation employees in Mid Transporters (`data/foes.json`): human but not friendly, passive until you shoot one, then it fights back until it or you die or you stay away for 10 s.
 They die and respawn like you and drop nothing. Only stations buy and sell, at fixed prices.
 Their chat: a few lines, mostly calls for help with bosses. Pilots exist only in the Milky Way; nobody else can cross a black hole.
 

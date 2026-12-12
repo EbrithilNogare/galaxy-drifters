@@ -20,7 +20,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - You start at Earth Station, in orbit above Earth, in the real Solar System. Earth is background only: grey, with cities on the ocean.
 - The Milky Way and the Solar System are real. Everything else is invented, follows real physics, and has our own names.
 - **One Earth**, no human factions; missions come from Earth. The **Wakeful** stay: raiders who left Earth's companies. They are the enemies in the Milky Way.
-- Earth pilots fly in the Milky Way only. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
+- Earth pilots fly in the Milky Way only. Own race: you cannot attack Earth's ships. The one exception is Earth's **Mining Operation** crew (Mid Transporters round the station): not friendly, passive, they fight back if you shoot first. Missions come from Earth Station Control by relay; the further you are, the later and quieter it gets. Contracts come from Earth in the Milky Way and from alien stations elsewhere.
 - The intro: a 30–60 s film on the first start, skippable, before the first flight. It is made of scenes built from the game's own 3D models, with text lines on top. Earth's Mining Office (part of Earth Station Control) welcomes you with a short HR training that shows mining and fighting.
 
 ## Species
@@ -33,7 +33,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile | — |
 
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside. Low poly models like the rest (`06-art-style.md`).
-- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home system sells them, for coins and its drop (`02-resources.md`).
+- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each species' home system sells them, for Lode and its drop (`02-resources.md`).
 - Every species builds its own stations, shaped like its ships. You can dock at all of them: sell, buy, save, respawn. Every station has a safe zone where nobody attacks.
 - No friendly alien pilots: in alien galaxies there are only enemies. You overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears. It comes out around burned-out stars.

@@ -53,8 +53,8 @@ namespace GD.Core.View
     /// with it, and the HUD does not know any feature. The View reads <c>Driver.Sim</c> afresh every frame, so a reader gets the Sim each time.</summary>
     public sealed class HudSlots
     {
-        /// <summary>The numbers of the status block: the bars and the level and coins.</summary>
-        public const string Hp = "hp", Shield = "shield", Cargo = "cargo", Xp = "xp", Level = "level", Coins = "coins";
+        /// <summary>The numbers of the status block: the bars and the level and lode.</summary>
+        public const string Hp = "hp", Shield = "shield", Cargo = "cargo", Xp = "xp", Level = "level", Lode = "lode", Antimatter = "antimatter";
 
         readonly Dictionary<string, StatReader> stats = new Dictionary<string, StatReader>();
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();

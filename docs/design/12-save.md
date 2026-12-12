@@ -3,10 +3,10 @@
 **What for:** carry the player from one session (and one device) to the next. Only what the player owns and has done is saved, never the world:
 rocks, wrecks and enemies are made fresh from the seed when a system loads. So a save stays a few KB and loads at once.
 
-## What is in it (version 5)
+## What is in it (version 6)
 - `v`: the format version (upgrade steps bring an old save to today: `docs/architecture.md` → Save).
 - Where (`at`): system id, position (x, y) and the class of the ship flown (`fly`, one of the owned ships).
-- The pilot: coins, XP, level and the shield of the ship flown. HP is saved in one place only: in `ships`, for the ship flown like for every other.
+- The pilot: Lode, Antimatter, XP, level and the shield of the ship flown. HP is saved in one place only: in `ships`, for the ship flown like for every other.
 - **Owned ships** (`ships`): one per class (never two), each with its paint and its HP.
 - **Setups** (`setups`): one per ship class, kept even while the class is not owned (`01-ship.md` → Garage and shared modules). A setup is a **fitting**: every placed module with kind, mark, cell, turned or not.
 - **Module stock** (`stock`): the copies owned of each kind and mark, placed or not. One copy may sit in the setups of many ships, so the reader only checks that
@@ -31,22 +31,23 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
   (606 in the worst case below includes the engines and the lasers). Base 36 is lower case; the reader checks that the cell exists on that ship and fits the module's slot.
   **The cell is the anchor only:** a Shield, Generator or Cargo from M2 up takes more than one cell (`marks[].size`). The save does not check footprints or overlaps: that is the fitting feature's job.
 - **Stock** is `A1n A2n …` (kind, mark, count: `A11 B34`), **cargo** a comma list in `resources[]` order, the zeros at the end left out. A stock or cargo count is at most 10 000 000
-  (so a sum over the lists fits an int); coins, XP, HP and shield at most 1 000 000 000. Ids are 1 to 32 characters of a-z, 0-9, `_` and `-`.
-- Everything else is plain JSON fields with short names (`Core/Sim/Save.cs`): `at` {sys, x, y, fly}, `pilot` {coins, xp, level, shield}, `ships` [{id, paint, hp}], `setups` [{id, fit}], `stock`, `cargo`, `lab`.
+  (so a sum over the lists fits an int); Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1 to 32 characters of a-z, 0-9, `_` and `-`.
+- Everything else is plain JSON fields with short names (`Core/Sim/Save.cs`): `at` {sys, x, y, fly}, `pilot` {lode, am (Antimatter), xp, level, shield}, `ships` [{id, paint, hp}], `setups` [{id, fit}], `stock`, `cargo`, `lab`.
 - **The lab** is plain short strings too: `lv` and `mv` the levels of the collectors and of the machines, one digit each, in the order of `data/labgases.json` and of crafter, desk, rack, store (empty: a new lab); `gas` a comma list like the cargo;
   `cells`, `parts`, `qt` (ticks left of the first job) and numbers; `q`, `done`, `books`, `drops` words separated by one space (at most 16 jobs, 64 topics, no word twice except in the queue); `up` is `part level ticks`, `rs` is `topic ticks`
   (empty: nothing runs); `z` a zone id; `t` the unix seconds as text (it passes 2^31 in 2038). `A new lab` is every text empty and `t` "0": no time away.
 - **Writing never produces a save the reader refuses:** `Save.Write(data, rules)` reads its own text back before it returns. The reader throws `FormatException` and nothing else.
+- **Upgrade 5 → 6:** `pilot.coins` is called `pilot.lode` (the currency was renamed, same number) and `pilot.am` (Antimatter, 0) joins. Old saves in `tests/saves/` (one of every version) prove it.
 - **Upgrade 3 → 4:** a version 3 save gets no missions done, no contracts, the main mission tracked. Nothing else changes.
 - **Upgrade 2 → 3:** a version 2 save gets a new lab (every lab text empty). Nothing else changes.
-- **Upgrade 1 → 2:** version 1 saved the Sim's world (only tests ever wrote it); it becomes a new pilot (500 coins, a Nano, no modules) at the position of entity 1, the rest dropped.
+- **Upgrade 1 → 2:** version 1 saved the Sim's world (only tests ever wrote it); it becomes a new pilot (500 Lode, a Nano, no modules) at the position of entity 1, the rest dropped.
   No version 2 save existed before this shape was fixed (task `save-format`), so it was changed once, before any release.
 
 ## Loading
 A game starts from a save before its first tick, and what does not fit today's data or rules is made to fit, never refused: the level is worked out from the XP (the saved level is only a copy), XP stops one point short of level 1001;
 a saved HP of 0 is a whole hull, HP above the hull is the hull, a shield above what is fitted comes down to it; a module that no longer fits as placed (unknown module or mark, wrong slot, over another module, no free copy) is dropped from its setup;
 a point outside the system (more than 100 000 cells from its centre each way) or a system the game does not lay out starts at the system's start point; the lab runs the time since `t` (above).
-Writing brings every count back inside the limits above (coins at most 1 000 000 000 and so on): a save at a limit that earns more loses what is over, never the save.
+Writing brings every count back inside the limits above (Lode at most 1 000 000 000 and so on): a save at a limit that earns more loses what is over, never the save.
 
 ## Size (measured by script from `design/gdd-data.js`, 2026-12-10)
 | Variant | Typical (3 ships) | Worst (all 11 ships packed with 1×1 modules, 606 placed) |

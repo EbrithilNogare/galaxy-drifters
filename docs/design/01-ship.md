@@ -19,7 +19,7 @@ Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, an
 
 **View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
 
-**A new game** (`data/start.json`): the Nano with a Shield, a Generator and a Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 coins (so it holds 700 and flies at 160). Dropping a module on a fitted one swaps them; the rules are in C# (`Features/Fit/Sim/FitRules`), ported from `design/ship-rules.js`.
+**A new game** (`data/start.json`): the Nano with a Shield, a Generator and a Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 Lode (so it holds 700 and flies at 160). Dropping a module on a fitted one swaps them; the rules are in C# (`Features/Fit/Sim/FitRules`), ported from `design/ship-rules.js`.
 
 Nothing is mandatory. No bridge, no corridors, no walking inside. An empty ship flies; a ship full of shields works.
 
@@ -28,7 +28,7 @@ M1–M4. **Shield, Generator and Cargo grow:** 1×1, 1×2, 2×2, 2×2. Everythin
 Bigger levels give more per cell. Power use of growing modules follows their cells. The 1-wide Nano can use growing modules only up to M2.
 
 ## Costs
-M1 and M2 cost coins. M3 and M4 also cost ore from the cargo on board and/or a few pieces of salvage (`modules[].needs`), plus 2 (M3) or 5 (M4) module parts from the lab (`marks[].parts`, `02-resources.md`). Selling gives back half the coins, no resources.
+M1 and M2 cost Lode. M3 and M4 also cost ore from the cargo on board and/or a few pieces of salvage (`modules[].needs`), plus 2 (M3) or 5 (M4) module parts from the lab (`marks[].parts`, `02-resources.md`). Selling gives back half the Lode, no resources.
 
 ## Power
 - Built-in power = 2 + 1 per engine and laser slot, plus a small built-in battery. A Generator adds power and its own battery.

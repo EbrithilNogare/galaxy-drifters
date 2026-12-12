@@ -42,7 +42,7 @@ namespace GD.Features.Lab.View
             Txt(card.transform, plan.RecipeName[r], 8, 4, Palette.White);
             if (locked) Txt(card.transform, "Needs level " + plan.RecipeLevel[r], rw - 8, 4, Palette.Bad, 1f);
             else Txt(card.transform, LabText.Time(room.CraftTicks(r)), rw - 8, 4, Palette.Dim, 1f);
-            Txt(card.transform, LabText.Cost(plan, r), 8, 4 + Line, Palette.CoinText);
+            Txt(card.transform, LabText.Cost(plan, r), 8, 4 + Line, Palette.LodeText);
             int cy = 8 + 2 * Line, amountW = big ? 40 : 26, x = 8;
             Kit.Button(card.transform, x, cy, btn, btn, "-", () => { amounts[r] = Mathf.Max(1, amounts[r] - 1); Again(); }, z);
             x += btn + 4;

@@ -22,8 +22,12 @@ namespace GD.Features.Combat.Sim
         public float CombatSeconds { get; }
         /// <summary>Share of full HP repaired per second, outside combat.</summary>
         public float HullRepair { get; }
-        /// <summary>Seconds between two shots of a ship's guns (a shot does dps × this).</summary>
-        public float ShotEvery { get; }
+        /// <summary>A laser is a beam: it burns for <see cref="BeamOn"/> seconds, rests <see cref="BeamOff"/> seconds and burns again while the ship fires. Damage per second while it burns is dps × (on + off) / on,
+        /// so over a whole cycle a ship still deals its dps (the numbers of data/modules.json and tools/balance.js hold).</summary>
+        public float BeamOn { get; }
+        public float BeamOff { get; }
+        /// <summary>An angry enemy that has had you beyond <see cref="EnemyForgets"/> this many seconds in a row calms down (it also calms when it dies or you do).</summary>
+        public float ForgetSeconds { get; }
         public string Shield { get; }
         public string[] Lasers { get; }
 
@@ -31,7 +35,7 @@ namespace GD.Features.Combat.Sim
         {
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
-            ShotEvery = Min(f, "shotEvery", 0.05f, 10); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
             if (EnemyForgets < LaserRange) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than laserRange {LaserRange}: an enemy would forget you inside its own range");
         }
 
@@ -56,11 +60,14 @@ namespace GD.Features.Combat.Sim
         }
     }
 
-    /// <summary>How an NPC ship class fights, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull.
-    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces.</summary>
+    /// <summary>An NPC ship class you may attack, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull. A ship class that is not here cannot be fought at all: the
+    /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Every entry is passive: it never starts a fight, it fights back once hit.
+    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces. <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
         public string Id { get; }
+        public string Name { get; }
+        public string Color { get; }
         public float Shield { get; }
         public float Dps { get; }
         public string Loot { get; }
@@ -69,7 +76,9 @@ namespace GD.Features.Combat.Sim
 
         public Foe(Fields f)
         {
-            Id = f.String("id"); Shield = f.Float("shield"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax");
+            Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
+            if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
+            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
             if (LootMin < 0 || LootMax < LootMin || LootMax > 1000) throw f.Bad("lootMax", $"is {LootMax} (lootMin {LootMin}): need 0 <= lootMin <= lootMax <= 1000");

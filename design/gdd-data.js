@@ -62,7 +62,7 @@ window.GDD = {
       { id: "mining",     deps: ["flight"],            milestone: "M2", desc: "Ore rocks: click, fly there, pick up into the cargo (the pickup itself is Core: wrecks use it too)" },
       { id: "cargo",      deps: [],                    milestone: "M2", desc: "Inventory & holds" },
       { id: "fit",        deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules: place, swap, move, take out; the ship's numbers follow (first slice: the Nano)" },
-      { id: "trade",      deps: [],                    milestone: "M4", desc: "Over a station: sell the cargo for coins, buy the shop's modules (first slice: Earth Station, tier 1)" },
+      { id: "trade",      deps: [],                    milestone: "M4", desc: "Over a station: sell the cargo for Lode, buy the shop's modules (first slice: Earth Station, tier 1)" },
       { id: "stations",   deps: ["cargo"],             milestone: "M4", desc: "Docking, market, shipyard" },
       { id: "fleet",      deps: ["stations"],          milestone: "M4", desc: "Own several ships, switch at stations, paints" },
       { id: "levels",     deps: [],                    milestone: "M4", desc: "XP from what the player does (data/xp.json), levels, the level-up popup; later they unlock ships and modules" },
@@ -96,7 +96,7 @@ window.GDD = {
       keys:  "W A S D: secondary, direct thrust (desktop only).",
     },
     hud: [
-      { id: "status",  pos: "top-left",     name: "Level, HP, shield, cargo, XP, coins" },
+      { id: "status",  pos: "top-left",     name: "Level, HP, shield, cargo, XP, Lode" },
       { id: "zone",    pos: "below the map", name: "Place name. Its border, and the map's, has the zone colour" },
       { id: "radar",   pos: "top-right",    name: "Map: ships, and the station as a grey circle. The map's side toward the station is light blue. Click = galaxy map" },
       { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules) · Garage (choose or buy a ship)" },
@@ -117,7 +117,7 @@ window.GDD = {
       { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
         "Left: the lab room as the game's own 3D model seen from above at an angle, large, with a small plate on each machine: a tank's gas, level and how full it is (or the time left on its upgrade), the crafter's job and queue, the research desk's topic and time left, the cell store's cells out of what it holds, the rack's parts and queue slots.",
         "Click a machine, or a tab (Collect, Craft, Research), to open its part on the right; the chosen machine gets an orange outline.",
-        "Collect: the four collectors with level, rate per hour (times the place and the research) and tank; a collector that opens at a higher player level says which. The chosen one shows its next level, the cost (its own gas and coins), the level it needs, the time, and Upgrade.",
+        "Collect: the four collectors with level, rate per hour (times the place and the research) and tank; a collector that opens at a higher player level says which. The chosen one shows its next level, the cost (its own gas and Lode), the level it needs, the time, and Upgrade.",
         "Craft: recipes with gas costs and time, an amount (- and +), Add to queue (refused with the reason when the queue or the cell store is full), the queue with progress; X takes a job out and gives its gas back. Then the crafter's, the rack's and the cell store's upgrades (helium).",
         "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade.",
         "Running now: the three slots, one upgrade, one craft and one research, each with what runs and the time left. A short line says what finished since you last looked." ] },
@@ -133,7 +133,7 @@ window.GDD = {
         "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },
       { id: "trade", name: "Trade", open: "Trade button, only at a station", parts: [
         "Left: your cargo; click a kind to sell it, or Sell all.",
-        "Right: every module in levels M1 to M4, with price and how many you own. What you cannot afford yet (coins, or ore for M3 and M4) is dimmed." ] },
+        "Right: every module in levels M1 to M4, with price and how many you own. What you cannot afford yet (Lode, or ore for M3 and M4) is dimmed." ] },
       { id: "garage", name: "Garage", open: "Garage button, only at a station", parts: [
         "All ship classes in two rows, small ships on top. Yours say Yours, the one you fly says Flying, the rest show their price.",
         "Click one of yours to fly it; click another to buy it." ] },
@@ -166,7 +166,7 @@ window.GDD = {
   },
 
   // Module levels M1–M4: data/marks.json (GDD.marks). Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
-  // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of coins and needs.
+  // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of Lode and needs.
 
   // Ship classes: data/ships.json (the game reads it; tools/data.js copies it into data.gen.js, merged below as GDD.ships).
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
@@ -188,15 +188,15 @@ window.GDD = {
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
     contracts: { collect: 1.2,               // × the normal selling price
-      deliver: 0.25,                         // coins per piece and 10 000 px
-      hunt: 0.5 },                           // coins per HP and shield point of the enemy
+      deliver: 0.25,                         // Lode per piece and 10 000 px
+      hunt: 0.5 },                           // Lode per HP and shield point of the enemy
   },
 
   // Module kinds and their colours: data/categories.json (GDD.categories).
   // modules: data/modules.json. slot: inner (grid cells, may be rotated) | outer (laser slot) | engine. use = power per second and cell.
-  // needs = raw resources paid on top of coins, per level. Nothing is mandatory: any mix of modules, or none, still flies.
+  // needs = raw resources paid on top of Lode, per level. Nothing is mandatory: any mix of modules, or none, still flies.
 
-  // resources: data/resources.json. Ore is sold for coins or paid for M3 and M4 modules. Salvage is kept apart from cargo, never lost and never sold: it only pays for modules.
+  // resources: data/resources.json. Ore is sold for Lode or paid for M3 and M4 modules. Salvage is kept apart from cargo, never lost and never sold: it only pays for modules.
   // src: asteroid (rocks in space) | salvage (sucked out of destroyed ships) | drop (alien drops, like salvage); look = the rock model of a mineral.
 
   stars: [
@@ -303,7 +303,7 @@ window.GDD = {
     { when: "Your story",                 name: "You",             text: "A miner finds a Sunlighter base, crosses black holes, studies every species, and follows a dream." },
   ],
 
-  // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with coins and their drop.
+  // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with Lode and their drop.
   species: [
     { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
     { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
@@ -344,7 +344,7 @@ window.GDD = {
   pilots: { perZone: { haven: [6, 10], frontier: [3, 5], badlands: [1, 2], void: [0, 0] }, lootSeconds: 10, xp: "share of damage" },
 
   skills: {
-    pointsPerLevel: 1, // plus some from bosses and missions. Taking points back costs coins, more each time.
+    pointsPerLevel: 1, // plus some from bosses and missions. Taking points back costs Lode, more each time.
     branches: ["Mining", "Combat", "Flight", "Build", "Trade", "Science"],
     keystones: [ // one per branch; each changes how you play
       { branch: "Mining",  name: "Mining robot", does: "A module: while on, it picks up the rocks near you by itself" },
@@ -466,7 +466,7 @@ window.GDD = {
     { q: "Story?",                      a: "You start above Earth. A Sunlighter base teaches only your ship to cross black holes. The Sunlighters are a dream you never reach." },
     { q: "Achievements?",               a: "Pictures for the player, like on Steam. They change nothing in the game." },
     { q: "Ship paints?",                a: "For all your ships. Three are bought, two are won in side threads." },
-    { q: "Death penalty?",              a: "The ship and its cargo are lost. Coins, salvage and all modules stay. Get the ship back for 10% of its price, or take a free Nano." },
+    { q: "Death penalty?",              a: "The ship and its cargo are lost. Lode, salvage and all modules stay. Get the ship back for 10% of its price, or take a free Nano." },
     { q: "Ships?",                      a: "11 ship classes with a fixed inner grid, laser slots and engine slots. Looks are separate from the grid." },
     { q: "Owning ships?",               a: "Own several, fly one. Switch at any station. Every ship remembers its own setup." },
     { q: "Where can you fit modules?",  a: "Anywhere outside combat. Only switching ships needs a station." },
@@ -477,7 +477,7 @@ window.GDD = {
     { q: "Module levels?",              a: "M1 to M4. Shield, Generator and Cargo grow from 1×1 to 2×2. Everything else stays 1×1." },
     { q: "Shared modules?",             a: "One module can be in the setups of many ships at once. Only selling removes it." },
     { q: "Repair?",                     a: "Free. Shields recharge even in combat (5 s pause after reaching zero), HP only outside combat." },
-    { q: "Currency?",                   a: "Coins." },
+    { q: "Currency?",                   a: "Lode (purple crystal, LD). A second, premium currency, Antimatter, is shown in the HUD and spent on nothing yet." },
     { q: "Do Map / Build pause?",       a: "Never. The world keeps moving." },
     { q: "Art pipeline?",               a: "Blender builds every model from code (the kit in art/); AI models and checks renders. Game code adds paint, guns, fire and effects. No PixelLab for models." },
     { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
@@ -488,7 +488,7 @@ window.GDD = {
     { q: "System effects?",             a: "Radiation drains shields (never the hull) in battlefield systems. Dark shortens how far you and the enemies see. The star never affects the ship." },
     { q: "Ore tiers?",                  a: "The galaxy's geography decides them (centre, arms, arm ends), not the zone." },
     { q: "Alien drops?",                a: "Like salvage: kept apart, never lost, never sold. They pay for alien modules." },
-    { q: "Module parts?",               a: "Made in the lab. M3 needs 2, M4 needs 5, on top of coins, ore and salvage." },
+    { q: "Module parts?",               a: "Made in the lab. M3 needs 2, M4 needs 5, on top of Lode, ore and salvage." },
     { q: "Named bosses?",               a: "Two per galaxy: the Wakeful's Oru and the Quiet One, a Krett, a Wenna, an Oolm and a Tesk boss, and two of the Hush." },
     { q: "Keystones?",                  a: "Mining robot, Cloak, Free jumps, a lab one (later), Earth and back, Read alien chat." },
     { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting, made of scenes with the game's own 3D models." },
@@ -577,7 +577,7 @@ for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   const D = window.GDD_DATA, t = (D.labtuning || []).find(e => e.id === 'default');
   if (t) window.GDD.lab = {
     collectors: D.labgases.map(g => Object.assign({ gas: g.id }, g)),
-    upgrade: t.upgrade, machines: D.labmachines, queue: t.queue, crafts: D.labrecipes, research: D.labresearch,
+    upgrade: Object.assign({ coins: t.upgrade.lode }, t.upgrade), machines: D.labmachines, queue: t.queue, crafts: D.labrecipes, research: D.labresearch,
     offlineHours: t.offlineHours, maxLevel: t.maxLevel, partsMax: t.partsMax, places: t.places,
   };
 }
@@ -592,5 +592,5 @@ for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   if (fit) { R.corePower = { base: fit.powerBase, perSlot: fit.powerPerSlot }; R.coreEnergy = fit.energy; R.minPower = fit.minPower; }
   if (trade) { R.resourceValue = trade.resourceValue; R.sellShare = trade.sellShare; }
   if (levels && window.GDD.xp) R.xp = Object.assign({ perLevel: levels.perLevel }, ...window.GDD.xp.map(e => ({ [e.id]: e.xp })));
-  if (start) R.start = { coins: start.coins, ship: start.ship, modules: start.modules, fitting: start.fitting };
+  if (start) R.start = { coins: start.lode, ship: start.ship, modules: start.modules, fitting: start.fitting };
 }

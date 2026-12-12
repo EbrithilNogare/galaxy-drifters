@@ -47,8 +47,8 @@ namespace GD.Features.Lab.Tests
         [TestCase("labresearch", "\"from\": \"lab\"", "\"from\": \"sky\"", "must be lab, book or drop")]
         [TestCase("labtuning", "\"queue\": 3", "\"queue\": 0", "queue")]
         [TestCase("labtuning", "\"maxLevel\": 5", "\"maxLevel\": 12", "maxLevel")]
-        [TestCase("labtuning", "\"coins\": [5000,", "\"coin\": [5000,", "coins is missing")]
-        [TestCase("labtuning", "\"coins\": [5000,", "\"cost\": 1, \"coins\": [5000,", "unknown field")]
+        [TestCase("labtuning", "\"lode\": [5000,", "\"coin\": [5000,", "lode is missing")]
+        [TestCase("labtuning", "\"lode\": [5000,", "\"cost\": 1, \"lode\": [5000,", "unknown field")]
         [TestCase("labtuning", "\"level\": [1, 5, 10, 20]", "\"level\": [1, 5, 10]", "same number of entries")]
         public void AWrongFileIsAnErrorThatSaysWhere(string file, string from, string to, string says)
         {

@@ -16,14 +16,14 @@ namespace GD.Core.Sim
 
         /// <summary>The highest level a save holds.</summary>
         public const int MaxLevel = 1000;
-        /// <summary>The most a single number may be (coins, XP, HP, shield): never summed with a list.</summary>
+        /// <summary>The most a single number may be (lode, XP, HP, shield): never summed with a list.</summary>
         public const int MaxSingle = 1_000_000_000;
         /// <summary>The most one entry of a list may be (a stock count, a cargo amount): with at most 64 entries (cargo) or 32 (stock: 8 kinds x
         /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
         public const int MaxCount = 10_000_000;
 
-        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5);
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -42,7 +42,7 @@ namespace GD.Core.Sim
                 .Add("v", Json.Of(Upgrades.Current))
                 .Add("at", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
                     .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown"))))
-                .Add("pilot", Json.Obj().Add("coins", Count(d.Coins, "coins")).Add("xp", Count(d.Xp, "xp"))
+                .Add("pilot", Json.Obj().Add("lode", Count(d.Lode, "lode")).Add("am", Count(d.Antimatter, "antimatter")).Add("xp", Count(d.Xp, "xp"))
                     .Add("level", Json.Of(SaveText.Number(d.Level, 1, MaxLevel, "level"))).Add("shield", Count(d.Shield, "shield")))
                 .Add("ships", ships)
                 .Add("setups", setups)
@@ -90,7 +90,8 @@ namespace GD.Core.Sim
             d.Flying = SaveText.Id(at.Need("fly").AsString(), "ship flown");
 
             var pilot = save.Need("pilot");
-            d.Coins = Single(pilot.Need("coins"), "coins");
+            d.Lode = Single(pilot.Need("lode"), "lode");
+            d.Antimatter = Single(pilot.Need("am"), "antimatter");
             d.Xp = Single(pilot.Need("xp"), "xp");
             d.Level = SaveText.Number(pilot.Need("level").AsInt(), 1, MaxLevel, "level");
             d.Shield = Single(pilot.Need("shield"), "shield");

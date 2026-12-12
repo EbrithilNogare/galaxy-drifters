@@ -125,7 +125,7 @@ namespace GD.Features.Achievements.View
                 var lx = cx + Mathf.Cos(b) * d + Mathf.Sign(Mathf.Cos(b)) * (s * (side ? 3.5f : 1.3f) + kind.Name.Length * 7 * z / 2f);
                 var ly = cy + Mathf.Sin(b) * d * (side ? 0.85f : 0f);
                 Kit.Text(root, kind.Name, lx, ly - 8 * z, color, z, .5f);
-                Kit.Text(root, got + "/" + list.Count, lx, ly + (big ? 10 : 4), got == list.Count ? Palette.Coins : Palette.Dim, z, .5f);
+                Kit.Text(root, got + "/" + list.Count, lx, ly + (big ? 10 : 4), got == list.Count ? Palette.Gold : Palette.Dim, z, .5f);
             }
             var mid = Kit.Plate(root, (int)cx - fw / 2, (int)cy - fh / 2, fw, fh, new FrameStyle("#c58cff", "#5a3290", "#1a1030"));
             var total = gotTotal + "/" + all.Length;
@@ -226,7 +226,7 @@ namespace GD.Features.Achievements.View
             Picture(card.transform, a, w / 2f, 20 * z + 22, 2, earned ? 1f : 0.45f);
             var y = 20 * z + 56;
             var nameSize = PixelFont.Width(PixelFont.Normalize(a.Name), 2) <= w - 20 && big ? 2 : z;
-            Kit.Text(card.transform, a.Name, w / 2f, y, earned ? Palette.CoinText : Palette.White, nameSize, .5f);
+            Kit.Text(card.transform, a.Name, w / 2f, y, earned ? Palette.GoldText : Palette.White, nameSize, .5f);
             y += (big ? 26 : 16);
             foreach (var line in Wrap(PixelFont.Normalize(a.Text), (w - 24) / (7 * z)))
             {

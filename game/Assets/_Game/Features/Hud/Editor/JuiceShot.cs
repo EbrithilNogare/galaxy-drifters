@@ -7,8 +7,8 @@ using UnityEngine;
 
 namespace GD.Features.Hud.Editor
 {
-    /// <summary>The HUD's feedback when a number changes, as two pictures (out/unity/juice-1.png, juice-2.png, with a corner each): the moment after HP and the shield drop, cargo and XP grow and coins come in
-    /// (the bars flash), and 0.4 s later (the +N and -N floaters have risen and the coins have counted most of the way). The numbers are fed through the HUD's own readers and the animation's clock is set, so the
+    /// <summary>The HUD's feedback when a number changes, as two pictures (out/unity/juice-1.png, juice-2.png, with a corner each): the moment after HP and the shield drop, cargo and XP grow and lode come in
+    /// (the bars flash), and 0.4 s later (the +N and -N floaters have risen and the lode have counted most of the way). The numbers are fed through the HUD's own readers and the animation's clock is set, so the
     /// pictures show the same moments every time.</summary>
     public static class JuiceShot
     {
@@ -18,18 +18,18 @@ namespace GD.Features.Hud.Editor
             var hud = Object.FindAnyObjectByType<HudView>();
             if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
             var slots = hud.Slots;
-            float hp = 100, shield = 60, cargo = 40, xp = 10; long coins = 500;
+            float hp = 100, shield = 60, cargo = 40, xp = 10; long lode = 500;
             slots.Stat(HudSlots.Hp, (s, p) => (hp, 100f));
             slots.Stat(HudSlots.Shield, (s, p) => (shield, 60f));
             slots.Stat(HudSlots.Cargo, (s, p) => (cargo, 200f));
             slots.Stat(HudSlots.Xp, (s, p) => (xp, 55f));
-            slots.Stat(HudSlots.Coins, (s, p) => (coins, 0f));
+            slots.Stat(HudSlots.Lode, (s, p) => (lode, 0f));
             // the HUD is built again whenever a picture sets its size, which would forget the numbers it had seen: the whole story runs inside the picture's own callback
             HudShot.Crisp(() =>
             {
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-1", h => Story(h, 10.06f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; coins = 100500; }, 10f));
-                hp = 100; shield = 60; cargo = 40; xp = 10; coins = 500;
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-2", h => Story(h, 10.46f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; coins = 100500; }, 10f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-1", h => Story(h, 10.06f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; lode = 100500; }, 10f));
+                hp = 100; shield = 60; cargo = 40; xp = 10; lode = 500;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-2", h => Story(h, 10.46f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; lode = 100500; }, 10f));
                 hud.PoseTime = null;
             });
         }

@@ -112,7 +112,7 @@ namespace GD.Features.Missions.Sim
             else if (t > index) o.Track = MissionsFeature.Contract(t - 1);
         }
 
-        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its coins and emits its event.</summary>
+        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its lode and emits its event.</summary>
         string Give(Simulation sim, int ship, string order, ref Orders o)
         {
             var world = sim.World;
@@ -135,8 +135,8 @@ namespace GD.Features.Missions.Sim
                 if (o.Progress < main.N) return null;
                 o.MainDone.Add(main.Id);
                 o.Progress = 0;
-                if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Coins);
-                sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Coins));
+                if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
+                sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
                 if (o.Track == MissionsFeature.Main && MissionsFeature.Current(data, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
                 return null;
             }

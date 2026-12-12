@@ -247,7 +247,7 @@ window.GDD_DATA = {
    "id": "coins1m",
    "kind": "fleet",
    "name": "Paid in full",
-   "text": "Earn 1 000 000 coins",
+   "text": "Earn 1 000 000 Lode",
    "counter": "earned",
    "goal": 1000000,
    "pic": [
@@ -372,6 +372,40 @@ window.GDD_DATA = {
    "color": "#c58cff"
   }
  ],
+ "beam": [
+  {
+   "id": "default",
+   "yours": "#4cc8ff",
+   "theirs": "#ff5a2a",
+   "core": "#ffffff",
+   "coreShare": 0.7,
+   "glowWidth": 1.9,
+   "coreWidth": 0.34,
+   "flickerHz": 21,
+   "flickerDepth": 0.28,
+   "startSeconds": 0.08,
+   "shield": "#5fd0ff",
+   "shieldRefreshSeconds": 0.22,
+   "shieldFlare": 3.4,
+   "shieldSparkRate": 70,
+   "shieldSparkLife": 0.32,
+   "shieldSparkSpeed": 11,
+   "shieldSparkSize": 0.3,
+   "hull": "#ff9a2e",
+   "hullFlash": "#ffd9a0",
+   "hullFlare": 2.6,
+   "hullFlashSeconds": 0.16,
+   "hullSparkRate": 80,
+   "hullSparkLife": 0.5,
+   "hullSparkSpeed": 9,
+   "hullSparkSize": 0.28,
+   "debris": "#c2602e",
+   "debrisRate": 14,
+   "debrisLife": 0.95,
+   "debrisSpeed": 3.6,
+   "debrisSize": 0.55
+  }
+ ],
  "camera": [
   {
    "id": "default",
@@ -426,10 +460,12 @@ window.GDD_DATA = {
    "id": "default",
    "laserRange": 430,
    "enemyForgets": 3000,
+   "forgetSeconds": 10,
    "shieldPause": 5,
    "combatSeconds": 10,
    "hullRepair": 0.02,
-   "shotEvery": 0.4,
+   "beamOn": 1,
+   "beamOff": 0.2,
    "shield": "shield",
    "lasers": [
     "laser"
@@ -478,28 +514,14 @@ window.GDD_DATA = {
  ],
  "foes": [
   {
-   "id": "micro",
-   "shield": 20,
+   "id": "midt",
+   "name": "Mining crew",
+   "color": "#e9a23b",
+   "shield": 30,
    "dps": 8,
    "loot": "scrap",
    "lootMin": 1,
    "lootMax": 3
-  },
-  {
-   "id": "mili",
-   "shield": 40,
-   "dps": 12,
-   "loot": "scrap",
-   "lootMin": 1,
-   "lootMax": 3
-  },
-  {
-   "id": "maxf",
-   "shield": 100,
-   "dps": 18,
-   "loot": "scrap",
-   "lootMin": 10,
-   "lootMax": 15
   }
  ],
  "graphics": [
@@ -769,7 +791,7 @@ window.GDD_DATA = {
    "maxLevel": 5,
    "partsMax": 99,
    "upgrade": {
-    "coins": [
+    "lode": [
      5000,
      15000,
      40000,
@@ -949,7 +971,15 @@ window.GDD_DATA = {
   {
    "id": "default",
    "perRock": 70,
-   "cellsAtX1": 2
+   "cellsAtX1": 2,
+   "bracket": "#ff8a1e",
+   "bracketQueued": 0.42,
+   "bracketSnapFrom": 1.8,
+   "bracketSnapSeconds": 0.18,
+   "bracketArm": 0.32,
+   "bracketPad": 3,
+   "bracketThick": 1,
+   "near": 150
   }
  ],
  "missions": [
@@ -960,7 +990,7 @@ window.GDD_DATA = {
    "resource": "iron",
    "n": 300,
    "station": "Earth Station",
-   "coins": 600,
+   "lode": 600,
    "ask": "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.",
    "learn": "Earth stopped growing anything in the ground eighty years ago."
   }
@@ -1139,6 +1169,28 @@ window.GDD_DATA = {
     }
    },
    "note": "Adds speed: thrust ÷ ship mass."
+  }
+ ],
+ "orefield": [
+  {
+   "id": "sol",
+   "system": "sol",
+   "half": 300,
+   "sector": 100,
+   "perSector": 2,
+   "maxPerSector": 3,
+   "ores": [
+    "iron"
+   ],
+   "weights": [
+    1
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "pickup": [
@@ -1623,7 +1675,7 @@ window.GDD_DATA = {
  "start": [
   {
    "id": "default",
-   "coins": 500,
+   "lode": 500,
    "ship": "nano",
    "modules": {
     "laser:1": 1,
@@ -1745,6 +1797,8 @@ window.GDD_DATA = {
     }
    ],
    "pilots": [
+    "midt",
+    "midt",
     "micro",
     "mili",
     "maxf"

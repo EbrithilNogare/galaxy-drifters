@@ -8,7 +8,7 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 
 | Source | How |
 |---|---|
-| Minerals (`asteroid`) | Rare rocks floating in space. About 2 on a Full HD screen. Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
+| Minerals (`asteroid`) | Rocks scattered over the whole system (the ore field, below). About 2 on a Full HD screen. Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
 | Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
 | Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
 
@@ -18,11 +18,14 @@ colours may look alike. Same model in space and in the cargo. Some minerals are 
 
 **Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
 
+**The ore field** (`data/orefield.json`): rocks lie over the whole system, not only round the base: the square of 600 × 600 cells round the start is cut into sectors 100 cells wide, a new game puts 2 rocks at a random spot of every sector (the fixed rocks of `data/rocks.json` count), a sector never holds more than 3.
+When a rock is taken, a new one appears 20 s later at a random spot of a random sector that has room, so the number of rocks in the system is the same in a fresh game and after two hours of taking every rock or none. Nothing appears in the station, within 14 cells of a ship or within 9 cells of another rock. Seeded: the same seed gives the same field. The View only draws rocks within 150 cells of the ship or in its queue.
+
 **Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out
 (`SPRITES.breakUp`, shown in `gdd.html` → `breakRock`).
 
 ## Salvage
-Salvage is kept apart from the cargo: it takes no space, is never lost when the ship is, and is never sold. It only pays for modules, a few pieces each (for example an M3 Repair Bot: 30 000 coins and 10 Circuit Boards).
+Salvage is kept apart from the cargo: it takes no space, is never lost when the ship is, and is never sold. It only pays for modules, a few pieces each (for example an M3 Repair Bot: 30 000 Lode and 10 Circuit Boards).
 **Alien drops** work the same way and pay for alien modules (`09-world.md`). What a drop is for is learnt by research in the lab.
 
 ## Loot tables
@@ -30,8 +33,8 @@ Every enemy ship has its own table (`factions[].ships[].loot`). It always gives 
 **Tier 5 comes only from bosses.** Looting a wreck looks like picking up an ore: the items fly to the ship, then the wreck breaks apart and fades (`breakShip`).
 
 ## What they are for
-1. Sell ore at stations for coins.
-2. Pay for M3 and M4 modules, together with coins and module parts from the lab: ore from the cargo on board, salvage from what you keep.
+1. Sell ore at stations for Lode.
+2. Pay for M3 and M4 modules, together with Lode and module parts from the lab: ore from the cargo on board, salvage from what you keep.
 3. Alien drops pay for alien modules.
 
 No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
@@ -41,4 +44,4 @@ No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
 - Higher tiers lie nearer each galaxy's black hole and in later galaxies (`03-universe-zones.md` → Ores).
 
 ## Economy
-Currency: coins. Stations buy raw resources and sell modules and ships. How prices are set: `docs/design/08-progress.md`.
+Currencies: **Lode** (LD, a purple crystal) is the money: stations buy raw resources for it and sell modules and ships. **Antimatter** is a premium currency: a counter in the save and the HUD, spent on nothing yet; the Debug menu has an Antimatter + button. How prices are set: `docs/design/08-progress.md`.

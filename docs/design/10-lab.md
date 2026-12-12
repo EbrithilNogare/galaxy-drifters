@@ -9,7 +9,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Craft.** From gas it makes fuel cells and module parts (M3 modules need 2 parts, M4 need 5). One job crafts at a time; the others wait. The **queue** counts every job, the one crafting included: 3 slots at the start. A job costs its gas **when it is queued** (taking it out gives the gas back), so a queued job never stalls for gas. Recipes unlock by player level (`labrecipes.level`: cells at once, parts at 8 when neon opens) and later by missions.
 - **Cell store.** Holds your fuel cells, bought or crafted: 4 at the start, up to 100 at its highest level. A cell job is refused when the cells in the store plus the cell jobs in the queue would pass what the store holds; stations sell no more cells when it is full. Parts wait on the racks, at most 99.
 - **Research.** One topic at a time: alien languages (a book bought at an alien station starts it), alien drops (one drop starts it; it tells what the drop is for and where it sells best), faster collecting (three steps, each needs the one before; +15 %, +15 %, +20 % to every collector's rate, together ×1.5). A topic with a missing book or drop shows what it needs and cannot start. Nothing in the game hands out books yet (they come with the alien stations, M8); a finished language or drop topic is only remembered until its feature reads it.
-- **Upgrades** cost gas and coins, need a player level, and take time. A collector pays in its own gas, a machine in helium. **Only one upgrade runs at a time** in the whole lab: a collector, the crafter (each level crafts ×0.85 the time), the research desk (each level researches ×0.8 the time), the queue rack (+1 queue slot per level) or the cell store (more cells). Every machine and collector goes to level 5; the cost of the step to level n is entry n−1 of `labtuning.upgrade`.
+- **Upgrades** cost gas and Lode, need a player level, and take time. A collector pays in its own gas, a machine in helium. **Only one upgrade runs at a time** in the whole lab: a collector, the crafter (each level crafts ×0.85 the time), the research desk (each level researches ×0.8 the time), the queue rack (+1 queue slot per level) or the cell store (more cells). Every machine and collector goes to level 5; the cost of the step to level n is entry n−1 of `labtuning.upgrade`.
 - **Three things at once, each one at a time.** The lab runs one upgrade, one craft and one research together; they never block each other. Upgrading the crafter or the desk does not stop it working (the new level counts from the next job). The collectors always gather.
 
 ## Time
@@ -18,8 +18,8 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - A craft, an upgrade or a research that finishes tells the player once: a small note on the screen while it is open, a dot on the Lab button when something finished since you last opened the screen.
 
 ## What the player gets for it (the slice)
-- **Fuel cells** for jumps between systems (later, M6), bought at any station for coins when the store has room (`data/trade.json` `cellPrice`) or crafted for gas.
-- **Module parts**: Earth Station sells M3 modules for coins **and parts** (data: `shops.json`).
+- **Fuel cells** for jumps between systems (later, M6), bought at any station for Lode when the store has room (`data/trade.json` `cellPrice`) or crafted for gas.
+- **Module parts**: Earth Station sells M3 modules for Lode **and parts** (data: `shops.json`).
 - Gas has no other use and is never sold: you cannot get stuck (decision 2026-12-05).
 - Cloak's 20 xenon (decision 2026-12-07) comes with the Cloak module (M4+).
 

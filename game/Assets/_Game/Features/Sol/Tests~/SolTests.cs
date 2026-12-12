@@ -42,8 +42,8 @@ namespace GD.Features.Sol.Tests
             Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Model, Is.EqualTo("sun_star"));
-            Assert.That(sol.Pilots.Length, Is.InRange(3, 5));
-            Assert.That(sol.Pilots, Is.SubsetOf(new[] { "micro", "mili", "maxf" }), "the Nano is the player's: pilots fly the other human ships");
+            Assert.That(sol.Pilots.Length, Is.InRange(3, 8));
+            Assert.That(sol.Pilots, Is.All.AnyOf("micro", "mili", "maxf", "midt"), "the Nano is the player's: pilots fly the other human ships; midt is the Mining Operation's crew (data/foes.json)");
         }
 
         [Test]
@@ -60,8 +60,8 @@ namespace GD.Features.Sol.Tests
         [TestCase("\"cells\": 105", "\"cells\": 3", "cells")]
         [TestCase("\"pilotArea\": 55", "\"pilotArea\": 2", "pilotArea")]
         [TestCase("\"pilotArea\": 55", "\"pilotArea\": 9000", "pilotArea")]
-        [TestCase("\"pilots\": [\"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\"]", "pilots")]
-        [TestCase("\"pilots\": [\"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"micro\", \"cruiser\"]", "cruiser")]
+        [TestCase("\"pilots\": [\"midt\", \"midt\", \"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\"]", "pilots")]
+        [TestCase("\"pilots\": [\"midt\", \"midt\", \"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"micro\", \"cruiser\"]", "cruiser")]
         [TestCase("\"layer\": \"planets\"", "\"layer\": \"fog\"", "fog")]
         [TestCase("\"body\": \"Earth\", \"model\": \"station_disc\"", "\"body\": \"Pluto\", \"model\": \"station_disc\"", "Pluto")]
         [TestCase("\"x\": 89, \"y\": 6", "\"x\": 0, \"y\": 1e9", "y")]
@@ -121,7 +121,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(station.Has(2) && !station.Has(1), Is.True);
             Assert.That(station.Get(2).Model, Is.EqualTo("station_disc"));
             Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(sol.Stations[0].At));
-            Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5 }));
+            Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5, 6, 7 }));
             Assert.That(Pilots(sim).ConvertAll(id => sim.World.Find<Pilot>().Get(id).Class), Is.EqualTo(sol.Pilots));
             Assert.That(sim.World.Ships.Has(3), Is.False, "pilots are not Flight's ships: Flight would drag them");
         }

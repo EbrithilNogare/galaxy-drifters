@@ -56,10 +56,10 @@ function income({ owned, mark, place }, fast) {
   }).reduce((a, b) => b.coins > a.coins ? b : a);
 }
 
-/** trick = somebody found a way to earn this many times more coins. */
+/** trick = somebody found a way to earn this many times more Lode. */
 function play(fast, trick = 1) {
   const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship] };
-  const earn = (coins, level = 1) => { // works until the coins and the level are there
+  const earn = (coins, level = 1) => { // works until the Lode and the level are there
     const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
     while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
     hour += h; xp += g.xp * h; return h - early;
@@ -81,7 +81,7 @@ function play(fast, trick = 1) {
 
 const normal = play(false), fast = play(true), bad = [], h = n => n.toFixed(1).padStart(8), c = n => Math.round(n).toLocaleString('en').padStart(12);
 const reached = r => r.isNew ? r.bought : r.hour;
-console.log('step        place        hour    goal   level  ship price     modules     coins/h  earned with  fast player');
+console.log('step        place        hour    goal   level  ship price     modules     Lode/h  earned with  fast player');
 normal.forEach((r, i) => {
   console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
   if (process.argv.includes('--enemies')) console.log('   ' + r.foes.map(e => `${e.name}${e.boss ? ' (boss)' : ''}: ${e.win ? 'win' : 'LOSE'} in ${Math.round(e.time)} s`).join(', '));
@@ -104,7 +104,7 @@ for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).fil
 }
 const end = normal.at(-1).hour, quick = fast.at(-1).hour, cheat = play(true, 10).at(-1).hour;
 console.log(`\nEverything owned after ${end.toFixed(0)} h. A player who only does the best-paid thing: ${quick.toFixed(0)} h.
-Somebody who finds a trick for 10 times the coins: ${cheat.toFixed(0)} h, slowed down by levels.`);
+Somebody who finds a trick for 10 times the Lode: ${cheat.toFixed(0)} h, slowed down by levels.`);
 if (quick < end * B.fastest) bad.push(`the fastest way takes ${quick.toFixed(0)} h, it should take at least ${(end * B.fastest).toFixed(0)} h`);
 if (cheat < end * B.trick) bad.push(`with a coin trick everything takes only ${cheat.toFixed(0)} h, levels should keep it above ${(end * B.trick).toFixed(0)} h`);
 if (process.argv.includes('--suggest')) normal.forEach((r, i) => { if (r.isNew) { const p = normal[i - 1]; console.log(r.ship.padEnd(6), c((r.by - p.by) * r.rate - p.modules)); } });

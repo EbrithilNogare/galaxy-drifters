@@ -10,18 +10,18 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 - WASD only as a secondary desktop option.
 
 ## Fighting
-- **Click / tap a ship:** focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
-- **Double-click / double-tap:** lasers start firing at it. Again: they stop. Focusing another ship also stops them.
+- **Click / tap a ship you may fight** (not Earth's own traffic: the click is then a move): focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
+- **Double-click / double-tap:** the lasers start burning beams at it (1 s on, 0.2 s off, `04-combat-death.md`). Again: they stop. Focusing another ship also stops them.
 - **Turrets turn toward the target** on their own, on every ship. The ship itself keeps heading where it flies.
-- A ship you hit gets angry and follows you until you are `shipRules.enemyForgets` away. It does not flee or give up earlier. Only that ship: its neighbours stay calm (Krett packs are the one exception, `09-world.md`).
-- Click an ore or a wreck to pick it up; the ship flies to it when needed.
+- A ship you hit gets angry and follows you until you have been `shipRules.enemyForgets` away for `forgetSeconds`. It does not flee or give up earlier. Only that ship: its neighbours stay calm (Krett packs are the one exception, `09-world.md`).
+- Click an ore or a wreck to pick it up; the ship flies to it when needed. A tapped rock gets **four orange L-shaped corners** round it on the screen, nothing else (they snap in, stay while it is the target and vanish when it is picked up); a rock waiting in the queue gets dimmer corners (`data/mining.json`).
 
 ## GUI
 Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts and the reasons: `docs/design-system.md`.
 - **Pixel size is locked (GUI only; the world is 3D):** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
   with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
 - Phones keep the pixel size and get larger parts and text (`big`).
-- Top left: level, HP, shield, cargo, XP, coins.
+- Top left: level, HP, shield, cargo, XP, Lode (a purple crystal) and under it Antimatter (a cyan ring), each on its own plate.
 - Bottom right: an achievement slides in, waits and leaves. On web the corner itself belongs to the HTML fullscreen button (40 px, 12 px from the edges): the achievement sits above it.
 - Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
   The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.

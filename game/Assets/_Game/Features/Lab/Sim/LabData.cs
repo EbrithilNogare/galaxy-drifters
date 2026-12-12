@@ -129,16 +129,16 @@ namespace GD.Features.Lab.Sim
     /// <summary>What upgrading costs and takes, the "upgrade" part of data/labtuning.json: the entry for the step to level n is index n - 2 of each list.</summary>
     public sealed class UpgradeTable
     {
-        public int[] Coins { get; }
+        public int[] Lode { get; }
         public int[] Gas { get; }
         public int[] Minutes { get; }
         public int[] Level { get; }
 
         public UpgradeTable(Fields f)
         {
-            Coins = f.Ints("coins"); Gas = f.Ints("gas"); Minutes = f.Ints("minutes"); Level = f.Ints("level");
-            if (Gas.Length != Coins.Length || Minutes.Length != Coins.Length || Level.Length != Coins.Length) throw f.Bad("coins", $"coins, gas, minutes and level must have the same number of entries");
-            foreach (var c in Coins) if (c < 0 || c > 1000000000) throw f.Bad("coins", $"has {c}, must be 0 to 1000000000");
+            Lode = f.Ints("lode"); Gas = f.Ints("gas"); Minutes = f.Ints("minutes"); Level = f.Ints("level");
+            if (Gas.Length != Lode.Length || Minutes.Length != Lode.Length || Level.Length != Lode.Length) throw f.Bad("lode", $"lode, gas, minutes and level must have the same number of entries");
+            foreach (var c in Lode) if (c < 0 || c > 1000000000) throw f.Bad("lode", $"has {c}, must be 0 to 1000000000");
             foreach (var g in Gas) if (g < 0 || g > 1000000) throw f.Bad("gas", $"has {g}, must be 0 to 1000000");
             foreach (var m in Minutes) if (m < 1 || m > 100000) throw f.Bad("minutes", $"has {m}, must be 1 to 100000");
             foreach (var l in Level) if (l < 1 || l > 1000) throw f.Bad("level", $"has {l}, must be 1 to 1000");
@@ -169,7 +169,7 @@ namespace GD.Features.Lab.Sim
             if (OfflineHours < 0 || OfflineHours > 72) throw f.Bad("offlineHours", $"is {OfflineHours}, must be 0 to 72");
             if (MaxLevel < 1 || MaxLevel > MostLevels) throw f.Bad("maxLevel", $"is {MaxLevel}, must be 1 to {MostLevels}");
             if (PartsMax < 1 || PartsMax > 9999) throw f.Bad("partsMax", $"is {PartsMax}, must be 1 to 9999");
-            if (Upgrade.Coins.Length != MaxLevel - 1) throw f.Bad("upgrade", $"has {Upgrade.Coins.Length} steps, maxLevel {MaxLevel} needs {MaxLevel - 1}");
+            if (Upgrade.Lode.Length != MaxLevel - 1) throw f.Bad("upgrade", $"has {Upgrade.Lode.Length} steps, maxLevel {MaxLevel} needs {MaxLevel - 1}");
             if (Places.Count == 0) throw f.Bad("places", $"is empty");
             foreach (var p in Places) if (!(p.Value >= 0.01f && p.Value <= 100f)) throw f.Bad("places", $"has {p.Value} for {p.Key}, must be 0.01 to 100");
         }

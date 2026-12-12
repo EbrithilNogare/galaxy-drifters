@@ -5,13 +5,13 @@ using GD.Data;
 
 namespace GD.Features.Trade.Sim
 {
-    /// <summary>Gives the ship its coins on the first tick (data/start.json), then carries out the deals of the tick's commands. A deal needs the ship to be over a <see cref="Dock"/>; the cargo is Core's
+    /// <summary>Gives the ship its lode on the first tick (data/start.json), then carries out the deals of the tick's commands. A deal needs the ship to be over a <see cref="Dock"/>; the cargo is Core's
     /// <see cref="Hold"/> (Mining's store, none without Mining) and the modules go to the <see cref="Locker"/>.</summary>
     public sealed class TradeSystem : ISystem, IHasStores, ISaves
     {
         readonly DataSet data;
         readonly TradeTuning tuning;
-        readonly int startCoins;
+        readonly int startLode;
         Store<Purse> purses;
         Store<Wallet> wallets;
         Store<Market> markets;
@@ -20,14 +20,14 @@ namespace GD.Features.Trade.Sim
         {
             this.data = data;
             tuning = TradeTuning.Of(data);
-            startCoins = StartKit.Of(data).Coins;
+            startLode = StartKit.Of(data).Lode;
         }
 
         public void AddStores(World world)
         {
             if (purses != null) throw new InvalidOperationException("this TradeSystem already belongs to a Simulation: make one per Simulation (TradeFeature.Systems)");
             purses = world.AddStore<Purse>(Purse.Hash, Purse.State);
-            wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the coins (Core's Wallet): Trade keeps it in step with the purse
+            wallets = world.AddStore<Wallet>(Wallet.Hash);   // what spenders such as the lab see of the lode (Core's Wallet): Trade keeps it in step with the purse
             markets = world.AddStore<Market>(Market.Hash);   // what a piece of cargo is worth, for features that price it (contracts)
         }
 
@@ -36,13 +36,13 @@ namespace GD.Features.Trade.Sim
             var world = sim.World;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Coins = startCoins });
+                if (world.Ships.Has(id) && !purses.Has(id)) purses.Set(id, new Purse { Lode = startLode });
                 if (!purses.Has(id)) continue;
-                if (!wallets.Has(id)) wallets.Set(id, new Wallet { Coins = purses.Get(id).Coins });
+                if (!wallets.Has(id)) wallets.Set(id, new Wallet { Lode = purses.Get(id).Lode });
                 if (!markets.Has(id)) markets.Set(id, new Market { ValueByTier = tuning.ResourceValue });
                 ref var wallet = ref wallets.Get(id);
                 // what others paid since the last step; a spender that skipped TryPay must not push the purse below 0 (a negative purse would sell and buy with debt), so it stops at 0
-                purses.Get(id).Coins = (int)Math.Min((long)Math.Max(0, purses.Get(id).Coins - wallet.Spent) + wallet.Earned, int.MaxValue);   // and what earners (missions) paid
+                purses.Get(id).Lode = (int)Math.Min((long)Math.Max(0, purses.Get(id).Lode - wallet.Spent) + wallet.Earned, int.MaxValue);   // and what earners (missions) paid
                 if (wallet.Earned > 0) purses.Get(id).Version++;
                 wallet.Spent = 0; wallet.Earned = 0;
             }
@@ -51,7 +51,7 @@ namespace GD.Features.Trade.Sim
                 if (c.Type == TradeFeature.Grant && purses.Has(c.Entity) && c.Point.X > 0f)
                 {
                     ref var rich = ref purses.Get(c.Entity);
-                    rich.Coins = (int)Math.Min((long)rich.Coins + (long)c.Point.X, GD.Core.Sim.Save.MaxSingle);
+                    rich.Lode = (int)Math.Min((long)rich.Lode + (long)c.Point.X, GD.Core.Sim.Save.MaxSingle);
                     rich.Version++;
                     continue;
                 }
@@ -63,21 +63,21 @@ namespace GD.Features.Trade.Sim
                 else { purse.Message = no; purse.Refused++; }
             }
             for (int id = 1; id < world.NextId; id++)
-                if (purses.Has(id)) wallets.Get(id).Coins = purses.Get(id).Coins;
+                if (purses.Has(id)) wallets.Get(id).Lode = purses.Get(id).Lode;
         }
 
-        /// <summary>The save's coins are the purse's (less what a spender took and plus what an earner paid since Trade's last step).</summary>
+        /// <summary>The save's lode are the purse's (less what a spender took and plus what an earner paid since Trade's last step).</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
         {
             if (!purses.Has(player)) return;
             var w = wallets.Has(player) ? wallets.Get(player) : default;
-            into.Coins = (int)Math.Min((long)Math.Max(0, purses.Get(player).Coins - w.Spent) + w.Earned, GD.Core.Sim.Save.MaxSingle);
+            into.Lode = (int)Math.Min((long)Math.Max(0, purses.Get(player).Lode - w.Spent) + w.Earned, GD.Core.Sim.Save.MaxSingle);
         }
 
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
-            purses.Set(player, new Purse { Coins = from.Coins });
-            wallets.Set(player, new Wallet { Coins = from.Coins });
+            purses.Set(player, new Purse { Lode = from.Lode });
+            wallets.Set(player, new Wallet { Lode = from.Lode });
         }
 
         string Deal(Simulation sim, in Command c, in Dock dock, ref Purse purse)
@@ -89,15 +89,15 @@ namespace GD.Features.Trade.Sim
             return null;
         }
 
-        /// <summary>One fuel cell for <see cref="TradeTuning.CellPrice"/> coins, when Core's <see cref="Cells"/> store (the lab's) has room for it.</summary>
+        /// <summary>One fuel cell for <see cref="TradeTuning.CellPrice"/> lode, when Core's <see cref="Cells"/> store (the lab's) has room for it.</summary>
         string BuyCell(Simulation sim, in Command c, ref Purse purse)
         {
             var cells = sim.World.Find<Cells>();
             if (cells == null || !cells.Has(c.Entity)) return "You have no store for fuel cells.";
             ref var store = ref cells.Get(c.Entity);
             if (!store.HasRoom) return "The cell store is full.";
-            if (purse.Coins < tuning.CellPrice) return "Not enough coins.";
-            purse.Coins -= tuning.CellPrice;
+            if (purse.Lode < tuning.CellPrice) return "Not enough lode.";
+            purse.Lode -= tuning.CellPrice;
             store.Count++;
             sim.Emit(new Event(TradeFeature.CellBought, c.Entity, tuning.CellPrice));
             return null;
@@ -118,10 +118,10 @@ namespace GD.Features.Trade.Sim
                 var n = items.AmountAt(i);
                 if (n <= 0 || (only != null && items.IdAt(i) != only)) continue;
                 var tier = Resource.Find(data, items.IdAt(i)).Tier;
-                var coins = (int)(n * tuning.ResourceValue[tier]);
+                var lode = (int)(n * tuning.ResourceValue[tier]);
                 items.Add(items.IdAt(i), -n);
-                purse.Coins += coins;
-                sim.Emit(new Event(TradeFeature.Sold, c.Entity, coins, value: n));
+                purse.Lode += lode;
+                sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));
                 sold = true;
             }
             return sold ? null : "You have nothing to sell.";
@@ -137,9 +137,9 @@ namespace GD.Features.Trade.Sim
             if (!spares.Has(c.Entity) || spares.Get(c.Entity).Free.Count(module.Id, number) < 1) return "You have none to spare: take it out of the ship first.";
             spares.Get(c.Entity).Free.Add(module.Id, number, -1);
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, -1);
-            var coins = (int)(module.Price * Mark.Find(data, number).Price * tuning.SellShare);
-            purse.Coins += coins;
-            sim.Emit(new Event(TradeFeature.Resold, c.Entity, coins));
+            var lode = (int)(module.Price * Mark.Find(data, number).Price * tuning.SellShare);
+            purse.Lode += lode;
+            sim.Emit(new Event(TradeFeature.Resold, c.Entity, lode));
             return null;
         }
 
@@ -156,9 +156,9 @@ namespace GD.Features.Trade.Sim
             if (level < mark.Level) return "Needs level " + mark.Level + ".";
             var owned = sim.World.Find<ModuleParts>();
             if (mark.Parts > 0 && (owned == null || !owned.Has(c.Entity) || owned.Get(c.Entity).Count < mark.Parts)) return "Not enough module parts.";
-            if (purse.Coins < price) return "Not enough coins.";
+            if (purse.Lode < price) return "Not enough lode.";
             if (mark.Parts > 0) owned.Get(c.Entity).Count -= mark.Parts;
-            purse.Coins -= price;
+            purse.Lode -= price;
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, 1);
             sim.Emit(new Event(TradeFeature.Bought, c.Entity, price));
             return null;

@@ -15,29 +15,34 @@ namespace GD.Features.Combat.Sim
         public const string Heal = "debug.heal";
         /// <summary>Double click: start firing at that ship, or stop when already firing at it.</summary>
         public const string Fire = "combat.fire";
-        /// <summary>A laser hit: entity = the shooter, other = the target, value = the damage.</summary>
+        /// <summary>A beam started (once per burst, not per tick): entity = the shooter, other = the target, value = the damage the whole burst does.</summary>
         public const string Shot = "laser.shot";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 
-        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic() };
+        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic(), BeamLook.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new CombatSystem(data) };
     }
 
-    /// <summary>What can fight: HP and shield now and at most, the guns, who it aims at. The Core ship and every NPC get one in the first tick they exist.
-    /// <see cref="Shots"/>, <see cref="Hits"/> and <see cref="HitDir"/>/<see cref="HitShield"/> are for the View: it draws a bolt when Shots grew and a patch on the
-    /// shield when Hits grew (state, not events, so a frame that ran several ticks misses nothing it needs).</summary>
+    /// <summary>What can fight: HP and shield now and at most, the guns, who it aims at. The Core ship and every NPC of data/foes.json get one in the first tick they exist.
+    /// <see cref="Beaming"/>, <see cref="Shots"/> (bursts so far), <see cref="Hits"/> (ticks hit) and <see cref="HitDir"/>/<see cref="HitShield"/> are for the View: it draws the beam while Beaming and
+    /// the impact on the target by whether its shield still had points (state, not events, so a frame that ran several ticks misses nothing it needs).</summary>
     public struct Fighter
     {
         public float Hp, HpMax, Shield, ShieldMax, Regen, Dps;
+        /// <summary>The beam: true while the guns burn this tick (the target is in range and the burst is on, not its rest); <see cref="Cycle"/> counts the ticks into the burst-and-rest cycle.</summary>
+        public bool Beaming;
+        public int Cycle;
+        /// <summary>Ticks an angry NPC has had its enemy beyond forgetting range, in a row.</summary>
+        public int Away;
         /// <summary>The ship aimed at (focused); <see cref="Firing"/> says the guns are on. 0 = none.</summary>
         public int Target;
         public bool Firing, Angry;
-        /// <summary>Ticks until the shield recharges again, until the next shot, since the last hit taken.</summary>
-        public int ShieldDown, Cooldown, Quiet;
+        /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>
+        public int ShieldDown, Quiet;
         public int Shots, Hits;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
@@ -47,12 +52,13 @@ namespace GD.Features.Combat.Sim
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Hp) << 32) | SimHash.Bits(f.HpMax)), (SimHash.Bits(f.Shield) << 32) | SimHash.Bits(f.ShieldMax));
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Regen) << 32) | SimHash.Bits(f.Dps)), ((ulong)(uint)f.Target << 2) | (f.Firing ? 1UL : 0UL) | (f.Angry ? 2UL : 0UL));
-            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cooldown), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
+            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cycle), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
+            h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
         }
 
         internal static void State(in Fighter f, Json e) =>
-            e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry));
+            e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry)).Add("beaming", Json.Of(f.Beaming));
     }
 
     /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the pieces of loot it holds (the resource is the foe's).</summary>

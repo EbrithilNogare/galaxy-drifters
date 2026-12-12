@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Missions.Tests
 {
-    /// <summary>Missions: the main mission "Night shift" and Earth's collect contracts (data/missions.json, data/contracts.json), handed in from the cargo at Earth Station, paid in coins and XP.</summary>
+    /// <summary>Missions: the main mission "Night shift" and Earth's collect contracts (data/missions.json, data/contracts.json), handed in from the cargo at Earth Station, paid in lode and XP.</summary>
     public class MissionsTests
     {
         static Simulation Game(out int player)
@@ -27,7 +27,7 @@ namespace GD.Features.Missions.Tests
         }
 
         static ref Orders Orders(Simulation sim, int player) => ref sim.World.Find<Orders>().Get(player);
-        static int Coins(Simulation sim, int player) => sim.World.Find<Purse>().Get(player).Coins;
+        static int Lode(Simulation sim, int player) => sim.World.Find<Purse>().Get(player).Lode;
         static Stock Hold(Simulation sim, int player) => sim.World.Find<Hold>().Get(player).Items;
 
         [Test]
@@ -77,16 +77,16 @@ namespace GD.Features.Missions.Tests
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
             Assert.That(Orders(sim, player).Message, Is.EqualTo("Hand it in at Earth Station."));
             Dock(sim, player, true);
-            var coins = Coins(sim, player);
+            var lode = Lode(sim, player);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
-            Assert.That((Orders(sim, player).Active[0].Done, Hold(sim, player).Of("iron"), Coins(sim, player)), Is.EqualTo((offer.N - 10, 0, coins)), "a part handed in, nothing paid yet");
+            Assert.That((Orders(sim, player).Active[0].Done, Hold(sim, player).Of("iron"), Lode(sim, player)), Is.EqualTo((offer.N - 10, 0, lode)), "a part handed in, nothing paid yet");
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
             Assert.That(Orders(sim, player).Message, Is.EqualTo("No Iron in the hold."));
 
             var xp = sim.World.Find<GD.Features.Levels.Sim.Experience>().Get(player).Xp;
             Hold(sim, player).Add("iron", 50);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
-            Assert.That(Coins(sim, player), Is.EqualTo(coins + offer.Pay), "paid through the wallet, folded into the purse by Trade");
+            Assert.That(Lode(sim, player), Is.EqualTo(lode + offer.Pay), "paid through the wallet, folded into the purse by Trade");
             Assert.That(Hold(sim, player).Of("iron"), Is.EqualTo(40), "only what was still wanted");
             Assert.That((Orders(sim, player).Active.Count, Orders(sim, player).ContractsDone), Is.EqualTo((2, 1)));
             Assert.That(sim.World.Find<GD.Features.Levels.Sim.Experience>().Get(player).Xp, Is.EqualTo(xp + 40), "data/xp.json contract");
@@ -98,14 +98,14 @@ namespace GD.Features.Missions.Tests
             var sim = Game(out var player);
             Dock(sim, player, true);
             Hold(sim, player).Add("iron", 200);
-            var coins = Coins(sim, player);
+            var lode = Lode(sim, player);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
             Assert.That(Orders(sim, player).Progress, Is.EqualTo(200));
             Hold(sim, player).Add("iron", 200);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
             var o = Orders(sim, player);
             Assert.That((o.MainDone.Single(), o.Progress, Hold(sim, player).Of("iron")), Is.EqualTo(("night-shift", 0, 100)));
-            Assert.That(Coins(sim, player), Is.EqualTo(coins + 600));
+            Assert.That(Lode(sim, player), Is.EqualTo(lode + 600));
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o), Is.Null);
             Assert.That(o.Track, Is.Null, "nothing left to track");
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);

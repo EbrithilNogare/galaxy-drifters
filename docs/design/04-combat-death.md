@@ -10,9 +10,16 @@ Numbers: `design/gdd-data.js` → `shipRules`.
 Both are free. Single modules are never damaged.
 
 ## Ship loss
-HP at zero → the ship and its cargo are lost. Coins, salvage, modules, looks and the ship's setup stay.
+HP at zero → the ship and its cargo are lost. Lode, salvage, modules, looks and the ship's setup stay.
 The player wakes up at the last docked station and can fly another owned ship, get the lost ship back for 10% of its price (same setup, ready to fly),
 or take the free Nano.
 
 ## Weapons
-Lasers only: Pulse, Heavy. A shot has one colour and a soft glow, no white core. Aiming: see `07-ui-controls.md`.
+Lasers only: Pulse, Heavy. A laser fires a **beam**, not shots: while a ship fires at a target in range, every fitted laser burns a continuous beam for 1.0 s, rests 0.2 s and burns again (`data/combat.json` `beamOn`, `beamOff`).
+While it burns it deals dps × 1.2, so over a whole cycle a ship deals exactly its dps: the numbers of `data/modules.json` and `tools/balance.js` do not change. The Sim owns the timing (one tick of beam is one tick of damage, a burst starts one `laser.shot` event); the View only draws. Out of range there is no beam.
+**Look** (`data/beam.json`, colours and times are data): a thin white-hot core inside a soft glow in the shooter's colour (yours cyan, theirs red-orange), flickering a little, swelling in from the gun over 0.08 s. Where it lands depends on the target: on a **shield** the cells of its ball light up again and again, a cyan flare, cyan sparks and a ring that spreads
+(the ripple); on the **hull** orange sparks, a pale flash now and then and small chips of debris. The two are told by the target's own state (did its shield still have points at the last tick). Cheap: pooled ribbons and one dynamic mesh for every spark, nothing allocated per frame, no textures. Aiming: see `07-ui-controls.md`.
+
+## Own race
+You cannot attack human ships. Earth's traffic (Micro, Mili, Max Fighter flying round the station) has no weapons and no HP in the Sim: a click on it is a move, a double click does nothing, and it never attacks. Only ship classes listed in `data/foes.json` can be fought.
+Today that is the **Mining crew**: Mid Transporters of Earth's Mining Operation, human but not friendly. Each is passive and calm until you shoot it; then only that ship follows you, shoots back (the same beam) and stays angry until it dies, you die, or you have been farther away than `enemyForgets` for `forgetSeconds` (10 s) in a row. Its wreck gives Scrap like any other. Its label is yellow-orange and reads "Mining crew".

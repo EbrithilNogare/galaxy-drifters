@@ -11,7 +11,7 @@
   {"id": "ship3", "kind": "fleet", "name": "Three boats", "text": "Own 3 ships", "counter": "ships", "goal": 3, "pic": ["ship", "mili"]},
   {"id": "ship11", "kind": "fleet", "name": "Eleven boats", "text": "Own every ship", "counter": "ships", "goal": 11, "pic": ["ship", "maxt"]},
   {"id": "m4", "kind": "fleet", "name": "Like new", "text": "Own an M4 module", "counter": "m4", "goal": 1, "pic": ["module", "generator"]},
-  {"id": "coins1m", "kind": "fleet", "name": "Paid in full", "text": "Earn 1 000 000 coins", "counter": "earned", "goal": 1000000, "pic": ["resource", "aurelite"]},
+  {"id": "coins1m", "kind": "fleet", "name": "Paid in full", "text": "Earn 1 000 000 Lode", "counter": "earned", "goal": 1000000, "pic": ["resource", "aurelite"]},
   {"id": "jump1", "kind": "travel", "name": "The first fold", "text": "Jump to another star", "counter": "jumps", "goal": 1, "pic": ["module", "thruster"]},
   {"id": "galaxy4", "kind": "travel", "name": "Somebody built this", "text": "Reach the Halo", "counter": "galaxies", "goal": 4, "pic": ["resource", "pyrax"]},
   {"id": "contract", "kind": "missions", "name": "No questions", "text": "Finish 100 contracts", "counter": "contracts", "goal": 100, "pic": ["module", "cargo"]},

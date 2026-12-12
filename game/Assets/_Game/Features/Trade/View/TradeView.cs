@@ -8,7 +8,7 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>Trade's View: the coins of the HUD and the Trade screen (docs/design/07-ui-controls.md → GUI; design/gdd-data.js → ui.screens → trade): on the left the cargo, a kind at a time or
+    /// <summary>Trade's View: the lode of the HUD and the Trade screen (docs/design/07-ui-controls.md → GUI; design/gdd-data.js → ui.screens → trade): on the left the cargo, a kind at a time or
     /// all of it, on the right the modules of the station's shop with price and how many you own. It only turns presses into <see cref="TradeCommands.Sell"/> and <see cref="TradeCommands.Buy"/> commands
     /// and draws what the Sim says (<see cref="Purse"/>, <see cref="Hold"/>, <see cref="Locker"/>). The button that opens it is the HUD's, shown over a station.</summary>
     public static class TradeView
@@ -17,18 +17,18 @@ namespace GD.Features.Trade.View
 
         public static void Start(ViewContext view)
         {
-            view.Hud.Stat(HudSlots.Coins, Coins);
+            view.Hud.Stat(HudSlots.Lode, Lode);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<TradeScreen>().Init(view, big));
         }
 
-        static (float, float)? Coins(Simulation sim, int player)
+        static (float, float)? Lode(Simulation sim, int player)
         {
             var purses = sim.World.Find<Purse>();
-            return purses != null && purses.Has(player) ? (purses.Get(player).Coins, 0f) : ((float, float)?)null;
+            return purses != null && purses.Has(player) ? (purses.Get(player).Lode, 0f) : ((float, float)?)null;
         }
     }
 
-    /// <summary>The inside of the Trade screen: rebuilt whenever the coins, the cargo, the modules owned or the last refusal change, so a press shows at once.</summary>
+    /// <summary>The inside of the Trade screen: rebuilt whenever the lode, the cargo, the modules owned or the last refusal change, so a press shows at once.</summary>
     sealed class TradeScreen : MonoBehaviour, IScreenRefresh
     {
         ViewContext view;
@@ -56,7 +56,7 @@ namespace GD.Features.Trade.View
             ref var p = ref purses.Get(view.Player);
             var holds = sim.World.Find<Hold>();
             var hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
-            return (long)p.Coins * 1000003L ^ hold * 31 ^ (sim.World.Lockers.Has(view.Player) ? (long)Locker.Hash(7, sim.World.Lockers.Get(view.Player)) : 0) ^ p.Version * 7919L ^ (long)p.Refused << 40 ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim);
+            return (long)p.Lode * 1000003L ^ hold * 31 ^ (sim.World.Lockers.Has(view.Player) ? (long)Locker.Hash(7, sim.World.Lockers.Get(view.Player)) : 0) ^ p.Version * 7919L ^ (long)p.Refused << 40 ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim);
         }
 
         /// <summary>What the lab keeps for Trade (Core's cells and module parts) and the player's level, folded into the key, so a press on Buy shows at once.</summary>
@@ -92,7 +92,7 @@ namespace GD.Features.Trade.View
             Column(col + 10, col, h - below, "Modules");
             Cargo(sim, purse, 0, col, row, z, h - below);
             Modules(sim, purse, col + 10, col, row, z);
-            Kit.Text(root, "Coins  " + purse.Coins, w - (big ? 120 : 64) - 14, big ? -43 : -27, Palette.CoinText, 2, 1);   // in the frame's title row, left of Close
+            Kit.Text(root, "Lode  " + purse.Lode, w - (big ? 120 : 64) - 14, big ? -43 : -27, Palette.LodeText, 2, 1);   // in the frame's title row, left of Close
             if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, h - 14 * z + 2, Palette.Bad, z, .5f);
         }
 
@@ -120,7 +120,7 @@ namespace GD.Features.Trade.View
                     var id = items.IdAt(i);
                     Kit.Text(root, res.Name, x + 12, y + (row - 7 * z) / 2f, Palette.White, z);
                     Kit.Text(root, amount + " PCS", x + 12 + (big ? 230 : 120), y + (row - 7 * z) / 2f, Palette.Dim, z);
-                    Kit.Text(root, "+" + worth, x + w - 16 - bw, y + (row - 7 * z) / 2f, Palette.CoinText, z, 1);
+                    Kit.Text(root, "+" + worth, x + w - 16 - bw, y + (row - 7 * z) / 2f, Palette.LodeText, z, 1);
                     Kit.Button(root, x + w - 10 - bw, y, bw, row - 2, "Sell", () => Send(TradeCommands.SellOf(id)), z);
                     y += row;
                 }
@@ -154,12 +154,12 @@ namespace GD.Features.Trade.View
                     var price = module.Price * mark.Price;
                     var enough = mark.Parts == 0 || have >= mark.Parts;
                     var reached = level >= mark.Level;
-                    var can = purse.Coins >= price && enough && reached;
+                    var can = purse.Lode >= price && enough && reached;
                     float ty = y + (row - 7 * z) / 2f;
                     var cost = price.ToString();
                     var left = right - PixelFont.Width(PixelFont.Normalize(cost), z) - 12 * z;   // the next thing to the left of the price
                     Kit.Text(root, module.Name + (markNumber > 1 ? " M" + markNumber : ""), x + 12, ty, Palette.White, z);
-                    Kit.Text(root, cost, right, ty, purse.Coins >= price ? Palette.CoinText : Palette.Bad, z, 1);
+                    Kit.Text(root, cost, right, ty, purse.Lode >= price ? Palette.LodeText : Palette.Bad, z, 1);
                     if (mark.Parts > 0)
                     {
                         var need = "PARTS " + mark.Parts;
@@ -187,7 +187,7 @@ namespace GD.Features.Trade.View
                 float ty = y + (row - 7 * z) / 2f;
                 var plus = "+" + pay;
                 Kit.Text(root, module.Name + " M" + item.Mark, x + 12, ty, Palette.White, z);
-                Kit.Text(root, plus, right, ty, Palette.CoinText, z, 1);
+                Kit.Text(root, plus, right, ty, Palette.LodeText, z, 1);
                 Kit.Text(root, "x" + item.Count, right - PixelFont.Width(PixelFont.Normalize(plus), z) - 12 * z, ty, Palette.Dim, z, 1);
                 var module1 = item.Module; var mark1 = item.Mark;
                 Kit.Button(root, x + w - 10 - bw, y, bw, row - 2, "Sell", () => Send(TradeCommands.ResellOf(module1, mark1)), z);
@@ -205,10 +205,10 @@ namespace GD.Features.Trade.View
             float ty = y + (row - 7 * z) / 2f;
             var cost = price.ToString();
             Kit.Text(root, "Fuel cell", x + 12, ty, Palette.White, z);
-            Kit.Text(root, cost, right, ty, purse.Coins >= price ? Palette.CoinText : Palette.Bad, z, 1);
+            Kit.Text(root, cost, right, ty, purse.Lode >= price ? Palette.LodeText : Palette.Bad, z, 1);
             Kit.Text(root, "CELLS " + store.Count + "/" + store.Max, right - PixelFont.Width(PixelFont.Normalize(cost), z) - 12 * z, ty, store.HasRoom ? Palette.Dim : Palette.Bad, z, 1);
             var b = Kit.Button(root, x + w - 10 - bw, y, bw, row - 2, "Buy", () => Send(TradeCommands.Cell), z);
-            b.Interactable = purse.Coins >= price && store.HasRoom;
+            b.Interactable = purse.Lode >= price && store.HasRoom;
             return y + row;
         }
 

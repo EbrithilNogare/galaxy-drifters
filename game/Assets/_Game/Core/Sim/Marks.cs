@@ -18,7 +18,7 @@ namespace GD.Core.Sim
         public float Grow { get; }
         public float Mult { get; }
         public int Price { get; }
-        /// <summary>The module parts (made in the lab) a module of this mark costs on top of its coins; 0 for none.</summary>
+        /// <summary>The module parts (made in the lab) a module of this mark costs on top of its lode; 0 for none.</summary>
         public int Parts { get; }
 
         public Mark(Fields f)
@@ -66,22 +66,22 @@ namespace GD.Core.Sim
         public static Topic<Category> Topic() => new Topic<Category>("categories", f => new Category(f));
     }
 
-    /// <summary>What a new game starts with, data/start.json (one entry, "default"; design/gdd-data.js → shipRules.start): coins, the ship flown, the module copies owned
-    /// (<c>"id:mark"</c> → count) and where they are fitted (the cells are numbered as in <see cref="ShipShape"/>). The trade feature gives the coins, the fitting feature the rest.</summary>
+    /// <summary>What a new game starts with, data/start.json (one entry, "default"; design/gdd-data.js → shipRules.start): lode, the ship flown, the module copies owned
+    /// (<c>"id:mark"</c> → count) and where they are fitted (the cells are numbered as in <see cref="ShipShape"/>). The trade feature gives the lode, the fitting feature the rest.</summary>
     public sealed class StartKit : IEntry, ILinks
     {
         public const string Default = "default";
 
         public string Id { get; }
-        public int Coins { get; }
+        public int Lode { get; }
         public string Ship { get; }
         public (string module, int mark, int count)[] Modules { get; }
         public Placed[] Fitting { get; }
 
         public StartKit(Fields f)
         {
-            Id = f.String("id"); Coins = f.Int("coins"); Ship = f.String("ship");
-            if (Coins < 0 || Coins > 1000000) throw f.Bad("coins", $"is {Coins}, must be 0 to 1000000");
+            Id = f.String("id"); Lode = f.Int("lode"); Ship = f.String("ship");
+            if (Lode < 0 || Lode > 1000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 1000000");
             var list = new List<(string, int, int)>();
             foreach (var pair in f.Numbers("modules"))
             {

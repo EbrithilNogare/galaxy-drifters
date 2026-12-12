@@ -65,13 +65,13 @@ namespace GD.EditorTools
         }
     }
 
-    /// <summary>Combat's models: the Pulse laser's bolt, the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
+    /// <summary>Combat's models: the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
     public static class CombatSetup
     {
         public const string Asset = "Assets/_Game/Features/Combat/View/Resources/CombatModels.asset";
 
         public static void Run() => ModelSetups.Run(Asset, Wanted());
 
-        public static List<string> Wanted() => new List<string> { "bolt_laser", "wreck_fresh", "salvage_crate" };
+        public static List<string> Wanted() => new List<string> { "wreck_fresh", "salvage_crate" };
     }
 }

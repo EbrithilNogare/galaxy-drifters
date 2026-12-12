@@ -58,6 +58,7 @@ namespace GD.Features.Achievements.Tests
         public void AnEventTheDataNamesCountsAndTheGoalEarnsTheAchievementOnce()
         {
             var sim = Game(out var maker, out var player);
+            var paid = AppSimTests.RepoData().Get(Achievement.Topic()).ToList().FindIndex(x => x.Id == "coins1m");
             var unlocked = 0;
             for (int i = 0; i < 3; i++)
             {
@@ -98,12 +99,12 @@ namespace GD.Features.Achievements.Tests
         }
 
         [Test]
-        public void CoinsEarnedAddUpFromSalesAndContractsAndMissions()
+        public void LodeEarnedAddUpFromSalesAndContractsAndMissions()
         {
             var sim = Game(out var maker, out var player);
-            foreach (var (type, coins) in new[] { ("cargo.sold", 400), ("contract.done", 600), ("mission.done", 1000) })
+            foreach (var (type, lode) in new[] { ("cargo.sold", 400), ("contract.done", 600), ("mission.done", 1000) })
             {
-                maker.Next = new Event(type, player, coins, value: 7);
+                maker.Next = new Event(type, player, lode, value: 7);
                 sim.Step();
             }
             Assert.That(Count(sim, player, "earned"), Is.EqualTo(2000));
@@ -111,6 +112,30 @@ namespace GD.Features.Achievements.Tests
             maker.Next = new Event("cargo.sold", player, 998_000);
             sim.Step();
             Assert.That(Got(sim, player, "coins1m"), Is.True, "Paid in full");
+        }
+
+        [Test]
+        public void AnAchievementEarnedInAVersionFiveSaveKeepsItsIdAfterTheLodeRenameAndPopsUpNothingNew()
+        {
+            // the currency was renamed (version 6) but the id of "Paid in full" stays coins1m: ids are saved, players never see them
+            var dir = new System.IO.DirectoryInfo(NUnit.Framework.TestContext.CurrentContext.TestDirectory);
+            while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
+            var text = System.IO.File.ReadAllText(System.IO.Path.Combine(dir.FullName, "tests", "saves", "v5-achievements.json"));
+            Assert.That(text, Does.Contain("\"got\":\"rock1 kill1\""));
+            text = text.Replace("\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"", "\"got\":\"rock1 kill1 coins1m\",\"n\":\"deaths 2,kills 1,rocks 12,earned 1000000\"");
+            var save = Save.Read(text, GameSave.Rules(AppSimTests.RepoData()));
+            Assert.That(save.Achievements.Got, Does.Contain("coins1m"), "the upgrade left the id as it was");
+            var sim = new Simulation(1, new AchievementsSystem(AppSimTests.RepoData()));
+            var player = sim.World.Create();
+            sim.World.Ships.Set(player, new Ship { Class = "nano" });
+            sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
+            GameSave.Apply(sim, player, save, 0);
+            var paid = AppSimTests.RepoData().Get(Achievement.Topic()).ToList().FindIndex(x => x.Id == "coins1m");
+            var unlocked = 0;
+            for (int i = 0; i < 5; i++) { sim.Step(); foreach (var e in sim.Events.Items) if (e.Type == AchievementsFeature.Unlocked && e.Other == paid) unlocked++; }
+            Assert.That(Got(sim, player, "coins1m"), Is.True, "still earned");
+            Assert.That(unlocked, Is.EqualTo(0), "no popup for it: it was earned already");
+            Assert.That(GameSave.Capture(sim, player, save, 0).Achievements.Got, Does.Contain("coins1m"), "and it is saved again");
         }
 
         [Test]

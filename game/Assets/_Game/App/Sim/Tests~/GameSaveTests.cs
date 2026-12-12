@@ -26,7 +26,7 @@ namespace GD.App.Sim.Tests
                 sim.Send(new Command(type, entity, new Vec2(x, y)));
                 sim.Step();
             }
-            At(2, Pickups.Take, 6); sim.Send(new Command(Pickups.Take, 7));
+            At(2, Pickups.Take, 8); sim.Send(new Command(Pickups.Take, 9));
             At(701, "move.to", player, 89, 6);
             At(1001, "trade.sell", player);
             At(1006, "trade.buy:repair:1", player);
@@ -34,7 +34,7 @@ namespace GD.App.Sim.Tests
             At(1030, "levels.grant", player, 60);
             At(1031, "lab.away:10800", player);
             At(1040, "lab.craft:cell", player);
-            At(1041, Pickups.Take, 8);
+            At(1041, Pickups.Take, 10);
             sim.Step(1500);
             return sim;
         }
@@ -49,7 +49,7 @@ namespace GD.App.Sim.Tests
             var lab = saved.Lab;
             Assert.That((lab.Queue.Count, lab.Done.Count, lab.Cells, lab.Parts, lab.Upgrade, lab.Research, lab.Zone, lab.Saved), Is.EqualTo((0, 0, 0, 0, "", "", "haven", Now)), "a new lab, saved now");
             var kit = StartKit.Of(data);
-            var expected = new SaveData { Coins = kit.Coins, Shield = (int)sim.World.Stats.Get(player).Shield, Lab = lab };
+            var expected = new SaveData { Lode = kit.Lode, Shield = (int)sim.World.Stats.Get(player).Shield, Lab = lab };
             expected.Ships[0].Hp = Ships.Find(data, expected.Flying).Hull;
             expected.Stock = kit.Modules.Select(m => new Stocked(m.module, m.mark, m.count)).ToList();
             expected.Setups.Add(new ShipSetup { Ship = kit.Ship, Fitting = kit.Fitting.ToList() });
@@ -61,7 +61,7 @@ namespace GD.App.Sim.Tests
         {
             var played = Played(out var player);
             var first = GameSave.Capture(played, player, null, Now);
-            Assert.That((first.Coins, first.Xp, first.Level, first.Cargo.Sum(), first.Lab.Queue.Count), Is.EqualTo((410, 65, 2, 105, 1)), "the play changed what is saved");
+            Assert.That((first.Lode, first.Xp, first.Level, first.Cargo.Sum(), first.Lab.Queue.Count), Is.EqualTo((410, 65, 2, 105, 1)), "the play changed what is saved");
             Assert.That(first.Stock.Single(s => s.Module == "repair").Count, Is.EqualTo(1));
             var text = Text(first);
             TestContext.Out.WriteLine(text);
@@ -85,24 +85,24 @@ namespace GD.App.Sim.Tests
         public void ASaveAtTheLimitsThatEarnsMoreStillWrites()
         {
             var data = Repo();
-            var save = new SaveData { X = 89, Y = 6, Coins = Save.MaxSingle, Xp = Save.MaxSingle, Level = Save.MaxLevel, Shield = Save.MaxSingle };
+            var save = new SaveData { X = 89, Y = 6, Lode = Save.MaxSingle, Xp = Save.MaxSingle, Level = Save.MaxLevel, Shield = Save.MaxSingle };
             save.Ships[0].Hp = Save.MaxSingle;
             save.Stock.Add(new Stocked("repair", 1, Save.MaxCount));
             save.Cargo.AddRange(Enumerable.Repeat(Save.MaxCount, data.Get(Resource.Topic()).Count));
             var text = Text(save);
             var sim = NewGame.Create(1, data, out var player, Save.Read(text, Rules()), Now);
             sim.Step(2);
-            sim.Send(new Command("trade.sell:iron", player));   // coins over the limit
+            sim.Send(new Command("trade.sell:iron", player));   // lode over the limit
             sim.Send(new Command("levels.grant", player, new Vec2(60, 0)));
             sim.Step(2);
-            Assert.That(sim.World.Find<Wallet>().Get(player).Coins, Is.GreaterThan(Save.MaxSingle + 300), "the sale went over the limit, by more than the buy costs");
+            Assert.That(sim.World.Find<Wallet>().Get(player).Lode, Is.GreaterThan(Save.MaxSingle + 300), "the sale went over the limit, by more than the buy costs");
             Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(Save.MaxLevel), "XP stops at the highest level");
             sim.Send(new Command("trade.buy:repair:1", player));   // one copy over the limit
             sim.Step(2);
             Assert.That(sim.World.Lockers.Get(player).Items.Count("repair", 1), Is.EqualTo(Save.MaxCount + 1));
             var saved = GameSave.Capture(sim, player, Save.Read(text, Rules()), Now);
             Assert.DoesNotThrow(() => Text(saved));
-            Assert.That((saved.Coins, saved.Level, saved.Stock.Single(s => s.Module == "repair").Count), Is.EqualTo((Save.MaxSingle, Save.MaxLevel, Save.MaxCount)));
+            Assert.That((saved.Lode, saved.Level, saved.Stock.Single(s => s.Module == "repair").Count), Is.EqualTo((Save.MaxSingle, Save.MaxLevel, Save.MaxCount)));
         }
 
         static string[] OldSaves()
@@ -128,7 +128,7 @@ namespace GD.App.Sim.Tests
             switch (system)
             {
                 case "FitSystem": return string.Join("|", d.Setups.OrderBy(s => s.Ship, System.StringComparer.Ordinal).Select(s => s.Ship + ":" + string.Join(",", s.Fitting.OrderBy(q => q.Cell).Select(q => q.Module + q.Mark + "@" + q.Cell + q.Turned))));
-                case "TradeSystem": return d.Coins.ToString();
+                case "TradeSystem": return d.Lode.ToString();
                 case "LevelsSystem": return d.Xp + "/" + d.Level;
                 case "LabSystem": return Text(new SaveData { Lab = d.Lab });
                 case "CombatSystem": return d.Shield + "/" + d.Ships.Single(s => s.Id == d.Flying).Hp;

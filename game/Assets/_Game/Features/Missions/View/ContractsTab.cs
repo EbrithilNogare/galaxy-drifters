@@ -22,7 +22,7 @@ namespace GD.Features.Missions.View
             rx = Stat(rx, top, "New offers", mins <= 0 ? "now" : "in " + mins + " min", Palette.Normal);
             var pays = 0;
             foreach (var j in o.Active) pays += j.Pay;
-            rx = Stat(rx, top, "Active pays", pays + " c", Palette.Coins);
+            rx = Stat(rx, top, "Active pays", pays + " LD", Palette.Lode);
             Kit.Text(root, "Slots", rx, top, Palette.Dim, z, 1);
             for (int i = 0; i < t.Slots; i++) Box(root, rx - (t.Slots - i) * 16 * z + 2 * z, top + 12 * z, 13 * z, 7 * z, i < o.Active.Count ? Fill : Line);
 
@@ -73,7 +73,7 @@ namespace GD.Features.Missions.View
             if (route) Kit.Text(plate.transform, "Sol > " + t.From, cRoute, ty, Palette.Normal, z);
             Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, Haven);
             Kit.Text(plate.transform, "Haven", cZone + 10 * z, ty, Palette.Normal, z);
-            Kit.Text(plate.transform, j.Pay + " c", cPays, ty, Palette.Coins, z, 1);
+            Kit.Text(plate.transform, j.Pay + " LD", cPays, ty, Palette.Lode, z, 1);
             var worth = Worth(j);
             Kit.Text(plate.transform, worth <= 0 ? "-" : "+" + Mathf.RoundToInt((j.Pay - worth) * 100f / worth) + " %", cVs, ty, worth > 0 && j.Pay > worth ? Palette.Good : Palette.Dim, z, 1);
             Box(parent, 0, y + row - 1, w, 1, Palette.Hex("#1f262e"));

@@ -22,7 +22,7 @@ namespace GD.Core.Sim.Tests
             Assert.That((d.Lab.Cells, d.Lab.Parts, d.Lab.Saved, d.Lab.Upgrade, d.Lab.Research, d.Lab.Zone), Is.EqualTo((0, 0, 0L, "", "", "")), "a new lab, never saved: no time away");
             var text = Save.Write(d, Rules);
             Assert.That(Json.Parse(text).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
-            Assert.That(Save.Read(text, Rules).Coins, Is.EqualTo(500), "everything else came along");
+            Assert.That(Save.Read(text, Rules).Lode, Is.EqualTo(500), "everything else came along");
         }
 
         [Test]

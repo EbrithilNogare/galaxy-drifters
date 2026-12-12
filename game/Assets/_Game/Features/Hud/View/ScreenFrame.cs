@@ -62,7 +62,7 @@ namespace GD.Features.Hud.View
             int bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10;
             string title = Open;
             foreach (var e in MenuPanel.Entries) if (e.Id == Open) title = e.Title;
-            Kit.Text(card.transform, title, 16, top + (bh - 14) / 2f, Palette.CoinText, 2);
+            Kit.Text(card.transform, title, 16, top + (bh - 14) / 2f, Palette.GoldText, 2);
             Kit.Button(card.transform, pw - 12 - bw, top, bw, bh, Open == "Fit" ? "Fly" : "Close", Close, z);   // the Fit screen's way out is back to flying (the user's design)
             int header = top + bh + 8;
             Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, ph - header - 12);

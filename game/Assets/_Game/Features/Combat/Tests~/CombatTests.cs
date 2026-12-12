@@ -7,10 +7,10 @@ using NUnit.Framework;
 
 namespace GD.Features.Combat.Tests
 {
-    /// <summary>Combat: the order of damage, the shield's pause, anger and forgetting, loss of the ship, wrecks. Pilots are entities 3 to 5 (Micro, Mili, Max Fighter).</summary>
+    /// <summary>Combat: the order of damage, the shield's pause, anger and forgetting, loss of the ship, wrecks. Entities 3 and 4 are the Mining Operation's crew (Mid Transporters, data/foes.json: the only pilots that can be fought), 5 to 7 are Earth traffic (Micro, Mili, Max Fighter) that cannot.</summary>
     public class CombatTests
     {
-        const int Micro = 3, Mili = 4;
+        const int Crew = 3, Other = 4, Traffic = 5;
 
         static Simulation Game(out int player)
         {
@@ -44,24 +44,27 @@ namespace GD.Features.Combat.Tests
         public void ShieldTakesTheHitsFirstThenHpAndAnEmptiedShieldWaitsBeforeItRecharges()
         {
             var sim = Game(out var player);
-            var micro = sim.World.Find<Fighter>();
+            var micro = sim.World.Find<Fighter>();   // the store of every fighter
             var at = new Vec2(10, 0);
-            Put(sim, Micro, at);
-            Aim(sim, Micro);
-            Run(sim, 3, Micro, at);   // the first shot: 20 dps x 0.4 s
-            Assert.That(micro.Get(Micro).Shield, Is.EqualTo(20f - 8f).Within(0.5f), "the shield takes it");
-            Assert.That(micro.Get(Micro).Hp, Is.EqualTo(micro.Get(Micro).HpMax), "HP is untouched while the shield has points");
-            Run(sim, 40, Micro, at);   // 1.3 s: the shield (20) is gone, the overflow of the third shot went to HP
-            ref var m = ref micro.Get(Micro);
+            Put(sim, Crew, at);
+            Aim(sim, Crew);
+            Run(sim, 3, Crew, at);   // three ticks of the beam: 20 dps x 1.2 (on 1 s, off 0.2 s) / 30 ticks = 0.8 each
+            Assert.That(micro.Get(Crew).Shield, Is.EqualTo(30f - 3 * 0.8f).Within(0.5f), "the shield takes it");
+            Assert.That(micro.Get(player).Beaming, Is.True, "the beam burns");
+            Assert.That(micro.Get(Crew).Hp, Is.EqualTo(micro.Get(Crew).HpMax), "HP is untouched while the shield has points");
+            for (int i = 0; i < 300 && micro.Get(Crew).Shield > 0; i++) Run(sim, 1, Crew, at);   // bursts of 1 s with 0.2 s between: the shield (30, it recharges a little) goes in about 2 s
+            ref var m = ref micro.Get(Crew);
             Assert.That(m.Shield, Is.EqualTo(0f), "no recharge while the pause runs");
-            Assert.That(m.Hp, Is.LessThan(m.HpMax));
-            Aim(sim, Micro);   // fire again = stop
+            Assert.That(micro.Get(player).Shots, Is.GreaterThanOrEqualTo(2), "two bursts or more so far");
+            Run(sim, 20, Crew, at);
+            Assert.That(micro.Get(Crew).Hp, Is.LessThan(micro.Get(Crew).HpMax), "what the beam does after the shield is gone goes to HP");
+            Aim(sim, Crew);   // fire again = stop
             Run(sim, 1);
             Assert.That(micro.Get(player).Firing, Is.False, "your guns are off");
-            Run(sim, 4 * 30, Micro, at);
-            Assert.That(micro.Get(Micro).Shield, Is.EqualTo(0f), "still paused 4 s after it hit zero");
-            Run(sim, 2 * 30, Micro, at);
-            Assert.That(micro.Get(Micro).Shield, Is.GreaterThan(0f), "recharging again after 5 s");
+            Run(sim, 4 * 30, Crew, at);
+            Assert.That(micro.Get(Crew).Shield, Is.EqualTo(0f), "still paused 4 s after it hit zero");
+            Run(sim, 2 * 30, Crew, at);
+            Assert.That(micro.Get(Crew).Shield, Is.GreaterThan(0f), "recharging again after 5 s");
         }
 
         [Test]
@@ -69,29 +72,113 @@ namespace GD.Features.Combat.Tests
         {
             var sim = Game(out var player);
             var fighters = sim.World.Find<Fighter>();
-            Put(sim, Micro, new Vec2(10, 0)); Put(sim, Mili, new Vec2(14, 0));
-            Aim(sim, Micro);
+            Put(sim, Crew, new Vec2(10, 0)); Put(sim, Other, new Vec2(14, 0));
+            Aim(sim, Crew);
             Run(sim, 20);
-            Assert.That(fighters.Get(Micro).Angry, Is.True);
-            Assert.That(sim.World.Npcs.Get(Micro).Follow, Is.EqualTo(player), "it follows the one it is angry at");
-            Assert.That(fighters.Get(Mili).Angry, Is.False, "its neighbour stays calm");
-            Assert.That(sim.World.Npcs.Get(Mili).Follow, Is.EqualTo(0));
-            Put(sim, player, new Vec2(0, 3000 / Ships.PixelsPerCell + 50));   // beyond enemyForgets
-            Run(sim, 2);
-            Assert.That(fighters.Get(Micro).Angry, Is.False);
-            Assert.That(sim.World.Npcs.Get(Micro).Follow, Is.EqualTo(0), "it lets go of you");
+            Assert.That(fighters.Get(Crew).Angry, Is.True);
+            Assert.That(sim.World.Npcs.Get(Crew).Follow, Is.EqualTo(player), "it follows the one it is angry at");
+            Assert.That(fighters.Get(Other).Angry, Is.False, "its neighbour stays calm");
+            Assert.That(sim.World.Npcs.Get(Other).Follow, Is.EqualTo(0));
+            Put(sim, player, new Vec2(0, 3000 / Ships.PixelsPerCell + 50));   // beyond enemyForgets (the crew member is held where it is: it would fly after you)
+            Run(sim, 9 * 30, Crew, new Vec2(10, 0));
+            Assert.That(fighters.Get(Crew).Angry, Is.True, "data/combat.json forgetSeconds 10: nine seconds away is not long enough");
+            Run(sim, 2 * 30, Crew, new Vec2(10, 0));
+            Assert.That(fighters.Get(Crew).Angry, Is.False);
+            Assert.That(sim.World.Npcs.Get(Crew).Follow, Is.EqualTo(0), "it lets go of you");
+            Assert.That(fighters.Get(Crew).Beaming, Is.False);
+        }
+
+        [Test]
+        public void EarthTrafficCannotBeFoughtAndNeverFightsBackAndAnAttackOnItDoesNothing()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            Assert.That(fighters.Has(Crew) && fighters.Has(Other), Is.True, "the Mining Operation's crew can be fought");
+            foreach (var traffic in new[] { Traffic, Traffic + 1, Traffic + 2 })
+            {
+                Assert.That(sim.World.Npcs.Has(traffic) && !fighters.Has(traffic), Is.True, "own race: an NPC ship, but no fighter");
+                Put(sim, traffic, new Vec2(10, 0));
+                sim.Send(new Command(Combat.Sim.Combat.Focus, traffic));
+                sim.Send(new Command(Combat.Sim.Combat.Fire, traffic));
+            }
+            Run(sim, 3 * 30);
+            Assert.That(fighters.Get(player).Target, Is.EqualTo(0), "the player's guns took no aim");
+            Assert.That(fighters.Get(player).Firing, Is.False);
+            Assert.That(fighters.Get(player).Hp, Is.EqualTo(fighters.Get(player).HpMax), "and nobody shot at the player");
+            Assert.That(sim.World.Alive(Traffic), Is.True);
+        }
+
+        [Test]
+        public void TheCrewStaysPassiveUntilHitThenFightsBackWithABeamOfItsOwn()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            Put(sim, Crew, new Vec2(10, 0));
+            Run(sim, 5 * 30, Crew, new Vec2(10, 0));
+            Assert.That((fighters.Get(Crew).Angry, fighters.Get(Crew).Firing, fighters.Get(player).Hits), Is.EqualTo((false, false, 0)), "close to the player and still it does nothing");
+            Aim(sim, Crew);
+            Run(sim, 5, Crew, new Vec2(10, 0));
+            Assert.That((fighters.Get(Crew).Angry, fighters.Get(Crew).Firing, fighters.Get(Crew).Beaming), Is.EqualTo((true, true, true)));
+            Assert.That(fighters.Get(player).Hits, Is.GreaterThan(0), "its beam reaches the player");
+        }
+
+        [Test]
+        public void ABeamDealsTheDpsOnAverageNotMore()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            Put(sim, Crew, new Vec2(10, 0));
+            fighters.Get(Crew).Shield = 0; fighters.Get(Crew).ShieldMax = 0;
+            var hp = fighters.Get(Crew).Hp;
+            Aim(sim, Crew);
+            Run(sim, 36 * 10, Crew, new Vec2(10, 0));   // ten whole cycles of 1 s on and 0.2 s off: 12 s, 20 dps
+            Assert.That(hp - fighters.Get(Crew).Hp, Is.EqualTo(20f * 12f).Within(2f), "the old shots did dps too: the balance holds");
+        }
+
+        [Test]
+        public void StoppingAndStartingTheGunsInTheRestDoesNotSkipTheRest()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            var at = new Vec2(10, 0);
+            Put(sim, Crew, at);
+            Aim(sim, Crew);
+            while (!fighters.Get(player).Beaming) Run(sim, 1, Crew, at);   // the burst begins ...
+            while (fighters.Get(player).Beaming) Run(sim, 1, Crew, at);    // ... and ends: the first tick of the rest of 6
+            Run(sim, 1, Crew, at);   // the second tick of the rest
+            Assert.That(fighters.Get(player).Beaming, Is.False, "resting");
+            sim.Send(new Command(Combat.Sim.Combat.Fire, Crew));   // off ...
+            sim.Send(new Command(Combat.Sim.Combat.Fire, Crew));   // ... and on again in the same tick
+            for (int i = 0; i < 4; i++) { Run(sim, 1, Crew, at); Assert.That(fighters.Get(player).Beaming, Is.False, $"tick {i} of the rest: the cycle went on, it was not restarted"); }
+            Run(sim, 1, Crew, at);
+            Assert.That(fighters.Get(player).Beaming, Is.True, "the rest is over: the next burst");
+            Assert.That(fighters.Get(player).Shots, Is.EqualTo(2), "two bursts");
+        }
+
+        [Test]
+        public void ABeamOnlyBurnsWhileTheTargetIsInRange()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            Put(sim, Crew, new Vec2(60, 0));   // beyond the laser (430 px, 59 cells)
+            Aim(sim, Crew);
+            Run(sim, 40, Crew, new Vec2(60, 0));
+            Assert.That(fighters.Get(player).Beaming, Is.False);
+            Assert.That(fighters.Get(Crew).Shield, Is.EqualTo(fighters.Get(Crew).ShieldMax));
+            Run(sim, 40, Crew, new Vec2(20, 0));
+            Assert.That(fighters.Get(player).Beaming || fighters.Get(player).Cycle > 0, Is.True, "in range: a burst starts");
         }
 
         [Test]
         public void AnAngryPilotHoversAtItsKeepingDistanceInsteadOfSittingOnTopOfYou()
         {
             var sim = Game(out var player);
-            Put(sim, Micro, new Vec2(1, 1));   // right on top of the player when it gets hit
-            Aim(sim, Micro);
+            Put(sim, Crew, new Vec2(1, 1));   // right on top of the player when it gets hit
+            Aim(sim, Crew);
             Run(sim, 1);
             sim.World.Find<Fighter>().Get(player).Firing = false;   // no more damage: only the chase is looked at
             Run(sim, 15 * 30);
-            var far = (sim.World.Bodies.Get(Micro).Pos - sim.World.Bodies.Get(player).Pos).Length;
+            var far = (sim.World.Bodies.Get(Crew).Pos - sim.World.Bodies.Get(player).Pos).Length;
             Assert.That(far, Is.InRange(9f, 17f), "about 0.6 of the laser range (21.5 cells): it backed off and keeps its distance");
         }
 
@@ -99,19 +186,19 @@ namespace GD.Features.Combat.Tests
         public void AnAngryPilotNeverOverlapsYouNotOnTheFirstTickNorWhenYouFlyIntoIt()
         {
             var sim = Game(out var player);
-            Put(sim, Micro, new Vec2(1, 1));   // right on top of the player when it gets hit
-            Aim(sim, Micro);
+            Put(sim, Crew, new Vec2(1, 1));   // right on top of the player when it gets hit
+            Aim(sim, Crew);
             float gap = 0, closest = float.MaxValue;
             int angryTicks = 0;
             for (int i = 0; i < 400; i++)
             {
                 if (i == 1) sim.World.Find<Fighter>().Get(player).Firing = false;
-                if (i > 60) sim.Send(new Command(Commands.MoveTo, player, sim.World.Bodies.Get(Micro).Pos));   // ram it
+                if (i > 60) sim.Send(new Command(Commands.MoveTo, player, sim.World.Bodies.Get(Crew).Pos));   // ram it
                 sim.Step();
-                if (sim.World.Npcs.Get(Micro).Follow == 0) continue;   // not angry yet: it is still on its rounds
-                gap = 0.5f * sim.World.Npcs.Get(Micro).Keep;   // data/pilotflight.json "gap" x keep
+                if (sim.World.Npcs.Get(Crew).Follow == 0) continue;   // not angry yet: it is still on its rounds
+                gap = 0.5f * sim.World.Npcs.Get(Crew).Keep;   // data/pilotflight.json "gap" x keep
                 angryTicks++;
-                closest = System.Math.Min(closest, (sim.World.Bodies.Get(Micro).Pos - sim.World.Bodies.Get(player).Pos).Length);
+                closest = System.Math.Min(closest, (sim.World.Bodies.Get(Crew).Pos - sim.World.Bodies.Get(player).Pos).Length);
             }
             Assert.That(angryTicks, Is.GreaterThan(300));
             Assert.That(gap, Is.GreaterThan(5f));
@@ -125,9 +212,9 @@ namespace GD.Features.Combat.Tests
             var fighters = sim.World.Find<Fighter>();
             sim.World.Find<Salvage>().Get(player).Items.Add("scrap", 4);
             Put(sim, player, new Vec2(60, 40));
-            Put(sim, Micro, new Vec2(70, 40));
+            Put(sim, Crew, new Vec2(70, 40));
             fighters.Get(player).Hp = 1; fighters.Get(player).Shield = 0; fighters.Get(player).ShieldDown = 1000;
-            Aim(sim, Micro);   // you shoot it, it shoots back and you die
+            Aim(sim, Crew);   // you shoot it, it shoots back and you die
             var seen = Run(sim, 60);
             Assert.That(seen, Does.Contain(ShipEvents.Lost));
             var b = sim.World.Bodies.Get(player);
@@ -135,7 +222,7 @@ namespace GD.Features.Combat.Tests
             Assert.That(fighters.Get(player).Hp, Is.EqualTo(fighters.Get(player).HpMax), "a fresh ship");
             Assert.That(sim.World.Find<Salvage>().Get(player).Items.Of("scrap"), Is.EqualTo(4), "salvage is never lost");
             Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo("nano"));
-            Assert.That(fighters.Get(Micro).Angry, Is.False, "the killer forgets");
+            Assert.That(fighters.Get(Crew).Angry, Is.False, "the killer forgets");
             Assert.That(fighters.Get(player).Target, Is.EqualTo(0));
         }
 
@@ -143,12 +230,12 @@ namespace GD.Features.Combat.Tests
         public void ADestroyedPilotLeavesAWreckThatPaysSalvageNotCargo()
         {
             var sim = Game(out var player);
-            sim.World.Find<Fighter>().Get(Micro).Hp = 5; sim.World.Find<Fighter>().Get(Micro).Shield = 0;
-            Put(sim, Micro, new Vec2(10, 0));
-            Aim(sim, Micro);
+            sim.World.Find<Fighter>().Get(Crew).Hp = 5; sim.World.Find<Fighter>().Get(Crew).Shield = 0;
+            Put(sim, Crew, new Vec2(10, 0));
+            Aim(sim, Crew);
             var seen = Run(sim, 20);
             Assert.That(seen, Does.Contain(Combat.Sim.Combat.Destroyed));
-            Assert.That(sim.World.Alive(Micro), Is.False);
+            Assert.That(sim.World.Alive(Crew), Is.False);
             int wreck = 0;
             for (int id = 1; id < sim.World.NextId; id++) if (sim.World.Find<Wreck>().Has(id)) wreck = id;
             Assert.That(wreck, Is.Not.EqualTo(0));

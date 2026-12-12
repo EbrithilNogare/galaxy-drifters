@@ -9,10 +9,10 @@ Paints are bought or won in side threads. There is no ending: when you own every
 
 ## Levels
 XP comes from mining, kills, contracts and missions. It counts what you do, not what it is worth, so levels follow the time played. Kill XP is shared by damage (`03-universe-zones.md`).
-What pays XP is data (`data/xp.json`: the event that pays and how much; today a rock taken pays 1, each kind of mineral sold 2, and the numbers for kills, bosses and contracts wait for their features), level n needs n × 55 XP for the next one (`data/levels.json`). Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for coins. Getting a lost ship back needs no level.
+What pays XP is data (`data/xp.json`: the event that pays and how much; today a rock taken pays 1, each kind of mineral sold 2, and the numbers for kills, bosses and contracts wait for their features), level n needs n × 55 XP for the next one (`data/levels.json`). Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for Lode. Getting a lost ship back needs no level.
 
 ## Skills
-- One skill point per level, plus some from bosses and missions. Take points back at a station for coins, dearer every time.
+- One skill point per level, plus some from bosses and missions. Take points back at a station for Lode, dearer every time.
 - One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play (`skills.keystones`): a mining robot that picks up nearby rocks while on, a 30 s cloak, free jumps, a lab keystone (designed with the lab later), Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research.
 - The mining robot is the one exception to "nothing is picked up automatically" (`02-resources.md`): it has to be switched on.
 
@@ -35,10 +35,10 @@ Endless small jobs made by the game, under Missions → Contracts: from Earth St
 
 **How they work** (`data/contracts.json`; built for the slice with Collect only, Iron at Earth Station): Earth offers a few jobs at a time (4) and changes them every 10 minutes; up to 3 are taken at once, from anywhere (orders come by relay).
 A job is handed in at its station from the cargo, a part at a time (a Nano holds less than a big job), and pays when the last piece is in; dropping one costs nothing but what was handed in. Each finished contract gives the XP of `data/xp.json` "contract".
-**Main missions** (`data/missions.json`, the playable ones of `design/story-data.js` → `missions`) come one after another the same way, paid in coins and the XP of "mission". The slice has the first, Night shift (300 Iron to Earth Station).
+**Main missions** (`data/missions.json`, the playable ones of `design/story-data.js` → `missions`) come one after another the same way, paid in Lode and the XP of "mission". The slice has the first, Night shift (300 Iron to Earth Station).
 
 ## How to balance
-1. Change numbers only in `gdd-data.js`, then run `node tools/balance.js`. It plays the year for a normal player, for one who only does the best-paid thing, and for one with a coin trick.
+1. Change numbers only in `gdd-data.js`, then run `node tools/balance.js`. It plays the year for a normal player, for one who only does the best-paid thing, and for one with a Lode trick.
 2. If it complains, change **prices** first, then XP and levels. Change how ships feel (speed, damage) only for a reason.
 3. `--suggest` prints ship prices that hit the goals, `--enemies` shows every fight.
 4. `balance.guess` holds guesses about how people play. Replace them with measured times as soon as the game runs.

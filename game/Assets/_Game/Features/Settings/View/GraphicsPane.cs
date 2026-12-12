@@ -41,7 +41,7 @@ namespace GD.Features.Settings.View
 
         static void Row(RectTransform pane, string title, string[] names, int chosen, Action<int> pick, ref int y, int z, int bh, int gap)
         {
-            Kit.Text(pane, title, 0, y, Palette.CoinText, z);
+            Kit.Text(pane, title, 0, y, Palette.GoldText, z);
             y += 7 * z + gap;
             var x = 0;
             for (var i = 0; i < names.Length; i++)

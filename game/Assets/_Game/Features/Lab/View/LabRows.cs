@@ -84,7 +84,7 @@ namespace GD.Features.Lab.View
             var to = level + 1;
             var step = to - 2;
             if (part < plan.Gases) lines.Add("+" + LabText.PerHour(room, part, to) + " an hour, tank " + plan.Tank[part][to - 1], Palette.Dim);
-            lines.Add(LabText.Cost(room, part), Palette.CoinText);
+            lines.Add(LabText.Cost(room, part), Palette.LodeText);
             lines.Add("Needs level " + plan.UpLevel[step] + ", takes " + LabText.Time(room.UpgradeTicks(to)), PlayerLevel() < plan.UpLevel[step] ? Palette.Bad : Palette.Dim);
             return lines;
         }
@@ -99,7 +99,7 @@ namespace GD.Features.Lab.View
             return Mathf.Max(Height(UpgradeText(room, part, size == 0 ? z : size), UpgradeWidth(room, part)) + 10, top ? 0 : btn + 8);
         }
 
-        /// <summary>The upgrade card of a part at <paramref name="y"/> in <paramref name="parent"/>; returns its height. The Sim refuses what cannot be done (another upgrade runs, not enough gas or coins, the level) and the strip says why.</summary>
+        /// <summary>The upgrade card of a part at <paramref name="y"/> in <paramref name="parent"/>; returns its height. The Sim refuses what cannot be done (another upgrade runs, not enough gas or lode, the level) and the strip says why.</summary>
         int UpgradeCard(LabRoom room, Transform parent, int y, int part, int size = 0)
         {
             var id = room.Plan.PartId(part);

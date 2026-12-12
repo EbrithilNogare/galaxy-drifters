@@ -84,10 +84,12 @@ namespace GD.Core.Sim.Tests
         [TestCase("'fly':'mili'", "'fly':'micro'", "is not a ship owned")]
         [TestCase("'fly':'mili'", "'fly':'Mili'", "ship flown must be")]
         [TestCase("'fly':'mili'", "'fly':1", "expected a string")]
-        [TestCase("'coins':500", "'coins':-1", "coins -1 is outside")]
-        [TestCase("'coins':500", "'coins':1000000001", "outside 0 to 1000000000")]
-        [TestCase("'coins':500", "'coins':99999999999999999999", "not a whole number")]
-        [TestCase("'coins':500", "'coins':1e3", "not a whole number")]
+        [TestCase("'lode':500", "'lode':-1", "lode -1 is outside")]
+        [TestCase("'lode':500", "'lode':1000000001", "outside 0 to 1000000000")]
+        [TestCase("'lode':500", "'lode':99999999999999999999", "not a whole number")]
+        [TestCase("'lode':500", "'lode':1e3", "not a whole number")]
+        [TestCase("'am':7", "'am':-1", "antimatter -1 is outside")]
+        [TestCase("'pilot':{'lode':500,'am':7,", "'pilot':{'lode':500,", "am is missing")]
         [TestCase("'level':3", "'level':0", "level 0 is outside")]
         [TestCase("'level':3", "'level':1001", "level 1001 is outside")]
         [TestCase("'shield':40", "'shield':-1", "shield -1 is outside")]
@@ -96,8 +98,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':5,", "", "no version")]
-        [TestCase("'v':5", "'v':'5'", "expected a number")]
+        [TestCase("'v':6,", "", "no version")]
+        [TestCase("'v':6", "'v':'6'", "expected a number")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
         [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
@@ -111,13 +113,24 @@ namespace GD.Core.Sim.Tests
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
         [TestCase(",'ach':", ",'achz':", "ach is missing")]
-        [TestCase("'v':5", "'v':6", "unknown")]
+        [TestCase("'v':6", "'v':7", "unknown")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
         {
             old = old.Replace('\'', '"');
             var text = SaveSamples.RichText.Replace(old, with.Replace('\'', '"'));
             Assert.That(text, Is.Not.EqualTo(SaveSamples.RichText), "the test's old text is not in the save: " + old);
             var e = Assert.Throws<FormatException>(() => Save.Read(text, Rules));
+            Assert.That(e.Message, Does.Contain(says));
+        }
+
+        [TestCase("\"coins\":500,", "\"coins\":500,\"lode\":9,", "pilot.lode too")]
+        [TestCase("\"coins\":500,", "\"coins\":500,\"am\":3,", "pilot.am")]
+        [TestCase("\"coins\":500,", "\"lode\":500,", "pilot.coins")]   // no coins at all: a version 5 save that is missing its money
+        public void AVersionFiveSaveThatAlreadyHasTheNewPilotFieldsIsRefusedNotMerged(string old, string with, string says)
+        {
+            var v5 = System.IO.File.ReadAllText(System.IO.Path.Combine(SaveSamples.Root(), "tests", "saves", "v5-achievements.json"));
+            Assert.That(v5, Does.Contain(old));
+            var e = Assert.Throws<FormatException>(() => Save.Read(v5.Replace(old, with), Rules));
             Assert.That(e.Message, Does.Contain(says));
         }
 
@@ -148,7 +161,7 @@ namespace GD.Core.Sim.Tests
             var setup = new ShipSetup { Ship = "nano" };
             setup.Fitting.Add(new Placed("shield", 4, 2, turned: true));
             d.Setups.Add(setup);
-            d.Coins = d.Xp = d.Shield = 1_000_000_000;
+            d.Lode = d.Xp = d.Shield = 1_000_000_000;
             var text = Save.Write(d, Rules);
             Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
         }

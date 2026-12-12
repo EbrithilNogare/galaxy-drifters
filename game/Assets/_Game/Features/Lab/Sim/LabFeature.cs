@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.Features.Lab.Sim
 {
-    /// <summary>The lab feature (task lab-sim; docs/design/10-lab.md): four gas collectors, a crafter that makes fuel cells and module parts, a research desk, a cell store and a queue rack, all upgraded with gas and coins, all working in
+    /// <summary>The lab feature (task lab-sim; docs/design/10-lab.md): four gas collectors, a crafter that makes fuel cells and module parts, a research desk, a cell store and a queue rack, all upgraded with gas and lode, all working in
     /// real time, also while the game is closed (up to 8 hours). Commands (entity = the ship, the argument after the colon; use the helpers): <see cref="UpgradeOf"/>, <see cref="CraftOf"/>, <see cref="UnqueueOf"/>, <see cref="StudyOf"/>,
     /// <see cref="BookOf"/>, <see cref="DropOf"/> and <see cref="AwayOf"/>. What it gives the rest of the game is Core's <see cref="Cells"/> and <see cref="ModuleParts"/>; what it reads is Core's <see cref="Rank"/>, <see cref="Place"/> and <see cref="Wallet"/>
     /// (written by Levels, Sol and Trade, when they are in the game). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View comes with the next task. The save: LabFeature.Save.cs.</summary>

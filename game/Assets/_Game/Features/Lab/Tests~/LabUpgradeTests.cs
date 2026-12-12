@@ -5,20 +5,20 @@ using static GD.Features.Lab.Tests.LabKit;
 
 namespace GD.Features.Lab.Tests
 {
-    /// <summary>Upgrades (one at a time, paid in coins and gas, gated by the player's level) and research (one at a time, books and drops, the gather bonus), and the lab working while the game is closed.</summary>
+    /// <summary>Upgrades (one at a time, paid in lode and gas, gated by the player's level) and research (one at a time, books and drops, the gather bonus), and the lab working while the game is closed.</summary>
     public class LabUpgradeTests
     {
         [Test]
-        public void AnUpgradeNeedsTheCoinsTheGasAndTheLevelAndTakesItsTimeThenTheLevelApplies()
+        public void AnUpgradeNeedsTheLodeTheGasAndTheLevelAndTakesItsTimeThenTheLevelApplies()
         {
             var room = Room();
             Fill(room, "hydrogen", 150);
-            var wallet = new Wallet { Coins = 4999 };
+            var wallet = new Wallet { Lode = 4999 };
             room.Run("lab.upgrade:hydrogen", 1, ref wallet);
-            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen")), Is.EqualTo(("Not enough coins.", 0, 150)), "one coin short: nothing is paid");
-            wallet.Coins = 5000;
+            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen")), Is.EqualTo(("Not enough Lode.", 0, 150)), "one Lode short: nothing is paid");
+            wallet.Lode = 5000;
             room.Run("lab.upgrade:hydrogen", 1, ref wallet);
-            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen"), room.UpLeft), Is.EqualTo(((string)null, 5000, 100, 18000)), "5000 coins, 50 of its own gas, 10 minutes");
+            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen"), room.UpLeft), Is.EqualTo(((string)null, 5000, 100, 18000)), "5000 lode, 50 of its own gas, 10 minutes");
             Assert.That(room.Level[0], Is.EqualTo(1), "the level comes when it is done");
             room.Advance(17999);
             Assert.That(room.Level[0], Is.EqualTo(1));
@@ -34,7 +34,7 @@ namespace GD.Features.Lab.Tests
             var room = Room();
             room.Level[2] = 1;
             Fill(room, "hydrogen", 1000); Fill(room, "helium", 1000); Fill(room, "neon", 100);
-            var wallet = new Wallet { Coins = 100000 };
+            var wallet = new Wallet { Lode = 100000 };
             room.Run("lab.upgrade:crafter", 8, ref wallet);
             Assert.That((room.Message, Units(room, "helium"), Units(room, "hydrogen"), wallet.Spent), Is.EqualTo(((string)null, 950, 1000, 5000)), "50 helium, no hydrogen");
             room.Run("lab.upgrade:hydrogen", 8, ref wallet);
@@ -54,7 +54,7 @@ namespace GD.Features.Lab.Tests
         public void ACollectorThatIsNotOpenAndAMachineAtItsTopLevelCannotBeUpgraded()
         {
             var room = Room();
-            var wallet = new Wallet { Coins = 1000000 };
+            var wallet = new Wallet { Lode = 1000000 };
             Fill(room, "helium", 1000);
             room.Run("lab.upgrade:neon", 20, ref wallet);
             Assert.That(room.Message, Is.EqualTo("Neon collector is not open yet."));

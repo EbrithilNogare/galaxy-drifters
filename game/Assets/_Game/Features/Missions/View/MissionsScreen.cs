@@ -127,7 +127,7 @@ namespace GD.Features.Missions.View
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var j = o.Active[i];
-                y = ListRow(o, MissionsFeature.Contract(i), j.N + " " + ResName(j.Resource), tuning.From + " / " + j.Pay + " c", j.Done, j.N, y, lw);
+                y = ListRow(o, MissionsFeature.Contract(i), j.N + " " + ResName(j.Resource), tuning.From + " / " + j.Pay + " LD", j.Done, j.N, y, lw);
             }
             if (o.Active.Count < tuning.Slots && y + rh <= top + h)
                 Kit.Button(root, 0, y, lw, rh, "Take a contract", () => Show(TabContracts), z);
@@ -162,7 +162,7 @@ namespace GD.Features.Missions.View
             var main = MissionsFeature.Current(view.Data, o);
             var tuning = ContractTuning.Of(view.Data);
             MissionsView.Want(view, o, chosen, out var station, out var resource, out var left);
-            int index = isMain ? -1 : int.Parse(chosen.Substring(1)), n = isMain ? main.N : o.Active[index].N, coins = isMain ? main.Coins : o.Active[index].Pay;
+            int index = isMain ? -1 : int.Parse(chosen.Substring(1)), n = isMain ? main.N : o.Active[index].N, lode = isMain ? main.Lode : o.Active[index].Pay;
             var all = view.Data.Get(MainMission.Topic());
             int number = 1;
             for (int i = 0; i < all.Count; i++) if (main != null && all[i].Id == main.Id) number = i + 1;
@@ -187,7 +187,7 @@ namespace GD.Features.Missions.View
             var holds = Sim.World.Find<Hold>();
             var have = holds != null && holds.Has(view.Player) ? holds.Get(view.Player).Items.Of(resource) : 0;
             Kit.Text(root, "Reward", x, y + 4 * z, Palette.Dim, z);
-            Kit.Text(root, coins + " c", x + 60 * z, y, Palette.Coins, 2 * z);
+            Kit.Text(root, lode + " LD", x + 60 * z, y, Palette.Lode, 2 * z);
             Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);
             y += 22 * z;
 
@@ -224,7 +224,7 @@ namespace GD.Features.Missions.View
                 if (!o.MainDone.Contains(m.Id)) continue;
                 var card = Kit.Card(root, 0, y, w, 30 * z, 6, new FrameStyle(Palette.Hex("#3a4452"), Palette.Hex("#2b333d"), Row));
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
-                Kit.Text(card.transform, m.Coins + " c", w - 10 * z, 6 * z, Palette.CoinText, z, 1);
+                Kit.Text(card.transform, m.Lode + " LD", w - 10 * z, 6 * z, Palette.LodeText, z, 1);
                 Kit.Text(card.transform, m.Learn, 10 * z, 17 * z, Palette.Dim, z);
                 y += 34 * z;
             }
