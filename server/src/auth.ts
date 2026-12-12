@@ -1,13 +1,12 @@
 /* Accounts: register, sign in and out, who am I, change the password, deactivate the account (DELETE /account; docs/architecture.md → Server, docs/security.md).
-   Order in every route: the cheap limits first (RL_AUTH, closed, body, one try per 2 seconds), then Turnstile, then bcrypt. */
+   No bot check (docs/security.md): the cheap limits come first (RL_AUTH, closed, body, then the one try per 2 seconds or the storage guard and 3 new accounts a day), bcrypt last. */
 import type { Env } from './env';
 import { ApiError, json, noContent, readJson, type Done } from './http';
 import type { Logger } from './log';
 import { checkNewPassword, checkNickname, checkPassword, hashPassword, requireAccountsOpen, text } from './password';
-import { checkKey, hashKey } from './save';
+import { checkKey, hashKey, overStorageLimit } from './save';
 import { newSession, signedIn, type Signed } from './session';
-import { accountSubject, nicknameSubject, takeTry } from './tries';
-import { verifyTurnstile } from './turnstile';
+import { accountSubject, addressSubject, giveBackNewAccount, nicknameSubject, takeNewAccount, takeTry } from './tries';
 import type { SavesRow, UsersRow } from './db/types';
 
 const slowDown = () => new ApiError(429, 'slow_down', 'Too many tries from this network. Wait a minute, then try again.', { 'retry-after': '60' });
@@ -67,35 +66,39 @@ async function signIn(env: Env, logger: Logger, user: Pick<UsersRow, 'id' | 'nic
 
 export async function register(request: Request, env: Env, ip: string, logger: Logger): Promise<Done> {
   await limitAuth(env, ip);
-  const { pepper, turnstileSecret } = requireAccountsOpen(env);
+  const { pepper } = requireAccountsOpen(env);
   const body = await readJson(request);
   const nickname = checkNickname(text(body, 'nickname', 'bad_nickname'));
   const password = checkNewPassword(text(body, 'password', 'bad_password'));
   const deviceKey = deviceKeyOf(body);
-  await verifyTurnstile(env, turnstileSecret, body.turnstile, request); // before the nickname check: a bot cannot ask which names exist
   const taken = () => new ApiError(409, 'nickname_taken', 'This nickname is taken. Pick another.');
-  if (await env.DB.prepare('SELECT 1 AS found FROM users WHERE nickname = ?1').bind(nickname).first()) throw taken();
+  // One read: a taken nickname is 409; a free one with the database over NEW_GUEST_DB_LIMIT_BYTES is 503 (the free database must not fill up with accounts; the request line is the error line).
+  const known = await env.DB.prepare('SELECT 1 AS found FROM users WHERE nickname = ?1').bind(nickname).all<{ found: number }>();
+  if (known.results.length > 0) throw taken();
+  if (overStorageLimit(env, known)) throw new ApiError(503, 'storage_full', 'New accounts are paused. Keep playing: your game saves on this device.');
+  const address = await addressSubject(ip);
+  await takeNewAccount(env, address, Date.now()); // at most 3 new accounts per address a day, before the costly bcrypt
   const passwordHash = await hashPassword(pepper, password);
   const row = await env.DB.prepare('INSERT INTO users (nickname, password_hash, created) VALUES (?1, ?2, ?3) ON CONFLICT (nickname) DO NOTHING RETURNING id')
     .bind(nickname, passwordHash, Date.now())
     .first<Pick<UsersRow, 'id'>>();
-  if (!row) throw taken(); // another request took it a moment ago
+  if (!row) {
+    await giveBackNewAccount(env, address); // another request took it a moment ago
+    throw taken();
+  }
   logger.setUser(row.id);
   return { response: await signIn(env, logger, { id: row.id, nickname }, deviceKey, null, 201), message: 'account created' };
 }
 
 export async function login(request: Request, env: Env, ip: string, logger: Logger): Promise<Done> {
   await limitAuth(env, ip);
-  const { pepper, turnstileSecret } = requireAccountsOpen(env);
+  const { pepper } = requireAccountsOpen(env);
   const body = await readJson(request);
   const nickname = text(body, 'nickname', 'bad_nickname');
   const password = text(body, 'password', 'bad_password');
   const deviceKey = deviceKeyOf(body);
   const subject = await nicknameSubject(nickname); // known or unknown nickname: the same check
-  await refusedSignIn(logger, async () => {
-    await verifyTurnstile(env, turnstileSecret, body.turnstile, request); // first: a request without a solved Turnstile writes nothing, so it can neither block a nickname nor spend the database's free writes
-    await takeTry(env, subject, Date.now());
-  });
+  await refusedSignIn(logger, () => takeTry(env, subject, Date.now()));
   const user = await env.DB.prepare(
     `SELECT u.id, u.nickname, u.password_hash, s.revision, s.updated FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.nickname = ?1 AND u.deactivated IS NULL`, // deactivated = unknown
   )

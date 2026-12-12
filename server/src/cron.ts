@@ -1,7 +1,7 @@
 /* The daily run (wrangler.jsonc → triggers, 03:17 UTC): housekeeping and one line "cron done". It never deletes a guest or a save (docs/decisions.md). */
 import type { Env } from './env';
 import { Logger, framesOf } from './log';
-import { OLD_TRY_MS } from './tries';
+import { OLD_TRY_MS, OLD_NEW_ACCOUNT_MS } from './tries';
 
 /* A named cleanup. `run` returns how many rows it removed. */
 export interface CleanupStep {
@@ -11,7 +11,7 @@ export interface CleanupStep {
 
 export const CLEANUP_STEPS: CleanupStep[] = [
   { name: 'delete expired sessions', run: async env => (await env.DB.prepare('DELETE FROM sessions WHERE expires < ?1').bind(Date.now()).run()).meta.changes },
-  { name: 'delete old tries', run: async env => (await env.DB.prepare('DELETE FROM tries WHERE last_try < ?1').bind(Date.now() - OLD_TRY_MS).run()).meta.changes },
+  { name: 'delete old tries', run: async env => (await env.DB.prepare("DELETE FROM tries WHERE last_try < ?1 - CASE WHEN subject LIKE 'r:%' THEN ?3 ELSE ?2 END").bind(Date.now(), OLD_TRY_MS, OLD_NEW_ACCOUNT_MS).run()).meta.changes },
 ];
 
 export async function runCron(env: Env, ctx: ExecutionContext, steps: CleanupStep[] = CLEANUP_STEPS): Promise<void> {

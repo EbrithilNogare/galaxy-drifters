@@ -14,12 +14,11 @@ const DUMMY_HASH = '$2b$05$a5eAjPYQ0Uf.nidiHXGdLe.itasrz3vbsutoPccqQ2SD2xiRmZptS
 /* Warm-up when the isolate starts (no randomness needed), so the first request of a new isolate does not pay bcryptjs's start-up (docs/operations.md → CPU budget). */
 bcrypt.compareSync('warm-up', DUMMY_HASH);
 
-/* Fail closed: without the pepper or the Turnstile secret no account route works (existing tokens still read and write the save).
+/* Fail closed: without the pepper no account route works (existing tokens still read and write the save).
    The request line ("refused: accounts_closed", level error) is the one log line. */
-export function requireAccountsOpen(env: Env): { pepper: string; turnstileSecret: string } {
-  if (!env.PEPPER || env.PEPPER.length < MIN_PEPPER || !env.TURNSTILE_SECRET)
-    throw new ApiError(503, 'accounts_closed', 'Accounts are not open yet. Keep playing: your game saves on this device.');
-  return { pepper: env.PEPPER, turnstileSecret: env.TURNSTILE_SECRET };
+export function requireAccountsOpen(env: Env): { pepper: string } {
+  if (!env.PEPPER || env.PEPPER.length < MIN_PEPPER) throw new ApiError(503, 'accounts_closed', 'Accounts are not open yet. Keep playing: your game saves on this device.');
+  return { pepper: env.PEPPER };
 }
 
 /* A field that must be text, else 400 with the field's code. */

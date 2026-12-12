@@ -57,7 +57,7 @@ export async function readCapped(body: ReadableStream<Uint8Array> | null, max: n
   return out;
 }
 
-/* A test-only URL override (TURNSTILE_VERIFY_URL, NEW_RELIC_LOG_URL) counts only when it points at this computer; anything else falls back to the real URL. */
+/* A test-only URL override (NEW_RELIC_LOG_URL) counts only when it points at this computer; anything else falls back to the real URL. */
 export function localOverride(override: string | undefined, real: string): string {
   let host = '';
   try {

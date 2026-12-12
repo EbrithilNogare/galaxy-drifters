@@ -28,7 +28,7 @@ CREATE TABLE sessions (
 CREATE TABLE tries (
   subject TEXT PRIMARY KEY,          -- 'n:<SHA-256 hex of the lowercased nickname>' (sign-in, also for unknown nicknames) or 'u:<user id>' (password change, account delete)
   last_try INTEGER NOT NULL          -- ms of the latest try, right or wrong: one try per 2 seconds; the daily cleanup deletes rows older than 15 minutes
-);
+, used INTEGER NOT NULL DEFAULT 0);
 
 CREATE TABLE users (
   id INTEGER PRIMARY KEY,

@@ -49,14 +49,16 @@ jobs:
         env:
           NEW_RELIC_PUBLIC_KEY: ${{ secrets.NEW_RELIC_PUBLIC_KEY || vars.NEW_RELIC_PUBLIC_KEY }}
           PEPPER: ${{ secrets.PEPPER }}
-          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
-        # NEW_RELIC_PUBLIC_KEY: server logs to New Relic (else Workers Logs only). PEPPER and TURNSTILE_SECRET: accounts (else they answer 503 accounts_closed).
+        # NEW_RELIC_PUBLIC_KEY: server logs to New Relic (else Workers Logs only). PEPPER: accounts (else they answer 503 accounts_closed).
         # The pepper must never change once accounts exist: a new one makes every stored password fail.
         run: |
-          for n in NEW_RELIC_PUBLIC_KEY PEPPER TURNSTILE_SECRET; do
+          for n in NEW_RELIC_PUBLIC_KEY PEPPER; do
             if [ -n "${!n}" ]; then printf '%s' "${!n}" | npx wrangler secret put "$n" >/dev/null && echo "$n copied into the Worker"
             else echo "$n is not set on GitHub: skipped"; fi
           done
+          # Turnstile was dropped (docs/decisions.md, 2026-12-12): remove the secret the first deploys left in the Worker. Harmless when it is already gone.
+          # wrangler secret delete has no --force; in CI it asks nothing (its confirmation falls back to yes).
+          npx wrangler secret delete TURNSTILE_SECRET >/dev/null 2>&1 || true
       - name: Deploy
         working-directory: server
         # On failure the first error line becomes a public annotation, so Claude can read it without signing in to GitHub.

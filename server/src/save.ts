@@ -52,9 +52,10 @@ export async function readSave(request: Request): Promise<Uint8Array> {
 }
 
 /* Storage guard: a new row is refused when the database is near D1's limit. `known` is a read of the row; its answer carries the database size. */
+export const overStorageLimit = (env: Env, known: D1Result<unknown>): boolean => known.results.length === 0 && known.meta.size_after > Number(env.NEW_GUEST_DB_LIMIT_BYTES);
+
 export function guardStorage(env: Env, known: D1Result<unknown>): void {
-  if (known.results.length === 0 && known.meta.size_after > Number(env.NEW_GUEST_DB_LIMIT_BYTES))
-    throw new ApiError(503, 'storage_full', 'Cloud save is full. Keep playing: your game stays saved on this device.');
+  if (overStorageLimit(env, known)) throw new ApiError(503, 'storage_full', 'Cloud save is full. Keep playing: your game stays saved on this device.');
 }
 
 export const noSave = () => new ApiError(404, 'no_save', 'Nothing is saved for this device yet. Keep playing: the game uploads the device copy.');

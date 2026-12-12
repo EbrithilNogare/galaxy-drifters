@@ -1,4 +1,4 @@
-/* Tests of register and login (task accounts-server): shapes, NFKC, one try per 2 seconds, Turnstile, fail closed. The real Worker, a local D1 and a local siteverify (accounts.mjs). */
+/* Tests of register and login (tasks accounts-server, accounts-no-turnstile): shapes, NFKC, one try per 2 seconds, 3 new accounts per address a day, the storage guard, fail closed. The real Worker and a local D1 (accounts.mjs). */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -78,26 +78,16 @@ test('a wrong password and an unknown nickname get the same 401 wrong_login', as
   assert.deepEqual(a, b, 'one message for both');
 });
 
-test('one try per 2 seconds per nickname, right or wrong: of parallel tries with solved Turnstiles exactly one reaches bcrypt', async () => {
+test('one try per 2 seconds per nickname, right or wrong: of 5 parallel tries exactly one reaches bcrypt (one 200, four 429)', async () => {
   const { nickname } = await s.account();
   await s.forgetTries();
-  const before = s.sv.forms.length;
   const results = await Promise.all(Array.from({ length: 5 }, () => s.login(nickname, {}, { keepTries: true })));
   assert.deepEqual(results.map(r => r.status).sort(), [200, 429, 429, 429, 429]);
-  assert.equal(s.sv.forms.length - before, 5, 'Turnstile runs first for every try; the try check then lets one through');
   const slow = results.find(r => r.status === 429);
   assert.equal(slow.headers.get('retry-after'), '2');
   assert.deepEqual(await slow.json(), { error: 'slow_down', message: 'Wait 2 seconds, then try again.' });
   const row = await s.env.DB.prepare('SELECT * FROM tries WHERE subject = ?').bind(`n:${sha(nickname.toLowerCase())}`).first();
-  assert.ok(row && Object.keys(row).length === 2, 'only the subject (a hash, not the nickname) and the latest try time');
-});
-
-test('a try without a solved Turnstile writes nothing: it can neither block a nickname nor spend database writes', async () => {
-  const { nickname } = await s.account();
-  await s.forgetTries();
-  for (let i = 0; i < 5; i++) assert.equal(await errorOf(await s.login(nickname, { turnstile: 'fail' }, { keepTries: true })), 'turnstile_failed');
-  assert.equal((await s.env.DB.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 0);
-  assert.equal((await s.login(nickname, {}, { keepTries: true })).status, 200, 'the player signs in at once');
+  assert.ok(row && row.used === 0 && row.last_try > 0, 'only the subject (a hash, not the nickname) and the latest try time; the new-account count stays 0');
 });
 
 test('known and unknown nicknames answer alike: 401 wrong_login, then 429 within 2 s; a try 2 s later is allowed', async () => {
@@ -117,20 +107,6 @@ test('known and unknown nicknames answer alike: 401 wrong_login, then 429 within
   assert.equal((await s.login(nickname, {}, { keepTries: true })).status, 200);
 });
 
-test('Turnstile: a failed answer is 400 turnstile_failed; siteverify gets the secret, the answer and the address', async () => {
-  const { nickname } = await s.account();
-  for (const turnstile of ['fail', '', undefined, 5]) {
-    assert.equal(await errorOf(await s.register({ turnstile })), 'turnstile_failed');
-    assert.equal(await errorOf(await s.login(nickname, { turnstile })), 'turnstile_failed');
-  }
-  const ip = newIp();
-  await s.login(nickname, {}, { ip });
-  const form = s.sv.forms.at(-1);
-  assert.equal(form.get('response'), 'pass');
-  assert.equal(form.get('remoteip'), ip);
-  assert.ok(form.get('secret'));
-});
-
 test('RL_AUTH: 10 account requests a minute from one address, then 429 slow_down', async () => {
   const ip = newIp();
   for (let i = 0; i < 10; i++) assert.equal((await s.register({ nickname: 'x' }, { ip })).status, 400, `request ${i}`);
@@ -139,19 +115,8 @@ test('RL_AUTH: 10 account requests a minute from one address, then 429 slow_down
   assert.equal(await errorOf(res), 'slow_down');
 });
 
-test('siteverify unreachable is 503 try_later', async () => {
-  const down = await startAccounts({ TURNSTILE_VERIFY_URL: 'http://127.0.0.1:9/siteverify' });
-  try {
-    const res = await down.register();
-    assert.equal(res.status, 503);
-    assert.equal(await errorOf(res), 'try_later');
-  } finally {
-    await down.close();
-  }
-});
-
-test('fail closed: without PEPPER (or a short one) or TURNSTILE_SECRET the account routes are 503 accounts_closed; existing tokens keep working', async () => {
-  for (const secrets of [{ PEPPER: null }, { PEPPER: 'too-short-pepper' }, { TURNSTILE_SECRET: null }]) {
+test('fail closed: without PEPPER (or a short one) the account routes are 503 accounts_closed; existing tokens keep working', async () => {
+  for (const secrets of [{ PEPPER: null }, { PEPPER: 'too-short-pepper' }]) {
     const closed = await startAccounts(secrets);
     try {
       const token = 's1.' + 'A1b2C3d4'.repeat(5) + 'xyz';
@@ -161,7 +126,7 @@ test('fail closed: without PEPPER (or a short one) or TURNSTILE_SECRET the accou
       ]);
       for (const [method, path, opts] of [['POST', '/auth/register', {}], ['POST', '/auth/login', {}], ['POST', '/auth/password', { token }], ['DELETE', '/account', { token }]]) {
         closed.harness.clearLogs();
-        const res = await closed.send(method, path, { body: { nickname: 'Early', password: PASSWORD, newPassword: PASSWORD, turnstile: 'pass' }, ...opts });
+        const res = await closed.send(method, path, { body: { nickname: 'Early', password: PASSWORD, newPassword: PASSWORD }, ...opts });
         assert.equal(res.status, 503, `${path} ${JSON.stringify(secrets)}`);
         const body = await res.json();
         assert.equal(body.error, 'accounts_closed');
@@ -174,5 +139,82 @@ test('fail closed: without PEPPER (or a short one) or TURNSTILE_SECRET the accou
     } finally {
       await closed.close();
     }
+  }
+});
+
+test('a "turnstile" field from an old client is ignored: register and login work, nothing is stored of it', async () => {
+  const { nickname } = await s.account({ turnstile: 'whatever' });
+  const res = await s.login(nickname, { turnstile: 'whatever' });
+  assert.equal(res.status, 200);
+  assert.equal((await s.register({ turnstile: 5 })).status, 201);
+});
+
+test('at most 3 new accounts per address a day: the 4th is 429 slow_down, another address and the next day are fine', async () => {
+  const ip = newIp();
+  for (let i = 0; i < 3; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
+  const res = await s.register({}, { ip });
+  assert.equal(res.status, 429);
+  const body = await res.json();
+  assert.equal(body.error, 'slow_down');
+  assert.match(body.message, /tomorrow/);
+  assert.equal((await s.register({}, { ip: newIp() })).status, 201, 'another address');
+  const users = (await s.env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE nickname LIKE ?').bind('%').first()).n;
+  const row = await s.env.DB.prepare("SELECT * FROM tries WHERE subject LIKE 'r:%' AND used = 3").first();
+  assert.ok(row && /^r:[0-9a-f]{64}$/.test(row.subject), 'one row per address, the address hashed');
+  assert.ok(users >= 4);
+  assert.equal((await s.env.DB.prepare('SELECT COUNT(*) AS n FROM tries WHERE subject = ?').bind(row.subject).first()).n, 1);
+  await s.env.DB.prepare('UPDATE tries SET last_try = last_try - ? WHERE subject = ?').bind(24 * 3600 * 1000, row.subject).run(); // instead of waiting a day
+  assert.equal((await s.register({}, { ip })).status, 201, 'a new day starts again');
+  assert.equal((await s.env.DB.prepare('SELECT used FROM tries WHERE subject = ?').bind(row.subject).first()).used, 1);
+});
+
+test('refusals before the account is made use no place: a taken nickname, a bad nickname and a bad password leave the 3 places of the day alone', async () => {
+  const ip = newIp();
+  const { nickname } = await s.account();
+  for (let i = 0; i < 4; i++) assert.equal((await s.register({ nickname }, { ip })).status, 409);
+  assert.equal(await errorOf(await s.register({ nickname: 'x' }, { ip })), 'bad_nickname');
+  assert.equal(await errorOf(await s.register({ password: 'short' }, { ip })), 'bad_password');
+  for (let i = 0; i < 3; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
+  const res = await s.register({}, { ip }); // the 10th request: RL_AUTH still lets it in, the daily limit does not
+  assert.equal(res.status, 429);
+  assert.match((await res.json()).message, /tomorrow/);
+});
+
+test('parallel registers: of 4 from one address 3 get an account and one is 429 (one atomic place each)', async () => {
+  const ip = newIp();
+  const results = await Promise.all(Array.from({ length: 4 }, () => s.register({}, { ip })));
+  assert.deepEqual(results.map(r => r.status).sort(), [201, 201, 201, 429]);
+});
+
+test('parallel registers of one nickname: one account, the others 409, and the places they took are given back', async () => {
+  const ip = newIp();
+  const nickname = newNick('Race');
+  const results = await Promise.all(Array.from({ length: 3 }, () => s.register({ nickname }, { ip })));
+  assert.deepEqual(results.map(r => r.status).sort(), [201, 409, 409]);
+  assert.equal((await s.env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE nickname = ?').bind(nickname).first()).n, 1);
+  assert.equal((await s.env.DB.prepare('SELECT used FROM tries WHERE subject = ?').bind(`r:${sha(ip)}`).first()).used, 1, 'only the winner keeps its place');
+  for (let i = 0; i < 2; i++) assert.equal((await s.register({}, { ip })).status, 201, 'two places are left');
+});
+
+test('storage guard: over NEW_GUEST_DB_LIMIT_BYTES register is 503 storage_full with one error line and no place used; a taken nickname is still 409; sessions keep working', async () => {
+  const full = await startAccounts({ NEW_GUEST_DB_LIMIT_BYTES: '1' }); // "over the limit": any database with a table
+  try {
+    const token = 's1.' + 'A1b2C3d4'.repeat(5) + 'xyz';
+    await full.env.DB.batch([
+      full.env.DB.prepare("INSERT INTO users (id, nickname, password_hash, created) VALUES (1, 'Early', 'x', 1)"),
+      full.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created, expires) VALUES (?, 1, 1, ?)').bind(sha(token), Date.now() + 864e5 * 89),
+    ]);
+    full.harness.clearLogs();
+    const res = await full.register();
+    assert.equal(res.status, 503);
+    assert.deepEqual(await res.json(), { error: 'storage_full', message: 'New accounts are paused. Keep playing: your game saves on this device.' });
+    assert.equal(consoleLines(full.harness).filter(l => l.level === 'error').length, 1, 'one error line');
+    assert.equal((await full.env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 1, 'no account was made');
+    assert.equal((await full.env.DB.prepare('SELECT COUNT(*) AS n FROM tries').first()).n, 0, 'no place of the day was used');
+    assert.equal(await errorOf(await full.register({ nickname: 'early' })), 'nickname_taken', 'a taken nickname is still 409');
+    assert.equal(await errorOf(await full.register({ nickname: 'x' })), 'bad_nickname');
+    assert.equal((await full.send('GET', '/auth/me', { token })).status, 200);
+  } finally {
+    await full.close();
   }
 });

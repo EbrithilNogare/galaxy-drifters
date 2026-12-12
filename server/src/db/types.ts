@@ -29,6 +29,7 @@ export interface SessionsRow {
 export interface TriesRow {
   subject: string;
   last_try: number;
+  used: number;
 }
 
 export interface UsersRow {

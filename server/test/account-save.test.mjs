@@ -173,7 +173,12 @@ test('CORS: preflight on every account route; X-Revision is exposed; a wrong met
 test('a full database refuses a new account save with 503 storage_full; an existing one keeps saving', async () => {
   const full = await startAccounts({ NEW_GUEST_DB_LIMIT_BYTES: '1' });
   try {
-    const { token, userId } = await full.account();
+    const token = 's1.' + 'A1b2C3d4'.repeat(5) + 'xyz'; // register is refused too while the database is full: make the account by hand
+    const userId = 1;
+    await full.env.DB.batch([
+      full.env.DB.prepare("INSERT INTO users (id, nickname, password_hash, created) VALUES (1, 'Early', 'x', 1)"),
+      full.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created, expires) VALUES (?, 1, 1, ?)').bind(createHash('sha256').update(token).digest('hex'), Date.now() + 864e5 * 89),
+    ]);
     const res = await full.send('PUT', '/save', { token, body: 'x', headers: { 'x-base-revision': '0' } });
     assert.equal(res.status, 503);
     assert.equal(await errorOf(res), 'storage_full');

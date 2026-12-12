@@ -5,7 +5,7 @@
    Three phases, three workflow steps, so GitHub shows which one is slow.
    1. Waits until /health shows that version.
    2. Calls every kind of route once and checks the answer: guest save PUT, GET, DELETE with a throwaway device key (nothing is left behind),
-      /auth/me with a made-up token, register without a real Turnstile answer (refused: 400, or 503 while accounts are closed), CORS from the game and from elsewhere.
+      /auth/me with a made-up token, register with an invalid nickname (refused: 400 bad_nickname, or 503 while accounts are closed; it never makes an account), CORS from the game and from elsewhere.
    3. Calls the cheap routes 50 times each, then reads their CPU time from Cloudflare's analytics (needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID):
       p99 over 8 ms is a red run. The bcrypt routes are not called in bulk (they would need real sign-ins); see docs/operations.md.
    Never prints a key, a token or a secret. No dependencies. */
@@ -63,11 +63,12 @@ async function routes() {
   await expect('guest save DELETE', '/save', { method: 'DELETE', headers: auth }, 204);
   await expect('guest save GET after DELETE', '/save', { headers: auth }, 404);
   await expect('me with a made-up token', '/auth/me', { headers: { authorization: `Bearer s1.${randomBytes(32).toString('base64url')}` } }, 401);
-  const reg = await expect('register without Turnstile', '/auth/register', {
+  const reg = await expect('register with an invalid nickname', '/auth/register', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ nickname: `smoke_${randomBytes(4).toString('hex')}`, password: randomBytes(12).toString('base64url'), turnstile: 'not-a-real-answer' }),
+    body: JSON.stringify({ nickname: 'x', password: randomBytes(12).toString('base64url') }), // too short: refused before anything is written
   }, [400, 503]);
-  if (reg.res?.status === 503) console.log('note accounts are closed: PEPPER or TURNSTILE_SECRET is not set on GitHub');
+  if (reg.res?.status === 503) console.log('note accounts are closed: PEPPER is not set on GitHub');
+  else if (reg.res && !reg.body?.includes('bad_nickname')) fail('register with an invalid nickname: the answer is not bad_nickname');
   await expect('CORS preflight from the game', '/save', { method: 'OPTIONS', headers: { origin: GAME, 'access-control-request-method': 'PUT' } }, 204);
   await expect('CORS from another site', '/save', { method: 'OPTIONS', headers: { origin: 'https://example.com', 'access-control-request-method': 'PUT' } }, 403);
   return key;
