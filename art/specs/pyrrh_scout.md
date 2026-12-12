@@ -25,3 +25,45 @@ Slabs `pyrrh_1`, `pyrrh_2` and `pyrrh_3` by height; the only light is `pyrrh_glo
 
 ## Never
 Smooth round shapes, windows.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 4 x 3 x 0.7 cells (across x along x height); lowest z -0.1, highest z 0.6.
+- Triangles: 232.
+- Materials by surface area: `pyrrh_1` 46%, `pyrrh_glow` 41%, `pyrrh_2` 13%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.33 x 0.33 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.10 up in steps of 0.08.
+```
+..1.9.99.1..
+.18......99.
+88..89....8.
+7..8...9...8
+7......58..8
+7..8.......8
+.7.....88.8.
+.88......81.
+..1.88.881..
+```
+Paint map of what is seen from above:
+```
+............
+...b...b....
+............
+............
+.....ca.....
+.b........b.
+............
+.....b......
+............
+```
+Key: `a` = `pyrrh_glow`, `b` = `pyrrh_2`, `c` = `pyrrh_1`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -1.70, 0.00)
+- `laser_0` at (0.00, 1.80, 0.70)
+
+### Lit faces (the only glow)
+- `pyrrh_glow`: 22 faces, e.g. (-0.3,1.5) (0.3,1.5) (-0.9,1.3) (0.9,1.3) (-1.4,1.0) (1.4,1.0) (-1.8,0.7) (1.8,0.7) (-2.0,0.2) (2.0,0.2) ...
+<!-- measured:end -->

@@ -30,3 +30,54 @@ Underside `merrow_1`, top steps `merrow_2` then `merrow_3`, barbs `merrow_3`; `m
 
 ## Never
 Armour plates, turrets or any human part: the guns grow out of the barbs.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 11 x 12.21 x 1.28 cells (across x along x height); lowest z -0.4, highest z 0.88.
+- Triangles: 424.
+- Materials by surface area: `merrow_1` 36%, `merrow_2` 32%, `merrow_3` 28%, `merrow_glow` 5%.
+- Anchors: engine x1, laser x4.
+### Top view (front = top row, one character = 1 x 1.02 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.40 up in steps of 0.14.
+```
+....333....
+....464....
+....998....
+....6.6....
+....6.6....
+56..998..65
+..56.6.652.
+...55555...
+..5.5.5.5..
+.3.3...3.3.
+.....4.....
+.....3.....
+```
+Paint map of what is seen from above:
+```
+....a.c....
+....ccc....
+....b.b....
+..dab.bad..
+....cac....
+..c.bbb.c..
+.a..aca..a.
+..d..d..d..
+.caadbdaac.
+...........
+...........
+.....c.....
+```
+Key: `a` = `merrow_2`, `b` = `merrow_1`, `c` = `merrow_3`, `d` = `merrow_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -2.70, 0.00)
+- `laser_0` at (-3.20, -2.08, 0.40)
+- `laser_1` at (3.20, -2.08, 0.40)
+- `laser_2` at (-1.40, -2.61, 0.40)
+- `laser_3` at (1.40, -2.61, 0.40)
+
+### Lit faces (the only glow)
+- `merrow_glow`: 42 faces, e.g. (0.0,3.8) (-2.7,1.7) (-2.6,1.7) (-2.6,1.7) (2.6,1.7) (2.6,1.7) (2.7,1.7) (-2.5,1.6) (2.5,1.6) (-5.3,-0.5) ...
+<!-- measured:end -->

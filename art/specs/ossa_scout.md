@@ -27,3 +27,51 @@ Skull `ossa_3`, jaw and teeth `ossa_3`, vertebrae `ossa_2` with `ossa_3` spikes,
 
 ## Never
 Windows, metal plates, any smooth round hull: it is bone.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 1.5 x 4.2 x 1.12 cells (across x along x height); lowest z -0.27, highest z 0.85.
+- Triangles: 400.
+- Materials by surface area: `ossa_3` 47%, `ossa_2` 41%, `ossa_1` 9%, `ossa_glow` 3%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.38 x 0.35 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.27 up in steps of 0.12.
+```
+2882
+6..6
+2..2
+6666
+6886
+....
+5994
+.88.
+.78.
+.67.
+.66.
+.44.
+```
+Paint map of what is seen from above:
+```
+b..b
+b..b
+b.ab
+c..c
+....
+....
+.aa.
+.ad.
+.aa.
+.aa.
+.aa.
+..c.
+```
+Key: `a` = `ossa_2`, `b` = `ossa_3`, `c` = `ossa_glow`, `d` = `ossa_1`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -2.00, 0.20)
+- `laser_0` at (0.00, 2.00, 0.20)
+
+### Lit faces (the only glow)
+- `ossa_glow`: 24 faces, e.g. (-0.5,1.1) (0.5,1.1) (-0.6,1.0) (-0.3,1.0) (0.3,1.0) (0.6,1.0) (-0.5,0.9) (-0.4,0.9) (0.4,0.9) (0.5,0.9) ...
+<!-- measured:end -->

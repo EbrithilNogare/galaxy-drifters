@@ -27,3 +27,51 @@ Body and sac `umbra_1`, ears and horn `umbra_2`, ribs `umbra_3`; `umbra_glow` on
 
 ## Never
 Boxes.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 6.07 x 7.2 x 1.7 cells (across x along x height); lowest z -0.65, highest z 1.05.
+- Triangles: 892.
+- Materials by surface area: `umbra_2` 52%, `umbra_3` 25%, `umbra_1` 21%, `umbra_glow` 2%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.61 x 0.6 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.65 up in steps of 0.19.
+```
+.4.4784.4.
+....55....
+4...55...4
+44..76..44
+4........4
+4........4
+44..44..44
+4.4.76.4.4
+....66....
+.4.4894.4.
+..468964..
+....66....
+```
+Paint map of what is seen from above:
+```
+....cc....
+c...aa...c
+c.c.bb.c.c
+..c....c..
+cac....cac
+c.ccbbcc.c
+.ac....ca.
+c.c....c.c
+c..cbbc..c
+.c..ba..c.
+....aa....
+....ab....
+```
+Key: `a` = `umbra_2`, `b` = `umbra_1`, `c` = `umbra_3`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -3.80, 0.20)
+- `laser_0` at (0.00, 3.40, 0.20)
+
+### Lit faces (the only glow)
+- `umbra_glow`: 20 faces, e.g. (-0.4,3.1) (-0.4,3.1) (-0.2,3.1) (-0.2,3.1) (0.0,3.1) (0.2,3.1) (0.2,3.1) (0.4,3.1) (0.4,3.1) (-0.0,3.0) ...
+<!-- measured:end -->

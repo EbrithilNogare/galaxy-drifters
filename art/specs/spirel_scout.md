@@ -26,3 +26,45 @@ Chambers `spirel_2` and `spirel_3`, bands `spirel_1`; the only light is `spirel_
 
 ## Never
 Corners: a shell has none.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 3.47 x 2.64 x 1.17 cells (across x along x height); lowest z -0.21, highest z 0.96.
+- Triangles: 748.
+- Materials by surface area: `spirel_1` 43%, `spirel_3` 30%, `spirel_2` 24%, `spirel_glow` 3%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.29 x 0.29 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.21 up in steps of 0.13.
+```
+..5664......
+.665665.6864
+6.45.565.997
+6755.5549.9.
+.3355556699.
+6775553.5873
+46.56365.06.
+3..77.78....
+..656.656...
+```
+Paint map of what is seen from above:
+```
+..a.bc......
+..bacba..bb.
+.cc..ab.....
+.b.c..c.ada.
+aaabcab.b...
+.bb.cb.cbb..
+.b.c.a..c...
+..cbb.bb....
+...b.ab.....
+```
+Key: `a` = `spirel_3`, `b` = `spirel_1`, `c` = `spirel_2`, `d` = `spirel_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (-0.40, -1.20, 0.20)
+- `laser_0` at (1.19, 1.00, 0.35)
+
+### Lit faces (the only glow)
+- `spirel_glow`: 9 faces, e.g. (1.2,1.0) (1.1,0.6) (0.8,0.5) (1.3,0.5) (1.1,0.4) (1.1,0.4) (0.8,0.2) (1.3,0.2) (1.1,0.1)
+<!-- measured:end -->

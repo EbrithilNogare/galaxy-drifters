@@ -27,3 +27,51 @@ Hoops `torin_2`, hold `torin_1` with bands, brackets `torin_3`; `torin_glow` whe
 
 ## Never
 Boxes.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 6.32 x 7.3 x 5.62 cells (across x along x height); lowest z -1.81, highest z 3.81.
+- Triangles: 880.
+- Materials by surface area: `torin_2` 69%, `torin_1` 21%, `torin_3` 11%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.63 x 0.61 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -1.81 up in steps of 0.62.
+```
+....45....
+..444664..
+.441..744.
+4411.48844
+4.055688.4
+4.056689.4
+4.046289.4
+4.055688.4
+4411.48844
+.441..744.
+..444664..
+....45....
+```
+Paint map of what is seen from above:
+```
+.....a....
+..aaaaaa..
+.a.a.ca.a.
+a.....aa.a
+a.aabb....
+acacbacaca
+a.abbbca.a
+a.aabb....
+a.....aa.a
+.a.a.ca.a.
+..aaaaaa..
+....cc....
+```
+Key: `a` = `torin_2`, `b` = `torin_1`, `c` = `torin_3`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -3.30, 1.00)
+- `laser_0` at (0.00, 3.30, 1.00)
+
+### Lit faces (the only glow)
+- `torin_glow`: 2 faces, e.g. (-0.0,3.7) (0.0,-3.7)
+<!-- measured:end -->

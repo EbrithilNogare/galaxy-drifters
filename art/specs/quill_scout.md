@@ -26,3 +26,51 @@ Vane `quill_2` with `quill_3` barb tips, spine `quill_3`, root block `quill_1`. 
 
 ## Never
 Straight edges, windows, any human part: a feather has no corners.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 1.51 x 4.3 x 0.3 cells (across x along x height); lowest z 0, highest z 0.3.
+- Triangles: 184.
+- Materials by surface area: `quill_3` 51%, `quill_2` 38%, `quill_1` 9%, `quill_glow` 2%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.38 x 0.36 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.03.
+```
+.55.
+.11.
+.11.
+.11.
+.55.
+....
+1..1
+....
+1..1
+1..1
+1991
+1991
+```
+Paint map of what is seen from above:
+```
+..b.
+....
+..a.
+....
+....
+....
+....
+.a..
+..a.
+....
+....
+..a.
+```
+Key: `a` = `quill_3`, `b` = `quill_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -2.00, 0.00)
+- `laser_0` at (0.00, 2.00, 0.10)
+
+### Lit faces (the only glow)
+- `quill_glow`: 6 faces, e.g. (-0.1,2.0) (0.1,2.0) (0.0,1.9) (0.0,1.9) (-0.1,1.8) (0.1,1.8)
+<!-- measured:end -->

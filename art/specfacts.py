@@ -221,7 +221,7 @@ def main():
             ob = catalog.build(mid)
             group, fam, _, _ = catalog.MODELS[mid]
             f = facts([ob], mid)
-            write(mid, human(mid), fam, 'art/%s.py' % fam, 'design/station-sprites.js' if group in ('station',) else '', seed(mid, group, fam), f)
+            write(mid, human(mid), fam, 'art/%s.py' % fam, 'design/station-sprites.js' if group in ('station',) else '', seed(mid, group, fam) if not os.path.exists(os.path.join(SPECS, mid + '.md')) else None, f)
         for o in list(bpy.data.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         print('SPEC', mid)

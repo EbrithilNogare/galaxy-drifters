@@ -28,3 +28,52 @@ Bone `ossa_3`, `ossa_2`, shadows `ossa_1`; `ossa_glow` for the core, the eyes an
 
 ## Never
 Plates, windows, any human part.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 4.77 x 13.6 x 2.07 cells (across x along x height); lowest z -0.67, highest z 1.4.
+- Triangles: 2124.
+- Materials by surface area: `ossa_3` 55%, `ossa_2` 29%, `ossa_glow` 9%, `ossa_1` 8%.
+- Anchors: engine x1, laser x2.
+### Top view (front = top row, one character = 1.19 x 1.13 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.67 up in steps of 0.23.
+```
+.77.
+.77.
+2772
+....
+.77.
+8988
+7887
+7887
+7887
+.66.
+.66.
+.54.
+```
+Paint map of what is seen from above:
+```
+.aa.
+.ac.
+.aa.
+....
+.bb.
+aaaa
+acaa
+aaaa
+abba
+.bb.
+.bb.
+.a..
+```
+Key: `a` = `ossa_3`, `b` = `ossa_2`, `c` = `ossa_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -5.40, 0.30)
+- `laser_0` at (-0.80, 5.80, -0.40)
+- `laser_1` at (0.80, 5.80, -0.40)
+
+### Lit faces (the only glow)
+- `ossa_glow`: 26 faces, e.g. (-0.7,4.5) (0.7,4.5) (-0.8,4.4) (-0.7,4.4) (-0.7,4.4) (-0.6,4.4) (0.6,4.4) (0.7,4.4) (0.7,4.4) (0.8,4.4) ...
+<!-- measured:end -->

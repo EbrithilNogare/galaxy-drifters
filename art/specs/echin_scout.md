@@ -26,3 +26,51 @@ Core `echin_1`/`echin_2`, spikes `echin_3`; the only light is `echin_glow` on th
 
 ## Never
 Flat plates, windows.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 3.74 x 3.94 x 3.79 cells (across x along x height); lowest z 0.1, highest z 3.9.
+- Triangles: 376.
+- Materials by surface area: `echin_3` 46%, `echin_1` 26%, `echin_2` 25%, `echin_glow` 2%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.34 x 0.33 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z 0.10 up in steps of 0.42.
+```
+...66..3...
+..1........
+..1.....7..
+....4554...
+4.8853650.4
+..4466554..
+..5526695..
+6.456.254.2
+...55645...
+2..4545..66
+....17.....
+..5....3...
+```
+Paint map of what is seen from above:
+```
+...d...d...
+...........
+..d.a.a.d..
+...a...a...
+.a.abcb....
+...c.cc..a.
+...bc.bb...
+.a.c.cbb.a.
+.a..bbb.a..
+.....a.....
+...a.a.a...
+...........
+```
+Key: `a` = `echin_3`, `b` = `echin_1`, `c` = `echin_2`, `d` = `echin_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -1.20, 2.00)
+- `laser_0` at (0.00, 2.20, 2.00)
+
+### Lit faces (the only glow)
+- `echin_glow`: 80 faces, e.g. (-0.6,2.1) (-0.6,2.1) (-0.6,2.1) (-0.6,2.1) (-0.5,2.1) (-0.5,2.1) (-0.5,2.1) (-0.5,2.1) (0.6,2.1) (0.6,2.1) ...
+<!-- measured:end -->

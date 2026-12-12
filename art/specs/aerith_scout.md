@@ -26,3 +26,51 @@ Envelope `aerith_3`/`aerith_2` bands, fins and gondola `aerith_1`; the only ligh
 
 ## Never
 Hard edges on the envelope.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 1.8 x 4.19 x 2 cells (across x along x height); lowest z -0.2, highest z 1.8.
+- Triangles: 184.
+- Materials by surface area: `aerith_2` 34%, `aerith_1` 33%, `aerith_3` 32%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.36 x 0.35 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.20 up in steps of 0.22.
+```
+.202.
+..4..
+45654
+.....
+6.7.6
+.....
+6.7.6
+.....
+6.9.6
+.444.
+45654
+44944
+```
+Paint map of what is seen from above:
+```
+..d..
+..a..
+..b..
+.a.a.
+.....
+.b.b.
+.....
+.a.a.
+.....
+.b.b.
+..c..
+.....
+```
+Key: `a` = `aerith_2`, `b` = `aerith_3`, `c` = `aerith_1`, `d` = `aerith_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -1.70, 0.80)
+- `laser_0` at (0.00, 2.00, -0.20)
+
+### Lit faces (the only glow)
+- `aerith_glow`: 20 faces, e.g. (-0.1,2.3) (-0.0,2.3) (-0.0,2.3) (-0.0,2.3) (0.0,2.3) (0.0,2.3) (0.0,2.3) (0.1,2.3) (-0.1,2.2) (-0.1,2.2) ...
+<!-- measured:end -->

@@ -26,3 +26,51 @@ Terraces `dunar_1`, `dunar_2`, `dunar_3` from below; the only light is `dunar_gl
 
 ## Never
 Edges that look machined; windows.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 4 x 4 x 0.76 cells (across x along x height); lowest z 0, highest z 0.76.
+- Triangles: 240.
+- Materials by surface area: `dunar_1` 37%, `dunar_2` 30%, `dunar_3` 30%, `dunar_glow` 3%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.33 x 0.33 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.08.
+```
+......8.....
+..58....85..
+............
+............
+05...88...50
+.8.8..8.8.8.
+...80..08...
+............
+88........98
+.85......58.
+8..........8
+0..........0
+```
+Paint map of what is seen from above:
+```
+............
+....a..a....
+............
+.a........a.
+............
+....d..d....
+a...aa.a...a
+..da....ad..
+.d........d.
+a..........a
+.a........a.
+............
+```
+Key: `a` = `dunar_1`, `d` = `dunar_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -0.50, 0.20)
+- `laser_0` at (0.00, 1.80, 0.30)
+
+### Lit faces (the only glow)
+- `dunar_glow`: 42 faces, e.g. (0.0,0.3) (0.0,0.3) (-0.5,0.2) (0.5,0.2) (-0.5,0.1) (-0.4,0.1) (-0.4,0.1) (0.4,0.1) (0.4,0.1) (0.5,0.1) ...
+<!-- measured:end -->

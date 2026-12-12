@@ -26,3 +26,51 @@ Leaf `vireo_2`/`vireo_3`, stalk `vireo_1`; the only light is `vireo_glow` in the
 
 ## Never
 Hard edges.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 2.2 x 4.76 x 0.57 cells (across x along x height); lowest z -0.17, highest z 0.41.
+- Triangles: 212.
+- Materials by surface area: `vireo_2` 51%, `vireo_3` 33%, `vireo_1` 12%, `vireo_glow` 4%.
+- Anchors: engine x1, laser x1.
+### Top view (front = top row, one character = 0.37 x 0.4 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.17 up in steps of 0.06.
+```
+..44..
+.4..4.
+4..4.4
+4..4.4
+3....3
+.4.44.
+3..4.3
+.3543.
+...3..
+......
+..97..
+..98..
+```
+Paint map of what is seen from above:
+```
+......
+..bb..
+......
+.b..b.
+.babb.
+..bb..
+......
+......
+......
+..cc..
+..cc..
+..cc..
+```
+Key: `a` = `vireo_3`, `b` = `vireo_2`, `c` = `vireo_1`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -1.90, 0.10)
+- `laser_0` at (0.00, 2.70, 0.10)
+
+### Lit faces (the only glow)
+- `vireo_glow`: 8 faces, e.g. (0.0,-1.6) (-0.2,-1.7) (-0.2,-1.7) (-0.1,-1.7) (0.1,-1.7) (0.2,-1.7) (0.2,-1.7) (0.0,-1.8)
+<!-- measured:end -->

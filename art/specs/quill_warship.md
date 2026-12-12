@@ -27,3 +27,55 @@ Vanes `quill_2` with `quill_3` barb tips, body `quill_1` and `quill_3`; `quill_g
 
 ## Never
 Human turrets: the guns grow out of the feather tips.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 13.28 x 15.42 x 0.62 cells (across x along x height); lowest z 0, highest z 0.62.
+- Triangles: 1008.
+- Materials by surface area: `quill_3` 55%, `quill_2` 38%, `quill_1` 6%, `quill_glow` 1%.
+- Anchors: engine x1, laser x5.
+### Top view (front = top row, one character = 1.33 x 1.29 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
+```
+....55....
+.41.22.36.
+.11.55.33.
+..442255..
+4011253336
+.30199336.
+..003533..
+....99....
+....11....
+....11....
+...1221...
+...2..2...
+```
+Paint map of what is seen from above:
+```
+.....b....
+.b..a...b.
+..a....a..
+....a.....
+ba.aa.a.ab
+..aa.aaa..
+.....a....
+..........
+....aa....
+....aa....
+..........
+....aa....
+```
+Key: `a` = `quill_3`, `b` = `quill_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -2.20, 0.00)
+- `laser_0` at (0.00, 8.60, 0.20)
+- `laser_1` at (-4.29, 6.70, 0.20)
+- `laser_2` at (4.29, 6.70, 0.20)
+- `laser_3` at (-6.52, 3.23, 0.20)
+- `laser_4` at (6.52, 3.23, 0.20)
+
+### Lit faces (the only glow)
+- `quill_glow`: 30 faces, e.g. (-0.1,8.7) (0.1,8.7) (0.0,8.6) (0.0,8.6) (-0.1,8.5) (0.1,8.5) (-4.3,6.8) (-4.2,6.8) (4.2,6.8) (4.3,6.8) ...
+<!-- measured:end -->
