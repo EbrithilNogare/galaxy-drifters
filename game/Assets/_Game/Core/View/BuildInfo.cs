@@ -31,7 +31,7 @@ namespace GD.Core.View
             }
         }
 
-        /// <summary>"0.1.97 a7ecf83" or "0.1.97 a7ecf83 NRJS-…" → version and commit; anything else → "dev".</summary>
+        /// <summary>"0.1.97 a7ecf83" or "0.1.97 a7ecf83 &lt;browser key&gt;" → version and commit; anything else → "dev".</summary>
         public static (string version, string commit) Parse(string text)
         {
             var p = (text ?? "").Trim().Split(' ');

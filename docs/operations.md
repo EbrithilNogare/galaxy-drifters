@@ -134,7 +134,7 @@ Optional: `requestId`, `route`, `status`, `ms` (server); `stack` (server error l
 
 | Key | What it can do | Production | Local |
 |---|---|---|---|
-| Public (browser) key `NEW_RELIC_PUBLIC_KEY` (`NRJS-…`) | Send browser data only (the game's and the server's log lines) | GitHub `NEW_RELIC_PUBLIC_KEY`: `build-web.yml` passes it to Unity as `-nrKey` in `customParameters` (unity-builder gives Unity only its own fixed list of environment variables, so a step `env` would not arrive; a secret, so GitHub masks it); `Build.cs` writes it as the third field of the temporary `Resources/BuildInfo.txt`. The deploy copies it into a Worker secret | root `.env`, same name (a build on the PC reads the variable too) |
+| Public (browser) key `NEW_RELIC_PUBLIC_KEY` (`NRJS-…`, or `…NRJB` from the API keys page) | Send browser data only (the game's and the server's log lines) | GitHub `NEW_RELIC_PUBLIC_KEY`: `build-web.yml` passes it to Unity as `-nrKey` in `customParameters` (unity-builder gives Unity only its own fixed list of environment variables, so a step `env` would not arrive; a secret, so GitHub masks it); `Build.cs` writes it as the third field of the temporary `Resources/BuildInfo.txt`. The deploy copies it into a Worker secret | root `.env`, same name (a build on the PC reads the variable too) |
 | Licence key (`…NRAL`) | Send any data to the account | Not used | Not used |
 | User key (`NRAK-…`), read-only | Query logs (NRQL) | Not used in production | `.env` on the PC; in cloud sessions a network secret (`request_credential`, host `api.newrelic.com`, header `API-Key`) |
 
