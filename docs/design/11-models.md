@@ -78,7 +78,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 **What for:** where you are. They stay dull and simple so ships, rocks and enemies stand out (Muted background).
 - **Sun:** a faceted ball with patches of three shades (`sun`, `sun_hot`, `sun_dark`, tinted by `stars[].color`); the glow round it is the game's.
 - **Planets**, one model per type of `bodies[].type` in `data/systems.json`, faceted balls with flat colour patches, no textures:
-  - **rocky:** grey or red-brown, a few crater dents; **terran:** Earth, the detailed one: sea with shallows, land from beach to snow, ragged ice caps, a mostly see-through cloud shell; **gas:** bands round it, optionally a ring of flat plates; **moon:** small and grey. The Belt is plain rocks.
+  - **rocky:** Mars-like, three reds, dark plains, seven craters, a pale cap; **terran:** Earth as it is: the real continents and seas (Natural Earth, `art/earth_land.py`) coloured by climate, ragged ice caps, a mostly see-through cloud shell; **gas:** fourteen wavy bands and one oval storm, with a flat ring system on the ringed one; **moon:** grey, three dark plains, twelve craters. All 1,280 faces (the ringed one 320 plus rings).
 - **Black hole:** in the play plane, 30 cells across. A black faceted ball with a flat disc of three glowing rings round it (hot white inside to dull orange outside), tilted a little toward the camera, and one thin bright ring tight round the ball.
 
 ## Aliens

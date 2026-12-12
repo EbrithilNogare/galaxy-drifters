@@ -8,7 +8,7 @@ code: art/space.py
 Background: where you are. Dull and simple, so ships and rocks stand out.
 
 ## Look
-A faceted ball with flat colour patches, no textures: small and grey.
+A small grey Moon-like ball on 1,280 small faces (jitter 5 %), flat colour patches, no textures. Three greys (`moon_1`, `moon_2`, `moon_3`) from noise, three big dark plains (maria, `moon_2`), twelve craters with a dark floor and a light rim (`moon_3`, 6 to 14 degrees wide).
 
 ## Never
 Detail that competes with ships, glow.
@@ -16,40 +16,40 @@ Detail that competes with ships, glow.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 2.37 x 2.3 x 2.27 cells (across x along x height); lowest z -1.16, highest z 1.11.
-- Triangles: 80.
-- Materials by surface area: `moon_1` 43%, `moon_2` 29%, `moon_3` 28%.
+- Size: 2.44 x 2.47 x 2.49 cells (across x along x height); lowest z -1.24, highest z 1.25.
+- Triangles: 1280.
+- Materials by surface area: `moon_2` 45%, `moon_1` 36%, `moon_3` 19%.
 - Anchors: none.
-### Top view (front = top row, one character = 0.2 x 0.19 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -1.16 up in steps of 0.25.
+### Top view (front = top row, one character = 0.2 x 0.21 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -1.24 up in steps of 0.28.
 ```
-....24.6.4..
-..4.6..2....
-.1........7.
-.6..0.8.....
-4..8....0..4
-............
-260..9..8.6.
-............
-4..8....0..4
-.6..0.8..27.
-....6..2.4..
-..4.24.6....
+...5666553..
+.4667767663.
+557788887653
+677788888766
+678888888776
+678888888876
+678888988775
+678888888776
+677788888765
+.6677877766.
+.4667777765.
+..5556666...
 ```
 Paint map of what is seen from above:
 ```
-............
-......a.....
-...ba...c...
-............
-..a..b..c...
-.......a.a..
-..a.b.......
-.a...a.b.a..
-........b...
-...ca...c...
-......a.....
-............
+....bbb.....
+...ccabaa...
+.aaaaabbaa..
+acabaabbaab.
+bcaaaabaccab
+baccccaaccaa
+acbbccbbcaab
+aacbcbbbbca.
+.bbbbbbbacc.
+.bcabbbbaaa.
+..aaaabbb...
+......cb....
 ```
-Key: `a` = `moon_1`, `b` = `moon_3`, `c` = `moon_2`.
+Key: `a` = `moon_1`, `b` = `moon_2`, `c` = `moon_3`.
 <!-- measured:end -->
