@@ -31,3 +31,62 @@ Bone `ossa_2`/`ossa_3`, shadows `ossa_1`; `ossa_glow` on dock dashes, berth dash
 
 ## Never
 A human station.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 153.64 x 146.62 x 7.93 cells (across x along x height); lowest z -3.23, highest z 4.7.
+- Triangles: 8774.
+- Materials by surface area: `ossa_1` 69%, `ossa_3` 23%, `ossa_2` 7%.
+- Anchors: berth x8, dock x1, laser x6.
+### Top view (front = top row, one character = 12.8 x 13.33 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -3.23 up in steps of 0.88.
+```
+...579875...
+.2788888873.
+.7872222787.
+587222222785
+78222..22287
+78.2....2.87
+78222..22297
+587222222785
+.7872222787.
+.3788888872.
+...578875...
+```
+Paint map of what is seen from above:
+```
+...cbcbbc...
+..cbbbbbbc..
+.cbbbddbbbb.
+cbb.dddd.bbc
+cbbd....dbbc
+cb.d.a..d.bc
+cbbd....dbbc
+cbb.dddd.bbc
+.cbbbddbbbb.
+..cbbbbbbc..
+...cbcbcc...
+```
+Key: `a` = `ossa_1`, `b` = `ossa_3`, `c` = `ossa_2`, `d` = `ossa_glow`.
+
+### Anchors (x, y, z in cells)
+- `berth_0` at (-16.84, 40.65, -1.50)
+- `berth_1` at (16.84, 40.65, -1.50)
+- `berth_2` at (-40.65, 16.84, -1.50)
+- `berth_3` at (40.65, 16.84, -1.50)
+- `berth_4` at (-40.65, -16.84, -1.50)
+- `berth_5` at (40.65, -16.84, -1.50)
+- `berth_6` at (-16.84, -40.65, -1.50)
+- `berth_7` at (16.84, -40.65, -1.50)
+- `dock_0` at (0.00, 0.00, -1.20)
+- `laser_0` at (-26.68, 73.30, 1.50)
+- `laser_1` at (26.68, 73.30, 1.50)
+- `laser_2` at (-76.82, -13.54, 1.50)
+- `laser_3` at (76.82, -13.54, 1.50)
+- `laser_4` at (-26.68, -73.30, 1.50)
+- `laser_5` at (26.68, -73.30, 1.50)
+
+### Lit faces (the only glow)
+- `ossa_glow`: 358 faces, e.g. (-26.7,73.3) (26.7,73.3) (-16.0,64.7) (16.0,64.7) (-17.5,63.9) (-14.5,63.9) (14.5,63.9) (17.5,63.9) (-16.0,63.0) (-16.0,63.0) ...
+<!-- measured:end -->

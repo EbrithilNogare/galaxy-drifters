@@ -29,3 +29,56 @@ As the miner.
 
 ## Never
 Lasers; human parts.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 7.4 x 23.9 x 2.73 cells (across x along x height); lowest z -0.67, highest z 2.06.
+- Triangles: 3846.
+- Materials by surface area: `ossa_3` 55%, `ossa_2` 34%, `ossa_glow` 7%, `ossa_1` 4%.
+- Anchors: engine x1, laser x6.
+### Top view (front = top row, one character = 1.85 x 1.99 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.67 up in steps of 0.30.
+```
+.66.
+.66.
+4664
+4664
+8988
+8888
+8888
+7887
+.55.
+.55.
+.55.
+.3..
+```
+Paint map of what is seen from above:
+```
+.aa.
+.aa.
+abba
+abba
+aaaa
+acaa
+aaaa
+aaaa
+.cb.
+.bb.
+.bb.
+.a..
+```
+Key: `a` = `ossa_3`, `b` = `ossa_2`, `c` = `ossa_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -10.50, 0.30)
+- `laser_0` at (-1.40, 9.90, 0.60)
+- `laser_1` at (1.40, 9.90, 0.60)
+- `laser_2` at (-2.40, 6.60, 0.60)
+- `laser_3` at (2.40, 6.60, 0.60)
+- `laser_4` at (-3.20, 4.20, 0.60)
+- `laser_5` at (3.20, 4.20, 0.60)
+
+### Lit faces (the only glow)
+- `ossa_glow`: 52 faces, e.g. (-1.4,9.9) (1.4,9.9) (-1.0,7.9) (1.0,7.9) (-1.1,7.8) (-1.0,7.8) (-1.0,7.8) (-0.8,7.8) (0.8,7.8) (1.0,7.8) ...
+<!-- measured:end -->

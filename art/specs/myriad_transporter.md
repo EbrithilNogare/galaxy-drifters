@@ -27,3 +27,60 @@ As the miner.
 
 ## Never
 Lasers.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 7.99 x 15.85 x 1.6 cells (across x along x height); lowest z -0.69, highest z 0.91.
+- Triangles: 1452.
+- Materials by surface area: `myriad_1` 60%, `myriad_2` 22%, `myriad_3` 15%, `myriad_glow` 4%.
+- Anchors: engine x1, laser x10.
+### Top view (front = top row, one character = 1.33 x 1.32 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.69 up in steps of 0.18.
+```
+764.66
+875677
+535677
+5387.6
+675557
+6.5527
+835557
+365577
+315588
+495534
+356556
+77..58
+```
+Paint map of what is seen from above:
+```
+bb..bb
+abbb.a
+aaaacc
+caba.b
+bbaabb
+b.aabb
+abaaaa
+aaaa.a
+aaaaba
+caaa.b
+bbaabb
+bb..bb
+```
+Key: `a` = `myriad_2`, `b` = `myriad_3`, `c` = `myriad_1`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -7.20, 0.00)
+- `laser_0` at (-3.80, 8.40, 0.40)
+- `laser_1` at (-3.40, 8.40, 0.40)
+- `laser_2` at (-3.00, 8.40, 0.40)
+- `laser_3` at (-2.60, 8.40, 0.40)
+- `laser_4` at (-2.20, 8.40, 0.40)
+- `laser_5` at (2.20, 8.40, 0.40)
+- `laser_6` at (2.60, 8.40, 0.40)
+- `laser_7` at (3.00, 8.40, 0.40)
+- `laser_8` at (3.40, 8.40, 0.40)
+- `laser_9` at (3.80, 8.40, 0.40)
+
+### Lit faces (the only glow)
+- `myriad_glow`: 214 faces, e.g. (-3.8,8.5) (-3.8,8.5) (-3.4,8.5) (-3.4,8.5) (-3.0,8.5) (-3.0,8.5) (-2.6,8.5) (-2.6,8.5) (-2.2,8.5) (-2.2,8.5) ...
+<!-- measured:end -->

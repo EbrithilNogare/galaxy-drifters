@@ -29,3 +29,52 @@ Bone `ossa_2`/`ossa_3`, shadows `ossa_1`; the only light is `ossa_glow` in the e
 
 ## Never
 Lasers; metal plates.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 3.67 x 12.2 x 1.7 cells (across x along x height); lowest z -0.67, highest z 1.03.
+- Triangles: 1402.
+- Materials by surface area: `ossa_3` 52%, `ossa_2` 39%, `ossa_1` 5%, `ossa_glow` 4%.
+- Anchors: engine x1, laser x2.
+### Top view (front = top row, one character = 0.92 x 1.02 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.67 up in steps of 0.19.
+```
+.55.
+.66.
+.88.
+.77.
+.88.
+7987
+7987
+7987
+4774
+.66.
+.66.
+.66.
+```
+Paint map of what is seen from above:
+```
+.aa.
+.bb.
+.aa.
+.aa.
+.c..
+aaba
+aaaa
+aaaa
+.bb.
+.bb.
+.bb.
+.ab.
+```
+Key: `a` = `ossa_3`, `b` = `ossa_2`, `c` = `ossa_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -4.40, 0.20)
+- `laser_0` at (-0.70, 4.80, 0.50)
+- `laser_1` at (0.70, 4.80, 0.50)
+
+### Lit faces (the only glow)
+- `ossa_glow`: 28 faces, e.g. (-0.7,4.8) (0.7,4.8) (-0.5,3.3) (0.5,3.3) (-0.7,3.2) (-0.4,3.2) (0.4,3.2) (0.7,3.2) (-0.5,3.1) (-0.5,3.1) ...
+<!-- measured:end -->

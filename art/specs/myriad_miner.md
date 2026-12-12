@@ -28,3 +28,62 @@ Shards `myriad_1` to `myriad_3`, hold cubes `myriad_1`; the only light is `myria
 
 ## Never
 Lasers; a solid hull.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 5.48 x 9.49 x 1.63 cells (across x along x height); lowest z -0.71, highest z 0.92.
+- Triangles: 916.
+- Materials by surface area: `myriad_3` 37%, `myriad_1` 35%, `myriad_2` 23%, `myriad_glow` 5%.
+- Anchors: engine x1, laser x12.
+### Top view (front = top row, one character = 0.78 x 0.79 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.71 up in steps of 0.18.
+```
+.73446.
+.64587.
+1767586
+2955553
+6655567
+6655578
+7775586
+7885576
+3763387
+7763484
+.56577.
+.65778.
+```
+Paint map of what is seen from above:
+```
+....a..
+.aaa.a.
+.ababa.
+aababa.
+aa.b.aa
+cabbbbb
+aabbbaa
+b.bbbdb
+.bbaadb
+.bbaaad
+.bbbaa.
+..bba..
+```
+Key: `a` = `myriad_3`, `b` = `myriad_2`, `c` = `myriad_glow`, `d` = `myriad_1`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -4.30, 0.00)
+- `laser_0` at (-2.60, 1.50, 0.40)
+- `laser_10` at (2.20, 0.40, 0.40)
+- `laser_11` at (2.60, 0.40, 0.40)
+- `laser_1` at (-2.20, 1.50, 0.40)
+- `laser_2` at (-1.80, 1.50, 0.40)
+- `laser_3` at (1.80, 1.50, 0.40)
+- `laser_4` at (2.20, 1.50, 0.40)
+- `laser_5` at (2.60, 1.50, 0.40)
+- `laser_6` at (-2.60, 0.40, 0.40)
+- `laser_7` at (-2.20, 0.40, 0.40)
+- `laser_8` at (-1.80, 0.40, 0.40)
+- `laser_9` at (1.80, 0.40, 0.40)
+
+### Lit faces (the only glow)
+- `myriad_glow`: 254 faces, e.g. (-0.4,2.5) (-0.3,2.5) (-0.1,2.5) (0.0,2.5) (0.0,2.5) (0.1,2.5) (0.3,2.5) (0.4,2.5) (-2.6,1.6) (-2.6,1.6) ...
+<!-- measured:end -->

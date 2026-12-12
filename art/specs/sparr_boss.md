@@ -28,3 +28,54 @@ As the miner; `sparr_glow` on the reactor band.
 
 ## Never
 Lasers.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 16.87 x 21.73 x 4.2 cells (across x along x height); lowest z -0.9, highest z 3.3.
+- Triangles: 4421.
+- Materials by surface area: `sparr_2` 52%, `sparr_1` 39%, `sparr_3` 7%, `sparr_glow` 3%.
+- Anchors: engine x1, laser x4.
+### Top view (front = top row, one character = 1.87 x 1.81 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.90 up in steps of 0.47.
+```
+6..585..6
+567787765
+.6668666.
+..77877..
+..77877..
+..77877..
+..77987..
+..66866..
+..77877..
+..66866..
+..77877..
+...484...
+```
+Paint map of what is seen from above:
+```
+d..aaa..d
+aaaaaaaaa
+.aaaaaaa.
+..aaaca..
+..aabac..
+..aabaa..
+..abbbc..
+..cabaa..
+..aabaa..
+..caaac..
+..aaaaa..
+...aaa...
+```
+Key: `a` = `sparr_2`, `b` = `sparr_1`, `c` = `sparr_3`, `d` = `sparr_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -11.00, 1.50)
+- `laser_0` at (-1.70, 11.10, 1.50)
+- `laser_1` at (1.70, 11.10, 1.50)
+- `laser_2` at (-7.73, 11.06, 1.50)
+- `laser_3` at (7.73, 11.06, 1.50)
+
+### Lit faces (the only glow)
+- `sparr_glow`: 242 faces, e.g. (-7.8,11.1) (-7.8,11.1) (-7.8,11.1) (-7.7,11.1) (-7.7,11.1) (-7.7,11.1) (-7.7,11.1) (-7.7,11.1) (-1.8,11.1) (-1.7,11.1) ...
+<!-- measured:end -->

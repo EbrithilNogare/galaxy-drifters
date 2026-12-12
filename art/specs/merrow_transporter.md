@@ -28,3 +28,56 @@ As the miner.
 
 ## Never
 Lasers; a hold that is a box.
+
+<!-- measured:start (made by art/specfacts.py, do not edit) -->
+## Measured
+
+- Size: 15 x 14.7 x 2.75 cells (across x along x height); lowest z -0.5, highest z 2.25.
+- Triangles: 904.
+- Materials by surface area: `merrow_1` 43%, `merrow_2` 41%, `merrow_glow` 11%, `merrow_3` 5%.
+- Anchors: engine x1, laser x6.
+### Top view (front = top row, one character = 1.25 x 1.23 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.50 up in steps of 0.31.
+```
+.....44.....
+..48756784..
+.3797..7973.
+.3487567843.
+2..4.34.4..2
+..47644674..
+..48756784..
+..47622674..
+...1....1...
+............
+............
+.....22.....
+```
+Paint map of what is seen from above:
+```
+.....cc.....
+...a.cc.a...
+.ccdb..bdcc.
+.aabbccbbaa.
+...a....a...
+...abcaba...
+...bbccbb...
+...a....a...
+............
+.....aa.....
+............
+......c.....
+```
+Key: `a` = `merrow_1`, `b` = `merrow_2`, `c` = `merrow_3`, `d` = `merrow_glow`.
+
+### Anchors (x, y, z in cells)
+- `engine_0` at (0.00, -4.00, 0.00)
+- `laser_0` at (-5.26, 2.35, 0.35)
+- `laser_1` at (-5.00, 2.35, 0.35)
+- `laser_2` at (-4.74, 2.35, 0.35)
+- `laser_3` at (4.74, 2.35, 0.35)
+- `laser_4` at (5.00, 2.35, 0.35)
+- `laser_5` at (5.26, 2.35, 0.35)
+
+### Lit faces (the only glow)
+- `merrow_glow`: 112 faces, e.g. (0.0,5.2) (-0.6,4.0) (-0.6,4.0) (-0.3,4.0) (-0.3,4.0) (-0.0,4.0) (0.0,4.0) (0.3,4.0) (0.3,4.0) (0.6,4.0) ...
+<!-- measured:end -->

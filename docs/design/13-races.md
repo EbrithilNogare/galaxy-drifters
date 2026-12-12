@@ -21,5 +21,13 @@ Rules every race follows (same as the species): a shape rule in code, never huma
 - **Warship (12):** the same rule armed: guns grow out of the rule, never bolted on, and the accent lights the weapons.
 Each ship has its own spec text with sizes, parts and colours, built exactly as written.
 
+## The working fleet and the station of every kept race
+Each of the six has four more ships (**miner**, **fighter**, **transporter**, **boss**, 9, 8, 15 and 22 cells long) and a **station** (150 cells), made for the game's jobs (`art/race_<id>.py`, specs `art/specs/<race>_<role>.md`, `astation_<race>.md`). Rules for every one:
+- **A hold and a place for people.** The shape must carry cargo (about 40 % of a miner, 65 % of a transporter) and passengers or crew in a cabin of the race's own kind (a bulb, a nest, a heart, a pod, a field bottle, a chamber).
+- **A weapon of the race, never a laser:** Merrow **harpoons** on glowing tethers; Myriad **shard volleys** from racks; Ossa **bone lances**; Sparr **web casters** (a net of filament); Torin **coil guns**; Umbra **sonic horns** (rings of sound). The `laser_` anchors still mark where a shot leaves.
+- The old scout, worker and warship stay as the light, plain forms of the same rule.
+
+**A station** is a harbour first: you land here, trade, repair, sleep. It must have, in this order of importance: a **dock** (a flat landing floor of at least 20 cells, `dock` anchor in the middle), **berths** (eight or twelve parking pads round it, `berth` anchors, big enough for a Transporter), a **cargo yard** (the race's cargo units in rows), **industry** (the race's way of working ore: sieves, mills, spinneries, a collider, a foundry), **habitat** (where the aliens live and passengers wait) and a few **weapon emplacements** of the race. **Too much:** an inside, traffic lanes, small decoration, anything on the dock, a second centre; the glow stays under a few percent of the picture. Each station is drawn at 75 cells and scaled twice (`astation_<race>` in `rstation`, `art.models`).
+
 ## Open
 Which of these become canon (a galaxy, a drop, a station, a faction stance) is the user's choice; none is placed yet.
