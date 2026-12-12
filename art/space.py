@@ -25,11 +25,33 @@ def rocky(b):
 def moon(b):
     b.ico(2, 1.2, patches(['moon_2', 'moon_1', 'moon_3'], 2.5, 7), jitter=.09, seed=7)
 
+def _fbm(c, off, scale):
+    """Two layers of noise on a direction: the big shapes and the small ones."""
+    v = c.normalized()
+    return noise.noise(v * scale + off) + .35 * noise.noise(v * scale * 3.3 + off * 1.7)
+
 def terran(b):
-    ice = lambda c, n: 'ice' if abs(c.normalized().y) > .86 else None
-    b.ico(3, 3.4, patches(['ocean_deep', 'ocean', 'ocean', 'ocean_shallow', 'land', 'land_dark', 'land_dry'], 1.6, 3, ice), seed=3)
-    rnd = random.Random(5)
-    b.ico(3, 3.62, lambda c, n, i: 'cloud' if abs(c.normalized().y + .15) < .22 and rnd.random() < .55 else None, seed=3)
+    """Earth: sea, coasts, land that climbs from beach to snow, ragged ice caps, and a half see-through cloud shell above it."""
+    off, off2, off3 = Vector((3.1, 1.7, .9)), Vector((7.3, 2.2, 5.1)), Vector((1.4, 9.2, 3.3))
+    def ground(c, n, i):
+        v = c.normalized()
+        h = _fbm(v, off, 1.25)
+        if abs(v.y) > .9 + .06 * noise.noise(v * 4 + off2): return 'ice'
+        if h < -.24: return 'ocean_deep'
+        if h < -.12: return 'ocean'
+        if h < -.02: return 'ocean_shallow'
+        if h < .05: return 'land_dry'
+        if h > .62: return 'ice'
+        if h > .34: return 'land_dark'
+        if abs(v.y) < .3 and noise.noise(v * 2.4 + off2) > .12: return 'land_dry'
+        return 'land'
+    b.ico(4, 3.4, ground, seed=3)
+    def sky(c, n, i):
+        v = c.normalized()
+        warp = Vector((v.x, v.y + .25 * math.sin(v.x * 4 + v.z * 3), v.z))     # swirls
+        band = noise.noise(Vector((warp.x * 1.1, warp.y * 3.4, warp.z * 1.1)) + off3) + .3 * noise.noise(v * 6 + off2)
+        return 'cloud' if band > .3 else None
+    b.ico(4, 3.58, sky, seed=3)
 
 def gas(b, r=4.2):
     """Bands across the view (the axis lies along +Y), so the camera from above sees stripes."""

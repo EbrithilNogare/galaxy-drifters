@@ -418,7 +418,7 @@ window.GDD = {
         hole: ["#020203", 0, 0, 1], hole_ring: ["#fff3dc", 4], hole_disc_1: ["#e8b878", 1.6], hole_disc_2: ["#c0663a", 1.1], hole_disc_3: ["#7a3420", .8] },
       planet: { note: "Planets and suns, muted so they stay background",
         sand_1: ["#8f7a5e"], sand_2: ["#7a6550"], sand_3: ["#625040"], sand_4: ["#a08a6c"], ring_1: ["#7d6c58"], ring_2: ["#55483c"], ring_3: ["#93826c"],
-        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#c3c8cd"],
+        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#776d4c"], ice: ["#b9c0c6"], cloud: ["#c3c8cd", 0, 0, .9, .5],
         moon_1: ["#5e5e64"], moon_2: ["#48484e"], moon_3: ["#707076"], mars_1: ["#8a4a32"], mars_2: ["#6c3826"], mars_3: ["#9c6a4c"],
         sun: ["#ffc070", 3], sun_hot: ["#ffe2a8", 3.5], sun_dark: ["#e8903a", 2.6] },
     },
@@ -431,7 +431,7 @@ window.GDD = {
       { id: "station", what: "Station (every maker), Sunlighter base", tris: 25000 }, { id: "module", what: "Module (2 × 2: four machine units)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, bolt, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
-      { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon", tris: 400 },
+      { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon (Earth is the detailed one)", tris: 2000 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
     // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].

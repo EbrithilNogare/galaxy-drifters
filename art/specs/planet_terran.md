@@ -8,7 +8,12 @@ code: art/space.py
 Background: where you are. Dull and simple, so ships and rocks stand out.
 
 ## Look
-A faceted ball with flat colour patches, no textures: ocean with land patches, ice caps and a cloud band.
+A faceted ball of 1,280 small faces with flat colour patches, no textures. The land comes from two layers of noise (big continents, small bays and ranges), so coasts are ragged:
+- **Sea:** deep ocean in the middle of the water, ocean, then a band of shallows along every coast.
+- **Land:** a dry beach strip on the coast, green lowland, dark forest and hills higher up, a dry desert patch or two near the equator, snow on the highest peaks.
+- **Ice caps:** both poles, with a ragged edge (never a clean circle).
+- **Clouds:** a second thin shell just above the ground (0.18 cell), made of patches in loose swirling bands at mid latitudes and a broken belt at the equator, about a fifth of what you see covered. The `cloud` material is half see-through (alpha 0.5, glTF alphaMode BLEND), so the land and sea show through.
+More detail than the other planets on purpose (user, 2026-12-11): it is Earth, the planet the player sees from the start.
 
 ## Never
 Detail that competes with ships, glow.
@@ -16,40 +21,40 @@ Detail that competes with ships, glow.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 7.24 x 7.24 x 7.24 cells (across x along x height); lowest z -3.62, highest z 3.62.
-- Triangles: 356.
-- Materials by surface area: `ocean` 18%, `land` 15%, `ocean_shallow` 14%, `ice` 13%, `land_dark` 12%, `land_dry` 12%, `cloud` 11%, `ocean_deep` 4%.
+- Size: 7.16 x 7.16 x 7.16 cells (across x along x height); lowest z -3.58, highest z 3.58.
+- Triangles: 1538.
+- Materials by surface area: `land` 23%, `cloud` 18%, `ocean_deep` 15%, `ocean_shallow` 11%, `ocean` 10%, `ice` 9%, `land_dry` 8%, `land_dark` 6%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.6 x 0.6 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -3.62 up in steps of 0.80.
+Height map: `.` empty, `0`..`9` = highest point from z -3.58 up in steps of 0.80.
 ```
-...545665...
-.5656767645.
-.657.71.754.
-5671.88.7665
-4618.08.8764
-67788.988876
-577.8..00125
-4618.08.8764
-5671.88.7665
-.657.71.754.
-.5656767645.
-...545665...
+..56666665..
+.5667777765.
+567788887765
+677888888775
+678888888876
+678888988876
+678888888876
+678888888876
+677888888775
+567788887765
+.5667777765.
+..56666665..
 ```
 Paint map of what is seen from above:
 ```
-............
-.....bdb....
-..aecaaadb..
-.a.ca.ga.b..
-..e.gg.ge.b.
-.edcagaaddd.
-.f.f.fffcec.
-.fb.fd.fc.c.
-.b.bb.ef.cf.
-..bddcaaac..
-.....gga....
+......c.....
+...bbbcca...
+..cbaaaaaa..
+.cbeaaaaaag.
+.bdaaffeeaa.
+.bdefdbcccac
+.bddebcbbcac
+.bbdfcbbbba.
+.bbaaedbbea.
+..baacbbbe..
+...faaeaa...
 ............
 ```
-Key: `a` = `ocean`, `b` = `land_dry`, `c` = `ocean_shallow`, `d` = `land_dark`, `e` = `land`, `f` = `cloud`, `g` = `ocean_deep`.
+Key: `a` = `land`, `b` = `ocean_deep`, `c` = `cloud`, `d` = `ocean`, `e` = `ocean_shallow`, `f` = `land_dry`, `g` = `land_dark`.
 <!-- measured:end -->

@@ -11,7 +11,7 @@ def lin(c):
     rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in rgb]
 
-def mat(name, color, emit=0.0, metal=0.0, rough=0.7):
+def mat(name, color, emit=0.0, metal=0.0, rough=0.7, alpha=1.0):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     try:
         m.use_nodes = True
@@ -31,6 +31,11 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7):
         b.inputs['Emission Color'].default_value = (*col, 1)
         b.inputs['Emission Strength'].default_value = emit
     m.diffuse_color = (*col, 1)
+    if alpha < 1:      # see-through (clouds): exported as glTF alphaMode BLEND
+        b.inputs['Alpha'].default_value = alpha
+        m.diffuse_color = (*col, alpha)
+        if hasattr(m, 'surface_render_method'): m.surface_render_method = 'BLENDED'
+        elif hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
     MATS[name] = m
 
 def palette():
@@ -44,8 +49,8 @@ def materials():
     for group in palette().values():
         for name, v in group.items():
             if name == 'note': continue
-            v = list(v) + [0, 0, .7][len(v) - 1:]
-            mat(name, v[0], emit=v[1], metal=v[2], rough=v[3])
+            v = list(v) + [0, 0, .7, 1][len(v) - 1:]
+            mat(name, v[0], emit=v[1], metal=v[2], rough=v[3], alpha=v[4])
 
 # ---------------------------------------------------------------- geometry helpers
 def poly_area(pts):
