@@ -9,7 +9,8 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 
-FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab'] if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f + '.py'))]
+_HERE = os.path.dirname(os.path.abspath(__file__))
+FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
 MODELS = {}      # id -> (group, family, fn, role)
 _loaded = False
 
@@ -36,7 +37,7 @@ def load():
 def materials():
     """The palette of art.materials, plus four per alien species from species[]: <id>_1.._3 (hull, dark to light) and <id>_glow."""
     kit.materials()
-    for sp in shipkit.gdd('species'):
+    for sp in shipkit.gdd('species') + shipkit.gdd('races'):
         if sp['id'] == 'hush': continue
         for i, c in enumerate(sp['hull']): kit.mat('%s_%d' % (sp['id'], i + 1), c)
         kit.mat(sp['id'] + '_glow', sp['accent'], emit=2.2)
