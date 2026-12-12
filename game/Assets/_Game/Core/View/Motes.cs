@@ -4,10 +4,10 @@ using UnityEngine.Rendering;
 
 namespace GD.Core.View
 {
-    /// <summary>A layer of specks between the play plane and the stars (data/layers.json, a layer with perScreen): it drifts at the layer's
-    /// parallax as the camera follows the ship, so flying shows (docs/design/05-energy-flight.md). View only: the Sim never sees it, nothing
-    /// hits it. One mesh, one draw call: the specks sit in a square tile around the point the camera looks at, and Motes.shader wraps
-    /// them round it, so the field never ends. Square whole art pixels like the stars, faint, in the starfield's colours.</summary>
+    /// <summary>A layer of grit between the play plane and the stars (data/layers.json, a layer with perScreen and no kind): it drifts at the
+    /// layer's parallax as the camera follows the ship, so flying shows (docs/design/05-energy-flight.md). View only: the Sim never sees it,
+    /// nothing hits it. One mesh, one draw call: the specks sit in a square tile around the point the camera looks at, and Motes.shader wraps
+    /// them round it, so the field never ends. Whole art pixels like the stars (the layer's size is the width), faint, in the starfield's colours.</summary>
     [DefaultExecutionOrder(120)]
     public sealed class Motes : MonoBehaviour
     {
@@ -52,7 +52,7 @@ namespace GD.Core.View
         /// <summary>After the camera has moved this frame (flight's View, order 110).</summary>
         void LateUpdate() => material.SetVector(FocusId, view.Focus);
 
-        /// <summary>Each speck: its place in the tile (x, z; y = below the plane), its corner and half size, a colour from 60 to 100% of the tint.</summary>
+        /// <summary>Each speck: its place in the tile (x, z; y = below the plane), its corner and width, a colour from 60 to 100% of the tint.</summary>
         static Mesh Build(int seed, int count, int size, Color tint)
         {
             var rnd = new System.Random(seed);
@@ -68,7 +68,7 @@ namespace GD.Core.View
                 {
                     var v = s * 4 + k;
                     places[v] = at;
-                    corners[v] = new Vector3(k % 2 == 0 ? -1 : 1, k < 2 ? -1 : 1, size);
+                    corners[v] = new Vector3(k % 2, k < 2 ? 0 : 1, size);
                     colors[v] = c;
                 }
                 var t = s * 6;

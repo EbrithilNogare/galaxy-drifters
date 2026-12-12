@@ -14,14 +14,31 @@ namespace GD.Features.Flight.View
         /// <summary>Half a turn: <see cref="SimSpace.ModelYaw"/>; this feature's tests prove the stern ends up south.</summary>
         public const float ModelYaw = SimSpace.ModelYaw;
 
+        /// <summary>How fast the fire grows and shrinks, in thrust per second (from nothing to flat out in a quarter of a second).</summary>
+        const float FireRate = 4f;
+
         ViewContext view;
+        float approach = 1f;
 
         public static FlightView Start(ViewContext view)
         {
             var self = new GameObject("Flight").AddComponent<FlightView>();
             self.view = view;
+            foreach (var t in view.Data.Get(FlightTuning.Topic()))
+                if (t.Id == FlightTuning.Default) self.approach = t.Approach;
             self.LateUpdate();
             return self;
+        }
+
+        /// <summary>How hard the engines work, 0 to 1: the speed they want (the top speed, less as the ship nears its point; Steering's rule) over the top speed,
+        /// and 0 when the ship has nowhere to go. The fire of <see cref="Exhaust"/> follows it.</summary>
+        float Wanted(World world, int id, in Flying f)
+        {
+            if (!f.Going || !world.Bodies.Has(id) || !world.Ships.Has(id)) return 0f;
+            var speed = world.Stats.Has(id) ? world.Stats.Get(id).Speed : Ships.Find(view.Data, world.Ships.Get(id).Class).Speed;
+            var top = speed / Ships.PixelsPerCell;
+            var distance = (f.Dest - world.Bodies.Get(id).Pos).Length;
+            return top > 0f ? Mathf.Clamp01(distance * approach / top) : 0f;
         }
 
         void LateUpdate()
@@ -36,6 +53,7 @@ namespace GD.Features.Flight.View
                 if (!model) continue;
                 ref var f = ref flying.Get(id);
                 model.rotation = Facing(f.PrevHeading + Steering.Wrap(f.Heading - f.PrevHeading) * view.Driver.Alpha);
+                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Wanted(sim.World, id, f), FireRate * Time.deltaTime);
             }
             var player = view.Bodies.Of(view.Player);
             if (!player) return;

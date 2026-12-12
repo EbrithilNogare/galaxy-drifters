@@ -70,15 +70,35 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void TheNearMotesDriftAtTheirLayersParallax()
+        public void TheGritAndTheDebrisDriftAtTheirLayersParallax()
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             Object.FindAnyObjectByType<GameRoot>().Show();
-            var motes = Object.FindAnyObjectByType<Motes>();
-            Assert.NotNull(motes, "a layer of data/layers.json with perScreen is drawn as motes");
-            Assert.AreEqual(0.7f, motes.Parallax, 1e-6f, "data/layers.json → motes");
-            Assert.Greater(motes.Count, 0);
-            Assert.AreEqual("GD/Motes", motes.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Motes.shader found");
+            var motes = Object.FindObjectsByType<Motes>(FindObjectsSortMode.None).Select(m => m.Parallax).OrderBy(p => p).ToArray();
+            Assert.AreEqual(new[] { 0.5f, 0.8f }, motes, "the layers of data/layers.json with perScreen and no kind are drawn as grit");
+            var debris = Object.FindObjectsByType<Debris>(FindObjectsSortMode.None).Select(d => d.Parallax).OrderBy(p => p).ToArray();
+            Assert.AreEqual(new[] { 0.45f, 0.75f }, debris, "the layers with kind debris are drawn as scrap");
+            foreach (var m in Object.FindObjectsByType<Motes>(FindObjectsSortMode.None))
+            {
+                Assert.Greater(m.Count, 0);
+                Assert.AreEqual("GD/Motes", m.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Motes.shader found");
+            }
+            foreach (var d in Object.FindObjectsByType<Debris>(FindObjectsSortMode.None))
+            {
+                Assert.Greater(d.Count, 0);
+                Assert.AreEqual("GD/Debris", d.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Debris.shader found");
+            }
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        [Test]
+        public void ThePlayersShipHasAFireOnEveryEngine()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            Object.FindAnyObjectByType<GameRoot>().Show();
+            var fire = Object.FindAnyObjectByType<Exhaust>();
+            Assert.NotNull(fire, "GameRoot fits the exhaust to the player's ship");
+            Assert.Greater(fire.FlameCount, 0, "one flame for each engine anchor");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 

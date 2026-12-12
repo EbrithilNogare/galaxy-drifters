@@ -38,12 +38,17 @@ namespace GD.App.View
             camera.UseTuning(CameraTuning.Of(data));
             Light();
             foreach (var layer in data.Get(SpaceLayer.Topic()))
-                if (layer.PerScreen > 0) Motes.Create(camera, layer); // the specks that show the flight (data/layers.json)
+            {
+                if (layer.PerScreen == 0) continue;
+                if (layer.Kind == SpaceLayer.Debris) Debris.Create(camera, layer); // the scrap and the grit that show the flight (data/layers.json)
+                else Motes.Create(camera, layer);
+            }
             Bodies = BodyViews.Create(Driver);
             var body = Instantiate(ship);
             body.name = ship.name;
             ModelParts.Fill(body, parts);
             ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
+            Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body);
             var pointer = gameObject.AddComponent<PointerInput>();

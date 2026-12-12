@@ -394,14 +394,46 @@ window.GDD_DATA = {
    "holds": "Ship, NPCs, rocks, wrecks, stations"
   },
   {
-   "id": "motes",
-   "name": "Near motes",
-   "parallax": 0.7,
-   "holds": "Faint specks, gives speed feel",
-   "perScreen": 36,
+   "id": "grit-near",
+   "name": "Near grit",
+   "parallax": 0.8,
+   "holds": "One-pixel specks, gives speed feel",
+   "perScreen": 30,
+   "size": 1,
+   "color": "#aab4c4",
+   "light": 0.8
+  },
+  {
+   "id": "debris-near",
+   "name": "Near debris",
+   "parallax": 0.75,
+   "holds": "Dark scrap, tumbling slowly",
+   "kind": "debris",
+   "perScreen": 8,
+   "size": 8,
+   "color": "#3c465a",
+   "light": 0.8
+  },
+  {
+   "id": "grit-far",
+   "name": "Far grit",
+   "parallax": 0.5,
+   "holds": "Fainter one-pixel specks",
+   "perScreen": 50,
    "size": 1,
    "color": "#8fa3c2",
-   "light": 0.45
+   "light": 0.36
+  },
+  {
+   "id": "debris-far",
+   "name": "Far debris",
+   "parallax": 0.45,
+   "holds": "Smaller, darker scrap",
+   "kind": "debris",
+   "perScreen": 12,
+   "size": 5,
+   "color": "#3c465a",
+   "light": 0.55
   },
   {
    "id": "nebula",

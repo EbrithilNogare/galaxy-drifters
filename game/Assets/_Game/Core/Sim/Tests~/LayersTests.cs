@@ -8,26 +8,30 @@ namespace GD.Core.Sim.Tests
     public class LayersTests
     {
         const string Layers = "[{\"id\":\"play\",\"name\":\"Play plane\",\"parallax\":1,\"holds\":\"Ships\"}," +
-            "{\"id\":\"motes\",\"name\":\"Near motes\",\"parallax\":0.7,\"holds\":\"Specks\",\"perScreen\":36,\"size\":1,\"color\":\"#8fa3c2\",\"light\":0.45}]";
+            "{\"id\":\"grit\",\"name\":\"Near grit\",\"parallax\":0.8,\"holds\":\"Specks\",\"perScreen\":30,\"size\":1,\"color\":\"#aab4c4\",\"light\":0.8}," +
+            "{\"id\":\"scrap\",\"name\":\"Near debris\",\"parallax\":0.75,\"holds\":\"Scrap\",\"kind\":\"debris\",\"perScreen\":8,\"size\":8,\"color\":\"#3c465a\",\"light\":0.8}]";
 
         static List<string> Check(string json) => DataSet.Check(new Dictionary<string, string> { ["layers"] = json }, new Topic[] { SpaceLayer.Topic() });
 
         [Test]
-        public void SpecksAreOptionalAndRead()
+        public void SpecksAndDebrisAreOptionalAndRead()
         {
             Assert.That(Check(Layers), Is.Empty);
             var data = DataSet.Load(new Dictionary<string, string> { ["layers"] = Layers }, new Topic[] { SpaceLayer.Topic() });
             Assert.That(SpaceLayer.Find(data, "play").PerScreen, Is.Zero, "no specks");
-            var motes = SpaceLayer.Find(data, "motes");
-            Assert.That((motes.Parallax, motes.PerScreen, motes.Size, motes.Color, motes.Light), Is.EqualTo((0.7f, 36, 1, "#8fa3c2", 0.45f)));
+            var grit = SpaceLayer.Find(data, "grit");
+            Assert.That((grit.Kind, grit.Parallax, grit.PerScreen, grit.Size, grit.Color, grit.Light), Is.EqualTo((SpaceLayer.Specks, 0.8f, 30, 1, "#aab4c4", 0.8f)));
+            var scrap = SpaceLayer.Find(data, "scrap");
+            Assert.That((scrap.Kind, scrap.PerScreen, scrap.Size), Is.EqualTo((SpaceLayer.Debris, 8, 8)));
         }
 
-        [TestCase("\"parallax\":0.7", "\"parallax\":1.5", "parallax: is 1.5")]
-        [TestCase("\"perScreen\":36", "\"perScreen\":0", "perScreen: is 0")]
-        [TestCase("\"size\":1", "\"size\":9", "size: is 9")]
-        [TestCase("\"color\":\"#8fa3c2\"", "\"color\":\"#8fa3cz\"", "color: is \"#8fa3cz\"")]
-        [TestCase("\"light\":0.45", "\"light\":0", "light: is 0")]
-        [TestCase(",\"light\":0.45", "", "light is missing")]
+        [TestCase("\"parallax\":0.8", "\"parallax\":1.5", "parallax: is 1.5")]
+        [TestCase("\"perScreen\":30", "\"perScreen\":0", "perScreen: is 0")]
+        [TestCase("\"size\":1,", "\"size\":99,", "size: is 99")]
+        [TestCase("\"color\":\"#aab4c4\"", "\"color\":\"#aab4cz\"", "color: is \"#aab4cz\"")]
+        [TestCase("\"light\":0.8}," , "\"light\":0}," , "light: is 0")]
+        [TestCase("\"kind\":\"debris\"", "\"kind\":\"stars\"", "kind: is \"stars\"")]
+        [TestCase(",\"light\":0.8}]", "}]", "light is missing")]
         public void OutOfRangeIsRefusedNamingTheFileAndField(string good, string bad, string message)
         {
             Assert.That(Layers, Does.Contain(good));

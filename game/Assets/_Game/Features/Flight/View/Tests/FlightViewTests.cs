@@ -40,5 +40,35 @@ namespace GD.Features.Flight.View.Tests
                 finally { Object.DestroyImmediate(body); }
             }
         }
+
+        [Test]
+        public void EveryShipsFireBurnsBehindItsSternAndGrowsWithThrust()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>(Parts);
+            var ships = AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { Ships }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            foreach (var path in ships)
+            {
+                var body = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                try
+                {
+                    ModelParts.Fill(body, parts);
+                    ModelParts.Mount(body, parts, "engine_", "part:thruster");
+                    var fire = Exhaust.Fit(body);
+                    body.transform.SetPositionAndRotation(Vector3.zero, FlightView.Facing(Mathf.PI / 2)); // heading north: the stern is south
+                    Assert.Greater(fire.FlameCount, 0, $"{path}: no engine anchor");
+                    fire.Thrust = 0.5f; fire.Refresh();
+                    var half = Enumerable.Range(0, fire.FlameCount).Select(fire.TipOf).Select(t => t.z).ToArray();
+                    fire.Thrust = 1f; fire.Refresh();
+                    var anchors = body.GetComponentsInChildren<Transform>(true).Where(t => ModelParts.IsAnchor(t.name, "engine_")).ToArray();
+                    for (var i = 0; i < fire.FlameCount; i++)
+                    {
+                        var tip = fire.TipOf(i);
+                        Assert.Less(tip.z, anchors[i].position.z - Exhaust.Behind + 0.05f, $"{path}: flame {i} points the wrong way: it must end south of the nozzle");
+                        Assert.Less(tip.z, half[i], $"{path}: flame {i} does not grow with thrust");
+                    }
+                }
+                finally { Object.DestroyImmediate(body); }
+            }
+        }
     }
 }

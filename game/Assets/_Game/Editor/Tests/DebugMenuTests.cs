@@ -180,7 +180,7 @@ namespace GD.EditorTools.Tests
             {
                 var ma = a.GetComponent<MeshFilter>().sharedMesh;
                 var mb = b.GetComponent<MeshFilter>().sharedMesh;
-                Assert.AreEqual(2000, ma.vertexCount, "4 corners per star");
+                Assert.AreEqual((500 + 3 * (500 / Starfield.GlintEvery)) * 4, ma.vertexCount, "4 corners per quad: one for a star, three for a glint");
                 Assert.AreEqual(1, ma.subMeshCount, "one draw call");
                 Assert.AreEqual("GD/Starfield", a.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "the shader is not found");
                 Assert.AreEqual(ma.bounds, mb.bounds);

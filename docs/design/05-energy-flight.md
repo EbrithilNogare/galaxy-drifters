@@ -5,7 +5,7 @@ Power rules: see `01-ship.md`.
 ## §space — Flight view
 - Gameplay is 2D on one flat **play plane**, drawn as low poly 3D (`06-art-style.md`); the camera follows the ship.
 - On the plane (move 1:1 with the world): ship, NPCs, rocks, wrecks, stations.
-- Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`data/layers.json`).
+- Behind it, deeper layers drift slower: grit ×0.8 and ×0.5 and dark scrap (debris) ×0.75 and ×0.45, nebula ×0.25, planets ×0.06, stars ×0.01 (`data/layers.json`). Stars and grit are one art pixel, so a ship's speed shows in the drift and nothing competes with rocks and ships; the debris is dark, low poly and slow to turn. Behind a thruster burns its engine fire (`06-art-style.md`).
 - Ship is small on screen (a Micro ≈ 3 grid cells, ~10% of height) so you see lots of space to search.
 - Rocks: one small size. Click one to pick it up (see `02-resources.md`).
 - Wrecks are rare: 1 for every 100 living ships (`spaceView.wrecksPerShip`), plus the ships you destroy.
