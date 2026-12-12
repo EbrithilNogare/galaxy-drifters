@@ -27,7 +27,7 @@ export const OLD_TRY_MS = 15 * 60 * 1000; // the daily cleanup deletes tries old
 
 /* New accounts per network address: at most 3 in a day (docs/security.md). One row 'r:<hash of the address key>' in the same table: last_try is the start of its day (24 hours
    from the first account), used the accounts made since. One atomic statement takes a place; the address is hashed, so no network address is stored. */
-const NEW_ACCOUNTS_PER_DAY = 3;
+export const NEW_ACCOUNTS_PER_DAY = 8; // a school class or a carrier address shares one address (user, 2026-12-12)
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const OLD_NEW_ACCOUNT_MS = DAY_MS; // the daily cleanup deletes these rows once their day is over
 
@@ -45,7 +45,7 @@ export async function takeNewAccount(env: Env, subject: string, now: number): Pr
   )
     .bind(subject, now)
     .first();
-  if (!row) throw new ApiError(429, 'slow_down', 'This network has made 3 new accounts today. Try again tomorrow, or sign in to an account you already have.');
+  if (!row) throw new ApiError(429, 'slow_down', `This network has made ${NEW_ACCOUNTS_PER_DAY} new accounts today. Try again tomorrow, or sign in to an account you already have.`);
 }
 
 /* The account was not made after all (another request took the nickname first): the place is free again. */

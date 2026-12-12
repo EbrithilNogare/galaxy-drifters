@@ -1,5 +1,5 @@
 /* Accounts: register, sign in and out, who am I, change the password, deactivate the account (DELETE /account; docs/architecture.md → Server, docs/security.md).
-   No bot check (docs/security.md): the cheap limits come first (RL_AUTH, closed, body, then the one try per 2 seconds or the storage guard and 3 new accounts a day), bcrypt last. */
+   No bot check (docs/security.md): the cheap limits come first (RL_AUTH, closed, body, then the one try per 2 seconds or the storage guard and 8 new accounts a day), bcrypt last. */
 import type { Env } from './env';
 import { ApiError, json, noContent, readJson, type Done } from './http';
 import type { Logger } from './log';
@@ -77,7 +77,7 @@ export async function register(request: Request, env: Env, ip: string, logger: L
   if (known.results.length > 0) throw taken();
   if (overStorageLimit(env, known)) throw new ApiError(503, 'storage_full', 'New accounts are paused. Keep playing: your game saves on this device.');
   const address = await addressSubject(ip);
-  await takeNewAccount(env, address, Date.now()); // at most 3 new accounts per address a day, before the costly bcrypt
+  await takeNewAccount(env, address, Date.now()); // at most 8 new accounts per address a day, before the costly bcrypt
   const passwordHash = await hashPassword(pepper, password);
   const row = await env.DB.prepare('INSERT INTO users (nickname, password_hash, created) VALUES (?1, ?2, ?3) ON CONFLICT (nickname) DO NOTHING RETURNING id')
     .bind(nickname, passwordHash, Date.now())

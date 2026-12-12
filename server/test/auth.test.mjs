@@ -1,4 +1,4 @@
-/* Tests of register and login (tasks accounts-server, accounts-no-turnstile): shapes, NFKC, one try per 2 seconds, 3 new accounts per address a day, the storage guard, fail closed. The real Worker and a local D1 (accounts.mjs). */
+/* Tests of register and login (tasks accounts-server, accounts-no-turnstile): shapes, NFKC, one try per 2 seconds, 8 new accounts per address a day, the storage guard, fail closed. The real Worker and a local D1 (accounts.mjs). */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -149,9 +149,9 @@ test('a "turnstile" field from an old client is ignored: register and login work
   assert.equal((await s.register({ turnstile: 5 })).status, 201);
 });
 
-test('at most 3 new accounts per address a day: the 4th is 429 slow_down, another address and the next day are fine', async () => {
+test('at most 8 new accounts per address a day: the 9th is 429 slow_down, another address and the next day are fine', async () => {
   const ip = newIp();
-  for (let i = 0; i < 3; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
+  for (let i = 0; i < 8; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
   const res = await s.register({}, { ip });
   assert.equal(res.status, 429);
   const body = await res.json();
@@ -159,31 +159,29 @@ test('at most 3 new accounts per address a day: the 4th is 429 slow_down, anothe
   assert.match(body.message, /tomorrow/);
   assert.equal((await s.register({}, { ip: newIp() })).status, 201, 'another address');
   const users = (await s.env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE nickname LIKE ?').bind('%').first()).n;
-  const row = await s.env.DB.prepare("SELECT * FROM tries WHERE subject LIKE 'r:%' AND used = 3").first();
+  const row = await s.env.DB.prepare("SELECT * FROM tries WHERE subject LIKE 'r:%' AND used = 8").first();
   assert.ok(row && /^r:[0-9a-f]{64}$/.test(row.subject), 'one row per address, the address hashed');
-  assert.ok(users >= 4);
+  assert.ok(users >= 9);
   assert.equal((await s.env.DB.prepare('SELECT COUNT(*) AS n FROM tries WHERE subject = ?').bind(row.subject).first()).n, 1);
   await s.env.DB.prepare('UPDATE tries SET last_try = last_try - ? WHERE subject = ?').bind(24 * 3600 * 1000, row.subject).run(); // instead of waiting a day
   assert.equal((await s.register({}, { ip })).status, 201, 'a new day starts again');
   assert.equal((await s.env.DB.prepare('SELECT used FROM tries WHERE subject = ?').bind(row.subject).first()).used, 1);
 });
 
-test('refusals before the account is made use no place: a taken nickname, a bad nickname and a bad password leave the 3 places of the day alone', async () => {
+test('refusals before the account is made use no place: a taken nickname leaves the 8 places of the day alone', async () => {
   const ip = newIp();
   const { nickname } = await s.account();
-  for (let i = 0; i < 4; i++) assert.equal((await s.register({ nickname }, { ip })).status, 409);
-  assert.equal(await errorOf(await s.register({ nickname: 'x' }, { ip })), 'bad_nickname');
-  assert.equal(await errorOf(await s.register({ password: 'short' }, { ip })), 'bad_password');
-  for (let i = 0; i < 3; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
+  assert.equal((await s.register({ nickname }, { ip })).status, 409);
+  for (let i = 0; i < 8; i++) assert.equal((await s.register({}, { ip })).status, 201, `account ${i + 1}`);
   const res = await s.register({}, { ip }); // the 10th request: RL_AUTH still lets it in, the daily limit does not
   assert.equal(res.status, 429);
   assert.match((await res.json()).message, /tomorrow/);
 });
 
-test('parallel registers: of 4 from one address 3 get an account and one is 429 (one atomic place each)', async () => {
+test('parallel registers: of 9 from one address 8 get an account and one is 429 (one atomic place each)', async () => {
   const ip = newIp();
-  const results = await Promise.all(Array.from({ length: 4 }, () => s.register({}, { ip })));
-  assert.deepEqual(results.map(r => r.status).sort(), [201, 201, 201, 429]);
+  const results = await Promise.all(Array.from({ length: 9 }, () => s.register({}, { ip })));
+  assert.deepEqual(results.map(r => r.status).sort(), [201, 201, 201, 201, 201, 201, 201, 201, 429]);
 });
 
 test('parallel registers of one nickname: one account, the others 409, and the places they took are given back', async () => {

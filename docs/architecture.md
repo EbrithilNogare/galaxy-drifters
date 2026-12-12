@@ -123,7 +123,7 @@ The game never needs the server: without a connection, or without the `CloudSave
 
 | In `server/` | Holds |
 |---|---|
-| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework: `index.ts` (route table, CORS, `fetch` and the daily `scheduled`), `save.ts` (the guest save and the checks both saves share), `account-save.ts`, `auth.ts` (account routes), `password.ts` (rules, pepper, bcrypt), `session.ts` (tokens), `tries.ts` (one password try per 2 seconds, 3 new accounts per address a day), `http.ts`, `log.ts` (one logger per request, sends to New Relic after answering), `cron.ts` (the daily run at 03:17 UTC: cleanup steps, size check, one `cron done` line), `env.ts` |
+| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework: `index.ts` (route table, CORS, `fetch` and the daily `scheduled`), `save.ts` (the guest save and the checks both saves share), `account-save.ts`, `auth.ts` (account routes), `password.ts` (rules, pepper, bcrypt), `session.ts` (tokens), `tries.ts` (one password try per 2 seconds, 8 new accounts per address a day), `http.ts`, `log.ts` (one logger per request, sends to New Relic after answering), `cron.ts` (the daily run at 03:17 UTC: cleanup steps, size check, one `cron done` line), `env.ts` |
 | `migrations/0001_guests.sql`… | **The source of truth for the database:** hand-written SQL, numbered, never edited after they ran |
 | `src/db/schema.sql`, `src/db/types.ts` | Generated from the migrations (all current tables; one type per table). Read, never edit |
 | `wrangler.jsonc` | Worker name, D1 binding, rate limits, logs, the allowed game address. No secrets. Local overrides: `.dev.vars` (copy `.dev.vars.example`) |
