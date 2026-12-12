@@ -144,6 +144,7 @@ test('CORS: the game address may call; preflight answers 204 with only what is n
   assert.equal(res.status, 201);
   assert.equal(res.headers.get('access-control-allow-origin'), GAME);
   assert.match(res.headers.get('access-control-expose-headers'), /x-updated/);
+  assert.match(res.headers.get('access-control-expose-headers'), /retry-after/, 'the game reads how long to wait after a 429');
   assert.equal(res.headers.get('vary'), 'Origin');
 });
 

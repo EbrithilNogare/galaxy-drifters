@@ -99,7 +99,7 @@ export function originAllowed(env: Env, origin: string): boolean {
 
 export const corsHeaders = (origin: string): Record<string, string> => ({
   'access-control-allow-origin': origin,
-  'access-control-expose-headers': 'x-updated, x-save-version, x-revision',
+  'access-control-expose-headers': 'x-updated, x-save-version, x-revision, retry-after',
   vary: 'Origin',
 });
 
