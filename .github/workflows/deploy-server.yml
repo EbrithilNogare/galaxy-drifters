@@ -64,5 +64,10 @@ jobs:
           set -o pipefail
           npx wrangler deploy --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" 2>&1 | tee deploy.log || {
             echo "::error::$(grep -m1 -iE 'error|fail' deploy.log | tr -d '\r' | cut -c1-300)"; exit 1; }
-      - name: Smoke test (every kind of route, then CPU p99 of the cheap routes; tools/smoke.js)
-        run: node tools/smoke.js "${HEALTH_URL%/health}" "$VERSION"
+      # Smoke test in three steps (tools/smoke.js), so the run shows which part is slow.
+      - name: Smoke test 1/3, wait until the new version is live
+        run: node tools/smoke.js wait "${HEALTH_URL%/health}" "$VERSION"
+      - name: Smoke test 2/3, every kind of route once
+        run: node tools/smoke.js routes "${HEALTH_URL%/health}"
+      - name: Smoke test 3/3, CPU p99 of the cheap routes (Cloudflare's analytics lag a few minutes)
+        run: node tools/smoke.js cpu "${HEALTH_URL%/health}"

@@ -1,5 +1,8 @@
 /* Smoke test of the live server after a deploy (a step of .github/workflows/deploy-server.yml; docs/operations.md → Deploy).
-     node tools/smoke.js <base url> <version>
+     node tools/smoke.js wait <base url> <version>     until /health shows that version, then 20 s more
+     node tools/smoke.js routes <base url>             every kind of route once
+     node tools/smoke.js cpu <base url>                bulk calls, then the CPU check
+   Three phases, three workflow steps, so GitHub shows which one is slow.
    1. Waits until /health shows that version.
    2. Calls every kind of route once and checks the answer: guest save PUT, GET, DELETE with a throwaway device key (nothing is left behind),
       /auth/me with a made-up token, register without a real Turnstile answer (refused: 400, or 503 while accounts are closed), CORS from the game and from elsewhere.
@@ -8,8 +11,11 @@
    Never prints a key, a token or a secret. No dependencies. */
 const { randomBytes } = require('node:crypto');
 
-const [base, version] = process.argv.slice(2);
-if (!base || !version) { console.error('usage: node tools/smoke.js <base url> <version>'); process.exit(2); }
+const [phase, base, version] = process.argv.slice(2);
+if (!['wait', 'routes', 'cpu'].includes(phase) || !base || (phase === 'wait' && !version)) {
+  console.error('usage: node tools/smoke.js wait <base url> <version> | routes <base url> | cpu <base url>');
+  process.exit(2);
+}
 const GAME = 'https://ebrithilnogare.github.io';
 const SCRIPT = 'galaxy-drifters';
 const CPU_LIMIT_US = 8000;
@@ -108,10 +114,9 @@ async function cpu(since) {
 }
 
 (async () => {
-  if (await live()) {
-    await routes();
-    await cpu(await bulk());
-  }
+  if (phase === 'wait') await live();
+  if (phase === 'routes') await routes();
+  if (phase === 'cpu') await cpu(await bulk());
   console.log(failed ? `smoke: ${failed} failure(s)` : 'smoke: all good');
   process.exit(failed ? 1 : 0);
 })();
