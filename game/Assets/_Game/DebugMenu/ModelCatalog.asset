@@ -15,13 +15,41 @@ MonoBehaviour:
   metersPerUnit: 7.27
   entries:
   - group: Ships
+    name: Big Speed
+    path: Ships/bigs.glb
+    model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
+  - group: Ships
+    name: Big Transporter
+    path: Ships/bigt.glb
+    model: {fileID: 8771091787928289351, guid: 3e98394e5c8f921f1ed5b6b01344e5b3, type: 3}
+  - group: Ships
+    name: Max
+    path: Ships/max.glb
+    model: {fileID: 8771091787928289351, guid: 449128c7f314d184a15ee4180e319f0d, type: 3}
+  - group: Ships
     name: Max Fighter
     path: Ships/maxf.glb
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
   - group: Ships
+    name: Max Speed
+    path: Ships/maxs.glb
+    model: {fileID: 8771091787928289351, guid: 1330c9fdc029cea5920b3688c4d6bbf4, type: 3}
+  - group: Ships
+    name: Max Transporter
+    path: Ships/maxt.glb
+    model: {fileID: 8771091787928289351, guid: 300d7491f9c85d97b44fb1e51745d407, type: 3}
+  - group: Ships
     name: Micro
     path: Ships/micro.glb
     model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
+  - group: Ships
+    name: Mid Speed
+    path: Ships/mids.glb
+    model: {fileID: 8771091787928289351, guid: 2a8f8346ec8568461621d68f34da2cd2, type: 3}
+  - group: Ships
+    name: Mid Transporter
+    path: Ships/midt.glb
+    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
   - group: Ships
     name: Mili
     path: Ships/mili.glb
