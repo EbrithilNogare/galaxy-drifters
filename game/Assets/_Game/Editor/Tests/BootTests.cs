@@ -98,7 +98,9 @@ namespace GD.EditorTools.Tests
             Object.FindAnyObjectByType<GameRoot>().Show();
             var fire = Object.FindAnyObjectByType<Exhaust>();
             Assert.NotNull(fire, "GameRoot fits the exhaust to the player's ship");
-            Assert.Greater(fire.FlameCount, 0, "one flame for each engine anchor");
+            var anchors = fire.GetComponentsInChildren<Transform>(true).Count(t => ModelParts.IsAnchor(t.name, "engine_"));
+            Assert.Greater(anchors, 0, "the ship has engine anchors");
+            Assert.AreEqual(anchors, fire.FlameCount, "one flame for each engine anchor");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 

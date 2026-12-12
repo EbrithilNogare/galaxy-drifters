@@ -30,7 +30,7 @@ namespace GD.Features.Flight.View
             return self;
         }
 
-        /// <summary>How hard the engines work, 0 to 1: the speed they want (the top speed, less as the ship nears its point; Steering's rule) over the top speed,
+        /// <summary>How hard the engines work, 0 to 1: the speed they want (<see cref="Steering.WantedSpeed"/>) over the top speed,
         /// and 0 when the ship has nowhere to go. The fire of <see cref="Exhaust"/> follows it.</summary>
         float Wanted(World world, int id, in Flying f)
         {
@@ -38,7 +38,7 @@ namespace GD.Features.Flight.View
             var speed = world.Stats.Has(id) ? world.Stats.Get(id).Speed : Ships.Find(view.Data, world.Ships.Get(id).Class).Speed;
             var top = speed / Ships.PixelsPerCell;
             var distance = (f.Dest - world.Bodies.Get(id).Pos).Length;
-            return top > 0f ? Mathf.Clamp01(distance * approach / top) : 0f;
+            return top > 0f ? Mathf.Clamp01(Steering.WantedSpeed(top, distance, approach) / top) : 0f;
         }
 
         void LateUpdate()

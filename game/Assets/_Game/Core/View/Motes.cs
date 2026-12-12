@@ -25,7 +25,15 @@ namespace GD.Core.View
         public float Parallax { get; private set; }
         public int Count { get; private set; }
 
-        public static Motes Create(GameCamera view, SpaceLayer layer, int seed = 11)
+        /// <summary>A number made of a layer's id, the same on every run, so two layers never share their random places.</summary>
+        public static int SeedOf(string id)
+        {
+            var h = 17;
+            foreach (var c in id) h = h * 31 + c;
+            return h;
+        }
+
+        public static Motes Create(GameCamera view, SpaceLayer layer)
         {
             var shader = Resources.Load<Shader>("Motes");
             if (!shader) Debug.LogError("Motes: shader missing");
@@ -35,11 +43,12 @@ namespace GD.Core.View
             self.Parallax = layer.Parallax;
             self.Count = Mathf.Max(1, Mathf.RoundToInt(layer.PerScreen * Tile * Tile / ScreenCells));
             ColorUtility.TryParseHtmlString(layer.Color, out var tint);
-            go.AddComponent<MeshFilter>().sharedMesh = Build(seed, self.Count, layer.Size, tint * layer.Light);
+            go.AddComponent<MeshFilter>().sharedMesh = Build(SeedOf(layer.Id), self.Count, layer.Size, tint * layer.Light);
             var r = go.AddComponent<MeshRenderer>();
             self.material = new Material(shader) { name = "Motes" };
             self.material.SetFloat(ParallaxId, layer.Parallax);
             self.material.SetFloat(TileId, Tile);
+            self.material.renderQueue = 2001 + Mathf.RoundToInt(layer.Parallax * 100); // the far layers first, then the near ones over them
             r.sharedMaterial = self.material;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;

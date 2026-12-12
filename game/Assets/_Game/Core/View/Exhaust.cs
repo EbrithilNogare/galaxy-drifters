@@ -9,6 +9,7 @@ namespace GD.Core.View
     /// <see cref="Thrust"/> (0 to 1). A nozzle is 8 art pixels wide; the fire is (nozzle × 0.9 + 2) × thrust pixels long, at most 10, and
     /// flickers by one pixel. Only on engine anchors that have a thruster drawn: with no thruster there is no nozzle and no fire
     /// (docs/design/06-art-style.md, slots). Whoever flies the ship sets <see cref="Thrust"/> (the Flight feature's View); at 0 nothing is drawn.</summary>
+    [DefaultExecutionOrder(120)] // after the Flight View (110) has set the thrust this frame
     public sealed class Exhaust : MonoBehaviour
     {
         /// <summary>One art pixel in cells (a cell is 10 art pixels).</summary>
@@ -68,7 +69,7 @@ namespace GD.Core.View
         public int FlameCount => flames.Count;
 
         /// <summary>The far end of a flame, in the world (what the tests ask: it must lie behind the stern).</summary>
-        public Vector3 TipOf(int index) => flames[index].Node.TransformPoint(Vector3.forward * flames[index].Node.localScale.z);
+        public Vector3 TipOf(int index) => flames[index].Node.TransformPoint(Vector3.forward);
 
         void LateUpdate() => Refresh();
 

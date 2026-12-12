@@ -32,6 +32,7 @@ Shader "GD/Debris"
             {
                 float3 place : POSITION;   // in the layer: x, z in 0.._Tile; y = height below the plane
                 float4 shape : TEXCOORD0;  // xy: this corner's offset from the middle in art pixels; z: the angle it starts at; w: radians a second
+                float2 facet : TEXCOORD1;  // x: the angle the facet faces, before the piece turns
                 float4 color : COLOR;
             };
 
@@ -56,7 +57,9 @@ Shader "GD/Debris"
                 float2 px = middle + off * scale;
                 clip.xy = ((px / _ScreenParams.xy) * 2.0 - 1.0) * clip.w;
                 o.pos = clip;
-                o.color = i.color;
+                // the light comes from the upper left whatever the piece's turn: facets facing it are lighter, facets turned away are darker
+                float facing = cos(i.facet.x + turn - 2.356);
+                o.color = float4(i.color.rgb * (facing > 0.35 ? 1.6 : facing < -0.35 ? 0.6 : 1.0), 1.0);
                 return o;
             }
 
