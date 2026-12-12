@@ -55,7 +55,10 @@ jobs:
           buildsPath: out/build
           versioning: Custom
           version: ${{ steps.v.outputs.version }}
-          customParameters: -buildCommit ${{ steps.v.outputs.commit }} ${{ inputs.dev && '-dev' || '' }}
+          # -nrKey: the New Relic browser key (public by design) for the game's own log sender. unity-builder hands Unity only its own fixed list of
+          # environment variables (src/model/image-environment-factory.ts), so a step env would never arrive; it is an Actions secret, so GitHub masks it in the logs.
+          # Empty (no secret set): Build.cs sees no value and the game sends no logs.
+          customParameters: -buildCommit ${{ steps.v.outputs.commit }} -nrKey ${{ secrets.NEW_RELIC_PUBLIC_KEY }} ${{ inputs.dev && '-dev' || '' }}
       - name: Sizes
         run: |
           sudo chown -R "$(id -u):$(id -g)" out

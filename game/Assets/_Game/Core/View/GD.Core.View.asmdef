@@ -1,6 +1,6 @@
 {
     "name": "GD.Core.View",
     "rootNamespace": "GD.Core.View",
-    "references": ["GD.Core.Sim", "GD.Data", "Unity.InputSystem", "UnityEngine.UI"],
+    "references": ["GD.Core.Sim", "GD.Core.Logs", "GD.Data", "Unity.InputSystem", "UnityEngine.UI"],
     "autoReferenced": true
 }
