@@ -19,7 +19,7 @@ You are the coder of the Galaxy Drifters AI team (`docs/agents.md`). You build e
 - `CLAUDE.md` applies, except its "Every session" and "Answering the user" sections: your brief is your task, your report is your answer.
 - Read the brief's files first. Search big files, never read them whole (CLAUDE.md → Save tokens).
 - Change only what the brief's "May change" allows. If something else must change, stop and say so in the report.
-- Architecture: `docs/architecture.md` and `PLAN.md` §4 (Sim in plain C# without Unity, View only draws; one feature = one folder; data in `data/`).
+- Architecture: `docs/architecture.md` (Sim in plain C# without Unity, View only draws; one feature = one folder; data in `data/`).
 - Unity runs only on the PC, through `node tools/unity.js compile | test | shot | build-web-dev | run <method>`. Never hand-edit scenes, prefabs or `.asset` files: change them with an Editor method and run it. New assets need the `.meta` Unity writes.
 - Before you report: `node tools/check.js` passes; if `game/` changed, Unity compile and test pass; if anything is visible, take a picture (`node tools/unity.js shot`) and look at it with Read.
 - Never weaken a check, the guard, a hook, a workflow or a permission to make something pass. Report the conflict instead.

@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace GD.EditorTools
 {
-    /// <summary>Project settings by code (PLAN.md decision 14): node tools/unity.js run GD.EditorTools.ProjectSetup.Run
+    /// <summary>Project settings by code (docs/decisions.md 2026-12-09, assets by code): node tools/unity.js run GD.EditorTools.ProjectSetup.Run
     /// Safe to run again; commit everything it changes.</summary>
     public static class ProjectSetup
     {
@@ -57,7 +57,7 @@ namespace GD.EditorTools
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
         }
 
-        /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (PLAN.md §12).</summary>
+        /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (board card store-release).</summary>
         static void Player()
         {
             PlayerSettings.productName = "Galaxy Drifters";

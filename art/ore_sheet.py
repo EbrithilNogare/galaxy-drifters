@@ -93,13 +93,6 @@ def panel(p, i):
     d.text((W - 10, 32), '%d tris (4-cell rock)' % p['tris'], font=font(13, False), fill=(110, 120, 130), anchor='ra')
     return img
 
-if TITLE == 'cards':          # python3 ore_sheet.py <dir> <out dir> cards: one webp per look for design/ore-rank/rocks/
-    for p in meta['panels']:
-        c = Image.open(os.path.join(D, p['tag'] + '_card.png')).convert('RGBA')
-        b = Image.new('RGBA', c.size, (7, 8, 11, 255)); b.alpha_composite(c); o = np.asarray(b, float)[..., :3]
-        for g, k in zip(bloom(c), (.35, .25)): o = o + np.asarray(g, float) * k
-        Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(os.path.join(OUT, p['tag'] + '.webp'), quality=86, method=6)
-    sys.exit()
 if 'board' in meta:           # one scene: ships, then the 25 looks with their labels
     main = Image.open(os.path.join(D, 'board.png')).convert('RGBA'); W, H = main.size
     bg, gname = galaxy(0, 11)

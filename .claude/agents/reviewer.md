@@ -28,7 +28,7 @@ The brief, `git diff`, the files it touches and what calls them, `docs/quality.m
 2. **Simpler?** Less code, data instead of code, an existing part or function reused, something removed in exchange?
 3. **Better variant?** Name the strongest other way to do it, its cost, and whether it wins.
 4. **Later?** What does this break or make hard in the next milestones: web, Android, iOS, phone speed (60 fps, 15 s / 5 s start), old saves, the server, the other features?
-5. **Fits?** `docs/decisions.md`, `docs/architecture.md`, `PLAN.md`, CLAUDE.md rules. Does it contradict an earlier decision, or make a new choice that is not in `decisions.md` (name it)? No hand-edited scenes or prefabs, no React, no secrets.
+5. **Fits?** `docs/decisions.md`, `docs/architecture.md`, CLAUDE.md rules. Does it contradict an earlier decision, or make a new choice that is not in `decisions.md` (name it)? No hand-edited scenes or prefabs, no React, no secrets.
 6. **Clean?** Anything dead, duplicated, "for later", unclear names, a fact away from its one home?
 7. **Tested?** Would the tests catch it breaking? Which edge case is missing?
 8. **Safe?** Secrets, player data, input from outside, guardrails loosened?

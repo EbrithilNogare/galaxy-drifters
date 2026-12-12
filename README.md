@@ -21,7 +21,7 @@ A single-player top-down space game for phone and desktop browsers: dark industr
 </div>
 
 > [!NOTE]
-> **Very early.** The design is written and the move into Unity has just started: the web build only shows one ship, you cannot fly it yet.
+> **Early.** The first slice is playable in the web build: fly the Nano around Earth Station, mine Iron, fight Earth pilots, sell, fit a module, level up and run the lab. Everything else is still design.
 
 ## The game
 
@@ -42,7 +42,7 @@ You start as a new miner from Earth with one small ship.
 
 The game is built galaxy by galaxy, with no deadline: flight → collecting → fitting → trade → danger → the Milky Way, then further.
 
-- [Roadmap](design/gdd-data.js) (`roadmap`) and the [current plan](PLAN.md)
+- [Roadmap](design/gdd-data.js) (`roadmap`)
 - [How each mechanic works](docs/design/)
 - Visual design document (`design/gdd.html`) and garage mock-up (`design/garage.html`): clone the repository and open them in a browser
 
@@ -54,7 +54,7 @@ One person and an AI team (Claude Code). Models are built by code in Blender, th
 |---|---|
 | Game | Unity 6.7 LTS in [`game/`](game/), web first, Android and iOS later |
 | Models | Blender by code, in [`art/`](art/) |
-| Server | Cloudflare Worker + D1 for login and saves (planned) |
+| Server | Cloudflare Worker + D1: guest saves written, accounts planned |
 | Process | [The AI team](docs/agents.md), [architecture](docs/architecture.md), [quality bar](docs/quality.md) |
 
 ## Run the checks

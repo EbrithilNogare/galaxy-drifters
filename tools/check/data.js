@@ -13,6 +13,8 @@ module.exports = () => {
   for (const f of D.factions) { link(f.id, D.zones, f.zone); for (const s of f.ships) { link(f.id, D.ships, s.like || s.id); for (const r in s.loot) link(f.id + ' ' + s.id, D.resources, r); } }
   for (const g of D.universe.galaxies) for (const z of g.zones) link(g.id, D.zones, z);
   for (const f of D.tech.features) { link(f.id, D.roadmap, f.milestone); for (const d of f.deps) link(f.id, D.tech.features, d); }
+  const featureDir = path.join(root, 'game/Assets/_Game/Features'); // every feature folder has its line in tech.features, the one list of features with what each does
+  if (fs.existsSync(featureDir)) for (const d of fs.readdirSync(featureDir, { withFileTypes: true })) if (d.isDirectory()) link('game/Assets/_Game/Features/' + d.name, D.tech.features, d.name.toLowerCase());
   for (const p of D.balance.path) { link('balance.path', D.ships, p.ship); link('balance.path', D.universe.galaxies, p.place); }
   for (const s of D.ships) if (!D.balance.path.some(p => p.ship === s.id)) bad.push(`gdd-data.js: ${s.id} is missing in balance.path, so nobody checks its price`);
   

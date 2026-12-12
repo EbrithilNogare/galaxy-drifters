@@ -1,4 +1,4 @@
-/* Check topic: layout (PLAN.md §8, nothing dead, nothing unknown). Every top-level entry is in the CLAUDE.md Files table,
+/* Check topic: layout (nothing dead, nothing unknown: docs/quality.md → Not allowed). Every top-level entry is in the CLAUDE.md Files table,
    every npm script is named, Unity's .meta files match their files, no build output in game/, to-do marks with a task id. */
 const fs = require('node:fs'), path = require('node:path');
 const { root, bad, read, repoFiles } = require('./ctx');

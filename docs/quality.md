@@ -27,14 +27,14 @@ or by `tools/play.js` (`docs/testing.md`), opened with the Read tool and judged 
 Show the picture in the report. Models also follow `docs/design/06-art-style.md` → Check a model.
 
 ## Checked by thinking (before building)
-- Does it help Build, Fly, Collect or Risk (`design/00-vision.md`)? If not, leave it out.
+- Does it help Build, Fly, Collect or Risk (`docs/design/00-vision.md`)? If not, leave it out.
 - Can it be data instead of code? Can something be removed in exchange?
 - Does it fit its milestone in the roadmap (`gdd-data.js` → `roadmap`)?
 
 ## Not allowed
 - A second way to do the same thing, copied code, code "for later".
 - A change nobody asked for inside another task. Put it on the board instead.
-- `TODO` in code without a board task: only `TODO(<task-id>)` of a task that exists. No README in every folder (`art/README.md` and `game/CLAUDE.md` are the only folder guides).
+- `TODO` in code without a board task: only `TODO(<task-id>)` of a task that exists. No README in every folder (`game/CLAUDE.md` is the only folder guide; the Blender kit's is `docs/design/11-models.md`).
 - A script in `package.json` that `CLAUDE.md` does not name. A `bin/` or `obj/` folder inside `game/`. Unused private C# code (IDE0051 and IDE0052 are errors in the Sim build).
   (`tools/check/layout.js` checks all of these but unused C# code, which comes with the Sim build; until then the reviewer holds it.)
 - Saying "done" without having played it, or without looking at what the player sees.

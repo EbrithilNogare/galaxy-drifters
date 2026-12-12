@@ -56,7 +56,7 @@ Design, story and balance text: do it yourself with the user; agents build what 
 ## Brief template (the agent knows nothing else)
 ```
 Task: <board id> — <goal in one sentence>
-Done when: <checkable lines, from the card or PLAN.md>
+Done when: <checkable lines, from the card>
 Read: <files and sections; big files: what to search>
 May change: <paths>        Must not: <paths or things>
 Decided already: <decisions.md lines that matter>

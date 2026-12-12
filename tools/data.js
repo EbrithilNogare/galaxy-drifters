@@ -1,4 +1,4 @@
-/* The game data for the design pages (PLAN.md §5): data/*.json, the only source, written into design/data.gen.js
+/* The game data for the design pages (docs/architecture.md → Data): data/*.json, the only source, written into design/data.gen.js
    (window.GDD_DATA = { topic: [...] }), which the pages load before design/gdd-data.js and gdd-data.js merges into GDD.
    node tools/data.js           writes it (after changing anything in data/)
    node tools/data.js --check   exit 1 when it is out of date (tools/check/data.js runs the same test) */

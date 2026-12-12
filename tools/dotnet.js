@@ -73,7 +73,7 @@ function generate() {
   const list = assemblies(), common = { EnableDefaultItems: 'false', ImplicitUsings: 'disable', Nullable: 'disable' };
   write(path.join(out, 'Directory.Build.props'), '<Project><!-- stops MSBuild from looking further up (tools/dotnet.js) --></Project>\n');
   write(path.join(out, 'Directory.Build.targets'), '<Project />\n');
-  write(path.join(out, 'sim.globalconfig'), 'is_global = true\n# unused private code fails the build (PLAN §8)\ndotnet_diagnostic.IDE0051.severity = error\ndotnet_diagnostic.IDE0052.severity = error\n');
+  write(path.join(out, 'sim.globalconfig'), 'is_global = true\n# unused private code fails the build (docs/quality.md)\ndotnet_diagnostic.IDE0051.severity = error\ndotnet_diagnostic.IDE0052.severity = error\n');
   for (const a of list) {
     const dir = path.join(out, a.name);
     write(path.join(dir, a.name + '.csproj'), project(dir,

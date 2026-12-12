@@ -32,12 +32,12 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 |---|---|---|
 | `check.yml` | every push | `node tools/check.js` and the guard over all history |
 | `unity-check.yml` | push touching `game/` or `data/` | GameCI test runner: import, compile, tests, then fails if Unity rewrote a tracked file. No build, about 10–15 min |
-| `build-web.yml` | **by hand** | GameCI builder: release web build → GitHub Pages. Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
+| `build-web.yml` | every push to `main` that touches `game/`; by hand | GameCI builder: release web build → GitHub Pages (each finished task is deployed, decision 2026-12-10). Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
 | `build-android.yml` | **by hand, the user** | Android APK (debug signing) as an artifact; `versionCode` = commit count |
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |
 | `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server; `/config` from `data/` is added with task `remote-config` |
 
-A release run (`build-web` without `dev`) publishes to Pages: **the user starts it**. The AI may start dev runs (`node tools/ci.js start build-web.yml -f dev=true`) and read their summaries. Waiting for runs goes through `tools/ci.js` only: the GitHub API allows 5,000 calls an hour for all sessions and agents together, and a polling loop used it all up (2026-12-10).
+A release run (`build-web` without `dev`) publishes to Pages: a push to `main` that touches `game/` starts one; by hand, **the user starts it**. The AI may start dev runs (`node tools/ci.js start build-web.yml -f dev=true`) and read their summaries. Waiting for runs goes through `tools/ci.js` only: the GitHub API allows 5,000 calls an hour for all sessions and agents together, and a polling loop used it all up (2026-12-10).
 **GameCI:** `game-ci/unity-test-runner` and `unity-builder`, pinned by hash. Image pins: `docs/dependencies.md`. `game/Library` is cached (`actions/cache`, one entry per run, restored from the newest one: see "Build speed and size").
 The Unity image is big and the machine has about 14 GB free, so the first step frees disk space.
 **Licence:** the free Personal licence is the secrets `UNITY_LICENSE` (the contents of the PC's `Unity_lic.ulf` after Hub activation), `UNITY_EMAIL`, `UNITY_PASSWORD`; only the Unity workflows read them (`docs/security.md`).
@@ -65,7 +65,7 @@ Already at the cheapest value, so unchanged: exception support "explicitly throw
 The old key hashed `Assets/**`, so an asset change used the older-cache fallback and an unchanged hash restored an old entry without ever saving a newer one. The key is now `library-<kind>-<hash of ProjectVersion.txt>-<commit>` with the restore key
 `library-<kind>-<hash of ProjectVersion.txt>-`: every run starts from the newest Library of the same Unity version and saves its own (about 580 MB each; GitHub drops the oldest at 10 GB). The first run after the change starts cold. Effect on GitHub times: not measured yet (a workflow run is the orchestrator's).
 
-## Live now (2026-12-10)
+## Live now (2026-12-10; web build 2026-12-12)
 | Part | State |
 |---|---|
 | Repository | https://github.com/EbrithilNogare/galaxy-drifters, public, CC BY-NC-ND 4.0, commits straight to `main`, tag `v0.1` on the first commit |
@@ -75,8 +75,8 @@ The old key hashed `Assets/**`, so an asset change used the older-cache fallback
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
-| Web build | On Pages, from `build-web.yml` (the spike: one ship drawn) |
-| Not set up yet | The game itself, New Relic sending (keys only; task `nr-web`), accounts and saves |
+| Web build | On Pages, from `build-web.yml` on every push to `main` that touches `game/`: the first slice (fly, mine, fight, trade, fit, levels, lab) |
+| Not set up yet | New Relic sending (keys only; task `nr-web`), accounts and cloud saves (the guest save is written, not deployed) |
 
 `deploy-server.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (`wrangler d1 migrations apply DB --remote`, before the new code goes live; skipped while `server/migrations/` is empty; every migration must therefore work with the code that is still live: add first, remove later)
 → version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version. A failed deploy writes its first error line as a public annotation.
@@ -103,7 +103,7 @@ After each deploy a smoke test calls every endpoint 50 times and reads the 99th 
 **Free for up to 100 players a day** (each about 40 requests, 15 saves): about 4 000 of 100 000 requests, 1 500 of 100 000 database writes, a few MB of 5 GB, about 4 000 of 200 000 log lines.
 GitHub Pages and Actions are free for a public repository. Over a limit, requests fail until midnight UTC and the game keeps playing and saving on the device.
 
-**Deploy, planned in full:** (1) `node tools/check.js`, the guard, tests. (2) The web game is not part of it: `build-web` publishes it by hand. (3) `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
+**Deploy, planned in full:** (1) `node tools/check.js`, the guard, tests. (2) The web game is not part of it: `build-web` publishes it (on a push to `main` that touches `game/`, or by hand). (3) `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
 (4) Smoke test on production: `/health`, sign in with the test account, save, load, then the CPU check. A failure is a red run. The token needs only Workers Scripts edit, D1 edit, Account Analytics read.
 
 ## Versions
@@ -147,4 +147,4 @@ Claude must be able to find, reproduce and fix a problem in production without a
 - **Play it:** dev builds expose the TestBridge (never a release build; the build is scanned): state, commands, N ticks fast, scenarios, screenshots (`docs/testing.md`).
 - **See production:** every log line is in New Relic. Live server lines also with `wrangler tail`; Workers Logs keep 3 days. Claude reads with the read-only user key and a read-only Cloudflare token.
 - **Reproduce:** a player's save can be loaded into the local game. The fix goes back only through a commit and the deploy.
-- **Later:** alert policies (error rate, 5xx) mailed to the user once there are players; a privacy policy and the store data-safety forms before the first public or store release.
+- **Later:** alert policies (error rate, 5xx) mailed to the user once there are players; a privacy policy and the store data-safety forms before the first public or store release; D1 Time Travel in the runbook for restores (M6, accounts); `knip` for unused server exports when the server grows with accounts; a scan for unused art assets once `_Game/Art` passes about 50 files (card `unused-assets`).
