@@ -35,7 +35,8 @@ Security comes first, even before speed of development.
 | Secret | Lives in | Read by |
 |---|---|---|
 | Cloudflare deploy token `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
-| Pepper, Google sign-in secret, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
+| Pepper, Google sign-in secret | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
+| New Relic licence key `NEW_RELIC_LICENSE_KEY` | GitHub → Actions secret of that name, copied by the deploy into the Worker secret of that name | The Worker (log sending; never in a line, error or answer) |
 | New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the web build | The game |
 | **Unity licence** `UNITY_LICENSE` (contents of `Unity_lic.ulf`), `UNITY_EMAIL`, `UNITY_PASSWORD` | GitHub → Actions secrets | **Only the Unity workflows** (`unity-check`, `build-*`); the guard blocks `*.ulf` so the licence never lands in the repository |
 | Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `wrangler dev` (`--env-file`) |

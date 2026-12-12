@@ -3,7 +3,8 @@
 import { addressKey } from './address';
 import type { Env } from './env';
 import { ApiError, corsHeaders, errorResponse, json, originAllowed, preflight } from './http';
-import { log, sessionIdOf, type Line } from './log';
+import { runCron } from './cron';
+import { Logger, sessionIdOf, type Level } from './log';
 import { getSave, putSave, type Done } from './save';
 
 export type { Env };
@@ -30,20 +31,19 @@ async function route(request: Request, env: Env, pathname: string): Promise<Done
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
-    const started = Date.now();
+  async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
     const origin = request.headers.get('origin');
-    const line: Omit<Line, 'level' | 'message' | 'status' | 'ms'> = {
+    const logger = new Logger(env, {
       route: ROUTES.includes(url.pathname) ? url.pathname : 'other', // never the raw path: a client could put anything there
       requestId: crypto.randomUUID(),
       sessionId: sessionIdOf(request),
       environment: url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? 'dev' : 'prod',
-    };
+    });
 
     let response: Response;
     let message: string;
-    let level: Line['level'] = 'info';
+    let level: Level = 'info';
     let size: number | undefined;
     try {
       if (origin !== null && !originAllowed(env, origin)) throw new ApiError(403, 'origin_not_allowed', 'This web address may not use the server. Play the game from its own address.');
@@ -69,7 +69,11 @@ export default {
     }
 
     if (origin !== null && originAllowed(env, origin)) for (const [k, v] of Object.entries(corsHeaders(origin))) response.headers.set(k, v);
-    log(env, { ...line, level: response.status >= 500 ? 'error' : level, message, status: response.status, ms: Date.now() - started, ...(size === undefined ? {} : { bytes: size }) });
+    logger.done(response.status >= 500 ? 'error' : level, message, response.status, size === undefined ? {} : { bytes: size });
+    logger.flush(ctx); // the lines go out after the answer: the console now, New Relic through waitUntil
     return response;
+  },
+  async scheduled(_controller, env, ctx): Promise<void> {
+    await runCron(env, ctx);
   },
 } satisfies ExportedHandler<Env>;

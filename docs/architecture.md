@@ -121,7 +121,7 @@ The game never needs the server: without a connection, or without the `cloud-sav
 
 | In `server/` | Holds |
 |---|---|
-| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework: `index.ts` (routes, CORS, one log line per request), `save.ts` (the guest save), `http.ts`, `log.ts`, `env.ts` |
+| `src/` | The Worker, TypeScript, plain `fetch` handler, no framework: `index.ts` (routes, CORS, `fetch` and the daily `scheduled`), `save.ts` (the guest save), `http.ts`, `log.ts` (one logger per request, sends to New Relic after answering), `cron.ts` (the daily run at 03:17 UTC: cleanup steps, size check, one `cron done` line), `env.ts` |
 | `migrations/0001_guests.sql`… | **The source of truth for the database:** hand-written SQL, numbered, never edited after they ran |
 | `src/db/schema.sql`, `src/db/types.ts` | Generated from the migrations (all current tables; one type per table). Read, never edit |
 | `wrangler.jsonc` | Worker name, D1 binding, rate limits, logs, the allowed game address. No secrets. Local overrides: `.dev.vars` (copy `.dev.vars.example`) |

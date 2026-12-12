@@ -71,15 +71,15 @@ The old key hashed `Assets/**`, so an asset change used the older-cache fallback
 | Repository | https://github.com/EbrithilNogare/galaxy-drifters, public, CC BY-NC-ND 4.0, commits straight to `main`, tag `v0.1` on the first commit |
 | Worker | `galaxy-drifters` at https://galaxy-drifters.d-3fa.workers.dev (account subdomain `d-3fa`), free plan, Workers Logs on. Live: `GET /health` → `{"ok","version","commit"}`. Written, **not deployed yet** (the next tag `vX.Y` does it): the guest save, `GET`/`PUT /save` (`docs/architecture.md`) |
 | Database | D1 `galaxy-drifters`, id `3a50c52b-a1d9-4182-8628-83e50ab3a917`, region EEUR, binding `DB`. Empty: no tables, no applied migrations; `0001_guests.sql` is applied by the next deploy |
-| Worker secrets | None |
+| Worker secrets | None yet. `NEW_RELIC_LICENSE_KEY` is set by the deploy once the GitHub secret of that name exists (not added yet: server logs stay in Workers Logs) |
 | GitHub secrets | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`, `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` |
 | Cloudflare token | One token for GitHub and the local `.env`: Workers Editor, Workers Admin, D1 Edit; Account Analytics read works. To lower later |
 | Local `.env` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEW_RELIC_PUBLIC_KEY`; `.env.example` lists the same names |
 | Web build | On Pages, from `build-web.yml` on every push to `main` that touches `game/`: the first slice (fly, mine, fight, trade, fit, levels, lab) |
-| Not set up yet | New Relic sending (keys only; task `nr-web`), accounts and cloud saves (the guest save is written, not deployed) |
+| Not set up yet | New Relic: the server sends (written, waits for the licence key), the web game does not (task `nr-web`); accounts and cloud saves (the guest save is written, not deployed) |
 
 `deploy-server.yml`: settings present (names only) → checkout with tags → `npm ci` → check → guard `--history` → type-check → migrations (`wrangler d1 migrations apply DB --remote`, before the new code goes live; skipped while `server/migrations/` is empty; every migration must therefore work with the code that is still live: add first, remove later)
-→ version → `wrangler deploy --var VERSION --var COMMIT` → wait until `/health` shows that version. A failed deploy writes its first error line as a public annotation.
+→ version → `wrangler deploy --var VERSION --var COMMIT` → the licence key into a Worker secret (only when the GitHub secret is set) → wait until `/health` shows that version. The Worker also runs once a day at 03:17 UTC (`server/src/cron.ts`). A failed deploy writes its first error line as a public annotation.
 
 ## Runbook for Claude
 - **Load `.env` in bash** (Windows line endings; never print values):
@@ -130,13 +130,13 @@ Optional: `requestId`, `route`, `status`, `ms` (server); `screen`, `fps`, `devic
 - **Web:** the New Relic browser agent is an external script in the WebGL template. The C# logger has sinks: Unity console in dev, and New Relic through a `.jslib`
   (`log`, `noticeError` from `Application.logMessageReceived`, and the event `game_ready`: ms since the page opened). Task `nr-web`.
 - **Mobile:** the New Relic Unity agent (Android and iOS only, crashes) comes with the first store release.
-- **Server:** the Worker collects the lines of one request and sends them in **one** `fetch` to New Relic's Log API after answering (`waitUntil`), with the licence key.
-  If it ever does not fit the CPU budget, server lines stay in Workers Logs only and Claude reads them there.
+- **Server:** `server/src/log.ts`: one logger per request (and per daily run) collects the lines; after the answer they go to the console (Workers Logs) and, only when the Worker secret `NEW_RELIC_LICENSE_KEY` is set, in **one** `fetch` per request (`waitUntil`, header `Api-Key`, five seconds at most, never retried)
+  to the EU Log API `https://log-api.eu.newrelic.com/log/v1`; a failed send writes one console warning with the status or error name. Lines hold only the fields above plus `bytes`, `count` and a short `reason` code. If it ever does not fit the CPU budget, server lines stay in Workers Logs only.
 
 | Key | What it can do | Production | Local |
 |---|---|---|---|
 | Public (browser) key `NEW_RELIC_PUBLIC_KEY` (`NRJS-…`) | Send browser data only | GitHub `NEW_RELIC_PUBLIC_KEY`, put into the web build | root `.env`, same name |
-| Licence key (`…NRAL`) | Send any data to the account | GitHub Actions **secret**, copied into a Worker secret by the deploy | root `.env` |
+| Licence key (`…NRAL`) `NEW_RELIC_LICENSE_KEY` | Send any data to the account | GitHub Actions **secret**, copied into a Worker secret by the deploy | root `.env` |
 | User key (`NRAK-…`), read-only | Query logs (NRQL) | Not used in production | `.env` on the PC; in cloud sessions a network secret (`request_credential`, host `api.newrelic.com`, header `API-Key`) |
 
 The licence key never reaches a page; the release build is scanned for it. Names and placeholders: `.env.example`. The runbook's NRQL queries (errors by version, `game_ready` percentiles per device, server CPU) are added in task `nr-web`.

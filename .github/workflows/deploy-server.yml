@@ -44,6 +44,16 @@ jobs:
         run: |
           echo "VERSION=$(node tools/version.js)" >> "$GITHUB_ENV"
           echo "COMMIT=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: New Relic licence key into a Worker secret (before the deploy, so no live version lacks it)
+        working-directory: server
+        env:
+          NEW_RELIC_LICENSE_KEY: ${{ secrets.NEW_RELIC_LICENSE_KEY }}
+        run: |
+          if [ -n "$NEW_RELIC_LICENSE_KEY" ]; then
+            printf '%s' "$NEW_RELIC_LICENSE_KEY" | npx wrangler secret put NEW_RELIC_LICENSE_KEY
+          else
+            echo "NEW_RELIC_LICENSE_KEY is not set, server logs stay in Workers Logs"
+          fi
       - name: Deploy
         working-directory: server
         # On failure the first error line becomes a public annotation, so Claude can read it without signing in to GitHub.
