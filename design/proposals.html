@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters: design proposals</title>
+<meta name="claude:search" content="Visual design proposals for the Galaxy Drifters game: GUI restyle, Lab, Garage, Trade and Map screens, a new currency, ore-mining feedback and Settings. Each idea is a pixel-art mockup with a star to mark favourites and a note to mix ideas. Picks are saved for the next work session. A dark ship-console page in the game's own pixel style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE the Mining Office's proposal binder, read at a ship console · IDEA every idea is a numbered sheet with a lamp (the star) that stays lit when you shortlist it
+   PICTURE the mockups themselves, drawn in the game's pixel style on a 560 x 315 art-pixel frame · COLOUR dark steel like the board, orange = shortlisted, cyan only inside mockups
+   TYPE Pixelify Sans titles + IBM Plex Sans text · LAYOUT sticky topic bar, then 2 columns of sheets (1 on phones), tap a picture to enlarge it */
+:root{--bg:#090c14;--panel:#0f1522;--panel2:#182134;--line:#26314a;--fg:#e7eaf1;--muted:#9aa4ba;--accent:#ff9f3a;--on:#190f00;--good:#6fd08c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:0 max(14px,3vw) 80px;background:var(--bg);color:var(--fg);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Pixelify Sans","Courier New",monospace;font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);padding-top:22px}h2{font-size:26px}h3{font-size:18px}
+p{margin:0}.muted{color:var(--muted)}
+header.top{display:grid;gap:8px;margin-bottom:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+nav a{display:flex;gap:7px;align-items:center;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--fg);text-decoration:none;font:600 14px "Pixelify Sans",monospace}
+nav a b{font-weight:600;color:var(--muted)}nav a.on{border-color:var(--accent)}nav a.on b{color:var(--accent)}
+#say{min-height:1.4em;font-size:14px}
+section.topic{padding-top:26px;scroll-margin-top:60px}
+section.topic>p{max-width:760px;margin:6px 0 12px}
+h3.sub{margin:22px 0 4px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}nav{flex-wrap:nowrap;overflow-x:auto}nav a{flex:none;white-space:nowrap}}
+.idea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:8px;align-content:start;scroll-margin-top:60px}
+.idea.fav{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.idea.wide{grid-column:1/-1}
+.idea.wide canvas{max-width:960px;margin:0 auto}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#05070d;border:1px solid var(--line);border-radius:3px;cursor:zoom-in}
+.idea.wide canvas{cursor:zoom-out}
+.hd{display:flex;gap:10px;align-items:flex-start}
+.hd i{font:600 15px "Pixelify Sans",monospace;font-style:normal;color:var(--muted);flex:none;padding-top:2px}
+.hd h3{flex:1}
+.star{flex:none;width:44px;height:44px;margin:-6px -4px 0 0;font:inherit;font-size:24px;line-height:1;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.star[aria-pressed="true"]{color:var(--on);background:var(--accent);border-color:var(--accent)}
+.star:disabled{opacity:.5;cursor:default}
+.txt{display:grid;gap:3px;font-size:14px}.txt b{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+textarea{width:100%;min-height:38px;font:inherit;font-size:14px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:7px 10px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ref{border-style:dashed}
+@media (prefers-reduced-motion:no-preference){.idea,nav a{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>Design proposals</h1>
+<p class="muted">Each sheet is one idea, drawn at a 560 x 315 art-pixel frame (letters size 1, whole pixels). Tap a picture to enlarge it. Press the star to shortlist; you may star several per topic. To mix, write it in the note: "header from #3 with the list from #5". Everything saves at once and the next work session reads it.</p>
+<p id="say" class="muted" role="status"></p>
+</header>
+<nav id="nav" aria-label="Topics"></nav>
+<div id="topics"></div>
+</main>
+<script>
+/* GUI in pixel art, made of hexagons. One unit = one art pixel, the same size as in ships and rocks. Only uses fillRect, at whole pixels.
+ * HUD.pixel(w, h) = real pixels per art pixel on a screen. Phones get larger parts (big), never larger pixels. */
+(function (root) {
+  const K = '#07070c', COLORS = { hp: ['#5c1622', '#d23c46', '#ff8d84'], shield: ['#123a63', '#2b86d8', '#8cd2ff'], cargo: ['#573a12', '#cf8d2a', '#ffd07a'], xp: ['#3a1f63', '#9157d8', '#cfa6ff'] };
+  /** Locked: a Full HD screen is 960 × 540 art pixels. Whole numbers only, so pixels stay square. */
+  const pixel = (w, h) => Math.max(1, Math.round(Math.min(w / 960, h / 540)));
+
+  /* ---------- letters: Departure Mono by Helena Zhang, SIL Open Font License 1.1, see docs/credits.md. 7 px per letter, capitals 8 px high.
+   * From ! to `, ten rows each, two base-36 digits per row, lowest bit = left pixel ---------- */
+  const FONT = '000808080808080008 000k0k0k 0014143i0k0k1r0a0a 080s160a0s1414160s08 001w22100g08102a0y 000c0i021w1e0i0i0c 00080808 0g08040404040404080g 04080g0g0g0g0g0g0804 0008160s1608 00000008081q0808 00000000000000080804 00000000000s 000000000000000808 0w0w0g0g080804040202 000s0y0y0y0y0y0y0s 00080e08080808081q 000s0y0w0g0804021q 000s0y0w0o0w0w0y0s 001c14100y0y1q0w0w 001q02020u0w0w0y0s 000s0y020u0y0y0y0s 001q0w0w0g08040404 000s0y0y0s0y0y0y0s 000s0y0y0y1o0w0y0s 000000080800000808 00000008080000080804 00000g08040204080g 000000001q001q 000004080g0w0g0804 000s0y0w0g08080008 000s0y0w181616160k 00080k0y0y1q0y0y0y 000u0y0y0u0y0y0y0u 000s0y020202020y0s 000u0y0y0y0y0y0y0u 001q02020u0202021q 001q02020u02020202 000s0y02021e0y0y0s 000y0y0y1q0y0y0y0y 001q0808080808081q 001k0w0w0w0w0w0y0s 000y0i0a0e0i0i0y0y 00020202020202021q 000y0y1i16160y0y0y 000y0y12161e0y0y0y 000s0y0y0y0y0y0y0s 000u0y0y0y0u020202 000s0y0y0y0y0y0y0s1c 000u0y0y0y0u0i0y0y 000s0y020s0w0w0y0s 001q08080808080808 000y0y0y0y0y0y0y0s 000y0y0y0y0y0k0k08 000y0y0y16160k0k0k 000y0y0k080k0y0y0y 000y0y0y0k08080808 001q0w0g080402021q 0s04040404040404040s 0202040408080g0g0w0w 0s0g0g0g0g0g0g0g0g0s 00080k 00000000000000001q 0408'.split(' ');
+  const store = {};
+  /** Letter as rows of runs [x, y, width]. Sizes 2 and 4 have smoothed corners. */
+  function runs(ch, size) {
+    if (store[ch + size]) return store[ch + size];
+    const g = FONT[ch.charCodeAt(0) - 33] || ''; let m = Array.from({ length: 10 }, (_, j) => { const r = parseInt(g.substr(j * 2, 2) || '0', 36); return Array.from({ length: 7 }, (_, i) => r >> i & 1); });
+    for (let s = 1; s < size; s *= 2) { const o = m, at = (x, y) => (o[y] || [])[x] || 0; m = Array.from({ length: o.length * 2 }, (_, y) => Array.from({ length: o[0].length * 2 }, (_, x) => { const a = x >> 1, b = y >> 1, v = at(a, b), h = at(a + (x & 1 ? 1 : -1), b), w = at(a, b + (y & 1 ? 1 : -1)), h2 = at(a + (x & 1 ? -1 : 1), b), w2 = at(a, b + (y & 1 ? -1 : 1)); return v || (h && w && !w2 && !h2 ? 1 : 0); })); }
+    const out = []; m.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x]) { let e = x; while (row[e]) e++; out.push([x, y, e - x]); x = e; } }); return store[ch + size] = out;
+  }
+  const width = (s, size = 1) => String(s).length * 7 * size - size;
+  /** Y = top of a line that is 7 × size high. align: 0 left, .5 middle, 1 right. rim = black outline, for text on top of space. */
+  function text(x, s, X, Y, c = '#e9eef7', { size = 1, align = 0, rim = false } = {}) {
+    s = String(s).toUpperCase(); X = Math.round(X - width(s, size) * align); Y = Math.round(Y - 1.5 * size); const each = fn => [...s].forEach((ch, i) => { for (const r of runs(ch, size)) fn(X + i * 7 * size + r[0], Y + r[1], r[2]); });
+    if (rim) { x.fillStyle = K; each((a, b, w) => x.fillRect(a - 1, b - 1, w + 2, 3)); } x.fillStyle = c; each((a, b, w) => x.fillRect(a, b, w, 1));
+  }
+
+  /* ---------- hexagons: pointed left and right, flat on top, any length ---------- */
+  const tip = (j, h) => Math.floor(Math.max(0, h / 2 - .5 - Math.min(j, h - 1 - j)) / 2);
+  const hex = (x, X, Y, w, h, c) => { x.fillStyle = c; for (let j = 0; j < h; j++) x.fillRect(X + tip(j, h), Y + j, w - 2 * tip(j, h), 1); };
+  /** Hexagon with a black outline and a metal frame, light from the top. For anything that is not a hexagon use card. */
+  function frame(x, X, Y, w, h, { edge = '#8793a8', dark = '#465066', fill = '#0e1424e8' } = {}) {
+    for (let j = 0; j < h; j++) { const t = tip(j, h), L = X + t, W = w - 2 * t, end = j === 0 || j === h - 1, rim = j === 1 || j === h - 2, c = j < h / 2 ? edge : dark;
+      x.fillStyle = K; if (end) { x.fillRect(L, Y + j, W, 1); continue; } x.fillRect(L, Y + j, 1, 1); x.fillRect(L + W - 1, Y + j, 1, 1);
+      x.fillStyle = c; if (rim) { x.fillRect(L + 1, Y + j, W - 2, 1); continue; } x.fillRect(L + 1, Y + j, 1, 1); x.fillRect(L + W - 2, Y + j, 1, 1); x.fillStyle = fill; x.fillRect(L + 2, Y + j, W - 4, 1); }
+  }
+  /** Card or panel of any size, in 3 × 3 parts: four fixed corners, as wide as high, and straight edges that grow. Same outline and metal as frame. */
+  function card(x, X, Y, w, h, { corner = 6, edge = '#8793a8', dark = '#465066', fill = '#0e1424e8' } = {}) {
+    const step = j => Math.max(0, corner - Math.min(j, h - 1 - j)), px = (a, j, n, c) => { x.fillStyle = c; x.fillRect(X + a, Y + j, n, 1); };
+    for (let j = 0; j < h; j++) {
+      const t = step(j), c = j < h - 1 - corner ? edge : dark;
+      if (j === 0 || j === h - 1) { px(t, j, w - 2 * t, K); continue; }
+      px(t, j, 1, K); px(w - 1 - t, j, 1, K);
+      if (j === 1 || j === h - 2) { px(t + 1, j, w - 2 * t - 2, c); continue; }
+      const n = t ? 2 : 1; px(t + 1, j, n, c); px(w - 1 - t - n, j, n, c); px(t + 1 + n, j, w - 2 * (t + 1 + n), fill); // slanted lines are 2 px wide, so they look as strong as straight ones
+    }
+  }
+  /** Bar made of hexagon cells. id = hp | shield | cargo | xp */
+  function bar(x, X, Y, w, h, id, v, max, { label = '', size = 1, value = `${Math.ceil(v)}/${max}` } = {}) {
+    const [lo, mid, hi] = COLORS[id], full = Math.round((w - 6) * Math.max(0, Math.min(1, v / (max || 1)))), cell = Math.max(8, Math.round(h * .8)); frame(x, X, Y, w, h, { fill: '#0a0e1aee' });
+    for (let j = 3; j < h - 3; j++) { const t = tip(j, h), L = X + 3 + t, end = X + 3 + full - t; if (end <= L) continue; x.fillStyle = j === 3 ? hi : j > h - 6 ? lo : mid; x.fillRect(L, Y + j, end - L, 1);
+      x.fillStyle = lo; for (let k = X + cell + 3; k - t < end - 1; k += cell) if (k - t > L) x.fillRect(k - t, Y + j, 1, 1); }
+    const ty = Y + Math.round((h - 7 * size) / 2); if (label) text(x, label, X + 5 + h / 3, ty, '#fff', { size, rim: true }); if (value) text(x, value, label ? X + w - 4 - h / 3 : X + w / 2, ty, '#fff', { size, align: label ? 1 : .5, rim: true });
+  }
+
+  /* ---------- the parts on screen. s = { level, xp:[v,max], hp, shield, cargo, coins } ---------- */
+  function status(x, X, Y, s, big) {
+    const z = big ? 2 : 1, h = big ? 26 : 16, H = 4 * h, W = Math.round(H * 1.14), bw = big ? 250 : 150;
+    [['hp', 'HP'], ['shield', 'Shield'], ['cargo', 'Cargo'], ['xp', 'XP']].forEach(([id, label], i) => { const c = (i + .5) * h; bar(x, X + W - tip(c, H) - Math.round(h / 3), Y + i * h, bw, h, id, s[id][0], s[id][1], { label, size: z }); });
+    frame(x, X, Y, W, H, { edge: '#cfa6ff', dark: '#6b3fa8', fill: '#171028f4' }); text(x, 'Level', X + W / 2, Y + H * .2, '#cfa6ff', { size: z, align: .5 }); text(x, s.level, X + W / 2, Y + H * .42, '#fff', { size: z * 2, align: .5 });
+    const c = String(s.coins).replace(/\B(?=(\d{3})+$)/g, ' '), cw = width(c, z) + h * 1.9 | 0, cx = X + H / 4 | 0, cy = Y + H + 1; frame(x, cx, cy, cw, h); hex(x, cx + h / 2 - 2 | 0, cy + h / 4 | 0, h * .6 | 0, h / 2 | 0, '#8a5a14'); hex(x, (cx + h / 2 - 2 | 0) + 1, (cy + h / 4 | 0) + 1, (h * .6 | 0) - 2, (h / 2 | 0) - 2, '#ffc23d'); text(x, c, cx + cw - h / 2 - 1, cy + (h - 7 * z) / 2, '#ffe09a', { size: z, align: 1 });
+  }
+  const banner = (x, X, Y, s, c, big) => { const z = big ? 2 : 1, h = big ? 26 : 16, w = width(s, z) + h * 1.5 | 0; frame(x, X - w / 2 | 0, Y, w, h, { edge: c, dark: c }); text(x, s, X, Y + (h - 7 * z) / 2, c, { size: z, align: .5 }); };
+  /** Menu pictures in one colour, 24 × 24: [lines, inside], one base-36 number per row, lowest bit = left pixel.
+   * Pixel Icon Library by HackerNoon, CC BY 4.0, see docs/credits.md. The ship, the flask and the person are our own. */
+  const ICONS = {
+    Fit: ['0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0', '0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0'],
+    Missions: ['0 0 0 0 18y60 4zsou 4ok66 47pdi 3za06 3v2di 3syo6 3rx1i 3reo6 3r6di 3qz9i 3quiu 3quiu 3quiu 4zsou 2hwcc 0 0 0 0', '0 0 0 0 0 0 b8io s3bc 10ioo 14qbc 16u0o 17vnc 18e0o 18mbc 18tfc 18y60 18y60 18y60 0 0 0 0 0 0'],
+    Achievements: ['0 0 5m80 5m80 4yebi 4yebi 40oo6 3v2di 3v2di 20cjw 1xjf0 ztso hxdc awo0 5m80 ow0 4qo 4qo 4qo 2t1c 2t1c 2t1c 0 0', '0 0 0 0 1edc 1edc z40o 14qbc 14qbc hjsg kcxc 94dc 4jpc buo 0 0 0 0 0 0 0 0 0 0'],
+    Trade: ['0 5kow mgow 2cbk0 4dbwg 4dbls 4u9j4 4uvp4 3tkji 3sydi 4qo06 4ra66 3tnni 3t1hi 4qo06 29dtq 2t4u 26yu 23uu 23uu 2q0u pa0 340 0', '0 0 0 0 0 0 0 0 340 pa0 pa0 340 0 m60 pa0 340 0 m60 pa0 pa0 340 0 0 0'],
+    Garage: ['0 4qo 740 d1c d1c phc u80 wlc wlc u80 245c 3io0 6bs0 by1c n6ko 19nno 1i350 1mavo 1w4r0 1edc d1c ow0 0 0', '0 0 4qo buo buo ow0 k5c hs0 hs0 k5c ow0 23k0 4wqo aj1c lrlc 188oo zt7c n5zc ow0 0 buo 0 0 0'],
+    Account: ['0 0 ow0 1edc 245c 245c 245c 245c 245c 245c 1edc ow0 0 5m80 b8io guuo guuo guuo guuo guuo mh2o mh2o 0 0', '0 0 0 0 ow0 ow0 ow0 ow0 ow0 ow0 0 0 0 0 0 5m80 5m80 5m80 5m80 5m80 0 0 0 0'],
+    Lab: ['0 1kw 6bk 1edc d1c d1c d1c d1c phc 1eo0 2t6o 5mao mh2o mh3c 19atg 18ykk 18y6c 1bxms 18y6c 18y6c 2hwcc 0 0 0', '0 0 0 0 0 0 0 0 0 0 0 0 0 mh2o 18liw 18xrs 18y60 15ypk 18y60 18y60 0 0 0 0'],
+  };
+  for (const id in ICONS) ICONS[id] = ICONS[id].map(t => t.split(' ').map(r => parseInt(r, 36)));
+  /** k = 2 on phones. */
+  function icon(x, id, X, Y, k = 1) {
+    x.fillStyle = '#e9eef7'; X = Math.round(X) - 12 * k; Y = Math.round(Y) - 12 * k;
+    ICONS[id].forEach((rows, soft) => { x.globalAlpha = soft ? .3 : 1; rows.forEach((r, j) => { for (let i = 0; i < 24; i++) if (r >> i & 1) x.fillRect(X + i * k, Y + j * k, k, k); }); }); x.globalAlpha = 1;
+  }
+  /** Text cut into lines that fit. */
+  function wrap(s, w, size = 1) { const out = ['']; for (const word of s.split(' ')) { const line = out.at(-1) ? out.at(-1) + ' ' + word : word; if (out.at(-1) && width(line, size) > w) out.push(word); else out[out.length - 1] = line; } return out; }
+  /** Numbers of a ship. groups = [[label, now, next, unit, lessIsBetter]]. A change shows beside the number: green is better, red is worse. */
+  function stats(x, X, Y, w, groups, z) {
+    const n = v => String(Math.round(v * 10) / 10).replace(/\B(?=(\d{3})+$)/g, ' ');
+    for (const g of groups) {
+      for (const [label, now, next, unit = '', less] of g) {
+        const d = Math.round((next - now) * 10) / 10; text(x, label, X, Y, '#8fa3c2', { size: z }); text(x, n(now) + unit, X + w - 40 * z, Y, '#fff', { size: z, align: 1 });
+        if (d) text(x, (d > 0 ? '+' : '-') + n(Math.abs(d)), X + w, Y, d > 0 === !less ? '#3fd6a8' : '#ff8d84', { size: z, align: 1 });
+        Y += z > 1 ? 26 : 20;
+      }
+      Y += 12;
+    }
+  }
+  /** Achievement, bottom right. pic = canvas of at most 36 px. t = seconds since it was earned: it slides in, waits and leaves. */
+  function toast(x, W, H, a, t, big) {
+    const z = big ? 2 : 1, h = 52, hw = 58, w = hw + 22 * z + Math.max(width(a.name, z), width(a.text, z)), up = Math.min(1, t * 4, (5 - t) * 4); if (up <= 0) return;
+    const X = W - w - 8, Y = Math.round(H - (h + 8) * up); frame(x, X + hw / 2, Y + 5, w - hw / 2, h - 10); badge(x, X, Y, a.pic, true);
+    text(x, a.name, X + hw + 4, Y + (big ? 9 : 16), '#ffe09a', { size: z }); text(x, a.text, X + hw + 4, Y + 29, '#c9d2e2', { size: z });
+  }
+  /** Hexagon with the picture of an achievement, 58 × 52. */
+  function badge(x, X, Y, pic, got) { frame(x, X, Y, 58, 52, got ? { edge: '#ffc23d', dark: '#8a5a14', fill: '#171028' } : { edge: '#3c465a', dark: '#2a3142', fill: '#0a0e1a' }); x.globalAlpha = got ? 1 : .3; x.drawImage(pic, X + 29 - pic.width / 2 | 0, Y + 26 - pic.height / 2 | 0); x.globalAlpha = 1; }
+  /** One hexagon button. on = highlighted. */
+  const button = (x, X, Y, w, s, { on, size = 1 } = {}) => { const h = Math.round(w * .88 / 2) * 2; frame(x, X, Y, w, h, on ? { edge: '#ffc07a', dark: '#b5641a', fill: '#3a210ef0' } : {}); text(x, s, X + w / 2, Y + (h - 7 * size) / 2, on ? '#ffd9a8' : '#c9d2e2', { size, align: .5 }); };
+  /** Map of the ships around you, with the place name below and the menu beside it: Fit, Missions, Achievements, and at a station Trade and Garage. The border colour is the zone.
+   * s = { place, zone: colour, docked, mouse: [x, y], dots: [[x, y, colour]], station: [x, y, r] }, distances from you, 1 = half the map's height. */
+  function radar(x, R, Y, s, big) {
+    const z = big ? 2 : 1, w = big ? 150 : 104, h = Math.round(w * .88 / 2) * 2, X = R - w, cx = X + w / 2, cy = Y + h / 2, k = h / 2 - 4, side = j => w / 2 - 4 - Math.abs(j) / 2, bw = big ? 100 : 54, bh = Math.round(bw * .88 / 2) * 2; frame(x, X, Y, w, h, { edge: s.zone, dark: s.zone, fill: '#07131ee8' });
+    if (s.station) { const [a, b, r] = s.station.map(v => v * k); x.fillStyle = '#5d6676'; for (let j = -h / 2 + 3; j < h / 2 - 3; j++) { const q = r * r - (j - b) ** 2, L = Math.round(Math.max(a - Math.sqrt(q), -side(j))), E = Math.round(Math.min(a + Math.sqrt(q), side(j))); if (q > 0 && E > L) x.fillRect(cx + L, cy + j, E - L, 1); } }
+    for (const [a, b, c] of [...s.dots, [0, 0, '#5fe0ff']]) { const px = Math.round(a * k), py = Math.round(b * k); if (Math.abs(py) > h / 2 - 6 || Math.abs(px) > side(py) - 2) continue; x.fillStyle = K; x.fillRect(cx + px - 2, cy + py - 2, 5, 5); x.fillStyle = c; x.fillRect(cx + px - 1, cy + py - 1, 3, 3); }
+    const lw = width(s.place, z) + (big ? 39 : 24); banner(x, Math.round(Math.min(cx, R - lw / 2)), Y + h + 1, s.place, s.zone, big);
+    const step = bw - bh / 4 + 2, keys = ['Fit', 'Lab', 'Missions', 'Achievements', 'Account', ...s.docked ? ['Trade', 'Garage'] : []].map((id, i) => { const a = { id, x: Math.round(X + w * .09 - bw - i * step), y: Y + (i % 2) * (bh / 2 + 1), w: bw, h: bh }; button(x, a.x, a.y, bw, ''); icon(x, id, a.x + bw / 2, a.y + bh / 2, z); return a; });
+    const [mx, my] = s.mouse || [-1, -1], over = keys.find(a => mx >= a.x && mx < a.x + a.w && my >= a.y && my < a.y + a.h); if (over) banner(x, over.x + bw / 2, Y + bh * 1.5 + 4, over.id === 'Fit' ? 'Fit your ship' : over.id, '#c9d2e2', big);
+    // the station lights up the side of the map it is on
+    if (s.station && Math.hypot(s.station[0], s.station[1]) > s.station[2]) { const n = Math.round((Math.atan2(s.station[1], s.station[0]) * 180 / Math.PI + 450) / 60) % 6, T = 2 + z; x.fillStyle = '#d4f5ff';
+      for (let j = 1; j < h - 1; j++) { const t = tip(j, h), up = j < h / 2; if (n === 0 ? j <= T : n === 3 && j >= h - 1 - T) x.fillRect(X + t + 1, Y + j, w - 2 * t - 2, 1); else if (n === (up ? 1 : 2)) x.fillRect(X + w - t - 1 - T, Y + j, T, 1); else if (n === (up ? 5 : 4)) x.fillRect(X + t + 1, Y + j, T, 1); } }
+    return [...keys, { id: 'map', x: X, y: Y, w, h }];
+  }
+  /** Name, shield and HP above another ship. */
+  function target(x, X, Y, t, big) { const z = big ? 2 : 1, h = 13 * z, w = 84 * z; X = Math.round(X - w / 2); Y = Math.round(Y - 2 * h - 10 * z); text(x, t.name, X + w / 2, Y, '#ffb0a8', { size: z, align: .5, rim: true }); bar(x, X, Y + 9 * z, w, h, 'shield', t.shield, t.maxShield, { size: z }); bar(x, X, Y + 9 * z + h - 1, w, h, 'hp', t.hp, t.maxHp, { size: z }); }
+  /** Dots around the ship you focus. state: neutral = grey, angry = orange, attack = red (you are firing at it). */
+  const FOCUS = { neutral: '#aab4c4', angry: '#ff9f3a', attack: '#ff4438' };
+  function focus(x, X, Y, r, state) { const n = Math.round(r * .45 / 2) * 2; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; x.fillStyle = FOCUS[state]; x.fillRect(Math.round(X + Math.cos(a) * r) - 1, Math.round(Y + Math.sin(a) * r) - 1, 2, 2); } }
+  /** Everything fixed to the screen. W, H in art pixels. Returns the areas that catch clicks. */
+  function screen(x, W, H, s, big) { const m = 8; status(x, m, m, s, big); return [...radar(x, W - m, m, s, big), { id: 'status', x: 0, y: 0, w: big ? 370 : 226, h: big ? 140 : 90 }]; }
+  root.HUD = { pixel, text, width, hex, frame, card, bar, button, icon, wrap, stats, badge, toast, target, focus, screen };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ===== proposals: drawing helpers on top of HUD (hud.js above) ===== */
+const W=560,H=315,K='#07070c',R=Math.round;
+const Z={haven:'#3fd6a8',frontier:'#ffc23d',badlands:'#ff6b5f',void:'#b07cff'};
+const HOLO=['#06161c','#0f3d48','#1f7d8e','#4fc3d6','#bff4ff'],OR='#ff9f3a',GR='#3fd6a8',RD='#ff8d84',YL='#ffc23d',BL='#8fa3c2',WH='#e9eef7',CY='#4fc3d6',CYL='#bff4ff',PN='#081018f0',ED='#5d6b82',DK='#2c3446';
+const BC={hp:['#5c1622','#d23c46','#ff8d84'],shield:['#123a63','#2b86d8','#8cd2ff'],cargo:['#573a12','#cf8d2a','#ffd07a'],xp:['#3a1f63','#9157d8','#cfa6ff']};
+const RNG=s=>()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
+const rect=(x,X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(R(X),R(Y),Math.max(0,R(w)),Math.max(0,R(h)));};
+const T=(x,s,X,Y,c=WH,o)=>HUD.text(x,s,X,Y,c,o);
+const sh=(c,f)=>'#'+[1,3,5].map(i=>{let v=parseInt(c.substr(i,2),16);v=f<1?v*f:v+(255-v)*(f-1);return Math.max(0,Math.min(255,R(v))).toString(16).padStart(2,'0')}).join('');
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>R(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const tip=(j,h)=>Math.floor(Math.max(0,h/2-.5-Math.min(j,h-1-j))/2);
+function poly(x,p,c){x.fillStyle=c;const ys=p.map(a=>a[1]),y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));for(let y=y0;y<y1;y++){const xs=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if((a[1]<=y+.5)!==(b[1]<=y+.5))xs.push(a[0]+(y+.5-a[1])/(b[1]-a[1])*(b[0]-a[0]));}xs.sort((u,v)=>u-v);for(let i=0;i+1<xs.length;i+=2){const L=R(xs[i]);x.fillRect(L,y,R(xs[i+1])-L,1);}}}
+function line(x,x0,y0,x1,y1,c,t=1,d=0){x.fillStyle=c;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++){if(d&&i%(d*2)>=d)continue;const u=n?i/n:0;x.fillRect(R(x0+(x1-x0)*u),R(y0+(y1-y0)*u),t,t);}}
+function circ(x,cx,cy,r,c,t=1,d=0,a0=0,a1=6.2832){x.fillStyle=c;const n=Math.ceil(r*(a1-a0)*1.6);for(let i=0;i<n;i++){if(d&&i%(d*2)>=d)continue;const a=a0+(a1-a0)*i/n;x.fillRect(R(cx+Math.cos(a)*r),R(cy+Math.sin(a)*r),t,t);}}
+function disc(x,cx,cy,r,c){x.fillStyle=c;for(let j=-r;j<=r;j++){const w=Math.sqrt(Math.max(0,r*r-j*j));x.fillRect(R(cx-w),R(cy+j),Math.max(1,R(w*2)),1);}}
+const hexp=(cx,cy,r,rot=0)=>Array.from({length:6},(_,i)=>{const a=rot+i*Math.PI/3;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]});
+const pl=(x,p,c,t=1,d=0)=>p.forEach((a,i)=>{const b=p[(i+1)%p.length];line(x,a[0],a[1],b[0],b[1],c,t,d)});
+function space(x,seed=1){rect(x,0,0,W,H,'#05070d');const g=RNG(seed);for(let i=0;i<70;i++)rect(x,g()*W,g()*H,1,1,i%9?'#27304a':'#8fa3c2');for(let i=0;i<6;i++)rect(x,g()*W,g()*H,2,1,'#1b2234');}
+function deck(x,X,Y,w,h){rect(x,X,Y,w,h,'#7b8497');for(let i=X;i<X+w;i+=48)rect(x,i,Y,1,h,'#667084');for(let j=Y;j<Y+h;j+=48)rect(x,X,j,w,1,'#667084');}
+function scan(x,X,Y,w,h,a='#00000044'){x.fillStyle=a;for(let y=R(Y);y<Y+h;y+=2)x.fillRect(R(X),y,R(w),1);}
+function rock(x,cx,cy,r,ore,seed=1){const g=RNG(seed),n=8,p=[];for(let i=0;i<n;i++){const a=i/n*6.283+g()*.4,d=r*(.72+g()*.28);p.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d]);}
+  for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])poly(x,p.map(q=>[q[0]+dx,q[1]+dy]),K);
+  const base=['#363d4c','#4a5266','#667187'];
+  for(let i=0;i<n;i++){const lit=-Math.cos((i+.5)/n*6.283-2.3),l=lit>.3?2:lit>-.3?1:0;poly(x,[[cx,cy],p[i],p[(i+1)%n]],ore&&i%4===1?sh(ore,[.45,.7,1][l]):base[l]);}}
+const SHP={dart:{b:[[0,-1],[.34,-.35],[.42,.7],[.2,1],[0,.88]],w:[[.34,-.05],[1,.78],[1,.96],[.4,.74]]},
+  box:{b:[[0,-1],[.5,-.82],[.58,.88],[.3,1],[0,1]],w:[],p:1},
+  gun:{b:[[0,-1],[.3,-.5],[.5,.5],[.36,1],[0,.9]],w:[[.4,-.4],[.95,.1],[.95,.6],[.45,.5]]}};
+/** Ship seen from above, nose up at a = 0, a = heading in radians clockwise. sx, sy = half width, half length in px. */
+function ship(x,cx,cy,o={}){const{a=0,sx=6,sy=10,k='dart',col='#46506a',fire=1,dim=0}=o,S=SHP[k],ca=Math.cos(a),sa=Math.sin(a);
+  const tf=P=>P.map(([u,v])=>[cx+u*sx*ca-v*sy*sa,cy+u*sx*sa+v*sy*ca]),mir=P=>P.concat(P.slice().reverse().map(([u,v])=>[-u,v])),sc=(P,m,dv=0)=>P.map(([u,v])=>[u*m,v*m+dv]);
+  const parts=[];if(S.w.length)parts.push([tf(S.w),'#2b3244'],[tf(S.w.map(([u,v])=>[-u,v])),'#2b3244']);
+  if(S.p)for(const s of[-1,1])parts.push([tf([[s*.74,-.45],[s*1,-.45],[s*1,.75],[s*.74,.75]]),'#343c50']);
+  const body=tf(mir(S.b));
+  if(fire)for(const s of[-1,1]){const[ex,ey]=tf([[s*.2,1]])[0];line(x,ex,ey,ex-sa*sy*.5,ey+ca*sy*.5,'#7fe3ff',1);}
+  for(const[p]of parts.concat([[body]]))for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])poly(x,p.map(q=>[q[0]+dx,q[1]+dy]),K);
+  for(const[p,c]of parts)poly(x,p,dim?sh(c,.6):c);poly(x,body,dim?sh(col,.6):col);poly(x,tf(mir(sc(S.b,.55,-.05))),dim?sh(col,.9):sh(col,1.25));
+  const[cx2,cy2]=tf([[0,-.35]])[0];rect(x,cx2-1,cy2-1,2,3,OR);}
+function pic(x,id,X,Y,k=2,c=WH){const I=ICO[id];if(!I)return;I.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.'||ch===' ')continue;x.fillStyle=ch==='o'?sh(c,.5):ch==='l'?sh(c,1.45):c;x.fillRect(X+i*k,Y+j*k,k,k);}});}
+const face=(x,X,Y,s,o=0)=>{rect(x,X,Y,s,s,HOLO[0]);const c=X+s/2;poly(x,[[X+s*.08,Y+s],[X+s*.2,Y+s*.76],[X+s*.8,Y+s*.76],[X+s*.92,Y+s]],HOLO[1]);
+  if(o){poly(x,[[c,Y+s*.12],[X+s*.74,Y+s*.5],[c,Y+s*.78],[X+s*.26,Y+s*.5]],HOLO[2]);rect(x,c-s*.18,Y+s*.44,s*.1,s*.06,HOLO[4]);rect(x,c+s*.08,Y+s*.44,s*.1,s*.06,HOLO[4]);}
+  else{disc(x,c,Y+s*.46,s*.24,HOLO[2]);rect(x,c-s*.26,Y+s*.22,s*.52,s*.12,HOLO[3]);rect(x,c-s*.14,Y+s*.46,s*.09,s*.06,HOLO[4]);rect(x,c+s*.05,Y+s*.46,s*.09,s*.06,HOLO[4]);rect(x,c-s*.3,Y+s*.4,s*.06,s*.2,HOLO[3]);}
+  scan(x,X,Y,s,s,'#06161c66');for(const[a,b,w,h]of[[0,0,s,1],[0,s-1,s,1],[0,0,1,s],[s-1,0,1,s]])rect(x,X+a,Y+b,w,h,CY);};
+const PANEL=(x,X,Y,w,h,o={})=>HUD.card(x,X,Y,w,h,{corner:12,edge:ED,dark:DK,fill:'#081018f4',...o});
+const hbtn=(x,X,Y,w,h,s,on,c)=>{HUD.frame(x,X,Y,w,h,on?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:{edge:c||'#8793a8',dark:c?sh(c,.5):'#465066',fill:'#0e1424ee'});T(x,s,X+w/2,Y+(h-7)/2,on?'#ffd9a8':'#c9d2e2',{align:.5});};
+const chip=(x,X,Y,s,c=BL,f='#111828')=>{const w=HUD.width(s,1)+14;HUD.card(x,X,Y,w,16,{corner:4,edge:c,dark:DK,fill:f});T(x,s,X+7,Y+8,c);return w+4;};
+const S0={level:7,xp:[420,900],hp:[320,400],shield:[120,200],cargo:[380,600],coins:12480,place:'SOL',zone:Z.frontier,docked:false,dots:[[.5,-.3,'#ff4438'],[-.4,.5,'#aab4c4'],[.2,.6,YL]]};
+const scene=(x,s=3,o={})=>{space(x,s);rock(x,420,235,24,'#f04a10',4);rock(x,120,250,13,'#0a22e8',9);rock(x,70,130,9,'#07cfb3',2);ship(x,290,180,{a:1.2,sx:7,sy:11,...o});};
+/** my own bar so the plate colours can change; hbar fills like HUD.bar */
+function hbar(x,X,Y,w,h,id,v,m,lab,fo,val=Math.ceil(v)+'/'+m){HUD.frame(x,X,Y,w,h,fo);const[lo,mid,hi]=BC[id],full=R((w-6)*v/m);for(let j=3;j<h-3;j++){const t=tip(j,h),L=X+3+t,E=X+3+full-t;if(E<=L)continue;rect(x,L,Y+j,E-L,1,j===3?hi:j>h-6?lo:mid);}
+  const ty=Y+R((h-7)/2);if(lab)T(x,lab,X+5+h/3,ty,'#fff',{rim:1});T(x,val,X+w-4-h/3,ty,'#fff',{align:1,rim:1});}
+function popup(x,X,Y,w,h,title,sub,n=3){PANEL(x,X,Y,w,h);face(x,X+12,Y+12,40);T(x,title,X+60,Y+16,CYL);T(x,sub,X+60,Y+30,CY);for(let i=0;i<4;i++)rect(x,X+60+i*7,Y+46-i*2,5,4+i*2,i<n?CY:'#1f3a44');}
+const sec=(x,t,X,Y,c=BL)=>T(x,t,X,Y,c);
+const money=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ');
+/* 12 x 12 pictures, drawn at 2 x = 24 x 24 (menu icons) or larger (symbols). # = colour, o = darker, l = lighter */
+const gen=f=>Array.from({length:12},(_,j)=>Array.from({length:12},(_,i)=>f(i,j)||'.').join(''));
+const ICO={
+wrench:['......###...','.....#####..','.....###.##.','.....##...##','.....###.##.','....#####...','...#####....','..#####.....','.#####......','#####.......','####........','###.........'],
+nut:['...######...','..########..','.####..####.','####....####','###......###','###......###','###......###','###......###','####....####','.####..####.','..########..','...######...'],
+modgrid:['............','.###.###.###','.#.#.#.#.#.#','.###.###.###','............','.###.###....','.#.#.#.#.###','.###.###.#.#','.........###','............','............','............'],
+chip:['..#.#.#.#...','.##########.','.#........#.','##..####..##','.#..#..#..#.','##..#..#..##','.#..#..#..#.','##..####..##','.#........#.','.##########.','..#.#.#.#...','............'],
+toolbox:['...######...','...#....#...','...#....#...','############','#..........#','#..........#','############','#....##....#','#....##....#','#..........#','############','............'],
+sliders:['.#....#....#','.#....#....#','###...#....#','###...#...##','.#...###..##','.#...###...#','.#....#....#','.#....#....#','.#....#....#','.#....#....#','.#....#....#','.#....#....#'],
+square:['#...........','##..........','#.#.........','#..#........','#...#.......','#....#......','#.....#.....','#......#....','#.......#...','#........#..','############','............'],
+monitor:['............','.##########.','.#........#.','.#........#.','.#........#.','.#........#.','.#........#.','.##########.','....####....','...######...','............','............'],
+bug:['....#..#....','.....##.....','...######...','..########..','#.########.#','..########..','#.########.#','..########..','...######...','..#..##..#..','.#...##...#.','............'],
+chit:['.##########.','.##########.','.#oooooooo#.','.##########.','.#oooooo###.','.##########.','.#oooooooo#.','.##########.','.##########.','.#.#.#.#.#.#','.#.#.#.#.#..','............'],
+ingot:['............','............','...llllll...','..llllllll..','.llllllllll.','############','############','############','oooooooooooo','oooooooooooo','............','............'],
+tonne:['....####....','....#..#....','...######...','..########..','.##########.','.##oooooo##.','.#####oo###.','.#####oo###.','############','############','############','............'],
+rivet:['............','....llll....','..llllllll..','.llllllllll.','.##########.','.##########.','############','oooooooooooo','oooooooooooo','............','............','............'],
+hex:['............','...######...','..########..','.##########.','############','####oooo####','####oooo####','############','.##########.','..########..','...######...','............'],
+tally:gen((i,j)=>j>0&&j<11&&[1,4,7,10].includes(i)?'#':(i===j&&i>0&&i<11?'o':'')).map(r=>r),
+crate:gen((i,j)=>i===0||j===0||i===11||j===11||i===1&&j===1?'#':(i===j||i+j===11?'o':(i>0&&i<11&&j>0&&j<11?'l':''))),
+slag:['............','......##....','.....####...','..##.####...','.####.##.##.','.####...####','..##.##..###','...#####.##.','..#######...','.##########.','.##########.','............'],
+pie:gen((i,j)=>{const a=Math.atan2(j-6,i-5.5),d=Math.hypot(i-5.5,j-6);const w=a>-1.5708&&a<0;if(!w&&d<5.6)return'#';const d2=Math.hypot(i-6.5,j-5);const a2=Math.atan2(j-5,i-6.5);if(w&&a2>-1.5708&&a2<0&&d2<5.6)return'l';}),
+shift:gen((i,j)=>{const d=Math.hypot(i-5.5,j-5.5);if(d<5.8&&d>4)return'#';if(d<=4&&((i===6&&j>=2&&j<=6)||(j===6&&i>=6&&i<=8)))return'l';}),
+comet:gen((i,j)=>{if(Math.hypot(i-4,j-7.5)<3.6)return'#';const t=(i-4)/7;if(t>0&&Math.abs(j-(7.5-t*7.5))<2.2-t*1.8)return'l';}),
+diamond:gen((i,j)=>{const d=Math.abs(i-5.5)+Math.abs(j-5.5);if(d<=5.6)return d<=2.6?'o':(i+j<9?'l':'#');}),
+};
+/* ===== shared screen pieces ===== */
+const TOPICS=[];
+const lay=(x,f,a='#00000055')=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;f(g);g.globalCompositeOperation='source-atop';scan(g,0,0,W,H,a);x.drawImage(c,0,0);};
+const msg=(x,X,Y,w,t,c=WH,z=1)=>{let y=Y;for(const l of HUD.wrap(t,w,z)){T(x,l,X,y,c,{size:z});y+=z>1?19:11;}return y;};
+const ic=(x,id,cx,cy,c=WH,k=2)=>{if(ICO[id])pic(x,id,R(cx)-6*k,R(cy)-6*k,k,c);else HUD.icon(x,id==='gear'?'Fit':id,cx,cy,1);};
+const MENU=['gear','wrench','Lab','Missions'];
+const RX=W-112;
+function menu(x,ids=MENU,fo={},on='',X0=RX-45){ids.forEach((id,i)=>{const a=X0-i*44,b=8+(i%2)*25;HUD.frame(x,a,b,54,48,id===on?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:fo);ic(x,id,a+27,b+24,id===on?'#ffd9a8':WH);});}
+function mini(x,fo,zone=Z.frontier,place='SOL'){HUD.frame(x,RX,8,104,92,{edge:zone,dark:zone,fill:'#07131ee8',...fo});for(const[a,b,c]of S0.dots)rect(x,RX+52+a*40-1,54+b*40-1,3,3,c);rect(x,RX+51,53,3,3,'#5fe0ff');const w=HUD.width(place,1)+24;HUD.frame(x,R(RX+52-w/2),101,w,16,{edge:zone,dark:zone});T(x,place,RX+52,101+4.5,zone,{align:.5});}
+function lvl(x,fo,n=7){HUD.frame(x,8,8,73,64,fo||{edge:'#cfa6ff',dark:'#6b3fa8',fill:'#171028f4'});T(x,'Level',44.5,8+13,'#cfa6ff',{align:.5});T(x,n,44.5,8+27,'#fff',{size:2,align:.5});}
+const BARS=[['hp','HP',320,400],['shield','Shield',120,200],['cargo','Cargo',380,600],['xp','XP',420,900]];
+function plate(x,X,Y,sym,txt,c=YL,k=1){const w=HUD.width(txt,1)+(k?34:20);HUD.frame(x,X,Y,w,16,{fill:'#0e1424'});if(sym)pic(x,sym,X+7,Y+2,1,c);T(x,txt,X+w-8,Y+4.5,sh(c,1.25),{align:1});return w;}
+function hud2(x,o={}){const fo=o.fo||{};BARS.forEach(([id,l,v,m],i)=>{const c=(i+.5)*16;(o.bar||hbar)(x,8+73-tip(c,64)-5,8+i*16,150,16,id,v,m,l,fo);});lvl(x,o.lv);
+  plate(x,24,73,'chit','12 480');if(o.menu!==0)menu(x,o.ids,fo,o.on);mini(x,o.mfo||fo);}
+const rail=(x,X,Y,w,h,id,v,m,lab)=>{HUD.hex(x,X,Y,w,h,CY);HUD.hex(x,X+1,Y+1,w-2,h-2,HOLO[0]);const[lo,mid]=BC[id],f=R((w-8)*v/m);for(let j=3;j<h-3;j++){const t=tip(j,h);rect(x,X+4+t,Y+j,Math.max(0,f-2*t),1,j%2?mid:lo);}
+  T(x,lab,X+8+h/3,Y+R((h-7)/2),'#fff',{rim:1});T(x,Math.ceil(v)+'/'+m,X+w-6-h/3,Y+R((h-7)/2),'#fff',{align:1,rim:1});};
+TOPICS.push({id:'gui',name:'GUI',q:'The Missions screen (a ship comms hologram) is the newest look, and the game does not match it yet. How far do we take it: popups only, the plates, the whole HUD, or every screen? Pick how far, and which pieces.',ideas:[
+{ref:1,title:'Today, for comparison',what:'Metal hexagon plates, grey frames, white icons.',why:'The look the user chose.',cost:'Nothing to build.',f:x=>{scene(x);hud2(x);}},
+['Popups only',
+ 'Only popups and messages become comms holograms (face, cyan label, signal bars). The HUD stays metal.',
+ 'Smallest step; messages already read like calls from Earth.',
+ 'Low cost, low risk. The HUD and the Missions screen still differ a little.',
+ x=>{scene(x);hud2(x);popup(x,140,110,280,120,'EARTH STATION CONTROL','RELAY DELAY 0 S');msg(x,152,166,256,'Docking fee waived, once. Please do not ask why. Your quota is a suggestion.',WH);hbtn(x,340,200,68,20,'OK',1);hbtn(x,262,200,70,20,'LATER');}],
+['Scanline pass',
+ 'Keep every plate, add the Missions scanlines over them and a cyan signal tick under each.',
+ 'Cheapest way to make the HUD feel like the console without changing a single shape.',
+ 'One shader or overlay. Risk: scanlines shimmer on phones at non-whole scale.',
+ x=>{scene(x);lay(x,g=>hud2(g),'#00000066');for(let i=0;i<5;i++)rect(x,12+i*10,98,7,2,i<4?CY:HOLO[1]);rect(x,RX,118,104,2,CY);}],
+['Cyan plates',
+ 'Same hexagons, but the metal rim turns cyan-teal and the fill dark teal. Bars keep their colours.',
+ 'Ties the HUD to the hologram colour while the shapes stay the user\'s.',
+ 'Plate colours only. Risk: cyan fights the zone colour on the map border.',
+ x=>{scene(x);const fo={edge:CY,dark:HOLO[2],fill:'#06161cf0'};hud2(x,{fo,lv:{edge:CYL,dark:CY,fill:'#06161cf4'},mfo:{fill:'#06161ce8'}});}],
+['Pure hologram',
+ 'No metal and no fill: thin cyan outlines, bars as striped light rails, icons in cyan. Shown over space and over the white station.',
+ 'The most "projected" version; the HUD floats like the faces do.',
+ 'Readability risk over the bright station deck (right half). Needs a dark backing strip.',
+ x=>{scene(x);deck(x,270,0,290,315);ship(x,380,200,{a:-.8,sx:8,sy:13});BARS.forEach(([id,l,v,m],i)=>rail(x,8+i*4,8+i*14,150,14,id,v,m,l));pl(x,hexp(40,102,24),CY,1);T(x,'LV',40,92,CY,{align:.5});T(x,7,40,102,'#fff',{size:2,align:.5});
+  MENU.forEach((id,i)=>{const a=RX-45-i*44+27,b=32+(i%2)*25;pl(x,hexp(a,b,23),CY,1);ic(x,id,a,b,CYL);});pl(x,hexp(RX+52,54,40),Z.frontier,1);T(x,'SOL',RX+52,108,Z.frontier,{align:.5});}],
+['Station concierge call',
+ 'Every station screen opens as a call: a list on the left (Trade, Garage, Repair, News) and the clerk as a hologram on the right.',
+ 'Brings the Missions layout to the places the player visits most, with Earth\'s dry voice.',
+ 'One shared layout for 5 screens. Risk: a face to draw for every station and species.',
+ x=>{space(x,5);PANEL(x,30,18,500,279);T(x,'EARTH STATION',52,38,BL);T(x,'WELCOME BACK',52,52,WH,{size:2});
+  ['TRADE','GARAGE','REPAIR','NEWS 2'].forEach((s,i)=>{hbtn(x,48,96+i*38,136,28,s,i===0);});
+  PANEL(x,206,80,306,196,{corner:8});face(x,220,94,64);T(x,'DESK 4, FREE',296,102,CYL);T(x,'RELAY DELAY 0 S',296,116,CY);msg(x,220,172,276,'The queue is short today. The coffee is not. How can the Office help?',WH);hbtn(x,390,240,106,22,'GO TO TRADE',1);hbtn(x,456,32,62,20,'CLOSE');}],
+['Button sheet',
+ 'Three button families in four states: hexagon plate (today), cut-corner bracket, and tab chip. Orange = chosen or primary.',
+ 'Settles what a button is before 5 screens are restyled; the Missions tabs already use chips.',
+ 'Design only. Needs a rule for which family is used where.',
+ x=>{space(x,8);PANEL(x,24,16,512,283);['NORMAL','HOVER','PRESSED','OFF'].forEach((s,i)=>T(x,s,194+i*84,40,BL,{align:.5}));
+  ['HEXAGON','BRACKET','TAB CHIP'].forEach((s,r)=>{const y=62+r*74;T(x,s,48,y+14,BL);[0,1,2,3].forEach(i=>{const X=154+i*84,on=i===2,off=i===3,c=off?'#3c465a':i===1?'#c9d2e2':'#8793a8',tc=on?'#ffd9a8':off?'#5d6880':'#c9d2e2',o={edge:on?'#ffc07a':c,dark:on?'#b5641a':sh(c,.5),fill:on?'#3a210ef0':'#0e1424ee'};
+    if(r===0)HUD.frame(x,X,y,76,32,o);else if(r===1)HUD.card(x,X,y,76,32,{corner:4,...o});else{HUD.frame(x,X,y+5,76,22,o);if(on)rect(x,X+10,y+27,56,1,OR);}
+    T(x,'GO',X+38,y+(r===2?16:12.5),tc,{align:.5});});});}],
+['Menu as a comms dock',
+ 'The menu row becomes a straight dock of icons with captions, a news dot (Missions) and a timer chip (Lab).',
+ 'Shows what happened while away, which the zigzag row hides; matches a comms strip.',
+ 'Takes more width on phones; the zigzag saves space. Risk: crowded at 8 buttons.',
+ x=>{scene(x);BARS.forEach(([id,l,v,m],i)=>{const c=(i+.5)*16;hbar(x,8+73-tip(c,64)-5,8+i*16,150,16,id,v,m,l,{});});lvl(x);plate(x,24,73,'chit','12 480');mini(x,{});
+  rect(x,260,104,182,1,ED);[['gear','Setup'],['wrench','Fit'],['Lab','Lab'],['Missions','Mail']].forEach(([id,l],i)=>{const cx=424-i*46;ic(x,id,cx,34,i===1?'#ffd9a8':WH);T(x,l,cx,56,i===1?OR:BL,{align:.5});});
+  rect(x,356,66,44,2,OR);rect(x,290,18,6,6,OR);const w=HUD.width('2:14',1)+10;HUD.card(x,336,14,w,13,{corner:3,edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,'2:14',341,20,CYL);}],
+['Mining Office form',
+ 'Popups that need a decision are a paper form projected as a hologram, with tick boxes and a stamp. Earth\'s voice in a visible shape.',
+ 'Gives the dry corporate humour a face; players read the joke before they read the buttons.',
+ 'Forms need short, funny text each time. Risk: slow to read if overused (death, repair, contracts only).',
+ x=>{scene(x);hud2(x);PANEL(x,130,96,300,190,{fill:'#0d1626fa'});rect(x,142,108,276,16,'#16233a');T(x,'MINING OFFICE   FORM 27-B',150,112,CYL);T(x,'HULL LOSS ACKNOWLEDGEMENT',146,136,WH);rect(x,142,150,276,1,ED);
+  T(x,'PILOT: YOU',146,160,BL);T(x,'SHIP: NANO (BRIEFLY)',146,172,BL);const bx=(Y,on,s)=>{HUD.card(x,146,Y,10,10,{corner:2,edge:on?OR:ED,dark:DK,fill:'#111828'});if(on)rect(x,149,Y+3,4,4,OR);T(x,s,164,Y+5,on?WH:BL);};bx(186,1,'I WAS WARNED');bx(202,0,'I WAS NOT WARNED (SEE 27-C)');
+  HUD.card(x,300,240,100,24,{corner:4,edge:OR,dark:'#b5641a',fill:'#2a1a10'});T(x,'RECEIVED',350,248,OR,{align:.5});hbtn(x,146,240,84,24,'SIGN',1);}],
+['Projector room',
+ 'Screens open as a projection: a floor emitter throws a cyan beam up from the bottom of the dimmed ship, the panel hangs in it.',
+ 'Explains where the hologram comes from; the lab, garage and settings are all rooms of the ship.',
+ 'Extra art for the emitter and beams, and an open animation. Risk: beams cover panel text on small screens.',
+ x=>{rect(x,0,0,W,H,'#0b0f19');for(let i=0;i<W;i+=40)rect(x,i,0,1,H,'#101725');for(let j=0;j<H;j+=40)rect(x,0,j,W,1,'#101725');
+  for(let j=0;j<8;j++){const y0=292-j*26,y1=y0-13,e0=22+j*14,e1=22+(j+1)*14;poly(x,[[280-e0,y0],[280+e0,y0],[280+e1,y1],[280-e1,y1]],j%2?'#4fc3d614':'#4fc3d60b');}
+  HUD.hex(x,222,290,116,14,'#2c3446');HUD.hex(x,234,293,92,6,CY);PANEL(x,70,24,420,212,{edge:CY,dark:HOLO[2],fill:'#06161cd8'});scan(x,76,30,408,200,'#00000030');T(x,'ACHIEVEMENTS',92,46,CYL,{size:2});T(x,'4 OF 10',92,70,BL);
+  for(let i=0;i<10;i++){HUD.frame(x,92+(i%5)*76,92+((i/5)|0)*66,58,52,i<4?{edge:YL,dark:'#8a5a14',fill:'#171028'}:{edge:'#3c465a',dark:'#2a3142',fill:'#0a0e1a'});if(i<4)ic(x,'Achievements',92+(i%5)*76+29,92+26,YL);}}],
+['Quiet HUD',
+ 'Only what is wrong shows: thin lines for HP, shield and cargo, a number only when low, and one hexagon for the whole menu.',
+ 'Frees the screen for the 3D ships; fits phones where the plates cover a quarter of the view.',
+ 'Players lose the always-on numbers; a "show full HUD" switch is needed. Risk: danger is missed.',
+ x=>{scene(x);BARS.slice(0,3).forEach(([id,l,v,m],i)=>{const hp=id==='hp'?.18:v/m;rect(x,10,12+i*7,90,3,'#0a0e1a');rect(x,10,12+i*7,R(90*hp),3,id==='hp'?'#ff4438':BC[id][1]);});T(x,'LV 7',108,12,BL);
+  HUD.frame(x,190,276,180,22,{edge:'#ff4438',dark:'#8a1d18',fill:'#2a0e10'});T(x,'HULL 72 / 400',280,283,'#ff8d84',{align:.5});HUD.frame(x,RX+50,106,54,48,{});for(let i=0;i<3;i++)rect(x,RX+66,122+i*6,22,2,WH);mini(x,{});}],
+]});
+const GAS=[['H','HYDROGEN','#8cd2ff',3,340,500,46],['HE','HELIUM','#ffe09a',2,120,300,24],['NE','NEON','#ff7a5a',0,0,0,0,8],['XE','XENON','#b07cff',0,0,0,0,15]];
+const pips=(x,X,Y,n,max=5,c=YL)=>{for(let i=0;i<max;i++)rect(x,X+i*6,Y,4,4,i<n?c:'#232c40');};
+function tank(x,cx,cy,r,g,w=1){const[,,c,lv,v,m]=g;disc(x,cx,cy,r+2,K);disc(x,cx,cy,r,'#141b2c');if(m){const top=cy+r-R(2*r*v/m);x.fillStyle=c;for(let j=-r;j<=r;j++){if(cy+j<top)continue;const q=Math.sqrt(Math.max(0,r*r-j*j));x.fillRect(R(cx-q),cy+j,Math.max(1,R(q*2)),1);}}
+  circ(x,cx,cy,r+3,lv?'#8793a8':'#3c465a',1);rect(x,cx-r+3,cy-r+4,5,2,'#ffffff55');}
+const bench=(x,X,Y,w,h)=>{rect(x,X-1,Y-1,w+2,h+2,K);rect(x,X,Y,w,h,'#3a4256');rect(x,X,Y,w,3,'#5b6680');rect(x,X,Y+h-3,w,3,'#262d3e');};
+const proge=(x,X,Y,w,p,c=OR)=>{rect(x,X,Y,w,5,'#0a0e1a');rect(x,X+1,Y+1,(w-2)*p,3,c);};
+TOPICS.push({id:'lab',name:'Lab',q:'The lab collects gas, crafts, researches and upgrades, one upgrade at a time, and it is a room in the player\'s ship. How should the screen feel: a room to look at, a desk of orders, a diagram, a control panel?',ideas:[
+['Ship room, top-down',
+ 'The player sees the lab room itself from above: four gas tanks, a crafting bench, a research desk, the cell store. Tap a machine and its plate opens.',
+ 'Matches "it is a room in your ship" and the current zoom-from-Fit idea; the thing itself, not a card about it.',
+ 'Needs a 3D room view with machine plates. Plates stay readable only at size 2 on phones.',
+ x=>{space(x,4);PANEL(x,26,14,508,286,{corner:12,fill:'#0c111d'});for(let i=0;i<10;i++)for(let j=0;j<5;j++)rect(x,40+i*49,28+j*49,48,48,(i+j)%2?'#171e2e':'#141a29');
+  GAS.forEach((g,i)=>{const cx=80+i*72;tank(x,cx,78,22,g);T(x,g[0],cx,106,g[3]?g[2]:'#5d6880',{align:.5});if(g[3])pips(x,cx-14,118,g[3]);else T(x,'LV '+g[7],cx,120,'#5d6880',{align:.5});});
+  bench(x,60,170,170,44);rect(x,70,180,40,24,'#0a0e1a');rect(x,70,180,40*.62,24,OR);T(x,'CRAFT',150,188,WH);T(x,'CELL X2',150,200,BL);bench(x,60,232,90,34);T(x,'CELL STORE',68,244,BL);T(x,'6/20',68,255,YL);
+  bench(x,400,60,110,66);rect(x,410,70,90,46,HOLO[0]);rect(x,410,70,90,1,CY);scan(x,410,70,90,46);T(x,'RESEARCH',455,84,CYL,{align:.5});T(x,'1 TOPIC',455,98,CY,{align:.5});
+  HUD.card(x,276,150,244,124,{corner:8,edge:OR,dark:'#b5641a',fill:'#2a1a10f4'});T(x,'CRAFTER  LV 2 > 3',292,166,'#ffe09a');T(x,'CRAFTS IN 0.85 X THE TIME',292,182,WH);T(x,'COST  120 HE   2 400 C',292,196,BL);T(x,'TIME  41 MIN',292,208,BL);hbtn(x,292,232,100,26,'UPGRADE',1);T(x,'ONE AT A TIME',404,242,'#8a94a6');}],
+['Three lanes',
+ 'Three rails across the top: UPGRADE, CRAFT, RESEARCH, each shows its one running job. The machines sit below as cards.',
+ 'Makes "three things at once, each one at a time" obvious at a glance; an idle lane invites a tap.',
+ 'Plain and fast to build. Less of a place, more of a spreadsheet.',
+ x=>{space(x,6);PANEL(x,20,12,520,292);T(x,'LAB',40,32,'#ffe09a',{size:2});
+  [['UPGRADE','HELIUM COLLECTOR 2 > 3','41 MIN',.4,OR],['CRAFT','FUEL CELL X2','12 MIN',.7,GR],['RESEARCH','IDLE: PICK A TOPIC','',0,'#5d6880']].forEach(([a,b,c,p,col],i)=>{const y=54+i*40;T(x,a,40,y+8,BL);HUD.frame(x,120,y,400,30,{edge:col,dark:sh(col,.5)});T(x,b,138,y+11,col==='#5d6880'?'#8a94a6':WH);if(p)proge(x,330,y+12,130,p,col);T(x,c,508,y+11,WH,{align:1});});
+  [['H',3,'340/500'],['HE',2,'120/300'],['NE',0,'LV 8'],['XE',0,'LV 15'],['CRAFTER',2,''],['DESK',1,''],['QUEUE',1,'1/3'],['STORE',1,'6/20']].forEach(([n,l,s],i)=>{const X=40+(i%4)*122,Y=186+((i/4)|0)*58;HUD.card(x,X,Y,114,50,{corner:6,fill:l?'#111828':'#0a0e1a'});T(x,n,X+10,Y+12,l?WH:'#5d6880');if(l)pips(x,X+10,Y+24,l);T(x,s,X+104,Y+12,l?YL:'#5d6880',{align:1});if(l)T(x,'BUSY',X+104,Y+32,'#8a94a6',{align:1});});}],
+['Honeycomb of gases',
+ 'The four gases are four big hexagons that fill like tanks, with the symbol at size 4. Machines are smaller hexagons around them.',
+ 'Uses the game\'s own hexagon shape; the gas you have most of is simply the fullest hexagon.',
+ 'Hexagon fill needs clipping in the GUI kit. The machines get lost on phones if the hexagons are too small.',
+ x=>{space(x,9);PANEL(x,20,12,520,292);T(x,'LAB',40,32,'#ffe09a',{size:2});
+  GAS.forEach((g,i)=>{const X=64+i*58+(i%2)*0,Y=78+(i%2)*46,w=108,h=94,c=g[3]?g[2]:'#3c465a';HUD.frame(x,X+i*52-52+52,Y,w,h,{edge:c,dark:sh(c,.5),fill:'#0a0e1a'});const bx=X+i*52;if(g[5]){const f=R((h-8)*g[4]/g[5]);for(let j=h-4;j>h-4-f;j--){const t=tip(j,h);rect(x,bx+4+t,Y+j,w-8-2*t,1,sh(c,.5));}}
+    T(x,g[0],bx+w/2,Y+30,g[3]?'#fff':'#5d6880',{size:4,align:.5});if(g[3]){T(x,'+'+g[6]+'/H',bx+w/2,Y+66,'#fff',{align:.5,rim:1});pips(x,bx+w/2-14,Y+78,g[3]);}else T(x,'LV '+g[7],bx+w/2,Y+66,'#5d6880',{align:.5});});
+  [['CRAFT',2],['DESK',1],['QUEUE',1],['STORE',1]].forEach(([n,l],i)=>{const X=60+i*122;HUD.frame(x,X,218,100,50,{});T(x,n,X+50,228,WH,{align:.5});pips(x,X+35,248,l);});}],
+['Test-tube bench',
+ 'A bench with four tall glass tubes (gas levels), a conveyor under them that carries crafted cells and parts to the store, holo labels above.',
+ 'Reads as a lab at once, and the conveyor shows craft and queue without a list.',
+ 'More drawing per machine; the conveyor needs an animation to be worth it. Fine on phones if tubes stay tall.',
+ x=>{space(x,2);rect(x,0,150,W,165,'#161d2d');rect(x,0,150,W,3,'#5b6680');for(let i=0;i<W;i+=56)rect(x,i,153,1,162,'#0f1522');
+  GAS.forEach((g,i)=>{const cx=80+i*110,c=g[3]?g[2]:'#3c465a';rect(x,cx-17,40,34,112,K);rect(x,cx-15,42,30,108,'#0f1626');if(g[5]){const f=R(104*g[4]/g[5]);rect(x,cx-14,44+104-f,28,f,sh(c,.6));rect(x,cx-14,44+104-f,28,2,c);}rect(x,cx-12,40,3,100,'#ffffff22');for(let k=1;k<5;k++)rect(x,cx+8,38+k*22,6,1,'#8793a8');
+    HUD.card(x,cx-42,4,84,28,{corner:4,edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,g[1],cx,13,g[3]?CYL:'#5d6880',{align:.5});T(x,g[3]?g[4]+'/'+g[5]:'LV '+g[7],cx,24,g[3]?CY:'#5d6880',{align:.5});});
+  rect(x,20,214,W-40,24,'#0a0e1a');for(let i=20;i<W-20;i+=12)rect(x,i,236,6,2,'#2c3446');[['CELL',60],['CELL',150],['PART',250]].forEach(([n,X])=>{HUD.card(x,X,206,56,24,{corner:4,fill:'#111828',edge:n==='CELL'?GR:OR});T(x,n,X+28,214,n==='CELL'?GR:OR,{align:.5});});
+  HUD.frame(x,380,200,150,42,{edge:'#8793a8'});T(x,'CELL STORE 6/20',455,214,YL,{align:.5});proge(x,396,228,118,.3,YL);hbtn(x,230,262,100,24,'UPGRADE',1);T(x,'QUEUE 2/3',60,272,BL);}],
+['Work-order tickets',
+ 'The lab is a desk with paper tickets: one for the running upgrade, a stack for the craft queue, one for research. Mining Office paperwork.',
+ 'Uses Earth\'s voice and makes the queue a thing you can pull a ticket out of.',
+ 'Pale tickets break the dark GUI; use them only here. Risk: looks decorative if the paper has no job.',
+ x=>{space(x,12);PANEL(x,20,12,520,292,{fill:'#0a1019f8'});T(x,'LAB OFFICE',40,32,'#ffe09a',{size:2});const tk=(X,Y,w,h,a,b,c,p)=>{rect(x,X,Y,w,h,'#c9d2e2');rect(x,X,Y,w,10,'#a9b4c8');for(let i=0;i<w;i+=8)rect(x,X+i,Y+h,4,3,'#c9d2e2');T(x,a,X+6,Y+5,'#1b2230');T(x,b,X+6,Y+22,'#1b2230',{size:1});T(x,c,X+6,Y+36,'#4a5468');if(p!=null){rect(x,X+6,Y+h-14,w-12,6,'#8a94a6');rect(x,X+6,Y+h-14,(w-12)*p,6,'#cf5a1a');}};
+  tk(40,56,200,80,'UPGRADE NO. 0412','HELIUM COLLECTOR 2 > 3','41 MIN LEFT',.4);tk(260,56,200,80,'RESEARCH NO. 0087','FASTER COLLECTING I','1 H 12 MIN LEFT',.25);
+  T(x,'CRAFT QUEUE 3 OF 3',40,160,BL);tk(40,176,150,70,'NOW','FUEL CELL X2','12 MIN',.7);tk(206,176,110,70,'NEXT','M3 PART',' 4 NE');tk(330,176,110,70,'NEXT','FUEL CELL','3 H');HUD.card(x,452,196,76,28,{corner:4,edge:OR,dark:'#b5641a',fill:'#2a1a10'});T(x,'+ NEW JOB',490,206,OR,{align:.5});
+  rect(x,218,262,0,0,'#000');T(x,'GAS  H 340  HE 120',40,272,YL);T(x,'CELLS 6/20',40,286,GR);}],
+['Tabbed console',
+ 'Hex tabs COLLECT, CRAFT, RESEARCH, UPGRADE as on the Missions screen; one job family per tab, the cell store always visible on the right.',
+ 'Fewest things on screen at once, so it is the best fit for phones. Same pattern as Missions.',
+ 'Hides the other lanes: the player forgets a finished research. Fix with dots on tabs.',
+ x=>{space(x,7);PANEL(x,20,12,520,292);T(x,'LAB',40,32,'#ffe09a',{size:2});hbtn(x,470,24,56,20,'CLOSE');['COLLECT','CRAFT','RESEARCH','UPGRADE'].forEach((s,i)=>{hbtn(x,40+i*92,54,86,24,s,i===1);});rect(x,126,50,6,6,OR);
+  [['FUEL CELL','3 H','NOW'],['M3 PART','4 NE','LV 8'],['M4 PART','5 PART','SOON']].forEach(([n,c,s],i)=>{const Y=94+i*46;HUD.card(x,40,Y,290,40,{corner:6,fill:i?'#0b111c':'#111828',edge:i?'#3c465a':GR});T(x,n,56,Y+16,i?'#8a94a6':WH);T(x,c,200,Y+16,i?'#5d6880':'#8cd2ff');T(x,s,314,Y+16,i?'#5d6880':GR,{align:1});});
+  HUD.card(x,350,94,176,130,{corner:8,fill:'#081018f4',edge:ED});T(x,'CELL STORE',366,110,BL);T(x,'6 / 20',366,126,YL,{size:2});proge(x,366,150,144,.3,YL);T(x,'QUEUE',366,172,BL);for(let i=0;i<3;i++)HUD.card(x,366+i*50,186,44,22,{corner:3,edge:i<2?OR:'#3c465a',fill:'#111828'});hbtn(x,350,240,176,32,'CRAFT CELL X1',1);}],
+['Blueprint callouts',
+ 'The ship from above as a blueprint, the lab room lit cyan inside it, and lines out to the machines with their level and state.',
+ 'Ties the lab to the ship the player flies; callouts work on any screen size.',
+ 'Needs a drawn blueprint of every hull (11) or one generic outline. Risk: the lines cross on small hulls.',
+ x=>{space(x,13);PANEL(x,20,12,520,292,{fill:'#06121aee'});const bp=[[280,40],[340,90],[350,250],[300,285],[260,285],[210,250],[220,90]];pl(x,bp,'#2a6a7a',1);poly(x,[[256,150],[304,150],[304,230],[256,230]],'#0f3d4866');pl(x,[[256,150],[304,150],[304,230],[256,230]],CY,1);
+  for(let i=0;i<4;i++)disc(x,264+(i%2)*32,164+((i/2)|0)*0,0,CY);[[268,162],[292,162]].forEach(([a,b])=>disc(x,a,b,7,HOLO[2]));rect(x,262,184,36,10,HOLO[2]);rect(x,262,204,36,16,HOLO[1]);
+  [['COLLECTORS','H 3  HE 2',36,86,262,160,'l'],['RESEARCH DESK','IDLE',36,150,262,212,'l'],['CRAFTER','CELL X2  12 MIN',356,100,298,190,'r'],['CELL STORE','6 / 20',356,170,298,214,'r'],['UPGRADE BAY','HE COL. 41 MIN',356,240,298,226,'r']].forEach(([a,b,X,Y,tx,ty,s])=>{line(x,s==='l'?X+170:X,Y+10,tx,ty,CY,1,2);HUD.card(x,X,Y-6,170,34,{corner:4,edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,a,X+8,Y+1,CYL);T(x,b,X+8,Y+15,BL);});}],
+['While you were away',
+ 'First thing on opening: a delivery note for the hours spent away (up to 8): gas gathered, jobs done, research finished. Then the machines.',
+ 'The lab works while the game is closed, so the first question is "what did I get".',
+ 'Fun only if something happened. Needs a smart empty state. Easy to build.',
+ x=>{space(x,14);PANEL(x,20,12,520,292);rect(x,44,36,236,250,'#c9d2e2');for(let i=44;i<280;i+=10)rect(x,i,286,5,4,'#c9d2e2');T(x,'DELIVERY NOTE',58,50,'#1b2230',{size:2});T(x,'AWAY 7 H 40 MIN (MAX 8 H)',58,72,'#4a5468');rect(x,58,84,208,1,'#8a94a6');
+  [['HYDROGEN','+318'],['HELIUM','+160'],['FUEL CELL X4','DONE'],['M3 PART X1','DONE'],['FASTER COLLECTING I','DONE']].forEach(([a,b],i)=>{T(x,a,58,98+i*20,'#1b2230');T(x,b,266,98+i*20,b==='DONE'?'#14804e':'#1b2230',{align:1});});rect(x,58,206,208,1,'#8a94a6');T(x,'TAKE IT ALL',58,222,'#1b2230');T(x,'STORE 10/20',58,238,'#4a5468');HUD.card(x,170,248,100,24,{corner:4,edge:'#cf5a1a',dark:'#8a3a10',fill:'#f0d8c0'});T(x,'COLLECTED',220,256,'#8a3a10',{align:.5});
+  hbtn(x,310,44,200,34,'COLLECT ALL',1);[['COLLECTORS',2],['CRAFTER',1],['DESK',1],['UPGRADE',1]].forEach(([n,l],i)=>{const Y=100+i*44;HUD.frame(x,310,Y,200,36,{});T(x,n,330,Y+14,WH);pips(x,470,Y+14,l);});rect(x,498,96,6,6,GR);}],
+['Pipe diagram',
+ 'The lab as a flow chart: gas tanks feed pipes into the crafter, the crafter fills the cell store; the desk and the upgrade bay hang off to the side.',
+ 'Shows why gas matters and where it goes; every number sits on the thing it belongs to.',
+ 'Reads like a tech tree for people who like it, tiring for others. Needs a clean pipe layout.',
+ x=>{space(x,15);PANEL(x,20,12,520,292);T(x,'LAB FLOW',40,32,'#ffe09a');GAS.forEach((g,i)=>{const Y=56+i*50,c=g[3]?g[2]:'#3c465a';HUD.frame(x,40,Y,110,38,{edge:c,dark:sh(c,.5)});T(x,g[0],56,Y+13,g[3]?c:'#5d6880',{size:2});T(x,g[3]?'+'+g[6]+'/H':'LV '+g[7],140,Y+16,g[3]?WH:'#5d6880',{align:1});if(g[3])line(x,150,Y+19,210,Y+19,c,2,3);});
+  rect(x,210,56,3,172,'#8793a8');rect(x,210,138,0,0,'#000');line(x,210,142,246,142,'#8793a8',3,4);HUD.frame(x,246,112,110,60,{edge:OR,dark:'#b5641a',fill:'#2a1a10f4'});T(x,'CRAFTER',301,126,'#ffe09a',{align:.5});T(x,'CELL X2',301,142,WH,{align:.5});proge(x,258,156,86,.7);
+  line(x,356,142,398,142,GR,3,4);HUD.frame(x,398,112,126,60,{edge:GR,dark:'#1f7a60'});T(x,'CELL STORE',461,126,GR,{align:.5});T(x,'6 / 20',461,144,YL,{size:2,align:.5});
+  HUD.frame(x,246,200,110,50,{edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,'DESK',301,214,CYL,{align:.5});T(x,'IDLE',301,230,BL,{align:.5});HUD.frame(x,398,200,126,50,{edge:OR,dark:'#b5641a'});T(x,'UPGRADE BAY',461,214,'#ffe09a',{align:.5});T(x,'HE COL. 41 MIN',461,230,BL,{align:.5});line(x,301,172,301,200,CY,2,3);line(x,461,172,461,200,OR,2,3);}],
+]});
+/* id, name, role, level, price, hull, cargo, speed, grid w, grid h, half-width, half-length, shape */
+const SHIPS=[['nano','NANO','STARTER',1,0,100,200,100,1,3,5,9,'dart'],['micro','MICRO','STARTER',1,5000,160,300,100,2,3,6,10,'dart'],['mili','MILI','ALL-ROUND',3,30000,300,500,100,3,3,8,11,'gun'],['mids','MID SPEED','SPEED',6,110000,400,600,130,2,5,8,15,'dart'],['midt','MID TRANSPORTER','TRANSPORTER',10,500000,700,5000,85,3,6,10,15,'box'],['bigs','BIG SPEED','SPEED',14,900000,800,1000,150,3,7,11,19,'dart'],['bigt','BIG TRANSPORTER','TRANSPORTER',20,1800000,1500,15000,75,4,8,14,21,'box'],['max','MAX','ALL-ROUND',25,2800000,2400,5000,90,5,9,16,22,'gun'],['maxs','MAX SPEED','SPEED',30,3800000,1200,1500,180,4,9,14,26,'dart'],['maxf','MAX FIGHTER','FIGHTER',35,5200000,3000,1500,115,5,9,19,24,'gun'],['maxt','MAX TRANSPORTER','TRANSPORTER',40,7500000,3500,40000,65,5,10,19,28,'box']];
+const OWN=[0,2,4],ACT=2,LVL=7;
+const sp=(x,cx,cy,i,k=1,o={})=>{const s=SHIPS[i];ship(x,cx,cy,{sx:s[10]*k,sy:s[11]*k,k:s[12],col:['#46506a','#4a5a70','#4f5a6a','#56506a','#3f5666','#4a4f72','#43584f','#5a5560','#3f4a78','#6a4a50','#44585a'][i],...o});};
+const price=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M':n>=1e3?money(n):n;
+const spec=(x,X,Y,i,w=170,z=1)=>{const s=SHIPS[i];[['HULL',s[5]],['CARGO',s[6]],['SPEED',s[7]],['GRID',s[8]+' X '+s[9]]].forEach(([a,b],j)=>{T(x,a,X,Y+j*14,BL);T(x,b,X+w,Y+j*14,WH,{align:1});});};
+const lock=(i)=>SHIPS[i][3]>LVL;
+TOPICS.push({id:'garage',name:'Garage',q:'The player owns ships of 11 classes, picks the active one, sees fit and stats, and buys new ones. Examples show a player at level 7 who owns Nano, Mili and Mid Transporter.',ideas:[
+['Hangar carousel',
+ 'The active ship large in the middle, arrows to step through all 11 classes, a thumbnail strip below, stats on the right.',
+ 'The ship is the question and the biggest thing; stepping through the classes shows the whole ladder.',
+ 'Simple to build. Browsing 11 ships one by one is slow; the strip helps.',
+ x=>{space(x,21);PANEL(x,20,12,520,292);T(x,'GARAGE',40,32,'#ffe09a',{size:2});sp(x,230,130,2,2.6);circ(x,230,140,86,'#2c3446',1,3);
+  hbtn(x,44,120,40,32,'<');hbtn(x,376,120,40,32,'>');T(x,'MILI',230,48,WH,{size:2,align:.5});chip(x,196,64,'ACTIVE',OR);
+  PANEL(x,430,44,100,160,{corner:6});[['HULL',300],['CARGO',500],['SPEED',100],['GRID','3X3']].forEach(([a,b],j)=>{T(x,a,440,62+j*34,BL);T(x,b,440,76+j*34,WH,{size:1});});
+  SHIPS.forEach((s,i)=>{const X=36+i*44,own=OWN.includes(i);HUD.frame(x,X,238,40,34,i===ACT?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:{fill:lock(i)?'#0a0e1a':'#0e1424ee'});sp(x,X+20,255,i,.5,{dim:lock(i),fire:0});if(own)rect(x,X+17,266,6,2,GR);if(lock(i))T(x,s[3],X+20,266,'#5d6880',{align:.5});});}],
+['Hex tile fleet',
+ 'All 11 ships as hexagon tiles on a honeycomb, owned ones lit, locked ones dark with their level. Tap one and a spec panel opens beside.',
+ 'Uses the game\'s hexagon and shows the whole ladder and your place in it in one look.',
+ 'Ships get small in tiles; the 3D model is only seen in the panel. Good on phones in landscape.',
+ x=>{space(x,22);PANEL(x,20,12,520,292);T(x,'FLEET',40,32,'#ffe09a',{size:2});SHIPS.forEach((s,i)=>{const col=i%4,row=(i/4)|0,X=36+col*68+(row%2)*34,Y=54+row*76,own=OWN.includes(i),lk=lock(i);HUD.frame(x,X,Y,64,56,i===ACT?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:own?{edge:'#8793a8'}:{edge:'#3c465a',dark:'#2a3142',fill:'#0a0e1a'});sp(x,X+32,Y+28,i,Math.min(1.4,24/s[11]),{dim:lk,fire:0});T(x,lk?'LV '+s[3]:own?'OWN':price(s[4]),X+32,Y+46,lk?'#5d6880':own?GR:YL,{align:.5});});
+  PANEL(x,330,44,194,246,{corner:8});sp(x,427,110,2,2.2);T(x,'MILI',427,166,WH,{size:2,align:.5});T(x,'ALL-ROUND',427,186,BL,{align:.5});spec(x,346,204,2,162);hbtn(x,346,260,162,24,'BOARD',1);}],
+['Size ladder',
+ 'Four columns, Small, Mid, Big, Max, ships stacked by role inside each. A line joins every ship to the level that unlocks it.',
+ 'Explains progression: what comes next, what it costs, what you will fly at level 20.',
+ 'Needs room; the ladder scrolls sideways on phones. Reads like a tech tree, which players know.',
+ x=>{space(x,23);PANEL(x,20,12,520,292);[['SMALL',[0,1,2]],['MID',[3,4]],['BIG',[5,6]],['MAX',[7,8,9,10]]].forEach(([n,ids],c)=>{const X=36+c*128;T(x,n,X+54,34,BL,{align:.5});ids.forEach((i,r)=>{const Y=48+r*60,s=SHIPS[i],own=OWN.includes(i);HUD.card(x,X,Y,108,54,{corner:5,edge:own?GR:lock(i)?'#2a3142':'#5d6b82',fill:lock(i)?'#0a0e1a':'#111828'});sp(x,X+26,Y+27,i,Math.min(1.2,22/s[11]),{dim:lock(i),fire:0});T(x,s[1].replace('MID ','').replace('BIG ','').replace('MAX ','').slice(0,9),X+102,Y+10,lock(i)?'#5d6880':WH,{align:1});T(x,'LV '+s[3],X+102,Y+24,lock(i)?'#ff8d84':GR,{align:1});T(x,own?'OWNED':price(s[4]),X+102,Y+38,own?GR:YL,{align:1});});});
+  line(x,104,100,164,108,'#3c465a',1,2);T(x,'YOU: LV 7',36,290,OR);rect(x,118,288,0,0,'#000');}],
+['Parking bays',
+ 'The player\'s hangar floor from above: each owned ship parked in a numbered bay, the active one with an orange ring. Free bays are for sale.',
+ 'Ships are things in a place, which the 3D station can show; boarding is tapping the ship.',
+ 'Needs a hangar scene; bays limit how many ships one can own (a rule to decide).',
+ x=>{rect(x,0,0,W,H,'#0c111d');deck(x,24,16,512,283);rect(x,24,16,512,283,'#00000066');for(let i=0;i<3;i++){const X=44+i*168;rect(x,X,40,152,200,'#1c2332');pl(x,[[X,40],[X+152,40],[X+152,240],[X,240]],YL,1,6);T(x,'BAY '+(i+1),X+76,52,'#8fa3c2',{align:.5});}
+  sp(x,120,150,0,1.6);sp(x,288,150,2,2);sp(x,456,150,4,1.3);circ(x,288,150,66,OR,2,5);T(x,'NANO',120,212,WH,{align:.5});T(x,'MILI  ACTIVE',288,212,OR,{align:.5});T(x,'MID TRANSPORTER',456,212,WH,{align:.5});T(x,'AT EARTH STATION',120,224,BL,{align:.5});
+  HUD.frame(x,196,262,168,28,{edge:YL,dark:'#8a5a14'});T(x,'SHOWROOM  8 SHIPS',280,272,'#ffe09a',{align:.5});T(x,'GARAGE  3 OF 4 BAYS',40,28,'#ffe09a');}],
+['Vessel requisition form',
+ 'A Mining Office form per ship: a blueprint drawing, a stat block, a price and a SIGN button. Buying a ship is paperwork.',
+ 'Makes the dry humour part of buying; one ship per page, so nothing competes.',
+ 'Needs a ship drawing per class (the same ones the Fit screen needs). Slow if the player only wants to see stats.',
+ x=>{space(x,24);PANEL(x,20,12,520,292);T(x,'MINING OFFICE   VESSEL REQUISITION',40,30,CYL);rect(x,40,40,480,1,ED);const i=4,s=SHIPS[i];
+  rect(x,40,52,230,200,'#06161c');for(let g=40;g<270;g+=16)rect(x,g,52,1,200,'#0b2a33');for(let g=52;g<252;g+=16)rect(x,40,g,230,1,'#0b2a33');sp(x,155,150,i,3.6,{col:HOLO[2],fire:0});pl(x,hexp(155,150,0,0),CY);[[250,90],[60,210]].forEach(([a,b])=>circ(x,a,b,2,CY));T(x,'ELEVATION 1:40',50,238,CY);
+  T(x,s[1],290,56,WH,{size:2});T(x,s[2]+'  LEVEL '+s[3],290,76,BL);spec(x,290,100,i,230);T(x,'ENGINES 2   GUNS 4   FLOORS 2',290,164,BL);
+  T(x,'PRICE',290,196,BL);T(x,money(s[4])+' C',290,210,YL,{size:2});hbtn(x,290,238,110,26,'SIGN AND PAY',1);T(x,'SEE FORM 27-F',410,246,'#8a94a6');}],
+['Compare two ships',
+ 'Active ship on the left, the one you look at on the right, with a butterfly of bars between: green where the new one is better, red where worse.',
+ 'The real question of buying a ship is "is it better for me"; this answers it without a table.',
+ 'Needs two ships on screen at once; the numbers work alone on phones.',
+ x=>{space(x,25);PANEL(x,20,12,520,292);sp(x,110,120,2,2.4);sp(x,450,120,4,2);T(x,'MILI',110,176,WH,{size:2,align:.5});T(x,'YOURS',110,194,BL,{align:.5});T(x,'MID TRANSPORTER',450,176,WH,{align:.5});T(x,'LV 10  500 000 C',450,194,YL,{align:.5});
+  [['HULL',300,700],['CARGO',500,5000],['SPEED',100,85],['GRID',9,18]].forEach(([n,a,b],j)=>{const Y=48+j*28,m=Math.max(a,b),better=n==='SPEED'?b>a:b>a;T(x,n,280,Y,BL,{align:.5});rect(x,215,Y+12,62,5,'#0a0e1a');rect(x,277-62*a/m,Y+12,62*a/m,5,'#8793a8');rect(x,283,Y+12,62,5,'#0a0e1a');rect(x,283,Y+12,62*b/m,5,better?GR:RD);T(x,a,206,Y+11,WH,{align:1});T(x,b,348,Y+11,better?GR:RD);});
+  hbtn(x,170,236,100,28,'KEEP MILI');hbtn(x,290,236,120,28,'BUY 500 000',1);}],
+['Catalogue table',
+ 'One row per ship in the style of the Contract Exchange: thumbnail, class, role, level, price, three stats. Chips filter by role.',
+ 'Fast to scan and sort; the same table language as Missions contracts.',
+ 'The ship is a thumbnail again. Best on desktop, rows stay readable on phones at size 2.',
+ x=>{space(x,26);PANEL(x,20,12,520,292);T(x,'GARAGE',40,32,'#ffe09a',{size:2});let cx=300;['ALL','SPEED','TRANSPORT','FIGHTER'].forEach((s,i)=>{cx+=chip(x,cx,26,s,i?BL:OR);});T(x,'SHIP',72,56,BL);T(x,'ROLE',150,56,BL);T(x,'LV',250,56,BL);T(x,'PRICE',340,56,BL,{align:1});T(x,'HULL',390,56,BL,{align:1});T(x,'CARGO',450,56,BL,{align:1});T(x,'SPD',510,56,BL,{align:1});rect(x,36,66,488,1,ED);
+  SHIPS.forEach((s,i)=>{const Y=70+i*20,own=OWN.includes(i);if(i===ACT)rect(x,36,Y-2,488,19,'#3a210e');else if(i%2)rect(x,36,Y-2,488,19,'#0d1524');const c=lock(i)?'#5d6880':WH;sp(x,52,Y+7,i,.5,{dim:lock(i),fire:0});T(x,s[1].slice(0,10),72,Y+4,c);T(x,s[2].slice(0,9),150,Y+4,lock(i)?'#5d6880':BL);T(x,s[3],250,Y+4,lock(i)?RD:GR);T(x,own?'OWNED':price(s[4]),340,Y+4,own?GR:lock(i)?'#5d6880':YL,{align:1});T(x,s[5],390,Y+4,c,{align:1});T(x,s[6],450,Y+4,c,{align:1});T(x,s[7],510,Y+4,c,{align:1});});}],
+['Speed against cargo',
+ 'A scatter chart: every ship is a dot by speed (across) and cargo (up), dot size is the hull. Your ships glow green; pick one to read it.',
+ 'Shows roles at once (fast vs heavy) and the trade-off the Fit screen is all about.',
+ 'A chart is abstract for a game screen; works as a tab "Compare all" beside the carousel.',
+ x=>{space(x,27);PANEL(x,20,12,520,292);T(x,'ALL SHIPS',40,32,'#ffe09a');rect(x,70,50,1,230,ED);rect(x,70,280,440,1,ED);T(x,'CARGO',40,44,BL);T(x,'SPEED  >',470,288,BL);for(let i=1;i<5;i++){rect(x,70,280-i*46,440,1,'#161d2d');rect(x,70+i*88,50,1,230,'#161d2d');}
+  SHIPS.forEach((s,i)=>{const X=70+(s[7]-60)/130*420,Y=272-Math.log(s[6]/150)/Math.log(300)*170,r=2+Math.sqrt(s[5])/11,own=OWN.includes(i);disc(x,X,Y,r+1,K);disc(x,X,Y,r,own?GR:lock(i)?'#3c465a':BL);if(i===4)circ(x,X,Y,r+4,OR,1,2);T(x,s[1].replace('MID ','M ').replace('BIG ','B ').replace('MAX ','X ').replace('TRANSPORTER','TRANS').replace('FIGHTER','FIGHT'),X+r+4,Y-2,lock(i)?'#5d6880':'#c9d2e2');});
+  HUD.card(x,380,52,140,54,{corner:6,edge:OR,dark:'#b5641a',fill:'#2a1a10'});T(x,'MID TRANSPORTER',390,64,'#ffe09a');T(x,'CARGO 5 000  SPD 85',390,78,WH);T(x,'LV 10  OWNED',390,92,GR);}],
+['Projector pad',
+ 'The ship turns on a projector pad with callouts floating around it. Owned ships wait in a strip below; the shop is a second tab.',
+ 'Matches the comms/hologram look and gives the 3D model the stage; callouts replace a stat table.',
+ 'Callouts need space around the ship; fine at landscape, tight on a phone.',
+ x=>{rect(x,0,0,W,H,'#0b0f19');for(let i=0;i<W;i+=40)rect(x,i,0,1,H,'#101725');for(let j=0;j<H;j+=40)rect(x,0,j,W,1,'#101725');PANEL(x,20,12,520,292,{fill:'#06121aca',edge:CY,dark:HOLO[2]});
+  HUD.hex(x,190,196,180,24,'#2c3446');HUD.hex(x,200,200,160,12,CY);for(let j=0;j<7;j++)poly(x,[[280-34-j*4,190-j*18],[280+34+j*4,190-j*18],[280+38+j*4,190-j*18-9],[280-38-j*4,190-j*18-9]],j%2?'#4fc3d610':'#4fc3d60a');sp(x,280,128,2,2.6);
+  [['HULL 300',60,70,200,110],['CARGO 500',60,130,200,128],['SPEED 100',370,70,360,100],['GRID 3 X 3',370,130,350,128]].forEach(([t,X,Y,tx,ty])=>{line(x,X+(X<200?96:0),Y+8,tx,ty,CY,1,2);HUD.card(x,X,Y-4,100,24,{corner:4,edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,t,X+8,Y+4,CYL);});
+  T(x,'MILI',280,40,WH,{size:2,align:.5});OWN.forEach((id,k)=>{const X=204+k*56;HUD.frame(x,X,238,52,44,id===ACT?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:{});sp(x,X+26,260,id,.9,{fire:0});});hbtn(x,60,248,90,24,'MY SHIPS',1);hbtn(x,60,278,90,20,'SHOP');}],
+]});
+const ORES=[['IRON','#f04a10',210,1],['COBALT','#0a22e8',96,1],['COPPER','#07cfb3',40,2],['SALVAGE','#aab4c4',12,3]];
+const MODS=[['SHIELD','M1',200],['PULSE LASER','M1',300],['THRUSTER','M1',300],['CARGO','M1',150],['REPAIR BOT','M1',300]];
+const chunk=(x,cx,cy,c,r=4)=>{poly(x,hexp(cx,cy,r,.5),K);poly(x,hexp(cx,cy,r-1,.5),sh(c,.7));poly(x,[[cx-r+2,cy],[cx,cy-r+1],[cx+r-2,cy]],sh(c,1.15));};
+const cargoGrid=(x,X,Y,cols,rows,items,mark=0)=>{let n=0;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const it=items[n++],cx=X+i*19+(j%2)*9.5,cy=Y+j*16.5;poly(x,hexp(cx,cy,10,-1.5708),it?'#1a2336':'#0e1424');if(it)chunk(x,cx,cy,it,6);if(n-1<mark)pl(x,hexp(cx,cy,10,-1.5708),OR,1);}};
+TOPICS.push({id:'trade',name:'Trade',q:'At a station the player sells ore and salvage, buys modules and fuel cells. The question on the screen: "what do I get for this?" Ideas range from one big button to a whole market board.',ideas:[
+['Two shelves',
+ 'Left: your cargo, one row per ore with amount and price and a SELL button. Right: the shop, modules with prices. Coins on top.',
+ 'The classic and the clearest; each side answers one question. Nothing to learn.',
+ 'Plain. On phones the two columns need size 2 and a switch between them.',
+ x=>{space(x,31);PANEL(x,20,12,520,292);T(x,'EARTH STATION  TRADE',40,32,'#ffe09a');plate(x,430,24,'chit','12 480');T(x,'YOUR CARGO  380/600',40,58,BL);T(x,'SHOP',300,58,BL);rect(x,36,68,230,1,ED);rect(x,296,68,230,1,ED);
+  ORES.forEach(([n,c,q,v],i)=>{const Y=78+i*38;chunk(x,52,Y+8,c,6);T(x,n,68,Y+4,WH);T(x,'X'+q,176,Y+4,BL,{align:1});T(x,q*v/2+' C',216,Y+4,YL,{align:1});hbtn(x,222,Y-4,44,24,'SELL',i===0);});HUD.bar(x,40,236,220,16,'cargo',380,600,{label:'CARGO'});hbtn(x,40,262,226,28,'SELL ALL  330 C',1);
+  MODS.forEach(([n,m,p],i)=>{const Y=78+i*34;HUD.card(x,296,Y-4,230,28,{corner:5,fill:'#111828'});T(x,n,308,Y+6,WH);T(x,m,396,Y+6,BL);T(x,p+' C',466,Y+6,p>12480?RD:YL,{align:1});hbtn(x,476,Y-1,44,22,'BUY');});T(x,'FUEL CELL  50 C',308,262,'#8cd2ff');hbtn(x,476,257,44,22,'BUY');}],
+['Counter offer',
+ 'One question: the clerk offers a price for everything on board, shown big, with SELL ALL and "let me pick". Shop is a second step.',
+ 'Most visits are "sell everything"; this makes it one tap and keeps the hologram voice.',
+ 'Hides per-ore prices behind a second screen. Risk: players want to hold some ore for contracts.',
+ x=>{space(x,32);PANEL(x,30,18,500,279);face(x,50,38,64);T(x,'DESK 4, FREE',126,46,CYL);T(x,'RELAY DELAY 0 S',126,60,CY);msg(x,126,82,380,'I can take all of it. I will say it is worth more than it is. You will say thank you.',WH);
+  T(x,'FOR 210 IRON, 96 COBALT, 40 COPPER, 12 SALVAGE',50,140,BL);T(x,'330 C',50,156,YL,{size:4});ORES.forEach(([n,c],i)=>chunk(x,330+i*28,172,c,8));hbtn(x,50,226,190,34,'SELL ALL',1);hbtn(x,252,226,150,34,'LET ME PICK');hbtn(x,414,226,90,34,'SHOP');}],
+['Cargo hold, hex by hex',
+ 'The cargo bay as a honeycomb of cells, each cell one chunk of ore in its colour. Tap cells to mark them, press SELL for the marked ones.',
+ 'Cargo is a place with a size; you see how full it is and what it is made of without numbers.',
+ 'Hundreds of units need one cell per stack of 10. Selecting many cells is slow without "select this ore".',
+ x=>{space(x,33);PANEL(x,20,12,520,292);T(x,'CARGO HOLD  380/600',40,32,'#ffe09a');const items=[];ORES.forEach(([n,c,q])=>{for(let i=0;i<Math.ceil(q/4);i++)items.push(c);});while(items.length<184)items.push(null);cargoGrid(x,50,56,23,8,items,18);
+  T(x,'MARKED: 18 CELLS = 72 IRON',40,206,OR);HUD.card(x,300,222,224,64,{corner:6,edge:OR,dark:'#b5641a',fill:'#2a1a10'});T(x,'72 IRON',316,236,WH);T(x,'36 C',508,236,YL,{align:1});hbtn(x,316,252,192,24,'SELL MARKED',1);
+  ORES.forEach(([n,c,q],i)=>{chunk(x,48+i*62,246,c,5);T(x,n,56+i*62,242,BL);T(x,q,56+i*62,256,WH);});}],
+['Departure board',
+ 'Prices as a split-flap board: each ore with this station\'s price, an arrow for up or down and the best place to sell it.',
+ 'Gives the player a reason to carry things across systems; prices have a place, like in the game world.',
+ 'Needs a price model the game does not have yet (only fixed value x sell share). Good later.',
+ x=>{space(x,34);PANEL(x,20,12,520,292,{fill:'#0a0d14'});T(x,'EARTH STATION   SELLING',40,32,'#ffe09a');['ORE','HOLD','PRICE','','BEST PLACE'].forEach((s,i)=>T(x,s,[44,170,260,300,350][i],56,BL));rect(x,36,66,488,1,ED);
+  [['IRON',210,'0.5 C','+',GR,'THE SHALLOWS +12 %'],['COBALT',96,'0.5 C','-',RD,'SOL'],['COPPER',40,'1.0 C','+',GR,'GREYFIELD +30 %'],['SALVAGE',12,'1.5 C','=',BL,'ANY'],['TITANIUM',0,'1.0 C','+',GR,'THE NARROWS']].forEach(([n,h,p,a,c,b],i)=>{const Y=76+i*38;for(let k=0;k<8;k++)rect(x,40+k*8,Y-2,7,16,'#141a28');T(x,n,44,Y+3,WH);T(x,h,200,Y+3,h?WH:'#5d6880',{align:1});T(x,p,296,Y+3,YL,{align:1});T(x,a==='+'?'^':a==='-'?'v':'=',312,Y+3,c);T(x,b,350,Y+3,c===GR?GR:BL);rect(x,36,Y+18,488,1,'#161d2c');});
+  hbtn(x,40,266,140,24,'SELL ALL  330 C',1);T(x,'THE BOARD CHANGES EVERY 10 MIN',200,274,'#8a94a6');}],
+['Receipt',
+ 'A Mining Office receipt: line per ore, quantity, price, total, a PAY OUT stamp. Buying modules prints an invoice the same way.',
+ 'Shows exactly where the coins come from; fits Earth\'s paperwork humour and the Contract Exchange table.',
+ 'Pale paper again (see Lab tickets). Nice for sell, slower for browsing a shop.',
+ x=>{space(x,35);PANEL(x,20,12,520,292);rect(x,150,24,260,270,'#c9d2e2');for(let i=150;i<410;i+=10)rect(x,i,294,5,5,'#c9d2e2');T(x,'MINING OFFICE',280,40,'#1b2230',{size:2,align:.5});T(x,'RECEIPT 0001 204',280,60,'#4a5468',{align:.5});rect(x,164,72,232,1,'#8a94a6');
+  ORES.forEach(([n,c,q,v],i)=>{const Y=84+i*22;T(x,n,168,Y,'#1b2230');T(x,'X'+q,262,Y,'#4a5468');T(x,q*v/2+' C',392,Y,'#1b2230',{align:1});});rect(x,164,176,232,1,'#8a94a6');T(x,'TOTAL',168,190,'#1b2230');T(x,'330 C',392,190,'#1b2230',{align:1,size:2});T(x,'THANK YOU FOR YOUR QUOTA',280,226,'#4a5468',{align:.5});
+  HUD.card(x,176,244,100,26,{corner:4,edge:'#cf5a1a',dark:'#8a3a10',fill:'#f0d8c0'});T(x,'PAID',226,253,'#8a3a10',{align:.5});hbtn(x,44,240,92,30,'CHANGE',0);hbtn(x,424,240,92,30,'SHOP',1);}],
+['Shop shelves',
+ 'The shop is shelves in a hex grid: each module as a small object with its price tag below, cells and parts as stacks. Sell is a separate hex tab.',
+ 'You see what you can afford; the module shapes are the same ones used in the grid in Fit.',
+ 'Needs a picture per module (the Fit module icons exist). Several lines of text per module are lost.',
+ x=>{space(x,36);PANEL(x,20,12,520,292);T(x,'SHOP',40,32,'#ffe09a',{size:2});hbtn(x,40,48,70,22,'SELL');hbtn(x,116,48,70,22,'BUY',1);hbtn(x,192,48,70,22,'CELLS');plate(x,430,24,'chit','12 480');
+  MODS.concat([['HEAVY LASER','M2',1200],['GENERATOR','M1',250]]).forEach(([n,m,p],i)=>{const X=40+(i%4)*122,Y=88+((i/4)|0)*100;rect(x,X,Y+70,106,3,'#5b6680');HUD.frame(x,X+8,Y,90,62,{});const g=[[0,0],[1,0],[1,1]];g.forEach(([a,b])=>{rect(x,X+34+a*14,Y+14+b*14,13,13,K);rect(x,X+35+a*14,Y+15+b*14,11,11,['#5a6680','#d23c46','#2b86d8','#cf8d2a','#9157d8','#3fd6a8','#ffc23d'][i%7]);});T(x,n,X+53,Y+80,WH,{align:.5});T(x,p+' C',X+53,Y+92,p>12480?RD:YL,{align:.5});});}],
+['Sell, buy, cells tabs',
+ 'Three big hex tabs: SELL, BUY, CELLS. Sell opens first with one number: what everything is worth; a slider per ore sets how much to keep.',
+ 'One thing per screen; the slider answers "keep some for the contract". Phone friendly.',
+ 'Sliders on a touch screen need big handles. Every action is one tab away.',
+ x=>{space(x,37);PANEL(x,20,12,520,292);T(x,'TRADE',40,32,'#ffe09a',{size:2});['SELL','BUY','CELLS'].forEach((s,i)=>hbtn(x,40+i*92,50,86,26,s,!i));plate(x,430,24,'chit','12 480');
+  ORES.forEach(([n,c,q],i)=>{const Y=96+i*40;chunk(x,52,Y+6,c,6);T(x,n,68,Y,WH);T(x,'KEEP',160,Y,BL);rect(x,200,Y+2,200,5,'#0a0e1a');const k=[.2,.6,0,0][i];rect(x,200,Y+2,200*k,5,c);HUD.frame(x,200+200*k-6,Y-4,14,16,{edge:'#c9d2e2'});T(x,R(q*k)+' OF '+q,420,Y,WH);});
+  HUD.card(x,40,256,480,34,{corner:6,edge:OR,dark:'#b5641a',fill:'#2a1a10'});T(x,'YOU SELL 254 UNITS',56,268,WH);T(x,'217 C',300,268,YL,{size:2});hbtn(x,420,260,92,26,'SELL',1);}],
+['Price trends',
+ 'Each ore row shows a small line of its recent price at this station; a flag marks "better than usual". Hold or sell.',
+ 'Brings back reasons to wait, and teaches the player that prices move; ties to the Tesk market idea.',
+ 'Needs the price model. If prices never move, the lines are lies. Do not build before the economy does.',
+ x=>{space(x,38);PANEL(x,20,12,520,292);T(x,'EARTH STATION  PRICES',40,32,'#ffe09a');ORES.forEach(([n,c,q,v],i)=>{const Y=56+i*56;HUD.card(x,36,Y,488,48,{corner:6,fill:'#111828'});chunk(x,56,Y+24,c,7);T(x,n,76,Y+12,WH);T(x,'HOLD '+q,76,Y+28,BL);const g=RNG(i+3);let px=200,py=Y+24;for(let k=0;k<22;k++){const ny=Y+24+(g()-.5)*22-(k>16?k-16:0)*(i===0?1.2:-.4);line(x,px,py,px+6,ny,c,1);px+=6;py=ny;}
+    T(x,'0.5 C',420,Y+10,YL,{align:1});T(x,i===0?'^ ABOVE USUAL':i===1?'v BELOW':'= USUAL',420,Y+28,i===0?GR:i===1?RD:BL,{align:1});hbtn(x,436,Y+10,76,28,i===0?'SELL':'HOLD',i===0);});}],
+['Dock and go',
+ 'No trade screen for the common case: when you dock, a strip slides up from the bottom: SELL ALL 330 C, SHOP, FUEL, LEAVE.',
+ 'The player came to sell; two taps and back to flying. The big screen is only for the shop.',
+ 'Players lose sight of what they sold; add a line "IRON 210, COBALT 96..." on the strip. Very low cost.',
+ x=>{rect(x,0,0,W,H,'#05070d');deck(x,0,0,W,H);rect(x,0,0,W,H,'#00000077');HUD.hex(x,160,40,240,150,'#2c3446');pl(x,hexp(280,115,80,0),YL,1);sp(x,280,115,2,1.8);hud2(x,{menu:0});plate(x,24,73,'chit','12 480');
+  HUD.card(x,60,220,440,78,{corner:10,edge:ED,dark:DK,fill:'#081018f4'});T(x,'EARTH STATION',76,234,BL);T(x,'SELL 210 IRON, 96 COBALT',76,250,WH);T(x,'40 COPPER, 12 SALVAGE',76,262,BL);T(x,'330 C',76,276,YL,{size:2});hbtn(x,300,238,92,28,'SELL ALL',1);hbtn(x,398,238,92,28,'SHOP');hbtn(x,300,270,92,22,'FUEL');hbtn(x,398,270,92,22,'LEAVE');}],
+]});
+const MW=[['DRAIN',0,0,'frontier','hole'],['FENCE',1,0,'frontier'],['NARROWS',2,0,'frontier'],['SOL',2,1,'frontier'],['SHALLOWS',1,2,'haven'],['SIEVE',-1,0,'badlands'],['GREYFIELD',-2,0,'frontier'],['BREAKERS',-2,-1,'badlands'],['LAST LIGHT',-1,-2,'badlands']];
+const DN={SHALLOWS:'SHALLOW',GREYFIELD:'GREYFLD',BREAKERS:'BREAKRS','LAST LIGHT':'L.LIGHT'},dn=n=>DN[n]||n;
+const hp=(q,r,s,cx,cy)=>[cx+s*1.732*(q+r/2),cy+s*1.5*r];
+const PK=-1.5708;
+function gmap(x,s,cx,cy,o={}){MW.forEach(([n,q,r,z,k])=>{const[px,py]=hp(q,r,s,cx,cy),zc=Z[z],cur=n==='SOL',sel=o.sel===n,dim=o.dim&&o.dim(n);
+  poly(x,hexp(px,py,s-1,PK),dim?'#080c14':sel?'#2a1a10':'#0b1220');pl(x,hexp(px,py,s-1,PK),dim?sh(zc,.35):sel?OR:zc,sel?2:1);if(k==='hole'){disc(x,px,py+s*.55,5,K);circ(x,px,py+s*.55,7,'#b07cff',1);}
+  if(!o.nonames)T(x,dn(n),px,py-4,dim?'#4a5468':sel?'#ffd9a8':WH,{align:.5});if(cur){rect(x,px-3,py+8,6,6,'#5fe0ff');rect(x,px-1,py+10,2,2,K);}if(o.pip&&!dim)o.pip(x,px,py,n);});}
+const zlegend=(x,X,Y)=>Object.entries(Z).forEach(([k,c],i)=>{rect(x,X+i*80,Y,8,8,c);T(x,k.toUpperCase(),X+12+i*80,Y+4,BL);});
+const sysCard=(x,X,Y,w,h,name,zone,rows,btn)=>{PANEL(x,X,Y,w,h,{corner:8});T(x,name,X+14,Y+18,WH,{size:2});chip(x,X+14,Y+34,zone.toUpperCase(),Z[zone.toLowerCase()]);rows.forEach(([a,b,c],i)=>{T(x,a,X+14,Y+66+i*16,BL);T(x,b,X+w-14,Y+66+i*16,c||WH,{align:1});});if(btn)hbtn(x,X+14,Y+h-40,w-28,26,btn,1);};
+const oreDots=(x,X,Y,list)=>list.forEach((c,i)=>chunk(x,X+i*14,Y,c,5));
+TOPICS.push({id:'map',name:'Map',q:'Tapping the minimap opens the map: a system view and a galaxy hex map (31 systems in 4 galaxies). It must answer where am I, where can I go, what is there (zones, ores), and what does it cost (fuel cells, time).',ideas:[
+['Galaxy map and system card',
+ 'The Milky Way as a honeycomb of 9 hexagons with zone-coloured borders. Tap one: a card on the right with zone, ores, richness, distance in jumps and a TRAVEL button.',
+ 'The simplest honest map; every system is a hexagon like the game\'s own shapes.',
+ 'Low cost. Does not show the way between systems, only the neighbours.',
+ x=>{space(x,41);gmap(x,32,190,166,{sel:'NARROWS'});T(x,'MILKY WAY',24,26,'#ffe09a',{size:2});zlegend(x,24,299);sysCard(x,366,24,174,262,'NARROWS','frontier',[['FROM SOL','1 JUMP'],['CELLS','1 OF 6',GR],['ORES',''],['RICHNESS','X1.5'],['PILOTS','3 TO 5'],['STATION','NONE']],'TRAVEL');oreDots(x,500,126,['#0a22e8','#07cfb3']);}],
+['System arena with six doors',
+ 'A system is a hexagon arena. Each of its six edges is a door named for the neighbour behind it. Ore fields are dotted patches, the station is in the middle, you are a ship.',
+ 'The system map is the flight area itself, and a jump is "fly to the edge" as the rules say; no jump menu needed.',
+ 'The doors lie on the real map positions, so a player learns the galaxy while flying. Needs 6 labels that stay readable at the edges.',
+ x=>{space(x,42);const cx=280,cy=160,s=140;poly(x,hexp(cx,cy,s,PK),'#0a1018');pl(x,hexp(cx,cy,s,PK),Z.frontier,2);const dirs=[['NARROWS',-1.0472],['GAP',0],['SHALLOWS',1.0472],['SIEVE',2.0944],['EDGE',3.1416],['FENCE',-2.0944]];
+  dirs.forEach(([n,a],i)=>{const px=cx+Math.cos(a)*(s-12)*.87,py=cy+Math.sin(a)*(s-12)*.87;const ok=n!=='GAP'&&n!=='EDGE';HUD.frame(x,R(px-34),R(py-9),68,18,{edge:ok?CY:'#3c465a',dark:ok?HOLO[2]:'#2a3142',fill:HOLO[0]});T(x,ok?n:'NO WAY',px,py-3.5,ok?CYL:'#5d6880',{align:.5});});
+  [[230,120,'#f04a10'],[350,210,'#0a22e8'],[340,110,'#f04a10']].forEach(([a,b,c],k)=>{const g=RNG(k+7);for(let i=0;i<9;i++)rect(x,a+g()*30-15,b+g()*24-12,3,3,sh(c,.8));circ(x,a,b,24,'#2c3446',1,3);});
+  HUD.hex(x,262,150,36,24,'#5d6676');T(x,'EARTH STATION',280,184,BL,{align:.5});ship(x,310,150,{a:.6,sx:6,sy:10});T(x,'SOL',24,26,Z.frontier,{size:2});T(x,'FRONTIER',24,46,BL);T(x,'ORES  IRON  COBALT',24,62,BL);oreDots(x,24,86,['#f04a10','#0a22e8']);T(x,'FLY TO A DOOR TO JUMP',24,290,OR);}],
+['Four galaxies',
+ 'Zoomed out: four galaxy clusters side by side joined by black-hole links; the one you are in is lit, the others show how far they are.',
+ 'Gives the whole game a shape in one picture: Milky Way, Ember Reach, Shroud, the Halo, and the lock on each link.',
+ 'Mostly a sticker for the player; most play is one system or one galaxy. Good as the top zoom level only.',
+ x=>{space(x,43);const G=[['MILKY WAY',90,160,9,Z.frontier,1],['EMBER REACH',240,110,8,Z.badlands,0],['SHROUD',390,170,7,Z.void,0],['THE HALO',470,232,6,Z.void,0]];[[0,1],[1,2],[2,3]].forEach(([a,b],i)=>{const A=G[a],B=G[b];line(x,A[1]+36,A[2],B[1]-36,B[2],i?'#3c465a':'#b07cff',2,5);});
+  G.forEach(([n,cx,cy,k,c,on],i)=>{const g=RNG(i+3);for(let j=0;j<k;j++){const a=j/k*6.28+g(),r=on?10+j*3.5:8+j*2.5,px=cx+Math.cos(a)*r*1.6,py=cy+Math.sin(a)*r*1.2;poly(x,hexp(px,py,6,PK),on?'#0b1220':'#080c14');pl(x,hexp(px,py,6,PK),on?c:sh(c,.4),1);}poly(x,hexp(cx,cy,4,PK),K);T(x,n,cx,cy+44,on?'#ffd9a8':'#6d7a94',{align:.5});T(x,on?'YOU ARE HERE':['3 JUMPS','LOCKED','LOCKED'][i-1],cx,cy+56,on?'#5fe0ff':'#5d6880',{align:.5});});
+  T(x,'KNOWN SPACE',24,26,'#ffe09a',{size:2});T(x,'BLACK HOLE ROUTES  1 OPEN  2 CLOSED',24,290,BL);}],
+['Route planner',
+ 'Pick a destination far away and the path lights up hexagon by hexagon; each hop shows its fuel cell cost and the zone danger. One button runs the whole trip.',
+ 'The real question for far systems is "can I get there"; this shows cells, time and risk before committing.',
+ 'Needs a pathfinder and a rule for stops. Risky: players may expect auto-fly through danger.',
+ x=>{space(x,44);gmap(x,32,190,166,{sel:'SIEVE'});const P=['SOL','NARROWS','DRAIN','FENCE'];const pos=n=>{const m=MW.find(a=>a[0]===n);return hp(m[1],m[2],32,190,166);};const route=['SOL','NARROWS','FENCE','DRAIN','SIEVE'];route.forEach((n,i)=>{if(i){const a=pos(route[i-1]),b=pos(n);line(x,a[0],a[1],b[0],b[1],OR,3);}});route.forEach((n,i)=>{const p=pos(n);disc(x,p[0],p[1]+10,7,K);T(x,i||'S',p[0],p[1]+8,i?OR:'#5fe0ff',{align:.5});});
+  T(x,'ROUTE',24,26,'#ffe09a',{size:2});PANEL(x,366,24,174,262,{corner:8});T(x,'SOL > THE SIEVE',380,42,WH);route.slice(1).forEach((n,i)=>{const Y=62+i*34;T(x,(i+1)+' '+dn(n),380,Y,WH);T(x,'1 CELL',526,Y,GR,{align:1});T(x,['FRONTIER','FRONTIER','FRONTIER','BADLANDS'][i],380,Y+12,Z[['frontier','frontier','frontier','badlands'][i]]);T(x,'10 S',526,Y+12,BL,{align:1});});T(x,'TOTAL 4 CELLS 40 S',380,206,YL);T(x,'YOU HAVE 3 CELLS',380,222,RD);hbtn(x,380,246,146,28,'BUY 1 CELL, GO',1);}],
+['Ore finder',
+ 'Chips for every ore on the top. Pick Cobalt and the systems without it fade; the others show richness pips and the best one is marked.',
+ 'Miners ask "where is the ore", not "where is the system"; the map answers it at once.',
+ 'Needs ore lists known for every system (the data has two ores each). Fog of unexplored systems is a design choice.',
+ x=>{space(x,45);let cx=24;[['IRON','#f04a10'],['COBALT','#0a22e8'],['COPPER','#07cfb3'],['QUARTZ','#ff6dca'],['TITANIUM','#e6eaee']].forEach(([n,c],i)=>{const w=HUD.width(n,1)+30;HUD.card(x,cx,14,w,24,{corner:4,edge:i===1?OR:'#5d6b82',dark:i===1?'#b5641a':DK,fill:i===1?'#3a210ef0':'#111828'});chunk(x,cx+12,26,c,5);T(x,n,cx+22,22,i===1?'#ffd9a8':WH);cx+=w+6;});
+  const has={NARROWS:2,SOL:1.5,DRAIN:0,FENCE:0,SHALLOWS:1,SIEVE:0,GREYFIELD:0,BREAKERS:1.5,'LAST LIGHT':1};const keep=n=>!has[n];gmap(x,32,280,178,{dim:keep,pip:(x,px,py,n)=>{for(let i=0;i<Math.round(has[n]*2);i++)rect(x,px-9+i*6,py+12,4,4,'#0a22e8');}});
+  const p=hp(2,0,32,280,178);pl(x,hexp(p[0],p[1],36,PK),YL,1,3);T(x,'BEST: THE NARROWS',376,286,YL);T(x,'COBALT IN 4 OF 9 SYSTEMS',24,290,BL);}],
+['Zoom stack',
+ 'One map, three zoom levels: galaxy, system, your minimap. Pinch to change level; the same hexagon grows from the minimap to the arena to the galaxy.',
+ 'No separate "map" and "minimap" modes; the minimap is the nearest zoom of the same thing.',
+ 'Needs one map renderer that works at three scales. The nicest in the long run, the most work now.',
+ x=>{space(x,46);[['GALAXY',34,86],['SYSTEM',190,180],['NEAR',420,52]].forEach(()=>{});
+  PANEL(x,20,40,170,150,{corner:8});gmap(x,13,105,115,{nonames:1});T(x,'GALAXY',34,54,'#ffe09a');
+  PANEL(x,205,24,200,182,{corner:8});poly(x,hexp(305,128,64,PK),'#0a1018');pl(x,hexp(305,128,64,PK),Z.frontier,2);HUD.hex(x,293,120,24,14,'#5d6676');ship(x,330,140,{a:.6,sx:4,sy:7});T(x,'SYSTEM',221,38,'#ffe09a');
+  mini(x,{});T(x,'NEAR',RX+52,22,'#ffe09a',{align:.5});line(x,190,115,205,115,OR,2);line(x,405,115,RX-2,60,OR,2);T(x,'PINCH OUT',24,230,BL);T(x,'<  ZOOM  >',170,256,OR);T(x,'THE SAME HEXAGON AT THREE SIZES',24,290,BL);}],
+['Holo table',
+ 'The galaxy as a table-top hologram: hexagons rise as prisms, taller where the enemies are stronger, coloured by zone. Orbit with a drag.',
+ 'A strong image in the comms-hologram style; height tells danger without a legend.',
+ 'Tilting costs readability of names. A lot of draw work for a map used a few times per hour.',
+ x=>{rect(x,0,0,W,H,'#080c14');HUD.hex(x,120,276,320,20,'#2c3446');HUD.hex(x,140,280,280,8,CY);const base=[300,160];MW.slice().sort((a,b)=>a[2]-b[2]).forEach(([n,q,r,z])=>{const[px0,py0]=hp(q,r,36,280,176),py=py0*.62+60,hgt={haven:6,frontier:12,badlands:26,void:40}[z]+(n==='DRAIN'?10:0),c=Z[z];const top=hexp(px0,py-hgt,35,PK).map(([a,b])=>[a,(b-(py-hgt))*.5+py-hgt]);const bot=top.map(([a,b])=>[a,b+hgt]);
+    for(let i=0;i<6;i++){const j=(i+1)%6;if(top[i][0]===top[j][0]||(top[i][1]+top[j][1])/2<py-hgt)continue;poly(x,[top[i],top[j],bot[j],bot[i]],sh(c,i%2?.28:.4));}
+    poly(x,top,sh(c,.55));pl(x,top,c,1);T(x,dn(n),px0,py-hgt-3,WH,{align:.5});if(n==='SOL'){rect(x,px0-3,py-hgt-18,6,6,'#5fe0ff');}});
+  T(x,'MILKY WAY',24,26,CYL,{size:2});T(x,'HEIGHT = ENEMY STRENGTH',24,48,CY);}],
+['Survey sheet',
+ 'A Mining Office survey chart: grid with coordinates, thin hexagon outlines, a stamp, a compass, and hand-written warnings by earlier pilots.',
+ 'Makes the map a document from the world and a place for lore and tips ("Wakeful ambush").',
+ 'Paper look again; hard to read at a glance. Best as a skin for the same data, not a different map.',
+ x=>{rect(x,0,0,W,H,'#0a0e16');rect(x,24,14,512,288,'#c9d2e2');for(let i=24;i<536;i+=16)rect(x,i,14,1,288,'#b3bdd0');for(let j=14;j<302;j+=16)rect(x,24,j,512,1,'#b3bdd0');MW.forEach(([n,q,r,z])=>{const[px,py]=hp(q,r,30,250,178);pl(x,hexp(px,py,29,PK),'#31405c',1);T(x,dn(n),px,py-3.5,'#1b2230',{align:.5});});
+  T(x,'SECTOR 1   MILKY WAY',40,30,'#1b2230',{size:2});T(x,'SURVEYED BY THE MINING OFFICE',40,52,'#4a5468');const hn=(a,b,t)=>T(x,t,a,b,'#8a3a10');hn(380,110,'WAKEFUL AMBUSH?');hn(380,124,'DO NOT STOP');hn(60,250,'GOOD COBALT');line(x,400,138,340,174,'#8a3a10',1);
+  HUD.card(x,410,56,110,34,{corner:4,edge:'#cf5a1a',dark:'#8a3a10',fill:'#f0d8c0'});T(x,'CHECKED',465,69,'#8a3a10',{align:.5});T(x,'N',66,86,'#1b2230',{align:.5});line(x,66,96,66,120,'#1b2230',2);T(x,'ERRORS: A SUGGESTION',40,284,'#4a5468');}],
+['Minimap unfolds',
+ 'The minimap hexagon itself grows in place into the big map (the game keeps running dimmed behind), with tabs SYSTEM and GALAXY on its rim.',
+ 'No jump in the player\'s mind: same shape, bigger. Fast, and nothing new to learn.',
+ 'Covers the screen, and the ship can be killed while looking. A pause rule is needed.',
+ x=>{scene(x,47);rect(x,0,0,W,H,'#000000aa');const cx=280,cy=170,s=146;poly(x,hexp(cx,cy,s,0),'#07131ef0');pl(x,hexp(cx,cy,s,0),Z.frontier,3);poly(x,hexp(cx,cy,s-6,0),'#07131ef0');
+  [[.5,-.3,'#ff4438'],[-.4,.5,'#aab4c4'],[.2,.6,YL],[-.1,-.5,'#aab4c4']].forEach(([a,b,c])=>rect(x,cx+a*s*.8-2,cy+b*s*.6-2,5,5,c));ship(x,cx,cy,{a:.5,sx:6,sy:10});rect(x,cx+36,cy-52,0,0,K);HUD.hex(x,cx+50,cy+30,34,22,'#5d6676');
+  hbtn(x,cx-102,cy-s+8,96,22,'SYSTEM',1);hbtn(x,cx+6,cy-s+8,96,22,'GALAXY');T(x,'SOL',cx,cy+96,Z.frontier,{size:2,align:.5});hbtn(x,470,276,70,24,'CLOSE');pl(x,hexp(RX+52,54,46,0),Z.frontier,1,3);}],
+]});
+const CUR=[
+['Chit','CH','chit','#e9eef7','"Valid until revoked. We will let you know when it is revoked."','The Mining Office pay slip, now money. The icon is paper, so it is the one symbol that is not gold.','Fits the Office and its forms best. Risk: reads as "ticket" in a game that sells tickets later.'],
+['Ingot','IG','ingot',YL,'"Heavy enough to be real. Please stack responsibly."','Earth went back to metal when the credit systems failed. A bar is the icon.','Plain and tough; sounds like a real thing. Not funny, and bars suggest weight rules for cargo.'],
+['Tonne-credit','TC','tonne',YL,'"Paid by the tonne, rounded to the Office\'s nearest tonne."','Pay by the weight of ore, so the unit is the thing the player carries.','Clear for a mining game, long name (code TC short). The weight icon needs a "T" to be read.'],
+['Rivet','RV','rivet','#ffb45f','"Pilot slang. It holds everything together. The Office has asked them to stop."','What pilots call money, because without it the ship comes apart.','Warm and grounded; invites jokes in item names. A real word, so shop text may read oddly ("12 rivets").'],
+['Hex','HX','hex',YL,'"Struck in hexagons. The press had one die and a deadline."','The hexagon is the game\'s shape: plates, map, cells. The coin is a hexagon too.','Strongest tie to the GUI; the HUD coin is already a hexagon. Plain name, no story.'],
+['Tally','TL','tally',YL,'"Counted in fives by a clerk who has never been wrong in writing."','Five-bar gate marks: the oldest way to count a debt.','Instant icon, cheap to draw. Sounds like owing rather than owning.'],
+['Crate','CR','crate','#cf8d2a','"One crate, one answer. The contents are not our concern."','Money as a standard crate of cargo; the Missions and trade screens already use cargo.','Good with cargo language; confusing next to the cargo bar, which is also orange.'],
+['Slag','SG','slag','#aab4c4','"What is left after a deal. Also what you are called without it."','Miner slang: the useless rock, now the only currency. Dark humour, low-key.','Memorable. A bad word for a reward ("you earned 400 slag"): players may feel punished.'],
+['Dividend','DV','pie',YL,'"Your share of the share. The share is also a share."','The Office pays out a portion of its profit; a pie slice shows it.','Funny in Earth\'s voice; abstract icon. Long to say in menus.'],
+['Shift','SH','shift','#8cd2ff','"Wages in hours. Everything is priced in time you have not yet worked."','Pay is a count of work shifts; a clock is the icon, blue like shields not yellow.','Original and thematic. Clocks suggest the lab timers; conflicts with "time" everywhere.'],
+['Drift','DR','comet',YL,'"The only coin that has been to Ember Reach. It will not say what it saw."','The game\'s own name as the unit; a comet shows a thing that travels between systems.','Personal and growing with the story. Alone it explains nothing; it has to be learned.'],
+['Lode','LD','diamond','#cfa6ff','"A vein is a promise. A lode is the Office\'s receipt for the promise."','A crystal for a currency: the ore tiers have crystals, the top ones are rare.','Pretty and rare-feeling. Looks like a premium currency, which this one must not be.'],
+];
+const curr=(i)=>x=>{const[name,code,sym,c]=CUR[i],n=name.toUpperCase();space(x,60+i);BARS.forEach(([id,l,v,m],k)=>{const cc=(k+.5)*16;hbar(x,8+73-tip(cc,64)-5,8+k*16,150,16,id,v,m,l,{});});lvl(x);
+  const w=HUD.width('12 480 '+code,1)+34;HUD.frame(x,24,73,w,16,{fill:'#0e1424'});pic(x,sym,30,75,1,c);T(x,'12 480 '+code,24+w-8,77.5,sh(c,1.2),{align:1});
+  HUD.frame(x,24,116,96,84,{edge:c,dark:sh(c,.5),fill:'#0e1424'});pic(x,sym,24+48-30,116+42-30,5,c);T(x,n,72,214,WH,{align:.5,size:1});T(x,'CODE '+code,72,228,BL,{align:.5});
+  PANEL(x,246,28,294,130,{corner:8});T(x,'SELL AT EARTH STATION',260,44,BL);[['40 IRON','48'],['60 IRON','72'],['180 IRON','216']].forEach(([a,b],k)=>{const Y=66+k*22;T(x,a,260,Y,WH);T(x,b,474,Y,YL,{align:1});pic(x,sym,482,Y-4,1,c);T(x,code,498,Y,BL);rect(x,260,Y+12,266,1,'#161d2c');});T(x,'FUEL CELL',260,134,'#8cd2ff');T(x,'50',474,134,YL,{align:1});pic(x,sym,482,130,1,c);T(x,code,498,134,BL);
+  PANEL(x,246,172,294,126,{corner:8});face(x,260,186,44);T(x,'EARTH STATION CONTROL',312,192,CYL);T(x,'ON THE NEW CURRENCY',312,206,CY);msg(x,260,244,266,CUR[i][4].replace(/"/g,''),WH);};
+TOPICS.push({id:'currency',name:'Currency',q:'"Coins" is a placeholder. Twelve names for the money, each with its pixel symbol (12 x 12 art, shown at 5 x), its code, a line in the voice of the world, and how it sits on the HUD plate and in a price list. Prices shown are the Contract Exchange numbers.',ideas:CUR.map((c,i)=>[c[0]+' ('+c[1]+')',c[5],c[4].replace(/"/g,''),c[6],curr(i)])});
+const OSH=[160,215],ORK=[390,120],ORD=30,IRON='#f04a10',OA=Math.atan2(ORK[0]-OSH[0],-(ORK[1]-OSH[1]));
+const oreBase=(x,seed=70,o={})=>{space(x,seed);rock(x,96,70,12,null,3);rock(x,300,272,16,'#07cfb3',6);rock(x,505,250,19,null,8);rock(x,300,50,9,'#0a22e8',5);if(!o.norock)rock(x,ORK[0],ORK[1],ORD,IRON,4);ship(x,OSH[0],OSH[1],{a:OA,sx:11,sy:18,...(o.ship||{})});};
+const hex6=(x,cx,cy,r,c,rot,gap=0)=>{const p=hexp(cx,cy,r,rot);p.forEach((a,i)=>{const b=p[(i+1)%6],t0=gap,t1=1-gap;line(x,a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0,a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1,c,2);});};
+const tag=(x,X,Y,l1,l2,c=IRON)=>{const w=Math.max(HUD.width(l1,1),HUD.width(l2||'',1))+30;HUD.card(x,X,Y,w,l2?32:18,{corner:5});rect(x,X+8,Y+(l2?9:6),6,6,c);T(x,l1,X+20,Y+(l2?8:5.5),WH);if(l2)T(x,l2,X+20,Y+21,BL);return w;};
+TOPICS.push({id:'ore-feedback',name:'Ore feedback',q:'The player taps an ore rock to mine it. What does the world show: that the tap landed, that the ship goes there, that the laser works, what is left? Ships today get a dotted focus ring with a name and bars; rocks should feel related but different.',ideas:[
+{ref:1,title:'Today on ships: dotted ring, name, bars',what:'Focus on another ship: a ring of 2 px dots, the name, shield and HP bars above.',why:'The language the player already knows for "this is the target".',cost:'Nothing to build.',f:x=>{space(x,71);ship(x,330,170,{a:3.4,sx:9,sy:14,col:'#6a3a3a'});ship(x,170,210,{a:.9,sx:8,sy:13});HUD.focus(x,330,170,34,'attack');HUD.target(x,330,170-24,{name:'WAKEFUL MILI',shield:30,maxShield:60,hp:140,maxHp:300},false);line(x,176,205,310,172,'#ff4438',1,2);}},
+['Corner brackets',
+ 'Four L-shaped brackets snap around the rock, an ore tag below it says IRON and how much a pull gives.',
+ 'Like a camera lock; clearly not a ring, so a rock never looks like an enemy. Quick to read at any size.',
+ 'Cheap. Brackets must scale with rock size, and big rocks get brackets bigger than the screen on phones.',
+ x=>{oreBase(x);const[a,b]=ORK,r=ORD+12,L=10;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>{rect(x,a+u*r-(u>0?L-2:0),b+v*r-(v>0?1:0),L,2,WH);rect(x,a+u*r-(u>0?1:0),b+v*r-(v>0?L-2:0),2,L,WH);});tag(x,a-40,b+r+8,'IRON','X40 A PULL');}],
+['Dashed path and distance',
+ 'A dashed line runs from the ship to the rock with chevrons along it, a distance plate in the middle and an X where the ship will stop.',
+ 'The first question after the tap is "is it going there?" The line says yes and shows the way.',
+ 'The line appears under every tap, also on empty space (the same as move-to). Clean up after arrival.',
+ x=>{oreBase(x);const sx=OSH[0]+Math.sin(OA)*24,sy=OSH[1]-Math.cos(OA)*24,ex=ORK[0]-Math.sin(OA)*70,ey=ORK[1]+Math.cos(OA)*70;line(x,sx,sy,ex,ey,'#c9d2e2',2,5);const mx=(sx+ex)/2,my=(sy+ey)/2;for(let i=1;i<4;i++){const u=i/4,cx=sx+(ex-sx)*u,cy=sy+(ey-sy)*u;pl(x,[[cx-5,cy-4],[cx+1,cy],[cx-5,cy+4]].map(([p,q])=>[p,q]),'#c9d2e2',1);}
+  [[0,0]].forEach(()=>{});line(x,ex-6,ey-6,ex+6,ey+6,OR,2);line(x,ex-6,ey+6,ex+6,ey-6,OR,2);HUD.frame(x,R(mx-22),R(my-24),44,16,{});T(x,'84 M',mx,my-19.5,WH,{align:.5});circ(x,ex,ey,12,OR,1,2);}],
+['Mining beam with sparks',
+ 'Once in range a beam of travelling dots joins the laser to the rock, sparks fly at the hit point, a thin bar under the rock shows what is left.',
+ 'Shows that the ship is working and what it works on; the colour of the sparks is the ore.',
+ 'Needs a short particle effect. Beam on every mining ship is a lot of lines in a crowded field.',
+ x=>{oreBase(x);const sx=OSH[0]+Math.sin(OA)*24,sy=OSH[1]-Math.cos(OA)*24,ex=ORK[0]-Math.sin(OA)*ORD*.85,ey=ORK[1]+Math.cos(OA)*ORD*.85;line(x,sx,sy,ex,ey,'#ff9f3a55',4);line(x,sx,sy,ex,ey,'#ffd07a',2);for(let i=0;i<14;i++){const u=i/14,k=(i*7)%3;rect(x,sx+(ex-sx)*u-1+k,sy+(ey-sy)*u-1,3,3,i%2?'#fff':OR);}
+  const g=RNG(9);for(let i=0;i<16;i++){const a=g()*6.28,d=4+g()*16;rect(x,ex+Math.cos(a)*d,ey+Math.sin(a)*d,2,2,i%3?IRON:'#ffe09a');}HUD.bar(x,ORK[0]-30,ORK[1]+ORD+10,60,10,'cargo',142,200,{value:''});T(x,'IRON 142',ORK[0],ORK[1]+ORD+26,WH,{align:.5,rim:1});}],
+['Colour outline',
+ 'The rock gets a two-pixel outline in its ore colour and its name above; the others stay grey. Orange iron, blue cobalt, teal copper.',
+ 'The most "of the world": the ore itself marks the rock and the colour is the ore\'s own, which players learn.',
+ 'Zero extra shapes. Reads poorly for the white ores (titanium, voidglass) against grey rocks.',
+ x=>{oreBase(x,72,{norock:1});const p=[],g=RNG(4);for(let i=0;i<8;i++){const a=i/8*6.283+g()*.4,d=ORD*(.72+g()*.28);p.push([ORK[0]+Math.cos(a)*d,ORK[1]+Math.sin(a)*d]);}
+  for(const[dx,dy]of[[-2,0],[2,0],[0,-2],[0,2],[-2,-2],[2,2],[-2,2],[2,-2]])poly(x,p.map(q=>[q[0]+dx,q[1]+dy]),IRON);rock(x,ORK[0],ORK[1],ORD,IRON,4);T(x,'IRON',ORK[0],ORK[1]-ORD-16,'#ff9f7a',{align:.5,rim:1});}],
+['Hex lock',
+ 'A hexagon of six short strokes turns slowly round the rock with small pointers on its corners, a tag on top. It is the same hexagon as the HUD plates.',
+ 'Uses the game\'s own shape instead of a ring; reads as "locked" and does not look like the enemy ring.',
+ 'A turning hexagon may look like a Fit grid. Strokes need a thicker line at small zoom.',
+ x=>{oreBase(x);hex6(x,ORK[0],ORK[1],ORD+14,OR,.2,.18);hexp(ORK[0],ORK[1],ORD+14,.2).forEach(([a,b])=>poly(x,[[a,b],[a+(ORK[0]-a)*.14-3,b+(ORK[1]-b)*.14],[a+(ORK[0]-a)*.14+3,b+(ORK[1]-b)*.14]],OR));tag(x,ORK[0]-44,ORK[1]-ORD-62,'IRON','RICH X1.5');}],
+['Cracks and chips',
+ 'The rock itself shows the work: glowing cracks in the ore colour widen as it empties, chips break off and drift to the ship on dotted trails.',
+ 'Feedback in the thing, not on top: a nearly empty rock looks nearly empty.',
+ 'Needs rock art with crack states or a shader. Without a number the player cannot plan a full load.',
+ x=>{oreBase(x);const g=RNG(12);const[a,b]=ORK;for(let k=0;k<6;k++){let px=a,py=b,an=k/6*6.28+.3;for(let s=0;s<5;s++){const nx=px+Math.cos(an)*6,ny=py+Math.sin(an)*6;line(x,px,py,nx,ny,k%2?'#ffd07a':IRON,2);px=nx;py=ny;an+=g()*1.2-.6;}}
+  for(let i=0;i<6;i++){const u=.25+i*.1,cx=a+(OSH[0]-a)*u*.7+(i%2)*6,cy=b+(OSH[1]-b)*u*.7-(i%3)*5;chunk(x,cx,cy,IRON,4);line(x,cx,cy,cx+(a-cx)*.12,cy+(b-cy)*.12,'#c9d2e2',1,2);}}],
+['Scan sweep, then a card',
+ 'A thin cone sweeps from the ship over the rock; when it passes, a small hologram card appears beside it: ore, hardness, richness, estimate.',
+ 'Teaches what is in the rock before the player spends a minute on it; ties to the comms look.',
+ 'More to read; feels slow if every rock needs a sweep. Do it only the first time or for strange ores.',
+ x=>{oreBase(x);const sx=OSH[0]+Math.sin(OA)*24,sy=OSH[1]-Math.cos(OA)*24;[-.2,.2].forEach(d=>line(x,sx,sy,sx+Math.sin(OA+d)*250,sy-Math.cos(OA+d)*250,CY,1,3));poly(x,[[sx,sy],[sx+Math.sin(OA-.2)*250,sy-Math.cos(OA-.2)*250],[sx+Math.sin(OA+.2)*250,sy-Math.cos(OA+.2)*250]],'#4fc3d610');
+  line(x,ORK[0]+30,ORK[1]-20,440,70,CY,1);HUD.card(x,400,36,142,66,{corner:6,edge:CY,dark:HOLO[2],fill:HOLO[0]+'f0'});T(x,'IRON',410,48,CYL);T(x,'HARD 2 OF 5',410,62,BL);T(x,'RICH X1.5',410,74,BL);T(x,'ABOUT 120 UNITS',410,88,YL);scan(x,402,38,138,62,'#00000030');}],
+['Cargo stream and ship bar',
+ 'No marker on the rock: pieces fly from it to the ship in a curve, and a small cargo bar floats above the ship and fills up.',
+ 'The player\'s eye stays on the ship and the load; the stream is the beam. Matches how the bar already works.',
+ 'Without a rock marker, a tap on a busy field gives no sign it landed. Pair it with a bracket or outline.',
+ x=>{oreBase(x);for(let i=0;i<10;i++){const u=i/10,mx=(ORK[0]+OSH[0])/2,my=Math.min(ORK[1],OSH[1])-50;const bx=(1-u)*(1-u)*ORK[0]+2*(1-u)*u*mx+u*u*OSH[0],by=(1-u)*(1-u)*ORK[1]+2*(1-u)*u*my+u*u*OSH[1];chunk(x,bx,by,IRON,i%3?3:4);}
+  HUD.bar(x,OSH[0]-42,OSH[1]-50,84,14,'cargo',381,600,{size:1,value:'381/600'});}],
+['Tap ripple, then lock',
+ 'The tap sends a pixel ripple outward from the touch point; the rock under it then takes brackets. Two rings fade behind.',
+ 'Immediate proof that the tap landed, even when the ship is far; common on touch screens.',
+ 'A ripple is a ring again, like the focus ring. Keep it a one-time pulse, not a state.',
+ x=>{oreBase(x);const tp=[ORK[0]+6,ORK[1]+10];[[10,'#c9d2e2',2],[20,'#7a8294',1],[30,'#3c465a',1]].forEach(([r,c,t])=>circ(x,tp[0],tp[1],r,c,t,2));rect(x,tp[0]-1,tp[1]-1,3,3,WH);const r2=ORD+10;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>{rect(x,ORK[0]+u*r2-(u>0?7:0),ORK[1]+v*r2,8,1,OR);rect(x,ORK[0]+u*r2,ORK[1]+v*r2-(v>0?7:0),1,8,OR);});
+  line(x,OSH[0]+Math.sin(OA)*24,OSH[1]-Math.cos(OA)*24,ORK[0]-Math.sin(OA)*60,ORK[1]+Math.cos(OA)*60,'#c9d2e2',1,3);}],
+['Laser range ring',
+ 'A dotted circle around your ship marks the laser reach. Rocks inside light a small pip; the tapped one outside shows an arrow and "too far".',
+ 'Teaches the range by showing it; the player picks closer rocks without being told.',
+ 'A big ring is the same dotted language as the enemy ring and may be confused. Show it only while a rock is chosen.',
+ x=>{oreBase(x);circ(x,OSH[0],OSH[1],130,'#4fc3d6',1,2);rect(x,296,272-26,6,6,CY);const p=[ORK[0]-Math.sin(OA)*58,ORK[1]+Math.cos(OA)*58];line(x,OSH[0]+Math.sin(OA)*130,OSH[1]-Math.cos(OA)*130,p[0],p[1],RD,1,3);tag(x,ORK[0]-50,ORK[1]-ORD-44,'TOO FAR','30 M MORE',RD);T(x,'LASER REACH 130 M',OSH[0]-40,OSH[1]+138,CY);}],
+['Holo tag with leader line',
+ 'A comms-style tag hangs off the rock on an elbow line: ore name in its colour, units left and a thin bar. Moves with the rock, scanlines on top.',
+ 'The Missions look applied to the field; carries the numbers without covering the rock.',
+ 'Text on a moving target must stay readable; at size 1 it is small on phones. Fine for one tag at a time.',
+ x=>{oreBase(x);const a=ORK[0]-ORD*.7,b=ORK[1]-ORD*.7;line(x,a,b,a-24,b-26,CY,1);line(x,a-24,b-26,a-60,b-26,CY,1);HUD.card(x,a-160,b-44,100,36,{corner:4,edge:CY,dark:HOLO[2],fill:HOLO[0]+'f0'});scan(x,a-158,b-42,96,32,'#00000030');rect(x,a-152,b-37,6,6,IRON);T(x,'IRON',a-140,b-35,CYL);T(x,'142 LEFT',a-152,b-22,BL);rect(x,a-152,b-13,84,3,'#0a2a33');rect(x,a-152,b-13,60,3,IRON);}],
+]});
+const sw=(x,X,Y,on)=>{HUD.card(x,X,Y,34,16,{corner:4,edge:on?OR:'#5d6b82',dark:on?'#b5641a':DK,fill:on?'#3a210e':'#0a0e1a'});rect(x,on?X+20:X+4,Y+4,10,8,on?'#ffd9a8':'#8a94a6');};
+const seg=(x,X,Y,opts,sel,w=64)=>opts.forEach((o,i)=>{HUD.card(x,X+i*(w+2),Y,w,22,{corner:4,edge:i===sel?'#ffc07a':'#5d6b82',dark:i===sel?'#b5641a':DK,fill:i===sel?'#3a210ef0':'#111828'});T(x,o,X+i*(w+2)+w/2,Y+7.5,i===sel?'#ffd9a8':'#c9d2e2',{align:.5});});
+const slid=(x,X,Y,w,p)=>{rect(x,X,Y+6,w,4,'#0a0e1a');rect(x,X,Y+6,w*p,4,OR);HUD.frame(x,R(X+w*p-8),Y,16,16,{edge:'#c9d2e2'});};
+const rail4=(x,on,X=36,Y=64)=>[['Achievements','AWARDS'],['Account','ACCOUNT'],['monitor','GRAPHICS'],['bug','DEBUG']].forEach(([id,l],i)=>{HUD.frame(x,X,Y+i*54,64,46,i===on?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:{});ic(x,id,X+32,Y+i*54+23,i===on?'#ffd9a8':WH);});
+const gfx=(x,X,Y)=>{T(x,'ANTIALIASING',X,Y,BL);seg(x,X,Y+14,['OFF','FXAA','4X'],1,70);T(x,'QUALITY',X,Y+56,BL);seg(x,X,Y+70,['LOW','MEDIUM','HIGH'],2,70);T(x,'UI SCALE',X,Y+112,BL);slid(x,X,Y+126,200,.5);T(x,'2X',X+212,Y+130,WH);};
+const fitIcon=(id,name)=>x=>{space(x,80);const ids=['gear',id,'Lab','Missions'];menu(x,ids,{},id);mini(x,{});
+  BARS.forEach(([b,l,v,m],k)=>{const c=(k+.5)*16;hbar(x,8+73-tip(c,64)-5,8+k*16,150,16,b,v,m,l,{});});lvl(x);plate(x,24,73,'chit','12 480');
+  HUD.frame(x,60,150,110,96,{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'});ic(x,id,115,198,'#ffd9a8',6);T(x,name,115,262,WH,{align:.5});T(x,'FIT YOUR SHIP',115,276,BL,{align:.5});
+  T(x,'IN THE ROW',230,176,BL);T(x,'AT 1 X',230,200,BL);ic(x,id,262,222,WH,1);T(x,'AT 2 X',300,200,BL);ic(x,id,336,230,WH,2);T(x,'ON A PLATE',230,254,BL);HUD.frame(x,226,262,54,34,{});ic(x,id,253,279,WH,1);};
+TOPICS.push({id:'settings',name:'Settings',q:'The gear button opens Settings: Achievements, Account, Graphics (antialiasing, quality, UI scale) and Debug. The gear then leaves the Fit button, which needs a new icon.',ideas:[
+['Icon rail and a page',
+ 'A rail of four hexagon icons on the left (Awards, Account, Graphics, Debug), the open page on the right. Graphics shown: antialiasing, quality, UI scale.',
+ 'The usual shape with the game\'s own buttons; fast to scan and the same pattern on every platform.',
+ 'Low cost. The page is a list of controls; nothing about it looks like a ship.',
+ x=>{space(x,81);PANEL(x,20,12,520,292);T(x,'SETTINGS',40,32,'#ffe09a',{size:2});hbtn(x,470,24,56,20,'CLOSE');rail4(x,2);T(x,'GRAPHICS',130,70,WH,{size:2});gfx(x,130,100);PANEL(x,380,70,140,180,{corner:6});T(x,'PREVIEW AT 2X',392,84,BL);BARS.slice(0,3).forEach(([id,l,v,m],k)=>hbar(x,392,100+k*22,116,20,id,v,m,'',{},''));plate(x,392,170,'chit','12 480');T(x,'SAMPLE TEXT',392,200,WH,{size:2});}],
+['Four big tiles',
+ 'Settings is a home of four large hexagon tiles with a one-line state each: AWARDS 12/40, ACCOUNT GUEST, GRAPHICS HIGH, DEBUG OFF. Tap one to open its page.',
+ 'Shows the state at a glance and keeps rare things (Debug) as big as common ones; a good phone layout.',
+ 'Every change is two taps away. Four tiles look empty on a desktop.',
+ x=>{space(x,82);PANEL(x,20,12,520,292);T(x,'SETTINGS',40,32,'#ffe09a',{size:2});[['Achievements','AWARDS','12 OF 40'],['Account','ACCOUNT','GUEST'],['monitor','GRAPHICS','HIGH, 2X'],['bug','DEBUG','OFF']].forEach(([id,n,s],i)=>{const X=44+i*122,Y=90;HUD.frame(x,X,Y,114,130,i===2?{edge:'#ffc07a',dark:'#b5641a',fill:'#3a210ef0'}:{});ic(x,id,X+57,Y+48,i===2?'#ffd9a8':WH,3);T(x,n,X+57,Y+92,WH,{align:.5});T(x,s,X+57,Y+106,i===2?'#ffd9a8':BL,{align:.5});});T(x,'BUILD 0.1.47',44,276,'#5d6880');}],
+['Switchboard list',
+ 'One long page, four section headers, every setting a row with a switch or segments on the right. Scrolls. Nothing hidden behind taps.',
+ 'The least to learn; search-free because there are only 10 settings.',
+ 'Grows ugly if settings multiply. On phones the page is a long scroll.',
+ x=>{space(x,83);PANEL(x,20,12,520,292);T(x,'SETTINGS',40,32,'#ffe09a',{size:2});const row=(Y,a,f)=>{T(x,a,52,Y+6,WH);f(Y);rect(x,44,Y+22,472,1,'#161d2c');};T(x,'GRAPHICS',44,58,'#8fa3c2');row(70,'ANTIALIASING',Y=>seg(x,330,Y,['OFF','FXAA','4X'],1,60));row(98,'QUALITY',Y=>seg(x,330,Y,['LOW','MED','HIGH'],2,60));row(126,'UI SCALE',Y=>{slid(x,330,Y+2,170,.5);});
+  T(x,'ACCOUNT',44,166,'#8fa3c2');row(178,'PLAYING AS GUEST',Y=>hbtn(x,400,Y,110,20,'SIGN IN'));T(x,'AWARDS',44,216,'#8fa3c2');row(228,'12 OF 40 EARNED',Y=>hbtn(x,400,Y,110,20,'SEE ALL'));T(x,'DEBUG',44,264,'#8fa3c2');row(272,'SHOW FPS AND LOG',Y=>sw(x,478,Y,0));}],
+['Mixing desk',
+ 'Graphics as a small mixing desk: three vertical faders (quality, UI scale, sharpness) with step marks, and switches with a lamp for antialiasing and FPS.',
+ 'Ship consoles have faders and lamps; the scale is the one control that is natural as a slider.',
+ 'Faders are fiddly with a finger and a cursor; switches are fine. More art than a list.',
+ x=>{space(x,84);PANEL(x,20,12,520,292);T(x,'GRAPHICS',40,32,'#ffe09a',{size:2});[['QUALITY',.8,['LOW','MED','HIGH']],['UI SCALE',.5,['1X','2X','3X']],['RESOLUTION',1,['50%','75%','100%']]].forEach(([n,p,t],i)=>{const X=70+i*110;rect(x,X+20,70,6,150,'#0a0e1a');for(let k=0;k<3;k++){rect(x,X+8,70+k*72,30,2,'#5d6b82');T(x,t[2-k],X+50,70+k*72-3,BL);}HUD.card(x,X+8,R(70+150*(1-p)-9),30,18,{corner:4,edge:'#c9d2e2',dark:'#6d7a94',fill:'#2c3446'});T(x,n,X+23,236,WH,{align:.5});});
+  [['ANTIALIASING',1],['SHOW FPS',0],['VIBRATION',1]].forEach(([n,on],i)=>{const Y=84+i*60;T(x,n,390,Y,WH);sw(x,390,Y+14,on);disc(x,444,Y+22,4,on?GR:'#2a3142');});}],
+['Employee file',
+ 'Settings as a personnel file of the Mining Office: your photo, ID number, a row of commendations (the achievements), "equipment preferences" for graphics, an "internal use only" stamp for Debug.',
+ 'The humour of the world on a screen everyone sees once; Account and Awards become one page of a record.',
+ 'Pale paper once more; the joke ages fast. Do it only if the same paper look is chosen elsewhere.',
+ x=>{space(x,85);PANEL(x,20,12,520,292,{fill:'#0a1019f8'});rect(x,36,26,490,268,'#c9d2e2');T(x,'MINING OFFICE   PERSONNEL FILE',50,36,'#1b2230');rect(x,50,50,464,1,'#8a94a6');face(x,52,62,64);T(x,'PILOT 0412  (GUEST)',130,66,'#1b2230',{size:2});T(x,'EMPLOYED: SINCE TODAY',130,90,'#4a5468');T(x,'COMMENDATIONS 12 OF 40',130,106,'#4a5468');for(let i=0;i<8;i++)HUD.frame(x,130+i*34,122,30,26,i<5?{edge:YL,dark:'#8a5a14',fill:'#171028'}:{edge:'#8a94a6',dark:'#aab4c8',fill:'#b7c1d3'});
+  T(x,'EQUIPMENT PREFERENCES',50,168,'#1b2230');[['ANTIALIASING','FXAA'],['QUALITY','HIGH'],['UI SCALE','2X']].forEach(([a,b],i)=>{T(x,a,60,186+i*16,'#4a5468');T(x,b,230,186+i*16,'#1b2230');T(x,'< >',300,186+i*16,'#8a3a10');});
+  HUD.card(x,360,180,150,46,{corner:4,edge:'#cf5a1a',dark:'#8a3a10',fill:'#f0d8c0'});T(x,'INTERNAL USE ONLY',435,194,'#8a3a10',{align:.5});T(x,'DEBUG: ASK A CLERK',435,208,'#8a3a10',{align:.5});T(x,'SIGN IN TO KEEP THIS FILE',60,252,'#4a5468');hbtn(x,380,244,130,24,'SIGN IN',1);}],
+['Top tabs, Missions style',
+ 'Settings as the Missions screen: hex tabs AWARDS, ACCOUNT, GRAPHICS, DEBUG along the top, a table of rows below with labels left and controls right.',
+ 'The same frame as the screen the user just liked; one pattern for all screens.',
+ 'Lowest cost if the tab frame exists. Debug as a tab is visible to everyone.',
+ x=>{space(x,86);PANEL(x,20,12,520,292);T(x,'SETTINGS',40,32,'#ffe09a',{size:2});hbtn(x,470,24,56,20,'CLOSE');['AWARDS','ACCOUNT','GRAPHICS','DEBUG'].forEach((s,i)=>hbtn(x,40+i*100,54,94,26,s,i===2));T(x,'DEVICE',44,100,BL);T(x,'QUALITY',44,128,WH);seg(x,300,120,['LOW','MEDIUM','HIGH'],2,70);rect(x,44,148,472,1,'#161d2c');T(x,'ANTIALIASING',44,164,WH);seg(x,300,156,['OFF','FXAA','4X'],1,70);rect(x,44,184,472,1,'#161d2c');T(x,'UI SCALE',44,200,WH);slid(x,300,194,170,.5);T(x,'2X',484,200,WH);rect(x,44,220,472,1,'#161d2c');T(x,'FRAME RATE  58 FPS',44,236,BL);T(x,'THE SETTINGS APPLY AT ONCE',44,262,'#8a94a6');}],
+['Presets with live preview',
+ 'Three cards LOW / MEDIUM / HIGH each with a tiny sample frame showing what the setting looks like (jagged line vs smooth) and the FPS it should give. Fine tuning behind "MORE".',
+ 'Players do not know what "FXAA" means; they know "make it faster" or "make it prettier".',
+ 'Honest FPS numbers need a test per device. The sample frames are real work, but they teach.',
+ x=>{space(x,87);PANEL(x,20,12,520,292);T(x,'GRAPHICS',40,32,'#ffe09a',{size:2});[['LOW','60 FPS','jag'],['MEDIUM','58 FPS','mid'],['HIGH','45 FPS','smooth']].forEach(([n,f,k],i)=>{const X=44+i*160,on=i===2;HUD.card(x,X,60,148,170,{corner:8,edge:on?'#ffc07a':'#5d6b82',dark:on?'#b5641a':DK,fill:on?'#2a1a10':'#0e1424'});rect(x,X+10,72,128,76,'#05070d');
+    if(k==='jag'){for(let s=0;s<50;s++)rect(x,X+14+s*2,140-s,2,3,WH);}else if(k==='mid'){for(let s=0;s<50;s++){rect(x,X+14+s*2,140-s,2,2,WH);rect(x,X+14+s*2,141-s,2,1,'#6d7a94');}}else{for(let s=0;s<100;s++){rect(x,X+14+s*1.2,140-s*.5,2,2,WH);rect(x,X+14+s*1.2,142-s*.5,2,1,'#8a94a6');rect(x,X+14+s*1.2,138-s*.5,2,1,'#8a94a6');}}
+    T(x,n,X+74,160,on?'#ffd9a8':WH,{size:2,align:.5});T(x,f,X+74,184,on?GR:BL,{align:.5});T(x,['EDGES ROUGH','EDGES SOFT','EDGES SMOOTH'][i],X+74,198,BL,{align:.5});});hbtn(x,44,246,100,24,'MORE',0);T(x,'UI SCALE',380,254,BL);seg(x,380,242,['1X','2X','3X'],1,38);}],
+['Hidden debug',
+ 'Settings has Awards, Account, Graphics. Debug shows up only after tapping the build number seven times; a short toast says "You are now a developer".',
+ 'Players never meet debug tools by accident; testers and the maker get them without a build switch.',
+ 'A hidden path must be told to testers. Needs a rule that debug can never touch the real save.',
+ x=>{space(x,88);PANEL(x,20,12,520,292);T(x,'SETTINGS',40,32,'#ffe09a',{size:2});rail4(x,2);rect(x,36,226,64,0,K);T(x,'GRAPHICS',130,70,WH,{size:2});gfx(x,130,100);HUD.frame(x,36,226,64,46,{edge:'#3c465a',dark:'#2a3142',fill:'#0a0e1a'});T(x,'? ? ?',68,246,'#3c465a',{align:.5});
+  T(x,'BUILD 0.1.47',400,276,BL);for(let i=0;i<7;i++)rect(x,400+i*10,290,7,4,i<5?OR:'#232c40');HUD.card(x,330,62,190,34,{corner:5,edge:CY,dark:HOLO[2],fill:HOLO[0]});T(x,'2 MORE TAPS TO BECOME',340,72,CYL);T(x,'A DEVELOPER',340,84,CYL);}],
+{sub:'Fit button icons',q:'The gear moves to Settings. These seven pictures could mark the Fit button (the screen where the ship is fitted with modules). Each is a 12 x 12 drawing shown at 2 x as on the menu row, at 1 x, 2 x and on a plate.'},
+['Wrench','A plain open-end spanner on the diagonal.','Everyone reads it as "adjust"; very close to what the gear said.','Fine, a little generic. Sits well with the other line icons.',fitIcon('wrench','WRENCH')],
+['Hex nut','A hexagon nut with a hole, pointed left and right.','The same shape as the plates, so it half hides in the menu hexagon.','Echoes the plate, which can blur it. Distinct from the gear.',fitIcon('nut','HEX NUT')],
+['Module grid','Three by three squares, one lifted off the grid.','It is what the Fit screen actually is: put modules into a grid.','Reads as "apps" for some players. The best fit for the idea of the screen.',fitIcon('modgrid','MODULE GRID')],
+['Chip','A circuit chip with pins on the top and bottom.','Modules are small machines; a chip says "upgrade" in any space game.','A bit cold; also reads as "settings" or "processor" if the lab uses a flask.',fitIcon('chip','CHIP')],
+['Toolbox','A box with a handle and a clasp.','Warm and tangible, like a pilot\'s box. Fits Earth and miners.','Wide, so it fills the hexagon more than the others. Suggests "inventory".',fitIcon('toolbox','TOOLBOX')],
+['Sliders','Three bars with knobs at different heights.','Means "tune"; the Fit screen is about balancing a ship.','The common "settings" icon in other games: likely confused with Settings itself.',fitIcon('sliders','SLIDERS')],
+['Set square','A right-angle ruler, a draughtsman\'s triangle.','Fit is planning on a grid; the tool of a plan, not of a repair.','Less known to young players; it needs the grid to be understood.',fitIcon('square','SET SQUARE')],
+]});
+/* ===== page: build, draw, save ===== */
+const $=id=>document.getElementById(id);
+const say=t=>{$('say').textContent=t;};
+const picks={};let db=null;
+const norm=i=>Array.isArray(i)?{title:i[0],what:i[1],why:i[2],cost:i[3],f:i[4]}:i;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+function card(t,it,n){const id=t.id+'-'+n,s=el('article','idea'+(it.ref?' ref':''));s.id=id;
+  const cv=el('canvas');cv.width=W;cv.height=H;cv.setAttribute('role','img');cv.setAttribute('aria-label',it.title+': '+it.what);const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+  try{it.f(g);}catch(e){console.error(id,e);}
+  cv.addEventListener('click',()=>s.classList.toggle('wide'));s.append(cv);
+  const hd=el('div','hd');hd.append(el('i','',it.ref?'REF':'#'+n),el('h3','',it.title));
+  if(!it.ref){const b=el('button','star','★');b.type='button';b.setAttribute('aria-label','Favourite '+id);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>save(id,{fav:!(picks[id]&&picks[id].fav)}));hd.append(b);}
+  s.append(hd);const tx=el('div','txt');for(const[k,v]of[['What',it.what],['Why it fits',it.why],['Cost / risk',it.cost]]){const p=el('p');p.append(el('b','',k),document.createTextNode(v));tx.append(p);}s.append(tx);
+  if(!it.ref){const ta=el('textarea');ta.rows=1;ta.placeholder='Note: what to mix, what to change';ta.setAttribute('aria-label','Note for '+id);let tm;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(id,{note:ta.value}),700);});s.append(ta);}
+  return s;}
+const ALL=[];
+TOPICS.forEach((t,ti)=>{const sec=el('section','topic');sec.id=t.id;sec.append(el('h2','',(ti+1)+'. '+t.name),el('p','muted',t.q));let grid=el('div','grid'),n=0;sec.append(grid);
+  for(const raw of t.ideas){if(raw.sub){sec.append(el('h3','sub',raw.sub));if(raw.q)sec.append(el('p','muted',raw.q));grid=el('div','grid');sec.append(grid);continue;}const it=norm(raw);let id=null;if(!it.ref){n++;id=t.id+'-'+n;ALL.push({t:t.id,id});}grid.append(card(t,it,it.ref?'ref':n));}
+  $('topics').append(sec);const a=el('a');a.href='#'+t.id;a.id='nav-'+t.id;a.append(document.createTextNode((ti+1)+' '+t.name),el('b','','★ 0'));$('nav').append(a);});
+function paint(){const cnt={};for(const{t,id}of ALL){const p=picks[id]||{},s=$(id);s.classList.toggle('fav',!!p.fav);const b=s.querySelector('.star');b.setAttribute('aria-pressed',String(!!p.fav));b.disabled=!db;
+  const ta=s.querySelector('textarea');ta.disabled=!db;if(document.activeElement!==ta)ta.value=p.note||'';if(p.fav)cnt[t]=(cnt[t]||0)+1;}
+  TOPICS.forEach(t=>{const a=$('nav-'+t.id);a.classList.toggle('on',!!cnt[t.id]);a.querySelector('b').textContent='★ '+(cnt[t.id]||0);});}
+async function save(id,patch){if(!db)return;const old=picks[id]||{fav:false,note:''},next={fav:old.fav,note:old.note||'',...patch,at:new Date().toISOString()};picks[id]=next;paint();
+  try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}}
+paint();say('Connecting…');
+(async()=>{db=window.claude?await claude.use('db'):null;
+  if(!db){say('Open this page on claude.ai, signed in, to save your picks. Stars and notes are off here.');paint();return;}
+  const slow=setTimeout(()=>say('Still loading the saved picks…'),10000);
+  db.collection('picks').onSnapshot(s=>{clearTimeout(slow);for(const d of s.docs)picks[d.id]=d.data();say('');paint();},e=>{clearTimeout(slow);say('Could not load picks: '+(e&&e.message||'error'));});paint();})();
+</script>
+</body>
+</html>

@@ -69,6 +69,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
 | `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `global.json`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup (a hook writes missing `.meta` files in cloud sessions), repo settings, the .NET SDK pin, npm commands, licence, readme |
 | `design/board.html` | The page of the board. Its tasks live in its database |
+| `design/proposals.html` | Design proposals page (https://claude.ai/artifact/Ujg9LmDb4VmrWZWp7eKBjH): ideas per screen, the user's ★ picks in its database (`picks`); a topic's ideas are deleted once built |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
 | `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
