@@ -7,20 +7,19 @@ using NUnit.Framework;
 
 namespace GD.Features.Sol.Tests
 {
-    /// <summary>The sun looks of data/sun.json (the round 3 proposals; Editor/SunShot.cs renders each): every look loads, the ids are unique,
-    /// and the light keeps the decided share (decisions 2026-12-13: about 20 % from the sun).</summary>
+    /// <summary>The sun look of data/sun.json (the user's round 3 pick, "white-hot"): it loads, Sol's sun uses it, and the data refuses what is out of range.</summary>
     public class SunLookTests
     {
         [Test]
-        public void EveryLookLoadsWithAUniqueIdAndAboutAFifthOfTheLightFromTheSun()
+        public void TheWhiteHotLookLoadsAndSolsSunUsesIt()
         {
-            var looks = AppSimTests.RepoData().Get(SunLook.Topic());
-            Assert.That(looks.Count, Is.GreaterThan(0));
-            Assert.That(looks.Select(l => l.Id).Distinct().Count(), Is.EqualTo(looks.Count));
-            Assert.That(looks.Select(l => l.SunShare), Is.All.InRange(0.15f, 0.25f));
+            var data = AppSimTests.RepoData();
+            var looks = data.Get(SunLook.Topic());
+            Assert.That(looks.Select(l => l.Id), Is.EqualTo(new[] { "white-hot" }));
+            Assert.That(SolFeature.Home(data).Backdrop.Single(b => b.Id == "sun").Sun, Is.EqualTo("white-hot"));
         }
 
-        [TestCase("\"exposure\": 1.6", "\"exposure\": 9", "exposure")]
+        [TestCase("\"exposure\": 2", "\"exposure\": 9", "exposure")]
         [TestCase("\"core\": \"#fff8e8\"", "\"core\": \"white\"", "core")]
         public void TheSunDataRefusesWhatIsOutOfRange(string from, string to, string saysSo)
         {

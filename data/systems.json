@@ -15,8 +15,8 @@
       { "name": "Earth Station", "body": "Earth", "model": "station_disc", "x": 89, "y": 6, "cells": 105 }
     ],
     "backdrop": [
-      { "id": "sun",   "model": "sun_star",      "layer": "planets", "x": -131, "y": 151, "depth": 160, "size": 16, "tint": "#ffe9b0", "mute": 0.35, "glow": 4 },
-      { "id": "earth", "body": "Earth", "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5, "glow": 0 }
+      { "id": "sun",   "sun": "white-hot", "layer": "planets", "x": -170, "y": 45, "depth": 160, "size": 16 },
+      { "id": "earth", "body": "Earth", "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5 }
     ],
     "pilots": ["midt", "midt", "micro", "mili", "maxf"],
     "pilotX": 40, "pilotY": 5, "pilotArea": 55

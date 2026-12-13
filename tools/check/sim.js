@@ -47,6 +47,23 @@ const CASES = { // line → must it be banned? (reflection is banned in every en
   'foreach (var c in sim.Commands)': 0, 'ref var b = ref bodies.Get(id);': 0, 'static T Need<T>(JObject o, string name)': 0,
 };
 
+/* Two doc summaries in a row with no declaration between them (an edit that put a new member above an old summary): the line numbers of the second ones. */
+function doubled(text) {
+  const found = [];
+  let open = false;   // a summary ended and no declaration came yet
+  text.split('\n').forEach((line, i) => {
+    const t = line.trim();
+    if (t.startsWith('/// <summary>')) { if (open) found.push(i + 1); }
+    if (t.startsWith('///')) { if (t.includes('</summary>')) open = true; return; }
+    if (t === '' || (t.startsWith('[') && t.endsWith(']'))) return;   // blank lines and attributes come between a summary and its declaration
+    open = false;
+  });
+  return found;
+}
+const DOUBLED = [['/// <summary>A.</summary>\n/// <summary>B.</summary>\nint b;', 1], ['/// <summary>A\n/// more.</summary>\n\n/// <summary>B.</summary>\nint b;', 1],
+  ['/// <summary>A.</summary>\nint a;\n/// <summary>B.</summary>\nint b;', 0], ['/// <summary>A.</summary>\n/// <param name="x">X.</param>\n[Test]\nvoid A(int x) { }', 0],
+  ['/// <summary>A.</summary>\n[Preserve] public void A() { }\n/// <summary>B.</summary>\nint b;', 0]];
+
 /* The other features a feature's test file names (comments are not code). */
 const strangers = (feature, text) => [...text.replace(/\/\/.*$/gm, '').matchAll(/\bGD\.Features\.(\w+)\b/g)].map(m => m[1]).filter(f => f !== feature);
 const STRANGERS = [['Garage', 'var f = sim.World.Find<GD.Features.Combat.Sim.Fighter>();', 1], ['Missions', 'using GD.Features.Trade.Sim;', 1], ['Garage', 'using GD.Features.Garage.Sim;', 0],
@@ -57,6 +74,8 @@ module.exports = () => {
     if (!!strangers(feature, line).length !== !!wrong) bad.push(`tools/check/sim.js: in ${feature}'s tests "${line}" should be ${wrong ? 'refused' : 'allowed'}`);
   for (const [def, wrong] of [[{ noEngineReferences: true }, 0], [{ noEngineReferences: true, precompiledReferences: [] }, 0], [{ noEngineReferences: true, precompiledReferences: ['Some.dll'] }, 1], [{}, 1]])
     if (!!asmdefProblem(def) !== !!wrong) bad.push(`tools/check/sim.js: asmdef ${JSON.stringify(def)} should be ${wrong ? 'refused' : 'allowed'}`);
+  for (const [text, wrong] of DOUBLED)
+    if (!!doubled(text).length !== !!wrong) bad.push(`tools/check/sim.js: ${JSON.stringify(text)} should be ${wrong ? 'refused' : 'allowed'} (two summaries in a row)`);
   for (const [line, banned] of Object.entries(CASES))
     if (!!bans(line).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
 
@@ -67,6 +86,7 @@ module.exports = () => {
   for (const f of files(GAME, /\.(cs|asmdef)$/)) {
     const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
     if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);
+    if (f.endsWith('.cs')) for (const n of doubled(read(f))) bad.push(`${short(f)}:${n}: a second /// <summary> with no declaration since the last one: one summary belongs to each member`);
     const tests = where.match(/^Features\/([^/]+)\/Tests~\//);
     if (tests && f.endsWith('.cs')) for (const other of new Set(strangers(tests[1], read(f)))) bad.push(`${short(f)} names the feature ${other}: a feature's tests use Core only (docs/architecture.md → Sim and View)`);
     if (hidden || !ENGINE_FREE.test(where)) continue;

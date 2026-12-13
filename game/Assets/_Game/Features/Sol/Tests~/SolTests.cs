@@ -41,7 +41,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(sol.Bodies.Length, Is.EqualTo(7));
             Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
-            Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Model, Is.EqualTo("sun_star"));
+            Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Sun, Is.EqualTo("white-hot"), "the sun is drawn by its look, not a model");
             Assert.That(sol.Pilots.Length, Is.InRange(3, 8));
             Assert.That(sol.Pilots, Is.All.AnyOf("micro", "mili", "maxf", "midt"), "the Nano is the player's: pilots fly the other human ships; midt is the Mining Operation's crew (data/foes.json)");
         }

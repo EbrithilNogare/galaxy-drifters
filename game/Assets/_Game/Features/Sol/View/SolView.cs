@@ -39,6 +39,14 @@ namespace GD.Features.Sol.View
         {
             foreach (var b in system.Backdrop)
             {
+                var layer0 = SpaceLayer.Find(view.Data, b.Layer);
+                if (b.Sun != null)
+                {
+                    SunLook look = null;
+                    foreach (var l in view.Data.Get(SunLook.Topic())) if (l.Id == b.Sun) look = l;
+                    if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, layer0.Parallax, view.Camera.transform.rotation));
+                    continue;
+                }
                 var model = models.Find(b.Model);
                 if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
                 var layer = SpaceLayer.Find(view.Data, b.Layer);

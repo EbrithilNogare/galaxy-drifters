@@ -29,6 +29,7 @@ namespace GD.EditorTools
             SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
             MiningSetup.Run(); // Mining's and Combat's model lists (Features/*/View/Resources)
             CombatSetup.Run();
+            FitSetup.Run(); // the module models the Fit screen renders (Features/Fit/View/Resources)
             ShipSetup.Run(); // a model for every ship class (App/View/Resources): the player's ship follows the class flown
             UiKitSetup.Run(); // the font asset and TextMesh Pro's settings (UI/Resources)
             DebugMenuSetup.Run(); // the model catalog and the viewer scene; adds the scene to the build list after Boot

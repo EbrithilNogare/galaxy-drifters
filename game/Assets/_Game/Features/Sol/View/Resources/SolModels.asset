@@ -16,8 +16,6 @@ MonoBehaviour:
   models:
   - id: station_disc
     model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
-  - id: sun_star
-    model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}
   - id: planet_terran
     model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
   - id: crew_miner

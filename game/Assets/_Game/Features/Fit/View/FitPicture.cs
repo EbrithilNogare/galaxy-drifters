@@ -3,11 +3,13 @@ using UnityEngine;
 
 namespace GD.Features.Fit.View
 {
-    /// <summary>The small 3D picture of the player's ship behind the Fit grid (the user's design, design/gdd-data.js → ui.screens → fit): Core.View's <see cref="ShipPicture"/> (the copy of the real model, its camera and texture), seen straight
-    /// down, nose up. A floor shows the decks (<see cref="Side.Inside"/>), the hull the outside. The framing is Fit's own: the model fills 88% of the picture. <see cref="Where"/> says where a point of the model lands in the picture,
-    /// so the grid plates sit on the model's engine and laser anchors.</summary>
+    /// <summary>The 3D picture of the player's ship on the Fit screen (the user's round 3 pick: the interior render with the modules on its grid): Core.View's <see cref="ShipPicture"/> (the copy of the real model, its camera and
+    /// texture), seen straight down, nose up. A floor shows that deck alone (<see cref="ModelParts.ShowInterior"/>), the hull the outside. The framing is the same on every layer, so the ship does not jump: the whole model fills
+    /// <see cref="Fill"/> of the picture. <see cref="Cell"/> says where a corner of the grid lands in the picture, so the plates and modules sit exactly on the deck's own grid cells (the Blender kit builds the grid round the
+    /// model's middle, one unit a cell: x ± w/2, y ± h/2, the front row at +y; glTFast turns Blender's (x, y, z) into Unity's (−x, z, −y)).</summary>
     sealed class FitPicture : System.IDisposable
     {
+        const float Fill = .94f;
         readonly ShipPicture ship;
         Bounds bounds;
 
@@ -29,22 +31,15 @@ namespace GD.Features.Fit.View
             bounds = ModelParts.BoundsOf(ship.Copy);
             ship.Show(Side.Inside);
             bounds.Encapsulate(ModelParts.BoundsOf(ship.Copy));
-            Frame();
-        }
-
-        /// <summary>A floor shows the decks and nothing of the outside (no gun, no thruster), the hull its outside as the game draws it. Draws the picture again.</summary>
-        public void Show(bool outside)
-        {
-            ship.Show(outside ? Side.Outside : Side.Inside);
-            ship.Camera.Render();
-        }
-
-        /// <summary>The model fills 88% of the picture's height (or width).</summary>
-        void Frame()
-        {
             var size = bounds.size;
-            ship.Camera.orthographicSize = Mathf.Max(size.z / 2f, size.x / 2f / Aspect) / 0.88f;
-            ship.Camera.transform.position = new Vector3(bounds.center.x, 100f, bounds.center.z);
+            ship.Camera.orthographicSize = Mathf.Max(size.z / 2f, size.x / 2f / Aspect) / Fill;
+            ship.Camera.transform.position = new Vector3(bounds.center.x, bounds.center.y + 100f, bounds.center.z);
+        }
+
+        /// <summary>A floor (<paramref name="deck"/>, 0 = floor 1) shows that deck and nothing of the outside (no gun, no thruster, no other deck); the hull (<paramref name="outside"/>) the outside as the game draws it. Draws the picture again.</summary>
+        public void Show(bool outside, int deck)
+        {
+            ship.Show(outside ? Side.Outside : Side.Inside, outside ? -1 : deck);
             ship.Camera.Render();
         }
 
@@ -55,10 +50,12 @@ namespace GD.Features.Fit.View
             return new Vector2(v.x, v.y);
         }
 
-        public Vector2 Middle => Where(bounds.center);
-
-        /// <summary>The model's length and width in the picture, as shares of its height and width.</summary>
-        public Vector2 Extent => new Vector2(bounds.size.x / (2f * ship.Camera.orthographicSize * Aspect), bounds.size.z / (2f * ship.Camera.orthographicSize));
+        /// <summary>Where the grid point (<paramref name="x"/> columns from the left edge, <paramref name="y"/> rows from the front edge) of a grid <paramref name="w"/> × <paramref name="h"/> is in the picture.</summary>
+        public Vector2 Cell(float x, float y, int w, int h)
+        {
+            float bx = x - w / 2f, by = h / 2f - y;   // Blender: x to the right, y to the front
+            return Where(ship.Copy.transform.TransformPoint(new Vector3(-bx, 0f, -by)));
+        }
 
         /// <summary>The anchor of a slot (engine_2, laser_0) in the picture, or false when the model has none.</summary>
         public bool Anchor(string kind, int index, out Vector2 at)

@@ -39,7 +39,9 @@ namespace GD.Features.Hud.View.Tests
         public void EveryFeaturesNumberIsOnTheHudAndAFeatureThatIsNotThereLeavesNoBar()
         {
             var hud = Game(out _);
-            for (var i = 0; i < 4; i++) Assert.IsTrue(hud.BarShown(i), "HP, shield, cargo and XP (XP shows 0 until the levels feature is there)");
+            for (var i = 0; i < 4; i++) Assert.IsTrue(hud.BarShown(i), "HP, shield, energy (the battery) and cargo");
+            Assert.IsNotNull(hud.Slots.Rank?.Invoke(7), "the levels feature gives the badge its rank");
+            Assert.AreEqual("K", hud.Slots.Rank(7).Value.Letter, "level 7 is the second class (data/ranks.json)");
             var bare = new HudSlots();
             Assert.IsNull(bare.ReadStat(HudSlots.Hp, null, 1), "nobody put HP on it: no bar");
         }

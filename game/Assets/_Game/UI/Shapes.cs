@@ -67,6 +67,24 @@ namespace GD.UI
             return Math.Max(flat, slant);
         }
 
+        /// <summary>Signed distance to a regular hexagon standing on a point (pointy top and bottom, flat sides left and right) in a box w × h, h being its height (w = h × √3 / 2):
+        /// the HUD's hexagons (the level, the menu keys, the map).</summary>
+        public static float Hexagon(float px, float py, float w, float h)
+        {
+            float x = Math.Abs(px - w / 2f), y = Math.Abs(py - h / 2f), apothem = h / 2f * 0.8660254f;
+            // the sides' outward normals: (1, 0) and (cos 60°, sin 60°)
+            return Math.Max(x - apothem, x * .5f + y * 0.8660254f - apothem);
+        }
+
+        /// <summary>Signed distance to a parallelogram w × h leaning forward: its bottom edge from 0 to w − s, its top edge from s to w (the HUD's slanted bars).</summary>
+        public static float Slant(float px, float py, float w, float h, float s)
+        {
+            var len = (float)Math.Sqrt(h * h + s * s);
+            // the slanted sides through (0, h)→(s, 0) and (w − s, h)→(w, 0) (row 0 on top): their normals (h, s)/len
+            float left = -((px - 0f) * h + (py - h) * s) / len, right = ((px - (w - s)) * h + (py - h) * s) / len;
+            return Math.Max(Math.Max(-py, py - h), Math.Max(left, right));
+        }
+
         /// <summary>A shape with an edge line: inside <paramref name="fill"/>, a band <paramref name="edgeWidth"/> wide just inside the border in <paramref name="edge"/>
         /// (in <paramref name="top"/> on the upper part, the lit strip). <paramref name="dist"/> is the shape's signed distance.</summary>
         public static Color32[] Draw(int w, int h, Func<float, float, float> dist, Color32 fill, Color32 edge, Color32 top, float edgeWidth, float topRows)

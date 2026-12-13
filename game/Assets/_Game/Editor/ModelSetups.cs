@@ -88,4 +88,29 @@ namespace GD.EditorTools
 
         public static List<string> Wanted() => new List<string> { "wreck_fresh", "salvage_crate" };
     }
+
+    /// <summary>Fit's models: every module's model (data/modules.json <c>model</c>) at every size a mark gives it, rendered into the Fit screen's module pictures.</summary>
+    public static class FitSetup
+    {
+        public const string Asset = "Assets/_Game/Features/Fit/View/Resources/FitModels.asset";
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory("Assets/_Game/Features/Fit/View/Resources");
+            ModelSetups.Run(Asset, Wanted());
+        }
+
+        public static List<string> Wanted()
+        {
+            var data = ModelSetups.Data();
+            var ids = new List<string>();
+            foreach (var kind in data.Get(ModuleKind.Topic()))
+                foreach (var mark in data.Get(Mark.Topic()))
+                {
+                    var (w, h) = mark.SizeFor(kind);
+                    ids.Add(kind.ModelOf(w, h));
+                }
+            return ids.Distinct().ToList();
+        }
+    }
 }

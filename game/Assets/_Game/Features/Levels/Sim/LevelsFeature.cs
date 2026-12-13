@@ -16,7 +16,7 @@ namespace GD.Features.Levels.Sim
         /// <summary>Debug tool: puts the ship's XP at 99% of what its level needs for the next (one point short at least); there already it levels up first and then does the same. Entity = the ship.</summary>
         public const string Nearly = "levels.nearly";
 
-        public static Topic[] Topics() => new Topic[] { LevelTuning.Topic(), XpGain.Topic() };
+        public static Topic[] Topics() => new Topic[] { LevelTuning.Topic(), XpGain.Topic(), StarRank.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new LevelsSystem(data) };
 

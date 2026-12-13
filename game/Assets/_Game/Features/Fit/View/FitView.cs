@@ -24,11 +24,32 @@ namespace GD.Features.Fit.View
             self.view = view;
             self.rules = new FitRules(view.Data);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<FitScreen>().Init(view, self.rules, big));
+            view.Hud.Stat(HudSlots.Energy, self.Battery);
             self.Draw();
             return self;
         }
 
         void LateUpdate() => Draw();
+
+        int batteryOf = -1;
+        string batteryClass;
+        float battery;
+
+        /// <summary>The battery of the HUD's energy row: what the fitting stores (the built-in battery and the generators'). Modules draw power only in combat and nothing drains it yet, so it shows full.
+        /// Worked out again only when the fitting changes.</summary>
+        (float, float)? Battery(Simulation sim, int player)
+        {
+            var fitted = sim.World.Find<Fitted>();
+            if (fitted == null || !fitted.Has(player) || !sim.World.Ships.Has(player)) return null;
+            var f = fitted.Get(player);
+            var cls = sim.World.Ships.Get(player).Class;
+            if (f.Version != batteryOf || cls != batteryClass)
+            {
+                batteryOf = f.Version; batteryClass = cls;
+                battery = rules.Ship(cls) == null ? 0f : rules.Report(cls, FitFeature.Of(f, cls) ?? new List<Placed>()).Energy;
+            }
+            return (battery, battery);
+        }
 
         /// <summary>One frame (the editmode tests call it: Unity runs no LateUpdate there): a thruster shows on an engine slot with a module, and nowhere else.</summary>
         public void Draw()

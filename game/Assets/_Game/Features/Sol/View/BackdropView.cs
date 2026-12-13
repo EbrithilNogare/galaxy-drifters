@@ -30,36 +30,20 @@ namespace GD.Features.Sol.View
             var extent = Mathf.Max(0.001f, MaxSide(model));
             model.transform.localScale = Vector3.one * (data.Size / extent);
             Dull(model, data.Tint, data.Mute);
-            if (data.Glow > 0) AddGlow(model.transform, extent, data, camera);
             var view = new BackdropView(model.transform, data, parallax);
             view.Place(Vector3.zero);
             return view;
         }
 
-        /// <summary>The glow: a square <paramref name="extent"/> × glow model units across (so size × glow cells), turned to face the camera (which never turns).</summary>
-        static void AddGlow(Transform model, float extent, Backdrop data, Quaternion camera)
+        /// <summary>A sun: its look of data/sun.json drawn by the sun shader (<see cref="SunDisc"/>), a disc <see cref="Backdrop.Size"/> cells across facing the camera (which never turns), under an empty named as the backdrop.</summary>
+        public static BackdropView Sun(Transform parent, Backdrop data, SunLook look, float parallax, Quaternion camera)
         {
-            var shader = Resources.Load<Shader>("Glow");
-            if (!shader) { Debug.LogError("Sol: Glow shader missing"); return; }
-            ColorUtility.TryParseHtmlString(data.Tint, out var color);
-            var go = new GameObject("Glow");
-            go.transform.SetParent(model, false);
-            go.transform.rotation = camera;
-            go.AddComponent<MeshFilter>().sharedMesh = Square(extent * data.Glow * 0.5f);
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = new Material(shader) { name = "Glow", color = color * 0.45f };
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
-        }
-
-        static Mesh Square(float half)
-        {
-            var mesh = new Mesh { name = "Glow" };
-            mesh.SetVertices(new[] { new Vector3(-half, -half, 0), new Vector3(half, -half, 0), new Vector3(-half, half, 0), new Vector3(half, half, 0) });
-            mesh.SetUVs(0, new[] { new Vector2(-1, -1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(1, 1) });
-            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
-            mesh.RecalculateBounds();
-            return mesh;
+            var root = new GameObject(data.Id).transform;
+            root.SetParent(parent, false);
+            SunDisc.Create(root, look, data.Size / 2f, camera);
+            var view = new BackdropView(root, data, parallax);
+            view.Place(Vector3.zero);
+            return view;
         }
 
         /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="tint"/>: the planet is a dull

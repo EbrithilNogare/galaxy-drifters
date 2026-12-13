@@ -37,7 +37,7 @@ namespace GD.Features.Hud.Editor
             try
             {
                 Take(root, cam, hud, 1920, 1080, false, "hud-desktop");
-                Take(root, cam, hud, 2340, 1080, true, "hud-phone");
+                Take(root, cam, hud, 2532, 1170, true, "hud-phone");
                 Go(root, hud, true);
                 Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(5));
                 Take(root, cam, hud, 2340, 1080, true, "hud-station-phone");

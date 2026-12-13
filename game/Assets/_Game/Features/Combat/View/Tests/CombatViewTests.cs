@@ -56,7 +56,7 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
-        public void FocusShowsTheRingAndTheLabelAndABeamDrawsItsRibbonAndOnTheShieldItsPatchAndSparks()
+        public void FocusShowsTheBracketsAndTheLabelAndABeamDrawsItsRibbonAndOnTheShieldItsPatchAndSparks()
         {
             var root = Game(out var view);
             var sim = root.Driver.Sim;
@@ -64,7 +64,7 @@ namespace GD.Features.Combat.View.Tests
             sim.Send(new Command(Sim.Combat.Focus, 3));
             root.Driver.Step(1);
             view.Draw();
-            Assert.IsTrue(view.Ring.Shown, "the ring of dots");
+            Assert.IsTrue(view.Hud.Shown, "the corner brackets");
             Assert.IsTrue(view.Hud.LabelShown, "name, shield and HP");
             sim.Send(new Command(Sim.Combat.Fire, 3));
             root.Driver.Step(2);
@@ -81,6 +81,15 @@ namespace GD.Features.Combat.View.Tests
             view.Draw();
             Assert.IsFalse(fighters.Get(3).HitShield, "the shield is gone: the hull burns");
             Assert.Greater(view.Fx.BeamsLit, 0, "the beam still burns");
+        }
+
+        [Test]
+        public void TheEmptyPartOfAMarkersBarShowsOverSpace()
+        {
+            // the track over the dark of space, blended as the GUI does: it must stand out, or a bar half gone looks whole
+            Color space = GD.UI.Palette.Space, track = FightHud.Track;
+            var over = space * (1f - track.a) + track * track.a;
+            Assert.Greater(over.grayscale - space.grayscale, .08f, "the empty part of the bar is visibly lighter than space");
         }
 
         [Test]
@@ -111,7 +120,8 @@ namespace GD.Features.Combat.View.Tests
             Assert.AreEqual(0, view.Pick(sim.World.Bodies.Get(1).Pos), "your own ship is never picked: a tap on or under it flies there");
             Assert.IsTrue(view.Claim(Vector2.zero, new Vec2(-30f, 20f), 1), "the click is the marker's, not a move");
             view.Draw();
-            Assert.IsTrue(view.Ring.Shown, "the marker shows");
+            Assert.IsTrue(view.Hud.Shown, "the marker shows");
+            Assert.IsFalse(view.Hud.LabelShown, "Earth traffic cannot be fought: no bars");
             var fighters = sim.World.Find<Fighter>();
             Assert.AreEqual(view.Mark(sim, 5, fighters), view.Mark(sim, 3, fighters), "Earth traffic and a calm crew are both neutral (grey)");
             Assert.AreNotEqual(view.Mark(sim, 1, fighters), view.Mark(sim, 5, fighters), "your own ship is an ally (green)");

@@ -4,8 +4,7 @@ using UnityEngine;
 namespace GD.Features.Sol.View
 {
     /// <summary>The sun drawn by the GD/Sun shader from one look of data/sun.json (<see cref="SunLook"/>): a square facing the camera, the disc and all its
-    /// light in one pass. Not in the game yet: the round 3 proposals (Editor/SunShot.cs) draw every look over Sol; the game keeps the sun_star model with its
-    /// stepped glow until the user picks one.</summary>
+    /// light in one pass: the game's sun (the user's round 3 pick, "white-hot"), placed as a backdrop of data/systems.json (<see cref="BackdropView"/>).</summary>
     public static class SunDisc
     {
         /// <summary>A sun of disc radius <paramref name="radius"/> (world units) under <paramref name="parent"/>, facing a camera turned <paramref name="camera"/>.</summary>
@@ -37,17 +36,6 @@ namespace GD.Features.Sol.View
             m.SetFloat("_Ring", look.Ring); m.SetFloat("_RingRadius", look.RingRadius);
             m.SetFloat("_Steps", look.Steps); m.SetFloat("_Reach", look.Reach); m.SetFloat("_Exposure", look.Exposure);
             return m;
-        }
-
-        /// <summary>The light of that look: the key light gets <see cref="SunLook.SunShare"/> of the brightness in the sun's colour and casts no shadow;
-        /// the ambient (flat) gets the rest, tinted.</summary>
-        public static void Light(SunLook look, Light key)
-        {
-            key.color = Hex(look.Light);
-            key.intensity = look.Brightness * look.SunShare;
-            key.shadows = LightShadows.None;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = Hex(look.Ambient) * (look.Brightness * (1f - look.SunShare));
         }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;

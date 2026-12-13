@@ -7,22 +7,26 @@ Code: the game's kit `game/Assets/_Game/UI` (`Kit` is the factory a screen calls
 Flat, dark glass with thin lines of cyan light, as if projected by the ship's own consoles (the ship insides have the same thin cyan light strips). Flat first, hologram only where it has a job.
 - **Glass panels:** a flat dark teal fill you see a little through, a 1-unit edge line in cyan, the top edge lit brighter. Corners slightly round (6 units on panels, 4 on keys and cards, 2-3 on rows).
 - **Keys:** small glass boxes with a line icon and, in the menu row, the name under it. The key that is on (the open screen, the chosen tab or section) is **lit**: brighter fill, full cyan edge, a soft light round it. Keys of the station's own screens (Trade, Garage) are **amber** while docked.
-- **Bars:** a dark track with a thin edge in the bar's colour, the fill in that colour with a soft light round it. In the HUD they are thin, the name left of the track and `value/max` right of it; on a card the words sit on the bar. HP and the shield never show a number that jumps or floats: what a hit took stays pale on the track and drains after the fill, a repair puts a soft light on the fill (decisions 2026-12-13).
+- **Bars:** a dark track with a thin edge in the bar's colour, the fill in that colour with a soft light round it. **Stat rows** (the HUD's status and the Fit screen's numbers, round 3 picks "Icons, no names" + "Slanted" + "Numbers in the bar"): the stat's coloured icon, then a thick bar leaning forward with `value/max` inside, right-aligned so the slash stands in one column; the numbers dark over the fill, light over the track. No number ever jumps or floats: a hit flashes the bar's edge white and leaves what it took pale on the track, draining after the fill; a repair runs thin chevrons through the fill with a soft light; a full hold turns the cargo row amber (icon, pulsing edge) with dark hazard stripes running through it (decisions 2026-12-13). On the Fit screen each row has ten even ticks, is full at the most the hull can reach and shows what the module in hand would change. On a card the words sit on a plain bar.
 - **Corner brackets:** four L-shaped lines round what is framed: menu screens, the trade desk, the Mining Office form, the Fit console. The same shape as the ore tap, so the tap teaches the GUI.
 - **Hologram, how far:** glow only on what is lit (a lit key, a bar's fill, the level's number, a big price) and never on body text. No scanlines, no flicker, no gradients over text. The next step toward hologram (Holo table, Full hologram) is kept for later screens (decisions 2026-12-12); the Lab room (plates on pins over the 3D machines, gas in glass) and the Map (a dark stage with a galaxy projected on it) are the first to go a little further (decisions 2026-12-13).
 
 ## Layout (unchanged from the pixel GUI)
-- **Top left:** one glass panel: the level (below) on the left, four thin bars HP, Shield, Cargo, XP. Lode and Antimatter under it, each a picture and a number; then the mission tracked.
-- **Top right:** the round map (ships as dots, the station a grey disc, the arc of the rim toward the station lit), the place name under it in the zone's colour, and "Docked" in amber over a station. Pressing it opens the Map screen.
-- **Menu row:** one row of keys left of the map: Fit (the hull plan), Lab, Missions, Settings (the gear); docked also Trade and Garage. The Map opens only from the round map (decisions 2026-12-13). A new menu goes there; a new setting or list of the player's own goes into Settings as a section.
-- **Level:** a ring of light round the number, filled as far as the XP has come; under the number up to three chevrons, the pilot's grade (one more every ten levels). Chosen 2026-12-13 over a licence card and a hexagon seal (`out/unity/level-badge-variants.png`).
+- **Top left:** one glass panel: the level's hexagon on the left, then four stat rows HP, Shield, Energy (the battery), Cargo. Lode and Antimatter under it, each a picture and a number; then the mission tracked.
+- **Hexagons** (decisions 2026-12-13): the level, the menu keys and the map are hexagons standing on a point, in the Console glass colours.
+- **Top right:** the hexagon map (ships as dots, the station a grey disc, the side of the rim toward the station lit), the place name under it in the zone's colour, and "Docked" in amber over a station. Pressing it opens the Map screen.
+- **Menu row:** one row of hexagon keys left of the map, each an icon over its name: Fit (the hull plan), Lab, Missions, Settings (the gear); docked also Trade and Garage. The Map opens only from the map (decisions 2026-12-13). A new menu goes there; a new setting or list of the player's own goes into Settings as a section.
+- **Level** (round 3 picks "Star classes" with the steps of "Orbits"): the XP to the next level is light running along the hexagon's edge from its top point; inside, the rank: the star of its class (data/ranks.json: seven classes M to O over levels 1 to 30, each a colour and a size, so they are told apart at a glance) and on one orbit round it a small star for each step inside the class; the level's number small under them. No bar inside. A new class says "New rank" in the level-up note.
+- **Ship markers** (round 3 pick "Corner brackets"): four corner brackets round a clicked ship in its colour (green ally, grey neutral, orange hostile, red under attack); a ship you may fight also gets its name and two thin bars, shield over HP, above the brackets.
+- **Fit** (round 3 pick "ship centre stage"): the numbers as two rows of four stat rows across the top; small floor keys at the left (Deck over a big number, Hull with a laser); the ship's 3D interior render of that deck in the middle with every module's 3D picture on its own grid cells; the modules owned at the right as a square grid of pictures with names.
 - **Screens:** the game dimmed behind a nearly solid glass panel with corner brackets, the screen's icon and title top left, Close (Fly on Fit) top right. Tabs along the top (the Missions style), one level only (Settings: its sections are the tabs, each one list); a list longer than the page scrolls, one that fits does not.
 
 ## Colours
 | Colour | Means |
 |---|---|
 | Cyan (`#5fe0ff`) | The hologram: edges, lit keys, labels (dimmed), the map's "you" |
-| Red, blue, orange, purple bars | HP, shield, cargo, XP. Always these |
+| Red, blue, yellow, orange bars | HP, shield, energy (the battery), cargo. Always these; XP is the cyan light along the level's edge |
+| A star class's colour, red to blue | The rank (data/ranks.json): only inside the level's hexagon |
 | White / pale cyan | Text / icons |
 | Grey-blue | Less important text |
 | Yellow | Achievements, titles of a reward |
@@ -44,12 +48,12 @@ A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), sm
 | Part | Use |
 |---|---|
 | `Card` | Panels, cards, rows of any size; styles `FrameStyle.Glass`, `Screen`, `Row`, `Key`, `Lit`, `Docked`, `Chosen`, `Field`, `Off`, `Tint(colour)` |
-| `Button`, `Tabs`, `KeyWidth` | Keys with a label and/or icon; a row of tabs |
-| `Bar` | Everything with a maximum |
+| `Button`, `HexButton`, `Tabs`, `KeyWidth` | Keys with a label and/or icon (a hexagon key: the HUD's menu); a row of tabs |
+| `Bar`, `StatRow` | Everything with a maximum; a stat with its icon, a slanted bar and its effects (`UiStatRow`) |
 | `Text` | Every word (`UiText`, `UiFont`) |
-| `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter |
+| `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star |
 | `Brackets`, `Glow`, `Rule`, `Banner`, `Dim` | Corner brackets, a soft light, a thin line, a label in a pill, the dark behind a screen |
-| `Plate`, `Hex` | Hexagons: the achievements' honeycomb |
+| `Plate`, `Hex` | Hexagons pointed left and right: the achievements' honeycomb; `Frames.Hex`, `HexRing`, `HexGlow`: hexagons standing on a point (level, menu, map) |
 | `UiScroll`, `UiInput`, `UiPan` | A list that scrolls; a text field; a big canvas the player drags and zooms (the Universe map) |
 
 ## Before drawing a new screen

@@ -76,8 +76,7 @@ namespace GD.Features.Sol.View.Tests
             Assert.AreEqual(sol.Stations[0].At.Y, root.Bodies.Of(2).position.z, 1e-3f);
             Assert.AreEqual(sol.Start.X, root.Bodies.Of(1).position.x, 1e-3f, "the player starts at the start point");
             Assert.NotNull(GameObject.Find("sun")?.GetComponentInChildren<MeshRenderer>(), "the sun is drawn");
-            Assert.NotNull(GameObject.Find("sun/Glow"), "with its glow");
-            Assert.Null(GameObject.Find("earth/Glow"), "the planet has none");
+            Assert.That(GameObject.Find("sun").GetComponentInChildren<MeshRenderer>().sharedMaterial.shader.name, Does.Contain("Sun"), "drawn by the sun shader (its look of data/sun.json)");
         }
 
         [Test]

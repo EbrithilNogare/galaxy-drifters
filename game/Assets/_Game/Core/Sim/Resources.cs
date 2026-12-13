@@ -52,6 +52,10 @@ namespace GD.Core.Sim
         public float Use { get; }
         /// <summary>Bigger than one cell from mark 2 up.</summary>
         public bool Grows { get; }
+        /// <summary>Its 3D model under Art/Models (the Fit screen's pictures); a module that grows adds its size, "_1x2".</summary>
+        public string Model { get; }
+        /// <summary>What it does, one sentence (the Fit screen shows it while the module is in hand).</summary>
+        public string Note { get; }
         /// <summary>Where it can be fitted.</summary>
         public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
         public IReadOnlyDictionary<string, float> Out { get; }
@@ -61,10 +65,14 @@ namespace GD.Core.Sim
             Id = f.String("id"); Name = f.String("name"); Cat = f.String("cat"); Slot = f.String("slot"); Price = f.Int("price"); Use = f.Float("use");
             Out = f.Numbers("out");
             Grows = f.Has("grows") && f.Bool("grows");
+            Model = f.String("model");
             f.Skip("needs");
-            f.String("note");
+            Note = f.String("note");
             if (Slot != "inner" && Slot != "outer" && Slot != "engine") throw f.Bad("slot", $"is \"{Slot}\", must be inner, outer or engine");
         }
+
+        /// <summary>The model of this module at a size (w × h cells).</summary>
+        public string ModelOf(int w, int h) => Grows ? Model + "_" + w + "x" + h : Model;
 
         /// <summary>A number of its output, or 0.</summary>
         public float Of(string key) => Out.TryGetValue(key, out var v) ? v : 0f;

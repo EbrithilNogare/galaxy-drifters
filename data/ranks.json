@@ -1,0 +1,9 @@
+[
+  { "id": "m", "letter": "M", "name": "Red dwarf",         "levels": 4, "color": "#ff5a36", "size": 0.1 },
+  { "id": "k", "letter": "K", "name": "Orange star",       "levels": 4, "color": "#ff9a3c", "size": 0.25 },
+  { "id": "g", "letter": "G", "name": "Yellow star",       "levels": 4, "color": "#ffd84a", "size": 0.4 },
+  { "id": "f", "letter": "F", "name": "Yellow-white star", "levels": 4, "color": "#fff1b8", "size": 0.55 },
+  { "id": "a", "letter": "A", "name": "White star",        "levels": 4, "color": "#f4f8ff", "size": 0.7 },
+  { "id": "b", "letter": "B", "name": "Blue giant",        "levels": 5, "color": "#9cc8ff", "size": 0.85 },
+  { "id": "o", "letter": "O", "name": "Blue supergiant",   "levels": 5, "color": "#6f9dff", "size": 1 }
+]

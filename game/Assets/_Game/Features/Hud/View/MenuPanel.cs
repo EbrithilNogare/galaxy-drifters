@@ -28,7 +28,7 @@ namespace GD.Features.Hud.View
         public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     }
 
-    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): glass keys with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
+    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
     /// Trade and Garage in amber only while over the station. The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
     /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
@@ -79,7 +79,7 @@ namespace GD.Features.Hud.View
             for (var i = 0; i < Entries.Length; i++)
             {
                 var id = Entries[i].Id;
-                var b = Kit.Button(root.Art, 0, MenuRow.Margin, bw, bh, Entries[i].Title, () => open(id), .9f * zf, id, .85f * zf);
+                var b = Kit.HexButton(root.Art, 0, MenuRow.Margin, bh, Entries[i].Title, () => open(id), .72f * zf, id, .72f * zf);
                 b.SetDocked(Entries[i].AtStation);
                 var pointed = b.gameObject.AddComponent<PointedAt>();
                 pointed.Index = i; pointed.Enter = self.Show; pointed.Exit = self.Hide;
@@ -93,7 +93,7 @@ namespace GD.Features.Hud.View
         static GameObject Dot(Transform button, int bw, bool big)
         {
             int s = big ? 12 : 7;
-            var glow = Kit.Glow(button, bw - s - 4, 4, s, s, s / 2 - 1, Palette.A(Palette.Chosen, .6f), 3);
+            var glow = Kit.Glow(button, bw * .72f - s / 2f, bw * .16f, s, s, s / 2 - 1, Palette.A(Palette.Chosen, .6f), 3);   // on the hexagon's upper right side
             var dot = Kit.Rect("Dot", glow.transform, 3, 3, s, s).gameObject.AddComponent<UnityEngine.UI.Image>();
             dot.sprite = Frames.Disc(); dot.color = Palette.Chosen; dot.raycastTarget = false;
             glow.gameObject.SetActive(false);

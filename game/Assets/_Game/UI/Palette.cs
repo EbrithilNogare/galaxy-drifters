@@ -31,15 +31,16 @@ namespace GD.UI
         public static readonly Color32 Good = Hex("#3fd6a8"), Bad = Hex("#ff7a70");
         public static readonly Color32 Space = Hex("#07080b");     // docs/design/06-art-style.md
 
-        /// <summary>The colour of a bar: hp, shield, cargo, xp. Always these.</summary>
+        /// <summary>The colour of a bar: hp, shield, cargo, xp, energy (the battery). Always these.</summary>
         public static Color32 Of(BarKind kind) => kind switch
         {
             BarKind.Hp => Hex("#ff5a4f"),
             BarKind.Shield => Hex("#4aa8ff"),
             BarKind.Cargo => Hex("#ff9a2e"),
+            BarKind.Energy => Hex("#ffd23f"),
             _ => Hex("#9a72ff"),
         };
     }
 
-    public enum BarKind { Hp, Shield, Cargo, Xp }
+    public enum BarKind { Hp, Shield, Cargo, Xp, Energy }
 }

@@ -103,7 +103,7 @@ def earth_view():
     from shipkit import gdd, HERE
     cam = gdd('art.camera')
     sol = json.load(open(os.path.join(HERE, '..', 'data', 'systems.json')))[0]
-    e = next(d for d in sol['backdrop'] if d['model'] == 'planet_terran')
+    e = next(d for d in sol['backdrop'] if d.get('model') == 'planet_terran')
     rel = Vector((0 - e['x'], cam['height'] + e['depth'], -cam['back'] - e['y']))         # Unity: from the planet to the camera (the ship at the start)
     to_cam = Vector((-rel.x, -rel.z, rel.y)).normalized()
     look = Vector((0, cam['back'], -cam['height']))                                       # Unity: the camera looks from (0, height, -back) at the ship

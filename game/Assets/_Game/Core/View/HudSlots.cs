@@ -41,6 +41,18 @@ namespace GD.Core.View
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 
+    /// <summary>The pilot's rank at a level, as the level badge draws it (data/ranks.json, the Levels feature): the star class (its letter, name, colour and how big its star is, 0 to 1)
+    /// and the step inside the class (1 to <see cref="Steps"/>), counted by small stars on the orbit round it.</summary>
+    public readonly struct RankMark
+    {
+        public readonly string Letter, Name;
+        public readonly Color32 Color;
+        public readonly float Size;
+        public readonly int Step, Steps;
+
+        public RankMark(string letter, string name, Color32 color, float size, int step, int steps) { Letter = letter; Name = name; Color = color; Size = size; Step = step; Steps = steps; }
+    }
+
     /// <summary>A number of the status block: its value and its most, or null when the player has none of it.</summary>
     public delegate (float value, float max)? StatReader(Simulation sim, int player);
     public delegate void MapSource(Simulation sim, int player, List<MapMark> into);
@@ -80,7 +92,10 @@ namespace GD.Core.View
     public sealed class HudSlots
     {
         /// <summary>The numbers of the status block: the bars and the level and lode.</summary>
-        public const string Hp = "hp", Shield = "shield", Cargo = "cargo", Xp = "xp", Level = "level", Lode = "lode", Antimatter = "antimatter";
+        public const string Hp = "hp", Shield = "shield", Energy = "energy", Cargo = "cargo", Xp = "xp", Level = "level", Lode = "lode", Antimatter = "antimatter";
+
+        /// <summary>The rank of a level (the feature that owns levels puts it here); null = no ranks in the game: the badge shows the number alone.</summary>
+        public Func<int, RankMark?> Rank { get; set; }
 
         readonly Dictionary<string, StatReader> stats = new Dictionary<string, StatReader>();
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();

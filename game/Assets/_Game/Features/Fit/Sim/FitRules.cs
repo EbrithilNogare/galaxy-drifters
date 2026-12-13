@@ -57,6 +57,9 @@ namespace GD.Features.Fit.Sim
         public ModuleKind Module(string id) => modules.TryGetValue(id, out var m) ? m : null;
         public Mark MarkOf(int number) => marks.TryGetValue(number, out var m) ? m : null;
         public ShipClass Ship(string id) => ships.TryGetValue(id, out var s) ? s : null;
+        public IEnumerable<ModuleKind> Modules => modules.Values;
+        public IEnumerable<Mark> Marks => marks.Values;
+        public FitTuning Tuning => tuning;
 
         /// <summary>Cells across and down a placed module takes (turned swaps them).</summary>
         public (int w, int h) Size(in Placed p)

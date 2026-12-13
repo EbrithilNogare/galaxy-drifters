@@ -11,6 +11,9 @@ Paints are bought or won in side threads. There is no ending: when you own every
 XP comes from mining, kills, contracts and missions. It counts what you do, not what it is worth, so levels follow the time played. Kill XP is shared by damage (`03-universe-zones.md`).
 What pays XP is data (`data/xp.json`: the event that pays and how much; today a rock taken pays 1, each kind of mineral sold 2, and the numbers for kills, bosses and contracts wait for their features), level n needs n × 55 XP for the next one (`data/levels.json`). Ships and module levels need a player level. This keeps the pace even if somebody finds a trick for Lode. Getting a lost ship back needs no level.
 
+## Ranks
+The level badge shows a rank (data/ranks.json; round 3 pick "Star classes", steps from "Orbits"): seven star classes from the red dwarf M to the blue supergiant O, four or five levels each, levels 1 to 30 in all; past 30 the last class stays full. The class's star grows and whitens; a small star on its orbit for each level inside the class. Ranks are only shown: no rule reads them.
+
 ## Skills
 - One skill point per level, plus some from bosses and missions. Take points back at a station for Lode, dearer every time.
 - One hexagon board: start in the middle, grow toward six branches. Most points give a few percent. Each branch ends in a **keystone** that changes how you play (`skills.keystones`): a mining robot that picks up nearby rocks while on, a 30 s cloak, free jumps, a lab keystone (designed with the lab later), Earth and back (jump to Earth Station and from there back to where you were, nothing else), read alien chat without research.

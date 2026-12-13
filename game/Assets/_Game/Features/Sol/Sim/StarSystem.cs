@@ -67,6 +67,7 @@ namespace GD.Features.Sol.Sim
             yield return ("zones", Zone);
             foreach (var p in Pilots) yield return (Ships.Name, p);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);
+            foreach (var b in Backdrop) if (b.Sun != null) yield return ("sun", b.Sun);
         }
 
         public static Topic<StarSystem> Topic() => new Topic<StarSystem>(TopicName, f => new StarSystem(f));
@@ -112,7 +113,7 @@ namespace GD.Features.Sol.Sim
         }
     }
 
-    /// <summary>A planet or sun drawn behind the play plane, not to scale: its model, the layer of data/layers.json it drifts with (its parallax),
+    /// <summary>A planet or sun drawn behind the play plane, not to scale: its model (a planet) or its look of data/sun.json (a sun, drawn by a shader), the layer of data/layers.json it drifts with (its parallax),
     /// where it sits when the camera looks at the start (x, y on the plane's grid), how far below the play plane (the camera is 68 cells above)
     /// and how many cells across it is drawn at that depth.</summary>
     public sealed class Backdrop
@@ -120,28 +121,30 @@ namespace GD.Features.Sol.Sim
         public string Id { get; }
         /// <summary>The planet of the design's list this is, or null (a sun).</summary>
         public string Body { get; }
+        /// <summary>The planet's model, or null (a sun).</summary>
         public string Model { get; }
+        /// <summary>A sun's look (an id of data/sun.json), or null (a planet).</summary>
+        public string Sun { get; }
         public string Layer { get; }
         public Vec2 At { get; }
         public float Depth { get; }
         public float Size { get; }
-        /// <summary>The colours of the model are multiplied by this (#rrggbb) after <see cref="Mute"/> took that share of their colour away (0 = as made, 1 = grey): planets stay dull so ships stand out.</summary>
+        /// <summary>The colours of a planet's model are multiplied by this (#rrggbb) after <see cref="Mute"/> took that share of their colour away (0 = as made, 1 = grey): planets stay dull so ships stand out. A sun has neither.</summary>
         public string Tint { get; }
         public float Mute { get; }
-        /// <summary>A glow round it this many times its size (a sun); 0 = none.</summary>
-        public float Glow { get; }
 
         internal Backdrop(Fields f)
         {
-            Id = f.String("id"); Model = f.String("model"); Layer = f.String("layer"); At = StarSystem.Point(f, "x", "y");
+            Id = f.String("id"); Layer = f.String("layer"); At = StarSystem.Point(f, "x", "y");
             Body = f.Has("body") ? f.String("body") : null;
-            Depth = f.Float("depth"); Size = f.Float("size"); Tint = f.String("tint"); Mute = f.Float("mute"); Glow = f.Float("glow");
-            if (Tint.Length != 7 || Tint[0] != '#' || !IsHex(Tint)) throw f.Bad("tint", $"is \"{Tint}\", must be #rrggbb");
-            if (!(Glow >= 0 && Glow <= 10)) throw f.Bad("glow", $"is {Glow}, must be 0 to 10 times the size");
-            if (!(Mute >= 0 && Mute <= 1)) throw f.Bad("mute", $"is {Mute}, must be 0 to 1");
-            if (Model.Length == 0) throw f.Bad("model", $"is empty");
+            Depth = f.Float("depth"); Size = f.Float("size");
             if (!(Depth >= 20 && Depth <= 600)) throw f.Bad("depth", $"is {Depth}, must be 20 to 600 cells below the play plane");
             if (!(Size >= 1 && Size <= 400)) throw f.Bad("size", $"is {Size}, must be 1 to 400 cells across");
+            if (f.Has("sun")) { Sun = f.String("sun"); return; }   // a sun: its look says how it is drawn
+            Model = f.String("model"); Tint = f.String("tint"); Mute = f.Float("mute");
+            if (Tint.Length != 7 || Tint[0] != '#' || !IsHex(Tint)) throw f.Bad("tint", $"is \"{Tint}\", must be #rrggbb");
+            if (!(Mute >= 0 && Mute <= 1)) throw f.Bad("mute", $"is {Mute}, must be 0 to 1");
+            if (Model.Length == 0) throw f.Bad("model", $"is empty");
         }
 
         static bool IsHex(string s)

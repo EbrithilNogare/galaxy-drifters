@@ -11,6 +11,7 @@ namespace GD.UI
         Image frame, glow, icon;
         UiText label;
         bool on, docked;
+        int hex;   // a hexagon key this high (the HUD's menu), 0 = a rounded key
 
         public Button Button { get; private set; }
         public bool On => on;
@@ -21,21 +22,23 @@ namespace GD.UI
             set { Button.interactable = value; Paint(); }
         }
 
-        public void Init(Image frame, Button button, int w, int h, float size, string text, string iconId, float iconScale)
+        public void Init(Image frame, Button button, int w, int h, float size, string text, string iconId, float iconScale, int hex = 0)
         {
-            this.frame = frame; Button = button;
+            this.frame = frame; Button = button; this.hex = hex;
             glow = Kit.Rect("Glow", transform, -Reach, -Reach, w + 2 * Reach, h + 2 * Reach).gameObject.AddComponent<Image>();
-            glow.sprite = Frames.Glow(Radius, Reach, Palette.A(Palette.White, .5f)); glow.type = Image.Type.Sliced; glow.raycastTarget = false;
+            if (hex > 0) { glow.sprite = Frames.HexGlow(hex, Reach, Palette.A(Palette.White, .5f)); glow.rectTransform.sizeDelta = new Vector2(Frames.HexWidth(hex) + 2 * Reach, hex + 2 * Reach); }
+            else { glow.sprite = Frames.Glow(Radius, Reach, Palette.A(Palette.White, .5f)); glow.type = Image.Type.Sliced; }
+            glow.raycastTarget = false;
             glow.transform.SetAsFirstSibling();
             glow.enabled = false;
             var both = iconId != null && !string.IsNullOrEmpty(text);
-            if (!string.IsNullOrEmpty(text)) size = Mathf.Min(size, (w - 6) / Mathf.Max(1f, UiFont.Width(text, 1)));   // a long word in a narrow key gets smaller, never wider than the key
+            if (!string.IsNullOrEmpty(text)) size = Mathf.Min(size, (w - (hex > 0 ? w * .3f : 6)) / Mathf.Max(1f, UiFont.Width(text, 1)));   // a hexagon narrows toward its points   // a long word in a narrow key gets smaller, never wider than the key
             if (iconId != null)
             {
                 var k = iconScale * (both ? .8f : 1f);
                 icon = Kit.Icon(transform, iconId, w / 2f, both ? h / 2f - UiFont.Cap * size * .5f - 1 : h / 2f, k);
             }
-            float ty = both ? h - UiFont.Cap * size - Mathf.Max(3, h * .12f) : (h - UiFont.Cap * size) / 2f;
+            float ty = both ? h - UiFont.Cap * size - Mathf.Max(3, h * (hex > 0 ? .26f : .12f)) : (h - UiFont.Cap * size) / 2f;
             label = Kit.Text(transform, text, w / 2f, ty, Palette.Menu, size, .5f);
             Paint();
         }
@@ -50,7 +53,8 @@ namespace GD.UI
         void Paint()
         {
             if (!frame) return;
-            frame.sprite = Frames.Panel(Radius, on ? (docked ? FrameStyle.DockedLit : FrameStyle.Lit) : docked ? FrameStyle.Docked : FrameStyle.Key);
+            var style = on ? (docked ? FrameStyle.DockedLit : FrameStyle.Lit) : docked ? FrameStyle.Docked : FrameStyle.Key;
+            frame.sprite = hex > 0 ? Frames.Hex(hex, style) : Frames.Panel(Radius, style);
             var ink = docked ? Palette.AmberInk : on ? Palette.White : Palette.Menu;
             if (!Interactable) ink = Palette.A(Palette.Dim, .7f);
             label.Color = ink;

@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter" };
+        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star" };
 
         static VectorLayer[] Source(string id)
         {
@@ -40,6 +40,15 @@ namespace GD.UI
                 "Cell" => new[] { S("M7 5.5h10v15H7zM10 3h4v2.5M10 13h4M12 11v4") },
                 "Lock" => new[] { S("M6.5 11h11v9.5h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") },
                 "Chevron" => new[] { new VectorLayer("M4 7.5l8 8 8-8", w, 4f) },   // a rank mark (the level's grade)
+                "Hp" => new[] { S("M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z") },   // HP: a cross (round 3 bars: the icons the user picked)
+                "Shield" => new[] { S("M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z") },
+                "Energy" => new[] { S("M13.5 2.5L5.5 13.5h6l-1.5 8 8.5-11.5h-6z") },   // the battery: a bolt
+                "Power" => new[] { S("M12 3v8M7.2 6.2a7.5 7.5 0 1 0 9.6 0") },
+                "Regen" => new[] { S("M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v5h-5") },
+                "Speed" => new[] { S("M3 16a9 9 0 0 1 18 0M12 16l5-6") },
+                "Laser" => new[] { S("M4 20L14 10M14 10l2-6 4 4-6 2M17 7l3-3") },
+                "Engine" => new[] { S("M8 3h8l2 9H6zM9 12l-2 9h10l-2-9") },
+                "Star" => new[] { F("M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4-4.9-4.4 6.5-.7z") },   // a step of a rank (filled)
                 "Lode" => new[]
                 {
                     new VectorLayer("M12 2.2L6.7 8.6V15.8L12 21.8z", Palette.Hex("#d9b8ff")), new VectorLayer("M12 2.2L17.3 8.6V15.8L12 21.8z", Palette.Hex("#8a4fe0")),

@@ -86,12 +86,30 @@ namespace GD.UI
             return bar;
         }
 
+        /// <summary>A stat row w × h: a coloured icon and a slanted bar <paramref name="barH"/> high with "value/max" inside (the HUD's status, the Fit screen's stats); which effects it shows: <see cref="UiStatRow.Init"/>.</summary>
+        public static UiStatRow StatRow(Transform parent, float x, float y, int w, int h, int barH, string icon, Color32 colour, float size, int numbers,
+            bool hits = false, bool repairs = false, bool fills = false, int deltaW = 0, bool tenths = false, bool showMax = true)
+        {
+            var row = Rect("Stat " + icon, parent, x, y, w, h).gameObject.AddComponent<UiStatRow>();
+            row.Init(icon, colour, w, h, barH, size, numbers, hits, repairs, fills, deltaW, tenths, showMax);
+            return row;
+        }
+
+        /// <summary>A hexagon key standing on a point, <paramref name="h"/> high (the HUD's menu): the icon above, the label under it; x, y its top-left corner.</summary>
+        public static UiButton HexButton(Transform parent, float x, float y, int h, string label, UnityAction click, float size, string icon, float iconScale)
+        {
+            var w = Mathf.CeilToInt(Frames.HexWidth(h));
+            var b = Button(parent, x, y, w, h, label, click, size, icon, iconScale, Corner.TopLeft, h);
+            return b;
+        }
+
         /// <summary>A key: the label and/or an icon in its middle (both: the icon above, the label under it, as the menu row).</summary>
-        public static UiButton Button(Transform parent, float x, float y, int w, int h, string label, UnityAction click, float size = 1, string icon = null, float iconScale = 1, Corner corner = Corner.TopLeft)
+        public static UiButton Button(Transform parent, float x, float y, int w, int h, string label, UnityAction click, float size = 1, string icon = null, float iconScale = 1, Corner corner = Corner.TopLeft, int hex = 0)
         {
             var rt = Rect("Button " + (label?.Length > 0 ? label : icon), parent, x, y, w, h, corner);
             var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = Frames.Panel(UiButton.Radius, FrameStyle.Key); img.type = Image.Type.Sliced;
+            if (hex > 0) { img.sprite = Frames.Hex(hex, FrameStyle.Key); img.alphaHitTestMinimumThreshold = .1f; }
+            else { img.sprite = Frames.Panel(UiButton.Radius, FrameStyle.Key); img.type = Image.Type.Sliced; }
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.colors = new ColorBlock
@@ -102,7 +120,7 @@ namespace GD.UI
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             if (click != null) button.onClick.AddListener(click);
             var ui = rt.gameObject.AddComponent<UiButton>();
-            ui.Init(img, button, w, h, size, label ?? "", icon, iconScale);
+            ui.Init(img, button, w, h, size, label ?? "", icon, iconScale, hex);
             return ui;
         }
 

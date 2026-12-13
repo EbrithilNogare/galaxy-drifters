@@ -133,6 +133,36 @@ namespace GD.UI.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        [Test]
+        public void AStatRowShowsAHitAsALagAndAFlashARepairAsLightAndAFullBarAsFull()
+        {
+            var root = new GameObject("r", typeof(RectTransform));
+            try
+            {
+                var row = Kit.StatRow(root.transform, 0, 0, 160, 14, 9, "Hp", Palette.Of(BarKind.Hp), .8f, 30, hits: true, repairs: true, fills: true);
+                row.Set(100, 100, 10f);
+                Assert.IsTrue(row.Full, "at its most the bar says full");
+                var whole = row.Filled;
+                row.Set(60, 100, 10.05f);
+                Assert.IsFalse(row.Full);
+                Assert.Less(row.Filled, whole);
+                Assert.AreEqual(whole, row.Lagging, "what the hit took stays pale on the track");
+                Assert.IsTrue(row.Flashing, "the edge flashes");
+                for (var i = 1; i <= 29; i++) row.Set(60, 100, 10.05f + i * .05f);   // frame by frame: the lag holds, then drains
+                Assert.IsFalse(row.Flashing);
+                Assert.AreEqual(0, row.Lagging, "the lag has drained after the fill");
+                for (var i = 1; i <= 8; i++) row.Set(60 + i, 100, 11.5f + i * .05f);
+                Assert.Greater(row.Light, 0f, "growing back: the repair light");
+                Assert.AreEqual("68/100", row.Value, "the number stays in its place, no jump");
+                row.Preview(60, 100, 80);
+                Assert.AreEqual("80/100", row.Value, "a preview shows what the number would become");
+                var alone = Kit.StatRow(root.transform, 0, 20, 160, 14, 9, "Shield", Palette.Of(BarKind.Shield), .8f, 4, showMax: false);
+                alone.Preview(350, 7000, null);
+                Assert.AreEqual("350", alone.Value, "a Fit number without its maximum: never read as a share of a tank");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         // ---------- icons ----------
 
         [Test]
