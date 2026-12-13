@@ -17,7 +17,7 @@ A long body with a spine, two big gun pods on struts (four guns in a column on e
 ## Layout
 1. **Lower hull** is the plan (nose y 7.31, widest 3.75 from y 4.5 to -4.625, stern -5.69 at 2.75). Stations y -> (keel, chine, roof z): 6.75 -> (0, .22, 1.2); 5.5 -> (-.2, .1, 1.45); 4.6 to -4.625 -> (-.42, 0, 1.65); stern -> (-.25, .05, 1.85).
 2. **Upper hull**: the plan less 0.7, at least grid + .42; a ledge 0.7 wide at z .74.
-3. **Roof**: a spine ridge y 3.9 to -2.9 (half .35, .13 high), a sensor head at y 6.3, two armour plates each side, window dashes on the slopes, an airlock hatch on each ledge at y .5.
+3. **Roof**: a spine ridge y 3.9 to -2.9 (half .35, .13 high), a sensor head at y 6.3, two armour plates each side, dark glass bridge panes (`window_glass`) in the nose and portholes along the slopes, an airlock hatch on each ledge at y .5.
 4. **Stern**: radiator block (y -3.5, half 1.2), engine frame, two sockets (x +-.5).
 5. **Pods**: the plan's pod on each side, roof z 1.42, two struts each (z .55).
 6. **Guns**: ten: four on each pod at x +-5.375, y 3.2, 1.2, -.8, -2.8 (barbettes .25), two on the nose shoulders at (+-1.15, 5.3) (barbettes .4).
@@ -25,7 +25,7 @@ A long body with a spine, two big gun pods on struts (four guns in a column on e
 8. **Inside**: deck 1: the lab (full size), suits, lockers and tools, screens, galley, capsules, racks, stairs, the engine room, and gun-power pods (cells, tanks, pumps); deck 2: servers, racks, capsules, a bridge with a holo table, and magazines with a hoist under each gun.
 
 ## Colour and light
-Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: dark glass windows (`window_glass`: glossy, never lit, never blue; user, 2026-12-13): bridge panes on the nose slopes, portholes along the crew decks, none on pods, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
 
 ## Anchors
 `laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
@@ -37,7 +37,7 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 ## Measured
 
 - Size: 13 x 13.96 x 2.53 cells (across x along x height); lowest z -0.42, highest z 2.11.
-- Triangles: 1582.
+- Triangles: 1566.
 - Materials by surface area: `paint_base_dark` 30%, `metal_dark` 25%, `paint_base` 16%, `paint_1` 11%, `metal_mid` 9%, `paint_1_dark` 7%, `metal_black` 1%.
 - Anchors: engine x4, laser x10.
 ### Top view (front = top row, one character = 1.18 x 1.16 cells, left = -x)
@@ -61,17 +61,17 @@ Paint map of what is seen from above:
 ....aaa....
 ...caaac...
 bdca.a.acdb
-e..hbfbh..e
+e..ibfbi..e
 cccdb.bdccc
-e.jhbfbhj.e
+e.jibfbij.e
 bdcababacdb
-...hb.bh...
+...ib.bi...
 cccdbfbdccc
 bd...g...db
 ..ca.a.ac..
 .....cc....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `metal_mid`, `d` = `paint_1_dark`, `e` = `metal_dark`, `f` = `paint_base_dark`, `g` = `metal_black`, `h` = `window`, `j` = `hazard`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `metal_mid`, `d` = `paint_1_dark`, `e` = `metal_dark`, `f` = `paint_base_dark`, `g` = `metal_black`, `i` = `window_glass`, `j` = `hazard`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (-0.50, -5.70, 1.03)
@@ -91,9 +91,7 @@ Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `metal_mid`, `d` = `paint_1_dark
 
 ### Lit faces (the only glow)
 - `laser_glow`: 20 faces, e.g. (-1.2,6.5) (-1.1,6.5) (1.1,6.5) (1.2,6.5) (-5.5,4.4) (-5.3,4.4) (5.3,4.4) (5.5,4.4) (-5.5,2.4) (-5.3,2.4) ...
-- `window`: 16 faces, e.g. (-6.4,3.0) (6.4,3.0) (-2.9,2.8) (2.9,2.8) (-2.9,1.4) (2.9,1.4) (-6.4,1.2) (6.4,1.2) (-2.9,0.1) (2.9,0.1) ...
 - `lamp_y`: 6 faces, e.g. (-3.9,1.9) (3.9,1.9) (-3.4,0.1) (3.4,0.1) (-3.9,-2.3) (3.9,-2.3)
-- `window_cool`: 4 faces, e.g. (-1.6,6.4) (1.6,6.4) (-1.8,5.9) (1.8,5.9)
 - `engine_glow`: 4 faces, e.g. (-0.5,-6.6) (-0.5,-6.6) (0.5,-6.6) (0.5,-6.6)
 - `lamp_g`: 2 faces, e.g. (6.2,4.0) (6.2,-3.5)
 - `lamp_r`: 2 faces, e.g. (-6.2,4.0) (-6.2,-3.5)

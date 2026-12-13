@@ -6,7 +6,7 @@ import bpy
 import kit
 from kit import B, part_def, tri_count
 from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
-                     decal_rect, slope_dashes, greeble, Props, place_lab, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
+                     decal_rect, bridge, portholes, greeble, Props, place_lab, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
 
 POD_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 # the two-tier body: keel, chine (the plan's outline), lower wall up to a ledge at floor 2, the upper hull, its sloped edge and the roof
@@ -47,7 +47,7 @@ def maxf_hull(b, S):
          (lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1]), (-lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1])], ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
     b.lathe((0, 4.25, 1.85), (0, 4.25, 2.2), [(0, .32), (.4, .3), (1, .12)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')     # sensor head
     for k in range(5):                                                                    # radiator slots along the ridge
-        decal_rect(b, (0, 2.9 - k * 1.1, 2.03 + .006), (.55, .5), (0, 0, 1), 'metal_black')
+        decal_rect(b, (0, 2.9 - k * 1.1, 2.03 + .012), (.55, .5), (0, 0, 1), 'metal_black')
 
     # roof: armour plates in colour 1 beside the spine, accent stripes, skylights of both decks on the upper slopes
     def roof():
@@ -58,13 +58,13 @@ def maxf_hull(b, S):
         decal_rect(b, (.92, .3, 1.66), (.05, 5.6), (0, 0, 1), 'paint_2')
     b.sym(roof)
     for i, j in ((6, 7), (8, 9)):                                                         # windows: right and left upper slope
-        slope_dashes(b, H, i, j, 3.3, 2.0, 4, .35, .6, 'window')
-        slope_dashes(b, H, i, j, -1.1, -2.3, 3, .35, .6, 'window')
-        slope_dashes(b, H, i, j, 5.4, 3.9, 3, .35, .6, 'window_cool')
+        portholes(b, H, i, j, 3.3, 2.0, 4, .35, .6)
+        portholes(b, H, i, j, -1.1, -2.3, 3, .35, .6)
+        bridge(b, H, i, j, 5.4, 3.9, 3, .35, .6)
     for sx in (-1, 1):                                                                    # crew airlocks on the ledges at the waist, seen from above
         x = sx * 2.65
         decal_rect(b, (x, .45, LEDGE + .028), (S.u(3.6), S.u(3.6)), (0, 0, 1), 'hazard')
-        decal_rect(b, (x, .45, LEDGE + .032), (S.u(2.6), S.u(2.6)), (0, 0, 1), 'metal_black')
+        decal_rect(b, (x, .45, LEDGE + .036), (S.u(2.6), S.u(2.6)), (0, 0, 1), 'metal_black')     # .008 over the hazard: still apart when the Hush shrinks it
         decal_rect(b, (x, -.1, LEDGE + .03), (.06, .06), (0, 0, 1), 'lamp_y')
 
     # engine house: a raised block over the engine slots with a radiator deck in colour 1
@@ -88,7 +88,6 @@ def maxf_hull(b, S):
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.2), ((x0 + x1) / 2 + (x1 - x0) / 4, -.2), (x1, .12), (x1, 1.12),
                      (x1 - .28, POD_TOP), (x0 + .28, POD_TOP), (x0, 1.12), (x0, .12)], POD_MATS)
             pods.append(P)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 6, .25, .55, 'window')        # crew windows on the outer slope
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')
         for f in S.fins:                                                                  # the plan's fins: swept blades, below the gun barrels
@@ -146,6 +145,7 @@ def maxf_floor(b, S, f):
     the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
     K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1)
     z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts
+    iw = lambda y: wall(y) - S.wall                                                       # the inner face of the side wall: rows stand against it
     D, lab_y, t = K.D, K.lab_y, K.t
     P.walk(-2.45, hy + .12, 2.45, hy + .42)                                               # cross walkway in front of the grid
 
@@ -203,12 +203,12 @@ def maxf_floor(b, S, f):
                     low_wall(wall(sy) + .14, sy + e * .26, 4.0, sy + e * .26, .3)
                 P.door(wall(sy) - u(.3), sy, 90, w=3.0)
             # along the side: space suits, lockers, an airlock under the roof hatch, terminals, the stairs up, power cells
-            P.bank(wall(2.5), 2.5, wall(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
-            P.bank(wall(1.15), 1.15, wall(.95), .95, .6, 2.0, 'lockers', side=-1)
+            P.bank(iw(2.5), 2.5, iw(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
+            P.bank(iw(1.15), 1.15, iw(.95), .95, .6, 2.0, 'lockers', side=-1)
             P.airlock(2.65, .45)
-            P.bank(wall(-.1), -.1, wall(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
+            P.bank(iw(-.1), -.1, iw(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
             P.stairs(wall(-2.0) - u(1.0), -2.0, 0)
-            P.bank(wall(-2.6), -2.6, wall(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
+            P.bank(iw(-2.6), -2.6, iw(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0), 3.4, 'cool', 9)
             # engine room at the stern: coolant tanks, conduits from the engine slots, screens on the stern wall
             P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
@@ -219,10 +219,10 @@ def maxf_floor(b, S, f):
         else:
             P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
             # along the side: computer racks at the front, life support at the back, the stairwell from deck 1
-            P.bank(wall(3.4), 3.4, wall(1.9), 1.9, .6, 2.2, 'servers', side=-1)
+            P.bank(iw(3.4), 3.4, iw(1.9), 1.9, .6, 2.2, 'servers', side=-1)
             P.rail(wall(-1.65) - u(2.1), -1.65, wall(-1.65) - u(2.1), -2.35)
             P.rail(hx + .45, -1.65, wall(-1.65) - u(.3), -1.65)
-            P.bank(wall(-2.55), -2.55, wall(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
+            P.bank(iw(-2.55), -2.55, iw(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0) + .05, 3.4, 'cool', 10)
             # power room at the stern: machines with a lit top, capacitor banks
             P.machine(1.85, -4.3, 3.2, 4.2, 2.4, glow='mod_power_glow')
@@ -309,11 +309,10 @@ def nano_hull(b, S):
     decal_rect(b, (0, -2.95, 1.126), (.8, .07), (0, 0, 1), 'paint_2')
     hx, hy = NANO_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .958), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .22, .96), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .22, .967), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.2, -.9, 3, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.5, -2.2, 2, .3, .6, 'window')
+        bridge(b, H, i, j, 1.2, -.9, 3, .3, .6)                                         # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.5, -2.0), (.5, -2.0), (.6, -2.15), (.6, -2.95), (.45, -3.1), (-.45, -3.1), (-.6, -2.95), (-.6, -2.15)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
@@ -334,7 +333,6 @@ def nano_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
                      (x1 - .2, NANO_POD_TOP), (x0 + .2, NANO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 5, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx, (ys[0] + ys[-1]) / 2, NANO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -465,11 +463,10 @@ def micro_hull(b, S):
         decal_rect(b, (0, y, H.roof(y) + .005), (w, h), (0, 0, 1), 'paint_2')
     hx, hy = MICRO_AIRLOCK                                                               # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .958), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, .96), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .2, .967), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.75, -1.0, 5, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.4, -2.25, 2, .3, .6, 'window')
+        bridge(b, H, i, j, 1.75, -1.0, 5, .3, .6)                                       # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.9, -1.95), (.9, -1.95), (1.05, -2.1), (1.05, -2.9), (.9, -3.05), (-.9, -3.05), (-1.05, -2.9), (-1.05, -2.1)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
@@ -490,7 +487,6 @@ def micro_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
                      (x1 - .2, MICRO_POD_TOP), (x0 + .2, MICRO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 6, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, MICRO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -635,11 +631,10 @@ def mili_hull(b, S):
         decal_rect(b, (0, y, H.roof(y) + .012), (w, h), (0, 0, 1), 'paint_2')
     hx, hy = MILI_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, 1.005), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, 1.008), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, 1.01), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, 1.011), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .2, 1.017), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.4, -1.4, 6, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.9, -2.9, 3, .3, .6, 'window')
+        bridge(b, H, i, j, 1.4, -1.4, 6, .3, .6)                                        # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.95, -1.95), (.95, -1.95), (1.1, -2.1), (1.1, -2.95), (.95, -3.1), (-.95, -3.1), (-1.1, -2.95), (-1.1, -2.1)], .98, 1.2, 'paint_1_dark', top='paint_1', inset=.03)
@@ -660,7 +655,6 @@ def mili_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .62),
                      (x1 - .24, MILI_POD_TOP), (x0 + .24, MILI_POD_TOP), (x0, .62), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 7, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')
             decal_rect(b, (cx - .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')

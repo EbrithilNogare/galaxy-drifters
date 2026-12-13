@@ -17,7 +17,7 @@ A glowing hull, anything above the keels of ships flying over it (more than abou
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 152.29 x 148 x 2.85 cells (across x along x height); lowest z -4, highest z -1.15.
+- Size: 152.27 x 148 x 2.85 cells (across x along x height); lowest z -4, highest z -1.15.
 - Triangles: 13368.
 - Materials by surface area: `station_white` 37%, `station_grey` 29%, `station_dark` 15%, `solar` 5%, `runway` 4%, `trim_orange` 3%, `metal_light` 2%, `metal_mid` 2%.
 - Anchors: dock x1.

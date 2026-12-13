@@ -8,7 +8,7 @@ import bpy
 import kit
 from kit import B, part_def
 import shipkit
-from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, barbette, engine_mount, blade, decal_rect, slope_dashes,
+from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, barbette, engine_mount, blade, decal_rect, bridge, portholes,
                      greeble, person, lab_room)
 from fleet import POD_MATS, BODY_MATS
 
@@ -78,8 +78,8 @@ def sensor(b, x, y, z, r=.3, h=.35):
 def hatch(b, S, x, y, z, m=3.2):
     """A crew airlock hatch seen from above (on a ledge or a roof)."""
     decal_rect(b, (x, y, z + .004), (S.u(m), S.u(m)), (0, 0, 1), 'hazard')
-    decal_rect(b, (x, y, z + .007), (S.u(m - 1), S.u(m - 1)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (x, y - S.u(m) * .8, z + .009), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (x, y, z + .010), (S.u(m - 1), S.u(m - 1)), (0, 0, 1), 'metal_black')      # layers .006 apart: still apart in a Hush chunk
+    decal_rect(b, (x, y - S.u(m) * .8, z + .016), (.06, .06), (0, 0, 1), 'lamp_y')
 
 def stern(b, S, H, tbl, y0, hw):
     """The stern: a raised radiator block over the engine rooms (colour 1), the engine frame on the stern face and an empty socket for every thruster."""
@@ -103,13 +103,12 @@ def struts(b, S, z, xshift=0):
         b.lathe((bar['x0'] + xshift, yc, z), (bar['x1'] + xshift, yc, z), [(0, r), (1, r)], 6, 'metal_mid')
         decal_rect(b, ((bar['x0'] + bar['x1']) / 2 + xshift, yc, z + r * .87 + .004), (.06, r), (0, 0, 1), 'lamp_y')
 
-def pod_loft(b, poly, top, inset=.28, keel=-.2, win=True, strip=True, mats=POD_MATS):
+def pod_loft(b, poly, top, inset=.28, keel=-.2, strip=True, mats=POD_MATS):
     """A pod lofted over its plan polygon: a keel, vertical flanks to a shoulder, a roof. Returns the Loft."""
     ys = sorted({y for _, y in poly}, reverse=True)
     ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
     P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, keel), ((x0 + x1) / 2 + (x1 - x0) / 4, keel), (x1, .12), (x1, top - .3),
              (x1 - inset, top), (x0 + inset, top), (x0, top - .3), (x0, .12)], mats)
-    if win: slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 4, .25, .55, 'window')
     if strip:
         cx = sum(x for x, _ in poly) / len(poly)
         decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, top + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')
@@ -332,8 +331,8 @@ def mids_hull(b, S):
     spine(b, H, 3.3, -2.2, .28, .12)
     sensor(b, 0, 4.1, H.roof(4.1) - .02, .26, .3)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 4.6, 3.4, 3, .35, .6, 'window_cool')
-        slope_dashes(b, H, i, j, 2.0, -1.2, 3, .35, .6, 'window')
+        bridge(b, H, i, j, 4.6, 3.4, 3, .35, .6)
+        portholes(b, H, i, j, 2.0, -1.2, 3, .35, .6)
     plates(b, H, tbl, .45, [(2.6, .5), (.3, -1.5)])
     stern(b, S, H, tbl, -2.8, .85)
     def side():
@@ -379,7 +378,7 @@ def midt_hull(b, S):
     H = tier_hull(b, S, tbl)
     sensor(b, 0, 4.9, H.roof(4.9) - .02, .3, .35)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 5.0, 3.7, 3, .35, .6, 'window_cool')
+        bridge(b, H, i, j, 5.0, 3.7, 3, .35, .6)
     plates(b, H, tbl, .15, [(3.0, 1.0), (.8, -1.2), (-1.4, -3.0)])
     decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 6.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -3.3, 1.0)
@@ -434,15 +433,15 @@ def bigs_hull(b, S):
     H = tier_hull(b, S, tbl)
     sensor(b, 0, 6.0, H.roof(6.0) - .02, .28, .32)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 6.3, 5.2, 3, .35, .6, 'window_cool')
-        slope_dashes(b, H, i, j, 3.0, .5, 3, .35, .6, 'window')
+        bridge(b, H, i, j, 6.3, 5.2, 3, .35, .6)
+        portholes(b, H, i, j, 3.0, .5, 3, .35, .6)
     plates(b, H, tbl, .45, [(3.2, .8), (.4, -1.8)])
     stern(b, S, H, tbl, -3.7, 1.05)
     wing, nac = S.pods
     wing = [(max(x, 2.05), y) for x, y in wing]                                   # the part of the wing inside the body is not built
     wmats = POD_MATS[:4] + ['paint_base'] + POD_MATS[5:]
     def side():
-        pod_loft(b, wing, BIGS_WING, inset=.4, win=False, mats=wmats)
+        pod_loft(b, wing, BIGS_WING, inset=.4, mats=wmats)
         pod_loft(b, nac, BIGS_NAC, inset=.28)
         for f in S.fins: blade(b, f, .3, .55, .95, 'paint_2_dark', 'paint_2')
     b.sym(side)
@@ -493,7 +492,7 @@ def bigt_hull(b, S):
     H = tier_hull(b, S, tbl)
     sensor(b, 0, 5.6, H.roof(5.6) - .02, .3, .35)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 6.0, 4.6, 3, .35, .6, 'window_cool')
+        bridge(b, H, i, j, 6.0, 4.6, 3, .35, .6)
     plates(b, H, tbl, .15, [(3.8, 1.8), (1.6, -.4), (-.6, -2.6), (-2.8, -4.2)])
     decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 8.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -3.9, 1.0)
@@ -544,8 +543,8 @@ def max_hull(b, S):
     spine(b, H, 3.9, -2.9, .35, .13)
     sensor(b, 0, 6.3, H.roof(6.3) - .02, .3, .35)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 6.6, 5.7, 2, .35, .6, 'window_cool')
-        slope_dashes(b, H, i, j, 3.5, -2.0, 4, .35, .6, 'window')
+        bridge(b, H, i, j, 6.6, 5.7, 2, .35, .6)
+        portholes(b, H, i, j, 3.5, -2.0, 4, .35, .6)
     plates(b, H, tbl, .6, [(3.7, 1.4), (1.2, -1.2), (-1.4, -2.9)])
     stern(b, S, H, tbl, -3.5, 1.2)
     for sx in (-1, 1):
@@ -594,13 +593,13 @@ def maxs_hull(b, S):
     spine(b, H, 3.2, -2.9, .3, .12)
     sensor(b, 0, 5.2, H.roof(5.2) - .02, .28, .32)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 6.0, 4.8, 3, .35, .6, 'window_cool')
-        slope_dashes(b, H, i, j, 2.8, -1.8, 3, .35, .6, 'window')
+        bridge(b, H, i, j, 6.0, 4.8, 3, .35, .6)
+        portholes(b, H, i, j, 2.8, -1.8, 3, .35, .6)
     plates(b, H, tbl, .5, [(2.8, .8), (.5, -2.0)])
     stern(b, S, H, tbl, -3.1, 1.6)
     def side():
         struts(b, S, .45)
-        for poly in S.pods: pod_loft(b, poly, MAXS_TOP, inset=.24, win=False)
+        for poly in S.pods: pod_loft(b, poly, MAXS_TOP, inset=.24)
         for f in S.fins: blade(b, f, .3, .6, .95, 'paint_2_dark', 'paint_2')
     b.sym(side)
     nav_lights(b, 5.0, (3.0,), MAXS_TOP)
@@ -641,7 +640,7 @@ def maxt_hull(b, S):
     H = tier_hull(b, S, tbl, zwmin=1.95)
     sensor(b, 0, 7.2, H.roof(7.2) - .02, .32, .38)
     for i, j in ((6, 7), (8, 9)):
-        slope_dashes(b, H, i, j, 7.4, 6.0, 3, .35, .6, 'window_cool')
+        bridge(b, H, i, j, 7.4, 6.0, 3, .35, .6)
     plates(b, H, tbl, .15, [(4.9, 2.4), (2.1, -.5), (-.8, -3.2), (-3.4, -5.0)])
     decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 10.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -4.7, 1.2)

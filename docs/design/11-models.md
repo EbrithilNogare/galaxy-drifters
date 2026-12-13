@@ -9,8 +9,8 @@ Everything in space was made by someone, and you can tell who from above at a gl
 
 | Maker | Shape rule | Colours | Lights |
 |---|---|---|---|
-| **People** (Earth's companies) | Plates on gunmetal frames, hexagon sockets, the ship recipe's language. Everything is a tool | Dark paint, gunmetal, hazard yellow trim, rust orange | Warm window dashes, small lamps, cyan engines |
-| **Aliens** (Krett, Wenna, Oolm, Tesk) | One shape rule per species (`species[].look`), never human parts: no windows, no hazard stripes, no hexagon sockets | The species' three hull colours (`species[].hull`), dark to light | Only the species' accent (`species[].accent`) |
+| **People** (Earth's companies) | Plates on gunmetal frames, hexagon sockets, the ship recipe's language. Everything is a tool | Dark paint, gunmetal, hazard yellow trim, rust orange | Dark glass windows on ships, warm window dashes on stations, small lamps, cyan engines |
+| **Aliens** (Krett, Wenna, Oolm, Tesk) | One shape rule per species (`species[].look`), never human parts: no windows, no hazard stripes, no hexagon sockets | The species' three hull colours, dark to light, palette names in `species[].art` | Only the species' glow, the fourth name of `species[].art` |
 | **Nature** (rocks, planets, suns, black holes) | No straight edges and no symmetry; faceted lumps | Muted greys and earth colours | Only ore veins, suns and the black hole's disc |
 
 The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** are the one maker with perfect geometry.
@@ -64,6 +64,12 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 - **Salvage:** a sealed hexagonal canister (0.4 cell) with a band in the tier's colour and a gold ring (`salvage_glow`).
 - **Alien drops** (0.4 cell, the species' accent glow): Krett Teeth = a curved crystal fang; Wenna Silk = a wound cocoon; Oolm Gel = a blob in a membrane; Tesk Glyphs = a tablet of nested squares.
 
+## Human NPC ships (Earth Mining)
+**What for:** the humans in Sol who are not the player's company fly their own ships (decision 2026-12-13), so you never mistake a pilot for one of your own. One family, `art/crew.py`, specs `art/specs/crew_<role>.md`: the recipe's language (lofted hull, plates, hexagon mounts and sockets, dark glass windows), but the company's livery and silhouettes no player class has. Livery: the dark base hull, khaki panels (`crew_1`, `crew_1_dark`) and hazard-yellow bands (`crew_2`) where the player's ships wear `paint_1` and `paint_2`; never the player's paint channels. Hull only: `laser_` and `engine_` anchors, no floors, no detail layer, within `art.budget` `crew`.
+- **Miner** (`crew_miner`, 10.3 cells, the Mining Operation's crew, `data/foes.json` midt): a broad flat hull, a drill drum and two yellow grab jaws at the nose, three open ore bins on its back, a cab set off to the left, one mount.
+- **Hauler** (`crew_hauler`, 7 cells, the traffic that flies the Micro and the Mili today): a spine with a cab at the nose and six containers on side racks, one engine, no guns.
+- **Patrol** (`crew_patrol`, 8 cells, the escort that flies the Max Fighter today): a narrow arrowhead, a dark glass canopy, an amber light bar, two gun sponsons on struts.
+
 ## Human stations
 **What for:** the harbour: safety, trade, repair, respawn. From above it must read as "land here" before it reads as anything else.
 - 150 cells across, more than a screen: you fly across it to the dock. Ships fly over it, so it lies under the play plane: its top at z = −1.5, under the keels.
@@ -108,7 +114,9 @@ Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunk
 | `space.py` | Suns, planets, moons, the black hole |
 | `aliens.py` | The four species' shape rules: ships and stations |
 | `hush.py` | The Hush, from wreck chunks |
+| `crew.py` | The human NPC ships of Earth Mining (miner, hauler, patrol) |
 | `review.py` | Renders a family's check sheet (game camera and 3/4, a line-up beside the Max Fighter for scale) |
+| `check_model.py`, `render_views.py` | The geometry checker and the four-view contact sheet of any model (`06-art-style.md` → Check a model) |
 | `export.py` | `game/Assets/_Game/Art/Models/<Family>/<id>.glb` for the game, copies of library parts as `part:` nodes filled from `Models/parts.glb` |
 
 Check a model: `blender -b --factory-startup -P review.py -- <family|group|id|prefix> <out dir>`, then `python3 sheet.py <out dir> <out.png> catalog "<title>"`. Every model prints `TRIS` against its budget and `SIZE` against `art.models` (`catalog.py` alone checks without rendering).

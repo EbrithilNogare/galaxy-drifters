@@ -261,12 +261,15 @@ def terran(b):
             lon += step
         lat += LAND_STEP
     vs, _, faces, *_ = delaunay_2d_cdt(pts, edges, [], 0, 1e-6, False)
-    lift = EARTH_R * 1.006
+    lift = EARTH_R * 1.009
     for tri in faces:
         cx = sum(vs[k].x for k in tri) / len(tri); cy = sum(vs[k].y for k in tri) / len(tri)
         if not _inside(loops, cx, cy): continue
         w = [to_world(_geo(vs[k].y, vs[k].x)) for k in tri]
         if max(p.dot(f) for p in w) < LAND_BACK: continue
+        a2 = sum(vs[tri[k]].x * vs[tri[(k + 1) % 3]].y - vs[tri[(k + 1) % 3]].x * vs[tri[k]].y for k in range(3))
+        n3 = (w[1] - w[0]).cross(w[2] - w[0]) * (1 if a2 > 0 else -1)
+        if n3.dot(w[0] + w[1] + w[2]) <= 0: continue                         # folded over near the pole: it would face into the ball
         b.face([b.vert(p * lift) for p in w], _land_colour(cx, cy, zones, lines, _inside([green], cx, cy)))
     def sky(c, n, i):
         v = c.normalized()
@@ -300,10 +303,12 @@ def ringed(b):
     b.radial = None          # the rings share the mesh: smooth by angle instead
     rnd = random.Random(21)
     with b.at(rx=math.radians(-28), rz=math.radians(18)):
-        for r0, r1, m in ((4.8, 5.4, 'ring_2'), (5.6, 6.2, 'ring_1'), (6.3, 6.7, 'ring_3'), (6.8, 7.2, 'ring_2'), (7.35, 7.6, 'ring_1'), (7.65, 7.8, 'ring_3')):
+        rings = ((4.8, 5.4, 'ring_2'), (5.6, 6.2, 'ring_1'), (6.3, 6.7, 'ring_3'), (6.8, 7.2, 'ring_2'), (7.35, 7.6, 'ring_1'), (7.65, 7.8, 'ring_3'))
+        for j, (r0, r1, m) in enumerate(rings):
             n = 24
             jit = [1 + rnd.uniform(-.012, .012) for _ in range(n)]
-            o = [(r1 * jit[k] * math.cos(k * 2 * math.pi / n), r1 * jit[k] * math.sin(k * 2 * math.pi / n)) for k in range(n)]
+            nxt = rings[j + 1][0] - .02 if j + 1 < len(rings) else 99      # a ring's ragged edge never reaches into the next one
+            o = [(min(r1 * jit[k], nxt) * math.cos(k * 2 * math.pi / n), min(r1 * jit[k], nxt) * math.sin(k * 2 * math.pi / n)) for k in range(n)]
             i = [(r0 * math.cos(k * 2 * math.pi / n), r0 * math.sin(k * 2 * math.pi / n)) for k in range(n)]
             b.ring(o, i, -.04, .04, m)
 

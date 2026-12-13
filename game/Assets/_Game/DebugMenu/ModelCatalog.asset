@@ -382,3 +382,15 @@ MonoBehaviour:
     name: Thruster
     path: Gear/thruster.glb
     model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
+  - group: Crew
+    name: Crew Hauler
+    path: Crew/crew_hauler.glb
+    model: {fileID: 5684966164610451845, guid: 39d791f595ac14c3dbb323b2f07c925c, type: 3}
+  - group: Crew
+    name: Crew Miner
+    path: Crew/crew_miner.glb
+    model: {fileID: 5959514051980774796, guid: 1c5e99846d3ab4121986f2e901a60993, type: 3}
+  - group: Crew
+    name: Crew Patrol
+    path: Crew/crew_patrol.glb
+    model: {fileID: -3515793366294510418, guid: 28dada484d76f4f08ba4d806ba175561, type: 3}

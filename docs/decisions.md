@@ -417,3 +417,7 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-13 — Lab: the room on the left, its menu always open on the right; clicking a machine selects it, never zooms. Fit and Lab show an interior model of the ship, never the turret. — User.
 - 2026-12-13 — Settings are one level: section tabs on top, each section one scrolling list. Map opens only from the minimap. Universe map: galaxies stay put, the map drags. Garage and its bottom list show the 3D ship. — User.
 - 2026-12-13 — Process: the AI never builds its first intuitive take of a look; it weighs variants as a human designer would (CLAUDE.md rule). — User.
+- 2026-12-13 — Models take colours only from a 32-colour palette in `art/kit.py` (no colour literals; checked); each species has fixed palette names (`art` in gdd-data.js) so Krett mint, Tesk frost and the engine cyan stay apart. — AI, from the user's ask for one shared model base.
+- 2026-12-13 — Ship windows are dark reflective glass, never blue; crewless pods have none. — User.
+- 2026-12-13 — `art/check_model.py` checks every model (z-fight, clip, normals, degenerate, loose, materials) against `art/check_baseline.txt`, which may only shrink; planted faults self-test it in `tools/check.js`. — User asked for the checker; AI design.
+- 2026-12-13 — Humans outside the player's company fly the Crew family (`crew_miner`, `crew_hauler`, `crew_patrol`): khaki and yellow livery. — AI, from the user's ask.

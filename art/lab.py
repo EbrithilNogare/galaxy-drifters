@@ -27,12 +27,11 @@ def _shell(b, S):
     W, D = S.lab; u = S.u; t, h = u(T), u(RIM)
     b.box(0, D / 2 + t / 2, 0, W + 2 * t, t, h, 'furn_dark', top='furn_mid')
     for e in (-1, 1): b.box(e * (W / 2 + t / 2), 0, 0, t, D, h, 'furn_dark', top='furn_mid')
-    decal_rect(b, (0, D / 2, h * .62), (W * .9, u(.12)), (0, -1, 0), 'trim_glow')           # a light strip along the far wall
+    decal_rect(b, (0, D / 2 - .004, h * .62), (W * .9, u(.12)), (0, -1, 0), 'trim_glow')           # a light strip along the far wall
     for x in (-W * .46, -W * .16, W * .16, W * .46): b.box(x, D / 2 - u(.1), 0, u(.5), u(.2), h, 'furn_mid')    # pilasters
-    for x in (-W * .3, W * .3): decal_rect(b, (x, D / 2, h * .25), (u(1.6), u(.18)), (0, -1, 0), 'furn_yellow')
+    for x in (-W * .3, W * .3): decal_rect(b, (x, D / 2 - .004, h * .25), (u(1.6), u(.18)), (0, -1, 0), 'furn_yellow')
 
 def build(name='lab'):
-    shipkit.lab_materials()
     S = shipkit.lab_ctx(); u = S.u
     root = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(root)
@@ -61,23 +60,13 @@ def main():
     import os, sys, math
     out = sys.argv[sys.argv.index('--') + 1]
     os.makedirs(out, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     import catalog
-    catalog.materials()
+    sc = kit.scene()
     root = build()
     bpy.context.view_layer.update()
     print('LAB TRIS', catalog.tris(root), 'of', catalog.spec('lab')[1]['lab'])
-    sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48; sc.cycles.use_denoising = True
+    kit.studio(res=(1280, 800), samples=48)
     sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
-    sc.view_settings.view_transform = 'Standard'
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-    def sun(name, energy, rot, color):
-        l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-        l.data.energy = energy; l.data.color = color; l.rotation_euler = [math.radians(a) for a in rot]
-    sun('key', 3.2, (35, -25, 35), (1, .96, .9)); sun('fill', .9, (70, 30, 200), (.7, .8, 1)); sun('amb', .5, (0, 0, 0), (1, 1, 1))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = 50; cam.data.clip_end = 100
     for key, tilt, dist in (('lab_top', 0.0, 3.7), ('lab_oblique', 35.0, 4.0)):

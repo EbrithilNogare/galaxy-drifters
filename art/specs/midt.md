@@ -17,7 +17,7 @@ A boxy hold under two columns of cargo hatches, a rounded cab in front, two carg
 ## Layout
 1. **Lower hull**: one outline for the plan's nose and hull (nose y 5.81, 1.125 half wide, widening to 2.44 at y 4.1, straight to y -4 at 2.375, stern -4.69 at 1.75). Stations y -> (keel, chine, roof z): 5.81 -> (.1, .3, 1.1); 5.19 -> (0, .2, 1.35); 4.4 -> (-.35, .05, 1.55); 3.7 to -4 -> (-.45, 0, 1.62); stern -> (-.25, .05, 1.75).
 2. **Upper hull** is the plan less 0.55, at least grid + .42 wide (half 1.92).
-3. **Roof**: six hatch plates (colour 1) in two columns, three rows (y 3 to 1, .8 to -1.2, -1.4 to -3), a dark seam down the middle, a sensor head at y 4.9, three cool window dashes each side on the cab slopes.
+3. **Roof**: six hatch plates (colour 1) in two columns, three rows (y 3 to 1, .8 to -1.2, -1.4 to -3), a dark seam down the middle, a sensor head at y 4.9, three dark glass bridge panes (`window_glass`) each side on the cab slopes.
 4. **Stern**: radiator block (y -3.3, half 1.0), engine frame, two sockets (x +-0.5).
 5. **Cargo pods**: the plan's two pods per side, roof z 1.42 (two decks high), joined to the body by two hexagonal struts (z .55).
 6. **Guns**: four, one on each pod: (+-3.55, 2.3) and (+-3.55, -2.25), barbettes .25 high.
@@ -25,7 +25,7 @@ A boxy hold under two columns of cargo hatches, a rounded cab in front, two carg
 8. **Inside**: the grid is the hold; crates stack along both sides of it on both decks, suits and lockers by the cab, the lab (full size) in the nose on deck 1, a bridge with a holo table in the nose on deck 2; the pods are cargo bays (crates and racks).
 
 ## Colour and light
-Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: cool cockpit/skylight dashes, warm window dashes on pod flanks, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
+Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: dark glass windows (`window_glass`: glossy, never lit, never blue; user, 2026-12-13): bridge panes on the nose slopes, portholes along the crew decks, none on pods, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
 
 ## Anchors
 `laser_<n>` on every barbette, front to back, left to right; `engine_<n>` on the stern, one behind every engine slot tile, per deck; `lab` on deck 1; `light_<kind>` on every deck.
@@ -37,13 +37,13 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 ## Measured
 
 - Size: 8.5 x 11.46 x 2.34 cells (across x along x height); lowest z -0.45, highest z 1.89.
-- Triangles: 1204.
+- Triangles: 1172.
 - Materials by surface area: `paint_base_dark` 34%, `metal_dark` 24%, `paint_base` 14%, `paint_1` 10%, `paint_1_dark` 9%, `metal_mid` 7%, `metal_black` 1%.
 - Anchors: engine x2, laser x4.
 ### Top view (front = top row, one character = 0.94 x 0.95 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.45 up in steps of 0.26.
 ```
-..66866..
+..56866..
 .4708074.
 877888778
 988.8.889
@@ -52,7 +52,7 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.45 up in steps of 0.26
 77.....77
 8.88888.8
 984...489
-618888816
+.1888881.
 777878777
 ....7....
 ```
@@ -62,16 +62,16 @@ Paint map of what is seen from above:
 ..a.a.a..
 bcababacb
 bccb.bccb
-gd.....dg
+.d.....d.
 bccb.bccb
 bcababacb
 d.cb.bc.d
 bccb.bccb
-g.ababa.g
+..ababa..
 bcdabadcb
 ....d....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `g` = `window`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (0.00, -4.70, 1.03)
@@ -82,9 +82,7 @@ Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid
 - `laser_3` at (3.55, -2.25, 1.67)
 
 ### Lit faces (the only glow)
-- `window`: 16 faces, e.g. (-4.1,3.1) (4.1,3.1) (-4.1,2.6) (4.1,2.6) (-4.1,2.0) (4.1,2.0) (-4.1,1.5) (4.1,1.5) (-4.2,-1.1) (4.2,-1.1) ...
 - `laser_glow`: 8 faces, e.g. (-3.6,3.5) (-3.5,3.5) (3.5,3.5) (3.6,3.5) (-3.6,-1.0) (-3.5,-1.0) (3.5,-1.0) (3.6,-1.0)
-- `window_cool`: 6 faces, e.g. (-1.4,4.8) (1.5,4.8) (-1.6,4.3) (1.6,4.3) (-1.7,3.9) (1.7,3.9)
 - `lamp_y`: 4 faces, e.g. (-2.6,1.9) (2.6,1.9) (-2.6,-2.5) (2.6,-2.5)
 - `lamp_g`: 2 faces, e.g. (4.0,3.4) (4.0,-4.0)
 - `lamp_r`: 2 faces, e.g. (-4.0,3.4) (-4.0,-4.0)

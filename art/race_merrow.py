@@ -1,5 +1,5 @@
 # Merrow: ocean swimmers, so every ship is a manta ray (docs/design/13-races.md). Three ships: scout, worker, warship. 1 unit = 1 grid cell.
-# Materials merrow_1.._3 (hull, dark to light) and merrow_glow (the only light) come from races[] (catalog.materials). Anchors: laser_, engine_.
+# Materials merrow_1.._3 (hull, dark to light) and merrow_glow (the only light) come from races[] (kit.materials). Anchors: laser_, engine_.
 import math
 from kit import offset_poly
 from shipkit import blade

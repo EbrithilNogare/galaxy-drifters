@@ -17,41 +17,41 @@ More than 0.69 cell tall (it must fit under the deck above).
 ## Measured
 
 - Size: 1.94 x 1.94 x 0.64 cells (across x along x height); lowest z 0, highest z 0.64.
-- Triangles: 552.
-- Materials by surface area: `metal_dark` 38%, `deck_plate` 19%, `metal_mid` 16%, `mod_defense` 13%, `metal_light` 7%, `metal` 4%, `shield_glow` 4%.
+- Triangles: 696.
+- Materials by surface area: `metal_dark` 37%, `deck_plate` 19%, `metal_mid` 16%, `mod_defense` 13%, `metal_light` 6%, `metal` 5%, `shield_glow` 4%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.16 x 0.16 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
 ```
-0.22....22.0
+0.77....77.0
 06362..62620
 .3876..3786.
-.6983..6983.
-0.6.6..06360
+.7997..7997.
+076.7..76370
 ..0......0..
-..0......0..
-06360..626.0
+..77....77..
+06770..677.0
 .3876..3786.
-.6983..6983.
-026.6..26360
+.6993..6993.
+076.7..76370
 112......2.0
 ```
 Paint map of what is seen from above:
 ```
-............
-............
+..e......e..
+..e......e..
 ..c......c..
-..ff....ff..
+.e..e..e..e.
 ............
 ......a.....
 ............
+..e......e..
 ............
-..f......f..
-..cf....fc..
-............
+.ec.e..e.ce.
+.e..e..e..e.
 gi..........
 ```
-Key: `a` = `deck_plate`, `c` = `mod_defense`, `f` = `metal`, `g` = `level_1`, `i` = `level_3`.
+Key: `a` = `deck_plate`, `c` = `mod_defense`, `e` = `metal`, `g` = `level_1`, `i` = `level_3`.
 
 ### Lit faces (the only glow)
 - `shield_glow`: 32 faces, e.g. (-0.5,0.6) (0.5,0.6) (-0.6,0.5) (-0.6,0.5) (-0.5,0.5) (-0.5,0.5) (-0.4,0.5) (-0.4,0.5) (0.4,0.5) (0.4,0.5) ...

@@ -271,24 +271,25 @@ window.GDD = {
     { when: "Your story",                 name: "You",             text: "A miner finds a Sunlighter base, crosses black holes, studies every species, and follows a dream." },
   ],
 
+  // Alien species. art: the 3D models' colours, palette names (art.palette): hull dark to light, then the glow; hull and accent are the pictures' and the GUI's.
   // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with Lode and their drop.
   species: [
-    { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
-    { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
-    { id: "oolm",  name: "Oolm",  galaxy: "shroud", grown: true,  accent: "#c8d47a", hull: ["#1c2a1c", "#36502e", "#5c7c44"], look: "Soft jellies that pulse and split", learn: "Turn your lights off and they drift past", drop: "gel", modules: ["Lightless Drive: always on, enemies see you at half the distance", "Budding Bot: repairs HP slowly, even in combat"] },
-    { id: "tesk",  name: "Tesk",  galaxy: "shroud", grown: false, accent: "#a0c0ff", hull: ["#1c2230", "#343e54", "#56627c"], look: "Squares inside squares, turned on a corner", learn: "Their prices move; a toll on every jump", drop: "glyphs", modules: ["Vault Cargo: survives your death", "Ledger: sell cargo anywhere for 70%"] },
+    { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], art: ["ink", "navy", "teal", "mint"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
+    { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], art: ["violet", "violet_light", "rock", "lilac"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
+    { id: "oolm",  name: "Oolm",  galaxy: "shroud", grown: true,  accent: "#c8d47a", hull: ["#1c2a1c", "#36502e", "#5c7c44"], art: ["black", "moss", "olive", "warm"], look: "Soft jellies that pulse and split", learn: "Turn your lights off and they drift past", drop: "gel", modules: ["Lightless Drive: always on, enemies see you at half the distance", "Budding Bot: repairs HP slowly, even in combat"] },
+    { id: "tesk",  name: "Tesk",  galaxy: "shroud", grown: false, accent: "#a0c0ff", hull: ["#1c2230", "#343e54", "#56627c"], art: ["ink", "navy", "plate", "frost"], look: "Squares inside squares, turned on a corner", learn: "Their prices move; a toll on every jump", drop: "glyphs", modules: ["Vault Cargo: survives your death", "Ledger: sell cargo anywhere for 70%"] },
     { id: "hush",  name: "The Hush", galaxy: "shroud", grown: null, accent: "#d070a0", hull: ["#140e1c", "#2a1f3a", "#463458"], look: "Other ships stuck together", learn: "Life in dark matter. Every species fears it", drop: "voidglass", modules: [] },
   ],
 
   // Candidate races kept by the user (docs/design/13-races.md): not placed in the world yet. One shape rule each, three ships (scout, worker, warship: art/race_<id>.py).
   // hull = three greys of the race, dark to light; accent = its only light. Same fields as species[] where they overlap.
   races: [
-    { id: "merrow", name: "Merrow", evolved: "Ocean world: they swim, so everything flies like a ray", look: "Manta wings: flat diamond wings with a ridge spine and a whip tail", hull: ["#0f2430", "#1b4256", "#2f6c82"], accent: "#ff8a5c" },
-    { id: "ossa", name: "Ossa", evolved: "Hard-skeleton life: the bones are on the outside", look: "Bone: a spine of vertebrae, curved rib cages, a jaw prow with teeth", hull: ["#262420", "#6b665a", "#b8b2a0"], accent: "#ff5a5a" },
-    { id: "torin", name: "Torin", evolved: "Magnetic life in a gas giant belt: they live on field lines", look: "Rings and coils: toroids, crossed hoops, a rod through the middle", hull: ["#1e2024", "#3c424a", "#707a86"], accent: "#c05aff" },
-    { id: "umbra", name: "Umbra", evolved: "Cave dwellers who see with sound", look: "Ears and horns: parabolic dishes, horns and fans round a narrow body", hull: ["#0e1020", "#1c2040", "#2c3466"], accent: "#e0e8ff" },
-    { id: "myriad", name: "Myriad", evolved: "Swarm intelligence: no ship, only a thousand shards that agree", look: "Swarm: dozens of small identical tetra shards flying as one shape", hull: ["#202020", "#484848", "#8c8c8c"], accent: "#5aff5a" },
-    { id: "sparr", name: "Sparr", evolved: "Zero-gravity web spinners: all structure, no walls", look: "Trusses: open triangle frames with pods hung at the nodes", hull: ["#1c1c1c", "#4a3a2a", "#8a6a4a"], accent: "#ffcc00" },
+    { id: "merrow", name: "Merrow", evolved: "Ocean world: they swim, so everything flies like a ray", look: "Manta wings: flat diamond wings with a ridge spine and a whip tail", hull: ["#0f2430", "#1b4256", "#2f6c82"], art: ["ink", "navy", "ocean", "amber"], accent: "#ff8a5c" },
+    { id: "ossa", name: "Ossa", evolved: "Hard-skeleton life: the bones are on the outside", look: "Bone: a spine of vertebrae, curved rib cages, a jaw prow with teeth", hull: ["#262420", "#6b665a", "#b8b2a0"], art: ["iron", "rock", "pale", "red"], accent: "#ff5a5a" },
+    { id: "torin", name: "Torin", evolved: "Magnetic life in a gas giant belt: they live on field lines", look: "Rings and coils: toroids, crossed hoops, a rod through the middle", hull: ["#1e2024", "#3c424a", "#707a86"], art: ["iron", "hull", "metal", "lilac"], accent: "#c05aff" },
+    { id: "umbra", name: "Umbra", evolved: "Cave dwellers who see with sound", look: "Ears and horns: parabolic dishes, horns and fans round a narrow body", hull: ["#0e1020", "#1c2040", "#2c3466"], art: ["black", "navy", "violet_light", "white"], accent: "#e0e8ff" },
+    { id: "myriad", name: "Myriad", evolved: "Swarm intelligence: no ship, only a thousand shards that agree", look: "Swarm: dozens of small identical tetra shards flying as one shape", hull: ["#202020", "#484848", "#8c8c8c"], art: ["iron", "plate", "steel", "green"], accent: "#5aff5a" },
+    { id: "sparr", name: "Sparr", evolved: "Zero-gravity web spinners: all structure, no walls", look: "Trusses: open triangle frames with pods hung at the nodes", hull: ["#1c1c1c", "#4a3a2a", "#8a6a4a"], art: ["black", "umber", "sand", "amber"], accent: "#ffcc00" },
   ],
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
   bosses: [
@@ -337,40 +338,51 @@ window.GDD = {
     ],
   },
 
-  // The look of the 3D models (rules: docs/design/06-art-style.md). The Blender kit (art/kit.py) builds its materials from this list.
-  // material: [colour, glow, metal, roughness]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
+  // The look of the 3D models (rules: docs/design/06-art-style.md -> Palette). The Blender kit (art/kit.py) builds its materials from these lists.
+  // palette: the 32 colours every model takes its colours from, named by colour, never by use; nothing else may appear on a model.
+  // material: [palette colour, glow, metal, roughness, alpha]; glow 0 = none, metal 0 and roughness 0.7 when left out. Flat colours only, no textures.
+  // The material names stay: the game recolours some by name (paint_1, paint_2, vein, level_1..4, laser_glow, sun*: docs/design/11-models.md).
   art: {
+    palette: {
+      black: "#0b0c0e", ink: "#161c24", iron: "#2b2e33", hull: "#383c43", plate: "#4a4f57", metal: "#6c7077", steel: "#8b8f95", pale: "#c3c8cf", white: "#ffffff",
+      rock: "#5e5a62", umber: "#5e4c3e", sand: "#7d6a54", dune: "#988468",
+      rust: "#b0602c", rust_dark: "#7e4422", yellow: "#c8962c", navy: "#1a3756", ocean: "#2a5078", teal: "#3c7270", moss: "#37603f", olive: "#5f7348",
+      violet: "#33283f", violet_light: "#4a3a5c",
+      amber: "#ffb04a", warm: "#ffcf86", red: "#ff5a4a", green: "#5fe08a", cyan: "#6fd4f4", mint: "#8be1c8", frost: "#a0c0ff", pink: "#e04fc0", lilac: "#c49cf8",
+    },
     materials: {
       paint:  { note: "Three paint channels: base (the dark hull, never changes), 1 (big panels = a look's colour), 2 (small accents = a look's accent). _dark = sides and undersides, worked out in the game (30% toward #20242e). paint_main/accent: the old models until they are rebuilt",
-        paint_base: ["#383c43"], paint_base_dark: ["#272a30"], paint_1: ["#4a4f57"], paint_1_dark: ["#343840"], paint_2: ["#b0602c"], paint_2_dark: ["#7e4422"],
-        paint_main: ["#4a4f57"], paint_main_dark: ["#363a41"], paint_accent: ["#b0602c"], paint_accent_light: ["#c98a5c"], paint_accent_dark: ["#7e4422"] },
+        paint_base: ["hull"], paint_base_dark: ["iron"], paint_1: ["plate"], paint_1_dark: ["hull"], paint_2: ["rust"], paint_2_dark: ["rust_dark"],
+        paint_main: ["plate"], paint_main_dark: ["hull"], paint_accent: ["rust"], paint_accent_light: ["rust"], paint_accent_dark: ["rust_dark"] },
+      crew:   { note: "Earth Mining, the company of the passive human NPCs (art/specs/crew_*.md): khaki panels and hazard-yellow bands instead of the player's paint channels",
+        crew_1: ["sand"], crew_1_dark: ["umber"], crew_2: ["yellow"] },
       metal:  { note: "Gunmetal: the frame, plates, pipes and vents of everything",
-        metal: ["#6c7077", 0, 0, .6], metal_light: ["#8b8f95", 0, 0, .6], metal_mid: ["#4e5258", 0, 0, .65], metal_dark: ["#2b2e33"], metal_black: ["#141518"], hazard: ["#b88a2c"],
-        hull_light: ["#d4d8de"], hull_mid: ["#7d8590"], hull_dark: ["#454b57"] },
-      glow:   { note: "The only things that shine: engines, lasers, ore, shields and a few lamps",
-        engine_glow: ["#5fd0f0", 3], laser_glow: ["#ff6a5f", 4], vein: ["#ffffff", 2.5], vein_hot: ["#ffffff", 3.5], vein_dark: ["#8c8c8c", 1.2], shield_glow: ["#7fc8ef", 1.3], core_glow: ["#5fc8e8", 1.6], screen: ["#3fb8c8", 1],
-        glass: ["#2f6e88", .2, 0, .15], glass_dark: ["#1d3a4c", .1, 0, .15], lamp: ["#59f07a", 2], lamp_y: ["#ffad42", 1.6], lamp_r: ["#e8452f", 1.6], lamp_g: ["#5fd08a", 1.2], lamp_b: ["#6fc8e8", 1.2],
-        window: ["#ffc47a", .9], window_cool: ["#9fd6ff", .8], light_orange: ["#ffad3b", 2.5], light_blue: ["#7fe3ff", 2.5], light_red: ["#ff4a3d", 2.5], salvage_glow: ["#ffd36b", 2.5] },
+        metal: ["metal", 0, 0, .6], metal_light: ["steel", 0, 0, .6], metal_mid: ["plate", 0, 0, .65], metal_dark: ["iron"], metal_black: ["black"], hazard: ["yellow"],
+        hull_light: ["pale"], hull_mid: ["steel"], hull_dark: ["plate"] },
+      glow:   { note: "The only things that shine: engines, lasers, ore, shields and a few lamps. window_glass is the ships' crew windows: dark, glossy, never lit, never blue (user, 2026-12-13)",
+        engine_glow: ["cyan", 3], laser_glow: ["red", 4], vein: ["white", 2.5], vein_hot: ["white", 3.5], vein_dark: ["steel", 1.2], shield_glow: ["cyan", 1.3], core_glow: ["cyan", 1.6], screen: ["cyan", 1],
+        glass: ["ocean", .2, 0, .15], glass_dark: ["navy", .1, 0, .15], window_glass: ["ink", 0, .6, .2], lamp: ["green", 2], lamp_y: ["amber", 1.6], lamp_r: ["red", 1.6], lamp_g: ["green", 1.2], lamp_b: ["cyan", 1.2],
+        window: ["warm", .9], window_cool: ["cyan", .8], light_orange: ["amber", 2.5], light_blue: ["cyan", 2.5], light_red: ["red", 2.5], salvage_glow: ["warm", 2.5] },
       module: { note: "Category colours of modules, darkened so they sit in the metal",
-        mod_defense: ["#4c6f8e"], mod_power: ["#a8863a"], mod_power_glow: ["#ffb84a", 2], mod_cargo: ["#5f7348"], mod_boost: ["#6a5684"], mod_boost_glow: ["#b88aff", 1.6], mod_laser: ["#9a4436"], mod_engine: ["#3c7270"] },
+        mod_defense: ["ocean"], mod_power: ["yellow"], mod_power_glow: ["amber", 2], mod_cargo: ["olive"], mod_boost: ["violet_light"], mod_boost_glow: ["lilac", 1.6], mod_laser: ["rust_dark"], mod_engine: ["teal"] },
       station: { note: "Stations: concrete grey, rust trim, dark runways",
-        station_white: ["#6e7278"], station_grey: ["#50545a"], station_dark: ["#2c2f34"], solar: ["#1e2a3e", 0, .4, .35], trim_orange: ["#9c5428"], runway: ["#1b1d21"] },
+        station_white: ["metal"], station_grey: ["plate"], station_dark: ["iron"], solar: ["navy", 0, .4, .35], trim_orange: ["rust"], runway: ["ink"] },
       inside: { note: "Inside a ship: dark deck, the module grid as plates. Furniture is light grey on dark frames with thin cyan glowing edges and a few yellow accents (the user's reference); fixed colours, never the paint",
-        deck_plate: ["#2a2e34"], furn_light: ["#c3c8cf"], furn_mid: ["#7c838d"], furn_dark: ["#343940"], furn_yellow: ["#e0a12a"], trim_glow: ["#5fe3ff", 2.4], trim_yellow: ["#ffbf3a", 1.6],
-        deck: ["#1a1c20"], tile: ["#3b4048"], tile_edge: ["#565c66"], tile_engine: ["#1f3a44"] },
+        deck_plate: ["iron"], furn_light: ["pale"], furn_mid: ["steel"], furn_dark: ["hull"], furn_yellow: ["yellow"], trim_glow: ["cyan", 2.4], trim_yellow: ["amber", 1.6],
+        deck: ["ink"], tile: ["hull"], tile_edge: ["plate"], tile_engine: ["navy"] },
       rock:   { note: "Rocks and wrecks; the vein colour is set per mineral in the game",
-        rock: ["#5e5a62"], rock_dark: ["#423f46"], rock_light: ["#7a7680"], rock_plain: ["#55525a"], rock_plain_dark: ["#3c3a40"], wreck: ["#2a2724"], wreck_burn: ["#ff6a1f", 1.8] },
+        rock: ["rock"], rock_dark: ["hull"], rock_light: ["metal"], rock_plain: ["rock"], rock_plain_dark: ["hull"], wreck: ["iron"], wreck_burn: ["red", 1.8] },
       hush:   { note: "The Hush: dark violet bodies, one pink glow",
-        hush_body: ["#33283f"], hush_dark: ["#1c1524"], hush_light: ["#4a3a5c"], hush_glow: ["#e04fc0", 2.4] },
+        hush_body: ["violet"], hush_dark: ["black"], hush_light: ["violet_light"], hush_glow: ["pink", 2.4] },
       sunlighter: { note: "The Sunlighter base: pale weathered stone, one cold white line of light",
-        sl_stone: ["#8c877b"], sl_stone_light: ["#a8a294"], sl_stone_dark: ["#5d5950"], sl_glow: ["#e6f2ff", 3] },
+        sl_stone: ["steel"], sl_stone_light: ["pale"], sl_stone_dark: ["rock"], sl_glow: ["white", 3] },
       hole:   { note: "A black hole: the black ball and its glowing disc, hot inside",
-        hole: ["#020203", 0, 0, 1], hole_ring: ["#fff3dc", 4], hole_disc_1: ["#e8b878", 1.6], hole_disc_2: ["#c0663a", 1.1], hole_disc_3: ["#7a3420", .8] },
+        hole: ["black", 0, 0, 1], hole_ring: ["white", 4], hole_disc_1: ["warm", 1.6], hole_disc_2: ["rust", 1.1], hole_disc_3: ["rust_dark", .8] },
       planet: { note: "Planets and suns, muted so they stay background",
-        sand_1: ["#8f7a5e"], sand_2: ["#7a6550"], sand_3: ["#625040"], sand_4: ["#a08a6c"], ring_1: ["#7d6c58"], ring_2: ["#55483c"], ring_3: ["#93826c"],
-        ocean: ["#24486e"], ocean_deep: ["#1a3756"], ocean_shallow: ["#2f5a80"], land: ["#3f6a44"], land_dark: ["#30553a"], land_dry: ["#8a7a52"], land_high: ["#6a6558"], ice: ["#b9c0c6"], cloud: ["#e2ddd0", 0, 0, .9, .35],
-        moon_1: ["#5e5e64"], moon_2: ["#48484e"], moon_3: ["#707076"], mars_1: ["#8a4a32"], mars_2: ["#6c3826"], mars_3: ["#9c6a4c"],
-        sun: ["#ffc070", 3], sun_hot: ["#ffe2a8", 3.5], sun_dark: ["#e8903a", 2.6] },
+        sand_1: ["dune"], sand_2: ["sand"], sand_3: ["umber"], sand_4: ["dune"], ring_1: ["sand"], ring_2: ["umber"], ring_3: ["dune"],
+        ocean: ["ocean"], ocean_deep: ["navy"], ocean_shallow: ["ocean"], land: ["moss"], land_dark: ["moss"], land_dry: ["dune"], land_high: ["sand"], ice: ["pale"], cloud: ["white", 0, 0, .9, .35],
+        moon_1: ["rock"], moon_2: ["plate"], moon_3: ["metal"], mars_1: ["rust_dark"], mars_2: ["rust_dark"], mars_3: ["sand"],
+        sun: ["warm", 3], sun_hot: ["warm", 3.5], sun_dark: ["amber", 2.6] },
     },
     // Most triangles one model may have (measured on the prototype, rounded up).
     budget: [
@@ -382,6 +394,7 @@ window.GDD = {
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
       { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon (Earth is the detailed one)", tris: 2000 },
+      { id: "crew", what: "Human NPC ship of another company (hull, its mounts and engine slots; no floors, no detail layer)", tris: 2600 },
     ],
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
     // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].
@@ -414,6 +427,9 @@ window.GDD = {
       // The kept candidate races (docs/design/13-races.md): scout, worker and warship are in art/race_<id>.py; these are the working fleet and the station.
       { id: "race",     family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], roles: { miner: 9, fighter: 8, transporter: 15, boss: 22 },
         budgets: { miner: "alien_m", fighter: "alien_m", transporter: "alien_m", boss: "alien_boss" }, note: "roles = cells long; every one has a hold and a place for passengers and a weapon of its race (never a laser)" },
+      // Humans outside the player's company (decisions 2026-12-13): Earth Mining's own ships, roles = cells long (the classes they fly in Sol).
+      { id: "crew",     family: "crew",     kinds: ["miner", "hauler", "patrol"], roles: { miner: 10.5, hauler: 7, patrol: 8 },
+        budgets: { miner: "crew", hauler: "crew", patrol: "crew" }, note: "the human tech language in the company's livery (crew_1 khaki, crew_2 hazard yellow), never the player's paint" },
       { id: "rstation", family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], size: [140, 160], budget: "station" },
     ],
   },

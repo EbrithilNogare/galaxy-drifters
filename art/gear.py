@@ -15,7 +15,9 @@ def _shield(b):
     b.prism(hexagon(.09), .2, .5, 'shield_glow')
     for k in range(3):
         a = k * 2 * math.pi / 3 + math.pi / 2
-        b.cyl((.34 * math.cos(a), .34 * math.sin(a), .12), (.14 * math.cos(a), .14 * math.sin(a), .58), .03, .02, 4, 'metal')
+        c, s = math.cos(a), math.sin(a)                                    # an arm up outside the dish's rim, then in over its mouth
+        b.cyl((.34 * c, .34 * s, .12), (.36 * c, .36 * s, .46), .03, .025, 4, 'metal')
+        b.cyl((.36 * c, .36 * s, .46), (.14 * c, .14 * s, .58), .025, .02, 4, 'metal')
 
 def _generator(b):
     b.box(0, 0, 0, .8, .8, .08, 'metal_dark', chamfer=.08)

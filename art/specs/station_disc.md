@@ -12,7 +12,7 @@ The harbour of the first system: safety, trade, repair, respawn. From above it m
 A working wheel in the dark: a hexagonal landing hub in an empty middle, four pressurised spokes out to a ring of twelve white pods joined by modules (homes, parking berths, a cargo yard, fuel tanks), two solar wings and two radiator booms.
 
 ## Size
-105 cells across (x, the solar wings' tips at x = +-52.5), 100 along (y, the radiator booms' ends). Built at real size (1 cell = 7.27 m): the game draws it 105 cells across (`data/systems.json`). Top at z = TOP (-1.5): nothing is higher, ships fly over it. About 17,500 triangles (budget `station` 25,000).
+105 cells across (x, the solar wings' tips at x = +-52.5), 100 along (y, the radiator booms' ends). Built at real size (1 cell = 7.27 m): the game draws it 105 cells across (`data/systems.json`). Top at z = TOP (-1.5): nothing is higher but the parts set on the decks (3 cm proud, `stations.LIFT`, so no two tops share a plane) and the beacons (1 cm), ships fly over it. About 17,500 triangles (budget `station` 25,000).
 
 ## Layout (cells from the centre; angles from +x, counter-clockwise; heights below TOP)
 1. **Hub** (the dock): a hexagon of radius 12 (corners at 0, 60, ... deg), 2.2 deep, `station_grey` sides, `station_white` top. On it the **landing pad**: a hexagon of radius 9.5, top 0.4 below TOP, dark `runway`, a yellow `hazard` line along each edge, `lamp_y` lamps along the edges, a hazard hexagon mark in the middle. The anchor `dock` is the middle of the pad.
@@ -41,7 +41,7 @@ A closed disc or a filled middle, anything above TOP, a bright glowing hull, neo
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 105 x 100 x 3.8 cells (across x along x height); lowest z -5.3, highest z -1.5.
+- Size: 105 x 100 x 3.81 cells (across x along x height); lowest z -5.3, highest z -1.49.
 - Triangles: 17466.
 - Materials by surface area: `station_grey` 23%, `hull_light` 20%, `station_dark` 19%, `station_white` 14%, `solar` 4%, `runway` 4%, `mod_power` 3%, `trim_orange` 3%.
 - Anchors: berth x6, dock x1.
@@ -49,16 +49,16 @@ A closed disc or a filled middle, anything above TOP, a bright glowing hull, neo
 Height map: `.` empty, `0`..`9` = highest point from z -5.30 up in steps of 0.42.
 ```
 .....88.....
-..88999887..
+..88899886..
 ..899..998..
-.79.9889.98.
+.69.8888.98.
 888..88..888
-899.8889.998
-888..88..898
-.89.9889.99.
-..999..998..
+899.8888.998
+888..88..888
+.89.8888.98.
+..899..998..
 ..48899886..
-....7887....
+....7886....
 ```
 Paint map of what is seen from above:
 ```

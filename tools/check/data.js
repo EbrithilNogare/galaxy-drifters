@@ -45,4 +45,19 @@ module.exports = () => {
     bad.push(`gdd-data.js: system ${x.id} needs two different asteroid ores and rich 1, 1.5 or 2`);
   for (const r of D.resources) if (r.src === 'asteroid' && !SYS.some(x => x.ores?.includes(r.id))) bad.push(`gdd-data.js: ${r.id} lies in no system`);
   for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
+
+  /* The 3D models' palette (docs/design/06-art-style.md -> Palette): exactly 32 colours, every material names one of them, and no model
+     script in art/ writes a colour of its own (only the shared base art/kit.py holds the background and shade colours). */
+  const pal = D.art.palette || {};
+  if (Object.keys(pal).length !== 32) bad.push(`gdd-data.js: art.palette has ${Object.keys(pal).length} colours, it must have exactly 32`);
+  for (const [n, c] of Object.entries(pal)) if (!/^#[0-9a-f]{6}$/.test(c)) bad.push(`gdd-data.js: art.palette ${n} is not a #rrggbb colour`);
+  for (const g of Object.values(D.art.materials)) for (const [n, v] of Object.entries(g))
+    if (n !== 'note' && !(v[0] in pal)) bad.push(`gdd-data.js: art.materials ${n} uses "${v[0]}", which is not a colour of art.palette`);
+  for (const s of [...D.species, ...D.races]) if (s.id !== 'hush' && (s.art?.length !== 4 || s.art.some(n => !(n in pal))))
+    bad.push(`gdd-data.js: ${s.id}.art must be four colours of art.palette (hull dark to light, glow)`);
+  const art = path.join(root, 'art');
+  for (const f of fs.readdirSync(art).filter(f => f.endsWith('.py') && f !== 'kit.py'))
+    fs.readFileSync(path.join(art, f), 'utf8').split('\n').forEach((l, i) => {
+      if (/['"]#[0-9a-fA-F]{6}['"]/.test(l.replace(/#.*$/, m => /['"]/.test(m) ? m : ''))) bad.push(`art/${f}:${i + 1}: a colour literal in a model script: use a material (art.materials) or kit.PALETTE`);
+    });
 };

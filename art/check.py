@@ -14,34 +14,15 @@ sid, OUT = args[0], args[1]
 what = args[2] if len(args) > 2 else 'all'
 only = args[3].split(',') if len(args) > 3 else None
 os.makedirs(OUT, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-kit.materials()
+sc = kit.scene()
 S = shipkit.Ship(sid)
 
-def shade(c, k=.3, to='#20242e'):
-    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(to[i:i + 2], 16) for i in (1, 3, 5)]
-    return '#' + ''.join('%02x' % round(x * (1 - k) + y * k) for x, y in zip(a, b))
 def paint(look):
-    """A look from gdd-data.js: colour -> channel 1, accent -> channel 2; the base stays dark."""
+    """A look from gdd-data.js: colour -> channel 1, accent -> channel 2; the base stays dark (a look is the game's tint, not a model colour)."""
     for n, c in (('paint_1', look['color']), ('paint_2', look['accent'])):
-        kit.mat(n, c); kit.mat(n + '_dark', shade(c))
+        kit.mat(n, c); kit.mat(n + '_dark', kit.darken(c))
 LOOKS = {l['id']: l for l in shipkit.gdd('looks')}
-
-sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
-sc.render.resolution_x, sc.render.resolution_y = 720, 540
-sc.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); sc.world = w
-try: w.use_nodes = True
-except Exception: pass
-w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-def sun(name, energy, rot, color=(1, 1, 1)):
-    l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-    l.data.energy = energy; l.data.color = color; l.rotation_euler = rot
-    return l
-key = sun('key', 3.2, (math.radians(35), math.radians(-25), math.radians(35)), (1, .96, .9))
-fill = sun('fill', .9, (math.radians(70), math.radians(30), math.radians(200)), (.7, .8, 1))
-amb = sun('amb', .5, (0, 0, 0))
+key, fill, amb = kit.studio('EEVEE', (720, 540))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 meta = {}
 

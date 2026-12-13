@@ -87,7 +87,7 @@ def cubic(size, seed):
     return f
 
 for size, seed in ((2, 21), (3, 34), (4, 48)):
-    draw('ore_cubic_%d' % size, 'rock', cubic(size, seed))
+    draw('ore_cubic_%d' % size, 'rock', cubic(size, seed), allow_clip=True)          # intergrown blocks
 
 def stone(size, seed, scale):
     return lambda b: lump(b, (0, 0, 0), size / 2, scale, seed)
@@ -99,7 +99,7 @@ base = gdd('spaceView.rockSize')
 for i, kind in enumerate(SHAPES):
     for rich in (1, 1.5, 2):
         size = int(base * rich)
-        draw('rock_%s_%d' % (kind, size), 'rock', rock(kind, size, 11 + 7 * i + size))
+        draw('rock_%s_%d' % (kind, size), 'rock', rock(kind, size, 11 + 7 * i + size), allow_clip=True)   # lumps and veins grown together
 for kind, size, sc, seed in (('a', 1.2, (1, .8, .7), 3), ('b', 3, (1.2, .8, .55), 5), ('c', 5.5, (1, .9, .5), 9)):
     draw('stone_' + kind, 'stone', stone(size, seed, sc))
 draw('piece_ore', 'piece', piece)

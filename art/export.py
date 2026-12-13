@@ -21,12 +21,7 @@ models = [m for w in want if w not in fleet.DESIGNS for m in catalog.ids(w)]
 models = [m for m in models if not catalog.MODELS[m][1].startswith('race_') or any(w == 'races' or w == m for w in want)]   # the candidate races are not in the game yet: pictures only (`export.py -- <dir> races` writes them)
 if 'lab' not in want: models = [m for m in models if catalog.MODELS[m][1] != 'lab']   # the lab on its own is for pictures (art/lab.py): the game draws the lab on each ship; `export.py -- <dir> lab` still writes it
 
-def export(objs, path):
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in objs: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), export_format='GLB', use_selection=True, export_apply=True,
-                              export_yup=True, export_normals=True, export_extras=False)
-    print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
+export = kit.export
 
 def placements(root):
     """Copies of library parts -> empty nodes 'part:<name>#<n>' that the game fills from parts.glb (instancing)."""
@@ -36,8 +31,7 @@ def placements(root):
         e.parent = c.parent; e.matrix_basis = c.matrix_basis.copy()
         bpy.data.objects.remove(c)
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-catalog.materials()
+kit.scene()
 os.makedirs(os.path.join(OUT, 'Ships'), exist_ok=True)
 for sid in ships:
     S = shipkit.Ship(sid)

@@ -31,12 +31,12 @@ Walls and plates: a Sparr ship is all open frame.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 1.14 x 4.59 x 1.75 cells (across x along x height); lowest z -0.5, highest z 1.25.
-- Triangles: 518.
-- Materials by surface area: `sparr_2` 67%, `sparr_1` 27%, `sparr_glow` 4%, `sparr_3` 2%.
+- Size: 1.16 x 4.59 x 1.78 cells (across x along x height); lowest z -0.5, highest z 1.28.
+- Triangles: 311.
+- Materials by surface area: `sparr_2` 66%, `sparr_1` 29%, `sparr_glow` 4%, `sparr_3` 2%.
 - Anchors: engine x1, laser x1.
-### Top view (front = top row, one character = 0.38 x 0.38 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -0.50 up in steps of 0.19.
+### Top view (front = top row, one character = 0.39 x 0.38 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -0.50 up in steps of 0.20.
 ```
 494
 ...
@@ -53,25 +53,25 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.50 up in steps of 0.19
 ```
 Paint map of what is seen from above:
 ```
-cac
+.a.
 ...
 aaa
 ...
-dad
-ddd
+.a.
+...
 ...
 aaa
 bbb
 bbb
 bbb
-.b.
+.bb
 ```
-Key: `a` = `sparr_2`, `b` = `sparr_1`, `c` = `sparr_glow`, `d` = `sparr_3`.
+Key: `a` = `sparr_2`, `b` = `sparr_1`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (0.00, -1.80, 0.10)
 - `laser_0` at (0.00, 1.80, 1.00)
 
 ### Lit faces (the only glow)
-- `sparr_glow`: 120 faces, e.g. (-0.5,1.9) (-0.5,1.9) (-0.0,1.9) (0.0,1.9) (0.5,1.9) (0.5,1.9) (-0.6,1.8) (-0.5,1.8) (-0.5,1.8) (-0.5,1.8) ...
+- `sparr_glow`: 36 faces, e.g. (-0.5,1.8) (-0.5,1.8) (-0.5,1.8) (-0.5,1.8) (-0.4,1.8) (-0.4,1.8) (-0.0,1.8) (-0.0,1.8) (-0.0,1.8) (-0.0,1.8) ...
 <!-- measured:end -->

@@ -644,7 +644,7 @@ $('#stationCards').after(el('div',{class:'tags',style:'margin-top:12px'},G.stati
   $('#lookSw').innerHTML=G.looks.map(l=>`<span><i class="sw" style="background:linear-gradient(90deg,${l.color} 60%,${l.accent} 60%)"></i>${l.name}</span>`).join('');
   $('#triBudget').innerHTML=G.art.budget.map(b=>`<tr><td>${b.what}</td><td class="mono" style="text-align:right">${b.tris.toLocaleString('en')}</td></tr>`).join('');
   for(const[k,g]of Object.entries(G.art.materials)){const sw=Object.entries(g).filter(([n])=>n!=='note');
-    $('#palette').append(el('div',{class:'panel'},el('div',{class:'cap',style:'margin-bottom:6px'},k),el('p',{class:'small',style:'margin:0 0 8px'},g.note),el('div',{class:'legend',html:sw.map(([n,[c,glow]])=>`<span title="${c}${glow?' · glow '+glow:''}"><i class="sw" style="background:${c}${glow?`;box-shadow:0 0 6px ${c}`:''}"></i>${n}</span>`).join('')})));}
+    $('#palette').append(el('div',{class:'panel'},el('div',{class:'cap',style:'margin-bottom:6px'},k),el('p',{class:'small',style:'margin:0 0 8px'},g.note),el('div',{class:'legend',html:sw.map(([n,[p,glow]])=>{const c=G.art.palette[p]||p;return `<span title="${p} ${c}${glow?' · glow '+glow:''}"><i class="sw" style="background:${c}${glow?`;box-shadow:0 0 6px ${c}`:''}"></i>${n}</span>`}).join('')})));}
   $('#tierSw').innerHTML=G.marks.map(t=>`<span><i class="sw" style="background:${t.color}"></i>${t.name}</span>`).join('');
   $('#facSw').innerHTML=G.factions.map(f=>`<span><i class="sw" style="background:linear-gradient(90deg,${f.pal.hull} 60%,${f.pal.stripe} 60%)"></i>${f.name}</span>`).join('');})();
 

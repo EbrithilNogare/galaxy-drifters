@@ -29,12 +29,12 @@ def _truss(b):
     """One truss unit along x (stretched to length): four rails and diagonals."""
     for y in (-.4, .4):
         for z in (-.15, -.85): b.box(0, y, z - .07, 1, .14, .14, 'station_grey')
-        b.prism([(-.5, y - .05), (.5, y - .05), (.5, y + .05), (-.5, y + .05)], -.85, -.15, 'station_dark')
-    b.box(0, 0, -.22, 1, .8, .07, 'station_dark')
+        b.prism([(-.495, y - .05), (.495, y - .05), (.495, y + .05), (-.495, y + .05)], -.85, -.15, 'station_dark')   # a hair shorter than the rails:
+    b.box(0, 0, -.22, .99, .8, .07, 'station_dark')                                                                     # no shared end faces
 
 def _solar(b):
     """A solar wing 6 x 3 on a frame."""
-    b.box(0, 0, -.3, 6.2, .3, .3, 'station_grey')
+    b.box(0, 0, -.3, 6.24, .3, .3, 'station_grey')                       # a little longer than the panel frame: no shared end faces
     for i in range(4):
         for j in (-1, 1):
             b.box(-2.25 + i * 1.5, j * .85, -.15, 1.4, 1.3, .1, 'solar', top='solar')
@@ -59,7 +59,7 @@ def _crane(b):
     """A dock crane, folded flat over the deck so ships pass over it: a turntable, a lattice jib, a hook block."""
     b.prism(hexagon(.8), -.9, -.5, 'station_dark', top='furn_yellow')
     b.box(2.5, 0, -.45, 5, .5, .35, 'furn_yellow', top='hazard')
-    for k in range(5): b.box(.6 + k, 0, -.12, .08, .5, .04, 'metal_dark')
+    for k in range(5): b.box(.6 + k, 0, -.12, .08, .54, .04, 'metal_dark')         # a little wider than the jib: no shared sides
     b.box(-1.2, 0, -.6, 1.2, .9, .5, 'station_grey')
     b.box(4.8, 0, -.9, .5, .5, .3, 'metal_dark')
 
@@ -67,9 +67,10 @@ def _tower(b):
     """The control tower: a hexagonal stub with a band of windows, a dish on its roof."""
     b.prism(hexagon(1.6), -2.5, -.5, 'station_grey', top='station_white', inset=.1)
     b.prism(hexagon(1.7), -.5, 0, 'glass_dark', top='station_white')
-    for k in range(6):
-        a = k * math.pi / 3 + math.pi / 6
-        b.box(1.55 * math.cos(a), 1.55 * math.sin(a), -.42, .5, .5, .3, 'window_cool')
+    with b.allow_clip():                                                 # lit window blocks set through the glass band
+        for k in range(6):
+            a = k * math.pi / 3 + math.pi / 6
+            b.box(1.55 * math.cos(a), 1.55 * math.sin(a), -.42, .5, .5, .3, 'window_cool')
     b.lathe((0, 0, 0), (0, 0, .25), [(0, .3), (1, .9)], 6, 'metal_light', cap1='metal_mid')
     b.box(0, 0, .25, .1, .1, .1, 'lamp_r')
 
@@ -82,14 +83,17 @@ def _ring_seg(r0, r1, span):
             c, s = math.cos(a), math.sin(a)
             b.decal([((r1 - .35) * c - .2 * s, (r1 - .35) * s + .2 * c, -.49), ((r1 - .35) * c + .2 * s, (r1 - .35) * s - .2 * c, -.49),
                      ((r1 - .15) * c + .2 * s, (r1 - .15) * s - .2 * c, -.49), ((r1 - .15) * c - .2 * s, (r1 - .15) * s + .2 * c, -.49)], 'window', (0, 0, 1))
-        b.prism(arc(r1 - .05, r1 + .1, 0, span), -1.6, -1.2, 'trim_orange')
+        b.prism(arc(r1 - .05, r1 + .1, .02 / r1, span - .02 / r1), -1.6, -1.2, 'trim_orange')     # stops short of the segment's ends: no shared end faces
     return part_def('st_ring_%g_%g_%g' % (r0, r1, round(span, 3)), d)
 
-P = {k: part_def('st_' + k, f) for k, f in (('hab', _hab), ('truss', _truss), ('solar', _solar), ('radiator', _radiator), ('tank', _tank),
+JOINTS = {'truss', 'corridor', 'minipod', 'tower'}   # set into what they join on purpose (a truss into a hub, a corridor into its pods): allow_clip
+P = {k: part_def('st_' + k, f, allow_clip=k in JOINTS) for k, f in (('hab', _hab), ('truss', _truss), ('solar', _solar), ('radiator', _radiator), ('tank', _tank),
                                               ('containers', _containers), ('crane', _crane), ('tower', _tower))}
 
+LIFT = .004      # a placed part stands 3 cm proud of the deck or ring it sits in, so two tops never share a plane (they would flicker)
+
 def put(b, part, x, y, rz=0.0, scale=(1, 1, 1), z=TOP):
-    b.place(P[part], (x, y, z), rz, scale)
+    b.place(P[part], (x, y, z + LIFT), rz, scale)
 
 def truss(b, x0, y0, x1, y1, z=TOP):
     L = math.hypot(x1 - x0, y1 - y0)
@@ -99,7 +103,7 @@ def ring(b, cx, cy, r0, r1, n, z=TOP, gap=.02):
     span = 2 * math.pi / n - gap
     seg = _ring_seg(r0, r1, span)
     for k in range(n):
-        b.place(seg, (cx, cy, z), k * 2 * math.pi / n + gap / 2)
+        b.place(seg, (cx, cy, z + LIFT / 2), k * 2 * math.pi / n + gap / 2)        # over the decks, under the parts placed on it
 
 def dock(b, pts, z=TOP, lamps=3.0):
     """The landing deck: a dark runway with a yellow edge, lamps along it and a hexagon to land on; anchor `dock` in the middle."""
@@ -242,7 +246,7 @@ def _tanks(b):
         b.lathe((x, .5, -2 * r), (x, .5, 0), prof, 12, ['mod_power'] * 4 + ['trim_orange'] * 3 + ['mod_power'] * 4)
         b.box(x, .5, -1.9, 2.6, .5, .5, 'station_grey')
     b.pipe([(-5.4, -2.6, -1.5), (5.4, -2.6, -1.5)], .22, 'metal', joint='metal_dark')
-    b.pipe([(-5.4, -2.9, -1.5), (5.4, -2.9, -1.5)], .16, 'metal_light', joint='metal_dark')
+    b.pipe([(-5.3, -3.0, -1.5), (5.3, -3.0, -1.5)], .16, 'metal_light', joint='metal_dark')
     for x in (-4.0, 0.0, 4.0): b.cyl((x, -2.6, -1.5), (x, -1.0, -1.2), .14, .14, 6, 'metal')
     b.box(5.2, 2.9, -1.9, 1.4, 1.4, 1.0, 'station_white', top='furn_yellow', bevel=.1)
 
@@ -265,10 +269,10 @@ def _corridor(b):
     r = .9
     b.lathe((-L / 2, 0, -r * 1.07), (L / 2, 0, -r * 1.07), [(0, r), (.47, r), (.47, r * 1.07), (.53, r * 1.07), (.53, r), (1, r)], 12,
             ['hull_light', 'trim_orange', 'trim_orange', 'trim_orange', 'hull_light'])
-    b.box(0, 0, -2.4, L, 1.2, .6, 'station_grey', top='station_dark')
+    b.box(0, 0, -2.4, L - .04, 1.2, .6, 'station_grey', top='station_dark')
 
 for _k, _f in (('dish', _dish), ('corridor', _corridor), ('pod', _pod), ('minipod', _minipod), ('homes', _homes), ('berths', _berths), ('yard', _yard), ('fuel', _tanks), ('panel', _panel)):
-    P[_k] = part_def('st_' + _k, _f)
+    P[_k] = part_def('st_' + _k, _f, allow_clip=_k in JOINTS)
 
 def _spoke(b, a):
     """A spoke from the hub's corner to its ring pod at angle a: a pressurised tube with bands, a truss beside it, a pipe pair."""
@@ -282,10 +286,11 @@ def _spoke(b, a):
         prof += [(t - .015, .9), (t - .015, .97), (t + .015, .97), (t + .015, .9)]
         mats += ['hull_light', 'trim_orange', 'trim_orange', 'trim_orange']
     prof.append((1, .9)); mats.append('hull_light')
-    b.lathe(p(r0, 0, TOP - .97), p(r1, 0, TOP - .97), prof, 12, mats)
+    with b.allow_clip():                                                 # the tube and pipes run into the hub and the pod: joints
+        b.lathe(p(r0, 0, TOP - .97), p(r1, 0, TOP - .97), prof, 12, mats)
+        for side in (1.35, 1.75): b.cyl(p(r0, side, TOP - .7), p(r1, side, TOP - .7), .14, .14, 6, 'metal')
     L = r1 - r0
     b.place(P['truss'], p((r0 + r1) / 2, -1.7, TOP - .2), a, (L, 1, 1))
-    for side in (1.35, 1.75): b.cyl(p(r0, side, TOP - .7), p(r1, side, TOP - .7), .14, .14, 6, 'metal')
     x, y, _ = p(23, 0, 0); b.place(P['minipod'], (x, y, TOP), 0)
 
 def _boom(b, a, r0, r1, z=TOP - .3):
@@ -299,7 +304,7 @@ def disc(b):
     dock(b, hexagon(PAD), z=TOP - .4, lamps=2.2)
     for a in SPOKES:                                                                  # airlocks where the spokes start
         c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
-        with b.at((c * (HUB - .6), s_ * (HUB - .6), TOP - .6), rz=math.radians(a)):
+        with b.at((c * (HUB - .6), s_ * (HUB - .6), TOP - .6), rz=math.radians(a)), b.allow_clip():   # set over the spoke's root
             b.box(0, 0, -1.0, 2.6, 2.6, .95, 'station_white', top='station_grey', bevel=.12)
             b.box(1.1, 0, -.4, .3, 1.4, .3, 'lamp_y')
     put(b, 'tower', HUB + .5, 0, z=TOP - .35)
@@ -310,7 +315,7 @@ def disc(b):
     for k in range(12):
         a = math.radians(30 * k)
         b.place(P['pod'], (RING * math.cos(a), RING * math.sin(a), TOP), 0)
-        b.box(RING * math.cos(a), RING * math.sin(a), TOP - .1, .3, .3, .1, 'lamp_r' if k % 2 == 0 else 'lamp_b')     # the beacon
+        b.box(RING * math.cos(a), RING * math.sin(a), TOP - .1, .3, .3, .11, 'lamp_r' if k % 2 == 0 else 'lamp_b')     # the beacon, over the pod's top
         m = a + math.radians(15); d = MOD_C
         b.place(P['corridor'], (CHORD * math.cos(m), CHORD * math.sin(m), TOP), m - math.pi / 2)
         b.place(P[kinds[k % 4]], (d * math.cos(m), d * math.sin(m), TOP), m - math.pi / 2)
@@ -397,7 +402,7 @@ def _sunlighter(b):
     b.prism(hexagon(9, phase=math.pi / 6), -2, -.6, 'sl_stone_dark', top='sl_stone')
     b.prism(hexagon(5, phase=math.pi / 6), -.6, 0, 'sl_stone', top='sl_stone_light', inset=.6)
     b.prism(hexagon(2, phase=math.pi / 6), -.62, .02, 'hole')
-    b.box(0, 0, -.2, .3, 100, .12, 'sl_glow')          # the line of light through all of it
+    with b.allow_clip(): b.box(0, 0, -.2, .3, 100, .12, 'sl_glow')          # the line of light through all of it (it cuts every slab on purpose)
     b.anchor('dock', (0, 0, 0))
 
 draw('station_wheel', 'station', wheel)

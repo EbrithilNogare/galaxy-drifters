@@ -17,7 +17,7 @@ A glowing hull, anything above the keels of ships flying over it (more than abou
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 150.2 x 127.69 x 3.15 cells (across x along x height); lowest z -4.1, highest z -0.95.
+- Size: 150.24 x 127.68 x 3.15 cells (across x along x height); lowest z -4.1, highest z -0.95.
 - Triangles: 10292.
 - Materials by surface area: `station_white` 43%, `station_grey` 32%, `station_dark` 10%, `runway` 5%, `trim_orange` 3%, `metal_light` 2%, `metal_mid` 1%, `solar` 1%.
 - Anchors: dock x1.
@@ -41,14 +41,14 @@ Paint map of what is seen from above:
 ..fa...eaf..
 .ka.aooa.ak.
 .a..ceai..a.
-caaaggagccac
-caccegbgaaac
+caaagggeccac
+caccegagaaac
 .a..iggc..a.
 .ka.al.a.ak.
 ..fae...af..
 ...kaaaak...
 ```
-Key: `a` = `station_white`, `b` = `runway`, `c` = `station_dark`, `e` = `metal_light`, `f` = `trim_orange`, `g` = `hazard`, `i` = `furn_yellow`, `k` = `window`, `l` = `metal_mid`, `o` = `window_cool`.
+Key: `a` = `station_white`, `c` = `station_dark`, `e` = `metal_light`, `f` = `trim_orange`, `g` = `hazard`, `i` = `furn_yellow`, `k` = `window`, `l` = `metal_mid`, `o` = `window_cool`.
 
 ### Anchors (x, y, z in cells)
 - `dock_0` at (0.00, 0.00, -1.50)

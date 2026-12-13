@@ -53,19 +53,105 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7, alpha=1.0):
         elif hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
     MATS[name] = m
 
-def palette():
-    """The materials from design/gdd-data.js -> art.materials, the one home of the colours (docs/design/06-art-style.md)."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    data = os.path.normpath(os.path.join(here, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
-    js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.art.materials))" % data
-    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+# ---------------------------------------------------------------- the shared base: every script in art/ starts here
+# Units: 1 Blender unit = 1 grid cell (7.27 m, gdd-data.js -> art.scale.cell); +Y nose, +Z up, glTF exported +Y up.
+# Colours: only the 32 of the palette (gdd-data.js -> art.palette, docs/design/06-art-style.md -> Palette). A model script names a
+# material (art.materials), never a colour; species and races name theirs in species[].art; lab gas colours (game data) are drawn
+# in their nearest palette colour (snap_apart). tools/check/data.js fails on a colour literal in a model script.
+SPACE = '#07080b'      # the game's space black behind every picture (a render background, not a model colour)
+DARK_TO = '#20242e'    # a paint's _dark shade is 30% toward this (the game works it out the same way)
+GLTF = dict(export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_normals=True, export_extras=False)
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_GDD = os.path.normpath(os.path.join(_HERE, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
+_cache = {}
+
+def gdd(path):
+    """A value of design/gdd-data.js, e.g. gdd('art.scale')."""
+    if path not in _cache:
+        js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.%s))" % (_GDD, path)
+        _cache[path] = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+    return _cache[path]
+
+PALETTE = {}           # name -> '#rrggbb', filled by materials()
+
+def _lab(c):
+    r, g, b = lin(c)
+    X = (r * .4124 + g * .3576 + b * .1805) / .95047; Y = r * .2126 + g * .7152 + b * .0722; Z = (r * .0193 + g * .1192 + b * .9505) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > .008856 else 7.787 * t + 16 / 116
+    return (116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z)))
+
+def snap(c, avoid=()):
+    """The palette name nearest to a colour from game data (CIELAB distance), leaving out the names in avoid."""
+    if not PALETTE: PALETTE.update(gdd('art.palette'))
+    lc = _lab(c)
+    return min((n for n in PALETTE if n not in avoid), key=lambda n: math.dist(lc, _lab(PALETTE[n])))
+
+def snap_apart(cols):
+    """Distinct palette names for colours that must stay apart (the lab's gases): the closest pairs are matched first."""
+    out, used = {}, set()
+    for c in sorted(cols, key=lambda c: math.dist(_lab(c), _lab(PALETTE[snap(c)]))):
+        out[c] = snap(c, used); used.add(out[c])
+    return out
+
+def darken(c, k=.3, to=DARK_TO):
+    """A colour k of the way toward `to` (a paint's _dark shade)."""
+    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(to[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join('%02x' % round(x * (1 - k) + y * k) for x, y in zip(a, b))
 
 def materials():
-    for group in palette().values():
+    """Every material a model may use: art.materials (palette names), four per alien species and race (species[].art: three hull
+    colours and the glow, palette names), the module level lamps level_1..4 and one glowing gas colour per lab collector (gas_<id>,
+    the gas colour of the game data snapped to the palette, each its own)."""
+    PALETTE.clear(); PALETTE.update(gdd('art.palette'))
+    for group in gdd('art.materials').values():
         for name, v in group.items():
             if name == 'note': continue
             v = list(v) + [0, 0, .7, 1][len(v) - 1:]
-            mat(name, v[0], emit=v[1], metal=v[2], rough=v[3], alpha=v[4])
+            mat(name, PALETTE[v[0]], emit=v[1], metal=v[2], rough=v[3], alpha=v[4])
+    for sp in gdd('species') + gdd('races'):
+        if sp['id'] == 'hush': continue                     # the Hush has its own materials (hush_*)
+        for i, n in enumerate(sp['art'][:3]): mat('%s_%d' % (sp['id'], i + 1), PALETTE[n])     # species[].art: palette names, dark to light
+        mat(sp['id'] + '_glow', PALETTE[sp['art'][3]], emit=2.2)
+    for k in range(1, 5): mat('level_%d' % k, PALETTE['green'], emit=2)      # module level lamps: the game lights the first <level>
+    gas = gdd('lab.collectors'); near = snap_apart([g['color'] for g in gas])
+    for g in gas: mat('gas_' + g['gas'], PALETTE[near[g['color']]], emit=.9)   # a collector's tank glows in its gas colour, each its own
+
+def scene():
+    """A new empty scene in cells (1 unit = 1 cell, metric) with every material made: the first call of every script."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 1.0
+    materials()
+    return sc
+
+def studio(engine='CYCLES', res=(480, 360), samples=24, lights=(3.2, .9, .5)):
+    """The check-picture set-up every render shares: space black behind, the warm key light from the upper left, a cool fill and a
+    weak ambient sun, Standard colour. engine: CYCLES (seconds on the CPU) or EEVEE. Returns (key, fill, amb)."""
+    sc = bpy.context.scene
+    if engine == 'EEVEE':
+        eng = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
+        sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in eng else 'BLENDER_EEVEE'
+    else:
+        sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_denoising = True
+        sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 1
+    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.view_settings.view_transform = 'Standard'
+    w = bpy.data.worlds.new('w'); sc.world = w
+    try: w.use_nodes = True
+    except Exception: pass
+    w.node_tree.nodes['Background'].inputs[0].default_value = (*lin(SPACE), 1)
+    def sun(name, energy, rot, color=(1, 1, 1)):
+        l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
+        l.data.energy = energy; l.data.color = color; l.rotation_euler = [math.radians(a) for a in rot]
+        return l
+    return (sun('key', lights[0], (35, -25, 35), (1, .96, .9)), sun('fill', lights[1], (70, 30, 200), (.7, .8, 1)), sun('amb', lights[2], (0, 0, 0)))
+
+def export(objs, path):
+    """Write these objects as one .glb with the shared glTF settings."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), **GLTF)
+    print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
 
 # ---------------------------------------------------------------- geometry helpers
 def poly_area(pts):
@@ -137,6 +223,23 @@ def part(fn):
             del s.v[nv:]; del s.f[nf:]; del s.m[nf:]; del s.anchors[na:]
     return wrap
 
+def outward_solids(bm):
+    """recalc_face_normals guesses outside by one face and can turn a thin closed piece (a blade, a sliver) inside out:
+    every closed piece whose volume comes out negative is turned round."""
+    seen = set()
+    for f in bm.faces:
+        if f.index in seen: continue
+        region, stack = [], [f]; seen.add(f.index)
+        while stack:
+            g = stack.pop(); region.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen: seen.add(h.index); stack.append(h)
+        if any(len(e.link_faces) != 2 for g in region for e in g.edges): continue
+        vol = sum(g.verts[0].co.dot(g.verts[k].co.cross(g.verts[k + 1].co)) for g in region for k in range(1, len(g.verts) - 1))
+        if vol < 0:
+            for g in region: g.normal_flip()
+
 class B:
     def __init__(s):
         s.v, s.f, s.m = [], [], []
@@ -149,6 +252,7 @@ class B:
         s.instances = [] # (part name, Matrix): copies of a library part, see place()
         s.radial = None  # a centre (x, y, z): every normal points away from it (a ball: planets, suns), instead of smooth by angle
         s.smooth = None  # smooth-by-angle in degrees for this mesh; None = SMOOTH (the kit's one default), 0 = flat (see shade)
+        s.clip_ok = []   # (first, end) face ranges drawn inside allow_clip(): sunk in on purpose, the checker lets them cut other parts
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -173,6 +277,14 @@ class B:
     def place(s, name, loc=(0, 0, 0), rz=0.0, scale=(1, 1, 1)):
         """Put a copy of the library part `name` here (see part_def). Every copy shares one mesh."""
         s.instances.append((name, s.T @ Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((*scale, 1))))
+
+    @contextmanager
+    def allow_clip(s):
+        """Parts drawn in this block are meant to cut into others (a greeble sunk into a hull, a pipe through a wall):
+        art/check_model.py does not report them as clipping. Stored as the face attribute allow_clip (not exported)."""
+        a = len(s.f)
+        try: yield
+        finally: s.clip_ok.append((a, len(s.f)))
 
     def anchor(s, kind, p, scale=1.0):
         """A named point (an empty in the model). scale: the size of what the game puts there (the lab is scaled in a narrow ship)."""
@@ -392,6 +504,7 @@ class B:
             o.parent = ob
             o.matrix_basis = M
             o['part'] = part
+            if part in CLIP_OK: o['allow_clip'] = True
         return ob
 
     def mesh(s, name):
@@ -405,10 +518,17 @@ class B:
         me.update()
         bm = bmesh.new(); bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        outward_solids(bm)
         bm.faces.ensure_lookup_table()
+        if s.clip_ok:
+            ok = bm.faces.layers.int.new('allow_clip')
+            for a, e in s.clip_ok:
+                for i in range(a, e): bm.faces[i][ok] = 1
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # welded, so smooth faces share their normals
+        loose = [v for v in bm.verts if not v.link_faces]           # points of faces left out (a ball's far side)
+        if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
         bm.to_mesh(me); bm.free()
         shade(me, s.smooth)
         if s.radial is not None:
@@ -435,14 +555,16 @@ class B:
 # ---------------------------------------------------------------- the part library: repeating pieces built once, placed many times
 LIBRARY = {}     # name -> draw function f(b) that draws the part at the origin
 MESHES = {}      # name -> its mesh, built the first time it is placed
+CLIP_OK = set()  # parts that are placed sunk into others on purpose (see B.allow_clip)
 
-def part_def(name, fn):
+def part_def(name, fn, allow_clip=False):
     """Register a library part. Names that already exist keep their first definition (a part is the same everywhere).
-    Long names are shortened with a hash (Blender keeps names under 64 characters)."""
+    Long names are shortened with a hash (Blender keeps names under 64 characters). allow_clip: every copy may cut into other parts."""
     if len(name) > 40:
         import hashlib
         name = name[:30] + '~' + hashlib.md5(name.encode()).hexdigest()[:8]
     LIBRARY.setdefault(name, fn)
+    if allow_clip: CLIP_OK.add(name)
     return name
 
 def lib_mesh(name):

@@ -12,28 +12,11 @@ args = sys.argv[sys.argv.index('--') + 1:]
 sid, OUT = args[0], args[1]
 PPC = int(args[2]) if len(args) > 2 else 96
 os.makedirs(OUT, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-kit.materials()
-catalog.materials()
+sc = kit.scene()
 S = shipkit.Ship(sid)
-
-sc.render.engine = 'CYCLES'
-sc.cycles.device = 'CPU'; sc.cycles.samples = 32; sc.cycles.use_denoising = True
-sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 1
-sc.view_settings.view_transform = 'Standard'
+key, fill, amb = kit.studio(samples=32)
 sc.render.film_transparent = True
 sc.render.image_settings.color_mode = 'RGBA'
-w = bpy.data.worlds.new('w'); sc.world = w
-try: w.use_nodes = True
-except Exception: pass
-w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-
-def sun(name, energy, rot, color=(1, 1, 1)):
-    l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-    l.data.energy = energy; l.data.color = color; l.rotation_euler = [math.radians(a) for a in rot]
-    return l
-key = sun('key', 3.2, (35, -25, 35), (1, .96, .9)); fill = sun('fill', .9, (70, 30, 200), (.7, .8, 1)); amb = sun('amb', .5, (0, 0, 0))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.type = 'ORTHO'; cam.data.clip_end = 5000; cam.rotation_euler = (0, 0, 0)
 

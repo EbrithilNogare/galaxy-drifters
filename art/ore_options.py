@@ -419,28 +419,17 @@ ROUND = list(VARIANTS)       # the A-C picks of rounds 1 and 2 (the user's ranki
 BEST = [32, 18, 30, 8, 2]   # column A of round 2, best first
 
 # ------------------------------------------------------------------ scene
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-kit.materials()
+sc = kit.scene()
 MIN = [m for m in shipkit.gdd('resources') if m['src'] == 'asteroid']
 def mix(c, t, k): a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(t[i:i + 2], 16) for i in (1, 3, 5)]; return '#' + ''.join('%02x' % round(x * (1 - k) + y * k) for x, y in zip(a, b))
 def ore_mats(m):
     c = m['color']
-    kit.mat('vein_' + m['id'], c, emit=.8); kit.mat('vein_hot_' + m['id'], mix(c, '#ffffff', .3), emit=1.0); kit.mat('vein_dark_' + m['id'], mix(c, '#000000', .5), emit=.3)
+    kit.mat('vein_' + m['id'], c, emit=.8); kit.mat('vein_hot_' + m['id'], mix(c, kit.PALETTE['white'], .3), emit=1.0); kit.mat('vein_dark_' + m['id'], mix(c, kit.PALETTE['black'], .5), emit=.3)
 for m in MIN: ore_mats(m)
-for k in ('vein', 'vein_hot', 'vein_dark'): kit.mat(k, '#ffffff', emit=1)
+for k in ('vein', 'vein_hot', 'vein_dark'): kit.mat(k, kit.PALETTE['white'], emit=1)
 
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 20; sc.cycles.use_denoising = True
-sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 1
-sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); sc.world = w
-try: w.use_nodes = True
-except Exception: pass
-w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-def sun(name, energy, rot, color):
-    l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-    l.data.energy = energy; l.data.color = color; l.rotation_euler = [math.radians(a) for a in rot]
-sun('key', 3.2, (35, -25, 35), (1, .96, .9)); sun('fill', .9, (70, 30, 200), (.7, .8, 1)); sun('amb', .5, (0, 0, 0), (1, 1, 1))
+kit.studio(samples=20)
+sc.render.film_transparent = True
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(40); cam.data.clip_end = 5000
 CAM = shipkit.gdd('art.camera')

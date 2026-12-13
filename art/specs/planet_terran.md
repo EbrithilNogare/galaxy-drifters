@@ -21,40 +21,38 @@ Detail that competes with ships, glow.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 6.9 x 6.9 x 6.9 cells (across x along x height); lowest z -3.45, highest z 3.45.
-- Triangles: 1903.
-- Materials by surface area: `ocean_shallow` 38%, `ocean` 15%, `ocean_deep` 12%, `ice` 9%, `land` 8%, `cloud` 8%, `land_dry` 5%, `land_dark` 4%.
+- Size: 6.88 x 6.54 x 5.96 cells (across x along x height); lowest z -2.53, highest z 3.43.
+- Triangles: 1902.
+- Materials by surface area: `ocean_shallow` 38%, `ocean` 14%, `ocean_deep` 12%, `ice` 9%, `land` 8%, `cloud` 8%, `land_dry` 5%, `land_dark` 4%.
 - Anchors: none.
-### Top view (front = top row, one character = 0.57 x 0.58 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -3.45 up in steps of 0.77.
+### Top view (front = top row, one character = 0.57 x 0.59 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -2.53 up in steps of 0.66.
 ```
-..56666665..
-.5677777765.
-567788887765
-678888888775
-678888888876
-678888988876
-678888888876
-678888888876
-677888888775
-567788887765
-.5677777765.
-..56666665..
+..45666654..
+.5677777755.
+366788877764
+577888888775
+678888888865
+678889888876
+678888888776
+577888888876
+567888888765
+.5677787765.
+...6677765..
 ```
 Paint map of what is seen from above:
 ```
-............
-...aaaaad...
+.....aab....
+...aaaaada..
 ..daaaabaa..
-.adcaacaaad.
-.aaabaaaaad.
-bhaaaabaagg.
-iaaaeaaadgg.
-.abeeadadgd.
-.haaafdadaa.
-..aaaffaahf.
-...eafafaf..
-......f.....
+.aaaaaaacad.
+.aaabaaaadg.
+bhaababaagg.
+iaaaaaaadgg.
+.aaaeadaddd.
+.haeaffaaaa.
+..aaafffaf..
+...eafaaf...
 ```
 Key: `a` = `ocean_shallow`, `b` = `land`, `c` = `land_dry`, `d` = `ocean`, `e` = `land_dark`, `f` = `ice`, `g` = `ocean_deep`, `h` = `cloud`, `i` = `land_high`.
 <!-- measured:end -->

@@ -10,19 +10,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
+FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab', 'crew'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
 MODELS = {}      # id -> (group, family, fn, role)
 _loaded = False
 
-def register(mid, group, fn, role=None):
-    MODELS[mid] = (group, None, fn, role)
+CLIPPED = set()  # models whose pieces grow into each other by design (intergrown rock, fused bells, webs bound to rocks): the checker allows it
 
-def draw(mid, group, f, role=None):
+def register(mid, group, fn, role=None, allow_clip=False):
+    MODELS[mid] = (group, None, fn, role)
+    if allow_clip: CLIPPED.add(mid)
+
+def draw(mid, group, f, role=None, allow_clip=False):
     """A model drawn into one builder: f(b). Repeating pieces inside it should be library parts (b.place)."""
     def fn(name):
         b = kit.B(); f(b)
         return b.build(name)
-    register(mid, group, fn, role)
+    register(mid, group, fn, role, allow_clip)
 
 def load():
     global _loaded
@@ -33,15 +36,6 @@ def load():
         importlib.import_module(fam)
         for mid in list(MODELS)[n:]:
             g, _, fn, role = MODELS[mid]; MODELS[mid] = (g, fam, fn, role)
-
-def materials():
-    """The palette of art.materials, plus four per alien species from species[]: <id>_1.._3 (hull, dark to light) and <id>_glow."""
-    kit.materials()
-    for sp in shipkit.gdd('species') + shipkit.gdd('races'):
-        if sp['id'] == 'hush': continue
-        for i, c in enumerate(sp['hull']): kit.mat('%s_%d' % (sp['id'], i + 1), c)
-        kit.mat(sp['id'] + '_glow', sp['accent'], emit=2.2)
-    for k in range(1, 5): kit.mat('level_%d' % k, '#59f07a', emit=2)      # module level lamps: the game lights the first <level>
 
 def ids(which='all'):
     """Model ids of a family, of an art.models group, with a prefix (krett -> krett_scout ...), or one id; 'all' = every model."""
@@ -70,6 +64,8 @@ def build(mid):
     load()
     group, fam, fn, role = MODELS[mid]
     ob = fn(mid)
+    if mid in CLIPPED:
+        for o in [ob] + list(ob.children_recursive): o['allow_clip'] = True
     e, budgets = spec(group)
     n, ext = tris(ob), extent(ob)
     if role:
@@ -86,8 +82,7 @@ def build(mid):
 def main():
     """blender -b --factory-startup -P catalog.py -- [family|group|id]     builds and checks, renders nothing"""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    materials()
+    kit.scene()
     for m in ids(args[0] if args else 'all'):
         build(m)
 

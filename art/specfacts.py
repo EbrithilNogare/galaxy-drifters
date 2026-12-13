@@ -206,8 +206,7 @@ def human(mid):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(SPECS, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    catalog.materials()
+    kit.scene()
     ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')]
     shipids = {s['id'] for s in shipkit.gdd('ships')}
     for mid in ids:
