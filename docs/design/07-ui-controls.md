@@ -39,5 +39,5 @@ No title screen: the game opens straight into flight. Only an HTML loader covers
 Forms are a label beside each field, one action, Back, and the server's message under the fields. An account is a nickname and a password (Google later, board card `google-signin`); no email, so a forgotten password cannot be recovered (`docs/security.md`).
 
 ## Other modes
-- Map: full-screen system/galaxy map.
+- Map: full-screen star map (Universe, Galaxy, System levels; `03-universe-zones.md` → Map). Opens from the Map key and from a press on the small map.
 - Station: Trade · Garage. Contracts are in Missions → Contracts. Repair is automatic and free (`04-combat-death.md`).

@@ -182,5 +182,23 @@ namespace GD.Features.Lab.Tests
             Assert.That(room.Version, Is.EqualTo(version + 1));
             Assert.That(room.Refused, Is.EqualTo(1));
         }
+
+        [Test]
+        public void TheTimeToFullIsWhatTheTankStillNeedsOverWhatItGathersEveryTick()
+        {
+            var room = Room();
+            var h = room.Plan.PartOf("hydrogen"); var xe = room.Plan.PartOf("xenon");
+            Assert.That(room.TicksToFull(xe), Is.EqualTo(0), "a shut collector has no tank to fill");
+            Fill(room, "hydrogen", Units(room, "hydrogen"));
+            var need = room.Capacity(h) - room.Gas[h];
+            Assert.That(room.TicksToFull(h), Is.EqualTo((need + room.Gain(h) - 1) / room.Gain(h)));
+            room.Gas[h] = room.Capacity(h);
+            Assert.That(room.TicksToFull(h), Is.EqualTo(0), "full");
+            room.Gas[h] = 0;
+            room.Advance(room.TicksToFull(h) - 1);
+            Assert.That(room.Gas[h], Is.LessThan(room.Capacity(h)), "one tick short");
+            room.Advance(1);
+            Assert.That(room.Gas[h], Is.EqualTo(room.Capacity(h)), "and then it is full");
+        }
     }
 }

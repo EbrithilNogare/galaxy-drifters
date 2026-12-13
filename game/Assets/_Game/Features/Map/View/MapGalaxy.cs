@@ -1,0 +1,87 @@
+using GD.Features.Map.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Map.View
+{
+    /// <summary>One galaxy (the Galaxy level): its dust in its own shape over the whole stage, the jump links as thin lines of light, every system a star in its zone's colour, the black hole a dark disc with a lit rim, and you ringed
+    /// and pulsing. A galaxy without charts shows its stars but no names. The links out of the system you are in are dashed and brighter: they are the routes that will open with the jump drive (M6).</summary>
+    public sealed partial class MapScreen
+    {
+        const float Pad = 3f;
+
+        /// <summary>Puts one galaxy's dust, links and stars into <paramref name="parent"/>, scaled to fit the box (left, top, width, height) and centred in it; returns where a system of it is.</summary>
+        Vector2[] Draw(Transform parent, int g, float left, float top, float w, float h, bool detail, out Rect used)
+        {
+            var gal = plan.Galaxies[g];
+            var b = plan.Bounds(gal.Id);
+            b = (b.x0 - .7f, b.y0 - .7f, b.x1 + .7f, b.y1 + .7f);   // a margin, so the ends of the arms are in the picture
+            float bw = b.x1 - b.x0, bh = b.y1 - b.y0, scale = Mathf.Min(w / bw, h / bh);
+            float ox = left + (w - bw * scale) / 2f, oy = top + (h - bh * scale) / 2f;
+            used = new Rect(ox, oy, bw * scale, bh * scale);
+            Vector2 P(float x, float y) => new Vector2(ox + (x - b.x0) * scale, oy + (y - b.y0) * scale);
+            float dx0 = b.x0 - Pad, dy0 = b.y0 - Pad, dx1 = b.x1 + Pad, dy1 = b.y1 + Pad;
+            var dust = MapArt.Dust(gal.Id, () => plan.Dust(gal.Id, tune.Dust), dx0, dy0, dx1, dy1, 640);
+            var at = P(dx0, dy0);
+            var pic = Kit.Rect("Dust", parent, at.x, at.y, (dx1 - dx0) * scale, (dy1 - dy0) * scale).gameObject.AddComponent<RawImage>();
+            pic.texture = dust; pic.raycastTarget = false; pic.color = new Color(1f, 1f, 1f, detail ? 1f : .95f);
+            var systems = plan.SystemsOf(gal.Id);
+            var where = new Vector2[plan.Systems.Length];
+            foreach (var s in systems) { var (x, y) = plan.Position(s); where[s] = P(x, y); }
+            var lines = Kit.Rect("Links", parent, 0, 0, W, H).gameObject.AddComponent<MapLines>();
+            lines.raycastTarget = false;
+            foreach (var l in plan.Links(gal.Id))
+            {
+                var fromHere = l.A == here || l.B == here;
+                if (fromHere && detail) lines.Dashed(where[l.A], where[l.B], 1.6f, Palette.A(Palette.Holo, .95f), 5, 4);
+                else lines.Add(where[l.A], where[l.B], detail ? 1f : .8f, Palette.A(Palette.Holo, detail ? .3f : .35f));
+            }
+            return where;
+        }
+
+        void GalaxyLayer(int g)
+        {
+            var gal = plan.Galaxies[g];
+            int top = big ? 70 : 44, side = big ? 190 : 110;
+            var where = Draw(clip, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, out _);
+            Say(clip, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
+            Say(clip, gal.Charted ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
+            starWhere = where;
+            foreach (var s in plan.SystemsOf(gal.Id)) Star(clip, s, where[s], gal.Charted, true);
+        }
+
+        /// <summary>One star of a galaxy at <paramref name="p"/>: a soft glow in the zone's colour, a bright core, the black hole's dark disc, the pulsing ring of "you", the orange ring of the one whose card is open, its name, and a press.</summary>
+        void Star(Transform parent, int s, Vector2 p, bool charted, bool full)
+        {
+            var node = plan.Systems[s];
+            var tint = charted ? ZoneColour(node.Zone) : Palette.Hex("#6f86a8");
+            var k = full ? (big ? 1.5f : 1f) : .5f;
+            if (node.IsHole)
+            {
+                Halo(parent, p.x, p.y, 46 * k, Palette.A(Palette.Lode, .55f));
+                Dot(parent, p.x, p.y, 13 * k, Palette.Hex("#020306"));
+                Ring(parent, p.x, p.y, 15 * k, 15 * k, .09f, Palette.A(Palette.Lode, 1f));
+                Ring(parent, p.x, p.y, 23 * k, 9 * k, .05f, Palette.A(Palette.LodeText, .7f));
+            }
+            else
+            {
+                Halo(parent, p.x, p.y, 30 * k, Palette.A(tint, .6f));
+                Dot(parent, p.x, p.y, 7 * k, Color32.Lerp(tint, Palette.White, .7f));
+            }
+            if (s == here)
+            {
+                var ring = Ring(parent, p.x, p.y, 22 * k, 22 * k, .07f, Palette.Holo);
+                Pulse(ring, 22 * k);
+            }
+            if (full && s == st.SystemPicked) Ring(parent, p.x, p.y, 28 * k, 28 * k, .08f, Palette.Chosen);
+            if (full && charted)
+            {
+                var name = node.Name.ToUpperInvariant();
+                Say(parent, name, p.x, p.y + 17 * k, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
+                if (s == here) Say(parent, "You are here", p.x, p.y + 17 * k + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
+            }
+            if (full) Hit(parent, p.x, p.y, 44 * k, () => { st.SystemPicked = s; Build(); });
+        }
+    }
+}

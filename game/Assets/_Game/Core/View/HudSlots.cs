@@ -15,6 +15,32 @@ namespace GD.Core.View
         public MapKind Kind;
     }
 
+    /// <summary>A zone as the GUI shows it: its name, its colour and the rule in a sentence (the Map screen's cards).</summary>
+    public readonly struct ZoneInfo
+    {
+        public readonly string Name, Rule;
+        public readonly Color32 Color;
+
+        public ZoneInfo(string name, Color32 color, string rule) { Name = name; Color = color; Rule = rule; }
+    }
+
+    /// <summary>A body of the system the player is in, as the Map screen sketches it: its name, its kind (rocky, terran, gas, belt), its distance from the star in au and whether a station is at it.</summary>
+    public readonly struct SketchBody
+    {
+        public readonly string Name, Kind;
+        public readonly float Au;
+        public readonly bool Station;
+
+        public SketchBody(string name, string kind, float au, bool station) { Name = name; Kind = kind; Au = au; Station = station; }
+    }
+
+    /// <summary>The system the player is in (its id is the id of data/starmap.json), its star and its bodies.</summary>
+    public sealed class SystemSketch
+    {
+        public string Id, Name, Star;
+        public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
+    }
+
     /// <summary>A number of the status block: its value and its most, or null when the player has none of it.</summary>
     public delegate (float value, float max)? StatReader(Simulation sim, int player);
     public delegate void MapSource(Simulation sim, int player, List<MapMark> into);
@@ -100,6 +126,18 @@ namespace GD.Core.View
         public string ReadLine(int index, Simulation sim, int player) => lines[index](sim, player);
 
         public void Place(string name, Color32 color) { PlaceName = name; PlaceColor = color; }
+
+        readonly Dictionary<string, ZoneInfo> zones = new Dictionary<string, ZoneInfo>();
+
+        /// <summary>The zones of the game (the feature that owns them tells the GUI once): the Map screen colours and explains a system by its zone.</summary>
+        public void Zone(string id, string name, Color32 color, string rule) => zones[id] = new ZoneInfo(name, color, rule);
+
+        public bool TryZone(string id, out ZoneInfo zone) => zones.TryGetValue(id, out zone);
+
+        /// <summary>The system the player is in and what is in it (null: the game does not say).</summary>
+        public SystemSketch Here { get; private set; }
+
+        public void SystemHere(SystemSketch sketch) => Here = sketch;
 
         /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Settings, Trade, Garage; Achievements and Account are screens inside Settings, see <see cref="Section"/>). A button with none shows an empty frame.</summary>
         public void Screen(string id, ScreenFill fill) => screens[id] = fill;

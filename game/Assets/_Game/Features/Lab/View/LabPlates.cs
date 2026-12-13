@@ -26,6 +26,7 @@ namespace GD.Features.Lab.View
     public sealed partial class LabScreen
     {
         const float PlatesFrom = 0.6f, PlatesFade = 0.2f;
+        const int Stem = 9;   // units of the pin between a plate and its machine
 
         /// <summary>The bar of a plate: a dark frame and the colour in it; its width follows the plate's.</summary>
         sealed class PlateBar
@@ -62,6 +63,9 @@ namespace GD.Features.Lab.View
             public Transform Node;
             public int Part, W, H, Natural, Pad, Top, Pitch;
             public bool Tank;
+            public string Group;
+            public GameObject Stem;
+            public bool Below;   // the crafter's plate hangs under its anchor: above it, it would hide the tank behind
             public float AnchorX, AnchorY;
             public RectTransform Rect;
             public Image Frame;
@@ -89,7 +93,7 @@ namespace GD.Features.Lab.View
             plateSize = PlateTextSize(room);
             foreach (var machine in LabPicture.Machines)
             {
-                var node = machine == "specimen" ? null : picture.PlateNode(machine);   // the specimen tank is only to look at
+                var node = picture.PlateNode(machine);
                 if (node != null) plates.Add(MakePlate(room, machine, node));
             }
         }
@@ -140,16 +144,25 @@ namespace GD.Features.Lab.View
         Plate MakePlate(LabRoom room, string machine, Transform node)
         {
             var id = machine.StartsWith("collector_", StringComparison.Ordinal) ? machine.Substring("collector_".Length) : machine;
-            var part = room.Plan.PartOf(id);
-            var tank = part < room.Plan.Gases;
+            var part = room.Plan.PartOf(id == "specimen" ? "desk" : id);   // the specimen tube shows the desk's research
+            var tank = id != "specimen" && part < room.Plan.Gases;
             int s = plateSize, pitch = 7 * s + 3, content = 3 * 7 * s + 15, pad = tank ? 3 : 6;
             int pw = tank ? TankPlateWidth(room, s, pad) : MachinePlateWidth(room, s, pad), ph = Mathf.Max(content + 8, big ? btn : 0), top = (ph - content) / 2;
             var p = new Plate { Id = id, Node = node, Part = part, W = pw, H = ph, Natural = pw, Pad = pad, Top = top, Pitch = pitch, Tank = tank };
-            p.Frame = Kit.Card(plateRoot, 0, 0, pw, ph, 3, Plain);
+            p.Group = Group(id);
+            p.Frame = Kit.Card(plateRoot, 0, 0, pw, ph, 3, FrameStyle.Glass);
             p.Frame.raycastTarget = true;
             p.Rect = p.Frame.rectTransform;
             p.Frame.gameObject.AddComponent<LabClick>().Do = () => Pick(id);
-            var colour = tank ? GasColor(room.Plan.GasId[part]) : id == "crafter" ? Palette.Chosen : id == "desk" ? Palette.Hex("#4fd1c5") : id == "store" ? Palette.Good : Palette.Hex("#cfa6ff");
+            p.Below = id == "crafter";
+            var stem = Kit.Rect("Stem", p.Frame.transform, 0, 0, 2, Stem);   // a pin from the plate to the machine
+            if (p.Below) { stem.anchorMin = stem.anchorMax = new Vector2(.5f, 1f); stem.pivot = new Vector2(.5f, 0f); }
+            else { stem.anchorMin = stem.anchorMax = new Vector2(.5f, 0f); stem.pivot = new Vector2(.5f, 1f); }
+            stem.anchoredPosition = Vector2.zero;
+            var line = stem.gameObject.AddComponent<UnityEngine.UI.Image>(); line.color = Palette.A(Palette.Holo, .8f); line.raycastTarget = false;
+            var dot = Kit.Rect("Dot", stem, -2, p.Below ? -3 : Stem - 3, 6, 6).gameObject.AddComponent<UnityEngine.UI.Image>(); dot.sprite = Frames.Disc(); dot.color = Palette.Holo; dot.raycastTarget = false;
+            p.Stem = stem.gameObject;
+            var colour = tank ? GasColor(room.Plan.GasId[part]) : id == "crafter" ? Palette.Chosen : id == "specimen" ? Palette.Hex("#8ee08e") : id == "desk" ? Palette.Hex("#4fd1c5") : id == "store" ? Palette.Good : Palette.Hex("#cfa6ff");
             p.Text[0] = Kit.Text(p.Frame.transform, "", pw / 2f, top, tank ? colour : Palette.White, s, .5f);
             p.Text[1] = Kit.Text(p.Frame.transform, "", pw / 2f, top + pitch, Palette.White, s, .5f);
             p.Bar = new PlateBar(p.Frame.transform, 4, top + 2 * pitch, pw - 8, colour);
@@ -170,14 +183,19 @@ namespace GD.Features.Lab.View
                 var at = picture.Where(p.Node.position);
                 p.AnchorX = at.x * picW; p.AnchorY = at.y * h;
             }
+            var group = closeup ? Group(chosen) : null;
             foreach (var p in plates)
             {
+                var shownNow = group == null || p.Group == group;   // close to a machine, only its own plates stay
+                if (p.Frame.gameObject.activeSelf != shownNow) p.Frame.gameObject.SetActive(shownNow);
+                if (!shownNow) continue;
                 if (p.Tank) Resize(p, Mathf.Clamp(Mathf.RoundToInt(Gap(p)) - 2, 24, p.Natural));
                 var x = Mathf.Clamp(Mathf.RoundToInt(p.AnchorX - p.W / 2f), 0, Mathf.Max(0, picW - p.W));
-                var y = Mathf.Clamp(Mathf.RoundToInt(p.AnchorY - p.H), 0, Mathf.Max(0, h - p.H));   // the plate's bottom middle is on the anchor
+                var y = Mathf.Clamp(Mathf.RoundToInt(p.Below ? p.AnchorY + Stem : p.AnchorY - p.H - Stem), 0, Mathf.Max(0, h - p.H));   // the plate hangs on a pin: its stem's end is on the anchor
                 p.Rect.anchoredPosition = new Vector2(x, -y);
-                var on = chosen == p.Id;
-                if (on != p.On) { p.On = on; p.Frame.sprite = Frames.Panel(3, on ? Orange : Plain); }
+                p.Stem.SetActive(y > 0 && y + p.H + Stem <= h + 2 && (!p.Below || y - Stem >= 0));
+                var on = closeup && (chosen == p.Id || (chosen == "desk" && p.Id == "specimen"));
+                if (on != p.On) { p.On = on; p.Frame.sprite = Frames.Panel(3, on ? Orange : FrameStyle.Glass); }
                 p.Bar.Set(Fill(p, room), p.W - 8);
             }
         }
@@ -200,92 +218,6 @@ namespace GD.Features.Lab.View
             p.Text[1].MoveTo(width / 2f, p.Top + p.Pitch);
             p.Text[2].MoveTo(width / 2f, p.Top + 2 * p.Pitch + 9);
             p.Sig = long.MinValue;   // the words are made again for the new width
-        }
-
-        static long Mix(long h, long v) => h * 1000003L + v;
-
-        static long Seconds(long ticks) => (ticks + 29) / 30;
-
-        bool Fits(string text, Plate p) => UiFont.WidthUnits((text), plateSize) <= p.W - 2 * p.Pad;
-
-        /// <summary>Works out the plate's signature (whole numbers: what its words say, and its width), puts the words right when it changed, and returns how full its bar is (0 to 1). Nothing is built when nothing changed.</summary>
-        float Fill(Plate p, LabRoom room)
-        {
-            var plan = room.Plan;
-            var part = p.Part;
-            var level = room.Level[part];
-            var up = room.UpPart == part ? room.UpLeft : -1;   // ticks left of its upgrade
-            var sig = Mix(Mix(Mix(Mix(level, up < 0 ? -1 : Seconds(up)), part), room.Place), p.W);
-            float share;
-            if (part < plan.Gases)
-            {
-                var units = room.Units(part);
-                var rate = LabText.PerHour(room, part, level);
-                sig = Mix(Mix(Mix(sig, units), room.GatherPercent), rate);
-                share = level == 0 || room.Capacity(part) == 0 ? 0f : (float)((double)room.Gas[part] / room.Capacity(part));
-                if (sig != p.Sig) SayTank(p, sig, room, level, units, rate, up);
-            }
-            else if (p.Id == "crafter")
-            {
-                var job = room.QueueCount > 0 ? room.Queue[0] : -1;
-                var left = job < 0 ? 0 : room.CraftLeft;
-                sig = Mix(Mix(Mix(sig, job), Seconds(left)), room.QueueCount * 100 + room.Slots);
-                share = job < 0 ? 0f : 1f - (float)left / room.CraftTicks(job);
-                if (sig != p.Sig) Say(p, sig, "Crafter " + level, job < 0 ? "Idle" : plan.RecipeName[job], up >= 0 ? LabText.Time(up) : "Queue " + room.QueueCount + "/" + room.Slots, up >= 0);
-            }
-            else if (p.Id == "desk")
-            {
-                var topic = room.ResTopic;
-                sig = Mix(Mix(sig, topic), topic < 0 ? 0 : Seconds(room.ResLeft));
-                share = topic < 0 ? 0f : 1f - (float)room.ResLeft / room.StudyTicks(topic);
-                if (sig != p.Sig) Say(p, sig, "Desk " + level, topic < 0 ? "Idle" : plan.TopicName[topic], up >= 0 ? LabText.Time(up) : topic >= 0 ? LabText.Time(room.ResLeft) : "", up >= 0);
-            }
-            else if (p.Id == "store")
-            {
-                var cap = room.CellCapacity;
-                sig = Mix(Mix(sig, room.Cells), cap);
-                share = (float)room.Cells / cap;
-                if (sig != p.Sig) Say(p, sig, "Store " + level, "Cells " + room.Cells + "/" + cap, up >= 0 ? LabText.Time(up) : "", up >= 0);
-            }
-            else
-            {
-                sig = Mix(Mix(sig, room.Parts), room.Slots);
-                share = (float)room.Parts / plan.PartsMax;
-                if (sig != p.Sig) Say(p, sig, "Rack " + level, "Parts " + room.Parts + "/" + plan.PartsMax, up >= 0 ? LabText.Time(up) : "Slots " + room.Slots, up >= 0);
-            }
-            return share;
-        }
-
-        /// <summary>The words of a tank's plate, the longest that fit: the gas's name (else its symbol and the level), the tank (else the units), the level and rate (else the rate), the time left of an upgrade (else its largest unit).</summary>
-        void SayTank(Plate p, long sig, LabRoom room, int level, int units, int rate, int up)
-        {
-            var plan = room.Plan;
-            var name = plan.GasName[p.Part];
-            var symbol = symbols.TryGetValue(plan.GasId[p.Part], out var sym) ? sym : name;
-            string a = name, b, c;
-            if (level == 0) { b = "Level " + plan.Opens[p.Part]; c = ""; if (!Fits(b, p)) b = "Lv " + plan.Opens[p.Part]; }
-            else
-            {
-                b = units + "/" + (int)(room.Capacity(p.Part) / LabPlan.Unit);
-                if (!Fits(b, p)) b = units.ToString();
-                c = up >= 0 ? LabText.Time(up) : "L" + level + " +" + rate + " H";
-                var levelInC = up < 0 && Fits(c, p);
-                if (!Fits(c, p)) c = up >= 0 ? LabText.TimeShort(up) : "+" + rate + " H";
-                if (!Fits(a, p) || (up < 0 && !levelInC)) a = symbol + " " + level;   // the symbol and the level, when the name or the level of the line below does not fit
-            }
-            if (!Fits(a, p)) a = symbol;
-            Say(p, sig, a, b, c, up >= 0);
-        }
-
-        /// <summary>Writes the three lines of a plate (each cut to the plate's width if it still does not fit) and remembers the signature they were made for.</summary>
-        void Say(Plate p, long sig, string a, string b, string c, bool upgrading)
-        {
-            p.Sig = sig;
-            var room = p.W - 2 * p.Pad;
-            p.Text[0].Text = Short(a, room, plateSize);
-            p.Text[1].Text = Short(b, room, plateSize);
-            p.Text[2].Text = Short(c, room, plateSize);
-            p.Text[2].Color = upgrading ? Palette.Chosen : Palette.Dim;
         }
     }
 }

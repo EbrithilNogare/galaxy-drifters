@@ -1,0 +1,104 @@
+using System.Linq;
+using GD.App.View;
+using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Hud.View;
+using GD.Features.Map.Sim;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Map.View.Tests
+{
+    /// <summary>The Map screen on the real game: it opens from the HUD on the player's own galaxy with the system they are in ringed, the zoom rail goes between the four galaxies, one galaxy and the system, a press on a star opens
+    /// its card, the Jump key on it cannot be pressed and says why, a galaxy with no charts shows no names, and on a phone every key is a finger high.</summary>
+    public class MapViewTests
+    {
+        [OneTimeSetUp]
+        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+
+        [TearDown]
+        public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        static HudView Game()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            foreach (var sol in Object.FindObjectsByType<GD.Features.Sol.View.SolView>(FindObjectsSortMode.None)) sol.Draw();
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Draw();
+            return hud;
+        }
+
+        static MapScreen Open(HudView hud)
+        {
+            hud.Open(MapView.Screen);
+            return hud.FrameRoot.GetComponentInChildren<MapScreen>();
+        }
+
+        static string[] Words(MapScreen screen) => screen.GetComponentsInChildren<GD.UI.UiText>(true).Select(t => t.Text).ToArray();
+
+        [Test]
+        public void TheScreenOpensOnTheGalaxyYouAreInAndTheRailChangesTheLevel()
+        {
+            var screen = Open(Game());
+            Assert.IsNotNull(screen, "the Map key opens the star map, not the HUD's 'not built yet'");
+            Assert.AreEqual(MapState.Galaxy, screen.Level);
+            Assert.AreEqual(0, screen.GalaxyShown, "the Milky Way, where Sol is");
+            screen.Show(MapState.Universe);
+            Assert.AreEqual(MapState.Universe, screen.Level);
+            screen.Show(MapState.System);
+            Assert.AreEqual(MapState.System, screen.Level);
+        }
+
+        [Test]
+        public void PoseShowsALevelAndTheCardOfASystemOrAGalaxy()
+        {
+            var screen = Open(Game());
+            screen.Pose(5f, "Galaxy-narrows");
+            Assert.AreEqual((MapState.Galaxy, true), (screen.Level, screen.SystemPicked >= 0));
+            screen.Pose(5f, "Universe-ember");
+            Assert.AreEqual((MapState.Universe, 1), (screen.Level, screen.GalaxyPicked));
+            screen.Pose(5f, "Galaxy");
+            Assert.AreEqual(-1, screen.SystemPicked, "a level on its own has no card open");
+        }
+
+        [Test]
+        public void TheJumpKeyOfACardCannotBePressedAndTheCardSaysWhy()
+        {
+            var screen = Open(Game());
+            screen.Pose(5f, "Galaxy-narrows");
+            var jump = screen.GetComponentsInChildren<Button>(true).First(b => b.name.EndsWith("Jump"));
+            Assert.IsFalse(jump.interactable, "travel is not built: no fake jump");
+            Assert.That(string.Join(" ", Words(screen)).ToUpperInvariant(), Does.Contain("JUMP DRIVE NOT FITTED"));
+        }
+
+        [Test]
+        public void ASystemOfAGalaxyWithNoChartsShowsNoName()
+        {
+            var screen = Open(Game());
+            screen.Pose(5f, "Galaxy-ember");
+            var words = string.Join(" ", Words(screen)).ToUpperInvariant();
+            Assert.That(words, Does.Contain("NO CHARTS"));
+            Assert.That(words, Does.Not.Contain("THE KILNS"), "the names of a galaxy nobody charted are not on the map");
+        }
+
+        [Test]
+        public void OnAPhoneEveryKeyOfTheScreenIsAtLeastThePhoneTapHeightHigh()
+        {
+            var hud = Game();
+            var min = hud.Slots.TapMin;
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+            foreach (var tab in new[] { "Universe", "Galaxy-narrows", "Galaxy-sol", "System", "Universe-ember" })
+            {
+                var screen = Open(hud);
+                screen.Pose(5f, tab);
+                foreach (var b in screen.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, tab + ": " + b.name);
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "lab-gauge",
+  "note": "The glass is the gauge, as a picture of the real build (npm run play): 5 hours away fill the hydrogen tank to 300 of 500 (60 percent) and the helium tank to 150 of 300 (half); neon and xenon are shut (level 0). Snapshot lab-gauge is the whole room: each tank is dark above its level, a pale line sits at the level and the three marks cross the glass; the lit strips down the tanks follow the level and the shut tanks are dark. A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
+  "start": { "seed": 1 },
+  "steps": [
+    { "at": 1, "command": { "type": "lab.away:18000", "entity": 1 } },
+    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.hydrogen", "value": 300 } },
+    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.helium", "value": 150 } },
+    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.neon", "value": 0 } },
+    { "at": 4, "snapshot": "lab-gauge", "screen": "Lab", "screenAt": 5, "screenTab": "Room" },
+    { "at": 5, "snapshot": "lab-gauge-flow", "screen": "Lab", "screenAt": 5, "screenTab": "Flow", "differs": "lab-gauge" },
+    { "at": 6, "snapshot": "lab-gauge-closed", "screen": "" }
+  ]
+}

@@ -51,6 +51,18 @@ namespace GD.Features.Sol.View
         {
             var zone = system == null ? null : Zone.Find(view.Data, system.Zone);
             if (zone != null && ColorUtility.TryParseHtmlString(zone.Color, out var color)) hud.Place(system.Name, color);
+            foreach (var z in view.Data.Get(Zone.Topic()))
+                if (ColorUtility.TryParseHtmlString(z.Color, out var zc)) hud.Zone(z.Id, z.Name, zc, z.Rule);
+            if (system != null)
+            {
+                var bodies = new SketchBody[system.Bodies.Length];
+                for (var i = 0; i < bodies.Length; i++)
+                {
+                    var b = system.Bodies[i];
+                    bodies[i] = new SketchBody(b.Name, b.Type, b.Au, !string.IsNullOrEmpty(b.Station));
+                }
+                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Star = system.Star, Bodies = bodies });
+            }
             hud.Map((sim, player, into) =>
             {
                 var stations = sim.World.Find<Station>();

@@ -12,32 +12,34 @@ namespace GD.Features.Lab.View
 
         int StripHeight() => 5 * StripLine + 10;
 
+        /// <summary>What the slot runs now (0 the upgrade, 1 the craft, 2 the research): its name (null: idle) and its ticks left.</summary>
+        static void Lane(LabRoom r, int slot, out string name, out long left)
+        {
+            var plan = r.Plan;
+            name = null; left = 0;
+            if (slot == 0 && r.UpPart >= 0) { name = plan.PartName(r.UpPart) + " to " + r.UpTo; left = r.UpLeft; }
+            else if (slot == 1 && r.QueueCount > 0) { name = plan.RecipeName[r.Queue[0]] + (r.QueueCount > 1 ? " +" + (r.QueueCount - 1) : ""); left = r.CraftLeft; }
+            else if (slot == 2 && r.ResTopic >= 0) { name = plan.TopicName[r.ResTopic]; left = r.ResLeft; }
+        }
+
         void Strip(LabRoom room, Transform parent, int y, int height)
         {
             var card = Kit.Card(parent, 0, y, rw, height, 3, Plain);
-            int labelW = UiFont.WidthUnits(("Research"), 1) + 10, full = rw - 16;
+            int labelW = UiFont.WidthUnits(("Research"), 1) + 10, full = rw - 16 - FullscreenKey;   // the web page's fullscreen key covers the bottom right corner
             for (var slot = 0; slot < 3; slot++)
             {
                 var s = slot;
                 var ty = 5 + slot * StripLine;
                 Kit.Text(card.transform, slot == 0 ? "Upgrade" : slot == 1 ? "Craft" : "Research", 8, ty, Palette.Dim, 1);
                 var what = Kit.Text(card.transform, "", 8 + labelW, ty, Palette.White, 1);
-                var time = Kit.Text(card.transform, "", rw - 8, ty, Palette.Chosen, 1, 1f);
+                var time = Kit.Text(card.transform, "", rw - 8 - FullscreenKey, ty, Palette.Chosen, 1, 1f);
                 var last = long.MinValue;
                 live.Add(r =>
                 {
-                    var plan = r.Plan;
-                    long id = 0, left = 0;   // what runs (0: nothing) and its ticks left
-                    if (s == 0 && r.UpPart >= 0) { id = Mix(r.UpPart + 1, r.UpTo); left = r.UpLeft; }
-                    else if (s == 1 && r.QueueCount > 0) { id = Mix(r.Queue[0] + 1, r.QueueCount); left = r.CraftLeft; }
-                    else if (s == 2 && r.ResTopic >= 0) { id = r.ResTopic + 1; left = r.ResLeft; }
-                    var sig = Mix(id, id == 0 ? 0 : Seconds(left));
+                    Lane(r, s, out var name, out var left);
+                    var sig = Mix(name == null ? 0 : name.GetHashCode(), name == null ? 0 : Seconds(left));
                     if (sig == last) return;
                     last = sig;
-                    string name = null;
-                    if (s == 0 && r.UpPart >= 0) name = plan.PartName(r.UpPart) + " to " + r.UpTo;
-                    else if (s == 1 && r.QueueCount > 0) name = plan.RecipeName[r.Queue[0]] + (r.QueueCount > 1 ? " +" + (r.QueueCount - 1) : "");
-                    else if (s == 2 && r.ResTopic >= 0) name = plan.TopicName[r.ResTopic];
                     var text = name == null ? "" : LabText.Time(left);
                     time.Text = text;
                     // the name takes what the label and the time leave

@@ -1,8 +1,13 @@
 # §lab — The lab
 
-Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab: the Lab button zooms from the Fit view onto the lab on your own ship (floor 1, the camera tilting to 45°, never past 60°), with a plate over each machine. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
+Numbers: `data/labgases.json`, `labmachines.json`, `labrecipes.json`, `labresearch.json`, `labtuning.json` (the design pages read them through `GDD.lab`). Screen: `design/gdd-data.js` → `ui.screens` → lab: the Lab button zooms from the Fit view onto the lab on your own ship (floor 1, the camera tilting to 45°, never past 60°) and the room fills the screen, with a plate hanging over each machine on a pin. Code: `game/Assets/_Game/Features/Lab/`. Model: `art/specs/lab.md`.
 
 Every ship has the same lab. It is not a module: you cannot move or remove it, and it follows you to whatever ship you fly. Its progress is yours, not the ship's.
+
+## The screen (the user's picks, decisions 2026-12-13: "Plates on the machines", "The glass is the gauge", "Machine close-up", "Tube bench", the flow as a highlight)
+- **The room:** nothing but the 3D lab, its plates and, at the bottom, the three lanes (upgrade, craft, research: what runs, time left) with the last thing that finished. Every tank shows how full it is through its own glass (a dark cover on the empty part, a line at the level, marks at a quarter, a half and three quarters). The specimen tube's plate is the research progress. **Flow** lights the gas lines to the crafter and from it to the store and the rack; they also light by themselves for the gas of the job that crafts and for the tank you chose.
+- **A machine:** a press on it (or on its plate) moves the camera to it and opens its panel on the right (Room goes back): the four tanks together with the tube bench (four tall glass tubes with the amount, the level, the rate with the place and the research counted, the time until full) and the chosen collector's upgrade; the crafter with recipes, queue and the crafter's, the rack's and the store's upgrades; the desk and the specimen tube with the research topics and the desk's upgrade; the store and the rack with their upgrades.
+- Phone: the same, every key a finger high.
 
 ## The parts
 - **Collect.** Four collectors, one per gas: hydrogen, helium, neon, xenon. Each has its own level (1 to 5), which sets how much it gathers an hour and how much its tank holds. Neon opens at player level 8, xenon at 15 (the collector then exists at level 1, free). A full tank stops collecting. **The place changes the rate:** the rate is multiplied by the zone you are in (`labtuning.places`: Haven ×1, Frontier ×1.2, Badlands ×1.5, Deep Void ×2: the dangerous places are richer).

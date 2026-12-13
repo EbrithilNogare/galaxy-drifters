@@ -20,6 +20,7 @@ namespace GD.App.View
             GD.Features.Lab.View.LabView.Start(view);
             GD.Features.Missions.View.MissionsView.Start(view);
             GD.Features.CloudSave.View.CloudSaveView.Start(view);
+            GD.Features.Map.View.MapView.Start(view);
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }

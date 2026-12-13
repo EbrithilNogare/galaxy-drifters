@@ -7,7 +7,7 @@ Universe → Galaxies (4) → Star systems (31, one hexagon each) → Bodies (st
 - Inside a system: free flight. A system's area is a hexagon about a minute across.
 - System → system: **edge jumps** through a side of the hexagon to the neighbour on that side (`05-energy-flight.md`).
 - Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. Inside it is a normal system with the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
-- Galaxies and systems are **placed by hand** (`universe.systems`). The seed only places ores and enemies, never which species lives where.
+- Galaxies and systems are **placed by hand** (`data/galaxies.json`, `data/starmap.json`, read by the Map feature; `GDD.universe` on the design pages). The seed only places ores and enemies, never which species lives where.
 - The start is Sol, our Solar System, with Earth Station above Earth. Its layout is `data/systems.json` (the design's planet list with real distances in au, and what the game draws on the play plane): the player starts at the plane's origin, just off the west corner of Earth Station (the disc, 150 cells): its rim, container ring and next step show as nested chevrons on the right of the first screen, with open space to fly into; Earth and the Sun are background pictures (layer `planets`, not to scale, dulled): Earth upper middle, the Sun with its glow upper left, where the key light comes from.
 
 ## Galaxies
@@ -20,6 +20,15 @@ Few systems, laid out in the galaxy's own shape. The map draws them as they are 
 | The Halo | 6 in a ring with a hole in the middle, the Threshold on the left | the Hush; built by the Sunlighters |
 
 Each system has one owner and holds a clue; visiting every system of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses`).
+
+## Map
+The Map key (and a press on the small map) opens the Map screen (`Features/Map`, data `galaxies`, `starmap`, `maptuning`): a dark glass stage with light projected on it, three levels on a zoom rail (Universe, Galaxy, System; the user's picks "Spiral projection" and "Four galaxies", decisions 2026-12-13).
+- **Galaxy:** the galaxy's dust (specks of light, thick round the black hole) in its shape: the arms of a spiral or barred galaxy curl out of the hole, one jump further, one step more turn; a ring and a cluster keep the hexagon grid. Each system is a star in its zone's colour, the hole a dark disc with a lit rim, links are thin lines, you are ringed. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours.
+- **Jumps:** travel is M6. Every link is drawn dashed where it leaves your system, and the Jump key on a card is dimmed with the reason (`maptuning.jumpNote`). No fake travel.
+- **Charts:** a galaxy is charted (`galaxies.charted`) or not; an uncharted one shows its stars without names and a card that says so (only the Milky Way is charted today).
+- **System:** the system you are in as a tilted drawing: the star, orbits (the square root of the distance, said once on the screen), the belt as dots in the colours of the system's ores (richer, more dots), the station's body with "you are near", and a disc of the ships round you now (the HUD's marks). Other systems have no such view yet: their data has no planets.
+- **Universe:** the four galaxies where `galaxies.at` puts them, black-hole tunnels as dashed purple lines from hole to hole (all locked).
+- **Removing it:** delete `Features/Map` and its list lines; its three data files (`data/galaxies.json`, `starmap.json`, `maptuning.json`) go with it. `GDD.universe` on the design pages, `balance.js` and the data check read the first two, so they must move back into `design/gdd-data.js` (or those readers change) when it is removed.
 
 ## Ores
 Every system holds **exactly two ores** and nothing else (`universe.systems[].ores`). Its **richness** (`rich`) multiplies how much a rock gives: 70 pieces at x1. The galaxy's geography decides both, never the zone:

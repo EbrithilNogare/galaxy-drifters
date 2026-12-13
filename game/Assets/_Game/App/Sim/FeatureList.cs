@@ -27,6 +27,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Topics());
             topics.AddRange(GD.Features.Settings.Sim.SettingsFeature.Topics());
             topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
+            topics.AddRange(GD.Features.Map.Sim.MapFeature.Topics());
             return topics.ToArray();
         }
 

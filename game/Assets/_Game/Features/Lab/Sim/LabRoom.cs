@@ -63,6 +63,14 @@ namespace GD.Features.Lab.Sim
         public int Units(int gas) => (int)(Gas[gas] / LabPlan.Unit);
         /// <summary>Sub-units one tick gathers into this tank: rate × place percent × (100 + research percent).</summary>
         public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + GatherPercent);
+        /// <summary>Ticks until this tank is full at the rate it gathers now (rounded up): 0 when it is full or shut, -1 when it gathers nothing (the Lab screen says "Full in ..." from it).</summary>
+        public long TicksToFull(int gas)
+        {
+            var room = Capacity(gas) - Gas[gas];
+            if (room <= 0) return 0;
+            var gain = Gain(gas);
+            return gain <= 0 ? -1 : (room + gain - 1) / gain;
+        }
         /// <summary>Jobs in the queue that make this (<see cref="LabPlan.MakesCell"/> or <see cref="LabPlan.MakesParts"/>).</summary>
         public int Queued(int makes)
         {

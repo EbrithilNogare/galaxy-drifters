@@ -12,8 +12,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>The Lab screen on the real game: it opens from the HUD with a plate on every machine the ship's model has an anchor for (not on the specimen tank), the zoom runs from the whole ship to the lab, a plate chooses its tab,
-    /// a press sends the Sim's command, the dot of the Lab button lights while something finished and goes out when the screen has been open, and on a phone every button is a finger high.</summary>
+    /// <summary>The Lab screen on the real game: it opens from the HUD on the whole room with a plate on every machine the ship's model has an anchor for, the zoom runs from the whole ship to the lab, a press on a machine
+    /// takes the camera to it and opens its panel (Room goes back), a press sends the Sim's command, the dot of the Lab button lights while something finished and goes out when the screen has been open, and on a phone every button is a finger high.</summary>
     public class LabViewTests
     {
         [OneTimeSetUp]
@@ -42,16 +42,18 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void TheScreenOpensWithAPlateOnEveryMachineButTheSpecimenTank()
+        public void TheScreenOpensOnTheRoomWithAPlateOnEveryMachine()
         {
             var screen = Open(Game(out _));
             Assert.IsNotNull(screen, "the Lab button opens the lab's own screen, not the HUD's 'not built yet'");
             var ids = screen.PlateIds.ToList();
-            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "desk", "store", "rack" }, ids);
+            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "desk", "specimen", "store", "rack" }, ids);
+            Assert.IsFalse(screen.Closeup, "the room first: no panel, no machine chosen");
+            Assert.IsEmpty(screen.GetComponentsInChildren<Button>(true).Where(b => b.name.EndsWith("Research")), "the tabs belong to a machine's panel");
         }
 
         [Test]
-        public void TheZoomGoesFromTheWholeShipToTheLabAndAPlateChoosesItsTab()
+        public void TheZoomGoesFromTheWholeShipToTheLabAndAMachineTakesTheCameraAndOpensItsTab()
         {
             var screen = Open(Game(out _));
             screen.Pose(0f, "Collect");
@@ -62,10 +64,20 @@ namespace GD.Features.Lab.View.Tests
             Assert.AreEqual(1f, screen.Zoom);
             screen.Pick("desk");
             Assert.AreEqual((LabScreen.TabResearch, "desk"), (screen.Tab, screen.Chosen));
+            Assert.IsTrue(screen.Closeup);
+            screen.Pick("specimen");
+            Assert.AreEqual("desk", screen.Chosen, "the specimen tube is the desk's research");
             screen.Pick("rack");
             Assert.AreEqual(LabScreen.TabCraft, screen.Tab);
             screen.Pick("xenon");
             Assert.AreEqual(LabScreen.TabCollect, screen.Tab);
+            screen.Pose(10f, "Craft");
+            Assert.AreEqual(1f, screen.Focus, "posed: the camera is there");
+            screen.Back();
+            Assert.IsFalse(screen.Closeup);
+            screen.Pose(10f, "Flow");
+            Assert.IsTrue(screen.FlowOn);
+            Assert.IsFalse(screen.Closeup);
         }
 
         [Test]

@@ -9,8 +9,9 @@ using UnityEngine;
 
 namespace GD.Features.Lab.Editor
 {
-    /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the screen at the start of its zoom (the whole ship, as in Fit), in the
-    /// middle of the zoom, zoomed in on a desktop, its Craft and Research tabs, and a phone. The zoom runs on the real clock in the game; here the screen is posed at a moment (<see cref="LabScreen.Pose"/>).</summary>
+    /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the screen at the start of its zoom (the whole ship, as in Fit), in the middle
+    /// of the zoom, the room on a desktop with plates and filled tanks, with the gas lines lit, the close-ups of the tanks, the crafter, the desk and the store, and a phone. The zoom runs on the real clock in the game; here the screen is
+    /// posed at a moment (<see cref="LabScreen.Pose"/>).</summary>
     public static class LabShot
     {
         [SnapshotShot(9)]
@@ -32,15 +33,20 @@ namespace GD.Features.Lab.Editor
                 root.Driver.Step(2);
                 sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
                 sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), 1));
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-dot");
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-start", h => Show(h, 0f, "Collect"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-mid-zoom", h => Show(h, 0.3f, "Collect"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-desktop", h => Show(h, 10f, "Collect"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-craft", h => Show(h, 10f, "Craft"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-research", h => Show(h, 10f, "Research"));
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone", h => Show(h, 10f, "Collect"));
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-craft", h => Show(h, 10f, "Craft"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-start", h => Show(h, 0f, "Room"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-mid-zoom", h => Show(h, 0.3f, "Room"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-room", h => Show(h, 10f, "Room"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-flow", h => Show(h, 10f, "Flow"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-tanks", h => Show(h, 10f, "Collect"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-crafter", h => Show(h, 10f, "Craft"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-desk", h => Show(h, 10f, "Research"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-store", h => Show(h, 10f, "Pick-store"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-room", h => Show(h, 10f, "Room"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-tanks", h => Show(h, 10f, "Collect"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-crafter", h => Show(h, 10f, "Craft"));
                 hud.Close();
             });
         }

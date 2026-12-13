@@ -1,0 +1,6 @@
+[
+  { "id": "default", "zoomSeconds": 0.5, "dust": 4200, "aroundCells": 300,
+    "armStart": 1.1, "armStep": 1.0, "twist": 0.62, "barDepth": 2,
+    "jumpNote": "Jump drive not fitted. Earth sends none yet.",
+    "unchartedNote": "No charts of this galaxy yet." }
+]

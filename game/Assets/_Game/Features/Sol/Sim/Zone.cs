@@ -10,11 +10,13 @@ namespace GD.Features.Sol.Sim
         public string Name { get; }
         /// <summary>#rrggbb.</summary>
         public string Color { get; }
+        /// <summary>What the zone means for the player, one sentence (the Map screen's card).</summary>
+        public string Rule { get; }
 
         public Zone(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name"); Color = f.String("color");
-            f.Skip("npcs"); f.Skip("weapons"); f.Skip("rule");   // the design pages and the zones feature read these
+            Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Rule = f.String("rule");
+            f.Skip("npcs"); f.Skip("weapons");   // the design pages and the zones feature read these
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
         }
 

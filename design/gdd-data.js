@@ -72,6 +72,7 @@ window.GDD = {
       { id: "pilots",     deps: ["npc", "stations"],   milestone: "M5", desc: "NPC pilots who live like players, shared kills, chat" },
       { id: "combat",     deps: ["flight"],            milestone: "M2", desc: "Focus, lasers, shields, HP, anger, wrecks and their salvage, ship loss (first slice: Earth pilots)" },
       { id: "respawn",    deps: ["stations"],          milestone: "M5", desc: "Ship loss, cargo loss, free Nano" },
+      { id: "map",        deps: [],                    milestone: "M1", desc: "The star map and the Map screen (View): the galaxies and their systems as a glowing shape with jump links, a card for each system, the system you are in, the four galaxies; travel is M6 (data/galaxies.json, starmap.json, maptuning.json)" },
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloudsave",  deps: [],                    milestone: "M6", desc: "The device save copied to the server (the guest save, or the account save while signed in; the newer copy wins, silently) and the Account screen" },
       { id: "lab",        deps: [],                    milestone: "M1", desc: "Gas collectors, fuel cells and module parts, research; offline up to 8 h (first slice: the whole lab)" },
@@ -115,12 +116,12 @@ window.GDD = {
         "Drag a module from a drawer onto the ship (or tap it, then tap a place). Places where it fits get an orange edge. Dropping it on a fitted module swaps them, if it fits; if not, the old one stays. Click a module on the ship to take it out.",
         "Buying is only in Trade." ] },
       { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
-        "Left: the lab room as the game's own 3D model seen from above at an angle, large, with a small plate on each machine: a tank's gas, level and how full it is (or the time left on its upgrade), the crafter's job and queue, the research desk's topic and time left, the cell store's cells out of what it holds, the rack's parts and queue slots.",
-        "Click a machine, or a tab (Collect, Craft, Research), to open its part on the right; the chosen machine gets an orange outline.",
-        "Collect: the four collectors with level, rate per hour (times the place and the research) and tank; a collector that opens at a higher player level says which. The chosen one shows its next level, the cost (its own gas and Lode), the level it needs, the time, and Upgrade.",
+        "The whole screen is the lab room as the game's own 3D model seen from above at an angle, with a glass plate on a pin over every machine: a tank's gas, how full it is and its rate an hour (or the time left on its upgrade), the crafter's job and queue, the research desk's topic, the specimen tube's research progress, the cell store's cells, the rack's parts. Each tank shows its level through its glass: a dark cover over the empty part, a line at the level, marks at a quarter, a half and three quarters.",
+        "Over the room: the Flow key (lights the gas lines to the crafter, and from it to the store and the rack; they also light for the gas of the job that crafts and for the tank you chose) and, at the bottom, the three lanes: one upgrade, one craft, one research, each with what runs and the time left, and a line for what finished last.",
+        "Press a machine or its plate: the camera moves to it and its panel opens on the right; Room goes back. Tabs Collect, Craft and Research move the camera to the tanks, the crafter, the desk.",
+        "Collect: four tall glass tubes (the tube bench) with symbol, level, amount and the gas glowing to its level; a press chooses one. Under them the rate an hour (the place and the research counted), the time until full, and the chosen collector's next level, cost, level needed, time and Upgrade.",
         "Craft: recipes with gas costs and time, an amount (- and +), Add to queue (refused with the reason when the queue or the cell store is full), the queue with progress; X takes a job out and gives its gas back. Then the crafter's, the rack's and the cell store's upgrades (helium).",
-        "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade.",
-        "Running now: the three slots, one upgrade, one craft and one research, each with what runs and the time left. A short line says what finished since you last looked." ] },
+        "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade." ] },
       { id: "missions", name: "Missions", open: "Missions button, anywhere (a dot on it when something can be handed in here)", parts: [
         "Tabs Active, Contracts and Done on top (design 01 Dispatch Console; its right column is left out).",
         "Active, left: the orders grouped Main (the galaxy's chapter, done / all) and Contracts (taken / slots), each a row with name, what is left and a bar; the one on the HUD says HUD. Take a contract opens the Contracts tab.",
@@ -143,8 +144,11 @@ window.GDD = {
         "Left: the chosen class large as the Mining Office's plan (its grid, engine and laser slots, decks), arrows to step through all classes, and a strip of every class under it: Flying, Yours, Lost, or its level while out of reach.",
         "Right: the vessel requisition form: its numbers, your level and Lode, and Board (one of yours), Sign and pay (a new one, once its level is reached) or Buy back (a lost one, 10% of the price, no level needed).",
         "Boarding needs the station and room in the new ship's hold for your cargo; a ship that waited in the garage is repaired." ] },
-      { id: "map", name: "Galaxy map", open: "Map key, or click the small map (a placeholder screen until it is built)", parts: [
-        "Full screen: the galaxy's hexagons, one per star system, in the owner's colour with a zone dot; the black hole, and where you are. Neighbours are one edge jump away. Click anywhere to close." ] },
+      { id: "map", name: "Galaxy map", open: "Map key, or a press on the small map", parts: [
+        "A dark glass stage with light projected on it, and a zoom rail on the right: Universe, Galaxy, System.",
+        "Galaxy: the galaxy's shape as dust of light (a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
+        "System: the system you are in as tilted orbits with the star, planets, the belt in the colours of its ores, the station's body with you beside it, the ores and richness, and a disc of the ships around you.",
+        "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked). A press on a galaxy opens its card, which opens its map." ] },
     ],
     controls: [
       { action: "Fly (main)",      touch: "Hold finger where to go",       desktop: "Hold left mouse where to go" },
@@ -242,53 +246,11 @@ window.GDD = {
   ],
 
   universe: {
-    // enemies = how strong they are there (× HP and damage), never depends on the player. stationAway = px from the rocks to a station, jumps included.
-    galaxies: [
-      { id: "milky", name: "Milky Way",   shape: "spiral",     zones: ["haven", "frontier", "badlands"],    enemies: 0.5, stationAway: 6000, note: "Ours. Start, Earth" },
-      { id: "ember",  name: "Ember Reach", shape: "barred",     zones: ["frontier", "badlands"], enemies: 1.5, stationAway: 12000, note: "Krett and Wenna" },
-      { id: "shroud", name: "Shroud",      shape: "irregular",  zones: ["badlands", "void"],     enemies: 4, stationAway: 20000, note: "Oolm, Tesk, the Hush" },
-      { id: "halo",   name: "The Halo",    shape: "ring",       zones: ["void"],                 enemies: 5, stationAway: 30000, note: "Built by the Sunlighters. The Hush" },
-    ],
+    // The galaxies (data/galaxies.json) and the star systems (data/starmap.json) moved to data/ when the Map screen needed them (docs/design/03-universe-zones.md → Map); GDD.universe.galaxies / .systems are put back below.
+    // enemies = how strong they are there (x HP and damage), never depends on the player. stationAway = px from the rocks to a station, jumps included.
     // Star systems: one hexagon each (pointy top, axial hex = [q, r]: q right, r down-right), placed by hand. The seed only places ores and enemies.
     // Each side of a system leads to the neighbour on that side (an edge jump); a side with no neighbour is the galaxy's edge.
-    // own = who owns it; the boss lairs are in `bosses`; rule = what the whole system does (`rules`); ores = its two ores; rich = how much a rock gives (x1 arm end, x1.5 arm middle, x2 next to the black hole; Shroud like noise, Halo richest opposite its black hole); hole = this system's black hole and when it opens.
-    // Milky Way and Ember: two curved arms of 4 around a black hole. Shroud: 7 packed. Halo: a ring of 6, the black hole on the left.
-    systems: [
-      { id: "drain",     galaxy: "milky",  hex: [0, 0], ores: ["titanium", "quartz"], rich: 2,   name: "The Drain",      kind: "hole",        own: "nobody", zone: "frontier", hole: "Opens after the Sunlighter base", only: "The black hole to Ember Reach" },
-      { id: "fence",     galaxy: "milky",  hex: [1, 0], ores: ["copper", "titanium"], rich: 2,   name: "The Fence",      kind: "border",      own: "people", zone: "frontier", only: "Wakeful raiders. A system too perfect to be natural hides the Sunlighter base, beside the black hole" },
-      { id: "narrows",   galaxy: "milky",  hex: [2, 0], ores: ["cobalt", "copper"], rich: 1.5,   name: "The Narrows",    kind: "core",        own: "people", zone: "frontier", only: "The first stars after Sol" },
-      { id: "sol",       galaxy: "milky",  hex: [2, 1], ores: ["iron", "cobalt"], rich: 1.5,   name: "Sol",            kind: "core",        own: "people", zone: "frontier",    only: "Earth Station above a grey Earth. The Moon, Mars, the asteroid belt" },
-      { id: "shallows",  galaxy: "milky",  hex: [1, 2], ores: ["iron", "cobalt"], rich: 1,   name: "The Shallows",   kind: "core",        own: "people", zone: "haven",    only: "Quiet old mines at the end of the arm" },
-      { id: "sieve",     galaxy: "milky",  hex: [-1, 0], ores: ["quartz", "titanium"], rich: 2,  name: "The Sieve",      kind: "border",      own: "people", zone: "badlands", only: "Wakeful ambushes on the way to the black hole" },
-      { id: "greyfield", galaxy: "milky",  hex: [-2, 0], ores: ["iron", "quartz"], rich: 1.5,  name: "Greyfield",      kind: "core",        own: "people", zone: "frontier", only: "Earth pilots mining old fields" },
-      { id: "breakers",  galaxy: "milky",  hex: [-2, -1], ores: ["cobalt", "copper"], rich: 1.5, name: "The Breakers",   kind: "wild",        own: "nobody", zone: "badlands", only: "Wakeful space" },
-      { id: "lastlight", galaxy: "milky",  hex: [-1, -2], ores: ["iron", "cobalt"], rich: 1, name: "Last Light",     kind: "wild",        own: "nobody", zone: "badlands", only: "Where the Wakeful sleep, in their ships. No station" },
-
-      { id: "swallow",   galaxy: "ember",  hex: [0, 0], ores: ["aurelite", "cryonite"], rich: 2,   name: "The Swallow",    kind: "hole",        own: "nobody", zone: "badlands", hole: "Leads back to the Drain at once, on to Shroud once you can cross", only: "Where you come out of the Drain" },
-      { id: "kilns",     galaxy: "ember",  hex: [1, 0], ores: ["aurelite", "cryonite"], rich: 2,   name: "The Kilns",      kind: "shared",      own: "nobody", zone: "frontier", rule: "heat", only: "A Krett and a Wenna station side by side" },
-      { id: "trikk",     galaxy: "ember",  hex: [1, 1], ores: ["aurelite", "copper"], rich: 1.5,   name: "Trikk",          kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett home: their modules and their boss" },
-      { id: "kett",      galaxy: "ember",  hex: [0, 2], ores: ["aurelite", "titanium"], rich: 1.5,   name: "Kett",           kind: "domain",      own: "krett",  zone: "badlands", rule: "heat", only: "Krett packs" },
-      { id: "skarr",     galaxy: "ember",  hex: [-1, 2], ores: ["copper", "titanium"], rich: 1,  name: "Skarr",          kind: "domain",      own: "krett",  zone: "badlands", only: "The end of the Krett arm" },
-      { id: "burn",      galaxy: "ember",  hex: [-1, 0], ores: ["cryonite", "quartz"], rich: 2,  name: "The Burn",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "Where the Krett and Wenna fight" },
-      { id: "wehla",     galaxy: "ember",  hex: [-1, -1], ores: ["cryonite", "quartz"], rich: 1.5, name: "Wehla",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna home: their modules and their boss" },
-      { id: "ulwen",     galaxy: "ember",  hex: [0, -2], ores: ["cryonite", "titanium"], rich: 1.5,  name: "Ulwen",          kind: "domain",      own: "wenna",  zone: "frontier", only: "Wenna webs around the cryonite rocks" },
-      { id: "senn",      galaxy: "ember",  hex: [1, -2], ores: ["quartz", "copper"], rich: 1,  name: "Senn",           kind: "domain",      own: "wenna",  zone: "frontier", only: "The end of the Wenna arm" },
-
-      { id: "leaving",   galaxy: "shroud", hex: [0, 0], ores: ["pyrax", "voidglass"], rich: 2,   name: "The Leaving",    kind: "hole",        own: "nobody", zone: "void",     hole: "On to the Halo with the Seal Key", only: "The road the Sunlighters took" },
-      { id: "scar",      galaxy: "shroud", hex: [1, 0], ores: ["pyrax", "aurelite"], rich: 2,   name: "The Scar",       kind: "battlefield", own: "nobody", zone: "badlands", rule: "radiation", only: "The Oolm–Tesk war. A pulsar" },
-      { id: "lohun",     galaxy: "shroud", hex: [0, 1], ores: ["voidglass", "cryonite"], rich: 1.5,   name: "Lohun",          kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm home: their modules and their boss. Brown dwarfs" },
-      { id: "uloh",      galaxy: "shroud", hex: [-1, 1], ores: ["cryonite", "pyrax"], rich: 1,  name: "Uloh",           kind: "domain",      own: "oolm",   zone: "badlands", rule: "dark", only: "Oolm drifting in the dark" },
-      { id: "hollow",    galaxy: "shroud", hex: [-1, 0], ores: ["voidglass", "aurelite"], rich: 2,  name: "The Hollow",     kind: "dark",        own: "hush",   zone: "void",     rule: "dark", only: "Burned-out stars. The Hush" },
-      { id: "setik",     galaxy: "shroud", hex: [0, -1], ores: ["aurelite", "cryonite"], rich: 1,  name: "Setik",          kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk home: the best market, books in every language, the Seal Key, their boss" },
-      { id: "tessar",    galaxy: "shroud", hex: [1, -1], ores: ["pyrax", "cryonite"], rich: 1.5,  name: "Tessar",         kind: "domain",      own: "tesk",   zone: "frontier", only: "Tesk tolls on every jump" },
-
-      { id: "threshold", galaxy: "halo",   hex: [-1, 0], ores: ["pyrax", "voidglass"], rich: 1,  name: "The Threshold",  kind: "hole",        own: "nobody", zone: "void",     hole: "Back to the Leaving. The last star map points past it", only: "Where you come out of the Leaving" },
-      { id: "berth",     galaxy: "halo",   hex: [0, -1], ores: ["pyrax", "voidglass"], rich: 1,  name: "The Berth",      kind: "wild",        own: "nobody", zone: "void",     rule: "dark", only: "A second Sunlighter base. The Hush hive feeds here" },
-      { id: "even",      galaxy: "halo",   hex: [1, -1], ores: ["pyrax", "nexium"], rich: 1.5,  name: "The Even",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Planets on exact rings" },
-      { id: "halo",      galaxy: "halo",   hex: [1, 0], ores: ["nexium", "voidglass"], rich: 2,   name: "The Halo",       kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Perfect systems, nobody home. The last star map" },
-      { id: "still",     galaxy: "halo",   hex: [0, 1], ores: ["voidglass", "nexium"], rich: 1.5,   name: "The Still",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "A star that was moved" },
-      { id: "plain",     galaxy: "halo",   hex: [-1, 1], ores: ["voidglass", "pyrax"], rich: 1,  name: "The Plain",      kind: "built",       own: "nobody", zone: "void",     rule: "dark", only: "Nothing, very carefully placed" },
-    ],
+    // own = who owns it; rich = how much a rock gives (x1 arm end, x1.5 arm middle, x2 next to the black hole); hole = this system's black hole and when it opens; rule = what the whole system does (rules below).
     // What a system's rule does (systems[].rule). The star itself is only a picture: it never blocks or affects the ship.
     rules: {
       radiation: { shieldDrain: 0.02 },              // share of full shield lost per second in the whole system; never the hull
@@ -577,6 +539,9 @@ for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   if (topic in window.GDD) throw new Error(`gdd-data.js: ${topic} is in data/${topic}.json too: a topic lives in one place`);
   window.GDD[topic] = list;
 }
+// GDD.universe as the pages and tools read it: the galaxies and the star systems come from data/ (galaxies.json, starmap.json), the rules stay here.
+window.GDD.universe.galaxies = window.GDD.galaxies;
+window.GDD.universe.systems = window.GDD.starmap;
 
 // GDD.lab, the lab's numbers in the shape the design pages and art/shipkit.py read (collectors, upgrade, machines, queue, crafts, research, offlineHours), from the topics in data/.
 {
