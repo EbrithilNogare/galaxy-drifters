@@ -9,8 +9,9 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md): on the left the ship's own lab as the game's 3D model, zoomed onto from the whole-ship view of the Fit screen while the camera
-    /// tilts (<see cref="LabPicture"/>), with a plate on every machine (LabPlates.cs); on the right the tabs Collect, Craft and Research (CollectTab.cs, CraftTab.cs, ResearchTab.cs) and the strip of what runs now (LabStrip.cs).
+    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-13 "Lab: the room on the left, its menu always open on the right"): on the left the ship's own lab as
+    /// the game's 3D interior model, zoomed onto from the whole-ship view of the Fit screen while the camera tilts (<see cref="LabPicture"/>), with a plate on every machine (LabPlates.cs); on the right, always open, the tabs
+    /// Collect, Craft and Research (CollectTab.cs, CraftTab.cs, ResearchTab.cs) and the strip of what runs now (LabStrip.cs). A press on a machine selects it (its plate lit, its tab open at its part); the camera never moves to it.
     /// It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>); the Sim decides what is allowed and says why not. The list on the right is made again only when the lab's state changes
     /// (<see cref="LabRoom.Version"/>); the plates' bars and times follow it every frame, the numbers on the right five times a second.</summary>
     public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
@@ -26,8 +27,7 @@ namespace GD.Features.Lab.View
         RectTransform root;
         int z, w, h, rw, picW, btn, tab, ui;
         string chosen = "hydrogen";
-        bool closeup, flowOn;
-        float focus;
+        bool flowOn;
         LabStage stage;
         long shown = -1;
         float clock, nextLive;
@@ -42,11 +42,7 @@ namespace GD.Features.Lab.View
 
         public int Tab => tab;
         public string Chosen => chosen;
-        /// <summary>True while the camera is on one machine and its panel is open; false in the whole room.</summary>
-        public bool Closeup => closeup;
         public bool FlowOn => flowOn;
-        /// <summary>How far the camera has gone from the room to the chosen machine, 0 to 1 (the tests read it).</summary>
-        public float Focus => focus;
         /// <summary>How far the zoom has come, 0 to 1 (the tests read it).</summary>
         public float Zoom => look.ZoomSeconds <= 0f ? 1f : Mathf.Clamp01(clock / look.ZoomSeconds);
 
@@ -73,7 +69,7 @@ namespace GD.Features.Lab.View
 
         long Key(LabRoom room)
         {
-            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L ^ (long)tab << 40 ^ (closeup ? 7L : 0L) ^ (flowOn ? 11L << 8 : 0L);
+            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L ^ (long)tab << 40 ^ (flowOn ? 11L << 8 : 0L);
             return k ^ chosen.GetHashCode();
         }
 
@@ -97,9 +93,8 @@ namespace GD.Features.Lab.View
             var room = Room;
             if (room == null) return;
             if (!posed) clock += dt;
-            focus = posed || look.ZoomSeconds <= 0f ? (closeup ? 1f : 0f) : Mathf.MoveTowards(focus, closeup ? 1f : 0f, dt / 0.45f);
-            if (stage != null && stage.Update(room, closeup ? GasIndex(chosen) : -1, flowOn)) picture.Touch();
-            picture?.Pose(Zoom, focus);
+            if (stage != null && stage.Update(room, GasIndex(chosen), flowOn)) picture.Touch();
+            picture?.Pose(Zoom);
             PlaceAndFill(room);
             nextLive -= dt;
             if (nextLive > 0f && !all) return;
@@ -107,15 +102,15 @@ namespace GD.Features.Lab.View
             foreach (var update in live) update(room);
         }
 
-        /// <summary>Holds the screen at <paramref name="seconds"/> into its zoom (negative: let it run) and shows a tab ("Collect", "Craft", "Research": the camera goes to that machine; "Room": back to the whole room, "Flow": the room with the gas lines lit; "Pick-store": one machine by id; null: as it is). The pictures and scenarios use it.</summary>
+        /// <summary>Holds the screen at <paramref name="seconds"/> into its zoom (negative: let it run) and shows a tab ("Collect", "Craft", "Research": that tab and its machine selected; "Room": the gas lines off, "Flow": the gas lines lit; "Pick-store": one machine by id; null: as it is). The pictures and scenarios use it.</summary>
         public void Pose(float seconds, string tabName)
         {
             var index = tabName == null ? -1 : Array.IndexOf(TabNames, tabName);
-            if (tabName == "Room" || tabName == "Flow") { closeup = false; flowOn = tabName == "Flow"; ui++; }
+            if (tabName == "Room" || tabName == "Flow") { flowOn = tabName == "Flow"; ui++; }
             else if (tabName != null && tabName.StartsWith("Pick-", StringComparison.Ordinal)) Pick(tabName.Substring(5));
             else if (index >= 0) ShowTab(index);
             posed = seconds >= 0f;
-            if (posed) { clock = seconds; focus = closeup ? 1f : 0f; }
+            if (posed) clock = seconds;
             var room = Room;
             if (room != null && Key(room) != shown) Build();
             Tick(0f, true);
@@ -129,12 +124,11 @@ namespace GD.Features.Lab.View
             Pick(index == TabCollect ? (collector ? chosen : "hydrogen") : index == TabCraft ? (crafting ? chosen : "crafter") : "desk");
         }
 
-        /// <summary>Chooses a machine or collector by its id (hydrogen, helium, neon, xenon, crafter, desk, rack, store): its plate gets the orange outline and its tab opens at its part.</summary>
+        /// <summary>Selects a machine or collector by its id (hydrogen, helium, neon, xenon, crafter, desk, rack, store): its plate gets the orange outline and its tab opens at its part. The camera stays.</summary>
         public void Pick(string id)
         {
             if (id == "specimen") id = "desk";
             chosen = id;
-            closeup = true;
             var was = tab;
             if (id == "desk") tab = TabResearch;
             else if (id == "crafter" || id == "rack" || id == "store") tab = TabCraft;
@@ -144,18 +138,7 @@ namespace GD.Features.Lab.View
             Build();
         }
 
-        /// <summary>Back to the whole room: the camera leaves the machine and its panel closes.</summary>
-        public void Back()
-        {
-            closeup = false;
-            ui++;
-            Build();
-        }
-
         int GasIndex(string id) { var room = Room; var part = room == null ? -1 : room.Plan.PartOf(id); return part >= 0 && part < room.Plan.Gases ? part : -1; }
-
-        /// <summary>What the camera frames for a machine: the four tanks together, or the machine itself (the desk with the specimen tube).</summary>
-        string Group(string id) => id == "crafter" || id == "desk" || id == "store" || id == "rack" ? id : id == "specimen" ? "desk" : "tanks";
 
         // ---- the screen
 
@@ -170,15 +153,14 @@ namespace GD.Features.Lab.View
             if (room == null) { Kit.Text(root, "No lab on this ship.", w / 2f, h / 2f, Palette.Dim, 2, .5f); return; }
             shown = Key(room);
             btn = big ? view.Hud.TapMin : 22;
-            rw = Mathf.Clamp(Mathf.RoundToInt(w * 0.42f), 340, 520);
-            picW = w;
+            rw = Mathf.Clamp(Mathf.RoundToInt(w * 0.42f), Mathf.Min(340, w / 2), 520);
+            picW = w - rw - 8;   // the room on the left, the panel beside it on the right: neither covers the other
             EnsurePicture();
-            picture?.FocusOn(closeup ? Group(chosen) : null, (w - rw - 16f) / w);
-            picture?.Reserve(closeup ? 0f : (float)LaneBlock / h);   // the lanes cover the bottom of the room's picture: the room is framed above them
             BuildPlates(room);
             BuildTop(room);
-            if (closeup) BuildRight(room); else BuildLanes(room);
-            picture?.Pose(Zoom, focus);
+            BuildRight(room);
+            BuildNote(room);
+            picture?.Pose(Zoom);
             PlaceAndFill(room);
             foreach (var update in live) update(room);
         }
@@ -205,14 +187,12 @@ namespace GD.Features.Lab.View
 
         void BuildRight(LabRoom room)
         {
-            Kit.Card(root, w - rw - 6, 0, rw + 6, h, 6, FrameStyle.Screen).raycastTarget = true;   // the panel is nearly solid: a press on it is not a press on the room
-            var right = Kit.Rect("Right", root, w - rw - 2, 0, rw, h);
-            var tabW = (rw - 12) / 4;
-            Kit.Button(right, 0, 4, tabW, btn, "Room", Back, z * .8f);
+            var right = Kit.Rect("Right", root, w - rw, 0, rw, h);
+            var tabW = (rw - 8) / 3;
             for (var i = 0; i < 3; i++)
             {
                 var index = i;
-                Kit.Button(right, (i + 1) * (tabW + 4), 4, tabW, btn, TabNames[i], () => ShowTab(index), z * .8f).SetOn(i == tab);
+                Kit.Button(right, i * (tabW + 4), 4, tabW, btn, TabNames[i], () => ShowTab(index), z * .8f).SetOn(i == tab);
             }
             var stripH = StripHeight();
             var top = btn + 10;

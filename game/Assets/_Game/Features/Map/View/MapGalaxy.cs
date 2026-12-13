@@ -29,7 +29,8 @@ namespace GD.Features.Map.View
             var systems = plan.SystemsOf(gal.Id);
             var where = new Vector2[plan.Systems.Length];
             foreach (var s in systems) { var (x, y) = plan.Position(s); where[s] = P(x, y); }
-            var lines = Kit.Rect("Links", parent, 0, 0, W, H).gameObject.AddComponent<MapLines>();
+            var area = ((RectTransform)parent).sizeDelta;
+            var lines = Kit.Rect("Links", parent, 0, 0, area.x, area.y).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
             foreach (var l in plan.Links(gal.Id))
             {

@@ -9,7 +9,7 @@ namespace GD.Features.CloudSave.View
 {
     /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). The one question is "is my game safe?", so the largest thing answers it:
     /// signed out "Saved on this device" (and the last guest copy on the server, if any) with Sign in and New account; signed in the nickname, the last cloud copy, Sign out, Sign out everywhere,
-    /// Change password and Delete account. The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
+    /// Change password and Delete account; on both, Restore older copy while the device keeps one (the copy that lost a sync, or the game a restore replaced). The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
     /// Built only from the kit (Kit, UiButton, UiInput, UiText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
     /// Made again when the page changes; the message, the busy state and the time change in place, so typed text stays.</summary>
     public sealed partial class AccountScreen : MonoBehaviour, IScreenRefresh, IScreenPose
@@ -74,6 +74,7 @@ namespace GD.Features.CloudSave.View
                 case AccountPage.NewAccount when !signedIn: NewAccountForm(); break;
                 case AccountPage.ChangePassword when signedIn: ChangeForm(); break;
                 case AccountPage.Delete when signedIn: DeleteForm(); break;
+                case AccountPage.Restore: RestoreForm(); break;
                 default: if (signedIn) SignedInHome(); else GuestHome(); break;
             }
             ShowMessage();
@@ -92,7 +93,8 @@ namespace GD.Features.CloudSave.View
             y += line + 6 * z;
             if (Account.Notice != null) Kit.Text(root, Account.Notice, w / 2f, y, Palette.ChosenText, z, .5f);
             y += line + 12 * z;
-            Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)));
+            if (account.OlderCopy(out _, out _)) Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)), (RestoreKey, () => account.Show(AccountPage.Restore)));
+            else Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)));
             MessageAt(w / 2, y + fh + 8 * z, w - 16);
         }
 
@@ -107,7 +109,8 @@ namespace GD.Features.CloudSave.View
             MessageAt(w / 2, y, w - 16);
             y += MessageHeight + 6 * z;
             Row(y, ("Sign out", account.SignOut), ("Sign out everywhere", account.SignOutEverywhere));
-            Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
+            if (account.OlderCopy(out _, out _)) Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)), (RestoreKey, () => account.Show(AccountPage.Restore)));
+            else Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
         }
 
         /// <summary>The first line of a column <paramref name="total"/> high: a third of the free room above it, two thirds below.</summary>

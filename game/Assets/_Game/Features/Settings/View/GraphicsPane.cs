@@ -4,30 +4,23 @@ using UnityEngine;
 
 namespace GD.Features.Settings.View
 {
-    /// <summary>The Graphics section of the Settings screen, two tabs: Picture (anti-aliasing, quality) and Interface (UI scale). Each setting is a row of the table, its name on the left and
-    /// its choices on the right, the one in use lit. A press applies at once and writes the choice down (<see cref="GraphicsPrefs"/>). Built from the kit only; the keys are at least
+    /// <summary>The Graphics section of the Settings screen, one list (decisions 2026-12-13 "Settings are one level"): anti-aliasing, quality and UI scale. Each setting is a row of the table, its name on the left and
+    /// its choices on the right, the one in use lit at once. A press applies at once and writes the choice down (<see cref="GraphicsPrefs"/>). Built from the kit only; the keys are at least
     /// <c>tapMin</c> high on a phone.</summary>
     static class GraphicsPane
     {
-        public static readonly string[] Tabs = { "Picture", "Interface" };
-
-        public static void Build(RectTransform pane, bool big, int tapMin, int tab)
+        public static void Build(RectTransform pane, bool big, int tapMin)
         {
             float zf = big ? 1.6f : 1f;
             int bh = big ? tapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
-            if (tab == 0)
-            {
-                Row(pane, "Anti-aliasing", "Smooth edges", new[] { "Off", "FXAA", "MSAA 2x", "MSAA 4x" }, (int)GraphicsPrefs.AntiAliasing, i => GraphicsPrefs.Set((GraphicsPrefs.Aa)i), ref y, zf, bh, gap, w);
-                Row(pane, "Quality", "Sharpness of the 3D", new[] { "Low", "Medium", "High" }, (int)GraphicsPrefs.Detail, i => GraphicsPrefs.Set((GraphicsPrefs.Quality)i), ref y, zf, bh, gap, w);
-                Note(pane, "Quality is how sharp the 3D picture is. MSAA smooths edges well and costs more on a phone.", y + gap, zf, w);
-                return;
-            }
+            Row(pane, "Anti-aliasing", "Smooth edges", new[] { "Off", "FXAA", "MSAA 2x", "MSAA 4x" }, (int)GraphicsPrefs.AntiAliasing, i => GraphicsPrefs.Set((GraphicsPrefs.Aa)i), ref y, zf, bh, gap, w);
+            Row(pane, "Quality", "Sharpness of the 3D", new[] { "Low", "Medium", "High" }, (int)GraphicsPrefs.Detail, i => GraphicsPrefs.Set((GraphicsPrefs.Quality)i), ref y, zf, bh, gap, w);
             // on a phone Small is not offered: its keys are already as small as a finger allows (UiScale.Factor)
             var scales = big ? new[] { UiScale.Choice.Auto, UiScale.Choice.Normal, UiScale.Choice.Large } : new[] { UiScale.Choice.Auto, UiScale.Choice.Small, UiScale.Choice.Normal, UiScale.Choice.Large };
             var names = new string[scales.Length];
             for (var i = 0; i < scales.Length; i++) names[i] = scales[i].ToString();
             Row(pane, "UI scale", "Size of the screens", names, Mathf.Max(0, Array.IndexOf(scales, GraphicsPrefs.Gui)), i => GraphicsPrefs.Set(scales[i]), ref y, zf, bh, gap, w);
-            Note(pane, "The settings apply at once and stay on this device.", y + gap, zf, w);
+            Note(pane, "The settings apply at once and stay on this device. MSAA smooths edges well and costs more on a phone.", y + gap, zf, w);
         }
 
         /// <summary>One row of the table: name and a dim line about it on the left, the choices on the right, a rule under it. On a narrow page the choices go under the name.</summary>

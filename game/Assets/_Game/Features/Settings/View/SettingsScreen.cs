@@ -5,30 +5,31 @@ using UnityEngine;
 
 namespace GD.Features.Settings.View
 {
-    /// <summary>The inside of the Settings screen (the gear in the menu row; decision 2026-12-12 "Settings layout"): a rail of keys on the left, one per section, each with its icon (Graphics, then the
-    /// ones other features and plugins add: Achievements, Account, Debug), and the chosen section on the right as a page: its tabs along the top (the Missions style) and its content
-    /// below, in a list that scrolls when it is longer than the page. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into the page; the page follows
-    /// the Sim like the screen would (<see cref="IScreenRefresh"/> is passed on). The chosen section and tab are remembered while the game runs, also when the screen is built again.</summary>
-    public sealed class SettingsScreen : MonoBehaviour, IScreenRefresh
+    /// <summary>The inside of the Settings screen (the gear in the menu row; decisions 2026-12-13 "Settings are one level"): the sections as tabs across the top (Graphics, then the ones other features and plugins add:
+    /// Achievements, Account, Debug), and the chosen section below as one list that scrolls when it is longer than the page. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into
+    /// the page; the page follows the Sim like the screen would (<see cref="IScreenRefresh"/> is passed on). The chosen section is remembered while the game runs, also when the screen is built again. A scenario's
+    /// snapshot picks a section by its id as the tab (<see cref="IScreenPose"/>).</summary>
+    public sealed class SettingsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public const string Graphics = "Graphics";
 
-        /// <summary>The section and tab shown: kept for the whole run, so a rebuild (a new GUI size) stays where the player was.</summary>
+        /// <summary>The section shown: kept for the whole run, so a rebuild (a new GUI size) stays where the player was.</summary>
         static string chosen = Graphics;
-        static int tab;
 
         HudSlots slots;
         RectTransform pane, root, page;
         UiScroll scroll;
         bool big;
         int tapMin;
-        readonly List<UiButton> rail = new List<UiButton>();
         readonly List<string> ids = new List<string>();
 
-        /// <summary>The id of the section shown (pictures and tests read it), and its tab.</summary>
+        /// <summary>The id of the section shown (pictures and tests read it).</summary>
         public string Chosen => chosen;
-        public int Tab => tab;
         public RectTransform Pane => pane;
+        /// <summary>The ids of the sections, as the tabs show them left to right.</summary>
+        public string[] Sections => ids.ToArray();
+        /// <summary>The list of the section (the tests ask whether it scrolls).</summary>
+        public UiScroll Scroll => scroll;
 
         internal void Init(HudSlots hud, bool isBig)
         {
@@ -41,66 +42,40 @@ namespace GD.Features.Settings.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) Gone(root.GetChild(i).gameObject);
-            rail.Clear(); ids.Clear();
-            int kw = big ? 96 : 64, kh = big ? Mathf.Max(tapMin, 64) : 46, gap = big ? 8 : 5, y = 0;
-            var all = new List<(string id, string title)> { (Graphics, Graphics) };
-            foreach (var s in slots.Sections) all.Add((s.Id, s.Title));
-            foreach (var s in SettingsSections.All) all.Add((s.Id, s.Title));
-            var known = false;
-            foreach (var (id, _) in all) known |= id == chosen;
-            if (!known) { chosen = Graphics; tab = 0; }
-            foreach (var (id, title) in all)
-            {
-                var section = id;
-                var key = Kit.Button(root, 0, y, kw, kh, title, () => Choose(section), big ? 1.2f : .9f, System.Array.IndexOf(Icons.Ids, id) >= 0 ? id : "Settings", big ? 1.1f : .8f);
-                key.SetOn(id == chosen);
-                rail.Add(key); ids.Add(id);
-                y += kh + gap;
-            }
-            int left = kw + (big ? 16 : 12);
-            page = Kit.Rect("Page", root, left, 0, Mathf.Max(0, (int)root.sizeDelta.x - left), (int)root.sizeDelta.y);
-            Kit.Rect("Line", root, left - (big ? 9 : 7), 0, 1, (int)root.sizeDelta.y).gameObject.AddComponent<UnityEngine.UI.Image>().color = Palette.A(Palette.Holo, .2f);
+            ids.Clear();
+            var titles = new List<string>();
+            ids.Add(Graphics); titles.Add(Graphics);
+            foreach (var s in slots.Sections) { ids.Add(s.Id); titles.Add(s.Title); }
+            foreach (var s in SettingsSections.All) { ids.Add(s.Id); titles.Add(s.Title); }
+            if (!ids.Contains(chosen)) chosen = Graphics;
+            int th = big ? tapMin : 24, gap = big ? 8 : 4, top = th + (big ? 12 : 8);
+            Kit.Tabs(root, 0, 0, th, titles.ToArray(), ids.IndexOf(chosen), i => Choose(ids[i]), big ? 1.6f : 1f, gap);
+            Kit.Rule(root, 0, th + (big ? 6 : 4), (int)root.sizeDelta.x, .25f);
+            page = Kit.Rect("Page", root, 0, top, (int)root.sizeDelta.x, Mathf.Max(0, (int)root.sizeDelta.y - top));
             Fill();
         }
 
-        /// <summary>Shows a section by its id (the tests and pictures call it; a press on its key does the same).</summary>
-        public void Show(string id, int tabIndex = 0) { Choose(id); ShowTab(tabIndex); }
+        /// <summary>Shows a section by its id (the tests and pictures call it; a press on its tab does the same).</summary>
+        public void Show(string id) => Choose(id);
+
+        /// <summary>A scenario's snapshot: the tab is a section's id ("Graphics", "Achievements", "Account", "Debug").</summary>
+        public void Pose(float seconds, string tab) { if (tab != null && ids.Contains(tab)) Choose(tab); }
 
         void Choose(string id)
         {
-            if (id == chosen) return;
-            chosen = id; tab = 0;
-            for (var i = 0; i < rail.Count; i++) rail[i].SetOn(ids[i] == chosen);
-            Fill();
-        }
-
-        void ShowTab(int index)
-        {
-            if (index == tab) return;
-            tab = index;
-            Fill();
-        }
-
-        string[] TabsOf(string id)
-        {
-            if (id == Graphics) return GraphicsPane.Tabs;
-            foreach (var s in SettingsSections.All) if (s.Id == id) return new[] { s.Title };
-            foreach (var s in slots.Sections) if (s.Id == id) return new[] { s.Title };
-            return new[] { id };
+            if (id == chosen && pane) return;
+            chosen = id;
+            Build();
         }
 
         void Fill()
         {
             for (var i = page.childCount - 1; i >= 0; i--) Gone(page.GetChild(i).gameObject);
-            pane = null;
-            var tabs = TabsOf(chosen);
-            tab = Mathf.Clamp(tab, 0, tabs.Length - 1);
-            int th = big ? tapMin : 22, w = (int)page.sizeDelta.x, h = (int)page.sizeDelta.y, top = th + (big ? 12 : 8);
-            Kit.Tabs(page, 0, 0, th, tabs, tab, ShowTab, big ? 1.6f : 1f, big ? 8 : 4);
-            scroll = UiScroll.Make(page, 0, top, w, h - top);
+            int w = (int)page.sizeDelta.x, h = (int)page.sizeDelta.y;
+            scroll = UiScroll.Make(page, 0, 0, w, h);
             pane = scroll.Content;
-            pane.sizeDelta = new Vector2(w, h - top);   // a section is built into the page's size, like a screen
-            if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin, tab);
+            pane.sizeDelta = new Vector2(w, h);   // a section is built into the page's size, like a screen
+            if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin);
             else
             {
                 ScreenFill fill = null;

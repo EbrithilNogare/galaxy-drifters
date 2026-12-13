@@ -1140,6 +1140,14 @@ window.GDD_DATA = {
    "armStep": 1,
    "twist": 0.62,
    "barDepth": 2,
+   "universe": [
+    1400,
+    900
+   ],
+   "galaxyBox": [
+    560,
+    380
+   ],
    "jumpNote": "Jump drive not fitted. Earth sends none yet.",
    "unchartedNote": "No charts of this galaxy yet."
   }

@@ -96,8 +96,59 @@ namespace GD.Core.View
             {
                 if (IsDeck(layer.name)) SetDrawn(layer, inside, true);
                 else if (IsDetail(layer.name)) SetDrawn(layer, !inside && detail, true);
-                else SetDrawn(layer, !inside, false);
+                else SetHull(layer, !inside);
             }
+        }
+
+        /// <summary>The deck's number of a layer named "&lt;ship&gt;_floor_&lt;n&gt;" (0 is floor 1), or -1 for any other layer.</summary>
+        public static int DeckOf(string name)
+        {
+            var at = name.LastIndexOf("_floor_", System.StringComparison.Ordinal);
+            return at >= 0 && int.TryParse(name.Substring(at + 7), out var n) ? n : -1;
+        }
+
+        /// <summary>How many decks the model has (0: a station, an alien).</summary>
+        public static int Decks(GameObject body)
+        {
+            var most = -1;
+            foreach (Transform layer in body.transform) most = Mathf.Max(most, DeckOf(layer.name));
+            return most + 1;
+        }
+
+        /// <summary>Draws one deck alone (<paramref name="deck"/> 0 is floor 1) with its furniture: nothing of the outside, not the hull, its parts, the detail or what is mounted on it, and no other deck.
+        /// A model without that deck shows its outside. Call <see cref="Show"/> to go back: it draws the hull's own mesh again (what was mounted on it is the caller's to switch back).</summary>
+        public static void ShowDeck(GameObject body, int deck)
+        {
+            if (deck < 0 || deck >= Decks(body)) { Show(body, Side.Outside, true); return; }
+            foreach (Transform layer in body.transform)
+            {
+                if (IsDeck(layer.name)) SetDrawn(layer, DeckOf(layer.name) == deck, true);
+                else if (IsDetail(layer.name)) SetDrawn(layer, false, true);
+                else SetHull(layer, false);
+            }
+        }
+
+        /// <summary>The interior model (decisions 2026-12-13 "never the turret"): the decks alone (<paramref name="deck"/> -1: every deck, else only that one, 0 being floor 1; -2: none) and nothing else at all:
+        /// every renderer outside a deck layer is off, the hull, its parts, the detail and whatever the game mounted on it (guns, thrusters, fire), whichever way a gun points. A screen that goes back to the
+        /// outside switches those on again itself (Core.View's ShipPicture keeps how the live ship drew them).</summary>
+        public static void ShowInterior(GameObject body, int deck = -1)
+        {
+            foreach (Transform layer in body.transform)
+            {
+                var d = DeckOf(layer.name);
+                var drawn = d >= 0 && (deck == -1 || d == deck);
+                if (d < 0 && deck == -2) continue;   // only the decks are switched off: the outside stays as it is
+                foreach (var r in layer.GetComponentsInChildren<Renderer>(true)) r.enabled = drawn;
+            }
+        }
+
+        /// <summary>The hull: its own mesh and the library parts in its "part:" nodes (antennas, plates), never what the game mounted on its anchors (guns, thrusters: their owners switch them).</summary>
+        static void SetHull(Transform layer, bool on)
+        {
+            if (layer.TryGetComponent<Renderer>(out var own)) own.enabled = on;
+            foreach (var node in layer.GetComponentsInChildren<Transform>(true))
+                if (node != layer && node.name.StartsWith("part:"))
+                    foreach (var r in node.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
         }
 
         /// <summary>The hull draws with its own renderer only: guns that the game puts on its anchors are not part of the hull.</summary>

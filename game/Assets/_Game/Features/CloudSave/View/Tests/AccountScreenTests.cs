@@ -97,7 +97,7 @@ namespace GD.Features.CloudSave.View.Tests
         {
             var hud = Game();
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, big);
-            foreach (var (page, signedIn) in new[] { ("Home", false), ("SignIn", false), ("NewAccount", false), ("Home", true), ("ChangePassword", true), ("Delete", true) })
+            foreach (var (page, signedIn) in new[] { ("Home", false), ("SignIn", false), ("NewAccount", false), ("Home", true), ("ChangePassword", true), ("Delete", true), ("Restore", false) })
             {
                 if (signedIn) SignInHere(); else SessionStore.SignOut();
                 var screen = Open(hud, page);

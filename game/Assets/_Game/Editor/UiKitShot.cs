@@ -60,7 +60,7 @@ namespace GD.EditorTools
             Kit.Text(a, "Titles size 2", Z(24), Z(22), Palette.Ink, 2 * z, 0, TextLook.Glow);
             var colours = new[] { ("Text", Palette.Text), ("Label", Palette.Label), ("Dim", Palette.Dim), ("Gold", Palette.Gold), ("Good", Palette.Good), ("Bad", Palette.Bad), ("Orange", Palette.Chosen), ("Lode", Palette.LodeText), ("Antimatter", Palette.AntimatterText) };
             for (var i = 0; i < colours.Length; i++) Kit.Text(a, colours[i].Item1, Z(24 + i % 3 * 92), Z(48 + i / 3 * 14), colours[i].Item2, z);
-            var bars = new[] { (BarKind.Hp, "Hull", 100f, 100f), (BarKind.Shield, "Shield", 21f, 50f), (BarKind.Cargo, "Cargo", 300f, 700f), (BarKind.Xp, "XP", 58f, 165f) };
+            var bars = new[] { (BarKind.Hp, "HP", 100f, 100f), (BarKind.Shield, "Shield", 21f, 50f), (BarKind.Cargo, "Cargo", 300f, 700f), (BarKind.Xp, "XP", 58f, 165f) };
             for (var i = 0; i < bars.Length; i++)
             {
                 var (kind, name, v, max) = bars[i];

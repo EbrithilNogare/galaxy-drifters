@@ -180,8 +180,11 @@ namespace GD.Features.Achievements.View
                 : earned ? FrameStyle.Tint(Palette.Gold, .9f, .25f)
                 : FrameStyle.Tint(kindColor, .35f, .1f);
             var frame = Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, style);
-            var button = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
-            frame.raycastTarget = true;
+            // on a phone the press takes at least a finger's height (data/hud.json phoneTapMin), centred on the cell, even where the honeycomb draws the cell smaller
+            int tap = big ? view.Hud.TapMin : 0, hw = Mathf.Max(fw, tap), hh = Mathf.Max(fh, tap);
+            var hit = Kit.Rect("Cell " + a.Id, frame.transform, (fw - hw) / 2f, (fh - hh) / 2f, hw, hh).gameObject.AddComponent<UnityEngine.UI.Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var button = hit.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = frame;
             button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
             var id = a.Id;

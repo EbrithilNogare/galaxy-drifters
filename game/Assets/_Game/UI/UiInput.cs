@@ -36,9 +36,11 @@ namespace GD.UI
             var img = go.AddComponent<Image>();
             img.sprite = Frames.Panel(Radius, Idle); img.type = Image.Type.Sliced;
             int side = 6 * size;
-            var area = Kit.Rect("Text Area", rt, side, 0, w - 2 * side, h);
+            // the text area and the text are stretched over the field with their pivot in the middle, as TextMesh Pro's own input field is made: its caret and its scrolling measure the text
+            // against the area in those terms (with the kit's top-left corners the caret was drawn above the field, cut off by the mask)
+            var area = Stretch("Text Area", rt, side, 0);
             area.gameObject.AddComponent<RectMask2D>();
-            var text = Kit.Rect("Text", area, 0, 0, w - 2 * side, h).gameObject.AddComponent<TextMeshProUGUI>();
+            var text = Stretch("Text", area, 0, 0).gameObject.AddComponent<TextMeshProUGUI>();
             text.font = UiFont.Asset();
             text.fontSharedMaterial = UiFont.Material(TextLook.Plain);
             text.fontSize = UiFont.FontSize(size);
@@ -79,6 +81,16 @@ namespace GD.UI
             field.onDeselect.AddListener(_ => ui.Light(false));
             go.SetActive(true);
             return ui;
+        }
+
+        /// <summary>A child stretched over its parent, <paramref name="x"/> in from the sides and <paramref name="y"/> from the top and bottom, its pivot in the middle.</summary>
+        static RectTransform Stretch(string name, Transform parent, float x, float y)
+        {
+            var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            r.SetParent(parent, false);
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, .5f);
+            r.offsetMin = new Vector2(x, y); r.offsetMax = new Vector2(-x, -y);
+            return r;
         }
 
         /// <summary>Gives the field the keyboard.</summary>

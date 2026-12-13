@@ -117,6 +117,7 @@ namespace GD.Features.CloudSave.View
             if (answer.Action == SyncAction.TakeServer) TakeServer(text, updated.Value);
             else if (answer.Action == SyncAction.Upload)
             {
+                if (StartPlan.ServerCopyLost(answer.Action, readable, updated, last.server)) { DeviceSave.Backup(text); Debug.Log("cloud save: the older server copy is kept as the backup"); }
                 changed = true;
                 lastChangeMs = Steady();
                 Put(); // at start: at once

@@ -28,8 +28,9 @@ namespace GD.Features.Hud.View
         public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     }
 
-    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): glass keys with an icon and a name, Fit (the hull plan), Lab, Missions, Map and Settings (the gear) always,
-    /// Trade and Garage in amber only while over the station. Achievements, Account and the Debug menu are sections inside Settings. Pointing at one says what it does; a press opens its screen.</summary>
+    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): glass keys with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
+    /// Trade and Garage in amber only while over the station. The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
+    /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
     {
         public static readonly MenuEntry[] Entries =
@@ -37,11 +38,22 @@ namespace GD.Features.Hud.View
             new MenuEntry("Fit", "Fit", "Fit your ship"),
             new MenuEntry("Lab", "Lab", "Your ship's lab"),
             new MenuEntry("Missions", "Missions", "Missions and contracts"),
-            new MenuEntry("Map", "Map", "Galaxy map"),
             new MenuEntry("Settings", "Settings", "Settings"),
             new MenuEntry("Trade", "Trade", "Sell and buy here", true),
             new MenuEntry("Garage", "Garage", "Your ships", true),
         };
+
+        /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it), for the frame's title and icon.</summary>
+        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Galaxy map") };
+
+        /// <summary>The entry of a screen by its id, a key of the row or not; false when none has it.</summary>
+        public static bool Find(string id, out MenuEntry entry)
+        {
+            foreach (var e in Entries) if (e.Id == id) { entry = e; return true; }
+            foreach (var e in Others) if (e.Id == id) { entry = e; return true; }
+            entry = default;
+            return false;
+        }
 
         readonly UiButton[] buttons = new UiButton[Entries.Length];
         readonly GameObject[] dots = new GameObject[Entries.Length];

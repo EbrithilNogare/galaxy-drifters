@@ -6,12 +6,12 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>A press on a part of the map that is not a key of the kit (a star, a galaxy).</summary>
+    /// <summary>A press on a part of the map that is not a key of the kit (a star, a galaxy). The end of a drag of the Universe canvas that began on it is no press.</summary>
     sealed class MapClick : MonoBehaviour, IPointerClickHandler
     {
         public Action Do;
 
-        public void OnPointerClick(PointerEventData e) => Do?.Invoke();
+        public void OnPointerClick(PointerEventData e) { if (!e.dragging) Do?.Invoke(); }
     }
 
     /// <summary>The little drawing helpers of the map screen: everything is placed by its middle, in GUI units from the top-left of its parent.</summary>

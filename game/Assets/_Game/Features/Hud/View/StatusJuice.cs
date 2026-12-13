@@ -4,14 +4,15 @@ using UnityEngine;
 namespace GD.Features.Hud.View
 {
     /// <summary>The feedback when a number of the status block changes (task polish-batch, the user's playtest list): the bar flashes and a small +N or -N rises from its end, and the lode count up or down to
-    /// the new number. In the style of docs/design-system.md: three quick steps of brightness, the light of the bar's track. Cheap: the floaters are made once (a few per stat) and reused, nothing is made
+    /// the new number. HP and the shield are calm (decisions 2026-12-13 "no jumping numbers"): no number and no flash, only the bar itself: what a hit took stays pale on the track for a moment and then drains
+    /// after the fill, and HP growing back (a repair) puts a soft light on the fill (<see cref="UiBar.SetLag"/>, <see cref="UiBar.SetBloom"/>). In the style of docs/design-system.md: three quick steps of brightness, the light of the bar's track. Cheap: the floaters are made once (a few per stat) and reused, nothing is made
     /// while a number stays the same, and a number that changes every tick (the shield recharging) shows nothing. A new number is judged against the last one drawn, so the first look and a new game
     /// show nothing, and a change of the maximum (a new level) only moves the baseline.</summary>
     sealed class StatusJuice
     {
         /// <summary>How long a bar flashes, and how long a floater lives, in seconds.</summary>
         public const float FlashSeconds = 0.3f, FloatSeconds = 0.9f, CountSeconds = 0.45f;
-        const float SettleSeconds = 0.15f, MergeSeconds = 0.6f, Rise = 8f;
+        const float SettleSeconds = 0.15f, MergeSeconds = 0.6f, Rise = 8f, LagHold = 0.45f, BloomFade = 0.35f, BloomFor = 0.4f;
         const int Pool = 3;
 
         /// <summary>What a stat shows: which way a change is news, and the colours of a gain and a loss.</summary>
@@ -41,7 +42,12 @@ namespace GD.Features.Hud.View
             public Floater[] Floaters;
             public int Next;
             public float X, Y;   // where a floater starts (units)
+            public UiBar Calm;   // a calm stat's bar: lag and light instead of the flash and the floaters
+            public bool RepairLight;
+            public float Lag, HoldUntil, RepairAt = -100f, Light;
         }
+
+        float lastNow = -1f;
 
         readonly Stat[] stats;
 
@@ -72,6 +78,9 @@ namespace GD.Features.Hud.View
             stats[index] = s;
         }
 
+        /// <summary>Makes a calm stat (HP, the shield): its bar shows a lag after a loss, and, with <paramref name="repairLight"/>, a soft light while it grows back.</summary>
+        public void AddCalm(int index, UiBar bar, bool repairLight) => stats[index] = new Stat { Calm = bar, RepairLight = repairLight, Floaters = new Floater[0] };
+
         /// <summary>Moves where the next floaters of a stat start (the lode' plate grows with the number).</summary>
         public void SetStart(int index, float x) { if (stats[index] != null) stats[index].X = x; }
 
@@ -80,8 +89,15 @@ namespace GD.Features.Hud.View
         {
             var s = stats[index];
             if (s == null) return;
-            if (!s.Known || max != s.Max) { s.Known = true; s.Last = value; s.Max = max; s.Pending = 0f; return; }   // the first look, or a new maximum: a new baseline, no news
+            if (!s.Known || max != s.Max) { s.Known = true; s.Last = value; s.Max = max; s.Pending = 0f; s.Lag = value; return; }   // the first look, or a new maximum: a new baseline, no news
             var delta = value - s.Last;
+            if (s.Calm != null)
+            {
+                if (delta < 0f) { s.Lag = Mathf.Max(s.Lag, s.Last); s.HoldUntil = now + LagHold; }
+                else if (delta > 0f && s.RepairLight) s.RepairAt = now;
+                s.Last = value;
+                return;
+            }
             s.Last = value;
             Note(s, delta, now);
         }
@@ -125,9 +141,12 @@ namespace GD.Features.Hud.View
         /// <summary>Moves the animations to <paramref name="now"/>: the flash steps, the floaters rise, gathered changes go out. Call every frame; it makes nothing while nothing animates.</summary>
         public void Update(float now)
         {
+            var dt = lastNow < 0f ? 0f : Mathf.Clamp(now - lastNow, 0f, 0.1f);
+            lastNow = now;
             foreach (var s in stats)
             {
                 if (s == null) continue;
+                if (s.Calm != null) { Calm(s, now, dt); continue; }
                 if (s.Pending != 0f && (now - s.ChangedAt >= SettleSeconds || now - s.PendingSince >= MergeSeconds)) Emit(s, now);
                 var age = now - s.FlashAt;
                 var alpha = age < 0.08f ? 0.6f : age < 0.18f ? 0.35f : age < FlashSeconds ? 0.15f : 0f;
@@ -147,14 +166,26 @@ namespace GD.Features.Hud.View
             }
         }
 
+        /// <summary>A calm stat's bar: the lag holds, then drains toward the fill (at least half the bar a second, faster from far); the light eases in while HP grows and out after.</summary>
+        static void Calm(Stat s, float now, float dt)
+        {
+            if (now >= s.HoldUntil && s.Lag > s.Last) s.Lag = Mathf.MoveTowards(s.Lag, s.Last, Mathf.Max(s.Max * .5f, (s.Lag - s.Last) * 3f) * dt);
+            s.Lag = Mathf.Max(s.Lag, s.Last);
+            s.Calm.SetLag(s.Lag, s.Max);
+            var want = now - s.RepairAt < BloomFor ? 1f : 0f;
+            s.Light = Mathf.MoveTowards(s.Light, want, dt / BloomFade);
+            s.Calm.SetBloom(s.Light);
+        }
+
         /// <summary>Do any of the stat's pieces show now (the tests ask).</summary>
-        public bool Flashing(int index) => stats[index] != null && (stats[index].Flash != null ? stats[index].Flash.gameObject.activeSelf : stats[index].FlashAt > -50f && Time.unscaledTime - stats[index].FlashAt < FlashSeconds);
+        public bool Flashing(int index) => stats[index] != null && stats[index].Calm == null && (stats[index].Flash != null ? stats[index].Flash.gameObject.activeSelf : stats[index].FlashAt > -50f && Time.unscaledTime - stats[index].FlashAt < FlashSeconds);
 
         /// <summary>The colour a stat's text takes while it flashes (the lode): the gain or loss colour for the first moments, then <paramref name="normal"/>.</summary>
         public Color32 Tint(int index, float now, Color32 normal) => stats[index] != null && now - stats[index].FlashAt < FlashSeconds ? stats[index].FlashColor : normal;
 
         public string FloaterText(int index)
         {
+            if (stats[index] == null) return null;
             foreach (var f in stats[index].Floaters) if (f.Text.gameObject.activeSelf) return f.Text.Text;
             return null;
         }

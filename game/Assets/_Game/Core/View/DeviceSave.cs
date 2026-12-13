@@ -62,11 +62,34 @@ namespace GD.Core.View
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Puts a save that lost to a newer one under the backup key and leaves the device save as it is (CloudSave: the server's copy that the device's newer save goes over). Nothing is lost by the
+        /// rule "the newest wins": the other one is kept here. There is one backup: a newer one replaces it.</summary>
+        public static void Backup(string other)
+        {
+            if (!Enabled || string.IsNullOrEmpty(other)) return;
+            PlayerPrefs.SetString(BackupKey, other);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>The save kept under the backup key, or null when there is none.</summary>
+        public static string BackupText => Enabled && PlayerPrefs.HasKey(BackupKey) ? PlayerPrefs.GetString(BackupKey, null) : null;
+
+        /// <summary>The player chose the backup (Account → Restore older copy): it becomes the device save and the game starts again from it, and the game it replaces becomes the backup, so a second
+        /// restore swaps back. <paramref name="writtenMs"/> is the device time of the swap: the restored game is the newest now, so it is uploaded.</summary>
+        public static void RestoreBackup(long writtenMs)
+        {
+            var older = BackupText;
+            if (older == null || Blocked) return;
+            var current = Text;
+            if (current != null) Backup(current); else { PlayerPrefs.DeleteKey(BackupKey); PlayerPrefs.Save(); }
+            Replace(older, writtenMs);
+        }
+
         /// <summary>Keeps a text the game could not read under another name, so nothing a player made is thrown away; the next write replaces the main one.</summary>
         public static void KeepBackup(string unreadable)
         {
             if (!Enabled || string.IsNullOrEmpty(unreadable)) return;
-            PlayerPrefs.SetString(BackupKey, unreadable);
+            Backup(unreadable);
             PlayerPrefs.DeleteKey(TextKey);
             PlayerPrefs.DeleteKey(WrittenKey);
             PlayerPrefs.Save();

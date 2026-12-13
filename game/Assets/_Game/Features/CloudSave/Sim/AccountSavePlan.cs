@@ -21,8 +21,10 @@ namespace GD.Features.CloudSave.Sim
         public ConflictStep Step { get; }
         /// <summary>For <see cref="ConflictStep.PutAgain"/>: the revision to name (the server's, 0 when its copy is gone).</summary>
         public long BaseRevision { get; }
+        /// <summary>For <see cref="ConflictStep.PutAgain"/> over a copy another device wrote: the game keeps that copy on this device as its backup before it goes over it (the newest wins, nothing is lost).</summary>
+        public bool KeepServerCopy { get; }
 
-        public ConflictAnswer(ConflictStep step, long baseRevision) { Step = step; BaseRevision = baseRevision; }
+        public ConflictAnswer(ConflictStep step, long baseRevision, bool keepServerCopy = false) { Step = step; BaseRevision = baseRevision; KeepServerCopy = keepServerCopy; }
     }
 
     /// <summary>The account save (docs/architecture.md → Server → Account save): the same rules as the guest save, plus the revision that keeps two devices from overwriting each other unseen.
@@ -68,7 +70,7 @@ namespace GD.Features.CloudSave.Sim
             if (serverUpdatedMs == null || revision == null || !serverReadable) return new ConflictAnswer(ConflictStep.Stop, 0);
             var serverNewer = deviceWrittenMs == null || serverUpdatedMs.Value > deviceWrittenMs.Value + skewMs;   // a tie keeps the device's, as SyncDecision does
             if (serverNewer) return new ConflictAnswer(alreadyTookServerCopy ? ConflictStep.Stop : ConflictStep.TakeServer, revision.Value);
-            return new ConflictAnswer(ConflictStep.PutAgain, revision.Value);   // the second PUT: AfterPut makes its 409 wait
+            return new ConflictAnswer(ConflictStep.PutAgain, revision.Value, true);   // the second PUT: AfterPut makes its 409 wait; the copy it goes over stays here as the backup
         }
 
         /// <summary>The account's last sync to keep after a sign-in, or null to keep the one this device has for the account. After an adoption the account's copy is this device's own guest copy,

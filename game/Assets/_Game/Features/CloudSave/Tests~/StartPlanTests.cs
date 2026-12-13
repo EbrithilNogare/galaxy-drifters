@@ -24,6 +24,16 @@ namespace GD.Features.CloudSave.Tests
             Expect(Plan(200, T + 50, true, device: T + 100, lastDevice: T, lastServer: T), SyncAction.Upload, true, StartNote.None);
             Expect(Plan(200, T + 100, true, device: T + 50, lastDevice: T, lastServer: T), SyncAction.TakeServer, true, StartNote.None);
         }
+        [Test]
+        public void TheServerCopyThatLosesIsKeptOnlyWhenAnotherDeviceWroteIt()
+        {
+            Assert.IsTrue(StartPlan.ServerCopyLost(SyncAction.Upload, true, T + 50, T), "both changed, the device's is newer: the other device's copy is kept as the backup");
+            Assert.IsFalse(StartPlan.ServerCopyLost(SyncAction.Upload, true, T, T), "the server holds what this device sent last: nothing is lost");
+            Assert.IsFalse(StartPlan.ServerCopyLost(SyncAction.Upload, false, T + 50, T), "a copy the game cannot read is never taken anywhere");
+            Assert.IsFalse(StartPlan.ServerCopyLost(SyncAction.TakeServer, true, T + 50, T), "the server's wins: the device's save is the one kept");
+            Assert.IsFalse(StartPlan.ServerCopyLost(SyncAction.Upload, true, null, T), "no server copy");
+        }
+
         [Test] public void TheSkewIsPassedOn() => Expect(Plan(200, T + 100, true, device: T + 50, lastDevice: T, lastServer: T, skew: 3600_000), SyncAction.Upload, true, StartNote.None);
         [Test] public void NoDeviceSaveTakesTheReadableServerCopy() => Expect(Plan(200, T, true, device: null, lastDevice: 0, lastServer: 0), SyncAction.TakeServer, true, StartNote.None);
 

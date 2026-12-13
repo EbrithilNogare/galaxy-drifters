@@ -25,17 +25,17 @@ namespace GD.Features.Fit.View
         {
             this.ship = ship;
             ship.Camera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // straight down, the screen's up = north
-            ModelParts.Show(ship.Copy, Side.Outside, true);
+            ship.Show(Side.Outside);
             bounds = ModelParts.BoundsOf(ship.Copy);
-            ModelParts.Show(ship.Copy, Side.Inside);
+            ship.Show(Side.Inside);
             bounds.Encapsulate(ModelParts.BoundsOf(ship.Copy));
             Frame();
         }
 
-        /// <summary>A floor shows the decks, the hull its outside (with the detail of the player's own ship). Draws the picture again.</summary>
+        /// <summary>A floor shows the decks and nothing of the outside (no gun, no thruster), the hull its outside as the game draws it. Draws the picture again.</summary>
         public void Show(bool outside)
         {
-            ModelParts.Show(ship.Copy, outside ? Side.Outside : Side.Inside, outside);
+            ship.Show(outside ? Side.Outside : Side.Inside);
             ship.Camera.Render();
         }
 

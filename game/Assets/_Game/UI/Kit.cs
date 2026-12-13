@@ -109,7 +109,8 @@ namespace GD.UI
         /// <summary>The width a key needs for its label: the words and room on both sides.</summary>
         public static int KeyWidth(string label, float size, int min = 0) => Mathf.Max(min, UiFont.WidthUnits(label, size) + Mathf.RoundToInt(16 * size));
 
-        /// <summary>A row of tabs (the Missions style): keys as wide as their words, the chosen one lit. Returns the keys, left to right.</summary>
+        /// <summary>A row of tabs (the Missions style): keys as wide as their words, the chosen one lit. A press lights its key at once (the choice shows without the screen being made again), then calls
+        /// <paramref name="pick"/>. Returns the keys, left to right.</summary>
         public static List<UiButton> Tabs(Transform parent, float x, float y, int h, string[] names, int chosen, System.Action<int> pick, float size = 1, int gap = 4)
         {
             var list = new List<UiButton>();
@@ -117,7 +118,11 @@ namespace GD.UI
             {
                 var index = i;
                 var w = KeyWidth(names[i], size, h * 2);
-                var b = Button(parent, x, y, w, h, names[i], () => pick(index), size);
+                var b = Button(parent, x, y, w, h, names[i], () =>
+                {
+                    for (var j = 0; j < list.Count; j++) if (list[j]) list[j].SetOn(j == index);
+                    pick(index);
+                }, size);
                 b.SetOn(i == chosen);
                 list.Add(b);
                 x += w + gap;

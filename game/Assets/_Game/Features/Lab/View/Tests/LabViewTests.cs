@@ -48,12 +48,18 @@ namespace GD.Features.Lab.View.Tests
             Assert.IsNotNull(screen, "the Lab button opens the lab's own screen, not the HUD's 'not built yet'");
             var ids = screen.PlateIds.ToList();
             CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "desk", "specimen", "store", "rack" }, ids);
-            Assert.IsFalse(screen.Closeup, "the room first: no panel, no machine chosen");
-            Assert.IsEmpty(screen.GetComponentsInChildren<Button>(true).Where(b => b.name.EndsWith("Research")), "the tabs belong to a machine's panel");
+            Assert.IsNotEmpty(screen.GetComponentsInChildren<Button>(true).Where(b => b.name.EndsWith("Research")), "the menu on the right is always open");
+            var copy = GameObject.Find("Lab picture ship");
+            Assert.IsNotNull(copy);
+            foreach (Transform layer in copy.transform)
+            {
+                if (ModelParts.DeckOf(layer.name) >= 0) continue;
+                foreach (var r in layer.GetComponentsInChildren<Renderer>(true)) Assert.IsFalse(r.enabled, "the interior model shows nothing of the outside: " + r.name);
+            }
         }
 
         [Test]
-        public void TheZoomGoesFromTheWholeShipToTheLabAndAMachineTakesTheCameraAndOpensItsTab()
+        public void TheZoomGoesFromTheWholeShipToTheLabAndAPressOnAMachineSelectsItWithoutMovingTheCamera()
         {
             var screen = Open(Game(out _));
             screen.Pose(0f, "Collect");
@@ -62,22 +68,23 @@ namespace GD.Features.Lab.View.Tests
             Assert.That(screen.Zoom, Is.InRange(0.1f, 0.9f), "in the middle of the zoom");
             screen.Pose(10f, null);
             Assert.AreEqual(1f, screen.Zoom);
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
+            var (at, size) = (cam.transform.position, cam.orthographicSize);
             screen.Pick("desk");
             Assert.AreEqual((LabScreen.TabResearch, "desk"), (screen.Tab, screen.Chosen));
-            Assert.IsTrue(screen.Closeup);
+            screen.Tick(1f, true);
+            Assert.AreEqual(at, cam.transform.position, "a press selects; the camera stays on the room");
+            Assert.AreEqual(size, cam.orthographicSize);
             screen.Pick("specimen");
             Assert.AreEqual("desk", screen.Chosen, "the specimen tube is the desk's research");
             screen.Pick("rack");
             Assert.AreEqual(LabScreen.TabCraft, screen.Tab);
             screen.Pick("xenon");
             Assert.AreEqual(LabScreen.TabCollect, screen.Tab);
-            screen.Pose(10f, "Craft");
-            Assert.AreEqual(1f, screen.Focus, "posed: the camera is there");
-            screen.Back();
-            Assert.IsFalse(screen.Closeup);
             screen.Pose(10f, "Flow");
             Assert.IsTrue(screen.FlowOn);
-            Assert.IsFalse(screen.Closeup);
+            screen.Pose(10f, "Room");
+            Assert.IsFalse(screen.FlowOn);
         }
 
         [Test]

@@ -97,11 +97,11 @@ window.GDD = {
       keys:  "W A S D: secondary, direct thrust (desktop only).",
     },
     hud: [
-      { id: "status",  pos: "top-left",     name: "One glass panel: the level (a ring of XP round the number, the grade's chevrons), bars hull, shield, cargo, XP; Lode and Antimatter under it" },
+      { id: "status",  pos: "top-left",     name: "One glass panel: the level (a ring of XP round the number, the grade's chevrons), bars HP, shield, cargo, XP; Lode and Antimatter under it" },
       { id: "zone",    pos: "below the map", name: "Place name in the zone colour, the map's rim too; Docked in amber over a station" },
       { id: "radar",   pos: "top-right",    name: "Round map: ships, and the station as a grey disc. The arc of its rim toward the station is light blue. Click = galaxy map" },
       { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules and cells) · Garage (board or buy a ship), amber keys" },
-      { id: "menu",    pos: "left of the map", name: "Keys with an icon and a name: Fit (hull plan) · Lab · Missions · Map · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one says what it does" },
+      { id: "menu",    pos: "left of the map", name: "Keys with an icon and a name: Fit (hull plan) · Lab · Missions · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one says what it does" },
       { id: "target",  pos: "above a ship", name: "Name, shield and HP, when focused or hovered" },
     ],
     // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.
@@ -116,9 +116,9 @@ window.GDD = {
         "Drag a module from a drawer onto the ship (or tap it, then tap a place). Places where it fits get an orange edge. Dropping it on a fitted module swaps them, if it fits; if not, the old one stays. Click a module on the ship to take it out.",
         "Buying is only in Trade." ] },
       { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
-        "The whole screen is the lab room as the game's own 3D model seen from above at an angle, with a glass plate on a pin over every machine: a tank's gas, how full it is and its rate an hour (or the time left on its upgrade), the crafter's job and queue, the research desk's topic, the specimen tube's research progress, the cell store's cells, the rack's parts. Each tank shows its level through its glass: a dark cover over the empty part, a line at the level, marks at a quarter, a half and three quarters.",
-        "Over the room: the Flow key (lights the gas lines to the crafter, and from it to the store and the rack; they also light for the gas of the job that crafts and for the tank you chose) and, at the bottom, the three lanes: one upgrade, one craft, one research, each with what runs and the time left, and a line for what finished last.",
-        "Press a machine or its plate: the camera moves to it and its panel opens on the right; Room goes back. Tabs Collect, Craft and Research move the camera to the tanks, the crafter, the desk.",
+        "The Lab button zooms from the whole ship onto its lab. The left of the screen is the lab room as the ship's own 3D interior model (floor 1 only, never a turret or anything of the outside) seen from above at an angle, with a glass plate on a pin over every machine: a tank's gas, how full it is and its rate an hour (or the time left on its upgrade), the crafter's job and queue, the research desk's topic, the specimen tube's research progress, the cell store's cells, the rack's parts. Each tank shows its level through its glass: a dark cover over the empty part, a line at the level, marks at a quarter, a half and three quarters.",
+        "Over the room: a hint at the top, and at the bottom the Flow key (lights the gas lines to the crafter, and from it to the store and the rack; they also light for the gas of the job that crafts and for the tank you chose) with a line for what finished last.",
+        "The right of the screen is the lab's menu, always open: tabs Collect, Craft and Research, and under them what runs now (one upgrade, one craft, one research, each with the time left). Press a machine or its plate: it is selected (its plate lit orange) and its tab opens at its part; the camera stays on the room.",
         "Collect: four tall glass tubes (the tube bench) with symbol, level, amount and the gas glowing to its level; a press chooses one. Under them the rate an hour (the place and the research counted), the time until full, and the chosen collector's next level, cost, level needed, time and Upgrade.",
         "Craft: recipes with gas costs and time, an amount (- and +), Add to queue (refused with the reason when the queue or the cell store is full), the queue with progress; X takes a job out and gives its gas back. Then the crafter's, the rack's and the cell store's upgrades (helium).",
         "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade." ] },
@@ -133,22 +133,22 @@ window.GDD = {
         "The centre hexagon is your total. Gold = earned, orange edge = the three you are closest to.",
         "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },
       { id: "settings", name: "Settings", open: "Settings key (the gear), anywhere", parts: [
-        "Left: a rail of keys, one per section with its icon: Graphics, Achievements, Account, Debug (the dev build's tools).",
-        "Right: the chosen section as a page, its tabs on top (Graphics: Picture with anti-aliasing and quality, Interface with the UI scale; the others one tab), each setting a row with its name on the left and its choices on the right. A page longer than the screen scrolls." ] },
+        "One level: the sections are tabs along the top: Graphics, Achievements, Account, Debug (the dev build's tools).",
+        "Under them the chosen section as one list (Graphics: anti-aliasing, quality and UI scale), each setting a row with its name on the left and its choices on the right; a choice lights at once. A list longer than the screen scrolls, one that fits does not." ] },
       { id: "trade", name: "Trade", open: "Trade key, only at a station", parts: [
         "Tabs Sell, Buy and Cells (Cells only with the lab); your Lode top right.",
         "Sell: the clerk's counter offer on the left, one price for the whole hold, large, with Sell all; on the right every resource on its own with its worth and Sell, then the spare modules to sell back.",
         "Buy: the station's modules, each with what you own (or the level or parts it still needs), its price and Buy; what you cannot take yet is dimmed.",
         "Cells: a fuel cell with your cells out of what the store holds, its price and Buy, and the module parts you hold." ] },
       { id: "garage", name: "Garage", open: "Garage key, only at a station", parts: [
-        "Left: the chosen class large as the Mining Office's plan (its grid, engine and laser slots, decks), arrows to step through all classes, and a strip of every class under it: Flying, Yours, Lost, or its level while out of reach.",
+        "Left: the chosen class large as its own 3D model seen from above, as the Fit screen sees a ship, arrows to step through all classes, and a strip of every class under it, each its model too (faint while out of reach): Flying, Yours, Lost, or its level.",
         "Right: the vessel requisition form: its numbers, your level and Lode, and Board (one of yours), Sign and pay (a new one, once its level is reached) or Buy back (a lost one, 10% of the price, no level needed).",
         "Boarding needs the station and room in the new ship's hold for your cargo; a ship that waited in the garage is repaired." ] },
-      { id: "map", name: "Galaxy map", open: "Map key, or a press on the small map", parts: [
+      { id: "map", name: "Galaxy map", open: "A press on the small map (no key in the menu row)", parts: [
         "A dark glass stage with light projected on it, and a zoom rail on the right: Universe, Galaxy, System.",
         "Galaxy: the galaxy's shape as dust of light (a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
         "System: the system you are in as tilted orbits with the star, planets, the belt in the colours of its ores, the station's body with you beside it, the ores and richness, and a disc of the ships around you.",
-        "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked). A press on a galaxy opens its card, which opens its map." ] },
+        "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked), on one big canvas where each galaxy keeps its place at every screen size: drag it, zoom with the wheel or two fingers; the first look has your galaxy in the middle. A press on a galaxy opens its card, which opens its map." ] },
     ],
     controls: [
       { action: "Fly (main)",      touch: "Hold finger where to go",       desktop: "Hold left mouse where to go" },

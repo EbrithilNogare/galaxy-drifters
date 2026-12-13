@@ -110,6 +110,7 @@ namespace GD.Features.CloudSave.View
                     TakeServer(text, updated.Value);
                     break;
                 case ConflictStep.PutAgain:
+                    if (next.KeepServerCopy) DeviceSave.Backup(text);   // the other device's copy loses to this one: it stays on this device as the backup
                     baseRevision = next.BaseRevision;
                     retried = true;
                     Put(); // the device's copy is the newer: over the server's, once

@@ -425,3 +425,5 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-13 — Look: neutral tone mapping, bloom off (a pass phones can't spare), colour grade always on; material finish (metal, smoothness, glow) per palette material in `data/light.json`, baked at setup. — AI, from the user's "better colours".
 - 2026-12-13 — Web: JSPI is switched off before the wasm loads (`NoJspi.jslib`); Chrome's JSPI broke touch input in Unity 6.7. WebGL 2 only; WebGPU would need it back. — AI fix of the user's bug.
 - 2026-12-13 — NPC models live in the Sol feature (`data/crews.json`), since Sol owns its pilots. "In a fight" = hit in the last 10 s or your guns firing; the lab refuses orders then. — AI.
+- 2026-12-13 — Save sync: the newest copy wins, the losing copy is kept as the device's backup, the account's copy wins on first sign-in; Account offers "Restore older copy" (swap with the backup). — AI, reviewed; the user asked for sync.
+- 2026-12-13 — UI is checked at 3840×2160, 2560×1440, 1920×1080, 844×390 and 390×844 (`npm run play -- tests/scenarios/ui-sizes.json --sizes ui`); portrait is accepted, not tuned. — User.

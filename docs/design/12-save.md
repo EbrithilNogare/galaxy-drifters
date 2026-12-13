@@ -45,9 +45,14 @@ A JSON object, so it stays readable and the strict reader and the upgrade steps 
 
 ## Loading
 A game starts from a save before its first tick, and what does not fit today's data or rules is made to fit, never refused: the level is worked out from the XP (the saved level is only a copy), XP stops one point short of level 1001;
-the ship flown with a saved HP of 0 gets a whole hull, any other ship with HP 0 was lost in a fight (the garage sells it back; the free Nano is never lost), HP above the hull is the hull, a shield above what is fitted comes down to it; a module that no longer fits as placed (unknown module or mark, wrong slot, over another module, no free copy) is dropped from its setup;
+the ship flown with a saved HP of 0 gets full HP, any other ship with HP 0 was lost in a fight (the garage sells it back; the free Nano is never lost), HP above the class's most comes down to it, a shield above what is fitted comes down to it; a module that no longer fits as placed (unknown module or mark, wrong slot, over another module, no free copy) is dropped from its setup;
 a point outside the system (more than 100 000 cells from its centre each way) or a system the game does not lay out starts at the system's start point; the lab runs the time since `t` (above).
 Writing brings every count back inside the limits above (Lode at most 1 000 000 000 and so on): a save at a limit that earns more loses what is over, never the save.
+
+## Sync (the player's side)
+The game always saves on the device first; with the CloudSave feature it also keeps a copy on the server (a guest copy per device, or the account's once signed in). Between two copies the newest wins, silently,
+and the copy that lost is kept on the device as the backup (one backup; Settings → Account → Restore older copy swaps it with the game, after asking). The first sign-in on a device takes the account's copy when it has one:
+signing in never sends this device's game over an account's. How the server keeps revisions and settles a conflict: `docs/architecture.md` → Server.
 
 ## Size (measured by script from `design/gdd-data.js`, 2026-12-10)
 | Variant | Typical (3 ships) | Worst (all 11 ships packed with 1×1 modules, 606 placed) |

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GD.DebugMenu
 {
     /// <summary>The viewer's screen, built from the UI kit: a transparent gesture surface over the whole screen, a scrolling list of every model on the left
-    /// (grouped by folder), a Back button, an Outside / Inside switch and a Reset view button. The gesture surface sits behind the art
+    /// (grouped by folder), a Back button, a Reset view button and a row of Outside and one key per deck of the model (Floor 1, Floor 2...). The gesture surface sits behind the art
     /// rect (first child of the canvas): a press on a button reaches the button, a press on the empty screen turns the model.</summary>
     public sealed class ViewerUi
     {
@@ -18,12 +18,15 @@ namespace GD.DebugMenu
         readonly UiRoot root;
         readonly int size, th, panelW;
         readonly RectTransform card, viewport;
-        readonly UiButton outside, inside;
+        readonly Action<int> deckPicked;
+        readonly List<UiButton> deckKeys = new();
+        int decksShown = -1;
         readonly List<UiButton> items = new();
         int selected = -1;
 
-        public ViewerUi(ModelCatalog catalog, Action<int> pick, Action back, Action<Side> side, Action reset)
+        public ViewerUi(ModelCatalog catalog, Action<int> pick, Action back, Action<int> deck, Action reset)
         {
+            deckPicked = deck;
             root = UiRoot.Create("ViewerCanvas", 0);
             size = root.Big ? 2 : 1; th = root.Big ? 40 : 24;
             var surface = Kit.Dim(root.Canvas.transform, 0f); // clear, but it catches the pointer
@@ -41,11 +44,7 @@ namespace GD.DebugMenu
             viewport = list.Viewport;
             BuildList(list, catalog, pick, itemW);
 
-            var wInside = Plate("Inside");
-            inside = Kit.Button(root.Art, Margin, Margin, wInside, th, "Inside", () => side(Side.Inside), size, corner: Corner.TopRight);
-            outside = Kit.Button(root.Art, Margin + wInside + 2, Margin, Plate("Outside"), th, "Outside", () => side(Side.Outside), size, corner: Corner.TopRight);
-            Kit.Button(root.Art, Margin + wInside + 2 + Plate("Outside") + 2, Margin, Plate("Reset view"), th, "Reset view", () => reset(), size, corner: Corner.TopRight);
-            SetSide(Side.Outside);
+            Kit.Button(root.Art, Margin, Margin, Plate("Reset view"), th, "Reset view", () => reset(), size, corner: Corner.TopRight);
 
             root.Resized += Layout;
             Layout();
@@ -68,14 +67,30 @@ namespace GD.DebugMenu
             items[index].SetOn(true);
         }
 
-        public void SetSide(Side side)
+        /// <summary>The keys Outside, Floor 1 ... Floor <paramref name="decks"/> under Reset view, right to left from the screen's right edge; <paramref name="shown"/> is lit (-1 Outside).
+        /// A model with no decks (a station, an alien) has Outside only.</summary>
+        public void SetDecks(int decks, int shown)
         {
-            outside.SetOn(side == Side.Outside);
-            inside.SetOn(side == Side.Inside);
+            if (decks != decksShown)
+            {
+                decksShown = decks;
+                foreach (var k in deckKeys) UnityEngine.Object.Destroy(k.gameObject);
+                deckKeys.Clear();
+                var x = Margin;
+                for (var d = decks - 1; d >= -1; d--)
+                {
+                    var name = d < 0 ? "Outside" : "Floor " + (d + 1);
+                    var index = d;
+                    var key = Kit.Button(root.Art, x, Margin * 2 + th, Plate(name), th, name, () => deckPicked(index), size, corner: Corner.TopRight);
+                    key.name = "Deck " + d;
+                    deckKeys.Add(key);
+                    x += Plate(name) + 2;
+                }
+            }
+            for (var i = 0; i < deckKeys.Count; i++) deckKeys[i].SetOn(decks - 1 - i == shown);
         }
 
-        /// <summary>A model with no decks (a station, an alien) has no inside to show: the Inside button is off.</summary>
-        public void SetInside(bool available) => inside.Interactable = available;
+        int Plate(string text) => Kit.KeyWidth(text, size);
 
         void BuildList(UiScroll list, ModelCatalog catalog, Action<int> pick, int itemW)
         {

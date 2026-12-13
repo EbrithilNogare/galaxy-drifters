@@ -22,12 +22,12 @@ Few systems, laid out in the galaxy's own shape. The map draws them as they are 
 Each system has one owner and holds a clue; visiting every system of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses`).
 
 ## Map
-The Map key (and a press on the small map) opens the Map screen (`Features/Map`, data `galaxies`, `starmap`, `maptuning`): a dark glass stage with light projected on it, three levels on a zoom rail (Universe, Galaxy, System; the user's picks "Spiral projection" and "Four galaxies", decisions 2026-12-13).
+A press on the small map opens the Map screen (`Features/Map`, data `galaxies`, `starmap`, `maptuning`): a dark glass stage with light projected on it, three levels on a zoom rail (Universe, Galaxy, System; the user's picks "Spiral projection" and "Four galaxies", decisions 2026-12-13).
 - **Galaxy:** the galaxy's dust (specks of light, thick round the black hole) in its shape: the arms of a spiral or barred galaxy curl out of the hole, one jump further, one step more turn; a ring and a cluster keep the hexagon grid. Each system is a star in its zone's colour, the hole a dark disc with a lit rim, links are thin lines, you are ringed. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours.
 - **Jumps:** travel is M6. Every link is drawn dashed where it leaves your system, and the Jump key on a card is dimmed with the reason (`maptuning.jumpNote`). No fake travel.
 - **Charts:** a galaxy is charted (`galaxies.charted`) or not; an uncharted one shows its stars without names and a card that says so (only the Milky Way is charted today).
 - **System:** the system you are in as a tilted drawing: the star, orbits (the square root of the distance, said once on the screen), the belt as dots in the colours of the system's ores (richer, more dots), the station's body with "you are near", and a disc of the ships round you now (the HUD's marks). Other systems have no such view yet: their data has no planets.
-- **Universe:** the four galaxies where `galaxies.at` puts them, black-hole tunnels as dashed purple lines from hole to hole (all locked).
+- **Universe:** the four galaxies where `galaxies.at` puts them on one big canvas (`maptuning.universe`, `galaxyBox`), the same at every screen size: the player drags it and zooms it with the wheel or two fingers, the first look has your galaxy in the middle; black-hole tunnels as dashed purple lines from hole to hole (all locked).
 - **Removing it:** delete `Features/Map` and its list lines; its three data files (`data/galaxies.json`, `starmap.json`, `maptuning.json`) go with it. `GDD.universe` on the design pages, `balance.js` and the data check read the first two, so they must move back into `design/gdd-data.js` (or those readers change) when it is removed.
 
 ## Ores
@@ -40,7 +40,7 @@ Every system holds **exactly two ores** and nothing else (`universe.systems[].or
 
 ## Real physics
 Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. System rules (`universe.rules`), each for a whole system:
-- **Radiation** (battlefields): drains shields, never the hull.
+- **Radiation** (battlefields): drains shields, never HP.
 - **Dark**: you see only a small circle around you, the map corner too; enemies also see you later and give up sooner.
 - **Heat**: engines run hot; top speed is 30% lower.
  Space is squeezed: a system is about a minute across.

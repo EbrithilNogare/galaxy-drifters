@@ -4,31 +4,28 @@ using UnityEngine;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The four galaxies (the Universe level, the user's pick "Four galaxies"): each galaxy's dust in its own shape where data/galaxies.json puts it, its name under it, you ringed in your own galaxy, and the black-hole tunnels
-    /// between them as dashed purple lines from hole to hole. Every tunnel is locked: nothing can cross a black hole yet. A press on a galaxy opens its card, which can open that galaxy's map.</summary>
+    /// <summary>The four galaxies (the Universe level, the user's pick "Four galaxies"): each galaxy's dust in its own shape, its name under it, you ringed in your own galaxy, and the black-hole tunnels between them as dashed purple
+    /// lines from hole to hole. They lie on one big canvas (data/maptuning.json universe, galaxyBox; each galaxy where data/galaxies.json puts it), the same at every screen size: the player drags it and zooms it with the wheel or two
+    /// fingers (<see cref="UiPan"/>, decisions 2026-12-13 "galaxies stay put, the map drags"); the first look has the player's own galaxy in the middle, later looks keep the view. Every tunnel is locked: nothing can cross a black hole
+    /// yet. A press on a galaxy opens its card, which can open that galaxy's map.</summary>
     public sealed partial class MapScreen
     {
         void UniverseLayer()
         {
-            int top = big ? 64 : 40, side = big ? 190 : 110;
-            float aw = W - 20 - side - CardWidth - 12, ah = H - top - 52, cw = aw * .44f, ch = ah * .46f;
-            Say(clip, "Four galaxies", 16, 14, Palette.Ink, big ? 2.4f : 2f);
-            Say(clip, "Tunnels between them open at the black holes.", 16, 14 + (big ? 30 : 22), Palette.Dim);
+            float uw = tune.UniverseW, uh = tune.UniverseH, cw = tune.GalaxyW, ch = tune.GalaxyH;
+            var pan = UiPan.Make(clip, 0, 0, W - 2, H - 2, uw, uh);
+            var canvas = pan.Canvas;
             var where = new Vector2[plan.Systems.Length];
             var boxes = new Rect[plan.Galaxies.Length];
             for (var g = 0; g < plan.Galaxies.Length; g++)
             {
                 var gal = plan.Galaxies[g];
-                float cx = 20 + aw * gal.AtX, cy = top + ah * gal.AtY;
-                boxes[g] = new Rect(cx - cw / 2f, cy - ch / 2f, cw, ch);
-            }
-            for (var g = 0; g < plan.Galaxies.Length; g++)
-            {
-                var w = Draw(clip, g, boxes[g].x, boxes[g].y, boxes[g].width, boxes[g].height * .86f, false, out var used);
+                float cx = uw * gal.AtX, cy = uh * gal.AtY;
+                var w = Draw(canvas, g, cx - cw / 2f, cy - ch / 2f, cw, ch * .86f, false, out var used);
                 boxes[g] = used;
-                foreach (var s in plan.SystemsOf(plan.Galaxies[g].Id)) where[s] = w[s];
+                foreach (var s in plan.SystemsOf(gal.Id)) where[s] = w[s];
             }
-            var lines = Kit.Rect("Tunnels", clip, 0, 0, W, H).gameObject.AddComponent<MapLines>();
+            var lines = Kit.Rect("Tunnels", canvas, 0, 0, uw, uh).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
             foreach (var t in plan.Tunnels()) lines.Dashed(where[t.A], where[t.B], 1.6f, Palette.A(Palette.Lode, .9f), 6, 5);
             for (var g = 0; g < plan.Galaxies.Length; g++)
@@ -36,11 +33,23 @@ namespace GD.Features.Map.View
                 var gal = plan.Galaxies[g];
                 var box = boxes[g];
                 var on = st.GalaxyPicked == g;
-                foreach (var s in plan.SystemsOf(gal.Id)) Star(clip, s, where[s], gal.Charted, false);
-                if (on) Ring(clip, box.center.x, box.center.y, Mathf.Max(box.width, box.height) * 1.25f, Mathf.Max(box.width, box.height) * 1.25f, .01f, Palette.A(Palette.Chosen, .8f));
-                Say(clip, gal.Name.ToUpperInvariant(), box.center.x, box.yMax + 12, on ? Palette.ChosenText : Palette.Menu, ts, .5f);
-                Hit(clip, box.center.x, box.center.y, Mathf.Max(box.width, box.height) * 1.2f, () => { st.GalaxyPicked = g; Build(); });
+                var picked = g;   // the press keeps its own galaxy (the loop's g has moved on by then)
+                foreach (var s in plan.SystemsOf(gal.Id)) Star(canvas, s, where[s], gal.Charted, false);
+                if (on) Ring(canvas, box.center.x, box.center.y, Mathf.Max(box.width, box.height) * 1.25f, Mathf.Max(box.width, box.height) * 1.25f, .01f, Palette.A(Palette.Chosen, .8f));
+                Say(canvas, gal.Name.ToUpperInvariant(), box.center.x, box.yMax + 12, on ? Palette.ChosenText : Palette.Menu, ts, .5f);
+                Hit(canvas, box.center.x, box.center.y, Mathf.Max(box.width, box.height) * 1.2f, () => { st.GalaxyPicked = picked; Build(); });
             }
+            if (float.IsNaN(st.PanX))
+            {
+                var mine = here >= 0 ? plan.GalaxyIndex(plan.Systems[here].Galaxy) : 0;
+                var home = boxes[Mathf.Max(0, mine)].center;
+                pan.Center(home.x, home.y, 1f);
+            }
+            else pan.Show(new Vector2(st.PanX, st.PanY), st.PanZoom);
+            pan.Moved += (offset, zoom) => { st.PanX = offset.x; st.PanY = offset.y; st.PanZoom = zoom; };
+            // the words stay on the window, over the canvas
+            Say(clip, "Four galaxies", 16, 14, Palette.Ink, big ? 2.4f : 2f);
+            Say(clip, "Drag to look round. Tunnels between them open at the black holes.", 16, 14 + (big ? 30 : 22), Palette.Dim);
         }
     }
 }

@@ -51,6 +51,11 @@ At each snapshot the page draws two frames, then the tool saves `out/play/<name>
 Exit 1 on a failed expectation, an invalid scenario, a page error, phone and desktop ending in different Sim hashes, or a `differs` snapshot that looks like its earlier one. The scenario's Sim replaces the game's (the bridge restarted the game from its seed when it became ready, to record commands) and the clock stops; a feature's View draws what the new Sim holds (Sol's station and pilots), but extra `start.bodies` have no view: they show in the state and the Sim map, not the picture.
 Same scenario, same Sim hash in dotnet (CoreCLR) and in the Unity web build (checked 2026-12-10 for `drift`, `move-to` and a recorded replay), but compare values with tolerances, never hashes across runtimes.
 
+## The GUI at every size
+`npm run play -- tests/scenarios/ui-sizes.json --sizes ui` (a dev build first: `tools/unity.js build-web-dev`) plays the scenario at 3840×2160, 2560×1440, 1920×1080, a phone in landscape (844×390 at 3×, the target) and in portrait (390×844 at 3×, accepted for now),
+opening every screen (the HUD, Settings with each section, Fit, the Lab and a machine selected, the Map's three levels, Trade, Garage) and writes `out/play/ui-sizes/sheet-<size>.png`, one contact sheet per size. Look at each sheet: nothing cut off or overlapping,
+nothing too big, and on the phone every key a finger taps at least `data/hud.json` `phoneTapMin` high (the editmode tests also measure that). `--sizes` takes any list (`--sizes 1280x720,844x390@3`).
+
 ## Scenarios and replays
 A **scenario** is JSON (`Scenario.Parse`): what it starts from, and steps at ticks. Whole-game scenarios live in `tests/scenarios/`, a feature's in its `Tests~/scenarios/`;
 both are read and run by `node tools/dotnet.js test` (`ScenarioFilesTests`, so `node tools/check.js` too). The reader is strict: an unknown key, a wrong kind or steps out of time order is an error naming the place (`steps[3].at: ...`).

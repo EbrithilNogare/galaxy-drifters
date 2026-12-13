@@ -27,7 +27,7 @@ namespace GD.Features.Map.View
         /// <summary>What a system's rule does to you (data/gdd-data.js universe.rules), in a sentence.</summary>
         public static string Rule(string rule) => rule switch
         {
-            "radiation" => "Radiation eats your shield. The hull is safe.",
+            "radiation" => "Radiation eats your shield. Your HP is safe.",
             "dark" => "Dark: you see little, and so do they.",
             "heat" => "Heat: your engines run slower here.",
             _ => "",

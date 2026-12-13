@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 
 namespace GD.EditorTools
 {
-    /// <summary>The model viewer as a picture (out/unity/viewer.png): the scene started the way the game starts it (its Start, its framing), over a model, with the list, Back, Outside, Inside and Reset view.
+    /// <summary>The model viewer as a picture (out/unity/viewer.png): the scene started the way the game starts it (its Start, its framing), over a model, with the list, Back, Reset view, and Outside and a key per deck.
     /// It opens the viewer scene, so it runs after every picture of the game (the last one). The model is turned and zoomed first, so the picture is of a viewer that Reset view would change.</summary>
     public static class ViewerShot
     {

@@ -59,7 +59,7 @@ namespace GD.UI.Tests
             var root = new GameObject("r", typeof(RectTransform));
             try
             {
-                foreach (var (s, size) in new[] { ("Hull 100/100", 1f), ("Sell all", 2f), ("W", 1f), ("Mining Office", 4f) })
+                foreach (var (s, size) in new[] { ("HP 100/100", 1f), ("Sell all", 2f), ("W", 1f), ("Mining Office", 4f) })
                 {
                     var t = Kit.Text(root.transform, s, 0, 0, null, size);
                     var drawn = t.Ink.GetPreferredValues(t.Text).x;   // TextMesh Pro's own measure of the line
@@ -118,7 +118,7 @@ namespace GD.UI.Tests
             var root = new GameObject("r", typeof(RectTransform));
             try
             {
-                var bar = Kit.Bar(root.transform, 0, 0, 200, 10, BarKind.Hp, "Hull", 1, 40, 60);
+                var bar = Kit.Bar(root.transform, 0, 0, 200, 10, BarKind.Hp, "HP", 1, 40, 60);
                 Assert.AreEqual(100, bar.Track.sizeDelta.x, "the words take 40 on the left and 60 on the right");
                 bar.Set(0, 100);
                 Assert.AreEqual(0, bar.Filled);

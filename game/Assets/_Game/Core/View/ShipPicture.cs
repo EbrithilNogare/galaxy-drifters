@@ -16,6 +16,7 @@ namespace GD.Core.View
         static readonly ShipPicture[] Owners = new ShipPicture[LastLayer - FirstLayer + 1];
 
         readonly Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
+        readonly List<(Renderer renderer, bool on)> outside = new List<(Renderer, bool)>();
 
         /// <summary>The copy of the ship (the screen shows or hides its decks with <see cref="ModelParts.Show"/>).</summary>
         public GameObject Copy { get; }
@@ -25,26 +26,81 @@ namespace GD.Core.View
         public int Layer { get; }
         public float Aspect => (float)Texture.width / Texture.height;
 
+        /// <summary>How many more pictures can be made now (a layer each).</summary>
+        public static int Free
+        {
+            get
+            {
+                var n = 0;
+                foreach (var o in Owners) if (o == null || !o.Copy) n++;
+                return n;
+            }
+        }
+
         /// <summary>Null when the ship has no model to copy, or every layer of the pool is taken.</summary>
         public static ShipPicture Make(ViewContext view, string name, int pixelsW, int pixelsH)
         {
             var live = view.Bodies.Of(view.Player);
             if (!live) return null;
             for (var i = 0; i < Owners.Length; i++)
-                if (Owners[i] == null || !Owners[i].Copy) return new ShipPicture(view, live, name, FirstLayer + i, pixelsW, pixelsH);
+                if (Owners[i] == null || !Owners[i].Copy) return new ShipPicture(view, UnityEngine.Object.Instantiate(live.gameObject), name, FirstLayer + i, pixelsW, pixelsH);
             return null;
         }
 
-        ShipPicture(ViewContext view, Transform live, string name, int layer, int w, int h)
+        /// <summary>A picture of a ship class that is not flown (the garage): its model from <see cref="ModelSet"/> made the way the game makes the player's (library parts, a thruster on each engine slot, the detail layer,
+        /// the materials' finish), seen straight down, nose up, filling <paramref name="fill"/> of the picture, drawn once. Null when every layer of the pool is taken.</summary>
+        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = .9f)
+        {
+            for (var i = 0; i < Owners.Length; i++)
+            {
+                if (Owners[i] != null && Owners[i].Copy) continue;
+                var body = UnityEngine.Object.Instantiate(model);
+                ModelParts.Fill(body, parts);
+                ModelParts.Mount(body, parts, "engine_", "part:thruster");
+                ModelParts.Show(body, Side.Outside, detail: true);
+                WorldLook.Finish(body);
+                var picture = new ShipPicture(view, body, name, FirstLayer + i, pixelsW, pixelsH);
+                picture.Camera.backgroundColor = Color.clear;   // the GUI behind the picture shows round the ship
+                picture.FrameFromAbove(fill);
+                return picture;
+            }
+            return null;
+        }
+
+        /// <summary>The camera straight down over the drawn model, nose up, the model filling <paramref name="fill"/> of the picture's height or width; draws the picture.</summary>
+        public void FrameFromAbove(float fill)
+        {
+            var bounds = ModelParts.BoundsOf(Copy);
+            Camera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            Camera.orthographicSize = Mathf.Max(.01f, Mathf.Max(bounds.size.z / 2f, bounds.size.x / 2f / Aspect) / fill);
+            Camera.transform.position = new Vector3(bounds.center.x, bounds.center.y + 100f, bounds.center.z);
+            Camera.Render();
+        }
+
+        /// <summary>Keeps the picture and lets go of the rest (the copy, the camera, the layer): for a picture drawn once. The caller releases the texture. Call it a frame after the picture was made, not in the
+        /// same frame: a camera's Render only asks for the picture, the pipeline draws it later in the frame, and by then a copy destroyed now would be gone (the garage drew black).</summary>
+        public RenderTexture Keep()
+        {
+            if (Owners[Layer - FirstLayer] == this) Owners[Layer - FirstLayer] = null;
+            if (Camera) { Camera.targetTexture = null; Destroy(Camera.gameObject); }   // unhooked first: a camera destroyed with its texture took the picture with it (black)
+            if (Copy) Destroy(Copy);
+            return Texture;
+        }
+
+        ShipPicture(ViewContext view, GameObject copy, string name, int layer, int w, int h)
         {
             Layer = layer;
             Owners[layer - FirstLayer] = this;
             view.Camera.Camera.cullingMask &= ~(1 << layer);   // the game's camera never draws the copy
-            Copy = UnityEngine.Object.Instantiate(live.gameObject);
+            Copy = copy;
             Copy.name = name + " ship";
             Copy.transform.SetParent(null, false);
             Copy.transform.SetPositionAndRotation(new Vector3(40000f, 0f, 40000f), SimSpace.Facing(Mathf.PI / 2f));
             SetLayer(Copy.transform, layer);
+            foreach (var b in Copy.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Destroy(b); }   // a picture, not a ship: nothing of the live one (the exhaust, a feature's script) works on the copy
+            foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)
+                if (ModelParts.DeckOf(part.name) < 0)
+                    foreach (var r in part.GetComponentsInChildren<Renderer>(true)) outside.Add((r, r.enabled));
             Texture = new RenderTexture(Mathf.Clamp(w, 64, 2048), Mathf.Clamp(h, 64, 2048), 24) { name = name, filterMode = FilterMode.Bilinear };
             var go = new GameObject(name + " camera");
             Camera = go.AddComponent<Camera>();
@@ -56,6 +112,16 @@ namespace GD.Core.View
             Camera.targetTexture = Texture;
             Camera.nearClipPlane = 0.1f; Camera.farClipPlane = 200f;
             foreach (var t in Copy.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
+        }
+
+        /// <summary>The interior model or the outside (decisions 2026-12-13 "Fit and Lab show an interior model, never the turret"): <see cref="Side.Outside"/> draws the ship as the game does (hull, detail, guns, thrusters);
+        /// <see cref="Side.Inside"/> draws the decks alone (<paramref name="deck"/> -1: every deck, else only that one, 0 being floor 1) and nothing of the outside, not even a gun that turned to point across the ship.
+        /// A model without decks always shows its outside.</summary>
+        public void Show(Side side, int deck = -1)
+        {
+            if (side == Side.Inside && ModelParts.HasInside(Copy)) { ModelParts.ShowInterior(Copy, deck); return; }
+            foreach (var (r, on) in outside) if (r) r.enabled = on;
+            ModelParts.ShowInterior(Copy, -2);   // no deck
         }
 
         /// <summary>The node of the model whose name is <paramref name="kind"/> and a number (kind ends with an underscore: "engine_", "laser_", "plate_crafter_", "lab_"), the number being <paramref name="index"/>; false when the model has none.

@@ -7,6 +7,8 @@
    --svg <files>      no game: turns SVG maps (npm run sim -- <scenario> writes them) into PNGs next to them, to look at
    --swiftshader      Chromium draws in software, the way it must in the cloud (these 3 flags, or WebGL draws black)
    --build <run-id>   serves the web artifact of a GitHub run instead (gh run download, into out/build/run-<id>/, kept)
+   --sizes <list|ui>  the screen sizes to play instead of phone and desktop: WxH[@scale] by commas (a scale above 1 is a touch phone), "ui" = the GUI's five
+                      (UI_SIZES); with a scenario it also writes one contact sheet per size, every snapshot in order: out/play/<name>/sheet-<WxH>.png
    Saves out/play/spike/<gpu|swiftshader>[-run-<id>]/: phone.png (844x390 at 3x), desktop.png (1920x1080), console.log, result.json;
    a dev build (TestBridge, window.gd) also <shot>-state.json (gd.state()) and <shot>-log.json (gd.log()). With window.gd it waits for gd.ready
    and 10 frames; without it (release) until the picture is calm. Either way the game must log its "data_ok" line (App/View/GameData.cs).
@@ -17,10 +19,19 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), args = process.argv.slice(2);
 const soft = args.includes('--swiftshader'), runId = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
 const svgFiles = args.includes('--svg') ? args.slice(args.indexOf('--svg') + 1).filter(a => !a.startsWith('--')) : null; // --svg: draw maps to PNG and stop
-const scenarioFile = svgFiles ? null : args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--build'); // a scenario to play (docs/testing.md → Scenarios), else the spike's check
-const SHOTS = [
+const scenarioFile = svgFiles ? null : args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--build' && args[i - 1] !== '--sizes'); // a scenario to play (docs/testing.md → Scenarios), else the spike's check
+const UI_SIZES = '3840x2160,2560x1440,1920x1080,844x390@3,390x844@3'; // the GUI's test sizes (docs/testing.md → The GUI at every size)
+const sizes = args.includes('--sizes') ? args[args.indexOf('--sizes') + 1] : null;
+const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+function sizeShot(text) { // "844x390@3" → a shot of that CSS size at that device pixel ratio; above 1 it is a touch phone
+  const m = /^(\d+)x(\d+)(?:@(\d+(?:\.\d+)?))?$/.exec(text);
+  if (!m) throw new Error(`--sizes: "${text}" is not WxH or WxH@scale`);
+  const k = +(m[3] || 1);
+  return { name: `${m[1]}x${m[2]}`, viewport: { width: +m[1], height: +m[2] }, deviceScaleFactor: k, ...(k > 1 && { isMobile: true, hasTouch: true, userAgent: PHONE }) };
+}
+const SHOTS = sizes ? (sizes === 'ui' ? UI_SIZES : sizes).split(',').map(sizeShot) : [
   { name: 'phone', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
-    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' }, // a phone, as the page sees it: touch, 3x
+    userAgent: PHONE }, // a phone, as the page sees it: touch, 3x
   { name: 'desktop', viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
 ];
 const TIMEOUT = 60000, BRIGHT = 40, MIN_LIT = 0.01, MIN_LIT_READY = 0.002, CALM = 3, MIN_DIFF = 0.001;
@@ -109,6 +120,28 @@ async function checkDiffers(tool, scenario, out, result) {
       (result.differs ||= []).push({ shot, from: s.differs, to: s.snapshot, share: +share.toFixed(4), ok });
       console[ok ? 'log' : 'error'](`${shot}: ${s.snapshot} differs from ${s.differs} in ${(share * 100).toFixed(2)}% of pixels${ok ? '' : ` (needs ${MIN_DIFF * 100}%): the picture did not follow the Sim`}`);
     }
+}
+
+/** --sizes: one picture per size with every snapshot of the scenario in order, each scaled to a cell 640 wide under its name. */
+async function sheets(tool, scenario, out) {
+  let names = [];
+  try { names = (JSON.parse(scenario.text).steps || []).filter(s => s.snapshot).map(s => s.snapshot); } catch { return; }
+  for (const { name: shot, viewport: v } of SHOTS) {
+    const cells = names.map(n => ({ n, f: path.join(out, `${shot}-${n}.png`) })).filter(c => fs.existsSync(c.f));
+    if (!cells.length) continue;
+    const cw = 640, ch = Math.round(cw * v.height / v.width) + 24, cols = Math.min(4, cells.length), rows = Math.ceil(cells.length / cols);
+    await tool.evaluate(({ w, h }) => { const c = new OffscreenCanvas(w, h), g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, w, h); window.__sheet = c; }, { w: cols * cw, h: rows * ch });
+    for (let i = 0; i < cells.length; i++)
+      await tool.evaluate(async ({ b64, x, y, cw, ch, label }) => {
+        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob()), g = window.__sheet.getContext('2d');
+        g.drawImage(bmp, x, y + 24, cw - 4, ch - 28);
+        g.fillStyle = '#ddd'; g.font = '16px sans-serif'; g.fillText(label, x + 4, y + 17);
+      }, { b64: fs.readFileSync(cells[i].f).toString('base64'), x: (i % cols) * cw, y: Math.floor(i / cols) * ch, cw, ch, label: `${shot} ${cells[i].n}` });
+    const b64 = await tool.evaluate(async () => { const r = new FileReader(), blob = await window.__sheet.convertToBlob({ type: 'image/png' }); return new Promise(ok => { r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); }); });
+    const file = path.join(out, `sheet-${shot}.png`);
+    fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+    console.log(`contact sheet: ${path.relative(root, file)}`);
+  }
 }
 
 /** --svg: each SVG map becomes a PNG next to it (the Sim runner draws them; the AI looks at the PNG). No game, no graphics card. */
@@ -213,12 +246,13 @@ async function main() {
     await context.close();
   }
   if (scenario) await checkDiffers(tool, scenario, out, result);
+  if (scenario && sizes) await sheets(tool, scenario, out);
   await browser.close();
   server.close();
   if (scenario) {
     result.scenario = { name: scenario.name, runs };
     if (runs.length !== SHOTS.length) { result.errors++; console.error(`the scenario ran in ${runs.length} of ${SHOTS.length} shots (a dev build with the TestBridge is needed)`); }
-    else if (new Set(runs.map(r => r.hash)).size > 1) { result.errors++; console.error(`phone and desktop ended in different Sim hashes (${runs.map(r => r.hash)}): the run is not deterministic`); }
+    else if (new Set(runs.map(r => r.hash)).size > 1) { result.errors++; console.error(`the shots ended in different Sim hashes (${runs.map(r => r.hash)}): the run is not deterministic`); }
   }
   result.ok = result.errors === 0 && result.shots.every(s => s.verdict === 'drawn');
   fs.writeFileSync(path.join(out, 'console.log'), log.join('\n') + '\n');

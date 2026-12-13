@@ -89,6 +89,28 @@ namespace GD.EditorTools.Tests
                     foreach (var d in decks) Assert.AreEqual(d.GetComponentsInChildren<Renderer>(true).Length, Drawn(d), $"{d.name} is not fully drawn inside");
                     Assert.Greater(hull.GetComponentsInChildren<Transform>().Length, 1, "the anchors must stay under the hull");
 
+                    Assert.AreEqual(decks.Length, ModelParts.Decks(body), $"{e.name}: the decks are counted by their numbers");
+                    for (var k = 0; k < decks.Length; k++)   // the Debug menu's Floor keys: one deck alone, nothing of the outside
+                    {
+                        ModelParts.ShowDeck(body, k);
+                        Assert.AreEqual(0, Drawn(hull) + Drawn(detail), $"{e.name} floor {k + 1}: the outside is drawn");
+                        foreach (var d in decks) Assert.AreEqual(ModelParts.DeckOf(d.name) == k ? d.GetComponentsInChildren<Renderer>(true).Length : 0, Drawn(d), $"{d.name} with floor {k + 1} shown");
+                    }
+
+                    ModelParts.Mount(body, parts, "engine_", "part:thruster");   // gear as the game mounts it on anchors: an interior never shows it
+                    var gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Object.DestroyImmediate(gun.GetComponent<Collider>());
+                    var anchor = hull.GetComponentsInChildren<Transform>().FirstOrDefault(t => ModelParts.IsAnchor(t.name, "laser_")) ?? hull;
+                    gun.transform.SetParent(anchor, false);   // a turret, as Combat puts one on a laser anchor
+                    for (var k = -1; k < decks.Length; k++)
+                    {
+                        ModelParts.ShowInterior(body, k);
+                        var outsideDrawn = body.transform.Cast<Transform>().Where(t => ModelParts.DeckOf(t.name) < 0).Sum(Drawn);
+                        Assert.AreEqual(0, outsideDrawn, $"{e.name} interior {(k < 0 ? "all decks" : "floor " + (k + 1))}: a renderer outside the decks is drawn (a turret, a thruster, the hull)");
+                        foreach (var d in decks) Assert.AreEqual(k < 0 || ModelParts.DeckOf(d.name) == k ? d.GetComponentsInChildren<Renderer>(true).Length : 0, Drawn(d), $"{d.name}, interior {k}");
+                    }
+                    Object.DestroyImmediate(gun);
+
                     ModelParts.Show(body, Side.Outside);   // back again: same as the default
                     Assert.AreEqual(0, decks.Sum(Drawn));
                     Assert.IsTrue(hull.GetComponent<Renderer>().enabled);

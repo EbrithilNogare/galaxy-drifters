@@ -42,14 +42,15 @@ namespace GD.Features.Hud.View
             Kit.Card(root.Art, X, Y, w, h, 6, FrameStyle.Glass);
             Kit.Rule(root.Art, X + 10, Y, w - 20, .9f);   // the light strip on the glass's top edge
             self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - bd) / 2f, big);
-            var labels = new[] { "Hull", "Shield", "Cargo", "XP" };
+            var labels = new[] { "HP", "Shield", "Cargo", "XP" };
             var kinds = new[] { BarKind.Hp, BarKind.Shield, BarKind.Cargo, BarKind.Xp };
             int bx = X + pad + bd + pad, bw = X + w - pad - bx, row = (h - 2 * pad) / 4, rh = Mathf.RoundToInt(UiFont.Cap * zf) + 2;
             for (var i = 0; i < 4; i++)
             {
                 int by = Y + pad + i * row + (row - rh) / 2;
                 self.bars[i] = Kit.Bar(root.Art, bx, by, bw, rh, kinds[i], labels[i], zf, Mathf.RoundToInt(44 * zf), Mathf.RoundToInt(64 * zf));
-                self.juice.Add(i, Rules[i], self.bars[i].Track, root.Art, X + w + 4 * zf, by, zf);
+                if (i < 2) self.juice.AddCalm(i, self.bars[i], i == 0);   // HP and the shield: only the bar moves (the shield's own recharge is no news)
+                else self.juice.Add(i, Rules[i], self.bars[i].Track, root.Art, X + w + 4 * zf, by, zf);
             }
             float my = Y + h + 8 * zf, ic = 16 * zf;
             Kit.Card(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, 4, FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
@@ -67,7 +68,7 @@ namespace GD.Features.Hud.View
             return self;
         }
 
-        /// <summary>What news each stat gives and in which colour: HP both ways, the shield only when it is hit (it recharges all the time), cargo and lode both ways, XP only when it grows.</summary>
+        /// <summary>What news each stat gives and in which colour: cargo and lode both ways, XP only when it grows (HP and the shield are calm: their bar alone shows it).</summary>
         static readonly StatusJuice.Rule[] Rules =
         {
             new StatusJuice.Rule(true, true, Palette.Good, Palette.Bad),

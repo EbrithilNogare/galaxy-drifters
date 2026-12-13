@@ -88,6 +88,29 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
+        public void TheGalaxiesKeepTheirPlacesOnTheUniverseCanvasAtEverySizeAndTheCanvasDrags()
+        {
+            var hud = Game();
+            Vector2[] Places(int w, int h, bool big)
+            {
+                hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);
+                var screen = Open(hud);
+                screen.Pose(5f, "Universe");
+                var pan = screen.GetComponentInChildren<GD.UI.UiPan>();
+                Assert.IsNotNull(pan, "the Universe level lies on a canvas that drags");
+                return pan.Canvas.GetComponentsInChildren<RectTransform>(true).Where(t => t.name == "Hit").Select(t => t.anchoredPosition).ToArray();
+            }
+            var desk = Places(1920, 1080, false);
+            var wide = Places(3840, 2160, false);
+            Assert.AreEqual(4, desk.Length, "a press on each galaxy");
+            CollectionAssert.AreEqual(desk, wide, "nothing is laid out again for another screen");
+            var view = Open(hud).GetComponentInChildren<GD.UI.UiPan>();
+            var before = view.Offset;
+            view.Show(before + new Vector2(-40, -30), 1f);
+            Assert.AreEqual(before + new Vector2(-40, -30), view.Offset, "the canvas moves under the window");
+        }
+
+        [Test]
         public void OnAPhoneEveryKeyOfTheScreenIsAtLeastThePhoneTapHeightHigh()
         {
             var hud = Game();

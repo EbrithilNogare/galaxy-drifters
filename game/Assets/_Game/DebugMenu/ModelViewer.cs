@@ -21,7 +21,7 @@ namespace GD.DebugMenu
         float radius = 1f, zoom = 1f;
         ViewerUi ui;
         GameObject body;       // the model on show
-        Side side = Side.Outside;
+        int deck = -1;         // -1 the outside, else the deck shown alone (0 is floor 1)
 
         void Start()
         {
@@ -31,7 +31,7 @@ namespace GD.DebugMenu
             Starfield.Create(cam.transform);
             pivot = new GameObject("Pivot").transform;
 
-            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0), SetSide, ResetView);
+            ui = new ViewerUi(catalog, Pick, () => SceneManager.LoadScene(0), SetDeck, ResetView);
             ui.Gestures.Turn = Turn;
             ui.Gestures.Zoom = f => zoom = Mathf.Clamp(zoom * f, MinZoom, MaxZoom);
             if (catalog.entries.Length > 0) Pick(0);
@@ -72,14 +72,21 @@ namespace GD.DebugMenu
             ModelParts.Fill(body, parts);
             ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
             var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
-            var inside = ModelParts.HasInside(body);
-            if (!inside && side == Side.Inside) { side = Side.Outside; ui.SetSide(side); } // no inside here: the lit button must match what is drawn
-            ModelParts.Show(body, side, detail: true);
+            var decks = ModelParts.Decks(body);
+            if (deck >= decks) deck = decks - 1;             // fewer decks here: the lit button must match what is drawn
+            ui.SetDecks(decks, deck);
+            Draw();
             body.transform.localPosition = -bounds.center;
             radius = Mathf.Max(0.01f, bounds.extents.magnitude);
             zoom = 1f;
             ui.Select(index);
-            ui.SetInside(inside);
+        }
+
+        void Draw()
+        {
+            if (!body) return;
+            if (deck < 0) ModelParts.Show(body, Side.Outside, detail: true);
+            else ModelParts.ShowDeck(body, deck);
         }
 
         /// <summary>The Reset view button: the model turned back to how it was made and the zoom back to the one that frames it. The camera is always centred on the model; there is no lock.</summary>
@@ -93,13 +100,16 @@ namespace GD.DebugMenu
         public float Zoom => zoom;
         public Quaternion Spin => spin;
 
-        /// <summary>Outside / Inside: the model stays where it is and in the same frame; only what is drawn changes.</summary>
-        void SetSide(Side to)
+        /// <summary>Outside or one deck (Floor 1, Floor 2...): the model stays where it is and in the same frame; only what is drawn changes.</summary>
+        void SetDeck(int to)
         {
-            side = to;
-            ui.SetSide(side);
-            if (body) ModelParts.Show(body, side, detail: true);
+            deck = to;
+            ui.SetDecks(ModelParts.Decks(body), deck);
+            Draw();
         }
+
+        /// <summary>The deck shown, -1 for the outside (tests read it).</summary>
+        public int Deck => deck;
 
         void Turn(Vector2 pixels)
         {

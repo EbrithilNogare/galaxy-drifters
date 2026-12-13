@@ -68,7 +68,7 @@ namespace GD.App.View
             return camera.Camera;
         }
 
-        public const string ShipModels = "ShipModels";
+        public const string ShipModels = ModelSet.Ships;
         ModelSet shipModels;
         int player;
         float playerHeight;

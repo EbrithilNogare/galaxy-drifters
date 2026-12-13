@@ -30,7 +30,8 @@ namespace GD.UI
 
         static readonly Vector3[] Corners = new Vector3[4];
 
-        /// <summary>Makes the content as high as what is in it reaches down (at least the viewport): a list built without counting its height scrolls when it is longer.</summary>
+        /// <summary>Makes the content as high as what is in it reaches down (at least the viewport): a list built without counting its height scrolls when it is longer, and only then (with a little room under
+        /// its end). A line of text counts down to its letters, not to its rect, which reaches a whole capital below the baseline: a page whose last line sits on its bottom edge does not scroll.</summary>
         public void FitContent()
         {
             var low = 0f;
@@ -38,10 +39,16 @@ namespace GD.UI
             {
                 if (!child.gameObject.activeSelf) continue;
                 child.GetWorldCorners(Corners);
-                low = Mathf.Min(low, Content.InverseTransformPoint(Corners[0]).y);
+                float bottom = Content.InverseTransformPoint(Corners[0]).y, top = Content.InverseTransformPoint(Corners[1]).y;
+                if (child.TryGetComponent<UiText>(out _)) bottom = (top + bottom) / 2f - (top - bottom) * .15f;   // the baseline is the rect's middle; a descender reaches 0.3 capital under it
+                low = Mathf.Min(low, bottom);
             }
-            SetContentHeight(Mathf.Max((int)Viewport.rect.height, Mathf.CeilToInt(-low) + 4));
+            int need = Mathf.CeilToInt(-low - .01f), view = (int)Viewport.rect.height;
+            SetContentHeight(need > view ? need + 4 : view);
         }
+
+        /// <summary>True when the list is longer than its viewport (it scrolls).</summary>
+        public bool Scrolls => Content.sizeDelta.y > Viewport.rect.height + .5f;
 
         void LateUpdate()
         {

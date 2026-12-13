@@ -77,6 +77,31 @@ namespace GD.Features.CloudSave.View
             if (!big && Application.isPlaying) foreach (var f in fields) if (f.Text.Length == 0) { f.Focus(); break; }   // the keyboard is there on a desktop; a phone opens its own keyboard only on a tap
         }
 
+        const string RestoreKey = "Restore older copy";
+
+        /// <summary>The confirm page of Restore older copy: the older copy's date and level against the game's, what the swap does, Restore and Back.</summary>
+        void RestoreForm()
+        {
+            int line = 11 * z, total = 14 + 8 * z + 3 * line + 8 * z + fh;
+            int y = Math.Max(0, (h - total) / 3), x = w / 2;
+            Kit.Text(root, RestoreKey, x, y, Palette.Text, 2, .5f);
+            y += 14 + 8 * z;
+            if (!account.OlderCopy(out var when, out var level))
+            {
+                Kit.Text(root, "There is no older copy on this device.", x, y, Palette.Dim, z, .5f);
+                y += 3 * line + 8 * z;
+                Button(x - ButtonWidth("Back") / 2, y, ButtonWidth("Back"), "Back", () => account.Show(AccountPage.Home), false);
+                return;
+            }
+            Kit.Text(root, "Older copy: " + when + ", level " + level, x, y, Palette.White, z, .5f);
+            y += line;
+            foreach (var l in AccountRules.Wrap("Restore swaps them: the game you play now becomes the older copy.", Chars(w - 16), 2)) { Kit.Text(root, l, x, y, Palette.Dim, z, .5f); y += line; }
+            y += 8 * z;
+            int bw = ButtonWidth("Restore"), back = ButtonWidth("Back"), gap = 8 * z;
+            Button(x - (bw + gap + back) / 2, y, bw, "Restore", account.Restore);
+            Button(x - (bw + gap + back) / 2 + bw + gap, y, back, "Back", () => account.Show(AccountPage.Home), false);
+        }
+
         int Chars(int width) => Math.Max(8, (width + z) / (UiFont.Advance * z));
     }
 }

@@ -17,6 +17,11 @@ namespace GD.Features.Map.Sim
         public float ArmStep { get; }
         public float Twist { get; }
         public int BarDepth { get; }
+        /// <summary>The Universe level's canvas in GUI units (the galaxies stay at their places of data/galaxies.json on it at every screen size; the player drags it) and the box one galaxy's picture fills on it.</summary>
+        public float UniverseW { get; }
+        public float UniverseH { get; }
+        public float GalaxyW { get; }
+        public float GalaxyH { get; }
         public string JumpNote { get; }
         public string UnchartedNote { get; }
 
@@ -24,6 +29,10 @@ namespace GD.Features.Map.Sim
         {
             Id = f.String("id"); ZoomSeconds = f.Float("zoomSeconds"); Dust = f.Int("dust"); AroundCells = f.Float("aroundCells");
             ArmStart = f.Float("armStart"); ArmStep = f.Float("armStep"); Twist = f.Float("twist"); BarDepth = f.Int("barDepth");
+            var u = f.Floats("universe"); var g = f.Floats("galaxyBox");
+            if (u.Length != 2 || !(u[0] >= 400f && u[0] <= 4000f && u[1] >= 300f && u[1] <= 4000f)) throw f.Bad("universe", $"must be [width, height], 400 to 4000 by 300 to 4000 units");
+            if (g.Length != 2 || !(g[0] >= 100f && g[0] <= u[0] && g[1] >= 80f && g[1] <= u[1])) throw f.Bad("galaxyBox", $"must be [width, height], at least 100 by 80 units and inside the universe");
+            UniverseW = u[0]; UniverseH = u[1]; GalaxyW = g[0]; GalaxyH = g[1];
             JumpNote = f.String("jumpNote"); UnchartedNote = f.String("unchartedNote");
             if (!(ZoomSeconds >= 0f && ZoomSeconds <= 3f)) throw f.Bad("zoomSeconds", $"is {ZoomSeconds}, must be 0 to 3");
             if (!(ArmStart >= 0.5f && ArmStart <= 3f)) throw f.Bad("armStart", $"is {ArmStart}, must be 0.5 to 3");

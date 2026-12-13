@@ -1,3 +1,4 @@
+using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.CloudSave.Sim;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 namespace GD.Features.CloudSave.View
 {
     /// <summary>The pages of the Account screen.</summary>
-    public enum AccountPage { Home, SignIn, NewAccount, ChangePassword, Delete }
+    public enum AccountPage { Home, SignIn, NewAccount, ChangePassword, Delete, Restore }
 
     /// <summary>The account (docs/architecture.md → Server → Accounts; docs/security.md → Accounts, Sessions): make one, sign in and out (here or everywhere), change the password, delete it. Optional: the game
     /// never suggests it, it lives only under the Account icon (docs/decisions.md 2026-12-07). The field checks and the wire are the Sim's (<see cref="AccountRules"/>, <see cref="AccountWire"/>); the token is kept by
@@ -22,6 +23,7 @@ namespace GD.Features.CloudSave.View
         static string notice;   // said once on the home page (a signed-out token, a deleted account); survives the reload
 
         CloudTuning tuning;
+        SaveRules rules;
 
         public AccountPage Page { get; private set; }
         /// <summary>The message under the fields: a local check's or the server's.</summary>
@@ -43,6 +45,7 @@ namespace GD.Features.CloudSave.View
         {
             instance ??= new Account();
             instance.tuning = tuning;
+            instance.rules = GameSave.Rules(view.Data);
             var account = instance;
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view.Hud.TapMin, big));
             view.Hud.Section(Screen, Screen);   // a section of the Settings screen (the gear), not a button of its own
@@ -146,6 +149,32 @@ namespace GD.Features.CloudSave.View
                 Show(AccountPage.Home);
                 Restart();
             });
+        }
+
+        /// <summary>The older copy on this device (the copy that lost to a newer one, <see cref="DeviceSave.Backup"/>): when it was saved and its level; false when there is none or it is not a save
+        /// this game reads (then there is nothing to restore).</summary>
+        public bool OlderCopy(out string when, out int level)
+        {
+            when = null; level = 0;
+            var text = DeviceSave.BackupText;
+            if (text == null) return false;
+            try
+            {
+                var save = Save.Read(text, rules);
+                when = CloudMemory.Shown(save.Lab.Saved * 1000L) ?? "an unknown day";
+                level = save.Level;
+                return true;
+            }
+            catch (System.FormatException) { return false; }
+        }
+
+        /// <summary>The player confirmed Restore older copy: the older copy and the game swap places (the game becomes the older copy) and the game starts again from it; signed in, it is the newest now and goes up.</summary>
+        public void Restore()
+        {
+            if (Busy || !OlderCopy(out _, out _)) return;
+            Debug.Log("older copy restored");
+            Show(AccountPage.Home);
+            DeviceSave.RestoreBackup(NowMs());
         }
 
         // ---- Answers

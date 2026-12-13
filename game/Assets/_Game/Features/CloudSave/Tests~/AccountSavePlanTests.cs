@@ -84,6 +84,15 @@ namespace GD.Features.CloudSave.Tests
 
         [Test] public void AfterAConflictANewerServerCopyIsTaken() => Conflict(AccountSavePlan.AfterConflictGet(200, T + 10, BigRevision, true, T, 0, false), ConflictStep.TakeServer, BigRevision);
         [Test] public void AfterAConflictANewerDevicePutsAgainWithTheServersRevision() => Conflict(AccountSavePlan.AfterConflictGet(200, T, BigRevision, true, T + 10, 0, false), ConflictStep.PutAgain, BigRevision);
+        [Test]
+        public void AfterAConflictTheServerCopyThatLosesIsKeptAsTheBackup()
+        {
+            Assert.IsTrue(AccountSavePlan.AfterConflictGet(200, T, BigRevision, true, T + 10, 0, false).KeepServerCopy, "the other device's copy goes under the backup key before the device's goes over it");
+            Assert.IsFalse(AccountSavePlan.AfterConflictGet(200, T + 10, BigRevision, true, T, 0, false).KeepServerCopy, "the server's wins: the device's save is the one kept (TakeServer)");
+            Assert.IsFalse(AccountSavePlan.AfterConflictGet(404, null, null, false, T, 0, false).KeepServerCopy, "no copy, nothing to keep");
+            Assert.IsFalse(AccountSavePlan.AfterConflictGet(200, T, BigRevision, false, T + 10, 0, false).KeepServerCopy, "an unreadable copy is never taken anywhere");
+        }
+
         [Test] public void AfterAConflictATieKeepsTheDevices() => Conflict(AccountSavePlan.AfterConflictGet(200, T, BigRevision, true, T, 0, false), ConflictStep.PutAgain, BigRevision);
         [Test] public void AfterAConflictTheSkewIsAddedToTheDevice()
         {

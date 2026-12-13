@@ -24,6 +24,11 @@ namespace GD.Features.CloudSave.Sim
     /// If the server copy was already taken this start (the reload came back to TakeServer) it is not taken again and nothing is uploaded: something is wrong, the loop stops.</summary>
     public static class StartPlan
     {
+        /// <summary>True when the device's save is about to go over a server copy that changed since this device last synced (another device wrote it): the game keeps that copy as its backup,
+        /// so the rule "the newest wins" loses nothing (the device's own save is kept the same way when the server's wins). A copy this device uploaded itself is no loss.</summary>
+        public static bool ServerCopyLost(SyncAction action, bool serverReadable, long? serverUpdatedMs, long lastSyncServerUpdated) =>
+            action == SyncAction.Upload && serverReadable && serverUpdatedMs.HasValue && serverUpdatedMs.Value != lastSyncServerUpdated;
+
         /// <param name="status">The HTTP status of the GET; 0 or less when no answer came.</param>
         /// <param name="serverUpdatedMs">X-Updated of a 200; null when it was missing or not a number.</param>
         /// <param name="serverReadable">The bytes of a 200 are UTF-8, within the limit and a save <c>Save.Read</c> accepts (<see cref="SaveWire.TryDecode"/>).</param>

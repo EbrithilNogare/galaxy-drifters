@@ -7,8 +7,9 @@ using UnityEngine;
 
 namespace GD.Features.Hud.Editor
 {
-    /// <summary>The HUD's feedback when a number changes, as two pictures (out/unity/juice-1.png, juice-2.png, with a corner each): the moment after HP and the shield drop, cargo and XP grow and lode come in
-    /// (the bars flash), and 0.4 s later (the +N and -N floaters have risen and the lode have counted most of the way). The numbers are fed through the HUD's own readers and the animation's clock is set, so the
+    /// <summary>The HUD's feedback when a number changes, as three pictures (out/unity/juice-1.png, juice-2.png, juice-3.png): the moment after HP and the shield drop, cargo and XP grow and lode come in
+    /// (cargo and XP flash; HP and the shield keep what was lost pale on the track), 0.7 s later (the floaters of cargo, XP and lode have risen, the pale lag drains after the fill), and HP growing back
+    /// (a repair: the soft light on its fill, no number). The numbers are fed through the HUD's own readers and the animation's clock is set, so the
     /// pictures show the same moments every time.</summary>
     public static class JuiceShot
     {
@@ -29,7 +30,9 @@ namespace GD.Features.Hud.Editor
             {
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-1", h => Story(h, 10.06f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; lode = 100500; }, 10f));
                 hp = 100; shield = 60; cargo = 40; xp = 10; lode = 500;
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-2", h => Story(h, 10.46f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; lode = 100500; }, 10f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-2", h => Story(h, 10.7f, f => { hp = 62; shield = 20; cargo = 145; xp = 38; lode = 100500; }, 10f));
+                hp = 62;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-3", h => Story(h, 10.3f, f => { hp = 80; }, 10f));
                 hud.PoseTime = null;
             });
         }
@@ -43,7 +46,7 @@ namespace GD.Features.Hud.Editor
             change(0);
             hud.PoseTime = start + 0.06f;
             hud.Draw();
-            if (at > start + 0.3f) { hud.PoseTime = start + 0.25f; hud.Draw(); }   // the floaters come out once the changes settle
+            for (var t = start + 0.11f; t < at; t += 0.05f) { hud.PoseTime = t; hud.Draw(); }   // frame by frame: the floaters come out once the changes settle, the lag drains
             hud.PoseTime = at;
         }
     }

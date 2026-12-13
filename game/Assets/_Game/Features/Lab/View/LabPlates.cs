@@ -63,7 +63,6 @@ namespace GD.Features.Lab.View
             public Transform Node;
             public int Part, W, H, Natural, Pad, Top, Pitch;
             public bool Tank;
-            public string Group;
             public GameObject Stem;
             public bool Below;   // the crafter's plate hangs under its anchor: above it, it would hide the tank behind
             public float AnchorX, AnchorY;
@@ -149,7 +148,6 @@ namespace GD.Features.Lab.View
             int s = plateSize, pitch = 7 * s + 3, content = 3 * 7 * s + 15, pad = tank ? 3 : 6;
             int pw = tank ? TankPlateWidth(room, s, pad) : MachinePlateWidth(room, s, pad), ph = Mathf.Max(content + 8, big ? btn : 0), top = (ph - content) / 2;
             var p = new Plate { Id = id, Node = node, Part = part, W = pw, H = ph, Natural = pw, Pad = pad, Top = top, Pitch = pitch, Tank = tank };
-            p.Group = Group(id);
             p.Frame = Kit.Card(plateRoot, 0, 0, pw, ph, 3, FrameStyle.Glass);
             p.Frame.raycastTarget = true;
             p.Rect = p.Frame.rectTransform;
@@ -183,18 +181,14 @@ namespace GD.Features.Lab.View
                 var at = picture.Where(p.Node.position);
                 p.AnchorX = at.x * picW; p.AnchorY = at.y * h;
             }
-            var group = closeup ? Group(chosen) : null;
             foreach (var p in plates)
             {
-                var shownNow = group == null || p.Group == group;   // close to a machine, only its own plates stay
-                if (p.Frame.gameObject.activeSelf != shownNow) p.Frame.gameObject.SetActive(shownNow);
-                if (!shownNow) continue;
                 if (p.Tank) Resize(p, Mathf.Clamp(Mathf.RoundToInt(Gap(p)) - 2, 24, p.Natural));
                 var x = Mathf.Clamp(Mathf.RoundToInt(p.AnchorX - p.W / 2f), 0, Mathf.Max(0, picW - p.W));
                 var y = Mathf.Clamp(Mathf.RoundToInt(p.Below ? p.AnchorY + Stem : p.AnchorY - p.H - Stem), 0, Mathf.Max(0, h - p.H));   // the plate hangs on a pin: its stem's end is on the anchor
                 p.Rect.anchoredPosition = new Vector2(x, -y);
                 p.Stem.SetActive(y > 0 && y + p.H + Stem <= h + 2 && (!p.Below || y - Stem >= 0));
-                var on = closeup && (chosen == p.Id || (chosen == "desk" && p.Id == "specimen"));
+                var on = chosen == p.Id || (chosen == "desk" && p.Id == "specimen");
                 if (on != p.On) { p.On = on; p.Frame.sprite = Frames.Panel(3, on ? Orange : FrameStyle.Glass); }
                 p.Bar.Set(Fill(p, room), p.W - 8);
             }

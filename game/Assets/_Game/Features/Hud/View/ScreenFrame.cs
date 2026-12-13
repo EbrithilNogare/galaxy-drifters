@@ -63,7 +63,7 @@ namespace GD.Features.Hud.View
             Kit.Brackets(Root.Art, inset - 3, 9, pw + 6, ph + 6, 14 * z, Palette.Holo, z);
             int bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10;
             string title = Open, icon = null;
-            foreach (var e in MenuPanel.Entries) if (e.Id == Open) { title = e.Title; icon = e.Id; }
+            if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }
             var tx = 16;
             if (icon != null) { Kit.Icon(card.transform, icon, 16 + 10 * z, top + bh / 2f, .85f * z); tx += 24 * z; }
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);
