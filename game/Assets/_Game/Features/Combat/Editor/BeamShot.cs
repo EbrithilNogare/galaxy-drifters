@@ -41,7 +41,7 @@ namespace GD.Features.Combat.Editor
             fighters.Get(crew).ShieldDown = 1000;
             Tick(root, sim, crew, 9);
             Snapshot.Render(cam, 1280, 720, "beam-hull-1");
-            Tick(root, sim, crew, 4);
+            Tick(root, sim, crew, 8);   // past the beam's rest and its swell: it burns at full length
             Snapshot.Render(cam, 1280, 720, "beam-hull-2");
             sim.Send(new Command(Combat.Sim.Combat.Fire, crew));   // stop firing
             Tick(root, sim, crew, 2);

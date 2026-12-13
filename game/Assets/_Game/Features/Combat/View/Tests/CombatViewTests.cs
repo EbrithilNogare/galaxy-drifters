@@ -107,6 +107,20 @@ namespace GD.Features.Combat.View.Tests
             root.Driver.Step(1);
             view.Draw();
             Assert.AreEqual(0, view.Hit(new Vec2(-30f, 20f)), "own race: the click is not a fight");
+            Assert.AreEqual(5, view.Pick(new Vec2(-30f, 20f)), "but every other ship can be clicked: it is marked");
+            Assert.AreEqual(0, view.Pick(sim.World.Bodies.Get(1).Pos), "your own ship is never picked: a tap on or under it flies there");
+            Assert.IsTrue(view.Claim(Vector2.zero, new Vec2(-30f, 20f), 1), "the click is the marker's, not a move");
+            view.Draw();
+            Assert.IsTrue(view.Ring.Shown, "the marker shows");
+            var fighters = sim.World.Find<Fighter>();
+            Assert.AreEqual(view.Mark(sim, 5, fighters), view.Mark(sim, 3, fighters), "Earth traffic and a calm crew are both neutral (grey)");
+            Assert.AreNotEqual(view.Mark(sim, 1, fighters), view.Mark(sim, 5, fighters), "your own ship is an ally (green)");
+            fighters.Get(3).Angry = true;
+            var hostile = view.Mark(sim, 3, fighters);
+            fighters.Get(3).Target = 1;
+            Assert.AreNotEqual(hostile, view.Mark(sim, 3, fighters), "an angry ship is hostile (orange); one fighting you is red");
+            Assert.IsFalse(view.Claim(Vector2.zero, new Vec2(-200f, 200f), 1), "empty space: a move");
+            Assert.AreEqual(0, view.Picked);
         }
 
         [Test]
@@ -118,6 +132,20 @@ namespace GD.Features.Combat.View.Tests
             view.Draw();
             Assert.AreEqual(3, view.Hit(new Vec2(10.5f, 0.5f)));
             Assert.AreEqual(0, view.Hit(new Vec2(-40, 30)));
+        }
+
+        [Test]
+        public void ABeamOnTheHullLandsOnTheModelNotOnACircleRoundIt()
+        {
+            var root = Game(out _);
+            var model = root.Bodies.Of(3);
+            var hull = HullHit.Of(model.gameObject);
+            Assert.Greater(hull.Boxes, 0, "the crew ship's meshes");
+            var box = ModelParts.BoundsOf(model.gameObject);
+            var from = model.position + Vector3.right * 40f;
+            Assert.IsTrue(hull.Cast(from, model.position, out var hit));
+            Assert.That(hit.x, Is.LessThanOrEqualTo(box.max.x + 0.01f).And.GreaterThan(model.position.x), "on the side that faces the gun, inside the model's box");
+            Assert.IsFalse(hull.Cast(from, from + Vector3.forward * 5f, out _), "a line beside the ship misses it");
         }
     }
 }

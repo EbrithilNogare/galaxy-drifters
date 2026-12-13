@@ -12,7 +12,7 @@ namespace GD.Features.Combat.View
     /// or the hull sparks and burns, by <see cref="Fighter.HitShield"/> of the target), the ring of dots and the name, shield and HP over the focused ship, and the wrecks. A click on a ship that can be fought
     /// focuses it (Earth's own ships are not fighters: the click goes through to a move), a double click starts or stops the guns. Reads the Sim afresh every frame; runs after the other Views have drawn the ships.</summary>
     [DefaultExecutionOrder(130)]
-    public sealed class CombatView : MonoBehaviour, IPointerClaim
+    public sealed partial class CombatView : MonoBehaviour, IPointerClaim
     {
         public const string Models = "CombatModels";
         /// <summary>A click this far (cells) outside a ship still focuses it.</summary>
@@ -27,6 +27,8 @@ namespace GD.Features.Combat.View
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
             public float Since = -1f;
             public float Radius;
+            /// <summary>The boxes of the model's meshes, where a beam meets the hull.</summary>
+            public HullHit Hull;
         }
 
         ViewContext view;
@@ -35,17 +37,24 @@ namespace GD.Features.Combat.View
         FocusRing ring;
         Effects effects;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
+        System.Func<int, bool> shieldUp;
         PickupTuning pickup;
         readonly Dictionary<int, Ship> ships = new Dictionary<int, Ship>();
         readonly Dictionary<int, WreckView> wrecks = new Dictionary<int, WreckView>();
         readonly Dictionary<string, Foe> foes = new Dictionary<string, Foe>();
         Color yours, theirs;
+        /// <summary>The marker colours by who a ship is (data/beam.json).</summary>
+        Color ally, neutral, hostile, attack;
+        /// <summary>A ship clicked that cannot be fought (Earth traffic, your own ship): it gets the marker too, the Sim is not told. 0: none.</summary>
+        int picked;
+        readonly Dictionary<int, (Transform model, float radius)> sizes = new Dictionary<int, (Transform, float)>();
 
         public int Guns { get; private set; }
         public int Wrecks => wrecks.Count;
         public Effects Fx => effects;
         public FocusRing Ring => ring;
         public FightHud Hud => hud;
+        public int Picked => picked;
 
         public static CombatView Start(ViewContext view)
         {
@@ -60,6 +69,8 @@ namespace GD.Features.Combat.View
             self.effects = new Effects(self.transform, look);
             ColorUtility.TryParseHtmlString(look.Yours, out self.yours);
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
+            ColorUtility.TryParseHtmlString(look.MarkAlly, out self.ally); ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
+            ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
             self.PutOnHud(view.Hud);
@@ -110,7 +121,7 @@ namespace GD.Features.Combat.View
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
-            effects.Update(now, bodyOf ??= id => view.Bodies.Of(id));
+            effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters, now);
         }
 
@@ -122,12 +133,13 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = Mathf.Max(2f, Mathf.Max(ModelParts.BoundsOf(model.gameObject).extents.x, ModelParts.BoundsOf(model.gameObject).extents.z) * 1.1f) };
+                ship = new Ship { Model = model, Radius = RadiusOf(model) };
                 ModelParts.Mount(model.gameObject, set.parts, "laser_", "part:gun");
                 var guns = new List<Transform>();
                 foreach (var t in model.GetComponentsInChildren<Transform>(true))
                     if (ModelParts.IsAnchor(t.name, "laser_") && t.childCount > 0) guns.Add(t.GetChild(0));
                 ship.Guns = guns.ToArray();
+                ship.Hull = HullHit.Of(model.gameObject);
                 ships[id] = ship;
                 Guns += ship.Guns.Length;
             }
@@ -155,22 +167,32 @@ namespace GD.Features.Combat.View
             gun.rotation = Quaternion.RotateTowards(gun.rotation, want, step);
         }
 
-        /// <summary>One beam from every gun of the shooter to the point on the target's edge that faces it, and what the beam does there.</summary>
+        static float RadiusOf(Transform model)
+        {
+            var e = ModelParts.BoundsOf(model.gameObject).extents;
+            return Mathf.Max(2f, Mathf.Max(e.x, e.z) * 1.1f);
+        }
+
+        /// <summary>One beam from every gun of the shooter to where it lands, and what the beam does there: on the shield, the point of the shield's ball that faces the shooter;
+        /// on the hull, the first point of the target's own meshes along the line from the gun to the target's middle (<see cref="HullHit"/>).</summary>
         void Burn(int shooter, Ship ship, Transform target, int targetId, bool onShield, float now)
         {
             var origin = ship.Guns.Length > 0 ? ship.Guns[0].position : view.Bodies.Of(shooter).position;
             var away = Vector3.ProjectOnPlane(origin - target.position, Vector3.up).normalized;
             if (away.sqrMagnitude < 0.5f) away = Vector3.right;
             var across = new Vector3(-away.z, 0f, away.x);
-            var radius = ships.TryGetValue(targetId, out var t) ? t.Radius : 2f;
+            ships.TryGetValue(targetId, out var t);
+            var radius = t != null ? t.Radius : 2f;
             var hit = target.position + away * radius + Vector3.up * 0.5f;
+            if (!onShield && t != null && t.Hull != null && t.Hull.Cast(origin, target.position, out var onHull)) hit = onHull;
+            var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
             var color = shooter == view.Player ? yours : theirs;
             var age = (now - ship.Since) / Simulation.TickRate;
             int n = Mathf.Max(1, ship.Guns.Length);
             for (int i = 0; i < n; i++)
             {
                 var from = ship.Guns.Length > 0 ? ship.Guns[i].position : origin;
-                var to = hit + across * ((i - (n - 1) * 0.5f) * 0.3f);
+                var to = hit + across * ((i - (n - 1) * 0.5f) * spread);
                 var dir = (to - from).normalized;
                 effects.Beam(from + dir * 1.0f + Vector3.up * 0.4f, to, color, now, age, shooter * 7 + i);
             }
@@ -181,13 +203,16 @@ namespace GD.Features.Combat.View
 
         void Focus(Simulation sim, Store<Fighter> fighters, float now)
         {
+            var other = picked != 0 && sim.World.Alive(picked) ? view.Bodies.Of(picked) : null;
+            if (other) { hud.HideLabel(); ring.Show(other.position, Size(picked, other) + 1.2f, Mark(sim, picked, fighters), now); return; }   // the last click marked a ship that cannot be fought
+            picked = 0;
             if (!fighters.Has(view.Player)) { ring.Hide(); hud.HideLabel(); return; }
             ref var me = ref fighters.Get(view.Player);
             var target = me.Target;
             var model = target != 0 && sim.World.Alive(target) && fighters.Has(target) ? view.Bodies.Of(target) : null;
             if (!model || !ships.TryGetValue(target, out var ship)) { ring.Hide(); hud.HideLabel(); return; }
             ref var f = ref fighters.Get(target);
-            ring.Show(model.position, ship.Radius + 1.2f, me.Firing ? FocusRing.Firing : f.Angry ? FocusRing.Angry : FocusRing.Neutral, now);
+            ring.Show(model.position, ship.Radius + 1.2f, Mark(sim, target, fighters), now);
             var cls = sim.World.Npcs.Has(target) ? sim.World.Npcs.Get(target).Class : null;
             var foe = cls != null && foes.TryGetValue(cls, out var known) ? known : null;
             hud.ShowLabel(foe != null ? foe.Name : "SHIP", foe != null ? Palette.Hex(foe.Color) : Palette.White, f, model.position + new Vector3(0f, 0f, ship.Radius + 2.5f), view.Camera.Camera);
@@ -213,7 +238,12 @@ namespace GD.Features.Combat.View
         {
             var sim = view.Driver.Sim;
             var id = sim == null ? 0 : Hit(plane);
-            if (id == 0) return false;
+            if (id == 0)
+            {
+                picked = sim == null ? 0 : Pick(plane);   // a ship that cannot be fought is marked, and the click is not a move
+                return picked != 0;
+            }
+            picked = 0;
             sim.Send(new Command(taps >= 2 ? Sim.Combat.Fire : Sim.Combat.Focus, id));
             return true;
         }

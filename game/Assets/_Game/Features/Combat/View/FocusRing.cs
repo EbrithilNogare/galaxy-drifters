@@ -4,14 +4,13 @@ using UnityEngine.Rendering;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>The ring of dots round the focused ship (docs/design/07-ui-controls.md → Fighting): grey while it is neutral, orange when it is angry, red while you fire at it.
+    /// <summary>The ring of dots round the focused or clicked ship (docs/design/07-ui-controls.md → Fighting), in the colour of who it is (CombatView.Mark, data/beam.json).
     /// One mesh of small squares lying on the plane, rebuilt when the ring's size changes; light added to what is behind (shader Beam).</summary>
     public sealed class FocusRing
     {
         const int Dots = 28;
         /// <summary>A dot's side (cells) and how high above the plane the ring lies.</summary>
         const float Dot = 0.45f, Lift = 0.15f;
-        public static readonly Color Neutral = new Color(0.50f, 0.56f, 0.68f), Angry = new Color(1f, 0.55f, 0.12f), Firing = new Color(1f, 0.16f, 0.14f);
 
         readonly GameObject go;
         readonly MeshFilter filter;

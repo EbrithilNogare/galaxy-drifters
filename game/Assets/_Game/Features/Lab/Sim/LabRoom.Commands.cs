@@ -7,11 +7,16 @@ namespace GD.Features.Lab.Sim
     /// <summary>The player's orders to the lab (LabFeature names them): each is checked as a whole, then done as a whole; a refusal changes nothing, says why in <see cref="Message"/> in the game's plain voice and counts in <see cref="Refused"/>.</summary>
     public sealed partial class LabRoom
     {
-        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the lode an upgrade is paid from.</summary>
-        public void Run(string type, int rank, ref Wallet wallet)
+        /// <summary>The refusal while the ship is in a fight.</summary>
+        public const string InFight = "Not during a fight.";
+
+        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the lode an upgrade is paid from.
+        /// The lab works anywhere except in a fight (decisions 2026-12-13): while <paramref name="fighting"/>, the player's orders (upgrade, craft, unqueue, study) are refused; what already runs goes on.</summary>
+        public void Run(string type, int rank, ref Wallet wallet, bool fighting = false)
         {
             string no;
-            if (Is(type, LabFeature.Upgrade, out var arg)) no = Upgrade(arg, rank, ref wallet);
+            if (fighting && (Is(type, LabFeature.Upgrade, out _) || Is(type, LabFeature.Craft, out _) || Is(type, LabFeature.Unqueue, out _) || Is(type, LabFeature.Study, out _))) no = InFight;
+            else if (Is(type, LabFeature.Upgrade, out var arg)) no = Upgrade(arg, rank, ref wallet);
             else if (Is(type, LabFeature.Craft, out arg)) no = Craft(arg, rank);
             else if (Is(type, LabFeature.Unqueue, out arg)) no = Unqueue(arg);
             else if (Is(type, LabFeature.Study, out arg)) no = Study(arg, rank);

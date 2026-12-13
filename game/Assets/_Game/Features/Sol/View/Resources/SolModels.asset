@@ -20,11 +20,9 @@ MonoBehaviour:
     model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}
   - id: planet_terran
     model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
-  - id: midt
-    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
-  - id: micro
-    model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
-  - id: mili
-    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
-  - id: maxf
-    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - id: crew_miner
+    model: {fileID: 5959514051980774796, guid: 1c5e99846d3ab4121986f2e901a60993, type: 3}
+  - id: crew_hauler
+    model: {fileID: 5684966164610451845, guid: 39d791f595ac14c3dbb323b2f07c925c, type: 3}
+  - id: crew_patrol
+    model: {fileID: -3515793366294510418, guid: 28dada484d76f4f08ba4d806ba175561, type: 3}

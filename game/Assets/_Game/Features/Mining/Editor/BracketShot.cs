@@ -54,7 +54,7 @@ namespace GD.Features.Mining.Editor
         }
 
         /// <summary>Draws the corners through the picture's GUI camera at this clock; the world camera takes the picture's size for a moment so the screen positions are the picture's.</summary>
-        static void Marks(MiningView mining, Camera world, HudView hud, float clock)
+        internal static void Marks(MiningView mining, Camera world, HudView hud, float clock)
         {
             mining.Marks.DrawThrough(hud.Root.Canvas.worldCamera, 1920, 1080, false);
             var rt = new RenderTexture(1920, 1080, 24);

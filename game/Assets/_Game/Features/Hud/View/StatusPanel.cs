@@ -88,7 +88,13 @@ namespace GD.Features.Hud.View
             {
                 var stat = slots.ReadStat(ids[i], sim, player);
                 bars[i].gameObject.SetActive(stat.HasValue || i == 3);
-                if (stat.HasValue) { bars[i].Set(stat.Value.value, stat.Value.max); juice.Set(i, stat.Value.value, stat.Value.max, now); }
+                if (stat.HasValue)
+                {
+                    var full = i == 2 && stat.Value.max > 0 && stat.Value.value >= stat.Value.max;   // a full hold says so: the next rock would be refused
+                    bars[i].Set(stat.Value.value, stat.Value.max, full ? "FULL" : null);
+                    if (i == 2) bars[i].ValueColor = full ? Palette.Bad : Palette.Text;
+                    juice.Set(i, stat.Value.value, stat.Value.max, now);
+                }
                 else if (i == 3) bars[i].Set(0, 1, "0");   // XP: the levels feature is not in the game yet
                 if (i == 3) xp = stat;
             }

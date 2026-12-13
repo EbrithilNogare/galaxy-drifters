@@ -180,6 +180,7 @@ namespace GD.Features.Combat.Sim
             if (f.Angry) Forget(world, id, ref f, here);
             if (!f.Firing) return;
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
+            if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)
             var to = world.Bodies.Get(f.Target).Pos - here;
             if (to.Length > range) return;   // out of reach: no beam; the cycle goes on and the beam is back with it
             if (phase < onTicks)

@@ -1,4 +1,5 @@
 [
   { "id": "default", "perRock": 70, "cellsAtX1": 2,
-    "bracket": "#ff8a1e", "bracketQueued": 0.42, "bracketSnapFrom": 1.8, "bracketSnapSeconds": 0.18, "bracketArm": 0.32, "bracketPad": 3, "bracketThick": 1, "near": 150 }
+    "bracket": "#ff8a1e", "bracketQueued": 0.42, "bracketSnapFrom": 1.8, "bracketSnapSeconds": 0.18, "bracketArm": 0.32, "bracketPad": 3, "bracketThick": 1, "near": 150,
+    "full": "#ff5a4a", "fullSeconds": 1.2 }
 ]

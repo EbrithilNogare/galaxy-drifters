@@ -109,6 +109,23 @@ namespace GD.Features.Combat.Tests
         }
 
         [Test]
+        public void WhileYourGunsFireYourShipIsInAFight()
+        {
+            var sim = Game(out var player);
+            var fighters = sim.World.Find<Fighter>();
+            var far = new Vec2(40, 0);   // out of the guns' reach: no beam lands, so nobody fights back
+            Run(sim, 2, Crew, far);
+            Assert.That(sim.World.Ships.Get(player).CombatUntil, Is.LessThanOrEqualTo(sim.Tick), "calm: not in a fight");
+            Aim(sim, Crew);
+            Run(sim, 3, Crew, far);
+            Assert.That((fighters.Get(player).Hits, fighters.Get(Crew).Angry), Is.EqualTo((0, false)), "nobody was hit");
+            Assert.That(sim.World.Ships.Get(player).CombatUntil, Is.GreaterThanOrEqualTo(sim.Tick), "your own guns firing put you in a fight (Core's mark the lab and the fitting read)");
+            sim.Send(new Command(Combat.Sim.Combat.Fire, Crew));   // the guns stop
+            Run(sim, 2, Crew, far);
+            Assert.That(sim.World.Ships.Get(player).CombatUntil, Is.LessThanOrEqualTo(sim.Tick), "and the fight is over when they stop");
+        }
+
+        [Test]
         public void TheCrewStaysPassiveUntilHitThenFightsBackWithABeamOfItsOwn()
         {
             var sim = Game(out var player);

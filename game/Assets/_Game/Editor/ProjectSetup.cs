@@ -20,7 +20,9 @@ namespace GD.EditorTools
         public static void Run()
         {
             Rendering();
+            LookSetup.Run(RenderAsset); // no shadow maps; the volume profile the game camera grades with (Core/View/Resources/WorldLook.asset)
             Models();
+            LookSetup.Materials(); // the models' materials finished from data/light.json (Art/Finishes, Core/View/Resources/WorldFinishes.asset): after the import, which they point into
             Player();
             Background();
             Boot();

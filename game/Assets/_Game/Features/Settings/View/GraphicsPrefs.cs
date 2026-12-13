@@ -84,7 +84,7 @@ namespace GD.Features.Settings.View
             var data = game.Camera.GetUniversalAdditionalCameraData();
             var fxaa = AntiAliasing == Aa.Fxaa;
             data.antialiasing = fxaa ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
-            data.renderPostProcessing = fxaa;   // FXAA is a post-processing pass: without it the camera draws no anti-aliasing
+            data.renderPostProcessing = fxaa || WorldLook.Grades;   // FXAA is a post-processing pass, and so is the world's colour grade (Core.View's WorldLook)
         }
 
         static UniversalRenderPipelineAsset Pipeline() => (QualitySettings.renderPipeline ?? UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;

@@ -45,7 +45,7 @@ namespace GD.EditorTools
             var ids = new List<string>();
             ids.AddRange(sol.Stations.Select(s => s.Model));
             ids.AddRange(sol.Backdrop.Select(b => b.Model));
-            ids.AddRange(sol.Pilots);
+            ids.AddRange(sol.Pilots.Select(p => Crew.ModelOf(data, p)));   // each pilot as its crew model (data/crews.json), else its class
             return ids.Distinct().ToList();
         }
 

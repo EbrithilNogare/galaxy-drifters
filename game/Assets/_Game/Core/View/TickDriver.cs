@@ -35,9 +35,12 @@ namespace GD.Core.View
             Alpha = 1f;
         }
 
+        /// <summary>After each tick this driver runs, with the Sim that ran it: a View that shows a Sim event (a pickup refused) catches it here, as events last one tick and a frame may run several.</summary>
+        public event System.Action<Simulation> Ticked;
+
         public void Step(int ticks)
         {
-            Sim.Step(ticks);
+            for (int i = 0; i < ticks; i++) { Sim.Step(); Ticked?.Invoke(Sim); }
             Alpha = 1f;
         }
 
@@ -53,6 +56,7 @@ namespace GD.Core.View
             while (carry >= Simulation.Dt && ticks < MaxTicksPerFrame)
             {
                 Sim.Step();
+                Ticked?.Invoke(Sim);
                 carry -= Simulation.Dt;
                 ticks++;
             }

@@ -142,13 +142,13 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
-        public void ANewGameWithTheWholeGameGivesItsPlayerTheLabInTheSafeZone()
+        public void ANewGameWithTheWholeGameGivesItsPlayerTheLabInSolsZone()
         {
             var sim = NewGame.Create(1, Repo(), out var player);
             sim.Step();
             var room = RoomOf(sim, player);
-            Assert.That(room.Plan.PlaceId[room.Place], Is.EqualTo("haven"), "Sol writes the zone of Sol");
-            Assert.That(LabFeature.Export(sim.World, player, 7).Zone, Is.EqualTo("haven"));
+            Assert.That(room.Plan.PlaceId[room.Place], Is.EqualTo("frontier"), "Sol writes the zone of Sol (frontier, decisions 2026-12-13)");
+            Assert.That(LabFeature.Export(sim.World, player, 7).Zone, Is.EqualTo("frontier"));
         }
     }
 }

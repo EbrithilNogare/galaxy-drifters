@@ -67,6 +67,9 @@ namespace GD.UI
         /// <summary>How many units of the track the bar fills.</summary>
         public static int FilledWidth(int w, float v, float max) => Pixel.Round(w * Mathf.Clamp01(v / (max == 0 ? 1 : max)));
 
+        /// <summary>The colour of the value text (a warning: the cargo bar says FULL in it).</summary>
+        public Color32 ValueColor { get => valueText.Color; set => valueText.Color = value; }
+
         /// <summary>The filled width now (the tests read it).</summary>
         public int Filled => lastWidth;
     }

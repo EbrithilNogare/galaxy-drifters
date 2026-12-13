@@ -36,6 +36,7 @@ namespace GD.Core.View
         {
             views[entity] = view.transform;
             heights[entity] = height;
+            WorldLook.Finish(view);   // the materials' finish of data/light.json (metal, smoothness, glow)
             view.transform.SetParent(transform, true);
             Place(1f);
         }

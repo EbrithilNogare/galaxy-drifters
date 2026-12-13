@@ -10,11 +10,11 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 - WASD only as a secondary desktop option.
 
 ## Fighting
-- **Click / tap a ship you may fight** (not Earth's own traffic: the click is then a move): focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
+- **Click / tap any other ship** (a tap on or under your own ship flies there): a ring of dots around it says who it is (decisions 2026-12-13; colours in `data/beam.json`): green your own (company), grey neutral (Earth traffic, a calm crew), orange hostile (angry), red under attack or attacking you. A ship you may fight is also focused: its name, shield and HP above it; hovering shows the same stats. A click in empty space drops the marker and is a move.
 - **Double-click / double-tap:** the lasers start burning beams at it (1 s on, 0.2 s off, `04-combat-death.md`). Again: they stop. Focusing another ship also stops them.
 - **Turrets turn toward the target** on their own, on every ship. The ship itself keeps heading where it flies.
 - A ship you hit gets angry and follows you until you have been `shipRules.enemyForgets` away for `forgetSeconds`. It does not flee or give up earlier. Only that ship: its neighbours stay calm (Krett packs are the one exception, `09-world.md`).
-- Click an ore or a wreck to pick it up; the ship flies to it when needed. A tapped rock gets **four orange L-shaped corners** round it on the screen, nothing else (they snap in, stay while it is the target and vanish when it is picked up); a rock waiting in the queue gets dimmer corners (`data/mining.json`).
+- Click an ore or a wreck to pick it up; the ship flies to it when needed. With a full hold the cargo bar says FULL in red, "HOLD FULL" shows under the ship, and a rock reached anyway is refused: its corners blink red (`data/mining.json` full, fullSeconds). A tapped rock gets **four orange L-shaped corners** round it on the screen, nothing else (they snap in, stay while it is the target and vanish when it is picked up); a rock waiting in the queue gets dimmer corners (`data/mining.json`).
 
 ## GUI
 Flat dark glass with thin cyan light (decisions 2026-12-12 "GUI style"). Colours, letters, parts and the reasons: `docs/design-system.md`.

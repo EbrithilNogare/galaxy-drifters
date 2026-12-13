@@ -53,7 +53,8 @@ namespace GD.Features.Mining.View
         /// <param name="radius">Half the rock's size on the screen in real pixels.</param>
         /// <param name="screenHeight">The height of the picture the camera draws, in real pixels (the screen's, or the picture's in an editor shot).</param>
         /// <param name="now">Seconds on the clock of the animation.</param>
-        public void Show(int id, Vector2 screen, float radius, int screenHeight, bool queued, float now)
+        /// <param name="tint">A colour instead of the orange (a refused rock's red).</param>
+        public void Show(int id, Vector2 screen, float radius, int screenHeight, bool queued, float now, Color32? tint = null)
         {
             var mark = Find(id, now);
             mark.Used = true;
@@ -64,13 +65,30 @@ namespace GD.Features.Mining.View
             var grown = Mathf.Lerp(tuning.BracketSnapFrom, 1f, ease);
             int half = Mathf.Max(4, Mathf.RoundToInt((radius / s + tuning.BracketPad) * grown));
             var k = queued ? tuning.BracketQueued : 1f;   // a dimmer corner is a darker orange, not a see-through one
-            var colour = new Color32((byte)(bright.r * 255 * k), (byte)(bright.g * 255 * k), (byte)(bright.b * 255 * k), 255);
+            var colour = tint ?? new Color32((byte)(bright.r * 255 * k), (byte)(bright.g * 255 * k), (byte)(bright.b * 255 * k), 255);
             if (half != mark.Half || !colour.Equals(mark.Color)) Rebuild(mark, half, colour);
             var ax = Mathf.RoundToInt(screen.x / s) - half;
             var ay = Mathf.RoundToInt((screenHeight - screen.y) / s) - half;
             mark.Rect.anchoredPosition = new Vector2(ax, -ay);
             mark.Rect.gameObject.SetActive(true);
         }
+
+        UiText tag;
+
+        /// <summary>The small "HOLD FULL" under the ship while the hold is full (null: hidden). <paramref name="screen"/> is the ship's middle in real pixels from the bottom left.</summary>
+        public void Tag(string text, Vector2 screen, float below, int screenHeight, Color32 colour)
+        {
+            if (text == null) { if (tag) tag.gameObject.SetActive(false); return; }
+            if (!tag) tag = Kit.Text(root.Art, text, 0, 0, colour, 1, 0.5f, TextLook.Rim);
+            tag.gameObject.SetActive(true);
+            tag.Text = text;
+            tag.Color = colour;
+            var s = root.Scale;
+            tag.MoveTo(Mathf.Round(screen.x / s), Mathf.Round((screenHeight - screen.y + below) / s));
+        }
+
+        /// <summary>The tag's text when it shows, else null.</summary>
+        public string TagText => tag && tag.gameObject.activeSelf ? tag.Text : null;
 
         public void End()
         {

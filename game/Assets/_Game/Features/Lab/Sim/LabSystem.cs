@@ -51,10 +51,11 @@ namespace GD.Features.Lab.Sim
                 room.Place = plan.PlaceOf(places != null && places.Has(id) ? places.Get(id).Zone : null);
                 var finished = room.DoneCount;
                 room.Open(level);
+                var fighting = sim.Tick < world.Ships.Get(id).CombatUntil;   // Core's: Combat sets it when the ship is hit
                 Wallet none = default;
                 ref var wallet = ref (wallets != null && wallets.Has(id) ? ref wallets.Get(id) : ref none);
                 foreach (var c in sim.Commands)
-                    if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet);
+                    if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet, fighting);
                 room.Advance(1);
                 LabFeature.Push(world, id, room);
                 if (room.DoneCount != finished) sim.Emit(new Event(LabFeature.Finished, id, value: room.DoneCount));

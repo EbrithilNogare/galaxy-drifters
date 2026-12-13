@@ -17,7 +17,7 @@ namespace GD.Core.View
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (!mats[i] || System.Array.IndexOf(names, mats[i].name) < 0) continue;
-                    if (!copies.TryGetValue(mats[i].name, out var copy)) copies[mats[i].name] = copy = new Material(mats[i]);
+                    if (!copies.TryGetValue(mats[i].name, out var copy)) copies[mats[i].name] = copy = new Material(WorldLook.Finished(mats[i]) ?? mats[i]);   // a copy of the finished material: its glow is set once, here
                     mats[i] = copy;
                 }
                 r.sharedMaterials = mats;

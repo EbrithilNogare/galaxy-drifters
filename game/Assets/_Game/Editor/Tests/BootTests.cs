@@ -91,24 +91,53 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void TheGritAndTheDebrisDriftAtTheirLayersParallax()
+        public void EveryModelMaterialHasItsBakedFinishAndTheGameDrawsTheFinishedOnes()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("glob:\"*.glb\"", new[] { "Assets/_Game/Art/Models" }))
+                foreach (var m in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)).OfType<Material>())
+                    Assert.NotNull(WorldLook.Finished(m), $"{AssetDatabase.GUIDToAssetPath(guid)}: {m.name} has no finish: run node tools/unity.js run GD.EditorTools.ProjectSetup.Run");
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            foreach (var r in root.Bodies.Of(root.Driver.Sim.World.Ships.Has(1) ? 1 : 0).GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                    Assert.IsNull(WorldLook.Finished(m), $"{r.name}: {m?.name} is still the imported material");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        [Test]
+        public void TheGritAndTheScrapLieStillAtTheirDepthsAndFillTheViewAtEveryZoom()
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
-            Object.FindAnyObjectByType<GameRoot>().Show();
-            var motes = Object.FindObjectsByType<Motes>(FindObjectsSortMode.None).Select(m => m.Parallax).OrderBy(p => p).ToArray();
-            Assert.AreEqual(new[] { 0.5f, 0.8f }, motes, "the layers of data/layers.json with perScreen and no kind are drawn as grit");
-            var debris = Object.FindObjectsByType<Debris>(FindObjectsSortMode.None).Select(d => d.Parallax).OrderBy(p => p).ToArray();
-            Assert.AreEqual(new[] { 0.45f, 0.75f }, debris, "the layers with kind debris are drawn as scrap");
-            foreach (var m in Object.FindObjectsByType<Motes>(FindObjectsSortMode.None))
+            var cam = Object.FindAnyObjectByType<GameRoot>().Show();
+            var all = Object.FindObjectsByType<Dust>(FindObjectsSortMode.None);
+            Assert.AreEqual(new[] { 0.5f, 0.8f }, all.Where(d => !d.Rocks).Select(d => d.Parallax).OrderBy(p => p).ToArray(), "the layers of data/layers.json with perScreen and no kind are grit");
+            Assert.AreEqual(new[] { 0.45f, 0.75f }, all.Where(d => d.Rocks).Select(d => d.Parallax).OrderBy(p => p).ToArray(), "the layers with kind debris are scrap");
+            var view = cam.GetComponent<GameCamera>();
+            foreach (var d in all)
             {
-                Assert.Greater(m.Count, 0);
-                Assert.AreEqual("GD/Motes", m.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Motes.shader found");
+                Assert.AreEqual(d.Rocks ? "GD/DustRock" : "GD/DustSpeck", d.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "its shader is found in Resources");
+                Assert.AreEqual(GameCamera.Height * (1f / d.Parallax - 1f), d.Depth, 0.01f, "the depth that gives the layer's parallax at the start zoom");
+                var position = d.transform.position;
+                foreach (var zoom in new[] { view.ZoomMin, 1f, view.ZoomMax })
+                {
+                    view.SetZoom(zoom);
+                    d.Draw();
+                    Assert.Greater(d.Count, 0, $"{d.name} at zoom {zoom}");
+                    var box = d.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    for (int k = 0; k < 4; k++)   // the mesh covers what the camera sees of the layer's plane, corner to corner
+                    {
+                        var ray = cam.ViewportPointToRay(new Vector3(k % 2, k / 2, 0f));
+                        var hit = ray.origin + ray.direction * ((-d.Depth - ray.origin.y) / ray.direction.y);
+                        Assert.IsTrue(box.min.x < hit.x - Dust.Chunk * 0.9f && box.max.x > hit.x + Dust.Chunk * 0.9f && box.min.z < hit.z - Dust.Chunk * 0.9f && box.max.z > hit.z + Dust.Chunk * 0.9f,
+                            $"{d.name} at zoom {zoom}: corner {k} ({hit.x:0}, {hit.z:0}) inside {box} with a chunk to spare");
+                    }
+                    var per = d.Count / Dust.Footprint(d.Depth, zoom, cam.aspect);
+                    Assert.Greater(per, d.Density * 0.6f, $"{d.name} at zoom {zoom}: about the data's density");
+                }
+                Assert.AreEqual(position, d.transform.position, "the layer never moves: the camera does");
             }
-            foreach (var d in Object.FindObjectsByType<Debris>(FindObjectsSortMode.None))
-            {
-                Assert.Greater(d.Count, 0);
-                Assert.AreEqual("GD/Debris", d.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "Resources/Debris.shader found");
-            }
+            view.SetZoom(1f);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 

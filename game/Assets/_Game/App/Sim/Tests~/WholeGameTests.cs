@@ -12,7 +12,7 @@ namespace GD.App.Sim.Tests
         {
             var sim = NewGame.Create(1, AppSimTests.RepoData(), out player);
             sim.Step(2);
-            sim.Send(new Command(LabFeature.AwayOf(3 * 3600), player));   // three hours of gas: helium 90
+            sim.Send(new Command(LabFeature.AwayOf(3 * 3600), player));   // three hours of gas in Sol, a frontier system (x1.2): helium 108
             sim.Step(2);
             sim.World.Find<Purse>().Get(player).Lode = lode;
             sim.Step(2);
@@ -42,7 +42,7 @@ namespace GD.App.Sim.Tests
             var room = LabFeature.RoomOf(sim.World, player);
             Assert.That((room.UpPart, room.Message), Is.EqualTo((-1, "Not enough Lode.")));
             Assert.That(sim.World.Find<Purse>().Get(player).Lode, Is.EqualTo(4999));
-            Assert.That(room.Units(room.Plan.PartOf("helium")), Is.EqualTo(90), "and no gas either");
+            Assert.That(room.Units(room.Plan.PartOf("helium")), Is.EqualTo(108), "and no gas either");
         }
     }
 }

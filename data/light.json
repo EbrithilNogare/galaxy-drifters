@@ -1,0 +1,17 @@
+[
+  { "id": "default",
+    "sun": "#ffe2b0", "sunShare": 0.2, "brightness": 3.4, "sunPitch": 55, "sunYaw": -35,
+    "sky": "#cfd9f0", "equator": "#6c7384", "ground": "#1c2028",
+    "reflection": "#22304a", "horizon": "#4c5872", "reflect": 0.6,
+    "tonemap": "neutral", "exposure": 0.25, "contrast": 25, "saturation": 25, "bloom": 0, "bloomThreshold": 1.0,
+    "metal": 0.05, "smooth": 0.55,
+    "finishes": [
+      { "materials": ["window_glass"], "metal": 0.85, "smooth": 0.94 },
+      { "materials": ["glass", "glass_dark", "solar"], "metal": 0.5, "smooth": 0.9 },
+      { "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black"], "metal": 0.35, "smooth": 0.6 },
+      { "materials": ["hull_light", "station_white", "furn_light"], "metal": 0.05, "smooth": 0.5, "shade": 0.62 },
+      { "materials": ["hull_mid", "hull_dark"], "metal": 0.2, "smooth": 0.55 },
+      { "materials": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck"], "metal": 0, "smooth": 0.15 },
+      { "materials": ["engine_glow", "laser_glow", "vein", "vein_hot", "shield_glow", "core_glow", "lamp", "lamp_y", "lamp_r", "lamp_g", "lamp_b", "window", "window_cool", "light_orange", "light_blue", "light_red", "salvage_glow", "wreck_burn", "trim_glow", "trim_yellow", "screen", "mod_power_glow", "mod_boost_glow"], "metal": 0, "smooth": 0.3, "glow": 1.2 }
+    ] }
+]

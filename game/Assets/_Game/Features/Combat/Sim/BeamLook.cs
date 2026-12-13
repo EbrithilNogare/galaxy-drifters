@@ -26,12 +26,23 @@ namespace GD.Features.Combat.Sim
         public float ShieldRefreshSeconds { get; }
         public float ShieldFlare { get; }
         public Burst ShieldSparks { get; }
+        /// <summary>The lit cap of the shield ball on a hit: the cosine of its half angle (lower = a larger cap), how bright its hexagon lines are, how much the cells between them fill (0 to 1),
+        /// and how bright the bubble's whole outline shows while the patch lasts.</summary>
+        public float ShieldCap { get; }
+        public float ShieldPatch { get; }
+        public float ShieldFill { get; }
+        public float ShieldRim { get; }
         public string Hull { get; }
         public string HullFlash { get; }
         public float HullFlare { get; }
         public float HullFlashSeconds { get; }
         public Burst HullSparks { get; }
         public string Debris { get; }
+        /// <summary>The colour of the marker round a clicked ship, by who it is (decisions 2026-12-13): your own company, neutral (passive), hostile, and fighting you (you fire at it or it at you).</summary>
+        public string MarkAlly { get; }
+        public string MarkNeutral { get; }
+        public string MarkHostile { get; }
+        public string MarkAttack { get; }
         public Burst DebrisBits { get; }
 
         /// <summary>A stream of small bits from the impact: how many a second, how long each lives, how fast it flies out and how big it is.</summary>
@@ -45,9 +56,11 @@ namespace GD.Features.Combat.Sim
         {
             Id = f.String("id");
             Yours = Colour(f, "yours"); Theirs = Colour(f, "theirs"); Core = Colour(f, "core"); Shield = Colour(f, "shield"); Hull = Colour(f, "hull"); HullFlash = Colour(f, "hullFlash"); Debris = Colour(f, "debris");
+            MarkAlly = Colour(f, "markAlly"); MarkNeutral = Colour(f, "markNeutral"); MarkHostile = Colour(f, "markHostile"); MarkAttack = Colour(f, "markAttack");
             CoreShare = Range(f, "coreShare", 0, 1); GlowWidth = Range(f, "glowWidth", 0.1f, 20); CoreWidth = Range(f, "coreWidth", 0.05f, 10);
             FlickerHz = Range(f, "flickerHz", 0, 120); FlickerDepth = Range(f, "flickerDepth", 0, 1); StartSeconds = Range(f, "startSeconds", 0, 2);
             ShieldRefreshSeconds = Range(f, "shieldRefreshSeconds", 0.05f, 5); ShieldFlare = Range(f, "shieldFlare", 0, 30);
+            ShieldCap = Range(f, "shieldCap", -0.9f, 0.95f); ShieldPatch = Range(f, "shieldPatch", 0, 4); ShieldFill = Range(f, "shieldFill", 0, 1); ShieldRim = Range(f, "shieldRim", 0, 4);
             HullFlare = Range(f, "hullFlare", 0, 30); HullFlashSeconds = Range(f, "hullFlashSeconds", 0.03f, 5);
             ShieldSparks = Bits(f, "shieldSpark"); HullSparks = Bits(f, "hullSpark"); DebrisBits = Bits(f, "debris");
             if (CoreWidth > GlowWidth) throw f.Bad("coreWidth", $"is {CoreWidth}, wider than glowWidth {GlowWidth}");

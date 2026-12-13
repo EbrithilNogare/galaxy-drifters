@@ -85,7 +85,7 @@ The user steers all models on the Models page (`design/models.html`): render, sp
 
 ## Camera and light
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, the player zooms by wheel or pinch (`art.camera`).
-- One warm key light from the upper left, a weak cool sky light, space black `#07080b` behind, ACES tone mapping, soft bloom.
+- No shadow pass anywhere (decisions 2026-12-13). One warm key light from the upper left gives 20 % of the light; the rest is a sky gradient (light above, grey at the sides, nearly black below), so tops read lighter than flanks. Metal and glass mirror a small dark made-up sky. Space black `#07080b` behind. The grade: neutral tone mapping, +0.25 exposure, contrast and saturation +25, no bloom (it costs phones a pass; glows read without it). Every number, and each material's finish by name (metal, smoothness, glow, and a shade for the pale ones the light would burn white), is `data/light.json`; `Editor/LookSetup` bakes the finishes into `Art/Finishes` when the project is set up, Core.View's `WorldLook` applies the rest. Picked from three variants (ACES, neutral, neutral and top-lit; `out/unity/look-*.png` by `Editor/LookShot`): the top-lit neutral one keeps the hulls readable on black, the crews' khaki and the trims in colour, and space black.
 - In Blender: nose +Y, up +Z, the grid's centre at 0, deck 0 at z = 0. Exported as glTF (+Y up).
 - Rocks: 2 cells across at richness x1, 3 at x1.5, 4 at x2 (`gdd-data.js` → `spaceView.rockSize`).
 
@@ -105,7 +105,7 @@ Blender builds every model from Python (the kit in `art/`); the AI models, rende
 | Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
 | The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
 
-**Background and fire** (user's picks, 2026-12-12): a star is one art pixel (2×2 real pixels on Full HD; about 330 on a screen, three brightnesses, 2% warm) and one in 24 more is a plus-shaped glint three pixels across; the near and far grit are one art pixel too. The debris is 8 and 5 art pixel pieces of seven dark flat-shaded facets (`#3c465a`, lit toward the upper left), 8 and 12 a screen, turning at most 0.45 rad/s: dark on purpose, so they never pull the eye from rocks and ships. The engine fire is the design document's (`design/ship-sprites.js`, `pixels()`): a tapering flame of three bands (light near the nozzle, cyan, the see-through tip), (nozzle × 0.9 + 2) × thrust art pixels long (at most 10), flickering by one pixel; none without a thruster.
+**Background and fire** (user's picks, 2026-12-12): a star is one art pixel (2×2 real pixels on Full HD; about 330 on a screen, three brightnesses, 2% warm) and one in 24 more is a plus-shaped glint three pixels across; the near and far grit are one art pixel too. The debris is 5.6 and 3.5 art pixel low-poly rocks at the start zoom (jittered icosahedra, `#3c465a`, lit toward the upper left), 12 and 18 a Full HD screen, standing still (Core.View `Dust`, 2026-12-13): dark on purpose, so they never pull the eye from rocks and ships. The engine fire is the design document's (`design/ship-sprites.js`, `pixels()`): a tapering flame of three bands (light near the nozzle, cyan, the see-through tip), (nozzle × 0.9 + 2) × thrust art pixels long (at most 10), flickering by one pixel; none without a thruster.
 
 PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 

@@ -8,23 +8,21 @@ using UnityEngine.Rendering;
 namespace GD.Features.Combat.View
 {
     /// <summary>The short-lived pictures of a fight, timed by the Sim's ticks (so a stopped clock stops them): the laser beams (<see cref="Beams"/>), what a beam does where it lands (<see cref="Sparks"/>: sparks, flares,
-    /// rings, debris) and the patch of hexagons on a shield ball. A beam that lands on a shield rings it (a patch of cells, a cyan flare, sparks, a ring that spreads); one that lands on the hull burns it
+    /// rings, debris) and the patch of hexagons on a shield ball. A beam that lands on a shield rings it (a patch of cells and the bubble's outline, a small cyan flare, sparks; no spreading ring: drifting toward the shooter it read as a dark disc); one that lands on the hull burns it
     /// (orange sparks, a pale flash now and then, chips of debris). Which of the two is the target's own `HitShield` (the shield still had points at the last tick of the beam). Every number is data/beam.json
     /// (<see cref="BeamLook"/>). Not entities: nothing in the Sim reads them.</summary>
     public sealed class Effects
     {
         /// <summary>How long a patch lasts (0.75 s, docs/design/04-combat-death.md → Damage).</summary>
         public const int PatchTicks = 22;
-        /// <summary>The cap of the ball that lights up: the cosine of its half angle (about 55°).</summary>
-        const float Cap = 0.57f;
-        static readonly int ColorId = Shader.PropertyToID("_Color"), DirId = Shader.PropertyToID("_Dir"), CapId = Shader.PropertyToID("_Cap"), CellId = Shader.PropertyToID("_Cell"), FadeId = Shader.PropertyToID("_Fade");
+        static readonly int ColorId = Shader.PropertyToID("_Color"), DirId = Shader.PropertyToID("_Dir"), CapId = Shader.PropertyToID("_Cap"), CellId = Shader.PropertyToID("_Cell"), FadeId = Shader.PropertyToID("_Fade"), FillId = Shader.PropertyToID("_Fill"), RimId = Shader.PropertyToID("_Rim");
 
         /// <summary>A patch (a ball with its own material): made once, then lent out again and again, so a hit allocates nothing once enough have been made.</summary>
         sealed class Piece { public Transform Body; public Material Material; }
         struct Patch { public Piece Piece; public int Target, Start; }
 
         /// <summary>What one shooter's beam has left to do between frames: when it last put something at the impact and the shares of a spark not yet born.</summary>
-        sealed class Trail { public float Last = -1f, Sparks, Chips, NextPatch, NextRing, NextFlash; }
+        sealed class Trail { public float Last = -1f, Sparks, Chips, NextPatch, NextFlash; }
 
         readonly Transform parent;
         readonly BeamLook look;
@@ -75,7 +73,7 @@ namespace GD.Features.Combat.View
             var t = now / Simulation.TickRate;
             if (!trails.TryGetValue(shooter, out var trail)) trails[shooter] = trail = new Trail();
             var dt = trail.Last < 0f ? 1f / Simulation.TickRate : Mathf.Clamp(t - trail.Last, 0f, 0.1f);
-            if (t < trail.Last) { trail.NextPatch = trail.NextRing = trail.NextFlash = 0f; dt = 0f; }   // the clock went back (a picture): start over
+            if (t < trail.Last) { trail.NextPatch = trail.NextFlash = 0f; dt = 0f; }   // the clock went back (a picture): start over
             trail.Last = t;
             var flick = beams.Flicker(t, shooter);
             var perp = new Vector3(-outward.z, 0f, outward.x);
@@ -83,8 +81,7 @@ namespace GD.Features.Combat.View
             {
                 bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * (0.8f + 0.3f * flick), 0f, shieldColor * 0.7f);
                 Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.0f, Sparks.Shape.Streak, Color.Lerp(shieldColor, Color.white, 0.45f), t);
-                if (t >= trail.NextRing) { bits.Emit(Sparks.Shape.Ring, at, outward * 1.5f, t, 0.4f, 0.8f, 4.5f, shieldColor * 0.9f); trail.NextRing = t + look.ShieldRefreshSeconds; }
-                if (t >= trail.NextPatch) { Shield(target, outward, radius, shieldColor * 0.55f, Mathf.RoundToInt(now)); trail.NextPatch = t + look.ShieldRefreshSeconds; }
+                if (t >= trail.NextPatch) { Shield(target, outward, radius, shieldColor * look.ShieldPatch, Mathf.RoundToInt(now)); trail.NextPatch = t + look.ShieldRefreshSeconds; }
             }
             else
             {
@@ -125,7 +122,9 @@ namespace GD.Features.Combat.View
             var material = piece.Material;
             material.SetColor(ColorId, color);
             material.SetVector(DirId, toward);
-            material.SetFloat(CapId, Cap);
+            material.SetFloat(CapId, look.ShieldCap);
+            material.SetFloat(FillId, look.ShieldFill);
+            material.SetFloat(RimId, look.ShieldRim);
             material.SetFloat(CellId, Mathf.Max(0.6f, radius * 0.45f));
             material.SetFloat(FadeId, 1f);
             piece.Body.localScale = Vector3.one * radius * 2f;
@@ -146,15 +145,15 @@ namespace GD.Features.Combat.View
             return new Piece { Body = go.transform, Material = material };
         }
 
-        /// <summary>Moves and ends the effects at <paramref name="now"/> (the Sim's tick plus the share of the frame); <paramref name="where"/> says where a ship is drawn (null: gone).</summary>
-        public void Update(float now, System.Func<int, Transform> where)
+        /// <summary>Moves and ends the effects at <paramref name="now"/> (the Sim's tick plus the share of the frame); <paramref name="where"/> says where a ship is drawn (null: gone), <paramref name="shielded"/> whether its shield has points (none: its patches go at once).</summary>
+        public void Update(float now, System.Func<int, Transform> where, System.Func<int, bool> shielded = null)
         {
             for (int i = patches.Count - 1; i >= 0; i--)
             {
                 var p = patches[i];
                 var s = (now - p.Start) / PatchTicks;
                 var at = where(p.Target);
-                if (s >= 1f || s < 0f || !at) { Park(p.Piece, freePatches); patches.RemoveAt(i); continue; }
+                if (s >= 1f || s < 0f || !at || (shielded != null && !shielded(p.Target))) { Park(p.Piece, freePatches); patches.RemoveAt(i); continue; }   // a shield that is down shows no bubble
                 p.Piece.Body.position = at.position;
                 p.Piece.Material.SetFloat(FadeId, (1f - s) * (1f - s));
             }

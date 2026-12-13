@@ -3,8 +3,10 @@
     "id": "default",
     "yours": "#4cc8ff", "theirs": "#ff5a2a", "core": "#ffffff", "coreShare": 0.7,
     "glowWidth": 1.9, "coreWidth": 0.34, "flickerHz": 21, "flickerDepth": 0.28, "startSeconds": 0.08,
-    "shield": "#5fd0ff", "shieldRefreshSeconds": 0.22, "shieldFlare": 3.4, "shieldSparkRate": 70, "shieldSparkLife": 0.32, "shieldSparkSpeed": 11, "shieldSparkSize": 0.3,
-    "hull": "#ff9a2e", "hullFlash": "#ffd9a0", "hullFlare": 2.6, "hullFlashSeconds": 0.16, "hullSparkRate": 80, "hullSparkLife": 0.5, "hullSparkSpeed": 9, "hullSparkSize": 0.28,
-    "debris": "#c2602e", "debrisRate": 14, "debrisLife": 0.95, "debrisSpeed": 3.6, "debrisSize": 0.55
+    "shield": "#5fd0ff", "shieldRefreshSeconds": 0.22, "shieldFlare": 1.4, "shieldSparkRate": 40, "shieldSparkLife": 0.28, "shieldSparkSpeed": 8, "shieldSparkSize": 0.2,
+    "shieldCap": 0.15, "shieldPatch": 0.8, "shieldFill": 0.3, "shieldRim": 0.55,
+    "hull": "#ff9a2e", "hullFlash": "#ffd9a0", "hullFlare": 1.2, "hullFlashSeconds": 0.16, "hullSparkRate": 50, "hullSparkLife": 0.4, "hullSparkSpeed": 6, "hullSparkSize": 0.18,
+    "debris": "#c2602e", "debrisRate": 8, "debrisLife": 0.8, "debrisSpeed": 3, "debrisSize": 0.35,
+    "markAlly": "#5fe08a", "markNeutral": "#8a95ab", "markHostile": "#ff8c1f", "markAttack": "#ff2924"
   }
 ]

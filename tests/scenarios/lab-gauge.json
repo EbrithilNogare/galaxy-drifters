@@ -5,8 +5,8 @@
   "start": { "seed": 1 },
   "steps": [
     { "at": 1, "command": { "type": "lab.away:18000", "entity": 1 } },
-    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.hydrogen", "value": 300 } },
-    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.helium", "value": 150 } },
+    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.hydrogen", "value": 360 } },
+    { "at": 3, "expect": { "path": "entities[id=1].lab.gas.helium", "value": 180 } },
     { "at": 3, "expect": { "path": "entities[id=1].lab.gas.neon", "value": 0 } },
     { "at": 4, "snapshot": "lab-gauge", "screen": "Lab", "screenAt": 5, "screenTab": "Room" },
     { "at": 5, "snapshot": "lab-gauge-flow", "screen": "Lab", "screenAt": 5, "screenTab": "Flow", "differs": "lab-gauge" },

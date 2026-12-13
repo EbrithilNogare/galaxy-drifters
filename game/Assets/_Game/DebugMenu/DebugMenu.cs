@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace GD.DebugMenu
 {
-    /// <summary>The Debug section of the Settings screen (the gear in the menu row): the model viewer and buttons that make testing quick (XP, lode, cargo, health, lab gas). A plugin: it adds its
+    /// <summary>The Debug section of the Settings screen (the gear in the menu row): the model viewer and buttons that make testing quick (XP, lode, cargo, health, lab gas, the FPS counter). A plugin: it adds its
     /// section to <see cref="SettingsSections"/> when the first scene has loaded and nothing refers to it, so deleting this folder removes it (and the viewer scene from the build list, by ProjectSetup).
     /// In every build until the store release (docs/decisions.md 2026-12-10). Built from the UI kit (GD.UI). It knows no feature: each button sends a Sim command by its name (the Sim side of each is tested in
     /// App/Sim/Tests~/DebugCommandsTests.cs) to the player's ship.</summary>
@@ -34,6 +34,7 @@ namespace GD.DebugMenu
             ("Fill cargo", () => Send("debug.cargo")),
             ("Heal", () => Send("debug.heal")),
             ("Lab gas", () => Send("lab.fill:gas")),
+            ("FPS counter", () => PerfOverlay.Toggle()),   // frame times, draw calls, memory (PerfOverlay); off it does not exist
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

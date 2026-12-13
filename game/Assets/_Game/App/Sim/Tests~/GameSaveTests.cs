@@ -47,7 +47,7 @@ namespace GD.App.Sim.Tests
             sim.Step();
             var saved = GameSave.Capture(sim, player, new SaveData(), Now);
             var lab = saved.Lab;
-            Assert.That((lab.Queue.Count, lab.Done.Count, lab.Cells, lab.Parts, lab.Upgrade, lab.Research, lab.Zone, lab.Saved), Is.EqualTo((0, 0, 0, 0, "", "", "haven", Now)), "a new lab, saved now");
+            Assert.That((lab.Queue.Count, lab.Done.Count, lab.Cells, lab.Parts, lab.Upgrade, lab.Research, lab.Zone, lab.Saved), Is.EqualTo((0, 0, 0, 0, "", "", "frontier", Now)), "a new lab, saved now, in Sol (a frontier system)");
             var kit = StartKit.Of(data);
             var expected = new SaveData { Lode = kit.Lode, Shield = (int)sim.World.Stats.Get(player).Shield, Lab = lab };
             expected.Ships[0].Hp = Ships.Find(data, expected.Flying).Hull;

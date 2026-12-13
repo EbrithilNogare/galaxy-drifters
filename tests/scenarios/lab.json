@@ -31,7 +31,7 @@
       "at": 1,
       "expect": {
         "path": "entities[id=1].zone",
-        "value": "haven"
+        "value": "frontier"
       }
     },
     {
@@ -45,14 +45,14 @@
       "at": 4,
       "expect": {
         "path": "entities[id=1].lab.gas.hydrogen",
-        "value": 480
+        "value": 500
       }
     },
     {
       "at": 4,
       "expect": {
         "path": "entities[id=1].lab.gas.helium",
-        "value": 240
+        "value": 288
       }
     },
     {
@@ -80,14 +80,14 @@
       "at": 6,
       "expect": {
         "path": "entities[id=1].lab.gas.hydrogen",
-        "value": 400
+        "value": 420
       }
     },
     {
       "at": 6,
       "expect": {
         "path": "entities[id=1].lab.gas.helium",
-        "value": 220
+        "value": 268
       }
     },
     {
@@ -232,7 +232,7 @@
       "at": 7300,
       "expect": {
         "path": "entities[id=1].lab.gas.hydrogen",
-        "value": 489,
+        "value": 500,
         "tolerance": 0.1
       }
     },

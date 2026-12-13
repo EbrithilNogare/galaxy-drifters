@@ -113,6 +113,8 @@ namespace GD.Features.Sol.View.Tests
                 if (!pilots.Has(id)) continue;
                 var model = root.Bodies.Of(id);
                 Assert.NotNull(model, $"pilot {id} is drawn");
+                Assert.AreEqual(Crew.ModelOf(GameData.Load(), pilots.Get(id).Class), model.name, $"pilot {id} flies its crew model (data/crews.json)");
+                StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family");
                 seen++;
             }
             Assert.AreEqual(Sol().Pilots.Length, seen);

@@ -421,3 +421,7 @@ Append new decisions at the bottom. Format: date — decision — why.
 - 2026-12-13 — Ship windows are dark reflective glass, never blue; crewless pods have none. — User.
 - 2026-12-13 — `art/check_model.py` checks every model (z-fight, clip, normals, degenerate, loose, materials) against `art/check_baseline.txt`, which may only shrink; planted faults self-test it in `tools/check.js`. — User asked for the checker; AI design.
 - 2026-12-13 — Humans outside the player's company fly the Crew family (`crew_miner`, `crew_hauler`, `crew_patrol`): khaki and yellow livery. — AI, from the user's ask.
+- 2026-12-13 — Dust and rocks are chunked meshes fixed in the world (several depths, built round the camera's view), so only the camera moves them; denser than before. — User's ask, AI design.
+- 2026-12-13 — Look: neutral tone mapping, bloom off (a pass phones can't spare), colour grade always on; material finish (metal, smoothness, glow) per palette material in `data/light.json`, baked at setup. — AI, from the user's "better colours".
+- 2026-12-13 — Web: JSPI is switched off before the wasm loads (`NoJspi.jslib`); Chrome's JSPI broke touch input in Unity 6.7. WebGL 2 only; WebGPU would need it back. — AI fix of the user's bug.
+- 2026-12-13 — NPC models live in the Sol feature (`data/crews.json`), since Sol owns its pilots. "In a fight" = hit in the last 10 s or your guns firing; the lab refuses orders then. — AI.

@@ -51,14 +51,12 @@ namespace GD.App.View
             Driver.Run(sim);
             var camera = GameCamera.Create();
             camera.UseTuning(CameraTuning.Of(data));
-            Light();
+            var look = LightTuning.Of(data);
+            WorldLook.Apply(look);   // the key light without shadows, the ambient, the reflections (data/light.json)
+            WorldLook.Grade(camera.Camera, look);
             var heights = HeightTuning.Of(data);
             foreach (var layer in data.Get(SpaceLayer.Topic()))
-            {
-                if (layer.PerScreen == 0) continue;
-                if (layer.Kind == SpaceLayer.Debris) Debris.Create(camera, layer, -heights.Dust); // the scrap and the grit that show the flight (data/layers.json)
-                else Motes.Create(camera, layer, -heights.Dust);
-            }
+                if (layer.PerScreen > 0) Dust.Create(camera, layer, -heights.Dust); // the grit and the scrap that show the flight (data/layers.json), standing still below the plane
             Bodies = BodyViews.Create(Driver);
             shipModels = Resources.Load<ModelSet>(ShipModels);
             this.player = player; playerHeight = heights.Player;
@@ -114,16 +112,6 @@ namespace GD.App.View
                 DeviceSave.KeepBackup(text);
                 return null;
             }
-        }
-
-        /// <summary>One warm key light from the upper left, a weak cool ambient (docs/design/06-art-style.md).</summary>
-        static void Light()
-        {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
-            sun.intensity = 1.2f;
-            RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.2f);
         }
     }
 }

@@ -87,7 +87,7 @@ namespace GD.Features.Sol.View
             {
                 if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false, stations.Get(id).Cells);
                 if (pilots == null || !pilots.Has(id)) continue;
-                if (!view.Bodies.Of(id)) Show(id, models.Find(pilots.Get(id).Class), true);
+                if (!view.Bodies.Of(id)) Show(id, models.Find(Crew.ModelOf(view.Data, pilots.Get(id).Class)), true);   // a human of another company flies its crew model (data/crews.json)
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);

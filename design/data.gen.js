@@ -386,24 +386,32 @@ window.GDD_DATA = {
    "startSeconds": 0.08,
    "shield": "#5fd0ff",
    "shieldRefreshSeconds": 0.22,
-   "shieldFlare": 3.4,
-   "shieldSparkRate": 70,
-   "shieldSparkLife": 0.32,
-   "shieldSparkSpeed": 11,
-   "shieldSparkSize": 0.3,
+   "shieldFlare": 1.4,
+   "shieldSparkRate": 40,
+   "shieldSparkLife": 0.28,
+   "shieldSparkSpeed": 8,
+   "shieldSparkSize": 0.2,
+   "shieldCap": 0.15,
+   "shieldPatch": 0.8,
+   "shieldFill": 0.3,
+   "shieldRim": 0.55,
    "hull": "#ff9a2e",
    "hullFlash": "#ffd9a0",
-   "hullFlare": 2.6,
+   "hullFlare": 1.2,
    "hullFlashSeconds": 0.16,
-   "hullSparkRate": 80,
-   "hullSparkLife": 0.5,
-   "hullSparkSpeed": 9,
-   "hullSparkSize": 0.28,
+   "hullSparkRate": 50,
+   "hullSparkLife": 0.4,
+   "hullSparkSpeed": 6,
+   "hullSparkSize": 0.18,
    "debris": "#c2602e",
-   "debrisRate": 14,
-   "debrisLife": 0.95,
-   "debrisSpeed": 3.6,
-   "debrisSize": 0.55
+   "debrisRate": 8,
+   "debrisLife": 0.8,
+   "debrisSpeed": 3,
+   "debrisSize": 0.35,
+   "markAlly": "#5fe08a",
+   "markNeutral": "#8a95ab",
+   "markHostile": "#ff8c1f",
+   "markAttack": "#ff2924"
   }
  ],
  "camera": [
@@ -490,6 +498,24 @@ window.GDD_DATA = {
     "{n} {ore} for the cities on the water. They will not say thank you. We will.",
     "{n} {ore}. Earth is building something. Earth is always building something."
    ]
+  }
+ ],
+ "crews": [
+  {
+   "id": "midt",
+   "model": "crew_miner"
+  },
+  {
+   "id": "micro",
+   "model": "crew_hauler"
+  },
+  {
+   "id": "mili",
+   "model": "crew_hauler"
+  },
+  {
+   "id": "maxf",
+   "model": "crew_patrol"
   }
  ],
  "fit": [
@@ -929,7 +955,7 @@ window.GDD_DATA = {
    "name": "Near grit",
    "parallax": 0.8,
    "holds": "One-pixel specks, gives speed feel",
-   "perScreen": 30,
+   "perScreen": 45,
    "size": 1,
    "color": "#aab4c4",
    "light": 0.8
@@ -938,9 +964,9 @@ window.GDD_DATA = {
    "id": "debris-near",
    "name": "Near debris",
    "parallax": 0.75,
-   "holds": "Dark scrap, tumbling slowly",
+   "holds": "Dark scrap, standing still",
    "kind": "debris",
-   "perScreen": 8,
+   "perScreen": 12,
    "size": 5.6,
    "color": "#3c465a",
    "light": 0.55
@@ -950,7 +976,7 @@ window.GDD_DATA = {
    "name": "Far grit",
    "parallax": 0.5,
    "holds": "Fainter one-pixel specks",
-   "perScreen": 50,
+   "perScreen": 75,
    "size": 1,
    "color": "#8fa3c2",
    "light": 0.36
@@ -961,7 +987,7 @@ window.GDD_DATA = {
    "parallax": 0.45,
    "holds": "Smaller, darker scrap",
    "kind": "debris",
-   "perScreen": 12,
+   "perScreen": 18,
    "size": 3.5,
    "color": "#3c465a",
    "light": 0.38
@@ -989,6 +1015,119 @@ window.GDD_DATA = {
   {
    "id": "default",
    "perLevel": 55
+  }
+ ],
+ "light": [
+  {
+   "id": "default",
+   "sun": "#ffe2b0",
+   "sunShare": 0.2,
+   "brightness": 3.4,
+   "sunPitch": 55,
+   "sunYaw": -35,
+   "sky": "#cfd9f0",
+   "equator": "#6c7384",
+   "ground": "#1c2028",
+   "reflection": "#22304a",
+   "horizon": "#4c5872",
+   "reflect": 0.6,
+   "tonemap": "neutral",
+   "exposure": 0.25,
+   "contrast": 25,
+   "saturation": 25,
+   "bloom": 0,
+   "bloomThreshold": 1,
+   "metal": 0.05,
+   "smooth": 0.55,
+   "finishes": [
+    {
+     "materials": [
+      "window_glass"
+     ],
+     "metal": 0.85,
+     "smooth": 0.94
+    },
+    {
+     "materials": [
+      "glass",
+      "glass_dark",
+      "solar"
+     ],
+     "metal": 0.5,
+     "smooth": 0.9
+    },
+    {
+     "materials": [
+      "metal",
+      "metal_light",
+      "metal_mid",
+      "metal_dark",
+      "metal_black"
+     ],
+     "metal": 0.35,
+     "smooth": 0.6
+    },
+    {
+     "materials": [
+      "hull_light",
+      "station_white",
+      "furn_light"
+     ],
+     "metal": 0.05,
+     "smooth": 0.5,
+     "shade": 0.62
+    },
+    {
+     "materials": [
+      "hull_mid",
+      "hull_dark"
+     ],
+     "metal": 0.2,
+     "smooth": 0.55
+    },
+    {
+     "materials": [
+      "rock",
+      "rock_dark",
+      "rock_light",
+      "rock_plain",
+      "rock_plain_dark",
+      "wreck"
+     ],
+     "metal": 0,
+     "smooth": 0.15
+    },
+    {
+     "materials": [
+      "engine_glow",
+      "laser_glow",
+      "vein",
+      "vein_hot",
+      "shield_glow",
+      "core_glow",
+      "lamp",
+      "lamp_y",
+      "lamp_r",
+      "lamp_g",
+      "lamp_b",
+      "window",
+      "window_cool",
+      "light_orange",
+      "light_blue",
+      "light_red",
+      "salvage_glow",
+      "wreck_burn",
+      "trim_glow",
+      "trim_yellow",
+      "screen",
+      "mod_power_glow",
+      "mod_boost_glow"
+     ],
+     "metal": 0,
+     "smooth": 0.3,
+     "glow": 1.2
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -1073,7 +1212,9 @@ window.GDD_DATA = {
    "bracketArm": 0.32,
    "bracketPad": 3,
    "bracketThick": 1,
-   "near": 150
+   "near": 150,
+   "full": "#ff5a4a",
+   "fullSeconds": 1.2
   }
  ],
  "missions": [
@@ -2991,7 +3132,7 @@ window.GDD_DATA = {
    "id": "sol",
    "name": "Sol",
    "star": "yellow",
-   "zone": "haven",
+   "zone": "frontier",
    "bodies": [
     {
      "name": "Mercury",

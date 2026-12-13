@@ -10,7 +10,15 @@ namespace GD.Features.Missions.View
     /// a press on a row opens it under itself with Earth's words and Accept (or Open and Drop for one taken). A narrow screen drops the route column.</summary>
     public sealed partial class MissionsScreen
     {
-        static readonly Color32 Haven = Palette.Hex("#3fd6a8"), Taken = Palette.Hex("#0a1e26c0");
+        static readonly Color32 Taken = Palette.Hex("#0a1e26c0");
+
+        /// <summary>The zone the contracts are in: the player's place (Core's <see cref="Place"/>, which the system feature writes) by the name and colour the zones' owner gave the HUD (data/zones.json); empty when nobody says.</summary>
+        (string name, Color32 colour) Zone()
+        {
+            var places = view.Driver.Sim?.World.Find<Place>();
+            var id = places != null && places.Has(view.Player) ? places.Get(view.Player).Zone : null;
+            return id != null && view.Hud.TryZone(id, out var zone) ? (zone.Name, zone.Color) : ("", Palette.Dim);
+        }
 
         void Contracts(in Orders o, int top, int w, int h)
         {
@@ -71,8 +79,12 @@ namespace GD.Features.Missions.View
             Kit.Text(plate.transform, j.N + " " + ResName(j.Resource), cJob, ty, Palette.White, z);
             if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, j.Done, j.N);
             if (route) Kit.Text(plate.transform, "Sol > " + t.From, cRoute, ty, Palette.Normal, z);
-            Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, Haven);
-            Kit.Text(plate.transform, "Haven", cZone + 10 * z, ty, Palette.Normal, z);
+            var (zoneName, zoneColour) = Zone();
+            if (zoneName.Length > 0)
+            {
+                Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, zoneColour);
+                Kit.Text(plate.transform, zoneName, cZone + 10 * z, ty, Palette.Normal, z);
+            }
             Kit.Text(plate.transform, j.Pay + " LD", cPays, ty, Palette.Lode, z, 1);
             var worth = Worth(j);
             Kit.Text(plate.transform, worth <= 0 ? "-" : "+" + Mathf.RoundToInt((j.Pay - worth) * 100f / worth) + " %", cVs, ty, worth > 0 && j.Pay > worth ? Palette.Good : Palette.Dim, z, 1);

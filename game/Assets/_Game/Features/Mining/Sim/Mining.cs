@@ -55,12 +55,18 @@ namespace GD.Features.Mining.Sim
         public int BracketPad { get; }
         public int BracketThick { get; }
         public float Near { get; }
+        /// <summary>A full hold (docs/design/02-resources.md): the colour of the "HOLD FULL" tag under the ship and of a refused rock's corners, and how long a refusal flashes (seconds).</summary>
+        public string Full { get; }
+        public float FullSeconds { get; }
 
         public MiningTuning(Fields f)
         {
             Id = f.String("id"); PerRock = f.Int("perRock"); CellsAtX1 = f.Float("cellsAtX1");
             Bracket = f.String("bracket"); BracketQueued = f.Float("bracketQueued"); BracketSnapFrom = f.Float("bracketSnapFrom"); BracketSnapSeconds = f.Float("bracketSnapSeconds");
             BracketArm = f.Float("bracketArm"); BracketPad = f.Int("bracketPad"); BracketThick = f.Int("bracketThick"); Near = f.Float("near");
+            Full = f.String("full"); FullSeconds = f.Float("fullSeconds");
+            if (Full.Length != 7 || Full[0] != '#') throw f.Bad("full", $"is \"{Full}\", must be #rrggbb");
+            if (!(FullSeconds > 0 && FullSeconds <= 5)) throw f.Bad("fullSeconds", $"is {FullSeconds}, must be above 0 and at most 5");
             if (Bracket.Length != 7 || Bracket[0] != '#') throw f.Bad("bracket", $"is \"{Bracket}\", must be #rrggbb");
             if (!(BracketQueued >= 0 && BracketQueued <= 1)) throw f.Bad("bracketQueued", $"is {BracketQueued}, must be 0 to 1");
             if (!(BracketSnapFrom >= 1 && BracketSnapFrom <= 5)) throw f.Bad("bracketSnapFrom", $"is {BracketSnapFrom}, must be 1 to 5");
