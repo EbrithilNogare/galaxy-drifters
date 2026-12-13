@@ -327,14 +327,6 @@ MonoBehaviour:
     path: Loot/wreck_old.glb
     model: {fileID: -1713828243924351091, guid: f06b68e03bd842a48a6712088eaffff3, type: 3}
   - group: Gear
-    name: Bolt Heavy
-    path: Gear/bolt_heavy.glb
-    model: {fileID: 5740675396646015376, guid: 15ceb2a830000ef4486aa65602373c9b, type: 3}
-  - group: Gear
-    name: Bolt Laser
-    path: Gear/bolt_laser.glb
-    model: {fileID: -6158110193655747434, guid: 4f4a6029ee9caf04a9afdcb094bee823, type: 3}
-  - group: Gear
     name: Gun Heavy
     path: Gear/gun_heavy.glb
     model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}

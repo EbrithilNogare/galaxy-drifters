@@ -10,6 +10,7 @@ from catalog import draw
 def lump(b, c, r, scale, seed, vein=0.0, sub=2, mats=('rock', 'rock_dark', 'rock_light')):
     """A faceted lump at c, radius r. vein = share of upward slope faces that show ore. mats: body, underside, a few light faces."""
     rnd = random.Random(seed * 7 + 1)
+    b.smooth = 0                      # nature is faceted (11-models.md): a lump keeps its flat faces, smooth by angle would make it a blob
     def m(ctr, n, i):
         if vein and n.z > .1 and rnd.random() < vein: return 'vein'
         return mats[1] if n.z < -.2 else (mats[2] if rnd.random() < .12 else mats[0])

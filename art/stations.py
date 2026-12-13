@@ -164,117 +164,171 @@ def wheel(b):
             for sy in (-1, 1): put(b, 'solar', sx * (65.5 + k * 6.5), sy * 2.2, 0, z=TOP - .4)
     put(b, 'tower', 0, 25.5, z=TOP + .2)
 
-# ---- Earth Station: made after its pixel picture (design/station-sprites.js -> disc): a round white stepped disc, 16 landing bays notched
-# into the rim, an orange trim ring, big hab blocks and dishes on the middle step, a dark band, silos, and a ribbed glass dome with an orange hub.
-def circ(r, n=48, phase=0.0):
-    return [(r * math.cos(phase + 2 * math.pi * k / n), r * math.sin(phase + 2 * math.pi * k / n)) for k in range(n)]
+# ---- Earth Station (spec art/specs/station_disc.md): a working wheel after the user's prototype. A hexagonal landing hub in an empty
+# middle, four pressurised spokes, a ring of twelve pods joined by modules (homes, parking berths, cargo yard, fuel tanks), two solar
+# wings, two radiator booms. Built at real size, 105 cells across. Pods, modules and panels are parts (drawn with their top at z = 0).
+HUB, PAD, POD_R, RING, MOD_L, MOD_W = 12.0, 9.5, 2.8, 35.0, 12.0, 8.0      # hub and pad radius, pod radius, pod circle, module length and width
+CHORD = RING * math.cos(math.radians(15))                                  # the ring corridor between two pods, from the centre
+MOD_C = CHORD + 1.1 + MOD_W / 2                                            # a module's middle: outside the corridor
+WING, BOOM = 52.5, 50.0                                                    # the solar wings' tips (x), the radiator booms' ends (r)
+SPOKES = (60, 120, 240, 300)                                               # degrees: spokes meet the hub's corners and four of the pods
 
-def _silo(b):
-    """A round tank standing on the roof: a drum with a band and a cap (bottom at z = 0, 1 cell wide)."""
-    b.lathe((0, 0, 0), (0, 0, .9), [(0, 1), (.12, 1), (.18, .8), (.82, .8), (.88, 1), (1, 1)][:1] + [(1, 1)], 10, 'station_grey', cap1='station_white')
-    b.lathe((0, 0, .45), (0, 0, .6), [(0, 1.06), (1, 1.06)], 10, 'trim_orange')
-    b.box(0, 0, .9, .3, .3, .08, 'lamp_y')
+def _pod(b):
+    """A ring pod: a white drum, a dark glass band, a bright dome (it holds air); the beacon is placed on top."""
+    r, h = POD_R, 2.8
+    b.lathe((0, 0, -h), (0, 0, -.8), [(0, r), (.55, r), (.56, r * 1.02), (.78, r * 1.02), (.79, r), (1, r)], 12,
+            ['station_white', 'station_white', 'glass_dark', 'glass_dark', 'station_white'])
+    b.lathe((0, 0, -.8), (0, 0, 0), [(0, r * .98), (.45, r * .86), (.8, r * .6), (1, r * .3)], 12, 'hull_light', cap1='station_white')
+
+def _minipod(b):
+    """The small pod halfway along a spoke: a lift stop."""
+    b.lathe((0, 0, -2.0), (0, 0, -.25), [(0, 1.6), (.7, 1.6), (1, 1.45)], 12, 'station_white')
+    b.lathe((0, 0, -.25), (0, 0, 0), [(0, 1.3), (1, .8)], 12, 'hull_light', cap1='station_grey')
+
+def _deck(b, top, m):
+    b.prism(chamfer_rect(0, 0, MOD_L, MOD_W, .6), -2.6, top, 'station_grey', top=m, inset=.15)
+
+def _tube(b, y, r, mats):
+    """A pressurised tube along x at y, radius r, its top at z = 0: rounded ends, bands near them."""
+    L = MOD_L - .6
+    prof = [(0, r * .55), (.02, r * .85), (.05, r), (.12, r), (.12, r * 1.06), (.16, r * 1.06), (.16, r), (.84, r), (.84, r * 1.06), (.88, r * 1.06), (.88, r), (.95, r), (.98, r * .85), (1, r * .55)]
+    b.lathe((-L / 2, y, -r * 1.06), (L / 2, y, -r * 1.06), prof, 12, mats)      # the bands' top at z = 0
+
+def _homes(b):
+    """Homes: two pressurised tubes with warm windows, a link block with vents between them."""
+    _deck(b, -2.2, 'station_dark')
+    m = ['hull_light'] * 3 + ['trim_orange'] * 3 + ['hull_light'] + ['trim_orange'] * 3 + ['hull_light'] * 3
+    for y in (-1.9, 1.9):
+        _tube(b, y, 1.6, m)
+        e = 1 if y > 0 else -1
+        for k in range(8):                                   # a row of windows on the tube's outer shoulder
+            x = -3.9 + k * 1.1
+            a0, a1 = math.radians(40), math.radians(55)
+            p = lambda xx, a: (xx, y + e * 1.62 * math.sin(a), -1.7 + 1.62 * math.cos(a))
+            b.decal([p(x - .3, a0), p(x + .3, a0), p(x + .3, a1), p(x - .3, a1)][::e], 'window', (0, e * .7, .7))
+    b.box(0, 0, -2.2, 3.0, 2.6, 1.85, 'station_white', top='station_grey', bevel=.12)
+    b.vents(0, 0, -.35, 2.2, 1.6, 4)
+
+def _berths(b):
+    """Parking berths: a dark deck with two landing spots, a hangar wall with doors on the inner side, fuel arms, edge lamps."""
+    _deck(b, -.9, 'runway')
+    for x in (-3.0, 3.0):
+        o, i = hexagon(2.4, x, .6, math.pi / 6), hexagon(2.1, x, .6, math.pi / 6)
+        for k in range(6):
+            b.decal([(*o[k], -.88), (*o[(k + 1) % 6], -.88), (*i[(k + 1) % 6], -.88), (*i[k], -.88)], 'hazard', (0, 0, 1))
+        for dx in (-2.4, 2.4):
+            for dy in (-1.9, 3.1): b.box(x + dx * .95, dy, -.9, .22, .22, .06, 'light_blue')
+        b.box(x + 1.6, -2.7, -.9, .35, 1.6, .25, 'furn_yellow')                        # the fuel arm
+        b.box(x + 1.6, -1.95, -.9, .6, .3, .35, 'furn_yellow', top='hazard')
+    b.box(0, -3.4, -.9, MOD_L - 1.0, 1.0, .75, 'station_white', top='station_grey', bevel=.08)      # the hangar wall
+    for x in (-4.0, 0.0, 4.0): b.decal([(x - 1.2, -2.89, -.85), (x + 1.2, -2.89, -.85), (x + 1.2, -2.89, -.25), (x - 1.2, -2.89, -.25)], 'metal_black', (0, 1, 0))
+    for k in range(6): b.box(-5 + k * 2, 3.6, -.9, .25, .25, .06, 'lamp_y')
+
+def _yard(b):
+    """Cargo yard: container stacks and a folded crane on a dark deck."""
+    _deck(b, -1.2, 'station_dark')
+    for k, x in enumerate((-4.0, 0.0, 4.0)):                 # drawn in (a part cannot hold copies of other parts)
+        with b.at((x, 1.4, -.2), rz=math.pi * (k % 2)): _containers(b)
+    with b.at((-3.5, -2.4, -.3)): _crane(b)
+    b.box(3.6, -2.4, -1.2, 3.2, 1.6, .5, 'station_grey', top='station_white')
+    b.rivets([(-5.5 + k * 1.1, -3.5) for k in range(11)], -1.2, 'lamp_y', .14)
+
+def _tanks(b):
+    """Fuel tanks: three round tanks on cradles, a pipe run and a pump."""
+    _deck(b, -1.9, 'station_dark')
+    r = 1.9
+    prof = [(0, 0), (.05, r * .43), (.15, r * .71), (.3, r * .92), (.45, r), (.47, r * 1.04), (.53, r * 1.04), (.55, r), (.7, r * .92), (.85, r * .71), (.95, r * .43), (1, 0)]
+    for x in (-4.0, 0.0, 4.0):
+        b.lathe((x, .5, -2 * r), (x, .5, 0), prof, 12, ['mod_power'] * 4 + ['trim_orange'] * 3 + ['mod_power'] * 4)
+        b.box(x, .5, -1.9, 2.6, .5, .5, 'station_grey')
+    b.pipe([(-5.4, -2.6, -1.5), (5.4, -2.6, -1.5)], .22, 'metal', joint='metal_dark')
+    b.pipe([(-5.4, -2.9, -1.5), (5.4, -2.9, -1.5)], .16, 'metal_light', joint='metal_dark')
+    for x in (-4.0, 0.0, 4.0): b.cyl((x, -2.6, -1.5), (x, -1.0, -1.2), .14, .14, 6, 'metal')
+    b.box(5.2, 2.9, -1.9, 1.4, 1.4, 1.0, 'station_white', top='furn_yellow', bevel=.1)
 
 def _dish(b):
-    """A comm dish on a drum."""
+    """A comm dish on a drum (bottom at z = 0)."""
     b.lathe((0, 0, 0), (0, 0, .5), [(0, 1), (1, 1)], 8, 'station_dark', cap1='station_dark')
-    b.lathe((0, 0, .5), (0, 0, 1.0), [(0, .15), (.5, .6), (1, .95)][::1], 8, 'metal_light', cap1='metal_mid')
+    b.lathe((0, 0, .5), (0, 0, 1.0), [(0, .15), (.5, .6), (1, .95)], 8, 'metal_light', cap1='metal_mid')
     b.lathe((0, 0, .5), (0, 0, .9), [(0, .08), (1, .08)], 6, 'metal_dark')
 
-def _house(b):
-    """A hab block 1 x 1, .8 tall: chamfered white box, a dark vent grille on the roof, a lit window strip on one side."""
-    b.prism(chamfer_rect(0, 0, 1, 1, .08), 0, .8, 'station_grey', top='station_white', inset=.05)
-    b.box(0, 0, .8, .62, .32, .03, 'station_dark')
-    for k in range(4): b.box(0, -.12 + k * .08, .83, .56, .03, .02, 'metal_dark')
+def _panel(b):
+    """A solar panel 4 x 9 on a frame: dark glossy cells in a grid."""
+    b.box(0, 0, -.35, 4.0, 9.0, .18, 'station_dark')
+    for i in range(2):
+        for j in range(4):
+            b.box(-1.0 + i * 2.0, -3.375 + j * 2.25, -.17, 1.86, 2.1, .08, 'solar', top='solar')
 
-def _plate(b):
-    """A small roof unit 1 x 1, .4 tall, one dark slot."""
-    b.prism(chamfer_rect(0, 0, 1, 1, .1), 0, .4, 'station_grey', top='station_white', inset=.04)
-    b.box(0, 0, .4, .5, .3, .02, 'station_dark')
+def _corridor(b):
+    """The ring corridor between two pods, along x: a pressurised tube with a band in the middle and a walkway light under it."""
+    L = 2 * RING * math.sin(math.radians(15)) - 2 * POD_R + .4
+    r = .9
+    b.lathe((-L / 2, 0, -r * 1.07), (L / 2, 0, -r * 1.07), [(0, r), (.47, r), (.47, r * 1.07), (.53, r * 1.07), (.53, r), (1, r)], 12,
+            ['hull_light', 'trim_orange', 'trim_orange', 'trim_orange', 'hull_light'])
+    b.box(0, 0, -2.4, L, 1.2, .6, 'station_grey', top='station_dark')
 
-for _k, _f in (('silo', _silo), ('dish', _dish), ('house', _house), ('plate', _plate)): P[_k] = part_def('st_' + _k, _f)
+for _k, _f in (('dish', _dish), ('corridor', _corridor), ('pod', _pod), ('minipod', _minipod), ('homes', _homes), ('berths', _berths), ('yard', _yard), ('fuel', _tanks), ('panel', _panel)):
+    P[_k] = part_def('st_' + _k, _f)
 
-def _facets(b, r0, z0, r1, z1, n, mats, off=0.0):
-    """A ring of flat glass facets from radius r0 (height z0) up to r1 (height z1)."""
-    for k in range(n):
-        a0, a1 = off + 2 * math.pi * k / n, off + 2 * math.pi * (k + 1) / n
-        q = [(r0 * math.cos(a0), r0 * math.sin(a0), z0), (r0 * math.cos(a1), r0 * math.sin(a1), z0),
-             (r1 * math.cos(a1), r1 * math.sin(a1), z1), (r1 * math.cos(a0), r1 * math.sin(a0), z1)]
-        b.face([b.vert(p) for p in q], mats[k % len(mats)])
-
-def _ribs(b, r0, z0, r1, z1, n, off=0.0, w=.14):
-    """White frame bars lying along the facet edges of a dome tier."""
-    for k in range(n):
-        a = off + 2 * math.pi * k / n
-        c, s_ = math.cos(a), math.sin(a)
-        pts = [((r0 * c - s_ * w), (r0 * s_ + c * w), z0 + .03), ((r0 * c + s_ * w), (r0 * s_ - c * w), z0 + .03),
-               ((r1 * c + s_ * w), (r1 * s_ - c * w), z1 + .03), ((r1 * c - s_ * w), (r1 * s_ + c * w), z1 + .03)]
-        b.decal(pts, 'station_white', (0, 0, 1))
-
-def _bay(b, a, R, w, d, z):
-    """One landing bay in the rim: dark floor, a dashed yellow centre line, edge lamps, a cyan stop bar at the inner end."""
+def _spoke(b, a):
+    """A spoke from the hub's corner to its ring pod at angle a: a pressurised tube with bands, a truss beside it, a pipe pair."""
+    r0, r1 = HUB, RING - POD_R + .2
     c, s_ = math.cos(a), math.sin(a)
-    with b.at((c * (R - d / 2), s_ * (R - d / 2), z), rz=a):          # local x = outward, y = across
-        L = d - 3
-        for k in range(4):
-            x0 = -L / 2 + 1 + k * L / 4
-            b.decal([(x0, -.12, .02), (x0 + L / 4 * .55, -.12, .02), (x0 + L / 4 * .55, .12, .02), (x0, .12, .02)], 'lamp_y', (0, 0, 1))
-        b.decal([(-d / 2 + .5, -w / 2 + 1.5, .02), (-d / 2 + 1.0, -w / 2 + 1.5, .02), (-d / 2 + 1.0, w / 2 - 1.5, .02), (-d / 2 + .5, w / 2 - 1.5, .02)], 'light_blue', (0, 0, 1))
-        for sy in (-1, 1):
-            for k in range(5): b.box(-d / 2 + 2 + k * (d - 3) / 4.5, sy * (w / 2 - .7), z, .22, .22, .05, 'lamp_y')
+    def p(r, side, z): return (r * c - side * s_, r * s_ + side * c, z)
+    n = int((r1 - r0) / 5)
+    prof, mats = [(0, .9)], []
+    for k in range(1, n + 1):
+        t = k * 5 / (r1 - r0)
+        prof += [(t - .015, .9), (t - .015, .97), (t + .015, .97), (t + .015, .9)]
+        mats += ['hull_light', 'trim_orange', 'trim_orange', 'trim_orange']
+    prof.append((1, .9)); mats.append('hull_light')
+    b.lathe(p(r0, 0, TOP - .97), p(r1, 0, TOP - .97), prof, 12, mats)
+    L = r1 - r0
+    b.place(P['truss'], p((r0 + r1) / 2, -1.7, TOP - .2), a, (L, 1, 1))
+    for side in (1.35, 1.75): b.cyl(p(r0, side, TOP - .7), p(r1, side, TOP - .7), .14, .14, 6, 'metal')
+    x, y, _ = p(23, 0, 0); b.place(P['minipod'], (x, y, TOP), 0)
+
+def _boom(b, a, r0, r1, z=TOP - .3):
+    c, s_ = math.cos(a), math.sin(a)
+    b.place(P['truss'], ((r0 + r1) / 2 * c, (r0 + r1) / 2 * s_, z), a, (r1 - r0, 1, 1))
 
 def disc(b):
-    """Earth Station, 150 cells across: a round stepped disc, top about at TOP. The dock is the middle of the roof, under the dome."""
-    rnd = random.Random(2)
-    R, W, D, N = 74.5, 13.0, 16.0, 16                                # rim radius, bay width and depth, number of bays
-    zf, zp, zm, zb, zi = TOP - 4.4, TOP - 2.9, TOP - 1.6, TOP - 1.0, TOP - .5      # bay floor, pier tops, middle step, dark band, inner disc
-    b.prism(circ(R, 64), TOP - 6.2, zf, 'station_dark', top='runway', inset=.5)                       # the base slab: it is the bay floors
-    hw = W / 2 + .5                                                                                  # walls: a little wider than the floor line
-    def pt(v, s_, a): return (v * math.cos(a) - s_ * math.sin(a), v * math.sin(a) + s_ * math.cos(a))
-    for k in range(N):                                                                               # the piers between the bays
-        a0, a1 = 2 * math.pi * k / N, 2 * math.pi * (k + 1) / N
-        d0, d1 = math.asin(hw / R), math.asin(hw / R)
-        arc_ = [(R * math.cos(t), R * math.sin(t)) for t in [a0 + d0 + (a1 - a0 - d0 - d1) * j / 3 for j in range(4)]]
-        poly = arc_ + [pt(R - D, -hw, a1), pt(R - D, hw, a0)]
-        b.prism(poly, zf, zp, 'station_grey', top='station_white', inset=.3)
-        am = (a0 + a1) / 2; c, s_ = math.cos(am), math.sin(am)
-        for q in (-1, 0, 1):                                                                         # window dashes along the outer edge
-            x, y = pt(R - 3.0, q * 1.5, am)
-            b.decal([pt(R - 3.0 + e, q * 1.5 + f, am) + (zp + .04,) for e, f in ((-.5, -.3), (.5, -.3), (.5, .3), (-.5, .3))], 'window_cool', (0, 0, 1))
-        x, y = pt(R - 5.5, 0, am); b.place(P['silo'], (x, y, zp), 0, (1.25, 1.25, 1))
-        x, y = pt(R - 9.5, 0, am); b.place(P['plate'], (x, y, zp), am, (3.2, 2.2, 1))
-    for k in range(N): _bay(b, 2 * math.pi * k / N, R, W, D, zf)
-    b.prism(circ(54, 48), zf, zm, 'station_grey', top='station_white', inset=.4)                     # the middle step
-    b.ring(circ(51.7, 64), circ(50.7, 64), zm, zm + .14, 'trim_orange')                              # orange trim ring
-    for k in range(N):                                                                               # dotted lights beside the trim ring
-        am = 2 * math.pi * (k + .5) / N
-        for q in range(-3, 4):
-            b.decal([(((53.0 + e) * math.cos(am + q * .027)) - f * math.sin(am + q * .027), ((53.0 + e) * math.sin(am + q * .027)) + f * math.cos(am + q * .027), zm + .04) for e, f in ((-.2, -.3), (.2, -.3), (.2, .3), (-.2, .3))], 'window_cool', (0, 0, 1))
-    for k in range(8):                                                                               # big hab blocks with a small one at each side
-        a = 2 * math.pi * k / 8
-        x, y = pt(41, 0, a); b.place(P['house'], (x, y, zm), a, (9.5, 6.5, 1))
-        for q in (-1, 1):
-            x, y = pt(42.6, q * 8.6, a); b.place(P['house'], (x, y, zm), a, (4, 3.6, 1))
-        x, y = pt(45.5, 0, a + math.pi / 8); b.place(P['dish'], (x, y, zm), 0, (2.6, 2.6, 1.3))
-    for k in range(16):
-        x, y = pt(46.5, 0, 2 * math.pi * (k + .5) / 16 * 1.0); b.place(P['plate'], (x, y, zm), 2 * math.pi * (k + .5) / 16, (1.6, 1.6, 1)) if k % 2 else None
-    b.prism(circ(37.3, 48), zm, zb, 'station_dark', top='station_dark', inset=.3)                    # the dark band
-    for k in range(24):
-        a = 2 * math.pi * (k + .5) / 24
-        b.decal([pt(36.3 + e, f, a) + (zb + .04,) for e, f in ((-.35, -.5), (.35, -.5), (.35, .5), (-.35, .5))], 'lamp_y', (0, 0, 1))
-    b.prism(circ(35, 48), zb, zi, 'station_grey', top='station_white', inset=.4)                     # the inner disc
+    """Earth Station (art/specs/station_disc.md): hub, spokes, the ring of pods and modules, solar wings, radiator booms."""
+    # the hub and its landing pad; `dock` in the middle
+    b.prism(hexagon(HUB), TOP - 2.6, TOP - .6, 'station_grey', top='station_white', inset=.4)
+    dock(b, hexagon(PAD), z=TOP - .4, lamps=2.2)
+    for a in SPOKES:                                                                  # airlocks where the spokes start
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        with b.at((c * (HUB - .6), s_ * (HUB - .6), TOP - .6), rz=math.radians(a)):
+            b.box(0, 0, -1.0, 2.6, 2.6, .95, 'station_white', top='station_grey', bevel=.12)
+            b.box(1.1, 0, -.4, .3, 1.4, .3, 'lamp_y')
+    put(b, 'tower', HUB + .5, 0, z=TOP - .35)
+    b.place(P['dish'], (-HUB - .4, 0, TOP - 1.4), 0, (1.8, 1.8, 1.4))
+    for a in SPOKES: _spoke(b, math.radians(a))
+    # the ring: twelve pods and the twelve modules between them
+    kinds = ('homes', 'berths', 'yard', 'fuel')
     for k in range(12):
-        x, y = pt(30.2, 0, 2 * math.pi * (k + .5) / 12); b.place(P['silo'], (x, y, zi), 0, (1.8, 1.8, 1.2))
-    # the glass dome: two faceted tiers, white frame bars, a white hub with an orange eye
-    b.prism(circ(25.2, 48), zi, zi + .25, 'station_white', top='station_white', inset=.2)
-    zd = zi + .25
-    _facets(b, 24.4, zd, 15, zd + .75, 24, ['glass'])
-    b.ring(circ(15.3, 24), circ(14.6, 24), zd + .7, zd + .95, 'station_white')
-    _facets(b, 14.6, zd + .95, 6.7, zd + 1.35, 24, ['glass_dark'])
-    _ribs(b, 24.4, zd, 15, zd + .75, 24); _ribs(b, 14.6, zd + .95, 6.7, zd + 1.35, 24)
-    b.lathe((0, 0, zd + 1.3), (0, 0, zd + 1.6), [(0, 6.9), (1, 6.4)], 24, 'station_white', cap1='station_white')
-    b.lathe((0, 0, zd + 1.6), (0, 0, zd + 1.7), [(0, 2.9), (1, 2.9)], 12, 'trim_orange', cap1='trim_orange')
-    b.anchor('dock', (0, 0, zd + 1.7))
+        a = math.radians(30 * k)
+        b.place(P['pod'], (RING * math.cos(a), RING * math.sin(a), TOP), 0)
+        b.box(RING * math.cos(a), RING * math.sin(a), TOP - .1, .3, .3, .1, 'lamp_r' if k % 2 == 0 else 'lamp_b')     # the beacon
+        m = a + math.radians(15); d = MOD_C
+        b.place(P['corridor'], (CHORD * math.cos(m), CHORD * math.sin(m), TOP), m - math.pi / 2)
+        b.place(P[kinds[k % 4]], (d * math.cos(m), d * math.sin(m), TOP), m - math.pi / 2)
+        if kinds[k % 4] == 'berths':                                                  # the berths' anchors, where traffic parks
+            for x in (-3.0, 3.0):
+                lx, ly = x, .6
+                c, s_ = math.cos(m - math.pi / 2), math.sin(m - math.pi / 2)
+                b.anchor('berth', (d * math.cos(m) + lx * c - ly * s_, d * math.sin(m) + lx * s_ + ly * c, TOP - .88))
+    # solar wings on the 0 and 180 deg pods, radiator booms on the 90 and 270 deg pods
+    for sx in (-1, 1):
+        _boom(b, 0 if sx > 0 else math.pi, RING + POD_R - .2, WING - .3)
+        for xc in (46.0, 50.2):
+            for sy in (-1, 1): b.place(P['panel'], (sx * xc, sy * 5.6, TOP - .1), 0)
+        b.box(sx * (WING - .25), 0, TOP - .7, .5, .5, .5, 'lamp_g' if sx > 0 else 'lamp_r')
+    for sy in (-1, 1):
+        _boom(b, math.pi / 2 if sy > 0 else -math.pi / 2, RING + POD_R - .2, BOOM)
+        for r in (45.0, 48.0):
+            for sx in (-1, 1): b.place(P['radiator'], (sx * 2.4, sy * r, TOP - .1), math.pi / 2, (1.3, 1.6, 1))
 
 def rings(b):
     """Twin Ring: two rings side by side, joined by a long dock in the middle."""

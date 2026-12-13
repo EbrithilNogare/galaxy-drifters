@@ -55,7 +55,6 @@ def seed(mid, group, fam):
     if group == 'gun':
         return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.', 'heavy': 'The same housing, taller, one thick barrel with cooling rings, a radiator box at the back.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
     if group == 'thruster': return ('The engine nozzle on a ship slot.', "The recipe's hexagonal nozzle; the game draws the fire.", 'Its own flame (the game draws it).')
-    if group == 'bolt': return ('A shot in flight.', 'A long thin hexagonal prism of pure glow (`laser_glow`, the game sets the side colour); %s.' % ('1 cell long' if k[1] == 'laser' else '1.6 cells long and thicker'), 'Any other colour than `laser_glow`.')
     if group == 'rock':
         kind = k[1] if k[0] == 'rock' else 'cubic'
         return ('The thing you hunt for most of the year: it must say "pick me" from far away; the ore reads by colour.', 'A faceted stone body with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`: the game sets the mineral colour): %s. Size %s of 3 (2 / 3 / 4 cells for richness x1 / x1.5 / x2).' % (ROCK[kind], k[-1]), 'Straight edges everywhere, symmetry, textures.')

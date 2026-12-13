@@ -6,6 +6,20 @@ from mathutils import Vector, Matrix
 
 MATS = {}
 
+# Smooth by angle (docs/design/06-art-style.md -> Rules): an edge whose faces meet at more than SMOOTH degrees stays a hard edge, flatter
+# edges are shaded smooth, so boxes, hexagons, chamfers and plates stay faceted while tanks, domes, curved hulls and planets lose their facets.
+# The one default for every model; a model sets b.smooth (0 = flat) only where it must differ. The normals go into the .glb (export.py).
+SMOOTH = 40
+
+def shade(me, angle=None):
+    """Shade a mesh smooth by angle (degrees; None = SMOOTH, 0 = flat faces)."""
+    a = SMOOTH if angle is None else angle
+    if a <= 0:
+        me.shade_flat()
+        return
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(a))
+
 def lin(c):
     c = c.lstrip('#')
     rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -133,6 +147,8 @@ class B:
         s.interior = False
         s.decals = []    # (face index, normal): single faces that must face one way
         s.instances = [] # (part name, Matrix): copies of a library part, see place()
+        s.radial = None  # a centre (x, y, z): every normal points away from it (a ball: planets, suns), instead of smooth by angle
+        s.smooth = None  # smooth-by-angle in degrees for this mesh; None = SMOOTH (the kit's one default), 0 = flat (see shade)
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -145,6 +161,14 @@ class B:
         """One flat face (2 triangles for a quad) lying on a surface, facing `normal`: windows, slot rings, seams."""
         s.face([s.vert(p) for p in pts], m)
         s.decals.append((len(s.f) - 1, s.T.to_3x3() @ Vector(normal)))
+
+    def outward(s, start=0, centre=(0, 0, 0)):
+        """Make every face from index `start` on face away from `centre` (open shells such as a ball seen from one side,
+        where the normal fix of mesh() cannot tell out from in)."""
+        c = Vector(centre)
+        for i in range(start, len(s.f)):
+            pts = [Vector(s.v[k]) for k in s.f[i]]
+            s.decals.append((i, sum(pts, Vector()) / len(pts) - c))
 
     def place(s, name, loc=(0, 0, 0), rz=0.0, scale=(1, 1, 1)):
         """Put a copy of the library part `name` here (see part_def). Every copy shares one mesh."""
@@ -384,10 +408,12 @@ class B:
         bm.faces.ensure_lookup_table()
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # flat shading in the game: welding is free
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # welded, so smooth faces share their normals
         bm.to_mesh(me); bm.free()
-        for p in me.polygons:
-            p.use_smooth = False
+        shade(me, s.smooth)
+        if s.radial is not None:
+            c = Vector(s.radial)
+            me.normals_split_custom_set_from_vertices([(Vector(v.co) - c).normalized() for v in me.vertices])
         return me
 
     def _anchors(s, ob, name):

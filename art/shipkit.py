@@ -708,7 +708,18 @@ def lab_collector(b, S, gas):
     b.cyl((0, 0, u(3.2)), (0, 0, u(3.75)), u(.5), u(.2), 6, 'furn_dark', cap1='furn_mid')
     P.box(0, 0, 2.3, .26, .24, 'furn_dark', z=3.75, top='furn_mid')
     for e in (-1, 1): P.box(e * .93, 0, .1, .2, 2.7, 'furn_mid', z=.3)          # two struts hold the tank
-    P.face(0, -.882, 1.7, .12, 1.6, 'trim_glow')               # level gauge down the tank's front
+
+LAB_STRIP = (-.882, .9, 1.6)          # metres: the tank's front (y), the foot and the height of its level strip
+
+def lab_strip(b, S):
+    """A tank's level strip, its own object `collector_<gas>_strip` (the Lab screen fills it to the gas level): a cyan gauge down the
+    tank's front, drawn from its origin at the foot upward, so scaling the object's height fills it from the bottom."""
+    decal_rect(b, (0, 0, S.u(LAB_STRIP[2] / 2)), (S.u(.12), S.u(LAB_STRIP[2])), (0, -1, 0), 'trim_glow')
+
+def lab_strip_at(name, S):
+    """(x, y, z) in units, in the room at scale 1, of the foot of a collector's strip."""
+    x, y = LAB_AT[name]
+    return S.u(x), S.u(y + LAB_STRIP[0]), S.u(LAB_STRIP[1])
 
 def lab_crafter(b, S):
     """The crafter: a long bench with a robot arm at its left end reaching over the work cell, finished parts on the right, a gantry behind."""
@@ -845,6 +856,15 @@ def lab_anchors(b, S, lab_y, z, sc):
     for x in (-S.lab[0] * sc / 4, S.lab[0] * sc / 4):
         b.anchor('light_lab', (x, lab_y, z + S.u(3.5)))
 
+def place_lab(b, S, lab_y, z, sc):
+    """The lab on a ship's floor, placed like the game does: the shared `lab` part, the four tanks' level strips as their own parts
+    (`collector_<gas>_strip`, so the game can fill them) and the lab's anchors."""
+    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
+    for name in LAB_NAMES[:4]:
+        x, y, h = lab_strip_at(name, S)
+        b.place(part_def(name + '_strip', lambda bb: lab_strip(bb, S)), (x * sc, lab_y + y * sc, z + h * sc), 0, (sc, sc, sc))
+    lab_anchors(b, S, lab_y, z, sc)
+
 def lab_room(b, S):
     """The lab as one mesh (the ship's `lab` part): the floor and every machine at its place; the standalone model is art/lab.py."""
     lab_materials()
@@ -920,7 +940,6 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
             low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
         low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
         K.P.door(0, lab_y - D / 2 - t / 2, 0, w=door)
-        b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))   # the shared lab model, placed like the game does
-        lab_anchors(b, S, lab_y, z, sc)
+        place_lab(b, S, lab_y, z, sc)
     K.lab_walls = lab_walls
     return K

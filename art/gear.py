@@ -1,4 +1,4 @@
-# Gear: modules, guns, the thruster, bolts (docs/design/11-models.md -> Gear). 1 unit = 1 grid cell.
+# Gear: modules, guns, the thruster (docs/design/11-models.md -> Gear). 1 unit = 1 grid cell.
 # A module is machine units (library parts, one per kind) on a base plate of its cells; a bigger mark has more units.
 # Level lamps use the materials level_1..level_4: the game lights the first <level> of them.
 import math
@@ -74,11 +74,6 @@ def _heavy(g):
     for t in (.4, .62, .84):
         g.lathe((0, t, .18), (0, t + .06, .18), [(0, .12), (1, .12)], 6, 'metal_dark')
 
-def _bolt(r, L):
-    def f(b):
-        b.lathe((0, -L / 2, 0), (0, L / 2, 0), [(0, 0), (.15, r), (.8, r), (1, 0)], 6, 'laser_glow')
-    return f
-
 for kind in UNITS:
     grows = next(m for m in gdd('modules') if m['id'] == kind).get('grows')
     for w, d in (dict.fromkeys(tuple(m['size']) for m in gdd('marks')) if grows else [(1, 1)]):
@@ -86,5 +81,3 @@ for kind in UNITS:
 draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
 draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
 draw('thruster', 'thruster', lambda b: b.place(part_def('thruster', _thruster)))
-draw('bolt_laser', 'bolt', _bolt(.05, 1.0))
-draw('bolt_heavy', 'bolt', _bolt(.09, 1.6))

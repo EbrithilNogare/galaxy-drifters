@@ -25,7 +25,7 @@ def export(objs, path):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), export_format='GLB', use_selection=True, export_apply=True,
-                              export_yup=True, export_normals=False, export_extras=False)
+                              export_yup=True, export_normals=True, export_extras=False)
     print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
 
 def placements(root):

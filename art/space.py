@@ -17,6 +17,7 @@ def patches(mats, scale=1.2, seed=0, cut=None):
     return m
 
 def sun(b):
+    b.radial = (0, 0, 0)
     b.ico(3, 5, patches(['sun_dark', 'sun', 'sun', 'sun_hot'], 2.2, 1), jitter=.04, seed=2)
 
 def _craters(v, spots):
@@ -33,6 +34,7 @@ def _spots(seed, n, lo, hi):
 
 def rocky(b):
     """Mars: three reds, dark plains, seven craters, a pale cap at the north pole."""
+    b.radial = (0, 0, 0)
     off, off2 = Vector((3.7, 1.1, 8.2)), Vector((5.5, 6.1, 2.3))
     spots = _spots(11, 7, 7, 16)
     def face(c, n, i):
@@ -47,6 +49,7 @@ def rocky(b):
 
 def moon(b):
     """The Moon: grey patches, three dark plains, twelve craters with light rims."""
+    b.radial = (0, 0, 0)
     off, off2 = Vector((9.1, 2.4, 1.7)), Vector((2.2, 7.7, 4.4))
     spots = _spots(7, 12, 6, 14)
     def face(c, n, i):
@@ -83,33 +86,202 @@ _ZONES = [
     ('land_dark', (-75, -48, -12, 4)), ('land_dark', (10, 30, -6, 5)), ('land_dark', (95, 155, -10, 8)), ('land_dark', (-92, -77, 7, 17)),   # Amazon, Congo, South-East Asia, Central America
 ]
 
+# ---- Earth: the real continents as their own faces over a smooth sea, turned once so Africa and Europe face the game camera
+EARTH_FACES = (15, 15)      # latitude, longitude (degrees) in the middle of what the game camera sees of Earth: Africa and Europe, north up
+EARTH_BACK = -.15           # sea and cloud faces turned further from the camera than this (cosine) are left out: the backdrop never turns, so the far side is never seen
+LAND_BACK = -.05            # land behind the outline (the sea ball's outline still hides it)
+EARTH_R = 3.4               # the ground; the land lies 0.6% above the sea
+EARTH_CLOUDS = 3.45         # the cloud shell, low, so its patches do not stand out of the outline
+COAST_TOL = .8              # degrees: how far the drawn coast may leave the 1 degree outline (Douglas-Peucker)
+ISLAND_MIN = 3.0            # square degrees: smaller islands are left out
+LAND_STEP = 10.0            # degrees between the inner points of the land (they bend it round the ball)
+
+def earth_view():
+    """(toward the camera, screen up) in model space for the Earth backdrop of Sol, from the game's camera (art.camera: height and back
+    in cells, looking north) and the backdrop's place (data/systems.json: x, y, depth). Unity = (-x, z, -y) of Blender (glTF, glTFast)."""
+    import json, os
+    from shipkit import gdd, HERE
+    cam = gdd('art.camera')
+    sol = json.load(open(os.path.join(HERE, '..', 'data', 'systems.json')))[0]
+    e = next(d for d in sol['backdrop'] if d['model'] == 'planet_terran')
+    rel = Vector((0 - e['x'], cam['height'] + e['depth'], -cam['back'] - e['y']))         # Unity: from the planet to the camera (the ship at the start)
+    to_cam = Vector((-rel.x, -rel.z, rel.y)).normalized()
+    look = Vector((0, cam['back'], -cam['height']))                                       # Unity: the camera looks from (0, height, -back) at the ship
+    look = Vector((-look.x, -look.z, look.y)).normalized()
+    up = Vector((0, 0, 1)); up = (up - up.dot(look) * look).normalized()                  # the camera's up (Unity's LookRotation with world up)
+    north = (up - up.dot(to_cam) * to_cam).normalized()
+    return to_cam, north
+
+def _geo(lat, lon):
+    la, lo = math.radians(lat), math.radians(lon)
+    return Vector((math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)))
+
+def earth_frame():
+    """(to_world, to_geo): turn a geographic unit vector into model space and back, so EARTH_FACES lies toward the camera, north up the screen."""
+    f, u = earth_view()
+    c0 = _geo(*EARTH_FACES)
+    t0 = (Vector((0, 0, 1)) - c0.z * c0).normalized()
+    w0, wf = c0.cross(t0), f.cross(u)
+    def to_world(p): return p.dot(c0) * f + p.dot(t0) * u + p.dot(w0) * wf
+    def to_geo(v):
+        p = v.dot(f) * c0 + v.dot(u) * t0 + v.dot(wf) * w0
+        return math.degrees(math.asin(max(-1, min(1, p.z / p.length)))), math.degrees(math.atan2(p.y, p.x))
+    return to_world, to_geo
+
+def coast_loops():
+    """The coastlines as closed loops of (lon, lat), traced round the 1 degree land grid (marching squares through the cell middles,
+    so the steps become 45 degree cuts), simplified to COAST_TOL; islands under ISLAND_MIN dropped."""
+    import earth_land
+    land = earth_land.mask()
+    def s(i, j): return 1 if 0 <= i < 180 and 0 <= j < 360 and land[i][j] else 0
+    adj = {}
+    def seg(p, q):
+        adj.setdefault(p, []).append(q); adj.setdefault(q, []).append(p)
+    for i in range(-1, 180):
+        for j in range(-1, 360):
+            a, b_, c, d = s(i, j), s(i, j + 1), s(i + 1, j + 1), s(i + 1, j)
+            T, R, Bm, L = (2 * i, 2 * j + 1), (2 * i + 1, 2 * j + 2), (2 * i + 2, 2 * j + 1), (2 * i + 1, 2 * j)
+            k = a * 8 + b_ * 4 + c * 2 + d
+            for p, q in {1: [(L, Bm)], 2: [(Bm, R)], 3: [(L, R)], 4: [(T, R)], 5: [(T, L), (Bm, R)], 6: [(T, Bm)], 7: [(T, L)],
+                         8: [(T, L)], 9: [(T, Bm)], 10: [(T, R), (L, Bm)], 11: [(T, R)], 12: [(L, R)], 13: [(Bm, R)], 14: [(L, Bm)]}.get(k, []):
+                seg(p, q)
+    loops, seen = [], set()
+    for start in adj:
+        if start in seen: continue
+        loop, prev, cur = [start], None, start
+        seen.add(start)
+        while True:
+            nxt = [q for q in adj[cur] if q != prev and (q not in seen or (q == start and len(loop) > 2))]
+            if not nxt: break
+            prev, cur = cur, nxt[0]
+            if cur == start: break
+            seen.add(cur); loop.append(cur)
+        loops.append([(-179.5 + q[1] / 2, max(-90, min(90, 89.5 - q[0] / 2))) for q in loop])
+    def dp(pts):
+        if len(pts) < 3: return pts
+        (x0, y0), (x1, y1) = pts[0], pts[-1]
+        L = math.hypot(x1 - x0, y1 - y0) or 1e-9
+        k, dmax = 0, -1
+        for i in range(1, len(pts) - 1):
+            d = abs((x1 - x0) * (y0 - pts[i][1]) - (x0 - pts[i][0]) * (y1 - y0)) / L
+            if d > dmax: k, dmax = i, d
+        return dp(pts[:k + 1])[:-1] + dp(pts[k:]) if dmax > COAST_TOL else [pts[0], pts[-1]]
+    out = []
+    for lp in loops:
+        if abs(poly_area(lp)) < ISLAND_MIN: continue
+        far = max(range(len(lp)), key=lambda i: (lp[i][0] - lp[0][0]) ** 2 + (lp[i][1] - lp[0][1]) ** 2)
+        simple = dp(lp[:far + 1])[:-1] + dp(lp[far:] + [lp[0]])[:-1]
+        if len(simple) >= 3: out.append(simple)
+    return out, land
+
+def poly_area(p):
+    return sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2
+
+def _inside(loops, x, y):
+    c = False
+    for poly in loops:
+        n = len(poly)
+        for i in range(n):
+            (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1): c = not c
+    return c
+
+ZONE_EDGE = 6.0             # degrees between the points of a climate border; each point wanders up to ZONE_WANDER, so no desert is a box
+ZONE_WANDER = 3.0
+
+def _wander(x, y, k):
+    return ZONE_WANDER * noise.noise(Vector((x * .09, y * .09, 4.1 + k)))
+
+def climate():
+    """The climate borders as polygons and lines in (lon, lat): [(material, polygon)] from _ZONES, and the tundra and boreal lines
+    [(material, [(lon, lat)])], all wandering a little; they go into the land's triangulation as edges, so a colour never crosses them."""
+    zones = []
+    for m, (x0, x1, y0, y1) in _ZONES:
+        c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        pts = []
+        for i in range(4):
+            (ax, ay), (bx, by) = c[i], c[(i + 1) % 4]
+            n = max(1, int(math.hypot(bx - ax, by - ay) / ZONE_EDGE))
+            for k in range(n):
+                x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+                pts.append((x + _wander(x, y, 0), y + _wander(x, y, 1)))
+        zones.append((m, pts))
+    lines = [(m, [(-180 + k * ZONE_EDGE, lat + _wander(k * ZONE_EDGE, lat, 2)) for k in range(int(360 / ZONE_EDGE) + 1)]) for m, lat in (('land_dry', 68), ('land_dark', 52))]
+    return zones, lines
+
+def _above(line, lon, lat):
+    k = min(len(line) - 2, max(0, int((lon + 180) / ZONE_EDGE)))
+    (xa, ya), (xb, yb) = line[k], line[k + 1]
+    return lat > ya + (yb - ya) * (lon - xa) / (xb - xa)
+
+def _land_colour(lon, lat, zones, lines, greenland):
+    if lat < -60 or greenland: return 'ice'                              # Antarctica, Greenland
+    for m, poly in zones:
+        if _inside([poly], lon, lat): return m
+    for m, line in lines:                                                # tundra (68 N), boreal forest (52 N)
+        if _above(line, lon, lat): return m
+    return 'land'
+
 def terran(b):
-    """Earth as it is: the real continents and seas (Natural Earth land, 1 degree grid) on the same 1,280 faces, coloured by climate; a half see-through cloud shell above it."""
+    """Earth as it is, seen from one side: a smooth sea ball coloured by depth, the real continents (Natural Earth, art/earth_land.py)
+    as their own faces just above it, coloured by climate, ice caps, and a half see-through cloud shell; Africa and Europe face the game camera."""
+    b.radial = (0, 0, 0)
+    from mathutils.geometry import delaunay_2d_cdt
     at, near = _earth()
+    to_world, to_geo = earth_frame()
+    f, _ = earth_view()
     off2, off3 = Vector((7.3, 2.2, 5.1)), Vector((0, 0, 0))
-    def ground(c, n, i):
+    def sea(c, n, i):
         v = c.normalized()
-        lat = math.degrees(math.asin(v.y)); lon = (math.degrees(math.atan2(v.x, v.z)) + 20 + 180) % 360 - 180     # Africa and Europe in the middle of the game camera
-        if at(lat, lon):
-            if lat < -62 or (lat > 60 and -75 < lon < -10): return 'ice'          # Antarctica, Greenland
-            for m, (x0, x1, y0, y1) in _ZONES:
-                if x0 <= lon <= x1 and y0 <= lat <= y1: return m
-            if lat > 68: return 'land_dry'                                       # tundra
-            if lat > 52: return 'land_dark'                                      # boreal forest
-            return 'land'
-        if lat > 77 + 3 * noise.noise(v * 4 + off2): return 'ice'                # Arctic sea ice, ragged
+        if v.dot(f) < EARTH_BACK: return None
+        lat, lon = to_geo(v)
+        if lat > 77 + 3 * noise.noise(v * 4 + off2): return 'ice'               # Arctic sea ice, ragged
+        if at(lat, lon): return 'ocean_shallow'                                 # under the land: the shelf shows round the coast
         d = near(lat, lon, 14)
         return 'ocean_shallow' if d <= 4.5 else 'ocean' if d <= 14 else 'ocean_deep'
-    b.ico(4, 3.4, ground, seed=3)
+    b.ico(4, EARTH_R, sea, seed=3)
+    n_sea = len(b.f)
+    loops, land = coast_loops()
+    zones, lines = climate()
+    pts, edges = [], []
+    for lp in loops + [p for _, p in zones]:
+        k = len(pts); pts += [Vector(p) for p in lp]
+        edges += [(k + i, k + (i + 1) % len(lp)) for i in range(len(lp))]
+    for _, ln in lines:
+        k = len(pts); pts += [Vector(p) for p in ln]
+        edges += [(k + i, k + i + 1) for i in range(len(ln) - 1)]
+    green = next(lp for lp in loops if _inside([lp], -42, 72))
+    lat = -90 + LAND_STEP / 2
+    while lat < 90:                                                              # inner points, a degree or more inside the coast
+        step = LAND_STEP / max(.2, math.cos(math.radians(lat)))
+        lon = -180 + step / 2
+        while lon < 180:
+            i, j = int(89.999 - lat), int((lon + 180) % 360)
+            if all(0 <= i + di < 180 and land[i + di][(j + dj) % 360] for di in (-1, 0, 1) for dj in (-1, 0, 1)): pts.append(Vector((lon, lat)))
+            lon += step
+        lat += LAND_STEP
+    vs, _, faces, *_ = delaunay_2d_cdt(pts, edges, [], 0, 1e-6, False)
+    lift = EARTH_R * 1.006
+    for tri in faces:
+        cx = sum(vs[k].x for k in tri) / len(tri); cy = sum(vs[k].y for k in tri) / len(tri)
+        if not _inside(loops, cx, cy): continue
+        w = [to_world(_geo(vs[k].y, vs[k].x)) for k in tri]
+        if max(p.dot(f) for p in w) < LAND_BACK: continue
+        b.face([b.vert(p * lift) for p in w], _land_colour(cx, cy, zones, lines, _inside([green], cx, cy)))
     def sky(c, n, i):
         v = c.normalized()
+        if v.dot(f) < EARTH_BACK: return None
         warp = Vector((v.x, v.y + .25 * math.sin(v.x * 4 + v.z * 3), v.z))     # swirls
         band = noise.noise(Vector((warp.x * 1.1, warp.y * 3.4, warp.z * 1.1)) + off3) + .3 * noise.noise(v * 6 + off2)
-        return 'cloud' if band > .3 else None
-    b.ico(4, 3.58, sky, seed=3)
+        return 'cloud' if band > .36 + .3 * max(0, v.dot(f) - .55) / .45 else None       # thinner over the middle of the view, so Africa shows
+    n_land = len(b.f)
+    b.ico(4, EARTH_CLOUDS, sky, seed=3)
+    b.outward()
+    print('EARTH sea %d land %d clouds %d faces' % (n_sea, n_land - n_sea, len(b.f) - n_land))
 
 def gas(b, r=4.2, sub=4):
     """Bands across the view (the axis lies along +Y), so the camera from above sees stripes; wavy edges, and one oval storm south of the middle."""
+    b.radial = (0, 0, 0)
     mats = ['sand_2', 'sand_4', 'sand_3', 'sand_1', 'sand_3', 'sand_4', 'sand_2', 'sand_4', 'sand_3', 'sand_1', 'sand_4', 'sand_3', 'sand_1', 'sand_2']
     off = Vector((2.3, 5.1, 7.7))
     storm = Vector((0, -.3, 1)).normalized()
@@ -125,6 +297,7 @@ def gas(b, r=4.2, sub=4):
 
 def ringed(b):
     gas(b, 3.8, 3)
+    b.radial = None          # the rings share the mesh: smooth by angle instead
     rnd = random.Random(21)
     with b.at(rx=math.radians(-28), rz=math.radians(18)):
         for r0, r1, m in ((4.8, 5.4, 'ring_2'), (5.6, 6.2, 'ring_1'), (6.3, 6.7, 'ring_3'), (6.8, 7.2, 'ring_2'), (7.35, 7.6, 'ring_1'), (7.65, 7.8, 'ring_3')):

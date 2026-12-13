@@ -2,7 +2,7 @@
 # The machines are the ones of the ships' `lab` part (shipkit.lab_machine: one source), but here every machine is its own named object
 # so the game's Lab screen can draw it and put a live plate over it:
 #   lab_floor, lab_shell (three low rim walls: far, left, right; only in this model, never in the ship), lab_collector_<gas> x4,
-#   lab_crafter, lab_desk, lab_store, lab_rack, lab_specimen; anchors plate_<name> at the top centre of each machine, light_lab.
+#   lab_collector_<gas>_strip x4 (the tanks' level strips, origin at the foot), lab_crafter, lab_desk, lab_store, lab_rack, lab_specimen; anchors plate_<name> at the top centre of each machine, light_lab.
 # 1 unit = 1 grid cell like every model: the room is 16 x 9 m = 2.2 x 1.24 cells, the same size as the `lab` part at scale 1.
 import os, sys
 import bpy
@@ -49,6 +49,7 @@ def build(name='lab'):
         ob = mesh('lab_' + n, lambda b, n=n: shipkit.lab_machine(n, b, S), (u(x), u(y), 0))
         top = max(v.co.z for v in ob.data.vertices)
         _empty('plate_' + n, root, (u(x), u(y), top))
+        if n.startswith('collector_'): mesh('lab_%s_strip' % n, lambda b: shipkit.lab_strip(b, S), shipkit.lab_strip_at(n, S))   # its level strip, own object
     _empty('light_lab', root, (0, 0, u(3.5)))
     return root
 

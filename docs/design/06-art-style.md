@@ -9,7 +9,7 @@ Space is near black, so the shapes read by their lit tops and their few lights. 
 
 ## Rules
 - **Flat colours, no textures.** Every face has one colour from the palette. Detail is geometry or a flat decal face (window, seam, slot ring), never a texture.
-- **Faceted, not rounded.** Hulls are lofted from cross sections with hard edges. No subdivision, no smooth shading, no round caps; hexagons instead of cylinders.
+- **Faceted, shaded by angle.** Hulls are lofted from cross sections with hard edges; no subdivision. Shading is smooth by angle, one default for every model (`art/kit.py` → `SMOOTH`, 40°; user, 2026-12-13): where two faces meet at more than 40° the edge stays hard (boxes, plates, chamfers, hexagonal mounts and sockets), flatter edges are shaded smooth, so 10- and 12-sided tubes, tanks, domes and curved hulls look round. Balls (planets, suns) get normals straight out from their middle (`b.radial`); rocks stay flat (`b.smooth = 0`: nature is faceted). The normals are in the `.glb`; Unity uses them as they are.
 - **Few colours.** Three paint channels (Paint, below) and gunmetal for everything else.
 - **Glow is rare outside.** Only engines, lasers, ore veins, shields, lamps and windows shine. Never a glowing hull, never neon edges. Inside, thin cyan light strips are part of the furniture style (Inside, below).
 - **Low poly.** Stay inside the triangle budget (`art.budget`); spend triangles on the outline, not on small parts.
@@ -85,7 +85,7 @@ Blender builds every model from Python (the kit in `art/`); the AI models, rende
 | Blender (by code) | Game code |
 |---|---|
 | The 11 ships from outside, every floor inside | Paint colours (channels 1 and 2 and their dark shades), the detail layer on the player's ship only, level lamps on modules, vein colour per mineral |
-| Modules, guns, thrusters, bolts | Engine fire that grows with thrust, guns turning, shield hits, breaking apart |
+| Modules, guns, thrusters | Engine fire that grows with thrust, guns turning, beams, shield hits, breaking apart |
 | Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
 | The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
 

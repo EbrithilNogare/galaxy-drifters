@@ -20,7 +20,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 | Thing | Cells across | Metres | On screen |
 |---|---|---|---|
-| Ore piece, bolt, salvage, drop | 0.2–0.5 | 1.5–4 | a speck, read by its glow |
+| Ore piece, salvage, drop | 0.2–0.5 | 1.5–4 | a speck, read by its glow |
 | Module (fit screen only) | 1 × 1 to 2 × 2 | 7–15 | — |
 | Rock | 2 / 3 / 4 (richness x1 / x1.5 / x2) | 15–29 | 40–80 px |
 | Human ships | 3 (Nano) to 14 (Max) | 22–105 | 60–290 px |
@@ -32,13 +32,13 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 
 ## Shared rules for every model
 - **Origin and axes:** the middle of the model at 0, its front +Y, up +Z; the play plane is z = 0. Anything that turns (guns) turns round its origin.
-- **Anchors** are empty nodes the game uses: `laser_<n>` (a gun or a bolt leaves here), `engine_<n>` (fire), `light_<kind>`, `dock` (stations: where the dock buttons appear), `pickup` (where pieces fly from). Numbered front to back, left to right.
-- **Swapped colours:** the game recolours by material name, so a model is built once: `paint_1`/`paint_2` (looks, factions), `vein` (the resource's colour: ore, a salvage band), `level_1`…`level_4` (module lamps: the first <level> are lit), `laser_glow` (the side's bolt colour), `sun`/`sun_hot`/`sun_dark` (tinted by `stars[].color`).
+- **Anchors** are empty nodes the game uses: `laser_<n>` (a gun sits here, its beam leaves here), `engine_<n>` (fire), `light_<kind>`, `dock` (stations: where the dock buttons appear), `pickup` (where pieces fly from). Numbered front to back, left to right.
+- **Swapped colours:** the game recolours by material name, so a model is built once: `paint_1`/`paint_2` (looks, factions), `vein` (the resource's colour: ore, a salvage band), `level_1`…`level_4` (module lamps: the first <level> are lit), `laser_glow` (the side's beam colour), `sun`/`sun_hot`/`sun_dark` (tinted by `stars[].color`).
 - **One glow per model**, at most about 5% of what the camera sees.
 - **Reuse:** everything that repeats is a library part (`kit.part_def`) placed as copies; a family file starts from the parts that exist.
 - **Variation by seed, not by hand:** rocks, wrecks and the Hush are built from a seed, so there are as many as needed and each is rebuilt the same.
 
-## Gear: modules, guns, thrusters, bolts
+## Gear: modules, guns, thrusters
 **What for:** the fit screen shows them inside the ship; guns and thrusters sit outside on the ship's anchors and are seen all the time.
 - **Module:** a machine on a square base plate of its cells (1 × 1, 1 × 2 or 2 × 2, `marks[].size`), at most 5 m (0.69 cell) tall, so it fits under the deck above. The machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show its level (`level_1`…`level_4`: the game lights the first <level> in the mark's colour). A bigger mark is the same machine with more of it (two drums instead of one), not the same machine scaled up.
   - **Shield:** a hexagonal emitter dish facing up in a frame, a blue core (`shield_glow`).
@@ -51,7 +51,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
   - **Pulse Laser:** the twin cannon of the recipe.
   - **Heavy Laser:** the same housing, taller, one thick barrel with cooling rings, a radiator box at the back.
 - **Thruster:** the recipe's hexagonal nozzle; the fire is drawn by the game.
-- **Bolts:** a long thin hexagonal prism of pure glow (`laser_glow`, the game sets the side's colour): Pulse 1 cell long, Heavy 1.6 cells and thicker.
+- No bolt models: lasers are beams the game draws (decision 2026-12-13).
 
 ## Rocks and ore
 **What for:** the thing you hunt for most of the year. A rock must say "pick me" from far away, and its ore must be readable by colour.
@@ -70,7 +70,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 - Every look has a **dock**: a big flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights and painted lines, anchor `dock` in its middle. Around it: control tower, hab blocks with window dashes, cranes, container stacks, tanks, radiators, solar wings, comm masts.
 - Concrete grey (`station_*`), rust trim, dark runways. Built from one set of station parts, so the four looks share them:
   - **Wheel:** a ring of hab blocks on four truss spokes round a hub; the dock is the hub.
-  - **Disc:** Earth Station, made after its pixel picture: a round stepped white disc, 16 landing bays notched into the rim, an orange trim ring, hab blocks and dishes on the middle step, a dark band, silos, and a ribbed glass dome with an orange hub; the `dock` anchor is under the dome.
+  - **Disc** (the id stays `station_disc`): Earth Station, a working wheel after the user's prototype (`art/specs/station_disc.md`), built at its game size, 105 cells: a hexagonal landing hub with the `dock` anchor in its middle, an empty middle crossed by four pressurised spokes, a ring corridor of twelve white pods with modules outside it (homes, parking berths with `berth` anchors, a cargo yard, fuel tanks), two solar wings and two radiator booms.
   - **Twin Ring:** two rings side by side, joined by a long dock in the middle.
   - **Open Docks:** a long spine with piers to both sides, berths between them, cranes over the berths; the dock is the spine's middle.
 
@@ -78,11 +78,11 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 **What for:** where you are. They stay dull and simple so ships, rocks and enemies stand out (Muted background).
 - **Sun:** a faceted ball with patches of three shades (`sun`, `sun_hot`, `sun_dark`, tinted by `stars[].color`); the glow round it is the game's.
 - **Planets**, one model per type of `bodies[].type` in `data/systems.json`, faceted balls with flat colour patches, no textures:
-  - **rocky:** Mars-like, three reds, dark plains, seven craters, a pale cap; **terran:** Earth as it is: the real continents and seas (Natural Earth, `art/earth_land.py`) coloured by climate, ragged ice caps, a mostly see-through cloud shell; **gas:** fourteen wavy bands and one oval storm, with a flat ring system on the ringed one; **moon:** grey, three dark plains, twelve craters. All 1,280 faces (the ringed one 320 plus rings).
+  - **rocky:** Mars-like, three reds, dark plains, seven craters, a pale cap; **terran:** Earth as it is: the real continents as their own faces (coasts traced from Natural Earth, `art/earth_land.py`) over a smooth sea, coloured by climate with wandering borders, ragged ice caps, a mostly see-through cloud shell; turned in the model so Africa and Europe face the game camera, north up, its never-seen far side left out (`space.earth_view`); **gas:** fourteen wavy bands and one oval storm, with a flat ring system on the ringed one; **moon:** grey, three dark plains, twelve craters. All balls of 1,280 faces (Earth adds its land and clouds and drops its far side, about 1,900 triangles; the ringed one 320 plus rings).
 - **Black hole:** in the play plane, 30 cells across. A black faceted ball with a flat disc of three glowing rings round it (hot white inside to dull orange outside), tilted a little toward the camera, and one thin bright ring tight round the ball.
 
 ## Aliens
-Each species has 5 ships (scout, worker, warship, carrier, boss, `09-world.md`) and a station, all from **one shape rule** in code, so a new ship is a new set of numbers. No insides. Guns are part of the hull; `laser_` anchors are where their bolts leave; `engine_` anchors where their (accent-coloured) fire is.
+Each species has 5 ships (scout, worker, warship, carrier, boss, `09-world.md`) and a station, all from **one shape rule** in code, so a new ship is a new set of numbers. No insides. Guns are part of the hull; `laser_` anchors are where their beams leave; `engine_` anchors where their (accent-coloured) fire is.
 Sizes: scout 4, worker 7, warship 12, carrier 16, boss 22 cells long.
 - **Krett** (built, Ember Reach): *triangles and blades of pale crystal.* A dark core hull in arrowhead shapes, wrapped by pale crystal blades swept backward; the accent glows only in the thin seams between blades. Scout: one arrowhead and two blades. Worker: a broad wedge with crystal mandibles for ore. Warship: stacked chevrons, a forest of blades. Carrier: a long keel with racks of little arrowheads. Boss: a crown of huge blades round a glowing seam.
 - **Wenna** (grown, Ember Reach): *threads and webs spun between rocks.* Small rocks bound by thin threads, flat web membranes stretched between them, glowing knots where threads meet. Scout: one rock under a kite of web. Worker: two rocks with a net hanging between them. Warship: three rocks and web sails. Carrier: a web wheel between five rocks with egg sacs (its scouts). Boss: a web cathedral round a big rock.
@@ -101,7 +101,7 @@ Drone (scout, like a Nano): one chunk, growth and three claws. Worker: two chunk
 | File (`art/`) | Builds |
 |---|---|
 | `catalog.py` | The list of models: `@model` registers a builder, its family and its budget; `build(id)`, `check(id)` |
-| `gear.py` | Modules, guns, thruster, bolts |
+| `gear.py` | Modules, guns, thruster |
 | `rocks.py` | Ore rocks, plain rocks, ore pieces |
 | `loot.py` | Wrecks (from any model), salvage, drops |
 | `stations.py` | The station parts, the four human looks, the Sunlighter base |

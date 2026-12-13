@@ -63,7 +63,7 @@ def chunk_object(p, names, cutf, c, recolour, cut_mat, name):
     for v in p.verts: v.co -= c
     me = bpy.data.meshes.new(name); p.to_mesh(me); p.free()
     for m in mats: me.materials.append(kit.MATS[m])
-    for poly in me.polygons: poly.use_smooth = False
+    kit.shade(me)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     return o
 
