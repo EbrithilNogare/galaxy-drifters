@@ -64,7 +64,7 @@ window.GDD = {
       { id: "fit",        deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules: place, swap, move, take out; the ship's numbers follow (first slice: the Nano)" },
       { id: "trade",      deps: [],                    milestone: "M4", desc: "Over a station: sell the cargo for Lode, buy the shop's modules (first slice: Earth Station, tier 1)" },
       { id: "stations",   deps: ["cargo"],             milestone: "M4", desc: "Docking, market, shipyard" },
-      { id: "fleet",      deps: ["stations"],          milestone: "M4", desc: "Own several ships, switch at stations, paints" },
+      { id: "garage",     deps: [],                    milestone: "M4", desc: "Own several ships (one per class), board another at a station, buy a new class for its price (data/ships.json) and a lost one back for 10% (data/garage.json); paints later" },
       { id: "levels",     deps: [],                    milestone: "M4", desc: "XP from what the player does (data/xp.json), levels, the level-up popup; later they unlock ships and modules" },
       { id: "missions",   deps: [],                    milestone: "M1", desc: "Main missions one after another and Earth's contracts: collect, later deliver and hunt; handed in at a station from the cargo (first slice: Night shift and Iron contracts at Earth Station)" },
       { id: "zones",      deps: [],                    milestone: "M5", desc: "Haven / Frontier / Badlands / Void rules" },
@@ -96,11 +96,11 @@ window.GDD = {
       keys:  "W A S D: secondary, direct thrust (desktop only).",
     },
     hud: [
-      { id: "status",  pos: "top-left",     name: "Level, HP, shield, cargo, XP, Lode" },
-      { id: "zone",    pos: "below the map", name: "Place name. Its border, and the map's, has the zone colour" },
-      { id: "radar",   pos: "top-right",    name: "Map: ships, and the station as a grey circle. The map's side toward the station is light blue. Click = galaxy map" },
-      { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules) · Garage (choose or buy a ship)" },
-      { id: "menu",    pos: "left of the map", name: "Icons: Fit (wrench) · Lab · Missions · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one shows its name" },
+      { id: "status",  pos: "top-left",     name: "One glass panel: the level (a ring of XP round the number, the grade's chevrons), bars hull, shield, cargo, XP; Lode and Antimatter under it" },
+      { id: "zone",    pos: "below the map", name: "Place name in the zone colour, the map's rim too; Docked in amber over a station" },
+      { id: "radar",   pos: "top-right",    name: "Round map: ships, and the station as a grey disc. The arc of its rim toward the station is light blue. Click = galaxy map" },
+      { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules and cells) · Garage (board or buy a ship), amber keys" },
+      { id: "menu",    pos: "left of the map", name: "Keys with an icon and a name: Fit (hull plan) · Lab · Missions · Map · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one says what it does" },
       { id: "target",  pos: "above a ship", name: "Name, shield and HP, when focused or hovered" },
     ],
     // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.
@@ -108,7 +108,7 @@ window.GDD = {
       { id: "fit", name: "Fit", open: "Fit button, anywhere outside combat", parts: [
         "The world (enemies too) zooms in on the ship, which turns nose up in the top two thirds of the screen. This is its own zoom; the flight view also zooms with the wheel and a pinch (data/camera.json). The floor picture always has whole pixels.",
         "The lift beside the ship: Floor 2, Floor 1 from the top, Hull (outside, for lasers) at the bottom.",
-        "The bottom third is the ship's own console, a steel plate with screws and three screens.",
+        "The bottom third is the ship's own console, a glass panel with light corners and three screens.",
         "Screen 1, stats: segment gauges for HP, shield, regen, cargo, speed, damage and power in use. What the held module (or the one under the pointer) would change shows on the bar: green segments gained, red lost, and the number beside it.",
         "Screen 2, drawers: one per kind of module, tabs in the kind's colour. Each module shows its picture, level, name and how many are free.",
         "Screen 3, the held module: name, kind, what it adds, its size in cells, its power, how many are free. Messages appear here too.",
@@ -131,13 +131,19 @@ window.GDD = {
         "One big hexagon cut into six touching triangles, one per kind (Mining, Fight, Fleet, Travel, Missions, History), each facing its own edge, its empty cells tinted in the kind's colour, filled from the middle outward. The name and count sit beside each triangle. The grid is sized to the largest kind, never the other way round.",
         "The centre hexagon is your total. Gold = earned, orange edge = the three you are closest to.",
         "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },
-      { id: "trade", name: "Trade", open: "Trade button, only at a station", parts: [
-        "Left: your cargo; click a kind to sell it, or Sell all.",
-        "Right: every module in levels M1 to M4, with price and how many you own. What you cannot afford yet (Lode, or ore for M3 and M4) is dimmed." ] },
-      { id: "garage", name: "Garage", open: "Garage button, only at a station", parts: [
-        "All ship classes in two rows, small ships on top. Yours say Yours, the one you fly says Flying, the rest show their price.",
-        "Click one of yours to fly it; click another to buy it." ] },
-      { id: "map", name: "Galaxy map", open: "Click the small map", parts: [
+      { id: "settings", name: "Settings", open: "Settings key (the gear), anywhere", parts: [
+        "Left: a rail of keys, one per section with its icon: Graphics, Achievements, Account, Debug (the dev build's tools).",
+        "Right: the chosen section as a page, its tabs on top (Graphics: Picture with anti-aliasing and quality, Interface with the UI scale; the others one tab), each setting a row with its name on the left and its choices on the right. A page longer than the screen scrolls." ] },
+      { id: "trade", name: "Trade", open: "Trade key, only at a station", parts: [
+        "Tabs Sell, Buy and Cells (Cells only with the lab); your Lode top right.",
+        "Sell: the clerk's counter offer on the left, one price for the whole hold, large, with Sell all; on the right every resource on its own with its worth and Sell, then the spare modules to sell back.",
+        "Buy: the station's modules, each with what you own (or the level or parts it still needs), its price and Buy; what you cannot take yet is dimmed.",
+        "Cells: a fuel cell with your cells out of what the store holds, its price and Buy, and the module parts you hold." ] },
+      { id: "garage", name: "Garage", open: "Garage key, only at a station", parts: [
+        "Left: the chosen class large as the Mining Office's plan (its grid, engine and laser slots, decks), arrows to step through all classes, and a strip of every class under it: Flying, Yours, Lost, or its level while out of reach.",
+        "Right: the vessel requisition form: its numbers, your level and Lode, and Board (one of yours), Sign and pay (a new one, once its level is reached) or Buy back (a lost one, 10% of the price, no level needed).",
+        "Boarding needs the station and room in the new ship's hold for your cargo; a ship that waited in the garage is repaired." ] },
+      { id: "map", name: "Galaxy map", open: "Map key, or click the small map (a placeholder screen until it is built)", parts: [
         "Full screen: the galaxy's hexagons, one per star system, in the owner's colour with a zone dot; the black hole, and where you are. Neighbours are one edge jump away. Click anywhere to close." ] },
     ],
     controls: [

@@ -15,7 +15,7 @@ namespace GD.Features.Lab.View
         void Strip(LabRoom room, Transform parent, int y, int height)
         {
             var card = Kit.Card(parent, 0, y, rw, height, 3, Plain);
-            int labelW = PixelFont.Width(PixelFont.Normalize("Research"), 1) + 10, full = rw - 16;
+            int labelW = UiFont.WidthUnits(("Research"), 1) + 10, full = rw - 16;
             for (var slot = 0; slot < 3; slot++)
             {
                 var s = slot;
@@ -41,7 +41,7 @@ namespace GD.Features.Lab.View
                     var text = name == null ? "" : LabText.Time(left);
                     time.Text = text;
                     // the name takes what the label and the time leave
-                    what.Text = name == null ? "Idle" : Short(name, full - labelW - PixelFont.Width(PixelFont.Normalize(text), 1) - 10, 1);
+                    what.Text = name == null ? "Idle" : Short(name, full - labelW - UiFont.WidthUnits((text), 1) - 10, 1);
                     what.Color = name == null ? Palette.Dim : Palette.White;
                 });
             }

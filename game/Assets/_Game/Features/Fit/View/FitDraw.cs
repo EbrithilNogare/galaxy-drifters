@@ -11,7 +11,7 @@ namespace GD.Features.Fit.View
     /// ship (the decks), the engine plates on the model's engine anchors, the laser plates on its laser anchors. The model is the user's own ship, not a drawing.</summary>
     public sealed partial class FitScreen
     {
-        static readonly FrameStyle PlateEmpty = new("#a9b8d0d8", "#46506690", "#0b102058"), PlateEngine = new("#4fd1c5e0", "#1d6b6490", "#0b1a1c58"), PlateGun = new("#ff6a5fe0", "#8a2a2490", "#1c0d0d58");
+        static readonly FrameStyle PlateEmpty = new(Palette.Hex("#a9e8ffc8"), Palette.Hex("#0b182258")), PlateEngine = new(Palette.Hex("#4fd1c5e0"), Palette.Hex("#0b1a1c58")), PlateGun = new(Palette.Hex("#ff6a5fe0"), Palette.Hex("#1c0d0d58"));
 
         int z, cs, gx, gy, topH, ch, w, h;
         float scale = 1f;
@@ -48,7 +48,7 @@ namespace GD.Features.Fit.View
             if (pictureFrame) return;
             var canvas = GetComponentInParent<Canvas>();
             scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
-            var frame = Kit.Card(root, (int)pictureRect.x, 0, (int)pictureRect.width, topH, 6, new FrameStyle("#8793a8", "#465066", "#0b1020"));
+            var frame = Kit.Card(root, (int)pictureRect.x, 0, (int)pictureRect.width, topH, 6, FrameStyle.Field);
             pictureFrame = frame.transform;
             picture = FitPicture.Make(view, Mathf.RoundToInt((pictureRect.width - 6) * scale), Mathf.RoundToInt((topH - 6) * scale));
             if (picture == null) return;
@@ -72,7 +72,7 @@ namespace GD.Features.Fit.View
             var outside = layer == shape.Floors;
             if (picture != null && outside != drawnOutside) { picture.Show(outside); drawnOutside = outside; }
             Lift(shape.Floors, big ? 150 : 84);
-            Kit.Text(shipRoot, ship.Name.ToUpperInvariant(), pictureRect.x + 12, 10, Palette.White, big ? 4 : 2, 0, true);
+            Kit.Text(shipRoot, ship.Name.ToUpperInvariant(), pictureRect.x + 12, 10, Palette.White, big ? 4 : 2, 0, TextLook.Rim);
             Size(shape);
             if (!outside) Floor(shape, fitting, layer); else Hull(shape, fitting);
             Highlight();
@@ -173,7 +173,7 @@ namespace GD.Features.Fit.View
         void Module(int x, int y, int width, int height, in Placed placed)
         {
             var colour = Colour(placed.Module);
-            var style = new FrameStyle(colour, Color32.Lerp(colour, new Color32(0, 0, 0, 255), 0.5f), Color32.Lerp(colour, new Color32(8, 12, 24, 255), 0.7f));
+            var style = FrameStyle.Tint(colour, 1f, .3f);
             var card = Kit.Card(shipRoot, x + 1, y + 1, width - 2, height - 2, 3, style);
             card.raycastTarget = true;
             spots.Add(new Spot { Frame = card, Cell = placed.Cell, Corner = 3, Normal = style });

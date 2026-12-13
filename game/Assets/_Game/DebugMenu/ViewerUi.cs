@@ -30,12 +30,12 @@ namespace GD.DebugMenu
             surface.transform.SetAsFirstSibling();            // behind the art: made after it, it would sit on top and swallow every press meant for a button (the viewer's buttons did not answer)
             Gestures = surface.gameObject.AddComponent<ViewerGestures>();
 
-            int Plate(string text) => PixelFont.Width(text, size) + 2 * (Shapes.Tip(0, th) + 8);
+            int Plate(string text) => Kit.KeyWidth(text, size);
             var itemW = Plate("Back");
             foreach (var e in catalog.entries) itemW = Mathf.Max(itemW, Plate(e.name));
             panelW = itemW + 2 * Inset;
 
-            card = Kit.Card(root.Art, 0, 0, panelW, root.Height, 12).rectTransform;
+            card = Kit.Card(root.Art, 0, 0, panelW, root.Height, 6, FrameStyle.Glass).rectTransform;
             Kit.Button(card, Inset, Margin, Plate("Back"), th, "Back", () => back(), size);
             var list = UiScroll.Make(card, Inset, Margin * 2 + th, itemW, 0);
             viewport = list.Viewport;

@@ -51,6 +51,7 @@ namespace GD.EditorTools
         /// <summary>What LateUpdate would do in play: the bodies, then every feature view that has a public <c>Draw()</c> (editor pictures run no LateUpdate).</summary>
         public static void DrawAll(GameRoot root)
         {
+            root.Draw();   // the player's ship drawn as the class flown
             root.Bodies.Draw();
             foreach (var view in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {

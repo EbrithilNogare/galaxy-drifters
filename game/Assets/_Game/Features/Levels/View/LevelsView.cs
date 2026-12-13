@@ -74,9 +74,9 @@ namespace GD.Features.Levels.View
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
             if (!Showing) return;
-            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 110) * z, h = 38 * z + 6, x = (root.Width - w) / 2, y = root.Big ? 70 : 54;
-            var card = Kit.Card(root.Art, x, y, w, h, 6, new FrameStyle("#cfa6ff", "#6b3fa8", "#171028f4"));
-            Kit.Text(card.transform, "Level up", w / 2f, 6 * z, Palette.Hex("#cfa6ff"), z, .5f);
+            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 110) * z, h = 38 * z + 6, x = (root.Width - w) / 2, y = root.Big ? 82 : 64;   // under the menu row
+            var card = Kit.Card(root.Art, x, y, w, h, 6, FrameStyle.Tint(Palette.Of(BarKind.Xp), .9f, .25f));
+            Kit.Text(card.transform, "Level up", w / 2f, 6 * z, Palette.Hex("#cfb6ff"), z, .5f);
             Kit.Text(card.transform, "Level " + level, w / 2f, 6 * z + 12 * z, Palette.White, z * 2, .5f);
         }
     }

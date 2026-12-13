@@ -3,7 +3,6 @@ using GD.App.Sim;
 using GD.App.Sim.Tests;
 using GD.Core.Sim;
 using GD.Features.Missions.Sim;
-using GD.Features.Trade.Sim;
 using NUnit.Framework;
 
 namespace GD.Features.Missions.Tests
@@ -27,7 +26,7 @@ namespace GD.Features.Missions.Tests
         }
 
         static ref Orders Orders(Simulation sim, int player) => ref sim.World.Find<Orders>().Get(player);
-        static int Lode(Simulation sim, int player) => sim.World.Find<Purse>().Get(player).Lode;
+        static int Lode(Simulation sim, int player) => sim.World.Find<Wallet>().Get(player).Lode;   // Core's view of the purse, kept in step by Trade
         static Stock Hold(Simulation sim, int player) => sim.World.Find<Hold>().Get(player).Items;
 
         [Test]
@@ -83,13 +82,13 @@ namespace GD.Features.Missions.Tests
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
             Assert.That(Orders(sim, player).Message, Is.EqualTo("No Iron in the hold."));
 
-            var xp = sim.World.Find<GD.Features.Levels.Sim.Experience>().Get(player).Xp;
+            var xp = GameSave.Capture(sim, player, null, 0).Xp;
             Hold(sim, player).Add("iron", 50);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Contract(0)), player);
             Assert.That(Lode(sim, player), Is.EqualTo(lode + offer.Pay), "paid through the wallet, folded into the purse by Trade");
             Assert.That(Hold(sim, player).Of("iron"), Is.EqualTo(40), "only what was still wanted");
             Assert.That((Orders(sim, player).Active.Count, Orders(sim, player).ContractsDone), Is.EqualTo((2, 1)));
-            Assert.That(sim.World.Find<GD.Features.Levels.Sim.Experience>().Get(player).Xp, Is.EqualTo(xp + 40), "data/xp.json contract");
+            Assert.That(GameSave.Capture(sim, player, null, 0).Xp, Is.EqualTo(xp + 40), "data/xp.json contract");
         }
 
         [Test]

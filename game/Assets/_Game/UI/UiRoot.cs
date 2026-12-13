@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace GD.UI
 {
-    /// <summary>A screen's canvas, scaled to the locked pixel size (design/hud.js pixel): Constant Pixel Size with the whole number of
+    /// <summary>A screen's canvas, scaled to the GUI unit (a Full HD screen is 960 × 540 units, Pixel): Constant Pixel Size with the whole number of
     /// <see cref="Pixel.Scale"/>, kept right when the window changes. Everything of the kit is placed inside <see cref="Art"/>, a rect whose
     /// top-left corner is the screen's and whose size is a whole number of art pixels (<see cref="Width"/> × <see cref="Height"/>), so
     /// nothing lands between two real pixels. <see cref="Big"/> = a phone: the screen builds larger parts and size-2 text.</summary>

@@ -14,7 +14,7 @@ namespace GD.Features.Missions.View
     public sealed partial class MissionsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public const int TabActive = 0, TabContracts = 1, TabDone = 2;
-        static readonly Color32 Line = Palette.Hex("#2a313b"), Fill = Palette.Hex("#ff9f3a"), Row = Palette.Hex("#1a1f26"), RowOn = Palette.Hex("#252d37");
+        static readonly Color32 Line = Palette.A(Palette.Holo, .15f), Fill = Palette.Hex("#ff9f3a"), RowOn = Palette.Hex("#0f3442e0");
 
         ViewContext view;
         bool big;
@@ -95,7 +95,7 @@ namespace GD.Features.Missions.View
             string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
             {
-                int index = i, bw = PixelFont.Width(PixelFont.Normalize(names[i]), z) + 28 * z;
+                int index = i, bw = UiFont.WidthUnits((names[i]), z) + 28 * z;
                 Kit.Button(root, x, 0, bw, rh, names[i], () => Show(index), z).SetOn(tab == i);
                 x += bw + 6 * z;
             }
@@ -139,7 +139,7 @@ namespace GD.Features.Missions.View
         {
             int rowH = 38 * z;
             var on = key == chosen;
-            var card = Kit.Card(root, 0, y, lw, rowH, 6, on ? FrameStyle.Chosen : new FrameStyle(Palette.Hex("#3a4452"), Palette.Hex("#2b333d"), Row));
+            var card = Kit.Card(root, 0, y, lw, rowH, 6, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
             Kit.Text(card.transform, name, 8 * z, 6 * z, Palette.White, z);
@@ -170,15 +170,15 @@ namespace GD.Features.Missions.View
             if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / collect" : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
             Kit.Text(root, isMain ? main.Name : n + " " + ResName(resource), x, y, Palette.White, 2 * z);
             y += 22 * z;
-            var words = Wrap(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (PixelFont.Advance * z));
+            var words = Wrap(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (UiFont.Advance * z));
             int qh = 23 * z + words.Count * 12 * z;
-            var quote = Kit.Card(root, x, y, w, qh, 6, new FrameStyle(Palette.Hex("#3a4452"), Palette.Hex("#2b333d"), Row));
+            var quote = Kit.Card(root, x, y, w, qh, 6, FrameStyle.Row);
             Kit.Text(quote.transform, "Earth Station Control / relay 0.4 s", 12 * z, 7 * z, Palette.Dim, z);
             for (int i = 0; i < words.Count; i++) Kit.Text(quote.transform, words[i], 12 * z, 19 * z + i * 12 * z, Palette.White, z);
             y += qh + 8 * z;
 
             if (!big) { Kit.Text(root, "Objective", x, y, Palette.Dim, z); y += 11 * z; }
-            var goal = Kit.Card(root, x, y, w, 30 * z, 6, new FrameStyle(Palette.Hex("#3a4452"), Palette.Hex("#2b333d"), Row));
+            var goal = Kit.Card(root, x, y, w, 30 * z, 6, FrameStyle.Row);
             Kit.Text(goal.transform, "Bring " + n + " " + ResName(resource) + " to " + station, 10 * z, 7 * z, Palette.White, z);
             Kit.Text(goal.transform, (n - left) + " / " + n, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
             Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, n - left, n);
@@ -222,7 +222,7 @@ namespace GD.Features.Missions.View
             foreach (var m in view.Data.Get(MainMission.Topic()))
             {
                 if (!o.MainDone.Contains(m.Id)) continue;
-                var card = Kit.Card(root, 0, y, w, 30 * z, 6, new FrameStyle(Palette.Hex("#3a4452"), Palette.Hex("#2b333d"), Row));
+                var card = Kit.Card(root, 0, y, w, 30 * z, 6, FrameStyle.Row);
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
                 Kit.Text(card.transform, m.Lode + " LD", w - 10 * z, 6 * z, Palette.LodeText, z, 1);
                 Kit.Text(card.transform, m.Learn, 10 * z, 17 * z, Palette.Dim, z);

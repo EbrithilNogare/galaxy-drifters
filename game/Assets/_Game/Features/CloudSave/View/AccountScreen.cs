@@ -10,7 +10,7 @@ namespace GD.Features.CloudSave.View
     /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). The one question is "is my game safe?", so the largest thing answers it:
     /// signed out "Saved on this device" (and the last guest copy on the server, if any) with Sign in and New account; signed in the nickname, the last cloud copy, Sign out, Sign out everywhere,
     /// Change password and Delete account. The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
-    /// Built only from the kit (Kit, UiButton, UiInput, PixelText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
+    /// Built only from the kit (Kit, UiButton, UiInput, UiText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
     /// Made again when the page changes; the message, the busy state and the time change in place, so typed text stays.</summary>
     public sealed partial class AccountScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
@@ -22,10 +22,10 @@ namespace GD.Features.CloudSave.View
         bool shownBusy, shownSignedIn;
         string shownTime;
         float timeAt = -10;
-        PixelText time;
+        UiText time;
         int messageX, messageY, messageChars;
         string note;   // shown dim in the message's place while there is no message
-        readonly List<PixelText> message = new List<PixelText>();
+        readonly List<UiText> message = new List<UiText>();
         readonly List<UiButton> actions = new List<UiButton>();
         readonly List<UiInput> inputs = new List<UiInput>();
 
@@ -131,7 +131,7 @@ namespace GD.Features.CloudSave.View
             foreach (var b in buttons) { Button(x, y, bw, b.label, b.click); x += bw + gap; }
         }
 
-        int ButtonWidth(string label) => Math.Max(PixelFont.Width(PixelFont.Normalize(label), z) + 2 * Frames.PlateBorder(fh) + 8 * z, big ? 200 : 100);
+        int ButtonWidth(string label) => Kit.KeyWidth(label, z, big ? 200 : 100);
 
         UiButton Button(int x, int y, int bw, string label, Action click, bool action = true)
         {
@@ -144,7 +144,7 @@ namespace GD.Features.CloudSave.View
         void MessageAt(int x, int y, int width)
         {
             messageX = x; messageY = y;
-            messageChars = Math.Max(8, (width + z) / (PixelFont.Advance * z));
+            messageChars = Math.Max(8, (width + z) / (UiFont.Advance * z));
         }
 
         /// <summary>The message, or the page's note (dim) while there is none.</summary>

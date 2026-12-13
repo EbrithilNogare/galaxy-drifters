@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Garage.Editor",
+    "rootNamespace": "GD.Features.Garage.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Garage.Sim", "GD.Features.Garage.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

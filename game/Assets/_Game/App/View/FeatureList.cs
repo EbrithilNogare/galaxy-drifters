@@ -13,6 +13,7 @@ namespace GD.App.View
             GD.Features.Combat.View.CombatView.Start(view);
             GD.Features.Fit.View.FitView.Start(view);
             GD.Features.Trade.View.TradeView.Start(view);
+            GD.Features.Garage.View.GarageView.Start(view);
             GD.Features.Levels.View.LevelsView.Start(view);
             GD.Features.Achievements.View.AchievementsView.Start(view);
             GD.Features.Settings.View.SettingsView.Start(view);

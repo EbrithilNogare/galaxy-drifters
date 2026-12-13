@@ -3,69 +3,70 @@ using UnityEngine;
 
 namespace GD.UI
 {
-    /// <summary>The menu pictures of design/hud.js ICONS: 24 × 24, one colour, [lines, inside], one base-36 number per row, the lowest bit the left pixel.
-    /// Lines are drawn solid, the inside at 30%. Pixel Icon Library by HackerNoon, CC BY 4.0 (docs/credits.md); the ship, the flask and the person are our own.
-    /// A new icon is added here in the same form (docs/design-system.md → Parts).</summary>
+    /// <summary>The GUI's icons (docs/design-system.md → Parts): flat lines 2 units wide on a 24-unit grid with round ends, at most one filled detail, drawn white and tinted by the
+    /// Image that shows them (<see cref="VectorArt"/>). Our own drawings (design/proposals.html, round 2: the menu row in the new style; Fit is "Hull plan"). The two currencies keep their
+    /// own colours: Lode a purple crystal, Antimatter a cyan ring with a bright core. A new icon is one more line here.</summary>
     public static class Icons
     {
         public const int Size = 24;
-        /// <summary>How see-through the inside of an icon is: 30% on the design doc's canvas, which blends the colours as they are written (gamma). The project draws in linear colour,
-        /// where 30% white over the dark plate shows twice as bright, so there 10% gives the same grey (worked out for white over the plate's fill, #0e1424).</summary>
-        public static float SoftAlpha => QualitySettings.activeColorSpace == ColorSpace.Linear ? 0.1f : 0.3f;
-        public static readonly string[] Ids = { "Fit", "Settings", "Missions", "Achievements", "Trade", "Garage", "Account", "Lab" };
+        /// <summary>Texels of an icon's texture: four a unit, so a phone's large keys still get one texel a pixel.</summary>
+        public const int Texels = Size * Frames.TexelsPerUnit;
+        const float Line = 2f;
 
-        static string[] Source(string id) => id switch
+        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter" };
+
+        static VectorLayer[] Source(string id)
         {
-            "Fit" => new[] { "0 0 0 2pz4 1czk ohs ohs nrpc 10etc 18nwg 18bnk 16800 mfeo b7pc c80 640 320 1j0 rg dq 70 3g g 0", "0 0 0 0 0 0 0 35s 35s 9hc m4g 2pz4 1kw sg e8 74 3k 1s w g 0 0 0 0" },   // a wrench: a placeholder until the user picks the final icon (his proposals page)
-            "Settings" => new[] { "0 buo buo 8zmo m580 ztso xpnc h6pc hjqo ys60 4ffri 3syo6 3syo6 4ffri ys60 hjqo h6pc xpnc ztso m580 8zmo buo buo 0", "0 0 0 4qo buo 94dc b8io 5adc 4xc0 a600 kcxc 16u0o 16u0o kcxc a600 4xc0 5adc b8io 94dc buo 4qo 0 0 0" },   // the gear (it was the Fit icon until 2026-12-12)
-            "Missions" => new[] { "0 0 0 0 18y60 4zsou 4ok66 47pdi 3za06 3v2di 3syo6 3rx1i 3reo6 3r6di 3qz9i 3quiu 3quiu 3quiu 4zsou 2hwcc 0 0 0 0", "0 0 0 0 0 0 b8io s3bc 10ioo 14qbc 16u0o 17vnc 18e0o 18mbc 18tfc 18y60 18y60 18y60 0 0 0 0 0 0" },
-            "Achievements" => new[] { "0 0 5m80 5m80 4yebi 4yebi 40oo6 3v2di 3v2di 20cjw 1xjf0 ztso hxdc awo0 5m80 ow0 4qo 4qo 4qo 2t1c 2t1c 2t1c 0 0", "0 0 0 0 1edc 1edc z40o 14qbc 14qbc hjsg kcxc 94dc 4jpc buo 0 0 0 0 0 0 0 0 0 0" },
-            "Trade" => new[] { "0 5kow mgow 2cbk0 4dbwg 4dbls 4u9j4 4uvp4 3tkji 3sydi 4qo06 4ra66 3tnni 3t1hi 4qo06 29dtq 2t4u 26yu 23uu 23uu 2q0u pa0 340 0", "0 0 0 0 0 0 0 0 340 pa0 pa0 340 0 m60 pa0 340 0 m60 pa0 pa0 340 0 0 0" },
-            "Garage" => new[] { "0 4qo 740 d1c d1c phc u80 wlc wlc u80 245c 3io0 6bs0 by1c n6ko 19nno 1i350 1mavo 1w4r0 1edc d1c ow0 0 0", "0 0 4qo buo buo ow0 k5c hs0 hs0 k5c ow0 23k0 4wqo aj1c lrlc 188oo zt7c n5zc ow0 0 buo 0 0 0" },
-            "Account" => new[] { "0 0 ow0 1edc 245c 245c 245c 245c 245c 245c 1edc ow0 0 5m80 b8io guuo guuo guuo guuo guuo mh2o mh2o 0 0", "0 0 0 0 ow0 ow0 ow0 ow0 ow0 ow0 0 0 0 0 0 5m80 5m80 5m80 5m80 5m80 0 0 0 0" },
-            "Lab" => new[] { "0 1kw 6bk 1edc d1c d1c d1c d1c phc 1eo0 2t6o 5mao mh2o mh3c 19atg 18ykk 18y6c 1bxms 18y6c 18y6c 2hwcc 0 0 0", "0 0 0 0 0 0 0 0 0 0 0 0 0 mh2o 18liw 18xrs 18y60 15ypk 18y60 18y60 0 0 0 0" },
-            _ => null,
-        };
+            var w = new Color32(255, 255, 255, 255);
+            VectorLayer S(string d) => new VectorLayer(d, w, Line);
+            VectorLayer F(string d) => new VectorLayer(d, w);
+            return id switch
+            {
+                "Fit" => new[] { S("M12 2l3 5.5v4.5l6 5v3h-6.5l-1 2h-3l-1-2H3v-3l6-5V7.5zM10 9h4v5h-4zM12 9v5M10 11.5h4") },   // Hull plan: your ship from above, its grid inside
+                "Lab" => new[] { S("M9 3h6M10 3v6.5L4.6 18.8A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.2L14 9.5V3"), F("M7.6 15h8.8l2 4.2a.8.8 0 0 1-.7 1H6.3a.8.8 0 0 1-.7-1z") },
+                "Missions" => new[] { S("M8.5 3.5h7v3h-7zM6.5 5H5v16h14V5h-1.5M8.5 12.5l2.3 2.3 4.7-4.8M8.5 17.5h7") },
+                "Map" => new[] { S("M3 12a9 4 0 1 0 18 0a9 4 0 1 0-18 0"), F("M14.6 12a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0M21.4 10a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0") },
+                "Settings" => new[] { S("M18.08 9.99L20.43 10.3L20.43 13.7L18.08 14.01L18.38 12.46L16.84 16.18L17.72 14.87L19.16 16.76L16.76 19.16L14.87 17.72L16.18 16.84L12.46 18.38L14.01 18.08L13.7 20.43L10.3 20.43L9.99 18.08L11.54 18.38L7.82 16.84L9.13 17.72L7.24 19.16L4.84 16.76L6.28 14.87L7.16 16.18L5.62 12.46L5.92 14.01L3.57 13.7L3.57 10.3L5.92 9.99L5.62 11.54L7.16 7.82L6.28 9.13L4.84 7.24L7.24 4.84L9.13 6.28L7.82 7.16L11.54 5.62L9.99 5.92L10.3 3.57L13.7 3.57L14.01 5.92L12.46 5.62L16.18 7.16L14.87 6.28L16.76 4.84L19.16 7.24L17.72 9.13L16.84 7.82L18.38 11.54Z M15.2 12a3.2 3.2 0 1 0 -6.4 0a3.2 3.2 0 1 0 6.4 0") },
+                "Trade" => new[] { S("M4 8.5h15l-3.5-3.5M20 15.5H5l3.5 3.5") },
+                "Garage" => new[] { S("M2.5 20.5V10L12 4.5l9.5 5.5v10.5M6.5 20.5v-7h11v7"), F("M12 14.5l2.4 5h-4.8z") },
+                "Achievements" => new[] { S("M12 14.5a5 5 0 1 0 0-10a5 5 0 1 0 0 10M8.8 13.4L7.2 21l4.8-2.6 4.8 2.6-1.6-7.6"), F("M12 7.2l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z") },
+                "Account" => new[] { S("M12 11.5a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4.5 20.5C4.5 16.5 7.9 14 12 14C16.1 14 19.5 16.5 19.5 20.5") },
+                "Graphics" => new[] { S("M3 4.5h18v12H3zM9 20.5h6M12 16.5v4") },
+                "Debug" => new[] { S("M8 9h8v7a4 4 0 0 1-8 0zM9.5 9V7.5a2.5 2.5 0 0 1 5 0V9M8 12.5H4M16 12.5h4M8 16l-3 2M16 16l3 2M8 9.5L5 7.5M16 9.5l3-2") },
+                "Close" => new[] { S("M6 6l12 12M18 6L6 18") },
+                "Left" => new[] { S("M15 4.5l-7.5 7.5 7.5 7.5") },
+                "Right" => new[] { S("M9 4.5l7.5 7.5-7.5 7.5") },
+                "Cargo" => new[] { S("M4 8l8-4 8 4v8.5l-8 4-8-4zM4 8l8 4 8-4M12 12v8.5") },
+                "Cell" => new[] { S("M7 5.5h10v15H7zM10 3h4v2.5M10 13h4M12 11v4") },
+                "Lock" => new[] { S("M6.5 11h11v9.5h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3") },
+                "Chevron" => new[] { new VectorLayer("M4 7.5l8 8 8-8", w, 4f) },   // a rank mark (the level's grade)
+                "Lode" => new[]
+                {
+                    new VectorLayer("M12 2.2L6.7 8.6V15.8L12 21.8z", Palette.Hex("#d9b8ff")), new VectorLayer("M12 2.2L17.3 8.6V15.8L12 21.8z", Palette.Hex("#8a4fe0")),
+                    new VectorLayer("M12 2.2L9.9 9.5 12 20.1 14.1 9.5z", Palette.Hex("#f2e8ff")),
+                },
+                "Antimatter" => new[]
+                {
+                    new VectorLayer("M19 12a7 7 0 1 0-14 0a7 7 0 1 0 14 0", Palette.Antimatter, 2.4f),
+                    new VectorLayer("M20.34 7.45A9.5 3 -28.65 1 1 3.66 16.55A9.5 3 -28.65 1 1 20.34 7.45", Palette.AntimatterText, 1.1f),
+                    new VectorLayer("M14.2 12a2.2 2.2 0 1 0-4.4 0a2.2 2.2 0 1 0 4.4 0", w),
+                },
+                _ => null,
+            };
+        }
+
+        /// <summary>Whether the icon keeps its own colours (the currencies) instead of taking the Image's.</summary>
+        public static bool Coloured(string id) => id == "Lode" || id == "Antimatter";
 
         static readonly Dictionary<string, Sprite> Cache = new();
 
-        /// <summary>parseInt(s, 36) of hud.js: the digits 0-9 and a-z.</summary>
-        public static int Base36(string s)
-        {
-            var n = 0;
-            foreach (var ch in s) n = n * 36 + (ch <= '9' ? ch - '0' : ch - 'a' + 10);
-            return n;
-        }
+        /// <summary>The icon's texels, top row first.</summary>
+        public static Color32[] Pixels(string id) => VectorArt.Render(Texels, Source(id) ?? throw new System.ArgumentException($"no icon {id}"));
 
-        /// <summary>The 24 rows of a layer (0 = lines, 1 = inside) as numbers, bit i = pixel i from the left. Rows the list leaves out are empty.</summary>
-        public static int[] Rows(string id, int layer)
+        public static Sprite Sprite(string id)
         {
-            var src = Source(id) ?? throw new System.ArgumentException($"no icon {id}");
-            var cells = src[layer].Split(' ');
-            var rows = new int[Size];
-            for (var j = 0; j < Size && j < cells.Length; j++) rows[j] = Base36(cells[j]);
-            return rows;
-        }
-
-        /// <summary>Top-down pixels of an icon in the colour <paramref name="ink"/>: lines opaque, inside at <paramref name="soft"/> alpha.</summary>
-        public static Color32[] Pixels(string id, Color32 ink, float soft)
-        {
-            var px = new Color32[Size * Size];
-            for (var layer = 1; layer >= 0; layer--)   // inside first, the lines over it
-            {
-                var rows = Rows(id, layer);
-                for (var j = 0; j < Size; j++)
-                    for (var i = 0; i < Size; i++)
-                        if ((rows[j] >> i & 1) != 0) px[j * Size + i] = new Color32(ink.r, ink.g, ink.b, layer == 0 ? ink.a : (byte)(ink.a * soft + 0.5f));
-            }
-            return px;
-        }
-
-        public static Sprite Sprite(string id, float soft)
-        {
-            var key = id + soft;
-            if (Cache.TryGetValue(key, out var cached) && cached) return cached;
-            return Cache[key] = Frames.Make(Pixels(id, Palette.Text, soft), Size, Size, Vector4.zero);
+            if (Cache.TryGetValue(id, out var cached) && cached) return cached;
+            return Cache[id] = Frames.Make(Pixels(id), Texels, Texels, Vector4.zero);
         }
     }
 }

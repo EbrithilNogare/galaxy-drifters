@@ -32,6 +32,16 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void EveryShipClassHasItsModelForThePlayer()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ModelSet>(ShipSetup.Asset);
+            Assert.NotNull(set, $"{ShipSetup.Asset} is missing: run ProjectSetup");
+            CollectionAssert.AreEqual(ShipSetup.Wanted(), set.models.Select(e => e.id).ToArray(), "out of date: run ProjectSetup");
+            foreach (var e in set.models) Assert.NotNull(e.model, $"no .glb for ship class {e.id}");
+            Assert.AreEqual(GameRoot.ShipModels, System.IO.Path.GetFileNameWithoutExtension(ShipSetup.Asset), "GameRoot loads it by this name");
+        }
+
+        [Test]
         public void TheShipGetsAThrusterOnEachEngineSlot()
         {
             var body = PlayersShip(out var root);

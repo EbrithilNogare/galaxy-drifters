@@ -20,6 +20,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Hud.Sim.HudFeature.Topics());
             topics.AddRange(GD.Features.Fit.Sim.FitFeature.Topics());
             topics.AddRange(GD.Features.Trade.Sim.TradeFeature.Topics());
+            topics.AddRange(GD.Features.Garage.Sim.GarageFeature.Topics());
             topics.AddRange(GD.Features.Missions.Sim.MissionsFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
@@ -42,6 +43,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
+            systems.AddRange(GD.Features.Garage.Sim.GarageFeature.Systems(data));   // before Trade: it pays through the Wallet that Trade settles; after Combat: it sees a ship lost this tick
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions

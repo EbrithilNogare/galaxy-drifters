@@ -13,11 +13,11 @@ namespace GD.Features.Combat.View
         const int LabelW = 72, LabelBar = 10;
 
         readonly UiRoot root;
-        readonly PixelText nameText;
+        readonly UiText nameText;
         readonly RectTransform label;
         readonly UiBar labelShield, labelHp;
 
-        FightHud(UiRoot root, RectTransform label, PixelText nameText, UiBar labelShield, UiBar labelHp)
+        FightHud(UiRoot root, RectTransform label, UiText nameText, UiBar labelShield, UiBar labelHp)
         {
             this.root = root; this.label = label; this.nameText = nameText;
             this.labelShield = labelShield; this.labelHp = labelHp;
@@ -29,7 +29,7 @@ namespace GD.Features.Combat.View
         {
             var root = UiRoot.Create("Fight HUD", 10);
             var label = Kit.Rect("Target", root.Art, 0, 0, LabelW, 7 + 2 * LabelBar + 4);
-            var name = Kit.Text(label, "", LabelW / 2f, 0, Palette.White, 1, .5f, true);
+            var name = Kit.Text(label, "", LabelW / 2f, 0, Palette.White, 1, .5f, TextLook.Rim);
             var ls = Kit.Bar(label, 0, 10, LabelW, LabelBar, BarKind.Shield);
             var lh = Kit.Bar(label, 0, 10 + LabelBar + 1, LabelW, LabelBar, BarKind.Hp);
             label.gameObject.SetActive(false);

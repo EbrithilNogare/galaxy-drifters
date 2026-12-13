@@ -14,7 +14,7 @@ namespace GD.Features.Fit.View
     /// the Sim decides what is legal. Rebuilt whenever the fitting, the stock or its own state changes, but never in the middle of a drag.</summary>
     public sealed partial class FitScreen : MonoBehaviour, IScreenRefresh
     {
-        static readonly FrameStyle Orange = new("#ffb45f", "#a8661c", "#2a1a0a");
+        static readonly FrameStyle Orange = FrameStyle.Chosen;
 
         sealed class Spot { public Image Frame; public int Cell, Corner; public FrameStyle Normal; }
 
@@ -106,7 +106,7 @@ namespace GD.Features.Fit.View
             if (!p.IsDrawer && !p.IsFitted) return;
             drag = p;
             if (p.IsDrawer) Pick(p.Module, p.Mark);
-            ghost = Kit.Card(root, 0, 0, 30, 30, 3, new FrameStyle(Colour(p.Module), Colour(p.Module), Palette.Hex("#0b1020"))).rectTransform;
+            ghost = Kit.Card(root, 0, 0, 30, 30, 3, FrameStyle.Tint(Colour(p.Module), 1f, .3f)).rectTransform;
             Kit.Text(ghost, Abbreviation(p.Module), 15, 11, Palette.White, 1, .5f);
             Highlight();
         }
@@ -153,7 +153,7 @@ namespace GD.Features.Fit.View
                 var copy = new List<Placed>(fitting);
                 if (drag != null && drag.IsFitted) fits = s.Cell != drag.Cell && rules.Move(shape, copy, drag.Cell, s.Cell) == null;
                 else if (held != null) fits = rules.Put(shape, stock, copy, new Placed(held, heldMark, s.Cell)) == null;
-                s.Frame.sprite = Frames.Card(s.Corner, fits ? Orange : s.Normal);
+                s.Frame.sprite = Frames.Panel(s.Corner, fits ? Orange : s.Normal);
             }
         }
 
@@ -166,7 +166,7 @@ namespace GD.Features.Fit.View
             foreach (var word in text.Split(' '))
             {
                 var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && PixelFont.Width(PixelFont.Normalize(next), z) > width) { Kit.Text(parent, line, x, y, colour, z); y += 11 * z; next = word; }
+                if (line.Length > 0 && UiFont.WidthUnits((next), z) > width) { Kit.Text(parent, line, x, y, colour, z); y += 11 * z; next = word; }
                 line = next;
             }
             if (line.Length > 0) { Kit.Text(parent, line, x, y, colour, z); y += 11 * z; }
@@ -181,7 +181,7 @@ namespace GD.Features.Fit.View
             foreach (var word in text.Split(' '))
             {
                 var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && PixelFont.Width(PixelFont.Normalize(next), z) > width) { lines++; next = word; }
+                if (line.Length > 0 && UiFont.WidthUnits((next), z) > width) { lines++; next = word; }
                 line = next; at++;
             }
             return lines;

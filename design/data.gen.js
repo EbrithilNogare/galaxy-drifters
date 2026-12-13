@@ -524,6 +524,12 @@ window.GDD_DATA = {
    "lootMax": 3
   }
  ],
+ "garage": [
+  {
+   "id": "default",
+   "lostShare": 0.1
+  }
+ ],
  "graphics": [
   {
    "id": "default",

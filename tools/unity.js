@@ -26,8 +26,10 @@ function editor() {
 
 function editorOpen() { // Unity locks a project it has open
   if (!fs.existsSync(path.join(game, 'Temp/UnityLockfile'))) return false;
-  if (process.platform !== 'win32') return true;
-  return /Unity\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Unity.exe'], { encoding: 'utf8' }).stdout);
+  if (process.platform === 'win32') return /Unity\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Unity.exe'], { encoding: 'utf8' }).stdout);
+  // Mac/Linux: a crashed batch run leaves the file behind; only a live Unity with this project open counts (Unity takes a stale lock over)
+  const ps = spawnSync('ps', ['-axo', 'command'], { encoding: 'utf8' }).stdout || '';
+  return ps.split('\n').some(l => /Unity(\.app|\b)/.test(l) && !/Unity Hub|Licensing/.test(l) && (l.includes(game) || !/-batchmode/.test(l)));
 }
 
 const ARGS = {

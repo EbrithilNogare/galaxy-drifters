@@ -79,8 +79,8 @@ namespace GD.Features.Mining.View.Tests
             var near = view.Marks.Of(8);
             var queued = view.Marks.Of(9);
             Assert.NotNull(near); Assert.NotNull(queued);
-            Assert.AreEqual(8, near.GetComponent<GD.UI.PixelRects>().Rects.Count, "four corners of two bars each");
-            Assert.Greater(near.GetComponent<GD.UI.PixelRects>().Rects[0].c.r, queued.GetComponent<GD.UI.PixelRects>().Rects[0].c.r, "the queued corners are dimmer");
+            Assert.AreEqual(8, near.GetComponent<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
+            Assert.Greater(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, queued.GetComponent<GD.UI.UiRects>().Rects[0].c.r, "the queued corners are dimmer");
             view.PoseTime = 50.05f;
             view.Draw();
             var closing = near.sizeDelta.x;

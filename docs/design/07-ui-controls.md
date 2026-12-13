@@ -17,19 +17,18 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 - Click an ore or a wreck to pick it up; the ship flies to it when needed. A tapped rock gets **four orange L-shaped corners** round it on the screen, nothing else (they snap in, stay while it is the target and vanish when it is picked up); a rock waiting in the queue gets dimmer corners (`data/mining.json`).
 
 ## GUI
-Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts and the reasons: `docs/design-system.md`.
-- **Pixel size is locked (GUI only; the world is 3D):** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
-  with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
-- Phones keep the pixel size and get larger parts and text (`big`).
-- Top left: level, HP, shield, cargo, XP, Lode (a purple crystal) and under it Antimatter (a cyan ring), each on its own plate.
+Flat dark glass with thin cyan light (decisions 2026-12-12 "GUI style"). Colours, letters, parts and the reasons: `docs/design-system.md`.
+- **GUI unit (GUI only; the world is 3D):** a Full HD screen is 960 × 540 units, so 1 unit = 2 real pixels; other screens a whole number of real pixels a unit from the **real** pixels of the device (CSS size × devicePixelRatio), times the GUI factor (`data/graphics.json`: smaller on a desktop). No zoom.
+- Phones keep the unit and get larger parts and text (`big`).
+- Top left: one glass panel with the level (a ring of XP round the number, the grade's chevrons under it) and the bars hull, shield, cargo, XP; under it Lode (a purple crystal) and Antimatter (a cyan ring).
 - Bottom right: an achievement slides in, waits and leaves. On web the corner itself belongs to the HTML fullscreen button (40 px, 12 px from the edges): the achievement sits above it.
-- Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
-  The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
-- The side of the map that faces the station is light blue (not while you are over the station).
-- **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit (a wrench, a placeholder until the user picks the icon), Lab, Missions and Settings (the gear: Graphics, Achievements, Account, Debug); over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
+- Top right: the round map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey disc, no resources.
+  The place name is below it in the zone colour, the map's rim too (green = peaceful); "Docked" under it over a station. Clicking the map opens the galaxy map (a placeholder screen until it is built).
+- The arc of the map's rim that faces the station is light blue (not while you are over the station).
+- **Menu:** one row of keys left of the map, each an icon with its name. Always Fit (the hull plan), Lab, Missions, Map and Settings (the gear: Graphics, Achievements, Account, Debug); over a station also Trade (sell cargo, buy modules) and Garage (board or buy a ship), in amber. Pointing at one says what it does. Every new menu goes there.
 - **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit has its own zoom on the ship; the Lab is the same kind of picture: it opens zoomed from the whole ship onto its lab (about 0.6 s, the camera tilting to 40 degrees), with a plate on every machine.
 - **Camera zoom (decided 2026-12-11):** the player zooms the flight view with the mouse wheel and a two-finger pinch, between limits in `data/camera.json` (1 = how the game starts; the angle stays). Over a screen frame or a button nothing zooms; two fingers on the world steer nothing.
-- **Phones:** a button that is tapped is at least `data/hud.json` `phoneTapMin` (56) art pixels high: the menu hexagons (88), the map, the Close button of a screen. Screens open from the menu; Achievements is a section of Settings (so do the Lab and Missions when the game has not their features). A dot on a menu button means news: the Lab's shows while something finished that its screen has not shown, the Missions' while the ship is at a station where an order it has cargo for can be handed in. The order tracked by Missions shows as a line under the status block ("Night shift  120/300 Iron"). Taps on the GUI never fly the ship.
+- **Phones:** a button that is tapped is at least `data/hud.json` `phoneTapMin` (56) units high: the menu keys (64), the map, the Close key of a screen. Screens open from the menu; Achievements is a section of Settings (so do the Lab and Missions when the game has not their features). A dot on a menu button means news: the Lab's shows while something finished that its screen has not shown, the Missions' while the ship is at a station where an order it has cargo for can be handed in. The order tracked by Missions shows as a line under the status block ("Night shift  120/300 Iron"). Taps on the GUI never fly the ship.
 - No virtual stick, no action buttons.
 
 ## Starting the game

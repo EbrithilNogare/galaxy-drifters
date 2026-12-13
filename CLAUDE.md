@@ -65,7 +65,7 @@ Each fact has one home. Link to it, never copy it.
 | `art/` | Blender kit (Python) that builds every 3D model by code and exports it into `game/Assets/_Game/Art/Models/`. Art rules: `docs/design/06-art-style.md`; how: skill `ship-model` |
 | `data/` | All game data the game reads, one JSON file per topic (`ships`, `flight`, `layers`; the rest moves out of `design/gdd-data.js` when the game first needs it). `node tools/data.js` copies it into `design/data.gen.js` for the design pages |
 | `design/renders/` | Blender renders of the models for the design doc |
-| `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
+| `design/ship-view.js`, `hud.js` | Helpers to show sprites; the old pixel GUI the design doc still draws (the game's GUI: `docs/design-system.md`) |
 | `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
 | `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `global.json`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup (a hook writes missing `.meta` files in cloud sessions), repo settings, the .NET SDK pin, npm commands, licence, readme |
 | `design/board.html` | The page of the board. Its tasks live in its database |

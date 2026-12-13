@@ -65,6 +65,20 @@ namespace GD.EditorTools
         }
     }
 
+    /// <summary>The player's ships: one model for every class of data/ships.json, so the ship drawn follows the class flown (a ship boarded in the garage, the free ship after a loss). Read by App/View/GameRoot.</summary>
+    public static class ShipSetup
+    {
+        public const string Asset = "Assets/_Game/App/View/Resources/ShipModels.asset";
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory("Assets/_Game/App/View/Resources");
+            ModelSetups.Run(Asset, Wanted());
+        }
+
+        public static List<string> Wanted() => ModelSetups.Data().Get(Ships.Topic()).Select(s => s.Id).ToList();
+    }
+
     /// <summary>Combat's models: the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
     public static class CombatSetup
     {

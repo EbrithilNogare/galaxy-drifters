@@ -60,7 +60,7 @@ function main() {
   if (changed.some(f => /^(game|data)\//.test(f))) {
     let unity = true;
     try { require('./unity').editor(); } catch { unity = false; }
-    if (unity) { if (run('unity compile', ['tools/unity.js', 'compile'])) run('unity test', ['tools/unity.js', 'test']); }
+    if (unity) { if (run('unity compile', ['tools/unity.js', 'compile'])) { run('unity test', ['tools/unity.js', 'test']); run('unity playmode', ['tools/unity.js', 'test', 'playmode']); } } // playmode too: the boot smoke test went red on GitHub only (2026-12-12)
     else ran.push('skip unity (not installed here: GitHub\'s Unity check proves it after the push)');
   }
   if (changed.some(f => /^(design\/(gdd-data|ship-rules)\.js$|data\/)/.test(f))) run('balance.js', ['tools/balance.js']);

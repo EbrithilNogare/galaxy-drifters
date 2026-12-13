@@ -115,7 +115,7 @@ namespace GD.Features.Achievements.View
                     var p = At(cells[j]);
                     var back = Kit.Hex(root, (int)p.x - bw / 2, (int)p.y - bh / 2, bw, bh, tint);   // the kind's colour shows round every cell, also the empty ones
                     back.raycastTarget = false;
-                    if (j >= list.Count) { Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, new FrameStyle("#1f2738", "#161c2a", Tinted(kind.Color))); continue; }
+                    if (j >= list.Count) { Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, new FrameStyle(Palette.A(color, .3f), Palette.A(Color32.Lerp(Palette.Glass, color, .18f), .9f))); continue; }
                     Cell_(list[j], now, p, fw, fh, near.Contains(list[j]), Color(kind));
                 }
                 // the kind's name sits outside its edge
@@ -127,24 +127,14 @@ namespace GD.Features.Achievements.View
                 Kit.Text(root, kind.Name, lx, ly - 8 * z, color, z, .5f);
                 Kit.Text(root, got + "/" + list.Count, lx, ly + (big ? 10 : 4), got == list.Count ? Palette.Gold : Palette.Dim, z, .5f);
             }
-            var mid = Kit.Plate(root, (int)cx - fw / 2, (int)cy - fh / 2, fw, fh, new FrameStyle("#c58cff", "#5a3290", "#1a1030"));
+            var mid = Kit.Plate(root, (int)cx - fw / 2, (int)cy - fh / 2, fw, fh, FrameStyle.Tint(Palette.Lode, 1f, .3f));
             var total = gotTotal + "/" + all.Length;
-            var ts = PixelFont.Width(total, z) <= fw - 6 ? z : 1;
+            var ts = UiFont.WidthUnits(total, z) <= fw - 6 ? z : 1;
             Kit.Text(mid.transform, total, fw / 2f, (fh - 7 * ts) / 2f, Palette.White, ts, .5f);
             Detail(now, W - detailW, 0, detailW, H, z);
         }
 
         static Color32 Color(AchievementKind k) => Palette.Hex(k.Color);
-
-        /// <summary>The kind's colour a fifth strong over the dark of an empty cell.</summary>
-        static string Tinted(string html)
-        {
-            var c = Palette.Hex(html);
-            int[] dark = { 8, 11, 20 }, mine = { c.r, c.g, c.b };
-            var s = "#";
-            for (var i = 0; i < 3; i++) s += Mathf.RoundToInt(mine[i] * .22f + dark[i] * .78f).ToString("x2");
-            return s;
-        }
 
         float Share(Achieved a, Achievement x) => Mathf.Clamp01(CountOf(a, x) / (float)x.Goal);
 
@@ -185,10 +175,10 @@ namespace GD.Features.Achievements.View
             var a = all[index];
             var earned = Has(now, index);
             var on = a.Id == chosen;
-            var style = on ? new FrameStyle("#ffe09a", "#b5641a", "#2a1a10")
-                : nearOne ? new FrameStyle("#ff9f3a", "#8a4a14", "#171018")
-                : earned ? new FrameStyle("#ffc23d", "#8a5a14", "#2a2010")
-                : new FrameStyle("#465066", "#2a3142", "#10162a");
+            var style = on ? FrameStyle.Lit
+                : nearOne ? FrameStyle.Chosen
+                : earned ? FrameStyle.Tint(Palette.Gold, .9f, .25f)
+                : FrameStyle.Tint(kindColor, .35f, .1f);
             var frame = Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, style);
             var button = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
             frame.raycastTarget = true;
@@ -208,9 +198,8 @@ namespace GD.Features.Achievements.View
                 var res = Resource.Find(view.Data, a.Pic);
                 var color = res == null ? Palette.Dim : Palette.Hex(res.Color);
                 int w = 20 * k, h = 18 * k;
-                var dark = Kit.Hex(parent, Pixel.Round(cx) - w / 2, Pixel.Round(cy) - h / 2, w, h, Palette.Outline);
-                var gem = Kit.Hex(dark.transform, 2, 2, w - 4, h - 4, color);
-                dark.canvasRenderer.SetAlpha(alpha); gem.canvasRenderer.SetAlpha(1f);
+                var gem = Kit.Plate(parent, Pixel.Round(cx) - w / 2, Pixel.Round(cy) - h / 2, w, h, FrameStyle.Tint(color, 1f, .55f));
+                gem.canvasRenderer.SetAlpha(alpha);
                 return;
             }
             var icon = Kit.Icon(parent, a.PicKind == "ship" ? "Garage" : "Fit", cx, cy, k);
@@ -221,14 +210,14 @@ namespace GD.Features.Achievements.View
         {
             var a = Find(chosen);
             var index = Array.IndexOf(all, a);
-            var card = Kit.Card(root, x0, y0 + 2, w, h - 4, 12, new FrameStyle("#8793a8", "#465066", "#081018f0"));
+            var card = Kit.Card(root, x0, y0 + 2, w, h - 4, 6, FrameStyle.Glass);
             var earned = Has(now, index);
             Picture(card.transform, a, w / 2f, 20 * z + 22, 2, earned ? 1f : 0.45f);
             var y = 20 * z + 56;
-            var nameSize = PixelFont.Width(PixelFont.Normalize(a.Name), 2) <= w - 20 && big ? 2 : z;
+            var nameSize = UiFont.WidthUnits((a.Name), 2) <= w - 20 && big ? 2 : z;
             Kit.Text(card.transform, a.Name, w / 2f, y, earned ? Palette.GoldText : Palette.White, nameSize, .5f);
             y += (big ? 26 : 16);
-            foreach (var line in Wrap(PixelFont.Normalize(a.Text), (w - 24) / (7 * z)))
+            foreach (var line in Wrap(UiFont.Normalize(a.Text), (w - 24) / (UiFont.Advance * z)))
             {
                 Kit.Text(card.transform, line, w / 2f, y, Palette.Dim, z, .5f);
                 y += big ? 20 : 12;
@@ -240,7 +229,7 @@ namespace GD.Features.Achievements.View
             if (earned) { Kit.Text(card.transform, "Earned", w / 2f, y, Palette.Good, z, .5f); return; }
             var have = CountOf(now, a);
             var said = Spaced(have) + "/" + Spaced(a.Goal);
-            var bs = PixelFont.Width(said, z) <= w - 28 - 12 ? z : 1;
+            var bs = UiFont.WidthUnits(said, z) <= w - 28 - 12 ? z : 1;
             var bar = Kit.Bar(card.transform, 14, y, w - 28, big ? 20 : 16, BarKind.Cargo, "", bs);
             bar.Set(have, a.Goal, said);
             y += big ? 28 : 22;

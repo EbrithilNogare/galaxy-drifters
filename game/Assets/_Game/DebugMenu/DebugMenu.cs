@@ -55,13 +55,13 @@ namespace GD.DebugMenu
             foreach (var (label, act) in Tools)
             {
                 var run = act;
-                int w = PixelFont.Width(PixelFont.Normalize(label), z) + 2 * (Shapes.Tip(0, bh) + 8 * z);
+                int w = Kit.KeyWidth(label, z);
                 if (x > 0 && x + w > width) { x = 0; y += bh + gap; }
                 Kit.Button(pane, x, y, w, bh, label, () => run(), z);
                 x += w + gap;
             }
             y += bh + 3 * gap;
-            Kit.Text(pane, PixelFont.Normalize(BuildInfo.Line), 0, y, Palette.Dim, z);
+            Kit.Text(pane, UiFont.Normalize(BuildInfo.Line), 0, y, Palette.Dim, z);
         }
     }
 }

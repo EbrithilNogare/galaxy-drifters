@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -6,13 +7,13 @@ namespace GD.UI
 {
     public enum Corner { TopLeft, TopRight, BottomLeft, BottomRight }
 
-    /// <summary>The parts of the GUI (docs/design-system.md → Parts), made from code. Every position and size is in whole art pixels, measured from the
+    /// <summary>The parts of the GUI (docs/design-system.md → Parts), made from code. Every position and size is in GUI units, measured from the
     /// parent's top-left corner (or the corner you name); nothing is a prefab and no picture is a file. Screens are built from these and
-    /// <see cref="UiRoot"/>; a missing part is added here in the same style, a copy of design/hud.js.</summary>
+    /// <see cref="UiRoot"/>; a missing part is added here in the same style.</summary>
     public static class Kit
     {
-        /// <summary>A child rect x, y art pixels in from the corner of its parent, w × h.</summary>
-        public static RectTransform Rect(string name, Transform parent, int x, int y, int w, int h, Corner corner = Corner.TopLeft)
+        /// <summary>A child rect x, y units in from the corner of its parent, w × h.</summary>
+        public static RectTransform Rect(string name, Transform parent, float x, float y, float w, float h, Corner corner = Corner.TopLeft)
         {
             var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
@@ -24,143 +25,142 @@ namespace GD.UI
             return rt;
         }
 
-        /// <summary>Hexagon plate (hud.js frame), pointed left and right. w should be at least <see cref="Frames.PlateMinWidth"/>.</summary>
-        public static Image Plate(Transform parent, int x, int y, int w, int h, FrameStyle? style = null, Corner corner = Corner.TopLeft)
-        {
-            var img = Rect("Plate", parent, x, y, w, h, corner).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Plate(h, style ?? FrameStyle.Default); img.type = Image.Type.Sliced; img.raycastTarget = false;
-            return img;
-        }
-
-        /// <summary>Card or panel (hud.js card): fixed corners (6 for a small card, 12 for a panel), straight edges that grow. h at least <see cref="Frames.CardMinHeight"/>.</summary>
-        public static Image Card(Transform parent, int x, int y, int w, int h, int corner = 6, FrameStyle? style = null, Corner at = Corner.TopLeft)
+        /// <summary>A panel, card or row of any size: round corners (<paramref name="corner"/> units: 6 for a panel, 4 for a card, 2 for a small row), a flat fill and a thin edge.</summary>
+        public static Image Card(Transform parent, float x, float y, float w, float h, int corner = 4, FrameStyle? style = null, Corner at = Corner.TopLeft)
         {
             var img = Rect("Card", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Card(corner, style ?? FrameStyle.Default); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            img.sprite = Frames.Panel(corner, style ?? FrameStyle.Row); img.type = Image.Type.Sliced; img.raycastTarget = false;
             return img;
         }
 
-        /// <summary>Text (hud.js text). x is the point it is aligned to (align 0 left, .5 middle, 1 right), y the top of a line 7 × size high.
-        /// Size 1 on desktop, 2 for titles and on phones, 4 for one thing per screen. rim = black outline, for text over space.</summary>
-        public static PixelText Text(Transform parent, string s, float x, float y, Color32? color = null, int size = 1, float align = 0, bool rim = false)
+        /// <summary>A soft light round a rect (a lit key, a panel over the world that should read as projected light).</summary>
+        public static Image Glow(Transform parent, float x, float y, float w, float h, int corner, Color32 colour, int reach = 4)
+        {
+            var img = Rect("Glow", parent, x - reach, y - reach, w + 2 * reach, h + 2 * reach).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Glow(corner, reach, colour); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>A hexagon plate pointed left and right (the honeycomb's cells). w should be at least <see cref="Frames.PlateMinWidth"/>.</summary>
+        public static Image Plate(Transform parent, float x, float y, float w, int h, FrameStyle? style = null, Corner corner = Corner.TopLeft)
+        {
+            var img = Rect("Plate", parent, x, y, w, h, corner).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Plate(h, style ?? FrameStyle.Row); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>A filled hexagon w × h in one colour, pointed left and right.</summary>
+        public static Image Hex(Transform parent, float x, float y, float w, int h, Color32 color)
+        {
+            var img = Plate(parent, x, y, w, h, new FrameStyle(color, color, color));
+            img.name = "Hex";
+            return img;
+        }
+
+        /// <summary>Text. x is the point it is aligned to (align 0 left, .5 middle, 1 right), y the top of its capitals; the line is 7 × size units high.
+        /// Size 1 on desktop, 2 for titles and on phones, 3 or 4 for one thing per screen. <paramref name="look"/>: <see cref="TextLook.Rim"/> for text over the world.</summary>
+        public static UiText Text(Transform parent, string s, float x, float y, Color32? color = null, float size = 1, float align = 0, TextLook look = TextLook.Plain)
         {
             var rt = Rect("Text", parent, 0, 0, 0, 0);
-            var t = rt.gameObject.AddComponent<PixelText>();
-            t.Setup(s, size, align, rim, x, y, color ?? Palette.Text);
+            var t = rt.gameObject.AddComponent<UiText>();
+            t.Setup(s, size, align, look, x, y, color ?? Palette.Text);
             return t;
         }
 
-        /// <summary>A menu picture centred on (cx, cy), k times as large (2 on phones).</summary>
-        public static Image Icon(Transform parent, string id, float cx, float cy, int k = 1)
+        /// <summary>An icon centred on (cx, cy), 24 × k units, tinted pale cyan (the currencies keep their own colours).</summary>
+        public static Image Icon(Transform parent, string id, float cx, float cy, float k = 1)
         {
-            var img = Rect("Icon " + id, parent, Pixel.Round(cx) - 12 * k, Pixel.Round(cy) - 12 * k, Icons.Size * k, Icons.Size * k).gameObject.AddComponent<Image>();
-            img.sprite = Icons.Sprite(id, Icons.SoftAlpha); img.raycastTarget = false;
+            float s = Icons.Size * k;
+            var img = Rect("Icon " + id, parent, cx - s / 2f, cy - s / 2f, s, s).gameObject.AddComponent<Image>();
+            img.sprite = Icons.Sprite(id); img.raycastTarget = false;
+            img.color = Icons.Coloured(id) ? Color.white : (Color)Palette.Ink;
             return img;
         }
 
-        /// <summary>A bar made of hexagon cells (hud.js bar), w × h, label on the left, value on the right.</summary>
-        public static UiBar Bar(Transform parent, int x, int y, int w, int h, BarKind kind, string label = "", int size = 1)
+        /// <summary>A bar w × h, label and value on it; or, given <paramref name="labelW"/> and <paramref name="valueW"/>, a thin track with the words outside it (the HUD).</summary>
+        public static UiBar Bar(Transform parent, float x, float y, int w, int h, BarKind kind, string label = "", float size = 1, int labelW = 0, int valueW = 0)
         {
             var rt = Rect("Bar " + kind, parent, x, y, w, h);
-            var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = Frames.Plate(h, FrameStyle.Bar); img.type = Image.Type.Sliced; img.raycastTarget = false;
             var bar = rt.gameObject.AddComponent<UiBar>();
-            bar.Init(kind, w, h, size, label);
+            bar.Init(kind, w, h, size, label, labelW, valueW);
             return bar;
         }
 
-        /// <summary>One hexagon button (hud.js button): the label (size 1 or 2) and/or an icon in its middle. Its height: <see cref="HexHeight"/> for the menu's
-        /// hexagons, or any height for a long plate.</summary>
-        public static UiButton Button(Transform parent, int x, int y, int w, int h, string label, UnityAction click, int size = 1, string icon = null, int iconScale = 1, Corner corner = Corner.TopLeft)
+        /// <summary>A key: the label and/or an icon in its middle (both: the icon above, the label under it, as the menu row).</summary>
+        public static UiButton Button(Transform parent, float x, float y, int w, int h, string label, UnityAction click, float size = 1, string icon = null, float iconScale = 1, Corner corner = Corner.TopLeft)
         {
-            var rt = Rect("Button " + label, parent, x, y, w, h, corner);
+            var rt = Rect("Button " + (label?.Length > 0 ? label : icon), parent, x, y, w, h, corner);
             var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = Frames.Plate(h, FrameStyle.Default); img.type = Image.Type.Sliced;
+            img.sprite = Frames.Panel(UiButton.Radius, FrameStyle.Key); img.type = Image.Type.Sliced;
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.colors = new ColorBlock
             {
-                normalColor = Color.white, highlightedColor = Color.white, pressedColor = new Color(0.7f, 0.7f, 0.7f), selectedColor = Color.white,
-                disabledColor = new Color(1, 1, 1, 0.4f), colorMultiplier = 1, fadeDuration = 0.05f,
+                normalColor = Color.white, highlightedColor = new Color(1.15f, 1.15f, 1.15f), pressedColor = new Color(0.75f, 0.75f, 0.75f), selectedColor = Color.white,
+                disabledColor = new Color(1, 1, 1, 0.45f), colorMultiplier = 1, fadeDuration = 0.05f,
             };
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             if (click != null) button.onClick.AddListener(click);
             var ui = rt.gameObject.AddComponent<UiButton>();
-            ui.Init(img, button, w, h, size, label);
-            if (icon != null) Icon(rt, icon, w / 2f, h / 2f, iconScale);
+            ui.Init(img, button, w, h, size, label ?? "", icon, iconScale);
             return ui;
         }
 
-        /// <summary>A filled hexagon (hud.js hex), w × h, in one colour: the coin of the HUD.</summary>
-        public static PixelRects Hex(Transform parent, int x, int y, int w, int h, Color32 color)
-        {
-            var rects = Rect("Hex", parent, x, y, w, h).gameObject.AddComponent<PixelRects>();
-            rects.raycastTarget = false;
-            for (var j = 0; j < h; j++) rects.Add(Shapes.Tip(j, h), j, w - 2 * Shapes.Tip(j, h), 1, color);
-            return rects;
-        }
+        /// <summary>The width a key needs for its label: the words and room on both sides.</summary>
+        public static int KeyWidth(string label, float size, int min = 0) => Mathf.Max(min, UiFont.WidthUnits(label, size) + Mathf.RoundToInt(16 * size));
 
-        /// <summary>A cut crystal w × h (Lode's icon): a dark rim, the left half light and the right half dark, a bright ridge down the middle, pointed at the top and the bottom.</summary>
-        public static PixelRects Crystal(Transform parent, int x, int y, int w, int h, Color32 rim, Color32 light, Color32 dark, Color32 ridge)
+        /// <summary>A row of tabs (the Missions style): keys as wide as their words, the chosen one lit. Returns the keys, left to right.</summary>
+        public static List<UiButton> Tabs(Transform parent, float x, float y, int h, string[] names, int chosen, System.Action<int> pick, float size = 1, int gap = 4)
         {
-            var rects = Rect("Crystal", parent, x, y, w, h).gameObject.AddComponent<PixelRects>();
-            rects.raycastTarget = false;
-            for (var j = 0; j < h; j++)
+            var list = new List<UiButton>();
+            for (var i = 0; i < names.Length; i++)
             {
-                var half = CrystalHalf(j, h) * w / 2f;
-                int a = Pixel.Round(w / 2f - half), b = Pixel.Round(w / 2f + half), mid = w / 2;
-                rects.Add(a, j, b - a, 1, rim);
-                if (b - a > 2) rects.Add(a + 1, j, mid - a - 1, 1, light);
-                if (b - a > 2) rects.Add(mid, j, b - mid - 1, 1, dark);
-                if (b - a > 2) rects.Add(mid - 1, j, 1, 1, ridge);
+                var index = i;
+                var w = KeyWidth(names[i], size, h * 2);
+                var b = Button(parent, x, y, w, h, names[i], () => pick(index), size);
+                b.SetOn(i == chosen);
+                list.Add(b);
+                x += w + gap;
             }
-            return rects;
+            return list;
         }
 
-        /// <summary>The half width (0 to 1 of half the box) of the crystal at row <paramref name="j"/> of <paramref name="h"/>: a short pointed top, the widest at a third, a long point below.</summary>
-        static float CrystalHalf(int j, int h)
+        /// <summary>Four corner brackets round a rect (the ore tap's shape): L lines <paramref name="length"/> units long and <paramref name="thick"/> wide.</summary>
+        public static UiRects Brackets(Transform parent, float x, float y, int w, int h, int length, Color32 color, int thick = 1)
         {
-            var t = (j + .5f) / h;
-            return t < .34f ? Mathf.Lerp(.45f, 1f, t / .34f) : Mathf.Lerp(1f, .12f, (t - .34f) / .66f);
-        }
-
-        /// <summary>A ring with a core (Antimatter's icon) in a d × d box: the ring in <paramref name="color"/>, the core bright, both on a dark rim.</summary>
-        public static PixelRects Orbit(Transform parent, int x, int y, int d, Color32 rim, Color32 color, Color32 core)
-        {
-            var rects = Rect("Orbit", parent, x, y, d, d).gameObject.AddComponent<PixelRects>();
+            var rects = Rect("Brackets", parent, x, y, w, h).gameObject.AddComponent<UiRects>();
             rects.raycastTarget = false;
-            float c = d / 2f, outer = d / 2f, inner = d / 2f - 1.6f, coreR = Mathf.Max(1f, d / 6f);
-            for (var j = 0; j < d; j++)
-                for (var i = 0; i < d; i++)
-                {
-                    var r = Mathf.Sqrt((i + .5f - c) * (i + .5f - c) + (j + .5f - c) * (j + .5f - c));
-                    if (r > outer) continue;
-                    if (r <= coreR) rects.Add(i, j, 1, 1, core);
-                    else if (r >= inner) rects.Add(i, j, 1, 1, color);
-                    else if (r >= inner - 1f) rects.Add(i, j, 1, 1, rim);
-                }
+            rects.Add(0, 0, length, thick, color); rects.Add(0, 0, thick, length, color);
+            rects.Add(w - length, 0, length, thick, color); rects.Add(w - thick, 0, thick, length, color);
+            rects.Add(0, h - thick, length, thick, color); rects.Add(0, h - length, thick, length, color);
+            rects.Add(w - length, h - thick, length, thick, color); rects.Add(w - thick, h - length, thick, length, color);
             return rects;
         }
 
-        /// <summary>A label in a plate of one colour (hud.js banner): the place name under the map, a button's name. Centred on x; y is its top. Returns the plate.</summary>
-        public static Image Banner(Transform parent, string text, float x, int y, Color32 color, int size = 1)
+        /// <summary>A label in a small glass pill: the place name under the map, the name of a key. Centred on x; y is its top. Returns the pill.</summary>
+        public static Image Banner(Transform parent, string text, float x, float y, Color32 color, float size = 1)
         {
-            int h = size == 1 ? 16 : 26, w = PixelFont.Width(PixelFont.Normalize(text), size) + (int)(h * 1.5f);
-            var plate = Plate(parent, Pixel.Round(x - w / 2f), y, w, h, new FrameStyle(color, color, Palette.Hex("#0e1424e8")));
-            Text(plate.transform, text, w / 2f, (h - 7 * size) / 2f, color, size, .5f);
-            return plate;
+            int h = Mathf.RoundToInt(UiFont.Cap * size + 8 * size), w = UiFont.WidthUnits(text, size) + Mathf.RoundToInt(14 * size);
+            var pill = Card(parent, Pixel.Round(x - w / 2f), y, w, h, Mathf.Max(2, h / 2 - 1), new FrameStyle(Palette.A(color, .5f), Palette.A(Palette.Glass, .85f), Palette.A(color, .8f)));
+            Text(pill.transform, text, w / 2f, (h - UiFont.Cap * size) / 2f, color, size, .5f);
+            return pill;
         }
-
-        /// <summary>The height of the menu's hexagon button w wide (hud.js button).</summary>
-        public static int HexHeight(int w) => Pixel.Round(w * .88f / 2) * 2;
 
         /// <summary>Darkens everything behind a panel; a press on it is yours to catch (add a Button).</summary>
-        public static Image Dim(Transform parent, float alpha = 0.55f)
+        public static Image Dim(Transform parent, float alpha = 0.6f)
         {
             var rt = Rect("Dim", parent, 0, 0, 0, 0);
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
             var img = rt.gameObject.AddComponent<Image>();
-            img.color = new Color(0, 0, 0, alpha);
+            img.color = new Color(0.005f, 0.02f, 0.03f, alpha);
+            return img;
+        }
+
+        /// <summary>A thin rule across a panel (between rows of a table).</summary>
+        public static Image Rule(Transform parent, float x, float y, float w, float alpha = .18f)
+        {
+            var img = Rect("Rule", parent, x, y, w, 1).gameObject.AddComponent<Image>();
+            img.color = Palette.A(Palette.Holo, alpha); img.raycastTarget = false;
             return img;
         }
     }

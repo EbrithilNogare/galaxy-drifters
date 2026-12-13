@@ -2,8 +2,8 @@ using System;
 
 namespace GD.UI
 {
-    /// <summary>The locked pixel size of the GUI (design/hud.js pixel, docs/design/07-ui-controls.md → GUI): a Full HD screen is 960 × 540
-    /// art pixels, one art pixel is a whole number of real pixels, never a fraction. Phones keep that size and get larger parts (Big).</summary>
+    /// <summary>The GUI's unit (docs/design/07-ui-controls.md → GUI): a Full HD screen is 960 × 540 units, one unit is a whole number of real pixels
+    /// (times the GUI factor of <see cref="UiScale"/>). Phones keep that size and get larger parts (Big).</summary>
     public static class Pixel
     {
         /// <summary>Real pixels per art pixel: max(1, round(min(w / 960, h / 540))), rounding halves up like JavaScript.</summary>

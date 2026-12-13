@@ -1,4 +1,5 @@
-/* GUI in pixel art, made of hexagons. One unit = one art pixel, the same size as in ships and rocks. Only uses fillRect, at whole pixels.
+/* The OLD pixel-art GUI (hexagons), kept only for the design doc's mock-ups and playable view until they are redrawn. The game's GUI is flat glass since 2026-12-13: docs/design-system.md.
+ * One unit = one art pixel, the same size as in ships and rocks. Only uses fillRect, at whole pixels.
  * HUD.pixel(w, h) = real pixels per art pixel on a screen. Phones get larger parts (big), never larger pixels. */
 (function (root) {
   const K = '#07070c', COLORS = { hp: ['#5c1622', '#d23c46', '#ff8d84'], shield: ['#123a63', '#2b86d8', '#8cd2ff'], cargo: ['#573a12', '#cf8d2a', '#ffd07a'], xp: ['#3a1f63', '#9157d8', '#cfa6ff'] };

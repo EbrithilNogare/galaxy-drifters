@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GD.Features.Hud.View
 {
     /// <summary>The feedback when a number of the status block changes (task polish-batch, the user's playtest list): the bar flashes and a small +N or -N rises from its end, and the lode count up or down to
-    /// the new number. In the pixel style of docs/design-system.md: whole-pixel steps, three flat steps of brightness and no glow. Cheap: the floaters are made once (a few per stat) and reused, nothing is made
+    /// the new number. In the style of docs/design-system.md: three quick steps of brightness, the light of the bar's track. Cheap: the floaters are made once (a few per stat) and reused, nothing is made
     /// while a number stays the same, and a number that changes every tick (the shield recharging) shows nothing. A new number is judged against the last one drawn, so the first look and a new game
     /// show nothing, and a change of the maximum (a new level) only moves the baseline.</summary>
     sealed class StatusJuice
@@ -25,7 +25,7 @@ namespace GD.Features.Hud.View
 
         sealed class Floater
         {
-            public PixelText Text;
+            public UiText Text;
             public float Born = -100f;
             public float X, Y;
         }
@@ -37,10 +37,10 @@ namespace GD.Features.Hud.View
             public float Last, Max, Pending, PendingSince, ChangedAt;
             public float FlashAt = -100f;
             public Color32 FlashColor;
-            public PixelRects Flash;
+            public UnityEngine.UI.Image Flash;
             public Floater[] Floaters;
             public int Next;
-            public float X, Y;   // where a floater starts (art pixels)
+            public float X, Y;   // where a floater starts (units)
         }
 
         readonly Stat[] stats;
@@ -52,19 +52,20 @@ namespace GD.Features.Hud.View
         public StatusJuice(int count) { stats = new Stat[count]; }
 
         /// <summary>Makes the pieces of one stat: a white copy of the bar's shape to flash and the floaters, in <paramref name="parent"/> (the art rect). <paramref name="bar"/> is the bar's rect; x, y a floater's start.</summary>
-        public void Add(int index, Rule rule, RectTransform bar, Transform parent, float x, float y, int size)
+        public void Add(int index, Rule rule, RectTransform bar, Transform parent, float x, float y, float size)
         {
             var s = new Stat { Rule = rule, X = x, Y = y, Floaters = new Floater[Pool] };
             if (bar != null)   // the lode have none: their plate changes width with the number, so their text takes the colour instead (<see cref="Tint"/>)
             {
                 var rt = bar.sizeDelta;
-                s.Flash = Kit.Hex(bar, 0, 0, (int)rt.x, (int)rt.y, new Color32(255, 255, 255, 255));
+                var white = new Color32(255, 255, 255, 255);
+                s.Flash = Kit.Card(bar, -1, -1, rt.x + 2, rt.y + 2, 2, new FrameStyle(white, white, white));
                 s.Flash.canvasRenderer.SetAlpha(0f);
                 s.Flash.gameObject.SetActive(false);
             }
             for (var i = 0; i < Pool; i++)
             {
-                var text = Kit.Text(parent, "", x, y, Palette.White, size, 0, true);   // left-aligned, beside the stat (outside it: the numbers on the bar stay readable)
+                var text = Kit.Text(parent, "", x, y, Palette.White, size, 0, TextLook.Rim);   // left-aligned, beside the stat (outside it: the numbers on the bar stay readable)
                 text.gameObject.SetActive(false);
                 s.Floaters[i] = new Floater { Text = text };
             }
@@ -141,7 +142,7 @@ namespace GD.Features.Hud.View
                     var live = t >= 0f && t < 1f;
                     if (!live) { if (f.Text.gameObject.activeSelf) f.Text.gameObject.SetActive(false); continue; }
                     if (!f.Text.gameObject.activeSelf) f.Text.gameObject.SetActive(true);
-                    f.Text.MoveTo(f.X, f.Y - Mathf.Floor(Rise * Mathf.Min(1f, t * 1.6f)));   // up in whole pixels, quickly at first
+                    f.Text.MoveTo(f.X, f.Y - Rise * Mathf.Min(1f, t * 1.6f));   // up, quickly at first
                 }
             }
         }

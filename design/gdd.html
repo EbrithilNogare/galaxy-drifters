@@ -353,14 +353,21 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
   <!-- §system -->
   <section class="sec" id="system">
     <div class="sh"></div>
-    <p class="note">Everything on screen is made of these plates, cells, letters and colours.</p>
-    <div class="view" id="kit" style="padding:0;overflow:hidden"></div>
+    <p class="note">Flat dark glass with thin cyan light ("Console glass", picked 2026-12-12), on the old layout. Rules and reasons: docs/design-system.md. The pictures are the game itself (Unity, <code>node tools/unity.js shot</code>); they are the reference. The mock-ups in §ui and the playable view (§space) still draw the old pixel GUI until they are redrawn.</p>
+    <div class="grid g2">
+      <div class="card"><img src="renders/gui-kit.webp" width="960" height="540" loading="lazy" alt="The kit on one sheet: glass panel, text colours and sizes, bars, the menu keys (plain, lit, docked, off), tabs, cards, corner brackets, every icon" style="width:100%;height:auto;display:block"><div class="cap">The kit on one sheet: glass panel, text colours and sizes, bars, the menu keys (plain, lit, docked, off), tabs, cards, corner brackets, every icon</div></div>
+      <div class="card"><img src="renders/gui-hud.webp" width="960" height="540" loading="lazy" alt="The HUD over Earth Station: the level ring, four thin bars, Lode and Antimatter, the menu row with Trade and Garage in amber, the round map" style="width:100%;height:auto;display:block"><div class="cap">The HUD over Earth Station: the level ring, four thin bars, Lode and Antimatter, the menu row with Trade and Garage in amber, the round map</div></div>
+      <div class="card"><img src="renders/gui-trade.webp" width="960" height="540" loading="lazy" alt="Trade, Sell tab: the clerk&#39;s counter offer for the whole hold, and every resource on its own" style="width:100%;height:auto;display:block"><div class="cap">Trade, Sell tab: the clerk's counter offer for the whole hold, and every resource on its own</div></div>
+      <div class="card"><img src="renders/gui-garage.webp" width="960" height="540" loading="lazy" alt="Garage: the class as its plan, the strip of every class, the Mining Office&#39;s requisition form" style="width:100%;height:auto;display:block"><div class="cap">Garage: the class as its plan, the strip of every class, the Mining Office's requisition form</div></div>
+      <div class="card"><img src="renders/gui-settings.webp" width="960" height="540" loading="lazy" alt="Settings: the rail of sections and the page with its tabs" style="width:100%;height:auto;display:block"><div class="cap">Settings: the rail of sections and the page with its tabs</div></div>
+      <div class="card"><img src="renders/gui-hud-phone.webp" width="960" height="443" loading="lazy" alt="The HUD on a phone, docked" style="width:100%;height:auto;display:block"><div class="cap">The HUD on a phone, docked</div></div>
+    </div>
   </section>
 
   <!-- §ui -->
   <section class="sec" id="ui">
     <div class="sh"></div>
-    <p class="note">Point to move. Hold where you want to go and the ship follows; tap a spot and it flies there. The ship always stays in the centre.</p>
+    <p class="note">Point to move. Hold where you want to go and the ship follows; tap a spot and it flies there. The ship always stays in the centre. The mock-ups below still show the old pixel GUI; the game's GUI is in §system.</p>
     <div class="ctl" id="ctlDiag"></div>
     <div class="grid" id="mockups"></div>
     <div class="sub-h">Controls</div>
@@ -373,7 +380,7 @@ table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:m
   <!-- §art -->
   <section class="sec" id="art">
     <div class="sh"></div>
-    <p class="note">Dark industrial low poly 3D: working machines in the dark, seen from the game camera (about 24° from straight down). Flat colours, chamfered plates, glow only where it has a job. Only the world is 3D; the GUI stays pixel art (§system). The other sections still show the old pixel sprites until they are redrawn.</p>
+    <p class="note">Dark industrial low poly 3D: working machines in the dark, seen from the game camera (about 24° from straight down). Flat colours, chamfered plates, glow only where it has a job. Only the world is 3D; the GUI is flat glass (§system). The other sections still show the old pixel sprites until they are redrawn.</p>
     <div class="grid g4" id="renders"></div>
     <div class="grid g3" style="margin-top:12px">
       <div class="panel"><div class="cap" style="margin-bottom:8px">Rules</div><div class="small">Flat colours, no textures · detail is real geometry · gunmetal carries everything · one paint pair per ship · glow only on engines, lasers, ore, shields, lamps · chamfered edges, no smoothing · the top tells the shape · muted planets · built in Blender by code</div></div>
@@ -673,14 +680,6 @@ const badge=a=>{const art=SV.canvas(...PIC[a.pic[0]](a.pic[1])),k=Math.min(1,36/
     el('div',{style:'display:grid;gap:10px;margin-top:12px'},T.missions.filter(m=>m.thread===f.id).map(m=>el('div',{},el('b',{},m.name),el('div',{},m.ask),el('div',{class:'small'},'Learn: '+m.learn+(m.gives?' · Gives: '+m.gives:'')))),f.paint?el('div',{class:'small'},'Reward: the '+G.looks.find(l=>l.id===f.paint).name+' paint'):'')));
   for(const a of T.achievements){const[c,x]=cv(58,52);HUD.badge(x,0,0,badge(a),true);c.style.width='87px';$('#badges').append(el('div',{style:'display:flex;gap:10px;align-items:center;width:270px;color:var(--onspace)'},c,el('div',{},el('b',{},a.name),el('div',{class:'cap'},a.text))));}})();
 
-/* ---------- §system ---------- */
-(()=>{const[c,x]=cv(600,250);stars(x,600,250,3,200);const t=(s,X,Y,col,o)=>HUD.text(x,s,X,Y,col,o),news=G.story.achievements[0];
-  t('Titles',16,14,'#fff',{size:2});t('Normal text',16,38,'#dfe6f3');t('Less important',16,52,'#8fa3c2');t('Lode',120,38,'#c070ff');t('Good',120,52,'#3fd6a8');t('Bad',176,52,'#ff8d84');t('Chosen',176,38,'#ffb45f');
-  [['hp','HP',100,100],['shield','Shield',21,50],['cargo','Cargo',300,700],['xp','XP',58,165]].forEach(([id,n,v,m],i)=>HUD.bar(x,16,74+i*17,160,16,id,v,m,{label:n}));
-  ['Fit','Lab','Missions','Settings','Trade','Garage'].forEach((id,i)=>{HUD.button(x,222+i*55,14,54,'');HUD.icon(x,id,249+i*55,38);t(id,249+i*55,i%2?77:66,'#8fa3c2',{align:.5});});
-  [['Can buy',{edge:'#6d7a90',dark:'#465066',fill:'#111828'},'#fff'],['Chosen',{edge:'#ffc07a',dark:'#b5641a',fill:'#2a1a10'},'#ffd9a8'],['Too dear',{edge:'#3c465a',dark:'#2a3142',fill:'#111828'},'#8a94a6']].forEach(([n,o,col],i)=>{HUD.card(x,240+i*104,92,96,40,{corner:6,...o});t(n,288+i*104,108,col,{align:.5});});
-  HUD.target(x,96,206,{name:'The Wakeful',shield:56,maxShield:100,hp:90,maxHp:100});HUD.toast(x,600,250,{...news,pic:badge(news)},1);
-  c.style.cssText='display:block;width:100%;height:auto;image-rendering:pixelated';$('#kit').append(c);})();
 
 /* ---------- §progress ---------- */
 (()=>{const ship=id=>SHIPS.SHIP[id];

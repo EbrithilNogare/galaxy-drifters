@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 namespace GD.UI
 {
-    /// <summary>A list that scrolls (wheel, drag) and keeps its content on whole art pixels, so letters and plates stay sharp while it moves.
-    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/>.</summary>
+    /// <summary>A list that scrolls (wheel, drag) and keeps its content on whole units while it moves.
+    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/> (or <see cref="FitContent"/>).</summary>
     [DefaultExecutionOrder(1000)]   // after the ScrollRect has moved the content this frame
     public sealed class UiScroll : MonoBehaviour
     {
@@ -27,6 +27,21 @@ namespace GD.UI
         }
 
         public void SetContentHeight(int h) => Content.sizeDelta = new Vector2(Content.sizeDelta.x, h);
+
+        static readonly Vector3[] Corners = new Vector3[4];
+
+        /// <summary>Makes the content as high as what is in it reaches down (at least the viewport): a list built without counting its height scrolls when it is longer.</summary>
+        public void FitContent()
+        {
+            var low = 0f;
+            foreach (RectTransform child in Content)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                child.GetWorldCorners(Corners);
+                low = Mathf.Min(low, Content.InverseTransformPoint(Corners[0]).y);
+            }
+            SetContentHeight(Mathf.Max((int)Viewport.rect.height, Mathf.CeilToInt(-low) + 4));
+        }
 
         void LateUpdate()
         {

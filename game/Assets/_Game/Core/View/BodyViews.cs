@@ -15,6 +15,12 @@ namespace GD.Core.View
 
         public int Count => views.Count;
 
+        /// <summary>The entities that have an object here (a feature may leave a body undrawn: Mining makes no object for a rock far from the ship).</summary>
+        public IEnumerable<int> Entities => views.Keys;
+
+        /// <summary>True when the entity has an object here.</summary>
+        public bool Drawn(int entity) => views.ContainsKey(entity);
+
         public static BodyViews Create(TickDriver driver, Transform parent = null)
         {
             var go = new GameObject("Bodies");

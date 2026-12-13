@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Garage.Sim
+{
+    /// <summary>Gives the player's ship a <see cref="Hangar"/> on its first tick (it owns the class it flies), notes a ship lost in a fight (Core's <see cref="ShipEvents.Lost"/>), then carries out the
+    /// tick's garage commands. A deal needs the ship over a <see cref="Dock"/>. Boarding changes Core's <see cref="Ship"/> class: the features that read the class follow (the fitting keeps a setup
+    /// per class, the fight gives a ship its own whole hull: a ship that waited in the garage was repaired there).</summary>
+    public sealed class GarageSystem : ISystem, IHasStores, ISaves
+    {
+        readonly DataSet data;
+        readonly GarageTuning tuning;
+        readonly string freeShip = new SaveData().Flying;
+        Store<Hangar> hangars;
+
+        public GarageSystem(DataSet data)
+        {
+            this.data = data;
+            tuning = GarageTuning.Of(data);
+        }
+
+        public void AddStores(World world)
+        {
+            if (hangars != null) throw new InvalidOperationException("this GarageSystem already belongs to a Simulation: make one per Simulation (GarageFeature.Systems)");
+            hangars = world.AddStore<Hangar>(Hangar.Hash, Hangar.State);
+        }
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            for (int id = 1; id < world.NextId; id++)
+                if (world.Ships.Has(id) && !hangars.Has(id))
+                {
+                    var cls = world.Ships.Get(id).Class;
+                    hangars.Set(id, new Hangar { Owned = new List<string> { cls }, Lost = new List<string>(), Flown = cls });
+                }
+            foreach (var e in sim.Events.Items)
+                if (e.Type == ShipEvents.Lost && hangars.Has(e.Entity)) Lose(ref hangars.Get(e.Entity), world.Ships.Get(e.Entity).Class);
+            foreach (var c in sim.Commands)
+            {
+                if (!c.Type.StartsWith("garage.", StringComparison.Ordinal) || !world.Alive(c.Entity) || !hangars.Has(c.Entity) || !world.Bodies.Has(c.Entity)) continue;
+                ref var hangar = ref hangars.Get(c.Entity);
+                var no = Dock.At(world, world.Bodies.Get(c.Entity).Pos, out _) ? Deal(sim, c, ref hangar) : "Only at a station.";
+                hangar.Message = no;
+                hangar.Version++;
+            }
+            for (int id = 1; id < world.NextId; id++)
+                if (hangars.Has(id) && world.Ships.Has(id)) hangars.Get(id).Flown = world.Ships.Get(id).Class;
+        }
+
+        /// <summary>The ship flown until now is lost (the fight put the player in the free ship): it stays the player's, to buy back; the free ship is always owned.</summary>
+        void Lose(ref Hangar g, string now)
+        {
+            if (g.Flown != null && g.Flown != freeShip && g.Owned.Remove(g.Flown) && !g.Lost.Contains(g.Flown)) g.Lost.Add(g.Flown);
+            if (!g.Owned.Contains(now)) g.Owned.Add(now);
+            g.Version++;
+        }
+
+        string Deal(Simulation sim, in Command c, ref Hangar g)
+        {
+            var colon = c.Type.IndexOf(':');
+            var ship = colon > 0 ? Ships.Find(data, c.Type.Substring(colon + 1)) : null;
+            if (ship == null) return "There is no such ship.";
+            var verb = c.Type.Substring(0, colon);
+            if (verb == GarageFeature.Board) return BoardShip(sim, c.Entity, ship, ref g);
+            if (verb == GarageFeature.Buy) return BuyShip(sim, c.Entity, ship, ref g);
+            return null;
+        }
+
+        string BuyShip(Simulation sim, int player, ShipClass ship, ref Hangar g)
+        {
+            if (g.Owns(ship.Id)) return "You own this ship already.";
+            var lost = g.HasLost(ship.Id);
+            var ranks = sim.World.Find<Rank>();   // Levels writes it; without it the player is level 1
+            var level = ranks != null && ranks.Has(player) ? Math.Max(1, ranks.Get(player).Level) : 1;
+            if (!lost && level < ship.Level) return "Needs level " + ship.Level + ".";
+            var price = GarageFeature.PriceOf(ship, lost, tuning);
+            var wallets = sim.World.Find<Wallet>();   // Trade keeps the lode; without it nobody here takes money
+            if (wallets == null || !wallets.Has(player)) return "Nobody here takes lode.";
+            if (!wallets.Get(player).TryPay(price)) return "Not enough lode.";
+            g.Owned.Add(ship.Id);
+            g.Lost.Remove(ship.Id);
+            sim.Emit(new Event(GarageFeature.Bought, player, price));
+            return null;
+        }
+
+        string BoardShip(Simulation sim, int player, ShipClass ship, ref Hangar g)
+        {
+            var world = sim.World;
+            if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Buy it back first." : "You do not own this ship.";
+            if (world.Ships.Get(player).Class == ship.Id) return "You are flying it.";
+            var holds = world.Find<Hold>();   // Mining's; the new ship's own hold before modules is what surely fits
+            if (holds != null && holds.Has(player) && holds.Get(player).Items.Total > ship.Cargo) return "Its hold is too small for your cargo. Sell first.";
+            world.Ships.Get(player).Class = ship.Id;
+            g.Flown = ship.Id;
+            sim.Emit(new Event(GarageFeature.Boarded, player));
+            return null;
+        }
+
+        /// <summary>The save's list of ships is the hangar: every owned one is there (a ship that waited in the garage with a whole hull, the one flown with the HP the fight wrote), a lost one with HP 0.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!hangars.Has(player)) return;
+            var g = hangars.Get(player);
+            into.Ships.RemoveAll(s => !g.Owns(s.Id) && !g.HasLost(s.Id) && s.Id != into.Flying);
+            foreach (var id in g.Owned) if (id != into.Flying) Entry(into, id).Hp = Hull(id);   // the one flown: the fight wrote its HP
+            foreach (var id in g.Lost) Entry(into, id).Hp = 0;
+        }
+
+        /// <summary>A ship of the save with HP 0 that is not flown was lost (the free ship never is); the others are owned.</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var g = new Hangar { Owned = new List<string>(), Lost = new List<string>(), Flown = from.Flying };
+            foreach (var s in from.Ships)
+            {
+                if (Ships.Find(data, s.Id) == null) continue;   // a class today's data has not: left out
+                if (s.Hp == 0 && s.Id != from.Flying && s.Id != freeShip) g.Lost.Add(s.Id);   // the free ship is never lost (as Lose)
+                else g.Owned.Add(s.Id);
+            }
+            if (!g.Owned.Contains(from.Flying)) g.Owned.Add(from.Flying);
+            hangars.Set(player, g);
+        }
+
+        int Hull(string id) => Ships.Find(data, id).Hull;
+
+        static OwnedShip Entry(SaveData d, string id)
+        {
+            var s = d.Ships.Find(x => x.Id == id);
+            if (s == null) d.Ships.Add(s = new OwnedShip { Id = id });
+            return s;
+        }
+    }
+}

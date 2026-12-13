@@ -31,7 +31,7 @@ namespace GD.Features.CloudSave.View
         /// <summary>Lays a form out in a column centred on the screen; the title only when there is room for it (a low screen leaves it out: the action button names the form).</summary>
         void Form(string title, string warning, string pageNote, string action, Action<string[]> act, params (string label, UiInputKind kind)[] rows)
         {
-            int labelW = PixelFont.Width("CURRENT PASSWORD", z) + 8 * z, fieldW = big ? 440 : 220, gap = 8 * z;
+            int labelW = UiFont.WidthUnits("CURRENT PASSWORD", z) + 8 * z, fieldW = big ? 440 : 220, gap = 8 * z;
             int total = labelW + gap + fieldW, x0 = (w - total) / 2, fx = x0 + labelW + gap, line = 11 * z, step = fh + 3 * z;
             var warn = AccountRules.Wrap(warning, Chars(w - 16), 2);
             int titleH = 14 + 8 * z;
@@ -77,6 +77,6 @@ namespace GD.Features.CloudSave.View
             if (!big && Application.isPlaying) foreach (var f in fields) if (f.Text.Length == 0) { f.Focus(); break; }   // the keyboard is there on a desktop; a phone opens its own keyboard only on a tap
         }
 
-        int Chars(int width) => Math.Max(8, (width + z) / (PixelFont.Advance * z));
+        int Chars(int width) => Math.Max(8, (width + z) / (UiFont.Advance * z));
     }
 }

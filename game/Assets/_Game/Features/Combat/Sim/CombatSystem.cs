@@ -92,9 +92,9 @@ namespace GD.Features.Combat.Sim
             if (world.Stats.Has(id))
             {
                 var s = world.Stats.Get(id);
-                return new Fighter { Hp = hp, HpMax = hp, Shield = s.Shield, ShieldMax = s.Shield, Regen = s.Regen, Dps = s.Dps };
+                return new Fighter { Hp = hp, HpMax = hp, Shield = s.Shield, ShieldMax = s.Shield, Regen = s.Regen, Dps = s.Dps, Class = shipClass };
             }
-            return new Fighter { Hp = hp, HpMax = hp, Shield = shieldOut, ShieldMax = shieldOut, Regen = shieldRegen, Dps = playerDps };
+            return new Fighter { Hp = hp, HpMax = hp, Shield = shieldOut, ShieldMax = shieldOut, Regen = shieldRegen, Dps = playerDps, Class = shipClass };
         }
 
         // ---- the save: the shield and the HP of the ship flown, the salvage
@@ -160,6 +160,7 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             var boost = 1f;
+            if (world.Ships.Has(id) && world.Ships.Get(id).Class != f.Class && classes.TryGetValue(world.Ships.Get(id).Class, out var flown)) { f.Class = flown.Id; f.HpMax = flown.Hull; f.Hp = flown.Hull; }   // another class boarded at a station (the garage): its own hull, whole
             if (world.Ships.Has(id) && world.Stats.Has(id))   // a refit changes the guns and the shield at once, never the points the ship has (docs/design/01-ship.md → Garage)
             {
                 var s = world.Stats.Get(id);

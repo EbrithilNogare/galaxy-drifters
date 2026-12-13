@@ -10,7 +10,7 @@ namespace GD.Features.Missions.View
     /// a press on a row opens it under itself with Earth's words and Accept (or Open and Drop for one taken). A narrow screen drops the route column.</summary>
     public sealed partial class MissionsScreen
     {
-        static readonly Color32 Haven = Palette.Hex("#3fd6a8"), Taken = Palette.Hex("#161c23");
+        static readonly Color32 Haven = Palette.Hex("#3fd6a8"), Taken = Palette.Hex("#0a1e26c0");
 
         void Contracts(in Orders o, int top, int w, int h)
         {
@@ -35,7 +35,7 @@ namespace GD.Features.Missions.View
             Kit.Text(root, "Pays", cPays, y, Palette.Dim, z, 1);
             Kit.Text(root, "Vs market", cVs, y, Palette.Dim, z, 1);
             y += 10 * z;
-            Box(root, 0, y, w, 2 * z, Palette.Hex("#2b333d"));
+            Box(root, 0, y, w, 2 * z, Palette.A(Palette.Holo, .25f));
             y += 4 * z;
 
             var scroll = UiScroll.Make(root, 0, y, w, top + h - y);
@@ -51,7 +51,7 @@ namespace GD.Features.Missions.View
 
         int Stat(int right, int top, string label, string value, Color32 color)
         {
-            int vw = Mathf.Max(PixelFont.Width(PixelFont.Normalize(value), 2), PixelFont.Width(PixelFont.Normalize(label), z));
+            int vw = Mathf.Max(UiFont.WidthUnits((value), 2), UiFont.WidthUnits((label), z));
             Kit.Text(root, label, right, top, Palette.Dim, z, 1);
             Kit.Text(root, value, right, top + 12 * z, color, 2, 1);
             return right - vw - 24 * z;
@@ -76,12 +76,12 @@ namespace GD.Features.Missions.View
             Kit.Text(plate.transform, j.Pay + " LD", cPays, ty, Palette.Lode, z, 1);
             var worth = Worth(j);
             Kit.Text(plate.transform, worth <= 0 ? "-" : "+" + Mathf.RoundToInt((j.Pay - worth) * 100f / worth) + " %", cVs, ty, worth > 0 && j.Pay > worth ? Palette.Good : Palette.Dim, z, 1);
-            Box(parent, 0, y + row - 1, w, 1, Palette.Hex("#1f262e"));
+            Box(parent, 0, y + row - 1, w, 1, Palette.A(Palette.Holo, .1f));
             y += row;
             if (!open) return y;
 
             int bw = 130 * z, bx = w - bw - 10 * z;
-            var words = Wrap("\"" + MissionsFeature.Line(view.Data, t, j) + "\"", (bx - 30 * z) / (PixelFont.Advance * z));
+            var words = Wrap("\"" + MissionsFeature.Line(view.Data, t, j) + "\"", (bx - 30 * z) / (UiFont.Advance * z));
             int lines = Mathf.Min(words.Count, 3), eh = Mathf.Max(8 * z + lines * 11 * z + 16 * z, rh + 12 * z);
             var more = Kit.Rect("Open", parent, 0, y, w, eh).gameObject.AddComponent<Image>();
             more.color = RowOn;

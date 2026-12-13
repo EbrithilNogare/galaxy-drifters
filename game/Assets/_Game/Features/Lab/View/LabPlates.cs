@@ -31,7 +31,7 @@ namespace GD.Features.Lab.View
         sealed class PlateBar
         {
             readonly RectTransform rect;
-            readonly PixelRects rects;
+            readonly UiRects rects;
             readonly Color32 colour;
             int width, filled = -1;
 
@@ -39,7 +39,7 @@ namespace GD.Features.Lab.View
             {
                 this.width = width; this.colour = colour;
                 rect = Kit.Rect("Bar", parent, x, y, width, 6);
-                rects = rect.gameObject.AddComponent<PixelRects>();
+                rects = rect.gameObject.AddComponent<UiRects>();
                 rects.raycastTarget = false;
             }
 
@@ -50,8 +50,8 @@ namespace GD.Features.Lab.View
                 filled = now;
                 if (newWidth != width) { width = newWidth; rect.sizeDelta = new Vector2(width, 6); }
                 rects.Clear();
-                rects.Add(0, 0, width, 6, Palette.Outline);
-                rects.Add(1, 1, width - 2, 4, new Color32(20, 28, 48, 255));
+                rects.Add(0, 0, width, 6, Palette.A(Palette.Holo, .3f));
+                rects.Add(1, 1, width - 2, 4, Palette.Hex("#03090d"));
                 rects.Add(1, 1, filled, 4, colour);
             }
         }
@@ -65,7 +65,7 @@ namespace GD.Features.Lab.View
             public float AnchorX, AnchorY;
             public RectTransform Rect;
             public Image Frame;
-            public PixelText[] Text = new PixelText[3];
+            public UiText[] Text = new UiText[3];
             public PlateBar Bar;
             public bool On;
             public long Sig = long.MinValue;
@@ -99,7 +99,7 @@ namespace GD.Features.Lab.View
         static int Wide(int size, int pad, params string[] samples)
         {
             var most = 0;
-            foreach (var s in samples) most = Mathf.Max(most, PixelFont.Width(PixelFont.Normalize(s), size));
+            foreach (var s in samples) most = Mathf.Max(most, UiFont.WidthUnits((s), size));
             return most + 2 * pad;
         }
 
@@ -177,7 +177,7 @@ namespace GD.Features.Lab.View
                 var y = Mathf.Clamp(Mathf.RoundToInt(p.AnchorY - p.H), 0, Mathf.Max(0, h - p.H));   // the plate's bottom middle is on the anchor
                 p.Rect.anchoredPosition = new Vector2(x, -y);
                 var on = chosen == p.Id;
-                if (on != p.On) { p.On = on; p.Frame.sprite = Frames.Card(3, on ? Orange : Plain); }
+                if (on != p.On) { p.On = on; p.Frame.sprite = Frames.Panel(3, on ? Orange : Plain); }
                 p.Bar.Set(Fill(p, room), p.W - 8);
             }
         }
@@ -206,7 +206,7 @@ namespace GD.Features.Lab.View
 
         static long Seconds(long ticks) => (ticks + 29) / 30;
 
-        bool Fits(string text, Plate p) => PixelFont.Width(PixelFont.Normalize(text), plateSize) <= p.W - 2 * p.Pad;
+        bool Fits(string text, Plate p) => UiFont.WidthUnits((text), plateSize) <= p.W - 2 * p.Pad;
 
         /// <summary>Works out the plate's signature (whole numbers: what its words say, and its width), puts the words right when it changed, and returns how full its bar is (0 to 1). Nothing is built when nothing changed.</summary>
         float Fill(Plate p, LabRoom room)

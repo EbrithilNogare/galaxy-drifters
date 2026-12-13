@@ -1,7 +1,8 @@
 /* Check topic: the Sim (docs/architecture.md → Sim and View, Assemblies). Engine-free folders have asmdefs with
    "noEngineReferences": true, and their code avoids what breaks determinism or fast Play Mode: threads and tasks, file IO,
    the clock, unseeded random, mutable statics, reflection (nobody: the JSON tree and hand-written readers need none). Every C# file has at most
-   300 lines. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
+   300 lines. A feature's tests (Features/<F>/Tests~) name no other feature (GD.Features.<Other>.): features know each other only through Core, so their
+   tests read Core's components and the save, and a removed feature breaks no other's tests. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const { root, bad, read, lines, files, short } = require('./ctx');
 
@@ -46,7 +47,14 @@ const CASES = { // line → must it be banned? (reflection is banned in every en
   'foreach (var c in sim.Commands)': 0, 'ref var b = ref bodies.Get(id);': 0, 'static T Need<T>(JObject o, string name)': 0,
 };
 
+/* The other features a feature's test file names (comments are not code). */
+const strangers = (feature, text) => [...text.replace(/\/\/.*$/gm, '').matchAll(/\bGD\.Features\.(\w+)\b/g)].map(m => m[1]).filter(f => f !== feature);
+const STRANGERS = [['Garage', 'var f = sim.World.Find<GD.Features.Combat.Sim.Fighter>();', 1], ['Missions', 'using GD.Features.Trade.Sim;', 1], ['Garage', 'using GD.Features.Garage.Sim;', 0],
+  ['Garage', 'namespace GD.Features.Garage.Tests', 0], ['Garage', '// unlike GD.Features.Combat.Sim', 0], ['Garage', 'using GD.App.Sim.Tests;', 0]];
+
 module.exports = () => {
+  for (const [feature, line, wrong] of STRANGERS)
+    if (!!strangers(feature, line).length !== !!wrong) bad.push(`tools/check/sim.js: in ${feature}'s tests "${line}" should be ${wrong ? 'refused' : 'allowed'}`);
   for (const [def, wrong] of [[{ noEngineReferences: true }, 0], [{ noEngineReferences: true, precompiledReferences: [] }, 0], [{ noEngineReferences: true, precompiledReferences: ['Some.dll'] }, 1], [{}, 1]])
     if (!!asmdefProblem(def) !== !!wrong) bad.push(`tools/check/sim.js: asmdef ${JSON.stringify(def)} should be ${wrong ? 'refused' : 'allowed'}`);
   for (const [line, banned] of Object.entries(CASES))
@@ -59,6 +67,8 @@ module.exports = () => {
   for (const f of files(GAME, /\.(cs|asmdef)$/)) {
     const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
     if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);
+    const tests = where.match(/^Features\/([^/]+)\/Tests~\//);
+    if (tests && f.endsWith('.cs')) for (const other of new Set(strangers(tests[1], read(f)))) bad.push(`${short(f)} names the feature ${other}: a feature's tests use Core only (docs/architecture.md → Sim and View)`);
     if (hidden || !ENGINE_FREE.test(where)) continue;
     if (f.endsWith('.asmdef')) { const p = asmdefProblem(JSON.parse(read(f))); if (p) bad.push(`${short(f)}: ${p}`); continue; }
     for (const p of bans(read(f))) bad.push(`${short(f)}:${p.replace(": ", ": uses ")}, which the Sim bans (docs/architecture.md)`);

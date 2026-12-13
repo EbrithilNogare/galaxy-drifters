@@ -22,6 +22,8 @@ namespace GD.Features.Combat.View
         sealed class Ship
         {
             public Transform[] Guns = new Transform[0];
+            /// <summary>The model the guns were mounted on: a new model (the player boarded another ship) gets its own.</summary>
+            public Transform Model;
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
             public float Since = -1f;
             public float Radius;
@@ -117,9 +119,10 @@ namespace GD.Features.Combat.View
         void Fight(Simulation sim, int id, ref Fighter f, float now, Store<Fighter> fighters)
         {
             var model = view.Bodies.Of(id);
-            if (!ships.TryGetValue(id, out var ship))
+            if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
-                ship = new Ship { Radius = Mathf.Max(2f, Mathf.Max(ModelParts.BoundsOf(model.gameObject).extents.x, ModelParts.BoundsOf(model.gameObject).extents.z) * 1.1f) };
+                if (ship != null) Guns -= ship.Guns.Length;
+                ship = new Ship { Model = model, Radius = Mathf.Max(2f, Mathf.Max(ModelParts.BoundsOf(model.gameObject).extents.x, ModelParts.BoundsOf(model.gameObject).extents.z) * 1.1f) };
                 ModelParts.Mount(model.gameObject, set.parts, "laser_", "part:gun");
                 var guns = new List<Transform>();
                 foreach (var t in model.GetComponentsInChildren<Transform>(true))

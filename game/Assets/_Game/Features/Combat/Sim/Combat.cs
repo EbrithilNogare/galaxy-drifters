@@ -33,6 +33,8 @@ namespace GD.Features.Combat.Sim
     public struct Fighter
     {
         public float Hp, HpMax, Shield, ShieldMax, Regen, Dps;
+        /// <summary>The class of the player's ship this fighter is (null for others): when Core's class changes (a ship boarded at a station) the fight gives the new ship its own whole hull. Not hashed: it follows the class.</summary>
+        public string Class;
         /// <summary>The beam: true while the guns burn this tick (the target is in range and the burst is on, not its rest); <see cref="Cycle"/> counts the ticks into the burst-and-rest cycle.</summary>
         public bool Beaming;
         public int Cycle;

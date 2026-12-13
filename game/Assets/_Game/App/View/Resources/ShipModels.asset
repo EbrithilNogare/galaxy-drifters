@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: ShipModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: nano
+    model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
+  - id: micro
+    model: {fileID: 8771091787928289351, guid: 939cb7bda25ea164ba1c306a395149f8, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - id: mids
+    model: {fileID: 8771091787928289351, guid: 2a8f8346ec8568461621d68f34da2cd2, type: 3}
+  - id: midt
+    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
+  - id: bigs
+    model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
+  - id: bigt
+    model: {fileID: 8771091787928289351, guid: 3e98394e5c8f921f1ed5b6b01344e5b3, type: 3}
+  - id: max
+    model: {fileID: 8771091787928289351, guid: 449128c7f314d184a15ee4180e319f0d, type: 3}
+  - id: maxs
+    model: {fileID: 8771091787928289351, guid: 1330c9fdc029cea5920b3688c4d6bbf4, type: 3}
+  - id: maxf
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - id: maxt
+    model: {fileID: 8771091787928289351, guid: 300d7491f9c85d97b44fb1e51745d407, type: 3}

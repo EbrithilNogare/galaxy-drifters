@@ -37,10 +37,11 @@ M1 and M2 cost Lode. M3 and M4 also cost ore from the cargo on board and/or a fe
 - It never lowers shield points, HP, cargo or base speed, and never switches anything off.
 
 ## Garage and shared modules
-- Own several ships (one per class), fly one. **Switching ships needs a station.**
+- Own several ships (one per class), fly one. **Switching ships needs a station.** The garage (Garage key, docked) boards one of yours or buys a class for its price (`data/ships.json`) once your level reaches the class's; the ship you leave waits there and is repaired, and the one you board starts with its whole hull.
+- A ship lost in a fight stays yours to buy back for 10% of its price (`data/garage.json` `lostShare`), with no level needed; the free Nano is never lost.
 - **Modules can be swapped anywhere**, except in combat. Buying and selling needs a station.
 - Each class remembers its setup, even while not owned.
 - One owned module can sit in the setups of any number of ships, but one ship cannot use the same copy twice.
 - Only selling removes a module from setups, and only where too few copies are left.
-- A swap, sale or ship switch that would not leave room for the carried cargo is refused.
+- A swap, sale or ship switch that would not leave room for the carried cargo is refused (a switch checks the new ship's own hold, before its cargo modules).
 - Fitting never refills shield points or HP.

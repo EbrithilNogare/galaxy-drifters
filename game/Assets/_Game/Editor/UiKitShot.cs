@@ -50,56 +50,46 @@ namespace GD.EditorTools
             Object.DestroyImmediate(root.gameObject); Object.DestroyImmediate(camGo); Object.DestroyImmediate(rt); Object.DestroyImmediate(png);
         }
 
-        /// <summary>A desktop screen draws design/gdd.html §system (the text colours, the four bars, the menu row, the three cards) at its coordinates, then the three
-        /// text sizes. A phone has larger parts: size-2 text, the 250-wide bars of the HUD, 100-wide menu hexagons, icons twice as large.</summary>
+        /// <summary>The kit on one sheet (docs/design-system.md → Parts): a glass panel with the text colours and sizes, the bars thin and full, the keys of the menu row (plain, lit,
+        /// docked, off), tabs, cards, corner brackets, and every icon. A phone draws the same at its larger sizes.</summary>
         static void Sample(RectTransform a, bool big)
         {
-            var z = big ? 2 : 1;
-            Kit.Text(a, "Titles", 16, 14, Palette.White, 2);
-            if (!big)
-            {
-                Kit.Text(a, "Normal text", 16, 38, Palette.Normal); Kit.Text(a, "Less important", 16, 52, Palette.Dim);
-                Kit.Text(a, "Gold", 120, 38, Palette.Gold); Kit.Text(a, "Good", 120, 52, Palette.Good);
-                Kit.Text(a, "Bad", 176, 52, Palette.Bad); Kit.Text(a, "Chosen", 176, 38, Palette.Chosen);
-            }
-            else
-            {
-                Kit.Text(a, "Normal text", 16, 38, Palette.Normal, 2); Kit.Text(a, "Less important", 16, 56, Palette.Dim, 2);
-                Kit.Text(a, "Gold", 16, 76, Palette.Gold, 2); Kit.Text(a, "Good", 96, 76, Palette.Good, 2);
-                Kit.Text(a, "Bad", 160, 76, Palette.Bad, 2); Kit.Text(a, "Chosen", 210, 76, Palette.Chosen, 2);
-            }
-
-            int bw = big ? 250 : 160, bh = big ? 26 : 16, by = big ? 100 : 74;
-            var bars = new[] { (BarKind.Hp, "HP", 100f, 100f), (BarKind.Shield, "Shield", 21f, 50f), (BarKind.Cargo, "Cargo", 300f, 700f), (BarKind.Xp, "XP", 58f, 165f) };
+            float z = big ? 1.6f : 1f;
+            int Z(float v) => Mathf.RoundToInt(v * z);
+            Kit.Card(a, Z(12), Z(12), Z(300), Z(150), 6, FrameStyle.Glass);
+            Kit.Text(a, "Titles size 2", Z(24), Z(22), Palette.Ink, 2 * z, 0, TextLook.Glow);
+            var colours = new[] { ("Text", Palette.Text), ("Label", Palette.Label), ("Dim", Palette.Dim), ("Gold", Palette.Gold), ("Good", Palette.Good), ("Bad", Palette.Bad), ("Orange", Palette.Chosen), ("Lode", Palette.LodeText), ("Antimatter", Palette.AntimatterText) };
+            for (var i = 0; i < colours.Length; i++) Kit.Text(a, colours[i].Item1, Z(24 + i % 3 * 92), Z(48 + i / 3 * 14), colours[i].Item2, z);
+            var bars = new[] { (BarKind.Hp, "Hull", 100f, 100f), (BarKind.Shield, "Shield", 21f, 50f), (BarKind.Cargo, "Cargo", 300f, 700f), (BarKind.Xp, "XP", 58f, 165f) };
             for (var i = 0; i < bars.Length; i++)
             {
                 var (kind, name, v, max) = bars[i];
-                Kit.Bar(a, 16, by + i * (bh + 1), bw, bh, kind, name, z).Set(v, max);
+                Kit.Bar(a, Z(24), Z(96 + i * 13), Z(270), Z(9), kind, name, z, Z(46), Z(64)).Set(v, max);
             }
-
-            int mw = big ? 100 : 54, mh = Kit.HexHeight(mw), mx = big ? 300 : 222, pitch = big ? 101 : 55;
-            var menu = new[] { "Fit", "Lab", "Missions", "Settings", "Trade", "Garage" };   // the order of the menu row
+            Kit.Bar(a, Z(330), Z(140), Z(220), Z(16), BarKind.Cargo, "Full bar", z).Set(420, 700);
+            var menu = new[] { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage" };
+            int kw = MenuRow.KeyWidth(big), kh = MenuRow.KeyHeight(big);
             for (var i = 0; i < menu.Length; i++)
             {
-                var id = menu[i];
-                Kit.Button(a, mx + i * pitch, 14, mw, mh, "", null, z, id, z);
-                Kit.Text(a, id, mx + i * pitch + mw / 2f, big ? 14 + mh + 4 + i % 2 * 18 : i % 2 == 1 ? 77 : 66, Palette.Dim, z, .5f);
+                var b = Kit.Button(a, Z(330) + i * (kw + 6), Z(14), kw, kh, menu[i], null, .8f * z, menu[i], .85f * z);
+                b.SetDocked(i >= 5);
+                if (i == 1 || i == 6) b.SetOn(true);
             }
-
-            Kit.Button(a, mx + menu.Length * pitch, 14, mw, mh, "On", null, z).SetOn(true);   // the lit button (not in the doc)
-
-            var cards = new[] { ("Can buy", FrameStyle.CanBuy, Palette.White), ("Chosen", FrameStyle.Chosen, Palette.ChosenText), ("Too dear", FrameStyle.TooDear, Palette.Hex("#8a94a6")) };
-            int cw = big ? 164 : 96, ch = big ? 72 : 40, cx = big ? 300 : 240, cy = big ? 150 : 92, cp = big ? 172 : 104;
+            Kit.Button(a, Z(330), Z(14) + kh + Z(10), Z(70), Z(24), "Off", null, z).Interactable = false;
+            Kit.Tabs(a, Z(410), Z(14) + kh + Z(10), Z(24), new[] { "Sell", "Buy", "Cells" }, 0, null, z);
+            var cards = new[] { ("Row", FrameStyle.Row, Palette.Text), ("Chosen", FrameStyle.Chosen, Palette.ChosenText), ("Off", FrameStyle.Off, Palette.Dim), ("Field", FrameStyle.Field, Palette.Text) };
             for (var i = 0; i < cards.Length; i++)
             {
-                var (name, style, color) = cards[i];
-                Kit.Card(a, cx + i * cp, cy, cw, ch, 6, style);
-                Kit.Text(a, name, cx + i * cp + cw / 2f, cy + (ch - 7 * z) / 2f, color, z, .5f);
+                var (name, style, colour) = cards[i];
+                Kit.Card(a, Z(330 + i * 86), Z(170), Z(80), Z(34), 4, style);
+                Kit.Text(a, name, Z(330 + i * 86) + Z(40), Z(170) + Z(13), colour, z, .5f);
             }
-
-            Kit.Text(a, "Size 4", 16, big ? 216 : 150, Palette.White, 4, 0, true);
-            Kit.Text(a, "Size 2 with a rim", big ? 300 : 240, big ? 250 : 150, Palette.White, 2, 0, true);
-            Kit.Text(a, "Size 1 with a rim", big ? 300 : 240, big ? 290 : 172, Palette.White, 1, 0, true);
+            Kit.Brackets(a, Z(330), Z(214), Z(160), Z(50), Z(10), Palette.Holo, big ? 2 : 1);
+            Kit.Text(a, "Corner brackets", Z(410), Z(235), Palette.Label, z, .5f);
+            for (var i = 0; i < Icons.Ids.Length; i++)
+                Kit.Icon(a, Icons.Ids[i], Z(30 + i % 10 * 30), Z(190 + i / 10 * 32), z);
+            Kit.Text(a, "Size 4", Z(24), Z(262), Palette.White, 4 * z, 0, TextLook.Rim);
+            Kit.Text(a, "Size 1 over the world, with a rim", Z(200), Z(272), Palette.White, z, 0, TextLook.Rim);
         }
     }
 }

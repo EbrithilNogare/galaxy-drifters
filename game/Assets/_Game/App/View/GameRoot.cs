@@ -60,19 +60,47 @@ namespace GD.App.View
                 else Motes.Create(camera, layer, -heights.Dust);
             }
             Bodies = BodyViews.Create(Driver);
-            var body = Instantiate(ship);
-            body.name = ship.name;
-            ModelParts.Fill(body, parts);
-            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
-            Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
-            ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
-            Bodies.Add(player, body, heights.Player);
+            shipModels = Resources.Load<ModelSet>(ShipModels);
+            this.player = player; playerHeight = heights.Player;
+            Draw();
             var pointer = gameObject.AddComponent<PointerInput>();
             pointer.Init(Driver, camera, player, heights);
             if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
             FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player, pointer));
             return camera.Camera;
         }
+
+        public const string ShipModels = "ShipModels";
+        ModelSet shipModels;
+        int player;
+        float playerHeight;
+        string drawnClass;
+
+        void LateUpdate() => Draw();   // before BodyViews places the bodies (its order is 100)
+
+        /// <summary>The player's ship is drawn as the class it flies: when the class changes (a ship boarded in the garage, the free ship after a loss) its model is made again.
+        /// The editor's pictures call it (they run no LateUpdate).</summary>
+        public void Draw()
+        {
+            var sim = Driver ? Driver.Sim : null;
+            if (sim == null || !sim.World.Ships.Has(player)) return;
+            var cls = sim.World.Ships.Get(player).Class;
+            if (cls == drawnClass && Bodies.Of(player)) return;
+            drawnClass = cls;
+            var model = shipModels ? shipModels.Find(cls) : null;
+            if (!model) { if (shipModels) Debug.LogError($"GameRoot: no model for ship class \"{cls}\" in Resources/{ShipModels}: run ProjectSetup"); model = ship; }
+            var old = Bodies.Of(player);
+            if (old) Remove(old.gameObject);
+            var body = Instantiate(model);
+            body.name = model.name;
+            ModelParts.Fill(body, parts);
+            ModelParts.Mount(body, parts, "engine_", "part:thruster"); // a thruster on each engine slot; the fitting feature's View shows only those with a module (all, when it is not in the game)
+            Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
+            ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
+            Bodies.Add(player, body, playerHeight);
+        }
+
+        static void Remove(GameObject go) { if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }
 
         /// <summary>The save on the device as a SaveData, or null (none, or unreadable: then the text is kept as a backup and a warning says so, without any of its content).</summary>
         static SaveData ReadDeviceSave(SaveRules rules)

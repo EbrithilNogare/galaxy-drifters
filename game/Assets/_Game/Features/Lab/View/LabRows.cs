@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GD.Features.Lab.View
 {
     /// <summary>The rows the tabs share: a card that can be pressed, text measured with the font and wrapped, and the upgrade card of a part (a collector, or the crafter, the desk, the rack, the store): the next level, what it brings,
-    /// what it costs, the level it needs, the time, and Upgrade. Every line is measured with <see cref="PixelFont.Width"/> and wrapped to the room left of the button, so on a phone (text size 2) nothing runs under it.</summary>
+    /// what it costs, the level it needs, the time, and Upgrade. Every line is measured with <see cref="UiFont.Width"/> and wrapped to the room left of the button, so on a phone (text size 2) nothing runs under it.</summary>
     public sealed partial class LabScreen
     {
         static void Clickable(Image card, Action press)
@@ -26,7 +26,7 @@ namespace GD.Features.Lab.View
             {
                 if (word.Length == 0) continue;
                 var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && PixelFont.Width(PixelFont.Normalize(next), size) > width) { lines.Add(line); next = word; }
+                if (line.Length > 0 && UiFont.WidthUnits((next), size) > width) { lines.Add(line); next = word; }
                 line = next;
             }
             if (line.Length > 0) lines.Add(line);
@@ -36,7 +36,7 @@ namespace GD.Features.Lab.View
         /// <summary>A text shortened with a full stop until it is at most <paramref name="width"/> wide at the screen's text size.</summary>
         string Short(string text, int width, int size)
         {
-            while (text.Length > 3 && PixelFont.Width(PixelFont.Normalize(text), size) > width) text = text.Substring(0, text.Length - 2) + ".";
+            while (text.Length > 3 && UiFont.WidthUnits((text), size) > width) text = text.Substring(0, text.Length - 2) + ".";
             return text;
         }
 

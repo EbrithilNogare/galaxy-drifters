@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>The in-flight GUI (docs/design/07-ui-controls.md → GUI), built from the UI kit: the status block top left, the map top right with the place name, the menu row beside
+    /// <summary>The in-flight GUI (docs/design/07-ui-controls.md → GUI), built from the UI kit: the status panel top left, the round map top right with the place name, the menu row beside
     /// it, and the frames of the menu screens. It knows no other feature: what it shows is what the features put on <see cref="ViewContext.Hud"/> (their numbers, the station, who
     /// is angry, their screens), so a feature that is removed takes its part away. Reads the Sim afresh every frame. Runs after the other Views have drawn. Made again when the
     /// screen changes shape (phone or desktop, width).</summary>
@@ -67,7 +67,7 @@ namespace GD.Features.Hud.View
         {
             Parts.Clear(root.Art);
             status = StatusPanel.Build(root, view.Hud);
-            map = MapPanel.Build(root, view.Hud, tuning.MapRange);
+            map = MapPanel.Build(root, view.Hud, tuning.MapRange, () => Open("Map"));
             menu = MenuPanel.Build(root, Open);
             menu.Refresh(map.OverStation);
             menu.SetOpen(frame.Open);

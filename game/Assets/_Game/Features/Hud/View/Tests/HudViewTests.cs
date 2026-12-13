@@ -48,14 +48,14 @@ namespace GD.Features.Hud.View.Tests
         public void TradeAndGarageComeOnlyOverTheStation()
         {
             var hud = Game(out var root);
-            Assert.AreEqual(4, hud.MenuButtons, "Fit, Lab, Missions, Settings");
+            Assert.AreEqual(5, hud.MenuButtons, "Fit, Lab, Missions, Map, Settings");
             var marks = new List<MapMark>();
             hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
             Assert.AreEqual(MapKind.Station, marks[0].Kind);
             root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);
             hud.Draw(); hud.Draw();
             Assert.IsTrue(hud.OverStation);
-            Assert.AreEqual(6, hud.MenuButtons, "and Trade, Garage");
+            Assert.AreEqual(7, hud.MenuButtons, "and Trade, Garage");
         }
 
         [Test]
@@ -80,6 +80,27 @@ namespace GD.Features.Hud.View.Tests
             var buttons = hud.GetComponentsInChildren<Button>(true);
             Assert.Greater(buttons.Length, 6);
             foreach (var b in buttons) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, b.name);
+        }
+
+        [Test]
+        public void OnAPhoneEveryKeyOfTheStationsScreensAndSettingsIsAtLeastThePhoneTapHeightHigh()
+        {
+            var hud = Game(out var root);
+            var min = HudTuning.Of(GameData.Load()).PhoneTapMin;
+            var marks = new List<MapMark>();
+            hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);   // docked: Trade and Garage are there
+            hud.Draw(); hud.Draw();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+            foreach (var id in new[] { "Trade", "Garage", "Settings", "Missions", "Map" })   // Fit and Lab draw the ship into a picture: their own tests (Lab) and the pictures check them
+            {
+                hud.Open(id);
+                hud.Draw();
+                var keys = hud.FrameRoot.GetComponentsInChildren<Button>(true);
+                Assert.Greater(keys.Length, 1, id);
+                foreach (var b in keys) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, $"{id}: {b.name}");
+            }
+            hud.Close();
         }
 
         [Test]

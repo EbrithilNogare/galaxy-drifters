@@ -11,7 +11,7 @@ namespace GD.Features.Fit.View
     /// gained segments and red for lost ones, with the number beside), the drawers (a tab for every kind, a row with a picture for every module owned) and the module in hand.</summary>
     public sealed partial class FitScreen
     {
-        static readonly FrameStyle Steel = new("#9aa4b5", "#4d5667", "#2c3446"), ScreenStyle = new("#1f3a44", "#0e1c26", "#06101a");
+        static readonly FrameStyle Console = FrameStyle.Glass, ScreenStyle = FrameStyle.Field;
         static readonly Color32 Gained = new Color32(0x3f, 0xd6, 0xa8, 255), Lost = new Color32(0xff, 0x5a, 0x4f, 255), Off = new Color32(0x1a, 0x21, 0x30, 255);
 
         static Image Fill(Transform parent, int x, int y, int width, int height, Color32 colour)
@@ -26,13 +26,8 @@ namespace GD.Features.Fit.View
             for (var i = consoleRoot.childCount - 1; i >= 0; i--) Kill(consoleRoot.GetChild(i).gameObject);
             if (!Read(out var fitted, out var cls, out var fitting, out var stock)) return;
             var ship = rules.Ship(cls);
-            Kit.Card(consoleRoot, 0, 0, w, ch, 6, Steel);
-            foreach (var sx in new[] { 5 * z, w - 9 * z })   // the screws: a light square with a dark slot
-                foreach (var sy in new[] { 5 * z, ch - 9 * z })
-                {
-                    Fill(consoleRoot, sx, sy, 4 * z, 4 * z, Palette.Dim);
-                    Fill(consoleRoot, sx + z, sy + 2 * z - z / 2, 2 * z, z, Off);
-                }
+            Kit.Card(consoleRoot, 0, 0, w, ch, 6, Console);
+            Kit.Brackets(consoleRoot, 0, 0, w, ch, 10 * z, Palette.A(Palette.Holo, .7f), z);   // the console is projected glass: light corners, no screws
             int pad = 12 * z, gap = 8 * z, sy0 = (big ? 6 : 10) * z, sh = ch - 2 * sy0;
             int w1 = Mathf.RoundToInt(w * (big ? 0.34f : 0.27f)), w3 = Mathf.RoundToInt(w * (big ? 0.22f : 0.23f)), w2 = w - 2 * pad - w1 - w3 - 2 * gap;
             int x1 = pad, x2 = x1 + w1 + gap, x3 = x2 + w2 + gap;
@@ -73,8 +68,8 @@ namespace GD.Features.Fit.View
             };
             int inner = 8 * z, top = big ? 4 * z : 7 * z, step = (height - top - 4 * z) / rows.Length, seg = 5 * z;
             var labelW = 0;
-            foreach (var r in rows) labelW = Mathf.Max(labelW, PixelFont.Width(PixelFont.Normalize(r.label), z));
-            var numW = PixelFont.Width(big ? "-00 000" : "-000 0000", z);
+            foreach (var r in rows) labelW = Mathf.Max(labelW, UiFont.WidthUnits((r.label), z));
+            var numW = UiFont.WidthUnits(big ? "-00 000" : "-000 0000", z);
             for (var i = 0; i < rows.Length; i++)
             {
                 var (label, a, b, kind, less) = rows[i];
@@ -85,7 +80,7 @@ namespace GD.Features.Fit.View
                 var overload = kind == "power" && b > next.Supply;
                 Kit.Text(consoleRoot, value, x + width - inner, ty, overload ? Palette.Bad : Palette.White, z, 1);
                 var d = Mathf.Round((b - a) * 10f) / 10f;
-                if (d != 0f) Kit.Text(consoleRoot, (d > 0 ? "+" : "-") + Mathf.Abs(d).ToString("0.#"), x + width - inner - PixelFont.Width(PixelFont.Normalize(value), z) - 6 * z, ty, d > 0 != less ? Palette.Good : Palette.Bad, z, 1);
+                if (d != 0f) Kit.Text(consoleRoot, (d > 0 ? "+" : "-") + Mathf.Abs(d).ToString("0.#"), x + width - inner - UiFont.WidthUnits((value), z) - 6 * z, ty, d > 0 != less ? Palette.Good : Palette.Bad, z, 1);
                 // a phone has no room for a gauge under its label: one line, the gauge between the label and the numbers
                 int gx0 = big ? x + inner + labelW + 8 * z : x + inner, gx1 = big ? x + width - inner - numW - 6 * z : x + width - inner, gy0 = big ? ty + 2 * z : ty + 10 * z;
                 int segs = Mathf.Max(1, (gx1 - gx0) / seg);
@@ -111,7 +106,7 @@ namespace GD.Features.Fit.View
                 if (name.Length > 3) name = name.Substring(0, 3);
                 var colour = colours.TryGetValue(categories[i].Id, out var c) ? c : Palette.Dim;
                 var dark = Color32.Lerp(colour, new Color32(8, 12, 24, 255), 0.5f);
-                var card = Kit.Card(consoleRoot, tx, y + 5, tabW, th, 3, i == tab ? new FrameStyle(colour, colour, Color32.Lerp(colour, new Color32(8, 12, 24, 255), 0.6f)) : new FrameStyle(dark, new Color32(20, 26, 40, 255), new Color32(11, 16, 32, 255)));
+                var card = Kit.Card(consoleRoot, tx, y + 5, tabW, th, 3, i == tab ? FrameStyle.Tint(colour, 1f, .35f) : FrameStyle.Tint(dark, .5f, .08f));
                 card.raycastTarget = true;
                 card.gameObject.AddComponent<FitClick>().Do = () => { tab = index; BuildConsole(); };
                 Kit.Text(card.transform, name, tabW / 2f, (th - 7) / 2f, Palette.White, 1, .5f);
@@ -134,7 +129,7 @@ namespace GD.Features.Fit.View
         {
             var kind = rules.Module(item.Module);
             var colour = Colour(item.Module);
-            var card = Kit.Card(parent, 0, y, width, row - 2, 3, held == item.Module && heldMark == item.Mark ? Orange : new FrameStyle(Color32.Lerp(colour, new Color32(8, 12, 24, 255), 0.5f), new Color32(20, 26, 40, 255), new Color32(14, 20, 38, 255)));
+            var card = Kit.Card(parent, 0, y, width, row - 2, 3, held == item.Module && heldMark == item.Mark ? Orange : FrameStyle.Tint(colour, .3f, .08f));
             card.raycastTarget = true;
             var pointer = card.gameObject.AddComponent<FitPointer>();
             pointer.Screen = this; pointer.Module = item.Module; pointer.Mark = item.Mark;
@@ -144,7 +139,7 @@ namespace GD.Features.Fit.View
             float ty = (row - 2 - 7 * z) / 2f;
             var tag = "M" + item.Mark;
             Kit.Text(card.transform, tag, 5 + pic + 6, ty, Palette.Dim, z);
-            Kit.Text(card.transform, kind.Name, 5 + pic + 6 + PixelFont.Width(PixelFont.Normalize(tag), z) + 6 * z, ty, free > 0 ? Palette.White : Palette.Dim, z);
+            Kit.Text(card.transform, kind.Name, 5 + pic + 6 + UiFont.WidthUnits((tag), z) + 6 * z, ty, free > 0 ? Palette.White : Palette.Dim, z);
             Kit.Text(card.transform, free + "/" + item.Count, width - 8, ty, free > 0 ? Palette.Good : Palette.Dim, z, 1);
         }
 
@@ -158,8 +153,8 @@ namespace GD.Features.Fit.View
                 var mark = rules.MarkOf(heldMark);
                 var (mw, mh) = mark.SizeFor(kind);
                 var title = (kind.Name + " M" + heldMark).ToUpperInvariant();
-                Kit.Text(consoleRoot, title, tx, ty, Palette.White, PixelFont.Width(PixelFont.Normalize(title), 2 * z) < width - 16 * z ? 2 * z : z);
-                ty += (PixelFont.Width(PixelFont.Normalize(title), 2 * z) < width - 16 * z ? 18 : 11) * z;
+                Kit.Text(consoleRoot, title, tx, ty, Palette.White, UiFont.WidthUnits((title), 2 * z) < width - 16 * z ? 2 * z : z);
+                ty += (UiFont.WidthUnits((title), 2 * z) < width - 16 * z ? 18 : 11) * z;
                 Kit.Text(consoleRoot, kind.Cat, tx, ty, Colour(held), z); ty += step + 2 * z;
                 var factor = mark.FactorFor(kind);
                 foreach (var pair in kind.Out) { Kit.Text(consoleRoot, "+" + (pair.Value * factor).ToString("0.#") + " " + Label(pair.Key), tx, ty, Palette.Good, z); ty += step; }

@@ -16,7 +16,7 @@ namespace GD.Features.CloudSave.View.Tests
     /// on a desktop and on three phones (the lowest 1800 x 810), a phone's buttons are a finger high and its text is size 2 or more, a local check speaks under the fields, and a password field shows stars.</summary>
     public class AccountScreenTests
     {
-        const float Slack = 4;   // a text line's rect starts 1.5 x its size above the line (PixelText)
+        const float Slack = 4;   // a text line's rect starts 1.5 x its size above the line (UiText)
         const string FakeToken = "s1.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ";   // the server's shape; not a real token
 
         [OneTimeSetUp]
@@ -57,9 +57,9 @@ namespace GD.Features.CloudSave.View.Tests
         {
             var screen = Open(Game(), "Home");
             Assert.AreEqual(AccountPage.Home, screen.Page);
-            var texts = screen.GetComponentsInChildren<PixelText>().Select(t => t.Text).ToList();
+            var texts = screen.GetComponentsInChildren<UiText>().Select(t => t.Text).ToList();
             CollectionAssert.Contains(texts, "SAVED ON THIS DEVICE");
-            Assert.AreEqual(4, screen.GetComponentsInChildren<PixelText>().First(t => t.Text == "SAVED ON THIS DEVICE").Size, "the one answer is the largest thing");
+            Assert.AreEqual(4, screen.GetComponentsInChildren<UiText>().First(t => t.Text == "SAVED ON THIS DEVICE").Size, "the one answer is the largest thing");
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign in", "Button New account" });
         }
@@ -69,7 +69,7 @@ namespace GD.Features.CloudSave.View.Tests
         {
             SignInHere();
             var screen = Open(Game(), "Home");
-            Assert.AreEqual(4, screen.GetComponentsInChildren<PixelText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
+            Assert.AreEqual(4, screen.GetComponentsInChildren<UiText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign out", "Button Sign out everywhere", "Button Change password", "Button Delete account" });
         }
@@ -85,7 +85,7 @@ namespace GD.Features.CloudSave.View.Tests
             fields[1].Text = "anything at all";
             screen.GetComponentsInChildren<Button>().First(b => b.name == "Button Sign in").onClick.Invoke();
             screen.Refresh();
-            var said = string.Join(" ", screen.GetComponentsInChildren<PixelText>().Select(t => t.Text));
+            var said = string.Join(" ", screen.GetComponentsInChildren<UiText>().Select(t => t.Text));
             StringAssert.Contains("A NICKNAME HAS 1 TO 32 CHARACTERS", said);
         }
 
@@ -107,7 +107,7 @@ namespace GD.Features.CloudSave.View.Tests
                 var what = $"{page} {width}x{height} big={big}";
                 foreach (var rt in screen.GetComponentsInChildren<Button>().Select(b => (RectTransform)b.transform)
                              .Concat(screen.GetComponentsInChildren<UiInput>().Select(f => (RectTransform)f.transform))
-                             .Concat(screen.GetComponentsInChildren<PixelText>().Where(t => t.transform.parent == content).Select(t => (RectTransform)t.transform)))
+                             .Concat(screen.GetComponentsInChildren<UiText>().Where(t => t.transform.parent == content).Select(t => (RectTransform)t.transform)))
                 {
                     var corners = new Vector3[4];
                     rt.GetWorldCorners(corners);
@@ -118,7 +118,7 @@ namespace GD.Features.CloudSave.View.Tests
                     }
                     if (big && rt.GetComponent<Button>()) Assert.GreaterOrEqual(rt.rect.height, hud.Slots.TapMin, $"{what}: {rt.name} is a finger high");
                 }
-                if (big) foreach (var t in screen.GetComponentsInChildren<PixelText>()) Assert.GreaterOrEqual(t.Size, 2, $"{what}: \"{t.Text}\" is size 2 or more on a phone");
+                if (big) foreach (var t in screen.GetComponentsInChildren<UiText>()) Assert.GreaterOrEqual(t.Size, 2, $"{what}: \"{t.Text}\" is size 2 or more on a phone");
             }
         }
     }

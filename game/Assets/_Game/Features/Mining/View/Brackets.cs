@@ -13,7 +13,7 @@ namespace GD.Features.Mining.View
         sealed class Mark
         {
             public RectTransform Rect;
-            public PixelRects Rects;
+            public UiRects Rects;
             public int Id = -1;
             public float Since;
             public int Half = -1;
@@ -82,7 +82,7 @@ namespace GD.Features.Mining.View
             foreach (var m in marks) if (m.Id == id) return m;
             foreach (var m in marks) if (m.Id < 0) { Claim(m, id, now); return m; }
             var rect = Kit.Rect("Rock marks", root.Art, 0, 0, 8, 8);
-            var rects = rect.gameObject.AddComponent<PixelRects>();
+            var rects = rect.gameObject.AddComponent<UiRects>();
             rects.raycastTarget = false;
             var made = new Mark { Rect = rect, Rects = rects };
             marks.Add(made);

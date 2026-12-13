@@ -15,7 +15,7 @@ namespace GD.Features.Lab.View
     /// (<see cref="LabRoom.Version"/>); the plates' bars and times follow it every frame, the numbers on the right five times a second.</summary>
     public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
-        static readonly FrameStyle Orange = new("#ffb45f", "#a8661c", "#2a1a0a"), Plain = new("#8793a8", "#465066", "#131a2c");
+        static readonly FrameStyle Orange = FrameStyle.Chosen, Plain = FrameStyle.Row;
         public const int TabCollect = 0, TabCraft = 1, TabResearch = 2;
         static readonly string[] TabNames = { "Collect", "Craft", "Research" };
 
@@ -158,7 +158,7 @@ namespace GD.Features.Lab.View
             if (pictureFrame) return;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
-            var frame = Kit.Card(root, 0, 0, picW, h, 6, new FrameStyle("#8793a8", "#465066", "#0b1020"));
+            var frame = Kit.Card(root, 0, 0, picW, h, 6, FrameStyle.Field);
             pictureFrame = frame.transform;
             picture = LabPicture.Make(view, Mathf.RoundToInt((picW - 6) * scale), Mathf.RoundToInt((h - 6) * scale));
             if (picture == null) return;
@@ -200,7 +200,7 @@ namespace GD.Features.Lab.View
 
         int Line => 11 * z;
 
-        PixelText Txt(Transform parent, string text, int x, int y, Color32 colour, float align = 0f) => Kit.Text(parent, text, x, y, colour, z, align);
+        UiText Txt(Transform parent, string text, int x, int y, Color32 colour, float align = 0f) => Kit.Text(parent, text, x, y, colour, z, align);
 
         /// <summary>A card of a list, <paramref name="height"/> high, in the plain frame or (<paramref name="on"/>) the orange one of the chosen part.</summary>
         Image Card(Transform parent, int y, int height, bool on) => Kit.Card(parent, 0, y, rw, height, 3, on ? Orange : Plain);
@@ -208,7 +208,7 @@ namespace GD.Features.Lab.View
         /// <summary>A row-wide bar of two colours (the tank, a job's progress), set by a live closure: share 0 to 1. Returns the closure's setter.</summary>
         Action<float> Bar(Transform parent, int x, int y, int width, int height, Color32 colour)
         {
-            var back = Kit.Rect("Bar", parent, x, y, width, height).gameObject.AddComponent<PixelRects>();
+            var back = Kit.Rect("Bar", parent, x, y, width, height).gameObject.AddComponent<UiRects>();
             back.raycastTarget = false;
             var last = -1;
             return share =>
@@ -217,8 +217,8 @@ namespace GD.Features.Lab.View
                 if (filled == last) return;
                 last = filled;
                 back.Clear();
-                back.Add(0, 0, width, height, Palette.Outline);
-                back.Add(1, 1, width - 2, height - 2, new Color32(20, 28, 48, 255));
+                back.Add(0, 0, width, height, Palette.A(Palette.Holo, .3f));
+                back.Add(1, 1, width - 2, height - 2, Palette.Hex("#03090d"));
                 back.Add(1, 1, filled, height - 2, colour);
             };
         }
