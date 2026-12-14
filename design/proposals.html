@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design proposals</title>
-<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user; round 3 is built into the game and the page waits for the next round.">
+<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user; round 4 (light, beams, star maps, achievements, the lab) is open: every picture a real Unity or Blender render.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@500;600;700&display=swap">
 <style>
-/* VOICE the Mining Office's proposal binder, round 3 · IDEA every idea is a numbered sheet; the star shortlists it, the note mixes ideas
+/* VOICE the Mining Office's proposal binder, round 4 · IDEA every idea is a numbered sheet; the star shortlists it, the note mixes ideas
    PICTURE each mockup is a whole 1920 x 1080 game screen at true scale (1 GUI unit = 2 px), in the chosen Console glass look; bars and Fit add an 844 x 390 phone
    COLOUR dark steel page, orange = shortlisted, cyan only inside mockups · TYPE Barlow Condensed titles + IBM Plex Sans text; Inter inside the mockups (the game's face)
    LAYOUT sticky topic bar, then 2 columns of sheets (1 on phones), tap a picture to enlarge it */
@@ -59,7 +59,7 @@ textarea{width:100%;min-height:38px;font:inherit;font-size:14px;color:inherit;ba
 <main>
 <header class="top">
 <h1>Design proposals</h1>
-<p class="muted">Round 3 (the sun, ranks, HP bars, ship markers and the Fit screen) is built into the game: its ideas are gone from this page, your stars and notes stay in its database. The next round's topics come here.</p>
+<p class="muted">Round 4: light, beams, star maps, achievements and the lab. Every picture is a real render of the game (Unity) or of the model (Blender), not a mockup. Round 3 is built into the game: its ideas are gone, your stars and notes stay in the database.</p>
 <p class="decided"><b>Already decided, shown inside the mockups, not proposed again</b><br>Console glass look, Inter, cyan = lit, amber = docked. The HUD keeps hexagons in today's colours: the menu top right, the minimap and the level badge. "Hull" is called HP. No jumping numbers on damage or repair, only an effect on the bar. Light: no shadows, about 20 % from the sun, the rest ambient. Marker colours: green ally, grey neutral, orange hostile, red under attack. Fit shows the ship's inside, never the turret.</p>
 <p id="say" class="muted" role="status"></p>
 </header>
@@ -122,6 +122,120 @@ function pic(x,k,...a){if(IMG[k])x.drawImage(IMG[k],...a);else{box(x,a[a.length-
 
 /* ===== the topics: round 3 (sun, ranks, HP bars, ship markers, Fit screen) is built into the game (docs/design-system.md); a new round adds its topics here ===== */
 const TOPICS=[];
+/* ===== round 4: every picture is a real render. Unity: game/Assets/_Game/Editor/Proposals (GD.Proposals.R4.Light / Beam / Stars / Achievements → out/unity/r4, made into
+   renders/r4/<topic>/*.webp); the lab: Blender, art/lab_r4.py → renders/lab-r4. A sheet draws its picture over the whole 1920 × 1080 frame. ===== */
+const R4P=(t,n)=>`renders/r4/${t}/${n}.webp`;
+function shot(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);pic(x,k,0,0,W,H);};}
+function shotFit(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);const i=IMG[k];if(!i){pic(x,k,0,0,W,H);return;}const s=Math.min(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);};}
+/* the star maps: the whole screen, and in the box bottom right a part of it at 2 × (each screen pixel a 2 × 2 block), so sharpness can be judged */
+function starShot(k){return x=>{shot(k)(x);const iw=800,ih=450,ix=W-iw-28,iy=H-ih-28;box(x,ix-3,iy-3,iw+6,ih+6,{f:'#000'});pic(x,k+'z',ix,iy,iw,ih);
+  box(x,ix-3,iy-3,iw+6,ih+6,{s:'rgba(255,255,255,.55)',lw:3});T(x,'Zoom 2 ×',ix+14,iy+24,{z:18,c:'rgba(255,255,255,.85)'});};}
+const R4L=[['00-today','Today in the game'],['01-rim','Rim light'],['02-baked-shade','Baked shade'],['03-depth-haze','Depth haze'],['04-warm-key-cool-fill','Warm key, cool fill'],['05-shiny-metal','Metal that shines'],
+  ['06-glow-bloom','Glow with bloom'],['07-point-lights','Lamps near the station'],['08-colour-grade','Colour grade'],['09-matcap','Painted light (matcap)'],['10-ink-outline','Ink outline'],['11-mix','Three together']];
+const R4B=[['00-today','Today in the game'],['00-why','Why: the hidden part'],['01-hull-edge','Leave from the hull edge'],['02-on-top','Beams on top'],['03-visible-face','Hit the face you see'],['04-arc','A bent beam'],['05-pulses','Pulses'],
+  ['06-fade-own-hull','Fade over your own hull'],['07-face-target','Turn to face the target'],['08-needle','Needle'],['09-flares','Flares at both ends'],['10-outline-stop','Stop at the outline']];
+const R4S=[['00-today','Today in the game',1],['01-sharp-bake','Sharp bake',0],['02-point-mesh','Point mesh',1],['03-core-halo','Core and halo',0],['04-spectral','Star colours by class',1],['05-magnitudes','Magnitudes and glints',0],
+  ['06-gas-and-stars','Gas and stars',1],['07-three-depths','Three depths',0],['08-pixel-snapped','Pixel snapped',0],['09-dot-matrix','Dot matrix',1],['10-contours','Contour chart',0]];
+const R4A=['01-next-up','02-kind-columns','03-hex-medals','04-list-detail','05-tabs-cards','06-tier-rails','07-kind-dials','08-stat-rows','09-hive-clusters','10-timeline',
+  '11-medal-shelf','12-constellations','13-logbook','14-hull-plates','15-patches','16-trophy-room','17-specimen-case','18-orbits','19-hull-art','20-metro'];
+R4L.forEach(([f])=>SRC['l'+f]=R4P('light',f));R4B.forEach(([f])=>SRC['b'+f]=R4P('beam',f));R4A.forEach(f=>SRC['a'+f]=R4P('achievements',f));
+R4S.forEach(([f,,u])=>{SRC['s'+f]=R4P('stars',f);SRC['s'+f+'z']=R4P('stars',f+'-zoom');if(u){SRC['s'+f+'-universe']=R4P('stars',f+'-universe');SRC['s'+f+'-universez']=R4P('stars',f+'-universe-zoom');}});
+for(let i=1;i<=10;i++)SRC['lab'+i]=`renders/lab-r4/lab-r4-${String(i).padStart(2,'0')}.webp`;SRC.labA='renders/lab-r4/levels-a.webp';SRC.labB='renders/lab-r4/levels-b.webp';
+
+/* ===== topic: light ===== */
+const LIGHT={
+ '00-today':['No shadows, about 20 % from a warm sun, the rest a flat grey-blue ambient (data/light.json): every face nearly the same brightness, so near and far and metal and paint look alike.','Reference only.'],
+ '01-rim':['A cool rim of light on every edge that turns away from the camera (fresnel), a little stronger on the sun side: every hull gets a bright outline against black space.','One more term in the model shader (here a second pass): a few instructions a pixel, no texture. Fine on phones.'],
+ '02-baked-shade':['Ambient occlusion baked into the models\' vertex colours by the Blender kit: low parts, side pods and gaps go dark, the top decks stay lit, so a hull has depth. (The picture fakes the bake from height.)','Free at run time (vertex colour × albedo); one bake step per model at export.'],
+ '03-depth-haze':['Haze by distance: your ship (drawn highest) is crisp, the station and rocks lower down a little hazier, the dust and planets far below sink into navy.','Fog is built into the URP shaders: nearly free on phones. The star sky is not fogged.'],
+ '04-warm-key-cool-fill':['A warm sun (55 %) and a cool blue sky from above, dark brown from below: lit faces turn warm, shaded faces cool, so the shape reads by colour, not only by brightness.','Only numbers in data/light.json: no cost.'],
+ '05-shiny-metal':['Metal parts mirror a studio sky with a bright light overhead, glass shines; paint and rock stay matte: you can tell steel from paint from stone.','Same shader, other numbers, plus a 32-pixel sky: no cost.'],
+ '06-glow-bloom':['Windows, trims and engines three times brighter, with a soft bloom round every glow.','Bloom is one more full-screen pass, about 1-2 ms on a mid phone; it was switched off for phones (decisions 2026-12-13), so it would be a setting.'],
+ '07-point-lights':['Four coloured lamps: your ship\'s white work light, the crew ship\'s cyan lamp, the station\'s amber floodlights; the ambient is lower, so what is lit is what is near.','Per-pixel lights in URP forward, at most 4 per model (the URP asset\'s limit already); each costs per lit pixel. Keep 4 or fewer near the camera.'],
+ '08-colour-grade':['A film grade: teal in the shadows, warm highlights, more contrast and colour, a soft dark vignette.','The grade already runs (neutral tone mapping); split toning and the vignette add almost nothing.'],
+ '09-matcap':['Every model shaded from a painted ball seen from the camera (warm light top left, a cool rim, a hot highlight), not from the scene\'s lights: punchy, toy-like, always readable.','The cheapest shading of all (no light maths); but every model looks lit the same way, whatever the sun does.'],
+ '10-ink-outline':['A thin dark ink line round every model and part (the back faces pushed out a little).','Every model drawn twice (twice the vertex work), fine at our triangle counts; strong over the pale station, invisible over black space.'],
+ '11-mix':['Three together: warm key and cool fill, the rim light, the depth haze.','The sum of the three: still near free.']};
+TOPICS.push({id:'r4light',name:'Light',q:'"Light and colours are flat and washed out; you can\'t tell what is near and far, nor one material from another." Ten ways to light the whole flight view and one mix, each a Unity render of the same moment: your Nano beside a crew ship at Earth Station, with rocks round them (a 1280 × 720 part of the 1920 × 1080 screen). They can be combined; the cost says what a phone pays.',
+ ideas:R4L.map(([f,t])=>({ref:f==='00-today'?1:0,title:t,f:shot('l'+f),what:LIGHT[f][0],cost:LIGHT[f][1]}))});
+
+/* ===== topic: beam ===== */
+const BEAM={
+ '00-today':['Your Nano (top) fires on a crew ship below it on the screen: the beam leaves the gun on the Nano\'s nose and runs back over the whole deck to the target.','Reference only.'],
+ '00-why':['The cause, in magenta: the part of today\'s beam that your own hull hides. The only gun sits on the nose; a target to the south (nearer the camera) puts the line along your own deck, and the beam is drawn with a depth test, so the deck cuts it: it looks as if you shoot through your ship. Your ship is drawn 3 m higher than NPCs (data/heights.json), so the beam also dips.','Reference only.'],
+ '01-hull-edge':['The beam starts where the line to the target leaves your own hull, not at the gun.','One box cast a gun a frame (HullHit exists already): free.'],
+ '02-on-top':['Beams are drawn over every hull (no depth test), from the gun to the hit.','Free. A beam to a ship behind the station would draw over the station.'],
+ '03-visible-face':['Starts at your hull\'s edge and ends on the deck you see, just inside the target\'s edge, drawn on top.','A second short cast: free.'],
+ '04-arc':['The beam bends sideways and a little up, so it never lies along a hull.','A 24-piece strip instead of one quad: free. Reads less like a laser, more like plasma.'],
+ '05-pulses':['Bolts in a row instead of one line, from your hull\'s edge to the deck you see.','Free. Feels like shots, though the Sim burns all the time.'],
+ '06-fade-own-hull':['Today\'s beam, but it fades in over the first 3 m from the gun, so nothing bright lies on your deck.','One more number in the shader: free.'],
+ '07-face-target':['Your ship turns its nose (and its gun) toward what it shoots; the beam leaves from the front.','Free to draw; but the ship no longer points where it flies (or the Sim has to turn it, which changes steering).'],
+ '08-needle':['A third of today\'s width with a brighter core: less beam to cross anything.','Free; harder to see in a busy fight on a small phone.'],
+ '09-flares':['A muzzle flash and a large impact flash hide the two places where the beam meets hulls.','Two quads: free. Fights get brighter.'],
+ '10-outline-stop':['The beam stops at the target\'s outline with an arc of light, as a shield hit does today.','Free. Hull hits and shield hits look alike, unless the arc takes the hull\'s orange.']};
+TOPICS.push({id:'r4beam',name:'Beam',q:'"When the enemy is below me, I seem to shoot through my own ship or through the target." Today and the cause first, then ten fixes, each a Unity render of the same moment (your Nano firing at a crew ship south of it; a 1120 × 630 part of the screen). They can be combined: for example 01 + 03 + 06.',
+ ideas:R4B.map(([f,t])=>({ref:f.startsWith('00')?1:0,title:t,f:shot('b'+f),what:BEAM[f][0],cost:BEAM[f][1]}))});
+
+/* ===== topic: star maps ===== */
+const STARS={
+ '00-today':['Each galaxy is baked once into a 640-pixel-wide picture (MapArt.Dust) and stretched over about 1 500 screen pixels; the stars\' glows are a small soft sprite scaled up. Every speck becomes a 3-8 pixel smear.','Reference only.'],
+ '01-sharp-bake':['The same picture as today, baked at the screen\'s real size with 1-2 pixel specks: today\'s look, sharp.','One bake per galaxy when the map opens (tens of ms); about 10 MB of texture a galaxy on a phone.'],
+ '02-point-mesh':['Every star a 1- or 2-pixel dot in one mesh, over today\'s glow at a fifth of its strength.','One draw call, about 3 000 dots: free.'],
+ '03-core-halo':['Every star a crisp 1-pixel core; only the brightest get a faint halo.','One mesh plus a few hundred soft quads: free.'],
+ '04-spectral':['Stars coloured by class, red M to blue O, the hot ones larger, as a real sky.','One mesh: free.'],
+ '05-magnitudes':['Most stars 1 pixel and dim, a tenth 2 pixels, the brightest few with plus-shaped glints (the flight sky\'s "S2" pick).','One mesh and ~80 glints: free.'],
+ '06-gas-and-stars':['Today\'s soft picture stays, tinted violet, as gas; crisp white stars on top: the blur becomes a nebula on purpose.','Today\'s cost plus one mesh: free.'],
+ '07-three-depths':['A fine far dust of dim stars, mid stars of 1 pixel, near ones of 3 pixels with a halo; when you drag, the layers could slide at different speeds.','Three meshes, ~9 000 dots: free; the parallax is a few lines of code.'],
+ '08-pixel-snapped':['1- and 2-pixel squares and 5-pixel plus stars on the pixel grid, three colours, no smoothing: arcade crisp.','One mesh: free. Must be rebuilt when the zoom changes.'],
+ '09-dot-matrix':['The galaxy as a hologram projector\'s grid of dots: the brighter, the bigger the dot. Ties the map to the Console glass hologram.','One mesh of a few thousand dots: free.'],
+ '10-contours':['The density as thin cyan contour lines, only the bright stars as points: a chart, not a photo.','Contours worked out once when the map opens (a few ms): free afterwards.']};
+TOPICS.push({id:'r4stars',name:'Star maps',q:'"The galaxy and universe maps look blurry, smeared." Ten ways to draw the same stars (MapPlan.Dust) sharp, each a Unity render of the real Map screen at 1920 × 1080; the box bottom right is a part of it at 2 × (each screen pixel a 2 × 2 block). Five also on the universe map.',
+ ideas:R4S.flatMap(([f,t,u])=>{const a=[{ref:f==='00-today'?1:0,title:t,f:starShot('s'+f),what:STARS[f][0],cost:STARS[f][1]}];
+  if(u)a.push({ref:f==='00-today'?1:0,title:t+' — universe',f:starShot('s'+f+'-universe'),what:'The same way of drawing on the universe map (four galaxies).',cost:STARS[f][1]});return a;})});
+
+/* ===== topic: achievements ===== */
+const ACH={
+ '01-next-up':['Next up','The three closest to done are the biggest thing on the screen, with their bars; all twenty below as small medals with their count.','Phone: the three cards stack as a row you swipe, the medals 5 a row.'],
+ '02-kind-columns':['Six columns','One column per kind (Mining, Fight, Fleet, Travel, Missions, History), each a short stack of cards: read a kind from top to bottom.','Phone: one column at a time, the kinds as tabs.'],
+ '03-hex-medals':['Medals in rows','A hexagon medal per achievement, rows by kind; the light along each edge is its progress, as the level badge\'s XP; gold when earned.','Phone: one kind a row, scrolls down.'],
+ '04-list-detail':['List and detail','A list of every achievement with a bar on the left, the one picked large on the right with what comes next in its line.','Phone: the list alone, a press opens the detail.'],
+ '05-tabs-cards':['Tabs and cards','Tabs by kind (the Missions style) over a grid of cards: picture, name, line, bar; earned cards glow gold.','Phone: 3 cards a row, scrolls.'],
+ '06-tier-rails':['Rails','One rail per counter, every goal of it a stop (log scale): 1, 1 000 and 20 000 rocks are one road, not three cards.','Phone: fits as it is (one rail a line).'],
+ '07-kind-dials':['Kind dials','Six hexagon dials on top show each kind\'s share done; the chosen kind\'s achievements as wide rows under them.','Phone: 3 dials a row, rows under them.'],
+ '08-stat-rows':['Stat rows','Every achievement as one of the HUD\'s slanted stat rows with its numbers inside, grouped by kind: dense, and the HUD already taught it.','Phone: one column, scrolls.'],
+ '09-hive-clusters':['Six hives','Today\'s honeycomb untangled: one small cluster per kind with its name, cells big enough for a picture, the picked one in a bar below.','Phone: 3 clusters a row.'],
+ '10-timeline':['Your story','What you earned on a line through your play time; what is still open below, closest first.','Phone: the line scrolls sideways, the open list under it.'],
+ '11-medal-shelf':['Medal cabinet','A lit glass cabinet of 3D medals on four shelves: gold rimmed when earned, steel when started, a dark blank when not.','Phone: one shelf at a time, swipe.'],
+ '12-constellations':['Constellations','Each kind a constellation; an achievement is a star that lights when earned, and lines join the lit ones: the sky fills as you play.','Phone: fits; names smaller or on a press.'],
+ '13-logbook':['Ship\'s log','A real book: a line per achievement, stamped "Logged" in red when done, pencilled numbers while not.','Phone: one page at a time.'],
+ '14-hull-plates':['Brass plates','A riveted plate per achievement on a bulkhead in raking light: polished brass when earned, steel when started, dull when not.','Phone: 3 plates a row, scrolls.'],
+ '15-patches':['Patches','Embroidered patches sewn on a flight jacket; an empty place shows only its stitching and the name to earn.','Phone: 3 a row, scrolls.'],
+ '16-trophy-room':['Trophy room','A plinth per kind with the best thing you got of it (a rock, a wreck, a ship, a planet) under a spotlight; a kind with nothing yet is a black shadow.','Phone: plinths in a row you swipe.'],
+ '17-specimen-case':['Specimen case','A wooden case seen from above, a box per achievement: the real game model when earned, its dark shadow when not, a brass label.','Phone: 4 a row, scrolls.'],
+ '18-orbits':['Orbits','You are the star in the middle; each kind an orbit, each achievement a moon on it, lit when earned; the closest one on a card.','Phone: fits; the card under the rings.'],
+ '19-hull-art':['Hull art','Your own ship carries what you did: a stencil for each achievement and a tally of kills painted on the hull; next paint jobs on the side.','Phone: fits as it is.'],
+ '20-metro':['Metro map','Each kind a coloured line out of the Launch station, each achievement a stop; you ride each line as far as you have got.','Phone: the map pans; 6 lines fit at 844 × 390.']};
+const ACHCOST={inside:'Built from today\'s GUI kit; nothing new to draw.',flat:'2D, new GUI parts (a few sprites); cheap.',three:'A small 3D room drawn into the screen (like the Fit ship): a few hundred triangles more, one camera while open.'};
+TOPICS.push({id:'r4ach',name:'Achievements',q:'Today: one honeycomb of 20 cells cut into six triangles, small look-alike pictograms, kind colours everywhere and the detail far right; you cannot tell what you have or what comes next. Twenty designs of the real screen in Unity at 1920 × 1080, all showing the same state (5 of 20 earned).',
+ ideas:[{sub:'Inside today\'s design system',q:'Console glass, cyan light, hexagons standing on a point, gold = earned.'},
+  ...R4A.slice(0,10).map(f=>({title:ACH[f][0],f:shot('a'+f),what:ACH[f][1],phone:ACH[f][2],cost:ACHCOST.inside})),
+  {sub:'New rules',q:'2D or 3D; each sets its own look for this one screen.'},
+  ...R4A.slice(10).map(f=>({title:ACH[f][0],f:shot('a'+f),what:ACH[f][1],phone:ACH[f][2],cost:['11-medal-shelf','14-hull-plates','16-trophy-room','17-specimen-case','19-hull-art'].includes(f)?ACHCOST.three:ACHCOST.flat}))]});
+
+/* ===== topic: the lab room (Blender, art/lab_r4.py; plan: renders/lab-r4/plan.md) ===== */
+const LAB=[['Warm workshop','The baseline: three blocks along the back wall split by steel pillars; cool gas, white craft, amber research; glass cylinders, box compressors with fans.'],
+ ['Cryo and hearth','Temperature tells the blocks apart: a blue cryo bay of glass spheres behind glass walls, a hearth-warm study with a rust rug.'],
+ ['Three bays','Each block in its own bay: half walls with glass, the back wall painted per block (teal, grey, violet); pill tanks, hexagonal collectors.'],
+ ['Research loft','The gas wall runs down the left side, the crafter stands in the middle, research sits up two steps on a wooden platform with a brass rail.'],
+ ['Brass and copper','An old engine room made homely: copper collectors, brass pipes, arches of dark steel, squat dewars with a window band.'],
+ ['Greenhouse lab','A living room in a steel box: planters split the blocks, green walls, hexagonal tanks under domed collectors, mint and warm light.'],
+ ['Night shift','The room lit by its own work: the tanks, the screens and the desk lamp carry the light, the ceiling lights are low.'],
+ ['Clean white lab','A bright science room: pale walls and benches, glass partitions, pill tanks, hexagonal collectors, violet accents; one warm reading corner.'],
+ ['Gas wall','An industrial column of the four gases down the left wall at their top levels, spheres on legs under heavy drums; a library alcove with the server closet.'],
+ ['Amphitheatre','The blocks stand in an arc round a lit ring in the floor: gas stacks turned to face the crafter, research curving round the other side.']];
+TOPICS.push({id:'r4lab',name:'Lab',q:'Ten lab rooms rendered in Blender (art/lab_r4.py, pictures only): gas, crafting and research as three blocks you tell apart, collectors that liquefy gas above the tanks, glowing liquids, warm light without shadows. The four gases stand at mixed levels (7, 5, 3, 1) in every picture; the last two sheets show a collector and its tanks at levels 1, 5 and 10.',
+ ideas:[...LAB.map(([t,w],i)=>({title:t,f:shotFit('lab'+(i+1)),what:w,cost:'A model only (no code); the lab is open briefly, so more triangles are fine (decisions 2026-12-14).'})),
+  {ref:1,title:'Levels 1, 5 and 10 (Warm workshop)',f:shotFit('labA'),what:'A collector and its tanks at levels 1, 5 and 10, in the style of sheet 1.'},{ref:1,title:'Levels 1, 5 and 10 (Cryo and hearth)',f:shotFit('labB'),what:'The same growth in the style of sheet 2: the collector gains stages and fins, the tanks grow and multiply.'}]});
 /* ===== topics end ===== */
 
 /* ===== page: build, draw, save ===== */
