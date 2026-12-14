@@ -39,7 +39,7 @@ The **Hush** borrows: it is made of other makers' pieces. The **Sunlighters** ar
 - **Variation by seed, not by hand:** rocks, wrecks and the Hush are built from a seed, so there are as many as needed and each is rebuilt the same.
 
 ## Gear: modules, guns, thrusters
-**What for:** the fit screen shows them inside the ship; guns and thrusters sit outside on the ship's anchors and are seen all the time.
+**What for:** the fit screen shows them inside the ship; guns and thrusters sit outside on the ship's anchors and are seen all the time, but only where a module is fitted (no laser, no gun).
 - **Module:** a machine on a square base plate of its cells (1 × 1, 1 × 2 or 2 × 2, `marks[].size`), at most 5 m (0.69 cell) tall, so it fits under the deck above. The machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show its level (`level_1`…`level_4`: the game lights the first <level> in the mark's colour). A bigger mark is the same machine with more of it (two drums instead of one), not the same machine scaled up.
   - **Shield:** a hexagonal emitter dish facing up in a frame, a blue core (`shield_glow`).
   - **Generator:** an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`).

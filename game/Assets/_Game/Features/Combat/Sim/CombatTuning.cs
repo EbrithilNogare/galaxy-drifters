@@ -77,7 +77,7 @@ namespace GD.Features.Combat.Sim
 
     /// <summary>An NPC ship class you may attack, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull. A ship class that is not here cannot be fought at all: the
     /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Every entry is passive: it never starts a fight, it fights back once hit.
-    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces. <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
+    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces. <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
         public string Id { get; }
@@ -88,12 +88,13 @@ namespace GD.Features.Combat.Sim
         public string Loot { get; }
         public int LootMin { get; }
         public int LootMax { get; }
+        public string[] Guns { get; }
 
         public Foe(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
-            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax");
+            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
             if (LootMin < 0 || LootMax < LootMin || LootMax > 1000) throw f.Bad("lootMax", $"is {LootMax} (lootMin {LootMin}): need 0 <= lootMin <= lootMax <= 1000");
@@ -103,6 +104,21 @@ namespace GD.Features.Combat.Sim
         {
             yield return (Ships.Name, Id);
             yield return ("resources", Loot);
+            foreach (var g in Guns) yield return ("modules", g);
+        }
+
+        /// <summary>What is wrong with the foes' guns: each must be a laser slot module (data/modules.json slot "outer"), and a foe has at most as many as its class has laser slots. Empty when all is well.</summary>
+        public static List<string> GunProblems(DataSet data)
+        {
+            var found = new List<string>();
+            foreach (var foe in data.Get(Topic()))
+            {
+                var cls = Ships.Find(data, foe.Id);
+                if (cls != null && foe.Guns.Length > cls.Shape.Outer) found.Add($"foes.json: {foe.Id} has {foe.Guns.Length} guns, its class has {cls.Shape.Outer} laser slots");
+                foreach (var g in foe.Guns)
+                    if (ModuleKind.Find(data, g) is { } m && m.Kind != SlotKind.Outer) found.Add($"foes.json: {foe.Id} has the gun \"{g}\", which is no laser (its slot is {m.Slot})");
+            }
+            return found;
         }
 
         public static Topic<Foe> Topic() => new Topic<Foe>("foes", f => new Foe(f));

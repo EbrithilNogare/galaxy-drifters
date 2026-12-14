@@ -79,14 +79,20 @@ namespace GD.EditorTools
         public static List<string> Wanted() => ModelSetups.Data().Get(Ships.Topic()).Select(s => s.Id).ToList();
     }
 
-    /// <summary>Combat's models: the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
+    /// <summary>Combat's models: the wreck, the salvage canister and every gun (the model of each laser slot module of data/modules.json: a ship shows the guns fitted).</summary>
     public static class CombatSetup
     {
         public const string Asset = "Assets/_Game/Features/Combat/View/Resources/CombatModels.asset";
 
         public static void Run() => ModelSetups.Run(Asset, Wanted());
 
-        public static List<string> Wanted() => new List<string> { "wreck_fresh", "salvage_crate" };
+        public static List<string> Wanted()
+        {
+            var ids = new List<string> { "wreck_fresh", "salvage_crate" };
+            foreach (var kind in ModelSetups.Data().Get(ModuleKind.Topic()))
+                if (kind.Kind == SlotKind.Outer && !ids.Contains(kind.Model)) ids.Add(kind.Model);
+            return ids;
+        }
     }
 
     /// <summary>Fit's models: every module's model (data/modules.json <c>model</c>) at every size a mark gives it, rendered into the Fit screen's module pictures.</summary>

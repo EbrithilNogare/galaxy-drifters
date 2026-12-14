@@ -25,6 +25,8 @@ namespace GD.Core.View
         public RenderTexture Texture { get; }
         public int Layer { get; }
         public float Aspect => (float)Texture.width / Texture.height;
+        /// <summary>False in a batch run without a graphics device (the editmode tests): a render there only fails to make its texture, so the pictures skip it.</summary>
+        public static bool CanDraw => SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
 
         /// <summary>How many more pictures can be made now (a layer each).</summary>
         public static int Free
@@ -74,7 +76,7 @@ namespace GD.Core.View
             Camera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             Camera.orthographicSize = Mathf.Max(.01f, Mathf.Max(bounds.size.z / 2f, bounds.size.x / 2f / Aspect) / fill);
             Camera.transform.position = new Vector3(bounds.center.x, bounds.center.y + 100f, bounds.center.z);
-            Camera.Render();
+            if (CanDraw) Camera.Render();
         }
 
         /// <summary>Keeps the picture and lets go of the rest (the copy, the camera, the layer): for a picture drawn once. The caller releases the texture. Call it a frame after the picture was made, not in the

@@ -32,7 +32,6 @@ astation_umbra	clip	astation_umbra/umbra_glow ~ astation_umbra/umbra_3
 bigs_floor_0	clip	bigs_floor_0/deck_plate ~ bigs_floor_0/deck_plate
 bigs_floor_0	clip	unit:pipes:0 ~ bigs_floor_0/deck_plate
 bigs_floor_0	clip	unit:pipes:1 ~ bigs_floor_0/deck_plate
-bigs_floor_1	clip	unit:cells:0 ~ bigs_floor_1/deck_plate
 bigt	clip	bigt/metal_dark ~ bigt/paint_1_dark
 bigt	clip	bigt/metal_dark ~ bigt/paint_base_dark
 hush_boss	normals	hush_boss_chunk4/metal_dark ~ -
@@ -42,9 +41,6 @@ maxf_floor_1	clip	maxf_floor_1/furn_dark ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	maxf_floor_1/furn_light ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	unit:charges:0 ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	unit:charges:1 ~ maxf_floor_1/deck_plate
-maxs_floor_0	clip	unit:cells:0 ~ maxs_floor_0/furn_dark
-maxs_floor_0	clip	unit:cells:1 ~ maxs_floor_0/furn_dark
-maxs_floor_1	clip	unit:cells:0 ~ maxs_floor_1/deck_plate
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_1
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_2
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_3
@@ -62,10 +58,6 @@ merrow_worker	clip	merrow_worker/merrow_glow ~ merrow_worker/merrow_2
 micro	clip	micro/metal_mid ~ micro/paint_base_dark
 micro_floor_0	clip	micro_floor_0/furn_light ~ micro_floor_0/deck_plate
 micro_floor_0	clip	micro_floor_0/furn_yellow ~ micro_floor_0/deck_plate
-mids_floor_0	clip	unit:cells:0 ~ mids_floor_0/deck_plate
-mids_floor_0	clip	unit:cells:0 ~ mids_floor_0/furn_dark
-mids_floor_0	clip	unit:pipes:0 ~ mids_floor_0/furn_dark
-mids_floor_1	clip	unit:cells:0 ~ mids_floor_1/deck_plate
 midt_floor_1	clip	crate:furn_light:mod_cargo ~ midt_floor_1/deck_plate
 midt_floor_1	clip	crate:furn_mid:furn_mid ~ midt_floor_1/deck_plate
 midt_floor_1	clip	crate:furn_mid:mod_cargo ~ midt_floor_1/deck_plate

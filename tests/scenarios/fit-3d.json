@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "fit-3d",
+  "note": "The 3D Fit screen in the web build (decisions 2026-12-14): the Nano's deck in 3D with its modules standing on their cells, its hull with the pulse laser's gun on the laser slot; then the laser and the generator come out (the hull shows no gun, the stats follow) and the Generator is carried over its empty cell as a drag does (snapped, green). npm run play -- tests/scenarios/fit-3d.json takes the pictures at a phone and a desktop size; the Sim runner checks the fitting.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    {"at":2,"snapshot":"fit-deck","screen":"Fit","screenTab":"Deck-1"},
+    {"at":2,"snapshot":"fit-hull","screen":"Fit","screenTab":"Hull"},
+    {"at":3,"command":{"type":"fit.take","entity":1,"point":[4,0]}},
+    {"at":3,"command":{"type":"fit.take","entity":1,"point":[1,0]}},
+    {"at":5,"expect":{"path":"entities[id=1].stats.dps","value":0,"tolerance":0.01}},
+    {"at":5,"snapshot":"fit-hull-empty","screen":"Fit","screenTab":"Hull"},
+    {"at":5,"snapshot":"fit-carry","screen":"Fit","screenTab":"Carry-generator-1"},
+    {"at":6,"snapshot":"flight-no-gun","screen":""}
+  ]
+}

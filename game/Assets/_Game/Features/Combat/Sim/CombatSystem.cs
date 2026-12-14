@@ -38,6 +38,8 @@ namespace GD.Features.Combat.Sim
             salvagePlaces = GameSave.CargoPlaces(data, salvageIds);
             foreach (var f in foes.Values)
                 if (Array.IndexOf(salvageIds, f.Loot) < 0) throw new DataException(new[] { $"foes.json: {f.Id} drops \"{f.Loot}\", which is not salvage in resources.json" });
+            var guns = Foe.GunProblems(data);
+            if (guns.Count > 0) throw new DataException(guns.ToArray());
             var shield = ModuleKind.Find(data, t.Shield);
             shieldOut = shield.Of("shield"); shieldRegen = shield.Of("regen");
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");

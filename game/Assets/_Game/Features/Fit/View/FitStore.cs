@@ -65,7 +65,10 @@ namespace GD.Features.Fit.View
         {
             if (!Read(out _, out _, out var fitting, out var stock)) return;
             int pad = Mathf.RoundToInt(6 * zt), cols = big ? 3 : 4, gap = Mathf.RoundToInt(5 * zt), sh = (int)storeRoot.sizeDelta.y;
-            Kit.Card(storeRoot, 0, 0, storeW, sh, 6, FrameStyle.Field);
+            var field = Kit.Card(storeRoot, 0, 0, storeW, sh, 6, FrameStyle.Field);
+            field.raycastTarget = true;
+            if (!storeRoot.TryGetComponent<FitList>(out var list)) list = storeRoot.gameObject.AddComponent<FitList>();
+            list.Screen = this;   // a fitted module dropped anywhere on the list comes out (the drop climbs from the tile or the scroll to here)
             Kit.Text(storeRoot, "Modules", pad + 2, pad, Palette.Label, .9f * zt);
             int top = pad + Mathf.RoundToInt(12 * zt), tile = (storeW - 2 * pad - (cols - 1) * gap) / cols, nameH = Mathf.RoundToInt(11 * zt);
             var scroll = UiScroll.Make(storeRoot, pad, top, storeW - 2 * pad, sh - top - pad);
@@ -87,11 +90,11 @@ namespace GD.Features.Fit.View
             var kind = rules.Module(item.Module);
             var colour = Colour(item.Module);
             var chosen = held == item.Module && heldMark == item.Mark;
-            var card = Kit.Card(parent, x, y, tile, tile, 4, chosen ? Orange : free > 0 ? FrameStyle.Row : FrameStyle.Off);
+            var card = Kit.Card(parent, x, y, tile, tile, 4, chosen ? FrameStyle.Chosen : free > 0 ? FrameStyle.Row : FrameStyle.Off);
             card.raycastTarget = true;
             var pointer = card.gameObject.AddComponent<FitPointer>();
             pointer.Screen = this; pointer.Module = item.Module; pointer.Mark = item.Mark;
-            var pic = Picture(card.transform, item.Module, item.Mark, tile * .1f, tile * .08f, tile * .8f, tile * .78f);
+            var pic = Picture(card.transform, item.Module, item.Mark, tile * .04f, tile * .04f, tile * .92f, tile * .86f);
             if (pic != null && free == 0) pic.color = new Color(1, 1, 1, .35f);
             var foot = Kit.Rect("Kind", card.transform, 3, tile - 4, tile - 6, Mathf.Max(1, Mathf.RoundToInt(2 * zt))).gameObject.AddComponent<Image>();
             foot.color = free > 0 ? colour : Palette.A(colour, .35f); foot.raycastTarget = false;
@@ -102,5 +105,58 @@ namespace GD.Features.Fit.View
             while (size > .5f * zt && UiFont.Width(name, size) > tile) size -= .05f;
             Kit.Text(parent, name, x + tile / 2f, y + tile + 3 * zt, free > 0 ? Palette.Text : Palette.Dim, size, .5f);
         }
+
+        /// <summary>The 3D picture of a module (its piece of <see cref="ModuleIcons"/>' sheet; <paramref name="w"/> × <paramref name="h"/> units at x, y, kept in proportion and centred) on <paramref name="parent"/>.</summary>
+        RawImage Picture(Transform parent, string module, int mark, float x, float y, float w, float h)
+        {
+            if (!ModuleIcons.TryGet(ModelOf(module, mark), out var tex, out var uv)) return null;
+            float aspect = uv.width * tex.width / Mathf.Max(1f, uv.height * tex.height), pw = w, ph = h;
+            if (pw / ph > aspect) pw = ph * aspect; else ph = pw / aspect;
+            var rt = Kit.Rect("Picture", parent, x + (w - pw) / 2f, y + (h - ph) / 2f, pw, ph);
+            var img = rt.gameObject.AddComponent<RawImage>();
+            img.texture = tex; img.uvRect = uv; img.raycastTarget = false;
+            return img;
+        }
+
+        // ---- the module in hand off the ship: its 3D picture under the pointer
+
+        RectTransform ghost;
+
+        void MakeGhost(string module, int mark)
+        {
+            KillGhost();
+            var size = Mathf.RoundToInt(40 * zt);
+            ghost = Kit.Rect("Ghost", root, 0, 0, size, size);
+            Picture(ghost, module, mark, 0, 0, size, size);
+            ghost.gameObject.SetActive(false);
+        }
+
+        void MoveGhost(Vector2 screen, Camera eventCamera)
+        {
+            if (!ghost || !RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, eventCamera, out var local)) return;
+            var r = root.rect;   // the ghost's anchor is the root's top left
+            ghost.anchoredPosition = new Vector2(local.x - r.xMin - ghost.sizeDelta.x / 2f, local.y - r.yMax + ghost.sizeDelta.y / 2f);
+            ghost.SetAsLastSibling();
+        }
+
+        void ShowGhost(bool on) { if (ghost && ghost.gameObject.activeSelf != on) ghost.gameObject.SetActive(on); }
+
+        void KillGhost()
+        {
+            if (ghost) Kill(ghost.gameObject);
+            ghost = null;
+        }
+
+        /// <summary>The point of the ship's picture under a screen position (0..1 from the left and the top), or null when it is off the picture.</summary>
+        Vector2? PictureAt(Vector2 screen, Camera eventCamera)
+        {
+            if (!stage || !RectTransformUtility.ScreenPointToLocalPointInRectangle(stage, screen, eventCamera, out var local)) return null;
+            var r = stage.rect;
+            var p = new Vector2((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height);
+            return p.x >= 0f && p.x <= 1f && p.y >= 0f && p.y <= 1f ? p : (Vector2?)null;
+        }
+
+        /// <summary>The place of the ship under a screen position (the tests and FitStage use it), or -1.</summary>
+        internal int PlaceAt(Vector2 screen, Camera eventCamera) => PictureAt(screen, eventCamera) is { } p && marks?.At(p) is { } s ? s.Cell : -1;
     }
 }

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>Combat's View (docs/design/07-ui-controls.md → Fighting, 04-combat-death.md): puts a gun on every laser anchor and turns it toward the ship aimed at (the ship
+    /// <summary>Combat's View (docs/design/07-ui-controls.md → Fighting, 04-combat-death.md): puts the guns a ship has on its laser anchors (the fitted ones: <see cref="ShipGear"/>; an NPC's from data/foes.json; no laser, no gun) and turns them toward the ship aimed at (the ship
     /// keeps heading where it flies), draws a beam from every gun while the Sim says the ship is burning one (<see cref="Fighter.Beaming"/>) and what it does where it lands (<see cref="Effects"/>: the shield rings,
     /// or the hull sparks and burns, by <see cref="Fighter.HitShield"/> of the target), the marker of the clicked ship (corner brackets in its colour, its name, shield and HP above it: <see cref="FightHud"/>), and the wrecks. A click on a ship that can be fought
     /// focuses it (Earth's own ships are not fighters: the click goes through to a move), a double click starts or stops the guns. Reads the Sim afresh every frame; runs after the other Views have drawn the ships.</summary>
@@ -22,6 +22,8 @@ namespace GD.Features.Combat.View
         sealed class Ship
         {
             public Transform[] Guns = new Transform[0];
+            /// <summary>The module on each laser slot the guns were made for (null: empty), so they are made again only when that changes.</summary>
+            public string[] Mounted;
             /// <summary>The model the guns were mounted on: a new model (the player boarded another ship) gets its own.</summary>
             public Transform Model;
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
@@ -130,16 +132,10 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = RadiusOf(model) };
-                ModelParts.Mount(model.gameObject, set.parts, "laser_", "part:gun");
-                var guns = new List<Transform>();
-                foreach (var t in model.GetComponentsInChildren<Transform>(true))
-                    if (ModelParts.IsAnchor(t.name, "laser_") && t.childCount > 0) guns.Add(t.GetChild(0));
-                ship.Guns = guns.ToArray();
-                ship.Hull = HullHit.Of(model.gameObject);
+                ship = new Ship { Model = model, Radius = RadiusOf(model), Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
                 ships[id] = ship;
-                Guns += ship.Guns.Length;
             }
+            Arm(ship, GunsOf(sim, id));
             var aimed = f.Target != 0 && view.Bodies.Of(f.Target) ? view.Bodies.Of(f.Target) : null;
             foreach (var gun in ship.Guns) Turn(gun, aimed ? aimed.position : (Vector3?)null, model);
             if (f.Beaming && aimed && fighters.Has(f.Target))

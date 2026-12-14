@@ -181,29 +181,54 @@ def pod_room(K, S, poly, kind, sgn, f, guns=(), cuts=()):
     ya, yb = min(ys) + .45, max(ys) - .45
     xc = (x0 + x1) / 2
     wide = x1 - x0 > .9
-    P.walk(min(sgn * xc - .1, sgn * xc + .1), ya - .25, max(sgn * xc - .1, sgn * xc + .1), yb + .25)
+    def hit(x, y):
+        """Is (x, y) inside the pod's outline (it may have a notch, so not just its span)."""
+        n, c = len(poly), False
+        for i in range(n):
+            (xa, ya_), (xb, yb_) = poly[i], poly[(i + 1) % n]
+            if (ya_ > y) != (yb_ > y) and x < xa + (y - ya_) * (xb - xa) / (yb_ - ya_): c = not c
+        return c
+    def inside(xr, y, pad=0, reach=0):
+        m = S.wall - .02 + pad
+        return hit(xr - m, y) and hit(xr + m, y) and hit(xr, y) and hit(xr + reach, y)
+    def fit(xr, a, bb, pad=0, reach=0):
+        """[a, bb] with both ends pulled in until x = xr stands inside the pod's outline (the nose and tail taper); None if nothing is left."""
+        while a < bb and not (inside(xr, a + .05, pad, reach) and inside(xr, a - .3, pad, reach)): a += .05
+        while bb > a and not (inside(xr, bb - .05, pad, reach) and inside(xr, bb + .3, pad, reach)): bb -= .05
+        return (a, bb) if bb - a > .3 else None
+    def bk(xr, a, bb, kd, d, h, inner):
+        r = fit(xr, a, bb, 0, inner * u(d))
+        if r: P.bank(sgn * xr, r[0], sgn * xr, r[1], d, h, kd, side=sgn * inner)
+    wa, wb = ya - .25, yb + .25
+    for e in (-.1, .1):
+        r = fit(xc + e, wa, wb)
+        wa, wb = r if r else (wa, wa)
+    if wb > wa: P.walk(min(sgn * xc - .1, sgn * xc + .1), wa, max(sgn * xc - .1, sgn * xc + .1), wb)
     for sy in cuts:
         if min(ys) < sy < max(ys): P.walk(min(sgn * x0, sgn * xc), sy - .2, max(sgn * x0, sgn * xc), sy + .2)
     cut = [c for c in cuts if min(ys) < c < max(ys)]
     sg = segs(ya, yb, cut)
-    bk = lambda xr, a, bb, kd, d, h, inner: P.bank(sgn * xr, a, sgn * xr, bb, d, h, kd, side=sgn * inner)
+    tank_at = lambda xr, a, bb, r: fit(xr, a, bb, u(r))
     if kind == 'power':
         for a, bb in sg:
             bk(x1, a, bb, 'cells', 1.0, 3.2, -1); bk(x0, a, bb, 'pipes' if bb - a > .6 else 'servers', .8, 3.0, 1)
     elif kind == 'fuel':
         for a, bb in sg:
-            n = max(1, int((bb - a) / 1.0))
+            rt = 1.2 if wide else .9
+            ta = tank_at(x1 - u(2.4), a, bb, rt)
+            n = max(1, int((ta[1] - ta[0]) / 1.0)) if ta else 0
             for k in range(n):
-                P.tank(sgn * (x1 - u(2.4)), a + (k + .5) * (bb - a) / n, r=1.2 if wide else .9, h=3.2, glow='engine_glow')
+                P.tank(sgn * (x1 - u(2.4)), ta[0] + (k + .5) * (ta[1] - ta[0]) / n, r=rt, h=3.2, glow='engine_glow')
             bk(x0, a, bb, 'pipes', .8, 3.0, 1)
     elif kind == 'guns':
         for a, bb in sg:
             bk(x1, a, bb, 'cells', 1.4 if wide else 1.0, 3.4, -1); bk(x0, a, bb, 'pipes', 1.0, 3.2, 1)
-            n = max(1, int((bb - a) / 1.7))
+            ta = tank_at(xc + u(1.4), a, bb, 1.2)
+            n = max(1, int((ta[1] - ta[0]) / 1.7)) if ta else 0
             for k in range(n):
-                yy = a + (k + .5) * (bb - a) / n
+                yy = ta[0] + (k + .5) * (ta[1] - ta[0]) / n
                 P.tank(sgn * (xc + u(1.4)), yy, r=1.2, h=3.4, m='furn_mid', glow='trim_glow')
-                if k < n - 1: P.pump(sgn * (xc + u(1.4)), yy + (bb - a) / n / 2, 90)
+                if k < n - 1: P.pump(sgn * (xc + u(1.4)), yy + (ta[1] - ta[0]) / n / 2, 90)
     elif kind == 'mag':
         for a, bb in sg:
             bk(x1, a, bb, 'charges', 1.4, 2.4, -1); bk(x0, a, bb, 'charges', 1.4, 2.4, 1)
@@ -213,9 +238,10 @@ def pod_room(K, S, poly, kind, sgn, f, guns=(), cuts=()):
     elif kind == 'cargo':
         for a, bb in sg:
             bk(x1, a, bb, 'racks', .8, 1.8, -1)
-            n = max(1, int((bb - a) / .95))
+            ta = fit(xc + u(1.9), a, bb, u(.6))
+            n = max(1, int((ta[1] - ta[0]) / .95)) if ta else 0
             for k in range(n):
-                P.crates(sgn * (xc + u(1.9)), a + (k + .5) * (bb - a) / n, 0, n=2 if wide else 1)
+                P.crates(sgn * (xc + u(1.9)), ta[0] + (k + .5) * (ta[1] - ta[0]) / n, 0, n=2 if wide else 1)
     elif kind == 'crew':
         for a, bb in sg:
             bk(x1, a, bb, 'capsules', 2.1, 2.4, -1); bk(x0, a, bb, 'lockers', .6, 2.0, 1)
@@ -235,7 +261,8 @@ def engine_room(K, S, kind='cool'):
         P.tank(xm, ey1 + .35, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
         P.tank(-xm, ey1 + .35, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
     else:
-        both(P, K, ey0 - .3, ey1 + .3, 'cells', .8, 2.0)
+        room = (min(wx(K, ey0 - .3), wx(K, ey1 + .3)) - hw) * S.m                    # depth between the wall and the engine tiles: no machinery on the tiles
+        if room >= .35: both(P, K, ey0 - .3, ey1 + .3, 'cells', min(.8, room), 2.0)
     P.bank(-S.per / 2, S.end + .15, S.per / 2, S.end + .15, .6, 1.3, 'screens', side=1)
     P.lamps(-hw - .3, ey0, hw + .3, -K.hy - .15, 'teal' if kind == 'cool' else 'warm', 8)
 
@@ -289,7 +316,7 @@ def deck(b, S, f, cfg):
         kr, kl = kinds[i] if i < len(kinds) else ('power', 'fuel')
         cuts = [(q['y0'] + q['y1']) / 2 for q in S.bars]
         pod_room(K, S, poly, kr, 1, f, cfg.get('guns', ()), cuts)
-        pod_room(K, S, [(-x, y) for x, y in poly], kl, -1, f, [(-gx, gy) for gx, gy in cfg.get('guns', ())], cuts)
+        pod_room(K, S, poly, kl, -1, f, [(-gx, gy) for gx, gy in cfg.get('guns', ())], cuts)
     if f == 0 and S.bars: strut_corridors(K, S, b)
     if f == 0 and cfg.get('airlock') is not None:
         for sx in (-1, 1): P.airlock(sx * ledge_x(cfg['tbl'], cfg['airlock'], S), cfg['airlock'], 1.8, 2.2)

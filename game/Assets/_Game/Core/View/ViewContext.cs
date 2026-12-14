@@ -17,6 +17,8 @@ namespace GD.Core.View
         public PointerInput Pointer { get; }
         /// <summary>Where features put what the in-flight GUI shows (never null).</summary>
         public HudSlots Hud { get; }
+        /// <summary>What sits on the ships' slots, as the feature that knows says (never null).</summary>
+        public ShipGear Gear { get; } = new ShipGear();
 
         public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {

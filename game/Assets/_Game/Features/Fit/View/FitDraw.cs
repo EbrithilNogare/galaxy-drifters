@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.Features.Fit.Sim;
 using GD.UI;
 using UnityEngine;
@@ -7,20 +8,23 @@ using UnityEngine.UI;
 
 namespace GD.Features.Fit.View
 {
-    /// <summary>The layout of the Fit screen and its middle: the floor keys and the ship. The ship is the 3D interior render of one deck (or its outside for the hull) and every plate and module sits on the
-    /// deck's own grid cells (<see cref="FitPicture.Cell"/>): a 2 × 2 module covers exactly four cells. Engine plates sit on the model's engine anchors, laser plates on its laser anchors.</summary>
+    /// <summary>The layout of the Fit screen and its middle: the floor keys and the 3D ship. Every place of the fitting is a tile on the real model (<see cref="FitPicture"/>: the deck's own grid cells, the engine
+    /// tiles under the engine anchors, the laser anchors) and every fitted module stands on its places as its own model; a 2 × 2 module covers exactly four cells.</summary>
     public sealed partial class FitScreen
     {
-        static readonly FrameStyle PlateEmpty = new(Palette.Hex("#5fe0ff70"), Palette.Hex("#06161e30")), PlateEngine = new(Palette.Hex("#4fd1c5b0"), Palette.Hex("#0b1a1c40")),
-            PlateGun = new(Palette.Hex("#ff6a5fb0"), Palette.Hex("#1c0d0d40"));
+        static readonly Color CellEdge = Palette.A(Palette.Holo, .55f), CellFill = Palette.A(Palette.Glass, .2f), EngineEdge = Palette.Hex("#4fd1c5c0"), GunEdge = Palette.Hex("#ff6a5fd0"),
+            FitsEdge = Palette.Chosen, LandEdge = Palette.Good, LandFill = Palette.A(Palette.Good, .38f), NoEdge = Palette.Bad, NoFill = Palette.A(Palette.Bad, .38f), Clear = new Color(0, 0, 0, 0);
 
-        float zt, cs;
+        float zt;
         int w, h, statsH, keysW, storeW;
         Rect shipRect;
         FitPicture picture;
-        RectTransform shipRoot, statsRoot, storeRoot;
+        FitMarks marks;
+        RectTransform shipRoot, statsRoot, storeRoot, stage;
         Transform pictureFrame;
-        int drawnLayer = -1;
+        readonly Dictionary<int, GameObject> fittedModels = new Dictionary<int, GameObject>();
+        readonly Dictionary<int, Color> normalEdge = new Dictionary<int, Color>();
+        readonly HashSet<int> fits = new HashSet<int>();
 
         void Build()
         {
@@ -34,7 +38,7 @@ namespace GD.Features.Fit.View
             storeW = Mathf.RoundToInt(w * (big ? .33f : .34f));
             int gap = Mathf.RoundToInt(8 * zt), top = statsH + gap;
             shipRect = new Rect(keysW + gap, top, w - keysW - storeW - 2 * gap, h - top - Mathf.RoundToInt(14 * zt));
-            EnsurePicture();
+            EnsurePicture(cls);
             for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
             statsRoot = Kit.Rect("Stats", root, 0, 0, w, statsH);
             shipRoot = Kit.Rect("Ship", root, 0, 0, w, h);
@@ -46,48 +50,68 @@ namespace GD.Features.Fit.View
         }
 
         /// <summary>The pictures of the Fit screens made: one whose screen is gone is let go before a new one is made (the editor runs no OnDestroy, and the picture pool has few layers).</summary>
-        static readonly List<(FitScreen owner, FitPicture picture)> Made = new List<(FitScreen, FitPicture)>();
+        static readonly List<(FitScreen owner, FitPicture picture, FitMarks marks)> Made = new List<(FitScreen, FitPicture, FitMarks)>();
+        string pictureClass;
 
-        void EnsurePicture()
+        void EnsurePicture(string cls)
         {
-            if (pictureFrame) return;
+            if (pictureFrame && cls == pictureClass) return;
+            FreePicture();
+            if (pictureFrame) Kill(pictureFrame.gameObject);
             for (var i = Made.Count - 1; i >= 0; i--)
-                if (!Made[i].owner) { Made[i].picture.Dispose(); Made.RemoveAt(i); }
+                if (!Made[i].owner) { Made[i].marks?.Dispose(); Made[i].picture.Dispose(); Made.RemoveAt(i); }
+            pictureClass = cls;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             var frame = Kit.Card(root, shipRect.x, shipRect.y, shipRect.width, shipRect.height, 6, FrameStyle.Field);
             pictureFrame = frame.transform;
+            stage = Kit.Rect("Picture", pictureFrame, 2, 2, shipRect.width - 4, shipRect.height - 4);
+            var image = stage.gameObject.AddComponent<RawImage>();
+            image.color = new Color(0, 0, 0, 0);
+            image.raycastTarget = true;
+            stage.gameObject.AddComponent<FitStage>().Screen = this;
             picture = FitPicture.Make(view, Mathf.RoundToInt((shipRect.width - 4) * scale), Mathf.RoundToInt((shipRect.height - 4) * scale));
             if (picture == null) return;
-            Made.Add((this, picture));
-            var image = Kit.Rect("Picture", pictureFrame, 2, 2, shipRect.width - 4, shipRect.height - 4).gameObject.AddComponent<RawImage>();
+            marks = new FitMarks(picture, Resources.Load<ModelSet>(ModuleIcons.Resource));
+            Made.Add((this, picture, marks));
             image.texture = picture.Texture;
-            image.raycastTarget = false;
-            drawnLayer = -1;
+            image.color = Color.white;
         }
 
-        void OnDestroy()
+        void FreePicture()
         {
-            picture?.Dispose();
+            marks?.Dispose(); picture?.Dispose();
             Made.RemoveAll(m => m.owner == this);
+            marks = null; picture = null;
         }
 
-        /// <summary>The floor keys, the plates and the modules on the ship, and the line under it: the part that changes with the layer and the module in hand.</summary>
+        void OnDestroy() => FreePicture();
+
+        /// <summary>The floor keys, the tiles and modules on the ship, and the line under it: the part that changes with the layer and the module in hand.</summary>
         void BuildShip()
         {
             for (var i = shipRoot.childCount - 1; i >= 0; i--) Kill(shipRoot.GetChild(i).gameObject);
-            spots.Clear();
-            if (!Read(out var fitted, out var cls, out var fitting, out _)) return;
+            if (!Read(out var fitted, out var cls, out var fitting, out var stock)) return;
             var ship = rules.Ship(cls);
             var shape = ship.Shape;
-            var outside = layer == shape.Floors;
-            if (picture != null && layer != drawnLayer) { picture.Show(outside, layer); drawnLayer = layer; }
+            var outside = layer >= shape.Floors || picture != null && layer >= picture.Decks;
             Keys(shape.Floors);
             Kit.Text(shipRoot, ship.Name, shipRect.x + 8 * zt, shipRect.y + 7 * zt, Palette.White, 1.4f * zt, 0, TextLook.Rim);
             Kit.Text(shipRoot, outside ? "Hull" : "Deck " + (layer + 1), shipRect.x + 8 * zt, shipRect.y + 20 * zt, Palette.Label, .9f * zt, 0, TextLook.Rim);
-            cs = CellSize(shape);
-            if (!outside) Floor(shape, fitting, layer); else Hull(shape, fitting);
             Line(fitted.Message);
+            if (picture == null) return;
+            marks.Clear(); fittedModels.Clear(); normalEdge.Clear();
+            if (!outside) Deck(shape, fitting, layer); else Hull(shape, fitting);
+            Thrusters(shape, fitting);
+            fits.Clear();
+            foreach (var s in marks.Spots)
+            {
+                var copy = new List<Placed>(fitting);
+                bool ok = dragging && dragFrom >= 0 ? s.Cell != dragFrom && rules.Move(shape, copy, dragFrom, s.Cell) == null
+                    : held != null && rules.Put(shape, stock, copy, new Placed(held, heldMark, s.Cell)) == null;
+                if (ok) fits.Add(s.Cell);
+            }
+            picture.Show(outside ? shape.Floors : layer);
             Highlight();
         }
 
@@ -108,102 +132,146 @@ namespace GD.Features.Fit.View
             }
         }
 
-        // ---- the plates
+        // ---- the places on the model
 
-        /// <summary>A grid point in the screen's units (x columns from the left edge, y rows from the front).</summary>
-        Vector2 At(ShipShape shape, float x, float y)
-        {
-            var p = picture != null ? picture.Cell(x, y, shape.W, shape.H) : new Vector2(.5f + (x - shape.W / 2f) * .08f, .5f + (y - shape.H / 2f) * .08f);
-            return new Vector2(shipRect.x + 2 + p.x * (shipRect.width - 4), shipRect.y + 2 + p.y * (shipRect.height - 4));
-        }
-
-        float CellSize(ShipShape shape) => Mathf.Abs(At(shape, 1, 0).x - At(shape, 0, 0).x);
-
-        Vector2 Art(Vector2 where) => new Vector2(shipRect.x + 2 + where.x * (shipRect.width - 4), shipRect.y + 2 + where.y * (shipRect.height - 4));
-
-        void Floor(ShipShape shape, List<Placed> fitting, int floor)
+        void Deck(ShipShape shape, List<Placed> fitting, int floor)
         {
             for (var y = 0; y < shape.H; y++)
                 for (var x = 0; x < shape.W; x++)
-                {
-                    var p = At(shape, x, y);
-                    Slot(p.x, p.y, cs, cs, shape.W * shape.H * floor + y * shape.W + x, PlateEmpty);
-                }
-            var n = Mathf.Max(1, shape.Engines / shape.Floors);
-            var engineAt = new Vector2[n];
-            var below = At(shape, 0, shape.H).y + .25f * cs;   // the deck's engine tiles lie just behind the grid
-            var columns = EngineColumns(shape);
-            for (var i = 0; i < n; i++)
-            {
-                var x = columns.Count >= n ? columns[i] : At(shape, (i + .5f) * shape.W / n, 0).x;
-                engineAt[i] = new Vector2(x - cs / 2f, below);
-                Slot(engineAt[i].x, engineAt[i].y, cs, cs, shape.Inner + floor * n + i, PlateEngine);
-            }
+                    Place(shape.W * shape.H * floor + y * shape.W + x, picture.Grid(x + .5f, y + .5f, shape.W, shape.H, floor), CellEdge);
+            for (var s = 0; s < shape.Engines; s++)
+                if (EngineAt(shape, s, out var at, out var deck) && deck == floor) Place(shape.Inner + s, at, EngineEdge);
             foreach (var p in fitting)
             {
                 var kind = rules.Module(p.Module);
+                if (kind == null) continue;
                 var (mw, mh) = rules.Size(p);
                 if (kind.Kind == SlotKind.Inner)
                 {
                     var (f, x, y) = FitRules.Where(shape, p.Cell);
-                    if (f == floor) { var at = At(shape, x, y); Module(at.x, at.y, mw * cs, mh * cs, p); }
+                    if (f == floor) fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, floor), p.Turned);
                 }
-                else if (kind.Kind == SlotKind.Engine && (p.Cell - shape.Inner) / n == floor)
-                    Module(engineAt[(p.Cell - shape.Inner) % n].x, engineAt[(p.Cell - shape.Inner) % n].y, cs, cs, p);
+                else if (kind.Kind == SlotKind.Engine && EngineAt(shape, p.Cell - shape.Inner, out var at, out var deck) && deck == floor)
+                    fittedModels[p.Cell] = marks.Model(ModelOf(p.Module, p.Mark), at, false);
             }
         }
 
-        /// <summary>Where across the engines sit (the model's engine anchors, one column for each, left to right; the decks share them), in the screen's units.</summary>
-        List<float> EngineColumns(ShipShape shape)
+        /// <summary>An engine slot's tile: under its anchor (engine slot n = anchor engine_n, as the thrusters in flight); a model without that anchor gets the kit's place for it (per deck, left to right).</summary>
+        bool EngineAt(ShipShape shape, int slot, out Vector3 at, out int deck)
         {
-            var xs = new List<float>();
-            for (var i = 0; picture != null && i < shape.Engines; i++)
-                if (picture.Anchor("engine_", i, out var at))
-                {
-                    var x = Art(at).x;
-                    if (!xs.Exists(v => Mathf.Abs(v - x) < cs * .3f)) xs.Add(x);
-                }
-            xs.Sort();
-            return xs;
+            if (picture.EngineTile(slot, shape.H, out at, out deck)) return true;
+            var per = Mathf.Max(1, shape.Engines / Mathf.Max(1, shape.Floors));
+            deck = slot / per;
+            at = picture.Grid(shape.W / 2f - per / 2f + slot % per + .5f, shape.H + FitPicture.EngineRow, shape.W, shape.H, deck);
+            return true;
         }
 
         void Hull(ShipShape shape, List<Placed> fitting)
         {
-            var middle = At(shape, shape.W / 2f, shape.H / 2f);
             for (var i = 0; i < shape.Outer; i++)
             {
                 var cell = shape.Inner + shape.Engines + i;
-                var at = picture != null && picture.Anchor("laser_", i, out var found) ? Art(found)
-                    : new Vector2(middle.x + (i % 2 == 0 ? -1 : 1) * (cs * shape.W / 2f + cs), middle.y - cs * (shape.H / 2f) + i / 2 * (cs + 4));
-                Slot(at.x - cs / 2f, at.y - cs / 2f, cs, cs, cell, PlateGun);
+                var at = picture.Anchor("laser_", i, out var node) ? node.position
+                    : picture.Grid(i % 2 == 0 ? -1f : shape.W + 1f, .5f + i / 2 * 1.5f, shape.W, shape.H, Mathf.Max(0, picture.Decks - 1));
+                Place(cell, at, GunEdge);
                 var placed = fitting.FindIndex(p => p.Cell == cell);
-                if (placed >= 0) Module(at.x - cs / 2f, at.y - cs / 2f, cs, cs, fitting[placed]);
+                if (placed >= 0) fittedModels[cell] = marks.Model(ModelOf(fitting[placed].Module, fitting[placed].Mark), at, false);
             }
         }
 
-        FitPointer Slot(float x, float y, float width, float height, int cell, FrameStyle style)
+        void Place(int cell, Vector3 at, Color edge)
         {
-            var frame = Kit.Card(shipRoot, x + 1, y + 1, width - 2, height - 2, 2, style);
-            frame.raycastTarget = true;
-            spots.Add(new Spot { Frame = frame, Cell = cell, Normal = style });
-            var p = frame.gameObject.AddComponent<FitPointer>();
-            p.Screen = this; p.Cell = cell;
-            return p;
+            marks.Add(cell, at, .94f, edge, CellFill);
+            normalEdge[cell] = edge;
         }
 
-        /// <summary>A fitted module: its picture over its cells (turned when it lies across), a thin edge in its kind's colour and its mark in the corner.</summary>
-        void Module(float x, float y, float width, float height, in Placed placed)
+        /// <summary>The thrusters of the copy: on an engine slot with a module, as in flight.</summary>
+        void Thrusters(ShipShape shape, List<Placed> fitting)
         {
-            var colour = Colour(placed.Module);
-            var style = new FrameStyle(Palette.A(colour, .85f), new Color32(0, 0, 0, 0), colour);
-            var card = Kit.Card(shipRoot, x + 1, y + 1, width - 2, height - 2, 2, style);
-            card.raycastTarget = true;
-            spots.Add(new Spot { Frame = card, Cell = placed.Cell, Normal = style });
-            var p = card.gameObject.AddComponent<FitPointer>();
-            p.Screen = this; p.Cell = placed.Cell; p.Module = placed.Module; p.Mark = placed.Mark;
-            Picture(card.transform, placed.Module, placed.Mark, 0, 0, width - 2, height - 2, placed.Turned);
-            var tag = Kit.Text(card.transform, "M" + placed.Mark, width - 4 - 2 * zt, height - 4 - UiFont.Cap * .75f * zt - 2 * zt, Palette.White, .75f * zt, 1, TextLook.Rim);
-            tag.transform.SetAsLastSibling();
+            for (var s = 0; s < shape.Engines; s++)
+                if (picture.Anchor("engine_", s, out var node))
+                {
+                    var on = rules.At(shape, fitting, shape.Inner + s) >= 0;
+                    foreach (Transform t in node) if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
+                }
+        }
+
+        /// <summary>The colours of the tiles and where the module in hand is: an orange edge where it fits; under the pointer its model snaps onto the places it would take (green) or hangs over the place in red.</summary>
+        void Highlight()
+        {
+            if (marks == null || !Read(out _, out var cls, out var fitting, out var stock)) return;
+            var shape = rules.Ship(cls).Shape;
+            var land = new HashSet<int>();
+            Vector3? at = null;
+            var turned = false;
+            List<Placed> after = null;
+            if (held != null && hover >= 0 && Landing(shape, fitting, stock, out var landed, out after))
+            {
+                turned = landed.Turned;
+                at = Centre(shape, landed, land);
+            }
+            foreach (var s in marks.Spots)
+            {
+                Color edge = normalEdge.TryGetValue(s.Cell, out var e) ? e : CellEdge, fill = CellFill;
+                var lit = true;
+                if (land.Contains(s.Cell)) { edge = LandEdge; fill = LandFill; }
+                else if (s.Cell == hover && held != null) { edge = NoEdge; fill = NoFill; }
+                else if (fits.Contains(s.Cell)) edge = FitsEdge;
+                else lit = false;
+                marks.Tint(s, edge, fill, lit);
+            }
+            if (at == null && held != null && dragging)
+            {
+                var spot = hover >= 0 ? marks.Spots.Find(s => s.Cell == hover) : null;
+                if (spot != null) at = spot.Centre + Vector3.up * .45f * picture.Scale;
+                else if (pointer.HasValue && new Plane(Vector3.up, new Vector3(0, picture.Floor(Mathf.Min(layer, picture.Decks - 1)) + .45f * picture.Scale, 0)).Raycast(picture.Ray(pointer.Value), out var d))
+                    at = picture.Ray(pointer.Value).GetPoint(d);
+            }
+            var moved = dragging && dragFrom >= 0 ? rules.At(shape, fitting, dragFrom) : -1;
+            foreach (var p in fitting)   // the module picked up, and the ones the module in hand would push out, are not where they stand now
+                if (fittedModels.TryGetValue(p.Cell, out var model))
+                    marks.ShowModel(model, (moved < 0 || fitting[moved].Cell != p.Cell) && (after == null || after.Exists(q => q.Cell == p.Cell && q.Module == p.Module && q.Mark == p.Mark && q.Turned == p.Turned)));
+            marks.Hold(held != null && (dragging || hover >= 0) ? ModelOf(held, heldMark) : null, at, turned);
+            ShowGhost(dragging && !marks.Holding);
+            picture.Render();
+        }
+
+        /// <summary>Where the module in hand would end up if let go over <see cref="hover"/>, and the fitting then (<paramref name="after"/>): false when it cannot go there.</summary>
+        bool Landing(ShipShape shape, List<Placed> fitting, ModuleStock stock, out Placed landed, out List<Placed> after)
+        {
+            landed = default;
+            after = new List<Placed>(fitting);
+            if (dragFrom >= 0)
+            {
+                var i = rules.At(shape, fitting, dragFrom);
+                if (i < 0) { after = null; return false; }
+                if (hover == dragFrom || rules.At(shape, fitting, hover) == i) { landed = fitting[i]; return true; }
+                if (rules.Move(shape, after, dragFrom, hover) != null) { after = null; return false; }
+                var j = rules.At(shape, after, hover);
+                if (j < 0) { after = null; return false; }
+                landed = after[j];
+                return true;
+            }
+            if (rules.PutAround(shape, stock, after, new Placed(held, heldMark, hover)) != null) { after = null; return false; }
+            landed = after[after.Count - 1];
+            return true;
+        }
+
+        /// <summary>The middle of the places a module takes, in the world, with those places added to <paramref name="cells"/>.</summary>
+        Vector3 Centre(ShipShape shape, in Placed p, HashSet<int> cells)
+        {
+            var kind = rules.Module(p.Module);
+            if (kind.Kind == SlotKind.Inner)
+            {
+                var (f, x, y) = FitRules.Where(shape, p.Cell);
+                var (mw, mh) = rules.Size(p);
+                for (var v = 0; v < mh; v++) for (var u = 0; u < mw; u++) cells.Add(shape.W * shape.H * f + (y + v) * shape.W + x + u);
+                return picture.Grid(x + mw / 2f, y + mh / 2f, shape.W, shape.H, f);
+            }
+            var cell = p.Cell;
+            cells.Add(cell);
+            var spot = marks.Spots.Find(s => s.Cell == cell);
+            return spot != null ? spot.Centre : picture.Copy.position;
         }
 
         /// <summary>The line under the ship: what to do, the module in hand, or why the Sim said no (in red).</summary>
@@ -216,7 +284,7 @@ namespace GD.Features.Fit.View
             {
                 var (mw, mh) = mark.SizeFor(kind);
                 var power = kind.Use * (kind.Grows ? mw * mh : 1);
-                text = kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Tap a lit place.";
+                text = kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
                 colour = Palette.ChosenText;
             }
             else { text = "Drag a module onto the ship, or tap it, then a place. Tap a fitted one to take it out."; colour = Palette.Dim; }

@@ -25,8 +25,41 @@ namespace GD.Features.Fit.View
             self.rules = new FitRules(view.Data);
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<FitScreen>().Init(view, self.rules, big));
             view.Hud.Stat(HudSlots.Energy, self.Battery);
+            view.Gear.Guns(self.Guns);
             self.Draw();
             return self;
+        }
+
+        int gunsOf = -1;
+        string gunsClass;
+        string[] guns;
+
+        /// <summary>The module on each laser slot of the player's ship (null where none is fitted), for whoever draws the guns (Core.View's <see cref="ShipGear"/>); null for any other ship.
+        /// Worked out again only when the fitting changes.</summary>
+        IReadOnlyList<string> Guns(Simulation sim, int id)
+        {
+            var fitted = sim.World.Find<Fitted>();
+            if (id != view.Player || fitted == null || !fitted.Has(id) || !sim.World.Ships.Has(id)) return null;
+            var f = fitted.Get(id);
+            var cls = sim.World.Ships.Get(id).Class;
+            if (f.Version == gunsOf && cls == gunsClass && guns != null) return guns;
+            var ship = rules.Ship(cls);
+            if (ship == null) return null;
+            gunsOf = f.Version; gunsClass = cls;
+            guns = GunsOf(rules, ship.Shape, FitFeature.Of(f, cls));
+            return guns;
+        }
+
+        /// <summary>The module on each laser slot of a fitting (null where none), slot 0 first.</summary>
+        public static string[] GunsOf(FitRules rules, ShipShape shape, List<Placed> fitting)
+        {
+            var list = new string[shape.Outer];
+            for (var i = 0; fitting != null && i < shape.Outer; i++)
+            {
+                var at = rules.At(shape, fitting, shape.Inner + shape.Engines + i);
+                if (at >= 0) list[i] = fitting[at].Module;
+            }
+            return list;
         }
 
         void LateUpdate() => Draw();

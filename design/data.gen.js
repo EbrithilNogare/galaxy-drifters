@@ -621,7 +621,11 @@ window.GDD_DATA = {
    "dps": 8,
    "loot": "scrap",
    "lootMin": 1,
-   "lootMax": 3
+   "lootMax": 3,
+   "guns": [
+    "laser",
+    "laser"
+   ]
   }
  ],
  "galaxies": [

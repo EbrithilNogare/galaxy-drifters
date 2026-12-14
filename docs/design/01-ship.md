@@ -13,11 +13,11 @@ Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, an
 
 ## Three places for modules
 - **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated: a tap on a cell tries every way the module can cover it, unturned first, then turned (as `design/ship-rules.js` does); a command with the turned flag forces the turn.
-- **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid.
+- **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid. Engine slot n is the thruster on the model's anchor `engine_n` (its tile lies on the deck that thruster is on); a thruster shows in flight only on a slot with a module.
 - **Laser slots:** on the top layer (outside). Only lasers (Pulse, Heavy). Not a grid: slots sit in chunks of at most 2×2 on a hull shape that
   differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside model.
 
-**View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
+**View:** one layer at a time, in 3D on the ship's real model (decisions 2026-12-14): a deck is the hull cut open above it, the Hull its whole outside. Keys beside the ship show Floor 2, Floor 1 and Hull; picking a module opens a layer where it fits (`design/gdd-data.js` → `ui.screens`). **Guns:** a ship shows exactly the guns fitted, each laser slot the model of its module (`gun_laser`, `gun_heavy`), nothing on an empty slot; an NPC the guns of `data/foes.json`.
 
 **A new game** (`data/start.json`): the Nano with a Shield, a Generator and a Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 Lode (so it holds 700 and flies at 160). Dropping a module on a fitted one swaps them; the rules are in C# (`Features/Fit/Sim/FitRules`), ported from `design/ship-rules.js`.
 

@@ -18,3 +18,7 @@ MonoBehaviour:
     model: {fileID: 3787237525392659945, guid: 0275438d240419f45812621a78d494c3, type: 3}
   - id: salvage_crate
     model: {fileID: -5562591347090477334, guid: f60ba5ec369a9024ba56b84ad6351037, type: 3}
+  - id: gun_laser
+    model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
+  - id: gun_heavy
+    model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}

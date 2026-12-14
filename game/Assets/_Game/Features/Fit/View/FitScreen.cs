@@ -4,21 +4,17 @@ using GD.Core.View;
 using GD.Features.Fit.Sim;
 using GD.UI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace GD.Features.Fit.View
 {
-    /// <summary>The inside of the Fit screen (design/gdd-data.js → ui.screens → fit; the user's round 3 pick "ship centre stage" with the floor keys of its phone version): the ship's numbers across the top as the HUD's
-    /// stat rows, the floor keys at the left (Deck 1, Deck 2, Hull), the ship in the middle (the interior render of the deck, or its outside for the hull) with the modules drawn on its own grid cells, and the modules you own
-    /// as a square grid of pictures with their names at the right. Drag a module from the grid onto a place (or tap it, then tap a place); onto a fitted module it swaps; drag a fitted one to another place to move it; tap a fitted
-    /// one to take it out. Places where the module fits get an orange edge, and the numbers show what it would change. It sends commands and draws what the Sim says; the Sim decides what is legal. Rebuilt whenever the fitting,
-    /// the stock or its own state changes, but never in the middle of a drag.</summary>
-    public sealed partial class FitScreen : MonoBehaviour, IScreenRefresh
+    /// <summary>The inside of the Fit screen (design/gdd-data.js → ui.screens → fit; the user's round 3 pick "ship centre stage", made fully 3D on 2026-12-14): the ship's numbers across the top as the HUD's stat rows,
+    /// the floor keys at the left (Deck 1, Deck 2, Hull), the ship in the middle as a 3D picture of its real model (<see cref="FitPicture"/>: a deck cut open with its grid, the hull whole with its laser slots) with
+    /// the modules standing on their cells as their own models (<see cref="FitMarks"/>), and the modules you own at the right as a grid of 3D pictures with their names. Drag a module onto the ship: its model is
+    /// picked up, follows the pointer over the ship and snaps onto the place it would go (green), or shows red where it cannot; or tap it, then tap a place. Drag a fitted one to another place to move it, onto the
+    /// module list to take it out, or tap it to take it out. Places where the module in hand fits get an orange edge, and the numbers show what it would change. It sends commands and draws what the Sim says; the
+    /// Sim decides what is legal. Rebuilt whenever the fitting, the stock or its own state changes, but never in the middle of a drag.</summary>
+    public sealed partial class FitScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
-        static readonly FrameStyle Orange = FrameStyle.Chosen;
-
-        sealed class Spot { public Image Frame; public int Cell; public FrameStyle Normal; }
-
         ViewContext view;
         FitRules rules;
         bool big;
@@ -27,13 +23,18 @@ namespace GD.Features.Fit.View
         int layer, ui;
         string held;
         int heldMark;
-        FitPointer drag;
-        RectTransform ghost;
-        readonly List<Spot> spots = new List<Spot>();
+        /// <summary>While dragging: true; <see cref="dragFrom"/> is the cell of the fitted module being moved, or -1 for one from the list.</summary>
+        bool dragging;
+        int dragFrom = -1;
+        /// <summary>The place under the pointer while a module is in hand (-1: none) and the point of the picture the pointer is on (null: off the picture).</summary>
+        int hover = -1;
+        Vector2? pointer;
         readonly Dictionary<string, Color32> colours = new Dictionary<string, Color32>();
 
         public string Held => held;
         public int Layer => layer;
+        /// <summary>The place the module in hand would snap to (-1: none).</summary>
+        public int Hover => hover;
 
         internal void Init(ViewContext view, FitRules rules, bool big)
         {
@@ -44,24 +45,23 @@ namespace GD.Features.Fit.View
             Build();
         }
 
-        /// <summary>Every module model at every size a mark gives it, with its footprint in grid cells (lasers and thrusters: as drawn).</summary>
-        List<(string, int, int)> Wanted()
+        /// <summary>Every module model at every size a mark gives it.</summary>
+        List<string> Wanted()
         {
-            var list = new List<(string, int, int)>();
+            var list = new List<string>();
             foreach (var kind in rules.Modules)
                 foreach (var mark in rules.Marks)
                 {
                     var (w, h) = mark.SizeFor(kind);
                     var id = kind.ModelOf(w, h);
-                    if (list.Exists(e => e.Item1 == id)) continue;
-                    list.Add(kind.Kind == SlotKind.Inner ? (id, w, h) : (id, 0, 0));
+                    if (!list.Contains(id)) list.Add(id);
                 }
             return list;
         }
 
         public void Refresh()
         {
-            if (drag == null && Key() != shown) Build();
+            if (!dragging && Key() != shown) Build();
         }
 
         void Update() => ModuleIcons.Settle();
@@ -84,8 +84,8 @@ namespace GD.Features.Fit.View
 
         long Key()
         {
-            if (!Read(out var f, out _, out _, out var stock)) return 0;
-            return f.Version * 1000003L ^ f.Refused * 7919L ^ (long)stock.Hash(3) ^ ui * 104729L;
+            if (!Read(out var f, out var cls, out _, out var stock)) return 0;
+            return f.Version * 1000003L ^ f.Refused * 7919L ^ (long)stock.Hash(3) ^ ui * 104729L ^ cls.GetHashCode() * 31L;
         }
 
         Color32 Colour(string module)
@@ -94,15 +94,37 @@ namespace GD.Features.Fit.View
             return kind != null && colours.TryGetValue(kind.Cat, out var c) ? c : Palette.Dim;
         }
 
+        /// <summary>The model a placed module shows (its size by its mark).</summary>
+        string ModelOf(string module, int mark)
+        {
+            var kind = rules.Module(module);
+            var m = rules.MarkOf(mark);
+            if (kind == null || m == null) return null;
+            var (w, h) = m.SizeFor(kind);
+            return kind.ModelOf(w, h);
+        }
+
         // ---- what the player does
 
-        void Send(string type, float x, float y = 0f) => Sim.Send(new Command(type, view.Player, new Vec2(x, y)));
+        /// <summary>True from a command sent until the screen let go of what was in hand: the picture keeps showing the module where it went until the Sim has run the command (its fitting's version or refusal changes the
+        /// key and <see cref="Refresh"/> rebuilds), so the old fitting never flashes for a tick.</summary>
+        bool sent;
 
-        internal void Clicked(FitPointer p)
+        void Send(string type, float x, float y = 0f) { Sim.Send(new Command(type, view.Player, new Vec2(x, y))); sent = true; }
+
+        /// <summary>A tap on a module of the list: it is in hand (a second tap puts it down).</summary>
+        internal void TapList(string module, int mark)
         {
-            if (p.IsDrawer) { if (held == p.Module && heldMark == p.Mark) { held = null; ui++; Build(); } else Pick(p.Module, p.Mark); return; }
-            if (held != null) { Send(FitFeature.PlaceOf(held, heldMark), p.Cell); held = null; ui++; }
-            else if (p.IsFitted) Send(FitFeature.Take, p.Cell);
+            if (held == module && heldMark == mark) { held = null; ui++; Build(); }
+            else Pick(module, mark);
+        }
+
+        /// <summary>A tap on a place of the ship: the module in hand goes there; with nothing in hand a fitted module there comes out.</summary>
+        internal void TapPlace(int cell)
+        {
+            if (cell < 0 || !Read(out _, out var cls, out var fitting, out _)) return;
+            if (held != null) { Send(FitFeature.PlaceOf(held, heldMark), cell); held = null; sent = false; return; }   // no rebuild now: the Sim's answer rebuilds
+            if (rules.At(rules.Ship(cls).Shape, fitting, cell) >= 0) { Send(FitFeature.Take, cell); sent = false; }
         }
 
         /// <summary>Takes a module in hand and shows the layer it goes on (lasers on the hull, engines and the rest inside): the places it fits get the orange edge, the numbers show what it would change.</summary>
@@ -114,39 +136,54 @@ namespace GD.Features.Fit.View
                 var floors = rules.Ship(cls).Shape.Floors;
                 layer = kind.Kind == SlotKind.Outer ? floors : layer == floors ? 0 : layer;
             }
-            if (drag == null) Build(); else { BuildShip(); Highlight(); }
+            if (!dragging) Build(); else { BuildStats(); BuildShip(); }
         }
 
-        internal void BeginDrag(FitPointer p)
+        /// <summary>A drag starts on a module of the list (<paramref name="from"/> -1) or on a fitted one (the cell it is in).</summary>
+        internal void BeginDrag(string module, int mark, int from, Vector2 screen, Camera eventCamera)
         {
-            if (!p.IsDrawer && !p.IsFitted) return;
-            drag = p;
-            if (p.IsDrawer) Pick(p.Module, p.Mark);
-            var size = Mathf.RoundToInt(28 * (big ? 1.6f : 1f));
-            ghost = Kit.Card(root, 0, 0, size, size, 3, FrameStyle.Tint(Colour(p.Module), 1f, .3f)).rectTransform;
-            Picture(ghost, p.Module, p.Mark, 2, 2, size - 4, size - 4);
+            if (module == null) return;
+            dragging = true; dragFrom = from; sent = false;
+            if (from < 0) Pick(module, mark);
+            else { held = module; heldMark = mark; BuildStats(); BuildShip(); }
+            MakeGhost(module, mark);
+            Drag(screen, eventCamera);
+        }
+
+        /// <summary>The pointer moved while dragging: over the ship the module's model snaps to the place under it; elsewhere its picture follows the pointer.</summary>
+        public void Drag(Vector2 screen, Camera eventCamera)
+        {
+            if (!dragging) return;
+            MoveGhost(screen, eventCamera);
+            pointer = PictureAt(screen, eventCamera);
+            hover = pointer.HasValue && marks != null && marks.At(pointer.Value) is { } s ? s.Cell : -1;
             Highlight();
-        }
-
-        public void Drag(Vector2 screen)
-        {
-            if (drag == null || !ghost) return;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var local);
-            ghost.anchoredPosition = local + new Vector2(-ghost.sizeDelta.x / 2f, ghost.sizeDelta.y / 2f);
         }
 
         public void EndDrag()
         {
-            if (ghost) Destroy(ghost.gameObject);
-            ghost = null; drag = null; held = null; ui++;
-            Highlight();
+            KillGhost();
+            dragging = false; dragFrom = -1; held = null; hover = -1; pointer = null;
+            if (sent) { sent = false; ShowGhost(false); return; }   // dropped: the module stays where it landed until the Sim has run the command
+            ui++;
+            Build();
         }
 
-        internal void Drop(FitPointer target)
+        /// <summary>A drop on the ship: the module in hand goes to the place under the pointer (a fitted one moves there).</summary>
+        internal void DropOnShip(Vector2 screen, Camera eventCamera)
         {
-            if (drag == null || target.Cell < 0) return;
-            if (drag.IsDrawer) Send(FitFeature.PlaceOf(drag.Module, drag.Mark), target.Cell);
-            else if (drag.Cell != target.Cell) Send(FitFeature.Move, drag.Cell, target.Cell);
+            if (!dragging) return;
+            var p = PictureAt(screen, eventCamera);
+            var spot = p.HasValue && marks != null ? marks.At(p.Value) : null;
+            if (spot == null) return;
+            if (dragFrom < 0) Send(FitFeature.PlaceOf(held, heldMark), spot.Cell);
+            else if (dragFrom != spot.Cell) Send(FitFeature.Move, dragFrom, spot.Cell);
+        }
+
+        /// <summary>A drop on the module list: a fitted module dragged there comes out.</summary>
+        internal void DropOnList()
+        {
+            if (dragging && dragFrom >= 0) Send(FitFeature.Take, dragFrom);
         }
 
         /// <summary>Shows a layer of the ship: a floor (0 up), or the hull (the number of floors).</summary>
@@ -157,47 +194,46 @@ namespace GD.Features.Fit.View
         /// <summary>Takes a module in hand, as a tap on its picture does (the pictures and tests use it): the places it fits get the orange edge.</summary>
         public void Select(string module, int mark) => Pick(module, mark);
 
-        /// <summary>The places the module in hand (or the one being moved) fits in get the orange edge.</summary>
-        void Highlight()
+        /// <summary>A module of the list carried over a place of the ship, as a drag does (the pictures and tests use it): its model snaps there, green when it fits, red when it does not. -1: off the ship.</summary>
+        public void Carry(string module, int mark, int cell)
         {
-            if (!Read(out _, out var cls, out var fitting, out var stock)) return;
-            var shape = rules.Ship(cls).Shape;
-            foreach (var s in spots)
-            {
-                var fits = false;
-                var copy = new List<Placed>(fitting);
-                if (drag != null && drag.IsFitted) fits = s.Cell != drag.Cell && rules.Move(shape, copy, drag.Cell, s.Cell) == null;
-                else if (held != null) fits = rules.Put(shape, stock, copy, new Placed(held, heldMark, s.Cell)) == null;
-                s.Frame.sprite = Frames.Panel(2, fits ? Orange : s.Normal);
-            }
+            dragging = true; dragFrom = -1;
+            Pick(module, mark);
+            hover = cell;
+            pointer = null;
+            Highlight();
         }
 
-        /// <summary>The picture of a module (its render; <paramref name="w"/> × <paramref name="h"/> units at x, y, the picture kept in proportion and centred) on <paramref name="parent"/>.</summary>
-        RawImage Picture(Transform parent, string module, int mark, float x, float y, float w, float h, bool turned = false)
+        /// <summary>What a scenario's snapshot asks (<see cref="ScreenRemote"/>): <c>Deck-2</c> shows deck 2, <c>Hull</c> the hull, <c>Carry-repair-2</c> carries a Repair Bot M1 over cell 2 as a drag does.</summary>
+        public void Pose(float seconds, string tab)
         {
-            var kind = rules.Module(module);
-            var m = rules.MarkOf(mark);
-            if (kind == null || m == null) return null;
-            var (mw, mh) = m.SizeFor(kind);
-            if (!ModuleIcons.TryGet(kind.ModelOf(mw, mh), out var tex, out var uv)) return null;
-            float aspect = uv.width * tex.width / Mathf.Max(1f, uv.height * tex.height), pw = w, ph = h;
-            if (turned) aspect = 1f / aspect;
-            if (pw / ph > aspect) pw = ph * aspect; else ph = pw / aspect;
-            var rt = Kit.Rect("Picture", parent, x + (w - pw) / 2f, y + (h - ph) / 2f, turned ? ph : pw, turned ? pw : ph);
-            var img = rt.gameObject.AddComponent<RawImage>();
-            img.texture = tex; img.uvRect = uv; img.raycastTarget = false;
-            if (turned)
-            {
-                rt.pivot = new Vector2(.5f, .5f);
-                rt.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
-                rt.localEulerAngles = new Vector3(0, 0, -90f);
-            }
-            return img;
+            if (tab == null || !Read(out _, out var cls, out _, out _)) return;
+            var parts = tab.Split('-');
+            if (parts[0] == "Hull") ShowLayer(rules.Ship(cls).Shape.Floors);
+            else if (parts[0] == "Deck" && parts.Length == 2 && int.TryParse(parts[1], out var deck)) ShowLayer(deck - 1);
+            else if (parts[0] == "Carry" && parts.Length == 3 && int.TryParse(parts[2], out var cell)) Carry(parts[1], 1, cell);
         }
 
-        static string Label(string key) => key switch
+        /// <summary>The places drawn on the ship now: the cell and the middle of its tile in the world (the tests check them against the Sim's grid and the model).</summary>
+        public List<(int cell, Vector3 at)> Places()
         {
-            "shield" => "Shield", "regen" => "Regen /s", "dps" => "Damage /s", "thrust" => "Thrust", "cargo" => "Cargo", "power" => "Power", "energy" => "Battery", "repair" => "Repair %", "pickup" => "Pickup %", _ => key,
-        };
+            var list = new List<(int, Vector3)>();
+            if (marks != null) foreach (var s in marks.Spots) list.Add((s.Cell, s.Centre));
+            return list;
+        }
+
+        /// <summary>The copy of the ship in the picture (null when there is none), and the world height of a deck's floor in it.</summary>
+        public Transform ShipCopy => picture?.Copy;
+        public float FloorOf(int deck) => picture != null ? picture.Floor(deck) : 0f;
+
+        /// <summary>A drag that starts on the ship: a fitted module at that place is picked up to be moved; false when there is none.</summary>
+        internal bool BeginMove(int cell, Vector2 screen, Camera eventCamera)
+        {
+            if (cell < 0 || !Read(out _, out var cls, out var fitting, out _)) return false;
+            var i = rules.At(rules.Ship(cls).Shape, fitting, cell);
+            if (i < 0) return false;
+            BeginDrag(fitting[i].Module, fitting[i].Mark, cell, screen, eventCamera);
+            return true;
+        }
     }
 }
