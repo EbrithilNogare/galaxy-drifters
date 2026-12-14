@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "combat",
-  "note": "The player stands still at the start. A crew ship of the Mining Operation (entity 3, a Mid Transporter; entity 4 is its mate, 5 to 7 are Earth traffic that cannot be fought) wanders past; at tick 290 the player focuses it and at 300 double-taps: the laser beam burns (1 s on, 0.2 s off, data/combat.json). Its shield (30) goes first, then its HP (700); it gets angry (follows and shoots back; entity 4 stays calm). It is destroyed at tick 1398 and leaves a wreck (entity 81: the ore field made entities 16 to 80), which a click then loots (the ship flies the 12 cells to it first): The crew shoots back at 8 dps, which the Nano cannot outlast, so the debug heal button is pressed at 600, 900 and 1200. 1 to 3 Scrap into the salvage, none into the cargo, and the wreck breaks up and is gone.",
+  "note": "The player stands still at the start. A crew ship of the Mining Operation (entity 3, a Mid Transporter; entity 4 is its mate, 5 to 7 are Earth traffic that cannot be fought) wanders past; at tick 290 the player focuses it and at 300 double-taps: the laser beam burns (1 s on, 0.2 s off, data/combat.json). Its shield (30) goes first, then its HP (700); it gets angry (follows and shoots back; entity 4 stays calm). It is destroyed at tick 1398 and leaves a wreck (found by what it is, entities[wreck=midt], not by its number), which a click then loots (the ship flies the 12 cells to it first): The crew shoots back at 8 dps, which the Nano cannot outlast, so the debug heal button is pressed at 600, 900 and 1200. 1 to 3 Scrap into the salvage, none into the cargo, and the wreck breaks up and is gone.",
   "start": {
     "seed": 1
   },
@@ -112,7 +112,7 @@
     {
       "at": 1400,
       "expect": {
-        "path": "entities[id=81].wreck",
+        "path": "entities[wreck=midt].wreck",
         "value": "midt"
       }
     },
@@ -125,7 +125,7 @@
       "at": 1401,
       "command": {
         "type": "pickup.take",
-        "entity": 81
+        "entity": "entities[wreck=midt]"
       }
     },
     {
@@ -135,7 +135,7 @@
     {
       "at": 1415,
       "expect": {
-        "path": "entities[id=81].taken",
+        "path": "entities[wreck=midt].taken",
         "min": 1
       }
     },

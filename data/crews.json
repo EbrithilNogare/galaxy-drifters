@@ -1,6 +1,6 @@
 [
-  { "id": "midt",  "model": "crew_miner" },
-  { "id": "micro", "model": "crew_hauler" },
-  { "id": "mili",  "model": "crew_hauler" },
-  { "id": "maxf",  "model": "crew_patrol" }
+  { "id": "midt",  "model": "crew_miner",  "friendly": false },
+  { "id": "micro", "model": "crew_hauler", "friendly": true },
+  { "id": "mili",  "model": "crew_hauler", "friendly": true },
+  { "id": "maxf",  "model": "crew_patrol", "friendly": true }
 ]

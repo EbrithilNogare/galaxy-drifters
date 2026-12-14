@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GD.Features.Map.Editor
 {
-    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the galaxy, a system's card, the system you are in, the four galaxies (and a galaxy's card), on a desktop and on a phone.</summary>
+    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the galaxy, a system's card, the system you are in (and turned), the four galaxies (and a galaxy's card), on a desktop and on a phone.</summary>
     public static class MapShot
     {
         [SnapshotShot(10)]
@@ -22,6 +22,7 @@ namespace GD.Features.Map.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Galaxy-narrows"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-here", h => Show(h, "Galaxy-sol"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-system", h => Show(h, "System"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "map-system-spin", h => Show(h, "System-spin60"));   // turned by a drag (decisions 2026-12-14)
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe", h => Show(h, "Universe"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-card", h => Show(h, "Universe-ember"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Galaxy-ember"));

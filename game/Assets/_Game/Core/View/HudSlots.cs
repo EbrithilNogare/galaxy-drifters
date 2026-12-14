@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GD.Core.View
 {
-    public enum MapKind { Ship, Angry, Station }
+    public enum MapKind { Ship, Angry, Station, Ally }
 
     /// <summary>Something the map shows: where it is, how big (cells, from its middle) and what it is.</summary>
     public struct MapMark
@@ -24,14 +24,25 @@ namespace GD.Core.View
         public ZoneInfo(string name, Color32 color, string rule) { Name = name; Color = color; Rule = rule; }
     }
 
-    /// <summary>A body of the system the player is in, as the Map screen sketches it: its name, its kind (rocky, terran, gas, belt), its distance from the star in au and whether a station is at it.</summary>
+    /// <summary>A body of the system the player is in, as the Map screen sketches it: its name, its kind (rocky, terran, gas, belt), its distance from the star in au, whether a station is at it
+    /// and where it is on its orbit today (radians from east toward north; NaN: the feature does not say).</summary>
     public readonly struct SketchBody
     {
         public readonly string Name, Kind;
-        public readonly float Au;
+        public readonly float Au, Angle;
         public readonly bool Station;
 
-        public SketchBody(string name, string kind, float au, bool station) { Name = name; Kind = kind; Au = au; Station = station; }
+        public SketchBody(string name, string kind, float au, bool station, float angle = float.NaN) { Name = name; Kind = kind; Au = au; Station = station; Angle = angle; }
+    }
+
+    /// <summary>A place where ore can be mined (the Map screen puts an icon of each ore beside it): its system (an id of data/starmap.json), the body it is near (a name of the sketch; null: round the station,
+    /// where the play plane is) and the ores (ids of data/resources.json).</summary>
+    public readonly struct FieldSketch
+    {
+        public readonly string System, Body;
+        public readonly string[] Ores;
+
+        public FieldSketch(string system, string body, string[] ores) { System = system; Body = body; Ores = ores; }
     }
 
     /// <summary>The system the player is in (its id is the id of data/starmap.json), its star and its bodies.</summary>
@@ -153,6 +164,13 @@ namespace GD.Core.View
         public SystemSketch Here { get; private set; }
 
         public void SystemHere(SystemSketch sketch) => Here = sketch;
+
+        readonly List<FieldSketch> fields = new List<FieldSketch>();
+
+        /// <summary>The ore fields of the game's systems (the feature that makes the rocks tells the GUI once).</summary>
+        public void Field(FieldSketch field) => fields.Add(field);
+
+        public IReadOnlyList<FieldSketch> Fields => fields;
 
         /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Settings, Trade, Garage; Achievements and Account are screens inside Settings, see <see cref="Section"/>). A button with none shows an empty frame.</summary>
         public void Screen(string id, ScreenFill fill) => screens[id] = fill;

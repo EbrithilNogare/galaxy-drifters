@@ -59,7 +59,8 @@ namespace GD.Features.Combat.View
             return fill;
         }
 
-        /// <summary>The brackets round a ship whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells, in <paramref name="color"/>; with a <paramref name="fighter"/> its name and bars above.</summary>
+        /// <summary>The brackets round a ship whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells, in <paramref name="color"/>; with a <paramref name="fighter"/> its name and bars above
+        /// (a friendly pilot's name and rank are on its own tag, drawn by the feature that flies it).</summary>
         public void Show(Vector3 at, float radius, Color32 color, Camera camera, string name = null, Fighter? fighter = null)
         {
             var c = camera.WorldToViewportPoint(at);   // the viewport, so a picture of another size than the screen places it right too

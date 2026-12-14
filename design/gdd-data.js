@@ -56,7 +56,7 @@ window.GDD = {
     // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
-      { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, Earth and the Sun behind, Earth pilots" },
+      { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
       { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
       { id: "mining",     deps: ["flight"],            milestone: "M2", desc: "Ore rocks: click, fly there, pick up into the cargo (the pickup itself is Core: wrecks use it too)" },
@@ -145,7 +145,7 @@ window.GDD = {
       { id: "map", name: "Galaxy map", open: "A press on the small map (no key in the menu row)", parts: [
         "A dark glass stage with light projected on it, and a zoom rail on the right: Universe, Galaxy, System.",
         "Galaxy: the galaxy's shape as dust of light (a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
-        "System: the system you are in as tilted orbits with the star, planets, the belt in the colours of its ores, the station's body with you beside it, the ores and richness, and a disc of the ships around you.",
+        "System: the system you are in as tilted orbits with the star, the planets where they are today, the belt as grey rocks, an ore icon beside each place its ore can really be mined (and only those ores listed, with the richness), the station's body with you beside it, how many ships are in the system, and a disc of the ships around you (friendly ones green). A drag turns it round the star.",
         "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked), on one big canvas where each galaxy keeps its place at every screen size: drag it, zoom with the wheel or two fingers; the first look has your galaxy in the middle. A press on a galaxy opens its card, which opens its map." ] },
     ],
     controls: [

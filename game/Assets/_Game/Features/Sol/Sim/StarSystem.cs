@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
@@ -7,7 +8,8 @@ namespace GD.Features.Sol.Sim
     /// <summary>A star system and how the game lays it out on the play plane, one entry of data/systems.json (docs/design/03-universe-zones.md).
     /// Today only Sol, the start. <see cref="Bodies"/> is the design's list of planets (the design document draws it, au = real distance from
     /// the star); the rest is what the game needs: where the player starts, the stations (true size, on the plane), the background bodies
-    /// (not to scale: planets and suns are pictures, layer "planets" of data/layers.json) and the Earth pilots (neutral ships that fly round the station).
+    /// (not to scale: planets and suns are pictures, layer "planets" of data/layers.json; the planets sit where they are today on their orbits: <see cref="Sky"/>), the Earth pilots (ships that fly round the station)
+    /// and the traffic (ships that come in, dock at the station and leave).
     /// Distances are grid cells, the Sim's unit (1 cell = 7.27 m); the play plane's origin is where the player starts.</summary>
     public sealed class StarSystem : IEntry, ILinks
     {
@@ -21,11 +23,21 @@ namespace GD.Features.Sol.Sim
         /// <summary>The zone it lies in, an id of data/zones.json: its colour is the border of the HUD's map.</summary>
         public string Zone { get; }
         public SystemBody[] Bodies { get; }
+        /// <summary>Bodies only the backdrop draws (decisions 2026-12-14: the Moon and the planets past Saturn): the same records as <see cref="Bodies"/>, left out of the design's list and the Map screen.</summary>
+        public SystemBody[] BackdropBodies { get; }
         public Vec2 Start { get; }
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
         /// <summary>The ship class of each pilot (ids of data/ships.json), one entry per pilot: the same class twice is two pilots.</summary>
         public string[] Pilots { get; }
+        /// <summary>The ship class of each traffic ship (decisions 2026-12-14): it comes in from <see cref="TrafficFrom"/> cells away, docks at the station, leaves again and another comes; one entry per ship.</summary>
+        public string[] Traffic { get; }
+        /// <summary>How far from the station (cells) traffic appears and vanishes: beyond what the camera sees.</summary>
+        public float TrafficFrom { get; }
+        /// <summary>How the backdrop squeezes the distances: a planet <c>d</c> au from the station's planet is drawn <see cref="SkyReach"/> × <c>d^Squeeze</c> cells from that planet's picture, as the screen shows it (0 to 1; 1: true to scale).</summary>
+        public float Squeeze { get; }
+        /// <summary>How far from the station's planet (cells, as seen on the screen) a planet 1 au away is drawn.</summary>
+        public float SkyReach { get; }
         /// <summary>Pilots fly between points inside this radius round <see cref="PilotAt"/> (a point over and beside the station, so they are seen from the start).</summary>
         public float PilotArea { get; }
         public Vec2 PilotAt { get; }
@@ -34,23 +46,43 @@ namespace GD.Features.Sol.Sim
         {
             Id = f.String("id"); Name = f.String("name"); Star = f.String("star"); Zone = f.String("zone");
             Bodies = f.Records("bodies", b => new SystemBody(b));
+            BackdropBodies = f.Has("backdropBodies") ? f.Records("backdropBodies", b => new SystemBody(b)) : new SystemBody[0];
             Start = Point(f, "startX", "startY");
             Stations = f.Records("stations", s => new SystemStation(s));
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
             Pilots = f.Strings("pilots");
+            Traffic = f.Has("traffic") ? f.Strings("traffic") : new string[0];
+            TrafficFrom = f.Has("trafficFrom") ? f.Float("trafficFrom") : 0f;
+            Squeeze = f.Has("squeeze") ? f.Float("squeeze") : 0.5f;
+            SkyReach = f.Has("skyReach") ? f.Float("skyReach") : 30f;
+            if (!(SkyReach >= 1 && SkyReach <= 500)) throw f.Bad("skyReach", $"is {SkyReach}, must be 1 to 500 cells");
             PilotArea = f.Float("pilotArea");
             PilotAt = Point(f, "pilotX", "pilotY");
             if (Bodies.Length == 0) throw f.Bad("bodies", $"is empty");
             if (Stations.Length > 1) throw f.Bad("stations", $"has {Stations.Length}: at most one per star system");
+            foreach (var s in Stations) if (Array.Find(Bodies, b => b.Name == s.Body) == null) throw f.Bad("stations", $"names the body \"{s.Body}\", which is not in bodies");
             if (Pilots.Length > 8) throw f.Bad("pilots", $"has {Pilots.Length}: at most 8 pilots");
+            if (Traffic.Length > 16) throw f.Bad("traffic", $"has {Traffic.Length}: at most 16 traffic ships");
+            if (Traffic.Length > 0 && !(TrafficFrom >= 100 && TrafficFrom <= 2000)) throw f.Bad("trafficFrom", $"is {TrafficFrom}, must be 100 to 2000 cells");
+            if (!(Squeeze > 0 && Squeeze <= 1)) throw f.Bad("squeeze", $"is {Squeeze}, must be above 0 and at most 1");
+            foreach (var b in Bodies) if (b.Around != null) Needs(f, "bodies", b.Around);
+            foreach (var b in BackdropBodies) if (b.Around != null) Needs(f, "backdropBodies", b.Around);
+            foreach (var b in Backdrop) if (b.Orbits && (b.Body == null || IsHome(b.Body))) throw f.Bad("backdrop", $"{b.Id} has no x and y, so it is placed on its orbit: it must name a body that is not the station's");
+            if (Array.Exists(Backdrop, b => b.Orbits) && (!Array.Exists(Backdrop, b => b.Sun != null && !b.Orbits) || !Array.Exists(Backdrop, b => b.Body != null && IsHome(b.Body) && !b.Orbits)))
+                throw f.Bad("backdrop", $"places planets on their orbits, so it needs a sun and the station's planet at fixed points (the frame of the picture)");
             if (!(PilotArea >= 10 && PilotArea <= 500)) throw f.Bad("pilotArea", $"is {PilotArea}, must be 10 to 500 cells");
-            foreach (var s in Stations) Needs(f, "stations", s.Body);
             foreach (var b in Backdrop) if (b.Body != null) Needs(f, "backdrop", b.Body);
         }
 
+        /// <summary>Whether the body is the one a station of this system circles (Earth): the frame the backdrop follows.</summary>
+        public bool IsHome(string body) => Array.Exists(Stations, s => s.Body == body);
+
+        /// <summary>The body of that name, or null.</summary>
+        public SystemBody BodyNamed(string name) => Array.Find(Bodies, b => b.Name == name) ?? Array.Find(BackdropBodies, b => b.Name == name);
+
         void Needs(Fields f, string field, string body)
         {
-            foreach (var b in Bodies) if (b.Name == body) return;
+            if (BodyNamed(body) != null) return;
             throw f.Bad(field, $"names the body \"{body}\", which is not in bodies");
         }
 
@@ -66,6 +98,7 @@ namespace GD.Features.Sol.Sim
         {
             yield return ("zones", Zone);
             foreach (var p in Pilots) yield return (Ships.Name, p);
+            foreach (var p in Traffic) yield return (Ships.Name, p);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);
             foreach (var b in Backdrop) if (b.Sun != null) yield return ("sun", b.Sun);
         }
@@ -80,18 +113,38 @@ namespace GD.Features.Sol.Sim
         }
     }
 
-    /// <summary>A planet of the design's list (name, type of its model, au from the star, the look of its station when it has one).</summary>
+    /// <summary>A planet of the design's list (name, type of its model, au from the star, the look of its station when it has one) and its orbit (decisions 2026-12-14): the days of one turn, its eccentricity and longitude of perihelion
+    /// and its mean longitude at J2000 (degrees; the real elements for Sol's planets. A body without them gets its period by Kepler's third law and a start angle from its name: made up, the same every time).
+    /// A body that circles another (<see cref="Around"/>: the Moon) has its angle round that body, and its <see cref="Au"/> is its distance from it.</summary>
     public sealed class SystemBody
     {
         public string Name { get; }
         public string Type { get; }
         public float Au { get; }
         public string Station { get; }
+        /// <summary>Days of one turn round what it circles.</summary>
+        public double Period { get; }
+        /// <summary>Its mean longitude at J2000 (2000-01-01 12:00 UT), degrees.</summary>
+        public double L0 { get; }
+        /// <summary>The body it circles, or null (the star).</summary>
+        public string Around { get; }
+        /// <summary>The orbit's eccentricity (0: a circle) and its longitude of perihelion (degrees): with them <see cref="Sky"/> solves Kepler's equation for where the body really is.</summary>
+        public double E { get; }
+        public double Peri { get; }
 
         internal SystemBody(Fields f)
         {
             Name = f.String("name"); Type = f.String("type"); Au = f.Float("au");
             Station = f.Has("station") ? f.String("station") : null;
+            Around = f.Has("around") ? f.String("around") : null;
+            Period = f.Has("period") ? f.Float("period") : 365.256 * Math.Pow(Au, 1.5);
+            L0 = f.Has("l0") ? f.Float("l0") : SimHash.Text(0, Name) % 360;
+            if (!(Period >= 1 && Period <= 1e6)) throw f.Bad("period", $"is {Period}, must be 1 to 1000000 days");
+            if (!(L0 >= 0 && L0 < 360)) throw f.Bad("l0", $"is {L0}, must be 0 to 360 degrees");
+            E = f.Has("e") ? f.Float("e") : 0.0;
+            Peri = f.Has("peri") ? f.Float("peri") : 0.0;
+            if (!(E >= 0 && E <= 0.9)) throw f.Bad("e", $"is {E}, must be 0 to 0.9");
+            if (!(Peri >= 0 && Peri < 360)) throw f.Bad("peri", $"is {Peri}, must be 0 to 360 degrees");
             if (!(Au > 0 && Au < 100)) throw f.Bad("au", $"is {Au}, must be above 0 and below 100");
         }
     }
@@ -127,6 +180,10 @@ namespace GD.Features.Sol.Sim
         public string Sun { get; }
         public string Layer { get; }
         public Vec2 At { get; }
+        /// <summary>No x and y in the data: it is drawn where its body is today on its orbit (<see cref="Sky"/>), worked out once when the world is first drawn.</summary>
+        public bool Orbits { get; }
+        /// <summary>For a body that circles a planet (the Moon): how far from that planet's picture it is drawn (cells); 0 otherwise.</summary>
+        public float Reach { get; }
         public float Depth { get; }
         public float Size { get; }
         /// <summary>The colours of a planet's model are multiplied by this (#rrggbb) after <see cref="Mute"/> took that share of their colour away (0 = as made, 1 = grey): planets stay dull so ships stand out. A sun has neither.</summary>
@@ -135,7 +192,11 @@ namespace GD.Features.Sol.Sim
 
         internal Backdrop(Fields f)
         {
-            Id = f.String("id"); Layer = f.String("layer"); At = StarSystem.Point(f, "x", "y");
+            Id = f.String("id"); Layer = f.String("layer");
+            Orbits = !f.Has("x") && !f.Has("y");
+            At = Orbits ? Vec2.Zero : StarSystem.Point(f, "x", "y");
+            Reach = f.Has("reach") ? f.Float("reach") : 0f;
+            if (!(Reach >= 0 && Reach <= 200)) throw f.Bad("reach", $"is {Reach}, must be 0 to 200 cells");
             Body = f.Has("body") ? f.String("body") : null;
             Depth = f.Float("depth"); Size = f.Float("size");
             if (!(Depth >= 20 && Depth <= 600)) throw f.Bad("depth", $"is {Depth}, must be 20 to 600 cells below the play plane");

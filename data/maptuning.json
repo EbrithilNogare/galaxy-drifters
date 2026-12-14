@@ -1,5 +1,5 @@
 [
-  { "id": "default", "zoomSeconds": 0.5, "dust": 4200, "aroundCells": 300,
+  { "id": "default", "zoomSeconds": 0.5, "dust": 4200, "aroundCells": 300, "spinStart": 0, "spinGain": 1.0,
     "armStart": 1.1, "armStep": 1.0, "twist": 0.62, "barDepth": 2,
     "universe": [1400, 900], "galaxyBox": [560, 380],
     "jumpNote": "Jump drive not fitted. Earth sends none yet.",

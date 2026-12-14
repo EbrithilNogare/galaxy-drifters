@@ -9,16 +9,18 @@ namespace GD.Core.Sim
     public struct ShipStats
     {
         public float Speed, Cargo, Shield, Regen, Dps, RepairBoost;
+        /// <summary>The level (mark) of the guns fitted, weighted by their damage (an M1 and an M4 laser of the same dps: 2.5); 0 with no gun. Combat reads it for the beam's reach (decisions 2026-12-14).</summary>
+        public float GunLevel;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Speed) << 32) | SimHash.Bits(s.Cargo)), (SimHash.Bits(s.Shield) << 32) | SimHash.Bits(s.Regen));
-            return SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost));
+            return SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost)), SimHash.Bits(s.GunLevel));
         }
 
         public static void State(in ShipStats s, Json e) =>
             e.Add("stats", Json.Obj().Add("speed", SimHash.ToJson(s.Speed)).Add("cargo", SimHash.ToJson(s.Cargo)).Add("shield", SimHash.ToJson(s.Shield))
-                .Add("regen", SimHash.ToJson(s.Regen)).Add("dps", SimHash.ToJson(s.Dps)).Add("repair", SimHash.ToJson(s.RepairBoost)));
+                .Add("regen", SimHash.ToJson(s.Regen)).Add("dps", SimHash.ToJson(s.Dps)).Add("repair", SimHash.ToJson(s.RepairBoost)).Add("gun", SimHash.ToJson(s.GunLevel)));
     }
 
     /// <summary>The module copies the player owns, placed or not (docs/design/01-ship.md → Garage and shared modules): a count for each module kind and mark. Trade adds to it,

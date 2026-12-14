@@ -31,13 +31,22 @@ namespace GD.Features.Sol.Sim
         public float WaitMax { get; }
         /// <summary>A flight that takes longer than this (seconds) is given up for a new point, so no pilot is ever stuck.</summary>
         public float LegMax { get; }
+        /// <summary>Traffic (ships that come in, dock and leave): the share of the top speed it flies at, how long it stays docked at the station and how long after one leaves the next one comes (seconds, between each pair).</summary>
+        public float TripPace { get; }
+        public float DockMin { get; }
+        public float DockMax { get; }
+        public float AwayMin { get; }
+        public float AwayMax { get; }
 
         public PilotTuning(Fields f)
         {
             Id = f.String("id"); Pace = Range(f, "pace", 0.05f, 1f); Chase = Range(f, "chase", 0.05f, 1f); Gap = Range(f, "gap", 0f, 1f); Steer = Rate(f, "steer"); Approach = Rate(f, "approach");
             Turn = Rate(f, "turn"); TurnFrom = Range(f, "turnFrom", 0f, 1000f); Arrive = Range(f, "arrive", 1f, 1000f);
             WaitMin = Range(f, "waitMin", 0f, 600f); WaitMax = Range(f, "waitMax", 0f, 600f); LegMax = Range(f, "legMax", 1f, 3600f);
+            TripPace = Range(f, "tripPace", 0.05f, 1f); DockMin = Range(f, "dockMin", 0f, 3600f); DockMax = Range(f, "dockMax", 0f, 3600f); AwayMin = Range(f, "awayMin", 0f, 3600f); AwayMax = Range(f, "awayMax", 0f, 3600f);
             if (WaitMax < WaitMin) throw f.Bad("waitMax", $"is {WaitMax}, less than waitMin {WaitMin}");
+            if (DockMax < DockMin) throw f.Bad("dockMax", $"is {DockMax}, less than dockMin {DockMin}");
+            if (AwayMax < AwayMin) throw f.Bad("awayMax", $"is {AwayMax}, less than awayMin {AwayMin}");
         }
 
         /// <summary>A rate per second above 0 and below one tick's worth (30): faster would overshoot inside a single tick.</summary>

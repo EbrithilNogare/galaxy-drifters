@@ -17,6 +17,7 @@ namespace GD.Features.Combat.Sim
         readonly string[] salvageIds;
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
         readonly float range, forgets, shieldRegen, shieldOut, playerDps;
+        readonly int topMark;   // the top level of data/marks.json: a laser of it reaches farthest
         readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks;
         readonly float beamBoost;   // dps x this while the beam burns: the average over a whole cycle is the dps
         readonly string freeShip = new SaveData().Flying;
@@ -40,7 +41,8 @@ namespace GD.Features.Combat.Sim
             var shield = ModuleKind.Find(data, t.Shield);
             shieldOut = shield.Of("shield"); shieldRegen = shield.Of("regen");
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");
-            range = t.LaserRange / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell;
+            foreach (var m in data.Get(Mark.Topic())) topMark = Math.Max(topMark, m.Number);
+            range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell;
             pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds);
             onTicks = Math.Max(1, Ticks(t.BeamOn)); cycleTicks = onTicks + Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
         }
@@ -78,7 +80,7 @@ namespace GD.Features.Combat.Sim
                 fighters.Set(id, PlayerFighter(world, id, world.Ships.Get(id).Class));
                 salvage.Set(id, new Salvage { Items = new Stock(salvageIds) });
             }
-            else if (world.Npcs.Has(id) && foes.TryGetValue(world.Npcs.Get(id).Class, out var foe))
+            else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).Class, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = classes[foe.Id].Hull;
                 fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps });
@@ -182,7 +184,7 @@ namespace GD.Features.Combat.Sim
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
             if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)
             var to = world.Bodies.Get(f.Target).Pos - here;
-            if (to.Length > range) return;   // out of reach: no beam; the cycle goes on and the beam is back with it
+            if (to.Length > Reach(world, id)) return;   // out of reach: no beam; the cycle goes on and the beam is back with it
             if (phase < onTicks)
             {
                 f.Beaming = true;
@@ -190,6 +192,10 @@ namespace GD.Features.Combat.Sim
                 Hit(sim, f.Target, id, f.Dps * beamBoost * Simulation.Dt, to.Length > 1e-4f ? to * (-1f / to.Length) : new Vec2(0, 1));
             }
         }
+
+        /// <summary>How far (cells) the guns of that ship reach: the fitted lasers' level (<see cref="ShipStats.GunLevel"/>) from level 1's reach to the top level's (data/combat.json rangeScale); level 1's for NPCs and for a game without the fitting feature.</summary>
+        float Reach(World world, int id) =>
+            world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : range;
 
         /// <summary>An angry NPC calms down when the one it follows is gone, or has been beyond forgetting range for <see cref="CombatTuning.ForgetSeconds"/> in a row (and everyone else stays calm).
         /// Returns whether it still hunts.</summary>

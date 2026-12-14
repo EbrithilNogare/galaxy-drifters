@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using GD.App.View;
 using GD.Core.Sim;
@@ -51,6 +52,8 @@ namespace GD.Features.Hud.View.Tests
         {
             var hud = Game(out var root);
             Assert.AreEqual(4, hud.MenuButtons, "Fit, Lab, Missions, Settings (the Map opens from the round map)");
+            var away = new[] { "Fit", "Lab", "Missions", "Settings" }.Select(hud.MenuKeyX).ToArray();
+            Assert.IsTrue(float.IsNaN(hud.MenuKeyX("Trade")), "no Trade key away from the station");
             var marks = new List<MapMark>();
             hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
             Assert.AreEqual(MapKind.Station, marks[0].Kind);
@@ -58,6 +61,9 @@ namespace GD.Features.Hud.View.Tests
             hud.Draw(); hud.Draw();
             Assert.IsTrue(hud.OverStation);
             Assert.AreEqual(6, hud.MenuButtons, "and Trade, Garage");
+            CollectionAssert.AreEqual(away, new[] { "Fit", "Lab", "Missions", "Settings" }.Select(hud.MenuKeyX).ToArray(), "the keys you had stay put (decisions 2026-12-14)");
+            Assert.Less(hud.MenuKeyX("Garage"), hud.MenuKeyX("Fit"), "the station's keys come on the left");
+            Assert.Less(hud.MenuKeyX("Trade"), hud.MenuKeyX("Garage"));
         }
 
         [Test]

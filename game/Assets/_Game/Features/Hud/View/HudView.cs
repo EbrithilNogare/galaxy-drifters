@@ -29,6 +29,8 @@ namespace GD.Features.Hud.View
         /// <summary>The id of the menu screen that is open, or null.</summary>
         public string OpenScreen => frame.Open;
         public bool OverStation => map.OverStation;
+        /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>
+        public float MenuKeyX(string id) => menu.X(id);
         public int MenuButtons { get { var n = 0; for (var i = 0; i < MenuPanel.Entries.Length; i++) if (menu.Visible(i)) n++; return n; } }
         public bool BarShown(int i) => status.BarShown(i);
         public bool CaptionShown => menu.CaptionShown;

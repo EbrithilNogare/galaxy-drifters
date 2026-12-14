@@ -29,6 +29,8 @@ namespace GD.UI
         public static readonly Color32 Lode = Hex("#c070ff"), LodeText = Hex("#dcc6ff");
         public static readonly Color32 Antimatter = Hex("#5fe8e0"), AntimatterText = Hex("#b8fffa");
         public static readonly Color32 Good = Hex("#3fd6a8"), Bad = Hex("#ff7a70");
+        /// <summary>Green: a friendly ship (your own, a friendly pilot): its marker, its name tag, its dot on the maps (decisions 2026-12-13, 2026-12-14).</summary>
+        public static readonly Color32 Ally = Hex("#5fe08a");
         public static readonly Color32 Space = Hex("#07080b");     // docs/design/06-art-style.md
 
         /// <summary>The colour of a bar: hp, shield, cargo, xp, energy (the battery). Always these.</summary>

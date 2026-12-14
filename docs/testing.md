@@ -73,7 +73,7 @@ Limits: 1 MB, 10000 steps, tick at most 1048576, 1000 start bodies, 200000 event
              { "at": 60, "expect": { "event": "ship.arrived", "entity": 1, "count": 1 } },
              { "at": 60, "snapshot": "arrived" } ] }
 ```
-- `at` is a tick: the step runs after the Sim has done that many ticks; steps are in time order. A `command` (the TestBridge's command JSON: `type`, `entity`, `point`) is queued, so it runs in tick `at` + 1.
+- `at` is a tick: the step runs after the Sim has done that many ticks; steps are in time order. A `command` (the TestBridge's command JSON: `type`, `entity`, `point`) is queued, so it runs in tick `at` + 1. `entity` may be a state path looked up when the step runs, e.g. `entities[wreck=midt]`.
 - `expect` a **path** into the state document (`tick`, `hash`, `entities[id=1].pos[0]`, `entities[id=3].pilot`, `commands[0].type`; `[n]` by position, `[key=value]` by member): a `value` (a number is met within `tolerance`, default 0.001, absolute) or `min` and/or `max`.
   Or an **event** seen so far: `count`, or `min`/`max` (default: at least 1), optionally of one `entity`. Failures are collected, the run goes on; each says the step, the tick and the values.
 - `snapshot` names a picture (1-40 of letters, digits, - _; unique): the Sim runner writes its state and map, the build also draws it. `"differs": "<earlier snapshot>"`: in the build the two pictures must differ in at least 0.1% of the pixels, in every shot (the View drew what the Sim did). A snapshot has no `camera` yet: giving one is an error ("not yet") until the View has a camera API.

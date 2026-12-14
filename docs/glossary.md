@@ -10,6 +10,8 @@ Words used across the project.
 - **Lode** (LD) — the currency, a purple crystal. Earned by selling ore; pays for modules, upgrades and contracts.
 - **Antimatter** — the second, premium currency (a cyan ring with a core). Shown in the HUD next to Lode; nothing spends it yet and the only source is the Debug menu.
 - **Beam** — what a laser fires: it burns for 1 s, rests 0.2 s, burns again while you fire (`04-combat-death.md` → Weapons).
+- **Friendly pilot** — a human ship of your side (Earth pilots, the station's traffic): green, with a call sign and a rank over it like another player; never fought (`03-universe-zones.md` → Pilots).
+- **Traffic** — ships that come into the system, dock at the station and leave again; each trip is a new pilot.
 - **Mining crew** — the Mining Operation of Earth: Mid Transporters flying round the station. Human but not friendly: passive until you shoot one; the only humans you can fight.
 - **Ore field** — the rocks scattered over a whole system, kept at a steady number: a rock taken is replaced later somewhere else (`02-resources.md`).
 - **Star system** — one hexagon of a galaxy's map; flying out through a side jumps to the neighbour on that side.

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "world-life",
+  "note": "Sol feels lived in (decisions 2026-12-14). The player waits at the start for 20 s: Earth's friendly pilots fly round the station in green with their call signs and ranks over them (entity 5, a Micro, is one: friendly, named, a level), the Mining crew (entity 3) is not friendly and has no name, and the station's traffic (entities 81 to 88, made in the second tick after the ore field) comes in from 260 cells out, docks and leaves. friends: the flight view with the green name tags. map-system-spin: the Map's System level turned 60 degrees, the belt in grey, the iron icon by Earth's field and in the ore list, the count of ships in the system. Then the ship flies onto the station: docked, Trade and Garage come in on the left of the menu row while Fit, Lab, Missions and Settings stay where they were. A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    { "at": 2, "expect": { "path": "entities[id=5].friendly", "value": true } },
+    { "at": 2, "expect": { "path": "entities[id=3].pilot", "value": "midt" } },
+    { "at": 2, "expect": { "path": "entities[id=81].trips", "value": 0 } },
+    { "at": 2, "expect": { "path": "entities[id=88].trips", "value": 0 } },
+    { "at": 600, "snapshot": "friends" },
+    { "at": 600, "snapshot": "map-system-spin", "screen": "Map", "screenAt": 5, "screenTab": "System-spin60", "differs": "friends" },
+    { "at": 601, "snapshot": "map-closed", "screen": "" },
+    { "at": 602, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
+    { "at": 1300, "expect": { "event": "ship.arrived", "entity": 1, "count": 1 } },
+    { "at": 1300, "snapshot": "docked", "differs": "friends" }
+  ]
+}

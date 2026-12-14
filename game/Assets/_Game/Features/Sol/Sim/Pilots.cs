@@ -17,13 +17,25 @@ namespace GD.Features.Sol.Sim
         public int Wait, Leg;
         /// <summary>Where the nose points, radians from east toward north, in -π to π; <see cref="PrevHeading"/> one tick earlier (the View turns the model between the two).</summary>
         public float Heading, PrevHeading;
+        /// <summary>What it is doing: <see cref="Wander"/> (a pilot of the station's rounds) or, for traffic, <see cref="Arriving"/>, <see cref="Docked"/>, <see cref="Leaving"/>, <see cref="Away"/>
+        /// (docked and away it has no body: it is not in the system's space).</summary>
+        public byte Mode;
+        /// <summary>Its place in its list of data/systems.json and, for traffic, how many ships have come in that place before it (each trip is a new pilot with its own name).</summary>
+        public int Slot, Trip;
+
+        public const byte Wander = 0, Arriving = 1, Docked = 2, Leaving = 3, Away = 4;
 
         internal static ulong Hash(ulong h, in Pilot p) =>
-            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
-                (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading));
+            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
+                (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading)), ((ulong)p.Mode << 56) | ((ulong)(uint)p.Slot << 24) | (uint)p.Trip);
 
-        internal static void State(in Pilot p, Json e) =>
+        internal static void State(in Pilot p, Json e)
+        {
             e.Add("pilot", Json.Of(p.Class ?? "")).Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
+            if (p.Mode != Wander) e.Add("trip", Json.Of(ModeName(p.Mode))).Add("trips", Json.Of(p.Trip));
+        }
+
+        static string ModeName(byte mode) => mode == Arriving ? "arriving" : mode == Docked ? "docked" : mode == Leaving ? "leaving" : "away";
     }
 
     /// <summary>A station on the play plane (Sol's component, next to Core's <see cref="Body"/> that holds its middle). Its model is an id under Art/Models.</summary>
@@ -40,7 +52,7 @@ namespace GD.Features.Sol.Sim
     /// <summary>Flies every <see cref="Pilot"/>; runs before Core's Motion, which moves the bodies. The velocity eases toward the wanted one (toward
     /// the point at the pilot's pace, slower near it), like Flight's: same feel, own rules. Never stuck: a pilot that has not arrived within
     /// <see cref="PilotTuning.LegMax"/> picks a new point.</summary>
-    public sealed class Pilots : ISystem, IHasStores, ISaves
+    public sealed partial class Pilots : ISystem, IHasStores, ISaves
     {
         readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
         readonly PilotTuning t;
@@ -49,6 +61,8 @@ namespace GD.Features.Sol.Sim
         readonly float radius;
         readonly StarSystem system;
         readonly bool scenery;
+        readonly Callsigns names;
+        readonly Func<string, bool> friendly;
         Store<Pilot> pilots;
         Store<Station> stations;
 
@@ -67,6 +81,10 @@ namespace GD.Features.Sol.Sim
             turnFrom = t.TurnFrom / Ships.PixelsPerCell;
             legMax = t.LegMax * Simulation.TickRate;
             waitMin = t.WaitMin; waitMax = t.WaitMax;
+            names = Callsigns.Of(data);
+            friendly = cls => Crew.FriendlyOf(data, cls);
+            dock = system.Stations.Length > 0 ? system.Stations[0].At : system.PilotAt;
+            dockRadius = system.Stations.Length > 0 ? system.Stations[0].Cells * DockShare : 4f;
         }
 
         /// <summary>Once: a Pilots flies one Simulation (it keeps that world's stores).</summary>
@@ -102,12 +120,13 @@ namespace GD.Features.Sol.Sim
                 stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
                 sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
             }
-            foreach (var cls in system.Pilots)
+            for (var slot = 0; slot < system.Pilots.Length; slot++)
             {
+                var cls = system.Pilots[slot];
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(Pick(sim)));
-                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = North, PrevHeading = North });
-                sim.World.Npcs.Set(id, new Npc { Class = cls });
+                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = North, PrevHeading = North, Slot = slot });
+                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, 0, slot, 0));
             }
         }
 
@@ -129,10 +148,16 @@ namespace GD.Features.Sol.Sim
         {
             var world = sim.World;
             if (scenery && sim.Tick == 1) Populate(sim);
+            if (scenery && sim.Tick == 2) ComeIn(sim);   // the traffic: after the first tick, so the things the first tick makes (the ore field) keep their numbers
             foreach (var e in sim.Events.Items)
                 if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) WakeAtStation(sim, e.Entity);
             for (int id = 1; id < world.NextId; id++)
-                if (pilots.Has(id) && world.Bodies.Has(id)) Fly(sim, ref pilots.Get(id), ref world.Bodies.Get(id), world.Npcs.Has(id) ? world.Npcs.Get(id) : default);
+            {
+                if (!pilots.Has(id)) continue;
+                ref var p = ref pilots.Get(id);
+                if (p.Mode != Pilot.Wander) Travel(sim, id, ref p);
+                else if (world.Bodies.Has(id)) Fly(sim, ref p, ref world.Bodies.Get(id), world.Npcs.Has(id) ? world.Npcs.Get(id) : default);
+            }
         }
 
         void Fly(Simulation sim, ref Pilot p, ref Body b, in Npc npc)
@@ -151,11 +176,30 @@ namespace GD.Features.Sol.Sim
                     p.Target = Pick(sim);
                     p.Leg = 0;
                 }
-                else want = to * (Math.Min(Top(p.Class) * t.Pace, distance * t.Approach) / distance);
+                else want = Toward(p, b, t.Pace);
             }
             b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
             if (following) KeepApart(ref b, sim.World.Bodies.Get(npc.Follow), npc.Keep * t.Gap);
+            Turn(ref p, b);
+        }
 
+        /// <summary>The wanted velocity toward the pilot's point at that share of its top speed, slower near it so it settles there.</summary>
+        Vec2 Toward(in Pilot p, in Body b, float pace)
+        {
+            var to = p.Target - b.Pos;
+            var distance = to.Length;
+            return distance < 1e-4f ? Vec2.Zero : to * (Math.Min(Top(p.Class) * pace, distance * t.Approach) / distance);
+        }
+
+        void Steer(ref Pilot p, ref Body b, Vec2 want)
+        {
+            b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
+            Turn(ref p, b);
+        }
+
+        /// <summary>The nose follows the velocity (it stays where it is when the ship hardly moves).</summary>
+        void Turn(ref Pilot p, in Body b)
+        {
             p.PrevHeading = p.Heading;
             if (b.Vel.Length > turnFrom)
             {

@@ -40,6 +40,8 @@ namespace GD.DevTools.Scenarios
         public int At { get; init; }
         public StepKind Kind { get; init; }
         public Command Command { get; init; }
+        /// <summary>A command's entity found by what it is, not by its number: a path to an entity of the state (<c>"entities[wreck=midt]"</c>), looked up when the step runs; null: <see cref="Command"/> names it.</summary>
+        public StatePath CommandEntity { get; init; }
         public Expectation Expect { get; init; }
         public string Snapshot { get; init; }
         /// <summary>A snapshot's earlier snapshot whose picture this one must differ from (the real build checks it: the View drew the change).</summary>
@@ -143,7 +145,12 @@ namespace GD.DevTools.Scenarios
                 if (s["camera"] != null) throw new ScenarioException($"{where}.camera: not yet: a snapshot is drawn by the default camera (a camera API for the View comes later)", i);
                 if (s["differs"] != null && s["snapshot"] == null) throw new ScenarioException($"{where}.differs: only a snapshot can differ from another", i);
                 if (s["snapshot"] == null && (s["screen"] != null || s["screenAt"] != null || s["screenTab"] != null)) throw new ScenarioException($"{where}: screen, screenAt and screenTab belong to a snapshot", i);
-                if (s["command"] != null) return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(s["command"]) };
+                if (s["command"] != null)
+                {
+                    var c = s["command"];
+                    var byPath = c["entity"] != null && c["entity"].Kind == JsonKind.String ? StatePath.Parse(c["entity"].AsString()) : null;
+                    return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(c), CommandEntity = byPath };
+                }
                 if (s["expect"] != null) return new Step { Index = i, At = at, Kind = StepKind.Expect, Expect = Expectations.Read(s["expect"]) };
                 var name = s["snapshot"].AsString();
                 if (!Names.Ok(name)) throw new ScenarioException($"{where}.snapshot: \"{name}\" must be 1 to 40 letters, digits, - or _ (it names files)", i);
@@ -160,13 +167,13 @@ namespace GD.DevTools.Scenarios
             catch (ScenarioException e) when (e.Step < 0) { throw new ScenarioException(e.Message, i); }
         }
 
-        /// <summary>The command JSON of the TestBridge: <c>{type, entity, point:[x, y]}</c>.</summary>
+        /// <summary>The command JSON of the TestBridge: <c>{type, entity, point:[x, y]}</c>; in a scenario the entity may be a path to it in the state (<see cref="Step.CommandEntity"/>).</summary>
         static Command ReadCommand(Json c)
         {
             Only(c, c.Path, "type", "entity", "point");
             var type = c.Need("type").AsString();
             if (type.Length == 0 || type.Length > 64) throw new ScenarioException($"{c.Path}.type: 1 to 64 characters");
-            return new Command(type, c["entity"] == null ? 0 : c["entity"].AsInt(), c["point"] == null ? Vec2.Zero : Point(c["point"]));
+            return new Command(type, c["entity"] == null || c["entity"].Kind == JsonKind.String ? 0 : c["entity"].AsInt(), c["point"] == null ? Vec2.Zero : Point(c["point"]));
         }
 
         internal static Vec2 Point(Json p)

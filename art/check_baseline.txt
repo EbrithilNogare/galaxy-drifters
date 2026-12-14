@@ -76,9 +76,6 @@ myriad_boss	clip	myriad_boss/myriad_glow ~ myriad_boss/myriad_3
 myriad_fighter	clip	myriad_fighter/myriad_glow ~ myriad_fighter/myriad_3
 myriad_miner	clip	myriad_miner/myriad_glow ~ myriad_miner/myriad_3
 myriad_transporter	clip	myriad_transporter/myriad_glow ~ myriad_transporter/myriad_3
-nano_floor_0	clip	machine:2.4:3.2:2.4:glow=mod_power_glow ~ nano_floor_0/furn_dark
-nano_floor_0	clip	unit:pipes:0 ~ nano_floor_0/furn_dark
-nano_floor_0	clip	unit:servers:0 ~ nano_floor_0/furn_dark
 ossa_boss	clip	ossa_boss/ossa_1 ~ ossa_boss/ossa_2
 ossa_boss	clip	ossa_boss/ossa_2 ~ ossa_boss/ossa_2
 ossa_boss	clip	ossa_boss/ossa_2 ~ ossa_boss/ossa_glow

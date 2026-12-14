@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Sol.Editor",
+    "rootNamespace": "GD.Features.Sol.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Sol.Sim", "GD.Features.Sol.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

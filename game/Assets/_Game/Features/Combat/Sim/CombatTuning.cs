@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
@@ -12,8 +13,11 @@ namespace GD.Features.Combat.Sim
         public const string Default = "default";
 
         public string Id { get; }
-        /// <summary>A laser hits a ship at most this far away.</summary>
+        /// <summary>A laser of level (mark) 1 hits a ship at most this far away.</summary>
         public float LaserRange { get; }
+        /// <summary>The reach of a laser by its level (decisions 2026-12-14): <see cref="LaserRange"/> times <see cref="RangeAtFirst"/> at level 1, rising in a straight line to times <see cref="RangeAtTop"/> at the top level of data/marks.json.</summary>
+        public float RangeAtFirst { get; }
+        public float RangeAtTop { get; }
         /// <summary>An angry enemy follows you until you are this far away.</summary>
         public float EnemyForgets { get; }
         /// <summary>Seconds the shield does not recharge after it reached zero.</summary>
@@ -36,6 +40,10 @@ namespace GD.Features.Combat.Sim
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            var scale = f.Floats("rangeScale");
+            if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
+            RangeAtFirst = scale[0]; RangeAtTop = scale[1];
+            if (EnemyForgets < LaserRange * RangeAtTop) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than the longest reach {LaserRange * RangeAtTop}: an enemy would forget you inside its own range");
             if (EnemyForgets < LaserRange) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than laserRange {LaserRange}: an enemy would forget you inside its own range");
         }
 
@@ -52,6 +60,13 @@ namespace GD.Features.Combat.Sim
         }
 
         public static Topic<CombatTuning> Topic() => new Topic<CombatTuning>("combat", f => new CombatTuning(f));
+
+        /// <summary>How far a laser of that level reaches, in pixels: <see cref="LaserRange"/> × the scale at that level (levels below 1 count as 1, above <paramref name="top"/> as the top).</summary>
+        public float Reach(float level, int top)
+        {
+            var share = top > 1 ? Math.Max(0f, Math.Min(1f, (level - 1f) / (top - 1f))) : 0f;
+            return LaserRange * (RangeAtFirst + (RangeAtTop - RangeAtFirst) * share);
+        }
 
         public static CombatTuning Of(DataSet data)
         {

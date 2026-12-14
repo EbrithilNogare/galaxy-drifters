@@ -12,7 +12,7 @@ namespace GD.Features.Hud.View
     /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen (a placeholder until the galaxy map is built); it never flies the ship.</summary>
     sealed class MapPanel
     {
-        static readonly Color32 Neutral = Palette.Hex("#aab4c4"), Angry = Palette.Hex("#ff9f3a"), Me = Palette.Holo, StationGrey = Palette.Hex("#5d6676");
+        static readonly Color32 Neutral = Palette.Hex("#aab4c4"), Angry = Palette.Hex("#ff9f3a"), Me = Palette.Holo, StationGrey = Palette.Hex("#5d6676");   // a friendly pilot (Core's Npc.Friendly) is Palette.Ally
 
         readonly List<MapMark> marks = new List<MapMark>();
         readonly List<Image> dots = new List<Image>();
@@ -109,7 +109,7 @@ namespace GD.Features.Hud.View
                 if (n == dots.Count) dots.Add(Disc(Neutral, 4));
                 var dot = dots[n++];
                 dot.enabled = true;
-                dot.color = slots.IsAngry(sim, id) ? Angry : Neutral;
+                dot.color = slots.IsAngry(sim, id) ? Angry : world.Npcs.Get(id).Friendly ? Palette.Ally : Neutral;
                 Place(dot, x, y, d > 100 ? 6 : 4);
             }
             for (var i = n; i < dots.Count; i++) dots[i].enabled = false;

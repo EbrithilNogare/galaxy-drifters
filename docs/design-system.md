@@ -29,6 +29,7 @@ Flat, dark glass with thin lines of cyan light, as if projected by the ship's ow
 | A star class's colour, red to blue | The rank (data/ranks.json): only inside the level's hexagon |
 | White / pale cyan | Text / icons |
 | Grey-blue | Less important text |
+| Ally green (`Palette.Ally`) | Friendly pilots: marker, name tag, map dots |
 | Yellow | Achievements, titles of a reward |
 | Purple-pink crystal | Lode (the currency) |
 | Cyan ring with a bright core | Antimatter (the premium currency) |

@@ -51,7 +51,7 @@ namespace GD.Features.Map.View
         {
             for (var i = root.childCount - 1; i >= 0; i--) { var go = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
             pulses.Clear();
-            disc = null; rocks = null;
+            disc = null; rocks = null; spin = null; shipCount = null;
             W = (int)root.sizeDelta.x; H = (int)root.sizeDelta.y;
             ts = big ? 1.6f : 1f;
             var stage = Kit.Card(root, 0, 0, W, H, 6, FrameStyle.Field);
@@ -124,7 +124,7 @@ namespace GD.Features.Map.View
         }
 
         /// <summary>Holds the screen at a moment (seconds into its clock; negative lets it run) and shows a level: "Universe", "Galaxy", "System", with a hyphen and a system or galaxy id for the card that is open
-        /// ("Galaxy-sol", "Universe-ember"). The pictures and scenarios use it.</summary>
+        /// ("Galaxy-sol", "Universe-ember"), or the System level turned by whole degrees ("System-spin90"). The pictures and scenarios use it.</summary>
         public void Pose(float seconds, string tab)
         {
             posed = seconds >= 0f;
@@ -134,7 +134,9 @@ namespace GD.Features.Map.View
                 var parts = tab.Split(new[] { (char)45, (char)58 });
                 var level = Array.IndexOf(LevelNames, parts[0]);
                 if (level >= 0) { st.Level = level; st.SystemPicked = -1; st.GalaxyPicked = -1; }
-                if (parts.Length > 1)
+                if (parts.Length > 1 && parts[1].StartsWith("spin") && int.TryParse(parts[1].Substring(4), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var degrees))
+                    st.Spin = degrees * Mathf.Deg2Rad;   // "System-spin90": the system turned a quarter round (pictures)
+                else if (parts.Length > 1)
                 {
                     var s = plan.SystemIndex(parts[1]); var g = plan.GalaxyIndex(parts[1]);
                     if (st.Level == MapState.Galaxy && s >= 0) { st.GalaxyShown = plan.GalaxyIndex(plan.Systems[s].Galaxy); st.SystemPicked = s; }

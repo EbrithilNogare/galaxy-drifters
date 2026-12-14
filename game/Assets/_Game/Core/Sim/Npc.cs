@@ -5,18 +5,29 @@ namespace GD.Core.Sim
     /// <summary>A ship that flies itself (an NPC pilot): the Core component that tells every feature "this is somebody else's ship, of this class",
     /// so Combat can fight it without knowing which feature made it (Sol's pilots set it). Not a <see cref="Ship"/>: Flight flies those by commands.
     /// <see cref="Follow"/> is a request any feature may make: "fly after that entity instead of your own rounds, and stop <see cref="Keep"/> cells away"
-    /// (Combat sets it when the ship is angry); the feature that flies the NPC does what it says, 0 = no request.</summary>
+    /// (Combat sets it when the ship is angry); the feature that flies the NPC does what it says, 0 = no request.
+    /// A <see cref="Friendly"/> pilot is a human of your own side (decisions 2026-12-14): it can never be fought (no feature may target or hit it), the GUI draws it green
+    /// with its <see cref="Name"/> and the rank of its <see cref="Level"/>, like another player of an online game.</summary>
     public struct Npc
     {
         public string Class;
         public int Follow;
         public float Keep;
+        /// <summary>The pilot's call sign (null: none, the GUI names the ship by its kind).</summary>
+        public string Name;
+        /// <summary>The pilot's level, read as a rank like the player's (0: none).</summary>
+        public int Level;
+        /// <summary>Never fought: no targeting, no beam hits it.</summary>
+        public bool Friendly;
 
-        internal static ulong Hash(ulong h, in Npc n) => SimHash.Mix(SimHash.Mix(SimHash.Text(h, n.Class), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep));
+        internal static ulong Hash(ulong h, in Npc n) =>
+            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, n.Class), n.Name), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep)), ((ulong)(uint)n.Level << 1) | (n.Friendly ? 1UL : 0UL));
 
         internal static void State(in Npc n, Json e)
         {
             if (n.Follow != 0) e.Add("follow", Json.Of(n.Follow));
+            if (n.Name != null) e.Add("name", Json.Of(n.Name)).Add("level", Json.Of(n.Level));
+            if (n.Friendly) e.Add("friendly", Json.Of(true));
         }
     }
 }

@@ -18,6 +18,12 @@ namespace GD.Features.Sol.View
         StarSystem system;
         HeightTuning heights;
         readonly List<BackdropView> backdrop = new List<BackdropView>();
+        System.Collections.Generic.Dictionary<string, Vec2> sky;
+        System.Collections.Generic.Dictionary<string, float> angles;
+        PilotTags tags;
+
+        /// <summary>The moment the planets are placed for (unix seconds): the clock when the world is first drawn after loading (decisions 2026-12-14), or a fixed one a picture sets first.</summary>
+        public static long? At { get; set; }
 
         public int Backdrops => backdrop.Count;
 
@@ -28,6 +34,13 @@ namespace GD.Features.Sol.View
             self.system = StarSystem.Find(view.Data, SolFeature.StartSystem);
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
+            if (self.system != null)
+            {
+                var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
+                self.sky = Sky.Place(self.system, days, GameCamera.Height);
+                self.angles = Sky.Angles(self.system, days);
+            }
+            self.tags = PilotTags.Create(view);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
             self.PutOnHud(view.Hud);
@@ -50,7 +63,9 @@ namespace GD.Features.Sol.View
                 var model = models.Find(b.Model);
                 if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
                 var layer = SpaceLayer.Find(view.Data, b.Layer);
-                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), layer.Parallax, view.Camera.transform.rotation));
+                var at = b.At;
+                if (b.Orbits && !sky.TryGetValue(b.Id, out at)) continue;   // no frame to place it in (the data check refuses that)
+                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), layer.Parallax, view.Camera.transform.rotation, at));
             }
         }
 
@@ -67,7 +82,7 @@ namespace GD.Features.Sol.View
                 for (var i = 0; i < bodies.Length; i++)
                 {
                     var b = system.Bodies[i];
-                    bodies[i] = new SketchBody(b.Name, b.Type, b.Au, !string.IsNullOrEmpty(b.Station));
+                    bodies[i] = new SketchBody(b.Name, b.Type, b.Au, !string.IsNullOrEmpty(b.Station), b.Type == "belt" || !angles.TryGetValue(b.Name, out var a) ? float.NaN : a);
                 }
                 hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Star = system.Star, Bodies = bodies });
             }
@@ -80,6 +95,9 @@ namespace GD.Features.Sol.View
         }
 
         void LateUpdate() => Draw();
+
+        /// <summary>The name tags over the friendly pilots (their canvas).</summary>
+        public PilotTags Tags => tags;
 
         /// <summary>One frame of drawing (the editmode tests call it: Unity runs no LateUpdate there).</summary>
         public void Draw()
@@ -94,7 +112,7 @@ namespace GD.Features.Sol.View
             for (int id = 1; id < sim.World.NextId; id++)
             {
                 if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false, stations.Get(id).Cells);
-                if (pilots == null || !pilots.Has(id)) continue;
+                if (pilots == null || !pilots.Has(id) || !sim.World.Bodies.Has(id)) continue;   // a ship docked at the station or gone from the system has no body
                 if (!view.Bodies.Of(id)) Show(id, models.Find(Crew.ModelOf(view.Data, pilots.Get(id).Class)), true);   // a human of another company flies its crew model (data/crews.json)
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
@@ -102,6 +120,7 @@ namespace GD.Features.Sol.View
                 model.rotation = SimSpace.Facing(p.PrevHeading + Wrap(p.Heading - p.PrevHeading) * view.Driver.Alpha);
                 if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Thrust(sim, id, p.Class), 3f * Time.deltaTime);
             }
+            tags.Draw(sim);
         }
 
         /// <summary>A copy of the model with its parts filled in, drawn at the body of the entity; a ship gets a thruster on each engine slot

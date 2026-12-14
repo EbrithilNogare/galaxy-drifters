@@ -2,23 +2,41 @@
   {
     "id": "sol", "name": "Sol", "star": "yellow", "zone": "frontier",
     "bodies": [
-      { "name": "Mercury",  "type": "rocky",  "au": 0.39 },
-      { "name": "Venus",    "type": "rocky",  "au": 0.72 },
-      { "name": "Earth",    "type": "terran", "au": 1.0, "station": "disc" },
-      { "name": "Mars",     "type": "rocky",  "au": 1.52 },
+      { "name": "Mercury",  "type": "rocky",  "au": 0.39,  "period": 87.9691, "l0": 252.2503, "e": 0.2056, "peri": 77.4578 },
+      { "name": "Venus",    "type": "rocky",  "au": 0.72,  "period": 224.701, "l0": 181.9791, "e": 0.0068, "peri": 131.6025 },
+      { "name": "Earth",    "type": "terran", "au": 1.0,   "period": 365.256, "l0": 100.4646, "e": 0.0167, "peri": 102.9377, "station": "disc" },
+      { "name": "Mars",     "type": "rocky",  "au": 1.52,  "period": 686.98, "l0": 355.4466, "e": 0.0934, "peri": 336.0564 },
       { "name": "The Belt", "type": "belt",   "au": 2.7 },
-      { "name": "Jupiter",  "type": "gas",    "au": 5.2 },
-      { "name": "Saturn",   "type": "gas",    "au": 9.5 }
+      { "name": "Jupiter",  "type": "gas",    "au": 5.2,   "period": 4332.82, "l0": 34.3964, "e": 0.0484, "peri": 14.7285 },
+      { "name": "Saturn",   "type": "gas",    "au": 9.5,   "period": 10755.88, "l0": 49.9542, "e": 0.0539, "peri": 92.5989 }
+    ],
+    "backdropBodies": [
+      { "name": "Moon",     "type": "moon",   "au": 0.00257, "period": 27.321661, "l0": 218.3164, "around": "Earth" },
+      { "name": "Uranus",   "type": "gas",    "au": 19.2,  "period": 30687.4, "l0": 313.2381, "e": 0.0473, "peri": 170.9543 },
+      { "name": "Neptune",  "type": "gas",    "au": 30.1,  "period": 60189.7, "l0": 304.88, "e": 0.0086, "peri": 44.9648 },
+      { "name": "Pluto",    "type": "rocky",  "au": 39.5,  "period": 90553, "l0": 238.929, "e": 0.2488, "peri": 224.0689 }
     ],
     "startX": 0, "startY": 0,
     "stations": [
       { "name": "Earth Station", "body": "Earth", "model": "station_disc", "x": 89, "y": 6, "cells": 105 }
     ],
+    "squeeze": 0.2, "skyReach": 22,
     "backdrop": [
-      { "id": "sun",   "sun": "white-hot", "layer": "planets", "x": -170, "y": 45, "depth": 160, "size": 16 },
-      { "id": "earth", "body": "Earth", "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5 }
+      { "id": "sun",     "sun": "white-hot", "layer": "planets", "x": -170, "y": 45, "depth": 160, "size": 16 },
+      { "id": "earth",   "body": "Earth",   "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5 },
+      { "id": "moon",    "body": "Moon",    "model": "planet_moon",   "layer": "planets", "reach": 15, "depth": 128, "size": 4,  "tint": "#c3c8cf", "mute": 0.6 },
+      { "id": "mercury", "body": "Mercury", "model": "planet_rocky",  "layer": "planets", "depth": 170, "size": 4,  "tint": "#8b8f95", "mute": 0.6 },
+      { "id": "venus",   "body": "Venus",   "model": "planet_rocky",  "layer": "planets", "depth": 150, "size": 8,  "tint": "#ffcf86", "mute": 0.5 },
+      { "id": "mars",    "body": "Mars",    "model": "planet_rocky",  "layer": "planets", "depth": 160, "size": 6,  "tint": "#b0602c", "mute": 0.3 },
+      { "id": "jupiter", "body": "Jupiter", "model": "planet_gas",    "layer": "planets", "depth": 260, "size": 24, "tint": "#ffcf86", "mute": 0.4 },
+      { "id": "saturn",  "body": "Saturn",  "model": "planet_gas",    "layer": "planets", "depth": 320, "size": 20, "tint": "#c8962c", "mute": 0.4 },
+      { "id": "uranus",  "body": "Uranus",  "model": "planet_gas",    "layer": "planets", "depth": 400, "size": 12, "tint": "#8be1c8", "mute": 0.5 },
+      { "id": "neptune", "body": "Neptune", "model": "planet_gas",    "layer": "planets", "depth": 460, "size": 12, "tint": "#a0c0ff", "mute": 0.4 },
+      { "id": "pluto",   "body": "Pluto",   "model": "planet_rocky",  "layer": "planets", "depth": 520, "size": 4,  "tint": "#c3c8cf", "mute": 0.5 }
     ],
     "pilots": ["midt", "midt", "micro", "mili", "maxf"],
-    "pilotX": 40, "pilotY": 5, "pilotArea": 55
+    "pilotX": 40, "pilotY": 5, "pilotArea": 55,
+    "traffic": ["micro", "mili", "micro", "maxf", "mili", "micro", "mili", "micro"],
+    "trafficFrom": 160
   }
 ]

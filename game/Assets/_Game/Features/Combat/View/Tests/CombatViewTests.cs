@@ -121,10 +121,10 @@ namespace GD.Features.Combat.View.Tests
             Assert.IsTrue(view.Claim(Vector2.zero, new Vec2(-30f, 20f), 1), "the click is the marker's, not a move");
             view.Draw();
             Assert.IsTrue(view.Hud.Shown, "the marker shows");
-            Assert.IsFalse(view.Hud.LabelShown, "Earth traffic cannot be fought: no bars");
+            Assert.IsFalse(view.Hud.LabelShown, "Earth traffic cannot be fought: no bars, and its rank and name are on its own tag (Sol), not twice");
             var fighters = sim.World.Find<Fighter>();
-            Assert.AreEqual(view.Mark(sim, 5, fighters), view.Mark(sim, 3, fighters), "Earth traffic and a calm crew are both neutral (grey)");
-            Assert.AreNotEqual(view.Mark(sim, 1, fighters), view.Mark(sim, 5, fighters), "your own ship is an ally (green)");
+            Assert.AreEqual(view.Mark(sim, 1, fighters), view.Mark(sim, 5, fighters), "Earth traffic is friendly: an ally (green) like your own ship");
+            Assert.AreNotEqual(view.Mark(sim, 5, fighters), view.Mark(sim, 3, fighters), "a calm crew is neutral (grey)");
             fighters.Get(3).Angry = true;
             var hostile = view.Mark(sim, 3, fighters);
             fighters.Get(3).Target = 1;

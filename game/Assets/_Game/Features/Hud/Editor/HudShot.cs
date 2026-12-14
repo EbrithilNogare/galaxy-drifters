@@ -90,6 +90,9 @@ namespace GD.Features.Hud.Editor
             var glass = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             ui.targetTexture = glass;
             hud.DrawThrough(ui, w, h, big);
+            foreach (var other in Object.FindObjectsByType<GD.UI.UiRoot>(FindObjectsSortMode.None))   // the features' marks on the world, under the HUD (the marker, the pilots' name tags, the rock marks), are in the picture as in the game; popups above it have their own pictures
+                if (other.Canvas.worldCamera != ui && other.Canvas.sortingOrder <= hud.Root.Canvas.sortingOrder) { other.DrawThrough(ui); other.Apply(w, h, big); }
+            Snapshot.DrawAll(root);   // their parts placed again at this size
             then?.Invoke(hud);
             hud.Draw();
             Canvas.ForceUpdateCanvases();

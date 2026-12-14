@@ -81,7 +81,10 @@ namespace GD.DevTools.Scenarios
                 switch (step.Kind)
                 {
                     case StepKind.Command:
-                        Sim.Send(step.Command);
+                        if (step.CommandEntity == null) { Sim.Send(step.Command); break; }
+                        if (step.CommandEntity.TryGet(StateJson.Of(Sim), out var target, out var why) && target["id"] != null)
+                            Sim.Send(new Command(step.Command.Type, target["id"].AsInt(), step.Command.Point));
+                        else failures.Add(new Failure { Step = step.Index, Tick = Sim.Tick, Message = $"command {step.Command.Type}: no entity at that path ({why ?? "it has no id"})" });
                         break;
                     case StepKind.Expect:
                         checkedCount++;

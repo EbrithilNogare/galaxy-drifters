@@ -66,7 +66,7 @@ namespace GD.Features.Combat.View
             self.effects = new Effects(self.transform, look);
             ColorUtility.TryParseHtmlString(look.Yours, out self.yours);
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
-            ColorUtility.TryParseHtmlString(look.MarkAlly, out self.ally); ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
+            self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
@@ -201,7 +201,7 @@ namespace GD.Features.Combat.View
         void Focus(Simulation sim, Store<Fighter> fighters, float now)
         {
             var other = picked != 0 && sim.World.Alive(picked) ? view.Bodies.Of(picked) : null;
-            if (other) { hud.Show(other.position, Size(picked, other) + .6f, Mark(sim, picked, fighters), view.Camera.Camera); return; }   // the last click marked a ship that cannot be fought
+            if (other) { hud.Show(other.position, Size(picked, other) + .6f, Mark(sim, picked, fighters), view.Camera.Camera); return; }   // the last click marked a ship that cannot be fought (a friendly pilot's name is on its own tag)
             picked = 0;
             if (!fighters.Has(view.Player)) { hud.Hide(); return; }
             ref var me = ref fighters.Get(view.Player);

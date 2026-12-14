@@ -25,5 +25,7 @@ namespace GD.Features.Map.View
         public int GalaxyShown = -1, SystemPicked = -1, GalaxyPicked = -1;
         /// <summary>Where the Universe canvas was dragged to and its zoom; NaN until the first look, which centres the player's galaxy.</summary>
         public float PanX = float.NaN, PanY, PanZoom = 1f;
+        /// <summary>How far the System level is turned round its star (radians, counter-clockwise); NaN until the first look, which takes data/maptuning.json spinStart.</summary>
+        public float Spin = float.NaN;
     }
 }

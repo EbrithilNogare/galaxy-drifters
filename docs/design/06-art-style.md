@@ -32,7 +32,7 @@ Every model takes its colours from **32 named colours**, `gdd-data.js` → `art.
 | `violet_light` #4a3a5c | `amber` #ffb04a | `warm` #ffcf86 | `red` #ff5a4a |
 | `green` #5fe08a | `cyan` #6fd4f4 | `pink` #e04fc0 | `lilac` #c49cf8 |
 
-**Windows** (user, 2026-12-13): a ship's windows are one material, `window_glass` (palette `ink`, metal 0.6, roughness 0.2): dark blue-grey glass that catches a glint of the key light, never lit, never blue. They sit where a crew looks out: the bridge or cockpit panes on the nose slopes (and as a skylight band on a raised cab's roof, the part the camera above and behind sees), portholes along the crew decks of the Mid classes and bigger; none on pods (machinery, no crew). Stations keep their warm lit windows.
+**Windows** (user, 2026-12-13): a ship's windows are one material, `window_glass` (palette `ink`, metal 0.6, roughness 0.2): dark blue-grey glass that catches a glint of the key light, never lit, never blue. They sit where a crew looks out: the bridge or cockpit panes on the nose slopes (and as a skylight band on a raised cab's roof, the part the camera above and behind sees), portholes along the crew decks of the Mid classes and bigger; a pod with cabins gets small portholes, a pod that holds only machinery none. Stations keep their warm lit windows.
 
 ## Ship model recipe
 Every ship class is built the same way. The code is `art/shipkit.py`; a class only adds its heights and shape (`art/fleet.py`).
@@ -60,7 +60,7 @@ Every ship class is built the same way. The code is `art/shipkit.py`; a class on
 9. **Detail layer: the player's ship only.** Industrial noise on everything seen from above (vents, hatches, pipe runs, tanks, radiators, equipment boxes, masts, 2–3 m each) is its own model, `<ship>_detail`, which the game draws only on the player's ship; other ships use the plain hull. Its budget is separate (`art.budget`). It stays under the gun barrels and off the mounts.
 10. **Inside: one model per floor.** The same plan cut at that floor (an upper floor follows the narrower upper hull). The player only sees it zoomed in on the fit screen, so it carries the detail (`art.budget`). The check render puts 1.8 m people in it; the game does not.
    - **Full height:** walls are the floor height (5 m, which is also the tallest a module may be) with a light cap.
-   - **Light only where people work:** ceiling lights are `light_<kind>` anchors 3.5 m above the deck (cool for work, warm, teal at the engines, red at airlocks, lab light, `art.lights`); the game draws them deferred. Only the lab, the middle of the body and the engines are lit; side parts such as pods are dark machinery with no people.
+   - **Light only where people work:** ceiling lights are `light_<kind>` anchors 3.5 m above the deck (cool for work, warm, teal at the engines, red at airlocks, lab light, `art.lights`); the game draws them deferred. Light where people live or work (the lab, the crew's rooms, the bridge, the engines); a pod is dark only when it holds machinery, a pod with cabins is lit like them.
    - **Joined by walkways:** grated walkways with yellow edges run beside the grid, across its front, through the struts and down every pod.
    - **Packed like the pixel art:** rooms are full of equipment with only walkways free: rows against the walls (lockers, sleeping capsules, screens, servers, charge racks, suits, tools) and pieces in the middle (tables, consoles, tanks, machines, drones).
    - **The furniture style** (the user's references): light grey chamfered bodies on dark frames, yellow corner accents and bands, thin cyan light strips at edges and feet, screens with cyan lines, crates in yellow, olive and grey, plants in white hexagonal pots. Fixed colours only (`art.materials.inside`), never the paint.
@@ -73,6 +73,9 @@ Every ship class is built the same way. The code is `art/shipkit.py`; a class on
    - `PAINT`: the channel shares;
    - `TRIS`: hull + every gun + every thruster, and the detail layer, against `art.budget`.
    Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters; and every floor lit by its light anchors, from above and close up, with people.
+
+## Plan it like a real place (user, 2026-12-14)
+Before a ship's or station's layout, write its story in the spec: size, crew, who flies and who maintains it, and the list of what that crew needs (one bed per person, galley, mess, lounge sized for the crew, small gym, bathroom, maintenance, server room, store with crates, bridge with one seat and console per pilot). Then place it around the grid (the grid never moves; the rooms fill the space between the grid and the hull). Rooms join through doors and corridors, decks through stairs or ladders. Small things are plain closed boxes (a bathroom, a toilet), never detail for its own sake, and never filler that stands for nothing. A small hull may cut to a captain's cabin and a crew cabin. Stations the same: where ships dock (pad or bay), cranes for cargo, sensors, quarters, power (solar sails), each block with a job; beauty that stays believable.
 
 ## Model spec: text first (user, 2026-12-11)
 Every model has three layers, and the text is the top one:
@@ -105,7 +108,7 @@ Blender builds every model from Python (the kit in `art/`); the AI models, rende
 | Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
 | The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
 
-**Background and fire** (user's picks, 2026-12-12): a star is one art pixel (2×2 real pixels on Full HD; about 330 on a screen, three brightnesses, 2% warm) and one in 24 more is a plus-shaped glint three pixels across; the near and far grit are one art pixel too. The debris is 5.6 and 3.5 art pixel low-poly rocks at the start zoom (jittered icosahedra, `#3c465a`, lit toward the upper left), 12 and 18 a Full HD screen, standing still (Core.View `Dust`, 2026-12-13): dark on purpose, so they never pull the eye from rocks and ships. The engine fire is the design document's (`design/ship-sprites.js`, `pixels()`): a tapering flame of three bands (light near the nozzle, cyan, the see-through tip), (nozzle × 0.9 + 2) × thrust art pixels long (at most 10), flickering by one pixel; none without a thruster.
+**Background and fire** (user's picks, 2026-12-12): a star is one art pixel (2×2 real pixels on Full HD; about 330 on a screen, three brightnesses, 2% warm) and one in 24 more is a plus-shaped glint three pixels across; the near and far grit are one art pixel too. The debris is 5.6 and 3.5 art pixel low-poly rocks at the start zoom (jittered icosahedra in the debris colour of `data/layers.json`, lit toward the upper left), 12 and 18 a Full HD screen, standing still (Core.View `Dust`, 2026-12-13): dark on purpose, so they never pull the eye from rocks and ships. The engine fire is the design document's (`design/ship-sprites.js`, `pixels()`): a tapering flame of three bands (light near the nozzle, cyan, the see-through tip), (nozzle × 0.9 + 2) × thrust art pixels long (at most 10), flickering by one pixel; none without a thruster.
 
 PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
 

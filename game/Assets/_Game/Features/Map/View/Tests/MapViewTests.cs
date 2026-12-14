@@ -56,6 +56,28 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
+        public void TheSystemLevelCountsTheShipsShowsOnlyTheOreThatIsThereAndTurnsWhenDragged()
+        {
+            var hud = Game();
+            var screen = Open(hud);
+            screen.Pose(1f, "System");
+            var sim = Object.FindAnyObjectByType<GameRoot>().Driver.Sim;
+            var ships = 0;
+            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Bodies.Has(id) && (sim.World.Npcs.Has(id) || sim.World.Ships.Has(id))) ships++;
+            Assert.AreEqual(ships, screen.ShipsHere, "every ship in the system's space, yours too");
+            Assert.Greater(screen.ShipsHere, 6, "the station's pilots and the traffic");
+            CollectionAssert.Contains(Words(screen), ships + " SHIPS IN THE SYSTEM");
+            CollectionAssert.Contains(Words(screen), "IRON", "the ore of the field round the station (Mining tells the map)");
+            CollectionAssert.DoesNotContain(Words(screen), "COBALT", "the chart's other ore cannot be mined anywhere here yet: not shown");
+            var icons = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Icon Ore").ToArray();
+            Assert.GreaterOrEqual(icons.Length, 2, "an ore icon in the list and one beside Earth's field");
+            var earth = screen.GetComponentsInChildren<GD.UI.UiText>(true).First(t => t.Text == "SATURN").transform.position;
+            screen.Pose(1f, "System-spin90");
+            var turned = screen.GetComponentsInChildren<GD.UI.UiText>(true).First(t => t.Text == "SATURN").transform.position;
+            Assert.Greater(Vector3.Distance(earth, turned), 5f, "a quarter turn moves Saturn along its orbit");
+        }
+
+        [Test]
         public void PoseShowsALevelAndTheCardOfASystemOrAGalaxy()
         {
             var screen = Open(Game());

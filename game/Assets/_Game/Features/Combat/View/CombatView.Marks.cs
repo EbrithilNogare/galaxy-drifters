@@ -8,11 +8,12 @@ namespace GD.Features.Combat.View
     /// The ring of dots round it is coloured by who it is.</summary>
     public sealed partial class CombatView
     {
-        /// <summary>The marker's colour says who the ship is (decisions 2026-12-13): green your own company (today: your own ship), red when you fire at it or it fights you,
-        /// orange when it is hostile (angry), grey when it is neutral (a calm Mining crew, Earth traffic).</summary>
+        /// <summary>The marker's colour says who the ship is (decisions 2026-12-13, 2026-12-14): green your own company and the friendly pilots (Core's <see cref="Npc.Friendly"/>: never fought), red when you fire at it or it fights you,
+        /// orange when it is hostile (angry), grey when it is neutral (a calm Mining crew).</summary>
         public Color Mark(Simulation sim, int id, Store<Fighter> fighters)
         {
             if (id == view.Player || sim.World.Ships.Has(id)) return ally;
+            if (sim.World.Npcs.Has(id) && sim.World.Npcs.Get(id).Friendly) return ally;
             if (fighters == null || !fighters.Has(id)) return neutral;
             ref var f = ref fighters.Get(id);
             var mine = fighters.Has(view.Player) ? fighters.Get(view.Player) : default;

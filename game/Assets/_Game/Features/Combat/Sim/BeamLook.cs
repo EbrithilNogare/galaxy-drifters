@@ -38,8 +38,7 @@ namespace GD.Features.Combat.Sim
         public float HullFlashSeconds { get; }
         public Burst HullSparks { get; }
         public string Debris { get; }
-        /// <summary>The colour of the marker round a clicked ship, by who it is (decisions 2026-12-13): your own company, neutral (passive), hostile, and fighting you (you fire at it or it at you).</summary>
-        public string MarkAlly { get; }
+        /// <summary>The colour of the marker round a clicked ship, by who it is (decisions 2026-12-13): neutral (passive), hostile, and fighting you (you fire at it or it at you). An ally's green is the GUI's (Palette.Ally).</summary>
         public string MarkNeutral { get; }
         public string MarkHostile { get; }
         public string MarkAttack { get; }
@@ -56,7 +55,7 @@ namespace GD.Features.Combat.Sim
         {
             Id = f.String("id");
             Yours = Colour(f, "yours"); Theirs = Colour(f, "theirs"); Core = Colour(f, "core"); Shield = Colour(f, "shield"); Hull = Colour(f, "hull"); HullFlash = Colour(f, "hullFlash"); Debris = Colour(f, "debris");
-            MarkAlly = Colour(f, "markAlly"); MarkNeutral = Colour(f, "markNeutral"); MarkHostile = Colour(f, "markHostile"); MarkAttack = Colour(f, "markAttack");
+            MarkNeutral = Colour(f, "markNeutral"); MarkHostile = Colour(f, "markHostile"); MarkAttack = Colour(f, "markAttack");
             CoreShare = Range(f, "coreShare", 0, 1); GlowWidth = Range(f, "glowWidth", 0.1f, 20); CoreWidth = Range(f, "coreWidth", 0.05f, 10);
             FlickerHz = Range(f, "flickerHz", 0, 120); FlickerDepth = Range(f, "flickerDepth", 0, 1); StartSeconds = Range(f, "startSeconds", 0, 2);
             ShieldRefreshSeconds = Range(f, "shieldRefreshSeconds", 0.05f, 5); ShieldFlare = Range(f, "shieldFlare", 0, 30);

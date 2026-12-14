@@ -356,72 +356,160 @@ def nano_detail(b, S):
     b.box(.5, 1.0, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.5, 1.0, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.3, -1.75, .95), (.3, -1.75, .95 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
+ROOM_H = 2.8           # metres: the rooms' walls inside a deck (above a door frame's 2.6 m)
+
+# The crew's own furniture (spec nano.md -> Crew and rooms), drawn straight into the floor mesh (no new library parts): metres, local,
+# a piece faces -y (its front, where you sit or stand), its back at +y, like the rows against a wall.
+def sofa(D, x, y, rot, L=2.6):
+    with D._at(x, y, rot):
+        D.box(0, .05, L - .06, .8, .22, D.DK)
+        D.box(0, -.02, L - .44, .72, .22, 'mod_cargo', z=.22, chamfer=.06)
+        D.box(0, .3, L - .44, .22, .55, 'mod_cargo', z=.44, chamfer=.06)
+        for e in (-1, 1): D.box(e * (L / 2 - .1), 0, .2, .8, .4, D.M, z=.22)
+        D.face(0, -.41, .06, L - .2, .03, D.GLOW)
+
+def bed(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .95, 2.05, .3, D.DK)
+        D.box(0, 0, .9, 2.0, .16, D.L, z=.3)
+        D.box(0, -.25, .88, 1.4, .1, D.Y, z=.46); D.box(0, .75, .6, .35, .1, D.L, z=.46)
+        D.box(0, 1.0, .95, .08, .9, D.M)
+
+def treadmill(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .8, 2.0, .18, D.DK); D.face(0, 0, .182, .55, 1.7, 'metal_black', (0, 0, 1))
+        for e in (-1, 1): D.box(e * .36, .85, .06, .06, 1.2, D.M)
+        D.box(0, .85, .8, .25, .08, D.M, z=1.2); D.face(0, .72, 1.3, .4, .14, 'screen')
+
+def weights(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .4, 1.2, .45, D.M, top=D.L)
+        for e in (-1, 1): D.box(e * .45, .55, .06, .06, 1.2, D.DK)
+        D.box(0, .55, 1.6, .05, .05, 'metal', z=1.1)
+        for e in (-1, 1): D.box(e * .62, .55, .06, .35, .35, D.DK, z=.93)
+
+def washroom(D, x, y, rot, w, d):
+    """The bathroom: a closed box (shower and toilet inside), its door on the front (-y)."""
+    with D._at(x, y, rot):
+        D.box(0, 0, w, d, 2.6, D.L, top=D.M)
+        D.face(-w / 4, -d / 2 - .01, 1.05, .9, 2.1, D.DK); D.face(-w / 4, -d / 2 - .025, 2.2, .7, .05, D.GLOW)
+        D.face(w / 4, 0, 2.602, w * .35, d * .3, D.DK, (0, 0, 1))
+
 def nano_floor(b, S, f):
-    """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab sits in front of
-    the grid (scaled to fit), two seats at its door; the side walls carry lockers, suits and screens, an airlock under the roof hatch;
-    the engine room is behind the grid; the two pods are dark machinery (power and fuel). Furniture and the lab are library parts."""
+    """The one deck, planned like a real place (spec nano.md -> Crew and rooms): crew of 5. Corridors run beside the grid; the rooms
+    fill the strips between the grid and the hull and the two pods, behind 2.6 m walls with doorways: bridge, server room, mess and
+    galley, gym, airlock lobby, workshop, life support; the right pod holds the cabins and the bathroom, the left pod the store and
+    the fuel. The lab sits in front of the grid (scaled to fit), the engine room behind it, the nose is a closed sensor bay.
+    The grid and the engine tile never move. Library parts only where one exists; the crew's own pieces are drawn into the floor."""
     K = deck_core(b, S, f)
     z, u, P, cut, low_wall, wall, hx, hy = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy
     L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
+    Dr = Props(b, S, z, direct=True)                                                      # pieces drawn into the floor
+    RW, CW = .72, .695                                                                    # the rooms' wall (x of its middle), the corridor's outer edge
+    PW, PC = 1.55, 1.525                                                                  # in a pod: the rooms' wall, the corridor's outer edge
+    FRONT, MID, REAR = (.87, 1.58), (-.76, .57), (-1.62, -1.06)                           # the strip's three stretches between the strut passages
     P.walk(-.93, L.walk[0], .93, L.walk[1])                                               # cross walkway in front of the grid
     P.walk(-.93, -hy - .31, .93, -hy - .1)                                                # and behind it
-
     struts = K.struts
-    def pod(poly):
-        xs = [x for x, _ in poly]; ys = [y for _, y in poly]
-        x0, x1 = min(xs) + S.wall, max(xs) - S.wall
-        ya, yb = min(ys) + .45, max(ys) - .45
-        xc = (x0 + x1) / 2
-        P.walk(xc - .08, ya - .25, xc + .08, yb + .25)
-        for sy in struts:
-            P.walk(x0, sy - .13, xc - .08, sy + .13)
-        gaps = sorted(struts)
-        P.bank(x1, ya, x1, yb, 1.0, 3.2, 'cells', side=-1)                                # power cells along the outer wall
-        for ya_, yb_ in ((ya, gaps[0] - .22), (gaps[0] + .22, gaps[1] - .22), (gaps[1] + .22, yb)):
-            P.bank(x0, ya_, x0, yb_, .8, 3.0, 'pipes', side=1)                            # pipe walls on the inner wall
-        P.bank(xc - .3, yb + .22, xc + .3, yb + .22, .6, 2.6, 'servers', side=-1)
-        P.bank(xc - .3, ya - .22, xc + .3, ya - .22, .6, 2.6, 'pipes', side=1)
 
-    def side():
-        P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                    # walkway beside the grid
-        for y in (1.3, .65, 0, -.65, -1.3, -2.0):                                          # wall ribs
-            b.box(wall(y) - u(.2), y, z, u(.4), u(.4), cut + .01, 'metal_dark')
+    def side(e):
+        """One side: e = +1 right, -1 left (mirror by hand, the two sides hold different rooms)."""
+        X = lambda x: e * x
+        W = lambda y: e * wall(y)
+        P.walk(X(hx + .13), -hy - .1, X(CW), hy + .12)                                    # the corridor beside the grid
+        for sy in struts:                                                                 # passages through the struts into the pod
+            P.walk(X(CW), sy - .13, W(sy), sy + .13)
+            P.walk(W(sy) + X(.14), sy - .13, X(1.4), sy + .13)
+            for d in (-1, 1):
+                low_wall(W(sy) + X(.14), sy + d * .2, X(1.4), sy + d * .2, .3)
+                P.wall_x(sy + d * .15, X(RW + u(.15)), W(sy), h=ROOM_H)                       # the passage's walls between the rooms
+            P.door(W(sy) - X(u(.3)), sy, 90, w=2.0)
+        # the rooms' wall beside the corridor, with a doorway into each room; and the cross walls at the strip's ends
+        doors = {1: [(FRONT, [1.0]), ((-.76, -.15), [-.45]), (REAR, [-1.47])], -1: [(FRONT, [1.0]), (MID, [.05]), (REAR, [-1.47])]}[e]
+        for (y0, y1), gs in doors:
+            P.wall_y(X(RW), y0, y1, h=ROOM_H, gaps=[(g, 2.0) for g in gs])
+            for g in gs: P.door(X(RW), g, 90, w=2.0)
+        P.wall_x(FRONT[1], X(RW - u(.15)), W(FRONT[1]), h=ROOM_H)
+        P.wall_x(REAR[0], X(RW - u(.15)), W(REAR[0]), h=ROOM_H)
+        # the pod: a corridor on its inner side, rooms behind a wall on its outer side
         for poly in S.pods:
-            pod(poly)
-        for sy in struts:                                                                  # corridors through the struts into the pods
-            P.walk(hx + .45, sy - .13, wall(sy), sy + .13)
-            P.walk(wall(sy) + .14, sy - .13, 1.4, sy + .13)
-            for e in (-1, 1):
-                low_wall(wall(sy) + .14, sy + e * .2, 1.4, sy + e * .2, .3)
-            P.door(wall(sy) - u(.3), sy, 90, w=2.0)
-        P.bank(wall(1.4), 1.4, wall(.95), .95, .7, 2.2, 'suits', side=-1)                  # along the side wall: suits, lockers, screens, cells
-        P.bank(wall(.55), .55, wall(-.3), -.3, .6, 2.0, 'lockers', side=-1)
-        P.bank(wall(-1.1), -1.1, wall(-1.45), -1.45, .6, 1.2, 'screens', side=-1)
-        P.bank(wall(-.45), -.45, wall(-.95), -.95, .6, 1.9, 'cells', side=-1)
-        # engine room: power machines and a coolant tank either side of the engine tile, conduits, screens on the stern wall
-        P.machine(.78, -2.25, 2.4, 3.2, 2.4, glow='mod_power_glow')
-        P.tank(.78, -2.75, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
-        P.bank(.12, S.end + .15, .62, S.end + .15, .6, 1.3, 'screens', side=1)
-    b.sym(side)
-    P.airlock(*NANO_AIRLOCK, 1.8, 2.2)                                                    # right under the roof hatch: ladder, red light
-    P.stool(-.74, .1)
-    P.plant(-.8, -.1)
-    P.lamps(-.9, -1.5, .9, 1.9, 'cool', 8)
+            ys = [y for _, y in poly]
+            P.walk(X(1.395), min(ys) + .2, X(PC), max(ys) - .2)
+            x0, x1 = 1.3875, 1.8625
+            if e > 0:                                                                     # right pod: captain, crew, bathroom
+                P.wall_y(X(PW), .9, 1.33, h=ROOM_H, gaps=[(1.12, 2.0)]); P.door(X(PW), 1.12, 90, w=2.0)
+                P.wall_y(X(PW), MID[0], MID[1], h=ROOM_H, gaps=[(-.1, 2.0)]); P.door(X(PW), -.1, 90, w=2.0)
+                for yy in (.9, MID[1], MID[0]): P.wall_x(yy, X(PW + u(.15)), X(x1), h=ROOM_H)
+                bed(Dr, X(1.79), 1.07, 0)                                               # the captain's cabin
+                Dr.desk(X(1.66), 1.27, 0, 1.0, .55, False)
+                P.stool(X(1.66), 1.2)
+                for yy in (.38, .07): Dr.bunk(X(1.79), yy, 0)                                 # the crew cabin: two double bunks, four beds
+                P.bank(X(x1), -.7, X(x1), -.15, .6, 2.0, 'lockers', side=-e)
+                washroom(Dr, X(1.715), -1.31, -90 * e, 3.4, 2.0)                             # the bathroom, its door to the pod corridor
+                P.lamps(X(1.4), .9, X(1.86), 1.33, 'warm', 4)
+                P.lamps(X(1.4), -.76, X(1.86), .57, 'warm', 5)
+                P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'warm', 5)
+            else:                                                                         # left pod: the store, fuel and power at the rear
+                P.crate(X(1.77), 1.12, 0, 'furn_yellow', 'mod_cargo'); P.crate(X(1.6), 1.12, 0, 'furn_light', None)
+                for k, yy in enumerate((.4, .23, .06, -.11, -.28, -.45, -.62)):
+                    c, top = (('furn_yellow', 'furn_mid'), ('mod_cargo', None), ('furn_light', 'mod_cargo'), ('furn_mid', None), ('mod_cargo', 'mod_cargo'), ('furn_yellow', None), ('furn_light', 'furn_mid'))[k]
+                    P.crate(X(1.77), yy, 0, c, top)
+                    if k % 2 == 0: P.crate(X(1.6), yy, 0, top or 'furn_mid', None)
+                P.wall_y(X(PW), REAR[0], -1.06, h=ROOM_H, gaps=[(-1.3, 2.0)]); P.door(X(PW), -1.3, 90, w=2.0)
+                P.wall_x(-1.06, X(PW + u(.15)), X(x1), h=ROOM_H)
+                for yy in (-1.2, -1.42): P.pump(X(1.78), yy, -90 * e)
+                P.bank(X(1.57), -1.72, X(1.78), -1.72, .6, 2.0, 'cells', side=1)
+                P.lamps(X(1.4), -.76, X(1.86), 1.33, 'cool', 6)
+                P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'cool', 5)
+        if e < 0:
+            # bridge: three seats facing the left wall under the cockpit glass, a console each; the captain's seat in the middle is yellow
+            for k, yy in enumerate((1.44, 1.22, 1.0)):
+                P.console(X(.9875 - u(.45)), yy, 90)
+                P.seat(X(.9875 - u(1.45)), yy, 90, m='furn_yellow' if k == 1 else None)
+            # mess and galley: a sofa for three and a table with a stool at each end (five seats), the galley counter on the wall
+            sofa(Dr, X(.9875 - u(.45)), .37, 90, 2.6)
+            with Dr._at(X(.81), .37, 0):
+                Dr.box(0, 0, .5, 1.1, .7, Dr.DK); Dr.box(0, 0, .7, 1.4, .06, Dr.L, z=.7, chamfer=.15)
+            for yy in (.37 + u(1.0), .37 - u(1.0)): P.stool(X(.81), yy)
+            P.bank(W(-.1), -.1, W(-.7), -.7, .7, 1.0, 'galley', side=-e)
+            # gym
+            treadmill(Dr, X(.92), -1.24, 0)
+            weights(Dr, X(.83), -1.5, 90)
+            P.lamps(X(.74), FRONT[0], X(.98), FRONT[1], 'cool', 4)
+            P.lamps(X(.74), MID[0], X(.98), MID[1], 'warm', 4)
+            P.lamps(X(.74), REAR[0], X(.98), REAR[1], 'cool', 5)
+        else:
+            # server room, then the airlock lobby with suits and lockers, the workshop, life support
+            P.bank(W(1.52), 1.52, W(.93), .93, .6, 2.0, 'servers', side=-1)
+            P.bank(W(.55), .55, W(.3), .3, .7, 2.2, 'suits', side=-1)
+            P.bank(W(.22), .22, W(-.08), -.08, .6, 2.0, 'lockers', side=-1)
+            P.airlock(*NANO_AIRLOCK, 1.8, 2.2)                                            # right under the roof hatch: ladder, red light
+            P.wall_x(-.15, X(RW - u(.15)), W(-.15), h=ROOM_H)
+            P.bank(W(-.2), -.2, W(-.72), -.72, .7, 1.8, 'tools', side=-1)
+            P.desk(X(.822), -.46, -90, 2.4, 1.0)
+            for yy in (-1.2, -1.43): P.pump(X(.89), yy, 90)
+            P.lamps(X(.74), FRONT[0], X(.98), FRONT[1], 'cool', 4)
+            P.lamps(X(.74), -.76, X(.98), -.15, 'cool', 4)
+            P.lamps(X(.74), REAR[0], X(.98), REAR[1], 'cool', 5)
+        # engine room: power machines and a coolant tank either side of the engine tile, screens on the stern wall
+        P.machine(X(.78), -2.25, 2.4, 3.2, 2.4, glow='mod_power_glow')
+        P.tank(X(.78), -2.75, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
+        P.bank(X(.12), S.end + .15, X(.62), S.end + .15, .6, 1.3, 'screens', side=1)
+    side(1); side(-1)
+    P.lamps(-.6, -1.55, .6, 1.55, 'cool', 9)                                              # the corridors and the grid
     P.lamps(-.9, -2.8, .9, -1.6, 'teal', 8)
     P.pipes(-.62, -1.95, -.62, -2.6, n=2, h0=2.2)
 
-    # the lab in front of the grid, scaled to fit (S.lab_place); a door in its back wall; two seats facing screens beside it
+    # the lab in front of the grid, scaled to fit (S.lab_place); the nose in front of it is the closed sensor and comms bay
     K.lab_walls()
-    wy = lab_y - D / 2 - t
-    for e in (-1, 1):
-        P.bank(e * .5, wy, e * .78, wy, .5, 1.1, 'screens', side=-1)
-        P.seat(e * .62, wy - .12, 0, m='furn_yellow' if e < 0 else None)
-    P.bank(-.4, 3.08, .4, 3.08, .6, 1.6, 'servers', side=-1)                               # in the nose, in front of the lab
+    b.box(0, 3.05, z, .9, .3, u(2.6), 'furn_light', top='furn_mid')
+    decal_rect(b, (0, 3.05, z + u(2.6) + .002), (u(1.6), u(1.6)), (0, 0, 1), 'hazard')
+    decal_rect(b, (0, 3.05, z + u(2.6) + .004), (u(1.2), u(1.2)), (0, 0, 1), 'metal_black')
 
 def nano_people(b, S, f):
-    """People for the check render: crew at work, at human size (1.8 m)."""
+    """People for the check render: the five crew at work and at rest, at human size (1.8 m)."""
     z = f * S.F
-    for x, y in ((-.62, 1.5), (.2, 1.78), (.76, -.6), (-.72, -2.3)):
+    for x, y in ((-.79, 1.22), (-.8, 1.0), (-.72, .5), (.8, -.3), (1.46, .2)):
         person(b, S, x, y, z)
 
 # ================================================================= MICRO

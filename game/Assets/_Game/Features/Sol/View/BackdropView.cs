@@ -18,19 +18,20 @@ namespace GD.Features.Sol.View
         public Transform Root => root;
         public float Parallax => parallax;
 
-        BackdropView(Transform root, Backdrop data, float parallax)
+        BackdropView(Transform root, Backdrop data, float parallax, Vec2 at)
         {
-            this.root = root; at = data.At; depth = data.Depth; this.parallax = parallax;
+            this.root = root; this.at = at; depth = data.Depth; this.parallax = parallax;
         }
 
-        public static BackdropView Create(Transform parent, Backdrop data, GameObject model, float parallax, Quaternion camera)
+        /// <summary>A planet's model at <paramref name="at"/> (the data's point, or where its orbit puts it today: <see cref="Sky"/>).</summary>
+        public static BackdropView Create(Transform parent, Backdrop data, GameObject model, float parallax, Quaternion camera, Vec2 at)
         {
             model.name = data.Id;
             model.transform.SetParent(parent, false);
             var extent = Mathf.Max(0.001f, MaxSide(model));
             model.transform.localScale = Vector3.one * (data.Size / extent);
             Dull(model, data.Tint, data.Mute);
-            var view = new BackdropView(model.transform, data, parallax);
+            var view = new BackdropView(model.transform, data, parallax, at);
             view.Place(Vector3.zero);
             return view;
         }
@@ -41,7 +42,7 @@ namespace GD.Features.Sol.View
             var root = new GameObject(data.Id).transform;
             root.SetParent(parent, false);
             SunDisc.Create(root, look, data.Size / 2f, camera);
-            var view = new BackdropView(root, data, parallax);
+            var view = new BackdropView(root, data, parallax, data.At);
             view.Place(Vector3.zero);
             return view;
         }

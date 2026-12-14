@@ -408,10 +408,76 @@ window.GDD_DATA = {
    "debrisLife": 0.8,
    "debrisSpeed": 3,
    "debrisSize": 0.35,
-   "markAlly": "#5fe08a",
    "markNeutral": "#8a95ab",
    "markHostile": "#ff8c1f",
    "markAttack": "#ff2924"
+  }
+ ],
+ "callsigns": [
+  {
+   "id": "default",
+   "first": [
+    "Mira",
+    "Tomas",
+    "Ilse",
+    "Juno",
+    "Kofi",
+    "Anouk",
+    "Ravi",
+    "Signe",
+    "Pavel",
+    "Noor",
+    "Ezra",
+    "Leni",
+    "Dario",
+    "Yuki",
+    "Oskar",
+    "Talia",
+    "Bram",
+    "Ines",
+    "Matteo",
+    "Saskia",
+    "Hamid",
+    "Liv",
+    "Aurel",
+    "Petra",
+    "Kenji",
+    "Wren",
+    "Bastian",
+    "Zora",
+    "Emeka",
+    "Halla"
+   ],
+   "handles": [
+    "Rustbucket",
+    "NovaKid",
+    "Driftwood",
+    "Cinder",
+    "Lowgrav",
+    "Ferrous",
+    "Halfmoon",
+    "Tinker",
+    "Quietbeam",
+    "Slagheap",
+    "Orbitrash",
+    "Bolt",
+    "Graveldust",
+    "Longhaul",
+    "Moonmoth",
+    "Static",
+    "Brakeburn",
+    "Saltline",
+    "Coldstart",
+    "Pebble",
+    "Ironsong",
+    "Redshift",
+    "Dockrat",
+    "Wanderlight"
+   ],
+   "handleShare": 0.5,
+   "numberShare": 0.35,
+   "levelMin": 2,
+   "levelMax": 24
   }
  ],
  "camera": [
@@ -467,6 +533,10 @@ window.GDD_DATA = {
   {
    "id": "default",
    "laserRange": 430,
+   "rangeScale": [
+    1,
+    2
+   ],
    "enemyForgets": 3000,
    "forgetSeconds": 10,
    "shieldPause": 5,
@@ -503,19 +573,23 @@ window.GDD_DATA = {
  "crews": [
   {
    "id": "midt",
-   "model": "crew_miner"
+   "model": "crew_miner",
+   "friendly": false
   },
   {
    "id": "micro",
-   "model": "crew_hauler"
+   "model": "crew_hauler",
+   "friendly": true
   },
   {
    "id": "mili",
-   "model": "crew_hauler"
+   "model": "crew_hauler",
+   "friendly": true
   },
   {
    "id": "maxf",
-   "model": "crew_patrol"
+   "model": "crew_patrol",
+   "friendly": true
   }
  ],
  "fit": [
@@ -957,7 +1031,7 @@ window.GDD_DATA = {
    "holds": "One-pixel specks, gives speed feel",
    "perScreen": 45,
    "size": 1,
-   "color": "#aab4c4",
+   "color": "#8b8f95",
    "light": 0.8
   },
   {
@@ -968,7 +1042,7 @@ window.GDD_DATA = {
    "kind": "debris",
    "perScreen": 12,
    "size": 5.6,
-   "color": "#3c465a",
+   "color": "#2b2e33",
    "light": 0.55
   },
   {
@@ -978,7 +1052,7 @@ window.GDD_DATA = {
    "holds": "Fainter one-pixel specks",
    "perScreen": 75,
    "size": 1,
-   "color": "#8fa3c2",
+   "color": "#6c7077",
    "light": 0.36
   },
   {
@@ -989,7 +1063,7 @@ window.GDD_DATA = {
    "kind": "debris",
    "perScreen": 18,
    "size": 3.5,
-   "color": "#3c465a",
+   "color": "#2b2e33",
    "light": 0.38
   },
   {
@@ -1136,6 +1210,8 @@ window.GDD_DATA = {
    "zoomSeconds": 0.5,
    "dust": 4200,
    "aroundCells": 300,
+   "spinStart": 0,
+   "spinGain": 1,
    "armStart": 1.1,
    "armStep": 1,
    "twist": 0.62,
@@ -1465,7 +1541,12 @@ window.GDD_DATA = {
    "arrive": 8,
    "waitMin": 2,
    "waitMax": 7,
-   "legMax": 60
+   "legMax": 60,
+   "tripPace": 1,
+   "dockMin": 10,
+   "dockMax": 25,
+   "awayMin": 5,
+   "awayMax": 25
   }
  ],
  "ranks": [
@@ -2637,23 +2718,39 @@ window.GDD_DATA = {
     {
      "name": "Mercury",
      "type": "rocky",
-     "au": 0.39
+     "au": 0.39,
+     "period": 87.9691,
+     "l0": 252.2503,
+     "e": 0.2056,
+     "peri": 77.4578
     },
     {
      "name": "Venus",
      "type": "rocky",
-     "au": 0.72
+     "au": 0.72,
+     "period": 224.701,
+     "l0": 181.9791,
+     "e": 0.0068,
+     "peri": 131.6025
     },
     {
      "name": "Earth",
      "type": "terran",
      "au": 1,
+     "period": 365.256,
+     "l0": 100.4646,
+     "e": 0.0167,
+     "peri": 102.9377,
      "station": "disc"
     },
     {
      "name": "Mars",
      "type": "rocky",
-     "au": 1.52
+     "au": 1.52,
+     "period": 686.98,
+     "l0": 355.4466,
+     "e": 0.0934,
+     "peri": 336.0564
     },
     {
      "name": "The Belt",
@@ -2663,12 +2760,57 @@ window.GDD_DATA = {
     {
      "name": "Jupiter",
      "type": "gas",
-     "au": 5.2
+     "au": 5.2,
+     "period": 4332.82,
+     "l0": 34.3964,
+     "e": 0.0484,
+     "peri": 14.7285
     },
     {
      "name": "Saturn",
      "type": "gas",
-     "au": 9.5
+     "au": 9.5,
+     "period": 10755.88,
+     "l0": 49.9542,
+     "e": 0.0539,
+     "peri": 92.5989
+    }
+   ],
+   "backdropBodies": [
+    {
+     "name": "Moon",
+     "type": "moon",
+     "au": 0.00257,
+     "period": 27.321661,
+     "l0": 218.3164,
+     "around": "Earth"
+    },
+    {
+     "name": "Uranus",
+     "type": "gas",
+     "au": 19.2,
+     "period": 30687.4,
+     "l0": 313.2381,
+     "e": 0.0473,
+     "peri": 170.9543
+    },
+    {
+     "name": "Neptune",
+     "type": "gas",
+     "au": 30.1,
+     "period": 60189.7,
+     "l0": 304.88,
+     "e": 0.0086,
+     "peri": 44.9648
+    },
+    {
+     "name": "Pluto",
+     "type": "rocky",
+     "au": 39.5,
+     "period": 90553,
+     "l0": 238.929,
+     "e": 0.2488,
+     "peri": 224.0689
     }
    ],
    "startX": 0,
@@ -2683,6 +2825,8 @@ window.GDD_DATA = {
      "cells": 105
     }
    ],
+   "squeeze": 0.2,
+   "skyReach": 22,
    "backdrop": [
     {
      "id": "sun",
@@ -2704,6 +2848,97 @@ window.GDD_DATA = {
      "size": 14,
      "tint": "#d4dbe6",
      "mute": 0.5
+    },
+    {
+     "id": "moon",
+     "body": "Moon",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 15,
+     "depth": 128,
+     "size": 4,
+     "tint": "#c3c8cf",
+     "mute": 0.6
+    },
+    {
+     "id": "mercury",
+     "body": "Mercury",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 170,
+     "size": 4,
+     "tint": "#8b8f95",
+     "mute": 0.6
+    },
+    {
+     "id": "venus",
+     "body": "Venus",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 150,
+     "size": 8,
+     "tint": "#ffcf86",
+     "mute": 0.5
+    },
+    {
+     "id": "mars",
+     "body": "Mars",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 160,
+     "size": 6,
+     "tint": "#b0602c",
+     "mute": 0.3
+    },
+    {
+     "id": "jupiter",
+     "body": "Jupiter",
+     "model": "planet_gas",
+     "layer": "planets",
+     "depth": 260,
+     "size": 24,
+     "tint": "#ffcf86",
+     "mute": 0.4
+    },
+    {
+     "id": "saturn",
+     "body": "Saturn",
+     "model": "planet_gas",
+     "layer": "planets",
+     "depth": 320,
+     "size": 20,
+     "tint": "#c8962c",
+     "mute": 0.4
+    },
+    {
+     "id": "uranus",
+     "body": "Uranus",
+     "model": "planet_gas",
+     "layer": "planets",
+     "depth": 400,
+     "size": 12,
+     "tint": "#8be1c8",
+     "mute": 0.5
+    },
+    {
+     "id": "neptune",
+     "body": "Neptune",
+     "model": "planet_gas",
+     "layer": "planets",
+     "depth": 460,
+     "size": 12,
+     "tint": "#a0c0ff",
+     "mute": 0.4
+    },
+    {
+     "id": "pluto",
+     "body": "Pluto",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 520,
+     "size": 4,
+     "tint": "#c3c8cf",
+     "mute": 0.5
     }
    ],
    "pilots": [
@@ -2715,7 +2950,18 @@ window.GDD_DATA = {
    ],
    "pilotX": 40,
    "pilotY": 5,
-   "pilotArea": 55
+   "pilotArea": 55,
+   "traffic": [
+    "micro",
+    "mili",
+    "micro",
+    "maxf",
+    "mili",
+    "micro",
+    "mili",
+    "micro"
+   ],
+   "trafficFrom": 160
   }
  ],
  "trade": [

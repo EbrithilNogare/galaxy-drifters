@@ -52,6 +52,7 @@ namespace GD.Features.Mining.View
             self.set = Resources.Load<ModelSet>(Models);
             if (!self.set) Debug.LogError($"Mining: Resources/{Models}.asset is missing: run ProjectSetup (Editor/MiningSetup)");
             view.Hud.Stat(HudSlots.Cargo, Cargo);
+            foreach (var field in view.Data.Get(OreField.Topic())) view.Hud.Field(new FieldSketch(field.System, null, field.Ores));   // the Map screen shows what can be mined here
             view.Driver.Ticked += self.Tick;
             self.Draw();
             return self;

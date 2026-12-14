@@ -106,22 +106,24 @@ namespace GD.Features.Sol.View.Tests
             root.Driver.Step(90);
             Object.FindAnyObjectByType<SolView>().Draw();
             var pilots = sim.World.Find<Pilot>();
-            var seen = 0;
+            int seen = 0, flying = 0;
             for (int id = 1; id < sim.World.NextId; id++)
             {
-                if (!pilots.Has(id)) continue;
+                if (!pilots.Has(id) || !sim.World.Bodies.Has(id)) continue;   // a traffic ship docked at the station has no body
+                flying++;
                 var model = root.Bodies.Of(id);
                 Assert.NotNull(model, $"pilot {id} is drawn");
                 Assert.AreEqual(Crew.ModelOf(GameData.Load(), pilots.Get(id).Class), model.name, $"pilot {id} flies its crew model (data/crews.json)");
                 StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family");
                 seen++;
             }
-            Assert.AreEqual(Sol().Pilots.Length, seen);
+            Assert.AreEqual(flying, seen);
+            Assert.GreaterOrEqual(seen, Sol().Pilots.Length, "the station's pilots and the traffic in space");
             root.Driver.Step(1);
             Object.FindAnyObjectByType<SolView>().Draw();
             for (int id = 1; id < sim.World.NextId; id++)
             {
-                if (!pilots.Has(id)) continue;
+                if (!pilots.Has(id) || !sim.World.Bodies.Has(id) || !root.Bodies.Of(id)) continue;
                 Assert.Less(Quaternion.Angle(SimSpace.Facing(pilots.Get(id).Heading), root.Bodies.Of(id).rotation), 1f, $"pilot {id}");
             }
         }

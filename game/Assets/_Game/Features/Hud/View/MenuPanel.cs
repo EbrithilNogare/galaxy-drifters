@@ -29,18 +29,18 @@ namespace GD.Features.Hud.View
     }
 
     /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
-    /// Trade and Garage in amber only while over the station. The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
+    /// Trade and Garage in amber only while over the station, on the left of the others: the row ends at the map, so keys that come and go are first and the others never move (decisions 2026-12-14). The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
     /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
     {
         public static readonly MenuEntry[] Entries =
         {
+            new MenuEntry("Trade", "Trade", "Sell and buy here", true),   // the keys of the station first: the row grows to the left
+            new MenuEntry("Garage", "Garage", "Your ships", true),
             new MenuEntry("Fit", "Fit", "Fit your ship"),
             new MenuEntry("Lab", "Lab", "Your ship's lab"),
             new MenuEntry("Missions", "Missions", "Missions and contracts"),
             new MenuEntry("Settings", "Settings", "Settings"),
-            new MenuEntry("Trade", "Trade", "Sell and buy here", true),
-            new MenuEntry("Garage", "Garage", "Your ships", true),
         };
 
         /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it), for the frame's title and icon.</summary>
@@ -111,6 +111,14 @@ namespace GD.Features.Hud.View
         }
 
         public bool DotShown(int i) => dots[i].activeSelf;
+
+        /// <summary>The left edge of the key of that screen, NaN when it is not shown.</summary>
+        public float X(string id)
+        {
+            for (var i = 0; i < Entries.Length; i++)
+                if (Entries[i].Id == id) return buttons[i].gameObject.activeSelf ? ((RectTransform)buttons[i].transform).anchoredPosition.x : float.NaN;
+            return float.NaN;
+        }
 
         /// <summary>Hides Trade and Garage unless over the station, and puts the keys shown in a row that ends at the map.</summary>
         public void Refresh(bool station)
