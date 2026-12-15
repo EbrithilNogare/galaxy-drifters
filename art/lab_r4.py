@@ -1,12 +1,15 @@
 # The lab, round 4 (board: proposals-r4): ten variants of a NEW lab room, built by code for the user to pick from. Pictures only:
 # never exported, never in a ship (the game's lab is art/lab.py + shipkit.lab_*, spec art/specs/lab.md). Contents and layout: design/renders/lab-r4/plan.md.
 # blender -b --factory-startup -P art/lab_r4.py -- <1..10 | all | levels-a | levels-b | n,n,...> [out dir, default design/renders/lab-r4]
+# blender -b --factory-startup -P art/lab_r4.py -- menu [out dir, default out/lab-r5]: variant 01 for the Lab menu proposals (round 5), a PNG and a JSON of every
+#   interactive thing's screen point and box, at 1920 x 1080 and at phone landscape 2436 x 1125 (room-<w>x<h>.png / .json; @2x.png the same frame twice as large).
 # One 3/4 picture per variant from the Lab screen's camera (from the south, 50 degrees from straight down, 40 degree field), Eevee,
 # soft lights without shadows, glowing see-through liquids. UNITS HERE ARE METRES (1 unit = 1 m), not cells: it is a proposal.
 # Three blocks, left to right: GAS (collectors on the wall catch gas from space and liquefy it into the tanks below; level 1..10:
 # the collector gets heavier, the tanks bigger and more), CRAFT (the crafter bench, the queue rack, the cell store), RESEARCH
 # (the research desk and its sample scanner, the specimen tube, a library, the server closet, a reading corner).
 import os, sys, math, json, random
+from contextlib import contextmanager
 import bpy
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +22,15 @@ GASES = json.load(open(os.path.join(ROOT, 'data', 'labgases.json')))
 GAS = [g['id'] for g in GASES]
 GASCOL = {g['id']: g['color'] for g in GASES}          # the gases' own colours (game data, the GUI's too)
 pi = math.pi
+MARKS = None   # picture mode 'menu' only: the points of every interactive thing, by id (see mark, menu_picture)
+
+@contextmanager
+def mark(b, key):
+    """Remembers the vertices drawn inside the block under `key` (the menu picture's screen boxes); does nothing in the other modes."""
+    a = len(b.v)
+    try: yield
+    finally:
+        if MARKS is not None: MARKS.setdefault(key, []).extend(b.v[a:])
 
 # ---------------------------------------------------------------- colours and materials (palette names; liquids in the gases' data colours)
 def colour(c):
@@ -142,6 +154,8 @@ def tank(b, lights, rnd, x, y, style, L, gas, fill):
         lathe_z(b, x, y, zb, prof, segs, 'glass', phase=pi / 6 if style == 'hex' else 0)
     zc = max(.06, min(.94, fill)) * (h * .7 if style == 'dewar' else h)
     lp = cut(prof, zc)
+    if MARKS is not None:   # the menu picture: the glass's front line, bottom / liquid surface / top
+        MARKS.setdefault('glass-' + gas, []).append([b.T @ Vector((x, y - r, zb + z)) for z in (0, zc, h)])
     lathe_z(b, x, y, zb + .01, lp, segs, 'liq_' + gas, cap1='top_' + gas, phase=pi / 6 if style == 'hex' else 0)
     bubbles(b, rnd, x, y, zb + .08, zb + zc - .04, lp[-1][1] * .7 if style != 'sphere' else r * .5, int(5 + 10 * fill))
     if style in ('cyl', 'hex', 'pill'):
@@ -263,9 +277,9 @@ def gas_stack(b, lights, rnd, gas, L, fill, style, housing, w, H):
     depth = -min(y for _, y in slots) + r + .25
     b.box(0, -depth / 2, 0, w - .1, depth, .1, 'machine_dk', top='machine')
     plate_decal(b, 0, -depth - .004, .05, w - .2, .04, 'hazard')
-    tops = [tank(b, lights, rnd, x, y, style, L, gas, fill) for x, y in slots]
+    with mark(b, 'tanks-' + gas): tops = [tank(b, lights, rnd, x, y, style, L, gas, fill) for x, y in slots]
     tz = max(tops)
-    yc, zd = collector(b, rnd, L, gas, housing, w, tz, H)
+    with mark(b, 'collector-' + gas): yc, zd = collector(b, rnd, L, gas, housing, w, tz, H)
     hz = tz + .22                                                  # the header from the coil to every tank top
     b.pipe([(0, yc, zd + .1), (0, yc, hz)], .035, 'pipe', 8)
     for x, y in slots:
@@ -681,11 +695,13 @@ def build_variant(v):
         b.cyl((cx - .6, cy + .2, 3.35), (cx - .6, cy + .2, 2.4), .012, .012, 4, 'black')
         b.box(cx - .6, cy + .2, 2.25, .16, .1, .15, 'machine_hi')
     zc = .18 if v.craft_feat == 'dais' else 0
-    with b.at((cx, cy, zc), rz=crz): crafter(b, lights, rnd)
+    with b.at((cx, cy, zc), rz=crz), mark(b, 'crafter'): crafter(b, lights, rnd)
     for (x, y, rz, what) in v.craft_parts:
         with b.at((x, y, 0), rz=rz):
-            if what == 'rack': queue_rack(b)
-            elif what == 'store': cell_store(b, lights)
+            if what == 'rack':
+                with mark(b, 'rack'): queue_rack(b)
+            elif what == 'store':
+                with mark(b, 'store'): cell_store(b, lights)
             elif what == 'tools': tool_wall(b, rnd, 2.4)
             elif what == 'stool':
                 b.cyl((0, 0, 0), (0, 0, .62), .04, .04, 6, 'machine_dk'); b.cyl((0, 0, .62), (0, 0, .68), .2, .2, 10, 'fabric')
@@ -698,9 +714,8 @@ def build_variant(v):
     rz0 = v.raise_.get('res', 0)
     for (x, y, rz, what) in v.res_parts:
         with b.at((x, y, rz0), rz=rz):
-            if what == 'desk': desk(b, lights, rnd)
-            elif what == 'scanner': scanner(b, lights, rnd)
-            elif what == 'specimen': specimen(b, lights, rnd)
+            if what in ('desk', 'scanner', 'specimen'):
+                with mark(b, what): {'desk': desk, 'scanner': scanner, 'specimen': specimen}[what](b, lights, rnd)
             elif what.startswith('books'): bookcase(b, rnd, float(what.split(':')[1]) if ':' in what else 2.0, 2.8)
             elif what == 'ladder': ladder(b, 2.7)
             elif what == 'servers': servers(b, lights, rnd)
@@ -928,12 +943,58 @@ def levels_picture(v, path, res=(1400, 700)):
     bpy.ops.render.render(write_still=True)
     print('LEVELS', path)
 
+MENU_IDS = ['collector-' + g for g in GAS] + ['tanks-' + g for g in GAS] + ['crafter', 'rack', 'store', 'desk', 'scanner', 'specimen']
+
+def menu_picture(v, out, res):
+    """The room for the Lab menu proposals: the variant from the Lab screen's camera at res, and beside it a JSON of every interactive thing on the screen,
+    in pixels from the top left: point (its 3D box's middle), top (the middle of its top: where a plate's pin goes), box (round all its vertices)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    setup_render(v, res)
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGB'
+    cam = camera(v, 50)
+    bpy.context.view_layer.update()
+    w, h = res
+    def px(p):
+        c = world_to_camera_view(sc, cam, Vector(p))
+        return [round(c.x * w, 1), round((1 - c.y) * h, 1)]
+    items = []
+    for key in MENU_IDS:
+        pts = MARKS.get(key, [])
+        if not pts: raise SystemExit('menu: nothing drawn for ' + key)
+        lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
+        mid = [(lo[i] + hi[i]) / 2 for i in range(3)]
+        sp = [px(p) for p in pts]
+        kind, _, gas = key.partition('-')
+        it = {'id': key, 'kind': kind, 'point': px(mid), 'top': px((mid[0], mid[1], hi[2])),
+              'box': [round(min(p[0] for p in sp), 1), round(min(p[1] for p in sp), 1), round(max(p[0] for p in sp), 1), round(max(p[1] for p in sp), 1)]}
+        if gas: it.update(gas=gas, level=v.levels[GAS.index(gas)], fill=v.fills[GAS.index(gas)])
+        if kind == 'tanks': it['glass'] = [c for g in MARKS['glass-' + gas] for q in g for c in px(q)]   # 6 numbers per tank: x, y of its glass's front at the bottom, the liquid's surface, the top
+        items.append(it)
+    name = os.path.join(out, 'room-%dx%d' % res)
+    sc.render.filepath = name + '.png'
+    bpy.ops.render.render(write_still=True)
+    sc.render.resolution_x, sc.render.resolution_y = w * 2, h * 2   # the same frame at twice the size, for a close-up crop
+    sc.render.filepath = name + '@2x.png'
+    bpy.ops.render.render(write_still=True)
+    json.dump({'variant': v.n, 'name': v.name, 'size': [w, h], 'tilt': 50, 'fov': 40, 'items': items}, open(name + '.json', 'w'), indent=1)
+    print('MENU', name, len(items), 'items', flush=True)
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['1']
     which = args[0]
     out = args[1] if len(args) > 1 else os.path.join(ROOT, 'design', 'renders', 'lab-r4')
     os.makedirs(out, exist_ok=True)
     vs = {v.n: v for v in VARIANTS()}
+    if which == 'menu':
+        global MARKS
+        out = args[1] if len(args) > 1 else os.path.join(ROOT, 'out', 'lab-r5')
+        os.makedirs(out, exist_ok=True)
+        MARKS = {}
+        build_variant(vs[1])
+        for res in ((1920, 1080), (2436, 1125)): menu_picture(vs[1], out, res)
+        return
     if which.startswith('levels-'):
         k = {'a': int(os.environ.get('LEVELS_A', '1')), 'b': int(os.environ.get('LEVELS_B', '2'))}[which[-1]]
         levels_picture(vs[k], os.path.join(out, which + '.webp'))
