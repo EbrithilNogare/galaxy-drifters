@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace GD.Core.View
 {
-    /// <summary>The fire behind a ship's thrusters, the one of the design document's ship pictures (design/ship-sprites.js, <c>pixels()</c>), not a
+    /// <summary>The fire behind a ship's thrusters, the one of the design document's ship pictures (the old pixel ship art, now deleted), not a
     /// trail: short, tapering to a point, in three bands (light near the nozzle, cyan at the tip, the tip see-through), and it grows with
     /// <see cref="Thrust"/> (0 to 1). A nozzle is 8 art pixels wide; the fire is (nozzle × 0.9 + 2) × thrust pixels long, at most 10, and
     /// flickers by one pixel. Only on engine anchors that have a thruster drawn: with no thruster there is no nozzle and no fire

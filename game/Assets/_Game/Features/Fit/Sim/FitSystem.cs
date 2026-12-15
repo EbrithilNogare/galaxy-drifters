@@ -7,7 +7,7 @@ namespace GD.Features.Fit.Sim
 {
     /// <summary>Runs before Combat, Flight and Mining (so they read this tick's <see cref="ShipStats"/>). On the first tick a ship exists it gets its <see cref="Fitted"/> and, for the class a new game
     /// flies, the start kit (data/start.json: the module copies owned and where they sit). Then it carries out the fitting commands and writes the ship's stats.
-    /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (design/ship-rules.js canFit, overloaded).</summary>
+    /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (tools/ship-rules.js canFit, overloaded).</summary>
     public sealed class FitSystem : ISystem, IHasStores, ISaves
     {
         readonly FitRules rules;

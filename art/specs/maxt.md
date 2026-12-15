@@ -3,7 +3,7 @@ id: maxt
 name: Max Transporter
 family: ships
 code: art/fleet2.py
-source: design/ship-sprites.js (the plan, via art/plan.js)
+source: art/plans.json (the plan, via art/plan.js)
 ---
 ## Job
 The liner of the freight lanes: the biggest hold in the game, three decks of it.

@@ -17,7 +17,7 @@ namespace GD.Features.Hud.View
         public MenuEntry(string id, string title, string hint, bool atStation = false) { Id = id; Title = title; Hint = hint; AtStation = atStation; }
     }
 
-    /// <summary>Shows the name of a button while the pointer is on it (design/hud.js: a plate under the row).</summary>
+    /// <summary>Shows the name of a button while the pointer is on it (a plate under the row).</summary>
     sealed class PointedAt : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         public Action<int> Enter;

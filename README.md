@@ -44,7 +44,7 @@ The game is built galaxy by galaxy, with no deadline: flight → collecting → 
 
 - [Roadmap](design/gdd-data.js) (`roadmap`)
 - [How each mechanic works](docs/design/)
-- Visual design document (`design/gdd.html`) and garage mock-up (`design/garage.html`): clone the repository and open them in a browser
+- Visual design document (`design/gdd.html`): clone the repository and open it in a browser
 
 ## How it is made
 

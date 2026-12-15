@@ -20,7 +20,7 @@ namespace GD.Features.Levels.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new LevelsSystem(data) };
 
-        /// <summary>Level from all the XP ever earned; <paramref name="have"/> of <paramref name="need"/> is the progress to the next level (design/ship-rules.js levelOf).</summary>
+        /// <summary>Level from all the XP ever earned; <paramref name="have"/> of <paramref name="need"/> is the progress to the next level (tools/ship-rules.js levelOf).</summary>
         public static int LevelOf(int xp, int perLevel, out int have, out int need)
         {
             var level = 1;

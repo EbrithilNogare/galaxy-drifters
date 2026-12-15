@@ -3,7 +3,7 @@ id: micro
 name: Micro
 family: ships
 code: art/fleet.py
-source: design/ship-sprites.js
+source: art/plans.json
 ---
 ## Job
 The Small Starter you fly: Micro class.

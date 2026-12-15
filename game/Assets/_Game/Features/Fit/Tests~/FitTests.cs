@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Fit.Tests
 {
-    /// <summary>Fitting: the rules ported from design/ship-rules.js and its test (what is legal, what the stats become), then the same through commands on the real game.
+    /// <summary>Fitting: the rules ported from tools/ship-rules.js and its test (what is legal, what the stats become), then the same through commands on the real game.
     /// The Nano's start fitting (data/start.json): Shield, Generator, Cargo in its three inner cells (0 to 2), a Thruster in engine slot 3, a Pulse laser in laser slot 4.</summary>
     public class FitTests
     {

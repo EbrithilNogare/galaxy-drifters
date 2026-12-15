@@ -3,7 +3,7 @@ id: midt
 name: Mid Transporter
 family: ships
 code: art/fleet2.py
-source: design/ship-sprites.js (the plan, via art/plan.js)
+source: art/plans.json (the plan, via art/plan.js)
 ---
 ## Job
 The hauler you fly: a hold with an engine, and just enough guns to argue.

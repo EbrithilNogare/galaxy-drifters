@@ -214,12 +214,12 @@ def main():
             obs = fleet.build(mid) if mid in fleet.DESIGNS else [ships.build('ship_' + mid)]
             S = next(s for s in shipkit.gdd('ships') if s['id'] == mid)
             f = facts(obs[:1] + obs[2:] if len(obs) > 2 else obs, mid)
-            write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'design/ship-sprites.js', ship_seed(mid), f)
+            write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'art/plans.json', ship_seed(mid), f)
         else:
             ob = catalog.build(mid)
             group, fam, _, _ = catalog.MODELS[mid]
             f = facts([ob], mid)
-            write(mid, human(mid), fam, 'art/%s.py' % fam, 'design/station-sprites.js' if group in ('station',) else '', seed(mid, group, fam) if not os.path.exists(os.path.join(SPECS, mid + '.md')) else None, f)
+            write(mid, human(mid), fam, 'art/%s.py' % fam, '', seed(mid, group, fam) if not os.path.exists(os.path.join(SPECS, mid + '.md')) else None, f)
         for o in list(bpy.data.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         print('SPEC', mid)

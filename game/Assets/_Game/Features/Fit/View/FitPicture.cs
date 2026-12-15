@@ -13,7 +13,7 @@ namespace GD.Features.Fit.View
     {
         /// <summary>The camera's field of view and how much of the picture the whole ship fills.</summary>
         const float Fov = 26f, Fill = .9f;
-        /// <summary>The kit's engine row: its middle lies this far behind the grid's back edge (design/ship-interiors.js: 5 px of a 16 px cell, then one cell).</summary>
+        /// <summary>The kit's engine row: its middle lies this far behind the grid's back edge (the old pixel plans, now art/plans.json: 5 px of a 16 px cell, then one cell).</summary>
         internal const float EngineRow = 5f / 16f + .5f;
         /// <summary>The deck's floor plate is this much under the floor (art/shipkit.py deck_core).</summary>
         const float Plate = .04f;

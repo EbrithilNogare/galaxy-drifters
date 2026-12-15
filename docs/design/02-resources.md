@@ -1,47 +1,52 @@
 # §resources / §craft — Resources & module costs
 
-Lists: `design/gdd-data.js` → `resources`, `shipRules.resourceValue`, `modules[].needs`, `marks[].parts`.
+Ores, salvage, drops, picking things up, selling, and what resources pay for. Numbers: `data/resources.json`, `mining.json`, `orefield.json`, `rocks.json`, `pickup.json`, `trade.json`. Code: `Features/Mining`, Core `Pickups`.
 
-## How to collect
-Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is too far away, the ship flies there first.
-Several clicks make a queue. Any ship can do it, no module needed (a Pickup Booster makes it faster).
+![Iron ore rocks](../../design/renders/spec/ore_cubic_3_q.webp)
+![Trade screen](../../design/renders/gdd/trade.webp)
 
-| Source | How |
-|---|---|
-| Minerals (`asteroid`) | Rocks scattered over the whole system (the ore field, below). About 4 on a Full HD screen (about 130 × 75 cells). Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
-| Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
-| Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
+## Built
+### How to collect
+- Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is far, the ship flies there first.
+- Several clicks make a queue (`pickup.json` `queue`). Any ship can do it; no module needed.
+- The tapped rock gets four orange L-shaped corners; a queued one dimmer corners (`mining.json`). Nothing else marks the course.
+- **Full hold:** the cargo row turns amber with stripes, "HOLD FULL" shows under the ship, a rock reached anyway is refused (its corners blink red). What does not fit stays in the rock.
+- **Pickup animation:** ore pieces leave the glowing veins one after another and arc to the ship while the veins go dark; then the empty rock turns into a few plain stones that fly apart and shrink away.
 
-## Minerals
-Ten minerals. Each has one of five rock looks (`11-models.md` → Rocks and ore), in 3 sizes (2, 3, 4 cells): low poly dark stone with glowing ore. Looks are shared, so the colour of the glow tells which mineral it is, so no two
-colours may look alike. Same model in space and in the cargo. Some minerals are only for selling, on purpose.
+### Minerals
+- 10 minerals in `data/resources.json` (tier 1–5, each with its glow colour). Tiers 1–2 have real names, 3–5 invented.
+- **Iron** is the only one with a rock model: look **Cubic** (intergrown blocks, every third one glowing ore; `ore_cubic_2/3/4`). Seeded, low poly, `vein` materials take the mineral's colour.
+- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 70 pieces × richness (`mining.json`).
+- Same model in space and in the cargo.
 
-**Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
+### The ore field
+- Sol holds Iron only today. 8 fixed rocks (`data/rocks.json`) plus the field (`data/orefield.json`).
+- The system's circle, less `rimGap` from the rim, is cut into sectors round the star. A new game puts 1 rock at a random spot of each sector (max 2); in Sol about 50 rocks.
+- A rock taken is replaced 20 s later at a random free sector, so the count is steady. Nothing appears in the station, near a ship or near another rock. Seeded: same seed, same field.
+- The View draws only rocks within 150 cells of the ship or in its queue.
 
-**The ore field** (`data/orefield.json`): rocks lie over the whole system at a steady density, not only round the base: the system's circle (`03-universe-zones.md` → System size; Core's `Place`), less `rimGap` (10 cells) from its rim, is cut into sectors 47 cells wide round the star (those whose middle is inside), a new game puts 1 rock at a random spot of every sector (the fixed rocks of `data/rocks.json` count), a sector never holds more than 2. In Sol that is 52 sectors, about 50 rocks (2.1 times the density before the system had a rim, decisions 2026-12-15). A system without a circle has only its fixed rocks.
-When a rock is taken, a new one appears 20 s later at a random spot of a random sector that has room, so the number of rocks in the system is the same in a fresh game and after two hours of taking every rock or none. Nothing appears in the station, within 14 cells of a ship or within 9 cells of another rock. Seeded: the same seed gives the same field. The View only draws rocks within 150 cells of the ship or in its queue.
+### Salvage
+- A destroyed ship leaves a wreck; click it to loot. Today only the Mining crew's wrecks exist, and they give Scrap.
+- Salvage is kept apart from the cargo: takes no space, never lost with the ship, never sold. Nothing spends it yet.
 
-**Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out
-(`SPRITES.breakUp`, shown in `gdd.html` → `breakRock`).
+### Selling and money
+- Stations buy minerals for **Lode** by tier (`data/trade.json` `resourceValue`). Selling pays XP (`data/xp.json`).
+- **Antimatter** is a premium counter in the save and the HUD. Nothing spends it; only the Debug menu grants it.
+- The lab crafts fuel cells and module parts from gas (`10-lab.md`). Module parts are spent on M3 and M4 modules.
+- There is no refining.
 
-## Salvage
-Salvage is kept apart from the cargo: it takes no space, is never lost when the ship is, and is never sold. It only pays for modules, a few pieces each (for example an M3 Repair Bot: 30 000 Lode and 10 Circuit Boards).
-**Alien drops** work the same way and pay for alien modules (`09-world.md`). What a drop is for is learnt by research in the lab.
-
-## Loot tables
-Every enemy ship has its own table (`factions[].ships[].loot`). It always gives everything on it, no luck: small and mid ships 1–3 pieces, big ships and bosses 10–15.
-**Tier 5 comes only from bosses.** Looting a wreck looks like picking up an ore: the items fly to the ship, then the wreck breaks apart and fades (`breakShip`).
-
-## What they are for
-1. Sell ore at stations for Lode.
-2. Pay for M3 and M4 modules, together with Lode and module parts from the lab: ore from the cargo on board, salvage from what you keep.
-3. Alien drops pay for alien modules.
-
-No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
-
-## Tiers & naming
-- Tier 1–2: real names. Tier 3–5: invented.
-- Higher tiers lie nearer each galaxy's black hole and in later galaxies (`03-universe-zones.md` → Ores).
-
-## Economy
-Currencies: **Lode** (LD, a purple crystal) is the money: stations buy raw resources for it and sell modules and ships. **Antimatter** is a premium currency: a counter in the save and the HUD, spent on nothing yet; the Debug menu has an Antimatter + button. How prices are set: `docs/design/08-progress.md`.
+## Planned
+- **Exactly 2 minerals per star system** (`data/starmap.json` `ores`, `rich`), nothing else, so other ores mean travelling. Richness follows the galaxy's shape, never the zone:
+  - Spiral and barred galaxies: lower tier at the arm ends, higher tier near the black hole; x1 at an arm end, x1.5 in the middle, x2 by the hole. Sol's end has only tier 1.
+  - Ember: the Krett arm is hot (Aurelite), the Wenna arm icy (Cryonite); the Kilns hold both.
+  - Shroud (packed): higher tier in the middle. The Halo (ring): higher tier and x2 opposite the hole; only here Nexium.
+  - A black-hole system holds the galaxy's best two ores but few rocks.
+- **Rock looks for the other nine ores.** Five looks were ranked by the user: Crack nodes, Cubic, Crackle crust, Basalt columns, Glowing cracks (`art/ore_options.py`, picture `design/renders/variants/ore-best-colors.webp`). Each ore gets one; the glow colour tells which mineral it is, so no two colours may look alike. Open: rock size by galaxy and tier.
+- **Plain rocks** (the `rock_*` and `stone_*` models, 1–6 cells, no ore): fill the field round ore rocks and the Belt.
+- **Salvage tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5), from Wakeful and Hush ships; tier 5 only from bosses. Every enemy ship has its own loot table; it always pays everything on it (small and mid 1–3 pieces, big ships and bosses 10–15).
+- **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They pay for alien modules.
+- **Salvage and ore as module cost:** M3 and M4 also cost ore from the cargo and a few salvage pieces (`needs` in `data/modules.json`).
+- **Ambient wrecks:** 1 per 100 living ships, plus the ones you make.
+- Higher tiers lie nearer each galaxy's black hole and in later galaxies.
+- The mining robot keystone picks up nearby rocks by itself (`08-progress.md` → Skills): the one exception to "nothing is picked up automatically".
+- Pickup Booster makes picking up faster (`01-ship.md`).

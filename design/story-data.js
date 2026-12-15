@@ -12,7 +12,7 @@ GDD.story = {
     { id: "hush",    name: "The Hush",    side: true, paint: "night", note: "What lives in the dark between stars." },
   ],
   // goal = the task in a few words (n = how many), place = system id for the map, pic = sprite shown when there is no story picture,
-  // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in design/drafts/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
+  // secret = Earth cannot know what it gives, so the reward shows as unknown. ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
     { thread: "milky", at: "milky", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
       ask: "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
@@ -24,7 +24,7 @@ GDD.story = {
       ask: "200 Copper from the Narrows. The charts there are old. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
     { thread: "milky", at: "milky", kind: "find",    name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
       ask: "The Fence has a system our charts call impossible. Go and tell us we are wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
-    { thread: "milky", at: "milky", kind: "find",    name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"], art: "story/perfect-system",
+    { thread: "milky", at: "milky", kind: "find",    name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"],
       ask: "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
 
     { thread: "ember",  at: "ember",  kind: "find",    name: "The other side", goal: "Look around the Kilns", place: "kilns", pic: ["resource", "aurelite"],

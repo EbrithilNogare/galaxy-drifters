@@ -1,4 +1,4 @@
-# The 11 player ship classes, designed one by one after the pixel art fleet (design/ship-sprites.js).
+# The 11 player ship classes, designed one by one after the old pixel art fleet (outlines now in art/plans.json).
 # Every design draws the right half (x > 0) and mirrors it. The inner grid sits at the centre:
 # cell (c, r) centre = (c - (w-1)/2, (h-1)/2 - r); engine slots in a row below it at y = -h/2 - .5.
 import math

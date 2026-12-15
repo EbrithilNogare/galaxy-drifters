@@ -4,7 +4,7 @@
  *   node tools/balance.js --suggest  also ship prices that would hit the goals
  * Goals and guesses: design/gdd-data.js → balance. */
 globalThis.window = globalThis;
-require('../design/gdd-data.js'); require('../design/ship-rules.js');
+require('../design/gdd-data.js'); require('./ship-rules.js');
 const D = GDD, S = SHIPS, R = D.shipRules, B = D.balance, A = B.guess;
 const value = tier => R.resourceValue[tier], sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
 const PLACE = Object.fromEntries(D.universe.galaxies.map(g => [g.id, g]));

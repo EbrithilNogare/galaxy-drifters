@@ -72,7 +72,7 @@ namespace GD.Features.Hud.Editor
         public static void Take(GameRoot root, Camera cam, HudView hud, int w, int h, bool big, string name, System.Action<HudView> then = null)
         {
             Snapshot.DrawAll(root);
-            Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);
+            Object.FindAnyObjectByType<GameCamera>().LookAt(Focus ?? root.Bodies.Of(1).position);
             var world = new RenderTexture(w, h, 24);
             cam.targetTexture = world;
             cam.aspect = (float)w / h;
@@ -123,6 +123,9 @@ namespace GD.Features.Hud.Editor
             ui.targetTexture = null;
             Object.DestroyImmediate(uiGo); Object.DestroyImmediate(world); Object.DestroyImmediate(glass); Object.DestroyImmediate(below); Object.DestroyImmediate(overBlack); Object.DestroyImmediate(overWhite);
         }
+
+        /// <summary>Where <see cref="Take"/> points the camera instead of at the player's ship (a fight picture centred between two ships); null: at the ship.</summary>
+        public static Vector3? Focus;
 
         const int UiLayer = 5;
 

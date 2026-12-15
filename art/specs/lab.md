@@ -3,7 +3,7 @@ id: lab
 name: Lab
 family: lab
 code: art/lab.py (the machines: art/shipkit.py -> lab_machine, lab_floor, lab_room)
-source: design/ship-interiors.js (the lab of the pixel art: gas tanks, crafter, research desk, cell store)
+source: the old pixel art lab (deleted 2026-12-15: gas tanks, crafter, research desk, cell store)
 ---
 ## Job
 The one lab every ship has (`docs/design/10-lab.md`), drawn large on the Lab screen as a 3D model seen from above at an angle, with a live plate over every machine (a tank's gas and level, the crafter's job and queue, the desk's topic, the store's cells, the rack's parts). It must read at a glance: which box is which machine, and where its plate goes. The same machines, without the rim walls, stand in every ship (the library part `lab`, placed on the `lab` anchor; scaled evenly in a narrow ship).

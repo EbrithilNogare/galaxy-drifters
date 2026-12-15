@@ -1,28 +1,42 @@
 # §combat — Combat, damage, ship loss
 
-Numbers: `design/gdd-data.js` → `shipRules`.
+Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`, `beam.json`, `foes.json`, `modules.json`. Code: `Features/Combat` (the Sim owns the timing, the View only draws).
 
-## Damage
-1. **Shield** takes hits first. It recharges also in combat. Once it reaches zero, it waits 5 s (`shipRules.shieldPause`) before it recharges. Every Shield module recharges itself.
-   The shield is invisible. A hit on a shield with points left shows a patch of hexagons on a ball around the ship, exactly where the shot
-   (or anything else) is stopped, and it fades in 0.75 s. Picture: `SPRITES.shieldHit`; in the game this becomes a shader.
-2. **HP** takes the rest. It repairs itself only outside combat (10 s after the last hit). Repair Bots make it faster.
-Both are free. Single modules are never damaged.
+![Fight](../../design/renders/gdd/flight-fight.webp)
 
-## Ship loss
-HP at zero → the ship and its cargo are lost. Lode, salvage, modules, looks and the ship's setup stay.
-The player wakes up at the last docked station and can fly another owned ship, get the lost ship back for 10% of its price (same setup, ready to fly),
-or take the free Nano.
+## Built
+### Fighting
+- Click a ship to focus it (name, shield and HP bars, corner brackets). Double click: your lasers start burning beams at it; again: they stop. Details: `07-ui-controls.md` → Fighting.
+- Only ships of `data/foes.json` can be fought: today the **Mining crew**. A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
+- A ship you hit gets angry, follows you and shoots back until it dies, you die, or you stay beyond `enemyForgets` for `forgetSeconds` (10 s). Only that ship; its neighbours stay calm.
 
-## Weapons
-Lasers only: Pulse, Heavy. A laser fires a **beam**, not shots: while a ship fires at a target in range, every fitted laser burns a continuous beam for 1.0 s, rests 0.2 s and burns again (`data/combat.json` `beamOn`, `beamOff`).
-While it burns it deals dps × 1.2, so over a whole cycle a ship deals exactly its dps: the numbers of `data/modules.json` and `tools/balance.js` do not change. The Sim owns the timing (one tick of beam is one tick of damage, a burst starts one `laser.shot` event); the View only draws. Out of range there is no beam.
-**Look** (`data/beam.json`, colours and times are data): a thin white-hot core inside a soft glow in the shooter's colour (yours cyan, theirs red-orange), flickering a little, swelling in from the gun over 0.08 s. It starts at the end of the gun's barrel (the middle of the model's `laser_glow` cap), is thin (`glowWidth`, `coreWidth` of `data/beam.json`), and **your own beam is drawn over every ship and rock** (never hidden by your own deck or a hull in front); an NPC's stays behind hulls nearer the camera. The 3D screens (Fit, Lab, Garage) are pictures on the GUI, so they cover it (decisions 2026-12-15). Where it lands depends on the target: on a **shield** the cells of a wide cap of its ball light up again and again and the whole bubble's outline shows, with a small cyan flare and cyan sparks
-(2026-12-13: smaller glow, more bubble, no spreading ring: it read as a dark disc between the ships); on the **hull**, exactly where the beam meets the model (the line from the gun cast against the boxes of the target's meshes, no physics), small orange sparks, a pale flash now and then and small chips of debris. The two are told by the target's own state (did its shield still have points at the last tick). Cheap: pooled ribbons and one dynamic mesh for every spark, nothing allocated per frame, no textures. Aiming: see `07-ui-controls.md`.
+### Weapons: beams
+- Lasers only (Pulse, Heavy). Every fitted laser burns a continuous beam for 1.0 s, rests 0.2 s, burns again while a target is in range (`combat.json` `beamOn`, `beamOff`).
+- While burning it deals dps × 1.2, so a whole cycle deals exactly its dps (the numbers of `data/modules.json`). One tick of beam is one tick of damage.
+- **Reach:** 430 px (21.5 cells) at M1, twice that at M4 (`rangeScale`); a ship with several levels reaches the level averaged by damage. NPCs reach as level 1.
+- **Look** (`data/beam.json`): a thin white-hot core in a soft glow (yours cyan, theirs red-orange), flickering, swelling in over 0.08 s from the end of the gun's barrel. Your beam is drawn over every ship and rock; an NPC's stays behind nearer hulls. The 3D screens (Fit, Lab, Garage) cover it.
+- **Impact:** on a shield, the cells of a wide cap of its ball light up and the bubble's outline shows, with a cyan flare and sparks; on the hull, exactly where the beam meets the model: orange sparks, a pale flash, small debris. The target's own state (shield points left at the last tick) picks which.
+- Pooled ribbons and one dynamic mesh for sparks: nothing allocated per frame, no textures.
 
-## Laser reach
-A laser reaches 430 px (`laserRange`, 21.5 cells) at module level M1 and twice that at the top level (M4), in a straight line between (`rangeScale` [1, 2] in `data/combat.json`; decisions 2026-12-14): M2 1.33×, M3 1.67×. A ship with lasers of several levels reaches as far as their level averaged by their damage (Fit writes it, `ShipStats.GunLevel`); NPCs and a game without the fitting feature reach as level 1.
+### Damage
+1. **Shield** takes hits first and recharges also in combat. Once it reaches zero it waits `shieldPause` (5 s) before it recharges. It is invisible until hit.
+2. **HP** takes the rest. It repairs itself only outside combat (`combatSeconds`, 10 s after the last hit); Repair Bots make it faster. Single modules are never damaged.
+- Shield points and regen come from fitted Shield modules.
 
-## Own race
-You cannot attack human ships. Earth's friendly pilots (Micro, Mili, Max Fighter round the station and the station's traffic; `friendly` in `data/crews.json`) have no weapons and no HP in the Sim: a click marks one in green with its rank and name, a double click does nothing, and it never attacks. A friendly pilot is never a fighter, whatever its class (Core's `Npc.Friendly`); otherwise only ship classes listed in `data/foes.json` can be fought.
-Today that is the **Mining crew**: Mid Transporters of Earth's Mining Operation, human but not friendly. Each is passive and calm until you shoot it; then only that ship follows you, shoots back (the same beam) and stays angry until it dies, you die, or you have been farther away than `enemyForgets` for `forgetSeconds` (10 s) in a row. Its wreck gives Scrap like any other. Its label is yellow-orange and reads "Mining crew".
+### Wrecks and loot
+- A destroyed ship leaves a wreck. Click it: its loot (Scrap for the Mining crew) flies to you, the wreck breaks apart and fades. Salvage is kept apart from the cargo (`02-resources.md`).
+- A wreck is the shared wreck model (`wreck_fresh`) cut into chunks and scaled to the ship it was; loot shows as salvage canisters in the resource's colour.
+
+### Ship loss
+- HP at zero: the ship and its cargo are lost. Lode, salvage, modules and setups stay.
+- You wake at Earth Station in the free Nano and can fly another owned ship, or buy the lost ship back for 10% of its price (`01-ship.md` → Garage).
+
+## Planned
+- **Enemies of the world:** Wakeful raiders, the four species, the Hush, bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
+- **Zone and system rules** (weapons locked in Haven, radiation, dark, heat): `03-universe-zones.md`.
+- **Enemy behaviour** beyond "angry after being shot": states, sight, packs.
+- **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
+- **Power** slowing lasers and shield recharge when the battery is empty (`01-ship.md` → Planned).
+- Alien salvage and drops; tier-5 salvage from bosses only.
+- **Respawn at the last station docked at** (one station today); the cargo-loss and respawn rules stay as built.
+- No bolt models, ever: lasers are beams the game draws.

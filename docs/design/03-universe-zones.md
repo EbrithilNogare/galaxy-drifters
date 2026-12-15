@@ -1,89 +1,78 @@
 # §universe / §zones / §stations — Universe, zones, NPCs, stations
 
-Lists: `design/gdd-data.js` → `universe`, `stars`, `zones`, `factions`, `bosses`, `pilots`, `stations`.
+The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`. Code: `Features/Sol`, `Features/Map`.
 
-## Hierarchy
-Universe → Galaxies (4) → Star systems (31, one hexagon each) → Bodies (star, planets, moons, belts, nebulae, stations, wrecks).
-- Inside a system: free flight. A system's area is a hexagon about a minute across.
-- System → system: **edge jumps** through a side of the hexagon to the neighbour on that side (`05-energy-flight.md`).
-- Galaxy → galaxy: **black holes**. One hexagon per galaxy is its black hole. Only your ship can cross, after the Sunlighter base. Inside it is a normal system with the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
-- Galaxies and systems are **placed by hand** (`data/galaxies.json`, `data/starmap.json`, read by the Map feature; `GDD.universe` on the design pages). The seed only places ores and enemies, never which species lives where.
-- The start is Sol, our Solar System, with Earth Station above Earth. Its layout is `data/systems.json` (the design's planet list with real distances in au, and what the game draws on the play plane): the player starts at the plane's origin, just off the west corner of Earth Station (the disc, 150 cells): its rim, container ring and next step show as nested chevrons on the right of the first screen, with open space to fly into; Earth and the Sun are background pictures (layer `planets`, not to scale, dulled): Earth upper middle, the Sun with its glow upper left, where the key light comes from.
+![System map](../../design/renders/gdd/map-system.webp)
+![Galaxy map](../../design/renders/gdd/map-galaxy.webp)
+![Earth Station](../../design/renders/spec/station_disc_top.webp)
 
-## Galaxies
-Few systems, laid out in the galaxy's own shape. The map draws them as they are (`gdd.html` → Universe).
+## Built
+### Systems
+- Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (120 s).
+- **Sol** (only system with a layout): 390 cells across, radius 195 (1 cell = 7.27 m). The Max Transporter (3.25 cells/s) crosses it in 120 s, the Nano (5 cells/s) in 78 s, the Max Speed in about 43 s.
+- The ship never leaves the circle: a destination outside goes to the rim (Core `Place`, kept by Flight). A saved position outside starts on the rim.
+- The player starts at the plane's origin, just off Earth Station's west corner. The star stands 62 cells west of the station.
+- Planets and the Sun are pictures far below the play plane (layer `planets`), not to scale and dulled; nothing can fly to them. The sky shows the planets where they really are today (JPL orbital elements, Kepler's equation, Earth/station fixed, Sun upper left where the key light comes from); the Moon at its real phase (`Sol/Sim/Sky.cs`). A body without elements gets a made-up but stable period.
+
+### Earth Station
+- One station (`systems.json`, model `station_disc`, 105 cells across); ships fly over it, never bump into it. Its dock (a landing disc, half the station's size) shows the Trade and Garage buttons.
+- Docking: fly over it. A ship lost in a fight wakes here.
+
+### Map screen
+- Opens from the small map, on the System level; three icon keys switch System, Galaxy, Universe. A change of level zooms (`maptuning.zoomSeconds`).
+- **System:** the whole circle to scale: star, planets on their orbits, the belt as a dashed ring, the station as a small mark, every pickable rock (in its ore's colour), every ship live (you pulsing, friendly green, angry orange), and your course. A tap anywhere sends the same move command a tap in flight sends (outside the rim: the rim). The map stays open while you fly. No drag, no zoom, no facts card.
+- **Galaxy:** the galaxy's stars as a dot-matrix hologram in its shape (arms of a spiral or bar, a ring, a cluster). Each star is in its zone's colour; you are ringed. A press opens a card: zone, owner, ores, richness, neighbours. The Jump key is dimmed ("Jump drive not fitted").
+- **Universe:** the four galaxies on one canvas you drag and zoom; black-hole tunnels as dashed purple lines (all locked).
+- Only the Milky Way is charted (`galaxies.json`); the rest show stars without names.
+- The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol can be flown.
+
+### Zones
+- `data/zones.json` has four (Haven, Frontier, Badlands, Deep Void); today a zone is a name and a colour: the HUD map's rim, the place name, the Map card. Sol is **Frontier**.
+- The lab's gas rate reads the zone (`10-lab.md`). Nothing else reads it: weapons are never locked, enemies do not follow zone rules.
+
+### Pilots, traffic, enemies in Sol
+- **Friendly pilots** (Earth: Micro, Mili, Max Fighter ships): green on screen, map and Map; never targeted, never hit by a beam, no weapons. 3 fly between random points round the station and rest at each (`pilotflight.json`).
+- Each has a **call sign and a rank** like another player (`callsigns.json`), shown in a green tag over the ship. The name comes from the system, the pilot's place and its trip, never from the game's random.
+- **Traffic:** 8 ships come in from 120 cells round the station, dock (leave the space), undock after 10–25 s, fly out; a new one replaces each 5–25 s later. They come in the second tick so earlier ids stay stable.
+- **Mining crew:** 2 Mid Transporters of Earth's Mining Operation (`foes.json`): human, not friendly. Passive until you shoot one; then only that ship follows and fights until it dies, you die, or you stay beyond `enemyForgets` for 10 s. Its wreck gives Scrap.
+- Only the system you are in is simulated. Pilots drop nothing, die and respawn.
+
+## Planned
+### Hierarchy and jumps
+- Universe → 4 galaxies → 31 systems → bodies (star, planets, moons, belts, nebulae, stations, wrecks). Galaxies and systems are placed by hand; the seed only places ores and enemies.
+- **Edge jumps:** the old design had every system a hexagon you leave through one of six sides to the neighbour on that side. **Open: systems are circles now**, so how a jump leaves a system, and what the hexagon grid of `starmap.json` still means, is undecided. Fuel cells pay (`05-energy-flight.md`).
+- **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
+- Other systems get their own bodies, stations and layout; today they have none.
+- Systems are about a minute or two across.
+
 | Galaxy | Shape | Who |
 |---|---|---|
-| Milky Way | 9: the Drain in the middle, two curved arms of 4. Sol is second from the end of the right arm | people, the Wakeful; the Sunlighter base hides in the Fence, beside the Drain |
-| Ember Reach | 9: the Swallow in the middle, two arms of 4 curling round it | Krett on one arm, Wenna on the other, the Burn where they meet |
-| Shroud | 7 packed: the Leaving in the middle | Oolm and Tesk, their battlefield the Scar, the Hush in the Hollow |
-| The Halo | 6 in a ring with a hole in the middle, the Threshold on the left | the Hush; built by the Sunlighters |
+| Milky Way | 9: the Drain in the middle, two arms of 4; Sol second from the end of the right arm | people, the Wakeful; the Sunlighter base hides in the Fence |
+| Ember Reach | 9: the Swallow in the middle, two arms curling round | Krett and Wenna, the Burn where they meet |
+| Shroud | 7 packed: the Leaving in the middle | Oolm and Tesk, the Scar, the Hush in the Hollow |
+| The Halo | 6 in a ring, the Threshold on the left | the Hush; built by the Sunlighters |
 
-Each system has one owner and holds a clue; visiting every system of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses`).
+- Each system has one owner and a clue; visiting all of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses` in `design/gdd-data.js`).
+- Ores per system: `02-resources.md` → Planned.
 
-## Map
-A press on the small map opens the Map screen (`Features/Map`, data `galaxies`, `starmap`, `maptuning`): a dark glass stage with light projected on it, on the **System** level (decisions 2026-12-15). Three icon keys at the right switch System, Galaxy, Universe (their names on hover or a long press; a finger high on a phone). A change of level **zooms**: going deeper, the level left grows round the star (or galaxy) that opens and the new one grows out of that point; going back is the same backwards (`maptuning.zoomSeconds` 0.5 s, eased, `zoomDepth`; a second tap ends it).
-- **Stars:** the galaxy and universe levels draw each galaxy's dust (specks of light from a fixed seed, thick round the black hole) as a **dot-matrix hologram** (round 4 pick "09 Dot matrix"): the specks fall into a staggered grid a few real pixels apart (`dotPitch`), one dot per cell, bigger and whiter the fuller (`dotMax`, `dotFull`), on whole pixels, so it is sharp at every size (made again for another size or zoom, never a stretched picture); each dot breathes slowly at its own fixed phase (`twinkle`, `twinkleSeconds`).
-- **Galaxy:** the galaxy's stars in its shape: the arms of a spiral or barred galaxy curl out of the hole, one jump further, one step more turn; a ring and a cluster keep the hexagon grid. Each system is a star in its zone's colour, the hole a dark disc with a lit rim, links are thin lines, you are ringed. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours.
-- **Jumps:** travel is M6. Every link is drawn dashed where it leaves your system, and the Jump key on a card is dimmed with the reason (`maptuning.jumpNote`). No fake travel.
-- **Charts:** a galaxy is charted (`galaxies.charted`) or not; an uncharted one shows its stars without names and a card that says so (only the Milky Way is charted today).
-- **System:** the whole system you are in as one flat circle seen from straight above, north up, to scale (see System size): the star in the middle, the planets as marks on their orbits, the belt as a dashed ring, the station as a small mark with its name beside its planet (a true-size disc hid the inner planets), every rock that can be picked up (in its ore's colour), every ship (you pulsing, friendly green, angry orange) live, and your course and its end while you fly. **A tap anywhere** sends the move command point to move sends, to that point of the system (outside the rim: the rim); the map stays open while you fly, a tap elsewhere re-targets, closing it keeps the course, and in flight a tap or a key replaces it as always. Not draggable, no zoom gestures, no card of facts (what a system is like goes on the galaxy map as a label, designs pending: board `map-labels-r5`). Only the system you are in has this view: other systems have no planets in the data.
-- **Universe:** the four galaxies where `galaxies.at` puts them on one big canvas (`maptuning.universe`, `galaxyBox`), the same at every screen size: the player drags it and zooms it with the wheel or two fingers, the first look has your galaxy in the middle; black-hole tunnels as dashed purple lines from hole to hole (all locked).
-- **Planets on the flat map:** the planets are pictures far below the play plane (the backdrop, `layer: planets`); nothing can fly to them. On the chart (`Features/Sol` `Chart`) each sits on its real orbit today, the whole turned so Earth lies under Earth Station, the distances squeezed (a power of the au) so Earth is as far from the star as the station and the outermost orbit (Saturn) at `systems.orbitsTo` (0.9) of the radius. The flight view's backdrop keeps its own picture.
-- **Removing it:** delete `Features/Map` and its list lines; its three data files (`data/galaxies.json`, `starmap.json`, `maptuning.json`) go with it. `GDD.universe` on the design pages, `balance.js` and the data check read the first two, so they must move back into `design/gdd-data.js` (or those readers change) when it is removed.
-
-## Ores
-Every system holds **exactly two ores** and nothing else (`universe.systems[].ores`). Its **richness** (`rich`) multiplies how much a rock gives: 70 pieces at x1. The galaxy's geography decides both, never the zone:
-- **Milky Way, Ember Reach** (two arms): the galaxy's lower tier at the arm ends, its higher tier next to the black hole; x1 at an arm end, x1.5 in the middle, x2 next to the hole. In the Milky Way, Sol's end of the arm has only tier 1, so a new player starts on iron and cobalt.
-- In Ember the Krett arm is hot (Aurelite) and the Wenna arm icy (Cryonite); the Kilns, where both meet, hold both.
-- **Shroud** (packed): the higher tier in the middle; tiers and richness mixed like noise around it.
-- **The Halo** (ring): the higher tier and x2 opposite its black hole, x1 beside it. Only here is Nexium.
-- A black-hole system has the galaxy's best two ores, but few rocks.
-
-## Real physics
-Stars behave like real ones (list in `stars`), but the star is only a background picture: nothing in the sky blocks or affects the ship. System rules (`universe.rules`), each for a whole system:
-- **Radiation** (battlefields): drains shields, never HP.
-- **Dark**: you see only a small circle around you, the map corner too; enemies also see you later and give up sooner.
-- **Heat**: engines run hot; top speed is 30% lower.
- Space is squeezed: a system is about a minute across.
-
-## Zones
+### Zone rules
 | Zone | NPCs | Weapons |
 |---|---|---|
 | Haven | pilots, no enemies | locked |
 | Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
 | Badlands | enemies attack on sight | yes |
 | Deep Void | the Hush in packs, no sunlight | yes |
+- Zones are areas inside systems; a system may be mostly one zone. They set the danger, not the ore.
+- **System rules** (`universe.rules`, for a whole system): Radiation (battlefields) drains shields, never HP; Dark shows only a small circle round you; Heat makes top speed 30% lower.
+- Stars behave like real ones (`stars`), but are only a background picture.
+- Enemy strength depends on the galaxy only (`enemies`), never on the player.
 
-## System size
-Every system is one flat circle on the play plane (decisions 2026-12-15): its star at `systems.starX/starY`, its radius such that the slowest ship class crosses it from rim to rim in `systems.crossSeconds` (120 s). Today the slowest is the Max Transporter, 65 px/s ÷ 20 px a cell = 3.25 cells/s, so 390 cells across, a radius of 195 cells (1 cell = 7.27 m: 2.8 km); the Max Speed (9 cells/s) crosses it in about 43 s, the Nano (5 cells/s) in 78 s. Sol's star stands 62 cells west of Earth Station (where the sky shows the Sun from the station); the start, the station, the pilots' rounds and the traffic's edge lie inside, and the ore field covers the whole circle (`02-resources.md` → The ore field). A save from before the rim that stands outside it starts on the rim. The ship never leaves it: a destination outside goes to the rim (Core's `Place`, kept by Flight); no jump edges before M6.
+### Pilots and enemies
+- Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.
+- **Enemy states:** Idle/Patrol → sees player and hostile → Alert → Attack → player very far → Patrol. "Sees" = inside sensor range. No faction is friendly. Packs of Krett call the next pack.
+- **Shared kills:** XP split by share of damage; the first hitter has 10 s to loot, then anyone. If the first hitter dies or leaves, whoever did most damage gets the 10 s.
 
-Zones are areas inside systems, and whole systems can be mostly one zone. They set the danger, not the ore.
-
-## Pilots
-NPC pilots live like players (`pilots` in the data). They mine, sell at stations, fight enemies and take contracts you never see; they never take yours.
-They never attack you or each other, and **you cannot attack your own race**: human ships (Earth pilots) are friendly (`friendly` in `data/crews.json`, Core's `Npc.Friendly`): green on the screen, the small map and the Map, never targeted, no beam hits them (`04-combat-death.md` → Own race). Their ship fits their level and zone. More pilots in safe zones, few in danger.
-**Like other players** (decisions 2026-12-14): every friendly pilot has a call sign (a first name or a handle, sometimes with a number; no two in the system alike) and a level, read as a rank like yours (`data/callsigns.json`), shown in a green tag over its ship (rank letter and step in the star class's colour, then the name; its marker adds no second name). The name comes from the system, the pilot's place in its list and its trip, never from the game's random: the same ship keeps its name.
-Only the system you are in is simulated, so it is kept busy. In Sol 5 pilots (`pilots` in `data/systems.json`) fly between random points round Earth Station and rest a few seconds at each (`data/pilotflight.json`): 3 are Earth pilots (a Micro, Mili and Max Fighter: the Nano is the player's, so the player knows which ship is theirs);
-8 more are **traffic** (`traffic`, `trafficFrom`): each comes in from 120 cells round the station (inside the system's circle; seen near the station and from the start), flies to the station and docks (it leaves the space: no body), undocks after 10 to 25 s, flies out and is gone, and 5 to 25 s later a new pilot comes in its place (`tripPace`, `dockMin/Max`, `awayMin/Max`). They come in the second tick, so what the first makes keeps its numbers; the Map counts every ship in the space;
-2 are the **Mining crew**, Earth Mining Operation employees in Mid Transporters (`data/foes.json`): human but not friendly, passive until you shoot one, then it fights back until it or you die or you stay away for 10 s.
-They die and respawn like you and drop nothing. Only stations buy and sell, at fixed prices.
-Their chat: a few lines, mostly calls for help with bosses. Pilots exist only in the Milky Way; nobody else can cross a black hole.
-
-## Shared kills
-Kill XP is split by share of damage. The first hitter has 10 s to loot the wreck, then anyone may. If the first hitter dies or leaves, whoever did most damage gets the 10 s.
-
-## Enemy behaviour (state machine)
-Idle/Patrol → (sees player AND hostile) → Alert → Attack → (player very far away) → Patrol.
-- "Sees" = player within the enemy's sensor range.
-- No faction is friendly. Who they are: `09-world.md`.
-
-## The sky (backdrop)
-Behind the play plane the system's planets are drawn where they really are today (decisions 2026-12-14): each body's mean longitude at J2000, its period, eccentricity and longitude of perihelion (`period`, `l0`, `e`, `peri` in `data/systems.json`, JPL's elements; Kepler's equation gives where it is on its ellipse, the orbits' tilt left out; `backdropBodies` holds those only the sky draws: the Moon, Uranus, Neptune, Pluto), worked out once when the world is first drawn after loading (`Sol/Sim/Sky.cs`), then still. The frame follows Earth: the Sun, Earth and the station never move; every other planet sits in the direction it has from Earth today (the Sun's direction is the one the picture shows), farther the farther it is (`skyReach` × distance^`squeeze`), deeper and smaller; the Moon round Earth at its real phase. A body without elements gets a made-up period (Kepler's third law) and start angle (from its name), the same every time: the rule for other systems once they have planets.
-
-## Stations
-- At most one per star system, at a planet, named after it. The last station you docked at is your respawn point.
-- Built by whoever owns the system and shaped like their ships. Human stations are round and white, four looks (`stations.looks`).
-- 150 grid cells across (1.1 km, about 3000 px: 10 times the longest ship, more than a screen). Every ship fits into every dock. Ships fly over a station, they never bump into it.
-- Every station has a **safe zone**, even an alien one: nobody attacks you there. You can dock at every station: sell, buy, save, respawn.
-- Docking: fly over the station → its buttons appear.
+### Stations
+- At most one per system, at a planet, named after it. Built by the system's owner, shaped like their ships; human looks are Wheel, Disc, Twin Ring, Open Docks (`11-models.md`). Standard size 150 cells (1.1 km, more than a screen); every ship fits every dock.
+- Every station has a **safe zone**, even an alien one: nobody attacks you there. You can dock everywhere: sell, buy, save, respawn. The last station you docked at is your respawn point.
+- Alien stations: `09-world.md`.

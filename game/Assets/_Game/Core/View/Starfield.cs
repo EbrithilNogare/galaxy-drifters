@@ -72,7 +72,7 @@ namespace GD.Core.View
             }
             for (var s = 0; s < count; s++)
             {
-                // mostly dim blue-grey, a third brighter, one in ten bright, one in fifty warm (the palette of design/hud.js)
+                // mostly dim blue-grey, a third brighter, one in ten bright, one in fifty warm (the old pixel GUI's palette)
                 var u = rnd.NextDouble();
                 var r = (float)rnd.NextDouble();
                 var c = u < 0.6 ? Dim * (0.4f + 0.14f * r)

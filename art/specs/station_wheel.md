@@ -3,7 +3,7 @@ id: station_wheel
 name: Station Wheel
 family: stations
 code: art/stations.py
-source: design/station-sprites.js
+source:
 ---
 ## Job
 The harbour: safety, trade, repair, respawn. From above it reads as "land here" first.

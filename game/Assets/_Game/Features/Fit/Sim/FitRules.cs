@@ -31,7 +31,7 @@ namespace GD.Features.Fit.Sim
         public static Topic<FitTuning> Topic() => new Topic<FitTuning>("fit", f => new FitTuning(f));
     }
 
-    /// <summary>What a ship with a fitting makes of it (design/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
+    /// <summary>What a ship with a fitting makes of it (tools/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
     /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken.</summary>
     public struct FitReport
     {
@@ -40,7 +40,7 @@ namespace GD.Features.Fit.Sim
         public int Cells, Used;
     }
 
-    /// <summary>The rules of fitting, ported from design/ship-rules.js (place, remove, stats), plain functions over the data. A fitting is a list of <see cref="Placed"/>, each with the cell of its anchor
+    /// <summary>The rules of fitting, ported from tools/ship-rules.js (place, remove, stats), plain functions over the data. A fitting is a list of <see cref="Placed"/>, each with the cell of its anchor
     /// (<see cref="ShipShape"/>: the inner grid floor by floor and row by row, then the engine slots, then the laser slots). Every check answers null when it is fine or the reason, in the words the Fit screen shows.</summary>
     public sealed class FitRules
     {
@@ -169,7 +169,7 @@ namespace GD.Features.Fit.Sim
 
         static bool Add(List<Placed> next, in Placed p) { next.Add(p); return true; }
 
-        /// <summary>Like <see cref="Put"/> for a tap on a cell of the grid, as design/ship-rules.js does: when the module is not turned and does not go with its corner on that cell, it tries every
+        /// <summary>Like <see cref="Put"/> for a tap on a cell of the grid, as tools/ship-rules.js does: when the module is not turned and does not go with its corner on that cell, it tries every
         /// way it could cover the cell, unturned first and then turned (only a module that is not square can be turned). The first that fits is kept on <paramref name="next"/>.</summary>
         public string PutAround(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p)
         {
@@ -257,7 +257,7 @@ namespace GD.Features.Fit.Sim
             return null;
         }
 
-        /// <summary>The final numbers of a ship with a fitting (design/ship-rules.js → stats), with full-speed modules.</summary>
+        /// <summary>The final numbers of a ship with a fitting (tools/ship-rules.js → stats), with full-speed modules.</summary>
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];

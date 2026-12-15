@@ -5,7 +5,7 @@ namespace GD.Core.Sim
     /// <summary>Where a module sits: in the inner grid, in an engine slot under it, or in a laser slot outside.</summary>
     public enum SlotKind { Inner, Engine, Outer }
 
-    /// <summary>The grid of a ship class (design/gdd-data.js → ships): what the save needs to know whether a cell exists.
+    /// <summary>The grid of a ship class (data/ships.json): what the save needs to know whether a cell exists.
     /// Cells are numbered inner first (floor × w × h + row × w + column), then the engine slots, then the laser slots.</summary>
     public readonly struct ShipShape
     {

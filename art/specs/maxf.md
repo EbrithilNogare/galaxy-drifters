@@ -3,7 +3,7 @@ id: maxf
 name: Max Fighter
 family: ships
 code: art/fleet.py
-source: design/ship-sprites.js
+source: art/plans.json
 ---
 ## Job
 The Max Fighter you fly: Max Fighter class.

@@ -3,7 +3,7 @@ id: mili
 name: Mili
 family: ships
 code: art/fleet.py
-source: design/ship-sprites.js
+source: art/plans.json
 ---
 ## Job
 The Small All-round you fly: Mili class.

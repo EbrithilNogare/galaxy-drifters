@@ -1,6 +1,6 @@
 # §system — Design system of the GUI
 
-Code: the game's kit `game/Assets/_Game/UI` (`Kit` is the factory a screen calls). Pictures of every part: `node tools/unity.js shot` → `out/unity/ui-1920x1080.png` (the kit on one sheet) and the screens' `out/unity/<screen>.png`; the design doc shows copies (`gdd.html` → Design system).
+Code: the game's kit `game/Assets/_Game/UI` (`Kit` is the factory a screen calls). Pictures of every part: `node tools/unity.js shot` → `out/unity/ui-1920x1080.png` (the kit on one sheet) and the screens' `out/unity/<screen>.png`; the design doc shows copies (`design/renders/gdd/`).
 **The user chose this look** (decisions 2026-12-12 "GUI style": the style and colours of proposal "Console glass" on the old layout, plus "Corner brackets"). New screens are built from these parts; a missing part is added to the kit in the same style.
 
 ## The look

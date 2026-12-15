@@ -1,58 +1,19 @@
-/* Galaxy Drifters — design data (single source of truth for lists & numbers)
+/* Galaxy Drifters — design data: the lists and numbers that only tools, the Blender kit and the checks read (the rest of the data is in data/*.json).
  *
- * Read by design/gdd.html (the visual design document) via <script src>.
- * Prose rules live in docs/design/*.md. Numbers and lists live HERE.
- * When you change a design value, change it here and the visuals update.
+ * Read by tools/balance.js, tools/ship-rules.js, tools/check/, art/ (art/kit.py `gdd('art.palette')`), design/story-data.js, board.html (roadmap) and
+ * questions.html (openQuestions); design/gdd.html shows roadmap and openQuestions. The design text is docs/design/*.md (design/gdd.html draws it).
+ * Numbers and lists live HERE; when you change one, run node tools/balance.js.
  *
  * Conventions
  *  - Ships are classes with a fixed inner grid, laser slots and engine slots (see `ships`). Ship faces UP.
  *  - Looks are only paint / shape. They never change the grid.
  *  - Module outputs are M1 values; marks[].mult scales them.
- *  - Rules that use these numbers: design/ship-rules.js (code) and docs/design/01-ship.md (text).
- *  - Pictures: low poly 3D models (art below, docs/design/06-art-style.md). Until the design doc is redrawn it still shows the old
- *    code-drawn sprites: ship-sprites.js, ship-interiors.js, world-sprites.js, station-sprites.js.
+ *  - Rules that use these numbers: tools/ship-rules.js (code) and docs/design/01-ship.md (text).
+ *  - Pictures: low poly 3D models (art below, docs/design/06-art-style.md).
  */
 window.GDD = {
-  meta: { title: "Galaxy Drifters", version: "0.6", updated: "2026-12-07" },
-
-  // Section ids used by the visual doc (gdd.html) and the markdown docs.
-  sections: [
-    { id: "ship",      title: "Ships",         doc: "docs/design/01-ship.md" },
-    { id: "space",     title: "Space view",    doc: "docs/design/05-energy-flight.md" },
-    { id: "loop",      title: "Core loop",     doc: "docs/design/00-vision.md" },
-    { id: "progress",  title: "Progress",      doc: "docs/design/08-progress.md" },
-    { id: "build",     title: "Fitting",       doc: "docs/design/01-ship.md" },
-    { id: "modules",   title: "Modules",       doc: "design/gdd-data.js#modules" },
-    { id: "power",     title: "Power",         doc: "docs/design/01-ship.md" },
-    { id: "resources", title: "Resources",     doc: "docs/design/02-resources.md" },
-    { id: "craft",     title: "Module costs",  doc: "docs/design/02-resources.md" },
-    { id: "universe",  title: "Universe",      doc: "docs/design/03-universe-zones.md" },
-    { id: "zones",     title: "Zones & NPCs",  doc: "docs/design/03-universe-zones.md" },
-    { id: "stations",  title: "Stations",      doc: "docs/design/03-universe-zones.md" },
-    { id: "lab",       title: "The lab",       doc: "docs/design/10-lab.md" },
-    { id: "combat",    title: "Combat & death",doc: "docs/design/04-combat-death.md" },
-    { id: "world",     title: "World",         doc: "docs/design/09-world.md" },
-    { id: "system",    title: "Design system", doc: "docs/design-system.md" },
-    { id: "ui",        title: "UI & controls", doc: "docs/design/07-ui-controls.md" },
-    { id: "art",       title: "Art style",     doc: "docs/design/06-art-style.md" },
-    { id: "tech",      title: "Tech",          doc: "docs/architecture.md" },
-    { id: "roadmap",   title: "Roadmap",       doc: "design/gdd-data.js#roadmap" },
-  ],
-
-  // Technology (see docs/architecture.md)
+  // The feature plugins (docs/architecture.md): tools/check/data.js checks that every folder in game/Assets/_Game/Features has its line here.
   tech: {
-    stack: [
-      { id: "csharp",    name: "C#",                role: "The one language of the game. The rules (Sim) are plain C# with no engine; Unity code (View) only draws, plays sound and turns input into commands" },
-      { id: "engine",    name: "Unity 6.7 LTS + URP", role: "Engine and renderer: low poly 3D models on the flat play plane, slightly tilted camera, real lights. IL2CPP for web, Android and iOS" },
-      { id: "ugui",      name: "uGUI",              role: "Everything you click, read in a panel or type: Canvas screens built in C# from the UI kit (pixel frames, Departure Mono), never hand-edited prefabs" },
-      { id: "nunit",     name: "NUnit (dotnet for the Sim)", role: "Tests of the Sim and its scenarios run with dotnet in any session, without Unity; Unity's own test runner covers the View" },
-      { id: "pwa",       name: "Our WebGL template", role: "Plain web page, landscape; PWA install later; gzip files with Unity's decompression fallback" },
-      { id: "native",    name: "Unity native Android / iOS", role: "Store apps built by Unity itself, from the same project (not Capacitor)" },
-      { id: "pages",     name: "GitHub Pages",      role: "Hosts the web build, free for a public repository; started by hand from GitHub Actions" },
-      { id: "worker",    name: "Cloudflare Workers + D1", role: "Accounts, cloud saves and the remote balance config on the free plan; TypeScript in server/, deployed by GitHub Actions" },
-      { id: "newrelic",  name: "New Relic",         role: "Logs and errors from the server and the game; Claude reads them" },
-      { id: "gameci",    name: "GameCI on GitHub Actions", role: "Compiles and tests Unity on every push, builds web, Android and iOS by hand; the free Personal licence" },
-    ],
     // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
@@ -84,95 +45,8 @@ window.GDD = {
     ],
   },
 
-  // UI layout (landscape). Positions are for the HUD mockups.
-  ui: {
-    orientation: "landscape",
-    // Point-to-move (like Diablo): the ship flies to a PLACE, never "in a direction".
-    // Holding keeps re-targeting the place under the pointer, so it feels like steering.
-    // Camera keeps the ship centred.
-    movement: {
-      hold:  "Hold finger / left mouse: ship keeps flying toward the point under it.",
-      tap:   "Tap / click: ship flies to that spot and stops there.",
-      release: "Releasing a hold = the last point becomes the destination.",
-      keys:  "W A S D: secondary, direct thrust (desktop only).",
-    },
-    hud: [
-      { id: "status",  pos: "top-left",     name: "One glass panel: the level hexagon (the rank's star class and its step stars on an orbit, the level's number, XP as light along the edge), then rows HP, shield, energy, cargo: an icon and a slanted bar with value/max inside, the slashes in one column; a hit flashes the edge and leaves a pale lag, a repair runs chevrons, a full hold turns amber with hazard stripes; Lode and Antimatter under it" },
-      { id: "zone",    pos: "below the map", name: "Place name in the zone colour, the map's rim too; Docked in amber over a station" },
-      { id: "radar",   pos: "top-right",    name: "Hexagon map: ships, and the station as a grey disc. The side of its rim toward the station is light blue. Click = galaxy map" },
-      { id: "station", pos: "menu, only at a station", name: "Trade (sell cargo, buy modules and cells) · Garage (board or buy a ship), amber keys" },
-      { id: "menu",    pos: "left of the map", name: "Hexagon keys with an icon and a name: Fit (hull plan) · Lab · Missions · Settings (gear: Graphics, Achievements, Account, Debug); at a station also Trade · Garage. Pointing at one says what it does" },
-      { id: "target",  pos: "round and above a ship", name: "Corner brackets round a clicked ship in its colour (green ally, grey neutral, orange hostile, red under attack); a ship you may fight also gets its name and thin shield and HP bars above them" },
-    ],
-    // Every screen of the playable space view, as text. Rules behind them: docs/design/*.md.
-    screens: [
-      { id: "fit", name: "Fit", open: "Fit button, anywhere outside combat", parts: [
-        "Across the top, the ship's numbers as the HUD's stat rows, two rows of four: HP, shield, battery, power in use, cargo, speed, damage, regen. Each bar is full at the most this hull can reach in that number (power: at what the modules make), with ten even ticks. What the held module would change shows on the bar (green gained, red lost) with the change beside it.",
-        "At the left, small floor keys: Deck over a big number, one per deck, and Hull (outside, for lasers) with a laser.",
-        "In the middle, the ship in 3D, nose up, seen from behind and above at a slight tilt so its shape reads: the same hull as in flight, cut open just above the chosen deck so that deck (and the ones under it) shows inside; the Hull key shows the whole outside. Every place is a tile on the model: the deck's own grid cells, the engine tiles behind the grid under the thruster of that slot, the laser slots on the hull's gun mounts. Every fitted module stands on its cells as its own 3D model (a 2 x 2 module covers exactly four cells), a fitted laser as its gun (pulse or heavy); the hull has no gun where no laser is fitted. A line under it says what to do, the module in hand, or why the ship refused.",
-        "At the right, the modules you own: a square grid of their 3D models seen at an angle, with the name under each, the kind's colour at its foot, the mark in its corner and how many are free of how many owned, by kind.",
-        "Drag a module from the list onto the ship (or tap it, then tap a place): its 3D model is picked up and carried over the ship; over a place it snaps onto the cells it would take, edged and lit green, or shows red where it cannot go. Places where it fits get an orange edge. Dropping it on a fitted module swaps them, if it fits; if not, the old one stays. Drag a fitted module to another place to move it, or back onto the list to take it out; tap one to take it out.",
-        "Buying is only in Trade." ] },
-      { id: "lab", name: "Lab", open: "Lab button (flask), anywhere", parts: [
-        "The Lab button zooms from the whole ship onto its lab. The left of the screen is the lab room as the ship's own 3D interior model (floor 1 only, never a turret or anything of the outside) seen from above at an angle, with a glass plate on a pin over every machine: a tank's gas, how full it is and its rate an hour (or the time left on its upgrade), the crafter's job and queue, the research desk's topic, the specimen tube's research progress, the cell store's cells, the rack's parts. Each tank shows its level through its glass: a dark cover over the empty part, a line at the level, marks at a quarter, a half and three quarters.",
-        "Over the room: a hint at the top, and at the bottom the Flow key (lights the gas lines to the crafter, and from it to the store and the rack; they also light for the gas of the job that crafts and for the tank you chose) with a line for what finished last.",
-        "The right of the screen is the lab's menu, always open: tabs Collect, Craft and Research, and under them what runs now (one upgrade, one craft, one research, each with the time left). Press a machine or its plate: it is selected (its plate lit orange) and its tab opens at its part; the camera stays on the room.",
-        "Collect: four tall glass tubes (the tube bench) with symbol, level, amount and the gas glowing to its level; a press chooses one. Under them the rate an hour (the place and the research counted), the time until full, and the chosen collector's next level, cost, level needed, time and Upgrade.",
-        "Craft: recipes with gas costs and time, an amount (- and +), Add to queue (refused with the reason when the queue or the cell store is full), the queue with progress; X takes a job out and gives its gas back. Then the crafter's, the rack's and the cell store's upgrades (helium).",
-        "Research: topics, where they come from and how long they take; a language needs its book and an alien drop topic one drop, and says so while it lacks it. Start. Then the research desk's upgrade." ] },
-      { id: "missions", name: "Missions", open: "Missions button, anywhere (a dot on it when something can be handed in here)", parts: [
-        "Tabs Active, Contracts and Done on top (design 01 Dispatch Console; its right column is left out).",
-        "Active, left: the orders grouped Main (the galaxy's chapter, done / all) and Contracts (taken / slots), each a row with name, what is left and a bar; the one on the HUD says HUD. Take a contract opens the Contracts tab.",
-        "Active, right: the chosen order: what kind and where, its name large, Earth's words in a card with sender and relay delay, the objective with its bar, the reward and what the hold has of it. Under it Hand in (lit at its station with cargo for it), Set course (flies to the station), Track (shows it on the HUD) and, for a contract, Drop.",
-        "Contracts (design 08 Contract Exchange): the station, its slots, what the taken ones pay and when new offers come; a table of job, route, zone, pay and the pay against the market, the taken ones first with their bars. A press on a row opens Earth's words and Accept (or Open and Drop).",
-        "Done: the main missions finished with the line each added to your history, and how many contracts were done." ] },
-      { id: "achievements", name: "Achievements", open: "Settings (gear) → Achievements, anywhere", parts: [
-        "One big hexagon cut into six touching triangles, one per kind (Mining, Fight, Fleet, Travel, Missions, History), each facing its own edge, its empty cells tinted in the kind's colour, filled from the middle outward. The name and count sit beside each triangle. The grid is sized to the largest kind, never the other way round.",
-        "The centre hexagon is your total. Gold = earned, orange edge = the three you are closest to.",
-        "Click one to see it large on the right: name, line, kind, its bar and how much is left." ] },
-      { id: "settings", name: "Settings", open: "Settings key (the gear), anywhere", parts: [
-        "One level: the sections are tabs along the top: Graphics, Achievements, Account, Debug (the dev build's tools).",
-        "Under them the chosen section as one list (Graphics: anti-aliasing, quality and UI scale), each setting a row with its name on the left and its choices on the right; a choice lights at once. A list longer than the screen scrolls, one that fits does not." ] },
-      { id: "trade", name: "Trade", open: "Trade key, only at a station", parts: [
-        "Tabs Sell, Buy and Cells (Cells only with the lab); your Lode top right.",
-        "Sell: the clerk's counter offer on the left, one price for the whole hold, large, with Sell all; on the right every resource on its own with its worth and Sell, then the spare modules to sell back.",
-        "Buy: the station's modules, each with what you own (or the level or parts it still needs), its price and Buy; what you cannot take yet is dimmed.",
-        "Cells: a fuel cell with your cells out of what the store holds, its price and Buy, and the module parts you hold." ] },
-      { id: "garage", name: "Garage", open: "Garage key, only at a station", parts: [
-        "Left: the chosen class large as its own 3D model seen from above, as the Fit screen sees a ship, arrows to step through all classes, and a strip of every class under it, each its model too (faint while out of reach): Flying, Yours, Lost, or its level.",
-        "Right: the vessel requisition form: its numbers, your level and Lode, and Board (one of yours), Sign and pay (a new one, once its level is reached) or Buy back (a lost one, 10% of the price, no level needed).",
-        "Boarding needs the station and room in the new ship's hold for your cargo; a ship that waited in the garage is repaired." ] },
-      { id: "map", name: "Map", open: "A press on the small map (no key in the menu row); it opens on System", parts: [
-        "A dark glass stage with light projected on it, and three icon keys on the right: System, Galaxy, Universe. Changing level zooms: from the galaxy into your system's star and out again, never a slide.",
-        "Galaxy: the galaxy's shape as a dot-matrix hologram of light (fixed seed; a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
-        "System: the whole system you are in as a flat circle seen from straight above, north up, to scale (the slowest ship crosses it in 120 s): the star, the planets on today's orbits, the station, the rocks, the ships in their colours, you, and your course. A tap anywhere on it flies you there while the map stays open; a tap elsewhere changes the target. No drag, no system card (a system's details are a label on the galaxy map).",
-        "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked), on one big canvas where each galaxy keeps its place at every screen size: drag it, zoom with the wheel or two fingers; the first look has your galaxy in the middle. A press on a galaxy opens its card, which opens its map." ] },
-    ],
-    controls: [
-      { action: "Fly (main)",      touch: "Hold finger where to go",       desktop: "Hold left mouse where to go" },
-      { action: "Fly to a spot",   touch: "Tap the spot",                  desktop: "Click the spot" },
-      { action: "Fly by keys",     touch: "—",                             desktop: "WASD in screen directions (W = up)" },
-      { action: "Focus a ship",    touch: "Tap it",                        desktop: "Click it (hover shows its stats)" },
-      { action: "Start / stop firing", touch: "Double-tap it",             desktop: "Double-click it" },
-      { action: "Pick up cargo",   touch: "Tap the ore",                  desktop: "Click the ore" },
-      { action: "Fly (secondary)", touch: "—",                             desktop: "W A S D" },
-      { action: "Change modules",  touch: "Fit button, drag a module onto the ship (or tap it, then tap a place)", desktop: "Fit button, drag a module onto the ship (or click, then click a place)" },
-      { action: "Galaxy map",      touch: "Tap the map",                   desktop: "Click the map" },
-    ],
-  },
-
-  // Flight view: 2D gameplay on one flat plane. The camera follows the ship.
-  // Everything you can touch lives ON the plane and moves 1:1. Background layers sit deeper,
-  // so they drift slower (parallax: 1 = moves with the world, 0 = fixed).
-  spaceView: {
-    shipScreenHeight: "≈ 10% of screen height (Micro). Most of the screen is open space to search.",
-    // The depth layers (play plane, grit, debris, nebula, planets, stars) and their parallax: data/layers.json (GDD.layers).
-    // GUI only: 1 art pixel = 2 real pixels on Full HD. Other screens: HUD.pixel in hud.js. The 3D world has a fixed camera angle; the player zooms between the limits of data/camera.json.
-    screen: [960, 540], // GUI art pixels on a Full HD screen
-    wrecksPerShip: 0.01, // found wrecks: 1 for every 100 living ships. Ships you destroy come on top
-    rocksPerScreen: 2, // on a Full HD screen (1920×1080)
-    rockSize: 2, // grid cells across at richness x1; a rock is rockSize × rich (3 at x1.5, 4 at x2). Any ship can pick any rock up. A Micro is 3 cells long.
-  },
+  // Size of a rock model (art/rocks.py): grid cells across at richness x1; a rock is rockSize × rich (3 at x1.5, 4 at x2). A Micro is 3 cells long.
+  spaceView: { rockSize: 2 },
 
   // Module levels M1–M4: data/marks.json (GDD.marks). Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
   // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of Lode and needs.
@@ -259,17 +133,6 @@ window.GDD = {
     // The start, our real Solar System (planets, au = real distance from the Sun, and the play layout): data/systems.json, merged as GDD.systems.
   },
 
-  // The history behind the world (docs/design/09-world.md). Told by story missions, never all at once.
-  history: [
-    { when: "About 12 billion years ago", name: "The First",       text: "Life starts early on one of the first rocky planets. Earth is 4.5 billion years old." },
-    { when: "Billions of years",          name: "The Sunlighters", text: "That life evolves longer than anyone, learns to move stars, then to build whole solar systems." },
-    { when: "Long ago",                   name: "The roads",       text: "They learn to cross black holes, leave bases beside some, and move on further than anyone can follow." },
-    { when: "1 billion – a few million years ago", name: "The others", text: "Wenna, Krett, Oolm and Tesk evolve, each in its own galaxy. None can cross a black hole." },
-    { when: "The last 50 000 years",      name: "The border wars", text: "Two species share each galaxy and fight where they meet: the Burn, the Scar." },
-    { when: "Now",                        name: "Earth",           text: "Grey, cities on the oceans, everything comes from space. Nobody has met another species." },
-    { when: "Your story",                 name: "You",             text: "A miner finds a Sunlighter base, crosses black holes, studies every species, and follows a dream." },
-  ],
-
   // Alien species. art: the 3D models' colours, palette names (art.palette): hull dark to light, then the glow; hull and accent are the pictures' and the GUI's.
   // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with Lode and their drop.
   species: [
@@ -302,40 +165,11 @@ window.GDD = {
     { id: "hush2", name: "",              of: "hush",                  at: "halo" },
   ],
 
-  // Between systems: jump at the edge, arrive at the edge of the next one (docs/design/05-energy-flight.md).
-  travel: { jumpSeconds: 10, cellsPerJump: 1, crossSeconds: 78, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano (Sol: 390 cells at 5 cells/s; the size comes from data/systems.json, the slowest ship 120 s). cellPrice: first value
-
   // The lab (docs/design/10-lab.md) lives in data/labgases.json, labmachines.json, labrecipes.json, labresearch.json and labtuning.json; GDD.lab is built from them at the end of this file.
 
 
   // NPC pilots, only in the Milky Way (docs/design/03-universe-zones.md).
   pilots: { perZone: { haven: [6, 10], frontier: [3, 5], badlands: [1, 2], void: [0, 0] }, lootSeconds: 10, xp: "share of damage" },
-
-  skills: {
-    pointsPerLevel: 1, // plus some from bosses and missions. Taking points back costs Lode, more each time.
-    branches: ["Mining", "Combat", "Flight", "Build", "Trade", "Science"],
-    keystones: [ // one per branch; each changes how you play
-      { branch: "Mining",  name: "Mining robot", does: "A module: while on, it picks up the rocks near you by itself" },
-      { branch: "Combat",  name: "Cloak",        does: "A module: 30 s invisible for 20 xenon from the lab; firing ends it" },
-      { branch: "Flight",  name: "Free jumps",   does: "Jumps cost no fuel cell" },
-      { branch: "Build",   name: "",             does: "Something that makes the lab more efficient; designed with the lab later" },
-      { branch: "Trade",   name: "Earth and back", does: "Jump to Earth Station and from there back to where you were" },
-      { branch: "Science", name: "Read alien chat", does: "Alien chat in plain English without research" },
-    ],
-  },
-
-  // Human stations: one of four looks (station-sprites.js). Alien stations look like their species' ships.
-  stations: {
-    perSystem: 1, // at most
-    size: 3000,   // px across on Full HD: 150 grid cells (1.1 km), 10 times the longest ship, more than a screen
-    services: ["market", "garage", "contracts", "respawn"],
-    looks: [
-      { id: "wheel", name: "Wheel" },
-      { id: "disc",  name: "Disc" },
-      { id: "rings", name: "Twin Ring" },
-      { id: "piers", name: "Open Docks" },
-    ],
-  },
 
   // The look of the 3D models (rules: docs/design/06-art-style.md -> Palette). The Blender kit (art/kit.py) builds its materials from these lists.
   // palette: the 32 colours every model takes its colours from, named by colour, never by use; nothing else may appear on a model.
@@ -434,64 +268,8 @@ window.GDD = {
   },
 
   // Waiting for the user, answered on the Questions page (design/questions.html). rec = the recommended option.
-  // When answered: apply it, move it to `decided`, log it in docs/decisions.md and delete it here.
+  // When answered: apply it, log it in docs/decisions.md and delete it here.
   openQuestions: [
-  ],
-  // Answered design questions (full log with dates: docs/decisions.md)
-  decided: [
-    { q: "Which engine draws the 3D world?", a: "Unity 6.7 LTS with URP, for web, Android and iOS. The user wants Unity; three.js was rejected." },
-    { q: "Game name?",                  a: "Galaxy Drifters." },
-    { q: "Main goal?",                  a: "Own everything. About a year at 1 hour a day." },
-    { q: "XP and levels?",              a: "Levels unlock ships and better modules." },
-    { q: "Enemy strength?",             a: "Depends on the galaxy, never on the player." },
-    { q: "What fills the year?",        a: "Story missions, contracts, bounties, hauling, named bosses. No ending: keep flying." },
-    { q: "Story?",                      a: "You start above Earth. A Sunlighter base teaches only your ship to cross black holes. The Sunlighters are a dream you never reach." },
-    { q: "Achievements?",               a: "Pictures for the player, like on Steam. They change nothing in the game." },
-    { q: "Ship paints?",                a: "For all your ships. Three are bought, two are won in side threads." },
-    { q: "Death penalty?",              a: "The ship and its cargo are lost. Lode, salvage and all modules stay. Get the ship back for 10% of its price, or take a free Nano." },
-    { q: "Ships?",                      a: "11 ship classes with a fixed inner grid, laser slots and engine slots. Looks are separate from the grid." },
-    { q: "Owning ships?",               a: "Own several, fly one. Switch at any station. Every ship remembers its own setup." },
-    { q: "Where can you fit modules?",  a: "Anywhere outside combat. Only switching ships needs a station." },
-    { q: "Travel between star systems?", a: "Edge jumps: 10 s and one fuel cell from the edge of one system to the next." },
-    { q: "Crafting?",                   a: "Only in the lab on every ship: fuel cells and module parts, from gas." },
-    { q: "Mandatory modules?",          a: "None. No bridge, no corridors. Any mix of modules flies." },
-    { q: "Power?",                      a: "Every ship has some built in. Generators add power and a battery. An empty battery slows modules down, never stops them." },
-    { q: "Module levels?",              a: "M1 to M4. Shield, Generator and Cargo grow from 1×1 to 2×2. Everything else stays 1×1." },
-    { q: "Shared modules?",             a: "One module can be in the setups of many ships at once. Only selling removes it." },
-    { q: "Repair?",                     a: "Free. Shields recharge even in combat (5 s pause after reaching zero), HP only outside combat." },
-    { q: "Currency?",                   a: "Lode (purple crystal, LD). A second, premium currency, Antimatter, is shown in the HUD and spent on nothing yet." },
-    { q: "Do Map / Build pause?",       a: "Never. The world keeps moving." },
-    { q: "Art pipeline?",               a: "Blender builds every model from code (the kit in art/); AI models and checks renders. Game code adds paint, guns, fire and effects. No PixelLab for models." },
-    { q: "Universe generation?",        a: "31 hexagon star systems in four galaxy shapes, by hand. The seed places ores and enemies." },
-    { q: "Travel between galaxies?",    a: "Black holes, only for you, after the Sunlighter base." },
-    { q: "Skills?",                     a: "One point per level on a hexagon board, keystones at the ends. Technology needs a level and a mission." },
-    { q: "Other pilots?",               a: "NPC pilots live like players, never start a fight with you (only the one you hit fights back), share kills by damage." },
-    { q: "Crew NPCs?",                  a: "Never. You are alone on your ship." },
-    { q: "System effects?",             a: "Radiation drains shields (never the hull) in battlefield systems. Dark shortens how far you and the enemies see. The star never affects the ship." },
-    { q: "Ore tiers?",                  a: "The galaxy's geography decides them (centre, arms, arm ends), not the zone." },
-    { q: "Alien drops?",                a: "Like salvage: kept apart, never lost, never sold. They pay for alien modules." },
-    { q: "Module parts?",               a: "Made in the lab. M3 needs 2, M4 needs 5, on top of Lode, ore and salvage." },
-    { q: "Named bosses?",               a: "Two per galaxy: the Wakeful's Oru and the Quiet One, a Krett, a Wenna, an Oolm and a Tesk boss, and two of the Hush." },
-    { q: "Keystones?",                  a: "Mining robot, Cloak, Free jumps, a lab one (later), Earth and back, Read alien chat." },
-    { q: "Intro?",                      a: "30–60 s on the first start, skippable: an HR training of the mining office that teaches mining and fighting, made of scenes with the game's own 3D models." },
-    { q: "Accounts?",                   a: "Nickname and password, or Google. No email, no email codes, no GitHub sign-in." },
-    { q: "Sound and music?",            a: "Silent until M7." },
-    { q: "Black-hole hexagon?",         a: "A normal system you fly through, the black hole in the middle (fly into it to cross); no station, few rocks, enemies around." },
-    { q: "Fuel cells carried?",         a: "Yours, in the lab's cell store: 4 at the start, upgraded up to 100." },
-    { q: "System names?",               a: "Keep the AI's first names for the 18 new systems; rename any later on the board." },
-    { q: "Ores in a system?",          a: "Exactly two, nothing else; low tiers at the arm ends (and all around Sol), high tiers next to the black hole; one hot arm, one icy." },
-    { q: "Rich systems?",              a: "Bigger rocks that give more: x1 arm end (2 cells), x1.5 middle (3 cells), x2 next to the black hole (4 cells); 70 pieces at x1." },
-    { q: "Map?",                        a: "Few systems, one hexagon each, in the galaxy's shape: Milky Way and Ember 9 (two curved arms), Shroud 7 packed, Halo a ring of 6. One hexagon per galaxy is its black hole." },
-    { q: "Heat?",                       a: "Engines run hot: top speed is 30% lower in a heat system." },
-    { q: "Forgotten password?",         a: "No recovery: the server's copy is lost, the save on the device stays." },
-    { q: "Camera?",                     a: "Fixed north-up, looking almost straight down with a slight perspective (about 24° tilt); the ship model turns and stays centred. Interior view is ship-up." },
-    { q: "Art style?",                  a: "Dark industrial low poly 3D for the world: ships, modules, rocks, stations, planets. The GUI stays pixel art." },
-    { q: "Ships in flight?",            a: "Live 3D models that turn freely on the flat play plane. Guns and engine fire are separate parts." },
-    { q: "Ship colours?",               a: "Gunmetal and rust by default, then a paint with a main and an accent colour." },
-    { q: "Fit screen?",                 a: "The ship's inside as a 3D model from above; the module grid is flat metal plates." },
-    { q: "Fighting?",                   a: "Click a ship to focus it, double-click to start or stop firing. An angry enemy follows you until you are very far away." },
-    { q: "Pixel size?",                 a: "GUI only: 2 real pixels on Full HD. The 3D world has a fixed camera angle; the player zooms with the wheel or a pinch." },
-    { q: "Controls?",                   a: "Point-to-move: hold to steer toward the pointer, tap/click to fly to a spot, or the system map from afar. WASD on desktop flies in screen directions." },
   ],
 
   // Galaxy by galaxy. No deadline, so no weeks; if something must wait, species wait first.
@@ -567,11 +345,11 @@ window.GDD.universe.systems = window.GDD.starmap;
   };
 }
 
-// Numbers that left shipRules for the mechanic that reads them (data/combat.json, data/mining.json): the design pages and tools still look in shipRules.
+// Numbers that left shipRules for the mechanic that reads them (data/combat.json, data/mining.json): the tools still look in shipRules.
 {
   const one = topic => (window.GDD[topic] || []).find(e => e.id === 'default');
   const combat = one('combat'), mining = one('mining');
-  if (combat) for (const k of ['hullRepair', 'laserRange', 'enemyForgets', 'shieldPause', 'combatSeconds']) window.GDD.shipRules[k] = combat[k];
+  if (combat) for (const k of ['hullRepair', 'shieldPause', 'combatSeconds']) window.GDD.shipRules[k] = combat[k];
   if (mining) window.GDD.shipRules.loot = { asteroid: mining.perRock };
   const fit = one('fit'), trade = one('trade'), levels = one('levels'), start = one('start'), R = window.GDD.shipRules;
   if (fit) { R.corePower = { base: fit.powerBase, perSlot: fit.powerPerSlot }; R.coreEnergy = fit.energy; R.minPower = fit.minPower; }

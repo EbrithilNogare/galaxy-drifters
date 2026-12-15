@@ -10,7 +10,7 @@ You are the orchestrator (main session, Opus, high effort). You decide, brief, j
 ## The board
 https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK — data: `db_list` / `db_write`, slug `c9f7e874-8638-431a-81ae-72e063a244d0`, collection `tasks`.
 Task: `{ title, note, status, type, priority, size, milestone, blockedBy, question, answer, order }`. `type`: design, art, story, balance, code, server, tools. `priority` 1 high … 3 low. `size` S one session, M a few, L many (split it). `milestone`: `gdd-data.js` → `roadmap`. A note starting `[PC]` needs Unity or Blender on the user's PC.
-Status: `idea` → `ready` → `doing` → `check` (the user tries it) → `done`. Only the user moves a task to `done`. New tasks get every field. When `roadmap` changes, republish the page with `gdd-data.js` and `data.gen.js` (`publish_files`; gdd-data.js fails without data.gen.js).
+Status: `idea` → `ready` → `doing` → `check` (the user tries it) → `done`. Only the user moves a task to `done`. New tasks get every field. When `roadmap` changes, republish the page with `gdd-data.js`, `data.gen.js` and `design.gen.js` (`publish_files`; gdd-data.js fails without data.gen.js).
 **Next task** = `ready`, nothing in `blockedBy` unfinished, can run in this session (`[PC]` needs `node tools/unity.js compile` to work here), then lowest `priority`, earliest milestone, lowest `order`.
 
 ## Model feedback

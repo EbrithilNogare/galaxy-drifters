@@ -3,7 +3,7 @@ id: max
 name: Max
 family: ships
 code: art/fleet2.py
-source: design/ship-sprites.js (the plan, via art/plan.js)
+source: art/plans.json (the plan, via art/plan.js)
 ---
 ## Job
 The line ship: the all-rounder of the Max class, a lot of guns on two long pods.

@@ -11,7 +11,7 @@ Code: `art/` (run everything from there; Blender 5.2: `C:\Program Files\Blender 
 ## Files
 | File | What |
 |---|---|
-| `plan.js` | The ship's top-down plan from the pixel art (`design/ship-interiors.js`), in grid cells |
+| `plan.js` | The ship's top-down plan from `art/plans.json` (baked from the old pixel art), in grid cells |
 | `kit.py` | Mesh builder, materials from `gdd-data.js`, the **part library** (`part_def`, `B.place`, `lib_mesh`, `tri_count`) |
 | `shipkit.py` | The recipe as code: `Ship` (plan + scale), `Loft`, slots, roof detail (`greeble`), `Props` (furniture and rows), the lab, `deck_core` (the deck every ship starts with), the checks |
 | `fleet2.py` | The Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Transporter on shared helpers (`DESIGNS` of `fleet.py` includes it). A plan with a separate nose (Mid and Max Transporter) names one outline in `shipkit.BODY` |

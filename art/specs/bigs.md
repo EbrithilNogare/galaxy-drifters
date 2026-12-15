@@ -3,7 +3,7 @@ id: bigs
 name: Big Speed
 family: ships
 code: art/fleet2.py
-source: design/ship-sprites.js (the plan, via art/plan.js)
+source: art/plans.json (the plan, via art/plan.js)
 ---
 ## Job
 The delta: a big fast ship that wants to dive in, shoot and leave.

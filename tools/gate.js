@@ -5,7 +5,7 @@
              Globs: * within a folder, ** across folders, a trailing / = everything below.
    --before  the snapshot: files changed before the task and not touched since are left out (touched again → counted).
    Runs: tools/check.js, tools/guard.js; Unity compile + test when game/ or data/ changed (skipped where Unity is not
-   installed); tools/balance.js when design/gdd-data.js, design/ship-rules.js or data/ changed.
+   installed); tools/balance.js when design/gdd-data.js, tools/ship-rules.js or data/ changed.
    LOOK lists protected files, scenes and prefabs that changed: read their diff yourself; a loosened check needs the
    user's yes (docs/agents.md → Guardrails). Exit 0 = PASS, 3 = LOOK, 1 = FAIL. Judgment is the reviewer's. */
 const { execFileSync, spawnSync } = require('node:child_process'), crypto = require('node:crypto'), fs = require('node:fs'), path = require('node:path');
@@ -63,7 +63,7 @@ function main() {
     if (unity) { if (run('unity compile', ['tools/unity.js', 'compile'])) { run('unity test', ['tools/unity.js', 'test']); run('unity playmode', ['tools/unity.js', 'test', 'playmode']); } } // playmode too: the boot smoke test went red on GitHub only (2026-12-12)
     else ran.push('skip unity (not installed here: GitHub\'s Unity check proves it after the push)');
   }
-  if (changed.some(f => /^(design\/(gdd-data|ship-rules)\.js$|data\/)/.test(f))) run('balance.js', ['tools/balance.js']);
+  if (changed.some(f => /^(design\/gdd-data\.js$|tools\/ship-rules\.js$|data\/)/.test(f))) run('balance.js', ['tools/balance.js']);
 
   console.log(ran.join('\n'));
   console.log(`changed: ${changed.length} file(s)${all.length > changed.length ? `, ${all.length - changed.length} left out (changed before the task, untouched)` : ''}`);
