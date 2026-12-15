@@ -40,7 +40,8 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Planned
 ### Hierarchy and jumps
 - Universe → 4 galaxies → 31 systems → bodies (star, planets, moons, belts, nebulae, stations, wrecks). Galaxies and systems are placed by hand; the seed only places ores and enemies.
-- **Edge jumps:** the old design had every system a hexagon you leave through one of six sides to the neighbour on that side. **Open: systems are circles now**, so how a jump leaves a system, and what the hexagon grid of `starmap.json` still means, is undecided. Fuel cells pay (`05-energy-flight.md`).
+- **Jumps:** from anywhere in a system's **jump ring** (the outer 20 % of the radius, from 0.8 × radius to the rim) you charge the jump drive and pick a neighbour on the galaxy map; neighbours are the galaxy map's jump links (the hexagon grid of `starmap.json` only places the stars). One fuel cell a jump (`05-energy-flight.md`).
+- **The rim is a soft border** (replaces today's clamp): behind it no ores and no pilots spawn, and stray asteroids fall on your ship (the system's gravity is too weak to sweep them up), harder the longer you stay out and the further you are from the star. Nothing else stops you; stay too long and you lose the ship.
 - **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
 - Other systems get their own bodies, stations and layout; today they have none.
 - Systems are about a minute or two across.
