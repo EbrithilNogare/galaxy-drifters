@@ -26,6 +26,7 @@ def chunks():
     import fleet
     srcs = []
     for sid in fleet.DESIGNS:
+        if sid in fleet.VARIANTS: continue
         objs = fleet.build(sid)
         bpy.data.objects.remove(objs[1])
         srcs.append([objs[0], objs[2]] + [o for o in objs[3:]])
