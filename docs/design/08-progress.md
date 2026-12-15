@@ -24,7 +24,8 @@ The level badge shows a rank (`data/ranks.json`): seven star classes M K G F A B
 - Earth's text is dry corporate humour (`09-world.md` → Voice).
 
 ### Achievements
-For the player only, like Steam: picture, name, line. They give nothing in the game yet. Each is a counter the game already counts reaching a goal (`data/achievements.json`, `achkinds.json`, `achcounts.json`); screen: Settings → Achievements; a popup when earned; saved. Counters of unbuilt features (jumps, galaxies, paints) stay at 0.
+For the player only, like Steam: picture, name, line. They give nothing in the game yet. Each is a counter the game already counts reaching a goal (`data/achievements.json`, `achkinds.json`, `achcounts.json`); a popup when earned; saved. Counters of unbuilt features (jumps, galaxies, paints) stay at 0.
+Screen (Settings → Achievements, the round-4 pick "Kind dials"): six hexagon dials across the top, one per kind (`achkinds.json`: Mining, Fight, Fleet, Travel, Missions, History), each with the share earned as a big percentage (done/all × 100) and done/all, the progress toward the next ones (partial counts included) as light along its edge, and the kind's name; a press lights a dial and lists that kind's achievements under the dials as wide rows (medal with the achievement's picture, name, line, and a bar with `count/goal` or "Earned" in gold), in the order of the data. The list scrolls when it is longer than the room (a phone's page shows about three rows). The first open in a run stands on the kind the player counted something for last (else the last one earned, else Mining), then on the last dial pressed. On a phone every dial is at least `phoneTapMin` high. No date is saved with an achievement, so a done row shows no date.
 
 ### Balance tool
 `node tools/balance.js` plays the whole year in numbers for a normal player, one who does only the best-paid thing, and one with a Lode trick. If it complains, change **prices** first, then XP and levels; change how ships feel (speed, damage) only for a reason. `--suggest` prints ship prices that hit the goals, `--enemies` shows every fight. `balance.guess` holds guesses about how people play: replace them with measured times as the game runs.
@@ -39,7 +40,8 @@ For the player only, like Steam: picture, name, line. They give nothing in the g
   - a lab keystone (designed with the lab later);
   - Earth and back: jump to Earth Station and from there back to where you were;
   - read alien chat without research.
-- **Technology:** a module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission. There is no collection log; achievements count the rest. An achievement may later give a reward (not decided).
+- **Technology:** a module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission. There is no collection log; achievements count the rest.
+- **Achievement rewards:** an achievement may also give a reward (what kind is not decided: Lode, a paint, a title, a module). Not built; the screen shows only the picture, name, line and progress.
 - **Enemies** are as strong as their galaxy (`enemies`), never as the player. Going home later feels easy. A boss is too strong for the ship you arrive with, but some fully fitted ship can beat it.
 - **More contracts:** Deliver (pieces × distance, best ship Transporter) and Hunt (HP and shield of the enemy, best ship Fighter) beside Collect (Speed), so every ship stays useful. Contracts also from the owner's station in other galaxies. Story missions in the four chapters: `09-world.md`.
 - **Paints** are bought or won in side threads (`09-world.md`).

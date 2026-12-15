@@ -41,7 +41,7 @@ namespace GD.UI
             return img;
         }
 
-        /// <summary>A hexagon plate pointed left and right (the honeycomb's cells). w should be at least <see cref="Frames.PlateMinWidth"/>.</summary>
+        /// <summary>A hexagon plate pointed left and right (hexagons pointed left and right, used by proposal pictures). w should be at least <see cref="Frames.PlateMinWidth"/>.</summary>
         public static Image Plate(Transform parent, float x, float y, float w, int h, FrameStyle? style = null, Corner corner = Corner.TopLeft)
         {
             var img = Rect("Plate", parent, x, y, w, h, corner).gameObject.AddComponent<Image>();

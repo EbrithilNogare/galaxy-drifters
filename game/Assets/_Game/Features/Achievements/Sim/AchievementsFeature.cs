@@ -24,6 +24,8 @@ namespace GD.Features.Achievements.Sim
         public int[] Counts;
         public bool[] Got;
         public int Total, Last;
+        /// <summary>The counter that was added to last (its place in data/achcounts.json), or -1: the screen opens on the kind it belongs to. Not saved and not in the hash: it only says where the player was last busy in this run.</summary>
+        public int Touched;
         /// <summary>The counters' ids, kept for the state document (the same array as the system's).</summary>
         public string[] Ids;
 
@@ -42,7 +44,7 @@ namespace GD.Features.Achievements.Sim
         }
     }
 
-    /// <summary>One of the six sides of the honeycomb, an entry of data/achkinds.json: its name and colour.</summary>
+    /// <summary>One of the six kinds, an entry of data/achkinds.json: its name and colour (a dial of the Achievements screen).</summary>
     public sealed class AchievementKind : IEntry
     {
         public string Id { get; }

@@ -40,7 +40,7 @@ window.GDD = {
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["missions"],          milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
-      { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the honeycomb screen in Settings, a popup, saved in the save" },
+      { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the kind-dial screen in Settings, a popup, saved in the save" },
       { id: "settings",   deps: [],                    milestone: "M1", desc: "The gear screen: Graphics (anti-aliasing, quality, GUI scale) and the sections other features and the Debug plugin add (Achievements, Account, Debug)" },
     ],
   },

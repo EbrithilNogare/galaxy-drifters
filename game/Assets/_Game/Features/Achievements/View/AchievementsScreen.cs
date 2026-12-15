@@ -5,18 +5,17 @@ using GD.Core.View;
 using GD.Features.Achievements.Sim;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GD.Features.Achievements.View
 {
-    /// <summary>The Achievements section of the Settings screen (docs/design/09-world.md; the honeycomb of decisions 2026-12-06 and 2026-12-07, a port of design/gdd.html awards): one big hexagon of cells cut into six touching
-    /// triangles, one per kind, each facing its own edge, each cell the picture of one achievement, filled from the middle outward; the middle is the total. Gold is earned, an orange edge marks the three
-    /// closest to done, and the one pressed shows large on the right: its name, its line, its kind and how much is left. The pictures are pictograms of the kit (a gem in the mineral's colour, the ship and the
-    /// wrench) until the sprites of the design doc come over. Made again when what it shows changes; the rest of the time it only reads the Sim.</summary>
+    /// <summary>The Achievements section of the Settings screen (docs/design/08-progress.md → Achievements; the round-4 pick "Kind dials"): six hexagon dials across the top, one per kind (data/achkinds.json), each
+    /// showing its kind's progress as light along its edge, the share earned as a percentage, done/all and its name; the one pressed is lit. Under them the chosen kind's achievements are wide rows (<see cref="AchievementRows"/>)
+    /// in a list that scrolls when it is longer than the room. The first time it opens it stands on the kind the player counted something for last (else the last one earned, else the first kind); after that on
+    /// the last one pressed. Made again when what it shows changes (the scroll place is kept); the rest of the time it only reads the Sim.</summary>
     public sealed class AchievementsScreen : MonoBehaviour, IScreenRefresh
     {
-        const float Cell = 30f;   // the design's cell size: a frame 58 × 52, a hexagon behind it 68 × 62
-
-        static string chosen;   // kept for the run: a rebuild (the GUI changed size) stays on the same one
+        static string chosen;   // the kind's id, kept for the run: a rebuild (the GUI changed size) stays on the same one
 
         ViewContext view;
         RectTransform root;
@@ -25,11 +24,19 @@ namespace GD.Features.Achievements.View
         AchievementKind[] kinds;
         Counter[] counters;
         string shownKey;
+        UiScroll list;
 
-        /// <summary>The id of the achievement shown large.</summary>
+        /// <summary>The id of the kind shown.</summary>
         public string Chosen => chosen;
-        /// <summary>The cell buttons made, one per achievement (the tests press them).</summary>
-        public readonly Dictionary<string, UnityEngine.UI.Button> Cells = new Dictionary<string, UnityEngine.UI.Button>();
+        /// <summary>The dial of each kind, by the kind's id (the tests press them).</summary>
+        public readonly Dictionary<string, Button> Dials = new Dictionary<string, Button>();
+        /// <summary>The ids of the achievements listed, top to bottom.</summary>
+        public readonly List<string> Shown = new List<string>();
+        /// <summary>The list under the dials (the tests ask whether it scrolls and move it).</summary>
+        public UiScroll List => list;
+
+        /// <summary>Forgets the kind pressed last, so the next screen opens on its own pick (pictures and tests call it; the game does not: the choice stays for the run).</summary>
+        public static void Forget() => chosen = null;
 
         internal void Init(ViewContext v, bool isBig)
         {
@@ -38,7 +45,7 @@ namespace GD.Features.Achievements.View
             all = ToArray(v.Data.Get(Achievement.Topic()));
             kinds = ToArray(v.Data.Get(AchievementKind.Topic()));
             counters = ToArray(v.Data.Get(Counter.Topic()));
-            Build();
+            Build(false);
         }
 
         static T[] ToArray<T>(IReadOnlyList<T> items)
@@ -50,8 +57,7 @@ namespace GD.Features.Achievements.View
 
         public void Refresh()
         {
-            var key = Key();
-            if (key != shownKey) Build();
+            if (Key() != shownKey) Build(true);
         }
 
         Achieved Now => view.Driver.Sim.World.Find<Achieved>() is { } store && store.Has(view.Player) ? store.Get(view.Player) : default;
@@ -63,201 +69,103 @@ namespace GD.Features.Achievements.View
             return 0;
         }
 
+        bool Has(Achieved a, int i) => a.Got != null && a.Got[i];
+
+        /// <summary>What the screen shows, in one string: the kind, the number earned and every counter.</summary>
         string Key()
         {
             var a = Now;
             if (a.Counts == null) return "none" + chosen;
-            var x = Find(chosen);
-            return $"{a.Total}/{chosen}/{(x == null ? 0 : CountOf(a, x))}";
+            var h = 17;
+            foreach (var c in a.Counts) h = h * 31 + c;
+            return $"{chosen}/{a.Total}/{h}";
         }
 
-        Achievement Find(string id) { foreach (var x in all) if (x.Id == id) return x; return null; }
-
-        bool Has(Achieved a, int i) => a.Got != null && a.Got[i];
-
-        void Build()
-        {
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
-            Cells.Clear();
-            var now = Now;
-            shownKey = Key();
-            int z = big ? 2 : 1, W = (int)root.sizeDelta.x, H = (int)root.sizeDelta.y;
-            int detailW = Mathf.Min(Mathf.RoundToInt(W * 0.34f), (big ? 300 : 250)), leftW = W - detailW - 8 * z;
-            // near: the three not earned that are the closest to their goal
-            var near = new List<int>();
-            for (var i = 0; i < all.Length; i++) if (!Has(now, i)) near.Add(i);
-            near.Sort((u, v) => Share(now, all[v]).CompareTo(Share(now, all[u])));
-            if (near.Count > 3) near.RemoveRange(3, near.Count - 3);
-            if (chosen == null || Find(chosen) == null) chosen = near.Count > 0 ? all[near[0]].Id : all[0].Id;
-
-            var most = 1;
-            foreach (var k in kinds) { var n = 0; foreach (var x in all) if (x.Kind == k.Id) n++; most = Mathf.Max(most, n); }
-            var sides = Honeycomb.Sides(most);
-            var s = FitSize(sides, leftW, H, z);
-            float cx = leftW / 2f, cy = H / 2f;
-            Vector2 At(HoneyCell c) => new Vector2(Mathf.Round(cx + s * 1.5f * c.Q), Mathf.Round(cy + s * Mathf.Sqrt(3f) * (c.R + c.Q / 2f)));
-            float k1 = s / Cell;
-            int fw = Mathf.RoundToInt(58 * k1), fh = Mathf.RoundToInt(52 * k1), bw = Mathf.RoundToInt(68 * k1), bh = Mathf.RoundToInt(62 * k1);
-            var gotTotal = 0;
-            for (var i = 0; i < kinds.Length; i++)
-            {
-                var kind = kinds[i];
-                var color = Palette.Hex(kind.Color);
-                var tint = new Color32(color.r, color.g, color.b, 128);
-                var list = new List<int>();
-                for (var j = 0; j < all.Length; j++) if (all[j].Kind == kind.Id) list.Add(j);
-                var got = 0;
-                foreach (var j in list) if (Has(now, j)) got++;
-                gotTotal += got;
-                var cells = sides[i];
-                for (var j = 0; j < cells.Count; j++)
-                {
-                    var p = At(cells[j]);
-                    var back = Kit.Hex(root, (int)p.x - bw / 2, (int)p.y - bh / 2, bw, bh, tint);   // the kind's colour shows round every cell, also the empty ones
-                    back.raycastTarget = false;
-                    if (j >= list.Count) { Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, new FrameStyle(Palette.A(color, .3f), Palette.A(Color32.Lerp(Palette.Glass, color, .18f), .9f))); continue; }
-                    Cell_(list[j], now, p, fw, fh, near.Contains(list[j]), Color(kind));
-                }
-                // the kind's name sits outside its edge
-                var b = Honeycomb.Aim(i) * Mathf.Deg2Rad;
-                var d = 1.5f * Honeycomb.Rings(most) * s;
-                var side = Mathf.Abs(Mathf.Sin(b)) > 0.1f;
-                var lx = cx + Mathf.Cos(b) * d + Mathf.Sign(Mathf.Cos(b)) * (s * (side ? 3.5f : 1.3f) + kind.Name.Length * 7 * z / 2f);
-                var ly = cy + Mathf.Sin(b) * d * (side ? 0.85f : 0f);
-                Kit.Text(root, kind.Name, lx, ly - 8 * z, color, z, .5f);
-                Kit.Text(root, got + "/" + list.Count, lx, ly + (big ? 10 : 4), got == list.Count ? Palette.Gold : Palette.Dim, z, .5f);
-            }
-            var mid = Kit.Plate(root, (int)cx - fw / 2, (int)cy - fh / 2, fw, fh, FrameStyle.Tint(Palette.Lode, 1f, .3f));
-            var total = gotTotal + "/" + all.Length;
-            var ts = UiFont.WidthUnits(total, z) <= fw - 6 ? z : 1;
-            Kit.Text(mid.transform, total, fw / 2f, (fh - 7 * ts) / 2f, Palette.White, ts, .5f);
-            Detail(now, W - detailW, 0, detailW, H, z);
-        }
-
-        static Color32 Color(AchievementKind k) => Palette.Hex(k.Color);
-
-        float Share(Achieved a, Achievement x) => Mathf.Clamp01(CountOf(a, x) / (float)x.Goal);
-
-        /// <summary>The largest cell size (up to the design's 30) at which the cells and the names fit the room, in whole units.</summary>
-        float FitSize(List<HoneyCell>[] sides, int w, int h, int z)
-        {
-            for (var s = 30; s > 8; s--)
-            {
-                float minX = 0, maxX = 0, minY = 0, maxY = 0;
-                void Take(float x, float y, float rx, float ry) { minX = Mathf.Min(minX, x - rx); maxX = Mathf.Max(maxX, x + rx); minY = Mathf.Min(minY, y - ry); maxY = Mathf.Max(maxY, y + ry); }
-                foreach (var side in sides)
-                    foreach (var c in side) Take(s * 1.5f * c.Q, s * Mathf.Sqrt(3f) * (c.R + c.Q / 2f), 34f * s / Cell, 31f * s / Cell);
-                var rings = Honeycomb.Rings(MostOfAKind());
-                for (var i = 0; i < kinds.Length; i++)
-                {
-                    var b = Honeycomb.Aim(i) * Mathf.Deg2Rad;
-                    var d = 1.5f * rings * s;
-                    var side = Mathf.Abs(Mathf.Sin(b)) > 0.1f;
-                    var half = kinds[i].Name.Length * 7 * z / 2f + 3;
-                    Take(Mathf.Cos(b) * d + Mathf.Sign(Mathf.Cos(b)) * (s * (side ? 3.5f : 1.3f) + half - half), Mathf.Sin(b) * d * (side ? 0.85f : 0f), half + 2, 14 * z);
-                    maxX = Mathf.Max(maxX, Mathf.Cos(b) * d + Mathf.Sign(Mathf.Cos(b)) * (s * (side ? 3.5f : 1.3f) + half * 2));
-                    minX = Mathf.Min(minX, Mathf.Cos(b) * d + Mathf.Sign(Mathf.Cos(b)) * (s * (side ? 3.5f : 1.3f) + half * 2));
-                }
-                if (maxX - minX <= w - 8 && maxY - minY <= h - 4) return s;
-            }
-            return 8;
-        }
-
-        int MostOfAKind()
+        int Longest()
         {
             var most = 1;
             foreach (var k in kinds) { var n = 0; foreach (var x in all) if (x.Kind == k.Id) n++; most = Mathf.Max(most, n); }
             return most;
         }
 
-        void Cell_(int index, Achieved now, Vector2 p, int fw, int fh, bool nearOne, Color32 kindColor)
+        string FirstKind(Achieved a)
         {
-            var a = all[index];
-            var earned = Has(now, index);
-            var on = a.Id == chosen;
-            var style = on ? FrameStyle.Lit
-                : nearOne ? FrameStyle.Chosen
-                : earned ? FrameStyle.Tint(Palette.Gold, .9f, .25f)
-                : FrameStyle.Tint(kindColor, .35f, .1f);
-            var frame = Kit.Plate(root, (int)p.x - fw / 2, (int)p.y - fh / 2, fw, fh, style);
-            // on a phone the press takes at least a finger's height (data/hud.json phoneTapMin), centred on the cell, even where the honeycomb draws the cell smaller
-            int tap = big ? view.Hud.TapMin : 0, hw = Mathf.Max(fw, tap), hh = Mathf.Max(fh, tap);
-            var hit = Kit.Rect("Cell " + a.Id, frame.transform, (fw - hw) / 2f, (fh - hh) / 2f, hw, hh).gameObject.AddComponent<UnityEngine.UI.Image>();
-            hit.color = new Color(0, 0, 0, 0);
-            var button = hit.gameObject.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = frame;
-            button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
-            var id = a.Id;
-            button.onClick.AddListener(() => { chosen = id; Build(); });
-            Cells[a.Id] = button;
-            Picture(frame.transform, a, fw / 2f, fh / 2f, 1, earned ? 1f : 0.45f);
-        }
-
-        /// <summary>The achievement's picture centred at (cx, cy): a gem in the mineral's colour, the ship, or the wrench, <paramref name="k"/> times the cell's size.</summary>
-        void Picture(Transform parent, Achievement a, float cx, float cy, int k, float alpha)
-        {
-            if (a.PicKind == "resource")
+            if (a.Counts != null)
             {
-                var res = Resource.Find(view.Data, a.Pic);
-                var color = res == null ? Palette.Dim : Palette.Hex(res.Color);
-                int w = 20 * k, h = 18 * k;
-                var gem = Kit.Plate(parent, Pixel.Round(cx) - w / 2, Pixel.Round(cy) - h / 2, w, h, FrameStyle.Tint(color, 1f, .55f));
-                gem.canvasRenderer.SetAlpha(alpha);
-                return;
+                if (a.Touched >= 0 && a.Touched < counters.Length)
+                    foreach (var x in all) if (x.Counter == counters[a.Touched].Id) return x.Kind;
+                if (a.Last >= 0 && a.Last < all.Length) return all[a.Last].Kind;
             }
-            var icon = Kit.Icon(parent, a.PicKind == "ship" ? "Garage" : "Fit", cx, cy, k);
-            icon.canvasRenderer.SetAlpha(alpha);
+            return kinds[0].Id;
         }
 
-        void Detail(Achieved now, int x0, int y0, int w, int h, int z)
+        void Build(bool keepScroll)
         {
-            var a = Find(chosen);
-            var index = Array.IndexOf(all, a);
-            var card = Kit.Card(root, x0, y0 + 2, w, h - 4, 6, FrameStyle.Glass);
-            var earned = Has(now, index);
-            Picture(card.transform, a, w / 2f, 20 * z + 22, 2, earned ? 1f : 0.45f);
-            var y = 20 * z + 56;
-            var nameSize = UiFont.WidthUnits((a.Name), 2) <= w - 20 && big ? 2 : z;
-            Kit.Text(card.transform, a.Name, w / 2f, y, earned ? Palette.GoldText : Palette.White, nameSize, .5f);
-            y += (big ? 26 : 16);
-            foreach (var line in Wrap(UiFont.Normalize(a.Text), (w - 24) / (UiFont.Advance * z)))
+            var scrollY = keepScroll && list ? list.Content.anchoredPosition.y : 0f;
+            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
+            Dials.Clear(); Shown.Clear();
+            var now = Now;
+            if (chosen == null || Array.FindIndex(kinds, k => k.Id == chosen) < 0) chosen = FirstKind(now);
+            shownKey = Key();
+            int W = (int)root.sizeDelta.x, H = (int)root.sizeDelta.y, tap = view.Hud.TapMin;
+            var s = new AchievementRows.Sizes(big);
+            int rowH = big ? Mathf.Max(tap, 60) : 52, gap = big ? 8 : 6, pad = 6;
+            float step = W / (float)kinds.Length;
+            int dh = Mathf.Min(big ? 88 : 100, Mathf.FloorToInt((step - 8) / .866f));
+            int nameH = Mathf.CeilToInt(7 * s.Kind), below = 6 + nameH + (big ? 12 : 10);
+            var least = big ? tap : 64;
+            if (H - pad - dh - below < rowH * 1.5f + gap) dh = Mathf.Max(least, Mathf.FloorToInt(H - pad - below - rowH * 1.5f - gap));   // a short page gives the list room first, but never makes a dial smaller than a finger
+            for (var k = 0; k < kinds.Length; k++) Dial(kinds[k], now, step * (k + .5f), pad, dh, s);
+
+            var top = pad + dh + below;
+            if (!big) rowH = Mathf.Clamp((H - top - (Longest() - 1) * gap) / Longest(), rowH, 72);   // a desktop page grows its rows until the longest kind fits without scrolling
+            list = UiScroll.Make(root, 0, top, W, Mathf.Max(0, H - top));
+            var y = 0;
+            for (var i = 0; i < all.Length; i++)
             {
-                Kit.Text(card.transform, line, w / 2f, y, Palette.Dim, z, .5f);
-                y += big ? 20 : 12;
+                if (all[i].Kind != chosen) continue;
+                var kind = kinds[Array.FindIndex(kinds, k => k.Id == chosen)];
+                AchievementRows.Row(list.Content, view, all[i], Palette.Hex(kind.Color), CountOf(now, all[i]), Has(now, i), y, W, rowH, big);
+                Shown.Add(all[i].Id);
+                y += rowH + gap;
             }
-            y += 8;
-            var kind = kinds[Array.FindIndex(kinds, k => k.Id == a.Kind)];
-            Kit.Text(card.transform, kind.Name, w / 2f, y, Palette.Hex(kind.Color), z, .5f);
-            y += big ? 20 : 14;
-            if (earned) { Kit.Text(card.transform, "Earned", w / 2f, y, Palette.Good, z, .5f); return; }
-            var have = CountOf(now, a);
-            var said = Spaced(have) + "/" + Spaced(a.Goal);
-            var bs = UiFont.WidthUnits(said, z) <= w - 28 - 12 ? z : 1;
-            var bar = Kit.Bar(card.transform, 14, y, w - 28, big ? 20 : 16, BarKind.Cargo, "", bs);
-            bar.Set(have, a.Goal, said);
-            y += big ? 28 : 22;
-            Kit.Text(card.transform, Spaced(a.Goal - have) + " to go", w / 2f, y, Palette.Chosen, z, .5f);
+            list.FitContent();
+            var max = Mathf.Max(0f, list.Content.sizeDelta.y - list.Viewport.rect.height);
+            list.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(scrollY, 0f, max));
         }
 
-        static string Spaced(long n)
+        /// <summary>One dial: a hexagon key standing on a point at x = cx, its kind's progress as light along its edge from the top point, the share earned as a percentage and done/all inside, the kind's name under it.</summary>
+        void Dial(AchievementKind kind, Achieved now, float cx, int pad, int dh, AchievementRows.Sizes s)
         {
-            var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (var i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, " ");
-            return s;
-        }
-
-        /// <summary>The words in lines of at most <paramref name="chars"/> letters.</summary>
-        static List<string> Wrap(string text, int chars)
-        {
-            var lines = new List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
+            var color = Palette.Hex(kind.Color);
+            int got = 0, count = 0;
+            float share = 0;
+            for (var i = 0; i < all.Length; i++)
             {
-                if (line.Length > 0 && line.Length + 1 + word.Length > chars) { lines.Add(line); line = word; }
-                else line = line.Length == 0 ? word : line + " " + word;
+                if (all[i].Kind != kind.Id) continue;
+                count++;
+                if (Has(now, i)) got++;
+                share += Has(now, i) ? 1f : Mathf.Clamp01(CountOf(now, all[i]) / (float)all[i].Goal);
             }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
+            share = count == 0 ? 0 : share / count;   // the edge light: progress toward every goal of the kind, partial counts included
+            var earned = count == 0 ? 0 : got / (float)count;   // the big number: the share earned, so "0/5" never reads 30 %
+            var on = kind.Id == chosen;
+            var w = Frames.HexWidth(dh);
+            var id = kind.Id;
+            var b = Kit.Button(root, Mathf.Round(cx - w / 2f), pad, Mathf.CeilToInt(w), dh, null, () => { chosen = id; Build(false); }, 1, null, 1, Corner.TopLeft, dh);
+            b.name = "Dial " + kind.Id;
+            b.SetOn(on);
+            Dials[kind.Id] = b.Button;
+            var t = b.transform;
+            AchievementRows.Img(t, Frames.HexRing(dh, 2.5f), 0, 0, w, dh, Palette.A(color, .25f));
+            var ring = AchievementRows.Img(t, Frames.HexRing(dh, 2.5f), 0, 0, w, dh, color, Image.Type.Filled);
+            ring.fillMethod = Image.FillMethod.Radial360; ring.fillOrigin = (int)Image.Origin360.Top; ring.fillClockwise = true; ring.fillAmount = share;
+            var pct = Mathf.RoundToInt(earned * 100) + "%";
+            float cap = 7 * s.Percent, small = 7 * s.Count, mid = dh / 2f;
+            Kit.Text(t, pct, w / 2f, mid - cap / 2f - small / 2f - 3, Palette.Ink, s.Percent, .5f, on ? TextLook.Glow : TextLook.Plain);
+            Kit.Text(t, got + "/" + count, w / 2f, mid + cap / 2f - small / 2f + 1, got == count ? Palette.Gold : Palette.Dim, s.Count, .5f);
+            var name = Mathf.Min(s.Kind, (w + 20) / Mathf.Max(1f, UiFont.Width(kind.Name, 1)));
+            Kit.Text(t, kind.Name, w / 2f, dh + 6, color, name, .5f);
         }
     }
 }

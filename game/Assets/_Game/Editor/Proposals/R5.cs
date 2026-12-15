@@ -1,5 +1,8 @@
 using System.IO;
+using GD.App.View;
+using GD.EditorTools;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace GD.Proposals
@@ -16,7 +19,22 @@ namespace GD.Proposals
         }
 
         /// <summary>A system's label on the galaxy map: ten designs over today's Map screen (SysLabelR5).</summary>
-        public static void SystemLabel() => R4.Run(SysLabelR5.Shots);
+        public static void SystemLabel() => Run(SysLabelR5.Shots);
+
+        /// <summary>Opens the game in the editor, frozen after one step, and runs the pictures.</summary>
+        internal static void Run(System.Action<GameRoot, Camera> shots)
+        {
+            ShaderUtil.allowAsyncCompilation = false;
+            DataBake.Run();
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(1);
+            Snapshot.DrawAll(root);
+            LookShot.Warm(cam);
+            shots(root, cam);
+        }
 
         /// <summary>Moves out/unity/&lt;from&gt;.png (a HudShot picture) to out/unity/r5/&lt;topic&gt;/&lt;name&gt;.png.</summary>
         public static void Keep(string from, string topic, string name)

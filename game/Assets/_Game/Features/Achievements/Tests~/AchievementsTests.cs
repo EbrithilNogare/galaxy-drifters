@@ -43,7 +43,7 @@ namespace GD.Features.Achievements.Tests
             Assert.That(list.Count, Is.EqualTo(20));
             var counters = data.Get(Counter.Topic()).Select(c => c.Id).ToList();
             foreach (var a in list) Assert.That(counters, Does.Contain(a.Counter), a.Id);
-            foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.LessThanOrEqualTo(6), $"{k.Name}: its side of the honeycomb holds six");
+            foreach (var k in data.Get(AchievementKind.Topic())) Assert.That(list.Count(a => a.Kind == k.Id), Is.GreaterThan(0), $"{k.Name}: a dial with nothing under it");
         }
 
         [Test]
@@ -70,6 +70,19 @@ namespace GD.Features.Achievements.Tests
             Assert.That(Got(sim, player, "rock1"), Is.True);
             Assert.That(unlocked, Is.EqualTo(1), "announced once");
             Assert.That(sim.World.Find<Achieved>().Get(player).Total, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheCounterAddedToLastIsRememberedForTheScreenToOpenOnItsKind()
+        {
+            var sim = Game(out var maker, out var player);
+            sim.Step(2);
+            var a = sim.World.Find<Achieved>().Get(player);
+            Assert.That(a.Touched, Is.EqualTo(-1), "nothing counted yet");
+            maker.Next = new Event("ore.taken", player, 6, value: 105);
+            sim.Step();
+            a = sim.World.Find<Achieved>().Get(player);
+            Assert.That(a.Ids[a.Touched], Is.EqualTo("rocks"));
         }
 
         [Test]

@@ -56,7 +56,7 @@ namespace GD.UI
             return (float)Math.Sqrt(ox * ox + oy * oy) + Math.Min(Math.Max(qx, qy), 0f) - r;
         }
 
-        /// <summary>Signed distance to a hexagon w × h pointed left and right, flat on top; each point reaches in by a quarter of h (the honeycomb of the achievements).</summary>
+        /// <summary>Signed distance to a hexagon w × h pointed left and right, flat on top; each point reaches in by a quarter of h (hexagons pointed left and right, proposal pictures).</summary>
         public static float HexBox(float px, float py, float w, float h)
         {
             float x = Math.Abs(px - w / 2f), y = Math.Abs(py - h / 2f), hw = w / 2f, hh = h / 2f, tip = hh / 2f;

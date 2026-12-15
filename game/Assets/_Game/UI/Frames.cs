@@ -32,7 +32,7 @@ namespace GD.UI
         /// <summary>Narrowest a plate h high can be without squeezing its points.</summary>
         public static int PlateMinWidth(int h) => 2 * PlateBorder(h);
 
-        /// <summary>A hexagon plate h units high, pointed left and right; it stretches across only (the honeycomb's cells, the old plates).</summary>
+        /// <summary>A hexagon plate h units high, pointed left and right; it stretches across only (hexagons pointed left and right, proposal pictures).</summary>
         public static Sprite Plate(int h, FrameStyle style)
         {
             if (Cache.TryGetValue(("plate", h, style), out var cached) && cached) return cached;

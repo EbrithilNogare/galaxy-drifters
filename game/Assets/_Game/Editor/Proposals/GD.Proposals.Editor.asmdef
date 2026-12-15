@@ -2,7 +2,7 @@
     "name": "GD.Proposals.Editor",
     "rootNamespace": "GD.Proposals",
     "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Map.Sim", "GD.Features.Map.View",
-        "GD.Features.Combat.Sim", "GD.Features.Combat.View", "GD.Features.Mining.Sim", "GD.Features.Achievements.View", "Unity.TextMeshPro", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+        "GD.Features.Combat.Sim", "GD.Features.Combat.View", "GD.Features.Mining.Sim", "Unity.TextMeshPro", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }
