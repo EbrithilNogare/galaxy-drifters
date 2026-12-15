@@ -77,7 +77,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>Where the ship is: the zone, an id of data/zones.json (the lab reads it, because the rate of the collectors depends on the place; without it a ship is in the safe zone), and the circle of its star system on the
-    /// play plane, <see cref="Middle"/> and <see cref="Radius"/> in cells (Flight keeps every destination inside it: there is no edge to jump through before M6; radius 0: no edge). The feature that lays out the system writes it.</summary>
+    /// play plane, <see cref="Middle"/> and <see cref="Radius"/> in cells (its rim, a soft border: the Rim feature drops asteroids on a ship beyond it, a tap on the Map is clamped to it, a save outside it starts on it; radius 0: no edge). The feature that lays out the system writes it.</summary>
     public struct Place
     {
         public string Zone;

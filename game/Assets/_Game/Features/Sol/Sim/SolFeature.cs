@@ -20,7 +20,7 @@ namespace GD.Features.Sol.Sim
         public static StarSystem Home(DataSet data) =>
             StarSystem.Find(data, StartSystem) ?? throw new DataException(new[] { $"systems.json: no system \"{StartSystem}\" (the one a new game starts in)" });
 
-        /// <summary>A new game: the player stands at the system's start point, in the zone of the system and inside its circle (Core's <see cref="Place"/>: Flight keeps destinations in it). The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
+        /// <summary>A new game: the player stands at the system's start point, in the zone of the system and inside its circle (Core's <see cref="Place"/>: the rim is a soft border, Features/Rim drops asteroids on a ship beyond it). The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
         public static void Begin(Simulation sim, DataSet data, int player)
         {
             var home = Home(data);

@@ -65,6 +65,8 @@ namespace GD.Features.Combat.Sim
             deadCount = 0;
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
             foreach (var c in sim.Commands) Command(world, c);
+            foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
+                if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
             for (int id = 1; id < world.NextId; id++)
                 if (fighters.Has(id) && world.Bodies.Has(id)) Step(sim, id, ref fighters.Get(id));
             for (int i = 0; i < deadCount; i++) Die(sim, dead[i]);

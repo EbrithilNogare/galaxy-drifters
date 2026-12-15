@@ -1792,6 +1792,39 @@ window.GDD_DATA = {
    "where": "Tesk ships"
   }
  ],
+ "rim": [
+  {
+   "id": "default",
+   "warnFrom": 0.88,
+   "graceSeconds": 4,
+   "hitEvery": 0.6,
+   "flightSeconds": 0.5,
+   "spreadDegrees": 70,
+   "maxRocks": 6,
+   "edge": 0.5,
+   "pctBase": 1.4,
+   "pctPerSecond": 0.1,
+   "pctPerBeyond": 30,
+   "look": {
+    "launch": 42,
+    "rockSize": 1.3,
+    "trail": 9,
+    "burstSeconds": 0.5,
+    "chips": 5,
+    "fieldCell": 11,
+    "fieldPool": 72,
+    "fieldReach": 55,
+    "fieldFull": 0.12,
+    "fieldMax": 0.7,
+    "fieldSize": 3.2,
+    "fieldDrift": 2,
+    "fieldPeriod": 45,
+    "shield": "#6fe8ff",
+    "hull": "#ff9a4a",
+    "rock": "#c9b8a2"
+   }
+  }
+ ],
  "rocks": [
   {
    "id": "sol-1",

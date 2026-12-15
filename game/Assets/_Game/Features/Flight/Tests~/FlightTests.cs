@@ -55,19 +55,19 @@ namespace GD.Features.Flight.Tests
         }
 
         [Test]
-        public void ATargetOutsideTheSystemsCircleIsClampedToItsRimAndOneInsideIsKept()
+        public void ATargetOutsideTheSystemsCircleIsFlownToNotClamped()
         {
             var sim = Sim(out var ship);
-            sim.World.AddStore<Place>(Place.Hash, Place.State).Set(ship, new Place { Middle = new Vec2(10, 0), Radius = 50 });   // Core's Place: the feature that lays out the system writes it (Sol)
+            sim.World.AddStore<Place>(Place.Hash, Place.State).Set(ship, new Place { Middle = new Vec2(10, 0), Radius = 50 });   // Core's Place: the feature that lays out the system writes it (Sol); the rim is a soft border (Features/Rim), flight has no wall
             var flying = sim.World.Find<Flying>();
             MoveTo(sim, ship, 20, 5);
             sim.Step();
             Assert.That(flying.Get(ship).Dest, Is.EqualTo(new Vec2(20, 5)), "inside: the spot itself");
             MoveTo(sim, ship, 210, 0);
             sim.Step();
-            Assert.That(flying.Get(ship).Dest, Is.EqualTo(new Vec2(60, 0)), "outside: the rim in that direction (no jump edges before M6)");
-            sim.Step(40 * 30);
-            Assert.That((sim.World.Bodies.Get(ship).Pos - new Vec2(10, 0)).Length, Is.LessThanOrEqualTo(50.5f), "the ship stops at the rim");
+            Assert.That(flying.Get(ship).Dest, Is.EqualTo(new Vec2(210, 0)), "outside: the spot itself too");
+            sim.Step(60 * 30);
+            Assert.That((sim.World.Bodies.Get(ship).Pos - new Vec2(10, 0)).Length, Is.GreaterThan(150f), "the ship flew past the rim");
         }
 
         [Test]

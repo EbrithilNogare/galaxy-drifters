@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "rim-loss",
+  "note": "Too far out, too long. The Nano flies 30 % past the rim of Sol (x = 280 on the line east of the star, 58 cells beyond the rim) and stays. The rocks are heavier the further out it is and the longer it stays: the shield is gone in seconds, the hull soon after, and the ship is lost like in a fight: ship.lost, the free ship wakes at the station (0, 0), inside the circle, with nothing falling on it any more.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    {
+      "at": 1,
+      "command": {
+        "type": "move.to",
+        "entity": 1,
+        "point": [
+          280,
+          9
+        ]
+      }
+    },
+    {
+      "at": 1,
+      "snapshot": "start"
+    },
+    {
+      "at": 1260,
+      "expect": {
+        "event": "ship.lost",
+        "entity": 1,
+        "count": 1
+      }
+    },
+    {
+      "at": 2400,
+      "snapshot": "woken"
+    },
+    {
+      "at": 2400,
+      "expect": {
+        "path": "entities[id=1].ship",
+        "value": "nano"
+      }
+    },
+    {
+      "at": 2400,
+      "expect": {
+        "path": "entities[id=1].hp",
+        "value": 100
+      }
+    },
+    {
+      "at": 2400,
+      "expect": {
+        "path": "entities[id=1].outside",
+        "value": 0
+      }
+    },
+    {
+      "at": 2400,
+      "expect": {
+        "path": "entities[id=1].pos[0]",
+        "value": 0,
+        "tolerance": 0.5
+      }
+    },
+    {
+      "at": 2400,
+      "expect": {
+        "path": "entities[id=1].pos[1]",
+        "value": 0,
+        "tolerance": 0.5
+      }
+    }
+  ]
+}

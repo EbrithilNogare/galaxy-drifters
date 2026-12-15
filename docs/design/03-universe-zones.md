@@ -1,6 +1,6 @@
 # §universe / §zones / §stations — Universe, zones, NPCs, stations
 
-The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`. Code: `Features/Sol`, `Features/Map`.
+The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`, `rim.json`. Code: `Features/Sol`, `Features/Map`, `Features/Rim`.
 
 ![System map](../../design/renders/gdd/map-system.webp)
 ![Galaxy map](../../design/renders/gdd/map-galaxy.webp)
@@ -10,9 +10,15 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### Systems
 - Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (120 s).
 - **Sol** (only system with a layout): 390 cells across, radius 195 (1 cell = 7.27 m). The Max Transporter (3.25 cells/s) crosses it in 120 s, the Nano (5 cells/s) in 78 s, the Max Speed in about 43 s.
-- The ship never leaves the circle: a destination outside goes to the rim (Core `Place`, kept by Flight). A saved position outside starts on the rim.
+- The circle is a soft border, not a wall (below, **The rim**): flight (a tap, hold or WASD) may take the ship past it. Only a tap on the Map (it charts just the circle) is moved to the rim, and a saved position outside starts on the rim (Core `Place.Inside`). Pilots, traffic and ores never go or spawn outside it, and an angry pilot's chase stops at the circle.
 - The player starts at the plane's origin, just off Earth Station's west corner. The star stands 62 cells west of the station.
 - Planets and the Sun are pictures far below the play plane (layer `planets`), not to scale and dulled; nothing can fly to them. The sky shows the planets where they really are today (JPL orbital elements, Kepler's equation, Earth/station fixed, Sun upper left where the key light comes from); the Moon at its real phase (`Sol/Sim/Sky.cs`). A body without elements gets a made-up but stable period.
+
+### The rim
+- Beyond the circle (the star's distance over the radius, Core `Place`) stray asteroids fall on the player's ship: the system's gravity is too weak to sweep them up. A rock is thrown every `hitEvery` (0.6 s), flies in for `flightSeconds` (0.5 s) from outside the system (straight out from the star, up to `spreadDegrees` either side) and lands as a hit through the same shield-then-hull path as a laser; a rock in the air when the ship is back inside is gone. At most `maxRocks` at once.
+- A rock does as much as the storm does in `hitEvery` seconds, and the storm does a share of the ship's own points (its hull plus its fitted shield; hull alone when nothing fits shields), so a big ship has the same share a second: percent of the points a second = `pctBase` (1.4) + `pctPerSecond` (0.1) × seconds outside + `pctPerBeyond` (30) × how far beyond the rim (a fraction of the radius). The rim starts `edge` (0.5) cells past the circle, so a point moved onto the circle is never out. Back inside, the clock runs back to 0 after `graceSeconds` (4 s). A fitted Nano that turns back at once after 10 % out (7 s outside) loses about 15 % of its points; 5 % out for 30 s, or 50 % out, loses the ship (you wake at Earth Station like after a fight). A slower ship is out longer for the same trip: the unfitted Max Transporter (3.25 cells a second) loses about 44 % on the same 10 % trip and the whole ship by 25 s just outside. It gives no XP, achievements or loot; every number is `rim.json`. Without Combat the rocks fall harmlessly and the warning still shows.
+- The View: each rock is a stone (`stone_a`, `stone_b`, `stone_c`) that streaks in toward the ship and bursts on the shield (cyan flash and ring) or the hull (orange flash, chips); a faint field of drifting stones beyond the rim, denser the further out, seen from inside; a pill at the top from `warnFrom` (88 % of the radius), "Edge of the system: asteroids beyond", and outside a red pulsing one, "Asteroid storm: head back", with chevrons round the ship pointing to the star (`07-ui-controls.md`). The Map shows the rim and your ship outside it. Pooled and capped (`look` in `rim.json`) for phones.
+- It is its own feature: without `Features/Rim` there is no storm and no clamp, and flight simply goes on. Core carries the hit as `ShipEvents.Struck`, which Combat takes off the shield and hull.
 
 ### Earth Station
 - One station (`systems.json`, model `station_disc`, 105 cells across); ships fly over it, never bump into it. Its dock (a landing disc, half the station's size) shows the Trade and Garage buttons.
@@ -40,8 +46,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Planned
 ### Hierarchy and jumps
 - Universe → 4 galaxies → 31 systems → bodies (star, planets, moons, belts, nebulae, stations, wrecks). Galaxies and systems are placed by hand; the seed only places ores and enemies.
-- **Jumps:** from anywhere in a system's **jump ring** (the outer 20 % of the radius, from 0.8 × radius to the rim) you charge the jump drive and pick a neighbour on the galaxy map; neighbours are the galaxy map's jump links (the hexagon grid of `starmap.json` only places the stars). One fuel cell a jump (`05-energy-flight.md`).
-- **The rim is a soft border** (replaces today's clamp): behind it no ores and no pilots spawn, and stray asteroids fall on your ship (the system's gravity is too weak to sweep them up), harder the longer you stay out and the further you are from the star. Nothing else stops you; stay too long and you lose the ship.
+- **Jumps:** the jump ring is the outer 20 % of the radius (0.8 × radius to the rim). In it a 60° arc faces each neighbour, centred on the direction to that neighbour on the galaxy map (the hexagon grid of `starmap.json` gives each neighbour's direction): two neighbours give 60° of jump arc, 120° of nothing, 60° of jump arc, 120° of nothing; six (the grid's most) would cover the ring. Inside an arc you charge the jump drive to that neighbour; one fuel cell a jump (`05-energy-flight.md`).
 - **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
 - Other systems get their own bodies, stations and layout; today they have none.
 - Systems are about a minute or two across.

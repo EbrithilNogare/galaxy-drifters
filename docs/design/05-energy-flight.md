@@ -30,7 +30,7 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 - The game saves on the device every 15 s while playing, when the page or app is left, and at quit (`12-save.md`). There is no "home": you get back by flying or by dying.
 
 ## Planned
-- **Jumps between systems.** In the outer 20 % of a system (the jump ring) press Jump, pick a neighbour on the galaxy map, wait for the charge-up (about 10 s; a hit or leaving the ring cancels it) and arrive in the neighbour's jump ring on the side facing where you came from. One cell takes you one system; cargo stays (`03-universe-zones.md`).
+- **Jumps between systems.** Inside a neighbour's 60° arc of the outer ring (`03-universe-zones.md`) press Jump (the arc's neighbour, no pick needed), wait for the charge-up (about 10 s; a hit or leaving the arc cancels it) and arrive in the neighbour's arc that faces back. One cell takes you one system; cargo stays.
 - **Fuel cells** are yours, not the ship's: they sit in the lab's cell store (4 at the start, 100 at the top level), bought at stations or crafted from gas (`10-lab.md`). Gas is everywhere, so you can never get stuck.
 - **Black-hole crossing** to the next galaxy after the Sunlighter base (`09-world.md`).
 - **System effects** on flight: Heat lowers top speed 30% (`03-universe-zones.md`).

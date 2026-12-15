@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Rim.Editor",
+    "rootNamespace": "GD.Features.Rim.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Rim.Sim", "GD.Features.Rim.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
