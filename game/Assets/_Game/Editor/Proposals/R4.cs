@@ -8,11 +8,10 @@ using UnityEngine;
 namespace GD.Proposals
 {
     /// <summary>Design proposals, round 4 (design/proposals.html): pictures only, drawn by the editor into out/unity/r4/&lt;topic&gt;/. Nothing here runs in the game: each variant changes the scene
-    /// for one picture and puts it back. Run one topic with the editor (not -nographics), e.g. <c>Unity -batchmode -projectPath game -executeMethod GD.Proposals.R4.Stars -quit</c>.</summary>
+    /// for one picture and puts it back. Run one topic with the editor (not -nographics), e.g. <c>Unity -batchmode -projectPath game -executeMethod GD.Proposals.R4.Achievements -quit</c>.</summary>
     public static class R4
     {
-        public static void All() { Stars(); Achievements(); }
-        public static void Stars() => Run(StarsR4.Shots);
+        public static void All() => Achievements();
         public static void Achievements() => Run(AchR4.Shots);
         public static void Achievements3D() { AchR4.Only = "3d"; Run(AchR4.Shots); }
 

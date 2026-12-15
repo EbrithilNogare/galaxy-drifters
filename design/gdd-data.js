@@ -142,15 +142,16 @@ window.GDD = {
         "Left: the chosen class large as its own 3D model seen from above, as the Fit screen sees a ship, arrows to step through all classes, and a strip of every class under it, each its model too (faint while out of reach): Flying, Yours, Lost, or its level.",
         "Right: the vessel requisition form: its numbers, your level and Lode, and Board (one of yours), Sign and pay (a new one, once its level is reached) or Buy back (a lost one, 10% of the price, no level needed).",
         "Boarding needs the station and room in the new ship's hold for your cargo; a ship that waited in the garage is repaired." ] },
-      { id: "map", name: "Galaxy map", open: "A press on the small map (no key in the menu row)", parts: [
-        "A dark glass stage with light projected on it, and a zoom rail on the right: Universe, Galaxy, System.",
-        "Galaxy: the galaxy's shape as dust of light (a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
-        "System: the system you are in as tilted orbits with the star, the planets where they are today, the belt as grey rocks, an ore icon beside each place its ore can really be mined (and only those ores listed, with the richness), the station's body with you beside it, how many ships are in the system, and a disc of the ships around you (friendly ones green). A drag turns it round the star.",
+      { id: "map", name: "Map", open: "A press on the small map (no key in the menu row); it opens on System", parts: [
+        "A dark glass stage with light projected on it, and three icon keys on the right: System, Galaxy, Universe. Changing level zooms: from the galaxy into your system's star and out again, never a slide.",
+        "Galaxy: the galaxy's shape as a dot-matrix hologram of light (fixed seed; a two-armed spiral round the Drain for the Milky Way), its systems as stars in the colour of their zone joined by thin jump links, the black hole a dark disc with a lit rim, you ringed and pulsing. A press on a star opens its card: zone and what it means, owner, ores and richness, rule, neighbours, and a Jump key that cannot be pressed yet (no jump drive) with the reason. A galaxy nobody charted shows stars without names.",
+        "System: the whole system you are in as a flat circle seen from straight above, north up, to scale (the slowest ship crosses it in 120 s): the star, the planets on today's orbits, the station, the rocks, the ships in their colours, you, and your course. A tap anywhere on it flies you there while the map stays open; a tap elsewhere changes the target. No drag, no system card (a system's details are a label on the galaxy map).",
         "Universe: the four galaxies in their shapes and the dashed purple black-hole tunnels between them (all locked), on one big canvas where each galaxy keeps its place at every screen size: drag it, zoom with the wheel or two fingers; the first look has your galaxy in the middle. A press on a galaxy opens its card, which opens its map." ] },
     ],
     controls: [
       { action: "Fly (main)",      touch: "Hold finger where to go",       desktop: "Hold left mouse where to go" },
       { action: "Fly to a spot",   touch: "Tap the spot",                  desktop: "Click the spot" },
+      { action: "Fly by keys",     touch: "—",                             desktop: "WASD in screen directions (W = up)" },
       { action: "Focus a ship",    touch: "Tap it",                        desktop: "Click it (hover shows its stats)" },
       { action: "Start / stop firing", touch: "Double-tap it",             desktop: "Double-click it" },
       { action: "Pick up cargo",   touch: "Tap the ore",                  desktop: "Click the ore" },
@@ -490,7 +491,7 @@ window.GDD = {
     { q: "Fit screen?",                 a: "The ship's inside as a 3D model from above; the module grid is flat metal plates." },
     { q: "Fighting?",                   a: "Click a ship to focus it, double-click to start or stop firing. An angry enemy follows you until you are very far away." },
     { q: "Pixel size?",                 a: "GUI only: 2 real pixels on Full HD. The 3D world has a fixed camera angle; the player zooms with the wheel or a pinch." },
-    { q: "Controls?",                   a: "Point-to-move: hold to steer toward the pointer, tap/click to fly to a spot. WASD only secondary." },
+    { q: "Controls?",                   a: "Point-to-move: hold to steer toward the pointer, tap/click to fly to a spot, or the system map from afar. WASD on desktop flies in screen directions." },
   ],
 
   // Galaxy by galaxy. No deadline, so no weeks; if something must wait, species wait first.

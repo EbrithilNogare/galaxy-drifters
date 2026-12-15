@@ -102,7 +102,14 @@ namespace GD.Features.Mining.View.Tests
             view.Draw();
             var sim = root.Driver.Sim;
             Assert.GreaterOrEqual(view.Rocks, 8, "the 8 rocks of data/rocks.json are all near the start");
-            Assert.Less(view.Rocks, sim.World.Find<Rock>().Count, "the ore field has rocks far away: nothing is made for them (data/mining.json near)");
+            var rim = new Vec2(-160, 9);   // the west rim of the system (decisions 2026-12-15): the field's east side is out of reach from there
+            sim.World.Bodies.Get(1) = Body.At(rim);
+            view.Draw();
+            var far = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Find<Rock>().Has(id) && (sim.World.Bodies.Get(id).Pos - rim).Length > 160f).ToList();
+            Assert.IsNotEmpty(far);
+            Assert.IsTrue(far.All(id => !root.Bodies.Of(id) || !root.Bodies.Of(id).gameObject.activeInHierarchy), "rocks far away are not shown (data/mining.json near)");
+            sim.World.Bodies.Get(1) = Body.At(Vec2.Zero);
+            view.Draw();
             sim.World.Pickups.Get(8).Taken = sim.Tick;
             var rock = root.Bodies.Of(8);
             view.Draw();

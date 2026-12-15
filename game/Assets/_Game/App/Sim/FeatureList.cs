@@ -84,7 +84,7 @@ namespace GD.App.Sim
         }
 
         /// <summary>Puts the player's ship into a Sim that has not stepped, made of any systems (a test leaves a feature out): the class of the save (a new save's without one), the features' <see cref="FeatureList.Begin"/>
-        /// when <paramref name="populate"/>, then the save over it (<see cref="GameSave.Apply"/>). Returns the player's entity.</summary>
+        /// when <paramref name="populate"/>, then the save over it (<see cref="GameSave.Apply"/>), a saved position outside the system's circle moved to its rim. Returns the player's entity.</summary>
         public static int Start(Simulation sim, DataSet data, SaveData save, long unixNow, bool populate = true)
         {
             var flown = (save ?? new SaveData()).Flying;
@@ -94,6 +94,8 @@ namespace GD.App.Sim
             sim.World.Ships.Set(player, new Ship { Class = flown });
             if (populate) FeatureList.Begin(sim, data, player);
             if (save != null) GameSave.Apply(sim, player, save, unixNow);
+            var places = sim.World.Find<Place>();   // a save from before the system had a rim (decisions 2026-12-15) may stand outside it: back to the rim
+            if (save != null && places != null && places.Has(player)) sim.World.Bodies.Set(player, Body.At(places.Get(player).Inside(sim.World.Bodies.Get(player).Pos)));
             return player;
         }
     }

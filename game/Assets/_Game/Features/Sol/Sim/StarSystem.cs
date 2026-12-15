@@ -26,6 +26,12 @@ namespace GD.Features.Sol.Sim
         /// <summary>Bodies only the backdrop draws (decisions 2026-12-14: the Moon and the planets past Saturn): the same records as <see cref="Bodies"/>, left out of the design's list and the Map screen.</summary>
         public SystemBody[] BackdropBodies { get; }
         public Vec2 Start { get; }
+        /// <summary>Where the star is on the play plane: the middle of the system's circle (decisions 2026-12-15: the whole system is a flat circle, its radius from <see cref="CrossSeconds"/>, <see cref="Chart.Radius"/>).</summary>
+        public Vec2 Middle { get; }
+        /// <summary>How long the slowest ship class of data/ships.json takes to cross the system's circle from rim to rim at its top speed (decisions 2026-12-15: the Max Transporter, 120 s): the size of the system.</summary>
+        public float CrossSeconds { get; }
+        /// <summary>The Map's chart of the system draws the outermost orbit at this share of the radius (<see cref="Chart"/>).</summary>
+        public float OrbitsTo { get; }
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
         /// <summary>The ship class of each pilot (ids of data/ships.json), one entry per pilot: the same class twice is two pilots.</summary>
@@ -48,6 +54,10 @@ namespace GD.Features.Sol.Sim
             Bodies = f.Records("bodies", b => new SystemBody(b));
             BackdropBodies = f.Has("backdropBodies") ? f.Records("backdropBodies", b => new SystemBody(b)) : new SystemBody[0];
             Start = Point(f, "startX", "startY");
+            Middle = Point(f, "starX", "starY");
+            CrossSeconds = f.Float("crossSeconds"); OrbitsTo = f.Float("orbitsTo");
+            if (!(CrossSeconds >= 20 && CrossSeconds <= 1200)) throw f.Bad("crossSeconds", $"is {CrossSeconds}, must be 20 to 1200 seconds");
+            if (!(OrbitsTo >= 0.3f && OrbitsTo <= 1f)) throw f.Bad("orbitsTo", $"is {OrbitsTo}, must be 0.3 to 1 of the radius");
             Stations = f.Records("stations", s => new SystemStation(s));
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
             Pilots = f.Strings("pilots");

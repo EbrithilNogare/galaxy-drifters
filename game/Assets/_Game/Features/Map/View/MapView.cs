@@ -17,15 +17,13 @@ namespace GD.Features.Map.View
         }
     }
 
-    /// <summary>Where the map was left: the zoom level (0 the four galaxies, 1 one galaxy, 2 the system you are in), the galaxy shown, the system or galaxy whose card is open (-1: none), the Universe canvas's view. A first look starts on the player's own galaxy.</summary>
+    /// <summary>Where the map was left: the zoom level (0 the four galaxies, 1 one galaxy, 2 the system you are in), the galaxy shown, the system or galaxy whose card is open (-1: none), the Universe canvas's view. The map opens on the system the player is in (decisions 2026-12-15).</summary>
     public sealed class MapState
     {
         public const int Universe = 0, Galaxy = 1, System = 2;
-        public int Level = Galaxy;
+        public int Level = System;
         public int GalaxyShown = -1, SystemPicked = -1, GalaxyPicked = -1;
         /// <summary>Where the Universe canvas was dragged to and its zoom; NaN until the first look, which centres the player's galaxy.</summary>
         public float PanX = float.NaN, PanY, PanZoom = 1f;
-        /// <summary>How far the System level is turned round its star (radians, counter-clockwise); NaN until the first look, which takes data/maptuning.json spinStart.</summary>
-        public float Spin = float.NaN;
     }
 }

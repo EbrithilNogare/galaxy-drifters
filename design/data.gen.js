@@ -1226,10 +1226,13 @@ window.GDD_DATA = {
   {
    "id": "default",
    "zoomSeconds": 0.5,
+   "zoomDepth": 12,
    "dust": 4200,
-   "aroundCells": 300,
-   "spinStart": 0,
-   "spinGain": 1,
+   "dotPitch": 6,
+   "dotMax": 4,
+   "dotFull": 3,
+   "twinkle": 0.35,
+   "twinkleSeconds": 7,
    "armStart": 1.1,
    "armStep": 1,
    "twist": 0.62,
@@ -1520,10 +1523,10 @@ window.GDD_DATA = {
   {
    "id": "sol",
    "system": "sol",
-   "half": 300,
-   "sector": 100,
-   "perSector": 2,
-   "maxPerSector": 3,
+   "rimGap": 10,
+   "sector": 47,
+   "perSector": 1,
+   "maxPerSector": 2,
    "ores": [
     "iron"
    ],
@@ -2833,6 +2836,10 @@ window.GDD_DATA = {
    ],
    "startX": 0,
    "startY": 0,
+   "starX": 27,
+   "starY": 9,
+   "crossSeconds": 120,
+   "orbitsTo": 0.9,
    "stations": [
     {
      "name": "Earth Station",
@@ -2979,7 +2986,7 @@ window.GDD_DATA = {
     "mili",
     "micro"
    ],
-   "trafficFrom": 160
+   "trafficFrom": 120
   }
  ],
  "trade": [

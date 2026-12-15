@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "map",
-  "note": "The Map screen as pictures of the real build (npm run play): map-galaxy (the Milky Way as two glowing arms round the Drain, its nine systems as stars in their zone colours joined by jump links, you ringed at Sol), map-card (the card of the Narrows: zone, ores, jump links, the Jump key that cannot be pressed and why), map-system (Sol: its star, orbits, the belt in the colours of its ores, Earth with you beside the station, the disc of ships around you), map-universe (the four galaxies and the dashed black-hole tunnels between them), map-universe-card (Ember Reach: no charts yet), map-uncharted (its stars without names). A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
+  "note": "The Map screen as pictures of the real build (npm run play): map-galaxy (the Milky Way as two dot-matrix arms round the Drain, its nine systems as stars in their zone colours joined by jump links, you ringed at Sol), map-card (the card of the Narrows: zone, ores, jump links, the Jump key that cannot be pressed and why), map-system (Sol as one flat circle: the star, the planets on their orbits, the station to scale, the rocks and every ship live; where the map opens), map-universe (the four galaxies and the dashed black-hole tunnels between them), map-universe-card (Ember Reach: no charts yet), map-uncharted (its stars without names). A snapshot's screen/screenAt/screenTab are for the real build only; the Sim runner ignores them.",
   "start": {
     "seed": 1
   },

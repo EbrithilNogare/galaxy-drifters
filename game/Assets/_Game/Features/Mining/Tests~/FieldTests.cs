@@ -29,6 +29,26 @@ namespace GD.Features.Mining.Tests
             return list;
         }
 
+        /// <summary>Core's circle of the system the player is in (decisions 2026-12-15): the feature that lays the system out writes it; a game without one fails here, not with a null.</summary>
+        static Place Circle(Simulation sim, int player)
+        {
+            var places = sim.World.Find<Place>();
+            Assert.That(places != null && places.Has(player), Is.True, "the player has Core's Place (Sol writes it in a new game)");
+            return places.Get(player);
+        }
+
+        [Test]
+        public void WithoutASystemCircleThereIsNoFieldOnlyTheFixedRocks()
+        {
+            var data = AppSimTests.RepoData();
+            var sim = new Simulation(1, GD.Features.Mining.Sim.Mining.Systems(data, "sol"));
+            var player = sim.World.Create();
+            sim.World.Bodies.Set(player, Body.At(Vec2.Zero));
+            sim.World.Ships.Set(player, new Ship { Class = "nano" });
+            sim.Step(3);
+            Assert.That(Rocks(sim).Count, Is.EqualTo(8), "the 8 rocks of data/rocks.json; nothing is laid where no circle says the system is");
+        }
+
         static OreField Field() => AppSimTests.RepoData().Get(OreField.Topic()).Single();
 
         /// <summary>What picking up a rock does to the world: it is marked taken (Mining does it when the ship reaches the rock); the rest is the rules' own.</summary>
@@ -37,17 +57,33 @@ namespace GD.Features.Mining.Tests
         [Test]
         public void RocksLieOverTheWholeSystemNotOnlyAroundTheBase()
         {
-            var sim = Game(out _);
+            var sim = Game(out var player);
             var field = Field();
             var rocks = Rocks(sim);
-            Assert.That(rocks.Count, Is.GreaterThanOrEqualTo(field.PerSector * field.Across * field.Across / 2), "the field's own rocks and the 8 fixed ones");
-            Assert.That(rocks.Min(r => r.At.X), Is.LessThan(-field.Half * 0.8f));
-            Assert.That(rocks.Max(r => r.At.X), Is.GreaterThan(field.Half * 0.8f));
-            Assert.That(rocks.Min(r => r.At.Y), Is.LessThan(-field.Half * 0.8f));
-            Assert.That(rocks.Max(r => r.At.Y), Is.GreaterThan(field.Half * 0.8f));
+            var disc = field.DiscIn(Circle(sim, player));
+            Assert.That(disc.Radius, Is.EqualTo(185f), "the system's 195 cells less the rim gap");
+            Assert.That(rocks.Count, Is.InRange(48, 56), "about 52: one a sector of 47 cells (decisions 2026-12-15: the density the user picked)");
+            float From(Vec2 p, float dx, float dy) => (p.X - disc.Middle.X) * dx + (p.Y - disc.Middle.Y) * dy;
+            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                Assert.That(rocks.Max(r => From(r.At, dx, dy)), Is.GreaterThan(disc.Radius * 0.75f), $"rocks out to the rim toward ({dx}, {dy})");
+            Assert.That(rocks.Max(r => (r.At - disc.Middle).Length), Is.LessThanOrEqualTo(disc.Radius), "every rock in the disc round the star");
             Assert.That(rocks.Count(r => System.Math.Abs(r.At.X) < 65 && System.Math.Abs(r.At.Y) < 38), Is.GreaterThanOrEqualTo(2), "the start is pleasant: some rocks are on the first screen (about 130 x 75 cells)");
-            var counts = rocks.GroupBy(r => (int)System.Math.Floor((r.At.X + field.Half) / field.Sector) * 100 + (int)System.Math.Floor((r.At.Y + field.Half) / field.Sector));
+            var counts = rocks.GroupBy(r => disc.SectorOf(r.At));
             Assert.That(counts.Max(g => g.Count()), Is.LessThanOrEqualTo(field.MaxPerSector));
+        }
+
+        [Test]
+        public void TheWholeFieldLiesInsideTheSystemsCircleWhateverIsTaken()
+        {
+            var sim = Game(out var player);
+            var place = Circle(sim, player);
+            Assert.That(place.Radius, Is.GreaterThan(100f));
+            for (int round = 0; round < 3; round++)
+            {
+                foreach (var (id, at) in Rocks(sim)) Assert.That((at - place.Middle).Length, Is.LessThanOrEqualTo(place.Radius - 5f), $"rock {id} at {at}");
+                foreach (var (id, _) in Rocks(sim)) Take(sim, id);
+                sim.Step(25 * 30);
+            }
         }
 
         [Test]
@@ -64,7 +100,8 @@ namespace GD.Features.Mining.Tests
             }
             Assert.That(taken, Is.GreaterThanOrEqualTo(200));
             var field = Field();
-            var perSector = Rocks(sim).GroupBy(r => (int)System.Math.Floor((r.At.X + field.Half) / field.Sector) * 100 + (int)System.Math.Floor((r.At.Y + field.Half) / field.Sector));
+            var disc = field.DiscIn(Circle(sim, 1));
+            var perSector = Rocks(sim).GroupBy(r => disc.SectorOf(r.At));
             Assert.That(perSector.Max(g => g.Count()), Is.LessThanOrEqualTo(field.MaxPerSector), "no sector is over its cap, however much was taken");
         }
 
@@ -125,8 +162,8 @@ namespace GD.Features.Mining.Tests
             Assert.That(a, Is.Not.EqualTo(c));
         }
 
-        [TestCase("\"maxPerSector\": 3", "\"maxPerSector\": 2", "maxPerSector")]
-        [TestCase("\"half\": 300", "\"half\": 5", "half")]
+        [TestCase("\"maxPerSector\": 2", "\"maxPerSector\": 1", "maxPerSector")]
+        [TestCase("\"rimGap\": 10", "\"rimGap\": -5", "rimGap")]
         [TestCase("\"weights\": [1]", "\"weights\": [1, 1]", "weights")]
         [TestCase("\"richMax\": 1.5", "\"richMax\": 0.9", "richMax")]
         [TestCase("\"ores\": [\"iron\"]", "\"ores\": [\"unobtainium\"]", "unobtainium")]

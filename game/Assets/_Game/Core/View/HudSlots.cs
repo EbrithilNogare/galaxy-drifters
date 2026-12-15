@@ -24,31 +24,32 @@ namespace GD.Core.View
         public ZoneInfo(string name, Color32 color, string rule) { Name = name; Color = color; Rule = rule; }
     }
 
-    /// <summary>A body of the system the player is in, as the Map screen sketches it: its name, its kind (rocky, terran, gas, belt), its distance from the star in au, whether a station is at it
-    /// and where it is on its orbit today (radians from east toward north; NaN: the feature does not say).</summary>
+    /// <summary>A body of the system the player is in, as the Map screen charts it: its name, its kind (rocky, terran, gas, belt), whether a station is at it,
+    /// and where the chart draws it round the star on the play plane: <see cref="Orbit"/> cells from <see cref="SystemSketch.Middle"/> at <see cref="Angle"/> (radians from east toward north; NaN: a ring, the belt).</summary>
     public readonly struct SketchBody
     {
         public readonly string Name, Kind;
-        public readonly float Au, Angle;
+        public readonly float Orbit, Angle;
         public readonly bool Station;
 
-        public SketchBody(string name, string kind, float au, bool station, float angle = float.NaN) { Name = name; Kind = kind; Au = au; Station = station; Angle = angle; }
+        public SketchBody(string name, string kind, bool station, float orbit, float angle) { Name = name; Kind = kind; Station = station; Orbit = orbit; Angle = angle; }
     }
 
-    /// <summary>A place where ore can be mined (the Map screen puts an icon of each ore beside it): its system (an id of data/starmap.json), the body it is near (a name of the sketch; null: round the station,
-    /// where the play plane is) and the ores (ids of data/resources.json).</summary>
+    /// <summary>A system's ore field (the Map colours the rocks by its ore): its system (an id of data/starmap.json) and the ores (ids of data/resources.json).</summary>
     public readonly struct FieldSketch
     {
-        public readonly string System, Body;
+        public readonly string System;
         public readonly string[] Ores;
 
-        public FieldSketch(string system, string body, string[] ores) { System = system; Body = body; Ores = ores; }
+        public FieldSketch(string system, string[] ores) { System = system; Ores = ores; }
     }
 
-    /// <summary>The system the player is in (its id is the id of data/starmap.json), its star and its bodies.</summary>
+    /// <summary>The system the player is in (its id is the id of data/starmap.json), its name and its bodies, and its circle on the play plane (<see cref="Middle"/>, the star, and <see cref="Radius"/> in cells).</summary>
     public sealed class SystemSketch
     {
-        public string Id, Name, Star;
+        public string Id, Name;
+        public Vec2 Middle;
+        public float Radius;
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 
@@ -162,6 +163,9 @@ namespace GD.Core.View
         public void Zone(string id, string name, Color32 color, string rule) => zones[id] = new ZoneInfo(name, color, rule);
 
         public bool TryZone(string id, out ZoneInfo zone) => zones.TryGetValue(id, out zone);
+
+        /// <summary>Where the ship is flying to (the feature that flies ships puts it here; null: it flies nowhere, or no feature says): the Map draws the course.</summary>
+        public Func<Simulation, int, Vec2?> Course { get; set; }
 
         /// <summary>The system the player is in and what is in it (null: the game does not say).</summary>
         public SystemSketch Here { get; private set; }

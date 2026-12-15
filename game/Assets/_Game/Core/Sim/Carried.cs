@@ -76,12 +76,23 @@ namespace GD.Core.Sim
         public static void State(in ModuleParts c, Json e) => e.Add("parts", Json.Obj().Add("count", Json.Of(c.Count)).Add("max", Json.Of(c.Max)).Add("queued", Json.Of(c.Queued)));
     }
 
-    /// <summary>Which zone the ship is in, an id of data/zones.json (Sol writes it; the lab reads it, because the rate of the collectors depends on the place). Without it a ship is in the safe zone.</summary>
+    /// <summary>Where the ship is: the zone, an id of data/zones.json (the lab reads it, because the rate of the collectors depends on the place; without it a ship is in the safe zone), and the circle of its star system on the
+    /// play plane, <see cref="Middle"/> and <see cref="Radius"/> in cells (Flight keeps every destination inside it: there is no edge to jump through before M6; radius 0: no edge). The feature that lays out the system writes it.</summary>
     public struct Place
     {
         public string Zone;
+        public Vec2 Middle;
+        public float Radius;
 
-        public static ulong Hash(ulong h, in Place p) => SimHash.Text(h, p.Zone);
+        /// <summary>The point, or the nearest point of the system's circle when it lies outside (the point itself when there is no circle).</summary>
+        public readonly Vec2 Inside(Vec2 point)
+        {
+            var off = point - Middle;
+            var d = off.Length;
+            return Radius <= 0f || d <= Radius ? point : Middle + off * (Radius / d);
+        }
+
+        public static ulong Hash(ulong h, in Place p) => SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Zone), SimHash.Bits(p.Middle)), SimHash.Bits(p.Radius));
 
         public static void State(in Place p, Json e) => e.Add("zone", Json.Of(p.Zone ?? ""));
     }

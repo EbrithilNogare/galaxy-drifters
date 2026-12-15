@@ -2,18 +2,24 @@ using GD.Data;
 
 namespace GD.Features.Map.Sim
 {
-    /// <summary>How the Map screen behaves, data/maptuning.json (one entry, "default"): how long a zoom between the three levels takes, how many specks of light the dust of a galaxy has, how far (cells) the "around you" disc sees,
-    /// and the two sentences that are honest about what is not built: the jump (no travel before M6) and a galaxy without charts.</summary>
+    /// <summary>How the Map screen behaves, data/maptuning.json (one entry, "default"): how long a zoom between the three levels takes and how deep it goes, how many specks of light the dust of a galaxy has and how they are
+    /// drawn as the dot-matrix hologram (decisions 2026-12-15, round 4 pick "09 Dot matrix"), and the two sentences that are honest about what is not built: the jump (no travel before M6) and a galaxy without charts.</summary>
     public sealed class MapTuning : IEntry
     {
         public const string Default = "default";
         public string Id { get; }
+        /// <summary>A change of level zooms (decisions 2026-12-15): this long, eased; a second tap ends it at once.</summary>
         public float ZoomSeconds { get; }
+        /// <summary>How much bigger the level being left grows (zooming in) at most; the level coming in starts this much smaller, out of the star or galaxy it opens.</summary>
+        public float ZoomDepth { get; }
         public int Dust { get; }
-        public float AroundCells { get; }
-        /// <summary>The System level turns round its star when dragged (decisions 2026-12-14): the angle it first shows (degrees, counter-clockwise) and how much it turns for the angle the finger goes round the star (1: it follows the finger).</summary>
-        public float SpinStart { get; }
-        public float SpinGain { get; }
+        /// <summary>The dot matrix: the specks fall into the cells of a staggered grid <see cref="DotPitch"/> real screen pixels apart; a cell is drawn as one dot from 1 to <see cref="DotMax"/> pixels across, full size and
+        /// brightness when its specks add up to <see cref="DotFull"/> (a speck counts 0.35 plus its brightness). The dots breathe: each one's brightness swings by <see cref="Twinkle"/> (0: still) over <see cref="TwinkleSeconds"/>, each at its own fixed phase.</summary>
+        public float DotPitch { get; }
+        public float DotMax { get; }
+        public float DotFull { get; }
+        public float Twinkle { get; }
+        public float TwinkleSeconds { get; }
         /// <summary>How the arms of a spiral or barred galaxy curl on the map: the first star of an arm is <see cref="ArmStart"/> hexagon units from the black hole, each jump further adds <see cref="ArmStep"/> and turns the arm on by <see cref="Twist"/> radians;
         /// a barred galaxy's arms run straight for <see cref="BarDepth"/> jumps (the bar) before they turn.</summary>
         public float ArmStart { get; }
@@ -30,10 +36,14 @@ namespace GD.Features.Map.Sim
 
         public MapTuning(Fields f)
         {
-            Id = f.String("id"); ZoomSeconds = f.Float("zoomSeconds"); Dust = f.Int("dust"); AroundCells = f.Float("aroundCells");
-            SpinStart = f.Float("spinStart"); SpinGain = f.Float("spinGain");
-            if (!(SpinStart >= -360f && SpinStart <= 360f)) throw f.Bad("spinStart", $"is {SpinStart}, must be -360 to 360 degrees");
-            if (!(SpinGain >= 0f && SpinGain <= 4f)) throw f.Bad("spinGain", $"is {SpinGain}, must be 0 to 4");
+            Id = f.String("id"); ZoomSeconds = f.Float("zoomSeconds"); ZoomDepth = f.Float("zoomDepth"); Dust = f.Int("dust");
+            DotPitch = f.Float("dotPitch"); DotMax = f.Float("dotMax"); DotFull = f.Float("dotFull"); Twinkle = f.Float("twinkle"); TwinkleSeconds = f.Float("twinkleSeconds");
+            if (!(ZoomDepth >= 1.5f && ZoomDepth <= 40f)) throw f.Bad("zoomDepth", $"is {ZoomDepth}, must be 1.5 to 40");
+            if (!(DotPitch >= 3f && DotPitch <= 24f)) throw f.Bad("dotPitch", $"is {DotPitch}, must be 3 to 24 pixels");
+            if (!(DotMax >= 1f && DotMax <= DotPitch)) throw f.Bad("dotMax", $"is {DotMax}, must be 1 pixel to dotPitch");
+            if (!(DotFull >= 0.5f && DotFull <= 20f)) throw f.Bad("dotFull", $"is {DotFull}, must be 0.5 to 20");
+            if (!(Twinkle >= 0f && Twinkle <= 1f)) throw f.Bad("twinkle", $"is {Twinkle}, must be 0 to 1");
+            if (!(TwinkleSeconds >= 0.5f && TwinkleSeconds <= 60f)) throw f.Bad("twinkleSeconds", $"is {TwinkleSeconds}, must be 0.5 to 60 seconds");
             ArmStart = f.Float("armStart"); ArmStep = f.Float("armStep"); Twist = f.Float("twist"); BarDepth = f.Int("barDepth");
             var u = f.Floats("universe"); var g = f.Floats("galaxyBox");
             if (u.Length != 2 || !(u[0] >= 400f && u[0] <= 4000f && u[1] >= 300f && u[1] <= 4000f)) throw f.Bad("universe", $"must be [width, height], 400 to 4000 by 300 to 4000 units");
@@ -46,7 +56,6 @@ namespace GD.Features.Map.Sim
             if (!(Twist >= 0f && Twist <= 1.6f)) throw f.Bad("twist", $"is {Twist}, must be 0 to 1.6 radians");
             if (BarDepth < 0 || BarDepth > 4) throw f.Bad("barDepth", $"is {BarDepth}, must be 0 to 4");
             if (Dust < 200 || Dust > 8000) throw f.Bad("dust", $"is {Dust}, must be 200 to 8000");
-            if (!(AroundCells >= 50f && AroundCells <= 5000f)) throw f.Bad("aroundCells", $"is {AroundCells}, must be 50 to 5000");
         }
 
         public static Topic<MapTuning> Topic() => new Topic<MapTuning>("maptuning", f => new MapTuning(f));

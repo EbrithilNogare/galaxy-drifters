@@ -30,7 +30,7 @@ namespace GD.Features.Map.View
         Image Open(out float width)
         {
             width = CardWidth;
-            var card = Kit.Card(root, 0, 0, width, 40, 6, FrameStyle.Glass);
+            var card = Kit.Card(chrome, 0, 0, width, 40, 6, FrameStyle.Glass);
             card.raycastTarget = true;
             return card;
         }
@@ -39,8 +39,8 @@ namespace GD.Features.Map.View
         void Seal(Image card, float y, float width, float starX, Vector2? star = null)
         {
             var height = y + 12;
-            var side = big ? 190 : 110;
-            float top = H - height - Clear, railBottom = 12 + 3 * ((big ? tapMin : 26) + 6);
+            var side = (big ? tapMin : 40) + 40;
+            float top = H - height - Clear, railBottom = 14 + 3 * ((big ? tapMin : 40) + 8);
             var onRight = starX < .5f;
             float right = top < railBottom + 4 ? W - width - side - 4 : W - width - Clear, left = 16;
             if (star.HasValue && starWhere != null)   // never over the star the card is about, and over as few others as can be

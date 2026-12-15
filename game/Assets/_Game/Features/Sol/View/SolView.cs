@@ -19,7 +19,8 @@ namespace GD.Features.Sol.View
         HeightTuning heights;
         readonly List<BackdropView> backdrop = new List<BackdropView>();
         System.Collections.Generic.Dictionary<string, Vec2> sky;
-        System.Collections.Generic.Dictionary<string, float> angles;
+        ChartBody[] chart;
+        float radius;
         PilotTags tags;
 
         /// <summary>The moment the planets are placed for (unix seconds): the clock when the world is first drawn after loading (decisions 2026-12-14), or a fixed one a picture sets first.</summary>
@@ -38,7 +39,8 @@ namespace GD.Features.Sol.View
             {
                 var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
                 self.sky = Sky.Place(self.system, days, GameCamera.Height);
-                self.angles = Sky.Angles(self.system, days);
+                self.radius = Chart.Radius(view.Data, self.system);
+                self.chart = Chart.Bodies(self.system, self.radius, days);
             }
             self.tags = PilotTags.Create(view);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
@@ -78,13 +80,13 @@ namespace GD.Features.Sol.View
                 if (ColorUtility.TryParseHtmlString(z.Color, out var zc)) hud.Zone(z.Id, z.Name, zc, z.Rule);
             if (system != null)
             {
-                var bodies = new SketchBody[system.Bodies.Length];
+                var bodies = new SketchBody[chart.Length];
                 for (var i = 0; i < bodies.Length; i++)
                 {
-                    var b = system.Bodies[i];
-                    bodies[i] = new SketchBody(b.Name, b.Type, b.Au, !string.IsNullOrEmpty(b.Station), b.Type == "belt" || !angles.TryGetValue(b.Name, out var a) ? float.NaN : a);
+                    var c = chart[i];
+                    bodies[i] = new SketchBody(c.Body.Name, c.Body.Type, !string.IsNullOrEmpty(c.Body.Station), c.Orbit, c.Angle);
                 }
-                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Star = system.Star, Bodies = bodies });
+                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Bodies = bodies });   // the Map's chart of the whole system (decisions 2026-12-15)
             }
             hud.Map((sim, player, into) =>
             {

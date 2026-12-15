@@ -8,7 +8,7 @@ Several clicks make a queue. Any ship can do it, no module needed (a Pickup Boos
 
 | Source | How |
 |---|---|
-| Minerals (`asteroid`) | Rocks scattered over the whole system (the ore field, below). About 2 on a Full HD screen. Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
+| Minerals (`asteroid`) | Rocks scattered over the whole system (the ore field, below). About 4 on a Full HD screen (about 130 × 75 cells). Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
 | Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
 | Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
 
@@ -18,7 +18,7 @@ colours may look alike. Same model in space and in the cargo. Some minerals are 
 
 **Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
 
-**The ore field** (`data/orefield.json`): rocks lie over the whole system, not only round the base: the square of 600 × 600 cells round the start is cut into sectors 100 cells wide, a new game puts 2 rocks at a random spot of every sector (the fixed rocks of `data/rocks.json` count), a sector never holds more than 3.
+**The ore field** (`data/orefield.json`): rocks lie over the whole system at a steady density, not only round the base: the system's circle (`03-universe-zones.md` → System size; Core's `Place`), less `rimGap` (10 cells) from its rim, is cut into sectors 47 cells wide round the star (those whose middle is inside), a new game puts 1 rock at a random spot of every sector (the fixed rocks of `data/rocks.json` count), a sector never holds more than 2. In Sol that is 52 sectors, about 50 rocks (2.1 times the density before the system had a rim, decisions 2026-12-15). A system without a circle has only its fixed rocks.
 When a rock is taken, a new one appears 20 s later at a random spot of a random sector that has room, so the number of rocks in the system is the same in a fresh game and after two hours of taking every rock or none. Nothing appears in the station, within 14 cells of a ship or within 9 cells of another rock. Seeded: the same seed gives the same field. The View only draws rocks within 150 cells of the ship or in its queue.
 
 **Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out

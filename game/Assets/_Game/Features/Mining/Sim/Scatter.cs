@@ -11,8 +11,10 @@ namespace GD.Features.Mining.Sim
         readonly OreField field;
         readonly MiningTuning tuning;
         readonly Store<Rock> rocks;
-        readonly int across, totalWeight, respawnTicks;
-        readonly int[] counts;
+        readonly int totalWeight, respawnTicks;
+        Disc disc;   // where the field lies: the system's circle, known in the first tick
+        int[] counts = new int[0];
+        bool[] used = new bool[0];   // the sectors of the grid that are in the field's disc
         readonly List<int> due = new List<int>();   // the ticks new rocks are due, oldest first
         Rng rng;
         int target;
@@ -26,8 +28,6 @@ namespace GD.Features.Mining.Sim
         public Scatter(OreField field, MiningTuning tuning, Store<Rock> rocks)
         {
             this.field = field; this.tuning = tuning; this.rocks = rocks;
-            across = field.Across;
-            counts = new int[across * across];
             foreach (var w in field.Weights) totalWeight += w;
             respawnTicks = (int)(field.RespawnSeconds * Simulation.TickRate + 0.5f);
         }
@@ -44,13 +44,26 @@ namespace GD.Features.Mining.Sim
         /// <summary>The load test asks for the field <paramref name="factor"/> times as full (1: the normal field): <see cref="TickLoad"/> makes or removes the difference a few rocks a tick.</summary>
         public void SetLoad(float factor) => load = factor < 1f ? 1f : factor;
 
-        /// <summary>Tick 1, after the fixed rocks exist: fills every sector up to its share.</summary>
+        /// <summary>The system's circle (Core's <see cref="GD.Core.Sim.Place"/> of any entity that has one: the feature that lays the system out writes it on the player), or none.</summary>
+        static GD.Core.Sim.Place Circle(World world)
+        {
+            var places = world.Find<GD.Core.Sim.Place>();
+            for (int id = 1; places != null && id < world.NextId; id++)
+                if (places.Has(id) && places.Get(id).Radius > 0f) return places.Get(id);
+            return default;
+        }
+
+        /// <summary>Tick 1, after the fixed rocks exist: lays the field over the system's circle and fills every sector up to its share.</summary>
         public void Populate(Simulation sim)
         {
+            disc = field.DiscIn(Circle(sim.World));
+            counts = new int[disc.Across * disc.Across];
+            used = new bool[counts.Length];
+            for (int s = 0; s < used.Length; s++) used[s] = disc.Uses(s % disc.Across, s / disc.Across);
             rng = new Rng(sim.Rng.State ^ 0x5DEECE66DUL);
             Recount(sim.World);
             for (int s = 0; s < counts.Length; s++)
-                for (int tries = 0; counts[s] < field.PerSector && tries < 3 * field.PerSector; tries++)
+                for (int tries = 0; used[s] && counts[s] < field.PerSector && tries < 3 * field.PerSector; tries++)
                     if (Place(sim, s)) counts[s]++;
             Recount(sim.World);
             target = 0;
@@ -71,7 +84,7 @@ namespace GD.Features.Mining.Sim
             TickLoad(sim);
         }
 
-        /// <summary>The extra rocks of the load test: up to <see cref="WorldLoad.PerTick"/> × 4 a tick are made (anywhere in the square, clear of docks and ships, rocks may touch) or taken away until there are (load - 1) × the field's rocks.</summary>
+        /// <summary>The extra rocks of the load test: up to <see cref="WorldLoad.PerTick"/> × 4 a tick are made (anywhere in the disc, clear of docks and ships, rocks may touch) or taken away until there are (load - 1) × the field's rocks.</summary>
         void TickLoad(Simulation sim)
         {
             var wanted = (int)Math.Round((load - 1f) * target);
@@ -88,6 +101,7 @@ namespace GD.Features.Mining.Sim
                 return;
             }
             if (extras.Count == wanted) return;
+            if (disc.Radius <= 0f) return;   // no circle, no field: nowhere to put them
             loadRng = loadRng ?? new Rng(0x10AD7E57UL);
             blockers.Clear();   // what a rock must stay clear of, looked up once a tick
             for (int id = 1; id < world.NextId; id++)
@@ -98,7 +112,8 @@ namespace GD.Features.Mining.Sim
             }
             for (int n = 0; n < WorldLoad.PerTick * 4 && extras.Count < wanted; n++)
             {
-                var at = new Vec2(loadRng.Range(-field.Half, field.Half), loadRng.Range(-field.Half, field.Half));
+                var at = disc.Middle + new Vec2(loadRng.Range(-disc.Radius, disc.Radius), loadRng.Range(-disc.Radius, disc.Radius));
+                if (!disc.Holds(at)) continue;
                 var blocked = false;
                 foreach (var (p, r) in blockers) if ((p - at).Length < r) { blocked = true; break; }
                 if (blocked) continue;
@@ -114,30 +129,23 @@ namespace GD.Features.Mining.Sim
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!rocks.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0 || extraSet.Contains(id)) continue;
-                var s = SectorOf(world.Bodies.Get(id).Pos);
-                if (s < 0) continue;   // a fixed rock outside the square is nobody's to replace
+                var s = disc.SectorOf(world.Bodies.Get(id).Pos);
+                if (s < 0) continue;   // a fixed rock outside the grid is nobody's to replace
                 counts[s]++;
                 total++;
             }
             return total;
         }
 
-        /// <summary>The sector a point is in, or -1 outside the square.</summary>
-        int SectorOf(Vec2 p)
-        {
-            int ix = (int)Math.Floor((p.X + field.Half) / field.Sector), iy = (int)Math.Floor((p.Y + field.Half) / field.Sector);
-            return ix < 0 || iy < 0 || ix >= across || iy >= across ? -1 : iy * across + ix;
-        }
-
         /// <summary>One new rock in a random sector that has room (not full, and where a clear spot is found).</summary>
         bool Spawn(Simulation sim)
         {
             var open = 0;
-            foreach (var c in counts) if (c < field.MaxPerSector) open++;
+            for (int s = 0; s < counts.Length; s++) if (used[s] && counts[s] < field.MaxPerSector) open++;
             for (int tries = 0; open > 0 && tries < 6; tries++)
             {
                 int pick = rng.Next(open), s = 0;
-                for (; s < counts.Length; s++) if (counts[s] < field.MaxPerSector && pick-- == 0) break;
+                for (; s < counts.Length; s++) if (used[s] && counts[s] < field.MaxPerSector && pick-- == 0) break;
                 if (Place(sim, s)) { counts[s]++; return true; }
             }
             return false;
@@ -147,11 +155,12 @@ namespace GD.Features.Mining.Sim
         bool Place(Simulation sim, int s)
         {
             var world = sim.World;
-            float x0 = -field.Half + (s % across) * field.Sector, y0 = -field.Half + (s / across) * field.Sector;
+            var corner = disc.Corner(s);
+            float x0 = corner.X, y0 = corner.Y;
             for (int attempt = 0; attempt < 12; attempt++)
             {
                 var at = new Vec2(x0 + rng.Range(0, field.Sector), y0 + rng.Range(0, field.Sector));
-                if (!Clear(world, at)) continue;
+                if (!disc.Holds(at) || !Clear(world, at)) continue;
                 Make(world, at, rng);
                 return true;
             }

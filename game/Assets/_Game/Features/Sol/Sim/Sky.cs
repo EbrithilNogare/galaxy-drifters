@@ -47,14 +47,6 @@ namespace GD.Features.Sol.Sim
             return a < 0 ? a + 2 * Math.PI : a;
         }
 
-        /// <summary>Every body's angle that day (radians), by name: what the Map screen draws its planets at.</summary>
-        public static Dictionary<string, float> Angles(StarSystem system, double days)
-        {
-            var angles = new Dictionary<string, float>();
-            foreach (var b in system.Bodies) angles[b.Name] = (float)Longitude(b, days);
-            return angles;
-        }
-
         /// <summary>Where each backdrop entry without x and y (<see cref="Backdrop.Orbits"/>) is drawn that day, by id, on the plane's grid at its own depth. <paramref name="eye"/> is how high the camera is
         /// above the play plane (cells): a thing <c>d</c> below the plane looks <c>eye / (eye + d)</c> as far from the middle of the screen, which is how the orbits are kept true on the screen.</summary>
         public static Dictionary<string, Vec2> Place(StarSystem system, double days, float eye)

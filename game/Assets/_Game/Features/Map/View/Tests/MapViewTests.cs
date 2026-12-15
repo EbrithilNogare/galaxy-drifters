@@ -1,5 +1,6 @@
 using System.Linq;
 using GD.App.View;
+using GD.Core.Sim;
 using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
@@ -7,12 +8,14 @@ using GD.Features.Map.Sim;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The Map screen on the real game: it opens from the HUD on the player's own galaxy with the system they are in ringed, the zoom rail goes between the four galaxies, one galaxy and the system, a press on a star opens
-    /// its card, the Jump key on it cannot be pressed and says why, a galaxy with no charts shows no names, and on a phone every key is a finger high.</summary>
+    /// <summary>The Map screen on the real game (decisions 2026-12-15): it opens on the system you are in as one flat circle, a tap on it sends the move command to that point of the system (the rim when outside), the course shows,
+    /// three icon keys with names change the level by a zoom a second tap ends, the galaxy and universe stars are a dot matrix, a press on a star opens its card, the Jump key cannot be pressed and says why, a galaxy with
+    /// no charts shows no names, and on a phone every key is a finger high.</summary>
     public class MapViewTests
     {
         [OneTimeSetUp]
@@ -34,6 +37,8 @@ namespace GD.Features.Map.View.Tests
             return hud;
         }
 
+        static Simulation Sim() => Object.FindAnyObjectByType<GameRoot>().Driver.Sim;
+
         static MapScreen Open(HudView hud)
         {
             hud.Open(MapView.Screen);
@@ -42,39 +47,149 @@ namespace GD.Features.Map.View.Tests
 
         static string[] Words(MapScreen screen) => screen.GetComponentsInChildren<GD.UI.UiText>(true).Select(t => t.Text).ToArray();
 
-        [Test]
-        public void TheScreenOpensOnTheGalaxyYouAreInAndTheRailChangesTheLevel()
+        /// <summary>The point of the move command the last tick ran for the player, or null.</summary>
+        static Vec2? Sent(Simulation sim)
         {
-            var screen = Open(Game());
-            Assert.IsNotNull(screen, "the Map key opens the star map, not the HUD's 'not built yet'");
-            Assert.AreEqual(MapState.Galaxy, screen.Level);
-            Assert.AreEqual(0, screen.GalaxyShown, "the Milky Way, where Sol is");
-            screen.Show(MapState.Universe);
-            Assert.AreEqual(MapState.Universe, screen.Level);
-            screen.Show(MapState.System);
-            Assert.AreEqual(MapState.System, screen.Level);
+            Vec2? point = null;
+            foreach (var c in sim.Commands) if (c.Type == Commands.MoveTo && c.Entity == 1) point = c.Point;
+            return point;
         }
 
         [Test]
-        public void TheSystemLevelCountsTheShipsShowsOnlyTheOreThatIsThereAndTurnsWhenDragged()
+        public void TheScreenOpensOnTheSystemAndTheIconKeysZoomBetweenTheLevels()
+        {
+            var screen = Open(Game());
+            Assert.IsNotNull(screen, "the Map key opens the star map, not the HUD's 'not built yet'");
+            Assert.AreEqual(MapState.System, screen.Level, "decisions 2026-12-15: the map opens on the system");
+            foreach (var level in new[] { "System", "Galaxy", "Universe" })
+            {
+                var key = screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button " + level);
+                Assert.IsNotNull(key, level + " key");
+                Assert.IsTrue(key.GetComponentsInChildren<Image>(true).Any(i => i.name == "Icon " + level), level + ": an icon, no words");
+                Assert.IsTrue(screen.ShowKeyName(level));
+                CollectionAssert.Contains(Words(screen), level.ToUpperInvariant(), "its name, as a hover or a long press shows it");
+            }
+            screen.Show(MapState.Galaxy);
+            Assert.AreEqual(MapState.Galaxy, screen.Level);
+            Assert.IsTrue(screen.Zooming, "it zooms, it does not jump");
+            screen.Tick(.3f);
+            Assert.IsTrue(screen.Zooming);
+            screen.Tick(.3f);
+            Assert.IsFalse(screen.Zooming, "data/maptuning.json zoomSeconds 0.5");
+            Assert.AreEqual(0, screen.GalaxyShown, "out of Sol: the Milky Way");
+            screen.Show(MapState.Universe);
+            var skip = screen.GetComponentsInChildren<Image>(true).First(i => i.name == "Skip");
+            ExecuteEvents.Execute(skip.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+            Assert.IsFalse(screen.Zooming, "a second tap ends the zoom");
+            Assert.AreEqual(MapState.Universe, screen.Level);
+        }
+
+        [Test]
+        public void ATapOnTheSystemSendsTheMoveToThatPointAndOutsideToTheRim()
         {
             var hud = Game();
             var screen = Open(hud);
             screen.Pose(1f, "System");
-            var sim = Object.FindAnyObjectByType<GameRoot>().Driver.Sim;
-            var ships = 0;
-            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Bodies.Has(id) && (sim.World.Npcs.Has(id) || sim.World.Ships.Has(id))) ships++;
+            var sim = Sim();
+            var (middle, radius, k) = screen.Circle;
+            Assert.AreEqual(195f, radius / k, .01f, "the whole system's 195 cells fill the circle");
+            void Tap(Vector2 stage, Vec2 expected, string what)
+            {
+                screen.TapAt(stage);
+                sim.Step();
+                var sent = Sent(sim);
+                Assert.IsTrue(sent.HasValue, what + ": a move command");
+                Assert.AreEqual(expected.X, sent.Value.X, .05f, what + " x");
+                Assert.AreEqual(expected.Y, sent.Value.Y, .05f, what + " y");
+                var course = hud.Slots.Course(sim, 1);
+                Assert.IsTrue(course.HasValue, what + ": the ship flies there");
+                Assert.AreEqual(expected.X, course.Value.X, .05f, what + ": Flight keeps that point");
+            }
+            Tap(middle, new Vec2(27, 9), "the middle is the star");
+            Tap(middle + new Vector2(radius, 0), new Vec2(222, 9), "the east rim");
+            Tap(middle + new Vector2(0, -radius / 2f), new Vec2(27, 9 + 97.5f), "half way north (up the screen)");
+            Tap(middle + new Vector2(-2 * radius, 0), new Vec2(27 - 195, 9), "outside the circle: clamped to the rim");
+            Tap(middle + new Vector2(radius, radius), new Vec2(27 + 137.89f, 9 - 137.89f), "outside to the south-east: the rim that way");
+            screen.Tick(.2f);
+            Assert.IsTrue(screen.GetComponentsInChildren<Image>(true).Any(i => i.name == "Target" && i.gameObject.activeSelf), "the course's end is marked");
+            Assert.AreEqual(MapState.System, screen.Level, "the map stays open on the system while the ship flies");
+        }
+
+        [Test]
+        public void TheSystemChartShowsEveryShipAndRockAndNoFactsCard()
+        {
+            var screen = Open(Game());
+            screen.Pose(1f, "System");
+            var sim = Sim();
+            int ships = 0, rocks = 0;
+            for (var id = 1; id < sim.World.NextId; id++)
+            {
+                if (!sim.World.Bodies.Has(id)) continue;
+                if (sim.World.Pickups.Has(id) && sim.World.Pickups.Get(id).Taken == 0) rocks++;
+                else if (sim.World.Npcs.Has(id) || sim.World.Ships.Has(id)) ships++;
+            }
             Assert.AreEqual(ships, screen.ShipsHere, "every ship in the system's space, yours too");
             Assert.Greater(screen.ShipsHere, 6, "the station's pilots and the traffic");
-            CollectionAssert.Contains(Words(screen), ships + " SHIPS IN THE SYSTEM");
-            CollectionAssert.Contains(Words(screen), "IRON", "the ore of the field round the station (Mining tells the map)");
-            CollectionAssert.DoesNotContain(Words(screen), "COBALT", "the chart's other ore cannot be mined anywhere here yet: not shown");
-            var icons = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Icon Ore").ToArray();
-            Assert.GreaterOrEqual(icons.Length, 2, "an ore icon in the list and one beside Earth's field");
-            var earth = screen.GetComponentsInChildren<GD.UI.UiText>(true).First(t => t.Text == "SATURN").transform.position;
-            screen.Pose(1f, "System-spin90");
-            var turned = screen.GetComponentsInChildren<GD.UI.UiText>(true).First(t => t.Text == "SATURN").transform.position;
-            Assert.Greater(Vector3.Distance(earth, turned), 5f, "a quarter turn moves Saturn along its orbit");
+            Assert.AreEqual(rocks, screen.RocksHere, "every rock of the field");
+            var words = string.Join(" ", Words(screen));
+            Assert.That(words, Does.Contain("SATURN").And.Contain("EARTH STATION").And.Contain("THE BELT"));
+            Assert.That(words, Does.Not.Contain("ORE HERE").And.Not.Contain("SHIPS IN THE SYSTEM").And.Not.Contain("AROUND YOU"), "no system info: it goes on the galaxy map's label");
+            Assert.IsNull(screen.GetComponentInChildren<GD.UI.UiPan>(), "not draggable");
+        }
+
+        [Test]
+        public void TheStationIsASmallMarkAndEarthKeepsItsName()
+        {
+            var hud = Game();
+            foreach (var (w, h, big) in new[] { (1920, 1080, false), (2340, 1080, true) })
+            {
+                hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);   // a desktop and a phone: a tiny window crowds the names out
+                var screen = Open(hud);
+                screen.Pose(1f, "System");
+                var marks = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Station").ToArray();
+                Assert.AreEqual(1, marks.Length, "one station in Sol");
+                var size = marks[0].rectTransform.rect.size;
+                Assert.LessOrEqual(Mathf.Max(size.x, size.y), 14f, "a mark, not the 105-cell disc that hid the inner planets");
+                Assert.GreaterOrEqual(Mathf.Min(size.x, size.y), 10f);
+                var words = Words(screen);
+                CollectionAssert.Contains(words, "EARTH", (big ? "phone" : "desktop") + ": the station's planet is named too");
+                CollectionAssert.Contains(words, "EARTH STATION");
+            }
+        }
+
+        [Test]
+        public void AMapClosedInTheMiddleOfAZoomOpensAgainOnTheLevelItWasGoingTo()
+        {
+            var hud = Game();
+            var screen = Open(hud);
+            Assert.AreEqual(MapState.System, screen.Level);
+            screen.Show(MapState.Galaxy);
+            screen.Tick(.2f);
+            Assert.IsTrue(screen.Zooming, "half way");
+            hud.Close();
+            var again = Open(hud);
+            Assert.AreEqual(MapState.Galaxy, again.Level, "it opens where the zoom was going");
+            Assert.IsFalse(again.Zooming);
+            var layers = again.GetComponentsInChildren<RectTransform>(true);
+            Assert.IsFalse(layers.Any(t => t.name == "Leaving" || t.name == "Skip"), "nothing of the zoom is left");
+            var level = layers.Single(t => t.name == "Galaxy");
+            Assert.AreEqual(Vector3.one, level.localScale);
+            Assert.AreEqual(Vector2.zero, level.anchoredPosition);
+            Assert.AreEqual(1f, level.GetComponent<CanvasGroup>().alpha);
+            again.Show(MapState.System);
+            again.Tick(1f);
+            Assert.AreEqual((MapState.System, false), (again.Level, again.Zooming), "and the keys still zoom");
+        }
+
+        [Test]
+        public void TheGalaxyAndUniverseStarsAreADotMatrixNotABakedPicture()
+        {
+            var screen = Open(Game());
+            screen.Pose(5f, "Galaxy");
+            Assert.Greater(screen.StarDots, 500, "the Milky Way's dots");
+            Assert.IsFalse(screen.GetComponentsInChildren<RawImage>(true).Any(), "no baked dust picture");
+            screen.Pose(5f, "Universe");
+            Assert.Greater(screen.StarDots, 800, "four galaxies' dots");
         }
 
         [Test]
@@ -138,11 +253,15 @@ namespace GD.Features.Map.View.Tests
             var hud = Game();
             var min = hud.Slots.TapMin;
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-            foreach (var tab in new[] { "Universe", "Galaxy-narrows", "Galaxy-sol", "System", "Universe-ember" })
+            foreach (var tab in new[] { "System", "Universe", "Galaxy-narrows", "Galaxy-sol", "Universe-ember" })
             {
                 var screen = Open(hud);
                 screen.Pose(5f, tab);
-                foreach (var b in screen.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, tab + ": " + b.name);
+                foreach (var b in screen.GetComponentsInChildren<Button>(true))
+                {
+                    var r = ((RectTransform)b.transform).rect;
+                    Assert.GreaterOrEqual(Mathf.Min(r.height, b.name.StartsWith("Button ") && r.width < r.height * 1.5f ? r.width : r.height), min, tab + ": " + b.name);
+                }
             }
         }
     }

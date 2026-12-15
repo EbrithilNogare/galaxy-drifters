@@ -1,31 +1,49 @@
-using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
-using GD.Features.Map.Sim;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The system you are in (the System level): a tilted drawing of its star and orbits, the planets where they are today (the angles the feature that lays out the system gives) with names, the belt as a ring of grey rocks,
-    /// an ore icon of each ore beside the places it can really be mined (decisions 2026-12-14: only what is there; the fields the feature that makes the rocks tells), the station on its body and you pulsing beside it, how many ships are
-    /// in the system, and a disc of what is round you now (the ships, the station; the HUD's marks, seen from farther away). A drag turns the drawing round its star (<see cref="MapState.Spin"/>). Orbits are squeezed, the square root
-    /// of the real distance, so Saturn fits: the screen says so once. Everything comes from the HUD's sketch of the system, the chart and the live Sim.</summary>
+    /// <summary>A tap on the system chart: the point of the stage it landed on.</summary>
+    sealed class MapTap : MonoBehaviour, IPointerClickHandler
+    {
+        MapScreen screen;
+
+        public void Init(MapScreen screen) => this.screen = screen;
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            var rt = (RectTransform)transform;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var local)) screen.TapAt(new Vector2(local.x, -local.y));
+        }
+    }
+
+    /// <summary>The system you are in (the System level, where the map opens; decisions 2026-12-15): the whole system as one flat circle seen from straight above, north up, to scale (the play plane's cells; the system's circle
+    /// and its chart come from the feature that lays it out, through <see cref="HudSlots.Here"/>). The star in the middle, the planets as marks on their orbits (pictures far below the plane: their places are the chart's, not to
+    /// scale), the belt as a dashed ring, the station as a small mark with its name (beside its planet, which it circles), the rocks that can be picked up, every ship in its colour (you pulsing, friendly green, angry orange) and, while you fly somewhere, your course and its end.
+    /// Names keep off one another and step aside while the course runs through them. A tap anywhere sends the move command point to move sends, to that point of the system (outside the rim: to the rim), and the map stays open while the ship flies: a tap elsewhere re-targets. Not draggable, no zoom gestures,
+    /// no card of facts (that is the galaxy map's label).</summary>
     public sealed partial class MapScreen
     {
-        const float Tilt = .4f;
+        MapDots rocks, ships;
+        MapLines course;
+        RectTransform you, target;
+        float mapX, mapY, mapR, cellPx, nextLive;
+        Vec2 middle;
+        float radius;
+        Color32 rockColour;
 
-        readonly List<MapMark> marks = new List<MapMark>();
-        MapDots disc, rocks;
-        RectTransform spin;
-        UiText shipCount;
-        float discRadius, nextAround, orbitX, orbitY, orbitK;
-
-        float DiscRadius => big ? 80 : 56;
-
-        /// <summary>The ships in the system now, yours too (the Sim's ships and NPCs that are in its space: one docked at the station is not).</summary>
+        /// <summary>The ships drawn on the chart now, yours too.</summary>
         public int ShipsHere { get; private set; }
+        /// <summary>The rocks and wrecks drawn on the chart now.</summary>
+        public int RocksHere { get; private set; }
+        /// <summary>The point of the last tap on the chart (the move command it sent), for tests.</summary>
+        public Vec2? LastTap { get; private set; }
+        /// <summary>The chart's circle on the stage: its middle and radius (stage units), and how many units a cell is.</summary>
+        public (Vector2 middle, float radius, float unitsPerCell) Circle => (new Vector2(mapX, mapY), mapR, cellPx);
 
         static Color32 BodyColour(string kind) => kind == "terran" ? Palette.Hex("#6fa8ff") : kind == "gas" ? Palette.Hex("#e0b878") : Palette.Hex("#b8b0a4");
 
@@ -33,204 +51,235 @@ namespace GD.Features.Map.View
 
         Color32 OreColour(string id) { foreach (var r in view.Data.Get(Resource.Topic())) if (r.Id == id) return Palette.Hex(r.Color); return Palette.Dim; }
 
+        void ResetSystem() { rocks = null; ships = null; course = null; you = null; target = null; nextLive = 0f; }
+
+        /// <summary>Where a point of the play plane is on the stage.</summary>
+        Vector2 Stage(Vec2 w) => new Vector2(mapX + (w.X - middle.X) * cellPx, mapY - (w.Y - middle.Y) * cellPx);
+
+        /// <summary>The point of the play plane under a point of the stage, kept inside the system's circle.</summary>
+        public Vec2 PlaneAt(Vector2 stage) =>
+            new Place { Middle = middle, Radius = radius }.Inside(new Vec2(middle.X + (stage.x - mapX) / cellPx, middle.Y - (stage.y - mapY) / cellPx));
+
         void SystemLayer()
         {
             var sketch = view.Hud.Here;
-            if (sketch == null || here < 0) { Say(clip, "The ship does not know where it is.", W / 2f, H / 2f, Palette.Dim, ts, .5f); return; }
-            if (float.IsNaN(st.Spin)) st.Spin = tune.SpinStart * Mathf.Deg2Rad;
-            var node = plan.Systems[here];
-            int side = big ? 190 : 110;
-            float colW = big ? 270 : 170, left = 16, right = W - side - colW - 12, cx = (left + right) / 2f, cy = H / 2f + (big ? 24 : 14);
-            orbitX = cx; orbitY = cy;
-            var turner = Kit.Rect("Turn", clip, 0, 0, W, H).gameObject.AddComponent<Image>();   // under everything: a drag anywhere on the stage turns the system
-            turner.color = new Color32(0, 0, 0, 0); turner.raycastTarget = true;
-            turner.gameObject.AddComponent<MapSpin>().Init(this);
-            Say(clip, sketch.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
-            Say(clip, "Orbits squeezed: the square root of the distance. Drag to turn it.", 16, 14 + (big ? 30 : 22), Palette.Dim);
-            shipCount = Say(clip, "", 16, 14 + (big ? 30 : 22) + UiFont.Cap * ts + 8, Palette.Label);
-            float maxAu = 0.1f;
-            foreach (var b in sketch.Bodies) maxAu = Mathf.Max(maxAu, b.Au);
-            orbitK = ((right - left) / 2f - 8) / Mathf.Sqrt(maxAu);
-            var scale = big ? 1.4f : 1f;
-            Halo(clip, cx, cy, 120 * scale, Palette.A(Palette.Hex("#ffe9b0"), .45f));
-            Dot(clip, cx, cy, 15 * scale, Palette.Hex("#fff2cc"));
-            var lines = Kit.Rect("Orbits", clip, 0, 0, W, H).gameObject.AddComponent<MapLines>();
+            if (sketch == null || sketch.Radius <= 0f) { Say(layer, "The ship does not know where it is.", (W - 2) / 2f, (H - 2) / 2f, Palette.Dim, ts, .5f); return; }
+            middle = sketch.Middle; radius = sketch.Radius;
+            float rail = (big ? tapMin : 40) + 30;
+            mapX = (W - 2) / 2f; mapY = (H - 2) / 2f;
+            mapR = Mathf.Floor(Mathf.Min(mapX - rail, mapY - (UiFont.Cap + 16) * ts));   // room for the north mark above the rim
+            labels.Clear(); named.Clear();
+            labels.Add(new Rect(mapX - 14 * ts, mapY - 14 * ts, 28 * ts, 28 * ts));   // the star
+            cellPx = mapR / radius;
+            var tap = Kit.Rect("Tap", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<Image>();   // under everything: a tap anywhere flies there
+            tap.color = new Color32(0, 0, 0, 0); tap.raycastTarget = true;
+            tap.gameObject.AddComponent<MapTap>().Init(this);
+            var disc = Centered("Space", layer, mapX, mapY, 2 * mapR, 2 * mapR).gameObject.AddComponent<Image>();
+            disc.sprite = Frames.Disc(); disc.color = Palette.A(Palette.Hex("#050a14"), .55f); disc.raycastTarget = false;
+            var lines = Kit.Rect("Orbits", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
-            var seed = 7u;
+            RingLine(lines, mapR, 1.5f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .7f), 0f);   // the rim: the end of the system (no jumps before M6)
+            lines.Add(new Vector2(mapX, mapY - mapR - 7 * ts), new Vector2(mapX, mapY - mapR + 5 * ts), 1.5f, Palette.A(Palette.Holo, .9f));   // north
+            Say(layer, "N", mapX, mapY - mapR - 9 * ts - UiFont.Cap * ts, Palette.Label, ts, .5f);
+            Halo(layer, mapX, mapY, 70 * ts, Palette.A(Palette.Hex("#ffe9b0"), .5f));
+            Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#fff2cc"));
             foreach (var b in sketch.Bodies)
             {
-                float a = orbitK * Mathf.Sqrt(b.Au), c = a * Tilt;
-                Orbit(lines, cx, cy, a, c, b.Kind == "belt" ? .1f : .3f);
-                if (b.Kind != "belt") continue;
-                Belt(cx, cy, a, c, node, ref seed);   // the belt is round: it looks the same however the system is turned
-                var belt = Label(clip, b.Name.ToUpperInvariant(), Palette.Dim);   // outside the rocks, at the belt's left end
-                belt.Place(cx - a * 1.1f - 6 - belt.W / 2f, cy - belt.H / 2f);
-                beltRect = belt.Rect;
+                var r = b.Orbit * cellPx;
+                if (b.Kind == "belt")
+                {
+                    RingLine(lines, r, 2.2f * ts, Palette.A(Palette.Hex("#8b8f95"), .45f), 3f * ts);
+                    Label(b.Name.ToUpperInvariant(), new Vector2(mapX - r * .7071f, mapY - r * .7071f), 0f, Palette.Dim, true);
+                    continue;
+                }
+                RingLine(lines, r, 1f, Palette.A(Palette.Holo, .16f), 0f);
             }
-            spin = Kit.Rect("Spin", clip, 0, 0, W, H);
-            Planets();
-            Layout();
-            Facts(right + 12, node, colW);
-            Around();
+            foreach (var b in sketch.Bodies) if (!float.IsNaN(b.Angle)) { var at = PlanetAt(b); var size = PlanetSize(b); labels.Add(new Rect(at.x - size / 2f, at.y - size / 2f, size, size)); }   // names keep off every mark
+            Stations();
+            foreach (var b in sketch.Bodies) if (b.Station) Planet(b);   // the station's planet is named first, after its station
+            for (var i = sketch.Bodies.Length - 1; i >= 0; i--) if (sketch.Bodies[i].Kind != "belt" && !sketch.Bodies[i].Station) Planet(sketch.Bodies[i]);   // then the outer ones: where the inner ones crowd, their names give way
+            rockColour = Palette.A(Palette.Hex("#8b8f95"), .9f);
+            foreach (var f in view.Hud.Fields) if (f.System == sketch.Id && f.Ores.Length > 0) rockColour = Palette.A(OreColour(f.Ores[0]), .9f);   // the ore of the field: what the rocks are
+            rocks = Kit.Rect("Rocks", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapDots>(); rocks.raycastTarget = false;
+            course = Kit.Rect("Course", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>(); course.raycastTarget = false;
+            target = Ring(layer, 0, 0, 16 * ts, 16 * ts, .14f, Palette.A(Palette.Holo, .95f)).rectTransform;
+            target.pivot = new Vector2(.5f, .5f);
+            target.name = "Target";
+            ships = Kit.Rect("Ships", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapDots>(); ships.raycastTarget = false;
+            var ring = Ring(layer, 0, 0, 20 * ts, 20 * ts, .1f, Palette.Holo);
+            Pulse(ring, 20 * ts);
+            you = ring.rectTransform;
+            Say(layer, sketch.Name.ToUpperInvariant(), 16, 14, Palette.Ink, big ? 2.4f : 2f);
+            Live(0f);
         }
 
-        /// <summary>A name on a small glass plate (the GUI's banner), so it reads over the belt's rocks and the orbits; placed by its middle.</summary>
-        sealed class Plate
+        /// <summary>A circle round the star <paramref name="r"/> units out, as a polyline (dashed when <paramref name="dash"/> is above 0).</summary>
+        void RingLine(MapLines lines, float r, float width, Color32 colour, float dash)
         {
-            public RectTransform Rt;
-            public float W, H, X, Y;
-            public Rect Rect => new Rect(X - W / 2f, Y, W, H);
-            public void Place(float centreX, float top) { X = centreX; Y = top; Rt.anchoredPosition = new Vector2(Pixel.Round(centreX - W / 2f), -Pixel.Round(top)); }
-        }
-
-        Plate Label(Transform parent, string words, Color32 colour)
-        {
-            var size = ts * .9f;
-            var pill = Kit.Banner(parent, words, 0, 0, colour, size);
-            pill.raycastTarget = false;
-            return new Plate { Rt = pill.rectTransform, W = pill.rectTransform.sizeDelta.x, H = pill.rectTransform.sizeDelta.y };
-        }
-
-        /// <summary>One body on the drawing: its group (dot, halo, the station's ring, the ore icons, drawn round its middle) and its name plate; a drag only moves them (<see cref="Layout"/>).</summary>
-        sealed class Drawn
-        {
-            public SketchBody Body;
-            public int Index;
-            public float Size;
-            public RectTransform Group;
-            public Plate Name;
-            public int Ores;
-        }
-
-        readonly List<Drawn> drawn = new List<Drawn>();
-        readonly List<Rect> taken = new List<Rect>();
-        Rect beltRect;
-
-        /// <summary>The planets, the station and the ore icons, made once for the level (each round its own middle); their names on plates.</summary>
-        void Planets()
-        {
-            drawn.Clear();
-            var sketch = view.Hud.Here;
-            var scale = big ? 1.4f : 1f;
-            for (var i = 0; i < sketch.Bodies.Length; i++)
-            {
-                var b = sketch.Bodies[i];
-                if (b.Kind == "belt") continue;
-                var size = (b.Kind == "gas" ? 13 : b.Kind == "terran" ? 10 : 7) * scale;
-                var group = Kit.Rect(b.Name, spin, 0, 0, 0, 0);
-                Halo(group, 0, 0, size * 3f, Palette.A(BodyColour(b.Kind), .35f));
-                Dot(group, 0, 0, size, BodyColour(b.Kind));
-                if (b.Station) Station(group, size);
-                var ores = FieldOres(b.Name, b.Station);
-                for (var o = 0; o < ores.Count; o++) OreIcon(group, size * 1.7f + 8 * ts + o * 18 * ts, -size * .3f, ores[o]);
-                var name = Label(spin, b.Station ? "You are near " + b.Name : b.Name.ToUpperInvariant(), b.Station ? Palette.Holo : Palette.Menu);   // the station's planet is named by "You are near"
-                drawn.Add(new Drawn { Body = b, Index = i, Size = size, Group = group, Name = name, Ores = ores.Count });
-            }
-        }
-
-        /// <summary>Puts every body where today's angle turned by <see cref="MapState.Spin"/> puts it and its name where it is clear of the dots, the icons, the belt's name and the names before it.</summary>
-        void Layout()
-        {
-            taken.Clear();
-            taken.Add(beltRect);
-            var scale = big ? 1.4f : 1f;
-            foreach (var d in drawn)
-            {
-                var (px, py) = Where(d.Body, d.Index);
-                d.Group.anchoredPosition = new Vector2(px, -py);
-                var ring = d.Body.Station ? d.Size * 1.6f : d.Size / 2f + 1f;   // the dot (its size is its width), or the ring round you
-                taken.Add(new Rect(px - ring, py - ring, 2 * ring, 2 * ring));
-                if (d.Ores > 0) taken.Add(new Rect(px + d.Size * 1.7f, py - d.Size * .3f - 9 * ts, 8 * ts + d.Ores * 18 * ts, 18 * ts));
-            }
-            foreach (var d in drawn)
-            {
-                var (px, py) = Where(d.Body, d.Index);
-                var r = Free(d.Body.Station ? px - d.Size * 1.8f - d.Name.W / 2f : px, d.Body.Station ? py - d.Name.H / 2f : py + d.Size / 2f + 3, d.Name.W, d.Name.H, d.Body.Station ? -1 : 1);
-                d.Name.Place(r.center.x, r.y);
-            }
-        }
-
-        /// <summary>Where a body is drawn: on its orbit at today's angle (or a made-up one when the feature gives none), turned by <see cref="MapState.Spin"/>, counter-clockwise with north up.</summary>
-        (float x, float y) Where(SketchBody b, int i)
-        {
-            float a = orbitK * Mathf.Sqrt(b.Au), c = a * Tilt;
-            var angle = (float.IsNaN(b.Angle) ? .75f + i * 2.31f : b.Angle) + st.Spin;
-            return (orbitX + a * Mathf.Cos(angle), orbitY - c * Mathf.Sin(angle));
-        }
-
-        /// <summary>A plate <paramref name="w"/> by <paramref name="h"/> whose middle is <paramref name="x"/> and top <paramref name="y"/>, moved a line at a time in <paramref name="way"/> (1 down, -1 up) until it overlaps nothing
-        /// placed before (at most five lines); the place is then taken.</summary>
-        Rect Free(float x, float y, float w, float h, int way)
-        {
-            var r = new Rect(x - w / 2f, y, w, h);
-            for (var tries = 0; tries < 5 && taken.Exists(t => t.Overlaps(r)); tries++) r.y += way * (h + 2f);
-            taken.Add(r);
-            return r;
-        }
-
-        /// <summary>The ores that can be mined beside that body (the fields of this system the HUD was told of; a field with no body is round the station).</summary>
-        List<string> FieldOres(string body, bool station)
-        {
-            var ores = new List<string>();
-            var id = view.Hud.Here.Id;
-            foreach (var f in view.Hud.Fields)
-                if (f.System == id && (f.Body == body || f.Body == null && station))
-                    foreach (var o in f.Ores) if (!ores.Contains(o)) ores.Add(o);
-            return ores;
-        }
-
-        /// <summary>An ore's icon: a rock with a vein in the ore's colour (one icon, tinted by data/resources.json).</summary>
-        void OreIcon(Transform parent, float cx, float cy, string ore)
-        {
-            Halo(parent, cx, cy, 22 * ts, Palette.A(OreColour(ore), .25f));
-            Kit.Icon(parent, "Ore", cx, cy, .75f * ts).color = OreColour(ore);
-        }
-
-        /// <summary>Turns the drawing by <paramref name="radians"/> (a drag round the star, times data/maptuning.json spinGain).</summary>
-        internal void Turn(float radians)
-        {
-            if (spin == null || Mathf.Abs(radians) < 1e-4f) return;
-            st.Spin = Mathf.Repeat(st.Spin + radians * tune.SpinGain, 2f * Mathf.PI);
-            Layout();   // the same objects, moved
-        }
-
-        /// <summary>The angle of a point of the stage (GUI units from its top-left corner) round the star, as the tilted drawing shows it.</summary>
-        internal float AngleAt(Vector2 stage) => Mathf.Atan2(-(stage.y - orbitY) / Tilt, stage.x - orbitX);
-
-        /// <summary>An orbit as a thin polyline (an ellipse: the system is seen tilted).</summary>
-        static void Orbit(MapLines lines, float cx, float cy, float a, float c, float alpha)
-        {
-            const int n = 96;
-            var last = new Vector2(cx + a, cy);
+            var n = Mathf.Clamp(Mathf.RoundToInt(r * .6f), 48, 240);
+            var last = new Vector2(mapX + r, mapY);
             for (var i = 1; i <= n; i++)
             {
-                var angle = i * Mathf.PI * 2f / n;
-                var p = new Vector2(cx + a * Mathf.Cos(angle), cy + c * Mathf.Sin(angle));
-                lines.Add(last, p, 1f, Palette.A(Palette.Holo, alpha));
+                var a = i * Mathf.PI * 2f / n;
+                var p = new Vector2(mapX + r * Mathf.Cos(a), mapY + r * Mathf.Sin(a));
+                if (dash <= 0f) lines.Add(last, p, width, colour);
+                else if (i % 2 == 0) lines.Add(last, p, width, colour);
                 last = p;
             }
         }
 
-        /// <summary>The station beside its planet (a small grey dot) and the ring that beats round you, in the planet's group.</summary>
-        void Station(Transform group, float size)
+        readonly System.Collections.Generic.List<Rect> labels = new System.Collections.Generic.List<Rect>();
+
+        float LabelSize => big ? ts * .75f : ts * .9f;
+
+        /// <summary>How wide the station's mark is (GUI units), at every scale.</summary>
+        float StationMark => big ? 14f : 12f;
+
+        /// <summary>The names on the chart and where they are: one the course runs through steps aside (hides) until the course moves on.</summary>
+        readonly System.Collections.Generic.List<(GD.UI.UiText text, Rect at)> named = new System.Collections.Generic.List<(GD.UI.UiText, Rect)>();
+
+        /// <summary>Whether the segment from <paramref name="a"/> to <paramref name="b"/> passes through <paramref name="r"/> (clipped against its four sides).</summary>
+        static bool Crosses(Vector2 a, Vector2 b, Rect r)
         {
-            Dot(group, size * .9f, -size * .9f, 5 * (big ? 1.4f : 1f), Palette.Hex("#c8d0dc"));
-            var ring = Ring(group, 0, 0, size * 3.2f, size * 3.2f, .07f, Palette.Holo);
-            Pulse(ring, size * 3.2f);
+            float t0 = 0f, t1 = 1f, dx = b.x - a.x, dy = b.y - a.y;
+            bool Clip(float p, float q)
+            {
+                if (Mathf.Abs(p) < 1e-6f) return q >= 0f;
+                var t = q / p;
+                if (p < 0f) { if (t > t1) return false; if (t > t0) t0 = t; }
+                else { if (t < t0) return false; if (t < t1) t1 = t; }
+                return true;
+            }
+            return Clip(-dx, a.x - r.xMin) && Clip(dx, r.xMax - a.x) && Clip(-dy, a.y - r.yMin) && Clip(dy, r.yMax - a.y);
         }
 
-        /// <summary>The belt: grey rocks round its ellipse, more where the chart says they are richer (what they hold is shown only where it can be mined).</summary>
-        void Belt(float cx, float cy, float a, float c, StarNode node, ref uint seed)
+        /// <summary>Hides the names the course from <paramref name="a"/> to <paramref name="b"/> runs through, shows the others.</summary>
+        void ClearCourse(Vector2 a, Vector2 b, bool going)
         {
-            if (rocks == null) { rocks = Kit.Rect("Rocks", clip, 0, 0, W, H).gameObject.AddComponent<MapDots>(); rocks.raycastTarget = false; }   // one mesh for the whole belt
-            var n = Mathf.RoundToInt(120 + 110 * node.Rich);
-            for (var i = 0; i < n; i++)
+            foreach (var (text, at) in named)
             {
-                seed = seed * 1664525u + 1013904223u; var r1 = (seed >> 8 & 0xFFFF) / 65535f;
-                seed = seed * 1664525u + 1013904223u; var r2 = (seed >> 8 & 0xFFFF) / 65535f;
-                var angle = r1 * Mathf.PI * 2f; var spread = 1f + (r2 - .5f) * .16f;
-                rocks.Add(cx + a * spread * Mathf.Cos(angle), cy + c * spread * Mathf.Sin(angle), (2.2f + 2f * r2) * (big ? 1.3f : 1f), Palette.A(Palette.Hex("#8b8f95"), .45f + .35f * r2));
+                if (!text) continue;
+                var show = !going || !Crosses(a, b, new Rect(at.x - 3, at.y - 3, at.width + 6, at.height + 6));
+                if (text.gameObject.activeSelf != show) text.gameObject.SetActive(show);
             }
+        }
+
+        /// <summary>A name beside a mark at <paramref name="p"/> (<paramref name="gap"/> from its middle): on its right, else on its left (first on the left when <paramref name="leftFirst"/>), else under it, else over it, else none, so names never sit on other names or the star.</summary>
+        void Label(string words, Vector2 p, float gap, Color32 colour, bool leftFirst)
+        {
+            float w = UiFont.Width(words, LabelSize), h = UiFont.Cap * LabelSize, y = p.y - h / 2f;
+            var right = new Rect(p.x + gap + 4, y, w, h); var left = new Rect(p.x - gap - 4 - w, y, w, h);
+            var under = new Rect(p.x - w / 2f, p.y + gap + 5, w, h); var over = new Rect(p.x - w / 2f, p.y - gap - 5 - h, w, h);
+            foreach (var r in leftFirst ? new[] { left, right, under, over } : new[] { right, left, under, over })
+            {
+                var grown = new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6);
+                if (labels.Exists(t => t.Overlaps(grown))) continue;
+                labels.Add(r);
+                named.Add((Say(layer, words, r.x, r.y, colour, LabelSize), r));
+                return;
+            }
+        }
+
+        Vector2 PlanetAt(SketchBody b) => new Vector2(mapX + b.Orbit * cellPx * Mathf.Cos(b.Angle), mapY - b.Orbit * cellPx * Mathf.Sin(b.Angle));
+
+        float PlanetSize(SketchBody b) => (b.Kind == "gas" ? 11 : b.Kind == "terran" ? 8 : 6) * ts;
+
+        /// <summary>A planet's mark on its orbit and its name beside it (the station's planet lies under its station).</summary>
+        void Planet(SketchBody b)
+        {
+            if (float.IsNaN(b.Angle)) return;
+            var p = PlanetAt(b);
+            var size = PlanetSize(b);
+            Halo(layer, p.x, p.y, size * 2.6f, Palette.A(BodyColour(b.Kind), .35f));
+            Dot(layer, p.x, p.y, size, BodyColour(b.Kind));
+            Label(b.Name.ToUpperInvariant(), p, size * .5f, Palette.Menu, b.Station);   // the station's planet names itself on the left: its station's name is on the right
+        }
+
+        /// <summary>The station's mark: a small ring, the same size at every scale (the station is 105 cells, but the chart is about where things are, and a true-size disc hid the inner planets), a little north-east of its planet,
+        /// which it circles; its name beside it.</summary>
+        void Stations()
+        {
+            var sim = view.Driver.Sim;
+            if (sim == null) return;
+            var list = new System.Collections.Generic.List<MapMark>();
+            view.Hud.CollectMarks(sim, view.Player, list);
+            string name = null;
+            foreach (var b in view.Hud.Here.Bodies) if (b.Station) name = b.Name.ToUpperInvariant() + " STATION";
+            foreach (var m in list)
+            {
+                if (m.Kind != MapKind.Station) continue;
+                var p = Stage(m.Pos);
+                var d = StationMark;
+                p += new Vector2(d * .75f, -d * .75f);
+                Dot(layer, p.x, p.y, d, Palette.A(Palette.Hex("#0a1220"), .9f));
+                Ring(layer, p.x, p.y, d, d, .3f, Palette.Hex("#c8d0dc")).name = "Station";
+                Dot(layer, p.x, p.y, d * .3f, Palette.Hex("#c8d0dc"));
+                labels.Add(new Rect(p.x - d / 2f, p.y - d / 2f, d, d));
+                if (name != null) Label(name, p, d / 2f, Palette.Menu, false);
+            }
+        }
+
+        /// <summary>The live part of the chart, ten times a second: the rocks, the ships, you and your course.</summary>
+        void Live(float dt)
+        {
+            if (ships == null) return;
+            nextLive -= dt;
+            if (nextLive > 0f && !posed) return;
+            nextLive = .1f;
+            var sim = view.Driver.Sim;
+            rocks.Clear(); ships.Clear();
+            course.Clear();
+            int shipCount = 0, rockCount = 0;
+            if (sim != null)
+            {
+                var world = sim.World;
+                var dot = (big ? 7f : 5f);
+                for (var id = 1; id < world.NextId; id++)
+                {
+                    if (!world.Bodies.Has(id)) continue;
+                    var p = Stage(world.Bodies.Get(id).Pos);
+                    if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken == 0)
+                    {
+                        rocks.Add(p.x, p.y, Mathf.Max(big ? 3.5f : 2.5f, 2f * world.Pickups.Get(id).Radius * cellPx), rockColour);
+                        rockCount++;
+                        continue;
+                    }
+                    if (id == view.Player) { shipCount++; continue; }
+                    if (world.Ships.Has(id)) { ships.Add(p.x, p.y, dot, Palette.Hex("#c8d0dc")); shipCount++; continue; }
+                    if (!world.Npcs.Has(id)) continue;
+                    shipCount++;
+                    var colour = view.Hud.IsAngry(sim, id) ? Palette.Chosen : world.Npcs.Get(id).Friendly ? Palette.Ally : Palette.Hex("#c8d0dc");
+                    ships.Add(p.x, p.y, dot, colour);
+                }
+                var me = world.Bodies.Has(view.Player) ? Stage(world.Bodies.Get(view.Player).Pos) : new Vector2(mapX, mapY);
+                ships.Add(me.x, me.y, dot * 1.3f, Palette.Holo);
+                you.anchoredPosition = new Vector2(me.x, -me.y);
+                you.pivot = new Vector2(.5f, .5f);
+                var to = view.Hud.Course?.Invoke(sim, view.Player);
+                target.gameObject.SetActive(to.HasValue);
+                ClearCourse(me, to.HasValue ? Stage(to.Value) : me, to.HasValue);
+                if (to.HasValue)
+                {
+                    var end = Stage(to.Value);
+                    course.Dashed(me, end, 1.6f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .85f), 6 * ts, 4 * ts, clock * 18f * ts);
+                    target.anchoredPosition = new Vector2(end.x, -end.y);
+                    course.Add(end + new Vector2(-4, 0) * ts, end + new Vector2(4, 0) * ts, 1.5f, Palette.Holo);
+                    course.Add(end + new Vector2(0, -4) * ts, end + new Vector2(0, 4) * ts, 1.5f, Palette.Holo);
+                }
+            }
+            ShipsHere = shipCount; RocksHere = rockCount;
+        }
+
+        /// <summary>A tap on the chart: the ship flies to that point of the system (Core's move command, as point to move sends it), the rim when outside. The map stays open; another tap re-targets.</summary>
+        public void TapAt(Vector2 stage)
+        {
+            if (Zooming || cellPx <= 0f) return;
+            var sim = view.Driver.Sim;
+            if (sim == null) return;
+            var point = PlaneAt(stage);
+            sim.Send(new Command(Commands.MoveTo, view.Player, point));
+            LastTap = point;
+            nextLive = 0f;
         }
     }
 }

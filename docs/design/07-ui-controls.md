@@ -6,7 +6,7 @@ Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`,
 - The ship flies to a **place**, never "in a direction" (like Diablo).
 - **Hold** finger / left mouse: the destination keeps following the pointer, so it feels like steering. Camera keeps the ship centred.
 - **Tap / click**: fly to that spot and stop. Releasing a hold = last point becomes the destination.
-- The flight is never drawn: no destination marker, no course line, no circle under the pointer or around a clicked ore.
+- The flight is never drawn in the flight view: no destination marker, no course line, no circle under the pointer or around a clicked ore. Only the Map's System level shows the course (below).
 - **WASD** on a desktop, next to point-to-move (decisions 2026-12-15): W flies up the screen, A left, S down, D right, two keys a diagonal (no faster). It is the same move command a tap sends (a point `data/flight.json` `keysReach` cells ahead that way), so any key replaces a tap's target and stops a walk to a rock; let go of every key and the ship coasts to a stop like it does arriving at a tapped spot. Ignored while a text field has the keys. Code: `Features/Flight` (`KeySteer`, `FlightKeys`).
 
 ## Fighting
@@ -23,7 +23,7 @@ Flat dark glass with thin cyan light (decisions 2026-12-12 "GUI style"). Colours
 - Top left: one glass panel with the level's hexagon (its rank: the star class and its steps on an orbit, data/ranks.json; the level's number; XP as light along its edge) and the stat rows HP, shield, energy, cargo (icon, slanted bar, value/max inside; a hit flashes the edge and leaves a pale lag that drains, a repair runs chevrons and a soft light, a full hold turns amber with stripes: no jumping numbers); under it Lode (a purple crystal) and Antimatter (a cyan ring).
 - Bottom right: an achievement slides in, waits and leaves. On web the corner itself belongs to the HTML fullscreen button (40 px, 12 px from the edges): the achievement sits above it.
 - Top right: the hexagon map. It shows only ships (green = friendly, grey = neutral, orange = aggressive) and the station as a large grey disc, no resources.
-  The place name is below it in the zone colour, the map's rim too (green = peaceful); "Docked" under it over a station. Clicking the map opens the galaxy map (a placeholder screen until it is built).
+  The place name is below it in the zone colour, the map's rim too (green = peaceful); "Docked" under it over a station. Clicking the map opens the Map screen on the system you are in.
 - The side of the map's rim that faces the station is light blue (not while you are over the station).
 - **Menu:** one row of hexagon keys left of the map, each an icon over its name. Always Fit (the hull plan), Lab, Missions and Settings (the gear: its sections Graphics, Achievements, Account, Debug are tabs along the top, each one scrolling list); over a station also Trade (sell cargo, buy modules) and Garage (board or buy a ship), in amber, on the left of the others: the row ends at the map, so keys that come and go are added on its left and the others never move (decisions 2026-12-14). Pointing at one says what it does. Every new menu goes there.
 - **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit shows the 3D interior of one deck (seen nearly from above, `data/fit.json` `viewAngle`, 80 degrees above the horizon) with the modules on its grid cells (Deck and Hull keys at the left, the numbers across the top, the modules owned as pictures at the right); the Lab is a picture of the ship too: it opens zoomed from the whole ship onto its lab (about 0.6 s, the camera tilting to 40 degrees), with a plate on every machine.
@@ -40,5 +40,6 @@ No title screen: the game opens straight into flight. Only an HTML loader covers
 Forms are a label beside each field, one action, Back, and the server's message under the fields. An account is a nickname and a password (Google later, board card `google-signin`); no email, so a forgotten password cannot be recovered (`docs/security.md`).
 
 ## Other modes
-- Map: full-screen star map (Universe, Galaxy, System levels; `03-universe-zones.md` → Map). Opens only from a press on the small map.
+- Map: full-screen star map (System, Galaxy, Universe; `03-universe-zones.md` → Map). Opens only from a press on the small map, on the System level.
+- **Map travel** (decisions 2026-12-15): on the System level a tap anywhere on the system's circle flies the ship there, across the whole system, with the same move command as a tap in flight (outside the rim: to the rim). The map stays open and the ship moves on it live (with the star, the planets, the station as a small mark, the rocks and the other ships) with a dashed course to the marked end, and the names it runs through step aside; a tap elsewhere on the map re-targets. Closing the map keeps the course; in flight a tap or WASD cancels or replaces it.
 - Station: Trade · Garage. Contracts are in Missions → Contracts. Repair is automatic and free (`04-combat-death.md`).

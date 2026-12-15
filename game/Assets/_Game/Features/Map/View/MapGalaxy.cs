@@ -5,14 +5,15 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>One galaxy (the Galaxy level): its dust in its own shape over the whole stage, the jump links as thin lines of light, every system a star in its zone's colour, the black hole a dark disc with a lit rim, and you ringed
+    /// <summary>One galaxy (the Galaxy level): its stars as the dot-matrix hologram in its own shape over the whole stage (<see cref="MapStars"/>), the jump links as thin lines of light, every system a star in its zone's colour, the black hole a dark disc with a lit rim, and you ringed
     /// and pulsing. A galaxy without charts shows its stars but no names. The links out of the system you are in are dashed and brighter: they are the routes that will open with the jump drive (M6).</summary>
     public sealed partial class MapScreen
     {
-        const float Pad = 3f;
+        /// <summary>The middle of the galaxy's picture on the Galaxy level (stage units): where the zoom from the four galaxies lands.</summary>
+        Vector2 galaxyCentre;
 
-        /// <summary>Puts one galaxy's dust, links and stars into <paramref name="parent"/>, scaled to fit the box (left, top, width, height) and centred in it; returns where a system of it is.</summary>
-        Vector2[] Draw(Transform parent, int g, float left, float top, float w, float h, bool detail, out Rect used)
+        /// <summary>Puts one galaxy's stars and links into <paramref name="parent"/>, scaled to fit the box (left, top, width, height) and centred in it; returns where a system of it is. <paramref name="px"/>: real pixels per unit of the parent.</summary>
+        Vector2[] Draw(Transform parent, int g, float left, float top, float w, float h, bool detail, float px, out Rect used)
         {
             var gal = plan.Galaxies[g];
             var b = plan.Bounds(gal.Id);
@@ -21,15 +22,11 @@ namespace GD.Features.Map.View
             float ox = left + (w - bw * scale) / 2f, oy = top + (h - bh * scale) / 2f;
             used = new Rect(ox, oy, bw * scale, bh * scale);
             Vector2 P(float x, float y) => new Vector2(ox + (x - b.x0) * scale, oy + (y - b.y0) * scale);
-            float dx0 = b.x0 - Pad, dy0 = b.y0 - Pad, dx1 = b.x1 + Pad, dy1 = b.y1 + Pad;
-            var dust = MapArt.Dust(gal.Id, () => plan.Dust(gal.Id, tune.Dust), dx0, dy0, dx1, dy1, 640);
-            var at = P(dx0, dy0);
-            var pic = Kit.Rect("Dust", parent, at.x, at.y, (dx1 - dx0) * scale, (dy1 - dy0) * scale).gameObject.AddComponent<RawImage>();
-            pic.texture = dust; pic.raycastTarget = false; pic.color = new Color(1f, 1f, 1f, detail ? 1f : .95f);
+            var area = ((RectTransform)parent).sizeDelta;
+            if (px > 0f) stars.Add(MapStars.Make(parent, area.x, area.y, SpecksOf(gal.Id), P, px, tune, gal.Id));
             var systems = plan.SystemsOf(gal.Id);
             var where = new Vector2[plan.Systems.Length];
             foreach (var s in systems) { var (x, y) = plan.Position(s); where[s] = P(x, y); }
-            var area = ((RectTransform)parent).sizeDelta;
             var lines = Kit.Rect("Links", parent, 0, 0, area.x, area.y).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
             foreach (var l in plan.Links(gal.Id))
@@ -45,11 +42,12 @@ namespace GD.Features.Map.View
         {
             var gal = plan.Galaxies[g];
             int top = big ? 70 : 44, side = big ? 190 : 110;
-            var where = Draw(clip, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, out _);
-            Say(clip, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
-            Say(clip, gal.Charted ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
+            var where = Draw(layer, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, PixelsPerUnit(), out var used);
+            galaxyCentre = used.center;
+            Say(layer, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
+            Say(layer, gal.Charted ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
             starWhere = where;
-            foreach (var s in plan.SystemsOf(gal.Id)) Star(clip, s, where[s], gal.Charted, true);
+            foreach (var s in plan.SystemsOf(gal.Id)) Star(layer, s, where[s], gal.Charted, true);
         }
 
         /// <summary>One star of a galaxy at <paramref name="p"/>: a soft glow in the zone's colour, a bright core, the black hole's dark disc, the pulsing ring of "you", the orange ring of the one whose card is open, its name, and a press.</summary>

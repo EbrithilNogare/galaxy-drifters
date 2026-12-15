@@ -8,7 +8,7 @@ namespace GD.Features.Flight.Sim
     /// <summary>Flies every ship (an entity with a Core <see cref="Ship"/> and <see cref="Body"/>) toward its destination; runs before
     /// Core's Motion, which moves the bodies. Arcade-Newtonian (docs/design/05-energy-flight.md): the velocity eases toward the wanted one,
     /// the wanted speed is the ship's top speed until it gets close, then shrinks with the distance; with nowhere to go, light drag.
-    /// Top speed = the ship's <see cref="ShipStats.Speed"/> (the class's speed plus thrust ÷ mass, when the fitting feature is on) or else the class's base speed.</summary>
+    /// Top speed = the ship's <see cref="ShipStats.Speed"/> (the class's speed plus thrust ÷ mass, when the fitting feature is on) or else the class's base speed. A destination outside the circle of the ship's system (Core's <see cref="Place"/>) is moved to its rim: there is no edge to jump through before M6.</summary>
     public sealed class Steering : ISystem, IHasStores
     {
         readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
@@ -43,11 +43,12 @@ namespace GD.Features.Flight.Sim
             foreach (var e in sim.Events.Items)
                 if (e.Type == ShipEvents.Placed && flying.Has(e.Entity)) flying.Get(e.Entity).Going = false;   // put somewhere by hand: it forgets where it was flying
 
+            var places = world.Find<Place>();   // the circle of the system: a point outside goes to its rim (no jump edges before M6)
             foreach (var c in sim.Commands)
             {
                 if (c.Type != Commands.MoveTo || !flying.Has(c.Entity)) continue;
                 ref var f = ref flying.Get(c.Entity);
-                f.Dest = c.Point;
+                f.Dest = places != null && places.Has(c.Entity) ? places.Get(c.Entity).Inside(c.Point) : c.Point;
                 f.Going = true;
             }
 

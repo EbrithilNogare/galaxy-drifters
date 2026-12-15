@@ -122,38 +122,15 @@ function pic(x,k,...a){if(IMG[k])x.drawImage(IMG[k],...a);else{box(x,a[a.length-
 
 /* ===== the topics: round 3 (sun, ranks, HP bars, ship markers, Fit screen) is built into the game (docs/design-system.md); a new round adds its topics here ===== */
 const TOPICS=[];
-/* ===== round 4: every picture is a real render. Unity: game/Assets/_Game/Editor/Proposals (GD.Proposals.R4.Stars / Achievements → out/unity/r4, made into
+/* ===== round 4: every picture is a real render. Unity: game/Assets/_Game/Editor/Proposals (GD.Proposals.R4.Achievements → out/unity/r4, made into
    renders/r4/<topic>/*.webp); the lab: Blender, art/lab_r4.py → renders/lab-r4. A sheet draws its picture over the whole 1920 × 1080 frame. ===== */
 const R4P=(t,n)=>`renders/r4/${t}/${n}.webp`;
 function shot(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);pic(x,k,0,0,W,H);};}
 function shotFit(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);const i=IMG[k];if(!i){pic(x,k,0,0,W,H);return;}const s=Math.min(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);};}
-/* the star maps: the whole screen, and in the box bottom right a part of it at 2 × (each screen pixel a 2 × 2 block), so sharpness can be judged */
-function starShot(k){return x=>{shot(k)(x);const iw=800,ih=450,ix=W-iw-28,iy=H-ih-28;box(x,ix-3,iy-3,iw+6,ih+6,{f:'#000'});pic(x,k+'z',ix,iy,iw,ih);
-  box(x,ix-3,iy-3,iw+6,ih+6,{s:'rgba(255,255,255,.55)',lw:3});T(x,'Zoom 2 ×',ix+14,iy+24,{z:18,c:'rgba(255,255,255,.85)'});};}
-const R4S=[['00-today','Today in the game',1],['01-sharp-bake','Sharp bake',0],['02-point-mesh','Point mesh',1],['03-core-halo','Core and halo',0],['04-spectral','Star colours by class',1],['05-magnitudes','Magnitudes and glints',0],
-  ['06-gas-and-stars','Gas and stars',1],['07-three-depths','Three depths',0],['08-pixel-snapped','Pixel snapped',0],['09-dot-matrix','Dot matrix',1],['10-contours','Contour chart',0]];
 const R4A=['01-next-up','02-kind-columns','03-hex-medals','04-list-detail','05-tabs-cards','06-tier-rails','07-kind-dials','08-stat-rows','09-hive-clusters','10-timeline',
   '11-medal-shelf','12-constellations','13-logbook','14-hull-plates','15-patches','16-trophy-room','17-specimen-case','18-orbits','19-hull-art','20-metro'];
 R4A.forEach(f=>SRC['a'+f]=R4P('achievements',f));
-R4S.forEach(([f,,u])=>{SRC['s'+f]=R4P('stars',f);SRC['s'+f+'z']=R4P('stars',f+'-zoom');if(u){SRC['s'+f+'-universe']=R4P('stars',f+'-universe');SRC['s'+f+'-universez']=R4P('stars',f+'-universe-zoom');}});
 for(let i=1;i<=10;i++)SRC['lab'+i]=`renders/lab-r4/lab-r4-${String(i).padStart(2,'0')}.webp`;SRC.labA='renders/lab-r4/levels-a.webp';SRC.labB='renders/lab-r4/levels-b.webp';
-
-/* ===== topic: star maps ===== */
-const STARS={
- '00-today':['Each galaxy is baked once into a 640-pixel-wide picture (MapArt.Dust) and stretched over about 1 500 screen pixels; the stars\' glows are a small soft sprite scaled up. Every speck becomes a 3-8 pixel smear.','Reference only.'],
- '01-sharp-bake':['The same picture as today, baked at the screen\'s real size with 1-2 pixel specks: today\'s look, sharp.','One bake per galaxy when the map opens (tens of ms); about 10 MB of texture a galaxy on a phone.'],
- '02-point-mesh':['Every star a 1- or 2-pixel dot in one mesh, over today\'s glow at a fifth of its strength.','One draw call, about 3 000 dots: free.'],
- '03-core-halo':['Every star a crisp 1-pixel core; only the brightest get a faint halo.','One mesh plus a few hundred soft quads: free.'],
- '04-spectral':['Stars coloured by class, red M to blue O, the hot ones larger, as a real sky.','One mesh: free.'],
- '05-magnitudes':['Most stars 1 pixel and dim, a tenth 2 pixels, the brightest few with plus-shaped glints (the flight sky\'s "S2" pick).','One mesh and ~80 glints: free.'],
- '06-gas-and-stars':['Today\'s soft picture stays, tinted violet, as gas; crisp white stars on top: the blur becomes a nebula on purpose.','Today\'s cost plus one mesh: free.'],
- '07-three-depths':['A fine far dust of dim stars, mid stars of 1 pixel, near ones of 3 pixels with a halo; when you drag, the layers could slide at different speeds.','Three meshes, ~9 000 dots: free; the parallax is a few lines of code.'],
- '08-pixel-snapped':['1- and 2-pixel squares and 5-pixel plus stars on the pixel grid, three colours, no smoothing: arcade crisp.','One mesh: free. Must be rebuilt when the zoom changes.'],
- '09-dot-matrix':['The galaxy as a hologram projector\'s grid of dots: the brighter, the bigger the dot. Ties the map to the Console glass hologram.','One mesh of a few thousand dots: free.'],
- '10-contours':['The density as thin cyan contour lines, only the bright stars as points: a chart, not a photo.','Contours worked out once when the map opens (a few ms): free afterwards.']};
-TOPICS.push({id:'r4stars',name:'Star maps',q:'"The galaxy and universe maps look blurry, smeared." Ten ways to draw the same stars (MapPlan.Dust) sharp, each a Unity render of the real Map screen at 1920 × 1080; the box bottom right is a part of it at 2 × (each screen pixel a 2 × 2 block). Five also on the universe map.',
- ideas:R4S.flatMap(([f,t,u])=>{const a=[{ref:f==='00-today'?1:0,title:t,f:starShot('s'+f),what:STARS[f][0],cost:STARS[f][1]}];
-  if(u)a.push({ref:f==='00-today'?1:0,title:t+' — universe',f:starShot('s'+f+'-universe'),what:'The same way of drawing on the universe map (four galaxies).',cost:STARS[f][1]});return a;})});
 
 /* ===== topic: achievements ===== */
 const ACH={

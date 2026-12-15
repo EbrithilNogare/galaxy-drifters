@@ -7,7 +7,7 @@ namespace GD.Features.Flight.View
 {
     /// <summary>Flight's View: turns every flying ship's model to its heading (between the last two ticks, like BodyViews moves it) and
     /// keeps the camera on the player's ship (docs/design/05-energy-flight.md: fixed north-up, the ship turns freely and stays centred).
-    /// The flight itself is never drawn: no destination marker, no course line (docs/design/07-ui-controls.md). Runs after BodyViews.</summary>
+    /// The flight itself is never drawn in the flight view: no destination marker, no course line (docs/design/07-ui-controls.md); it tells the HUD where the player flies (HudSlots.Course), for the Map. Runs after BodyViews.</summary>
     [DefaultExecutionOrder(110)]
     public sealed class FlightView : MonoBehaviour
     {
@@ -28,6 +28,7 @@ namespace GD.Features.Flight.View
             foreach (var t in view.Data.Get(FlightTuning.Topic()))
                 if (t.Id == FlightTuning.Default) { self.approach = t.Approach; tuning = t; }
             if (tuning != null) FlightKeys.Start(view, tuning).transform.SetParent(self.transform, false);
+            view.Hud.Course = (sim, id) => sim.World.Find<Flying>() is { } f && f.Has(id) && f.Get(id).Going ? f.Get(id).Dest : (Vec2?)null;   // the Map draws the course
             self.LateUpdate();
             return self;
         }
