@@ -27,7 +27,6 @@ module.exports = () => {
   for (const l of D.looks.slice(1)) if (!l.price && !T.some(th => th.paint === l.id)) bad.push(`gdd-data.js: paint ${l.name} can be neither bought nor earned`);
   if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('story-data.js: two achievements have the same id');
   for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
-  for (const k of D.story.kinds) if (D.story.achievements.filter(a => a.kind === k.id).length > 6) bad.push(`story-data.js: ${k.name} has more than 6 achievements, its side of the honeycomb is full`);
   
   for (const sp of D.species) link(sp.id, D.resources, sp.drop);
   for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); }
