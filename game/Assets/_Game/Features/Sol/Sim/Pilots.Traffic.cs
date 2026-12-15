@@ -19,24 +19,27 @@ namespace GD.Features.Sol.Sim
         void ComeIn(Simulation sim)
         {
             if (system.Stations.Length == 0) return;
-            for (var slot = 0; slot < system.Traffic.Length; slot++)
+            for (var slot = 0; slot < system.Traffic.Length; slot++) MakeTraffic(sim, system.Traffic[slot], slot);
+        }
+
+        /// <summary>One traffic ship of a place (<see cref="ComeIn"/>, and the load test's extra ones, whose places are past the end of the list): on its way in or docked, by its own seed.</summary>
+        int MakeTraffic(Simulation sim, string cls, int slot)
+        {
+            var id = sim.World.Create();
+            var h = Callsigns.Seed(system.Id, Traffic, slot, -1);
+            var p = new Pilot { Class = cls, Slot = slot, Heading = North, PrevHeading = North };
+            sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, Traffic, slot, 0));
+            if (Callsigns.Next(ref h) < 0.5f)
             {
-                var cls = system.Traffic[slot];
-                var id = sim.World.Create();
-                var h = Callsigns.Seed(system.Id, Traffic, slot, -1);
-                var p = new Pilot { Class = cls, Slot = slot, Heading = North, PrevHeading = North };
-                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, Traffic, slot, 0));
-                if (Callsigns.Next(ref h) < 0.5f)
-                {
-                    var edge = Edge(slot, 0);
-                    var at = edge + (dock - edge) * (0.15f + 0.75f * Callsigns.Next(ref h));
-                    p.Mode = Pilot.Arriving; p.Target = dock;
-                    p.Heading = p.PrevHeading = Angle(dock - at);
-                    sim.World.Bodies.Set(id, Body.At(at));
-                }
-                else { p.Mode = Pilot.Docked; p.Wait = Seconds(Callsigns.Next(ref h), t.DockMin, t.DockMax); }
-                pilots.Set(id, p);
+                var edge = Edge(slot, 0);
+                var at = edge + (dock - edge) * (0.15f + 0.75f * Callsigns.Next(ref h));
+                p.Mode = Pilot.Arriving; p.Target = dock;
+                p.Heading = p.PrevHeading = Angle(dock - at);
+                sim.World.Bodies.Set(id, Body.At(at));
             }
+            else { p.Mode = Pilot.Docked; p.Wait = Seconds(Callsigns.Next(ref h), t.DockMin, t.DockMax); }
+            pilots.Set(id, p);
+            return id;
         }
 
         /// <summary>One tick of a traffic ship: it flies to the station or away from it, waits docked or away, and moves on to the next part of its trip.</summary>
@@ -59,7 +62,7 @@ namespace GD.Features.Sol.Sim
                     p.Target = dock;
                     var edge = Edge(p.Slot, p.Trip * 2);
                     world.Bodies.Set(id, Body.At(edge));
-                    if (world.Npcs.Has(id)) world.Npcs.Set(id, Named(sim, id, new Npc { Class = p.Class }, Traffic, p.Slot, p.Trip));
+                    if (world.Npcs.Has(id)) world.Npcs.Set(id, p.Slot >= system.Traffic.Length ? Loaded(Named(sim, id, new Npc { Class = p.Class }, Traffic, p.Slot, p.Trip), id) : Named(sim, id, new Npc { Class = p.Class }, Traffic, p.Slot, p.Trip));   // a place past the list is the load test's
                 }
                 p.Heading = p.PrevHeading = Angle(p.Target - world.Bodies.Get(id).Pos);
                 p.Leg = 0;

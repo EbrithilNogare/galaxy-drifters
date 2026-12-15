@@ -70,7 +70,7 @@ namespace GD.Features.Fit.View
             image.color = new Color(0, 0, 0, 0);
             image.raycastTarget = true;
             stage.gameObject.AddComponent<FitStage>().Screen = this;
-            picture = FitPicture.Make(view, Mathf.RoundToInt((shipRect.width - 4) * scale), Mathf.RoundToInt((shipRect.height - 4) * scale));
+            picture = FitPicture.Make(view, Mathf.RoundToInt((shipRect.width - 4) * scale), Mathf.RoundToInt((shipRect.height - 4) * scale), ViewAngle ?? rules.Tuning.ViewAngle);
             if (picture == null) return;
             marks = new FitMarks(picture, Resources.Load<ModelSet>(ModuleIcons.Resource));
             Made.Add((this, picture, marks));
@@ -98,7 +98,7 @@ namespace GD.Features.Fit.View
             Keys(shape.Floors);
             Kit.Text(shipRoot, ship.Name, shipRect.x + 8 * zt, shipRect.y + 7 * zt, Palette.White, 1.4f * zt, 0, TextLook.Rim);
             Kit.Text(shipRoot, outside ? "Hull" : "Deck " + (layer + 1), shipRect.x + 8 * zt, shipRect.y + 20 * zt, Palette.Label, .9f * zt, 0, TextLook.Rim);
-            Line(fitted.Message);
+            Line(note ?? fitted.Message);
             if (picture == null) return;
             marks.Clear(); fittedModels.Clear(); normalEdge.Clear();
             if (!outside) Deck(shape, fitting, layer); else Hull(shape, fitting);

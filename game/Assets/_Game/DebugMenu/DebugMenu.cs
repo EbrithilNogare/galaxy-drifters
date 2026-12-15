@@ -35,13 +35,14 @@ namespace GD.DebugMenu
             ("Heal", () => Send("debug.heal")),
             ("Lab gas", () => Send("lab.fill:gas")),
             ("FPS counter", () => PerfOverlay.Toggle()),   // frame times, draw calls, memory (PerfOverlay); off it does not exist
+            ("Load test", () => LoadTest.Toggle()),   // makes the world 2, 4, 8 ... times as full while the frame rate holds (WorldLoad), with a live readout and a Stop button (LoadTest)
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         public static void Register() => SettingsSections.Add(Id, Id, Fill);
 
         /// <summary>Sends a command for the player's ship to the Sim that runs now (nothing happens in the viewer scene, which has no game).</summary>
-        static void Send(string type, Vec2 point = default)
+        internal static void Send(string type, Vec2 point = default)
         {
             var driver = UnityEngine.Object.FindAnyObjectByType<TickDriver>();
             var pointer = UnityEngine.Object.FindAnyObjectByType<PointerInput>();

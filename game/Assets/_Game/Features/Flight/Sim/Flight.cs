@@ -55,11 +55,15 @@ namespace GD.Features.Flight.Sim
         public float Turn { get; }
         /// <summary>Slower than this (px per second) the nose stays where it is.</summary>
         public float TurnFrom { get; }
+        /// <summary>The keyboard (WASD, <see cref="KeySteer"/>) flies toward a point this far (cells) ahead of the ship in the pressed direction: far enough that the ship stays at full speed (top speed ÷ approach).</summary>
+        public float KeysReach { get; }
 
         public FlightTuning(Fields f)
         {
             Id = f.String("id"); Steer = Rate(f, "steer"); Approach = Rate(f, "approach"); Drag = Rate(f, "drag");
             Arrive = Distance(f, "arrive"); Turn = Rate(f, "turn"); TurnFrom = Distance(f, "turnFrom");
+            KeysReach = f.Float("keysReach");
+            if (!(KeysReach >= 50 && KeysReach <= 5000)) throw f.Bad("keysReach", $"is {KeysReach}, must be 50 to 5000 cells");
         }
 
         /// <summary>A rate per second above 0 and below one tick's worth (30): faster would overshoot inside a single tick.</summary>

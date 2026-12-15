@@ -5,14 +5,14 @@ using UnityEngine;
 namespace GD.Features.Fit.View
 {
     /// <summary>The 3D stage of the Fit screen (decisions 2026-12-14 "Fit is fully 3D and matches the ship's real shape"): Core.View's <see cref="ShipPicture"/> (a copy of the real model on a layer of its own) seen by a
-    /// perspective camera from behind and above, tilted so the hull's shape reads, the same framing on every layer so the ship never jumps. A deck shows the hull as it flies, cut open just above that deck (the camera's near
+    /// perspective camera from behind and above, nearly top-down (data/fit.json viewAngle, 80 degrees above the horizon) so the hull's shape still reads, the same framing on every layer so the ship never jumps. A deck shows the hull as it flies, cut open just above that deck (the camera's near
     /// plane is the cut: <see cref="Camera.CalculateObliqueMatrix"/>), with that deck and the ones below it inside; the decks above, the guns and the roof are cut away. The hull layer shows the whole outside.
     /// Every place of the fitting is a point of the real model: the grid is the kit's (one unit a cell round the model's middle on the deck floor, the front row at +y; glTFast turns Blender's (x, y, z) into Unity's
     /// (−x, z, −y)), the engine tiles lie behind the grid in the kit's engine row under the engine anchor of that slot (engine slot n = anchor engine_n, as in flight), the laser slots are the laser anchors.</summary>
     sealed class FitPicture : System.IDisposable
     {
-        /// <summary>How far the camera leans from straight down (degrees), its field of view and how much of the picture the whole ship fills.</summary>
-        const float Tilt = 45f, Fov = 26f, Fill = .9f;
+        /// <summary>The camera's field of view and how much of the picture the whole ship fills.</summary>
+        const float Fov = 26f, Fill = .9f;
         /// <summary>The kit's engine row: its middle lies this far behind the grid's back edge (design/ship-interiors.js: 5 px of a 16 px cell, then one cell).</summary>
         internal const float EngineRow = 5f / 16f + .5f;
         /// <summary>The deck's floor plate is this much under the floor (art/shipkit.py deck_core).</summary>
@@ -21,7 +21,7 @@ namespace GD.Features.Fit.View
         readonly ShipPicture ship;
         readonly List<Transform> decks = new List<Transform>();
         readonly float[] floorY;
-        readonly float storey, scale;
+        readonly float storey, scale, angle;
         int shownLayer = -1;
 
         public RenderTexture Texture => ship.Texture;
@@ -34,15 +34,16 @@ namespace GD.Features.Fit.View
         public float Scale => scale;
 
         /// <summary>Null when the ship has no model to copy.</summary>
-        public static FitPicture Make(ViewContext view, int pixelsW, int pixelsH)
+        /// <param name="angle">How high the camera looks from, degrees above the horizon (data/fit.json viewAngle; 90 = straight down).</param>
+        public static FitPicture Make(ViewContext view, int pixelsW, int pixelsH, float angle)
         {
             var ship = ShipPicture.Make(view, "Fit picture", pixelsW, pixelsH);
-            return ship != null ? new FitPicture(ship) : null;
+            return ship != null ? new FitPicture(ship, angle) : null;
         }
 
-        FitPicture(ShipPicture ship)
+        FitPicture(ShipPicture ship, float angle)
         {
-            this.ship = ship;
+            this.ship = ship; this.angle = angle;
             scale = ship.Copy.transform.lossyScale.y;
             foreach (var anchor in AnchorsOf("laser_")) for (var i = anchor.childCount - 1; i >= 0; i--) Kill(anchor.GetChild(i).gameObject);   // the live ship's guns: the stage puts the fitted ones itself
             foreach (var r in ship.Copy.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // a roof cut away must not shade the deck
@@ -85,11 +86,11 @@ namespace GD.Features.Fit.View
             return b;
         }
 
-        /// <summary>The camera behind and above the ship, tilted by <see cref="Tilt"/>, as close as lets the whole model fill <see cref="Fill"/> of the picture, centred.</summary>
+        /// <summary>The camera behind and above the ship, looking down at <see cref="angle"/> degrees above the horizon, as close as lets the whole model fill <see cref="Fill"/> of the picture, centred.</summary>
         void Frame(Bounds b)
         {
             var cam = ship.Camera;
-            var rotation = Quaternion.Euler(90f - Tilt, 0f, 0f);   // 90 = straight down with the nose up; less looks from the stern
+            var rotation = Quaternion.Euler(angle, 0f, 0f);   // 90 = straight down with the nose up; less looks from the stern
             var centre = b.center;
             var corners = new Vector3[8];
             for (var i = 0; i < 8; i++) corners[i] = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));

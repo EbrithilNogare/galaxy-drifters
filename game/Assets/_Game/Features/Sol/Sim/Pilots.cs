@@ -149,6 +149,8 @@ namespace GD.Features.Sol.Sim
             var world = sim.World;
             if (scenery && sim.Tick == 1) Populate(sim);
             if (scenery && sim.Tick == 2) ComeIn(sim);   // the traffic: after the first tick, so the things the first tick makes (the ore field) keep their numbers
+            foreach (var c in sim.Commands) if (c.Type == WorldLoad.Name) load = WorldLoad.Factor(c);
+            if (scenery && sim.Tick > 2) TickLoad(sim);
             foreach (var e in sim.Events.Items)
                 if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) WakeAtStation(sim, e.Entity);
             for (int id = 1; id < world.NextId; id++)

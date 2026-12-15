@@ -90,6 +90,9 @@ namespace GD.Core.View
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the Settings screen sets it for the plugins' sections, which have no data of their own.</summary>
         public static int TapMin { get; set; } = 56;
 
+        /// <summary>The game's data, for a plugin section that reads some of it (the Debug menu's load test): the Settings feature sets it when the game starts; null in a scene with no game.</summary>
+        public static GD.Data.DataSet Data { get; set; }
+
         public static void Add(string id, string title, ScreenFill fill)
         {
             Plugins.RemoveAll(s => s.Id == id);

@@ -13,7 +13,7 @@ namespace GD.Features.Flight.Tests
         const string ShipsJson = "[" +
             "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}," +
             "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":200,\"mass\":4,\"length\":6.6}]";
-        const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8}]";
+        const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8,\"keysReach\":300}]";
 
         static DataSet Data(string flight = FlightJson) => DataSet.Load(new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = flight },
             new Topic[] { Ships.Topic(), FlightTuning.Topic() });
@@ -183,6 +183,87 @@ namespace GD.Features.Flight.Tests
             var f = new Flying { Heading = e["heading"].AsFloat() };
             if (e["dest"].Kind == JsonKind.Array) { f.Dest = new Vec2(e["dest"].Items[0].AsFloat(), e["dest"].Items[1].AsFloat()); f.Going = true; }
             return f;
+        }
+
+        // ---- the keyboard (WASD): KeySteer turns keys into the same move command a tap sends
+
+        static FlightTuning Tuning() { foreach (var t in Data().Get(FlightTuning.Topic())) return t; return null; }
+
+        [Test]
+        public void KeysMakeScreenDirectionsAndDiagonalsAreNotFaster()
+        {
+            Assert.That(KeySteer.Direction(0, 1), Is.EqualTo(new Vec2(0, 1)), "W: up the screen");
+            Assert.That(KeySteer.Direction(-1, 0), Is.EqualTo(new Vec2(-1, 0)), "A: left");
+            Assert.That(KeySteer.Direction(0, -1), Is.EqualTo(new Vec2(0, -1)), "S: down");
+            Assert.That(KeySteer.Direction(1, 0), Is.EqualTo(new Vec2(1, 0)), "D: right");
+            var d = KeySteer.Direction(1, 1);
+            Assert.That(d.Length, Is.EqualTo(1f).Within(1e-5f), "W and D together: as fast as one key");
+            Assert.That(d.X, Is.EqualTo(d.Y).Within(1e-6f));
+            Assert.That(KeySteer.Direction(1, -1).Y, Is.LessThan(0f));
+            Assert.That(KeySteer.Direction(0, 0), Is.EqualTo(Vec2.Zero));
+            Assert.That(KeySteer.Direction(0, 0).Length, Is.Zero);
+            Assert.That(KeySteer.Direction(1, 0) + KeySteer.Direction(-1, 0), Is.EqualTo(Vec2.Zero), "sanity");
+        }
+
+        [Test]
+        public void KeysSendAMoveOnlyWhenSomethingChangesAndOnceOnRelease()
+        {
+            var keys = new KeySteer(Tuning());
+            Assert.That(keys.Step(0, 0, Vec2.Zero, Vec2.Zero, out _), Is.False, "no key, nothing sent");
+            Assert.That(keys.Step(0, 1, Vec2.Zero, Vec2.Zero, out var p), Is.True, "W goes");
+            Assert.That(p, Is.EqualTo(new Vec2(0, 300)), "300 cells up the screen");
+            Assert.That(keys.Step(0, 1, new Vec2(0, 5), new Vec2(0, 5), out _), Is.False, "held: nothing new");
+            Assert.That(keys.Step(1, 1, new Vec2(0, 5), new Vec2(0, 5), out p), Is.True, "a second key changes the direction");
+            Assert.That((p - new Vec2(0, 5)).Length, Is.EqualTo(300f).Within(1e-3f));
+            Assert.That(keys.Step(1, 1, new Vec2(100, 105), new Vec2(5, 5), out p), Is.True, "the point is renewed when the ship has come a third of the way");
+            Assert.That(keys.Step(0, 0, new Vec2(100, 105), new Vec2(5, 5), out p), Is.True, "all keys up: one brake command");
+            Assert.That(keys.Active, Is.False);
+            Assert.That(keys.Step(0, 0, new Vec2(100, 105), new Vec2(5, 5), out _), Is.False, "and nothing more");
+        }
+
+        [Test]
+        public void KeysFlyTheShipNorthAtFullSpeedThenItBrakesWhereThePointToMoveWould()
+        {
+            var sim = Sim(out var ship);
+            var keys = new KeySteer(Tuning());
+            float top = 0;
+            for (int t = 0; t < 120; t++)
+            {
+                ref var b = ref sim.World.Bodies.Get(ship);
+                if (keys.Step(0, 1, b.Pos, b.Vel, out var p)) sim.Send(new Command(Commands.MoveTo, ship, p));
+                sim.Step();
+                top = MathF.Max(top, sim.World.Bodies.Get(ship).Vel.Length);
+            }
+            Assert.That(top, Is.EqualTo(5f).Within(.05f), "the nano's top speed, 5 cells a second");
+            Assert.That(sim.World.Bodies.Get(ship).Pos.Y, Is.GreaterThan(10f));
+            Assert.That(MathF.Abs(sim.World.Bodies.Get(ship).Pos.X), Is.LessThan(1e-3f), "straight up the screen");
+            Assert.That(Flying(sim, ship).Heading, Is.EqualTo(GD.Features.Flight.Sim.Flight.North).Within(.05f), "the nose up");
+
+            var before = sim.World.Bodies.Get(ship).Pos;
+            var speed = sim.World.Bodies.Get(ship).Vel.Length;
+            ref var now = ref sim.World.Bodies.Get(ship);
+            Assert.That(keys.Step(0, 0, now.Pos, now.Vel, out var brake), Is.True);
+            sim.Send(new Command(Commands.MoveTo, ship, brake));
+            sim.Step(300);
+            var after = sim.World.Bodies.Get(ship);
+            Assert.That(after.Vel.Length, Is.LessThan(.01f), "stopped");
+            Assert.That(after.Pos.Y - before.Y, Is.InRange(0f, speed / .55f * 1.3f), "it coasted on a little and never turned back");
+            Assert.That(after.Pos.Y, Is.GreaterThan(before.Y - .01f));
+        }
+
+        [Test]
+        public void AKeyCancelsATapsTarget()
+        {
+            var sim = Sim(out var ship);
+            var keys = new KeySteer(Tuning());
+            MoveTo(sim, ship, 200, 0);   // a tap far to the east
+            sim.Step(30);
+            ref var b = ref sim.World.Bodies.Get(ship);
+            Assert.That(keys.Step(-1, 0, b.Pos, b.Vel, out var p), Is.True, "A pressed");
+            sim.Send(new Command(Commands.MoveTo, ship, p));
+            sim.Step(120);
+            Assert.That(sim.World.Bodies.Get(ship).Vel.X, Is.LessThan(0f), "now flying west, the tap's target is gone");
+            Assert.That(Flying(sim, ship).Dest.X, Is.LessThan(0f));
         }
     }
 }

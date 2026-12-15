@@ -598,7 +598,8 @@ window.GDD_DATA = {
    "powerBase": 2,
    "powerPerSlot": 1,
    "energy": 60,
-   "minPower": 0.25
+   "minPower": 0.25,
+   "viewAngle": 80
   }
  ],
  "flight": [
@@ -609,7 +610,8 @@ window.GDD_DATA = {
    "drag": 1.6,
    "arrive": 6,
    "turn": 5,
-   "turnFrom": 8
+   "turnFrom": 8,
+   "keysReach": 300
   }
  ],
  "foes": [
@@ -1206,6 +1208,18 @@ window.GDD_DATA = {
      "glow": 1.2
     }
    ]
+  }
+ ],
+ "loadtest": [
+  {
+   "id": "default",
+   "intervalSeconds": 3,
+   "warmupSeconds": 1.5,
+   "targetFps": 60,
+   "tolerance": 0.95,
+   "maxFactor": 128,
+   "startStep": 2,
+   "minStep": 1.15
   }
  ],
  "maptuning": [

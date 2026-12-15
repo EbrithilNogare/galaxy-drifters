@@ -156,7 +156,19 @@ namespace GD.Features.Fit.View
             return p.x >= 0f && p.x <= 1f && p.y >= 0f && p.y <= 1f ? p : (Vector2?)null;
         }
 
+        /// <summary>Where a point of the world (in the picture's copy of the ship) is on the screen as a pointer sees it: the picture's camera, then the stage's rect (the tests click there).</summary>
+        public Vector2 ScreenOf(Vector3 world, Camera eventCamera)
+        {
+            var p = picture.Where(world);
+            var r = stage.rect;
+            var local = new Vector2(r.xMin + p.x * r.width, r.yMax - p.y * r.height);
+            return RectTransformUtility.WorldToScreenPoint(eventCamera, stage.TransformPoint(local));
+        }
+
         /// <summary>The place of the ship under a screen position (the tests and FitStage use it), or -1.</summary>
-        internal int PlaceAt(Vector2 screen, Camera eventCamera) => PictureAt(screen, eventCamera) is { } p && marks?.At(p) is { } s ? s.Cell : -1;
+        public int PlaceAt(Vector2 screen, Camera eventCamera) => PictureAt(screen, eventCamera) is { } p && SpotAt(p) is { } s ? s.Cell : -1;
+
+        /// <summary>The tile under a point of the picture (0..1 from the left and the top): the module standing there if the pointer is on one, else the floor tile (<see cref="FitMarks.At(Ray, Vector2)"/>).</summary>
+        FitMarks.Spot SpotAt(Vector2 p) => marks == null || picture == null ? null : marks.At(picture.Ray(p), p);
     }
 }

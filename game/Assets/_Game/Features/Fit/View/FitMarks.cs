@@ -29,6 +29,8 @@ namespace GD.Features.Fit.View
         readonly Mesh ring, quad;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly List<GameObject> models = new List<GameObject>();
+        /// <summary>The box of each fitted model in the world, measured once where it was put (a fitted model does not move until the screen is drawn again).</summary>
+        readonly Dictionary<GameObject, Bounds> boxes = new Dictionary<GameObject, Bounds>();
         public readonly List<Spot> Spots = new List<Spot>();
         GameObject held;
         string heldId;
@@ -62,10 +64,11 @@ namespace GD.Features.Fit.View
         /// <summary>Takes away every tile and model (the module in hand stays).</summary>
         public void Clear()
         {
-            foreach (var s in Spots) { Kill(s.EdgeR.gameObject); Kill(s.FillR.gameObject); }
+            foreach (var s in Spots) { if (s.EdgeR) Kill(s.EdgeR.gameObject); if (s.FillR) Kill(s.FillR.gameObject); }   // a scene thrown away (edit-mode tests) took them already
             Spots.Clear();
             foreach (var m in models) Kill(m);
             models.Clear();
+            boxes.Clear();
         }
 
         /// <summary>A tile <paramref name="size"/> cells across centred on <paramref name="centre"/> (a point of the floor), its edge in <paramref name="edge"/>.</summary>
@@ -110,6 +113,7 @@ namespace GD.Features.Fit.View
             if (!go) return null;
             Put(go.transform, centre, turned);
             models.Add(go);
+            boxes[go] = BoxOf(go);
             return go;
         }
 
@@ -149,8 +153,52 @@ namespace GD.Features.Fit.View
         /// <summary>True when a model of the module in hand is in the picture.</summary>
         public bool Holding => held && held.activeSelf;
 
+        /// <summary>The box of a model in the world: every renderer of it together.</summary>
+        public static Bounds BoxOf(GameObject model)
+        {
+            var box = new Bounds(model.transform.position, Vector3.zero);
+            var first = true;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(false))
+            {
+                if (first) { box = r.bounds; first = false; } else box.Encapsulate(r.bounds);
+            }
+            return box;
+        }
+
+        /// <summary>How many visible models are of this id (the fitted ones and the one in hand).</summary>
+        public int Visible(string id)
+        {
+            var n = held && held.activeSelf && held.name == id ? 1 : 0;
+            foreach (var m in models) if (m && m.activeSelf && m.name == id) n++;
+            return n;
+        }
+
         /// <summary>Hides or shows a fitted module's model (the one picked up to be moved).</summary>
         public void ShowModel(GameObject model, bool on) { if (model) model.SetActive(on); }
+
+        /// <summary>The tile a pointer is on, as the player sees it: a module is a solid thing standing on the floor, so a ray that meets a fitted module's box picks that module (the tile under the point where the ray enters it, kept inside
+        /// the module's own footprint; the nearest module when boxes overlap on the screen); a ray that meets none picks the floor tile under the pointer (<see cref="At(Vector2)"/> of <paramref name="picture"/>, the same point as 0..1 from the left and the top).
+        /// Picking by the floor tile alone took the tile behind a tall module (playtest 4: a click on a module removed another one).</summary>
+        public Spot At(Ray ray, Vector2 picturePoint)
+        {
+            GameObject best = null;
+            var bestT = float.MaxValue;
+            foreach (var pair in boxes)
+                if (pair.Key && pair.Key.activeSelf && pair.Value.IntersectRay(ray, out var t) && t < bestT) { best = pair.Key; bestT = t; }
+            if (best == null) return At(picturePoint);
+            var box = boxes[best];
+            var hit = ray.GetPoint(bestT);
+            hit.x = Mathf.Clamp(hit.x, box.min.x + .01f, box.max.x - .01f);   // a hit on the side wall lies on the module's edge: pull it into the footprint
+            hit.z = Mathf.Clamp(hit.z, box.min.z + .01f, box.max.z - .01f);
+            Spot near = null;
+            var nearD = float.MaxValue;
+            foreach (var s in Spots)
+            {
+                var d = new Vector2(s.Centre.x - hit.x, s.Centre.z - hit.z).sqrMagnitude;
+                if (d < nearD) { near = s; nearD = d; }
+            }
+            return near;
+        }
 
         /// <summary>The tile under a point of the picture (0..1 from the left and the top): the one it lies inside, else the nearest within half a tile; null.</summary>
         public Spot At(Vector2 p)

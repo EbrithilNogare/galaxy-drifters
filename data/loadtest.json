@@ -1,0 +1,3 @@
+[
+  { "id": "default", "intervalSeconds": 3, "warmupSeconds": 1.5, "targetFps": 60, "tolerance": 0.95, "maxFactor": 128, "startStep": 2, "minStep": 1.15 }
+]

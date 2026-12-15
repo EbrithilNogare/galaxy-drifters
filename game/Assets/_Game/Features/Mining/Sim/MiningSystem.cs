@@ -45,6 +45,9 @@ namespace GD.Features.Mining.Sim
             }
         }
 
+        /// <summary>The rocks the Debug menu's load test added (they are not the field's: see <see cref="Scatter"/>).</summary>
+        public int ExtraRocks => scatter?.Extras ?? 0;
+
         public void AddStores(World world)
         {
             if (rocks != null) throw new InvalidOperationException("this MiningSystem already belongs to a Simulation: make one per Simulation (Mining.Systems)");
@@ -69,11 +72,13 @@ namespace GD.Features.Mining.Sim
                     var hold = holds.Get(c.Entity);
                     if (hold.Capacity > hold.Items.Total) hold.Items.Add(spots[0].Ore, hold.Capacity - hold.Items.Total);
                 }
+            foreach (var c in sim.Commands)
+                if (c.Type == WorldLoad.Name) scatter?.SetLoad(WorldLoad.Factor(c));
             scatter?.Tick(sim);
             foreach (var e in sim.Events.Items)
             {
                 if (e.Type == ShipEvents.Lost && holds.Has(e.Entity)) holds.Get(e.Entity).Items.Clear();
-                else if (e.Type == Pickups.Reached && rocks.Has(e.Other) && holds.Has(e.Entity)) Take(sim, e.Entity, e.Other);
+                else if (e.Type == Pickups.Reached && rocks.Has(e.Other) && holds.Has(e.Entity) && !(scatter?.IsExtra(e.Other) ?? false)) Take(sim, e.Entity, e.Other);   // the load test's rocks are for the picture only
             }
         }
 

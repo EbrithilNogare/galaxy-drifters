@@ -24,8 +24,10 @@ namespace GD.Features.Flight.View
         {
             var self = new GameObject("Flight").AddComponent<FlightView>();
             self.view = view;
+            FlightTuning tuning = null;
             foreach (var t in view.Data.Get(FlightTuning.Topic()))
-                if (t.Id == FlightTuning.Default) self.approach = t.Approach;
+                if (t.Id == FlightTuning.Default) { self.approach = t.Approach; tuning = t; }
+            if (tuning != null) FlightKeys.Start(view, tuning).transform.SetParent(self.transform, false);
             self.LateUpdate();
             return self;
         }

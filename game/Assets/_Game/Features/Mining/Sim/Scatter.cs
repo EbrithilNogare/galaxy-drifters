@@ -16,6 +16,12 @@ namespace GD.Features.Mining.Sim
         readonly List<int> due = new List<int>();   // the ticks new rocks are due, oldest first
         Rng rng;
         int target;
+        // the Debug menu's load test (WorldLoad): extra rocks made by the same rules, a few a tick, none of them counted in the field and none of them takeable
+        readonly List<int> extras = new List<int>();
+        readonly HashSet<int> extraSet = new HashSet<int>();
+        readonly List<(Vec2 at, float radius)> blockers = new List<(Vec2, float)>();
+        Rng loadRng;
+        float load = 1f;
 
         public Scatter(OreField field, MiningTuning tuning, Store<Rock> rocks)
         {
@@ -28,6 +34,15 @@ namespace GD.Features.Mining.Sim
 
         /// <summary>The rocks in the field now (taken ones do not count).</summary>
         public int Target => target;
+
+        /// <summary>True for a rock the load test made: it is scenery for the test (the ship can fly to it, nothing is taken).</summary>
+        public bool IsExtra(int rock) => extraSet.Contains(rock);
+
+        /// <summary>The extra rocks standing now.</summary>
+        public int Extras => extras.Count;
+
+        /// <summary>The load test asks for the field <paramref name="factor"/> times as full (1: the normal field): <see cref="TickLoad"/> makes or removes the difference a few rocks a tick.</summary>
+        public void SetLoad(float factor) => load = factor < 1f ? 1f : factor;
 
         /// <summary>Tick 1, after the fixed rocks exist: fills every sector up to its share.</summary>
         public void Populate(Simulation sim)
@@ -53,6 +68,43 @@ namespace GD.Features.Mining.Sim
                 if (Spawn(sim)) due.RemoveAt(0);
                 else { due[0] = sim.Tick + Simulation.TickRate; break; }   // no room that is clear of everything just now: try again in a second
             }
+            TickLoad(sim);
+        }
+
+        /// <summary>The extra rocks of the load test: up to <see cref="WorldLoad.PerTick"/> × 4 a tick are made (anywhere in the square, clear of docks and ships, rocks may touch) or taken away until there are (load - 1) × the field's rocks.</summary>
+        void TickLoad(Simulation sim)
+        {
+            var wanted = (int)Math.Round((load - 1f) * target);
+            var world = sim.World;
+            if (extras.Count > wanted)
+            {
+                for (int n = 0; n < WorldLoad.PerTick * 4 && extras.Count > wanted; n++)
+                {
+                    var id = extras[extras.Count - 1];
+                    extras.RemoveAt(extras.Count - 1);
+                    extraSet.Remove(id);
+                    world.Destroy(id);
+                }
+                return;
+            }
+            if (extras.Count == wanted) return;
+            loadRng = loadRng ?? new Rng(0x10AD7E57UL);
+            blockers.Clear();   // what a rock must stay clear of, looked up once a tick
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (!world.Alive(id) || !world.Bodies.Has(id)) continue;
+                if (world.Docks.Has(id)) blockers.Add((world.Bodies.Get(id).Pos, world.Docks.Get(id).Radius + field.ClearStation));
+                else if (world.Ships.Has(id)) blockers.Add((world.Bodies.Get(id).Pos, field.ClearShip));
+            }
+            for (int n = 0; n < WorldLoad.PerTick * 4 && extras.Count < wanted; n++)
+            {
+                var at = new Vec2(loadRng.Range(-field.Half, field.Half), loadRng.Range(-field.Half, field.Half));
+                var blocked = false;
+                foreach (var (p, r) in blockers) if ((p - at).Length < r) { blocked = true; break; }
+                if (blocked) continue;
+                var id = Make(world, at, loadRng);
+                extras.Add(id); extraSet.Add(id);
+            }
         }
 
         int Recount(World world)
@@ -61,7 +113,7 @@ namespace GD.Features.Mining.Sim
             int total = 0;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!rocks.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0) continue;
+                if (!rocks.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0 || extraSet.Contains(id)) continue;
                 var s = SectorOf(world.Bodies.Get(id).Pos);
                 if (s < 0) continue;   // a fixed rock outside the square is nobody's to replace
                 counts[s]++;
@@ -100,18 +152,25 @@ namespace GD.Features.Mining.Sim
             {
                 var at = new Vec2(x0 + rng.Range(0, field.Sector), y0 + rng.Range(0, field.Sector));
                 if (!Clear(world, at)) continue;
-                var rich = field.RichMin + (field.RichMax - field.RichMin) * rng.NextFloat();
-                var cells = tuning.CellsAtX1 * rich;
-                var ore = field.Ores[0];
-                var roll = rng.Next(totalWeight);
-                for (int i = 0; i < field.Ores.Length; i++) { roll -= field.Weights[i]; if (roll < 0) { ore = field.Ores[i]; break; } }
-                var id = world.Create();
-                world.Bodies.Set(id, Body.At(at));
-                rocks.Set(id, new Rock { Ore = ore, Left = (int)(tuning.PerRock * rich + 0.5f), Cells = cells });
-                world.Pickups.Set(id, new Pickup { Radius = cells / 2f });
+                Make(world, at, rng);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>A rock at <paramref name="at"/>: its richness and ore from <paramref name="random"/> (the field's own, or the load test's).</summary>
+        int Make(World world, Vec2 at, Rng random)
+        {
+            var rich = field.RichMin + (field.RichMax - field.RichMin) * random.NextFloat();
+            var cells = tuning.CellsAtX1 * rich;
+            var ore = field.Ores[0];
+            var roll = random.Next(totalWeight);
+            for (int i = 0; i < field.Ores.Length; i++) { roll -= field.Weights[i]; if (roll < 0) { ore = field.Ores[i]; break; } }
+            var id = world.Create();
+            world.Bodies.Set(id, Body.At(at));
+            rocks.Set(id, new Rock { Ore = ore, Left = (int)(tuning.PerRock * rich + 0.5f), Cells = cells });
+            world.Pickups.Set(id, new Pickup { Radius = cells / 2f });
+            return id;
         }
 
         /// <summary>Not inside a dock (and a margin), not on a ship, not on another rock.</summary>
@@ -123,7 +182,7 @@ namespace GD.Features.Mining.Sim
                 var d = (world.Bodies.Get(id).Pos - at).Length;
                 if (world.Docks.Has(id) && d < world.Docks.Get(id).Radius + field.ClearStation) return false;
                 if (world.Ships.Has(id) && d < field.ClearShip) return false;
-                if (rocks.Has(id) && world.Pickups.Get(id).Taken == 0 && d < field.RockGap) return false;
+                if (rocks.Has(id) && world.Pickups.Get(id).Taken == 0 && !extraSet.Contains(id) && d < field.RockGap) return false;
             }
             return true;
         }
