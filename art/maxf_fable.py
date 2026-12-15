@@ -591,10 +591,10 @@ def floor(b, S, f):
     (deck1 if f == 0 else deck2)(D)
 
 def people(b, S, f):
-    """People for the check render (1.8 m): the crew at work and at rest."""
+    """People for the check render (1.8 m): the crew of 16 at work and at rest."""
     z = f * S.F
     spots = {0: [(-2.6, 1.5), (-2.55, 1.05), (-2.6, .1), (2.6, 1.9), (2.5, -.4), (.1, 4.3), (-2.75, -3.55), (1.3, 4.6), (4.35, 3.1)],
-             1: [(-.5, 4.9), (.5, 4.9), (0, 4.42), (-1.66, 4.5), (2.5, 3.05), (2.45, 1.35), (-2.45, .1), (5.6, 2.2)]}
+             1: [(-.5, 4.9), (.5, 4.9), (0, 4.42), (-1.66, 4.5), (2.5, 3.05), (2.45, 1.35), (-2.45, .1)]}
     for x, y in spots[f]:
         person(b, S, x, y, z)
 
