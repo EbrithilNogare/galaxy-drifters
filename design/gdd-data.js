@@ -303,7 +303,7 @@ window.GDD = {
   ],
 
   // Between systems: jump at the edge, arrive at the edge of the next one (docs/design/05-energy-flight.md).
-  travel: { jumpSeconds: 10, cellsPerJump: 1, crossSeconds: 60, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano. cellPrice: first value
+  travel: { jumpSeconds: 10, cellsPerJump: 1, crossSeconds: 78, cellPrice: 50, saveAfterCombat: 30 }, // crossSeconds = edge to edge in a Nano (Sol: 390 cells at 5 cells/s; the size comes from data/systems.json, the slowest ship 120 s). cellPrice: first value
 
   // The lab (docs/design/10-lab.md) lives in data/labgases.json, labmachines.json, labrecipes.json, labresearch.json and labtuning.json; GDD.lab is built from them at the end of this file.
 
