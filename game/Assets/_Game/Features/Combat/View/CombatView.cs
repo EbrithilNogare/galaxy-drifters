@@ -22,6 +22,10 @@ namespace GD.Features.Combat.View
         sealed class Ship
         {
             public Transform[] Guns = new Transform[0];
+            /// <summary>Where each gun's barrel ends, in that gun's own frame (<see cref="Muzzle"/>); a beam starts there.</summary>
+            public Vector3[] Muzzles = new Vector3[0];
+            /// <summary>Where gun <paramref name="i"/>'s barrel ends now, in the world (the gun turns, so this is asked every frame).</summary>
+            public Vector3 Muzzle(int i) => Guns[i].TransformPoint(Muzzles[i]);
             /// <summary>The module on each laser slot the guns were made for (null: empty), so they are made again only when that changes.</summary>
             public string[] Mounted;
             /// <summary>The model the guns were mounted on: a new model (the player boarded another ship) gets its own.</summary>
@@ -170,7 +174,7 @@ namespace GD.Features.Combat.View
         /// on the hull, the first point of the target's own meshes along the line from the gun to the target's middle (<see cref="HullHit"/>).</summary>
         void Burn(int shooter, Ship ship, Transform target, int targetId, bool onShield, float now)
         {
-            var origin = ship.Guns.Length > 0 ? ship.Guns[0].position : view.Bodies.Of(shooter).position;
+            var origin = ship.Guns.Length > 0 ? ship.Muzzle(0) : view.Bodies.Of(shooter).position;
             var away = Vector3.ProjectOnPlane(origin - target.position, Vector3.up).normalized;
             if (away.sqrMagnitude < 0.5f) away = Vector3.right;
             var across = new Vector3(-away.z, 0f, away.x);
@@ -179,15 +183,15 @@ namespace GD.Features.Combat.View
             var hit = target.position + away * radius + Vector3.up * 0.5f;
             if (!onShield && t != null && t.Hull != null && t.Hull.Cast(origin, target.position, out var onHull)) hit = onHull;
             var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
-            var color = shooter == view.Player ? yours : theirs;
+            var mine = shooter == view.Player;   // only your own beam is drawn over the ships (decisions 2026-12-15); theirs hide behind the hulls nearer the camera
+            var color = mine ? yours : theirs;
             var age = (now - ship.Since) / Simulation.TickRate;
             int n = Mathf.Max(1, ship.Guns.Length);
             for (int i = 0; i < n; i++)
             {
-                var from = ship.Guns.Length > 0 ? ship.Guns[i].position : origin;
                 var to = hit + across * ((i - (n - 1) * 0.5f) * spread);
-                var dir = (to - from).normalized;
-                effects.Beam(from + dir * 1.0f + Vector3.up * 0.4f, to, color, now, age, shooter * 7 + i);
+                var from = ship.Guns.Length > 0 ? ship.Muzzle(i) : origin + (to - origin).normalized + Vector3.up * 0.4f;   // from the barrel's end; a ship with no gun model burns from just off its middle
+                effects.Beam(from, to, color, now, age, shooter * 7 + i, mine);
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
         }

@@ -15,7 +15,9 @@ namespace GD.Core.View
     public static class WorldLook
     {
         public const string Profile = "WorldLook";
-        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor");
+        /// <summary>The shader of every opaque model material (Art/Shaders/GDModel.shader). The other "GD/" shaders are effects (fire, beams, dust).</summary>
+        public const string ModelShader = "GD/Model";
+        static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), AoPowerId = Shader.PropertyToID("aoPower");
 
         static Cubemap sky;
         static VolumeProfile profile;
@@ -39,7 +41,7 @@ namespace GD.Core.View
             RenderSettings.ambientProbe = Gradient(Hex(t.Sky) * fill, Hex(t.Equator) * fill, Hex(t.Ground) * fill);
             RenderSettings.ambientIntensity = 1f;
             if (sky) Object.DestroyImmediate(sky);
-            sky = Sky(Hex(t.Reflection), Hex(t.Horizon));
+            sky = Studio(t.Studio);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = sky;
             RenderSettings.reflectionIntensity = t.Reflect;
@@ -116,6 +118,7 @@ namespace GD.Core.View
             var smooth = f != null && f.Smooth >= 0f ? f.Smooth : t.Smooth;
             if (metal >= 0f && m.HasProperty(MetallicId)) m.SetFloat(MetallicId, metal);
             if (smooth >= 0f && m.HasProperty(RoughnessId)) m.SetFloat(RoughnessId, 1f - smooth);
+            if (m.HasProperty(AoPowerId)) m.SetFloat(AoPowerId, t.Ao.Power);   // GD/Model's baked shade power
             if (f == null) return;
             if (m.HasProperty(BaseId)) { var c = m.GetColor(BaseId); m.SetColor(BaseId, new Color(c.r * f.Shade, c.g * f.Shade, c.b * f.Shade, c.a)); }
             if (m.HasProperty(EmissiveId)) m.SetColor(EmissiveId, m.GetColor(EmissiveId) * f.Glow);
@@ -143,11 +146,13 @@ namespace GD.Core.View
             return sh * (1f / Mathf.Max(1e-4f, one[0].r));
         }
 
-        /// <summary>The sky metal and glass mirror: <paramref name="top"/> straight up, <paramref name="horizon"/> at the sides, nearly black below. Small, with mips for the rough surfaces.</summary>
-        static Cubemap Sky(Color top, Color horizon)
+        /// <summary>The studio sky metal and glass mirror (<see cref="LightTuning.StudioSky"/>): dark below, blue above, a bright band round the horizon and a lamp overhead on the sun's side
+        /// (+x, the key light's side). One small cube map (32 px a face, half floats so the band and lamp keep their brightness, with mips for the rough surfaces) made once: the only reflection source, so reflections cost no extra pass.</summary>
+        static Cubemap Studio(LightTuning.StudioSky s)
         {
             const int size = 32;
-            var cube = new Cubemap(size, TextureFormat.RGBA32, true) { name = "World sky" };
+            Color low = Hex(s.Low), high = Hex(s.High), band = Hex(s.Band) * s.BandGain, lamp = Hex(s.Lamp) * s.LampGain;
+            var cube = new Cubemap(size, TextureFormat.RGBAHalf, true) { name = "World studio sky" };   // half floats: the band and the lamp may be brighter than 1
             var pixels = new Color[size * size];
             for (int face = 0; face < 6; face++)
             {
@@ -156,7 +161,9 @@ namespace GD.Core.View
                     {
                         float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
                         var d = Direction((CubemapFace)face, u, -v).normalized;
-                        var c = d.y >= 0f ? Color.Lerp(horizon, top, Mathf.Sqrt(d.y)) : Color.Lerp(horizon, horizon * 0.15f, Mathf.Sqrt(-d.y));
+                        var along = (d.y - s.BandAt) / s.BandWidth;
+                        var above = (d.y - 0.9f) / 0.06f;
+                        var c = Color.Lerp(low, high, Mathf.Clamp01(d.y)) + band * Mathf.Exp(-along * along) + lamp * (Mathf.Exp(-above * above) * Mathf.Clamp01(0.5f + d.x));
                         pixels[y * size + x] = new Color(c.r, c.g, c.b, 1f);
                     }
                 cube.SetPixels(pixels, (CubemapFace)face);

@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using GD.Core.View;
 using UnityEngine;
 
 namespace GD.Features.Combat.View
 {
     /// <summary>Where a beam meets a ship's hull: the line from the gun toward the ship's middle is cast against the boxes of the model's own meshes (each mesh's bounds in its own
     /// frame, so a long hull turned on the plane is met at its real side, not at a circle round it). The web build has no physics, so no colliders: the boxes are read once when
-    /// the model is first fought, and a cast allocates nothing. Effect meshes (our own GD/ shaders: the engine fire) are left out.</summary>
+    /// the model is first fought, and a cast allocates nothing. Effect meshes (our own GD/ shaders: the engine fire; not the models' GD/Model) are left out.</summary>
     public sealed class HullHit
     {
         readonly Transform[] parts;
@@ -22,7 +23,7 @@ namespace GD.Features.Combat.View
             foreach (var f in model.GetComponentsInChildren<MeshFilter>(false))
             {
                 var r = f.GetComponent<MeshRenderer>();
-                if (!f.sharedMesh || !r || !r.enabled || (r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.StartsWith("GD/"))) continue;
+                if (!f.sharedMesh || !r || !r.enabled || (r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.StartsWith("GD/") && r.sharedMaterial.shader.name != WorldLook.ModelShader)) continue;
                 parts.Add(f.transform);
                 boxes.Add(f.sharedMesh.bounds);
             }

@@ -62,7 +62,7 @@ namespace GD.Features.Combat.View
         public void BeginFrame() => beams.Begin();
 
         /// <summary>One gun's beam this frame (see <see cref="Beams.Draw"/>); <paramref name="now"/> in ticks.</summary>
-        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt);
+        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop);
 
         public void EndFrame() => beams.End();
 

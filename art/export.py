@@ -5,6 +5,7 @@
 # before giving it to the game.
 # <ship>.glb  its own geometry only: hull, <ship>_detail, <ship>_floor_<n>; the anchors (laser_, engine_, light_, lab);
 #             and every copy of a library part as an empty node 'part:<name>#<n>' that the game fills from parts.glb.
+# Every mesh carries baked AO in vertex colours (kit.bake_ao -> glTF COLOR_0; numbers: data/light.json -> ao).
 # parts.glb   every library part once, as mesh 'part:<name>' at its own origin: furniture, rows, machines, roof detail, gun,
 #             thruster, the lab. One mesh per part for all ships, so the game can draw all copies of a part in one call.
 import sys, os
@@ -42,7 +43,8 @@ for sid in ships:
     roots = [ship, det] + [fleet.build('%s_floor_%d' % (sid, f))[0] for f in range(S.floors)]
     bpy.context.view_layer.update()
     for root in roots: placements(root)
-    export([o for r in roots for o in [r] + list(r.children_recursive)], os.path.join(OUT, 'Ships', sid + '.glb'))
+    tree = lambda rs: [o for r in rs for o in [r] + list(r.children_recursive)]
+    export(tree(roots), os.path.join(OUT, 'Ships', sid + '.glb'), groups=[tree(roots[:2])] + [tree([r]) for r in roots[2:]])   # the AO of the hull (with its detail) and of each floor is baked alone
     for r in roots:
         for o in [r] + list(r.children_recursive): bpy.data.objects.remove(o)
 
@@ -52,7 +54,7 @@ for mid in models:
     placements(root)
     fam = catalog.MODELS[mid][1].capitalize()
     os.makedirs(os.path.join(OUT, fam), exist_ok=True)
-    export([root] + list(root.children_recursive), os.path.join(OUT, fam, mid + '.glb'))
+    export([root] + list(root.children_recursive), os.path.join(OUT, fam, mid + '.glb'), flat=fam == 'Space')   # the backdrops (planets, sun, hole) carry plain white: their plates would read as dirt
     for o in [root] + list(root.children_recursive): bpy.data.objects.remove(o)
 
 parts = []
@@ -61,5 +63,5 @@ for i, (name, me) in enumerate(sorted(kit.MESHES.items())):
     bpy.context.scene.collection.objects.link(o)
     o.location = ((i % 10) * 1.5, -(i // 10) * 1.5, 0)   # laid out in rows to look at; the game uses each at its own origin
     parts.append(o)
-export(parts, os.path.join(OUT, 'parts.glb'))
+export(parts, os.path.join(OUT, 'parts.glb'), groups=[[o] for o in parts])      # each part's AO is baked alone
 print('PARTS', len(parts), 'TRIS', sum(len(p.vertices) - 2 for o in parts for p in o.data.polygons))

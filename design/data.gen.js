@@ -379,8 +379,8 @@ window.GDD_DATA = {
    "theirs": "#ff5a2a",
    "core": "#ffffff",
    "coreShare": 0.7,
-   "glowWidth": 1.9,
-   "coreWidth": 0.34,
+   "glowWidth": 0.95,
+   "coreWidth": 0.17,
    "flickerHz": 21,
    "flickerDepth": 0.28,
    "startSeconds": 0.08,
@@ -1106,9 +1106,17 @@ window.GDD_DATA = {
    "sky": "#cfd9f0",
    "equator": "#6c7384",
    "ground": "#1c2028",
-   "reflection": "#22304a",
-   "horizon": "#4c5872",
-   "reflect": 0.6,
+   "studio": {
+    "low": "#0d0f1a",
+    "high": "#5980e6",
+    "band": "#fff0d0",
+    "bandGain": 1,
+    "bandAt": 0.15,
+    "bandWidth": 0.12,
+    "lamp": "#ffffff",
+    "lampGain": 1
+   },
+   "reflect": 1.6,
    "tonemap": "neutral",
    "exposure": 0.25,
    "contrast": 25,
@@ -1117,22 +1125,22 @@ window.GDD_DATA = {
    "bloomThreshold": 1,
    "metal": 0.05,
    "smooth": 0.55,
+   "ao": {
+    "distance": 1,
+    "min": 0.35,
+    "samples": 64,
+    "power": 3
+   },
    "finishes": [
     {
      "materials": [
-      "window_glass"
-     ],
-     "metal": 0.85,
-     "smooth": 0.94
-    },
-    {
-     "materials": [
+      "window_glass",
       "glass",
       "glass_dark",
       "solar"
      ],
-     "metal": 0.5,
-     "smooth": 0.9
+     "metal": 0.9,
+     "smooth": 0.96
     },
     {
      "materials": [
@@ -1142,8 +1150,8 @@ window.GDD_DATA = {
       "metal_dark",
       "metal_black"
      ],
-     "metal": 0.35,
-     "smooth": 0.6
+     "metal": 0.9,
+     "smooth": 0.82
     },
     {
      "materials": [
@@ -1157,14 +1165,6 @@ window.GDD_DATA = {
     },
     {
      "materials": [
-      "hull_mid",
-      "hull_dark"
-     ],
-     "metal": 0.2,
-     "smooth": 0.55
-    },
-    {
-     "materials": [
       "rock",
       "rock_dark",
       "rock_light",
@@ -1173,7 +1173,7 @@ window.GDD_DATA = {
       "wreck"
      ],
      "metal": 0,
-     "smooth": 0.15
+     "smooth": 0.05
     },
     {
      "materials": [

@@ -1,0 +1,37 @@
+using GD.App.Sim;
+using GD.Core.Sim;
+using GD.Data;
+using NUnit.Framework;
+
+namespace GD.App.Sim.Tests
+{
+    /// <summary>data/light.json: the baked shade block (ao: the Blender bake's numbers and the game's power), the studio sky metal mirrors and the finishes of the metals.</summary>
+    public class LightTests
+    {
+        [Test]
+        public void TheRepoLightHasItsShadeAndItsStudioSky()
+        {
+            var look = LightTuning.Of(AppSimTests.RepoData());
+            Assert.That(look.Ao.Power, Is.InRange(1f, 6f), "the game's power on the baked shade");
+            Assert.That(look.Ao.Min, Is.InRange(0.05f, 0.9f));
+            Assert.That(look.Ao.Samples, Is.GreaterThan(0));
+            Assert.That(look.Reflect, Is.GreaterThan(1f), "the studio sky shines brighter than it is painted");
+            Assert.That(look.Studio.Band, Does.StartWith("#"));
+            Assert.That(look.Of("metal").Metal, Is.GreaterThan(0.8f), "metal mirrors the sky");
+            Assert.That(look.Of("rock").Metal, Is.EqualTo(0f), "rock stays matte");
+            Assert.That(look.Of("paint_1"), Is.Null, "paint is not listed: it keeps the default finish");
+        }
+
+        [Test]
+        public void AShadePowerOutOfRangeOrAMissingAoBlockIsRefused()
+        {
+            var files = AppSimTests.RepoFiles();
+            var text = files["light"];
+            Assert.That(text, Does.Contain("\"power\": "), "the test changes this field of data/light.json");
+            files["light"] = System.Text.RegularExpressions.Regex.Replace(text, "\"power\": [0-9.]+", "\"power\": 9");
+            Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()));
+            files["light"] = System.Text.RegularExpressions.Regex.Replace(text, "\"ao\": \\{[^}]*\\},", "");
+            Assert.Throws<DataException>(() => DataSet.Load(files, FeatureList.Topics()));
+        }
+    }
+}

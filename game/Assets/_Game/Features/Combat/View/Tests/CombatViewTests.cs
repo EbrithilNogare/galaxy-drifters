@@ -145,6 +145,36 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
+        public void ABeamStartsAtTheEndOfItsGunsBarrelNotAtTheMountOrTheShipsMiddle()
+        {
+            var root = Game(out _);
+            var mount = root.Bodies.Of(1).GetComponentsInChildren<Transform>(true).First(t => ModelParts.IsAnchor(t.name, "laser_"));
+            var gun = mount.GetChild(0);
+            var end = Muzzle.Of(gun);
+            Assert.That(end.z, Is.EqualTo(-1.2f).Within(0.05f), "the pulse gun's barrels end 1.2 cells ahead of its mount (the nose is -Z)");
+            Assert.That(end.y, Is.InRange(0.05f, 0.3f), "at the height of the barrels");
+            Assert.That(Mathf.Abs(end.x), Is.LessThan(0.05f), "between the two barrels");
+        }
+
+        [Test]
+        public void OnlyTheBeamAskedForOnTopIgnoresTheHullsDepth()
+        {
+            var parent = new GameObject("beams").transform;
+            try
+            {
+                var beams = new Beams(parent, Resources.Load<Shader>("BeamLine"), BeamLook.Of(GameData.Load()));
+                beams.Begin();
+                beams.Draw(Vector3.zero, Vector3.forward * 5f, Color.cyan, 0f, 1f, 0, onTop: true);
+                beams.Draw(Vector3.right, Vector3.right + Vector3.forward * 5f, Color.red, 0f, 1f, 1);
+                beams.End();
+                var tests = parent.GetComponentsInChildren<MeshRenderer>().Select(r => r.sharedMaterial.GetFloat("_ZTest")).ToArray();
+                CollectionAssert.AreEqual(new[] { (float)UnityEngine.Rendering.CompareFunction.Always, (float)UnityEngine.Rendering.CompareFunction.LessEqual }, tests, "yours over the ships, theirs depth tested");
+                beams.Clear();
+            }
+            finally { Object.DestroyImmediate(parent.gameObject); }
+        }
+
+        [Test]
         public void ABeamOnTheHullLandsOnTheModelNotOnACircleRoundIt()
         {
             var root = Game(out _);

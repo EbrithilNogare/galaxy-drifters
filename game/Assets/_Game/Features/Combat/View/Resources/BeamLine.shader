@@ -1,6 +1,7 @@
 // A laser beam (Features/Combat/View): a flat ribbon from the gun to the target. The middle is a bright core, round it a soft glow that fades toward the edges, and it
 // swells in from the gun over _Grow (0 to 1 of the length) and flickers with _Flicker. UV: x runs across the ribbon from -1 to 1, y along it from 0 (the gun) to 1.
 // Added to what is behind it, one colour for the glow and one for the core (nearly white), so it works on space and over ships alike; no textures, one draw call a beam.
+// _ZTest: 4 (LEqual) hides it behind hulls that are nearer the camera (an NPC's beam), 8 (Always) draws it over every ship and rock (the player's own beam, decisions 2026-12-15).
 Shader "GD/BeamLine"
 {
     Properties
@@ -10,6 +11,7 @@ Shader "GD/BeamLine"
         _CoreW ("Core width (share of the ribbon)", Float) = 0.2
         _Flicker ("Flicker (brightness)", Float) = 1
         _Grow ("Grow (share of the length lit)", Float) = 1
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 4
     }
     SubShader
     {
@@ -19,7 +21,7 @@ Shader "GD/BeamLine"
             Name "BeamLine"
             Blend One One
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Cull Off
 
             HLSLPROGRAM

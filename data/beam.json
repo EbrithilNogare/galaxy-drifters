@@ -2,7 +2,7 @@
   {
     "id": "default",
     "yours": "#4cc8ff", "theirs": "#ff5a2a", "core": "#ffffff", "coreShare": 0.7,
-    "glowWidth": 1.9, "coreWidth": 0.34, "flickerHz": 21, "flickerDepth": 0.28, "startSeconds": 0.08,
+    "glowWidth": 0.95, "coreWidth": 0.17, "flickerHz": 21, "flickerDepth": 0.28, "startSeconds": 0.08,
     "shield": "#5fd0ff", "shieldRefreshSeconds": 0.22, "shieldFlare": 1.4, "shieldSparkRate": 40, "shieldSparkLife": 0.28, "shieldSparkSpeed": 8, "shieldSparkSize": 0.2,
     "shieldCap": 0.15, "shieldPatch": 0.8, "shieldFill": 0.3, "shieldRim": 0.55,
     "hull": "#ff9a2e", "hullFlash": "#ffd9a0", "hullFlare": 1.2, "hullFlashSeconds": 0.16, "hullSparkRate": 50, "hullSparkLife": 0.4, "hullSparkSpeed": 6, "hullSparkSize": 0.18,

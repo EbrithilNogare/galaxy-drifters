@@ -109,19 +109,28 @@ namespace GD.EditorTools
             Debug.Log($"LookSetup: {made.Count} finished materials, {list.Length} pairs");
         }
 
+        /// <summary>The model shader (Art/Shaders/GDModel.shader: glTF's metal and roughness, the baked shade of COLOR_0 to a power) for every opaque material; the see-through ones keep glTFast's.</summary>
+        static Shader ModelShader() => Shader.Find(WorldLook.ModelShader) ?? throw new System.InvalidOperationException($"LookSetup: shader {WorldLook.ModelShader} (Art/Shaders) is missing");
+
+        static bool Opaque(Material m) => !m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") && (!m.HasProperty("_BUILTIN_Surface") || m.GetFloat("_BUILTIN_Surface") < 0.5f);
+
         static Material Bake(Material imported, LightTuning look)
         {
             var path = $"{FinishesFolder}/{imported.name}.mat";
-            var want = new Material(imported) { name = imported.name };
+            Material want;
+            if (Opaque(imported))
+            {
+                want = new Material(ModelShader()) { name = imported.name };   // fresh: only the four glTF numbers and the side drawn come over
+                foreach (var c in new[] { "baseColorFactor", "emissiveFactor" }) if (imported.HasProperty(c)) want.SetColor(c, imported.GetColor(c));
+                foreach (var f in new[] { "metallicFactor", "roughnessFactor", "_Cull" }) if (imported.HasProperty(f)) want.SetFloat(f, imported.GetFloat(f));
+            }
+            else want = new Material(imported) { name = imported.name };
             WorldLook.FinishInto(want, look);
             var have = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!have) { AssetDatabase.CreateAsset(want, path); return want; }
             if (!Same(have, want))
             {
-                have.shader = want.shader;
-                have.CopyPropertiesFromMaterial(want);
-                have.shaderKeywords = want.shaderKeywords;
-                have.renderQueue = want.renderQueue;
+                EditorUtility.CopySerialized(want, have);   // whole, so the properties of a shader it no longer has go (the file and its guid stay)
                 EditorUtility.SetDirty(have);
             }
             Object.DestroyImmediate(want);
@@ -132,7 +141,7 @@ namespace GD.EditorTools
         {
             if (a.shader != b.shader || a.renderQueue != b.renderQueue || !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k))) return false;
             foreach (var name in new[] { "baseColorFactor", "emissiveFactor" }) if (a.HasProperty(name) && a.GetColor(name) != b.GetColor(name)) return false;
-            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
+            foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "aoPower" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
             return true;
         }
 

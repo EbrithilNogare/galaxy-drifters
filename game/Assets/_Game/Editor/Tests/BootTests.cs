@@ -1,5 +1,6 @@
 using System.Linq;
 using GD.App.View;
+using GD.Core.Sim;
 using GD.Core.View;
 using NUnit.Framework;
 using UnityEditor;
@@ -103,6 +104,36 @@ namespace GD.EditorTools.Tests
                 foreach (var m in r.sharedMaterials)
                     Assert.IsNull(WorldLook.Finished(m), $"{r.name}: {m?.name} is still the imported material");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        [Test]
+        public void EveryFinishedMaterialIsOnTheModelShaderExceptTheSeeThroughOnes()
+        {
+            var seen = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { LookSetup.FinishesFolder }))
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                var seeThrough = m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT");
+                Assert.AreEqual(!seeThrough, m.shader.name == WorldLook.ModelShader, $"{m.name}: shader {m.shader.name}");
+                if (!seeThrough) Assert.AreEqual(LightTuning.Of(GameData.Load()).Ao.Power, m.GetFloat("aoPower"), $"{m.name}: shade power is not the data's: run ProjectSetup");
+                seen++;
+            }
+            Assert.Greater(seen, 100, "the finished materials");
+        }
+
+        [Test]
+        public void TheStudioSkyIsAHalfFloatCubeAndTheEngineKeepsItsGain()
+        {
+            var look = LightTuning.Of(GameData.Load());
+            var key = WorldLook.Apply(look);
+            try
+            {
+                Assert.AreEqual(look.Reflect, RenderSettings.reflectionIntensity, 1e-4f, "Unity does not clamp the reflection intensity to 1");
+                var cube = RenderSettings.customReflectionTexture as Cubemap;
+                Assert.NotNull(cube, "the studio sky is the default reflection");
+                Assert.AreEqual(TextureFormat.RGBAHalf, cube.format, "bright enough bands need a format that holds more than 1");
+            }
+            finally { Object.DestroyImmediate(key.gameObject); }
         }
 
         [Test]

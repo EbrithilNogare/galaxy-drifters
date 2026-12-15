@@ -60,7 +60,8 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7, alpha=1.0):
 # in their nearest palette colour (snap_apart). tools/check/data.js fails on a colour literal in a model script.
 SPACE = '#07080b'      # the game's space black behind every picture (a render background, not a model colour)
 DARK_TO = '#20242e'    # a paint's _dark shade is 30% toward this (the game works it out the same way)
-GLTF = dict(export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_normals=True, export_extras=False)
+GLTF = dict(export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_normals=True, export_extras=False,
+            export_vertex_color='ACTIVE')       # the baked AO (kit.bake_ao) goes out as COLOR_0
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _GDD = os.path.normpath(os.path.join(_HERE, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
 _cache = {}
@@ -146,8 +147,103 @@ def studio(engine='CYCLES', res=(480, 360), samples=24, lights=(3.2, .9, .5)):
         return l
     return (sun('key', lights[0], (35, -25, 35), (1, .96, .9)), sun('fill', lights[1], (70, 30, 200), (.7, .8, 1)), sun('amb', lights[2], (0, 0, 0)))
 
-def export(objs, path):
-    """Write these objects as one .glb with the shared glTF settings."""
+def light(key=None):
+    """The default entry of data/light.json (one home for the lighting numbers); light('ao') = its baked-AO block."""
+    if 'light' not in _cache:
+        with open(os.path.join(_HERE, '..', 'data', 'light.json')) as f:
+            _cache['light'] = next(e for e in json.load(f) if e['id'] == 'default')
+    return _cache['light'] if key is None else _cache['light'][key]
+
+AO_NAME = 'ao'        # the colour attribute that holds the baked AO; exported as glTF COLOR_0 (GLTF: export_vertex_color='ACTIVE')
+
+def bake_ao(groups, flat=False):
+    """Bake ambient occlusion into a vertex-colour attribute (greyscale, white = open) of every mesh in each group of objects. A group
+    sees only itself: a ship's hull, each of its floors and every library part are baked alone, because the game never shows them
+    together. Cycles on the CPU, bake type AO to vertex colours; numbers: data/light.json -> default.ao {distance (cells), min (the
+    darkest value kept), samples}. Glow materials (data/light.json finishes with a glow) and see-through ones (clouds) stay white, and
+    see-through faces cast no occlusion. flat=True writes plain white (backdrops: a planet's land plates would show as dirt). Returns the
+    number of corners baked."""
+    ao = light('ao'); lo = ao['min']; sc = bpy.context.scene
+    glow = {m for f in light('finishes') if f.get('glow') for m in f['materials']}
+    w0 = sc.world
+    keep = (sc.render.engine, sc.cycles.samples, sc.cycles.device, sc.cycles.use_denoising, w0, w0 and (w0.light_settings.distance, w0.light_settings.ao_factor))
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = ao['samples']; sc.cycles.use_denoising = False
+    if sc.world is None: sc.world = bpy.data.worlds.new('ao_world')
+    sc.world.light_settings.distance = ao['distance']; sc.world.light_settings.ao_factor = 1.0
+    allmesh = [o for o in sc.objects if o.type == 'MESH']
+    hid = {o: o.hide_render for o in allmesh}
+    n = 0
+
+    def clear_faces(o):
+        return [m is not None and m.diffuse_color[3] < 1 for m in o.data.materials]
+
+    def with_attr(o):
+        me = o.data
+        while AO_NAME in me.color_attributes: me.color_attributes.remove(me.color_attributes[AO_NAME])
+        me.color_attributes.new(AO_NAME, 'FLOAT_COLOR', 'CORNER')
+        me.color_attributes.active_color = me.color_attributes[AO_NAME]
+        me.color_attributes.render_color_index = list(me.color_attributes.keys()).index(AO_NAME)
+
+    def solid_only(o, clear):
+        """A temporary object without the see-through faces (they would shade what lies under them) and the original index of each
+        face kept, in order."""
+        t = o.copy(); t.data = o.data.copy(); sc.collection.objects.link(t)
+        bm = bmesh.new(); bm.from_mesh(t.data); bm.faces.ensure_lookup_table()
+        kept = [f.index for f in bm.faces if not clear[f.material_index]]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if clear[f.material_index]], context='FACES')
+        bm.to_mesh(t.data); bm.free()
+        with_attr(t)
+        return t, kept
+
+    try:
+        for grp in groups:
+            grp = [o for o in grp if o.type == 'MESH' and len(o.data.polygons)]
+            work, temps = [], []
+            for o in grp:
+                if o.data.users > 1: o.data = o.data.copy()       # one mesh, one attribute: a mesh shared by two objects gets its own copy
+                with_attr(o)
+                clear = clear_faces(o)
+                if flat: pass
+                elif not any(clear): work.append((o, o, None))
+                elif not all(clear):
+                    t, kept = solid_only(o, clear); temps.append(t); work.append((o, t, kept))
+            for o in allmesh: o.hide_render = True
+            bpy.ops.object.select_all(action='DESELECT')
+            for _, t, _ in work: t.hide_render = False; t.select_set(True)
+            if work:
+                bpy.context.view_layer.objects.active = work[0][1]
+                bpy.ops.object.bake(type='AO', target='VERTEX_COLORS', use_clear=True)
+            for o in grp:                                          # white everywhere, then the baked values
+                me = o.data; cnt = len(me.loops)
+                buf = [1.0] * (cnt * 4)
+                src = next(((t, kept) for oo, t, kept in work if oo is o), None)
+                if src:
+                    t, kept = src
+                    tb = [0.0] * (len(t.data.loops) * 4); t.data.color_attributes[AO_NAME].data.foreach_get('color', tb)
+                    lit = {i for i, m in enumerate(me.materials) if m is not None and m.name in glow}
+                    if kept is None: kept = range(len(me.polygons))
+                    for tp, op in zip(t.data.polygons, kept):
+                        P = me.polygons[op]
+                        v = [1.0 if P.material_index in lit else lo + (1 - lo) * min(1.0, max(0.0, tb[(tp.loop_start + k) * 4])) for k in range(P.loop_total)]
+                        for k in range(P.loop_total): buf[(P.loop_start + k) * 4: (P.loop_start + k) * 4 + 3] = [v[k]] * 3
+                me.color_attributes[AO_NAME].data.foreach_set('color', buf); me.update()
+                n += cnt
+            for t in temps:
+                me = t.data; bpy.data.objects.remove(t); bpy.data.meshes.remove(me)
+    finally:
+        for o, h in hid.items():
+            if o.name in bpy.data.objects: o.hide_render = h
+        made = sc.world if keep[4] is None else None            # the bake's own world goes again, the scene's own gets its numbers back
+        sc.render.engine = keep[0]; sc.cycles.samples = keep[1]; sc.cycles.device = keep[2]; sc.cycles.use_denoising = keep[3]; sc.world = keep[4]
+        if keep[4] is not None: keep[4].light_settings.distance, keep[4].light_settings.ao_factor = keep[5]
+        if made is not None: bpy.data.worlds.remove(made)
+    return n
+
+def export(objs, path, groups=None, flat=False):
+    """Write these objects as one .glb with the shared glTF settings, after baking their AO (bake_ao: groups = lists of objects that
+    see each other, default all of objs together; flat = white, no bake)."""
+    objs = list(objs)
+    bake_ao(groups or [objs], flat)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), **GLTF)

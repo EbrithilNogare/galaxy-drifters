@@ -11,7 +11,7 @@ namespace GD.Features.Combat.View
     /// made or thrown away once enough ribbons exist. Colours, widths and the flicker are data/beam.json (<see cref="BeamLook"/>).</summary>
     public sealed class Beams
     {
-        static readonly int GlowId = Shader.PropertyToID("_Color"), CoreId = Shader.PropertyToID("_Core"), CoreWId = Shader.PropertyToID("_CoreW"), FlickerId = Shader.PropertyToID("_Flicker"), GrowId = Shader.PropertyToID("_Grow");
+        static readonly int GlowId = Shader.PropertyToID("_Color"), CoreId = Shader.PropertyToID("_Core"), CoreWId = Shader.PropertyToID("_CoreW"), FlickerId = Shader.PropertyToID("_Flicker"), GrowId = Shader.PropertyToID("_Grow"), ZTestId = Shader.PropertyToID("_ZTest");
 
         sealed class Piece { public Transform Body; public Material Material; public GameObject Go; }
 
@@ -47,8 +47,8 @@ namespace GD.Features.Combat.View
         public void Begin() => used = 0;
 
         /// <summary>One beam this frame, from <paramref name="from"/> to <paramref name="to"/>. <paramref name="now"/> is the Sim's time in seconds (the flicker), <paramref name="age"/> the seconds since
-        /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step.</summary>
-        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt)
+        /// the burst began (the swell), <paramref name="salt"/> keeps two beams from flickering in step. <paramref name="onTop"/>: drawn over every ship (the player's own beam), else hidden behind the hulls nearer the camera.</summary>
+        public void Draw(Vector3 from, Vector3 to, Color glow, float now, float age, int salt, bool onTop = false)
         {
             var d = to - from;
             var length = d.magnitude;
@@ -65,6 +65,7 @@ namespace GD.Features.Combat.View
             m.SetFloat(CoreWId, look.CoreWidth / look.GlowWidth);
             m.SetFloat(FlickerId, Flicker(now, salt));
             m.SetFloat(GrowId, Mathf.Max(0.02f, swell));
+            m.SetFloat(ZTestId, (float)(onTop ? CompareFunction.Always : CompareFunction.LessEqual));
         }
 
         /// <summary>Brightness 1 minus up to the flicker depth, from two slow sines of the Sim's time at the data's frequency (never a random number: a picture at a tick is always the same).</summary>
