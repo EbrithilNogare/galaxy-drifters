@@ -130,6 +130,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-13 — Earth (`planet_terran`) has the real continent shapes (Natural Earth, credited), Africa and Europe facing the camera, north up, about 1,900 triangles; other planets are detailed too (budget 2,000). Lasers are beams: no bolt models. — User
 - 2026-12-13 — Dust and rocks are chunked meshes fixed in the world, so only the camera moves them. — User
 - 2026-12-10 — The Debug model viewer keeps every model in public builds, aliens and the Hush included: everyone before the store release is a tester. — User
+- 2026-12-15 — A class may have a second model to compare in the Debug model viewer (a variant: the class's plan, floors, grid and slots, the rest free). The first is "Max Fighter Fable High" (`art/specs/max_fighter_fable_high.md`); the game still flies the class's own model. — User
 
 ## Light and effects
 - 2026-12-13 — No shadow pass: about 20% of the light comes from the sun, the rest is ambient gradient. Neutral tone mapping, bloom off, colour grade always on; each material's finish (metal, smoothness, glow) is in `data/light.json`. — User; AI

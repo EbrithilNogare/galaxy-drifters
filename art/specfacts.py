@@ -210,7 +210,10 @@ def main():
     ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')]
     shipids = {s['id'] for s in shipkit.gdd('ships')}
     for mid in ids:
-        if mid in shipids:
+        if mid in fleet.VARIANTS:                 # a second model of a class: its spec is written by hand, only the Measured block is made here
+            obs = fleet.build(mid)
+            write(mid, human(mid), 'ships', '', '', None, facts(obs[:1] + obs[2:], mid))
+        elif mid in shipids:
             obs = fleet.build(mid) if mid in fleet.DESIGNS else [ships.build('ship_' + mid)]
             S = next(s for s in shipkit.gdd('ships') if s['id'] == mid)
             f = facts(obs[:1] + obs[2:] if len(obs) > 2 else obs, mid)

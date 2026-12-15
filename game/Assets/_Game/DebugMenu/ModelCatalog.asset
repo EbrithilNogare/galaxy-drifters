@@ -31,6 +31,10 @@ MonoBehaviour:
     path: Ships/maxf.glb
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
   - group: Ships
+    name: Max Fighter Fable High
+    path: Ships/max_fighter_fable_high.glb
+    model: {fileID: 8771091787928289351, guid: ca2335c989205d1a0de08efc059af4c3, type: 3}
+  - group: Ships
     name: Max Speed
     path: Ships/maxs.glb
     model: {fileID: 8771091787928289351, guid: 1330c9fdc029cea5920b3688c4d6bbf4, type: 3}
