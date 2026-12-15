@@ -21,7 +21,7 @@ The level badge shows a rank (data/ranks.json; round 3 pick "Star classes", step
 
 ## Technology
 A module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 (where a normal player is at hour 24) and the Sunlighter base mission.
-Achievements count everything else; there is no collection log.
+Achievements count everything else; there is no collection log. An achievement may also give a reward (decisions 2026-12-15; which ones and what: not decided yet).
 
 ## Enemies
 Their strength depends only on the galaxy (`enemies`), never on the player. Going home later feels easy.
