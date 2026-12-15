@@ -1,5 +1,5 @@
 # Writes art/specs/<id>.md for every model (docs/design/06-art-style.md -> Model spec).
-# blender -b --factory-startup -P art/specfacts.py -- [id ...]      (nothing = every catalog model and every human ship)
+# blender -b --factory-startup -P art/specfacts.py -- [id ...]      (nothing = every catalog model, every human ship and every variant)
 # A spec that does not exist yet is written: front matter, the prose seeded from docs/design/11-models.md, and the Measured block.
 # A spec that exists keeps its words; only its Measured block (between the two markers) is rewritten from the built model.
 import sys, os, re, collections
@@ -207,7 +207,7 @@ def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(SPECS, exist_ok=True)
     kit.scene()
-    ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')]
+    ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')] + sorted(fleet.VARIANTS)
     shipids = {s['id'] for s in shipkit.gdd('ships')}
     for mid in ids:
         if mid in fleet.VARIANTS:                 # a second model of a class: its spec is written by hand, only the Measured block is made here
