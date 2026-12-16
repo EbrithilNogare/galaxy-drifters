@@ -17,6 +17,7 @@ window.GDD = {
     // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
+      { id: "rim",        deps: ["sol", "combat"],     milestone: "M2", desc: "The soft border of a system: past its circle nothing stops the ship, stray asteroids fall on it (hits through the shield and hull, a share of the ship's points that grows with the time and the distance out; needs Sol for the circle and Combat for the damage: without Combat the rocks fall harmlessly), a warning and a drifting field in the View (data/rim.json)" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
       { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },

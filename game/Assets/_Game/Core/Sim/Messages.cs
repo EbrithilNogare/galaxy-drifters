@@ -80,5 +80,8 @@ namespace GD.Core.Sim
         public const string Lost = "ship.lost";
         /// <summary>A feature put a ship somewhere by hand (entity = the ship, point = where); Flight forgets where the ship was flying.</summary>
         public const string Placed = "ship.placed";
+        /// <summary>Something that is no gun hit the ship (the stray asteroids beyond a system's rim): entity = the ship, point = the unit vector from the ship toward where the hit came from, value = the damage.
+        /// Whoever keeps the ship's shield and hull takes it off like any other damage (Combat: shield first, then hull, a ship at zero is lost); the feature that sends it runs before that one in the tick.</summary>
+        public const string Struck = "ship.struck";
     }
 }

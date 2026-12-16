@@ -900,6 +900,6 @@ def build(name, people=False):
 
 import fleet2                                   # the seven bigger classes (art/fleet2.py), built the same way
 DESIGNS.update(fleet2.DESIGNS)
-import maxf_fable                               # a second design of the Max Fighter (art/maxf_fable.py): the model viewer only
-VARIANTS = set(maxf_fable.DESIGNS)              # models of a class that already has one: never a source of the Hush's chunks
-DESIGNS.update(maxf_fable.DESIGNS)
+import maxf_fable, max_fable                    # second designs of the Max Fighter and the Max (art/maxf_fable.py, art/max_fable.py): the model viewer only
+VARIANTS = set(maxf_fable.DESIGNS) | set(max_fable.DESIGNS)   # models of a class that already has one: never a source of the Hush's chunks
+DESIGNS.update(maxf_fable.DESIGNS); DESIGNS.update(max_fable.DESIGNS)

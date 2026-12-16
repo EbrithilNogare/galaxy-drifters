@@ -96,8 +96,9 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-15 — The Map opens only from the minimap, on the whole system as a flat top-down circle sized so the slowest ship (Max Transporter) crosses it in 120 s; tap on it to fly there (the map stays open and shows the course; a tap elsewhere re-targets); not draggable; no system info on it (the galaxy map labels it). System, Galaxy and Universe are icon buttons; changing level zooms in or out. — User
 - 2026-12-14 — System map: may rotate; asteroid belt stays; no blue and red dots, only what is there with ore icons. Sol's backdrop has Mercury to Pluto and the Moon at their real positions for the real date, set once when the map first renders, then still; the Sun, Earth and the station never move. Other systems: planets, one station and star(s) still, orbits made up. — User
 - 2026-12-15 — Galaxy and universe maps show the stars as a dot-matrix hologram that may animate from a fixed seed; the galaxy is drawn as its spiral shape (2026-12-13); galaxies stay put and the universe map drags. — User
-- 2026-12-15 — Jumps: from anywhere in the outer ring of a system (the last 20 % of the way from the star to the rim), after a charge-up, picking the neighbour on the galaxy map; one fuel cell a jump; neighbours are the jump links of the galaxy map. — User
+- 2026-12-15 — Jumps: from a 60° arc of the system's outer ring (the last 20 % of the way from the star to the rim) facing each neighbour (its direction on the galaxy map; two neighbours = 60° arc, 120° nothing, 60° arc, 120° nothing; six fill the ring), after a charge-up; one fuel cell a jump. — User
 - 2026-12-15 — The rim is a soft border: behind it there are no ores and no pilots, and stray asteroids (the system's gravity is too weak to sweep them) fall on your ship, harder the longer you stay and the further you are from the star; nothing else stops you. Replaces the hard clamp at the rim. — User
+- 2026-12-16 — Rim storm damage is a share of the ship's hull and shield (so big ships are kept in too); angry pilots stop at the rim and never chase you out. — AI, from the user's words
 - 2026-12-12 — Kept for later: "Holo table" (map), "Full hologram" (lab ideas), "Gravity well" map. — User
 
 ## Progress, economy and balance
@@ -130,7 +131,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-13 — Earth (`planet_terran`) has the real continent shapes (Natural Earth, credited), Africa and Europe facing the camera, north up, about 1,900 triangles; other planets are detailed too (budget 2,000). Lasers are beams: no bolt models. — User
 - 2026-12-13 — Dust and rocks are chunked meshes fixed in the world, so only the camera moves them. — User
 - 2026-12-10 — The Debug model viewer keeps every model in public builds, aliens and the Hush included: everyone before the store release is a tester. — User
-- 2026-12-15 — A class may have a second model to compare in the Debug model viewer (a variant: the class's plan, floors, grid and slots, the rest free). The first is "Max Fighter Fable High" (`art/specs/max_fighter_fable_high.md`); the game still flies the class's own model. — User
+- 2026-12-15 — A class may have a second model to compare in the Debug model viewer (a variant: the class's plan, floors, grid and slots, the rest free). The first two are "Max Fighter Fable High" (`art/specs/max_fighter_fable_high.md`) and "Max Fable Medium" (`art/specs/max_fable_medium.md`, drawn from the blueprint alone: plan, grid, slots); the game still flies each class's own model. — User
 
 ## Light and effects
 - 2026-12-13 — No shadow pass: about 20% of the light comes from the sun, the rest is ambient gradient. Neutral tone mapping, bloom off, colour grade always on; each material's finish (metal, smoothness, glow) is in `data/light.json`. — User; AI

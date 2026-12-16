@@ -14,6 +14,7 @@ namespace GD.App.Sim
         {
             var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic(), Resource.Topic(), ModuleKind.Topic(), PickupTuning.Topic(), CameraTuning.Topic(), HeightTuning.Topic(), LightTuning.Topic(), Mark.Topic(), Category.Topic(), StartKit.Topic(), LoadTuning.Topic() }; // Core's: the ship classes, the depth layers, the resources and modules (their levels, kinds), how picking up works, how far the camera zooms, how high each kind of thing is drawn, how the world is lit, what a new game starts with, the Debug menu's load test
             topics.AddRange(GD.Features.Flight.Sim.Flight.Topics());
+            topics.AddRange(GD.Features.Rim.Sim.RimFeature.Topics());
             topics.AddRange(GD.Features.Sol.Sim.SolFeature.Topics());
             topics.AddRange(GD.Features.Combat.Sim.Combat.Topics());
             topics.AddRange(GD.Features.Mining.Sim.Mining.Topics());
@@ -39,6 +40,7 @@ namespace GD.App.Sim
             systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
+            systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, scenery));
             systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before

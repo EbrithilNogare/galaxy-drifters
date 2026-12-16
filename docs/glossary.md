@@ -14,7 +14,7 @@ Words used across the project.
 - **Traffic** — ships that come into the system, dock at the station and leave again; each trip is a new pilot.
 - **Mining crew** — the Mining Operation of Earth: Mid Transporters flying round the station. Human but not friendly: passive until you shoot one; the only humans you can fight.
 - **Ore field** — the rocks scattered over a whole system, kept at a steady number: a rock taken is replaced later somewhere else (`02-resources.md`).
-- **Star system** — one flat circle on the play plane (Sol: 390 cells across), a star on a galaxy's map. You jump from its outer ring (the last 20 % to the rim); behind the rim asteroids fall on you (`docs/design/03-universe-zones.md`).
+- **Star system** — one flat circle on the play plane (Sol: 390 cells across), a star on a galaxy's map. You jump from a 60° arc of its outer ring (the last 20 % to the rim) facing each neighbour; behind the rim asteroids fall on you (`docs/design/03-universe-zones.md`).
 - **Zone** — Haven (safe), Frontier (neutral NPCs), Badlands (hostile), Deep Void (hostile, no sun). Today a zone is a name and a colour (Sol is Frontier); its rules are planned.
 - **Station** — at a planet, named after it, built by whoever owns the system (human ones are round and white). At most one per star system. Planned: a safe zone, and the last one docked at as the respawn point (today you wake at Earth Station).
 - **Lab** — on every ship, not a module: collects gas, crafts fuel cells and module parts, researches (`docs/design/10-lab.md`).

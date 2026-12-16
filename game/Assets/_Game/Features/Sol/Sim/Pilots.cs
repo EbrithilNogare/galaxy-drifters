@@ -59,6 +59,8 @@ namespace GD.Features.Sol.Sim
         readonly float arrive, turnFrom, legMax, waitMin, waitMax;
         readonly Vec2 centre;
         readonly float radius;
+        /// <summary>The circle of the system (Core's <see cref="Place"/> as the player has it): nobody of the system is ever outside it, not even a pilot that chases you out (the rim is for the player, <c>Features/Rim</c>).</summary>
+        readonly Place circle;
         readonly StarSystem system;
         readonly bool scenery;
         readonly Callsigns names;
@@ -76,6 +78,7 @@ namespace GD.Features.Sol.Sim
             system = SolFeature.Home(data);
             this.scenery = scenery;
             centre = system.PilotAt;
+            circle = new Place { Middle = system.Middle, Radius = Chart.Radius(data, system) };
             radius = system.PilotArea;
             arrive = t.Arrive / Ships.PixelsPerCell;
             turnFrom = t.TurnFrom / Ships.PixelsPerCell;
@@ -166,7 +169,7 @@ namespace GD.Features.Sol.Sim
         {
             var want = Vec2.Zero;
             var following = npc.Follow != 0 && sim.World.Bodies.Has(npc.Follow);
-            if (following) want = Chase(sim.World.Bodies.Get(npc.Follow).Pos - b.Pos, npc.Keep, Top(p.Class) * t.Chase);
+            if (following) want = Chase(circle.Inside(sim.World.Bodies.Get(npc.Follow).Pos) - b.Pos, npc.Keep, Top(p.Class) * t.Chase);   // the chase stops at the rim
             else if (p.Wait > 0) p.Wait--;
             else
             {
@@ -181,7 +184,7 @@ namespace GD.Features.Sol.Sim
                 else want = Toward(p, b, t.Pace);
             }
             b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
-            if (following) KeepApart(ref b, sim.World.Bodies.Get(npc.Follow), npc.Keep * t.Gap);
+            if (following) { KeepApart(ref b, sim.World.Bodies.Get(npc.Follow), npc.Keep * t.Gap); b.Pos = circle.Inside(b.Pos); }
             Turn(ref p, b);
         }
 

@@ -93,6 +93,7 @@ namespace GD.Features.Hud.Editor
             foreach (var other in Object.FindObjectsByType<GD.UI.UiRoot>(FindObjectsSortMode.None))   // the features' marks on the world, under the HUD (the marker, the pilots' name tags, the rock marks), are in the picture as in the game; popups above it have their own pictures
                 if (other.Canvas.worldCamera != ui && other.Canvas.sortingOrder <= hud.Root.Canvas.sortingOrder) { other.DrawThrough(ui); other.Apply(w, h, big); }
             Snapshot.DrawAll(root);   // their parts placed again at this size
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) SetLayer(canvas.transform, UiLayer);   // a canvas that made new children when it was sized (a feature's warning pill) has them on layer 0: the GUI camera must see them
             then?.Invoke(hud);
             hud.Draw();
             Canvas.ForceUpdateCanvases();
