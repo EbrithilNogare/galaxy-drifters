@@ -20,7 +20,7 @@ AT = [float(v) for v in args[args.index('--at') + 1].split(',')] if '--at' in ar
 W, H = 720, 540
 os.makedirs(OUT, exist_ok=True)
 sc = kit.scene()
-kit.studio(res=(W, H), samples=24)
+kit.studio(res=(W, H))
 
 def build():
     sid = mid.split('_floor_')[0]
@@ -41,7 +41,7 @@ if AT: ctr = Vector((AT[0], AT[1], ctr.z))
 rad /= ZOOM
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.data.clip_start = .01; cam.data.clip_end = rad * 40
+cam.data.clip_start = rad * .01; cam.data.clip_end = rad * 40
 label_mat = bpy.data.materials.new('label'); label_mat.use_nodes = True
 em = label_mat.node_tree.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*kit.lin(kit.PALETTE['pale']), 1); em.inputs[1].default_value = 1
 label_mat.node_tree.links.new(em.outputs[0], label_mat.node_tree.nodes['Material Output'].inputs[0])
@@ -72,7 +72,7 @@ def shot(key, text, d, ortho, up=(0, 0, 1)):
         depth = 1.0; hh = math.tan(math.radians(fov) / 2) * depth; hw = hh * W / H
     t = label(text, hw, hh, depth)
     path = os.path.join(OUT, '_%s_%s.png' % (mid, key))
-    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    kit.render(path)
     bpy.data.objects.remove(t)
     return path
 

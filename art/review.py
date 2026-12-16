@@ -13,7 +13,7 @@ FAR = 3.3 if 'far' in args else 2.6
 lineup = 'no-lineup' not in args and which not in ('gear', 'space')   # too small or not to scale
 os.makedirs(OUT, exist_ok=True)
 sc = kit.scene()
-kit.studio()                              # Cycles: EEVEE runs on software GL here, about 1 min a picture; Cycles on the CPU: seconds
+kit.studio()                              # the game's look (kit.py): EEVEE, GD_Model, no shadows
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.clip_end = 5000
 
@@ -31,13 +31,13 @@ def shot(key, obs, d, zoom=1.0):
     d = Vector(d).normalized(); cam.data.lens = 50
     cam.location = ctr + d * rad * FAR * zoom
     cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = os.path.join(OUT, key + '.png'); bpy.ops.render.render(write_still=True)
+    kit.render(os.path.join(OUT, key + '.png'))
 
 TOP, Q = (0, -.42, .91), (-.62, -.55, .55)    # the game camera; a 3/4 view from the front left
 ORES = [r['color'] for r in catalog.shipkit.gdd('resources') if r['src'] == 'asteroid']
 cells, built = [], []
 for n, mid in enumerate(catalog.ids(which)):
-    kit.mat('vein', kit.PALETTE[kit.snap(ORES[n % len(ORES)])], emit=1.2)      # the game sets the mineral's colour; here its nearest palette colour
+    kit.vein(ORES[n % len(ORES)])                                              # the game tints the veins in the mineral's colour
     ob = catalog.build(mid)
     built.append(ob)
     m = ob['cells'] * 7.27

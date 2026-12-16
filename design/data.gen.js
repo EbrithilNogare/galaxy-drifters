@@ -1130,7 +1130,7 @@ window.GDD_DATA = {
    "ao": {
     "distance": 1,
     "min": 0.35,
-    "samples": 64,
+    "samples": 512,
     "power": 3
    },
    "finishes": [

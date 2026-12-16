@@ -66,6 +66,7 @@ def build(mid):
     ob = fn(mid)
     if mid in CLIPPED:
         for o in [ob] + list(ob.children_recursive): o['allow_clip'] = True
+    if fam == 'space': ob['ao_flat'] = True       # the backdrops carry plain white AO in the game (export.py); kit.ready() does the same for pictures
     e, budgets = spec(group)
     n, ext = tris(ob), extent(ob)
     if role:

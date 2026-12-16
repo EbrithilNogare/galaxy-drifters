@@ -428,7 +428,7 @@ def ore_mats(m):
 for m in MIN: ore_mats(m)
 for k in ('vein', 'vein_hot', 'vein_dark'): kit.mat(k, kit.PALETTE['white'], emit=1)
 
-kit.studio(samples=20)
+kit.studio()
 sc.render.film_transparent = True
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(40); cam.data.clip_end = 5000
@@ -473,7 +473,7 @@ def build_rocks(fn, minerals, seed):
 
 def render(path, w_, h_):
     sc.render.resolution_x, sc.render.resolution_y = w_, h_
-    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    kit.render(path)
 
 def grid_lines():
     from bpy_extras.object_utils import world_to_camera_view

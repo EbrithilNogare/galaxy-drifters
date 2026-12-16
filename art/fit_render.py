@@ -14,7 +14,7 @@ PPC = int(args[2]) if len(args) > 2 else 96
 os.makedirs(OUT, exist_ok=True)
 sc = kit.scene()
 S = shipkit.Ship(sid)
-key, fill, amb = kit.studio(samples=32)
+kit.studio()
 sc.render.film_transparent = True
 sc.render.image_settings.color_mode = 'RGBA'
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
@@ -35,24 +35,15 @@ def shot(name, obs, cx, cy, wc, hc, top):
     cam.data.sensor_fit = 'HORIZONTAL' if wc >= hc else 'VERTICAL'
     cam.data.ortho_scale = max(wc, hc)
     cam.location = (cx, cy, top + 50)
-    sc.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+    kit.render(os.path.join(OUT, name + '.png'))
 
 meta = {'ppc': PPC, 'ship': sid, 'grid': [S.gw, S.gh], 'decks': [], 'parts': {}}
 
-# the decks, lit by their own light anchors as in check.py
+# the decks, lit as the game lights them (kit.studio)
 floors = [fleet.build('%s_floor_%d' % (sid, f)) for f in range(S.floors)]
 for f, objs in enumerate(floors):
     for o in objs: o.location.x += 40 * f                 # side by side, so each deck has only its own lamps
 bpy.context.view_layer.update()
-lights, M = shipkit.gdd('art.lights'), S.m
-for e in [o for o in sc.objects if o.type == 'EMPTY' and o.name.startswith('light_')]:
-    col, rng = lights[e.name.split('_')[1]]
-    l = bpy.data.objects.new('L', bpy.data.lights.new('L', 'POINT')); sc.collection.objects.link(l)
-    l.data.color = kit.lin(col); l.data.energy = 30; l.data.shadow_soft_size = .15
-    try: l.data.use_custom_distance = True; l.data.cutoff_distance = rng / M
-    except Exception: pass
-    l.location = e.matrix_world.translation
-key.data.energy, fill.data.energy, amb.data.energy = .5, .2, .25
 for f, objs in enumerate(floors):
     lo, hi = bounds(objs)
     X = 40 * f
@@ -64,8 +55,7 @@ for f, objs in enumerate(floors):
 for g in floors:
     for o in g: o.location.z -= 2000
 
-# the parts, each in a frame of whole cells (its footprint), lit as in review.py
-key.data.energy, fill.data.energy, amb.data.energy = 3.2, .9, .5
+# the parts, each in a frame of whole cells (its footprint)
 for mid in [m for m in catalog.ids('all') if m.startswith('module_') or m in ('gun_laser', 'gun_heavy', 'thruster')]:
     ob = catalog.build(mid)
     lo, hi = bounds([ob])

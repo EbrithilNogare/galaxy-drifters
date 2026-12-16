@@ -23,12 +23,11 @@ ctr = (lo + hi) / 2; rad = (hi - lo).length / 2
 tris = sum(len(p.vertices) - 2 for o in obs if o.type == 'MESH' for p in o.data.polygons)
 print('TRIS', tris, 'SIZE', tuple(round(v, 2) for v in (hi - lo)))
 
-kit.studio('EEVEE', (720, 540))
+kit.studio((720, 540))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 50
 for tag, d in [('A', Vector((0, -.42, .91))), ('B', Vector((-.62, .55, .55)))]:
     d.normalize()
     cam.location = ctr + d * rad * (3.7 if tag == 'A' else 3.1) * float(os.environ.get('ZOOM', '1'))
     cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = out + '_' + tag + '.png'
-    bpy.ops.render.render(write_still=True)
+    kit.render(out + '_' + tag + '.png')

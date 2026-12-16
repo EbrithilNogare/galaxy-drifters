@@ -65,8 +65,7 @@ def main():
     root = build()
     bpy.context.view_layer.update()
     print('LAB TRIS', catalog.tris(root), 'of', catalog.spec('lab')[1]['lab'])
-    kit.studio(res=(1280, 800), samples=48)
-    sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2
+    kit.studio(res=(1280, 800))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = 50; cam.data.clip_end = 100
     for key, tilt, dist in (('lab_top', 0.0, 3.7), ('lab_oblique', 35.0, 4.0)):
@@ -75,8 +74,7 @@ def main():
         d = Vector((0, -math.sin(t), math.cos(t)))
         cam.location = ctr + d * dist
         cam.rotation_euler = (t, 0, 0)
-        sc.render.filepath = os.path.join(out, key + '.png')
-        bpy.ops.render.render(write_still=True)
+        kit.render(os.path.join(out, key + '.png'))
     print('LAB_VIEWS', out)
 
 if __name__ == '__main__':

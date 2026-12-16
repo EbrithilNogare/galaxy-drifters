@@ -44,4 +44,4 @@ for a in angles:
         hit = bvh.ray_cast(cam.location, v.normalized(), v.length - .004)
         if hit[0] is not None: hidden.append(n)
     print('TILT %s %d hidden: %s' % (sid, a, ', '.join(hidden) if hidden else 'none'), flush=True)
-    if not tall: sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (sid, a)); bpy.ops.render.render(write_still=True)
+    if not tall: kit.render(os.path.join(OUT, '%s_%d.png' % (sid, a)))

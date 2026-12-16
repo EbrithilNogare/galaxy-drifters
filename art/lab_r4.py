@@ -3,8 +3,8 @@
 # blender -b --factory-startup -P art/lab_r4.py -- <1..10 | all | levels-a | levels-b | n,n,...> [out dir, default design/renders/lab-r4]
 # blender -b --factory-startup -P art/lab_r4.py -- menu [out dir, default out/lab-r5]: variant 01 for the Lab menu proposals (round 5), a PNG and a JSON of every
 #   interactive thing's screen point and box, at 1920 x 1080 and at phone landscape 2436 x 1125 (room-<w>x<h>.png / .json; @2x.png the same frame twice as large).
-# One 3/4 picture per variant from the Lab screen's camera (from the south, 50 degrees from straight down, 40 degree field), Eevee,
-# soft lights without shadows, glowing see-through liquids. UNITS HERE ARE METRES (1 unit = 1 m), not cells: it is a proposal.
+# One 3/4 picture per variant from the Lab screen's camera (from the south, 50 degrees from straight down, 40 degree field), in the game's
+# look (kit.studio), glowing see-through liquids. UNITS HERE ARE METRES (1 unit = 1 m), not cells: it is a proposal.
 # Three blocks, left to right: GAS (collectors on the wall catch gas from space and liquefy it into the tanks below; level 1..10:
 # the collector gets heavier, the tanks bigger and more), CRAFT (the crafter bench, the queue rack, the cell store), RESEARCH
 # (the research desk and its sample scanner, the specimen tube, a library, the server closet, a reading corner).
@@ -744,29 +744,9 @@ def build_variant(v):
     return ob, tris
 
 def setup_render(v, res=(1600, 900)):
+    """The game's look (kit.studio: EEVEE, GD_Model, no shadows, no lamps: the game draws none, so the lights above only matter to a lamp's own glow)."""
     sc = bpy.context.scene
-    sc.render.engine = 'BLENDER_EEVEE'
-    sc.render.resolution_x, sc.render.resolution_y = res
-    sc.eevee.taa_render_samples = 48
-    sc.eevee.use_shadows = False
-    sc.eevee.use_raytracing = True
-    sc.eevee.use_fast_gi = True
-    for vt, look in (('AgX', 'AgX - Medium High Contrast'), ('Standard', 'None')):
-        try:
-            sc.view_settings.view_transform = vt
-            try: sc.view_settings.look = look
-            except Exception: pass
-            break
-        except Exception: pass
-    sc.view_settings.exposure = v.exposure
-    w = bpy.data.worlds.new('w'); sc.world = w
-    nt = w.node_tree; nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputWorld'); mix = nt.nodes.new('ShaderNodeMixShader'); lp = nt.nodes.new('ShaderNodeLightPath')
-    amb = nt.nodes.new('ShaderNodeBackground'); blk = nt.nodes.new('ShaderNodeBackground')
-    amb.inputs[0].default_value = (*kit.lin(colour(v.ambient[0])), 1); amb.inputs[1].default_value = v.ambient[1]
-    blk.inputs[0].default_value = (*kit.lin(kit.SPACE), 1); blk.inputs[1].default_value = 1
-    nt.links.new(lp.outputs['Is Camera Ray'], mix.inputs[0]); nt.links.new(amb.outputs[0], mix.inputs[1]); nt.links.new(blk.outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], out.inputs[0])
+    kit.studio(res)
     sc.render.image_settings.file_format = 'WEBP'
     sc.render.image_settings.quality = 86
     sc.render.film_transparent = False
@@ -940,7 +920,7 @@ def levels_picture(v, path, res=(1400, 700)):
     setup_render(v, res)
     camera(vv, 50, aim=(0, .5, 1.6), pts=[Vector((x, y, z)) for x in (-W / 2, W / 2) for y in (-D / 2, D / 2) for z in (0, H)])
     sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    kit.render()
     print('LEVELS', path)
 
 MENU_IDS = ['collector-' + g for g in GAS] + ['tanks-' + g for g in GAS] + ['crafter', 'rack', 'store', 'desk', 'scanner', 'specimen']
@@ -974,10 +954,10 @@ def menu_picture(v, out, res):
         items.append(it)
     name = os.path.join(out, 'room-%dx%d' % res)
     sc.render.filepath = name + '.png'
-    bpy.ops.render.render(write_still=True)
+    kit.render()
     sc.render.resolution_x, sc.render.resolution_y = w * 2, h * 2   # the same frame at twice the size, for a close-up crop
     sc.render.filepath = name + '@2x.png'
-    bpy.ops.render.render(write_still=True)
+    kit.render()
     json.dump({'variant': v.n, 'name': v.name, 'size': [w, h], 'tilt': 50, 'fov': 40, 'items': items}, open(name + '.json', 'w'), indent=1)
     print('MENU', name, len(items), 'items', flush=True)
 
@@ -1006,7 +986,7 @@ def main():
         setup_render(v)
         camera(v, 50)
         bpy.context.scene.render.filepath = os.path.join(out, 'lab-r4-%02d.webp' % n)
-        bpy.ops.render.render(write_still=True)
+        kit.render()
         print('VARIANT %02d %s | tris %d | %s' % (n, v.name, tris, v.idea), flush=True)
 
 if __name__ == '__main__':
