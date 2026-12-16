@@ -84,6 +84,27 @@ Commands a system sends itself while a tick runs (Core's Errands walking the shi
 A **replay** is a scenario recorded from real play: in a dev build the bridge records every command the Sim runs, and `gd.exportReplay()` answers the run so far (seed, `dataHash`, the commands at their ticks, a snapshot `end` at the tick now) as a scenario.
 A playtester's "it broke" becomes a scenario that `npm run sim` and `npm run play` run again. Runners compare events and values with tolerances, never exact floats (`docs/architecture.md`).
 
+### Which scenario covers which feature (`npm run sim -- <file>`, each with `expect`s on that feature's state)
+Every system of `App/Sim/FeatureList.cs` is played by at least one scenario; a feature's own scenario that must vanish with it lives in its `Tests~/scenarios/`.
+| Feature | Scenario (`tests/scenarios/` unless named) | Expects on |
+|---|---|---|
+| Flight, Core Motion | `move-to`, `drift` | `pos`, `vel`, `dest`, `heading`, `ship.arrived` |
+| Core Errands | `mining`, `missions` (`pickup.take` walks the ship up) | `cargo`, `cargoUsed` |
+| Core Treasury (Antimatter) | `treasury` | `antimatter` |
+| Sol | `sol`, `world-life` | `station`, `cells`, `pilot`, `trips`, `friendly` |
+| Mining | `mining` | `rock`, `left`, `cargo`, `ore.taken` |
+| Combat | `combat`, `loss` | `target`, `angry`, `wreck`, `salvage`, `hp`, `ship.lost` |
+| Rim | `rim`, `rim-loss` | `outside`, `beyond`, `landed`, `hp`, `ship.lost` |
+| Fit | `fit-3d`, `trade-fit` | `stats`, `fitted` |
+| Trade | `trade-fit`, `lab-screen` (`trade.cell`) | `lode`, `modules`, `cells` |
+| Garage | `garage` | `ships`, `garageRefused`, `ship`, `ship.bought`, `ship.boarded` |
+| Missions | `missions` | `missions.progress`, `missions.refused`, `lode` |
+| Levels | `levels`, `trade-fit` (XP from events) | `level`, `xp`, `level.up` |
+| Lab | `lab`, `lab-gauge`, `lab-screen` | `lab.*`, `cells`, `lab.finished` |
+| Achievements | `Features/Achievements/Tests~/scenarios/achievements-mining` | `ach.counts`, `ach.total`, `achievement.unlocked` |
+No system, so no scenario (data and pure functions only, covered by their unit tests): **Hud** (`data/hud.json`; HudViewTests), **Settings** (`data/graphics.json`; SettingsTests),
+**CloudSave** (the sync, upload and account planners, run by the View's HTTP; the tests of `Features/CloudSave/Tests~`), **Map** (the galaxy layout and words as functions of `data/`; MapDataTests, MapWordsTests; its screen is `map.json` / `ui-sizes`).
+
 ## TestBridge API (dev builds only)
 `DevTools/Bridge` (`TestBridge.cs`, `TestBridge.Scenario.cs`, `.jslib`): `ready` · `state()` (`StateJson` plus `frozen`) · `command(json)` (`{type, entity, point:[x,y]}`, queued for the next tick) · `step(ticks)` (stops the clock for good, runs the ticks, returns the state) · `frames(n)` (a promise, after n frames Unity drew) · `log()` (the last 300 log lines) ·
 `runScenario(json, onSnapshot)` (a promise: runs the scenario in the game, awaits `onSnapshot({name, tick, state})` after two drawn frames at each snapshot, resolves with `{name, ticks, hash, checked, failures, events, snapshots}`) · `exportReplay()` (scenario JSON) · `perf()` (`{frames, avgMs, maxMs}` of the last 120 frames). Every call throws on an error. **Planned:** `camera(json)` (needs a camera API in the View).

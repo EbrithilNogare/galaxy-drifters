@@ -119,7 +119,7 @@ namespace GD.Features.Map.Sim
             {
                 var hole = HoleOf(g.Id);
                 if (g.Shape == "irregular")
-                    foreach (var i in SystemsOf(g.Id)) { px[i] += Shake(Systems[i].Id, 0) * 0.3f; py[i] += Shake(Systems[i].Id, 1) * 0.3f; }
+                    foreach (var i in SystemsOf(g.Id)) { px[i] += Shake(Systems[i].Id, 0) * t.Shake; py[i] += Shake(Systems[i].Id, 1) * t.Shake; }
                 if (g.Shape != "spiral" && g.Shape != "barred") continue;
                 var depth = new int[Systems.Length]; var arm = new int[Systems.Length];
                 var done = new HashSet<int> { hole };

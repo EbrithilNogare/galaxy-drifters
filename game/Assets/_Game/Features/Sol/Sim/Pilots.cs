@@ -87,7 +87,7 @@ namespace GD.Features.Sol.Sim
             names = Callsigns.Of(data);
             friendly = cls => Crew.FriendlyOf(data, cls);
             dock = system.Stations.Length > 0 ? system.Stations[0].At : system.PilotAt;
-            dockRadius = system.Stations.Length > 0 ? system.Stations[0].Cells * DockShare : 4f;
+            dockRadius = system.Stations.Length > 0 ? system.Stations[0].Cells * t.DockShare : 4f;
         }
 
         /// <summary>Once: a Pilots flies one Simulation (it keeps that world's stores).</summary>
@@ -219,7 +219,7 @@ namespace GD.Features.Sol.Sim
         {
             var distance = to.Length;
             var dir = distance < 1e-4f ? new Vec2(1f, 0f) : to * (1f / distance);
-            var speed = Math.Max(-top * 0.5f, Math.Min(top, (distance - keep) * t.Approach));
+            var speed = Math.Max(-top * t.BackOff, Math.Min(top, (distance - keep) * t.Approach));
             return dir * speed;
         }
 

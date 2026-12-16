@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "name": "garage",
+  "note": "The Garage in a whole new game: away from a station a deal is refused; over Earth Station (the dock is the station's disc) a Micro costs 5000 Lode (the start kit's 500 plus a 5000 debug grant, 500 left), is boarded, a Mili is refused for want of level 3 (the ship flown is the Micro now), levels.grant 165 XP (55 + 110: level 3) and 30000 Lode buy it, an owned ship is refused a second time and the Nano is boarded again. Every number is the Sim's (data/ships.json, data/levels.json).",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    { "at": 1, "expect": { "path": "entities[id=1].ships[0]", "value": "nano" } },
+    { "at": 1, "expect": { "path": "entities[id=1].lode", "value": 500 } },
+    { "at": 2, "command": { "type": "garage.buy:micro", "entity": 1 } },
+    { "at": 4, "expect": { "path": "entities[id=1].garageRefused", "value": "Only at a station." } },
+    { "at": 5, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
+    { "at": 400, "command": { "type": "debug.lode", "entity": 1, "point": [5000, 0] } },
+    { "at": 401, "command": { "type": "garage.buy:micro", "entity": 1 } },
+    { "at": 410, "expect": { "path": "entities[id=1].ships[1]", "value": "micro" } },
+    { "at": 410, "expect": { "path": "entities[id=1].lode", "value": 500 } },
+    { "at": 410, "expect": { "event": "ship.bought", "entity": 1, "count": 1 } },
+    { "at": 411, "command": { "type": "garage.board:micro", "entity": 1 } },
+    { "at": 420, "expect": { "path": "entities[id=1].ship", "value": "micro" } },
+    { "at": 420, "expect": { "event": "ship.boarded", "entity": 1, "count": 1 } },
+    { "at": 421, "command": { "type": "garage.buy:mili", "entity": 1 } },
+    { "at": 430, "expect": { "path": "entities[id=1].garageRefused", "value": "Needs level 3." } },
+    { "at": 431, "command": { "type": "levels.grant", "entity": 1, "point": [165, 0] } },
+    { "at": 431, "command": { "type": "debug.lode", "entity": 1, "point": [30000, 0] } },
+    { "at": 440, "expect": { "path": "entities[id=1].level", "value": 3 } },
+    { "at": 441, "command": { "type": "garage.buy:mili", "entity": 1 } },
+    { "at": 450, "expect": { "path": "entities[id=1].ships[2]", "value": "mili" } },
+    { "at": 450, "expect": { "path": "entities[id=1].lode", "value": 500 } },
+    { "at": 451, "command": { "type": "garage.buy:mili", "entity": 1 } },
+    { "at": 460, "expect": { "path": "entities[id=1].garageRefused", "value": "You own this ship already." } },
+    { "at": 461, "command": { "type": "garage.board:nano", "entity": 1 } },
+    { "at": 470, "expect": { "path": "entities[id=1].ship", "value": "nano" } },
+    { "at": 470, "expect": { "event": "ship.boarded", "entity": 1, "count": 2 } }
+  ]
+}

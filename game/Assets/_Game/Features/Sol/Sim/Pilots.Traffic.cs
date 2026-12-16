@@ -8,8 +8,6 @@ namespace GD.Features.Sol.Sim
     /// Each place keeps its entity, so nothing made later is renumbered by a ship coming or going.</summary>
     public sealed partial class Pilots
     {
-        /// <summary>A ship has docked when it is this share of the station's width from its middle: it is over the station, so it vanishes into it.</summary>
-        const float DockShare = 0.12f;
         const int Traffic = 1;   // the list of a pilot's seed: 0 the station's rounds, 1 the traffic
 
         readonly Vec2 dock;
@@ -29,10 +27,10 @@ namespace GD.Features.Sol.Sim
             var h = Callsigns.Seed(system.Id, Traffic, slot, -1);
             var p = new Pilot { Class = cls, Slot = slot, Heading = North, PrevHeading = North };
             sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, Traffic, slot, 0));
-            if (Callsigns.Next(ref h) < 0.5f)
+            if (Callsigns.Next(ref h) < t.OnTheWay)
             {
                 var edge = Edge(slot, 0);
-                var at = edge + (dock - edge) * (0.15f + 0.75f * Callsigns.Next(ref h));
+                var at = edge + (dock - edge) * (t.ComeInFrom + t.ComeInSpan * Callsigns.Next(ref h));
                 p.Mode = Pilot.Arriving; p.Target = dock;
                 p.Heading = p.PrevHeading = Angle(dock - at);
                 sim.World.Bodies.Set(id, Body.At(at));
@@ -70,8 +68,8 @@ namespace GD.Features.Sol.Sim
             }
             if (!world.Bodies.Has(id)) return;
             ref var b = ref world.Bodies.Get(id);
-            var near = p.Mode == Pilot.Arriving ? dockRadius : arrive * 4f;
-            if ((p.Target - b.Pos).Length < near || ++p.Leg > legMax * 4)   // there (or never getting there): it docks, or it has left the system
+            var near = p.Mode == Pilot.Arriving ? dockRadius : arrive * t.LeaveReach;
+            if ((p.Target - b.Pos).Length < near || ++p.Leg > legMax * t.TripLegs)   // there (or never getting there): it docks, or it has left the system
             {
                 var h = Callsigns.Seed(system.Id, Traffic, p.Slot, p.Trip * 2 + (p.Mode == Pilot.Arriving ? 0 : 1)) + 7;
                 p.Wait = p.Mode == Pilot.Arriving ? Seconds(Callsigns.Next(ref h), t.DockMin, t.DockMax) : Seconds(Callsigns.Next(ref h), t.AwayMin, t.AwayMax);

@@ -239,7 +239,7 @@ namespace GD.Features.Combat.Sim
                 if (!f.Angry) f.Away = 0;
                 f.Angry = true; f.Target = shooter; f.Firing = true;
                 ref var n = ref world.Npcs.Get(target);
-                n.Follow = shooter; n.Keep = range * 0.6f;
+                n.Follow = shooter; n.Keep = range * t.KeepShare;
             }
             if (f.Hp <= 0) AddDead(target);
         }
@@ -261,8 +261,8 @@ namespace GD.Features.Combat.Sim
             var pos = world.Bodies.Get(id).Pos;
             var wreck = world.Create();
             world.Bodies.Set(wreck, Body.At(pos));
-            var size = 6f;
-            if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * 2f;
+            var size = t.WreckSize;
+            if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
             var pieces = 0;
             string loot = null;
             if (cls != null && foes.TryGetValue(cls, out var foe)) { loot = foe.Loot; pieces = foe.LootMin + sim.Rng.Next(foe.LootMax - foe.LootMin + 1); }

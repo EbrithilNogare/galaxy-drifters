@@ -544,6 +544,9 @@ window.GDD_DATA = {
    "hullRepair": 0.02,
    "beamOn": 1,
    "beamOff": 0.2,
+   "keepShare": 0.6,
+   "wreckPerCell": 2,
+   "wreckSize": 6,
    "shield": "shield",
    "lasers": [
     "laser"
@@ -1246,7 +1249,99 @@ window.GDD_DATA = {
     380
    ],
    "jumpNote": "Jump drive not fitted. Earth sends none yet.",
-   "unchartedNote": "No charts of this galaxy yet."
+   "unchartedNote": "No charts of this galaxy yet.",
+   "shake": 0.3,
+   "kindNames": [
+    {
+     "id": "hole",
+     "text": "Black hole"
+    },
+    {
+     "id": "core",
+     "text": "Core system"
+    },
+    {
+     "id": "border",
+     "text": "Border system"
+    },
+    {
+     "id": "wild",
+     "text": "Wild space"
+    },
+    {
+     "id": "domain",
+     "text": "Alien home"
+    },
+    {
+     "id": "shared",
+     "text": "Shared system"
+    },
+    {
+     "id": "battlefield",
+     "text": "Battlefield"
+    },
+    {
+     "id": "dark",
+     "text": "Dark system"
+    },
+    {
+     "id": "built",
+     "text": "Built system"
+    }
+   ],
+   "ownerNames": [
+    {
+     "id": "people",
+     "text": "Earth's people"
+    },
+    {
+     "id": "nobody",
+     "text": "Nobody"
+    }
+   ],
+   "ruleTexts": [
+    {
+     "id": "radiation",
+     "text": "Radiation eats your shield. Your HP is safe."
+    },
+    {
+     "id": "dark",
+     "text": "Dark: you see little, and so do they."
+    },
+    {
+     "id": "heat",
+     "text": "Heat: your engines run slower here."
+    }
+   ],
+   "shapeNames": [
+    {
+     "id": "spiral",
+     "text": "Spiral galaxy"
+    },
+    {
+     "id": "barred",
+     "text": "Barred galaxy"
+    },
+    {
+     "id": "irregular",
+     "text": "Irregular galaxy"
+    },
+    {
+     "id": "ring",
+     "text": "Ring galaxy"
+    }
+   ],
+   "dangerSteps": [
+    0.5,
+    1.5,
+    4
+   ],
+   "dangerNames": [
+    "Quiet",
+    "Rough",
+    "Deadly",
+    "Worse than deadly"
+   ]
   }
  ],
  "marks": [
@@ -1567,7 +1662,14 @@ window.GDD_DATA = {
    "dockMin": 10,
    "dockMax": 25,
    "awayMin": 5,
-   "awayMax": 25
+   "awayMax": 25,
+   "dockShare": 0.12,
+   "onTheWay": 0.5,
+   "comeInFrom": 0.15,
+   "comeInSpan": 0.75,
+   "leaveReach": 4,
+   "tripLegs": 4,
+   "backOff": 0.5
   }
  ],
  "ranks": [

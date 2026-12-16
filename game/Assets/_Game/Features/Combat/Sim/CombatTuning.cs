@@ -32,6 +32,11 @@ namespace GD.Features.Combat.Sim
         public float BeamOff { get; }
         /// <summary>An angry enemy that has had you beyond <see cref="EnemyForgets"/> this many seconds in a row calms down (it also calms when it dies or you do).</summary>
         public float ForgetSeconds { get; }
+        /// <summary>An enemy that is hit and turns on its shooter keeps this share of the laser reach (level 1) away from it.</summary>
+        public float KeepShare { get; }
+        /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>
+        public float WreckPerCell { get; }
+        public float WreckSize { get; }
         public string Shield { get; }
         public string[] Lasers { get; }
 
@@ -40,6 +45,7 @@ namespace GD.Features.Combat.Sim
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
             RangeAtFirst = scale[0]; RangeAtTop = scale[1];

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "treasury",
+  "note": "Core's Treasury: Antimatter, the premium currency, only exists once the Debug tool (debug.antimatter, point.x) grants some, and grants add up (7 and 3 are 10). Nothing spends it yet.",
+  "start": {
+    "seed": 1
+  },
+  "steps": [
+    { "at": 2, "command": { "type": "debug.antimatter", "entity": 1, "point": [7, 0] } },
+    { "at": 4, "expect": { "path": "entities[id=1].antimatter", "value": 7 } },
+    { "at": 5, "command": { "type": "debug.antimatter", "entity": 1, "point": [3, 0] } },
+    { "at": 8, "expect": { "path": "entities[id=1].antimatter", "value": 10 } }
+  ]
+}

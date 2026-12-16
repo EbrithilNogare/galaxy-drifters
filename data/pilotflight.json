@@ -1,4 +1,5 @@
 [
   { "id": "default", "pace": 0.6, "chase": 0.9, "gap": 0.5, "steer": 1.4, "approach": 0.5, "turn": 3, "turnFrom": 10, "arrive": 8, "waitMin": 2, "waitMax": 7, "legMax": 60,
-    "tripPace": 1.0, "dockMin": 10, "dockMax": 25, "awayMin": 5, "awayMax": 25 }
+    "tripPace": 1.0, "dockMin": 10, "dockMax": 25, "awayMin": 5, "awayMax": 25,
+    "dockShare": 0.12, "onTheWay": 0.5, "comeInFrom": 0.15, "comeInSpan": 0.75, "leaveReach": 4, "tripLegs": 4, "backOff": 0.5 }
 ]

@@ -88,12 +88,12 @@ namespace GD.Features.Map.View
             Say(t, node.Name.ToUpperInvariant(), x, y, Palette.Ink, ts * 1.5f);
             if (s == here) Tag(t, "You are here", w - 12, y, Palette.Holo);
             y += UiFont.Cap * ts * 1.5f + 8;
-            Say(t, MapText.Kind(node.Kind) + ", " + gal.Name, x, y, Palette.Label);
+            Say(t, tune.Kind(node.Kind) + ", " + gal.Name, x, y, Palette.Label);
             y += UiFont.Cap * ts + 8;
             if (view.Hud.TryZone(node.Zone, out var zone))
             {
                 Say(t, zone.Name, x, y, zone.Color);
-                Say(t, "held by " + MapText.Owner(node.Owner), w - 12, y, Palette.Dim, ts * .9f, 1f);
+                Say(t, "held by " + tune.Owner(node.Owner), w - 12, y, Palette.Dim, ts * .9f, 1f);
                 y += UiFont.Cap * ts + 6;
                 y = Paragraph(t, FirstSentence(zone.Rule), x, y, inner, Palette.Dim, ts * .9f) + 4;
             }
@@ -104,7 +104,7 @@ namespace GD.Features.Map.View
                 foreach (var o in node.Ores) ores += (ores.Length > 0 ? ", " : "") + OreName(o);
                 y = Paragraph(t, "Ore: " + ores + ". Rocks pay x" + node.Rich.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ".", x, y, inner, Palette.White, ts * .9f) + 2;
             }
-            if (node.Rule.Length > 0) y = Paragraph(t, MapText.Rule(node.Rule), x, y, inner, Palette.Bad, ts * .9f) + 2;
+            if (node.Rule.Length > 0) y = Paragraph(t, tune.Rule(node.Rule), x, y, inner, Palette.Bad, ts * .9f) + 2;
             var joins = "";
             foreach (var n in plan.Neighbours(s)) if (n >= 0) joins += (joins.Length > 0 ? ", " : "") + plan.Systems[n].Name;
             y = Paragraph(t, "Jump links: " + joins, x, y, inner, Palette.Dim, ts * .9f) + 8;
@@ -136,13 +136,13 @@ namespace GD.Features.Map.View
             Say(t, gal.Name.ToUpperInvariant(), x, y, Palette.Ink, ts * 1.5f);
             if (here >= 0 && g == plan.GalaxyIndex(plan.Systems[here].Galaxy)) Tag(t, "You are here", w - 12, y, Palette.Holo);
             y += UiFont.Cap * ts * 1.5f + 8;
-            Say(t, MapText.Shape(gal.Shape), x, y, Palette.Label);
+            Say(t, tune.Shape(gal.Shape), x, y, Palette.Label);
             y += UiFont.Cap * ts + 8;
             if (gal.Charted)
             {
                 Say(t, plan.SystemsOf(gal.Id).Length + " systems, charted", x, y, Palette.White);
                 y += UiFont.Cap * ts + 6;
-                Say(t, "Enemies: " + MapText.Danger(gal.Enemies), x, y, Palette.White);
+                Say(t, "Enemies: " + tune.Danger(gal.Enemies), x, y, Palette.White);
                 y += UiFont.Cap * ts + 10;
             }
             else y = Paragraph(t, tune.UnchartedNote, x, y, inner, Palette.Dim) + 8;

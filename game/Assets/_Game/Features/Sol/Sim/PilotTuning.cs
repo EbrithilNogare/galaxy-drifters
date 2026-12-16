@@ -37,6 +37,17 @@ namespace GD.Features.Sol.Sim
         public float DockMax { get; }
         public float AwayMin { get; }
         public float AwayMax { get; }
+        /// <summary>A traffic ship has docked when it is this share of the station's width from its middle (it is over the station, so it vanishes into it); a ship coming in or at the start is on its way with the chance <see cref="OnTheWay"/>
+        /// (else docked already), at a place between <see cref="ComeInFrom"/> and <see cref="ComeInFrom"/> + <see cref="ComeInSpan"/> of the way from the edge to the station. A ship that leaves is gone <see cref="LeaveReach"/> arrive distances from its point on the edge,
+        /// and one that never gets there gives up after <see cref="TripLegs"/> times <see cref="LegMax"/>.</summary>
+        public float DockShare { get; }
+        public float OnTheWay { get; }
+        public float ComeInFrom { get; }
+        public float ComeInSpan { get; }
+        public float LeaveReach { get; }
+        public float TripLegs { get; }
+        /// <summary>A pilot that follows someone and is nearer than it should keep backs off at this share of its top speed.</summary>
+        public float BackOff { get; }
 
         public PilotTuning(Fields f)
         {
@@ -44,6 +55,9 @@ namespace GD.Features.Sol.Sim
             Turn = Rate(f, "turn"); TurnFrom = Range(f, "turnFrom", 0f, 1000f); Arrive = Range(f, "arrive", 1f, 1000f);
             WaitMin = Range(f, "waitMin", 0f, 600f); WaitMax = Range(f, "waitMax", 0f, 600f); LegMax = Range(f, "legMax", 1f, 3600f);
             TripPace = Range(f, "tripPace", 0.05f, 1f); DockMin = Range(f, "dockMin", 0f, 3600f); DockMax = Range(f, "dockMax", 0f, 3600f); AwayMin = Range(f, "awayMin", 0f, 3600f); AwayMax = Range(f, "awayMax", 0f, 3600f);
+            DockShare = Range(f, "dockShare", 0.01f, 1f); OnTheWay = Range(f, "onTheWay", 0f, 1f); ComeInFrom = Range(f, "comeInFrom", 0f, 1f); ComeInSpan = Range(f, "comeInSpan", 0f, 1f);
+            LeaveReach = Range(f, "leaveReach", 1f, 100f); TripLegs = Range(f, "tripLegs", 1f, 100f); BackOff = Range(f, "backOff", 0f, 1f);
+            if (ComeInFrom + ComeInSpan > 1f) throw f.Bad("comeInSpan", $"is {ComeInSpan}: comeInFrom {ComeInFrom} + comeInSpan must stay within the way, 1");
             if (WaitMax < WaitMin) throw f.Bad("waitMax", $"is {WaitMax}, less than waitMin {WaitMin}");
             if (DockMax < DockMin) throw f.Bad("dockMax", $"is {DockMax}, less than dockMin {DockMin}");
             if (AwayMax < AwayMin) throw f.Bad("awayMax", $"is {AwayMax}, less than awayMin {AwayMin}");

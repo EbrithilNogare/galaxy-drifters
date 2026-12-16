@@ -33,6 +33,41 @@ namespace GD.Features.Map.Sim
         public float GalaxyH { get; }
         public string JumpNote { get; }
         public string UnchartedNote { get; }
+        /// <summary>How far the systems of an irregular galaxy are shaken off their hexagon grid (in hexagon units, at most).</summary>
+        public float Shake { get; }
+        /// <summary>The words of the map in the game's voice (docs/design/09-world.md → Voice): short, plain, never a spoiler. What the data calls a thing, said to the player: the kind of a system, who holds it, what its rule does to you, the shape of a galaxy.</summary>
+        public Word[] KindNames { get; }
+        public Word[] OwnerNames { get; }
+        public Word[] RuleTexts { get; }
+        public Word[] ShapeNames { get; }
+        /// <summary>How hard the enemies of a galaxy are (data/galaxies.json enemies, a multiplier of their health and damage): up to each of <see cref="DangerSteps"/> (inclusive) the word of the same place in <see cref="DangerNames"/>, past the last the extra last word.</summary>
+        public float[] DangerSteps { get; }
+        public string[] DangerNames { get; }
+
+        /// <summary>One word of a table: the data's id and what is said.</summary>
+        public sealed class Word
+        {
+            public string Id { get; }
+            public string Text { get; }
+            public Word(Fields f) { Id = f.String("id"); Text = f.String("text"); }
+        }
+
+        public string Kind(string id) => Say(KindNames, id, id);
+        public string Owner(string id) => Say(OwnerNames, id, id.Length == 0 ? id : char.ToUpperInvariant(id[0]) + id.Substring(1));
+        public string Rule(string id) => Say(RuleTexts, id, "");
+        public string Shape(string id) => Say(ShapeNames, id, id);
+
+        public string Danger(float enemies)
+        {
+            for (var i = 0; i < DangerSteps.Length; i++) if (enemies <= DangerSteps[i]) return DangerNames[i];
+            return DangerNames[DangerSteps.Length];
+        }
+
+        static string Say(Word[] words, string id, string otherwise)
+        {
+            foreach (var w in words) if (w.Id == id) return w.Text;
+            return otherwise;
+        }
 
         public MapTuning(Fields f)
         {
@@ -50,12 +85,26 @@ namespace GD.Features.Map.Sim
             if (g.Length != 2 || !(g[0] >= 100f && g[0] <= u[0] && g[1] >= 80f && g[1] <= u[1])) throw f.Bad("galaxyBox", $"must be [width, height], at least 100 by 80 units and inside the universe");
             UniverseW = u[0]; UniverseH = u[1]; GalaxyW = g[0]; GalaxyH = g[1];
             JumpNote = f.String("jumpNote"); UnchartedNote = f.String("unchartedNote");
+            Shake = f.Float("shake");
+            KindNames = Words(f, "kindNames"); OwnerNames = Words(f, "ownerNames"); RuleTexts = Words(f, "ruleTexts"); ShapeNames = Words(f, "shapeNames");
+            DangerSteps = f.Floats("dangerSteps"); DangerNames = f.Strings("dangerNames");
+            if (!(Shake >= 0f && Shake <= 0.5f)) throw f.Bad("shake", $"is {Shake}, must be 0 to 0.5");
+            if (DangerNames.Length != DangerSteps.Length + 1) throw f.Bad("dangerNames", $"has {DangerNames.Length} words, must be one more than dangerSteps ({DangerSteps.Length})");
+            for (var i = 1; i < DangerSteps.Length; i++) if (!(DangerSteps[i] > DangerSteps[i - 1])) throw f.Bad("dangerSteps", $"must rise");
             if (!(ZoomSeconds >= 0f && ZoomSeconds <= 3f)) throw f.Bad("zoomSeconds", $"is {ZoomSeconds}, must be 0 to 3");
             if (!(ArmStart >= 0.5f && ArmStart <= 3f)) throw f.Bad("armStart", $"is {ArmStart}, must be 0.5 to 3");
             if (!(ArmStep >= 0.5f && ArmStep <= 3f)) throw f.Bad("armStep", $"is {ArmStep}, must be 0.5 to 3");
             if (!(Twist >= 0f && Twist <= 1.6f)) throw f.Bad("twist", $"is {Twist}, must be 0 to 1.6 radians");
             if (BarDepth < 0 || BarDepth > 4) throw f.Bad("barDepth", $"is {BarDepth}, must be 0 to 4");
             if (Dust < 200 || Dust > 8000) throw f.Bad("dust", $"is {Dust}, must be 200 to 8000");
+        }
+
+        static Word[] Words(Fields f, string name)
+        {
+            var words = f.Records(name, p => new Word(p));
+            for (var i = 0; i < words.Length; i++)
+                for (var j = 0; j < i; j++) if (words[i].Id == words[j].Id) throw f.Bad(name, $"has \"{words[i].Id}\" twice");
+            return words;
         }
 
         public static Topic<MapTuning> Topic() => new Topic<MapTuning>("maptuning", f => new MapTuning(f));

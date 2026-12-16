@@ -55,6 +55,7 @@ namespace GD.Features.Garage.Sim
             var lost = Json.Arr();
             if (g.Lost != null) foreach (var s in g.Lost) lost.Add(Json.Of(s));
             e.Add("ships", owned).Add("shipsLost", lost);
+            if (g.Message != null) e.Add("garageRefused", Json.Of(g.Message));
         }
     }
 
