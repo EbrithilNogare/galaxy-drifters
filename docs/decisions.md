@@ -170,3 +170,4 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-15 — The orchestrator stages only the task's files (never `git add -A`) and leaves changes it did not make alone; it reruns `tools/check.js` before a commit when anything changed after the gate (2026-12-15). Each agent has a memory (`.claude/agent-memory/<agent>/MEMORY.md`, under 60 lines, lessons about working, never project facts). — AI
 - 2026-12-07 — The board has task kinds, priority 1–3, size and blockedBy; open design questions live in `gdd-data.js` → `openQuestions` and are answered on the Questions page; answers to the user are ⚒️ done, 👀 to do, ❔ question. — User; AI
 - 2026-12-04 — Keep the project minimal: delete what is out of date. The user reads visuals, the AI reads text. — User
+- 2026-12-16 — Process: an agent that meets a blocked command stops that check and reports what it needed; it never rephrases a command past the guard (a reviewer tried once). — AI

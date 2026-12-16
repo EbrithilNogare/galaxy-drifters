@@ -34,6 +34,9 @@ The brief, `git diff`, the files it touches and what calls them, `docs/quality.m
 8. **Safe?** Secrets, player data, input from outside, guardrails loosened?
 9. **Looks right?** (anything visible) Design system and art style, readable on a phone, does not look made by AI.
 
+## When a check is blocked
+If the guard hook or a permission check refuses a command, stop that check: never rephrase, split or wrap the command to get past it. Write in the report what you needed (the command and why) so the orchestrator can run it.
+
 ## Report (at most 30 lines)
 `Verdict: PASS | FIX | BLOCK` · `Must fix:` (each with file:line and why) · `Better variants:` (each with cost and your pick) · `Ideas:` (board cards, not this task) · `Questions for the user:` (only taste, scope or money choices, each with a recommended option). Be sharp: a short PASS is fine when the change is good.
 
