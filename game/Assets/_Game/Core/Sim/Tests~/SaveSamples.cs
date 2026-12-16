@@ -28,17 +28,21 @@ namespace GD.Core.Sim.Tests
             return ships;
         }
 
-        static IReadOnlyList<T> Topic<T>(Topic<T> topic) where T : IEntry
+        /// <summary>The entries of a topic, read with the topics it points to (a module's costs are resources).</summary>
+        static IReadOnlyList<T> Topic<T>(Topic<T> topic, params Topic[] linked) where T : IEntry
         {
-            var files = new Dictionary<string, string> { [topic.Name] = File.ReadAllText(Path.Combine(Root(), "data", topic.Name + ".json")) };
-            return DataSet.Load(files, new Topic[] { topic }).Get(topic);
+            var all = new List<Topic> { topic };
+            all.AddRange(linked);
+            var files = new Dictionary<string, string>();
+            foreach (var t in all) files[t.Name] = File.ReadAllText(Path.Combine(Root(), "data", t.Name + ".json"));
+            return DataSet.Load(files, all.ToArray()).Get(topic);
         }
 
         /// <summary>The module ids with their slot, in the order of data/modules.json.</summary>
         public static List<(string Id, string Slot)> Modules()
         {
             var modules = new List<(string, string)>();
-            foreach (var m in Topic(ModuleKind.Topic())) modules.Add((m.Id, m.Slot));
+            foreach (var m in Topic(ModuleKind.Topic(), Resource.Topic())) modules.Add((m.Id, m.Slot));
             return modules;
         }
 
@@ -46,7 +50,7 @@ namespace GD.Core.Sim.Tests
         public static List<string> Growing()
         {
             var growing = new List<string>();
-            foreach (var m in Topic(ModuleKind.Topic())) if (m.Grows) growing.Add(m.Id);
+            foreach (var m in Topic(ModuleKind.Topic(), Resource.Topic())) if (m.Grows) growing.Add(m.Id);
             return growing;
         }
 

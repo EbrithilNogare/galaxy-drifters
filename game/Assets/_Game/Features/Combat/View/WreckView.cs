@@ -11,9 +11,9 @@ namespace GD.Features.Combat.View
         const float PieceStart = 0.02f, PieceEvery = 0.07f, PieceFlight = 0.4f, Split = 0.3f;
 
         readonly Transform root, hull;
-        readonly Color band;
+        readonly List<Color> bands;
         readonly GameObject pieceModel;
-        readonly int id, count;
+        readonly int id;
         readonly List<Transform> chunks = new List<Transform>(), pieces = new List<Transform>();
         readonly List<Vector3> chunkAt = new List<Vector3>(), chunkWay = new List<Vector3>(), from = new List<Vector3>();
         readonly float size;
@@ -22,20 +22,21 @@ namespace GD.Features.Combat.View
         public Transform Root => root;
         public bool Alive => root;
 
-        WreckView(int id, Transform root, Transform hull, float size, Color band, GameObject piece, int count)
+        WreckView(int id, Transform root, Transform hull, float size, List<Color> bands, GameObject piece)
         {
-            this.id = id; this.root = root; this.hull = hull; this.size = size; this.band = band; pieceModel = piece; this.count = count;
+            this.id = id; this.root = root; this.hull = hull; this.size = size; this.bands = bands; pieceModel = piece;
         }
 
         /// <param name="cells">How many cells across the ship was: the model is scaled to it.</param>
-        public static WreckView Create(int id, GameObject model, float cells, Color band, GameObject piece, int pieces)
+        /// <param name="bands">The colour of each piece of loot (at most 12 fly to the ship, spread over the kinds when there are more).</param>
+        public static WreckView Create(int id, GameObject model, float cells, List<Color> bands, GameObject piece)
         {
             var root = new GameObject("Wreck " + id).transform;
             var hull = Object.Instantiate(model, root, false).transform;
             hull.name = model.name;
             var extent = ModelParts.BoundsOf(hull.gameObject);
             hull.localScale = Vector3.one * (cells / Mathf.Max(0.01f, Mathf.Max(extent.size.x, extent.size.z)));
-            var made = new WreckView(id, root, hull, cells, band, piece, pieces);
+            var made = new WreckView(id, root, hull, cells, bands, piece);
             foreach (var r in hull.GetComponentsInChildren<Renderer>())
             {
                 made.chunks.Add(r.transform);
@@ -78,11 +79,12 @@ namespace GD.Features.Combat.View
         {
             built = true;
             var rng = new System.Random(id * 104729);
-            for (int i = 0; pieceModel && i < Mathf.Min(count, 12); i++)
+            var shown = Mathf.Min(bands.Count, 12);
+            for (int i = 0; pieceModel && i < shown; i++)
             {
                 var piece = Object.Instantiate(pieceModel, root, false).transform;
                 var own = ModelTint.Own(piece.gameObject, "vein");
-                if (own.TryGetValue("vein", out var m)) { ModelTint.Glow(m, band); ModelTint.Surface(m, band * 0.1f); }
+                if (own.TryGetValue("vein", out var m)) { var band = bands[i * bands.Count / shown]; ModelTint.Glow(m, band); ModelTint.Surface(m, band * 0.1f); }
                 piece.gameObject.SetActive(false);
                 pieces.Add(piece);
                 var a = (float)rng.NextDouble() * Mathf.PI * 2f;

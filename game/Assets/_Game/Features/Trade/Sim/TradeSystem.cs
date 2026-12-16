@@ -21,6 +21,10 @@ namespace GD.Features.Trade.Sim
             this.data = data;
             tuning = TradeTuning.Of(data);
             startLode = StartKit.Of(data).Lode;
+            foreach (var m in data.Get(ModuleKind.Topic()))
+                for (var mark = 1; mark <= 9; mark++)
+                    foreach (var (resource, _) in m.Needs(mark))
+                        if (Resource.Find(data, resource).Src == Resource.Drop) throw new DataException(new[] { $"modules.json: {m.Id} M{mark} needs \"{resource}\", an alien drop: no store holds it, so it could never be bought (ore or salvage only)" });
         }
 
         public void AddStores(World world)
@@ -156,7 +160,10 @@ namespace GD.Features.Trade.Sim
             if (level < mark.Level) return "Needs level " + mark.Level + ".";
             var owned = sim.World.Find<ModuleParts>();
             if (mark.Parts > 0 && (owned == null || !owned.Has(c.Entity) || owned.Get(c.Entity).Count < mark.Parts)) return "Not enough module parts.";
+            var words = ModuleCosts.Words(ModuleCosts.Missing(data, sim.World, c.Entity, module, number));
+            if (words != null) return words + ".";
             if (purse.Lode < price) return "Not enough lode.";
+            ModuleCosts.Pay(data, sim.World, c.Entity, module, number);
             if (mark.Parts > 0) owned.Get(c.Entity).Count -= mark.Parts;
             purse.Lode -= price;
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, 1);

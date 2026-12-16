@@ -41,8 +41,8 @@ namespace GD.Core.Sim
     }
 
     /// <summary>A module kind, one entry of data/modules.json (docs/design/01-ship.md): what it does is in <see cref="Out"/> (<c>dps</c>, <c>shield</c>,
-    /// <c>regen</c>, <c>cargo</c>...). What it costs in resources (<c>needs</c>) is read by the design pages only, until the lab reads it.</summary>
-    public sealed class ModuleKind : IEntry
+    /// <c>regen</c>, <c>cargo</c>...). What it costs in resources on top of lode, level and parts (<c>needs</c>, by mark) is <see cref="Needs"/>.</summary>
+    public sealed class ModuleKind : IEntry, ILinks
     {
         public string Id { get; }
         public string Name { get; }
@@ -59,6 +59,7 @@ namespace GD.Core.Sim
         /// <summary>Where it can be fitted.</summary>
         public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
         public IReadOnlyDictionary<string, float> Out { get; }
+        readonly Dictionary<string, Dictionary<string, float>> needs;
 
         public ModuleKind(Fields f)
         {
@@ -66,13 +67,35 @@ namespace GD.Core.Sim
             Out = f.Numbers("out");
             Grows = f.Has("grows") && f.Bool("grows");
             Model = f.String("model");
-            f.Skip("needs");
+            needs = f.NumberMaps("needs");
             Note = f.String("note");
             if (Slot != "inner" && Slot != "outer" && Slot != "engine") throw f.Bad("slot", $"is \"{Slot}\", must be inner, outer or engine");
+            foreach (var mark in needs)
+            {
+                if (!int.TryParse(mark.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) || number < 1 || number > 9) throw f.Bad("needs", $"\"{mark.Key}\" must be a mark number from 1 to 9");
+                foreach (var pair in mark.Value)
+                    if (!(pair.Value >= 1 && pair.Value <= 1000000) || pair.Value != System.Math.Floor(pair.Value)) throw f.Bad("needs", $"M{number} {pair.Key}: {pair.Value} must be a whole number from 1 to 1000000");
+            }
         }
 
-        /// <summary>The model of this module at a size (w × h cells).</summary>
-        public string ModelOf(int w, int h) => Grows ? Model + "_" + w + "x" + h : Model;
+        /// <summary>The model of this module at a size (w × h cells) and mark: one that grows has its own for the size ("_1x2"), and the top mark has one of its own above that ("_2x2_m4", decisions 2026-12-16).</summary>
+        public string ModelOf(int w, int h, int mark = 0) => Grows ? Model + "_" + w + "x" + h + (mark >= TopModelMark ? "_m" + mark : "") : Model;
+
+        /// <summary>The mark that has a model of its own for a module that grows (M4).</summary>
+        public const int TopModelMark = 4;
+
+        /// <summary>The ore and salvage a module of this mark costs besides lode, level and parts: resource id and pieces (none for M1 and M2).</summary>
+        public IEnumerable<(string resource, int amount)> Needs(int mark)
+        {
+            if (needs.TryGetValue(mark.ToString(System.Globalization.CultureInfo.InvariantCulture), out var list))
+                foreach (var pair in list) yield return (pair.Key, (int)pair.Value);
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links()
+        {
+            foreach (var mark in needs)
+                foreach (var resource in mark.Value.Keys) yield return ("resources", resource);
+        }
 
         /// <summary>A number of its output, or 0.</summary>
         public float Of(string key) => Out.TryGetValue(key, out var v) ? v : 0f;

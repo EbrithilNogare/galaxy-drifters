@@ -624,9 +624,6 @@ window.GDD_DATA = {
    "color": "#e9a23b",
    "shield": 30,
    "dps": 8,
-   "loot": "scrap",
-   "lootMin": 1,
-   "lootMax": 3,
    "guns": [
     "laser",
     "laser"
@@ -1223,6 +1220,83 @@ window.GDD_DATA = {
    "maxFactor": 128,
    "startStep": 2,
    "minStep": 1.15
+  }
+ ],
+ "loot": [
+  {
+   "id": "midt",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "mili",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "bigs",
+   "drops": [
+    {
+     "resource": "boards",
+     "min": 6,
+     "max": 9
+    },
+    {
+     "resource": "lens",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "maxf",
+   "drops": [
+    {
+     "resource": "core",
+     "min": 6,
+     "max": 9
+    },
+    {
+     "resource": "relic",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "drone",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "hive",
+   "drops": [
+    {
+     "resource": "core",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "relic",
+     "min": 6,
+     "max": 9
+    }
+   ]
   }
  ],
  "maptuning": [

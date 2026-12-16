@@ -32,11 +32,11 @@ namespace GD.Features.Fit.Sim
     }
 
     /// <summary>What a ship with a fitting makes of it (tools/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
-    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken.</summary>
+    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken. <see cref="ThrustSpeed"/> is the part of <see cref="ShipStats.Speed"/> the thrusters add (the one thing of the speed a lack of power slows).</summary>
     public struct FitReport
     {
         public ShipStats Stats;
-        public float Supply, Use, Energy, Low;
+        public float Supply, Use, Energy, Low, ThrustSpeed;
         public int Cells, Used;
     }
 
@@ -261,7 +261,7 @@ namespace GD.Features.Fit.Sim
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];
-            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0;
+            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0;
             int used = 0;
             foreach (var p in fitting)
             {
@@ -272,13 +272,13 @@ namespace GD.Features.Fit.Sim
                 if (kind.Kind == SlotKind.Inner) used += w * h;
                 shield += kind.Of("shield") * factor; regen += kind.Of("regen") * factor; dps += kind.Of("dps") * factor; thrust += kind.Of("thrust") * factor;
                 gunLevels += kind.Of("dps") * factor * p.Mark;
-                cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor;
+                cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor; pickup += kind.Of("pickup") * factor;
             }
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Speed = s.Speed + thrust / s.Mass, Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f },
-                Supply = supply, Use = use, Energy = tuning.Energy + energy,
+                Stats = new ShipStats { Speed = s.Speed + thrust / s.Mass, Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Supply = supply, Use = use, Energy = tuning.Energy + energy, ThrustSpeed = thrust / s.Mass,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,
             };

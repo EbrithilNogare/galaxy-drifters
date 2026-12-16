@@ -114,7 +114,7 @@ namespace GD.EditorTools
                 foreach (var mark in data.Get(Mark.Topic()))
                 {
                     var (w, h) = mark.SizeFor(kind);
-                    ids.Add(kind.ModelOf(w, h));
+                    ids.Add(kind.ModelOf(w, h, mark.Number));
                 }
             return ids.Distinct().ToList();
         }

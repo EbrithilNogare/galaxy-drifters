@@ -355,6 +355,10 @@ MonoBehaviour:
     path: Gear/module_cargo_2x2.glb
     model: {fileID: -7904419990374798297, guid: 26d4cebe9aab274429a5338dcbbf9abc, type: 3}
   - group: Gear
+    name: Module Cargo 2x2 M4
+    path: Gear/module_cargo_2x2_m4.glb
+    model: {fileID: 4604619417743038987, guid: 5e59ecbbfdddb48729a354088cf428bc, type: 3}
+  - group: Gear
     name: Module Generator 1x1
     path: Gear/module_generator_1x1.glb
     model: {fileID: 1438136119442948360, guid: ca68ee8147e4e77468f52cd9a66349ce, type: 3}
@@ -366,6 +370,10 @@ MonoBehaviour:
     name: Module Generator 2x2
     path: Gear/module_generator_2x2.glb
     model: {fileID: 94680582587806498, guid: 60b2ea1ed519c44438952531ded83eb3, type: 3}
+  - group: Gear
+    name: Module Generator 2x2 M4
+    path: Gear/module_generator_2x2_m4.glb
+    model: {fileID: -8472023230150245585, guid: 678e1bdb29051469eb1535b8fb96a40c, type: 3}
   - group: Gear
     name: Module Pickup 1x1
     path: Gear/module_pickup_1x1.glb
@@ -386,6 +394,10 @@ MonoBehaviour:
     name: Module Shield 2x2
     path: Gear/module_shield_2x2.glb
     model: {fileID: -4630786683513882635, guid: b8a43238e9f8d964183ef0db2e6e7891, type: 3}
+  - group: Gear
+    name: Module Shield 2x2 M4
+    path: Gear/module_shield_2x2_m4.glb
+    model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
   - group: Gear
     name: Thruster
     path: Gear/thruster.glb

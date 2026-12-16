@@ -30,14 +30,14 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - 8 kinds (`data/modules.json`): Shield, Generator, Cargo, Repair Bot, Pickup Booster (inner); Pulse Laser, Heavy Laser (outer); Thruster (engine).
 - Marks M1–M4 (`data/marks.json`): each needs a player level. Shield, Generator and Cargo grow with the mark: 1×1, 1×2, 2×2, 2×2 (the 1-wide Nano takes them only up to M2). The rest stay 1×1.
 - Every mark gives more per cell. Models: `11-models.md` → Gear.
-- Effects that work today: Shield (points, recharge), Cargo (hold), Repair Bot (hull repair faster), lasers (damage, reach grows with mark), Thruster (speed = class speed + thrust ÷ mass).
-- **Not wired yet:** the Pickup Booster has no effect. The Generator only adds to the numbers Fit shows.
-- **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. Selling back pays half the price, only for copies not fitted.
+- Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (speed = class speed + thrust ÷ mass).
+- **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. M3 and M4 also cost the ore from the cargo and the salvage listed in `modules[].needs` (`data/modules.json`): the Buy list dims an offer that lacks any and says what is missing ("Missing 50 Titanium, 6 Scrap"), a press is refused until it is there, buying takes it. Selling back pays half the price, only for copies not fitted.
+- **Models:** an M4 Shield, Generator and Cargo show their own `module_<kind>_2x2_m4` model on Fit and in the module list (`ModuleKind.ModelOf`).
 - Earth Station sells what `data/shops.json` lists (M1 and M3 sets today).
 
 ### Power
 - Fit shows power made vs needed and the ship's battery. Built-in power = 2 + 1 per engine and laser slot, plus a built-in battery; a Generator adds more (`data/fit.json`).
-- Only shown: modules do not slow down yet, and the HUD energy row reads full.
+- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage, thrust and shield recharge slow, nothing else (never shield points, HP, cargo or the class's own speed). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
 
 ### New game
 `data/start.json`: the Nano with Shield, Generator and Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 Lode.
@@ -50,9 +50,6 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - Nothing is mandatory: an empty ship flies. No bridge, no walking inside.
 
 ## Planned
-- **Power rules:** modules draw power only in combat; the battery covers what generators cannot and refills outside combat. With an empty battery modules run at power made ÷ needed, never below 25% (`fit.json` `minPower`), slowing laser damage, thrust and shield recharge. Never lowers shield points, HP, cargo or base speed.
-- **Costs of M3 and M4 in full:** ore from the cargo on board and/or salvage (`modules[].needs` in `data/modules.json`), on top of Lode, level and parts. Salvage is kept but nothing spends it yet.
-- **Pickup Booster** speeds up picking up rocks and wrecks.
 - **Paints** (`looks` in `design/gdd-data.js`): some bought at stations, two won in side threads (`09-world.md`); each works on every ship and recolours only the outside paint channels.
 - **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
 - **Skill modules:** Mining robot, Cloak (`08-progress.md` → Skills).

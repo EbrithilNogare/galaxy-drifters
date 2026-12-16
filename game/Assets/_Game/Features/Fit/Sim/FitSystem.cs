@@ -14,6 +14,7 @@ namespace GD.Features.Fit.Sim
         readonly StartKit start;
         Store<Fitted> fitted;
         Store<Hold> holds;
+        Store<Battery> batteries;
 
         public FitSystem(DataSet data)
         {
@@ -34,6 +35,7 @@ namespace GD.Features.Fit.Sim
         {
             if (fitted != null) throw new InvalidOperationException("this FitSystem already belongs to a Simulation: make one per Simulation (FitFeature.Systems)");
             fitted = world.AddStore<Fitted>(Fitted.Hash, Fitted.State);
+            batteries = world.AddStore<Battery>(Battery.Hash, Battery.State);
         }
 
         public void Tick(Simulation sim)
@@ -49,9 +51,29 @@ namespace GD.Features.Fit.Sim
                 if (!fitted.Has(id) || !world.Ships.Has(id)) continue;
                 var cls = world.Ships.Get(id).Class;
                 var fitting = Setup(ref fitted.Get(id), cls).Fitting;
-                world.Stats.Set(id, rules.Report(cls, fitting).Stats);
+                var report = rules.Report(cls, fitting);
+                world.Stats.Set(id, Power(sim, id, report));
                 Spares(world, id, cls, fitting);
             }
+        }
+
+        /// <summary>Power (docs/design/01-ship.md → Power): modules draw power only in a fight (a hit in the last combatSeconds, or the guns firing: Core's <see cref="Ship.CombatUntil"/>); the battery makes up what the generators
+        /// cannot (supply − use per second) and charges with what they make outside a fight. While it is empty in a fight the modules run at power made ÷ needed (<see cref="FitReport.Low"/>, never under minPower), which
+        /// slows the lasers' damage, the thrust and the shield's recharge, and nothing else (not the shield's points, HP, cargo or the class's own speed). Returns the ship's stats with that applied.</summary>
+        ShipStats Power(Simulation sim, int id, in FitReport report)
+        {
+            if (!batteries.Has(id)) batteries.Set(id, new Battery { Charge = report.Energy, Max = report.Energy, Power = 1f });
+            ref var b = ref batteries.Get(id);
+            b.Max = report.Energy;
+            var fight = sim.Tick < sim.World.Ships.Get(id).CombatUntil;
+            var draw = fight ? report.Use : 0f;
+            b.Charge = Math.Max(0f, Math.Min(b.Max, b.Charge + (report.Supply - draw) * Simulation.Dt));
+            b.Power = fight && b.Charge <= 0f && draw > report.Supply ? report.Low : 1f;
+            var s = report.Stats;
+            if (b.Power >= 1f) return s;
+            s.Dps *= b.Power; s.Regen *= b.Power;
+            s.Speed -= report.ThrustSpeed * (1f - b.Power);
+            return s;
         }
 
         /// <summary>Writes Core's <see cref="Spare"/> (what Trade may sell and list) when the modules owned or the fitting changed.</summary>

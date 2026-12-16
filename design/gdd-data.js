@@ -95,27 +95,27 @@ window.GDD = {
   // The zones (haven, frontier, badlands, void): data/zones.json (GDD.zones).
 
   // like = fights like this ship class (for ships the player cannot buy).
-  // loot = what a destroyed ship always gives, [from, to] pieces of salvage: 1–3 from small and mid ships, 10–15 from big ones and bosses. Tier 5 only from bosses.
+  // loot (data/loot.json, put back into each ship below as GDD.factions[].ships[].loot = { resource: [from, to] }) = what a destroyed ship always gives: 1–3 pieces from small and mid ships, 10–15 from big ones and bosses. Tier 5 only from bosses.
   factions: [
     { id: "pilots",  name: "Earth pilots",      stance: "pilot",     zone: "frontier",
-      pal: { hull: "#5a5650", stripe: "#b8782e" }, note: "Miners and haulers from Earth. They never start a fight; shoot one and only that ship fights back, and its wreck gives Scrap (data/foes.json).",
+      pal: { hull: "#5a5650", stripe: "#b8782e" }, note: "Miners and haulers from Earth. They never start a fight; shoot one and only that ship fights back, and its wreck gives Scrap (data/loot.json).",
       ships: [
-        { id: "micro", loot: {} },
-        { id: "midt", loot: {} },
-        { id: "maxt", loot: {} },
+        { id: "micro" },
+        { id: "midt" },
+        { id: "maxt" },
       ] },
     { id: "raiders", name: "The Wakeful",       stance: "hostile",   zone: "badlands",
       pal: { hull: "#3e2c28", stripe: "#a83a2c" }, note: "Miners who left the companies and took the ships. They never dock again.",
       ships: [
-        { id: "mili", loot: { scrap: [1, 3] } },
-        { id: "bigs", loot: { boards: [6, 9], lens: [4, 6] } },
-        { id: "maxf", boss: true, loot: { core: [6, 9], relic: [4, 6] } },
+        { id: "mili" },
+        { id: "bigs" },
+        { id: "maxf", boss: true },
       ] },
     { id: "hush",    name: "The Hush",          stance: "hostile",   zone: "void",
       pal: { hull: "#33283f", stripe: "#e04fc0" }, note: "Life in dark matter. It comes out around burned-out stars.",
       ships: [
-        { id: "drone", like: "nano", loot: { scrap: [1, 3] } },
-        { id: "hive", like: "max", boss: true, loot: { core: [4, 6], relic: [6, 9] } },
+        { id: "drone", like: "nano" },
+        { id: "hive", like: "max", boss: true },
       ] },
   ],
 
@@ -334,6 +334,11 @@ if (!window.GDD_DATA) throw new Error('design/data.gen.js is not loaded: add <sc
 for (const [topic, list] of Object.entries(window.GDD_DATA)) {
   if (topic in window.GDD) throw new Error(`gdd-data.js: ${topic} is in data/${topic}.json too: a topic lives in one place`);
   window.GDD[topic] = list;
+}
+// GDD.factions[].ships[].loot as the tools read it ({ resource: [from, to] }), from data/loot.json (the game's only copy: a loot table for each ship class).
+for (const f of window.GDD.factions) for (const ship of f.ships) {
+  const table = (window.GDD.loot || []).find(l => l.id === ship.id);
+  ship.loot = Object.fromEntries((table ? table.drops : []).map(d => [d.resource, [d.min, d.max]]));
 }
 // GDD.universe as the pages and tools read it: the galaxies and the star systems come from data/ (galaxies.json, starmap.json), the rules stay here.
 window.GDD.universe.galaxies = window.GDD.galaxies;

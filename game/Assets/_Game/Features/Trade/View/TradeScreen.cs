@@ -61,10 +61,12 @@ namespace GD.Features.Trade.View
         {
             var cells = sim.World.Find<Cells>();
             var parts = sim.World.Find<ModuleParts>();
+            var salvage = sim.World.Find<Salvage>();
             long k = 0;
             if (cells != null && cells.Has(view.Player)) { var c = cells.Get(view.Player); k = c.Count * 31L + c.Max * 7L + c.Queued; }
             if (parts != null && parts.Has(view.Player)) k = k * 131 + parts.Get(view.Player).Count;
-            return (k * 1009 + Level(sim)) << 20;
+            var spent = salvage != null && salvage.Has(view.Player) ? (long)Salvage.Hash(3, salvage.Get(view.Player)) : 0;   // spending salvage on a module changes the rows too
+            return ((k * 1009 + Level(sim)) << 20) ^ spent;
         }
 
         /// <summary>The player's level (Levels writes Core's Rank); 1 when nothing does.</summary>
@@ -222,11 +224,13 @@ namespace GD.Features.Trade.View
                     var price = module.Price * mark.Price;
                     var enough = mark.Parts == 0 || have >= mark.Parts;
                     var reached = level >= mark.Level;
-                    var can = purse.Lode >= price && enough && reached;
+                    var missing = ModuleCosts.Missing(view.Data, sim.World, view.Player, module, markNumber);
+                    var can = purse.Lode >= price && enough && reached && missing.Count == 0;
                     var card = Row(scroll.Content, y, w, module.Name + (markNumber > 1 ? " M" + markNumber : ""), can ? Palette.White : Palette.Normal);
                     Key(card, w, "Buy", TradeCommands.BuyOf(id, markNumber), can);
                     var left = Right(card, w - bw - 12 * zf, Spaced(price) + " LD", purse.Lode >= price ? Palette.LodeText : Palette.Bad);
                     if (mark.Parts > 0) left = Right(card, left, "Parts " + mark.Parts, enough ? Palette.Dim : Palette.Bad);
+                    if (missing.Count > 0) left = Right(card, left, ModuleCosts.Words(missing), Palette.Bad);   // the ore and salvage it still needs, with how many
                     Right(card, left, reached ? "Own " + locker.Count(id, markNumber) : "Level " + mark.Level, reached ? Palette.Dim : Palette.Bad);
                     y += row; listed++;
                 }

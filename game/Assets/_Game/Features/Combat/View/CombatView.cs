@@ -252,16 +252,20 @@ namespace GD.Features.Combat.View
             {
                 var model = set.Find("wreck_fresh");
                 if (!model) { Debug.LogError($"Combat: no model wreck_fresh in {Models}"); return; }
-                var resource = data.Loot == null ? null : Resource.Find(view.Data, data.Loot);
-                var band = Color.white;
-                if (resource != null) ColorUtility.TryParseHtmlString(resource.Color, out band);
-                wreck = WreckView.Create(id, model, data.Size, band, set.Find("salvage_crate"), data.Pieces);
+                var bands = new List<Color>();   // one canister for each piece, in the colour of its resource
+                for (int i = 0; data.Loot != null && i < data.Loot.Length; i++)
+                {
+                    var band = Color.white;
+                    if (Resource.Find(view.Data, data.Loot[i]) is { } resource) ColorUtility.TryParseHtmlString(resource.Color, out band);
+                    for (int n = 0; n < data.Pieces[i]; n++) bands.Add(band);
+                }
+                wreck = WreckView.Create(id, model, data.Size, bands, set.Find("salvage_crate"));
                 wrecks[id] = wreck;
                 view.Bodies.Add(id, wreck.Root.gameObject, HeightTuning.Of(view.Data).Wreck);
             }
             var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
             var ship = view.Bodies.Of(view.Player);
-            wreck.Update(now, taken == 0 ? -1f : (now - taken) / pickup.BreakTicks, ship ? ship.position : wreck.Root.position);
+            wreck.Update(now, taken == 0 ? -1f : (now - taken) / sim.World.Pickups.Get(id).Ticks(pickup), ship ? ship.position : wreck.Root.position);
         }
     }
 }

@@ -27,7 +27,8 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 
 ### Salvage
 - A destroyed ship leaves a wreck; click it to loot. Today only the Mining crew's wrecks exist, and they give Scrap.
-- Salvage is kept apart from the cargo: takes no space, never lost with the ship, never sold. Nothing spends it yet.
+- **Tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). Every enemy ship has its own loot table in `data/loot.json` (an entry per ship class, `drops`: resource, least, most); a wreck always pays everything on it. Small and mid ships 1–3 pieces, big ones and bosses 10–15, tier 5 only from bosses. Tables exist for the Wakeful and the Hush too; only ships of `data/foes.json` can be fought so far.
+- Salvage is kept apart from the cargo: takes no space, never lost with the ship, never sold. M3 and M4 modules spend it (and cargo ore) on top of Lode, level and parts (`modules[].needs`; `01-ship.md` → Buying).
 
 ### Selling and money
 - Stations buy minerals for **Lode** by tier (`data/trade.json` `resourceValue`). Selling pays XP (`data/xp.json`).
@@ -43,10 +44,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
   - A black-hole system holds the galaxy's best two ores but few rocks.
 - **Rock looks for the other nine ores:** one look per tier: tier 1 Cubic, 2 Crack nodes, 3 Crackle crust, 4 Basalt columns, 5 Glowing cracks (`art/ore_options.py`, picture `design/renders/variants/ore-best-colors.webp`). The glow colour tells which mineral it is, so no two colours may look alike. Every ore is also rendered in the other four looks so the user can swap any. Open: rock size by galaxy and tier.
 - **Plain rocks** (the `rock_*` and `stone_*` models, 1–6 cells, no ore): fill the field round ore rocks and the Belt.
-- **Salvage tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5), from Wakeful and Hush ships; tier 5 only from bosses. Every enemy ship has its own loot table; it always pays everything on it (small and mid 1–3 pieces, big ships and bosses 10–15).
 - **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They pay for alien modules.
-- **Salvage and ore as module cost:** M3 and M4 also cost ore from the cargo and a few salvage pieces (`needs` in `data/modules.json`).
 - **Ambient wrecks:** 1 per 100 living ships, plus the ones you make.
 - Higher tiers lie nearer each galaxy's black hole and in later galaxies.
 - The mining robot keystone picks up nearby rocks by itself (`08-progress.md` → Skills): the one exception to "nothing is picked up automatically".
-- Pickup Booster makes picking up faster (`01-ship.md`).

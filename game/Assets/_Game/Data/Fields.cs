@@ -75,6 +75,23 @@ namespace GD.Data
             return result;
         }
 
+        /// <summary>An object of objects whose members are all numbers (a module's costs by mark: <c>{"3": {"titanium": 200}}</c>), by the outer name and then the inner one.</summary>
+        public Dictionary<string, Dictionary<string, float>> NumberMaps(string name)
+        {
+            var obj = Take(name);
+            obj.Expect(JsonKind.Object);
+            var result = new Dictionary<string, Dictionary<string, float>>();
+            foreach (var key in obj.Keys)
+            {
+                var inner = obj[key];
+                inner.Expect(JsonKind.Object);
+                var map = new Dictionary<string, float>();
+                foreach (var k in inner.Keys) map[k] = inner[k].AsFloat();
+                result[key] = map;
+            }
+            return result;
+        }
+
         /// <summary>Marks a field as read without reading it: for a field only other tools use (the design pages and their checks); it must exist.</summary>
         public void Skip(string name) => Take(name);
 

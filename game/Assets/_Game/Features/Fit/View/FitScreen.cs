@@ -56,7 +56,7 @@ namespace GD.Features.Fit.View
                 foreach (var mark in rules.Marks)
                 {
                     var (w, h) = mark.SizeFor(kind);
-                    var id = kind.ModelOf(w, h);
+                    var id = kind.ModelOf(w, h, mark.Number);
                     if (!list.Contains(id)) list.Add(id);
                 }
             return list;
@@ -107,7 +107,7 @@ namespace GD.Features.Fit.View
             var m = rules.MarkOf(mark);
             if (kind == null || m == null) return null;
             var (w, h) = m.SizeFor(kind);
-            return kind.ModelOf(w, h);
+            return kind.ModelOf(w, h, mark);
         }
 
         // ---- what the player does

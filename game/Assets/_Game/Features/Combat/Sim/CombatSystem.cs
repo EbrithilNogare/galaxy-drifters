@@ -14,6 +14,7 @@ namespace GD.Features.Combat.Sim
         readonly CombatTuning t;
         readonly Dictionary<string, Foe> foes = new Dictionary<string, Foe>();
         readonly Dictionary<string, ShipClass> classes = new Dictionary<string, ShipClass>();
+        readonly Dictionary<string, LootTable> loots = new Dictionary<string, LootTable>();
         readonly string[] salvageIds;
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
         readonly float range, forgets, shieldRegen, shieldOut, playerDps;
@@ -36,8 +37,13 @@ namespace GD.Features.Combat.Sim
             foreach (var r in data.Get(Resource.Topic())) if (r.Src == Resource.Salvage) ids.Add(r.Id);
             salvageIds = ids.ToArray();
             salvagePlaces = GameSave.CargoPlaces(data, salvageIds);
+            foreach (var l in data.Get(LootTable.Topic()))
+            {
+                loots[l.Id] = l;
+                foreach (var d in l.Drops) if (Array.IndexOf(salvageIds, d.Resource) < 0) throw new DataException(new[] { $"loot.json: {l.Id} drops \"{d.Resource}\", which is not salvage in resources.json" });
+            }
             foreach (var f in foes.Values)
-                if (Array.IndexOf(salvageIds, f.Loot) < 0) throw new DataException(new[] { $"foes.json: {f.Id} drops \"{f.Loot}\", which is not salvage in resources.json" });
+                if (!loots.ContainsKey(f.Id)) throw new DataException(new[] { $"loot.json: no loot table for {f.Id}, a ship of foes.json (every enemy ship has one)" });
             var guns = Foe.GunProblems(data);
             if (guns.Count > 0) throw new DataException(guns.ToArray());
             var shield = ModuleKind.Find(data, t.Shield);
@@ -124,8 +130,7 @@ namespace GD.Features.Combat.Sim
             var f = PlayerFighter(world, player, world.Ships.Get(player).Class);
             var flown = from.Ships.Find(s => s.Id == from.Flying);
             if (flown != null && flown.Hp > 0) f.Hp = Math.Min(f.HpMax, flown.Hp);
-            f.Shield = from.Shield;
-            fighters.Set(player, f);
+            f.Shield = from.Shield; fighters.Set(player, f);
             salvage.Set(player, new Salvage { Items = GameSave.TakeCargo(salvageIds, salvagePlaces, from) });
         }
 
@@ -260,13 +265,10 @@ namespace GD.Features.Combat.Sim
             var cls = world.Npcs.Has(id) ? world.Npcs.Get(id).Class : null;
             var pos = world.Bodies.Get(id).Pos;
             var wreck = world.Create();
-            world.Bodies.Set(wreck, Body.At(pos));
             var size = t.WreckSize;
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
-            var pieces = 0;
-            string loot = null;
-            if (cls != null && foes.TryGetValue(cls, out var foe)) { loot = foe.Loot; pieces = foe.LootMin + sim.Rng.Next(foe.LootMax - foe.LootMin + 1); }
-            wrecks.Set(wreck, new Wreck { Class = cls, Loot = loot, Pieces = pieces, Size = size });
+            world.Bodies.Set(wreck, Body.At(pos));
+            wrecks.Set(wreck, Wreck.Made(cls, cls != null && loots.TryGetValue(cls, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f });
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
@@ -290,9 +292,9 @@ namespace GD.Features.Combat.Sim
         void Loot(Simulation sim, in Event e)
         {
             ref var w = ref wrecks.Get(e.Other);
-            if (w.Loot != null) salvage.Get(e.Entity).Items.Add(w.Loot, w.Pieces);
+            for (int i = 0; i < w.Loot.Length; i++) salvage.Get(e.Entity).Items.Add(w.Loot[i], w.Pieces[i]);
             sim.World.Pickups.Get(e.Other).Taken = sim.Tick;
-            sim.Emit(new Event(Combat.Looted, e.Entity, e.Other, sim.World.Bodies.Get(e.Other).Pos, w.Pieces));
+            sim.Emit(new Event(Combat.Looted, e.Entity, e.Other, sim.World.Bodies.Get(e.Other).Pos, w.Total));
         }
     }
 }

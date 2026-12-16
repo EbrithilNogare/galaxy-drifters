@@ -83,7 +83,7 @@ namespace GD.Features.Combat.Sim
 
     /// <summary>An NPC ship class you may attack, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull. A ship class that is not here cannot be fought at all: the
     /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Every entry is passive: it never starts a fight, it fights back once hit.
-    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces. <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
+    /// What its wreck gives is its <see cref="LootTable"/> (data/loot.json). <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
         public string Id { get; }
@@ -91,25 +91,20 @@ namespace GD.Features.Combat.Sim
         public string Color { get; }
         public float Shield { get; }
         public float Dps { get; }
-        public string Loot { get; }
-        public int LootMin { get; }
-        public int LootMax { get; }
         public string[] Guns { get; }
 
         public Foe(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
-            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax"); Guns = f.Strings("guns");
+            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
-            if (LootMin < 0 || LootMax < LootMin || LootMax > 1000) throw f.Bad("lootMax", $"is {LootMax} (lootMin {LootMin}): need 0 <= lootMin <= lootMax <= 1000");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
             yield return (Ships.Name, Id);
-            yield return ("resources", Loot);
             foreach (var g in Guns) yield return ("modules", g);
         }
 
@@ -128,5 +123,33 @@ namespace GD.Features.Combat.Sim
         }
 
         public static Topic<Foe> Topic() => new Topic<Foe>("foes", f => new Foe(f));
+    }
+
+    /// <summary>One piece of a ship's loot: <see cref="Resource"/> (a salvage id of data/resources.json), between <see cref="Min"/> and <see cref="Max"/> pieces.</summary>
+    public readonly struct Drop
+    {
+        public readonly string Resource;
+        public readonly int Min, Max;
+
+        public Drop(string resource, int min, int max) { Resource = resource; Min = min; Max = max; }
+    }
+
+    /// <summary>What the wreck of a ship class gives, one entry of data/loot.json (docs/design/02-resources.md → Salvage): its <see cref="Drops"/>, all of them every time. Its id is the class of the ship,
+    /// also those the game does not have yet (the Hush). Every <see cref="Foe"/> needs an entry (a wreck with nothing in it would be a bug); that a drop is salvage is checked when Combat starts.</summary>
+    public sealed class LootTable : IEntry
+    {
+        public string Id { get; }
+        public Drop[] Drops { get; }
+
+        public LootTable(Fields f)
+        {
+            Id = f.String("id");
+            Drops = f.Records("drops", d => new Drop(d.String("resource"), d.Int("min"), d.Int("max")));
+            if (Drops.Length == 0) throw f.Bad("drops", $"is empty");
+            foreach (var d in Drops)
+                if (d.Min < 0 || d.Max < d.Min || d.Max > 1000) throw f.Bad("drops", $"{d.Resource}: need 0 <= min <= max <= 1000, is {d.Min} to {d.Max}");
+        }
+
+        public static Topic<LootTable> Topic() => new Topic<LootTable>("loot", f => new LootTable(f));
     }
 }

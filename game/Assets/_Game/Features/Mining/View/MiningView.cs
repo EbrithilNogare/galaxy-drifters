@@ -107,7 +107,7 @@ namespace GD.Features.Mining.View
                 if (rock.Root.gameObject.activeSelf != near) rock.Root.gameObject.SetActive(near);
                 if (!near) continue;
                 var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
-                rock.Update(now, taken == 0 ? -1f : (now - taken) / pickup.BreakTicks, ship ? ship.position : rock.Root.position);
+                rock.Update(now, taken == 0 ? -1f : (now - taken) / sim.World.Pickups.Get(id).Ticks(pickup), ship ? ship.position : rock.Root.position);
             }
             Mark(sim, store, clock);
             Full(ship, isFull, clock);

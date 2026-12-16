@@ -244,6 +244,21 @@ namespace GD.Features.Combat.Tests
         }
 
         [Test]
+        public void AWreckWithSeveralDropsPaysEveryOneOfThemEachBetweenItsOwnLeastAndMost()
+        {
+            var sim = Game(out var player);
+            var wreck = sim.World.Create();
+            sim.World.Bodies.Set(wreck, Body.At(new Vec2(10, 0)));
+            sim.World.Pickups.Set(wreck, new Pickup { Radius = 3 });
+            sim.World.Find<Wreck>().Set(wreck, new Wreck { Class = "bigs", Loot = new[] { "boards", "lens" }, Pieces = new[] { 7, 5 }, Size = 6 });
+            sim.Send(new Command(Pickups.Take, wreck));
+            var seen = Run(sim, 20 * 30);
+            var items = sim.World.Find<Salvage>().Get(player).Items;
+            Assert.That((items.Of("boards"), items.Of("lens"), items.Of("scrap")), Is.EqualTo((7, 5, 0)));
+            Assert.That(seen, Does.Contain(Combat.Sim.Combat.Looted));
+        }
+
+        [Test]
         public void ADestroyedPilotLeavesAWreckThatPaysSalvageNotCargo()
         {
             var sim = Game(out var player);

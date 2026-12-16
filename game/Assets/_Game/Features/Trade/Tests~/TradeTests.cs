@@ -103,9 +103,16 @@ namespace GD.Features.Trade.Tests
             if (cells >= 0) sim.World.AddStore<Cells>(Cells.Hash, Cells.State).Set(ship, new Cells { Count = cells, Max = 4, Queued = cellQueued });
             if (parts >= 0) sim.World.AddStore<ModuleParts>(ModuleParts.Hash, ModuleParts.State).Set(ship, new ModuleParts { Count = parts, Max = 99 });
             if (level > 0) sim.World.AddStore<Rank>(Rank.Hash).Set(ship, new Rank { Level = level });
+            var ids = new System.Collections.Generic.List<string>();
+            var salvageIds = new System.Collections.Generic.List<string>();
+            foreach (var r in AppSimTests.RepoData().Get(Resource.Topic())) (r.Src == Resource.Salvage ? salvageIds : ids).Add(r.Id);
+            sim.World.AddStore<Hold>(Hold.Hash).Set(ship, new Hold { Items = new Stock(ids.ToArray()), Capacity = 9999 });   // what Mining's cargo and Combat's salvage would be
+            sim.World.AddStore<Salvage>(Salvage.Hash).Set(ship, new Salvage { Items = new Stock(salvageIds.ToArray()) });
             sim.Step();
             return sim;
         }
+
+        static (Stock hold, Stock salvage) Stocks(Simulation sim, int ship) => (sim.World.Find<Hold>().Get(ship).Items, sim.World.Find<Salvage>().Get(ship).Items);
 
         static Cells CellsOf(Simulation sim, int ship) => sim.World.Find<Cells>().Get(ship);
 
@@ -162,12 +169,14 @@ namespace GD.Features.Trade.Tests
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Needs level 18.", 5)), "the level comes first: nothing is taken");
             sim.World.Find<Rank>().Get(ship).Level = 18;
+            Stocks(sim, ship).hold.Add("titanium", 200); Stocks(sim, ship).salvage.Add("scrap", 10);   // the M3 Cargo's ore and salvage
             var before = Purse(sim, ship).Lode;
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That(Purse(sim, ship).Message, Is.Null);
             Assert.That(PartsOf(sim, ship), Is.EqualTo(3), "2 module parts taken");
             Assert.That(before - Purse(sim, ship).Lode, Is.GreaterThan(0));
             Assert.That(Locker.Of(sim.World, ship).Items.Count("cargo", 3), Is.EqualTo(1));
+            Stocks(sim, ship).hold.Add("titanium", 400); Stocks(sim, ship).salvage.Add("scrap", 20);
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship), Locker.Of(sim.World, ship).Items.Count("cargo", 3)), Is.EqualTo(("Not enough module parts.", 1, 2)));
@@ -179,8 +188,51 @@ namespace GD.Features.Trade.Tests
         public void AnM3ModuleNeedsLodeToo()
         {
             var sim = Shop(out var ship, parts: 5, level: 18);
+            Stocks(sim, ship).hold.Add("cryonite", 200);
             Do(sim, TradeFeature.BuyOf("shield", 3), ship);
             Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Not enough lode.", 5)), "nothing is taken when the lode are short");
+        }
+
+        [Test]
+        public void AnM3AndAnM4ModuleCostTheOreFromTheCargoAndTheSalvageToo()
+        {
+            var sim = Shop(out var ship, parts: 20, level: 42);
+            Purse(sim, ship).Lode = 10000000;
+            var (hold, salvage) = Stocks(sim, ship);
+            hold.Add("titanium", 150);   // the M3 Cargo needs 200 Titanium and 10 Scrap
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That((Purse(sim, ship).Message, hold.Of("titanium"), PartsOf(sim, ship)), Is.EqualTo(("Missing 50 Titanium, 10 Scrap.", 150, 20)), "it says what is missing and takes nothing");
+            hold.Add("titanium", 60); salvage.Add("scrap", 4);
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That(Purse(sim, ship).Message, Is.EqualTo("Missing 6 Scrap."));
+            salvage.Add("scrap", 6);
+            var lode = Purse(sim, ship).Lode;
+            Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
+            Assert.That((Purse(sim, ship).Message, hold.Of("titanium"), salvage.Of("scrap"), PartsOf(sim, ship), lode - Purse(sim, ship).Lode > 0), Is.EqualTo(((string)null, 10, 0, 18, true)), "bought: the ore, the salvage, 2 parts and the lode are taken");
+            Assert.That(Locker.Of(sim.World, ship).Items.Count("cargo", 3), Is.EqualTo(1));
+            var m4 = ModuleKind.Find(AppSimTests.RepoData(), "cargo");
+            Assert.That(m4.Needs(4), Is.EquivalentTo(new[] { ("titanium", 400), ("core", 10) }), "M4: more ore and the Flux Cores");
+            Assert.That(ModuleCosts.Missing(AppSimTests.RepoData(), sim.World, ship, m4, 2), Is.Empty, "M1 and M2 cost no ore");
+            var missing = ModuleCosts.Missing(AppSimTests.RepoData(), sim.World, ship, m4, 4);
+            Assert.That(ModuleCosts.Words(missing), Is.EqualTo("Missing 390 Titanium, 10 Flux Core"), "10 Titanium are left of the M3 purchase");
+        }
+
+        [Test]
+        public void AModuleCostThatIsNotAWholePositiveAmountOfOreOrSalvageOnAKnownMarkIsRefusedWhenTheDataLoads()
+        {
+            foreach (var (from, to, words) in new[] { ("{\"cryonite\":200}", "{\"cryonite\":-1}", "-1"), ("{\"cryonite\":200}", "{\"cryonite\":0}", "0"), ("{\"cryonite\":200}", "{\"cryonite\":0.5}", "0.5"),
+                ("{\"cryonite\":200}", "{\"cryonite\":1e10}", "whole number"), ("\"3\":{\"cryonite\":200}", "\"three\":{\"cryonite\":200}", "mark number"), ("\"3\":{\"cryonite\":200}", "\"12\":{\"cryonite\":200}", "mark number"), ("{\"cryonite\":200}", "{\"cryonite\":200.5}", "whole number") })
+            {
+                var files = AppSimTests.RepoFiles();
+                Assert.That(files["modules"], Does.Contain(from));
+                files["modules"] = files["modules"].Replace(from, to);
+                var e = Assert.Throws<GD.Data.DataException>(() => GD.Data.DataSet.Load(files, FeatureList.Topics()), to);
+                Assert.That(e.Message, Does.Contain("modules.json").And.Contain("shield").And.Contain(words), to);
+            }
+            var drop = AppSimTests.RepoFiles();
+            drop["modules"] = drop["modules"].Replace("{\"cryonite\":200}", "{\"teeth\":200}");
+            var no = Assert.Throws<GD.Data.DataException>(() => new Simulation(1, new TradeSystem(GD.Data.DataSet.Load(drop, FeatureList.Topics()))));
+            Assert.That(no.Message, Does.Contain("alien drop"), "no store holds a drop, so it could never be bought");
         }
 
         [Test]

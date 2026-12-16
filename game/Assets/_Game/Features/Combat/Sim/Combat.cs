@@ -22,7 +22,7 @@ namespace GD.Features.Combat.Sim
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 
-        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic(), BeamLook.Topic() };
+        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic(), LootTable.Topic(), BeamLook.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new CombatSystem(data) };
     }
@@ -63,25 +63,33 @@ namespace GD.Features.Combat.Sim
             e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry)).Add("beaming", Json.Of(f.Beaming));
     }
 
-    /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the pieces of loot it holds (the resource is the foe's).</summary>
+    /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the loot it holds: <see cref="Loot"/> the salvage ids and <see cref="Pieces"/> how many of each (its loot table, rolled when it died).</summary>
     public struct Wreck
     {
-        public string Class, Loot;
-        public int Pieces;
+        public string Class;
+        public string[] Loot;
+        public int[] Pieces;
         public float Size;
 
-        internal static ulong Hash(ulong h, in Wreck w) => SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, w.Class), w.Loot), (ulong)(uint)w.Pieces), SimHash.Bits(w.Size));
+        /// <summary>The wreck of a ship of that class with all of its <paramref name="drops"/>, each rolled between its own least and most.</summary>
+        public static Wreck Made(string cls, Drop[] drops, Rng rng, float size)
+        {
+            var w = new Wreck { Class = cls, Loot = new string[drops.Length], Pieces = new int[drops.Length], Size = size };
+            for (int i = 0; i < drops.Length; i++) { w.Loot[i] = drops[i].Resource; w.Pieces[i] = drops[i].Min + rng.Next(drops[i].Max - drops[i].Min + 1); }
+            return w;
+        }
 
-        internal static void State(in Wreck w, Json e) => e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Pieces));
-    }
+        /// <summary>All the pieces, of every kind.</summary>
+        public readonly int Total { get { var t = 0; if (Pieces != null) foreach (var p in Pieces) t += p; return t; } }
 
-    /// <summary>The player's salvage (docs/design/02-resources.md → Salvage): kept apart from the cargo, never lost with the ship. One <see cref="Stock"/> of every salvage resource.</summary>
-    public struct Salvage
-    {
-        public Stock Items;
+        internal static ulong Hash(ulong h, in Wreck w)
+        {
+            h = SimHash.Text(h, w.Class);
+            if (w.Loot != null) foreach (var l in w.Loot) h = SimHash.Text(h, l);
+            if (w.Pieces != null) foreach (var p in w.Pieces) h = SimHash.Mix(h, (ulong)(uint)p);
+            return SimHash.Mix(h, SimHash.Bits(w.Size));
+        }
 
-        internal static ulong Hash(ulong h, in Salvage s) => s.Items.Hash(h);
-
-        internal static void State(in Salvage s, Json e) => e.Add("salvage", s.Items.Describe());
+        internal static void State(in Wreck w, Json e) => e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Total));
     }
 }
