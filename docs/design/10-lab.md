@@ -43,4 +43,6 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Alien books and drops** reach the lab when alien stations and ships exist (M8): `lab.book` and `lab.drop` have no sender yet. A drop topic tells what the drop is for and where it sells best; a language topic makes alien chat plain English.
 - **Recipes unlocked later by missions** (today by level only).
 - **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
-- **A lab keystone** on the skill board, designed with the lab later.
+- **The lab's keystone** on the skill board (Build branch): offline time 8 h → 16 h.
+- **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).
+- **Sunlighter research** in the Halo: one topic per Halo system (`03-universe-zones.md`).

@@ -39,7 +39,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **Wenna** | Ember Reach | grown: webs | hostile in their space | webs slow you near rich rocks |
 | **Oolm** | Shroud | grown: jellies | they attack what shines | lights off |
 | **Tesk** | Shroud | built: turned squares | hostile ships, but the best market | prices move, tolls on jumps |
-| **The Hush** | Shroud, the Halo | other ships stuck together | always hostile | — |
+| **The Hush** | Shroud, the Halo | other ships stuck together | always hostile; cannot be killed, only driven off | stay unseen |
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside.
 - 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
 - Every species builds stations shaped like its ships; you can dock at all of them, each with a safe zone. No friendly alien pilots: you overhear their chat.
@@ -52,5 +52,6 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 
 ### Missions and paints
 - Four **chapters** in order, one per galaxy: the Milky Way ends with the Sunlighter base; Ember and Shroud each bring their species and a Sunlighter map; the Halo ends with a map that points further. Two **side threads**, the Wakeful and the Hush, open beside them. Every mission adds a line to the history page (`learn`). A discovery's reward shows as unknown (`secret`) until done.
+- **Mission kinds** (`docs/decisions.md` → Missions): clues, anomalies, black boxes, signals, storms and waves, chases, defence, beacons, nebula samples, sneaking, rescues, star-map puzzles, artefacts, boss lairs, Hush trails, history fragments. Straightforward: hard to fight, never hard to figure out. No mission asks to kill the Hush.
 - Contracts: collect, deliver, hunt; side missions: bounties and hauling without a time limit.
-- **Paints:** steel from the start, three bought at stations, two won by finishing a side thread.
+- **Paints:** steel from the start, three bought at stations, two won by finishing a side thread, more from achievements.

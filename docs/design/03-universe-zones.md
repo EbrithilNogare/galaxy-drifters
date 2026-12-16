@@ -46,6 +46,8 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Planned
 ### Hierarchy and jumps
 - Universe → 4 galaxies → 31 systems → bodies (star, planets, moons, belts, nebulae, stations, wrecks). Galaxies and systems are placed by hand; the seed only places ores and enemies.
+- **Each system is made by hand like Sol:** its planets, background and numbers; the seed (fixed, mixed with time) places only rocks and ordinary enemies. Each boss has its set area, as in an MMO.
+- **System features** (one or two per system, a feature may repeat): binary stars (heat over the whole system), ice field (rocks slow you on contact), minefield, an ancient Sunlighter beacon to decode, a ruin field of Sunlighter stones (history lines), a pirate den (a Wakeful base to clear), a quiet system (nothing hostile).
 - **Jumps:** the jump ring is the outer 20 % of the radius (0.8 × radius to the rim). In it a 60° arc faces each neighbour, centred on the direction to that neighbour on the galaxy map (the hexagon grid of `starmap.json` gives each neighbour's direction): two neighbours give 60° of jump arc, 120° of nothing, 60° of jump arc, 120° of nothing; six (the grid's most) would cover the ring. Inside an arc you charge the jump drive to that neighbour; one fuel cell a jump (`05-energy-flight.md`).
 - **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
 - Other systems get their own bodies, stations and layout; today they have none.
@@ -58,6 +60,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 | Shroud | 7 packed: the Leaving in the middle | Oolm and Tesk, the Scar, the Hush in the Hollow |
 | The Halo | 6 in a ring, the Threshold on the left | the Hush; built by the Sunlighters |
 
+- **The Halo** (the Sunlighters built it): perfect systems with planets in exact rings, one Sunlighter research for the lab per system, only M4 ores and tier-5 salvage, no stations (you live from your lab and cargo), the last star map pointing past it. It plays as quiet horror: you gather without being seen.
 - Each system has one owner and a clue; visiting all of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses` in `design/gdd-data.js`).
 - Ores per system: `02-resources.md` → Planned.
 
@@ -67,18 +70,22 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 | Haven | pilots, no enemies | locked |
 | Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
 | Badlands | enemies attack on sight | yes |
-| Deep Void | the Hush in packs, no sunlight | yes |
-- Zones are areas inside systems; a system may be mostly one zone. They set the danger, not the ore.
+| Deep Void | the Hush, no sunlight | yes |
+- **One zone per system.** It sets whether enemies are passive or attack, not the ore. Each station has a small no-fight zone round it.
 - **System rules** (`universe.rules`, for a whole system): Radiation (battlefields) drains shields, never HP; Dark shows only a small circle round you; Heat makes top speed 30% lower.
 - Stars behave like real ones (`stars`), but are only a background picture.
 - Enemy strength depends on the galaxy only (`enemies`), never on the player.
 
 ### Pilots and enemies
 - Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.
+- **Encounters:** outside special places enemies fly alone at random spots (seeded like ores); two may meet. Groups live only in set places: boss lairs, pirate dens.
+- **Behaviours:** kiter (keeps its longest reach; Wakeful), rusher (flies straight at you, strong up close; Krett), flees at low HP and calls friends (Krett packs), swarm of tiny drones (the Hush), sniper (very long reach, slow), cloaker (invisible until it fires).
+- **Bosses:** a lair with hazards (mines, storm) and many enemies round a strong ship; it comes back once a day (real time) with the same loot every time.
+- **The Hush** cannot be killed, only driven off (its bosses can). Unseen until close (no marker, only a ripple), it swarms out of burned-out stars on a timer.
 - **Enemy states:** Idle/Patrol → sees player and hostile → Alert → Attack → player very far → Patrol. "Sees" = inside sensor range. No faction is friendly. Packs of Krett call the next pack.
 - **Shared kills:** XP split by share of damage; the first hitter has 10 s to loot, then anyone. If the first hitter dies or leaves, whoever did most damage gets the 10 s.
 
 ### Stations
-- At most one per system, at a planet, named after it. Built by the system's owner, shaped like their ships; human looks are Wheel, Disc, Twin Ring, Open Docks (`11-models.md`). Standard size 150 cells (1.1 km, more than a screen); every ship fits every dock.
+- One in every system except the black holes and the Halo, at a planet, named after it. Built by the system's owner, shaped like their ships; human looks are Wheel, Disc, Twin Ring, Open Docks (`11-models.md`). Standard size 150 cells (1.1 km, more than a screen); every ship fits every dock.
 - Every station has a **safe zone**, even an alien one: nobody attacks you there. You can dock everywhere: sell, buy, save, respawn. The last station you docked at is your respawn point.
 - Alien stations: `09-world.md`.

@@ -41,7 +41,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
   - Ember: the Krett arm is hot (Aurelite), the Wenna arm icy (Cryonite); the Kilns hold both.
   - Shroud (packed): higher tier in the middle. The Halo (ring): higher tier and x2 opposite the hole; only here Nexium.
   - A black-hole system holds the galaxy's best two ores but few rocks.
-- **Rock looks for the other nine ores.** Five looks were ranked by the user: Crack nodes, Cubic, Crackle crust, Basalt columns, Glowing cracks (`art/ore_options.py`, picture `design/renders/variants/ore-best-colors.webp`). Each ore gets one; the glow colour tells which mineral it is, so no two colours may look alike. Open: rock size by galaxy and tier.
+- **Rock looks for the other nine ores:** one look per tier: tier 1 Cubic, 2 Crack nodes, 3 Crackle crust, 4 Basalt columns, 5 Glowing cracks (`art/ore_options.py`, picture `design/renders/variants/ore-best-colors.webp`). The glow colour tells which mineral it is, so no two colours may look alike. Every ore is also rendered in the other four looks so the user can swap any. Open: rock size by galaxy and tier.
 - **Plain rocks** (the `rock_*` and `stone_*` models, 1–6 cells, no ore): fill the field round ore rocks and the Belt.
 - **Salvage tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5), from Wakeful and Hush ships; tier 5 only from bosses. Every enemy ship has its own loot table; it always pays everything on it (small and mid 1–3 pieces, big ships and bosses 10–15).
 - **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They pay for alien modules.
