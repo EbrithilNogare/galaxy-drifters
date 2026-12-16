@@ -26,5 +26,5 @@ Six races beside the four species, drafted as models only: Merrow, Myriad, Ossa,
 - **A station** (150 cells, drawn at 75 and scaled twice, `astation_<race>`) is a harbour first. In order of importance: a **dock** (flat landing floor of at least 20 cells, `dock` anchor in the middle), **berths** (eight or twelve pads, `berth` anchors, big enough for a Transporter), a **cargo yard**, **industry** (sieves, mills, spinneries, a collider, a foundry), **habitat** and a few **weapon emplacements**. Never: an inside, traffic lanes, small decoration, anything on the dock, a second centre; glow under a few percent of the picture.
 
 ## Planned
-- **Which races become canon** (a galaxy, a drop, a station, a faction stance) is the user's choice; none is placed. Open question for the design pages.
+- **One or two races become small factions in Shroud** in the first year (which: open question); the rest wait for the galaxies after the Halo.
 - If kept, a race gets a home galaxy and species entry (`09-world.md`), drops, alien modules, an exported model set and a station that sells its modules.

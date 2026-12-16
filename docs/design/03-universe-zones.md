@@ -60,7 +60,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 | Shroud | 7 packed: the Leaving in the middle | Oolm and Tesk, the Scar, the Hush in the Hollow |
 | The Halo | 6 in a ring, the Threshold on the left | the Hush; built by the Sunlighters |
 
-- **The Halo** (the Sunlighters built it): perfect systems with planets in exact rings, one Sunlighter research for the lab per system, only M4 ores and tier-5 salvage, no stations (you live from your lab and cargo), the last star map pointing past it. It plays as quiet horror: you gather without being seen.
+- **The Halo** (the Sunlighters built it): perfect systems with planets in exact rings, one Sunlighter research for the lab per system, only M4 ores and tier-5 salvage, no stations (you live from your lab and cargo; a lost ship wakes at the last station in Shroud), tier-5 salvage from old wrecks and Sunlighter ruins you loot quietly while the Hush hunts, the last star map pointing past it. It plays as quiet horror: you gather without being seen.
 - Each system has one owner and a clue; visiting all of a galaxy is an achievement. A species' home system sells its modules. Eight systems hold a named boss's lair (`bosses` in `design/gdd-data.js`).
 - Ores per system: `02-resources.md` → Planned.
 
@@ -79,7 +79,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### Pilots and enemies
 - Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.
 - **Encounters:** outside special places enemies fly alone at random spots (seeded like ores); two may meet. Groups live only in set places: boss lairs, pirate dens.
-- **Behaviours:** kiter (keeps its longest reach; Wakeful), rusher (flies straight at you, strong up close; Krett), flees at low HP and calls friends (Krett packs), swarm of tiny drones (the Hush), sniper (very long reach, slow), cloaker (invisible until it fires).
+- **Behaviours:** kiter (keeps its longest reach; Wakeful), rusher (flies straight at you, strong up close; Krett), flees at low HP and calls friends (Krett packs), swarm of tiny drones (the Hush), sniper (very long reach, slow; Wenna), cloaker (invisible until it fires; Oolm in the dark); Tesk kite like the Wakeful.
 - **Bosses:** a lair with hazards (mines, storm) and many enemies round a strong ship; it comes back once a day (real time) with the same loot every time.
 - **The Hush** cannot be killed, only driven off (its bosses can). Unseen until close (no marker, only a ripple), it swarms out of burned-out stars on a timer.
 - **Enemy states:** Idle/Patrol → sees player and hostile → Alert → Attack → player very far → Patrol. "Sees" = inside sensor range. No faction is friendly. Packs of Krett call the next pack.
