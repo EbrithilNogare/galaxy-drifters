@@ -16,7 +16,7 @@ The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Su
 
 **Save tokens** (Claude Pro has tight limits):
 - Never read these whole, search them instead: `design/design.gen.js`, `design/data.gen.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
-- Agents, models and effort: only as the `work` skill's table says (builders default to Sonnet).
+- Agents, models and effort: only as the `work` skill's table says (coders default to Sonnet, the modeler is Fable).
 - Check numbers with a script, not by reasoning.
 
 ## Answering the user

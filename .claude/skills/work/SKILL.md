@@ -40,8 +40,7 @@ The user may leave the loop running until the plan's limits run out. Each firing
 | Mechanical: rename, move, docs or data in sync, small test | coder | sonnet | medium |
 | A normal feature (slice features follow m1-fly's pattern), tool, workflow, server route, test suite | coder | sonnet | high |
 | New core system, architecture, a hard bug, speed, after 2 failed rounds | coder | opus | high |
-| A model by the recipe, parts, exports | modeler | sonnet | high |
-| A new model family or a new look | modeler | opus | high |
+| Any model: by the recipe, parts, exports, a new family or a new look (user, 2026-12-16) | modeler | fable | high |
 | Review (default) | reviewer | sonnet | high |
 | Review of a new core system or a risky change (security, saves, guards) | reviewer | opus | high |
 | Playtest a visible change (scenario on sim + web, judge the pictures) | playtester | sonnet | high |

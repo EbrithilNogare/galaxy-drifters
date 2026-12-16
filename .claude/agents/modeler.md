@@ -1,7 +1,7 @@
 ---
 name: modeler
 description: Builder for Galaxy Drifters 3D models from an orchestrator brief - Blender by code (the kit), ship models by the recipe, parts, check sheets, glTF export into the game. Use for any model task the work skill briefs.
-model: sonnet
+model: fable
 effort: high
 memory: project
 disallowedTools: Agent, mcp__claude-artifacts
