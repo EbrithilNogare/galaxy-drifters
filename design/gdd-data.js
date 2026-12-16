@@ -274,18 +274,6 @@ window.GDD = {
   // topic groups the page; info = the longer text behind "Read more" (paragraphs split by a blank line); round = which planning round asked it.
   // The page adds to every question: "You decide after research", "I don't know", "Explain better" and a free text field.
   openQuestions: [
-    { id: "races-shroud", topic: "Aliens", kind: "v", round: 3,
-      q: "Which race becomes a small faction in Shroud? Pick one or two.",
-      why: "Round 2: one or two of the six races join Shroud, beside the Oolm (jellies, cloaked in the dark) and the Tesk (traders who kite).",
-      info: "Shroud is dark (short sight), has the Scar battlefield and the Hush in the Hollow. A race there gets a few systems or a corner of systems, its ships as enemies, a station that sells its 2 alien modules, a drop and chat lines. It should look and fight unlike the Oolm, the Tesk and the Hush.\n\nUmbra see with sound, so the dark does not blind them: they fit Shroud best. Myriad swarm like the Hush, Sparr cast webs like the Wenna did.",
-      options: [
-        { a: "Umbra: cave dwellers who see with sound (dishes and horns, sonic horns)", rec: true },
-        { a: "Ossa: bone ships with rib cages and jaws (bone lances)" },
-        { a: "Torin: magnetic hoops and coils (coil guns)" },
-        { a: "Merrow: ocean swimmers, manta wings (harpoons)" },
-        { a: "Myriad: a swarm of tetra shards (shard volleys)" },
-        { a: "Sparr: zero-gravity web spinners (web casters)" },
-      ] },
   ],
 
   // Galaxy by galaxy. No deadline, so no weeks; if something must wait, species wait first.

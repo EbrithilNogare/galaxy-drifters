@@ -44,7 +44,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
 - Every species builds stations shaped like its ships; you can dock at all of them, each with a safe zone. No friendly alien pilots: you overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears; it comes out around burned-out stars.
-- **Races (candidates, `13-races.md`):** six more shape rules; one or two become small factions in Shroud, the rest wait.
+- **Races (candidates, `13-races.md`):** six more shape rules; Umbra become a small faction in Shroud (they hear you in the dark and through a cloak), the rest wait.
 
 ### Languages and battlefields
 - Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. Books bought at alien stations plus lab research show plain English; a keystone does too (`08-progress.md`).
