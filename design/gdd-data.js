@@ -224,7 +224,7 @@ window.GDD = {
       { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
       { id: "detail", what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
       { id: "floor", what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { id: "lab", what: "The lab (same on every ship)", tris: 1500 },
-      { id: "station", what: "Station (every maker), Sunlighter base", tris: 25000 }, { id: "module", what: "Module (2 × 2: four machine units)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
+      { id: "station", what: "Station (every maker), Sunlighter base", tris: 25000 }, { id: "module", what: "Module (every size)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
       { id: "hole", what: "Black hole", tris: 1500 }, { id: "ringed", what: "Ringed planet", tris: 2000 }, { id: "planet", what: "Planet, sun, moon (Earth is the detailed one)", tris: 2000 },
@@ -239,7 +239,7 @@ window.GDD = {
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
-      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size; lamps show the level" },
+      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
       { id: "gun",      family: "gear",     kinds: ["laser", "heavy"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
       { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [0.7, 1],   budget: "gun" },
       { id: "rock",     family: "rocks",    kinds: ["round", "long", "split", "cluster", "cubic"],  size: [2, 4],     budget: "rock", note: "× 3 sizes: rockSize × universe.systems[].rich" },

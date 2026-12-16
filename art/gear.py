@@ -7,64 +7,280 @@ from shipkit import hexagon, _gun, _thruster, gdd
 from catalog import draw
 
 H = .65   # the tallest a module may be: the 5 m floor height, less a gap
+Z = .04   # the top of the skid: every machine stands on it
 
-def _shield(b):
-    b.prism(hexagon(.4, phase=math.pi / 6), 0, .12, 'metal_dark', top='mod_defense', inset=.03)
-    b.prism(hexagon(.3, phase=math.pi / 6), .12, .2, 'mod_defense', top='metal_mid', inset=.04)
-    b.lathe((0, 0, .2), (0, 0, .42), [(0, .1), (1, .3)], 6, 'metal_light', cap1='metal_dark', phase=math.pi / 6)
-    b.prism(hexagon(.09), .2, .5, 'shield_glow')
-    for k in range(3):
-        a = k * 2 * math.pi / 3 + math.pi / 2
-        c, s = math.cos(a), math.sin(a)                                    # an arm up outside the dish's rim, then in over its mouth
-        b.cyl((.34 * c, .34 * s, .12), (.36 * c, .36 * s, .46), .03, .025, 4, 'metal')
-        b.cyl((.36 * c, .36 * s, .46), (.14 * c, .14 * s, .58), .025, .02, 4, 'metal')
+def _rect(b, cx, cy, z, sx, sy, m):
+    """A flat mark on a surface: a rib, a seam, a lamp, a painted line."""
+    b.decal([(cx - sx / 2, cy - sy / 2, z), (cx + sx / 2, cy - sy / 2, z), (cx + sx / 2, cy + sy / 2, z), (cx - sx / 2, cy + sy / 2, z)], m, (0, 0, 1))
 
-def _generator(b):
-    b.box(0, 0, 0, .8, .8, .08, 'metal_dark', chamfer=.08)
-    b.prism(hexagon(.28), .08, .58, 'mod_power', top='metal_mid', bevel=.04)
-    for z in (.2, .44): b.prism(hexagon(.3), z, z + .05, 'metal_dark')
-    b.prism(hexagon(.12), .58, .62, 'mod_power_glow')
+def _skid(b, w, d):
+    """What every module shares: the skid it is bolted to, a hexagonal lock in each corner (it locks into the grid), and the
+    control desk at the front-left corner (the side nearest the camera) with the four level lamps."""
+    b.box(0, 0, 0, w - .06, d - .06, Z, 'metal_dark', top='deck_plate', chamfer=.05)
     for sx in (-1, 1):
-        for k in range(2): b.box(sx * .36, -.12 + .24 * k, .08, .08, .12, .4, 'metal_light' if k else 'metal_mid')
+        for sy in (-1, 1):
+            x, y = sx * (w / 2 - .1), sy * (d / 2 - .1)
+            if (sx, sy) == (-1, -1): continue                      # the desk stands on this corner
+            b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+            b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
+    x, y = -w / 2 + .2, -d / 2 + .1
+    b.box(x, y, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
+    for k in range(4): _rect(b, x - .09 + k * .06, y, Z + .096, .04, .045, 'level_%d' % (k + 1))
 
-def _cargo(b):
-    for x in (-.38, .38):
-        for y in (-.38, .38): b.box(x, y, 0, .05, .05, .62, 'metal')
-    b.box(0, -.38, .58, .8, .05, .05, 'metal'); b.box(0, .38, .58, .8, .05, .05, 'metal')
-    for x, y, z, c in ((-.17, -.17, 0, 'mod_cargo'), (.17, -.17, 0, 'metal_mid'), (-.17, .17, 0, 'metal_mid'), (.17, .17, 0, 'mod_cargo'), (-.17, 0, .27, 'mod_cargo')):
-        b.box(x, y, z + .02, .32, .3 if z == 0 else .62, .25, c, top='metal_light' if c == 'metal_mid' else None)
-    b.box(-.17, 0, .41, .33, .64, .03, 'metal_dark')
+# ---- Generator: a hexagonal reactor, its amber core seen from above, and the batteries it charges
+def _drum(b):
+    b.prism(hexagon(.31), Z, .12, 'metal_dark', inset=.02)
+    b.prism(hexagon(.26), .12, .3, 'metal_mid')
+    b.prism(hexagon(.29), .3, .4, 'mod_power')
+    b.ring(hexagon(.27), hexagon(.17), .4, .52, 'metal_mid', top='metal')
+    b.prism(hexagon(.165), .4, .44, 'metal_dark', top='mod_power_glow')
+    for y in (-.055, .055): b.box(0, y, .47, .36, .025, .03, 'metal_dark')
 
+def _cell(b):
+    """One battery cell: a block with a yellow terminal cap."""
+    b.box(0, 0, 0, .11, .2, .2, 'metal_mid', top='metal_dark')
+    b.box(0, .06, .2, .07, .05, .025, 'mod_power')
+    for y in (-.06, -.01): _rect(b, 0, y, .206, .08, .02, 'metal')
+
+def _cells(b, x, y, nx, ny, z=Z):
+    cell = part_def('mod_cell', _cell)
+    for i in range(nx):
+        for j in range(ny): b.place(cell, (x + i * .13, y + j * .22, z))
+
+def _generator_1x1(b):
+    b.place(part_def('mod_drum', _drum), (-.02, .13, 0))
+    _cells(b, .0, -.33, 4, 1)
+    b.box(.195, -.2, Z, .5, .035, .12, 'metal_light')            # the bus bar behind the cells
+    b.box(.3, -.1, Z, .06, .17, .07, 'metal_light')              # and its feed from the drum
+
+def _generator_1x2(b):
+    b.place(part_def('mod_drum', _drum), (0, .56, 0))
+    b.vents(.06, .02, Z, .62, .4, 5, slat='metal_light')         # the cooler between drum and bank
+    _cells(b, -.08, -.62, 4, 2)
+    b.box(.115, -.51, Z, .5, .03, .12, 'metal_light')
+    b.box(-.38, -.05, Z, .07, 1.0, .1, 'metal_light', top='hazard')   # the thick bus along the left side
+
+def _ring(b, r, z0, z1, tube, housing):
+    """The ring reactor: six coil housings on the corners of a hexagon, a tube between each two."""
+    pts = hexagon(r)
+    for k in range(6):
+        (x0, y0), (x1, y1) = pts[k], pts[(k + 1) % 6]
+        ux, uy = (x1 - x0) / r, (y1 - y0) / r
+        zc = (z0 + z1) / 2
+        b.cyl((x0 + ux * .07, y0 + uy * .07, zc), (x1 - ux * .07, y1 - uy * .07, zc), tube, tube, 8, 'metal_mid')
+        with b.at((x0, y0, 0), rz=k * math.pi / 3): housing(b)
+
+def _generator_2x2(b):
+    with b.at((0, .1, 0)):
+        _ring(b, .62, .1, .34, .1, lambda b: b.box(0, 0, Z, .22, .26, .38, 'metal_dark', top='mod_power', bevel=.03, bev='metal_mid'))
+        b.prism(hexagon(.34), Z, .14, 'metal_dark', inset=.03)
+        b.prism(hexagon(.27), .14, .16, 'mod_power_glow')
+        b.prism(hexagon(.09), .16, .3, 'metal_mid', top='metal_light', inset=.02)
+    _cells(b, .5, -.84, 3, 1); _cells(b, .5, -.84, 3, 1, Z + .225)
+    b.box(.63, -.71, Z, .4, .03, .3, 'metal_light')
+    b.vents(-.72, .78, Z, .34, .26, 4, slat='metal_light'); b.vents(.72, .78, Z, .34, .26, 4, slat='metal_light')
+    for k, h in enumerate((.08, .16, .24)): b.box(0, -.86 + k * .09, Z, .2, .09, h, 'metal', top='hazard' if k == 0 else 'metal_light')   # steps up to the ring
+
+def _generator_m4(b):
+    with b.at((0, .1, 0)):
+        _ring(b, .64, .1, .36, .11, lambda b: b.box(0, 0, Z, .26, .3, .44, 'metal_dark', top='metal_mid', bevel=.07, bev='mod_power'))
+        b.prism(hexagon(.46), Z, .1, 'metal_dark', top='mod_power_glow', inset=.03)     # the light shows only in the gap between the rings
+        b.ring(hexagon(.36), hexagon(.22), .1, .3, 'metal_mid', top='metal')
+        b.prism(hexagon(.215), .1, .2, 'metal_dark', top='mod_power')
+        b.prism(hexagon(.08), .2, .38, 'metal_mid', top='metal_light', inset=.02)
+    _cells(b, .5, -.84, 3, 1); _cells(b, .5, -.84, 3, 1, Z + .225)
+    b.box(.63, -.71, Z, .4, .03, .3, 'metal_light')
+    b.vents(-.72, .8, Z, .36, .24, 3, slat='metal_light'); b.vents(.72, .8, Z, .36, .24, 3, slat='metal_light')
+    for k, h in enumerate((.1, .22)): b.box(0, -.84 + k * .1, Z, .2, .1, h, 'metal', top='hazard' if k == 0 else 'metal_light')
+
+# ---- Shield: an emitter dome held by three capacitor pylons
+def _dome(b, r, z0, h, segs=9, band=None, collar=0):
+    if collar:      # a stepped foot, one solid
+        b.lathe((0, 0, Z), (0, 0, z0 - .012), [(0, collar), (.45, collar), (.45, r * 1.16), (1, r * 1.16)], segs, ['metal_dark', 'metal_mid', 'metal_dark'])
+    else: b.cyl((0, 0, Z), (0, 0, z0 - .012), r * 1.16, r * 1.16, segs, 'metal_dark')
+    b.cyl((0, 0, z0 - .012), (0, 0, z0), r * 1.06, r * 1.06, segs, 'shield_glow')     # the seam of light round the dome's foot
+    if band:                                                                        # M4: a second stage floats over a ring of light
+        b.lathe((0, 0, z0), (0, 0, z0 + h * .45), [(0, r), (1, r * .8)], segs, 'mod_defense', cap1='shield_glow')
+        b.lathe((0, 0, z0 + h * .45), (0, 0, z0 + h), [(0, r * .73), (.55, r * .55), (.9, r * .2)], segs, ['mod_defense', 'metal_light'], cap1='shield_glow')
+    else:
+        b.lathe((0, 0, z0), (0, 0, z0 + h), [(0, r), (.4, r * .88), (.75, r * .55), (.93, r * .2)], segs, ['mod_defense', 'mod_defense', 'metal_light'], cap1='shield_glow')
+
+def _pylon(b, ang, R, r_in, h, za, k=1.0, fins=False):
+    """A capacitor pylon and its arm to the dome. k: how much thicker than the 1x1's."""
+    with b.at(rz=ang):
+        b.box(R, 0, Z, .12 * k, .1 * k, h, 'metal_mid', top='mod_defense')
+        b.box((r_in + R - .06 * k + .01) / 2, 0, za, R - .06 * k + .01 - r_in, .05 * k, .05 * k, 'metal_dark')
+        if fins:
+            for s in (-1, 1): b.box(R, s * (.05 * k + .03), Z, .12 * k, .025, h * .7, 'metal_light')
+
+def _cap(b):
+    """One capacitor: a ribbed can with a blue cap."""
+    b.lathe((0, 0, 0), (0, 0, .48), [(0, .11), (.55, .11), (.55, .125), (.7, .125), (.7, .11), (.92, .11), (1, .07)], 8,
+            ['metal_mid', 'metal_dark', 'metal_dark', 'metal_dark', 'metal_mid', 'metal_light'], cap1='mod_defense')
+
+THREE = [math.pi / 2 + k * 2 * math.pi / 3 for k in range(3)]
+
+def _shield_1x1(b):
+    _dome(b, .29, .1, .34)
+    for a in THREE: _pylon(b, a, .38, .17, .46, .3)
+
+def _shield_1x2(b):
+    with b.at((0, .5, 0)):
+        _dome(b, .29, .1, .34)
+        for a in THREE: _pylon(b, a, .38, .17, .46, .3)
+    b.box(0, -.42, Z, .84, .34, .06, 'metal_dark')
+    cap = part_def('mod_cap', _cap)
+    for x in (-.27, 0, .27): b.place(cap, (x, -.42, Z + .06))
+    b.pipe([(0, -.3, .16), (0, .2, .16)], .04, 'metal_light')    # the waveguide to the dome
+
+def _shield_2x2(b):
+    with b.at((0, .02, 0)):
+        _dome(b, .6, .17, .46, 12, collar=.8)
+        for a in THREE: _pylon(b, a, .8, .4, .56, .36, 1.7, fins=True)
+    cap = part_def('mod_cap', _cap)
+    for x in (-.78, .78): b.place(cap, (x, .78, Z))
+    b.box(.2, -.87, Z, 1.0, .13, .05, 'metal_mid', top='metal')            # the service walkway and its handrail
+    b.box(.2, -.925, .2, 1.0, .02, .02, 'hazard')
+    for x in (-.28, .2, .68): b.box(x, -.925, .09, .02, .02, .11, 'metal_dark')
+
+def _shield_m4(b):
+    with b.at((0, .02, 0)):
+        _dome(b, .62, .17, .46, 12, band=True, collar=.8)
+        for a in THREE:
+            for da in (-.2, .2): _pylon(b, a + da, .82, .45, .58, .36, 1.3)
+    cap = part_def('mod_cap', _cap)
+    for x in (-.78, .78): b.place(cap, (x, .8, Z))
+    b.box(.2, -.87, Z, 1.0, .13, .05, 'metal_mid', top='metal')
+    b.box(.2, -.925, .2, 1.0, .02, .02, 'hazard')
+    for x in (-.28, .2, .68): b.box(x, -.925, .09, .02, .02, .11, 'metal_dark')
+
+# ---- Cargo: containers in a rack, one bay always empty
+def _container(L, m='mod_cargo'):
+    def f(b):
+        b.box(0, 0, 0, .19, L, .2, m)
+        n = round(L / .1)
+        for k in range(n): _rect(b, 0, (k - (n - 1) / 2) * L / n, .206, .15, .022, 'metal_dark')
+    return f
+
+def _bays(b, x0, y, row, pitch=.22):
+    """One row of bays from x0: per bay a string, l = a long container, s = a short one at the front, S = at the back,
+    doubled letter = two high, - = the empty bay with its floor clamps."""
+    long, short = part_def('mod_box_l', _container(.62)), part_def('mod_box_s', _container(.3))
+    glong, gshort = part_def('mod_box_lg', _container(.62, 'metal')), part_def('mod_box_sg', _container(.3, 'metal'))
+    for i, bay in enumerate(row):
+        x = x0 + i * pitch
+        if bay == '-':
+            _rect(b, x, y, Z + .006, .17, .6, 'metal_black')
+            for yy in (-.22, .22): b.box(x, y + yy, Z, .13, .04, .03, 'hazard')
+        n = {}
+        for ch in bay:
+            if ch == '-': continue
+            k = n.get(ch, 0); n[ch] = k + 1
+            grey = (i * 3 + k * 2 + len(row)) % 5 == 0                       # now and then another company's box
+            b.place((glong if grey else long) if ch == 'l' else (gshort if grey else short), (x, y + {'l': 0, 's': -.16, 'S': .16}[ch], Z + k * .2))
+
+def _rack(b, cx, cy, sx, sy, h=.3):
+    for s in (-1, 1):
+        b.box(cx, cy + s * (sy / 2 + .02), Z, sx, .04, .08, 'metal_dark')
+        for t in (-1, 1): b.box(cx + t * (sx / 2 - .02), cy + s * (sy / 2 + .02), Z + .08, .04, .04, h, 'hazard')
+
+def _cargo_1x1(b):
+    _bays(b, -.33, .1, ['l', 'sSS', '-', 'll'])
+    _rack(b, 0, .1, .9, .62)
+    b.hazard(.15, -.37, Z, .5, .1, 4)
+
+def _crane(b, x0, x1, y0, y1, z, at, trolley):
+    """A bridge crane: two rails on posts along y, the bridge across at `at`, its hook trolley at x = trolley."""
+    for x in (x0, x1):
+        b.box(x, (y0 + y1) / 2, z, .04, y1 - y0, .04, 'metal_mid')
+        for y in (y0 + .02, y1 - .02): b.box(x, y, Z, .04, .04, z - Z, 'metal_dark')
+    b.box((x0 + x1) / 2, at, z + .04, x1 - x0 + .08, .08, .05, 'hazard')
+    b.box(trolley, at, z + .09, .12, .14, .05, 'metal_dark', top='metal_light')
+    b.box(trolley, at, z - .1, .025, .025, .14, 'metal_light')
+
+def _cargo_1x2(b):
+    _bays(b, -.22, .52, ['l', 'ss', 'll'])
+    _bays(b, -.22, -.26, ['sS', '-', 'lS'])
+    _rack(b, 0, .13, .68, 1.44, h=.2)
+    _crane(b, -.41, .41, -.6, .88, .5, .08, .1)
+    b.hazard(.15, -.86, Z, .5, .1, 4)
+
+def _cargo_2x2(b):
+    _bays(b, -.66, .5, ['l', 'll', 'sS', 'ss', 'l', 'SS', 'll'])
+    _bays(b, -.66, -.24, ['ss', 'l', '-', 'll', 'S', 'l', 'sS'])
+    _rack(b, 0, .13, 1.56, 1.4, h=.2)
+    _crane(b, -.88, .88, -.58, .86, .5, -.02, -.22)
+    b.hazard(.25, -.84, Z, 1.2, .12, 5)
+
+def _cargo_m4(b):
+    """The automated store: two closed racks of small boxes, a stacker crane in the aisle between them."""
+    small = part_def('mod_box_s', _container(.3))
+    for s in (-1, 1):
+        x = s * .52
+        b.box(x, .12, Z, .74, 1.5, .34, 'metal_dark', top='metal_black')
+        for i in range(3):
+            for j in range(4):
+                if (i + 2 * j + (s > 0)) % 5 == 0: continue                 # a free shelf
+                b.place(small, (x + (i - 1) * .23, .12 + (j - 1.5) * .36, Z + .2 if (i * 3 + j) % 4 else Z + .26))
+    _rect(b, 0, .12, Z + .006, .2, 1.5, 'metal_black')
+    for x in (-.06, .06): b.box(x, .12, Z, .02, 1.5, .02, 'metal_light')     # the stacker's rails
+    b.box(0, .3, Z + .02, .16, .16, .04, 'metal_dark')
+    b.box(0, .3, Z + .06, .06, .06, .52, 'hazard')
+    b.box(0, .18, .3, .2, .1, .03, 'metal_light')                            # its fork, a box on it
+    b.hazard(.25, -.84, Z, 1.2, .12, 5)
+
+# ---- Repair Bot: a drone on its pad, a welding arm, a rack of spare plates
 def _repair(b):
-    b.box(0, 0, 0, .78, .78, .14, 'metal_dark', top='mod_boost', chamfer=.1)
-    b.box(-.2, -.15, .14, .16, .16, .12, 'metal_mid')
-    b.cyl((-.2, -.15, .26), (.05, .15, .5), .05, .04, 4, 'mod_boost')
-    b.cyl((.05, .15, .5), (.25, -.05, .38), .04, .03, 4, 'metal_light')
-    b.prism(hexagon(.14, .18, .18), .14, .22, 'metal_mid', top='metal_light')
-    b.prism(hexagon(.05, .18, .18), .22, .25, 'mod_boost_glow')
-    b.box(.28, -.3, .14, .12, .06, .03, 'mod_boost_glow')
+    with b.at((.17, .14, 0)):
+        b.prism(hexagon(.27), Z, .08, 'metal_dark', top='metal_mid', inset=.02)
+        b.decal([(x, y, .086) for x, y in hexagon(.2)], 'metal_black', (0, 0, 1))
+        with b.at(rz=.4):                                                      # the drone, parked a little askew
+            b.prism(hexagon(.11), .1, .2, 'mod_boost', top='metal_dark', bevel=.03, bev='mod_boost')
+            b.decal([(x, y, .206) for x, y in hexagon(.04)], 'mod_boost_glow', (0, 0, 1))
+            for k in range(4):
+                with b.at(rz=math.pi / 4 + k * math.pi / 2):
+                    b.box(.15, 0, .12, .12, .04, .04, 'metal_light')
+                    b.box(.22, 0, .08, .08, .08, .1, 'metal_dark', top='mod_boost')
+    with b.at((-.27, .2, 0)):                                                  # the welding arm, folded
+        b.cyl((0, 0, Z), (0, 0, .15), .11, .11, 8, 'metal_dark', cap1='metal_mid')
+        with b.at(rz=-.9):
+            b.box(.13, 0, .14, .34, .08, .08, 'mod_boost', top='metal_mid', bevel=.02, bev='mod_boost')
+        with b.at((.186, -.235, 0)):
+            b.cyl((0, 0, .14), (0, 0, .26), .055, .055, 6, 'metal_dark', cap1='metal_light')
+            with b.at(rz=1.8):
+                b.box(.15, 0, .2, .28, .05, .05, 'metal_light')
+                b.box(.31, 0, .19, .06, .07, .07, 'metal_dark', top='mod_boost_glow')
+    b.box(.2, -.37, Z, .46, .13, .08, 'metal_dark')                              # spare hull plates in their rack
+    for k, m in enumerate(('metal_light', 'mod_boost', 'metal', 'metal_light', 'metal')): b.box(.03 + k * .085, -.37, Z + .08, .03, .11, .1 + .03 * (k % 2), m)
+
+# ---- Pickup Booster: a square hopper that swallows what the four tractor coils pull in
+def _coil(b):
+    b.lathe((0, 0, 0), (0, 0, .46), [(0, .09), (.3, .09), (.3, .105), (.62, .105), (.62, .09), (1, .09)], 4,
+            ['metal_dark', 'mod_boost', 'mod_boost', 'mod_boost', 'metal_dark'], cap1='mod_boost')
+
+def _sq(h, cx=0, cy=0): return [(cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy + h)]
 
 def _pickup(b):
-    b.prism(hexagon(.4, phase=math.pi / 6), 0, .1, 'metal_dark', top='metal_mid')
-    b.lathe((0, 0, .1), (0, 0, .5), [(0, .1), (.6, .2), (1, .32)], 6, 'metal_mid', cap1='metal_black', phase=math.pi / 6)
-    for k in range(6):
-        a = k * math.pi / 3
-        b.box(.32 * math.cos(a), .32 * math.sin(a), .1, .1, .1, .42, 'mod_boost', top='metal_light')
-    b.prism(hexagon(.1), .1, .54, 'mod_boost_glow')
+    with b.at((.03, .06, 0)):
+        b.ring(_sq(.235), _sq(.185), Z, .36, 'metal_dark', top='metal')
+        b.ring(_sq(.185), _sq(.125), Z, .25, 'metal_dark', top='metal_mid')
+        b.ring(_sq(.125), _sq(.07), Z, .14, 'metal_dark', top='metal_black')
+        b.box(0, 0, Z, .138, .138, .03, 'mod_boost_glow')
+        coil = part_def('mod_coil', _coil)
+        for sx in (-1, 1):
+            for sy in (-1, 1): b.place(coil, (sx * .31, sy * .31, Z))
+        b.box(0, -.37, Z, .2, .26, .1, 'metal_mid', top='metal_black')        # the chute out to the hold
+        for k in range(3): _rect(b, 0, -.3 - k * .07, .146, .16, .025, 'metal_light')
 
-UNITS = {'shield': _shield, 'generator': _generator, 'cargo': _cargo, 'repair': _repair, 'pickup': _pickup}
+MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
+           'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
+           'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
+           'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}}
 
-def module(kind, w, d):
+def module(kind, w, d, m4=False):
     def f(b):
-        b.box(0, 0, 0, w - .06, d - .06, .05, 'metal_dark', top='deck_plate', chamfer=.04)
-        unit = part_def('mod_' + kind, UNITS[kind])
-        for i in range(w):
-            for j in range(d):
-                b.place(unit, (i - (w - 1) / 2, j - (d - 1) / 2, .05), 0, (.92, .92, 1))
-        if w * d > 1:     # the units share a power bus
-            b.box(0, 0, .05, max(w - 1, .1) + .1, max(d - 1, .1) + .1, .04, 'metal_mid')
-        for k in range(4):
-            b.box(-w / 2 + .1 + k * .08, -d / 2 + .05, .05, .05, .03, .03, 'level_%d' % (k + 1))
+        _skid(b, w, d)
+        MODULES[kind]['m4' if m4 else (w, d)](b)
     return f
 
 def _heavy(g):
@@ -76,10 +292,11 @@ def _heavy(g):
     for t in (.4, .62, .84):
         g.lathe((0, t, .18), (0, t + .06, .18), [(0, .12), (1, .12)], 6, 'metal_dark')
 
-for kind in UNITS:
+for kind in MODULES:
     grows = next(m for m in gdd('modules') if m['id'] == kind).get('grows')
     for w, d in (dict.fromkeys(tuple(m['size']) for m in gdd('marks')) if grows else [(1, 1)]):
         draw('module_%s_%dx%d' % (kind, w, d), 'module', module(kind, w, d))
+    if grows: draw('module_%s_2x2_m4' % kind, 'module', module(kind, 2, 2, True))     # the top mark has its own machine
 draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
 draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
 draw('thruster', 'thruster', lambda b: b.place(part_def('thruster', _thruster)))

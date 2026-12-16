@@ -26,7 +26,11 @@ The **Hush** borrows pieces of other makers. The **Sunlighters** are the one mak
 
 ### Gear (in game)
 Modules show inside the ship (Fit); guns and thrusters sit on the ship's anchors and show in flight only where a module is fitted.
-- **Module:** a machine on a square base plate of its cells (1×1, 1×2, 2×2), at most 5 m tall. It wears its category colour (`mod_<category>`) on a gunmetal frame, with 4 small lamps for the level. A bigger mark is more machine (two drums), not a scaled one. Shield: hexagonal emitter dish, blue core. Generator: upright hexagonal reactor drum, amber core. Cargo: containers in a gantry. Repair Bot: cradle with a folded arm and a drone. Pickup Booster: ring of tractor coils round a funnel.
+- **Module:** a room-sized machine bolted to a skid of its cells (1×1, 1×2, 2×2), at most 0.65 cell tall, told apart from above by its outline: it wears its category colour (`mod_<category>`) on gunmetal, one glow at most. Every skid has a hexagonal lock in its corners and a control desk at the front-left corner with 4 lamps for the level. A bigger mark is one bigger, more complete machine, never copies of the small one; M4 has its own 2×2 model (`_2x2_m4`). Each model: `art/specs/module_*.md`.
+  - **Generator** (a hexagon): reactor drum and battery cells → plus cooler and bus bar → a ring reactor of six coil housings → a double ring.
+  - **Shield** (a dome with three arms): emitter dome on three capacitor pylons → plus a capacitor bank → one big projector with finned pylons → a two-stage dome on six pylons.
+  - **Cargo** (rows of rectangles): containers in a rack with one bay empty → two rows under a hoist → a yard under a bridge crane → a closed automated store with a stacker crane.
+  - **Repair Bot** (asymmetric): a drone on its hexagonal pad, a folded welding arm, a rack of spare plates. **Pickup Booster** (a square): a stepped hopper, a tractor coil on each corner, a chute.
 - **Guns** turn 360° on the hexagonal mount. Pulse Laser: the twin cannon. Heavy Laser: taller, one thick barrel with cooling rings. **Thruster:** the hexagonal nozzle; the game draws the fire. No bolt models: lasers are beams.
 
 ### Rocks and ore (in game: Iron only)

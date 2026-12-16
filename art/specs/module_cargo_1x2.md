@@ -1,61 +1,61 @@
 ---
 id: module_cargo_1x2
-name: Module Cargo 1X2
+name: Cargo M2
 family: gear
 code: art/gear.py
 ---
 ## Job
-Seen only on the fit screen, inside the ship.
+More space for what you collect. Seen only on the Fit screen inside the ship, from nearly straight above, and as a small picture in the module list.
 
 ## Look
-A cargo on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: a stack of containers held by a gantry, no glow. A bigger mark is the same machine with more of it, not scaled up.
+Stands on the shared skid: a gunmetal plate of its cells (0.06 cell smaller, 0.04 tall, `deck_plate` top), a dark hexagonal lock in three corners, and at the front-left corner (-x, -y, nearest the camera) a control desk 0.3 x 0.1 x 0.09 with the four level lamps in a row (`level_1` leftmost .. `level_4`). Outline from above: straight rows of rectangles. Two rows of three bays, one bay empty, containers one and two high. Over them a travelling hoist: two rails on four posts along the sides at 0.5, a hazard-yellow bridge across with a hook trolley. The striped apron in front.
 
 ## Never
-More than 0.69 cell tall (it must fit under the deck above).
+More than 0.65 cell tall (it must fit under the deck above). More than 800 triangles. A second glow colour. Copies of the 1x1 machine instead of one bigger machine.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 0.94 x 1.94 x 0.68 cells (across x along x height); lowest z 0, highest z 0.68.
-- Triangles: 376.
-- Materials by surface area: `mod_cargo` 28%, `metal_dark` 25%, `metal_mid` 17%, `deck_plate` 15%, `metal` 13%, `metal_light` 3%.
+- Size: 0.94 x 1.94 x 0.64 cells (across x along x height); lowest z 0, highest z 0.64.
+- Triangles: 524.
+- Materials by surface area: `mod_cargo` 38%, `metal_dark` 29%, `deck_plate` 18%, `metal_mid` 6%, `hazard` 5%, `metal_black` 3%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.16 x 0.16 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.08.
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
 ```
-9....9
-.7744.
-.4444.
-.4444.
-977449
-9....9
-9....9
-977449
-.4444.
-.4444.
-.7744.
-911..9
+743647
+.3366.
+.3666.
+.3666.
+336666
+833998
+.3333.
+333333
+.3333.
+743347
+......
+111111
 ```
 Paint map of what is seen from above:
 ```
-f..f.f
-..db..
-..c...
-..bd..
+c..d.c
+.d..d.
+.b..b.
+.d.bd.
+.d.dd.
+ed.ade
+.b.fb.
+.d.cb.
+.b.fd.
+fd.ddf
 ......
-f..a.f
-f..f.f
-......
-..db..
-..c...
-..bd..
-fg.f.f
+icfcfc
 ```
-Key: `a` = `deck_plate`, `b` = `mod_cargo`, `c` = `metal_dark`, `d` = `metal_light`, `f` = `metal`, `g` = `level_3`.
+Key: `a` = `deck_plate`, `b` = `mod_cargo`, `c` = `metal_black`, `d` = `metal_dark`, `e` = `metal_mid`, `f` = `hazard`, `i` = `level_1`.
 
 ### Lit faces (the only glow)
-- `level_1`: 6 faces, e.g. (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-1.0)
-- `level_2`: 6 faces, e.g. (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-1.0)
-- `level_3`: 6 faces, e.g. (-0.3,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-1.0)
-- `level_4`: 6 faces, e.g. (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.1,-0.9) (-0.2,-1.0)
+- `level_1`: 1 faces, e.g. (-0.4,-0.9)
+- `level_2`: 1 faces, e.g. (-0.3,-0.9)
+- `level_3`: 1 faces, e.g. (-0.3,-0.9)
+- `level_4`: 1 faces, e.g. (-0.2,-0.9)
 <!-- measured:end -->

@@ -14,11 +14,11 @@ A, Z = '<!-- measured:start (made by art/specfacts.py, do not edit) -->', '<!-- 
 
 # ---------------------------------------------------------------- prose, seeded once from docs/design/11-models.md
 MOD = {
-    'shield': 'a hexagonal emitter dish facing up in a gunmetal frame, a blue core (`shield_glow`)',
-    'generator': 'an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`)',
-    'cargo': 'a stack of containers held by a gantry, no glow',
-    'repair': 'a docking cradle with a folded robot arm and a small drone on top, one violet lamp',
-    'pickup': 'a ring of tractor coils round an upward funnel, a violet core',
+    'shield': 'an emitter dome held by three capacitor pylons, a blue glow (`shield_glow`)',
+    'generator': 'a hexagonal reactor with its battery cells, an amber core (`mod_power_glow`)',
+    'cargo': 'containers in a rack with one bay empty, no glow',
+    'repair': 'a drone on its hexagonal pad, a folded welding arm, a rack of spare plates',
+    'pickup': 'a square stepped hopper with a tractor coil on each corner and a chute',
 }
 ROCK = {
     'round': 'a roundish faceted stone', 'long': 'a long faceted stone', 'split': 'a stone split in two halves',
@@ -51,7 +51,7 @@ def seed(mid, group, fam):
     k = mid.split('_')
     if group == 'lab': return ('The lab room seen on its own on the Lab screen.', 'See the spec file: the same machines as on every ship, with a low rim wall on three sides.', 'Walls on the front side, textures.')
     if group == 'module':
-        return ('Seen only on the fit screen, inside the ship.', 'A %s on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: %s. A bigger mark is the same machine with more of it, not scaled up.' % (k[1], MOD[k[1]]), 'More than 0.69 cell tall (it must fit under the deck above).')
+        return ('Seen only on the fit screen, inside the ship.', 'A %s on a skid of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; a control desk at the front-left corner carries 4 lamps for the level (`level_1`..`level_4`). Machine: %s. A bigger mark is one bigger machine, never copies of the small one.' % (k[1], MOD[k[1]]), 'More than 0.65 cell tall (it must fit under the deck above).')
     if group == 'gun':
         return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.', 'heavy': 'The same housing, taller, one thick barrel with cooling rings, a radiator box at the back.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
     if group == 'thruster': return ('The engine nozzle on a ship slot.', "The recipe's hexagonal nozzle; the game draws the fire.", 'Its own flame (the game draws it).')
