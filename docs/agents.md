@@ -11,9 +11,8 @@ One **orchestrator** runs a loop over the board; **builders** do the work; the *
 ## Who is who
 | Agent | File | Does | Never |
 |---|---|---|---|
-| orchestrator | `.claude/skills/work/SKILL.md` | picks tasks, asks you, briefs, verifies the evidence, commits, learns | builds big things itself |
+| orchestrator | `.claude/skills/work/SKILL.md` | picks tasks, asks you, briefs, verifies the evidence, commits, learns; builds every 3D model itself (skill `modeler`: Blender by code, check sheets, exports) | builds big code itself, hand-made art |
 | coder | `.claude/agents/coder.md` | Unity C#, tools, workflows, server | commits, touches git, reads secrets |
-| modeler | `.claude/agents/modeler.md` | Blender models by code, check sheets, exports | commits, hand-made art |
 | reviewer | `.claude/agents/reviewer.md` | asks if it can be done better, names variants, judges pictures | changes files |
 | playtester | `.claude/agents/playtester.md` | runs scenarios on the Sim and in the web build, opens every picture, judges it against `docs/quality.md` | changes files, builds unasked |
 Each agent file names its default model; the orchestrator picks model and effort per task (table in the `work` skill); a builder that fails twice gets a stronger model, then you are asked.
@@ -23,7 +22,7 @@ Board → think (what else it touches, risks) → ask you if a choice is open �
 
 ## Memory, skills, knowledge
 - **Memory**: `.claude/agent-memory/<agent>/MEMORY.md`, loaded into that agent at start (first 200 lines). Lessons about *how to work*, never project facts. The orchestrator's file also holds the run log.
-- **Skills**: `.claude/skills/<name>/SKILL.md`, a repeated job step by step (`work`, `ship-model`). An agent file can preload them.
+- **Skills**: `.claude/skills/<name>/SKILL.md`, a repeated job step by step (`work`, `modeler`, `ship-model`). An agent file can preload them.
 - **Knowledge**: the docs, each fact in one home (CLAUDE.md table). Agents get file paths in their brief, not copies.
 
 ## Guardrails

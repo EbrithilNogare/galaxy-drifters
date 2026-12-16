@@ -172,4 +172,4 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-07 — The board has task kinds, priority 1–3, size and blockedBy; open design questions live in `gdd-data.js` → `openQuestions` and are answered on the Questions page; answers to the user are ⚒️ done, 👀 to do, ❔ question. — User; AI
 - 2026-12-04 — Keep the project minimal: delete what is out of date. The user reads visuals, the AI reads text. — User
 - 2026-12-16 — Process: an agent that meets a blocked command stops that check and reports what it needed; it never rephrases a command past the guard (a reviewer tried once). — AI
-- 2026-12-16 — Process: models are built by the main session itself (whatever model the user chose for it), in the same chat, one by one, never by an agent. — User
+- 2026-12-16 — Process: models are built by the main session itself (whatever model the user chose for it), in the same chat, one by one, never by an agent; the modeler agent became the `modeler` skill. — User

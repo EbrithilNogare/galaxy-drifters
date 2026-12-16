@@ -1,6 +1,6 @@
 ---
 name: work
-description: The orchestrator loop of the AI team - read the board, pick the next task, brief builder agents (coder, modeler), run the gate and the reviewer, verify the evidence, commit, learn. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a task is added, changed or finished.
+description: The orchestrator loop of the AI team - read the board, pick the next task, brief the coder (models it builds itself with the `modeler` skill), run the gate and the reviewer, verify the evidence, commit, learn. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a task is added, changed or finished.
 ---
 
 # Work: the orchestrator loop
@@ -15,7 +15,7 @@ Status: `idea` → `ready` → `doing` → `check` (the user tries it) → `done
 
 ## Model feedback
 The Models page (`design/models.html`, https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH, slug `a25fa58b-9687-4f06-be7e-294fa3a8593a`) keeps the user's notes in its database, collection `feedback`, one doc per model id: `{ text, status, reply, at }`. `status`: `new` (user wrote it) → `doing` → `done` (the AI answered in `reply`; the user can write again, which sets `new`).
-At the start of a session, `db_query` `feedback` where `status == "new"`: each is a task. Brief the modeler with the model id and the text, "spec first". When it is done: `blender -b --factory-startup -P art/specfacts.py -- <id>` (Measured block), the two renders in `design/renders/spec/`, then `node tools/models.js pack <dir>` and republish the page with `publish_files` (`index.html`, `models.json`, `q.webp`, `top.webp`), set the doc to `done` with a one-line `reply`. Feedback that needs a decision → `reply` with a question and set `status: "asked"`.
+At the start of a session, `db_query` `feedback` where `status == "new"`: each is a task. Do it yourself with the `modeler` skill, spec first. When it is done: `blender -b --factory-startup -P art/specfacts.py -- <id>` (Measured block), the two renders in `design/renders/spec/`, then `node tools/models.js pack <dir>` and republish the page with `publish_files` (`index.html`, `models.json`, `q.webp`, `top.webp`), set the doc to `done` with a one-line `reply`. Feedback that needs a decision → `reply` with a question and set `status: "asked"`.
 
 ## The loop
 0. **Start.** Unfinished work first: a card in `doing`, or changes in `git status --porcelain` that belong to it (its brief's files) → if its last commit is pushed, judge its CI run (green → card to `check`; red → fix); if it has changes in the tree, finish it from step 5; if it cannot be finished now, **park** it: `git stash push -u -m "parked <task>" -- <its files>`, card back to `ready` with the stash name and why in `note`. Changes that belong to no task of ours (the user or another session) are left alone: never finished, stashed or committed. Then `git pull`. Read `.claude/agent-memory/orchestrator/MEMORY.md`. `gh run list --limit 5`: a red run on `main` is the first task. New `answer` on a card, or docs in the Questions page (slug `c3c77ac2-a260-44a3-a870-bc6c92655a27`, collection `answers`, doc id = question id): apply it, log it in `docs/decisions.md`, move the question from `openQuestions` to `decided`, clear or delete the answer, republish.
@@ -40,7 +40,7 @@ The user may leave the loop running until the plan's limits run out. Each firing
 | Mechanical: rename, move, docs or data in sync, small test | coder | sonnet | medium |
 | A normal feature (slice features follow m1-fly's pattern), tool, workflow, server route, test suite | coder | sonnet | high |
 | New core system, architecture, a hard bug, speed, after 2 failed rounds | coder | opus | high |
-| Any model: by the recipe, parts, exports, a new family or a new look (user, 2026-12-16) | none: the main session builds it itself in this chat, one model at a time, with the `ship-model` skill | the session's own | |
+| Any model: by the recipe, parts, exports, a new family or a new look (user, 2026-12-16) | none: the main session builds it itself in this chat, one model at a time, with the `modeler` skill | the session's own | |
 | Review (default) | reviewer | sonnet | high |
 | Review of a new core system or a risky change (security, saves, guards) | reviewer | opus | high |
 | Playtest a visible change (scenario on sim + web, judge the pictures) | playtester | sonnet | high |
@@ -63,7 +63,7 @@ Checks: <commands that must pass>      Evidence: <pictures, numbers to return>
 ```
 
 ## Parallel work
-Default one builder at a time: commits go straight to `main` and Unity locks its project. Two at once only when the user asks, or when the tasks touch different tools and files (modeler in Blender + coder on the server): each with `isolation: worktree` (it branches from `main`, so commit first), merge one by one, run the checks after each. Never two agents running Unity.
+Default one builder at a time: commits go straight to `main` and Unity locks its project. Two at once only when the user asks, or when the tasks touch different tools and files (you on a model in Blender + a coder on the server): each with `isolation: worktree` (it branches from `main`, so commit first), merge one by one, run the checks after each. Never two agents running Unity.
 
 ## Learn (after every task, in at most 5 minutes)
 - Add one line to the run log in the orchestrator memory: `date · task · agents/model/effort · agent tokens (from the task notifications) · review rounds · CI · what went wrong`. After every 5 tasks, look at the tokens per task and say in the summary whether the single `/loop` session got too costly (decision 2026-12-09).
