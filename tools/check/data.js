@@ -43,7 +43,15 @@ module.exports = () => {
   for (const x of SYS) if (x.ores?.length !== 2 || new Set(x.ores).size !== 2 || x.ores.some(r => D.resources.find(q => q.id === r)?.src !== 'asteroid') || ![1, 1.5, 2].includes(x.rich))
     bad.push(`gdd-data.js: system ${x.id} needs two different asteroid ores and rich 1, 1.5 or 2`);
   for (const r of D.resources) if (r.src === 'asteroid' && !SYS.some(x => x.ores?.includes(r.id))) bad.push(`gdd-data.js: ${r.id} lies in no system`);
-  for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
+  // A question (kind "q") has 2-5 options and exactly one recommended; variants (kind "v", pick any) 2-20 options and at least one recommended.
+  const qIds = new Set();
+  for (const q of D.openQuestions) {
+    const n = q.options?.length || 0, recs = (q.options || []).filter(o => o.rec).length, v = q.kind === 'v';
+    if (qIds.has(q.id)) bad.push(`gdd-data.js: open question ${q.id} twice`); qIds.add(q.id);
+    if (!['q', 'v'].includes(q.kind) || !q.topic || !q.q) bad.push(`gdd-data.js: open question ${q.id} needs kind "q" or "v", a topic and q`);
+    if (v ? n < 2 || n > 20 : n < 2 || n > 5) bad.push(`gdd-data.js: open question ${q.id} needs ${v ? '2-20' : '2-5'} options, has ${n}`);
+    if (v ? recs < 1 : recs !== 1) bad.push(`gdd-data.js: open question ${q.id} needs ${v ? 'at least one' : 'exactly one'} recommended option`);
+  }
 
   /* The 3D models' palette (docs/design/06-art-style.md -> Palette): exactly 32 colours, every material names one of them, and no model
      script in art/ writes a colour of its own (only the shared base art/kit.py holds the background and shade colours). */

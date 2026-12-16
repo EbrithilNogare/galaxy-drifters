@@ -45,3 +45,22 @@ Screen (Settings → Achievements, the round-4 pick "Kind dials"): six hexagon d
 - **Enemies** are as strong as their galaxy (`enemies`), never as the player. Going home later feels easy. A boss is too strong for the ship you arrive with, but some fully fitted ship can beat it.
 - **More contracts:** Deliver (pieces × distance, best ship Transporter) and Hunt (HP and shield of the enemy, best ship Fighter) beside Collect (Speed), so every ship stays useful. Contracts also from the owner's station in other galaxies. Story missions in the four chapters: `09-world.md`.
 - **Paints** are bought or won in side threads (`09-world.md`).
+
+### The year of play
+A plan, not built. Drawn for the recommended answers of planning round 1 on the Questions page (galaxy split 24 / 80 / 160 / 100 h, zones as rings, a station in every system); it changes with the picks. Day n = hour n for the 1-hour-a-day player; ship hours are `balance.path`.
+
+**Pacing rules** (from research on long games; the numbers are starting values, measured later, card `measure`):
+- Always a goal under 5 minutes (a rock, a sale, a contract leg), one under 1 hour (the next module), one under 1 week (the next ship, galaxy or boss).
+- The longest stretch without something new (a mechanic, place, enemy, ship or big unlock) grows slowly and never passes about 5 sessions; the same loop for more than 3-4 sessions with prices rising faster than pay is a grind wall: fix it with a side goal or a price cut, not more grind.
+- Big unlocks are hard gates (a boss, a story step, a level); everything else is a price (soft gate). Each new galaxy resets how strong you feel (new enemies, new ores); going back is easy and pays less.
+- Lab timers stay under one session early (minutes on day 1) and reach the 8-hour cap only after month 3.
+
+| Phase | Hours (days) | What is new | Longest gap |
+|---|---|---|---|
+| First session | 0-1 | Intro film; Night shift chain: fly, 3 rocks, sell, fit the module you bought (minute 5); the Micro (minute 30); first contract; first lab job (10 min); the Mining crew if you dare | 10 min |
+| First week | 1-7 | The Mili (h3); daily relay orders; M2 modules (level 5); the jump drive from a mission and the first jump to the Narrows (second station, Copper and Cobalt); the first Wakeful patrol in a Badlands ring | 1 h |
+| Milky Way | 7-24 | The Mid Speed (h11) and the skill board (level 10); one new system about every 2 hours, its feature and clue; Wakeful outposts; the Ocean paint; Oru (h16) and the Quiet One (h21) in the Fence; chapter 1 ends at the Sunlighter base (h24, level 14) | 2 h |
+| Ember Reach | 24-104 | The tunnel through the Drain; the Mid Transporter (h25); Krett packs (h26) and Wenna webs (h35); the first alien modules at their home systems; language research; M3 modules (level 18); the Big Speed (h47); the Burn, radiation (h55); the Krett boss (h60); the Big Transporter (h78); the Wenna boss (h80); the Wakeful side thread ends (red paint); the second Sunlighter map | 3 h |
+| Shroud | 104-264 | Oolm and lights off (h106); dark systems; the Tesk market and tolls (h120); the Max (h121); the Oolm boss (h140); the Max Speed (h166); the Tesk boss (h175); the Scar (h185); the first Hush in the Hollow and its side thread (h200); the Max Fighter (h216); M4 modules (level 42); the Hive (h240); the third map | 5 h |
+| The Halo | 264-365 | The Max Transporter (h274); Sunlighter systems and machines; the second Hush boss; the Hush thread ends (night paint); the last map, pointing past the Halo; the last weeks finish M4 with ores and salvage from all four galaxies | 7 h |
+| After the year | 365+ | The endgame (open question `endgame`) | |
