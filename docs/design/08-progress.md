@@ -71,4 +71,4 @@ A plan, not built. Drawn from the picks of planning round 1 (galaxy split 24 / 8
 | The Halo | 264-365 | The Max Transporter (h274); no stations, quiet horror among perfect Sunlighter systems, one lab research each; the second Hush boss; the Hush thread ends (night paint); the last map, pointing past the Halo; the last weeks finish M4 with ores and salvage from all four galaxies | 7 h |
 | After the year | 365+ | Nothing special: the year is the game; more galaxies may come in updates | |
 
-Every step of the year, with what the player does there, is in `balance.year.steps` (the release plan, drawn on the Play plan page); the balance tool checks the gaps, `tools/playthrough.js` plays the built part.
+Every step of the year, with what the player does there, is in `balance.year.steps` (the release plan, drawn on the Play plan page); the balance tool checks the gaps, and the playthrough test (card `playthrough`) will play the built part.
