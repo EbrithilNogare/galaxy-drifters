@@ -27,6 +27,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-05 — Species: Wenna, Oolm, Krett, Tesk and the Hush, each with its own ships (5 each, no grid inside) and 2 alien modules for now; aliens talk in signs you learn to read. Their stations are built by the owning species, look like its ships and are named after their planet. — User
 - 2026-12-16 — Of 20 candidate races the user kept six (Merrow, Myriad, Ossa, Sparr, Torin, Umbra): miner, fighter, transporter, boss and harbour station each (30 models), a race weapon instead of lasers; one or two of them become small factions in Shroud in the first year, the rest wait (2026-12-16). — User
 - 2026-12-16 — The Shroud race is Umbra alone: they see with sound, so dark systems and the cloak do not hide you from them (unlike every other enemy); one race keeps the cost low (extra species wait first). — AI, the user asked the AI to decide
+- 2026-12-17 — Oolm, Tesk and Umbra get a third alien module each (fills Shroud's year gaps); Krett and Wenna stay at two. — User
 - 2026-12-06 — Alien languages are English in an alien font, one per species, letter for letter, so a player can decode by hand; research turns them into plain text. — User
 - 2026-12-06 — Alien galaxies have only enemies (their chat is overheard); you can dock at every alien station (sell, buy, save, respawn); every station, even an enemy's, has a safe zone. — User
 - 2026-12-07 — Battlefields: radiation drains shields in the whole system, never the hull; wreck fields with salvage of both species; mines. Dark systems shorten how far you and enemies see and enemies give up sooner. — User
@@ -46,6 +47,8 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-15 — Achievements per kind have no cap (the list scrolls); the old 6-per-kind check is gone. — User
 - 2026-12-16 — Paints: three bought at stations (Ocean, Moss, Sand), two won by finishing a side thread (Wakeful red, Hush), more from achievements (2026-12-16). — User
 - 2026-12-16 — Story mission kinds: find a hidden place from a clue, scan anomalies, recover a black box, decode a signal, survive a storm or wave, chase a fleeing ship, defend a station, place beacons, sample a nebula with the lab, sneak past patrols, rescue a pilot, a star-map puzzle, bring an artefact to the lab, clear a boss lair, follow a Hush trail, collect history fragments. Missions are straightforward: they may be hard to fight, never hard to figure out. — User
+- 2026-12-17 — A third side thread, the Umbra: 3 missions in Shroud (first contact by sound, their station opens, a lair). — User
+- 2026-12-17 — Named bounties: one named ship with a few escorts in a normal system, once only, from an alien station's Wanted board at a set level; it pays Lode, Antimatter and a skill point. Two in Ember Reach (Krett, Wenna), three in Shroud (Oolm, Tesk, Umbra). — User
 - 2026-12-16 — The first hour is taught like an MMO: you are dropped into the world with tasks; the first steps teach taking a task, collecting ore, flying back and handing in (Night shift as a short chain, Earth Control talks); the tutorial can be skipped and never pauses the game. — User
 - 2026-12-16 — Daily hook: a login reward that rises each day up to day 7, then stays the same; it gives Antimatter; a missed day sends it back to day 1. Beside it the lab fills while you are away and its upgrades take time (no upgrade queue). — User
 
@@ -105,6 +108,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-06 — The lab runs three slots at once, each one at a time and never blocking another: one upgrade, one craft (the rest queue), one research. — User
 - 2026-12-13 — The lab works everywhere except in a fight (it refuses orders then). — User
 - 2026-12-15 — Lab rules (AI's first values in `data/lab*.json`, stay until real play is measured): the queue counts every job and a job pays its gas when queued; zone multiplies collecting (Haven x1, Frontier x1.2, Badlands x1.5, Void x2); parts at most 99 and unlock at player level 8; an upgrade step is paid out of a tank, so its gas must fit the tank of the level before. Collectors and tanks go to level 10 (2026-12-15). — AI
+- 2026-12-17 — Lab level 9 and level 10 each open one new research. — User
 - 2026-12-13 — Lab screen: the 3D room on the left, its menu always open on the right; clicking a machine selects it, never zooms. Picks: "Plates on the machines", "The glass is the gauge", "Machine close-up", "Tube bench"; the flow is a highlight, not a screen. Camera tilts to 45° from straight down, never past 60°. — User
 - 2026-12-15 — Lab model: "Warm workshop"; about 25 000 triangles, it is shown alone and briefly; three blocks (gas, crafting, research); collectors that liquefy gas above the tanks; glowing see-through liquids, warm light without shadows (2026-12-14). The level strips of the tanks are their own objects so the screen can fill them. — User
 
@@ -130,6 +134,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-12 — Trade: sell resources and buy modules at a station; Trade screen is a counter offer with sell, buy and cells tabs. — User
 - 2026-12-11 — Foe numbers and the lab's first values stay as guessed until the slice is played; balance after. — User
 - 2026-12-16 — The year splits 24 / 80 / 160 / 100 hours between the Milky Way, Ember Reach, Shroud and the Halo; the last weeks finish M4 with ores and salvage from all four galaxies. — User
+- 2026-12-17 — The year plan gives every planned thing a set hour (`balance.year.plan`, the release plan) instead of spreading it evenly; the gap limits stay (1 / 2 / 3 / 5 / 7 h) and pass with the new fillers (bounties, Umbra thread, third Shroud modules, lab levels 9-10). — User
 
 ## GUI and design system
 - 2026-12-13 — GUI look: "Console glass" (flat dark glass panels, thin cyan light, blue hologram menu items; "Corner brackets" also liked); the pixel-art GUI is replaced; slowly toward hologram. Typeface Inter SemiBold, our own 2-unit line icons, Fit icon "Hull plan". Rejected as too big: "Emitter fan". — User; AI

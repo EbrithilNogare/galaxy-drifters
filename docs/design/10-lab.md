@@ -44,6 +44,6 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Recipes unlocked later by missions** (today by level only).
 - **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
 - **The lab's keystone** on the skill board (Build branch): offline time 8 h → 16 h.
-- **Levels 9 and 10** of collectors and tanks also cost Antimatter (`08-progress.md` → Antimatter).
+- **Levels 9 and 10** of collectors and tanks also cost Antimatter (`08-progress.md` → Antimatter). Lab level 9 and level 10 each open one new research.
 - **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).
 - **Sunlighter research** in the Halo: one topic per Halo system (`03-universe-zones.md`).

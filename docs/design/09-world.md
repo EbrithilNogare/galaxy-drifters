@@ -41,7 +41,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 | **Tesk** | Shroud | built: turned squares | hostile ships that keep their longest reach, but the best market | prices move |
 | **The Hush** | Shroud, the Halo | other ships stuck together | always hostile; cannot be killed, only driven off | stay unseen |
 - 5 ships each (scout, worker, warship, carrier, boss), no grid inside.
-- 2 alien modules each for now, later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
+- 2 alien modules each for now (3 for Oolm, Tesk and Umbra), later 5 or more (`species[].modules`): odd shapes on the grid, an effect no human module has. Each home system sells them for Lode and its drop (`02-resources.md`).
 - Every species builds stations shaped like its ships; you can dock at all of them, each with a safe zone. No friendly alien pilots: you overhear their chat.
 - **The Hush** is life in dark matter, the one enemy every species fears; it comes out around burned-out stars.
 - **Races (candidates, `13-races.md`):** six more shape rules; Umbra become a small faction in Shroud (they hear you in the dark and through a cloak), the rest wait.
@@ -51,7 +51,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - Battlefields where two species meet: the Burn (Krett and Wenna), the Scar (Oolm and Tesk): radiation drains shields in the whole system, wreck fields hold both species' drops, mines wait in the dark.
 
 ### Missions and paints
-- Four **chapters** in order, one per galaxy: the Milky Way ends with the Sunlighter base; Ember and Shroud each bring their species and a Sunlighter map; the Halo ends with a map that points further. Two **side threads**, the Wakeful and the Hush, open beside them. Every mission adds a line to the history page (`learn`). A discovery's reward shows as unknown (`secret`) until done.
+- Four **chapters** in order, one per galaxy: the Milky Way ends with the Sunlighter base; Ember and Shroud each bring their species and a Sunlighter map; the Halo ends with a map that points further. Three **side threads** open beside them: the Wakeful (4, Milky Way to Ember Reach), the Umbra (3, Shroud) and the Hush (4, Shroud to the Halo). Every mission adds a line to the history page (`learn`). A discovery's reward shows as unknown (`secret`) until done.
 - **Mission kinds** (`docs/decisions.md` → Missions): clues, anomalies, black boxes, signals, storms and waves, chases, defence, beacons, nebula samples, sneaking, rescues, star-map puzzles, artefacts, boss lairs, Hush trails, history fragments. Straightforward: hard to fight, never hard to figure out. Half of them may be plain kill or mine tasks with a story line on top. No mission asks to kill the Hush.
-- Contracts: collect, deliver, hunt; side missions: bounties and hauling without a time limit.
-- **Paints:** steel from the start, three bought at stations, two won by finishing a side thread, more from achievements.
+- Contracts: collect, deliver, hunt; side missions: named bounties once each (`08-progress.md`) and hauling without a time limit.
+- **Paints:** steel from the start, three bought at stations, two won by finishing the Wakeful and Hush threads, more from achievements.

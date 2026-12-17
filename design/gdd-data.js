@@ -288,14 +288,14 @@ window.GDD = {
       { ship: "nano",  mark: 1, place: "milky", by: 0 },
       { ship: "micro", mark: 1, place: "milky", by: 0.5 },
       { ship: "mili",  mark: 1, place: "milky", by: 3 },
-      { ship: "mids",  mark: 2, place: "milky", by: 10 },
-      { ship: "midt",  mark: 2, place: "ember",  by: 24 },
-      { ship: "bigs",  mark: 2, place: "ember",  by: 45 },
-      { ship: "bigt",  mark: 3, place: "ember",  by: 75 },
-      { ship: "max",   mark: 3, place: "shroud", by: 115 },
-      { ship: "maxs",  mark: 3, place: "shroud", by: 160 },
-      { ship: "maxf",  mark: 3, place: "shroud", by: 210 },
-      { ship: "maxt",  mark: 3, place: "halo",   by: 265 },
+      { ship: "mids",  mark: 2, place: "milky", by: 11 },
+      { ship: "midt",  mark: 2, place: "ember",  by: 25 },
+      { ship: "bigs",  mark: 2, place: "ember",  by: 47 },
+      { ship: "bigt",  mark: 3, place: "ember",  by: 78 },
+      { ship: "max",   mark: 3, place: "shroud", by: 121 },
+      { ship: "maxs",  mark: 3, place: "shroud", by: 166 },
+      { ship: "maxf",  mark: 3, place: "shroud", by: 216 },
+      { ship: "maxt",  mark: 3, place: "halo",   by: 274 },
       { ship: "maxt",  mark: 4, place: "halo",   by: 365, also: { "laser:4": 16, "thruster:4": 8 } },
     ],
     // Guesses about playing. Replace them with measured values once the game runs.
@@ -309,6 +309,68 @@ window.GDD = {
       contractMinutes: 10,
       findEnemy: 45,        // seconds between two fights
       enemyFill: 0.4, bossFill: 0.6, enemyAim: 0.7, // how much of its slots an enemy uses, how often it hits
+    },
+    // The year plan (docs/design/08-progress.md → The year of play), checked by tools/balance.js: ship goals (path above) follow its hours, the
+    // galaxy of every path step is the galaxy of its hour, and no phase goes longer than its gap without something new. Hours = day n for 1 h a day.
+    year: {
+      from: 1, // the first session (hours 0-1) is not checked
+      phases: [ // a phase runs from the last phase's end (or from) to until; gap = the longest stretch without something new; place = galaxy of those hours
+        { name: "First week",  until: 7,   gap: 1, place: "milky" },
+        { name: "Milky Way",   until: 24,  gap: 2, place: "milky" },
+        { name: "Ember Reach", until: 104, gap: 3, place: "ember" },
+        { name: "Shroud",      until: 264, gap: 5, place: "shroud" },
+        { name: "The Halo",    until: 365, gap: 7, place: "halo" },
+      ],
+      // New things that are not ships (ships and the first M2/M3/M4 modules come from the simulation), each at a set hour: the release plan the
+      // content follows (day n = hour n). The source comes after each line (08 = docs/design/08-progress.md, 03 = 03-universe-zones.md,
+      // 09 = 09-world.md, dec = docs/decisions.md); hours the docs do not give were set by hand on 2026-12-17 so no phase passes its gap.
+      plan: [
+        // First week
+        { what: "daily reward", at: [1.5] }, { what: "first lone Wakeful", at: [5] },              // 08 year table: First week
+        // Milky Way (9 systems; Sol is the start, the Narrows the first jump)
+        { what: "Milky Way systems", at: [4, 6, 8, 12.5, 17.5, 20, 22, 23] },                    // 03 Planned: 9 systems; 08: one about every 2 hours
+        { what: "chapter 1 missions", at: [2.2, 9, 18.5, 22.5] },                                  // 09 Missions: 6 (Night shift in the first hour, the base the last); the 2nd gives the jump drive
+        { what: "Mid Speed skill board (level 10)", at: [11] }, { what: "Ocean paint", at: [13] }, // 08 year table: h11; dec Paints
+        { what: "Wakeful pirate den", at: [15] },                                                // 08 year table: Milky Way
+        { what: "boss Oru", at: [16] }, { what: "boss the Quiet One", at: [21] },                // 08 year table: h16, h21; dec 2026-12-07 named bosses
+        { what: "Sunlighter base, the tunnel through the Drain", at: [24] },                     // 08 year table: h24, level 14
+        { what: "Wakeful side thread (4), ends with the red paint", at: [19.5, 40, 75.5, 96] },  // 09 Missions: 4; 08 year table: ends in Ember Reach
+        // Ember Reach (9 systems)
+        { what: "Krett packs", at: [26] }, { what: "Wenna", at: [35] },                          // 08 year table: h26, h35
+        { what: "Ember Reach systems", at: [28, 37.5, 45, 54, 62.5, 70, 82.5, 93.5, 101.5] },     // 03 Planned: 9 systems
+        { what: "chapter 2 missions", at: [30.5, 49, 65, 87.5, 98.5] },                          // 09 Missions: 6, the last is the second map
+        { what: "Krett: 2 alien modules, language", at: [33, 42.5, 67.5] },                      // 09 Species: 2 modules each; data/labresearch.json: a language
+        { what: "Wenna: 2 alien modules, language", at: [51.5, 72.8, 85] },                      // same
+        { what: "the Burn, radiation", at: [55] },                                               // 08 year table: h55
+        { what: "Krett bounty", at: [57.5] }, { what: "Wenna bounty", at: [91] },               // dec 2026-12-17 named bounties
+        { what: "boss Krett", at: [60] }, { what: "boss Wenna", at: [80] },                      // 08 year table: h60, h80
+        { what: "Moss paint", at: [66] },                                                        // dec Paints: bought at stations
+        { what: "second Sunlighter map", at: [104] },                                            // 08 year table: end of Ember Reach
+        // Shroud (7 systems)
+        { what: "Oolm and dark systems", at: [106] }, { what: "Tesk market", at: [120] },        // 08 year table: h106, h120
+        { what: "Shroud systems", at: [109, 118, 132, 154, 178, 208, 231.5] },                     // 03 Planned: 7 systems
+        { what: "chapter 3 missions", at: [112, 146, 181, 219, 256] },                           // 09 Missions: 6, the last is the third map
+        { what: "Oolm: 2 alien modules, language", at: [115, 128, 150] },                        // 09 Species: 2 modules each
+        { what: "Tesk: 2 alien modules, language", at: [136, 161, 192] },                        // same
+        { what: "Umbra arrival, who hear you in the dark", at: [124] },                          // 08 year table; dec 2026-12-16 the Shroud race is Umbra
+        { what: "Umbra: 2 alien modules", at: [169, 223] },                                      // dec 2026-12-16 modules 2 per species
+        { what: "Umbra side thread (3)", at: [143, 188, 227] },                                  // dec 2026-12-17 Umbra thread
+        { what: "Sand paint", at: [130] },                                                       // dec Paints: bought at stations
+        { what: "boss Oolm", at: [140] }, { what: "boss Tesk", at: [175] },                      // 08 year table: h140, h175
+        { what: "lab level 9", at: [157] }, { what: "lab level 10", at: [212] },                 // dec 2026-12-17 lab levels 9 and 10 each open a research
+        { what: "Tesk bounty", at: [172] }, { what: "Oolm bounty", at: [196] }, { what: "Umbra bounty", at: [244] }, // dec 2026-12-17 named bounties
+        { what: "the Scar", at: [185] }, { what: "first Hush in the Hollow", at: [200] },        // 08 year table: h185, h200
+        { what: "third alien module (Oolm, Tesk, Umbra)", at: [204, 236, 252] },                 // dec 2026-12-17 a third module for the Shroud species
+        { what: "boss the Hive", at: [240] }, { what: "third Sunlighter map", at: [264] },       // 08 year table: h240; end of Shroud
+        { what: "Hush side thread (4), ends with the night paint", at: [200, 248, 298, 322] },   // 09 Missions: 4; 08 year table: opens at h200, ends in the Halo
+        // The Halo (6 systems)
+        { what: "Halo systems", at: [268, 286, 304, 316, 328, 346] },                            // 03 Planned: 6 systems
+        { what: "chapter 4 missions", at: [280, 310, 352] },                                     // 09 Missions: 4, the last is the final map
+        { what: "second Hush boss", at: [340] },                                                 // 08 year table: Halo
+        { what: "last map, pointing past the Halo", at: [365] },                                 // 08 year table: Halo
+        // The whole year
+        { what: "skill keystone", at: [100, 163, 260, 292, 334, 358.5] },                        // 08 Planned: six keystones; the whole board is taken by the end of the year
+      ],
     },
   },
 
