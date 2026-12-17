@@ -561,9 +561,9 @@ window.GDD_DATA = {
    "offers": 4,
    "refreshMinutes": 10,
    "collect": 1.2,
-   "min": 40,
-   "max": 200,
-   "step": 10,
+   "min": 150,
+   "max": 500,
+   "step": 50,
    "resources": [
     "iron"
    ],
@@ -1094,7 +1094,7 @@ window.GDD_DATA = {
  "levels": [
   {
    "id": "default",
-   "perLevel": 55
+   "perLevel": 280
   }
  ],
  "light": [
@@ -1477,7 +1477,7 @@ window.GDD_DATA = {
  "mining": [
   {
    "id": "default",
-   "perRock": 70,
+   "perRock": 15,
    "cellsAtX1": 2,
    "bracket": "#ff8a1e",
    "bracketQueued": 0.42,
@@ -2110,7 +2110,7 @@ window.GDD_DATA = {
    "size": "Small",
    "role": "All-round",
    "level": 3,
-   "price": 30000,
+   "price": 32000,
    "floors": 1,
    "w": 3,
    "h": 3,
@@ -2128,7 +2128,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Speed",
    "level": 6,
-   "price": 110000,
+   "price": 115000,
    "floors": 2,
    "w": 2,
    "h": 5,
@@ -2146,7 +2146,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Transporter",
    "level": 10,
-   "price": 500000,
+   "price": 410000,
    "floors": 2,
    "w": 3,
    "h": 6,
@@ -2164,7 +2164,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 900000,
+   "price": 835000,
    "floors": 2,
    "w": 3,
    "h": 7,
@@ -2182,7 +2182,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 1800000,
+   "price": 2000000,
    "floors": 2,
    "w": 4,
    "h": 8,
@@ -2200,7 +2200,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 2800000,
+   "price": 3145000,
    "floors": 2,
    "w": 5,
    "h": 8,
@@ -2218,7 +2218,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 3800000,
+   "price": 4150000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -2236,7 +2236,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 5200000,
+   "price": 5870000,
    "floors": 2,
    "w": 4,
    "h": 7,
@@ -2254,7 +2254,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 7500000,
+   "price": 7730000,
    "floors": 3,
    "w": 5,
    "h": 9,
@@ -2697,7 +2697,7 @@ window.GDD_DATA = {
    "own": "oolm",
    "zone": "badlands",
    "rule": "dark",
-   "only": "Oolm drifting in the dark"
+   "only": "Oolm drifting in the dark; an Umbra harbour listens for them"
   },
   {
    "id": "hollow",
@@ -2716,7 +2716,7 @@ window.GDD_DATA = {
    "own": "hush",
    "zone": "void",
    "rule": "dark",
-   "only": "Burned-out stars. The Hush"
+   "only": "Burned-out stars. The Hush and the Hive's lair"
   },
   {
    "id": "setik",

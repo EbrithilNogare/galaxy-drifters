@@ -8,7 +8,7 @@ XP and levels, ranks, missions and contracts, and the balance of the year of pla
 ## Built
 ### Levels
 - XP counts what you do, not what it is worth, so levels follow time played. What pays XP is data (`data/xp.json`: the event and the amount). Paid today: a rock taken (1), each kind of mineral sold (2), a contract done (40), a main mission done (60).
-- Level n needs n × 55 XP for the next level (`data/levels.json`).
+- Level n needs n × 280 XP for the next level (`data/levels.json`).
 - Ships and mark levels of modules need a player level (`ships.json` `level`, `marks.json` `level`). Getting a lost ship back needs none. A level-up shows a popup.
 - Lab recipes, collectors and research also unlock by level (`10-lab.md`).
 
@@ -67,7 +67,7 @@ A plan, not built. Drawn from the picks of planning round 1 (galaxy split 24 / 8
 | First week | 1-7 | The Mili (h3); the daily reward; M2 modules (level 5); the jump drive from a mission and the first jump to the Narrows (second station, Copper and Cobalt); the first lone Wakeful in a Badlands system | 1 h |
 | Milky Way | 7-24 | The Mid Speed (h11) and the skill board (level 10); one new system about every 2 hours, its feature and clue; a Wakeful pirate den; the Ocean paint; Oru (h16) and the Quiet One (h21) in the Fence; chapter 1 ends at the Sunlighter base (h24, level 14) | 2 h |
 | Ember Reach | 24-104 | The tunnel through the Drain; the Mid Transporter (h25); Krett packs (h26) and the Wenna (h35); the first alien modules at their home systems; language research; M3 modules (level 18); the Big Speed (h47); the Burn, radiation (h55); the Krett boss (h60); the Big Transporter (h78); the Wenna boss (h80); the Krett and Wenna bounties; the Wakeful side thread ends (red paint); the second Sunlighter map | 3 h |
-| Shroud | 104-264 | Oolm and dark systems (h106); the Tesk market (h120); the Umbra, who hear you in the dark, and their side thread; a third alien module for Oolm, Tesk and Umbra; lab levels 9 and 10; the Oolm, Tesk and Umbra bounties; the Max (h121); the Oolm boss (h140); the Max Speed (h166); the Tesk boss (h175); the Scar (h185); the first Hush in the Hollow and its side thread: it cannot be killed (h200); the Max Fighter (h216); M4 modules (level 42); the Hive (h240); the third map | 5 h |
+| Shroud | 104-264 | Oolm and dark systems (h106); the Tesk market (h120); the Umbra in Uloh, who hear you in the dark, and their side thread; a third alien module for Oolm, Tesk and Umbra; lab levels 9 and 10; the Oolm, Tesk and Umbra bounties; the Max (h121); the Oolm boss (h140); the Max Speed (h166); the Tesk boss (h175); the Scar (h185); the first Hush in the Hollow and its side thread: it cannot be killed (h200); the Max Fighter (h216); M4 modules (level 42); the Hive in the Hollow (h240); the third map | 5 h |
 | The Halo | 264-365 | The Max Transporter (h274); no stations, quiet horror among perfect Sunlighter systems, one lab research each; the second Hush boss; the Hush thread ends (night paint); the last map, pointing past the Halo; the last weeks finish M4 with ores and salvage from all four galaxies | 7 h |
 | After the year | 365+ | Nothing special: the year is the game; more galaxies may come in updates | |
 

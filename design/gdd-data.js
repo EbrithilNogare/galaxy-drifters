@@ -162,7 +162,7 @@ window.GDD = {
     { id: "wenna", name: "",              of: "wenna",                 at: "wehla" },
     { id: "oolm",  name: "",              of: "oolm",                  at: "lohun" },
     { id: "tesk",  name: "",              of: "tesk",                  at: "setik" },
-    { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "berth" },
+    { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "hollow" },
     { id: "hush2", name: "",              of: "hush",                  at: "halo" },
   ],
 
@@ -300,13 +300,13 @@ window.GDD = {
     ],
     // Guesses about playing. Replace them with measured values once the game runs.
     guess: {
-      busy: 0.6,            // share of the time really spent working; the rest is looking, fitting, reading the map
-      rockGap: 510,         // px between two rocks (2 per screen)
+      busy: 0.8,            // share of the time really spent working (2026-12-17: the playthrough bot at skill 0.8, humans' stand-in)
+      rockGap: 150,         // px between two rocks, fitted so the model earns what the playthrough bot earns in Sol
       straight: 0.6,        // average speed compared to top speed
-      look: 3,              // seconds to see and click the next rock
+      look: 0.5,            // seconds to see and click the next rock (the bot's click)
       pickup: 1.35,         // seconds to pick it up
       dock: 20,             // seconds to sell and leave
-      contractMinutes: 10,
+      contractMinutes: 3,   // the bot finishes about 19 an hour while mining
       findEnemy: 45,        // seconds between two fights
       enemyFill: 0.4, bossFill: 0.6, enemyAim: 0.7, // how much of its slots an enemy uses, how often it hits
     },
@@ -397,8 +397,8 @@ window.GDD = {
         { h: 82.5, kind: "research", name: "Wenna language", do: "Buy a book, research it (4 h)", at: "wehla", pic: "drop_silk" },
         { h: 85,   kind: "bounty",   name: "Bounty: Long Thread", idea: true, do: "Hunt a Wenna sniper and its escort, once", at: "senn", pic: "wenna_carrier", gets: "Lode, Antimatter, skill point" },
         { h: 87.5, kind: "contract", name: "Alien contracts", idea: true, do: "Krett and Wenna stations' contracts, now readable", at: "kilns", pic: "astation_wenna" },
-        { h: 91,   kind: "side",     name: "The quiet one", do: "Go home and stop the Quiet One", at: "fence", pic: "maxf", thread: "wakeful", gets: "Red paint" },
-        { h: 93.5, kind: "research", name: "Wenna Silk", do: "Research the drop in the lab", at: "wehla", pic: "drop_silk" },
+        { h: 90.5, kind: "side",     name: "The quiet one", do: "Go home and stop the Quiet One", at: "fence", pic: "maxf", thread: "wakeful", gets: "Red paint" },
+        { h: 93.2, kind: "research", name: "Wenna Silk", do: "Research the drop in the lab", at: "wehla", pic: "drop_silk" },
         { h: 96,   kind: "skill",    name: "Keystone: Mining robot", idea: true, do: "Finish the Mining branch: a module that picks up rocks", at: "kilns", pic: "module_pickup_1x1" },
         { h: 98.5, kind: "title",    name: "Title: Reach-walker", idea: true, do: "Visit every Ember system", at: "kilns", pic: "gdd:achievements" },
         { h: 101.2, kind: "mission", name: "A map in the wrecks", do: "Follow a pattern in the wrecks of both sides", at: "burn", pic: "wreck_old", thread: "ember" },
@@ -411,7 +411,7 @@ window.GDD = {
         { h: 117,  kind: "module",   name: "Lightless Drive", do: "Buy it at Lohun: enemies see you at half the distance", at: "lohun", pic: "drop_gel" },
         { h: 118,  kind: "system",   name: "Tessar", do: "Tesk tolls on every jump", at: "tessar", pic: "tesk_scout" },
         { h: 120,  kind: "system",   name: "Setik", do: "Tesk home: the best market, prices move", at: "setik", pic: "astation_tesk" },
-        { h: 124,  kind: "species",  name: "Umbra", idea: true, do: "In Uloh's dark they hear you; the cloak does not hide you", at: "uloh", pic: "umbra_scout" },
+        { h: 124,  kind: "species",  name: "Umbra", do: "In Uloh's dark they hear you; the cloak does not hide you", at: "uloh", pic: "umbra_scout" },
         { h: 128,  kind: "mission",  name: "A book for the lab", do: "Buy a Tesk book: Tesk language (8 h)", at: "setik", pic: "drop_glyphs", thread: "shroud" },
         { h: 130,  kind: "paint",    name: "Sand paint", do: "Buy it at Setik", at: "setik", pic: "gdd:garage" },
         { h: 132,  kind: "research", name: "Oolm language", do: "A Tesk book in Oolm, researched (8 h)", at: "setik", pic: "drop_gel" },
@@ -443,7 +443,7 @@ window.GDD = {
         { h: 227,  kind: "side",     name: "The Listener", idea: true, do: "Clear the Umbra lair", at: "uloh", pic: "umbra_boss", thread: "umbra" },
         { h: 231.5, kind: "skill",   name: "Keystone: Cloak", idea: true, do: "Finish the Combat branch: 30 s invisible for 20 xenon", at: "setik", pic: "module_shield_2x2" },
         { h: 236,  kind: "module",   name: "Price Lens", idea: true, do: "Tesk module: shows where each ore sells best", at: "setik", pic: "drop_glyphs" },
-        { h: 240,  kind: "boss",     name: "Boss: The Hive", idea: true, do: "Beat the Hush hive in the Hollow", at: "hollow", pic: "hush_boss" },
+        { h: 240,  kind: "boss",     name: "Boss: The Hive", do: "Beat the Hush hive in the Hollow", at: "hollow", pic: "hush_boss" },
         { h: 244,  kind: "bounty",   name: "Bounty: The Deaf One", idea: true, do: "Hunt the Umbra who cannot hear; it fights by sight", at: "uloh", pic: "umbra_fighter", gets: "Lode, Antimatter, skill point" },
         { h: 248,  kind: "side",     name: "Glass that hums", do: "Bring 200 Voidglass from where the Hush has been", at: "hollow", pic: "ore_cubic_4", thread: "hush" },
         { h: 252,  kind: "module",   name: "Bell", idea: true, do: "Umbra module: a sound that stops nearby engines for 3 s", at: "uloh", pic: "umbra_warship" },

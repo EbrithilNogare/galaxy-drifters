@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using GD.Core.Sim;
 using GD.Data;
+using GD.Features.Levels.Sim;
 using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
@@ -31,7 +32,7 @@ namespace GD.App.Sim.Tests
             At(1001, "trade.sell", player);
             At(1006, "trade.buy:repair:1", player);
             At(1011, "fit.place:repair:1", player, 1, 0);
-            At(1030, "levels.grant", player, 60);
+            At(1030, "levels.grant", player, LevelTuning.Of(Repo()).PerLevel);   // data/levels.json: one level
             At(1031, "lab.away:10800", player);
             At(1040, "lab.craft:cell", player);
             At(1041, Pickups.Take, 10);
@@ -61,7 +62,7 @@ namespace GD.App.Sim.Tests
         {
             var played = Played(out var player);
             var first = GameSave.Capture(played, player, null, Now);
-            Assert.That((first.Lode, first.Xp, first.Level, first.Cargo.Sum(), first.Lab.Queue.Count), Is.EqualTo((410, 65, 2, 105, 1)), "the play changed what is saved");
+            Assert.That((first.Lode, first.Xp, first.Level, first.Cargo.Sum(), first.Lab.Queue.Count), Is.EqualTo((246, 5 + LevelTuning.Of(Repo()).PerLevel, 2, 23, 1)), "the play changed what is saved");
             Assert.That(first.Stock.Single(s => s.Module == "repair").Count, Is.EqualTo(1));
             var text = Text(first);
             TestContext.Out.WriteLine(text);

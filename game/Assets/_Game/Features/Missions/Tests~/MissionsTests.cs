@@ -36,11 +36,12 @@ namespace GD.Features.Missions.Tests
             var o = Orders(sim, player);
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("night-shift"));
             Assert.That((o.Track, o.Active.Count, o.Offers.Count), Is.EqualTo(("m", 0, 4)));
+            var t = ContractTuning.Of(AppSimTests.RepoData());   // data/contracts.json
             foreach (var j in o.Offers)
             {
                 Assert.That(j.Resource, Is.EqualTo("iron"));
-                Assert.That(j.N % 10, Is.Zero);
-                Assert.That(j.N, Is.InRange(40, 200));
+                Assert.That(j.N % t.Step, Is.Zero);
+                Assert.That(j.N, Is.InRange(t.Min, t.Max));
                 Assert.That(j.Pay, Is.EqualTo((int)System.Math.Round(j.N * 1.2)), "Iron sells for 1, a contract pays 1.2 times that");
             }
             Assert.That(o.Offers.Select(j => j.Pay), Is.Ordered, "cheapest first");

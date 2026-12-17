@@ -180,7 +180,7 @@ const sp = [
   { n: 'Earth', p: 'station_disc', g: 'Milky Way', l: 'One Earth; pilots are friendly, the Mining crew fights back' },
   { n: 'The Wakeful', p: 'mili', g: 'Milky Way', l: 'Raiders who left Earth\'s companies; they kite' },
   ...G.species.filter(s => s.id !== 'hush').map(s => ({ n: s.name, p: s.id + '_warship', g: G.universe.galaxies.find(g => g.id === s.galaxy)?.name, l: s.learn })),
-  { n: 'Umbra', p: 'umbra_warship', g: 'Shroud (Uloh)', l: umbra ? 'They see with sound: the dark and the cloak do not hide you' : '', idea: 1 },
+  { n: 'Umbra', p: 'umbra_warship', g: 'Shroud (Uloh)', l: umbra ? 'They see with sound: the dark and the cloak do not hide you' : '' },
   { n: 'The Hush', p: 'hush_warship', g: 'Shroud, the Halo', l: 'Life in dark matter; cannot be killed, only driven off' }];
 $('spcards').innerHTML = sp.map(s => `<div class="card">${img(s.p, s.n)}<b>${esc(s.n)}</b><small>${esc(s.g)}<br>${esc(s.l)}${s.idea ? ' <span class="idea">proposal</span>' : ''}</small></div>`).join('');
 $('zones').innerHTML = G.zones.map(z => `<span class="chip" style="color:${esc(z.color)}">${esc(z.name)}</span>`).join('');

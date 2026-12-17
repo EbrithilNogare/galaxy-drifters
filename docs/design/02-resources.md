@@ -16,7 +16,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 ### Minerals
 - 10 minerals in `data/resources.json` (tier 1–5, each with its glow colour). Tiers 1–2 have real names, 3–5 invented.
 - **Iron** is the only one with a rock model: look **Cubic** (intergrown blocks, every third one glowing ore; `ore_cubic_2/3/4`). Seeded, low poly, `vein` materials take the mineral's colour.
-- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 70 pieces × richness (`mining.json`).
+- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 15 pieces × richness (`mining.json`).
 - Same model in space and in the cargo.
 
 ### The ore field

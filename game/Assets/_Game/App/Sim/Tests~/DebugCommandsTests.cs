@@ -18,18 +18,21 @@ namespace GD.App.Sim.Tests
             return sim;
         }
 
+        static int Almost(int need) => need - System.Math.Max(1, need / 100);
+
         [Test]
         public void XpPlusPutsTheXpAtNinetyNineShareOfTheNextLevelAndLevelsUpWhenItIsThereAlready()
         {
+            var per = LevelTuning.Of(AppSimTests.RepoData()).PerLevel;   // data/levels.json
             var sim = Game(out var player);
             sim.Send(new Command(LevelsFeature.Nearly, player));
             sim.Step(2);
             var x = sim.World.Find<Experience>().Get(player);
-            Assert.That((x.Level, x.Have, x.Need), Is.EqualTo((1, 54, 55)), "99% of 55 is 54.45: one point short of the level");
+            Assert.That((x.Level, x.Have, x.Need), Is.EqualTo((1, Almost(per), per)), "the level less its hundredth (at least one point): 278 of 280 today");
             sim.Send(new Command(LevelsFeature.Nearly, player));
             sim.Step(2);
             x = sim.World.Find<Experience>().Get(player);
-            Assert.That((x.Level, x.Have, x.Need), Is.EqualTo((2, 109, 110)), "already there: level 2, and 99% of 110 (109)");
+            Assert.That((x.Level, x.Have, x.Need), Is.EqualTo((2, Almost(per * 2), per * 2)), "already there: level 2, and the same share of it");
             sim.Send(new Command(LevelsFeature.Nearly, player));
             sim.Step(2);
             Assert.That(sim.World.Find<Experience>().Get(player).Level, Is.EqualTo(3), "every press climbs");

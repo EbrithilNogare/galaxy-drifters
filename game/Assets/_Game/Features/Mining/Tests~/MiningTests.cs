@@ -17,7 +17,10 @@ namespace GD.Features.Mining.Tests
             return text.Replace(from, to);
         }
 
-        /// <summary>smallHold: the cargo module of the fitted Nano gives nothing, so the hold is the class's own 200 (a cap test must not depend on the fitting feature's start gear).</summary>
+        /// <summary>What the fixed rocks (all rich 1.5) hold: data/mining.json perRock x 1.5, rounded as the Sim does.</summary>
+        static int RockLeft() => (int)(MiningTuning.Of(AppSimTests.RepoData()).PerRock * 1.5f + 0.5f);
+
+        /// <summary>smallHold: the cargo module of the fitted Nano gives nothing and the Nano's own hold is cut to one rock and a half (a cap test must not depend on the fitting feature's start gear).</summary>
         static Simulation Game(out int player, bool smallHold = false)
         {
             var data = AppSimTests.RepoData();
@@ -25,6 +28,7 @@ namespace GD.Features.Mining.Tests
             {
                 var files = AppSimTests.RepoFiles();
                 files["modules"] = Replaced(files["modules"], "\"cargo\":500", "\"cargo\":0");
+                files["ships"] = Replaced(files["ships"], "\"cargo\": 200", "\"cargo\": " + (RockLeft() + RockLeft() / 2));
                 data = GD.Data.DataSet.Load(files, FeatureList.Topics());
             }
             var sim = NewGame.Create(1, data, out player);
@@ -33,13 +37,13 @@ namespace GD.Features.Mining.Tests
         }
 
         [Test]
-        public void RocksFloatWhereTheDataSaysAndGiveSeventyTimesTheRichness()
+        public void RocksFloatWhereTheDataSaysAndGiveTheRichnessTimesPerRock()
         {
             var sim = Game(out _);
             var rocks = sim.World.Find<Rock>();
             Assert.That(rocks.Count, Is.GreaterThan(8 + 30), "the 8 fixed rocks and the ore field over the whole system");
             ref var r = ref rocks.Get(8);
-            Assert.That((r.Ore, r.Left, r.Cells), Is.EqualTo(("iron", 105, 3f)), "70 x 1.5, 3 cells across (docs/design/02-resources.md)");
+            Assert.That((r.Ore, r.Left, r.Cells), Is.EqualTo(("iron", RockLeft(), 3f)), "perRock x 1.5, 3 cells across (docs/design/02-resources.md)");
             Assert.That(sim.World.Bodies.Get(8).Pos, Is.EqualTo(new Vec2(-30, 11)));
         }
 
@@ -58,19 +62,20 @@ namespace GD.Features.Mining.Tests
         {
             var sim = Game(out var player, smallHold: true);
             var events = new List<(string Type, int Other, float Value)>();
-            sim.Send(new Command(Pickups.Take, 8));    // (-30, 11): 105
-            sim.Send(new Command(Pickups.Take, 9));    // (4, -21): the hold has 95 left of 200
+            var rock = RockLeft(); var room = rock / 2;
+            sim.Send(new Command(Pickups.Take, 8));    // (-30, 11): a whole rock
+            sim.Send(new Command(Pickups.Take, 9));    // (4, -21): the hold has half a rock left
             sim.Send(new Command(Pickups.Take, 10));    // (-66, -30): no room
             for (int i = 0; i < 90 * 30; i++)
             {
                 sim.Step();
                 foreach (var e in sim.Events.Items) if (e.Type == Mining.Sim.Mining.Taken || e.Type == Mining.Sim.Mining.Full) events.Add((e.Type, e.Other, e.Value));
             }
-            Assert.That(events[0], Is.EqualTo((Mining.Sim.Mining.Taken, 8, 105f)), "the first click first");
-            Assert.That(events[1], Is.EqualTo((Mining.Sim.Mining.Full, 9, 0f)).Or.EqualTo((Mining.Sim.Mining.Taken, 9, 95f)));
+            Assert.That(events[0], Is.EqualTo((Mining.Sim.Mining.Taken, 8, (float)rock)), "the first click first");
+            Assert.That(events[1], Is.EqualTo((Mining.Sim.Mining.Full, 9, 0f)).Or.EqualTo((Mining.Sim.Mining.Taken, 9, (float)room)));
             var hold = sim.World.Find<Hold>().Get(player);
-            Assert.That(hold.Items.Of("iron"), Is.EqualTo(200), "capped by the Nano's cargo (data/ships.json)");
-            Assert.That(sim.World.Find<Rock>().Get(9).Left, Is.EqualTo(10), "what did not fit stays in the rock");
+            Assert.That(hold.Items.Of("iron"), Is.EqualTo(rock + room), "capped by the Nano's cargo (cut in this test)");
+            Assert.That(sim.World.Find<Rock>().Get(9).Left, Is.EqualTo(rock - room), "what did not fit stays in the rock");
             Assert.That(sim.World.Alive(8), Is.False, "an emptied rock breaks up and goes");
             Assert.That(sim.World.Alive(10), Is.True, "no room: the third rock stays");
         }

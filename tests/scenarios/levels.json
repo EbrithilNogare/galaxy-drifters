@@ -1,22 +1,22 @@
 {
   "version": 1,
   "name": "levels",
-  "note": "Levels in a whole new game (data/levels.json perLevel 55: level 1 needs 55 XP, level 2 another 110): 54 XP is still level 1, one more is level 2 and a level.up event, 110 more is level 3 (xp 165) and a second event.",
+  "note": "Levels in a whole new game (data/levels.json perLevel 280: level 1 needs 280 XP, level 2 another 560): 279 XP is still level 1, one more is level 2 and a level.up event, 560 more is level 3 (xp 840) and a second event.",
   "start": {
     "seed": 1
   },
   "steps": [
     { "at": 1, "expect": { "path": "entities[id=1].level", "value": 1 } },
     { "at": 1, "expect": { "path": "entities[id=1].xp", "value": 0 } },
-    { "at": 2, "command": { "type": "levels.grant", "entity": 1, "point": [54, 0] } },
+    { "at": 2, "command": { "type": "levels.grant", "entity": 1, "point": [279, 0] } },
     { "at": 5, "expect": { "path": "entities[id=1].level", "value": 1 } },
-    { "at": 5, "expect": { "path": "entities[id=1].xp", "value": 54 } },
+    { "at": 5, "expect": { "path": "entities[id=1].xp", "value": 279 } },
     { "at": 6, "command": { "type": "levels.grant", "entity": 1, "point": [1, 0] } },
     { "at": 9, "expect": { "path": "entities[id=1].level", "value": 2 } },
     { "at": 9, "expect": { "event": "level.up", "entity": 1, "count": 1 } },
-    { "at": 10, "command": { "type": "levels.grant", "entity": 1, "point": [110, 0] } },
+    { "at": 10, "command": { "type": "levels.grant", "entity": 1, "point": [560, 0] } },
     { "at": 13, "expect": { "path": "entities[id=1].level", "value": 3 } },
-    { "at": 13, "expect": { "path": "entities[id=1].xp", "value": 165 } },
+    { "at": 13, "expect": { "path": "entities[id=1].xp", "value": 840 } },
     { "at": 13, "expect": { "event": "level.up", "entity": 1, "count": 2 } }
   ]
 }
