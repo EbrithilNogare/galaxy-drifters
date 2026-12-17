@@ -108,19 +108,21 @@ Somebody who finds a trick for 10 times the Lode: ${cheat.toFixed(0)} h, slowed 
 if (quick < end * B.fastest) bad.push(`the fastest way takes ${quick.toFixed(0)} h, it should take at least ${(end * B.fastest).toFixed(0)} h`);
 if (cheat < end * B.trick) bad.push(`with a coin trick everything takes only ${cheat.toFixed(0)} h, levels should keep it above ${(end * B.trick).toFixed(0)} h`);
 
-// The year plan (balance.year): every ship step stands in the galaxy of its hour, and no phase goes longer than its gap without something new.
-const Y = B.year, hours = Y.phases.map(p => p.until);
+// The year plan (balance.year): every ship step stands in the galaxy of its hour, and no checked phase (one with a gap) goes longer than its gap
+// without something new: a ship, the first M2/M3/M4 modules, or a step that is not small.
+const Y = B.year;
 const phaseAt = hour => Y.phases.findIndex(p => hour <= p.until);
 for (const r of normal) if (Y.phases[phaseAt(r.by)]?.place !== r.place) bad.push(`${r.ship} M${r.mark} is planned at ${r.by} h, which is ${Y.phases[phaseAt(r.by)]?.place ?? 'after the year'}, not ${r.place}`);
 const events = [];
 for (const r of normal) if (r.isNew) events.push({ h: r.bought, what: S.SHIP[r.ship].name + ' bought' });
 for (const m of [2, 3, 4]) { const r = normal.find(r => r.mark === m); if (r) events.push({ h: r.hour, what: 'M' + m + ' modules' }); }
-for (const p of Y.plan) for (const h of p.at) events.push({ h, what: p.what });
+for (const st of Y.steps) if (!st.small) events.push({ h: st.h, what: st.name });
 events.sort((a, b) => a.h - b.h);
 console.log('\nPhase         hours      events  longest gap  limit  between');
 Y.phases.forEach((p, i) => {
-  const start = i ? hours[i - 1] : Y.from, mine = events.filter(e => e.h > start && e.h <= p.until);
-  const line = [{ h: start, what: i ? 'phase start' : 'start of the checked time' }, ...mine, { h: p.until, what: 'phase end' }]; // the start counts as the last event before the first one
+  if (!p.gap) return;
+  const start = Y.phases[i - 1].until, mine = events.filter(e => e.h > start && e.h <= p.until);
+  const line = [{ h: start, what: 'phase start' }, ...mine, { h: p.until, what: 'phase end' }]; // the start counts as the last event before the first one
   let worst = { gap: 0 };
   for (let k = 1; k < line.length; k++) if (line[k].h - line[k - 1].h > worst.gap) worst = { gap: line[k].h - line[k - 1].h, from: line[k - 1], to: line[k] };
   console.log(p.name.padEnd(13), `${start}-${p.until}`.padEnd(9), String(mine.length).padStart(6), (worst.gap.toFixed(1) + ' h').padStart(12), (p.gap + ' h').padStart(6), ' ', `${worst.from.what} (${worst.from.h.toFixed(1)}) and ${worst.to.what} (${worst.to.h.toFixed(1)})`);

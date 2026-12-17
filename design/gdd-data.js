@@ -310,66 +310,166 @@ window.GDD = {
       findEnemy: 45,        // seconds between two fights
       enemyFill: 0.4, bossFill: 0.6, enemyAim: 0.7, // how much of its slots an enemy uses, how often it hits
     },
-    // The year plan (docs/design/08-progress.md → The year of play), checked by tools/balance.js: ship goals (path above) follow its hours, the
-    // galaxy of every path step is the galaxy of its hour, and no phase goes longer than its gap without something new. Hours = day n for 1 h a day.
+    // The year of play (docs/design/08-progress.md → The year of play): what the player does, hour by hour (day n = hour n for 1 hour a day).
+    // Ships are balance.path (their hours are its `by`); the first M2/M3/M4 modules come from the simulation. tools/balance.js checks that no
+    // phase goes longer than its gap without a step that is not small; tools/playthrough.js plays the built part and compares it with the steps' checks.
+    // step: h = hour, kind (film, tutorial, mission, side, bounty, boss, system, species, module, research, lab, skill, paint, unlock, contract, title, prep),
+    // name, do = what the player does (a few words), at = system id, pic = picture (design/renders/spec/<pic>_q.webp, or "gdd:<screen>"),
+    // gets = what it gives, small = a goal between new things (not counted for the gap), check = what tools/playthrough.js looks for (built parts only).
     year: {
-      from: 1, // the first session (hours 0-1) is not checked
-      phases: [ // a phase runs from the last phase's end (or from) to until; gap = the longest stretch without something new; place = galaxy of those hours
-        { name: "First week",  until: 7,   gap: 1, place: "milky" },
-        { name: "Milky Way",   until: 24,  gap: 2, place: "milky" },
-        { name: "Ember Reach", until: 104, gap: 3, place: "ember" },
-        { name: "Shroud",      until: 264, gap: 5, place: "shroud" },
-        { name: "The Halo",    until: 365, gap: 7, place: "halo" },
+      phases: [ // a phase runs from the last phase's end to until; gap = the longest stretch without something new (none: not checked)
+        { name: "First session", until: 1,   place: "milky", line: "Learn to mine, sell, fit and fight" },
+        { name: "First week",    until: 7,   gap: 1, place: "milky", line: "The Mili, the jump drive, the first other star" },
+        { name: "Milky Way",     until: 24,  gap: 2, place: "milky", line: "Eight systems, the Wakeful, the Sunlighter base" },
+        { name: "Ember Reach",   until: 104, gap: 3, place: "ember", line: "Krett and Wenna at war, the first alien modules" },
+        { name: "Shroud",        until: 264, gap: 5, place: "shroud", line: "The dark, the Tesk market, the Umbra, the Hush" },
+        { name: "The Halo",      until: 365, gap: 7, place: "halo", line: "Perfect empty systems; gather quietly while the Hush hunts" },
       ],
-      // New things that are not ships (ships and the first M2/M3/M4 modules come from the simulation), each at a set hour: the release plan the
-      // content follows (day n = hour n). The source comes after each line (08 = docs/design/08-progress.md, 03 = 03-universe-zones.md,
-      // 09 = 09-world.md, dec = docs/decisions.md); hours the docs do not give were set by hand on 2026-12-17 so no phase passes its gap.
-      plan: [
+      steps: [
+        // First session: the tutorial chain, then free play
+        { h: 0,    kind: "film",     name: "Intro film", do: "Watch the Mining Office's HR training (skippable)", at: "sol", pic: "station_disc", small: true },
+        { h: 0.02, kind: "tutorial", name: "Night shift 1/4", do: "Pick up 5 Iron rocks in the belt", at: "sol", pic: "ore_cubic_2", small: true, check: { has: "iron", n: 5 } },
+        { h: 0.05, kind: "tutorial", name: "Night shift 2/4", do: "Dock at Earth Station, sell the Iron", at: "sol", pic: "gdd:trade", small: true, check: { sold: "iron" } },
+        { h: 0.08, kind: "tutorial", name: "Night shift 3/4", do: "Buy a module, fit it on the grid", at: "sol", pic: "gdd:fit", small: true, check: { bought: "any" } },
+        { h: 0.13, kind: "side",     name: "Raiders at the belt", do: "Shoot a lone Wakeful Nano near Mars: the fight lesson", at: "sol", pic: "nano", thread: "wakeful", gets: "Scrap", small: true },
+        { h: 0.2,  kind: "lab",      name: "First lab job", do: "Start a 10-minute job in the lab", at: "sol", pic: "lab", small: true, check: { lab: "job" } },
+        { h: 0.25, kind: "tutorial", name: "Night shift 4/4", do: "Bring 300 Iron to Earth Station", at: "sol", pic: "station_disc", gets: "600 LD", small: true, check: { mission: "night-shift" } },
+        { h: 0.35, kind: "contract", name: "First contract", do: "Take and finish a Collect contract", at: "sol", pic: "gdd:missions", small: true, check: { contracts: 1 } },
+        { h: 0.7,  kind: "tutorial", name: "The Mining crew", do: "Dare to shoot an Earth Mining hauler; it shoots back", at: "sol", pic: "crew_hauler", gets: "Scrap", small: true, check: { kill: "crew" } },
+        { h: 0.9,  kind: "goal",     name: "Level 3", do: "Reach level 3 (the Mili's level)", at: "sol", pic: "gdd:account", small: true, check: { level: 3 } },
         // First week
-        { what: "daily reward", at: [1.5] }, { what: "first lone Wakeful", at: [5] },              // 08 year table: First week
-        // Milky Way (9 systems; Sol is the start, the Narrows the first jump)
-        { what: "Milky Way systems", at: [4, 6, 8, 12.5, 17.5, 20, 22, 23] },                    // 03 Planned: 9 systems; 08: one about every 2 hours
-        { what: "chapter 1 missions", at: [2.2, 9, 18.5, 22.5] },                                  // 09 Missions: 6 (Night shift in the first hour, the base the last); the 2nd gives the jump drive
-        { what: "Mid Speed skill board (level 10)", at: [11] }, { what: "Ocean paint", at: [13] }, // 08 year table: h11; dec Paints
-        { what: "Wakeful pirate den", at: [15] },                                                // 08 year table: Milky Way
-        { what: "boss Oru", at: [16] }, { what: "boss the Quiet One", at: [21] },                // 08 year table: h16, h21; dec 2026-12-07 named bosses
-        { what: "Sunlighter base, the tunnel through the Drain", at: [24] },                     // 08 year table: h24, level 14
-        { what: "Wakeful side thread (4), ends with the red paint", at: [19.5, 40, 75.5, 96] },  // 09 Missions: 4; 08 year table: ends in Ember Reach
-        // Ember Reach (9 systems)
-        { what: "Krett packs", at: [26] }, { what: "Wenna", at: [35] },                          // 08 year table: h26, h35
-        { what: "Ember Reach systems", at: [28, 37.5, 45, 54, 62.5, 70, 82.5, 93.5, 101.5] },     // 03 Planned: 9 systems
-        { what: "chapter 2 missions", at: [30.5, 49, 65, 87.5, 98.5] },                          // 09 Missions: 6, the last is the second map
-        { what: "Krett: 2 alien modules, language", at: [33, 42.5, 67.5] },                      // 09 Species: 2 modules each; data/labresearch.json: a language
-        { what: "Wenna: 2 alien modules, language", at: [51.5, 72.8, 85] },                      // same
-        { what: "the Burn, radiation", at: [55] },                                               // 08 year table: h55
-        { what: "Krett bounty", at: [57.5] }, { what: "Wenna bounty", at: [91] },               // dec 2026-12-17 named bounties
-        { what: "boss Krett", at: [60] }, { what: "boss Wenna", at: [80] },                      // 08 year table: h60, h80
-        { what: "Moss paint", at: [66] },                                                        // dec Paints: bought at stations
-        { what: "second Sunlighter map", at: [104] },                                            // 08 year table: end of Ember Reach
-        // Shroud (7 systems)
-        { what: "Oolm and dark systems", at: [106] }, { what: "Tesk market", at: [120] },        // 08 year table: h106, h120
-        { what: "Shroud systems", at: [109, 118, 132, 154, 178, 208, 231.5] },                     // 03 Planned: 7 systems
-        { what: "chapter 3 missions", at: [112, 146, 181, 219, 256] },                           // 09 Missions: 6, the last is the third map
-        { what: "Oolm: 2 alien modules, language", at: [115, 128, 150] },                        // 09 Species: 2 modules each
-        { what: "Tesk: 2 alien modules, language", at: [136, 161, 192] },                        // same
-        { what: "Umbra arrival, who hear you in the dark", at: [124] },                          // 08 year table; dec 2026-12-16 the Shroud race is Umbra
-        { what: "Umbra: 2 alien modules", at: [169, 223] },                                      // dec 2026-12-16 modules 2 per species
-        { what: "Umbra side thread (3)", at: [143, 188, 227] },                                  // dec 2026-12-17 Umbra thread
-        { what: "Sand paint", at: [130] },                                                       // dec Paints: bought at stations
-        { what: "boss Oolm", at: [140] }, { what: "boss Tesk", at: [175] },                      // 08 year table: h140, h175
-        { what: "lab level 9", at: [157] }, { what: "lab level 10", at: [212] },                 // dec 2026-12-17 lab levels 9 and 10 each open a research
-        { what: "Tesk bounty", at: [172] }, { what: "Oolm bounty", at: [196] }, { what: "Umbra bounty", at: [244] }, // dec 2026-12-17 named bounties
-        { what: "the Scar", at: [185] }, { what: "first Hush in the Hollow", at: [200] },        // 08 year table: h185, h200
-        { what: "third alien module (Oolm, Tesk, Umbra)", at: [204, 236, 252] },                 // dec 2026-12-17 a third module for the Shroud species
-        { what: "boss the Hive", at: [240] }, { what: "third Sunlighter map", at: [264] },       // 08 year table: h240; end of Shroud
-        { what: "Hush side thread (4), ends with the night paint", at: [200, 248, 298, 322] },   // 09 Missions: 4; 08 year table: opens at h200, ends in the Halo
-        // The Halo (6 systems)
-        { what: "Halo systems", at: [268, 286, 304, 316, 328, 346] },                            // 03 Planned: 6 systems
-        { what: "chapter 4 missions", at: [280, 310, 352] },                                     // 09 Missions: 4, the last is the final map
-        { what: "second Hush boss", at: [340] },                                                 // 08 year table: Halo
-        { what: "last map, pointing past the Halo", at: [365] },                                 // 08 year table: Halo
-        // The whole year
-        { what: "skill keystone", at: [100, 163, 260, 292, 334, 358.5] },                        // 08 Planned: six keystones; the whole board is taken by the end of the year
+        { h: 1.5,  kind: "unlock",   name: "Daily reward", do: "Come back tomorrow: Antimatter, rising for 7 days", at: "sol", pic: "gdd:account" },
+        { h: 2,    kind: "research", name: "Faster collecting I", do: "Research it in the lab (2 h)", at: "sol", pic: "lab", small: true },
+        { h: 2.2,  kind: "mission",  name: "Past Mars", do: "Carry parts to the silent miners past Mars", at: "sol", pic: "crew_miner", thread: "milky", gets: "Jump drive, fuel cell recipe" },
+        { h: 3,    kind: "lab",      name: "Collectors level 2", do: "Upgrade all four gas collectors to level 2", at: "sol", pic: "lab", small: true, check: { lab: "collectors", level: 2 } },
+        { h: 4,    kind: "system",   name: "The Narrows", do: "First jump: second station, Copper", at: "narrows", pic: "station_wheel" },
+        { h: 4.5,  kind: "contract", name: "Deliver contracts", do: "Carry ore between Sol and the Narrows", at: "narrows", pic: "midt", small: true },
+        { h: 5,    kind: "species",  name: "First lone Wakeful", do: "Meet a kiting raider; it ignores you until shot", at: "narrows", pic: "mili" },
+        { h: 5.5,  kind: "unlock",   name: "M2 modules", do: "Level 5: green, 1×2 modules", at: "sol", pic: "module_shield_1x2", small: true, check: { level: 5 } },
+        { h: 6,    kind: "system",   name: "The Shallows", do: "A quiet Haven: old mines, no enemies", at: "shallows", pic: "planet_terran" },
+        // Milky Way
+        { h: 8,    kind: "system",   name: "The Fence", do: "The border; Wakeful raiders; one star system looks too perfect", at: "fence", pic: "planet_rocky" },
+        { h: 8.5,  kind: "lab",      name: "Collectors level 3", do: "Upgrade the collectors", at: "sol", pic: "lab", small: true, check: { lab: "collectors", level: 3 } },
+        { h: 9,    kind: "mission",  name: "Copper from the Narrows", do: "Bring 200 Copper; the charts are wrong", at: "narrows", pic: "ore_cubic_3", thread: "milky" },
+        { h: 11,   kind: "skill",    name: "Skill board", do: "Level 10: spend your first skill points", at: "sol", pic: "gdd:account" },
+        { h: 12.5, kind: "system",   name: "The Drain", do: "See the black hole; nothing can cross it yet", at: "drain", pic: "hole_black" },
+        { h: 13,   kind: "paint",    name: "Ocean paint", do: "Buy it at the Narrows station", at: "narrows", pic: "gdd:garage" },
+        { h: 15,   kind: "side",     name: "Wakeful pirate den", do: "Clear a den of six raiders in the Fence", at: "fence", pic: "mili", gets: "Circuit Boards" },
+        { h: 16,   kind: "boss",     name: "Oru's lair", do: "Find Oru; he is too strong for now", at: "fence", pic: "bigs" },
+        { h: 17.5, kind: "system",   name: "The Sieve", do: "Badlands: Wakeful ambush on sight", at: "sieve", pic: "wreck_fresh" },
+        { h: 18.5, kind: "mission",  name: "The Sieve", do: "Destroy 5 Wakeful to open the road", at: "sieve", pic: "mili", thread: "milky" },
+        { h: 19.5, kind: "system",   name: "Greyfield", do: "Earth pilots mining old fields; Rose Quartz", at: "greyfield", pic: "crew_miner" },
+        { h: 20,   kind: "research", name: "Faster collecting II", do: "Research it in the lab (8 h)", at: "sol", pic: "lab", small: true },
+        { h: 21,   kind: "boss",     name: "The Quiet One's lair", do: "Find her; she shuts stations down", at: "fence", pic: "maxf" },
+        { h: 22,   kind: "system",   name: "The Breakers", do: "Wild Wakeful space", at: "breakers", pic: "rock_split_3" },
+        { h: 22.5, kind: "mission",  name: "An impossible star", do: "Fly to the system with planets in exact rings", at: "fence", pic: "planet_rocky", thread: "milky" },
+        { h: 23,   kind: "system",   name: "Last Light", do: "No station; the Wakeful sleep in their ships", at: "lastlight", pic: "wreck_old" },
+        { h: 23.2, kind: "side",     name: "Where they sleep", do: "Look at the Wakeful camp; touch nothing", at: "lastlight", pic: "bigs", thread: "wakeful" },
+        { h: 24,   kind: "mission",  name: "A pulse in the Fence", do: "Find the Sunlighter base (level 14)", at: "fence", pic: "base_sunlighter", thread: "milky", gets: "Crossing black holes" },
+        // Ember Reach
+        { h: 26,   kind: "system",   name: "The Swallow", do: "Come out of the Drain; a Krett pack calls the next", at: "swallow", pic: "krett_scout" },
+        { h: 28,   kind: "system",   name: "The Kilns", do: "Heat; a Krett and a Wenna station side by side", at: "kilns", pic: "astation_krett" },
+        { h: 29,   kind: "mission",  name: "The other side", do: "Look around the Kilns and report", at: "kilns", pic: "astation_wenna", thread: "ember" },
+        { h: 31,   kind: "research", name: "Krett language", do: "Buy a book, research it (4 h): their chat turns to English", at: "kilns", pic: "drop_teeth" },
+        { h: 33,   kind: "mission",  name: "Something for home", do: "Sell 200 Aurelite at an alien station", at: "kilns", pic: "ore_cubic_3", thread: "ember" },
+        { h: 35,   kind: "species",  name: "Wenna snipers", do: "Close the distance on webs that shoot from far", at: "kilns", pic: "wenna_scout" },
+        { h: 37.5, kind: "system",   name: "Trikk", do: "Krett home: heat, their station sells their modules", at: "trikk", pic: "krett_warship" },
+        { h: 40,   kind: "side",     name: "Oru, again", do: "Go home and destroy Oru with a fitted ship", at: "fence", pic: "bigs", thread: "wakeful" },
+        { h: 41,   kind: "unlock",   name: "M3 modules", do: "Level 18: blue, 2×2 modules with parts", at: "trikk", pic: "module_shield_2x2", small: true },
+        { h: 42.5, kind: "mission",  name: "Three, then four", do: "Leave a Krett pack before the fifth arrives", at: "trikk", pic: "krett_scout", thread: "ember", gets: "Shard Laser technology" },
+        { h: 44,   kind: "module",   name: "Shard Laser", do: "Buy it at Trikk: shots split in two", at: "trikk", pic: "gun_laser" },
+        { h: 45,   kind: "system",   name: "Kett", do: "Krett packs everywhere", at: "kett", pic: "krett_carrier" },
+        { h: 49,   kind: "system",   name: "Wehla", do: "Wenna home: webs between the rocks", at: "wehla", pic: "wenna_warship" },
+        { h: 51.5, kind: "mission",  name: "Slowly, in Wehla", do: "Reach the heart of the web, slowly", at: "wehla", pic: "wenna_worker", thread: "ember", gets: "Silk Cargo technology" },
+        { h: 53,   kind: "module",   name: "Silk Cargo", do: "Buy it at Wehla: cargo that weighs nothing", at: "wehla", pic: "drop_silk" },
+        { h: 55,   kind: "mission",  name: "The Burn", do: "Fly through the battlefield; radiation eats shields", at: "burn", pic: "wreck_fresh", thread: "ember" },
+        { h: 57.5, kind: "bounty",   name: "Bounty: Shardback", do: "Hunt a Krett carrier and its escort, once", at: "burn", pic: "krett_carrier", gets: "Lode, Antimatter, skill point" },
+        { h: 60,   kind: "boss",     name: "Boss: Tkarr", do: "Beat the Krett boss in its lair (daily)", at: "trikk", pic: "krett_boss" },
+        { h: 62.5, kind: "system",   name: "Ulwen", do: "Wenna webs round the Cryonite", at: "ulwen", pic: "wenna_carrier" },
+        { h: 65,   kind: "research", name: "Krett Teeth", do: "Research the drop in the lab", at: "trikk", pic: "drop_teeth" },
+        { h: 66,   kind: "paint",    name: "Moss paint", do: "Buy it at an Ember station", at: "kilns", pic: "gdd:garage" },
+        { h: 67.5, kind: "module",   name: "Prism Plate", do: "Buy it at Trikk: a fifth of laser damage goes back", at: "trikk", pic: "drop_teeth" },
+        { h: 70,   kind: "system",   name: "Skarr", do: "The end of the Krett arm", at: "skarr", pic: "krett_worker" },
+        { h: 72.8, kind: "module",   name: "Web Spinner", do: "Buy it at Wehla: enemies near you fly at half speed", at: "wehla", pic: "drop_silk" },
+        { h: 75.5, kind: "system",   name: "Senn", do: "The end of the Wenna arm", at: "senn", pic: "wenna_scout" },
+        { h: 80,   kind: "boss",     name: "Boss: Old Weave", do: "Beat the Wenna boss in its lair (daily)", at: "wehla", pic: "wenna_boss" },
+        { h: 82.5, kind: "research", name: "Wenna language", do: "Buy a book, research it (4 h)", at: "wehla", pic: "drop_silk" },
+        { h: 85,   kind: "bounty",   name: "Bounty: Long Thread", do: "Hunt a Wenna sniper and its escort, once", at: "senn", pic: "wenna_carrier", gets: "Lode, Antimatter, skill point" },
+        { h: 87.5, kind: "contract", name: "Alien contracts", do: "Krett and Wenna stations' contracts, now readable", at: "kilns", pic: "astation_wenna" },
+        { h: 91,   kind: "side",     name: "The quiet one", do: "Go home and stop the Quiet One", at: "fence", pic: "maxf", thread: "wakeful", gets: "Red paint" },
+        { h: 93.5, kind: "research", name: "Wenna Silk", do: "Research the drop in the lab", at: "wehla", pic: "drop_silk" },
+        { h: 96,   kind: "skill",    name: "Keystone: Mining robot", do: "Finish the Mining branch: a module that picks up rocks", at: "kilns", pic: "module_pickup_1x1" },
+        { h: 98.5, kind: "title",    name: "Title: Reach-walker", do: "Visit every Ember system", at: "kilns", pic: "gdd:achievements" },
+        { h: 101.2, kind: "mission", name: "A map in the wrecks", do: "Follow a pattern in the wrecks of both sides", at: "burn", pic: "wreck_old", thread: "ember" },
+        { h: 104,  kind: "unlock",   name: "Second Sunlighter map", do: "The map points through the Swallow to Shroud", at: "swallow", pic: "hole_black" },
+        // Shroud
+        { h: 106,  kind: "system",   name: "The Leaving", do: "Come out in the dark; the Oolm hide until they fire", at: "leaving", pic: "oolm_scout" },
+        { h: 109,  kind: "system",   name: "Lohun", do: "Oolm home: dark, brown dwarfs", at: "lohun", pic: "oolm_warship" },
+        { h: 112,  kind: "mission",  name: "Out of the dark", do: "Find a way out of the Oolm's dark", at: "lohun", pic: "oolm_worker", thread: "shroud" },
+        { h: 115,  kind: "mission",  name: "Lights off", do: "Cross Lohun with your lights off", at: "lohun", pic: "oolm_carrier", thread: "shroud", gets: "Lightless Drive technology" },
+        { h: 117,  kind: "module",   name: "Lightless Drive", do: "Buy it at Lohun: enemies see you at half the distance", at: "lohun", pic: "drop_gel" },
+        { h: 118,  kind: "system",   name: "Tessar", do: "Tesk tolls on every jump", at: "tessar", pic: "tesk_scout" },
+        { h: 120,  kind: "system",   name: "Setik", do: "Tesk home: the best market, prices move", at: "setik", pic: "astation_tesk" },
+        { h: 124,  kind: "species",  name: "Umbra", do: "In Uloh's dark they hear you; the cloak does not hide you", at: "uloh", pic: "umbra_scout" },
+        { h: 128,  kind: "mission",  name: "A book for the lab", do: "Buy a Tesk book: Tesk language (8 h)", at: "setik", pic: "drop_glyphs", thread: "shroud" },
+        { h: 130,  kind: "paint",    name: "Sand paint", do: "Buy it at Setik", at: "setik", pic: "gdd:garage" },
+        { h: 132,  kind: "research", name: "Oolm language", do: "A Tesk book in Oolm, researched (8 h)", at: "setik", pic: "drop_gel" },
+        { h: 136,  kind: "module",   name: "Vault Cargo", do: "Buy it at Setik: cargo that survives your death", at: "setik", pic: "drop_glyphs" },
+        { h: 140,  kind: "boss",     name: "Boss: The Bloom", do: "Beat the Oolm boss in its lair (daily)", at: "lohun", pic: "oolm_boss" },
+        { h: 143,  kind: "side",     name: "A voice in the dark", do: "Answer an Umbra call by sound", at: "uloh", pic: "umbra_miner", thread: "umbra" },
+        { h: 146,  kind: "mission",  name: "To keep the relay", do: "Bring 150 Pyrax to Setik so Earth can still hear you", at: "setik", pic: "ore_cubic_4", thread: "shroud" },
+        { h: 150,  kind: "module",   name: "Budding Bot", do: "Buy it at Lohun: slow repair, even in a fight", at: "lohun", pic: "drop_gel" },
+        { h: 154,  kind: "research", name: "Oolm Gel", do: "Research the drop in the lab", at: "lohun", pic: "drop_gel" },
+        { h: 157,  kind: "lab",      name: "Lab level 9", do: "Pay Antimatter; opens a new research", at: "setik", pic: "lab" },
+        { h: 160,  kind: "research", name: "Dark xenon", do: "Lab research: xenon ×2 in dark systems (the cloak runs on it)", at: "uloh", pic: "lab" },
+        { h: 163,  kind: "skill",    name: "Keystone: Free jumps", do: "Finish the Flight branch: jumps cost no cell", at: "setik", pic: "thruster" },
+        { h: 169,  kind: "module",   name: "Echo Dish", do: "Umbra module: dark systems show twice as far", at: "uloh", pic: "umbra_transporter" },
+        { h: 172,  kind: "bounty",   name: "Bounty: The Debtor", do: "Hunt a Tesk warship that owes everyone, once", at: "tessar", pic: "tesk_carrier", gets: "Lode, Antimatter, skill point" },
+        { h: 175,  kind: "boss",     name: "Boss: The Auditor", do: "Beat the Tesk boss in its lair (daily)", at: "setik", pic: "tesk_boss" },
+        { h: 178,  kind: "research", name: "Tesk Glyphs", do: "Research the drop in the lab", at: "setik", pic: "drop_glyphs" },
+        { h: 181,  kind: "mission",  name: "The Tesk price", do: "Bring Oolm Gel to the Tesk", at: "setik", pic: "drop_gel", thread: "shroud", gets: "Seal Key" },
+        { h: 185,  kind: "system",   name: "The Scar", do: "Oolm against Tesk; a pulsar; radiation", at: "scar", pic: "wreck_old" },
+        { h: 188,  kind: "side",     name: "Their harbour", do: "The Umbra open their station to you", at: "uloh", pic: "astation_umbra", thread: "umbra" },
+        { h: 190,  kind: "unlock",   name: "M4 modules", do: "Level 42: gold modules (Antimatter in the price)", at: "setik", pic: "module_shield_2x2_m4" },
+        { h: 192,  kind: "module",   name: "Ledger", do: "Buy it at Setik: sell cargo anywhere for 70%", at: "setik", pic: "drop_glyphs" },
+        { h: 196,  kind: "bounty",   name: "Bounty: Pale Drift", do: "Hunt an Oolm carrier in the dark, once", at: "uloh", pic: "oolm_carrier", gets: "Lode, Antimatter, skill point" },
+        { h: 200,  kind: "side",     name: "A missing sun", do: "The Hollow: burned-out stars; the first Hush. It cannot be killed", at: "hollow", pic: "hush_scout", thread: "hush" },
+        { h: 204,  kind: "module",   name: "Drift Sac", do: "Oolm module: engines off, enemies lose you", at: "lohun", pic: "drop_gel" },
+        { h: 208,  kind: "side",     name: "What is left", do: "Drive one of the Hush off; the lab reads what falls", at: "hollow", pic: "hush_worker", thread: "hush" },
+        { h: 212,  kind: "lab",      name: "Lab level 10", do: "Pay Antimatter; opens Sunlighter reading", at: "setik", pic: "lab" },
+        { h: 219,  kind: "module",   name: "Muffler", do: "Umbra module: the Hush notice you later", at: "uloh", pic: "umbra_transporter" },
+        { h: 223,  kind: "research", name: "Sunlighter reading", do: "Lab research: you can read their beacons", at: "setik", pic: "base_sunlighter" },
+        { h: 227,  kind: "side",     name: "The Listener", do: "Clear the Umbra lair", at: "uloh", pic: "umbra_boss", thread: "umbra" },
+        { h: 231.5, kind: "skill",   name: "Keystone: Cloak", do: "Finish the Combat branch: 30 s invisible for 20 xenon", at: "setik", pic: "module_shield_2x2" },
+        { h: 236,  kind: "module",   name: "Price Lens", do: "Tesk module: shows where each ore sells best", at: "setik", pic: "drop_glyphs" },
+        { h: 240,  kind: "boss",     name: "Boss: The Hive", do: "Beat the Hush hive in the Hollow", at: "hollow", pic: "hush_boss" },
+        { h: 244,  kind: "bounty",   name: "Bounty: The Deaf One", do: "Hunt the Umbra who cannot hear; it fights by sight", at: "uloh", pic: "umbra_fighter", gets: "Lode, Antimatter, skill point" },
+        { h: 248,  kind: "side",     name: "Glass that hums", do: "Bring 200 Voidglass from where the Hush has been", at: "hollow", pic: "ore_cubic_4", thread: "hush" },
+        { h: 252,  kind: "module",   name: "Bell", do: "Umbra module: a sound that stops nearby engines for 3 s", at: "uloh", pic: "umbra_warship" },
+        { h: 256,  kind: "title",    name: "Title: Shroud-sounder", do: "Visit every Shroud system", at: "setik", pic: "gdd:achievements" },
+        { h: 260,  kind: "prep",     name: "Stock up for the Halo", do: "No stations ahead: buy extra cells for Antimatter, fill the cargo", at: "setik", pic: "gdd:trade" },
+        { h: 264,  kind: "mission",  name: "Go on", do: "Fly to the Leaving with the Seal Key", at: "leaving", pic: "hole_black", thread: "shroud", gets: "Third Sunlighter map" },
+        // The Halo
+        { h: 268,  kind: "mission",  name: "The Leaving", do: "Cross; a galaxy of perfect systems, nobody home", at: "threshold", pic: "hole_black", thread: "halo" },
+        { h: 279,  kind: "research", name: "Threshold research", do: "Read its Sunlighter beacon in the lab", at: "threshold", pic: "base_sunlighter" },
+        { h: 285,  kind: "system",   name: "The Berth", do: "Dark; the Hush feeds round a second base", at: "berth", pic: "base_sunlighter" },
+        { h: 290,  kind: "mission",  name: "The second base", do: "Find the second base, larger and colder", at: "berth", pic: "base_sunlighter", thread: "halo" },
+        { h: 296,  kind: "research", name: "Berth research", do: "Read its beacon in the lab", at: "berth", pic: "base_sunlighter" },
+        { h: 298,  kind: "skill",    name: "Keystone: Earth and back", do: "Finish the Trade branch: sell at Earth, jump back", at: "berth", pic: "station_disc" },
+        { h: 304,  kind: "system",   name: "The Even", do: "Planets on exact rings", at: "even", pic: "planet_rocky" },
+        { h: 309,  kind: "research", name: "Even research", do: "Read its beacon in the lab", at: "even", pic: "base_sunlighter" },
+        { h: 314,  kind: "mission",  name: "What they built with", do: "Bring 100 Nexium; it forms where a star was moved", at: "even", pic: "ore_cubic_4", thread: "halo" },
+        { h: 316,  kind: "system",   name: "The Halo", do: "The perfect system; the last map is here", at: "halo", pic: "ringed_gas" },
+        { h: 322,  kind: "side",     name: "It is polite", do: "Stop. Lights off. Wait while it passes", at: "berth", pic: "hush_carrier", thread: "hush", gets: "Night paint" },
+        { h: 327,  kind: "research", name: "Halo research", do: "Read its beacon in the lab", at: "halo", pic: "base_sunlighter" },
+        { h: 332,  kind: "system",   name: "The Still", do: "A star that was moved", at: "still", pic: "sun_star" },
+        { h: 337,  kind: "skill",    name: "Keystone: Long shift", do: "Finish the Build branch: the lab works 16 h offline", at: "still", pic: "lab" },
+        { h: 340,  kind: "boss",     name: "Boss: The Choir", do: "Beat the second Hush boss", at: "halo", pic: "hush_boss" },
+        { h: 345,  kind: "research", name: "Still research", do: "Read its beacon in the lab", at: "still", pic: "base_sunlighter" },
+        { h: 349,  kind: "system",   name: "The Plain", do: "Nothing, very carefully placed", at: "plain", pic: "planet_moon" },
+        { h: 354,  kind: "research", name: "Plain research", do: "Read its beacon in the lab", at: "plain", pic: "base_sunlighter" },
+        { h: 358.5, kind: "skill",   name: "Keystone: Plain speech", do: "Finish the Science branch: read alien chat; the board is full", at: "plain", pic: "drop_glyphs" },
+        { h: 365,  kind: "mission",  name: "Further", do: "Follow the last map; no road there yet", at: "halo", pic: "sun_star", thread: "halo" },
       ],
     },
   },
