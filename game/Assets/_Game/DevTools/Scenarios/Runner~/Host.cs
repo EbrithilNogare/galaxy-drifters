@@ -13,8 +13,10 @@ namespace GD.DevTools.Scenarios.Runner
     {
         public DataSet Data { get; }
         public string DataHash { get; }
+        /// <summary>The raw text of every data/ topic by name (the bot reads the shop windows from it).</summary>
+        public IReadOnlyDictionary<string, string> Files { get; }
 
-        Host(DataSet data, string dataHash) { Data = data; DataHash = dataHash; }
+        Host(DataSet data, string dataHash, IReadOnlyDictionary<string, string> files) { Data = data; DataHash = dataHash; Files = files; }
 
         /// <param name="root">The repo root (the folder with data/).</param>
         public static Host Load(string root)
@@ -23,7 +25,7 @@ namespace GD.DevTools.Scenarios.Runner
             var dir = Path.Combine(root, "data");
             if (Directory.Exists(dir))
                 foreach (var f in Directory.GetFiles(dir, "*.json")) files[Path.GetFileNameWithoutExtension(f)] = File.ReadAllText(f);
-            return new Host(DataSet.Load(files, FeatureList.Topics()), GD.DevTools.Scenarios.DataHash.Of(Bundle.Write(files)));
+            return new Host(DataSet.Load(files, FeatureList.Topics()), GD.DevTools.Scenarios.DataHash.Of(Bundle.Write(files)), files);
         }
 
         public Simulation NewGame(ulong seed) => GD.App.Sim.NewGame.Create(seed, Data, out _);

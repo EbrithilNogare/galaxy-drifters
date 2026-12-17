@@ -9,6 +9,7 @@
     "test": "node tools/dotnet.js test",
     "sim": "node tools/sim.js",
     "play": "node tools/play.js",
+    "playthrough": "node tools/playthrough.js",
     "fix": "node tools/unity-meta.js --fix",
     "server": "npm run dev -w server",
     "typecheck": "npm run typecheck -w server"

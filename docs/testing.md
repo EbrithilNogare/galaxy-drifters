@@ -6,7 +6,7 @@ The code split that makes this possible: `docs/architecture.md`.
 ## What runs where
 | Where | Can run | Cannot run |
 |---|---|---|
-| **Cloud session** (no Unity) | `node tools/check.js`, `node tools/dotnet.js test`, the Sim runner (`npm run sim`), server tests, `tools/play.js --build <run-id>` on a dev artifact (SwiftShader) | Unity compile, tests and builds |
+| **Cloud session** (no Unity) | `node tools/check.js`, `node tools/dotnet.js test`, the Sim runner (`npm run sim`), the playthrough (`npm run playthrough`), server tests, `tools/play.js --build <run-id>` on a dev artifact (SwiftShader) | Unity compile, tests and builds |
 | **PC session** (Unity installed) | everything above, plus `tools/unity.js` (commands: `docs/operations.md`), and `tools/play.js` with the PC's graphics card | Unity while the editor has the project open |
 | **GitHub** | `check.yml` on every push; `unity-check.yml` on pushes touching `game/` or `data/`; builds by hand (`docs/operations.md`) | |
 
@@ -104,6 +104,17 @@ Every system of `App/Sim/FeatureList.cs` is played by at least one scenario; a f
 | Achievements | `Features/Achievements/Tests~/scenarios/achievements-mining` | `ach.counts`, `ach.total`, `achievement.unlocked` |
 No system, so no scenario (data and pure functions only, covered by their unit tests): **Hud** (`data/hud.json`; HudViewTests), **Settings** (`data/graphics.json`; SettingsTests),
 **CloudSave** (the sync, upload and account planners, run by the View's HTTP; the tests of `Features/CloudSave/Tests~`), **Map** (the galaxy layout and words as functions of `data/`; MapDataTests, MapWordsTests; its screen is `map.json` / `ui-sizes`).
+
+## The playthrough (`npm run playthrough -- --hours 3 [--skill 0.8] [--seed 1]`, any session, about 35 s for 3 game hours)
+An AI player plays a new game on the Sim for N game hours and says when it reached each step of the year plan (`design/gdd-data.js` → `balance.year.steps` with a `check`, and `balance.path` ships) next to the planned hour. Same seed, same skill: same times.
+- **The bot** (`DevTools/Bot`, engine-free; `AiPlayer`) sees only the state document (`StateJson`) and the data files like a shop window, and acts only through commands the TestBridge knows (`pickup.take`, `move.to`, `trade.sell:<res>`, `trade.buy`, `fit.place`, `missions.*`, `garage.buy/board`, `lab.craft/upgrade`, `combat.fire`); no `debug.*`.
+  It mines the nearest rocks, docks when the hold is nearly full, follows the Night shift tutorial order (sell, buy a module, then the mission), takes the best-paying contracts, buys the plan's ships in order (saving for the first it cannot pay), fills free cells with Mark 1 modules, runs the lab, and shoots one Mining crew ship when its numbers say it wins.
+- **`--skill`** (above 0, at most 1): the bot rests (1 / skill - 1) of the time each action took and, (1 - skill) of the time, clicks the second or third nearest rock; its random numbers are seeded.
+- **The report** (`out/playthrough/report.md`, printed; `milestones.json` has every first time in ticks): one row per step up to the hours run: plan, bot, bot ÷ plan, verdict **ok** (within 25 %), **slow**, **fast**, **missed in the hours run**, **not built** (the step has no `check` yet).
+  A step's `check` names what counts: `{has, n}`, `{sold}`, `{bought}`, `{lab: "job"}`, `{lab: "collectors", level, gases}` (all collectors, or only the gases listed), `{mission}`, `{contracts}`, `{kill}`, `{level}`.
+  The bot clicks without reading or hesitating, so its times are a floor for a human, not a human's time. A misspelled `check` shows **check not understood**.
+  Slow or fast is information, not a failure; exit 1 only on a crash or **stuck** (30 game minutes with no XP, lode or milestone). `playthrough.yml` (by hand on GitHub) runs it and puts the report in the job summary.
+- **Not playable yet** (the bot cannot, so the report cannot check): modules above Mark 1 (Earth sells Mark 3 only from level 18 and it needs parts and ore), jumps to other systems, the main missions after the Night shift, research, daily reward, Raiders, the intro film; contract offers show only their count in the state, so it takes the last (best paid).
 
 ## TestBridge API (dev builds only)
 `DevTools/Bridge` (`TestBridge.cs`, `TestBridge.Scenario.cs`, `.jslib`): `ready` · `state()` (`StateJson` plus `frozen`) · `command(json)` (`{type, entity, point:[x,y]}`, queued for the next tick) · `step(ticks)` (stops the clock for good, runs the ticks, returns the state) · `frames(n)` (a promise, after n frames Unity drew) · `log()` (the last 300 log lines) ·

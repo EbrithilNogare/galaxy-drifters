@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using GD.Data;
+
+namespace GD.DevTools.Bot
+{
+    /// <summary>A ship class as the bot needs it (data/ships.json).</summary>
+    public sealed class ShipInfo
+    {
+        public string Id;
+        public int Level, Price, Floors, W, H, Engines, Outer, Hull, Cargo;
+        public int Inner => Floors * W * H;
+    }
+
+    /// <summary>A module kind (data/modules.json): <see cref="Slot"/> 0 = inner grid, 1 = engine slot, 2 = laser slot.</summary>
+    public sealed class ModuleInfo
+    {
+        public string Id;
+        public int Price, Slot;
+    }
+
+    /// <summary>One shop of a station (data/shops.json): every module of it is sold at <see cref="Mark"/>.</summary>
+    public sealed class ShopInfo
+    {
+        public string Station;
+        public int Mark;
+        public string[] Modules;
+    }
+
+    /// <summary>What the bot reads from the game's data, the way a player reads a shop window: raw JSON topics (data/*.json) parsed into the few numbers it needs, never the features' code.</summary>
+    public sealed class BotData
+    {
+        public readonly Dictionary<string, ShipInfo> Ships = new Dictionary<string, ShipInfo>();
+        public readonly Dictionary<string, ModuleInfo> Modules = new Dictionary<string, ModuleInfo>();
+        public readonly List<ShopInfo> Shops = new List<ShopInfo>();
+        /// <summary>The main missions in order (data/missions.json ids), the contract slots, the pickup queue length.</summary>
+        public readonly List<string> Missions = new List<string>();
+        public int ContractSlots = 3, PickupQueue = 8;
+        /// <summary>Foes by ship class: shield and damage per second (data/foes.json); duty = the share of time a beam burns (data/combat.json); reach = laser reach in cells at level 1.</summary>
+        public readonly Dictionary<string, float[]> Foes = new Dictionary<string, float[]>();
+        public float Duty = 0.83f, Reach = 21.5f;
+        /// <summary>The lab: gas ids in order, the lode, gas and player level each collector upgrade needs (index = its level - 1), the cost of one fuel cell.</summary>
+        public readonly List<string> Gases = new List<string>();
+        public int[] UpLode = new int[0], UpGas = new int[0], UpLevel = new int[0];
+        public int CellHydrogen = 40, CellHelium = 10;
+
+        public static BotData Read(IReadOnlyDictionary<string, string> files)
+        {
+            var d = new BotData();
+            foreach (var s in Topic(files, "ships"))
+                d.Ships[Str(s, "id")] = new ShipInfo { Id = Str(s, "id"), Level = I(s, "level"), Price = I(s, "price"), Floors = I(s, "floors"), W = I(s, "w"), H = I(s, "h"), Engines = I(s, "engines"), Outer = I(s, "outer"), Hull = I(s, "hull"), Cargo = I(s, "cargo") };
+            foreach (var m in Topic(files, "modules"))
+            {
+                var slot = Str(m, "slot");
+                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2 };
+            }
+            foreach (var s in Topic(files, "shops"))
+            {
+                var list = new List<string>();
+                foreach (var x in s["modules"].Items) list.Add(x.AsString());
+                d.Shops.Add(new ShopInfo { Station = Str(s, "station"), Mark = I(s, "mark"), Modules = list.ToArray() });
+            }
+            foreach (var m in Topic(files, "missions")) d.Missions.Add(Str(m, "id"));
+            foreach (var c in Topic(files, "contracts")) { d.ContractSlots = I(c, "slots"); break; }
+            foreach (var p in Topic(files, "pickup")) { d.PickupQueue = I(p, "queue"); break; }
+            foreach (var f in Topic(files, "foes")) d.Foes[Str(f, "id")] = new[] { F(f, "shield"), F(f, "dps") };
+            foreach (var c in Topic(files, "combat"))
+            {
+                d.Reach = F(c, "laserRange") * F(c, "rangeScale", 0) / 20f;   // Ships.PixelsPerCell
+                var on = F(c, "beamOn"); d.Duty = on / (on + F(c, "beamOff"));
+                break;
+            }
+            foreach (var g in Topic(files, "labgases")) d.Gases.Add(Str(g, "id"));
+            foreach (var t in Topic(files, "labtuning"))
+            {
+                d.UpLode = Ints(t["upgrade"], "lode"); d.UpGas = Ints(t["upgrade"], "gas"); d.UpLevel = Ints(t["upgrade"], "level");
+                break;
+            }
+            foreach (var r in Topic(files, "labrecipes"))
+                if (Str(r, "id") == "cell") { d.CellHydrogen = I(r["cost"], "hydrogen"); d.CellHelium = I(r["cost"], "helium"); }
+            return d;
+        }
+
+        /// <summary>The shop of this station at mark 1 that sells the module, or false (the bot buys the first marks only: later ones need module parts and ore it does not gather).</summary>
+        public bool Sells(string station, string module, int mark)
+        {
+            foreach (var s in Shops) if (s.Station == station && s.Mark == mark && Array.IndexOf(s.Modules, module) >= 0) return true;
+            return false;
+        }
+
+        static IEnumerable<Json> Topic(IReadOnlyDictionary<string, string> files, string name) =>
+            files.TryGetValue(name, out var text) ? Json.Parse(text).Items : new List<Json>();
+
+        static string Str(Json o, string key) => o[key].AsString();
+        static int I(Json o, string key) => (int)Math.Round(o[key].AsFloat());
+        static float F(Json o, string key, int at = -1) => at >= 0 ? o[key].Items[at].AsFloat() : o[key].AsFloat();
+
+        static int[] Ints(Json o, string key)
+        {
+            var list = new List<int>();
+            foreach (var x in o[key].Items) list.Add((int)Math.Round(x.AsFloat()));
+            return list.ToArray();
+        }
+    }
+}

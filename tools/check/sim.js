@@ -8,7 +8,7 @@ const fs = require('node:fs'), path = require('node:path'), { spawnSync } = requ
 const { root, bad, read, lines, files, short } = require('./ctx');
 
 const GAME = path.join(root, 'game/Assets/_Game');
-const ENGINE_FREE = /^(Core\/Sim|Data|App\/Sim|Features\/[^/]+\/Sim|DevTools\/Scenarios)(\/|$)/;   // relative to _Game
+const ENGINE_FREE = /^(Core\/Sim|Data|App\/Sim|Features\/[^/]+\/Sim|DevTools\/Scenarios|DevTools\/Bot)(\/|$)/;   // relative to _Game
 const BANS = [
   [/\bSystem\.Threading\b|\bThread(Pool)?\b|\bTask\b|\basync\b|\bawait\b|\bParallel\.|\bInterlocked\b|\block\s*\(/, 'threads and tasks'],
   [/\bSystem\.IO\b|\b(File|Directory|Path)\.\w+\(|\b(StreamReader|StreamWriter|FileStream)\b/, 'file IO'],

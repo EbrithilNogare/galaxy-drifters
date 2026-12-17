@@ -1,0 +1,81 @@
+using System;
+using System.IO;
+using GD.Core.Sim;
+using GD.DevTools.Scenarios.Runner;
+using NUnit.Framework;
+
+namespace GD.DevTools.Bot.Tests
+{
+    /// <summary>The playthrough's bot (docs/testing.md → The playthrough): it plays a few game minutes of a new game, the first things happen in the order a player meets them, and the same seed gives the same times.</summary>
+    public class AiPlayerTests
+    {
+        static string Root()
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "CLAUDE.md"))) dir = dir.Parent;
+            return dir?.FullName ?? throw new InvalidOperationException("the repo root (the folder with CLAUDE.md) was not found above " + AppContext.BaseDirectory);
+        }
+
+        static AiPlayer Play(float skill, ulong seed, int minutes)
+        {
+            var host = Host.Load(Root());
+            var data = BotData.Read(host.Files);
+            var bot = new AiPlayer(host.NewGame(seed), data, BotPlan.Basic(data), skill, seed);
+            bot.Run(minutes * 60 * Simulation.TickRate);
+            return bot;
+        }
+
+        [Test]
+        public void TheFirstThingsHappenInTheOrderAPlayerMeetsThem()
+        {
+            var bot = Play(0.8f, 1, 6);
+            var ore = bot.Ms.TickOf("ore:first");
+            var sold = bot.Ms.TickOf("sold:iron");
+            var module = bot.Ms.TickOf("module:any");
+            var mission = bot.Ms.TickOf("mission:night-shift");
+            Assert.That(ore, Is.GreaterThan(0), "no ore was ever taken");
+            Assert.That(sold, Is.GreaterThan(ore), "the first sale must come after the first ore");
+            Assert.That(module, Is.GreaterThanOrEqualTo(sold), "the tutorial's module comes after the first sale");
+            Assert.That(mission, Is.GreaterThan(sold), "the Night shift is handed in after the first sale");
+            Assert.That(bot.Stuck, Is.False);
+        }
+
+        [Test]
+        public void TheSameSeedGivesTheSameMilestoneTimes()
+        {
+            var a = Play(0.8f, 3, 5);
+            var b = Play(0.8f, 3, 5);
+            Assert.That(a.Ms.ToJson().ToString(), Is.EqualTo(b.Ms.ToJson().ToString()));
+            Assert.That(a.Sim.Hash(), Is.EqualTo(b.Sim.Hash()));
+        }
+
+        [Test]
+        public void ASlowerPlayerIsLater()
+        {
+            var fast = Play(1f, 1, 5);
+            var slow = Play(0.5f, 1, 5);
+            Assert.That(slow.Ms.TickOf("mission:night-shift"), Is.GreaterThan(fast.Ms.TickOf("mission:night-shift")), "a player half as good takes longer to finish the same step");
+        }
+
+        [Test]
+        public void ABotWithNothingToDoSaysItIsStuckAfterThirtyGameMinutes()
+        {
+            var host = Host.Load(Root());   // a bare world: no rocks, no station
+            var data = BotData.Read(host.Files);
+            var bot = new AiPlayer(GD.App.Sim.NewGame.Bare(1, host.Data, out _), data, BotPlan.Basic(data), 0.8f, 1);
+            bot.Run(2 * 3600 * Simulation.TickRate);
+            Assert.That(bot.Stuck, Is.True);
+            Assert.That(bot.Ticks, Is.InRange(AiPlayer.StuckTicks, AiPlayer.StuckTicks + 120));
+            Assert.That(bot.StuckNote, Does.Contain("30 game minutes"));
+        }
+
+        [Test]
+        public void SkillMustBeAboveZeroAndAtMostOne()
+        {
+            var host = Host.Load(Root());
+            var data = BotData.Read(host.Files);
+            Assert.Throws<ArgumentException>(() => new AiPlayer(host.NewGame(1), data, BotPlan.Basic(data), 0f, 1));
+            Assert.Throws<ArgumentException>(() => new AiPlayer(host.NewGame(1), data, BotPlan.Basic(data), 1.5f, 1));
+        }
+    }
+}

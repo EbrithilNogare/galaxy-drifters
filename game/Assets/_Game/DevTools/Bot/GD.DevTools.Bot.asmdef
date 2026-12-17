@@ -1,0 +1,8 @@
+{
+    "name": "GD.DevTools.Bot",
+    "rootNamespace": "GD.DevTools.Bot",
+    "references": ["GD.Core.Sim", "GD.Data", "GD.DevTools.Scenarios"],
+    "autoReferenced": false,
+    "noEngineReferences": true,
+    "defineConstraints": ["GD_DEV || UNITY_EDITOR"]
+}

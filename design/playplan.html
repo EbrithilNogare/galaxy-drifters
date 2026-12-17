@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters play plan</title>
+<meta name="claude:search" content="The year of play of the Galaxy Drifters space game, step by step: what the player does from minute one to day 365, with a picture, place and reward for every step, and a cheat sheet of ships, ores, modules, species, systems and bosses. Dark console-glass look like the game's own screens. A release plan, timeline and glossary in one.">
+<style>
+/* VOICE short and visual: one line per step · IDEA the page has no text of its own: it draws design/gdd-data.js (balance.year, balance.path) and data.gen.js
+   PICTURE the year as one strip of four galaxies with the ships on it · COLOUR the game's console glass (docs/design-system.md) · TYPE system sans */
+:root{--bg:#060a0e;--panel:#0b141b;--glass:#0e1b24;--line:#1c3441;--cyan:#5fe0ff;--dim:#2e7d92;--fg:#d9e7ee;--mut:#8aa3b0;--amber:#ffb04a;--red:#ff6b5f;--gold:#ffd36a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--cyan);text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:650}
+h3{font-size:19px;margin:28px 0 10px;color:var(--cyan)}
+.lead{color:var(--mut);margin:0;max-width:68ch}
+nav.top{position:sticky;top:0;z-index:5;background:rgba(6,10,14,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.top .scroll{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:6px max(4vw,16px)}
+nav.top a{flex:none;padding:10px 12px;border-radius:4px;color:var(--mut);font-size:15px}
+nav.top a:hover{background:var(--glass);color:var(--fg)}
+.hero{background:radial-gradient(120% 90% at 80% 0%,#0f2a36 0%,#060a0e 60%)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin:22px 0 26px}
+.figs b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;color:var(--cyan);font-weight:700}
+.figs span{color:var(--mut);font-size:14px}
+/* the year strip */
+.strip{position:relative;display:flex;height:clamp(150px,22vw,230px);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.gal{position:relative;border-right:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end}
+.gal:last-child{border-right:0}
+.gal i{position:absolute;inset:0;opacity:.55}
+.gal b{position:relative;font-size:15px;line-height:1.15}.gal small{position:relative;color:var(--mut);font-size:13px}
+.ship{position:absolute;top:14px;transform:translateX(-50%);width:clamp(34px,5vw,58px);filter:drop-shadow(0 0 6px rgba(95,224,255,.35))}
+.ship img{width:100%;display:block}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(95,224,255,.25)}
+.legend2{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;color:var(--mut);font-size:13px}
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--glass);color:var(--mut);cursor:pointer}
+.filters button.on{border-color:var(--cyan);color:var(--fg);box-shadow:0 0 10px rgba(95,224,255,.25)}
+/* timeline */
+.phase{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.phase header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.phase header small{color:var(--mut)}
+.step{display:grid;grid-template-columns:74px 64px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px;border-radius:6px;margin-top:4px}
+.step:hover{background:var(--panel)}
+.step.big{background:linear-gradient(90deg,rgba(95,224,255,.10),transparent 70%);border:1px solid rgba(95,224,255,.22)}
+.step.small{opacity:.78}
+.step time{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;text-align:right}
+.step .pic{width:64px;height:48px;border-radius:4px;background:var(--glass);display:grid;place-items:center;overflow:hidden}
+.step .pic img{max-width:100%;max-height:100%}
+.step .t{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.step .t b{font-weight:650}
+.step p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.chip{font-size:12.5px;padding:1px 8px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.gets{color:var(--gold)}.where{color:var(--mut);font-size:13.5px}
+.idea{color:var(--amber);font-size:12.5px}
+.test{color:#6fe0a0;font-size:12.5px}
+.ore{display:inline-block;width:10px;height:10px;transform:rotate(45deg);margin:0 2px;border-radius:1px}
+/* cheat sheet */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.card img{width:100%;height:96px;object-fit:contain}
+.card b{font-size:16px}.card small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.sys div{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--z);border-radius:4px;padding:8px 10px}
+.sys small{display:block;color:var(--mut);font-size:13.5px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px 22px}
+.words p{margin:0}.words b{color:var(--cyan)}
+footer{color:var(--mut);font-size:13.5px}
+@media(max-width:600px){.step{grid-template-columns:52px 48px minmax(0,1fr);gap:8px}.step .pic{width:48px;height:38px}.step time{font-size:13px}}
+</style>
+<script src="data.gen.js"></script>
+<script src="gdd-data.js"></script>
+<script src="story-data.js"></script>
+<body>
+<header class="band hero"><div class="wrap">
+  <h1>The year of play</h1>
+  <p class="lead">What the player does, from the first minute to day 365, one hour a day. Amber marks an AI proposal you have not reviewed yet; green marks what the playthrough test checks.</p>
+  <div class="figs" id="figs"></div>
+  <div class="strip" id="strip"></div>
+  <div class="legend2">Ships stand at the hour they are bought. The galaxies take 24, 80, 160 and 100 hours; the short early phases are drawn wider.</div>
+</div></header>
+<nav class="top"><div class="scroll">
+  <a href="#timeline">Timeline</a><a href="#ships">Ships</a><a href="#ores">Ores</a><a href="#modules">Modules</a><a href="#species">Species</a><a href="#systems">Systems</a><a href="#bosses">Bosses</a><a href="#missions">Missions</a><a href="#words">Words</a>
+</div></nav>
+<main>
+<section class="band" id="timeline"><div class="wrap">
+  <h2>Timeline</h2>
+  <p class="lead">Every step: when, what to do, where, what it gives. Big rows are ships.</p>
+  <div class="filters" id="filters"></div>
+  <div id="steps"></div>
+</div></section>
+<section class="band" id="ships" style="background:var(--panel)"><div class="wrap"><h2>Ships</h2><p class="lead">Eleven classes; buy each once. Grid = the module floor.</p><div class="cards" id="shipcards"></div></div></section>
+<section class="band" id="ores"><div class="wrap"><h2>Ores, salvage, drops</h2><p class="lead">Ores from rocks, salvage from wrecks, drops from alien ships. Tier 1–2 have real names.</p><div class="cards" id="orecards"></div></div></section>
+<section class="band" id="modules" style="background:var(--panel)"><div class="wrap"><h2>Modules</h2><p class="lead">Human modules come in marks M1–M4; alien modules are bought at their species' home.</p><div class="cards" id="modcards"></div><h3>Alien modules</h3><div class="cards" id="aliencards"></div></div></section>
+<section class="band" id="species"><div class="wrap"><h2>Who lives where</h2><p class="lead">No friendly aliens: you overhear their chat. Each species teaches one trick.</p><div class="cards" id="spcards"></div></div></section>
+<section class="band" id="systems" style="background:var(--panel)"><div class="wrap"><h2>Systems</h2><p class="lead">31 systems in four galaxies. The edge colour is the zone.</p><div class="row" id="zones"></div><div id="syslist"></div></div></section>
+<section class="band" id="bosses"><div class="wrap"><h2>Bosses and bounties</h2><p class="lead">Bosses live in a lair and come back daily. Bounties come once.</p><div class="cards" id="bosscards"></div></div></section>
+<section class="band" id="missions" style="background:var(--panel)"><div class="wrap"><h2>Missions</h2><p class="lead">Four chapters, one per galaxy, and three side threads. Earth's desks ask by relay.</p><div id="threads"></div></div></section>
+<section class="band" id="words"><div class="wrap"><h2>Words</h2><div class="words" id="wordlist"></div></div></section>
+<footer class="band"><div class="wrap">Drawn from design/gdd-data.js → balance.year and balance.path, data/*.json and design/story-data.js. Change the data, not this page.</div></footer>
+</main>
+<script>
+{
+const G = window.GDD, Y = G.balance.year, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const pic = p => !p ? '' : p.startsWith('gdd:') ? `renders/gdd/${p.slice(4)}.webp` : `renders/spec/${p}_q.webp`;
+const img = (p, alt) => p ? `<img src="${esc(pic(p))}" alt="${esc(alt || '')}" loading="lazy">` : '';
+const SYS = Object.fromEntries(G.universe.systems.map(s => [s.id, s])), ZONE = Object.fromEntries(G.zones.map(z => [z.id, z]));
+const RES = Object.fromEntries(G.resources.map(r => [r.id, r])), SHIP = Object.fromEntries(G.ships.map(s => [s.id, s]));
+const GAL = { milky: '#2f6c82', ember: '#b0602c', shroud: '#4b5f3a', halo: '#6c5a8f' };
+const when = h => h < 24 ? `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}` : `day ${Math.round(h)}`;
+const ores = id => (SYS[id]?.ores || []).map(o => `<i class="ore" style="background:${esc(RES[o]?.color)}" title="${esc(RES[o]?.name)}"></i>`).join('');
+const KIND = { ship: ['Ship', '#5fe0ff'], mission: ['Mission', '#7fd8ff'], side: ['Side thread', '#5fc7b0'], bounty: ['Bounty', '#ff9a4a'], boss: ['Boss', '#ff6b5f'],
+  system: ['New system', '#c9d6dd'], species: ['Species', '#c69cff'], module: ['Module', '#6fe0a0'], research: ['Research', '#9fc4ff'], lab: ['Lab', '#ffd36a'],
+  skill: ['Skill', '#ffe08a'], paint: ['Paint', '#ff8fc8'], unlock: ['Unlock', '#ffffff'], contract: ['Contract', '#a9b3c4'], title: ['Title', '#ffd36a'],
+  prep: ['Prepare', '#a9b3c4'], film: ['Film', '#8aa3b0'], tutorial: ['Tutorial', '#5fe0ff'], goal: ['Goal', '#a9b3c4'] };
+
+// Ships from balance.path join the steps at their hour
+const shipSteps = G.balance.path.filter((p, i) => i > 0).map(p => {
+  const s = SHIP[p.ship], last = p.mark === 4;
+  return { h: p.by, kind: 'ship', name: last ? `${s.name} with M4` : s.name, pic: p.ship, big: true, at: null,
+    do: last ? 'Every ship owned, every best module fitted: the year is done' : `Buy it (level ${s.level}): ${s.role}, grid ${s.w}×${s.h}, cargo ${s.cargo.toLocaleString('en')}`,
+    gets: last ? '' : `${s.price.toLocaleString('en')} LD`, check: last ? null : { ship: p.ship } };
+});
+const all = [...Y.steps, ...shipSteps].sort((a, b) => a.h - b.h);
+
+// Hero figures and the strip
+const nMis = (G.story?.missions || []).length;
+$('figs').innerHTML = [[365, 'hours, one a day'], [G.ships.length, 'ships'], [G.universe.systems.length, 'systems'], [nMis, 'story missions'], [all.length, 'steps on the plan']]
+  .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+const phases = Y.phases.filter(p => p.gap);
+// widths grow with the square root of the hours, so the short early phases stay readable; inside a phase the hours are linear
+const seg = []; let prev = 1, acc = 0; const sum = phases.reduce((t, p, i) => t + Math.sqrt(p.until - (i ? phases[i - 1].until : 1)), 0);
+for (const p of phases) { const w = Math.sqrt(p.until - prev) / sum * 100; seg.push({ p, from: prev, w, x: acc }); acc += w; prev = p.until; }
+const xAt = h => { const g = seg.find(g => h <= g.p.until) || seg[seg.length - 1]; return g.x + Math.max(0, h - g.from) / (g.p.until - g.from) * g.w; };
+$('strip').innerHTML = seg.map(({ p, from, w }) => `<div class="gal" style="width:${w}%"><i style="background:linear-gradient(180deg,transparent,${GAL[p.place]})"></i><b>${esc(p.name)}</b><small>${from === 1 ? 'hour 1' : 'day ' + from}–${p.until}</small></div>`).join('')
+  + shipSteps.filter(s => s.check).map(s => `<div class="ship" style="left:${Math.max(3, Math.min(97, xAt(s.h)))}%" title="${esc(s.name)}, ${when(s.h)}">${img(s.pic, s.name)}</div>`).join('');
+
+// Filters and timeline
+const FILTERS = [['all', 'All'], ['big', 'Big steps only'], ['ship', 'Ships'], ['mission', 'Story'], ['system', 'Places'], ['fight', 'Fights'], ['module', 'Modules and lab'], ['idea', 'Proposals'], ['test', 'Tested']];
+const pass = (s, f) => f === 'all' || (f === 'big' && !s.small) || s.kind === f || (f === 'mission' && ['mission', 'side', 'tutorial'].includes(s.kind))
+  || (f === 'system' && ['system', 'species'].includes(s.kind)) || (f === 'fight' && ['boss', 'bounty'].includes(s.kind)) || (f === 'module' && ['module', 'lab', 'research', 'unlock'].includes(s.kind))
+  || (f === 'idea' && s.idea) || (f === 'test' && s.check);
+let filter = 'all';
+try { filter = localStorage.getItem('gd-plan-filter') || 'all'; } catch (e) {}
+const drawSteps = () => {
+  $('filters').innerHTML = FILTERS.map(([id, l]) => `<button type="button" id="f-${id}" data-f="${id}" class="${id === filter ? 'on' : ''}">${l}</button>`).join('');
+  let from = 0;
+  $('steps').innerHTML = Y.phases.map(p => {
+    const mine = all.filter(s => s.h >= from && (s.h < p.until || (p.until === 365 && s.h <= 365.0001)) && pass(s, filter)), start = from; from = p.until;
+    if (!mine.length) return '';
+    return `<div class="phase"><header><h3 style="margin:0">${esc(p.name)}</h3><small>${start < 24 ? 'hour ' + start : 'day ' + start}–${p.until} · ${esc(p.line)}</small></header>`
+      + mine.map(s => { const [kn, kc] = KIND[s.kind] || [s.kind, '#aaa'], sys = SYS[s.at];
+        return `<div class="step ${s.big ? 'big' : ''} ${s.small ? 'small' : ''}"><time>${when(s.h)}</time><div class="pic">${img(s.pic, s.name)}</div><div>
+          <div class="t"><b>${esc(s.name)}</b><span class="chip" style="color:${kc}">${kn}</span>${s.gets ? `<span class="chip gets">${esc(s.gets)}</span>` : ''}${s.idea ? '<span class="idea">proposal</span>' : ''}${s.check ? '<span class="test">tested</span>' : ''}</div>
+          <p>${esc(s.do)}${sys ? ` <span class="where">· ${esc(sys.name)} ${ores(s.at)}</span>` : ''}</p></div></div>`; }).join('') + '</div>';
+  }).join('');
+};
+drawSteps();
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; try { localStorage.setItem('gd-plan-filter', filter); } catch (er) {} drawSteps(); });
+
+// Cheat sheet
+const firstAt = name => all.find(s => s.name === name);
+$('shipcards').innerHTML = G.ships.map(s => { const st = G.balance.path.find(p => p.ship === s.id);
+  return `<div class="card">${img(s.id, s.name)}<b>${esc(s.name)}</b><small>${esc(s.role)} · level ${s.level} · grid ${s.w}×${s.h}, ${s.floors} floor${s.floors > 1 ? 's' : ''}<br>cargo ${s.cargo.toLocaleString('en')} · ${s.price ? s.price.toLocaleString('en') + ' LD' : 'the start'}${st ? ' · ' + when(st.by) : ''}</small></div>`; }).join('');
+const where = r => G.universe.systems.filter(x => x.ores.includes(r.id)).map(x => x.name).join(', ');
+$('orecards').innerHTML = G.resources.map(r => `<div class="card"><div class="row"><i class="ore" style="width:18px;height:18px;background:${esc(r.color)}"></i><b>${esc(r.name)}</b></div>
+  <small>${r.src === 'asteroid' ? 'ore' : r.src} · tier ${r.tier}<br>${esc(r.src === 'asteroid' ? where(r) : r.where || '')}</small></div>`).join('');
+$('modcards').innerHTML = G.modules.map(m => `<div class="card">${img(m.model + (m.grows ? '_1x1' : ''), m.name)}<b>${esc(m.name)}</b><small>${esc(m.cat)} · ${esc(m.slot)} slot · ${m.price} LD<br>${esc(Object.entries(m.out).map(([k, v]) => k + ' ' + v).join(', '))}</small></div>`).join('');
+const alien = [...G.species.flatMap(sp => (sp.modules || []).map(t => ({ sp: sp.name, t, pic: 'drop_' + sp.drop }))),
+  ...Y.steps.filter(s => s.kind === 'module' && s.idea).map(s => ({ sp: s.at === 'uloh' ? 'Umbra' : s.at === 'lohun' ? 'Oolm' : 'Tesk', t: `${s.name}: ${s.do.replace(/^\w+ module: /, '')}`, pic: s.pic, idea: 1 }))];
+$('aliencards').innerHTML = alien.map(a => `<div class="card">${img(a.pic, a.sp)}<b>${esc(a.t.split(':')[0])}</b><small>${esc(a.sp)} · ${esc(a.t.split(':').slice(1).join(':').trim())}${a.idea ? ' <span class="idea">proposal</span>' : ''}</small></div>`).join('');
+const umbra = G.races.find(r => r.id === 'umbra');
+const sp = [
+  { n: 'Earth', p: 'station_disc', g: 'Milky Way', l: 'One Earth; pilots are friendly, the Mining crew fights back' },
+  { n: 'The Wakeful', p: 'mili', g: 'Milky Way', l: 'Raiders who left Earth\'s companies; they kite' },
+  ...G.species.filter(s => s.id !== 'hush').map(s => ({ n: s.name, p: s.id + '_warship', g: G.universe.galaxies.find(g => g.id === s.galaxy)?.name, l: s.learn })),
+  { n: 'Umbra', p: 'umbra_warship', g: 'Shroud (Uloh)', l: umbra ? 'They see with sound: the dark and the cloak do not hide you' : '', idea: 1 },
+  { n: 'The Hush', p: 'hush_warship', g: 'Shroud, the Halo', l: 'Life in dark matter; cannot be killed, only driven off' }];
+$('spcards').innerHTML = sp.map(s => `<div class="card">${img(s.p, s.n)}<b>${esc(s.n)}</b><small>${esc(s.g)}<br>${esc(s.l)}${s.idea ? ' <span class="idea">proposal</span>' : ''}</small></div>`).join('');
+$('zones').innerHTML = G.zones.map(z => `<span class="chip" style="color:${esc(z.color)}">${esc(z.name)}</span>`).join('');
+$('syslist').innerHTML = G.universe.galaxies.map(g => `<h3>${esc(g.name)}</h3><div class="sys">` + G.universe.systems.filter(x => x.galaxy === g.id).map(x => { const st = all.find(s => s.at === x.id && s.kind === 'system');
+  return `<div style="--z:${esc(ZONE[x.zone]?.color)}"><b>${esc(x.name)}</b> ${ores(x.id)}<small>${esc(x.only)}${x.rule ? ' · ' + esc(x.rule) : ''}${st ? ' · ' + when(st.h) : ''}</small></div>`; }).join('') + '</div>').join('');
+$('bosscards').innerHTML = all.filter(s => s.kind === 'boss' || s.kind === 'bounty' || s.name === 'The Listener').map(s => `<div class="card">${img(s.pic, s.name)}<b>${esc(s.name.replace(/^(Boss|Bounty): /, ''))}</b><small>${s.kind === 'bounty' ? 'Bounty, once' : 'Boss, daily'} · ${esc(SYS[s.at]?.name)} · ${when(s.h)}${s.idea ? ' <span class="idea">proposal</span>' : ''}</small></div>`).join('');
+const desk = { mining: 'Mining Office', control: 'Control', survey: 'Survey' };
+$('threads').innerHTML = (G.story?.threads || []).map(t => `<h3>${esc(t.name)}${t.side ? ' (side)' : ''}</h3><div class="cards">` + G.story.missions.filter(m => m.thread === t.id).map(m => { const st = firstAt(m.name);
+  return `<div class="card"><b>${esc(m.name)}</b><small>${esc(m.goal)} · ${esc(SYS[m.place]?.name || m.place)}${st ? ' · ' + when(st.h) : ''}${m.from ? ' · ' + desk[m.from] : ''}${m.gives ? '<br><span class="gets">' + esc(m.gives) + '</span>' : ''}</small></div>`; }).join('') + '</div>').join('');
+const WORDS = [['Lode (LD)', 'the money: a purple crystal'], ['Antimatter', 'the rare currency: bosses, missions, daily reward; pays the last upgrades'], ['M1–M4', 'module marks: grey, green (level 5), blue (18), gold (42)'],
+  ['Grid', 'the ship\'s floor of module cells; engines below, lasers outside'], ['Lab', 'part of every ship: gases, fuel cells, research; works 8 h offline'], ['Fuel cell', 'one jump to a neighbouring star'],
+  ['Zones', 'Haven: no fights · Frontier: enemies wait until you shoot · Badlands: they attack · Deep Void: the Hush'], ['Keystone', 'the big skill at the end of each of six skill branches'],
+  ['Black hole', 'one per galaxy; only your ship crosses, after the Sunlighter base'], ['The Sunlighters', 'the oldest people; never met, only followed by their maps'],
+  ['Contracts', 'endless jobs: collect, deliver, hunt'], ['Bounty', 'one named ship with escorts, once; pays a skill point'], ['Boss', 'a lair with hazards; comes back daily'], ['Paint', 'a ship colour: bought, or won by a side thread']];
+$('wordlist').innerHTML = WORDS.map(([w, d]) => `<p><b>${esc(w)}</b> ${esc(d)}</p>`).join('');
+}
+</script>
+</body>
+</html>
