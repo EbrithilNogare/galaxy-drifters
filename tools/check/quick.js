@@ -1,10 +1,13 @@
 /* Check topic: quick. The checks fast enough for the pre-commit hook (node tools/check.js --fast): mistakes reviewers kept
-   finding by hand. Agent memories stay under 60 lines; a doc never copies a number that lives in data/ (it names the key). */
+   finding by hand. Agent memories stay under 60 lines, CLAUDE.md under 100, every other doc and skill under 150; a doc never copies a number that lives in data/ (it names the key). */
 const fs = require('node:fs'), path = require('node:path');
 const { root, bad, read, lines, files, short } = require('./ctx');
 
 module.exports = () => {
   for (const f of files(path.join(root, '.claude/agent-memory'), /MEMORY\.md$/)) if (lines(f) > 60) bad.push(`${short(f)} is longer than 60 lines: merge or prune lessons`);
+  if (lines(path.join(root, 'CLAUDE.md')) > 100) bad.push('CLAUDE.md is longer than 100 lines');
+  for (const f of [path.join(root, 'README.md'), ...files(path.join(root, 'docs'), /\.md$/), ...files(path.join(root, '.claude/skills'), /\.md$/)])
+    if (short(f) !== 'docs/decisions.md' && lines(f) > 150) bad.push(`${short(f)} is longer than 150 lines`);
 
   /* Every camelCase key of data/*.json that holds a number (zoomMax, wheelStep…). Plain words (level, tier) are too common in prose to judge. */
   const keys = new Set();

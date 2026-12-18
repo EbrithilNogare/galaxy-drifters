@@ -5,7 +5,7 @@ One **orchestrator** runs a loop over the board; **builders** do the work; the *
 ## How to use it
 1. Open a Code session in this folder on the PC (Unity and Blender run only there). Pick **Opus** and effort **High**.
 2. Type `continue` for one round with you there, or `/loop continue` to leave it running until the limits run out: questions then wait on the cards.
-3. Answer its questions (in chat, on a card, or on the Questions page). Try each task in `check`, then move it to `done` or write what is wrong in its note.
+3. Answer its questions (in chat, on the board, or on the Questions page). Finished tasks go straight to `done`; play the game and say in chat what you dislike.
 4. Start a new session for the next round. To change how the team works, just say it: the orchestrator edits the files below and logs it in `docs/decisions.md`.
 
 ## Who is who
@@ -18,7 +18,7 @@ One **orchestrator** runs a loop over the board; **builders** do the work; the *
 Each agent file names its default model; the orchestrator picks model and effort per task (table in the `work` skill); a builder that fails twice gets a stronger model, then you are asked.
 
 ## The loop
-Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **gate** → **playtest** (anything the player sees or feels) → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `check` → learn → next.
+Board → think (what else it touches, risks) → ask you if a choice is open → brief → **build** → **gate** → **playtest** (anything the player sees or feels) → **review** → fix (at most 2 rounds) → orchestrator looks at the evidence itself → commit to `main` → GitHub checks → card to `done` → learn → next.
 
 ## Memory, skills, knowledge
 - **Memory**: `.claude/agent-memory/<agent>/MEMORY.md`, loaded into that agent at start (first 200 lines). Lessons about *how to work*, never project facts. The orchestrator's file also holds the run log.
@@ -33,7 +33,7 @@ Board → think (what else it touches, risks) → ask you if a choice is open �
 - Stop rules, parking unfinished work and the unattended loop: the `work` skill.
 
 ## Only you
-Taste (art, look, feel, story), scope and money, moving cards to `done`, phone tests, accounts, secrets and licences, saying yes to a looser guardrail.
+Taste (art, look, feel, story), scope and money, saying what you dislike, phone tests, accounts, secrets and licences, saying yes to a looser guardrail.
 
 ## Costs
 The plan is Claude Pro: the orchestrator runs at high effort, not extra high. Builders default to Sonnet; Opus works only where the table says. When the limits run out, `/loop` waits and goes on in the next window.

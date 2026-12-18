@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters Board</title>
-<meta name="claude:search" content="The task board of the Galaxy Drifters game. It shows one task at a time as a large card with its kind, milestone, priority, notes and buttons to settle it: works, not right, later, drop or answer a question. A list of all tasks and a milestone plan sit beside it, like a kanban board turned into a to-do queue.">
+<meta name="claude:search" content="The task board of the Galaxy Drifters game. It shows the AI's questions one at a time as a large card with context and options to pick, and a list of all tasks with a milestone plan, like a kanban board with a question queue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
@@ -43,8 +43,8 @@ nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink
 .box.ask{background:transparent;border:2px solid var(--accent)}.box.ask p{font-size:19px;font-weight:700}
 .note{white-space:pre-wrap;overflow-wrap:anywhere}.links{display:flex;flex-wrap:wrap;gap:6px}.links button{min-height:36px;padding:4px 12px;font-size:15px}
 .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.act .gap{flex:1}.act button{min-height:50px}
-.why{display:grid;gap:10px}.box.warn{border:2px solid var(--bad)}.box a{color:var(--accent);overflow-wrap:anywhere}
-details.box summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:800}.opts{display:grid;gap:8px}.opts button{text-align:start;min-height:48px}
+.why{display:grid;gap:10px}.box a{color:var(--accent);overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}.opts button{text-align:start;min-height:48px}
 .go{display:flex;flex-wrap:wrap;gap:8px}.go a{color:var(--ink);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center}.why[hidden]{display:none}
 .step{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted)}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;display:grid;gap:8px}
@@ -71,7 +71,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
 <div class="wrap">
 <header>
   <h1>Galaxy Drifters board</h1>
-  <nav aria-label="Views"><a href="#turn" id="t-turn">Your turn <b id="n-turn"></b></a><a href="#tasks" id="t-tasks">All tasks</a><a href="#plan" id="t-plan">Plan</a></nav>
+  <nav aria-label="Views"><a href="#turn" id="t-turn">Questions <b id="n-turn"></b></a><a href="#tasks" id="t-tasks">All tasks</a><a href="#plan" id="t-plan">Plan</a></nav>
   <span class="go"><a href="https://ebrithilnogare.github.io/galaxy-drifters/">Play the game</a><a href="https://claude.ai/artifact/5tKRTxe46hnQH1cAGTz7zX">Design doc</a></span>
   <button id="copy">Copy as text</button>
   <button class="main" id="add">Add a task</button>
@@ -80,8 +80,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
 <p id="sum"></p>
 
 <main id="turn">
-  <div class="chips" id="turn-f"></div>
-  <div id="turn-card"></div>
+    <div id="turn-card"></div>
   <div class="step" id="turn-step"></div>
   <div class="queue" id="turn-q"></div>
 </main>
@@ -117,21 +116,19 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
 <script>
 {
 /* DATA (Claude reads and writes the same, skill: work). tasks/<id> = {
-     title, note, status: idea|ready|doing|check|done, type: design|art|story|balance|code|server|tools,
+     title, note, status: idea|ready|doing|done (a finished task goes straight to done; the user says in chat what they dislike), type: design|art|story|balance|code|server|tools,
      priority: 1 high|2 normal|3 low, size: S (one session)|M (a few)|L (many, split it), milestone: "M0".."M10",
      blockedBy: [task ids], question, answer, order (tie-break, lower first),
-     for the user, written so it reads well a week later: when (YYYY-MM-DD built), commit, why, try (steps, \n between), fine (what 'fine' means),
-     since (a later change that altered it), verdict: try|read|look|skip; reply, replyAt: what the user wrote back; replySeen = replyAt once the AI acted on it; a question also has context and options [strings, recommended first] }
+     a question for the user also has context (what led to it) and options [strings, recommended first] }
    AI takes next: status ready, nothing in blockedBy unfinished, then lowest priority, earliest milestone, lowest order.
-   "Something is wrong" sends a card back: status ready, priority 1, first in Ready, the user's words on top of note as "You (date): …".
    Milestone names come from gdd-data.js (roadmap), published beside this page. */
-const COLS=[['idea','Ideas','Not decided yet'],['ready','Ready','The AI takes these in order'],['doing','Doing','The AI works on it'],['check','Try it','Your turn: try it and settle it'],['done','Done','Settled']];
+const COLS=[['idea','Ideas','Not decided yet'],['ready','Ready','The AI takes these in order'],['doing','Doing','The AI works on it'],['done','Done','Settled']];
 const TYPES=[['design','Design'],['art','Art & sound'],['story','Story'],['balance','Balance'],['code','Game code'],['server','Server'],['tools','Tools & setup']];
 const PRIO=[[1,'High'],[2,'Normal'],[3,'Low']],SIZES=[['S','S · one session'],['M','M · a few sessions'],['L','L · many, split it']];
 const ROAD=(window.GDD&&GDD.roadmap)||[],MS=ROAD.map(m=>m.id);
 const $=id=>document.getElementById(id),el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null&&k!==false));return e;};
-let db=null,tasks=[],open=null,find='',kinds=new Set(),col='check',turnF='all',turnAt=0,pick=null;
-try{kinds=new Set(JSON.parse(localStorage.getItem('gd-kinds')||'[]'));col=localStorage.getItem('gd-col')||'check';}catch(e){}
+let db=null,tasks=[],open=null,find='',kinds=new Set(),col='ready',turnAt=0,pick=null;
+try{kinds=new Set(JSON.parse(localStorage.getItem('gd-kinds')||'[]'));col=localStorage.getItem('gd-col')||'ready';if(!COLS.some(c=>c[0]===col))col='ready';}catch(e){}
 const say=t=>{$('say').textContent=t;};
 const write=async f=>{if(!db)return say('You can only look at the board here.');try{await f();say('');return true;}catch(e){say('That was not saved. Please try again.');}};
 const change=(id,data)=>write(()=>db.doc('tasks/'+id).update(data));
@@ -153,17 +150,15 @@ const box=(head,body,cls)=>body?el('div',{className:'box'+(cls?' '+cls:'')},el('
 const colour=(e,t)=>{if(t&&t.type)e.style.setProperty('--c','var(--'+t.type+')');return e;};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
-/* ---------- your turn: questions first, then things to try ---------- */
-const TURN_F=[['all','Everything'],['ask','❔ Questions'],['try','👀 Try it']];
-function turnList(){const qs=tasks.filter(asks).sort(rank),tr=tasks.filter(t=>t.status==='check'&&!asks(t)).sort(rank);
-  return turnF==='ask'?qs:turnF==='try'?tr:[...qs,...tr];}
+/* ---------- questions for the user, one at a time ---------- */
+const turnList=()=>tasks.filter(asks).sort(rank);
 
 /* ---------- the one big card, with the buttons that settle it ---------- */
 function bigCard(t,list,go){
-  if(!t)return el('div',{className:'empty'},el('h2',{textContent:'Nothing here'}),el('p',{textContent:'No task waits for you in this view. Nice.'}));
+  if(!t)return el('div',{className:'empty'},el('h2',{textContent:'No questions for you'}),el('p',{textContent:'The AI asks here when it needs you to choose. Tell it in chat when you dislike something.'}));
   const isAsk=asks(t),w=waits(t),n=needed(t),isNext=t===next();
   const tags=el('div',{className:'tags'},
-    el('span',{className:'tag st',textContent:isAsk?'❔ Question for you':t.status==='check'?'👀 Try it':colName(t.status)}),
+    el('span',{className:'tag st',textContent:isAsk?'❔ Question for you':colName(t.status)}),
     colour(el('span',{className:'tag kind'},el('i',{className:'dot'}),typeName(t.type)),t),
     el('span',{className:'tag',textContent:msName(t.milestone)}),
     t.when?el('span',{className:'tag',textContent:'Built '+t.when+' · '+ago(t.when)+(t.commit?' · '+t.commit:'')}):null,
@@ -171,9 +166,8 @@ function bigCard(t,list,go){
     t.size?el('span',{className:'tag',textContent:(SIZES.find(s=>s[0]===t.size)||[,t.size])[1]}):null,
     isNext?el('span',{className:'tag hot',textContent:'Next for the AI'}):null);
   const linkList=(head,xs)=>xs.length?el('div',{className:'box'},el('h3',{textContent:head}),el('div',{className:'links'},...xs.map(x=>el('button',{textContent:x.title,onclick:()=>show(x)})))):null;
-  const V={try:'Play the game and follow the steps below.',read:'Read the change and say if you agree.',look:'Look at the picture or model and say if you like it.',skip:'Nothing is left to check here. Close it, or say what is still wrong.'};
   const what=isAsk?'Answer the question above, let the AI pick its recommendation, or ask it to explain the question better.'
-    :t.status==='check'?(V[t.verdict]||'Check it, then close it if it is fine. If not, say what is wrong: it goes back to the AI first in line.')
+    
     :t.status==='idea'?'An idea, not decided yet. Make it ready for the AI, or drop it.'
     :t.status==='ready'?'Waiting for the AI. You can move it to the front, back to ideas, or drop it.'
     :t.status==='doing'?'The AI works on it now.':'Settled. Reopen it if it broke again.';
@@ -181,23 +175,16 @@ function bigCard(t,list,go){
     isAsk?el('div',{className:'box ask'},el('h3',{textContent:'The AI asks'}),el('p',{textContent:t.question})):null,
     isAsk?box('What led to this question',t.context):null,
     el('div',{className:'box'},el('h3',{textContent:'What to do'}),el('p',{textContent:what})),
-    box('Why it was made',t.why),box('How to check it',t.try),box('Fine means',t.fine),box('Changed since',t.since,'warn'),
-    t.note?(t.why||t.try?el('details',{className:'box'},el('summary',{textContent:'The AI\'s working notes'}),linked(t.note)):box('Notes',t.note)):null,
+    box('Notes',t.note),
     t.answer?el('div',{className:'box'},el('h3',{textContent:'Your answer'}),el('p',{className:'note',textContent:t.answer})):null,
     linkList('Waits for',w),linkList('Other tasks wait for this',n)),t);
   const after=()=>go&&go();
   const B=(text,cls,fn)=>el('button',{textContent:text,className:cls||'',onclick:fn});
   const why=el('div',{className:'why',hidden:true});
-  const ask=(label,ph,okText,fn)=>{why.replaceChildren(el('label',{},label,el('textarea',{id:'why',placeholder:ph,value:reply?reply.value:''})),el('div',{className:'act'},B(okText,'main',async()=>{const v=$('why').value.trim();if(v&&await fn(v))after();}),B('Cancel','',()=>{why.hidden=true;})));why.hidden=false;$('why').focus();};
+  const ask=(label,ph,okText,fn)=>{why.replaceChildren(el('label',{},label,el('textarea',{id:'why',placeholder:ph})),el('div',{className:'act'},B(okText,'main',async()=>{const v=$('why').value.trim();if(v&&await fn(v))after();}),B('Cancel','',()=>{why.hidden=true;})));why.hidden=false;$('why').focus();};
   const drop=B('Drop it','bad',async e=>{if(e.target.textContent==='Drop it'){e.target.textContent='Really drop? It is deleted';return;}if(await write(()=>db.doc('tasks/'+t.id).delete()))after();});
   const back=v=>ch({status:'ready',priority:1,order:first('ready'),note:'You ('+today()+'): '+v+(t.note?'\n\n'+t.note:'')});
-  /* the reply box: saved with whichever button is pressed */
-  const reply=isAsk?null:el('textarea',{id:'reply',placeholder:'Numbers, what you saw, a thought… saved with the button you press',value:t.reply||''});
-  const ch=async d=>{const r=reply?reply.value.trim():'';if(r!==(t.reply||''))Object.assign(d,{reply:r,replyAt:today()});
-    if(!Object.keys(d).length){note('Nothing new to send.');return false;}
-    note('Sending…');const ok=await change(t.id,d);note(ok?'✓ Sent. The AI reads it at the start of its next session.':'Not sent. Please try again.');
-    if(ok){document.activeElement?.blur?.();setTimeout(draw,1200);}return ok;};
-  const sent=el('span',{className:'small',role:'status'}),note=m=>{sent.textContent=m;};
+  const ch=d=>change(t.id,d);
   let acts=[];
   const opts=isAsk&&Array.isArray(t.options)&&t.options.length?el('div',{className:'opts'},el('h3',{textContent:'Pick one'}),
     ...t.options.map((o,i)=>B(String.fromCharCode(65+i)+') '+o+(i===0?'  (recommended)':''),i===0?'main':'',async()=>{if(await change(t.id,{answer:String.fromCharCode(65+i)+') '+o}))after();}))):null;
@@ -205,16 +192,10 @@ function bigCard(t,list,go){
   if(isAsk)acts=[B(opts?'Write my own answer':'Answer',opts?'':'main',()=>ask('Your answer','Write your answer','Send the answer',v=>change(t.id,{answer:v}))),
     B('You decide','',async()=>{if(await change(t.id,{answer:'You decide: take your recommendation.'}))after();}),
     B('Explain it better','',async()=>{if(await change(t.id,{answer:'Please explain the question more simply.'}))after();})];
-  else if(t.status==='check')acts=[B(t.verdict==='skip'?'✓ Close it':'✓ Fine, close it','good',async()=>{if(await ch({status:'done',order:last('done')}))after();}),
-    B('✗ Something is wrong…','bad',()=>ask('What is wrong?','What you saw, where, on which device','Send it back to the AI',back)),
-    B('Later','',async()=>{if(await ch({order:last('check')}))after();})];
   else if(t.status==='idea')acts=[B('Make it ready','main',async()=>{if(await ch({status:'ready',order:last('ready')}))after();})];
   else if(t.status==='ready')acts=[B('Do it first','main',async()=>{if(await ch({priority:1,order:first('ready')}))after();}),
     B('Back to ideas','',async()=>{if(await ch({status:'idea',order:last('idea')}))after();})];
   else if(t.status==='done')acts=[B('Reopen: broke again…','bad',()=>ask('What broke?','What you saw','Send it back to the AI',back))];
-  if(reply)card.append(el('div',{className:'box'},el('label',{htmlFor:'reply'},'Your reply to the AI'),reply,
-    t.replyAt?el('p',{className:'small',textContent:'Last sent '+t.replyAt+(t.replySeen===t.replyAt?' · the AI has read it.':' · the AI reads it at the start of its next session.')}):el('p',{className:'small',textContent:'The AI reads replies at the start of every session.'}),
-    el('div',{className:'act'},B('Send reply','main',()=>ch({})),sent)));
   card.append(el('div',{className:'act'},...acts,el('span',{className:'gap'}),B('Edit','',()=>edit(t)),t.status!=='doing'?drop:null),why);
   return card;}
 
@@ -222,11 +203,9 @@ function show(t){pick=t.id;col=t.status;location.hash='#tasks';draw();}
 
 function drawTurn(){if($('turn').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
   const list=turnList();turnAt=Math.max(0,Math.min(turnAt,list.length-1));const t=list[turnAt];
-  $('turn-f').replaceChildren(...TURN_F.map(([id,name])=>{const b=el('button',{className:'chip',textContent:name+' '+(id==='all'?tasks.filter(asks).length+tasks.filter(t=>t.status==='check'&&!asks(t)).length:id==='ask'?tasks.filter(asks).length:tasks.filter(t=>t.status==='check'&&!asks(t)).length)});
-    b.setAttribute('aria-pressed',turnF===id);b.onclick=()=>{turnF=id;turnAt=0;draw();};return b;}));
   $('turn-card').replaceChildren(bigCard(t,list,()=>{}));
   $('turn-step').replaceChildren(...(list.length?[el('button',{textContent:'← Previous',disabled:turnAt===0,onclick:()=>{turnAt--;draw();}}),
-    el('span',{textContent:'Card '+(turnAt+1)+' of '+list.length+' · arrow keys work too'}),
+    el('span',{textContent:'Question '+(turnAt+1)+' of '+list.length+' · arrow keys work too'}),
     el('button',{textContent:'Next →',disabled:turnAt>=list.length-1,onclick:()=>{turnAt++;draw();}})]:[]));
   const up=list.slice(turnAt+1,turnAt+6);
   $('turn-q').replaceChildren(...(up.length?[el('h3',{textContent:'Coming up'}),...up.map((x,i)=>row(x,()=>{turnAt+=i+1;draw();}))]:[]));}
@@ -246,20 +225,20 @@ function drawTasks(){
   if(!$('tasks-card').contains(document.activeElement)||document.activeElement.tagName!=='TEXTAREA')$('tasks-card').replaceChildren(bigCard(t,list,()=>{}));}
 
 /* ---------- plan: the milestone route ---------- */
-const SC={idea:'var(--line)',ready:'var(--muted)',doing:'var(--accent)',check:'var(--design)',done:'var(--good)'};
+const SC={idea:'var(--line)',ready:'var(--muted)',doing:'var(--accent)',done:'var(--good)'};
 function drawPlan(){const m=nowMs(),rows=[...ROAD,{id:'',name:'No milestone',goal:'Tasks not placed on the route yet.'}];
   $('legend').replaceChildren(...COLS.map(([id,name])=>el('span',{className:'tag'},el('i',{className:'dot',style:'--c:'+SC[id]}),name)));
   $('route').replaceChildren(...rows.flatMap(r=>{const list=tasks.filter(t=>(r.id?String(t.milestone).toUpperCase()===r.id:!MS.includes(String(t.milestone).toUpperCase()))&&shown(t)).sort(rank);
     if(!r.id&&!list.length)return [];const tot=list.filter(t=>t.status!=='idea').length||1,dn=list.filter(t=>t.status==='done').length;
-    const bar=el('div',{className:'prog',role:'img'},...['done','check','doing'].map(s=>el('i',{style:'width:'+(100*list.filter(t=>t.status===s).length/tot)+'%;background:'+SC[s]})));
+    const bar=el('div',{className:'prog',role:'img'},...['done','doing'].map(s=>el('i',{style:'width:'+(100*list.filter(t=>t.status===s).length/tot)+'%;background:'+SC[s]})));
     bar.setAttribute('aria-label',dn+' of '+tot+' done');
     return el('section',{className:'ms'+(m&&r.id===m.id?' now':'')},
       el('div',{},el('small',{textContent:(r.id||'')+(m&&r.id===m.id?' · now':'')}),el('h3',{textContent:r.name}),el('p',{className:'small',textContent:r.goal}),el('small',{textContent:dn+' of '+tot+' done'})),
       el('div',{},bar,el('div',{className:'pills'},...list.map(t=>{const p=colour(el('button',{className:'pill '+t.status,title:colName(t.status),onclick:()=>show(t)},el('i',{className:'dot',style:'--c:'+SC[t.status]}),t.title),t);return p;}))));}));}
 
-function drawSum(){const m=nowMs(),n=next(),a=tasks.filter(asks).length,c=tasks.filter(t=>t.status==='check').length;
-  $('n-turn').textContent=a+c||'';
-  $('sum').replaceChildren(m?el('span',{},'Now ',el('b',{textContent:m.id+' · '+m.name})):null,el('span',{},'❔ ',el('b',{textContent:String(a)}),' to answer · 👀 ',el('b',{textContent:String(c)}),' to try'),
+function drawSum(){const m=nowMs(),n=next(),a=tasks.filter(asks).length;
+  $('n-turn').textContent=a||'';
+  $('sum').replaceChildren(m?el('span',{},'Now ',el('b',{textContent:m.id+' · '+m.name})):null,el('span',{},'❔ ',el('b',{textContent:String(a)}),' to answer'),
     el('span',{},'Next for the AI: ',el('b',{textContent:n?n.title:'nothing ready'})));}
 
 /* ---------- edit dialog ---------- */
