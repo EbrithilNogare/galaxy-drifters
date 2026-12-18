@@ -121,7 +121,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
      priority: 1 high|2 normal|3 low, size: S (one session)|M (a few)|L (many, split it), milestone: "M0".."M10",
      blockedBy: [task ids], question, answer, order (tie-break, lower first),
      for the user, written so it reads well a week later: when (YYYY-MM-DD built), commit, why, try (steps, \n between), fine (what 'fine' means),
-     since (a later change that altered it), verdict: try|read|look|skip; a question also has context and options [strings, recommended first] }
+     since (a later change that altered it), verdict: try|read|look|skip; reply, replyAt: what the user wrote back; replySeen = replyAt once the AI acted on it; a question also has context and options [strings, recommended first] }
    AI takes next: status ready, nothing in blockedBy unfinished, then lowest priority, earliest milestone, lowest order.
    "Something is wrong" sends a card back: status ready, priority 1, first in Ready, the user's words on top of note as "You (date): …".
    Milestone names come from gdd-data.js (roadmap), published beside this page. */
@@ -188,9 +188,13 @@ function bigCard(t,list,go){
   const after=()=>go&&go();
   const B=(text,cls,fn)=>el('button',{textContent:text,className:cls||'',onclick:fn});
   const why=el('div',{className:'why',hidden:true});
-  const ask=(label,ph,okText,fn)=>{why.replaceChildren(el('label',{},label,el('textarea',{id:'why',placeholder:ph})),el('div',{className:'act'},B(okText,'main',async()=>{const v=$('why').value.trim();if(v&&await fn(v))after();}),B('Cancel','',()=>{why.hidden=true;})));why.hidden=false;$('why').focus();};
+  const ask=(label,ph,okText,fn)=>{why.replaceChildren(el('label',{},label,el('textarea',{id:'why',placeholder:ph,value:reply?reply.value:''})),el('div',{className:'act'},B(okText,'main',async()=>{const v=$('why').value.trim();if(v&&await fn(v))after();}),B('Cancel','',()=>{why.hidden=true;})));why.hidden=false;$('why').focus();};
   const drop=B('Drop it','bad',async e=>{if(e.target.textContent==='Drop it'){e.target.textContent='Really drop? It is deleted';return;}if(await write(()=>db.doc('tasks/'+t.id).delete()))after();});
-  const back=v=>change(t.id,{status:'ready',priority:1,order:first('ready'),note:'You ('+today()+'): '+v+(t.note?'\n\n'+t.note:'')});
+  const back=v=>ch({status:'ready',priority:1,order:first('ready'),note:'You ('+today()+'): '+v+(t.note?'\n\n'+t.note:'')});
+  /* the reply box: saved with whichever button is pressed */
+  const reply=isAsk?null:el('textarea',{id:'reply',placeholder:'Numbers, what you saw, a thought… saved with the button you press',value:t.reply||''});
+  const ch=async d=>{const r=reply?reply.value.trim():'';if(r!==(t.reply||''))Object.assign(d,{reply:r,replyAt:today()});
+    if(!Object.keys(d).length){say('Nothing new to send.');return false;}return change(t.id,d);};
   let acts=[];
   const opts=isAsk&&Array.isArray(t.options)&&t.options.length?el('div',{className:'opts'},el('h3',{textContent:'Pick one'}),
     ...t.options.map((o,i)=>B(String.fromCharCode(65+i)+') '+o+(i===0?'  (recommended)':''),i===0?'main':'',async()=>{if(await change(t.id,{answer:String.fromCharCode(65+i)+') '+o}))after();}))):null;
@@ -198,13 +202,16 @@ function bigCard(t,list,go){
   if(isAsk)acts=[B(opts?'Write my own answer':'Answer',opts?'':'main',()=>ask('Your answer','Write your answer','Send the answer',v=>change(t.id,{answer:v}))),
     B('You decide','',async()=>{if(await change(t.id,{answer:'You decide: take your recommendation.'}))after();}),
     B('Explain it better','',async()=>{if(await change(t.id,{answer:'Please explain the question more simply.'}))after();})];
-  else if(t.status==='check')acts=[B(t.verdict==='skip'?'✓ Close it':'✓ Fine, close it','good',async()=>{if(await change(t.id,{status:'done',order:last('done')}))after();}),
+  else if(t.status==='check')acts=[B(t.verdict==='skip'?'✓ Close it':'✓ Fine, close it','good',async()=>{if(await ch({status:'done',order:last('done')}))after();}),
     B('✗ Something is wrong…','bad',()=>ask('What is wrong?','What you saw, where, on which device','Send it back to the AI',back)),
-    B('Later','',async()=>{if(await change(t.id,{order:last('check')}))after();})];
-  else if(t.status==='idea')acts=[B('Make it ready','main',async()=>{if(await change(t.id,{status:'ready',order:last('ready')}))after();})];
-  else if(t.status==='ready')acts=[B('Do it first','main',async()=>{if(await change(t.id,{priority:1,order:first('ready')}))after();}),
-    B('Back to ideas','',async()=>{if(await change(t.id,{status:'idea',order:last('idea')}))after();})];
+    B('Later','',async()=>{if(await ch({order:last('check')}))after();})];
+  else if(t.status==='idea')acts=[B('Make it ready','main',async()=>{if(await ch({status:'ready',order:last('ready')}))after();})];
+  else if(t.status==='ready')acts=[B('Do it first','main',async()=>{if(await ch({priority:1,order:first('ready')}))after();}),
+    B('Back to ideas','',async()=>{if(await ch({status:'idea',order:last('idea')}))after();})];
   else if(t.status==='done')acts=[B('Reopen: broke again…','bad',()=>ask('What broke?','What you saw','Send it back to the AI',back))];
+  if(reply)card.append(el('div',{className:'box'},el('label',{htmlFor:'reply'},'Your reply to the AI'),reply,
+    t.replyAt?el('p',{className:'small',textContent:'Last sent '+t.replyAt+(t.replySeen===t.replyAt?' · the AI has read it.':' · the AI reads it at the start of its next session.')}):el('p',{className:'small',textContent:'The AI reads replies at the start of every session.'}),
+    el('div',{className:'act'},B('Send reply','main',async()=>{if(await ch({}))say('Reply sent.');}))));
   card.append(el('div',{className:'act'},...acts,el('span',{className:'gap'}),B('Edit','',()=>edit(t)),t.status!=='doing'?drop:null),why);
   return card;}
 
