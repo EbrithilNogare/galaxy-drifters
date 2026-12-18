@@ -92,7 +92,7 @@ namespace GD.EditorTools
                 EditorBuildSettings.scenes = scenes.Append(new EditorBuildSettingsScene(ViewerScene, true)).ToArray();
         }
 
-        /// <summary>"rock_round_2" → "Rock Round 2".</summary>
+        /// <summary>"ore_cubic_2" → "Ore Cubic 2".</summary>
         public static string Readable(string id) =>
             string.Join(" ", id.Split('_').Select(w => w.Length == 0 ? w : char.ToUpperInvariant(w[0]) + w.Substring(1)));
 

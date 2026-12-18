@@ -80,6 +80,51 @@ MonoBehaviour:
     model: {fileID: 8771091787928289351, guid: faec1c4dfe376334d821d4ba789e584c, type: 3}
     parts: {fileID: 0}
   - group: Rocks
+    name: Ore Basalt 2
+    path: Rocks/ore_basalt_2.glb
+    model: {fileID: -4419961446618859424, guid: 37f9aa743d6b3454e8650f3f4b6093ca, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Basalt 3
+    path: Rocks/ore_basalt_3.glb
+    model: {fileID: 817332252769598370, guid: 4452529c176ce459eb10708cfe920f33, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Basalt 4
+    path: Rocks/ore_basalt_4.glb
+    model: {fileID: -4347797232511232695, guid: c583fbe787b9c4b37b982cac3e13b309, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Cracks 2
+    path: Rocks/ore_cracks_2.glb
+    model: {fileID: 69773514662741468, guid: 3d7a4ab73a75543b59934931f4ec730a, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Cracks 3
+    path: Rocks/ore_cracks_3.glb
+    model: {fileID: 6483710495501401639, guid: afe17f7d903394583bdf375bfba27cf9, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Cracks 4
+    path: Rocks/ore_cracks_4.glb
+    model: {fileID: 1433559137947952601, guid: 72925019a78494dce9d42a7cd204fab4, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Crust 2
+    path: Rocks/ore_crust_2.glb
+    model: {fileID: -3338135079886948290, guid: dbe03bda7097b4bce9aae99ca1dc0f88, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Crust 3
+    path: Rocks/ore_crust_3.glb
+    model: {fileID: 8957937492762047066, guid: b3bf71c7f53cc4b1f9265ff59d09d6d4, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Crust 4
+    path: Rocks/ore_crust_4.glb
+    model: {fileID: 2486915290455553102, guid: dda94ce33cef3469c82c3d6e22460e26, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
     name: Ore Cubic 2
     path: Rocks/ore_cubic_2.glb
     model: {fileID: 3178138717970524700, guid: e13a8b2ec8af3db4b98348d0ffbab099, type: 3}
@@ -95,69 +140,24 @@ MonoBehaviour:
     model: {fileID: 2313827925508073275, guid: 5039085203b270a498f4834c7bf8ac65, type: 3}
     parts: {fileID: 0}
   - group: Rocks
+    name: Ore Nodes 2
+    path: Rocks/ore_nodes_2.glb
+    model: {fileID: -3143720277477636854, guid: 1daf768406edb406cbc04d5c2dbec27b, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Nodes 3
+    path: Rocks/ore_nodes_3.glb
+    model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
+    name: Ore Nodes 4
+    path: Rocks/ore_nodes_4.glb
+    model: {fileID: -1736423477715631013, guid: 51f838961f6e741dea862e44764fbdf7, type: 3}
+    parts: {fileID: 0}
+  - group: Rocks
     name: Piece Ore
     path: Rocks/piece_ore.glb
     model: {fileID: -8184944825322100456, guid: c30a2a51f1b35e14bb8896b035accfd6, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Cluster 2
-    path: Rocks/rock_cluster_2.glb
-    model: {fileID: 4493296130321392304, guid: f2e16fa5d7919244789c25d36b19aa20, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Cluster 3
-    path: Rocks/rock_cluster_3.glb
-    model: {fileID: -1919184239333184245, guid: 0126012938742b7409a4ddac19f4f41b, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Cluster 4
-    path: Rocks/rock_cluster_4.glb
-    model: {fileID: 3336519545044906805, guid: 4515c3d0cc643cd4eb11c539c8e1c5ef, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Long 2
-    path: Rocks/rock_long_2.glb
-    model: {fileID: -5741000813139795471, guid: b93b84d9d3d7ed94a86d4e7e2892cd09, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Long 3
-    path: Rocks/rock_long_3.glb
-    model: {fileID: 6397441971044591041, guid: 1a685f4877da7c64c9d1edffb2cee7a6, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Long 4
-    path: Rocks/rock_long_4.glb
-    model: {fileID: 8070879553569077419, guid: 438f9446c6fec094480394c531097fb3, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Round 2
-    path: Rocks/rock_round_2.glb
-    model: {fileID: -8593489855065563819, guid: c577290d652fb194a939fc36e75906e0, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Round 3
-    path: Rocks/rock_round_3.glb
-    model: {fileID: -4187286424496459140, guid: e084bff082e50534096f720d3d6cff30, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Round 4
-    path: Rocks/rock_round_4.glb
-    model: {fileID: -6900401420834384196, guid: 1669dc2a3c961c54e95cfc951f909e58, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Split 2
-    path: Rocks/rock_split_2.glb
-    model: {fileID: 2703028750847862726, guid: ae8229848e283474bb384a7d2977e27d, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Split 3
-    path: Rocks/rock_split_3.glb
-    model: {fileID: 5304195962502068019, guid: 57b4e29b2e5497c44989d974c03fc356, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Rock Split 4
-    path: Rocks/rock_split_4.glb
-    model: {fileID: 8219786283275845054, guid: 568ccee43a47e7942839e6a420a36c1e, type: 3}
     parts: {fileID: 0}
   - group: Rocks
     name: Stone A

@@ -1874,7 +1874,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 1,
    "real": true,
-   "color": "#0a22e8"
+   "color": "#0a22e8",
+   "look": "cubic"
   },
   {
    "id": "copper",
@@ -1882,7 +1883,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 2,
    "real": true,
-   "color": "#07cfb3"
+   "color": "#07cfb3",
+   "look": "nodes"
   },
   {
    "id": "quartz",
@@ -1890,7 +1892,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 2,
    "real": true,
-   "color": "#ff6dca"
+   "color": "#ff6dca",
+   "look": "nodes"
   },
   {
    "id": "titanium",
@@ -1898,7 +1901,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 2,
    "real": true,
-   "color": "#e6eaee"
+   "color": "#e6eaee",
+   "look": "nodes"
   },
   {
    "id": "aurelite",
@@ -1906,7 +1910,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 3,
    "real": false,
-   "color": "#f0bc00"
+   "color": "#f0bc00",
+   "look": "crust"
   },
   {
    "id": "cryonite",
@@ -1914,7 +1919,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 3,
    "real": false,
-   "color": "#128df9"
+   "color": "#128df9",
+   "look": "crust"
   },
   {
    "id": "pyrax",
@@ -1922,7 +1928,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 4,
    "real": false,
-   "color": "#70fe04"
+   "color": "#70fe04",
+   "look": "basalt"
   },
   {
    "id": "voidglass",
@@ -1930,7 +1937,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 4,
    "real": false,
-   "color": "#a816fd"
+   "color": "#a816fd",
+   "look": "basalt"
   },
   {
    "id": "nexium",
@@ -1938,7 +1946,8 @@ window.GDD_DATA = {
    "src": "asteroid",
    "tier": 5,
    "real": false,
-   "color": "#089a30"
+   "color": "#089a30",
+   "look": "cracks"
   },
   {
    "id": "scrap",

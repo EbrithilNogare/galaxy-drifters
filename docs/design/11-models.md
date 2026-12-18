@@ -33,9 +33,14 @@ Modules show inside the ship (Fit); guns and thrusters sit on the ship's anchors
   - **Repair Bot** (asymmetric): a drone on its hexagonal pad, a folded welding arm, a rack of spare plates. **Pickup Booster** (a square): a stepped hopper, a tractor coil on each corner, a chute.
 - **Guns** turn 360° on the hexagonal mount. Pulse Laser: the twin cannon. Heavy Laser: taller, one thick barrel with cooling rings. **Thruster:** the hexagonal nozzle; the game draws the fire. No bolt models: lasers are beams.
 
-### Rocks and ore (in game: Iron only)
-- Rock with ore: a faceted stone with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`). Built: **Iron = Cubic** (`ore_cubic_2/3/4`: intergrown blocks, every third one ore), 2/3/4 cells for richness x1/x1.5/x2, anchor `pickup` on top.
-- Three plain stones (`stone_a/b/c`) are what a picked-up rock breaks into. Plain rocks (`rock_*`, 1–6 cells, no ore) exist but are not placed.
+### Rocks and ore
+- Rock with ore: a faceted stone with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`; the game sets the mineral's colour), 2/3/4 cells for richness x1/x1.5/x2, anchor `pickup` on top. One look per tier (`data/resources.json` `look`, model `ore_<look>_<cells>`; every ore in all five looks: `design/renders/variants/ore-looks-r1.webp`):
+  - tier 1 **Cubic** (`ore_cubic_*`): intergrown blocks, every third one ore;
+  - tier 2 **Crack nodes** (`ore_nodes_*`): a lump with four thin ore cracks and ore crystals where they meet;
+  - tier 3 **Crackle crust** (`ore_crust_*`): rock plates off a glowing core, light in every gap;
+  - tier 4 **Basalt columns** (`ore_basalt_*`): packed hexagonal columns, a quarter of them ore and higher;
+  - tier 5 **Glowing cracks** (`ore_cracks_*`): a lump split by five wide cracks, hot near the middle.
+- Three plain stones (`stone_a/b/c`) are what a picked-up rock breaks into.
 - Ore piece: a crystal shard (0.3 cell) that flies to the ship.
 
 ### Loot (in game)
@@ -73,7 +78,6 @@ Dull and simple so ships and rocks stand out.
 `catalog.py` (the model list), `gear.py`, `rocks.py`, `loot.py`, `stations.py`, `space.py`, `aliens.py`, `hush.py`, `crew.py`, `race_<id>.py`, `review.py` (check sheet), `check_model.py`, `render_views.py`, `export.py` (writes the `.glb` files, copies of library parts as `part:` nodes). To improve a model change its family file and render again; to add one register it in `catalog.py` and write its spec first (`06-art-style.md`).
 
 ## Planned
-- **Rock looks** for the other nine ores (`02-resources.md`): one look per tier (Cubic, Crack nodes, Crackle crust, Basalt columns, Glowing cracks), each ore also drawn in the other four for the user to swap; open: size by galaxy and tier.
 - Placing the alien, Hush and Sunlighter models when their galaxies are built (M5–M10), black holes in each galaxy, the other station looks as the owners' stations.
 - Alien modules on the same base plate with the species' shape (`09-world.md`).
 - Other races: `13-races.md`.

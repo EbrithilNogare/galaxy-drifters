@@ -20,6 +20,30 @@ MonoBehaviour:
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_cubic_4
     model: {fileID: 2313827925508073275, guid: 5039085203b270a498f4834c7bf8ac65, type: 3}
+  - id: ore_nodes_2
+    model: {fileID: -3143720277477636854, guid: 1daf768406edb406cbc04d5c2dbec27b, type: 3}
+  - id: ore_nodes_3
+    model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
+  - id: ore_nodes_4
+    model: {fileID: -1736423477715631013, guid: 51f838961f6e741dea862e44764fbdf7, type: 3}
+  - id: ore_crust_2
+    model: {fileID: -3338135079886948290, guid: dbe03bda7097b4bce9aae99ca1dc0f88, type: 3}
+  - id: ore_crust_3
+    model: {fileID: 8957937492762047066, guid: b3bf71c7f53cc4b1f9265ff59d09d6d4, type: 3}
+  - id: ore_crust_4
+    model: {fileID: 2486915290455553102, guid: dda94ce33cef3469c82c3d6e22460e26, type: 3}
+  - id: ore_basalt_2
+    model: {fileID: -4419961446618859424, guid: 37f9aa743d6b3454e8650f3f4b6093ca, type: 3}
+  - id: ore_basalt_3
+    model: {fileID: 817332252769598370, guid: 4452529c176ce459eb10708cfe920f33, type: 3}
+  - id: ore_basalt_4
+    model: {fileID: -4347797232511232695, guid: c583fbe787b9c4b37b982cac3e13b309, type: 3}
+  - id: ore_cracks_2
+    model: {fileID: 69773514662741468, guid: 3d7a4ab73a75543b59934931f4ec730a, type: 3}
+  - id: ore_cracks_3
+    model: {fileID: 6483710495501401639, guid: afe17f7d903394583bdf375bfba27cf9, type: 3}
+  - id: ore_cracks_4
+    model: {fileID: 1433559137947952601, guid: 72925019a78494dce9d42a7cd204fab4, type: 3}
   - id: piece_ore
     model: {fileID: -8184944825322100456, guid: c30a2a51f1b35e14bb8896b035accfd6, type: 3}
   - id: stone_a

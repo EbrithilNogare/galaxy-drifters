@@ -1,6 +1,6 @@
 # The list of every model besides the human ships (docs/design/11-models.md; numbers: gdd-data.js -> art.models, art.budget).
 # A family file (gear.py, rocks.py, ...) registers one builder per model; this file builds, checks and lists them.
-#   register('rock_round_2', 'rock', fn)      fn(name) -> the model's root object (children: library-part copies, chunks)
+#   register('ore_cubic_2', 'rock', fn)        fn(name) -> the model's root object (children: library-part copies, chunks)
 #   draw('gun_heavy', 'gun', f)               the same for the usual case: f(b) draws into one kit.B
 #   build(id) -> object, printing MODEL <id> TRIS <n>/<budget> SIZE <cells> OK|OVER
 import os, sys, importlib
