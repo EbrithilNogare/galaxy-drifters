@@ -34,7 +34,7 @@ namespace GD.Features.Fit.View
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
             if (layer > ship.Shape.Floors) layer = 0;
             statsH = Mathf.RoundToInt(2 * 15 * zt + 4 * zt);
-            keysW = big ? Mathf.Max(view.Hud.TapMin, 64) : 46;
+            keysW = KeyHeight(big, view.Hud.TapMin);
             storeW = Mathf.RoundToInt(w * (big ? .33f : .34f));
             int gap = Mathf.RoundToInt(8 * zt), top = statsH + gap;
             shipRect = new Rect(keysW + gap, top, w - keysW - storeW - 2 * gap, h - top - Mathf.RoundToInt(14 * zt));
@@ -113,23 +113,6 @@ namespace GD.Features.Fit.View
             }
             picture.Show(outside ? shape.Floors : layer);
             Highlight();
-        }
-
-        // ---- the floor keys: small square keys, "Deck" over a big number, the Hull with a laser (the phone version of the user's pick, on every screen)
-
-        void Keys(int floors)
-        {
-            int kh = big ? Mathf.Max(view.Hud.TapMin, 64) : 46, gap = Mathf.RoundToInt(6 * zt);
-            for (var n = 0; n <= floors; n++)
-            {
-                var index = n;
-                var b = Kit.Button(shipRoot, 0, shipRect.y + n * (kh + gap), keysW, kh, "", () => ShowLayer(index), zt);
-                b.SetOn(index == layer);
-                var ink = index == layer ? Palette.White : Palette.Menu;
-                Kit.Text(b.transform, index == floors ? "Hull" : "Deck", keysW / 2f, kh * .16f, Palette.Label, .75f * zt, .5f);
-                if (index == floors) Kit.Icon(b.transform, "Laser", keysW / 2f, kh * .62f, kh * .42f / Icons.Size).color = ink;
-                else Kit.Text(b.transform, (index + 1).ToString(), keysW / 2f, kh * .42f, ink, 2.4f * zt, .5f, index == layer ? TextLook.Glow : TextLook.Plain);
-            }
         }
 
         // ---- the places on the model

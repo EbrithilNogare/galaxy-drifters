@@ -59,6 +59,19 @@ namespace GD.Features.Fit.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-mids-hull", h => { h.Open(FitView.Screen); Screen(h).ShowLayer(2); });
                 hud.Close();
 
+                Board(root, "mili");   // the playtest 5 pictures at phone size: the list grouped by section, the floor keys top down, a fitted module mid-drag
+                stock.Add("thruster", 1, 1);
+                stock.Add("shield", 1, 1);
+                sim.Send(new Command(FitFeature.PlaceOf("shield", 1), 1, new Vec2(0, 0)));
+                sim.Send(new Command(FitFeature.PlaceOf("repair", 1), 1, new Vec2(1, 0)));
+                root.Driver.Step(2);
+                Snapshot.DrawAll(root);
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-mili-phone", h => h.Open(FitView.Screen));
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-mili-list-lasers", h => { h.Open(FitView.Screen); Screen(h).ScrollList(10000f); });
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-mili-drag-move", h => { h.Open(FitView.Screen); Drag(h, 0, 2); });
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-mili-drag-off", h => { h.Open(FitView.Screen); Drag(h, 0, -1); });
+                hud.Close();
+
                 Board(root, "maxf");   // a 4 x 7 grid on two decks
                 sim.Send(new Command(FitFeature.PlaceOf("shield", 3), 1, new Vec2(0, 0)));
                 sim.Send(new Command(FitFeature.PlaceOf("cargo", 2), 1, new Vec2(2, 0)));
@@ -96,6 +109,21 @@ namespace GD.Features.Fit.Editor
             zoom.LookAt(root.Bodies.Of(1).position);
             Snapshot.Render(cam, 1280, 720, name);
             zoom.SetZoom(1f);
+        }
+
+        /// <summary>The module on <paramref name="from"/> picked up with the pointer's state machine and carried over <paramref name="to"/> (-1: off the grid, where its picture follows the pointer), the pick function faked
+        /// because a picture has no real pointer: the original is hidden, the one in hand is where it would land.</summary>
+        static void Drag(HudView hud, int from, int to)
+        {
+            var screen = Screen(hud);
+            var cell = from;
+            screen.Input.Pick = (p, c) => cell;
+            var ui = GameObject.Find("HudShotCamera").GetComponent<Camera>();
+            var at = (Vector2)ui.WorldToScreenPoint(screen.transform.position) + new Vector2(1390f, -320f);   // the screen's pivot is its top left: this is over the empty space right of the ship
+            screen.Input.Press(FitInput.Origin.Ship, null, 0, at, ui);
+            cell = to;
+            screen.Input.Move(at + Vector2.left * 40f);
+            screen.Input.Move(at);
         }
 
         static FitScreen Screen(HudView hud) => hud.FrameRoot.GetComponentInChildren<FitScreen>();

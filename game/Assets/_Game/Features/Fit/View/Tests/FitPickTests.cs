@@ -26,7 +26,7 @@ namespace GD.Features.Fit.View.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
-        static HudView Game(out GameRoot root)
+        internal static HudView Game(out GameRoot root)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             root = Object.FindAnyObjectByType<GameRoot>();
@@ -40,7 +40,7 @@ namespace GD.Features.Fit.View.Tests
         }
 
         /// <summary>The Max Fighter (two decks of 4 × 7) with a 2 × 2 shield, a 1 × 2 cargo, a repair bot beside them, a generator, a laser and a thruster fitted.</summary>
-        static HudView Fitted(out GameRoot root, out FitRules rules, out List<Placed> fitting)
+        internal static HudView Fitted(out GameRoot root, out FitRules rules, out List<Placed> fitting)
         {
             var hud = Game(out root);
             var sim = root.Driver.Sim;
@@ -108,142 +108,6 @@ namespace GD.Features.Fit.View.Tests
             foreach (var (cell, at) in screen.Places())
                 if (cell < rules.Ship("maxf").Shape.Inner && screen.Models().TrueForAll(m => m.cell != cell && !m.box.Contains(at)))
                     Assert.AreEqual(cell, screen.PlaceAt(screen.ScreenOf(at, null), null), "the middle of an empty tile picks it");
-        }
-
-        [Test]
-        public void ADragEndedOnTheListLeavesNoCopyOfTheModule()
-        {
-            var hud = Fitted(out var root, out _, out _);
-            hud.Open(FitView.Screen);
-            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
-            screen.ShowLayer(2);   // the hull: the laser on slot 60
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "two lasers are fitted and drawn");
-            var gun = screen.Models().Find(m => m.cell == 60);
-            Assert.IsTrue(screen.BeginMove(60, screen.ScreenOf(gun.box.center, null), null));
-            var onShip = screen.ScreenOf(gun.box.center + Vector3.right * 2f, null);
-            screen.Drag(onShip, null);
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "carried: the one in hand shows, the one picked up is hidden");
-            screen.Drag(onShip + Vector2.right * 4000f, null);   // off the picture, over the list
-            screen.DropOnList();
-            screen.EndDrag();
-            Assert.IsFalse(screen.HasGhost, "the 2D picture of the module in hand is gone");
-            Assert.AreEqual(1, screen.VisibleModels("laser", 1), "released over the list: only the other laser is drawn, no copy of the one taken out");
-            root.Driver.Step(2);
-            hud.Draw();
-            Assert.AreEqual(1, screen.VisibleModels("laser", 1), "and after the Sim has taken it out");
-        }
-
-        /// <summary>A point of the picture (as a screen position) where no tile is: a drop there lands on nothing.</summary>
-        static Vector2 EmptySpot(FitScreen screen, Vector2 from)
-        {
-            for (var k = 0; k < 400; k += 10)
-                foreach (var dir in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
-                {
-                    var p = from + dir * k;
-                    if (screen.PlaceAt(p, null) < 0) return p;
-                }
-            Assert.Fail("no empty spot near the ship");
-            return from;
-        }
-
-        [Test]
-        public void ADragReleasedOnNothingAfterTheDropLeavesNoCopyEither()
-        {
-            var hud = Fitted(out var root, out _, out _);
-            hud.Open(FitView.Screen);
-            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
-            screen.ShowLayer(2);
-            var gun = screen.Models().Find(m => m.cell == 60);
-            var start = screen.ScreenOf(gun.box.center, null);
-            Assert.IsTrue(screen.BeginMove(60, start, null));
-            var nowhere = EmptySpot(screen, start + Vector2.right * 30f);
-            screen.Drag(nowhere, null);
-            screen.DropOnShip(nowhere, null);   // the drop handler of the picture runs before the end of the drag
-            screen.EndDrag();
-            Assert.IsFalse(screen.Dragging);
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "nothing was taken: both lasers are back where they were, none doubled");
-            Assert.IsTrue(screen.Models().Exists(m => m.cell == 60), "the turret is in its slot at once, not after the Sim's answer");
-            root.Driver.Step(2);
-            hud.Draw();
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1));
-        }
-
-        [Test]
-        public void ADropTheSimWouldRefuseSendsNothingAndShowsTheTurretInPlaceAtOnce()
-        {
-            var hud = Fitted(out var root, out var rules, out var fitting);
-            var sim = root.Driver.Sim;
-            sim.World.Ships.Get(1).CombatUntil = sim.Tick + 1000;   // in combat: "Not during combat."
-            hud.Open(FitView.Screen);
-            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
-            screen.ShowLayer(2);
-            var gun = screen.Models().Find(m => m.cell == 60);
-            var start = screen.ScreenOf(gun.box.center, null);
-            Assert.IsTrue(screen.BeginMove(60, start, null));
-            screen.Drag(screen.ScreenOf(gun.box.center + Vector3.right * 2f, null), null);
-            screen.Drag(start + Vector2.right * 4000f, null);   // over the list
-            screen.DropOnList();
-            screen.EndDrag();
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "refused: no copy, the turret is drawn where it is, with no wait for the Sim");
-            Assert.IsTrue(screen.Models().Exists(m => m.cell == 60));
-            var count = fitting.Count;
-            root.Driver.Step(3);
-            hud.Draw();
-            Assert.AreEqual(count, FitFeature.Of(sim.World.Find<Fitted>().Get(1), "maxf").Count, "nothing was sent: the fitting is as it was");
-            Assert.IsTrue(screen.Models().Exists(m => m.cell == 60));
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1));
-            // the same for a move to another slot
-            Assert.IsTrue(screen.BeginMove(60, start, null));
-            var free = screen.Places().Find(p => p.cell == 65);
-            var there = screen.ScreenOf(free.at, null);
-            screen.Drag(there, null);
-            screen.DropOnShip(there, null);
-            screen.EndDrag();
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "a refused move: no copy on slot 65");
-            Assert.IsTrue(screen.Models().Exists(m => m.cell == 60) && !screen.Models().Exists(m => m.cell == 65));
-        }
-
-        [Test]
-        public void ADropOnASlotThatTheRulesRefuseSendsNothingAndLeavesNoCopy()
-        {
-            var hud = Fitted(out var root, out _, out var fitting);
-            Locker.Of(root.Driver.Sim.World, 1).Items.Add("thruster", 1, 1);   // a spare engine: it does not go in the grid
-            hud.Open(FitView.Screen);
-            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
-            screen.ShowLayer(0);
-            var before = screen.VisibleModels("thruster", 1);
-            var cell = screen.Places().Find(p => p.cell == 20);   // an empty cell of the grid
-            screen.Carry("thruster", 1, 20);
-            Assert.AreEqual(0, screen.Layer, "an engine is carried over the decks");
-            screen.DropOnShip(screen.ScreenOf(cell.at, null), null);
-            screen.EndDrag();
-            Assert.AreEqual(before, screen.VisibleModels("thruster", 1), "refused: no engine copy stays on the grid");
-            var count = fitting.Count;
-            root.Driver.Step(3);
-            hud.Draw();
-            Assert.AreEqual(count, FitFeature.Of(root.Driver.Sim.World.Find<Fitted>().Get(1), "maxf").Count, "nothing was sent");
-            Assert.AreEqual(before, screen.VisibleModels("thruster", 1));
-        }
-
-        [Test]
-        public void AModuleDroppedOnAnEmptySlotIsDrawnOnceAtItsNewPlaceUntilTheSimAnswersAndAfter()
-        {
-            var hud = Fitted(out var root, out _, out _);
-            hud.Open(FitView.Screen);
-            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
-            screen.ShowLayer(2);
-            var gun = screen.Models().Find(m => m.cell == 60);
-            var free = screen.Places().Find(p => p.cell == 65);   // an empty laser slot
-            Assert.IsTrue(screen.BeginMove(60, screen.ScreenOf(gun.box.center, null), null));
-            var there = screen.ScreenOf(free.at, null);
-            screen.Drag(there, null);
-            screen.DropOnShip(there, null);
-            screen.EndDrag();
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "dropped on slot 65: the one landed there and the other laser, the picked one is not drawn twice");
-            root.Driver.Step(2);
-            hud.Draw();
-            Assert.AreEqual(2, screen.VisibleModels("laser", 1), "after the Sim moved it");
-            Assert.IsTrue(screen.Models().Exists(m => m.cell == 65) && !screen.Models().Exists(m => m.cell == 60), "now on slot 65 and not on 60");
         }
     }
 }

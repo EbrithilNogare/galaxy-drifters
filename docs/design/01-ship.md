@@ -20,9 +20,10 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - **Laser slots:** on the outside, only lasers (Pulse, Heavy). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
 
 ### Fit screen
-- The real 3D model seen nearly from above (`data/fit.json` `viewAngle`, 80°). Keys at the left: one per floor, and Hull.
+- The real 3D model seen nearly from above (`data/fit.json` `viewAngle`, 80°). Keys at the left, top down: Hull, then the highest floor down to 1 (a one-floor ship: Hull, 1); never lower than a finger's tap on a phone.
 - A deck is the hull cut open above that floor, with the modules on its grid cells. The Hull view is the outside, with the laser slots. Engine slots are fitted from the deck view.
-- Drag a module from the list at the right onto a cell: it snaps, red or green shows if it fits. A click picks the module under the pointer. Dropping on a fitted module swaps them.
+- The list at the right is grouped under Inner, Engines, Lasers, each module its real 3D model with its mark and copies free. One pointer state machine (`Features/Fit/View/FitInput`: idle, pressed, dragging) serves list and ship, mouse and touch: drag a module onto a cell and it snaps, red or green shows if it fits. A click on a fitted module picks that exact module (the ray meets its real model, whatever cells it covers) and takes it out; a click on a list module takes it in hand, a click on a place puts it there. Dropping on a fitted module swaps them.
+- A dragged fitted module is hidden where it stood, so it is never in two places; dropped off the grid (empty space or the list) it is taken out, dropped on a place the rules refuse or on its own it goes back, and a second finger or the pointer leaving the window cancels. A module from the list dropped off the grid does nothing. In the list a mostly vertical move scrolls, a horizontal one drags. Where the pointer is comes from one pick function, so a later true 3D drag swaps only that.
 - Fitting works anywhere except in combat. It never refills shield or HP. A change that would leave no room for the carried cargo is refused.
 - Rules in C#: `Features/Fit/Sim/FitRules`.
 

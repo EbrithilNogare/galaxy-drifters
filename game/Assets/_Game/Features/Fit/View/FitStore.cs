@@ -61,29 +61,64 @@ namespace GD.Features.Fit.View
             }
         }
 
+        static readonly SlotKind[] Sections = { SlotKind.Inner, SlotKind.Engine, SlotKind.Outer };
+        static string SectionName(SlotKind kind) => kind == SlotKind.Inner ? "Inner" : kind == SlotKind.Engine ? "Engines" : "Lasers";
+        ScrollRect listScroll;
+        /// <summary>The headings of the list as drawn, top down (the tests read them).</summary>
+        public List<string> Headings { get; } = new List<string>();
+
+        /// <summary>How many tiles go across the list: 3 (4 on a desktop), fewer when a tile would be lower than a finger's tap on a phone (<paramref name="big"/>).</summary>
+        public static int Columns(int inner, int gap, int tapMin, bool big)
+        {
+            var cols = big ? 3 : 4;
+            while (cols > 1 && big && (inner - (cols - 1) * gap) / cols < tapMin) cols--;
+            return cols;
+        }
+
+        /// <summary>The list: under each heading of the ship's sections (Inner, Engines, Lasers; docs/design/01-ship.md) the modules owned for it, each a tile of its real model. A tile is at least the phone's tap height.</summary>
         void BuildStore()
         {
             if (!Read(out _, out _, out var fitting, out var stock)) return;
-            int pad = Mathf.RoundToInt(6 * zt), cols = big ? 3 : 4, gap = Mathf.RoundToInt(5 * zt), sh = (int)storeRoot.sizeDelta.y;
+            int pad = Mathf.RoundToInt(6 * zt), gap = Mathf.RoundToInt(5 * zt), sh = (int)storeRoot.sizeDelta.y, inner = storeW - 2 * pad;
+            int cols = Columns(inner, gap, view.Hud.TapMin, big);
+            Headings.Clear();
             var field = Kit.Card(storeRoot, 0, 0, storeW, sh, 6, FrameStyle.Field);
             field.raycastTarget = true;
-            if (!storeRoot.TryGetComponent<FitList>(out var list)) list = storeRoot.gameObject.AddComponent<FitList>();
-            list.Screen = this;   // a fitted module dropped anywhere on the list comes out (the drop climbs from the tile or the scroll to here)
             Kit.Text(storeRoot, "Modules", pad + 2, pad, Palette.Label, .9f * zt);
-            int top = pad + Mathf.RoundToInt(12 * zt), tile = (storeW - 2 * pad - (cols - 1) * gap) / cols, nameH = Mathf.RoundToInt(11 * zt);
-            var scroll = UiScroll.Make(storeRoot, pad, top, storeW - 2 * pad, sh - top - pad);
-            var n = 0;
-            foreach (var category in view.Data.Get(Category.Topic()))
-                for (var i = 0; i < stock.Entries; i++)
-                {
-                    var item = stock.At(i);
-                    if (rules.Module(item.Module)?.Cat != category.Id) continue;
-                    Tile(scroll.Content, (n % cols) * (tile + gap), (n / cols) * (tile + nameH + gap), tile, nameH, item, FitRules.Free(stock, fitting, item.Module, item.Mark));
-                    n++;
-                }
-            if (n == 0) Kit.Text(storeRoot, "None owned. Stations sell modules.", pad + 2, top + 4, Palette.Dim, .85f * zt);
-            scroll.SetContentHeight(((n + cols - 1) / cols) * (tile + nameH + gap));
+            int top = pad + Mathf.RoundToInt(12 * zt), tile = (inner - (cols - 1) * gap) / cols, nameH = Mathf.RoundToInt(11 * zt), headH = Mathf.RoundToInt(13 * zt);
+            var scroll = UiScroll.Make(storeRoot, pad, top, inner, sh - top - pad);
+            listScroll = scroll.Viewport.GetComponent<ScrollRect>();
+            var y = 0;
+            foreach (var section in Sections)
+            {
+                var items = new List<Stocked>();
+                foreach (var category in view.Data.Get(Category.Topic()))
+                    for (var i = 0; i < stock.Entries; i++)
+                        if (rules.Module(stock.At(i).Module) is ModuleKind kind && kind.Kind == section && kind.Cat == category.Id) items.Add(stock.At(i));
+                if (items.Count == 0) continue;
+                Headings.Add(SectionName(section));
+                Kit.Text(scroll.Content, SectionName(section), 2, y + 1, Palette.Label, .85f * zt);
+                var rule = Kit.Rect("Rule", scroll.Content, 0, y + headH - 2, inner, 1).gameObject.AddComponent<Image>();
+                rule.color = Palette.A(Palette.Dim, .45f); rule.raycastTarget = false;
+                y += headH;
+                for (var k = 0; k < items.Count; k++)
+                    Tile(scroll.Content, (k % cols) * (tile + gap), y + (k / cols) * (tile + nameH + gap), tile, nameH, items[k], FitRules.Free(stock, fitting, items[k].Module, items[k].Mark));
+                y += ((items.Count + cols - 1) / cols) * (tile + nameH + gap) + gap;
+            }
+            if (y == 0) Kit.Text(storeRoot, "None owned. Stations sell modules.", pad + 2, top + 4, Palette.Dim, .85f * zt);
+            scroll.SetContentHeight(y);
         }
+
+        /// <summary>Scrolls the list down by <paramref name="y"/> art units, as far as it goes (the pictures and tests use it).</summary>
+        public void ScrollList(float y)
+        {
+            if (!listScroll) return;
+            var content = listScroll.content;
+            content.anchoredPosition = new Vector2(0f, Mathf.Clamp(y, 0f, Mathf.Max(0f, content.rect.height - listScroll.viewport.rect.height)));
+        }
+
+        /// <summary>Holds the list still while a module is carried (a wobble of the pointer must not scroll it).</summary>
+        internal void Lock(bool on) { if (listScroll) listScroll.enabled = !on; }
 
         void Tile(RectTransform parent, int x, int y, int tile, int nameH, Stocked item, int free)
         {
@@ -92,7 +127,7 @@ namespace GD.Features.Fit.View
             var chosen = held == item.Module && heldMark == item.Mark;
             var card = Kit.Card(parent, x, y, tile, tile, 4, chosen ? FrameStyle.Chosen : free > 0 ? FrameStyle.Row : FrameStyle.Off);
             card.raycastTarget = true;
-            var pointer = card.gameObject.AddComponent<FitPointer>();
+            var pointer = card.gameObject.AddComponent<FitItem>();
             pointer.Screen = this; pointer.Module = item.Module; pointer.Mark = item.Mark;
             var pic = Picture(card.transform, item.Module, item.Mark, tile * .04f, tile * .04f, tile * .92f, tile * .86f);
             if (pic != null && free == 0) pic.color = new Color(1, 1, 1, .35f);
@@ -165,10 +200,18 @@ namespace GD.Features.Fit.View
             return RectTransformUtility.WorldToScreenPoint(eventCamera, stage.TransformPoint(local));
         }
 
-        /// <summary>The place of the ship under a screen position (the tests and FitStage use it), or -1.</summary>
-        public int PlaceAt(Vector2 screen, Camera eventCamera) => PictureAt(screen, eventCamera) is { } p && SpotAt(p) is { } s ? s.Cell : -1;
+        /// <summary>The cell of the module or place of the ship under a screen position (the tests use it), or -1.</summary>
+        public int PlaceAt(Vector2 screen, Camera eventCamera) => PickAt(screen, eventCamera);
 
-        /// <summary>The tile under a point of the picture (0..1 from the left and the top): the module standing there if the pointer is on one, else the floor tile (<see cref="FitMarks.At(Ray, Vector2)"/>).</summary>
-        FitMarks.Spot SpotAt(Vector2 p) => marks == null || picture == null ? null : marks.At(picture.Ray(p), p);
+        /// <summary>The cell the pointer is on, the default <see cref="FitInput.Pick"/>: the anchor cell of the fitted module whose model the pointer's ray meets (nearest first), else the floor tile of the shown layer under it; -1 off the grid.</summary>
+        internal int PickAt(Vector2 screen, Camera eventCamera)
+        {
+            if (PictureAt(screen, eventCamera) is not { } p || marks == null || picture == null) return -1;
+            if (marks.ModelAt(picture.Ray(p)) is { } model)
+                foreach (var pair in fittedModels) if (pair.Value == model) return pair.Key;
+            return marks.At(p)?.Cell ?? -1;
+        }
+
+        internal bool OverList(Vector2 screen, Camera eventCamera) => storeRoot && RectTransformUtility.RectangleContainsScreenPoint(storeRoot, screen, eventCamera);
     }
 }

@@ -176,28 +176,16 @@ namespace GD.Features.Fit.View
         /// <summary>Hides or shows a fitted module's model (the one picked up to be moved).</summary>
         public void ShowModel(GameObject model, bool on) { if (model) model.SetActive(on); }
 
-        /// <summary>The tile a pointer is on, as the player sees it: a module is a solid thing standing on the floor, so a ray that meets a fitted module's box picks that module (the tile under the point where the ray enters it, kept inside
-        /// the module's own footprint; the nearest module when boxes overlap on the screen); a ray that meets none picks the floor tile under the pointer (<see cref="At(Vector2)"/> of <paramref name="picture"/>, the same point as 0..1 from the left and the top).
-        /// Picking by the floor tile alone took the tile behind a tall module (playtest 4: a click on a module removed another one).</summary>
-        public Spot At(Ray ray, Vector2 picturePoint)
+        /// <summary>The fitted module a pointer is on, as the player sees it: a module is a solid thing standing on the floor at its real height, so the ray that meets its box (the nearest module when boxes overlap on the screen)
+        /// picks that exact module, whatever cells it covers; null when the ray meets none, and the floor tile under the pointer is the answer (<see cref="At(Vector2)"/>). Picking by the floor tile alone took the tile behind a tall
+        /// module (playtests 4 and 5: a click on a module acted on another one).</summary>
+        public GameObject ModelAt(Ray ray)
         {
             GameObject best = null;
             var bestT = float.MaxValue;
             foreach (var pair in boxes)
                 if (pair.Key && pair.Key.activeSelf && pair.Value.IntersectRay(ray, out var t) && t < bestT) { best = pair.Key; bestT = t; }
-            if (best == null) return At(picturePoint);
-            var box = boxes[best];
-            var hit = ray.GetPoint(bestT);
-            hit.x = Mathf.Clamp(hit.x, box.min.x + .01f, box.max.x - .01f);   // a hit on the side wall lies on the module's edge: pull it into the footprint
-            hit.z = Mathf.Clamp(hit.z, box.min.z + .01f, box.max.z - .01f);
-            Spot near = null;
-            var nearD = float.MaxValue;
-            foreach (var s in Spots)
-            {
-                var d = new Vector2(s.Centre.x - hit.x, s.Centre.z - hit.z).sqrMagnitude;
-                if (d < nearD) { near = s; nearD = d; }
-            }
-            return near;
+            return best;
         }
 
         /// <summary>The tile under a point of the picture (0..1 from the left and the top): the one it lies inside, else the nearest within half a tile; null.</summary>
