@@ -2,7 +2,11 @@
 
 Ores, salvage, drops, picking things up, selling, and what resources pay for. Numbers: `data/resources.json`, `mining.json`, `orefield.json`, `rocks.json`, `pickup.json`, `trade.json`. Code: `Features/Mining`, Core `Pickups`.
 
-![Iron ore rocks](../../design/renders/spec/ore_cubic_3_q.webp)
+![Tier 1 Cubic: Iron, Cobalt](../../design/renders/spec/ore_cubic_3_q.webp)
+![Tier 2 Crack nodes: Copper, Rose Quartz, Titanium](../../design/renders/spec/ore_nodes_3_q.webp)
+![Tier 3 Crackle crust: Aurelite, Cryonite](../../design/renders/spec/ore_crust_3_q.webp)
+![Tier 4 Basalt columns: Pyrax, Voidglass](../../design/renders/spec/ore_basalt_3_q.webp)
+![Tier 5 Glowing cracks: Nexium](../../design/renders/spec/ore_cracks_3_q.webp)
 ![Trade screen](../../design/renders/gdd/trade.webp)
 
 ## Built

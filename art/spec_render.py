@@ -2,7 +2,7 @@
 # camera's angle) and <id>_q.webp (3/4 from the front left), in the game's look (kit.studio) with the final AO (GD_AO=dev for a quick look).
 # blender -b --factory-startup -P art/spec_render.py -- [id ...]      (nothing = every spec in art/specs, and nano_inside: the Nano's deck 1)
 # Ships: 720 x 540, the player's ship (detail layer, guns, thrusters) in the steel look, framed as check.py frames them; other models: 480 x 360,
-# framed as review.py's far stills (nothing cropped); rocks with their veins in the colour of the mineral that has their look (iron for the others).
+# framed as review.py's far stills (nothing cropped); rocks with their veins in the colour of the first mineral that has their look (iron for the others).
 import sys, os, time
 import bpy
 from mathutils import Vector
@@ -23,7 +23,9 @@ look = {l['id']: l for l in shipkit.gdd('looks')}['steel']
 for n, c in (('paint_1', look['color']), ('paint_2', look['accent'])):         # the game's tint, as check.py paints it
     kit.mat(n, c); kit.mat(n + '_dark', kit.darken(c))
 res = [r for r in kit.gdd('resources') if r['src'] == 'asteroid']
-by_look = {r.get('look'): r['color'] for r in res if r.get('look')}
+by_look = {}
+for r in res:
+    if r.get('look'): by_look.setdefault(r['look'], r['color'])   # the first (lowest) mineral of a look: Copper for nodes, not white Titanium
 TOP, Q = Vector((0, -.42, .91)).normalized(), Vector((-.62, -.55, .55)).normalized()
 
 def tree(o): return [o] + list(o.children_recursive)
