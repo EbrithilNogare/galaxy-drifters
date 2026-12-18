@@ -1,0 +1,8 @@
+{
+    "name": "GD.Proposals.Lights.Editor",
+    "rootNamespace": "GD.Proposals",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Lab.Sim", "GD.Features.Fit.Sim",
+        "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
