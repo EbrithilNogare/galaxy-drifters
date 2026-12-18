@@ -1,3 +1,4 @@
 #!/bin/sh
-# Security guard before every commit. Rules: docs/security.md. Never skip it with --no-verify.
+# Before every commit: the quick checks (tools/check/quick.js), then the security guard (docs/security.md). Never skip it with --no-verify.
+node tools/check.js --fast || exit 1
 exec node tools/guard.js --staged

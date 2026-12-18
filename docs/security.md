@@ -4,7 +4,7 @@ The repository is public: anyone can read every line. So no secret is ever commi
 Security comes first, even before speed of development.
 
 ## The guard (`tools/guard.js`)
-- **Before every commit** (`.githooks/pre-commit`) it checks what is staged. Switch it on once per clone: `git config core.hooksPath .githooks`.
+- **Before every commit** (`.githooks/pre-commit`) it checks what is staged, after the quick checks (`node tools/check.js --fast`). Switch it on once per clone: `git config core.hooksPath .githooks`.
   `node tools/check.js` fails while it is off. Never skip it with `--no-verify`.
 - **On every push** GitHub runs it on every file and on every line in the history, so a skipped hook is still caught.
 - It stops:

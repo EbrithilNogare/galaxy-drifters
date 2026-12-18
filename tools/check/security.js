@@ -1,4 +1,4 @@
-/* Check topic: security (docs/security.md): the AI team's hooks and memory, the agent guard's cases, the secret guard,
+/* Check topic: security (docs/security.md): the AI team's hooks and memory (their length: quick.js), the agent guard's cases, the secret guard,
    and on a computer (not GitHub) the pre-commit hook switched on. */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const { root, bad, read, lines, files, short } = require('./ctx');
@@ -15,7 +15,6 @@ module.exports = () => {
     if (/^tools:/m.test(head) && !/^tools:.*\b(Edit|Write)\b/m.test(head) && !head.includes(`agent-guard.js" memory ${name}`)) no('read-only agent must keep its memory-only write hook');
     if (!fs.existsSync(path.join(root, '.claude/agent-memory', name, 'MEMORY.md'))) no(`has no .claude/agent-memory/${name}/MEMORY.md`);
   }
-  for (const f of files(path.join(root, '.claude/agent-memory'), /MEMORY\.md$/)) if (lines(f) > 60) bad.push(`${short(f)} is longer than 60 lines: merge or prune lessons`);
   const { verdict } = require('../agent-guard.js');
   const SHELL_CASES = { // command → must it be blocked? Every bypass found in a review becomes a line here.
     'git status': 0, 'git diff HEAD': 0, 'git log --oneline -5': 0, 'git -C game status': 0, 'git show HEAD:CLAUDE.md': 0, 'git grep TOKEN': 0,

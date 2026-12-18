@@ -11,7 +11,7 @@ The code split that makes this possible: `docs/architecture.md`.
 | **GitHub** | `check.yml` on every push; `unity-check.yml` on pushes touching `game/` or `data/`; builds by hand (`docs/operations.md`) | |
 
 ## `node tools/check.js` (any session, GitHub runs it too)
-One entry, one file per topic in `tools/check/`: `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
+One entry, one file per topic in `tools/check/`: `quick` (memories under 60 lines, no doc copies a data number; `--fast` runs only this, the pre-commit hook does), `data` (no broken links or double ids), `docs` (length, paths that exist), `tests` (ship rules, the pace of the whole year),
 `security` (the agents' hooks, the security guard, the pre-commit hook is on), `workflows` (purpose comment, actions pinned by hash), `layout` (every top-level entry in `CLAUDE.md`,
 `npm` scripts named, `.meta` files match, no `bin/` or `obj/` in `game/`, to-do marks with a task id), `dependencies` (every one in `docs/dependencies.md`, the one-version rule)
 and `sim` (engine-free asmdefs, the Sim's bans, C# files at most 300 lines, then `node tools/dotnet.js test`; without the .NET SDK it says so and skips the tests, except on GitHub). It must pass before anything is called done.
