@@ -70,6 +70,7 @@ namespace GD.Features.Hud.View
             self.amText = Kit.Text(root.Art, "0", ax + ic + 2, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
             for (var i = 0; i < slots.LineCount; i++)
                 self.lines.Add(Kit.Text(root.Art, "", X + 4, my + ic + 12 * zf + i * 12 * zf, Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
+            slots.LinesBottom = slots.LineCount > 0 ? my + ic + 12 * zf + (slots.LineCount - 1) * 12 * zf + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
             self.shownLode = null;
             self.shownAm = null;
             return self;

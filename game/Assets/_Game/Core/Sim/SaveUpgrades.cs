@@ -93,5 +93,15 @@ namespace GD.Core.Sim
             if (coins != null) { pilot.Remove("coins"); pilot.Add("lode", coins); }
             pilot.Add("am", Json.Of(0));
         }
+
+        /// <summary>Version 7 saves the step of the main mission's teaching chain (<c>miss.st</c>, docs/design/12-save.md). A version 6 save gets the end of any chain (1000): a player who is past the first minutes is never taught again.
+        /// Frozen: it writes its own literal. A <c>miss</c> that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V6ToV7(Json save)
+        {
+            var miss = save["miss"];
+            if (miss == null || miss.Kind != JsonKind.Object) return;
+            if (miss["st"] != null) throw new FormatException("save: miss.st (the teaching step) came in version 7, but this version 6 save has it");
+            miss.Add("st", Json.Of(1000));
+        }
     }
 }

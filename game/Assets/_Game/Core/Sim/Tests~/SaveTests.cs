@@ -44,7 +44,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(6));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(7));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 

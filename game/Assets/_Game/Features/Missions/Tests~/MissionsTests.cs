@@ -30,12 +30,12 @@ namespace GD.Features.Missions.Tests
         static Stock Hold(Simulation sim, int player) => sim.World.Find<Hold>().Get(player).Items;
 
         [Test]
-        public void ANewGameIsOnNightShiftTrackedAndEarthOffersCollectJobsAboveTheMarket()
+        public void ANewGameIsOnNightShiftNothingTrackedYetAndEarthOffersCollectJobsAboveTheMarket()
         {
             var sim = Game(out var player);
             var o = Orders(sim, player);
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("night-shift"));
-            Assert.That((o.Track, o.Active.Count, o.Offers.Count), Is.EqualTo(("m", 0, 4)));
+            Assert.That((o.Track, o.Active.Count, o.Offers.Count), Is.EqualTo(((string)null, 0, 4)), "the first step of the chain is taking the order");
             var t = ContractTuning.Of(AppSimTests.RepoData());   // data/contracts.json
             foreach (var j in o.Offers)
             {
@@ -137,7 +137,7 @@ namespace GD.Features.Missions.Tests
             Hold(sim, player).Add("iron", 25);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
             var save = GameSave.Capture(sim, player, null, 0);
-            Assert.That((save.Missions.Progress, save.Missions.Contracts.Count, save.Missions.Track), Is.EqualTo((25, 1, "m")));
+            Assert.That((save.Missions.Progress, save.Missions.Contracts.Count, save.Missions.Track), Is.EqualTo((25, 1, "c0")), "the first contract taken is tracked while nothing is");
 
             save.Missions.Done.Add("no-such-mission");
             save.Missions.Contracts.Add(new SavedJob("unobtainium", 10, 0, 12, 0));

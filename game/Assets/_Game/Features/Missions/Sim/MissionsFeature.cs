@@ -32,15 +32,31 @@ namespace GD.Features.Missions.Sim
         public static string GiveOf(string order) => Give + ":" + order;
         public static string TrackOf(string order) => Track + ":" + (order ?? "-");
 
+        /// <summary>Skip the teaching chain of the main mission: <c>missions.skip</c>. The mission goes on as the plain collect.</summary>
+        public const string Skip = "missions.skip";
+
         public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new MissionsSystem(data) };
 
         /// <summary>The main mission the player is on: the first of data/missions.json not done, or null when all are done.</summary>
-        public static MainMission Current(DataSet data, in Orders o)
+        public static MainMission Current(DataSet data, in Orders o) => Current(data.Get(MainMission.Topic()), o);
+
+        /// <summary>The same from the list <c>data.Get(MainMission.Topic())</c>, which a caller that asks every tick or frame reads once: this allocates nothing.</summary>
+        public static MainMission Current(IReadOnlyList<MainMission> missions, in Orders o)
         {
-            foreach (var m in data.Get(MainMission.Topic())) if (o.MainDone == null || !o.MainDone.Contains(m.Id)) return m;
+            for (int i = 0; i < missions.Count; i++) if (o.MainDone == null || !o.MainDone.Contains(missions[i].Id)) return missions[i];
             return null;
+        }
+
+        /// <summary>The step of the main mission's chain that is open, or null when there is none (no mission, a mission without steps, or a chain that is finished or skipped).</summary>
+        public static MissionStep OpenStep(DataSet data, in Orders o) => OpenStep(data.Get(MainMission.Topic()), o);
+
+        /// <summary>The same from the list of missions (allocation-free, see <see cref="Current(IReadOnlyList{MainMission}, in Orders)"/>).</summary>
+        public static MissionStep OpenStep(IReadOnlyList<MainMission> missions, in Orders o)
+        {
+            var m = Current(missions, o);
+            return m != null && o.Step >= 0 && o.Step < m.Steps.Length ? m.Steps[o.Step] : null;
         }
 
         /// <summary>What <paramref name="n"/> pieces sell for at the market (Core's <see cref="Market"/>, written by Trade).</summary>
@@ -73,6 +89,8 @@ namespace GD.Features.Missions.Sim
     {
         public List<string> MainDone;
         public int Progress;
+        /// <summary>The step of the current main mission's chain that is open (<see cref="MainMission.Steps"/>); at the chain's length (or past it) the chain is finished.</summary>
+        public int Step;
         public List<Job> Active, Offers;
         public int OffersAt, ContractsDone;
         public string Track, Message;
@@ -82,6 +100,7 @@ namespace GD.Features.Missions.Sim
         {
             foreach (var id in o.MainDone) h = SimHash.Text(h, id);
             h = SimHash.Mix(h, ((ulong)(uint)o.Progress << 32) | (uint)o.ContractsDone);
+            h = SimHash.Mix(h, (uint)o.Step);
             foreach (var j in o.Active) h = Job.Hash(h, j);
             foreach (var j in o.Offers) h = Job.Hash(h, j);
             h = SimHash.Text(SimHash.Text(SimHash.Mix(h, (uint)o.OffersAt), o.Track), o.Message);
@@ -92,7 +111,7 @@ namespace GD.Features.Missions.Sim
         {
             var active = Json.Arr();
             foreach (var j in o.Active) active.Add(Json.Obj().Add("res", Json.Of(j.Resource)).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay)));
-            e.Add("missions", Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("contracts", active)
+            e.Add("missions", Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
                 .Add("offers", Json.Of(o.Offers.Count)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused)));
         }
     }
@@ -110,16 +129,26 @@ namespace GD.Features.Missions.Sim
         public int Lode { get; }
         public string Ask { get; }
         public string Learn { get; }
+        /// <summary>The chain that teaches the first minutes (see <see cref="MissionStep"/>); empty for a mission that has none.</summary>
+        public MissionStep[] Steps { get; }
 
         public MainMission(Fields f)
         {
             Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Resource = f.String("resource"); N = f.Int("n"); Station = f.String("station");
             Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
+            Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
             if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
+            if (Steps.Length > 16) throw f.Bad("steps", $"has {Steps.Length}, must be at most 16");
+            var seen = new HashSet<string>();
+            foreach (var s in Steps) if (!seen.Add(s.Id)) throw f.Bad("steps", $"has the id \"{s.Id}\" twice");
         }
 
-        public IEnumerable<(string Topic, string Id)> Links() { yield return ("resources", Resource); }
+        public IEnumerable<(string Topic, string Id)> Links()
+        {
+            yield return ("resources", Resource);
+            foreach (var s in Steps) foreach (var l in s.Links()) yield return l;
+        }
 
         public static Topic<MainMission> Topic() => new Topic<MainMission>("missions", f => new MainMission(f));
     }

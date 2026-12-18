@@ -200,7 +200,8 @@ namespace GD.Features.Missions.View
             Kit.Button(root, bx, by, bw, rh, "Set course", () => Course(station), z);
             bx += bw + gap;
             var tracked = o.Track == key;
-            Kit.Button(root, bx, by, bw, rh, tracked ? "On HUD" : "Track", () => Send(MissionsFeature.TrackOf(tracked ? null : key)), z).SetOn(tracked);
+            var taking = isMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so
+            Kit.Button(root, bx, by, bw, rh, tracked ? "On HUD" : taking ? "Take" : "Track", () => Send(MissionsFeature.TrackOf(tracked ? null : key)), z).SetOn(tracked);
             bx += bw + gap;
             if (!isMain) Kit.Button(root, bx, by, bw, rh, "Drop", () => Send(MissionsFeature.DropOf(index)), z);
         }

@@ -153,6 +153,9 @@ namespace GD.Core.View
         public void Line(LineReader read) => lines.Add(read);
 
         public int LineCount => lines.Count;
+
+        /// <summary>Where the features' small lines end: the y of the bottom of the last one, in GUI units from the top of the screen (the HUD sets it when it builds; 0 until then). A feature that puts its own card under the lines reads it.</summary>
+        public float LinesBottom { get; set; }
         public string ReadLine(int index, Simulation sim, int player) => lines[index](sim, player);
 
         public void Place(string name, Color32 color) { PlaceName = name; PlaceColor = color; }

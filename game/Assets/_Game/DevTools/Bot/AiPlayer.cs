@@ -26,7 +26,7 @@ namespace GD.DevTools.Bot
         BotView v;
         Mode mode;
         int readyAt, actionStart, lastProgress, lastLode, lastXp, lastMilestones;
-        bool visitDone;
+        bool visitDone, tookOrder;
         string pendingSell, pendingModule, pendingShip;
         int missionsSeen, contractsSeen, shipsLost, craftSent;
         readonly List<KeyValuePair<int, int>> kills = new List<KeyValuePair<int, int>>();   // wreck id, tick of the kill
@@ -74,6 +74,11 @@ namespace GD.DevTools.Bot
             v = BotView.Read(StateJson.Of(sim));
             Observe();
             if (Stuck) return;
+            if (!tookOrder && v.MainDone < data.Missions.Count)   // the first step of the Night shift chain: take Earth's order (a new game tracks nothing); it takes no game time worth counting
+            {
+                tookOrder = true;
+                if (v.Track != "m") Send("missions.track:m", v.Id);
+            }
             if (!v.Docked) { visitDone = false; tried.Clear(); }
             switch (mode)
             {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Missions.Sim;
@@ -14,7 +15,9 @@ namespace GD.Features.Missions.View
         public static void Start(ViewContext view)
         {
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big));
-            view.Hud.Line((sim, player) => Tracked(view, sim, player));
+            var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
+            view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
+            Comms.Start(view);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
         }
 
@@ -26,13 +29,23 @@ namespace GD.Features.Missions.View
             return true;
         }
 
-        /// <summary>The HUD line of the tracked order: "Night shift  120/300 Iron"; empty when nothing is tracked.</summary>
-        static string Tracked(ViewContext view, Simulation sim, int player)
+        /// <summary>The HUD line: the open step of the teaching chain whatever is tracked (decisions 2026-12-18): its words and, for a step that counts the hold, the count ("Mine 40 Iron in the belt 12/40");
+        /// a step without a check ("rest") leaves the line to the tracked order: "Night shift  120/300 Iron"; empty when nothing is tracked.</summary>
+        static string Tracked(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
         {
-            if (!Of(sim, player, out var o) || o.Track == null) return "";
+            if (!Of(sim, player, out var o)) return "";
+            var step = MissionsFeature.OpenStep(missions, o);
+            if (step != null && step.Check != MissionStep.None)
+            {
+                if (step.Check != MissionStep.Hold) return step.Do;
+                var holds = sim.World.Find<Hold>();
+                var have = holds != null && holds.Has(player) ? holds.Get(player).Items.Of(step.Resource) : 0;
+                return step.Do + " " + Mathf.Min(have, step.N) + "/" + step.N;
+            }
+            if (o.Track == null) return "";
             if (o.Track == MissionsFeature.Main)
             {
-                var m = MissionsFeature.Current(view.Data, o);
+                var m = MissionsFeature.Current(missions, o);
                 return m == null ? "" : m.Name + "  " + o.Progress + "/" + m.N + " " + Resource.Find(view.Data, m.Resource).Name;
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";

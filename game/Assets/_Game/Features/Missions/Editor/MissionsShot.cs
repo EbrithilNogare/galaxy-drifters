@@ -22,6 +22,24 @@ namespace GD.Features.Missions.Editor
             {
                 HudShot.Go(root, hud, true);
                 var sim = root.Driver.Sim;
+                var comms = Object.FindAnyObjectByType<Comms>();   // the teaching chain first (a new game): its HUD line and Earth Control's, then it is skipped for the pictures of the screens
+                comms.Refresh();
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-teach-take-phone", h => comms.Refresh());
+                sim.Send(new Command(MissionsFeature.AcceptOf(0), 1));   // a contract is tracked while the first step is open: the HUD still shows the step
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-teach-contract-phone", h => comms.Refresh());
+                sim.Send(new Command(MissionsFeature.DropOf(0), 1));
+                sim.Send(new Command(MissionsFeature.TrackOf(MissionsFeature.Main), 1));
+                root.Driver.Step(2);
+                sim.World.Find<Hold>().Get(1).Items.Add("iron", 12);   // the count on the line
+                root.Driver.Step(1);
+                comms.Refresh();
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-teach-mine-phone", h => comms.Refresh());
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-teach-mine", h => comms.Refresh());
+                sim.World.Find<Hold>().Get(1).Items.Add("iron", -12);
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                root.Driver.Step(2);
+                comms.Refresh();
                 sim.World.Find<Hold>().Get(1).Items.Add("iron", 120);
                 sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));
                 root.Driver.Step(2);

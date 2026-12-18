@@ -13,12 +13,15 @@ namespace GD.Features.Missions.Sim
         readonly DataSet data;
         readonly ContractTuning tuning;
         readonly int refreshTicks;
+        readonly IReadOnlyList<MainMission> missions;   // read once: a tick looks at the chain of every ship's orders and allocates nothing
         Store<Orders> orders;
+        readonly HashSet<int> gave = new HashSet<int>();   // the ships that handed in pieces for the main mission in this tick (the chain's "given")
 
         public MissionsSystem(DataSet data)
         {
             this.data = data;
             tuning = ContractTuning.Of(data);
+            missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
         }
 
@@ -28,12 +31,14 @@ namespace GD.Features.Missions.Sim
             orders = world.AddStore<Orders>(Orders.Hash, Orders.State);
         }
 
-        static Orders Fresh() => new Orders { MainDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>(), Track = MissionsFeature.Main };
+        /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
+        static Orders Fresh() => new Orders { MainDone = new List<string>(), Active = new List<Job>(), Offers = new List<Job>() };
 
         public void Tick(Simulation sim)
         {
             var world = sim.World;
             var markets = world.Find<Market>();
+            gave.Clear();
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -51,6 +56,43 @@ namespace GD.Features.Missions.Sim
                 if (no == null) { o.Message = null; o.Version++; }
                 else { o.Message = no; o.Refused++; }
             }
+            for (int id = 1; id < world.NextId; id++)
+                if (orders.Has(id)) Teach(sim, id, ref orders.Get(id));
+        }
+
+        /// <summary>Finishes the open step of the chain when its check is met, at most one step a tick; a check that is already true when its step opens finishes it in the next tick.
+        /// The events are the ones other features emit earlier in the same tick, named by the step's data (Trade's sale, Fit's change); without those features such a step never finishes (skip still works).</summary>
+        void Teach(Simulation sim, int id, ref Orders o)
+        {
+            var step = MissionsFeature.OpenStep(missions, o);
+            if (step == null) return;
+            bool met;
+            switch (step.Check)
+            {
+                case MissionStep.Took: met = o.Track == MissionsFeature.Main; break;
+                case MissionStep.Hold:
+                    var holds = sim.World.Find<Hold>();
+                    met = holds != null && holds.Has(id) && holds.Get(id).Items.Of(step.Resource) >= step.N;
+                    break;
+                case MissionStep.Given: met = gave.Contains(id); break;
+                case MissionStep.Event: met = Emitted(sim, id, step.EventType) && (step.Command == null || Sent(sim, id, step.Command)); break;
+                default: met = false; break;   // no check: the mission's own hand-in finishes it
+            }
+            if (!met) return;
+            o.Step++;
+            o.Version++;
+        }
+
+        static bool Emitted(Simulation sim, int ship, string type)
+        {
+            for (int i = 0; i < sim.Events.Count; i++) if (sim.Events.Items[i].Type == type && sim.Events.Items[i].Entity == ship) return true;
+            return false;
+        }
+
+        static bool Sent(Simulation sim, int ship, string prefix)
+        {
+            foreach (var c in sim.Commands) if (c.Entity == ship && c.Type.StartsWith(prefix, StringComparison.Ordinal)) return true;
+            return false;
         }
 
         /// <summary>New offers: <see cref="ContractTuning.Offers"/> collect jobs of a random resource and amount; the old ones go. The random numbers come from the tick and the ship, never from the world's.</summary>
@@ -90,11 +132,16 @@ namespace GD.Features.Missions.Sim
                     return null;
                 case MissionsFeature.Track:
                     if (arg == "-") { o.Track = null; return null; }
-                    if (arg == MissionsFeature.Main ? MissionsFeature.Current(data, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
+                    if (arg == MissionsFeature.Main ? MissionsFeature.Current(missions, o) == null : !(arg.Length > 1 && arg[0] == 'c' && Index(arg.Substring(1), o.Active.Count, out _))) return "Nothing to track.";
                     o.Track = arg;
                     return null;
                 case MissionsFeature.Give:
                     return Give(sim, c.Entity, arg, ref o);
+                case MissionsFeature.Skip:
+                    if (MissionsFeature.OpenStep(missions, o) == null) return "Nothing to skip.";
+                    o.Step = MissionsFeature.Current(missions, o).Steps.Length;
+                    if (o.Track == null) o.Track = MissionsFeature.Main;   // a skipped "take" still leaves the order on the HUD
+                    return null;
                 default:
                     return "Unknown order.";
             }
@@ -108,7 +155,7 @@ namespace GD.Features.Missions.Sim
         {
             o.Active.RemoveAt(index);
             if (o.Track == null || o.Track == MissionsFeature.Main || !Index(o.Track.Substring(1), int.MaxValue, out var t)) return;
-            if (t == index) o.Track = MissionsFeature.Current(data, o) != null ? MissionsFeature.Main : (o.Active.Count > 0 ? MissionsFeature.Contract(0) : null);
+            if (t == index) o.Track = MissionsFeature.Current(missions, o) != null ? MissionsFeature.Main : (o.Active.Count > 0 ? MissionsFeature.Contract(0) : null);
             else if (t > index) o.Track = MissionsFeature.Contract(t - 1);
         }
 
@@ -116,7 +163,7 @@ namespace GD.Features.Missions.Sim
         string Give(Simulation sim, int ship, string order, ref Orders o)
         {
             var world = sim.World;
-            var main = order == MissionsFeature.Main ? MissionsFeature.Current(data, o) : null;
+            var main = order == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
             int index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
             var station = main != null ? main.Station : tuning.From;
@@ -131,13 +178,15 @@ namespace GD.Features.Missions.Sim
             var wallets = world.Find<Wallet>();
             if (main != null)
             {
+                gave.Add(ship);
                 o.Progress += take;
                 if (o.Progress < main.N) return null;
                 o.MainDone.Add(main.Id);
                 o.Progress = 0;
+                o.Step = 0;   // the next mission's chain, if it has one
                 if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
                 sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
-                if (o.Track == MissionsFeature.Main && MissionsFeature.Current(data, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
+                if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
                 return null;
             }
             var job = o.Active[index];
@@ -156,7 +205,7 @@ namespace GD.Features.Missions.Sim
         {
             if (!orders.Has(player)) return;
             var o = orders.Get(player);
-            var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "" };
+            var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
             foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line));
             into.Missions = m;
         }
@@ -169,8 +218,9 @@ namespace GD.Features.Missions.Sim
             var known = new HashSet<string>();
             foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
             foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
-            var current = MissionsFeature.Current(data, o);
+            var current = MissionsFeature.Current(missions, o);
             o.Progress = current == null ? 0 : Math.Max(0, Math.Min(m.Progress, current.N - 1));
+            o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
             foreach (var j in m.Contracts)
             {
                 if (o.Active.Count >= tuning.Slots || !Known(j.Resource) || j.N < 1) continue;

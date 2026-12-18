@@ -53,6 +53,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-17 — Named bounties: one named ship with a few escorts in a normal system, once only, from an alien station's Wanted board at a set level; it pays Lode, Antimatter and a skill point. Two in Ember Reach (Krett, Wenna), three in Shroud (Oolm, Tesk, Umbra). — User
 - 2026-12-16 — The first hour is taught like an MMO: you are dropped into the world with tasks; the first steps teach taking a task, collecting ore, flying back and handing in (Night shift as a short chain, Earth Control talks); the tutorial can be skipped and never pauses the game. — User
 - 2026-12-16 — Daily hook: a login reward that rises each day up to day 7, then stays the same; it gives Antimatter; a missed day sends it back to day 1. Beside it the lab fills while you are away and its upgrades take time (no upgrade queue). — User
+- 2026-12-18 — teach-chain built: Night shift has six steps in `data/missions.json` (take the order, mine 40 Iron, hand it in, sell, buy and fit a module, bring the rest), Earth Control says one line at each step, Skip ends the chain; a new game tracks nothing until the order is taken, old saves load with the chain finished (save version 7); the texts are the orchestrator's. — AI
 
 ## Ships and fitting
 - 2026-12-03 — 11 ship classes (Nano to Max) with a fixed inner grid per floor, engine slots under each floor and laser slots outside; looks (colour, shape) are separate from the class. A grid cell is the same size in every ship. — User

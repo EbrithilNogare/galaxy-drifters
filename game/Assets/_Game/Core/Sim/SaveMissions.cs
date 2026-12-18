@@ -16,14 +16,18 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The missions as the save keeps them (docs/design/12-save.md → Missions, version 4): main missions done (ids, story order), the pieces handed in for the current one, the contracts taken,
-    /// how many contracts were finished and what the HUD tracks ("m", "c0".., "" none). Which ids exist is the missions feature's to check when it loads (it drops what it does not know).</summary>
+    /// how many contracts were finished, what the HUD tracks ("m", "c0".., "" none) and the step of the teaching chain (version 7). Which ids exist is the missions feature's to check when it loads (it drops what it does not know).</summary>
     public sealed class MissionsSave
     {
         public const int MaxContracts = 8, MaxMissions = 128;
+        /// <summary>The most a step number may be, and what a version 6 save gets: past the end of any chain, so the player is never taught again (the missions feature clamps it to the chain's length).</summary>
+        public const int MaxStep = 1000;
         public List<string> Done = new List<string>();
         public int Progress, ContractsDone;
+        /// <summary>The open step of the current main mission's teaching chain (version 7).</summary>
+        public int Step;
         public List<SavedJob> Contracts = new List<SavedJob>();
-        public string Track = "m";
+        public string Track = "";
     }
 
     /// <summary>The missions part of a save: short strings, a strict reader that throws <see cref="FormatException"/> and nothing else. Contracts are "resource n done pay line" joined by commas.</summary>
@@ -39,13 +43,13 @@ namespace GD.Core.Sim
             foreach (var j in m.Contracts)
                 jobs.Append(jobs.Length > 0 ? "," : "").Append(SaveText.Id(j.Resource, "resource id")).Append(' ').Append(N(j.N)).Append(' ').Append(N(j.Done)).Append(' ').Append(N(j.Pay)).Append(' ').Append(N(j.Line));
             return Json.Obj().Add("done", Json.Of(done.ToString())).Add("p", Json.Of(Count(m.Progress, "mission progress")))
-                .Add("c", Json.Of(jobs.ToString())).Add("cd", Json.Of(Count(m.ContractsDone, "contracts done"))).Add("tr", Json.Of(Track(m.Track)));
+                .Add("c", Json.Of(jobs.ToString())).Add("cd", Json.Of(Count(m.ContractsDone, "contracts done"))).Add("tr", Json.Of(Track(m.Track))).Add("st", Json.Of(SaveText.Number(m.Step, 0, MissionsSave.MaxStep, "mission step")));
         }
 
         public static MissionsSave Read(Json miss)
         {
             miss.Expect(JsonKind.Object);
-            var m = new MissionsSave { Progress = Count(miss.Need("p").AsInt(), "mission progress"), ContractsDone = Count(miss.Need("cd").AsInt(), "contracts done"), Track = Track(miss.Need("tr").AsString()) };
+            var m = new MissionsSave { Progress = Count(miss.Need("p").AsInt(), "mission progress"), ContractsDone = Count(miss.Need("cd").AsInt(), "contracts done"), Track = Track(miss.Need("tr").AsString()), Step = SaveText.Number(miss.Need("st").AsInt(), 0, MissionsSave.MaxStep, "mission step") };
             var done = miss.Need("done").AsString();
             if (done.Length > 0)
                 foreach (var id in done.Split(' '))

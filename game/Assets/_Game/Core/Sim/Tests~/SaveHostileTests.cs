@@ -98,8 +98,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':6,", "", "no version")]
-        [TestCase("'v':6", "'v':'6'", "expected a number")]
+        [TestCase("'v':7,", "", "no version")]
+        [TestCase("'v':7", "'v':'7'", "expected a number")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
         [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
@@ -113,7 +113,9 @@ namespace GD.Core.Sim.Tests
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
         [TestCase(",'ach':", ",'achz':", "ach is missing")]
-        [TestCase("'v':6", "'v':7", "unknown")]
+        [TestCase("'v':7", "'v':8", "unknown")]
+        [TestCase("'tr':'c1','st':2", "'tr':'c1','st':1001", "is outside")]
+        [TestCase("'tr':'c1','st':2", "'tr':'c1'", "st is missing")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
         {
             old = old.Replace('\'', '"');

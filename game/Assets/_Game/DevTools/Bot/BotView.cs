@@ -20,6 +20,8 @@ namespace GD.DevTools.Bot
         public int Tick, Id, Level, Xp, Lode, CargoMax, CargoUsed, Target, QueueLength, MainDone, MainProgress, Offers, ContractsDone, CellsCount, CellsMax, CellsQueued, LabQueue;
         public Vec2 Pos;
         public string Ship, Dock;
+        /// <summary>The order the HUD tracks ("m", "c0".., "" none).</summary>
+        public string Track = "";
         public float Hp, Shield, ShieldMax, Dps;
         public bool Firing, Upgrading, Moving;
         public Vec2 StationPos;
@@ -67,7 +69,7 @@ namespace GD.DevTools.Bot
             var m = e["missions"];
             if (m != null)
             {
-                MainDone = N(m, "mainDone"); MainProgress = N(m, "progress"); Offers = N(m, "offers"); ContractsDone = N(m, "contractsDone");
+                Track = m["track"] != null && m["track"].Kind == JsonKind.String ? m["track"].AsString() : ""; MainDone = N(m, "mainDone"); MainProgress = N(m, "progress"); Offers = N(m, "offers"); ContractsDone = N(m, "contractsDone");
                 foreach (var c in m["contracts"].Items) Contracts.Add(new KeyValuePair<string, int>(c["res"].AsString(), N(c, "n") - N(c, "done")));
             }
             var lab = e["lab"];

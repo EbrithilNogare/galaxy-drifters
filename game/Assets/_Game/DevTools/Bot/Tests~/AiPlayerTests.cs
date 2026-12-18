@@ -41,6 +41,16 @@ namespace GD.DevTools.Bot.Tests
         }
 
         [Test]
+        public void TheBotTakesEarthsOrderFirstSoTheNightShiftChainStartsWithItsFirstStepDone()
+        {
+            var bot = Play(0.8f, 1, 1);
+            var me = BotView.Read(GD.DevTools.Scenarios.StateJson.Of(bot.Sim));
+            Assert.That(me.Track, Is.EqualTo("m"));
+            var step = (int)GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["missions"]["step"].AsFloat();
+            Assert.That(step, Is.GreaterThanOrEqualTo(1), "the chain's first step ('take') is finished");
+        }
+
+        [Test]
         public void TheSameSeedGivesTheSameMilestoneTimes()
         {
             var a = Play(0.8f, 3, 5);
