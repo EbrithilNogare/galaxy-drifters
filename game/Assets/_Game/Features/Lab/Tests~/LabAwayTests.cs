@@ -31,5 +31,38 @@ namespace GD.Features.Lab.Tests
             Assert.That(LabAfter(1), Is.Not.EqualTo(LabAfter(0)), "an hour away is something");
             Assert.That(LabAfter(-5), Is.EqualTo(LabAfter(0)), "a clock that went back runs no time");
         }
+
+        [Test]
+        public void TheTimeAwayIsRememberedForTheScreenButNotInTheHash()
+        {
+            var room = new GD.Features.Lab.Sim.LabRoom(Plan());
+            var twin = new GD.Features.Lab.Sim.LabRoom(Plan());
+            Assert.That(room.AwaySeconds, Is.EqualTo(0), "nothing away yet");
+            room.Catch(3600);
+            twin.Advance(3600L * Simulation.TickRate);
+            Assert.That((room.AwaySeconds, room.AwayGas[0], room.AwayGas[1], room.AwayCells), Is.EqualTo((3600L, 60, 30, 0)), "an hour at Haven: the tanks' gain");
+            Assert.That(room.Hash(0), Is.EqualTo(twin.Hash(0)), "what the screen remembers changes no rule");
+        }
+
+        [Test]
+        public void TheNewsOfTheTimeAwayEndsWithTheFirstOrderAndWithALoad()
+        {
+            var room = Room();
+            room.Catch(3600);
+            Assert.That(room.AwayNews, Is.True);
+            Run(room, "lab.craft:cell");
+            Assert.That((room.AwayNews, room.AwaySeconds), Is.EqualTo((false, 0L)), "the player is back at work (even a refused order)");
+            room.Catch(3600);
+            room.Load(room.Export(Now));
+            Assert.That(room.AwayNews, Is.False, "a loaded lab starts with no news; the load's own catch-up makes new news");
+        }
+
+        [Test]
+        public void ATimeAwayThatBroughtNoWholeUnitIsNoNews()
+        {
+            var room = Room();
+            room.Catch(3);
+            Assert.That((room.AwaySeconds, room.AwayNews), Is.EqualTo((3L, false)));
+        }
     }
 }

@@ -1,3 +1,4 @@
 [
-  { "id": "default", "zoomSeconds": 0.6, "tilt": 45, "fill": 0.8, "labCells": [2.2, 1.24, 0.6] }
+  { "id": "default", "tilt": 45, "fov": 40, "top": 0.2, "bottom": 0.07, "side": 0.02,
+    "slotMetres": 2, "liquidGlow": 0.5, "liquidBase": 0.6, "lampGlow": 1 }
 ]

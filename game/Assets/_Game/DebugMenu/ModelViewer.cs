@@ -13,7 +13,7 @@ namespace GD.DebugMenu
         const float Fov = 40f, Pitch = 50f, TurnPerPixel = 0.4f, FitMargin = 1.1f, MinZoom = 0.2f, MaxZoom = 4f;
 
         [SerializeField] ModelCatalog catalog;
-        [SerializeField] GameObject parts;   // parts.glb: the meshes that ship files place by "part:name#n" nodes
+        [SerializeField] GameObject parts;   // parts.glb: the meshes that ship files place by "part:name#n" nodes (a model with its own <id>_parts.glb uses that)
 
         Camera cam;
         Transform pivot;       // the model turns with this; the bounds' centre of the model sits on it
@@ -69,7 +69,7 @@ namespace GD.DebugMenu
 
             body = Instantiate(entry.model, pivot, false);
             body.name = entry.name;
-            ModelParts.Fill(body, parts);
+            ModelParts.Fill(body, entry.Library(parts));      // its own library when it has one (the Lab room), else parts.glb
             ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
             var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
             var decks = ModelParts.Decks(body);

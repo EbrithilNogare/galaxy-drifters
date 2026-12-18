@@ -54,7 +54,7 @@ for mid in ids:
         shot(mid + '_top', obs, TOP, 2.6, (900, 1300)); shot(mid + '_q', obs, Vector((.35, -.6, .75)).normalized(), 2.2, (1400, 1000))
     elif mid in models:
         kit.vein(by_look.get(mid.split('_')[1], res[0]['color']) if mid.startswith('ore_') else res[0]['color'])
-        obs = [catalog.build(mid)]
+        obs = [catalog.build(mid, picture=True)]
         shot(mid + '_top', obs, TOP, 3.3, (480, 360)); shot(mid + '_q', obs, Q, 3.3 * .9, (480, 360))
     else:
         print('SKIP', mid, '(not a ship or a catalog model)'); continue

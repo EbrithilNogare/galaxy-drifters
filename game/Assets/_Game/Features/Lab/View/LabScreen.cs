@@ -5,51 +5,47 @@ using GD.Core.View;
 using GD.Features.Lab.Sim;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-13 "Lab: the room on the left, its menu always open on the right"): on the left the ship's own lab as
-    /// the game's 3D interior model, zoomed onto from the whole-ship view of the Fit screen while the camera tilts (<see cref="LabPicture"/>), with a plate on every machine (LabPlates.cs); on the right, always open, the tabs
-    /// Collect, Craft and Research (CollectTab.cs, CraftTab.cs, ResearchTab.cs) and the strip of what runs now (LabStrip.cs). A press on a machine selects it (its plate lit, its tab open at its part); the camera never moves to it.
-    /// It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>); the Sim decides what is allowed and says why not. The list on the right is made again only when the lab's state changes
-    /// (<see cref="LabRoom.Version"/>); the plates' bars and times follow it every frame, the numbers on the right five times a second.</summary>
+    /// <summary>A press on a plate or on the room's picture.</summary>
+    sealed class LabClick : MonoBehaviour, IPointerClickHandler
+    {
+        public Action<PointerEventData> Do;
+
+        public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
+    }
+
+    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-18 "Lab screen": the room alone, the user's pick "Plates on pins"): the standalone room as the
+    /// game's 3D model over the whole screen (<see cref="LabPicture"/>), its gas stacks at the collectors' levels and their liquids as the tanks' gauges; a plate on a pin over every machine (LabPlates.cs); a press on a plate or on
+    /// a machine selects it (never zooms): its plate is lit and grows a card with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
+    /// that crafts light up (<see cref="LabStage"/>). It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>): the Sim decides and says why not. The screen is made again only when the
+    /// lab's state changes (<see cref="LabRoom.Version"/> and the rest of <see cref="Key"/>); the plates' bars and words follow it every frame, the card's times five times a second.</summary>
     public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
-        static readonly FrameStyle Orange = FrameStyle.Chosen, Plain = FrameStyle.Row;
-        public const int TabCollect = 0, TabCraft = 1, TabResearch = 2;
-        static readonly string[] TabNames = { "Collect", "Craft", "Research" };
-
         ViewContext view;
         LabState state;
-        LabLook look;
         bool big;
         RectTransform root;
-        int z, w, h, rw, picW, btn, tab, ui;
-        string chosen = "hydrogen";
-        bool flowOn;
-        LabStage stage;
-        long shown = -1;
-        float clock, nextLive;
-        bool posed;
+        int z, w, h, btn, ui;
+        string chosen;
         LabPicture picture;
-        UiScroll body;   // the list of the tab; its place is kept when the screen is made again
-        float scrollY;
+        LabStage stage;
         Transform pictureFrame;
+        long shown = -1;
+        float nextLive;
         readonly List<Action<LabRoom>> live = new List<Action<LabRoom>>();
         readonly Dictionary<string, Color32> colours = new Dictionary<string, Color32>();
         readonly Dictionary<string, string> symbols = new Dictionary<string, string>();
 
-        public int Tab => tab;
+        /// <summary>The machine chosen (a gas id, crafter, rack, store, desk or specimen), or null.</summary>
         public string Chosen => chosen;
-        public bool FlowOn => flowOn;
-        /// <summary>How far the zoom has come, 0 to 1 (the tests read it).</summary>
-        public float Zoom => look.ZoomSeconds <= 0f ? 1f : Mathf.Clamp01(clock / look.ZoomSeconds);
 
         internal void Init(ViewContext view, LabState state, bool big)
         {
             this.view = view; this.state = state; this.big = big;
-            look = LabLook.Of(view.Data);
             root = (RectTransform)transform;
             foreach (var g in view.Data.Get(Gas.Topic())) { colours[g.Id] = Palette.Hex(g.Color); symbols[g.Id] = g.Symbol; }
             Build();
@@ -69,8 +65,8 @@ namespace GD.Features.Lab.View
 
         long Key(LabRoom room)
         {
-            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L ^ (long)tab << 40 ^ (flowOn ? 11L << 8 : 0L);
-            return k ^ chosen.GetHashCode();
+            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L;
+            return k ^ (chosen ?? "").GetHashCode();
         }
 
         void Send(string type) => Sim.Send(new Command(type, view.Player));
@@ -83,68 +79,66 @@ namespace GD.Features.Lab.View
             if (Key(room) != shown) Build();
         }
 
-        // ---- the animation and the live numbers
+        // ---- every frame
 
         void Update() => Tick(Time.unscaledDeltaTime);
 
-        /// <summary>One frame: the zoom goes on (unless a picture holds it), the plates follow the camera, the numbers are made right. Pictures and tests call it too (Unity runs no Update in edit mode).</summary>
+        /// <summary>One frame: the stacks and liquids follow the lab, the lit pipes run, the picture is drawn when it changed, the plates say what their machines do, and five times a second the card's live lines. Pictures and
+        /// tests call it too (Unity runs no Update in edit mode).</summary>
         public void Tick(float dt, bool all = false)
         {
             var room = Room;
             if (room == null) return;
-            if (!posed) clock += dt;
-            if (stage != null && stage.Update(room, GasIndex(chosen), flowOn)) picture.Touch();
-            picture?.Pose(Zoom);
-            PlaceAndFill(room);
+            if (picture != null)
+            {
+                picture.Show(room);
+                if (stage != null && stage.Update(room, GasIndex(chosen))) picture.Touch();
+                picture.Draw();
+            }
+            FillPlates(room);
             nextLive -= dt;
             if (nextLive > 0f && !all) return;
             nextLive = 0.2f;
             foreach (var update in live) update(room);
         }
 
-        /// <summary>Holds the screen at <paramref name="seconds"/> into its zoom (negative: let it run) and shows a tab ("Collect", "Craft", "Research": that tab and its machine selected; "Room": the gas lines off, "Flow": the gas lines lit; "Pick-store": one machine by id; null: as it is). The pictures and scenarios use it.</summary>
-        public void Pose(float seconds, string tabName)
+        /// <summary>Shows the screen as a picture or scenario wants it: <paramref name="tab"/> "Room" chooses nothing, "Pick-&lt;id&gt;" chooses that machine (a gas id, crafter, rack, store, desk, specimen); null leaves it.
+        /// The lab has no animation of its own: <paramref name="seconds"/> changes nothing.</summary>
+        public void Pose(float seconds, string tab)
         {
-            var index = tabName == null ? -1 : Array.IndexOf(TabNames, tabName);
-            if (tabName == "Room" || tabName == "Flow") { flowOn = tabName == "Flow"; ui++; }
-            else if (tabName != null && tabName.StartsWith("Pick-", StringComparison.Ordinal)) Pick(tabName.Substring(5));
-            else if (index >= 0) ShowTab(index);
-            posed = seconds >= 0f;
-            if (posed) clock = seconds;
-            var room = Room;
-            if (room != null && Key(room) != shown) Build();
+            if (tab == "Room") { chosen = null; ui++; }
+            else if (tab != null && tab.StartsWith("Pick-", StringComparison.Ordinal)) { Pick(tab.Substring(5)); return; }
+            Build();
             Tick(0f, true);
         }
 
-        /// <summary>Shows a tab (a press on a tab button): the part chosen on it stays when it belongs there, else the first one.</summary>
-        public void ShowTab(int index)
-        {
-            var crafting = chosen == "crafter" || chosen == "rack" || chosen == "store";
-            var collector = chosen != "desk" && !crafting;
-            Pick(index == TabCollect ? (collector ? chosen : "hydrogen") : index == TabCraft ? (crafting ? chosen : "crafter") : "desk");
-        }
-
-        /// <summary>Selects a machine or collector by its id (hydrogen, helium, neon, xenon, crafter, desk, rack, store): its plate gets the orange outline and its tab opens at its part. The camera stays.</summary>
+        /// <summary>Selects a machine by its id (a gas id, crafter, rack, store, desk, specimen; null: none): its plate is lit and grows its card. The camera stays.</summary>
         public void Pick(string id)
         {
-            if (id == "specimen") id = "desk";
+            var room = Room;
+            if (id != null && room != null && room.Plan.PartOf(id) < 0 && id != "specimen") return;
             chosen = id;
-            var was = tab;
-            if (id == "desk") tab = TabResearch;
-            else if (id == "crafter" || id == "rack" || id == "store") tab = TabCraft;
-            else tab = TabCollect;
-            if (tab != was) scrollY = 0f;   // another tab starts at its top; the same one stays where the player scrolled to
             ui++;
             Build();
+            Tick(0f, true);
         }
 
-        int GasIndex(string id) { var room = Room; var part = room == null ? -1 : room.Plan.PartOf(id); return part >= 0 && part < room.Plan.Gases ? part : -1; }
+        int GasIndex(string id) { var room = Room; var part = room == null || id == null ? -1 : room.Plan.PartOf(id); return part >= 0 && part < room.Plan.Gases ? part : -1; }
+
+        /// <summary>A press on the room: the machine under it is chosen; a press on the floor or a wall chooses nothing.</summary>
+        void PressRoom(PointerEventData e)
+        {
+            if (picture == null) return;
+            var rect = (RectTransform)pictureFrame;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, e.position, e.pressEventCamera, out var local)) return;
+            var r = rect.rect;
+            Pick(picture.Hit((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height));
+        }
 
         // ---- the screen
 
         void Build()
         {
-            if (body) scrollY = body.Content.anchoredPosition.y;
             live.Clear();
             for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
             var room = Room;
@@ -153,91 +147,64 @@ namespace GD.Features.Lab.View
             if (room == null) { Kit.Text(root, "No lab on this ship.", w / 2f, h / 2f, Palette.Dim, 2, .5f); return; }
             shown = Key(room);
             btn = big ? view.Hud.TapMin : 22;
-            rw = Mathf.Clamp(Mathf.RoundToInt(w * 0.42f), Mathf.Min(340, w / 2), 520);
-            picW = w - rw - 8;   // the room on the left, the panel beside it on the right: neither covers the other
-            EnsurePicture();
+            EnsurePicture(room);
+            if (picture == null) { Kit.Text(root, "The lab is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }
+            picture.Show(room);
             BuildPlates(room);
-            BuildTop(room);
-            BuildRight(room);
-            BuildNote(room);
-            picture?.Pose(Zoom);
-            PlaceAndFill(room);
+            BuildCard(room);
+            BuildNews(room);
+            FillPlates(room);
             foreach (var update in live) update(room);
         }
 
-        void EnsurePicture()
+        void EnsurePicture(LabRoom room)
         {
             if (pictureFrame) return;
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
-            var frame = Kit.Card(root, 0, 0, picW, h, 6, FrameStyle.Field);
-            pictureFrame = frame.transform;
-            picture = LabPicture.Make(view, Mathf.RoundToInt((picW - 6) * scale), Mathf.RoundToInt((h - 6) * scale));
+            if (lastOwner == null && last.picture != null) { last.stage?.Dispose(); last.picture.Dispose(); }   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
+            picture = LabPicture.Make(view, room.Plan, GasColor, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
             if (picture == null) return;
-            var plan = Room.Plan;
-            stage = new LabStage(picture.Ship, plan, g => GasColor(plan.GasId[g]));
-            var image = Kit.Rect("Picture", pictureFrame, 3, 3, picW - 6, h - 6).gameObject.AddComponent<RawImage>();
+            stage = new LabStage(picture, g => GasColor(room.Plan.GasId[g]), room.Plan.Gases);
+            var image = Kit.Rect("Room picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = picture.Texture;
-            image.raycastTarget = false;
+            image.raycastTarget = true;
+            image.gameObject.AddComponent<LabClick>().Do = PressRoom;
+            pictureFrame = image.transform;
+            pictureFrame.SetAsFirstSibling();
+            last = (picture, stage); lastOwner = this;
         }
 
-        void OnDestroy() { stage?.Dispose(); picture?.Dispose(); }
+        void OnDestroy() { stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
+
+        static (LabPicture picture, LabStage stage) last;
+        static LabScreen lastOwner;
 
         static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
 
-        void BuildRight(LabRoom room)
-        {
-            var right = Kit.Rect("Right", root, w - rw, 0, rw, h);
-            var tabW = (rw - 8) / 3;
-            for (var i = 0; i < 3; i++)
-            {
-                var index = i;
-                Kit.Button(right, i * (tabW + 4), 4, tabW, btn, TabNames[i], () => ShowTab(index), z * .8f).SetOn(i == tab);
-            }
-            var stripH = StripHeight();
-            var top = btn + 10;
-            // the Collect tab keeps the chosen collector's upgrade card whole under its list (smaller text on a phone, so list and card both have room)
-            var part = room.Plan.PartOf(chosen);
-            var pinned = tab == TabCollect && part >= 0 && part < room.Plan.Gases && room.Level[part] > 0;
-            var pinSize = big ? 1 : 0;
-            var pinH = pinned ? UpgradeHeight(room, part, pinSize) + 6 : 0;
-            var viewport = h - top - stripH - 6 - pinH;
-            body = UiScroll.Make(right, 0, top, rw, viewport);
-            var end = tab == TabCollect ? CollectTab(room, body.Content) : tab == TabCraft ? CraftTab(room, body.Content) : ResearchTab(room, body.Content);
-            body.SetContentHeight(end);
-            body.Content.anchoredPosition = new Vector2(0f, Mathf.Clamp(scrollY, 0f, Mathf.Max(0f, end - viewport)));   // the list stays where it was
-            if (pinned) UpgradeCard(room, right, h - stripH - pinH, part, pinSize);
-            Strip(room, right, h - stripH, stripH);
-        }
-
-        // ---- small things the tabs share
-
-        int Line => 11 * z;
-
-        UiText Txt(Transform parent, string text, int x, int y, Color32 colour, float align = 0f) => Kit.Text(parent, text, x, y, colour, z, align);
-
-        /// <summary>A card of a list, <paramref name="height"/> high, in the plain frame or (<paramref name="on"/>) the orange one of the chosen part.</summary>
-        Image Card(Transform parent, int y, int height, bool on) => Kit.Card(parent, 0, y, rw, height, 3, on ? Orange : Plain);
-
-        /// <summary>A row-wide bar of two colours (the tank, a job's progress), set by a live closure: share 0 to 1. Returns the closure's setter.</summary>
-        Action<float> Bar(Transform parent, int x, int y, int width, int height, Color32 colour)
-        {
-            var back = Kit.Rect("Bar", parent, x, y, width, height).gameObject.AddComponent<UiRects>();
-            back.raycastTarget = false;
-            var last = -1;
-            return share =>
-            {
-                var filled = Mathf.Clamp(Mathf.RoundToInt((width - 2) * Mathf.Clamp01(share)), 0, width - 2);
-                if (filled == last) return;
-                last = filled;
-                back.Clear();
-                back.Add(0, 0, width, height, Palette.A(Palette.Holo, .3f));
-                back.Add(1, 1, width - 2, height - 2, Palette.Hex("#03090d"));
-                back.Add(1, 1, filled, height - 2, colour);
-            };
-        }
-
         Color32 GasColor(string id) => colours.TryGetValue(id, out var c) ? c : Palette.White;
+
+        string Symbol(LabPlan plan, int gas) => symbols.TryGetValue(plan.GasId[gas], out var s) ? s : plan.GasName[gas];
+
+        // ---- what the tests read
+
+        /// <summary>The level of stack the picture shows for a gas, its liquid's height share and tint, and whether its floor pipe is lit; 0, clear or false without a picture.</summary>
+        public int StackLevel(int gas) => picture?.ShownLevel(gas) ?? 0;
+        public bool StackShown(int gas, int level) => picture != null && picture.StackShown(gas, level);
+        public float LiquidHeight(int gas) => picture?.LiquidHeight(gas) ?? 0f;
+        public Color LiquidTint(int gas) => picture?.LiquidTint(gas) ?? Color.clear;
+        public bool PipeLit(int gas) => stage != null && stage.Lit(gas);
+        /// <summary>Which machine a press at (x, y) of the room's picture (0..1 from the top left) would choose.</summary>
+        public string HitAt(float x, float y) => picture?.Hit(x, y);
+        /// <summary>Where a machine's plate anchor is in the picture (0..1 from the top left); NaN when it has none.</summary>
+        public Vector2 AnchorOf(string id)
+        {
+            var room = Room;
+            if (picture == null || room == null) return new Vector2(float.NaN, float.NaN);
+            var g = GasIndex(id);
+            var node = g >= 0 ? picture.PlateOfGas(g) : picture.PlateOf(id);
+            return node ? picture.Where(node.position) : new Vector2(float.NaN, float.NaN);
+        }
     }
 
     /// <summary>What the Lab's View remembers between the screen being open and shut: how many finished things it had shown when it was last open (the dot on the Lab button).</summary>

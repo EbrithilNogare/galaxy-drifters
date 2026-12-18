@@ -51,6 +51,7 @@ namespace GD.Features.Lab.Sim
             UpPart = ResTopic = -1;
             Message = Done = null;
             Place = Plan.Haven;
+            ForgetAway();
             Version++;
         }
 

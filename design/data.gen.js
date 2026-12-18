@@ -1013,14 +1013,15 @@ window.GDD_DATA = {
  "labview": [
   {
    "id": "default",
-   "zoomSeconds": 0.6,
    "tilt": 45,
-   "fill": 0.8,
-   "labCells": [
-    2.2,
-    1.24,
-    0.6
-   ]
+   "fov": 40,
+   "top": 0.2,
+   "bottom": 0.07,
+   "side": 0.02,
+   "slotMetres": 2,
+   "liquidGlow": 0.5,
+   "liquidBase": 0.6,
+   "lampGlow": 1
   }
  ],
  "layers": [
@@ -1150,7 +1151,9 @@ window.GDD_DATA = {
       "metal_light",
       "metal_mid",
       "metal_dark",
-      "metal_black"
+      "metal_black",
+      "lab_copper",
+      "lab_brass"
      ],
      "metal": 0.9,
      "smooth": 0.82
@@ -1201,7 +1204,14 @@ window.GDD_DATA = {
       "trim_yellow",
       "screen",
       "mod_power_glow",
-      "mod_boost_glow"
+      "mod_boost_glow",
+      "lab_lamp",
+      "lab_bubble",
+      "lab_specimen",
+      "lab_creature",
+      "lab_liquid",
+      "lab_liquid_top",
+      "lab_gas_lit"
      ],
      "metal": 0,
      "smooth": 0.3,

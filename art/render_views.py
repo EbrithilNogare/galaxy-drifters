@@ -28,7 +28,7 @@ def build():
         obs = fleet.build(mid)
         if '_floor_' not in mid and PLAIN: obs = [o for o in obs if not o.name.endswith('_detail')]
         return obs
-    return [catalog.build(mid)]
+    return [catalog.build(mid, picture=True)]
 
 roots = build()
 bpy.context.view_layer.update()

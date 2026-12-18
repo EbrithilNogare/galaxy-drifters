@@ -224,7 +224,7 @@ window.GDD = {
         deck_plate: ["iron"], furn_light: ["pale"], furn_mid: ["steel"], furn_dark: ["hull"], furn_yellow: ["yellow"], trim_glow: ["cyan", 2.4], trim_yellow: ["amber", 1.6],
         deck: ["ink"], tile: ["hull"], tile_edge: ["plate"], tile_engine: ["navy"] },
       lab:    { note: "The Lab screen's room (art/specs/lab.md): steel and grating of the gas bay, wood, fabric and brass of the study, see-through glass; the liquids and gas lamps are white here and the game tints them per gas (data/labgases.json)",
-        lab_steel: ["plate", 0, .35, .45], lab_grate: ["iron", 0, .55, .38], lab_copper: ["rust", 0, .85, .32], lab_brass: ["yellow", 0, .85, .3],
+        lab_steel: ["plate", 0, .35, .45], lab_grate: ["iron", 0, .15, .65], lab_copper: ["rust", 0, .85, .32], lab_brass: ["yellow", 0, .85, .3],
         lab_wood: ["umber", 0, 0, .6], lab_wood_light: ["dune", 0, 0, .55], lab_fabric: ["teal", 0, 0, .95], lab_fabric_rust: ["rust_dark", 0, 0, .95], lab_rug: ["navy", 0, 0, 1], lab_leaf: ["moss", 0, 0, .8],
         lab_glass: ["frost", 0, 0, .04, .12], lab_glass_tint: ["ocean", 0, 0, .05, .28], lab_lamp: ["warm", 2.2], lab_bubble: ["white", 2.5],
         lab_specimen: ["mint", 1.1, 0, .1, .42], lab_creature: ["pink", 1.4], lab_liquid: ["white", 1.8, 0, .1, .7], lab_liquid_top: ["white", 2.6, 0, .1, .9], lab_gas_lit: ["white", 3] },

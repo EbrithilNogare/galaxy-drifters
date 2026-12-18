@@ -48,11 +48,14 @@ namespace GD.EditorTools.Tests
                 try
                 {
                     var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
-                    Assert.AreEqual(nodes, ModelParts.Fill(body, parts), $"{e.path}: a part is missing in parts.glb");
+                    Assert.AreEqual(nodes, ModelParts.Fill(body, e.Library(parts)), $"{e.path}: a part is missing in {(e.parts ? AssetDatabase.GetAssetPath(e.parts) : "parts.glb")}");
                     Assert.Greater(ModelParts.BoundsOf(body).size.magnitude, 0f, $"{e.path} draws nothing");
                 }
                 finally { Object.DestroyImmediate(body); }
             }
+            var lab = Catalog.entries.First(x => x.path == "Lab/lab.glb");
+            Assert.AreEqual($"{DebugMenuSetup.ModelsRoot}/Lab/lab_parts.glb", AssetDatabase.GetAssetPath(lab.parts), "the Lab room's stacks and liquids come from its own library");
+            Assert.IsFalse(Catalog.entries.Any(x => x.path.EndsWith(DebugMenuSetup.PartsSuffix)), "a library is not a model to look at");
         }
 
         static int Drawn(Transform t) => t.GetComponentsInChildren<Renderer>(true).Count(r => r.enabled);
@@ -146,7 +149,7 @@ namespace GD.EditorTools.Tests
                 var body = Object.Instantiate(e.model);
                 try
                 {
-                    ModelParts.Fill(body, parts);
+                    ModelParts.Fill(body, e.Library(parts));
                     var before = Drawn(body.transform);
                     Assert.IsFalse(ModelParts.HasInside(body), $"{e.path} has decks: it needs the inside rule too");
                     ModelParts.Show(body, Side.Inside, detail: true);

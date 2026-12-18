@@ -49,7 +49,7 @@ PLANET = {
 def seed(mid, group, fam):
     """(job, look, never) for a model: one honest sentence each, from the model sheet."""
     k = mid.split('_')
-    if group == 'lab': return ('The lab room seen on its own on the Lab screen.', 'See the spec file: the same machines as on every ship, with a low rim wall on three sides.', 'Walls on the front side, textures.')
+    if group == 'lab': return ('The room of the Lab screen, shown alone and briefly.', 'See the spec file: the Warm workshop, gas, craft and research left to right, collectors and tanks at levels 1-10.', 'A wall on the front side, textures.')
     if group == 'module':
         return ('Seen only on the fit screen, inside the ship.', 'A %s on a skid of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; a control desk at the front-left corner carries 4 lamps for the level (`level_1`..`level_4`). Machine: %s. A bigger mark is one bigger machine, never copies of the small one.' % (k[1], MOD[k[1]]), 'More than 0.65 cell tall (it must fit under the deck above).')
     if group == 'gun':
@@ -219,7 +219,7 @@ def main():
             f = facts(obs[:1] + obs[2:] if len(obs) > 2 else obs, mid)
             write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'art/plans.json', ship_seed(mid), f)
         else:
-            ob = catalog.build(mid)
+            ob = catalog.build(mid, picture=True)
             group, fam, _, _ = catalog.MODELS[mid]
             f = facts([ob], mid)
             write(mid, human(mid), fam, 'art/%s.py' % fam, '', seed(mid, group, fam) if not os.path.exists(os.path.join(SPECS, mid + '.md')) else None, f)

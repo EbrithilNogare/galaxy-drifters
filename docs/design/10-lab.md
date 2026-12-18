@@ -9,12 +9,12 @@ The room on every ship that collects gas, crafts fuel cells and module parts, an
 Every ship has the same lab. It is not a module: you cannot move or remove it, and it follows you to whatever ship you fly. Its progress is yours, not the ship's.
 
 ### The screen
-- The Lab key zooms from the Fit view onto the lab of your own ship (floor 1, camera tilting to 45°, `labview.json`). The room fills the left; a **plate** hangs over each machine on a pin (name, level, bar, time).
-- A press on a machine selects it (plate lit, its tab opens at that part). The camera does not move to it.
-- On the right, always open: tabs **Collect**, **Craft**, **Research**, and a strip of what runs now (upgrade, craft, research, time left) with the last thing that finished.
-- Collect is a **tube bench**: four tall glass tubes, one per gas, showing amount, level, rate and time until full. The tanks in the room show how full they are through their own glass.
-- The room is the ship's interior model only, never a turret or the outside. Phones: same, every key a finger high.
-- A small note and a dot on the Lab key tell something finished since you last looked.
+- The Lab key opens the **Warm workshop** room alone over the whole screen (its own model, not the ship's small lab): a camera from the open south side, 45° from straight down, 40° field (`labview.json`), the top band kept dark for the plates.
+- **Plates on pins:** a plate hangs over every machine: the four collectors, the rack, the store and the desk in a row above the walls, each with a line and pin down to its machine; the crafter's on the floor in front of it, the specimen tube's beside it. A collector's plate: symbol, level, its tank as a bar, its rate (or the upgrade's time left).
+- Each collector shows the stack of its level (bigger tanks, more fans, more armour); a shut one shows level 1, dark. The **liquid is the gauge**: it rises in the glass as the tank fills, glowing in the gas's colour.
+- A press on a plate or a machine **selects** it (never zooms): its plate is lit and grows a **card** (on the side away from that machine, so its glass stays in view) with what that machine does: a collector's amount, rate, time to full and upgrade; the crafter's recipes with Craft keys and the queue with take-out keys; the rack's and store's upgrade; the desk's and specimen's research topics with Study keys. A refusal says why at the card's foot.
+- The chosen gas's floor pipe lights up, and so do the pipes of the gases the crafting job uses.
+- One line at the bottom: what came in while away and what was made (until your first order), else the last refusal or the last thing finished. A dot on the Lab key tells something finished since you last looked. Phones: every plate and key a finger high.
 
 ### The parts
 - **Collect:** four collectors, one per gas: hydrogen, helium, neon, xenon. Level 1 to 5 sets gas per hour and tank size. Neon opens at player level 8, xenon at 15. A full tank stops collecting. The **place** multiplies the rate (`labtuning.places`: Haven ×1, Frontier ×1.2, Badlands ×1.5, Deep Void ×2); Sol is Frontier.

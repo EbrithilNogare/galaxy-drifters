@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design proposals</title>
-<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user; round 5 (the lab menu, the system label on the galaxy map) is open, round 4 (the lab rooms) still there: every picture a real Unity or Blender render.">
+<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user; round 5 (the system label on the galaxy map) is open: every picture a real Unity render.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@500;600;700&display=swap">
@@ -59,7 +59,7 @@ textarea{width:100%;min-height:38px;font:inherit;font-size:14px;color:inherit;ba
 <main>
 <header class="top">
 <h1>Design proposals</h1>
-<p class="muted">Round 5 is open: the Lab menu over the Warm workshop room, and the label of a system on the galaxy map. Round 4's lab rooms stay; its light and beam are built into the game, so their ideas are gone. Every picture is a real render of the game (Unity) or of the model (Blender), not a mockup; your stars and notes stay in the database.</p>
+<p class="muted">Round 5 is open: the label of a system on the galaxy map. The lab room (Warm workshop) and its menu (Plates on pins) are built into the game, so their ideas are gone. Every picture is a real render of the game (Unity), not a mockup; your stars and notes stay in the database.</p>
 <p class="decided"><b>Already decided, shown inside the mockups, not proposed again</b><br>Console glass look, Inter, cyan = lit, amber = docked. The HUD keeps hexagons in today's colours: the menu top right, the minimap and the level badge. "Hull" is called HP. No jumping numbers on damage or repair, only an effect on the bar. Light: no shadows, about 20 % from the sun, the rest ambient. Marker colours: green ally, grey neutral, orange hostile, red under attack. Fit shows the ship's inside, never the turret.</p>
 <p id="say" class="muted" role="status"></p>
 </header>
@@ -122,56 +122,14 @@ function pic(x,k,...a){if(IMG[k])x.drawImage(IMG[k],...a);else{box(x,a[a.length-
 
 /* ===== the topics: round 3 (sun, ranks, HP bars, ship markers, Fit screen) is built into the game (docs/design-system.md); a new round adds its topics here ===== */
 const TOPICS=[];
-/* ===== round 4: every picture is a real render (the lab: Blender, art/lab_r4.py → renders/lab-r4; round 5: Unity, game/Assets/_Game/Editor/Proposals). A sheet draws its picture over the whole 1920 × 1080 frame. ===== */
+/* ===== round 5: every picture is a real Unity render (game/Assets/_Game/Editor/Proposals); the lab topics of rounds 4 and 5 are built (art/specs/lab.md). A sheet draws its picture over the whole 1920 × 1080 frame. ===== */
 function shot(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);pic(x,k,0,0,W,H);};}
 function shotFit(k){return x=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);const i=IMG[k];if(!i){pic(x,k,0,0,W,H);return;}const s=Math.min(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);};}
-for(let i=1;i<=10;i++)SRC['lab'+i]=`renders/lab-r4/lab-r4-${String(i).padStart(2,'0')}.webp`;SRC.labA='renders/lab-r4/levels-a.webp';SRC.labB='renders/lab-r4/levels-b.webp';
-
-/* ===== topic: the lab room (Blender, art/lab_r4.py; plan: renders/lab-r4/plan.md) ===== */
-const LAB=[['Warm workshop','The baseline: three blocks along the back wall split by steel pillars; cool gas, white craft, amber research; glass cylinders, box compressors with fans.'],
- ['Cryo and hearth','Temperature tells the blocks apart: a blue cryo bay of glass spheres behind glass walls, a hearth-warm study with a rust rug.'],
- ['Three bays','Each block in its own bay: half walls with glass, the back wall painted per block (teal, grey, violet); pill tanks, hexagonal collectors.'],
- ['Research loft','The gas wall runs down the left side, the crafter stands in the middle, research sits up two steps on a wooden platform with a brass rail.'],
- ['Brass and copper','An old engine room made homely: copper collectors, brass pipes, arches of dark steel, squat dewars with a window band.'],
- ['Greenhouse lab','A living room in a steel box: planters split the blocks, green walls, hexagonal tanks under domed collectors, mint and warm light.'],
- ['Night shift','The room lit by its own work: the tanks, the screens and the desk lamp carry the light, the ceiling lights are low.'],
- ['Clean white lab','A bright science room: pale walls and benches, glass partitions, pill tanks, hexagonal collectors, violet accents; one warm reading corner.'],
- ['Gas wall','An industrial column of the four gases down the left wall at their top levels, spheres on legs under heavy drums; a library alcove with the server closet.'],
- ['Amphitheatre','The blocks stand in an arc round a lit ring in the floor: gas stacks turned to face the crafter, research curving round the other side.']];
-TOPICS.push({id:'r4lab',name:'Lab',q:'Ten lab rooms rendered in Blender (art/lab_r4.py, pictures only): gas, crafting and research as three blocks you tell apart, collectors that liquefy gas above the tanks, glowing liquids, warm light without shadows. The four gases stand at mixed levels (7, 5, 3, 1) in every picture; the last two sheets show a collector and its tanks at levels 1, 5 and 10.',
- ideas:[...LAB.map(([t,w],i)=>({title:t,f:shotFit('lab'+(i+1)),what:w,cost:'A model only (no code); the lab is open briefly, so more triangles are fine (decisions 2026-12-14).'})),
-  {ref:1,title:'Levels 1, 5 and 10 (Warm workshop)',f:shotFit('labA'),what:'A collector and its tanks at levels 1, 5 and 10, in the style of sheet 1.'},{ref:1,title:'Levels 1, 5 and 10 (Cryo and hearth)',f:shotFit('labB'),what:'The same growth in the style of sheet 2: the collector gains stages and fins, the tanks grow and multiply.'}]});
-/* ===== round 5: Unity renders from game/Assets/_Game/Editor/Proposals (GD.Proposals.R5.LabMenu, R5.SystemLabel → out/unity/r5/<topic>, made into renders/r5/<topic>/*.webp); the lab menu draws over
-   the room art/lab_r4.py renders with "-- menu" (variant 01, plus a JSON of where every machine is on the screen). A phone picture is an extra ref sheet beside its idea. ===== */
+/* ===== round 5: Unity renders from game/Assets/_Game/Editor/Proposals (GD.Proposals.R5.SystemLabel → out/unity/r5/<topic>, made into renders/r5/<topic>/*.webp). A phone picture is an extra ref sheet beside its idea. ===== */
 const R5P=(t,n)=>`renders/r5/${t}/${n}.webp`;
 function r5ideas(t,list,phoneNote){return list.flatMap(([f,title,what,cost,ph])=>{SRC[t+f]=R5P(t,f);const a=[{title,f:shot(t+f),what,cost,phone:ph?phoneNote(f):''}];
   if(ph){SRC[t+f+'-phone']=R5P(t,f+'-phone');a.push({ref:1,title:title+' (phone)',f:shotFit(t+f+'-phone'),what:'The same design on a phone held sideways (2436 × 1125, the game\'s phone GUI scale).',phone:phoneNote(f)});}return a;});}
 
-/* ===== topic: the lab menu over the Warm workshop ===== */
-const LABM=[
- ['01-plates-on-pins','Plates on pins','In the room: a plate hangs on a pin over every machine and says its state; the one you chose grows a card with its upgrade; what came in while away is one line at the bottom.','Today\'s plates made bigger: GUI only, no new art.',1],
- ['02-glass-gauge','The glass is the gauge','In the room: no panels on the machines. A line at every liquid\'s surface with its amount and what came in, quarter marks on the glass; a strip up the specimen tube and a small solid tag on the floor for the crafter; one key beside what you chose.','Needs the glass positions from the model (anchors); cheap. Small and quiet on a desktop.',0],
- ['03-block-boards','Block boards','In the room: three boards hang from the ceiling, one over each block (gas, craft, research), each the whole menu of its block.','GUI only; the boards live in the dark band above the room.',0],
- ['04-ticket-rail','Ticket rail','Both: a kitchen\'s order rail under the room. Every job is a ticket clipped to it, a free queue slot is an empty ticket with Add, what finished while away is spiked at the end.','GUI only; one new part (the ticket and its clip).',1],
- ['05-callouts','Numbered key','Both: a small number on every machine, the key in the dark top-right corner says each one\'s state in a line; the chosen line opens in place.','GUI only.',0],
- ['06-flow-circuit','Flow circuit','In the room: the work drawn on the floor: a line of each gas\'s colour from its tank to the crafter, on to the store and the rack, the research line from desk to tube; values on the nodes, the gases of the running job lit.','Lines from model anchors: your Flow highlight, always on. Busy.',0],
- ['07-side-ledger','Side ledger','A panel: today\'s place (room left, menu right) without tabs: one column read top to bottom: running now, came in, the gases, crafting, research.','Closest to today\'s code; the room gets smaller.',0],
- ['08-welcome-back','Welcome back','A panel: after time away one card in the middle comes first: the four gases rising in their tubes, what was made, the three jobs still running.','A one-time card that goes over any other design.',0],
- ['09-timeline','Timeline','A panel: under the room one time axis from when you left, through now, to 8 hours on (square-root scale): every job a bar that ends when it is done, a tank a diamond where it fills, what came in left of now.','GUI only; one new part (the axis).',1],
- ['10-three-dials','Three dials','A panel: the three jobs as three hexagon dials over the room, the progress as light round the edge like the level badge; the chosen machine\'s card under the room.','GUI only, from today\'s parts.',0],
- ['11-drawer','Drawer','A panel: a drawer pulled out under the room with three compartments, each under its own block: Collect, Craft and Research open at once.','GUI only; covers the front of the room.',1],
- ['12-shift-board','Shift board','A panel: three columns, Waiting, Running, Done, on the left; every job is a card that walks right; the room moves right and shrinks.','GUI only; reads like a work tool, not a game.',0],
- ['13-close-up','Close-up','Both: the room zoomed onto the chosen machine fills the left; on the right the whole room small to pick another, the machine\'s card and the three jobs in a line each.','The zoom is a crop of a twice-as-large render here; in the game a second camera while open.',1],
- ['14-ring','Ring at the machine','In the room: a press on a machine puts a ring of hexagon keys round it (upgrade, tank, flow, room); every other machine shows only a small number.','GUI only.',0],
- ['15-radio-log','Radio log','A panel: the lab reports in a log in the bottom-left corner, newest last: what happened while away, what runs, what comes next; three soft keys under it.','GUI only; the lab must keep a short list of its events.',0],
- ['16-desk-ledger','Desk ledger','A panel: the research desk keeps the books: a two-page ledger tied to the desk, what came in on the left page, what went out and runs on the right.','GUI only.',0],
- ['17-honeycomb','Honeycomb','Both: the room as hexagons in the dark top-left corner, one cell per machine where it stands, its state as light round its edge; the chosen cell opens a card beside it.','GUI only, from today\'s hexagons.',0],
- ['18-pneumatic-tube','Pneumatic tubes','Both: three glass tubes down the right edge, one per job; waiting jobs are capsules in the tube, the running one fills in the chamber at the bottom; what arrived while away lies in the tray.','GUI only; a few new shapes.',0],
- ['19-spotlight','Spotlight','Both: the room goes dark except a pool of light round the machine you chose, its card beside it; the rest is three short lines at the bottom.','One soft mask; cheap.',0],
- ['20-gas-column','Gas column','Both: the Tube bench down the dark left edge, four tall tubes; crafting and research as two small cards top right.','GUI only; the tubes repeat what the glass already shows.',0]];
-const LABPHONE=f=>f==='13-close-up'?'Every key is at least a finger high (56 units, data/hud.json), but picking another machine in the small room is not: the xenon tanks are 19 units, the crafter 45, the desk 36. It needs a row of machine keys instead.':'Every key and plate at least a finger high (56 units, data/hud.json phoneTapMin): passes. On a phone the gas plates say only the gas and its level; the card says the rest.';
-TOPICS.push({id:'r5labmenu',name:'Lab menu',q:'"Take this model and give 20 ideas how its menu can look." The room is the Warm workshop you picked (art/lab_r4.py variant 01: gas left, craft in the middle, research right; the collectors and tanks at levels 7, 5, 3, 1), rendered in Blender from the Lab screen\'s camera. Each menu is a real Unity render of the game\'s own GUI kit over it, all at the same moment: back after 1 H 13 M away, the neon collector upgrading 3 → 4, Module parts crafting with two fuel cells waiting, Faster collecting II at 58 %. Hydrogen\'s level-7 numbers are stand-ins (the data stops at level 5). Five are also on a phone.',
- ideas:r5ideas('labmenu',LABM,LABPHONE)});
 
 /* ===== topic: the label of a system on the galaxy map ===== */
 const SYSL=[

@@ -4,16 +4,19 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
+using GD.Features.Lab.Editor;
 using GD.Features.Lab.Sim;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>The Lab screen on the real game: it opens from the HUD on the whole room with a plate on every machine the ship's model has an anchor for, the zoom runs from the whole ship to the lab, a press on a machine
-    /// takes the camera to it and opens its panel (Room goes back), a press sends the Sim's command, the dot of the Lab button lights while something finished and goes out when the screen has been open, and on a phone every button is a finger high.</summary>
+    /// <summary>The Lab screen on the real game: the room's model list is current; the screen opens on the standalone room with a plate on every machine and no card; each gas shows only the stack of its collector's level
+    /// (a shut one level 1, no liquid), its liquid as high as the tank is full and tinted in the gas's colour; a press on a plate or a machine selects it (its card, the camera stays) and lights its gas's pipe; a key sends the Sim's
+    /// command; the line of news says what came in while away; the dot of the Lab button; on a phone every key and plate is a finger high.</summary>
     public class LabViewTests
     {
         [OneTimeSetUp]
@@ -38,68 +41,161 @@ namespace GD.Features.Lab.View.Tests
         static LabScreen Open(HudView hud)
         {
             hud.Open(LabView.Screen);
-            return hud.FrameRoot.GetComponentInChildren<LabScreen>();
+            var screen = hud.FrameRoot.GetComponentInChildren<LabScreen>();
+            screen?.Tick(0f, true);
+            return screen;
+        }
+
+        static LabRoom Room(GameRoot root) => LabFeature.RoomOf(root.Driver.Sim.World, 1);
+
+        [Test]
+        public void TheModelListHasTheRoom()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ModelSet>(LabSetup.Asset);
+            Assert.NotNull(set, $"{LabSetup.Asset} is missing: run LabSetup");
+            CollectionAssert.AreEqual(LabSetup.Wanted(), set.models.Select(e => e.id).ToArray(), "out of date: run LabSetup");
+            foreach (var e in set.models) Assert.NotNull(e.model, e.id);
+            Assert.AreEqual(LabSetup.Parts, AssetDatabase.GetAssetPath(set.parts), "lab_parts.glb fills the stacks and liquids: out of date, run LabSetup");
         }
 
         [Test]
-        public void TheScreenOpensOnTheRoomWithAPlateOnEveryMachine()
+        public void TheScreenOpensOnTheRoomAloneWithAPlateOnEveryMachineAndNoCard()
         {
             var screen = Open(Game(out _));
             Assert.IsNotNull(screen, "the Lab button opens the lab's own screen, not the HUD's 'not built yet'");
-            var ids = screen.PlateIds.ToList();
-            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "desk", "specimen", "store", "rack" }, ids);
-            Assert.IsNotEmpty(screen.GetComponentsInChildren<Button>(true).Where(b => b.name.EndsWith("Research")), "the menu on the right is always open");
+            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "rack", "store", "desk", "specimen" }, screen.PlateIds.ToList());
+            Assert.IsNull(screen.Chosen);
+            Assert.AreEqual(Rect.zero, screen.CardRect);
             var copy = GameObject.Find("Lab picture ship");
-            Assert.IsNotNull(copy);
-            foreach (Transform layer in copy.transform)
+            Assert.IsNotNull(copy, "the room is its own model");
+            Assert.IsNotNull(copy.transform.Find("lab_crafter"), "the standalone room, not a ship");
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
+            Assert.IsFalse(cam.orthographic);
+            Assert.AreEqual(40f, cam.fieldOfView, .01f);
+            Assert.AreEqual(45f, Vector3.Angle(cam.transform.forward, Vector3.down), .5f, "45 degrees from straight down");
+            foreach (var id in screen.PlateIds) Assert.That(screen.AnchorOf(id).x, Is.InRange(0f, 1f), id + " is in the picture");
+        }
+
+        [Test]
+        public void EachGasShowsTheStackOfItsLevelAndItsLiquidIsTheGauge()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(18000), 1));   // hydrogen 360/500, helium 180/300, neon and xenon shut
+            root.Driver.Step(2);
+            var screen = Open(hud);
+            var room = Room(root);
+            for (var g = 0; g < 4; g++)
             {
-                if (ModelParts.DeckOf(layer.name) >= 0) continue;
-                foreach (var r in layer.GetComponentsInChildren<Renderer>(true)) Assert.IsFalse(r.enabled, "the interior model shows nothing of the outside: " + r.name);
+                Assert.AreEqual(1, screen.StackLevel(g), "level 1, or shut");
+                for (var l = 2; l <= 10; l++) Assert.IsFalse(screen.StackShown(g, l), $"gas {g} level {l} is hidden");
+            }
+            Assert.AreEqual(360f / 500f, screen.LiquidHeight(0), .01f);
+            Assert.AreEqual(.6f, screen.LiquidHeight(1), .01f);
+            Assert.AreEqual(0f, screen.LiquidHeight(2), "a shut collector has no liquid");
+            var tint = screen.LiquidTint(1);
+            Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { .6f, .6f * 210 / 255f, .6f * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");
+            room.Level[0] = 5; room.Level[1] = 3; room.Version++;   // another level shows another stack (the model has ten; the data five today)
+            screen.Tick(0f, true);
+            Assert.That((screen.StackLevel(0), screen.StackShown(0, 5), screen.StackShown(0, 1), screen.StackLevel(1)), Is.EqualTo((5, true, false, 3)));
+        }
+
+        [Test]
+        public void APressOnAPlateOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays()
+        {
+            var screen = Open(Game(out _));
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
+            var (at, turn) = (cam.transform.position, cam.transform.rotation);
+            screen.Pick("helium");
+            Assert.AreEqual("helium", screen.Chosen);
+            Assert.AreNotEqual(Rect.zero, screen.CardRect, "the chosen plate grows a card");
+            Assert.IsTrue(screen.PipeLit(1));
+            Assert.IsFalse(screen.PipeLit(0));
+            Assert.AreEqual((at, turn), (cam.transform.position, cam.transform.rotation), "a press selects; it never zooms");
+            foreach (var id in new[] { "crafter", "desk", "store", "hydrogen" })
+            {
+                var p = screen.AnchorOf(id);
+                Assert.AreEqual(id, screen.HitAt(p.x, p.y + .03f), "a press just under " + id + "'s plate anchor is on " + id);
+            }
+            screen.Pose(-1f, "Room");
+            Assert.IsNull(screen.Chosen);
+        }
+
+        [Test]
+        public void TheCraftKeySendsTheCommandAndTheSimDecides()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(3600), 1));
+            root.Driver.Step(2);
+            var screen = Open(hud);
+            screen.Pick("crafter");
+            screen.GetComponentsInChildren<Button>().First(b => b.name.EndsWith("Craft")).onClick.Invoke();
+            root.Driver.Step(2);
+            Assert.AreEqual(1, Room(root).QueueCount);
+            screen.Refresh(); screen.Tick(0f, true);
+            Assert.IsTrue(screen.PipeLit(0), "the job uses hydrogen: its pipe runs");
+        }
+
+        [Test]
+        public void TheLineOfNewsSaysWhatCameInWhileAway()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(3600), 1));
+            root.Driver.Step(2);
+            var news = Open(hud).News(out var refused);
+            Assert.IsFalse(refused);
+            StringAssert.StartsWith("Away 1 H:", news);
+            StringAssert.Contains("+72 H2", news);
+        }
+
+        [Test]
+        public void ATimeAwayWithNoWholeUnitIsNoNewsAndTheFirstOrderEndsTheNews()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(2), 1));
+            root.Driver.Step(2);
+            var screen = Open(hud);
+            Assert.IsNull(screen.News(out _), "two seconds brought no whole unit: no line");
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(3600), 1));
+            root.Driver.Step(2);
+            StringAssert.StartsWith("Away", screen.News(out _));
+            root.Driver.Sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+            root.Driver.Step(2);
+            Assert.IsNull(screen.News(out _), "the player is back at work: the news is over (nothing has finished yet)");
+        }
+
+        [Test]
+        public void NoTwoElbowRailsRunOverTheSameStretchAtTheSameHeight()
+        {
+            var hud = Game(out var root);
+            foreach (var big in new[] { false, true })
+            {
+                if (big) hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+                foreach (var pick in new[] { "Room", "Pick-hydrogen", "Pick-desk" })
+                {
+                    var screen = Open(hud);
+                    screen.Pose(-1f, pick);
+                    var rails = screen.Rails;
+                    for (var i = 0; i < rails.Count; i++)
+                        for (var j = i + 1; j < rails.Count; j++)
+                            Assert.IsFalse(Mathf.Abs(rails[i].y - rails[j].y) < 1f && rails[i].xMin < rails[j].xMax && rails[j].xMin < rails[i].xMax, $"{(big ? "phone" : "desktop")} {pick}: rails {rails[i]} and {rails[j]}");
+                }
             }
         }
 
         [Test]
-        public void TheZoomGoesFromTheWholeShipToTheLabAndAPressOnAMachineSelectsItWithoutMovingTheCamera()
+        public void TheCardStandsOnTheSideAwayFromTheChosenMachine()
         {
-            var screen = Open(Game(out _));
-            screen.Pose(0f, "Collect");
-            Assert.AreEqual(0f, screen.Zoom);
-            screen.Pose(0.3f, null);
-            Assert.That(screen.Zoom, Is.InRange(0.1f, 0.9f), "in the middle of the zoom");
-            screen.Pose(10f, null);
-            Assert.AreEqual(1f, screen.Zoom);
-            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
-            var (at, size) = (cam.transform.position, cam.orthographicSize);
-            screen.Pick("desk");
-            Assert.AreEqual((LabScreen.TabResearch, "desk"), (screen.Tab, screen.Chosen));
-            screen.Tick(1f, true);
-            Assert.AreEqual(at, cam.transform.position, "a press selects; the camera stays on the room");
-            Assert.AreEqual(size, cam.orthographicSize);
-            screen.Pick("specimen");
-            Assert.AreEqual("desk", screen.Chosen, "the specimen tube is the desk's research");
-            screen.Pick("rack");
-            Assert.AreEqual(LabScreen.TabCraft, screen.Tab);
-            screen.Pick("xenon");
-            Assert.AreEqual(LabScreen.TabCollect, screen.Tab);
-            screen.Pose(10f, "Flow");
-            Assert.IsTrue(screen.FlowOn);
-            screen.Pose(10f, "Room");
-            Assert.IsFalse(screen.FlowOn);
-        }
-
-        [Test]
-        public void APressOnAddToQueueSendsOneCraftCommandForEveryItemAndTheSimDecides()
-        {
-            var hud = Game(out var root);
-            var sim = root.Driver.Sim;
-            sim.Send(new Command(LabFeature.AwayOf(3600), 1));
-            root.Driver.Step(2);
-            var screen = Open(hud);
-            screen.Pose(10f, "Craft");
-            var add = screen.GetComponentsInChildren<Button>().First(b => b.name.EndsWith("Add to queue"));
-            add.onClick.Invoke();
-            root.Driver.Step(2);
-            Assert.AreEqual(1, LabFeature.RoomOf(sim.World, 1).QueueCount);
+            var hud = Game(out _);
+            foreach (var big in new[] { false, true })
+            {
+                if (big) hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+                var screen = Open(hud);
+                screen.Pick("hydrogen");
+                var w = ((RectTransform)screen.transform).rect.width;
+                Assert.Greater(screen.CardRect.center.x, w / 2f, (big ? "phone" : "desktop") + ": hydrogen is on the left, its card on the right");
+                screen.Pick("specimen");
+                Assert.Less(screen.CardRect.center.x, w / 2f, (big ? "phone" : "desktop") + ": the specimen tube is on the right, its card on the left");
+            }
         }
 
         [Test]
@@ -114,7 +210,7 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             sim.Send(new Command(LabFeature.AwayOf(600), 1));
             root.Driver.Step(2);
-            Assert.AreEqual(1, LabFeature.RoomOf(sim.World, 1).DoneCount);
+            Assert.AreEqual(1, Room(root).DoneCount);
             Assert.IsTrue(hud.Slots.HasBadge("Lab", sim, 1), "a cell was crafted");
             var screen = Open(hud);
             screen.Refresh();
@@ -123,18 +219,19 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void OnAPhoneEveryButtonOfTheScreenIsAtLeastThePhoneTapHeightHigh()
+        public void OnAPhoneEveryKeyAndPlateIsAtLeastThePhoneTapHeightHigh()
         {
-            var hud = Game(out _);
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(3600), 1));
+            root.Driver.Step(2);
             var min = hud.Slots.TapMin;
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-            foreach (var tab in new[] { "Collect", "Craft", "Research" })
+            foreach (var pick in new[] { "Room", "Pick-hydrogen", "Pick-crafter", "Pick-desk", "Pick-store" })
             {
                 var screen = Open(hud);
-                screen.Pose(10f, tab);
-                var buttons = screen.GetComponentsInChildren<Button>(true);
-                Assert.Greater(buttons.Length, 3, tab);
-                foreach (var b in buttons) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, tab + ": " + b.name);
+                screen.Pose(-1f, pick);
+                foreach (var b in screen.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, pick + ": " + b.name);
+                foreach (var id in screen.PlateIds) Assert.GreaterOrEqual(screen.PlateRect(id).height, min, pick + ": plate " + id);
             }
         }
     }

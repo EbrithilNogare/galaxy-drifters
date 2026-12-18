@@ -863,7 +863,8 @@ def lab_plates(S):
 
 def lab_anchors(b, S, lab_y, z, sc):
     """The lab's anchors on a ship's floor: `lab` (its scale is the lab's scale), a plate_<machine> at the top centre of each of the nine machines
-    (the Lab screen puts its plates there; the same names and places as in the standalone lab (art/lab.py), moved and scaled to this ship), `light_lab`."""
+    (the old Lab screen put its plates there; the Lab screen now shows its own room, art/lab.py, so nothing reads them: to drop at the next ship
+    re-export, board card lab-ship-anchors), `light_lab`."""
     b.anchor('lab', (0, lab_y, z), scale=sc)
     for name, (x, y, h) in lab_plates(S).items():
         b.anchor('plate_' + name, (x * sc, lab_y + y * sc, z + h * sc))
@@ -872,7 +873,7 @@ def lab_anchors(b, S, lab_y, z, sc):
 
 def place_lab(b, S, lab_y, z, sc):
     """The lab on a ship's floor, placed like the game does: the shared `lab` part, the four tanks' level strips as their own parts
-    (`collector_<gas>_strip`, so the game can fill them) and the lab's anchors."""
+    (`collector_<gas>_strip`; the old Lab screen filled them, nothing does now: card lab-ship-anchors) and the lab's anchors."""
     b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
     for name in LAB_NAMES[:4]:
         x, y, h = lab_strip_at(name, S)

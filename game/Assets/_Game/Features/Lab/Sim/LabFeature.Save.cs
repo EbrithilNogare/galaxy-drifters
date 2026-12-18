@@ -26,7 +26,7 @@ namespace GD.Features.Lab.Sim
             var room = labs.Get(ship).Room;
             room.Load(save);
             var most = room.Plan.OfflineHours * 3600L;
-            room.Advance(Math.Min(Math.Max(secondsAway, 0), most) * Simulation.TickRate);
+            room.Catch(Math.Min(Math.Max(secondsAway, 0), most));
             Push(sim.World, ship, room);
         }
 

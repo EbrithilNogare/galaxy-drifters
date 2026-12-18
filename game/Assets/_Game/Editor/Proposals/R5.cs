@@ -8,16 +8,9 @@ using UnityEngine;
 namespace GD.Proposals
 {
     /// <summary>Design proposals, round 5 (design/proposals.html): pictures only, drawn by the editor into out/unity/r5/&lt;topic&gt;/. Nothing here runs in the game.
-    /// Run with the editor (not -nographics): <c>Unity -batchmode -projectPath game -executeMethod GD.Proposals.R5.LabMenu -quit</c>.</summary>
+    /// Run with the editor (not -nographics): <c>Unity -batchmode -projectPath game -executeMethod GD.Proposals.R5.SystemLabel -quit</c>.</summary>
     public static class R5
     {
-        /// <summary>The Lab screen's menu over the Warm workshop room: twenty designs (LabMenuR5). Needs the room picture first: <c>blender -b --factory-startup -P art/lab_r4.py -- menu</c>.</summary>
-        public static void LabMenu()
-        {
-            ShaderUtil.allowAsyncCompilation = false;
-            LabMenuR5.Shots();
-        }
-
         /// <summary>A system's label on the galaxy map: ten designs over today's Map screen (SysLabelR5).</summary>
         public static void SystemLabel() => Run(SysLabelR5.Shots);
 

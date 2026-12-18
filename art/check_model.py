@@ -58,7 +58,7 @@ def build(mid):
     """The model as the game shows it -> its root objects."""
     if mid.split('_floor_')[0] in fleet.DESIGNS:
         return fleet.build(mid) if '_floor_' in mid else fleet.build(mid)
-    return [catalog.build(mid)]
+    return [catalog.build(mid, picture=True)]
 
 # ------------------------------------------------------------------ the model as plain data: world triangles, faces, parts
 class Model:

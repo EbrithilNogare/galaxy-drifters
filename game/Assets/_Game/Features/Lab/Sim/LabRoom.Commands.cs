@@ -15,6 +15,7 @@ namespace GD.Features.Lab.Sim
         public void Run(string type, int rank, ref Wallet wallet, bool fighting = false)
         {
             string no;
+            if (Is(type, LabFeature.Upgrade, out _) || Is(type, LabFeature.Craft, out _) || Is(type, LabFeature.Unqueue, out _) || Is(type, LabFeature.Study, out _)) ForgetAway();   // the player is back at work: the news of the time away is over
             if (fighting && (Is(type, LabFeature.Upgrade, out _) || Is(type, LabFeature.Craft, out _) || Is(type, LabFeature.Unqueue, out _) || Is(type, LabFeature.Study, out _))) no = InFight;
             else if (Is(type, LabFeature.Upgrade, out var arg)) no = Upgrade(arg, rank, ref wallet);
             else if (Is(type, LabFeature.Craft, out arg)) no = Craft(arg, rank);
@@ -121,7 +122,7 @@ namespace GD.Features.Lab.Sim
         string Away(string text)
         {
             if (text.Length > 10 || !long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)) return "That is not a time.";
-            Advance(Math.Min(seconds, Plan.OfflineHours * 3600L) * Simulation.TickRate);
+            Catch(Math.Min(seconds, Plan.OfflineHours * 3600L));
             return null;
         }
     }

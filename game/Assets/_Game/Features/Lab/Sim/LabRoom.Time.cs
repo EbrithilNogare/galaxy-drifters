@@ -1,4 +1,5 @@
 using System;
+using GD.Core.Sim;
 
 namespace GD.Features.Lab.Sim
 {
@@ -30,6 +31,43 @@ namespace GD.Features.Lab.Sim
                 if (ResTopic >= 0 && (ResLeft -= (int)step) <= 0) FinishResearch();
             }
         }
+
+        /// <summary>Runs the time the game was closed (<paramref name="seconds"/>, already capped) and remembers what it brought for the Lab screen's line of news: <see cref="AwaySeconds"/>, the whole units each tank gained
+        /// (<see cref="AwayGas"/>), the cells and parts made. Only for the screen: not saved, not in the hash, nothing of the rules reads it.</summary>
+        public void Catch(long seconds)
+        {
+            if (seconds <= 0) return;
+            AwayGas ??= new int[Plan.Gases];
+            for (int g = 0; g < Plan.Gases; g++) AwayGas[g] = -Units(g);
+            int cells = Cells, parts = Parts;
+            Advance(seconds * Simulation.TickRate);
+            for (int g = 0; g < Plan.Gases; g++) AwayGas[g] += Units(g);
+            AwaySeconds = seconds; AwayCells = Math.Max(0, Cells - cells); AwayParts = Math.Max(0, Parts - parts);
+        }
+
+        /// <summary>The news of the time away is over: a new or loaded lab, or the player's first order since (the screen then shows the last thing finished or the refusal).</summary>
+        public void ForgetAway()
+        {
+            AwaySeconds = 0; AwayCells = AwayParts = 0;
+            if (AwayGas != null) Array.Clear(AwayGas, 0, AwayGas.Length);
+        }
+
+        /// <summary>True when the last time away brought at least one whole unit of gas, a cell or a part (the screen's line of news says it only then).</summary>
+        public bool AwayNews
+        {
+            get
+            {
+                if (AwaySeconds <= 0) return false;
+                if (AwayCells > 0 || AwayParts > 0) return true;
+                if (AwayGas != null) foreach (var g in AwayGas) if (g > 0) return true;
+                return false;
+            }
+        }
+
+        /// <summary>What the last time away brought (<see cref="Catch"/>): its seconds (0: none yet), the units gained per gas, the cells and parts made. The screen's, never the rules'.</summary>
+        public long AwaySeconds;
+        public int[] AwayGas;
+        public int AwayCells, AwayParts;
 
         /// <summary>The player reached a level: a collector that opens at it (or lower) appears at level 1, free.</summary>
         public void Open(int playerLevel)
