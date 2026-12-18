@@ -587,8 +587,15 @@ def build(name='lab'):
             _copy('lab_stack_%d' % L, lv, (0, 0, 0))
             _copy('lab_liquid_%d' % L, lv, _cells((0, 0, ZB + .01)))
             _empty('plate_collector_%s_%d' % (g, L), lv, _cells(stack_top(L)))
+            sl = tank_slots(L)                                          # the tanks' glow, in the middle of their liquid (the game tints it with the gas)
+            _empty('light_gas_%s_%d' % (g, L), lv, _cells((sum(x for x, _ in sl) / len(sl), sum(y for _, y in sl) / len(sl), ZB + tank_rh(L)[1] * .45)))
         for n, (x, y) in enumerate(floor_pipe(k)): _empty('flow_%s_%d' % (g, n), root, _cells((x, y, .06)))
+    for n, (kind, p) in enumerate(LAMPS): _empty('light_%s_%d' % (kind, n), root, _cells(p))   # light_<kind>_<n>, as the ships' lamps
     return root
+
+# the room's lamps (art.lights): a ceiling light per block, the study's three work lamps (desk lamp, floor lamp, sconce)
+LAMPS = [('cool', ((GX0 + GX1) / 2, .5, H - .4)), ('lab', (CM, .5, H - .4)), ('warm', ((RX0 + W / 2) / 2, 0, H - .4)),
+         ('lamp', (RX0 + 1.45 - .8, D / 2 - .3, 1.05)), ('lamp', (RX0 + 1.9 - 1.05, -1.85, 1.45)), ('lamp', (RX0 + .2, D / 2 - .2, 2.0))]
 
 def pose(root, levels=None, fills=None):
     """The model as the pictures show it: one level per gas (LAB_LEVELS, default 7,5,3,1, as the round-4 pictures), the liquids filled to LAB_FILLS

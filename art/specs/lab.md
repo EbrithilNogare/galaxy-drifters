@@ -32,7 +32,7 @@ Each machine is its own object, its origin at its footprint's centre on the floo
 The look of the round-4 picture in the game's own light (no lamps: the game draws none, so the glow carries the mood). Palette materials only: steel and iron for machines (`lab_steel`, `metal*`), `lab_grate`, `tile`, `lab_wood` / `lab_wood_light` for the study, `lab_fabric` / `lab_fabric_rust`, `lab_rug`, `lab_leaf`, `lab_copper` and `lab_brass`, see-through `lab_glass` and `lab_glass_tint`. Glow only where it works: the liquids (`lab_liquid` and its surface `lab_liquid_top`, see-through) and the gas lamps and pips (`lab_gas_lit`) are white in the file and the game tints them per gas with the gas's own colour (`data/labgases.json`); the screens, the cells, the lamps (`lab_lamp`), the bubbles, the sample, the specimen (`lab_specimen`, `lab_creature`), the light lines.
 
 ## Anchors
-`plate_crafter`, `plate_rack`, `plate_store`, `plate_desk`, `plate_specimen` at the top centre of each machine; `plate_collector_<gas>_<L>` in each level (above). `flow_<gas>_<n>` (n = 0..3): the corners of the gas's floor pipe, from its stack to the crafter's back, so the screen can light the flow along it.
+`plate_crafter`, `plate_rack`, `plate_store`, `plate_desk`, `plate_specimen` at the top centre of each machine; `plate_collector_<gas>_<L>` in each level (above). `flow_<gas>_<n>` (n = 0..3): the corners of the gas's floor pipe, from its stack to the crafter's back, so the screen can light the flow along it. Lamps (`light_<kind>_<n>`, kinds of `art.lights`, no shadows; how the game draws them: task lights-compare): cool over the gas bay, lab over the workshop, warm over the study (0.4 m under the ceiling), three lamp at the desk lamp, the floor lamp and the sconce, and in each level `light_gas_<gas>_<L>` in the middle of its tanks' liquid (the game tints it with the gas's colour).
 
 ## In every ship
 The ships keep their own small lab (16 x 9 m, the machines of `shipkit.lab_machine`, the `lab` part and its nine plate anchors, `shipkit.place_lab`); the Lab screen no longer shows it. Its front wall stays a 1.2 m half wall (`shipkit.LAB_FRONT_WALL`).
@@ -46,7 +46,7 @@ A person, more than 26 000 triangles shown, glow on anything that does no work, 
 - Size: 2.67 x 1.19 x 0.7 cells (across x along x height); lowest z -0.03, highest z 0.67.
 - Triangles: 15012.
 - Materials by surface area: `lab_wood` 20%, `furn_dark` 19%, `metal_dark` 13%, `lab_grate` 7%, `lab_steel` 5%, `lab_wood_light` 5%, `lab_glass` 4%, `metal_mid` 4%.
-- Anchors:  x1, flow_helium x4, flow_hydrogen x4, flow_neon x4, flow_xenon x4, lab_collector_helium x2, lab_collector_hydrogen x2, lab_collector_neon x2, lab_collector_xenon x2, plate_collector_helium x1, plate_collector_hydrogen x1, plate_collector_neon x1, plate_collector_xenon x1, plate_crafter x1, plate_desk x1, plate_rack x1, plate_specimen x1, plate_store x1.
+- Anchors:  x1, flow_helium x4, flow_hydrogen x4, flow_neon x4, flow_xenon x4, lab_collector_helium x2, lab_collector_hydrogen x2, lab_collector_neon x2, lab_collector_xenon x2, light_cool x1, light_gas_helium x1, light_gas_hydrogen x1, light_gas_neon x1, light_gas_xenon x1, light_lab x1, light_lamp x3, light_warm x1, plate_collector_helium x1, plate_collector_hydrogen x1, plate_collector_neon x1, plate_collector_xenon x1, plate_crafter x1, plate_desk x1, plate_rack x1, plate_specimen x1, plate_store x1.
 ### Top view (front = top row, one character = 0.22 x 0.24 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.03 up in steps of 0.08.
 ```
@@ -92,15 +92,22 @@ Key: `a` = `lab_grate`, `b` = `lab_wood`, `c` = `metal_dark`, `d` = `tile`, `e` 
 - `lab_collector_neon_3` at (-0.58, 0.55, 0.00)
 - `lab_collector_xenon` at (-0.30, 0.55, 0.00)
 - `lab_collector_xenon_1` at (-0.30, 0.55, 0.00)
+- `light_cool_0` at (-0.72, 0.07, 0.58)
+- `light_gas_helium_5` at (-0.85, 0.47, 0.10)
+- `light_gas_hydrogen_7` at (-1.13, 0.42, 0.12)
+- `light_gas_neon_3` at (-0.58, 0.47, 0.09)
+- `light_gas_xenon_1` at (-0.30, 0.48, 0.07)
+- `light_lab_1` at (0.19, 0.07, 0.58)
+- `light_lamp_3` at (0.61, 0.51, 0.14)
+- `light_lamp_4` at (0.64, -0.25, 0.20)
+- `light_lamp_5` at (0.55, 0.52, 0.28)
+- `light_warm_2` at (0.91, 0.00, 0.58)
 - `plate_collector_helium_5` at (-0.85, 0.48, 0.42)
 - `plate_collector_hydrogen_7` at (-1.13, 0.48, 0.48)
 - `plate_collector_neon_3` at (-0.58, 0.49, 0.36)
 - `plate_collector_xenon_1` at (-0.30, 0.50, 0.30)
 - `plate_crafter` at (0.19, 0.06, 0.29)
-- `plate_desk` at (0.78, 0.43, 0.21)
-- `plate_rack` at (-0.04, 0.51, 0.30)
-- `plate_specimen` at (1.16, 0.39, 0.67)
-- `plate_store` at (0.42, 0.51, 0.29)
+- ... and 4 more
 
 ### Lit faces (the only glow)
 - `lab_bubble`: 580 faces, e.g. (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) (-1.2,0.5) ...

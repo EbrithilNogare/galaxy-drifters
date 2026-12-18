@@ -257,8 +257,8 @@ window.GDD = {
     // Ship models at real size (docs/design/06-art-style.md -> Ship model recipe). Metres; a ship's width is its short edge.
     // cell = one grid cell, the same in every ship (a module is the same machine everywhere), so a ship's size comes from its plan. lab = the room every ship has [across, along].
     scale: { cell: 7.27, person: 1.8, floor: 5, door: 2.4, window: 1.2, wall: 1, lab: [16, 9] },
-    // Lights inside a ship (the game draws them deferred): a light_<kind> anchor in a floor model is a lamp 3.5 m above the deck. range in metres.
-    lights: { warm: ["#ffcf9a", 12], cool: ["#cfe6ff", 12], lab: ["#e8f6ff", 10], red: ["#ff6a52", 10], teal: ["#62e3d2", 10] },
+    // Lamps (a light_<kind> anchor in a model; how the game draws them is chosen in task lights-compare): in a ship floor a lamp 3.5 m above the deck; lamp = a small work lamp, gas = a glow at a lab tank in its gas's colour (the game tints it). range in metres.
+    lights: { warm: ["#ffcf9a", 12], cool: ["#cfe6ff", 12], lab: ["#e8f6ff", 10], red: ["#ff6a52", 10], teal: ["#62e3d2", 10], lamp: ["#ffcf86", 3.5], gas: ["#ffffff", 3] },
     camera: { fov: 40, height: 68, back: 30 }, // perspective; height and back in grid cells from the ship, looks at the ship. About 24° off straight down
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
