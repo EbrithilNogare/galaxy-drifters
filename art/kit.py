@@ -256,9 +256,11 @@ def bake_ao(groups, flat=False, shared=False, final=None):
                     tb = [0.0] * (len(t.data.loops) * 4); t.data.color_attributes[AO_NAME].data.foreach_get('color', tb)
                     lit = {i for i, m in enumerate(me.materials) if m is not None and m.name in glow}
                     if kept is None: kept = range(len(me.polygons))
+                    fa = me.attributes.get('flat')                  # flat() panels: one AO value per face, or a big face fades across (card shading-normals)
                     for tp, op in zip(t.data.polygons, kept):
                         P = me.polygons[op]
                         v = [1.0 if P.material_index in lit else lo + (1 - lo) * min(1.0, max(0.0, tb[(tp.loop_start + k) * 4])) for k in range(P.loop_total)]
+                        if fa and fa.data[op].value: v = [sum(v) / len(v)] * len(v)
                         for k in range(P.loop_total): buf[(P.loop_start + k) * 4: (P.loop_start + k) * 4 + 3] = [v[k]] * 3
                 me.color_attributes[AO_NAME].data.foreach_set('color', buf); me.update()
                 n += cnt
@@ -677,6 +679,7 @@ class B:
         s.radial = None  # a centre (x, y, z): every normal points away from it (a ball: planets, suns), instead of smooth by angle
         s.smooth = None  # smooth-by-angle in degrees for this mesh; None = SMOOTH (the kit's one default), 0 = flat (see shade)
         s.clip_ok = []   # (first, end) face ranges drawn inside allow_clip(): sunk in on purpose, the checker lets them cut other parts
+        s.flat_ok = []   # (first, end) face ranges drawn inside flat(): hull panels, every edge of theirs hard whatever its angle
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -713,6 +716,14 @@ class B:
     def anchor(s, kind, p, scale=1.0):
         """A named point (an empty in the model). scale: the size of what the game puts there (the lab is scaled in a narrow ship)."""
         s.anchors.append((kind, s.T @ Vector(p), scale))
+
+    @contextmanager
+    def flat(s):
+        """Faces drawn in this block are flat panels (a lofted hull, plates): every edge of theirs is hard, so a panel meeting its neighbour at less
+        than SMOOTH degrees never shades smooth into it and shows two colours (card shading-normals). Tanks and domes stay outside it."""
+        a = len(s.f)
+        try: yield
+        finally: s.flat_ok.append((a, len(s.f)))
 
     @contextmanager
     def at(s, loc=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, scale=1.0):
@@ -950,11 +961,21 @@ class B:
                 for i in range(a, e): bm.faces[i][ok] = 1
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
+        flat = bm.faces.layers.int.new('flat') if s.flat_ok else None
+        for a, e in s.flat_ok:
+            for i in range(a, e): bm.faces[i][flat] = 1
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # welded, so smooth faces share their normals
         loose = [v for v in bm.verts if not v.link_faces]           # points of faces left out (a ball's far side)
         if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
         bm.to_mesh(me); bm.free()
         shade(me, s.smooth)
+        fa = me.attributes.get('flat')
+        if fa:                                                       # flat() panels: their edges hard (after shade, which sets the rest by angle)
+            sharp = me.attributes.get('sharp_edge') or me.attributes.new('sharp_edge', 'BOOLEAN', 'EDGE')
+            for p in me.polygons:
+                if fa.data[p.index].value:
+                    for l in p.loop_indices: sharp.data[me.loops[l].edge_index].value = True
+            # 'flat' stays on the mesh: bake_ao gives those faces one AO value each
         if s.radial is not None:
             c = Vector(s.radial)
             me.normals_split_custom_set_from_vertices([(Vector(v.co) - c).normalized() for v in me.vertices])
