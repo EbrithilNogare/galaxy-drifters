@@ -194,7 +194,10 @@ function bigCard(t,list,go){
   /* the reply box: saved with whichever button is pressed */
   const reply=isAsk?null:el('textarea',{id:'reply',placeholder:'Numbers, what you saw, a thought… saved with the button you press',value:t.reply||''});
   const ch=async d=>{const r=reply?reply.value.trim():'';if(r!==(t.reply||''))Object.assign(d,{reply:r,replyAt:today()});
-    if(!Object.keys(d).length){say('Nothing new to send.');return false;}return change(t.id,d);};
+    if(!Object.keys(d).length){note('Nothing new to send.');return false;}
+    note('Sending…');const ok=await change(t.id,d);note(ok?'✓ Sent. The AI reads it at the start of its next session.':'Not sent. Please try again.');
+    if(ok){document.activeElement?.blur?.();setTimeout(draw,1200);}return ok;};
+  const sent=el('span',{className:'small',role:'status'}),note=m=>{sent.textContent=m;};
   let acts=[];
   const opts=isAsk&&Array.isArray(t.options)&&t.options.length?el('div',{className:'opts'},el('h3',{textContent:'Pick one'}),
     ...t.options.map((o,i)=>B(String.fromCharCode(65+i)+') '+o+(i===0?'  (recommended)':''),i===0?'main':'',async()=>{if(await change(t.id,{answer:String.fromCharCode(65+i)+') '+o}))after();}))):null;
@@ -211,7 +214,7 @@ function bigCard(t,list,go){
   else if(t.status==='done')acts=[B('Reopen: broke again…','bad',()=>ask('What broke?','What you saw','Send it back to the AI',back))];
   if(reply)card.append(el('div',{className:'box'},el('label',{htmlFor:'reply'},'Your reply to the AI'),reply,
     t.replyAt?el('p',{className:'small',textContent:'Last sent '+t.replyAt+(t.replySeen===t.replyAt?' · the AI has read it.':' · the AI reads it at the start of its next session.')}):el('p',{className:'small',textContent:'The AI reads replies at the start of every session.'}),
-    el('div',{className:'act'},B('Send reply','main',async()=>{if(await ch({}))say('Reply sent.');}))));
+    el('div',{className:'act'},B('Send reply','main',()=>ch({})),sent)));
   card.append(el('div',{className:'act'},...acts,el('span',{className:'gap'}),B('Edit','',()=>edit(t)),t.status!=='doing'?drop:null),why);
   return card;}
 
