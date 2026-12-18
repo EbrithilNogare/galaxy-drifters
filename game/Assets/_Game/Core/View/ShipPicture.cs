@@ -97,7 +97,7 @@ namespace GD.Core.View
             Copy = copy;
             Copy.name = name + " ship";
             Copy.transform.SetParent(null, false);
-            Copy.transform.SetPositionAndRotation(new Vector3(40000f, 0f, 40000f), SimSpace.Facing(Mathf.PI / 2f));
+            Copy.transform.SetPositionAndRotation(new Vector3(40000f + 1000f * (layer - FirstLayer), 0f, 40000f), SimSpace.Facing(Mathf.PI / 2f));   // a place per layer: lights ignore layers, so a picture's lamps (Lamps) must never reach another picture, even one going away this frame
             SetLayer(Copy.transform, layer);
             foreach (var b in Copy.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Destroy(b); }   // a picture, not a ship: nothing of the live one (the exhaust, a feature's script) works on the copy
             foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)

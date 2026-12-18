@@ -56,6 +56,8 @@ module.exports = () => {
   /* The 3D models' palette (docs/design/06-art-style.md -> Palette): exactly 32 colours, every material names one of them, and no model
      script in art/ writes a colour of its own (only the shared base art/kit.py holds the background and shade colours). */
   const pal = D.art.palette || {};
+  const lamp = JSON.parse(fs.readFileSync(path.join(root, 'data/lights.json'), 'utf8'))[0];   // the lamps' cell size is a copy the game needs: it must match the one source
+  if (lamp.cellMetres !== D.art.scale.cell) bad.push(`data/lights.json: cellMetres ${lamp.cellMetres} differs from gdd-data.js art.scale.cell ${D.art.scale.cell}`);
   if (Object.keys(pal).length !== 32) bad.push(`gdd-data.js: art.palette has ${Object.keys(pal).length} colours, it must have exactly 32`);
   for (const [n, c] of Object.entries(pal)) if (!/^#[0-9a-f]{6}$/.test(c)) bad.push(`gdd-data.js: art.palette ${n} is not a #rrggbb colour`);
   for (const g of Object.values(D.art.materials)) for (const [n, v] of Object.entries(g))

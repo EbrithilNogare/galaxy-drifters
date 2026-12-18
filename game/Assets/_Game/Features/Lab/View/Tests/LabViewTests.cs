@@ -100,6 +100,26 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
+        public void TheRoomIsLitByItsLampsAndEachOpenTankByAGlowInItsGasColourAtTheLevelShown()
+        {
+            var hud = Game(out var root);
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(18000), 1));   // neon and xenon stay shut
+            root.Driver.Step(2);
+            var screen = Open(hud);
+            var lamps = screen.Lamps;
+            Assert.That(lamps.Count, Is.EqualTo(46), "6 room lamps and a glow per gas and level (4 x 10)");
+            Assert.That(lamps.Lit, Is.EqualTo(8), "the room's 6 and the glows of hydrogen and helium at level 1; shut tanks are dark");
+            var helium = lamps.At("light_gas_helium_1");
+            Color32 data = helium.color;
+            Assert.That((data.r, data.g, data.b), Is.EqualTo(((byte)255, (byte)210, (byte)74)), "helium's data colour");
+            Assert.That(lamps.At("light_gas_neon_1").enabled, Is.False);
+            var room = Room(root);
+            room.Level[0] = 5; room.Version++;
+            screen.Tick(0f, true);
+            Assert.That((lamps.At("light_gas_hydrogen_5").gameObject.activeInHierarchy, lamps.At("light_gas_hydrogen_1").gameObject.activeInHierarchy), Is.EqualTo((true, false)), "the glow follows the stack shown");
+        }
+
+        [Test]
         public void APressOnAPlateOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays()
         {
             var screen = Open(Game(out _));

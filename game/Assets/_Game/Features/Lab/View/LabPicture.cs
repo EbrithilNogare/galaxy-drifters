@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
+using GD.Data;
 using GD.Features.Lab.Sim;
 using GD.UI;
 using UnityEngine;
@@ -13,7 +14,8 @@ namespace GD.Features.Lab.View
     /// filled from Art/Models/Lab/lab_parts.glb and its materials finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), seen by a perspective camera from the room's open side at the tilt and field of view of data/labview.json,
     /// framed so the room fills the picture but for the bands the data keeps free. Every gas has ten stacks (lab_collector_&lt;gas&gt;_1..10): only the one of the collector's level shows (a shut collector shows level 1 with no
     /// liquid and dark pips), its liquid (part:lab_liquid_&lt;L&gt;) is scaled in height to how full the tank is, and the white liquid and lamp materials are tinted per renderer with the gas's own colour (a property block, the
-    /// finished material is never changed). It also says where a node is in the picture (<see cref="Where"/>), which machine a press hits (<see cref="Hit"/>) and where each gas's floor pipe runs (<see cref="Flow"/>).</summary>
+    /// finished material is never changed); the room's lamps (Core.View's <see cref="Lamps"/>, data/lights.json) light it while the screen is open, a tank's glow lamp in its gas's colour, at the level shown,
+    /// dark when the collector is shut. It also says where a node is in the picture (<see cref="Where"/>), which machine a press hits (<see cref="Hit"/>) and where each gas's floor pipe runs (<see cref="Flow"/>).</summary>
     sealed class LabPicture : IDisposable
     {
         public const string Models = "LabModels", Model = "lab";
@@ -35,6 +37,7 @@ namespace GD.Features.Lab.View
         readonly bool[] shownShut;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly LabLook look;
+        readonly Lamps lamps;
         bool dirty = true;
 
         /// <summary>One metre of the room in world units: the distance between the first two collector slots over the metres data/labview.json says they are apart (0 when the model lacks them).</summary>
@@ -51,13 +54,14 @@ namespace GD.Features.Lab.View
             var model = set ? set.Find(Model) : null;
             if (!model) { Debug.LogError($"Lab: Resources/{Models}.asset has no {Model}: run LabSetup (Features/Lab/Editor)"); return null; }
             var picture = ShipPicture.OfModel(view, model, set.parts, "Lab picture", pixelsW, pixelsH);
-            return picture == null ? null : new LabPicture(picture, plan, colour, LabLook.Of(view.Data), LightTuning.Of(view.Data));
+            return picture == null ? null : new LabPicture(picture, plan, colour, LabLook.Of(view.Data), LightTuning.Of(view.Data), view.Data);
         }
 
-        LabPicture(ShipPicture picture, LabPlan plan, Func<string, Color32> colour, LabLook look, LightTuning light)
+        LabPicture(ShipPicture picture, LabPlan plan, Func<string, Color32> colour, LabLook look, LightTuning light, DataSet data)
         {
             this.picture = picture;
             picture.Copy.transform.rotation = Facing(light);
+            lamps = Lamps.Of(data, picture.Copy.transform, picture.Copy.transform.lossyScale.x, picture.Layer);   // the model is built in cells
             foreach (var t in picture.Copy.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             gases = plan.GasId;
             var n = gases.Length;
@@ -211,6 +215,7 @@ namespace GD.Features.Lab.View
                 }
                 r.SetPropertyBlock(block, slot);
             }
+            lamps.Tint("gas", gases[g], c, !shut);   // the tank's glow lamp: a child of the stack's anchor, so only the level shown shines
         }
 
         /// <summary>The level of stack shown for a gas now (1..<see cref="Stacks"/>; 0 before the first <see cref="Show"/>), and its liquid's height share (the tests read them).</summary>
@@ -281,6 +286,9 @@ namespace GD.Features.Lab.View
             if (ShipPicture.CanDraw) picture.Camera.Render();
         }
 
-        public void Dispose() => picture.Dispose();
+        /// <summary>The room's lamps (the tests read them).</summary>
+        public Lamps Lamps => lamps;
+
+        public void Dispose() { lamps.Dispose(); picture.Dispose(); }
     }
 }

@@ -196,6 +196,8 @@ namespace GD.Features.Lab.View
         public bool PipeLit(int gas) => stage != null && stage.Lit(gas);
         /// <summary>Which machine a press at (x, y) of the room's picture (0..1 from the top left) would choose.</summary>
         public string HitAt(float x, float y) => picture?.Hit(x, y);
+        /// <summary>The room's lamps (null without a picture).</summary>
+        public Lamps Lamps => picture?.Lamps;
         /// <summary>Where a machine's plate anchor is in the picture (0..1 from the top left); NaN when it has none.</summary>
         public Vector2 AnchorOf(string id)
         {

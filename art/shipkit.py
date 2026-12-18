@@ -643,7 +643,7 @@ class Props:
 
     # ---- light, walkways and the bigger pieces
     def lamps(s, x0, y0, x1, y1, kind, every=7.0):
-        """Ceiling lights over a room, about every `every` metres: anchors light_<kind> 3.5 m above the deck (art.lights)."""
+        """Ceiling lights over a room, about every `every` metres: anchors light_<kind> 3.5 m above the deck (data/lights.json)."""
         nx = max(1, round(abs(x1 - x0) * s.S.m / every)); ny = max(1, round(abs(y1 - y0) * s.S.m / every))
         for i in range(nx):
             for j in range(ny):

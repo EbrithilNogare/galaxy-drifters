@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GD.Core.View;
+using GD.Data;
 using UnityEngine;
 
 namespace GD.Features.Fit.View
@@ -8,7 +9,7 @@ namespace GD.Features.Fit.View
     /// perspective camera from behind and above, nearly top-down (data/fit.json viewAngle, 80 degrees above the horizon) so the hull's shape still reads, the same framing on every layer so the ship never jumps. A deck shows the hull as it flies, cut open just above that deck (the camera's near
     /// plane is the cut: <see cref="Camera.CalculateObliqueMatrix"/>), with that deck and the ones below it inside; the decks above, the guns and the roof are cut away. The hull layer shows the whole outside.
     /// Every place of the fitting is a point of the real model: the grid is the kit's (one unit a cell round the model's middle on the deck floor, the front row at +y; glTFast turns Blender's (x, y, z) into Unity's
-    /// (−x, z, −y)), the engine tiles lie behind the grid in the kit's engine row under the engine anchor of that slot (engine slot n = anchor engine_n, as in flight), the laser slots are the laser anchors.</summary>
+    /// (−x, z, −y)); a deck shown is lit by its own lamps (Core.View's <see cref="Lamps"/>, data/lights.json), the hull by none. The engine tiles lie behind the grid in the kit's engine row under the engine anchor of that slot (engine slot n = anchor engine_n, as in flight), the laser slots are the laser anchors.</summary>
     sealed class FitPicture : System.IDisposable
     {
         /// <summary>The camera's field of view and how much of the picture the whole ship fills.</summary>
@@ -21,6 +22,7 @@ namespace GD.Features.Fit.View
         readonly ShipPicture ship;
         readonly List<Transform> decks = new List<Transform>();
         readonly float[] floorY;
+        readonly Lamps[] lamps;
         readonly float storey, scale, angle;
         int shownLayer = -1;
 
@@ -38,10 +40,10 @@ namespace GD.Features.Fit.View
         public static FitPicture Make(ViewContext view, int pixelsW, int pixelsH, float angle)
         {
             var ship = ShipPicture.Make(view, "Fit picture", pixelsW, pixelsH);
-            return ship != null ? new FitPicture(ship, angle) : null;
+            return ship != null ? new FitPicture(ship, angle, view.Data) : null;
         }
 
-        FitPicture(ShipPicture ship, float angle)
+        FitPicture(ShipPicture ship, float angle, DataSet data)
         {
             this.ship = ship; this.angle = angle;
             scale = ship.Copy.transform.lossyScale.y;
@@ -55,6 +57,8 @@ namespace GD.Features.Fit.View
                 decks[d] = layer;
             }
             floorY = new float[decks.Count];
+            lamps = new Lamps[decks.Count];   // only the deck shown is lit: the decks under it are hidden by its floor, and URP's Forward+ draws at most 32 lights a camera on web and phones
+            for (var d = 0; d < decks.Count; d++) if (decks[d]) { lamps[d] = Lamps.Of(data, decks[d], scale, ship.Layer, Lamps.MostPerCamera); lamps[d].On(false); }
             for (var d = 0; d < decks.Count; d++) floorY[d] = decks[d] ? DeckBounds(d).min.y + Plate * scale : ship.Copy.transform.position.y;
             storey = decks.Count > 1 ? floorY[1] - floorY[0] : decks.Count == 1 ? DeckBounds(0).max.y - floorY[0] : 1f;
             ship.Camera.orthographic = false;
@@ -136,6 +140,7 @@ namespace GD.Features.Fit.View
             if (layer != shownLayer)
             {
                 shownLayer = layer;
+                for (var d = 0; d < lamps.Length; d++) lamps[d]?.On(d == layer);
                 var cam = ship.Camera;
                 ship.Show(Side.Outside);
                 cam.ResetProjectionMatrix();
@@ -203,6 +208,9 @@ namespace GD.Features.Fit.View
 
         static void Kill(GameObject go) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
 
-        public void Dispose() => ship.Dispose();
+        /// <summary>The lamps of a deck (the tests read them); null for a deck the model lacks.</summary>
+        public Lamps LampsOf(int deck) => deck >= 0 && deck < lamps.Length ? lamps[deck] : null;
+
+        public void Dispose() { foreach (var l in lamps) l?.Dispose(); ship.Dispose(); }
     }
 }

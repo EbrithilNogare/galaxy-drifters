@@ -593,7 +593,7 @@ def build(name='lab'):
     for n, (kind, p) in enumerate(LAMPS): _empty('light_%s_%d' % (kind, n), root, _cells(p))   # light_<kind>_<n>, as the ships' lamps
     return root
 
-# the room's lamps (art.lights): a ceiling light per block, the study's three work lamps (desk lamp, floor lamp, sconce)
+# the room's lamps (data/lights.json): a ceiling light per block, the study's three work lamps (desk lamp, floor lamp, sconce)
 LAMPS = [('cool', ((GX0 + GX1) / 2, .5, H - .4)), ('lab', (CM, .5, H - .4)), ('warm', ((RX0 + W / 2) / 2, 0, H - .4)),
          ('lamp', (RX0 + 1.45 - .8, D / 2 - .3, 1.05)), ('lamp', (RX0 + 1.9 - 1.05, -1.85, 1.45)), ('lamp', (RX0 + .2, D / 2 - .2, 2.0))]
 

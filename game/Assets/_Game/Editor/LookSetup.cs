@@ -14,6 +14,8 @@ namespace GD.EditorTools
     /// <summary>The render settings behind Core.View's <see cref="WorldLook"/> (decisions 2026-12-13: no shadow pass): the URP asset draws no shadow maps at all, and
     /// Resources/WorldLook.asset is the volume profile the game camera grades with (tone mapping, colour adjustments, bloom). It is an asset, not made at run time,
     /// because URP keeps the post-processing shader variants only for effects that some profile in the project switches on; the game sets its numbers from data/light.json.
+    /// The renderer runs Forward+ (decisions 2026-12-18 "Lamps light the whole game"; the lamps: Core.View Lamps), and the URP asset prefilters the shader keywords to the one variant the game uses:
+    /// the cluster light loop on, the per-object additional lights and Deferred removed (what URP's build preprocessor works out for a Forward+-only asset, written here so a build leaves the asset as it is).
     /// Run by ProjectSetup; safe to run again (it changes only what differs).</summary>
     public static class LookSetup
     {
@@ -25,7 +27,39 @@ namespace GD.EditorTools
         public static void Run(string renderAsset)
         {
             NoShadows(renderAsset);
+            ForwardPlus(renderAsset);
             Grade();
+        }
+
+        /// <summary>Every renderer of the URP asset in Forward+, and its keyword prefiltering for Forward+ only. Run alone: node tools/unity.js run GD.EditorTools.LookSetup.ForwardPlus</summary>
+        public static void ForwardPlus() => ForwardPlus(ProjectSetup.RenderAsset);
+
+        static void ForwardPlus(string renderAsset)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(renderAsset);
+            var so = new SerializedObject(asset);
+            var list = so.FindProperty("m_RendererDataList");
+            for (var i = 0; i < list.arraySize; i++)
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData r && r.renderingMode != RenderingMode.ForwardPlus)
+                {
+                    r.renderingMode = RenderingMode.ForwardPlus;
+                    EditorUtility.SetDirty(r);
+                    Debug.Log($"LookSetup: {AssetDatabase.GetAssetPath(r)} runs Forward+");
+                }
+            var changed = SetInt(so, "m_PrefilteringModeForwardPlus", 2)   // SelectOnly: only the _CLUSTER_LIGHT_LOOP variant
+                | SetInt(so, "m_PrefilteringModeAdditionalLight", 0)   // Remove: Forward+ never uses _ADDITIONAL_LIGHTS(_VERTEX)
+                | SetInt(so, "m_PrefilteringModeDeferredRendering", 0);   // Remove
+            if (changed) so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        static bool SetInt(SerializedObject so, string name, int value)
+        {
+            var p = so.FindProperty(name);
+            if (p == null) throw new System.InvalidOperationException($"LookSetup: the URP asset has no {name}");
+            if (p.intValue == value) return false;
+            p.intValue = value;
+            return true;
         }
 
         static void NoShadows(string renderAsset)

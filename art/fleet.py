@@ -141,7 +141,7 @@ def maxf_detail(b, S):
 
 def maxf_floor(b, S, f):
     """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
-    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, art.lights) only where people work: the lab,
+    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, data/lights.json) only where people work: the lab,
     the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
     K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1)
     z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts

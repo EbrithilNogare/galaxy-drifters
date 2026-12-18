@@ -13,7 +13,7 @@ namespace GD.EditorTools
     public static class ProjectSetup
     {
         public const string BootScene = "Assets/_Game/App/View/Boot.unity";
-        const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
+        public const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
         const string ShipModel = "Assets/_Game/Art/Models/Ships/nano.glb"; // the ship a new game flies (SaveData.Flying); a test keeps them equal
         const string PartsModel = "Assets/_Game/Art/Models/parts.glb";
 

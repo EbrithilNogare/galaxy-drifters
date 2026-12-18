@@ -278,6 +278,8 @@ namespace GD.Features.Fit.View
         /// <summary>The copy of the ship in the picture (null when there is none), and the world height of a deck's floor in it.</summary>
         public Transform ShipCopy => picture?.Copy;
         public float FloorOf(int deck) => picture != null ? picture.Floor(deck) : 0f;
+        /// <summary>The lamps of a deck of the picture (null without a picture or deck).</summary>
+        public Lamps LampsOf(int deck) => picture?.LampsOf(deck);
 
         /// <summary>A drag that starts on the ship: a fitted module at that place is picked up to be moved; false when there is none.</summary>
         public bool BeginMove(int cell, Vector2 screen, Camera eventCamera)

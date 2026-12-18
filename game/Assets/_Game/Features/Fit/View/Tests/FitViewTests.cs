@@ -96,6 +96,26 @@ namespace GD.Features.Fit.View.Tests
             }
         }
 
+        [Test]
+        public void OnlyTheDeckShownIsLitByItsLampsAndTheHullByNone()
+        {
+            var hud = Game(out var root);
+            Board(root, "nano");
+            hud.Open(FitView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            screen.ShowLayer(0);
+            var lamps = screen.LampsOf(0);
+            Assert.That(lamps, Is.Not.Null, "the Nano's floor 1 has lamps");
+            Assert.That(lamps.Count, Is.EqualTo(23), "a light at every light_<kind>_<n> anchor of nano_floor_0");
+            Assert.That(lamps.Lit, Is.EqualTo(23), "all on while the deck shows");
+            var warm = lamps.At("light_warm_0_nano_floor_0");
+            var tuning = LampTuning.Of(GameData.Load());
+            var range = tuning.Range(tuning.Of("warm"), screen.ShipCopy.lossyScale.y);
+            Assert.That((warm.range, warm.intensity, warm.shadows), Is.EqualTo((range, tuning.Intensity(range), LightShadows.None)));
+            screen.ShowLayer(1);   // the Nano has one floor: layer 1 is its hull
+            Assert.That(screen.LampsOf(0).Lit, Is.EqualTo(0), "the hull shows no inside: no lamps");
+        }
+
         static Bounds DeckBox(Transform copy, int deck)
         {
             var layer = copy.Cast<Transform>().First(t => ModelParts.DeckOf(t.name) == deck);
