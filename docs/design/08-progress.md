@@ -33,13 +33,9 @@ Screen (Settings → Achievements, the round-4 pick "Kind dials"): six hexagon d
 ## Planned
 - **Goal:** the player wants to own everything: all 11 ships and the best modules. At 1 hour a day this takes about a year (365 hours). It starts fast (first new ship after half an hour, three in the first 10 days) and slows towards the end; between two ships there is always a smaller thing to buy. There is no ending.
 - **Kill, boss and mission XP** from kills and bosses (`data/xp.json` holds the numbers, no event pays them yet). Shared by damage (`03-universe-zones.md`).
-- **Skills** (M7): one point per level plus some from bosses and missions; take points back at a station for Antimatter, dearer each time. By the end of the year the whole board is taken. One hexagon board, start in the middle, six branches (Mining, Combat, Flight, Build, Trade, Science), most points a few percent. Each branch ends in a **keystone** (`skills.keystones`):
-  - Mining robot: a module that picks up nearby rocks while on;
-  - Cloak: 30 s invisible for 20 xenon, firing ends it;
-  - Free jumps;
-  - the lab's keystone: offline time 8 h → 16 h;
-  - Earth and back: jump to Earth Station and from there back to where you were;
-  - read alien chat without research.
+- **Skills** (M7): one hexagon board of 66 nodes (`skills`), exactly the points of a year: one per level (2–46), one per boss (8), per named bounty (5) and per chapter or side-thread end plus the Night shift chain (8). Take points back at a station for Antimatter, dearer each time.
+  - Six spokes from the middle (Mining, Combat, Flight, Build, Trade, Science), each a chain taken in order: 10 small nodes of a few percent, then its **keystone**: Mining robot (a module that picks up nearby rocks while on), Cloak (30 s invisible for 20 xenon, firing ends it), Free jumps, Long shift (the lab works 16 h offline instead of 8 h), Earth and back (jump to Earth Station and from there back), Plain speech (read alien chat without research).
+  - No node boosts XP or Antimatter: the year plan is paced by levels and Antimatter.
 - **Technology:** a module, recipe or key needs a **level and** the mission that gives it. Example: crossing black holes needs level 14 and the Sunlighter base mission. There is no collection log; achievements count the rest.
 - **Achievement rewards:** titles and paints only, never power. Not built; the screen shows only the picture, name, line and progress.
 - **Antimatter** (premium currency, not sold for money for now): 1–10 a kill by enemy tier, 2–100 a boss, more from missions (e.g. 1M Lode and 200 Antimatter) and the daily reward; spent on part of the price of M4 modules and the Max-size ships, Sunlighter research in the Halo, lab level 9 and 10 upgrades, extra fuel cells in the Halo, and skill respec. It paces the end and pulls players into missions.

@@ -154,6 +154,25 @@ window.GDD = {
     { id: "myriad", name: "Myriad", evolved: "Swarm intelligence: no ship, only a thousand shards that agree", look: "Swarm: dozens of small identical tetra shards flying as one shape", hull: ["#202020", "#484848", "#8c8c8c"], art: ["iron", "plate", "steel", "green"], accent: "#5aff5a" },
     { id: "sparr", name: "Sparr", evolved: "Zero-gravity web spinners: all structure, no walls", look: "Trusses: open triangle frames with pods hung at the nodes", hull: ["#1c1c1c", "#4a3a2a", "#8a6a4a"], art: ["black", "umber", "sand", "amber"], accent: "#ffcc00" },
   ],
+  // Skill board (2026-12-18): six spokes from the middle, each a chain of 10 small nodes taken in order, then its keystone; 66 points = the whole board by the end of the year.
+  // A node: stat, step per point (% of today's value; minus = less), n points in a row. No XP or Antimatter boosts (they would break the year plan).
+  skills: {
+    points: { levels: 45, bosses: 8, bounties: 5, missions: 8, missionsAre: "the last mission of each chapter (4) and side thread (3), and the Night shift chain" },
+    branches: [
+      { id: "mining",  name: "Mining",  keystone: "Mining robot: a module that picks up nearby rocks while on",
+        nodes: [{ stat: "pickup speed", step: 5, n: 3 }, { stat: "pickup reach", step: 5, n: 2 }, { stat: "ore per rock", step: 4, n: 3 }, { stat: "cargo", step: 5, n: 2 }] },
+      { id: "combat",  name: "Combat",  keystone: "Cloak: 30 s invisible for 20 xenon, firing ends it",
+        nodes: [{ stat: "laser damage", step: 3, n: 3 }, { stat: "shield", step: 4, n: 2 }, { stat: "hull", step: 4, n: 2 }, { stat: "laser range", step: 3, n: 2 }, { stat: "shield recharge", step: 5, n: 1 }] },
+      { id: "flight",  name: "Flight",  keystone: "Free jumps: a jump costs no fuel cell",
+        nodes: [{ stat: "top speed", step: 3, n: 3 }, { stat: "turning", step: 5, n: 2 }, { stat: "jump charge time", step: -8, n: 3 }, { stat: "rim damage", step: -10, n: 2 }] },
+      { id: "build",   name: "Build",   keystone: "Long shift: the lab works 16 h offline (was 8 h)",
+        nodes: [{ stat: "gas collecting", step: 5, n: 3 }, { stat: "craft time", step: -5, n: 3 }, { stat: "research time", step: -5, n: 2 }, { stat: "gas tank size", step: 10, n: 2 }] },
+      { id: "trade",   name: "Trade",   keystone: "Earth and back: jump to Earth Station and from there back to where you were",
+        nodes: [{ stat: "sell price", step: 2, n: 3 }, { stat: "buy price", step: -2, n: 3 }, { stat: "contract pay", step: 4, n: 2 }, { stat: "repair cost", step: -10, n: 2 }] },
+      { id: "science", name: "Science", keystone: "Plain speech: read alien chat without research",
+        nodes: [{ stat: "salvage drops", step: 4, n: 3 }, { stat: "sensor range", step: 5, n: 3 }, { stat: "language research time", step: -5, n: 2 }, { stat: "wreck looting time", step: -10, n: 2 }] },
+    ],
+  },
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
   bosses: [
     { id: "oru",   name: "Oru",           of: "raiders", ship: "bigs", at: "fence" },
@@ -204,6 +223,11 @@ window.GDD = {
       inside: { note: "Inside a ship: dark deck, the module grid as plates. Furniture is light grey on dark frames with thin cyan glowing edges and a few yellow accents (the user's reference); fixed colours, never the paint",
         deck_plate: ["iron"], furn_light: ["pale"], furn_mid: ["steel"], furn_dark: ["hull"], furn_yellow: ["yellow"], trim_glow: ["cyan", 2.4], trim_yellow: ["amber", 1.6],
         deck: ["ink"], tile: ["hull"], tile_edge: ["plate"], tile_engine: ["navy"] },
+      lab:    { note: "The Lab screen's room (art/specs/lab.md): steel and grating of the gas bay, wood, fabric and brass of the study, see-through glass; the liquids and gas lamps are white here and the game tints them per gas (data/labgases.json)",
+        lab_steel: ["plate", 0, .35, .45], lab_grate: ["iron", 0, .55, .38], lab_copper: ["rust", 0, .85, .32], lab_brass: ["yellow", 0, .85, .3],
+        lab_wood: ["umber", 0, 0, .6], lab_wood_light: ["dune", 0, 0, .55], lab_fabric: ["teal", 0, 0, .95], lab_fabric_rust: ["rust_dark", 0, 0, .95], lab_rug: ["navy", 0, 0, 1], lab_leaf: ["moss", 0, 0, .8],
+        lab_glass: ["frost", 0, 0, .04, .12], lab_glass_tint: ["ocean", 0, 0, .05, .28], lab_lamp: ["warm", 2.2], lab_bubble: ["white", 2.5],
+        lab_specimen: ["mint", 1.1, 0, .1, .42], lab_creature: ["pink", 1.4], lab_liquid: ["white", 1.8, 0, .1, .7], lab_liquid_top: ["white", 2.6, 0, .1, .9], lab_gas_lit: ["white", 3] },
       rock:   { note: "Rocks and wrecks; the vein colour is set per mineral in the game",
         rock: ["rock"], rock_dark: ["hull"], rock_light: ["metal"], rock_plain: ["rock"], rock_plain_dark: ["hull"], wreck: ["iron"], wreck_burn: ["red", 1.8] },
       hush:   { note: "The Hush: dark violet bodies, one pink glow",
@@ -223,7 +247,7 @@ window.GDD = {
       { what: "Nano, Micro, Mili, Mid Speed", tris: 2600 }, { what: "Mid Transporter, Big Speed", tris: 3500 },
       { what: "Big Transporter, Max, Max Speed", tris: 4500 }, { what: "Max Fighter, Max Transporter", tris: 2500, note: "new style: the whole ship with every gun and thruster" },
       { id: "detail", what: "Detail layer of a ship (new style; drawn on the player's ship only)", tris: 6000 },
-      { id: "floor", what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { id: "lab", what: "The lab (same on every ship)", tris: 1500 },
+      { id: "floor", what: "One floor inside a ship (player's ship only, one at a time, zoomed in on the fit screen)", tris: 15000 }, { id: "lab", what: "The lab (same on every ship)", tris: 1500 }, { id: "labroom", what: "The Lab screen's room, every collector at its biggest level (a gas stack is one level shown at a time)", tris: 26000 },
       { id: "station", what: "Station (every maker), Sunlighter base", tris: 25000 }, { id: "module", what: "Module (every size)", tris: 800 }, { id: "gun", what: "Gun, thruster", tris: 300 },
       { id: "rock", what: "Rock with ore", tris: 900 }, { id: "small", what: "Plain rock, ore piece, salvage, drop", tris: 100 }, { id: "wreck", what: "Wreck (all its chunks)", tris: 3000 },
       { id: "alien_s", what: "Alien or Hush scout, worker", tris: 1500 }, { id: "alien_m", what: "Alien or Hush warship, carrier", tris: 3000 }, { id: "alien_boss", what: "Alien or Hush boss", tris: 5000 },
@@ -256,7 +280,7 @@ window.GDD = {
       { id: "hole",     family: "space",    kinds: ["black"],                              size: [28, 32],   budget: "hole" },
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
-      { id: "lab",      family: "lab",      kinds: [],                                      size: [2, 2.4],  budget: "lab", note: "the lab room on its own (rim walls on three sides), for pictures only, not shipped; on a ship it is the part without walls" },
+      { id: "lab",      family: "lab",      kinds: [],                                      size: [2.4, 2.8], budget: "labroom", note: "the Lab screen's room (Warm workshop) with the gas stacks of levels 1-10; the small lab inside each ship is the ship's own part" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
       // The kept candidate races (docs/design/13-races.md): scout, worker and warship are in art/race_<id>.py; these are the working fleet and the station.
       { id: "race",     family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], roles: { miner: 9, fighter: 8, transporter: 15, boss: 22 },

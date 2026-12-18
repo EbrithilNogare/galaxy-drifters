@@ -78,6 +78,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ### Pilots and enemies
 - Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.
+- **A living system** (planned, 2026-12-18): every system keeps a fixed cast of pilots and enemies spread over the whole system, each with a home sector, station or den; nobody spawns or vanishes near the player. All are simulated all the time: far ones only drift round their home sector on a cheap path; near ones (about two screens) decide once a second (mine, trade, patrol, attack). A killed ship comes back at its home after a cooldown (minutes). Ships on the same plane keep apart with a cheap push so models do not overlap; enemies spread round a target only when it costs nothing in the fight.
 - **Encounters:** outside special places enemies fly alone at random spots (seeded like ores); two may meet. Groups live only in set places: boss lairs, pirate dens.
 - **Behaviours:** kiter (keeps its longest reach; Wakeful), rusher (flies straight at you, strong up close; Krett), flees at low HP and calls friends (Krett packs), swarm of tiny drones (the Hush), sniper (very long reach, slow; Wenna), cloaker (invisible until it fires; Oolm in the dark); Tesk kite like the Wakeful.
 - **Bosses:** a lair with hazards (mines, storm) and many enemies round a strong ship; it comes back once a day (real time) with the same loot every time.
