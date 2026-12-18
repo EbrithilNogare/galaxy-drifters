@@ -112,18 +112,63 @@ namespace GD.Features.Hud.View.Tests
         }
 
         [Test]
-        public void TheZoomStaysBetweenTheLimitsAndStartsAtOne()
+        public void TheZoomStartsFullyOutAndStaysBetweenTheLimits()
         {
             Game(out var root);
             var cam = Object.FindAnyObjectByType<GameCamera>();
             var tuning = CameraTuning.Of(GameData.Load());
-            Assert.AreEqual(1f, cam.Zoom);
-            Assert.AreEqual(tuning.ZoomMin, cam.SetZoom(0f));
+            Assert.AreEqual(tuning.ZoomMax, cam.Zoom, "a new game starts at the furthest zoom");
+            Assert.AreEqual(cam.ZoomMax, tuning.ZoomMax);
+            Assert.Less(cam.ZoomMin, 1f, "the Nano comes closer than the normal height");
+            Assert.AreEqual(cam.ZoomMin, cam.SetZoom(0f));
             Assert.AreEqual(tuning.ZoomMax, cam.SetZoom(100f));
             var near = cam.transform.position.y;
             cam.SetZoom(1f);
             Assert.AreEqual(GameCamera.Height, cam.transform.position.y, 1e-3f, "zoom 1 is where the camera always was");
             Assert.Greater(near, GameCamera.Height);
+        }
+
+        [Test]
+        public void TheClosestZoomFollowsTheFlownShipsLengthAndNeverClipsIntoIt()
+        {
+            Game(out var root);
+            var data = GameData.Load();
+            var cam = Object.FindAnyObjectByType<GameCamera>();
+            var tuning = CameraTuning.Of(data);
+            var player = root.Driver.Sim.World.Ships.Get(1);
+            Assert.AreEqual("nano", player.Class, "a new game flies the Nano");
+            var nano = cam.ZoomMin;
+            Assert.AreEqual(tuning.ZoomMax, cam.Zoom);
+            var heights = HeightTuning.Of(data);
+            foreach (var ship in data.Get(Ships.Topic()))
+            {
+                root.Driver.Sim.World.Ships.Get(1).Class = ship.Id;
+                root.Draw();
+                var want = tuning.ZoomMinFor(ship.Length, heights.Player, GameCamera.Fov, GameCamera.Height, GameCamera.Back);
+                Assert.AreEqual(want, cam.ZoomMin, 1e-5f, $"{ship.Id}: the closest zoom is computed from its length {ship.Length}");
+                Assert.AreEqual(cam.ZoomMin, cam.SetZoom(0f), ship.Id);
+                // the ship's middle is at its drawn height; its length square to the view fills "fill" of the screen's height there
+                var camera = cam.Camera;
+                var middle = new Vector3(cam.Focus.x, heights.Player, cam.Focus.z);
+                var centre = camera.WorldToViewportPoint(middle);
+                Assert.AreEqual(0.5f, centre.x, 1e-3f, ship.Id); Assert.AreEqual(0.5f, centre.y, 1e-3f, $"{ship.Id}: the ship's middle is on the middle of the screen, not above it");
+                var depth = Vector3.Dot(middle - camera.transform.position, camera.transform.forward);
+                var seen = 2f * depth * Mathf.Tan(GameCamera.Fov * Mathf.Deg2Rad / 2f);
+                Assert.AreEqual(ship.Length, seen * tuning.Fill, ship.Length * 0.01f, $"{ship.Id}: at the closest zoom its length is {tuning.Fill:0.##} of the screen");
+                Assert.Greater(depth - ship.Length / 2f, camera.nearClipPlane * 2f, $"{ship.Id}: the camera stays clear of the ship (near plane {camera.nearClipPlane})");
+            }
+            Assert.Greater(cam.ZoomMin, nano, "the biggest class stops further out than the Nano");
+            Assert.Less(cam.ZoomMin, cam.ZoomMax);
+            // zoomed in to the Nano's closest, then boarding a big ship: the zoom is clamped out to the big ship's closest
+            root.Driver.Sim.World.Ships.Get(1).Class = "nano";
+            root.Draw();
+            Assert.AreEqual(nano, cam.ZoomMin, 1e-5f);
+            cam.SetZoom(0f);
+            Assert.AreEqual(nano, cam.Zoom, 1e-5f);
+            root.Driver.Sim.World.Ships.Get(1).Class = "maxt";
+            root.Draw();
+            Assert.AreEqual(cam.ZoomMin, cam.Zoom, 1e-5f, "the zoom moved into the new range");
+            Assert.Greater(cam.Zoom, nano);
         }
     }
 }

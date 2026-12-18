@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GD.EditorTools
 {
-    /// <summary>The world's look at three zooms (out/unity/look-out.png, look-start.png, look-in.png, 1920 × 1080): the dust and scrap below the plane, the light and the models'
+    /// <summary>The world's look at three zooms (out/unity/look-out.png, look-start.png, look-in.png, 1920 × 1080; look-closest.png: the closest zoom with the camera on the player): the dust and scrap below the plane, the light and the models'
     /// finish (data/layers.json, data/light.json), with the player's ship and a crew ship side by side near Earth Station. Part of <c>node tools/unity.js shot</c>;
     /// <see cref="Run"/> takes only these (a quicker check of a light change).</summary>
     public static class LookShot
@@ -30,6 +30,7 @@ namespace GD.EditorTools
             var at = Place(root);
             var view = Object.FindAnyObjectByType<GameCamera>();
             foreach (var (zoom, name) in new[] { (view.ZoomMax, "look-out"), (1f, "look-start"), (view.ZoomMin, "look-in") }) Frame(root, cam, zoom, name, at);
+            Frame(root, cam, view.ZoomMin, "look-closest", at, new Vec2(0f, 0f));   // the camera follows the player: at the closest zoom the ship's length fills data/camera.json "fill" of the height
             Back(root);
         }
 
@@ -59,12 +60,12 @@ namespace GD.EditorTools
         }
 
         /// <summary>One picture at that zoom, looking between the two ships.</summary>
-        public static void Frame(GameRoot root, Camera cam, float zoom, string name, Vec2 at)
+        public static void Frame(GameRoot root, Camera cam, float zoom, string name, Vec2 at, Vec2? look = null)
         {
             var view = Object.FindAnyObjectByType<GameCamera>();
             view.SetZoom(zoom);
             Snapshot.DrawAll(root);
-            view.LookAt(SimSpace.ToWorld(at + new Vec2(3.5f, 1.5f)));
+            view.LookAt(SimSpace.ToWorld(at + (look ?? new Vec2(3.5f, 1.5f))));
             cam.aspect = 1920f / 1080f;
             Layers();
             Snapshot.Render(cam, 1920, 1080, name);

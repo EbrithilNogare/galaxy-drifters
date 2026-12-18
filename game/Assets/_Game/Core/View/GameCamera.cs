@@ -35,18 +35,31 @@ namespace GD.Core.View
             return self;
         }
 
-        /// <summary>How far the camera is from the plane, as a share of its normal distance (the angle stays): 1 = the start, the player's wheel and pinch change it
-        /// (<see cref="CameraZoom"/>) between <see cref="ZoomMin"/> and <see cref="ZoomMax"/>, data/camera.json.</summary>
+        /// <summary>How far the camera is from the plane, as a share of its normal distance (the angle stays): 1 = the normal height, the game starts at <see cref="ZoomMax"/>
+        /// (data/camera.json) and the player's wheel and pinch change it (<see cref="CameraZoom"/>) down to <see cref="ZoomMin"/>, which follows the flown ship (<see cref="FitShip"/>).</summary>
         public float Zoom { get; private set; } = 1f;
         public float ZoomMin { get; private set; } = 1f;
         public float ZoomMax { get; private set; } = 1f;
         public float WheelStep { get; private set; } = 0.12f;
         public CameraZoom Zoomer { get; private set; }
 
-        /// <summary>The limits of the zoom, from the data; a camera that was not given any stays at 1.</summary>
+        CameraTuning tuning;
+        float lift;   // how high the flown ship is drawn above the plane (FitShip)
+
+        /// <summary>The furthest zoom and the wheel's step, from the data, and the start: fully zoomed out. A camera that was not given any stays at 1.</summary>
         public void UseTuning(CameraTuning t)
         {
-            ZoomMin = t.ZoomMin; ZoomMax = t.ZoomMax; WheelStep = t.WheelStep;
+            tuning = t; ZoomMax = t.ZoomMax; WheelStep = t.WheelStep;
+            SetZoom(ZoomMax);
+        }
+
+        /// <summary>The closest zoom for the ship that is flown: its length (data/ships.json) fills <see cref="CameraTuning.Fill"/> of the screen's height, the ship drawn
+        /// <paramref name="drawnHeight"/> above the plane. The zoom now is kept inside the new range. Called whenever the flown ship changes.</summary>
+        public void FitShip(float length, float drawnHeight)
+        {
+            if (tuning == null) return;
+            lift = drawnHeight;
+            ZoomMin = Mathf.Min(tuning.ZoomMinFor(length, drawnHeight, Fov, Height, Back), ZoomMax);
             SetZoom(Zoom);
         }
 
@@ -62,8 +75,10 @@ namespace GD.Core.View
         {
             focus.y = 0f;   // it looks at the play plane, whatever height the thing it follows is drawn at
             Focus = focus;
-            transform.position = focus + new Vector3(0f, Height, -Back) * Zoom;
-            transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
+            // The ship is drawn `lift` cells above the plane the camera looks at, so it shows above the middle of the screen, far above it when zoomed in. Moving the camera
+            // north by lift·Back/Height (same angle) puts the ship's middle on the middle of the screen at every zoom; Focus stays the point of the plane under the ship.
+            transform.position = focus + new Vector3(0f, Height, -Back) * Zoom + new Vector3(0f, 0f, lift * Back / Height);
+            transform.rotation = Quaternion.LookRotation(new Vector3(0f, -Height, Back), Vector3.up);
         }
 
         /// <summary>Where a screen point (pixels) lands on the flat plane <paramref name="height"/> cells above the play plane, in Sim units: a thing drawn that high is

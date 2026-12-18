@@ -16,7 +16,7 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 
 ### Camera
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, **north up** (the ship model turns freely).
-- Zoom by mouse wheel or two-finger pinch, between `data/camera.json` limits (1 = the start); over a screen frame or a button nothing zooms.
+- Zoom by mouse wheel or two-finger pinch. The game starts fully zoomed out (`zoomMax`, `data/camera.json`); the closest zoom follows the flown ship: its `length` (`data/ships.json`) fills `fill` of the screen's height, recomputed when another ship is boarded (the zoom is clamped into the new range). The camera keeps the ship (drawn `heights.player` up) on the middle of the screen at every zoom. Over a screen frame or a button nothing zooms.
 
 ### Flight
 - Top-down, arcade-Newtonian: velocity eases toward the wanted velocity, light drag, so the ship drifts and settles.

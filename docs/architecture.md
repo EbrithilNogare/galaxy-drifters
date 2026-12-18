@@ -21,7 +21,7 @@ The sections below are the rules for the code that exists and for the code to co
 
 ## Stack
 - **C#** in **Unity 6.7 LTS** (6000.7.0f1), **URP**, **IL2CPP**, for web, Android and iOS. Pins: `docs/dependencies.md`.
-- **3D:** low poly `.glb` models from Blender (glTFast) on a flat play plane, perspective camera about 24° from straight down, fixed height, no zoom (`docs/design/06-art-style.md`).
+- **3D:** low poly `.glb` models from Blender (glTFast) on a flat play plane, perspective camera about 24° from straight down, fixed angle; it starts fully out and zooms in until the flown ship fills the screen (`data/camera.json`, `docs/design/06-art-style.md`).
 - **UI: uGUI** (Canvas), the flat glass look of `docs/design-system.md`: 9-sliced sprites drawn by code at 4 texels a unit (mipmaps, smooth filtering), Inter in TextMesh Pro as a distance field (one font asset, three materials: plain, rim, glow), icons drawn from SVG paths (`VectorArt`), a whole-number Canvas scale (`Pixel.Scale`) times the GUI factor of `data/graphics.json`.
   Screens are built in C# from the UI kit, never as hand-edited prefabs. No UI Toolkit, no React.
 - **Assets by code:** one scene, `Boot.unity`; everything else is spawned from code and data. Shaders are hand-written HLSL, input is `.inputactions` JSON,

@@ -483,8 +483,8 @@ window.GDD_DATA = {
  "camera": [
   {
    "id": "default",
-   "zoomMin": 0.6,
    "zoomMax": 1.8,
+   "fill": 0.9,
    "wheelStep": 0.12
   }
  ],

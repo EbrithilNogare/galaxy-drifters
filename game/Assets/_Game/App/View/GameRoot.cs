@@ -51,6 +51,9 @@ namespace GD.App.View
             Driver.Run(sim);
             var camera = GameCamera.Create();
             camera.UseTuning(CameraTuning.Of(data));
+            this.camera = camera;
+            lengths.Clear();
+            foreach (var c in data.Get(Ships.Topic())) lengths[c.Id] = c.Length;
             var look = LightTuning.Of(data);
             WorldLook.Apply(look);   // the key light without shadows, the ambient, the reflections (data/light.json)
             WorldLook.Grade(camera.Camera, look);
@@ -73,6 +76,8 @@ namespace GD.App.View
         int player;
         float playerHeight;
         string drawnClass;
+        GameCamera camera;
+        readonly System.Collections.Generic.Dictionary<string, float> lengths = new System.Collections.Generic.Dictionary<string, float>();
 
         void LateUpdate() => Draw();   // before BodyViews places the bodies (its order is 100)
 
@@ -85,6 +90,7 @@ namespace GD.App.View
             var cls = sim.World.Ships.Get(player).Class;
             if (cls == drawnClass && Bodies.Of(player)) return;
             drawnClass = cls;
+            if (camera && lengths.TryGetValue(cls, out var length)) camera.FitShip(length, playerHeight);   // the closest zoom follows the ship that is flown
             var model = shipModels ? shipModels.Find(cls) : null;
             if (!model) { if (shipModels) Debug.LogError($"GameRoot: no model for ship class \"{cls}\" in Resources/{ShipModels}: run ProjectSetup"); model = ship; }
             var old = Bodies.Of(player);

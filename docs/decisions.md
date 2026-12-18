@@ -76,7 +76,8 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 ## Flight and controls
 - 2026-12-15 — Point-to-move: hold = steer toward the pointer, tap = fly to the spot; the ship stays centred; no stick. WASD on desktop flies in screen directions (W = up the screen) next to it. The ship brakes to stop on a tapped point; no destination marker or course line in flight (2026-12-04). — User
 - 2026-12-12 — A tapped ore shows only four orange L-shaped corner brackets. Cargo is picked up by clicking, never automatically: the ship flies there, several clicks queue, steering yourself cancels; it takes from one ship length away. A rock that does not fit the hold gives what fits and keeps the rest. — User
-- 2026-12-11 — Camera: flat play plane in a 3D scene, nearly straight down with slight perspective (~24°, 2026-12-08), fixed north-up; zoom by wheel and pinch between limits in data (0.6 to 1.8). The ship rotates. — User
+- 2026-12-11 — Camera: flat play plane in a 3D scene, nearly straight down with slight perspective (~24°, 2026-12-08), fixed north-up; zoom by wheel and pinch. The ship rotates. — User
+- 2026-12-18 — Camera zoom: the game starts fully out (zoomMax 1.8); the closest zoom follows the flown ship, its `length` filling 0.9 of the screen height (data/camera.json `fill`); the camera keeps the ship at the screen's centre at every zoom. Replaces the fixed 0.6 to 1.8. — User (the AI chose the centring)
 - 2026-12-12 — Fly heights: the player's ship highest (6 cells), pilots below (3), rocks, wrecks and station on the plane (0), background dust and scrap lowest (-14); a press lands on the plane of what it points at. The Sim stays flat. — User
 - 2026-12-04 — Ships fly over stations (no collision); boost is gone; one station at most per system; you dock in its outer ring (dock circle). — User
 - 2026-12-12 — The game keeps running when the window or tab loses focus, in menus too. — User
