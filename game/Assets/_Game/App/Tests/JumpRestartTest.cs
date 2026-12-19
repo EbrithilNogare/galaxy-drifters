@@ -68,16 +68,16 @@ namespace GD.App.Tests
             if (device) DeviceSave.Enabled = true;
 
             string written = null;
-            var started = Time.realtimeSinceStartup;
+            var started = Time.unscaledTime;   // the flash's own clock (frame time): realtimeSinceStartup mixed in a second clock and failed by a frame on CI
             GameRoot next = null;
-            while (Time.realtimeSinceStartup - started < 5f)
+            while (Time.unscaledTime - started < 5f)
             {
                 if (device && written == null && DeviceSave.Text != null) { written = DeviceSave.Text; DeviceSave.Enabled = false; }   // written: the new game reads it from memory, so no sync starts in a test
                 next = Object.FindAnyObjectByType<GameRoot>();
                 if (next != null && next != root && next.Driver != null && next.Driver.Sim != null && next.Driver.Sim.Tick > 2) break;
                 yield return null;
             }
-            Assert.That(Time.realtimeSinceStartup - started, Is.GreaterThanOrEqualTo(JumpTuning.Of(data).FlashSeconds - 0.05f), "the flash played first");
+            Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(JumpTuning.Of(data).FlashSeconds - 0.05f), "the flash played first");
             Assert.That(next != null && next != root, "a new GameRoot was built");
             var world = next.Driver.Sim.World;
             Assert.That((world.Bodies.Get(1).Pos - arrival).Length, Is.LessThan(0.5f), "in the arc that faces back, at 0.9 of the radius");
