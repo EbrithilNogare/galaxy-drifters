@@ -17,7 +17,7 @@ namespace GD.Features.Combat.View
         IReadOnlyList<string> GunsOf(Simulation sim, int id)
         {
             if (view.Gear.GunsOf(sim, id) is { } said) return said;
-            if (sim.World.Npcs.Has(id)) return foes.TryGetValue(sim.World.Npcs.Get(id).Class, out var foe) ? foe.Guns : System.Array.Empty<string>();
+            if (sim.World.Npcs.Has(id)) return foes.TryGetValue(sim.World.Npcs.Get(id).FoeId, out var foe) ? foe.Guns : System.Array.Empty<string>();
             return startGuns ??= CombatTuning.Of(view.Data).Lasers;
         }
 

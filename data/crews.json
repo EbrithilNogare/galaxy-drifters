@@ -2,5 +2,8 @@
   { "id": "midt",  "model": "crew_miner" },
   { "id": "micro", "model": "crew_hauler" },
   { "id": "mili",  "model": "crew_hauler" },
-  { "id": "maxf",  "model": "crew_patrol" }
+  { "id": "maxf",  "model": "crew_patrol" },
+  { "id": "wakeful-mili", "class": "mili", "kind": "crew", "model": "mili", "paint": "red" },
+  { "id": "wakeful-bigs", "class": "bigs", "kind": "crew", "model": "bigs", "paint": "red" },
+  { "id": "wakeful-maxf", "class": "maxf", "kind": "crew", "model": "maxf", "paint": "red" }
 ]

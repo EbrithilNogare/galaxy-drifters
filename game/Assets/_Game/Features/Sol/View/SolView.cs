@@ -37,19 +37,34 @@ namespace GD.Features.Sol.View
             self.system = SolFeature.Of(view.Driver.Sim) ?? SolFeature.Home(view.Data);   // the system the Sim lays out
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
-            if (self.system != null)
-            {
-                var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
-                self.sky = Sky.Place(self.system, days, GameCamera.Height);
-                self.radius = Chart.Radius(view.Data, self.system);
-                self.chart = Chart.Bodies(self.system, self.radius, days);
-            }
+            self.Lay();
             self.tags = PilotTags.Create(view);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
             self.PutOnHud(view.Hud);
             self.Draw();
             return self;
+        }
+
+        /// <summary>The system's sky, radius and chart (the planets where they are today, placed once for this system).</summary>
+        void Lay()
+        {
+            if (system == null) return;
+            var days = Sky.Days(At ?? System.DateTimeOffset.UtcNow.ToUnixTimeSeconds());   // once: then the planets stay still
+            sky = Sky.Place(system, days, GameCamera.Height);
+            radius = Chart.Radius(view.Data, system);
+            chart = Chart.Bodies(system, radius, days);
+        }
+
+        /// <summary>The Sim now lays out another system than the one this view was made for (a scenario of the dev build starts in one: <c>start.system</c>): the background, the name and the chart of the Map follow it.</summary>
+        void Change(StarSystem next)
+        {
+            foreach (var b in backdrop) if (b.Root) { if (Application.isPlaying) Destroy(b.Root.gameObject); else DestroyImmediate(b.Root.gameObject); }
+            backdrop.Clear();
+            system = next;
+            Lay();
+            if (models) MakeBackdrop();
+            Name();
         }
 
         void MakeBackdrop()
@@ -76,10 +91,23 @@ namespace GD.Features.Sol.View
         /// <summary>What the HUD shows of this feature: the system's name with its zone's colour, and the station on the map.</summary>
         void PutOnHud(HudSlots hud)
         {
-            var zone = system == null ? null : Zone.Find(view.Data, system.Zone);
-            if (zone != null && ColorUtility.TryParseHtmlString(zone.Color, out var color)) hud.Place(system.Name, color);
             foreach (var z in view.Data.Get(Zone.Topic()))
                 if (ColorUtility.TryParseHtmlString(z.Color, out var zc)) hud.Zone(z.Id, z.Name, zc, z.Rule);
+            Name();
+            hud.Map((sim, player, into) =>
+            {
+                var stations = sim.World.Find<Station>();
+                for (int id = 1; stations != null && id < sim.World.NextId; id++)
+                    if (stations.Has(id) && sim.World.Bodies.Has(id)) into.Add(new MapMark { Pos = sim.World.Bodies.Get(id).Pos, Radius = stations.Get(id).Cells / 2f, Kind = MapKind.Station });
+            });
+        }
+
+        /// <summary>The system's name with its zone's colour, and its chart for the Map.</summary>
+        void Name()
+        {
+            var hud = view.Hud;
+            var zone = system == null ? null : Zone.Find(view.Data, system.Zone);
+            if (zone != null && ColorUtility.TryParseHtmlString(zone.Color, out var color)) hud.Place(system.Name, color);
             if (system != null)
             {
                 var bodies = new SketchBody[chart.Length];
@@ -90,12 +118,6 @@ namespace GD.Features.Sol.View
                 }
                 hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Bodies = bodies });   // the Map's chart of the whole system (decisions 2026-12-15)
             }
-            hud.Map((sim, player, into) =>
-            {
-                var stations = sim.World.Find<Station>();
-                for (int id = 1; stations != null && id < sim.World.NextId; id++)
-                    if (stations.Has(id) && sim.World.Bodies.Has(id)) into.Add(new MapMark { Pos = sim.World.Bodies.Get(id).Pos, Radius = stations.Get(id).Cells / 2f, Kind = MapKind.Station });
-            });
         }
 
         void LateUpdate() => Draw();
@@ -111,6 +133,8 @@ namespace GD.Features.Sol.View
         {
             var sim = view.Driver.Sim;
             if (sim == null || !models) return;
+            var laid = SolFeature.Of(sim);
+            if (laid != null && laid != system) Change(laid);
             var focus = view.Camera.Focus;
             foreach (var b in backdrop) b.Place(focus);
 
@@ -120,7 +144,11 @@ namespace GD.Features.Sol.View
             {
                 if (stations != null && stations.Has(id) && !view.Bodies.Of(id)) Show(id, models.Find(stations.Get(id).Model), false, stations.Get(id).Cells);
                 if (pilots == null || !pilots.Has(id) || !sim.World.Bodies.Has(id)) continue;   // a ship docked at the station or gone from the system has no body
-                if (!view.Bodies.Of(id)) Show(id, models.Find(Crew.ModelOf(view.Data, pilots.Get(id).Class)), true);   // a human of another company flies its crew model (data/crews.json)
+                if (!view.Bodies.Of(id))
+                {
+                    var crew = Crew.Of(view.Data, pilots.Get(id).Class, pilots.Get(id).Kind);   // a human of another company flies its crew model, the Wakeful their class's own in red (data/crews.json)
+                    Show(id, models.Find(crew?.Model ?? pilots.Get(id).Class), true, 0f, view.Paint.Colours(crew?.Paint));
+                }
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);
@@ -132,7 +160,7 @@ namespace GD.Features.Sol.View
 
         /// <summary>A copy of the model with its parts filled in, drawn at the body of the entity; a ship gets a thruster on each engine slot
         /// (like the player's ship) and no detail layer (that is the player's alone, docs/design/06-art-style.md rule 9).</summary>
-        void Show(int entity, GameObject model, bool ship, float cells = 0f)
+        void Show(int entity, GameObject model, bool ship, float cells = 0f, PaintColours? paint = null)
         {
             if (!model) { Debug.LogError($"Sol: no model for entity {entity} in SolModels"); return; }
             var body = Instantiate(model);
@@ -142,6 +170,7 @@ namespace GD.Features.Sol.View
             ModelParts.Show(body, Side.Outside);
             if (!ship && cells > 0f) body.transform.localScale = Vector3.one * (cells / Mathf.Max(0.01f, MaxSide(body)));   // the station is drawn as wide as data/systems.json says
             view.Bodies.Add(entity, body, ship ? heights.Npc : heights.Station);
+            if (paint.HasValue) ShipPaint.Apply(body, paint);   // the same paint code as the player's ship: a swap of the channel materials, after the finish
         }
 
         static float MaxSide(GameObject model)

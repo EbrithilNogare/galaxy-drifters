@@ -2,5 +2,6 @@
   { "id": "default", "pace": 0.45, "chase": 0.7, "gap": 0.5, "steer": 1.4, "approach": 0.5, "turn": 3, "turnFrom": 10, "arrive": 8, "waitMin": 2, "waitMax": 7, "legMax": 60,
     "tripPace": 0.75, "dockMin": 10, "dockMax": 25, "awayMin": 5, "awayMax": 25,
     "dockShare": 0.12, "onTheWay": 0.5, "comeInFrom": 0.15, "comeInSpan": 0.75, "leaveReach": 4, "tripLegs": 4, "backOff": 0.5,
-    "near": 350, "think": 1, "respawnMinutes": 3, "drift": 0.6, "mineGap": 6, "pushGap": 1, "push": 4 }
+    "near": 350, "think": 1, "respawnMinutes": 3, "drift": 0.6, "mineGap": 6, "pushGap": 1, "push": 4,
+    "loneHome": 20, "loneStation": 90, "loneStart": 250, "loneApart": 150 }
 ]

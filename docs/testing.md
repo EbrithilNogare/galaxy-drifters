@@ -66,6 +66,7 @@ Limits: 1 MB, 10000 steps, tick at most 1048576, 1000 start bodies, 200000 event
   "name": "move-to",                    optional (1-40 of letters, digits, - _); default: the file name
   "note": "free text for people",       optional
   "start": { "seed": 1,                 required (0 or more); a new game of that seed, every feature on
+             "system": "narrows",       optional: starts in that system of data/systems.json (the start kit's ship, modules and fitting); `narrows-fight.json`
              "dataHash": "08f4...",     optional: refused when the host's data differs (replays set it)
              "bodies": [ { "pos": [x, y], "vel": [x, y] } ],   optional extra bodies, entities 2, 3, ... (vel optional)
              "save": ..., "fixture": ... },                    not yet: an error says so

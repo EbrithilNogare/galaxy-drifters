@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using GD.App.Sim;
@@ -28,9 +29,12 @@ namespace GD.DevTools.Scenarios.Runner
             return new Host(DataSet.Load(files, FeatureList.Topics()), GD.DevTools.Scenarios.DataHash.Of(Bundle.Write(files)), files);
         }
 
-        public Simulation NewGame(ulong seed) => GD.App.Sim.NewGame.Create(seed, Data, out _);
+        public Simulation NewGame(ulong seed) => NewGame(seed, null);
+
+        /// <summary>A new game of that seed in that system (null: the start kit's).</summary>
+        public Simulation NewGame(ulong seed, string system) => system == null ? GD.App.Sim.NewGame.Create(seed, Data, out _) : GD.App.Sim.NewGame.In(system, seed, Data, out _);
 
         /// <summary>The scenario started on a new game (it refuses data other than its own <c>start.dataHash</c>).</summary>
-        public ScenarioRun Start(Scenario scenario) => ScenarioRun.Start(scenario, NewGame, DataHash);
+        public ScenarioRun Start(Scenario scenario) => ScenarioRun.Start(scenario, (Func<ulong, string, Simulation>)NewGame, DataHash);
     }
 }

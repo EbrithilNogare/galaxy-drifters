@@ -26,7 +26,10 @@ namespace GD.DevTools.Bridge
         int frames;
 
         /// <summary>The Sim of a new game with every feature and the recorder (the factory for the game and for scenarios).</summary>
-        Simulation NewSim(ulong newSeed)
+        Simulation NewSim(ulong newSeed) => NewSim(newSeed, null);
+
+        /// <param name="system">The system to start in (a scenario's <c>start.system</c>), null: the start kit's.</param>
+        Simulation NewSim(ulong newSeed, string system)
         {
             if (data == null)
             {
@@ -35,7 +38,7 @@ namespace GD.DevTools.Bridge
             }
             seed = newSeed;
             recorder = new CommandRecorder();
-            return NewGame.Create(newSeed, data, out _, recorder);
+            return system == null ? NewGame.Create(newSeed, data, out _, recorder) : NewGame.In(system, newSeed, data, out _, recorder);
         }
 
         /// <summary>The game starts again from its seed with the recorder in it (and the data is loaded, so a scenario knows its hash).</summary>
@@ -46,7 +49,7 @@ namespace GD.DevTools.Bridge
         /// <summary>Starts a scenario in the game: its Sim replaces the game's and the clock stops (time moves only by the scenario).</summary>
         [Preserve] public void OnScenarioStart(string json) => Answer(() =>
         {
-            run = ScenarioRun.Start(Scenario.Parse(json), NewSim, dataHash);
+            run = ScenarioRun.Start(Scenario.Parse(json), (Func<ulong, string, Simulation>)NewSim, dataHash);
             driver.Run(run.Sim);
             driver.Freeze();
             return Json.Obj().Add("started", Json.Of(true)).ToString();

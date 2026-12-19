@@ -47,7 +47,7 @@ namespace GD.DevTools.Bot
                 else if (e["dock"] != null) { v.Dock = e["dock"].AsString(); v.StationPos = P(e); v.StationRadius = F(e, "cells") / 2f; }
                 else if (e["rock"] != null && e["taken"] == null) v.Rocks.Add(new Thing { Id = N(e, "id"), Pos = P(e), Amount = N(e, "left"), Kind = e["rock"].AsString() });
                 else if (e["wreck"] != null && e["taken"] == null) v.Wrecks.Add(new Thing { Id = N(e, "id"), Pos = P(e), Amount = N(e, "pieces"), Kind = e["wreck"].AsString() });
-                else if (e["pilot"] != null && e["hp"] != null && e["friendly"] == null) v.Foes.Add(new Thing { Id = N(e, "id"), Pos = P(e), Hp = F(e, "hp"), Shield = F(e, "shield"), Kind = e["pilot"].AsString() });
+                else if (e["pilot"] != null && e["hp"] != null && e["friendly"] == null) v.Foes.Add(new Thing { Id = N(e, "id"), Pos = P(e), Hp = F(e, "hp"), Shield = F(e, "shield"), Kind = e["foe"] != null ? e["foe"].AsString() : e["pilot"].AsString() });   // the foe of data/foes.json (the state says it when it is not the class)
             }
             return v;
         }

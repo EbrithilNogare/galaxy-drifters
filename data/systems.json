@@ -123,7 +123,11 @@
       { "class": "maxf",  "kind": "traffic", "home": "Rime Station" },
       { "class": "mili",  "kind": "traffic", "home": "Rime Station" },
       { "class": "micro", "kind": "traffic", "home": "Rime Station" },
-      { "class": "mili",  "kind": "crew",    "home": "raider-den" }
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "raider-den" }
+    ],
+    "encounters": [
+      { "class": "mili", "foe": "kiter", "count": 2 },
+      { "class": "bigs", "count": 1 }
     ],
     "trafficFrom": 520
   }

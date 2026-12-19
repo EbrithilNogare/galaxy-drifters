@@ -94,10 +94,10 @@ namespace GD.Features.Combat.Sim
                 fighters.Set(id, PlayerFighter(world, id, world.Ships.Get(id).Class));
                 salvage.Set(id, new Salvage { Items = new Stock(salvageIds) });
             }
-            else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).Class, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
+            else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
-                var hp = classes[foe.Id].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight });
+                var hp = classes[foe.ClassId].Hull;
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = range * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }
 
@@ -242,12 +242,13 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             if (world.Ships.Has(id)) { Lose(sim, id); return; }
             var cls = world.Npcs.Has(id) ? world.Npcs.Get(id).Class : null;
+            var foe = world.Npcs.Has(id) ? world.Npcs.Get(id).FoeId : null;   // its wreck is of its class, its loot is its foe's
             var pos = world.Bodies.Get(id).Pos;
             var wreck = world.Create();
             var size = t.WreckSize;
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
             world.Bodies.Set(wreck, Body.At(pos));
-            wrecks.Set(wreck, Wreck.Made(cls, cls != null && loots.TryGetValue(cls, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
+            wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f });
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }

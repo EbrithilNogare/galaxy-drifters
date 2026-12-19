@@ -20,6 +20,7 @@ namespace GD.Features.Paints.View
             foreach (var p in Paint.All(view.Data))
                 if (p.Id != free) colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent));
             view.Paint.Reader = (sim, entity, shipClass) => colours.TryGetValue(PaintsFeature.WornBy(sim.World, entity, shipClass, free), out var c) ? c : (PaintColours?)null;
+            view.Paint.Named = id => colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
             view.Hud.Part(GarageScreen, PaintsRow.Part(view, free));
         }
     }

@@ -24,6 +24,9 @@ namespace GD.Features.Sol.Sim
             if (!(Radius >= 10 && Radius <= 500)) throw f.Bad("radius", $"is {Radius}, must be 10 to 500 cells");
         }
 
+        /// <summary>A home made while the game runs (a lone enemy's patrol round its spot, <see cref="Pilots"/>).</summary>
+        internal Home(string id, Vec2 at, float radius) { Id = id; At = at; Radius = radius; }
+
         public bool Holds(Vec2 p) => (p - At).Length <= Radius;
     }
 
@@ -36,7 +39,17 @@ namespace GD.Features.Sol.Sim
         public string Class { get; }
         public CastKind Kind { get; }
         public string HomeId { get; }
+        /// <summary>The enemy of data/foes.json a crew is, when it is not the one named like its class (the key "foe", only for a crew; null: its class's foe). Which foe may fly which class is checked against foes.json when the Sim is made (App/Sim/CastChecks).</summary>
+        public string Foe { get; }
         public bool Friendly => Kind != CastKind.Crew;
+        /// <summary>The foe's id: <see cref="Foe"/>, else the class.</summary>
+        public string FoeId => Foe ?? Class;
+
+        /// <summary>A lone enemy of an <see cref="Encounter"/>: a crew whose home is made when the game starts.</summary>
+        internal CastMember(string cls, string foe, int number)
+        {
+            Class = cls; Foe = foe; Kind = CastKind.Crew; HomeId = "lone-" + number;
+        }
 
         internal CastMember(Fields f)
         {
@@ -44,13 +57,20 @@ namespace GD.Features.Sol.Sim
             var kind = f.String("kind");
             Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic or crew");
             HomeId = f.String("home");
+            if (f.Has("foe"))
+            {
+                var foe = f.String("foe");
+                if (Kind != CastKind.Crew) throw f.Bad("foe", $"is on a {kind}: only a crew is an enemy");
+                if (foe.Length == 0 || foe.Length > 32) throw f.Bad("foe", $"is \"{foe}\", must be 1 to 32 characters");
+                Foe = foe == Class ? null : foe;   // the foe of the class is the default: the same enemy, the same hash
+            }
         }
 
         /// <summary>The cast's rules: at most <see cref="Most"/> ships (<see cref="MostTraffic"/> of them traffic), unique home ids, every home named exists (traffic: the station). That every home lies inside the
         /// system's circle, and the traffic's edge beyond the near radius, needs other topics (data/ships.json, data/pilotflight.json): the Pilots constructor checks it.</summary>
         internal static void Check(Fields f, StarSystem s)
         {
-            if (s.Cast.Length > Most) throw f.Bad("cast", $"has {s.Cast.Length}: at most {Most} ships");
+            if (s.Cast.Length + s.LoneCount > Most) throw f.Bad("cast", $"has {s.Cast.Length} ships and its encounters {s.LoneCount} more: at most {Most} ships");
             if (s.TrafficCount > MostTraffic) throw f.Bad("cast", $"has {s.TrafficCount} traffic ships: at most {MostTraffic}");
             for (int i = 0; i < s.Homes.Length; i++)
                 for (int j = i + 1; j < s.Homes.Length; j++)
@@ -63,6 +83,28 @@ namespace GD.Features.Sol.Sim
                 }
                 else if (s.HomeNamed(c.HomeId) == null) throw f.Bad("cast", $"names the home \"{c.HomeId}\", which is not in homes");
             }
+        }
+    }
+
+    /// <summary>Lone enemies of a system, one entry of its <c>encounters</c>: <see cref="Count"/> ships of that ship class (<see cref="Class"/>, the foe's class in data/foes.json) and foe (<see cref="Foe"/>, null: the foe named like the class),
+    /// each alone at a spot the game's seed picks (<see cref="Pilots"/>, docs/design/03-universe-zones.md → Lone enemies). Each is a crew of its own home, a small circle round its spot.</summary>
+    public sealed class Encounter
+    {
+        public const int MostEach = 8;
+
+        public string Class { get; }
+        public string Foe { get; }
+        public int Count { get; }
+        public string FoeId => Foe ?? Class;
+
+        internal Encounter(Fields f)
+        {
+            Class = f.String("class");
+            Foe = f.Has("foe") ? f.String("foe") : null;
+            if (Foe != null && (Foe.Length == 0 || Foe.Length > 32)) throw f.Bad("foe", $"is \"{Foe}\", must be 1 to 32 characters");
+            if (Foe == Class) Foe = null;
+            Count = f.Int("count");
+            if (Count < 1 || Count > MostEach) throw f.Bad("count", $"is {Count}, must be 1 to {MostEach}");
         }
     }
 }

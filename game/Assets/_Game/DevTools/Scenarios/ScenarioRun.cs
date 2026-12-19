@@ -57,11 +57,15 @@ namespace GD.DevTools.Scenarios
 
         /// <param name="create">Makes the Sim of a new game from the seed, every feature on.</param>
         /// <param name="dataHash">The hash of the data this host runs with; a scenario recorded with other data is refused.</param>
-        public static ScenarioRun Start(Scenario scenario, Func<ulong, Simulation> create, string dataHash = null)
+        public static ScenarioRun Start(Scenario scenario, Func<ulong, Simulation> create, string dataHash = null) =>
+            Start(scenario, (seed, system) => system == null ? create(seed) : throw new ScenarioException("start.system: this host starts a new game in the start system only"), dataHash);
+
+        /// <param name="create">Makes the Sim of a new game from the seed and the system it starts in (null: the start kit's), every feature on.</param>
+        public static ScenarioRun Start(Scenario scenario, Func<ulong, string, Simulation> create, string dataHash = null)
         {
             if (scenario.DataHash != null && dataHash != null && scenario.DataHash != dataHash)
                 throw new ScenarioException($"start.dataHash: the scenario was made with data {scenario.DataHash}, this is {dataHash}: record it again, or delete start.dataHash");
-            var sim = create((ulong)scenario.Seed) ?? throw new ScenarioException("the game made no Sim");
+            var sim = create((ulong)scenario.Seed, scenario.System) ?? throw new ScenarioException("the game made no Sim");
             if (sim.Tick != 0) throw new ScenarioException("a scenario starts from a Sim at tick 0");
             foreach (var b in scenario.Bodies) sim.World.Bodies.Set(sim.World.Create(), Body.At(b.Pos, b.Vel));
             return new ScenarioRun(scenario, sim);

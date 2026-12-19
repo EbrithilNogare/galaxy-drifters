@@ -68,6 +68,8 @@ namespace GD.DevTools.Scenarios
 
         public string Name { get; private set; }
         public int Seed { get; private set; }
+        /// <summary>The system a new game starts in (the key <c>start.system</c>, an id of data/systems.json: the player stands at its start point); null: the start kit's (Sol).</summary>
+        public string System { get; private set; }
         public string DataHash { get; private set; }
         public IReadOnlyList<StartBody> Bodies { get; private set; }
         public IReadOnlyList<Step> Steps { get; private set; }
@@ -90,9 +92,11 @@ namespace GD.DevTools.Scenarios
             if (name != null && !Names.Ok(name)) throw new ScenarioException($"name: \"{name}\" must be 1 to 40 letters, digits, - or _");
 
             var start = root.Need("start");
-            Only(start, "start", "seed", "dataHash", "bodies", "save", "fixture");
+            Only(start, "start", "seed", "system", "dataHash", "bodies", "save", "fixture");
             foreach (var later in new[] { "save", "fixture" })
                 if (start[later] != null) throw new ScenarioException($"start.{later}: not yet: a scenario starts from a seed (starting from a save or a fixture comes with the save feature)");
+            var system = start["system"] == null ? null : start["system"].AsString();
+            if (system != null && (system.Length == 0 || system.Length > 40)) throw new ScenarioException("start.system: must be 1 to 40 characters (an id of data/systems.json)");
             var seed = start.Need("seed").AsInt();
             if (seed < 0) throw new ScenarioException("start.seed: must be 0 or more");
             var bodies = new List<StartBody>();
@@ -127,7 +131,7 @@ namespace GD.DevTools.Scenarios
             }
             return new Scenario
             {
-                Name = name, Seed = seed, Bodies = bodies, Steps = steps,
+                Name = name, Seed = seed, System = system, Bodies = bodies, Steps = steps,
                 DataHash = start["dataHash"] == null ? null : start["dataHash"].AsString(),
             };
         }

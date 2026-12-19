@@ -59,6 +59,11 @@ namespace GD.Features.Sol.Sim
         public float MineGap { get; }
         public float PushGap { get; }
         public float Push { get; }
+        /// <summary>Lone enemies (a system's encounters; cells): the radius of the small home each patrols round its spot, how far beyond a station's circle and from the start point a spot lies, and the least between two spots (they are alone).</summary>
+        public float LoneHome { get; }
+        public float LoneStation { get; }
+        public float LoneStart { get; }
+        public float LoneApart { get; }
 
         public PilotTuning(Fields f)
         {
@@ -70,6 +75,7 @@ namespace GD.Features.Sol.Sim
             LeaveReach = Range(f, "leaveReach", 1f, 100f); TripLegs = Range(f, "tripLegs", 1f, 100f); BackOff = Range(f, "backOff", 0f, 1f);
             Near = Range(f, "near", 100f, 2000f); Think = Range(f, "think", 0.1f, 10f); RespawnMinutes = Range(f, "respawnMinutes", 0.1f, 120f); Drift = Range(f, "drift", 0.1f, 1f);
             MineGap = Range(f, "mineGap", 0f, 50f); PushGap = Range(f, "pushGap", 0f, 3f); Push = Rate(f, "push");
+            LoneHome = Range(f, "loneHome", 10f, 100f); LoneStation = Range(f, "loneStation", 0f, 1000f); LoneStart = Range(f, "loneStart", 0f, 2000f); LoneApart = Range(f, "loneApart", 0f, 2000f);
             if (ComeInFrom + ComeInSpan > 1f) throw f.Bad("comeInSpan", $"is {ComeInSpan}: comeInFrom {ComeInFrom} + comeInSpan must stay within the way, 1");
             if (WaitMax < WaitMin) throw f.Bad("waitMax", $"is {WaitMax}, less than waitMin {WaitMin}");
             if (DockMax < DockMin) throw f.Bad("dockMax", $"is {DockMax}, less than dockMin {DockMin}");

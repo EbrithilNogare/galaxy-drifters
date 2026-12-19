@@ -48,6 +48,8 @@ namespace GD.Features.Combat.Sim
         public int Alert;
         /// <summary>How far an enemy sees, cells (its foe's sensors, else data/combat.json sensorRange). Not hashed: it follows the class.</summary>
         public float Sensors;
+        /// <summary>How far an enemy holds from the ship it fights, cells (its foe's keep share of the laser reach, else data/combat.json keepShare). Not hashed: it follows the foe.</summary>
+        public float Keep;
         /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>
         public int Refused;
         /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>

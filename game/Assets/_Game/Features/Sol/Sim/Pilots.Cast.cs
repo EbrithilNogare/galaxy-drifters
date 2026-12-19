@@ -19,13 +19,14 @@ namespace GD.Features.Sol.Sim
 
         void Places()
         {
-            var n = system.Cast.Length;
+            var n = cast.Length;
             slotOf = new int[n]; homeOf = new int[n]; made = new int[n];
             for (int i = 0; i < n; i++)
             {
-                var m = system.Cast[i];
+                var m = cast[i];
                 slotOf[i] = m.Kind == CastKind.Traffic ? trafficCount++ : wanderCount++;
-                homeOf[i] = m.Kind == CastKind.Traffic ? -1 : Array.FindIndex(system.Homes, h => h.Id == m.HomeId);
+                homeOf[i] = m.Kind == CastKind.Traffic ? -1 : Array.FindIndex(homes, h => h == null ? false : h.Id == m.HomeId);
+                if (i >= system.Cast.Length) homeOf[i] = system.Homes.Length + (i - system.Cast.Length);   // a lone enemy: its home is made when the game starts (Pilots.Lone)
             }
         }
 
@@ -33,6 +34,7 @@ namespace GD.Features.Sol.Sim
         void Populate(Simulation sim)
         {
             Gather(sim.World);
+            PlaceLone(sim);
             foreach (var s in system.Stations)
             {
                 var id = sim.World.Create();
@@ -40,20 +42,20 @@ namespace GD.Features.Sol.Sim
                 stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
                 sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
             }
-            for (int i = 0; i < system.Cast.Length; i++)
+            for (int i = 0; i < cast.Length; i++)
             {
-                if (homeOf[i] < 0 || !system.Homes[homeOf[i]].Holds(system.Start)) continue;
-                var home = system.Homes[homeOf[i]];
-                var cls = system.Cast[i].Class;
+                if (homeOf[i] < 0 || homes[homeOf[i]] == null || !homes[homeOf[i]].Holds(system.Start)) continue;
+                var home = homes[homeOf[i]];
+                var cls = cast[i].Class;
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(Pick(sim, home)));
-                var p = new Pilot { Class = cls, Kind = system.Cast[i].Kind, Home = homeOf[i], Member = i, Slot = slotOf[i], Heading = Heading.North, PrevHeading = Heading.North,
+                var p = new Pilot { Class = cls, Kind = cast[i].Kind, Home = homeOf[i], Member = i, Slot = slotOf[i], Heading = Heading.North, PrevHeading = Heading.North,
                     Seed = Callsigns.Seed(system.Id, MoveList, slotOf[i], 0) };
                 p.Target = Pick(sim, home);
                 p.Wait = (int)(sim.Rng.Range(waitMin, waitMax) * Simulation.TickRate);
                 p.Far = !Near(sim.World.Bodies.Get(id).Pos);
                 pilots.Set(id, p);
-                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, system.Cast[i].Friendly, 0, slotOf[i], 0));
+                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls, Foe = cast[i].Foe }, cast[i].Friendly, 0, slotOf[i], 0));
                 made[i] = id;
             }
         }
@@ -62,15 +64,18 @@ namespace GD.Features.Sol.Sim
         void ComeIn(Simulation sim)
         {
             Gather(sim.World);
-            for (int i = 0; i < system.Cast.Length; i++)
-                if (system.Cast[i].Kind == CastKind.Traffic) made[i] = MakeTraffic(sim, system.Cast[i].Class, slotOf[i], i);
-            for (int i = 0; i < system.Cast.Length; i++)
+            for (int i = 0; i < cast.Length; i++)
+                if (cast[i].Kind == CastKind.Traffic) made[i] = MakeTraffic(sim, cast[i].Class, slotOf[i], i);
+            for (int i = 0; i < cast.Length; i++)
             {
                 if (made[i] != 0) continue;
+                if (homes[homeOf[i]] == null) continue;   // a lone enemy there was no room for (Pilots.Lone): left out
                 var h = Callsigns.Seed(system.Id, BackList, i, 0);
-                made[i] = MakeMember(sim, i, PickIn(system.Homes[homeOf[i]], ref h), 0);
+                var at = PickIn(homes[homeOf[i]], ref h);
+                if (i >= system.Cast.Length && Near(at)) continue;   // a lone enemy never appears where the player can see it (a jump arrives at the rim, a save loads anywhere): its slot stays empty and Roll brings it in
+                made[i] = MakeMember(sim, i, at, 0);
             }
-            if (system.Cast.Length == 0) return;
+            if (cast.Length == 0) return;
             rosterId = sim.World.Create();
             rosters.Set(rosterId, new Roster { Ship = (int[])made.Clone(), Back = new int[made.Length], Lives = new int[made.Length] });
         }
@@ -78,16 +83,16 @@ namespace GD.Features.Sol.Sim
         /// <summary>A pilot or crew of the cast at <paramref name="at"/>, its <paramref name="lives"/>-th time there.</summary>
         int MakeMember(Simulation sim, int i, Vec2 at, int lives)
         {
-            var m = system.Cast[i];
+            var m = cast[i];
             var id = sim.World.Create();
             sim.World.Bodies.Set(id, Body.At(at));
             var p = new Pilot { Class = m.Class, Kind = m.Kind, Home = homeOf[i], Member = i, Slot = slotOf[i], Trip = lives, Heading = Heading.North, PrevHeading = Heading.North,
                 Seed = Callsigns.Seed(system.Id, MoveList, slotOf[i], lives) };
-            p.Target = PickIn(system.Homes[homeOf[i]], ref p.Seed);
+            p.Target = PickIn(homes[homeOf[i]], ref p.Seed);
             p.Wait = Rest(ref p.Seed);
             p.Far = !Near(at);
             pilots.Set(id, p);
-            sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = m.Class }, m.Friendly, 0, slotOf[i], lives));
+            sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = m.Class, Foe = m.Foe }, m.Friendly, 0, slotOf[i], lives));
             return id;
         }
 
@@ -104,9 +109,9 @@ namespace GD.Features.Sol.Sim
                     if (!world.Alive(r.Ship[i])) { r.Ship[i] = 0; r.Back[i] = sim.Tick + respawnTicks; }
                     continue;
                 }
-                if (sim.Tick < r.Back[i] || (sim.Tick + i) % thinkTicks != 0 || homeOf[i] < 0) continue;
+                if (sim.Tick < r.Back[i] || (sim.Tick + i) % thinkTicks != 0 || homeOf[i] < 0 || homes[homeOf[i]] == null) continue;
                 var h = Callsigns.Seed(system.Id, BackList, i, r.Lives[i] + 1);
-                var at = PickIn(system.Homes[homeOf[i]], ref h);
+                var at = PickIn(homes[homeOf[i]], ref h);
                 if (Near(at)) continue;   // nobody appears where the player can see it: it waits
                 r.Lives[i]++;
                 r.Ship[i] = MakeMember(sim, i, at, r.Lives[i]);
@@ -118,7 +123,7 @@ namespace GD.Features.Sol.Sim
         {
             p.Wait = Rest(ref p.Seed);
             p.Leg = 0;
-            var home = system.Homes[p.Home];
+            var home = homes[p.Home];
             p.Target = p.Kind == CastKind.Crew && Rock(sim.World, home, b.Pos, ref p.Seed, out var at) ? at : PickIn(home, ref p.Seed);
         }
 
@@ -150,7 +155,7 @@ namespace GD.Features.Sol.Sim
         /// at most its pace, and the nose points that way. Nothing happens in the ticks between: Motion moves it.</summary>
         void Drift(Simulation sim, ref Pilot p, ref Body b)
         {
-            var home = system.Homes[p.Home];
+            var home = homes[p.Home];
             var r = home.Radius * t.Drift;
             var speed = Top(p.Class) * t.Pace;
             var h = Callsigns.Seed(system.Id, DriftList, p.Member < 0 ? -1 - p.Slot : p.Slot, 0);

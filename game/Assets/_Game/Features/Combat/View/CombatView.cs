@@ -234,7 +234,7 @@ namespace GD.Features.Combat.View
             var model = target != 0 && sim.World.Alive(target) && fighters.Has(target) ? view.Bodies.Of(target) : null;
             if (!model || !ships.TryGetValue(target, out var ship)) { hud.Hide(); return; }
             ref var f = ref fighters.Get(target);
-            var cls = sim.World.Npcs.Has(target) ? sim.World.Npcs.Get(target).Class : null;
+            var cls = sim.World.Npcs.Has(target) ? sim.World.Npcs.Get(target).FoeId : null;
             var foe = cls != null && foes.TryGetValue(cls, out var known) ? known : null;
             hud.Show(model.position, ship.Radius + .6f, Mark(sim, target, fighters), view.Camera.Camera, foe != null ? foe.Name : "Ship", f);
         }

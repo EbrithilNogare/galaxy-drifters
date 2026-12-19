@@ -126,8 +126,8 @@ namespace GD.Features.Sol.View.Tests
                 flying++;
                 var model = root.Bodies.Of(id);
                 Assert.NotNull(model, $"pilot {id} is drawn");
-                Assert.AreEqual(Crew.ModelOf(GameData.Load(), pilots.Get(id).Class), model.name, $"pilot {id} flies its crew model (data/crews.json)");
-                StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family");
+                Assert.AreEqual(Crew.ModelOf(GameData.Load(), pilots.Get(id).Class, pilots.Get(id).Kind), model.name, $"pilot {id} flies its crew model (data/crews.json)");
+                if (Crew.Of(GameData.Load(), pilots.Get(id).Class, pilots.Get(id).Kind)?.Paint == null) StringAssert.StartsWith("crew_", model.name, "humans of another company fly the Crew family (the Wakeful, who wear a paint, fly their class's own model)");
                 seen++;
             }
             Assert.AreEqual(flying, seen);
@@ -149,6 +149,47 @@ namespace GD.Features.Sol.View.Tests
                 Assert.IsNotNull(hangsOn.parent.GetComponent<Canvas>(), "directly on the canvas");
             }
             Assert.Greater(tagged, 0, "a friendly pilot has a tag");
+        }
+
+        [Test]
+        public void ASimOfAnotherSystemSwappedInChangesTheBackgroundAndTheNameWithoutAnewView()
+        {
+            var root = Game();
+            var view = Object.FindAnyObjectByType<SolView>();
+            view.Draw();
+            Assert.AreEqual("Sol", view.Slots.PlaceName, "the system the game boots in");
+            var before = view.Backdrops;
+            root.Driver.Run(GD.App.Sim.NewGame.In("narrows", 1, GameData.Load(), out _));   // what a scenario with start.system does
+            view.Draw();
+            Assert.AreEqual("The Narrows", view.Slots.PlaceName, "the name of the system the Sim lays out");
+            Assert.AreEqual(StarSystem.Find(GameData.Load(), "narrows").Backdrop.Length, view.Backdrops, "its own planets and sun");
+            Assert.AreNotEqual(before, view.Backdrops);
+        }
+
+        static Color32? Main(Transform model) => model.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).Where(m => m.name == ShipPaint.Main).Select(m => (Color32?)m.GetColor("baseColorFactor")).FirstOrDefault();
+
+        [Test]
+        public void TheLoneWakefulRaiderFliesItsClassModelInRedAndTheFriendlyMiliAndTheMiningCrewLookAsBefore()
+        {
+            var root = Game();
+            var sim = root.Driver.Sim;
+            root.Driver.Freeze();
+            root.Driver.Step(90);
+            Object.FindAnyObjectByType<SolView>().Draw();
+            var red = GD.Data.Json.Parse(DataBake.Files()["paints"]).Items.First(p => p["id"].AsString() == "red");   // Sol knows no paints feature: the colour is read from the data
+            ColorUtility.TryParseHtmlString(red["color"].AsString(), out var wakeful);
+            Transform raider = null, friend = null;
+            for (int id = 1; id < sim.World.NextId; id++)
+            {
+                if (!sim.World.Npcs.Has(id) || !root.Bodies.Of(id) || sim.World.Npcs.Get(id).Class != "mili") continue;
+                if (sim.World.Npcs.Get(id).Friendly) friend = root.Bodies.Of(id); else raider = root.Bodies.Of(id);
+            }
+            Assert.NotNull(raider, "the lone raider near Mars is drawn");
+            Assert.NotNull(friend, "a friendly Mili pilot is drawn");
+            Assert.AreEqual("mili", raider.name, "the raider flies its own class model, not the hauler");
+            Assert.AreEqual("crew_hauler", friend.name);
+            Assert.AreEqual((Color32?)(Color32)wakeful, Main(raider), "in the Wakeful paint (data/paints.json red)");
+            Assert.AreNotEqual((Color32?)(Color32)wakeful, Main(friend), "a friendly pilot is not painted");
         }
 
         [Test]

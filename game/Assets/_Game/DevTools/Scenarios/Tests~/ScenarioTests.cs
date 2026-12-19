@@ -232,6 +232,24 @@ namespace GD.DevTools.Scenarios.Tests
         }
 
         [Test]
+        public void StartSystemStartsTheGameInThatSystemWithTheStartKitAndAHostThatCannotRefusesIt()
+        {
+            var text = Q("{'start':{'seed':1,'system':'narrows'},'steps':[{'at':3,'expect':{'path':'entities[id=1].pos[0]','value':0}}]}");
+            var data = GD.App.Sim.Tests.AppSimTests.RepoData();
+            var scenario = Scenario.Parse(text);
+            Assert.That(scenario.System, Is.EqualTo("narrows"));
+            var run = ScenarioRun.Start(scenario, (seed, system) => system == null ? NewGame.Create(seed, data, out _) : NewGame.In(system, seed, data, out _));
+            Assert.That(GD.Features.Sol.Sim.SolFeature.Of(run.Sim).Id, Is.EqualTo("narrows"));
+            run.Run();
+            Assert.That(run.Failures, Is.Empty);
+            var shape = data.Get(Ships.Topic()).First(c => c.Id == "nano").Shape;
+            Assert.That(run.Sim.World.Stats.Get(1).Speed, Is.GreaterThan(0f), "the start kit is fitted: the ship flies (a bare save would have no engine)");
+            Assert.That(shape.Engines, Is.GreaterThan(0));
+            Assert.Throws<ScenarioException>(() => ScenarioRun.Start(scenario, seed => NewGame.Create(seed, data, out _)), "a host that starts only in the start system says so");
+            Assert.Throws<ScenarioException>(() => Scenario.Parse(Q("{'start':{'seed':1,'system':''},'steps':[]}")));
+        }
+
+        [Test]
         public void TheMapDrawsEveryBodyWithItsNumberAndVelocity()
         {
             var svg = MapSvg.Draw(Run(Drift).Snapshots[1].State, "drift & <test>");

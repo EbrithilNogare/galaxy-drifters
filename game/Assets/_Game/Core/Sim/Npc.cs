@@ -11,6 +11,8 @@ namespace GD.Core.Sim
     public struct Npc
     {
         public string Class;
+        /// <summary>Which enemy of data/foes.json this is, when it is not the one named like its class (null: the foe of its <see cref="Class"/>; Combat fights, names and pays it by <see cref="FoeId"/>). In the hash and the state only when set.</summary>
+        public string Foe;
         public int Follow;
         public float Keep;
         /// <summary>The pilot's call sign (null: none, the GUI names the ship by its kind).</summary>
@@ -20,11 +22,18 @@ namespace GD.Core.Sim
         /// <summary>Never fought: no targeting, no beam hits it.</summary>
         public bool Friendly;
 
-        internal static ulong Hash(ulong h, in Npc n) =>
-            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, n.Class), n.Name), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep)), ((ulong)(uint)n.Level << 1) | (n.Friendly ? 1UL : 0UL));
+        /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
+        public readonly string FoeId => Foe ?? Class;
+
+        internal static ulong Hash(ulong h, in Npc n)
+        {
+            h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, n.Class), n.Name), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep)), ((ulong)(uint)n.Level << 1) | (n.Friendly ? 1UL : 0UL));
+            return n.Foe == null ? h : SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
+        }
 
         internal static void State(in Npc n, Json e)
         {
+            if (n.Foe != null) e.Add("foe", Json.Of(n.Foe));
             if (n.Follow != 0) e.Add("follow", Json.Of(n.Follow));
             if (n.Name != null) e.Add("name", Json.Of(n.Name)).Add("level", Json.Of(n.Level));
             if (n.Friendly) e.Add("friendly", Json.Of(true));

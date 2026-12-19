@@ -93,6 +93,8 @@ namespace GD.Features.Sol.Sim
         /// <summary>The circle of the system (Core's <see cref="Place"/> as the player has it): nobody of the system is ever outside it, not even a pilot that chases you out (the rim is for the player, <c>Features/Rim</c>).</summary>
         readonly Place circle;
         readonly StarSystem system;
+        readonly CastMember[] cast;   // the system's cast, then its lone enemies (Pilots.Lone)
+        Home[] homes;                 // the system's homes, then the lone enemies' (made in the first tick)
         readonly bool scenery;
         readonly Callsigns names;
         Store<Pilot> pilots;
@@ -108,7 +110,12 @@ namespace GD.Features.Sol.Sim
             PilotTuning tuning = null;
             foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
+            var crews = Crew.Problems(data);
+            if (crews.Count > 0) throw new DataException(crews.ToArray());
             this.system = system;
+            cast = system.AllCast();
+            homes = new Home[system.Homes.Length + system.LoneCount];
+            Array.Copy(system.Homes, homes, system.Homes.Length);
             this.scenery = scenery;
             circle = new Place { Middle = system.Middle, Radius = Chart.Radius(data, system) };
             arrive = t.Arrive / Ships.PixelsPerCell;
@@ -127,6 +134,7 @@ namespace GD.Features.Sol.Sim
             if (system.TrafficCount > 0 && system.Stations.Length > 0 && system.TrafficFrom < t.Near + system.Stations[0].Cells)
                 throw new DataException(new[] { $"systems.json: {system.Id} trafficFrom {system.TrafficFrom} is less than pilotflight.json near {t.Near} plus the station's {system.Stations[0].Cells} cells: traffic would come and go where a player at the station sees it" });
             Places();
+            CheckLone();
         }
 
         /// <summary>The system this Sim lays out.</summary>

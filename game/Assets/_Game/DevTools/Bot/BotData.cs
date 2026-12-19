@@ -39,6 +39,8 @@ namespace GD.DevTools.Bot
         public int ContractSlots = 3, PickupQueue = 8;
         /// <summary>Foes by ship class: shield and damage per second (data/foes.json); duty = the share of time a beam burns (data/combat.json); reach = laser reach in cells at level 1.</summary>
         public readonly Dictionary<string, float[]> Foes = new Dictionary<string, float[]>();
+        /// <summary>The ship class each foe flies (data/foes.json "class", else its own id).</summary>
+        public readonly Dictionary<string, string> FoeClass = new Dictionary<string, string>();
         public float Duty = 0.83f, Reach = 21.5f;
         /// <summary>Cells beyond a station's circle where nobody fires (data/combat.json safeMargin).</summary>
         public float SafeMargin;
@@ -66,7 +68,7 @@ namespace GD.DevTools.Bot
             foreach (var m in Topic(files, "missions")) d.Missions.Add(Str(m, "id"));
             foreach (var c in Topic(files, "contracts")) { d.ContractSlots = I(c, "slots"); break; }
             foreach (var p in Topic(files, "pickup")) { d.PickupQueue = I(p, "queue"); break; }
-            foreach (var f in Topic(files, "foes")) d.Foes[Str(f, "id")] = new[] { F(f, "shield"), F(f, "dps") };
+            foreach (var f in Topic(files, "foes")) { d.Foes[Str(f, "id")] = new[] { F(f, "shield"), F(f, "dps") }; d.FoeClass[Str(f, "id")] = f["class"] != null ? Str(f, "class") : Str(f, "id"); }
             foreach (var c in Topic(files, "combat"))
             {
                 d.Reach = F(c, "laserRange") * F(c, "rangeScale", 0) / 20f;   // Ships.PixelsPerCell

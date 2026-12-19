@@ -30,7 +30,7 @@ namespace GD.DevTools.Bot
         }
 
         /// <summary>How hard a kind of foe is: what a fight to the end costs (its hull and shield times its damage).</summary>
-        float Threat(string kind) => ((data.Ships.TryGetValue(kind, out var s) ? s.Hull : 0) + data.Foes[kind][0]) * data.Foes[kind][1];
+        float Threat(string kind) => ((data.Ships.TryGetValue(data.FoeClass[kind], out var s) ? s.Hull : 0) + data.Foes[kind][0]) * data.Foes[kind][1];
 
         string earlyKind;
 
@@ -41,7 +41,7 @@ namespace GD.DevTools.Bot
             {
                 float least = float.MaxValue;
                 foreach (var k in data.Foes.Keys)
-                    if (data.Ships.ContainsKey(k) && Threat(k) < least) { least = Threat(k); earlyKind = k; }
+                    if (data.FoeClass[k] == k && data.Ships.ContainsKey(k) && Threat(k) < least) { least = Threat(k); earlyKind = k; }   // plain foes only: the one named like its class, not a variant of it (the kiter)
                 earlyKind = earlyKind ?? "";
             }
             return kind == earlyKind;

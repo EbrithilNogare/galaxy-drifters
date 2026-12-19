@@ -1,4 +1,7 @@
 [
-  { "id": "midt", "name": "Mining crew", "color": "#e9a23b", "shield": 30, "dps": 8, "guns": ["laser", "laser"] },
-  { "id": "mili", "name": "Wakeful raider", "color": "#ff5a4f", "shield": 20, "dps": 13, "guns": ["laser"] }
+  { "id": "midt",   "name": "Mining crew",       "color": "#e9a23b", "shield": 30,  "dps": 8,   "guns": ["laser", "laser"] },
+  { "id": "mili",   "name": "Wakeful raider",    "color": "#ff5a4f", "shield": 20,  "dps": 13,  "guns": ["laser"] },
+  { "id": "kiter",  "class": "mili", "name": "Wakeful kiter",  "color": "#ff5a4f", "shield": 20,  "dps": 12,  "guns": ["laser"], "keep": 0.95 },
+  { "id": "bigs",   "name": "Wakeful hunter",    "color": "#ff5a4f", "shield": 200, "dps": 78,  "guns": ["heavy", "heavy", "laser", "laser"], "keep": 0.8 },
+  { "id": "maxf",   "name": "Wakeful leader",    "color": "#ff5a4f", "shield": 500, "dps": 150, "guns": ["heavy", "heavy", "heavy", "heavy", "laser", "laser"], "keep": 0.7 }
 ]

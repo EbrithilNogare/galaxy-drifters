@@ -128,6 +128,21 @@ namespace GD.Features.Sol.Tests
         }
 
         [Test]
+        public void TwoLooksForTheSameClassAndKindAreADataErrorButAnotherKindIsFine()
+        {
+            Assert.That(Crew.Problems(AppSimTests.RepoData()), Is.Empty, "the repo data has one entry for each class and kind");
+            var files = AppSimTests.RepoFiles();
+            var crews = files["crews"];
+            Assert.That(crews, Does.Contain("\"id\": \"wakeful-mili\""));
+            files["crews"] = crews.TrimEnd().TrimEnd(']').TrimEnd() + ",\n  { \"id\": \"again\", \"class\": \"mili\", \"kind\": \"crew\", \"model\": \"mili\" },\n  { \"id\": \"mili-traffic\", \"class\": \"mili\", \"kind\": \"traffic\", \"model\": \"crew_hauler\" }\n]";
+            var problems = Crew.Problems(GD.Data.DataSet.Load(files, FeatureList.Topics()));
+            Assert.That(problems, Has.Count.EqualTo(1));
+            Assert.That(problems[0], Does.Contain("wakeful-mili and again").And.Contain("class \"mili\"").And.Contain("kind crew"));
+            files["crews"] = files["crews"].Replace("\"kind\": \"traffic\"", "\"kind\": \"crew\"");
+            Assert.That(Assert.Throws<GD.Data.DataException>(() => NewGame.Create(1, GD.Data.DataSet.Load(files, FeatureList.Topics()), out _)).Message, Does.Contain("only one entry may be"), "the game refuses to start");
+        }
+
+        [Test]
         public void NearShipsOnTheSamePointArePushedApart()
         {
             var data = AppSimTests.RepoData();

@@ -42,6 +42,8 @@ namespace GD.App.Sim
         public static ISystem[] Systems(DataSet data, bool scenery = true, string system = null)
         {
             system = system ?? StartKit.Of(data).SystemId;
+            var crossed = CastChecks.Problems(data);   // what takes two features to check (the cast against the foes, the paints of the crews)
+            if (crossed.Count > 0) throw new DataException(crossed.ToArray());
             var systems = new List<ISystem>();
             systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
@@ -75,6 +77,17 @@ namespace GD.App.Sim
     {
         /// <param name="last">Systems that run after every feature's: the dev build's command recorder (DevTools), tests. The game passes none.</param>
         public static Simulation Create(ulong seed, DataSet data, out int player, params ISystem[] last) => Create(seed, data, out player, null, 0, last);
+
+        /// <summary>A new game in another system than the start kit's (scenarios and pictures): the player flies the start kit's ship with its modules, fitting and Lode, and stands at that system's start point. A save would not fit it out (no setup: no engine).</summary>
+        public static Simulation In(string system, ulong seed, DataSet data, out int player, params ISystem[] last)
+        {
+            var kit = StartKit.Of(data);
+            var save = new SaveData { System = system, Flying = kit.Ship, Lode = kit.Lode, X = GD.Features.Sol.Sim.SolFeature.Entry(data, system).Start.X, Y = GD.Features.Sol.Sim.SolFeature.Entry(data, system).Start.Y };
+            save.Ships[0].Id = kit.Ship;
+            foreach (var (module, mark, count) in kit.Modules) save.Stock.Add(new Stocked(module, mark, count));
+            save.Setups.Add(new ShipSetup { Ship = kit.Ship, Fitting = new List<Placed>(kit.Fitting) });
+            return Create(seed, data, out player, save, 0, last);
+        }
 
         /// <summary>The game started from a save (none: a new game with the start kit). <paramref name="unixNow"/> is the time now in unix seconds (the caller's clock: the Sim reads none),
         /// so the lab runs the time the game was closed (at most the data's offline hours; docs/design/12-save.md).</summary>

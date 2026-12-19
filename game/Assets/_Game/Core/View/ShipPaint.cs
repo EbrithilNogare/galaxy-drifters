@@ -37,6 +37,12 @@ namespace GD.Core.View
         /// <summary>Set by the feature that owns paints; <see cref="Of"/> is null without it.</summary>
         public PaintReader Reader { get; set; }
 
+        /// <summary>Set by the feature that owns paints: the colours of the paint of that id (data/paints.json; null when it has none or is the one the models are built in). A ship that wears a paint of its own (the Wakeful's red, data/crews.json) asks here.</summary>
+        public System.Func<string, PaintColours?> Named { get; set; }
+
+        /// <summary>The colours of the paint of that id, or null (no paints in the game, no such paint, or no id).</summary>
+        public PaintColours? Colours(string paint) => paint == null ? null : Named?.Invoke(paint);
+
         /// <summary>The paint the ship class of the entity wears, or null (the model as it was built).</summary>
         public PaintColours? Of(Simulation sim, int entity, string shipClass) => Reader?.Invoke(sim, entity, shipClass);
 

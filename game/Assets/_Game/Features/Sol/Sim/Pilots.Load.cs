@@ -19,7 +19,7 @@ namespace GD.Features.Sol.Sim
 
         void TickLoad(Simulation sim)
         {
-            var round = system.Cast.Length;
+            var round = system.Cast.Length;   // the real cast only: a lone enemy's home is made in the first tick
             if (round == 0) return;
             var wanted = (int)Math.Round((load - 1f) * round);
             for (int n = 0; n < WorldLoad.PerTick && extras.Count > wanted; n++)
@@ -35,12 +35,12 @@ namespace GD.Features.Sol.Sim
         {
             var at = j % round;
             var lap = j / round + 1;
-            var m = system.Cast[at];
+            var m = cast[at];
             int id;
             if (m.Kind != CastKind.Traffic)
             {
                 var slot = wanderCount * lap + slotOf[at];
-                var home = system.Homes[homeOf[at]];
+                var home = homes[homeOf[at]];
                 var h = Callsigns.Seed(system.Id, WanderList, slot, 0);
                 id = sim.World.Create();
                 var pos = PickIn(home, ref h);

@@ -31,6 +31,8 @@ namespace GD.Core.Sim
         public int Tick { get; private set; }
         public World World { get; }
         public Rng Rng { get; private set; }
+        /// <summary>The seed the game was made with: for what a feature fixes once for a whole game from its own random stream (never <see cref="Rng"/>, which every draw moves). Not in the hash: it is what made the run.</summary>
+        public ulong Seed { get; }
 
         /// <summary>The systems in tick order (the save walks them: <see cref="GameSave"/>).</summary>
         public ReadOnlySpan<ISystem> Systems => systems;
@@ -45,6 +47,7 @@ namespace GD.Core.Sim
         {
             World = new World();
             Rng = new Rng(seed);
+            Seed = seed;
             this.systems = systems;
             foreach (var system in systems)
                 if (system is IHasStores owner) owner.AddStores(World);

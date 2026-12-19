@@ -91,7 +91,7 @@ namespace GD.Features.Combat.Sim
             if (!f.Angry) f.Away = 0;
             f.Angry = true; f.Alert = 0; f.Target = enemy; f.Firing = true;
             ref var n = ref world.Npcs.Get(id);
-            n.Follow = enemy; n.Keep = range * t.KeepShare;
+            n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;
         }
 
         /// <summary>An angry NPC calms down when the one it follows is gone, or has been beyond forgetting range for <see cref="CombatTuning.ForgetSeconds"/> in a row (and everyone else stays calm).

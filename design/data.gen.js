@@ -599,6 +599,27 @@ window.GDD_DATA = {
   {
    "id": "maxf",
    "model": "crew_patrol"
+  },
+  {
+   "id": "wakeful-mili",
+   "class": "mili",
+   "kind": "crew",
+   "model": "mili",
+   "paint": "red"
+  },
+  {
+   "id": "wakeful-bigs",
+   "class": "bigs",
+   "kind": "crew",
+   "model": "bigs",
+   "paint": "red"
+  },
+  {
+   "id": "wakeful-maxf",
+   "class": "maxf",
+   "kind": "crew",
+   "model": "maxf",
+   "paint": "red"
   }
  ],
  "daily": [
@@ -660,6 +681,48 @@ window.GDD_DATA = {
    "guns": [
     "laser"
    ]
+  },
+  {
+   "id": "kiter",
+   "class": "mili",
+   "name": "Wakeful kiter",
+   "color": "#ff5a4f",
+   "shield": 20,
+   "dps": 12,
+   "guns": [
+    "laser"
+   ],
+   "keep": 0.95
+  },
+  {
+   "id": "bigs",
+   "name": "Wakeful hunter",
+   "color": "#ff5a4f",
+   "shield": 200,
+   "dps": 78,
+   "guns": [
+    "heavy",
+    "heavy",
+    "laser",
+    "laser"
+   ],
+   "keep": 0.8
+  },
+  {
+   "id": "maxf",
+   "name": "Wakeful leader",
+   "color": "#ff5a4f",
+   "shield": 500,
+   "dps": 150,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy",
+    "laser",
+    "laser"
+   ],
+   "keep": 0.7
   }
  ],
  "galaxies": [
@@ -1381,6 +1444,16 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "kiter",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
    "id": "bigs",
    "drops": [
     {
@@ -2015,7 +2088,11 @@ window.GDD_DATA = {
    "drift": 0.6,
    "mineGap": 6,
    "pushGap": 1,
-   "push": 4
+   "push": 4,
+   "loneHome": 20,
+   "loneStation": 90,
+   "loneStart": 250,
+   "loneApart": 150
   }
  ],
  "ranks": [
@@ -4017,7 +4094,19 @@ window.GDD_DATA = {
     {
      "class": "mili",
      "kind": "crew",
+     "foe": "kiter",
      "home": "raider-den"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "foe": "kiter",
+     "count": 2
+    },
+    {
+     "class": "bigs",
+     "count": 1
     }
    ],
    "trafficFrom": 520

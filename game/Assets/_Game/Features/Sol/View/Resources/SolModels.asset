@@ -30,5 +30,11 @@ MonoBehaviour:
     model: {fileID: 5684966164610451845, guid: 39d791f595ac14c3dbb323b2f07c925c, type: 3}
   - id: crew_patrol
     model: {fileID: -3515793366294510418, guid: 28dada484d76f4f08ba4d806ba175561, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
   - id: station_wheel
     model: {fileID: -487465780212048873, guid: b66568ebff840e345a120efd21091798, type: 3}
+  - id: bigs
+    model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
+  - id: maxf
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}

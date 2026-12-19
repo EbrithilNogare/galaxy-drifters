@@ -40,6 +40,8 @@ namespace GD.Features.Sol.Sim
         public Home[] Homes { get; }
         /// <summary>Everybody who flies in the system (decisions 2026-12-18, a living system): one entry per ship, the same class twice is two ships; each has a kind and a home.</summary>
         public CastMember[] Cast { get; }
+        /// <summary>Lone enemies the game places at seeded spots (the key "encounters", none when absent).</summary>
+        public Encounter[] Encounters { get; }
         /// <summary>How far from the station (cells) traffic appears and vanishes: beyond what the camera sees.</summary>
         public float TrafficFrom { get; }
         /// <summary>How the backdrop squeezes the distances: a planet <c>d</c> au from the station's planet is drawn <see cref="SkyReach"/> × <c>d^Squeeze</c> cells from that planet's picture, as the screen shows it (0 to 1; 1: true to scale).</summary>
@@ -62,6 +64,7 @@ namespace GD.Features.Sol.Sim
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
             Homes = f.Records("homes", h => new Home(h));
             Cast = f.Records("cast", c => new CastMember(c));
+            Encounters = f.Has("encounters") ? f.Records("encounters", c => new Encounter(c)) : new Encounter[0];
             TrafficFrom = f.Has("trafficFrom") ? f.Float("trafficFrom") : 0f;
             Squeeze = f.Has("squeeze") ? f.Float("squeeze") : 0.5f;
             SkyReach = f.Has("skyReach") ? f.Float("skyReach") : 30f;
@@ -82,6 +85,20 @@ namespace GD.Features.Sol.Sim
                 throw f.Bad("backdrop", $"places planets on their orbits, so it needs a sun and the station's planet at fixed points (the frame of the picture)");
             foreach (var b in Backdrop) if (b.Body != null) Needs(f, "backdrop", b.Body);
         }
+
+        /// <summary>The cast and then the lone enemies of the encounters (each its own member, its home made when the game starts: <see cref="Pilots"/>).</summary>
+        public CastMember[] AllCast()
+        {
+            var all = new CastMember[Cast.Length + LoneCount];
+            Array.Copy(Cast, all, Cast.Length);
+            var n = Cast.Length;
+            foreach (var e in Encounters)
+                for (int k = 0; k < e.Count; k++) all[n] = new CastMember(e.Class, e.Foe, n++ - Cast.Length);
+            return all;
+        }
+
+        /// <summary>How many lone enemies the encounters make in all.</summary>
+        public int LoneCount { get { var n = 0; foreach (var e in Encounters) n += e.Count; return n; } }
 
         /// <summary>How many of the cast are traffic.</summary>
         public int TrafficCount { get { var n = 0; foreach (var c in Cast) if (c.Kind == CastKind.Traffic) n++; return n; } }
@@ -113,6 +130,7 @@ namespace GD.Features.Sol.Sim
         {
             yield return ("zones", Zone);
             foreach (var c in Cast) yield return (Ships.Name, c.Class);
+            foreach (var e in Encounters) yield return (Ships.Name, e.Class);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);
             foreach (var b in Backdrop) if (b.Sun != null) yield return ("sun", b.Sun);
         }

@@ -91,13 +91,15 @@ namespace GD.Features.Combat.Sim
         }
     }
 
-    /// <summary>An NPC ship class you may attack, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull. A ship class that is not here cannot be fought at all: the
+    /// <summary>An enemy you may attack, one entry of data/foes.json: its id is its own, apart from the ship class it flies (<see cref="ClassId"/>, the key "class", an id of data/ships.json; absent: the id is the class, so the Wakeful raider "mili" and the Mining crew "midt" are the classes of that name); HP is the class's hull. A ship class that no foe uses cannot be fought at all: the
     /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Whether it starts a fight is its zone's rule (Core's <see cref="Place"/>): where enemies are neutral it fights back once hit,
     /// where they are hostile it attacks what its sensors (<see cref="Sensors"/>) see.
     /// What its wreck gives is its <see cref="LootTable"/> (data/loot.json). <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
         public string Id { get; }
+        /// <summary>The ship class it flies (its hull, its size, its look): the key "class", else its id.</summary>
+        public string ClassId { get; }
         public string Name { get; }
         public string Color { get; }
         public float Shield { get; }
@@ -105,21 +107,25 @@ namespace GD.Features.Combat.Sim
         public string[] Guns { get; }
         /// <summary>How far it sees, pixels (the key "sensors"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.SensorRange"/>).</summary>
         public float Sensors { get; }
+        /// <summary>The share of its laser reach it holds from the one it fights (the key "keep"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.KeepShare"/>). A kiter holds nearly all of it and backs off when you come closer.</summary>
+        public float Keep { get; }
 
         public Foe(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
+            Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
             if (f.Has("sensors")) Sensors = f.Float("sensors");
             if (f.Has("sensors") && !(Sensors >= 1 && Sensors <= 100000)) throw f.Bad("sensors", $"is {Sensors}, must be 1 to 100000");
+            if (f.Has("keep")) Keep = f.Float("keep");
+            if (f.Has("keep") && !(Keep >= 0.05f && Keep <= 1f)) throw f.Bad("keep", $"is {Keep}, must be 0.05 to 1 of the laser reach");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
-            yield return (Ships.Name, Id);
+            yield return (Ships.Name, ClassId);
             foreach (var g in Guns) yield return ("modules", g);
         }
 
@@ -129,7 +135,7 @@ namespace GD.Features.Combat.Sim
             var found = new List<string>();
             foreach (var foe in data.Get(Topic()))
             {
-                var cls = Ships.Find(data, foe.Id);
+                var cls = Ships.Find(data, foe.ClassId);
                 if (cls != null && foe.Guns.Length > cls.Shape.Outer) found.Add($"foes.json: {foe.Id} has {foe.Guns.Length} guns, its class has {cls.Shape.Outer} laser slots");
                 foreach (var g in foe.Guns)
                     if (ModuleKind.Find(data, g) is { } m && m.Kind != SlotKind.Outer) found.Add($"foes.json: {foe.Id} has the gun \"{g}\", which is no laser (its slot is {m.Slot})");

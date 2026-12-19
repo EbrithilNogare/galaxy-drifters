@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>The Narrows (data/systems.json, icefields.json, orefield.json, rocks.json, shops.json, sun.json): the first system after Sol is data and one feature, the ice field. It loads and builds from the real data,
-    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Wheel station, Copper and Cobalt, an ice lane, Earth traffic, two pilots, one Wakeful raider),
+    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Wheel station, Copper and Cobalt, an ice lane, Earth traffic, two pilots, three lone Wakeful raiders and the kiter in the den),
     /// is reached by a jump from Sol and back, and leaves Sol exactly as it was.</summary>
     public class NarrowsTests
     {
@@ -46,7 +46,9 @@ namespace GD.App.Sim.Tests
             var cast = s.Cast;
             Assert.That(cast.Count(c => c.Kind == CastKind.Traffic), Is.EqualTo(6), "Earth traffic");
             Assert.That(cast.Where(c => c.Kind == CastKind.Pilot).Select(c => c.Class), Is.EqualTo(new[] { "micro", "mili" }), "two friendly pilots");
-            Assert.That(cast.Where(c => c.Kind == CastKind.Crew).Select(c => c.Class), Is.EqualTo(new[] { "mili" }), "one lone Wakeful raider, no Mining crew");
+            Assert.That(cast.Where(c => c.Kind == CastKind.Crew).Select(c => (c.Class, c.FoeId)), Is.EqualTo(new[] { ("mili", "kiter") }), "the den holds a kiter, no Mining crew");
+            Assert.That(s.Encounters.Select(e => (e.FoeId, e.Count)), Is.EqualTo(new[] { ("kiter", 2), ("bigs", 1) }), "two kiters and a hunter, alone");
+            Assert.That(s.AllCast(), Has.Length.EqualTo(cast.Length + 3));
         }
 
         [Test]
@@ -99,7 +101,7 @@ namespace GD.App.Sim.Tests
 
             var roster = sim.World.Find<Roster>();
             var rosterId = Having(sim, roster).Single();
-            Assert.That(roster.Get(rosterId).Ship, Has.Length.EqualTo(system.Cast.Length));
+            Assert.That(roster.Get(rosterId).Ship, Has.Length.EqualTo(system.Cast.Length + system.LoneCount));
             var pilots = sim.World.Find<Pilot>();
             foreach (var p in Having(sim, pilots).Where(sim.World.Bodies.Has))
                 Assert.That((sim.World.Bodies.Get(p).Pos - system.Middle).Length, Is.LessThanOrEqualTo(place.Radius), "nobody is outside the circle");
