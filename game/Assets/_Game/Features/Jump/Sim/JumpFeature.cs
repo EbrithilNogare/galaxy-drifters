@@ -1,0 +1,122 @@
+using System;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Jump.Sim
+{
+    /// <summary>The jump drive (docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps; decisions 2026-12-15, 2026-12-19): in the outer ring of a system (from <see cref="JumpTuning.RingStart"/> of
+    /// the radius to the rim, Core's <see cref="Place"/>) an arc faces each neighbour (a <see cref="JumpGate"/>: centred on the direction the galaxy map draws the line to it, in degrees from east toward north, north up). Inside one the player presses Jump (<see cref="Charge"/>: no pick, the arc says where), the drive charges for <see cref="JumpTuning.ChargeSeconds"/>, and a hit, leaving the arc or a second press cancels it; at the end one fuel cell
+    /// (Core's <see cref="Cells"/>, the lab's store) is spent and <see cref="Done"/> says where to: the game is saved and built again in that system (App). The drive is the pilot's (<see cref="SaveData.JumpDrive"/>), owned once, in every ship.
+    /// Which systems border this one is not this feature's to know (the star map and the systems are other features' data): the game's composition root gives the gates (App/Sim Travel). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>
+    /// and <see cref="Systems"/>; its View is JumpView.</summary>
+    public static class JumpFeature
+    {
+        /// <summary>Press Jump: <c>jump.charge</c>, entity = the ship. Starts the charge when the drive is owned, the ship is in an arc and a cell is in the store; while charging it cancels.</summary>
+        public const string Charge = "jump.charge";
+        /// <summary>Debug tool (the Debug menu's "Jump drive"): <c>debug.jumpdrive</c> gives the ship's pilot the drive.</summary>
+        public const string DebugGrant = "debug.jumpdrive";
+        /// <summary>A jump is done: entity = the ship, point = the direction of its arc from the star, value = the gate's index (<see cref="TargetOf"/> names the system). One cell is spent.</summary>
+        public const string Done = "jump.done";
+        /// <summary>A charge began: entity = the ship, value = the gate's index.</summary>
+        public const string Charging = "jump.charging";
+        /// <summary>A press did nothing, or a charge stopped: entity = the ship, value = why (<see cref="NoDrive"/> ...).</summary>
+        public const string Refused = "jump.refused";
+
+        /// <summary>Why a press did nothing or a charge stopped (the words: <see cref="JumpTuning.Reason"/>).</summary>
+        public const int NoDrive = 1, NoArc = 2, NoCell = 3, WasHit = 4, LeftArc = 5, Stopped = 6;
+
+        public static Topic[] Topics() => new Topic[] { JumpTuning.Topic() };
+
+        /// <param name="gates">The arcs of the system this Sim lays out (none: no neighbour the game has).</param>
+        /// <param name="uncharted">Its neighbours on the map that no arc leads to yet (the Map card says so).</param>
+        public static ISystem[] Systems(DataSet data, JumpGate[] gates, string[] uncharted = null) => new ISystem[] { new JumpSystem(data, gates, uncharted) };
+
+        /// <summary>The jump system of a Sim, or null when the game has no jumps.</summary>
+        public static JumpSystem Of(Simulation sim)
+        {
+            foreach (var s in sim.Systems) if (s is JumpSystem j) return j;
+            return null;
+        }
+
+        /// <summary>The drive of a ship, or null when nothing ever touched it (no drive, never pressed).</summary>
+        public static JumpDrive? StateOf(World world, int ship)
+        {
+            var store = world.Find<JumpDrive>();
+            return store != null && store.Has(ship) ? store.Get(ship) : (JumpDrive?)null;
+        }
+
+        /// <summary>The system a <see cref="Done"/> event leads to, or null.</summary>
+        public static string TargetOf(Simulation sim, in Event done)
+        {
+            var gates = Of(sim)?.Gates;
+            var i = (int)done.Value;
+            return done.Type == Done && gates != null && i >= 0 && i < gates.Length ? gates[i].Target : null;
+        }
+
+        /// <summary>The unit vector from the star toward <paramref name="degrees"/> (from east toward north; the Sim's y is north).</summary>
+        public static Vec2 Direction(double degrees)
+        {
+            var a = degrees * Math.PI / 180.0;
+            return new Vec2((float)Math.Cos(a), (float)Math.Sin(a));
+        }
+
+        /// <summary>Where a jump through an arc centred on <paramref name="degrees"/> arrives in the next system: in its arc that faces back (the same line on the map, the other way: + 180°), <see cref="JumpTuning.Arrive"/> of its radius from its star.</summary>
+        public static Vec2 Arrival(JumpTuning t, Vec2 middle, float radius, double degrees) => middle + Direction(degrees + 180.0) * (t.Arrive * radius);
+
+        /// <summary>The angle between two directions in degrees, -180 to 180.</summary>
+        public static double Between(double a, double b)
+        {
+            var diff = a - b;
+            return diff - 360.0 * Math.Floor((diff + 180.0) / 360.0);
+        }
+
+        /// <summary>The gate whose arc holds <paramref name="pos"/> (an index of <paramref name="gates"/>), or -1: outside the jump ring, between arcs, or a system with no circle.</summary>
+        public static int GateAt(JumpTuning t, JumpGate[] gates, in Place place, Vec2 pos)
+        {
+            if (gates == null || gates.Length == 0 || !(place.Radius > 0f)) return -1;
+            var off = pos - place.Middle;
+            var d = off.Length;
+            if (d < t.RingStart * place.Radius || d > place.Radius) return -1;
+            var angle = Math.Atan2(off.Y, off.X) * 180.0 / Math.PI;
+            for (int i = 0; i < gates.Length; i++)
+            {
+                if (Math.Abs(Between(angle, gates[i].Degrees)) <= t.ArcDegrees / 2.0) return i;
+            }
+            return -1;
+        }
+    }
+
+    /// <summary>An arc of the jump ring: the system it leads to (an id of data/systems.json), its name as the map says it, and where its middle faces: the direction of the map's line to it, degrees from east toward north (0 to 360).</summary>
+    public readonly struct JumpGate
+    {
+        public readonly string Target, Name;
+        public readonly float Degrees;
+
+        public JumpGate(string target, string name, double degrees)
+        {
+            if (!(Math.Abs(degrees) < 1e6)) throw new ArgumentOutOfRangeException(nameof(degrees), $"the direction of a jump arc must be a number of degrees, not {degrees}");
+            Target = target; Name = name; Degrees = (float)(degrees - 360.0 * Math.Floor(degrees / 360.0));
+        }
+    }
+
+    /// <summary>A ship's jump drive: whether its pilot owns it (saved), the charge running (ticks done, toward which gate), and for the View the refusals so far with the last reason and the jumps done in this game (not saved).
+    /// A ship nothing touched has none, and the default hashes as nothing.</summary>
+    public struct JumpDrive
+    {
+        public bool Owned, Charging;
+        public int Charge, Gate, Notices, Notice, Jumps;
+
+        public readonly bool IsDefault => !Owned && !Charging && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0;
+
+        internal static ulong Hash(ulong h, in JumpDrive d)
+        {
+            if (d.IsDefault) return h;
+            h = SimHash.Mix(h, 0x4A554D50ul);
+            h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
+            return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)d.Notices << 32) | (uint)d.Notice), (ulong)(uint)d.Jumps);
+        }
+
+        internal static void State(in JumpDrive d, Json e) => e.Add("jump", Json.Obj().Add("owned", Json.Of(d.Owned)).Add("charging", Json.Of(d.Charging)).Add("charge", Json.Of(d.Charge))
+            .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)));
+    }
+}

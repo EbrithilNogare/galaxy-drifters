@@ -58,6 +58,8 @@ namespace GD.Core.Sim
         public int Lode, Xp, Level = 1;
         /// <summary>Version 6: Antimatter, the premium currency (Core's <see cref="Antimatter"/>; nothing spends it yet).</summary>
         public int Antimatter;
+        /// <summary>Version 10: the pilot owns the jump drive (docs/design/05-energy-flight.md → Jumps; the pilot's, not a module: it works in every ship). The jump feature keeps it.</summary>
+        public bool JumpDrive;
         /// <summary>Shield points of the ship flown (its HP is in <see cref="Ships"/>).</summary>
         public int Shield;
 

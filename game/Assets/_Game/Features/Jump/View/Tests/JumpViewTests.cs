@@ -1,0 +1,91 @@
+using GD.App.View;
+using GD.Core.Sim;
+using GD.EditorTools;
+using GD.Features.Hud.View;
+using GD.Features.Jump.Sim;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GD.Features.Jump.View.Tests
+{
+    /// <summary>The jump panel on the real game: Sol has no arc today, so nothing shows; with a made-up neighbour (the star map's Narrows) and the ship in its arc the panel shows the key and the name, a press without the drive says why
+    /// in the amber line, with the drive the key starts the charge and says Stop, and the Map card's note follows the drive.</summary>
+    public class JumpViewTests
+    {
+        GameRoot root;
+        JumpView view;
+        JumpSystem jumps;
+
+        [OneTimeSetUp]
+        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+
+        [SetUp]
+        public void Game()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            view = Object.FindAnyObjectByType<JumpView>();
+            Assert.IsNotNull(view, "the jump View is not started by App/View/FeatureList.cs");
+            jumps = JumpFeature.Of(root.Driver.Sim);
+        }
+
+        [TearDown]
+        public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        void InTheArc(float degrees)
+        {
+            var sim = root.Driver.Sim;
+            var place = sim.World.Find<Place>().Get(1);
+            sim.World.Bodies.Get(1) = Body.At(place.Middle + JumpFeature.Direction(degrees) * (0.9f * place.Radius));
+            sim.World.Find<Cells>().Get(1).Count = 2;
+            root.Driver.Step(1);
+            view.Refresh();
+        }
+
+        void Press()
+        {
+            view.Key.Button.onClick.Invoke();
+            root.Driver.Step(1);
+            view.Refresh();
+        }
+
+        [Test]
+        public void SolHasNoArcSoNoPanelShowsAnywhereOnTheRing()
+        {
+            Assert.That(jumps.Gates, Is.Empty);
+            for (int deg = 0; deg < 360; deg += 30)
+            {
+                InTheArc(deg);
+                Assert.That(view.Key, Is.Null, $"{deg}°");
+            }
+        }
+
+        [Test]
+        public void InTheArcThePanelShowsAPressWithoutTheDriveSaysWhyAndWithItTheChargeStarts()
+        {
+            jumps.Chart(new[] { new JumpGate("narrows", "The Narrows", 120) });
+            InTheArc(0);
+            Assert.That(view.Key, Is.Null, "east is no arc");
+            InTheArc(120);
+            Assert.That(view.Key, Is.Not.Null, "the Narrows' arc");
+            Assert.That(view.Card.GetComponentsInChildren<GD.UI.UiText>(true), Has.Some.Property("Text").EqualTo(GD.UI.UiFont.Normalize("The Narrows")));
+            var hud = Object.FindAnyObjectByType<HudView>();
+            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "narrows"), Is.EqualTo(jumps.Tuning.NoDrive), "the Map's note: no drive");
+            Press();
+            Assert.That((view.LineShown, view.LineNotice), Is.EqualTo((true, JumpFeature.NoDrive)));
+            root.Driver.Sim.Send(new Command(JumpFeature.DebugGrant, 1));
+            root.Driver.Step(1);
+            Press();
+            Assert.That(JumpFeature.StateOf(root.Driver.Sim.World, 1).Value.Charging, Is.True);
+            Assert.That(view.Key.GetComponentsInChildren<UnityEngine.UI.Image>(true), Has.Some.Property("name").EqualTo("Icon Stop"), "the key shows the stop mark while it charges");
+            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "narrows"), Is.EqualTo(jumps.Tuning.MapNote), "with the drive the Map says to jump from the arc");
+            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "fence"), Is.EqualTo(jumps.Tuning.NotNeighbour));
+            Press();
+            Assert.That((JumpFeature.StateOf(root.Driver.Sim.World, 1).Value.Charging, view.LineNotice), Is.EqualTo((false, JumpFeature.Stopped)));
+        }
+    }
+}

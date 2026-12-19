@@ -16,6 +16,8 @@ namespace GD.Features.Daily.View
     public sealed class DailyView : MonoBehaviour
     {
         const float Thanks = 2.2f, Poll = 5f;
+        /// <summary>Its name among the panels at the bottom centre (HudSlots.Bottom).</summary>
+        const string Bottom = "daily";
         /// <summary>The canvas order: under the HUD's screens (50), so an open screen covers the panel and takes the presses, never the other way round.</summary>
         public const int Order = 45;
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
@@ -51,6 +53,7 @@ namespace GD.Features.Daily.View
             self.tuning = DailyTuning.Of(view.Data);
             self.root = UiRoot.Create("Daily reward", Order, self.transform);
             self.root.Resized += self.Rebuild;
+            view.Hud.Bottom(Bottom, 0f);   // the first panel at the bottom: others stand on it
             return self;
         }
 
@@ -109,8 +112,12 @@ namespace GD.Features.Daily.View
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
             card = default;
+            view.Hud.Bottom(Bottom, 0f);
             if (shownPlace <= 0) return;
             card = DailyPanel.Build(root, tuning, shownPlace, shownTaken, view.Hud.TapMin, () => view.Driver.Sim?.Send(new Command(DailyFeature.Take, view.Player)));
+            var rt = card.Card.rectTransform;
+            rt.anchoredPosition += new Vector2(0f, view.Hud.BottomUnder(Bottom));   // over the panels said before it (none today)
+            view.Hud.Bottom(Bottom, root.Height + rt.anchoredPosition.y);   // from its top to the screen's bottom
         }
     }
 }

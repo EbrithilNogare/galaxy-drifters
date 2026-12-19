@@ -211,7 +211,7 @@ namespace GD.Features.Map.View.Tests
             screen.Pose(5f, "Galaxy-narrows");
             var jump = screen.GetComponentsInChildren<Button>(true).First(b => b.name.EndsWith("Jump"));
             Assert.IsFalse(jump.interactable, "travel is not built: no fake jump");
-            Assert.That(string.Join(" ", Words(screen)).ToUpperInvariant(), Does.Contain("JUMP DRIVE NOT FITTED"));
+            Assert.That(string.Join(" ", Words(screen)).ToUpperInvariant(), Does.Contain("NO JUMP DRIVE YET"));
         }
 
         [Test]

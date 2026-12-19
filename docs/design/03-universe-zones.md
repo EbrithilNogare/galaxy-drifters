@@ -1,6 +1,6 @@
 # §universe / §zones / §stations — Universe, zones, NPCs, stations
 
-The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `combat.json` (sensors, alert, safe zone), `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`, `rim.json`. Code: `Features/Sol`, `Features/Map`, `Features/Rim`, `Features/Combat` (enemy states, safe zones).
+The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `jump.json`, `zones.json`, `combat.json` (sensors, alert, safe zone), `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`, `rim.json`. Code: `Features/Sol`, `Features/Map`, `Features/Rim`, `Features/Jump`, `Features/Combat` (enemy states, safe zones).
 
 ![System map](../../design/renders/gdd/map-system.webp)
 ![Galaxy map](../../design/renders/gdd/map-galaxy.webp)
@@ -20,6 +20,12 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - The View: each rock is a stone (`stone_a`, `stone_b`, `stone_c`) that streaks in toward the ship and bursts on the shield (cyan flash and ring) or the hull (orange flash, chips); a faint field of drifting stones beyond the rim, denser the further out, seen from inside; a pill at the top from `warnCells` (25 cells inside the rim, in cells like the field), "Edge of the system: asteroids beyond", and outside a red pulsing one, "Asteroid storm: head back", with chevrons round the ship pointing to the star (`07-ui-controls.md`). The Map shows the rim and your ship outside it. Pooled and capped (`look` in `rim.json`) for phones.
 - It is its own feature: without `Features/Rim` there is no storm and no clamp, and flight simply goes on. Core carries the hit as `ShipEvents.Struck`, which Combat takes off the shield and hull.
 
+### Jumps
+- **The jump ring** is the outer part of a system's circle, from `ringStart` (0.8) of the radius to the rim. In it a 60° arc (`arcDegrees`) faces each neighbour of `starmap.json`, centred on the direction the Galaxy map draws the line to it (north up, as in the system; the spiral arms are bent, so this is not the hexagon's side: from Sol the Narrows is at 25°, the Shallows at 164°). Only neighbours that `systems.json` lays out get an arc (decisions 2026-12-19); which ones, and where, the game's composition root works out (`App/Sim/Travel`), so the jump feature knows neither the map nor the systems. On the Shroud's shaken map some neighbours are drawn 42° to 58° apart, so their arcs would share part of the ring (the first wins there; no rule yet); elsewhere arcs never touch.
+- A jump arrives in the next system's arc that faces back (the same line on the map, the other way), at `arrive` (0.9) of its radius. How to jump: `05-energy-flight.md` → Jumps between systems.
+- Sol's neighbours on the map are the Narrows and the Shallows, but only Sol is in `systems.json`: Sol has no arc yet. The Narrows is the next system to build.
+- The Map card's Jump key stays dimmed (the jump is made in flight): without the drive it says "No jump drive yet. Earth sends none."; with it, for a system an arc leads to, to jump from that arc; for a neighbour with no arc yet, that no way is charted; for any other, that a jump goes only to a neighbour.
+
 ### Earth Station
 - One station (`systems.json`, model `station_disc`, 105 cells across); ships fly over it, never bump into it. Its dock (a landing disc, half the station's size) shows the Trade and Garage buttons.
 - Docking: fly over it. A ship lost in a fight wakes here.
@@ -28,7 +34,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### Map screen
 - Opens from the small map, on the System level; three icon keys switch System, Galaxy, Universe. A change of level zooms (`maptuning.zoomSeconds`).
 - **System:** the whole circle to scale: star, planets on their orbits, the belt as a dashed ring, the station as a small mark, every pickable rock (in its ore's colour), every ship live (you pulsing, friendly green, angry orange), and your course. A tap anywhere sends the same move command a tap in flight sends (outside the rim: the rim). The map stays open while you fly. No drag, no zoom, no facts card.
-- **Galaxy:** the galaxy's stars as a dot-matrix hologram in its shape (arms of a spiral or bar, a ring, a cluster). Each star is in its zone's colour; you are ringed. A press opens a card: zone, owner, ores, richness, neighbours. The Jump key is dimmed ("Jump drive not fitted").
+- **Galaxy:** the galaxy's stars as a dot-matrix hologram in its shape (arms of a spiral or bar, a ring, a cluster). Each star is in its zone's colour; you are ringed. A press opens a card: zone, owner, ores, richness, neighbours. The Jump key is dimmed (Jumps, above).
 - **Universe:** the four galaxies on one canvas you drag and zoom; black-hole tunnels as dashed purple lines (all locked).
 - Only the Milky Way is charted (`galaxies.json`); the rest show stars without names.
 - The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol can be flown.
@@ -62,7 +68,6 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - **Each system is made by hand like Sol, one entry of `systems`:** `bodies` (planets), `backdrop` and `backdropBodies` (the pictures behind), `stations` (one; none only with `stationless`: black holes and the Halo), `homes` and `cast` (who flies where), `startX`/`startY`, `starX`/`starY`, `crossSeconds`; its ore field (`orefield`), fixed rocks (`rocks`), place on the map (`starmap`) and shops (`shops`, keyed by its station's name) are entries in their own topics. The seed (fixed, mixed with time) places only rocks and ordinary enemies. Each boss has its set area, as in an MMO.
 - **Which system runs:** the save's `at.sys`, else `start.system`; only that one is simulated, built from its entry by code that names no system.
 - **System features** (one or two per system, a feature may repeat): binary stars (heat over the whole system), ice field (rocks slow you on contact), minefield, an ancient Sunlighter beacon to decode, a ruin field of Sunlighter stones (history lines), a pirate den (a Wakeful base to clear), a quiet system (nothing hostile).
-- **Jumps:** the jump ring is the outer 20 % of the radius (0.8 × radius to the rim). In it a 60° arc faces each neighbour, centred on the direction to that neighbour on the galaxy map (the hexagon grid of `starmap.json` gives each neighbour's direction): two neighbours give 60° of jump arc, 120° of nothing, 60° of jump arc, 120° of nothing; six (the grid's most) would cover the ring. Inside an arc you charge the jump drive to that neighbour; one fuel cell a jump (`05-energy-flight.md`).
 - **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
 - Other systems are entries to add: data only, no code.
 

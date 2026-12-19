@@ -33,6 +33,7 @@ namespace GD.DebugMenu
             ("Antimatter +", () => Send("debug.antimatter", new Vec2(Premium, 0))),
             ("Next day", () => Send("debug.nextday")),   // the daily reward's next calendar day (the first mission counts as done): the panel shows at once
             ("Daily reset", () => Send("debug.dailyreset")),   // forgets the days and the streak of the daily reward
+            ("Jump drive", () => Send("debug.jumpdrive")),   // the pilot owns the jump drive (Past Mars will give it)
             ("Fill cargo", () => Send("debug.cargo")),
             ("Heal", () => Send("debug.heal")),
             ("Lab gas", () => Send("lab.fill:gas")),

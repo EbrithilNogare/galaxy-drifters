@@ -1,0 +1,87 @@
+using GD.Data;
+
+namespace GD.Features.Jump.Sim
+{
+    /// <summary>data/jump.json (one entry, "default"; docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps): the charge-up in seconds, the jump ring (from <see cref="RingStart"/> of the
+    /// radius to the rim), where a jump arrives (<see cref="Arrive"/> of the radius, in the arc that faces back), how wide an arc is, the events that count as a hit on the charging ship (<see cref="HitEvents"/>: the event's entity is the ship hit;
+    /// <see cref="ShotEvents"/>: its other is), and the View's words and timings (the reasons a press did nothing, the Map card's notes (an arc leads there, no arc yet, no neighbour), how long a line shows, how long the flash before the next system lasts).</summary>
+    public sealed class JumpTuning : IEntry
+    {
+        public const string Default = "default";
+        /// <summary>The widest arc: six neighbours (a hexagon's most) must never overlap.</summary>
+        public const float MostDegrees = 60f;
+
+        public string Id { get; }
+        public float ChargeSeconds { get; }
+        public float RingStart { get; }
+        public float Arrive { get; }
+        public float ArcDegrees { get; }
+        public string[] HitEvents { get; }
+        public string[] ShotEvents { get; }
+        public float NoticeSeconds { get; }
+        public float FlashSeconds { get; }
+        public string NoDrive { get; }
+        public string NoCell { get; }
+        public string NoArc { get; }
+        public string Hit { get; }
+        public string Left { get; }
+        public string Stopped { get; }
+        public string MapNote { get; }
+        public string Uncharted { get; }
+        public string NotNeighbour { get; }
+
+        /// <summary>The charge-up in ticks (at least one).</summary>
+        public int ChargeTicks => System.Math.Max(1, (int)System.Math.Round(ChargeSeconds * GD.Core.Sim.Simulation.TickRate));
+
+        public JumpTuning(Fields f)
+        {
+            Id = f.String("id");
+            ChargeSeconds = Range(f, "chargeSeconds", 1f, 60f);
+            RingStart = Range(f, "ringStart", 0.5f, 0.95f);
+            Arrive = Range(f, "arrive", 0.5f, 0.99f);
+            if (Arrive <= RingStart) throw f.Bad("arrive", $"is {Arrive}: a jump must arrive inside the jump ring, past ringStart {RingStart}");
+            ArcDegrees = Range(f, "arcDegrees", 10f, MostDegrees);
+            HitEvents = Events(f, "hitEvents"); ShotEvents = Events(f, "shotEvents");
+            NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);
+            FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
+            NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoArc = Words(f, "noArc");
+            Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped"); MapNote = Words(f, "mapNote");
+            Uncharted = Words(f, "uncharted"); NotNeighbour = Words(f, "notNeighbour");
+        }
+
+        public static Topic<JumpTuning> Topic() => new Topic<JumpTuning>("jump", f => new JumpTuning(f));
+
+        public static JumpTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
+            throw new DataException(new[] { $"jump.json: no entry \"{Default}\"" });
+        }
+
+        /// <summary>The words that say why a press did nothing or a charge stopped (<see cref="JumpFeature.NoDrive"/> ...), or "" for no reason.</summary>
+        public string Reason(int notice) => notice switch
+        {
+            JumpFeature.NoDrive => NoDrive, JumpFeature.NoArc => NoArc, JumpFeature.NoCell => NoCell,
+            JumpFeature.WasHit => Hit, JumpFeature.LeftArc => Left, JumpFeature.Stopped => Stopped, _ => "",
+        };
+
+        static float Range(Fields f, string name, float min, float max)
+        {
+            var v = f.Float(name);
+            return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
+        }
+
+        static string Words(Fields f, string name)
+        {
+            var s = f.String(name);
+            return s.Length >= 1 && s.Length <= 120 ? s : throw f.Bad(name, $"has {s.Length} characters, must be 1 to 120");
+        }
+
+        static string[] Events(Fields f, string name)
+        {
+            var list = f.Strings(name);
+            if (list.Length > 8) throw f.Bad(name, $"has {list.Length} event types, at most 8");
+            foreach (var e in list) if (e.Length < 3 || e.Length > 48 || e.IndexOf('.') < 1) throw f.Bad(name, $"has \"{e}\": an event type is \"feature.what\", 3 to 48 characters");
+            return list;
+        }
+    }
+}

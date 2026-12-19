@@ -121,5 +121,15 @@ namespace GD.Core.Sim
             var done = save["miss"] != null && save["miss"].Kind == JsonKind.Object && save["miss"]["done"] != null && save["miss"]["done"].Kind == JsonKind.String && save["miss"]["done"].AsString().Length > 0;
             save.Add("daily", Json.Obj().Add("b", Json.Of(done ? 1 : 0)).Add("s", Json.Of(done ? 1 : 0)).Add("t", Json.Of(0)).Add("n", Json.Of(0)).Add("w", Json.Of(0)).Add("u", Json.Of(done ? 1 : 0)));
         }
+
+        /// <summary>Version 10 saves whether the pilot owns the jump drive (<c>pilot.jump</c>, 0 or 1, docs/design/12-save.md): a version 9 save has none (nothing gave one before). Frozen: it writes its own literal.
+        /// A pilot object that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V9ToV10(Json save)
+        {
+            var pilot = save["pilot"];
+            if (pilot == null || pilot.Kind != JsonKind.Object) return;
+            if (pilot["jump"] != null) throw new FormatException("save: pilot.jump (the jump drive) came in version 10, but this version 9 save has it");
+            pilot.Add("jump", Json.Of(0));
+        }
     }
 }

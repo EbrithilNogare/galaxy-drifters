@@ -52,7 +52,7 @@ A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), sm
 | `Button`, `HexButton`, `Tabs`, `KeyWidth` | Keys with a label and/or icon (a hexagon key: the HUD's menu); a row of tabs |
 | `Bar`, `StatRow` | Everything with a maximum; a stat with its icon, a slanted bar and its effects (`UiStatRow`) |
 | `Text` | Every word (`UiText`, `UiFont`) |
-| `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star |
+| `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star, Jump (an arrow, turned toward where it leads), Stop |
 | `Brackets`, `Glow`, `Rule`, `Banner`, `Dim` | Corner brackets, a soft light, a thin line, a label in a pill, the dark behind a screen |
 | `Plate`, `Hex` | Hexagons pointed left and right (only proposal pictures use them now); `Frames.Hex`, `HexRing`, `HexGlow`: hexagons standing on a point (level, menu, map) |
 | `UiScroll`, `UiInput`, `UiPan` | A list that scrolls; a text field; a big canvas the player drags and zooms (the Universe map) |

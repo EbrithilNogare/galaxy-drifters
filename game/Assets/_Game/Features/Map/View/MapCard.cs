@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace GD.Features.Map.View
 {
     /// <summary>The card of a system or a galaxy, over the side of the stage away from the star it is about: its name, zone and what the zone means (the first sentence), ores and richness, the rule of the system, the neighbours it joins,
-    /// and a Jump key that cannot be pressed yet, with the honest reason (data/maptuning.json jumpNote). A galaxy's card opens that galaxy's map. A galaxy with no charts says so and shows nothing else. The card is as high as what is in it.</summary>
+    /// and a Jump key that cannot be pressed yet, with the honest reason (the jump feature's, HudSlots.JumpNote; without it data/maptuning.json jumpNote). A galaxy's card opens that galaxy's map. A galaxy with no charts says so and shows nothing else. The card is as high as what is in it.</summary>
     public sealed partial class MapScreen
     {
         void Card()
@@ -81,7 +81,7 @@ namespace GD.Features.Map.View
                 Say(t, "Unknown star", x, y, Palette.Ink, ts * 1.5f);
                 y += UiFont.Cap * ts * 1.5f + 10;
                 y = Paragraph(t, tune.UnchartedNote, x, y, inner, Palette.Dim) + 6;
-                y = JumpKey(t, y, w);
+                y = JumpKey(t, y, w, node.Id);
                 Seal(card, y, w, starX, starWhere[s]);
                 return;
             }
@@ -109,16 +109,18 @@ namespace GD.Features.Map.View
             foreach (var n in plan.Neighbours(s)) if (n >= 0) joins += (joins.Length > 0 ? ", " : "") + plan.Systems[n].Name;
             y = Paragraph(t, "Jump links: " + joins, x, y, inner, Palette.Dim, ts * .9f) + 8;
             if (s == here) { Kit.Button(t, 12, (int)y, (int)w - 24, bh, "Look closer", () => Show(MapState.System), ts); y += bh; }
-            else y = JumpKey(t, y, w);
+            else y = JumpKey(t, y, w, node.Id);
             Seal(card, y, w, starX, starWhere[s]);
         }
 
         /// <summary>The Jump key that cannot be pressed and the reason under it; returns the y under both.</summary>
-        float JumpKey(Transform card, float y, float w)
+        float JumpKey(Transform card, float y, float w, string system)
         {
             int bh = big ? tapMin : 26;
             Kit.Button(card, 12, (int)y, (int)w - 24, bh, "Jump", () => { }, ts).Interactable = false;
-            return Paragraph(card, tune.JumpNote, 12, y + bh + 5, w - 24, Palette.Bad, ts * .9f);
+            var sim = view.Driver.Sim;
+            var note = sim != null ? view.Hud.JumpNote?.Invoke(sim, view.Player, system) : null;   // the jump feature says why (no drive yet, jump from the arc, no arc yet, no neighbour); without it the Map's own words
+            return Paragraph(card, note ?? tune.JumpNote, 12, y + bh + 5, w - 24, Palette.Bad, ts * .9f);
         }
 
         void Tag(Transform card, string text, float rightX, float y, Color32 colour)

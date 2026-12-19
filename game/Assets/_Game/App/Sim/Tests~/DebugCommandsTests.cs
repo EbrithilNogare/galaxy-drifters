@@ -51,6 +51,17 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void JumpDriveGivesThePilotTheDriveAndTheSaveKeepsIt()
+        {
+            var sim = Game(out var player);
+            Assert.That(GD.Features.Jump.Sim.JumpFeature.StateOf(sim.World, player), Is.Null, "a new pilot has no drive (Past Mars will give it)");
+            sim.Send(new Command(GD.Features.Jump.Sim.JumpFeature.DebugGrant, player));
+            sim.Step(2);
+            Assert.That(GD.Features.Jump.Sim.JumpFeature.StateOf(sim.World, player).Value.Owned, Is.True);
+            Assert.That(GameSave.Capture(sim, player, null, 0).JumpDrive, Is.True);
+        }
+
+        [Test]
         public void AntimatterPlusAddsAndTheSaveKeepsIt()
         {
             var sim = Game(out var player);

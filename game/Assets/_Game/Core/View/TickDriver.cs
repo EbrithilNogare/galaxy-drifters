@@ -28,11 +28,18 @@ namespace GD.Core.View
             Alpha = 1f;
         }
 
-        /// <summary>Stops the clock for good: time moves only by <see cref="Step"/>, and views draw the last tick.</summary>
+        /// <summary>Stops the clock for good: time moves only by <see cref="Step"/>, and views draw the last tick. A freeze from inside a tick (a <see cref="Ticked"/> listener: a jump is done) also ends the frame's catching up.</summary>
         public void Freeze()
         {
             Frozen = true;
             Alpha = 1f;
+        }
+
+        /// <summary>Starts the clock again after a <see cref="Freeze"/> that led nowhere (a jump whose next system could not be built), from now: the time it stood still is not caught up.</summary>
+        public void Thaw()
+        {
+            Frozen = false;
+            carry = 0f;
         }
 
         /// <summary>After each tick this driver runs, with the Sim that ran it: a View that shows a Sim event (a pickup refused) catches it here, as events last one tick and a frame may run several.</summary>
@@ -60,13 +67,14 @@ namespace GD.Core.View
             if (Sim == null || Frozen) return 0;
             carry += seconds;
             var ticks = 0;
-            while (carry >= Simulation.Dt && ticks < MaxTicksPerFrame)
+            while (!Frozen && carry >= Simulation.Dt && ticks < MaxTicksPerFrame)
             {
                 Sim.Step();
                 Ticked?.Invoke(Sim);
                 carry -= Simulation.Dt;
                 ticks++;
             }
+            if (Frozen) { Alpha = 1f; return ticks; }   // frozen by a tick's listener: the views draw that tick
             if (carry >= Simulation.Dt) carry %= Simulation.Dt;
             Alpha = Mathf.Clamp(carry / Simulation.Dt, 0f, 0.9999f);
             return ticks;

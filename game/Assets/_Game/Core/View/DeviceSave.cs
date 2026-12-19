@@ -11,7 +11,8 @@ namespace GD.Core.View
     /// set <see cref="Enabled"/> to try it there.</summary>
     public static class DeviceSave
     {
-        const string TextKey = "gd.save", WrittenKey = "gd.save.at", BackupKey = "gd.save.backup";
+        /// <summary>The PlayerPrefs keys: the save, its device time, the backup (tests put the player's aside and back).</summary>
+        public const string TextKey = "gd.save", WrittenKey = "gd.save.at", BackupKey = "gd.save.backup";
 
         static bool? enabled;
         static string text;

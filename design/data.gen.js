@@ -61,7 +61,9 @@ window.GDD_DATA = {
   },
   {
    "id": "jumps",
-   "events": [],
+   "events": [
+    "jump.done"
+   ],
    "amount": "one",
    "who": "self"
   },
@@ -776,6 +778,32 @@ window.GDD_DATA = {
    "phoneTapMin": 56
   }
  ],
+ "jump": [
+  {
+   "id": "default",
+   "chargeSeconds": 10,
+   "ringStart": 0.8,
+   "arrive": 0.9,
+   "arcDegrees": 60,
+   "hitEvents": [
+    "ship.struck"
+   ],
+   "shotEvents": [
+    "laser.shot"
+   ],
+   "noticeSeconds": 3,
+   "flashSeconds": 0.6,
+   "noDrive": "No jump drive yet. Earth sends none.",
+   "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
+   "noArc": "Not in a jump arc: fly to the outer ring, toward a neighbour.",
+   "hit": "Jump cancelled: the ship was hit.",
+   "left": "Jump cancelled: the ship left the jump arc.",
+   "stopped": "Jump cancelled.",
+   "mapNote": "Jump from the outer ring of your system, in the arc that faces this one.",
+   "uncharted": "No way is charted there yet: no jump arc leads to it.",
+   "notNeighbour": "Not next to your system: a jump goes only to a neighbour."
+  }
+ ],
  "labgases": [
   {
    "id": "hydrogen",
@@ -1411,7 +1439,7 @@ window.GDD_DATA = {
     560,
     380
    ],
-   "jumpNote": "Jump drive not fitted. Earth sends none yet.",
+   "jumpNote": "No jump drive yet. Earth sends none.",
    "unchartedNote": "No charts of this galaxy yet.",
    "shake": 0.3,
    "kindNames": [

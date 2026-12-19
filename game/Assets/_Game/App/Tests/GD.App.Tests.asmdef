@@ -1,7 +1,7 @@
 {
     "name": "GD.App.Tests",
     "rootNamespace": "GD.App.Tests",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Features.Mining.Sim", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.Features.Mining.Sim", "GD.Features.Jump.Sim", "GD.Features.Map.Sim", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
     "autoReferenced": false,

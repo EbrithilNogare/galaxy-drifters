@@ -31,6 +31,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Settings.Sim.SettingsFeature.Topics());
             topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
             topics.AddRange(GD.Features.Map.Sim.MapFeature.Topics());
+            topics.AddRange(GD.Features.Jump.Sim.JumpFeature.Topics());
             return topics.ToArray();
         }
 
@@ -47,6 +48,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, system, scenery));
+            systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Systems(data, Travel.Gates(data, system), Travel.Uncharted(data, system)));   // after Rim, Combat (a hit this tick cancels a charge) and Sol (the circle), before the lab: it takes back the cell a jump spent in the same tick
             systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
             systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, system, scenery));

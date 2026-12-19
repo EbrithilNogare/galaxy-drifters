@@ -1,6 +1,6 @@
 # §space — Flight
 
-The flight view, how a ship flies, the camera, the background layers, jumps and saving. Numbers: `data/flight.json`, `camera.json`, `layers.json`, `pilotflight.json`. Code: `Features/Flight`, Core `GameCamera`, `Dust`, `Starfield`.
+The flight view, how a ship flies, the camera, the background layers, jumps and saving. Numbers: `data/flight.json`, `camera.json`, `layers.json`, `pilotflight.json`, `jump.json`. Code: `Features/Flight`, `Features/Jump`, Core `GameCamera`, `Dust`, `Starfield`.
 
 ![Flying in Sol](../../design/renders/gdd/flight.webp)
 
@@ -26,11 +26,18 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 - No heat to manage on the ship. A thruster burns an engine flame that grows with thrust.
 - Controls (point to move, WASD): `07-ui-controls.md`.
 
+### Jumps between systems
+- **The jump drive** is the pilot's, not a module: owned once, it works in every ship (saved as `pilot.jump`). Past Mars will give it; until then only the Debug menu's "Jump drive" does.
+- Inside a neighbour's arc of the jump ring (`03-universe-zones.md` → Jumps) a panel shows at the bottom centre (over the daily reward's panel when both show: `HudSlots.Bottom`): the HUD's hexagon key (an arrow in its middle, toward the neighbour), "Jump to" and the neighbour's name, and what it costs (one cell, how many the store holds). Press Jump (no pick: the arc says where); the key shows a stop mark, and ten lights fill over the charge-up (`chargeSeconds`, 10 s) with the seconds left. A hit on the ship (a laser or a rim rock), leaving the arc or a second press cancels it.
+- A press that does nothing says why in an amber line at the top for `noticeSeconds` (3 s), as the other refusals do: no drive (the Map's words, "No jump drive yet. Earth sends none."), not in an arc, no fuel cell; a cancelled charge says why too.
+- At the end one fuel cell leaves the lab's store (Core `Cells`), the clock stops, the screen washes out in cyan light for `flashSeconds` (0.6 s; the 10 s hyperspeed effect is still to come; when the next system cannot be built the light fades out again and the game goes on), and the game is saved and built again in the next system from that save, the ship standing in that system's arc that faces back at 0.9 of its radius. Cargo, cells, the ship and everything else stay; the achievements count the jump.
+- Sol is the only system the data lays out, so no arc shows in real play yet (the Narrows comes next); the tests and the picture (`out/unity/jump.png`) use a made-up neighbour.
+
 ### Saving
 - The game saves on the device every 15 s while playing, when the page or app is left, and at quit (`12-save.md`). There is no "home": you get back by flying or by dying.
 
 ## Planned
-- **Jumps between systems.** Inside a neighbour's 60° arc of the outer ring (`03-universe-zones.md`) press Jump (the arc's neighbour, no pick needed), wait for the charge-up (about 10 s; a hit or leaving the arc cancels it) and arrive in the neighbour's arc that faces back. One cell takes you one system; cargo stays. The jump itself is a 10 s hyperspeed effect; crossing a black hole is a 10 s tunnel of warping space, never skippable.
+- **The jump itself** is a 10 s hyperspeed effect (built: a short flash); crossing a black hole is a 10 s tunnel of warping space, never skippable.
 - **Fuel cells** are yours, not the ship's: they sit in the lab's cell store (4 at the start, 100 at the top level), bought at stations or crafted from gas (`10-lab.md`). Gas is everywhere, so you can never get stuck.
 - **Black-hole crossing** to the next galaxy after the Sunlighter base (`09-world.md`).
 - **System effects** on flight: Heat lowers top speed 30% (`03-universe-zones.md`).

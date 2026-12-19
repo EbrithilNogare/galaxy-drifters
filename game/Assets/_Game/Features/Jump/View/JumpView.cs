@@ -1,0 +1,151 @@
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Jump.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Jump.View
+{
+    /// <summary>The jump drive's View (docs/design/05-energy-flight.md → Jumps between systems): while the player's ship is in an arc of the jump ring the panel (<see cref="JumpPanel"/>) shows the neighbour and the Jump key, which sends
+    /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
+    /// as the other refusals do. When a jump is done the screen washes out in the hologram's light for <c>flashSeconds</c> (the hyperspeed effect is a later card); the game is saved and built again in the next system by App.
+    /// It tells the Map's card why its Jump key cannot be pressed (<see cref="HudSlots.JumpNote"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
+    [DefaultExecutionOrder(150)]
+    public sealed class JumpView : MonoBehaviour
+    {
+        /// <summary>The panel's canvas: under the HUD's screens (50), so an open screen covers it and takes the presses.</summary>
+        public const int Order = 45;
+        /// <summary>The flash over everything (the popups are 60).</summary>
+        public const int FlashOrder = 90;
+        const int LineTop = 116;   // its own row: the rim's warning is at 40, the weapons-locked line at 64, no engine at 90
+        /// <summary>Its name among the panels at the bottom centre (HudSlots.Bottom).</summary>
+        const string Bottom = "jump";
+
+        ViewContext view;
+        JumpTuning tuning;
+        UiRoot root, flashRoot;
+        RectTransform panel, line;
+        Image flash;
+        long shownKey = long.MinValue;
+        int seenNotices = -1, seenJumps = -1, lineNotice;
+        float lineUntil, flashFrom = -1f;
+
+        /// <summary>The Jump key while the panel shows, else null.</summary>
+        public UiButton Key { get; private set; }
+        public RectTransform Card { get; private set; }
+        public UiRoot Root => root;
+        /// <summary>Whether the amber line shows, and the reason it gives (<see cref="JumpFeature.NoDrive"/> ...).</summary>
+        public bool LineShown => line != null && line.gameObject.activeSelf;
+        public int LineNotice => lineNotice;
+
+        public static JumpView Start(ViewContext view)
+        {
+            var self = new GameObject("Jump").AddComponent<JumpView>();
+            self.view = view;
+            self.tuning = JumpTuning.Of(view.Data);
+            self.root = UiRoot.Create("Jump", Order, self.transform);
+            self.root.Resized += () => self.shownKey = long.MinValue;
+            self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
+            self.line = Kit.Rect("Line", self.root.Art, 0, 0, 0, 0);
+            self.line.gameObject.SetActive(false);
+            view.Hud.Bottom(Bottom, 0f);
+            view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim)?.MapNote(sim.World, player, system) ?? self.tuning.NoDrive;
+            return self;
+        }
+
+        void Update() => Refresh();
+
+        /// <summary>One look at the Sim: the panel, the line, the flash (tests and pictures call it; they have no frames).</summary>
+        public void Refresh()
+        {
+            var sim = view.Driver.Sim;
+            var jumps = sim != null ? JumpFeature.Of(sim) : null;
+            if (jumps == null) { Show(0L, default); return; }
+            var world = sim.World;
+            var state = JumpFeature.StateOf(world, view.Player) ?? default;
+            var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
+            if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
+            else
+            {
+                var g = jumps.Gates[gate];
+                int lit = state.Charging ? Mathf.Clamp(Mathf.CeilToInt(JumpPanel.Segments * (state.Charge + 1f) / jumps.ChargeTicks), 1, JumpPanel.Segments) : 0;
+                int left = state.Charging ? Mathf.CeilToInt((jumps.ChargeTicks - state.Charge) / (float)Simulation.TickRate) : 0;
+                var cells = Mathf.Min(jumps.CellsOf(world, view.Player), 9999);
+                Show(1L + gate + 8L * (cells + 10000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
+            }
+            Notice(state);
+            Flash(state);
+        }
+
+        void Show(long key, JumpLook look)
+        {
+            var lift = Mathf.Round(view.Hud.BottomUnder(Bottom));   // over the panels said before it (the daily reward)
+            key = (key * 4 + (root.Big ? 2 : 0) + 1) * 4099 + (long)lift;
+            if (key == shownKey) return;
+            shownKey = key;
+            Clear(panel);
+            Key = null; Card = null;
+            view.Hud.Bottom(Bottom, 0f);
+            if (look.Name == null) return;
+            var (k, card) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => view.Driver.Sim?.Send(new Command(JumpFeature.Charge, view.Player)));
+            card.transform.SetParent(panel, false);
+            Key = k; Card = card.rectTransform;
+            view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);
+        }
+
+        void Notice(in JumpDrive state)
+        {
+            if (seenNotices < 0) seenNotices = state.Notices;   // what happened before this View looked is not news
+            if (state.Notices != seenNotices)
+            {
+                seenNotices = state.Notices;
+                lineNotice = state.Notice;
+                lineUntil = Time.unscaledTime + tuning.NoticeSeconds;
+                Clear(line);
+                Kit.Banner(line, tuning.Reason(state.Notice), root.Width / 2f, LineTop, Palette.Amber, root.Big ? 2 : 1);
+            }
+            var show = lineNotice != 0 && Time.unscaledTime < lineUntil;
+            if (line.gameObject.activeSelf != show) line.gameObject.SetActive(show);
+        }
+
+        void Flash(in JumpDrive state)
+        {
+            if (seenJumps < 0) seenJumps = state.Jumps;
+            if (state.Jumps != seenJumps)
+            {
+                seenJumps = state.Jumps;
+                if (!flashRoot)
+                {
+                    flashRoot = UiRoot.Create("Jump flash", FlashOrder, transform);
+                    flash = Kit.Rect("Flash", flashRoot.Full, 0, 0, 0, 0).gameObject.AddComponent<Image>();
+                    flash.rectTransform.anchorMin = Vector2.zero; flash.rectTransform.anchorMax = Vector2.one; flash.rectTransform.sizeDelta = Vector2.zero;
+                    flash.raycastTarget = true;   // nothing is pressed while the next system is built
+                }
+                flashFrom = Time.unscaledTime;
+            }
+            if (flash == null) return;
+            var t = flashFrom < 0f ? 2f : (Time.unscaledTime - flashFrom) / tuning.FlashSeconds;   // up to white in flashSeconds (the next system is built then), and back down in as long when nothing comes: the flash never locks the game
+            var k = t <= 1f ? t * t : Mathf.Clamp01(2f - t);
+            flash.color = Color.Lerp(new Color(.37f, .88f, 1f, 0f), new Color(.85f, .97f, 1f, 1f), k);
+            flash.enabled = t < 2f;
+        }
+
+        /// <summary>Draws the panel's canvas through a camera at this size (the editor's pictures).</summary>
+        public void DrawThrough(Camera camera, int width, int height, bool big)
+        {
+            root.DrawThrough(camera);
+            root.Apply(width, height, big);
+            shownKey = long.MinValue;
+        }
+
+        static void Clear(RectTransform rect)
+        {
+            for (var i = rect.childCount - 1; i >= 0; i--)
+            {
+                var child = rect.GetChild(i).gameObject;
+                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+            }
+        }
+    }
+}

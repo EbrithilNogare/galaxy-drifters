@@ -24,6 +24,7 @@ namespace GD.App.View
             GD.Features.CloudSave.View.CloudSaveView.Start(view);
             GD.Features.Map.View.MapView.Start(view);
             GD.Features.Rim.View.RimView.Start(view);
+            GD.Features.Jump.View.JumpView.Start(view);
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }

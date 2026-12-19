@@ -7,7 +7,7 @@
   {"id": "ships", "events": [], "amount": "one", "who": "self"},
   {"id": "m4", "events": [], "amount": "one", "who": "self"},
   {"id": "earned", "events": ["cargo.sold", "contract.done", "mission.done"], "amount": "other", "who": "self"},
-  {"id": "jumps", "events": [], "amount": "one", "who": "self"},
+  {"id": "jumps", "events": ["jump.done"], "amount": "one", "who": "self"},
   {"id": "galaxies", "events": [], "amount": "one", "who": "self"},
   {"id": "contracts", "events": ["contract.done"], "amount": "one", "who": "self"},
   {"id": "learned", "events": [], "amount": "one", "who": "self"},

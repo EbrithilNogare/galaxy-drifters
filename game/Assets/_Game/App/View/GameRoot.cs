@@ -3,6 +3,7 @@ using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Core.View;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace GD.App.View
 {
@@ -34,7 +35,8 @@ namespace GD.App.View
         {
             var data = GameData.Load();
             var rules = GameSave.Rules(data);
-            var basis = DeviceSave.Enabled ? ReadDeviceSave(rules) : null; // the Editor starts a new game: its PlayerPrefs would leak from one test run into the next
+            var basis = carried ?? (DeviceSave.Enabled ? ReadDeviceSave(rules) : null); // the Editor starts a new game: its PlayerPrefs would leak from one test run into the next
+            carried = null;
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             Simulation sim;
             int player;
@@ -68,10 +70,25 @@ namespace GD.App.View
             var pointer = gameObject.AddComponent<PointerInput>();
             pointer.Init(Driver, camera, player, heights);
             if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
+            JumpTrip.Attach(gameObject, Driver, data, rules, player, basis);   // a finished jump: the next system from the save
             context = new ViewContext(Driver, camera, Bodies, data, player, pointer);
             FeatureList.Start(context);
             Paint(Driver.Sim);   // a saved paint shows from the first frame
             return camera.Camera;
+        }
+
+        /// <summary>The save the next game starts from when it is not the device's (a jump in the Editor, where the device save is off); used once.</summary>
+        static SaveData carried;
+
+        /// <summary>Builds the game again from <paramref name="save"/> (a jump to the next system): it becomes the device save and Boot is loaded afresh, as a restored copy is; in the Editor, where the device save is off, the save is handed over in memory.</summary>
+        public static void Restart(SaveData save, SaveRules rules)
+        {
+            carried = save;
+            string text = null;
+            try { text = Save.Write(save, rules); }
+            catch (Exception) { Debug.LogWarning("jump: the save of the next system could not be written; the game goes on from memory"); }   // never the save's text in a log
+            if (DeviceSave.Enabled && text != null) DeviceSave.Replace(text, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         public const string ShipModels = ModelSet.Ships;

@@ -3,7 +3,7 @@
     "dotPitch": 6, "dotMax": 4, "dotFull": 3, "twinkle": 0.35, "twinkleSeconds": 7,
     "armStart": 1.1, "armStep": 1.0, "twist": 0.62, "barDepth": 2,
     "universe": [1400, 900], "galaxyBox": [560, 380],
-    "jumpNote": "Jump drive not fitted. Earth sends none yet.",
+    "jumpNote": "No jump drive yet. Earth sends none.",
     "unchartedNote": "No charts of this galaxy yet.", "shake": 0.3,
     "kindNames": [ { "id": "hole", "text": "Black hole" }, { "id": "core", "text": "Core system" }, { "id": "border", "text": "Border system" }, { "id": "wild", "text": "Wild space" }, { "id": "domain", "text": "Alien home" },
                    { "id": "shared", "text": "Shared system" }, { "id": "battlefield", "text": "Battlefield" }, { "id": "dark", "text": "Dark system" }, { "id": "built", "text": "Built system" } ],

@@ -148,6 +148,8 @@ namespace GD.Core.View
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
         readonly List<SettingsSection> sections = new List<SettingsSection>();
         readonly Dictionary<string, List<ScreenPart>> parts = new Dictionary<string, List<ScreenPart>>();
+        readonly List<string> bottomIds = new List<string>();
+        readonly Dictionary<string, float> bottoms = new Dictionary<string, float>();
         readonly Dictionary<string, List<Func<Simulation, int, bool>>> badges = new Dictionary<string, List<Func<Simulation, int, bool>>>();
 
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the HUD sets it, a feature's screen reads it.</summary>
@@ -199,6 +201,25 @@ namespace GD.Core.View
 
         /// <summary>Where the ship is flying to (the feature that flies ships puts it here; null: it flies nowhere, or no feature says): the Map draws the course.</summary>
         public Func<Simulation, int, Vec2?> Course { get; set; }
+
+        /// <summary>A panel at the bottom centre of the flight screen (the daily reward, the jump key) says how much of the bottom it takes now: GUI units up from the bottom edge, its gap included; 0 while it is not shown. Panels stack in the
+        /// order they first said it, the first lowest (<see cref="BottomUnder"/>), so two never overlap and none knows the other.</summary>
+        public void Bottom(string id, float height)
+        {
+            if (!bottoms.ContainsKey(id)) bottomIds.Add(id);
+            bottoms[id] = height > 0f ? height : 0f;
+        }
+
+        /// <summary>How much of the bottom the panels before <paramref name="id"/> take now (0 for the first): it stands on them.</summary>
+        public float BottomUnder(string id)
+        {
+            var sum = 0f;
+            foreach (var other in bottomIds) { if (other == id) break; sum += bottoms[other]; }
+            return sum;
+        }
+
+        /// <summary>Why the Map card of a system (its id, the last argument) cannot jump there (the feature that jumps puts it here: no drive yet, jump from the arc in flight, no arc yet, not a neighbour); null: no such feature, the Map says its own words.</summary>
+        public Func<Simulation, int, string, string> JumpNote { get; set; }
 
         /// <summary>The system the player is in and what is in it (null: the game does not say).</summary>
         public SystemSketch Here { get; private set; }

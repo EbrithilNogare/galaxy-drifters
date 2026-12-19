@@ -99,6 +99,7 @@ namespace GD.Core.Sim.Tests
             m.Contracts.Add(new SavedJob("iron", 150, 60, 180, 1)); m.Contracts.Add(new SavedJob("iron", 40, 0, 48, 0));
             d.Achievements.Got.AddRange(new[] { "rock1", "kill1" });   // two achievements earned and three numbers counted for them
             d.Achievements.Counts.AddRange(new[] { new SavedCount("deaths", 2), new SavedCount("kills", 1), new SavedCount("rocks", 12) });
+            d.JumpDrive = true;   // the jump drive owned (version 10)
             d.Daily = new DailySave { Born = 20000, Seen = 20003, Taken = 20002, Streak = 2, Waiting = true, Unlocked = true };   // two rewards taken, the third waits
             return d;
         }
@@ -115,8 +116,8 @@ namespace GD.Core.Sim.Tests
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":9,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
-            + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40},"
+        public const string RichText = "{\"v\":10,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+            + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40,\"jump\":1},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],\"paints\":\"steel blue\","
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
             + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\","
