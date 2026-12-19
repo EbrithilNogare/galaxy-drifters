@@ -31,6 +31,8 @@ namespace GD.Features.Combat.View
         }
 
         public bool Shown => marker.gameObject.activeSelf;
+        /// <summary>The rect of the brackets (the tests read where it is).</summary>
+        public RectTransform Marker => marker;
         public bool LabelShown => Shown && label.gameObject.activeSelf;
         /// <summary>The colour of the brackets now (the tests read it).</summary>
         public Color32 Color => shownColor;
@@ -38,7 +40,7 @@ namespace GD.Features.Combat.View
         public static FightHud Create(ViewContext view)
         {
             var root = UiRoot.Create("Fight HUD", 10);
-            var marker = Kit.Rect("Marker", root.Art, 0, 0, 10, 10);
+            var marker = Kit.Rect("Marker", root.Full, 0, 0, 10, 10);   // on the whole screen, not the safe area: it follows a ship
             var corners = Kit.Rect("Brackets", marker, 0, 0, 10, 10).gameObject.AddComponent<UiRects>();
             corners.raycastTarget = false;
             var label = Kit.Rect("Target", marker, 0, 0, BarW, 7 + 2 * BarH + Gap + 3);
@@ -67,7 +69,7 @@ namespace GD.Features.Combat.View
             if (c.z <= 0f) { Hide(); return; }
             var right = camera.WorldToViewportPoint(at + camera.transform.right * radius);
             var up = camera.WorldToViewportPoint(at + new Vector3(0f, 0f, radius));
-            float aw = root.Width, ah = root.Height, half = Mathf.Max(Mathf.Abs(right.x - c.x) * aw, 6f), halfH = Mathf.Max(Mathf.Abs(up.y - c.y) * ah, 6f);
+            float aw = root.FullWidth, ah = root.FullHeight, half = Mathf.Max(Mathf.Abs(right.x - c.x) * aw, 6f), halfH = Mathf.Max(Mathf.Abs(up.y - c.y) * ah, 6f);
             int w = Mathf.RoundToInt(2 * half), h = Mathf.RoundToInt(2 * halfH);
             marker.gameObject.SetActive(true);
             marker.anchoredPosition = new Vector2(Pixel.Round(c.x * aw) - w / 2, -(Pixel.Round((1f - c.y) * ah) - h / 2));
@@ -99,10 +101,10 @@ namespace GD.Features.Combat.View
         public void Hide() => marker.gameObject.SetActive(false);
 
         /// <summary>Draws the canvas through a camera at this size (the editor's pictures).</summary>
-        public void DrawThrough(Camera camera, int width, int height, bool big)
+        public void DrawThrough(Camera camera, int width, int height, bool big, SafeInset inset = default)
         {
             root.DrawThrough(camera);
-            root.Apply(width, height, big);
+            root.Apply(width, height, big, inset);
         }
     }
 }

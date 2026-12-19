@@ -98,6 +98,7 @@ namespace GD.Features.Rim.View.Tests
             }
             Assert.That(view.Warning.Shown, Is.EqualTo(RimWarning.Mode.Storm));
             Assert.That(view.Warning.ArrowShown, Is.True, "the arrow to the star");
+            Assert.That(view.Warning.ArrowParent, Is.SameAs(view.Warning.ArrowParent.GetComponentInParent<GD.UI.UiRoot>().Full), "it follows the ship, so it sits on the whole screen, not the safe area");
             Assert.That(Mathf.DeltaAngle(view.Warning.ArrowAngle, 270f), Is.LessThan(25f), "the star is west of the ship: the arrow points left (a turn of 270 degrees from straight down)");
             Assert.That(most, Is.InRange(1, RimTuning.Of(GameData.Load()).MaxRocks), "rocks in the air, under the cap");
             Assert.That(streaks, Is.GreaterThan(0), "each with a streak");

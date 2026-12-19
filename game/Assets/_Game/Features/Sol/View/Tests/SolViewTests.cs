@@ -126,6 +126,16 @@ namespace GD.Features.Sol.View.Tests
                 if (!pilots.Has(id) || !sim.World.Bodies.Has(id) || !root.Bodies.Of(id)) continue;
                 Assert.Less(Quaternion.Angle(SimSpace.Facing(pilots.Get(id).Heading), root.Bodies.Of(id).rotation), 1f, $"pilot {id}");
             }
+            int tagged = 0;
+            for (int id = 1; id < sim.World.NextId; id++)
+            {
+                var hangsOn = Object.FindAnyObjectByType<SolView>().Tags.ParentOf(id);
+                if (!hangsOn) continue;
+                tagged++;
+                Assert.AreEqual("Full", hangsOn.name, $"the name tag of {id} follows a ship: on the whole screen, not the safe area");
+                Assert.IsNotNull(hangsOn.parent.GetComponent<Canvas>(), "directly on the canvas");
+            }
+            Assert.Greater(tagged, 0, "a friendly pilot has a tag");
         }
 
         [Test]

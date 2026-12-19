@@ -79,6 +79,10 @@ namespace GD.Features.Mining.View.Tests
             var near = view.Marks.Of(8);
             var queued = view.Marks.Of(9);
             Assert.NotNull(near); Assert.NotNull(queued);
+            Assert.That(near.parent, Is.SameAs(near.GetComponentInParent<GD.UI.UiRoot>().Full), "the corners follow a rock, so they sit on the whole screen, not the safe area");
+            view.Marks.Tag("HOLD FULL", new Vector2(100f, 100f), 6f, 1080, Color.white);
+            Assert.That(view.Marks.TagParent, Is.SameAs(near.parent), "the HOLD FULL tag follows the ship: on the whole screen too");
+            view.Marks.Tag(null, default, 0, 0, default);
             Assert.AreEqual(8, near.GetComponent<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
             Assert.Greater(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, queued.GetComponent<GD.UI.UiRects>().Rects[0].c.r, "the queued corners are dimmer");
             view.PoseTime = 50.05f;

@@ -7,7 +7,7 @@ Controls, the HUD, the menu, the screens, phones and starting the game. Numbers:
 ![Account](../../design/renders/gdd/account.webp)
 
 ## Built
-Landscape only (phone and desktop).
+Landscape only (phone and desktop); the Android and iOS builds turn between landscape left and right and never to portrait (`ProjectSetup.Landscape`), and the GUI keeps in the safe area (`Screen.safeArea`: no key, bar or text under a rounded corner, a notch or the gesture bar; `UiRoot` insets `Art`, marks that follow ships and rocks and the dimmed backdrop use `Full`, the world stays full screen; web and desktop have no inset).
 
 ### Movement: point to move
 - The ship flies to a **place**, never "in a direction". **Hold** a finger or the left mouse: the destination follows the pointer (steering). **Tap or click**: fly to that spot and stop. A tap on or under your own ship flies there.

@@ -38,6 +38,9 @@ namespace GD.Features.Mining.View
         /// <summary>How many rocks have corners now.</summary>
         public int Shown => shown;
 
+        /// <summary>What the "HOLD FULL" tag hangs on, or null before it was shown (the tests read it: the whole screen, not the safe area).</summary>
+        public Transform TagParent => tag ? tag.transform.parent : null;
+
         /// <summary>The corners now drawn for rock <paramref name="id"/>, or null.</summary>
         public RectTransform Of(int id)
         {
@@ -79,7 +82,7 @@ namespace GD.Features.Mining.View
         public void Tag(string text, Vector2 screen, float below, int screenHeight, Color32 colour)
         {
             if (text == null) { if (tag) tag.gameObject.SetActive(false); return; }
-            if (!tag) tag = Kit.Text(root.Art, text, 0, 0, colour, 1, 0.5f, TextLook.Rim);
+            if (!tag) tag = Kit.Text(root.Full, text, 0, 0, colour, 1, 0.5f, TextLook.Rim);
             tag.gameObject.SetActive(true);
             tag.Text = text;
             tag.Color = colour;
@@ -99,7 +102,7 @@ namespace GD.Features.Mining.View
         {
             foreach (var m in marks) if (m.Id == id) return m;
             foreach (var m in marks) if (m.Id < 0) { Claim(m, id, now); return m; }
-            var rect = Kit.Rect("Rock marks", root.Art, 0, 0, 8, 8);
+            var rect = Kit.Rect("Rock marks", root.Full, 0, 0, 8, 8);   // the whole screen, not the safe area: the marks follow rocks
             var rects = rect.gameObject.AddComponent<UiRects>();
             rects.raycastTarget = false;
             var made = new Mark { Rect = rect, Rects = rects };

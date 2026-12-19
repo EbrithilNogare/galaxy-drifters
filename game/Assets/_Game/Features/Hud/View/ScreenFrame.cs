@@ -51,12 +51,13 @@ namespace GD.Features.Hud.View
 
         public void Rebuild()
         {
+            Parts.Clear(Root.Full);
             Parts.Clear(Root.Art);
             Content = null;
             if (Open == null) return;
             var big = Root.Big;
             int z = big ? 2 : 1, inset = 20, pw = Root.Width - 2 * inset, ph = Root.Height - 2 * 12;
-            var dim = Kit.Dim(Root.Art);
+            var dim = Kit.Dim(Root.Full);   // behind the whole screen, the panel keeps to the safe area
             dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);   // a press outside the panel closes it
             var card = Kit.Card(Root.Art, inset, 12, pw, ph, 8, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through
             card.raycastTarget = true;   // a press on the panel is not a press outside it

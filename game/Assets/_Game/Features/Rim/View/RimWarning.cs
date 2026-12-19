@@ -23,11 +23,14 @@ namespace GD.Features.Rim.View
 
         public Mode Shown => shown;
         public bool ArrowShown => arrow.gameObject.activeSelf;
+        /// <summary>What the arrow hangs on (the tests read it: the whole screen, not the safe area).</summary>
+        public Transform ArrowParent => arrow.parent;
         /// <summary>The arrow's two chevrons' rotation (degrees about the screen's z) and where they are on the art, for the tests.</summary>
         public float ArrowAngle => chevrons[0].rectTransform.localEulerAngles.z;
         public Vector2 ArrowAt => chevrons[0].rectTransform.anchoredPosition;
-        public int Width => root.Width;
-        public int Height => root.Height;
+        /// <summary>The whole screen in art units (the arrow follows the ship over the world, so it is not kept in from the edges; the words are, they sit in the safe area).</summary>
+        public int Width => root.FullWidth;
+        public int Height => root.FullHeight;
 
         RimWarning(UiRoot root, RectTransform holder, CanvasGroup pulse, RectTransform arrow)
         {
@@ -40,7 +43,7 @@ namespace GD.Features.Rim.View
             var holder = Kit.Rect("Warning", root.Art, 0, 0, 0, 0);
             var pulse = holder.gameObject.AddComponent<CanvasGroup>();
             pulse.blocksRaycasts = false; pulse.interactable = false;
-            var arrow = Kit.Rect("To the star", root.Art, 0, 0, 0, 0);
+            var arrow = Kit.Rect("To the star", root.Full, 0, 0, 0, 0);
             var made = new RimWarning(root, holder, pulse, arrow);
             for (int i = 0; i < 2; i++)
             {

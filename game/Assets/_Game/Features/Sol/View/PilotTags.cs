@@ -36,6 +36,9 @@ namespace GD.Features.Sol.View
         /// <summary>How many tags show now (the tests read it).</summary>
         public int Shown { get { var n = 0; foreach (var t in tags.Values) if (t.Root.gameObject.activeSelf) n++; return n; } }
 
+        /// <summary>What the tag over that entity hangs on, or null (the tests read it: the whole screen, not the safe area).</summary>
+        public Transform ParentOf(int id) => tags.TryGetValue(id, out var t) ? t.Root.parent : null;
+
         /// <summary>The words of the tag over that entity, or null (the tests read it).</summary>
         public string TextOf(int id) => tags.TryGetValue(id, out var t) && t.Root.gameObject.activeSelf ? t.Shown : null;
 
@@ -73,7 +76,7 @@ namespace GD.Features.Sol.View
 
         Tag Make()
         {
-            var rt = Kit.Rect("Tag", root.Art, 0, 0, 1, 1);
+            var rt = Kit.Rect("Tag", root.Full, 0, 0, 1, 1);   // on the whole screen, not the safe area: it follows a ship
             return new Tag
             {
                 Root = rt,
@@ -100,7 +103,7 @@ namespace GD.Features.Sol.View
                 tag.Rank.MoveTo(-width / 2f, 0f);
                 tag.Name.MoveTo(-width / 2f + tag.Rank.Width + gap, 0f);
             }
-            tag.Root.anchoredPosition = new Vector2(Pixel.Round(c.x * root.Width), -Pixel.Round((1f - c.y) * root.Height + UiFont.Cap * Size + 2f));
+            tag.Root.anchoredPosition = new Vector2(Pixel.Round(c.x * root.FullWidth), -Pixel.Round((1f - c.y) * root.FullHeight + UiFont.Cap * Size + 2f));
         }
 
         /// <summary>"G2": the star class's letter and the step in it, in the class's colour; "L12" when no feature gives ranks.</summary>

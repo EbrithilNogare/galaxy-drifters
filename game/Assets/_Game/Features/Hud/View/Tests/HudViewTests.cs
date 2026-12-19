@@ -73,7 +73,10 @@ namespace GD.Features.Hud.View.Tests
             hud.Open("Lab");
             Assert.AreEqual("Lab", hud.OpenScreen);
             Assert.Greater(hud.FrameRoot.Art.childCount, 0);
+            Assert.IsNotNull(hud.FrameRoot.Full.Find("Dim"), "the dimmed backdrop covers the whole screen, not the safe area");
+            Assert.IsNull(hud.FrameRoot.Art.Find("Dim"));
             hud.Close();
+            Assert.AreEqual(0, hud.FrameRoot.Full.childCount, "and goes with the screen");
             Assert.IsNull(hud.OpenScreen);
             Assert.AreEqual(0, hud.FrameRoot.Art.childCount);
         }

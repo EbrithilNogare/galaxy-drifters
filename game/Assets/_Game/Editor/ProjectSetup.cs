@@ -86,8 +86,24 @@ namespace GD.EditorTools
             foreach (var target in new[] { NamedBuildTarget.WebGL, NamedBuildTarget.Android, NamedBuildTarget.iOS })
                 PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+            Landscape();
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
             EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
+        }
+
+        /// <summary>The Android and iOS builds turn with the phone but only between landscape left and right (docs/design/07-ui-controls.md). Unity keeps one
+        /// orientation setting for the Player, which web and desktop ignore, so this changes nothing for them. Run alone: node tools/unity.js run GD.EditorTools.ProjectSetup.Landscape.</summary>
+        public static void Landscape()
+        {
+            // Written through the settings asset itself: the PlayerSettings setters left ProjectSettings.asset unsaved in a batch run.
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            so.FindProperty("defaultScreenOrientation").intValue = (int)UIOrientation.AutoRotation;
+            so.FindProperty("allowedAutorotateToPortrait").boolValue = false;
+            so.FindProperty("allowedAutorotateToPortraitUpsideDown").boolValue = false;
+            so.FindProperty("allowedAutorotateToLandscapeLeft").boolValue = true;
+            so.FindProperty("allowedAutorotateToLandscapeRight").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>Boot.unity holds only the GameRoot; everything else is spawned by code.</summary>
