@@ -4,7 +4,8 @@ using GD.Core.Sim;
 
 namespace GD.Features.Mining.Sim
 {
-    /// <summary>Lays the system's ore field out and keeps it full (<see cref="OreField"/>). Part of <see cref="MiningSystem"/>: it makes rocks into Mining's own store. Its random numbers come from its own
+    /// <summary>Lays the system's ore field out and keeps it full (<see cref="OreField"/>). Part of <see cref="MiningSystem"/>: it makes rocks into Mining's own store. The field has two parts, the starter belt (a disc round the home station: the first dock)
+    /// and the far field (the rest of the system's disc); each keeps its own number of rocks, so the rocks stay where they were laid out however many are taken. Its random numbers come from its own
     /// <see cref="Rng"/>, started from the Sim's state without using it up, so the field is the same for the same seed and no other feature's random numbers move.</summary>
     sealed class Scatter
     {
@@ -13,8 +14,9 @@ namespace GD.Features.Mining.Sim
         readonly Store<Rock> rocks;
         readonly int totalWeight, respawnTicks;
         Disc disc;   // where the field lies: the system's circle, known in the first tick
-        int[] counts = new int[0];
-        bool[] used = new bool[0];   // the sectors of the grid that are in the field's disc
+        Vec2 home;   // the home station: the middle of the belt
+        bool hasBelt;
+        int beltCount, farCount, beltTarget, farTarget;
         readonly List<int> due = new List<int>();   // the ticks new rocks are due, oldest first
         Rng rng;
         int target;
@@ -53,24 +55,27 @@ namespace GD.Features.Mining.Sim
             return default;
         }
 
-        /// <summary>Tick 1, after the fixed rocks exist: lays the field over the system's circle and fills every sector up to its share.</summary>
+        /// <summary>Tick 1, after the fixed rocks exist: lays the field over the system's circle and fills the belt and the far field up to their share.</summary>
         public void Populate(Simulation sim)
         {
-            disc = field.DiscIn(Circle(sim.World));
-            counts = new int[disc.Across * disc.Across];
-            used = new bool[counts.Length];
-            for (int s = 0; s < used.Length; s++) used[s] = disc.Uses(s % disc.Across, s / disc.Across);
+            var world = sim.World;
+            disc = field.DiscIn(Circle(world));
+            for (int id = 1; id < world.NextId && !hasBelt; id++)
+                if (world.Alive(id) && world.Docks.Has(id) && world.Bodies.Has(id)) { home = world.Bodies.Get(id).Pos; hasBelt = true; }
+            beltTarget = hasBelt ? (int)Math.Round(field.Count * field.BeltShare) : 0;
+            farTarget = field.Count - beltTarget;
             rng = new Rng(sim.Rng.State ^ 0x5DEECE66DUL);
-            Recount(sim.World);
-            for (int s = 0; s < counts.Length; s++)
-                for (int tries = 0; used[s] && counts[s] < field.PerSector && tries < 3 * field.PerSector; tries++)
-                    if (Place(sim, s)) counts[s]++;
-            Recount(sim.World);
-            target = 0;
-            foreach (var c in counts) target += c;
+            Recount(world);
+            if (disc.Radius > 0f)
+            {
+                for (int tries = 0; beltCount < beltTarget && tries < 40 * beltTarget; tries++) if (Place(sim, true)) beltCount++;
+                for (int tries = 0; farCount < farTarget && tries < 40 * farTarget; tries++) if (Place(sim, false)) farCount++;
+            }
+            Recount(world);
+            target = beltCount + farCount;
         }
 
-        /// <summary>Every tick: a rock that is gone (taken) is replaced after the delay somewhere else with room.</summary>
+        /// <summary>Every tick: a rock that is gone (taken) is replaced after the delay in its own part of the field, somewhere with room.</summary>
         public void Tick(Simulation sim)
         {
             if (rng == null) return;
@@ -122,45 +127,43 @@ namespace GD.Features.Mining.Sim
             }
         }
 
+        /// <summary>Whether a point is in the starter belt.</summary>
+        bool InBelt(Vec2 at) => hasBelt && (at - home).Length < field.BeltRadius;
+
         int Recount(World world)
         {
-            Array.Clear(counts, 0, counts.Length);
-            int total = 0;
+            beltCount = 0; farCount = 0;
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!rocks.Has(id) || !world.Bodies.Has(id) || world.Pickups.Get(id).Taken != 0 || extraSet.Contains(id)) continue;
-                var s = disc.SectorOf(world.Bodies.Get(id).Pos);
-                if (s < 0) continue;   // a fixed rock outside the grid is nobody's to replace
-                counts[s]++;
-                total++;
+                if (InBelt(world.Bodies.Get(id).Pos)) beltCount++; else farCount++;
             }
-            return total;
+            return beltCount + farCount;
         }
 
-        /// <summary>One new rock in a random sector that has room (not full, and where a clear spot is found).</summary>
+        /// <summary>One new rock in the part of the field that is short of rocks (chosen by how many it lacks) at a clear spot.</summary>
         bool Spawn(Simulation sim)
         {
-            var open = 0;
-            for (int s = 0; s < counts.Length; s++) if (used[s] && counts[s] < field.MaxPerSector) open++;
-            for (int tries = 0; open > 0 && tries < 6; tries++)
+            int lackBelt = Math.Max(0, beltTarget - beltCount), lackFar = Math.Max(0, farTarget - farCount);
+            if (lackBelt + lackFar == 0) lackFar = 1;
+            for (int tries = 0; tries < 6; tries++)
             {
-                int pick = rng.Next(open), s = 0;
-                for (; s < counts.Length; s++) if (used[s] && counts[s] < field.MaxPerSector && pick-- == 0) break;
-                if (Place(sim, s)) { counts[s]++; return true; }
+                var belt = rng.Next(lackBelt + lackFar) < lackBelt;
+                if (Place(sim, belt)) { if (belt) beltCount++; else farCount++; return true; }
             }
             return false;
         }
 
-        /// <summary>Makes a rock at a random clear spot of sector <paramref name="s"/> (a few tries); false when none was clear.</summary>
-        bool Place(Simulation sim, int s)
+        /// <summary>Makes a rock at a random clear spot of the belt (a disc round the home station) or of the far field (the rest of the system's disc); a few tries, false when none was clear.</summary>
+        bool Place(Simulation sim, bool belt)
         {
             var world = sim.World;
-            var corner = disc.Corner(s);
-            float x0 = corner.X, y0 = corner.Y;
-            for (int attempt = 0; attempt < 12; attempt++)
+            var middle = belt ? home : disc.Middle;
+            var half = belt ? field.BeltRadius : disc.Radius;
+            for (int attempt = 0; attempt < 24; attempt++)
             {
-                var at = new Vec2(x0 + rng.Range(0, field.Sector), y0 + rng.Range(0, field.Sector));
-                if (!disc.Holds(at) || !Clear(world, at)) continue;
+                var at = middle + new Vec2(rng.Range(-half, half), rng.Range(-half, half));
+                if (!disc.Holds(at) || InBelt(at) != belt || !Clear(world, at)) continue;
                 Make(world, at, rng);
                 return true;
             }

@@ -63,13 +63,16 @@ namespace GD.Features.Rim.View.Tests
             Put(root, 0.5f);
             view.Draw();
             Assert.That((view.Falling, view.FieldShown, view.Warning.Shown), Is.EqualTo((0, 0, RimWarning.Mode.None)), "half way out: still nothing");
+            Put(root, 1f - 40f / 975f);
+            view.Draw();
+            Assert.That(view.Warning.Shown, Is.EqualTo(RimWarning.Mode.None), "40 cells inside the rim: the pill waits for warnCells (25), whatever the size of the system");
         }
 
         [Test]
         public void NearTheRimThePillWarnsAndTheFieldIsSeenButNoRockFalls()
         {
             var root = Game(out var view);
-            Put(root, 0.95f);
+            Put(root, 0.99f);   // about 10 cells inside the rim (975 cells of radius): inside the 25 cells of data/rim.json warnCells
             root.Driver.Step(90);
             view.Draw();
             Assert.That(view.Warning.Shown, Is.EqualTo(RimWarning.Mode.Near));
@@ -111,7 +114,7 @@ namespace GD.Features.Rim.View.Tests
             var look = RimTuning.Of(GameData.Load()).Look;
             var field = new RimField(view.transform, look, new[] { new GameObject("stone") });
             int found = 0;
-            for (int ix = -40; ix <= 40; ix++)
+            for (int ix = 28; ix <= 108; ix++)   // squares round the rim east of the star (x = 754: square 68)
                 for (int iz = -40; iz <= 40; iz++)
                 {
                     var rock = field.RockOf(ix, iz, place);

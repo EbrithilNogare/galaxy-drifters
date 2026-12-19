@@ -15,7 +15,7 @@ namespace GD.Features.Sol.Tests
         static DataSet Repo() => AppSimTests.RepoData();
 
         [Test]
-        public void TheSlowestShipCrossesTheSystemInTwoMinutes()
+        public void TheSlowestShipCrossesTheSystemInTenMinutes()
         {
             var data = Repo();
             var sol = SolFeature.Home(data);
@@ -23,9 +23,9 @@ namespace GD.Features.Sol.Tests
             var maxt = Ships.Find(data, "maxt");
             Assert.That(data.Get(Ships.Topic()).Min(s => s.Speed), Is.EqualTo(maxt.Speed), "the Max Transporter is the slowest class");
             Assert.That(maxt.Speed / Ships.PixelsPerCell, Is.EqualTo(3.25f), "65 Full HD pixels a second ÷ 20 pixels a cell");
-            Assert.That(radius, Is.EqualTo(195f), "3.25 cells a second × 120 s = 390 cells across");
+            Assert.That(radius, Is.EqualTo(975f), "3.25 cells a second × 600 s = 1950 cells across");
             var fastest = data.Get(Ships.Topic()).Max(s => s.Speed) / Ships.PixelsPerCell;
-            Assert.That(2 * radius / fastest, Is.EqualTo(43.33f).Within(0.01f), "the Max Speed (9 cells a second) crosses it in about 43 s");
+            Assert.That(2 * radius / fastest, Is.EqualTo(216.67f).Within(0.01f), "the Max Speed (9 cells a second) crosses it in about 217 s");
         }
 
         [Test]
@@ -46,8 +46,8 @@ namespace GD.Features.Sol.Tests
         {
             var sim = NewGame.Create(1, Repo(), out var player);
             var place = sim.World.Find<Place>().Get(player);
-            Assert.That((place.Middle, place.Radius), Is.EqualTo((new Vec2(27, 9), 195f)));
-            Assert.That(place.Inside(new Vec2(1000, 9)), Is.EqualTo(new Vec2(222, 9)), "a point outside goes to the rim");
+            Assert.That((place.Middle, place.Radius), Is.EqualTo((new Vec2(-221, 21), 975f)));
+            Assert.That(place.Inside(new Vec2(2000, 21)), Is.EqualTo(new Vec2(754, 21)), "a point outside goes to the rim");
             Assert.That(place.Inside(new Vec2(0, 0)), Is.EqualTo(new Vec2(0, 0)));
         }
 
@@ -57,10 +57,10 @@ namespace GD.Features.Sol.Tests
             var sim = NewGame.Create(1, Repo(), out var player, new SaveData { X = 1000, Y = 1000 }, 0);
             var at = sim.World.Bodies.Get(player).Pos;
             var place = sim.World.Find<Place>().Get(player);
-            Assert.That((at - place.Middle).Length, Is.EqualTo(195f).Within(0.01f), "a save from before the rim (decisions 2026-12-15) is moved onto it");
+            Assert.That((at - place.Middle).Length, Is.EqualTo(975f).Within(0.01f), "a save from before the rim (decisions 2026-12-15) is moved onto it");
             Assert.That(at.X, Is.GreaterThan(place.Middle.X)); Assert.That(at.Y, Is.GreaterThan(place.Middle.Y), "toward where it was");
             sim.Step(30);
-            Assert.That((sim.World.Bodies.Get(player).Pos - place.Middle).Length, Is.LessThanOrEqualTo(195.01f));
+            Assert.That((sim.World.Bodies.Get(player).Pos - place.Middle).Length, Is.LessThanOrEqualTo(975.01f));
             var inside = NewGame.Create(1, Repo(), out var p2, new SaveData { X = 40, Y = -20 }, 0);
             Assert.That(inside.World.Bodies.Get(p2).Pos, Is.EqualTo(new Vec2(40, -20)), "a save inside keeps its place");
         }
@@ -94,7 +94,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(Math.Cos(mars.Angle - earth.Angle), Is.EqualTo(Math.Cos(real)).Within(1e-4), "the chart only turns the sky, it keeps where each planet is");
         }
 
-        [TestCase("\"crossSeconds\": 120", "\"crossSeconds\": 5", "crossSeconds")]
+        [TestCase("\"crossSeconds\": 600", "\"crossSeconds\": 5", "crossSeconds")]
         [TestCase("\"orbitsTo\": 0.9", "\"orbitsTo\": 2", "orbitsTo")]
         public void TheCircleDataRefusesWhatIsOutOfRange(string from, string to, string saysSo)
         {

@@ -11,8 +11,8 @@ namespace GD.Features.Rim.Tests
     public class RimTests
     {
         const string ShipsJson = "[{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}]";
-        const string Look = "\"look\":{\"launch\":42,\"rockSize\":1.3,\"trail\":9,\"burstSeconds\":0.5,\"chips\":5,\"fieldCell\":14,\"fieldPool\":56,\"fieldReach\":62,\"fieldFull\":0.3,\"fieldMax\":0.5,\"fieldSize\":2.4,\"fieldDrift\":2.0,\"fieldPeriod\":45,\"shield\":\"#6fe8ff\",\"hull\":\"#ff9a4a\",\"rock\":\"#c9b8a2\"}";
-        static string RimJson(string numbers = "\"warnFrom\":0.88,\"graceSeconds\":4,\"hitEvery\":0.6,\"flightSeconds\":0.5,\"spreadDegrees\":70,\"maxRocks\":6,\"edge\":0.5,\"pctBase\":1.0,\"pctPerSecond\":0.3,\"pctPerBeyond\":30") =>
+        const string Look = "\"look\":{\"launch\":42,\"rockSize\":1.3,\"trail\":9,\"burstSeconds\":0.5,\"chips\":5,\"fieldCell\":14,\"fieldPool\":56,\"fieldReach\":62,\"fieldFull\":58,\"fieldMax\":0.5,\"fieldSize\":2.4,\"fieldDrift\":2.0,\"fieldPeriod\":45,\"shield\":\"#6fe8ff\",\"hull\":\"#ff9a4a\",\"rock\":\"#c9b8a2\"}";
+        static string RimJson(string numbers = "\"warnCells\":25,\"graceSeconds\":4,\"hitEvery\":0.6,\"flightSeconds\":0.5,\"spreadDegrees\":70,\"maxRocks\":6,\"edge\":0.5,\"pctBase\":1.0,\"pctPerCell\":0.3") =>
             "[{\"id\":\"default\"," + numbers + "," + Look + "}]";
 
         static DataSet Data(string rim = null) => DataSet.Load(new Dictionary<string, string> { ["ships"] = ShipsJson, ["rim"] = rim ?? RimJson() }, new Topic[] { Ships.Topic(), RimTuning.Topic() });
@@ -70,25 +70,25 @@ namespace GD.Features.Rim.Tests
         }
 
         [Test]
-        public void TheStormGrowsWithTimeOutsideAndWithDistance()
+        public void TheStormGrowsWithDistanceAndNotWithTime()
         {
             var sim = Game(out _, out var taker, 110f);
             sim.Step(40 * 30);
             var early = taker.Hits.Take(3).Average(h => h.Damage);
             var late = taker.Hits.Skip(taker.Hits.Count - 3).Average(h => h.Damage);
-            Assert.That(late, Is.GreaterThan(early * 3f), $"the same spot: {early} then {late} a rock");
+            Assert.That(late, Is.EqualTo(early).Within(early * 0.01f), $"the same spot: {early} then {late} a rock: time out there adds nothing");
 
             var near = Game(out _, out var tn, 110f); near.Step(10 * 30);
             var far = Game(out _, out var tf, 150f); far.Step(10 * 30);
-            Assert.That(tf.Hits.Sum(h => h.Damage), Is.GreaterThan(tn.Hits.Sum(h => h.Damage) * 2f), "5 times as far out, the same ten seconds: more than twice the damage");
+            Assert.That(tf.Hits.Sum(h => h.Damage), Is.GreaterThan(tn.Hits.Sum(h => h.Damage) * 2f), "5 times as far out (50 cells, not 10), the same ten seconds: more than twice the damage");
             var t = RimTuning.Of(Data());
-            Assert.That(t.Dps(100f, 0f, 0f), Is.EqualTo(1f), "1 % of the 100 points a second at the start");
-            Assert.That(t.Dps(3500f, 0f, 0f), Is.EqualTo(35f), "a ship of 3500 points: the same share");
-            Assert.That(tn.Hits[0].Damage, Is.EqualTo(t.Dps(100f, 0.6f + 1f / 30f, 0.1f) * t.HitEvery).Within(0.2f), "a rock does a rock's share of the damage a second at the moment it was thrown");
+            Assert.That(t.Dps(100f, 0f), Is.EqualTo(1f), "1 % of the 100 points a second at the start");
+            Assert.That(t.Dps(3500f, 0f), Is.EqualTo(35f), "a ship of 3500 points: the same share");
+            Assert.That(tn.Hits[0].Damage, Is.EqualTo(t.Dps(100f, 10f) * t.HitEvery).Within(0.2f), "a rock does a rock's share of the damage a second at the moment it was thrown");
         }
 
         [Test]
-        public void TheClockRunsBackOnlyAfterTheGrace()
+        public void TheCountOfSecondsOutsideRunsBackOnlyAfterTheGrace()
         {
             var sim = Game(out var ship, out var taker, 120f);
             sim.Step(10 * 30);
@@ -108,7 +108,21 @@ namespace GD.Features.Rim.Tests
             Put(sim, ship, 120f);
             sim.Step(2 * 30);
             Assert.That(taker.Hits.Count, Is.InRange(1, 2));
-            Assert.That(taker.Hits.Max(h => h.Damage), Is.LessThan(before * 0.8f), $"a fresh start: smaller hits again ({before} before)");
+            Assert.That(taker.Hits.Max(h => h.Damage), Is.EqualTo(before).Within(before * 0.01f), $"the same spot, the same hit ({before} before): damage never depended on the count");
+        }
+
+        [Test]
+        public void ANewCrossingWaitsForItsFirstRockButAHopInsideTheGraceDoesNot()
+        {
+            var sim = Game(out var ship, out var taker, 120f);
+            var storm = sim.World.Find<Storm>();
+            sim.Step(3 * 30);
+            while (storm.Get(ship).Wait != 3) sim.Step();   // a rock is about to be thrown
+            var landed = storm.Get(ship).Landed;
+            Put(sim, ship, 50f); sim.Step(1);
+            Put(sim, ship, 120f);
+            sim.Step(20);
+            Assert.That(storm.Get(ship).Landed, Is.GreaterThan(landed), "a hop in and out within the grace: the throw that was about to happen is not delayed again (a fresh crossing waits 0.6 s + 0.5 s of flight = 33 ticks)");
         }
 
         [Test]
@@ -187,8 +201,8 @@ namespace GD.Features.Rim.Tests
         [TestCase("\"maxRocks\":6", "\"maxRocks\":0", "maxRocks")]
         [TestCase("\"maxRocks\":6", "\"maxRocks\":17", "maxRocks")]
         [TestCase("\"hitEvery\":0.6", "\"hitEvery\":0", "hitEvery")]
-        [TestCase("\"warnFrom\":0.88", "\"warnFrom\":1.5", "warnFrom")]
-        [TestCase("\"pctPerBeyond\":30", "\"pctPerBeyond\":-1", "pctPerBeyond")]
+        [TestCase("\"warnCells\":25", "\"warnCells\":0", "warnCells")]
+        [TestCase("\"pctPerCell\":0.3", "\"pctPerCell\":-1", "pctPerCell")]
         [TestCase("\"edge\":0.5", "\"edge\":-1", "edge")]
         [TestCase("\"maxRocks\":6", "\"maxRocks\":1", "maxRocks")]   // 1 rock × 0.6 s cannot hold a rock that flies 0.5 s... it can; with flight 5 s it cannot (below)
         public void BadNumbersAreRefusedByName(string was, string now, string name)

@@ -92,7 +92,7 @@ namespace GD.Features.Map.View.Tests
             screen.Pose(1f, "System");
             var sim = Sim();
             var (middle, radius, k) = screen.Circle;
-            Assert.AreEqual(195f, radius / k, .01f, "the whole system's 195 cells fill the circle");
+            Assert.AreEqual(975f, radius / k, .01f, "the whole system's 975 cells fill the circle");
             void Tap(Vector2 stage, Vec2 expected, string what)
             {
                 screen.TapAt(stage);
@@ -105,11 +105,11 @@ namespace GD.Features.Map.View.Tests
                 Assert.IsTrue(course.HasValue, what + ": the ship flies there");
                 Assert.AreEqual(expected.X, course.Value.X, .05f, what + ": Flight keeps that point");
             }
-            Tap(middle, new Vec2(27, 9), "the middle is the star");
-            Tap(middle + new Vector2(radius, 0), new Vec2(222, 9), "the east rim");
-            Tap(middle + new Vector2(0, -radius / 2f), new Vec2(27, 9 + 97.5f), "half way north (up the screen)");
-            Tap(middle + new Vector2(-2 * radius, 0), new Vec2(27 - 195, 9), "outside the circle: clamped to the rim");
-            Tap(middle + new Vector2(radius, radius), new Vec2(27 + 137.89f, 9 - 137.89f), "outside to the south-east: the rim that way");
+            Tap(middle, new Vec2(-221, 21), "the middle is the star");
+            Tap(middle + new Vector2(radius, 0), new Vec2(754, 21), "the east rim");
+            Tap(middle + new Vector2(0, -radius / 2f), new Vec2(-221, 21 + 487.5f), "half way north (up the screen)");
+            Tap(middle + new Vector2(-2 * radius, 0), new Vec2(-221 - 975, 21), "outside the circle: clamped to the rim");
+            Tap(middle + new Vector2(radius, radius), new Vec2(-221 + 689.46f, 21 - 689.46f), "outside to the south-east: the rim that way");
             screen.Tick(.2f);
             Assert.IsTrue(screen.GetComponentsInChildren<Image>(true).Any(i => i.name == "Target" && i.gameObject.activeSelf), "the course's end is marked");
             Assert.AreEqual(MapState.System, screen.Level, "the map stays open on the system while the ship flies");

@@ -1,28 +1,28 @@
 {
   "version": 1,
   "name": "rim",
-  "note": "The soft border of Sol (data/rim.json). The Nano flies east from the start and past the rim (the circle is 195 cells round the star at 27, 9: the rim is at x = 222 on this line) to 10 cells beyond it (5 % of the radius), reaching it at about tick 850. Nothing stops it. A rock hits it every 0.6 s (the storm does 1.4 % of the ship's points a second at first, more with every second outside and with the distance), the shield takes the hits first (it is gone by tick 1500), then the hull. At tick 1500 it turns back, hurt but not lost; inside again the clock runs back to 0 after the 4 s grace, nothing falls any more and the shield recharges.",
+  "note": "The soft border of Sol (data/rim.json). The Nano flies east from the start and past the rim (the circle is 975 cells round the star at -221, 21: the rim is at x = 754 on this line) to 10 cells beyond it, crossing it at about tick 2850. Nothing stops it. A rock hits it every 0.6 s (the storm does 1.4 % of the ship's points a second plus 0.22 % for every cell beyond the rim: about 3.6 % a second here, the same all the time), the shield takes the hits first (it is gone by tick 3400), then the hull. At tick 3600 it turns back, hurt but not lost; inside again the clock runs back to 0 after the 4 s grace, nothing falls any more and the shield recharges.",
   "start": {
     "seed": 1
   },
   "steps": [
-    { "at": 1, "command": { "type": "move.to", "entity": 1, "point": [232, 9] } },
+    { "at": 1, "command": { "type": "move.to", "entity": 1, "point": [764, 21] } },
     { "at": 1, "snapshot": "start" },
-    { "at": 800, "expect": { "path": "entities[id=1].outside", "value": 0 } },
-    { "at": 800, "expect": { "path": "entities[id=1].landed", "value": 0 } },
-    { "at": 800, "expect": { "path": "entities[id=1].hp", "value": 100 } },
-    { "at": 1100, "snapshot": "at-the-rim" },
-    { "at": 1100, "expect": { "path": "entities[id=1].landed", "value": 13, "tolerance": 3 } },
-    { "at": 1100, "expect": { "path": "entities[id=1].shield", "value": 28, "tolerance": 8 } },
-    { "at": 1100, "expect": { "path": "entities[id=1].hp", "value": 100 } },
-    { "at": 1500, "snapshot": "storm" },
-    { "at": 1500, "expect": { "path": "entities[id=1].shield", "value": 0 } },
-    { "at": 1500, "expect": { "path": "entities[id=1].hp", "value": 56, "tolerance": 12 } },
-    { "at": 1500, "command": { "type": "move.to", "entity": 1, "point": [120, 9] } },
-    { "at": 2700, "snapshot": "back" },
-    { "at": 2700, "expect": { "path": "entities[id=1].outside", "value": 0 } },
-    { "at": 2700, "expect": { "path": "entities[id=1].beyond", "value": 0 } },
-    { "at": 2700, "expect": { "path": "entities[id=1].hp", "value": 100 } },
-    { "at": 2700, "expect": { "path": "entities[id=1].shield", "value": 50 } }
+    { "at": 2800, "expect": { "path": "entities[id=1].outside", "value": 0 } },
+    { "at": 2800, "expect": { "path": "entities[id=1].landed", "value": 0 } },
+    { "at": 2800, "expect": { "path": "entities[id=1].hp", "value": 100 } },
+    { "at": 3100, "snapshot": "at-the-rim" },
+    { "at": 3100, "expect": { "path": "entities[id=1].landed", "value": 13, "tolerance": 3 } },
+    { "at": 3100, "expect": { "path": "entities[id=1].shield", "value": 28, "tolerance": 8 } },
+    { "at": 3100, "expect": { "path": "entities[id=1].hp", "value": 100 } },
+    { "at": 3600, "snapshot": "storm" },
+    { "at": 3600, "expect": { "path": "entities[id=1].shield", "value": 0 } },
+    { "at": 3600, "expect": { "path": "entities[id=1].hp", "value": 56, "tolerance": 12 } },
+    { "at": 3600, "command": { "type": "move.to", "entity": 1, "point": [120, 9] } },
+    { "at": 7100, "snapshot": "back" },
+    { "at": 7100, "expect": { "path": "entities[id=1].outside", "value": 0 } },
+    { "at": 7100, "expect": { "path": "entities[id=1].beyond", "value": 0 } },
+    { "at": 7100, "expect": { "path": "entities[id=1].hp", "value": 100 } },
+    { "at": 7100, "expect": { "path": "entities[id=1].shield", "value": 50 } }
   ]
 }

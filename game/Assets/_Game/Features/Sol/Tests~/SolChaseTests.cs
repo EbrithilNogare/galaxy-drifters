@@ -24,9 +24,9 @@ namespace GD.Features.Sol.Tests
             npc.Follow = player; npc.Keep = 8f;   // what Combat sets when it is hit
             sim.Send(new Command(Commands.MoveTo, player, circle.Middle + new Vec2(circle.Radius * 1.4f, 0)));
             float most = 0f, nearest = float.MinValue, far = 0f;
-            for (int t = 0; t < 160 * 30; t++)
+            for (int t = 0; t < 800 * 30; t++)
             {
-                if (t % 20 == 0) sim.Send(new Command("debug.heal", player));   // the storm beyond the rim would end the flight: the chase is what is tested
+                sim.Send(new Command("debug.heal", player));   // the storm beyond the rim would end the flight: the chase is what is tested
                 sim.Step();
                 var away = (sim.World.Bodies.Get(chaser).Pos - circle.Middle).Length;
                 most = System.Math.Max(most, away);

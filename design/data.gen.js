@@ -1796,10 +1796,10 @@ window.GDD_DATA = {
   {
    "id": "sol",
    "system": "sol",
-   "rimGap": 10,
-   "sector": 47,
-   "perSector": 1,
-   "maxPerSector": 2,
+   "rimGap": 50,
+   "count": 50,
+   "beltRadius": 205,
+   "beltShare": 0.92,
    "ores": [
     "iron"
    ],
@@ -2084,7 +2084,7 @@ window.GDD_DATA = {
  "rim": [
   {
    "id": "default",
-   "warnFrom": 0.88,
+   "warnCells": 25,
    "graceSeconds": 4,
    "hitEvery": 0.6,
    "flightSeconds": 0.5,
@@ -2092,8 +2092,7 @@ window.GDD_DATA = {
    "maxRocks": 6,
    "edge": 0.5,
    "pctBase": 1.4,
-   "pctPerSecond": 0.1,
-   "pctPerBeyond": 30,
+   "pctPerCell": 0.22,
    "look": {
     "launch": 42,
     "rockSize": 1.3,
@@ -2103,7 +2102,7 @@ window.GDD_DATA = {
     "fieldCell": 11,
     "fieldPool": 72,
     "fieldReach": 55,
-    "fieldFull": 0.12,
+    "fieldFull": 23,
     "fieldMax": 0.7,
     "fieldSize": 3.2,
     "fieldDrift": 2,
@@ -3176,9 +3175,9 @@ window.GDD_DATA = {
    ],
    "startX": 0,
    "startY": 0,
-   "starX": 27,
-   "starY": 9,
-   "crossSeconds": 120,
+   "starX": -221,
+   "starY": 21,
+   "crossSeconds": 600,
    "orbitsTo": 0.9,
    "stations": [
     {

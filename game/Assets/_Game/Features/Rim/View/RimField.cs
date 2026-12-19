@@ -7,8 +7,8 @@ using UnityEngine;
 namespace GD.Features.Rim.View
 {
     /// <summary>The faint field of drifting rocks beyond the rim, so the danger is seen before it is crossed. The space is a lattice of squares of <see cref="RimLook.FieldCell"/> cells; each square may hold one rock at a place that
-    /// is a hash of the square (so a rock is always in the same place and nothing is stored), only outside the circle, the likelier the further out (none at the rim, <see cref="RimLook.FieldMax"/> from <see cref="RimLook.FieldFull"/> of the
-    /// radius out). Only the squares within <see cref="RimLook.FieldReach"/> cells of the ship get an object: a pool of <see cref="RimLook.FieldPool"/> stones (the hard cap), kept on their squares while the ship moves, shrunk to nothing
+    /// is a hash of the square (so a rock is always in the same place and nothing is stored), only outside the circle, the likelier the further out (none at the rim, <see cref="RimLook.FieldMax"/> from <see cref="RimLook.FieldFull"/> cells
+    /// out, so the look does not change when a system is wider). Only the squares within <see cref="RimLook.FieldReach"/> cells of the ship get an object: a pool of <see cref="RimLook.FieldPool"/> stones (the hard cap), kept on their squares while the ship moves, shrunk to nothing
     /// at the edge of the reach so none pops. A rock wanders in a loop (<see cref="RimLook.FieldDrift"/> cells, <see cref="RimLook.FieldPeriod"/> seconds) and tumbles. Not entities: nothing in the Sim reads them.</summary>
     public sealed class RimField
     {
@@ -56,7 +56,7 @@ namespace GD.Features.Rim.View
         {
             var key = Key(ix, iz);
             var at = new Vec2((ix + 0.15f + 0.7f * Unit(key, 1)) * look.FieldCell, (iz + 0.15f + 0.7f * Unit(key, 2)) * look.FieldCell);
-            var beyond = place.Radius > 0f ? ((at - place.Middle).Length - place.Radius) / place.Radius : 0f;
+            var beyond = place.Radius > 0f ? (at - place.Middle).Length - place.Radius : 0f;   // cells beyond the circle: a look on the screen, not a share of the system's size
             if (beyond <= 0f) return null;
             var chance = look.FieldMax * Mathf.Clamp01(beyond / look.FieldFull);
             return Unit(key, 3) < chance ? at : (Vec2?)null;

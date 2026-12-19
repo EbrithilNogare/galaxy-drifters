@@ -54,22 +54,29 @@ namespace GD.Features.Mining.Tests
         /// <summary>What picking up a rock does to the world: it is marked taken (Mining does it when the ship reaches the rock); the rest is the rules' own.</summary>
         static void Take(Simulation sim, int rock) => sim.World.Pickups.Get(rock).Taken = sim.Tick;
 
+        /// <summary>The rocks within the belt round the station, and the rest.</summary>
+        static (int belt, int far) Split(Simulation sim, List<(int Id, Vec2 At)> rocks, OreField field)
+        {
+            var home = sim.World.Bodies.Get(2).Pos;   // entity 2 is Earth Station
+            var belt = rocks.Count(r => (r.At - home).Length < field.BeltRadius);
+            return (belt, rocks.Count - belt);
+        }
+
         [Test]
-        public void RocksLieOverTheWholeSystemNotOnlyAroundTheBase()
+        public void RocksLieOverTheWholeSystemButMostlyInTheStarterBeltRoundTheStation()
         {
             var sim = Game(out var player);
             var field = Field();
             var rocks = Rocks(sim);
             var disc = field.DiscIn(Circle(sim, player));
-            Assert.That(disc.Radius, Is.EqualTo(185f), "the system's 195 cells less the rim gap");
-            Assert.That(rocks.Count, Is.InRange(48, 56), "about 52: one a sector of 47 cells (decisions 2026-12-15: the density the user picked)");
-            float From(Vec2 p, float dx, float dy) => (p.X - disc.Middle.X) * dx + (p.Y - disc.Middle.Y) * dy;
-            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                Assert.That(rocks.Max(r => From(r.At, dx, dy)), Is.GreaterThan(disc.Radius * 0.75f), $"rocks out to the rim toward ({dx}, {dy})");
+            Assert.That(disc.Radius, Is.EqualTo(925f), "the system's 975 cells less the rim gap");
+            Assert.That(rocks.Count, Is.EqualTo(field.Count), "the field's count, the fixed starter rocks included");
+            var (belt, far) = Split(sim, rocks, field);
+            Assert.That((belt, far), Is.EqualTo(((int)System.Math.Round(field.Count * field.BeltShare), field.Count - (int)System.Math.Round(field.Count * field.BeltShare))), "the share in the belt, the rest far out");
             Assert.That(rocks.Max(r => (r.At - disc.Middle).Length), Is.LessThanOrEqualTo(disc.Radius), "every rock in the disc round the star");
+            Assert.That(rocks.Max(r => (r.At - disc.Middle).Length), Is.GreaterThan(disc.Radius * 0.6f), "a few rocks far out, in the rest of the system");
             Assert.That(rocks.Count(r => System.Math.Abs(r.At.X) < 65 && System.Math.Abs(r.At.Y) < 38), Is.GreaterThanOrEqualTo(2), "the start is pleasant: some rocks are on the first screen (about 130 x 75 cells)");
-            var counts = rocks.GroupBy(r => disc.SectorOf(r.At));
-            Assert.That(counts.Max(g => g.Count()), Is.LessThanOrEqualTo(field.MaxPerSector));
+            Assert.That(rocks.Where(r => r.Id <= 15).All(r => (r.At - sim.World.Bodies.Get(2).Pos).Length < field.BeltRadius), Is.True, "the fixed starter rocks (ids 8 to 15 of data/rocks.json) lie in the belt");
         }
 
         [Test]
@@ -91,8 +98,9 @@ namespace GD.Features.Mining.Tests
         {
             var sim = Game(out _);
             var fresh = Rocks(sim).Count;
+            var split0 = Split(sim, Rocks(sim), Field());
             int taken = 0;
-            for (int round = 0; round < 4 && taken < 200; round++)
+            for (int round = 0; round < 5 && taken < 200; round++)
             {
                 foreach (var (id, _) in Rocks(sim)) { Take(sim, id); taken++; }
                 sim.Step(25 * 30);   // data/orefield.json respawnSeconds 20, and the taken rocks break up
@@ -100,9 +108,7 @@ namespace GD.Features.Mining.Tests
             }
             Assert.That(taken, Is.GreaterThanOrEqualTo(200));
             var field = Field();
-            var disc = field.DiscIn(Circle(sim, 1));
-            var perSector = Rocks(sim).GroupBy(r => disc.SectorOf(r.At));
-            Assert.That(perSector.Max(g => g.Count()), Is.LessThanOrEqualTo(field.MaxPerSector), "no sector is over its cap, however much was taken");
+            Assert.That(Split(sim, Rocks(sim), field), Is.EqualTo(split0), "the belt and the far field hold what they held, however much was taken");
         }
 
         [Test]
@@ -162,8 +168,12 @@ namespace GD.Features.Mining.Tests
             Assert.That(a, Is.Not.EqualTo(c));
         }
 
-        [TestCase("\"maxPerSector\": 2", "\"maxPerSector\": 1", "maxPerSector")]
-        [TestCase("\"rimGap\": 10", "\"rimGap\": -5", "rimGap")]
+        [TestCase("\"beltShare\": 0.92", "\"beltShare\": 1.5", "beltShare")]
+        [TestCase("\"beltRadius\": 205", "\"beltRadius\": 5", "beltRadius")]
+        [TestCase("\"beltRadius\": 205", "\"beltRadius\": 60", "cannot keep")]   // 46 rocks 9 cells apart do not fit in 60 cells of radius
+        [TestCase("\"beltShare\": 0.92", "\"beltShare\": 0", "beltShare")]
+        [TestCase("\"count\": 50", "\"count\": 0", "count")]
+        [TestCase("\"rimGap\": 50", "\"rimGap\": -5", "rimGap")]
         [TestCase("\"weights\": [1]", "\"weights\": [1, 1]", "weights")]
         [TestCase("\"richMax\": 1.5", "\"richMax\": 0.9", "richMax")]
         [TestCase("\"ores\": [\"iron\"]", "\"ores\": [\"unobtainium\"]", "unobtainium")]

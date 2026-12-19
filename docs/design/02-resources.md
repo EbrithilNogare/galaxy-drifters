@@ -24,9 +24,9 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 - Same model in space and in the cargo.
 
 ### The ore field
-- Sol holds Iron only today. 8 fixed rocks (`data/rocks.json`) plus the field (`data/orefield.json`).
-- The system's circle, less `rimGap` from the rim, is cut into sectors round the star. A new game puts 1 rock at a random spot of each sector (max 2); in Sol about 50 rocks.
-- A rock taken is replaced 20 s later at a random free sector, so the count is steady. Nothing appears in the station, near a ship or near another rock. Seeded: same seed, same field.
+- Sol holds Iron only today. 8 fixed starter rocks beside the start (`data/rocks.json`, not scaled with the system) plus the field (`data/orefield.json`).
+- The system's circle, less `rimGap` from the rim, holds `count` rocks (50 in Sol, the fixed ones included), `beltShare` of them (0.92) in the **starter belt**, a disc of `beltRadius` (205 cells) round the home station, the rest anywhere else: the system is 5 times wider (decisions 2026-12-19) but the first 30 minutes stay a short loop. The fixed starter rocks lie in the belt.
+- A rock taken is replaced 20 s later at a random clear spot of the same part (belt or far), so the count and the spread stay. Nothing appears in the station, near a ship or near another rock. Seeded: same seed, same field.
 - The View draws only rocks within 150 cells of the ship or in its queue.
 
 ### Salvage

@@ -16,7 +16,7 @@
       { "name": "Neptune",  "type": "gas",    "au": 30.1,  "period": 60189.7, "l0": 304.88, "e": 0.0086, "peri": 44.9648 },
       { "name": "Pluto",    "type": "rocky",  "au": 39.5,  "period": 90553, "l0": 238.929, "e": 0.2488, "peri": 224.0689 }
     ],
-    "startX": 0, "startY": 0, "starX": 27, "starY": 9, "crossSeconds": 120, "orbitsTo": 0.9,
+    "startX": 0, "startY": 0, "starX": -221, "starY": 21, "crossSeconds": 600, "orbitsTo": 0.9,
     "stations": [
       { "name": "Earth Station", "body": "Earth", "model": "station_disc", "x": 89, "y": 6, "cells": 105 }
     ],

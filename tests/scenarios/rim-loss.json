@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "rim-loss",
-  "note": "Too far out, too long. The Nano flies 30 % past the rim of Sol (x = 280 on the line east of the star, 58 cells beyond the rim) and stays. The rocks are heavier the further out it is and the longer it stays: the shield is gone in seconds, the hull soon after, and the ship is lost like in a fight: ship.lost, the free ship wakes at the station (0, 0), inside the circle, with nothing falling on it any more.",
+  "note": "Too far out, too long. The Nano flies 30 % past the rim of Sol (x = 1046 on the line east of the star, 292 cells beyond the rim) and stays. The rocks are heavier the further out it is and the longer it stays: the shield is gone in seconds, the hull soon after, and the ship is lost like in a fight: ship.lost, the free ship wakes at the station (0, 0), inside the circle, with nothing falling on it any more.",
   "start": {
     "seed": 1
   },
@@ -12,8 +12,8 @@
         "type": "move.to",
         "entity": 1,
         "point": [
-          280,
-          9
+          1046,
+          21
         ]
       }
     },
@@ -22,7 +22,7 @@
       "snapshot": "start"
     },
     {
-      "at": 1260,
+      "at": 3600,
       "expect": {
         "event": "ship.lost",
         "entity": 1,
@@ -30,32 +30,32 @@
       }
     },
     {
-      "at": 2400,
+      "at": 4700,
       "snapshot": "woken"
     },
     {
-      "at": 2400,
+      "at": 4700,
       "expect": {
         "path": "entities[id=1].ship",
         "value": "nano"
       }
     },
     {
-      "at": 2400,
+      "at": 4700,
       "expect": {
         "path": "entities[id=1].hp",
         "value": 100
       }
     },
     {
-      "at": 2400,
+      "at": 4700,
       "expect": {
         "path": "entities[id=1].outside",
         "value": 0
       }
     },
     {
-      "at": 2400,
+      "at": 4700,
       "expect": {
         "path": "entities[id=1].pos[0]",
         "value": 0,
@@ -63,7 +63,7 @@
       }
     },
     {
-      "at": 2400,
+      "at": 4700,
       "expect": {
         "path": "entities[id=1].pos[1]",
         "value": 0,

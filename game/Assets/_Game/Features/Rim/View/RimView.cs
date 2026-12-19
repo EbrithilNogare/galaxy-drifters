@@ -172,7 +172,7 @@ namespace GD.Features.Rim.View
             if (warning == null) return;
             var mode = RimWarning.Mode.None;
             if (storm.Beyond > 0f) mode = RimWarning.Mode.Storm;
-            else if (place.Radius > 0f && (pos - place.Middle).Length >= place.Radius * tuning.WarnFrom) mode = RimWarning.Mode.Near;
+            else if (place.Radius > 0f && (pos - place.Middle).Length >= place.Radius - tuning.WarnCells) mode = RimWarning.Mode.Near;
             var cam = view.Camera.Camera;
             if (!cam || mode != RimWarning.Mode.Storm) { warning.Show(mode, clock, Vector2.zero, Vector2.zero, 0f); return; }
             var a = cam.WorldToViewportPoint(here);
