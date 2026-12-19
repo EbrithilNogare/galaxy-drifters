@@ -34,7 +34,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (speed = class speed + thrust ÷ mass).
 - **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. M3 and M4 also cost the ore from the cargo and the salvage listed in `modules[].needs` (`data/modules.json`): the Buy list dims an offer that lacks any and says what is missing ("Missing 50 Titanium, 6 Scrap"), a press is refused until it is there, buying takes it. Selling back pays half the price, only for copies not fitted.
 - **Models:** an M4 Shield, Generator and Cargo show their own `module_<kind>_2x2_m4` model on Fit and in the module list (`ModuleKind.ModelOf`).
-- Earth Station sells what `data/shops.json` lists (M1 and M3 sets today).
+- Earth Station sells what `data/shops.json` lists: every module at M1 and M2, and an M3 set.
 
 ### Power
 - Fit shows power made vs needed and the ship's battery. Built-in power = 2 + 1 per engine and laser slot, plus a built-in battery; a Generator adds more (`data/fit.json`).
@@ -54,5 +54,5 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - **Paints** (`looks` in `design/gdd-data.js`): some bought at stations, two won in side threads (`09-world.md`); each works on every ship and recolours only the outside paint channels.
 - **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
 - **Skill modules:** Mining robot, Cloak (`08-progress.md` → Skills).
-- Shops for the Generator, Pickup Booster, Heavy Laser, M2 and M4 (`data/shops.json` lists none today).
+- Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

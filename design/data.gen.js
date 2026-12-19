@@ -2389,8 +2389,26 @@ window.GDD_DATA = {
     "thruster",
     "cargo",
     "shield",
+    "generator",
     "laser",
-    "repair"
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "earth2",
+   "station": "Earth Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
    ]
   },
   {

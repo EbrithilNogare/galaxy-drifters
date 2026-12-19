@@ -69,10 +69,10 @@ namespace GD.Features.Trade.Tests
             Assert.That(Locker.Of(sim.World, player).Items.Count("repair", 1), Is.EqualTo(1));
             Do(sim, TradeFeature.BuyOf("repair", 1), player);
             Assert.That((Purse(sim, player).Lode, Purse(sim, player).Message), Is.EqualTo((200, "Not enough lode.")));
-            Do(sim, TradeFeature.BuyOf("heavy", 1), player);
-            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "the shop is a short tier 1 list");
-            Do(sim, TradeFeature.BuyOf("shield", 2), player);
-            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"));
+            Do(sim, TradeFeature.BuyOf("repair", 3), player);
+            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "Earth's M3 list has no Repair Bot");
+            Do(sim, TradeFeature.BuyOf("shield", 4), player);
+            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "M4 only at far stations");
         }
 
         [Test]
