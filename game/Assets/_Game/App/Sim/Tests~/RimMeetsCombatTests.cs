@@ -32,14 +32,14 @@ namespace GD.App.Sim.Tests
 
         static float Points(Simulation sim, int player) { var f = sim.World.Find<Fighter>().Get(player); return f.Hp + f.Shield; }
 
-        /// <summary>Flies the ship to the point <paramref name="beyond"/> (a fraction of the radius) past the rim, east of the star, and then (after <paramref name="stay"/> seconds out there, or at once when 0) back to the star.
+        /// <summary>Flies the ship to the point <paramref name="cells"/> past the rim, east of the star, and then (after <paramref name="stay"/> seconds out there, or at once when 0) back to the star.
         /// Returns the lowest hp + shield on the way (of <c>total</c>), the seconds spent outside and whether the ship was lost.</summary>
-        static (float lowest, float total, float seconds, bool lost) Trip(string ship, float beyond, float stay)
+        static (float lowest, float total, float seconds, bool lost) Trip(string ship, float cells, float stay)
         {
             var sim = Game(out var player, ship == "nano" ? null : ship);   // the Nano is the start kit (shield, thruster), the others fly with nothing fitted
             var c = Circle(sim, player);
             sim.World.Bodies.Set(player, Body.At(c.Middle + new Vec2(c.Radius - 3f, 0)));
-            sim.Send(new Command(Commands.MoveTo, player, c.Middle + new Vec2(c.Radius * (1f + beyond), 0)));
+            sim.Send(new Command(Commands.MoveTo, player, c.Middle + new Vec2(c.Radius + cells, 0)));
             var total = Points(sim, player);
             float lowest = total; int out_ = 0, outAt = 0; bool lost = false, back = false;
             for (int t = 0; t < 240 * 30 && !lost; t++)
@@ -47,7 +47,7 @@ namespace GD.App.Sim.Tests
                 sim.Step();
                 var d = (sim.World.Bodies.Get(player).Pos - c.Middle).Length;
                 if (d > c.Radius) out_++;
-                if (!back && d >= c.Radius * (1f + beyond) - 1f) { if (outAt == 0) outAt = t; if (t - outAt >= stay * 30) { back = true; sim.Send(new Command(Commands.MoveTo, player, c.Middle)); } }
+                if (!back && d >= c.Radius + cells - 1f) { if (outAt == 0) outAt = t; if (t - outAt >= stay * 30) { back = true; sim.Send(new Command(Commands.MoveTo, player, c.Middle)); } }
                 lowest = System.Math.Min(lowest, Points(sim, player));
                 foreach (var e in sim.Events.Items) if (e.Type == ShipEvents.Lost) lost = true;
                 if (back && d < c.Radius - 10f && t > outAt + 60) break;
@@ -55,29 +55,35 @@ namespace GD.App.Sim.Tests
             return (lowest, total, out_ / 30f, lost);
         }
 
+        /// <summary>The storm by distance (decisions 2026-12-19: cells beyond the rim, no timer; the system is 975 cells of radius, but nothing here depends on that): what a trip costs a ship, in a table of cells out and seconds there.</summary>
         [Test]
-        public void TheDamageOverTimeAndDistanceOfANanoAndAMaxTransporter()
+        public void TheDamageByDistanceOfANanoAndAMaxTransporter()
         {
             var rows = new List<string>();
             var results = new Dictionary<(string, float, float), (float lowest, float total, float seconds, bool lost)>();
             foreach (var ship in new[] { "nano", "maxt" })
-                foreach (var (beyond, stay) in new[] { (0.1f, 0f), (0.1f, 5f), (0.05f, 20f), (0.05f, 35f), (0.2f, 0f), (0.5f, 0f) })
+                foreach (var (cells, stay) in new[] { (2f, 0f), (10f, 0f), (20f, 0f), (50f, 0f), (10f, 5f), (10f, 20f), (10f, 35f), (2f, 20f), (2f, 60f) })
                 {
-                    var r = results[(ship, beyond, stay)] = Trip(ship, beyond, stay);
-                    rows.Add($"{ship,-4} {beyond * 100,3:0} % out, back after {stay,3:0} s there: {r.seconds,5:0.0} s outside, lost {100f * (r.total - r.lowest) / r.total,5:0.0} % of {r.total:0} points, {(r.lost ? "LOST" : "survives")}");
+                    var r = results[(ship, cells, stay)] = Trip(ship, cells, stay);
+                    rows.Add($"{ship,-4} {cells,3:0} cells out, back after {stay,3:0} s there: {r.seconds,5:0.0} s outside, lost {100f * (r.total - r.lowest) / r.total,5:0.0} % of {r.total:0} points, {(r.lost ? "LOST" : "survives")}");
                 }
             TestContext.Out.WriteLine(string.Join("\n", rows));
-            var kit = results[("nano", 0.1f, 0f)]; var big = results[("maxt", 0.1f, 0f)];
-            Assert.That((kit.total - kit.lowest) / kit.total, Is.InRange(0.12f, 0.22f), "the fitted Nano: back at once from 10 % out costs about 15 to 20 % of its points");
-            Assert.That((big.total - big.lowest) / big.total, Is.InRange(0.25f, 0.55f), "the Max Transporter (3.25 cells a second, nothing fitted): the same share a second, but it is out longer");
+            float Share((string, float, float) key) => (results[key].total - results[key].lowest) / results[key].total;
+            Assert.That(Share(("nano", 2f, 0f)), Is.LessThan(0.06f), "a Nano that touches the rim and turns loses almost nothing");
+            Assert.That(Share(("nano", 20f, 0f)), Is.InRange(0.12f, 0.22f), "the fitted Nano: back at once from 20 cells out costs about 15 to 20 % of its points");
+            Assert.That(Share(("maxt", 20f, 0f)), Is.InRange(0.25f, 0.55f), "the Max Transporter (3.25 cells a second, nothing fitted): the same share a second, but it is out longer");
             foreach (var ship in new[] { "nano", "maxt" })
             {
-                Assert.That(results[(ship, 0.1f, 0f)].lost, Is.False, ship + ": 10 % out and straight back survives");
-                Assert.That(results[(ship, 0.1f, 5f)].lost, Is.False, ship + ": five seconds there as well: hurt, not lost");
-                Assert.That(results[(ship, 0.05f, 35f)].lost, Is.True, ship + ": 30 to 40 s just outside: lost");
-                Assert.That(results[(ship, 0.5f, 0f)].lost, Is.True, ship + ": 50 % out: lost, whenever it turns back");
+                Assert.That(results[(ship, 10f, 0f)].lost, Is.False, ship + ": 10 cells out and straight back survives");
+                Assert.That(results[(ship, 20f, 0f)].lost, Is.False, ship + ": 20 cells out and straight back: hurt, not lost");
+                Assert.That(results[(ship, 10f, 5f)].lost, Is.False, ship + ": five seconds there as well: hurt, not lost");
+                Assert.That(results[(ship, 10f, 20f)].lost, Is.False, ship + ": 20 s just outside: hurt, not lost");
+                Assert.That(results[(ship, 10f, 35f)].lost, Is.True, ship + ": 35 s just outside: lost");
+                Assert.That(results[(ship, 50f, 0f)].lost, Is.True, ship + ": 50 cells out: lost, whenever it turns back");
             }
-            Assert.That(results[("nano", 0.05f, 20f)].lost, Is.False, "20 s just outside: the Nano is hurt, not lost");
+            Assert.That(Share(("nano", 2f, 20f)), Is.LessThan(Share(("nano", 10f, 20f))), "the same 20 s, further out: more damage");
+            Assert.That(results[("maxt", 2f, 60f)].lost, Is.True, "a minute even at 2 cells: a big ship with nothing fitted is lost");
+            Assert.That(Share(("nano", 2f, 60f)), Is.LessThan(0.5f), "while the Nano's shield regenerates about as fast as the storm hits at 2 cells");
         }
 
         [Test]
