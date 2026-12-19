@@ -16,7 +16,7 @@ Landscape only (phone and desktop); the Android and iOS builds turn between land
 - No virtual stick, no action buttons.
 
 ### Fighting
-- Click or tap another ship: four corner brackets say who it is: green your own and friendly pilots (their rank and call sign are on their tag), grey neutral, orange hostile (angry), red under attack or attacking you. A ship you may fight is also focused: name and two thin bars (shield over HP). Click in empty space drops the marker and moves.
+- Click or tap another ship: four corner brackets say who it is: green your own and friendly pilots (their star badge, call sign and bars are on their tag, which moves with the ship to a hundredth of a pixel, never snapped), grey neutral, orange hostile (angry), red under attack or attacking you. A ship you may fight is also focused: name and two thin bars (shield over HP). Click in empty space drops the marker and moves.
 - Double-click or double-tap: lasers burn beams at it; again: stop. Focusing another ship also stops them. Turrets turn toward the target on their own; the ship keeps heading where it flies.
 - Combat rules: `04-combat-death.md`.
 - Click an ore or a wreck to pick it up (`02-resources.md`). A tapped rock gets four orange L-shaped corners; a queued one dimmer.

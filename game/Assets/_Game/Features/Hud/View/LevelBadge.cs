@@ -11,8 +11,8 @@ namespace GD.Features.Hud.View
     /// (the Levels feature not in the game) the number alone, large.</summary>
     public sealed class LevelBadge
     {
-        Image xp, glow, core, orbit;
-        readonly Image[] steps = new Image[6];
+        Image xp;
+        RankStar star;
         UiText number, alone;
         float h, w, zf;
         int shownLevel = -1, shownSteps = -1;
@@ -23,7 +23,7 @@ namespace GD.Features.Hud.View
         public static int Width(bool big) => Mathf.CeilToInt(Frames.HexWidth(Height(big)));
 
         /// <summary>How many step stars show now, and the class's letter (the tests read them).</summary>
-        public int StepsShown { get { var n = 0; foreach (var s in steps) if (s.enabled) n++; return n; } }
+        public int StepsShown => star.StepsShown;
         public string Letter => shownLetter;
         public float XpShare => xp.fillAmount;
 
@@ -40,18 +40,8 @@ namespace GD.Features.Hud.View
             self.xp = Kit.Rect("Xp", rt, 0, 0, self.w, hh).gameObject.AddComponent<Image>();
             self.xp.sprite = Frames.HexRing(hh, 2f * self.zf); self.xp.color = Palette.Holo; self.xp.raycastTarget = false;
             self.xp.type = Image.Type.Filled; self.xp.fillMethod = Image.FillMethod.Radial360; self.xp.fillOrigin = (int)Image.Origin360.Top; self.xp.fillClockwise = true;
-            float cx = self.w / 2f, cy = hh * .4f, or = hh * .21f;
-            self.orbit = Kit.Rect("Orbit", rt, cx - or, cy - or, 2 * or, 2 * or).gameObject.AddComponent<Image>();
-            self.orbit.sprite = Frames.Ring(.045f); self.orbit.color = Palette.A(Palette.Holo, .3f); self.orbit.raycastTarget = false;
-            self.glow = Kit.Rect("Star glow", rt, cx, cy, 0, 0).gameObject.AddComponent<Image>();
-            self.glow.sprite = Frames.Soft(); self.glow.raycastTarget = false;
-            self.core = Kit.Rect("Star", rt, cx, cy, 0, 0).gameObject.AddComponent<Image>();
-            self.core.sprite = Frames.Disc(); self.core.raycastTarget = false;
-            for (var i = 0; i < self.steps.Length; i++)
-            {
-                self.steps[i] = Kit.Icon(rt, "Star", 0, 0, 7f * self.zf / Icons.Size);
-                self.steps[i].enabled = false;
-            }
+            float cx = self.w / 2f, cy = hh * .4f;
+            self.star = RankStar.Build(rt, cx, cy, hh, 7f * self.zf);   // the same part as the tag over a friendly pilot (Sol)
             self.number = Kit.Text(rt, "1", cx, hh * .72f, Palette.Ink, .85f * self.zf, .5f, TextLook.Glow);
             self.alone = Kit.Text(rt, "1", cx, (hh - UiFont.Cap * 2f * self.zf) / 2f, Palette.White, 2f * self.zf, .5f, TextLook.Glow);   // no ranks: the number alone, large
             return self;
@@ -66,34 +56,11 @@ namespace GD.Features.Hud.View
             xp.fillAmount = share;
             number.Text = alone.Text = level.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var has = rank.HasValue;
-            glow.enabled = core.enabled = orbit.enabled = has;
+            star.Show(has);
             number.gameObject.SetActive(has); alone.gameObject.SetActive(!has);
-            float cx = w / 2f, cy = h * .4f;
-            for (var i = 0; i < this.steps.Length; i++) this.steps[i].enabled = false;
             if (!has) return;
             var r = rank.Value;
-            float star = (4.5f + 5.5f * Mathf.Clamp01(r.Size)) * h / 58f, glowR = star * 2.2f;   // the class's star: bigger and whiter up the classes
-            Place(glow.rectTransform, cx, cy, 2 * glowR);
-            glow.color = Palette.A(r.Color, .9f);
-            Place(core.rectTransform, cx, cy, 2 * star);
-            core.color = Color32.Lerp(r.Color, Palette.White, .35f);
-            float or = h * .21f;
-            var slots = Mathf.Clamp(r.Steps, 1, this.steps.Length);
-            for (var i = 0; i < Mathf.Min(r.Step, slots); i++)
-            {
-                var a = Mathf.PI / 2f - i * 2f * Mathf.PI / slots;   // from the top, clockwise, evenly round the orbit
-                var s = this.steps[i];
-                s.enabled = true;
-                s.color = Color32.Lerp(r.Color, Palette.White, .55f);
-                var size = s.rectTransform.sizeDelta.x;
-                s.rectTransform.anchoredPosition = new Vector2(cx + Mathf.Cos(a) * or - size / 2f, -(cy - Mathf.Sin(a) * or) + size / 2f);
-            }
-        }
-
-        static void Place(RectTransform rt, float cx, float cy, float d)
-        {
-            rt.sizeDelta = new Vector2(d, d);
-            rt.anchoredPosition = new Vector2(cx - d / 2f, -(cy - d / 2f));
+            star.Set(r.Color, r.Size, r.Step, r.Steps);
         }
     }
 }

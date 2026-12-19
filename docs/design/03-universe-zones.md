@@ -38,7 +38,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ### Pilots, traffic, enemies in Sol
 - **Friendly pilots** (Earth: Micro, Mili, Max Fighter ships): green on screen, map and Map; never targeted, never hit by a beam, no weapons. 3 fly between random points round the station and rest at each (`pilotflight.json`).
-- Each has a **call sign and a rank** like another player (`callsigns.json`), shown in a green tag over the ship. The name comes from the system, the pilot's place and its trip, never from the game's random.
+- Each has a **call sign and a rank** like another player (`callsigns.json`), shown in a small green tag over the ship: the rank as a copy of the player's star badge (its class colour and a star per step; "L12" where the game has no ranks), the call sign beside it, and thin HP and shield bars under them when a feature gives the pilot any (a friendly pilot is never fought, so none today). The name comes from the system, the pilot's place and its trip, never from the game's random.
 - **Traffic:** 8 ships come in from 120 cells round the station, dock (leave the space), undock after 10–25 s, fly out; a new one replaces each 5–25 s later. They come in the second tick so earlier ids stay stable.
 - **Mining crew:** 2 Mid Transporters of Earth's Mining Operation (`foes.json`): human, not friendly. Passive until you shoot one; then only that ship follows and fights until it dies, you die, or you stay beyond `enemyForgets` for 10 s. Its wreck gives Scrap.
 - Only the system you are in is simulated. Pilots drop nothing, die and respawn.

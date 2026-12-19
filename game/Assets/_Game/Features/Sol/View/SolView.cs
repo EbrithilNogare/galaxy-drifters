@@ -101,6 +101,9 @@ namespace GD.Features.Sol.View
         /// <summary>The name tags over the friendly pilots (their canvas).</summary>
         public PilotTags Tags => tags;
 
+        /// <summary>The slots the tags read (the tests put a fake HP and rank in them).</summary>
+        public HudSlots Slots => view.Hud;
+
         /// <summary>One frame of drawing (the editmode tests call it: Unity runs no LateUpdate there).</summary>
         public void Draw()
         {

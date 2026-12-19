@@ -86,6 +86,7 @@ namespace GD.Features.Combat.View
         {
             hud.Stat(HudSlots.Hp, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Hp, f.Get(id).HpMax) : ((float, float)?)null; });
             hud.Stat(HudSlots.Shield, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Shield, f.Get(id).ShieldMax) : ((float, float)?)null; });
+            hud.Vitals = (sim, id) => { var f = sim.World.Find<Fighter>(); if (f == null || !f.Has(id)) return null; ref var x = ref f.Get(id); return new VitalsMark(x.Hp, x.HpMax, x.Shield, x.ShieldMax); };
             hud.Angry((sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) && f.Get(id).Angry; });
             hud.Line((sim, id) => Salvage(sim.World.Find<Salvage>() is { } store && store.Has(id) ? store.Get(id).Items : null));
         }

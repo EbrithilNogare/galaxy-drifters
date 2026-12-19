@@ -65,6 +65,17 @@ namespace GD.Core.View
         public RankMark(string letter, string name, Color32 color, float size, int step, int steps) { Letter = letter; Name = name; Color = color; Size = size; Step = step; Steps = steps; }
     }
 
+    /// <summary>The HP and the shield of a ship now and at most (the feature that fights puts them on <see cref="HudSlots.Vitals"/>): the bars of a pilot's tag. A <see cref="ShieldMax"/> of 0: no shield.</summary>
+    public readonly struct VitalsMark
+    {
+        public readonly float Hp, HpMax, Shield, ShieldMax;
+
+        public VitalsMark(float hp, float hpMax, float shield, float shieldMax) { Hp = hp; HpMax = hpMax; Shield = shield; ShieldMax = shieldMax; }
+    }
+
+    /// <summary>The HP and shield of a ship, or null when no feature gives that ship any.</summary>
+    public delegate VitalsMark? VitalsReader(Simulation sim, int id);
+
     /// <summary>A number of the status block: its value and its most, or null when the player has none of it.</summary>
     public delegate (float value, float max)? StatReader(Simulation sim, int player);
     public delegate void MapSource(Simulation sim, int player, List<MapMark> into);
@@ -111,6 +122,9 @@ namespace GD.Core.View
 
         /// <summary>The rank of a level (the feature that owns levels puts it here); null = no ranks in the game: the badge shows the number alone.</summary>
         public Func<int, RankMark?> Rank { get; set; }
+
+        /// <summary>The HP and shield of any ship that has them (the feature that fights puts it here); null = no feature says: the tags over the pilots draw no bars. A ship it gives nothing for (the friendly pilots, never fought) gets no bars either.</summary>
+        public VitalsReader Vitals { get; set; }
 
         readonly Dictionary<string, StatReader> stats = new Dictionary<string, StatReader>();
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();
