@@ -60,6 +60,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-16 — Daily hook: a login reward that rises each day up to day 7, then stays the same; it gives Antimatter; a missed day sends it back to day 1. Beside it the lab fills while you are away and its upgrades take time (no upgrade queue). — User
 - 2026-12-18 — teach-chain built: Night shift has six steps in `data/missions.json` (take the order, mine 40 Iron, hand it in, sell, buy and fit a module, bring the rest), Earth Control says one line at each step, Skip ends the chain; a new game tracks nothing until the order is taken, old saves load with the chain finished (save version 7); the texts are the orchestrator's. — AI
 
+- 2026-12-19 — Daily reward: 10, 20, 30, 40, 50, 70, 100 Antimatter, then 100 a day; a day is the player's own calendar day (local midnight), a whole day without play goes back to day 1; a small panel on the day's first start shows the 7-day strip with a Take button. — User
 ## Ships and fitting
 - 2026-12-03 — 11 ship classes (Nano to Max) with a fixed inner grid per floor, engine slots under each floor and laser slots outside; looks (colour, shape) are separate from the class. A grid cell is the same size in every ship. — User
 - 2026-12-03 — No mandatory modules (no bridge, no corridors); any mix flies if it has at least one engine (2026-12-19). No crew NPCs on the player's ship, ever. — User
@@ -119,6 +120,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-16 — Encounters: outside special places enemies fly alone at random spots (a fixed seed mixed with time, like ores), two may meet; groups live only in set places (boss lairs, pirate dens). — User
 - 2026-12-19 — Enemies run Patrol → Alert → Attack → Patrol by their system's zone (`data/combat.json` sensors, alert beat; Sol is Frontier, so passive until hit); a station's safe zone (its circle plus a margin) stops every fight: your Fire only focuses there, a hunter calms at its rim; Sol's inner crew home sits mostly outside it so the tutorial crews can be fought. — AI
 
+- 2026-12-19 — The first fight follows the tutorial: collect ore, sell it, buy a Shield, then the Nano beats the weakest enemy (the lone Wakeful); with the start kit alone it loses on average. The Night shift module step asks for that Shield; it goes over the Cargo module (the Nano's grid is full), and the next step says to put Cargo back. — User
 ## Lab
 - 2026-12-05 — The lab is part of every ship, not a module, and moves with you. It collects four gases (hydrogen, helium, neon, xenon), crafts fuel cells and module parts, researches alien languages, alien drops and faster collecting; everything takes time; upgrades cost; it works up to 8 h while you are away (16 h with the Build keystone, 2026-12-16). Gas is everywhere, has no other use and is never sold, so you never get stuck. — User
 - 2026-12-06 — The lab runs three slots at once, each one at a time and never blocking another: one upgrade, one craft (the rest queue), one research. — User

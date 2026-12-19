@@ -12,12 +12,12 @@ namespace GD.DevTools.Bot
         public int Inner => Floors * W * H;
     }
 
-    /// <summary>A module kind (data/modules.json): <see cref="Slot"/> 0 = inner grid, 1 = engine slot, 2 = laser slot. <see cref="Dps"/> and <see cref="ShieldPoints"/> are what one at Mark 1 gives (0 for other kinds).</summary>
+    /// <summary>A module kind (data/modules.json): <see cref="Slot"/> 0 = inner grid, 1 = engine slot, 2 = laser slot. <see cref="Dps"/>, <see cref="ShieldPoints"/> and <see cref="Regen"/> are what one at Mark 1 gives (0 for other kinds).</summary>
     public sealed class ModuleInfo
     {
         public string Id;
         public int Price, Slot;
-        public float Dps, ShieldPoints;
+        public float Dps, ShieldPoints, Regen;
     }
 
     /// <summary>One shop of a station (data/shops.json): every module of it is sold at <see cref="Mark"/>.</summary>
@@ -55,7 +55,7 @@ namespace GD.DevTools.Bot
             foreach (var m in Topic(files, "modules"))
             {
                 var slot = Str(m, "slot");
-                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2, Dps = Out(m, "dps"), ShieldPoints = Out(m, "shield") };
+                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2, Dps = Out(m, "dps"), ShieldPoints = Out(m, "shield"), Regen = Out(m, "regen") };
             }
             foreach (var s in Topic(files, "shops"))
             {

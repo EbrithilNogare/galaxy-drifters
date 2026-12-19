@@ -5,7 +5,7 @@ using GD.Core.Sim;
 namespace GD.DevTools.Bot
 {
     /// <summary>The fight kit (task bot-fights): over the dock the bot fits its ship for the crew fight like a player would, the strongest laser in every laser slot and shields over the inner modules it can do without
-    /// (Repair Bot, Pickup Booster, then all Cargo but one), buying what is missing, and puts its mining fit back after the fight. It does it only when its own win test (<see cref="Wins"/>) passes with the kit,
+    /// (Repair Bot, Pickup Booster, then all Cargo but one), buying what is missing, and puts its mining fit back after the fight. It does it only when its own win test (<see cref="Beats"/>) passes with the kit,
     /// and when what it must buy costs at most <see cref="KitBudget"/> of the next ship the plan wants: a detour, never a delay of the plan.</summary>
     public sealed partial class AiPlayer
     {
@@ -31,7 +31,7 @@ namespace GD.DevTools.Bot
             if (buy != null) return Buy(buy);   // one purchase at a time: the state is read again after each
             foreach (var p in place) kit[p.Key] = p.Value;
             kitSince = sim.Tick; kitFights = fights;
-            Ms.Add("kit:fit", sim.Tick, $"{kit.Count} module(s) over the mining fit for {foe.Kind}");
+            Ms.Add("kit:fit:" + foe.Kind, sim.Tick, $"{kit.Count} module(s) over the mining fit for {foe.Kind}");
             return WearKit();
         }
 
@@ -68,7 +68,7 @@ namespace GD.DevTools.Bot
             lasers.Sort((a, b) => a.Price.CompareTo(b.Price));
             if (!data.Modules.TryGetValue("shield", out var shield) || shield.ShieldPoints <= 0f) return false;
             Cells(ship, 0, out _, out var innerEnd);
-            var victims = Victims(innerEnd);
+            var victims = Victims(innerEnd, Early(foe.Kind));
             int have = 0;
             foreach (var f in v.Fitted) if (f.Value == shield.Id + ":1") have++;
             foreach (var l in lasers)
@@ -77,7 +77,7 @@ namespace GD.DevTools.Bot
                 if (needLaser > 0 && !data.Sells(v.Dock, l.Id, 1)) continue;
                 for (int k = have; k <= have + victims.Count; k++)
                 {
-                    if (!Wins(foe, ship.Outer * l.Dps, ship.Hull + k * shield.ShieldPoints, out _, out _)) continue;
+                    if (!Beats(foe, ship.Outer * l.Dps, ship.Hull, k * shield.ShieldPoints, k * shield.Regen, out _, out _)) continue;
                     var needShield = Math.Max(0, k - Own(shield.Id + ":1"));
                     if (needShield > 0 && !data.Sells(v.Dock, shield.Id, 1)) break;
                     cost = needLaser * l.Price + needShield * shield.Price;
@@ -95,8 +95,8 @@ namespace GD.DevTools.Bot
             return false;
         }
 
-        /// <summary>The inner cells the fight may take: Repair Bot, Pickup Booster, then every Cargo but the last, in that order.</summary>
-        List<int> Victims(int innerEnd)
+        /// <summary>The inner cells the fight may take: Repair Bot, Pickup Booster, then every Cargo but the last (the Wakeful's fight takes the last one too: the Nano's grid is full), in that order.</summary>
+        List<int> Victims(int innerEnd, bool lastCargoToo)
         {
             var list = new List<int>();
             var kinds = new[] { "repair", "pickup", "cargo" };
@@ -104,7 +104,7 @@ namespace GD.DevTools.Bot
             {
                 var cells = new List<int>();
                 for (int c = 0; c < innerEnd; c++) if (v.Fitted.TryGetValue(c, out var held) && held.StartsWith(kind + ":", StringComparison.Ordinal)) cells.Add(c);
-                if (kind == "cargo" && cells.Count > 0) cells.RemoveAt(0);
+                if (kind == "cargo" && cells.Count > 0 && !lastCargoToo) cells.RemoveAt(0);
                 list.AddRange(cells);
             }
             return list;

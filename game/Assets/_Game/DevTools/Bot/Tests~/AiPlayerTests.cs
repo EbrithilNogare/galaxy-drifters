@@ -54,7 +54,7 @@ namespace GD.DevTools.Bot.Tests
         public void TheBotFitsAStrongerLaserAndShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
             var bot = Play(0.8f, 1, 50);
-            var fit = bot.Ms.TickOf("kit:fit");
+            var fit = bot.Ms.TickOf("kit:fit:midt");
             var fight = bot.Ms.TickOf("fight:midt");
             Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");
             Assert.That(bot.Ms.TickOf("module:heavy:1"), Is.GreaterThan(0), "the Micro's one laser slot needs the Heavy Laser to win");
@@ -64,6 +64,21 @@ namespace GD.DevTools.Bot.Tests
             var fitted = BotView.Read(GD.DevTools.Scenarios.StateJson.Of(bot.Sim)).Fitted.Values;
             Assert.That(fitted, Does.Not.Contain("heavy:1"), "after the fight the mining fit is back");
             Assert.That(fitted, Does.Contain("laser:1"));
+        }
+
+        [Test]
+        public void TheBotBuysTheTutorialsShieldAfterTheFirstSaleAndBeatsTheLoneWakefulBeforeTheNightShiftIsDone()
+        {
+            var bot = Play(0.8f, 1, 30);
+            var sold = bot.Ms.TickOf("sold:iron");
+            var module = bot.Ms.TickOf("module:shield:1");
+            var kill = bot.Ms.TickOf("kill:mili");
+            Assert.That(module, Is.GreaterThanOrEqualTo(sold), "the Shield is bought after the first sale");
+            Assert.That(bot.Ms.TickOf("kit:fit:mili"), Is.InRange(module, kill), "it is fitted for the fight");
+            Assert.That(bot.Ms.TickOf("fight:mili"), Is.InRange(module, kill));
+            Assert.That(kill, Is.GreaterThan(0), "the Nano with the Shield wins");
+            Assert.That(kill, Is.LessThan(bot.Ms.TickOf("mission:night-shift")), "the fight comes before the Night shift is handed in");
+            Assert.That(bot.Summary()["shipsLost"].AsFloat(), Is.Zero);
         }
 
         [Test]

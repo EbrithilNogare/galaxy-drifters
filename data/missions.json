@@ -7,7 +7,7 @@
       { "id": "mine", "do": "Mine 40 Iron in the belt", "say": "The belt is past the station. The rocks will not mind.", "check": { "hold": "iron", "n": 40 } },
       { "id": "give", "do": "Fly back and hand in the Iron at Earth Station", "say": "Dock and hand it in. Yes, all of it. We count.", "check": { "given": 1 } },
       { "id": "sell", "do": "Mine more and sell it at the market", "say": "The next load is yours. The market buys anything that is not on fire.", "check": { "event": "cargo.sold" } },
-      { "id": "fit", "do": "Buy a module and fit it on the grid", "say": "A ship is only its parts. Buy one and put it on the grid.", "check": { "event": "fit.changed", "command": "fit.place:" } },
-      { "id": "rest", "do": "Bring the rest: 300 Iron in all", "say": "The rest is just work. The cities on the water are cold tonight.", "check": {} }
+      { "id": "fit", "do": "Buy a Shield and fit it on the grid", "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.", "check": { "event": "fit.changed", "command": "fit.place:shield:" } },
+      { "id": "rest", "do": "Bring the rest: 300 Iron in all", "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.", "check": {} }
     ] }
 ]

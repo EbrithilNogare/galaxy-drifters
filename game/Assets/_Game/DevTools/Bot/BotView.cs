@@ -22,7 +22,7 @@ namespace GD.DevTools.Bot
         public string Ship, Dock;
         /// <summary>The order the HUD tracks ("m", "c0".., "" none).</summary>
         public string Track = "";
-        public float Hp, Shield, ShieldMax, Dps;
+        public float Hp, Shield, ShieldMax, Dps, Regen;
         public bool Firing, Upgrading, Moving;
         public Vec2 StationPos;
         public float StationRadius;
@@ -57,7 +57,7 @@ namespace GD.DevTools.Bot
             Id = N(e, "id"); Pos = P(e); Ship = e["ship"].AsString(); Level = N(e, "level"); Xp = N(e, "xp"); Lode = N(e, "lode");
             CargoMax = N(e, "cargoMax"); CargoUsed = N(e, "cargoUsed"); Hp = F(e, "hp"); Shield = F(e, "shield"); Target = N(e, "target"); Firing = e["firing"] != null && e["firing"].AsBool();
             Moving = e["dest"] != null && e["dest"].Kind == JsonKind.Array;
-            if (e["stats"] != null) { ShieldMax = F(e["stats"], "shield"); Dps = F(e["stats"], "dps"); }
+            if (e["stats"] != null) { ShieldMax = F(e["stats"], "shield"); Dps = F(e["stats"], "dps"); Regen = F(e["stats"], "regen"); }
             Ints(e["cargo"], Cargo);
             if (e["queue"] != null) { QueueLength = e["queue"].Count; foreach (var q in e["queue"].Items) Queued.Add(q.AsInt()); }
             var prefix = Ship + "_";

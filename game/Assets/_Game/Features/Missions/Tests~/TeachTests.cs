@@ -62,6 +62,9 @@ namespace GD.Features.Missions.Tests
             Do(sim, p, "trade.buy:repair:1");
             Assert.That(Open(sim, p), Is.EqualTo("fit"), "bought is not fitted");
             Do(sim, p, "fit.place:repair:1", new Vec2(1, 0));
+            Assert.That(Open(sim, p), Is.EqualTo("fit"), "the step asks for a Shield: another module does not do");
+            Do(sim, p, "trade.buy:shield:1");
+            Do(sim, p, "fit.place:shield:1", new Vec2(2, 0));
             Assert.That(Open(sim, p), Is.EqualTo("rest"));
             sim.Step(60);
             Assert.That(Open(sim, p), Is.EqualTo("rest"), "only the mission's own hand-in ends it");
@@ -155,7 +158,7 @@ namespace GD.Features.Missions.Tests
             var good = AppSimTests.RepoData().Get(MainMission.Topic()).Single().Steps;
             Assert.That(good.Select(s => s.Id), Is.EqualTo(new[] { "take", "mine", "give", "sell", "fit", "rest" }));
             Assert.That(good.Select(s => s.Check), Is.EqualTo(new[] { "took", "hold", "given", "event", "event", "" }));
-            Assert.That((good[3].EventType, good[3].Command, good[4].EventType, good[4].Command), Is.EqualTo(("cargo.sold", (string)null, "fit.changed", "fit.place:")));
+            Assert.That((good[3].EventType, good[3].Command, good[4].EventType, good[4].Command), Is.EqualTo(("cargo.sold", (string)null, "fit.changed", "fit.place:shield:")));
             Assert.That((good[1].Resource, good[1].N), Is.EqualTo(("iron", 40)));
             void Bad(string from, string to)
             {
@@ -168,8 +171,8 @@ namespace GD.Features.Missions.Tests
             Bad("\"took\": 1", "\"took\": 2");
             Bad("\"took\": 1", "\"took\": 1, \"given\": 1");
             Bad("\"event\": \"cargo.sold\"", "\"event\": \"\"");
-            Bad("\"event\": \"cargo.sold\"", "\"command\": \"fit.place:\"");
-            Bad("\"command\": \"fit.place:\"", "\"command\": \"\"");
+            Bad("\"event\": \"cargo.sold\"", "\"command\": \"fit.place:shield:\"");
+            Bad("\"command\": \"fit.place:shield:\"", "\"command\": \"\"");
             Bad("\"hold\": \"iron\", \"n\": 40", "\"hold\": \"iron\", \"n\": 0");
             Bad("\"hold\": \"iron\", \"n\": 40", "\"hold\": \"iron\"");
             Bad("\"hold\": \"iron\", \"n\": 40", "\"hold\": \"unobtainium\", \"n\": 40");

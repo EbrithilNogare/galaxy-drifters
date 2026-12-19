@@ -7,7 +7,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 ## Built
 ### Fighting
 - Click a ship to focus it (name, shield and HP bars, corner brackets). Double click: your lasers start burning beams at it; again: they stop. Details: `07-ui-controls.md` → Fighting.
-- Only ships of `data/foes.json` can be fought: today the **Mining crew** and a **Wakeful raider**. A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
+- Only ships of `data/foes.json` can be fought: today the **Mining crew** and a **Wakeful raider**. The first fight follows the tutorial (collect ore, sell it, buy a Shield, fit it over the Cargo module): the Nano with the Shield beats the lone Wakeful narrowly, the start kit alone loses (`FirstFightTests`). A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
 - A ship you hit gets angry, follows you and shoots back until it dies, you die, you stay beyond `enemyForgets` for `forgetSeconds` (10 s), or you enter a station's safe zone. Only that ship; its neighbours stay calm. In a hostile zone (Badlands, Deep Void) an enemy also attacks what its sensors see, after a short Alert (`03-universe-zones.md` → Enemy states); no one fires in a safe zone or where the zone locks weapons.
 
 ### Weapons: beams

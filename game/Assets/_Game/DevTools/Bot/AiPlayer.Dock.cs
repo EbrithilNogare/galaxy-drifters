@@ -83,7 +83,7 @@ namespace GD.DevTools.Bot
             to = slot == 0 ? s.Inner : slot == 1 ? s.Inner + s.Engines : s.Inner + s.Engines + s.Outer;
         }
 
-        /// <summary>Puts a module that is owned and not on the ship into a free cell; the very first Cargo module has no free cell on the Nano and goes over the Shield (nothing shoots at the belt).</summary>
+        /// <summary>Puts a module that is owned and not on the ship into a free cell; the very first Cargo module has no free cell on the Nano and goes over the Shield (nothing shoots at the belt); the fight kit's Cargo module, put aside for the Wakeful's Shield, stays free.</summary>
         bool FitStep()
         {
             foreach (var kv in v.Free)
@@ -91,7 +91,7 @@ namespace GD.DevTools.Bot
                 var id = kv.Key.Substring(0, kv.Key.IndexOf(':'));
                 if (kv.Value <= 0 || !data.Modules.TryGetValue(id, out var m)) continue;
                 var cell = FreeCell(m.Slot);
-                if (cell < 0 && id == "cargo" && v.Owned.Count == 1)
+                if (cell < 0 && id == "cargo" && v.Owned.Count == 1 && kit.Count == 0)
                     foreach (var f in v.Fitted) if (f.Value.StartsWith("shield:", StringComparison.Ordinal)) cell = f.Key;
                 if (cell >= 0 && Try("fit:" + kv.Key + ":" + cell)) return Do("fit.place:" + kv.Key, 2, new Vec2(cell, 0));
             }

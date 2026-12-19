@@ -639,7 +639,7 @@ window.GDD_DATA = {
    "name": "Wakeful raider",
    "color": "#ff5a4f",
    "shield": 20,
-   "dps": 7,
+   "dps": 13,
    "guns": [
     "laser"
    ]
@@ -1612,17 +1612,17 @@ window.GDD_DATA = {
     },
     {
      "id": "fit",
-     "do": "Buy a module and fit it on the grid",
-     "say": "A ship is only its parts. Buy one and put it on the grid.",
+     "do": "Buy a Shield and fit it on the grid",
+     "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.",
      "check": {
       "event": "fit.changed",
-      "command": "fit.place:"
+      "command": "fit.place:shield:"
      }
     },
     {
      "id": "rest",
      "do": "Bring the rest: 300 Iron in all",
-     "say": "The rest is just work. The cities on the water are cold tonight.",
+     "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.",
      "check": {}
     }
    ]
