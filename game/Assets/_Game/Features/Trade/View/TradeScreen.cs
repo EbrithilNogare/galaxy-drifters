@@ -152,7 +152,7 @@ namespace GD.Features.Trade.View
             Kit.Text(offer, "Trade desk / " + (Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? dock.Name : "station"), x, y, Palette.Label, .9f * zf); y += 16 * zf;
             var said = items.Count == 0 ? "\"Your hold is empty. Come back with something I can weigh.\"" : "\"I can take all of it. I will say it is worth more than it is. You will say thank you.\"";
             foreach (var line in Wrap(said, offerW - 2 * x, zf)) { Kit.Text(offer, line, x, y, Palette.Text, zf); y += 12 * zf; }
-            if (items.Count == 0) { Kit.Text(body, "The hold is empty.", listX, 8 * zf, Palette.Dim, zf); Spares(sim, body, listX, 0, listW); return; }
+            if (items.Count == 0) { Kit.Text(body, "The hold is empty.", listX, 0, Palette.Dim, zf); Spares(sim, body, listX, Mathf.RoundToInt(22 * zf), listW); return; }   // the spares below the line, never over it
             var total = 0; var what = "";
             foreach (var it in items) { total += it.worth; what += (what.Length > 0 ? ", " : "For ") + it.amount + " " + it.name; }
             var bh = big ? view.Hud.TapMin : 30;
