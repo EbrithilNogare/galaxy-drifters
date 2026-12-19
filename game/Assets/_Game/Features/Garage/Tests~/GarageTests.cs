@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Garage.Tests
 {
-    /// <summary>The garage: at the station the player buys a ship class for its price (data/ships.json) once its level is reached, boards any ship owned, and buys back a lost one for 10%;
+    /// <summary>The garage: at the station the player buys a ship class for its price (data/ships.json) once its level is reached, boards any ship owned, and repairs a lost one for 10%;
     /// the save's list of ships is the hangar. The Nano starts at the station's edge with 500 lode.</summary>
     public class GarageTests
     {
@@ -98,7 +98,7 @@ namespace GD.Features.Garage.Tests
         }
 
         [Test]
-        public void ALostShipStaysToBuyBackForATenthWithNoLevelNeeded()
+        public void ALostShipStaysToRepairForATenthWithNoLevelNeeded()
         {
             var data = AppSimTests.RepoData();
             var loser = new Loser();
@@ -115,9 +115,9 @@ namespace GD.Features.Garage.Tests
             sim.Step();
             Assert.That(Hangar(sim, player).Owned, Is.EqualTo(new[] { "nano" }));
             Assert.That(Hangar(sim, player).Lost, Is.EqualTo(new[] { "micro" }));
-            Dock(sim, player, true);   // the fight wakes the player at the start
+            Dock(sim, player, true);   // over the station (the Garage alone has no Sol to wake it there)
             Do(sim, GarageFeature.BoardOf("micro"), player);
-            Assert.That(Hangar(sim, player).Message, Does.Contain("Buy it back"));
+            Assert.That(Hangar(sim, player).Message, Does.Contain("Repair it first"));
             var before = Lode(sim, player);
             Do(sim, GarageFeature.BuyOf("micro"), player);
             Assert.That(before - Lode(sim, player), Is.EqualTo(500), "10% of 5000 (data/garage.json lostShare)");
@@ -170,8 +170,37 @@ namespace GD.Features.Garage.Tests
             foreach (var s in AppSimTests.RepoData().Get(Ships.Topic())) if (s.Level > 1 && (high == null || s.Level > high.Level)) high = s;
             Assert.That(GarageFeature.Meets(high, false, high.Level), Is.True);
             Assert.That(GarageFeature.Meets(high, false, high.Level - 1), Is.False);
-            Assert.That(GarageFeature.Meets(high, true, 1), Is.True, "buying a lost ship back asks for no level");
+            Assert.That(GarageFeature.Meets(high, true, 1), Is.True, "repairing a lost ship asks for no level");
         }
+
+        static System.Collections.Generic.Dictionary<string, string> RepairFiles(string now)
+        {
+            var files = AppSimTests.RepoFiles();
+            Assert.That(files["garage"], Does.Contain("\"repairSeconds\": 5.0"), "the test changes this value of data/garage.json");
+            files["garage"] = files["garage"].Replace("\"repairSeconds\": 5.0", "\"repairSeconds\": " + now);
+            return files;
+        }
+
+        [Test]
+        public void TheRepairAnimationLastsFiveSecondsAndTheSimNeverWaitsForIt()
+        {
+            Assert.That(GarageTuning.Of(AppSimTests.RepoData()).RepairSeconds, Is.EqualTo(5f));
+            var sim = Game(out var player);
+            Dock(sim, player, true);
+            Rich(sim, player, 10000);
+            Do(sim, GarageFeature.BuyOf("micro"), player);
+            Assert.That(Hangar(sim, player).Owns("micro"), Is.True, "bought in the tick it was sent, whatever the animation is");
+        }
+
+        [TestCase("0")]
+        [TestCase("30")]
+        public void ZeroAndThirtyAreAllowedForTheRepairAnimation(string seconds) =>
+            Assert.That(GarageTuning.Of(GD.Data.DataSet.Load(RepairFiles(seconds), FeatureList.Topics())).RepairSeconds, Is.EqualTo(float.Parse(seconds)));
+
+        [TestCase("-1")]
+        [TestCase("30.5")]
+        public void RepairSecondsOutsideZeroToThirtyAreRefusedByName(string seconds) =>
+            Assert.That(() => GD.Data.DataSet.Load(RepairFiles(seconds), FeatureList.Topics()), Throws.TypeOf<GD.Data.DataException>().With.Message.Contains("repairSeconds"));
 
         [Test]
         public void TheOldSaveWithTwoShipsOwnsBoth()

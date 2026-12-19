@@ -50,7 +50,7 @@ namespace GD.Features.Garage.Sim
                 if (hangars.Has(id) && world.Ships.Has(id)) hangars.Get(id).Flown = world.Ships.Get(id).Class;
         }
 
-        /// <summary>The ship flown until now is lost (the fight put the player in the free ship): it stays the player's, to buy back; the free ship is always owned.</summary>
+        /// <summary>The ship flown until now is lost (the fight put the player in the free ship): it stays the player's, to repair; the free ship is always owned.</summary>
         void Lose(ref Hangar g, string now)
         {
             if (g.Flown != null && g.Flown != freeShip && g.Owned.Remove(g.Flown) && !g.Lost.Contains(g.Flown)) g.Lost.Add(g.Flown);
@@ -88,7 +88,7 @@ namespace GD.Features.Garage.Sim
         string BoardShip(Simulation sim, int player, ShipClass ship, ref Hangar g)
         {
             var world = sim.World;
-            if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Buy it back first." : "You do not own this ship.";
+            if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Repair it first." : "You do not own this ship.";
             if (world.Ships.Get(player).Class == ship.Id) return "You are flying it.";
             var holds = world.Find<Hold>();   // Mining's; the new ship's own hold before modules is what surely fits
             if (holds != null && holds.Has(player) && holds.Get(player).Items.Total > ship.Cargo) return "Its hold is too small for your cargo. Sell first.";

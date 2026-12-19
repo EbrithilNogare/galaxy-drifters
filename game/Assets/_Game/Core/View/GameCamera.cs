@@ -71,8 +71,25 @@ namespace GD.Core.View
             return Zoom;
         }
 
+        Vector3? held;
+
+        /// <summary>True while the camera stays at one place whatever follows the ship (<see cref="Hold"/>).</summary>
+        public bool Holding => held.HasValue;
+
+        /// <summary>Keeps the camera on this point of the plane: every <see cref="LookAt"/> after it looks here instead (the flight feature's follow does not know, and need not), until <see cref="Release"/>. The ship's loss uses it to stay at the place.</summary>
+        public void Hold(Vector3 at)
+        {
+            at.y = 0f;
+            held = at;
+            LookAt(at);
+        }
+
+        /// <summary>Lets <see cref="LookAt"/> follow again; the caller looks at the ship (nothing else moves the camera).</summary>
+        public void Release() => held = null;
+
         public void LookAt(Vector3 focus)
         {
+            if (held.HasValue) focus = held.Value;
             focus.y = 0f;   // it looks at the play plane, whatever height the thing it follows is drawn at
             Focus = focus;
             // The ship is drawn `lift` cells above the plane the camera looks at, so it shows above the middle of the screen, far above it when zoomed in. Moving the camera

@@ -56,9 +56,18 @@ namespace GD.Core.View
             return null;
         }
 
+        const float Fill = .9f;
+
+        /// <summary>How wide the ship is on a picture of <see cref="OfModel"/> shown <paramref name="w"/> × <paramref name="h"/> units large, in those units (the framing of <see cref="FrameFromAbove"/>).</summary>
+        public static float WidthOf(GameObject model, float w, float h)
+        {
+            var size = ModelParts.BoundsOf(model).size;
+            return size.x <= 0f || size.z <= 0f ? w : size.x * Fill * Mathf.Min(h / size.z, w / size.x);
+        }
+
         /// <summary>A picture of a ship class that is not flown (the garage): its model from <see cref="ModelSet"/> made the way the game makes the player's (library parts, a thruster on each engine slot, the detail layer,
         /// the materials' finish), seen straight down, nose up, filling <paramref name="fill"/> of the picture, drawn once, in <paramref name="paint"/> (null: as built). Null when every layer of the pool is taken.</summary>
-        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = .9f, PaintColours? paint = null)
+        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = Fill, PaintColours? paint = null)
         {
             for (var i = 0; i < Owners.Length; i++)
             {

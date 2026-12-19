@@ -28,8 +28,10 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - A wreck is the shared wreck model (`wreck_fresh`) cut into chunks and scaled to the ship it was; loot shows as salvage canisters in the resource's colour.
 
 ### Ship loss
-- HP at zero: the ship and its cargo are lost. Lode, salvage, modules and setups stay.
-- You wake at Earth Station in the free Nano and can fly another owned ship, or buy the lost ship back for 10% of its price (`01-ship.md` → Garage).
+- HP at zero: the ship and its cargo are lost. Lode, salvage, modules and setups stay. In that very tick the Sim puts the free Nano in the dock of Earth Station (any way of losing a ship does: a fight, the rocks beyond the rim).
+- **The View plays the loss** (`data/combat.json` `explosionSeconds`, 2; 0 = none): the camera stays where the ship was lost while a copy of that ship (its class, paint, guns and heading) bursts: a flash, a ring, sparks and chips, its parts drifting apart, turning and shrinking away. The HUD stays. A tap on the world (it moves nothing) or a key ends it, half a second in at the earliest. The camera then goes back to the Nano. A screen that was open is closed when the ship is lost; a second loss, a game loaded meanwhile and a stopped clock (time is the Sim's ticks) all end it cleanly.
+- Then the **Garage opens by itself** on the lost class with a line in the game's plain voice ("Your Mili was lost with its cargo."; for the free Nano: "Your Nano was lost. A new one is ready."). There you repair the ship for 10% of its price (`01-ship.md` → Garage), fly the free Nano or board another owned ship. The Nano wakes docked, so every deal works at once.
+- The two parts do not know each other (`ShipLoss` in Core.View carries the signal): without the Garage the explosion ends at the ship; without Combat the Garage opens at once.
 
 ## Planned
 - **Enemies of the world:** more Wakeful raiders, the four species, the Hush, bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).

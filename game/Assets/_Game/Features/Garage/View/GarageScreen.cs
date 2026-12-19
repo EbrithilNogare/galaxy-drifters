@@ -10,12 +10,13 @@ namespace GD.Features.Garage.View
 {
     /// <summary>The inside of the Garage screen (decision 2026-12-12: hangar carousel + requisition form; 2026-12-13: the ships as their 3D models): on the left the chosen class large, its own 3D model seen from above
     /// as the Fit screen sees a ship (<see cref="ShipPicture.OfModel"/>), arrows to step through every class and a strip of all of them under it, each its model too (yours lit, the one you fly marked, the ones out of reach faint with their level); on the right the Mining Office's form for it: what it is, its numbers, its price, and
-    /// Board (one of yours), Sign and pay (a new one) or Buy back (a lost one). It turns presses into <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands and draws
+    /// Board (one of yours), Sign and pay (a new one) or Repair (a lost one: 10 % of its price, played as an animation on its picture, <see cref="RepairLook"/>, that never holds anything up). It turns presses into <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands and draws
     /// what the Sim says; rebuilt when the hangar, the lode or the level change. Parts that other features put on this screen (<see cref="HudSlots.Part"/>: the paints row) are drawn under the model, and every class is
-    /// drawn in the paint it wears (<see cref="ViewContext.Paint"/>).</summary>
-    sealed class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
+    /// drawn in the paint it wears (<see cref="ViewContext.Paint"/>). What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
+    sealed partial class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         static string chosen;   // kept for the run
+        static readonly Color Wrecked = new Color(.36f, .38f, .43f, 1f);   // a ship that was lost, until it is repaired
 
         ViewContext view;
         bool big;
@@ -33,12 +34,20 @@ namespace GD.Features.Garage.View
         readonly Dictionary<string, List<RawImage>> waiting = new Dictionary<string, List<RawImage>>();
         /// <summary>The picture of the large class (one at a time: stepping to another frees it; the strip's small ones stay for the screen's life).</summary>
         string largeKey;
+        /// <summary>The repair being played on the large picture (null: none), the class it is for, its dark picture, how long it takes, and the moment a picture or test froze it at (negative: it runs).</summary>
+        RepairLook look;
+        string lookClass;
+        RawImage lookImage;
+        float repairSeconds, posed = -1f;
 
         public string Chosen => chosen;
+        public static string Last => chosen;
 
         public void Init(ViewContext view, bool big)
         {
             this.view = view; this.big = big;
+            GarageLoss.Opened();
+            repairSeconds = GarageTuning.Of(view.Data).RepairSeconds;
             root = (RectTransform)transform;
             classes = new List<ShipClass>(view.Data.Get(Ships.Topic()));
             speeds = new ShipSpeeds(view.Data);   // the class's speed with a standard M1 engine in every slot: what the list can promise
@@ -46,14 +55,20 @@ namespace GD.Features.Garage.View
             Build();
         }
 
-        public void Refresh() { if (Key() != shownKey) Build(); }
+        /// <summary>Every frame (the HUD calls it): the screen follows the Sim, and the repair under way moves on.</summary>
+        public void Refresh()
+        {
+            if (Key() != shownKey) Build();
+            Animate();
+        }
 
         /// <summary>The pictures choose a class by its id (the tab).</summary>
         public void Pose(float seconds, string tab)
         {
             if (Find(tab) == null) return;
-            chosen = tab; Build();
+            chosen = tab; posed = seconds; Build();
             if (!Application.isPlaying) for (var i = 0; i < 60 && (asked.Count > 0 || drawing.Count > 0); i++) Next();   // the editor's pictures run no frames: the queue of pictures is drawn out now
+            Animate();
         }
 
         ShipClass Find(string id) { foreach (var c in classes) if (c.Id == id) return c; return null; }
@@ -78,16 +93,21 @@ namespace GD.Features.Garage.View
             Choose(classes[(i + by + classes.Count) % classes.Count].Id);
         }
 
+        float Now() => (view.Driver.Sim.Tick + view.Driver.Alpha) / Simulation.TickRate;
+
         void Build()
         {
+            look = null; lookImage = null; lookClass = null;
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
             if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
             if (Find(chosen) == null) chosen = Flying;
+            GarageLoss.Track(Hangar, classes, Now(), repairSeconds);
             shownKey = Key();
             zf = big ? 1.6f : 1f;
             int w = (int)root.sizeDelta.x, h = (int)root.sizeDelta.y, formW = Mathf.RoundToInt(w * .36f), leftW = w - formW - Mathf.RoundToInt(14 * zf);
             Carousel(leftW, h);
             Form(leftW + Mathf.RoundToInt(14 * zf), formW, h);
+            Animate();
         }
 
         /// <summary>What a class is to you: flying, yours, lost, or for sale (out of reach below its level).</summary>
@@ -169,7 +189,8 @@ namespace GD.Features.Garage.View
             float by = h - bh - 12 * zf, pay = by - 30 * zf;
             var yours = new (string, string, Color32)[] { ("Your level", Level.ToString(), Palette.Text), ("Your lode", UiWords.Spaced(Lode) + " LD", Palette.LodeText), ("Ships in your hangar", (g.Owned == null ? 0 : g.Owned.Count).ToString(), Palette.Text) };
             y += 6 * zf;
-            if (g.Message == null && y + 8 * zf + yours.Length * line < pay - 10 * zf)   // what you have (not while a refusal takes its place), when the form has room for it (a phone's is shorter)
+            var note = g.Message == null ? GarageLoss.Shown(ship.Id, g.Version) : null;
+            if (g.Message == null && note == null && y + 8 * zf + yours.Length * line < pay - 10 * zf)   // what you have (not while a refusal takes its place), when the form has room for it (a phone's is shorter)
             {
                 Kit.Rule(form, px, y, w - 2 * px, .15f); y += 8 * zf;
                 foreach (var (name, value, colour) in yours)
@@ -190,14 +211,15 @@ namespace GD.Features.Garage.View
             else
             {
                 var price = GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
-                Kit.Text(form, lost ? "Buy back" : "Price", px, pay + 3 * zf, Palette.Dim, zf);
+                Kit.Text(form, lost ? "Repair" : "Price", px, pay + 3 * zf, Palette.Dim, zf);
                 Kit.Text(form, UiWords.Spaced(price) + " LD", w - px, pay, Lode >= price ? Palette.LodeText : Palette.Bad, 1.6f * zf, 1f);
                 var can = Lode >= price && GarageFeature.Meets(ship, lost, Level);
-                var b = Kit.Button(form, px, by, Mathf.RoundToInt(w - 2 * px), bh, lost ? "Buy back" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
+                var b = Kit.Button(form, px, by, Mathf.RoundToInt(w - 2 * px), bh, lost ? "Repair" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
                 b.Interactable = can;
                 b.SetOn(can);
             }
             if (g.Message != null) Kit.Text(form, g.Message, w / 2f, pay - 26 * zf, Palette.Bad, .9f * zf, .5f);
+            else if (note != null) GarageLoss.Say(form, note, w, pay - 14 * zf, zf);
         }
 
         /// <summary>The class's model as a picture <paramref name="w"/> × <paramref name="h"/> units at (x, y) of <paramref name="parent"/>; faint when out of reach. Nothing when the class has no model.</summary>
@@ -213,54 +235,47 @@ namespace GD.Features.Garage.View
             var image = Kit.Rect("Model " + c.Id, parent, x, y, w, h).gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
             image.color = new Color(1f, 1f, 1f, dim ? .35f : 1f);
-            if (pictures.TryGetValue(key, out var texture) && texture) { image.texture = texture; return; }
+            RepairLook twin = null;
+            if (large && Hangar.HasLost(c.Id)) image.color = Wrecked;
+            if (large && repairSeconds > 0f && GarageLoss.Repairing(c.Id))   // being repaired: dark under a scan line that leaves it whole
+            {
+                image.color = Wrecked;
+                twin = look = RepairLook.Of(image, zf, ShipPicture.WidthOf(models.Find(c.Id), w, h)); lookClass = c.Id; lookImage = image;
+            }
+            if (pictures.TryGetValue(key, out var texture) && texture) { image.texture = texture; if (twin != null) twin.Whole.texture = texture; return; }
             image.enabled = false;   // shown once its picture is drawn (a frame or two)
+            if (twin != null) twin.Whole.enabled = false;
             if (!waiting.TryGetValue(key, out var list))
             {
                 waiting[key] = list = new List<RawImage>();
                 asked.Add((key, c, pw, ph, paint));
             }
             list.Add(image);
+            if (twin != null) list.Add(twin.Whole);
             if (!Application.isPlaying) Next();   // the editor's pictures and tests run no Update: draw now (their own frame passes before the picture is taken)
         }
 
         void Update() => Next();
 
-        /// <summary>One frame of drawing the classes: a picture is drawn in two frames and kept in the third (the pipeline draws what a camera asked for later in the frame, and a new camera's first
-        /// picture may come out empty), then as many new ones start as there are free layers.</summary>
-        void Next()
+        /// <summary>One frame of the repair: the scan line a share of the way down by the Sim's clock (or the moment it was posed at); when it is done the picture is whole and the look is gone.</summary>
+        void Animate()
         {
-            for (var i = drawing.Count - 1; i >= 0; i--)
+            if (look == null) return;
+            var seconds = posed >= 0f ? posed : Now() - GarageLoss.StartOf(lookClass);
+            if (seconds >= repairSeconds)
             {
-                var (key, picture, frames) = drawing[i];
-                if (frames < 1) { if (ShipPicture.CanDraw) picture.Camera.Render(); drawing[i] = (key, picture, frames + 1); continue; }
-                drawing.RemoveAt(i);
-                var texture = pictures[key] = picture.Keep();
-                if (waiting.TryGetValue(key, out var images)) foreach (var image in images) if (image) { image.texture = texture; image.enabled = true; }
-                waiting.Remove(key);
+                look.Hide();
+                lookImage.color = Color.white;
+                GarageLoss.Done(lookClass);
+                look = null;
+                return;
             }
-            while (asked.Count > 0 && ShipPicture.Free > 1)   // one layer stays for a picture of another screen
-            {
-                var (key, c, w, h, paint) = asked[0];
-                asked.RemoveAt(0);
-                var picture = ShipPicture.OfModel(view, models.Find(c.Id), models.parts, "Garage " + c.Id, w, h, paint: paint);
-                if (picture == null) break;
-                drawing.Add((key, picture, 0));
-            }
-        }
-
-        /// <summary>Lets go of one picture: drawn, being drawn or asked for.</summary>
-        void Free(string key)
-        {
-            if (pictures.TryGetValue(key, out var t) && t) { t.Release(); if (Application.isPlaying) Destroy(t); else DestroyImmediate(t); }
-            pictures.Remove(key);
-            asked.RemoveAll(a => a.key == key);
-            waiting.Remove(key);
-            for (var i = drawing.Count - 1; i >= 0; i--) if (drawing[i].key == key) { drawing[i].picture.Dispose(); drawing.RemoveAt(i); }
+            look.Set(Mathf.Clamp01(seconds / repairSeconds), Mathf.Max(0f, seconds));
         }
 
         void OnDestroy()
         {
+            GarageLoss.Closed();
             foreach (var (_, picture, _) in drawing) picture.Dispose();
             drawing.Clear();
             foreach (var t in pictures.Values) if (t) { t.Release(); if (Application.isPlaying) Destroy(t); else DestroyImmediate(t); }

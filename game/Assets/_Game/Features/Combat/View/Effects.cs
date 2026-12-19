@@ -92,6 +92,39 @@ namespace GD.Features.Combat.View
             }
         }
 
+        /// <summary>A ship bursting (the lost ship's explosion, <see cref="ShipBreakup"/>): a flash that grows and fades, a fireball and a ring that spreads, and sparks and chips of debris flung every way; the bits are born at
+        /// <paramref name="born"/> (seconds of Sim time) at <paramref name="at"/> and the ship is about <paramref name="radius"/> cells round. The colours are the hull's of data/beam.json. Fills a part of the pool of <see cref="Sparks.Capacity"/>.</summary>
+        public void Explode(Vector3 at, float radius, float born)
+        {
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.55f, radius * 3.2f, 0.6f, flashColor);
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 1.2f, radius * 2.0f, 1.6f, hullColor * 0.9f);
+            bits.Emit(Sparks.Shape.Ring, at, Vector3.zero, born, 1.1f, radius * 0.8f, 5f, Color.Lerp(hullColor, flashColor, 0.4f));
+            Fling(48, 8f, 22f, 0.6f, 1.4f, 0.35f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.5f));
+            Fling(30, 2f, 9f, 1.1f, 2.0f, 0.5f, Sparks.Shape.Chip, at, born, debrisColor);
+        }
+
+        /// <summary>A smaller burst inside a bursting ship (a tank going up): a short flash and a few sparks at <paramref name="at"/>.</summary>
+        public void Pop(Vector3 at, float radius, float born)
+        {
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.35f, radius * 1.2f, 0.5f, flashColor);
+            Fling(10, 5f, 13f, 0.4f, 0.9f, 0.25f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.6f));
+        }
+
+        /// <summary>Throws <paramref name="count"/> bits out of <paramref name="at"/> in every direction on the plane, each with its own speed, life and size inside the ranges.</summary>
+        void Fling(int count, float speedMin, float speedMax, float lifeMin, float lifeMax, float size, Sparks.Shape shape, Vector3 at, float born, Color color)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var a = Rand() * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var speed = Mathf.Lerp(speedMin, speedMax, Rand());
+                var life = Mathf.Lerp(lifeMin, lifeMax, Rand());
+                var s = size * (0.7f + 0.6f * Rand());
+                if (shape == Sparks.Shape.Chip) bits.Emit(shape, at, dir * speed, born, life, s, -0.4f, color, (Rand() * 2f - 1f) * 9f);
+                else bits.Emit(shape, at, dir * speed, born, life, s, -0.6f, color);
+            }
+        }
+
         float Rand()
         {
             seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;

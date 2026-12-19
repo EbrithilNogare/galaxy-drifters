@@ -554,6 +554,7 @@ window.GDD_DATA = {
    "keepShare": 0.6,
    "wreckPerCell": 2,
    "wreckSize": 6,
+   "explosionSeconds": 2,
    "shield": "shield",
    "lasers": [
     "laser"
@@ -721,7 +722,8 @@ window.GDD_DATA = {
  "garage": [
   {
    "id": "default",
-   "lostShare": 0.1
+   "lostShare": 0.1,
+   "repairSeconds": 5
   }
  ],
  "graphics": [

@@ -43,6 +43,8 @@ namespace GD.Features.Combat.Sim
         /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>
         public float WreckPerCell { get; }
         public float WreckSize { get; }
+        /// <summary>The View's show when the player's ship is lost: the camera stays at the place this many seconds while the ship bursts (0: no show). The Sim never reads it.</summary>
+        public float ExplosionSeconds { get; }
         public string Shield { get; }
         public string[] Lasers { get; }
 
@@ -52,7 +54,7 @@ namespace GD.Features.Combat.Sim
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
-            KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100);
+            KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
             RangeAtFirst = scale[0]; RangeAtTop = scale[1];

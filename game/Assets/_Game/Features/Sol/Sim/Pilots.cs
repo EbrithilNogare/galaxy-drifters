@@ -247,12 +247,12 @@ namespace GD.Features.Sol.Sim
             if (closing < 0f) b.Vel -= dir * closing;
         }
 
-        /// <summary>The player's ship was lost: it wakes at the system's start point beside the station (docs/design/04-combat-death.md), standing still.</summary>
+        /// <summary>The player's ship was lost: it wakes docked in the middle of the station (docs/design/04-combat-death.md), so the Garage can repair at once, standing still; in a system without one at its start point (<see cref="dock"/>).</summary>
         void WakeAtStation(Simulation sim, int ship)
         {
             sim.Withdraw(Commands.MoveTo, ship);   // a walk-up the rules sent this tick would fly the woken ship back to where it was lost
-            sim.World.Bodies.Get(ship) = Body.At(system.Start);
-            sim.Emit(new Event(ShipEvents.Placed, ship, point: system.Start));
+            sim.World.Bodies.Get(ship) = Body.At(dock);
+            sim.Emit(new Event(ShipEvents.Placed, ship, point: dock));
         }
 
         float Top(string shipClass) => speeds.Knows(shipClass) ? speeds.Cells(shipClass)

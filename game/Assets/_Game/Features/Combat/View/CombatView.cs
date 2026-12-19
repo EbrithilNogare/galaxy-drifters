@@ -87,6 +87,7 @@ namespace GD.Features.Combat.View
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
             self.PutOnHud(view.Hud);
+            self.StartBreakup();
             self.Draw();
             return self;
         }
@@ -137,6 +138,7 @@ namespace GD.Features.Combat.View
             }
             effects.EndFrame();
             alerts.End(Locked(sim, fighters));
+            PlayBreakup(sim, now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters, now);
         }
@@ -255,6 +257,7 @@ namespace GD.Features.Combat.View
 
         public bool Claim(Vector2 screen, Vec2 plane, int taps)
         {
+            if (breakup != null) return Press();
             var sim = view.Driver.Sim;
             var id = sim == null ? 0 : Hit(plane);
             if (id == 0)

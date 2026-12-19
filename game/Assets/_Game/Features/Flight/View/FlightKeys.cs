@@ -16,12 +16,14 @@ namespace GD.Features.Flight.View
     {
         ViewContext view;
         KeySteer steer;
+        bool waits;   // the ship was lost with keys down: they steer nothing until all are let go, or the new ship would leave its dock
 
         public static FlightKeys Start(ViewContext view, FlightTuning tuning)
         {
             var self = new GameObject("Flight keys").AddComponent<FlightKeys>();
             self.view = view;
             self.steer = new KeySteer(tuning);
+            view.Loss.Happened += _ => self.waits = true;
             return self;
         }
 
@@ -38,6 +40,8 @@ namespace GD.Features.Flight.View
                 if (keys.wKey.isPressed) y++;
                 if (keys.sKey.isPressed) y--;
             }
+            if (view.Loss.Open) waits = true;   // a key pressed during the explosion only ends it
+            if (waits) { waits = view.Loss.Open || x != 0 || y != 0; x = y = 0; }
             var body = sim.World.Bodies.Get(view.Player);
             if (steer.Step(x, y, body.Pos, body.Vel, out var point)) sim.Send(new Command(Commands.MoveTo, view.Player, point));
         }

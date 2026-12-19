@@ -38,13 +38,20 @@ namespace GD.Core.View
         /// <summary>After each tick this driver runs, with the Sim that ran it: a View that shows a Sim event (a pickup refused) catches it here, as events last one tick and a frame may run several.</summary>
         public event System.Action<Simulation> Ticked;
 
+        /// <summary>Once every frame, after the ticks that frame ran (none while frozen), with the Sim: a View that must see a Sim stepped by hand (a scenario run jumps many ticks at once and fires no <see cref="Ticked"/>) reads the last tick's events here.</summary>
+        public event System.Action<Simulation> Framed;
+
         public void Step(int ticks)
         {
             for (int i = 0; i < ticks; i++) { Sim.Step(); Ticked?.Invoke(Sim); }
             Alpha = 1f;
         }
 
-        void Update() => Advance(Time.deltaTime);
+        void Update()
+        {
+            Advance(Time.deltaTime);
+            if (Sim != null) Framed?.Invoke(Sim);
+        }
 
         /// <summary>Lets <paramref name="seconds"/> of time pass: runs the ticks that are due (at most <see cref="MaxTicksPerFrame"/>),
         /// keeps the rest for the next frame and sets <see cref="Alpha"/>. Returns the ticks run (none while frozen).</summary>

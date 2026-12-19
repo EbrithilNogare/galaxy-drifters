@@ -235,7 +235,8 @@ namespace GD.Features.Combat.Tests
             var seen = Run(sim, 60);
             Assert.That(seen, Does.Contain(ShipEvents.Lost));
             var b = sim.World.Bodies.Get(player);
-            Assert.That((b.Pos.X, b.Pos.Y), Is.EqualTo((0f, 0f)), "awake at the start beside Earth Station");
+            Assert.That((b.Pos.X, b.Pos.Y), Is.EqualTo((89f, 6f)), "awake docked in the middle of Earth Station");
+            Assert.That(Dock.At(sim.World, b.Pos, out _), Is.True, "the Garage deals at once");
             Assert.That(fighters.Get(player).Hp, Is.EqualTo(fighters.Get(player).HpMax), "a fresh ship");
             Assert.That(sim.World.Find<Salvage>().Get(player).Items.Of("scrap"), Is.EqualTo(4), "salvage is never lost");
             Assert.That(sim.World.Ships.Get(player).Class, Is.EqualTo("nano"));

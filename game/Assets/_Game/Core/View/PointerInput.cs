@@ -36,6 +36,9 @@ namespace GD.Core.View
         /// <summary>A feature's View asks to be offered presses first.</summary>
         public void AddClaim(IPointerClaim claim) => claims.Add(claim);
 
+        /// <summary>The press that is down steers nothing more (the ship it steered was lost: the new one must stay in its dock); the next press does.</summary>
+        public void LetGo() => held = false;
+
         /// <summary>How high things are drawn (data/heights.json): a press lands on the plane of what it points at, so a ship drawn above the rocks is steered and picked where it looks to be.</summary>
         HeightTuning heights;
 

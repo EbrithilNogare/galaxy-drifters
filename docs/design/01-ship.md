@@ -51,7 +51,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 
 ### Garage and shared modules
 - The Garage (needs a station) boards a ship you own or buys a class for its price once your level reaches the class's (`data/ships.json`). The ship you leave waits there, repaired.
-- A ship lost in a fight stays yours to buy back for 10% of its price (`data/garage.json`), no level needed. The free Nano is never lost.
+- A ship lost in a fight stays yours to repair for 10% of its price (`data/garage.json` `lostShare`), no level needed: the form's button reads Repair and the Garage opens on the lost ship by itself (`04-combat-death.md` → Ship loss). The Sim repairs at once; the screen then plays `repairSeconds` (5) on the ship's large picture, a stand-in for the repair robots that come with the 3D Garage (the dark model, a scan line passing over it that leaves it whole, welding sparks; no number, no countdown), which never holds anything up: boarding, other classes, closing the screen and flying away all work meanwhile, and a rebuild of the screen goes on from where it was. The free Nano is always yours.
 - Each class keeps its own setup, even when not owned.
 - One owned module copy may sit in the setups of many ships, but one ship cannot use the same copy twice. Only selling removes a copy from setups.
 - Nothing is mandatory: an empty ship flies. No bridge, no walking inside.
