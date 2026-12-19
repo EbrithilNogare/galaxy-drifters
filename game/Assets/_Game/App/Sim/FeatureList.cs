@@ -35,18 +35,20 @@ namespace GD.App.Sim
 
         /// <summary>Every feature's systems, in tick order.</summary>
         /// <param name="scenery">False: features add no world of their own (Sol's station and pilots): a bare world for tests of the core.</param>
-        public static ISystem[] Systems(DataSet data, bool scenery = true)
+        /// <param name="system">The star system to play in (none: the one a new game starts in, data/start.json): the features that lay a system out build that one.</param>
+        public static ISystem[] Systems(DataSet data, bool scenery = true, string system = null)
         {
+            system = system ?? StartKit.Of(data).SystemId;
             var systems = new List<ISystem>();
             systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
-            systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, scenery));
+            systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, system, scenery));
             systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));
-            systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, GD.Features.Sol.Sim.SolFeature.StartSystem, scenery));
+            systems.AddRange(GD.Features.Mining.Sim.Mining.Systems(data, system, scenery));
             systems.AddRange(GD.Features.Garage.Sim.GarageFeature.Systems(data));   // before Trade: it pays through the Wallet that Trade settles; after Combat: it sees a ship lost this tick
             systems.AddRange(GD.Features.Paints.Sim.PaintsFeature.Systems(data));   // after Garage (a ship bought this tick is in the save's list), before Trade: it pays through the Wallet like Garage
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
@@ -57,7 +59,7 @@ namespace GD.App.Sim
             return systems.ToArray();
         }
 
-        /// <summary>What features do to a new game once the player exists (entity 1): Sol puts the player at its start point. What features add to the
+        /// <summary>What features do to a new game once the player exists (entity 1): Sol puts the player at the start point of the system the Sim was made for. What features add to the
         /// world (Sol's station and pilots) they add in the first tick, so nothing made before it is renumbered.</summary>
         public static void Begin(Simulation sim, DataSet data, int player) => GD.Features.Sol.Sim.SolFeature.Begin(sim, data, player);
     }
@@ -72,7 +74,7 @@ namespace GD.App.Sim
         /// so the lab runs the time the game was closed (at most the data's offline hours; docs/design/12-save.md).</summary>
         public static Simulation Create(ulong seed, DataSet data, out int player, SaveData save, long unixNow, params ISystem[] last)
         {
-            var systems = new List<ISystem>(FeatureList.Systems(data));
+            var systems = new List<ISystem>(FeatureList.Systems(data, true, GD.Features.Sol.Sim.SolFeature.SystemFor(data, save)));   // the save's system, else the start kit's
             systems.AddRange(last);
             var sim = new Simulation(seed, systems.ToArray());
             player = Start(sim, data, save, unixNow);

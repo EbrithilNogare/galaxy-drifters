@@ -68,7 +68,7 @@ namespace GD.Core.Sim
         }
 
         /// <summary>What a save may hold for this data: the ship classes and their grids.</summary>
-        public static SaveRules Rules(DataSet data) => new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; });
+        public static SaveRules Rules(DataSet data) => new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => StartKit.Of(data).SystemId);
 
         /// <summary>Where each id of a stock sits in the save's cargo list (the order of data/resources.json).</summary>
         public static int[] CargoPlaces(DataSet data, string[] ids)

@@ -8,7 +8,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ## Built
 ### Systems
-- Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (600 s: systems were 120 s across until decisions 2026-12-18, then 5 times wider; ship speeds did not change, so travel takes longer).
+- Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (600 s: systems were 120 s across until decisions 2026-12-19, then 5 times wider; ship speeds did not change, so travel takes longer).
 - **Sol** (only system with a layout): 1950 cells across, radius 975 (1 cell = 7.27 m). The Max Transporter (3.25 cells/s) crosses it in 600 s, the Nano (5 cells/s) in 390 s, the Max Speed in about 217 s.
 - The circle is a soft border, not a wall (below, **The rim**): flight (a tap, hold or WASD) may take the ship past it. Only a tap on the Map (it charts just the circle) is moved to the rim, and a saved position outside starts on the rim (Core `Place.Inside`). Pilots, traffic and ores never go or spawn outside it, and an angry pilot's chase stops at the circle.
 - The player starts at the plane's origin, just off Earth Station's west corner. The star stands 310 cells west of the station (the start, the station, its pilots and traffic and the 8 starter rocks keep their places; only the distances to the rest of the system were scaled).
@@ -47,12 +47,12 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Planned
 ### Hierarchy and jumps
 - Universe → 4 galaxies → 31 systems → bodies (star, planets, moons, belts, nebulae, stations, wrecks). Galaxies and systems are placed by hand; the seed only places ores and enemies.
-- **Each system is made by hand like Sol:** its planets, background and numbers; the seed (fixed, mixed with time) places only rocks and ordinary enemies. Each boss has its set area, as in an MMO.
+- **Each system is made by hand like Sol, one entry of `systems`:** `bodies` (planets), `backdrop` and `backdropBodies` (the pictures behind), `stations` (one; none only with `stationless`: black holes and the Halo), `homes` and `cast` (who flies where), `startX`/`startY`, `starX`/`starY`, `crossSeconds`; its ore field (`orefield`), fixed rocks (`rocks`), place on the map (`starmap`) and shops (`shops`, keyed by its station's name) are entries in their own topics. The seed (fixed, mixed with time) places only rocks and ordinary enemies. Each boss has its set area, as in an MMO.
+- **Which system runs:** the save's `at.sys`, else `start.system`; only that one is simulated, built from its entry by code that names no system.
 - **System features** (one or two per system, a feature may repeat): binary stars (heat over the whole system), ice field (rocks slow you on contact), minefield, an ancient Sunlighter beacon to decode, a ruin field of Sunlighter stones (history lines), a pirate den (a Wakeful base to clear), a quiet system (nothing hostile).
 - **Jumps:** the jump ring is the outer 20 % of the radius (0.8 × radius to the rim). In it a 60° arc faces each neighbour, centred on the direction to that neighbour on the galaxy map (the hexagon grid of `starmap.json` gives each neighbour's direction): two neighbours give 60° of jump arc, 120° of nothing, 60° of jump arc, 120° of nothing; six (the grid's most) would cover the ring. Inside an arc you charge the jump drive to that neighbour; one fuel cell a jump (`05-energy-flight.md`).
 - **Black holes:** one system per galaxy is its black hole, leading to the next galaxy's. A normal system with the hole in the middle (fly in to cross), no station, few rocks, enemies around. Only your ship can cross, after the Sunlighter base.
-- Other systems get their own bodies, stations and layout; today they have none.
-- Systems are about a minute or two across.
+- Other systems are entries to add: data only, no code.
 
 | Galaxy | Shape | Who |
 |---|---|---|

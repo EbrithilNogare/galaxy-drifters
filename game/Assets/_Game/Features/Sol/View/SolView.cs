@@ -32,7 +32,7 @@ namespace GD.Features.Sol.View
         {
             var self = new GameObject("Sol").AddComponent<SolView>();
             self.view = view;
-            self.system = StarSystem.Find(view.Data, SolFeature.StartSystem);
+            self.system = SolFeature.Of(view.Driver.Sim) ?? SolFeature.Home(view.Data);   // the system the Sim lays out
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
             if (self.system != null)

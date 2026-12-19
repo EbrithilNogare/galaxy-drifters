@@ -20,10 +20,13 @@ namespace GD.Features.Missions.View
             return id != null && view.Hud.TryZone(id, out var zone) ? (zone.Name, zone.Color) : ("", Palette.Dim);
         }
 
+        /// <summary>The name of the system the player is in (the feature that lays it out tells the HUD: <c>HudSlots.Here</c>); empty when nobody says.</summary>
+        string SystemName() => view.Hud.Here?.Name ?? "";
+
         void Contracts(in Orders o, int top, int w, int h)
         {
             var t = ContractTuning.Of(view.Data);
-            Kit.Text(root, t.From + " / Sol", 0, top, Palette.Dim, z);
+            Kit.Text(root, t.From + " / " + SystemName(), 0, top, Palette.Dim, z);
             Kit.Text(root, "Contract exchange", 0, top + 13 * z, Palette.White, 2 * z);
             int rx = w;
             var mins = MinutesLeft(o);
@@ -78,7 +81,7 @@ namespace GD.Features.Missions.View
             float ty = (row - 7 * z) / 2f - (taken ? 2 * z : 0);
             Kit.Text(plate.transform, j.N + " " + ResName(j.Resource), cJob, ty, Palette.White, z);
             if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, j.Done, j.N);
-            if (route) Kit.Text(plate.transform, "Sol > " + t.From, cRoute, ty, Palette.Normal, z);
+            if (route) Kit.Text(plate.transform, SystemName() + " > " + t.From, cRoute, ty, Palette.Normal, z);
             var (zoneName, zoneColour) = Zone();
             if (zoneName.Length > 0)
             {

@@ -99,14 +99,15 @@ namespace GD.Features.Sol.Sim
         Store<Station> stations;
         Store<Roster> rosters;
 
+        /// <param name="system">The star system this Sim lays out (<see cref="SolFeature.Entry"/>): the only one simulated.</param>
         /// <param name="scenery">False: no station and no pilots are made (a bare world for tests of the core).</param>
-        public Pilots(DataSet data, bool scenery = true)
+        public Pilots(DataSet data, StarSystem system, bool scenery = true)
         {
             foreach (var s in data.Get(Ships.Topic())) { topSpeed[s.Id] = s.TopSpeed; length[s.Id] = s.Length; }
             PilotTuning tuning = null;
             foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
-            system = SolFeature.Home(data);
+            this.system = system;
             this.scenery = scenery;
             circle = new Place { Middle = system.Middle, Radius = Chart.Radius(data, system) };
             arrive = t.Arrive / Ships.PixelsPerCell;
@@ -127,6 +128,9 @@ namespace GD.Features.Sol.Sim
             Places();
         }
 
+        /// <summary>The system this Sim lays out.</summary>
+        public StarSystem Current => system;
+
         /// <summary>Once: a Pilots flies one Simulation (it keeps that world's stores).</summary>
         public void AddStores(World world)
         {
@@ -137,15 +141,15 @@ namespace GD.Features.Sol.Sim
             world.AddStore<Place>(Place.Hash, Place.State);   // Core's Place: the zone a ship is in (the lab's rate depends on it)
         }
 
-        /// <summary>The save's system is the one Sol lays out (the only one today). The cast is not saved: a loaded game starts with the whole cast at home.</summary>
+        /// <summary>The save says which system the pilot is in. The cast is not saved: a loaded game starts with the whole cast at home.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow) => into.System = system.Id;
 
-        /// <summary>A save from a system this game does not lay out, or from a point outside this one (<see cref="StarSystem.Far"/>: far out, float steps are lost and the ship could never fly back),
+        /// <summary>A save from another system than the one this Sim lays out (it names one the data has not: <see cref="SolFeature.SystemFor"/> gave the start system), or from a point outside this one (<see cref="StarSystem.Far"/>: far out, float steps are lost and the ship could never fly back),
         /// starts at this system's start point (Core has put the ship at the saved position).</summary>
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
             var inside = from.X >= -StarSystem.Far && from.X <= StarSystem.Far && from.Y >= -StarSystem.Far && from.Y <= StarSystem.Far;
-            if (from.System != system.Id || !inside) sim.World.Bodies.Set(player, Body.At(system.Start));
+            if ((from.System.Length > 0 && from.System != system.Id) || !inside) sim.World.Bodies.Set(player, Body.At(system.Start));
         }
 
         public void Tick(Simulation sim)

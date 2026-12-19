@@ -14,7 +14,7 @@ namespace GD.Features.Lab.Tests
         static SaveRules Rules()
         {
             var data = Repo();
-            return new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; });
+            return new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => "sol");
         }
 
         static Simulation Busy(out int ship)

@@ -49,7 +49,8 @@ namespace GD.Core.Sim
     /// Skills and settings join in later versions, when their features exist.</summary>
     public sealed class SaveData
     {
-        public string System = "sol";
+        /// <summary>The star system the pilot is in, an id of data/systems.json; empty: not said, the start kit's (<see cref="StartKit.SystemId"/>). A running game always writes it.</summary>
+        public string System = "";
         public float X, Y;
         /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
         public string Flying = "nano";

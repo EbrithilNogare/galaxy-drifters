@@ -25,6 +25,8 @@ namespace GD.Features.Sol.Sim
         public SystemBody[] Bodies { get; }
         /// <summary>Bodies only the backdrop draws (decisions 2026-12-14: the Moon and the planets past Saturn): the same records as <see cref="Bodies"/>, left out of the design's list and the Map screen.</summary>
         public SystemBody[] BackdropBodies { get; }
+        /// <summary>No station on purpose (a black hole, the Halo: decisions 2026-12-16): every other system has exactly one.</summary>
+        public bool Stationless { get; }
         public Vec2 Start { get; }
         /// <summary>Where the star is on the play plane: the middle of the system's circle (decisions 2026-12-15: the whole system is a flat circle, its radius from <see cref="CrossSeconds"/>, <see cref="Chart.Radius"/>).</summary>
         public Vec2 Middle { get; }
@@ -56,6 +58,7 @@ namespace GD.Features.Sol.Sim
             if (!(CrossSeconds >= 20 && CrossSeconds <= 1200)) throw f.Bad("crossSeconds", $"is {CrossSeconds}, must be 20 to 1200 seconds");
             if (!(OrbitsTo >= 0.3f && OrbitsTo <= 1f)) throw f.Bad("orbitsTo", $"is {OrbitsTo}, must be 0.3 to 1 of the radius");
             Stations = f.Records("stations", s => new SystemStation(s));
+            Stationless = f.Has("stationless") && f.Bool("stationless");
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
             Homes = f.Records("homes", h => new Home(h));
             Cast = f.Records("cast", c => new CastMember(c));
@@ -65,6 +68,9 @@ namespace GD.Features.Sol.Sim
             if (!(SkyReach >= 1 && SkyReach <= 500)) throw f.Bad("skyReach", $"is {SkyReach}, must be 1 to 500 cells");
             if (Bodies.Length == 0) throw f.Bad("bodies", $"is empty");
             if (Stations.Length > 1) throw f.Bad("stations", $"has {Stations.Length}: at most one per star system");
+            if (Stations.Length == 0 && !Stationless) throw f.Bad("stations", $"is empty: every system has a station unless it says \"stationless\": true (black holes and the Halo)");
+            if (Stations.Length > 0 && Stationless) throw f.Bad("stationless", $"is true, but the system has a station");
+            if (Stationless && TrafficCount > 0) throw f.Bad("cast", $"has traffic, which docks at a station, in a stationless system");
             foreach (var s in Stations) if (Array.Find(Bodies, b => b.Name == s.Body) == null) throw f.Bad("stations", $"names the body \"{s.Body}\", which is not in bodies");
             CastMember.Check(f, this);
             if (TrafficCount > 0 && !(TrafficFrom >= 100 && TrafficFrom <= 2000)) throw f.Bad("trafficFrom", $"is {TrafficFrom}, must be 100 to 2000 cells");

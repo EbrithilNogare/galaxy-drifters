@@ -3057,6 +3057,7 @@ window.GDD_DATA = {
    "id": "default",
    "lode": 500,
    "ship": "nano",
+   "system": "sol",
    "modules": {
     "laser:1": 1,
     "thruster:1": 1,

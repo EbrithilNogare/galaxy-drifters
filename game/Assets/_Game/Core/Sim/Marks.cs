@@ -70,7 +70,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>What a new game starts with, data/start.json (one entry, "default"; design/gdd-data.js → shipRules.start): lode, the ship flown, the module copies owned
-    /// (<c>"id:mark"</c> → count) and where they are fitted (the cells are numbered as in <see cref="ShipShape"/>). The trade feature gives the lode, the fitting feature the rest.</summary>
+    /// (<c>"id:mark"</c> → count), the star system a new game starts in (<see cref="SystemId"/>) and where the modules are fitted (the cells are numbered as in <see cref="ShipShape"/>). The trade feature gives the lode, the fitting feature the rest.</summary>
     public sealed class StartKit : IEntry, ILinks
     {
         public const string Default = "default";
@@ -78,12 +78,14 @@ namespace GD.Core.Sim
         public string Id { get; }
         public int Lode { get; }
         public string Ship { get; }
+        /// <summary>The star system a new game starts in, an id of a system (Core's own default for a new save, as SaveData's was; a save names its own). The feature that lays systems out throws when it builds a Sim for an id it does not have (<c>SolFeature.Entry</c>).</summary>
+        public string SystemId { get; }
         public (string module, int mark, int count)[] Modules { get; }
         public Placed[] Fitting { get; }
 
         public StartKit(Fields f)
         {
-            Id = f.String("id"); Lode = f.Int("lode"); Ship = f.String("ship");
+            Id = f.String("id"); Lode = f.Int("lode"); Ship = f.String("ship"); SystemId = f.String("system");
             if (Lode < 0 || Lode > 1000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 1000000");
             var list = new List<(string, int, int)>();
             foreach (var pair in f.Numbers("modules"))

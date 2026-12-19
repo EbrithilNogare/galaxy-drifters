@@ -32,7 +32,7 @@ namespace GD.Features.Sol.Tests
         public void TheSaveSaysTheSystemSolLaysOut()
         {
             var sim = NewGame.Create(1, AppSimTests.RepoData(), out var player, new SaveData { System = "vega" }, 0);
-            Assert.That(GameSave.Capture(sim, player, null, 0).System, Is.EqualTo(SolFeature.StartSystem));
+            Assert.That(GameSave.Capture(sim, player, null, 0).System, Is.EqualTo(StartKit.Of(AppSimTests.RepoData()).SystemId));
         }
     }
 }

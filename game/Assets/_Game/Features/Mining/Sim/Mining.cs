@@ -19,7 +19,7 @@ namespace GD.Features.Mining.Sim
         public static Topic[] Topics() => new Topic[] { MiningTuning.Topic(), RockSpot.Topic(), OreField.Topic() };
 
         /// <param name="scenery">False: no rocks are made (a bare world for tests of the core).</param>
-        /// <param name="system">The star system the game starts in: its rocks are placed (data/rocks.json).</param>
+        /// <param name="system">The star system the game plays in (an id of data/systems.json): its rocks (data/rocks.json) and its ore field (data/orefield.json, the entry whose <c>system</c> it is) are placed.</param>
         public static ISystem[] Systems(DataSet data, string system, bool scenery = true) => new ISystem[] { new MiningSystem(data, system, scenery) };
     }
 

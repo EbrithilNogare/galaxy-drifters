@@ -42,7 +42,7 @@ namespace GD.Core.Sim
                 setups.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Ship, "ship id"))).Add("fit", Json.Of(SaveText.Fitting(s.Fitting))));
             var text = Json.Obj()
                 .Add("v", Json.Of(Upgrades.Current))
-                .Add("at", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
+                .Add("at", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
                     .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown"))))
                 .Add("pilot", Json.Obj().Add("lode", Count(d.Lode, "lode")).Add("am", Count(d.Antimatter, "antimatter")).Add("xp", Count(d.Xp, "xp"))
                     .Add("level", Json.Of(SaveText.Number(d.Level, 1, MaxLevel, "level"))).Add("shield", Count(d.Shield, "shield")))

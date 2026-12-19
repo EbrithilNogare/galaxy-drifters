@@ -59,7 +59,7 @@ namespace GD.Core.Sim.Tests
         public static SaveRules Rules()
         {
             var ships = Ships();
-            return new SaveRules(id => ships.TryGetValue(id, out var shape) ? shape : (ShipShape?)null);
+            return new SaveRules(id => ships.TryGetValue(id, out var shape) ? shape : (ShipShape?)null, () => "sol");
         }
 
         /// <summary>A Nano and a Mili owned, a Micro's setup kept, a shared shield: something in every field. Every module is a valid one for
