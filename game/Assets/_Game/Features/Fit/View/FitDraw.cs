@@ -267,7 +267,8 @@ namespace GD.Features.Fit.View
             {
                 var (mw, mh) = mark.SizeFor(kind);
                 var power = kind.Use * (kind.Grows ? mw * mh : 1);
-                text = kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
+                text = dragFrom >= 0 ? kind.Name + " M" + heldMark + ": drop on a lit place to move it, off the ship to take it out."
+                    : kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
                 colour = Palette.ChosenText;
             }
             else { text = "Drag a module onto the ship, or tap it, then a place. Tap a fitted one to take it out."; colour = Palette.Dim; }

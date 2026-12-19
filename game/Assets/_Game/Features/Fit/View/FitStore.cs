@@ -14,10 +14,10 @@ namespace GD.Features.Fit.View
     /// how many are free of how many owned), grouped by kind in the order of data/categories.json; a tile with none free is dimmed.</summary>
     public sealed partial class FitScreen
     {
-        /// <summary>The fitting with the module in hand put where it goes first (a free place, or a swap), or null when there is nothing in hand or it goes nowhere.</summary>
+        /// <summary>The fitting with the module in hand put where it goes first (a free place, or a swap), or null when there is nothing in hand, it goes nowhere, or it is a fitted module being carried.</summary>
         List<Placed> WithHeld(ShipShape shape, ModuleStock stock, List<Placed> fitting)
         {
-            if (held == null || rules.Module(held) == null) return null;
+            if (held == null || rules.Module(held) == null || dragFrom >= 0) return null;   // a fitted module carried is already counted: a move changes nothing
             var kind = rules.Module(held).Kind;
             int from = kind == SlotKind.Inner ? 0 : kind == SlotKind.Engine ? shape.Inner : shape.Inner + shape.Engines;
             int count = kind == SlotKind.Inner ? shape.Inner : kind == SlotKind.Engine ? shape.Engines : shape.Outer;
