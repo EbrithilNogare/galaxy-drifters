@@ -35,7 +35,7 @@
       { "id": "pluto",   "body": "Pluto",   "model": "planet_rocky",  "layer": "planets", "depth": 520, "size": 4,  "tint": "#c3c8cf", "mute": 0.5 }
     ],
     "homes": [
-      { "id": "inner",         "x": 40,   "y": 5,    "radius": 55 },
+      { "id": "inner",         "x": 0,    "y": 5,    "radius": 55 },
       { "id": "belt-east",     "x": 250,  "y": 60,   "radius": 60 },
       { "id": "belt-south",    "x": 60,   "y": -170, "radius": 60 },
       { "id": "outer-north",   "x": -250, "y": 620,  "radius": 90 },

@@ -86,6 +86,9 @@ namespace GD.Core.Sim
         public string Zone;
         public Vec2 Middle;
         public float Radius;
+        /// <summary>The zone's rule (data/zones.json, docs/design/03-universe-zones.md → Zone rules), for whoever fights (Combat) without knowing the zones: <see cref="Hostile"/> enemies attack the moment their sensors see the ship
+        /// (false: they stay calm until hit), <see cref="Locked"/> no weapon fires. Both false without a writer, as in Frontier.</summary>
+        public bool Hostile, Locked;
 
         /// <summary>The point, or the nearest point of the system's circle when it lies outside (the point itself when there is no circle).</summary>
         public readonly Vec2 Inside(Vec2 point)
@@ -95,9 +98,18 @@ namespace GD.Core.Sim
             return Radius <= 0f || d <= Radius ? point : Middle + off * (Radius / d);
         }
 
-        public static ulong Hash(ulong h, in Place p) => SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Zone), SimHash.Bits(p.Middle)), SimHash.Bits(p.Radius));
+        public static ulong Hash(ulong h, in Place p)
+        {
+            h = SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Zone), SimHash.Bits(p.Middle)), SimHash.Bits(p.Radius));
+            return p.Hostile || p.Locked ? SimHash.Mix(h, (p.Hostile ? 1UL : 0UL) | (p.Locked ? 2UL : 0UL)) : h;   // mixed only when set: a Frontier game hashes as before
+        }
 
-        public static void State(in Place p, Json e) => e.Add("zone", Json.Of(p.Zone ?? ""));
+        public static void State(in Place p, Json e)
+        {
+            e.Add("zone", Json.Of(p.Zone ?? ""));
+            if (p.Hostile) e.Add("zoneHostile", Json.Of(true));
+            if (p.Locked) e.Add("weaponsLocked", Json.Of(true));
+        }
     }
 
     /// <summary>The player's level (Levels writes it; the lab reads it to open collectors, recipes and upgrades). Without it the level is 1.</summary>

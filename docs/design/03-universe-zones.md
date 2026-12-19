@@ -1,6 +1,6 @@
 # §universe / §zones / §stations — Universe, zones, NPCs, stations
 
-The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`, `rim.json`. Code: `Features/Sol`, `Features/Map`, `Features/Rim`.
+The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers: `data/systems.json`, `galaxies.json`, `starmap.json`, `maptuning.json`, `zones.json`, `combat.json` (sensors, alert, safe zone), `crews.json`, `foes.json`, `pilotflight.json`, `callsigns.json`, `rim.json`. Code: `Features/Sol`, `Features/Map`, `Features/Rim`, `Features/Combat` (enemy states, safe zones).
 
 ![System map](../../design/renders/gdd/map-system.webp)
 ![Galaxy map](../../design/renders/gdd/map-galaxy.webp)
@@ -23,6 +23,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### Earth Station
 - One station (`systems.json`, model `station_disc`, 105 cells across); ships fly over it, never bump into it. Its dock (a landing disc, half the station's size) shows the Trade and Garage buttons.
 - Docking: fly over it. A ship lost in a fight wakes here.
+- **Safe zone:** round every station (Core's `Dock`), `combat.safeMargin` beyond its own circle: no beam burns from or into it, a press on Fire there focuses the ship but is refused ("Weapons locked: station safe zone" at the top for `beam.lockedSeconds`), and an enemy hunting you stops at its rim and goes back to patrol (Frontier: calm until hit again).
 
 ### Map screen
 - Opens from the small map, on the System level; three icon keys switch System, Galaxy, Universe. A change of level zooms (`maptuning.zoomSeconds`).
@@ -33,16 +34,26 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol can be flown.
 
 ### Zones
-- `data/zones.json` has four (Haven, Frontier, Badlands, Deep Void); today a zone is a name and a colour: the HUD map's rim, the place name, the Map card. Sol is **Frontier**.
-- The lab's gas rate reads the zone (`10-lab.md`). Nothing else reads it: weapons are never locked, enemies do not follow zone rules.
+- `data/zones.json` has four (Haven, Frontier, Badlands, Deep Void); each has a name, a colour (the HUD map's rim, the place name, the Map card) and a rule. Sol is **Frontier**.
+- **One zone per system** (`systems.zone`). Sol puts the zone and its rule (`zones.npcs`, `zones.weapons`) on Core's `Place` of the player; the lab's gas rate reads the zone (`10-lab.md`), the fight its rule:
+
+| Zone | NPCs | Weapons |
+|---|---|---|
+| Haven | pilots, no enemies (planned: a Haven system's cast has none) | locked |
+| Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
+| Badlands | enemies attack the moment their sensors see you | yes |
+| Deep Void | the Hush (planned), no sunlight | yes |
+
+- Where weapons are locked no beam burns, yours or theirs; a press on Fire is refused with the same line as in a safe zone (Earth Station, above).
 
 ### Pilots, traffic, enemies in Sol
 - **The cast** (`systems.cast`, each with a kind and a home of `systems.homes`): friendly pilots, traffic and crews, all there from the start (A living system, below).
 - **Friendly pilots** (kind `pilot`; Earth: Micro, Mili, Max Fighter ships): green on screen, map and Map; never targeted, never hit by a beam, no weapons. Each patrols its sector: between random points of its home, resting at each (`pilotflight.json`); one sector holds the start, the others are spread over the system.
 - Each has a **call sign and a rank** like another player (`callsigns.json`), shown in a small green tag over the ship: the rank as a copy of the player's star badge (its class colour and a star per step; "L12" where the game has no ranks), the call sign beside it, and thin HP and shield bars under them when a feature gives the pilot any (a friendly pilot is never fought, so none today). The name comes from the system, the pilot's place and its trip, never from the game's random.
 - **Traffic** (kind `traffic`, its home the station): comes in from `systems.trafficFrom` cells round the station, docks (leaves the space), undocks after `pilotflight.dockMin` to `dockMax` seconds, flies out; a new one replaces it `awayMin` to `awayMax` seconds later. It never appears or vanishes near the player: the edge lies beyond `pilotflight.near` of a player at the station (checked when the game starts), a ship comes in only at an edge point the player is not near (else it stays away a little longer), docks only inside the station, and one that leaves flies on outward while the player is near it. Traffic comes in the second tick so earlier ids stay stable.
-- **Mining crew** (kind `crew`; Mid Transporters of Earth's Mining Operation, `foes.json`; how many and where: `systems.cast`, a pair beside the start, more in the starter belt and the outer field): human, not friendly; each mines rocks of its home. Passive until you shoot one; then only that ship follows and fights until it dies, you die, or you stay beyond `enemyForgets` for `forgetSeconds`. Its wreck gives Scrap; the crew comes back home after `pilotflight.respawnMinutes`.
+- **Mining crew** (kind `crew`; Mid Transporters of Earth's Mining Operation, `foes.json`; how many and where: `systems.cast`, a pair beside the start, more in the starter belt and the outer field): human, not friendly; each mines rocks of its home. Sol is Frontier, so it is passive until you shoot one; then only that ship follows and fights until it dies, you die, or you stay beyond `enemyForgets` for `forgetSeconds`. Its wreck gives Scrap; the crew comes back home after `pilotflight.respawnMinutes`.
 - Only the system you are in is simulated. Pilots drop nothing, die and respawn.
+- **Enemy states** (any ship of `foes.json`, whatever its faction; no faction is friendly; Combat, one state machine): **Patrol** (it flies its rounds) → it sees you in a hostile zone → **Alert** for `combat.alertSeconds` (a blinking "!" pill over it in the hostile marker colour) → **Attack** (it follows you and fires) → you are gone, beyond `combat.enemyForgets` for `forgetSeconds`, or inside a safe zone → **Patrol**. "Sees" = inside its sensors: `foes.sensors`, else `combat.sensorRange` (at most `enemyForgets`). Where enemies are neutral (Frontier) only a hit starts the Attack, for the ship hit. Only ships in a hostile zone are looked at, and only by a distance check; a far enemy thinks of nothing.
 
 ## Planned
 ### Hierarchy and jumps
@@ -66,13 +77,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - Ores per system: `02-resources.md` → Planned.
 
 ### Zone rules
-| Zone | NPCs | Weapons |
-|---|---|---|
-| Haven | pilots, no enemies | locked |
-| Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
-| Badlands | enemies attack on sight | yes |
-| Deep Void | the Hush, no sunlight | yes |
-- **One zone per system.** It sets whether enemies are passive or attack, not the ore. Each station has a small no-fight zone round it.
+- A zone sets whether enemies are passive or attack, never the ore. A Haven system's cast has no enemies.
 - **System rules** (`universe.rules`, for a whole system): Radiation (battlefields) drains shields, never HP; Dark shows only a small circle round you; Heat makes top speed 30% lower.
 - Stars behave like real ones (`stars`), but are only a background picture.
 - Enemy strength depends on the galaxy only (`enemies`), never on the player.
@@ -84,10 +89,10 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - **Behaviours:** kiter (keeps its longest reach; Wakeful), rusher (flies straight at you, strong up close; Krett), flees at low HP and calls friends (Krett packs), swarm of tiny drones (the Hush), sniper (very long reach, slow; Wenna), cloaker (invisible until it fires; Oolm in the dark); Tesk kite like the Wakeful.
 - **Bosses:** a lair with hazards (mines, storm) and many enemies round a strong ship; it comes back once a day (real time) with the same loot every time.
 - **The Hush** cannot be killed, only driven off (its bosses can). Unseen until close (no marker, only a ripple), it swarms out of burned-out stars on a timer.
-- **Enemy states:** Idle/Patrol → sees player and hostile → Alert → Attack → player very far → Patrol. "Sees" = inside sensor range. No faction is friendly. Packs of Krett call the next pack.
+- **Packs:** Krett packs call the next pack (the states themselves are built: Built → Enemy states).
 - **Shared kills:** XP split by share of damage; the first hitter has 10 s to loot, then anyone. If the first hitter dies or leaves, whoever did most damage gets the 10 s.
 
 ### Stations
 - One in every system except the black holes and the Halo, at a planet, named after it. Built by the system's owner, shaped like their ships; human looks are Wheel, Disc, Twin Ring, Open Docks (`11-models.md`). Standard size 150 cells (1.1 km, more than a screen); every ship fits every dock.
-- Every station has a **safe zone**, even an alien one: nobody attacks you there. You can dock everywhere: sell, buy, save, respawn. The last station you docked at is your respawn point.
+- Every station has a **safe zone**, even an alien one (built for every station: Built → Earth Station). You can dock everywhere: sell, buy, save, respawn. The last station you docked at is your respawn point.
 - Alien stations: `09-world.md`.

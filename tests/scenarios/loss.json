@@ -1,16 +1,16 @@
 {
   "version": 1,
   "name": "loss",
-  "note": "Mining and Combat meet at the ship's loss. The Nano takes the first rock (23 iron into the cargo, tick 185), flies to a crew ship of the Mining Operation (entity 3, mining its rock beside the start: its moves come from its own seed, task living-system) and shoots it; the crew shoots back and the Nano is lost at tick 1236: the cargo goes with the ship, Sol wakes the Nano at the station (0, 0), standing still. A click on the second rock at tick 1235 reaches the Sim in tick 1236, the tick of the loss: the walk-up it starts there must not fly the woken ship off again (it stays at 0, 0).",
+  "note": "Mining and Combat meet at the ship's loss. The Nano takes the first rock (23 iron into the cargo, tick 185), flies to a crew ship of the Mining Operation (entity 4, mining its rock beside the start: its moves come from its own seed, task living-system; the crew's home lies west of Earth Station's safe zone, task enemy-states) and shoots it; the crew shoots back and the Nano is lost at tick 1236: the cargo goes with the ship, Sol wakes the Nano at the station (0, 0), standing still. A click on the second rock at tick 1235 reaches the Sim in tick 1236, the tick of the loss: the walk-up it starts there must not fly the woken ship off again (it stays at 0, 0).",
   "start": {
     "seed": 1
   },
   "steps": [
     { "at": 1, "command": { "type": "pickup.take", "entity": 8 } },
     { "at": 200, "expect": { "path": "entities[id=1].cargoUsed", "value": 23 } },
-    { "at": 200, "command": { "type": "move.to", "entity": 1, "point": [-4, 6] } },
-    { "at": 601, "command": { "type": "combat.focus", "entity": 3 } },
-    { "at": 605, "command": { "type": "combat.fire", "entity": 3 } },
+    { "at": 200, "command": { "type": "move.to", "entity": 1, "point": [-10, -10] } },
+    { "at": 601, "command": { "type": "combat.focus", "entity": 4 } },
+    { "at": 605, "command": { "type": "combat.fire", "entity": 4 } },
     { "at": 1200, "snapshot": "fight" },
     { "at": 1200, "expect": { "path": "entities[id=1].cargoUsed", "value": 23 } },
     { "at": 1235, "command": { "type": "pickup.take", "entity": 9 } },
@@ -23,6 +23,6 @@
     { "at": 1300, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.01 } },
     { "at": 1300, "expect": { "path": "entities[id=1].vel[0]", "value": 0, "tolerance": 0.01 } },
     { "at": 1300, "expect": { "path": "entities[id=1].dest", "value": null } },
-    { "at": 1300, "expect": { "path": "entities[id=3].angry", "value": false } }
+    { "at": 1300, "expect": { "path": "entities[id=4].angry", "value": false } }
   ]
 }

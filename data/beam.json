@@ -7,6 +7,7 @@
     "shieldCap": 0.15, "shieldPatch": 0.8, "shieldFill": 0.3, "shieldRim": 0.55,
     "hull": "#ff9a2e", "hullFlash": "#ffd9a0", "hullFlare": 1.2, "hullFlashSeconds": 0.16, "hullSparkRate": 50, "hullSparkLife": 0.4, "hullSparkSpeed": 6, "hullSparkSize": 0.18,
     "debris": "#c2602e", "debrisRate": 8, "debrisLife": 0.8, "debrisSpeed": 3, "debrisSize": 0.35,
-    "markNeutral": "#8a95ab", "markHostile": "#ff8c1f", "markAttack": "#ff2924"
+    "markNeutral": "#8a95ab", "markHostile": "#ff8c1f", "markAttack": "#ff2924",
+    "lockedSeconds": 2.5, "alertBlinkHz": 4
   }
 ]

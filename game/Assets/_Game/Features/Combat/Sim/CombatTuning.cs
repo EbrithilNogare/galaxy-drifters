@@ -32,6 +32,12 @@ namespace GD.Features.Combat.Sim
         public float BeamOff { get; }
         /// <summary>An angry enemy that has had you beyond <see cref="EnemyForgets"/> this many seconds in a row calms down (it also calms when it dies or you do).</summary>
         public float ForgetSeconds { get; }
+        /// <summary>An enemy sees a ship this close (its sensors; a foe of data/foes.json may have its own <see cref="Foe.Sensors"/>): in a hostile zone it is Alert for <see cref="AlertSeconds"/>, then attacks
+        /// (docs/design/03-universe-zones.md → Enemy states). At most <see cref="EnemyForgets"/>, or it would forget a ship it still sees.</summary>
+        public float SensorRange { get; }
+        public float AlertSeconds { get; }
+        /// <summary>The safe zone round every station (Core's <see cref="Dock"/>): this far beyond the station's own circle, no one fires and no enemy attacks.</summary>
+        public float SafeMargin { get; }
         /// <summary>An enemy that is hit and turns on its shooter keeps this share of the laser reach (level 1) away from it.</summary>
         public float KeepShare { get; }
         /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>
@@ -45,11 +51,13 @@ namespace GD.Features.Combat.Sim
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
             RangeAtFirst = scale[0]; RangeAtTop = scale[1];
             if (EnemyForgets < LaserRange * RangeAtTop) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than the longest reach {LaserRange * RangeAtTop}: an enemy would forget you inside its own range");
+            if (SensorRange > EnemyForgets) throw f.Bad("sensorRange", $"is {SensorRange}, more than enemyForgets {EnemyForgets}: an enemy would forget a ship it still sees");
             if (EnemyForgets < LaserRange) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than laserRange {LaserRange}: an enemy would forget you inside its own range");
         }
 
@@ -82,7 +90,8 @@ namespace GD.Features.Combat.Sim
     }
 
     /// <summary>An NPC ship class you may attack, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull. A ship class that is not here cannot be fought at all: the
-    /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Every entry is passive: it never starts a fight, it fights back once hit.
+    /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Whether it starts a fight is its zone's rule (Core's <see cref="Place"/>): where enemies are neutral it fights back once hit,
+    /// where they are hostile it attacks what its sensors (<see cref="Sensors"/>) see.
     /// What its wreck gives is its <see cref="LootTable"/> (data/loot.json). <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
@@ -92,6 +101,8 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         public float Dps { get; }
         public string[] Guns { get; }
+        /// <summary>How far it sees, pixels (the key "sensors"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.SensorRange"/>).</summary>
+        public float Sensors { get; }
 
         public Foe(Fields f)
         {
@@ -100,6 +111,8 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("sensors")) Sensors = f.Float("sensors");
+            if (f.Has("sensors") && !(Sensors >= 1 && Sensors <= 100000)) throw f.Bad("sensors", $"is {Sensors}, must be 1 to 100000");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()

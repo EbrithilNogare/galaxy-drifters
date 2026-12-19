@@ -8,8 +8,9 @@ namespace GD.Features.Combat.Sim
     /// <summary>Runs every fight, once per tick, before Sol and Flight (so a lost ship is put home in the same tick). A laser is a beam: while a ship fires at one in range it burns
     /// <see cref="CombatTuning.BeamOn"/> seconds, rests <see cref="CombatTuning.BeamOff"/> and burns again; every tick of a burst is damage (the View draws the beam and the impact), which goes
     /// to the shield first and the rest to HP; see <see cref="Hit"/>. Only classes of data/foes.json fight at all. The ship you hit gets angry and follows you (<see cref="Npc.Follow"/>, which
-    /// the feature that flies it obeys), shoots back, and calms when you have been beyond <see cref="CombatTuning.EnemyForgets"/> for <see cref="CombatTuning.ForgetSeconds"/>.</summary>
-    public sealed class CombatSystem : ISystem, IHasStores, ISaves
+    /// the feature that flies it obeys), shoots back, and calms when you have been beyond <see cref="CombatTuning.EnemyForgets"/> for <see cref="CombatTuning.ForgetSeconds"/>; in a hostile zone an enemy also attacks what it sees,
+    /// and no one fires in a station's safe zone (CombatSystem.Minds).</summary>
+    public sealed partial class CombatSystem : ISystem, IHasStores, ISaves
     {
         readonly CombatTuning t;
         readonly Dictionary<string, Foe> foes = new Dictionary<string, Foe>();
@@ -17,9 +18,9 @@ namespace GD.Features.Combat.Sim
         readonly Dictionary<string, LootTable> loots = new Dictionary<string, LootTable>();
         readonly string[] salvageIds;
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
-        readonly float range, forgets, shieldRegen, shieldOut, playerDps;
+        readonly float range, forgets, shieldRegen, shieldOut, playerDps, sight, safeMargin;   // sight: the sensors' range of an enemy with none of its own, cells
         readonly int topMark;   // the top level of data/marks.json: a laser of it reaches farthest
-        readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks;
+        readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks, alertTicks;
         readonly float beamBoost;   // dps x this while the beam burns: the average over a whole cycle is the dps
         readonly string freeShip = new SaveData().Flying;
         Store<Fighter> fighters;
@@ -43,6 +44,8 @@ namespace GD.Features.Combat.Sim
                 foreach (var d in l.Drops) if (Array.IndexOf(salvageIds, d.Resource) < 0) throw new DataException(new[] { $"loot.json: {l.Id} drops \"{d.Resource}\", which is not salvage in resources.json" });
             }
             foreach (var f in foes.Values)
+                if (f.Sensors > t.EnemyForgets) throw new DataException(new[] { $"foes.json: {f.Id} sensors {f.Sensors} is more than combat.json enemyForgets {t.EnemyForgets}: it would forget a ship it still sees" });
+            foreach (var f in foes.Values)
                 if (!loots.ContainsKey(f.Id)) throw new DataException(new[] { $"loot.json: no loot table for {f.Id}, a ship of foes.json (every enemy ship has one)" });
             var guns = Foe.GunProblems(data);
             if (guns.Count > 0) throw new DataException(guns.ToArray());
@@ -50,8 +53,8 @@ namespace GD.Features.Combat.Sim
             shieldOut = shield.Of("shield"); shieldRegen = shield.Of("regen");
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");
             foreach (var m in data.Get(Mark.Topic())) topMark = Math.Max(topMark, m.Number);
-            range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell;
-            pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds);
+            range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell; sight = t.SensorRange / Ships.PixelsPerCell; safeMargin = t.SafeMargin / Ships.PixelsPerCell;
+            pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds); alertTicks = Ticks(t.AlertSeconds);
             onTicks = Math.Max(1, Ticks(t.BeamOn)); cycleTicks = onTicks + Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
         }
 
@@ -70,6 +73,7 @@ namespace GD.Features.Combat.Sim
             var world = sim.World;
             deadCount = 0;
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
+            Survey(world);
             foreach (var c in sim.Commands) Command(world, c);
             foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
                 if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
@@ -93,7 +97,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).Class, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = classes[foe.Id].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight });
             }
         }
 
@@ -156,6 +160,7 @@ namespace GD.Features.Combat.Sim
                     f.Target = c.Entity;
                 }
                 else if (f.Target == c.Entity && f.Firing) StopBeam(ref f);
+                else if (world.Bodies.Has(id) && Locked(world, id, world.Bodies.Get(id).Pos, c.Entity)) { if (f.Target != c.Entity) StopBeam(ref f); f.Target = c.Entity; f.Refused++; }   // weapons locked: focused, not fired (the View says why)
                 else { f.Target = c.Entity; f.Firing = true; }
             }
         }
@@ -188,9 +193,10 @@ namespace GD.Features.Combat.Sim
             f.Beaming = false;
             var phase = f.Cycle;   // where in the burst-and-rest cycle this tick is; it counts on every tick, firing or not, so toggling the guns cannot skip the rest
             f.Cycle = (f.Cycle + 1) % cycleTicks;
-            if (f.Angry) Forget(world, id, ref f, here);
+            if (world.Npcs.Has(id)) Think(world, id, ref f, here);
             if (!f.Firing) return;
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
+            if (Locked(world, id, here, f.Target)) { StopBeam(ref f); return; }   // a safe zone or a zone of locked weapons: the guns stop (a press on Fire after leaving starts them again)
             if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)
             var to = world.Bodies.Get(f.Target).Pos - here;
             if (to.Length > Reach(world, id)) return;   // out of reach: no beam; the cycle goes on and the beam is back with it
@@ -206,27 +212,6 @@ namespace GD.Features.Combat.Sim
         float Reach(World world, int id) =>
             world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : range;
 
-        /// <summary>An angry NPC calms down when the one it follows is gone, or has been beyond forgetting range for <see cref="CombatTuning.ForgetSeconds"/> in a row (and everyone else stays calm).
-        /// Returns whether it still hunts.</summary>
-        bool Forget(World world, int id, ref Fighter f, Vec2 here)
-        {
-            var hunted = world.Npcs.Get(id).Follow;
-            if (world.Alive(hunted) && world.Bodies.Has(hunted))
-            {
-                if ((world.Bodies.Get(hunted).Pos - here).Length <= forgets) { f.Away = 0; return true; }
-                if (++f.Away < forgetTicks) return true;
-            }
-            Calm(world, id, ref f);
-            return false;
-        }
-
-        void Calm(World world, int id, ref Fighter f)
-        {
-            f.Angry = false; f.Target = 0; f.Away = 0;
-            StopBeam(ref f);
-            if (world.Npcs.Has(id)) { ref var n = ref world.Npcs.Get(id); n.Follow = 0; n.Keep = 0; }
-        }
-
         /// <summary>One tick of a beam: damage to the shield first; what is left goes to HP. A shield that this tick emptied waits <see cref="CombatTuning.ShieldPause"/> before it recharges.
         /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
         void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
@@ -239,13 +224,7 @@ namespace GD.Features.Combat.Sim
             f.Hp -= damage - soaked;
             if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
             var world = sim.World;
-            if (world.Npcs.Has(target) && world.Ships.Has(shooter))
-            {
-                if (!f.Angry) f.Away = 0;
-                f.Angry = true; f.Target = shooter; f.Firing = true;
-                ref var n = ref world.Npcs.Get(target);
-                n.Follow = shooter; n.Keep = range * t.KeepShare;
-            }
+            if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
             if (f.Hp <= 0) AddDead(target);
         }
 

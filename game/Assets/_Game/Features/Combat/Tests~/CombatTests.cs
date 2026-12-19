@@ -113,7 +113,7 @@ namespace GD.Features.Combat.Tests
         {
             var sim = Game(out var player);
             var fighters = sim.World.Find<Fighter>();
-            var far = new Vec2(40, 0);   // out of the guns' reach: no beam lands, so nobody fights back
+            var far = new Vec2(-40, 0);   // out of the guns' reach: no beam lands, so nobody fights back
             Run(sim, 2, Crew, far);
             Assert.That(sim.World.Ships.Get(player).CombatUntil, Is.LessThanOrEqualTo(sim.Tick), "calm: not in a fight");
             Aim(sim, Crew);
@@ -228,8 +228,8 @@ namespace GD.Features.Combat.Tests
             var sim = Game(out var player);
             var fighters = sim.World.Find<Fighter>();
             sim.World.Find<Salvage>().Get(player).Items.Add("scrap", 4);
-            Put(sim, player, new Vec2(60, 40));
-            Put(sim, Crew, new Vec2(70, 40));
+            Put(sim, player, new Vec2(-60, 40));
+            Put(sim, Crew, new Vec2(-70, 40));
             fighters.Get(player).Hp = 1; fighters.Get(player).Shield = 0; fighters.Get(player).ShieldDown = 1000;
             Aim(sim, Crew);   // you shoot it, it shoots back and you die
             var seen = Run(sim, 60);

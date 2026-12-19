@@ -17,8 +17,9 @@ namespace GD.DevTools.Bot
             if (Killed() || fights >= 2 || v.MainDone < data.Missions.Count || !TutorialDone || v.Foes.Count == 0) return false;
             if (!data.Ships.TryGetValue(v.Ship, out var ship) || v.Hp < ship.Hull * 0.95f || v.Shield < v.ShieldMax * 0.95f) return false;
             Thing foe = null;
-            foreach (var f in v.Foes) if (foe == null || (f.Pos - v.Pos).Length < (foe.Pos - v.Pos).Length) foe = f;
-            if (!data.Foes.TryGetValue(foe.Kind, out var stats) || v.Dps <= 0f) return false;
+            foreach (var f in v.Foes)
+                if (!Safe(f.Pos) && (foe == null || (f.Pos - v.Pos).Length < (foe.Pos - v.Pos).Length)) foe = f;   // nobody fires in a station's safe zone: a crew there cannot be fought
+            if (foe == null || !data.Foes.TryGetValue(foe.Kind, out var stats) || v.Dps <= 0f) return false;
             var seconds = (foe.Hp + foe.Shield) / (v.Dps * data.Duty);
             var taken = seconds * stats[1];
             if (taken > 0.6f * (v.Hp + v.Shield)) return false;
@@ -29,6 +30,9 @@ namespace GD.DevTools.Bot
             Ms.Add("fight:first", sim.Tick, $"{foe.Kind}: {seconds:0} s to kill, about {taken:0} damage back");
             return true;
         }
+
+        /// <summary>Inside the station's safe zone (its circle and data/combat.json safeMargin beyond it).</summary>
+        bool Safe(Vec2 pos) => v.Dock != null && (pos - v.StationPos).Length <= v.StationRadius + data.SafeMargin;
 
         /// <summary>Flies up to the foe and keeps the guns on it; leaves when the ship is nearly dead or the fight drags on; loots the wreck.</summary>
         void FightThink()
@@ -50,6 +54,7 @@ namespace GD.DevTools.Bot
                 GoDock();
                 return;
             }
+            if (Safe(foe.Pos)) { Begin(Mode.Idle); return; }   // it went into the safe zone: no fight there, leave it
             if ((foe.Pos - v.Pos).Length > 0.7f * data.Reach) Send(Commands.MoveTo, v.Id, foe.Pos);
             if (!(v.Firing && v.Target == fightTarget)) Send("combat.fire", fightTarget);
             readyAt = sim.Tick + 10;

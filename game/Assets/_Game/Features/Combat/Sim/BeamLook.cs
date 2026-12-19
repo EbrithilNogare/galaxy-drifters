@@ -43,6 +43,9 @@ namespace GD.Features.Combat.Sim
         public string MarkHostile { get; }
         public string MarkAttack { get; }
         public Burst DebrisBits { get; }
+        /// <summary>Seconds the line "Weapons locked" stays at the top after a press on Fire was refused (a station's safe zone; docs/design/03-universe-zones.md → Stations); an Alert enemy's mark blinks <c>alertBlinkHz</c> times a second.</summary>
+        public float LockedSeconds { get; }
+        public float AlertBlinkHz { get; }
 
         /// <summary>A stream of small bits from the impact: how many a second, how long each lives, how fast it flies out and how big it is.</summary>
         public readonly struct Burst
@@ -61,6 +64,7 @@ namespace GD.Features.Combat.Sim
             ShieldRefreshSeconds = Range(f, "shieldRefreshSeconds", 0.05f, 5); ShieldFlare = Range(f, "shieldFlare", 0, 30);
             ShieldCap = Range(f, "shieldCap", -0.9f, 0.95f); ShieldPatch = Range(f, "shieldPatch", 0, 4); ShieldFill = Range(f, "shieldFill", 0, 1); ShieldRim = Range(f, "shieldRim", 0, 4);
             HullFlare = Range(f, "hullFlare", 0, 30); HullFlashSeconds = Range(f, "hullFlashSeconds", 0.03f, 5);
+            LockedSeconds = Range(f, "lockedSeconds", 0.2f, 30); AlertBlinkHz = Range(f, "alertBlinkHz", 0, 30);
             ShieldSparks = Bits(f, "shieldSpark"); HullSparks = Bits(f, "hullSpark"); DebrisBits = Bits(f, "debris");
             if (CoreWidth > GlowWidth) throw f.Bad("coreWidth", $"is {CoreWidth}, wider than glowWidth {GlowWidth}");
         }

@@ -40,6 +40,7 @@ namespace GD.Features.Combat.View
         ViewContext view;
         ModelSet set;
         FightHud hud;
+        AlertMarks alerts;
         Effects effects;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
         System.Func<int, bool> shieldUp;
@@ -52,12 +53,19 @@ namespace GD.Features.Combat.View
         Color ally, neutral, hostile, attack;
         /// <summary>A ship clicked that cannot be fought (Earth traffic, your own ship): it gets the marker too, the Sim is not told. 0: none.</summary>
         int picked;
+        /// <summary>The player's refused presses on Fire seen so far, and the tick until which the "Weapons locked" line shows (data/beam.json lockedSeconds).</summary>
+        int seenRefused;
+        long lockedUntil;
+        float alertHz, lockedTicks;
         readonly Dictionary<int, (Transform model, float radius)> sizes = new Dictionary<int, (Transform, float)>();
 
         public int Guns { get; private set; }
         public int Wrecks => wrecks.Count;
         public Effects Fx => effects;
         public FightHud Hud => hud;
+        public AlertMarks Alerts => alerts;
+        /// <summary>How many ticks the "Weapons locked" line stays (data/beam.json lockedSeconds).</summary>
+        public int LockedTicks => (int)lockedTicks;
         public int Picked => picked;
 
         public static CombatView Start(ViewContext view)
@@ -74,6 +82,8 @@ namespace GD.Features.Combat.View
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
+            self.alerts = AlertMarks.Create(self.hostile);
+            self.alertHz = look.AlertBlinkHz; self.lockedTicks = look.LockedSeconds * Simulation.TickRate;
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
             self.PutOnHud(view.Hud);
@@ -119,12 +129,14 @@ namespace GD.Features.Combat.View
             var now = sim.Tick + view.Driver.Alpha;
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
+            alerts.Begin();
             for (int id = 1; id < world.NextId; id++)
             {
                 if (fighters.Has(id) && view.Bodies.Of(id)) Fight(sim, id, ref fighters.Get(id), now, fighters);
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
+            alerts.End(Locked(sim, fighters));
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters, now);
         }
@@ -149,6 +161,16 @@ namespace GD.Features.Combat.View
                 Burn(id, ship, aimed, f.Target, fighters.Get(f.Target).HitShield, now);
             }
             else ship.Since = -1f;
+            if (f.Alert > 0 && sim.World.Npcs.Has(id)) alerts.Show(model.position, ship.Radius + .6f, view.Camera.Camera, now / Simulation.TickRate, alertHz);   // it has seen you and is about to attack
+        }
+
+        /// <summary>Whether the "Weapons locked" line shows: for lockedSeconds after the Sim refused a press on Fire (it counts them, <see cref="Fighter.Refused"/>).</summary>
+        bool Locked(Simulation sim, Store<Fighter> fighters)
+        {
+            var refused = fighters.Has(view.Player) ? fighters.Get(view.Player).Refused : 0;
+            if (refused > seenRefused) lockedUntil = sim.Tick + (long)lockedTicks;
+            seenRefused = refused;
+            return sim.Tick < lockedUntil;
         }
 
         /// <summary>A turret turns to face where it shoots, on its own; with nothing aimed at it lies along the ship again.</summary>

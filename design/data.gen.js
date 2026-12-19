@@ -410,7 +410,9 @@ window.GDD_DATA = {
    "debrisSize": 0.35,
    "markNeutral": "#8a95ab",
    "markHostile": "#ff8c1f",
-   "markAttack": "#ff2924"
+   "markAttack": "#ff2924",
+   "lockedSeconds": 2.5,
+   "alertBlinkHz": 4
   }
  ],
  "callsigns": [
@@ -539,6 +541,9 @@ window.GDD_DATA = {
    ],
    "enemyForgets": 3000,
    "forgetSeconds": 10,
+   "sensorRange": 640,
+   "alertSeconds": 1.5,
+   "safeMargin": 160,
    "shieldPause": 5,
    "combatSeconds": 10,
    "hullRepair": 0.02,
@@ -3362,7 +3367,7 @@ window.GDD_DATA = {
    "homes": [
     {
      "id": "inner",
-     "x": 40,
+     "x": 0,
      "y": 5,
      "radius": 55
     },

@@ -42,7 +42,14 @@ namespace GD.Features.Combat.Sim
         public int Away;
         /// <summary>The ship aimed at (focused); <see cref="Firing"/> says the guns are on. 0 = none.</summary>
         public int Target;
+        /// <summary><see cref="Angry"/>: the enemy attacks (follows its <see cref="Target"/> and fires); docs/design/03-universe-zones.md → Enemy states.</summary>
         public bool Firing, Angry;
+        /// <summary>Ticks an enemy has been Alert (its sensors see a ship in a hostile zone, it attacks after data/combat.json alertSeconds); 0: not alert. The View marks an alert enemy.</summary>
+        public int Alert;
+        /// <summary>How far an enemy sees, cells (its foe's sensors, else data/combat.json sensorRange). Not hashed: it follows the class.</summary>
+        public float Sensors;
+        /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>
+        public int Refused;
         /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>
         public int ShieldDown, Quiet;
         public int Shots, Hits;
@@ -56,11 +63,16 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Regen) << 32) | SimHash.Bits(f.Dps)), ((ulong)(uint)f.Target << 2) | (f.Firing ? 1UL : 0UL) | (f.Angry ? 2UL : 0UL));
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cycle), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
             h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
-            return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
+            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
+            return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }
 
-        internal static void State(in Fighter f, Json e) =>
+        internal static void State(in Fighter f, Json e)
+        {
             e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry)).Add("beaming", Json.Of(f.Beaming));
+            if (f.Alert != 0) e.Add("alert", Json.Of(true));
+            if (f.Refused != 0) e.Add("refused", Json.Of(f.Refused));
+        }
     }
 
     /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the loot it holds: <see cref="Loot"/> the salvage ids and <see cref="Pieces"/> how many of each (its loot table, rolled when it died).</summary>

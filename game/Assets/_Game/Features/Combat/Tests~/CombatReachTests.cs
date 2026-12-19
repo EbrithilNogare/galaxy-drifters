@@ -51,7 +51,7 @@ namespace GD.Features.Combat.Tests
             sim.World.Stats.Set(player, new ShipStats { Speed = 100, Dps = 20, GunLevel = level });
             sim.Step(2);
             var fighters = sim.World.Find<Fighter>();
-            var at = new Vec2(cells, 0);
+            var at = new Vec2(-cells, 0);   // west of the start, away from Earth Station's safe zone
             Put(sim, Crew, at);
             Aim(sim, Crew);
             Run(sim, 5, Crew, at);

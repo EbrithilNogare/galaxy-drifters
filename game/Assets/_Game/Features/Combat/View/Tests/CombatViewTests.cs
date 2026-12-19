@@ -45,6 +45,37 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
+        public void AnAlertEnemyGetsItsMarkAndAFireRefusedOverTheStationShowsTheLockedLineForAWhile()
+        {
+            var root = Game(out var view);
+            var sim = root.Driver.Sim;
+            var fighters = sim.World.Find<Fighter>();
+            sim.World.Bodies.Get(3) = Body.At(new Vec2(-10, 0));
+            root.Driver.Step(1);
+            fighters.Get(3).Alert = 5;   // staged: Sol is Frontier, where nobody goes Alert
+            view.Draw();
+            Assert.AreEqual(1, view.Alerts.Shown, "the alert mark over the crew ship");
+            fighters.Get(3).Alert = 0;
+            view.Draw();
+            Assert.AreEqual(0, view.Alerts.Shown);
+            Assert.IsFalse(view.Alerts.LockedShown);
+
+            var dock = Enumerable.Range(1, sim.World.NextId - 1).First(id => sim.World.Docks.Has(id) && sim.World.Bodies.Has(id));
+            var station = sim.World.Bodies.Get(dock).Pos;
+            void Hold() { sim.World.Bodies.Get(1) = Body.At(station); sim.World.Bodies.Get(3) = Body.At(station + new Vec2(-14, 6)); }
+            Hold();
+            sim.Send(new Command(Sim.Combat.Fire, 3));
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.AreEqual(1, fighters.Get(1).Refused, "the Sim refused it in the safe zone");
+            Assert.IsTrue(view.Alerts.LockedShown, "and the line says why");
+            var seconds = BeamLook.Of(GameData.Load()).LockedSeconds;
+            for (int i = 0; i < seconds * Simulation.TickRate + 5; i++) { Hold(); root.Driver.Step(1); }
+            view.Draw();
+            Assert.IsFalse(view.Alerts.LockedShown, "gone after lockedSeconds");
+        }
+
+        [Test]
         public void TheNanoStartsWithItsFittedLaserOnItsLaserMount()
         {
             var root = Game(out var view);

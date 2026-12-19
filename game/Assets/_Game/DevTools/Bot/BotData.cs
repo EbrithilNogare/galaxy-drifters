@@ -39,6 +39,8 @@ namespace GD.DevTools.Bot
         /// <summary>Foes by ship class: shield and damage per second (data/foes.json); duty = the share of time a beam burns (data/combat.json); reach = laser reach in cells at level 1.</summary>
         public readonly Dictionary<string, float[]> Foes = new Dictionary<string, float[]>();
         public float Duty = 0.83f, Reach = 21.5f;
+        /// <summary>Cells beyond a station's circle where nobody fires (data/combat.json safeMargin).</summary>
+        public float SafeMargin;
         /// <summary>The lab: gas ids in order, the lode, gas and player level each collector upgrade needs (index = its level - 1), the cost of one fuel cell.</summary>
         public readonly List<string> Gases = new List<string>();
         public int[] UpLode = new int[0], UpGas = new int[0], UpLevel = new int[0];
@@ -68,6 +70,7 @@ namespace GD.DevTools.Bot
             {
                 d.Reach = F(c, "laserRange") * F(c, "rangeScale", 0) / 20f;   // Ships.PixelsPerCell
                 var on = F(c, "beamOn"); d.Duty = on / (on + F(c, "beamOff"));
+                d.SafeMargin = F(c, "safeMargin") / 20f;   // Ships.PixelsPerCell
                 break;
             }
             foreach (var g in Topic(files, "labgases")) d.Gases.Add(Str(g, "id"));

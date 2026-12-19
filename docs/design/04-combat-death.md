@@ -8,7 +8,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 ### Fighting
 - Click a ship to focus it (name, shield and HP bars, corner brackets). Double click: your lasers start burning beams at it; again: they stop. Details: `07-ui-controls.md` → Fighting.
 - Only ships of `data/foes.json` can be fought: today the **Mining crew**. A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
-- A ship you hit gets angry, follows you and shoots back until it dies, you die, or you stay beyond `enemyForgets` for `forgetSeconds` (10 s). Only that ship; its neighbours stay calm.
+- A ship you hit gets angry, follows you and shoots back until it dies, you die, you stay beyond `enemyForgets` for `forgetSeconds` (10 s), or you enter a station's safe zone. Only that ship; its neighbours stay calm. In a hostile zone (Badlands, Deep Void) an enemy also attacks what its sensors see, after a short Alert (`03-universe-zones.md` → Enemy states); no one fires in a safe zone or where the zone locks weapons.
 
 ### Weapons: beams
 - Lasers only (Pulse, Heavy). Every fitted laser burns a continuous beam for 1.0 s, rests 0.2 s, burns again while a target is in range (`combat.json` `beamOn`, `beamOff`).
@@ -33,8 +33,8 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ## Planned
 - **Enemies of the world:** Wakeful raiders, the four species, the Hush, bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
-- **Zone and system rules** (weapons locked in Haven, radiation, dark, heat): `03-universe-zones.md`.
-- **Enemy behaviour** beyond "angry after being shot": states, sight, packs.
+- **System rules** (radiation, dark, heat): `03-universe-zones.md` (zone rules and safe zones are built there).
+- **Enemy behaviour** beyond the built states and sight: packs, and the behaviours of `03-universe-zones.md` → Pilots and enemies.
 - **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
 - **Power** slowing lasers and shield recharge when the battery is empty (`01-ship.md` → Planned).
 - Alien salvage and drops; tier-5 salvage from bosses only.

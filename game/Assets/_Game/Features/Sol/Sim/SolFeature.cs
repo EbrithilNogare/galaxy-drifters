@@ -42,7 +42,8 @@ namespace GD.Features.Sol.Sim
         {
             var home = Of(sim) ?? Home(data);
             sim.World.Bodies.Set(player, Body.At(home.Start));
-            sim.World.Find<Place>()?.Set(player, new Place { Zone = home.Zone, Middle = home.Middle, Radius = Chart.Radius(data, home) });
+            var place = new Place { Zone = home.Zone, Middle = home.Middle, Radius = Chart.Radius(data, home) };
+            sim.World.Find<Place>()?.Set(player, Zone.Find(data, home.Zone)?.Apply(place) ?? place);   // the zone's rule with it: whether enemies attack on sight, whether weapons are locked
         }
     }
 }
