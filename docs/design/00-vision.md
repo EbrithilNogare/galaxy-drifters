@@ -13,7 +13,7 @@ What the game is, its pillars, the loop and the modes. Numbers live in `data/*.j
   - **Collect:** mine rocks, loot wrecks.
   - **Risk:** zones set the danger (only Frontier exists today).
 - Loop today: mine Iron, sell at Earth Station, buy modules and ships, fit, fly on. The Lab runs beside it (gas, fuel cells, module parts).
-- The playable slice is **Sol** only: Earth Station, an iron ore field, friendly pilots and traffic, the Mining crew as the only fightable enemy, Missions and contracts, Achievements, an optional account.
+- The playable slice is **Sol** only: Earth Station, an iron ore field, friendly pilots and traffic, the Mining crew and one lone Wakeful raider as the only fightable enemies, Missions and contracts, Achievements, an optional account.
 - Modes (screens opened from the menu row; each is a feature):
   - **Fly** is the default.
   - **Fit** works anywhere out of combat.

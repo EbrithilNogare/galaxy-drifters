@@ -7,7 +7,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 ## Built
 ### Fighting
 - Click a ship to focus it (name, shield and HP bars, corner brackets). Double click: your lasers start burning beams at it; again: they stop. Details: `07-ui-controls.md` → Fighting.
-- Only ships of `data/foes.json` can be fought: today the **Mining crew**. A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
+- Only ships of `data/foes.json` can be fought: today the **Mining crew** and a **Wakeful raider**. A friendly pilot is never a fighter (Core `Npc.Friendly`); you cannot attack your own race.
 - A ship you hit gets angry, follows you and shoots back until it dies, you die, you stay beyond `enemyForgets` for `forgetSeconds` (10 s), or you enter a station's safe zone. Only that ship; its neighbours stay calm. In a hostile zone (Badlands, Deep Void) an enemy also attacks what its sensors see, after a short Alert (`03-universe-zones.md` → Enemy states); no one fires in a safe zone or where the zone locks weapons.
 
 ### Weapons: beams
@@ -24,7 +24,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - Shield points and regen come from fitted Shield modules.
 
 ### Wrecks and loot
-- A destroyed ship leaves a wreck. Click it: its loot (Scrap for the Mining crew) flies to you, the wreck breaks apart and fades. Salvage is kept apart from the cargo (`02-resources.md`).
+- A destroyed ship leaves a wreck. Click it: its loot (Scrap from both enemies of today) flies to you, the wreck breaks apart and fades. Salvage is kept apart from the cargo (`02-resources.md`).
 - A wreck is the shared wreck model (`wreck_fresh`) cut into chunks and scaled to the ship it was; loot shows as salvage canisters in the resource's colour.
 
 ### Ship loss
@@ -32,7 +32,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - You wake at Earth Station in the free Nano and can fly another owned ship, or buy the lost ship back for 10% of its price (`01-ship.md` → Garage).
 
 ## Planned
-- **Enemies of the world:** Wakeful raiders, the four species, the Hush, bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
+- **Enemies of the world:** more Wakeful raiders, the four species, the Hush, bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
 - **System rules** (radiation, dark, heat): `03-universe-zones.md` (zone rules and safe zones are built there).
 - **Enemy behaviour** beyond the built states and sight: packs, and the behaviours of `03-universe-zones.md` → Pilots and enemies.
 - **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.

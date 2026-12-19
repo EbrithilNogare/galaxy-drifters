@@ -1,3 +1,4 @@
 [
-  { "id": "midt", "name": "Mining crew", "color": "#e9a23b", "shield": 30, "dps": 8, "guns": ["laser", "laser"] }
+  { "id": "midt", "name": "Mining crew", "color": "#e9a23b", "shield": 30, "dps": 8, "guns": ["laser", "laser"] },
+  { "id": "mili", "name": "Wakeful raider", "color": "#ff5a4f", "shield": 20, "dps": 7, "guns": ["laser"] }
 ]

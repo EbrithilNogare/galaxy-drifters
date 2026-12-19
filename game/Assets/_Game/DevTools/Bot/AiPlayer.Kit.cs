@@ -38,7 +38,7 @@ namespace GD.DevTools.Bot
         /// <summary>Places the kit's modules, then waits for the new shields to charge; takes the kit off when the fight is over or it never came.</summary>
         bool WearKit()
         {
-            if (fights > kitFights || Killed() || sim.Tick - kitSince > KitGiveUp)
+            if (fights > kitFights || sim.Tick - kitSince > KitGiveUp)
             {
                 foreach (var s in saved)
                     if (!v.Fitted.TryGetValue(s.Key, out var now) || now != s.Value)

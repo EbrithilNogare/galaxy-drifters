@@ -349,11 +349,11 @@ window.GDD = {
         { h: 0.03, kind: "tutorial", name: "Night shift: first Iron", do: "Mine 40 Iron in the belt, hand it in at Earth Station", at: "sol", pic: "ore_cubic_2", small: true, check: { has: "iron", n: 40 } },
         { h: 0.055, kind: "tutorial", name: "Night shift: first sale", do: "Mine the next load and sell it at the market", at: "sol", pic: "gdd:trade", small: true, check: { sold: "iron" } },
         { h: 0.08, kind: "tutorial", name: "Night shift: first module", do: "Buy a module, fit it on the grid", at: "sol", pic: "gdd:fit", small: true, check: { bought: "any" } },
-        { h: 0.12, kind: "side",     name: "Raiders at the belt", do: "Shoot a lone small Wakeful near Mars: the fight lesson", at: "sol", pic: "nano", thread: "wakeful", gets: "Scrap", small: true },
+        { h: 0.12, kind: "side",     name: "Raiders at the belt", do: "Shoot a lone small Wakeful near Mars: the fight lesson", at: "sol", pic: "nano", thread: "wakeful", gets: "Scrap", small: true, check: { kill: "mili" } },
         { h: 0.15, kind: "tutorial", name: "Night shift", do: "Bring the rest: 300 Iron in all", at: "sol", pic: "station_disc", gets: "600 LD", small: true, check: { mission: "night-shift" } },
         { h: 0.17, kind: "lab",      name: "First lab job", do: "Craft a fuel cell from the gas already in the tanks", at: "sol", pic: "lab", small: true, check: { lab: "job" } },
         { h: 0.35, kind: "contract", name: "First contract", do: "Take and finish a Collect contract", at: "sol", pic: "gdd:missions", small: true, check: { contracts: 1 } },
-        { h: 0.7,  kind: "tutorial", name: "The Mining crew", do: "Fit a Heavy Laser and Shields, then dare to shoot an Earth Mining hauler", at: "sol", pic: "crew_hauler", gets: "Scrap", small: true, check: { kill: "crew" } },
+        { h: 0.7,  kind: "tutorial", name: "The Mining crew", do: "Fit a Heavy Laser and Shields, then dare to shoot an Earth Mining hauler", at: "sol", pic: "crew_hauler", gets: "Scrap", small: true, check: { kill: "midt" } },
         { h: 0.9,  kind: "goal",     name: "Level 3", do: "Reach level 3 (the Mili's level)", at: "sol", pic: "gdd:account", small: true, check: { level: 3 } },
         // First week
         { h: 1.5,  kind: "unlock",   name: "Daily reward", do: "Come back tomorrow: Antimatter, rising for 7 days", at: "sol", pic: "gdd:account" },

@@ -51,11 +51,12 @@ namespace GD.DevTools.Bot.Tests
         }
 
         [Test]
-        public void TheBotFitsAStrongerLaserAndShieldsBeforeItsFirstFightAndPutsItsMiningFitBackAfterIt()
+        public void TheBotFitsAStrongerLaserAndShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
             var bot = Play(0.8f, 1, 50);
             var fit = bot.Ms.TickOf("kit:fit");
-            var fight = bot.Ms.TickOf("fight:first");
+            var fight = bot.Ms.TickOf("fight:midt");
+            Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");
             Assert.That(bot.Ms.TickOf("module:heavy:1"), Is.GreaterThan(0), "the Micro's one laser slot needs the Heavy Laser to win");
             Assert.That(fit, Is.GreaterThanOrEqualTo(bot.Ms.TickOf("module:heavy:1")), "the kit is fitted after the laser is bought");
             Assert.That(fight, Is.GreaterThan(fit), "the fight starts only once the ship is fitted for it");

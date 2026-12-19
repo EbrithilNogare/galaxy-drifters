@@ -631,6 +631,16 @@ window.GDD_DATA = {
     "laser",
     "laser"
    ]
+  },
+  {
+   "id": "mili",
+   "name": "Wakeful raider",
+   "color": "#ff5a4f",
+   "shield": 20,
+   "dps": 7,
+   "guns": [
+    "laser"
+   ]
   }
  ],
  "galaxies": [
@@ -3426,6 +3436,12 @@ window.GDD_DATA = {
      "x": -700,
      "y": 640,
      "radius": 90
+    },
+    {
+     "id": "mars-belt",
+     "x": 100,
+     "y": 200,
+     "radius": 40
     }
    ],
    "cast": [
@@ -3593,6 +3609,11 @@ window.GDD_DATA = {
      "class": "micro",
      "kind": "pilot",
      "home": "jupiter-reach"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "mars-belt"
     }
    ],
    "trafficFrom": 460

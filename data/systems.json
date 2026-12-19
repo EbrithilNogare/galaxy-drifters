@@ -44,7 +44,8 @@
       { "id": "sun-lane",      "x": -420, "y": 200,  "radius": 90 },
       { "id": "mars-lane",     "x": 420,  "y": 380,  "radius": 90 },
       { "id": "far-east",      "x": 520,  "y": -360, "radius": 90 },
-      { "id": "jupiter-reach", "x": -700, "y": 640,  "radius": 90 }
+      { "id": "jupiter-reach", "x": -700, "y": 640,  "radius": 90 },
+      { "id": "mars-belt",     "x": 100,  "y": 200,  "radius": 40 }
     ],
     "cast": [
       { "class": "midt",  "kind": "crew",    "home": "inner" },
@@ -79,7 +80,8 @@
       { "class": "micro", "kind": "pilot",   "home": "mars-lane" },
       { "class": "mili",  "kind": "pilot",   "home": "far-east" },
       { "class": "maxf",  "kind": "pilot",   "home": "jupiter-reach" },
-      { "class": "micro", "kind": "pilot",   "home": "jupiter-reach" }
+      { "class": "micro", "kind": "pilot",   "home": "jupiter-reach" },
+      { "class": "mili",  "kind": "crew",    "home": "mars-belt" }
     ],
     "trafficFrom": 460
   }

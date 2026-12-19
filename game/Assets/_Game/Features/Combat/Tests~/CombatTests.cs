@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Combat.Tests
 {
-    /// <summary>Combat: the order of damage, the shield's pause, anger and forgetting, loss of the ship, wrecks. Entities 3 and 4 are the Mining Operation's crew (Mid Transporters, data/foes.json: the only pilots that can be fought), 5 to 7 are Earth traffic (Micro, Mili, Max Fighter) that cannot.</summary>
+    /// <summary>Combat: the order of damage, the shield's pause, anger and forgetting, loss of the ship, wrecks. Entities 3 and 4 are the Mining Operation's crew (Mid Transporters, data/foes.json), 5 to 7 are Earth traffic (Micro, Mili, Max Fighter) that cannot.</summary>
     public class CombatTests
     {
         const int Crew = 3, Other = 4, Traffic = 5;

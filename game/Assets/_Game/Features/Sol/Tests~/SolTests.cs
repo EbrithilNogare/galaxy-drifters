@@ -44,7 +44,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Sun, Is.EqualTo("white-hot"), "the sun is drawn by its look, not a model");
             Assert.That(sol.Cast.Length, Is.InRange(13, CastMember.Most));
             Assert.That(Array.ConvertAll(sol.Cast, c => c.Class), Is.All.AnyOf("micro", "mili", "maxf", "midt"), "the Nano is the player's: pilots fly the other human ships; midt is the Mining Operation's crew (data/foes.json)");
-            Assert.That(Array.FindAll(sol.Cast, c => c.Kind == CastKind.Crew), Is.All.Matches<CastMember>(c => c.Class == "midt"), "a crew is an enemy of data/foes.json");
+            Assert.That(Array.FindAll(sol.Cast, c => c.Kind == CastKind.Crew), Is.All.Matches<CastMember>(c => c.Class == (c.HomeId == "mars-belt" ? "mili" : "midt")), "a crew is an enemy of data/foes.json: the Mining crew, and one lone Wakeful near Mars");
         }
 
         [Test]

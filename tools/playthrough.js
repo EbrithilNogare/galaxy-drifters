@@ -53,9 +53,8 @@ function evaluate(check, ms, ctx) {
   if (check.mission) return { m: ms.get(`mission:${check.mission}`) };
   if (check.contracts) return { m: ms.get(`contracts:${check.contracts}`) };
   if (check.kill) {
-    const kinds = check.kill === 'crew' ? ctx.crews : [check.kill];   // "crew" is the Mining crew: the crew ships that are not friendly (data/crews.json)
-    const m = find(ms, kinds.map(k => `kill:${k}`));
-    return { m, note: m ? m.note : ms.has('fight:first') ? 'fought: ' + ms.get('fight:first').note : 'no fight started: the ship was never strong enough' };
+    const m = ms.get(`kill:${check.kill}`);   // a ship class of data/foes.json
+    return { m, note: m ? m.note : ms.has(`fight:${check.kill}`) ? 'fought: ' + ms.get(`fight:${check.kill}`).note : 'no fight started: the ship was never strong enough' };
   }
   if (check.level) return { m: check.level <= 1 ? { tick: 0, note: '' } : ms.get(`level:${check.level}`) };
   return { m: undefined, unknown: true, note: 'check not understood by tools/playthrough.js' };
@@ -114,7 +113,7 @@ function main() {
   if (!fs.existsSync(path.join(out, 'milestones.json'))) { console.error('the playthrough crashed: no milestones.json was written'); return run.status || 1; }
   const doc = JSON.parse(fs.readFileSync(path.join(out, 'milestones.json'), 'utf8'));
   const read = f => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
-  const ctx = { gases: read('labgases.json'), crews: read('crews.json').filter(c => !c.friendly).map(c => c.id) };
+  const ctx = { gases: read('labgases.json') };
   const text = report(o, doc, table(GDD, doc, ctx));
   fs.writeFileSync(path.join(out, 'report.md'), text);
   process.stdout.write('\n' + text);

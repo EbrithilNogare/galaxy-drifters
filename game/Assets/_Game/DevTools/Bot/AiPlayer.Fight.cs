@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.Sim;
 
 namespace GD.DevTools.Bot
@@ -7,38 +8,49 @@ namespace GD.DevTools.Bot
     {
         const int FightGiveUp = 4 * 60 * Simulation.TickRate;
         int fights, fightTarget;
+        readonly Dictionary<string, int> tries = new Dictionary<string, int>();   // fights begun, by kind of foe
 
-        bool Killed() { foreach (var i in Ms.Items) if (i.Key.StartsWith("kill:", StringComparison.Ordinal)) return true; return false; }
+        /// <summary>The bot has beaten this kind of foe, or tried twice: it leaves the kind alone.</summary>
+        bool Over(string kind) => Ms.TickOf("kill:" + kind) > 0 || tries.TryGetValue(kind, out var n) && n >= 2;
 
-        /// <summary>The crew ship the bot would shoot, or null: once the Night shift is done (and not past two fights or a kill), the nearest one outside the safe zones; nobody fires in a station's safe zone, so a crew there cannot be fought.</summary>
+        /// <summary>The enemy ship the bot would shoot, or null: once the Night shift is done, the weakest of the kinds it has not beaten (<see cref="Over"/>), the nearest of them, outside the safe zones; nobody fires in a station's safe zone, so a crew there cannot be fought.</summary>
         Thing FightFoe()
         {
-            if (Killed() || fights >= 2 || v.MainDone < data.Missions.Count || !TutorialDone || v.Foes.Count == 0) return null;
+            if (v.MainDone < data.Missions.Count || !TutorialDone || v.Foes.Count == 0) return null;
             Thing foe = null;
             foreach (var f in v.Foes)
-                if (!Safe(f.Pos) && data.Foes.ContainsKey(f.Kind) && (foe == null || (f.Pos - v.Pos).Length < (foe.Pos - v.Pos).Length)) foe = f;
+            {
+                if (Safe(f.Pos) || !data.Foes.ContainsKey(f.Kind) || Over(f.Kind)) continue;
+                var easier = foe == null ? -1 : Threat(f.Kind).CompareTo(Threat(foe.Kind));
+                if (easier < 0 || easier == 0 && (f.Pos - v.Pos).Length < (foe.Pos - v.Pos).Length) foe = f;
+            }
             return foe;
         }
 
-        /// <summary>The time to kill the foe (its HP and shield over the damage per second while the beam burns) times its damage must cost less than 60 % of what the ship can take (<paramref name="hpShield"/>).</summary>
+        /// <summary>How hard a kind of foe is: what a fight to the end costs (its hull and shield times its damage).</summary>
+        float Threat(string kind) => ((data.Ships.TryGetValue(kind, out var s) ? s.Hull : 0) + data.Foes[kind][0]) * data.Foes[kind][1];
+
+        /// <summary>The time to kill the foe (its HP and shield over the damage per second while the beam burns) times its damage must cost less than 80 % of what the ship can take (<paramref name="hpShield"/>), the margin of tools/balance.js.</summary>
         bool Wins(Thing foe, float dps, float hpShield, out float seconds, out float taken)
         {
             seconds = dps > 0f ? (foe.Hp + foe.Shield) / (dps * data.Duty) : float.MaxValue;
             taken = seconds * data.Foes[foe.Kind][1];
-            return dps > 0f && taken <= 0.6f * hpShield;
+            return dps > 0f && taken <= 0.8f * hpShield;
         }
 
-        /// <summary>Shoots the nearest crew ship if the fight looks won (<see cref="Wins"/>), full of HP and shield. At most twice. <see cref="KitStep"/> fits the ship for it at the dock first.</summary>
+        /// <summary>Shoots the nearest enemy ship if the fight looks won (<see cref="Wins"/>), full of HP and shield. At most twice a kind. <see cref="KitStep"/> fits the ship for it at the dock first.</summary>
         bool TryFight()
         {
             var foe = FightFoe();
             if (foe == null || !data.Ships.TryGetValue(v.Ship, out var ship) || v.Hp < ship.Hull * 0.95f || v.Shield < v.ShieldMax * 0.95f) return false;
             if (!Wins(foe, v.Dps, v.Hp + v.Shield, out var seconds, out var taken)) return false;
             fights++; fightTarget = foe.Id;
+            tries.TryGetValue(foe.Kind, out var n);
+            tries[foe.Kind] = n + 1;
             Send("combat.fire", foe.Id);
             Begin(Mode.Fighting);
             Ui(2);
-            Ms.Add("fight:first", sim.Tick, $"{foe.Kind}: {seconds:0} s to kill, about {taken:0} damage back");
+            Ms.Add("fight:" + foe.Kind, sim.Tick, $"{seconds:0} s to kill, about {taken:0} damage back");
             return true;
         }
 
