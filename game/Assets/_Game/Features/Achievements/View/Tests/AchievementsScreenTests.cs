@@ -57,6 +57,33 @@ namespace GD.Features.Achievements.View.Tests
             return screen;
         }
 
+        [TestCase(1920, 1080, false)]
+        [TestCase(2532, 1170, true)]
+        public void ThePopupStandsAtTheBottomRightOverTheFullscreenKeyAndThePanelsThere(int w, int h, bool big)
+        {
+            var view = Object.FindAnyObjectByType<AchievementsView>();
+            view.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);
+            for (var i = 0; i < GameData.Load().Get(Achievement.Topic()).Count; i++)
+            {
+                view.Popup(i);
+                Check(view, (big ? 78f : 37f));   // the fullscreen key of the web page: 52 CSS pixels up from the corner
+            }
+            hud.Slots.Bottom("test panel", 150f);
+            view.Popup(1);
+            Check(view, 150f);
+            hud.Slots.Bottom("test panel", 0f);
+        }
+
+        /// <summary>The card lies on the screen, right of the middle third (where a fight is) and higher than <paramref name="clear"/> units from the bottom.</summary>
+        static void Check(AchievementsView view, float clear)
+        {
+            var card = (RectTransform)view.Root.Art.GetChild(0);
+            float x = card.anchoredPosition.x, y = -card.anchoredPosition.y;
+            Assert.GreaterOrEqual(x, view.Root.Width * 2f / 3f - 1f, "right of the fight");
+            Assert.LessOrEqual(x + card.sizeDelta.x, view.Root.Width, "on the screen");
+            Assert.LessOrEqual(y + card.sizeDelta.y, view.Root.Height - clear, "over what is at the bottom");
+        }
+
         ref Achieved Mine() => ref root.Driver.Sim.World.Find<Achieved>().Get(1);
 
         static string[] Of(string kind) => GameData.Load().Get(Achievement.Topic()).Where(a => a.Kind == kind).Select(a => a.Id).ToArray();

@@ -8,7 +8,7 @@ namespace GD.Features.Achievements.View
 {
     /// <summary>Achievements' View (docs/design/09-world.md → Achievements): puts the Achievements screen into the Settings screen (a section; <see cref="HudSlots.Section"/>) and shows a small popup for a few
     /// seconds when one is earned. It reads <see cref="Achieved"/> afresh every frame, so a Sim swapped in by a scenario is followed too, and it shows no popup for what the game starts or loads with. The popup has its
-    /// own canvas above the HUD and takes no press.</summary>
+    /// own canvas above the HUD and takes no press; it stands at the bottom right, over the web page's fullscreen key and the panels at the bottom (<see cref="HudSlots.Bottom"/>), so it never covers a fight in the middle of the screen.</summary>
     [DefaultExecutionOrder(150)]
     public sealed class AchievementsView : MonoBehaviour
     {
@@ -27,6 +27,8 @@ namespace GD.Features.Achievements.View
         public bool Showing => Time.unscaledTime < until && until > 0f;
         /// <summary>The place in data/achievements.json of the achievement the popup names, or -1.</summary>
         public int PopupIndex => popup;
+        /// <summary>The popup's canvas (the tests read where the card is).</summary>
+        public UiRoot Root => root;
 
         public static AchievementsView Start(ViewContext view)
         {
@@ -80,10 +82,14 @@ namespace GD.Features.Achievements.View
             }
             if (!Showing) return;
             var a = list[popup];
-            int z = root.Big ? 2 : 1, h = 38 * z + 6, nameSize = z * 2, w = Mathf.Max((root.Big ? 190 : 150) * z, UiFont.WidthUnits((a.Name), nameSize) + 24 * z), x = (root.Width - w) / 2, y = root.Big ? 174 : 116;   // under the level-up card (Levels: y 82 or 64, 38 × z + 6 high), so the two never cover each other
-            var card = Kit.Card(root.Art, x, y, w, h, 6, FrameStyle.Tint(Palette.Gold, .9f, .2f));
-            Kit.Text(card.transform, "Achievement", w / 2f, 6 * z, Palette.Gold, z, .5f);
-            Kit.Text(card.transform, a.Name, w / 2f, 6 * z + 12 * z, Palette.White, nameSize, .5f);
+            var big = root.Big;
+            float label = big ? 1.6f : 1f, name = big ? 2.4f : 2f;   // a phone's words as large as the HUD's (docs/design-system.md)
+            int pad = big ? 10 : 6, nameY = pad + (big ? 20 : 12), h = nameY + Mathf.CeilToInt(UiFont.Cap * name) + pad + 4;
+            int w = Mathf.Max(big ? 240 : 150, UiFont.WidthUnits(a.Name, name) + 4 * pad), margin = big ? 16 : 10, key = big ? 84 : 44;   // key: the corner the web page's fullscreen key takes
+            var up = Mathf.Max(key, Mathf.CeilToInt(view.Hud.BottomUnder(Screen)) + margin);   // no panel of its own there: the sum of all of them
+            var card = Kit.Card(root.Art, root.Width - w - margin, root.Height - h - up, w, h, 6, FrameStyle.Tint(Palette.Gold, .9f, .2f));
+            Kit.Text(card.transform, "Achievement", w / 2f, pad, Palette.Gold, label, .5f);
+            Kit.Text(card.transform, a.Name, w / 2f, nameY, Palette.White, name, .5f);
         }
     }
 }

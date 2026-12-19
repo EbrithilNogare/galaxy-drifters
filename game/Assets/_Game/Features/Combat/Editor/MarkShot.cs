@@ -12,7 +12,7 @@ namespace GD.Features.Combat.Editor
 {
     /// <summary>The four marker colours (decisions 2026-12-13; the user's round 3 pick "Corner brackets" with HP and the shield on top) for <c>node tools/unity.js shot</c>, over the game with its HUD: the ally marker
     /// (green, drawn round your own ship: no company ship flies yet, out/unity/mark-ally.png), Earth traffic clicked (grey brackets, no bars: it cannot be fought, mark-neutral.png), an angry crew ship focused
-    /// (orange, its name and bars above, mark-hostile.png) and the same ship under your fire (red, mark-attack.png). Clicks go through CombatView.Claim, as the pointer's do; everything is calm again after.</summary>
+    /// (orange, its name and bars above, mark-hostile.png) and the same ship under your fire (red, mark-attack.png, and on a phone mark-attack-phone.png). Clicks go through CombatView.Claim, as the pointer's do; everything is calm again after.</summary>
     public static class MarkShot
     {
         [SnapshotShot(18)]
@@ -50,6 +50,7 @@ namespace GD.Features.Combat.Editor
                     fighters.Get(crew).Shield = fighters.Get(crew).ShieldMax * .6f;
                 });
                 Shot(root, cam, hud, view, sim, crew, traffic, "mark-attack", () => { view.Claim(Vector2.zero, At(crew, sim), 2); root.Driver.Step(2); fighters.Get(crew).Hp = fighters.Get(crew).HpMax * .45f; });
+                Shot(root, cam, hud, view, sim, crew, traffic, "mark-attack-phone", null, null, true);
             });
             view.Claim(Vector2.zero, At(crew, sim), 2);   // stop firing
             root.Driver.Step(1);
@@ -70,16 +71,17 @@ namespace GD.Features.Combat.Editor
             sim.World.Bodies.Get(traffic) = Body.At(new Vec2(-14f, 6f));
         }
 
-        static void Shot(GameRoot root, Camera cam, HudView hud, CombatView view, Simulation sim, int crew, int traffic, string name, System.Action click, System.Action draw = null)
+        static void Shot(GameRoot root, Camera cam, HudView hud, CombatView view, Simulation sim, int crew, int traffic, string name, System.Action click, System.Action draw = null, bool phone = false)
         {
             Hold(sim, crew, traffic);
             click?.Invoke();
             Hold(sim, crew, traffic);
             root.Driver.Step(1);
             Hold(sim, crew, traffic);
-            HudShot.Take(root, cam, hud, 1920, 1080, false, name, h =>
+            int w = phone ? 2532 : 1920, tall = phone ? 1170 : 1080;
+            HudShot.Take(root, cam, hud, w, tall, phone, name, h =>
             {
-                view.Hud.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false);
+                view.Hud.DrawThrough(h.Root.Canvas.worldCamera, w, tall, phone);
                 view.Draw();   // the camera has moved onto the ship and the picture's size is set: the marker follows
                 draw?.Invoke();
             });

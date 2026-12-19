@@ -37,6 +37,7 @@ namespace GD.Features.Achievements.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "achievements-long-phone", h => Open(h, "fleet", true));
                 hud.Close();
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "achievement-popup", h => { view.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false); view.Popup(1); });
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "achievement-popup-phone", h => { view.DrawThrough(h.Root.Canvas.worldCamera, 2532, 1170, true); view.Popup(1); });
             });
         }
 
