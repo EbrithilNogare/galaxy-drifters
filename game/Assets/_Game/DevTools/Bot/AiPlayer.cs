@@ -7,9 +7,9 @@ using GD.DevTools.Scenarios;
 namespace GD.DevTools.Bot
 {
     /// <summary>An AI player (task playthrough): plays a new game on the Sim like a slightly slow human, through the commands the TestBridge knows and the state document that <c>gd.state()</c> answers, nothing else.
-    /// It mines, docks, sells, hands in the mission and contracts, buys and fits modules, buys the next ship, runs the lab and fights once. <c>skill</c> (0 to 1] is how good it is next to the best it could do:
+    /// It mines, docks, sells, hands in the mission and contracts, buys and fits modules, buys the next ship, runs the lab and fights a crew ship when it can win. <c>skill</c> (0 to 1] is how good it is next to the best it could do:
     /// it rests (1 / skill - 1) of the time each action took and picks a worse rock now and then (1 - skill of the time), from its own seeded random numbers, so a run is the same every time.
-    /// It writes <see cref="Ms"/>: what happened first, and when. Rules of play are in AiPlayer.Dock.cs, AiPlayer.Mine.cs, AiPlayer.Fight.cs and AiPlayer.Lab.cs.</summary>
+    /// It writes <see cref="Ms"/>: what happened first, and when. Rules of play are in AiPlayer.Dock.cs, AiPlayer.Mine.cs, AiPlayer.Fight.cs, AiPlayer.Kit.cs and AiPlayer.Lab.cs.</summary>
     public sealed partial class AiPlayer
     {
         /// <summary>No progress (XP, lode or a milestone) for this many ticks: the bot is stuck and stops.</summary>

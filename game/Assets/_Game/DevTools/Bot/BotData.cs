@@ -12,11 +12,12 @@ namespace GD.DevTools.Bot
         public int Inner => Floors * W * H;
     }
 
-    /// <summary>A module kind (data/modules.json): <see cref="Slot"/> 0 = inner grid, 1 = engine slot, 2 = laser slot.</summary>
+    /// <summary>A module kind (data/modules.json): <see cref="Slot"/> 0 = inner grid, 1 = engine slot, 2 = laser slot. <see cref="Dps"/> and <see cref="ShieldPoints"/> are what one at Mark 1 gives (0 for other kinds).</summary>
     public sealed class ModuleInfo
     {
         public string Id;
         public int Price, Slot;
+        public float Dps, ShieldPoints;
     }
 
     /// <summary>One shop of a station (data/shops.json): every module of it is sold at <see cref="Mark"/>.</summary>
@@ -54,7 +55,7 @@ namespace GD.DevTools.Bot
             foreach (var m in Topic(files, "modules"))
             {
                 var slot = Str(m, "slot");
-                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2 };
+                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2, Dps = Out(m, "dps"), ShieldPoints = Out(m, "shield") };
             }
             foreach (var s in Topic(files, "shops"))
             {
@@ -94,6 +95,7 @@ namespace GD.DevTools.Bot
         static IEnumerable<Json> Topic(IReadOnlyDictionary<string, string> files, string name) =>
             files.TryGetValue(name, out var text) ? Json.Parse(text).Items : new List<Json>();
 
+        static float Out(Json m, string key) => m["out"] != null && m["out"][key] != null ? m["out"][key].AsFloat() : 0f;
         static string Str(Json o, string key) => o[key].AsString();
         static int I(Json o, string key) => (int)Math.Round(o[key].AsFloat());
         static float F(Json o, string key, int at = -1) => at >= 0 ? o[key].Items[at].AsFloat() : o[key].AsFloat();

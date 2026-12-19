@@ -24,7 +24,7 @@ namespace GD.DevTools.Bot
         bool DockStep()
         {
             if (TutorialDone && MissionStep()) return true;
-            if (SellStep() || BoardStep() || FitStep() || SpendStep() || BuyStep() || LabStep()) return true;
+            if (SellStep() || BoardStep() || FitStep() || SpendStep() || KitStep() || BuyStep() || LabStep()) return true;
             return false;
         }
 
@@ -71,9 +71,16 @@ namespace GD.DevTools.Bot
         int FreeCell(int slot)
         {
             if (!data.Ships.TryGetValue(v.Ship, out var s)) return -1;
-            int from = slot == 0 ? 0 : slot == 1 ? s.Inner : s.Inner + s.Engines, to = slot == 0 ? s.Inner : slot == 1 ? s.Inner + s.Engines : s.Inner + s.Engines + s.Outer;
+            Cells(s, slot, out var from, out var to);
             for (int c = from; c < to; c++) if (!v.Fitted.ContainsKey(c)) return c;
             return -1;
+        }
+
+        /// <summary>The cells of a slot kind: from (inclusive) to (exclusive).</summary>
+        static void Cells(ShipInfo s, int slot, out int from, out int to)
+        {
+            from = slot == 0 ? 0 : slot == 1 ? s.Inner : s.Inner + s.Engines;
+            to = slot == 0 ? s.Inner : slot == 1 ? s.Inner + s.Engines : s.Inner + s.Engines + s.Outer;
         }
 
         /// <summary>Puts a module that is owned and not on the ship into a free cell; the very first Cargo module has no free cell on the Nano and goes over the Shield (nothing shoots at the belt).</summary>

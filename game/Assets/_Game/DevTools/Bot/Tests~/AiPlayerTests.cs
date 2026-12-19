@@ -51,6 +51,21 @@ namespace GD.DevTools.Bot.Tests
         }
 
         [Test]
+        public void TheBotFitsAStrongerLaserAndShieldsBeforeItsFirstFightAndPutsItsMiningFitBackAfterIt()
+        {
+            var bot = Play(0.8f, 1, 50);
+            var fit = bot.Ms.TickOf("kit:fit");
+            var fight = bot.Ms.TickOf("fight:first");
+            Assert.That(bot.Ms.TickOf("module:heavy:1"), Is.GreaterThan(0), "the Micro's one laser slot needs the Heavy Laser to win");
+            Assert.That(fit, Is.GreaterThanOrEqualTo(bot.Ms.TickOf("module:heavy:1")), "the kit is fitted after the laser is bought");
+            Assert.That(fight, Is.GreaterThan(fit), "the fight starts only once the ship is fitted for it");
+            Assert.That(bot.Ms.TickOf("kill:midt"), Is.GreaterThan(fight), "an honest win test: the fight it starts is won");
+            var fitted = BotView.Read(GD.DevTools.Scenarios.StateJson.Of(bot.Sim)).Fitted.Values;
+            Assert.That(fitted, Does.Not.Contain("heavy:1"), "after the fight the mining fit is back");
+            Assert.That(fitted, Does.Contain("laser:1"));
+        }
+
+        [Test]
         public void TheSameSeedGivesTheSameMilestoneTimes()
         {
             var a = Play(0.8f, 3, 5);
