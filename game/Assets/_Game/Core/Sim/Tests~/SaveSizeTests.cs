@@ -72,6 +72,8 @@ namespace GD.Core.Sim.Tests
             SaveSamples.WorstLab(d.Lab);
             for (var i = 0; i < AchievementsSave.MaxGot; i++) d.Achievements.Got.Add("achievement-" + i);   // every list of the achievements full, with ids longer than the real ones
             for (var i = 0; i < AchievementsSave.MaxCounts; i++) d.Achievements.Counts.Add(new SavedCount("counter-" + i, 1_000_000_000));
+            d.Paints.Clear();
+            for (var i = 0; i < Save.MaxPaints; i++) d.Paints.Add("paint-" + i);   // every paint owned, with ids longer than the real ones (the longest is 5 characters)
             var text = Save.Write(d, SaveSamples.Rules());   // reads itself back, so it is a valid save
             int bytes = Encoding.UTF8.GetByteCount(text);
             TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab and the achievements at their fullest)");

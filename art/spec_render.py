@@ -19,7 +19,7 @@ kit.studio()
 sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.quality = 82
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 50; cam.data.clip_start = .02; cam.data.clip_end = 5000
-look = {l['id']: l for l in shipkit.gdd('looks')}['steel']
+look = {l['id']: l for l in shipkit.gdd('paints')}['steel']
 for n, c in (('paint_1', look['color']), ('paint_2', look['accent'])):         # the game's tint, as check.py paints it
     kit.mat(n, c); kit.mat(n + '_dark', kit.darken(c))
 res = [r for r in kit.gdd('resources') if r['src'] == 'asteroid']

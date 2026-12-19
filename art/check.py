@@ -21,7 +21,7 @@ def paint(look):
     """A look from gdd-data.js: colour -> channel 1, accent -> channel 2; the base stays dark (a look is the game's tint, not a model colour)."""
     for n, c in (('paint_1', look['color']), ('paint_2', look['accent'])):
         kit.mat(n, c); kit.mat(n + '_dark', kit.darken(c))
-LOOKS = {l['id']: l for l in shipkit.gdd('looks')}
+LOOKS = {l['id']: l for l in shipkit.gdd('paints')}
 kit.studio((720, 540))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 meta = {}

@@ -21,9 +21,11 @@ namespace GD.Core.Sim
         /// <summary>The most one entry of a list may be (a stock count, a cargo amount): with at most 64 entries (cargo) or 32 (stock: 8 kinds x
         /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
         public const int MaxCount = 10_000_000;
+        /// <summary>The most paints a save may own (the game has 6: a data check keeps the list inside).</summary>
+        public const int MaxPaints = 16;
 
-        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7);
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain), version 7 becomes version 8 (the paints owned).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -45,6 +47,7 @@ namespace GD.Core.Sim
                 .Add("pilot", Json.Obj().Add("lode", Count(d.Lode, "lode")).Add("am", Count(d.Antimatter, "antimatter")).Add("xp", Count(d.Xp, "xp"))
                     .Add("level", Json.Of(SaveText.Number(d.Level, 1, MaxLevel, "level"))).Add("shield", Count(d.Shield, "shield")))
                 .Add("ships", ships)
+                .Add("paints", Json.Of(SavePaints.Write(d.Paints)))
                 .Add("setups", setups)
                 .Add("stock", Json.Of(SaveText.Stock(d.Stock)))
                 .Add("cargo", Json.Of(SaveText.Cargo(d.Cargo)))
@@ -105,6 +108,7 @@ namespace GD.Core.Sim
                 if (!owned.Add(ship.Id)) throw new FormatException($"save: {s.Path}: the ship class \"{ship.Id}\" is owned twice");
                 d.Ships.Add(ship);
             }
+            d.Paints = SavePaints.Read(save.Need("paints").AsString());
             if (!owned.Contains(d.Flying)) throw new FormatException($"save: at.fly \"{d.Flying}\" is not a ship owned");
 
             d.Stock = SaveText.ReadStock(save.Need("stock").AsString());

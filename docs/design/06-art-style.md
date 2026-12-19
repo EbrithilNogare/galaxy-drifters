@@ -23,7 +23,7 @@ Working machines in the dark, at real size: tools bought by companies, not toys.
 ### Palette (32 names, hex in `art.palette`)
 Named by colour, never by use: `black ink iron hull plate metal steel pale white mint rock frost umber sand dune rust rust_dark yellow navy ocean teal moss olive violet violet_light amber warm red green cyan pink lilac`.
 - A **material** (`art.materials`) is a palette colour plus a finish `[colour, glow, metal, roughness, alpha]`. A model script names materials, never colours. `tools/check/data.js` fails on a colour literal in `art/` outside `kit.py`; `art/check_model.py` fails on a colour outside the palette.
-- Game-recoloured materials: `paint_base/1/2`, `vein`, `level_1..4`, `laser_glow`, `sun*` (`11-models.md`).
+- Game-recoloured materials: `paint_1/2` and their `_dark` shades (`paint_base` is never recoloured: the base stays dark, decisions 2026-12-10), `vein`, `level_1..4`, `laser_glow`, `sun*` (`11-models.md`).
 - Each species and race names four colours (hull dark to light, glow) in `species[].art`.
 - **Windows:** one material `window_glass` (ink, metal 0.6, rough 0.2): dark glass that catches a glint, never lit. They sit where a crew looks out: cockpit panes on nose slopes, skylight bands on raised cabs, portholes on crew decks of the Mid classes and bigger. Stations keep warm lit windows.
 

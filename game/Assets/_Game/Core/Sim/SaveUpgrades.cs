@@ -103,5 +103,13 @@ namespace GD.Core.Sim
             if (miss["st"] != null) throw new FormatException("save: miss.st (the teaching step) came in version 7, but this version 6 save has it");
             miss.Add("st", Json.Of(1000));
         }
+
+        /// <summary>Version 8 saves the paints owned (<c>paints</c>, ids joined by spaces, docs/design/12-save.md). A version 7 save owns the free one, steel. Frozen: it writes its own literal.</summary>
+        public static void V7ToV8(Json save)
+        {
+            save.Expect(JsonKind.Object);
+            if (save["paints"] != null) throw new FormatException("save: paints came in version 8, but this version 7 save has it");
+            save.Add("paints", Json.Of("steel"));
+        }
     }
 }

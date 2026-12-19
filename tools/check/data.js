@@ -23,8 +23,12 @@ module.exports = () => {
   for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.systems, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
   for (const c of D.story.contracts) if (!KIND.includes(c.kind)) bad.push(`story-data.js: unknown kind "${c.kind}"`);
   for (const s of [...D.story.missions.flatMap(m => [m.ask, m.learn]), ...D.story.contracts.map(c => c.line)]) if (/!/.test(s)) bad.push('story-data.js: no exclamation marks, see 09-world.md: ' + s);
-  for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < (th.side ? 3 : 4)) bad.push(`story-data.js: ${th.name} needs at least ${th.side ? 3 : 4} missions`); if (th.paint) link(th.id, D.looks, th.paint); }
-  for (const l of D.looks.slice(1)) if (!l.price && !T.some(th => th.paint === l.id)) bad.push(`gdd-data.js: paint ${l.name} can be neither bought nor earned`);
+  for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < (th.side ? 3 : 4)) bad.push(`story-data.js: ${th.name} needs at least ${th.side ? 3 : 4} missions`); if (th.paint) link(th.id, D.paints, th.paint); }
+  for (const l of D.paints) { // data/paints.json: the game's loader checks the shape; here what only the design data knows (the threads)
+    if (l.from) { link(l.id, T, l.from); if (T.find(th => th.id === l.from)?.paint !== l.id) bad.push(`paints.json: ${l.name} comes from ${l.from}, whose last mission gives another paint`); }
+    if (l.id !== 'steel' && !l.price && !l.from) bad.push(`paints.json: paint ${l.name} can be neither bought nor earned`);
+    if (l.price && l.from) bad.push(`paints.json: paint ${l.name} is both bought and earned`);
+  }
   if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('story-data.js: two achievements have the same id');
   for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
   

@@ -45,7 +45,7 @@ Screen (Settings → Achievements, the round-4 pick "Kind dials"): six hexagon d
 - **Enemies** are as strong as their galaxy (`enemies`), never as the player. Going home later feels easy. A boss is too strong for the ship you arrive with, but some fully fitted ship can beat it.
 - **More contracts:** Deliver (pieces × distance, best ship Transporter) and Hunt (HP and shield of the enemy, best ship Fighter) beside Collect (Speed), so every ship stays useful. Contracts also from the owner's station in other galaxies. Story missions in the four chapters: `09-world.md`.
 - **Named bounties:** a Wanted board at alien stations offers one named ship with a few escorts in a normal system, once only, from a set level; it pays Lode, Antimatter and a skill point. Two in Ember Reach (Krett, Wenna), three in Shroud (Oolm, Tesk, Umbra).
-- **Paints** are bought, won in side threads or earned by achievements (`09-world.md`).
+- **Paints** are bought (built: `data/paints.json`, `01-ship.md` → Paints), won in side threads (not yet given) or earned by achievements (`09-world.md`).
 - **Gap fillers** between two ships: paints, alien modules, lab upgrades, skill keystones, achievement rewards. One hull shape per class.
 
 ### The year of play

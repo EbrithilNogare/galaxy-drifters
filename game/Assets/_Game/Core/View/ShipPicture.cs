@@ -28,6 +28,13 @@ namespace GD.Core.View
         /// <summary>False in a batch run without a graphics device (the editmode tests): a render there only fails to make its texture, so the pictures skip it.</summary>
         public static bool CanDraw => SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
 
+        /// <summary>Lets go of every picture that still holds a layer: for the editor's pictures (<c>tools/unity.js shot</c>), where a screen made in edit mode is never destroyed (no OnDestroy runs), so its pictures keep their layers
+        /// and after a few screens the next ones are drawn empty. Call it before a picture of a screen.</summary>
+        public static void FreeAll()
+        {
+            foreach (var o in Owners) o?.Dispose();
+        }
+
         /// <summary>How many more pictures can be made now (a layer each).</summary>
         public static int Free
         {
@@ -50,8 +57,8 @@ namespace GD.Core.View
         }
 
         /// <summary>A picture of a ship class that is not flown (the garage): its model from <see cref="ModelSet"/> made the way the game makes the player's (library parts, a thruster on each engine slot, the detail layer,
-        /// the materials' finish), seen straight down, nose up, filling <paramref name="fill"/> of the picture, drawn once. Null when every layer of the pool is taken.</summary>
-        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = .9f)
+        /// the materials' finish), seen straight down, nose up, filling <paramref name="fill"/> of the picture, drawn once, in <paramref name="paint"/> (null: as built). Null when every layer of the pool is taken.</summary>
+        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = .9f, PaintColours? paint = null)
         {
             for (var i = 0; i < Owners.Length; i++)
             {
@@ -61,6 +68,7 @@ namespace GD.Core.View
                 ModelParts.Mount(body, parts, "engine_", "part:thruster");
                 ModelParts.Show(body, Side.Outside, detail: true);
                 WorldLook.Finish(body);
+                ShipPaint.Apply(body, paint);
                 var picture = new ShipPicture(view, body, name, FirstLayer + i, pixelsW, pixelsH);
                 picture.Camera.backgroundColor = Color.clear;   // the GUI behind the picture shows round the ship
                 picture.FrameFromAbove(fill);

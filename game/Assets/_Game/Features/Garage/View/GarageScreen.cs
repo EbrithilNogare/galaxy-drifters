@@ -11,7 +11,8 @@ namespace GD.Features.Garage.View
     /// <summary>The inside of the Garage screen (decision 2026-12-12: hangar carousel + requisition form; 2026-12-13: the ships as their 3D models): on the left the chosen class large, its own 3D model seen from above
     /// as the Fit screen sees a ship (<see cref="ShipPicture.OfModel"/>), arrows to step through every class and a strip of all of them under it, each its model too (yours lit, the one you fly marked, the ones out of reach faint with their level); on the right the Mining Office's form for it: what it is, its numbers, its price, and
     /// Board (one of yours), Sign and pay (a new one) or Buy back (a lost one). It turns presses into <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands and draws
-    /// what the Sim says; rebuilt when the hangar, the lode or the level change.</summary>
+    /// what the Sim says; rebuilt when the hangar, the lode or the level change. Parts that other features put on this screen (<see cref="HudSlots.Part"/>: the paints row) are drawn under the model, and every class is
+    /// drawn in the paint it wears (<see cref="ViewContext.Paint"/>).</summary>
     sealed class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         static string chosen;   // kept for the run
@@ -26,7 +27,7 @@ namespace GD.Features.Garage.View
         /// <summary>The pictures of the classes drawn so far, by class and size in pixels: each is drawn once while the screen is open (the screen is made again when the lode changes).</summary>
         readonly Dictionary<string, RenderTexture> pictures = new Dictionary<string, RenderTexture>();
         /// <summary>Pictures asked for and not drawn yet, with the images waiting for each; a few start every frame (a layer each), and one is kept a frame after it started (<see cref="ShipPicture.Keep"/>).</summary>
-        readonly List<(string key, ShipClass c, int w, int h)> asked = new List<(string, ShipClass, int, int)>();
+        readonly List<(string key, ShipClass c, int w, int h, PaintColours? paint)> asked = new List<(string, ShipClass, int, int, PaintColours?)>();
         readonly List<(string key, ShipPicture picture, int frames)> drawing = new List<(string, ShipPicture, int)>();
         readonly Dictionary<string, List<RawImage>> waiting = new Dictionary<string, List<RawImage>>();
         /// <summary>The picture of the large class (one at a time: stepping to another frees it; the strip's small ones stay for the screen's life).</summary>
@@ -46,7 +47,12 @@ namespace GD.Features.Garage.View
         public void Refresh() { if (Key() != shownKey) Build(); }
 
         /// <summary>The pictures choose a class by its id (the tab).</summary>
-        public void Pose(float seconds, string tab) { if (Find(tab) != null) { chosen = tab; Build(); } }
+        public void Pose(float seconds, string tab)
+        {
+            if (Find(tab) == null) return;
+            chosen = tab; Build();
+            if (!Application.isPlaying) for (var i = 0; i < 60 && (asked.Count > 0 || drawing.Count > 0); i++) Next();   // the editor's pictures run no frames: the queue of pictures is drawn out now
+        }
 
         ShipClass Find(string id) { foreach (var c in classes) if (c.Id == id) return c; return null; }
 
@@ -59,7 +65,7 @@ namespace GD.Features.Garage.View
         int Key()
         {
             var g = Hangar;
-            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level);
+            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level, view.Hud.PartsKey(GarageView.Screen, view.Driver.Sim, view.Player, chosen));
         }
 
         void Choose(string id) { chosen = id; Build(); }
@@ -98,15 +104,24 @@ namespace GD.Features.Garage.View
         {
             var ship = Find(chosen);
             int strip = Mathf.RoundToInt(big ? 92 : 58), arrow = big ? view.Hud.TapMin : 30, top = Mathf.RoundToInt(44 * zf);
+            var parts = view.Hud.PartsOf(GarageView.Screen);   // what other features put under the model
+            float partsH = parts.Count == 0 ? 0f : 10 * zf;
+            foreach (var part in parts) partsH += part.Height(zf) + 6 * zf;
             var bay = Kit.Card(root, 0, 0, w, h - strip - 8 * zf, 6, FrameStyle.Glass).rectTransform;
             float bh = h - strip - 8 * zf;
             Kit.Text(bay, ship.Name, 14 * zf, 12 * zf, Palette.White, 2.4f * zf, 0, TextLook.Glow);
             var status = Status(ship, out var colour);
             Kit.Text(bay, ship.Size + " / " + ship.Role, 14 * zf, 12 * zf + 22 * zf, Palette.Label, zf);
             Kit.Banner(bay, status, w - 14 * zf - (UiFont.Width(status, zf) + 14 * zf) / 2f, 12 * zf, colour, zf);
-            Model(bay, ship, arrow + 16 * zf, top + 8 * zf, w - 2 * (arrow + 16 * zf), bh - top - 24 * zf, Level < ship.Level && !Hangar.Owns(ship.Id), true);
-            Kit.Text(bay, ship.Length.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " m long", 14 * zf, bh - 14 * zf, Palette.A(Palette.Label, .7f), .8f * zf);
-            float ay = top + (bh - top) / 2f - arrow / 2f;
+            // with parts under it the model may rise beside the name (it is centred, the name is at the left); a name that reaches the middle of the bay (Max Transporter on a phone) keeps it below the title row
+            bool beside = parts.Count > 0 && 14 * zf + UiFont.Width(ship.Name, 2.4f * zf) < w / 2f - 40 * zf;
+            float mtop = beside ? 8 * zf : top + 8 * zf;
+            Model(bay, ship, arrow + 16 * zf, mtop, w - 2 * (arrow + 16 * zf), bh - mtop - 24 * zf - partsH, Level < ship.Level && !Hangar.Owns(ship.Id), true);
+            Kit.Text(bay, ship.Length.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " m long", 14 * zf, bh - partsH - 14 * zf, Palette.A(Palette.Label, .7f), .8f * zf);
+            float py = bh - partsH;
+            foreach (var part in parts) { part.Draw(bay, 10 * zf, py, w - 20 * zf, zf, big, ship.Id); py += part.Height(zf) + 6 * zf; }
+            float ay = mtop + (bh - mtop - partsH) / 2f - arrow / 2f;
+            ay = Mathf.Min(ay, bh - partsH - 14 * zf - arrow - 4 * zf);   // a small model (a long name below its title) leaves the arrows clear of the length
             Kit.Button(bay, 10 * zf, ay, arrow, arrow, "", () => Step(-1), zf, "Left", .7f * zf);
             Kit.Button(bay, w - 10 * zf - arrow, ay, arrow, arrow, "", () => Step(1), zf, "Right", .7f * zf);
             // the strip: every class, small
@@ -189,7 +204,8 @@ namespace GD.Features.Garage.View
             var canvas = GetComponentInParent<Canvas>();
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             int pw = Mathf.Clamp(Mathf.RoundToInt(w * scale), 16, 2048), ph = Mathf.Clamp(Mathf.RoundToInt(h * scale), 16, 2048);
-            var key = c.Id + "/" + pw + "x" + ph;
+            var paint = view.Paint.Of(view.Driver.Sim, view.Player, c.Id);   // the class in the paint it wears
+            var key = c.Id + "/" + (paint?.Key ?? 0) + "/" + pw + "x" + ph;
             if (large && largeKey != key) { if (largeKey != null) Free(largeKey); largeKey = key; }
             if (!models || !models.Find(c.Id)) return;
             var image = Kit.Rect("Model " + c.Id, parent, x, y, w, h).gameObject.AddComponent<RawImage>();
@@ -200,7 +216,7 @@ namespace GD.Features.Garage.View
             if (!waiting.TryGetValue(key, out var list))
             {
                 waiting[key] = list = new List<RawImage>();
-                asked.Add((key, c, pw, ph));
+                asked.Add((key, c, pw, ph, paint));
             }
             list.Add(image);
             if (!Application.isPlaying) Next();   // the editor's pictures and tests run no Update: draw now (their own frame passes before the picture is taken)
@@ -215,7 +231,7 @@ namespace GD.Features.Garage.View
             for (var i = drawing.Count - 1; i >= 0; i--)
             {
                 var (key, picture, frames) = drawing[i];
-                if (frames < 1) { picture.Camera.Render(); drawing[i] = (key, picture, frames + 1); continue; }
+                if (frames < 1) { if (ShipPicture.CanDraw) picture.Camera.Render(); drawing[i] = (key, picture, frames + 1); continue; }
                 drawing.RemoveAt(i);
                 var texture = pictures[key] = picture.Keep();
                 if (waiting.TryGetValue(key, out var images)) foreach (var image in images) if (image) { image.texture = texture; image.enabled = true; }
@@ -223,9 +239,9 @@ namespace GD.Features.Garage.View
             }
             while (asked.Count > 0 && ShipPicture.Free > 1)   // one layer stays for a picture of another screen
             {
-                var (key, c, w, h) = asked[0];
+                var (key, c, w, h, paint) = asked[0];
                 asked.RemoveAt(0);
-                var picture = ShipPicture.OfModel(view, models.Find(c.Id), models.parts, "Garage " + c.Id, w, h);
+                var picture = ShipPicture.OfModel(view, models.Find(c.Id), models.parts, "Garage " + c.Id, w, h, paint: paint);
                 if (picture == null) break;
                 drawing.Add((key, picture, 0));
             }

@@ -5,11 +5,12 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 7)
+### What is in it (version 8)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), and the class flown (`fly`).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown. HP is saved only in `ships`.
-- `ships`: one per owned class (`id`, `paint`, `hp`); a ship with HP 0 that is not flown was lost.
+- `ships`: one per owned class (`id`, `paint`, `hp`); a ship with HP 0 that is not flown was lost. `paint` is the paint it wears.
+- `paints` (version 8, `01-ship.md` → Paints): the ids of the paints owned, space-separated (at most 16); a paint works on every ship.
 - `setups`: one per ship class, kept even while the class is not owned. A setup is a **fitting**.
 - `stock`: copies owned of each module kind and mark, placed or not. One copy may sit in the setups of many ships; the reader only checks that no setup uses more copies than owned.
 - `cargo`: a count per resource.
@@ -23,13 +24,14 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
 - **The lab** is short strings too (`lv`, `mv` one digit per level; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:
 - level is worked out from XP; XP stops one point short of level 1001;
 - the ship flown with saved HP 0 gets full HP; HP above the class's most, or a shield above what is fitted, comes down to it;
 - a module that no longer fits (unknown, wrong slot, overlap, no free copy) is dropped from its setup;
+- a paint owned that the data does not know is dropped (steel is always owned); a ship wearing a paint not owned wears steel;
 - a position outside the system's circle starts on the rim; an unknown system starts at the system's start point;
 - the lab runs the time since `t`.
 Writing brings every count back inside the limits: a save at a limit that earns more loses what is over, never the save.

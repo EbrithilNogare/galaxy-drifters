@@ -45,7 +45,9 @@ namespace GD.Features.Garage.Editor
 
         static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship)
         {
+            ShipPicture.FreeAll();   // the screen of the picture before this one was never destroyed (edit mode): its pictures still hold the layers
             HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => ScreenRemote.Open(GarageView.Screen, -1f, ship));
+            ShipPicture.FreeAll();
             HudShot.Take(root, cam, hud, 2340, 1080, true, name + "-phone", h => ScreenRemote.Open(GarageView.Screen, -1f, ship));
         }
     }

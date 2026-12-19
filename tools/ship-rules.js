@@ -13,7 +13,7 @@
   const MODULE = Object.fromEntries(D.modules.map(m => [m.id, m]));
   const MARK = Object.fromEntries(D.marks.map(m => [m.id, m]));
   const RES = Object.fromEntries(D.resources.map(r => [r.id, r]));
-  const LOOK = Object.fromEntries(D.looks.map(l => [l.id, l]));
+  const LOOK = Object.fromEntries(D.paints.map(l => [l.id, l]));
   const key = p => p.id + ':' + p.m;
 
   /** [w, h] in cells. Only growing modules get bigger. */
@@ -74,7 +74,7 @@
   }
 
   function newGame() {
-    const st = { coins: R.start.coins, xp: 0, lost: [], paints: [D.looks[0].id], docked: true, combat: 0, active: R.start.ship, owned: [R.start.ship], looks: {},
+    const st = { coins: R.start.coins, xp: 0, lost: [], paints: [D.paints[0].id], docked: true, combat: 0, active: R.start.ship, owned: [R.start.ship], looks: {},
       stock: { ...R.start.modules }, setups: {}, hull: 0, shield: 0, down: 0, energy: 0, cargo: {}, parts: {} };
     const set = setupOf(st, R.start.ship);
     set.inner.push({ id: 'shield', m: 1, f: 0, x: 0, y: 0, rot: false }, { id: 'generator', m: 1, f: 0, x: 0, y: 1, rot: false }, { id: 'cargo', m: 1, f: 0, x: 0, y: 2, rot: false });
@@ -136,15 +136,16 @@
     if (!st.active) { st.active = shipId; refill(st); }
     return null;
   }
-  /** Paints are earned with missions and then work on every ship. */
-  const lookOf = (st, shipId) => st.looks[shipId] || D.looks[0].id;
+  /** Paints are earned with missions and then work on every ship; one is put on the ship flown, at a station (Features/Paints: paint.set). */
+  const lookOf = (st, shipId) => st.looks[shipId] || D.paints[0].id;
   function setLook(st, shipId, look) {
     if (!st.owned.includes(shipId)) return 'Buy this ship first.';
     const no = atStation(st); if (no) return no;
+    if (shipId !== st.active) return 'Board this ship to paint it.';
     if (!st.paints.includes(look)) return LOOK[look].price ? 'Buy this paint first.' : 'You earn this paint with a side mission.';
     st.looks[shipId] = look; return null;
   }
-  /** Some paints are bought (looks[].price), the others come from side missions. A bought paint is for all ships. */
+  /** Some paints are bought (paints[].price), the others come from side missions. A bought paint is for all ships. */
   function buyLook(st, look) {
     const no = atStation(st); if (no) return no;
     const p = LOOK[look].price; if (!p) return 'This paint is not for sale.';

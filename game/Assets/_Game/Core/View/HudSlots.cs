@@ -83,6 +83,21 @@ namespace GD.Core.View
     /// <summary>Fills the inside of a menu screen: its rect (art pixels, top-left corner at the rect's) and whether it is a phone.</summary>
     public delegate void ScreenFill(RectTransform content, bool big);
 
+    /// <summary>A part one feature adds to the screen of another (the paints row on the Garage screen) without either knowing the other: how high it is at the screen's size factor (<paramref name="zf"/> as below), what it shows as one number (the screen draws itself again when it changes: read every
+    /// frame, no text is made), and how it draws itself into the room the screen gives it. <paramref name="ship"/> is what the screen is about (the Garage: the ship class it shows); <paramref name="zf"/> is the screen's size factor
+    /// (1 on a desktop, more on a phone); <paramref name="big"/> says it is a phone.</summary>
+    public readonly struct ScreenPart
+    {
+        public readonly System.Func<float, float> Height;
+        public readonly System.Func<Simulation, int, string, long> Key;
+        public readonly PartDraw Draw;
+
+        public ScreenPart(System.Func<float, float> height, System.Func<Simulation, int, string, long> key, PartDraw draw) { Height = height; Key = key; Draw = draw; }
+    }
+
+    /// <summary>Draws a <see cref="ScreenPart"/> at (x, y) of <paramref name="into"/>, <paramref name="width"/> wide, as high as its <see cref="ScreenPart.Height"/>.</summary>
+    public delegate void PartDraw(RectTransform into, float x, float y, float width, float zf, bool big, string ship);
+
     /// <summary>A section of the Settings screen: its id, the name in the list and, for a section that brings its own inside (the Debug menu), what fills it (null: the HUD's screen of the same id).</summary>
     public readonly struct SettingsSection
     {
@@ -132,6 +147,7 @@ namespace GD.Core.View
         readonly List<LineReader> lines = new List<LineReader>();
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
         readonly List<SettingsSection> sections = new List<SettingsSection>();
+        readonly Dictionary<string, List<ScreenPart>> parts = new Dictionary<string, List<ScreenPart>>();
         readonly Dictionary<string, List<Func<Simulation, int, bool>>> badges = new Dictionary<string, List<Func<Simulation, int, bool>>>();
 
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the HUD sets it, a feature's screen reads it.</summary>
@@ -203,6 +219,23 @@ namespace GD.Core.View
         public void Section(string screenId, string title) { if (!sections.Exists(s => s.Id == screenId)) sections.Add(new SettingsSection(screenId, title, null)); }
 
         public IReadOnlyList<SettingsSection> Sections => sections;
+
+        /// <summary>A part for the screen of this id (the screen draws every part it is given, in the order they were added, one under the other).</summary>
+        public void Part(string screenId, ScreenPart part)
+        {
+            if (!parts.TryGetValue(screenId, out var list)) parts[screenId] = list = new List<ScreenPart>();
+            list.Add(part);
+        }
+
+        public IReadOnlyList<ScreenPart> PartsOf(string screenId) => parts.TryGetValue(screenId, out var list) ? list : (IReadOnlyList<ScreenPart>)System.Array.Empty<ScreenPart>();
+
+        /// <summary>What the parts of the screen show, as one number (0 with no part).</summary>
+        public long PartsKey(string screenId, Simulation sim, int player, string ship)
+        {
+            long key = 0;
+            foreach (var p in PartsOf(screenId)) key = key * 1000003L + p.Key(sim, player, ship);
+            return key;
+        }
 
         public ScreenFill ScreenOf(string id) => screens.TryGetValue(id, out var fill) ? fill : null;
 

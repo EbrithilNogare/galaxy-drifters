@@ -26,7 +26,8 @@ window.GDD = {
       { id: "fit",        deps: [],                    milestone: "M3", desc: "Inner grid, laser slots, engine slots, shared modules: place, swap, move, take out; the ship's numbers follow (first slice: the Nano)" },
       { id: "trade",      deps: [],                    milestone: "M4", desc: "Over a station: sell the cargo for Lode, buy the shop's modules (first slice: Earth Station, tier 1)" },
       { id: "stations",   deps: ["cargo"],             milestone: "M4", desc: "Docking, market, shipyard" },
-      { id: "garage",     deps: [],                    milestone: "M4", desc: "Own several ships (one per class), board another at a station, buy a new class for its price (data/ships.json) and a lost one back for 10% (data/garage.json); paints later" },
+      { id: "garage",     deps: [],                    milestone: "M4", desc: "Own several ships (one per class), board another at a station, buy a new class for its price (data/ships.json) and a lost one back for 10% (data/garage.json)" },
+      { id: "paints",     deps: [],                    milestone: "M4", desc: "Paints (data/paints.json): bought at a station for Lode, owned for all ships, put on the ship flown (a row on the Garage screen); recolours only the outside paint channels 1 and 2. The two side-thread paints wait for the thread's last mission" },
       { id: "levels",     deps: [],                    milestone: "M4", desc: "XP from what the player does (data/xp.json), levels, ranks as star classes (data/ranks.json), the level-up popup; later they unlock ships and modules" },
       { id: "missions",   deps: [],                    milestone: "M1", desc: "Main missions one after another and Earth's contracts: collect, later deliver and hunt; handed in at a station from the cargo (first slice: Night shift and Iron contracts at Earth Station)" },
       { id: "zones",      deps: [],                    milestone: "M5", desc: "Haven / Frontier / Badlands / Void rules" },
@@ -56,15 +57,7 @@ window.GDD = {
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
   // level = needed to buy it (not to get a lost one back). outer = laser slots. speed = px per second on Full HD with no engines fitted.
 
-  // Paints for all your ships. price = bought at a station; from = the side thread whose last mission gives it (story-data.js).
-  looks: [
-    { id: "steel", name: "Steel", color: "#4a4f57", accent: "#b0602c" }, // from the start; dark industrial paints (docs/design/06-art-style.md)
-    { id: "red",   name: "Wakeful", from: "wakeful", color: "#5c2f2a", accent: "#8f8a80" },
-    { id: "blue",  name: "Ocean",   price: 20000,  color: "#2c4560", accent: "#a0442c" },
-    { id: "green", name: "Moss",    price: 50000,  color: "#3a4a3c", accent: "#a08236" },
-    { id: "sand",  name: "Sand",    price: 100000, color: "#6e5f4a", accent: "#5a3626" },
-    { id: "night", name: "Hush",    from: "hush",    color: "#2c2e3a", accent: "#6c4f96" },
-  ],
+  // Paints for all your ships: data/paints.json (price = bought at a station, from = the side thread whose last mission gives it; GDD.paints).
 
   // shipRules: hullRepair, laserRange, enemyForgets, shieldPause, combatSeconds (data/combat.json), loot.asteroid (data/mining.json perRock), corePower, coreEnergy, minPower (data/fit.json),
   // resourceValue, sellShare (data/trade.json), xp (data/levels.json perLevel + data/xp.json) and start (data/start.json) are merged in at the end of this file.

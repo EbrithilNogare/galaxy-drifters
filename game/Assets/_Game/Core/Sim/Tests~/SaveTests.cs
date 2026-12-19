@@ -31,7 +31,19 @@ namespace GD.Core.Sim.Tests
             Assert.That(d.Stock.Select(s => s.Module + s.Mark + "x" + s.Count),
                 Is.EqualTo(new[] { "shield1x1", "generator1x1", "cargo1x1", "repair3x4", "laser1x1", "heavy4x2", "thruster1x1" }));
             Assert.That(d.Cargo, Is.EqualTo(new[] { 12, 0, 340 }), "zeros at the end are left out");
+            Assert.That(d.Paints, Is.EqualTo(new[] { "steel", "blue" }));
             Assert.That(Save.Write(d, Rules), Is.EqualTo(SaveSamples.RichText));
+        }
+
+        [Test]
+        public void AVersion7SaveOwnsSteelAndNothingElse()
+        {
+            var v7 = SaveSamples.RichText.Replace("{\"v\":8,", "{\"v\":7,").Replace("\"paints\":\"steel blue\",", "");
+            var d = Save.Read(v7, Rules);
+            Assert.That(d.Paints, Is.EqualTo(new[] { "steel" }));
+            Assert.That(d.Ships.Select(s => s.Paint), Is.EqualTo(new[] { "steel", "blue" }), "what a ship wears is its own field: the paints feature checks it against what is owned");
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("paints").AsString(), Is.EqualTo("steel"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(v7.Replace("\"ships\"", "\"paints\":\"steel\",\"ships\""), Rules)).Message, Does.Contain("came in version 8"));
         }
 
         [Test]
@@ -44,7 +56,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(7));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(8));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 

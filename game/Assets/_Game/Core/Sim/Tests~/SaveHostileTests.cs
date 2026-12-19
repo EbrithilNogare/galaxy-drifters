@@ -98,8 +98,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':7,", "", "no version")]
-        [TestCase("'v':7", "'v':'7'", "expected a number")]
+        [TestCase("'v':8,", "", "no version")]
+        [TestCase("'v':8", "'v':'8'", "expected a number")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
         [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
@@ -113,7 +113,10 @@ namespace GD.Core.Sim.Tests
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
         [TestCase(",'ach':", ",'achz':", "ach is missing")]
-        [TestCase("'v':7", "'v':8", "unknown")]
+        [TestCase("'v':8", "'v':9", "unknown")]
+        [TestCase(",'paints':'steel blue'", "", "paints is missing")]
+        [TestCase("'paints':'steel blue'", "'paints':5", "expected a string")]
+        [TestCase("'paints':'steel blue'", "'paints':'steel Blue'", "paint id must be")]
         [TestCase("'tr':'c1','st':2", "'tr':'c1','st':1001", "is outside")]
         [TestCase("'tr':'c1','st':2", "'tr':'c1'", "st is missing")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
@@ -166,6 +169,35 @@ namespace GD.Core.Sim.Tests
             d.Lode = d.Xp = d.Shield = 1_000_000_000;
             var text = Save.Write(d, Rules);
             Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
+        }
+
+        static string WithPaints(string ids) => SaveSamples.RichText.Replace("\"paints\":\"steel blue\"", "\"paints\":\"" + ids + "\"");
+
+        /// <summary>What the paints reader lets through (the feature drops ids its data does not know): nothing, an id no data has; and what it refuses: a bad id, a paint twice.</summary>
+        [TestCase("", null)]
+        [TestCase("steel gone-since", null)]
+        [TestCase("steel  blue", "paint id must be")]
+        [TestCase("Steel", "paint id must be")]
+        [TestCase("steel blue steel", "owned twice")]
+        [TestCase(" steel", "paint id must be")]
+        public void ThePaintsReaderDropsNothingItDoesNotKnowAndRefusesBadText(string ids, string refuses)
+        {
+            if (refuses == null) { Assert.That(Save.Read(WithPaints(ids), Rules).Paints.Count, Is.EqualTo(ids.Length == 0 ? 0 : ids.Split(' ').Length)); return; }
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(ids), Rules)).Message, Does.Contain(refuses));
+        }
+
+        [Test]
+        public void AtMostSoManyPaintsAreReadOrWritten()
+        {
+            string Ids(int count) => string.Join(" ", Enumerable.Range(0, count).Select(i => "p" + i));
+            Assert.That(Save.Read(WithPaints(Ids(Save.MaxPaints)), Rules).Paints, Has.Count.EqualTo(Save.MaxPaints));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(Ids(Save.MaxPaints + 1)), Rules)).Message, Does.Contain("more than"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(string.Join(" ", Enumerable.Repeat("p", 100_000))), Rules)).Message, Does.Contain("bytes"), "the size cap comes first");
+            var d = new SaveData();
+            for (var i = 0; i <= Save.MaxPaints; i++) d.Paints.Add("p" + i);
+            Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain("at most"));
+            d.Paints = null;
+            Assert.Throws<FormatException>(() => Save.Write(d, Rules));
         }
 
         static string WithAch(string got, string n) => SaveSamples.RichText.Replace("\"got\":\"rock1 kill1\"", "\"got\":\"" + got + "\"").Replace("\"n\":\"deaths 2,kills 1,rocks 12\"", "\"n\":\"" + n + "\"");

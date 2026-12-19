@@ -61,13 +61,16 @@ namespace GD.App.View
             foreach (var layer in data.Get(SpaceLayer.Topic()))
                 if (layer.PerScreen > 0) Dust.Create(camera, layer, -heights.Dust); // the grit and the scrap that show the flight (data/layers.json), standing still below the plane
             Bodies = BodyViews.Create(Driver);
+            context = null; painted = 0;   // a game made again (the TestBridge, the editor's pictures) paints its new model afresh
             shipModels = Resources.Load<ModelSet>(ShipModels);
             this.player = player; playerHeight = heights.Player;
             Draw();
             var pointer = gameObject.AddComponent<PointerInput>();
             pointer.Init(Driver, camera, player, heights);
             if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
-            FeatureList.Start(new ViewContext(Driver, camera, Bodies, data, player, pointer));
+            context = new ViewContext(Driver, camera, Bodies, data, player, pointer);
+            FeatureList.Start(context);
+            Paint(Driver.Sim);   // a saved paint shows from the first frame
             return camera.Camera;
         }
 
@@ -76,6 +79,8 @@ namespace GD.App.View
         int player;
         float playerHeight;
         string drawnClass;
+        ViewContext context;
+        ulong painted;   // the key of the paint on the player's model now (0: as built)
         GameCamera camera;
         readonly System.Collections.Generic.Dictionary<string, float> lengths = new System.Collections.Generic.Dictionary<string, float>();
 
@@ -88,7 +93,7 @@ namespace GD.App.View
             var sim = Driver ? Driver.Sim : null;
             if (sim == null || !sim.World.Ships.Has(player)) return;
             var cls = sim.World.Ships.Get(player).Class;
-            if (cls == drawnClass && Bodies.Of(player)) return;
+            if (cls == drawnClass && Bodies.Of(player)) { Paint(sim); return; }
             drawnClass = cls;
             if (camera && lengths.TryGetValue(cls, out var length)) camera.FitShip(length, playerHeight);   // the closest zoom follows the ship that is flown
             var model = shipModels ? shipModels.Find(cls) : null;
@@ -102,6 +107,20 @@ namespace GD.App.View
             Exhaust.Fit(body); // the fire behind each thruster; the Flight feature's View sets how hard the engines work (none without it: no fire)
             ModelParts.Show(body, Side.Outside, detail: true); // the player's own ship has the detail layer; no deck is drawn
             Bodies.Add(player, body, playerHeight);
+            painted = 0;
+            Paint(sim);
+        }
+
+        /// <summary>Puts the paint the Sim says the ship flown wears on its model (a feature owns paints: without one the model stays as built); a paint already on it is not put on again.</summary>
+        void Paint(Simulation sim)
+        {
+            var model = Bodies.Of(player);
+            if (context == null || !model || !sim.World.Ships.Has(player)) return;
+            var paint = context.Paint.Of(sim, player, sim.World.Ships.Get(player).Class);
+            var key = paint?.Key ?? 0;
+            if (key == painted) return;
+            painted = key;
+            ShipPaint.Apply(model.gameObject, paint);
         }
 
         static void Remove(GameObject go) { if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }

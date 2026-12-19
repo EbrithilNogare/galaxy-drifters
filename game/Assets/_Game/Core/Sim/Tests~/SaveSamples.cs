@@ -71,6 +71,7 @@ namespace GD.Core.Sim.Tests
             d.Ships.Clear();
             d.Ships.Add(new OwnedShip { Id = "nano", Paint = "steel", Hp = 80 });
             d.Ships.Add(new OwnedShip { Id = "mili", Paint = "blue", Hp = 300 });
+            d.Paints.Add("blue");   // the Mili wears a paint that is owned
             var nano = new ShipSetup { Ship = "nano" };
             nano.Fitting.AddRange(new[]
             {
@@ -113,9 +114,9 @@ namespace GD.Core.Sim.Tests
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":7,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":8,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40},"
-            + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],"
+            + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],\"paints\":\"steel blue\","
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
             + "\"stock\":\"A11 B11 C11 D34 F11 G42 H11\",\"cargo\":\"12,0,340\","
             + "\"lab\":{\"lv\":\"3210\",\"mv\":\"2123\",\"gas\":\"500,120,8\",\"cells\":2,\"parts\":1,\"q\":\"cell parts cell\",\"qt\":1234,\"up\":\"crafter 3 4000\",\"rs\":\"faster1 300\","

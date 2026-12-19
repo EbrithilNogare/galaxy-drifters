@@ -100,7 +100,7 @@ test('cargo cannot be lost by swapping a hold or a ship', () => {
   assert.match(S.remove(st, 'nano', { kind: 'inner', i: 2 }), /cargo/); assert.match(S.switchShip(st, 'micro'), /cargo/i); assert.match(S.sellModule(st, 'cargo', 1), /cargo/);
 });
 test('paints: some are bought for coins, the others only come from side missions', () => {
-  const st = rich(), sale = D.looks.find(l => l.price), earned = D.looks.find(l => !l.price && l.id !== 'steel');
+  const st = rich(), sale = D.paints.find(l => l.price), earned = D.paints.find(l => !l.price && l.id !== 'steel');
   assert.match(S.setLook(st, st.active, sale.id), /Buy this paint/); assert.equal(S.buyLook(st, sale.id), null); assert.equal(S.setLook(st, st.active, sale.id), null);
   assert.match(S.buyLook(st, earned.id), /not for sale/);
 });

@@ -19,6 +19,8 @@ namespace GD.Core.View
         public HudSlots Hud { get; }
         /// <summary>What sits on the ships' slots, as the feature that knows says (never null).</summary>
         public ShipGear Gear { get; } = new ShipGear();
+        /// <summary>Which paint a ship wears, as the feature that owns paints says (the Reader is null without it: every ship in the colours it was built in).</summary>
+        public ShipPaint Paint { get; } = new ShipPaint();
 
         public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {

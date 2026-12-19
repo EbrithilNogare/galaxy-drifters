@@ -1,6 +1,6 @@
 # §ship / §build / §modules / §power — Ships & fitting
 
-The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/ships.json`, `modules.json`, `marks.json`, `categories.json`, `fit.json`, `start.json`, `garage.json`. Code: `Features/Fit`, `Features/Garage`.
+The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/ships.json`, `modules.json`, `marks.json`, `categories.json`, `fit.json`, `start.json`, `garage.json`. Code: `Features/Fit`, `Features/Garage`, `Features/Paints`.
 
 ![Fit screen](../../design/renders/gdd/fit.webp)
 ![Garage](../../design/renders/gdd/garage.webp)
@@ -12,7 +12,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - A class fixes: floors, inner grid (w × h), engine slots, laser slots, hull HP, cargo, speed, mass, length, price and the player level needed.
 - Every class is a Blender 3D model built by the recipe (`06-art-style.md`). Seen from above, the model is the plan of the grid.
 - You fly one ship, own at most one of each class. A new game owns the Nano.
-- **Paint:** each owned ship stores a paint id (`steel`); nothing changes it yet.
+- **Paint:** each owned ship wears a paint (`ships[].paint` in the save, `steel` at first): see Paints below.
 
 ### Three places for modules
 - **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned.
@@ -50,8 +50,14 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - One owned module copy may sit in the setups of many ships, but one ship cannot use the same copy twice. Only selling removes a copy from setups.
 - Nothing is mandatory: an empty ship flies. No bridge, no walking inside.
 
+### Paints
+- `data/paints.json` (names, colours, prices): Steel is free, three are bought at a station for Lode, two a side thread gives (`from`). A paint is owned for all your ships (saved, `12-save.md`) and worn by one ship at a time.
+- A paint recolours only the outside channels `paint_1` (colour) and `paint_2` (accent); the dark base never changes, the `_dark` shades are worked out in the game (`06-art-style.md`). Steel is the model as built. NPC ships keep their own colours.
+- The Garage screen has a paints row under the ship: a card for each paint with its two colours and its name. Tap an owned one to put it on the ship you fly, or one for sale to buy it (both at a station, never in a fight; buying needs the Lode); an earned one stays locked and names its thread. Commands `paint.buy:<id>`, `paint.set:<id>`.
+- Paint prices are a gap filler (`08-progress.md`): the year plan counts the steps that buy them, not their price.
+
 ## Planned
-- **Paints** (`looks` in `design/gdd-data.js`): some bought at stations, two won in side threads (`09-world.md`); each works on every ship and recolours only the outside paint channels.
+- **Side-thread paints:** Wakeful red and Hush are in the data and shown locked; the last mission of their thread (`09-world.md`) will give them (Missions does not yet).
 - **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
 - **Skill modules:** Mining robot, Cloak (`08-progress.md` → Skills).
 - Shops for M4, only at far stations.
