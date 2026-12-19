@@ -2,8 +2,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { consoleLines, newIp } from './helpers.mjs';
-import { PASSWORD, bodyOf, errorOf, newNick, startAccounts } from './accounts.mjs';
+import { consoleLines, newIp, roomInMinute } from './helpers.mjs';
+import { PASSWORD, errorOf, newNick, startAccounts } from './accounts.mjs';
 
 let s;
 before(async () => { s = await startAccounts(); });
@@ -98,8 +98,9 @@ test('known and unknown nicknames answer alike: 401 wrong_login, then 429 within
   const answers = [];
   for (const nick of [nickname, newNick('Nobody')]) {
     const first = await s.login(nick, { password: 'not the right password' }, { keepTries: true });
+    await s.env.DB.prepare('UPDATE tries SET last_try = ?').bind(Date.now()).run(); // the next try is within 2 s however slow this computer is
     const second = await s.login(nick.toUpperCase(), { password: 'not the right password' }, { keepTries: true }); // same nickname in another case
-    answers.push([first.status, await bodyOf(first), second.status, await bodyOf(second)]);
+    answers.push([first.status, await first.json(), second.status, await second.json()]);
   }
   assert.deepEqual(answers[0], answers[1]);
   assert.equal(answers[0][0], 401);
@@ -111,6 +112,7 @@ test('known and unknown nicknames answer alike: 401 wrong_login, then 429 within
 
 test('RL_AUTH: 10 account requests a minute from one address, then 429 slow_down', async () => {
   const ip = newIp();
+  await roomInMinute();
   for (let i = 0; i < 10; i++) assert.equal((await s.register({ nickname: 'no spaces' }, { ip })).status, 400, `request ${i}`);
   const res = await s.register({ nickname: 'no spaces' }, { ip });
   assert.equal(res.status, 429);

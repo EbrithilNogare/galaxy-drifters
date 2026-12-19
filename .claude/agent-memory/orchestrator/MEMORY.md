@@ -4,14 +4,11 @@ Lessons about running the team (how to work, not project facts), then the run lo
 ## Lessons
 - 2026-12-09 — Tests passed while the web build drew nothing (models imported with the wrong shader). Ask for a picture of anything visible and open it yourself.
 - 2026-12-09 — GitHub keeps one waiting run per concurrency group and cancels the older one: start the next run of the same workflow only after the last one started.
-
 - 2026-12-09 — Review your own guardrails like an attacker would: the first hook was a blocklist on Bash only and failed open; the reviewer found 14 bypasses in one pass.
 - 2026-12-09 — A running agent keeps the hooks it started with: after changing an agent file, send a fresh agent, not SendMessage.
 - 2026-12-09 — `git add -A` swept someone else's package.json change (Playwright) into my commit: stage the task's paths only.
-
 - 2026-12-10 — A release build-web deploys to Pages: auto mode refuses it, so ask the user; a dev run (artifact only) is fine.
 - 2026-12-10 — ProjectSetup.Run rewrites Boot.unity with new random ids: revert that churn, commit only the settings it meant to change.
-
 - 2026-12-10 — Never poll gh in a loop without a pause: an `until` loop with no sleep spent the GitHub API limit in minutes (403 for an hour). Find the run id once after a short wait (Monitor with sleep 10), then `gh run watch`.
 - 2026-12-12 — A GitHub secret named PUBLIC held the New Relic licence key, and the build put it into the live page. Never trust a secret's name: the code that puts a value into a public build must check its shape (NRJS- only), and open the live page after the first build with a new secret.
 - 2026-12-19 — A flaky-test brief said 'reproduce in a loop' and the coder added 24 CPU burners: load 200, Defender scanning every workerd start, the user's machine at 100 % for half an hour. Briefs for flake hunts: single runs only, never stress loads or busy loops on the user's PC.
@@ -58,3 +55,4 @@ Lessons about running the team (how to work, not project facts), then the run lo
 - 2026-12-19 · daily-orders · coder sonnet/high 311k+fix, reviewer opus/high 140k FIX (WebGL DateTime.Now is UTC, panel order over screens, Antimatter overflow, private icon, dirty shot world, feature order) · 1 round · ask for the web clock on any date rule
 - 2026-12-19 · jump-drive · coder opus/high 367k+449k, reviewer opus/high 150k FIX (arcs from hex sides, 95° off the bent Map; flash could lock the game; panels overlapped; restart untested) · 1 round · ask for 'direction as the player sees it' in any geometry brief
 - 2026-12-19 · system-narrows (AI design, user 'you decide') · coder sonnet/high 372k, reviewer sonnet/high 92k FIX (stale 'only Sol' comments, deps) · by me · Sol hashes identical · grep 'only Sol' when a system is added
+- 2026-12-19 · flaky-auth-test (me) · 0 review (S), gate PASS · 28 green runs had proved nothing; one probe forcing each hypothesis (gc(), the clock minute) reproduced both in 16 s: force the cause, don't repeat the test

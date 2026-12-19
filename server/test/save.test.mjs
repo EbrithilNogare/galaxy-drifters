@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { GAME, MAX, newIp, newKey, start } from './helpers.mjs';
+import { GAME, MAX, newIp, newKey, roomInMinute, start } from './helpers.mjs';
 
 let harness, env, put, get;
 before(async () => ({ harness, env, put, get } = await start()));
@@ -107,6 +107,7 @@ test('an empty body and a bad version are 400', async () => {
 
 test('rate limit per key: 10 saves a minute, then 429 with Retry-After; other keys are not touched', async () => {
   const key = newKey();
+  await roomInMinute();
   for (let i = 0; i < 10; i++) assert.equal((await put(key, `save ${i}`)).status < 300, true, `save ${i}`);
   const blocked = await put(key, 'one too many');
   assert.equal(blocked.status, 429);
@@ -118,12 +119,14 @@ test('rate limit per key: 10 saves a minute, then 429 with Retry-After; other ke
 
 test('rate limit per address: 30 saves a minute from one address, then 429', async () => {
   const ip = '203.0.113.7';
+  await roomInMinute();
   for (let i = 0; i < 30; i++) assert.equal((await put(newKey(), 'x', {}, ip)).status, 201, `save ${i}`);
   assert.equal((await put(newKey(), 'x', {}, ip)).status, 429);
   assert.equal((await put(newKey(), 'x')).status, 201, 'another address is fine');
 });
 
 test('rate limit per address counts IPv6 by its /64: another address in the same /64 shares the 30, another /64 does not', async () => {
+  await roomInMinute();
   for (let i = 1; i <= 29; i++) assert.equal((await put(newKey(), 'x', {}, `2001:db8:abcd:12::${i.toString(16)}`)).status, 201, `save ${i}`);
   assert.equal((await put(newKey(), 'x', {}, '2001:0db8:abcd:0012:ffff:ffff:ffff:ffff')).status, 201, 'the 30th, written in full');
   assert.equal((await put(newKey(), 'x', {}, '2001:db8:abcd:12:1:2:3:4')).status, 429, 'the 31st, same /64');

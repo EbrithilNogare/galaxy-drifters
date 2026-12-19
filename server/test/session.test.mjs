@@ -71,6 +71,7 @@ test('password change: wrong current password is 403; one try per 2 s per accoun
   const wrong = await change({ password: 'not my password at all', newPassword: 'a brand new password' });
   assert.equal(wrong.status, 403);
   assert.equal(await errorOf(wrong), 'wrong_password');
+  await s.env.DB.prepare('UPDATE tries SET last_try = ? WHERE subject = ?').bind(Date.now(), `u:${userId}`).run(); // the next try is within 2 s however slow this computer is
   const again = await change({ password: PASSWORD, newPassword: 'a brand new password' });
   assert.equal(again.status, 429, 'the next try within 2 s, even with the right password');
   assert.equal(again.headers.get('retry-after'), '2');

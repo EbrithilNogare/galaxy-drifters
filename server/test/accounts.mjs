@@ -38,11 +38,3 @@ export async function startAccounts(secrets = {}) {
 }
 
 export const errorOf = async res => (await res.json()).error;
-
-/* A body read once, with what came back when it cannot be read (card flaky-auth-test: now and then 'Body has already been read'). */
-export async function bodyOf(res) {
-  let text;
-  try { text = await res.text(); }
-  catch (e) { throw new Error(`${e.message}: status ${res.status}, bodyUsed ${res.bodyUsed}, headers ${JSON.stringify([...res.headers])}`); }
-  return JSON.parse(text);
-}

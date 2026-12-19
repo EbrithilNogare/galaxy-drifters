@@ -14,6 +14,19 @@ export const newKey = () => randomBytes(32).toString('base64url');
 let ipCounter = 0;
 export const newIp = () => `10.1.${Math.floor(++ipCounter / 250)}.${(ipCounter % 250) + 1}`;
 
+/* The same answer with its whole body in memory. Node drops the body of a fetched answer that is garbage-collected before it is read ('Body has already been read'),
+   which hit tests that make a second request before they read the first answer. */
+async function whole(res) {
+  const body = await res.arrayBuffer();
+  return new Response(body.byteLength ? body : null, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
+/* The local rate limiter counts per clock minute, so a test that fills a limit must not cross into the next one: waits for a new minute when less than `ms` of this one is left. */
+export async function roomInMinute(ms = 8000) {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < ms) await new Promise(r => setTimeout(r, left + 50));
+}
+
 /* extraSecrets override the production values for one server (a secret of the same name also beats a .dev.vars on the developer's computer).
    configPath: another Worker for tests of code that no route reaches (test/fixtures/). */
 export async function start(extraSecrets = {}, configPath = './wrangler.jsonc', { migrate = true } = {}) {
@@ -22,6 +35,8 @@ export async function start(extraSecrets = {}, configPath = './wrangler.jsonc', 
     workers: [{ configPath, secrets: { ALLOWED_ORIGINS: GAME, ...extraSecrets } }],
   });
   await harness.listen();
+  const fetchRaw = harness.fetch.bind(harness);
+  harness.fetch = async (...args) => whole(await fetchRaw(...args));
   const env = await harness.getWorker().getEnv();
   if (migrate) await applyMigrations(env);
   const call = (method, key, { body, headers = {}, ip = newIp() } = {}) =>
