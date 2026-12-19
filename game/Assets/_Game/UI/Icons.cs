@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore" };
+        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check" };
 
         static VectorLayer[] Source(string id)
         {
@@ -49,6 +49,7 @@ namespace GD.UI
                 "Laser" => new[] { S("M4 20L14 10M14 10l2-6 4 4-6 2M17 7l3-3") },
                 "Engine" => new[] { S("M8 3h8l2 9H6zM9 12l-2 9h10l-2-9") },
                 "Star" => new[] { F("M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4-4.9-4.4 6.5-.7z") },   // a step of a rank (filled)
+                "Check" => new[] { S("M5 12.8l4.6 4.7L19 7") },   // a day taken (the daily reward)
                 "Ore" => new[] { S("M7.5 4l7.5-1 5.5 6-1.8 8.5-8 3.5-6.7-5.5z"), F("M10.2 9.2l3.8-1.2 2.4 3.6-2.6 3.4-3.6-1.6z") },   // a rock with a bright vein: tinted by the ore's colour (the Map screen)
                 "Lode" => new[]
                 {

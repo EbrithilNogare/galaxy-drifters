@@ -38,13 +38,33 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void AVersion7SaveOwnsSteelAndNothingElse()
         {
-            var v7 = SaveSamples.RichText.Replace("{\"v\":8,", "{\"v\":7,").Replace("\"paints\":\"steel blue\",", "");
+            var v7 = SaveSamples.RichText.Replace("{\"v\":9,", "{\"v\":7,").Replace("\"paints\":\"steel blue\",", "").Replace(",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}", "");
             var d = Save.Read(v7, Rules);
             Assert.That(d.Paints, Is.EqualTo(new[] { "steel" }));
             Assert.That(d.Ships.Select(s => s.Paint), Is.EqualTo(new[] { "steel", "blue" }), "what a ship wears is its own field: the paints feature checks it against what is owned");
             Assert.That(Json.Parse(Save.Write(d, Rules)).Need("paints").AsString(), Is.EqualTo("steel"));
             Assert.That(Assert.Throws<FormatException>(() => Save.Read(v7.Replace("\"ships\"", "\"paints\":\"steel\",\"ships\""), Rules)).Message, Does.Contain("came in version 8"));
         }
+
+        [Test]
+        public void AVersion8SaveGetsADailyRewardThatIsDueAtOnceOnlyPastTheFirstMission()
+        {
+            var daily = ",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}";
+            var v8 = SaveSamples.RichText.Replace("{\"v\":9,", "{\"v\":8,").Replace(daily, "");
+            var d = Save.Read(v8, Rules).Daily;
+            Assert.That((d.Born, d.Seen, d.Taken, d.Streak, d.Waiting, d.Unlocked), Is.EqualTo((1, 1, 0, 0, false, true)), "a mission is done: the game began long ago, the next start brings day 1");
+            var none = Save.Read(v8.Replace("\"done\":\"night-shift\"", "\"done\":\"\""), Rules).Daily;
+            Assert.That((none.Unlocked, none.Born, none.Seen), Is.EqualTo((false, 0, 0)), "nothing done: the reward waits for the first mission, and the next start is a first start");
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(v8.Replace("\"ach\"", "\"daily\":{},\"ach\""), Rules)).Message, Does.Contain("came in version 9"));
+        }
+
+        [TestCase("\"b\":20000", "\"b\":-1")]
+        [TestCase("\"s\":20003", "\"s\":1000001")]
+        [TestCase("\"t\":20002", "\"t\":\"x\"")]
+        [TestCase("\"w\":1", "\"w\":2")]
+        [TestCase("\"u\":1", "\"u\":-1")]
+        public void ABadDailyFieldIsRefusedAsAFormatErrorAndNothingElse(string good, string bad) =>
+            Assert.Throws<FormatException>(() => Save.Read(SaveSamples.RichText.Replace(good, bad), Rules));
 
         [Test]
         public void ADefaultSaveIsAValidSave()
@@ -56,7 +76,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(8));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(9));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 

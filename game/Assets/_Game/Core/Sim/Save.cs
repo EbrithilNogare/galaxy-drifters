@@ -24,8 +24,8 @@ namespace GD.Core.Sim
         /// <summary>The most paints a save may own (the game has 6: a data check keeps the list inside).</summary>
         public const int MaxPaints = 16;
 
-        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain), version 7 becomes version 8 (the paints owned).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8);
+        /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain), version 7 becomes version 8 (the paints owned), version 8 becomes version 9 (the daily reward).</summary>
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8, SaveSteps.V8ToV9);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -54,6 +54,7 @@ namespace GD.Core.Sim
                 .Add("lab", SaveLab.Write(d.Lab))
                 .Add("miss", SaveMissions.Write(d.Missions ?? new MissionsSave()))
                 .Add("ach", SaveAchievements.Write(d.Achievements ?? new AchievementsSave()))
+                .Add("daily", SaveDaily.Write(d.Daily ?? new DailySave()))
                 .ToString();
             int bytes = Encoding.UTF8.GetByteCount(text);
             if (bytes > MaxBytes) throw new InvalidOperationException($"the save has {bytes} bytes, the limit is {MaxBytes}");
@@ -135,6 +136,7 @@ namespace GD.Core.Sim
             d.Lab = SaveLab.Read(save.Need("lab"));
             d.Missions = SaveMissions.Read(save.Need("miss"));
             d.Achievements = SaveAchievements.Read(save.Need("ach"));
+            d.Daily = SaveDaily.Read(save.Need("daily"));
             return d;
         }
 

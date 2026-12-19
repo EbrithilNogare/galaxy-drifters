@@ -24,6 +24,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Garage.Sim.GarageFeature.Topics());
             topics.AddRange(GD.Features.Paints.Sim.PaintsFeature.Topics());
             topics.AddRange(GD.Features.Missions.Sim.MissionsFeature.Topics());
+            topics.AddRange(GD.Features.Daily.Sim.DailyFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
             topics.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Topics());
@@ -54,6 +55,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
+            systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)
             systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();

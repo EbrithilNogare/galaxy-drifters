@@ -43,6 +43,7 @@ window.GDD = {
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["missions"],          milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
       { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the kind-dial screen in Settings, a popup, saved in the save" },
+      { id: "daily",      deps: [],                    milestone: "M1", desc: "The daily reward (data/daily.json): Antimatter that rises each calendar day of the player's own clock to day 7, taken from a small panel; the View sends the day, the Sim keeps the streak (a save field); waits until the first main mission is done" },
       { id: "settings",   deps: [],                    milestone: "M1", desc: "The gear screen: Graphics (anti-aliasing, quality, GUI scale) and the sections other features and the Debug plugin add (Achievements, Account, Debug)" },
     ],
   },

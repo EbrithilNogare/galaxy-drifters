@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Daily.View",
+    "rootNamespace": "GD.Features.Daily.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Daily.Sim", "UnityEngine.UI"],
+    "autoReferenced": true
+}

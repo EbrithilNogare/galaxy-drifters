@@ -75,5 +75,7 @@ namespace GD.Core.Sim
         public MissionsSave Missions = new MissionsSave();
         /// <summary>Version 5: the achievements earned and the numbers counted for them (<see cref="AchievementsSave"/>).</summary>
         public AchievementsSave Achievements = new AchievementsSave();
+        /// <summary>Version 9: the daily reward's days and streak (<see cref="DailySave"/>).</summary>
+        public DailySave Daily = new DailySave();
     }
 }

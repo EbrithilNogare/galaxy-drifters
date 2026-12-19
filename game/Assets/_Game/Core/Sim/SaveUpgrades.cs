@@ -111,5 +111,15 @@ namespace GD.Core.Sim
             if (save["paints"] != null) throw new FormatException("save: paints came in version 8, but this version 7 save has it");
             save.Add("paints", Json.Of("steel"));
         }
+
+        /// <summary>Version 9 saves the daily reward (<c>daily</c>, docs/design/12-save.md): nothing taken, nothing waiting. When a main mission is already done (<c>miss.done</c> is not empty) it is unlocked and its first day is day 1 of the calendar (b and s = 1, long ago): the player's next start
+        /// brings the first reward, a player past the first mission is not made to wait for "tomorrow". Otherwise no day is seen yet. Frozen: it writes its own literal. A <c>miss</c> that is missing or not an object leaves it locked, for the reader to refuse.</summary>
+        public static void V8ToV9(Json save)
+        {
+            save.Expect(JsonKind.Object);
+            if (save["daily"] != null) throw new FormatException("save: daily came in version 9, but this version 8 save has it");
+            var done = save["miss"] != null && save["miss"].Kind == JsonKind.Object && save["miss"]["done"] != null && save["miss"]["done"].Kind == JsonKind.String && save["miss"]["done"].AsString().Length > 0;
+            save.Add("daily", Json.Obj().Add("b", Json.Of(done ? 1 : 0)).Add("s", Json.Of(done ? 1 : 0)).Add("t", Json.Of(0)).Add("n", Json.Of(0)).Add("w", Json.Of(0)).Add("u", Json.Of(done ? 1 : 0)));
+        }
     }
 }

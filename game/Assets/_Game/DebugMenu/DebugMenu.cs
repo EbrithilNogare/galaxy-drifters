@@ -31,6 +31,8 @@ namespace GD.DebugMenu
             ("XP +", () => Send("levels.nearly")),
             ("Lode +", () => Send("debug.lode", new Vec2(Credits, 0))),
             ("Antimatter +", () => Send("debug.antimatter", new Vec2(Premium, 0))),
+            ("Next day", () => Send("debug.nextday")),   // the daily reward's next calendar day (the first mission counts as done): the panel shows at once
+            ("Daily reset", () => Send("debug.dailyreset")),   // forgets the days and the streak of the daily reward
             ("Fill cargo", () => Send("debug.cargo")),
             ("Heal", () => Send("debug.heal")),
             ("Lab gas", () => Send("lab.fill:gas")),

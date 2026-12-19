@@ -599,6 +599,21 @@ window.GDD_DATA = {
    "model": "crew_patrol"
   }
  ],
+ "daily": [
+  {
+   "id": "default",
+   "amounts": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    70,
+    100
+   ],
+   "unlockEvent": "mission.done"
+  }
+ ],
  "fit": [
   {
    "id": "default",

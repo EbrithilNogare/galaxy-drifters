@@ -99,6 +99,7 @@ namespace GD.Core.Sim.Tests
             m.Contracts.Add(new SavedJob("iron", 150, 60, 180, 1)); m.Contracts.Add(new SavedJob("iron", 40, 0, 48, 0));
             d.Achievements.Got.AddRange(new[] { "rock1", "kill1" });   // two achievements earned and three numbers counted for them
             d.Achievements.Counts.AddRange(new[] { new SavedCount("deaths", 2), new SavedCount("kills", 1), new SavedCount("rocks", 12) });
+            d.Daily = new DailySave { Born = 20000, Seen = 20003, Taken = 20002, Streak = 2, Waiting = true, Unlocked = true };   // two rewards taken, the third waits
             return d;
         }
 
@@ -114,7 +115,7 @@ namespace GD.Core.Sim.Tests
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":8,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":9,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],\"paints\":\"steel blue\","
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"
@@ -122,6 +123,7 @@ namespace GD.Core.Sim.Tests
             + "\"lab\":{\"lv\":\"3210\",\"mv\":\"2123\",\"gas\":\"500,120,8\",\"cells\":2,\"parts\":1,\"q\":\"cell parts cell\",\"qt\":1234,\"up\":\"crafter 3 4000\",\"rs\":\"faster1 300\","
             + "\"done\":\"krett\",\"books\":\"wenna\",\"drops\":\"teeth\",\"z\":\"frontier\",\"t\":\"1765432100\"},"
             + "\"miss\":{\"done\":\"night-shift\",\"p\":40,\"c\":\"iron 150 60 180 1,iron 40 0 48 0\",\"cd\":7,\"tr\":\"c1\",\"st\":2},"
-            + "\"ach\":{\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"}}";
+            + "\"ach\":{\"got\":\"rock1 kill1\",\"n\":\"deaths 2,kills 1,rocks 12\"},"
+            + "\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}}";
     }
 }

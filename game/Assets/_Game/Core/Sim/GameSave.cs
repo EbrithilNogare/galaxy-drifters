@@ -108,11 +108,13 @@ namespace GD.Core.Sim
         public static SaveData Copy(SaveData d)
         {
             var c = new SaveData { System = d.System, X = d.X, Y = d.Y, Flying = d.Flying, Lode = d.Lode, Antimatter = d.Antimatter, Xp = d.Xp, Level = d.Level, Shield = d.Shield,
-                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Paints = new List<string>(d.Paints), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()) };
+                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Paints = new List<string>(d.Paints), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()), Daily = Copy(d.Daily ?? new DailySave()) };
             foreach (var s in d.Ships) c.Ships.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
             foreach (var s in d.Setups) c.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
             return c;
         }
+
+        static DailySave Copy(DailySave d) => new DailySave { Born = d.Born, Seen = d.Seen, Taken = d.Taken, Streak = d.Streak, Waiting = d.Waiting, Unlocked = d.Unlocked };
 
         static AchievementsSave Copy(AchievementsSave a) => new AchievementsSave { Got = new List<string>(a.Got), Counts = new List<SavedCount>(a.Counts) };
 

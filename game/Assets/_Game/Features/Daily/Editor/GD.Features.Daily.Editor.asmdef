@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Daily.Editor",
+    "rootNamespace": "GD.Features.Daily.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Daily.Sim", "GD.Features.Daily.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

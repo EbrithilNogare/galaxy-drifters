@@ -12,9 +12,20 @@ namespace GD.Core.Sim
         internal static ulong Hash(ulong h, in Antimatter a) => SimHash.Mix(h, (ulong)(uint)a.Amount);
 
         internal static void State(in Antimatter a, Json e) => e.Add("antimatter", Json.Of(a.Amount));
+
+        /// <summary>The way a feature pays Antimatter to a ship: adds <paramref name="amount"/> (below 1: nothing; the total stops at <see cref="Save.MaxSingle"/>) and returns whether it was added.
+        /// False when the game has no <see cref="Treasury"/> (nobody keeps the currency) or the entity is no ship. The only door: the Debug grant (<see cref="Treasury.Grant"/>) goes through it too.</summary>
+        public static bool Give(World world, int entity, long amount)
+        {
+            var amounts = world.Find<Antimatter>();
+            if (amounts == null || amount < 1 || !world.Ships.Has(entity)) return false;
+            var have = amounts.Has(entity) ? amounts.Get(entity).Amount : 0;
+            amounts.Set(entity, new Antimatter { Amount = (int)Math.Min((long)have + Math.Min(amount, GD.Core.Sim.Save.MaxSingle), GD.Core.Sim.Save.MaxSingle) });
+            return true;
+        }
     }
 
-    /// <summary>Gives and keeps <see cref="Antimatter"/>. The only way to get some today is the Debug tool (<see cref="Grant"/>); it is saved with the pilot.</summary>
+    /// <summary>Gives and keeps <see cref="Antimatter"/>. Features pay it through <see cref="Antimatter.Give"/> (the daily reward); the Debug tool is <see cref="Grant"/>. It is saved with the pilot.</summary>
     public sealed class Treasury : ISystem, IHasStores, ISaves
     {
         /// <summary>Debug tool, anywhere: adds <c>point.x</c> Antimatter. Entity = the ship.</summary>
@@ -33,8 +44,7 @@ namespace GD.Core.Sim
             foreach (var c in sim.Commands)
             {
                 if (c.Type != Grant || !sim.World.Ships.Has(c.Entity) || !(c.Point.X >= 1f)) continue;   // also NaN
-                var have = amounts.Has(c.Entity) ? amounts.Get(c.Entity).Amount : 0;
-                amounts.Set(c.Entity, new Antimatter { Amount = (int)Math.Min((long)have + (long)Math.Min(c.Point.X, 1e9f), GD.Core.Sim.Save.MaxSingle) });
+                Antimatter.Give(sim.World, c.Entity, (long)Math.Min(c.Point.X, 1e9f));
             }
         }
 
