@@ -33,7 +33,7 @@ namespace GD.Features.Fit.Sim
             var t = rules.Tuning;
             return new FitReport
             {
-                Stats = new ShipStats { Speed = s.Speed + Best("thrust") / s.Mass, Cargo = s.Cargo + Best("cargo"), Shield = Best("shield"), Regen = Best("regen"), Dps = Best("dps"), RepairBoost = 1 + Best("repair") / 100f },
+                Stats = new ShipStats { Speed = ShipSpeeds.Of(Best("thrust"), s.Mass), Cargo = s.Cargo + Best("cargo"), Shield = Best("shield"), Regen = Best("regen"), Dps = Best("dps"), RepairBoost = 1 + Best("repair") / 100f },
                 Supply = t.PowerBase + t.PowerPerSlot * (shape.Engines + shape.Outer) + Best("power"),
                 Energy = t.Energy + Best("energy"),
                 Cells = shape.Inner,

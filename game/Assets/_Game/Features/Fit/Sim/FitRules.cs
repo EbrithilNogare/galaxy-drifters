@@ -34,11 +34,11 @@ namespace GD.Features.Fit.Sim
     }
 
     /// <summary>What a ship with a fitting makes of it (tools/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
-    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken. <see cref="ThrustSpeed"/> is the part of <see cref="ShipStats.Speed"/> the thrusters add (the one thing of the speed a lack of power slows).</summary>
+    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken. <see cref="ShipStats.Speed"/> is the fitted thrust over the class's mass (<see cref="ShipSpeeds.Of"/>): 0 with no engine.</summary>
     public struct FitReport
     {
         public ShipStats Stats;
-        public float Supply, Use, Energy, Low, ThrustSpeed;
+        public float Supply, Use, Energy, Low;
         public int Cells, Used;
     }
 
@@ -58,6 +58,10 @@ namespace GD.Features.Fit.Sim
             foreach (var s in data.Get(Ships.Topic())) ships[s.Id] = s;
             foreach (var t in data.Get(FitTuning.Topic())) if (t.Id == FitTuning.Default) tuning = t;
             if (tuning == null) throw new DataException(new[] { "fit.json: no entry \"default\"" });
+            var problems = new List<string>();
+            foreach (var m in modules.Values)
+                if (m.Factors != null && m.Factors.Count != marks.Count) problems.Add($"modules.json: {m.Id} has {m.Factors.Count} factors, but there are {marks.Count} marks");
+            if (problems.Count > 0) throw new DataException(problems);
         }
 
         public ModuleKind Module(string id) => modules.TryGetValue(id, out var m) ? m : null;
@@ -279,8 +283,8 @@ namespace GD.Features.Fit.Sim
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Speed = s.Speed + thrust / s.Mass, Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
-                Supply = supply, Use = use, Energy = tuning.Energy + energy, ThrustSpeed = thrust / s.Mass,
+                Stats = new ShipStats { Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,
             };

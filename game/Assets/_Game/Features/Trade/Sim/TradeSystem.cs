@@ -139,12 +139,22 @@ namespace GD.Features.Trade.Sim
             if (module == null || !int.TryParse(parts[2], out var number) || Mark.Find(data, number) == null) return "That is not a module.";
             var spares = sim.World.Spares;
             if (!spares.Has(c.Entity) || spares.Get(c.Entity).Free.Count(module.Id, number) < 1) return "You have none to spare: take it out of the ship first.";
+            var owned = Locker.Of(sim.World, c.Entity).Items;
+            if (module.IsEngine && Engines(owned) <= 1) return "Keep your last engine: no engine, no flight.";   // speed comes only from engines: a ship with none could never leave the station
             spares.Get(c.Entity).Free.Add(module.Id, number, -1);
-            Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, -1);
+            owned.Add(module.Id, number, -1);
             var lode = tuning.ResellPrice(module, Mark.Find(data, number));
             purse.Lode += lode;
             sim.Emit(new Event(TradeFeature.Resold, c.Entity, lode));
             return null;
+        }
+
+        /// <summary>How many engine copies (modules that give thrust, any mark) the stock holds.</summary>
+        int Engines(ModuleStock stock)
+        {
+            var n = 0;
+            for (int i = 0; i < stock.Entries; i++) if (ModuleKind.Find(data, stock.At(i).Module) is { IsEngine: true }) n += stock.At(i).Count;
+            return n;
         }
 
         string Buy(Simulation sim, in Command c, in Dock dock, ref Purse purse)

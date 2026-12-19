@@ -64,6 +64,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-03 — 11 ship classes (Nano to Max) with a fixed inner grid per floor, engine slots under each floor and laser slots outside; looks (colour, shape) are separate from the class. A grid cell is the same size in every ship. — User
 - 2026-12-03 — No mandatory modules (no bridge, no corridors); any mix flies if it has at least one engine (2026-12-19). No crew NPCs on the player's ship, ever. — User
 - 2026-12-19 — Speed comes only from engines: a ship has no base speed; top speed is its fitted engines' thrust over its mass, so no engine means no flight. A class's mass may be set to balance its number of engine slots. — User
+- 2026-12-19 — Thrust grows 1 / 1.2 / 1.4 / 1.7 by mark and masses are set so M1 speeds stay near the old ones. — AI
 - 2026-12-03 — Power: reactors inside, no solar panels. The Generator is power plus battery; short power slows modules down and never stops them. Shield is the only defense module and recharges itself. One Cargo module. Only lasers outside. — User
 - 2026-12-11 — Module levels M1–M4; better is bigger: Shield, Generator, Cargo 1x1, 1x2, 2x2, 2x2; lasers and engines always 1x1. M3 modules need 2 module parts from the lab, M4 need 5 (2026-12-07), and a mark needs the player's level for it (M3: level 18; 2026-12-11). — User
 - 2026-12-16 — Module models: a bigger mark is one bigger, more complete machine, never copies of the 1x1 unit; M4 has its own 2x2 model per growing kind (`module_<kind>_2x2_m4`), M3 keeps `_2x2`. — User

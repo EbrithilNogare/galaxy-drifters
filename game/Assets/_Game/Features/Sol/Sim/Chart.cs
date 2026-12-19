@@ -20,12 +20,11 @@ namespace GD.Features.Sol.Sim
     /// sits as far from the star as the station does and the outermost orbit at <see cref="StarSystem.OrbitsTo"/> of the radius. A system without a station keeps the real angles and takes the square root of the distance.</summary>
     public static class Chart
     {
-        /// <summary>The system's radius in cells: the slowest class's top speed (data/ships.json speed, Full HD pixels a second, ÷ <see cref="Ships.PixelsPerCell"/>) × <see cref="StarSystem.CrossSeconds"/>, halved.</summary>
+        /// <summary>The system's radius in cells: the slowest class's speed with a standard engine in every slot (<see cref="ShipSpeeds"/>, Full HD pixels a second, ÷ <see cref="Ships.PixelsPerCell"/>) × <see cref="StarSystem.CrossSeconds"/>, halved.</summary>
         public static float Radius(DataSet data, StarSystem system)
         {
-            var slowest = float.MaxValue;
-            foreach (var s in data.Get(Ships.Topic())) slowest = Math.Min(slowest, s.Speed);
-            if (slowest == float.MaxValue || slowest <= 0f) throw new DataException(new[] { "ships.json: no ship class with a speed, so no system has a size" });
+            var slowest = new ShipSpeeds(data).SlowestPixels;
+            if (slowest <= 0f) throw new DataException(new[] { "ships.json: no ship class with a speed (is there an engine module in modules.json?), so no system has a size" });
             return Ships.Cells(slowest) * system.CrossSeconds / 2f;
         }
 

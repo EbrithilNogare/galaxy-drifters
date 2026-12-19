@@ -22,6 +22,7 @@ namespace GD.Features.Sol.View
         ChartBody[] chart;
         float radius;
         PilotTags tags;
+        ShipSpeeds speeds;
 
         /// <summary>The moment the planets are placed for (unix seconds): the clock when the world is first drawn after loading (decisions 2026-12-14), or a fixed one a picture sets first.</summary>
         public static long? At { get; set; }
@@ -32,6 +33,7 @@ namespace GD.Features.Sol.View
         {
             var self = new GameObject("Sol").AddComponent<SolView>();
             self.view = view;
+            self.speeds = new ShipSpeeds(view.Data);
             self.system = SolFeature.Of(view.Driver.Sim) ?? SolFeature.Home(view.Data);   // the system the Sim lays out
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
@@ -152,8 +154,7 @@ namespace GD.Features.Sol.View
         float Thrust(Simulation sim, int id, string cls)
         {
             if (!sim.World.Bodies.Has(id)) return 0f;
-            var ship = Ships.Find(view.Data, cls);
-            var top = ship == null ? 0f : ship.TopSpeed;
+            var top = speeds.Cells(cls);
             return top > 0f ? Mathf.Clamp01(sim.World.Bodies.Get(id).Vel.Length / top) : 0f;
         }
     }

@@ -96,8 +96,8 @@ namespace GD.Features.Sol.Tests
             Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("at most one"));
         }
 
-        [TestCase("\"pace\": 0.6", "\"pace\": 0", "pace")]
-        [TestCase("\"pace\": 0.6", "\"pace\": 1.5", "pace")]
+        [TestCase("\"pace\": 0.45", "\"pace\": 0", "pace")]
+        [TestCase("\"pace\": 0.45", "\"pace\": 1.5", "pace")]
         [TestCase("\"steer\": 1.4", "\"steer\": 40", "steer")]
         [TestCase("\"waitMin\": 2", "\"waitMin\": 20", "waitMax")]
         [TestCase("\"legMax\": 60", "\"legMax\": 0", "legMax")]
@@ -229,7 +229,8 @@ namespace GD.Features.Sol.Tests
             var pace = data.Get(PilotTuning.Topic())[0].Pace;
             var store = sim.World.Find<Pilot>();
             var top = new Dictionary<int, float>();
-            foreach (var id in Pilots(sim)) if (store.Get(id).Kind != CastKind.Traffic) top[id] = Ships.Find(data, store.Get(id).Class).Speed / Ships.PixelsPerCell * pace;   // near and far, the whole cast but the traffic (it flies at tripPace)
+            var speeds = new ShipSpeeds(data);
+            foreach (var id in Pilots(sim)) if (store.Get(id).Kind != CastKind.Traffic) top[id] = speeds.Cells(store.Get(id).Class) * pace;   // near and far, the whole cast but the traffic (it flies at tripPace)
             for (int t = 0; t < 30 * 120; t++)
             {
                 sim.Step();

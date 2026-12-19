@@ -7,7 +7,7 @@
  * Conventions
  *  - Ships are classes with a fixed inner grid, laser slots and engine slots (see `ships`). Ship faces UP.
  *  - Looks are only paint / shape. They never change the grid.
- *  - Module outputs are M1 values; marks[].mult scales them.
+ *  - Module outputs are M1 values; marks[].mult scales them (a module with `factors`, the Thruster, has its own number per mark instead).
  *  - Rules that use these numbers: tools/ship-rules.js (code) and docs/design/01-ship.md (text).
  *  - Pictures: low poly 3D models (art below, docs/design/06-art-style.md).
  */
@@ -51,11 +51,11 @@ window.GDD = {
   spaceView: { rockSize: 2 },
 
   // Module levels M1–M4: data/marks.json (GDD.marks). Modules with grows:true (shield, generator, cargo) get bigger: they use `size` and `grow`.
-  // All others stay 1×1 and use `mult`. Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of Lode and needs.
+  // All others stay 1×1 and use `mult`, except a module that lists its own `factors` (one number per mark, first 1, never falling: the Thruster, 1 / 1.2 / 1.4 / 1.7). Power use = module use × cells. price multiplies the M1 price. parts = module parts from the lab, paid on top of Lode and needs.
 
   // Ship classes: data/ships.json (the game reads it; tools/data.js copies it into data.gen.js, merged below as GDD.ships).
   // Inner space = floors × (w × h) cells. engines = total engine slots, split evenly over the floors, always under the bottom row.
-  // level = needed to buy it (not to get a lost one back). outer = laser slots. speed = px per second on Full HD with no engines fitted.
+  // level = needed to buy it (not to get a lost one back). outer = laser slots. mass = what the engines move: a ship's speed (px per second on Full HD) is its fitted thrust ÷ mass, so a class has no speed of its own and no engine means no flight (docs/design/01-ship.md → Engines).
 
   // Paints for all your ships: data/paints.json (price = bought at a station, from = the side thread whose last mission gives it; GDD.paints).
 

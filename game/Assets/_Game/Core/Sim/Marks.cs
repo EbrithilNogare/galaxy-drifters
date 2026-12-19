@@ -49,8 +49,8 @@ namespace GD.Core.Sim
         /// <summary>How many cells wide and high a module of this kind takes at this mark (1 × 1 unless it grows).</summary>
         public (int w, int h) SizeFor(ModuleKind kind) => kind.Grows ? (W, H) : (1, 1);
 
-        /// <summary>What its output is multiplied by.</summary>
-        public float FactorFor(ModuleKind kind) => kind.Grows ? Grow : Mult;
+        /// <summary>What the module's output is multiplied by at this mark: its own <see cref="ModuleKind.Factors"/> when it has them (a mark past the last one takes the last), else <see cref="Grow"/> or <see cref="Mult"/>.</summary>
+        public float FactorFor(ModuleKind kind) => kind.Factors != null ? kind.Factors[System.Math.Min(Number, kind.Factors.Count) - 1] : kind.Grows ? Grow : Mult;
     }
 
     /// <summary>A kind of module, for the colour of its drawers (design/gdd-data.js → categories): one entry of data/categories.json.</summary>

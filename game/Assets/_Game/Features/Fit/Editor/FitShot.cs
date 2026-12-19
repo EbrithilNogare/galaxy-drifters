@@ -11,7 +11,7 @@ using UnityEngine;
 namespace GD.Features.Fit.Editor
 {
     /// <summary>Fit's pictures for <c>node tools/unity.js shot</c> (out/unity/fit-*.png): the Nano's own fitting in 3D; a Repair Bot in hand with the places it fits edged in orange; a Repair Bot carried over the grid
-    /// (snapped, green) and over a fitted place where it cannot go (red); the Hull layer with the laser slot; a phone (844 × 390 at 3 ×); the Mid Speed's two decks and hull; the Max Fighter with an M3 shield on four
+    /// (snapped, green) and over a fitted place where it cannot go (red); the Nano with no engine (fit-no-engine: the warning under the ship, fit-no-engine-order: the line a refused move order shows); the Hull layer with the laser slot; a phone (844 × 390 at 3 ×); the Mid Speed's two decks and hull; the Max Fighter with an M3 shield on four
     /// cells; one picture of deck 1 of every class (fit-class-&lt;id&gt;); and the Nano in flight with no laser (no gun) and with a heavy laser (its own gun). Drag and drop itself is the Unity EventSystem's:
     /// <see cref="FitScreen.Carry"/> is the call a drag makes while it is over a place.</summary>
     public static class FitShot
@@ -32,6 +32,19 @@ namespace GD.Features.Fit.Editor
                 stock.Add("generator", 2, 1);
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-start", h => h.Open(FitView.Screen));
+                sim.Send(new Command(FitFeature.Take, 1, new Vec2(3, 0)));   // the Nano's engine slot: no engine, no flight (decisions 2026-12-19)
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine", h => h.Open(FitView.Screen));
+                hud.Close();
+                sim.Send(new Command(Commands.MoveTo, 1, new Vec2(30, 0)));   // refused: the line says why
+                root.Driver.Step(2);
+                Snapshot.DrawAll(root);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order", h => { });
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-no-engine-order-phone", h => { });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order-map", h => h.Open("Map"));   // a refused tap on the Map shows its line over the screen
+                hud.Close();
+                sim.Send(new Command(FitFeature.PlaceOf("thruster", 1), 1, new Vec2(3, 0)));
+                root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-held", h => { h.Open(FitView.Screen); Screen(h).Select("repair", 1); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-drag", h => { h.Open(FitView.Screen); Screen(h).Carry("repair", 1, 2); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-drag-no", h => { h.Open(FitView.Screen); Screen(h).Carry("generator", 2, 2); });

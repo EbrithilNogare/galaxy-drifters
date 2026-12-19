@@ -47,6 +47,18 @@ namespace GD.Features.Combat.Editor
                 Hold(sim, crew, station, station + new Vec2(-14f, 6f));
                 if (fighters.Get(1).Refused == 0) Debug.LogError("Snapshot: the press on Fire over Earth Station was not refused");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "weapons-locked");
+                sim.World.Ships.Get(1).CombatUntil = 0;   // the picture's fight is over: Fit changes nothing in combat
+                sim.Send(new Command("fit.take", 1, new Vec2(3, 0)));   // the Nano's engine slot: no engine, so a move order is refused too and its own line shows under the locked one
+                Hold(sim, crew, station, station + new Vec2(-14f, 6f));
+                root.Driver.Step(1);
+                sim.Send(new Command(Commands.MoveTo, 1, new Vec2(30, 0)));
+                Hold(sim, crew, station, station + new Vec2(-14f, 6f));
+                root.Driver.Step(1);
+                Hold(sim, crew, station, station + new Vec2(-14f, 6f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "weapons-locked-no-engine");
+                sim.Send(new Command("fit.place:thruster:1", 1, new Vec2(3, 0)));
+                Hold(sim, crew, station, station + new Vec2(-14f, 6f));
+                root.Driver.Step(1);
             });
             view.Claim(Vector2.zero, new Vec2(400f, 400f), 1);   // a click in empty space drops the marker
             sim.World.Bodies.Get(crew) = Body.At(crewWas);

@@ -15,17 +15,18 @@ namespace GD.Features.Sol.Tests
         static DataSet Repo() => AppSimTests.RepoData();
 
         [Test]
-        public void TheSlowestShipCrossesTheSystemInTenMinutes()
+        public void TheSlowestShipCrossesTheSystemInAboutEightMinutes()
         {
             var data = Repo();
             var sol = SolFeature.Home(data);
             var radius = Chart.Radius(data, sol);
             var maxt = Ships.Find(data, "maxt");
-            Assert.That(data.Get(Ships.Topic()).Min(s => s.Speed), Is.EqualTo(maxt.Speed), "the Max Transporter is the slowest class");
-            Assert.That(maxt.Speed / Ships.PixelsPerCell, Is.EqualTo(3.25f), "65 Full HD pixels a second ÷ 20 pixels a cell");
-            Assert.That(radius, Is.EqualTo(975f), "3.25 cells a second × 600 s = 1950 cells across");
-            var fastest = data.Get(Ships.Topic()).Max(s => s.Speed) / Ships.PixelsPerCell;
-            Assert.That(2 * radius / fastest, Is.EqualTo(216.67f).Within(0.01f), "the Max Speed (9 cells a second) crosses it in about 217 s");
+            var speeds = new ShipSpeeds(data);
+            Assert.That(data.Get(Ships.Topic()).Min(s => speeds.Pixels(s.Id)), Is.EqualTo(speeds.Pixels(maxt.Id)), "the Max Transporter is the slowest class");
+            Assert.That(speeds.Pixels(maxt.Id), Is.EqualTo(80f), "6 engines of 640 thrust ÷ a mass of 48 = 80 Full HD pixels a second");
+            Assert.That(radius, Is.EqualTo(975f), "4 cells a second × 487.5 s = 1950 cells across: the world kept its size when speed came only from engines (decisions 2026-12-19)");
+            var fastest = data.Get(Ships.Topic()).Max(s => speeds.Cells(s.Id));
+            Assert.That(2 * radius / fastest, Is.EqualTo(138.63f).Within(0.01f), "the Max Speed (about 14.1 cells a second) crosses it in about 139 s");
         }
 
         [Test]
@@ -94,7 +95,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(Math.Cos(mars.Angle - earth.Angle), Is.EqualTo(Math.Cos(real)).Within(1e-4), "the chart only turns the sky, it keeps where each planet is");
         }
 
-        [TestCase("\"crossSeconds\": 600", "\"crossSeconds\": 5", "crossSeconds")]
+        [TestCase("\"crossSeconds\": 487.5", "\"crossSeconds\": 5", "crossSeconds")]
         [TestCase("\"orbitsTo\": 0.9", "\"orbitsTo\": 2", "orbitsTo")]
         public void TheCircleDataRefusesWhatIsOutOfRange(string from, string to, string saysSo)
         {

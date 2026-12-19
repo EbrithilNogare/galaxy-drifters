@@ -18,7 +18,8 @@
 
   /** [w, h] in cells. Only growing modules get bigger. */
   const sizeOf = (id, m) => MODULE[id].grows ? MARK[m].size : [1, 1];
-  const outputFactor = (id, m) => MODULE[id].grows ? MARK[m].grow : MARK[m].mult;
+  /** What a module's output is multiplied by at a mark: the module's own `factors` (one number per mark; the Thruster has them, since thrust is the whole speed), else the mark's grow or mult. */
+  const outputFactor = (id, m) => { const own = MODULE[id].factors; return own ? own[Math.min(m, own.length) - 1] : MODULE[id].grows ? MARK[m].grow : MARK[m].mult; };
   const outOf = (id, m) => Object.fromEntries(Object.entries(MODULE[id].out).map(([k, v]) => [k, v * outputFactor(id, m)]));
   const useOf = (id, m) => { const [w, h] = sizeOf(id, m); return MODULE[id].use * w * h; };
   const needsOf = (id, m) => MODULE[id].needs[m] || {};
@@ -67,10 +68,16 @@
       lasts: use > supply ? energy / (use - supply) : Infinity,                // seconds of combat at full speed
       hull: s.hull, shield: g('shield'), regen: g('regen') * level,
       repair: s.hull * R.hullRepair * (1 + g('repair') / 100),
-      speed: s.speed + g('thrust') / s.mass * level, cargo: s.cargo + g('cargo'),
+      speed: g('thrust') / s.mass * level, cargo: s.cargo + g('cargo'),
       dps: g('dps') * level, pickup: 1 + g('pickup') / 100,
       cells: s.floors * s.w * s.h, used: setup.inner.reduce((n, p) => n + cellsOf(p).length, 0),
     };
+  }
+
+  /** The class's speed with a standard engine (the first module for an engine slot that gives thrust) at M1 in every engine slot: what code that knows no fitting uses (C#: ShipSpeeds). */
+  function standardSpeed(shipId) {
+    const engine = D.modules.find(m => m.slot === 'engine' && m.out.thrust > 0);
+    return engine ? outOf(engine.id, 1).thrust * SHIP[shipId].engines / SHIP[shipId].mass : 0;
   }
 
   function newGame() {
@@ -162,11 +169,13 @@
     for (const r in needs) if (!(bag(r)[r] -= needs[r])) delete bag(r)[r];
     st.coins -= modulePrice(id, m); const k = id + ':' + m; st.stock[k] = (st.stock[k] || 0) + 1; return null;
   }
+  const engineCopies = st => Object.entries(st.stock).filter(([k]) => MODULE[k.split(':')[0]].out.thrust > 0).reduce((n, [, c]) => n + c, 0);
   /** Selling is the only thing that takes a module out of setups, and only where too few copies are left. */
   function sellModule(st, id, m) {
     const no = atStation(st); if (no) return no;
     const k = id + ':' + m, left = (st.stock[k] || 0) - 1;
     if (left < 0) return 'You have none to sell.';
+    if (MODULE[id].out.thrust > 0 && engineCopies(st) <= 1) return 'Keep your last engine: no engine, no flight.';   // speed comes only from engines: a ship with none could never leave the station
     const next = JSON.parse(JSON.stringify(st.setups));
     for (const ship in next) {
       const s = next[ship]; let extra = usedIn(s, k) - left;
@@ -215,6 +224,6 @@
     st.hull = Math.min(full.hull, st.hull + full.repair * calm);
   }
 
-  root.SHIPS = { RES, sizeOf, outOf, useOf, needsOf, cargoUsed, sellCargo, collect, SHIP, MODULE, MARK, LOOK, key, modulePrice, shipPrice, levelOf, emptySetup, setupOf, partsOf, free, cellsOf, fits, stats,
+  root.SHIPS = { RES, standardSpeed, sizeOf, outOf, useOf, needsOf, cargoUsed, sellCargo, collect, SHIP, MODULE, MARK, LOOK, key, modulePrice, shipPrice, levelOf, emptySetup, setupOf, partsOf, free, cellsOf, fits, stats,
     newGame, canFit, place, remove, switchShip, buyShip, lookOf, setLook, buyLook, buyModule, sellModule, hit, tick };
 })(typeof window !== 'undefined' ? window : globalThis);

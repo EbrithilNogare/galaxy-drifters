@@ -617,7 +617,8 @@ window.GDD_DATA = {
    "arrive": 6,
    "turn": 5,
    "turnFrom": 8,
-   "keysReach": 300
+   "keysReach": 300,
+   "noticeSeconds": 3
   }
  ],
  "foes": [
@@ -1791,8 +1792,14 @@ window.GDD_DATA = {
    "price": 300,
    "use": 2,
    "out": {
-    "thrust": 240
+    "thrust": 640
    },
+   "factors": [
+    1,
+    1.2,
+    1.4,
+    1.7
+   ],
    "needs": {
     "3": {
      "titanium": 100
@@ -1802,7 +1809,7 @@ window.GDD_DATA = {
      "voidglass": 100
     }
    },
-   "note": "Adds speed: thrust ÷ ship mass."
+   "note": "The only source of speed: thrust ÷ ship mass. No engine, no flight."
   }
  ],
  "orefield": [
@@ -1888,8 +1895,8 @@ window.GDD_DATA = {
  "pilotflight": [
   {
    "id": "default",
-   "pace": 0.6,
-   "chase": 0.9,
+   "pace": 0.45,
+   "chase": 0.7,
    "gap": 0.5,
    "steer": 1.4,
    "approach": 0.5,
@@ -1899,7 +1906,7 @@ window.GDD_DATA = {
    "waitMin": 2,
    "waitMax": 7,
    "legMax": 60,
-   "tripPace": 1,
+   "tripPace": 0.75,
    "dockMin": 10,
    "dockMax": 25,
    "awayMin": 5,
@@ -2264,7 +2271,6 @@ window.GDD_DATA = {
    "outer": 1,
    "hull": 100,
    "cargo": 200,
-   "speed": 100,
    "mass": 4,
    "length": 6.6
   },
@@ -2282,8 +2288,7 @@ window.GDD_DATA = {
    "outer": 1,
    "hull": 160,
    "cargo": 300,
-   "speed": 100,
-   "mass": 6,
+   "mass": 4.6,
    "length": 6.6
   },
   {
@@ -2300,8 +2305,7 @@ window.GDD_DATA = {
    "outer": 2,
    "hull": 300,
    "cargo": 500,
-   "speed": 100,
-   "mass": 10,
+   "mass": 5.2,
    "length": 7.9
   },
   {
@@ -2318,7 +2322,6 @@ window.GDD_DATA = {
    "outer": 4,
    "hull": 400,
    "cargo": 600,
-   "speed": 130,
    "mass": 12,
    "length": 9.8
   },
@@ -2336,8 +2339,7 @@ window.GDD_DATA = {
    "outer": 4,
    "hull": 700,
    "cargo": 5000,
-   "speed": 85,
-   "mass": 24,
+   "mass": 12.2,
    "length": 10.5
   },
   {
@@ -2354,7 +2356,6 @@ window.GDD_DATA = {
    "outer": 6,
    "hull": 800,
    "cargo": 1000,
-   "speed": 150,
    "mass": 16,
    "length": 12.8
   },
@@ -2372,8 +2373,7 @@ window.GDD_DATA = {
    "outer": 6,
    "hull": 1500,
    "cargo": 15000,
-   "speed": 75,
-   "mass": 45,
+   "mass": 27,
    "length": 12.6
   },
   {
@@ -2390,8 +2390,7 @@ window.GDD_DATA = {
    "outer": 10,
    "hull": 2400,
    "cargo": 5000,
-   "speed": 90,
-   "mass": 50,
+   "mass": 23.5,
    "length": 13
   },
   {
@@ -2408,8 +2407,7 @@ window.GDD_DATA = {
    "outer": 8,
    "hull": 1200,
    "cargo": 1500,
-   "speed": 180,
-   "mass": 19,
+   "mass": 18.2,
    "length": 12.4
   },
   {
@@ -2426,8 +2424,7 @@ window.GDD_DATA = {
    "outer": 16,
    "hull": 3000,
    "cargo": 1500,
-   "speed": 115,
-   "mass": 32,
+   "mass": 17.7,
    "length": 13.8
   },
   {
@@ -2444,8 +2441,7 @@ window.GDD_DATA = {
    "outer": 8,
    "hull": 3500,
    "cargo": 40000,
-   "speed": 65,
-   "mass": 90,
+   "mass": 48,
    "length": 14.4
   }
  ],
@@ -3248,7 +3244,7 @@ window.GDD_DATA = {
    "startY": 0,
    "starX": -221,
    "starY": 21,
-   "crossSeconds": 600,
+   "crossSeconds": 487.5,
    "orbitsTo": 0.9,
    "stations": [
     {

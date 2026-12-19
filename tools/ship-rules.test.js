@@ -11,7 +11,32 @@ test('ship sizes match the brief', () => {
   for (const [id, w] of Object.entries(want)) { const s = S.SHIP[id]; assert.deepEqual([s.floors, s.w, s.h, s.engines, s.outer].slice(0, w.length), w); }
   for (const s of D.ships) { assert.equal(s.engines % s.floors, 0); assert.ok(s.engines / s.floors <= s.w); }
 });
-test('an empty ship still flies', () => { for (const s of D.ships) assert.ok(S.stats(s.id, S.emptySetup(s.id)).speed > 0); });
+test('no engine, no speed: an empty ship has speed 0, one engine of several slots gives its share', () => {
+  for (const s of D.ships) assert.equal(S.stats(s.id, S.emptySetup(s.id)).speed, 0, s.id);
+  const one = S.emptySetup('mids'); one.engine[0] = { id: 'thruster', m: 1 };
+  assert.equal(S.stats('mids', one).speed, 640 / 12);   // one of the four slots: a quarter of the 213 of all four
+  assert.equal(S.stats('nano', S.newGame().setups.nano).speed, 160);
+});
+test('thrust grows by its own factors per mark, 1 / 1.2 / 1.4 / 1.7, not by the general mark multiplier', () => {
+  assert.deepEqual(S.MODULE.thruster.factors, [1, 1.2, 1.4, 1.7]);
+  assert.deepEqual([1, 2, 3, 4].map(m => S.outOf('thruster', m).thrust), [640, 768, 896, 1088]);
+  assert.deepEqual([1, 2, 3, 4].map(m => S.outOf('laser', m).dps / S.outOf('laser', 1).dps), [1, 1.5, 2.2, 3.2], 'the other modules keep the general multiplier');
+  const f = S.MODULE.thruster.factors; assert.equal(f.length, D.marks.length); assert.equal(f[0], 1); for (let i = 1; i < f.length; i++) assert.ok(f[i] >= f[i - 1]);
+});
+test('speed of the 11 classes with an engine in every slot (the table FitTests in C# holds too)', () => {
+  const top = (id, m) => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m })); return S.stats(id, u).speed; };
+  const want = { nano: [160, 272], micro: [139.1, 236.5], mili: [123, 209.2], mids: [213.3, 362.7], midt: [104.9, 178.3], bigs: [240, 408], bigt: [94.8, 161.1], max: [108.9, 185.1], maxs: [281.3, 478.2], maxf: [144.6, 245.8], maxt: [80, 136] };
+  for (const [id, [m1, m4]] of Object.entries(want)) { assert.ok(Math.abs(top(id, 1) - m1) < 0.1, id + ' M1 ' + top(id, 1)); assert.ok(Math.abs(top(id, 4) - m4) < 0.1, id + ' M4 ' + top(id, 4)); assert.ok(Math.abs(S.standardSpeed(id) - m1) < 0.1, id); }
+});
+test('the world keeps its size: the slowest class at M1 crosses it in systems.crossSeconds (487.5 s for 975 cells of radius)', () => {
+  const slowest = Math.min(...D.ships.map(s => S.standardSpeed(s.id))); assert.equal(slowest, 80);
+  assert.equal(slowest / 20 * D.systems.find(s => s.id === 'sol').crossSeconds / 2, 975);
+});
+test('the last engine cannot be sold (a ship with none could never leave); another copy can', () => {
+  const st = rich(); S.remove(st, 'nano', { kind: 'engine', i: 0 });
+  assert.match(S.sellModule(st, 'thruster', 1), /last engine/); assert.equal(st.stock['thruster:1'], 1);
+  assert.equal(S.buyModule(st, 'thruster', 1), null); assert.equal(S.sellModule(st, 'thruster', 1), null); assert.equal(st.stock['thruster:1'], 1);
+});
 test('speed ships are the fastest of their size, bigger ones faster still', () => {
   const top = id => { const u = S.emptySetup(id); u.engine = u.engine.map(() => ({ id: 'thruster', m: 1 })); return S.stats(id, u).speed; };
   assert.ok(top('mids') > top('midt') && top('bigs') > top('bigt') && top('maxs') > top('maxf') && top('maxf') > top('max') && top('max') > top('maxt'));
@@ -22,7 +47,7 @@ test('a ship full of shields works, even with no generator', () => {
   for (let i = 0; i < 36; i++) S.buyModule(st, 'shield', 1);
   for (let f = 0; f < 2; f++) for (let y = 0; y < 6; y++) for (let x = 0; x < 3; x++) assert.equal(S.place(st, 'midt', { id: 'shield', m: 1 }, inner(f, x, y)), null);
   const t = S.stats('midt', S.setupOf(st, 'midt'));
-  assert.equal(t.used, t.cells); assert.equal(t.shield, 1800); assert.ok(t.low > 0 && t.speed > 0);
+  assert.equal(t.used, t.cells); assert.equal(t.shield, 1800); assert.ok(t.low > 0); assert.equal(t.speed, 0, 'no engine fitted');
 });
 test('shield, generator and cargo grow from 1×1 to 2×2; lasers and engines stay 1×1', () => {
   for (const id of ['shield', 'generator', 'cargo']) assert.deepEqual([1, 2, 3, 4].map(m => S.sizeOf(id, m).join('x')), ['1x1', '1x2', '2x2', '2x2']);

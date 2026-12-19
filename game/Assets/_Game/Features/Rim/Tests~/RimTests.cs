@@ -10,7 +10,7 @@ namespace GD.Features.Rim.Tests
 {
     public class RimTests
     {
-        const string ShipsJson = "[{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}]";
+        const string ShipsJson = "[{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":4,\"length\":6.6}]";
         const string Look = "\"look\":{\"launch\":42,\"rockSize\":1.3,\"trail\":9,\"burstSeconds\":0.5,\"chips\":5,\"fieldCell\":14,\"fieldPool\":56,\"fieldReach\":62,\"fieldFull\":58,\"fieldMax\":0.5,\"fieldSize\":2.4,\"fieldDrift\":2.0,\"fieldPeriod\":45,\"shield\":\"#6fe8ff\",\"hull\":\"#ff9a4a\",\"rock\":\"#c9b8a2\"}";
         static string RimJson(string numbers = "\"warnCells\":25,\"graceSeconds\":4,\"hitEvery\":0.6,\"flightSeconds\":0.5,\"spreadDegrees\":70,\"maxRocks\":6,\"edge\":0.5,\"pctBase\":1.0,\"pctPerCell\":0.3") =>
             "[{\"id\":\"default\"," + numbers + "," + Look + "}]";

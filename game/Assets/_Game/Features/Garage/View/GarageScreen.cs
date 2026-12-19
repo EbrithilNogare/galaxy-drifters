@@ -23,6 +23,7 @@ namespace GD.Features.Garage.View
         float zf;
         int shownKey;
         List<ShipClass> classes;
+        ShipSpeeds speeds;
         ModelSet models;
         /// <summary>The pictures of the classes drawn so far, by class and size in pixels: each is drawn once while the screen is open (the screen is made again when the lode changes).</summary>
         readonly Dictionary<string, RenderTexture> pictures = new Dictionary<string, RenderTexture>();
@@ -40,6 +41,7 @@ namespace GD.Features.Garage.View
             this.view = view; this.big = big;
             root = (RectTransform)transform;
             classes = new List<ShipClass>(view.Data.Get(Ships.Topic()));
+            speeds = new ShipSpeeds(view.Data);   // the class's speed with a standard M1 engine in every slot: what the list can promise
             models = Resources.Load<ModelSet>(ModelSet.Ships);
             Build();
         }
@@ -154,7 +156,7 @@ namespace GD.Features.Garage.View
             var s = ship.Shape;
             var rows = new (string, string)[]
             {
-                ("HP", ship.Hull.ToString()), ("Cargo", ship.Cargo.ToString()), ("Speed", ship.Speed.ToString("0", System.Globalization.CultureInfo.InvariantCulture)),
+                ("HP", ship.Hull.ToString()), ("Cargo", ship.Cargo.ToString()), ("Speed M1", speeds.Pixels(ship.Id).ToString("0", System.Globalization.CultureInfo.InvariantCulture)),
                 ("Grid", s.W + " x " + s.H + (s.Floors > 1 ? " x " + s.Floors : "")), ("Engines", s.Engines.ToString()), ("Laser slots", s.Outer.ToString()), ("Level", ship.Level.ToString()),
             };
             foreach (var (name, value) in rows)

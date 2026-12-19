@@ -85,7 +85,7 @@ namespace GD.Features.Sol.Sim
     /// <see cref="PilotTuning.LegMax"/> picks a new point.</summary>
     public sealed partial class Pilots : ISystem, IHasStores, ISaves
     {
-        readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
+        readonly ShipSpeeds speeds;   // the speed of a class with a standard engine in every slot: what the pilots fly at (a share of it: pilotflight.json)
         readonly Dictionary<string, float> length = new Dictionary<string, float>();     // cells, by ship class
         readonly PilotTuning t;
         readonly float arrive, turnFrom, legMax, waitMin, waitMax, near2;
@@ -103,7 +103,8 @@ namespace GD.Features.Sol.Sim
         /// <param name="scenery">False: no station and no pilots are made (a bare world for tests of the core).</param>
         public Pilots(DataSet data, StarSystem system, bool scenery = true)
         {
-            foreach (var s in data.Get(Ships.Topic())) { topSpeed[s.Id] = s.TopSpeed; length[s.Id] = s.Length; }
+            foreach (var s in data.Get(Ships.Topic())) { length[s.Id] = s.Length; }
+            speeds = new ShipSpeeds(data);
             PilotTuning tuning = null;
             foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
@@ -254,7 +255,7 @@ namespace GD.Features.Sol.Sim
             sim.Emit(new Event(ShipEvents.Placed, ship, point: system.Start));
         }
 
-        float Top(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v
+        float Top(string shipClass) => speeds.Knows(shipClass) ? speeds.Cells(shipClass)
             : throw new InvalidOperationException($"pilots: no ship class \"{shipClass}\" in data/ships.json");
     }
 }

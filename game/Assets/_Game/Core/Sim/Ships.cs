@@ -3,8 +3,8 @@ using GD.Data;
 namespace GD.Core.Sim
 {
     /// <summary>A ship class, one entry of data/ships.json (docs/design/01-ship.md): its grid (floors × w × h cells), engine and laser slots,
-    /// base HP, cargo, speed and mass, and what it costs. Speed is in pixels per second on a Full HD screen with no engine fitted;
-    /// <see cref="Ships.PixelsPerCell"/> turns it into the Sim's units (one grid cell).</summary>
+    /// base HP, cargo and mass, and what it costs. A class has no speed of its own (decisions 2026-12-19): the speed comes only from the engines fitted, thrust ÷ <see cref="Mass"/>
+    /// (<see cref="ShipSpeeds"/>, in pixels per second on a Full HD screen; <see cref="Ships.PixelsPerCell"/> turns it into the Sim's units, one grid cell).</summary>
     public sealed class ShipClass : IEntry
     {
         public string Id { get; }
@@ -16,9 +16,7 @@ namespace GD.Core.Sim
         public ShipShape Shape { get; }
         public int Hull { get; }
         public int Cargo { get; }
-        public float Speed { get; }
-        /// <summary>The top speed in cells a second (<see cref="Speed"/> in the Sim's unit): what Flight and the pilots of Sol fly at.</summary>
-        public float TopSpeed => Ships.Cells(Speed);
+        /// <summary>What the engines have to move: the speed of a ship is its fitted thrust over this.</summary>
         public float Mass { get; }
         /// <summary>How long the ship is, nose to tail, in cells (measured from its model; a test keeps it true): pickups are taken from a ship length away.</summary>
         public float Length { get; }
@@ -28,7 +26,7 @@ namespace GD.Core.Sim
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
             Level = AtLeastOne(f, "level", MostLevel); Price = Whole(f, "price", MostPrice);
             Shape = new ShipShape(AtLeastOne(f, "floors", MostFloors), AtLeastOne(f, "w", MostSide), AtLeastOne(f, "h", MostSide), Whole(f, "engines", MostEngines), Whole(f, "outer", MostOuter));
-            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Speed = Positive(f, "speed", 2000f); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
+            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
         }
 
         // Generous caps, ten times the largest ship of data/ships.json: data (a number from the server too) can never make a ship the Sim cannot hold, or a number that overflows.

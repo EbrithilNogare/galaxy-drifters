@@ -21,7 +21,7 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 ### Flight
 - Top-down, arcade-Newtonian: velocity eases toward the wanted velocity, light drag, so the ship drifts and settles.
 - Wanted speed = top speed, or distance × `approach` near the point, so it slows without overshoot. Closer than `arrive` px it has arrived. The nose follows the velocity.
-- Top speed = class speed + thrust ÷ mass (`01-ship.md`). Ships fly without engines too.
+- Top speed = fitted engines' thrust ÷ the class's mass (`01-ship.md` → Engines): no engine, no flight. A move order to a ship with no engine is refused with a line ("No engine fitted: this ship cannot fly.", `flight.json` `noticeSeconds`) and a course in progress ends when the speed becomes 0. Without the Fit feature a ship flies at its class's speed with a standard M1 engine in every slot (`ShipSpeeds`).
 - Distances and speeds are Full HD pixels; 20 px = one grid cell, the Sim's unit.
 - No heat to manage on the ship. A thruster burns an engine flame that grows with thrust.
 - Controls (point to move, WASD): `07-ui-controls.md`.

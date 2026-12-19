@@ -98,7 +98,7 @@ namespace GD.Features.Fit.View
             Keys(shape.Floors);
             Kit.Text(shipRoot, ship.Name, shipRect.x + 8 * zt, shipRect.y + 7 * zt, Palette.White, 1.4f * zt, 0, TextLook.Rim);
             Kit.Text(shipRoot, outside ? "Hull" : "Deck " + (layer + 1), shipRect.x + 8 * zt, shipRect.y + 20 * zt, Palette.Label, .9f * zt, 0, TextLook.Rim);
-            Line(note ?? fitted.Message);
+            Line(note ?? fitted.Message, rules.Report(cls, fitting).Stats.Speed <= 0f);
             if (picture == null) return;
             marks.Clear(); fittedModels.Clear(); normalEdge.Clear();
             if (!outside) Deck(shape, fitting, layer); else Hull(shape, fitting);
@@ -257,8 +257,8 @@ namespace GD.Features.Fit.View
             return spot != null ? spot.Centre : picture.Copy.position;
         }
 
-        /// <summary>The line under the ship: what to do, the module in hand, or why the Sim said no (in red).</summary>
-        void Line(string message)
+        /// <summary>The line under the ship: what to do, the module in hand, or why the Sim said no (in red); with no engine fitted and nothing in hand, the warning that the ship cannot fly.</summary>
+        void Line(string message, bool noEngine)
         {
             float y = shipRect.yMax + 4 * zt;
             string text; Color32 colour;
@@ -271,6 +271,7 @@ namespace GD.Features.Fit.View
                     : kind.Name + " M" + heldMark + ": " + kind.Note + " Power " + power.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ". Put it on a lit place.";
                 colour = Palette.ChosenText;
             }
+            else if (noEngine) { text = ShipSpeeds.NoEngine; colour = Palette.Bad; }
             else { text = "Drag a module onto the ship, or tap it, then a place. Tap a fitted one to take it out."; colour = Palette.Dim; }
             Kit.Text(shipRoot, text, shipRect.x + 4, y, colour, .85f * zt);
         }

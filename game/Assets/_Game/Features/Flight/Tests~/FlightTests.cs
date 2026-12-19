@@ -9,16 +9,22 @@ namespace GD.Features.Flight.Tests
 {
     public class FlightTests
     {
-        // Two ship classes (speed in Full HD pixels per second: 100 px = 5 cells) and the tuning of data/flight.json.
+        // Two ship classes with one engine slot each, the standard engine (a thrust of 400 at M1) and the tuning of data/flight.json. A class has no speed of its own: the speed is thrust over mass,
+        // 400 ÷ 4 = 100 px a second (5 cells) for the Nano and 400 ÷ 2 = 200 px (10 cells) for the Fast.
         const string ShipsJson = "[" +
-            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":100,\"mass\":4,\"length\":6.6}," +
-            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"speed\":200,\"mass\":4,\"length\":6.6}]";
-        const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8,\"keysReach\":300}]";
+            "{\"id\":\"nano\",\"name\":\"Nano\",\"size\":\"Small\",\"role\":\"Starter\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":4,\"length\":6.6}," +
+            "{\"id\":\"fast\",\"name\":\"Fast\",\"size\":\"Max\",\"role\":\"Speed\",\"level\":1,\"price\":0,\"floors\":1,\"w\":1,\"h\":3,\"engines\":1,\"outer\":1,\"hull\":100,\"cargo\":200,\"mass\":2,\"length\":6.6}]";
+        const string FlightJson = "[{\"id\":\"default\",\"steer\":2.2,\"approach\":0.55,\"drag\":1.6,\"arrive\":6,\"turn\":5,\"turnFrom\":8,\"keysReach\":300,\"noticeSeconds\":3}]";
 
-        static DataSet Data(string flight = FlightJson) => DataSet.Load(new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = flight },
-            new Topic[] { Ships.Topic(), FlightTuning.Topic() });
+        const string ModulesJson = "[{\"id\":\"thruster\",\"name\":\"Thruster\",\"model\":\"thruster\",\"cat\":\"engine\",\"slot\":\"engine\",\"price\":300,\"use\":2,\"out\":{\"thrust\":400},\"needs\":{},\"note\":\"Speed.\"}]";
+        const string MarksJson = "[{\"id\":1,\"name\":\"M1\",\"level\":1,\"size\":[1,1],\"grow\":1,\"mult\":1,\"price\":1,\"color\":\"#a9b3c4\"}]";
 
-        static Simulation Sim(out int ship, string shipClass = "nano")
+        static Dictionary<string, string> Files(string flight) => new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = flight, ["modules"] = ModulesJson, ["marks"] = MarksJson };
+        static readonly Topic[] Known = { Ships.Topic(), FlightTuning.Topic(), ModuleKind.Topic(), Mark.Topic() };
+
+        static DataSet Data(string flight = FlightJson) => DataSet.Load(Files(flight), Known);
+
+        internal static Simulation Sim(out int ship, string shipClass = "nano")
         {
             var sim = new Simulation(1, GD.Features.Flight.Sim.Flight.Systems(Data())[0], new Motion());
             ship = sim.World.Create();
@@ -27,9 +33,9 @@ namespace GD.Features.Flight.Tests
             return sim;
         }
 
-        static void MoveTo(Simulation sim, int ship, float x, float y) => sim.Send(new Command(Commands.MoveTo, ship, new Vec2(x, y)));
+        internal static void MoveTo(Simulation sim, int ship, float x, float y) => sim.Send(new Command(Commands.MoveTo, ship, new Vec2(x, y)));
 
-        static int Arrivals(Simulation sim, int ship, int ticks, ref int arrivedAt)
+        internal static int Arrivals(Simulation sim, int ship, int ticks, ref int arrivedAt)
         {
             int n = 0;
             for (int t = 0; t < ticks; t++)
@@ -156,8 +162,7 @@ namespace GD.Features.Flight.Tests
         public void TuningOutOfRangeIsRefusedNamingTheField(string good, string bad, string message)
         {
             Assert.That(FlightJson, Does.Contain(good));
-            var problems = DataSet.Check(new Dictionary<string, string> { ["ships"] = ShipsJson, ["flight"] = FlightJson.Replace(good, bad) },
-                new Topic[] { Ships.Topic(), FlightTuning.Topic() });
+            var problems = DataSet.Check(Files(FlightJson.Replace(good, bad)), Known);
             Assert.That(problems, Has.Exactly(1).Contains("flight.json").And.Contains(message));
         }
 

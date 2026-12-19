@@ -6,5 +6,5 @@
   {"id":"pickup","name":"Pickup Booster","model":"module_pickup_1x1","cat":"boost","slot":"inner","price":250,"use":0,"out":{"pickup":50},"needs":{"3":{"copper":200},"4":{"copper":400,"voidglass":100}},"note":"Faster cargo pickup."},
   {"id":"laser","name":"Pulse Laser","model":"gun_laser","cat":"laser","slot":"outer","price":300,"use":2,"out":{"dps":20},"needs":{"3":{"lens":10},"4":{"lens":20,"pyrax":100}},"note":"The standard gun."},
   {"id":"heavy","name":"Heavy Laser","model":"gun_heavy","cat":"laser","slot":"outer","price":1200,"use":4,"out":{"dps":36},"needs":{"3":{"pyrax":100},"4":{"pyrax":200,"voidglass":100}},"note":"Hits harder, needs more power."},
-  {"id":"thruster","name":"Thruster","model":"thruster","cat":"engine","slot":"engine","price":300,"use":2,"out":{"thrust":240},"needs":{"3":{"titanium":100},"4":{"titanium":200,"voidglass":100}},"note":"Adds speed: thrust ÷ ship mass."}
+  {"id":"thruster","name":"Thruster","model":"thruster","cat":"engine","slot":"engine","price":300,"use":2,"out":{"thrust":640},"factors":[1,1.2,1.4,1.7],"needs":{"3":{"titanium":100},"4":{"titanium":200,"voidglass":100}},"note":"The only source of speed: thrust ÷ ship mass. No engine, no flight."}
 ]

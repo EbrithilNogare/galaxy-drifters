@@ -9,7 +9,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 ## Built
 ### Ship classes
 - 11 classes: Nano, Micro, Mili, Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Fighter, Max Transporter.
-- A class fixes: floors, inner grid (w × h), engine slots, laser slots, hull HP, cargo, speed, mass, length, price and the player level needed.
+- A class fixes: floors, inner grid (w × h), engine slots, laser slots, hull HP, cargo, mass, length, price and the player level needed.
 - Every class is a Blender 3D model built by the recipe (`06-art-style.md`). Seen from above, the model is the plan of the grid.
 - You fly one ship, own at most one of each class. A new game owns the Nano.
 - **Paint:** each owned ship wears a paint (`ships[].paint` in the save, `steel` at first): see Paints below.
@@ -31,14 +31,20 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - 8 kinds (`data/modules.json`): Shield, Generator, Cargo, Repair Bot, Pickup Booster (inner); Pulse Laser, Heavy Laser (outer); Thruster (engine).
 - Marks M1–M4 (`data/marks.json`): each needs a player level. Shield, Generator and Cargo grow with the mark: 1×1, 1×2, 2×2, 2×2 (the 1-wide Nano takes them only up to M2). The rest stay 1×1.
 - Every mark gives more per cell. Models: `11-models.md` → Gear.
-- Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (speed = class speed + thrust ÷ mass).
+- Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (the only source of speed: thrust ÷ the class's mass; see Engines below).
 - **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. M3 and M4 also cost the ore from the cargo and the salvage listed in `modules[].needs` (`data/modules.json`): the Buy list dims an offer that lacks any and says what is missing ("Missing 50 Titanium, 6 Scrap"), a press is refused until it is there, buying takes it. Selling back pays half the price, only for copies not fitted.
 - **Models:** an M4 Shield, Generator and Cargo show their own `module_<kind>_2x2_m4` model on Fit and in the module list (`ModuleKind.ModelOf`).
 - Earth Station sells what `data/shops.json` lists: every module at M1 and M2, and an M3 set.
 
+### Engines
+- **No engine, no flight.** A class has no speed of its own: top speed = the sum of the fitted Thrusters' thrust ÷ the class's `mass` (`data/ships.json`), in Full HD px/s; an empty ship has speed 0. Masses are set so that a ship with an M1 Thruster in every slot runs near 80 to 281 px/s (Nano 160, Max Transporter 80).
+- Thrust grows by its own `factors` per mark (`data/modules.json`: 1 / 1.2 / 1.4 / 1.7, one number per mark, first 1, never falling), not by the marks' general multiplier: thrust is the whole speed, so M4 is x1.7 (Nano 272 px/s), not x3.2. No other module has `factors`.
+- Code that needs the speed of a class with no fitting (the pilots of Sol, the system's size, flight without the Fit feature, the Garage list) asks `ShipSpeeds`: the class with a standard M1 Thruster in every engine slot, worked out from the data.
+- **Never stuck:** the last Thruster you own cannot be sold; a save that owns none gets one M1 Thruster; fitting works anywhere outside a fight, so an empty ship is fitted where it stands (a bought Mili waits docked); Fit warns "No engine fitted: this ship cannot fly." and a move order to a ship with no engine answers with the same line.
+
 ### Power
 - Fit shows power made vs needed and the ship's battery. Built-in power = 2 + 1 per engine and laser slot, plus a built-in battery; a Generator adds more (`data/fit.json`).
-- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage, thrust and shield recharge slow, nothing else (never shield points, HP, cargo or the class's own speed). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
+- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage, the whole speed (it is all thrust) and shield recharge slow, nothing else (never shield points, HP or cargo); a Nano with its modules does not drop below about 71 px/s at M1 (`minPower` alone would be 40). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
 
 ### New game
 `data/start.json`: the Nano with Shield, Generator and Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 Lode.
