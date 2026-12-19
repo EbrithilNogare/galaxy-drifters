@@ -41,12 +41,13 @@ namespace GD.Features.Lab.Sim
             Start();
         }
 
-        /// <summary>A new lab: the collectors that open at level 1 and the machines at level 1, nothing in the tanks, the queue empty, nothing known.</summary>
+        /// <summary>A new lab: the collectors that open at level 1 and the machines at level 1, the start gas in the tanks (data/labgases.json start), the queue empty, nothing known.</summary>
         void Start()
         {
             Array.Clear(Gas, 0, Gas.Length); Array.Clear(Queue, 0, Queue.Length); Array.Clear(Finished, 0, Finished.Length); Array.Clear(Owned, 0, Owned.Length);
             for (int g = 0; g < Plan.Gases; g++) Level[g] = Plan.Opens[g] <= 1 ? 1 : 0;
             for (int m = 0; m < LabPlan.Machines; m++) Level[Plan.MachinePart(m)] = 1;
+            for (int g = 0; g < Plan.Gases; g++) Gas[g] = Level[g] > 0 ? Math.Min((long)Plan.StartGas[g] * LabPlan.Unit, Capacity(g)) : 0;
             Cells = Parts = QueueCount = CraftLeft = UpTo = UpLeft = ResLeft = GatherPercent = Refused = DoneCount = 0;
             UpPart = ResTopic = -1;
             Message = Done = null;

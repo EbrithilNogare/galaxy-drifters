@@ -1,12 +1,12 @@
 {
   "version": 1,
   "name": "lab-gauge",
-  "note": "The liquid is the gauge, as a picture of the real build (npm run play): 5 hours away fill the hydrogen tank to 360 of 500 (72 percent) and the helium tank to 180 of 300 (60 percent); neon and xenon are shut (level 0). Snapshot lab-gauge is the whole room: each gas shows the stack of its collector's level (level 1 here), its liquid scaled to how full its tank is and glowing in the gas's own colour; the shut collectors show level 1 with no liquid and dark lamps. lab-gauge-helium chooses helium: its plate is lit, its card opens and its floor pipe runs. A snapshot's screen/screenTab are for the real build only; the Sim runner ignores them.",
+  "note": "The liquid is the gauge, as a picture of the real build (npm run play): 5 hours away plus the start gas fill the hydrogen tank to 400 of 500 (80 percent) and the helium tank to 190 of 300 (63 percent); neon and xenon are shut (level 0). Snapshot lab-gauge is the whole room: each gas shows the stack of its collector's level (level 1 here), its liquid scaled to how full its tank is and glowing in the gas's own colour; the shut collectors show level 1 with no liquid and dark lamps. lab-gauge-helium chooses helium: its plate is lit, its card opens and its floor pipe runs. A snapshot's screen/screenTab are for the real build only; the Sim runner ignores them.",
   "start": { "seed": 1 },
   "steps": [
     {"at":1,"command":{"type":"lab.away:18000","entity":1}},
-    {"at":3,"expect":{"path":"entities[id=1].lab.gas.hydrogen","value":360}},
-    {"at":3,"expect":{"path":"entities[id=1].lab.gas.helium","value":180}},
+    {"at":3,"expect":{"path":"entities[id=1].lab.gas.hydrogen","value":400}},
+    {"at":3,"expect":{"path":"entities[id=1].lab.gas.helium","value":190}},
     {"at":3,"expect":{"path":"entities[id=1].lab.gas.neon","value":0}},
     {"at":4,"snapshot":"lab-gauge","screen":"Lab","screenTab":"Room"},
     {"at":5,"snapshot":"lab-gauge-helium","screen":"Lab","screenTab":"Pick-helium","differs":"lab-gauge"},

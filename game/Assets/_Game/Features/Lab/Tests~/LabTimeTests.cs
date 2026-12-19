@@ -97,7 +97,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void CommandsRunInTheTickAfterTheyAreSentAndQueueTheWorkOfTheShip()
         {
-            var sim = Game(out var ship);
+            var sim = Game(out var ship, dry: true);
             sim.Step(30 * 3600 / 2);   // half an hour of hydrogen and helium
             sim.Send(new Command(LabFeature.CraftOf("cell"), ship));
             sim.Step();
@@ -116,7 +116,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void ACommandForAnotherEntityOrAnotherFeatureIsNotTheLabs()
         {
-            var sim = Game(out var ship);
+            var sim = Game(out var ship, dry: true);
             sim.Send(new Command(LabFeature.AwayOf(28800), ship + 100));
             sim.Send(new Command("labs.away:28800", ship));
             sim.Send(new Command("lab.", ship));

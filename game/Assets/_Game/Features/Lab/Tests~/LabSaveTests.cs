@@ -50,17 +50,18 @@ namespace GD.Features.Lab.Tests
         public void TheTimeAwayIsWorkedThroughAndNotMoreThanTheOfflineHours()
         {
             var save = new LabSave { Saved = 5 };
-            var b = Game(out var ship);
+            var plan = LabKit.Plan();
+            var b = Game(out var ship, dry: true);
             LabFeature.Import(LabKit.Repo(), b, ship, save, 7200);
-            Assert.That((Units(RoomOf(b, ship), "hydrogen"), Units(RoomOf(b, ship), "helium")), Is.EqualTo((120, 60)), "2 hours at level 1");
-            var day = Game(out var shipDay);
+            Assert.That((Units(RoomOf(b, ship), "hydrogen"), Units(RoomOf(b, ship), "helium")), Is.EqualTo((120 + plan.StartGas[0], 60 + plan.StartGas[1])), "2 hours at level 1 on top of the start gas");
+            var day = Game(out var shipDay, dry: true);
             LabFeature.Import(LabKit.Repo(), day, shipDay, save, 30 * 3600);
-            var eight = Game(out var shipEight);
+            var eight = Game(out var shipEight, dry: true);
             LabFeature.Import(LabKit.Repo(), eight, shipEight, save, 8 * 3600);
             Assert.That(RoomOf(day, shipDay).Hash(0), Is.EqualTo(RoomOf(eight, shipEight).Hash(0)), "30 hours away is 8 hours of work");
-            var none = Game(out var shipNone);
+            var none = Game(out var shipNone, dry: true);
             LabFeature.Import(LabKit.Repo(), none, shipNone, save, -100);
-            Assert.That(RoomOf(none, shipNone).Gas[0], Is.EqualTo(0L), "a clock that went backwards is no time");
+            Assert.That(RoomOf(none, shipNone).Gas[0], Is.EqualTo(plan.StartGas[0] * LabPlan.Unit), "a clock that went backwards is no time: only the start gas");
         }
 
         [Test]

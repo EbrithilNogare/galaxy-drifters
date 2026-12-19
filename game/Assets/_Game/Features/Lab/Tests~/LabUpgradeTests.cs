@@ -117,12 +117,12 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void TheLabWorksWhileTheGameIsClosedButOnlyUpToTheOfflineHours()
         {
-            var eight = Room();
+            var eight = Dry();
             eight.Advance(8 * Hour);
-            var away = Room();
+            var away = Dry();
             Assert.That(Run(away, "lab.away:28800"), Is.Null);
             Assert.That(away.Gas, Is.EqualTo(eight.Gas), "8 hours at once is 8 hours of ticks");
-            var thirty = Room();
+            var thirty = Dry();
             Run(thirty, "lab.away:108000");
             Assert.That(thirty.Gas, Is.EqualTo(eight.Gas), "30 hours away works only 8");
             Assert.That((Units(eight, "hydrogen"), Units(eight, "helium")), Is.EqualTo((480, 240)));

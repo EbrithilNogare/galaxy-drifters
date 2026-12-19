@@ -768,6 +768,7 @@ window.GDD_DATA = {
    "symbol": "H2",
    "color": "#c8d0dc",
    "opens": 1,
+   "start": 40,
    "rate": [
     60,
     90,
@@ -789,6 +790,7 @@ window.GDD_DATA = {
    "symbol": "He",
    "color": "#ffd24a",
    "opens": 1,
+   "start": 10,
    "rate": [
     30,
     45,
@@ -810,6 +812,7 @@ window.GDD_DATA = {
    "symbol": "Ne",
    "color": "#ff9f3a",
    "opens": 8,
+   "start": 0,
    "rate": [
     10,
     16,
@@ -831,6 +834,7 @@ window.GDD_DATA = {
    "symbol": "Xe",
    "color": "#c58cff",
    "opens": 15,
+   "start": 0,
    "rate": [
     4,
     6,

@@ -18,9 +18,22 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
-        public void AnHourOfCollectingIsExactlyTheRateAndATankStopsAtItsSize()
+        public void ANewLabHoldsTheStartGasOfEachOpenCollectorAndAShutOneNothingAndCanQueueAFuelCellAtOnce()
         {
             var room = Room();
+            var plan = room.Plan;
+            Assert.That(plan.StartGas[plan.PartOf("hydrogen")], Is.GreaterThan(0), "the data gives the first job its gas");
+            foreach (var gas in new[] { "hydrogen", "helium" }) Assert.That(Units(room, gas), Is.EqualTo(plan.StartGas[plan.PartOf(gas)]), gas);
+            Assert.That(room.Gas[plan.PartOf("neon")], Is.EqualTo(0L), "a shut collector holds nothing");
+            Assert.That(room.Gas[plan.PartOf("xenon")], Is.EqualTo(0L));
+            Assert.That(Run(room, "lab.craft:cell"), Is.Null, "a fuel cell can be queued at once");
+            Assert.That(room.QueueCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AnHourOfCollectingIsExactlyTheRateAndATankStopsAtItsSize()
+        {
+            var room = Dry();
             room.Advance(Hour);
             Assert.That((room.Gas[0], room.Gas[1], room.Gas[2]), Is.EqualTo((60 * LabPlan.Unit, 30 * LabPlan.Unit, 0L)), "hydrogen 60 an hour, helium 30, a closed collector nothing");
             room.Advance(Hour * 20);
@@ -37,7 +50,7 @@ namespace GD.Features.Lab.Tests
         [TestCase(5, 240, 2500)]
         public void EveryLevelOfAHydrogenCollectorGathersItsRateAndHoldsItsTank(int level, int rate, int tank)
         {
-            var room = Room();
+            var room = Dry();
             room.Level[0] = level;
             room.Advance(Hour);
             Assert.That(Units(room, "hydrogen"), Is.EqualTo(rate));
@@ -48,11 +61,11 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void TheZoneMultipliesTheRateAndTheResearchBonusAddsToIt()
         {
-            var room = Room();
+            var room = Dry();
             room.Place = room.Plan.PlaceOf("frontier");
             room.Advance(Hour);
             Assert.That(room.Gas[0], Is.EqualTo(72 * LabPlan.Unit), "Frontier x1.2");
-            room = Room();
+            room = Dry();
             room.Place = room.Plan.PlaceOf("badlands"); room.GatherPercent = 15;
             room.Advance(Hour);
             Assert.That(room.Gas[0], Is.EqualTo(111_780_000_000L), "60 x 1.5 x 1.15 = 103.5 units, exactly");
@@ -146,7 +159,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void EveryRefusalSaysWhyChangesNothingAndCounts()
         {
-            var room = Room();
+            var room = Dry();
             var hash = room.Hash(0);
             var version = room.Version;
             string[][] cases =
@@ -173,7 +186,7 @@ namespace GD.Features.Lab.Tests
         [Test]
         public void ACommandThatWorksClearsTheMessageAndCountsAVersion()
         {
-            var room = Room();
+            var room = Dry();
             Run(room, "lab.craft:cell");
             Assert.That(room.Message, Is.Not.Null);
             var version = room.Version;

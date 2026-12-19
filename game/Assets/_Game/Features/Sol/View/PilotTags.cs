@@ -9,7 +9,7 @@ namespace GD.Features.Sol.View
 {
     /// <summary>The name tags over the friendly pilots (decisions 2026-12-14: the systems feel like an online game full of players; the playtest-5 note: smaller names, the rank as the player's star badge, then HP and shield, no flicker):
     /// the rank of the pilot's level as a small copy of the star of the player's badge (the UI kit's <see cref="RankStar"/>, the part the HUD's badge uses, from <see cref="HudSlots.Rank"/>; the level's number as "L12" when no feature gives ranks), the call sign
-    /// in the green of an ally (Palette.Ally) beside it, and under them two thin bars, HP and shield, when a feature gives the pilot any (<see cref="HudSlots.Vitals"/>; friendly pilots are never fought, so Combat has none for them today).
+    /// in the green of an ally (Palette.Ally) beside it, and under them two thin bars, HP and shield, when a feature gives the pilot any (<see cref="HudSlots.Vitals"/>; friendly pilots are never fought: with a vitals slot but no numbers for the pilot, both bars show full).
     /// Drawn just above each friendly ship the camera sees, on its own canvas under the HUD's, so removing Sol takes them away. Placed at the exact projection of the point above the ship, after the camera and the bodies have moved this frame (Sol's View runs after both),
     /// never snapped to whole pixels: the text is a distance field and stays sharp, while a snap made the tag jump a pixel against its ship as the camera moved smoothly.</summary>
     public sealed class PilotTags
@@ -148,6 +148,7 @@ namespace GD.Features.Sol.View
             VitalsMark vitals = default;
             var slot = view.Hud.Vitals?.Invoke(sim, id);
             if (slot.HasValue) { vitals = slot.Value; mask = (vitals.HpMax > 0f ? 1 : 0) | (vitals.ShieldMax > 0f ? 2 : 0); }   // no shield: no shield bar
+            else if (view.Hud.Vitals != null) { vitals = new VitalsMark(1f, 1f, 1f, 1f); mask = 3; }   // a friendly pilot (no fight numbers) while fighting is in the game: both bars, always full, look only (decisions → GUI, 2026-12-19)
             if (npc.Level != tag.ShownLevel || !ReferenceEquals(npc.Name, tag.ShownName) || hasRank != tag.SlotSeen || !tag.Laid)   // a new pilot (traffic's next trip) or level: the words are made again, never every frame
             {
                 tag.ShownLevel = npc.Level; tag.ShownName = npc.Name; tag.SlotSeen = hasRank;

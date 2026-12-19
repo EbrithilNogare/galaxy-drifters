@@ -42,7 +42,7 @@ namespace GD.App.Sim.Tests
             var room = LabFeature.RoomOf(sim.World, player);
             Assert.That((room.UpPart, room.Message), Is.EqualTo((-1, "Not enough Lode.")));
             Assert.That(sim.World.Find<Purse>().Get(player).Lode, Is.EqualTo(4999));
-            Assert.That(room.Units(room.Plan.PartOf("helium")), Is.EqualTo(108), "and no gas either");
+            Assert.That(room.Units(room.Plan.PartOf("helium")), Is.EqualTo(108 + 10), "and no gas either");
         }
     }
 }

@@ -16,16 +16,19 @@ namespace GD.Features.Lab.Sim
         public int Opens { get; }
         public int[] Rate { get; }
         public int[] Tank { get; }
+        /// <summary>What a new game's tank holds (0 to the level-1 tank): enough for the first lab job (decisions → Lab, 2026-12-19).</summary>
+        public int Start { get; }
 
         public Gas(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name"); Symbol = f.String("symbol"); Color = f.String("color"); Opens = f.Int("opens"); Rate = f.Ints("rate"); Tank = f.Ints("tank");
+            Id = f.String("id"); Name = f.String("name"); Symbol = f.String("symbol"); Color = f.String("color"); Opens = f.Int("opens"); Rate = f.Ints("rate"); Tank = f.Ints("tank"); Start = f.Int("start");
             if (Symbol.Length < 1 || Symbol.Length > 3) throw f.Bad("symbol", $"is \"{Symbol}\", must be 1 to 3 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
             if (Opens < 1 || Opens > 1000) throw f.Bad("opens", $"is {Opens}, must be 1 to 1000");
             if (Rate.Length != Tank.Length || Rate.Length < 1 || Rate.Length > LabTuning.MostLevels) throw f.Bad("rate", $"has {Rate.Length} numbers and tank {Tank.Length}: one for each level, the same number, 1 to {LabTuning.MostLevels}");
             foreach (var r in Rate) if (r < 1 || r > 100000) throw f.Bad("rate", $"has {r}, must be 1 to 100000");
             foreach (var t in Tank) if (t < 1 || t > 1000000) throw f.Bad("tank", $"has {t}, must be 1 to 1000000");
+            if (Start < 0 || Start > Tank[0] || (Start > 0 && Opens > 1)) throw f.Bad("start", $"is {Start}, must be 0 to the level-1 tank ({Tank[0]}), and 0 for a collector shut at the start");
         }
 
         public static Topic<Gas> Topic() => new Topic<Gas>("labgases", f => new Gas(f));

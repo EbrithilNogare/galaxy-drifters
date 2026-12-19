@@ -14,6 +14,9 @@ namespace GD.Features.Lab.Tests
 
         public static LabRoom Room() => new LabRoom(Plan());
 
+        /// <summary>A lab with empty tanks: for tests that measure what is gathered or exact amounts, not the start gas of a new lab.</summary>
+        public static LabRoom Dry() { var room = Room(); System.Array.Clear(room.Gas, 0, room.Gas.Length); return room; }
+
         /// <summary>One whole hour of ticks.</summary>
         public const long Hour = LabPlan.Hour;
 
@@ -30,8 +33,8 @@ namespace GD.Features.Lab.Tests
             return room.Message;
         }
 
-        /// <summary>A Sim with the lab alone and a ship that has a level (<paramref name="rank"/>), lode and a place; after one tick the ship has its lab.</summary>
-        public static Simulation Game(out int ship, int rank = 1, int lode = 0, string zone = "haven")
+        /// <summary>A Sim with the lab alone and a ship that has a level (<paramref name="rank"/>), lode and a place; after one tick the ship has its lab; <paramref name="dry"/> empties its tanks.</summary>
+        public static Simulation Game(out int ship, int rank = 1, int lode = 0, string zone = "haven", bool dry = false)
         {
             var sim = new Simulation(1, LabFeature.Systems(Repo()));
             ship = sim.World.Create();
@@ -40,6 +43,7 @@ namespace GD.Features.Lab.Tests
             sim.World.AddStore<Wallet>(Wallet.Hash).Set(ship, new Wallet { Lode = lode });
             sim.World.AddStore<Place>(Place.Hash, Place.State).Set(ship, new Place { Zone = zone });
             sim.Step();
+            if (dry) System.Array.Clear(LabFeature.RoomOf(sim.World, ship).Gas, 0, Plan().Gases);   // the start gas is not wanted
             return sim;
         }
 

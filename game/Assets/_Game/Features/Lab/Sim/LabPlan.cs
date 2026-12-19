@@ -24,7 +24,7 @@ namespace GD.Features.Lab.Sim
 
         public readonly int Gases, Recipes, Topics, Queue, MaxLevel, PartsMax, OfflineHours, MaxSlots, QueuePerLevel, CrafterPercent, DeskPercent, Haven;
         public readonly string[] GasId, GasName, RecipeId, RecipeName, TopicId, TopicName, PlaceId;
-        public readonly int[] Opens, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicGather, TopicAfter, TopicFrom, StoreHolds, PlacePercent;
+        public readonly int[] Opens, StartGas, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicGather, TopicAfter, TopicFrom, StoreHolds, PlacePercent;
         public readonly int[][] Rate, Tank, Cost;
         public readonly int[] UpLode, UpGas, UpMinutes, UpLevel;
 
@@ -42,10 +42,10 @@ namespace GD.Features.Lab.Sim
             UpLode = tuning.Upgrade.Lode; UpGas = tuning.Upgrade.Gas; UpMinutes = tuning.Upgrade.Minutes; UpLevel = tuning.Upgrade.Level;
 
             Gases = gases.Count;
-            GasId = new string[Gases]; GasName = new string[Gases]; Opens = new int[Gases]; Rate = new int[Gases][]; Tank = new int[Gases][];
+            GasId = new string[Gases]; GasName = new string[Gases]; Opens = new int[Gases]; StartGas = new int[Gases]; Rate = new int[Gases][]; Tank = new int[Gases][];
             for (int g = 0; g < Gases; g++)
             {
-                GasId[g] = gases[g].Id; GasName[g] = gases[g].Name; Opens[g] = gases[g].Opens; Rate[g] = gases[g].Rate; Tank[g] = gases[g].Tank;
+                GasId[g] = gases[g].Id; GasName[g] = gases[g].Name; Opens[g] = gases[g].Opens; StartGas[g] = gases[g].Start; Rate[g] = gases[g].Rate; Tank[g] = gases[g].Tank;
                 if (Rate[g].Length != MaxLevel) problems.Add($"labgases.json: {GasId[g]} has {Rate[g].Length} levels, labtuning.json maxLevel is {MaxLevel}");
             }
             if (Array.IndexOf(GasId, MachineGas) < 0) problems.Add($"labgases.json: no gas \"{MachineGas}\" (the gas every machine upgrade is paid in)");

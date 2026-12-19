@@ -80,7 +80,7 @@ namespace GD.Features.Lab.View.Tests
         public void EachGasShowsTheStackOfItsLevelAndItsLiquidIsTheGauge()
         {
             var hud = Game(out var root);
-            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(18000), 1));   // hydrogen 360/500, helium 180/300, neon and xenon shut
+            root.Driver.Sim.Send(new Command(LabFeature.AwayOf(18000), 1));   // on top of the start gas (40 H, 10 He): hydrogen 400/500, helium 190/300, neon and xenon shut
             root.Driver.Step(2);
             var screen = Open(hud);
             var room = Room(root);
@@ -89,8 +89,8 @@ namespace GD.Features.Lab.View.Tests
                 Assert.AreEqual(1, screen.StackLevel(g), "level 1, or shut");
                 for (var l = 2; l <= 10; l++) Assert.IsFalse(screen.StackShown(g, l), $"gas {g} level {l} is hidden");
             }
-            Assert.AreEqual(360f / 500f, screen.LiquidHeight(0), .01f);
-            Assert.AreEqual(.6f, screen.LiquidHeight(1), .01f);
+            Assert.AreEqual(400f / 500f, screen.LiquidHeight(0), .01f);
+            Assert.AreEqual(190f / 300f, screen.LiquidHeight(1), .01f);
             Assert.AreEqual(0f, screen.LiquidHeight(2), "a shut collector has no liquid");
             var tint = screen.LiquidTint(1);
             Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { .6f, .6f * 210 / 255f, .6f * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");

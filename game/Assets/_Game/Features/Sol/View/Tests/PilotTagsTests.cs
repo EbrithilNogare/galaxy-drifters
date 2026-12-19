@@ -92,13 +92,13 @@ namespace GD.Features.Sol.View.Tests
         }
 
         [Test]
-        public void TheBarsFollowTheHpAndTheShieldAFeatureGivesAndAreAbsentOtherwise()
+        public void TheBarsFollowTheHpAndTheShieldAFeatureGivesAndAFriendlyPilotsAreFull()
         {
             var root = Game();
             var sol = Object.FindAnyObjectByType<SolView>();
             var id = Tagged(root, sol);
             Assert.IsNull(sol.Slots.Vitals?.Invoke(root.Driver.Sim, id), "Combat has no HP for a friendly pilot (never fought)");
-            Assert.AreEqual((-1f, -1f), sol.Tags.BarsOf(id), "so no bars");
+            Assert.AreEqual((1f, 1f), sol.Tags.BarsOf(id), "so both bars show, always full (look only)");
 
             var was = sol.Slots.Vitals;
             try
