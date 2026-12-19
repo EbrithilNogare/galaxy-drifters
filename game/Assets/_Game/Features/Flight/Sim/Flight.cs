@@ -58,7 +58,7 @@ namespace GD.Features.Flight.Sim
         public FlightTuning(Fields f)
         {
             Id = f.String("id"); Steer = Rate(f, "steer"); Approach = Rate(f, "approach"); Drag = Rate(f, "drag");
-            Arrive = Distance(f, "arrive"); Turn = Rate(f, "turn"); TurnFrom = Distance(f, "turnFrom");
+            Arrive = Distance(f, "arrive", 100); Turn = Rate(f, "turn"); TurnFrom = Distance(f, "turnFrom", 100);
             KeysReach = f.Float("keysReach");
             if (!(KeysReach >= 50 && KeysReach <= 5000)) throw f.Bad("keysReach", $"is {KeysReach}, must be 50 to 5000 cells");
         }
@@ -70,10 +70,10 @@ namespace GD.Features.Flight.Sim
             return v > 0 && v < Simulation.TickRate ? v : throw f.Bad(name, $"is {v}, a rate per second must be above 0 and below {Simulation.TickRate}");
         }
 
-        static float Distance(Fields f, string name)
+        static float Distance(Fields f, string name, float most)
         {
             var v = f.Float(name);
-            return v >= 0 ? v : throw f.Bad(name, $"is {v}, must be 0 or more");
+            return v >= 0 && v <= most ? v : throw f.Bad(name, $"is {v}, must be 0 to {most}");
         }
 
         public static Topic<FlightTuning> Topic() => new Topic<FlightTuning>("flight", f => new FlightTuning(f));

@@ -28,6 +28,8 @@ namespace GD.Features.Map.Sim
             Enemies = f.Float("enemies"); StationAway = f.Float("stationAway"); Note = f.String("note");
             Charted = f.Bool("charted"); HoleTo = f.String("holeTo");
             var at = f.Floats("at");
+            if (!(Enemies >= 0 && Enemies <= 50)) throw f.Bad("enemies", $"is {Enemies}, must be 0 to 50");
+            if (!(StationAway >= 0 && StationAway <= 300000)) throw f.Bad("stationAway", $"is {StationAway}, must be 0 to 300000");
             if (Shape != "spiral" && Shape != "barred" && Shape != "irregular" && Shape != "ring") throw f.Bad("shape", $"is \"{Shape}\", must be spiral, barred, irregular or ring");
             if (Zones.Length == 0) throw f.Bad("zones", $"is empty");
             if (at.Length != 2 || !(at[0] >= 0f && at[0] <= 1f && at[1] >= 0f && at[1] <= 1f)) throw f.Bad("at", $"must be two numbers from 0 to 1 (across, down)");

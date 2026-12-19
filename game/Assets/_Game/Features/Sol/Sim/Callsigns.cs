@@ -28,7 +28,7 @@ namespace GD.Features.Sol.Sim
             if (Handles.Length == 0) throw f.Bad("handles", $"is empty");
             if (!(HandleShare >= 0 && HandleShare <= 1)) throw f.Bad("handleShare", $"is {HandleShare}, must be 0 to 1");
             if (!(NumberShare >= 0 && NumberShare <= 1)) throw f.Bad("numberShare", $"is {NumberShare}, must be 0 to 1");
-            if (LevelMin < 1 || LevelMax < LevelMin) throw f.Bad("levelMax", $"levels {LevelMin} to {LevelMax}: the first must be at least 1, the last at least the first");
+            if (LevelMin < 1 || LevelMax < LevelMin || LevelMax > 250) throw f.Bad("levelMax", $"levels {LevelMin} to {LevelMax}: the first must be at least 1, the last at least the first and at most 250");
         }
 
         public static Topic<Callsigns> Topic() => new Topic<Callsigns>("callsigns", f => new Callsigns(f));

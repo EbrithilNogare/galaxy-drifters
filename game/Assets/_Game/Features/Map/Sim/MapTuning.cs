@@ -90,6 +90,7 @@ namespace GD.Features.Map.Sim
             DangerSteps = f.Floats("dangerSteps"); DangerNames = f.Strings("dangerNames");
             if (!(Shake >= 0f && Shake <= 0.5f)) throw f.Bad("shake", $"is {Shake}, must be 0 to 0.5");
             if (DangerNames.Length != DangerSteps.Length + 1) throw f.Bad("dangerNames", $"has {DangerNames.Length} words, must be one more than dangerSteps ({DangerSteps.Length})");
+            for (var i = 0; i < DangerSteps.Length; i++) if (!(DangerSteps[i] >= 0 && DangerSteps[i] <= 50)) throw f.Bad("dangerSteps", $"has {DangerSteps[i]}, must be 0 to 50");
             for (var i = 1; i < DangerSteps.Length; i++) if (!(DangerSteps[i] > DangerSteps[i - 1])) throw f.Bad("dangerSteps", $"must rise");
             if (!(ZoomSeconds >= 0f && ZoomSeconds <= 3f)) throw f.Bad("zoomSeconds", $"is {ZoomSeconds}, must be 0 to 3");
             if (!(ArmStart >= 0.5f && ArmStart <= 3f)) throw f.Bad("armStart", $"is {ArmStart}, must be 0.5 to 3");

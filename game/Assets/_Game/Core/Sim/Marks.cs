@@ -28,7 +28,10 @@ namespace GD.Core.Sim
             if (size.Length != 2 || size[0] < 1 || size[1] < 1 || size[0] > 4 || size[1] > 4) throw f.Bad("size", $"must be two numbers from 1 to 4 (cells across, cells down)");
             W = size[0]; H = size[1];
             if (Number < 1 || Number > 9) throw f.Bad("id", $"is {Number}, must be 1 to 9");
-            if (Level < 1 || Price < 1 || !(Grow > 0) || !(Mult > 0)) throw f.Bad("level", $"level, price, grow and mult must be above 0");
+            if (Level < 1 || Level > 500) throw f.Bad("level", $"is {Level}, must be 1 to 500");
+            if (Price < 1 || Price > 100_000) throw f.Bad("price", $"is {Price}, must be 1 to 100000");
+            if (!(Grow > 0 && Grow <= 100)) throw f.Bad("grow", $"is {Grow}, must be above 0 and at most 100");
+            if (!(Mult > 0 && Mult <= 100)) throw f.Bad("mult", $"is {Mult}, must be above 0 and at most 100");
             f.Skip("color");
             Parts = f.Has("parts") ? f.Int("parts") : 0;
             if (Parts < 0 || Parts > 99) throw f.Bad("parts", $"is {Parts}, must be 0 to 99");
@@ -87,10 +90,17 @@ namespace GD.Core.Sim
             {
                 var at = pair.Key.IndexOf(':');
                 if (at < 1 || !int.TryParse(pair.Key.Substring(at + 1), out var mark)) throw f.Bad("modules", $"\"{pair.Key}\" must be a module id, a colon and a mark number");
+                if (!(pair.Value >= 0 && pair.Value <= 1000) || pair.Value != System.Math.Floor(pair.Value)) throw f.Bad("modules", $"\"{pair.Key}\": {pair.Value} must be a whole number from 0 to 1000");
                 list.Add((pair.Key.Substring(0, at), mark, (int)pair.Value));
             }
             Modules = list.ToArray();
-            Fitting = f.Records("fitting", p => new Placed(p.String("module"), p.Int("mark"), p.Int("cell")));
+            Fitting = f.Records("fitting", p => new Placed(p.String("module"), Within(p, "mark", 1, 9), Within(p, "cell", 0, 100_000)));
+        }
+
+        static int Within(Fields f, string name, int least, int most)
+        {
+            var v = f.Int(name);
+            return v >= least && v <= most ? v : throw f.Bad(name, $"is {v}, must be {least} to {most}");
         }
 
         public System.Collections.Generic.IEnumerable<(string Topic, string Id)> Links()

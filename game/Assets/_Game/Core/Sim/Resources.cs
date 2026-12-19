@@ -69,6 +69,10 @@ namespace GD.Core.Sim
             Model = f.String("model");
             needs = f.NumberMaps("needs");
             Note = f.String("note");
+            if (Price < 0 || Price > 100_000) throw f.Bad("price", $"is {Price}, must be 0 to 100000");
+            if (!(Use >= 0 && Use <= 100)) throw f.Bad("use", $"is {Use}, must be 0 to 100");
+            foreach (var pair in Out)
+                if (!(pair.Value >= 0 && pair.Value <= 10_000)) throw f.Bad("out", $"{pair.Key}: {pair.Value} must be 0 to 10000");
             if (Slot != "inner" && Slot != "outer" && Slot != "engine") throw f.Bad("slot", $"is \"{Slot}\", must be inner, outer or engine");
             foreach (var mark in needs)
             {

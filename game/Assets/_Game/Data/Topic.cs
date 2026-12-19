@@ -37,7 +37,14 @@ namespace GD.Data
         {
             var items = file.Items;
             var entries = new List<IEntry>(items.Count);
-            foreach (var item in items) entries.Add(Fields.Map(item, read));
+            foreach (var item in items)
+            {
+                try { entries.Add(Fields.Map(item, read)); }
+                catch (JsonException e) when (item.Kind == JsonKind.Object && item.Has("id") && item["id"].Kind == JsonKind.String)
+                {
+                    throw new JsonException($"{e.Message} (entry \"{item["id"].AsString()}\")"); // the problem names the entry by its id too, not only its place in the file
+                }
+            }
             return entries;
         }
     }

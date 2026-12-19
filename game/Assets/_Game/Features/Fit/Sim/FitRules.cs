@@ -23,7 +23,9 @@ namespace GD.Features.Fit.Sim
         public FitTuning(Fields f)
         {
             Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower"); ViewAngle = f.Float("viewAngle");
-            if (PowerBase < 0 || PowerPerSlot < 0 || Energy < 0) throw f.Bad("powerBase", $"power and energy must be 0 or more");
+            if (!(PowerBase >= 0 && PowerBase <= 50)) throw f.Bad("powerBase", $"is {PowerBase}, must be 0 to 50");
+            if (!(PowerPerSlot >= 0 && PowerPerSlot <= 50)) throw f.Bad("powerPerSlot", $"is {PowerPerSlot}, must be 0 to 50");
+            if (!(Energy >= 0 && Energy <= 1000)) throw f.Bad("energy", $"is {Energy}, must be 0 to 1000");
             if (!(MinPower > 0 && MinPower <= 1)) throw f.Bad("minPower", $"is {MinPower}, must be above 0 and at most 1");
             if (!(ViewAngle >= 30 && ViewAngle <= 90)) throw f.Bad("viewAngle", $"is {ViewAngle}, must be 30 to 90 degrees above the horizon");
         }

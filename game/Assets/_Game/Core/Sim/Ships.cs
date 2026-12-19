@@ -26,13 +26,13 @@ namespace GD.Core.Sim
         public ShipClass(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
-            Level = f.Int("level"); Price = Whole(f, "price", MostPrice);
+            Level = AtLeastOne(f, "level", MostLevel); Price = Whole(f, "price", MostPrice);
             Shape = new ShipShape(AtLeastOne(f, "floors", MostFloors), AtLeastOne(f, "w", MostSide), AtLeastOne(f, "h", MostSide), Whole(f, "engines", MostEngines), Whole(f, "outer", MostOuter));
-            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Speed = Positive(f, "speed"); Mass = Positive(f, "mass"); Length = Positive(f, "length");
+            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Speed = Positive(f, "speed", 2000f); Mass = Positive(f, "mass", 1000f); Length = Positive(f, "length", 150f);
         }
 
         // Generous caps, ten times the largest ship of data/ships.json: data (a number from the server too) can never make a ship the Sim cannot hold, or a number that overflows.
-        const int MostPrice = 77_300_000, MostFloors = 30, MostSide = 90, MostEngines = 80, MostOuter = 160, MostHull = 35_000, MostCargo = 400_000;
+        const int MostPrice = 77_300_000, MostFloors = 30, MostSide = 90, MostEngines = 80, MostOuter = 160, MostHull = 35_000, MostCargo = 400_000, MostLevel = 400;
 
         static int AtLeastOne(Fields f, string name, int most)
         {
@@ -46,10 +46,10 @@ namespace GD.Core.Sim
             return v >= 0 && v <= most ? v : throw f.Bad(name, $"is {v}, must be from 0 to {most}");
         }
 
-        static float Positive(Fields f, string name)
+        static float Positive(Fields f, string name, float most)
         {
             var v = f.Float(name);
-            return v > 0 ? v : throw f.Bad(name, $"is {v}, must be above 0");
+            return v > 0 && v <= most ? v : throw f.Bad(name, $"is {v}, must be above 0 and at most {most}");
         }
     }
 

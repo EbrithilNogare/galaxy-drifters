@@ -115,6 +115,7 @@ namespace GD.Features.Trade.Sim
         {
             Id = f.String("id"); Station = f.String("station"); Mark = f.Int("mark"); Modules = f.Strings("modules");
             if (Modules.Length == 0) throw f.Bad("modules", $"is empty");
+            if (Mark < 1 || Mark > 9) throw f.Bad("mark", $"is {Mark}, must be a mark number from 1 to 9");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()

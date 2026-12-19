@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Data;
 
@@ -33,6 +34,7 @@ namespace GD.Features.Map.Sim
             Rule = f.Has("rule") ? f.String("rule") : ""; Hole = f.Has("hole") ? f.String("hole") : ""; Only = f.String("only");
             if (hex.Length != 2) throw f.Bad("hex", $"must be two whole numbers [q, r]");
             Q = hex[0]; R = hex[1];
+            if (Math.Abs((long)Q) > 1000 || Math.Abs((long)R) > 1000) throw f.Bad("hex", $"[{Q}, {R}] must be within 1000 of [0, 0]");
             if (Ores.Length != 2) throw f.Bad("ores", $"has {Ores.Length}, must be two");
             if (!(Rich >= 0.5f && Rich <= 4f)) throw f.Bad("rich", $"is {Rich}, must be 0.5 to 4");
             if (Rule.Length > 0 && Rule != "radiation" && Rule != "dark" && Rule != "heat") throw f.Bad("rule", $"is \"{Rule}\", must be radiation, dark or heat");

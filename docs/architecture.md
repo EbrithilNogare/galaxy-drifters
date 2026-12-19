@@ -83,7 +83,7 @@ A mechanic is one folder `Features/<Name>/` (`Sim/`, `View/` with its Unity test
 
 ## Data
 - `data/*.json`, one file per topic, is the only source of numbers and lists. A topic moves out of `design/gdd-data.js` when the game first needs it, never copied (✓).
-- **One parse path:** `GD.Data` loads a map of topic → JSON text and validates it (types, ids, links; today's data checks move here and run in `dotnet test`).
+- **One parse path:** `GD.Data` loads a map of topic → JSON text and validates it (types, ids, links; today's data checks move here and run in `dotnet test`). Every number has a range, so a bad value (hand edit, server config) is refused at load naming topic, entry id and field: `DataLimitsTests` probes every number of `data/` (-1, 1e10, NaN) and fails on a field without one; a field where -1 is valid goes in its allow-list with a reason.
   **A topic** is a record, a `Topic<T>(name, f => new T(f.String("id"), f.Int("price"), f.Strings("needs")))` in the feature (required fields by name; `f.Has` first for an optional one; a field the function never reads is an error, so a misspelling is caught), and one line in `Topics()` of the feature: no link file, no attribute.
   The dotnet runner fills the map from `data/`. Unity fills it from `Generated/Resources/gd-data.json`, which the Editor bake (`Editor/DataBake`) writes (git-ignored) on editor load, before Play and before every build; data problems stop a build.
 - Project data (open questions, roadmap, the feature list, art numbers, species) stays in `design/gdd-data.js`: tools, the Blender kit and the checks read it, `gdd.html` shows roadmap and questions.
