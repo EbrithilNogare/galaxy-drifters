@@ -26,15 +26,24 @@ namespace GD.Core.Sim
         public ShipClass(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Size = f.String("size"); Role = f.String("role");
-            Level = f.Int("level"); Price = f.Int("price");
-            Shape = new ShipShape(AtLeastOne(f, "floors"), AtLeastOne(f, "w"), AtLeastOne(f, "h"), f.Int("engines"), f.Int("outer"));
-            Hull = f.Int("hull"); Cargo = f.Int("cargo"); Speed = Positive(f, "speed"); Mass = Positive(f, "mass"); Length = Positive(f, "length");
+            Level = f.Int("level"); Price = Whole(f, "price", MostPrice);
+            Shape = new ShipShape(AtLeastOne(f, "floors", MostFloors), AtLeastOne(f, "w", MostSide), AtLeastOne(f, "h", MostSide), Whole(f, "engines", MostEngines), Whole(f, "outer", MostOuter));
+            Hull = Whole(f, "hull", MostHull); Cargo = Whole(f, "cargo", MostCargo); Speed = Positive(f, "speed"); Mass = Positive(f, "mass"); Length = Positive(f, "length");
         }
 
-        static int AtLeastOne(Fields f, string name)
+        // Generous caps, ten times the largest ship of data/ships.json: data (a number from the server too) can never make a ship the Sim cannot hold, or a number that overflows.
+        const int MostPrice = 77_300_000, MostFloors = 30, MostSide = 90, MostEngines = 80, MostOuter = 160, MostHull = 35_000, MostCargo = 400_000;
+
+        static int AtLeastOne(Fields f, string name, int most)
         {
             var v = f.Int(name);
-            return v >= 1 ? v : throw f.Bad(name, $"is {v}, must be 1 or more");
+            return v >= 1 && v <= most ? v : throw f.Bad(name, $"is {v}, must be from 1 to {most}");
+        }
+
+        static int Whole(Fields f, string name, int most)
+        {
+            var v = f.Int(name);
+            return v >= 0 && v <= most ? v : throw f.Bad(name, $"is {v}, must be from 0 to {most}");
         }
 
         static float Positive(Fields f, string name)

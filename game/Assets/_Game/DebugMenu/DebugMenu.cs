@@ -64,6 +64,7 @@ namespace GD.DebugMenu
             }
             y += bh + 3 * gap;
             Kit.Text(pane, UiFont.Normalize(BuildInfo.Line), 0, y, Palette.Dim, z);
+            Kit.Text(pane, UiFont.Normalize(DataOverlay.Line), 0, y + 10 * z, Palette.Dim, z);   // where the numbers came from: the build, or the server (RemoteConfig)
         }
     }
 }

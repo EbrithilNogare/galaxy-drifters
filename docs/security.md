@@ -88,6 +88,10 @@ Before an account exists, a device's save is found by a **device key**: 32 rando
 - **CORS:** `ALLOWED_ORIGINS` in `wrangler.jsonc` is the game's address (`https://ebrithilnogare.github.io`). A browser call from any other address gets `403` (preflight included) and changes nothing; no cookies, no `Allow-Credentials`.
   Local development adds `http://127.0.0.1:*` (any port) only in `server/.dev.vars`, never in production. Calls without an `Origin` (the apps, tools) are allowed: the key protects them.
 
+## Balance config: `GET /config` (built ✓)
+- Public and read-only, no sign-in, no database, no secret: `data/` is in the public repository anyway. It is built into the Worker at deploy (`server/src/config.gen.ts`), so the Worker has nothing to read or write for it; the same CORS and `Origin` rule applies, and `ETag` gives `304`.
+- The trust is the Worker's own deploy: the game checks the answer as it checks the bake (`RemoteData`: values only, never an id, topic or field added or removed), takes none older than its build, never waits for it, and never takes the `cloud` topic (the server's own address) from the server. Before a kept copy runs, the game tries to start a new game with it and, when the player has a save that starts with the bundled numbers, that save too; any failure means the bundled numbers (the save is never moved or changed because of a config). It runs only on the next start, never mid-game. It sets no cookie and sends nothing about the player.
+
 ## Rules for the server and the game
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.

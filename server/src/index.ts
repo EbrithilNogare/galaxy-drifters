@@ -1,7 +1,8 @@
 /* Galaxy Drifters server: accounts and cloud saves. Design: docs/architecture.md, docs/operations.md, docs/security.md.
-   Built: GET /health, the guest save and the account save (/save), accounts (/auth/…, /account) and the daily cleanup. */
+   Built: GET /health, GET /config (the balance numbers), the guest save and the account save (/save), accounts (/auth/…, /account) and the daily cleanup. */
 import { addressKey } from './address';
 import { deleteAccountSave, getAccountSave, putAccountSave } from './account-save';
+import { getConfig } from './config';
 import { changePassword, deleteAccount, login, logout, logoutAll, me, register } from './auth';
 import type { Env } from './env';
 import { ApiError, corsHeaders, errorResponse, json, originAllowed, preflight, type Done } from './http';
@@ -30,6 +31,7 @@ const bySaveOwner = (account: Handler, guest: Handler): Handler => (request, env
 
 const ROUTES = new Map<string, Record<string, Handler>>([
   ['/health', { GET: health }],
+  ['/config', { GET: (r, env) => getConfig(r, env) }],
   ['/save', { GET: bySaveOwner(getAccountSave, (r, env) => getSave(r, env)), PUT: bySaveOwner(putAccountSave, putSave), DELETE: bySaveOwner(deleteAccountSave, deleteSave) }],
   ['/auth/register', { POST: register }],
   ['/auth/login', { POST: login }],

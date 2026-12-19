@@ -195,6 +195,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-06 — Server: Cloudflare Worker + D1, TypeScript, in `server/`; the whole game runs free for up to 100 players a day (Workers free plan, no paid services); every endpoint stays far under the 10 ms CPU limit; the balance numbers can be served from `data/` (2026-12-09). — User
 - 2026-12-12 — The web origin `ebrithilnogare.github.io` is shared with the user's other Pages sites: accepted for now, revisit with a custom domain before going public. — User
 - 2026-12-06 — Versions are X.Y.N: X.Y from the newest tag vX.Y (by hand), N = commits since. Secrets on GitHub and in `.env` share names (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, NEW_RELIC_PUBLIC_KEY); one Cloudflare token for the account (risk noted). — User
+- 2026-12-19 — Remote balance numbers: the game starts at once on its last kept copy (or the bundled data) and fetches the Worker's copy in the background for the next start; only values may change (no new or removed ids, the server address never comes from the server); a build newer than the Worker ignores it; a copy that would break the device save is not used. — AI
 
 ## Tech and build
 - 2026-12-10 — Unity 6.7 LTS, URP, IL2CPP for web, Android and iOS; GUI in uGUI built from C#, no UI Toolkit; assets by code (2026-12-09): one scene `Boot.unity`, no hand-edited prefabs, models .glb (glTFast), hand-written HLSL, no Shader Graph. Unity's MCP server is not used (2026-12-10). — User

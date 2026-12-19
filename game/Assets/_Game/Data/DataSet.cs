@@ -19,6 +19,14 @@ namespace GD.Data
             return list;
         }
 
+        /// <summary>The ids of a topic's entries, in file order (<see cref="RemoteData"/> compares them).</summary>
+        public IReadOnlyList<string> Ids(string topic)
+        {
+            var ids = new List<string>();
+            foreach (var e in topics[topic]) ids.Add(e.Id);
+            return ids;
+        }
+
         /// <summary>Loads and checks every topic; throws <see cref="DataException"/> listing every problem found.</summary>
         public static DataSet Load(IReadOnlyDictionary<string, string> files, IReadOnlyList<Topic> known)
         {
