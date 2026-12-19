@@ -576,23 +576,19 @@ window.GDD_DATA = {
  "crews": [
   {
    "id": "midt",
-   "model": "crew_miner",
-   "friendly": false
+   "model": "crew_miner"
   },
   {
    "id": "micro",
-   "model": "crew_hauler",
-   "friendly": true
+   "model": "crew_hauler"
   },
   {
    "id": "mili",
-   "model": "crew_hauler",
-   "friendly": true
+   "model": "crew_hauler"
   },
   {
    "id": "maxf",
-   "model": "crew_patrol",
-   "friendly": true
+   "model": "crew_patrol"
   }
  ],
  "fit": [
@@ -1897,7 +1893,14 @@ window.GDD_DATA = {
    "comeInSpan": 0.75,
    "leaveReach": 4,
    "tripLegs": 4,
-   "backOff": 0.5
+   "backOff": 0.5,
+   "near": 350,
+   "think": 1,
+   "respawnMinutes": 3,
+   "drift": 0.6,
+   "mineGap": 6,
+   "pushGap": 1,
+   "push": 4
   }
  ],
  "ranks": [
@@ -3355,27 +3358,236 @@ window.GDD_DATA = {
      "mute": 0.5
     }
    ],
-   "pilots": [
-    "midt",
-    "midt",
-    "micro",
-    "mili",
-    "maxf"
+   "homes": [
+    {
+     "id": "inner",
+     "x": 40,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "belt-east",
+     "x": 250,
+     "y": 60,
+     "radius": 60
+    },
+    {
+     "id": "belt-south",
+     "x": 60,
+     "y": -170,
+     "radius": 60
+    },
+    {
+     "id": "outer-north",
+     "x": -250,
+     "y": 620,
+     "radius": 90
+    },
+    {
+     "id": "outer-west",
+     "x": -880,
+     "y": -150,
+     "radius": 90
+    },
+    {
+     "id": "outer-south",
+     "x": -150,
+     "y": -720,
+     "radius": 90
+    },
+    {
+     "id": "sun-lane",
+     "x": -420,
+     "y": 200,
+     "radius": 90
+    },
+    {
+     "id": "mars-lane",
+     "x": 420,
+     "y": 380,
+     "radius": 90
+    },
+    {
+     "id": "far-east",
+     "x": 520,
+     "y": -360,
+     "radius": 90
+    },
+    {
+     "id": "jupiter-reach",
+     "x": -700,
+     "y": 640,
+     "radius": 90
+    }
    ],
-   "pilotX": 40,
-   "pilotY": 5,
-   "pilotArea": 55,
-   "traffic": [
-    "micro",
-    "mili",
-    "micro",
-    "maxf",
-    "mili",
-    "micro",
-    "mili",
-    "micro"
+   "cast": [
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "inner"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "inner"
+    },
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "maxf",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "maxf",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "maxf",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Earth Station"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "belt-east"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "belt-east"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "belt-south"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-north"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-north"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-west"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-west"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-south"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "outer-south"
+    },
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "sun-lane"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "sun-lane"
+    },
+    {
+     "class": "maxf",
+     "kind": "pilot",
+     "home": "mars-lane"
+    },
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "mars-lane"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "far-east"
+    },
+    {
+     "class": "maxf",
+     "kind": "pilot",
+     "home": "jupiter-reach"
+    },
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "jupiter-reach"
+    }
    ],
-   "trafficFrom": 120
+   "trafficFrom": 460
   }
  ],
  "trade": [

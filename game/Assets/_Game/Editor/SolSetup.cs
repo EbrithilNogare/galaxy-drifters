@@ -45,7 +45,7 @@ namespace GD.EditorTools
             var ids = new List<string>();
             ids.AddRange(sol.Stations.Select(s => s.Model));
             ids.AddRange(sol.Backdrop.Where(b => b.Model != null).Select(b => b.Model));   // the sun is drawn by a shader, not a model
-            ids.AddRange(sol.Pilots.Concat(sol.Traffic).Select(p => Crew.ModelOf(data, p)));   // each pilot and traffic ship as its crew model (data/crews.json), else its class
+            ids.AddRange(sol.Cast.Select(c => Crew.ModelOf(data, c.Class)));   // each ship of the cast as its crew model (data/crews.json), else its class
             return ids.Distinct().ToList();
         }
 

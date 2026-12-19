@@ -5,9 +5,9 @@ using GD.Data;
 
 namespace GD.Features.Sol.Sim
 {
-    /// <summary>A neutral NPC pilot (docs/design/03-universe-zones.md → NPC pilots), Sol's component: it flies from point to point round the station,
-    /// rests there for a while and picks the next point with the Sim's seeded random. It is not a Core <see cref="Ship"/> on purpose: Flight
-    /// flies every Ship by commands, these fly themselves (inside the Sim step, no commands, so a replay has nothing to record).</summary>
+    /// <summary>A ship of the system's cast (docs/design/03-universe-zones.md → A living system), Sol's component: a pilot that patrols its sector, a crew that mines its part of the field, or traffic
+    /// (it docks at the station and leaves). Near the player it is steered every tick and decides once a second; far away it only drifts round its home. It is not a Core <see cref="Ship"/> on purpose:
+    /// Flight flies every Ship by commands, these fly themselves (inside the Sim step, no commands, so a replay has nothing to record).</summary>
     public struct Pilot
     {
         /// <summary>The ship class, an id of data/ships.json: its model and its top speed.</summary>
@@ -17,21 +17,32 @@ namespace GD.Features.Sol.Sim
         public int Wait, Leg;
         /// <summary>Where the nose points, radians from east toward north, in -π to π; <see cref="PrevHeading"/> one tick earlier (the View turns the model between the two).</summary>
         public float Heading, PrevHeading;
-        /// <summary>What it is doing: <see cref="Wander"/> (a pilot of the station's rounds) or, for traffic, <see cref="Arriving"/>, <see cref="Docked"/>, <see cref="Leaving"/>, <see cref="Away"/>
+        /// <summary>What it is doing: <see cref="Wander"/> (a pilot or a crew round its home) or, for traffic, <see cref="Arriving"/>, <see cref="Docked"/>, <see cref="Leaving"/>, <see cref="Away"/>
         /// (docked and away it has no body: it is not in the system's space).</summary>
         public byte Mode;
-        /// <summary>Its place in its list of data/systems.json and, for traffic, how many ships have come in that place before it (each trip is a new pilot with its own name).</summary>
+        /// <summary>Its place among the pilots and crews (or among the traffic) of the cast, which seeds its name and its moves, and how many ships have come in that place before it
+        /// (traffic: each trip is a new pilot; a pilot or crew: each time it came back after it was killed).</summary>
         public int Slot, Trip;
+        /// <summary>Its kind (<see cref="CastKind"/>), its home (an index of the system's homes; -1 for traffic) and its entry of the cast (-1: made by the Debug menu's load test).</summary>
+        public CastKind Kind;
+        public int Home, Member;
+        /// <summary>Beyond the near radius of the player (<see cref="PilotTuning.Near"/>): it only drifts round its home.</summary>
+        public bool Far;
+        /// <summary>Its own random (splitmix64, <see cref="Callsigns.Next"/>): every choice it makes comes from it, never from the Sim's random.</summary>
+        public ulong Seed;
 
         public const byte Wander = 0, Arriving = 1, Docked = 2, Leaving = 3, Away = 4;
 
         internal static ulong Hash(ulong h, in Pilot p) =>
-            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
-                (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading)), ((ulong)p.Mode << 56) | ((ulong)(uint)p.Slot << 24) | (uint)p.Trip);
+            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
+                (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading)), ((ulong)p.Mode << 56) | ((ulong)(uint)p.Slot << 24) | (uint)p.Trip),
+                ((ulong)p.Kind << 56) | ((ulong)(p.Far ? 1 : 0) << 48) | ((ulong)(ushort)p.Home << 32) | (uint)p.Member), p.Seed);
 
         internal static void State(in Pilot p, Json e)
         {
-            e.Add("pilot", Json.Of(p.Class ?? "")).Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
+            e.Add("pilot", Json.Of(p.Class ?? "")).Add("kind", Json.Of(p.Kind == CastKind.Crew ? "crew" : p.Kind == CastKind.Traffic ? "traffic" : "pilot"))
+                .Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
+            if (p.Far) e.Add("far", Json.Of(true));
             if (p.Mode != Wander) e.Add("trip", Json.Of(ModeName(p.Mode))).Add("trips", Json.Of(p.Trip));
         }
 
@@ -49,45 +60,71 @@ namespace GD.Features.Sol.Sim
         internal static void State(in Station s, Json e) => e.Add("station", Json.Of(s.Model ?? "")).Add("cells", SimHash.ToJson(s.Cells));
     }
 
-    /// <summary>Flies every <see cref="Pilot"/>; runs before Core's Motion, which moves the bodies. The velocity eases toward the wanted one (toward
-    /// the point at the pilot's pace, slower near it), like Flight's: same feel, own rules. Never stuck: a pilot that has not arrived within
+    /// <summary>The cast of the system (Sol's component, on one entity made at the end of the second tick): for each entry of the cast its ship now (0: killed, waiting to come back),
+    /// the tick it may come back, and how many times it has.</summary>
+    public struct Roster
+    {
+        public int[] Ship, Back, Lives;
+
+        internal static ulong Hash(ulong h, in Roster r)
+        {
+            for (int i = 0; i < r.Ship.Length; i++) h = SimHash.Mix(h, ((ulong)(uint)r.Ship[i] << 32) | (uint)r.Back[i]) ^ (ulong)(uint)r.Lives[i];
+            return h;
+        }
+
+        internal static void State(in Roster r, Json e)
+        {
+            var away = 0;
+            foreach (var s in r.Ship) if (s == 0) away++;
+            e.Add("cast", Json.Of(r.Ship.Length)).Add("away", Json.Of(away));
+        }
+    }
+
+    /// <summary>Flies the whole cast (<see cref="Pilot"/>); runs before Core's Motion, which moves the bodies. Near the player the velocity eases toward the wanted one (toward the point at the
+    /// pilot's pace, slower near it), like Flight's: same feel, own rules; far away it is set once a think (<see cref="Drift"/>). Never stuck: a pilot that has not arrived within
     /// <see cref="PilotTuning.LegMax"/> picks a new point.</summary>
     public sealed partial class Pilots : ISystem, IHasStores, ISaves
     {
         readonly Dictionary<string, float> topSpeed = new Dictionary<string, float>();   // cells per second, by ship class
+        readonly Dictionary<string, float> length = new Dictionary<string, float>();     // cells, by ship class
         readonly PilotTuning t;
-        readonly float arrive, turnFrom, legMax, waitMin, waitMax;
-        readonly Vec2 centre;
-        readonly float radius;
+        readonly float arrive, turnFrom, legMax, waitMin, waitMax, near2;
+        readonly int thinkTicks, respawnTicks;
         /// <summary>The circle of the system (Core's <see cref="Place"/> as the player has it): nobody of the system is ever outside it, not even a pilot that chases you out (the rim is for the player, <c>Features/Rim</c>).</summary>
         readonly Place circle;
         readonly StarSystem system;
         readonly bool scenery;
         readonly Callsigns names;
-        readonly Func<string, bool> friendly;
         Store<Pilot> pilots;
         Store<Station> stations;
+        Store<Roster> rosters;
 
         /// <param name="scenery">False: no station and no pilots are made (a bare world for tests of the core).</param>
         public Pilots(DataSet data, bool scenery = true)
         {
-            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.TopSpeed;
+            foreach (var s in data.Get(Ships.Topic())) { topSpeed[s.Id] = s.TopSpeed; length[s.Id] = s.Length; }
             PilotTuning tuning = null;
             foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
             system = SolFeature.Home(data);
             this.scenery = scenery;
-            centre = system.PilotAt;
             circle = new Place { Middle = system.Middle, Radius = Chart.Radius(data, system) };
-            radius = system.PilotArea;
             arrive = t.Arrive / Ships.PixelsPerCell;
             turnFrom = t.TurnFrom / Ships.PixelsPerCell;
             legMax = t.LegMax * Simulation.TickRate;
             waitMin = t.WaitMin; waitMax = t.WaitMax;
+            near2 = t.Near * t.Near;
+            thinkTicks = Math.Max(1, (int)Math.Round(t.Think * Simulation.TickRate));
+            respawnTicks = (int)Math.Round(t.RespawnMinutes * 60f * Simulation.TickRate);
             names = Callsigns.Of(data);
-            friendly = cls => Crew.FriendlyOf(data, cls);
-            dock = system.Stations.Length > 0 ? system.Stations[0].At : system.PilotAt;
+            dock = system.Stations.Length > 0 ? system.Stations[0].At : system.Start;
             dockRadius = system.Stations.Length > 0 ? system.Stations[0].Cells * t.DockShare : 4f;
+            foreach (var h in system.Homes)
+                if ((h.At - circle.Middle).Length + h.Radius > circle.Radius)
+                    throw new DataException(new[] { $"systems.json: {system.Id} home \"{h.Id}\" reaches beyond the system's circle ({circle.Radius:0} cells round the star): nobody of the system lives outside it" });
+            if (system.TrafficCount > 0 && system.Stations.Length > 0 && system.TrafficFrom < t.Near + system.Stations[0].Cells)
+                throw new DataException(new[] { $"systems.json: {system.Id} trafficFrom {system.TrafficFrom} is less than pilotflight.json near {t.Near} plus the station's {system.Stations[0].Cells} cells: traffic would come and go where a player at the station sees it" });
+            Places();
         }
 
         /// <summary>Once: a Pilots flies one Simulation (it keeps that world's stores).</summary>
@@ -96,44 +133,11 @@ namespace GD.Features.Sol.Sim
             if (pilots != null) throw new InvalidOperationException("this Pilots already belongs to a Simulation: make one per Simulation (SolFeature.Systems)");
             pilots = world.AddStore<Pilot>(Pilot.Hash, Pilot.State);
             stations = world.AddStore<Station>(Station.Hash, Station.State);
+            rosters = world.AddStore<Roster>(Roster.Hash, Roster.State);
             world.AddStore<Place>(Place.Hash, Place.State);   // Core's Place: the zone a ship is in (the lab's rate depends on it)
         }
 
-        /// <summary>A point inside the pilots' area (the Sim's random: a point in the square, kept when it is in the circle, so no trigonometry is needed).</summary>
-        public Vec2 Pick(Simulation sim)
-        {
-            for (int i = 0; i < 16; i++)
-            {
-                float x = sim.Rng.Range(-radius, radius), y = sim.Rng.Range(-radius, radius);
-                if (x * x + y * y <= radius * radius) return centre + new Vec2(x, y);
-            }
-            return centre;
-        }
-
-        int Rest(Simulation sim) => (int)(sim.Rng.Range(waitMin, waitMax) * Simulation.TickRate);
-
-        /// <summary>Puts the station and the pilots into the world: in the first tick, so that everything made before the first tick (the player, the
-        /// bodies a scenario starts with) keeps its number and the feature can be removed without renumbering anything.</summary>
-        void Populate(Simulation sim)
-        {
-            foreach (var s in system.Stations)
-            {
-                var id = sim.World.Create();
-                sim.World.Bodies.Set(id, Body.At(s.At));
-                stations.Set(id, new Station { Model = s.Model, Name = s.Name, Cells = s.Cells });
-                sim.World.Docks.Set(id, new Dock { Radius = s.Cells / 2f, Name = s.Name });   // over the station a ship is docked: Trade and Garage open there (the HUD draws the same circle)
-            }
-            for (var slot = 0; slot < system.Pilots.Length; slot++)
-            {
-                var cls = system.Pilots[slot];
-                var id = sim.World.Create();
-                sim.World.Bodies.Set(id, Body.At(Pick(sim)));
-                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = Heading.North, PrevHeading = Heading.North, Slot = slot });
-                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, 0, slot, 0));
-            }
-        }
-
-        /// <summary>The save's system is the one Sol lays out (the only one today).</summary>
+        /// <summary>The save's system is the one Sol lays out (the only one today). The cast is not saved: a loaded game starts with the whole cast at home.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow) => into.System = system.Id;
 
         /// <summary>A save from a system this game does not lay out, or from a point outside this one (<see cref="StarSystem.Far"/>: far out, float steps are lost and the ship could never fly back),
@@ -148,41 +152,49 @@ namespace GD.Features.Sol.Sim
         {
             var world = sim.World;
             if (scenery && sim.Tick == 1) Populate(sim);
-            if (scenery && sim.Tick == 2) ComeIn(sim);   // the traffic: after the first tick, so the things the first tick makes (the ore field) keep their numbers
+            if (scenery && sim.Tick == 2) ComeIn(sim);   // the traffic and the rest of the cast: after the first tick, so the things the first tick makes (the ore field) keep their numbers
             foreach (var c in sim.Commands) if (c.Type == WorldLoad.Name) load = WorldLoad.Factor(c);
             if (scenery && sim.Tick > 2) TickLoad(sim);
             foreach (var e in sim.Events.Items)
                 if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) WakeAtStation(sim, e.Entity);
+            Gather(world);
+            Roll(sim);
+            nearCount = 0;
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!pilots.Has(id)) continue;
                 ref var p = ref pilots.Get(id);
-                if (p.Mode != Pilot.Wander) Travel(sim, id, ref p);
-                else if (world.Bodies.Has(id)) Fly(sim, ref p, ref world.Bodies.Get(id), world.Npcs.Has(id) ? world.Npcs.Get(id) : default);
+                var think = (sim.Tick + id) % thinkTicks == 0;   // each ship thinks once a second, spread over the ticks by its number
+                if (p.Mode != Pilot.Wander) Travel(sim, id, ref p, think);
+                else if (world.Bodies.Has(id)) Fly(sim, id, ref p, ref world.Bodies.Get(id), think);
             }
+            PushApart(world);
         }
 
-        void Fly(Simulation sim, ref Pilot p, ref Body b, in Npc npc)
+        /// <summary>One tick of a pilot or crew: a chase while it follows someone (Combat asks it to), else near the player it steers every tick toward its point and decides on a think tick,
+        /// far away it only drifts.</summary>
+        void Fly(Simulation sim, int id, ref Pilot p, ref Body b, bool think)
         {
-            var want = Vec2.Zero;
-            var following = npc.Follow != 0 && sim.World.Bodies.Has(npc.Follow);
-            if (following) want = Chase(circle.Inside(sim.World.Bodies.Get(npc.Follow).Pos) - b.Pos, npc.Keep, Top(p.Class) * t.Chase);   // the chase stops at the rim
-            else if (p.Wait > 0) p.Wait--;
-            else
+            var world = sim.World;
+            var npc = world.Npcs.Has(id) ? world.Npcs.Get(id) : default;
+            if (npc.Follow != 0 && world.Bodies.Has(npc.Follow))
             {
-                var to = p.Target - b.Pos;
-                var distance = to.Length;
-                if (distance < arrive || ++p.Leg > legMax)
-                {
-                    p.Wait = Rest(sim);
-                    p.Target = Pick(sim);
-                    p.Leg = 0;
-                }
-                else want = Toward(p, b, t.Pace);
+                p.Far = false;
+                var want = Chase(circle.Inside(world.Bodies.Get(npc.Follow).Pos) - b.Pos, npc.Keep, Top(p.Class) * t.Chase);   // the chase stops at the rim
+                b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
+                KeepApart(ref b, world.Bodies.Get(npc.Follow), npc.Keep * t.Gap);
+                b.Pos = circle.Inside(b.Pos);
+                Turn(ref p, b);
+                AddNear(id, p.Class);
+                return;
             }
-            b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
-            if (following) { KeepApart(ref b, sim.World.Bodies.Get(npc.Follow), npc.Keep * t.Gap); b.Pos = circle.Inside(b.Pos); }
-            Turn(ref p, b);
+            if (think) p.Far = !Near(b.Pos);
+            if (p.Far) { if (think) Drift(sim, ref p, ref b); return; }
+            if (p.Wait > 0) p.Wait--;
+            else if (think && ((p.Target - b.Pos).Length < arrive || p.Leg > legMax)) Decide(sim, ref p, b);
+            else p.Leg++;
+            Steer(ref p, ref b, p.Wait > 0 ? Vec2.Zero : Toward(p, b, t.Pace));
+            AddNear(id, p.Class);
         }
 
         /// <summary>The wanted velocity toward the pilot's point at that share of its top speed, slower near it so it settles there.</summary>

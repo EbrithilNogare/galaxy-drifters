@@ -33,7 +33,7 @@ namespace GD.Features.Sol.Tests
             {
                 if (!pilots.Has(id)) continue;
                 var n = sim.World.Npcs.Get(id);
-                Assert.That(n.Friendly, Is.EqualTo(Crew.FriendlyOf(data, n.Class)), $"pilot {id} ({n.Class}): friendly as data/crews.json says");
+                Assert.That(n.Friendly, Is.EqualTo(pilots.Get(id).Kind != CastKind.Crew), $"pilot {id} ({n.Class}): friendly unless the cast makes it a crew");
                 if (!n.Friendly) { Assert.That(n.Name, Is.Null, "the Mining crew is no player"); continue; }
                 named++;
                 Assert.That(n.Name, Is.Not.Empty);
@@ -52,7 +52,7 @@ namespace GD.Features.Sol.Tests
                 if (a.World.Npcs.Has(id)) Assert.That(b.World.Npcs.Get(id).Name, Is.EqualTo(a.World.Npcs.Get(id).Name), "a name comes from the system and the ship's place, not the game's seed");
             var bare = NewGame.Create(1, data, out _); bare.Step(1);
             Assert.That(Traffic(bare), Is.Empty, "the traffic comes in the second tick: what the first tick makes (station, pilots, the ore field) keeps its numbers");
-            Assert.That(Traffic(a), Has.Count.EqualTo(SolFeature.Home(data).Traffic.Length));
+            Assert.That(Traffic(a), Has.Count.EqualTo(SolFeature.Home(data).TrafficCount));
         }
 
         [Test]

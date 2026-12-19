@@ -181,8 +181,8 @@ window.GDD = {
   // The lab (docs/design/10-lab.md) lives in data/labgases.json, labmachines.json, labrecipes.json, labresearch.json and labtuning.json; GDD.lab is built from them at the end of this file.
 
 
-  // NPC pilots, only in the Milky Way (docs/design/03-universe-zones.md).
-  pilots: { perZone: { haven: [6, 10], frontier: [3, 5], badlands: [1, 2], void: [0, 0] }, lootSeconds: 10, xp: "share of damage" },
+  // NPC pilots, only in the Milky Way (docs/design/03-universe-zones.md). frontier: Sol's friendly pilots, alone and with its traffic (data/systems.json cast).
+  pilots: { perZone: { haven: [6, 10], frontier: [10, 22], badlands: [1, 2], void: [0, 0] }, lootSeconds: 10, xp: "share of damage" },
 
   // The look of the 3D models (rules: docs/design/06-art-style.md -> Palette). The Blender kit (art/kit.py) builds its materials from these lists.
   // palette: the 32 colours every model takes its colours from, named by colour, never by use; nothing else may appear on a model.

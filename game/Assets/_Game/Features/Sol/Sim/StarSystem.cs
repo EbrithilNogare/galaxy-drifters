@@ -8,8 +8,8 @@ namespace GD.Features.Sol.Sim
     /// <summary>A star system and how the game lays it out on the play plane, one entry of data/systems.json (docs/design/03-universe-zones.md).
     /// Today only Sol, the start. <see cref="Bodies"/> is the design's list of planets (the design document draws it, au = real distance from
     /// the star); the rest is what the game needs: where the player starts, the stations (true size, on the plane), the background bodies
-    /// (not to scale: planets and suns are pictures, layer "planets" of data/layers.json; the planets sit where they are today on their orbits: <see cref="Sky"/>), the Earth pilots (ships that fly round the station)
-    /// and the traffic (ships that come in, dock at the station and leave).
+    /// (not to scale: planets and suns are pictures, layer "planets" of data/layers.json; the planets sit where they are today on their orbits: <see cref="Sky"/>), and the cast:
+    /// every ship that flies in the system, with its home (<see cref="CastMember"/>).
     /// Distances are grid cells, the Sim's unit (1 cell = 7.27 m); the play plane's origin is where the player starts.</summary>
     public sealed class StarSystem : IEntry, ILinks
     {
@@ -34,19 +34,16 @@ namespace GD.Features.Sol.Sim
         public float OrbitsTo { get; }
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
-        /// <summary>The ship class of each pilot (ids of data/ships.json), one entry per pilot: the same class twice is two pilots.</summary>
-        public string[] Pilots { get; }
-        /// <summary>The ship class of each traffic ship (decisions 2026-12-14): it comes in from <see cref="TrafficFrom"/> cells away, docks at the station, leaves again and another comes; one entry per ship.</summary>
-        public string[] Traffic { get; }
+        /// <summary>The places the cast lives round (sectors, the belt, dens): a circle each, named.</summary>
+        public Home[] Homes { get; }
+        /// <summary>Everybody who flies in the system (decisions 2026-12-18, a living system): one entry per ship, the same class twice is two ships; each has a kind and a home.</summary>
+        public CastMember[] Cast { get; }
         /// <summary>How far from the station (cells) traffic appears and vanishes: beyond what the camera sees.</summary>
         public float TrafficFrom { get; }
         /// <summary>How the backdrop squeezes the distances: a planet <c>d</c> au from the station's planet is drawn <see cref="SkyReach"/> × <c>d^Squeeze</c> cells from that planet's picture, as the screen shows it (0 to 1; 1: true to scale).</summary>
         public float Squeeze { get; }
         /// <summary>How far from the station's planet (cells, as seen on the screen) a planet 1 au away is drawn.</summary>
         public float SkyReach { get; }
-        /// <summary>Pilots fly between points inside this radius round <see cref="PilotAt"/> (a point over and beside the station, so they are seen from the start).</summary>
-        public float PilotArea { get; }
-        public Vec2 PilotAt { get; }
 
         public StarSystem(Fields f)
         {
@@ -60,29 +57,31 @@ namespace GD.Features.Sol.Sim
             if (!(OrbitsTo >= 0.3f && OrbitsTo <= 1f)) throw f.Bad("orbitsTo", $"is {OrbitsTo}, must be 0.3 to 1 of the radius");
             Stations = f.Records("stations", s => new SystemStation(s));
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
-            Pilots = f.Strings("pilots");
-            Traffic = f.Has("traffic") ? f.Strings("traffic") : new string[0];
+            Homes = f.Records("homes", h => new Home(h));
+            Cast = f.Records("cast", c => new CastMember(c));
             TrafficFrom = f.Has("trafficFrom") ? f.Float("trafficFrom") : 0f;
             Squeeze = f.Has("squeeze") ? f.Float("squeeze") : 0.5f;
             SkyReach = f.Has("skyReach") ? f.Float("skyReach") : 30f;
             if (!(SkyReach >= 1 && SkyReach <= 500)) throw f.Bad("skyReach", $"is {SkyReach}, must be 1 to 500 cells");
-            PilotArea = f.Float("pilotArea");
-            PilotAt = Point(f, "pilotX", "pilotY");
             if (Bodies.Length == 0) throw f.Bad("bodies", $"is empty");
             if (Stations.Length > 1) throw f.Bad("stations", $"has {Stations.Length}: at most one per star system");
             foreach (var s in Stations) if (Array.Find(Bodies, b => b.Name == s.Body) == null) throw f.Bad("stations", $"names the body \"{s.Body}\", which is not in bodies");
-            if (Pilots.Length > 8) throw f.Bad("pilots", $"has {Pilots.Length}: at most 8 pilots");
-            if (Traffic.Length > 16) throw f.Bad("traffic", $"has {Traffic.Length}: at most 16 traffic ships");
-            if (Traffic.Length > 0 && !(TrafficFrom >= 100 && TrafficFrom <= 2000)) throw f.Bad("trafficFrom", $"is {TrafficFrom}, must be 100 to 2000 cells");
+            CastMember.Check(f, this);
+            if (TrafficCount > 0 && !(TrafficFrom >= 100 && TrafficFrom <= 2000)) throw f.Bad("trafficFrom", $"is {TrafficFrom}, must be 100 to 2000 cells");
             if (!(Squeeze > 0 && Squeeze <= 1)) throw f.Bad("squeeze", $"is {Squeeze}, must be above 0 and at most 1");
             foreach (var b in Bodies) if (b.Around != null) Needs(f, "bodies", b.Around);
             foreach (var b in BackdropBodies) if (b.Around != null) Needs(f, "backdropBodies", b.Around);
             foreach (var b in Backdrop) if (b.Orbits && (b.Body == null || IsHome(b.Body))) throw f.Bad("backdrop", $"{b.Id} has no x and y, so it is placed on its orbit: it must name a body that is not the station's");
             if (Array.Exists(Backdrop, b => b.Orbits) && (!Array.Exists(Backdrop, b => b.Sun != null && !b.Orbits) || !Array.Exists(Backdrop, b => b.Body != null && IsHome(b.Body) && !b.Orbits)))
                 throw f.Bad("backdrop", $"places planets on their orbits, so it needs a sun and the station's planet at fixed points (the frame of the picture)");
-            if (!(PilotArea >= 10 && PilotArea <= 500)) throw f.Bad("pilotArea", $"is {PilotArea}, must be 10 to 500 cells");
             foreach (var b in Backdrop) if (b.Body != null) Needs(f, "backdrop", b.Body);
         }
+
+        /// <summary>How many of the cast are traffic.</summary>
+        public int TrafficCount { get { var n = 0; foreach (var c in Cast) if (c.Kind == CastKind.Traffic) n++; return n; } }
+
+        /// <summary>The home of that id, or null.</summary>
+        public Home HomeNamed(string id) => Array.Find(Homes, h => h.Id == id);
 
         /// <summary>Whether the body is the one a station of this system circles (Earth): the frame the backdrop follows.</summary>
         public bool IsHome(string body) => Array.Exists(Stations, s => s.Body == body);
@@ -107,8 +106,7 @@ namespace GD.Features.Sol.Sim
         public IEnumerable<(string Topic, string Id)> Links()
         {
             yield return ("zones", Zone);
-            foreach (var p in Pilots) yield return (Ships.Name, p);
-            foreach (var p in Traffic) yield return (Ships.Name, p);
+            foreach (var c in Cast) yield return (Ships.Name, c.Class);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);
             foreach (var b in Backdrop) if (b.Sun != null) yield return ("sun", b.Sun);
         }

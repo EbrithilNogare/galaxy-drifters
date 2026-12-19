@@ -14,6 +14,7 @@ namespace GD.DevTools.Scenarios.Runner
         {
             Console.OutputEncoding = new UTF8Encoding(false); // the failure text has a "±"
             if (args.Length > 0 && args[0] == "playthrough") return Playthrough.Run(args[1..]);   // the bot plays instead of a scenario (docs/testing.md → The playthrough)
+            if (args.Length > 0 && args[0] == "bench") return Bench.Run(args[1..]);   // the Sim's tick time (Bench)
             string file = null, outDir = null;
             for (int i = 0; i < args.Length; i++)
             {

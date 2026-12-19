@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "sol",
-  "note": "Two minutes of Sol with nobody steering: the player stands at the start point, Earth Station (made in the first tick) is entity 2 (105 cells across, its west corner 36.5 cells east of the start), and five pilots (entities 3 and 4: the Mining Operation's crew in Mid Transporters, who can be fought; 5 to 7: Earth traffic, a Micro, a Mili and a Max Fighter, who cannot) fly between points in a circle of 55 cells round (40, 5), rest a few seconds at each and fly on. Every pilot stays inside that circle (plus a little overshoot). The map shows the pilots' headings and where their velocity takes them; the pictures show them over the station with Earth and the Sun behind.",
+  "note": "Two minutes of Sol with nobody steering: the player stands at the start point, Earth Station (made in the first tick) is entity 2 (105 cells across, its west corner 36.5 cells east of the start), and five pilots (entities 3 and 4: the Mining Operation's crew in Mid Transporters, who can be fought; 5 to 7: Earth's friendly pilots, a Micro, a Mili and a Max Fighter, who cannot) fly between points in a circle of 55 cells round (40, 5), rest a few seconds at each and fly on. Every pilot stays inside that circle (plus a little overshoot). The map shows the pilots' headings and where their velocity takes them; the pictures show them over the station with Earth and the Sun behind.",
   "start": { "seed": 1 },
   "steps": [
     { "at": 1, "snapshot": "start" },

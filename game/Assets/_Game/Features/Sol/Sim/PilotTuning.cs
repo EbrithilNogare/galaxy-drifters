@@ -48,6 +48,17 @@ namespace GD.Features.Sol.Sim
         public float TripLegs { get; }
         /// <summary>A pilot that follows someone and is nearer than it should keep backs off at this share of its top speed.</summary>
         public float BackOff { get; }
+        /// <summary>The living system (docs/design/03-universe-zones.md → A living system). A member of the cast within <see cref="Near"/> cells of the player (about two screens at the furthest zoom, data/camera.json zoomMax)
+        /// decides every <see cref="Think"/> seconds and is steered every tick; a farther one only drifts round its home on a circle of <see cref="Drift"/> of the home's radius, its velocity set once a <see cref="Think"/>.
+        /// A killed one comes back at its home after <see cref="RespawnMinutes"/>, never within <see cref="Near"/> of the player. A crew mining a rock hovers <see cref="MineGap"/> cells from it.
+        /// Two ships closer than <see cref="PushGap"/> × their mean length are pushed apart at <see cref="Push"/> × the overlap per second.</summary>
+        public float Near { get; }
+        public float Think { get; }
+        public float RespawnMinutes { get; }
+        public float Drift { get; }
+        public float MineGap { get; }
+        public float PushGap { get; }
+        public float Push { get; }
 
         public PilotTuning(Fields f)
         {
@@ -57,6 +68,8 @@ namespace GD.Features.Sol.Sim
             TripPace = Range(f, "tripPace", 0.05f, 1f); DockMin = Range(f, "dockMin", 0f, 3600f); DockMax = Range(f, "dockMax", 0f, 3600f); AwayMin = Range(f, "awayMin", 0f, 3600f); AwayMax = Range(f, "awayMax", 0f, 3600f);
             DockShare = Range(f, "dockShare", 0.01f, 1f); OnTheWay = Range(f, "onTheWay", 0f, 1f); ComeInFrom = Range(f, "comeInFrom", 0f, 1f); ComeInSpan = Range(f, "comeInSpan", 0f, 1f);
             LeaveReach = Range(f, "leaveReach", 1f, 100f); TripLegs = Range(f, "tripLegs", 1f, 100f); BackOff = Range(f, "backOff", 0f, 1f);
+            Near = Range(f, "near", 100f, 2000f); Think = Range(f, "think", 0.1f, 10f); RespawnMinutes = Range(f, "respawnMinutes", 0.1f, 120f); Drift = Range(f, "drift", 0.1f, 1f);
+            MineGap = Range(f, "mineGap", 0f, 50f); PushGap = Range(f, "pushGap", 0f, 3f); Push = Rate(f, "push");
             if (ComeInFrom + ComeInSpan > 1f) throw f.Bad("comeInSpan", $"is {ComeInSpan}: comeInFrom {ComeInFrom} + comeInSpan must stay within the way, 1");
             if (WaitMax < WaitMin) throw f.Bad("waitMax", $"is {WaitMax}, less than waitMin {WaitMin}");
             if (DockMax < DockMin) throw f.Bad("dockMax", $"is {DockMax}, less than dockMin {DockMin}");

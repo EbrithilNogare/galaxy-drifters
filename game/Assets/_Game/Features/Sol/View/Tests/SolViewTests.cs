@@ -31,6 +31,18 @@ namespace GD.Features.Sol.View.Tests
             return root;
         }
 
+        /// <summary>data/pilotflight.json near is "about two screens" (docs/design/03-universe-zones.md → A living system): two widths of a 16:9 screen at the camera's furthest zoom (data/camera.json zoomMax), give or take a half.</summary>
+        [Test]
+        public void TheCastsNearRadiusIsAboutTwoScreensAtTheFurthestZoom()
+        {
+            var data = GameData.Load();
+            var zoom = CameraTuning.Of(data).ZoomMax;
+            var distance = Mathf.Sqrt(GameCamera.Height * GameCamera.Height + GameCamera.Back * GameCamera.Back) * zoom;
+            var screen = 2f * distance * Mathf.Tan(GameCamera.Fov * Mathf.Deg2Rad / 2f) * 16f / 9f;   // cells across the plane at the screen's middle
+            var near = data.Get(PilotTuning.Topic()).First(e => e.Id == PilotTuning.Default).Near;
+            Assert.That(near / screen, Is.InRange(1.5f, 2.5f), $"near {near} cells, a screen is {screen:0} cells wide");
+        }
+
         [Test]
         public void TheModelListHasEveryModelTheDataNames()
         {
@@ -69,7 +81,8 @@ namespace GD.Features.Sol.View.Tests
             root.Driver.Freeze();
             root.Driver.Step(1);   // Sol makes its station and pilots in the first tick
             view.Draw();
-            Assert.AreEqual(1 + sol.Stations.Length + sol.Pilots.Length, root.Bodies.Count, "the player, the station and every pilot are drawn");
+            var first = System.Array.FindAll(sol.Cast, c => c.Kind != CastKind.Traffic && sol.HomeNamed(c.HomeId).Holds(sol.Start)).Length;
+            Assert.AreEqual(1 + sol.Stations.Length + first, root.Bodies.Count, "the player, the station and every ship of the first tick are drawn (the rest of the cast comes in the second)");
             Assert.AreEqual(sol.Backdrop.Length, view.Backdrops);
             Assert.NotNull(root.Bodies.Of(2), "entity 2 is the station");
             Assert.AreEqual(sol.Stations[0].At.X, root.Bodies.Of(2).position.x, 1e-3f);
@@ -118,7 +131,7 @@ namespace GD.Features.Sol.View.Tests
                 seen++;
             }
             Assert.AreEqual(flying, seen);
-            Assert.GreaterOrEqual(seen, Sol().Pilots.Length, "the station's pilots and the traffic in space");
+            Assert.GreaterOrEqual(seen, Sol().Cast.Length - Sol().TrafficCount, "every pilot and crew of the cast (far ones too: the camera culls them) and the traffic in space");
             root.Driver.Step(1);
             Object.FindAnyObjectByType<SolView>().Draw();
             for (int id = 1; id < sim.World.NextId; id++)

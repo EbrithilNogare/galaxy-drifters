@@ -4,7 +4,7 @@ using GD.Data;
 namespace GD.Features.Sol.Sim
 {
     /// <summary>The Sol feature (task slice-sol; docs/design/03-universe-zones.md): the start system laid out on the play plane from data/systems.json,
-    /// Earth Station at true size, and a few Earth pilots flying round it. The planets and the sun behind are only pictures (its View draws them from
+    /// Earth Station at true size, and the system's cast (pilots, traffic, crews) living over the whole system (Pilots). The planets and the sun behind are only pictures (its View draws them from
     /// the same data). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>, <see cref="Systems"/> and <see cref="Begin"/>; its View is SolView.</summary>
     public static class SolFeature
     {
@@ -20,7 +20,7 @@ namespace GD.Features.Sol.Sim
         public static StarSystem Home(DataSet data) =>
             StarSystem.Find(data, StartSystem) ?? throw new DataException(new[] { $"systems.json: no system \"{StartSystem}\" (the one a new game starts in)" });
 
-        /// <summary>A new game: the player stands at the system's start point, in the zone of the system and inside its circle (Core's <see cref="Place"/>: the rim is a soft border, Features/Rim drops asteroids on a ship beyond it). The station and the pilots are made in the first tick (see <see cref="Pilots"/>).</summary>
+        /// <summary>A new game: the player stands at the system's start point, in the zone of the system and inside its circle (Core's <see cref="Place"/>: the rim is a soft border, Features/Rim drops asteroids on a ship beyond it). The station and the cast are made in the first two ticks (see <see cref="Pilots"/>).</summary>
         public static void Begin(Simulation sim, DataSet data, int player)
         {
             var home = Home(data);

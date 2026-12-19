@@ -42,8 +42,9 @@ namespace GD.Features.Sol.Tests
             Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "sun").Sun, Is.EqualTo("white-hot"), "the sun is drawn by its look, not a model");
-            Assert.That(sol.Pilots.Length, Is.InRange(3, 8));
-            Assert.That(sol.Pilots, Is.All.AnyOf("micro", "mili", "maxf", "midt"), "the Nano is the player's: pilots fly the other human ships; midt is the Mining Operation's crew (data/foes.json)");
+            Assert.That(sol.Cast.Length, Is.InRange(13, CastMember.Most));
+            Assert.That(Array.ConvertAll(sol.Cast, c => c.Class), Is.All.AnyOf("micro", "mili", "maxf", "midt"), "the Nano is the player's: pilots fly the other human ships; midt is the Mining Operation's crew (data/foes.json)");
+            Assert.That(Array.FindAll(sol.Cast, c => c.Kind == CastKind.Crew), Is.All.Matches<CastMember>(c => c.Class == "midt"), "a crew is an enemy of data/foes.json");
         }
 
         [Test]
@@ -58,10 +59,13 @@ namespace GD.Features.Sol.Tests
         [TestCase("\"depth\": 160", "\"depth\": 5000", "depth")]
         [TestCase("\"size\": 16", "\"size\": 0", "size")]
         [TestCase("\"cells\": 105", "\"cells\": 3", "cells")]
-        [TestCase("\"pilotArea\": 55", "\"pilotArea\": 2", "pilotArea")]
-        [TestCase("\"pilotArea\": 55", "\"pilotArea\": 9000", "pilotArea")]
-        [TestCase("\"pilots\": [\"midt\", \"midt\", \"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\", \"nano\"]", "pilots")]
-        [TestCase("\"pilots\": [\"midt\", \"midt\", \"micro\", \"mili\", \"maxf\"]", "\"pilots\": [\"micro\", \"cruiser\"]", "cruiser")]
+        [TestCase("\"y\": 5,    \"radius\": 55", "\"y\": 5,    \"radius\": 2", "radius")]
+        [TestCase("\"y\": 5,    \"radius\": 55", "\"y\": 5,    \"radius\": 9000", "radius")]
+        [TestCase("\"class\": \"maxf\",  \"kind\": \"pilot\"", "\"class\": \"cruiser\",  \"kind\": \"pilot\"", "cruiser")]
+        [TestCase("\"kind\": \"pilot\",   \"home\": \"inner\"", "\"kind\": \"boss\",   \"home\": \"inner\"", "kind")]
+        [TestCase("\"kind\": \"pilot\",   \"home\": \"inner\"", "\"kind\": \"pilot\",   \"home\": \"nowhere\"", "nowhere")]
+        [TestCase("\"kind\": \"traffic\", \"home\": \"Earth Station\"", "\"kind\": \"traffic\", \"home\": \"inner\"", "station")]
+        [TestCase("{ \"id\": \"belt-east\"", "{ \"id\": \"inner\"", "twice")]
         [TestCase("\"layer\": \"planets\"", "\"layer\": \"fog\"", "fog")]
         [TestCase("\"body\": \"Earth\", \"model\": \"station_disc\"", "\"body\": \"Pluto\", \"model\": \"station_disc\"", "Pluto")]
         [TestCase("\"x\": 89, \"y\": 6", "\"x\": 0, \"y\": 1e9", "y")]
@@ -121,8 +125,9 @@ namespace GD.Features.Sol.Tests
             Assert.That(station.Has(2) && !station.Has(1), Is.True);
             Assert.That(station.Get(2).Model, Is.EqualTo("station_disc"));
             Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(sol.Stations[0].At));
-            Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5, 6, 7 }));
-            Assert.That(Pilots(sim).ConvertAll(id => sim.World.Find<Pilot>().Get(id).Class), Is.EqualTo(sol.Pilots));
+            var first = Array.FindAll(sol.Cast, c => c.Kind != CastKind.Traffic && sol.HomeNamed(c.HomeId).Holds(sol.Start));
+            Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5, 6, 7 }), "the members whose home holds the start come in the first tick");
+            Assert.That(Pilots(sim).ConvertAll(id => sim.World.Find<Pilot>().Get(id).Class), Is.EqualTo(Array.ConvertAll(first, c => c.Class)));
             Assert.That(sim.World.Ships.Has(3), Is.False, "pilots are not Flight's ships: Flight would drag them");
         }
 
@@ -185,7 +190,8 @@ namespace GD.Features.Sol.Tests
             sim.Step();
             var ids = Pilots(sim);
             var store = sim.World.Find<Pilot>();
-            var centre = sol.PilotAt;
+            var home = sol.Homes[store.Get(ids[0]).Home];   // the first tick's members share the home round the start
+            var centre = home.At;
             var tuning = data.Get(PilotTuning.Topic())[0];
             int longest = (int)((tuning.WaitMax + tuning.LegMax) * Simulation.TickRate) + 60;   // rest, then one flight at the most, before a new point
             var still = new int[ids.Count];
@@ -206,7 +212,7 @@ namespace GD.Features.Sol.Tests
                     Assert.That(still[i], Is.LessThan(longest), $"pilot {ids[i]} stood still for {still[i] / 30f} s");
                 }
             }
-            Assert.That(worst, Is.LessThan(sol.PilotArea + 6), "pilots stay round the station (a little overshoot at most)");
+            Assert.That(worst, Is.LessThan(home.Radius + 12), "pilots stay round their home (a little overshoot at most; a crew mines a rock at its edge)");
             for (int i = 0; i < ids.Count; i++)
             {
                 Assert.That(visited[i].Count, Is.GreaterThan(10), $"pilot {ids[i]} kept finding new points");
@@ -219,11 +225,11 @@ namespace GD.Features.Sol.Tests
         {
             var data = AppSimTests.RepoData();
             var sim = NewGame.Create(3, data, out _);
-            sim.Step();
+            sim.Step(2);
             var pace = data.Get(PilotTuning.Topic())[0].Pace;
             var store = sim.World.Find<Pilot>();
             var top = new Dictionary<int, float>();
-            foreach (var id in Pilots(sim)) top[id] = Ships.Find(data, store.Get(id).Class).Speed / Ships.PixelsPerCell * pace;
+            foreach (var id in Pilots(sim)) if (store.Get(id).Kind != CastKind.Traffic) top[id] = Ships.Find(data, store.Get(id).Class).Speed / Ships.PixelsPerCell * pace;   // near and far, the whole cast but the traffic (it flies at tripPace)
             for (int t = 0; t < 30 * 120; t++)
             {
                 sim.Step();

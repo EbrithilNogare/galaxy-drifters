@@ -37,7 +37,7 @@ namespace GD.Features.Sol.Tests
             float From(Vec2 p) => (p - sol.Middle).Length;
             Assert.That(From(sol.Start), Is.LessThan(radius - 50f), "the start");
             Assert.That(From(sol.Stations[0].At) + sol.Stations[0].Cells / 2f, Is.LessThan(radius - 30f), "the whole station");
-            Assert.That(From(sol.PilotAt) + sol.PilotArea, Is.LessThan(radius - 10f), "the pilots' rounds");
+            foreach (var h in sol.Homes) Assert.That(From(h.At) + h.Radius, Is.LessThan(radius - 10f), $"the home {h.Id} of the cast");
             Assert.That(From(sol.Stations[0].At) + sol.TrafficFrom, Is.LessThanOrEqualTo(radius - 10f), "where the traffic comes in and leaves, round the station");
         }
 
