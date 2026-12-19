@@ -34,7 +34,7 @@ At the start of a session, `db_query` `feedback` where `status == "new"`: each i
 11. **Next**: go on while a ready task exists that needs no answer from the user. Else stop and answer in the CLAUDE.md format.
 
 ## Unattended (`/loop continue`)
-The user may leave the loop running until the plan's limits run out. Each firing does one whole task (steps 0–10), then calls ScheduleWakeup: 60 s when another task is ready; 900 s when waiting for CI; 1800 s when waiting for the user or the usage limit. A firing cut off by the limit leaves work in the tree: the next firing's step 0 finishes or parks it. If the loop itself died, the user types `/loop continue` again. Stop the loop (`stop: true`) when no ready task can be done without the user, or when a red `main` failed 2 fixes; leave the summary in the CLAUDE.md format. Questions go on the cards, never wait in chat.
+The user may leave the loop running until the plan's limits run out. Task after task in the same session (do a task, the context compacts when it grows, do the next) until the user stops it. Each firing does one whole task (steps 0–10), then calls ScheduleWakeup: 60 s when another task is ready; 900 s when waiting for CI; 1800 s when waiting for the user or the usage limit. A firing cut off by the limit leaves work in the tree: the next firing's step 0 finishes or parks it. If the loop itself died, the user types `/loop continue` again. Stop the loop (`stop: true`) only when no ready task can be done without the user's answers (open questions block too much to go on), or when a red `main` failed 2 fixes; leave the summary in the CLAUDE.md format. Questions go on the cards, never wait in chat.
 
 ## Choose agent, model and effort (pass `model` and `effort` in every Agent call)
 | Work | Agent | Model | Effort |
@@ -49,7 +49,7 @@ The user may leave the loop running until the plan's limits run out. Each firing
 Design, story and balance text: do it yourself with the user; agents build what was decided.
 
 ## Cost rules (user, 2026-12-10)
-- One task per session: after a task ships, tell the user to start a fresh session (`continue`); the orchestrator's own context is the largest cost.
+- Keep going in the same session while the change is small and the context is fine; Claude compacts a long conversation by itself (user, 2026-12-19).
 - Briefs are narrow: only the card's Done when; side jobs (agents, refactors, doc sweeps) become cards.
 - One web build + play run per task, at the end; in fix rounds use dotnet, Unity compile/test and editor shots.
 - Bundle slice tasks that touch the same screen or scene into one brief and one review.
