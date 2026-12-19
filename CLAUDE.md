@@ -9,15 +9,16 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 ## Every session
 
 The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, reviewer, playtester) skip this section and "Answering the user": they do their brief and report.
-1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), sends the agents and says when to stop.
+1. Use the `work` skill: epics and stories on the board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), who builds, where tests run, when to stop.
 2. Read only the files the task needs (table below).
-3. One task at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` and the reviewer passed, and `docs/quality.md` is met.
+3. One story at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` passed and you looked at what the player sees. Heavy tests run on GitHub, never on this PC.
 4. Commit and push straight to `main`, no feature branches or pull requests, and never Git LFS (plain git only). Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
 - Never read these whole, search them instead: `design/design.gen.js`, `design/data.gen.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
 - Agents, models and effort: only as the `work` skill's table says (coders default to Sonnet; models are built by the main session itself with the `modeler` skill, no agent).
 - Check numbers with a script, not by reasoning.
+- **Few words in files:** docs say what is true now, in a few lines, once per story. No history, no reasons, no AI diary.
 
 ## Answering the user
 Think as long as needed, but answer briefly:
@@ -38,7 +39,7 @@ Each fact has one home. Link to it, never copy it.
 | When something is good enough | `docs/quality.md` |
 | Numbers and lists: modules, ships, loot, zones, roadmap, open questions | `design/gdd-data.js` |
 | How a mechanic works | `docs/design/*.md` |
-| What was decided, when and why | `docs/decisions.md` (by topic; add one line under its topic, change a line only when a new decision replaces it) |
+| What the user decided, and choices that are hard to undo | `docs/decisions.md` (by topic, one short line; a new decision replaces the old line) |
 | How the GUI looks and why | `docs/design-system.md` |
 | Work by other people that we must credit | `docs/credits.md` |
 | The world, its secret, how texts sound | `docs/design/09-world.md`, `design/story-data.js` |
@@ -66,7 +67,7 @@ Each fact has one home. Link to it, never copy it.
 | `design/proposals.html` | Design proposals page (https://claude.ai/artifact/Ujg9LmDb4VmrWZWp7eKBjH): ideas per screen, the user's ★ picks in its database (`picks`); a topic's ideas are deleted once built |
 | `design/playplan.html` | Play plan page (https://claude.ai/artifact/ELcKs5LNGL9SkoWBEPzTuB): the year step by step (`balance.year`, `balance.path`) plus a cheat sheet of ships, ores, modules, species, systems, bosses; republish with `gdd-data.js`, `data.gen.js`, `story-data.js` and the renders it shows |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
-| `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/playthrough.js`, `tools/ship-rules.js`, `tools/docs.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers with the ship rules as code (`node tools/ship-rules.test.js`); an AI player plays the built game on the Sim and times it against the year plan, `npm run playthrough` (on demand, also a GitHub action); writes `design/design.gen.js`; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
+| `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/playthrough.js`, `tools/ship-rules.js`, `tools/docs.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers with the ship rules as code (`node tools/ship-rules.test.js`); an AI player plays the built game on the Sim and times it against the year plan, `npm run playthrough` (long runs: `nightly.yml` on GitHub); writes `design/design.gen.js`; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
 | `tools/gate.js`, `tools/ci.js`, `tools/smoke.js` | Every machine check on a change before review (the `work` skill's gate); waits for GitHub runs without burning the API limit; the live server's smoke test after a deploy |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
@@ -83,7 +84,7 @@ Each fact has one home. Link to it, never copy it.
 - **Balance:** after changing any price, stat, reward or enemy, run `node tools/balance.js` (`docs/design/08-progress.md`).
 - The user reads **visuals**, the AI reads **text**. When design changes:
   1. update `design/gdd-data.js` (numbers/lists) and/or `docs/design/*.md` (rules),
-  2. log it in `docs/decisions.md`,
+  2. log the user's decision in `docs/decisions.md`,
   3. make sure `design/gdd.html` still renders it, then run `node tools/docs.js` and republish the artifact with `gdd-data.js`, `data.gen.js` and `design.gen.js` (same link).
 - **The game must not look made by AI.** Never build the first, intuitive take: think like an art director and a player first (what is this for, what in the world would answer it, what would players enjoy?), weigh a few variants, then build it only from the design system, which the user chose. It is a game, not a web form. Never restyle what the user already likes.
 - **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model; how: skill `modeler`). No PixelLab for game pictures. Every model has a text spec `art/specs/<id>.md` above its code: change spec → code → export → render (`06-art-style.md` → Model spec); the user steers on `design/models.html` (https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH; `node tools/models.js pack <dir>`).

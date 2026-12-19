@@ -3,20 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters Board</title>
-<meta name="claude:search" content="The task board of the Galaxy Drifters game. It shows the AI's questions one at a time as a large card with context and options to pick, and a list of all tasks with a milestone plan, like a kanban board with a question queue.">
+<meta name="claude:search" content="The task board of the Galaxy Drifters game. It shows the AI's questions one at a time as a large card with context and options to pick, and a list of all tasks with a plan by epics, like a kanban board with a question queue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 /* VOICE a friendly workshop board · IDEA one task at a time, like a deck of job cards: what it is, how to try it, how to settle it
    COLOUR deep night blue, warm orange for what you do, one colour per kind of task · TYPE Nunito (rounded, friendly)
-   LAYOUT Your turn = one big card + the queue; All tasks = list + the card; Plan = the milestone route; one column on phones */
+   LAYOUT Your turn = one big card + the queue; All tasks = list + the card; Plan = the epics in order; one column on phones */
 :root{color-scheme:light dark;
   --bg:light-dark(#f3f1ec,#0b1020);--panel:light-dark(#fff,#141b30);--panel2:light-dark(#f7f5f0,#1b2440);--line:light-dark(#ddd8cc,#2a3556);
   --ink:light-dark(#1d2233,#eef0f7);--muted:light-dark(#5d6478,#a3abc2);--accent:light-dark(#c25400,#ffa24a);--on:light-dark(#fff,#1e1000);
   --bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1f7a3e,#72d695);
   --design:light-dark(#1f63c4,#69b1ff);--art:light-dark(#b0306f,#f08cc0);--story:light-dark(#6a3fc9,#bd9bff);--balance:light-dark(#8a6500,#f2cd5c);
-  --code:light-dark(#1d7a3c,#72d695);--server:light-dark(#0f7a70,#5fdacd);--tools:light-dark(#556079,#aab3c8)}
+  --code:light-dark(#1d7a3c,#72d695);--server:light-dark(#0f7a70,#5fdacd);--tools:light-dark(#556079,#aab3c8);--epic:var(--accent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -105,6 +105,7 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
     <label>Priority<select id="f-priority"></select></label>
     <label>Size<select id="f-size"></select></label>
   </div>
+  <label>Epic<select id="f-epic"></select></label>
   <label>Milestone<select id="f-milestone"></select></label>
   <label>Waits for (hold Ctrl to pick several)<select id="f-wait" multiple></select></label>
   <label>Question for you<input id="f-question" maxlength="400"></label>
@@ -116,14 +117,14 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}label{displa
 <script>
 {
 /* DATA (Claude reads and writes the same, skill: work). tasks/<id> = {
-     title, note, status: idea|ready|doing|done (a finished task goes straight to done; the user says in chat what they dislike), type: design|art|story|balance|code|server|tools,
+     title, note, status: idea|ready|doing|done (a finished task goes straight to done; the user says in chat what they dislike), type: design|art|story|balance|code|server|tools, or epic (a playable goal; one is doing),
      priority: 1 high|2 normal|3 low, size: S (one session)|M (a few)|L (many, split it), milestone: "M0".."M10",
-     blockedBy: [task ids], question, answer, order (tie-break, lower first),
+     epic: id of its epic, steps: [{t, done}] (the checklist), blockedBy: [task ids], question, answer, order (tie-break, lower first),
      a question for the user also has context (what led to it) and options [strings, recommended first] }
-   AI takes next: status ready, nothing in blockedBy unfinished, then lowest priority, earliest milestone, lowest order.
+   AI takes next: a ready story of the epic that is doing, nothing in blockedBy unfinished, then lowest priority, lowest order. Everything else shows as backlog.
    Milestone names come from gdd-data.js (roadmap), published beside this page. */
-const COLS=[['idea','Ideas','Not decided yet'],['ready','Ready','The AI takes these in order'],['doing','Doing','The AI works on it'],['done','Done','Settled']];
-const TYPES=[['design','Design'],['art','Art & sound'],['story','Story'],['balance','Balance'],['code','Game code'],['server','Server'],['tools','Tools & setup']];
+const COLS=[['idea','Backlog','Sorted between epics'],['ready','Ready','Stories of the active epic, in order'],['doing','Doing','The AI works on it'],['done','Done','Settled']];
+const TYPES=[['design','Design'],['art','Art & sound'],['story','Story'],['balance','Balance'],['code','Game code'],['server','Server'],['tools','Tools & setup'],['epic','Epic']];
 const PRIO=[[1,'High'],[2,'Normal'],[3,'Low']],SIZES=[['S','S · one session'],['M','M · a few sessions'],['L','L · many, split it']];
 const ROAD=(window.GDD&&GDD.roadmap)||[],MS=ROAD.map(m=>m.id);
 const $=id=>document.getElementById(id),el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null&&k!==false));return e;};
@@ -132,14 +133,16 @@ try{kinds=new Set(JSON.parse(localStorage.getItem('gd-kinds')||'[]'));col=localS
 const say=t=>{$('say').textContent=t;};
 const write=async f=>{if(!db)return say('You can only look at the board here.');try{await f();say('');return true;}catch(e){say('That was not saved. Please try again.');}};
 const change=(id,data)=>write(()=>db.doc('tasks/'+id).update(data));
-const byId=id=>tasks.find(t=>t.id===id),typeName=t=>(TYPES.find(x=>x[0]===t)||[,'No kind'])[1],colName=s=>(COLS.find(c=>c[0]===s)||[,s])[1];
+const byId=id=>tasks.find(t=>t.id===id),isEpic=t=>t.type==='epic',stories=()=>tasks.filter(t=>!isEpic(t)),nowEpic=()=>tasks.find(t=>isEpic(t)&&t.status==='doing');
+const colOf=t=>{const e=nowEpic();return t.status==='ready'&&!(e&&t.epic===e.id)?'idea':t.status;};
+const typeName=t=>(TYPES.find(x=>x[0]===t)||[,'No kind'])[1],colName=s=>(COLS.find(c=>c[0]===s)||[,s])[1];
 const msName=id=>{const m=ROAD.find(r=>r.id===String(id||'').toUpperCase());return m?m.id+' · '+m.name:(id||'No milestone');};
 const prio=t=>t.priority||2,msi=t=>{const i=MS.indexOf(String(t.milestone||'').toUpperCase());return i<0?99:i;};
 const rank=(a,b)=>prio(a)-prio(b)||msi(a)-msi(b)||(a.order||0)-(b.order||0);
 const waits=t=>(t.blockedBy||[]).map(byId).filter(x=>x&&x.status!=='done');
 const needed=t=>tasks.filter(x=>(x.blockedBy||[]).includes(t.id)&&x.status!=='done');
 const asks=t=>t.question&&!t.answer&&t.status!=='done';
-const next=()=>tasks.filter(t=>t.status==='ready'&&!waits(t).length).sort(rank)[0];
+const next=()=>stories().filter(t=>colOf(t)==='ready'&&!waits(t).length).sort(rank)[0];
 const last=s=>Math.max(0,...tasks.filter(t=>t.status===s).map(t=>t.order||0))+10;
 const first=s=>Math.min(0,...tasks.filter(t=>t.status===s).map(t=>t.order||0))-10;
 const nowMs=()=>ROAD.find(m=>tasks.some(t=>String(t.milestone).toUpperCase()===m.id&&t.status!=='done'&&t.status!=='idea'));
@@ -156,9 +159,10 @@ const turnList=()=>tasks.filter(asks).sort(rank);
 /* ---------- the one big card, with the buttons that settle it ---------- */
 function bigCard(t,list,go){
   if(!t)return el('div',{className:'empty'},el('h2',{textContent:'No questions for you'}),el('p',{textContent:'The AI asks here when it needs you to choose. Tell it in chat when you dislike something.'}));
-  const isAsk=asks(t),w=waits(t),n=needed(t),isNext=t===next();
+  const at=colOf(t),isAsk=asks(t),w=waits(t),n=needed(t),isNext=t===next();
   const tags=el('div',{className:'tags'},
-    el('span',{className:'tag st',textContent:isAsk?'❔ Question for you':colName(t.status)}),
+    el('span',{className:'tag st',textContent:isAsk?'❔ Question for you':colName(at)}),
+    byId(t.epic)?el('span',{className:'tag',textContent:byId(t.epic).title}):null,
     colour(el('span',{className:'tag kind'},el('i',{className:'dot'}),typeName(t.type)),t),
     el('span',{className:'tag',textContent:msName(t.milestone)}),
     t.when?el('span',{className:'tag',textContent:'Built '+t.when+' · '+ago(t.when)+(t.commit?' · '+t.commit:'')}):null,
@@ -168,14 +172,15 @@ function bigCard(t,list,go){
   const linkList=(head,xs)=>xs.length?el('div',{className:'box'},el('h3',{textContent:head}),el('div',{className:'links'},...xs.map(x=>el('button',{textContent:x.title,onclick:()=>show(x)})))):null;
   const what=isAsk?'Answer the question above, let the AI pick its recommendation, or ask it to explain the question better.'
     
-    :t.status==='idea'?'An idea, not decided yet. Make it ready for the AI, or drop it.'
-    :t.status==='ready'?'Waiting for the AI. You can move it to the front, back to ideas, or drop it.'
+    :at==='idea'?'In the backlog. Put it into the active epic, or drop it.'
+    :at==='ready'?'Waiting for the AI. You can move it to the front, back to ideas, or drop it.'
     :t.status==='doing'?'The AI works on it now.':'Settled. Reopen it if it broke again.';
   const card=colour(el('article',{className:'card'},tags,el('h2',{textContent:t.title||'Untitled'}),
     isAsk?el('div',{className:'box ask'},el('h3',{textContent:'The AI asks'}),el('p',{textContent:t.question})):null,
     isAsk?box('What led to this question',t.context):null,
     el('div',{className:'box'},el('h3',{textContent:'What to do'}),el('p',{textContent:what})),
     box('Notes',t.note),
+    Array.isArray(t.steps)&&t.steps.length?box('Steps',t.steps.map(x=>(x.done?'☑ ':'☐ ')+x.t).join('\n')):null,
     t.answer?el('div',{className:'box'},el('h3',{textContent:'Your answer'}),el('p',{className:'note',textContent:t.answer})):null,
     linkList('Waits for',w),linkList('Other tasks wait for this',n)),t);
   const after=()=>go&&go();
@@ -192,14 +197,14 @@ function bigCard(t,list,go){
   if(isAsk)acts=[B(opts?'Write my own answer':'Answer',opts?'':'main',()=>ask('Your answer','Write your answer','Send the answer',v=>change(t.id,{answer:v}))),
     B('You decide','',async()=>{if(await change(t.id,{answer:'You decide: take your recommendation.'}))after();}),
     B('Explain it better','',async()=>{if(await change(t.id,{answer:'Please explain the question more simply.'}))after();})];
-  else if(t.status==='idea')acts=[B('Make it ready','main',async()=>{if(await ch({status:'ready',order:last('ready')}))after();})];
+  else if(at==='idea')acts=[B('Put it into the active epic','main',async()=>{if(await ch({status:'ready',epic:(nowEpic()||{}).id||'',order:last('ready')}))after();})];
   else if(t.status==='ready')acts=[B('Do it first','main',async()=>{if(await ch({priority:1,order:first('ready')}))after();}),
     B('Back to ideas','',async()=>{if(await ch({status:'idea',order:last('idea')}))after();})];
   else if(t.status==='done')acts=[B('Reopen: broke again…','bad',()=>ask('What broke?','What you saw','Send it back to the AI',back))];
   card.append(el('div',{className:'act'},...acts,el('span',{className:'gap'}),B('Edit','',()=>edit(t)),t.status!=='doing'?drop:null),why);
   return card;}
 
-function show(t){pick=t.id;col=t.status;location.hash='#tasks';draw();}
+function show(t){if(isEpic(t))return edit(t);pick=t.id;col=colOf(t);location.hash='#tasks';draw();}
 
 function drawTurn(){if($('turn').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
   const list=turnList();turnAt=Math.max(0,Math.min(turnAt,list.length-1));const t=list[turnAt];
@@ -216,29 +221,29 @@ function row(t,onclick,cur){const r=colour(el('button',{className:'row',onclick}
 /* ---------- all tasks: pick a column, then a card ---------- */
 const shown=t=>(!kinds.size||kinds.has(t.type))&&(!find||(t.title+' '+(t.note||'')).toLowerCase().includes(find));
 function drawTasks(){
-  $('cols').replaceChildren(...COLS.map(([id,name,hint])=>{const b=el('button',{className:'chip',title:hint,textContent:name+' '+tasks.filter(t=>t.status===id).length});
+  $('cols').replaceChildren(...COLS.map(([id,name,hint])=>{const b=el('button',{className:'chip',title:hint,textContent:name+' '+stories().filter(t=>colOf(t)===id).length});
     b.setAttribute('aria-pressed',col===id);b.onclick=()=>{col=id;pick=null;try{localStorage.setItem('gd-col',id);}catch(e){}draw();};return b;}));
-  const list=tasks.filter(t=>t.status===col&&shown(t)).sort(col==='done'?(a,b)=>(b.order||0)-(a.order||0):rank);
-  let t=byId(pick);if(!t||t.status!==col||!list.includes(t))t=list[0];
+  const list=stories().filter(t=>colOf(t)===col&&shown(t)).sort(col==='done'?(a,b)=>(b.order||0)-(a.order||0):rank);
+  let t=byId(pick);if(!t||colOf(t)!==col||!list.includes(t))t=list[0];
   $('list').replaceChildren(...list.map(x=>row(x,()=>{pick=x.id;draw();if(innerWidth<860)$('tasks-card').scrollIntoView({behavior:'smooth'});},x===t)),
-    list.length?null:el('p',{className:'small',textContent:'No tasks here.'}));
+    ...(list.length?[]:[el('p',{className:'small',textContent:'No tasks here.'})]));
   if(!$('tasks-card').contains(document.activeElement)||document.activeElement.tagName!=='TEXTAREA')$('tasks-card').replaceChildren(bigCard(t,list,()=>{}));}
 
-/* ---------- plan: the milestone route ---------- */
+/* ---------- plan: the epics in order ---------- */
 const SC={idea:'var(--line)',ready:'var(--muted)',doing:'var(--accent)',done:'var(--good)'};
-function drawPlan(){const m=nowMs(),rows=[...ROAD,{id:'',name:'No milestone',goal:'Tasks not placed on the route yet.'}];
+function drawPlan(){const m=nowEpic(),rows=[...tasks.filter(isEpic).sort((a,b)=>(a.order||0)-(b.order||0)).map(e=>({id:e.id,name:e.title,goal:e.note||'',e})),{id:'',name:'Backlog',goal:'Not in an epic yet. Sorted when an epic ends.'}];
   $('legend').replaceChildren(...COLS.map(([id,name])=>el('span',{className:'tag'},el('i',{className:'dot',style:'--c:'+SC[id]}),name)));
-  $('route').replaceChildren(...rows.flatMap(r=>{const list=tasks.filter(t=>(r.id?String(t.milestone).toUpperCase()===r.id:!MS.includes(String(t.milestone).toUpperCase()))&&shown(t)).sort(rank);
-    if(!r.id&&!list.length)return [];const tot=list.filter(t=>t.status!=='idea').length||1,dn=list.filter(t=>t.status==='done').length;
+  $('route').replaceChildren(...rows.flatMap(r=>{const list=stories().filter(t=>(r.id?t.epic===r.id:!byId(t.epic)&&t.status!=='done')&&shown(t)).sort(rank);
+    if(!r.id&&!list.length)return [];const tot=list.length||1,dn=list.filter(t=>t.status==='done').length;
     const bar=el('div',{className:'prog',role:'img'},...['done','doing'].map(s=>el('i',{style:'width:'+(100*list.filter(t=>t.status===s).length/tot)+'%;background:'+SC[s]})));
     bar.setAttribute('aria-label',dn+' of '+tot+' done');
     return el('section',{className:'ms'+(m&&r.id===m.id?' now':'')},
-      el('div',{},el('small',{textContent:(r.id||'')+(m&&r.id===m.id?' · now':'')}),el('h3',{textContent:r.name}),el('p',{className:'small',textContent:r.goal}),el('small',{textContent:dn+' of '+tot+' done'})),
+      el('div',{},el('small',{textContent:r.e?(r.e.status==='doing'?'Now':r.e.status==='done'?'Done':'Later'):''}),el('h3',{textContent:r.name}),el('p',{className:'small',textContent:r.goal}),el('small',{textContent:r.id?(list.length?dn+' of '+list.length+' stories done':'Stories come when it starts'):list.length+' cards'})),
       el('div',{},bar,el('div',{className:'pills'},...list.map(t=>{const p=colour(el('button',{className:'pill '+t.status,title:colName(t.status),onclick:()=>show(t)},el('i',{className:'dot',style:'--c:'+SC[t.status]}),t.title),t);return p;}))));}));}
 
-function drawSum(){const m=nowMs(),n=next(),a=tasks.filter(asks).length;
+function drawSum(){const m=nowEpic(),n=next(),a=tasks.filter(asks).length;
   $('n-turn').textContent=a||'';
-  $('sum').replaceChildren(m?el('span',{},'Now ',el('b',{textContent:m.id+' · '+m.name})):null,el('span',{},'❔ ',el('b',{textContent:String(a)}),' to answer'),
+  $('sum').replaceChildren(m?el('span',{},'Now ',el('b',{textContent:m.title})):null,el('span',{},'❔ ',el('b',{textContent:String(a)}),' to answer'),
     el('span',{},'Next for the AI: ',el('b',{textContent:n?n.title:'nothing ready'})));}
 
 /* ---------- edit dialog ---------- */
@@ -247,23 +252,24 @@ fill('f-status',COLS);fill('f-type',TYPES);fill('f-priority',PRIO);fill('f-size'
 function edit(t){open=t;const v=(k,d)=>t&&t[k]!=null?t[k]:d;$('e-head').textContent=t?'Edit task':'New task';
   $('f-title').value=v('title','');$('f-note').value=v('note','');$('f-status').value=v('status','idea');$('f-type').value=v('type','design');
   $('f-priority').value=v('priority',2);$('f-size').value=v('size','S');$('f-milestone').value=String(v('milestone',(nowMs()||{}).id||'')).toUpperCase();$('f-question').value=v('question','');
+  $('f-epic').replaceChildren(el('option',{value:'',textContent:'Backlog'}),...tasks.filter(x=>isEpic(x)&&x!==t).map(x=>el('option',{value:x.id,textContent:x.title,selected:x.id===v('epic','')})));
   $('f-wait').replaceChildren(...tasks.filter(x=>x!==t&&x.status!=='done').sort(rank).map(x=>el('option',{value:x.id,textContent:x.title,selected:(v('blockedBy',[])).includes(x.id)})));
   $('edit').showModal();$('f-title').focus();}
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('edit').close();
 $('edit').querySelector('form').onsubmit=async e=>{e.preventDefault();const status=$('f-status').value,q=$('f-question').value.trim();
   const data={title:$('f-title').value.trim(),note:$('f-note').value.trim(),status,type:$('f-type').value,priority:+$('f-priority').value,size:$('f-size').value,
-    milestone:$('f-milestone').value,blockedBy:[...$('f-wait').selectedOptions].map(o=>o.value),question:q};
+    milestone:$('f-milestone').value,epic:$('f-epic').value,blockedBy:[...$('f-wait').selectedOptions].map(o=>o.value),question:q};
   if(open&&q!==(open.question||''))data.answer='';
   if(!open||open.status!==status)data.order=last(status);
   if(await write(()=>open?db.doc('tasks/'+open.id).update(data):db.collection('tasks').add(data)))$('edit').close();};
 
-$('kinds').replaceChildren(...TYPES.map(([id,name])=>{const b=el('button',{className:'chip'},el('i',{className:'dot',style:'--c:var(--'+id+')'}),name);b.setAttribute('aria-pressed',kinds.has(id));
+$('kinds').replaceChildren(...TYPES.filter(t=>t[0]!=='epic').map(([id,name])=>{const b=el('button',{className:'chip'},el('i',{className:'dot',style:'--c:var(--'+id+')'}),name);b.setAttribute('aria-pressed',kinds.has(id));
   b.onclick=()=>{kinds.has(id)?kinds.delete(id):kinds.add(id);b.setAttribute('aria-pressed',kinds.has(id));try{localStorage.setItem('gd-kinds',JSON.stringify([...kinds]));}catch(e){}draw();};return b;}));
 $('find').oninput=()=>{find=$('find').value.trim().toLowerCase();draw();};
 
 /* Copy as text: the whole board in plain lines, for pasting into a chat. */
 $('copy').onclick=async()=>{const line=t=>'- ['+t.id+'] '+t.title+' · '+[t.type,t.milestone,t.priority===1?'high':t.priority===3?'low':'',t.size].filter(Boolean).join(' · ')+(waits(t).length?' · waits for '+waits(t).map(x=>x.id).join(','):'')+(asks(t)?'\n  ❔ '+t.question:'');
-  const txt=COLS.map(([id,name])=>'## '+name+'\n'+tasks.filter(t=>t.status===id).sort(rank).map(line).join('\n')).join('\n\n');
+  const txt=COLS.map(([id,name])=>'## '+name+'\n'+stories().filter(t=>colOf(t)===id).sort(rank).map(line).join('\n')).join('\n\n');
   try{await navigator.clipboard.writeText(txt);say('Copied.');}catch(e){say('Copying is not allowed here.');}};
 addEventListener('claude:export',e=>e.detail.setRows('#list',tasks.map(t=>({Task:t.title,Column:colName(t.status),Kind:typeName(t.type),Milestone:t.milestone||'',Priority:prio(t),Notes:t.note||'',Question:t.question||'',Answer:t.answer||''}))));
 
