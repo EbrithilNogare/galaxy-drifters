@@ -31,8 +31,9 @@ Unity locks a project it has open: if the editor is open the tool says so, and t
 | Workflow | When | What |
 |---|---|---|
 | `check.yml` | every push | `node tools/check.js` and the guard over all history |
-| `unity-check.yml` | push touching `game/` or `data/` | GameCI test runner: import, compile, tests, then fails if Unity rewrote a tracked file. No build, about 10–15 min |
+| `unity-check.yml` | push touching `game/` or `data/` | GameCI test runner: import, compile, all Unity tests, then fails if Unity rewrote a tracked file. No build |
 | `build-web.yml` | every push to `main` that touches `game/`; by hand | GameCI builder: release web build → GitHub Pages (each finished task is deployed, decision 2026-12-10). Input `dev`: dev build as an artifact only, never on Pages. Sizes in the run summary |
+| `nightly.yml` | every night; by hand (`node tools/ci.js start nightly.yml -f hours=24`) | The heavy end-to-end tests (`docs/testing.md` → Nightly) |
 | `build-android.yml` | **by hand, the user** | Android APK (debug signing) as an artifact; `versionCode` = commit count |
 | `build-ios.yml` | **by hand, the user** | GameCI makes the Xcode project on Ubuntu, `xcodebuild` without signing on GitHub's macOS machine (free for a public repository) |
 | `deploy-server.yml` | tag `vX.Y`; by hand | Deploys the server: migrations, Worker secrets from GitHub, deploy, smoke test (`tools/smoke.js`); the Worker then serves `data/` at `GET /config` |
@@ -47,23 +48,9 @@ When GameCI reports an expired licence: the user activates again in Unity Hub an
 `https://ebrithilnogare.github.io/galaxy-drifters/`, source "GitHub Actions". **Compression: gzip only, with Unity's decompression fallback** (decided 2026-12-09, reasons in `docs/decisions.md`).
 Size and start time rules: `docs/quality.md`. The page's Content-Security-Policy: `docs/security.md`.
 
-## Build speed and size (task build-fast, measured 2026-12-10 on the PC, one run each, about ±10 %)
-Release web build, Bee cache deleted before each run (`Build WebGL` seconds from Unity; gzip bytes of `Build/`, the whole download). Each row adds one setting to the rows above it.
-| Setting | Build | Download | What it does |
-|---|---:|---:|---|
-| Before (template packages, default stripping, "BuildTimes") | 174 s | 13.84 MB | |
-| Drop unused packages (`docs/dependencies.md`) | 165 s | 13.70 MB | −0.14 MB code, fewer assemblies to import; no change in build time |
-| WebGL code optimization **DiskSize** (`Build.cs`, release) | 169 s | 12.67 MB | −1.0 MB wasm at the same build time. **Release uses it** |
-| DiskSize**LTO** instead | 316 s | 12.83 MB | link-time optimization: twice the build time and bigger than DiskSize here. Not used |
-| Managed stripping **Medium** | 138 s | 11.29 MB | −1.4 MB, faster build |
-| Managed stripping **High** (`ProjectSetup`, all three players) | 147 s | 10.88 MB | −0.4 MB more than Medium, same build time. **Used**; a `link.xml` was not needed (glTFast and the Input System load; Debug menu shows ships and rocks) |
-| IL2CPP code generation **OptimizeSize** (`ProjectSetup`, web only) | 89 s | 9.59 MB | −1.3 MB and a much faster C++ step; some runtime speed is traded away (not measured). Android and iOS keep OptimizeSpeed |
-Dev build (`-dev`, `Build.cs` uses code optimization **BuildTimes**, no gzip): cold build 127 s → 79 s, `web.wasm` 81 MB → 42 MB, whole download 91 MB → 49 MB; a run with nothing changed takes about 11 s (Bee's cache).
-**Newtonsoft's cost (measured 2026-12-10, task unity-shell, release, gzip):** 9.59 MB → 11.80 MB (data 2.92 → 3.51, wasm 6.55 → 8.17) came with task sim-core, which installed `com.unity.nuget.newtonsoft-json`, before any game code called it. Today's game is 11.80 MB too, and so is the same code with the data load cut out: the cost is the package being installed (after stripping High `Newtonsoft.Json` 0.4 MB, `System.Xml` 1.0 MB, `System.Data` 0.6 MB stay, unpacked; its own `link.xml` keeps 25 `System.ComponentModel` converters), not our use. First load (`tools/play.js`, localhost, to a calm picture): GPU phone 1.27 s, desktop 0.70 s (without the data load 1.21, 0.67 s); SwiftShader 2.4, 2.0 s. **Trimming it (task json-reader, same day):** the package's `link.xml` is not even passed to the linker (UnityLinker's command line lists only Unity's and our own link files), so an embedded copy without it changed nothing (wasm byte for byte the same); a build whose code used only `JArray.Parse` (no serializer) was still 11.67 MB (`System.Xml` and `System.Data` stay, `Newtonsoft.Json` 0.38 MB unpacked): +2.2 MB whatever we call. So it was replaced by our own JSON reader (`GD.Data.Json`): release gzip 9.60 MB (data 2.93, wasm 6.55, framework 0.07; 9,601,657 bytes with the loader, after the float writer was made runtime-independent), first load GPU phone 1.18 s, desktop 0.64 s; SwiftShader 2.5, 1.6 s. On a real Android phone (the user, 2026-12-18, live Pages build): about 2 s to download and 1 s to load until the ship shows; iPhone not measured yet.
-Already at the cheapest value, so unchanged: exception support "explicitly thrown only", debug symbols off, `stripEngineCode` on. The editor user setting for code optimization is not tracked, so `Build.cs` sets it on every web build.
-**GitHub:** the build step is the Docker image pull (about 3 min, cannot be cached) plus Unity. Unity's C++ step needs `Library/Bee`: with it 98 s (run 48421495364), without a usable one 354 s (run 48426604557, though the cache was "hit": its Bee was not reusable; cause not found).
-The old key hashed `Assets/**`, so an asset change used the older-cache fallback and an unchanged hash restored an old entry without ever saving a newer one. The key is now `library-<kind>-<hash of ProjectVersion.txt>-<commit>` with the restore key
-`library-<kind>-<hash of ProjectVersion.txt>-`: every run starts from the newest Library of the same Unity version and saves its own (about 580 MB each; GitHub drops the oldest at 10 GB). The first run after the change starts cold. Effect on GitHub times: not measured yet (a workflow run is the orchestrator's).
+## Build speed and size
+Release web builds use code optimization DiskSize, managed stripping High and IL2CPP OptimizeSize (web only); dev builds use BuildTimes and no gzip. DiskSizeLTO was slower and no smaller. `Build.cs` sets the code optimization on every web build, because the editor does not track it.
+GitHub keeps one `Library` cache per run (key: kind, Unity version, commit) and starts from the newest. A slow run usually means its `Library/Bee` could not be reused.
 
 ## Live now (2026-12-10; web build 2026-12-12)
 | Part | State |
@@ -98,7 +85,7 @@ The old key hashed `Assets/**`, so an asset change used the older-cache fallback
 **CPU budget: every request under 10 ms, aim for 2 ms.** The free plan stops a request after 10 ms of processor time (waiting does not count). Nothing slow on the server:
 password hashing sized to fit (`docs/security.md` has the one description), no save parsing, small JSON only. Every endpoint has a test that fails if it starts heavy work.
 No load test runs against the live server (decision 2026-12-12): the CPU of the routes is held by the Worker tests and read by hand from Cloudflare's analytics (`cpuTimeP99`, the runbook below). The bcrypt routes (register, login, password change, account delete) have a p99 close to 10 ms by design (below); over 10 ms is a known problem to fix.
-**Measured** (bcryptjs cost 5, node 22, cloud session, 2026-12-12). Warm isolate, 200 runs: one hash or one compare p50 2.5 ms, p99 about 5 ms; hash + compare (password change; account delete runs one compare) p50 5.2 ms, p99 9–11 ms. Cold isolate, 20 fresh processes: without warm-up the first hash costs p50 13 ms, p95 19 ms (over the limit), so `password.ts` runs one compare when the isolate starts (12–13 ms of start-up time, not request time); after it the first hash is p50 5 ms, p95 7.6 ms, and hash + compare p50 5.2 ms, worst 7–13 ms. Login and register do one bcrypt run each. Measure live after the deploy.
+One bcrypt run (cost 5) takes about 2.5 ms warm. `password.ts` runs one compare when the isolate starts, because a cold first hash is over the limit.
 
 **Free for up to 100 players a day** (each about 40 requests, 15 saves): about 4 000 of 100 000 requests, 1 500 of 100 000 database writes, a few MB of 5 GB, about 4 000 of 200 000 log lines.
 GitHub Pages and Actions are free for a public repository. Over a limit, requests fail until midnight UTC and the game keeps playing and saving on the device.
