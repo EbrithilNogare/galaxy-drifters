@@ -9,8 +9,7 @@ using UnityEngine;
 
 namespace GD.Features.Jump.Editor
 {
-    /// <summary>The jump panel's pictures for <c>node tools/unity.js shot</c>, over the game with its HUD: the ship in Sol's jump ring, in the arc of a made-up neighbour (the star map's Narrows, drawn at 25° from Sol; the real data lays out only Sol,
-    /// so it has no arc yet), charging, four seconds in, on a desktop (out/unity/jump.png) and on a phone (jump-phone.png), and before the press with the arrow toward it (jump-ready.png). The drive, the cells and the press are the Sim's own commands; afterwards the charge is stopped and the ship, the drive and the arcs are as before.</summary>
+    /// <summary>The jump panel's pictures for <c>node tools/unity.js shot</c>, over the game with its HUD: the ship in Sol's jump ring, in the arc of the Narrows (drawn at 25° from Sol), charging, four seconds in, on a desktop (out/unity/jump.png) and on a phone (jump-phone.png), and before the press with the arrow toward it (jump-ready.png). The drive, the cells and the press are the Sim's own commands; afterwards the charge is stopped and the ship, the drive and the arcs are as before.</summary>
     public static class JumpShot
     {
         [SnapshotShot(15)]

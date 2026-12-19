@@ -1,3 +1,4 @@
 [
-  { "id": "sol", "system": "sol", "rimGap": 50, "count": 50, "beltRadius": 205, "beltShare": 0.92, "ores": ["iron"], "weights": [1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
+  { "id": "sol", "system": "sol", "rimGap": 50, "count": 50, "beltRadius": 205, "beltShare": 0.92, "ores": ["iron"], "weights": [1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "narrows", "system": "narrows", "rimGap": 50, "count": 50, "beltRadius": 205, "beltShare": 0.92, "ores": ["cobalt", "copper"], "weights": [3, 2], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
 ]

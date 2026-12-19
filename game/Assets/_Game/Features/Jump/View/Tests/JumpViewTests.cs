@@ -1,3 +1,4 @@
+using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.EditorTools;
@@ -9,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Jump.View.Tests
 {
-    /// <summary>The jump panel on the real game: Sol has no arc today, so nothing shows; with a made-up neighbour (the star map's Narrows) and the ship in its arc the panel shows the key and the name, a press without the drive says why
+    /// <summary>The jump panel on the real game: with no gates charted nothing shows; with Sol's Narrows arc and the ship in its arc the panel shows the key and the name, a press without the drive says why
     /// in the amber line, with the drive the key starts the charge and says Stop, and the Map card's note follows the drive.</summary>
     public class JumpViewTests
     {
@@ -54,9 +55,10 @@ namespace GD.Features.Jump.View.Tests
         }
 
         [Test]
-        public void SolHasNoArcSoNoPanelShowsAnywhereOnTheRing()
+        public void ASystemWithNoArcShowsNoPanelAnywhereOnTheRing()
         {
-            Assert.That(jumps.Gates, Is.Empty);
+            Assert.That(jumps.Gates.Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "Sol has one arc today: the Narrows, built");
+            jumps.Chart(new JumpGate[0]);   // a system none of whose neighbours is built (the Shallows' side of Sol, before the Narrows)
             for (int deg = 0; deg < 360; deg += 30)
             {
                 InTheArc(deg);

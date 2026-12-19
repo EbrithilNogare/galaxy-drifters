@@ -778,6 +778,26 @@ window.GDD_DATA = {
    "phoneTapMin": 56
   }
  ],
+ "icefields": [
+  {
+   "id": "narrows",
+   "system": "narrows",
+   "fromX": -215,
+   "fromY": -330,
+   "toX": -150,
+   "toY": 260,
+   "width": 36,
+   "count": 360,
+   "sizeMin": 2.5,
+   "sizeMax": 4.5,
+   "seed": 7,
+   "slow": 0.3,
+   "grip": 12,
+   "touch": 2,
+   "tint": "#bcd8ec",
+   "glow": 0.04
+  }
+ ],
  "jump": [
   {
    "id": "default",
@@ -1881,6 +1901,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "narrows",
+   "system": "narrows",
+   "rimGap": 50,
+   "count": 50,
+   "beltRadius": 205,
+   "beltShare": 0.92,
+   "ores": [
+    "cobalt",
+    "copper"
+   ],
+   "weights": [
+    3,
+    2
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2303,6 +2345,70 @@ window.GDD_DATA = {
    "x": 40,
    "y": 82,
    "rich": 1.5
+  },
+  {
+   "id": "narrows-1",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": -30,
+   "y": 11,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-2",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": 4,
+   "y": -21,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-3",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": -66,
+   "y": -30,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-4",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": -72,
+   "y": 42,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-5",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": -18,
+   "y": 62,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-6",
+   "system": "narrows",
+   "ore": "cobalt",
+   "x": -2,
+   "y": -72,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-7",
+   "system": "narrows",
+   "ore": "copper",
+   "x": -112,
+   "y": 8,
+   "rich": 1.5
+  },
+  {
+   "id": "narrows-8",
+   "system": "narrows",
+   "ore": "copper",
+   "x": 40,
+   "y": 82,
+   "rich": 1.5
   }
  ],
  "ships": [
@@ -2534,6 +2640,36 @@ window.GDD_DATA = {
     "shield",
     "laser",
     "thruster"
+   ]
+  },
+  {
+   "id": "narrows",
+   "station": "Rime Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "narrows2",
+   "station": "Rime Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
    ]
   }
  ],
@@ -3182,6 +3318,32 @@ window.GDD_DATA = {
    "reach": 4,
    "exposure": 2,
    "size": 1
+  },
+  {
+   "id": "red-dwarf",
+   "name": "Red dwarf",
+   "look": "A small dull disc, deep orange in the middle and blood red at the rim, a few dark spots, a faint red halo: a cold star far off.",
+   "core": "#ff7a45",
+   "edge": "#6e0f08",
+   "corona": "#c02a14",
+   "limb": 1.4,
+   "grain": 0.14,
+   "grainScale": 9,
+   "spots": 0.4,
+   "facets": 0,
+   "coronaSize": 0.1,
+   "coronaStrength": 0.7,
+   "streamers": 0.15,
+   "haloSize": 0.55,
+   "haloStrength": 0.08,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 0.85,
+   "size": 1
   }
  ],
  "systems": [
@@ -3662,6 +3824,203 @@ window.GDD_DATA = {
     }
    ],
    "trafficFrom": 460
+  },
+  {
+   "id": "narrows",
+   "name": "The Narrows",
+   "star": "red dwarf",
+   "zone": "frontier",
+   "bodies": [
+    {
+     "name": "Cinder",
+     "type": "rocky",
+     "au": 0.05,
+     "period": 9.13,
+     "l0": 40,
+     "e": 0.04,
+     "peri": 20
+    },
+    {
+     "name": "Hearth",
+     "type": "rocky",
+     "au": 0.11,
+     "period": 29.8,
+     "l0": 210,
+     "e": 0.02,
+     "peri": 100
+    },
+    {
+     "name": "Rime",
+     "type": "gas",
+     "au": 0.32,
+     "period": 147.9,
+     "l0": 305,
+     "e": 0.05,
+     "peri": 250,
+     "station": "wheel"
+    },
+    {
+     "name": "The Fringe",
+     "type": "belt",
+     "au": 0.8
+    }
+   ],
+   "backdropBodies": [
+    {
+     "name": "Shard",
+     "type": "moon",
+     "au": 0.0012,
+     "period": 6.4,
+     "l0": 130,
+     "around": "Rime"
+    }
+   ],
+   "startX": 0,
+   "startY": 0,
+   "starX": -250,
+   "starY": 25,
+   "crossSeconds": 420,
+   "orbitsTo": 0.9,
+   "stations": [
+    {
+     "name": "Rime Station",
+     "body": "Rime",
+     "model": "station_wheel",
+     "x": 118,
+     "y": 4,
+     "cells": 150
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "red-dwarf",
+     "layer": "planets",
+     "x": -190,
+     "y": 80,
+     "depth": 190,
+     "size": 10
+    },
+    {
+     "id": "rime",
+     "body": "Rime",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 55,
+     "y": 125,
+     "depth": 120,
+     "size": 34,
+     "tint": "#9fcdf2",
+     "mute": 0.65
+    },
+    {
+     "id": "shard",
+     "body": "Shard",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 16,
+     "depth": 118,
+     "size": 5,
+     "tint": "#b9c4cc",
+     "mute": 0.6
+    },
+    {
+     "id": "cinder",
+     "body": "Cinder",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 170,
+     "size": 5,
+     "tint": "#6d4a3e",
+     "mute": 0.5
+    },
+    {
+     "id": "hearth",
+     "body": "Hearth",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 150,
+     "size": 8,
+     "tint": "#8f6048",
+     "mute": 0.45
+    }
+   ],
+   "homes": [
+    {
+     "id": "inner",
+     "x": 0,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "lane-east",
+     "x": -60,
+     "y": -120,
+     "radius": 80
+    },
+    {
+     "id": "far-west",
+     "x": -600,
+     "y": -100,
+     "radius": 90
+    },
+    {
+     "id": "raider-den",
+     "x": -160,
+     "y": 170,
+     "radius": 60
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "far-west"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "maxf",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Rime Station"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "raider-den"
+    }
+   ],
+   "trafficFrom": 520
   }
  ],
  "trade": [

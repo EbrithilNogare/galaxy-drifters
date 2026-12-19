@@ -1,5 +1,7 @@
 [
   { "id": "earth",  "station": "Earth Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
   { "id": "earth2", "station": "Earth Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "earth3", "station": "Earth Station", "mark": 3, "modules": ["cargo", "shield", "laser", "thruster"] }
+  { "id": "earth3", "station": "Earth Station", "mark": 3, "modules": ["cargo", "shield", "laser", "thruster"] },
+  { "id": "narrows",  "station": "Rime Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
+  { "id": "narrows2", "station": "Rime Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] }
 ]

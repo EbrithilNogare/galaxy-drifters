@@ -49,7 +49,7 @@ namespace GD.Features.Mining.Tests
             Assert.That(Rocks(sim).Count, Is.EqualTo(8), "the 8 rocks of data/rocks.json; nothing is laid where no circle says the system is");
         }
 
-        static OreField Field() => AppSimTests.RepoData().Get(OreField.Topic()).Single();
+        static OreField Field() => AppSimTests.RepoData().Get(OreField.Topic()).Single(o => o.System == "sol");   // Sol's field: the Narrows has its own (NarrowsTests)
 
         /// <summary>What picking up a rock does to the world: it is marked taken (Mining does it when the ship reaches the rock); the rest is the rules' own.</summary>
         static void Take(Simulation sim, int rock) => sim.World.Pickups.Get(rock).Taken = sim.Tick;

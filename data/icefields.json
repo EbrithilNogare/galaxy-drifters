@@ -1,0 +1,4 @@
+[
+  { "id": "narrows", "system": "narrows", "fromX": -215, "fromY": -330, "toX": -150, "toY": 260, "width": 36, "count": 360, "sizeMin": 2.5, "sizeMax": 4.5, "seed": 7,
+    "slow": 0.3, "grip": 12, "touch": 2, "tint": "#bcd8ec", "glow": 0.04 }
+]

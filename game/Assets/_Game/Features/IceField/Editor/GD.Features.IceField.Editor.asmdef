@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.IceField.Editor",
+    "rootNamespace": "GD.Features.IceField.Editor",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.IceField.Sim", "GD.Features.IceField.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

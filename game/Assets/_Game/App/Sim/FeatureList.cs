@@ -32,6 +32,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.CloudSave.Sim.CloudSaveFeature.Topics());
             topics.AddRange(GD.Features.Map.Sim.MapFeature.Topics());
             topics.AddRange(GD.Features.Jump.Sim.JumpFeature.Topics());
+            topics.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Topics());
             return topics.ToArray();
         }
 
@@ -59,6 +60,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
             systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)
             systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
+            systems.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Systems(data, system));   // after Flight and Sol's pilots (they set the velocity), before Motion: a ship touching ice is slowed in the tick it moves
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();
         }

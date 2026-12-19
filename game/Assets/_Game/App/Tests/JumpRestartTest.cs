@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 namespace GD.App.Tests
 {
     /// <summary>A jump in the running game (docs/design/05-energy-flight.md → Jumps between systems): the charge ends, the clock stops, the save of the next system waits while the flash plays and the device save is held, no second jump
-    /// comes, then Boot is built again from that save: the ship in the arc that faces back, one cell spent, the drive owned, the jump counted, nothing held. The data lays out only Sol, so the made-up arc leads from Sol to Sol, drawn
+    /// comes, then Boot is built again from that save: the ship in the arc that faces back, one cell spent, the drive owned, the jump counted, nothing held. The data lays out Sol and the Narrows, so the made-up arc (charted over the real one) leads from Sol to Sol, drawn
     /// where the map draws the Narrows. Run once with the device save off (the Editor: the save goes over in memory) and once on (it is written, as on the web); the player's own PlayerPrefs save is put aside and back.</summary>
     public class JumpRestartTest
     {

@@ -6,7 +6,7 @@ using GD.Data;
 namespace GD.Features.Sol.Sim
 {
     /// <summary>A star system and how the game lays it out on the play plane, one entry of data/systems.json (docs/design/03-universe-zones.md).
-    /// Today only Sol, the start. <see cref="Bodies"/> is the design's list of planets (the design document draws it, au = real distance from
+    /// Today Sol (the start) and the Narrows. <see cref="Bodies"/> is the design's list of planets (the design document draws it, au = real distance from
     /// the star); the rest is what the game needs: where the player starts, the stations (true size, on the plane), the background bodies
     /// (not to scale: planets and suns are pictures, layer "planets" of data/layers.json; the planets sit where they are today on their orbits: <see cref="Sky"/>), and the cast:
     /// every ship that flies in the system, with its home (<see cref="CastMember"/>).

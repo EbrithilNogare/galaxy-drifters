@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>A jump in the whole game (docs/design/05-energy-flight.md → Jumps between systems): the arcs come from the star map's neighbours that systems.json lays out, and a finished jump becomes a save that builds the next
-    /// system with the ship in its arc that faces back. The neighbours here are SecondSystemTests' made-up system under the star map's names "narrows" and "shallows", added to the data in memory, never to data/.</summary>
+    /// system with the ship in its arc that faces back. The Narrows is real (data/systems.json); the Shallows, Sol's other neighbour, is SecondSystemTests' made-up system under the star map's name, added to the data in memory, never to data/.</summary>
     public class JumpTravelTests
     {
         static Dictionary<string, string> Files(params string[] ids)
@@ -18,6 +18,7 @@ namespace GD.App.Sim.Tests
             var files = AppSimTests.RepoFiles();
             foreach (var id in ids)
             {
+                if (files["systems"].Contains("\"id\": \"" + id + "\"")) continue;   // already laid out by data/ (the Narrows)
                 files["systems"] = SecondSystemTests.Append(files["systems"], SecondSystemTests.Entry.Replace("testbed", id));
                 files["orefield"] = SecondSystemTests.Append(files["orefield"], SecondSystemTests.Field.Replace("testbed", id));
                 files["rocks"] = SecondSystemTests.Append(files["rocks"], SecondSystemTests.Rock1.Replace("testbed", id));
@@ -38,20 +39,20 @@ namespace GD.App.Sim.Tests
         [Test]
         public void SolHasAnArcForEachNeighbourTheDataLaysOutFacingWhereTheMapDrawsItAndNoneToday()
         {
-            Assert.That(Travel.Gates(AppSimTests.RepoData(), "sol"), Is.Empty, "only Sol can be flown today: no arc yet");
-            Assert.That(Travel.Uncharted(AppSimTests.RepoData(), "sol"), Is.EqualTo(new[] { "narrows", "shallows" }), "its neighbours on the map, no arc yet");
-            var data = Data("narrows", "shallows");
+            Assert.That(Travel.Gates(AppSimTests.RepoData(), "sol").Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "the Narrows is built: Sol has its arc; the Shallows is not, so none");
+            Assert.That(Travel.Uncharted(AppSimTests.RepoData(), "sol"), Is.EqualTo(new[] { "shallows" }), "its other neighbour on the map, no arc yet");
+            var data = Data("shallows");
             var plan = new MapPlan(data);
             var both = Travel.Gates(data, "sol");
             Assert.That(both.Select(g => (g.Target, g.Name)), Is.EqualTo(new[] { ("narrows", "The Narrows"), ("shallows", "The Shallows") }));
             Assert.That(both.Select(g => (double)g.Degrees), Is.EqualTo(new[] { 25.0, 164.0 }).Within(1.0), "where the map draws them: the Narrows up and right of Sol, the Shallows to its left");
             foreach (var g in both) Assert.That(JumpFeature.Between(g.Degrees, Line(plan, "sol", g.Target)), Is.EqualTo(0).Within(1e-3), g.Target);
-            Assert.That(Travel.Gates(Data("narrows"), "sol").Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "a neighbour missing from systems.json gets no arc");
-            Assert.That(Travel.Uncharted(Data("narrows"), "sol"), Is.EqualTo(new[] { "shallows" }));
-            var back = Travel.Gates(Data("narrows"), "narrows");
+            Assert.That(Travel.Gates(Data(), "sol").Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "a neighbour missing from systems.json gets no arc");
+            Assert.That(Travel.Uncharted(Data(), "sol"), Is.EqualTo(new[] { "shallows" }));
+            var back = Travel.Gates(Data(), "narrows");
             Assert.That(back.Select(g => g.Target), Is.EqualTo(new[] { "sol" }));
             Assert.That(JumpFeature.Between(back[0].Degrees, both[0].Degrees + 180.0), Is.EqualTo(0).Within(1e-3), "the arc back is the same line the other way");
-            Assert.That(Travel.Gates(Data("narrows"), "nowhere"), Is.Empty);
+            Assert.That(Travel.Gates(Data(), "nowhere"), Is.Empty);
         }
 
         /// <summary>Where two neighbours are drawn closer than an arc is wide, their arcs share part of the ring (the first gate wins there). Only the Shroud has such systems today (its irregular map is shaken); no rule for them yet:
@@ -85,7 +86,7 @@ namespace GD.App.Sim.Tests
         [Test]
         public void AJumpFromSolArrivesInTheNarrowsAtTheArcFacingBackWithTheCargoAndOneCellLess()
         {
-            var data = Data("narrows");
+            var data = Data();
             var sim = NewGame.Create(1, data, out var player);
             sim.Step(3);
             var sol = StarSystem.Find(data, "sol");
