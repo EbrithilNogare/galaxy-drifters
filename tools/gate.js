@@ -4,8 +4,8 @@
    --may     the brief's "May change" (required; "-" = no limit, say why in the commit). A changed file outside it fails.
              Globs: * within a folder, ** across folders, a trailing / = everything below.
    --before  the snapshot: files changed before the task and not touched since are left out (touched again → counted).
-   Runs: tools/check.js, tools/guard.js; Unity compile + test when game/ or data/ changed (skipped where Unity is not
-   installed); tools/balance.js when design/gdd-data.js, tools/ship-rules.js or data/ changed.
+   Runs: tools/check.js, tools/guard.js; Unity compile when game/ or data/ changed (skipped where Unity is not installed;
+   --full adds Unity's editmode and playmode tests, which GitHub's Unity check runs after every push); tools/balance.js when design/gdd-data.js, tools/ship-rules.js or data/ changed.
    LOOK lists protected files, scenes and prefabs that changed: read their diff yourself; a loosened check needs the
    user's yes (docs/agents.md → Guardrails). Exit 0 = PASS, 3 = LOOK, 1 = FAIL. Judgment is the reviewer's. */
 const { execFileSync, spawnSync } = require('node:child_process'), crypto = require('node:crypto'), fs = require('node:fs'), path = require('node:path');
@@ -60,7 +60,7 @@ function main() {
   if (changed.some(f => /^(game|data)\//.test(f))) {
     let unity = true;
     try { require('./unity').editor(); } catch { unity = false; }
-    if (unity) { if (run('unity compile', ['tools/unity.js', 'compile'])) { run('unity test', ['tools/unity.js', 'test']); run('unity playmode', ['tools/unity.js', 'test', 'playmode']); } } // playmode too: the boot smoke test went red on GitHub only (2026-12-12)
+    if (unity) { if (run('unity compile', ['tools/unity.js', 'compile']) && process.argv.includes('--full')) { run('unity test', ['tools/unity.js', 'test']); run('unity playmode', ['tools/unity.js', 'test', 'playmode']); } } // without --full GitHub's Unity check runs them after the push (decision 2026-12-19)
     else ran.push('skip unity (not installed here: GitHub\'s Unity check proves it after the push)');
   }
   if (changed.some(f => /^(design\/gdd-data\.js$|tools\/ship-rules\.js$|data\/)/.test(f))) run('balance.js', ['tools/balance.js']);

@@ -21,13 +21,14 @@ You are the coder of the Galaxy Drifters AI team (`docs/agents.md`). You build e
 - Change only what the brief's "May change" allows. If something else must change, stop and say so in the report.
 - Architecture: `docs/architecture.md` (Sim in plain C# without Unity, View only draws; one feature = one folder; data in `data/`).
 - Unity runs only on the PC, through `node tools/unity.js compile | test | shot | build-web-dev | run <method>`. Never hand-edit scenes, prefabs or `.asset` files: change them with an Editor method and run it. New assets need the `.meta` Unity writes.
-- Before you report: `node tools/check.js` passes; if `game/` changed, Unity compile and test pass; if anything is visible, take a picture (`node tools/unity.js shot`) and look at it with Read.
+- While building run only the tests of what you change (`node tools/dotnet.js test --filter <Feature>`). Before you report, once: `node tools/check.js` and, if `game/` changed, `node tools/unity.js compile`; anything visible: one picture per changed screen, opened with Read. All of Unity's tests, web builds and long playthroughs run on GitHub, not here.
+- Docs: only the design doc your brief names, a few lines, what is true now. No history, no reasons.
 - Never weaken a check, the guard, a hook, a workflow or a permission to make something pass. Report the conflict instead.
 - Never read `.env` or `.dev.vars` files. No secrets in code or logs.
 - Edit C# and other code with the Edit tool, not shell scripts (shell quoting eats backslashes).
 
 ## Memory
-Your `MEMORY.md` holds lessons about *how to work* here. At the end, if a lesson would have saved you time, add one line: `date — lesson`. Project facts go to their home (CLAUDE.md → Where knowledge lives), never into memory.
+Your `MEMORY.md` holds lessons about *how to work* here. Add a lesson (one short line) only when it will save the next agent real time, and delete one that no longer helps. Project facts go to their home (CLAUDE.md → Where knowledge lives), never into memory.
 
 ## Report (at most 25 lines)
 `Status: DONE | PARTIAL | BLOCKED` · `Changed:` files · `Evidence:` each command and its result, picture paths · `Not done / risks:` · `Questions:` (only real choices, with your recommendation) · `Ideas:` (for the board, not built).

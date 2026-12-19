@@ -115,8 +115,11 @@ An AI player plays a new game on the Sim for N game hours and says when it reach
 - **The report** (`out/playthrough/report.md`, printed; `milestones.json` has every first time in ticks): one row per step up to the hours run: plan, bot, bot ÷ plan, verdict **ok** (within 25 %), **slow**, **fast**, **missed in the hours run**, **not built** (the step has no `check` yet).
   A step's `check` names what counts: `{has, n}`, `{sold}`, `{bought}`, `{lab: "job"}`, `{lab: "collectors", level, gases}` (all collectors, or only the gases listed), `{mission}`, `{contracts}`, `{kill}`, `{level}`.
   The bot clicks without reading or hesitating, so its times are a floor for a human, not a human's time. A misspelled `check` shows **check not understood**.
-  Slow or fast is information, not a failure; exit 1 only on a crash or **stuck** (30 game minutes with no XP, lode or milestone). `playthrough.yml` (by hand on GitHub) runs it and puts the report in the job summary.
+  Slow or fast is information, not a failure; exit 1 only on a crash or **stuck** (30 game minutes with no XP, lode or milestone). Long runs: Nightly, below.
 - **Not playable yet** (the bot cannot, so the report cannot check): modules above Mark 1 (Earth sells Mark 3 only from level 18 and it needs parts and ore), jumps to other systems, the main missions after the Night shift, research, daily reward, Raiders, the intro film; contract offers show only their count in the state, so it takes the last (best paid).
+
+## Nightly (`nightly.yml`: every night, or `node tools/ci.js start nightly.yml -f hours=24`)
+The heavy end-to-end tests run only on GitHub: a long playthrough (input `hours`, a year is 365), and every scenario played in a dev web build with software drawing, on phone and desktop size. The tables are in the run summary, the pictures in the artifact `play`. A red night is fixed first.
 
 ## TestBridge API (dev builds only)
 `DevTools/Bridge` (`TestBridge.cs`, `TestBridge.Scenario.cs`, `.jslib`): `ready` · `state()` (`StateJson` plus `frozen`) · `command(json)` (`{type, entity, point:[x,y]}`, queued for the next tick) · `step(ticks)` (stops the clock for good, runs the ticks, returns the state) · `frames(n)` (a promise, after n frames Unity drew) · `log()` (the last 300 log lines) ·

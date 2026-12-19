@@ -1,75 +1,65 @@
 ---
 name: work
-description: The orchestrator loop of the AI team - read the board, pick the next task, brief the coder (models it builds itself with the `modeler` skill), run the gate and the reviewer, verify the evidence, commit, learn. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a task is added, changed or finished.
+description: The orchestrator loop of the AI team - read the board, take the next story of the active epic, plan it, build it with one coder, check, review once, ship. Use when the user says "continue", "work", "next task" or asks what is next, and whenever a story is added, changed or finished.
 ---
 
 # Work: the orchestrator loop
 
-You are the orchestrator (main session, Opus, high effort). You decide, brief, judge evidence, commit and learn; agents build and review. The team, its guardrails and how the user drives it: `docs/agents.md`.
+You are the orchestrator (main session, Opus, high effort): you plan, brief, judge evidence and ship. Tokens go into the game: code first, few words.
 
 ## The board
-https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK — data: `db_list` / `db_write`, slug `c9f7e874-8638-431a-81ae-72e063a244d0`, collection `tasks`.
-Task: `{ title, note, status, type, priority, size, milestone, blockedBy, question, answer, order }`. `type`: design, art, story, balance, code, server, tools. `priority` 1 high … 3 low. `size` S one session, M a few, L many (split it). `milestone`: `gdd-data.js` → `roadmap`. A note starting `[PC]` needs Unity or Blender on the user's PC.
-Status: `idea` → `ready` → `doing` → `done`. A finished task goes straight to `done`: the user plays the game anyway and says in chat what they dislike (user, 2026-12-18). The board is for the user only through questions with options. New tasks get every field. When `roadmap` changes, republish the page with `gdd-data.js`, `data.gen.js` and `design.gen.js` (`publish_files`; gdd-data.js fails without data.gen.js).
-**Next task** = `ready`, nothing in `blockedBy` unfinished, can run in this session (`[PC]` needs `node tools/unity.js compile` to work here), then lowest `priority`, earliest milestone, lowest `order`.
-**Focus (user, 2026-12-19):** the M1–M4 loop counts as playable; the user tests it later and sends feedback, which then goes first. Until then build the road to Ember (M6): chapter 1's missions, the Sieve, the Fence, the Sunlighter base, the crossing. Look tasks are open again, after priority 1.
+https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug `c9f7e874-8638-431a-81ae-72e063a244d0`, collection `tasks`). Query what you need, never load it all.
+- **Epic** (`type: "epic"`): something the user can play at its end. One epic is `doing`; the user tests it when its stories are done, and their feedback goes before new stories.
+- **Story**: one feature the player notices = one card, one builder, one commit. `{ title, note, status, type, priority 1-3, size S|M|L, milestone, epic, blockedBy, steps, question, answer, order }`. `steps`: the checklist `[{ t, done }]`; its tasks are never cards of their own. `type`: design, art, story, balance, code, server, tools.
+- **Status**: `idea` (the backlog) → `ready` (a story of the active epic) → `doing` → `done`.
+- **Next story** = `ready`, its epic is `doing`, nothing in `blockedBy` unfinished; then lowest `priority`, then `order`.
+- New ideas and leftovers go to the backlog as one line. The backlog is sorted only between epics: then merge, drop, and pick the next epic with the user.
 
-## Model feedback
-The Models page (`design/models.html`, https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH, slug `a25fa58b-9687-4f06-be7e-294fa3a8593a`) keeps the user's notes in its database, collection `feedback`, one doc per model id: `{ text, status, reply, at }`. `status`: `new` (user wrote it) → `doing` → `done` (the AI answered in `reply`; the user can write again, which sets `new`).
-At the start of a session, `db_query` `feedback` where `status == "new"`: each is a task. Do it yourself with the `modeler` skill, spec first. When it is done: `blender -b --factory-startup -P art/specfacts.py -- <id>` (Measured block), the two renders in `design/renders/spec/`, then `node tools/models.js pack <dir>` and republish the page with `publish_files` (`index.html`, `models.json`, `q.webp`, `top.webp`), set the doc to `done` with a one-line `reply`. Feedback that needs a decision → `reply` with a question and set `status: "asked"`.
+## One story
+0. **Start.** Unfinished work first (a `doing` card, our own changes in `git status`); others' changes stay alone. `git pull`. `gh run list --limit 8`: a red run on `main`, the nightly one too, is the first task. New answers on cards, the Questions page (slug `c3c77ac2-a260-44a3-a870-bc6c92655a27`, collection `answers`) and the Models page (slug `a25fa58b-9687-4f06-be7e-294fa3a8593a`, collection `feedback`, `status: "new"`) are applied, then closed.
+1. **Plan** (you, short, in the card): `Done when` as 3–7 checkable lines from the player's side, the `steps`, what is out. What else does it touch (saves, phone, other features, balance)? A real choice that is not in `docs/decisions.md` → ask, with a recommendation; user away → write `question`, `context`, `options` on the card and take another story.
+2. **Design**, only for a new look or an open mechanic: decide it with the user first.
+3. **Build**: one builder, brief below. A small change: do it yourself.
+4. **Check**: `node tools/gate.js --may "<globs>" --before <snapshot>` once (snapshot before the build: `--snapshot <file>`). Look at the pictures yourself; a report is not proof. `LOOK` → read that diff; a loosened check needs the user's yes.
+5. **Review once** (`reviewer`), only for size M or L, saves, security or Core. Must-fix items go back once. Still wrong → change the approach or the model, or ask. Never a third round.
+6. **Ship**: stage only the story's files, commit to `main` with the attribution lines, push. Start the next story; CI is judged in the next step 0, or with `node tools/ci.js wait check.yml unity-check.yml` in the background. Red → fix first.
+7. **Close**: card `done` with one line on how to try it. Design docs: only what is true now, once per story.
 
-## The loop
-0. **Start.** Unfinished work first: a card in `doing`, or changes in `git status --porcelain` that belong to it (its brief's files) → if its last commit is pushed, judge its CI run (green → card to `done`; red → fix); if it has changes in the tree, finish it from step 5; if it cannot be finished now, **park** it: `git stash push -u -m "parked <task>" -- <its files>`, card back to `ready` with the stash name and why in `note`. Changes that belong to no task of ours (the user or another session) are left alone: never finished, stashed or committed. Then `git pull`. Read `.claude/agent-memory/orchestrator/MEMORY.md`. `gh run list --limit 5`: a red run on `main` is the first task. New `answer` on a card, or docs in the Questions page (slug `c3c77ac2-a260-44a3-a870-bc6c92655a27`, collection `answers`, doc id = question id): apply it, log it in `docs/decisions.md`, delete the question from `openQuestions`, delete the answer doc, republish. An answer has `picks` (letters; a variant list may have many), `meta` and `note`: `meta: "ai"` = research and decide yourself (log it as AI); `"idk"` = take the recommendation, or ask again more simply if it matters; `"explain"` = keep the question, rewrite its `info` and options, bump its `round`; a note alone is the user's own answer. After a round: look for conflicts between the picks and with `docs/decisions.md`, then ask the next round (planning rounds: `docs/design/08-progress.md` → The year of play).
-   On the board, an `answer` of "You decide…" means `meta: "ai"`, "Please explain…" means `explain` (above). A note starting "AI check" or "Paused" is the AI's own label: remove it when the card changes.
-1. **Take** the next task, set it to `doing`.
-2. **Think before deciding.** What else does it touch (data, docs, other features, web / Android / iOS, saves, server, CI)? Risks, benefits, can it be undone? A choice not in `docs/decisions.md` → ask the user 2–4 sharp questions with a recommended answer; say it when a wish costs too much, hurts the balance or contradicts a decision. User away → write the question on the card (`question`, plus `context`: what led to it, what each choice changes, with dates and no jargon; `options`: short choices, the recommended one first), take another task. A task stuck after the 2 rounds of step 6 with the user away: park it (step 0) and take another.
-3. **Brief** (template below). A small change (a few edits, no Unity or Blender run): do it yourself and go to 5.
-4. **Build**: send the builder with the model and effort from the table. One builder at a time (Parallel below).
-5. **Gate** (a script, not an agent): `node tools/gate.js --may "<the brief's May change, comma-separated globs>" --before <snapshot>` (take the snapshot before step 4: `node tools/gate.js --snapshot <scratchpad>/before.json`). It runs check.js, the security guard, Unity compile + test when `game/` changed, balance when numbers changed, and fails on files outside the brief. `FAIL` (exit 1) → back to the builder (SendMessage to the same agent keeps its context). `LOOK` (exit 3) → read the diff of the protected files it lists; a removed, loosened or skipped check → ask the user before going on. After the reviewer, `git status --porcelain` must be what it was, apart from its `MEMORY.md`.
-6. **Playtest** (a change the player can see or feel): send `playtester` with the scenario; its verdict goes to the reviewer as evidence. **Review**: send `reviewer` (fresh) with the brief and the builder's evidence. No reviewer for a mechanical task (table's first row) or a size S change of docs, data or a tool: the gate and your own look at the diff are enough. `FIX` → builder fixes the must-fix items, then the gate again. At most 2 rounds, then one row up in the table, then stop and ask the user. Better variants: cheap and clearly better → do now; else an idea card. User questions → collect them.
-7. **Verify yourself**: open the pictures, read the test numbers and logs. An agent's report is not proof. Visible change → you looked at a picture of it.
-8. **Ship**: if anything changed after the last gate run (a fix round), run `node tools/check.js` again first; the pre-commit hook runs the quick checks (memory lengths, copied data numbers) anyway. Stage only the task's files (`git add <paths>`, never `git add -A`: the user or another session may be changing other files; leave those and mention them), commit to `main` (what and why, the attribution lines), push. Wait for the checks it starts with `node tools/ci.js wait check.yml unity-check.yml` in the background (`run_in_background`; the Unity check takes 10–15 min); start a workflow with `node tools/ci.js start <file> -f …`. Never poll `gh` in a loop of your own: the API limit (5,000 calls an hour) is shared by every session and agent; ci.js sleeps to the reset when it runs low. In a `/loop`, leave it to the next firing's step 0. Red → fix now.
-9. **Board**: task → `done` when its checks are green, with one line in `note` on what changed. New ideas → `idea` cards, never extra work now.
-10. **Learn** (below). The run-log line goes into the task's own commit; a separate `Process: …` commit only when a rule, check or agent file changed.
-11. **Next**: go on while a ready task exists that needs no answer from the user. Else stop and answer in the CLAUDE.md format.
+**Circle alarm:** the same thing fails twice, or a story needs more than its plan said → stop, write down the cause in one line, and re-plan or ask. No side refactors, no extra sweeps.
+
+## Where tests run
+| Where | What |
+|---|---|
+| PC, while building | the changed feature's tests (`node tools/dotnet.js test --filter X`), Unity compile, one picture per changed screen |
+| PC, once before shipping | the gate: `check.js`, the guard, Unity compile, balance when numbers changed |
+| GitHub, every push | `check.yml`, `unity-check.yml` (all Unity tests), the release web build |
+| GitHub, every night or by hand | `nightly.yml`: a long AI playthrough, every scenario in the real web build. By hand: `node tools/ci.js start nightly.yml -f hours=24` |
+
+Never heavy runs or loops on the user's PC. `playtester` runs once, at the end of an epic.
+
+## Who builds
+| Work | Agent, model, effort |
+|---|---|
+| Mechanical change, small test | coder, sonnet, medium |
+| A feature, tool, workflow, server route | coder, sonnet, high |
+| New Core system, hard bug, or after a failed fix round | coder, opus, high |
+| 3D models | you, with the `modeler` skill |
+| Review | reviewer, sonnet, high; opus for saves, security, Core |
+
+Pass `model` and `effort` in every call. One builder at a time; two only in worktrees, on different files, never two with Unity.
+
+## Brief
+```
+Story: <id> — <goal in one sentence>
+Done when: <the plan's lines>
+Read: <files, sections>      May change: <paths>      Must not: <things>
+Decided already: <what matters>
+Return: <numbers, pictures>
+```
+
+## Records (keep them tiny)
+- `docs/decisions.md`: only the user's decisions and choices that are hard to undo. No "— AI" lines for details.
+- `.claude/agent-memory/orchestrator/MEMORY.md`: lessons only, no run log. A repeated mistake becomes a check, not a paragraph.
 
 ## Unattended (`/loop continue`)
-The user may leave the loop running until the plan's limits run out. Task after task in the same session (do a task, the context compacts when it grows, do the next) until the user stops it. Each firing does one whole task (steps 0–10), then calls ScheduleWakeup: 60 s when another task is ready; 900 s when waiting for CI; 1800 s when waiting for the user or the usage limit. A firing cut off by the limit leaves work in the tree: the next firing's step 0 finishes or parks it. If the loop itself died, the user types `/loop continue` again. Stop the loop (`stop: true`) only when no ready task can be done without the user's answers (open questions block too much to go on), or when a red `main` failed 2 fixes; leave the summary in the CLAUDE.md format. Questions go on the cards, never wait in chat.
-
-## Choose agent, model and effort (pass `model` and `effort` in every Agent call)
-| Work | Agent | Model | Effort |
-|---|---|---|---|
-| Mechanical: rename, move, docs or data in sync, small test | coder | sonnet | medium |
-| A normal feature (slice features follow m1-fly's pattern), tool, workflow, server route, test suite, a bundle of them | coder | sonnet | high |
-| New core system, architecture, a hard bug, speed, after 2 failed rounds (only these: a big bundle is not a reason) | coder | opus | high |
-| Any model: by the recipe, parts, exports, a new family or a new look (user, 2026-12-16) | none: the main session builds it itself in this chat, one model at a time, with the `modeler` skill | the session's own | |
-| Review (default) | reviewer | sonnet | high |
-| Review of a new core system or a risky change (security, saves, guards) | reviewer | opus | high |
-| Playtest a visible change (scenario on sim + web, judge the pictures) | playtester | sonnet | high |
-Design, story and balance text: do it yourself with the user; agents build what was decided.
-
-## Cost rules (user, 2026-12-10)
-- Keep going in the same session while the change is small and the context is fine; Claude compacts a long conversation by itself (user, 2026-12-19).
-- Briefs are narrow: only the card's Done when; side jobs (agents, refactors, doc sweeps) become cards.
-- One web build + play run per task, at the end; in fix rounds use dotnet, Unity compile/test and editor shots.
-- Bundle slice tasks that touch the same screen or scene into one brief and one review.
-
-## Brief template (the agent knows nothing else)
-```
-Task: <board id> — <goal in one sentence>
-Done when: <checkable lines, from the card>
-Read: <files and sections; big files: what to search>
-May change: <paths>        Must not: <paths or things>
-Decided already: <decisions.md lines that matter>
-Checks: <commands that must pass>      Evidence: <pictures, numbers to return>
-```
-
-## Parallel work
-Default one builder at a time: commits go straight to `main` and Unity locks its project. Two at once only when the user asks, or when the tasks touch different tools and files (you on a model in Blender + a coder on the server): each with `isolation: worktree` (it branches from `main`, so commit first), merge one by one, run the checks after each. Never two agents running Unity.
-
-## Learn (after every task, in at most 5 minutes)
-- Add one line (at most ~200 characters) to the run log in the orchestrator memory: `date · task · agents/model/effort · agent tokens (from the task notifications) · review rounds · CI · what went wrong`. After every 5 tasks, look at the tokens per task and say in the summary whether the single `/loop` session got too costly (decision 2026-12-09).
-- Something went wrong or cost too much → fix the cause in the most automatic place: a check in `tools/` > an agent file or this skill > an agent's memory > a board card. Log each process change in `docs/decisions.md` (`Process: …`).
-- Never weaken a check, the guard, a hook, a workflow or a permission without the user's yes.
-- Keep every memory file under 60 lines: merge repeats into one lesson, delete lessons that became checks or docs.
-- Delete `done` tasks older than two weeks.
+One whole story per firing, then ScheduleWakeup: 60 s when another is ready, 900 s when waiting for CI, 1800 s when waiting for the user or the limit. Stop when no story can go on without the user, or a red `main` failed two fixes. Questions wait on the cards.

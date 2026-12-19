@@ -1,5 +1,5 @@
 # Purpose: the web build, runs on every push (skipping intermediate commits) and can also be started by hand.
-# Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
+# The nightly run calls it for a dev build. Release → GitHub Pages; dev (with DevTools: the TestBridge) → an artifact only, never on Pages.
 # The summary lists every file's size. Compression: gzip with Unity's decompression fallback (Build.cs; Pages sends no Content-Encoding).
 name: Build web
 on:
@@ -9,6 +9,11 @@ on:
     paths:
       - 'game/**'
       - 'data/**'
+  workflow_call:
+    inputs:
+      dev:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       dev:

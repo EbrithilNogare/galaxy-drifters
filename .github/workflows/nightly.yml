@@ -1,0 +1,86 @@
+# Purpose: every night and by hand, the heavy end-to-end tests nobody waits for: an AI player plays many game hours on the Sim, and every scenario is played in a real dev web build (docs/testing.md → Nightly).
+# A red night is the first task of the next session (skill: work). Pictures and reports are kept as artifacts.
+name: Nightly
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Game hours the AI player plays (a year is 365)
+        default: '24'
+      skill:
+        description: How good the player is next to the best it could be (above 0, at most 1)
+        default: '0.8'
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+jobs:
+  playthrough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: global.json }
+      - run: npm ci
+      - name: Play
+        env:
+          HOURS: ${{ inputs.hours || '24' }}
+          SKILL: ${{ inputs.skill || '0.8' }}
+        run: npm run playthrough -- --hours "$HOURS" --skill "$SKILL"
+      - name: Job summary
+        if: always()
+        run: if [ -f out/playthrough/report.md ]; then cat out/playthrough/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playthrough
+          path: out/playthrough/
+          if-no-files-found: ignore
+  build:
+    # dev: true → an artifact only; the deploy job of build-web is skipped, but GitHub wants its permissions granted here to start at all
+    uses: ./.github/workflows/build-web.yml
+    with: { dev: true }
+    secrets: inherit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read # gh run download of this run's build
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Every scenario in the real build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=0
+          { echo '### Scenarios in the web build'; echo '| Scenario | Result |'; echo '|---|---|'; } >> "$GITHUB_STEP_SUMMARY"
+          while read -r f; do
+            echo "::group::$f"
+            if node tools/play.js "$f" --swiftshader --build "$GITHUB_RUN_ID"; then r=ok; else r=FAILED; failed=1; fi
+            echo "::endgroup::"
+            echo "| $f | $r |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$r" = ok ] || echo "::error::$f failed in the web build"
+          done < <(ls tests/scenarios/*.json game/Assets/_Game/Features/*/Tests~/scenarios/*.json)
+          exit $failed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: play
+          path: out/play/
+          if-no-files-found: ignore
