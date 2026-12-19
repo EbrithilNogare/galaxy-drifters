@@ -96,6 +96,7 @@ namespace GD.Features.Map.View
             }
             foreach (var b in sketch.Bodies) if (!float.IsNaN(b.Angle)) { var at = PlanetAt(b); var size = PlanetSize(b); labels.Add(new Rect(at.x - size / 2f, at.y - size / 2f, size, size)); }   // names keep off every mark
             Stations();
+            Goals();
             foreach (var b in sketch.Bodies) if (b.Station) Planet(b);   // the station's planet is named first, after its station
             for (var i = sketch.Bodies.Length - 1; i >= 0; i--) if (sketch.Bodies[i].Kind != "belt" && !sketch.Bodies[i].Station) Planet(sketch.Bodies[i]);   // then the outer ones: where the inner ones crowd, their names give way
             rockColour = Palette.A(Palette.Hex("#8b8f95"), .9f);

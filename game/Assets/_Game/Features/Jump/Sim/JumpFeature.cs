@@ -27,6 +27,11 @@ namespace GD.Features.Jump.Sim
 
         public static Topic[] Topics() => new Topic[] { JumpTuning.Topic() };
 
+        /// <summary>The system that gives the drive (<see cref="JumpTuning.GiveEvents"/>), which must run AFTER the feature that says those events: events live for one tick (the Sim clears them as a step begins) and the
+        /// Jump system runs before Missions, so it would never see the one Missions emits in the tick a mission ends. Its own line in App/Sim/FeatureList.cs, after Missions; a game without that feature (or without this one) is whole.
+        /// It runs in the same tick as the mission's end, so a save made right after that tick holds the drive (<see cref="SaveData.JumpDrive"/>); a loaded game gets the event again in its first tick (Missions says it for every mission done).</summary>
+        public static ISystem[] Gift(DataSet data) => new ISystem[] { new JumpGiftSystem(data) };
+
         /// <param name="gates">The arcs of the system this Sim lays out (none: no neighbour the game has).</param>
         /// <param name="uncharted">Its neighbours on the map that no arc leads to yet (the Map card says so).</param>
         public static ISystem[] Systems(DataSet data, JumpGate[] gates, string[] uncharted = null) => new ISystem[] { new JumpSystem(data, gates, uncharted) };

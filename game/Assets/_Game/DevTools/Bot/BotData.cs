@@ -1,3 +1,4 @@
+using GD.Core.Sim;
 using System;
 using System.Collections.Generic;
 using GD.Data;
@@ -36,6 +37,8 @@ namespace GD.DevTools.Bot
         public readonly List<ShopInfo> Shops = new List<ShopInfo>();
         /// <summary>The main missions in order (data/missions.json ids), the contract slots, the pickup queue length.</summary>
         public readonly List<string> Missions = new List<string>();
+        /// <summary>Where the delivery missions go (mission id → the place): the bot loads at the station, then flies there.</summary>
+        public readonly Dictionary<string, Vec2> Deliveries = new Dictionary<string, Vec2>();
         public int ContractSlots = 3, PickupQueue = 8;
         /// <summary>Foes by ship class: shield and damage per second (data/foes.json); duty = the share of time a beam burns (data/combat.json); reach = laser reach in cells at level 1.</summary>
         public readonly Dictionary<string, float[]> Foes = new Dictionary<string, float[]>();
@@ -65,7 +68,11 @@ namespace GD.DevTools.Bot
                 foreach (var x in s["modules"].Items) list.Add(x.AsString());
                 d.Shops.Add(new ShopInfo { Station = Str(s, "station"), Mark = I(s, "mark"), Modules = list.ToArray() });
             }
-            foreach (var m in Topic(files, "missions")) d.Missions.Add(Str(m, "id"));
+            foreach (var m in Topic(files, "missions"))
+            {
+                d.Missions.Add(Str(m, "id"));
+                if (m["to"] != null) d.Deliveries[Str(m, "id")] = new Vec2(F(m["to"], "x"), F(m["to"], "y"));
+            }
             foreach (var c in Topic(files, "contracts")) { d.ContractSlots = I(c, "slots"); break; }
             foreach (var p in Topic(files, "pickup")) { d.PickupQueue = I(p, "queue"); break; }
             foreach (var f in Topic(files, "foes")) { d.Foes[Str(f, "id")] = new[] { F(f, "shield"), F(f, "dps") }; d.FoeClass[Str(f, "id")] = f["class"] != null ? Str(f, "class") : Str(f, "id"); }

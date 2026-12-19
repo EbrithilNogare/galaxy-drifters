@@ -54,7 +54,7 @@ namespace GD.App.Sim.Tests
         public void JumpDriveGivesThePilotTheDriveAndTheSaveKeepsIt()
         {
             var sim = Game(out var player);
-            Assert.That(GD.Features.Jump.Sim.JumpFeature.StateOf(sim.World, player), Is.Null, "a new pilot has no drive (Past Mars will give it)");
+            Assert.That(GD.Features.Jump.Sim.JumpFeature.StateOf(sim.World, player), Is.Null, "a new pilot has no drive (Past Mars gives it, once the mission is done)");
             sim.Send(new Command(GD.Features.Jump.Sim.JumpFeature.DebugGrant, player));
             sim.Step(2);
             Assert.That(GD.Features.Jump.Sim.JumpFeature.StateOf(sim.World, player).Value.Owned, Is.True);

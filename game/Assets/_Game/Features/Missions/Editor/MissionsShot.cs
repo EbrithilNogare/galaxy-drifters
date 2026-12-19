@@ -1,5 +1,6 @@
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
@@ -53,6 +54,38 @@ namespace GD.Features.Missions.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Contract(0)); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-contracts-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabContracts); Screen()?.OpenRow(0); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-hud", h => h.Close());
+                HudShot.Go(root, hud, false);
+            });
+        }
+
+        /// <summary>Past Mars (out/unity/pastmars-*.png): its Active tab at the dock before loading and with the parts aboard (desktop and phone), the HUD line on the way with the distance, the Map's System level with the mark of the place.</summary>
+        [SnapshotShot(41)]
+        public static void PastMars(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                sim.World.Find<Hold>().Get(1).Items.Add("iron", 300);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-before", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "pastmars-before-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-hud-docked", h => h.Close());
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-aboard", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "pastmars-aboard-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                sim.World.Bodies.Get(1) = Body.At(new Vec2(100, 150));   // on the way: north of the station, short of the miners
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-hud", h => h.Close());
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "pastmars-hud-phone", h => h.Close());
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "pastmars-map-phone", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pastmars-way", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
                 HudShot.Go(root, hud, false);
             });
         }

@@ -5,7 +5,7 @@ using GD.Data;
 
 namespace GD.Features.Missions.Sim
 {
-    /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other, and the contracts
+    /// <summary>The missions feature (task missions-slice; docs/design/08-progress.md → Contracts, 09-world.md): the main missions of data/missions.json, one after the other (collect ones, handed in from the cargo, and delivery ones: loaded at the station, handed over by flying to their place; what a mission gives is said as an event, <see cref="Gave"/>), and the contracts
     /// Earth Station Control offers (data/contracts.json): collect jobs that pay above the market. Both are handed in at a station's dock from the cargo, a part at a time. Lode go through Core's
     /// <see cref="Wallet"/> (Trade folds them into the purse; without Trade nothing is paid), XP through the events <see cref="ContractDone"/> and <see cref="MissionDone"/> (data/xp.json).
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is MissionsView.</summary>
@@ -23,6 +23,9 @@ namespace GD.Features.Missions.Sim
         public const string ContractDone = "contract.done";
         /// <summary>A main mission was finished: entity = the ship, other = the lode it paid.</summary>
         public const string MissionDone = "mission.done";
+        /// <summary>A main mission that gives something was finished (or, in a game loaded after that, is seen to be done): entity = the ship; the type is <see cref="GaveOf"/> of what it gives ("mission.gave:jump-drive"),
+        /// so data names who reacts (data/jump.json "giveEvents") and this feature names no other. It is emitted again in the first tick of a loaded game, for every mission done: a gift lost with an old save arrives.</summary>
+        public const string Gave = "mission.gave";
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
         public const string Main = "m";
 
@@ -30,6 +33,8 @@ namespace GD.Features.Missions.Sim
         public static string DropOf(int contract) => Drop + ":" + contract.ToString(CultureInfo.InvariantCulture);
         public static string Contract(int index) => "c" + index.ToString(CultureInfo.InvariantCulture);
         public static string GiveOf(string order) => Give + ":" + order;
+        /// <summary>The event type for a mission that gives <paramref name="gives"/> (its id in data/missions.json).</summary>
+        public static string GaveOf(string gives) => Gave + ":" + gives;
         public static string TrackOf(string order) => Track + ":" + (order ?? "-");
 
         /// <summary>Skip the teaching chain of the main mission: <c>missions.skip</c>. The mission goes on as the plain collect.</summary>
@@ -37,7 +42,8 @@ namespace GD.Features.Missions.Sim
 
         public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic() };
 
-        public static ISystem[] Systems(DataSet data) => new ISystem[] { new MissionsSystem(data) };
+        /// <param name="system">The star system this Sim lays out (an id of data/systems.json; none: the start kit's): a delivery is handed over only there. The game's composition root says it, as it gives Jump its arcs.</param>
+        public static ISystem[] Systems(DataSet data, string system = null) => new ISystem[] { new MissionsSystem(data, system ?? StartKit.Of(data).SystemId) };
 
         /// <summary>The main mission the player is on: the first of data/missions.json not done, or null when all are done.</summary>
         public static MainMission Current(DataSet data, in Orders o) => Current(data.Get(MainMission.Topic()), o);
@@ -116,28 +122,60 @@ namespace GD.Features.Missions.Sim
         }
     }
 
-    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions): bring <see cref="N"/> of a resource to a station's dock,
-    /// paid <see cref="Lode"/> and the XP of data/xp.json "mission". <see cref="Learn"/> is the line it adds to the history page.</summary>
+    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/> and the XP of data/xp.json "mission".
+    /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to a station's dock, a part at a time) or
+    /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
     {
+        public const string Collect = "collect", Deliver = "deliver";
+
         public string Id { get; }
         public string Arc { get; }
         public string Name { get; }
+        public string Kind { get; }
         public string Resource { get; }
         public int N { get; }
         public string Station { get; }
         public int Lode { get; }
         public string Ask { get; }
         public string Learn { get; }
+        /// <summary>What a delivery carries, as the HUD says it ("the parts"); null for a collect mission.</summary>
+        public string Cargo { get; }
+        /// <summary>Where a delivery goes (null for a collect mission).</summary>
+        public Destination Goal { get; }
+        /// <summary>What finishing it gives besides the lode: an id (<see cref="MissionsFeature.GaveOf"/> builds the event type from it) and the name the screen shows; null when it gives nothing.</summary>
+        public string Gives { get; }
+        public string GivesName { get; }
         /// <summary>The chain that teaches the first minutes (see <see cref="MissionStep"/>); empty for a mission that has none.</summary>
         public MissionStep[] Steps { get; }
 
+        public bool Delivers => Kind == Deliver;
+
         public MainMission(Fields f)
         {
-            Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Resource = f.String("resource"); N = f.Int("n"); Station = f.String("station");
+            Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Station = f.String("station");
+            Kind = f.Has("kind") ? f.String("kind") : Collect;
             Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
+            if (Kind != Collect && Kind != Deliver) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\" or \"{Deliver}\"");
+            if (Kind == Collect)
+            {
+                Resource = f.String("resource"); N = f.Int("n");
+                if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
+            }
+            else
+            {
+                N = 1;   // the save's progress is 0 (not loaded) or 1 (aboard)
+                Cargo = f.String("cargo");
+                if (Cargo.Length == 0 || Cargo.Length > 24) throw f.Bad("cargo", $"has {Cargo.Length} characters, must be 1 to 24");
+                Goal = f.Object("to", g => new Destination(g));
+            }
+            if (f.Has("gives"))
+            {
+                Gives = f.String("gives"); GivesName = f.String("givesName");
+                if (Gives.Length < 1 || Gives.Length > 32 || Gives.IndexOf(':') >= 0) throw f.Bad("gives", $"is \"{Gives}\", must be 1 to 32 characters without a colon");
+                if (GivesName.Length < 1 || GivesName.Length > 24) throw f.Bad("givesName", $"has {GivesName.Length} characters, must be 1 to 24");
+            }
             Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
-            if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
             if (Steps.Length > 16) throw f.Bad("steps", $"has {Steps.Length}, must be at most 16");
             var seen = new HashSet<string>();
@@ -146,7 +184,7 @@ namespace GD.Features.Missions.Sim
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
-            yield return ("resources", Resource);
+            if (Resource != null) yield return ("resources", Resource);
             foreach (var s in Steps) foreach (var l in s.Links()) yield return l;
         }
 

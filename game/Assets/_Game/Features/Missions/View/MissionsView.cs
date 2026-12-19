@@ -7,16 +7,18 @@ using UnityEngine;
 namespace GD.Features.Missions.View
 {
     /// <summary>Missions' View (task missions-slice; design: the "20 UI directions" page, 01 Dispatch Console without its right column, the Contracts tab as 08 Contract Exchange): the Missions screen,
-    /// the line under the HUD's status block that shows the tracked order, and the dot on the Missions button while something can be handed in here. It only turns presses into the feature's commands.</summary>
+    /// the line under the HUD's status block that shows the tracked order, and the dot on the Missions button while something can be handed in (or loaded) here; while the parts of a delivery are aboard the Map marks their place (<see cref="MapKind.Goal"/>). It only turns presses into the feature's commands.</summary>
     public static class MissionsView
     {
         public const string Screen = "Missions";
+        static readonly string[] Compass = { "E", "NE", "N", "NW", "W", "SW", "S", "SE" };   // made once: the HUD line asks every frame
 
         public static void Start(ViewContext view)
         {
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big));
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
+            view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
             Comms.Start(view);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
         }
@@ -44,6 +46,7 @@ namespace GD.Features.Missions.View
             if (o.Track == MissionsFeature.Main)
             {
                 var m = MissionsFeature.Current(missions, o);
+                if (m != null && m.Delivers) return m.Name + ": " + Next(view, sim, player, m, o);
                 return m == null ? "" : m.Name + "  " + o.Progress + "/" + m.N + " " + Resource.Find(view.Data, m.Resource).Name;
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
@@ -51,7 +54,39 @@ namespace GD.Features.Missions.View
             return "Contract  " + j.Done + "/" + j.N + " " + Resource.Find(view.Data, j.Resource).Name;
         }
 
-        /// <summary>True when the ship is over a station where an order it holds cargo for can be handed in.</summary>
+        /// <summary>What to do next for a delivery, in words for the HUD: load at the station, then carry it to the place with the way there ("carry the parts to the miners, 380 cells N"), or, in another system, which one.</summary>
+        internal static string Next(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
+        {
+            if (o.Progress < 1) return "load " + m.Cargo + " at " + m.Station;
+            var words = "carry " + m.Cargo + " to " + m.Goal.Who;
+            if (!InSystem(view, m)) return words + " in " + m.Goal.Where;
+            return sim.World.Bodies.Has(player) ? words + ", " + Away(sim.World.Bodies.Get(player).Pos, m.Goal) : words;
+        }
+
+        /// <summary>Whether the system the player is in is the delivery's (the map's sketch knows; with none the place is taken as here).</summary>
+        internal static bool InSystem(ViewContext view, MainMission m) => view.Hud.Here == null || view.Hud.Here.Id == m.Goal.SystemId;
+
+        /// <summary>How far the place is and which way, short: "380 cells N" (the map is north up). The distance is to the edge of the place, in tens (fives under a hundred), so it does not flicker.</summary>
+        internal static string Away(Vec2 from, Destination to)
+        {
+            var off = to.At - from;
+            var d = Mathf.Max(0f, off.Length - to.Radius);
+            var step = d < 100f ? 5 : 10;
+            var cells = Mathf.Max(step, Mathf.RoundToInt(d / step) * step);
+            var angle = Mathf.Atan2(off.Y, off.X) * Mathf.Rad2Deg;
+            return cells + " cells " + Compass[Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8];
+        }
+
+        /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there).</summary>
+        static void GoalMark(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<MapMark> into)
+        {
+            if (!Of(sim, player, out var o) || o.Progress < 1) return;
+            var m = MissionsFeature.Current(missions, o);
+            if (m == null || !m.Delivers || !InSystem(view, m)) return;
+            into.Add(new MapMark { Pos = m.Goal.At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
+        }
+
+        /// <summary>True when the ship is over a station where an order it holds cargo for can be handed in (or parts can be loaded).</summary>
         static bool CanGiveAny(ViewContext view, Simulation sim, int player)
         {
             if (!Of(sim, player, out var o)) return false;
@@ -68,7 +103,7 @@ namespace GD.Features.Missions.View
             {
                 var m = MissionsFeature.Current(view.Data, o);
                 if (m == null) return false;
-                station = m.Station; resource = m.Resource; left = m.N - o.Progress;
+                station = m.Station; resource = m.Resource; left = m.N - o.Progress;   // a delivery has no resource: left is 1 until the parts are aboard
                 return true;
             }
             if (!int.TryParse(order.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return false;
@@ -81,7 +116,7 @@ namespace GD.Features.Missions.View
         {
             if (!Want(view, o, order, out var station, out var resource, out var left) || left <= 0 || !sim.World.Bodies.Has(player)) return false;
             if (!Dock.At(sim.World, sim.World.Bodies.Get(player).Pos, out var dock) || dock.Name != station) return false;
-            return Hold.Count(sim.World, player, resource) > 0;
+            return resource == null || Hold.Count(sim.World, player, resource) > 0;   // a delivery's parts are not in the hold
         }
 
         /// <summary>Where the dock of a station is (for Set course); false when the system has none of that name.</summary>

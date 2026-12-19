@@ -81,7 +81,15 @@ namespace GD.Features.Missions.View
             var holds = Sim.World.Find<Hold>();
             long hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
-            return o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+            return Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+        }
+
+        /// <summary>The words that say how far the place of a delivery is while the parts are aboard, hashed: the screen draws itself again when they change.</summary>
+        long Away(in Orders o)
+        {
+            var m = MissionsFeature.Current(view.Data, o);
+            if (m == null || !m.Delivers || o.Progress < 1 || !Sim.World.Bodies.Has(view.Player)) return 0;
+            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.Goal).GetHashCode();
         }
 
         int MinutesLeft(in Orders o) => System.Math.Max(0, (o.OffersAt - Sim.Tick + Simulation.TickRate * 60 - 1) / (Simulation.TickRate * 60));
@@ -117,7 +125,8 @@ namespace GD.Features.Missions.View
             Kit.Text(root, "Main / Milky Way", 4 * z, y, Palette.Dim, z);
             Kit.Text(root, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
-            if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw);
+            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw);
+            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw);
             else { Kit.Text(root, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
             y += 8 * z;
             var tuning = ContractTuning.Of(view.Data);
@@ -162,12 +171,13 @@ namespace GD.Features.Missions.View
             var main = MissionsFeature.Current(view.Data, o);
             var tuning = ContractTuning.Of(view.Data);
             MissionsView.Want(view, o, chosen, out var station, out var resource, out var left);
+            var deliver = isMain && main.Delivers;
             int index = isMain ? -1 : int.Parse(chosen.Substring(1)), n = isMain ? main.N : o.Active[index].N, lode = isMain ? main.Lode : o.Active[index].Pay;
             var all = view.Data.Get(MainMission.Topic());
             int number = 1;
             for (int i = 0; i < all.Count; i++) if (main != null && all[i].Id == main.Id) number = i + 1;
             var y = top;
-            if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / collect" : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
+            if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / " + (deliver ? "deliver" : "collect") : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
             Kit.Text(root, isMain ? main.Name : n + " " + ResName(resource), x, y, Palette.White, 2 * z);
             y += 22 * z;
             var words = UiWords.WrapChars(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (UiFont.Advance * z));
@@ -179,24 +189,37 @@ namespace GD.Features.Missions.View
 
             if (!big) { Kit.Text(root, "Objective", x, y, Palette.Dim, z); y += 11 * z; }
             var goal = Kit.Card(root, x, y, w, 30 * z, 6, FrameStyle.Row);
-            Kit.Text(goal.transform, "Bring " + n + " " + ResName(resource) + " to " + station, 10 * z, 7 * z, Palette.White, z);
-            Kit.Text(goal.transform, (n - left) + " / " + n, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
-            Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, n - left, n);
+            if (deliver)
+            {
+                Kit.Text(goal.transform, o.Progress < 1 ? "Load " + main.Cargo + " at " + station : "Carry " + main.Cargo + " to " + main.Goal.Who, 10 * z, 7 * z, Palette.White, z);
+                Kit.Text(goal.transform, o.Progress < 1 ? "not loaded" : MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.Goal) : "in " + main.Goal.Where, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
+                Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, o.Progress, 2);   // half: aboard, full: handed over (the mission is then done)
+            }
+            else
+            {
+                Kit.Text(goal.transform, "Bring " + n + " " + ResName(resource) + " to " + station, 10 * z, 7 * z, Palette.White, z);
+                Kit.Text(goal.transform, (n - left) + " / " + n, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
+                Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, n - left, n);
+            }
             y += 30 * z + 8 * z;
 
-            var have = Hold.Count(Sim.World, view.Player, resource);
+            var have = deliver ? 0 : Hold.Count(Sim.World, view.Player, resource);
             Kit.Text(root, "Reward", x, y + 4 * z, Palette.Dim, z);
-            Kit.Text(root, lode + " LD", x + 60 * z, y, Palette.Lode, 2 * z);
-            Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);
+            var gift = isMain ? main.GivesName : null;
+            if (lode > 0 || gift == null) Kit.Text(root, lode + " LD", x + 60 * z, y, Palette.Lode, 2 * z);
+            if (gift != null && lode > 0) Kit.Text(root, "+ " + gift, x + 60 * z + UiFont.WidthUnits(lode + " LD", 2 * z) + 12 * z, y + 4 * z, Palette.Good, z);
+            else if (gift != null) Kit.Text(root, gift, x + 60 * z, y, Palette.Good, 2 * z);   // the gift is the whole pay
+            if (!deliver) Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);   // a delivery says "not loaded" and the way in its objective
             y += 22 * z;
 
             int count = isMain ? 3 : 4, gap = 6 * z, bw = Mathf.Min(110 * z, (w - (count - 1) * gap) / count), by = Mathf.Min(y, top + h - rh), bx = x;
             var key = chosen;
-            var give = Kit.Button(root, bx, by, bw, rh, "Hand in", () => Send(MissionsFeature.GiveOf(key)), z);
+            var give = Kit.Button(root, bx, by, bw, rh, deliver ? "Load" : "Hand in", () => Send(MissionsFeature.GiveOf(key)), z);
             give.Interactable = MissionsView.CanGive(view, Sim, view.Player, o, key);
             give.SetOn(give.Interactable);
             bx += bw + gap;
-            Kit.Button(root, bx, by, bw, rh, "Set course", () => Course(station), z);
+            var toPlace = deliver && o.Progress >= 1 && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
+            Kit.Button(root, bx, by, bw, rh, "Set course", () => { if (toPlace) Sim.Send(new Command(Commands.MoveTo, view.Player, main.Goal.At)); else Course(station); }, z);
             bx += bw + gap;
             var tracked = o.Track == key;
             var taking = isMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so
@@ -224,7 +247,7 @@ namespace GD.Features.Missions.View
                 if (!o.MainDone.Contains(m.Id)) continue;
                 var card = Kit.Card(root, 0, y, w, 30 * z, 6, FrameStyle.Row);
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
-                Kit.Text(card.transform, m.Lode + " LD", w - 10 * z, 6 * z, Palette.LodeText, z, 1);
+                Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
                 Kit.Text(card.transform, m.Learn, 10 * z, 17 * z, Palette.Dim, z);
                 y += 34 * z;
             }

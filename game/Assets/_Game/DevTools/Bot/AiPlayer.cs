@@ -116,6 +116,7 @@ namespace GD.DevTools.Bot
                 if (DockStep()) return;
                 visitDone = true;
             }
+            if (Deliver()) return;
             if (!v.Docked && full) { GoDock(); return; }
             if (TryFight()) return;
             Mine();

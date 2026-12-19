@@ -31,6 +31,7 @@ namespace GD.Features.Jump.Tests
             stage = new Stage();
             var systems = new List<ISystem> { stage };
             systems.AddRange(JumpFeature.Systems(Data, gates ?? Two));
+            systems.AddRange(JumpFeature.Gift(Data));   // the game puts it after the feature that says the event; here the stage is first, so it is after too
             var sim = new Simulation(1, systems.ToArray());
             player = NewGame.Start(sim, Data, save, 0, false);
             sim.World.Find<Place>().Set(player, new Place { Middle = new Vec2(10f, -5f), Radius = R });
@@ -172,6 +173,25 @@ namespace GD.Features.Jump.Tests
             stage.Say = ShipEvents.Struck; stage.Entity = player + 7;
             Run(sim, 2);
             Assert.That(Drive(sim, player).Charging, Is.True);
+        }
+
+        [Test]
+        public void AnEventOfTheDataGivesThePilotTheDriveOnceAndOnlyThoseEventsDo()
+        {
+            var sim = Game(out var player, out var stage);
+            Assert.That(T.GiveEvents, Is.Not.Empty, "data/jump.json names who gives the drive");
+            stage.Say = "mission.gave:something-else"; stage.Entity = player;
+            sim.Step(2);
+            Assert.That(JumpFeature.StateOf(sim.World, player), Is.Null, "an event the data does not name gives nothing");
+            stage.Say = T.GiveEvents[0]; stage.Entity = player;
+            sim.Step(1);
+            Assert.That(Drive(sim, player).Owned, Is.True, "owned in the tick of the event");
+            Assert.That(GameSave.Capture(sim, player, null, 0).JumpDrive, Is.True);
+            stage.Say = T.GiveEvents[0]; stage.Entity = player;
+            sim.Step(2);
+            Assert.That(Drive(sim, player).Owned, Is.True, "again: still owned");
+            stage.Say = T.GiveEvents[0]; stage.Entity = 999;
+            Assert.DoesNotThrow(() => sim.Step(1), "an event for nobody");
         }
 
         [Test]

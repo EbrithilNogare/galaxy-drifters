@@ -93,7 +93,7 @@ namespace GD.Features.Missions.Tests
         }
 
         [Test]
-        public void NightShiftTakesThreeHundredIronInPartsThenNothingIsLeftToDo()
+        public void NightShiftTakesThreeHundredIronInPartsThenPastMarsIsTheMissionAndTheOrderOnTheHud()
         {
             var sim = Game(out var player);
             Dock(sim, player, true);
@@ -106,10 +106,8 @@ namespace GD.Features.Missions.Tests
             var o = Orders(sim, player);
             Assert.That((o.MainDone.Single(), o.Progress, Hold(sim, player).Of("iron")), Is.EqualTo(("night-shift", 0, 100)));
             Assert.That(Lode(sim, player), Is.EqualTo(lode + 600));
-            Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o), Is.Null);
-            Assert.That(o.Track, Is.Null, "nothing left to track");
-            Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
-            Assert.That(Orders(sim, player).Message, Is.EqualTo("No mission to hand in."));
+            Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("past-mars"), "the next mission of the chapter");
+            Assert.That(o.Track, Is.Null, "nothing was tracked, so nothing is now");
         }
 
         [Test]

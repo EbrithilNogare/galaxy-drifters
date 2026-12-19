@@ -7,19 +7,23 @@ using GD.Data;
 namespace GD.Features.Missions.Sim
 {
     /// <summary>Gives every ship its <see cref="Orders"/> on its first tick, makes new contract offers every <see cref="ContractTuning.RefreshMinutes"/> (from their own random numbers, so the world's stay as they were),
-    /// then carries out the tick's commands. Handing in takes the pieces out of Core's <see cref="Hold"/>; the pay goes to Core's <see cref="Wallet"/>.</summary>
+    /// then carries out the tick's commands. Handing in takes the pieces out of Core's <see cref="Hold"/>; the pay goes to Core's <see cref="Wallet"/>. A delivery (<see cref="MainMission.Delivers"/>) is loaded with the same
+    /// command at the station (<see cref="Orders.Progress"/> 1: aboard, no cargo space, not a resource, so nothing sells it or loses it with the ship) and finishes by itself when the ship is inside its place in the right system.</summary>
     public sealed class MissionsSystem : ISystem, IHasStores, ISaves
     {
         readonly DataSet data;
+        readonly string system;   // the star system this Sim plays: a delivery's place is in one
         readonly ContractTuning tuning;
         readonly int refreshTicks;
         readonly IReadOnlyList<MainMission> missions;   // read once: a tick looks at the chain of every ship's orders and allocates nothing
         Store<Orders> orders;
         readonly HashSet<int> gave = new HashSet<int>();   // the ships that handed in pieces for the main mission in this tick (the chain's "given")
+        readonly List<int> loaded = new List<int>();   // the ships a save was loaded into: their first tick says again what the missions done gave
 
-        public MissionsSystem(DataSet data)
+        public MissionsSystem(DataSet data, string system)
         {
             this.data = data;
+            this.system = system;
             tuning = ContractTuning.Of(data);
             missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
@@ -39,6 +43,7 @@ namespace GD.Features.Missions.Sim
             var world = sim.World;
             var markets = world.Find<Market>();
             gave.Clear();
+            Regift(sim);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -57,7 +62,36 @@ namespace GD.Features.Missions.Sim
                 else { o.Message = no; o.Refused++; }
             }
             for (int id = 1; id < world.NextId; id++)
-                if (orders.Has(id)) Teach(sim, id, ref orders.Get(id));
+            {
+                if (!orders.Has(id)) continue;
+                ref var o = ref orders.Get(id);
+                Arrive(sim, id, ref o);
+                Teach(sim, id, ref o);
+            }
+        }
+
+        /// <summary>The first tick after a load: says again, as events, what every mission done gave (<see cref="MissionsFeature.Gave"/>). A save made before the mission gave anything (or by a game that did not know the gift) has the mission done and
+        /// the gift missing; whoever reacts to the event (data/jump.json) gives it again, and a gift that is already owned stays as it is.</summary>
+        void Regift(Simulation sim)
+        {
+            if (loaded.Count == 0) return;
+            foreach (var id in loaded)
+            {
+                if (!orders.Has(id)) continue;
+                var o = orders.Get(id);
+                foreach (var m in missions) if (m.Gives != null && o.MainDone.Contains(m.Id)) sim.Emit(new Event(MissionsFeature.GaveOf(m.Gives), id));
+            }
+            loaded.Clear();
+        }
+
+        /// <summary>A loaded delivery that is inside its place, in its system, finishes: no command, and nothing about who waits there (a crew there may be shot, gone or far: the place is a point).</summary>
+        void Arrive(Simulation sim, int ship, ref Orders o)
+        {
+            if (o.Progress < 1) return;
+            var main = MissionsFeature.Current(missions, o);
+            if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.Goal.Holds(sim.World.Bodies.Get(ship).Pos)) return;
+            Finish(sim, ship, main, ref o);
+            o.Message = null; o.Version++;
         }
 
         /// <summary>Finishes the open step of the chain when its check is met, at most one step a tick; a check that is already true when its step opens finishes it in the next tick.
@@ -166,26 +200,27 @@ namespace GD.Features.Missions.Sim
             int index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
             var station = main != null ? main.Station : tuning.From;
-            if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return "Hand it in at " + station + ".";
+            if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return main != null && main.Delivers ? "Load " + main.Cargo + " at " + station + "." : "Hand it in at " + station + ".";
+            if (main != null && main.Delivers)
+            {
+                if (o.Progress >= 1) return "Already aboard.";
+                o.Progress = 1;   // aboard: Core's Hold is not touched
+                return null;
+            }
             var resource = main != null ? main.Resource : o.Active[index].Resource;
             var left = main != null ? main.N - o.Progress : o.Active[index].Left;
             var take = Math.Min(Hold.Count(world, ship, resource), left);
             if (take <= 0) return "No " + Resource.Find(data, resource).Name + " in the hold.";
             world.Find<Hold>().Get(ship).Items.Add(resource, -take);
-            var wallets = world.Find<Wallet>();
             if (main != null)
             {
                 gave.Add(ship);
                 o.Progress += take;
                 if (o.Progress < main.N) return null;
-                o.MainDone.Add(main.Id);
-                o.Progress = 0;
-                o.Step = 0;   // the next mission's chain, if it has one
-                if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
-                sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
-                if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
+                Finish(sim, ship, main, ref o);
                 return null;
             }
+            var wallets = world.Find<Wallet>();
             var job = o.Active[index];
             job.Done += take;
             o.Active[index] = job;
@@ -195,6 +230,20 @@ namespace GD.Features.Missions.Sim
             if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(job.Pay);
             sim.Emit(new Event(MissionsFeature.ContractDone, ship, job.Pay));
             return null;
+        }
+
+        /// <summary>The main mission is done: it is written down, pays its lode and says so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it
+        /// sees both). The next mission starts at its first step; the HUD keeps showing the main order when it was shown, which is now the next one.</summary>
+        void Finish(Simulation sim, int ship, MainMission main, ref Orders o)
+        {
+            var wallets = sim.World.Find<Wallet>();
+            o.MainDone.Add(main.Id);
+            o.Progress = 0;
+            o.Step = 0;   // the next mission's chain, if it has one
+            if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
+            sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
+            if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
+            if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
         }
 
         /// <summary>The save's missions: the main missions done, the pieces handed in for the current one, the contracts taken, how many were finished and what the HUD tracks. Offers are not saved: a loaded game gets new ones.</summary>
@@ -216,7 +265,7 @@ namespace GD.Features.Missions.Sim
             foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
             foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
             var current = MissionsFeature.Current(missions, o);
-            o.Progress = current == null ? 0 : Math.Max(0, Math.Min(m.Progress, current.N - 1));
+            o.Progress = current == null ? 0 : Math.Max(0, Math.Min(m.Progress, current.Delivers ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
             foreach (var j in m.Contracts)
             {
@@ -228,6 +277,7 @@ namespace GD.Features.Missions.Sim
             if (o.Track == MissionsFeature.Main ? current == null : o.Track != null && !(o.Track.Length > 1 && o.Track[0] == 'c' && Index(o.Track.Substring(1), o.Active.Count, out _)))
                 o.Track = current != null ? MissionsFeature.Main : null;
             orders.Set(player, o);
+            loaded.Add(player);
         }
 
         bool Known(string resource)

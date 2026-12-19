@@ -874,6 +874,9 @@ window.GDD_DATA = {
    "shotEvents": [
     "laser.shot"
    ],
+   "giveEvents": [
+    "mission.gave:jump-drive"
+   ],
    "noticeSeconds": 3,
    "flashSeconds": 0.6,
    "noDrive": "No jump drive yet. Earth sends none.",
@@ -1762,6 +1765,27 @@ window.GDD_DATA = {
      "check": {}
     }
    ]
+  },
+  {
+   "id": "past-mars",
+   "thread": "milky",
+   "name": "Past Mars",
+   "kind": "deliver",
+   "station": "Earth Station",
+   "lode": 0,
+   "cargo": "the parts",
+   "to": {
+    "system": "sol",
+    "where": "Sol",
+    "x": 112,
+    "y": 400,
+    "radius": 30,
+    "who": "the miners"
+   },
+   "gives": "jump-drive",
+   "givesName": "Jump drive",
+   "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
+   "learn": "They were fine. They were listening to something."
   }
  ],
  "modules": [
@@ -3726,6 +3750,12 @@ window.GDD_DATA = {
      "x": 100,
      "y": 200,
      "radius": 40
+    },
+    {
+     "id": "past-mars",
+     "x": 112,
+     "y": 400,
+     "radius": 40
     }
    ],
    "cast": [
@@ -3898,6 +3928,16 @@ window.GDD_DATA = {
      "class": "mili",
      "kind": "crew",
      "home": "mars-belt"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "past-mars"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "past-mars"
     }
    ],
    "trafficFrom": 460

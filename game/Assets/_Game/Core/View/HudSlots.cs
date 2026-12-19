@@ -5,14 +5,16 @@ using UnityEngine;
 
 namespace GD.Core.View
 {
-    public enum MapKind { Ship, Angry, Station, Ally }
+    /// <summary>What a map mark is: a ship in a colour, the station, or a <see cref="Goal"/> (a place an order sends the player to, with a name: the Map's System level draws it as a small named mark).</summary>
+    public enum MapKind { Ship, Angry, Station, Ally, Goal }
 
-    /// <summary>Something the map shows: where it is, how big (cells, from its middle) and what it is.</summary>
+    /// <summary>Something the map shows: where it is, how big (cells, from its middle), what it is and, for a <see cref="MapKind.Goal"/>, its name.</summary>
     public struct MapMark
     {
         public Vec2 Pos;
         public float Radius;
         public MapKind Kind;
+        public string Name;
     }
 
     /// <summary>A zone as the GUI shows it: its name, its colour and the rule in a sentence (the Map screen's cards).</summary>

@@ -361,7 +361,7 @@ window.GDD = {
         // First week
         { h: 1.5,  kind: "unlock",   name: "Daily reward", do: "Come back tomorrow: 10 to 100 Antimatter, rising for 7 days", at: "sol", pic: "gdd:account" },
         { h: 2,    kind: "research", name: "Faster collecting I", do: "Research it in the lab (2 h)", at: "sol", pic: "lab", small: true },
-        { h: 2.2,  kind: "mission",  name: "Past Mars", do: "Carry parts to the silent miners past Mars", at: "sol", pic: "crew_miner", thread: "milky", gets: "Jump drive" },
+        { h: 2.2,  kind: "mission",  name: "Past Mars", do: "Carry parts to the silent miners past Mars", at: "sol", pic: "crew_miner", thread: "milky", gets: "Jump drive", check: { mission: "past-mars" } },
         { h: 3,    kind: "lab",      name: "Collectors level 2", do: "Upgrade the hydrogen and helium collectors (neon opens at level 8, xenon at 15)", at: "sol", pic: "lab", small: true, check: { lab: "collectors", level: 2, gases: ["hydrogen", "helium"] } },
         { h: 4,    kind: "system",   name: "The Narrows", do: "First jump: second station, Copper", at: "narrows", pic: "station_wheel" },
         { h: 4.5,  kind: "contract", name: "Deliver contracts", do: "Carry ore between Sol and the Narrows", at: "narrows", pic: "midt", small: true },

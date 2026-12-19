@@ -9,5 +9,11 @@
       { "id": "sell", "do": "Mine more and sell it at the market", "say": "The next load is yours. The market buys anything that is not on fire.", "check": { "event": "cargo.sold" } },
       { "id": "fit", "do": "Buy a Shield and fit it on the grid", "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.", "check": { "event": "fit.changed", "command": "fit.place:shield:" } },
       { "id": "rest", "do": "Bring the rest: 300 Iron in all", "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.", "check": {} }
-    ] }
+    ] },
+  { "id": "past-mars", "thread": "milky", "name": "Past Mars", "kind": "deliver", "station": "Earth Station", "lode": 0,
+    "cargo": "the parts",
+    "to": { "system": "sol", "where": "Sol", "x": 112, "y": 400, "radius": 30, "who": "the miners" },
+    "gives": "jump-drive", "givesName": "Jump drive",
+    "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
+    "learn": "They were fine. They were listening to something." }
 ]

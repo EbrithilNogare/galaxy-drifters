@@ -155,7 +155,7 @@ namespace GD.Features.Missions.Tests
         [Test]
         public void TheDataIsCheckedLikeTheOtherFields()
         {
-            var good = AppSimTests.RepoData().Get(MainMission.Topic()).Single().Steps;
+            var good = AppSimTests.RepoData().Get(MainMission.Topic()).Single(m => m.Id == "night-shift").Steps;
             Assert.That(good.Select(s => s.Id), Is.EqualTo(new[] { "take", "mine", "give", "sell", "fit", "rest" }));
             Assert.That(good.Select(s => s.Check), Is.EqualTo(new[] { "took", "hold", "given", "event", "event", "" }));
             Assert.That((good[3].EventType, good[3].Command, good[4].EventType, good[4].Command), Is.EqualTo(("cargo.sold", (string)null, "fit.changed", "fit.place:shield:")));

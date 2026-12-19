@@ -4,7 +4,7 @@ namespace GD.Features.Jump.Sim
 {
     /// <summary>data/jump.json (one entry, "default"; docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps): the charge-up in seconds, the jump ring (from <see cref="RingStart"/> of the
     /// radius to the rim), where a jump arrives (<see cref="Arrive"/> of the radius, in the arc that faces back), how wide an arc is, the events that count as a hit on the charging ship (<see cref="HitEvents"/>: the event's entity is the ship hit;
-    /// <see cref="ShotEvents"/>: its other is), and the View's words and timings (the reasons a press did nothing, the Map card's notes (an arc leads there, no arc yet, no neighbour), how long a line shows, how long the flash before the next system lasts).</summary>
+    /// <see cref="ShotEvents"/>: its other is), the events that give the ship's pilot the drive (<see cref="GiveEvents"/>: the event's entity is the ship; data names what other features say, as data/xp.json does), and the View's words and timings (the reasons a press did nothing, the Map card's notes (an arc leads there, no arc yet, no neighbour), how long a line shows, how long the flash before the next system lasts).</summary>
     public sealed class JumpTuning : IEntry
     {
         public const string Default = "default";
@@ -18,6 +18,7 @@ namespace GD.Features.Jump.Sim
         public float ArcDegrees { get; }
         public string[] HitEvents { get; }
         public string[] ShotEvents { get; }
+        public string[] GiveEvents { get; }
         public float NoticeSeconds { get; }
         public float FlashSeconds { get; }
         public string NoDrive { get; }
@@ -41,7 +42,7 @@ namespace GD.Features.Jump.Sim
             Arrive = Range(f, "arrive", 0.5f, 0.99f);
             if (Arrive <= RingStart) throw f.Bad("arrive", $"is {Arrive}: a jump must arrive inside the jump ring, past ringStart {RingStart}");
             ArcDegrees = Range(f, "arcDegrees", 10f, MostDegrees);
-            HitEvents = Events(f, "hitEvents"); ShotEvents = Events(f, "shotEvents");
+            HitEvents = Events(f, "hitEvents"); ShotEvents = Events(f, "shotEvents"); GiveEvents = Events(f, "giveEvents");
             NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);
             FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
             NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoArc = Words(f, "noArc");
@@ -80,7 +81,7 @@ namespace GD.Features.Jump.Sim
         {
             var list = f.Strings(name);
             if (list.Length > 8) throw f.Bad(name, $"has {list.Length} event types, at most 8");
-            foreach (var e in list) if (e.Length < 3 || e.Length > 48 || e.IndexOf('.') < 1) throw f.Bad(name, $"has \"{e}\": an event type is \"feature.what\", 3 to 48 characters");
+            foreach (var e in list) if (e.Length < 3 || e.Length > 48 || e.IndexOf('.') < 1) throw f.Bad(name, $"has \"{e}\": an event type is \"feature.what\" (a detail may follow a colon), 3 to 48 characters");
             return list;
         }
     }

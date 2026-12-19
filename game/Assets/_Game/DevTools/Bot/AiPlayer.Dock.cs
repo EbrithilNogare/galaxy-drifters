@@ -37,6 +37,8 @@ namespace GD.DevTools.Bot
 
         bool MissionStep()
         {
+            if (v.MainDone < data.Missions.Count && data.Deliveries.ContainsKey(data.Missions[v.MainDone]))
+                return v.MainProgress == 0 && Try("load:" + v.MainDone) && Do("missions.give:m");   // a delivery: load the parts at the dock, the flight is Deliver
             if (v.MainDone < data.Missions.Count)
                 return v.CargoUsed > 0 && Try("gm:" + v.MainDone + ":" + v.CargoUsed) && Do("missions.give:m");
             if (v.Offers > 0 && v.Contracts.Count < data.ContractSlots && Try("acc:" + v.Contracts.Count + ":" + v.ContractsDone + ":" + v.Offers)) return Do("missions.accept:" + (v.Offers - 1));   // the offers are sorted by pay: the last pays most
@@ -46,6 +48,16 @@ namespace GD.DevTools.Bot
                 if (have > 0 && Try("gc:" + i + ":" + have + ":" + v.Contracts[i].Value)) return Do("missions.give:c" + i);
             }
             return false;
+        }
+
+        /// <summary>The parts are aboard: fly to the mission's place (it finishes by itself on arrival).</summary>
+        bool Deliver()
+        {
+            if (v.MainDone >= data.Missions.Count || v.MainProgress < 1 || !data.Deliveries.TryGetValue(data.Missions[v.MainDone], out var to)) return false;
+            Send(Commands.MoveTo, v.Id, to);
+            Begin(Mode.ToDock);   // waits for the flight like the one to the dock
+            Ui(1);
+            return true;
         }
 
         bool SellStep()

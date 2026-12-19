@@ -37,6 +37,8 @@ namespace GD.App.Sim.Tests
             ["systems.starY"] = "a place on the play plane: negative is left of or above the start",
             ["systems.homes[].x"] = "a place on the play plane: negative is left of or above the start",
             ["systems.homes[].y"] = "a place on the play plane: negative is left of or above the start",
+            ["missions.to.x"] = "a place on the play plane: negative is left of or above the start",
+            ["missions.to.y"] = "a place on the play plane: negative is left of or above the start",
             ["systems.backdrop[].x"] = "a place on the play plane: negative is left of or above the start",
             ["systems.backdrop[].y"] = "a place on the play plane: negative is left of or above the start",
             ["systems.stations[].x"] = "a place on the play plane: negative is left of or above the start",

@@ -10,7 +10,7 @@ The setting, who lives where, the story and how texts sound. Lists: `design/gdd-
 - **Earth and the start.** You start at Earth Station in orbit above Earth in the real Solar System (`data/systems.json`). Earth is a grey background picture with cities on the ocean. The Moon and the planets are where they really are today (`03-universe-zones.md`).
 - **One Earth**, no human factions. Missions and contracts come from Earth Station Control by relay (`08-progress.md`).
 - **Earth's pilots** fly in Sol: friendly, with call signs and ranks. You cannot attack them. The one exception is Earth's **Mining Operation** crew (Mid Transporters round the station): not friendly, passive, they fight back if you shoot first.
-- **Missions:** one main mission (Night shift) and Iron contracts. Each finished main mission adds a history line (`learn` in `data/missions.json`) to the Done tab of the Missions screen.
+- **Missions:** two main missions (Night shift, then Past Mars: the silent miners past Mars, Sol's home `past-mars` with two Mining crew ships; the delivery needs no one alive there) and Iron contracts. Each finished main mission adds a history line (`learn` in `data/missions.json`) to the Done tab of the Missions screen.
 - **Achievements:** the list is built (`08-progress.md`).
 - **Voice** (applies to every text): dark and calm. Short sentences, plain words, things left unsaid. The more frightening it is, the more politely it is said.
   - Good: "Carry this box to Cinder. If it gets heavier, do not stop." Bad: "An ancient evil awakens! Save the galaxy, hero!"
