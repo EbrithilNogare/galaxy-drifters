@@ -73,9 +73,8 @@ namespace GD.Features.Garage.Sim
         {
             if (g.Owns(ship.Id)) return "You own this ship already.";
             var lost = g.HasLost(ship.Id);
-            var ranks = sim.World.Find<Rank>();   // Levels writes it; without it the player is level 1
-            var level = ranks != null && ranks.Has(player) ? Math.Max(1, ranks.Get(player).Level) : 1;
-            if (!lost && level < ship.Level) return "Needs level " + ship.Level + ".";
+            var level = Rank.LevelOf(sim.World, player);
+            if (!GarageFeature.Meets(ship, lost, level)) return "Needs level " + ship.Level + ".";
             var price = GarageFeature.PriceOf(ship, lost, tuning);
             var wallets = sim.World.Find<Wallet>();   // Trade keeps the lode; without it nobody here takes money
             if (wallets == null || !wallets.Has(player)) return "Nobody here takes lode.";

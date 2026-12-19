@@ -42,25 +42,11 @@ namespace GD.Features.Settings.View
 
         static void Note(RectTransform pane, string text, int y, float zf, int w)
         {
-            foreach (var line in Wrap(text, w - 8, zf))
+            foreach (var line in UiWords.Wrap(text, w - 8, zf))
             {
                 Kit.Text(pane, line, 4, y, Palette.Dim, zf);
                 y += Mathf.RoundToInt(12 * zf);
             }
-        }
-
-        static System.Collections.Generic.List<string> Wrap(string text, int width, float size)
-        {
-            var lines = new System.Collections.Generic.List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && UiFont.Width(next, size) > width) { lines.Add(line); line = word; }
-                else line = next;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
         }
     }
 }

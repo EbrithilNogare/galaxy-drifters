@@ -122,7 +122,7 @@ namespace GD.Features.Trade.Sim
                 var n = items.AmountAt(i);
                 if (n <= 0 || (only != null && items.IdAt(i) != only)) continue;
                 var tier = Resource.Find(data, items.IdAt(i)).Tier;
-                var lode = (int)(n * tuning.ResourceValue[tier]);
+                var lode = tuning.Worth(tier, n);
                 items.Add(items.IdAt(i), -n);
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));
@@ -141,7 +141,7 @@ namespace GD.Features.Trade.Sim
             if (!spares.Has(c.Entity) || spares.Get(c.Entity).Free.Count(module.Id, number) < 1) return "You have none to spare: take it out of the ship first.";
             spares.Get(c.Entity).Free.Add(module.Id, number, -1);
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, -1);
-            var lode = (int)(module.Price * Mark.Find(data, number).Price * tuning.SellShare);
+            var lode = tuning.ResellPrice(module, Mark.Find(data, number));
             purse.Lode += lode;
             sim.Emit(new Event(TradeFeature.Resold, c.Entity, lode));
             return null;
@@ -153,18 +153,12 @@ namespace GD.Features.Trade.Sim
             if (TradeFeature.ShopsAt(data, dock.Name).Count == 0) return "Nobody here sells anything.";
             var module = parts.Length == 3 ? ModuleKind.Find(data, parts[1]) : null;
             if (module == null || !int.TryParse(parts[2], out var number) || TradeFeature.ShopFor(data, dock.Name, module.Id, number) == null) return "This is not sold here.";
-            var mark = Mark.Find(data, number);
-            var price = module.Price * mark.Price;
-            var ranks = sim.World.Find<Rank>();   // Levels writes it; without it the player is level 1
-            var level = ranks != null && ranks.Has(c.Entity) ? Math.Max(1, ranks.Get(c.Entity).Level) : 1;
-            if (level < mark.Level) return "Needs level " + mark.Level + ".";
-            var owned = sim.World.Find<ModuleParts>();
-            if (mark.Parts > 0 && (owned == null || !owned.Has(c.Entity) || owned.Get(c.Entity).Count < mark.Parts)) return "Not enough module parts.";
-            var words = ModuleCosts.Words(ModuleCosts.Missing(data, sim.World, c.Entity, module, number));
-            if (words != null) return words + ".";
-            if (purse.Lode < price) return "Not enough lode.";
+            var terms = ModuleCosts.Terms(data, sim.World, c.Entity, module, number);
+            var no = terms.Refusal(purse.Lode);
+            if (no != null) return no;
             ModuleCosts.Pay(data, sim.World, c.Entity, module, number);
-            if (mark.Parts > 0) owned.Get(c.Entity).Count -= mark.Parts;
+            if (terms.Parts > 0) sim.World.Find<ModuleParts>().Get(c.Entity).Count -= terms.Parts;
+            var price = terms.Price;
             purse.Lode -= price;
             Locker.Of(sim.World, c.Entity).Items.Add(module.Id, number, 1);
             sim.Emit(new Event(TradeFeature.Bought, c.Entity, price));

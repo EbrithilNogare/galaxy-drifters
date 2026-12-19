@@ -44,7 +44,7 @@ namespace GD.Features.Sol.Sim
                 id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(PickFrom(ref h)));
                 var target = PickFrom(ref h);
-                pilots.Set(id, new Pilot { Class = cls, Target = target, Wait = Seconds(Callsigns.Next(ref h), waitMin, waitMax), Heading = North, PrevHeading = North, Slot = slot });
+                pilots.Set(id, new Pilot { Class = cls, Target = target, Wait = Seconds(Callsigns.Next(ref h), waitMin, waitMax), Heading = Heading.North, PrevHeading = Heading.North, Slot = slot });
                 sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, WanderList, slot, 0));
             }
             else

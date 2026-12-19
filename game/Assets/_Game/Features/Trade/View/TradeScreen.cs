@@ -66,14 +66,7 @@ namespace GD.Features.Trade.View
             if (cells != null && cells.Has(view.Player)) { var c = cells.Get(view.Player); k = c.Count * 31L + c.Max * 7L + c.Queued; }
             if (parts != null && parts.Has(view.Player)) k = k * 131 + parts.Get(view.Player).Count;
             var spent = salvage != null && salvage.Has(view.Player) ? (long)Salvage.Hash(3, salvage.Get(view.Player)) : 0;   // spending salvage on a module changes the rows too
-            return ((k * 1009 + Level(sim)) << 20) ^ spent;
-        }
-
-        /// <summary>The player's level (Levels writes Core's Rank); 1 when nothing does.</summary>
-        int Level(Simulation sim)
-        {
-            var ranks = sim.World.Find<Rank>();
-            return ranks != null && ranks.Has(view.Player) ? System.Math.Max(1, ranks.Get(view.Player).Level) : 1;
+            return ((k * 1009 + Rank.LevelOf(sim.World, view.Player)) << 20) ^ spent;
         }
 
         void Send(string type) => view.Driver.Sim.Send(new Command(type, view.Player));
@@ -92,7 +85,7 @@ namespace GD.Features.Trade.View
             var names = cellsHere ? TabNames : new[] { TabNames[0], TabNames[1] };
             tab = Mathf.Clamp(tab, 0, names.Length - 1);
             Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
-            var money = Spaced(purse.Lode);
+            var money = UiWords.Spaced(purse.Lode);
             Kit.Text(root, money + " LD", w, (th - UiFont.Cap * 1.4f * zf) / 2f, Palette.LodeText, 1.4f * zf, 1f);
             Kit.Icon(root, "Lode", w - UiFont.Width(money + " LD", 1.4f * zf) - 12 * zf, th / 2f, .7f * zf);
             var body = Kit.Rect("Tab", root, 0, top, w, h - top - (purse.Message != null ? 16 * z : 0));
@@ -143,7 +136,7 @@ namespace GD.Features.Trade.View
                 {
                     if (stock.AmountAt(i) <= 0) continue;
                     var res = Resource.Find(view.Data, stock.IdAt(i));
-                    items.Add((stock.IdAt(i), res.Name, stock.AmountAt(i), (int)(stock.AmountAt(i) * Tuning.ResourceValue[res.Tier])));
+                    items.Add((stock.IdAt(i), res.Name, stock.AmountAt(i), Tuning.Worth(res.Tier, stock.AmountAt(i))));
                 }
             }
             var offer = Kit.Card(body, 0, 0, offerW, h, 6, FrameStyle.Glass).rectTransform;
@@ -151,15 +144,15 @@ namespace GD.Features.Trade.View
             float y = 12 * zf, x = 14 * zf;
             Kit.Text(offer, "Trade desk / " + (Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? dock.Name : "station"), x, y, Palette.Label, .9f * zf); y += 16 * zf;
             var said = items.Count == 0 ? "\"Your hold is empty. Come back with something I can weigh.\"" : "\"I can take all of it. I will say it is worth more than it is. You will say thank you.\"";
-            foreach (var line in Wrap(said, offerW - 2 * x, zf)) { Kit.Text(offer, line, x, y, Palette.Text, zf); y += 12 * zf; }
+            foreach (var line in UiWords.Wrap(said, offerW - 2 * x, zf)) { Kit.Text(offer, line, x, y, Palette.Text, zf); y += 12 * zf; }
             if (items.Count == 0) { Kit.Text(body, "The hold is empty.", listX, 0, Palette.Dim, zf); Spares(sim, body, listX, Mathf.RoundToInt(22 * zf), listW); return; }   // the spares below the line, never over it
             var total = 0; var what = "";
             foreach (var it in items) { total += it.worth; what += (what.Length > 0 ? ", " : "For ") + it.amount + " " + it.name; }
             var bh = big ? view.Hud.TapMin : 30;
             y = Mathf.Max(y + 6 * zf, (h - bh) / 2f - 30 * zf);   // the offer in the middle of the card, the quote above it, Sell all at the bottom
-            foreach (var line in Wrap(what, offerW - 2 * x, .85f * zf)) { Kit.Text(offer, line, x, y, Palette.Dim, .85f * zf); y += 11 * zf; }
+            foreach (var line in UiWords.Wrap(what, offerW - 2 * x, .85f * zf)) { Kit.Text(offer, line, x, y, Palette.Dim, .85f * zf); y += 11 * zf; }
             y += 6 * zf;
-            Kit.Text(offer, "+" + Spaced(total) + " LD", x, y, Palette.LodeText, 3 * zf, 0, TextLook.Glow);
+            Kit.Text(offer, "+" + UiWords.Spaced(total) + " LD", x, y, Palette.LodeText, 3 * zf, 0, TextLook.Glow);
             var all = Kit.Button(offer, x, h - bh - 12 * zf, Mathf.RoundToInt(offerW - 2 * x), bh, "Sell all", () => Send(TradeCommands.Sell), 1.3f * zf);
             all.SetOn(true);
             Kit.Text(body, "Let me pick", listX, 0, Palette.Label, .9f * zf);
@@ -187,7 +180,7 @@ namespace GD.Features.Trade.View
             {
                 var item = spare.Free.At(i);
                 var module = ModuleKind.Find(view.Data, item.Module);
-                var pay = (int)(module.Price * Mark.Find(view.Data, item.Mark).Price * Tuning.SellShare);
+                var pay = Tuning.ResellPrice(module, Mark.Find(view.Data, item.Mark));
                 var card = Row(body, y, w, module.Name + " M" + item.Mark, Palette.White);
                 card.anchoredPosition = new Vector2(x, -y);
                 Key(card, w, "Sell", TradeCommands.ResellOf(item.Module, item.Mark));
@@ -208,9 +201,6 @@ namespace GD.Features.Trade.View
             if (shops.Count == 0) { Kit.Text(body, "Nobody here sells anything.", 4, 8, Palette.Dim, zf); return; }
             var locker = sim.World.Lockers.Has(view.Player) ? sim.World.Lockers.Get(view.Player).Items : new ModuleStock();
             var spare = sim.World.Spares.Has(view.Player) ? sim.World.Spares.Get(view.Player) : default;
-            var parts = sim.World.Find<ModuleParts>();
-            var have = parts != null && parts.Has(view.Player) ? parts.Get(view.Player).Count : -1;   // -1: no lab, no module parts
-            var level = Level(sim);
             var listed = 0;
             var scroll = UiScroll.Make(body, 0, 0, w, (int)body.sizeDelta.y);
             foreach (var shop in shops)
@@ -221,14 +211,15 @@ namespace GD.Features.Trade.View
                 {
                     if (spare.Useful != null && spare.Useful.Count(id, markNumber) < 1) continue;
                     var module = ModuleKind.Find(view.Data, id);
-                    var price = module.Price * mark.Price;
-                    var enough = mark.Parts == 0 || have >= mark.Parts;
-                    var reached = level >= mark.Level;
-                    var missing = ModuleCosts.Missing(view.Data, sim.World, view.Player, module, markNumber);
-                    var can = purse.Lode >= price && enough && reached && missing.Count == 0;
+                    var terms = ModuleCosts.Terms(view.Data, sim.World, view.Player, module, markNumber);
+                    var price = terms.Price;
+                    var enough = terms.Enough;
+                    var reached = terms.Reached;
+                    var missing = terms.Missing;
+                    var can = terms.Refusal(purse.Lode) == null;
                     var card = Row(scroll.Content, y, w, module.Name + (markNumber > 1 ? " M" + markNumber : ""), can ? Palette.White : Palette.Normal);
                     Key(card, w, "Buy", TradeCommands.BuyOf(id, markNumber), can);
-                    var left = Right(card, w - bw - 12 * zf, Spaced(price) + " LD", purse.Lode >= price ? Palette.LodeText : Palette.Bad);
+                    var left = Right(card, w - bw - 12 * zf, UiWords.Spaced(price) + " LD", purse.Lode >= price ? Palette.LodeText : Palette.Bad);
                     if (mark.Parts > 0) left = Right(card, left, "Parts " + mark.Parts, enough ? Palette.Dim : Palette.Bad);
                     if (missing.Count > 0) left = Right(card, left, ModuleCosts.Words(missing), Palette.Bad);   // the ore and salvage it still needs, with how many
                     Right(card, left, reached ? "Own " + locker.Count(id, markNumber) : "Level " + mark.Level, reached ? Palette.Dim : Palette.Bad);
@@ -252,7 +243,7 @@ namespace GD.Features.Trade.View
             var card = Row(body, y, w, "Fuel cell", Palette.White);
             Kit.Icon(card, "Cell", w * .3f, (row - 3) / 2f, .6f * zf);
             Key(card, w, "Buy", TradeCommands.Cell, purse.Lode >= price && store.HasRoom);
-            var left = Right(card, w - bw - 12 * zf, Spaced(price) + " LD", purse.Lode >= price ? Palette.LodeText : Palette.Bad);
+            var left = Right(card, w - bw - 12 * zf, UiWords.Spaced(price) + " LD", purse.Lode >= price ? Palette.LodeText : Palette.Bad);
             Right(card, left, "Cells " + store.Count + "/" + store.Max, store.HasRoom ? Palette.Dim : Palette.Bad);
             y += row;
             var parts = sim.World.Find<ModuleParts>();
@@ -269,27 +260,5 @@ namespace GD.Features.Trade.View
         /// <summary>The shops of the dock the ship is over (the Trade key is only shown there): one for each mark the station sells.</summary>
         List<Shop> ShopsHere(Simulation sim) =>
             Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? TradeCommands.ShopsAt(view.Data, dock.Name) : new List<Shop>();
-
-        /// <summary>Thousands apart by a space.</summary>
-        static string Spaced(long n)
-        {
-            var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (var i = s.Length - 3; i > 0 && s[0] != '-'; i -= 3) s = s.Insert(i, " ");
-            return s;
-        }
-
-        static List<string> Wrap(string text, float width, float size)
-        {
-            var lines = new List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && UiFont.Width(next, size) > width) { lines.Add(line); line = word; }
-                else line = next;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
-        }
     }
 }

@@ -62,27 +62,11 @@ namespace GD.Features.Map.View
 
         UiText Say(Transform parent, string text, float x, float y, Color32 colour, float size = 0f, float align = 0f) => Kit.Text(parent, text, x, y, colour, size <= 0f ? ts : size, align);
 
-        /// <summary>The words of a text in lines no wider than <paramref name="width"/> units at <paramref name="size"/>.</summary>
-        static System.Collections.Generic.List<string> Wrap(string text, float width, float size)
-        {
-            var lines = new System.Collections.Generic.List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                if (word.Length == 0) continue;
-                var next = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && UiFont.Width(next, size) > width) { lines.Add(line); next = word; }
-                line = next;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
-        }
-
         /// <summary>Writes a wrapped paragraph; returns the y under it.</summary>
         float Paragraph(Transform parent, string text, float x, float y, float width, Color32 colour, float size = 0f)
         {
             size = size <= 0f ? ts : size;
-            foreach (var line in Wrap(text, width, size))
+            foreach (var line in UiWords.Wrap(text, width, size))
             {
                 Kit.Text(parent, line, x, y, colour, size);
                 y += UiFont.Cap * size + 5f * size;

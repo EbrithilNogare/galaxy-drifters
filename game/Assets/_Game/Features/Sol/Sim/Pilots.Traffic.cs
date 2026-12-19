@@ -25,14 +25,14 @@ namespace GD.Features.Sol.Sim
         {
             var id = sim.World.Create();
             var h = Callsigns.Seed(system.Id, Traffic, slot, -1);
-            var p = new Pilot { Class = cls, Slot = slot, Heading = North, PrevHeading = North };
+            var p = new Pilot { Class = cls, Slot = slot, Heading = Heading.North, PrevHeading = Heading.North };
             sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, Traffic, slot, 0));
             if (Callsigns.Next(ref h) < t.OnTheWay)
             {
                 var edge = Edge(slot, 0);
                 var at = edge + (dock - edge) * (t.ComeInFrom + t.ComeInSpan * Callsigns.Next(ref h));
                 p.Mode = Pilot.Arriving; p.Target = dock;
-                p.Heading = p.PrevHeading = Angle(dock - at);
+                p.Heading = p.PrevHeading = Heading.Of(dock - at);
                 sim.World.Bodies.Set(id, Body.At(at));
             }
             else { p.Mode = Pilot.Docked; p.Wait = Seconds(Callsigns.Next(ref h), t.DockMin, t.DockMax); }
@@ -62,7 +62,7 @@ namespace GD.Features.Sol.Sim
                     world.Bodies.Set(id, Body.At(edge));
                     if (world.Npcs.Has(id)) world.Npcs.Set(id, p.Slot >= system.Traffic.Length ? Loaded(Named(sim, id, new Npc { Class = p.Class }, Traffic, p.Slot, p.Trip), id) : Named(sim, id, new Npc { Class = p.Class }, Traffic, p.Slot, p.Trip));   // a place past the list is the load test's
                 }
-                p.Heading = p.PrevHeading = Angle(p.Target - world.Bodies.Get(id).Pos);
+                p.Heading = p.PrevHeading = Heading.Of(p.Target - world.Bodies.Get(id).Pos);
                 p.Leg = 0;
                 return;
             }
@@ -112,7 +112,5 @@ namespace GD.Features.Sol.Sim
         }
 
         static int Seconds(float share, float min, float max) => System.Math.Max(1, (int)((min + (max - min) * share) * Simulation.TickRate));
-
-        static float Angle(Vec2 v) => v.Length < 1e-4f ? North : System.MathF.Atan2(v.Y, v.X);
     }
 }

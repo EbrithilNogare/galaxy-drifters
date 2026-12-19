@@ -87,19 +87,11 @@ namespace GD.Features.Achievements.View
             Kit.Text(row, a.Text, left, top + 7 * nameSize + 6, Palette.Dim, Mathf.Min(s.Line, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(a.Text, 1))));
             float cap = 7 * s.Number;
             if (earned) { Kit.Text(row, "Earned", right, (h - cap) / 2f, Palette.Gold, s.Number, 1); return; }
-            var said = Spaced(have) + "/" + Spaced(a.Goal);
+            var said = UiWords.Spaced(have) + "/" + UiWords.Spaced(a.Goal);
             int numW = UiFont.WidthUnits("000 000/1 000 000", s.Number);   // one column for every row, so the bars end in one line
             float bw = right - numW - 14 - barX, bh = big ? 12 : 10;
             Bar(row, barX, (h - bh) / 2f, bw, bh, share, kind);
             Kit.Text(row, said, right, (h - cap) / 2f, Palette.Text, s.Number, 1);
-        }
-
-        /// <summary>A number with a thin space between thousands (1 000 000).</summary>
-        public static string Spaced(long n)
-        {
-            var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (var i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, " ");
-            return s;
         }
     }
 }

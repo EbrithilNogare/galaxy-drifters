@@ -52,8 +52,8 @@ namespace GD.Features.Garage.View
 
         Hangar Hangar => view.Driver.Sim.World.Find<Hangar>() is { } s && s.Has(view.Player) ? s.Get(view.Player) : default;
         string Flying => view.Driver.Sim.World.Ships.Get(view.Player).Class;
-        int Level => view.Driver.Sim.World.Find<Rank>() is { } r && r.Has(view.Player) ? Mathf.Max(1, r.Get(view.Player).Level) : 1;
-        int Lode => view.Driver.Sim.World.Find<Wallet>() is { } w && w.Has(view.Player) ? w.Get(view.Player).Free : 0;
+        int Level => Rank.LevelOf(view.Driver.Sim.World, view.Player);
+        int Lode => Wallet.FreeOf(view.Driver.Sim.World, view.Player);
 
         /// <summary>What the screen shows, as one number (read every frame: no text is made).</summary>
         int Key()
@@ -91,7 +91,7 @@ namespace GD.Features.Garage.View
             if (g.HasLost(c.Id)) { colour = Palette.Bad; return "Lost"; }
             if (Level < c.Level) { colour = Palette.Dim; return "Level " + c.Level; }
             colour = Palette.LodeText;
-            return Spaced(c.Price) + " LD";
+            return UiWords.Spaced(c.Price) + " LD";
         }
 
         void Carousel(int w, int h)
@@ -150,7 +150,7 @@ namespace GD.Features.Garage.View
             }
             var bh = big ? view.Hud.TapMin : 30;
             float by = h - bh - 12 * zf, pay = by - 30 * zf;
-            var yours = new (string, string, Color32)[] { ("Your level", Level.ToString(), Palette.Text), ("Your lode", Spaced(Lode) + " LD", Palette.LodeText), ("Ships in your hangar", (g.Owned == null ? 0 : g.Owned.Count).ToString(), Palette.Text) };
+            var yours = new (string, string, Color32)[] { ("Your level", Level.ToString(), Palette.Text), ("Your lode", UiWords.Spaced(Lode) + " LD", Palette.LodeText), ("Ships in your hangar", (g.Owned == null ? 0 : g.Owned.Count).ToString(), Palette.Text) };
             y += 6 * zf;
             if (g.Message == null && y + 8 * zf + yours.Length * line < pay - 10 * zf)   // what you have (not while a refusal takes its place), when the form has room for it (a phone's is shorter)
             {
@@ -174,8 +174,8 @@ namespace GD.Features.Garage.View
             {
                 var price = GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
                 Kit.Text(form, lost ? "Buy back" : "Price", px, pay + 3 * zf, Palette.Dim, zf);
-                Kit.Text(form, Spaced(price) + " LD", w - px, pay, Lode >= price ? Palette.LodeText : Palette.Bad, 1.6f * zf, 1f);
-                var can = Lode >= price && (lost || Level >= ship.Level);
+                Kit.Text(form, UiWords.Spaced(price) + " LD", w - px, pay, Lode >= price ? Palette.LodeText : Palette.Bad, 1.6f * zf, 1f);
+                var can = Lode >= price && GarageFeature.Meets(ship, lost, Level);
                 var b = Kit.Button(form, px, by, Mathf.RoundToInt(w - 2 * px), bh, lost ? "Buy back" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
                 b.Interactable = can;
                 b.SetOn(can);
@@ -250,12 +250,5 @@ namespace GD.Features.Garage.View
         }
 
         void Send(string type) => view.Driver.Sim.Send(new Command(type, view.Player));
-
-        static string Spaced(long n)
-        {
-            var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (var i = s.Length - 3; i > 0 && s[0] != '-'; i -= 3) s = s.Insert(i, " ");
-            return s;
-        }
     }
 }

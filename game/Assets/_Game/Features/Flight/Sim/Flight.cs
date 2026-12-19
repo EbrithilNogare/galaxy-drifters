@@ -11,9 +11,6 @@ namespace GD.Features.Flight.Sim
         /// <summary>Emitted once when a ship reaches the point it was sent to (entity = the ship, point = that point).</summary>
         public const string Arrived = "ship.arrived";
 
-        /// <summary>The heading of a ship that has not flown yet: north, up the screen (ships face up in their models).</summary>
-        public const float North = 1.5707964f;
-
         public static Topic[] Topics() => new Topic[] { FlightTuning.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new Steering(data) };

@@ -106,6 +106,9 @@ namespace GD.Core.View
         /// <summary>The rotation of a ship model whose nose points at <paramref name="heading"/> (radians from east toward north, the Sim's).</summary>
         public static Quaternion Facing(float heading) => Quaternion.Euler(0f, 90f - heading * Mathf.Rad2Deg + ModelYaw, 0f);
 
+        /// <summary>The same for the nose drawn between two ticks (<see cref="Heading.Blend"/>): the one place the View turns a ship's heading into its model.</summary>
+        public static Quaternion Facing(float previous, float heading, float alpha) => Facing(Heading.Blend(previous, heading, alpha));
+
         /// <summary>A body where the View draws it: between its last two ticks.</summary>
         public static Vector3 Drawn(in Body b, float alpha) => ToWorld(b.Prev + (b.Pos - b.Prev) * alpha);
     }

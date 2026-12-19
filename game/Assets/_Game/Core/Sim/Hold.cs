@@ -9,6 +9,12 @@ namespace GD.Core.Sim
         public Stock Items;
         public int Capacity;
 
+        /// <summary>How many pieces of a resource a ship carries: the one place that reads it (hand-ins, mission steps and their screens); 0 when no feature keeps a hold.</summary>
+        public static int Count(World world, int ship, string resource) => world.Find<Hold>() is { } holds && holds.Has(ship) ? holds.Get(ship).Items.Of(resource) : 0;
+
+        /// <summary>True when a ship's hold has no room left (false when there is no hold).</summary>
+        public static bool IsFull(World world, int ship) => world.Find<Hold>() is { } holds && holds.Has(ship) && holds.Get(ship).Items.Total >= holds.Get(ship).Capacity;
+
         public static ulong Hash(ulong h, in Hold c) => SimHash.Mix(c.Items.Hash(h), (ulong)(uint)c.Capacity);
 
         public static void State(in Hold c, Json e) => e.Add("cargo", c.Items.Describe()).Add("cargoMax", Json.Of(c.Capacity)).Add("cargoUsed", Json.Of(c.Items.Total));

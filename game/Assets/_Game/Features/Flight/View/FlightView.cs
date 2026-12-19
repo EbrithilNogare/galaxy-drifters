@@ -39,7 +39,7 @@ namespace GD.Features.Flight.View
         {
             if (!f.Going || !world.Bodies.Has(id) || !world.Ships.Has(id)) return 0f;
             var speed = world.Stats.Has(id) ? world.Stats.Get(id).Speed : Ships.Find(view.Data, world.Ships.Get(id).Class).Speed;
-            var top = speed / Ships.PixelsPerCell;
+            var top = Ships.Cells(speed);
             var distance = (f.Dest - world.Bodies.Get(id).Pos).Length;
             return top > 0f ? Mathf.Clamp01(Steering.WantedSpeed(top, distance, approach) / top) : 0f;
         }
@@ -55,12 +55,12 @@ namespace GD.Features.Flight.View
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
                 ref var f = ref flying.Get(id);
-                model.rotation = Facing(f.PrevHeading + Steering.Wrap(f.Heading - f.PrevHeading) * view.Driver.Alpha);
+                model.rotation = SimSpace.Facing(f.PrevHeading, f.Heading, view.Driver.Alpha);
                 if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Wanted(sim.World, id, f), FireRate * Time.deltaTime);
             }
             var player = view.Bodies.Of(view.Player);
             if (!player) return;
-            if (flying == null || !flying.Has(view.Player)) player.rotation = Facing(Flight.Sim.Flight.North);
+            if (flying == null || !flying.Has(view.Player)) player.rotation = Facing(Heading.North);
             view.Camera.LookAt(player.position);
         }
 

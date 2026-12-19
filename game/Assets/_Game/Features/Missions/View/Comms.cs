@@ -90,7 +90,7 @@ namespace GD.Features.Missions.View
             bool big = root.Big;
             int z = big ? 2 : 1, pad = 7 * z, w = big ? 420 : 190;
             int head = big ? view.Hud.TapMin : 16;   // the Skip key is as high as a finger needs on a phone
-            var words = Wrap(say, (w - 2 * pad) / (UiFont.Advance * z));
+            var words = UiWords.WrapChars(say, (w - 2 * pad) / (UiFont.Advance * z));
             int h = head + words.Count * 12 * z + pad;
             placedAt = view.Hud.LinesBottom;
             int x = 8, y = Mathf.CeilToInt(placedAt) + 8;   // under the HUD's small lines
@@ -106,20 +106,6 @@ namespace GD.Features.Missions.View
         {
             view.Driver.Sim?.Send(new Command(MissionsFeature.Skip, view.Player));
             Hide();
-        }
-
-        /// <summary>Words broken into lines of at most <paramref name="max"/> letters.</summary>
-        static List<string> Wrap(string text, int max)
-        {
-            var lines = new List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                if (line.Length > 0 && line.Length + 1 + word.Length > max) { lines.Add(line); line = ""; }
-                line = line.Length == 0 ? word : line + " " + word;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
         }
     }
 }

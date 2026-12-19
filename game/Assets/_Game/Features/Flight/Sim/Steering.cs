@@ -17,7 +17,7 @@ namespace GD.Features.Flight.Sim
 
         public Steering(DataSet data)
         {
-            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.Speed / Ships.PixelsPerCell;
+            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.TopSpeed;
             FlightTuning t = null;
             foreach (var e in data.Get(FlightTuning.Topic())) if (e.Id == FlightTuning.Default) t = e;
             if (t == null) throw new DataException(new[] { $"flight.json: no entry \"{FlightTuning.Default}\"" });
@@ -38,7 +38,7 @@ namespace GD.Features.Flight.Sim
             var world = sim.World;
             for (int id = 1; id < world.NextId; id++)
                 if (world.Ships.Has(id) && world.Bodies.Has(id) && !flying.Has(id))
-                    flying.Set(id, new Flying { Heading = Flight.North, PrevHeading = Flight.North });
+                    flying.Set(id, new Flying { Heading = Heading.North, PrevHeading = Heading.North });
 
             foreach (var e in sim.Events.Items)
                 if (e.Type == ShipEvents.Placed && flying.Has(e.Entity)) flying.Get(e.Entity).Going = false;   // put somewhere by hand: it forgets where it was flying
@@ -54,7 +54,7 @@ namespace GD.Features.Flight.Sim
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!flying.Has(id) || !world.Bodies.Has(id) || !world.Ships.Has(id)) continue;
-                Fly(sim, id, ref flying.Get(id), ref world.Bodies.Get(id), world.Stats.Has(id) ? world.Stats.Get(id).Speed / Ships.PixelsPerCell : TopSpeed(world.Ships.Get(id).Class));
+                Fly(sim, id, ref flying.Get(id), ref world.Bodies.Get(id), world.Stats.Has(id) ? Ships.Cells(world.Stats.Get(id).Speed) : TopSpeed(world.Ships.Get(id).Class));
             }
         }
 
@@ -78,12 +78,7 @@ namespace GD.Features.Flight.Sim
             }
             b.Vel += accel * Simulation.Dt;
 
-            f.PrevHeading = f.Heading;
-            if (b.Vel.Length > turnFrom)
-            {
-                var off = Wrap(MathF.Atan2(b.Vel.Y, b.Vel.X) - f.Heading);
-                f.Heading = Wrap(f.Heading + off * Math.Min(1f, Simulation.Dt * turn));
-            }
+            Heading.Follow(ref f.PrevHeading, ref f.Heading, b.Vel, turn, turnFrom);
         }
 
         /// <summary>The speed a ship wants: its top speed, less as the point gets near (distance × approach). The Flight View sizes the engine fire by it.</summary>
@@ -91,15 +86,5 @@ namespace GD.Features.Flight.Sim
 
         float TopSpeed(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v
             : throw new InvalidOperationException($"flight: no ship class \"{shipClass}\" in data/ships.json");
-
-        /// <summary>An angle in -π to π.</summary>
-        public static float Wrap(float a)
-        {
-            const float Tau = 2f * MathF.PI;
-            a %= Tau;
-            if (a > MathF.PI) a -= Tau;
-            else if (a <= -MathF.PI) a += Tau;
-            return a;
-        }
     }
 }

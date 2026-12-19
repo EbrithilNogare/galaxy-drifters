@@ -93,7 +93,7 @@ namespace GD.Features.Missions.View
             if (!open) return y;
 
             int bw = 130 * z, bx = w - bw - 10 * z;
-            var words = Wrap("\"" + MissionsFeature.Line(view.Data, t, j) + "\"", (bx - 30 * z) / (UiFont.Advance * z));
+            var words = UiWords.WrapChars("\"" + MissionsFeature.Line(view.Data, t, j) + "\"", (bx - 30 * z) / (UiFont.Advance * z));
             int lines = Mathf.Min(words.Count, 3), eh = Mathf.Max(8 * z + lines * 11 * z + 16 * z, rh + 12 * z);
             var more = Kit.Rect("Open", parent, 0, y, w, eh).gameObject.AddComponent<Image>();
             more.color = RowOn;

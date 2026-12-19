@@ -89,8 +89,7 @@ namespace GD.Features.Mining.View
             var here = sim.World.Bodies.Has(view.Player) ? sim.World.Bodies.Get(view.Player).Pos : Vec2.Zero;
             Asked(sim);
             var clock = PoseTime ?? Time.unscaledTime;
-            var holds = sim.World.Find<Hold>();
-            var isFull = holds != null && holds.Has(view.Player) && holds.Get(view.Player).Items.Total >= holds.Get(view.Player).Capacity;
+            var isFull = Hold.IsFull(sim.World, view.Player);
             foreach (var id in refusedNow) refused[id] = clock;
             refusedNow.Clear();
             for (int id = 1; store != null && id < sim.World.NextId; id++)

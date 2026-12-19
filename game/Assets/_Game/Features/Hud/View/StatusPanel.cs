@@ -96,7 +96,7 @@ namespace GD.Features.Hud.View
             var n = lv.HasValue ? (int)lv.Value.value : 1;
             level.Set(n, xp?.value ?? 0, xp?.max ?? 1, slots.Rank?.Invoke(n));
             var lode = slots.ReadStat(HudSlots.Lode, sim, player);
-            var text = Parts.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
+            var text = UiWords.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
             if (text != shownLode)
             {
                 shownLode = text;
@@ -105,7 +105,7 @@ namespace GD.Features.Hud.View
             }
             lodeText.Color = juice.Tint(LodeStat, now, Palette.LodeText);
             var am = slots.ReadStat(HudSlots.Antimatter, sim, player);
-            var amNow = Parts.Spaced(am.HasValue ? (long)am.Value.value : 0);
+            var amNow = UiWords.Spaced(am.HasValue ? (long)am.Value.value : 0);
             if (amNow != shownAm) { shownAm = amNow; amText.Text = amNow; }
             for (var i = 0; i < lines.Count; i++) lines[i].Text = slots.ReadLine(i, sim, player) ?? "";
             juice.Update(now);

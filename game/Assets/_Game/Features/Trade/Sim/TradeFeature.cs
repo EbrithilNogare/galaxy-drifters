@@ -85,6 +85,15 @@ namespace GD.Features.Trade.Sim
             if (!(SellShare >= 0 && SellShare <= 1)) throw f.Bad("sellShare", $"is {SellShare}, must be 0 to 1");
         }
 
+        /// <summary>The lode that <paramref name="n"/> pieces of a resource of that tier sell for (cut off to whole lode): the sale and the offer the screen shows.</summary>
+        public int Worth(int tier, int n) => (int)(n * ResourceValue[tier]);
+
+        /// <summary>The lode a module costs at a mark: the module's price times the mark's.</summary>
+        public static int BuyPrice(ModuleKind module, Mark mark) => module.Price * mark.Price;
+
+        /// <summary>The lode a spare module sells back for: <see cref="SellShare"/> of what it costs.</summary>
+        public int ResellPrice(ModuleKind module, Mark mark) => (int)(BuyPrice(module, mark) * SellShare);
+
         public static Topic<TradeTuning> Topic() => new Topic<TradeTuning>("trade", f => new TradeTuning(f));
 
         public static TradeTuning Of(DataSet data)

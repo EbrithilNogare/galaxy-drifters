@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace GD.UI
+{
+    /// <summary>How the GUI writes numbers and breaks text into lines: the one place each is done, so a screen never keeps its own copy (docs/design-system.md → Letters).</summary>
+    public static class UiWords
+    {
+        /// <summary>A number with a space between thousands (1 000 000), a negative number is written as it is: the lode, prices, counts.</summary>
+        public static string Spaced(long n)
+        {
+            var s = n.ToString(CultureInfo.InvariantCulture);
+            for (var i = s.Length - 3; i > 0 && s[0] != '-'; i -= 3) s = s.Insert(i, " ");
+            return s;
+        }
+
+        /// <summary>The words of a text in lines no wider than <paramref name="width"/> units at text size <paramref name="size"/> (measured by <see cref="UiFont.Width"/>; a word wider than that has a line of its own).</summary>
+        public static List<string> Wrap(string text, float width, float size)
+        {
+            var lines = new List<string>();
+            var line = "";
+            foreach (var word in text.Split(' '))
+            {
+                if (word.Length == 0) continue;
+                var next = line.Length == 0 ? word : line + " " + word;
+                if (line.Length > 0 && UiFont.Width(next, size) > width) { lines.Add(line); next = word; }
+                line = next;
+            }
+            if (line.Length > 0) lines.Add(line);
+            return lines;
+        }
+
+        /// <summary>Words broken into lines of at most <paramref name="max"/> letters (a guess from <see cref="UiFont.Advance"/>, no measuring).</summary>
+        public static List<string> WrapChars(string text, int max)
+        {
+            var lines = new List<string>();
+            var line = "";
+            foreach (var word in text.Split(' '))
+            {
+                if (line.Length > 0 && line.Length + 1 + word.Length > max) { lines.Add(line); line = ""; }
+                line = line.Length == 0 ? word : line + " " + word;
+            }
+            if (line.Length > 0) lines.Add(line);
+            return lines;
+        }
+    }
+}

@@ -89,7 +89,7 @@ namespace GD.Features.Flight.Tests
             var sim = Sim(out var ship);
             sim.Step();
             var flying = Flying(sim, ship);
-            Assert.That(flying.Heading, Is.EqualTo(GD.Features.Flight.Sim.Flight.North).Within(1e-6f));
+            Assert.That(flying.Heading, Is.EqualTo(Heading.North).Within(1e-6f));
             MoveTo(sim, ship, -20, 0);
             sim.Step(60);
             Assert.That(MathF.Abs(Flying(sim, ship).Heading), Is.EqualTo(MathF.PI).Within(0.05f), "west");
@@ -185,7 +185,7 @@ namespace GD.Features.Flight.Tests
         {
             foreach (var a in new[] { 0f, 3f, -3f, 4f, -4f, 7f, -7f, 100f })
             {
-                var w = Steering.Wrap(a);
+                var w = Heading.Wrap(a);
                 Assert.That(w, Is.InRange(-MathF.PI, MathF.PI), a.ToString());
                 Assert.That(MathF.Cos(w), Is.EqualTo(MathF.Cos(a)).Within(1e-4f));
             }
@@ -253,7 +253,7 @@ namespace GD.Features.Flight.Tests
             Assert.That(top, Is.EqualTo(5f).Within(.05f), "the nano's top speed, 5 cells a second");
             Assert.That(sim.World.Bodies.Get(ship).Pos.Y, Is.GreaterThan(10f));
             Assert.That(MathF.Abs(sim.World.Bodies.Get(ship).Pos.X), Is.LessThan(1e-3f), "straight up the screen");
-            Assert.That(Flying(sim, ship).Heading, Is.EqualTo(GD.Features.Flight.Sim.Flight.North).Within(.05f), "the nose up");
+            Assert.That(Flying(sim, ship).Heading, Is.EqualTo(Heading.North).Within(.05f), "the nose up");
 
             var before = sim.World.Bodies.Get(ship).Pos;
             var speed = sim.World.Bodies.Get(ship).Vel.Length;

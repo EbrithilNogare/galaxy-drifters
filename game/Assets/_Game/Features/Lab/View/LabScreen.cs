@@ -57,11 +57,7 @@ namespace GD.Features.Lab.View
 
         LabRoom Room => Sim == null ? null : LabFeature.RoomOf(Sim.World, view.Player);
 
-        int PlayerLevel()
-        {
-            var ranks = Sim?.World.Find<Rank>();
-            return ranks != null && ranks.Has(view.Player) ? Math.Max(1, ranks.Get(view.Player).Level) : 1;
-        }
+        int PlayerLevel() => Sim == null ? 1 : Rank.LevelOf(Sim.World, view.Player);
 
         long Key(LabRoom room)
         {

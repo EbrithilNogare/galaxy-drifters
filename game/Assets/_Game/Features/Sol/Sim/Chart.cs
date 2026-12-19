@@ -26,7 +26,7 @@ namespace GD.Features.Sol.Sim
             var slowest = float.MaxValue;
             foreach (var s in data.Get(Ships.Topic())) slowest = Math.Min(slowest, s.Speed);
             if (slowest == float.MaxValue || slowest <= 0f) throw new DataException(new[] { "ships.json: no ship class with a speed, so no system has a size" });
-            return slowest / Ships.PixelsPerCell * system.CrossSeconds / 2f;
+            return Ships.Cells(slowest) * system.CrossSeconds / 2f;
         }
 
         /// <summary>Every body of the design's list (<see cref="StarSystem.Bodies"/>) on the chart <paramref name="days"/> after J2000 (<see cref="Sky.Days"/>), for a system of <paramref name="radius"/> cells.</summary>

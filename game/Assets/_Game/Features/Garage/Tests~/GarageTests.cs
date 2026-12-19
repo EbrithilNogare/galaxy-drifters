@@ -164,6 +164,16 @@ namespace GD.Features.Garage.Tests
         }
 
         [Test]
+        public void TheLevelGateAppliesToANewShipButNotToOneLostInAFight()
+        {
+            ShipClass high = null;
+            foreach (var s in AppSimTests.RepoData().Get(Ships.Topic())) if (s.Level > 1 && (high == null || s.Level > high.Level)) high = s;
+            Assert.That(GarageFeature.Meets(high, false, high.Level), Is.True);
+            Assert.That(GarageFeature.Meets(high, false, high.Level - 1), Is.False);
+            Assert.That(GarageFeature.Meets(high, true, 1), Is.True, "buying a lost ship back asks for no level");
+        }
+
+        [Test]
         public void TheOldSaveWithTwoShipsOwnsBoth()
         {
             var data = AppSimTests.RepoData();

@@ -17,6 +17,8 @@ namespace GD.Core.Sim
         public int Hull { get; }
         public int Cargo { get; }
         public float Speed { get; }
+        /// <summary>The top speed in cells a second (<see cref="Speed"/> in the Sim's unit): what Flight and the pilots of Sol fly at.</summary>
+        public float TopSpeed => Ships.Cells(Speed);
         public float Mass { get; }
         /// <summary>How long the ship is, nose to tail, in cells (measured from its model; a test keeps it true): pickups are taken from a ship length away.</summary>
         public float Length { get; }
@@ -50,6 +52,9 @@ namespace GD.Core.Sim
         /// <summary>Pixels of a Full HD screen per grid cell, the Sim's unit (docs/design/11-models.md: the camera shows about 54 cells top
         /// to bottom). The design data counts speeds and distances in these pixels.</summary>
         public const float PixelsPerCell = 20f;
+
+        /// <summary>A length or speed of the design's Full HD pixels in the Sim's cells.</summary>
+        public static float Cells(float pixels) => pixels / PixelsPerCell;
 
         public static Topic<ShipClass> Topic() => new Topic<ShipClass>(Name, f => new ShipClass(f));
 

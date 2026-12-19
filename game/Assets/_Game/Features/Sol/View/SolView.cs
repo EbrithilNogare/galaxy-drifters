@@ -122,7 +122,7 @@ namespace GD.Features.Sol.View
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
                 ref var p = ref pilots.Get(id);
-                model.rotation = SimSpace.Facing(p.PrevHeading + Wrap(p.Heading - p.PrevHeading) * view.Driver.Alpha);
+                model.rotation = SimSpace.Facing(p.PrevHeading, p.Heading, view.Driver.Alpha);
                 if (model.TryGetComponent<Exhaust>(out var fire)) fire.Thrust = Mathf.MoveTowards(fire.Thrust, Thrust(sim, id, p.Class), 3f * Time.deltaTime);
             }
             tags.Draw(sim);
@@ -153,17 +153,8 @@ namespace GD.Features.Sol.View
         {
             if (!sim.World.Bodies.Has(id)) return 0f;
             var ship = Ships.Find(view.Data, cls);
-            var top = ship == null ? 0f : ship.Speed / Ships.PixelsPerCell;
+            var top = ship == null ? 0f : ship.TopSpeed;
             return top > 0f ? Mathf.Clamp01(sim.World.Bodies.Get(id).Vel.Length / top) : 0f;
-        }
-
-        static float Wrap(float a)
-        {
-            const float Tau = 2f * Mathf.PI;
-            a %= Tau;
-            if (a > Mathf.PI) a -= Tau;
-            else if (a <= -Mathf.PI) a += Tau;
-            return a;
         }
     }
 }

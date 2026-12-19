@@ -71,8 +71,7 @@ namespace GD.Features.Missions.Sim
             {
                 case MissionStep.Took: met = o.Track == MissionsFeature.Main; break;
                 case MissionStep.Hold:
-                    var holds = sim.World.Find<Hold>();
-                    met = holds != null && holds.Has(id) && holds.Get(id).Items.Of(step.Resource) >= step.N;
+                    met = Hold.Count(sim.World, id, step.Resource) >= step.N;
                     break;
                 case MissionStep.Given: met = gave.Contains(id); break;
                 case MissionStep.Event: met = Emitted(sim, id, step.EventType) && (step.Command == null || Sent(sim, id, step.Command)); break;
@@ -170,11 +169,9 @@ namespace GD.Features.Missions.Sim
             if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return "Hand it in at " + station + ".";
             var resource = main != null ? main.Resource : o.Active[index].Resource;
             var left = main != null ? main.N - o.Progress : o.Active[index].Left;
-            var holds = world.Find<Hold>();
-            var have = holds != null && holds.Has(ship) ? holds.Get(ship).Items.Of(resource) : 0;
-            var take = Math.Min(have, left);
+            var take = Math.Min(Hold.Count(world, ship, resource), left);
             if (take <= 0) return "No " + Resource.Find(data, resource).Name + " in the hold.";
-            holds.Get(ship).Items.Add(resource, -take);
+            world.Find<Hold>().Get(ship).Items.Add(resource, -take);
             var wallets = world.Find<Wallet>();
             if (main != null)
             {

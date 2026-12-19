@@ -13,6 +13,9 @@ namespace GD.Core.Sim
         /// <summary>The lode that can still be spent now.</summary>
         public readonly int Free => Lode - Spent;
 
+        /// <summary>The lode a ship can spend now: its wallet's <see cref="Free"/>, 0 when no feature keeps one.</summary>
+        public static int FreeOf(World world, int ship) => world.Find<Wallet>() is { } wallets && wallets.Has(ship) ? wallets.Get(ship).Free : 0;
+
         /// <summary>Pays: false (and nothing changes) when there are fewer than <paramref name="lode"/> lode, or the amount is negative.</summary>
         public bool TryPay(int lode)
         {
@@ -101,6 +104,12 @@ namespace GD.Core.Sim
     public struct Rank
     {
         public int Level;
+
+        /// <summary>The level of a ship's pilot, the one place that says it (the Sim's gates and the screens that show them): Levels' <see cref="Rank"/>, never below 1, and 1 when no feature writes it.</summary>
+        public static int LevelOf(World world, int ship) => LevelOf(world.Find<Rank>(), ship);
+
+        /// <summary>The same from the store itself (null when no feature writes it), for a loop over ships that looks the store up once.</summary>
+        public static int LevelOf(Store<Rank> ranks, int ship) => ranks != null && ranks.Has(ship) ? System.Math.Max(1, ranks.Get(ship).Level) : 1;
 
         public static ulong Hash(ulong h, in Rank r) => SimHash.Mix(h, (ulong)(uint)r.Level);
     }

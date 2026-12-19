@@ -170,7 +170,7 @@ namespace GD.Features.Missions.View
             if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / collect" : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
             Kit.Text(root, isMain ? main.Name : n + " " + ResName(resource), x, y, Palette.White, 2 * z);
             y += 22 * z;
-            var words = Wrap(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (UiFont.Advance * z));
+            var words = UiWords.WrapChars(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (UiFont.Advance * z));
             int qh = 23 * z + words.Count * 12 * z;
             var quote = Kit.Card(root, x, y, w, qh, 6, FrameStyle.Row);
             Kit.Text(quote.transform, "Earth Station Control / relay 0.4 s", 12 * z, 7 * z, Palette.Dim, z);
@@ -184,8 +184,7 @@ namespace GD.Features.Missions.View
             Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, n - left, n);
             y += 30 * z + 8 * z;
 
-            var holds = Sim.World.Find<Hold>();
-            var have = holds != null && holds.Has(view.Player) ? holds.Get(view.Player).Items.Of(resource) : 0;
+            var have = Hold.Count(Sim.World, view.Player, resource);
             Kit.Text(root, "Reward", x, y + 4 * z, Palette.Dim, z);
             Kit.Text(root, lode + " LD", x + 60 * z, y, Palette.Lode, 2 * z);
             Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);
@@ -248,20 +247,6 @@ namespace GD.Features.Missions.View
         {
             var img = Kit.Rect("Box", parent, x, y, w, h).gameObject.AddComponent<Image>();
             img.color = c; img.raycastTarget = false;
-        }
-
-        /// <summary>Words broken into lines of at most <paramref name="max"/> letters.</summary>
-        static List<string> Wrap(string text, int max)
-        {
-            var lines = new List<string>();
-            var line = "";
-            foreach (var word in text.Split(' '))
-            {
-                if (line.Length > 0 && line.Length + 1 + word.Length > max) { lines.Add(line); line = ""; }
-                line = line.Length == 0 ? word : line + " " + word;
-            }
-            if (line.Length > 0) lines.Add(line);
-            return lines;
         }
     }
 }

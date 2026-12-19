@@ -38,9 +38,7 @@ namespace GD.Features.Missions.View
             if (step != null && step.Check != MissionStep.None)
             {
                 if (step.Check != MissionStep.Hold) return step.Do;
-                var holds = sim.World.Find<Hold>();
-                var have = holds != null && holds.Has(player) ? holds.Get(player).Items.Of(step.Resource) : 0;
-                return step.Do + " " + Mathf.Min(have, step.N) + "/" + step.N;
+                return step.Do + " " + Mathf.Min(Hold.Count(sim.World, player, step.Resource), step.N) + "/" + step.N;
             }
             if (o.Track == null) return "";
             if (o.Track == MissionsFeature.Main)
@@ -83,8 +81,7 @@ namespace GD.Features.Missions.View
         {
             if (!Want(view, o, order, out var station, out var resource, out var left) || left <= 0 || !sim.World.Bodies.Has(player)) return false;
             if (!Dock.At(sim.World, sim.World.Bodies.Get(player).Pos, out var dock) || dock.Name != station) return false;
-            var holds = sim.World.Find<Hold>();
-            return holds != null && holds.Has(player) && holds.Get(player).Items.Of(resource) > 0;
+            return Hold.Count(sim.World, player, resource) > 0;
         }
 
         /// <summary>Where the dock of a station is (for Set course); false when the system has none of that name.</summary>

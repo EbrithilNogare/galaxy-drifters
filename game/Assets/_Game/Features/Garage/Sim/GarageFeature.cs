@@ -26,6 +26,9 @@ namespace GD.Features.Garage.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new GarageSystem(data) };
 
+        /// <summary>Whether a pilot of that level may buy the class: any level for a ship of theirs that was lost, else the class's level (the Sim's gate and the screen's key).</summary>
+        public static bool Meets(ShipClass ship, bool lost, int level) => lost || level >= ship.Level;
+
         /// <summary>What buying this class costs now: its price, or the buy-back share of it when it was lost.</summary>
         public static int PriceOf(ShipClass ship, bool lost, GarageTuning tuning) => lost ? (int)System.Math.Round(ship.Price * tuning.LostShare) : ship.Price;
     }

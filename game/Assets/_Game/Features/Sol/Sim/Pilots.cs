@@ -71,7 +71,7 @@ namespace GD.Features.Sol.Sim
         /// <param name="scenery">False: no station and no pilots are made (a bare world for tests of the core).</param>
         public Pilots(DataSet data, bool scenery = true)
         {
-            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.Speed / Ships.PixelsPerCell;
+            foreach (var s in data.Get(Ships.Topic())) topSpeed[s.Id] = s.TopSpeed;
             PilotTuning tuning = null;
             foreach (var e in data.Get(PilotTuning.Topic())) if (e.Id == PilotTuning.Default) tuning = e;
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
@@ -128,13 +128,10 @@ namespace GD.Features.Sol.Sim
                 var cls = system.Pilots[slot];
                 var id = sim.World.Create();
                 sim.World.Bodies.Set(id, Body.At(Pick(sim)));
-                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = North, PrevHeading = North, Slot = slot });
+                pilots.Set(id, new Pilot { Class = cls, Target = Pick(sim), Wait = Rest(sim), Heading = Heading.North, PrevHeading = Heading.North, Slot = slot });
                 sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls }, 0, slot, 0));
             }
         }
-
-        /// <summary>North, up the screen: where a ship's nose points before it has flown (the same as Flight's).</summary>
-        const float North = 1.5707964f;
 
         /// <summary>The save's system is the one Sol lays out (the only one today).</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow) => into.System = system.Id;
@@ -205,12 +202,7 @@ namespace GD.Features.Sol.Sim
         /// <summary>The nose follows the velocity (it stays where it is when the ship hardly moves).</summary>
         void Turn(ref Pilot p, in Body b)
         {
-            p.PrevHeading = p.Heading;
-            if (b.Vel.Length > turnFrom)
-            {
-                var off = Wrap(MathF.Atan2(b.Vel.Y, b.Vel.X) - p.Heading);
-                p.Heading = Wrap(p.Heading + off * Math.Min(1f, Simulation.Dt * t.Turn));
-            }
+            Heading.Follow(ref p.PrevHeading, ref p.Heading, b.Vel, t.Turn, turnFrom);
         }
 
         /// <summary>The wanted velocity of a pilot that follows someone <paramref name="to"/> away: toward them while farther than <paramref name="keep"/> (slowing down as it comes close,
@@ -248,14 +240,5 @@ namespace GD.Features.Sol.Sim
 
         float Top(string shipClass) => shipClass != null && topSpeed.TryGetValue(shipClass, out var v) ? v
             : throw new InvalidOperationException($"pilots: no ship class \"{shipClass}\" in data/ships.json");
-
-        static float Wrap(float a)
-        {
-            const float Tau = 2f * MathF.PI;
-            a %= Tau;
-            if (a > MathF.PI) a -= Tau;
-            else if (a <= -MathF.PI) a += Tau;
-            return a;
-        }
     }
 }

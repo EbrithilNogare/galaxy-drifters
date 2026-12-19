@@ -30,6 +30,39 @@ namespace GD.Features.Trade.Sim
             return missing;
         }
 
+        /// <summary>What buying a module at a mark asks of a ship, in the order the Sim refuses it: the pilot's level, the module parts, the ore and salvage, then the lode. The Sim's buy and the Trade screen's rows both read this, so a rule is changed here only.</summary>
+        public readonly struct BuyTerms
+        {
+            public readonly int Price, Level, Parts, PartsHave;
+            public readonly bool Reached, Enough;
+            public readonly List<(Resource resource, int need, int have)> Missing;
+
+            public BuyTerms(int price, Mark mark, int level, int partsHave, List<(Resource resource, int need, int have)> missing)
+            {
+                Price = price; Level = mark.Level; Parts = mark.Parts; PartsHave = partsHave; Missing = missing;
+                Reached = level >= mark.Level;
+                Enough = mark.Parts == 0 || partsHave >= mark.Parts;
+            }
+
+            /// <summary>Why the ship cannot buy with that much lode (the words the Sim answers with), or null when it can.</summary>
+            public string Refusal(int lode)
+            {
+                if (!Reached) return "Needs level " + Level + ".";
+                if (!Enough) return "Not enough module parts.";
+                var words = Words(Missing);
+                if (words != null) return words + ".";
+                return lode < Price ? "Not enough lode." : null;
+            }
+        }
+
+        /// <summary>The terms of buying <paramref name="module"/> at that mark for that ship (Core's <see cref="Rank"/>, <see cref="ModuleParts"/>, <see cref="Hold"/> and <see cref="Salvage"/>; a missing store counts as none held, the level as 1).</summary>
+        public static BuyTerms Terms(DataSet data, World world, int ship, ModuleKind module, int number)
+        {
+            var mark = Mark.Find(data, number);
+            var parts = world.Find<ModuleParts>();
+            return new BuyTerms(TradeTuning.BuyPrice(module, mark), mark, Rank.LevelOf(world, ship), parts != null && parts.Has(ship) ? parts.Get(ship).Count : -1, Missing(data, world, ship, module, number));
+        }
+
         /// <summary>"Missing 120 Cryonite, 10 Scrap" for what <see cref="Missing"/> found, or null when nothing is.</summary>
         public static string Words(List<(Resource resource, int need, int have)> missing)
         {
