@@ -87,7 +87,9 @@ window.GDD_DATA = {
   },
   {
    "id": "paints",
-   "events": [],
+   "events": [
+    "paint.bought"
+   ],
    "amount": "one",
    "who": "self"
   },
@@ -321,7 +323,7 @@ window.GDD_DATA = {
    "name": "Every colour",
    "text": "Own every paint",
    "counter": "paints",
-   "goal": 6,
+   "goal": 5,
    "pic": [
     "ship",
     "maxs"
