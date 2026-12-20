@@ -9,7 +9,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Built
 ### Systems
 - Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (487.5 s; "slowest" = the class with a standard M1 engine in every slot, `ShipSpeeds`: 80 px/s, the Max Transporter; systems were 120 s across until decisions 2026-12-19, then 5 times wider; when speed came only from engines the number went from 600 to 487.5 so the radius stayed 975 cells).
-- **Sol**: 1950 cells across, radius 975 (1 cell = 7.27 m). The Max Transporter (4 cells/s with M1 engines) crosses it in 487.5 s, the Nano (8 cells/s) in about 244 s, the Max Speed (14.1 cells/s) in about 139 s. A system is laid out when `systems.json` has its entry: Sol, the Narrows, the Fence and the Sieve so far.
+- **Sol**: 1950 cells across, radius 975 (1 cell = 7.27 m). The Max Transporter (4 cells/s with M1 engines) crosses it in 487.5 s, the Nano (8 cells/s) in about 244 s, the Max Speed (14.1 cells/s) in about 139 s. A system is laid out when `systems.json` has its entry: Sol, the Narrows, the Fence, the Drain and the Sieve so far.
 - The circle is a soft border, not a wall (below, **The rim**): flight (a tap, hold or WASD) may take the ship past it. Only a tap on the Map (it charts just the circle) is moved to the rim, and a saved position outside starts on the rim (Core `Place.Inside`). Pilots, traffic and ores never go or spawn outside it, and an angry pilot's chase stops at the circle.
 - The player starts at the plane's origin, just off Earth Station's west corner. The star stands 310 cells west of the station (the start, the station, its pilots and traffic and the 8 starter rocks keep their places; only the distances to the rest of the system were scaled).
 - Planets and the Sun are pictures far below the play plane (layer `planets`), not to scale and dulled; nothing can fly to them. The sky shows the planets where they really are today (JPL orbital elements, Kepler's equation, Earth/station fixed, Sun upper left where the key light comes from); the Moon at its real phase (`Sol/Sim/Sky.cs`). A body without elements gets a made-up but stable period.
@@ -37,7 +37,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - **Galaxy:** the galaxy's stars as a dot-matrix hologram in its shape (arms of a spiral or bar, a ring, a cluster). Each star is in its zone's colour; you are ringed. A press opens a card: zone, owner, ores, richness, neighbours. The Jump key is dimmed (Jumps, above).
 - **Universe:** the four galaxies on one canvas you drag and zoom; black-hole tunnels as dashed purple lines (all locked).
 - Only the Milky Way is charted (`galaxies.json`); the rest show stars without names.
-- The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol, the Narrows, the Fence and the Sieve can be built (the Sieve has no jump arc until the Drain or Greyfield is laid out: start there from a save, `System: sieve`).
+- The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol, the Narrows, the Fence, the Drain and the Sieve can be built (Greyfield is next: the Sieve has an arc back to the Drain only).
 
 ### The Narrows
 - The first system after Sol, by jump from Sol's Narrows arc (25°) and back; one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`, `sun`, `icefields`: no code. Frontier, 420 s across (radius 840 cells: narrower than Sol). A dim **red dwarf** (`sun.json` red-dwarf: small, deep red, dimmer than the white-hot Sun), two rocky planets (Cinder, Hearth), the **ice giant Rime** (a pale blue-grey gas ball, with its moon Shard) and the outer ring The Fringe; **Rime Station** (model `station_wheel`, 150 cells) circles Rime; the start stands 118 cells west of it. The jump arrives 756 cells from the star, west of the lane.
@@ -50,13 +50,18 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - The border system "too perfect to be natural", one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`: no code. Frontier, 440 s across, a Sun-like star (`white-hot`). **Exact rings:** four planets (Picket, Rail, Stile, Post) at 0.15, 0.30, 0.45 and 0.60 AU on circles, a quarter turn apart, each with the period Kepler's law gives for one Sun; moons of Stile (Nail, Staple) at 1:2 distance with the same law; the belt **The Wire** outside the last ring. A test holds all of it.
 - **Stile Station** (`station_rings`) on the gas giant Stile, Mark 1 and 2 like Rime Station. Copper and Titanium, 60 rocks, rich 2.
 - **Cast:** two friendly pilots, four Earth ships as traffic, and the Wakeful: the pirate den (six, `pirate-den`: the side mission "clear a den of six raiders") and three alone (two raiders, a kiter). Frontier: they fight only when shot. Oru, the Quiet One and the Sunlighter base come with their own cards.
-- The Narrows now has an arc to the Fence and the Fence one back; its other neighbour, the Drain, is not built.
+- The Narrows now has an arc to the Fence and the Fence one back; its other neighbour, the Drain, is built too (an arc each way).
+
+### The Drain
+- The black hole between the Fence and the Sieve (the Milky Way's, to Ember Reach), one entry of `systems.json` plus its lines in `orefield` and `rocks`: no code. Frontier, 460 s across, `stationless` (no station, no traffic, no shop; a lost ship wakes at the last station it docked at, card respawn-station). The hole **is** the middle of the circle: its picture (`hole_black`, 30 cells, the model of the future crossing) stands there, no sun; the Map draws a dark disc with a lit rim.
+- Two dead rocky planets (Dregs, Slag) and the belt The Spill; **25 rocks** of Titanium and Quartz, the fewest of any system (four fixed near the start). One Earth pilot, and Wakeful about: a den of three, two alone and a hunter (Frontier: they fight when shot).
+- Arcs to the Fence and the Sieve. **Nothing crosses the hole yet:** the crossing is card black-hole-crossing (only your ship, after the Sunlighter base).
 
 ### The Sieve
 - A Badlands border system, one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`, `sun`: no code. 450 s across. An **orange dwarf** (`sun.json` orange-dwarf: between the red dwarf and the Sun in exposure), two rocky planets (Chaff, Grist), the gas giant **Riddle** with **Riddle Station** (`station_piers`) and the belt **The Sieve**.
 - **Ore:** Rose Quartz and Titanium, 60 rocks, richer than the Narrows (1.5 to 2); eight fixed rocks round the start. **Shop:** Riddle Station sells Mark 1 and 2 like Rime Station.
 - **Cast:** one friendly Mili pilot, three Earth ships as traffic, and the Wakeful: four crew in two dens (`ambush-a`, `ambush-b`: three raiders and a kiter) and four alone at seeded spots (two raiders, a kiter, a hunter). Badlands: they attack the moment their sensors see you, so the five kills of the Sieve mission are never far away.
-- Its neighbours on the map are the Drain and Greyfield, neither built yet: there is no arc to or from the Sieve.
+- Its neighbours on the map are the Drain (built: an arc to it and back) and Greyfield (not built, no arc).
 
 ### Zones
 - `data/zones.json` has four (Haven, Frontier, Badlands, Deep Void); each has a name, a colour (the HUD map's rim, the place name, the Map card) and a rule. Sol is **Frontier**.

@@ -2173,6 +2173,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "drain",
+   "system": "drain",
+   "rimGap": 50,
+   "count": 25,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "titanium",
+    "quartz"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2790,6 +2812,38 @@ window.GDD_DATA = {
    "ore": "titanium",
    "x": -82,
    "y": 40,
+   "rich": 2
+  },
+  {
+   "id": "drain-1",
+   "system": "drain",
+   "ore": "titanium",
+   "x": 230,
+   "y": 60,
+   "rich": 2
+  },
+  {
+   "id": "drain-2",
+   "system": "drain",
+   "ore": "quartz",
+   "x": 285,
+   "y": 15,
+   "rich": 2
+  },
+  {
+   "id": "drain-3",
+   "system": "drain",
+   "ore": "titanium",
+   "x": 250,
+   "y": -30,
+   "rich": 2
+  },
+  {
+   "id": "drain-4",
+   "system": "drain",
+   "ore": "quartz",
+   "x": 300,
+   "y": 70,
    "rich": 2
   }
  ],
@@ -4961,6 +5015,132 @@ window.GDD_DATA = {
     }
    ],
    "trafficFrom": 520
+  },
+  {
+   "id": "drain",
+   "name": "The Drain",
+   "star": "black hole",
+   "zone": "frontier",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Dregs",
+     "type": "rocky",
+     "au": 0.5,
+     "period": 45.66,
+     "l0": 70,
+     "e": 0.02,
+     "peri": 20
+    },
+    {
+     "name": "Slag",
+     "type": "rocky",
+     "au": 0.85,
+     "period": 101.2,
+     "l0": 250,
+     "e": 0.03,
+     "peri": 140
+    },
+    {
+     "name": "The Spill",
+     "type": "belt",
+     "au": 1
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 260,
+   "startY": 40,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 460,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "hole",
+     "model": "hole_black",
+     "layer": "planets",
+     "x": 0,
+     "y": 0,
+     "depth": 20,
+     "size": 30,
+     "tint": "#ffffff",
+     "mute": 0
+    },
+    {
+     "id": "dregs",
+     "body": "Dregs",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -150,
+     "y": -110,
+     "depth": 160,
+     "size": 6,
+     "tint": "#5f5650",
+     "mute": 0.55
+    },
+    {
+     "id": "slag",
+     "body": "Slag",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 120,
+     "y": 150,
+     "depth": 140,
+     "size": 8,
+     "tint": "#6e5d52",
+     "mute": 0.5
+    }
+   ],
+   "homes": [
+    {
+     "id": "rim-east",
+     "x": 330,
+     "y": 60,
+     "radius": 80
+    },
+    {
+     "id": "den",
+     "x": -420,
+     "y": -300,
+     "radius": 70
+    }
+   ],
+   "cast": [
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "rim-east"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "den"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "count": 2
+    },
+    {
+     "class": "bigs",
+     "count": 1
+    }
+   ]
   }
  ],
  "trade": [

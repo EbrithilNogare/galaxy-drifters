@@ -12,7 +12,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>The Fence (data/systems.json, orefield.json, rocks.json, shops.json; task system-fence): the border system too perfect to be natural, built from data alone. Its planets stand on exact rings (equal steps of distance, circles, quarter turns
-    /// apart, periods from the same star), its moons at exact distances; it holds Copper and Titanium, Stile Station, the pirate den of six Wakeful, and a jump arc from the Narrows (and back).</summary>
+    /// apart, periods from the same star), its moons at exact distances; it holds Copper and Titanium, Stile Station, the pirate den of six Wakeful, and jump arcs to the Narrows and the Drain.</summary>
     public class FenceTests
     {
         const string Id = "fence";
@@ -63,7 +63,7 @@ namespace GD.App.Sim.Tests
             Assert.That(data.Get(RockSpot.Topic()).Where(r => r.System == Id).Select(r => r.Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "copper", "titanium" }));
             Assert.That(TradeFeature.ShopsAt(data, "Stile Station").Select(h => h.Mark), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(Travel.Gates(data, "narrows").Select(g => g.Target), Is.EquivalentTo(new[] { "sol", Id }), "the Narrows now leads on to the Fence");
-            Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "the Drain is not built yet");
+            Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "narrows", "drain" }), "and on to the Drain");
         }
 
         [Test]

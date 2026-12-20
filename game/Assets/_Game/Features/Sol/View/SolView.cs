@@ -116,7 +116,7 @@ namespace GD.Features.Sol.View
                     var c = chart[i];
                     bodies[i] = new SketchBody(c.Body.Name, c.Body.Type, !string.IsNullOrEmpty(c.Body.Station), c.Orbit, c.Angle);
                 }
-                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Bodies = bodies });   // the Map's chart of the whole system (decisions 2026-12-15)
+                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Hole = system.Star == "black hole", Bodies = bodies });   // the Map's chart of the whole system (decisions 2026-12-15)
             }
         }
 

@@ -81,8 +81,17 @@ namespace GD.Features.Map.View
             RingLine(lines, mapR, 1.5f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .7f), 0f);   // the rim: the end of the system (no jumps before M6)
             lines.Add(new Vector2(mapX, mapY - mapR - 7 * ts), new Vector2(mapX, mapY - mapR + 5 * ts), 1.5f, Palette.A(Palette.Holo, .9f));   // north
             Say(layer, "N", mapX, mapY - mapR - 9 * ts - UiFont.Cap * ts, Palette.Label, ts, .5f);
-            Halo(layer, mapX, mapY, 70 * ts, Palette.A(Palette.Hex("#ffe9b0"), .5f));
-            Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#fff2cc"));
+            if (sketch.Hole)
+            {
+                Halo(layer, mapX, mapY, 60 * ts, Palette.A(Palette.Hex("#ff9f3a"), .35f));
+                Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#020306"));
+                Ring(layer, mapX, mapY, 14 * ts, 14 * ts, .09f, Palette.Hex("#ffb060"));
+            }
+            else
+            {
+                Halo(layer, mapX, mapY, 70 * ts, Palette.A(Palette.Hex("#ffe9b0"), .5f));
+                Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#fff2cc"));
+            }
             foreach (var b in sketch.Bodies)
             {
                 var r = b.Orbit * cellPx;

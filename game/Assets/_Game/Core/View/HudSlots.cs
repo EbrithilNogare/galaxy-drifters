@@ -52,6 +52,8 @@ namespace GD.Core.View
         public string Id, Name;
         public Vec2 Middle;
         public float Radius;
+        /// <summary>The middle is a black hole, not a star: the Map draws a dark disc with a lit rim there.</summary>
+        public bool Hole;
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 
