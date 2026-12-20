@@ -1367,7 +1367,8 @@ window.GDD_DATA = {
       "window_glass",
       "glass",
       "glass_dark",
-      "solar"
+      "solar",
+      "solar_dark"
      ],
      "metal": 0.9,
      "smooth": 0.96
@@ -1422,6 +1423,7 @@ window.GDD_DATA = {
       "lamp_b",
       "window",
       "window_cool",
+      "station_window",
       "light_orange",
       "light_blue",
       "light_red",
