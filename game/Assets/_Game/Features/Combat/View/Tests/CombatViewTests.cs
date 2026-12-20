@@ -170,8 +170,11 @@ namespace GD.Features.Combat.View.Tests
             var root = Game(out var view);
             root.Driver.Sim.World.Bodies.Get(3) = Body.At(new Vec2(10, 0));
             root.Driver.Step(1);
+            root.Bodies.Draw();   // no LateUpdate in edit mode: the model moves to the staged body, and a click is tested against the model's own hull boxes
             view.Draw();
             Assert.AreEqual(3, view.Hit(new Vec2(10.5f, 0.5f)));
+            var at = root.Driver.Sim.World.Bodies.Get(3).Pos;
+            Assert.AreEqual(0, view.Hit(new Vec2(at.X + 5f, at.Y)), "inside the ship's circle (radius about 6) but beside its hull boxes: not a hit");
             Assert.AreEqual(0, view.Hit(new Vec2(-40, 30)));
         }
 

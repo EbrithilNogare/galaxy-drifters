@@ -63,7 +63,7 @@ namespace GD.Features.Mining.View.Tests
         }
 
         [Test]
-        public void ARockTheShipFliesToGetsFourCornersAndAQueuedOneDimmerOnesAndTheyGoWhenTheQueueIsEmpty()
+        public void ARockTheShipFliesToGetsFourCornersANewClickMovesThemToTheNewRockAndTheyGoWhenTheTargetIsGone()
         {
             var root = Game();
             var view = Object.FindAnyObjectByType<MiningView>();
@@ -71,20 +71,24 @@ namespace GD.Features.Mining.View.Tests
             view.Draw();
             Assert.AreEqual(0, view.Marks.Shown, "nothing asked for: no corners");
             sim.Send(new Command(Pickups.Take, 8));
-            sim.Send(new Command(Pickups.Take, 9));
             root.Driver.Step(1);
             view.PoseTime = 50f;
             view.Draw();
-            Assert.AreEqual(2, view.Marks.Shown, "the rock flown to and the one queued");
-            var near = view.Marks.Of(8);
-            var queued = view.Marks.Of(9);
-            Assert.NotNull(near); Assert.NotNull(queued);
+            Assert.AreEqual(1, view.Marks.Shown, "the rock flown to");
+            Assert.NotNull(view.Marks.Of(8));
+            sim.Send(new Command(Pickups.Take, 9));   // a new click replaces the old one: the ship flies only to the last rock clicked
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.AreEqual(1, view.Marks.Shown, "one rock at a time: no queue");
+            Assert.IsNull(view.Marks.Of(8), "the first rock lost its corners");
+            var near = view.Marks.Of(9);
+            Assert.NotNull(near);
             Assert.That(near.parent, Is.SameAs(near.GetComponentInParent<GD.UI.UiRoot>().Full), "the corners follow a rock, so they sit on the whole screen, not the safe area");
             view.Marks.Tag("HOLD FULL", new Vector2(100f, 100f), 6f, 1080, Color.white);
             Assert.That(view.Marks.TagParent, Is.SameAs(near.parent), "the HOLD FULL tag follows the ship: on the whole screen too");
             view.Marks.Tag(null, default, 0, 0, default);
             Assert.AreEqual(8, near.GetComponent<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
-            Assert.Greater(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, queued.GetComponent<GD.UI.UiRects>().Rects[0].c.r, "the queued corners are dimmer");
+            Assert.That(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, Is.GreaterThan(0), "the corners are drawn");
             view.PoseTime = 50.05f;
             view.Draw();
             var closing = near.sizeDelta.x;
