@@ -147,7 +147,7 @@ def crates(b, pts, seed, z=ZW - .12):
     for x, y in pts: b.box(x, y, z, 2.4, 1.9, rnd.choice((.5, .9)), rnd.choice(('mod_cargo', 'metal_mid', 'metal_mid', 'hull_mid')))
 
 def hall(b, x, sx, sy):
-    """The Exchange: a pale hall with a thin skylight and an orange awning on its inner side."""
+    """The Exchange: a pale hall with a thin skylight and an awning on its inner side."""
     b.box(x, 0, ZW - .12, sx, sy, .97, 'station_white', top='station_grey', bevel=.2)
     b.box(x, 0, ZW + .85, .8, sy * .6, .05, 'metal_dark', top='window'); b.box(x - sx / 2 - .4, 0, ZW - .12, .8, sy, .5, 'metal_mid')
 
