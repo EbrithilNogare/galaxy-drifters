@@ -38,7 +38,7 @@ def lattice(b, x0, y0, x1, y1, z, w=1.4, m='station_grey', d='station_dark'):
             xa = -L / 2 + L * (k + .5) / n; s = 1 if k % 2 else -1
             with b.at((xa, 0, -.17), rz=s * math.atan2(w - .3, L / n)): b.box(0, 0, 0, math.hypot(L / n, w - .3) - .3, .12, .08, d)
 
-def tube(b, p0, p1, r, m='hull_light', band='trim_orange', every=5.0, segs=8):
+def tube(b, p0, p1, r, m='hull_light', band='metal_dark', every=5.0, segs=8):
     """A pressurised tube with a band every few cells."""
     L = math.dist(p0, p1); n = int(L / every); prof, mats = [(0, r)], []
     for k in range(1, n + 1):
@@ -87,7 +87,7 @@ def pad(b, x, y, z, r=5.6):
     for p in hexagon(r - .9, x, y): lamp(b, *p, z, 'lamp_b', .28)
     b.anchor('berth', (x, y, z))
 
-def dish(b, x, y, z, r, h, eye='trim_orange'):
+def dish(b, x, y, z, r, h, eye='metal_mid'):
     """A dish seen from above: a pale bowl, two rings, the feed on three legs."""
     b.lathe((x, y, z), (x, y, z + h), [(0, r * .18), (.45, r * .3), (1, r)], 18, ['metal_dark', 'metal_mid'], cap1='hull_light')
     for rr in (.68, .36): ringmark(b, ngon(18, r * rr, 0, x, y), ngon(18, r * rr - .16, 0, x, y), z + h, 'metal_mid')
@@ -117,24 +117,24 @@ def cans(b, x, L, m='hull_light'):
     tube(b, (x, -L, ZW), (x, L, ZW), .85, m, every=4.4); dashes(b, x, -L + .7, x, L - .7, ZW + .85, max(2, int(L * 1.2)), .26)
 
 def slip(b, L, W, stage):
-    """A hull being built, nose to +x, between two rails under a yellow gantry. stage 0: keel and ribs; 1: plated in primer."""
+    """A hull being built, nose to +x, between two rails under a yellow gantry. stage 0: keel and ribs; 1: plated."""
     for sy in (-1, 1): beam(b, -L / 2 - 1, sy * (W / 2 + 1.5), L / 2 + 1, sy * (W / 2 + 1.5), ZW + .1, .5, .5, 'metal_dark', top='metal_mid')
     if stage:
-        b.prism([(-L / 2, -W * .34), (L / 2 - W * .9, -W / 2), (L / 2, -W * .13), (L / 2, W * .13), (L / 2 - W * .9, W / 2), (-L / 2, W * .34)], ZW - .7, ZW + .45, 'mod_laser', bevel=.2)
+        b.prism([(-L / 2, -W * .34), (L / 2 - W * .9, -W / 2), (L / 2, -W * .13), (L / 2, W * .13), (L / 2 - W * .9, W / 2), (-L / 2, W * .34)], ZW - .7, ZW + .45, 'hull_dark', bevel=.2)
         b.prism([(-L / 2 + .4, -W * .3), (-L * .05, -W * .4), (-L * .05, W * .4), (-L / 2 + .4, W * .3)], ZW + .45, ZW + .55, 'station_white')
         b.box(L * .22, 0, ZW + .45, 1.6, W * .34, .12, 'window_glass')
     else:
-        b.box(0, 0, ZW - .6, L, .7, .8, 'mod_laser')
+        b.box(0, 0, ZW - .6, L, .7, .8, 'hull_dark')
         for i in range(8):
             u = -L / 2 + .6 + i * (L - 1.6) / 7; w = W * (.72 + .28 * min(1, (L / 2 - u) / (W * .9))) * (1 if u < L / 2 - W * .9 else .55)
-            b.box(u, 0, ZW - .5, .35, w, .75, 'mod_laser')
+            b.box(u, 0, ZW - .5, .35, w, .75, 'hull_dark')
     g = L * (.12 if stage else -.2)
     beam(b, g, -W / 2 - 1.7, g, W / 2 + 1.7, ZW + .85, 1.0, .3, 'furn_yellow', top='hazard')
     for sy in (-1, 1): b.box(g, sy * (W / 2 + 1.5), ZW + .1, .8, .8, .45, 'metal_dark')
 
 def fins(b, x0, x1, hw):
     """Radiator: a hot spine along x, dark sheets across it; hw(x) = half a sheet's length there."""
-    b.box((x0 + x1) / 2, 0, ZW - .5, x1 - x0, 1.1, .6, 'metal_dark', top='trim_orange')
+    b.box((x0 + x1) / 2, 0, ZW - .5, x1 - x0, 1.1, .6, 'metal_dark', top='metal_mid')
     x = x0 + .9
     while x < x1: b.box(x, 0, ZW + .1, 1.5, 2 * hw(x), .1, 'metal_dark', top='hull_dark'); x += 2.2
 
@@ -144,12 +144,12 @@ def stock(b, x, y, seed, n=4):
 
 def crates(b, pts, seed, z=ZW - .12):
     rnd = random.Random(seed)
-    for x, y in pts: b.box(x, y, z, 2.4, 1.9, rnd.choice((.5, .9)), rnd.choice(('mod_cargo', 'metal_mid', 'trim_orange', 'hull_mid')))
+    for x, y in pts: b.box(x, y, z, 2.4, 1.9, rnd.choice((.5, .9)), rnd.choice(('mod_cargo', 'metal_mid', 'metal_mid', 'hull_mid')))
 
 def hall(b, x, sx, sy):
     """The Exchange: a pale hall with a thin skylight and an orange awning on its inner side."""
     b.box(x, 0, ZW - .12, sx, sy, .97, 'station_white', top='station_grey', bevel=.2)
-    b.box(x, 0, ZW + .85, .8, sy * .6, .05, 'metal_dark', top='window'); b.box(x - sx / 2 - .4, 0, ZW - .12, .8, sy, .5, 'trim_orange')
+    b.box(x, 0, ZW + .85, .8, sy * .6, .05, 'metal_dark', top='window'); b.box(x - sx / 2 - .4, 0, ZW - .12, .8, sy, .5, 'metal_mid')
 
 def tower(b, x, y):
     b.prism(hexagon(2.5, x, y), ZW - .12, ZW + .5, 'station_grey', top='station_white', inset=.2)
@@ -169,9 +169,9 @@ def deck(b, ph=0.0):
 #   homes, the Exchange, the tower, gardens, tanks, a radiator, solar, crates. One bay is cut out: the gate, green lamp one side,
 #   red the other. The hexagon deck sits in the middle inside a small hexagon of truss; between them old homes, a works, a garden,
 #   crates and a radiator. Six trusses run from the deck out to the hoop, three heavy, three light. In the harbour between: two slips
-#   (a hull in primer, a hull in ribs) and a row of tanks moored to the heavy trusses, four berths hanging in from the hoop.
+#   (a hull plated in bare steel, a hull in ribs) and a row of tanks moored to the heavy trusses, four berths hanging in from the hoop.
 #   The sector in front of the gate stays empty.
-# Never: a bay filled edge to edge, anything outside the outer ring, a second gate, anything in the gate's sector.
+# Never: orange or any other signal colour on a thing the player does not use (yellow is for landing marks and work carts), a bay filled edge to edge, anything outside the outer ring, a second gate, anything in the gate's sector.
 def hoop(b):
     P = math.radians(-10); GATE = 9; k3 = math.tan(math.pi / 6); PH = math.radians(100); RI = 28.0
     Vo, Vi, Vr = ngon(18, 57, P), ngon(18, 47, P), hexagon(RI, 0, 0, math.radians(40))
@@ -195,13 +195,13 @@ def hoop(b):
                 b.box(51.3, 0, ZW - .5, 1.2, 14, .4, 'station_grey')
                 for y in (-3.6, 3.6): roundtank(b, 51.3, y, ZW - 1.0, 2.7, 1.8, 'hull_light' if y < 0 else 'hull_mid')
             elif kind == 'radiator':
-                b.box(51.3, 0, ZW - .5, 1.1, 14, .6, 'metal_dark', top='trim_orange')
+                b.box(51.3, 0, ZW - .5, 1.1, 14, .6, 'metal_dark', top='metal_mid')
                 for y in range(-6, 7, 2): b.box(51.3, y, ZW + .1, 6.4, 1.4, .1, 'metal_dark', top='hull_dark')
             elif kind == 'solar': plates(b, q, 1, 3, top='solar', z=ZW, th=.16)
             elif kind == 'crates': plates(b, q, 2, 4, skip={(0, 0), (1, 3), (1, 2)} if k == 11 else {(1, 0)}); crates(b, ((49.6, -1.4), (49.6, 1), (49.6, 3.4), (52.8, -3.6), (52.8, -1.2)), k)
             elif kind == 'stock': stock(b, 55.9, -4, 4)
             elif kind == 'pad':
-                plates(b, q, 1, 4, skip={(0, 0), (0, 3)}); b.box(51.3, 0, ZW - .12, 3, 3.4, .8, 'station_white', top='station_grey', bevel=.12); b.box(49.5, 0, ZW - .12, .5, 3.4, .4, 'trim_orange')
+                plates(b, q, 1, 4, skip={(0, 0), (0, 3)}); b.box(51.3, 0, ZW - .12, 3, 3.4, .8, 'station_white', top='station_grey', bevel=.12); b.box(49.5, 0, ZW - .12, .5, 3.4, .4, 'metal_mid')
                 beam(b, 45.0, 0, 47.2, 0, ZW - .25, 1.8, .4, 'station_grey'); pad(b, 40, 0, ZW - .1)
     for k in range(6):                                                                             # the inner hexagon and the six trusses out
         a = math.radians(40 + 60 * k); c, s = math.cos(a), math.sin(a); heavy = k % 2 == 1
