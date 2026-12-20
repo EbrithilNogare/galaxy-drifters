@@ -620,6 +620,62 @@ window.GDD_DATA = {
    "kind": "crew",
    "model": "maxf",
    "paint": "red"
+  },
+  {
+   "id": "earth-pilot-micro",
+   "class": "micro",
+   "kind": "pilot",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-traffic-micro",
+   "class": "micro",
+   "kind": "traffic",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-pilot-mili",
+   "class": "mili",
+   "kind": "pilot",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-traffic-mili",
+   "class": "mili",
+   "kind": "traffic",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-pilot-maxf",
+   "class": "maxf",
+   "kind": "pilot",
+   "model": "crew_patrol",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-traffic-maxf",
+   "class": "maxf",
+   "kind": "traffic",
+   "model": "crew_patrol",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "mining-midt",
+   "class": "midt",
+   "kind": "crew",
+   "model": "crew_miner",
+   "color": "#6e4a2a",
+   "accent": "#a8803f"
   }
  ],
  "daily": [

@@ -12,7 +12,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 ## Built
 ### How to collect
 - Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is far, the ship flies there first.
-- Several clicks make a queue (`pickup.json` `queue`). Any ship can do it; no module needed.
+- A new click on an ore or wreck replaces the old one: the ship goes only to the last. Any ship can do it; no module needed.
 - The tapped rock gets four orange L-shaped corners; a queued one dimmer corners (`mining.json`). Nothing else marks the course.
 - **Full hold:** the cargo row turns amber with stripes, "HOLD FULL" shows under the ship, a rock reached anyway is refused (its corners blink red). What does not fit stays in the rock.
 - **Pickup animation:** ore pieces leave the glowing veins one after another and arc to the ship while the veins go dark; then the empty rock turns into a few plain stones that fly apart and shrink away.

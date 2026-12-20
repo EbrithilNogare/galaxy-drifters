@@ -17,6 +17,9 @@ namespace GD.Features.Sol.Sim
         public CastKind? Kind { get; }
         /// <summary>The paint it wears, or null (the model as built).</summary>
         public string Paint { get; }
+        /// <summary>The colour and accent (#rrggbb) of a livery of its own (keys "color" and "accent"), or null: the crew is painted as built, or in <see cref="Paint"/>.</summary>
+        public string Color { get; }
+        public string Accent { get; }
 
         public Crew(Fields f)
         {
@@ -29,11 +32,24 @@ namespace GD.Features.Sol.Sim
                 var kind = f.String("kind");
                 Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic or crew");
             }
+            if (f.Has("color"))
+            {
+                Color = f.String("color"); Accent = f.String("accent");
+                if (!IsHex(Color)) throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
+                if (!IsHex(Accent)) throw f.Bad("accent", $"is \"{Accent}\", must be #rrggbb");
+            }
             if (f.Has("paint"))
             {
                 Paint = f.String("paint");
                 if (Paint.Length == 0) throw f.Bad("paint", $"is empty");
             }
+        }
+
+        static bool IsHex(string s)
+        {
+            if (s.Length != 7 || s[0] != '#') return false;
+            for (int i = 1; i < 7; i++) if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f'))) return false;
+            return true;
         }
 
         public IEnumerable<(string Topic, string Id)> Links() { yield return (Ships.Name, Class); }

@@ -147,7 +147,7 @@ namespace GD.Features.Sol.View
                 if (!view.Bodies.Of(id))
                 {
                     var crew = Crew.Of(view.Data, pilots.Get(id).Class, pilots.Get(id).Kind);   // a human of another company flies its crew model, the Wakeful their class's own in red (data/crews.json)
-                    Show(id, models.Find(crew?.Model ?? pilots.Get(id).Class), true, 0f, view.Paint.Colours(crew?.Paint));
+                    Show(id, models.Find(crew?.Model ?? pilots.Get(id).Class), true, 0f, crew?.Color != null ? new PaintColours(GD.UI.Palette.Hex(crew.Color), GD.UI.Palette.Hex(crew.Accent)) : view.Paint.Colours(crew?.Paint));
                 }
                 var model = view.Bodies.Of(id);
                 if (!model) continue;
