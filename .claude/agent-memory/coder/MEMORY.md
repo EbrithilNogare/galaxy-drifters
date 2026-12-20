@@ -13,6 +13,7 @@ How to work here, one short line each. Delete what no longer helps.
 - A new `.glb` or shader needs `ProjectSetup.Run` (WorldFinishes). Search for shader-name checks before adding a shader.
 - Edit mode runs no LateUpdate, OnDestroy or unscaledTime: give Views a public `Draw()`, classes a `Frame(dt)` and `Stop()`; reset static screen state in TearDown.
 - Editor pictures: UiRoots show up to the HUD's sorting order; set `UiScale.Use(graphics.json desktopUi)` first; crop with `node_modules/sharp` and look at 1:1.
+- `HudShot.Take` renders the world BEFORE its callback: world-space marks must be sized/placed before `Take` (its first `Snapshot.DrawAll` draws them).
 - A custom `MaskableGraphic` needs `[RequireComponent(typeof(CanvasRenderer))]`. Font sizes 1, 2 and 4 only; no U+2212. VectorArt draws only M L H V C A Z.
 - Mono formats floats differently from CoreCLR: never compare `ToString("R")` across them.
 

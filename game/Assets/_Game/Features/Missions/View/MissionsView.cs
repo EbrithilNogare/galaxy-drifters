@@ -32,7 +32,7 @@ namespace GD.Features.Missions.View
         }
 
         /// <summary>The HUD line: the open step of the teaching chain whatever is tracked (decisions 2026-12-18): its words and, for a step that counts the hold, the count ("Mine 40 Iron in the belt 12/40");
-        /// a step without a check ("rest") leaves the line to the tracked order: "Night shift  120/300 Iron"; empty when nothing is tracked.</summary>
+        /// a step without a check ("rest") leaves the line to the tracked order: "Night shift  50/115 Iron"; empty when nothing is tracked.</summary>
         static string Tracked(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
         {
             if (!Of(sim, player, out var o)) return "";

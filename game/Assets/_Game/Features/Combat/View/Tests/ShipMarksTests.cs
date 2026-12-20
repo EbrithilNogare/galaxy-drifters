@@ -1,0 +1,95 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GD.Features.Combat.View.Tests
+{
+    /// <summary>The labels and the brackets live in the 3D scene: put on the ship's own spot, one size on the screen at any distance, bars only when asked for, larger words on a phone.</summary>
+    public class ShipMarksTests
+    {
+        const int W = 1920, H = 1080;
+        GameObject camGo, home;
+        Camera cam;
+        ShipMarks marks;
+
+        [SetUp]
+        public void Make()
+        {
+            camGo = new GameObject("test camera");
+            cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 30f; cam.aspect = (float)W / H;
+            cam.transform.SetPositionAndRotation(new Vector3(0f, 50f, -20f), Quaternion.LookRotation(new Vector3(0f, -50f, 20f), Vector3.up));
+            home = new GameObject("marks home");
+            marks = ShipMarks.Create(home.transform);
+            marks.Use(W, H, false);
+        }
+
+        [TearDown]
+        public void Clean()
+        {
+            if (home) Object.DestroyImmediate(home);
+            if (camGo) Object.DestroyImmediate(camGo);
+        }
+
+        void Frame(System.Action draw) { marks.Begin(cam); draw(); marks.End(); }
+
+        [Test]
+        public void ALabelHangsAboveItsShipOnTheSameColumnAndKeepsOneSizeOnTheScreenWhateverTheDistance()
+        {
+            var near = new Vector3(3f, 0f, 2f);
+            Frame(() => marks.Label(1, near, 2f, "Mining crew", "Passive", Color.white, -1f, 0f));
+            var label = marks.LabelOf(1);
+            Assert.IsTrue(label.Active);
+            Assert.AreEqual("MINING CREW", label.Name);
+            Assert.AreEqual("PASSIVE", label.Tag);
+            var ship = cam.WorldToViewportPoint(near);
+            var at = cam.WorldToViewportPoint(label.Position);
+            Assert.AreEqual(ship.x, at.x, 2e-3f, "the same column as the ship: pushed toward the camera along the line, never sideways");
+            Assert.Greater(at.y, ship.y, "above the ship");
+            Assert.AreEqual(cam.transform.rotation.eulerAngles.x, label.Transform.rotation.eulerAngles.x, 1e-3f, "turned the way the camera looks");
+            float Wide() => (cam.WorldToViewportPoint(label.Position + label.Transform.right * label.Transform.localScale.x * 100f).x - cam.WorldToViewportPoint(label.Position).x) * W;
+            var first = Wide();
+            cam.transform.position += cam.transform.forward * -40f;   // the camera zooms out
+            Frame(() => marks.Label(1, near, 2f, "Mining crew", "Passive", Color.white, -1f, 0f));
+            Assert.AreEqual(first, Wide(), first * .02f, "100 GUI units are as wide on the screen at any distance");
+        }
+
+        [Test]
+        public void BarsShowOnlyWhenAskedForAndAShipOutOfViewHasNoLabel()
+        {
+            var at = new Vector3(0f, 0f, 0f);
+            Frame(() => marks.Label(1, at, 2f, "Crew", "Hostile", Color.red, -1f, 0f));
+            Assert.IsFalse(marks.LabelOf(1).BarsShown, "a ship that is not focused: name and tag only");
+            Frame(() => marks.Label(1, at, 2f, "Crew", "Hostile", Color.red, .5f, 1f));
+            Assert.IsTrue(marks.LabelOf(1).BarsShown, "the focused ship: bars too");
+            Frame(() => marks.Label(2, new Vector3(900f, 0f, 0f), 2f, "Far", "Passive", Color.white, -1f, 0f));
+            Assert.IsNull(marks.LabelOf(1), "a ship that was not asked for this frame is gone");
+            Assert.IsNull(marks.LabelOf(2), "and one far off the screen is not drawn at all");
+        }
+
+        [Test]
+        public void TheBracketsFollowTheFocusAndGoWhenNothingIs()
+        {
+            Frame(() => marks.Marker(new Vector3(1f, 0f, 1f), 2f, Color.green));
+            Assert.IsTrue(marks.MarkerShown);
+            var ship = cam.WorldToViewportPoint(new Vector3(1f, 0f, 1f));
+            var at = cam.WorldToViewportPoint(marks.Brackets.Position);
+            Assert.AreEqual(ship.x, at.x, 2e-3f); Assert.AreEqual(ship.y, at.y, 2e-3f);
+            Frame(() => { });
+            Assert.IsFalse(marks.MarkerShown);
+        }
+
+        [Test]
+        public void OnAPhoneTheNameIsAsLargeAsTheHudsWordsAndADesktopGetsItsOwnBack()
+        {
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, .5f, .5f));
+            float name = marks.LabelOf(1).NameText.Size, bar = marks.LabelOf(1).BarHeight;
+            marks.Use(2532, 1170, true);
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, .5f, .5f));
+            Assert.AreEqual(1.6f, marks.LabelOf(1).NameText.Size, 1e-4f, "the HUD's size on a phone (docs/design-system.md)");
+            Assert.Greater(marks.LabelOf(1).BarHeight, bar * 1.5f);
+            marks.Use(W, H, false);
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, .5f, .5f));
+            Assert.AreEqual(name, marks.LabelOf(1).NameText.Size, 1e-4f);
+        }
+    }
+}

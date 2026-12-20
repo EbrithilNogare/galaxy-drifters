@@ -1,0 +1,53 @@
+using GD.Core.Sim;
+using GD.Features.Combat.Sim;
+using UnityEngine;
+
+namespace GD.Features.Combat.View
+{
+    /// <summary>What is written over the ships (<see cref="ShipMarks"/>, in the 3D scene): the name and tag over every NPC ship the camera sees; on the one clicked, its corner brackets and, if it can be fought, its shield and HP bars.</summary>
+    public sealed partial class CombatView
+    {
+        public const string Passive = "Passive", Hostile = "Hostile", Fighting = "In combat";
+        /// <summary>The ship that has the brackets now (0: none) and whether it is one that can be fought (its bars show).</summary>
+        int focused;
+        bool focusedFights;
+
+        public int Focused => focused;
+
+        /// <summary>Which ship is focused: the one the last click marked (a ship that cannot be fought), else the one the player aims at.</summary>
+        void ChooseFocus(Simulation sim, Store<Fighter> fighters)
+        {
+            focused = 0; focusedFights = false;
+            if (picked != 0 && sim.World.Alive(picked) && view.Bodies.Of(picked)) { focused = picked; return; }
+            picked = 0;
+            if (!fighters.Has(view.Player)) return;
+            var target = fighters.Get(view.Player).Target;
+            if (target != 0 && sim.World.Alive(target) && fighters.Has(target) && view.Bodies.Of(target) && ships.ContainsKey(target)) { focused = target; focusedFights = true; }
+        }
+
+        /// <summary>The name and tag of an NPC ship that is not one of your own side (a friendly pilot's rank and name are on its own tag, drawn by the feature that flies it); bars only on the focused one.</summary>
+        void Label(Simulation sim, int id, Transform model, Ship ship, ref Fighter f, Store<Fighter> fighters)
+        {
+            var world = sim.World;
+            if (!world.Npcs.Has(id) || world.Npcs.Get(id).Friendly) return;
+            var cls = world.Npcs.Get(id).FoeId;
+            var name = cls != null && foes.TryGetValue(cls, out var foe) ? foe.Name : "Ship";
+            var color = Mark(sim, id, fighters);
+            var bars = id == focused;
+            marks.Label(id, model.position, ship.Radius, name, TagOf(color), color, bars ? Share(f.Hp, f.HpMax) : -1f, bars ? Share(f.Shield, f.ShieldMax) : 0f);
+        }
+
+        /// <summary>The corner brackets round the focused ship, in the colour of who it is.</summary>
+        void Focus(Simulation sim, Store<Fighter> fighters)
+        {
+            if (focused == 0) return;
+            var model = view.Bodies.Of(focused);
+            marks.Marker(model.position, (focusedFights ? ships[focused].Radius : Size(focused, model)) + .6f, Mark(sim, focused, fighters));
+        }
+
+        /// <summary>The word under a ship's name: its colour in words (<see cref="Mark"/>).</summary>
+        string TagOf(Color c) => c == hostile ? Hostile : c == attack ? Fighting : Passive;
+
+        static float Share(float v, float max) => max > 0 ? Mathf.Clamp01(v / max) : 0f;
+    }
+}

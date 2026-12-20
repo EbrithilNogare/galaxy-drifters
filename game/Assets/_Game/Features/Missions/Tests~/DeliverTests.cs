@@ -25,13 +25,13 @@ namespace GD.Features.Missions.Tests
             return sim;
         }
 
-        /// <summary>A game whose first mission is done by the book: skipped teaching, 300 Iron handed in at the dock. The ship stays at the station.</summary>
+        /// <summary>A game whose first mission is done by the book: skipped teaching, 115 Iron handed in at the dock. The ship stays at the station.</summary>
         static Simulation OnPastMars(out int player)
         {
             var sim = Game(out player);
             Do(sim, player, MissionsFeature.Skip);
             Dock(sim, player);
-            Hold(sim, player).Add("iron", 300);
+            Hold(sim, player).Add("iron", 115);
             Do(sim, player, MissionsFeature.GiveOf(MissionsFeature.Main));
             Assert.That(MissionsFeature.Current(Data, Orders(sim, player)).Id, Is.EqualTo("past-mars"));
             return sim;

@@ -53,7 +53,7 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void TheBotFitsAStrongerLaserAndShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
-            var bot = Play(0.8f, 1, 125);
+            var bot = Play(0.8f, 1, 140);
             var fit = bot.Ms.TickOf("kit:fit:midt");
             var fight = bot.Ms.TickOf("fight:midt");
             Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");

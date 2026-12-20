@@ -95,8 +95,8 @@ namespace GD.Features.Combat.View.Tests
             sim.Send(new Command(Sim.Combat.Focus, 3));
             root.Driver.Step(1);
             view.Draw();
-            Assert.IsTrue(view.Hud.Shown, "the corner brackets");
-            Assert.IsTrue(view.Hud.LabelShown, "name, shield and HP");
+            Assert.IsTrue(view.Marks.MarkerShown, "the corner brackets");
+            Assert.IsTrue(view.Marks.LabelOf(3).BarsShown, "name, shield and HP");
             sim.Send(new Command(Sim.Combat.Fire, 3));
             root.Driver.Step(2);
             view.Draw();
@@ -118,7 +118,7 @@ namespace GD.Features.Combat.View.Tests
         public void TheEmptyPartOfAMarkersBarShowsOverSpace()
         {
             // the track over the dark of space, blended as the GUI does: it must stand out, or a bar half gone looks whole
-            Color space = GD.UI.Palette.Space, track = FightHud.Track;
+            Color space = GD.UI.Palette.Space, track = ShipLabel.Track;
             var over = space * (1f - track.a) + track * track.a;
             Assert.Greater(over.grayscale - space.grayscale, .08f, "the empty part of the bar is visibly lighter than space");
         }
@@ -151,8 +151,8 @@ namespace GD.Features.Combat.View.Tests
             Assert.AreEqual(0, view.Pick(sim.World.Bodies.Get(1).Pos), "your own ship is never picked: a tap on or under it flies there");
             Assert.IsTrue(view.Claim(Vector2.zero, new Vec2(-30f, 20f), 1), "the click is the marker's, not a move");
             view.Draw();
-            Assert.IsTrue(view.Hud.Shown, "the marker shows");
-            Assert.IsFalse(view.Hud.LabelShown, "Earth traffic cannot be fought: no bars, and its rank and name are on its own tag (Sol), not twice");
+            Assert.IsTrue(view.Marks.MarkerShown, "the marker shows");
+            Assert.IsNull(view.Marks.LabelOf(5), "Earth traffic cannot be fought: no label of ours, its rank and name are on its own tag (Sol), not twice");
             var fighters = sim.World.Find<Fighter>();
             Assert.AreEqual(view.Mark(sim, 1, fighters), view.Mark(sim, 5, fighters), "Earth traffic is friendly: an ally (green) like your own ship");
             Assert.AreNotEqual(view.Mark(sim, 5, fighters), view.Mark(sim, 3, fighters), "a calm crew is neutral (grey)");

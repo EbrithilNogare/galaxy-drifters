@@ -1,6 +1,6 @@
 [
-  { "id": "night-shift", "thread": "milky", "name": "Night shift", "resource": "iron", "n": 300, "station": "Earth Station", "lode": 600,
-    "ask": "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.",
+  { "id": "night-shift", "thread": "milky", "name": "Night shift", "resource": "iron", "n": 115, "station": "Earth Station", "lode": 600,
+    "ask": "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.",
     "learn": "Earth stopped growing anything in the ground eighty years ago.",
     "steps": [
       { "id": "take", "do": "Take Earth's order in Missions", "say": "You are the night shift now. There is an order waiting for you.", "check": { "took": 1 } },
@@ -8,7 +8,7 @@
       { "id": "give", "do": "Fly back and hand in the Iron at Earth Station", "say": "Dock and hand it in. Yes, all of it. We count.", "check": { "given": 1 } },
       { "id": "sell", "do": "Mine more and sell it at the market", "say": "The next load is yours. The market buys anything that is not on fire.", "check": { "event": "cargo.sold" } },
       { "id": "fit", "do": "Buy a Shield and fit it on the grid", "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.", "check": { "event": "fit.changed", "command": "fit.place:shield:" } },
-      { "id": "rest", "do": "Bring the rest: 300 Iron in all", "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.", "check": {} }
+      { "id": "rest", "do": "Bring the rest: 115 Iron in all", "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.", "check": {} }
     ] },
   { "id": "past-mars", "thread": "milky", "name": "Past Mars", "kind": "deliver", "station": "Earth Station", "lode": 0,
     "cargo": "the parts",

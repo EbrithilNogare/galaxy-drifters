@@ -17,7 +17,7 @@ GDD.story = {
   // secret = Earth cannot know what it gives, so the reward shows as unknown. ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
     { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
-      ask: "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
+      ask: "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
     { thread: "milky", at: "milky", kind: "deliver", from: "control", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
       ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something.", gives: "Jump drive" },
     { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],

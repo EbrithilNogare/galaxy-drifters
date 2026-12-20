@@ -93,18 +93,18 @@ namespace GD.Features.Missions.Tests
         }
 
         [Test]
-        public void NightShiftTakesThreeHundredIronInPartsThenPastMarsIsTheMissionAndTheOrderOnTheHud()
+        public void NightShiftTakesItsIronInPartsThenPastMarsIsTheMissionAndTheOrderOnTheHud()
         {
             var sim = Game(out var player);
             Dock(sim, player, true);
-            Hold(sim, player).Add("iron", 200);
+            Hold(sim, player).Add("iron", 60);
             var lode = Lode(sim, player);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
-            Assert.That(Orders(sim, player).Progress, Is.EqualTo(200));
-            Hold(sim, player).Add("iron", 200);
+            Assert.That(Orders(sim, player).Progress, Is.EqualTo(60));
+            Hold(sim, player).Add("iron", 100);
             Do(sim, MissionsFeature.GiveOf(MissionsFeature.Main), player);
             var o = Orders(sim, player);
-            Assert.That((o.MainDone.Single(), o.Progress, Hold(sim, player).Of("iron")), Is.EqualTo(("night-shift", 0, 100)));
+            Assert.That((o.MainDone.Single(), o.Progress, Hold(sim, player).Of("iron")), Is.EqualTo(("night-shift", 0, 45)));
             Assert.That(Lode(sim, player), Is.EqualTo(lode + 600));
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("past-mars"), "the next mission of the chapter");
             Assert.That(o.Track, Is.Null, "nothing was tracked, so nothing is now");
@@ -143,7 +143,7 @@ namespace GD.Features.Missions.Tests
             var loaded = NewGame.Create(1, AppSimTests.RepoData(), out var p2, save, 0);
             loaded.Step(1);
             var o = Orders(loaded, p2);
-            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count), Is.EqualTo((0, 299, 1, 4)), "unknown dropped, progress short of done, new offers");
+            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count), Is.EqualTo((0, 114, 1, 4)), "unknown dropped, progress short of done, new offers");
         }
     }
 }

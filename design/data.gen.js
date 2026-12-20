@@ -1766,10 +1766,10 @@ window.GDD_DATA = {
    "thread": "milky",
    "name": "Night shift",
    "resource": "iron",
-   "n": 300,
+   "n": 115,
    "station": "Earth Station",
    "lode": 600,
-   "ask": "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.",
+   "ask": "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.",
    "learn": "Earth stopped growing anything in the ground eighty years ago.",
    "steps": [
     {
@@ -1816,7 +1816,7 @@ window.GDD_DATA = {
     },
     {
      "id": "rest",
-     "do": "Bring the rest: 300 Iron in all",
+     "do": "Bring the rest: 115 Iron in all",
      "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.",
      "check": {}
     }

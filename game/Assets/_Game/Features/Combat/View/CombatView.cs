@@ -9,7 +9,7 @@ namespace GD.Features.Combat.View
 {
     /// <summary>Combat's View (docs/design/07-ui-controls.md → Fighting, 04-combat-death.md): puts the guns a ship has on its laser anchors (the fitted ones: <see cref="ShipGear"/>; an NPC's from data/foes.json; no laser, no gun) and turns them toward the ship aimed at (the ship
     /// keeps heading where it flies), draws a beam from every gun while the Sim says the ship is burning one (<see cref="Fighter.Beaming"/>) and what it does where it lands (<see cref="Effects"/>: the shield rings,
-    /// or the hull sparks and burns, by <see cref="Fighter.HitShield"/> of the target), the marker of the clicked ship (corner brackets in its colour, its name, shield and HP above it: <see cref="FightHud"/>), and the wrecks. A click on a ship that can be fought
+    /// or the hull sparks and burns, by <see cref="Fighter.HitShield"/> of the target), the name and tag over every NPC ship and, on the clicked one, its corner brackets and its shield and HP bars (all in the 3D scene: <see cref="ShipMarks"/>), and the wrecks. A click on a ship that can be fought
     /// focuses it (Earth's own ships are not fighters: the click goes through to a move), a double click starts or stops the guns. Reads the Sim afresh every frame; runs after the other Views have drawn the ships.</summary>
     [DefaultExecutionOrder(130)]
     public sealed partial class CombatView : MonoBehaviour, IPointerClaim
@@ -40,7 +40,7 @@ namespace GD.Features.Combat.View
 
         ViewContext view;
         ModelSet set;
-        FightHud hud;
+        ShipMarks marks;
         AlertMarks alerts;
         Effects effects;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
@@ -63,7 +63,7 @@ namespace GD.Features.Combat.View
         public int Guns { get; private set; }
         public int Wrecks => wrecks.Count;
         public Effects Fx => effects;
-        public FightHud Hud => hud;
+        public ShipMarks Marks => marks;
         public AlertMarks Alerts => alerts;
         /// <summary>How many ticks the "Weapons locked" line stays (data/beam.json lockedSeconds).</summary>
         public int LockedTicks => (int)lockedTicks;
@@ -76,7 +76,7 @@ namespace GD.Features.Combat.View
             self.pickup = PickupTuning.Of(view.Data);
             self.set = Resources.Load<ModelSet>(Models);
             if (!self.set) Debug.LogError($"Combat: Resources/{Models}.asset is missing: run ProjectSetup (Editor/CombatSetup)");
-            self.hud = FightHud.Create(view);
+            self.marks = ShipMarks.Create(self.transform);
             var look = BeamLook.Of(view.Data);
             self.effects = new Effects(self.transform, look);
             ColorUtility.TryParseHtmlString(look.Yours, out self.yours);
@@ -132,6 +132,8 @@ namespace GD.Features.Combat.View
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
             alerts.Begin();
+            marks.Begin(view.Camera.Camera);
+            ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (fighters.Has(id) && view.Bodies.Of(id)) Fight(sim, id, ref fighters.Get(id), now, fighters);
@@ -141,7 +143,8 @@ namespace GD.Features.Combat.View
             alerts.End(Locked(sim, fighters));
             PlayBreakup(sim, now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
-            Focus(sim, fighters, now);
+            Focus(sim, fighters);
+            marks.End();
         }
 
         // ---- ships: guns, beams, impacts
@@ -164,6 +167,7 @@ namespace GD.Features.Combat.View
                 Burn(id, ship, aimed, f.Target, fighters.Get(f.Target).HitShield, now);
             }
             else ship.Since = -1f;
+            Label(sim, id, model, ship, ref f, fighters);
             if (f.Alert > 0 && sim.World.Npcs.Has(id)) alerts.Show(model.position, ship.Radius + .6f, view.Camera.Camera, now / Simulation.TickRate, alertHz);   // it has seen you and is about to attack
         }
 
@@ -220,24 +224,6 @@ namespace GD.Features.Combat.View
                 effects.Beam(from, to, color, now, age, shooter * 7 + i, mine);
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
-        }
-
-        // ---- the focused ship
-
-        void Focus(Simulation sim, Store<Fighter> fighters, float now)
-        {
-            var other = picked != 0 && sim.World.Alive(picked) ? view.Bodies.Of(picked) : null;
-            if (other) { hud.Show(other.position, Size(picked, other) + .6f, Mark(sim, picked, fighters), view.Camera.Camera); return; }   // the last click marked a ship that cannot be fought (a friendly pilot's name is on its own tag)
-            picked = 0;
-            if (!fighters.Has(view.Player)) { hud.Hide(); return; }
-            ref var me = ref fighters.Get(view.Player);
-            var target = me.Target;
-            var model = target != 0 && sim.World.Alive(target) && fighters.Has(target) ? view.Bodies.Of(target) : null;
-            if (!model || !ships.TryGetValue(target, out var ship)) { hud.Hide(); return; }
-            ref var f = ref fighters.Get(target);
-            var cls = sim.World.Npcs.Has(target) ? sim.World.Npcs.Get(target).FoeId : null;
-            var foe = cls != null && foes.TryGetValue(cls, out var known) ? known : null;
-            hud.Show(model.position, ship.Radius + .6f, Mark(sim, target, fighters), view.Camera.Camera, foe != null ? foe.Name : "Ship", f);
         }
 
         /// <summary>The fighter a click lands on, or 0: an NPC ship alive, the nearest whose edge is within <see cref="ClickSlack"/>.</summary>
