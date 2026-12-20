@@ -162,69 +162,111 @@ def cart(b, p0, p1, f):
 def deck(b, ph=0.0):
     b.prism(hexagon(13.4, 0, 0, ph), T - 2.8, T - 1.5, 'station_grey'); dock(b, hexagon(12.4, 0, 0, ph), z=T - .4, lamps=2.6)
 
+# ---------------------------------------------------------------- parts for people
+ZT = T - 1.3                                                    # the middle of every tunnel
+
+def tunnel(b, x0, y0, x1, y1, cut=1.7, m='hull_light'):
+    """A pressurised tunnel people walk through, a window every cell and a half; cut short at both ends for a joint."""
+    L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    a, c = (x0 + ux * cut, y0 + uy * cut), (x1 - ux * cut, y1 - uy * cut)
+    tube(b, (*a, ZT), (*c, ZT), 1.15, m, band='metal_dark', every=5.2, segs=10)
+    dashes(b, a[0] + ux * .6, a[1] + uy * .6, c[0] - ux * .6, c[1] - uy * .6, ZT + 1.15, max(3, int((L - 2 * cut) / 1.6)), .28)
+
+def joint(b, x, y, r=2.0, m='lamp_y'):
+    b.prism(ngon(12, r, 0, x, y), ZT - 1.3, ZT + 1.2, 'station_grey', top='metal_mid', bevel=.2); lamp(b, x, y, ZT + 1.2, m, .4)
+
+def rooms(b, q, cols, m='station_white', h=.9):
+    """Where people live and work: a pressurised block whose roof shows its plan: a corridor along the middle, a wall between
+    rooms, a window per room on both long sides. q: corners as trap() gives them."""
+    def L(p, r, u): return (p[0] + (r[0] - p[0]) * u, p[1] + (r[1] - p[1]) * u)
+    def P(u, v): return L(L(q[0], q[1], u), L(q[3], q[2], u), v)
+    z = ZT + h
+    b.prism(q, ZT - 1.1, z, m, top='hull_light', bevel=.15)
+    stripe(b, *P(.5, .05), *P(.5, .95), z, .55, 'hull_mid')
+    for j in range(1, cols):
+        for u0, u1 in ((.08, .44), (.56, .92)): stripe(b, *P(u0, j / cols), *P(u1, j / cols), z, .13, 'station_grey')
+    for u in (.14, .86):
+        for j in range(cols): stripe(b, *P(u, (j + .28) / cols), *P(u, (j + .72) / cols), z + .002, .3, 'window')
+
+def port(b, x=46.3):
+    """A docking station (in a side frame): a stub off the tunnel and a crossbar with a collar at each end, two clamp arms and a blue lamp
+    at each. A ship docks to a collar; it is not a place to park."""
+    joint(b, x, 0, 1.7, 'lamp_b')
+    tube(b, (x - 1.5, 0, ZT), (x - 5.6, 0, ZT), .9, 'hull_mid', band='metal_dark', every=9)
+    tube(b, (x - 6.5, -4.6, ZT), (x - 6.5, 4.6, ZT), .95, 'hull_mid', band='metal_dark', every=3.2)
+    for sy in (-1, 1):
+        b.lathe((x - 6.5, sy * 4.6, ZT), (x - 6.5, sy * 5.5, ZT), [(0, 1.25), (.6, 1.25), (.6, 1.0), (1, 1.0)], 12, ['station_white', 'metal_dark', 'metal_dark'], cap1='metal_black')
+        for dx in (-1.9, 1.9): b.box(x - 6.5 + dx, sy * 6.4, ZT - .3, .35, 2.2, .35, 'metal_dark'); lamp(b, x - 6.5 + dx, sy * 7.3, ZT + .05, 'lamp_b', .3)
+        b.anchor('berth', (x - 6.5, sy * 8.6, ZT))
+
+def control(b, x, y):
+    """The control room of the whole station: a round room with a band of dark glass all the way round, the biggest roof by the deck."""
+    b.prism(ngon(12, 5.6, 0, x, y), ZT - 1.1, ZT + .3, 'station_grey', top='station_white', inset=.25)
+    b.prism(ngon(12, 5.4, 0, x, y), ZT + .3, ZT + .8, 'glass_dark', top='hull_light', inset=.6)
+    ringmark(b, ngon(12, 3.2, 0, x, y), ngon(12, 2.9, 0, x, y), ZT + .8, 'station_grey')
+    for a in range(0, 360, 90): stripe(b, x + .6 * math.cos(math.radians(a)), y + .6 * math.sin(math.radians(a)), x + 2.9 * math.cos(math.radians(a)), y + 2.9 * math.sin(math.radians(a)), ZT + .8, .14, 'station_grey')
+    lamp(b, x, y, ZT + .8, 'lamp_r', .5)
+
 # ================================================================ HOOP (18-gon)
-# Job: a harbour needs an edge more than it needs a wall: everything inside the hoop is Earth's water, and what Earth owns in orbit
-#   hangs on the hoop. So the station is a boom round a harbour, busiest near the deck and thinner toward the edge.
-# Look: an 18-gon made of two truss rings ten cells apart, a tie and a node at every corner; all but two of its bays hold something:
-#   homes, the Exchange, the tower, gardens, tanks, a radiator, solar, crates. One bay is cut out: the gate, green lamp one side,
-#   red the other. The hexagon deck sits in the middle inside a small hexagon of truss; between them old homes, a works, a garden,
-#   crates and a radiator. Six trusses run from the deck out to the hoop, three heavy, three light. In the harbour between: two slips
-#   (a hull plated in bare steel, a hull in ribs) and a row of tanks moored to the heavy trusses, four berths hanging in from the hoop.
-#   The sector in front of the gate stays empty.
-# Never: orange or any other signal colour on a thing the player does not use (yellow is for landing marks and work carts), a bay filled edge to edge, anything outside the outer ring, a second gate, anything in the gate's sector.
+# Job: a harbour needs an edge more than it needs a wall, and people live on that edge. So the station is two rings: the outer one is
+#   bare truss, the frame that carries power and is never finished; the inner one is the tunnel everybody walks, and off it hang the
+#   rooms they live and work in. Everything a person needs is reached under pressure, without a suit.
+# Look: an 18-gon. Outer ring: open truss, a node at every corner, five pairs of solar wings outside it. Inner ring: a pale tunnel
+#   with a row of windows and a round joint at every corner. Between the rings, a tie at every corner and a bay per side: nine blocks
+#   of rooms (the roof shows the plan: corridor, walls, a window per room), five solar bays, a garden, tanks, a radiator. One bay is
+#   cut out of both rings: the gate, green lamp one side, red the other. In the middle the hexagon deck inside a small hexagon of
+#   tunnel; between them rooms, the Exchange, a garden and the control room, round, glass all the way round, facing the gate.
+#   Three tunnels join the middle to the ring, three light trusses brace it. Four docking stations hang in from the ring: a stub,
+#   a crossbar, a collar with clamps at each end. A row of tanks along one tunnel. The harbour between is otherwise empty.
+# Never: orange or any signal colour on a thing the player does not use, a ship or hull, a parking pad besides the deck,
+#   a room that no tunnel reaches, a second gate.
 def hoop(b):
-    P = math.radians(-10); GATE = 9; k3 = math.tan(math.pi / 6); PH = math.radians(100); RI = 28.0
+    P = math.radians(-10); GATE = 9; RI = 28.0
     Vo, Vi, Vr = ngon(18, 57, P), ngon(18, 47, P), hexagon(RI, 0, 0, math.radians(40))
     for k in range(18):
-        a = P + k * TAU / 18; c, s = math.cos(a), math.sin(a)
+        a = P + k * TAU / 18; c, s = math.cos(a), math.sin(a); g = k in (GATE, GATE + 1); m = 'lamp_g' if k == GATE else 'lamp_r'
         if k != GATE:
-            lattice(b, *Vo[k], *Vo[(k + 1) % 18], ZW - .01, 1.8); lattice(b, *Vi[k], *Vi[(k + 1) % 18], ZW - .01, 1.6)
-        lattice(b, 47 * c, 47 * s, 57 * c, 57 * s, ZW, 1.6)
-        g = k in (GATE, GATE + 1); m = 'lamp_g' if k == GATE else 'lamp_r'
-        node(b, 57 * c, 57 * s, 2.0, m if g else 'lamp_r', a, .9 if g else .4); node(b, 47 * c, 47 * s, 1.8, m if g else 'lamp_y', a, .9 if g else .4)
-    q = trap(18, 47.8, 54.8, 1.5)
-    kinds = {0: 'homes', 1: 'pad', 2: 'crates', 3: 'hall', 4: 'stock', 5: 'tower', 6: 'garden', 7: 'pad', 8: 'tanks', 10: 'radiator', 11: 'crates', 12: 'homes',
-             13: 'pad', 14: 'solar', 15: 'solar', 16: 'pad', 17: 'homes'}
+            lattice(b, *Vo[k], *Vo[(k + 1) % 18], ZW - .01, 1.8); tunnel(b, *Vi[k], *Vi[(k + 1) % 18])
+        lattice(b, 48.6 * c, 48.6 * s, 57 * c, 57 * s, ZW, 1.6)
+        node(b, 57 * c, 57 * s, 2.0, m if g else 'lamp_r', a, .9 if g else .4); joint(b, 47 * c, 47 * s, 2.0, m if g else 'lamp_y')
+        if k in (1, 4, 7, 12, 15):                                                                  # solar wings outside the truss ring
+            with b.at((0, 0, 0), rz=a):
+                b.box(61, 0, ZW - .4, 6, .9, .4, 'station_grey')
+                for y in (-6.4, 6.4): b.box(61.6, y, ZW - .16, 4.4, 10.8, .16, 'metal_dark', top='solar'); stripe(b, 59.4, y, 63.8, y, ZW, .13, 'metal_dark'); stripe(b, 61.6, y - 5.4, 61.6, y + 5.4, ZW, .13, 'metal_dark')
+    q = trap(18, 47.95, 54.7, 1.6)
+    kinds = {0: 'rooms', 1: 'solar', 2: 'rooms', 3: 'rooms', 4: 'rooms', 5: 'garden', 6: 'rooms', 7: 'solar', 8: 'tanks', 10: 'radiator', 11: 'rooms', 12: 'solar',
+             13: 'rooms', 14: 'solar', 15: 'rooms', 16: 'solar', 17: 'rooms'}
     for k, kind in kinds.items():
         with side(b, 18, k, P):
-            if kind == 'homes': cans(b, 49.7, 6.3, 'hull_mid' if k == 12 else 'hull_light'); cans(b, 52.9, 6.9, 'hull_light' if k else 'hull_mid')
-            elif kind == 'hall': plates(b, q, 2, 4); hall(b, 51.6, 4.6, 10)
-            elif kind == 'tower': plates(b, q, 2, 4, skip={(1, 0)}); tower(b, 51.3, 3.6); crates(b, ((49.6, -3.4), (49.6, -1), (52.6, -4.6)), 5)
-            elif kind == 'garden': b.prism(trap(18, 48.4, 54.2, 2.6), ZW - .5, ZW + .7, 'window_glass', top='lab_leaf', inset=1.0)
+            if kind == 'rooms': rooms(b, q, (4, 5, 3)[k % 3], 'station_white' if k % 4 else 'hull_mid', (.9, .7, .9, .5)[k % 4])
+            elif kind == 'garden': b.prism(trap(18, 48.1, 54.4, 2.4), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=1.0)
             elif kind == 'tanks':
                 b.box(51.3, 0, ZW - .5, 1.2, 14, .4, 'station_grey')
                 for y in (-3.6, 3.6): roundtank(b, 51.3, y, ZW - 1.0, 2.7, 1.8, 'hull_light' if y < 0 else 'hull_mid')
             elif kind == 'radiator':
-                b.box(51.3, 0, ZW - .5, 1.1, 14, .6, 'metal_dark', top='metal_mid')
-                for y in range(-6, 7, 2): b.box(51.3, y, ZW + .1, 6.4, 1.4, .1, 'metal_dark', top='hull_dark')
-            elif kind == 'solar': plates(b, q, 1, 3, top='solar', z=ZW, th=.16)
-            elif kind == 'crates': plates(b, q, 2, 4, skip={(0, 0), (1, 3), (1, 2)} if k == 11 else {(1, 0)}); crates(b, ((49.6, -1.4), (49.6, 1), (49.6, 3.4), (52.8, -3.6), (52.8, -1.2)), k)
-            elif kind == 'stock': stock(b, 55.9, -4, 4)
-            elif kind == 'pad':
-                plates(b, q, 1, 4, skip={(0, 0), (0, 3)}); b.box(51.3, 0, ZW - .12, 3, 3.4, .8, 'station_white', top='station_grey', bevel=.12); b.box(49.5, 0, ZW - .12, .5, 3.4, .4, 'metal_mid')
-                beam(b, 45.0, 0, 47.2, 0, ZW - .25, 1.8, .4, 'station_grey'); pad(b, 40, 0, ZW - .1)
-    for k in range(6):                                                                             # the inner hexagon and the six trusses out
-        a = math.radians(40 + 60 * k); c, s = math.cos(a), math.sin(a); heavy = k % 2 == 1
-        lattice(b, *Vr[k], *Vr[(k + 1) % 6], ZW - .01, 1.6); node(b, RI * c, RI * s, 2.0, 'lamp_y', a, .4)
-        lattice(b, 13 * c, 13 * s, 46.4 * c, 46.4 * s, ZW + .01, 2.2 if heavy else 1.4)
+                b.box(51.5, 0, ZW - .5, 1.1, 14, .6, 'metal_dark', top='metal_mid')
+                for y in range(-6, 7, 2): b.box(51.5, y, ZW + .1, 6.0, 1.4, .1, 'metal_dark', top='hull_dark')
+            elif kind == 'solar': plates(b, trap(18, 48.4, 54.8, 1.5), 1, 3, top='solar', z=ZW, th=.16)
+            if k in (1, 7, 13, 16): port(b)
     def fr(a): return b.at((0, 0, 0), rz=math.radians(a))
-    def inner(a0, a1, g=2.2): return trap(6, a0, a1, g)
-    with fr(70): cans(b, 16.6, 6.6, 'hull_mid'); cans(b, 20.0, 8.6, 'hull_mid')
-    with fr(130): plates(b, inner(14.6, 22.6), 2, 3); b.box(18.4, 0, ZW - .12, 4.6, 9, .9, 'hull_mid', top='station_grey', bevel=.15); b.vents(18.4, 0, ZW + .78, 2.6, 6, 5)
-    with fr(250): plates(b, inner(14.6, 22.6), 2, 3, skip={(1, 0), (0, 2)}); crates(b, ((16.4, -1.4), (16.4, 1.0), (20.4, .2), (20.4, 2.6), (20.4, 5)), 25); stock(b, 16.6, -5.2, 2, 2)
-    with fr(310): b.prism(inner(15, 22, 3.2), ZW - .5, ZW + .7, 'window_glass', top='lab_leaf', inset=.9)
-    with fr(10): fins(b, 14.6, 22.8, lambda x: x * k3 - 2.9)
-    with fr(220):                                                                                  # moored to the heavy trusses
-        for x in (30.5, 42.5): beam(b, x, 1.0, x, 3.0, ZW - .2, .8, .4, 'station_grey')
-        with b.at((36.5, 7.6, 0)): slip(b, 15, 6.2, 1)
-        stock(b, 33, -5.4, 6, 3)
-    with fr(340):
-        for x in (30.5, 42.5): beam(b, x, 1.0, x, 3.0, ZW - .2, .8, .4, 'station_grey')
-        with b.at((36.5, 7.6, 0)): slip(b, 15, 6.2, 0)
+    def inner(a0=14.6, a1=22.7, g=2.5): return trap(6, a0, a1, g)
+    for k in range(6):                                                                             # the middle: a hexagon of tunnel, three tunnels and three trusses out
+        a = 40 + 60 * k; c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        tunnel(b, *Vr[k], *Vr[(k + 1) % 6]); joint(b, RI * c, RI * s, 2.2)
+        if k % 2:
+            tunnel(b, 11.4 * c, 11.4 * s, RI * c, RI * s, 1.5); tunnel(b, RI * c, RI * s, 46.3 * c, 46.3 * s, 1.6); joint(b, 46.3 * c, 46.3 * s, 1.8)
+        else:
+            lattice(b, 13 * c, 13 * s, 26.2 * c, 26.2 * s, ZW, 1.4); lattice(b, 29.8 * c, 29.8 * s, 45.0 * c, 45.0 * s, ZW, 1.4)
+    with fr(70): rooms(b, inner(), 4)
+    with fr(130): rooms(b, inner(), 3, 'hull_mid', .7)
+    with fr(190): control(b, 18.4, 0); b.box(12.8, 0, ZT - .5, 2.2, 1.6, 1.0, 'hull_mid'); b.box(23.2, 0, ZT - .5, 1.0, 1.6, 1.0, 'hull_mid'); dish(b, 20.4, 7.4, ZT - 1.0, 1.5, 1.0, 'metal_dark')
+    with fr(250): b.prism(inner(), ZT - 1.1, ZT + .9, 'station_white', top='station_grey', bevel=.2); b.box(18.6, 0, ZT + .9, .8, 7, .05, 'metal_dark', top='window'); b.box(14.3, 0, ZT - 1.0, .7, 8, .9, 'metal_mid')
+    with fr(310): b.prism(inner(15, 22.4, 3.2), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9)
+    with fr(10): rooms(b, inner(), 4)
     with fr(100):
-        b.box(37.4, -3.0, ZW - .5, 13, .8, .4, 'station_grey')
-        for i, x in enumerate((32, 37.4, 42.8)): beam(b, x, -1.0, x, -2.4, ZW - .2, .8, .4, 'station_grey'); roundtank(b, x, -4.6, ZW - 1.0, 2.3, 1.8, ('hull_light', 'hull_mid')[i % 2])
-    cart(b, Vr[2], Vr[3], .35); cart(b, Vo[15], Vo[16], .5)
-    deck(b, PH)
+        b.box(37.4, -3.2, ZW - .5, 13, .8, .4, 'station_grey')
+        for i, x in enumerate((32, 37.4, 42.8)): beam(b, x, -1.1, x, -2.6, ZW - .2, .8, .4, 'station_grey'); roundtank(b, x, -4.8, ZW - 1.0, 2.3, 1.8, ('hull_light', 'hull_mid')[i % 2])
+    cart(b, Vo[15], Vo[16], .5)
+    deck(b, math.radians(100))
 
 draw('station_q1', 'station', hoop)
