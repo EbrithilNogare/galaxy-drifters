@@ -34,8 +34,6 @@ namespace GD.Features.Missions.Tests
             Assert.That((Mission.Kind, Mission.Delivers, Mission.Loads, Mission.Cargo, Mission.Station), Is.EqualTo(("find", true, false, (string)null, "")));
             Assert.That((Mission.Goal.SystemId, Mission.Goal.Who), Is.EqualTo(("fence", "the impossible star")));
             Assert.That(Mission.Lode, Is.GreaterThan(0));
-            var fence = GD.Features.Sol.Sim.StarSystem.Find(Data, "fence");
-            Assert.That((Mission.Goal.At - fence.Middle).Length, Is.LessThan(Mission.Goal.Radius), "the place holds the star of the Fence");
         }
 
         [Test]

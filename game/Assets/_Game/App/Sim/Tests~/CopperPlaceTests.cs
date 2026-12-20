@@ -22,5 +22,14 @@ namespace GD.App.Sim.Tests
                 Assert.That(data.Get(OreField.Topic()).Any(f => f.System == m.PlaceSystem && f.Ores.Contains(m.Resource)), m.Id + ": the ore field of " + m.PlaceSystem + " has " + m.Resource);
             }
         }
+
+        [Test]
+        public void TheImpossibleStarsPlaceHoldsTheStarOfTheFence()
+        {
+            var data = AppSimTests.RepoData();
+            var m = data.Get(MainMission.Topic()).Single(x => x.Id == "impossible-star");
+            var fence = GD.Features.Sol.Sim.StarSystem.Find(data, m.Goal.SystemId);
+            Assert.That((m.Goal.At - fence.Middle).Length, Is.LessThan(m.Goal.Radius), "the place holds the star: fly there and look");
+        }
     }
 }
