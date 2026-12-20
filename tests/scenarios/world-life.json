@@ -8,8 +8,8 @@
   "steps": [
     { "at": 2, "expect": { "path": "entities[id=5].friendly", "value": true } },
     { "at": 2, "expect": { "path": "entities[id=3].pilot", "value": "midt" } },
-    { "at": 2, "expect": { "path": "entities[id=58].trips", "value": 0 } },
-    { "at": 2, "expect": { "path": "entities[id=65].trips", "value": 0 } },
+    { "at": 2, "expect": { "path": "entities[id=88].trips", "value": 0 } },
+    { "at": 2, "expect": { "path": "entities[id=95].trips", "value": 0 } },
     { "at": 600, "snapshot": "friends" },
     { "at": 600, "snapshot": "map-system", "screen": "Map", "screenAt": 5, "screenTab": "System", "differs": "friends" },
     { "at": 601, "snapshot": "map-closed", "screen": "" },

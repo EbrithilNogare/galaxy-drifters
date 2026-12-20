@@ -2039,9 +2039,9 @@ window.GDD_DATA = {
    "id": "sol",
    "system": "sol",
    "rimGap": 50,
-   "count": 50,
+   "count": 80,
    "beltRadius": 205,
-   "beltShare": 0.92,
+   "beltShare": 0.1,
    "ores": [
     "iron"
    ],
@@ -2059,9 +2059,9 @@ window.GDD_DATA = {
    "id": "narrows",
    "system": "narrows",
    "rimGap": 50,
-   "count": 50,
+   "count": 80,
    "beltRadius": 205,
-   "beltShare": 0.92,
+   "beltShare": 0.1,
    "ores": [
     "cobalt",
     "copper"

@@ -28,7 +28,7 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void TheFirstThingsHappenInTheOrderAPlayerMeetsThem()
         {
-            var bot = Play(0.8f, 1, 30);
+            var bot = Play(0.8f, 1, 45);
             var ore = bot.Ms.TickOf("ore:first");
             var sold = bot.Ms.TickOf("sold:iron");
             var module = bot.Ms.TickOf("module:any");
@@ -53,7 +53,7 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void TheBotFitsAStrongerLaserAndShieldsBeforeItFightsTheMiningCrewAndPutsItsMiningFitBackAfterIt()
         {
-            var bot = Play(0.8f, 1, 50);
+            var bot = Play(0.8f, 1, 125);
             var fit = bot.Ms.TickOf("kit:fit:midt");
             var fight = bot.Ms.TickOf("fight:midt");
             Assert.That(bot.Ms.TickOf("kill:mili"), Is.InRange(1, fight), "the lone Wakeful is its first fight, won before the crew");
@@ -69,7 +69,7 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void TheBotBuysTheTutorialsShieldAfterTheFirstSaleAndBeatsTheLoneWakefulBeforeTheNightShiftIsDone()
         {
-            var bot = Play(0.8f, 1, 30);
+            var bot = Play(0.8f, 1, 45);
             var sold = bot.Ms.TickOf("sold:iron");
             var module = bot.Ms.TickOf("module:shield:1");
             var kill = bot.Ms.TickOf("kill:mili");
@@ -93,8 +93,8 @@ namespace GD.DevTools.Bot.Tests
         [Test]
         public void ASlowerPlayerIsLater()
         {
-            var fast = Play(1f, 1, 30);
-            var slow = Play(0.5f, 1, 30);
+            var fast = Play(1f, 1, 45);
+            var slow = Play(0.5f, 1, 90);
             Assert.That(slow.Ms.TickOf("mission:night-shift"), Is.GreaterThan(fast.Ms.TickOf("mission:night-shift")), "a player half as good takes longer to finish the same step");
         }
 

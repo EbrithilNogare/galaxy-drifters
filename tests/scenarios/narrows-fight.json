@@ -28,7 +28,7 @@
   { "at": 1610, "command": { "type": "debug.heal", "entity": 1 } },
   { "at": 1640, "command": { "type": "debug.heal", "entity": 1 } },
   { "at": 1670, "command": { "type": "debug.heal", "entity": 1 } },
-  { "at": 1700, "expect": { "event": "ship.destroyed", "entity": 61, "count": 1 } },
+  { "at": 1700, "expect": { "event": "ship.destroyed", "entity": 91, "count": 1 } },
   { "at": 1700, "command": { "type": "debug.heal", "entity": 1 } },
   { "at": 1710, "command": { "type": "move.to", "entity": 1, "point": [ 468, -198 ] } },
   { "at": 1730, "command": { "type": "debug.heal", "entity": 1 } },

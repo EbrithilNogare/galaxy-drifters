@@ -168,11 +168,11 @@ namespace GD.Features.Mining.Tests
             Assert.That(a, Is.Not.EqualTo(c));
         }
 
-        [TestCase("\"beltShare\": 0.92", "\"beltShare\": 1.5", "beltShare")]
+        [TestCase("\"beltShare\": 0.1", "\"beltShare\": 1.5", "beltShare")]
         [TestCase("\"beltRadius\": 205", "\"beltRadius\": 5", "beltRadius")]
-        [TestCase("\"beltRadius\": 205", "\"beltRadius\": 60", "cannot keep")]   // 46 rocks 9 cells apart do not fit in 60 cells of radius
-        [TestCase("\"beltShare\": 0.92", "\"beltShare\": 0", "beltShare")]
-        [TestCase("\"count\": 50", "\"count\": 0", "count")]
+        [TestCase("\"beltRadius\": 205", "\"beltRadius\": 20", "cannot keep")]   // 8 rocks 9 cells apart do not fit in 20 cells of radius
+        [TestCase("\"beltShare\": 0.1", "\"beltShare\": 0", "beltShare")]
+        [TestCase("\"count\": 80", "\"count\": 0", "count")]
         [TestCase("\"rimGap\": 50", "\"rimGap\": -5", "rimGap")]
         [TestCase("\"weights\": [1]", "\"weights\": [1, 1]", "weights")]
         [TestCase("\"richMax\": 1.5", "\"richMax\": 0.9", "richMax")]

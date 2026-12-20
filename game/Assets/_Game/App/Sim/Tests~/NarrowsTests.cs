@@ -83,7 +83,7 @@ namespace GD.App.Sim.Tests
 
             var rocks = sim.World.Find<Rock>();
             var ids = Having(sim, rocks);
-            Assert.That(ids, Has.Count.EqualTo(50));
+            Assert.That(ids, Has.Count.EqualTo(80));
             Assert.That(ids.Select(r => rocks.Get(r).Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "cobalt", "copper" }));
 
             var ice = IceFieldFeature.Of(sim);
