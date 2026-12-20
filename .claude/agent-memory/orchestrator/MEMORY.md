@@ -14,3 +14,4 @@ Lessons about running the team. Short lines, no run log.
 - `ProjectSetup.Run` rewrites Boot.unity with new ids: revert that churn.
 - A running agent keeps its old hooks and instructions: after changing an agent file send a fresh one.
 - The Models page belongs to another org with guests: ask before republishing it.
+- A new system with a new station or backdrop model needs `node tools/unity.js run GD.EditorTools.ProjectSetup.Run` (SolSetup writes SolModels.asset; commit it, revert Boot.unity churn): the gate and dotnet miss it, only the Unity check fails.
