@@ -22,5 +22,13 @@
   { "id": "sieve-5", "system": "sieve", "ore": "quartz", "x": 18, "y": 62, "rich": 2.0 },
   { "id": "sieve-6", "system": "sieve", "ore": "titanium", "x": 2, "y": -72, "rich": 2.0 },
   { "id": "sieve-7", "system": "sieve", "ore": "quartz", "x": 112, "y": 8, "rich": 2.0 },
-  { "id": "sieve-8", "system": "sieve", "ore": "titanium", "x": -40, "y": 82, "rich": 2.0 }
+  { "id": "sieve-8", "system": "sieve", "ore": "titanium", "x": -40, "y": 82, "rich": 2.0 },
+  { "id": "fence-1", "system": "fence", "ore": "copper", "x": -11, "y": -30, "rich": 2.0 },
+  { "id": "fence-2", "system": "fence", "ore": "titanium", "x": 21, "y": 4, "rich": 2.0 },
+  { "id": "fence-3", "system": "fence", "ore": "copper", "x": 30, "y": -66, "rich": 2.0 },
+  { "id": "fence-4", "system": "fence", "ore": "titanium", "x": -42, "y": -72, "rich": 2.0 },
+  { "id": "fence-5", "system": "fence", "ore": "copper", "x": -62, "y": -18, "rich": 2.0 },
+  { "id": "fence-6", "system": "fence", "ore": "titanium", "x": 72, "y": -2, "rich": 2.0 },
+  { "id": "fence-7", "system": "fence", "ore": "copper", "x": -8, "y": -112, "rich": 2.0 },
+  { "id": "fence-8", "system": "fence", "ore": "titanium", "x": -82, "y": 40, "rich": 2.0 }
 ]

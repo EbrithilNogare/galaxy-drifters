@@ -2151,6 +2151,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "fence",
+   "system": "fence",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "copper",
+    "titanium"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2705,6 +2727,70 @@ window.GDD_DATA = {
    "x": -40,
    "y": 82,
    "rich": 2
+  },
+  {
+   "id": "fence-1",
+   "system": "fence",
+   "ore": "copper",
+   "x": -11,
+   "y": -30,
+   "rich": 2
+  },
+  {
+   "id": "fence-2",
+   "system": "fence",
+   "ore": "titanium",
+   "x": 21,
+   "y": 4,
+   "rich": 2
+  },
+  {
+   "id": "fence-3",
+   "system": "fence",
+   "ore": "copper",
+   "x": 30,
+   "y": -66,
+   "rich": 2
+  },
+  {
+   "id": "fence-4",
+   "system": "fence",
+   "ore": "titanium",
+   "x": -42,
+   "y": -72,
+   "rich": 2
+  },
+  {
+   "id": "fence-5",
+   "system": "fence",
+   "ore": "copper",
+   "x": -62,
+   "y": -18,
+   "rich": 2
+  },
+  {
+   "id": "fence-6",
+   "system": "fence",
+   "ore": "titanium",
+   "x": 72,
+   "y": -2,
+   "rich": 2
+  },
+  {
+   "id": "fence-7",
+   "system": "fence",
+   "ore": "copper",
+   "x": -8,
+   "y": -112,
+   "rich": 2
+  },
+  {
+   "id": "fence-8",
+   "system": "fence",
+   "ore": "titanium",
+   "x": -82,
+   "y": 40,
+   "rich": 2
   }
  ],
  "ships": [
@@ -2986,6 +3072,36 @@ window.GDD_DATA = {
   {
    "id": "sieve2",
    "station": "Riddle Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "fence",
+   "station": "Stile Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "fence2",
+   "station": "Stile Station",
    "mark": 2,
    "modules": [
     "thruster",
@@ -4585,6 +4701,262 @@ window.GDD_DATA = {
     },
     {
      "class": "bigs",
+     "count": 1
+    }
+   ],
+   "trafficFrom": 520
+  },
+  {
+   "id": "fence",
+   "name": "The Fence",
+   "star": "yellow dwarf",
+   "zone": "frontier",
+   "bodies": [
+    {
+     "name": "Picket",
+     "type": "rocky",
+     "au": 0.15,
+     "period": 21.22,
+     "l0": 0,
+     "e": 0,
+     "peri": 0
+    },
+    {
+     "name": "Rail",
+     "type": "rocky",
+     "au": 0.3,
+     "period": 60.02,
+     "l0": 90,
+     "e": 0,
+     "peri": 0
+    },
+    {
+     "name": "Stile",
+     "type": "gas",
+     "au": 0.45,
+     "period": 110.26,
+     "l0": 180,
+     "e": 0,
+     "peri": 0,
+     "station": "rings"
+    },
+    {
+     "name": "Post",
+     "type": "rocky",
+     "au": 0.6,
+     "period": 169.75,
+     "l0": 270,
+     "e": 0,
+     "peri": 0
+    },
+    {
+     "name": "The Wire",
+     "type": "belt",
+     "au": 0.75
+    }
+   ],
+   "backdropBodies": [
+    {
+     "name": "Nail",
+     "type": "moon",
+     "au": 0.001,
+     "period": 4,
+     "l0": 0,
+     "around": "Stile"
+    },
+    {
+     "name": "Staple",
+     "type": "moon",
+     "au": 0.002,
+     "period": 11.31,
+     "l0": 0,
+     "around": "Stile"
+    }
+   ],
+   "startX": 0,
+   "startY": 0,
+   "starX": -25,
+   "starY": -250,
+   "crossSeconds": 440,
+   "orbitsTo": 0.9,
+   "stations": [
+    {
+     "name": "Stile Station",
+     "body": "Stile",
+     "model": "station_rings",
+     "x": -4,
+     "y": 118,
+     "cells": 150
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "white-hot",
+     "layer": "planets",
+     "x": -80,
+     "y": -190,
+     "depth": 190,
+     "size": 9
+    },
+    {
+     "id": "stile",
+     "body": "Stile",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -125,
+     "y": 55,
+     "depth": 120,
+     "size": 32,
+     "tint": "#b9d4e6",
+     "mute": 0.65
+    },
+    {
+     "id": "nail",
+     "body": "Nail",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 16,
+     "depth": 118,
+     "size": 5,
+     "tint": "#c9ced2",
+     "mute": 0.6
+    },
+    {
+     "id": "staple",
+     "body": "Staple",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 24,
+     "depth": 118,
+     "size": 4,
+     "tint": "#c9ced2",
+     "mute": 0.6
+    },
+    {
+     "id": "picket",
+     "body": "Picket",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 170,
+     "size": 5,
+     "tint": "#8a7566",
+     "mute": 0.5
+    },
+    {
+     "id": "rail",
+     "body": "Rail",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 150,
+     "size": 7,
+     "tint": "#97826e",
+     "mute": 0.45
+    },
+    {
+     "id": "post",
+     "body": "Post",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 135,
+     "size": 8,
+     "tint": "#7e8a94",
+     "mute": 0.45
+    }
+   ],
+   "homes": [
+    {
+     "id": "inner",
+     "x": 0,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "far-west",
+     "x": -560,
+     "y": 120,
+     "radius": 90
+    },
+    {
+     "id": "pirate-den",
+     "x": 420,
+     "y": -380,
+     "radius": 70
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "far-west"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Stile Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Stile Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Stile Station"
+    },
+    {
+     "class": "maxf",
+     "kind": "traffic",
+     "home": "Stile Station"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "pirate-den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "pirate-den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "pirate-den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "pirate-den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "pirate-den"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "pirate-den"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "count": 2
+    },
+    {
+     "class": "mili",
+     "foe": "kiter",
      "count": 1
     }
    ],

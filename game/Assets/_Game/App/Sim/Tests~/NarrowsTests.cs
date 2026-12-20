@@ -191,7 +191,10 @@ namespace GD.App.Sim.Tests
             var toNarrows = Travel.Gates(data, "sol").Single(g => g.Target == Id);
             var toSol = Travel.Gates(data, Id).Single(g => g.Target == "sol");
             Assert.That(JumpFeature.Between(toNarrows.Degrees, toSol.Degrees + 180.0), Is.EqualTo(0).Within(1e-3));
-            Assert.That(Travel.Uncharted(data, Id), Is.EqualTo(new[] { "fence" }), "the Narrows' other neighbour is not built");
+            Assert.That(Travel.Uncharted(data, Id), Is.Empty, "the Narrows' other neighbour, the Fence, is built too");
+            var toFence = Travel.Gates(data, Id).Single(g => g.Target == "fence");
+            var fromFence = Travel.Gates(data, "fence").Single(g => g.Target == Id);
+            Assert.That(JumpFeature.Between(toFence.Degrees, fromFence.Degrees + 180.0), Is.EqualTo(0).Within(1e-3));
         }
     }
 }

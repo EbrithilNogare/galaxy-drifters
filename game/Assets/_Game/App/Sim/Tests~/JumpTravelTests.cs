@@ -50,8 +50,8 @@ namespace GD.App.Sim.Tests
             Assert.That(Travel.Gates(Data(), "sol").Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "a neighbour missing from systems.json gets no arc");
             Assert.That(Travel.Uncharted(Data(), "sol"), Is.EqualTo(new[] { "shallows" }));
             var back = Travel.Gates(Data(), "narrows");
-            Assert.That(back.Select(g => g.Target), Is.EqualTo(new[] { "sol" }));
-            Assert.That(JumpFeature.Between(back[0].Degrees, both[0].Degrees + 180.0), Is.EqualTo(0).Within(1e-3), "the arc back is the same line the other way");
+            Assert.That(back.Select(g => g.Target), Is.EquivalentTo(new[] { "sol", "fence" }), "the Fence is built too: the Narrows leads on to it");
+            Assert.That(JumpFeature.Between(back.Single(g => g.Target == "sol").Degrees, both[0].Degrees + 180.0), Is.EqualTo(0).Within(1e-3), "the arc back is the same line the other way");
             Assert.That(Travel.Gates(Data(), "nowhere"), Is.Empty);
         }
 
@@ -122,7 +122,7 @@ namespace GD.App.Sim.Tests
             next.Step(2);
             Assert.That(SolFeature.Of(next).Id, Is.EqualTo("narrows"), "the next system is built, not Sol");
             Assert.That((next.World.Bodies.Get(p2).Pos - arrival).Length, Is.LessThan(0.5f), "in its arc that faces back, at 0.9 of its radius");
-            Assert.That(JumpFeature.Of(next).GateOf(next.World, p2), Is.EqualTo(0), "standing in the arc back to Sol");
+            Assert.That(JumpFeature.Of(next).GateOf(next.World, p2), Is.EqualTo(System.Array.FindIndex(JumpFeature.Of(next).Gates, g => g.Target == "sol")), "standing in the arc back to Sol");
             Assert.That(next.World.Find<Hold>().Get(p2).Items.Total, Is.EqualTo(cargo), "cargo stays");
             Assert.That(next.World.Find<Cells>().Get(p2).Count, Is.EqualTo(cells - 1), "one cell a jump");
             Assert.That(JumpFeature.StateOf(next.World, p2).Value.Owned, Is.True, "the drive is the pilot's");

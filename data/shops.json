@@ -5,5 +5,7 @@
   { "id": "narrows",  "station": "Rime Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
   { "id": "narrows2", "station": "Rime Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
   { "id": "sieve",  "station": "Riddle Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "sieve2", "station": "Riddle Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] }
+  { "id": "sieve2", "station": "Riddle Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
+  { "id": "fence",  "station": "Stile Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
+  { "id": "fence2", "station": "Stile Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] }
 ]
