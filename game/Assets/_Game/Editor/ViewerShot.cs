@@ -24,7 +24,12 @@ namespace GD.EditorTools
             var turn = typeof(ModelViewer).GetMethod("Turn", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             turn.Invoke(viewer, new object[] { new Vector2(60, 20) });   // turned by the hand
             Call(viewer, "LateUpdate");
-            var cam = Camera.main;
+            Compose(Camera.main, "../out/unity/viewer.png");
+        }
+
+        /// <summary>What the viewer shows at 1920 x 1080: the world drawn by <paramref name="cam"/> with the screen's UI over it, as a PNG at <paramref name="file"/> (relative to the game folder).</summary>
+        public static void Compose(Camera cam, string file)
+        {
             const int w = 1920, h = 1080;
             var world = new RenderTexture(w, h, 24);
             cam.targetTexture = world; cam.aspect = (float)w / h; cam.Render(); cam.targetTexture = null;
@@ -49,7 +54,7 @@ namespace GD.EditorTools
                 b[i] = new Color32((byte)Mathf.Min(255, a[i].r + b[i].r * k / 255), (byte)Mathf.Min(255, a[i].g + b[i].g * k / 255), (byte)Mathf.Min(255, a[i].b + b[i].b * k / 255), 255);
             }
             below.SetPixels32(b);
-            var path = Path.GetFullPath("../out/unity/viewer.png");
+            var path = Path.GetFullPath(file);
             File.WriteAllBytes(path, below.EncodeToPNG());
             Debug.Log("Snapshot: " + path);
             RenderTexture.active = null;

@@ -12,6 +12,7 @@ namespace GD.EditorTools.Tests
     public class DebugMenuTests
     {
         static ModelCatalog Catalog => AssetDatabase.LoadAssetAtPath<ModelCatalog>(DebugMenuSetup.CatalogPath);
+        static MaterialCatalog Materials => AssetDatabase.LoadAssetAtPath<MaterialCatalog>(MaterialSetup.CatalogPath);
 
         [Test]
         public void CatalogHoldsEveryModelOfTheFolderAndNothingElse()
@@ -179,7 +180,7 @@ namespace GD.EditorTools.Tests
         public void TheViewersGestureSurfaceSitsBehindItsButtons()
         {
             var again = 0;
-            var ui = new ViewerUi(Catalog, _ => { }, () => { }, _ => { }, () => again++);
+            var ui = new ViewerUi(Catalog, Materials, new ViewerUi.Hooks { Model = _ => { }, Material = _ => { }, Deck = _ => { }, Tab = _ => { }, Back = () => { }, Reset = () => again++, NextShip = () => { }, Spin = () => { } });
             var canvas = ui.Gestures.transform.parent;
             try
             {
@@ -207,6 +208,7 @@ namespace GD.EditorTools.Tests
             Assert.NotNull(viewer, "no ModelViewer in the scene");
             var so = new SerializedObject(viewer);
             Assert.AreEqual(Catalog, so.FindProperty("catalog").objectReferenceValue);
+            Assert.AreEqual(Materials, so.FindProperty("materials").objectReferenceValue, "the Materials page's catalog is not in the scene (run DebugMenuSetup.Run)");
             Assert.NotNull(so.FindProperty("parts").objectReferenceValue);
             Assert.AreEqual(DebugMenu.DebugMenu.ViewerScene, System.IO.Path.GetFileNameWithoutExtension(DebugMenuSetup.ViewerScene), "the Debug panel loads another name");
         }

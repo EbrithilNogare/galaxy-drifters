@@ -28,6 +28,7 @@ namespace GD.EditorTools
 
         public static void Run()
         {
+            MaterialSetup.Run();   // the Materials page's .mat files and catalog, before the scene that points at the catalog
             WriteCatalog();
             BuildScene();
             Debug.Log($"DebugMenuSetup: done, {AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath).entries.Length} models");
@@ -78,12 +79,13 @@ namespace GD.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>ModelViewer.unity holds one object: the viewer, with the catalog and parts.glb. The scene is added to the build list when it is not there.</summary>
+        /// <summary>ModelViewer.unity holds one object: the viewer, with the two catalogs and parts.glb. The scene is added to the build list when it is not there.</summary>
         static void BuildScene()
         {
             var (scene, viewer) = ProjectSetup.OneObjectScene<ModelViewer>(ViewerScene, "ModelViewer");
             var so = new SerializedObject(viewer);
             so.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ModelCatalog>(CatalogPath);
+            so.FindProperty("materials").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MaterialCatalog>(MaterialSetup.CatalogPath);
             so.FindProperty("parts").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PartsModel);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.SaveScene(scene, ViewerScene);

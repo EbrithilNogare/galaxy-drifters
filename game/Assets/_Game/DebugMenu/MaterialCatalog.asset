@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da3224c183499484b8674de68117c13d, type: 3}
+  m_Name: MaterialCatalog
+  m_EditorClassIdentifier: GD.DebugMenu::GD.DebugMenu.MaterialCatalog
+  entries:
+  - group: Paint
+    name: Hull Plating
+    note: light painted plates, seams, rivets, a little chipping
+    material: {fileID: 2100000, guid: 3e6ae47de42b3554cbed76eb97b9e6a7, type: 2}
+  - group: Paint
+    name: Worn Paint
+    note: red paint chipped to bare steel along the edges
+    material: {fileID: 2100000, guid: 378d7419b8261f040bb3bec9989cb423, type: 2}
+  - group: Paint
+    name: Hazard Stripes
+    note: yellow and black warning plates, scuffed
+    material: {fileID: 2100000, guid: 15a93d3202ce720469a89b309356f076, type: 2}
+  - group: Metal
+    name: Brushed Steel
+    note: fine streaks, the studio sky in the polish
+    material: {fileID: 2100000, guid: 6a8722959b5e7964697e5c6526fe7f6a, type: 2}
+  - group: Metal
+    name: Brass
+    note: warm yellow metal, lightly brushed
+    material: {fileID: 2100000, guid: 53c3f6526ce09bb4e918aad49d8537eb, type: 2}
+  - group: Metal
+    name: Chrome
+    note: 'a mirror: shows the sky and nothing of its own'
+    material: {fileID: 2100000, guid: 1fd0d94a5db6a014babaee0a2372df48, type: 2}
+  - group: Metal
+    name: Oil-slick Alloy
+    note: dark metal, colour shifts with the angle (alien parts)
+    material: {fileID: 2100000, guid: fd3d0c762365dd3459bae77400e24aea, type: 2}
+  - group: Stone
+    name: Basalt
+    note: dark rock, grit and relief
+    material: {fileID: 2100000, guid: 8596744b54295ad4dbab70b9c6a283ed, type: 2}
+  - group: Stone
+    name: Rust
+    note: soft orange corrosion over hard dark steel
+    material: {fileID: 2100000, guid: 0f8a72b2768ab31478f5a9c59e3a64f9, type: 2}
+  - group: Stone
+    name: Ore Vein
+    note: dark rock cut by glowing mineral veins
+    material: {fileID: 2100000, guid: df25e6282508fd54da9349b67c82fea8, type: 2}
+  - group: Energy
+    name: Lava
+    note: cracked crust over molten rock that drifts and pulses
+    material: {fileID: 2100000, guid: 644ca60707053544b81494b2788487ef, type: 2}
+  - group: Energy
+    name: Circuitry
+    note: dark plate, winding traces, travelling light
+    material: {fileID: 2100000, guid: c458382a7c7e4b540862680d6da9981e, type: 2}
+  - group: Energy
+    name: Force Field
+    note: 'shield: pulsing hexagon grid, bright rim'
+    material: {fileID: 2100000, guid: b12c426621683684c8a94bef1d0d7bbf, type: 2}
+  - group: Energy
+    name: Void
+    note: a black mirror with a sky of its own (the Hush)
+    material: {fileID: 2100000, guid: eb7380fc7ef5f3a4eb1497a811c3d6e9, type: 2}
+  - group: Weave
+    name: Carbon Fibre
+    note: twill weave under a clear coat
+    material: {fileID: 2100000, guid: 6b4c536cfd867b44f8e994f469b1f616, type: 2}
+  - group: Weave
+    name: Canvas
+    note: coarse matte weave, soft edge sheen (seats, crew gear)
+    material: {fileID: 2100000, guid: bfc7c6f86b9dbed468044432caedd4a7, type: 2}
+  - group: Gem and glass
+    name: Ice Crystal
+    note: every facet its own depth, glints in the sun
+    material: {fileID: 2100000, guid: cf2b979524c9b554fb2a7ebbf44546de, type: 2}
+  - group: Gem and glass
+    name: Cockpit Glass
+    note: dark tinted glass, clear in the middle, bright edge
+    material: {fileID: 2100000, guid: 0a18b3393a639e94e83064bfe083fad8, type: 2}
+  - group: Stylised
+    name: Toon Bands
+    note: flat light bands, a highlight and a rim; plain colour
+    material: {fileID: 2100000, guid: a2eab656b9975324192f1bc4d5d9d86b, type: 2}

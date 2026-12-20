@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hull_plating
+  m_Shader: {fileID: 4800000, guid: c9cb6341045d4e44e953e2ba019c1075, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Bump: 1
+    - _Cull: 0
+    - _Metal: 0.1
+    - _Rivet: 0.7
+    - _Scale: 1.4
+    - _Seam: 0.6
+    - _SeamW: 0.04
+    - _Smooth: 0.45
+    - _Stripes: 0
+    - _Vary: 0.12
+    - _Wear: 0.15
+    m_Colors:
+    - _Color: {r: 0.54509807, g: 0.5686275, b: 0.60784316, a: 1}
+    - _Stripe: {r: 0.03, g: 0.03, b: 0.035, a: 1}
+    - _Under: {r: 0.60784316, g: 0.61960787, b: 0.6392157, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

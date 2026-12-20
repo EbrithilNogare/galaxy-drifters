@@ -197,6 +197,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-15 — A class may have a second model to compare in the Debug model viewer (a variant: the class's plan, floors, grid and slots, the rest free). The first two are "Max Fighter Fable High" (`art/specs/max_fighter_fable_high.md`) and "Max Fable Medium" (`art/specs/max_fable_medium.md`, drawn from the blueprint alone: plan, grid, slots); the game still flies each class's own model. — User
 
 ## Light and effects
+- 2026-12-20 — Materials beyond flat colour are our own procedural shaders, no textures: the family `GD/Mat/*` (10 shaders, 19 materials: plated and worn paint, hazard stripes, metals, stone, rust, ore veins, lava, circuitry, force field, void, carbon, cloth, ice, glass, toon), tried on the Debug model viewer's Materials tab; none is used on a game model yet. — User
 - 2026-12-18 — One Forward+ renderer for the whole game, flight included: its cluster setup costs about 0.05 ms a frame with no lamps, cheaper in bytes than a second renderer with both shader versions. — User
 - 2026-12-13 — No shadow pass: about 20% of the light comes from the sun, the rest is ambient gradient. Neutral tone mapping, bloom off, colour grade always on; each material's finish (metal, smoothness, glow) is in `data/light.json`. — User; AI
 - 2026-12-15 — Baked shade is a real Blender AO bake into each model's vertex colours (COLOR_0) at export (distance 1 cell, min 0.35, game power 3); metal and glass (metallic over 0.5) mirror a studio sky, paint and glows stay matte. — User; AI

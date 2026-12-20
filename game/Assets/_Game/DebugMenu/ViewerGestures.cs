@@ -12,10 +12,11 @@ namespace GD.DebugMenu
     {
         public Action<Vector2> Turn;
         public Action<float> Zoom;   // 0.9 = a little closer, 1.1 = a little further
+        public Action<Vector2> Pressed;   // where a press began (screen pixels): the Materials page picks the object under it
 
         float lastSpread;            // distance between the two fingers at the last drag event; 0 = not pinching
 
-        public void OnPointerDown(PointerEventData e) => lastSpread = 0f;
+        public void OnPointerDown(PointerEventData e) { lastSpread = 0f; Pressed?.Invoke(e.position); }
 
         public void OnDrag(PointerEventData e)
         {
