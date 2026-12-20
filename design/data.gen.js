@@ -1399,16 +1399,7 @@ window.GDD_DATA = {
      "materials": [
       "station_white"
      ],
-     "shade": 0.62,
-     "mat": "station_plates"
-    },
-    {
-     "materials": [
-      "station_dark",
-      "station_grey",
-      "station_hull"
-     ],
-     "mat": "station_plates"
+     "shade": 0.62
     },
     {
      "materials": [

@@ -25,7 +25,7 @@ About 128 cells across with the solar wings (the rim's nodes at radius 57, the t
 8. **Solar wings**, five pairs, on booms at the rim's nodes 1, 7, 12, 15 and 17. One yellow work cart on the rim.
 
 ## Colour and light (Night)
-Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel. In the game the station materials are drawn with the plate shader (`data/light.json` -> `mat`).
+Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel.
 
 ## Anchors
 `dock` in the middle of the deck (0, 0, TOP - 0.4). `berth` x8, one beyond each docking collar.

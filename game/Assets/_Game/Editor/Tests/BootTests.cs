@@ -114,33 +114,11 @@ namespace GD.EditorTools.Tests
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
                 var seeThrough = m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT");
-                var family = LightTuning.Of(GameData.Load()).Of(m.name) is { Mat: { Length: > 0 } };   // a finish that names a family material (stations)
-                Assert.AreEqual(!seeThrough && !family, m.shader.name == WorldLook.ModelShader, $"{m.name}: shader {m.shader.name}");
-                if (!seeThrough && !family) Assert.AreEqual(LightTuning.Of(GameData.Load()).Ao.Power, m.GetFloat("aoPower"), $"{m.name}: shade power is not the data's: run ProjectSetup");
+                Assert.AreEqual(!seeThrough, m.shader.name == WorldLook.ModelShader, $"{m.name}: shader {m.shader.name}");
+                if (!seeThrough) Assert.AreEqual(LightTuning.Of(GameData.Load()).Ao.Power, m.GetFloat("aoPower"), $"{m.name}: shade power is not the data's: run ProjectSetup");
                 seen++;
             }
             Assert.Greater(seen, 100, "the finished materials");
-        }
-
-        /// <summary>A finish with a "mat" (data/light.json: the stations) draws its materials with that family material in their own colour; every other opaque material keeps GD/Model.</summary>
-        [Test]
-        public void AFinishThatNamesAFamilyMaterialGetsItsShaderAndTheOthersKeepTheModelShader()
-        {
-            var look = LightTuning.Of(GameData.Load());
-            var named = look.Finishes.Where(f => f.Mat.Length > 0).SelectMany(f => f.Materials).ToArray();
-            Assert.Contains("station_dark", named, "data/light.json: the station materials name a family material");
-            var plates = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialSetup.Folder}/station_plates.mat");
-            Assert.NotNull(plates, "no station_plates family material: run DebugMenuSetup.Run");
-            foreach (var name in new[] { "station_dark", "station_grey", "station_white" })
-            {
-                var m = AssetDatabase.LoadAssetAtPath<Material>($"{LookSetup.FinishesFolder}/{name}.mat");
-                Assert.AreEqual("GD/Mat/Panel", m.shader.name, name);
-                Assert.AreEqual(plates.GetFloat("_Scale"), m.GetFloat("_Scale"), name + " is not station_plates");
-                Assert.Greater(m.GetColor("_Under").grayscale, m.GetColor("_Color").grayscale, name + ": the metal under the paint is lighter than the paint");
-                Assert.AreNotEqual(plates.GetColor("_Color"), m.GetColor("_Color"), name + " keeps the model's own colour, not the family's");
-            }
-            Assert.AreEqual(WorldLook.ModelShader, AssetDatabase.LoadAssetAtPath<Material>($"{LookSetup.FinishesFolder}/hull_light.mat").shader.name);
-            Assert.IsFalse(named.Contains("hull_light"));
         }
 
         [Test]

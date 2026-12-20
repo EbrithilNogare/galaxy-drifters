@@ -31,7 +31,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: f5f7f02ea632c4b40a2d706565110251, type: 2}
   - group: Paint
     name: Station Plates
-    note: dark station plates, thin seams, few rivets (stations)
+    note: dark station plates, thin seams, few rivets
     material: {fileID: 2100000, guid: 752daea7a7d82482da3dfbb4bc394d52, type: 2}
   - group: Metal
     name: Brushed Steel
