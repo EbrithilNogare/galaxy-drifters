@@ -17,7 +17,7 @@ namespace GD.DevTools.Bot
             var space = v.CargoMax - v.CargoUsed;
             int taken = 0, clicks = 0;
             var first = rng.NextFloat() >= skill && pool.Count > 1;
-            while (pool.Count > 0 && clicks < data.PickupQueue && taken < space)
+            while (pool.Count > 0 && clicks < 1 && taken < space)
             {
                 pool.Sort((a, b) => (a.Pos - from).Length.CompareTo((b.Pos - from).Length));
                 var pick = clicks == 0 && first ? 1 + rng.Next(Math.Min(3, pool.Count - 1)) : 0;

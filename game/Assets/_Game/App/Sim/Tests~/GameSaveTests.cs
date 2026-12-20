@@ -27,7 +27,7 @@ namespace GD.App.Sim.Tests
                 sim.Send(new Command(type, entity, new Vec2(x, y)));
                 sim.Step();
             }
-            At(2, Pickups.Take, 8); sim.Send(new Command(Pickups.Take, 9));
+            At(2, Pickups.Take, 8); At(255, Pickups.Take, 9);
             At(701, "move.to", player, 89, 6);
             At(1001, "trade.sell", player);
             At(1006, "trade.buy:repair:1", player);

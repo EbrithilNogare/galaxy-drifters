@@ -11,7 +11,7 @@
     { "at": 6, "snapshot": "contracts", "screen": "Missions", "screenTab": "Contracts" },
     { "at": 7, "snapshot": "contracts-closed", "screen": "" },
     { "at": 8, "command": { "type": "pickup.take", "entity": 8 } },
-    { "at": 8, "command": { "type": "pickup.take", "entity": 9 } },
+    { "at": 255, "command": { "type": "pickup.take", "entity": 9 } },
     { "at": 700, "expect": { "path": "entities[id=1].cargoUsed", "value": 46 } },
     { "at": 701, "command": { "type": "move.to", "entity": 1, "point": [89, 6] } },
     { "at": 1000, "snapshot": "docked-active", "screen": "Missions", "screenTab": "Active" },

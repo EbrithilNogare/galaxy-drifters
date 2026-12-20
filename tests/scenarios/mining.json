@@ -46,20 +46,6 @@
       }
     },
     {
-      "at": 2,
-      "command": {
-        "type": "pickup.take",
-        "entity": 9
-      }
-    },
-    {
-      "at": 2,
-      "command": {
-        "type": "pickup.take",
-        "entity": 10
-      }
-    },
-    {
       "at": 150,
       "snapshot": "flying-to-the-first"
     },
@@ -83,14 +69,28 @@
       }
     },
     {
-      "at": 600,
+      "at": 255,
+      "command": {
+        "type": "pickup.take",
+        "entity": 9
+      }
+    },
+    {
+      "at": 420,
+      "command": {
+        "type": "pickup.take",
+        "entity": 10
+      }
+    },
+    {
+      "at": 900,
       "expect": {
         "event": "ore.taken",
         "count": 3
       }
     },
     {
-      "at": 600,
+      "at": 900,
       "expect": {
         "path": "entities[id=1].cargo.iron",
         "value": 69

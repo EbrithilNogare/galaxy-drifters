@@ -46,6 +46,17 @@ namespace GD.Features.Combat.View
             return best <= 1f;
         }
 
+        /// <summary>True when a click on the plane at <paramref name="at"/> (x, z) lands on the hull, or within <paramref name="slack"/> of it: straight lines down through the boxes, at the point and four points round it.</summary>
+        public bool Over(Vector3 at, float slack)
+        {
+            for (int k = 0; k < 5; k++)
+            {
+                var p = at + (k == 0 ? Vector3.zero : new Vector3(k == 1 ? slack : k == 2 ? -slack : 0f, 0f, k == 3 ? slack : k == 4 ? -slack : 0f));
+                if (Cast(p + Vector3.up * 50f, p - Vector3.up * 50f, out _)) return true;
+            }
+            return false;
+        }
+
         /// <summary>Where a line <c>o + d·s</c> (s from 0 to 1) enters the box; false when it does not.</summary>
         static bool Slab(Vector3 o, Vector3 d, Bounds b, out float enter)
         {

@@ -14,14 +14,14 @@
       }
     },
     {
-      "at": 2,
+      "at": 255,
       "command": {
         "type": "pickup.take",
         "entity": 9
       }
     },
     {
-      "at": 2,
+      "at": 420,
       "command": {
         "type": "pickup.take",
         "entity": 10

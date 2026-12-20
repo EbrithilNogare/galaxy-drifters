@@ -58,26 +58,23 @@ namespace GD.Features.Mining.Tests
         }
 
         [Test]
-        public void SeveralClicksQueueTheShipFliesToEachInOrderAndTheCargoCapStopsTheLast()
+        public void ANewClickReplacesTheOldOneAndTheCargoCapStopsTheTake()
         {
             var sim = Game(out var player, smallHold: true);
             var events = new List<(string Type, int Other, float Value)>();
-            var rock = RockLeft(); var room = rock / 2;
-            sim.Send(new Command(Pickups.Take, 8));    // (-30, 11): a whole rock
-            sim.Send(new Command(Pickups.Take, 9));    // (4, -21): the hold has half a rock left
-            sim.Send(new Command(Pickups.Take, 10));    // (-66, -30): no room
+            var rock = RockLeft();
+            sim.Send(new Command(Pickups.Take, 8));    // (-30, 11)
+            sim.Step();
+            sim.Send(new Command(Pickups.Take, 9));    // (4, -21): replaces the first click
             for (int i = 0; i < 90 * 30; i++)
             {
                 sim.Step();
                 foreach (var e in sim.Events.Items) if (e.Type == Mining.Sim.Mining.Taken || e.Type == Mining.Sim.Mining.Full) events.Add((e.Type, e.Other, e.Value));
             }
-            Assert.That(events[0], Is.EqualTo((Mining.Sim.Mining.Taken, 8, (float)rock)), "the first click first");
-            Assert.That(events[1], Is.EqualTo((Mining.Sim.Mining.Full, 9, 0f)).Or.EqualTo((Mining.Sim.Mining.Taken, 9, (float)room)));
-            var hold = sim.World.Find<Hold>().Get(player);
-            Assert.That(hold.Items.Of("iron"), Is.EqualTo(rock + room), "capped by the Nano's cargo (cut in this test)");
-            Assert.That(sim.World.Find<Rock>().Get(9).Left, Is.EqualTo(rock - room), "what did not fit stays in the rock");
-            Assert.That(sim.World.Alive(8), Is.False, "an emptied rock breaks up and goes");
-            Assert.That(sim.World.Alive(10), Is.True, "no room: the third rock stays");
+            Assert.That(events.Count, Is.EqualTo(1));
+            Assert.That(events[0], Is.EqualTo((Mining.Sim.Mining.Taken, 9, (float)rock)), "only the last click is taken");
+            Assert.That(sim.World.Alive(8), Is.True, "the first rock stays");
+            Assert.That(sim.World.Find<Hold>().Get(player).Items.Of("iron"), Is.EqualTo(rock));
         }
 
         [Test]

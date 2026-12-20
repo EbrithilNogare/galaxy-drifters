@@ -147,8 +147,8 @@ namespace GD.Core.Sim
 
         void Add(ref Errand e, int thing)
         {
-            for (int i = 0; i < e.Count; i++) if (e.Queue[i] == thing) return;
-            if (e.Count < queueMax) e.Queue[e.Count++] = thing;
+            e.Queue[0] = thing;   // a new click replaces the old one: the ship goes only to the last thing clicked
+            e.Count = 1;
         }
 
         static void Clear(ref Errand e)

@@ -17,6 +17,7 @@ namespace GD.Features.Combat.View
         public const string Models = "CombatModels";
         /// <summary>A click this far (cells) outside a ship still focuses it.</summary>
         const float ClickSlack = 1.5f;
+        const float HullSlack = 0.35f;   // a click this close to the hull's boxes still counts
         const float TurretDegreesPerSecond = 540f;
 
         sealed class Ship
@@ -250,7 +251,9 @@ namespace GD.Features.Combat.View
             {
                 if (!fighters.Has(id) || !world.Npcs.Has(id) || !world.Bodies.Has(id) || !ships.TryGetValue(id, out var ship)) continue;
                 var d = (world.Bodies.Get(id).Pos - plane).Length - ship.Radius;
-                if (d <= ClickSlack && d < bestDistance) { best = id; bestDistance = d; }
+                if (d > ClickSlack || d >= bestDistance) continue;   // far: the cheap circle test first
+                if (ship.Hull != null && ship.Hull.Boxes > 0 && !ship.Hull.Over(new Vector3(plane.X, 0f, plane.Y), HullSlack)) continue;   // then the hull's own boxes
+                best = id; bestDistance = d;
             }
             return best;
         }
