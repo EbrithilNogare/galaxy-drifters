@@ -133,5 +133,48 @@
       { "class": "bigs", "count": 1 }
     ],
     "trafficFrom": 520
+  },
+  {
+    "id": "sieve", "name": "The Sieve", "star": "orange dwarf", "zone": "badlands",
+    "bodies": [
+      { "name": "Chaff",     "type": "rocky",  "au": 0.07, "period": 8.39,  "l0": 120.0, "e": 0.05, "peri": 60.0 },
+      { "name": "Grist",     "type": "rocky",  "au": 0.16, "period": 29.0,  "l0": 290.0, "e": 0.03, "peri": 170.0 },
+      { "name": "Riddle",    "type": "gas",    "au": 0.45, "period": 136.8, "l0": 15.0,  "e": 0.04, "peri": 300.0, "station": "piers" },
+      { "name": "The Sieve", "type": "belt",   "au": 0.9 }
+    ],
+    "backdropBodies": [],
+    "startX": 0, "startY": 0, "starX": 250, "starY": -30, "crossSeconds": 450, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Riddle Station", "body": "Riddle", "model": "station_piers", "x": -118, "y": 4, "cells": 150 }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",     "sun": "orange-dwarf", "layer": "planets", "x": 190, "y": -85, "depth": 190, "size": 11 },
+      { "id": "riddle",  "body": "Riddle", "model": "planet_gas",   "layer": "planets", "x": -70, "y": -135, "depth": 120, "size": 30, "tint": "#d8b48c", "mute": 0.65 },
+      { "id": "chaff",   "body": "Chaff",  "model": "planet_rocky", "layer": "planets", "depth": 170, "size": 5, "tint": "#7a5a48", "mute": 0.5 },
+      { "id": "grist",   "body": "Grist",  "model": "planet_rocky", "layer": "planets", "depth": 150, "size": 7, "tint": "#9a7a5c", "mute": 0.45 }
+    ],
+    "homes": [
+      { "id": "inner",    "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "far-east", "x": 520,  "y": -140, "radius": 90 },
+      { "id": "ambush-a", "x": -380, "y": -300, "radius": 70 },
+      { "id": "ambush-b", "x": 330,  "y": 330,  "radius": 70 }
+    ],
+    "cast": [
+      { "class": "mili",  "kind": "pilot",   "home": "inner" },
+      { "class": "micro", "kind": "traffic", "home": "Riddle Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Riddle Station" },
+      { "class": "micro", "kind": "traffic", "home": "Riddle Station" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-a" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-a" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-b" },
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "ambush-b" }
+    ],
+    "encounters": [
+      { "class": "mili", "count": 2 },
+      { "class": "mili", "foe": "kiter", "count": 1 },
+      { "class": "bigs", "count": 1 }
+    ],
+    "trafficFrom": 520
   }
 ]

@@ -15,7 +15,7 @@ namespace GD.Features.Sol.Tests
         {
             var data = AppSimTests.RepoData();
             var looks = data.Get(SunLook.Topic());
-            Assert.That(looks.Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf" }), "Sol's and the Narrows' suns");
+            Assert.That(looks.Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf" }), "Sol's, the Narrows' and the Sieve's suns");
             Assert.That(SolFeature.Home(data).Backdrop.Single(b => b.Id == "sun").Sun, Is.EqualTo("white-hot"));
         }
 

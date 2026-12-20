@@ -22,10 +22,10 @@ GDD.story = {
       ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something.", gives: "Jump drive" },
     { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
       ask: "200 Copper from the Narrows. The charts there are old. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
-    { thread: "milky", at: "milky", kind: "hunt",    from: "control", name: "The Sieve", goal: "Destroy Wakeful in the Sieve", n: 5, place: "sieve", pic: ["ship", "mili"],
-      ask: "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.", learn: "The Wakeful were not guarding the Sieve. They were guarding the way to the Fence." },
     { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
       ask: "The Fence has a system our charts call impossible. Go and tell us we are wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
+    { thread: "milky", at: "milky", kind: "hunt",    from: "control", name: "The Sieve", goal: "Destroy Wakeful in the Sieve", n: 5, place: "sieve", pic: ["ship", "mili"],
+      ask: "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.", learn: "The Wakeful were not guarding the Sieve. They were guarding the road behind it." },
     { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"],
       ask: "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
 

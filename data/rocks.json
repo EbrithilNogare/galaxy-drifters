@@ -14,5 +14,13 @@
   { "id": "narrows-5", "system": "narrows", "ore": "cobalt", "x": -18, "y": 62, "rich": 1.5 },
   { "id": "narrows-6", "system": "narrows", "ore": "cobalt", "x": -2, "y": -72, "rich": 1.5 },
   { "id": "narrows-7", "system": "narrows", "ore": "copper", "x": -112, "y": 8, "rich": 1.5 },
-  { "id": "narrows-8", "system": "narrows", "ore": "copper", "x": 40, "y": 82, "rich": 1.5 }
+  { "id": "narrows-8", "system": "narrows", "ore": "copper", "x": 40, "y": 82, "rich": 1.5 },
+  { "id": "sieve-1", "system": "sieve", "ore": "quartz", "x": 30, "y": 11, "rich": 2.0 },
+  { "id": "sieve-2", "system": "sieve", "ore": "titanium", "x": -4, "y": -21, "rich": 2.0 },
+  { "id": "sieve-3", "system": "sieve", "ore": "quartz", "x": 66, "y": -30, "rich": 2.0 },
+  { "id": "sieve-4", "system": "sieve", "ore": "titanium", "x": 72, "y": 42, "rich": 2.0 },
+  { "id": "sieve-5", "system": "sieve", "ore": "quartz", "x": 18, "y": 62, "rich": 2.0 },
+  { "id": "sieve-6", "system": "sieve", "ore": "titanium", "x": 2, "y": -72, "rich": 2.0 },
+  { "id": "sieve-7", "system": "sieve", "ore": "quartz", "x": 112, "y": 8, "rich": 2.0 },
+  { "id": "sieve-8", "system": "sieve", "ore": "titanium", "x": -40, "y": 82, "rich": 2.0 }
 ]

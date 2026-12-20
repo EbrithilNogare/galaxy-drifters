@@ -2129,6 +2129,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "sieve",
+   "system": "sieve",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "quartz",
+    "titanium"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2619,6 +2641,70 @@ window.GDD_DATA = {
    "x": 40,
    "y": 82,
    "rich": 1.5
+  },
+  {
+   "id": "sieve-1",
+   "system": "sieve",
+   "ore": "quartz",
+   "x": 30,
+   "y": 11,
+   "rich": 2
+  },
+  {
+   "id": "sieve-2",
+   "system": "sieve",
+   "ore": "titanium",
+   "x": -4,
+   "y": -21,
+   "rich": 2
+  },
+  {
+   "id": "sieve-3",
+   "system": "sieve",
+   "ore": "quartz",
+   "x": 66,
+   "y": -30,
+   "rich": 2
+  },
+  {
+   "id": "sieve-4",
+   "system": "sieve",
+   "ore": "titanium",
+   "x": 72,
+   "y": 42,
+   "rich": 2
+  },
+  {
+   "id": "sieve-5",
+   "system": "sieve",
+   "ore": "quartz",
+   "x": 18,
+   "y": 62,
+   "rich": 2
+  },
+  {
+   "id": "sieve-6",
+   "system": "sieve",
+   "ore": "titanium",
+   "x": 2,
+   "y": -72,
+   "rich": 2
+  },
+  {
+   "id": "sieve-7",
+   "system": "sieve",
+   "ore": "quartz",
+   "x": 112,
+   "y": 8,
+   "rich": 2
+  },
+  {
+   "id": "sieve-8",
+   "system": "sieve",
+   "ore": "titanium",
+   "x": -40,
+   "y": 82,
+   "rich": 2
   }
  ],
  "ships": [
@@ -2870,6 +2956,36 @@ window.GDD_DATA = {
   {
    "id": "narrows2",
    "station": "Rime Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "sieve",
+   "station": "Riddle Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "sieve2",
+   "station": "Riddle Station",
    "mark": 2,
    "modules": [
     "thruster",
@@ -3553,6 +3669,32 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 0.85,
+   "size": 1
+  },
+  {
+   "id": "orange-dwarf",
+   "name": "Orange dwarf",
+   "look": "A small amber disc, gold in the middle and rust at the rim, a few dark spots, a warm thin halo: an old quiet star that burns steadily.",
+   "core": "#ffc46a",
+   "edge": "#8a3a12",
+   "corona": "#e07a24",
+   "limb": 1.2,
+   "grain": 0.12,
+   "grainScale": 10,
+   "spots": 0.3,
+   "facets": 0,
+   "coronaSize": 0.1,
+   "coronaStrength": 0.8,
+   "streamers": 0.1,
+   "haloSize": 0.55,
+   "haloStrength": 0.1,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 0.95,
    "size": 1
   }
  ],
@@ -4252,6 +4394,194 @@ window.GDD_DATA = {
      "class": "mili",
      "foe": "kiter",
      "count": 2
+    },
+    {
+     "class": "bigs",
+     "count": 1
+    }
+   ],
+   "trafficFrom": 520
+  },
+  {
+   "id": "sieve",
+   "name": "The Sieve",
+   "star": "orange dwarf",
+   "zone": "badlands",
+   "bodies": [
+    {
+     "name": "Chaff",
+     "type": "rocky",
+     "au": 0.07,
+     "period": 8.39,
+     "l0": 120,
+     "e": 0.05,
+     "peri": 60
+    },
+    {
+     "name": "Grist",
+     "type": "rocky",
+     "au": 0.16,
+     "period": 29,
+     "l0": 290,
+     "e": 0.03,
+     "peri": 170
+    },
+    {
+     "name": "Riddle",
+     "type": "gas",
+     "au": 0.45,
+     "period": 136.8,
+     "l0": 15,
+     "e": 0.04,
+     "peri": 300,
+     "station": "piers"
+    },
+    {
+     "name": "The Sieve",
+     "type": "belt",
+     "au": 0.9
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 0,
+   "startY": 0,
+   "starX": 250,
+   "starY": -30,
+   "crossSeconds": 450,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Riddle Station",
+     "body": "Riddle",
+     "model": "station_piers",
+     "x": -118,
+     "y": 4,
+     "cells": 150
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "orange-dwarf",
+     "layer": "planets",
+     "x": 190,
+     "y": -85,
+     "depth": 190,
+     "size": 11
+    },
+    {
+     "id": "riddle",
+     "body": "Riddle",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -70,
+     "y": -135,
+     "depth": 120,
+     "size": 30,
+     "tint": "#d8b48c",
+     "mute": 0.65
+    },
+    {
+     "id": "chaff",
+     "body": "Chaff",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 170,
+     "size": 5,
+     "tint": "#7a5a48",
+     "mute": 0.5
+    },
+    {
+     "id": "grist",
+     "body": "Grist",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 150,
+     "size": 7,
+     "tint": "#9a7a5c",
+     "mute": 0.45
+    }
+   ],
+   "homes": [
+    {
+     "id": "inner",
+     "x": 0,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "far-east",
+     "x": 520,
+     "y": -140,
+     "radius": 90
+    },
+    {
+     "id": "ambush-a",
+     "x": -380,
+     "y": -300,
+     "radius": 70
+    },
+    {
+     "id": "ambush-b",
+     "x": 330,
+     "y": 330,
+     "radius": 70
+    }
+   ],
+   "cast": [
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Riddle Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Riddle Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Riddle Station"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "ambush-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "ambush-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "ambush-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "ambush-b"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "count": 2
+    },
+    {
+     "class": "mili",
+     "foe": "kiter",
+     "count": 1
     },
     {
      "class": "bigs",

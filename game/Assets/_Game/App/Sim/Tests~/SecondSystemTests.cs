@@ -57,7 +57,7 @@ namespace GD.App.Sim.Tests
         public void ADataSetWithTheSecondSystemLoadsAndSolIsStillTheStart()
         {
             var data = Data();
-            Assert.That(data.Get(StarSystem.Topic()).Select(s => s.Id), Is.EqualTo(new[] { "sol", "narrows", Id }));
+            Assert.That(data.Get(StarSystem.Topic()).Select(s => s.Id), Is.EqualTo(new[] { "sol", "narrows", "sieve", Id }));
             Assert.That(SolFeature.Home(data).Id, Is.EqualTo("sol"));
             Assert.That(StarSystem.Find(data, Id).Stationless, Is.False);
         }
