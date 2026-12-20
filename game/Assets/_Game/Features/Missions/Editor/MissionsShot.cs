@@ -145,6 +145,28 @@ namespace GD.Features.Missions.Editor
             });
         }
 
-        static MissionsScreen Screen() => Object.FindAnyObjectByType<MissionsScreen>();
+        /// <summary>The Sieve (out/unity/sieve-*.png): the Active tab and the HUD line of a hunt, two of five Wakeful down, the ship in Sol.</summary>
+        [SnapshotShot(44)]
+        public static void Sieve(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                root.Driver.Step(2);
+                ref var o = ref sim.World.Find<Orders>().Get(1);
+                foreach (var id in new[] { "night-shift", "past-mars", "copper", "impossible-star" }) if (!o.MainDone.Contains(id)) o.MainDone.Add(id);   // the road so far: The Sieve is next
+                o.Progress = 2; o.Track = MissionsFeature.Main; o.Version++;
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "sieve-hud-phone", h => h.Close());
+                HudShot.Go(root, hud, false);
+            });
+        }
+
+        static MissionsScreen Screen() =>Object.FindAnyObjectByType<MissionsScreen>();
     }
 }

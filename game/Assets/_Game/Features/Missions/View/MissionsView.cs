@@ -48,6 +48,7 @@ namespace GD.Features.Missions.View
             {
                 var m = MissionsFeature.Current(missions, o);
                 if (m != null && m.Delivers) return m.Name + ": " + Next(view, sim, player, m, o);
+                if (m != null && m.Hunts) return m.Name + ": " + Hunt(view, m, o);
                 return m == null ? "" : m.Name + "  " + o.Progress + "/" + m.N + " " + Resource.Find(view.Data, m.Resource).Name + Mine(view, sim, player, m, o);
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
@@ -67,7 +68,15 @@ namespace GD.Features.Missions.View
         {
             if (!Of(sim, player, out var o)) return null;
             var m = MissionsFeature.Current(view.Data, o);
-            return m == null || m.Delivers || m.PlaceSystem == null || Hold.Count(sim.World, player, m.Resource) >= m.N - o.Progress ? null : m.PlaceSystem;
+            if (m == null || m.Delivers || m.PlaceSystem == null) return null;
+            return m.Hunts || Hold.Count(sim.World, player, m.Resource) < m.N - o.Progress ? m.PlaceSystem : null;
+        }
+
+        /// <summary>A hunt in words for the HUD: "destroy 5 Wakeful in The Sieve (2/5)" there; elsewhere the way is added: "destroy 5 Wakeful (2/5), go to The Sieve".</summary>
+        internal static string Hunt(ViewContext view, MainMission m, in Orders o)
+        {
+            var count = " (" + o.Progress + "/" + m.N + ")";
+            return view.Hud.Here == null || view.Hud.Here.Id == m.PlaceSystem ? m.Objective() + " in " + m.PlaceWhere + count : m.Objective() + count + ", go to " + m.PlaceWhere;
         }
 
         /// <summary>What to do next for a delivery, in words for the HUD: load at the station, then carry it to the place with the way there ("carry the parts to the miners, 380 cells N"), or, in another system, which one.</summary>

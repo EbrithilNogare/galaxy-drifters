@@ -126,6 +126,7 @@ namespace GD.Features.Missions.View
             Kit.Text(root, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
             if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw);
+            else if (main != null && main.Hunts) y = ListRow(o, MissionsFeature.Main, main.Name, "Destroy " + o.Progress + " / " + main.N + " " + MainMission.Foe, o.Progress, main.N, y, lw);
             else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw);
             else { Kit.Text(root, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
             y += 8 * z;
@@ -172,12 +173,13 @@ namespace GD.Features.Missions.View
             var tuning = ContractTuning.Of(view.Data);
             MissionsView.Want(view, o, chosen, out var station, out var resource, out var left);
             var deliver = isMain && main.Delivers;
+            var hunt = isMain && main.Hunts;   // no resource, no station, no hand-in: the kills count
             int index = isMain ? -1 : int.Parse(chosen.Substring(1)), n = isMain ? main.N : o.Active[index].N, lode = isMain ? main.Lode : o.Active[index].Pay;
             var all = view.Data.Get(MainMission.Topic());
             int number = 1;
             for (int i = 0; i < all.Count; i++) if (main != null && all[i].Id == main.Id) number = i + 1;
             var y = top;
-            if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / " + (deliver ? (main.Loads ? "deliver" : "find") : "collect") : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
+            if (!big) { Kit.Text(root, isMain ? "Milky Way / mission " + number + " of " + all.Count + " / " + main.Kind : "Contract / collect / slot " + (index + 1) + " of " + tuning.Slots, x, y, Palette.Dim, z); y += 13 * z; }
             Kit.Text(root, isMain ? main.Name : n + " " + ResName(resource), x, y, Palette.White, 2 * z);
             y += 22 * z;
             var words = UiWords.WrapChars(isMain ? "\"" + main.Ask + "\"" : "\"" + MissionsFeature.Line(view.Data, tuning, o.Active[index]) + "\"", (w - 24 * z) / (UiFont.Advance * z));
@@ -196,6 +198,12 @@ namespace GD.Features.Missions.View
                 Kit.Text(goal.transform, !onWay ? "not loaded" : MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.Goal) : "in " + main.Goal.Where, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
                 Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, o.Progress, 2);   // half: aboard, full: handed over (the mission is then done)
             }
+            else if (hunt)
+            {
+                Kit.Text(goal.transform, "Destroy " + n + " " + MainMission.Foe + " in " + main.PlaceWhere, 10 * z, 7 * z, Palette.White, z);
+                Kit.Text(goal.transform, o.Progress + " / " + n, w - 10 * z, 7 * z, Palette.ChosenText, z, 1);
+                Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, o.Progress, n);
+            }
             else
             {
                 Kit.Text(goal.transform, "Bring " + n + " " + ResName(resource) + " to " + station, 10 * z, 7 * z, Palette.White, z);
@@ -209,24 +217,27 @@ namespace GD.Features.Missions.View
                 y += 14 * z;
             }
 
-            var have = deliver ? 0 : Hold.Count(Sim.World, view.Player, resource);
+            var have = deliver || hunt ? 0 : Hold.Count(Sim.World, view.Player, resource);
             Kit.Text(root, "Reward", x, y + 4 * z, Palette.Dim, z);
             var gift = isMain ? main.GivesName : null;
             if (lode > 0 || gift == null) Kit.Text(root, lode + " LD", x + 60 * z, y, Palette.Lode, 2 * z);
             if (gift != null && lode > 0) Kit.Text(root, "+ " + gift, x + 60 * z + UiFont.WidthUnits(lode + " LD", 2 * z) + 12 * z, y + 4 * z, Palette.Good, z);
             else if (gift != null) Kit.Text(root, gift, x + 60 * z, y, Palette.Good, 2 * z);   // the gift is the whole pay
-            if (!deliver) Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);   // a delivery says "not loaded" and the way in its objective
+            if (!deliver && !hunt) Kit.Text(root, "In the hold " + have + " " + ResName(resource), x + w, y + 4 * z, have > 0 ? Palette.Good : Palette.Dim, z, 1);   // a delivery says "not loaded" and the way in its objective
             y += 22 * z;
 
-            int count = isMain ? 3 : 4, gap = 6 * z, bw = Mathf.Min(110 * z, (w - (count - 1) * gap) / count), by = Mathf.Min(y, top + h - rh), bx = x;
+            int count = hunt ? 1 : isMain ? 3 : 4, gap = 6 * z, bw = Mathf.Min(110 * z, (w - (count - 1) * gap) / count), by = Mathf.Min(y, top + h - rh), bx = x;
             var key = chosen;
-            var give = Kit.Button(root, bx, by, bw, rh, deliver && main.Loads ? "Load" : "Hand in", () => Send(MissionsFeature.GiveOf(key)), z);
-            give.Interactable = MissionsView.CanGive(view, Sim, view.Player, o, key);
-            give.SetOn(give.Interactable);
-            bx += bw + gap;
-            var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
-            Kit.Button(root, bx, by, bw, rh, "Set course", () => { if (toPlace) Sim.Send(new Command(Commands.MoveTo, view.Player, main.Goal.At)); else Course(station); }, z);
-            bx += bw + gap;
+            if (!hunt)   // a hunt has nothing to hand in and no point to fly to: its kills count by themselves
+            {
+                var give = Kit.Button(root, bx, by, bw, rh, deliver && main.Loads ? "Load" : "Hand in", () => Send(MissionsFeature.GiveOf(key)), z);
+                give.Interactable = MissionsView.CanGive(view, Sim, view.Player, o, key);
+                give.SetOn(give.Interactable);
+                bx += bw + gap;
+                var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
+                Kit.Button(root, bx, by, bw, rh, "Set course", () => { if (toPlace) Sim.Send(new Command(Commands.MoveTo, view.Player, main.Goal.At)); else Course(station); }, z);
+                bx += bw + gap;
+            }
             var tracked = o.Track == key;
             var taking = isMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so
             Kit.Button(root, bx, by, bw, rh, tracked ? "On HUD" : taking ? "Take" : "Track", () => Send(MissionsFeature.TrackOf(tracked ? null : key)), z).SetOn(tracked);
@@ -238,44 +249,6 @@ namespace GD.Features.Missions.View
         void Course(string station)
         {
             if (MissionsView.DockOf(Sim.World, station, out var pos)) Sim.Send(new Command(Commands.MoveTo, view.Player, pos));
-        }
-
-        // ---- Done
-
-        void Done(in Orders o, int top, int w)
-        {
-            var y = top;
-            if (o.MainDone.Count == 0 && o.ContractsDone == 0) { Kit.Text(root, "Nothing done yet. Earth keeps count anyway.", w / 2f, top + 40 * z, Palette.Dim, z, .5f); return; }
-            Kit.Text(root, "Main missions", 4 * z, y, Palette.Dim, z);
-            y += 12 * z;
-            foreach (var m in view.Data.Get(MainMission.Topic()))
-            {
-                if (!o.MainDone.Contains(m.Id)) continue;
-                var card = Kit.Card(root, 0, y, w, 30 * z, 6, FrameStyle.Row);
-                Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
-                Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
-                Kit.Text(card.transform, m.Learn, 10 * z, 17 * z, Palette.Dim, z);
-                y += 34 * z;
-            }
-            y += 8 * z;
-            Kit.Text(root, "Contracts done  " + o.ContractsDone, 4 * z, y, Palette.Normal, z);
-        }
-
-        // ---- parts
-
-        string ResName(string id) => Resource.Find(view.Data, id).Name;
-
-        static void Progress(Transform parent, int x, int y, int w, int h, int have, int need)
-        {
-            Box(parent, x, y, w, h, Line);
-            var f = need <= 0 ? 0 : Mathf.Clamp(w * have / need, 0, w);
-            if (f > 0) Box(parent, x, y, f, h, Fill);
-        }
-
-        static void Box(Transform parent, int x, int y, int w, int h, Color32 c)
-        {
-            var img = Kit.Rect("Box", parent, x, y, w, h).gameObject.AddComponent<Image>();
-            img.color = c; img.raycastTarget = false;
         }
     }
 }

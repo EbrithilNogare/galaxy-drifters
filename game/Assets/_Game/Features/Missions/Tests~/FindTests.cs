@@ -53,7 +53,7 @@ namespace GD.Features.Missions.Tests
             var o = Orders(sim, p);
             Assert.That(o.MainDone, Is.EqualTo(new[] { "night-shift", "past-mars", "copper", "impossible-star" }));
             Assert.That(sim.World.Find<Wallet>().Get(p).Lode, Is.EqualTo(lode + Mission.Lode));
-            Assert.That(MissionsFeature.Current(Data, o), Is.Null, "the chain stops here until the Sieve is built");
+            Assert.That(MissionsFeature.Current(Data, o), Is.Not.Null.And.Property("Id").EqualTo("sieve"), "the Sieve comes next");
         }
 
         [Test]

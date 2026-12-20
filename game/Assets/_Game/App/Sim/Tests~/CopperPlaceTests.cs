@@ -14,13 +14,22 @@ namespace GD.App.Sim.Tests
         public void EveryPlaceOfAMissionIsAStarOfTheMapAndItsOreFieldHasTheResource()
         {
             var data = AppSimTests.RepoData();
-            var placed = data.Get(MainMission.Topic()).Where(m => m.PlaceSystem != null).ToList();
+            var placed = data.Get(MainMission.Topic()).Where(m => m.PlaceSystem != null && m.Resource != null).ToList();
             Assert.That(placed, Is.Not.Empty);
             foreach (var m in placed)
             {
                 Assert.That(data.Get(StarNode.Topic()).Any(n => n.Id == m.PlaceSystem), m.Id + ": the star map has " + m.PlaceSystem);
                 Assert.That(data.Get(OreField.Topic()).Any(f => f.System == m.PlaceSystem && f.Ores.Contains(m.Resource)), m.Id + ": the ore field of " + m.PlaceSystem + " has " + m.Resource);
             }
+        }
+
+        [Test]
+        public void ThePlaceOfAHuntIsAStarOfTheMap()
+        {
+            var data = AppSimTests.RepoData();
+            var hunts = data.Get(MainMission.Topic()).Where(m => m.Hunts).ToList();
+            Assert.That(hunts, Is.Not.Empty);
+            foreach (var m in hunts) Assert.That(data.Get(StarNode.Topic()).Any(n => n.Id == m.PlaceSystem), m.Id + ": the star map has " + m.PlaceSystem);
         }
 
         [Test]

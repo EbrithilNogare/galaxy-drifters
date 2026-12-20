@@ -26,6 +26,8 @@ namespace GD.Features.Missions.Sim
         /// <summary>A main mission that gives something was finished (or, in a game loaded after that, is seen to be done): entity = the ship; the type is <see cref="GaveOf"/> of what it gives ("mission.gave:jump-drive"),
         /// so data names who reacts (data/jump.json "giveEvents") and this feature names no other. It is emitted again in the first tick of a loaded game, for every mission done: a gift lost with an old save arrives.</summary>
         public const string Gave = "mission.gave";
+        /// <summary>The event Combat emits for a ship lost (the event's type, named here so Missions names no Combat type): its Other is the wreck, 0 for the player's own end, so Other above 0 is a kill.</summary>
+        public const string ShipDestroyed = "ship.destroyed";
         /// <summary>The order key of the main mission (for <see cref="Give"/> and <see cref="Track"/>).</summary>
         public const string Main = "m";
 
@@ -124,10 +126,12 @@ namespace GD.Features.Missions.Sim
 
     /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/> and the XP of data/xp.json "mission".
     /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to a station's dock, a part at a time) or
-    /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station). It may name what it <see cref="Gives"/>.</summary>
+    /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station) or <see cref="Hunt"/> (destroy <see cref="N"/> ships in the system of <see cref="PlaceSystem"/>: no station, finishes by itself). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
     {
-        public const string Collect = "collect", Deliver = "deliver", Find = "find";
+        public const string Collect = "collect", Deliver = "deliver", Find = "find", Hunt = "hunt";
+        /// <summary>Who a hunt is against, as the screens say it (the Sieve holds only these, so no kill is checked for it).</summary>
+        public const string Foe = "Wakeful";
 
         public string Id { get; }
         public string Arc { get; }
@@ -158,16 +162,30 @@ namespace GD.Features.Missions.Sim
         /// <summary>The cargo is loaded at the station first (a delivery); a find has nothing to load: fly there and look.</summary>
         public bool Loads => Kind == Deliver;
 
+        /// <summary>Kills of <see cref="N"/> ships in <see cref="PlaceSystem"/> finish it by itself: no hand-in, no station.</summary>
+        public bool Hunts => Kind == Hunt;
+
+        /// <summary>The place's name for the screens ("The Narrows", "The Fence"); null when the mission sends nowhere.</summary>
+        public string Where => PlaceWhere ?? Goal?.Where;
+
+        /// <summary>What to do, short and imperative, for the HUD and the screens: "fly to the impossible star", "destroy 5 Wakeful"; a collect says "bring 200 Copper" from <paramref name="resourceName"/>, a delivery "carry the parts to the miners".</summary>
+        public string Objective(string resourceName = null) =>
+            Kind == Hunt ? "destroy " + N.ToString(CultureInfo.InvariantCulture) + " " + Foe
+            : Kind == Find ? "fly to " + Goal.Who
+            : Kind == Deliver ? "carry " + Cargo + " to " + Goal.Who
+            : "bring " + N.ToString(CultureInfo.InvariantCulture) + " " + resourceName;
+
         public MainMission(Fields f)
         {
             Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name");
             Kind = f.Has("kind") ? f.String("kind") : Collect;
-            Station = Kind == Find && !f.Has("station") ? "" : f.String("station");
+            Station = (Kind == Find || Kind == Hunt) && !f.Has("station") ? "" : f.String("station");
             Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
-            if (Kind != Collect && Kind != Deliver && Kind != Find) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\", \"{Deliver}\" or \"{Find}\"");
-            if (Kind == Collect)
+            if (Kind != Collect && Kind != Deliver && Kind != Find && Kind != Hunt) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\", \"{Deliver}\", \"{Find}\" or \"{Hunt}\"");
+            if (Kind == Collect || Kind == Hunt)
             {
-                Resource = f.String("resource"); N = f.Int("n");
+                if (Kind == Collect) Resource = f.String("resource");
+                N = f.Int("n");
                 if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
                 if (f.Has("place"))
                 {
@@ -176,6 +194,7 @@ namespace GD.Features.Missions.Sim
                     if (PlaceSystem.Length == 0 || PlaceSystem.Length > 32) throw f.Bad("place", $"system is \"{PlaceSystem}\", must be 1 to 32 characters");
                     if (PlaceWhere.Length == 0 || PlaceWhere.Length > 24) throw f.Bad("place", $"where has {PlaceWhere.Length} characters, must be 1 to 24");
                 }
+                else if (Kind == Hunt) throw f.Bad("place", $"is missing: a hunt is in one system");
             }
             else
             {

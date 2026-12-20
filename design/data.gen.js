@@ -1912,6 +1912,20 @@ window.GDD_DATA = {
    },
    "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
    "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident."
+  },
+  {
+   "id": "sieve",
+   "thread": "milky",
+   "name": "The Sieve",
+   "kind": "hunt",
+   "n": 5,
+   "lode": 4000,
+   "place": {
+    "system": "sieve",
+    "where": "The Sieve"
+   },
+   "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
+   "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it."
   }
  ],
  "modules": [

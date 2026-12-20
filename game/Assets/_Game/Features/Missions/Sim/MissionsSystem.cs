@@ -8,8 +8,8 @@ namespace GD.Features.Missions.Sim
 {
     /// <summary>Gives every ship its <see cref="Orders"/> on its first tick, makes new contract offers every <see cref="ContractTuning.RefreshMinutes"/> (from their own random numbers, so the world's stay as they were),
     /// then carries out the tick's commands. Handing in takes the pieces out of Core's <see cref="Hold"/>; the pay goes to Core's <see cref="Wallet"/>. A delivery (<see cref="MainMission.Delivers"/>) is loaded with the same
-    /// command at the station (<see cref="Orders.Progress"/> 1: aboard, no cargo space, not a resource, so nothing sells it or loses it with the ship) and finishes by itself when the ship is inside its place in the right system.</summary>
-    public sealed class MissionsSystem : ISystem, IHasStores, ISaves
+    /// command at the station (<see cref="Orders.Progress"/> 1: aboard, no cargo space, not a resource, so nothing sells it or loses it with the ship) and finishes by itself when the ship is inside its place in the right system; a hunt finishes by itself on its last kill in its system (<see cref="Hunt"/>).</summary>
+    public sealed partial class MissionsSystem : ISystem, IHasStores, ISaves
     {
         readonly DataSet data;
         readonly string system;   // the star system this Sim plays: a delivery's place is in one
@@ -66,6 +66,7 @@ namespace GD.Features.Missions.Sim
                 if (!orders.Has(id)) continue;
                 ref var o = ref orders.Get(id);
                 Arrive(sim, id, ref o);
+                Hunt(sim, ref o, id);
                 Teach(sim, id, ref o);
             }
         }
@@ -92,40 +93,6 @@ namespace GD.Features.Missions.Sim
             if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.Goal.Holds(sim.World.Bodies.Get(ship).Pos)) return;
             Finish(sim, ship, main, ref o);
             o.Message = null; o.Version++;
-        }
-
-        /// <summary>Finishes the open step of the chain when its check is met, at most one step a tick; a check that is already true when its step opens finishes it in the next tick.
-        /// The events are the ones other features emit earlier in the same tick, named by the step's data (Trade's sale, Fit's change); without those features such a step never finishes (skip still works).</summary>
-        void Teach(Simulation sim, int id, ref Orders o)
-        {
-            var step = MissionsFeature.OpenStep(missions, o);
-            if (step == null) return;
-            bool met;
-            switch (step.Check)
-            {
-                case MissionStep.Took: met = o.Track == MissionsFeature.Main; break;
-                case MissionStep.Hold:
-                    met = Hold.Count(sim.World, id, step.Resource) >= step.N;
-                    break;
-                case MissionStep.Given: met = gave.Contains(id); break;
-                case MissionStep.Event: met = Emitted(sim, id, step.EventType) && (step.Command == null || Sent(sim, id, step.Command)); break;
-                default: met = false; break;   // no check: the mission's own hand-in finishes it
-            }
-            if (!met) return;
-            o.Step++;
-            o.Version++;
-        }
-
-        static bool Emitted(Simulation sim, int ship, string type)
-        {
-            for (int i = 0; i < sim.Events.Count; i++) if (sim.Events.Items[i].Type == type && sim.Events.Items[i].Entity == ship) return true;
-            return false;
-        }
-
-        static bool Sent(Simulation sim, int ship, string prefix)
-        {
-            foreach (var c in sim.Commands) if (c.Entity == ship && c.Type.StartsWith(prefix, StringComparison.Ordinal)) return true;
-            return false;
         }
 
         /// <summary>New offers: <see cref="ContractTuning.Offers"/> collect jobs of a random resource and amount; the old ones go. The random numbers come from the tick and the ship, never from the world's.</summary>
@@ -200,6 +167,7 @@ namespace GD.Features.Missions.Sim
             int index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
             var station = main != null ? main.Station : tuning.From;
+            if (main != null && main.Hunts) return "Nothing to hand in: destroy " + MainMission.Foe + " in " + main.PlaceWhere + ".";
             if (main != null && !main.Loads && main.Delivers) return "Nothing to hand in: fly to " + main.Goal.Who + ".";
             if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return main != null && main.Delivers ? "Load " + main.Cargo + " at " + station + "." : "Hand it in at " + station + ".";
             if (main != null && main.Delivers)
