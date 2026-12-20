@@ -10,7 +10,7 @@ You are the orchestrator (main session, Opus, high effort): you plan, brief, jud
 ## The board
 https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug `c9f7e874-8638-431a-81ae-72e063a244d0`, collection `tasks`). Query what you need, never load it all.
 - **Epic** (`type: "epic"`): something the user can play at its end. One epic is `doing`; the user tests it when its stories are done, and their feedback goes before new stories.
-- **Story**: one feature the player notices = one card, one builder, one commit. `{ title, note, status, type, priority 1-3, size S|M|L, milestone, epic, blockedBy, steps, question, answer, order }`. `steps`: the checklist `[{ t, done }]`; its tasks are never cards of their own. `type`: design, art, story, balance, code, server, tools.
+- **Story**: one feature the player notices = one card, one builder, one commit. `{ ticket (#N, next = highest + 1), model, effort (what a session starts with for it, from the table below; "start ticket #N" means read the card and use these), title, note, status, type, priority 1-3, size S|M|L, milestone, epic, blockedBy, steps, question, answer, order }`. `steps`: the checklist `[{ t, done }]`; its tasks are never cards of their own. `type`: design, art, story, balance, code, server, tools.
 - **Status**: `idea` (the backlog) → `ready` (a story of the active epic) → `doing` → `done`.
 - **Next story** = `ready`, its epic is `doing`, nothing in `blockedBy` unfinished; then lowest `priority`, then `order`.
 - New ideas and leftovers go to the backlog as one line. The backlog is sorted only between epics: then merge, drop, and pick the next epic with the user.
