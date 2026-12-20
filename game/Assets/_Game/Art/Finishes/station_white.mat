@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: station_white
-  m_Shader: {fileID: 4800000, guid: 2bb9cd8fb80874587a82fab4258fd52d, type: 3}
+  m_Shader: {fileID: 4800000, guid: c9cb6341045d4e44e953e2ba019c1075, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -16,7 +16,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 2000
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -25,13 +25,23 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Bump: 0.9
     - _Cull: 0
-    - aoPower: 3
-    - metallicFactor: 0.05
-    - roughnessFactor: 0.5
+    - _Metal: 0.1
+    - _Rivet: 0.45
+    - _RivetR: 0.08
+    - _Scale: 2.5
+    - _Scorch: 0
+    - _Seam: 0.55
+    - _SeamW: 0.08
+    - _Smooth: 0.45
+    - _Stripes: 0
+    - _Vary: 0.12
+    - _Wear: 0.2
     m_Colors:
-    - baseColorFactor: {r: 0.26258814, g: 0.27231365, b: 0.2893332, a: 1}
-    - emissiveFactor: {r: 0, g: 0, b: 0, a: 1}
+    - _Color: {r: 0.26258817, g: 0.27231368, b: 0.28933325, a: 1}
+    - _Stripe: {r: 0.03, g: 0.03, b: 0.035, a: 1}
+    - _Under: {r: 0.3953223, g: 0.40329722, b: 0.4172533, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5028731100066842964

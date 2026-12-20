@@ -9,7 +9,9 @@
     "finishes": [
       { "materials": ["window_glass", "glass", "glass_dark", "solar", "solar_dark"], "metal": 0.9, "smooth": 0.96 },
       { "materials": ["metal", "metal_light", "metal_mid", "metal_dark", "metal_black", "lab_copper", "lab_brass"], "metal": 0.9, "smooth": 0.82 },
-      { "materials": ["hull_light", "station_white", "furn_light"], "metal": 0.05, "smooth": 0.5, "shade": 0.62 },
+      { "materials": ["hull_light", "furn_light"], "metal": 0.05, "smooth": 0.5, "shade": 0.62 },
+      { "materials": ["station_white"], "shade": 0.62, "mat": "station_plates" },
+      { "materials": ["station_dark", "station_grey", "station_hull"], "mat": "station_plates" },
       { "materials": ["rock", "rock_dark", "rock_light", "rock_plain", "rock_plain_dark", "wreck"], "metal": 0, "smooth": 0.05 },
       { "materials": ["engine_glow", "laser_glow", "vein", "vein_hot", "shield_glow", "core_glow", "lamp", "lamp_y", "lamp_r", "lamp_g", "lamp_b", "window", "window_cool", "station_window", "light_orange", "light_blue", "light_red", "salvage_glow", "wreck_burn", "trim_glow", "trim_yellow", "screen", "mod_power_glow", "mod_boost_glow", "lab_lamp", "lab_bubble", "lab_specimen", "lab_creature", "lab_liquid", "lab_liquid_top", "lab_gas_lit"], "metal": 0, "smooth": 0.3, "glow": 1.2 }
     ] }

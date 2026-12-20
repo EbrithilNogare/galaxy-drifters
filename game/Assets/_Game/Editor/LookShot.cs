@@ -13,15 +13,35 @@ namespace GD.EditorTools
     {
         public static void Run()
         {
+            var root = Open(out var cam);
+            Shots(root, cam);
+        }
+
+        /// <summary>Earth Station (data/systems.json) at the farthest and the closest zoom, on the landing pad, and the closest on a module of the ring: out/unity/station-out.png, station-in.png, station-rim.png (needs graphics, so not tools/unity.js run: Unity.exe -batchmode -projectPath game -executeMethod GD.EditorTools.LookShot.Station -quit).</summary>
+        public static void Station()
+        {
+            var root = Open(out var cam);
+            var at = new Vec2(89f, 6f);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(at);
+            root.Driver.Step(1);
+            var view = Object.FindAnyObjectByType<GameCamera>();
+            Frame(root, cam, view.ZoomMax, "station-out", at, Vec2.Zero);
+            Frame(root, cam, view.ZoomMin, "station-in", at, Vec2.Zero);
+            Frame(root, cam, view.ZoomMin, "station-rim", at, new Vec2(24f, 24f));
+            Back(root);
+        }
+
+        static GameRoot Open(out Camera cam)
+        {
             UnityEditor.ShaderUtil.allowAsyncCompilation = false;   // else the first picture shows the stand-in shader
             DataBake.Run();
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
-            var cam = root.Show();
+            cam = root.Show();
             root.Driver.Freeze();
             root.Driver.Step(1);
             Warm(cam);
-            Shots(root, cam);
+            return root;
         }
 
         [SnapshotShot(1)]

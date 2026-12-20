@@ -23,10 +23,13 @@ namespace GD.Core.Sim
             public float Glow { get; }
             /// <summary>Times the model's own colour (1 = as built): a pale material that the light would burn white keeps its shading.</summary>
             public float Shade { get; }
+            /// <summary>A material of the family GD/Mat/* (a row of Editor/MaterialSetup, id as written here) that these materials are drawn with instead of GD/Model, keeping their own colour; "" = GD/Model.</summary>
+            public string Mat { get; }
 
             public Finish(Fields f)
             {
                 Materials = f.Strings("materials");
+                Mat = f.Has("mat") ? f.String("mat") : "";
                 Metal = f.Has("metal") ? Unit(f, "metal") : -1f;
                 Smooth = f.Has("smooth") ? Unit(f, "smooth") : -1f;
                 Glow = f.Has("glow") ? Range(f, "glow", 0f, 8f) : 1f;

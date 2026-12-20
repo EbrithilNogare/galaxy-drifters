@@ -152,17 +152,19 @@ namespace GD.EditorTools
         {
             var path = $"{FinishesFolder}/{imported.name}.mat";
             Material want;
-            if (Opaque(imported))
+            var family = Opaque(imported) && look.Of(imported.name) is { Mat: { Length: > 0 } mat } ? Family(mat, imported.name) : null;
+            if (family) want = FamilyMaterial(family, imported, look);
+            else if (Opaque(imported))
             {
                 want = new Material(ModelShader()) { name = imported.name };   // fresh: only the four glTF numbers and the side drawn come over
                 foreach (var c in new[] { "baseColorFactor", "emissiveFactor" }) if (imported.HasProperty(c)) want.SetColor(c, imported.GetColor(c));
                 foreach (var f in new[] { "metallicFactor", "roughnessFactor", "_Cull" }) if (imported.HasProperty(f)) want.SetFloat(f, imported.GetFloat(f));
             }
             else want = new Material(imported) { name = imported.name };
-            WorldLook.FinishInto(want, look);
+            if (!family) WorldLook.FinishInto(want, look);
             var have = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!have) { AssetDatabase.CreateAsset(want, path); return want; }
-            if (!Same(have, want))
+            if (!Same(have, want, family))
             {
                 EditorUtility.CopySerialized(want, have);   // whole, so the properties of a shader it no longer has go (the file and its guid stay)
                 EditorUtility.SetDirty(have);
@@ -171,9 +173,47 @@ namespace GD.EditorTools
             return have;
         }
 
-        static bool Same(Material a, Material b)
+        /// <summary>The family material (Art/Materials/&lt;id&gt;.mat, a row of <see cref="MaterialSetup"/>) a finish's "mat" names, made first if it is not there yet.</summary>
+        static Material Family(string id, string forMaterial)
+        {
+            var d = System.Array.Find(MaterialSetup.Table, x => x.Id == id) ?? throw new System.InvalidOperationException($"LookSetup: data/light.json gives {forMaterial} the material \"{id}\", which is not a row of MaterialSetup.Table");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(MaterialSetup.PathOf(d));
+            if (!m) { MaterialSetup.Run(); m = AssetDatabase.LoadAssetAtPath<Material>(MaterialSetup.PathOf(d)); }
+            return m;
+        }
+
+        /// <summary>A copy of the family material in the model material's own colour: the panel colour is the glTF base colour times the finish's shade, the metal under chipped paint a bit lighter. The baked shade
+        /// (vertex colour) multiplies it in the shader, as in GD/Model.</summary>
+        static Material FamilyMaterial(Material family, Material imported, LightTuning look)
+        {
+            var want = new Material(family) { name = imported.name };
+            var f = look.Of(imported.name);
+            var c = imported.GetColor("baseColorFactor");
+            var paint = new Color(c.r * f.Shade, c.g * f.Shade, c.b * f.Shade, 1f);
+            want.SetColor(PanelColor, paint);
+            want.SetColor(PanelUnder, Color.Lerp(paint, Color.white, UnderLift));
+            return want;
+        }
+
+        const float UnderLift = 0.18f;
+        static readonly int PanelColor = Shader.PropertyToID("_Color"), PanelUnder = Shader.PropertyToID("_Under");
+
+        static bool Same(Material a, Material b, Material family)
         {
             if (a.shader != b.shader || a.renderQueue != b.renderQueue || !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k))) return false;
+            if (family)   // a family material: every number of it, so a change of the row bakes again
+            {
+                for (var k = 0; k < b.shader.GetPropertyCount(); k++)
+                {
+                    var n = b.shader.GetPropertyName(k);
+                    switch (b.shader.GetPropertyType(k))
+                    {
+                        case UnityEngine.Rendering.ShaderPropertyType.Color: if (a.GetColor(n) != b.GetColor(n)) return false; break;
+                        case UnityEngine.Rendering.ShaderPropertyType.Float: case UnityEngine.Rendering.ShaderPropertyType.Range: if (!Mathf.Approximately(a.GetFloat(n), b.GetFloat(n))) return false; break;
+                    }
+                }
+                return true;
+            }
             foreach (var name in new[] { "baseColorFactor", "emissiveFactor" }) if (a.HasProperty(name) && a.GetColor(name) != b.GetColor(name)) return false;
             foreach (var name in new[] { "metallicFactor", "roughnessFactor", "alphaCutoff", "aoPower" }) if (a.HasProperty(name) && !Mathf.Approximately(a.GetFloat(name), b.GetFloat(name))) return false;
             return true;

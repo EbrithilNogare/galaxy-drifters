@@ -47,6 +47,9 @@ namespace GD.EditorTools
             D("scorched_hull", "Scorched Hull", "Paint", "plates burnt black in patches, chipped at the edges", "Panel",
                 "_Color=#7b8088;_Under=#8a8c90;_Scale=1.3;_SeamW=0.04;_Seam=0.6;_Vary=0.12;_Rivet=0.6;_Wear=0.45;_Scorch=0.9;_Metal=0.15;_Smooth=0.4;_Bump=1.2"),
 
+            D("station_plates", "Station Plates", "Paint", "dark station plates, thin seams, few rivets (stations)", "Panel",
+                "_Color=#2b2e33;_Under=#3a3d42;_Scale=2.5;_SeamW=0.08;_Seam=0.55;_Vary=0.12;_Rivet=0.45;_RivetR=0.08;_Wear=0.2;_Metal=0.1;_Smooth=0.45;_Bump=0.9"),
+
             D("brushed_steel", "Brushed Steel", "Metal", "fine streaks, the studio sky in the polish", "Metal",
                 "_Color=#c9cdd2;_Metal=1;_Smooth=0.78;_Brush=1;_BrushScale=16"),
             D("brass", "Brass", "Metal", "warm yellow metal, lightly brushed", "Metal",
