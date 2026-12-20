@@ -6,6 +6,9 @@ using UnityEngine.Rendering.Universal;
 
 namespace GD.Core.View
 {
+    /// <summary>How much glow (bloom on what shines) the player wants: Settings → Graphics (data/graphics.json presets). Low is cheap (a quarter-size blur), High wider and smoother (half size, more steps).</summary>
+    public enum GlowLevel { Off, Low, High }
+
     /// <summary>How the world is lit, graded and finished, from data/light.json (<see cref="LightTuning"/>; docs/design/06-art-style.md → Camera and light). No shadow anywhere:
     /// the key light casts none and the render pipeline has its shadow maps switched off (Editor/ProjectSetup). The ambient is a gradient (lighter from above), metal and
     /// glass mirror a small dark sky made here, and the camera grades the picture (exposure, contrast, saturation, tone mapping, a soft bloom on the glows) through a volume
@@ -19,6 +22,8 @@ namespace GD.Core.View
         public const string ModelShader = "GD/Model";
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), AoPowerId = Shader.PropertyToID("aoPower");
 
+        static LightTuning tuned;
+        static GlowLevel glow = GlowLevel.Low;
         static Cubemap sky;
         static VolumeProfile profile;
         static WorldFinishes finishes;
@@ -79,11 +84,24 @@ namespace GD.Core.View
                 adjust.active = true;
                 adjust.postExposure.Override(t.Exposure); adjust.contrast.Override(t.Contrast); adjust.saturation.Override(t.Saturation);
             }
-            if (profile.TryGet<Bloom>(out var bloom))
-            {
-                bloom.active = t.Bloom > 0f;
-                bloom.intensity.Override(t.Bloom); bloom.threshold.Override(t.BloomThreshold); bloom.highQualityFiltering.Override(false);
-            }
+            tuned = t;
+            ShowGlow();
+        }
+
+        /// <summary>The player's glow level (the Settings): bloom off, or on at the data's strength with a cheaper or a smoother blur. The filtering stays the plain one: switching it would need shader variants the build does not keep.</summary>
+        public static void SetGlow(GlowLevel level)
+        {
+            glow = level;
+            ShowGlow();
+        }
+
+        static void ShowGlow()
+        {
+            if (!profile || tuned == null || !profile.TryGet<Bloom>(out var bloom)) return;
+            bloom.active = glow != GlowLevel.Off && tuned.Bloom > 0f;
+            bloom.intensity.Override(tuned.Bloom); bloom.threshold.Override(tuned.BloomThreshold); bloom.highQualityFiltering.Override(false);
+            bloom.downscale.Override(glow == GlowLevel.High ? BloomDownscaleMode.Half : BloomDownscaleMode.Quarter);
+            bloom.maxIterations.Override(glow == GlowLevel.High ? 6 : 4);
         }
 
         /// <summary>Swaps every imported material of <paramref name="model"/> for its finished one (Resources/WorldFinishes.asset). Materials made at run time (a tinted copy) are left as they are:

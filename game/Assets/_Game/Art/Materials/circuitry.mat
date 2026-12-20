@@ -28,6 +28,9 @@ Material:
     - _Cull: 0
     - _Density: 0.45
     - _Idle: 0.22
+    - _Lines: 1
+    - _PadSize: 1
+    - _Pads: 0.3
     - _Scale: 2.2
     - _Speed: 1
     - _Trace: 0.12

@@ -3,7 +3,7 @@
     "sun": "#ffe2b0", "sunShare": 0.2, "brightness": 3.4, "sunPitch": 55, "sunYaw": -35,
     "sky": "#cfd9f0", "equator": "#6c7384", "ground": "#1c2028",
     "studio": { "low": "#0d0f1a", "high": "#5980e6", "band": "#fff0d0", "bandGain": 1.0, "bandAt": 0.15, "bandWidth": 0.12, "lamp": "#ffffff", "lampGain": 1.0 }, "reflect": 1.6,
-    "tonemap": "neutral", "exposure": 0.25, "contrast": 25, "saturation": 25, "bloom": 0, "bloomThreshold": 1.0,
+    "tonemap": "neutral", "exposure": 0.25, "contrast": 25, "saturation": 25, "bloom": 0.5, "bloomThreshold": 1.0,
     "metal": 0.05, "smooth": 0.55,
     "ao": { "distance": 1.0, "min": 0.35, "samples": 512, "power": 3.0 },
     "finishes": [

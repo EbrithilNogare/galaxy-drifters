@@ -29,7 +29,9 @@ Material:
     - _Cull: 0
     - _Metal: 0.1
     - _Rivet: 0.7
+    - _RivetR: 0.055
     - _Scale: 1.4
+    - _Scorch: 0
     - _Seam: 0.6
     - _SeamW: 0.04
     - _Smooth: 0.45

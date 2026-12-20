@@ -25,6 +25,10 @@ MonoBehaviour:
     name: Hazard Stripes
     note: yellow and black warning plates, scuffed
     material: {fileID: 2100000, guid: 15a93d3202ce720469a89b309356f076, type: 2}
+  - group: Paint
+    name: Scorched Hull
+    note: plates burnt black in patches, chipped at the edges
+    material: {fileID: 2100000, guid: f5f7f02ea632c4b40a2d706565110251, type: 2}
   - group: Metal
     name: Brushed Steel
     note: fine streaks, the studio sky in the polish
@@ -41,6 +45,10 @@ MonoBehaviour:
     name: Oil-slick Alloy
     note: dark metal, colour shifts with the angle (alien parts)
     material: {fileID: 2100000, guid: fd3d0c762365dd3459bae77400e24aea, type: 2}
+  - group: Metal
+    name: Heavy Armour
+    note: thick dark steel plates, deep seams, big bolts
+    material: {fileID: 2100000, guid: 4a0ba4a8a0880444196eefbe4bc33bca, type: 2}
   - group: Stone
     name: Basalt
     note: dark rock, grit and relief
@@ -53,6 +61,18 @@ MonoBehaviour:
     name: Ore Vein
     note: dark rock cut by glowing mineral veins
     material: {fileID: 2100000, guid: df25e6282508fd54da9349b67c82fea8, type: 2}
+  - group: Stone
+    name: Gilded White
+    note: pure white stone with a few thin golden veins
+    material: {fileID: 2100000, guid: 6eb2774d0001dee4d933a9d4d368dd92, type: 2}
+  - group: Stone
+    name: Regolith
+    note: pale dusty planet soil, grit and small lumps
+    material: {fileID: 2100000, guid: 686a16a9de4b47b4dbfb8195137fe7c9, type: 2}
+  - group: Stone
+    name: Organic Stone
+    note: 'grown stone: wandering flutes, lumps, a stain of patina'
+    material: {fileID: 2100000, guid: dab299e92c510d04098dbc85a3282f39, type: 2}
   - group: Energy
     name: Lava
     note: cracked crust over molten rock that drifts and pulses
@@ -69,6 +89,18 @@ MonoBehaviour:
     name: Void
     note: a black mirror with a sky of its own (the Hush)
     material: {fileID: 2100000, guid: eb7380fc7ef5f3a4eb1497a811c3d6e9, type: 2}
+  - group: Energy
+    name: Plasma Beam
+    note: streaming energy, brighter in the middle of the tube
+    material: {fileID: 2100000, guid: 963fdd63ca6fd874aa11f4fee96c188a, type: 2}
+  - group: Lights
+    name: Red-lit Dark
+    note: dark body, red lamps that breathe in the surface
+    material: {fileID: 2100000, guid: 7650bdc697dd52447a9c278791e93afe, type: 2}
+  - group: Lights
+    name: Night Windows
+    note: dark facade, rows of lit windows (stations, cities)
+    material: {fileID: 2100000, guid: 84e0e3f6d3de9724aa98af9d560c136b, type: 2}
   - group: Weave
     name: Carbon Fibre
     note: twill weave under a clear coat
@@ -77,10 +109,18 @@ MonoBehaviour:
     name: Canvas
     note: coarse matte weave, soft edge sheen (seats, crew gear)
     material: {fileID: 2100000, guid: bfc7c6f86b9dbed468044432caedd4a7, type: 2}
+  - group: Weave
+    name: Wool
+    note: 'wool: soft clumps and fuzz, no shine'
+    material: {fileID: 2100000, guid: 23437b010bc418d49b5a391141a68ff9, type: 2}
   - group: Gem and glass
     name: Ice Crystal
     note: every facet its own depth, glints in the sun
     material: {fileID: 2100000, guid: cf2b979524c9b554fb2a7ebbf44546de, type: 2}
+  - group: Gem and glass
+    name: Quartz
+    note: 'smoky quartz: facets, milky veils, sky in the polish'
+    material: {fileID: 2100000, guid: 1fa64083ecdc78743a2a73f835d60449, type: 2}
   - group: Gem and glass
     name: Cockpit Glass
     note: dark tinted glass, clear in the middle, bright edge

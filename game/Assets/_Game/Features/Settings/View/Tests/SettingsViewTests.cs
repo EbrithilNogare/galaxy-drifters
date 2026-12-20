@@ -1,4 +1,6 @@
 using GD.App.View;
+using GD.Core.View;
+using GD.Features.Settings.Sim;
 using GD.EditorTools;
 using GD.Features.Hud.Sim;
 using GD.Features.Hud.View;
@@ -44,6 +46,29 @@ namespace GD.Features.Settings.View.Tests
             foreach (var b in hud.FrameRoot.GetComponentsInChildren<UiButton>(true)) if (b.name == "Button " + name) return b;
             Assert.Fail("no key " + name);
             return null;
+        }
+
+        /// <summary>The user, 2026-12-20: a preset sets anti-aliasing, quality and glow at once; a change of one of them alone is the preset that matches, or Custom (-1).</summary>
+        [Test]
+        public void APresetSetsThreeChoicesAtOnceAndOneChangeLightsCustom()
+        {
+            var g = GraphicsTuning.Of(GameData.Load());
+            GraphicsPrefs.Start(g, false);
+            var names = GraphicsPrefs.PresetNames();
+            Assert.AreEqual(g.PresetDesktop, names[GraphicsPrefs.Preset()], "a desktop starts on the preset of the data");
+            GraphicsPrefs.Start(g, true);
+            Assert.AreEqual(g.PresetPhone, names[GraphicsPrefs.Preset()], "a phone on its own");
+            GraphicsPrefs.SetPreset(0);
+            Assert.AreEqual((GraphicsPrefs.Aa.Off, GraphicsPrefs.Quality.Low, GlowLevel.Off), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Low: all three");
+            GraphicsPrefs.Set(GlowLevel.Low);
+            Assert.AreEqual(-1, GraphicsPrefs.Preset(), "one switch away from Low is Custom");
+            GraphicsPrefs.Set(GlowLevel.Off);
+            Assert.AreEqual(0, GraphicsPrefs.Preset(), "and back is Low again");
+            GraphicsPrefs.SetPreset(names.Length - 1);
+            Assert.AreEqual((GraphicsPrefs.Aa.Msaa4, GraphicsPrefs.Quality.High, GlowLevel.High), (GraphicsPrefs.AntiAliasing, GraphicsPrefs.Detail, GraphicsPrefs.Glow), "Ultra: all three");
+            GraphicsPrefs.Set(GraphicsPrefs.Aa.Fxaa);
+            Assert.AreEqual(-1, GraphicsPrefs.Preset(), "FXAA with the rest of Ultra is nobody's preset");
+            GraphicsPrefs.Start(g, false);
         }
 
         [Test]

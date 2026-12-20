@@ -68,8 +68,9 @@ namespace GD.EditorTools
         }
 
         /// <summary>The free part of each picture (right of where the list stands) shrunk into rows of four.</summary>
-        static void Sheet(Texture2D[] shots)
+        static void Sheet(Texture2D[] all)
         {
+            var shots = all.Where(t => t).ToArray();                     // only the pictures made, packed
             const int cols = 4;
             var from = Mathf.RoundToInt(W * 0.26f);
             var cw = W - from;
@@ -78,7 +79,6 @@ namespace GD.EditorTools
             var sheet = new Texture2D(cols * Thumb, rows * th, TextureFormat.RGBA32, false);
             for (var i = 0; i < shots.Length; i++)
             {
-                if (!shots[i]) continue;
                 int ox = i % cols * Thumb, oy = (rows - 1 - i / cols) * th;
                 for (var y = 0; y < th; y++)
                     for (var x = 0; x < Thumb; x++)

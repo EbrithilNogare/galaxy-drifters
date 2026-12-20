@@ -20,6 +20,7 @@ namespace GD.Features.Settings.Editor
             if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
             var g = GraphicsTuning.Of(GameData.Load());
             UiScale.Use(g.DesktopUi, g.UiSmall, g.UiLarge);
+            GraphicsPrefs.Start(g, false);   // the choices a desktop starts with, as the running game does (the Editor applies none of them)
             DebugMenu.DebugMenu.Register();
             HudShot.Crisp(() =>
             {

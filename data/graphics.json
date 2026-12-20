@@ -1,6 +1,9 @@
 [
   { "id": "default", "desktopUi": 0.7, "uiSmall": 0.55, "uiLarge": 1.4,
     "qualityScales": { "low": 0.65, "medium": 0.8, "high": 1.0 },
-    "qualityDesktop": "high", "qualityPhone": "medium",
-    "aaDesktop": "msaa4", "aaPhone": "msaa2" }
+    "presets": ["low", "medium", "high", "ultra"],
+    "presetAa": ["off", "msaa2", "msaa4", "msaa4"],
+    "presetQuality": ["low", "medium", "high", "high"],
+    "presetGlow": ["off", "low", "low", "high"],
+    "presetDesktop": "high", "presetPhone": "medium" }
 ]

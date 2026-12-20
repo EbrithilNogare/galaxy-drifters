@@ -44,6 +44,8 @@ namespace GD.EditorTools
                 "_Color=#b5502f;_Under=#9b9ea3;_Scale=1.1;_SeamW=0.035;_Seam=0.5;_Vary=0.14;_Rivet=0.4;_Wear=0.6;_Metal=0.05;_Smooth=0.35;_Bump=1"),
             D("hazard_stripes", "Hazard Stripes", "Paint", "yellow and black warning plates, scuffed", "Panel",
                 "_Color=#f0b323;_Stripe=#141416;_Stripes=1;_Under=#9b9ea3;_Scale=1.6;_SeamW=0.04;_Seam=0.4;_Vary=0.04;_Rivet=0.3;_Wear=0.4;_Metal=0.05;_Smooth=0.4;_Bump=1"),
+            D("scorched_hull", "Scorched Hull", "Paint", "plates burnt black in patches, chipped at the edges", "Panel",
+                "_Color=#7b8088;_Under=#8a8c90;_Scale=1.3;_SeamW=0.04;_Seam=0.6;_Vary=0.12;_Rivet=0.6;_Wear=0.45;_Scorch=0.9;_Metal=0.15;_Smooth=0.4;_Bump=1.2"),
 
             D("brushed_steel", "Brushed Steel", "Metal", "fine streaks, the studio sky in the polish", "Metal",
                 "_Color=#c9cdd2;_Metal=1;_Smooth=0.78;_Brush=1;_BrushScale=16"),
@@ -53,6 +55,8 @@ namespace GD.EditorTools
                 "_Color=#eef1f4;_Metal=1;_Smooth=0.97;_Brush=0"),
             D("oil_slick", "Oil-slick Alloy", "Metal", "dark metal, colour shifts with the angle (alien parts)", "Metal",
                 "_Color=#3a3a46;_Metal=1;_Smooth=0.9;_Brush=0.25;_BrushScale=18;_Iri=0.7;_IriScale=1.2"),
+            D("heavy_armour", "Heavy Armour", "Metal", "thick dark steel plates, deep seams, big bolts", "Panel",
+                "_Color=#555b64;_Under=#7d8187;_Scale=2.2;_SeamW=0.08;_Seam=0.85;_Vary=0.08;_Rivet=1;_RivetR=0.11;_Wear=0.1;_Metal=0.92;_Smooth=0.5;_Bump=2"),
 
             D("basalt", "Basalt", "Stone", "dark rock, grit and relief", "Rock",
                 "_ColorA=#4a4b52;_ColorB=#26272c;_MetalA=0;_MetalB=0;_Smooth=0.1;_Scale=0.9;_Contrast=0.22;_Bump=1.2;_Vein=0"),
@@ -60,19 +64,31 @@ namespace GD.EditorTools
                 "_ColorA=#9a5324;_ColorB=#3b3d42;_MetalA=0.05;_MetalB=0.85;_Smooth=0.25;_Scale=1.6;_Contrast=0.12;_Bump=0.5;_Vein=0"),
             D("ore_vein", "Ore Vein", "Stone", "dark rock cut by glowing mineral veins", "Rock",
                 "_ColorA=#3a3b43;_ColorB=#1d1e24;_MetalA=0;_MetalB=0;_Smooth=0.12;_Scale=0.9;_Contrast=0.22;_Bump=1.2;_Accent=#38d8ff;_Vein=1;_VeinW=0.05;_VeinGlow=3;_VeinMetal=0.5"),
+            D("gilded_white", "Gilded White", "Stone", "pure white stone with a few thin golden veins", "Rock",
+                "_ColorA=#f3f1ec;_ColorB=#dedbd3;_MetalA=0;_MetalB=0;_Smooth=0.45;_Scale=0.7;_Contrast=0.3;_Bump=0.25;_Accent=#e0aa3c;_Vein=1;_VeinW=0.018;_VeinGlow=0.15;_VeinMetal=1"),
+            D("regolith", "Regolith", "Stone", "pale dusty planet soil, grit and small lumps", "Rock",
+                "_ColorA=#b99d76;_ColorB=#8a7355;_MetalA=0;_MetalB=0;_Smooth=0.04;_Scale=1.4;_Contrast=0.3;_Bump=1.6;_Vein=0"),
+            D("organic_stone", "Organic Stone", "Stone", "grown stone: wandering flutes, lumps, a stain of patina", "Organic", ""),
 
             D("lava", "Lava", "Energy", "cracked crust over molten rock that drifts and pulses", "Lava", ""),
             D("circuitry", "Circuitry", "Energy", "dark plate, winding traces, travelling light", "Circuit", ""),
             D("force_field", "Force Field", "Energy", "shield: pulsing hexagon grid, bright rim", "Glass",
                 "_Color=#00000000;_Smooth=0.5;_Refl=0;_Fres=2.2;_Rim=0.05 0.35 0.6;_Hex=1;_HexColor=0.15 0.9 1.4;_HexScale=2;_Speed=1;_SrcBlend=1;_DstBlend=1;_ZWrite=0"),
             D("void", "Void", "Energy", "a black mirror with a sky of its own (the Hush)", "Void", ""),
+            D("plasma_beam", "Plasma Beam", "Energy", "streaming energy, brighter in the middle of the tube", "Plasma", "_Cull=2"),
+
+            D("red_lit_dark", "Red-lit Dark", "Lights", "dark body, red lamps that breathe in the surface", "Circuit",
+                "_Base=#17171c;_Glow=2.6 0.1 0.06;_Scale=1.5;_Lines=0;_Pads=0.4;_PadSize=1.6;_Density=0.7;_Idle=0.3;_Speed=0.5"),
+            D("night_windows", "Night Windows", "Lights", "dark facade, rows of lit windows (stations, cities)", "Windows", ""),
 
             D("carbon_fibre", "Carbon Fibre", "Weave", "twill weave under a clear coat", "Weave",
                 "_ColorA=#1e1e22;_ColorB=#2b2b30;_Sheen=0.02 0.03 0.05;_Scale=16;_Twill=1;_Smooth=0.75;_Gloss=0.55;_Relief=1"),
             D("canvas", "Canvas", "Weave", "coarse matte weave, soft edge sheen (seats, crew gear)", "Weave",
                 "_ColorA=#a08c66;_ColorB=#917e5b;_Sheen=0.14 0.11 0.07;_Scale=9;_Twill=0;_Smooth=0.06;_Gloss=0;_Relief=1.3"),
+            D("wool", "Wool", "Weave", "wool: soft clumps and fuzz, no shine", "Fluffy", ""),
 
             D("ice_crystal", "Ice Crystal", "Gem and glass", "every facet its own depth, glints in the sun", "Crystal", ""),
+            D("quartz", "Quartz", "Gem and glass", "smoky quartz: facets, milky veils, sky in the polish", "Quartz", ""),
             D("cockpit_glass", "Cockpit Glass", "Gem and glass", "dark tinted glass, clear in the middle, bright edge", "Glass",
                 "_Color=#1c3a5240;_Smooth=0.95;_Refl=1;_Fres=3;_Rim=0 0 0;_Hex=0;_SrcBlend=5;_DstBlend=10;_ZWrite=0"),
 

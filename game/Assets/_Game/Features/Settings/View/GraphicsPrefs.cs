@@ -8,8 +8,9 @@ using UnityEngine.Rendering.Universal;
 
 namespace GD.Features.Settings.View
 {
-    /// <summary>The player's graphics choices: anti-aliasing, the 3D picture's quality and the GUI's size. Kept in PlayerPrefs (IndexedDB on the web), read and applied when the game starts, applied again at every change.
-    /// A device that has never chosen starts with what data/graphics.json says for its kind (a phone by its physical size, <see cref="Pixel.IsBig"/>): the desktop gets MSAA 4x, the phone MSAA 2x.
+    /// <summary>The player's graphics choices: anti-aliasing, the 3D picture's quality, the glow and the GUI's size, and the presets that set the first three together (Low, Medium, High, Ultra; whatever mix matches none is Custom).
+    /// Kept in PlayerPrefs (IndexedDB on the web), so on this device and never in the account; read and applied when the game starts, applied again at every change.
+    /// A device that has never chosen starts with the preset data/graphics.json names for its kind (a phone by its physical size, <see cref="Pixel.IsBig"/>): the desktop gets High, the phone Medium.
     /// MSAA and the 3D resolution are the render pipeline asset's: a copy of it is made once and changed, never the asset on disk; FXAA is the camera's (post-processing on, which it needs).
     /// The Editor reads and writes no PlayerPrefs (its test runs must not leak into each other).</summary>
     public static class GraphicsPrefs
@@ -17,13 +18,14 @@ namespace GD.Features.Settings.View
         public enum Aa { Off, Fxaa, Msaa2, Msaa4 }
         public enum Quality { Low, Medium, High }
 
-        public const string AaKey = "gd.aa", QualityKey = "gd.quality", UiKey = "gd.ui";
+        public const string AaKey = "gd.aa", QualityKey = "gd.quality", GlowKey = "gd.glow", UiKey = "gd.ui";
 
         static GraphicsTuning tuning;
         static UniversalRenderPipelineAsset copy;
 
         public static Aa AntiAliasing { get; private set; } = Aa.Off;
         public static Quality Detail { get; private set; } = Quality.Medium;
+        public static GlowLevel Glow { get; private set; } = GlowLevel.Low;
         public static UiScale.Choice Gui => UiScale.Current;
 
         static bool Persist => !Application.isEditor;
@@ -33,8 +35,10 @@ namespace GD.Features.Settings.View
         {
             tuning = data;
             UiScale.Use(data.DesktopUi, data.UiSmall, data.UiLarge);
-            AntiAliasing = Read(AaKey, isPhone ? data.AaPhone : data.AaDesktop, GraphicsTuning.AntiAliasing(), v => (Aa)v);
-            Detail = Read(QualityKey, isPhone ? data.QualityPhone : data.QualityDesktop, GraphicsTuning.Qualities(), v => (Quality)v);
+            var start = data.Named(isPhone ? data.PresetPhone : data.PresetDesktop);
+            AntiAliasing = Read(AaKey, start.Aa, GraphicsTuning.AntiAliasing(), v => (Aa)v);
+            Detail = Read(QualityKey, start.Quality, GraphicsTuning.Qualities(), v => (Quality)v);
+            Glow = Read(GlowKey, start.Glow, GraphicsTuning.Glows(), v => (GlowLevel)v);
             var ui = Persist && PlayerPrefs.HasKey(UiKey) ? PlayerPrefs.GetInt(UiKey) : 0;
             UiScale.Current = ui >= 0 && ui <= (int)UiScale.Choice.Large ? (UiScale.Choice)ui : UiScale.Choice.Auto;
             Apply();
@@ -49,6 +53,43 @@ namespace GD.Features.Settings.View
 
         public static void Set(Aa value) { AntiAliasing = value; Save(AaKey, GraphicsTuning.AntiAliasing()[(int)value]); Apply(); }
         public static void Set(Quality value) { Detail = value; Save(QualityKey, GraphicsTuning.Qualities()[(int)value]); Apply(); }
+        public static void Set(GlowLevel value) { Glow = value; Save(GlowKey, GraphicsTuning.Glows()[(int)value]); Apply(); }
+
+        /// <summary>The presets of the data, in the order of the keys.</summary>
+        public static string[] PresetNames()
+        {
+            var names = new string[tuning?.Presets.Length ?? 0];
+            for (var i = 0; i < names.Length; i++) names[i] = tuning.Presets[i].Name;
+            return names;
+        }
+
+        /// <summary>Which preset the three choices are exactly, or -1 for a mix of the player's own (Custom).</summary>
+        public static int Preset()
+        {
+            if (tuning == null) return -1;
+            for (var i = 0; i < tuning.Presets.Length; i++)
+            {
+                var p = tuning.Presets[i];
+                if (p.Aa == GraphicsTuning.AntiAliasing()[(int)AntiAliasing] && p.Quality == GraphicsTuning.Qualities()[(int)Detail] && p.Glow == GraphicsTuning.Glows()[(int)Glow]) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>All three choices at once, as preset <paramref name="index"/> of the data says; one write and one apply.</summary>
+        public static void SetPreset(int index)
+        {
+            if (tuning == null || index < 0 || index >= tuning.Presets.Length) return;
+            var p = tuning.Presets[index];
+            AntiAliasing = (Aa)Array.IndexOf(GraphicsTuning.AntiAliasing(), p.Aa);
+            Detail = (Quality)Array.IndexOf(GraphicsTuning.Qualities(), p.Quality);
+            Glow = (GlowLevel)Array.IndexOf(GraphicsTuning.Glows(), p.Glow);
+            if (Persist)
+            {
+                PlayerPrefs.SetString(AaKey, p.Aa); PlayerPrefs.SetString(QualityKey, p.Quality); PlayerPrefs.SetString(GlowKey, p.Glow);
+                PlayerPrefs.Save();
+            }
+            Apply();
+        }
 
         public static void Set(UiScale.Choice value)
         {
@@ -72,6 +113,7 @@ namespace GD.Features.Settings.View
         public static void Apply()
         {
             if (tuning == null || !Application.isPlaying) return;
+            WorldLook.SetGlow(Glow);
             if (copy == null && Pipeline() is { } source) copy = UnityEngine.Object.Instantiate(source);
             if (copy != null)
             {

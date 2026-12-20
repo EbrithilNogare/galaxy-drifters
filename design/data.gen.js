@@ -873,10 +873,32 @@ window.GDD_DATA = {
     "medium": 0.8,
     "high": 1
    },
-   "qualityDesktop": "high",
-   "qualityPhone": "medium",
-   "aaDesktop": "msaa4",
-   "aaPhone": "msaa2"
+   "presets": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "presetAa": [
+    "off",
+    "msaa2",
+    "msaa4",
+    "msaa4"
+   ],
+   "presetQuality": [
+    "low",
+    "medium",
+    "high",
+    "high"
+   ],
+   "presetGlow": [
+    "off",
+    "low",
+    "low",
+    "high"
+   ],
+   "presetDesktop": "high",
+   "presetPhone": "medium"
   }
  ],
  "heights": [
@@ -1329,7 +1351,7 @@ window.GDD_DATA = {
    "exposure": 0.25,
    "contrast": 25,
    "saturation": 25,
-   "bloom": 0,
+   "bloom": 0.5,
    "bloomThreshold": 1,
    "metal": 0.05,
    "smooth": 0.55,

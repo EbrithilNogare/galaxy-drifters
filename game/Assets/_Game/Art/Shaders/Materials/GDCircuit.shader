@@ -8,6 +8,9 @@ Shader "GD/Mat/Circuit"
         [HDR] _Glow ("Trace light", Color) = (0.1, 1.6, 1.8, 1)
         _Scale ("Cells per unit", Float) = 2.2
         _Trace ("Trace width", Range(0.02, 0.3)) = 0.12
+        _Lines ("Traces", Range(0, 1)) = 1
+        _Pads ("Cells with pads", Range(0, 1)) = 0.3
+        _PadSize ("Pad size", Range(0.5, 3)) = 1
         _Density ("Lit cells", Range(0, 1)) = 0.45
         _Idle ("Unlit traces", Range(0, 1)) = 0.22
         _Speed ("Speed", Float) = 1
@@ -25,6 +28,9 @@ Shader "GD/Mat/Circuit"
             float4 _Glow;
             float _Scale;
             float _Trace;
+            float _Lines;
+            float _Pads;
+            float _PadSize;
             float _Density;
             float _Idle;
             float _Speed;
@@ -58,9 +64,9 @@ Shader "GD/Mat/Circuit"
                 f.x = h > 0.5 ? 1.0 - f.x : f.x;                                  // one of the two elbows
                 float d = abs(min(length(f), length(f - 1.0)) - 0.5);             // distance to the nearer quarter circle, in cells
                 float w = _Trace * 0.5;
-                float trace = 1.0 - smoothstep(w * 0.6, w, d);
-                float via = 1.0 - smoothstep(w * 1.3, w * 2.1, min(min(length(f - float2(0.5, 0.0)), length(f - float2(0.5, 1.0))), min(length(f - float2(0.0, 0.5)), length(f - float2(1.0, 0.5)))));
-                trace = max(trace, via * step(0.7, GDHash(float3(cell + 5.3, ax))));
+                float trace = (1.0 - smoothstep(w * 0.6, w, d)) * _Lines;
+                float via = 1.0 - smoothstep(w * 1.3 * _PadSize, w * 2.1 * _PadSize, min(min(length(f - float2(0.5, 0.0)), length(f - float2(0.5, 1.0))), min(length(f - float2(0.0, 0.5)), length(f - float2(1.0, 0.5)))));
+                trace = max(trace, via * step(1.0 - _Pads, GDHash(float3(cell + 5.3, ax))));
                 trace *= lerp(0.35, 1.0, GDDetail(i, _Scale * 3.0));              // finer than a pixel: fades into the plate
                 float lit = step(1.0 - _Density, GDHash(float3(cell + 31.7, ax)));
                 float turn = frac(_Time.y * _Speed * 0.159155) * 6.28318;

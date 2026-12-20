@@ -16,8 +16,8 @@ namespace GD.EditorTools.Tests
         {
             Assert.NotNull(Materials, "no material catalog: run node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run");
             CollectionAssert.AreEqual(MaterialSetup.Table.Select(d => d.Name), Materials.entries.Select(e => e.name), "the catalog is not the table (run DebugMenuSetup.Run)");
-            Assert.GreaterOrEqual(Materials.entries.Length, 10, "the family has 10 to 20 materials");
-            Assert.LessOrEqual(Materials.entries.Length, 20);
+            Assert.GreaterOrEqual(Materials.entries.Length, 10, "the family has 10 to 40 materials");
+            Assert.LessOrEqual(Materials.entries.Length, 40);
             foreach (var d in MaterialSetup.Table)
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(MaterialSetup.PathOf(d));

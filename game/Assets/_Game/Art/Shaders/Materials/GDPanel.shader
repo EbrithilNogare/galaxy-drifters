@@ -13,6 +13,8 @@ Shader "GD/Mat/Panel"
         _Seam ("Seam darkening", Range(0, 1)) = 0.55
         _Vary ("Panel variation", Range(0, 0.5)) = 0.1
         _Rivet ("Rivets", Range(0, 1)) = 0.6
+        _RivetR ("Rivet size", Range(0.02, 0.15)) = 0.055
+        _Scorch ("Scorch", Range(0, 1)) = 0
         _Wear ("Wear", Range(0, 1)) = 0
         _Metal ("Metal", Range(0, 1)) = 0.05
         _Smooth ("Smoothness", Range(0, 1)) = 0.5
@@ -36,6 +38,8 @@ Shader "GD/Mat/Panel"
             float _Seam;
             float _Vary;
             float _Rivet;
+            float _RivetR;
+            float _Scorch;
             float _Wear;
             float _Metal;
             float _Smooth;
@@ -71,16 +75,18 @@ Shader "GD/Mat/Panel"
                 float stripe = step(0.5, frac((uv.x + uv.y) * 2.0));
                 float3 paint = lerp(_Color.rgb, _Stripe.rgb, stripe * _Stripes);
                 paint *= 1.0 + (panel - 0.5) * 2.0 * _Vary;
-                float rivet = (1.0 - smoothstep(0.02, 0.055, length(e - 0.17))) * _Rivet;
+                float rivet = (1.0 - smoothstep(_RivetR * 0.4, _RivetR, length(e - 0.17))) * _Rivet;
                 float wn = GDFbm(i.pat * 2.7);
                 float edge = 1.0 - smoothstep(0.0, 0.3, d);
                 float chip = saturate((wn + edge * 0.4 * _Wear - (1.05 - _Wear * 0.5)) * 14.0);
                 float scratch = GDNoise(i.pat * 11.0);
                 float3 col = paint * (1.0 - seam * _Seam);
                 col = lerp(col, _Under.rgb * (0.7 + 0.6 * scratch), chip);
+                float soot = smoothstep(0.42, 0.8, GDFbm(i.pat * 0.8 + 7.3)) * _Scorch;   // burnt patches, dark and dull
+                col *= 1.0 - 0.88 * soot;
                 s.albedo = col;
                 s.metallic = lerp(_Metal, 0.9, chip);
-                s.smoothness = lerp(_Smooth, 0.5, chip);
+                s.smoothness = lerp(lerp(_Smooth, 0.5, chip), 0.2, soot);
                 s.normalWS = GDBump(i, (-seam * 0.03 + rivet * 0.025 - chip * 0.008) * _Bump);
                 return s;
             }
