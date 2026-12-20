@@ -2,7 +2,7 @@
 
 The setting, who lives where, the story and how texts sound. Lists: `design/gdd-data.js` → `species`, `universe`; missions and achievements: `design/story-data.js`. Models of species: `11-models.md`, `13-races.md`.
 
-![Earth Station](../../design/renders/spec/station_disc_q.webp)
+![Earth Station](../../design/renders/spec/station_hoop_q.webp)
 ![Mining crew miner](../../design/renders/spec/crew_miner_q.webp)
 ![Krett warship](../../design/renders/spec/krett_warship_q.webp)
 

@@ -1,6 +1,6 @@
 ---
 id: station_disc
-name: Earth Station
+name: Disc station (Earth Station until 2026-12-20)
 family: stations
 code: art/stations.py -> disc()
 source: the user's three.js prototype's Earth Station (commit 2ea68ea, prototype/3d low poly art prototype/blender/props.py -> station) and the user's notes of 2026-12-12 (empty middle, solars, parking spots, connected pods and modules, lights, an architecture with an industrial purpose, more colour and material)

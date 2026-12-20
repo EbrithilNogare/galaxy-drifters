@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GD.Features.Sol.View::GD.Features.Sol.View.SolModels
   parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
   models:
-  - id: station_disc
-    model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
+  - id: station_hoop
+    model: {fileID: -133860687058387725, guid: e913e1e62531540cb94a1e22e8462458, type: 3}
   - id: planet_terran
     model: {fileID: -7908296834667646985, guid: 76d6a4de9b5417c4fbdc98ae6fb9e2f6, type: 3}
   - id: planet_moon

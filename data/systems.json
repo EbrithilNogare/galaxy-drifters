@@ -18,7 +18,7 @@
     ],
     "startX": 0, "startY": 0, "starX": -221, "starY": 21, "crossSeconds": 487.5, "orbitsTo": 0.9,
     "stations": [
-      { "name": "Earth Station", "body": "Earth", "model": "station_disc", "x": 89, "y": 6, "cells": 105 }
+      { "name": "Earth Station", "body": "Earth", "model": "station_hoop", "x": 89, "y": 6, "cells": 105 }
     ],
     "squeeze": 0.2, "skyReach": 22,
     "backdrop": [

@@ -7,7 +7,7 @@
     { "at": 1, "snapshot": "start" },
     { "at": 1, "expect": { "path": "entities[id=1].pos[0]", "value": 0, "tolerance": 0.001 } },
     { "at": 1, "expect": { "path": "entities[id=1].pos[1]", "value": 0, "tolerance": 0.001 } },
-    { "at": 1, "expect": { "path": "entities[id=2].station", "value": "station_disc" } },
+    { "at": 1, "expect": { "path": "entities[id=2].station", "value": "station_hoop" } },
     { "at": 1, "expect": { "path": "entities[id=2].cells", "value": 105 } },
     { "at": 1, "expect": { "path": "entities[id=2].pos[1]", "value": 6, "tolerance": 0.001 } },
     { "at": 1, "expect": { "path": "entities[id=3].pilot", "value": "midt" } },

@@ -37,7 +37,7 @@ namespace GD.Features.Sol.Tests
         {
             var sol = Sol(AppSimTests.RepoData());
             Assert.That(sol.Stations, Has.Length.EqualTo(1));
-            Assert.That((sol.Stations[0].Model, sol.Stations[0].Cells, sol.Stations[0].Body), Is.EqualTo(("station_disc", 105f, "Earth")), "data/systems.json: Earth Station is 105 cells across (user, 2026-12-12; it was 150)");
+            Assert.That((sol.Stations[0].Model, sol.Stations[0].Cells, sol.Stations[0].Body), Is.EqualTo(("station_hoop", 105f, "Earth")), "data/systems.json: Earth Station is 105 cells across (user, 2026-12-12; it was 150)");
             Assert.That(sol.Bodies.Length, Is.EqualTo(7));
             Assert.That(Array.Find(sol.Bodies, b => b.Name == "Earth").Station, Is.EqualTo("disc"), "the design's list: Earth has the disc station");
             Assert.That(Array.Find(sol.Backdrop, b => b.Id == "earth").Model, Is.EqualTo("planet_terran"));
@@ -67,7 +67,7 @@ namespace GD.Features.Sol.Tests
         [TestCase("\"kind\": \"traffic\", \"home\": \"Earth Station\"", "\"kind\": \"traffic\", \"home\": \"inner\"", "station")]
         [TestCase("{ \"id\": \"belt-east\"", "{ \"id\": \"inner\"", "twice")]
         [TestCase("\"layer\": \"planets\"", "\"layer\": \"fog\"", "fog")]
-        [TestCase("\"body\": \"Earth\", \"model\": \"station_disc\"", "\"body\": \"Pluto\", \"model\": \"station_disc\"", "Pluto")]
+        [TestCase("\"body\": \"Earth\", \"model\": \"station_hoop\"", "\"body\": \"Pluto\", \"model\": \"station_hoop\"", "Pluto")]
         [TestCase("\"x\": 89, \"y\": 6", "\"x\": 0, \"y\": 1e9", "y")]
         public void TheSystemsDataRefusesWhatIsOutOfRangeOrPointsNowhere(string from, string to, string saysSo)
         {
@@ -90,7 +90,7 @@ namespace GD.Features.Sol.Tests
         public void ASecondStationInOneSystemIsRefused()
         {
             var files = AppSimTests.RepoFiles();
-            var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_disc\", \"x\": 89, \"y\": 6, \"cells\": 105 }";
+            var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_hoop\", \"x\": 89, \"y\": 6, \"cells\": 105 }";
             Assert.That(files["systems"], Does.Contain(one));
             files["systems"] = files["systems"].Replace(one, one + ", " + one);
             Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("at most one"));
@@ -123,7 +123,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(sim.World.Bodies.Get(1).Pos, Is.EqualTo(sol.Start));
             var station = sim.World.Find<Station>();
             Assert.That(station.Has(2) && !station.Has(1), Is.True);
-            Assert.That(station.Get(2).Model, Is.EqualTo("station_disc"));
+            Assert.That(station.Get(2).Model, Is.EqualTo("station_hoop"));
             Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(sol.Stations[0].At));
             var first = Array.FindAll(sol.Cast, c => c.Kind != CastKind.Traffic && sol.HomeNamed(c.HomeId).Holds(sol.Start));
             Assert.That(Pilots(sim), Is.EqualTo(new[] { 3, 4, 5, 6, 7 }), "the members whose home holds the start come in the first tick");

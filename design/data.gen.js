@@ -3656,7 +3656,7 @@ window.GDD_DATA = {
     {
      "name": "Earth Station",
      "body": "Earth",
-     "model": "station_disc",
+     "model": "station_hoop",
      "x": 89,
      "y": 6,
      "cells": 105

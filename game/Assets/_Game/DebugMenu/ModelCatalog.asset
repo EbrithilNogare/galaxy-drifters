@@ -220,6 +220,11 @@ MonoBehaviour:
     model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
     parts: {fileID: 0}
   - group: Stations
+    name: Station Hoop
+    path: Stations/station_hoop.glb
+    model: {fileID: -133860687058387725, guid: e913e1e62531540cb94a1e22e8462458, type: 3}
+    parts: {fileID: 0}
+  - group: Stations
     name: Station Piers
     path: Stations/station_piers.glb
     model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}

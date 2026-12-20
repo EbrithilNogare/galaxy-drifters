@@ -34,7 +34,7 @@ namespace GD.EditorTools
             var iron = Color.magenta;
             foreach (var r in data.Get(Resource.Topic())) if (r.Id == "iron") ColorUtility.TryParseHtmlString(r.Color, out iron);
             var lines = new List<string>();
-            foreach (var (id, name) in new[] { ("nano", "nano"), ("station_disc", "earth-station"), ("ore_cubic_3", "iron-rock") })
+            foreach (var (id, name) in new[] { ("nano", "nano"), ("station_hoop", "earth-station"), ("ore_cubic_3", "iron-rock") })
             {
                 var model = ModelSetups.Load(id);
                 if (!model) { Debug.LogError("BlenderMatchShot: no model " + id); continue; }
