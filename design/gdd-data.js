@@ -215,7 +215,8 @@ window.GDD = {
       module: { note: "Category colours of modules, darkened so they sit in the metal",
         mod_defense: ["ocean"], mod_power: ["yellow"], mod_power_glow: ["amber", 2], mod_cargo: ["olive"], mod_boost: ["violet_light"], mod_boost_glow: ["lilac", 1.6], mod_laser: ["rust_dark"], mod_engine: ["teal"] },
       station: { note: "Stations: concrete grey, rust trim, dark runways",
-        station_white: ["metal"], station_grey: ["plate"], station_dark: ["iron"], solar: ["navy", 0, .4, .35], trim_orange: ["rust"], runway: ["ink"] },
+        station_white: ["metal"], station_grey: ["plate"], station_dark: ["iron"], solar: ["navy", 0, .4, .35], trim_orange: ["rust"], runway: ["ink"],
+        station_hull: ["hull"], station_window: ["warm", 2.4], solar_dark: ["ink", 0, .7, .2] }, // Earth Station (night look): roofs and tunnels, lit windows, glossy near-black solar
       inside: { note: "Inside a ship: dark deck, the module grid as plates. Furniture is light grey on dark frames with thin cyan glowing edges and a few yellow accents (the user's reference); fixed colours, never the paint",
         deck_plate: ["iron"], furn_light: ["pale"], furn_mid: ["steel"], furn_dark: ["hull"], furn_yellow: ["yellow"], trim_glow: ["cyan", 2.4], trim_yellow: ["amber", 1.6],
         deck: ["ink"], tile: ["hull"], tile_edge: ["plate"], tile_engine: ["navy"] },
