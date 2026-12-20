@@ -1895,6 +1895,23 @@ window.GDD_DATA = {
    },
    "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
    "learn": "The Narrows were charted three hundred years ago. The charts were already wrong."
+  },
+  {
+   "id": "impossible-star",
+   "thread": "milky",
+   "name": "An impossible star",
+   "kind": "find",
+   "lode": 3000,
+   "to": {
+    "system": "fence",
+    "where": "The Fence",
+    "x": -25,
+    "y": -250,
+    "radius": 70,
+    "who": "the impossible star"
+   },
+   "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
+   "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident."
   }
  ],
  "modules": [

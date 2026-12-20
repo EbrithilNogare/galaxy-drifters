@@ -124,10 +124,10 @@ namespace GD.Features.Missions.Sim
 
     /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/> and the XP of data/xp.json "mission".
     /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to a station's dock, a part at a time) or
-    /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount). It may name what it <see cref="Gives"/>.</summary>
+    /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
     {
-        public const string Collect = "collect", Deliver = "deliver";
+        public const string Collect = "collect", Deliver = "deliver", Find = "find";
 
         public string Id { get; }
         public string Arc { get; }
@@ -152,14 +152,19 @@ namespace GD.Features.Missions.Sim
         /// <summary>The chain that teaches the first minutes (see <see cref="MissionStep"/>); empty for a mission that has none.</summary>
         public MissionStep[] Steps { get; }
 
-        public bool Delivers => Kind == Deliver;
+        /// <summary>The mission has a place to go (<see cref="Goal"/>): a delivery or a find.</summary>
+        public bool Delivers => Kind == Deliver || Kind == Find;
+
+        /// <summary>The cargo is loaded at the station first (a delivery); a find has nothing to load: fly there and look.</summary>
+        public bool Loads => Kind == Deliver;
 
         public MainMission(Fields f)
         {
-            Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name"); Station = f.String("station");
+            Id = f.String("id"); Arc = f.String("thread"); Name = f.String("name");
             Kind = f.Has("kind") ? f.String("kind") : Collect;
+            Station = Kind == Find && !f.Has("station") ? "" : f.String("station");
             Lode = f.Int("lode"); Ask = f.String("ask"); Learn = f.String("learn");
-            if (Kind != Collect && Kind != Deliver) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\" or \"{Deliver}\"");
+            if (Kind != Collect && Kind != Deliver && Kind != Find) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Collect}\", \"{Deliver}\" or \"{Find}\"");
             if (Kind == Collect)
             {
                 Resource = f.String("resource"); N = f.Int("n");
@@ -175,8 +180,11 @@ namespace GD.Features.Missions.Sim
             else
             {
                 N = 1;   // the save's progress is 0 (not loaded) or 1 (aboard)
-                Cargo = f.String("cargo");
-                if (Cargo.Length == 0 || Cargo.Length > 24) throw f.Bad("cargo", $"has {Cargo.Length} characters, must be 1 to 24");
+                if (Kind == Deliver)
+                {
+                    Cargo = f.String("cargo");
+                    if (Cargo.Length == 0 || Cargo.Length > 24) throw f.Bad("cargo", $"has {Cargo.Length} characters, must be 1 to 24");
+                }
                 Goal = f.Object("to", g => new Destination(g));
             }
             if (f.Has("gives"))

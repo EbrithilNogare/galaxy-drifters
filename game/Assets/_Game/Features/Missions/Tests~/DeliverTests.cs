@@ -189,7 +189,7 @@ namespace GD.Features.Missions.Tests
             var first = Game(out var p4, back);
             Assert.That((MissionsFeature.Current(Data, Orders(first, p4)).Id, Orders(first, p4).Progress), Is.EqualTo(("night-shift", 9)), "the same value on Night shift is its progress");
 
-            back.Missions.Done.AddRange(new[] { "night-shift", "past-mars", "copper" });
+            back.Missions.Done.AddRange(new[] { "night-shift", "past-mars", "copper", "impossible-star" });
             back.Missions.Progress = 1;
             var done = Game(out var p5, back);
             Assert.That((MissionsFeature.Current(Data, Orders(done, p5)), Orders(done, p5).Progress), Is.EqualTo(((MainMission)null, 0)), "all done: nothing aboard");
@@ -251,11 +251,12 @@ namespace GD.Features.Missions.Tests
             Dock(sim, p);
             Hold(sim, p).Add("copper", 200);
             Do(sim, p, MissionsFeature.GiveOf(MissionsFeature.Main));
-            Assert.That(MissionsFeature.Current(Data, Orders(sim, p)), Is.Null, "Copper was the last mission of the chapter so far");
-            Do(sim, p, MissionsFeature.GiveOf(MissionsFeature.Main));
-            Assert.That(Orders(sim, p).Message, Is.EqualTo("No mission to hand in."));
-            Do(sim, p, MissionsFeature.TrackOf(MissionsFeature.Main));
-            Assert.That(Orders(sim, p).Message, Is.EqualTo("Nothing to track."));
+            Assert.That(MissionsFeature.Current(Data, Orders(sim, p)).Id, Is.EqualTo("impossible-star"), "the chapter goes on with a find");
+            var all = Game(out var q, new SaveData { Missions = new MissionsSave { Done = { "night-shift", "past-mars", "copper", "impossible-star" } } });
+            Do(all, q, MissionsFeature.GiveOf(MissionsFeature.Main));
+            Assert.That(Orders(all, q).Message, Is.EqualTo("No mission to hand in."));
+            Do(all, q, MissionsFeature.TrackOf(MissionsFeature.Main));
+            Assert.That(Orders(all, q).Message, Is.EqualTo("Nothing to track."));
         }
 
         [Test]

@@ -117,6 +117,34 @@ namespace GD.Features.Missions.Editor
             });
         }
 
+        /// <summary>An impossible star (out/unity/star-*.png): the Active tab and the HUD line of a find in another system (Copper is handed in, the ship is in Sol).</summary>
+        [SnapshotShot(43)]
+        public static void ImpossibleStar(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                sim.World.Find<Hold>().Get(1).Items.Add("iron", 300);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));   // Night shift done
+                root.Driver.Step(2);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));   // the parts aboard
+                root.Driver.Step(2);
+                sim.World.Bodies.Get(1) = Body.At(new Vec2(112, 400));   // the miners: Past Mars done
+                root.Driver.Step(3);
+                sim.World.Bodies.Get(1) = Body.At(sim.World.Bodies.Get(2).Pos);   // back at the dock
+                sim.World.Find<Hold>().Get(1).Items.Add("copper", 200);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));   // Copper done: the star is next
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "star-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "star-hud-phone", h => h.Close());
+                HudShot.Go(root, hud, false);
+            });
+        }
+
         static MissionsScreen Screen() => Object.FindAnyObjectByType<MissionsScreen>();
     }
 }

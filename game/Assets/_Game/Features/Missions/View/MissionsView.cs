@@ -73,8 +73,8 @@ namespace GD.Features.Missions.View
         /// <summary>What to do next for a delivery, in words for the HUD: load at the station, then carry it to the place with the way there ("carry the parts to the miners, 380 cells N"), or, in another system, which one.</summary>
         internal static string Next(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
         {
-            if (o.Progress < 1) return "load " + m.Cargo + " at " + m.Station;
-            var words = "carry " + m.Cargo + " to " + m.Goal.Who;
+            if (m.Loads && o.Progress < 1) return "load " + m.Cargo + " at " + m.Station;
+            var words = m.Loads ? "carry " + m.Cargo + " to " + m.Goal.Who : "fly to " + m.Goal.Who;
             if (!InSystem(view, m)) return words + " in " + m.Goal.Where;
             return sim.World.Bodies.Has(player) ? words + ", " + Away(sim.World.Bodies.Get(player).Pos, m.Goal) : words;
         }
@@ -96,9 +96,9 @@ namespace GD.Features.Missions.View
         /// <summary>The Map's mark of the place while the parts are aboard and the player is in its system (a <see cref="MapKind.Goal"/>, named after who waits there).</summary>
         static void GoalMark(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<MapMark> into)
         {
-            if (!Of(sim, player, out var o) || o.Progress < 1) return;
+            if (!Of(sim, player, out var o)) return;
             var m = MissionsFeature.Current(missions, o);
-            if (m == null || !m.Delivers || !InSystem(view, m)) return;
+            if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
             into.Add(new MapMark { Pos = m.Goal.At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
         }
 

@@ -84,11 +84,11 @@ namespace GD.Features.Missions.Sim
             loaded.Clear();
         }
 
-        /// <summary>A loaded delivery that is inside its place, in its system, finishes: no command, and nothing about who waits there (a crew there may be shot, gone or far: the place is a point).</summary>
+        /// <summary>A loaded delivery (or a find, which needs no load) that is inside its place, in its system, finishes: no command, and nothing about who waits there (a crew there may be shot, gone or far: the place is a point).</summary>
         void Arrive(Simulation sim, int ship, ref Orders o)
         {
-            if (o.Progress < 1) return;
             var main = MissionsFeature.Current(missions, o);
+            if (main != null && main.Loads && o.Progress < 1) return;
             if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.Goal.Holds(sim.World.Bodies.Get(ship).Pos)) return;
             Finish(sim, ship, main, ref o);
             o.Message = null; o.Version++;
@@ -200,6 +200,7 @@ namespace GD.Features.Missions.Sim
             int index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
             var station = main != null ? main.Station : tuning.From;
+            if (main != null && !main.Loads && main.Delivers) return "Nothing to hand in: fly to " + main.Goal.Who + ".";
             if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return main != null && main.Delivers ? "Load " + main.Cargo + " at " + station + "." : "Hand it in at " + station + ".";
             if (main != null && main.Delivers)
             {
