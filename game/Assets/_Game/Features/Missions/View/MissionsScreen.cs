@@ -202,6 +202,11 @@ namespace GD.Features.Missions.View
                 Progress(goal.transform, 10 * z, 20 * z, w - 20 * z, 4 * z, n - left, n);
             }
             y += 30 * z + 8 * z;
+            if (isMain && main.PlaceSystem != null)
+            {
+                Kit.Text(root, "Found in " + main.PlaceWhere, x, y, Palette.Dim, z);
+                y += 14 * z;
+            }
 
             var have = deliver ? 0 : Hold.Count(Sim.World, view.Player, resource);
             Kit.Text(root, "Reward", x, y + 4 * z, Palette.Dim, z);

@@ -90,6 +90,33 @@ namespace GD.Features.Missions.Editor
             });
         }
 
+        /// <summary>Copper from the Narrows (out/unity/copper-*.png): its Active tab, the HUD line while the hold lacks the ore and the Galaxy map with the Narrows ringed.</summary>
+        [SnapshotShot(42)]
+        public static void Copper(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                sim.World.Find<Hold>().Get(1).Items.Add("iron", 300);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));   // Night shift done
+                root.Driver.Step(2);
+                sim.Send(new Command(MissionsFeature.GiveOf(MissionsFeature.Main), 1));   // the parts aboard
+                root.Driver.Step(2);
+                sim.World.Bodies.Get(1) = Body.At(new Vec2(112, 400));   // the miners (data/missions.json past-mars "to"): Past Mars done, Copper is next
+                root.Driver.Step(3);
+                sim.World.Bodies.Get(1) = Body.At(new Vec2(60, 200));
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "copper-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "copper-hud-phone", h => h.Close());
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "copper-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "Galaxy"));
+                HudShot.Go(root, hud, false);
+            });
+        }
+
         static MissionsScreen Screen() => Object.FindAnyObjectByType<MissionsScreen>();
     }
 }

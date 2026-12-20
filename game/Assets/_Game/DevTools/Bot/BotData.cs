@@ -35,7 +35,7 @@ namespace GD.DevTools.Bot
         public readonly Dictionary<string, ShipInfo> Ships = new Dictionary<string, ShipInfo>();
         public readonly Dictionary<string, ModuleInfo> Modules = new Dictionary<string, ModuleInfo>();
         public readonly List<ShopInfo> Shops = new List<ShopInfo>();
-        /// <summary>The main missions in order (data/missions.json ids), the contract slots, the pickup queue length.</summary>
+        /// <summary>The main missions in order up to the first that sends the bot to another system (data/missions.json ids), the contract slots, the pickup queue length.</summary>
         public readonly List<string> Missions = new List<string>();
         /// <summary>Where the delivery missions go (mission id → the place): the bot loads at the station, then flies there.</summary>
         public readonly Dictionary<string, Vec2> Deliveries = new Dictionary<string, Vec2>();
@@ -70,6 +70,7 @@ namespace GD.DevTools.Bot
             }
             foreach (var m in Topic(files, "missions"))
             {
+                if (m["place"] != null) break;   // the bot plays Sol only: a mission that sends it to mine in another system (and all after it) is out of its reach
                 d.Missions.Add(Str(m, "id"));
                 if (m["to"] != null) d.Deliveries[Str(m, "id")] = new Vec2(F(m["to"], "x"), F(m["to"], "y"));
             }

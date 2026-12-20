@@ -223,6 +223,9 @@ namespace GD.Core.View
         /// <summary>Why the Map card of a system (its id, the last argument) cannot jump there (the feature that jumps puts it here: no drive yet, jump from the arc in flight, no arc yet, not a neighbour); null: no such feature, the Map says its own words.</summary>
         public Func<Simulation, int, string, string> JumpNote { get; set; }
 
+        /// <summary>The star system an order sends the player to (an id of data/starmap.json; the feature that gives orders puts it here; null: none): the Galaxy map rings it in amber.</summary>
+        public Func<Simulation, int, string> OrderSystem { get; set; }
+
         /// <summary>The system the player is in and what is in it (null: the game does not say).</summary>
         public SystemSketch Here { get; private set; }
 

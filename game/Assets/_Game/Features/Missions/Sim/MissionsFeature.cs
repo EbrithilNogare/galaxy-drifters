@@ -143,6 +143,9 @@ namespace GD.Features.Missions.Sim
         public string Cargo { get; }
         /// <summary>Where a delivery goes (null for a collect mission).</summary>
         public Destination Goal { get; }
+        /// <summary>Where a collect mission's resource is found: a star system (an id of data/systems.json) and its name for the HUD ("The Narrows"); null for a mission that sends nowhere.</summary>
+        public string PlaceSystem { get; }
+        public string PlaceWhere { get; }
         /// <summary>What finishing it gives besides the lode: an id (<see cref="MissionsFeature.GaveOf"/> builds the event type from it) and the name the screen shows; null when it gives nothing.</summary>
         public string Gives { get; }
         public string GivesName { get; }
@@ -161,6 +164,13 @@ namespace GD.Features.Missions.Sim
             {
                 Resource = f.String("resource"); N = f.Int("n");
                 if (N < 1 || N > 100000) throw f.Bad("n", $"is {N}, must be 1 to 100000");
+                if (f.Has("place"))
+                {
+                    var place = f.Object("place", g => (g.String("system"), g.String("where")));
+                    (PlaceSystem, PlaceWhere) = place;
+                    if (PlaceSystem.Length == 0 || PlaceSystem.Length > 32) throw f.Bad("place", $"system is \"{PlaceSystem}\", must be 1 to 32 characters");
+                    if (PlaceWhere.Length == 0 || PlaceWhere.Length > 24) throw f.Bad("place", $"where has {PlaceWhere.Length} characters, must be 1 to 24");
+                }
             }
             else
             {

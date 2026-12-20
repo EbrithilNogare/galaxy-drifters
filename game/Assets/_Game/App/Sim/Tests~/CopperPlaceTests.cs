@@ -1,0 +1,26 @@
+using System.Linq;
+using GD.Data;
+using GD.Features.Map.Sim;
+using GD.Features.Mining.Sim;
+using GD.Features.Missions.Sim;
+using NUnit.Framework;
+
+namespace GD.App.Sim.Tests
+{
+    /// <summary>The place a collect mission names (data/missions.json "place") is a system of the star map and has the ore.</summary>
+    public class CopperPlaceTests
+    {
+        [Test]
+        public void EveryPlaceOfAMissionIsAStarOfTheMapAndItsOreFieldHasTheResource()
+        {
+            var data = AppSimTests.RepoData();
+            var placed = data.Get(MainMission.Topic()).Where(m => m.PlaceSystem != null).ToList();
+            Assert.That(placed, Is.Not.Empty);
+            foreach (var m in placed)
+            {
+                Assert.That(data.Get(StarNode.Topic()).Any(n => n.Id == m.PlaceSystem), m.Id + ": the star map has " + m.PlaceSystem);
+                Assert.That(data.Get(OreField.Topic()).Any(f => f.System == m.PlaceSystem && f.Ores.Contains(m.Resource)), m.Id + ": the ore field of " + m.PlaceSystem + " has " + m.Resource);
+            }
+        }
+    }
+}

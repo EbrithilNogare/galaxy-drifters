@@ -38,8 +38,12 @@ namespace GD.Features.Map.View
             return where;
         }
 
+        /// <summary>The system an order sends the player to (<see cref="HudSlots.OrderSystem"/>), read each time the Galaxy level is made.</summary>
+        string orderSystem;
+
         void GalaxyLayer(int g)
         {
+            orderSystem = view.Driver.Sim == null ? null : view.Hud.OrderSystem?.Invoke(view.Driver.Sim, view.Player);
             var gal = plan.Galaxies[g];
             int top = big ? 70 : 44, side = big ? 190 : 110;
             var where = Draw(layer, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, PixelsPerUnit(), out var used);
@@ -74,6 +78,12 @@ namespace GD.Features.Map.View
                 Pulse(ring, 22 * k);
             }
             if (full && s == st.SystemPicked) Ring(parent, p.x, p.y, 28 * k, 28 * k, .08f, Palette.Chosen);
+            if (full && orderSystem != null && node.Id == orderSystem)
+            {
+                var amber = Palette.Hex("#ff9f3a");
+                Halo(parent, p.x, p.y, 60 * k, Palette.A(amber, .3f));
+                Ring(parent, p.x, p.y, 34 * k, 34 * k, .06f, amber).name = "Order";
+            }
             if (full && charted)
             {
                 var name = node.Name.ToUpperInvariant();

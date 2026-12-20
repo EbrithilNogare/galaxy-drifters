@@ -1880,6 +1880,21 @@ window.GDD_DATA = {
    "givesName": "Jump drive",
    "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
    "learn": "They were fine. They were listening to something."
+  },
+  {
+   "id": "copper",
+   "thread": "milky",
+   "name": "Copper from the Narrows",
+   "resource": "copper",
+   "n": 200,
+   "station": "Earth Station",
+   "lode": 2000,
+   "place": {
+    "system": "narrows",
+    "where": "The Narrows"
+   },
+   "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
+   "learn": "The Narrows were charted three hundred years ago. The charts were already wrong."
   }
  ],
  "modules": [

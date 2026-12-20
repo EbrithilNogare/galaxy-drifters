@@ -119,7 +119,7 @@ namespace GD.Features.Missions.Tests
             Assert.That(GameSave.Capture(sim, p, null, 0).Xp, Is.GreaterThan(xp), "data/xp.json mission: the event is the same as Night shift's");
             Assert.That(seen.Exists(e => e.Type == MissionsFeature.MissionDone && e.Entity == p && e.Other == Mission.Lode), Is.True);
             Assert.That(Said(seen, "mission.gave:jump-drive"), Is.True, "the event type is built from what the mission gives");
-            Assert.That(MissionsFeature.Current(Data, o), Is.Null, "the chapter's missions are done for now");
+            Assert.That(MissionsFeature.Current(Data, o).Id, Is.EqualTo("copper"), "Copper from the Narrows comes next");
         }
 
         [Test]
@@ -189,7 +189,7 @@ namespace GD.Features.Missions.Tests
             var first = Game(out var p4, back);
             Assert.That((MissionsFeature.Current(Data, Orders(first, p4)).Id, Orders(first, p4).Progress), Is.EqualTo(("night-shift", 9)), "the same value on Night shift is its progress");
 
-            back.Missions.Done.AddRange(new[] { "night-shift", "past-mars" });
+            back.Missions.Done.AddRange(new[] { "night-shift", "past-mars", "copper" });
             back.Missions.Progress = 1;
             var done = Game(out var p5, back);
             Assert.That((MissionsFeature.Current(Data, Orders(done, p5)), Orders(done, p5).Progress), Is.EqualTo(((MainMission)null, 0)), "all done: nothing aboard");
@@ -249,6 +249,9 @@ namespace GD.Features.Missions.Tests
             Put(sim, p, Place);
             Run(sim, 2);
             Dock(sim, p);
+            Hold(sim, p).Add("copper", 200);
+            Do(sim, p, MissionsFeature.GiveOf(MissionsFeature.Main));
+            Assert.That(MissionsFeature.Current(Data, Orders(sim, p)), Is.Null, "Copper was the last mission of the chapter so far");
             Do(sim, p, MissionsFeature.GiveOf(MissionsFeature.Main));
             Assert.That(Orders(sim, p).Message, Is.EqualTo("No mission to hand in."));
             Do(sim, p, MissionsFeature.TrackOf(MissionsFeature.Main));

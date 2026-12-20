@@ -19,6 +19,7 @@ namespace GD.Features.Missions.View
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
+            view.Hud.OrderSystem = (sim, player) => MineSystem(view, sim, player);
             Comms.Start(view);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
         }
@@ -47,11 +48,26 @@ namespace GD.Features.Missions.View
             {
                 var m = MissionsFeature.Current(missions, o);
                 if (m != null && m.Delivers) return m.Name + ": " + Next(view, sim, player, m, o);
-                return m == null ? "" : m.Name + "  " + o.Progress + "/" + m.N + " " + Resource.Find(view.Data, m.Resource).Name;
+                return m == null ? "" : m.Name + "  " + o.Progress + "/" + m.N + " " + Resource.Find(view.Data, m.Resource).Name + Mine(view, sim, player, m, o);
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
             var j = o.Active[i];
             return "Contract  " + j.Done + "/" + j.N + " " + Resource.Find(view.Data, j.Resource).Name;
+        }
+
+        /// <summary>Where a collect mission's resource is when the hold has not enough of it and the ship is not there: ", mine it in The Narrows"; otherwise nothing.</summary>
+        internal static string Mine(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
+        {
+            if (m.PlaceSystem == null || (view.Hud.Here != null && view.Hud.Here.Id == m.PlaceSystem) || Hold.Count(sim.World, player, m.Resource) >= m.N - o.Progress) return "";
+            return ", mine it in " + m.PlaceWhere;
+        }
+
+        /// <summary>The system the main mission sends the player to mine in, for the Galaxy map's mark; null when it sends nowhere.</summary>
+        static string MineSystem(ViewContext view, Simulation sim, int player)
+        {
+            if (!Of(sim, player, out var o)) return null;
+            var m = MissionsFeature.Current(view.Data, o);
+            return m == null || m.Delivers || m.PlaceSystem == null || Hold.Count(sim.World, player, m.Resource) >= m.N - o.Progress ? null : m.PlaceSystem;
         }
 
         /// <summary>What to do next for a delivery, in words for the HUD: load at the station, then carry it to the place with the way there ("carry the parts to the miners, 380 cells N"), or, in another system, which one.</summary>

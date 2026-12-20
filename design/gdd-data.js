@@ -372,7 +372,7 @@ window.GDD = {
         // Milky Way
         { h: 8,    kind: "system",   name: "The Fence", do: "The border; Wakeful raiders; one star system looks too perfect", at: "fence", pic: "planet_rocky" },
         { h: 8.5,  kind: "lab",      name: "Collectors level 3", do: "Upgrade the hydrogen and helium collectors again", at: "sol", pic: "lab", small: true, check: { lab: "collectors", level: 3, gases: ["hydrogen", "helium"] } },
-        { h: 9,    kind: "mission",  name: "Copper from the Narrows", do: "Bring 200 Copper; the charts are wrong", at: "narrows", pic: "ore_nodes_3", thread: "milky" },
+        { h: 9,    kind: "mission",  name: "Copper from the Narrows", do: "Bring 200 Copper; the charts are wrong", at: "narrows", pic: "ore_nodes_3", thread: "milky", gets: "2000 LD", check: { mission: "copper" } },
         { h: 11,   kind: "skill",    name: "Skill board", do: "Level 10: spend your first skill points", at: "sol", pic: "gdd:account" },
         { h: 12.5, kind: "system",   name: "The Drain", do: "See the black hole; nothing can cross it yet", at: "drain", pic: "hole_black" },
         { h: 13,   kind: "paint",    name: "Ocean paint", do: "Buy it at any station (20 000 LD)", at: "narrows", pic: "gdd:garage" },
