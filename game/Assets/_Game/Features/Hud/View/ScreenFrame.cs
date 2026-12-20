@@ -59,9 +59,10 @@ namespace GD.Features.Hud.View
             int z = big ? 2 : 1, inset = 20, pw = Root.Width - 2 * inset, ph = Root.Height - 2 * 12;
             var dim = Kit.Dim(Root.Full);   // behind the whole screen, the panel keeps to the safe area
             dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);   // a press outside the panel closes it
-            var card = Kit.Card(Root.Art, inset, 12, pw, ph, 8, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through
+            var card = Kit.Notch(Root.Art, inset, 12, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
-            Kit.Brackets(Root.Art, inset - 3, 9, pw + 6, ph + 6, 14 * z, Palette.Holo, z);
+            var hatch = Kit.Rect("Hatching", card.transform, 10, 10, pw - 20, ph - 20).gameObject.AddComponent<Image>();   // fine diagonal lines behind the content of a big screen
+            hatch.sprite = Frames.Hatch(); hatch.type = Image.Type.Tiled; hatch.color = Palette.A(Palette.Holo, .07f); hatch.raycastTarget = false;
             int bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10;
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }

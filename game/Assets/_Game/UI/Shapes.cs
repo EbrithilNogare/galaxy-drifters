@@ -85,6 +85,28 @@ namespace GD.UI
             return Math.Max(Math.Max(-py, py - h), Math.Max(left, right));
         }
 
+        /// <summary>Signed distance from (px, py) to a closed polygon (negative inside); the points go round in any order (row 0 on top, like every shape here).</summary>
+        public static float Polygon(float px, float py, Vector2[] p)
+        {
+            var best = float.MaxValue;
+            var inside = false;
+            for (int i = 0, j = p.Length - 1; i < p.Length; j = i++)
+            {
+                best = Math.Min(best, Segment(px, py, p[j], p[i]));
+                if ((p[i].y > py) != (p[j].y > py) && px < (p[j].x - p[i].x) * (py - p[i].y) / (p[j].y - p[i].y) + p[i].x) inside = !inside;
+            }
+            return inside ? -best : best;
+        }
+
+        /// <summary>Distance from (px, py) to the segment a–b.</summary>
+        public static float Segment(float px, float py, Vector2 a, Vector2 b)
+        {
+            float dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy;
+            var t = len2 <= 0f ? 0f : Clamp01(((px - a.x) * dx + (py - a.y) * dy) / len2);
+            float qx = a.x + t * dx - px, qy = a.y + t * dy - py;
+            return (float)Math.Sqrt(qx * qx + qy * qy);
+        }
+
         /// <summary>A shape with an edge line: inside <paramref name="fill"/>, a band <paramref name="edgeWidth"/> wide just inside the border in <paramref name="edge"/>
         /// (in <paramref name="top"/> on the upper part, the lit strip). <paramref name="dist"/> is the shape's signed distance.</summary>
         public static Color32[] Draw(int w, int h, Func<float, float, float> dist, Color32 fill, Color32 edge, Color32 top, float edgeWidth, float topRows)

@@ -33,6 +33,22 @@ namespace GD.UI
             return img;
         }
 
+        /// <summary>A notched panel (<see cref="Frames.Notch"/>): the status panel and the menu screens. w and h must be at least twice the notch's border.</summary>
+        public static Image Notch(Transform parent, float x, float y, float w, float h, (int c, int j, int g) size, FrameStyle? style = null, Corner at = Corner.TopLeft)
+        {
+            var img = Rect("Notch", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Notch(size, style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>A strip or label that is a square with two cut corners (<see cref="Frames.Cut"/>): the currencies, the place name.</summary>
+        public static Image Cut(Transform parent, float x, float y, float w, float h, int c, FrameStyle? style = null, Corner at = Corner.TopLeft)
+        {
+            var img = Rect("Cut", parent, x, y, w, h, at).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Cut(c, style ?? FrameStyle.Glass); img.type = Image.Type.Sliced; img.raycastTarget = false;
+            return img;
+        }
+
         /// <summary>A soft light round a rect (a lit key, a panel over the world that should read as projected light).</summary>
         public static Image Glow(Transform parent, float x, float y, float w, float h, int corner, Color32 colour, int reach = 4)
         {
@@ -109,7 +125,7 @@ namespace GD.UI
             var rt = Rect("Button " + (label?.Length > 0 ? label : icon), parent, x, y, w, h, corner);
             var img = rt.gameObject.AddComponent<Image>();
             if (hex > 0) { img.sprite = Frames.Hex(hex, FrameStyle.Key); img.alphaHitTestMinimumThreshold = .1f; }
-            else { img.sprite = Frames.Panel(UiButton.Radius, FrameStyle.Key); img.type = Image.Type.Sliced; }
+            else { img.sprite = Frames.Cut(UiButton.Cut, FrameStyle.Key); img.type = Image.Type.Sliced; }
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
             button.colors = new ColorBlock
@@ -160,11 +176,11 @@ namespace GD.UI
             return rects;
         }
 
-        /// <summary>A label in a small glass pill: the place name under the map, the name of a key. Centred on x; y is its top. Returns the pill.</summary>
+        /// <summary>A label in a small glass tab with two cut corners: the place name under the map, the name of a key. Centred on x; y is its top. Returns the pill.</summary>
         public static Image Banner(Transform parent, string text, float x, float y, Color32 color, float size = 1)
         {
             int h = Mathf.RoundToInt(UiFont.Cap * size + 8 * size), w = UiFont.WidthUnits(text, size) + Mathf.RoundToInt(14 * size);
-            var pill = Card(parent, Pixel.Round(x - w / 2f), y, w, h, Mathf.Max(2, h / 2 - 1), new FrameStyle(Palette.A(color, .5f), Palette.A(Palette.Glass, .85f), Palette.A(color, .8f)));
+            var pill = Cut(parent, Pixel.Round(x - w / 2f), y, w, h, Mathf.Max(3, h / 3), new FrameStyle(Palette.A(color, .5f), Palette.A(Palette.Glass, .85f), Palette.A(color, .8f)));
             Text(pill.transform, text, w / 2f, (h - UiFont.Cap * size) / 2f, color, size, .5f);
             return pill;
         }

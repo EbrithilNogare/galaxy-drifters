@@ -5,7 +5,7 @@ namespace GD.UI
 {
     /// <summary>The 9-sliced sprites of panels, keys, hexagons and glows, made once from <see cref="Shapes"/> and kept. They are drawn at <see cref="TexelsPerUnit"/>
     /// texels a GUI unit, with mipmaps and smooth filtering, so an edge stays smooth from a desktop made smaller to a large phone; a border of n units stays n units.</summary>
-    public static class Frames
+    public static partial class Frames
     {
         /// <summary>Texels per GUI unit: the canvas is at most about 4 real pixels a unit (a large phone), so a sprite is never blown up.</summary>
         public const int TexelsPerUnit = 4;

@@ -47,8 +47,7 @@ namespace GD.Features.Hud.View
             int w = Width(big), h = Height(big), pad = Pad(big), bd = LevelBadge.Width(big);
             var a = Area(big);
             Parts.Catcher(root.Art, 0, 0, a.w, a.h);
-            Kit.Card(root.Art, X, Y, w, h, 6, FrameStyle.Glass);
-            Kit.Rule(root.Art, X + 10, Y, w - 20, .9f);   // the light strip on the glass's top edge
+            Kit.Notch(root.Art, X, Y, w, h, Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
             self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - LevelBadge.Height(big)) / 2f, big);
             var icons = new[] { "Hp", "Shield", "Energy", "Cargo" };
             var kinds = new[] { BarKind.Hp, BarKind.Shield, BarKind.Energy, BarKind.Cargo };
@@ -60,7 +59,7 @@ namespace GD.Features.Hud.View
                 self.rows[i] = Kit.StatRow(root.Art, rx, self.rowsTop + i * self.rowStep, RowW(big), rh, barH, icons[i], Palette.Of(kinds[i]), .8f * zf, numbers,
                     hits: i < 2, repairs: i == 0, fills: i == 3);   // HP and the shield show hits; HP a repair (the shield's own recharge is no news); the hold its fullness
             float my = Y + h + 8 * zf, ic = 16 * zf;
-            Kit.Card(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, 4, FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
+            Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
             Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);
             self.lodeX = X + 6 + ic;
             self.lodeText = Kit.Text(root.Art, "0", self.lodeX, my + (ic - UiFont.Cap * zf) / 2f, Palette.LodeText, zf, 0, TextLook.Rim);
