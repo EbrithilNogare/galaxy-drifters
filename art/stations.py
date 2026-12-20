@@ -549,16 +549,17 @@ def control(b, x, y):
     lamp(b, x, y, ZT + .8, 'lamp_r', .5)
 
 def hoop(b):
-    LIT.seed(7)
+    LIT.seed(7); SOLAR = (1, 7, 12, 14, 16)                         # the sides whose bay holds solar panels
     P = math.radians(-10); GATE = 9; RI = 28.0
     Vo, Vi, Vr = ngon(18, 57, P), ngon(18, 47, P), hexagon(RI, 0, 0, math.radians(40))
     for k in range(18):
         a = P + k * TAU / 18; c, s = math.cos(a), math.sin(a); g = k in (GATE, GATE + 1); m = 'lamp_g' if k == GATE else 'lamp_r'
-        if k != GATE:
-            lattice(b, *Vo[k], *Vo[(k + 1) % 18], ZW - .01, 1.8); tunnel(b, *Vi[k], *Vi[(k + 1) % 18])
-        lattice(b, 48.6 * c, 48.6 * s, 57 * c, 57 * s, ZW, 1.6)
-        node(b, 57 * c, 57 * s, 2.0, m if g else 'lamp_r', a, .9 if g else .4); joint(b, 47 * c, 47 * s, 2.0, m if g else 'lamp_y')
-        if k in (1, 4, 7, 12, 15):                                                                  # solar wings outside the truss ring
+        if k != GATE: tunnel(b, *Vi[k], *Vi[(k + 1) % 18])
+        joint(b, 47 * c, 47 * s, 2.0, m if g else 'lamp_y')
+        if k in SOLAR: lattice(b, *Vo[k], *Vo[(k + 1) % 18], ZW - .01, 1.8)                          # the truss rim: only where it carries solar panels
+        if k in SOLAR or (k - 1) % 18 in SOLAR:
+            lattice(b, 48.6 * c, 48.6 * s, 57 * c, 57 * s, ZW, 1.6); node(b, 57 * c, 57 * s, 2.0, 'lamp_r', a, .4)
+        if k in (1, 7, 12, 15, 17):                                                                  # solar wings outside the truss ring
             with b.at((0, 0, 0), rz=a):
                 b.box(61, 0, ZW - .4, 6, .9, .4, 'station_dark')
                 for y in (-6.4, 6.4): b.box(61.6, y, ZW - .16, 4.4, 10.8, .16, 'metal_black', top='solar_dark'); stripe(b, 59.4, y, 63.8, y, ZW, .13, 'metal_black'); stripe(b, 61.6, y - 5.4, 61.6, y + 5.4, ZW, .13, 'metal_black')
@@ -595,7 +596,7 @@ def hoop(b):
     with fr(100):
         with b.allow_clip(): b.box(37.4, -3.2, ZW - .5, 13, .8, .4, 'station_dark')                                         # the cradle beam runs under and into the tanks
         for i, x in enumerate((32, 37.4, 42.8)): beam(b, x, -1.1, x, -2.4, ZW - .2, .8, .4, 'station_dark'); roundtank(b, x, -4.8, ZW - 1.0, 2.3, 1.8, ('station_hull', 'station_dark')[i % 2])
-    cart(b, Vo[15], Vo[16], .5)
+    cart(b, Vo[14], Vo[15], .5)
     deck(b, math.radians(100))
 
 draw('station_wheel', 'station', wheel)
