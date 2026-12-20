@@ -9,6 +9,7 @@ from catalog import draw
 from stations import dock, TOP
 
 T = TOP
+LIT = random.Random(7)                                        # which windows are dark, which roof plates were replaced: the same every build
 TAU = 2 * math.pi
 
 # ---------------------------------------------------------------- small helpers
@@ -28,7 +29,7 @@ def beam(b, x0, y0, x1, y1, z, w, h, m, top=None):
     L = math.hypot(x1 - x0, y1 - y0)
     with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z - h), rz=math.atan2(y1 - y0, x1 - x0)): b.box(0, 0, 0, L, w, h, m, top=top)
 
-def lattice(b, x0, y0, x1, y1, z, w=1.4, m='station_dark', d='metal_black'):
+def lattice(b, x0, y0, x1, y1, z, w=1.4, m='metal_dark', d='metal_black'):
     """An open truss: two rails, ties and diagonals, so the dark shows through."""
     L = math.hypot(x1 - x0, y1 - y0); n = max(2, int(L / (w * 1.3)))
     with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z), rz=math.atan2(y1 - y0, x1 - x0)):
@@ -53,13 +54,13 @@ def stripe(b, x0, y0, x1, y1, z, w, m):
     with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .01), rz=math.atan2(y1 - y0, x1 - x0)):
         b.decal([(-L / 2, -w / 2, 0), (L / 2, -w / 2, 0), (L / 2, w / 2, 0), (-L / 2, w / 2, 0)], m, (0, 0, 1))
 
-def dashes(b, x0, y0, x1, y1, z, n, wid=.3, m='station_window', fill=.55):
+def dashes(b, x0, y0, x1, y1, z, n, wid=.3, m='station_window', fill=.55, dark=0.0):
     """A row of flat marks: windows in a roof, lane marks."""
     L = math.hypot(x1 - x0, y1 - y0); s = L / n
     with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .012), rz=math.atan2(y1 - y0, x1 - x0)):
         for k in range(n):
             c = -L / 2 + (k + .5) * s; h = s * fill / 2
-            b.decal([(c - h, -wid / 2, 0), (c + h, -wid / 2, 0), (c + h, wid / 2, 0), (c - h, wid / 2, 0)], m, (0, 0, 1))
+            b.decal([(c - h, -wid / 2, 0), (c + h, -wid / 2, 0), (c + h, wid / 2, 0), (c - h, wid / 2, 0)], 'window_glass' if LIT.random() < dark else m, (0, 0, 1))
 
 def ringmark(b, o, i, z, m):
     """A painted band between two outlines with the same number of points."""
@@ -100,7 +101,7 @@ def dish(b, x, y, z, r, h, eye='station_dark'):
 ZW = T - .9                                                     # the top of every truss
 
 def node(b, x, y, r=2.2, m='lamp_y', rot=0.0, s=.45):
-    b.prism(hexagon(r, x, y, rot), ZW - .9, ZW + .15, 'station_dark', top='station_dark', bevel=.15); lamp(b, x, y, ZW + .15, m, s)
+    b.prism(hexagon(r, x, y, rot), ZW - .9, ZW + .15, 'station_dark', top='metal_dark', bevel=.15); lamp(b, x, y, ZW + .15, m, s)
 
 def plates(b, q, rows, cols, skip=(), top='metal_black', z=ZW - .12, th=.25):
     """Floor plates laid in a four-sided bay (corners as trap() gives them), some not yet."""
@@ -165,12 +166,12 @@ def deck(b, ph=0.0):
 # ---------------------------------------------------------------- parts for people
 ZT = T - 1.3                                                    # the middle of every tunnel
 
-def tunnel(b, x0, y0, x1, y1, cut=1.7, m='station_hull'):
+def tunnel(b, x0, y0, x1, y1, cut=1.7, m='hull_dark'):
     """A pressurised tunnel people walk through, a window every cell and a half; cut short at both ends for a joint."""
     L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L
     a, c = (x0 + ux * cut, y0 + uy * cut), (x1 - ux * cut, y1 - uy * cut)
     tube(b, (*a, ZT), (*c, ZT), 1.15, m, band='metal_black', every=5.2, segs=10)
-    dashes(b, a[0] + ux * .6, a[1] + uy * .6, c[0] - ux * .6, c[1] - uy * .6, ZT + 1.15, max(3, int((L - 2 * cut) / 1.6)), .28)
+    dashes(b, a[0] + ux * .6, a[1] + uy * .6, c[0] - ux * .6, c[1] - uy * .6, ZT + 1.15, max(3, int((L - 2 * cut) / 1.6)), .28, dark=.3)
 
 def joint(b, x, y, r=2.0, m='lamp_y'):
     b.prism(ngon(12, r, 0, x, y), ZT - 1.3, ZT + 1.2, 'station_dark', top='station_dark', bevel=.2); lamp(b, x, y, ZT + 1.2, m, .4)
@@ -182,11 +183,14 @@ def rooms(b, q, cols, m='station_dark', h=.9):
     def P(u, v): return L(L(q[0], q[1], u), L(q[3], q[2], u), v)
     z = ZT + h
     b.prism(q, ZT - 1.1, z, m, top='station_hull', bevel=.15)
+    for i in range(2):                                          # a roof plate or two replaced in darker steel
+        j = LIT.randrange(cols); u0 = LIT.choice((.2, .58))
+        b.decal([(*P(u, v), z + .004) for u, v in ((u0, (j + .1) / cols), (u0 + .2, (j + .1) / cols), (u0 + .2, (j + .9) / cols), (u0, (j + .9) / cols))], 'station_dark', (0, 0, 1))
     stripe(b, *P(.5, .05), *P(.5, .95), z, .55, 'station_dark')
     for j in range(1, cols):
         for u0, u1 in ((.08, .44), (.56, .92)): stripe(b, *P(u0, j / cols), *P(u1, j / cols), z, .13, 'station_dark')
     for u in (.14, .86):
-        for j in range(cols): stripe(b, *P(u, (j + .28) / cols), *P(u, (j + .72) / cols), z + .002, .3, 'station_window')
+        for j in range(cols): stripe(b, *P(u, (j + .28) / cols), *P(u, (j + .72) / cols), z + .002, .3, 'window_glass' if LIT.random() < .3 else 'station_window')
 
 def port(b, x=46.3):
     """A docking station (in a side frame): a stub off the tunnel and a crossbar with a collar at each end, two clamp arms and a blue lamp
@@ -219,9 +223,12 @@ def control(b, x, y):
 #   Three tunnels join the middle to the ring, three light trusses brace it. Four docking stations hang in from the ring: a stub,
 #   a crossbar, a collar with clamps at each end. A row of tanks along one tunnel. The harbour between is otherwise empty.
 # Colours (Night): walls and truss iron, roofs and tunnels one step lighter, ties and frames black, solar near-black and glossy; the warm windows and the lamps are the brightest things.
+# Cheap realism, all free in the game: truss rails and node tops are glossy metal (they mirror the studio sky), solar is a dark mirror, about a third of
+#   the windows are unlit dark glass, each roof has a plate or two replaced in darker steel; the baked shade (AO) does the rest.
 # Never: a pale wall or roof, orange or any signal colour on a thing the player does not use, a ship or hull, a parking pad besides the deck,
 #   a room that no tunnel reaches, a second gate.
 def hoop(b):
+    LIT.seed(7)
     P = math.radians(-10); GATE = 9; RI = 28.0
     Vo, Vi, Vr = ngon(18, 57, P), ngon(18, 47, P), hexagon(RI, 0, 0, math.radians(40))
     for k in range(18):
