@@ -48,7 +48,8 @@ def hull_ring(tbl, y, w, zwmin):
     return [(-wb, zb)] + right + [(-x, z) for x, z in right[::-1][:-1]]
 
 def tier_hull(b, S, tbl, zwmin=.85):
-    return Loft(b, S.body[0], [y for y, _ in tbl], lambda y, x0, w: hull_ring(tbl, y, w, zwmin), BODY_MATS)
+    with b.flat():    # hull panels: one AO value each, or the ledge and roof fade from dark to light like smoke (check_model aograd)
+        return Loft(b, S.body[0], [y for y, _ in tbl], lambda y, x0, w: hull_ring(tbl, y, w, zwmin), BODY_MATS)
 
 def upper_outline(tbl):
     """The outline of the upper hull (floors 2 and up) for deck_core."""
@@ -63,14 +64,16 @@ def flat(tbl, y):
 def roof_plate(b, H, x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1', c=.06):
     """An armour plate lying on a flat roof, following its height."""
     poly = [(x0 + c, y0), (x1 - c, y0), (x1, y0 - c), (x1, y1 + c), (x1 - c, y1), (x0 + c, y1), (x0, y1 + c), (x0, y0 - c)]
-    Loft(b, poly, [y0 - .001, y0 - c, y1 + c, y1 + .001],
-         lambda y, a, cc: [(a, H.roof(y) - .02), (cc, H.roof(y) - .02), (cc - .08, H.roof(y) + .07), (a + .04, H.roof(y) + .07)], ['metal_dark', m1, m2, m1])
+    with b.flat():    # one panel: one AO value, or its roof fades from dark to light beside a taller block (check_model aograd)
+        Loft(b, poly, [y0 - .001, y0 - c, y1 + c, y1 + .001],
+             lambda y, a, cc: [(a, H.roof(y) - .02), (cc, H.roof(y) - .02), (cc - .08, H.roof(y) + .07), (a + .04, H.roof(y) + .07)], ['metal_dark', m1, m2, m1])
 
 def spine(b, H, y0, y1, w, h):
     """A ridge down the roof: a dark base, base-paint sides."""
     poly = mirror([(w * .5, y0 + .001), (w, y0 - .5), (w, y1 + .5), (w * .8, y1 - .001)])
-    Loft(b, poly, [y0, y0 - .5, y1 + .5, y1], lambda y, a, c: [(-c, H.roof(y) - .04), (c, H.roof(y) - .04), (c * .6, H.roof(y) + h), (-c * .6, H.roof(y) + h)],
-         ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
+    with b.flat():
+        Loft(b, poly, [y0, y0 - .5, y1 + .5, y1], lambda y, a, c: [(-c, H.roof(y) - .04), (c, H.roof(y) - .04), (c * .6, H.roof(y) + h), (-c * .6, H.roof(y) + h)],
+             ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
 
 def sensor(b, x, y, z, r=.3, h=.35):
     b.lathe((x, y, z), (x, y, z + h), [(0, r), (.4, r * .93), (1, r * .35)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')
@@ -86,8 +89,9 @@ def stern(b, S, H, tbl, y0, hw):
     ye = S.end
     hw = min(hw, flat(tbl, y0) - .05, flat(tbl, ye + .3) - .05)
     zr = H.roof(y0)
-    b.prism([(-hw, y0), (hw, y0), (hw + .12, y0 - .12), (hw + .12, ye + .55), (hw, ye + .4), (-hw, ye + .4), (-hw - .12, ye + .55), (-hw - .12, y0 - .12)],
-            zr - .05, zr + .1, 'paint_1_dark', top='paint_1', inset=.04)
+    with b.flat():
+        b.prism([(-hw, y0), (hw, y0), (hw + .12, y0 - .12), (hw + .12, ye + .55), (hw, ye + .4), (-hw, ye + .4), (-hw - .12, ye + .55), (-hw - .12, y0 - .12)],
+                zr - .05, zr + .1, 'paint_1_dark', top='paint_1', inset=.04)
     for k in range(3):
         decal_rect(b, (0, y0 - .4 - k * .3, zr + .106), (hw * 1.4, .12), (0, 0, 1), 'metal_black')
     fw = min(S.per + .5, 2 * (span(S.body[0], ye + .01)[1] - .08))
@@ -100,15 +104,16 @@ def struts(b, S, z, xshift=0):
     """Hexagonal struts as wide as the plan's bars, a lamp strip on top."""
     for bar in S.bars:
         yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-        b.lathe((bar['x0'] + xshift, yc, z), (bar['x1'] + xshift, yc, z), [(0, r), (1, r)], 6, 'metal_mid')
+        with b.flat(): b.lathe((bar['x0'] + xshift, yc, z), (bar['x1'] + xshift, yc, z), [(0, r), (1, r)], 6, 'metal_mid')
         decal_rect(b, ((bar['x0'] + bar['x1']) / 2 + xshift, yc, z + r * .87 + .004), (.06, r), (0, 0, 1), 'lamp_y')
 
 def pod_loft(b, poly, top, inset=.28, keel=-.2, strip=True, mats=POD_MATS):
     """A pod lofted over its plan polygon: a keel, vertical flanks to a shoulder, a roof. Returns the Loft."""
     ys = sorted({y for _, y in poly}, reverse=True)
     ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-    P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, keel), ((x0 + x1) / 2 + (x1 - x0) / 4, keel), (x1, .12), (x1, top - .3),
-             (x1 - inset, top), (x0 + inset, top), (x0, top - .3), (x0, .12)], mats)
+    with b.flat():
+        P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, keel), ((x0 + x1) / 2 + (x1 - x0) / 4, keel), (x1, .12), (x1, top - .3),
+                 (x1 - inset, top), (x0 + inset, top), (x0, top - .3), (x0, .12)], mats)
     if strip:
         cx = sum(x for x, _ in poly) / len(poly)
         decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, top + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')
@@ -407,7 +412,7 @@ def midt_hull(b, S):
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 5.0, 3.7, 3, .35, .6)
     plates(b, H, tbl, .15, [(3.0, 1.0), (.8, -1.2), (-1.4, -3.0)])
-    decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 6.0), (0, 0, 1), 'metal_black')
+    with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 6.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -3.3, 1.0)
     def side():
         struts(b, S, .55)
@@ -521,7 +526,7 @@ def bigt_hull(b, S):
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 6.0, 4.6, 3, .35, .6)
     plates(b, H, tbl, .15, [(3.8, 1.8), (1.6, -.4), (-.6, -2.6), (-2.8, -4.2)])
-    decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 8.0), (0, 0, 1), 'metal_black')
+    with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 8.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -3.9, 1.0)
     for sx in (-1, 1):
         hatch(b, S, sx * ledge_x(tbl, .5, S), .5, LEDGE + .02)
@@ -669,7 +674,7 @@ def maxt_hull(b, S):
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 7.4, 6.0, 3, .35, .6)
     plates(b, H, tbl, .15, [(4.9, 2.4), (2.1, -.5), (-.8, -3.2), (-3.4, -5.0)])
-    decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 10.0), (0, 0, 1), 'metal_black')
+    with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 10.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -4.7, 1.2)
     for sx in (-1, 1):
         hatch(b, S, sx * ledge_x(tbl, .5, S), .5, LEDGE + .02)

@@ -32,5 +32,6 @@ You build it yourself, one model at a time, and show each picture. Rules: `docs/
 - Check numbers by script (a plan fit, a size) before building; prove a new check with a planted fault.
 - `specfacts.py` and `export.py all` also rewrite files that are not yours: restore those from HEAD. Tell a restamped `.glb` from a changed one with `cmp -l` (2 bytes = stamp).
 - Use a fresh scratchpad dir for pictures; the old ones lie.
+- AO is baked per vertex: a big roof or plate beside a taller block fades dark to light like smoke (and looks like wrong normals). Draw it in `b.flat()` (one AO value per face); `check_model.py` category `aograd` finds the rest.
 - A kit change: run `art/check_model.py -- all` and prove no other mesh moved.
 - A new key in `data/*.json` fails the C# loader until the game reads it.

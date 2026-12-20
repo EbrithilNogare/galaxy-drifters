@@ -12,6 +12,10 @@
 #   clip        a part that passes through another and shows on both sides of it; a part sunk into another (a greeble in a hull)
 #               is fine, so is a poke shorter than CLIP_TOL, a part placed with allow_clip (kit.B.allow_clip, part_def(allow_clip=True))
 #   normals     an inside-out closed part, faces wound against their neighbours, shading normals that face into their face
+#   aograd      a big face facing up (at least AOG_AREA cells²) outside a flat() block whose baked AO would change across it by more than AOG_SPREAD
+#               of its shade (a deck beside a wall, a roof under a taller block): the bake is per vertex, so the face fades from dark to light
+#               like smoke. Fix: draw it inside kit.B.flat() (one AO value per face) or cut it up; estimated here from rays, not a bake
+#               Enforced on AOG_MODELS (the models already fixed); --aograd-all runs it on every model (the work left, card flat-panels-all)
 #   degenerate  faces with (almost) no area
 #   loose       vertices or edges that belong to no face
 #   materials   a face without a material, a material whose colour is not one of the 32 of the palette
@@ -22,13 +26,17 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, catalog, fleet, shipkit
 
-CATS = ['zfight', 'normals', 'clip', 'degenerate', 'loose', 'materials']     # also the order of the findings: the worst kinds first
+CATS = ['zfight', 'normals', 'aograd', 'clip', 'degenerate', 'loose', 'materials']     # also the order of the findings: the worst kinds first
 ZF_GAP = .0019      # cells (1.4 cm): planes closer than this fight in the depth buffer at the game camera's distance (near plane 1, about 120 cells away)
 ZF_AREA = 1e-4      # cells² (about 50 cm²): smaller overlaps are edges touching, not faces
 CLIP_TOL = .03      # cells (22 cm): a poke shorter than this does not show
 FLAT = .05          # cells (36 cm): a part thinner than this (a strip, a plate, a panel) lies on things, it cannot poke through them
 DEGEN = 1e-6        # cells²
 EPS = 1e-5
+AOG_AREA = 1.0      # cells² (a 1 x 1 cell face is about 60 px at the game camera): smaller faces cannot fade across a stretch a player sees
+AOG_SPREAD = .2     # of the shade (light.json ao: lo + (1 - lo) x, to the power): this much between two corners of a face is a smoky gradient
+AOG_RAYS = 24
+AOG_MODELS = ('mids', 'midt', 'bigs', 'bigt', 'max', 'maxs', 'maxt')   # models whose roofs are drawn in flat(): the check is enforced there; add a model when its roofs are fixed (card flat-panels-all); --aograd-all runs it on every model to show the work left
 UP = Vector((0, 0, 1))
 CAM = Vector((0, -math.sin(math.radians(23.8)), math.cos(math.radians(23.8))))   # toward the game camera: above and a little behind (art.camera)
 
@@ -40,6 +48,7 @@ def opt(name, default):
 LIMIT = opt('--limit', 20)
 BASE = opt('--baseline', ''); WRITE = opt('--write-baseline', '')
 SELF = '--selftest' in args
+ALL_AOG = '--aograd-all' in args
 WHY = '--why' in args; FULL = '--full' in args
 want = [a for a in args if not a.startswith('--')] or ['all']
 
@@ -66,6 +75,7 @@ class Model:
         bpy.context.view_layer.update()
         obs = [o for r in roots for o in [r] + list(r.children_recursive) if o.type == 'MESH' and len(o.data.polygons)]
         s.obs = obs
+        s.mid = ''          # the model's id (main sets it); a floor is checked for other faults only
         s.V = []            # world vertex positions, all objects
         s.faces = []        # (object index, polygon index, [vertex ids], normal, area, centre, material name, part id)
         s.parts = []        # part id -> dict(name, verts set, faces list, closed, clip_ok)
@@ -345,9 +355,43 @@ def through(m, x, y, partners, sky):
     if not any(sky.ray_cast(m.V[v] + d * 1e-3, d)[0] is None for v in far for d in (UP, CAM)): return 0    # under a roof or a deck: never seen
     return max(by.find_nearest(m.V[v])[3] for v in far)
 
-CHECKS = {'zfight': check_zfight, 'normals': check_normals, 'clip': check_clip, 'degenerate': check_degenerate, 'loose': check_loose, 'materials': check_materials}
 
 # ------------------------------------------------------------------ planted faults: each category must find its own
+def _aogrid():
+    """Fixed cosine-weighted directions about +Z (a golden spiral: the same on every run)."""
+    out = []
+    for i in range(AOG_RAYS):
+        r_ = math.sqrt((i + .5) / AOG_RAYS); a = i * 2.399963
+        out.append(Vector((r_ * math.cos(a), r_ * math.sin(a), math.sqrt(1 - r_ * r_))))
+    return out
+
+def check_aograd(m):
+    """Big up-facing faces whose AO (estimated with rays up to light.json ao.distance) differs across their corners: the bake is per vertex.
+    Outside models only: a floor (<ship>_floor_<n>) is a room with furniture on it, which shades its tiles on purpose."""
+    if '_floor_' in m.mid or (m.mid and m.mid not in AOG_MODELS and not ALL_AOG): return []
+    ao = kit.light('ao'); lo, power, dist = ao['min'], ao['power'], ao['distance']
+    grid = _aogrid(); out = []; worst = {}
+    for oi, pi, vids, n, area, c, mname, pid in m.faces:
+        if area < AOG_AREA or n.z < .5 or len(vids) > 8: continue
+        fa = m.obs[oi].data.attributes.get('flat')
+        if fa and fa.data[pi].value: continue                               # one AO value per face already
+        t = n.cross(Vector((1, 0, 0)) if abs(n.x) < .9 else Vector((0, 1, 0))).normalized(); u = n.cross(t)
+        shade = []
+        for v in vids:
+            p = m.V[v] + n * .003; hit = 0
+            for g in grid:
+                d = t * g.x + u * g.y + n * g.z
+                if m.sky.ray_cast(p, d, dist)[0] is not None: hit += 1
+            shade.append((lo + (1 - lo) * (1 - hit / len(grid))) ** power)
+        spread = max(shade) - min(shade)
+        if spread > AOG_SPREAD and spread > worst.get(pid, (0,))[0]:
+            worst[pid] = (spread, c, area)
+    for pid, (spread, c, area) in worst.items():
+        out.append((spread, m.parts[pid]['name'], '-', c, 'a face of %.1f cells² facing up fades by %.0f%% of its shade across (baked AO is per vertex): draw it in flat() or cut it up' % (area, spread * 100)))
+    return out
+
+CHECKS = {'zfight': check_zfight, 'normals': check_normals, 'aograd': check_aograd, 'clip': check_clip, 'degenerate': check_degenerate, 'loose': check_loose, 'materials': check_materials}
+
 def _raw(name, verts, faces, mat='metal'):
     """A mesh object straight from points and faces, without the kit's clean-up (so a fault stays in)."""
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
@@ -365,6 +409,9 @@ def fixture(cat):
     if cat == 'clip':                                         # a bar through a thin wall, out on both sides
         b = kit.B(); b.box(0, 0, 0, .2, 3, 2, 'metal'); b.box(0, 0, .5, 2, .4, .4, 'paint_2')
         return [b.build('fx_clip')]
+    if cat == 'aograd':                                       # a big slab one corner pair of which stands against a tall wall
+        b = kit.B(); b.box(0, 0, 0, 4, 4, .2, 'metal'); b.box(0, 2.2, 0, 4, .4, 2, 'metal')
+        return [b.build('fx_aograd')]
     if cat == 'normals':                                      # a box wound inside out
         return [_raw('fx_normals', CUBE_V, [f[::-1] for f in CUBE_F])]
     if cat == 'degenerate':                                   # a box and a face of three points on one line
@@ -398,7 +445,7 @@ def main():
         sys.stdout = open(os.devnull, 'w')                                  # the builders' own prints (TRIS, PLAN...) stay out
         try: roots = build(mid)
         finally: sys.stdout.close(); sys.stdout = stdout
-        m = Model(roots)
+        m = Model(roots); m.mid = mid
         res = {c: CHECKS[c](m) for c in CATS}
         fails = [c for c in CATS if res[c]]
         for c in CATS:
