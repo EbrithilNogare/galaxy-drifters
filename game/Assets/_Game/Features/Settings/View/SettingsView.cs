@@ -17,7 +17,7 @@ namespace GD.Features.Settings.View
             var phone = Pixel.IsBig(UnityEngine.Screen.width, UnityEngine.Screen.height, UnityEngine.Screen.dpi, Application.isMobilePlatform);
             SettingsSections.Data = view.Data;
             if (Application.isPlaying) GraphicsPrefs.Start(GraphicsTuning.Of(view.Data), phone);
-            view.Hud.Screen(ScreenId, (content, big) => content.gameObject.AddComponent<SettingsScreen>().Init(view.Hud, big));
+            view.Hud.Screen(ScreenId, (content, big) => content.gameObject.AddComponent<SettingsScreen>().Init(view.Hud, big), SettingsScreen.Wish);
         }
     }
 }

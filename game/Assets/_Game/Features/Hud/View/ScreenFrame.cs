@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace GD.Features.Hud.View
 {
     /// <summary>The frame of a menu screen (Fit, Lab, Missions, ...): the game dimmed behind a glass panel with light brackets on its corners, the screen's icon and title and a Close key, over the whole view, so no press
-    /// reaches the world and the wheel does not zoom. What is inside comes from the feature that owns the screen (<see cref="HudSlots.Screen"/>); a screen nobody fills says,
+    /// reaches the world and the wheel does not zoom. The panel is the full view, or as wide as the screen wishes (<see cref="ScreenWish"/>) and then as high as it asks (<see cref="ScreenPanel"/>), centred, with a lighter dim
+    /// round a narrow one. What is inside comes from the feature that owns the screen (<see cref="HudSlots.Screen"/>); a screen nobody fills says,
     /// in the game's voice (docs/design/09-world.md → Voice), that it is not built yet. Its own canvas, above the HUD and below the Debug menu.</summary>
     sealed class ScreenFrame
     {
@@ -56,14 +57,23 @@ namespace GD.Features.Hud.View
             Content = null;
             if (Open == null) { slots.Header(null); return; }
             var big = Root.Big;
-            int z = big ? 2 : 1, inset = 20, pw = Root.Width - 2 * inset, ph = Root.Height - 2 * 12;
-            var dim = Kit.Dim(Root.Full);   // behind the whole screen, the panel keeps to the safe area
+            int z = big ? 2 : 1, inset = 20, edge = 12, bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10, header = top + bh + 8;
+            int full = Root.Width - 2 * inset, pw = full, y = edge, room = Root.Height - 3 * edge - header;   // room: the most the content can be high
+            var wish = slots.WishOf(Open);
+            if (wish != null)
+            {
+                var wished = wish(big);
+                pw = Mathf.CeilToInt(Mathf.Min(wished.x, full - 24)) + 24;
+                y += Mathf.FloorToInt((room - Mathf.Min(wished.y, room)) / 2f);   // centred for the height it names; the top edge stays there
+                room = Root.Height - y - header - 2 * edge;
+            }
+            int x = (Root.Width - pw) / 2, ph = header + room + 12;
+            var dim = Kit.Dim(Root.Full, pw < full ? .3f : .6f);   // behind the whole screen, the panel keeps to the safe area; round a narrow panel the game stays visible
             dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);   // a press outside the panel closes it
-            var card = Kit.Notch(Root.Art, inset, 12, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
+            var card = Kit.Notch(Root.Art, x, y, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
             var hatch = Kit.Rect("Hatching", card.transform, 10, 10, pw - 20, ph - 20).gameObject.AddComponent<Image>();   // fine diagonal lines behind the content of a big screen
             hatch.sprite = Frames.Hatch(); hatch.type = Image.Type.Tiled; hatch.color = Palette.A(Palette.Holo, .07f); hatch.raycastTarget = false;
-            int bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10;
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }
             var tx = 16;
@@ -71,10 +81,18 @@ namespace GD.Features.Hud.View
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);
             Kit.Rule(card.transform, 12, top + bh + 4, pw - 24, .25f);
             Kit.Button(card.transform, pw - 12 - bw, top, bw, bh, Open == "Fit" ? "Fly" : "Close", Close, z);   // the Fit screen's way out is back to flying (the user's design)
-            float free = inset + tx + UiFont.WidthUnits(title, 2) + 8 * z, end = inset + pw - 12 - bw - 8 * z;
-            slots.Header(new Rect(free, 12 + top, end - free, bh));   // where the warning lines stand while this screen is open (Core.View's TopLine)
-            int header = top + bh + 8;
-            Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, ph - header - 12);
+            float free = x + tx + UiFont.WidthUnits(title, 2) + 8 * z, end = x + pw - 12 - bw - 8 * z;
+            slots.Header(new Rect(free, y + top, end - free, bh), y);   // where the warning lines stand while this screen is open (Core.View's TopLine)
+            var content = Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, room);
+            if (wish != null)
+                content.gameObject.AddComponent<ScreenPanel>().Init(room, wanted =>
+                {
+                    var high = Mathf.Clamp(Mathf.CeilToInt(wanted), 1, room);
+                    content.sizeDelta = new Vector2(content.sizeDelta.x, high);
+                    card.rectTransform.sizeDelta = new Vector2(pw, header + high + 12);
+                    hatch.rectTransform.sizeDelta = new Vector2(pw - 20, header + high + 12 - 20);
+                    return high;
+                });
             var fill = slots.ScreenOf(Open);
             if (fill != null) { fill(Content, big); return; }
             float mid = Content.sizeDelta.x / 2f, cy = Content.sizeDelta.y / 2f;

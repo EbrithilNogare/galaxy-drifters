@@ -81,18 +81,17 @@ namespace GD.Features.CloudSave.View
             ShowBusy();
         }
 
-        // ---- The two home pages: a column centred a little above the middle
+        // ---- The two home pages: a column in the middle, right under the top
 
         void GuestHome()
         {
-            int line = 7 * z, total = 28 + 10 * z + line + 6 * z + line + 12 * z + fh + 8 * z + MessageHeight;
+            int line = 7 * z, notice = Account.Notice != null ? 6 * z + line : 0, total = 28 + 10 * z + line + notice + 12 * z + fh + 8 * z + MessageHeight;
             int y = Top(total);
-            Kit.Text(root, "Saved on this device", w / 2f, y, Palette.Text, 4, .5f);
+            Headline("Saved on this device", y);
             y += 28 + 10 * z;
             time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
-            y += line + 6 * z;
-            if (Account.Notice != null) Kit.Text(root, Account.Notice, w / 2f, y, Palette.ChosenText, z, .5f);
-            y += line + 12 * z;
+            if (notice > 0) Kit.Text(root, Account.Notice, w / 2f, y + line + 6 * z, Palette.ChosenText, z, .5f);
+            y += line + notice + 12 * z;
             if (account.OlderCopy(out _, out _)) Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)), (RestoreKey, () => account.Show(AccountPage.Restore)));
             else Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)));
             MessageAt(w / 2, y + fh + 8 * z, w - 16);
@@ -102,7 +101,7 @@ namespace GD.Features.CloudSave.View
         {
             int total = 28 + 10 * z + 7 * z + 8 * z + MessageHeight + 6 * z + fh + 6 * z + fh;
             int y = Top(total);
-            Kit.Text(root, SessionStore.Nickname ?? "", w / 2f, y, Palette.Text, 4, .5f);
+            Headline(SessionStore.Nickname ?? "", y);
             y += 28 + 10 * z;
             time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
             y += 7 * z + 8 * z;
@@ -113,8 +112,11 @@ namespace GD.Features.CloudSave.View
             else Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
         }
 
-        /// <summary>The first line of a column <paramref name="total"/> high: a third of the free room above it, two thirds below.</summary>
-        int Top(int total) => Math.Max(0, (h - total) / 3);
+        /// <summary>The first line of a column <paramref name="total"/> high: a little air above it, none when the column fills the room.</summary>
+        int Top(int total) => Math.Min(10 * z, Math.Max(0, h - total));
+
+        /// <summary>The largest line of a page: size 4, smaller when the words are wider than the page (a long nickname).</summary>
+        void Headline(string words, int y) => Kit.Text(root, words, w / 2f, y, Palette.Text, Mathf.Min(4f, (w - 8) / Mathf.Max(1f, UiFont.Width(words, 1))), .5f);
 
         /// <summary>"Last cloud copy 2026-12-12 14:03" of the copy that applies now (the account's or the guest's), or that there is none.</summary>
         static string TimeLine()
@@ -169,7 +171,11 @@ namespace GD.Features.CloudSave.View
         /// <summary>How high the message's place is: its lines 11 × size apart, the last 7 × size high.</summary>
         int MessageHeight => (MessageLines - 1) * 11 * z + 7 * z;
 
-        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+        static void Kill(GameObject go)
+        {
+            go.SetActive(false);   // Destroy waits for the end of the frame: it must not count in the panel's height
+            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+        }
 
         void ShowBusy()
         {

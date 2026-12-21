@@ -75,6 +75,40 @@ namespace GD.Features.CloudSave.View.Tests
         }
 
         [Test]
+        public void InSettingsThePanelFollowsThePageAndItsTopStays()
+        {
+            var hud = Game();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1920, 1080, false);
+            ScreenRemote.Open("Settings", -1f, "Account");
+            var screen = hud.FrameRoot.GetComponentInChildren<AccountScreen>();
+            var card = (RectTransform)hud.FrameRoot.Art.Find("Notch");
+            screen.Pose(0f, "Home");
+            hud.Draw();
+            var home = (card.anchoredPosition, card.sizeDelta);
+            screen.Pose(0f, "NewAccount");
+            hud.Draw();
+            Assert.AreEqual(home.anchoredPosition, card.anchoredPosition, "the top edge stays");
+            Assert.AreEqual(home.sizeDelta.x, card.sizeDelta.x);
+            Assert.Greater(card.sizeDelta.y, home.sizeDelta.y, "a longer page, a higher panel");
+            var corners = new Vector3[4];
+            card.GetWorldCorners(corners);
+            var bottom = corners[0].y;
+            foreach (var key in screen.GetComponentsInChildren<Button>())
+            {
+                ((RectTransform)key.transform).GetWorldCorners(corners);
+                Assert.Greater(corners[0].y, bottom, key.name + " is inside the panel");
+            }
+            var form = card.sizeDelta.y;
+            hud.Draw();
+            Assert.AreEqual(form, card.sizeDelta.y, "settled");
+            screen.Pose(0f, "Home");
+            hud.Draw();
+            Assert.AreEqual(home.sizeDelta, card.sizeDelta);
+            ScreenRemote.Open("Settings", -1f, "Graphics");   // the section is kept for the run: leave Settings as the other tests expect it
+            hud.Close();
+        }
+
+        [Test]
         public void ALocalCheckSpeaksUnderTheFieldsAndSendsNothing()
         {
             var screen = Open(Game(), "SignIn");

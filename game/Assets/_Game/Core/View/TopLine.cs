@@ -5,7 +5,7 @@ namespace GD.Core.View
 {
     /// <summary>A warning line at the top of the screen (<see cref="Kit.Banner"/>), the one place where the features' lines are put (no engine, weapons locked, a refused jump, the rim). With no menu screen open it stands in its own
     /// row, <c>top</c> units down. While one is open it stands centred in the screen's header band (<see cref="HudSlots.HeaderBand"/>: between the title and the Close key), drawn above the screen, and is made smaller if it would
-    /// not fit. The band holds one line: of those that show, the one of the highest <c>rank</c>. It follows a screen that opens or closes at once.</summary>
+    /// not fit; one too long for the band of a small panel stands in its own row instead, when that row is above the panel. The band holds one line: of those that show, the one of the highest <c>rank</c>. It follows a screen that opens or closes at once.</summary>
     public sealed class TopLine
     {
         /// <summary>The canvas order of a line in a header: above the menu screens (50) and under the popups (60).</summary>
@@ -54,17 +54,22 @@ namespace GD.Core.View
         void Place()
         {
             if (!Holder || !root) return;
-            var band = hud.HeaderBand;
+            var open = hud.HeaderBand;
+            var band = open;   // the header band the line goes in; null: its own row
+            float size = root.Big ? 2 : 1;
+            if (text != null && band.HasValue)
+            {
+                if (text != measured) { measured = text; textWide = UiFont.Width(text, 1) + 14f; }   // the pill's width at size 1 (Kit.Banner); measured once per text
+                if (textWide * size > band.Value.width - 4f)
+                {
+                    if (top + Mathf.RoundToInt(UiFont.Cap * size + 8 * size) <= hud.HeaderClear) band = null;   // too long for the band and there is room above the panel: its own row, over no content
+                    else size = Mathf.Max(.5f, (band.Value.width - 4f) / textWide);
+                }
+            }
             hud.HeaderClaim(this, rank, text != null && band.HasValue);
             var on = text != null && (!band.HasValue || hud.HeaderHolds(this));
             if (Holder.gameObject.activeSelf != on) Holder.gameObject.SetActive(on);
             if (!on) return;
-            float size = root.Big ? 2 : 1;
-            if (band.HasValue)
-            {
-                if (text != measured) { measured = text; textWide = UiFont.Width(text, 1) + 14f; }   // the pill's width at size 1 (Kit.Banner); measured once per text
-                if (textWide * size > band.Value.width - 4f) size = Mathf.Max(.5f, (band.Value.width - 4f) / textWide);
-            }
             Make(size);
             var offset = Vector2.zero;
             if (band.HasValue)
@@ -74,7 +79,7 @@ namespace GD.Core.View
                 offset = new Vector2(Mathf.Round(b.center.x - root.Width / 2f), top - Mathf.Round(b.y + (b.height - high) / 2f));
             }
             if (Holder.anchoredPosition != offset) Holder.anchoredPosition = offset;
-            Raise(band.HasValue);
+            Raise(open.HasValue);   // with a screen open it is over the screen's dim too
         }
 
         void Make(float size)

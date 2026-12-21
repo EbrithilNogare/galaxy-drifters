@@ -14,10 +14,13 @@ namespace GD.Core.View
         /// <summary>The band or the line that holds it changed.</summary>
         public event Action HeaderChanged;
 
-        public void Header(Rect? band)
+        /// <summary>How much free room there is above the open screen's panel (art units from the top of the safe area): a line too long for the band stands in its own row if that ends above the panel.</summary>
+        public float HeaderClear { get; private set; }
+
+        public void Header(Rect? band, float clear = 0)
         {
-            if (HeaderBand == band) return;
-            HeaderBand = band;
+            if (HeaderBand == band && HeaderClear == clear) return;
+            HeaderBand = band; HeaderClear = clear;
             HeaderChanged?.Invoke();
         }
 

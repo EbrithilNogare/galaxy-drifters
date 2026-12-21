@@ -32,19 +32,28 @@ namespace GD.UI
 
         /// <summary>Makes the content as high as what is in it reaches down (at least the viewport): a list built without counting its height scrolls when it is longer, and only then (with a little room under
         /// its end). A line of text counts down to its letters, not to its rect, which reaches a whole capital below the baseline: a page whose last line sits on its bottom edge does not scroll.</summary>
-        public void FitContent()
+        public void FitContent() => FitContent(Reach(Content));
+
+        /// <summary><see cref="FitContent()"/> for a content that reaches <paramref name="need"/> down (<see cref="Reach"/>).</summary>
+        public void FitContent(int need)
+        {
+            var view = (int)Viewport.rect.height;
+            SetContentHeight(need > view ? need + 4 : view);
+        }
+
+        /// <summary>How far down from its top what is in a rect (with a top-left pivot) reaches, in whole units.</summary>
+        public static int Reach(RectTransform rect)
         {
             var low = 0f;
-            foreach (RectTransform child in Content)
+            for (var i = 0; i < rect.childCount; i++)   // no foreach: this runs every frame and must not allocate
             {
-                if (!child.gameObject.activeSelf) continue;
+                if (!(rect.GetChild(i) is RectTransform child) || !child.gameObject.activeSelf) continue;
                 child.GetWorldCorners(Corners);
-                float bottom = Content.InverseTransformPoint(Corners[0]).y, top = Content.InverseTransformPoint(Corners[1]).y;
+                float bottom = rect.InverseTransformPoint(Corners[0]).y, top = rect.InverseTransformPoint(Corners[1]).y;
                 if (child.TryGetComponent<UiText>(out _)) bottom = (top + bottom) / 2f - (top - bottom) * .15f;   // the baseline is the rect's middle; a descender reaches 0.3 capital under it
                 low = Mathf.Min(low, bottom);
             }
-            int need = Mathf.CeilToInt(-low - .01f), view = (int)Viewport.rect.height;
-            SetContentHeight(need > view ? need + 4 : view);
+            return Mathf.CeilToInt(-low - .01f);
         }
 
         /// <summary>True when the list is longer than its viewport (it scrolls).</summary>

@@ -81,11 +81,11 @@ namespace GD.Features.Achievements.View
             return $"{chosen}/{a.Total}/{h}";
         }
 
-        int Longest()
+        int RowsOf(string kind)
         {
-            var most = 1;
-            foreach (var k in kinds) { var n = 0; foreach (var x in all) if (x.Kind == k.Id) n++; most = Mathf.Max(most, n); }
-            return most;
+            var n = 0;
+            foreach (var x in all) if (x.Kind == kind) n++;
+            return n;
         }
 
         string FirstKind(Achieved a)
@@ -102,7 +102,12 @@ namespace GD.Features.Achievements.View
         void Build(bool keepScroll)
         {
             var scrollY = keepScroll && list ? list.Content.anchoredPosition.y : 0f;
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
+            for (var i = root.childCount - 1; i >= 0; i--)
+            {
+                var child = root.GetChild(i).gameObject;
+                child.SetActive(false);   // Destroy waits for the end of the frame: it must not count in the panel's height
+                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+            }
             Dials.Clear(); Shown.Clear();
             var now = Now;
             if (chosen == null || Array.FindIndex(kinds, k => k.Id == chosen) < 0) chosen = FirstKind(now);
@@ -118,8 +123,8 @@ namespace GD.Features.Achievements.View
             for (var k = 0; k < kinds.Length; k++) Dial(kinds[k], now, step * (k + .5f), pad, dh, s);
 
             var top = pad + dh + below;
-            if (!big) rowH = Mathf.Clamp((H - top - (Longest() - 1) * gap) / Longest(), rowH, 72);   // a desktop page grows its rows until the longest kind fits without scrolling
-            list = UiScroll.Make(root, 0, top, W, Mathf.Max(0, H - top));
+            var high = RowsOf(chosen) * (rowH + gap) - gap;   // the list is as high as the chosen kind's rows (the panel follows), or what is left
+            list = UiScroll.Make(root, 0, top, W, Mathf.Clamp(H - top, 0, Mathf.Max(0, high)));
             var y = 0;
             for (var i = 0; i < all.Length; i++)
             {

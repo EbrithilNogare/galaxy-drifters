@@ -106,6 +106,46 @@ namespace GD.Features.Settings.View.Tests
             hud.Close();
         }
 
+        /// <summary>The panel in art units, x from the left and y from the top.</summary>
+        static Rect Panel(HudView hud)
+        {
+            var card = (RectTransform)hud.FrameRoot.Art.Find("Notch");
+            return new Rect(card.anchoredPosition.x, -card.anchoredPosition.y, card.sizeDelta.x, card.sizeDelta.y);
+        }
+
+        [TestCase(1920, 1080, false)]
+        [TestCase(2340, 1080, true)]
+        public void TheTopEdgeAndTheWidthStayWhenTheSectionChangesAndTheHeightFollowsIt(int width, int height, bool big)
+        {
+            var hud = Game();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, big);
+            var screen = Open(hud);
+            screen.Show(SettingsScreen.Graphics);
+            var first = Panel(hud);
+            var full = hud.FrameRoot.Width - 40f;
+            Assert.AreEqual(big ? full : SettingsScreen.Width + 24, first.width, "a phone keeps the full width");
+            var heights = new System.Collections.Generic.HashSet<float>();
+            foreach (var section in screen.Sections)
+            {
+                Key(hud, section).Button.onClick.Invoke();
+                var now = Panel(hud);   // at once: no frame with the size of the section before
+                hud.Draw();
+                Assert.AreEqual(now, Panel(hud), section + ": and it stays");
+                Assert.AreEqual((first.x, first.y, first.width), (now.x, now.y, now.width), section);
+                Assert.LessOrEqual(now.yMax, hud.FrameRoot.Height - 12, section + ": on the screen");
+                heights.Add(now.height);
+            }
+            Assert.Greater(heights.Count, 1, "the panel is as high as the section");
+            var last = screen.Chosen;
+            var size = Panel(hud);
+            hud.Close();
+            screen = Open(hud);
+            Assert.AreEqual(last, screen.Chosen);
+            Assert.AreEqual(size, Panel(hud), "opening again shows the last section at its size");
+            screen.Show(SettingsScreen.Graphics);
+            hud.Close();
+        }
+
         [Test]
         public void OnAPhoneEveryKeyOfEverySectionIsAtLeastThePhoneTapHeightHigh()
         {

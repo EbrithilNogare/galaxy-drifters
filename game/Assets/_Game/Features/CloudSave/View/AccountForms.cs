@@ -28,7 +28,7 @@ namespace GD.Features.CloudSave.View
         void DeleteForm() => Form("Delete account", CannotUndo, null, "Delete account", f => account.Delete(f[0]),
             ("Password", UiInputKind.Password));
 
-        /// <summary>Lays a form out in a column centred on the screen; the title only when there is room for it (a low screen leaves it out: the action button names the form).</summary>
+        /// <summary>Lays a form out in a column in the middle, right under the top; the title only when there is room for it (a low screen leaves it out: the action button names the form).</summary>
         void Form(string title, string warning, string pageNote, string action, Action<string[]> act, params (string label, UiInputKind kind)[] rows)
         {
             int labelW = UiFont.WidthUnits("CURRENT PASSWORD", z) + 8 * z, fieldW = big ? 440 : 220, gap = 8 * z;
@@ -37,7 +37,7 @@ namespace GD.Features.CloudSave.View
             int titleH = 14 + 8 * z;
             int needed = (warn.Length > 0 ? warn.Length * line + 3 * z : 0) + rows.Length * step + 2 * z + MessageHeight + 4 * z + fh;
             var withTitle = needed + titleH <= h;
-            int y = Math.Max(0, (h - needed - (withTitle ? titleH : 0)) / 3);
+            int y = Top(needed + (withTitle ? titleH : 0));
             if (withTitle) { Kit.Text(root, title, x0, y, Palette.Text, 2); y += titleH; }
             foreach (var l in warn) { Kit.Text(root, l, w / 2f, y, Palette.Bad, z, .5f); y += line; }
             if (warn.Length > 0) y += 3 * z;
@@ -83,7 +83,7 @@ namespace GD.Features.CloudSave.View
         void RestoreForm()
         {
             int line = 11 * z, total = 14 + 8 * z + 3 * line + 8 * z + fh;
-            int y = Math.Max(0, (h - total) / 3), x = w / 2;
+            int y = Top(total), x = w / 2;
             Kit.Text(root, RestoreKey, x, y, Palette.Text, 2, .5f);
             y += 14 + 8 * z;
             if (!account.OlderCopy(out var when, out var level))

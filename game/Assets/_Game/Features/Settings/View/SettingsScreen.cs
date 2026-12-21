@@ -6,12 +6,18 @@ using UnityEngine;
 namespace GD.Features.Settings.View
 {
     /// <summary>The inside of the Settings screen (the gear in the menu row; decisions 2026-12-13 "Settings are one level"): the sections as tabs across the top (Graphics, then the ones other features and plugins add:
-    /// Achievements, Account, Debug), and the chosen section below as one list that scrolls when it is longer than the page. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into
+    /// Achievements, Account, Debug), and the chosen section below as one list; the panel is as high as that section needs (<see cref="ScreenPanel"/>)
+    /// and the list scrolls when it is longer than the screen. A section is a screen made like any menu screen (<see cref="ScreenFill"/>) and is built into
     /// the page; the page follows the Sim like the screen would (<see cref="IScreenRefresh"/> is passed on). The chosen section is remembered while the game runs, also when the screen is built again. A scenario's
     /// snapshot picks a section by its id as the tab (<see cref="IScreenPose"/>).</summary>
     public sealed class SettingsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public const string Graphics = "Graphics";
+
+        /// <summary>The panel a desktop wishes (art units): how wide its inside is, and the inside height it is centred for (a tall section: the top edge stays put). A phone takes the full width.</summary>
+        public const int Width = 496, Stand = 440;
+
+        public static Vector2 Wish(bool big) => big ? new Vector2(float.PositiveInfinity, float.PositiveInfinity) : new Vector2(Width, Stand);
 
         /// <summary>The section shown: kept for the whole run, so a rebuild (a new GUI size) stays where the player was.</summary>
         static string chosen = Graphics;
@@ -19,8 +25,9 @@ namespace GD.Features.Settings.View
         HudSlots slots;
         RectTransform pane, root, page;
         UiScroll scroll;
+        ScreenPanel panel;
         bool big;
-        int tapMin;
+        int tapMin, room, top;   // room: the most this screen's content can be high; top: where the section starts under the tabs
         readonly List<string> ids = new List<string>();
 
         /// <summary>The id of the section shown (pictures and tests read it).</summary>
@@ -36,6 +43,8 @@ namespace GD.Features.Settings.View
             slots = hud; big = isBig; tapMin = hud.TapMin;
             SettingsSections.TapMin = tapMin;   // the plugins' sections read it (the HUD set it from data/hud.json when it started)
             root = (RectTransform)transform;
+            panel = GetComponent<ScreenPanel>();
+            room = panel ? panel.Room : (int)root.sizeDelta.y;
             Build();
         }
 
@@ -48,10 +57,11 @@ namespace GD.Features.Settings.View
             foreach (var s in slots.Sections) { ids.Add(s.Id); titles.Add(s.Title); }
             foreach (var s in SettingsSections.All) { ids.Add(s.Id); titles.Add(s.Title); }
             if (!ids.Contains(chosen)) chosen = Graphics;
-            int th = big ? tapMin : 24, gap = big ? 8 : 4, top = th + (big ? 12 : 8);
+            int th = big ? tapMin : 24, gap = big ? 8 : 4;
+            top = th + (big ? 12 : 8);
             Kit.Tabs(root, 0, 0, th, titles.ToArray(), ids.IndexOf(chosen), i => Choose(ids[i]), big ? 1.6f : 1f, gap);
             Kit.Rule(root, 0, th + (big ? 6 : 4), (int)root.sizeDelta.x, .25f);
-            page = Kit.Rect("Page", root, 0, top, (int)root.sizeDelta.x, Mathf.Max(0, (int)root.sizeDelta.y - top));
+            page = Kit.Rect("Page", root, 0, top, (int)root.sizeDelta.x, Mathf.Max(0, room - top));
             Fill();
         }
 
@@ -73,8 +83,7 @@ namespace GD.Features.Settings.View
             for (var i = page.childCount - 1; i >= 0; i--) Gone(page.GetChild(i).gameObject);
             int w = (int)page.sizeDelta.x, h = (int)page.sizeDelta.y;
             scroll = UiScroll.Make(page, 0, 0, w, h);
-            pane = scroll.Content;
-            pane.sizeDelta = new Vector2(w, h);   // a section is built into the page's size, like a screen
+            pane = Kit.Rect("Section", scroll.Content, 0, 0, w, h);   // a section is built into all the room there is, like a screen; the panel follows what it uses, never the other way
             if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin);
             else
             {
@@ -83,16 +92,30 @@ namespace GD.Features.Settings.View
                 fill ??= slots.ScreenOf(chosen);
                 fill?.Invoke(pane, big);
             }
-            scroll.FitContent();
+            Fit();
         }
 
-        static void Gone(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+        /// <summary>Makes the panel as high as the section reaches; a section longer than the screen scrolls.</summary>
+        void Fit()
+        {
+            var need = UiScroll.Reach(pane);
+            var high = panel ? panel.Fit(top + need) - top : room - top;
+            var size = new Vector2(page.sizeDelta.x, Mathf.Max(0, high));
+            if (page.sizeDelta != size) page.sizeDelta = scroll.Viewport.sizeDelta = size;
+            scroll.FitContent(need);
+        }
+
+        static void Gone(GameObject go)
+        {
+            go.SetActive(false);   // Destroy waits for the end of the frame: it must not count in this frame's height
+            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+        }
 
         public void Refresh()
         {
             if (!pane) return;
             foreach (var screen in pane.GetComponents<IScreenRefresh>()) screen.Refresh();
-            scroll.FitContent();   // a section that rebuilt itself may have grown
+            Fit();   // a section that rebuilt itself may have grown or shrunk
         }
     }
 }
