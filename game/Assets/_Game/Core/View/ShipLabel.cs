@@ -41,6 +41,8 @@ namespace GD.Core.View
         public Color32 AlertColor;
         /// <summary>The friendly pilots' smaller look (<see cref="MarkLook"/>).</summary>
         public bool Quiet;
+        /// <summary>The label hangs under the thing instead of standing over it (Mining's HOLD FULL under the ship).</summary>
+        public bool Below;
     }
 
     /// <summary>The label over one ship, drawn in the world (docs/design/07-ui-controls.md → Fighting): a small world-space canvas that <see cref="ShipLabels"/> puts, every frame, above the ship, turned to the camera and scaled so it keeps one size on the screen.
@@ -64,7 +66,7 @@ namespace GD.Core.View
         CanvasGroup pillBlink;
         float shownHp = -2f, shownShield = -2f;
         int leadKey = int.MinValue;
-        bool barsOn, hasTag, ranked, leveled, alertOn, dirty = true;
+        bool below, barsOn, hasTag, ranked, leveled, alertOn, dirty = true;
         object nameRef, tagRef;
         Color32 shownColor;
 
@@ -128,6 +130,7 @@ namespace GD.Core.View
                 tagText.gameObject.SetActive(hasTag);
                 dirty = true;
             }
+            if (i.Below != below) { below = i.Below; root.pivot = new Vector2(.5f, below ? 1f : 0f); }
             if (!i.Color.Equals(shownColor)) { shownColor = i.Color; nameText.Color = i.Color; tagText.Color = i.Color; }
             var key = i.RankOf != null ? -i.Level - 1 : i.Level;
             if (key != leadKey) { leadKey = key; Lead(i); dirty = true; }

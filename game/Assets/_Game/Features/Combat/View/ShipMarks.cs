@@ -4,13 +4,15 @@ using UnityEngine;
 namespace GD.Features.Combat.View
 {
     /// <summary>Everything the fight writes over the ships, in the 3D scene (docs/design/07-ui-controls.md → Fighting): the label of every NPC ship the camera sees (name, tag, the alert mark; the shared <see cref="ShipLabels"/>), the bars of the focused one among them,
-    /// and its four corner brackets (<see cref="ShipBrackets"/>). Each is a small world-space canvas that is put on its ship every frame, after the camera and the bodies have moved, turned the way the camera looks and scaled so that it keeps one size on the screen;
+    /// and its four corner brackets (<see cref="WorldBrackets"/>). Each is a small world-space canvas that is put on its ship every frame, after the camera and the bodies have moved, turned the way the camera looks and scaled so that it keeps one size on the screen;
     /// it stands a little in front of the ship, on the line from the camera, so the hull never hides it and it never moves against the ship. Its own objects, so removing the feature takes them away.</summary>
     public sealed class ShipMarks
     {
         readonly Transform parent;
         readonly ShipLabels labels;
-        ShipBrackets brackets;
+        /// <summary>The brackets are never smaller than this, in GUI units.</summary>
+        const float MinUnits = 12f;
+        WorldBrackets brackets;
         Camera cam;
         bool bracketed;
 
@@ -19,7 +21,7 @@ namespace GD.Features.Combat.View
         public static ShipMarks Create(Transform parent) => new ShipMarks(parent);
 
         public bool MarkerShown => brackets != null && brackets.Shown;
-        public ShipBrackets Brackets => brackets;
+        public WorldBrackets Brackets => brackets;
         public MarkLook Look => labels.Look;
         public ShipLabel LabelOf(int id) => labels.Of(id);
         public int LabelsShown => labels.Shown;
@@ -36,7 +38,7 @@ namespace GD.Features.Combat.View
             cam = camera; bracketed = false;
             if (!labels.Begin(camera) && brackets != null) return;
             brackets?.Destroy();   // a phone's sizes or a desktop's: made again
-            brackets = new ShipBrackets(parent, labels.Look);
+            brackets = new WorldBrackets(parent);
         }
 
         /// <summary>The label of ship <paramref name="id"/>, whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells: above it. <paramref name="hpShare"/> below 0: no bars. <paramref name="alert"/> above 0: the alert mark, that opaque.</summary>
@@ -51,7 +53,8 @@ namespace GD.Features.Combat.View
             if (!cam || Vector3.Dot(at - cam.transform.position, cam.transform.forward) <= 0f) return;
             bracketed = true;
             var p = labels.Front(at, radius + ShipLabels.Push);
-            brackets.Show(p, cam.transform.rotation, labels.Unit(p), 2f * radius / labels.Unit(at), color);
+            var units = Mathf.Max(2f * radius / labels.Unit(at), MinUnits);
+            brackets.Show(p, cam.transform.rotation, labels.Unit(p), units, color, Mathf.Min(labels.Look.Arm, units / 3f), labels.Look.Line);
         }
 
         /// <summary>The frame's end: labels of ships that were not asked for are gone, and the brackets with them when nothing is focused.</summary>

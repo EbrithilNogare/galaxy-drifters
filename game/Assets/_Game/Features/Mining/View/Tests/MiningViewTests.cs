@@ -67,6 +67,7 @@ namespace GD.Features.Mining.View.Tests
         {
             var root = Game();
             var view = Object.FindAnyObjectByType<MiningView>();
+            view.Marks.Use(1920, 1080, false);   // a batch-mode camera has no screen size: the GUI is sized for a picture
             var sim = root.Driver.Sim;
             view.Draw();
             Assert.AreEqual(0, view.Marks.Shown, "nothing asked for: no corners");
@@ -83,18 +84,22 @@ namespace GD.Features.Mining.View.Tests
             Assert.IsNull(view.Marks.Of(8), "the first rock lost its corners");
             var near = view.Marks.Of(9);
             Assert.NotNull(near);
-            Assert.That(near.parent, Is.SameAs(near.GetComponentInParent<GD.UI.UiRoot>().Full), "the corners follow a rock, so they sit on the whole screen, not the safe area");
-            view.Marks.Tag("HOLD FULL", new Vector2(100f, 100f), 6f, 1080, Color.white);
-            Assert.That(view.Marks.TagParent, Is.SameAs(near.parent), "the HOLD FULL tag follows the ship: on the whole screen too");
-            view.Marks.Tag(null, default, 0, 0, default);
-            Assert.AreEqual(8, near.GetComponent<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
-            Assert.That(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, Is.GreaterThan(0), "the corners are drawn");
+            Assert.That(near.Transform.GetComponent<Canvas>().renderMode, Is.EqualTo(RenderMode.WorldSpace), "the corners follow a rock, so they are in the 3D scene, not on the GUI's screen");
+            var rock = root.Bodies.Of(9).position;
+            Assert.That(Vector3.Distance(near.Position, rock), Is.LessThan(12f), "on the rock, a little toward the camera");
+            Assert.That(Quaternion.Angle(near.Transform.rotation, Object.FindAnyObjectByType<GameCamera>().Camera.transform.rotation), Is.LessThan(0.1f), "turned the way the camera looks");
+            Assert.IsNull(view.Marks.TagLabel, "the hold is not full: no tag");
+            Assert.AreEqual(8, near.Transform.GetComponentInChildren<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
+            Assert.That(near.Transform.GetComponentInChildren<GD.UI.UiRects>().Rects[0].c.r, Is.GreaterThan(0), "the corners are drawn");
             view.PoseTime = 50.05f;
             view.Draw();
-            var closing = near.sizeDelta.x;
+            var closing = near.Units;
             view.PoseTime = 52f;
             view.Draw();
-            Assert.Greater(closing, near.sizeDelta.x, "they snap in: bigger at first, then the size of the rock");
+            Assert.Greater(closing, near.Units, "they snap in: bigger at first, then the size of the rock");
+            var (at, scale) = (near.Position, near.Transform.localScale);
+            view.Draw();
+            Assert.That((near.Position, near.Transform.localScale), Is.EqualTo((at, scale)), "nothing moved: the corners stand exactly where they stood (no snapping to pixels)");
             sim.Send(new Command(Pickups.Cancel, 1));
             root.Driver.Step(1);
             view.Draw();
@@ -103,10 +108,40 @@ namespace GD.Features.Mining.View.Tests
         }
 
         [Test]
+        public void AFullHoldPutsAFlatLabelUnderTheShipInTheWorldAndAnEmptyOneTakesItAway()
+        {
+            var root = Game();
+            var view = Object.FindAnyObjectByType<MiningView>();
+            view.Marks.Use(1920, 1080, false);   // a batch-mode camera has no screen size: the GUI is sized for a picture
+            var sim = root.Driver.Sim;
+            view.Draw();
+            Assert.IsNull(view.Marks.TagLabel, "room in the hold: no label");
+            sim.Send(new Command(Sim.Mining.Fill, 1));
+            root.Driver.Step(1);
+            view.PoseTime = 60f;
+            view.Draw();
+            var tag = view.Marks.TagLabel;
+            Assert.NotNull(tag, "the hold is full");
+            Assert.That(tag.Active, Is.True);
+            Assert.That(tag.Transform.GetComponent<Canvas>().renderMode, Is.EqualTo(RenderMode.WorldSpace), "it follows the ship, so it is in the 3D scene, not on the GUI's screen");
+            var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
+            Assert.Less(cam.WorldToViewportPoint(tag.Position).y, cam.WorldToViewportPoint(root.Bodies.Of(1).position).y, "under the ship");
+            var at = tag.Position;
+            view.Draw();
+            Assert.That(tag.Position, Is.EqualTo(at), "nothing moved: the label stands exactly where it stood");
+            sim.World.Find<Hold>().Get(1).Items.Clear();
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.IsNull(view.Marks.TagLabel, "room again: the label is gone");
+            view.PoseTime = null;
+        }
+
+        [Test]
         public void TheGameDrawsTheRocksOfTheDataAndThePickupLetsPiecesFlyBeforeItBreaksUp()
         {
             var root = Game();
             var view = Object.FindAnyObjectByType<MiningView>();
+            view.Marks.Use(1920, 1080, false);   // a batch-mode camera has no screen size: the GUI is sized for a picture
             view.Draw();
             var sim = root.Driver.Sim;
             Assert.GreaterOrEqual(view.Rocks, 8, "the 8 rocks of data/rocks.json are all near the start");

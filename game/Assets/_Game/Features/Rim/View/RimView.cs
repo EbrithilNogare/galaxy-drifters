@@ -21,6 +21,8 @@ namespace GD.Features.Rim.View
         RimBits bits;
         RimField field;
         RimWarning warning;
+        RimArrow arrow;
+        ShipLabels scale;   // the size of a GUI unit in the world, for the arrow
         Transform[] falling = System.Array.Empty<Transform>();
         float[] fallingWidth = System.Array.Empty<float>();
         float height, halfLength, now;
@@ -34,6 +36,9 @@ namespace GD.Features.Rim.View
         public int BitsAlive => bits?.Alive ?? 0;
         public int StreaksShown => bits?.Streaks ?? 0;
         public RimWarning Warning => warning;
+        public RimArrow Arrow => arrow;
+        /// <summary>Sizes the arrow for a picture of this many pixels, phone or not (the tests); otherwise the screen the camera draws to decides.</summary>
+        public void Use(int width, int height, bool phone) => scale.Use(width, height, phone);
         /// <summary>A clock for the pulse and the drift of the field: real time unless a picture or a test sets it.</summary>
         public float? PoseTime { get; set; }
 
@@ -69,6 +74,8 @@ namespace GD.Features.Rim.View
                 }
             }
             self.warning = RimWarning.Create(self.transform);
+            self.arrow = new RimArrow(self.transform);
+            self.scale = ShipLabels.Create(self.transform);
             return self;
         }
 
@@ -79,6 +86,7 @@ namespace GD.Features.Rim.View
             bits?.Destroy();
             field?.Destroy();
             warning?.Destroy();
+            arrow?.Destroy();
         }
 
         /// <summary>One frame of drawing (the editmode tests and the pictures call it: Unity runs no LateUpdate there).</summary>
@@ -112,7 +120,8 @@ namespace GD.Features.Rim.View
             Falling = 0;
             foreach (var t in falling) if (t && t.gameObject.activeSelf) t.gameObject.SetActive(false);
             field?.Draw(Vec2.Zero, null, 0f, 0f);
-            warning?.Show(RimWarning.Mode.None, 0f, Vector2.zero, Vector2.zero, 0f);
+            warning?.Show(RimWarning.Mode.None, 0f);
+            arrow?.Hide();
             landed = -1;
         }
 
@@ -173,15 +182,13 @@ namespace GD.Features.Rim.View
             var mode = RimWarning.Mode.None;
             if (storm.Beyond > 0f) mode = RimWarning.Mode.Storm;
             else if (place.Radius > 0f && (pos - place.Middle).Length >= place.Radius - tuning.WarnCells) mode = RimWarning.Mode.Near;
+            warning.Show(mode, clock);
             var cam = view.Camera.Camera;
-            if (!cam || mode != RimWarning.Mode.Storm) { warning.Show(mode, clock, Vector2.zero, Vector2.zero, 0f); return; }
-            var a = cam.WorldToViewportPoint(here);
-            var b = cam.WorldToViewportPoint(here + SimSpace.ToWorld(place.Middle - pos).normalized * 6f);   // the picture of a screen is measured in the art's own units, never in the camera's pixels (a picture is another size)
-            var side = cam.WorldToViewportPoint(here + cam.transform.right * halfLength);
-            var toStar = new Vector2((b.x - a.x) * warning.Width, (b.y - a.y) * warning.Height);   // on the art, y up
-            var ship = new Vector2(a.x * warning.Width, (1f - a.y) * warning.Height);
-            var ring = Mathf.Abs(side.x - a.x) * warning.Width + 24f;   // half the ship's length on the art, and a margin
-            warning.Show(mode, clock, ship, toStar, ring);
+            if (!cam || mode != RimWarning.Mode.Storm) { arrow.Hide(); return; }
+            scale.Begin(cam);
+            var way = SimSpace.ToWorld(place.Middle - pos).normalized;
+            var at = scale.Front(here, halfLength + ShipLabels.Push);   // in front of the ship on the line from the camera: it never moves against the ship
+            arrow.Show(at, cam.transform.rotation, scale.Unit(at), new Vector2(Vector3.Dot(way, cam.transform.right), Vector3.Dot(way, cam.transform.up)), halfLength / scale.Unit(here) + 24f);   // half the ship's length on the screen, and a margin
         }
     }
 }

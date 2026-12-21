@@ -31,6 +31,7 @@ namespace GD.Features.Rim.View.Tests
             root.Driver.Step(2);
             foreach (var sol in Object.FindObjectsByType<GD.Features.Sol.View.SolView>(FindObjectsSortMode.None)) sol.Draw();
             view = Object.FindAnyObjectByType<RimView>();
+            view.Use(1920, 1080, false);   // a batch-mode camera has no screen size: the arrow is sized for a picture
             view.PoseTime = 10f;
             view.Draw();
             return root;
@@ -76,7 +77,7 @@ namespace GD.Features.Rim.View.Tests
             root.Driver.Step(90);
             view.Draw();
             Assert.That(view.Warning.Shown, Is.EqualTo(RimWarning.Mode.Near));
-            Assert.That(view.Warning.ArrowShown, Is.False, "no arrow yet");
+            Assert.That(view.Arrow.Shown, Is.False, "no arrow yet");
             Assert.That(view.Falling, Is.EqualTo(0), "no rock falls inside");
             Assert.That(view.FieldShown, Is.GreaterThan(0), "the drifting field beyond the rim is already in sight");
         }
@@ -97,9 +98,14 @@ namespace GD.Features.Rim.View.Tests
                 if (storms.Get(1).Landed > landed && view.BitsAlive > 0) bursts++;
             }
             Assert.That(view.Warning.Shown, Is.EqualTo(RimWarning.Mode.Storm));
-            Assert.That(view.Warning.ArrowShown, Is.True, "the arrow to the star");
-            Assert.That(view.Warning.ArrowParent, Is.SameAs(view.Warning.ArrowParent.GetComponentInParent<GD.UI.UiRoot>().Full), "it follows the ship, so it sits on the whole screen, not the safe area");
-            Assert.That(Mathf.DeltaAngle(view.Warning.ArrowAngle, 270f), Is.LessThan(25f), "the star is west of the ship: the arrow points left (a turn of 270 degrees from straight down)");
+            Assert.That(view.Arrow.Shown, Is.True, "the arrow to the star");
+            Assert.That(view.Arrow.Canvas.renderMode, Is.EqualTo(RenderMode.WorldSpace), "it follows the ship, so it is in the 3D scene, not on the GUI's screen");
+            var ship = root.Bodies.Of(1).position;
+            Assert.That(Vector3.Distance(view.Arrow.Position, ship), Is.LessThan(20f), "on the ship, a little toward the camera");
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(view.Arrow.Angle, 270f)), Is.LessThan(25f), "the star is west of the ship: the arrow points left (a turn of 270 degrees from straight down)");
+            var was = (view.Arrow.Position, view.Arrow.Angle);
+            view.Draw();
+            Assert.That((view.Arrow.Position, view.Arrow.Angle), Is.EqualTo(was), "nothing moved: the arrow stands exactly where it stood (no snapping to pixels)");
             Assert.That(most, Is.InRange(1, RimTuning.Of(GameData.Load()).MaxRocks), "rocks in the air, under the cap");
             Assert.That(streaks, Is.GreaterThan(0), "each with a streak");
             Assert.That(bursts, Is.GreaterThan(0), "a burst for the rocks that landed");

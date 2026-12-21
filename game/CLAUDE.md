@@ -9,7 +9,7 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 - Engine-free code (`Core/Sim`, `Data`, later `Features/*/Sim`) is built and tested outside Unity too: `node tools/dotnet.js test` (NUnit 4 tests in `Tests~/`, which Unity ignores).
 
 ## What belongs to a thing in the world lives in the world
-- A label, bracket, bar, marker or warning that follows a ship, rock, station or place is a 3D object (a world-space canvas or a mesh, parented to it or put at its world position), never a screen-space canvas moved every frame from `WorldToScreenPoint` / `WorldToViewportPoint`: that flickers against the thing it marks (user rule 2026-12-21).
+- A label, bracket, bar, marker or warning that follows a ship, rock, station or place is a 3D object (a world-space canvas or a mesh, parented to it or put at its world position), never a screen-space canvas moved every frame from `WorldToScreenPoint` / `WorldToViewportPoint`: that flickers against the thing it marks (user rule 2026-12-21). `tools/check.js` fails a new use outside its allow-list (`tools/check/world.js`).
 - Screen space is for the HUD and the screens only. Core/View `ShipLabels` is the model: one shared 3D label class, drawn through the camera at one size on screen.
 
 ## Never hand-edit Unity's files

@@ -39,8 +39,13 @@ namespace GD.Features.Mining.Editor
             Snapshot.DrawAll(root);   // the rock is in the queue
             for (int i = 0; i < 300 && sim.World.Find<Errand>().Get(1).Count > 0; i++) root.Driver.Step(1);
             Snapshot.DrawAll(root);   // reached with a full hold: refused
-            Debug.Log($"Snapshot: refused rocks {mining.Refused}, tag \"{mining.Marks.TagText}\"");
-            HudShot.Crisp(() => HudShot.Take(root, cam, hud, 1920, 1080, false, "cargo-full", h => BracketShot.Marks(mining, cam, h, 200.09f)));
+            Debug.Log($"Snapshot: refused rocks {mining.Refused}, tag \"{mining.Marks.TagLabel?.Name}\"");
+            HudShot.Crisp(() =>
+            {
+                mining.PoseTime = 200.09f;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "cargo-full");
+                HudShot.Take(root, cam, hud, 844, 390, true, "cargo-full-phone");
+            });
             mining.PoseTime = null;
             sim.World.Find<Hold>().Get(1).Items.Clear();
             root.Driver.Step(1);

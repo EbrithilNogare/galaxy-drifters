@@ -31,9 +31,6 @@ namespace GD.Features.Mining.View
         /// <summary>Rocks the Sim refused because the hold was full (its <see cref="Sim.Mining.Full"/> event, caught after every tick), and when (the corners' clock): their corners flash red for a while.</summary>
         readonly Dictionary<int, float> refused = new Dictionary<int, float>();
         readonly List<int> refusedNow = new List<int>();
-        /// <summary>The ship's half length on the plane, by the model it was measured on (measured once per model, not every frame).</summary>
-        Transform measured;
-        float halfLength;
         readonly List<int> over = new List<int>();
         Color32 fullColour;
 
@@ -46,7 +43,7 @@ namespace GD.Features.Mining.View
             self.view = view;
             self.pickup = PickupTuning.Of(view.Data);
             self.tuning = MiningTuning.Of(view.Data);
-            self.brackets = Brackets.Create(self.tuning);
+            self.brackets = Brackets.Create(self.transform, self.tuning);
             ColorUtility.TryParseHtmlString(self.tuning.Full, out var full);
             self.fullColour = full;
             self.set = Resources.Load<ModelSet>(Models);
@@ -108,22 +105,22 @@ namespace GD.Features.Mining.View
                 var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
                 rock.Update(now, taken == 0 ? -1f : (now - taken) / sim.World.Pickups.Get(id).Ticks(pickup), ship ? ship.position : rock.Root.position);
             }
+            var cam = view.Camera.Camera;
+            if (!cam) return;
+            brackets.Begin(cam);
             Mark(sim, store, clock);
             Full(ship, isFull, clock);
+            brackets.End();
         }
 
         /// <summary>While the hold is full, "HOLD FULL" under the ship in the warning colour; it blinks while a refusal is fresh.</summary>
         void Full(Transform ship, bool isFull, float clock)
         {
-            var cam = view.Camera.Camera;
-            if (!isFull || !ship || !cam) { brackets.Tag(null, default, 0, 0, default); return; }
+            if (!isFull || !ship) return;
             var fresh = false;
             foreach (var at in refused.Values) if (clock - at < tuning.FullSeconds) fresh = true;
             var c = fresh && Mathf.Repeat(clock * 6f, 1f) < 0.5f ? (Color32)Color.white : fullColour;
-            var a = cam.WorldToScreenPoint(ship.position);
-            if (measured != ship) { measured = ship; halfLength = ModelParts.BoundsOf(ship.gameObject).extents.z; }   // a new model (another class boarded): measured again
-            var b = cam.WorldToScreenPoint(ship.position - Vector3.forward * halfLength);
-            brackets.Tag("HOLD FULL", a, Mathf.Abs(a.y - b.y) + 6f, cam.pixelHeight, c);
+            brackets.Tag(ship, "HOLD FULL", c);
         }
 
         /// <summary>The rocks the ship has been told to take, in the order of its queue (the one it flies to first).</summary>
@@ -139,15 +136,12 @@ namespace GD.Features.Mining.View
         /// <summary>The four corners on the rocks that are asked for: bright on the one flown to, dim on those waiting (<see cref="asked"/> is in queue order). Only rocks count: a wreck in the queue has its own look.</summary>
         void Mark(Simulation sim, Store<Rock> store, float clock)
         {
-            brackets.Begin();
-            var cam = view.Camera.Camera;
             bool first = true;
-            for (int i = 0; i < asked.Count && cam; i++)
+            for (int i = 0; i < asked.Count; i++)
             {
                 var id = asked[i];
                 if (store == null || !store.Has(id) || !rocks.TryGetValue(id, out var rock) || !rock.Alive || sim.World.Pickups.Get(id).Taken != 0) continue;
-                if (cam.WorldToScreenPoint(rock.Root.position).z <= 0f) continue;
-                Corners(cam, id, rock, store, !first, clock);
+                Corners(id, rock, store, !first, clock);
                 first = false;
             }
             over.Clear();
@@ -155,22 +149,13 @@ namespace GD.Features.Mining.View
             {
                 if (clock - r.Value >= tuning.FullSeconds || clock < r.Value || store == null || !store.Has(r.Key) || !rocks.TryGetValue(r.Key, out var rock) || !rock.Alive || asked.Contains(r.Key)) { over.Add(r.Key); continue; }
                 if (Mathf.Repeat((clock - r.Value) * 6f, 1f) >= 0.6f) continue;
-                Corners(cam, r.Key, rock, store, false, clock, fullColour);
+                Corners(r.Key, rock, store, false, clock, fullColour);
             }
             foreach (var id in over) refused.Remove(id);
-            brackets.End();
         }
 
-        void Corners(Camera cam, int id, RockView rock, Store<Rock> store, bool queued, float clock, Color32? tint = null)
-        {
-            var centre = rock.Root.position;
-            var a = cam.WorldToScreenPoint(centre);
-            if (a.z <= 0f) return;
-            var reach = store.Get(id).Cells * 0.5f * 1.15f;
-            var b = cam.WorldToScreenPoint(centre + cam.transform.right * reach);
-            var c = cam.WorldToScreenPoint(centre + cam.transform.up * reach);
-            brackets.Show(id, a, Mathf.Max(Mathf.Abs(b.x - a.x), Mathf.Abs(c.y - a.y)), cam.pixelHeight, queued, clock, tint);
-        }
+        void Corners(int id, RockView rock, Store<Rock> store, bool queued, float clock, Color32? tint = null) =>
+            brackets.Show(id, rock.Root.position, store.Get(id).Cells * 0.5f * 1.15f, queued, clock, tint);
 
         RockView Make(int id, in Rock data)
         {
