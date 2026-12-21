@@ -25,7 +25,7 @@ article.v h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:cen
 article.v h3 i{font-style:normal;background:var(--line);color:var(--tx);border-radius:3px;padding:0 7px;font-size:13px}
 article.v img{width:100%;height:auto;display:block;border:1px solid #14323f;background:#000;cursor:zoom-in;image-rendering:auto}
 article.v.big{grid-column:1/-1}
-blockquote{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--cy);background:#08131c;font-size:15px}
+blockquote{white-space:pre-wrap;margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--cy);background:#08131c;font-size:15px}
 .grid.txt{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 article.v.big img{cursor:zoom-out}
 article.v p{margin:6px 0 0;font-size:13.5px}
@@ -91,6 +91,35 @@ const TOPICS=[
    m4:'There is a system in the Fence our charts call impossible. Fly there and tell us we are wrong. Nobody here would mind being wrong.',
    m5:'The Wakeful have closed the Sieve. Open it. Earth is sorry it is you. Earth would like you to come back.',
    m6:'Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.'}}
+ ]},
+{id:'intro-script',card:'#245',name:'The intro film: the HR training',
+ q:'A 30-60 s skippable film on the first start, from Earth\'s Mining Office, made of the game\'s own 3D models with text lines over them. It must show mining and fighting, once the ship opening from below as ore rises in (the only shot from below). Three scripts, seven shots each. Pick one (or mix in the note); the shots are then storyboarded with renders.',
+ slots:[{id:'script',label:'Pick the script'}],
+ variants:[
+  {id:'orientation',name:'Orientation video',what:'Slide-show corporate training: bullet slides over live shots. The funniest; Earth never says how bad it is.',texts:{script:
+`1. Earth from space, slow. Slide: WELCOME TO THE NIGHT SHIFT. "Congratulations. You have been selected."
+2. Your Nano leaves the dock. "Your ship is a Nano. It is small. Small is flexible."
+3. Rocks glow in the dark. "Mining is simple. Fly to a rock. The rock does the rest."
+4. FROM BELOW: the belly opens, ore rises in. "Please do not look up while this is happening."
+5. A Wakeful raider crosses the screen. "Some of the rocks have friends. Please do not discuss this with the friends."
+6. Your beam hits the raider. "If necessary, you may defend the company's rocks."
+7. Earth Station, lit. "Bring everything home. The cities on the water are cold. Thank you for your engagement."`}},
+  {id:'veteran',name:'The veteran\'s tape',what:'A tired veteran voice over the same footage, recorded for the next hire. Dry, human, quietly worried.',texts:{script:
+`1. Black. A tape clicks on. "This is for whoever gets my Nano."
+2. Earth, small and grey. "Earth is out of everything except people."
+3. The Nano on the dock, scratched. "She is slow and she is yours."
+4. Rocks glow. "You fly to the rock. You click. That is the whole job."
+5. FROM BELOW: the belly opens, ore rises in. "The good part is the ore coming up through the floor. I never got tired of that."
+6. A Wakeful ship drifts past, silent. "They do not start it. Do not start it."
+7. Earth Station, far. "Bring the iron home. Somebody is cold. Good luck."`}},
+  {id:'safety',name:'The safety film',what:'A cheerful safety film that gets one degree darker every shot. Warm voice, worrying details in the background.',texts:{script:
+`1. A smiling pictogram miner. "SAFETY FIRST. Welcome to your first day."
+2. The Nano, perfect and clean. "Your ship has been inspected. Most of it."
+3. A rock, glowing. "Rocks are friends. Some rocks are bigger friends."
+4. FROM BELOW: the belly opens, ore rises in. "Remember: ore goes up. Pilots do not."
+5. In the dark behind the rock, hulls drifting. "If you see a ship that is not moving, it is resting. Let it rest."
+6. A beam, a small explosion. "In case of a disagreement, use the beam. Politely."
+7. A hand stamps APPROVED on the screen. "Report to Earth Station. We have noted your name."`}}
  ]}
 ];
 const $=id=>document.getElementById(id);
