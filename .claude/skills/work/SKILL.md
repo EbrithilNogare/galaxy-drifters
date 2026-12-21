@@ -12,7 +12,7 @@ https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK (`db_query`, `db_write`; slug 
 - **Epic** (`type: "epic"`): something the user can play at its end. One epic is `doing`; the user tests it when its stories are done, and their feedback goes before new stories.
 - **Story**: one feature the player notices = one card, one builder, one commit. `{ ticket (#N, next = highest + 1), model, effort (what a session starts with for it, from the table below; "start ticket #N" means read the card and use these), title, note, status, type, priority 1-3, size S|M|L, milestone, epic, blockedBy, steps, question, answer, order }`. `steps`: the checklist `[{ t, done }]`; its tasks are never cards of their own. `type`: design, art, story, balance, code, server, tools.
 - **Status**: `idea` (the backlog) → `ready` (a story of the active epic) → `doing` → `done`.
-- **Next story** = `ready`, its epic is `doing`, nothing in `blockedBy` unfinished; then lowest `priority`, then `order`.
+- **Next story** = first a **user complaint**: a card with `from: "user"` (what the user complained about or asked for in playtests, the Models page or chat), `ready`, nothing in `blockedBy` unfinished, lowest `order` first; only when none is left, a `ready` story of the `doing` epic (lowest `priority`, then `order`). A new complaint becomes a card with `from: "user"`, `priority: 1` before anything else is started.
 - New ideas and leftovers go to the backlog as one line. The backlog is sorted only between epics: then merge, drop, and pick the next epic with the user.
 
 ## One story
