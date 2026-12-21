@@ -126,3 +126,28 @@ register('wreck_old', 'wreck', ship_wreck(False, 8))
 draw('salvage_crate', 'salvage', salvage)
 for n, f in (('teeth', teeth), ('silk', silk), ('gel', gel), ('glyphs', glyphs)):
     draw('drop_' + n, 'drop', f)
+
+def mine(b):
+    """A raider's mine (spec art/specs/mine_raider.md): an upright drum, six welded contact spikes, a red lamp on the lid."""
+    with b.flat():
+        b.prism(hexagon(.34), -.42, .30, 'metal_dark')                                    # the drum
+        for z in (-.30, .10): b.prism(hexagon(.355), z, z + .09, 'hazard')                  # two worn bands
+        b.prism(hexagon(.28), .30, .40, 'metal_mid', top='metal_black')                     # the lid
+        b.prism(hexagon(.28), -.52, -.42, 'metal_black')
+    b.ring(hexagon(.27), hexagon(.19), .40, .46, 'hazard')                                  # clamp ring
+    b.cyl((0, 0, .40), (0, 0, .54), .15, .11, 10, 'lamp_r')                              # the eye
+    for k, (bend, reach) in enumerate(((0, .78), (.09, .70), (-.05, .82), (.04, .74), (-.10, .80), (.06, .72))):
+        a = math.pi / 6 + k * math.pi / 3 + bend; c, s = math.cos(a), math.sin(a); z = -.08 + (.07 if k % 2 else -.05)
+        b.box(.33 * c, .33 * s, z - .10, .16, .16, .20, 'metal_black')                       # the weld plate
+        b.cyl((.30 * c, .30 * s, z), (reach * c, reach * s, z + .04), .075, .055, 6, 'metal_mid')
+        b.cyl((reach * c, reach * s, z + .04), ((reach + .13) * c, (reach + .13) * s, z + .045), .10, .07, 6, 'metal_light')
+        if k in (1, 4): b.cyl((.36 * c, .36 * s, z + .16), (.60 * c, .60 * s, z + .05), .03, .03, 5, 'metal_black')   # a stay wire's rod on two of them
+
+def build_mine(name='mine_raider'):
+    root = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(root)
+    b = kit.B(); mine(b)
+    body = bpy.data.objects.new('mine_body', b.mesh('mine_body')); bpy.context.scene.collection.objects.link(body); body.parent = root
+    e = bpy.data.objects.new('light_red_0', None); e.empty_display_size = .03; bpy.context.scene.collection.objects.link(e); e.parent = root; e.location = (0, 0, .75)
+    return root
+
+register('mine_raider', 'mine', build_mine)
