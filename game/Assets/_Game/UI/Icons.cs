@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop" };
+        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find" };
 
         static VectorLayer[] Source(string id)
         {
@@ -52,6 +52,10 @@ namespace GD.UI
                 "Check" => new[] { S("M5 12.8l4.6 4.7L19 7") },   // a day taken (the daily reward)
                 "Jump" => new[] { S("M5 12h14M13.5 6.5l5.5 5.5-5.5 5.5") },   // an arrow east, centred: the jump key turns it toward the neighbour
                 "Stop" => new[] { S("M7.5 7.5h9v9h-9z") },   // stop a charge
+                "Collect" => new[] { S("M12 3.5v10M7.5 9.5l4.5 4.5 4.5-4.5M4.5 15.5v5h15v-5") },   // an order's kinds (the Map's flags): an arrow down into a tray
+                "Deliver" => new[] { S("M3.5 8l6-3 6 3v6.5l-6 3-6-3zM3.5 8l6 3 6-3M9.5 11v6.5M18.5 9.5l2.5 2.5-2.5 2.5") },   // a parcel and an arrow on
+                "Hunt" => new[] { S("M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"), F("M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0") },   // a crosshair
+                "Find" => new[] { S("M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.3 15.3l5.2 5.2") },   // a magnifier
                 "Ore" => new[] { S("M7.5 4l7.5-1 5.5 6-1.8 8.5-8 3.5-6.7-5.5z"), F("M10.2 9.2l3.8-1.2 2.4 3.6-2.6 3.4-3.6-1.6z") },   // a rock with a bright vein: tinted by the ore's colour (the Map screen)
                 "Lode" => new[]
                 {

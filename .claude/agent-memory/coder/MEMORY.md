@@ -35,3 +35,4 @@ How to work here, one short line each. Delete what no longer helps.
 - After a `data/` change: `node tools/data.js`, `node server/gen-config.cjs`; after a doc change: `node tools/docs.js`.
 - Before the report compare `git status` with your own file list.
 - `shot` runs every SnapshotShot in ONE game (order = number): earlier shots leave orders, hold and offers; a new shot sets what it shows by hand (`Orders.MainDone`, `Offers`, `Hold.Items`).
+- A shot that presses a screen's key (`onClick.Invoke`) rebuilds the screen: `return` after the first press, or the loop reads destroyed buttons and the whole `shot` run aborts.

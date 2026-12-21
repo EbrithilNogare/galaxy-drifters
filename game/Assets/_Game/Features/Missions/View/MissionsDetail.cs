@@ -117,20 +117,21 @@ namespace GD.Features.Missions.View
             y = gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);
             y += 6 * t;
 
-            int count2 = hunt ? 1 : isMain ? 3 : 4, perRow = count2, gap = 6 * z, bw = Mathf.Min(110 * z, (w - (perRow - 1) * gap) / perRow);
+            int count2 = hunt ? 2 : isMain ? 3 : 4, perRow = count2, gap = 6 * z, bw = Mathf.Min(110 * z, (w - (perRow - 1) * gap) / perRow);
             int rows = (count2 + perRow - 1) / perRow, by = Mathf.Min(y, top + h - rows * rh - (rows - 1) * gap), bx = x, put = 0;
             var key = chosen;
             void Next() { put++; bx += bw + gap; if (put % perRow == 0) { bx = x; by += rh + gap; } }
-            if (!hunt)   // a hunt has nothing to hand in and no point to fly to: its kills count by themselves
+            if (!hunt)   // a hunt has nothing to hand in: its kills count by themselves
             {
                 var give = Kit.Button(root, bx, by, bw, rh, deliver && main.Loads ? "Load" : "Hand in", () => Send(MissionsFeature.GiveOf(key)), z);
                 give.Interactable = MissionsView.CanGive(view, Sim, view.Player, o, key);
                 give.SetOn(give.Interactable);
                 Next();
-                var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
-                Kit.Button(root, bx, by, bw, rh, "Set course", () => { if (toPlace) Sim.Send(new Command(Commands.MoveTo, view.Player, main.Goal.At)); else Course(station); }, z);
-                Next();
             }
+            var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
+            var place = toPlace ? main.Goal.At : (Vec2?)null;
+            Kit.Button(root, bx, by, bw, rh, "Set course", () => SetCourse(key, place, hunt ? null : station), z);
+            Next();
             var tracked = o.Track == key;
             var taking = isMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so
             Kit.Button(root, bx, by, bw, rh, tracked ? "On HUD" : taking ? "Take" : "Track", () => Send(MissionsFeature.TrackOf(tracked ? null : key)), z).SetOn(tracked);

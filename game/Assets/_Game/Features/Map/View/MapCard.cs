@@ -40,7 +40,7 @@ namespace GD.Features.Map.View
         {
             var height = y + 12;
             var side = (big ? tapMin : 40) + 40;
-            float top = H - height - Clear, railBottom = 14 + 3 * ((big ? tapMin : 40) + 8);
+            float top = Mathf.Max(H - height - Clear, chipsBottom > 0f ? chipsBottom + 6 : 0f), railBottom = 14 + 3 * ((big ? tapMin : 40) + 8);
             var onRight = starX < .5f;
             float right = top < railBottom + 4 ? W - width - side - 4 : W - width - Clear, left = 16;
             if (star.HasValue && starWhere != null)   // never over the star the card is about, and over as few others as can be
@@ -105,6 +105,7 @@ namespace GD.Features.Map.View
                 y = Paragraph(t, "Ore: " + ores + ". Rocks pay x" + node.Rich.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + ".", x, y, inner, Palette.White, ts * .9f) + 2;
             }
             if (node.Rule.Length > 0) y = Paragraph(t, tune.Rule(node.Rule), x, y, inner, Palette.Bad, ts * .9f) + 2;
+            y = OrdersBlock(t, s, x, y, inner);
             var joins = "";
             foreach (var n in plan.Neighbours(s)) if (n >= 0) joins += (joins.Length > 0 ? ", " : "") + plan.Systems[n].Name;
             y = Paragraph(t, "Jump links: " + joins, x, y, inner, Palette.Dim, ts * .9f) + 8;

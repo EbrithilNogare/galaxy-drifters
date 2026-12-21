@@ -19,7 +19,7 @@ namespace GD.Features.Missions.View
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
-            view.Hud.OrderSystem = (sim, player) => MineSystem(view, sim, player);
+            view.Hud.Flags((sim, player, into) => Flags(view, sim, player, into));
             Comms.Start(view);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
         }
@@ -63,13 +63,14 @@ namespace GD.Features.Missions.View
             return ", mine it in " + m.PlaceWhere;
         }
 
-        /// <summary>The system the main mission sends the player to mine in, for the Galaxy map's mark; null when it sends nowhere.</summary>
-        static string MineSystem(ViewContext view, Simulation sim, int player)
+        /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
+        internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
+
+        /// <summary>The Galaxy map's flags: where the open step of each order is (<see cref="OrderFlags"/>).</summary>
+        internal static void Flags(ViewContext view, Simulation sim, int player, List<OrderFlag> into)
         {
-            if (!Of(sim, player, out var o)) return null;
-            var m = MissionsFeature.Current(view.Data, o);
-            if (m == null || m.Delivers || m.PlaceSystem == null) return null;
-            return m.Hunts || Hold.Count(sim.World, player, m.Resource) < m.N - o.Progress ? m.PlaceSystem : null;
+            if (!Of(sim, player, out var o)) return;
+            OrderFlags.Of(view.Data, Home(view), o, res => Hold.Count(sim.World, player, res), into);
         }
 
         /// <summary>A hunt in words for the HUD: "destroy 5 Wakeful in The Sieve (2/5)" there; elsewhere the way is added: "destroy 5 Wakeful (2/5), go to The Sieve".</summary>

@@ -190,10 +190,16 @@ namespace GD.Features.Missions.View
         }
 
 
-        /// <summary>Flies the ship to the order's station (Core's move command, like a tap there) and closes nothing: the screen stays until Close.</summary>
-        void Course(string station)
+        /// <summary>Set course: opens the Map on the star system of the order's open step with its flag picked (the Map's card tells the way), and, when that step is in the system the ship is in, points the ship at it
+        /// (Core's move command, like a tap there): at <paramref name="place"/> when there is one, else the station's dock.</summary>
+        void SetCourse(string key, Vec2? place, string station)
         {
-            if (MissionsView.DockOf(Sim.World, station, out var pos)) Sim.Send(new Command(Commands.MoveTo, view.Player, pos));
+            var flags = new List<OrderFlag>();
+            if (Orders(out var o)) OrderFlags.Of(view.Data, MissionsView.Home(view), o, res => Hold.Count(Sim.World, view.Player, res), flags);
+            Vec2? dock = station != null && MissionsView.DockOf(Sim.World, station, out var pos) ? pos : (Vec2?)null;
+            var (system, moveTo) = OrderFlags.Course(flags, key, view.Hud.Here?.Id, place, dock);
+            if (moveTo.HasValue) Sim.Send(new Command(Commands.MoveTo, view.Player, moveTo.Value));
+            if (system != null) ScreenRemote.Open?.Invoke("Map", -1f, "Galaxy-" + system);
         }
     }
 }

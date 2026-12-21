@@ -16,7 +16,7 @@ namespace GD.Features.Map.View.Tests
     /// <summary>The Map screen on the real game (decisions 2026-12-15): it opens on the system you are in as one flat circle, a tap on it sends the move command to that point of the system (the rim when outside), the course shows,
     /// three icon keys with names change the level by a zoom a second tap ends, the galaxy and universe stars are a dot matrix, a press on a star opens its card, the Jump key cannot be pressed and says why, a galaxy with
     /// no charts shows no names, and on a phone every key is a finger high.</summary>
-    public class MapViewTests
+    public partial class MapViewTests
     {
         [OneTimeSetUp]
         public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");

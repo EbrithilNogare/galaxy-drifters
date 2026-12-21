@@ -214,6 +214,51 @@ namespace GD.Features.Missions.Editor
             });
         }
 
+        static bool fakeHunt;
+
+        /// <summary>Presses the key of this name on the open screen (it makes the screen again, so only one press).</summary>
+        static void Press(HudView hud, string name)
+        {
+            foreach (var b in hud.FrameRoot.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == name) { b.onClick.Invoke(); return; }
+        }
+
+        /// <summary>Orders on the Map (out/unity/orders-map*.png): the Galaxy level with three flags (a find in The Fence, two contracts in Sol with the tracked one lit, and a hunt in The Sieve that only this picture adds by hand,
+        /// since the game has one main order at a time), as Set course opens it on The Fence with the way in the card (desktop and phone), and with the Hunt chip on.</summary>
+        [SnapshotShot(46)]
+        public static void OrdersMap(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                root.Driver.Step(2);
+                ref var o = ref sim.World.Find<Orders>().Get(1);   // earlier pictures left their orders: the road to The Fence by hand, two contracts, the first tracked
+                o.MainDone.Clear(); foreach (var id in new[] { "night-shift", "past-mars", "copper" }) o.MainDone.Add(id);
+                o.Active.Clear(); o.Progress = 0;
+                foreach (var n in new[] { 150, 250 }) o.Active.Add(new Job { Resource = "iron", N = n, Pay = n * 12 / 10, Line = 0 });
+                o.Track = MissionsFeature.Contract(0); o.Version++;
+                root.Driver.Step(2);
+                hud.Slots.Flags((s, p, into) => { if (fakeHunt) into.Add(new OrderFlag("sieve", FlagKinds.Hunt, "x", "The Sieve", false)); });
+                fakeHunt = true;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map", h => ScreenRemote.Open("Map", 5f, "Galaxy-fence"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "orders-map-phone", h => ScreenRemote.Open("Map", 5f, "Galaxy-fence"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map-sol", h => ScreenRemote.Open("Map", 5f, "Galaxy-sol"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "orders-map-hunt", h =>
+                {
+                    ScreenRemote.Open("Map", 5f, "Galaxy");
+                    Press(h, "Chip Hunt");
+                });
+                fakeHunt = false;
+                ScreenRemote.Open("Map", 5f, "Galaxy");   // the chip back on All, the screen shut
+                Press(hud, "Chip All");
+                ScreenRemote.Open("", 0f, null);
+                HudShot.Go(root, hud, false);
+            });
+        }
+
         static MissionsScreen Screen() =>Object.FindAnyObjectByType<MissionsScreen>();
     }
 }
