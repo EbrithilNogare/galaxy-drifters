@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures or short texts. The user picks one variant per slot and leaves a note; picks are saved. Topics: the look of the Missions screen, the intro film script.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures or short texts. The user picks one variant per slot and leaves a note; picks are saved. Topics: the look of the Missions screen.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -57,35 +57,6 @@ const TOPICS=[
   {id:'hall',name:'Order hall',what:'Every order stands as its thing on a pedestal: the parts, the iron, later the enemy to hunt. The chosen one turns on the big disc.',judge:'The same room language as Trade, so the least new work with 3D. It does not show the way there, and iron contracts look alike.'},
   {id:'target',name:'Live target',what:'The whole screen is the thing the order is about, large and in space; the words lie over it on the left, the other orders as tiles along the bottom.',judge:'The strongest mood, best for story missions. Weak for "500 iron".'},
   {id:'slips',name:'Small slips',what:'A panel only as big as its content, the game stays visible beside it. The chosen order with its picture on top, the others as slips under it.',judge:'The smallest and fastest. Still flat, the least like the 3D menus.'}
- ]},
-{id:'intro-script',card:'#245',name:'The intro film: the HR training',
- q:'A 30-60 s skippable film on the first start, from Earth\'s Mining Office, made of the game\'s own 3D models with text lines over them. It must show mining and fighting, once the ship opening from below as ore rises in (the only shot from below). Three scripts, seven shots each. Pick one (or mix in the note); the shots are then storyboarded with renders.',
- slots:[{id:'script',label:'Pick the script'}],
- variants:[
-  {id:'orientation',name:'Orientation video',what:'Slide-show corporate training: bullet slides over live shots. The funniest; Earth never says how bad it is.',texts:{script:
-`1. Earth from space, slow. Slide: WELCOME TO THE NIGHT SHIFT. "Congratulations. You have been selected."
-2. Your Nano leaves the dock. "Your ship is a Nano. It is small. Small is flexible."
-3. Rocks glow in the dark. "Mining is simple. Fly to a rock. The rock does the rest."
-4. FROM BELOW: the belly opens, ore rises in. "Please do not look up while this is happening."
-5. A Wakeful raider crosses the screen. "Some of the rocks have friends. Please do not discuss this with the friends."
-6. Your beam hits the raider. "If necessary, you may defend the company's rocks."
-7. Earth Station, lit. "Bring everything home. The cities on the water are cold. Thank you for your engagement."`}},
-  {id:'veteran',name:'The veteran\'s tape',what:'A tired veteran voice over the same footage, recorded for the next hire. Dry, human, quietly worried.',texts:{script:
-`1. Black. A tape clicks on. "This is for whoever gets my Nano."
-2. Earth, small and grey. "Earth is out of everything except people."
-3. The Nano on the dock, scratched. "She is slow and she is yours."
-4. Rocks glow. "You fly to the rock. You click. That is the whole job."
-5. FROM BELOW: the belly opens, ore rises in. "The good part is the ore coming up through the floor. I never got tired of that."
-6. A Wakeful ship drifts past, silent. "They do not start it. Do not start it."
-7. Earth Station, far. "Bring the iron home. Somebody is cold. Good luck."`}},
-  {id:'safety',name:'The safety film',what:'A cheerful safety film that gets one degree darker every shot. Warm voice, worrying details in the background.',texts:{script:
-`1. A smiling pictogram miner. "SAFETY FIRST. Welcome to your first day."
-2. The Nano, perfect and clean. "Your ship has been inspected. Most of it."
-3. A rock, glowing. "Rocks are friends. Some rocks are bigger friends."
-4. FROM BELOW: the belly opens, ore rises in. "Remember: ore goes up. Pilots do not."
-5. In the dark behind the rock, hulls drifting. "If you see a ship that is not moving, it is resting. Let it rest."
-6. A beam, a small explosion. "In case of a disagreement, use the beam. Politely."
-7. A hand stamps APPROVED on the screen. "Report to Earth Station. We have noted your name."`}}
  ]}
 ];
 const $=id=>document.getElementById(id);
