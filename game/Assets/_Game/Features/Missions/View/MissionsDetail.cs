@@ -158,7 +158,7 @@ namespace GD.Features.Missions.View
             if (b.Lode > 0) Kit.Text(Pane, b.Lode + " LD", vx, y, Palette.Lode, 2 * t); else Kit.Text(Pane, "None", vx, y + 2 * t, Palette.Dim, t);
             y += 19 * t;
             y = Row("XP", "Yes", x, y, w);
-            return gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", b.Deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);
+            return gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", main.Secret || b.Deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);
         }
 
         /// <summary>The keys of an order, in their order: Hand in (Load), Set course, Track, Drop. A hunt has nothing to hand in: its kills count by themselves.</summary>

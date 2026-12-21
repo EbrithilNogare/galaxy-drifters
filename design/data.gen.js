@@ -1926,6 +1926,30 @@ window.GDD_DATA = {
    },
    "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
    "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it."
+  },
+  {
+   "id": "pulse",
+   "thread": "milky",
+   "name": "A pulse in the Fence",
+   "kind": "find",
+   "lode": 5000,
+   "secret": true,
+   "to": {
+    "system": "fence",
+    "where": "The Fence",
+    "x": 280,
+    "y": 190,
+    "radius": 160,
+    "who": "the source of the pulse"
+   },
+   "needs": {
+    "fuel": 2,
+    "level": 14
+   },
+   "gives": "crossing",
+   "givesName": "Crossing black holes",
+   "ask": "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.",
+   "learn": "Something older than Earth taught your ship a road through a black hole. It taught only yours."
   }
  ],
  "modules": [

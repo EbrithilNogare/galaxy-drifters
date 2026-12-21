@@ -12,23 +12,13 @@ namespace GD.App.Sim.Tests
     /// Neither the base nor the technology does anything yet: the mission is card "a pulse in the Fence" and the crossing card "black-hole-crossing".</summary>
     public class SunlighterBaseTests
     {
-        const string Pulse = "pulse-test";
+        const string Pulse = "pulse";
 
         static readonly DataSet Data = AppSimTests.RepoData();
 
         static Landmark Base() => StarSystem.Find(Data, "fence").Landmarks.Single();
 
-        /// <summary>The repo's data with one more main mission after the Sieve: a find of the base from 160 cells that gives the crossing and asks level 14.</summary>
-        static DataSet WithPulse(string technology = "crossing")
-        {
-            var files = AppSimTests.RepoFiles();
-            var b = Base();
-            var mission = "  { \"id\": \"" + Pulse + "\", \"thread\": \"milky\", \"name\": \"A pulse in the Fence\", \"kind\": \"find\", \"lode\": 0,\n" +
-                "    \"to\": { \"system\": \"fence\", \"where\": \"The Fence\", \"x\": " + b.At.X + ", \"y\": " + b.At.Y + ", \"radius\": 160, \"who\": \"the base\" }, \"needs\": { \"level\": 14 },\n" +
-                "    \"gives\": \"" + technology + "\", \"givesName\": \"Crossing\", \"ask\": \"Find it.\", \"learn\": \"It was waiting.\" }";
-            files["missions"] = files["missions"].TrimEnd().TrimEnd(']') + ",\n" + mission + "\n]";
-            return DataSet.Load(files, FeatureList.Topics());
-        }
+        static DataSet WithPulse() => Data;   // the real data holds the mission
 
         static SaveData AfterTheSieve(string system) => new SaveData { System = system, Level = 14, Missions = new MissionsSave { Done = { "night-shift", "past-mars", "copper", "impossible-star", "sieve" } } };
 
@@ -106,6 +96,7 @@ namespace GD.App.Sim.Tests
             var data = WithPulse();
             var missions = data.Get(MainMission.Topic());
             var mission = missions.Single(m => m.Id == Pulse);
+            Assert.That((mission.Goal.At.X, mission.Goal.At.Y), Is.EqualTo((Base().At.X, Base().At.Y)), "it is the base");
             Assert.That((mission.Gives, mission.Needs.Level), Is.EqualTo(("crossing", tech.Level)), "the mission asks the technology's level");
             var sim = Game(data, "fence", out var p);
             Assert.That(MissionsFeature.Owns(missions, Orders(sim, p), "crossing"), Is.False, "before the mission is done");

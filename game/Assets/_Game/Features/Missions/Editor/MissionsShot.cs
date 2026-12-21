@@ -251,6 +251,27 @@ namespace GD.Features.Missions.Editor
             });
         }
 
+        /// <summary>A pulse in the Fence (out/unity/pulse-missions.png): the Active tab with the secret order open, its technology shown as ???.</summary>
+        [SnapshotShot(48)]
+        public static void Pulse(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                HudShot.Go(root, hud, true);
+                var sim = root.Driver.Sim;
+                sim.Send(new Command(MissionsFeature.Skip, 1));
+                root.Driver.Step(2);
+                ref var o = ref sim.World.Find<Orders>().Get(1);
+                foreach (var id in new[] { "night-shift", "past-mars", "copper", "impossible-star", "sieve" }) if (!o.MainDone.Contains(id)) o.MainDone.Add(id);
+                o.Progress = 0; o.Track = MissionsFeature.Main; o.Version++;
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "pulse-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
+                HudShot.Go(root, hud, false);
+            });
+        }
+
         static MissionsScreen Screen() =>Object.FindAnyObjectByType<MissionsScreen>();
     }
 }

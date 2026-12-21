@@ -121,7 +121,7 @@ namespace GD.Features.Missions.Tests
         public void TheJourneysNameTheirFuelInData()
         {
             var main = Data.Get(MainMission.Topic());
-            Assert.That(main.Where(m => m.Needs.Fuel > 0).Select(m => (m.Id, m.Needs.Fuel)), Is.EqualTo(new[] { ("copper", 2), ("impossible-star", 2), ("sieve", 4) }));
+            Assert.That(main.Where(m => m.Needs.Fuel > 0).Select(m => (m.Id, m.Needs.Fuel)), Is.EqualTo(new[] { ("copper", 2), ("impossible-star", 2), ("sieve", 4), ("pulse", 2) }));
             Assert.That(main.Single(m => m.Id == "night-shift").Needs, Is.EqualTo(Needs.None));
         }
 

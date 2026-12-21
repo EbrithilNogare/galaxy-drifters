@@ -84,7 +84,7 @@ namespace GD.Features.Missions.Tests
             for (int i = 0; i < 2; i++) { sim.Step(); seen.AddRange(sim.Events.Items.ToArray()); }
             Assert.That(seen.Exists(e => e.Type == MissionsFeature.MissionDone && e.Entity == p && e.Other == 4000), Is.True);
             Assert.That(Lode(sim, p), Is.EqualTo(lode + 4000));
-            Assert.That((Orders(sim, p).MainDone.Last(), Orders(sim, p).Progress, MissionsFeature.Current(Data, Orders(sim, p))), Is.EqualTo(("sieve", 0, (MainMission)null)));
+            Assert.That((Orders(sim, p).MainDone.Last(), Orders(sim, p).Progress, MissionsFeature.Current(Data, Orders(sim, p))?.Id), Is.EqualTo(("sieve", 0, "pulse")));
         }
 
         [Test]

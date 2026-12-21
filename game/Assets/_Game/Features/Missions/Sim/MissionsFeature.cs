@@ -161,6 +161,8 @@ namespace GD.Features.Missions.Sim
         /// <summary>What finishing it gives besides the lode: an id (<see cref="MissionsFeature.GaveOf"/> builds the event type from it) and the name the screen shows; null when it gives nothing.</summary>
         public string Gives { get; }
         public string GivesName { get; }
+        /// <summary>Earth cannot know what finishing it gives: the Missions screen shows the technology as ??? while the order is open.</summary>
+        public bool Secret { get; }
         /// <summary>The chain that teaches the first minutes (see <see cref="MissionStep"/>); empty for a mission that has none.</summary>
         public MissionStep[] Steps { get; }
         /// <summary>What it asks of the ship and the pilot (data "needs"; <see cref="Needs.None"/> when absent).</summary>
@@ -222,6 +224,7 @@ namespace GD.Features.Missions.Sim
                 if (Gives.Length < 1 || Gives.Length > 32 || Gives.IndexOf(':') >= 0) throw f.Bad("gives", $"is \"{Gives}\", must be 1 to 32 characters without a colon");
                 if (GivesName.Length < 1 || GivesName.Length > 24) throw f.Bad("givesName", $"has {GivesName.Length} characters, must be 1 to 24");
             }
+            Secret = f.Has("secret") && f.Bool("secret");
             Needs = Needs.Read(f);
             Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
