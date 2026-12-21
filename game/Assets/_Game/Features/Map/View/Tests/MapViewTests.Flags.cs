@@ -47,7 +47,7 @@ namespace GD.Features.Map.View.Tests
             var names = screen.GetComponentsInChildren<Image>(true).Select(i => i.name).ToArray();
             CollectionAssert.Contains(names, "Flag sol");
             CollectionAssert.Contains(names, "Flag fence");
-            CollectionAssert.Contains(Words(screen), "x" + sol.Count);
+            CollectionAssert.Contains(Words(screen).Select(w => w.ToUpperInvariant()).ToArray(), "X" + sol.Count);   // the GUI draws capitals
             screen.Pose(5f, "System");
             Assert.IsFalse(screen.GetComponentsInChildren<Image>(true).Any(i => i.name.StartsWith("Flag ")), "flags are the Galaxy level's");
         }
@@ -68,7 +68,7 @@ namespace GD.Features.Map.View.Tests
             PressFlag(screen, "fence");
             Assert.AreEqual("fence", new MapPlan(GameData.Load()).Systems[screen.SystemPicked].Id);
             var words = string.Join(" ", Words(screen));
-            Assert.That(words, Does.Contain("An impossible star").And.Contain("Route: 2 jumps, 2 fuel cells"), "Sol, The Narrows, The Fence");
+            Assert.That(words, Does.Contain("An impossible star").IgnoreCase.And.Contain("Route: 2 jumps, 2 fuel cells").IgnoreCase, "Sol, The Narrows, The Fence");
         }
 
         [Test]
