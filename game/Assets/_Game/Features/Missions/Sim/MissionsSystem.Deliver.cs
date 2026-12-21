@@ -17,6 +17,7 @@ namespace GD.Features.Missions.Sim
         {
             var d = tuning.Deliver;
             if (d == null) return;
+            if (d.Technology != null && !MissionsFeature.Owns(missions, o, d.Technology)) return;   // they come with the technology (the jump drive)
             routes.Clear();
             foreach (var r in d.Routes) if (r.System != home && r.System != system) routes.Add(r);
             if (routes.Count == 0) return;

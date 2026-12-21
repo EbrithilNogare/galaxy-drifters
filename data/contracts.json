@@ -6,7 +6,7 @@
       "{n} {ore}. Earth is building something. Earth is always building something."
     ],
     "deliver": {
-      "rate": 1.7, "offers": 2,
+      "rate": 1.7, "offers": 2, "technology": "jump-drive",
       "amounts": [150, 300, 500, 1000, 2500, 5000, 10000, 20000, 40000],
       "resources": ["iron", "cobalt", "copper"],
       "routes": [

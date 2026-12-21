@@ -37,7 +37,7 @@ namespace GD.App.Sim.Tests
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Husk"), ("rocky", "Cleave"), ("belt", "The Breakers") }));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("red-dwarf"));
             Assert.That(s.Backdrop.Where(b => b.Model != null).Select(b => b.Model).Distinct().OrderBy(m => m), Is.EqualTo(new[] { "planet_moon", "planet_rocky" }), "a dead grey world and the pieces of its ring, no giant");
-            Assert.That(s.Backdrop.Count(b => b.Model == "planet_moon"), Is.GreaterThanOrEqualTo(6), "the ring is broken into pieces");
+            Assert.That(s.Backdrop.Count(b => b.Model == "planet_moon"), Is.InRange(14, 18), "the ring is broken into many pieces on an arc");
             Assert.That(s.CrossSeconds, Is.InRange(400f, 500f), "loop times stay near Sol's");
             Assert.That(s.Zone, Is.EqualTo(data.Get(GD.Features.Map.Sim.StarNode.Topic()).Single(n => n.Id == Id).Zone), "the star map says the same zone");
         }

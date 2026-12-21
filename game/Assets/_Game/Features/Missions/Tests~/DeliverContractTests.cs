@@ -18,9 +18,14 @@ namespace GD.Features.Missions.Tests
         static readonly DeliverTuning Deliver = Tuning.Deliver;
 
         /// <summary>A game in <paramref name="system"/>, over its first station when <paramref name="docked"/>.</summary>
-        static Simulation Game(string system, out int player, bool docked = true, SaveData save = null)
+        static Simulation Game(string system, out int player, bool docked = true, SaveData save = null, bool drive = true)
         {
             save = save ?? new SaveData();
+            if (drive)   // Deliver contracts come with the jump drive: the mission that gives it is done
+            {
+                save.Missions = save.Missions ?? new MissionsSave();
+                if (!save.Missions.Done.Contains("past-mars")) save.Missions.Done.Add("past-mars");
+            }
             save.System = system; save.Home = system;
             var sim = NewGame.Create(1, Data, out player, save, 0);
             sim.Step(3);
@@ -77,6 +82,20 @@ namespace GD.Features.Missions.Tests
                 Assert.That(MissionsFeature.Line(Data, Tuning, j), Does.Not.Contain("{"));
             }
             Assert.That(offers.Where(j => j.Delivers).Select(j => j.Pay), Is.Ordered);
+        }
+
+        [Test]
+        public void NoDeliverOfferComesBeforeTheJumpDriveAndTheyAreOfferedAtOnceWhenItIsGiven()
+        {
+            var sim = Game("sol", out var p, drive: false);
+            Assert.That((Orders(sim, p).Offers.Count(j => !j.Delivers), Deliveries(sim, p)), Is.EqualTo((4, 0)), "no drive, no Deliver offer");
+            sim.Step((int)(Tuning.RefreshMinutes * 60 * Simulation.TickRate) + 1);
+            Assert.That(Deliveries(sim, p), Is.EqualTo(0), "not after a refresh either");
+
+            var main = Data.Get(MainMission.Topic()).Single(m => m.Gives == Deliver.Technology);
+            Orders(sim, p).MainDone.Add(main.Id);
+            sim.Step((int)(Tuning.RefreshMinutes * 60 * Simulation.TickRate) + 1);
+            Assert.That(Deliveries(sim, p), Is.EqualTo(Deliver.Offers), "with the drive they are offered");
         }
 
         [Test]

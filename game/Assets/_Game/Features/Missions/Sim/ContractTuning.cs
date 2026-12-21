@@ -32,9 +32,12 @@ namespace GD.Features.Missions.Sim
         public string[] Resources { get; }
         public DeliverRoute[] Routes { get; }
         public string[] Lines { get; }
+        /// <summary>A technology (data/technologies.json) the pilot must own before Deliver contracts are offered; null: from the start.</summary>
+        public string Technology { get; }
 
         internal DeliverTuning(Fields f)
         {
+            Technology = f.Has("technology") ? f.String("technology") : null;
             Rate = f.Float("rate"); Offers = f.Int("offers"); Amounts = f.Ints("amounts"); Resources = f.Strings("resources"); Routes = f.Records("routes", g => new DeliverRoute(g)); Lines = f.Strings("lines");
             if (!(Rate >= 0 && Rate <= 1000)) throw f.Bad("rate", $"is {Rate}, must be 0 to 1000");
             if (Offers < 1 || Offers > 6) throw f.Bad("offers", $"is {Offers}, must be 1 to 6");
@@ -109,6 +112,7 @@ namespace GD.Features.Missions.Sim
         {
             foreach (var r in Resources) yield return ("resources", r);
             if (Deliver != null) foreach (var r in Deliver.Resources) yield return ("resources", r);
+            if (Deliver?.Technology != null) yield return ("technologies", Deliver.Technology);
             if (Needs.Mission != null) yield return ("missions", Needs.Mission);
         }
 

@@ -217,6 +217,7 @@ namespace GD.Features.Missions.Sim
             if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
             sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
             if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
+            if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
             if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
         }
 
