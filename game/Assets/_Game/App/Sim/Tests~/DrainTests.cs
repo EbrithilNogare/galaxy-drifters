@@ -55,7 +55,7 @@ namespace GD.App.Sim.Tests
             Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "fence", "sieve" }));
             Assert.That(Travel.Uncharted(data, Id), Is.Empty);
             Assert.That(Travel.Gates(data, "fence").Select(g => g.Target), Does.Contain(Id));
-            Assert.That(Travel.Gates(data, "sieve").Select(g => g.Target), Is.EqualTo(new[] { Id }), "the Sieve is reachable now; Greyfield is not built");
+            Assert.That(Travel.Gates(data, "sieve").Select(g => g.Target), Is.EquivalentTo(new[] { Id, "greyfield" }), "the Sieve leads to the Drain and to Greyfield");
             var toDrain = Travel.Gates(data, "fence").Single(g => g.Target == Id);
             var back = Travel.Gates(data, Id).Single(g => g.Target == "fence");
             Assert.That(JumpFeature.Between(toDrain.Degrees, back.Degrees + 180.0), Is.EqualTo(0).Within(1e-3));

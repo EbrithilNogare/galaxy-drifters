@@ -44,5 +44,13 @@
   { "id": "shallows-5", "system": "shallows", "ore": "cobalt", "x": 20,  "y": 78,  "rich": 1.0 },
   { "id": "shallows-6", "system": "shallows", "ore": "iron",   "x": -16, "y": -66, "rich": 1.0 },
   { "id": "shallows-7", "system": "shallows", "ore": "iron",   "x": 108, "y": -34, "rich": 1.0 },
-  { "id": "shallows-8", "system": "shallows", "ore": "cobalt", "x": -118, "y": 46, "rich": 1.0 }
+  { "id": "shallows-8", "system": "shallows", "ore": "cobalt", "x": -118, "y": 46, "rich": 1.0 },
+  { "id": "greyfield-1", "system": "greyfield", "ore": "iron",   "x": -26, "y": 22,  "rich": 1.25 },
+  { "id": "greyfield-2", "system": "greyfield", "ore": "quartz", "x": 38,  "y": -30, "rich": 1.25 },
+  { "id": "greyfield-3", "system": "greyfield", "ore": "iron",   "x": 74,  "y": 26,  "rich": 1.25 },
+  { "id": "greyfield-4", "system": "greyfield", "ore": "iron",   "x": -64, "y": -34, "rich": 1.25 },
+  { "id": "greyfield-5", "system": "greyfield", "ore": "quartz", "x": -102,"y": 30,  "rich": 1.25 },
+  { "id": "greyfield-6", "system": "greyfield", "ore": "iron",   "x": 12,  "y": 70,  "rich": 1.25 },
+  { "id": "greyfield-7", "system": "greyfield", "ore": "iron",   "x": 112, "y": -58, "rich": 1.25 },
+  { "id": "greyfield-8", "system": "greyfield", "ore": "quartz", "x": -20, "y": -78, "rich": 1.25 }
 ]

@@ -5,5 +5,6 @@
   { "id": "fence", "system": "fence", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.9, "ores": ["copper", "titanium"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
   { "id": "drain", "system": "drain", "rimGap": 50, "count": 25, "beltRadius": 205, "beltShare": 0.9, "ores": ["titanium", "quartz"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
   { "id": "kilns", "system": "kilns", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.9, "ores": ["aurelite", "cryonite"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
-  { "id": "shallows", "system": "shallows", "rimGap": 50, "count": 70, "beltRadius": 205, "beltShare": 0.3, "ores": ["iron", "cobalt"], "weights": [3, 2], "richMin": 1.0, "richMax": 1.25, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
+  { "id": "shallows", "system": "shallows", "rimGap": 50, "count": 70, "beltRadius": 205, "beltShare": 0.3, "ores": ["iron", "cobalt"], "weights": [3, 2], "richMin": 1.0, "richMax": 1.25, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "greyfield", "system": "greyfield", "rimGap": 50, "count": 80, "beltRadius": 205, "beltShare": 0.2, "ores": ["iron", "quartz"], "weights": [3, 2], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
 ]

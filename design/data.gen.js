@@ -2304,6 +2304,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "greyfield",
+   "system": "greyfield",
+   "rimGap": 50,
+   "count": 80,
+   "beltRadius": 205,
+   "beltShare": 0.2,
+   "ores": [
+    "iron",
+    "quartz"
+   ],
+   "weights": [
+    3,
+    2
+   ],
+   "richMin": 1,
+   "richMax": 1.5,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -3034,6 +3056,70 @@ window.GDD_DATA = {
    "x": -118,
    "y": 46,
    "rich": 1
+  },
+  {
+   "id": "greyfield-1",
+   "system": "greyfield",
+   "ore": "iron",
+   "x": -26,
+   "y": 22,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-2",
+   "system": "greyfield",
+   "ore": "quartz",
+   "x": 38,
+   "y": -30,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-3",
+   "system": "greyfield",
+   "ore": "iron",
+   "x": 74,
+   "y": 26,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-4",
+   "system": "greyfield",
+   "ore": "iron",
+   "x": -64,
+   "y": -34,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-5",
+   "system": "greyfield",
+   "ore": "quartz",
+   "x": -102,
+   "y": 30,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-6",
+   "system": "greyfield",
+   "ore": "iron",
+   "x": 12,
+   "y": 70,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-7",
+   "system": "greyfield",
+   "ore": "iron",
+   "x": 112,
+   "y": -58,
+   "rich": 1.25
+  },
+  {
+   "id": "greyfield-8",
+   "system": "greyfield",
+   "ore": "quartz",
+   "x": -20,
+   "y": -78,
+   "rich": 1.25
   }
  ],
  "ships": [
@@ -3386,6 +3472,36 @@ window.GDD_DATA = {
     "repair",
     "pickup"
    ]
+  },
+  {
+   "id": "greyfield",
+   "station": "Harrow Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "greyfield2",
+   "station": "Harrow Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
   }
  ],
  "starmap": [
@@ -3514,7 +3630,7 @@ window.GDD_DATA = {
    "kind": "core",
    "own": "people",
    "zone": "frontier",
-   "only": "Earth pilots mining old fields"
+   "only": "Earth pilots mining old fields. Every chart in the station ends at the Breakers, the road the Wakeful come by, and none goes past it"
   },
   {
    "id": "breakers",
@@ -5655,6 +5771,215 @@ window.GDD_DATA = {
     }
    ],
    "encounters": [],
+   "trafficFrom": 520
+  },
+  {
+   "id": "greyfield",
+   "name": "Greyfield",
+   "star": "white dwarf",
+   "zone": "frontier",
+   "bodies": [
+    {
+     "name": "Slag",
+     "type": "rocky",
+     "au": 0.1,
+     "period": 14.9,
+     "l0": 250,
+     "e": 0.04,
+     "peri": 30
+    },
+    {
+     "name": "Harrow",
+     "type": "rocky",
+     "au": 0.3,
+     "period": 77.4,
+     "l0": 120,
+     "e": 0.03,
+     "peri": 200,
+     "station": "piers"
+    },
+    {
+     "name": "Cairn",
+     "type": "rocky",
+     "au": 0.55,
+     "period": 192.2,
+     "l0": 20,
+     "e": 0.05,
+     "peri": 310
+    },
+    {
+     "name": "The Old Fields",
+     "type": "belt",
+     "au": 0.9
+    }
+   ],
+   "backdropBodies": [
+    {
+     "name": "Dross",
+     "type": "moon",
+     "au": 0.0012,
+     "period": 6.4,
+     "l0": 200,
+     "around": "Harrow"
+    }
+   ],
+   "startX": 0,
+   "startY": 0,
+   "starX": -240,
+   "starY": 90,
+   "crossSeconds": 430,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Harrow Station",
+     "body": "Harrow",
+     "model": "station_piers",
+     "x": -84,
+     "y": -88,
+     "cells": 140
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "white-hot",
+     "layer": "planets",
+     "x": 205,
+     "y": -95,
+     "depth": 190,
+     "size": 6
+    },
+    {
+     "id": "harrow",
+     "body": "Harrow",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 60,
+     "y": 70,
+     "depth": 130,
+     "size": 30,
+     "tint": "#9fa3a8",
+     "mute": 0.95
+    },
+    {
+     "id": "dross",
+     "body": "Dross",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 22,
+     "depth": 128,
+     "size": 5,
+     "tint": "#a8aaac",
+     "mute": 0.65
+    },
+    {
+     "id": "slag",
+     "body": "Slag",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 170,
+     "size": 6,
+     "tint": "#706f6e",
+     "mute": 0.85
+    },
+    {
+     "id": "cairn",
+     "body": "Cairn",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 150,
+     "size": 8,
+     "tint": "#a09d98",
+     "mute": 0.85
+    }
+   ],
+   "homes": [
+    {
+     "id": "inner",
+     "x": 0,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "east-rigs",
+     "x": 380,
+     "y": 70,
+     "radius": 90
+    },
+    {
+     "id": "tailings",
+     "x": -400,
+     "y": -280,
+     "radius": 90
+    },
+    {
+     "id": "north-cut",
+     "x": -60,
+     "y": 430,
+     "radius": 90
+    },
+    {
+     "id": "far-south",
+     "x": 240,
+     "y": -470,
+     "radius": 90
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "far-south"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "east-rigs"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "east-rigs"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "tailings"
+    },
+    {
+     "class": "midt",
+     "kind": "crew",
+     "home": "north-cut"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Harrow Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Harrow Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Harrow Station"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "count": 1
+    }
+   ],
    "trafficFrom": 520
   }
  ],
