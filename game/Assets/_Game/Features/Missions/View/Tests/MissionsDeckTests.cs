@@ -162,6 +162,22 @@ namespace GD.Features.Missions.View.Tests
             Assert.AreEqual(0, Named("Dot").Length);
         }
 
+        UiButton SkipKey() => hud.FrameRoot.GetComponentsInChildren<UiButton>(true).FirstOrDefault(b => b.GetComponentsInChildren<UiText>(true).Any(t => t.Text == "Skip lesson"));
+
+        [Test]
+        public void WhileATeachingStepIsOpenTheActiveCardHasASkipLessonKeyThatEndsTheChainWithoutTheCommsCard()
+        {
+            var screen = Open(2340, 1080, true);
+            Assert.IsNotNull(SkipKey(), "a step is open: the key is there");
+            var orders = root.Driver.Sim.World.Find<Orders>();
+            Assert.IsNotNull(MissionsFeature.OpenStep(GameData.Load(), orders.Get(1)));
+            root.Driver.Sim.Send(new Command(MissionsFeature.Skip, 1));   // sent long after the comms card has gone: the command needs no card
+            root.Driver.Step(2);
+            Assert.IsNull(MissionsFeature.OpenStep(GameData.Load(), orders.Get(1)), "the chain is over");
+            screen.Show(MissionsScreen.TabActive, MissionsFeature.Main);
+            Assert.IsNull(SkipKey(), "no step open: no key");
+        }
+
         [TestCase(-300f, 5f, 1)]
         [TestCase(300f, -5f, -1)]
         [TestCase(-20f, 0f, 0)]

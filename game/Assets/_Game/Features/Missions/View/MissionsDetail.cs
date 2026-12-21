@@ -195,6 +195,7 @@ namespace GD.Features.Missions.View
             var tracked = o.Track == key;
             var taking = b.IsMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so
             keys.Add(new Act { Label = tracked ? "On HUD" : taking ? "Take" : "Track", Click = () => Send(MissionsFeature.TrackOf(tracked ? null : key)), On = tracked });
+            if (b.IsMain && MissionsFeature.OpenStep(view.Data, o) != null) keys.Add(new Act { Label = "Skip lesson", Click = () => Send(MissionsFeature.Skip) });   // a teaching step is open: the comms card's Skip, kept here
             if (!b.IsMain) keys.Add(new Act { Label = "Drop", Click = () => Send(MissionsFeature.DropOf(index)) });
             return keys;
         }

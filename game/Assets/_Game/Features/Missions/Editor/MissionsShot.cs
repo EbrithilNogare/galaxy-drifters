@@ -37,6 +37,7 @@ namespace GD.Features.Missions.Editor
                 comms.Refresh();
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-teach-mine-phone", h => comms.Refresh());
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-teach-mine", h => comms.Refresh());
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-teach-skip", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });   // the step is open: the Skip lesson key
                 sim.World.Find<Hold>().Get(1).Items.Add("iron", -12);
                 sim.Send(new Command(MissionsFeature.Skip, 1));
                 root.Driver.Step(2);
