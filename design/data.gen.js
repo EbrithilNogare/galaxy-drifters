@@ -1020,7 +1020,7 @@ window.GDD_DATA = {
    "noticeSeconds": 3,
    "flashSeconds": 0.6,
    "lookJump": "streaks",
-   "lookCross": "streaks",
+   "lookCross": "lens",
    "noDrive": "No jump drive yet. Earth sends none.",
    "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
    "warnFactor": 2.5,

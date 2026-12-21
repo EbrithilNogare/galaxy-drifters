@@ -102,12 +102,12 @@ namespace GD.Features.Jump.View.Tests
         public void TheCoverOfAJumpGoesOverToTheNextSystemOnceAndClearsThere()
         {
             JumpArrival.Drop();
-            JumpArrival.Cover("swirl", 1f, 0.4f);
+            JumpArrival.Cover("lens", 1f, 0.4f);
             Assert.That(view.Arrive(), Is.False, "no jump is leaving: nothing is handed over");
-            JumpArrival.Cover("swirl", 1f, 0.4f);
+            JumpArrival.Cover("lens", 1f, 0.4f);
             JumpArrival.Go();
             Assert.That(view.Arrive(), Is.True);
-            Assert.That((view.Looks.Showing, view.Looks.Covered, view.Looks.Fx.Name), Is.EqualTo((true, true, "swirl")), "covered from the first frame");
+            Assert.That((view.Looks.Showing, view.Looks.Covered, view.Looks.Fx.Name), Is.EqualTo((true, true, "lens")), "covered from the first frame");
             Assert.That(view.Looks.Buffer.Opaque(), Is.True, "not one texel of the new system shows");
             view.Refresh(0.04f);
             Assert.That(view.Looks.Buffer.Opaque(), Is.False, "it starts to clear");

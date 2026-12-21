@@ -74,7 +74,7 @@ namespace GD.Features.Jump.View.Looks
     public static class JumpLooks
     {
         public const string Flash = "flash";
-        public static readonly string[] Names = { "streaks", "swirl", "lens", "maw", "horizon" };
+        public static readonly string[] Names = { "streaks", "lens" };
 
         /// <summary>Whether the game has a look of that name ("flash" and unknown names: no).</summary>
         public static bool Has(string name) => System.Array.IndexOf(Names, name) >= 0;
@@ -83,10 +83,7 @@ namespace GD.Features.Jump.View.Looks
         public static JumpFx Make(string name, uint seed = 7u) => name switch
         {
             "streaks" => new StreaksFx(seed),
-            "swirl" => new SwirlFx(seed),
             "lens" => new LensFx(seed),
-            "maw" => new MawFx(seed),
-            "horizon" => new HorizonFx(seed),
             _ => null,
         };
     }

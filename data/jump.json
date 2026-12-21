@@ -2,7 +2,7 @@
   { "id": "default", "chargeSeconds": 10, "ringStart": 0.8, "arrive": 0.9, "arcDegrees": 60,
     "hitEvents": ["ship.struck"], "shotEvents": ["laser.shot"], "giveEvents": ["mission.gave:jump-drive"],
     "crossSeconds": 10, "crossEvents": ["mission.gave:crossing"], "lossEvents": ["ship.destroyed"],
-    "noticeSeconds": 3, "flashSeconds": 0.6, "lookJump": "streaks", "lookCross": "streaks",
+    "noticeSeconds": 3, "flashSeconds": 0.6, "lookJump": "streaks", "lookCross": "lens",
     "noDrive": "No jump drive yet. Earth sends none.",
     "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
     "warnFactor": 2.5,
