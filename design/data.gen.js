@@ -2326,6 +2326,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "breakers",
+   "system": "breakers",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "cobalt",
+    "copper"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -3120,6 +3142,70 @@ window.GDD_DATA = {
    "x": -20,
    "y": -78,
    "rich": 1.25
+  },
+  {
+   "id": "breakers-1",
+   "system": "breakers",
+   "ore": "cobalt",
+   "x": 28,
+   "y": 14,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-2",
+   "system": "breakers",
+   "ore": "copper",
+   "x": -30,
+   "y": -22,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-3",
+   "system": "breakers",
+   "ore": "cobalt",
+   "x": 64,
+   "y": -34,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-4",
+   "system": "breakers",
+   "ore": "copper",
+   "x": -68,
+   "y": 38,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-5",
+   "system": "breakers",
+   "ore": "cobalt",
+   "x": 10,
+   "y": 66,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-6",
+   "system": "breakers",
+   "ore": "copper",
+   "x": 96,
+   "y": 30,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-7",
+   "system": "breakers",
+   "ore": "cobalt",
+   "x": -22,
+   "y": -74,
+   "rich": 1.5
+  },
+  {
+   "id": "breakers-8",
+   "system": "breakers",
+   "ore": "copper",
+   "x": -104,
+   "y": -12,
+   "rich": 1.5
   }
  ],
  "ships": [
@@ -3648,7 +3734,7 @@ window.GDD_DATA = {
    "kind": "wild",
    "own": "nobody",
    "zone": "badlands",
-   "only": "Wakeful space"
+   "only": "Wakeful space, no station. They do not hold the Breakers, they wait in it, one ship behind another, and every nose points at Last Light"
   },
   {
    "id": "lastlight",
@@ -5981,6 +6067,256 @@ window.GDD_DATA = {
     }
    ],
    "trafficFrom": 520
+  },
+  {
+   "id": "breakers",
+   "name": "The Breakers",
+   "star": "red dwarf",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Husk",
+     "type": "rocky",
+     "au": 0.25,
+     "period": 57.5,
+     "l0": 80,
+     "e": 0.03,
+     "peri": 120
+    },
+    {
+     "name": "Cleave",
+     "type": "rocky",
+     "au": 0.6,
+     "period": 213.8,
+     "l0": 210,
+     "e": 0.05,
+     "peri": 20
+    },
+    {
+     "name": "The Breakers",
+     "type": "belt",
+     "au": 0.9
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 0,
+   "startY": 0,
+   "starX": -250,
+   "starY": 25,
+   "crossSeconds": 460,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "red-dwarf",
+     "layer": "planets",
+     "x": -215,
+     "y": 95,
+     "depth": 190,
+     "size": 9
+    },
+    {
+     "id": "husk",
+     "body": "Husk",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 95,
+     "y": 60,
+     "depth": 130,
+     "size": 26,
+     "tint": "#5f6064",
+     "mute": 0.95
+    },
+    {
+     "id": "cleave",
+     "body": "Cleave",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -120,
+     "y": -140,
+     "depth": 160,
+     "size": 6,
+     "tint": "#4c4a49",
+     "mute": 0.9
+    },
+    {
+     "id": "ring-1",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 40,
+     "y": 118,
+     "depth": 126,
+     "size": 5,
+     "tint": "#8a8a8c",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-2",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 72,
+     "y": 124,
+     "depth": 124,
+     "size": 3,
+     "tint": "#707072",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-3",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 110,
+     "y": 118,
+     "depth": 127,
+     "size": 6,
+     "tint": "#8f8e8e",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-4",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 150,
+     "y": 100,
+     "depth": 125,
+     "size": 2,
+     "tint": "#6a6a6c",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-5",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 162,
+     "y": 62,
+     "depth": 128,
+     "size": 4,
+     "tint": "#858587",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-6",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 150,
+     "y": 22,
+     "depth": 124,
+     "size": 7,
+     "tint": "#909092",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-7",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 118,
+     "y": 0,
+     "depth": 126,
+     "size": 2,
+     "tint": "#6c6c6e",
+     "mute": 0.85
+    },
+    {
+     "id": "ring-8",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 28,
+     "y": 30,
+     "depth": 125,
+     "size": 3,
+     "tint": "#767678",
+     "mute": 0.85
+    }
+   ],
+   "homes": [
+    {
+     "id": "den-a",
+     "x": -430,
+     "y": -290,
+     "radius": 70
+    },
+    {
+     "id": "den-b",
+     "x": 340,
+     "y": 360,
+     "radius": 70
+    },
+    {
+     "id": "den-c",
+     "x": -130,
+     "y": -540,
+     "radius": 70
+    }
+   ],
+   "cast": [
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "den-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "den-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "den-c"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "den-c"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "den-c"
+    }
+   ],
+   "encounters": [
+    {
+     "class": "mili",
+     "count": 2
+    },
+    {
+     "class": "mili",
+     "foe": "kiter",
+     "count": 1
+    },
+    {
+     "class": "bigs",
+     "count": 1
+    }
+   ]
   }
  ],
  "technologies": [

@@ -105,15 +105,15 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheSieveAndGreyfieldHaveAnArcToEachOtherThatFaceOppositeWaysAndTheBreakersIsNotBuilt()
+        public void TheSieveAndGreyfieldHaveAnArcToEachOtherThatFaceOppositeWaysAndTheBreakersHasOneToo()
         {
             var data = Repo();
             var toGrey = Travel.Gates(data, "sieve").Single(g => g.Target == Id);
             var toSieve = Travel.Gates(data, Id).Single(g => g.Target == "sieve");
             Assert.That(JumpFeature.Between(toGrey.Degrees, toSieve.Degrees + 180.0), Is.EqualTo(0).Within(1e-3));
             Assert.That(Travel.Gates(data, "sieve").Select(g => g.Target), Is.EquivalentTo(new[] { "drain", Id }));
-            Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EqualTo(new[] { "sieve" }), "the Breakers is not built: one arc");
-            Assert.That(Travel.Uncharted(data, Id), Is.EqualTo(new[] { "breakers" }));
+            Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "sieve", "breakers" }), "both neighbours are built");
+            Assert.That(Travel.Uncharted(data, Id), Is.Empty);
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace GD.App.Sim.Tests
             var files = AppSimTests.RepoFiles();
             files["systems"] = files["systems"].Substring(0, files["systems"].LastIndexOf(",\n  {\n    \"id\": \"greyfield\"")) + "\n]\n";
             foreach (var topic in new[] { "orefield", "rocks", "shops" })
-                files[topic] = string.Join("\n", files[topic].Split('\n').Where(l => !l.Contains("greyfield") && !l.Contains("Harrow"))).Replace(",\n]", "\n]");
+                files[topic] = string.Join("\n", files[topic].Split('\n').Where(l => !l.Contains("greyfield") && !l.Contains("\"breakers\"") && !l.Contains("Harrow"))).Replace(",\n]", "\n]");
             Assert.That(files["systems"], Does.Not.Contain("greyfield"));
             var a = NewGame.Create(1, with, out _, null, 0); a.Step(600);
             var b = NewGame.Create(1, DataSet.Load(files, FeatureList.Topics()), out _, null, 0); b.Step(600);
