@@ -36,7 +36,7 @@ EPS = 1e-5
 AOG_AREA = 1.0      # cells² (a 1 x 1 cell face is about 60 px at the game camera): smaller faces cannot fade across a stretch a player sees
 AOG_SPREAD = .2     # of the shade (light.json ao: lo + (1 - lo) x, to the power): this much between two corners of a face is a smoky gradient
 AOG_RAYS = 24
-AOG_MODELS = ('nano', 'micro', 'mili', 'mids', 'midt', 'bigs', 'bigt', 'max', 'maxs', 'maxt')   # models whose roofs are drawn in flat(): the check is enforced there; add a model when its roofs are fixed (card flat-panels-all); --aograd-all runs it on every model to show the work left
+AOG_MODELS = ('nano', 'micro', 'mili', 'maxf', 'mids', 'midt', 'bigs', 'bigt', 'max', 'maxs', 'maxt')   # models whose roofs are drawn in flat(): the check is enforced there; add a model when its roofs are fixed (card flat-panels-all); --aograd-all runs it on every model to show the work left
 UP = Vector((0, 0, 1))
 CAM = Vector((0, -math.sin(math.radians(23.8)), math.cos(math.radians(23.8))))   # toward the game camera: above and a little behind (art.camera)
 
@@ -49,6 +49,7 @@ LIMIT = opt('--limit', 20)
 BASE = opt('--baseline', ''); WRITE = opt('--write-baseline', '')
 SELF = '--selftest' in args
 ALL_AOG = '--aograd-all' in args
+AOG_PREFIX = ('module_',)   # families already fixed, by id prefix
 WHY = '--why' in args; FULL = '--full' in args
 want = [a for a in args if not a.startswith('--')] or ['all']
 
@@ -368,7 +369,7 @@ def _aogrid():
 def check_aograd(m):
     """Big up-facing faces whose AO (estimated with rays up to light.json ao.distance) differs across their corners: the bake is per vertex.
     Outside models only: a floor (<ship>_floor_<n>) is a room with furniture on it, which shades its tiles on purpose."""
-    if '_floor_' in m.mid or (m.mid and m.mid not in AOG_MODELS and not ALL_AOG): return []
+    if '_floor_' in m.mid or (m.mid and m.mid not in AOG_MODELS and not m.mid.startswith(AOG_PREFIX) and not ALL_AOG): return []
     ao = kit.light('ao'); lo, power, dist = ao['min'], ao['power'], ao['distance']
     grid = _aogrid(); out = []; worst = {}
     for oi, pi, vids, n, area, c, mname, pid in m.faces:

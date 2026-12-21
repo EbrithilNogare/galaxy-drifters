@@ -35,7 +35,8 @@ def maxf_hull(b, S):
         wb, zw, ri = .42 * w, max(.85, zr - .32), min(.35, wu * .35)
         right = [(wb, zb), (w, za), (w - .06, .62), (w - .15, LEDGE), (wu, LEDGE + .02), (wu, zw), (wu - ri, zr)]
         return [(-wb, zb)] + right + [(-x, z) for x, z in right[::-1][:-1]]
-    H = Loft(b, S.body[0], [y for y, _ in MAXF_BODY], sec, BODY_MATS)
+    with b.flat():
+        H = Loft(b, S.body[0], [y for y, _ in MAXF_BODY], sec, BODY_MATS)
 
     # nose: two sensor horns where the plan has its notch. No window: deck 1 of the nose is the lab.
     b.sym(lambda: blade(b, [(.95, 7.1875), (1.1, 7.1875), (1.22, 6.3), (.6, 6.3)], .45, .9, 1.3, 'paint_2_dark', 'paint_2'))
@@ -43,8 +44,9 @@ def maxf_hull(b, S):
     # dorsal spine: a sensor head at its nose, then a ridge of radiators running into the engine house
     sp = [(4.6, (.3, 1.75)), (3.8, (.7, 2.0)), (-1.8, (.8, 2.05)), (-2.65, (.8, 2.05))]
     spine = mirror([(.3, 4.601), (.7, 3.8), (.8, -1.8), (.8, -2.651)])
-    Loft(b, spine, [4.6, 3.8, -1.8, -2.65], lambda y, x0, x1: [(-lerp_table(sp, y)[0], H.roof(y) - .04), (lerp_table(sp, y)[0], H.roof(y) - .04),
-         (lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1]), (-lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1])], ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
+    with b.flat():
+        Loft(b, spine, [4.6, 3.8, -1.8, -2.65], lambda y, x0, x1: [(-lerp_table(sp, y)[0], H.roof(y) - .04), (lerp_table(sp, y)[0], H.roof(y) - .04),
+             (lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1]), (-lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1])], ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
     b.lathe((0, 4.25, 1.85), (0, 4.25, 2.2), [(0, .32), (.4, .3), (1, .12)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')     # sensor head
     for k in range(5):                                                                    # radiator slots along the ridge
         decal_rect(b, (0, 2.9 - k * 1.1, 2.03 + .012), (.55, .5), (0, 0, 1), 'metal_black')
@@ -53,8 +55,9 @@ def maxf_hull(b, S):
     def roof():
         for y0, y1 in ((3.25, 2.45), (2.25, -.75), (-.95, -2.3)):
             poly = [(1.05, y0), (1.75, y0), (2.0, y0 - .25), (2.0, y1 + .25), (1.75, y1), (1.05, y1)]
-            Loft(b, poly, [y0 - .001, y0 - .25, y1 + .25, y1 + .001],
-                 lambda y, x0, x1: [(x0, 1.6), (x1, 1.6), (x1 - .14, 1.76), (x0 + .04, 1.76)], ['metal_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark'])
+            with b.flat():
+                Loft(b, poly, [y0 - .001, y0 - .25, y1 + .25, y1 + .001],
+                     lambda y, x0, x1: [(x0, 1.6), (x1, 1.6), (x1 - .14, 1.76), (x0 + .04, 1.76)], ['metal_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark'])
         decal_rect(b, (.92, .3, 1.66), (.05, 5.6), (0, 0, 1), 'paint_2')
     b.sym(roof)
     for i, j in ((6, 7), (8, 9)):                                                         # windows: right and left upper slope
@@ -68,7 +71,8 @@ def maxf_hull(b, S):
         decal_rect(b, (x, -.1, LEDGE + .03), (.06, .06), (0, 0, 1), 'lamp_y')
 
     # engine house: a raised block over the engine slots with a radiator deck in colour 1
-    b.prism([(-1.7, -2.8), (1.7, -2.8), (1.9, -3.0), (1.9, -4.7), (1.6, -5.0), (-1.6, -5.0), (-1.9, -4.7), (-1.9, -3.0)], 1.9, 2.0, 'paint_1_dark', top='paint_1', inset=.04)
+    with b.flat():
+        b.prism([(-1.7, -2.8), (1.7, -2.8), (1.9, -3.0), (1.9, -4.7), (1.6, -5.0), (-1.6, -5.0), (-1.9, -4.7), (-1.9, -3.0)], 1.9, 2.0, 'paint_1_dark', top='paint_1', inset=.04)
     for k in range(4):
         decal_rect(b, (0, -3.2 - k * .45, 2.006), (2.8, .2), (0, 0, 1), 'metal_black')
     b.box(0, S.end + .1, S.u(-.5), 2.6, .2, S.top + .2 - S.u(-.5), 'paint_1_dark', top='paint_1')       # the engine frame on the stern
@@ -85,8 +89,9 @@ def maxf_hull(b, S):
         for poly in S.pods:
             ys = sorted({y for _, y in poly}, reverse=True)
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-            P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.2), ((x0 + x1) / 2 + (x1 - x0) / 4, -.2), (x1, .12), (x1, 1.12),
-                     (x1 - .28, POD_TOP), (x0 + .28, POD_TOP), (x0, 1.12), (x0, .12)], POD_MATS)
+            with b.flat():
+                P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.2), ((x0 + x1) / 2 + (x1 - x0) / 4, -.2), (x1, .12), (x1, 1.12),
+                         (x1 - .28, POD_TOP), (x0 + .28, POD_TOP), (x0, 1.12), (x0, .12)], POD_MATS)
             pods.append(P)
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')

@@ -16,7 +16,7 @@ def _rect(b, cx, cy, z, sx, sy, m):
 def _skid(b, w, d):
     """What every module shares: the skid it is bolted to, a hexagonal lock in each corner (it locks into the grid), and the
     control desk at the front-left corner (the side nearest the camera) with the four level lamps."""
-    b.box(0, 0, 0, w - .06, d - .06, Z, 'metal_dark', top='deck_plate', chamfer=.05)
+    with b.flat(): b.box(0, 0, 0, w - .06, d - .06, Z, 'metal_dark', top='deck_plate', chamfer=.05)   # one AO value per face (check_model aograd)
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = sx * (w / 2 - .1), sy * (d / 2 - .1)
