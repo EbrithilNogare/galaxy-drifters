@@ -120,7 +120,7 @@ namespace GD.Core.View
             foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)
                 if (ModelParts.DeckOf(part.name) < 0)
                     foreach (var r in part.GetComponentsInChildren<Renderer>(true)) outside.Add((r, r.enabled));
-            Texture = new RenderTexture(Mathf.Clamp(w, 64, 2048), Mathf.Clamp(h, 64, 2048), 24) { name = name, filterMode = FilterMode.Bilinear };
+            Texture = new RenderTexture(Mathf.Clamp(w, 64, 2048), Mathf.Clamp(h, 64, 2048), 24) { name = name, filterMode = FilterMode.Bilinear, antiAliasing = 4 };
             var go = new GameObject(name + " camera");
             Camera = go.AddComponent<Camera>();
             Camera.enabled = false;

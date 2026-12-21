@@ -45,7 +45,9 @@ namespace GD.EditorTools
         {
             var shots = TypeCache.GetMethodsWithAttribute<SnapshotShotAttribute>()
                 .OrderBy(m => ((SnapshotShotAttribute)System.Attribute.GetCustomAttribute(m, typeof(SnapshotShotAttribute))).Order);
-            foreach (var m in shots) m.Invoke(null, new object[] { root, cam });
+            var only = System.Environment.GetEnvironmentVariable("GD_SHOTS");   // e.g. GD_SHOTS=LabShot,TradeShot: only those classes' pictures (a quicker look)
+            foreach (var m in shots)
+                if (string.IsNullOrEmpty(only) || only.Split(',').Contains(m.DeclaringType.Name)) m.Invoke(null, new object[] { root, cam });
         }
 
         /// <summary>What LateUpdate would do in play: the bodies, then every feature view that has a public <c>Draw()</c> (editor pictures run no LateUpdate).</summary>

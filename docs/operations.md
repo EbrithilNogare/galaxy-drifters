@@ -18,7 +18,7 @@ How the code is built: `docs/architecture.md`. Tests: `docs/testing.md`. Secrets
 |---|---|
 | `compile` | Open the project, import and compile |
 | `test [editmode\|playmode]` | Unity's tests (default editmode), results in `out/unity/tests.xml` |
-| `shot` | A picture of the Boot scene drawn by the editor: `out/unity/boot.png` |
+| `shot` | A picture of the Boot scene drawn by the editor: `out/unity/boot.png`, then every feature's pictures; `GD_SHOTS=LabShot,TradeShot` takes only those classes' |
 | `build-web-dev` | Dev web build into `out/build/web` (play it with `tools/play.js`) |
 | `build-web` | Release web build (gzip) into `out/build/web`. Both web commands pass `-buildTarget WebGL`: `Build.Web` needs WebGL as the active target |
 | `build-android` | APK into `out/build/android` |
