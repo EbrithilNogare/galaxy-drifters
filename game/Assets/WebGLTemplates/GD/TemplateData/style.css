@@ -15,4 +15,14 @@ body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user
 #fullscreen { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 40px; height: 40px;
   display: flex; align-items: center; justify-content: center; padding: 0; color: var(--text); background: var(--plate); border: 2px solid var(--edge); border-radius: 0;
   opacity: .6; cursor: pointer; }
+/* The safe area (notch, corners, gesture bar): the canvas fills the screen; the insets are measured here and exposed as --safe-l/-t/-r/-b (boot.js) and to the game (SafeArea.jslib). */
+#safe-probe { position: absolute; visibility: hidden; pointer-events: none; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+/* Portrait on a phone-sized screen: the game keeps running under this plate. */
+#turn { display: none; position: absolute; inset: 0; z-index: 5; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  background: var(--ink); color: var(--text); text-align: center; }
+#turn svg { color: var(--text); }
+.turn-arrow { stroke: var(--accent); }
+#turn-text { font-size: 18px; letter-spacing: .25em; padding-left: .25em; border-top: 2px solid var(--edge); border-bottom: 2px solid var(--edge); padding-top: 10px; padding-bottom: 10px; }
+@media (orientation: portrait) and (max-width: 700px) { #turn { display: flex; } }
+#fullscreen { z-index: 6; }
 #fullscreen:hover, #fullscreen:focus-visible { opacity: 1; }

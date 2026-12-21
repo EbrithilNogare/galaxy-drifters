@@ -7,16 +7,38 @@
   const doc = document, ask = game.requestFullscreen || game.webkitRequestFullscreen;
   const current = () => doc.fullscreenElement || doc.webkitFullscreenElement;
   if (ask && (doc.fullscreenEnabled || doc.webkitFullscreenEnabled)) {
-    // The button only enters fullscreen and is shown only while the page is not in it (Esc, or the browser's own way out, leaves it).
-    const show = () => { button.hidden = !!current(); };
-    show();
-    doc.addEventListener('fullscreenchange', show);
-    doc.addEventListener('webkitfullscreenchange', show);
+    // The button enters fullscreen, and while the page is in it, leaves it (same place, another icon). On Android, fullscreen also locks landscape.
+    const enter = $('fs-enter'), exit = $('fs-exit'), leave = doc.exitFullscreen || doc.webkitExitFullscreen;
+    const orientation = screen.orientation;
+    const change = () => {
+      const on = !!current();
+      enter.hidden = on; exit.hidden = !on;
+      const label = on ? 'Exit fullscreen' : 'Fullscreen';
+      button.title = label; button.setAttribute('aria-label', label);
+      try {
+        if (on) { if (orientation && orientation.lock) Promise.resolve(orientation.lock('landscape')).catch(() => {}); }
+        else if (orientation && orientation.unlock) orientation.unlock();
+      } catch (e) { /* no lock here (desktop, iPhone): nothing to do */ }
+    };
+    button.hidden = false;
+    doc.addEventListener('fullscreenchange', change);
+    doc.addEventListener('webkitfullscreenchange', change);
     button.addEventListener('click', () => {
-      Promise.resolve(ask.call(game)).catch(() => {});
+      Promise.resolve(current() ? leave.call(doc) : ask.call(game)).catch(() => {});
       button.blur(); // keys go back to the game
     });
   }
+
+  // The safe area as CSS variables for the page (the game reads it through SafeArea.jslib).
+  const probe = $('safe-probe'), root = doc.documentElement.style;
+  const insets = () => {
+    const c = getComputedStyle(probe);
+    root.setProperty('--safe-t', c.paddingTop); root.setProperty('--safe-r', c.paddingRight);
+    root.setProperty('--safe-b', c.paddingBottom); root.setProperty('--safe-l', c.paddingLeft);
+  };
+  insets();
+  window.addEventListener('resize', insets);
+  window.addEventListener('orientationchange', insets);
 
   const config = JSON.parse($('unity-config').textContent);
   // The player sees one fixed line; the detail goes to the console (docs/security.md).

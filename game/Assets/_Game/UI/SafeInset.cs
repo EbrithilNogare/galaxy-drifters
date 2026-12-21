@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GD.UI
 {
     /// <summary>How far the GUI keeps in from each edge of the screen, in real pixels, so no key, bar or text sits under a rounded corner, a notch or the gesture bar
-    /// (docs/design/07-ui-controls.md → Landscape only). Only a phone build has any; web and desktop always answer <see cref="None"/>: <see cref="Now"/> is
+    /// (docs/design/07-ui-controls.md → Landscape only). Only a phone build or a phone's web page has any: <see cref="Now"/> is
     /// the one place that says so. The default value is <see cref="None"/>.</summary>
     public readonly struct SafeInset : System.IEquatable<SafeInset>
     {
@@ -30,13 +30,21 @@ namespace GD.UI
             return new SafeInset(left, top, right, bottom);
         }
 
-        /// <summary>The inset of the screen now. Web, desktop and the editor have none (their safe area is the whole screen, whatever the platform says): only a build for Android or iOS running on a phone reads <c>Screen.safeArea</c>.</summary>
+        /// <summary>The inset of the screen now. Desktop and the editor have none; a build for Android or iOS reads <c>Screen.safeArea</c>; the web page reports the browser's own (Plugins/WebGL/SafeArea.jslib).</summary>
         public static SafeInset Now(int screenW, int screenH)
         {
-#if UNITY_ANDROID || UNITY_IOS
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return Of(screenW, screenH, new Rect(GD_SafeArea(0), GD_SafeArea(3), screenW - GD_SafeArea(0) - GD_SafeArea(2), screenH - GD_SafeArea(1) - GD_SafeArea(3)));
+#elif UNITY_ANDROID || UNITY_IOS
             if (Application.isMobilePlatform) return Of(screenW, screenH, Screen.safeArea);
-#endif
             return None;
+#else
+            return None;
+#endif
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern int GD_SafeArea(int edge);
+#endif
     }
 }
