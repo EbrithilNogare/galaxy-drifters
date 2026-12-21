@@ -36,7 +36,7 @@ EPS = 1e-5
 AOG_AREA = 1.0      # cells² (a 1 x 1 cell face is about 60 px at the game camera): smaller faces cannot fade across a stretch a player sees
 AOG_SPREAD = .2     # of the shade (light.json ao: lo + (1 - lo) x, to the power): this much between two corners of a face is a smoky gradient
 AOG_RAYS = 24
-AOG_MODELS = ('mids', 'midt', 'bigs', 'bigt', 'max', 'maxs', 'maxt')   # models whose roofs are drawn in flat(): the check is enforced there; add a model when its roofs are fixed (card flat-panels-all); --aograd-all runs it on every model to show the work left
+AOG_MODELS = ('nano', 'micro', 'mili', 'mids', 'midt', 'bigs', 'bigt', 'max', 'maxs', 'maxt')   # models whose roofs are drawn in flat(): the check is enforced there; add a model when its roofs are fixed (card flat-panels-all); --aograd-all runs it on every model to show the work left
 UP = Vector((0, 0, 1))
 CAM = Vector((0, -math.sin(math.radians(23.8)), math.cos(math.radians(23.8))))   # toward the game camera: above and a little behind (art.camera)
 

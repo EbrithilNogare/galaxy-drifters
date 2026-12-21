@@ -285,7 +285,8 @@ def nano_hull(b, S):
         zs = zr - .24
         right = [(wb, zb), (w, za), (w - .04, zs), (wu, zr)]
         return [(-wb, zb)] + right + [(-x, z) for x, z in right[::-1][:-1]]
-    H = Loft(b, S.body[0], [y for y, _ in NANO_BODY], sec, NANO_BODY_MATS)
+    with b.flat():    # hull panels: one AO value each, or the sides and roof fade from dark to light like smoke (check_model aograd)
+        H = Loft(b, S.body[0], [y for y, _ in NANO_BODY], sec, NANO_BODY_MATS)
 
     # roof: a ridge down the middle with a sensor head, armour plates in colour 1 (one is a patch in colour 2), an airlock hatch
     ridge = mirror([(.2, 1.401), (.2, -1.801)])
@@ -294,7 +295,7 @@ def nano_hull(b, S):
     b.lathe((0, 1.2, 1.06), (0, 1.2, 1.2), [(0, .2), (.4, .18), (1, .08)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')
     def plate(x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1'):
         poly = [(x0 + .06, y0), (x1 - .06, y0), (x1, y0 - .06), (x1, y1 + .06), (x1 - .06, y1), (x0 + .06, y1), (x0, y1 + .06), (x0, y0 - .06)]
-        Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
+        with b.flat(): Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
     plate(.38, .8, 1.35, .45)                                                            # the right plate has a gap for the roof hatch
     plate(.38, .8, -.2, -1.9)
     plate(-.8, -.38, 1.35, .25)
@@ -315,7 +316,7 @@ def nano_hull(b, S):
         bridge(b, H, i, j, 1.2, -.9, 3, .3, .6)                                         # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
-    b.prism([(-.5, -2.0), (.5, -2.0), (.6, -2.15), (.6, -2.95), (.45, -3.1), (-.45, -3.1), (-.6, -2.95), (-.6, -2.15)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
+    with b.flat(): b.prism([(-.5, -2.0), (.5, -2.0), (.6, -2.15), (.6, -2.95), (.45, -3.1), (-.45, -3.1), (-.6, -2.95), (-.6, -2.15)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
     for k in range(3):
         decal_rect(b, (0, -2.35 - k * .25, 1.126), (.7, .1), (0, 0, 1), 'metal_black')
     for x, z in S.engine_slots():
@@ -331,8 +332,9 @@ def nano_hull(b, S):
         for poly in S.pods:
             ys = sorted({y for _, y in poly}, reverse=True)
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-            P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
-                     (x1 - .2, NANO_POD_TOP), (x0 + .2, NANO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
+            with b.flat():
+                P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
+                         (x1 - .2, NANO_POD_TOP), (x0 + .2, NANO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx, (ys[0] + ys[-1]) / 2, NANO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -530,12 +532,14 @@ def micro_hull(b, S):
         zs = zr - .24
         right = [(wb, zb), (w, za), (w - .04, zs), (wu, zr)]
         return [(-wb, zb)] + right + [(-x, z) for x, z in right[::-1][:-1]]
-    H = Loft(b, S.body[0], [y for y, _ in MICRO_BODY], sec, MICRO_BODY_MATS)
+    with b.flat():
+        H = Loft(b, S.body[0], [y for y, _ in MICRO_BODY], sec, MICRO_BODY_MATS)
 
     # roof: armour plates in colour 1 each side of a gun deck, a sensor dish in front of it, a roof hatch over the airlock
     def plate(x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1'):
         poly = [(x0 + .06, y0), (x1 - .06, y0), (x1, y0 - .06), (x1, y1 + .06), (x1 - .06, y1), (x0 + .06, y1), (x0, y1 + .06), (x0, y0 - .06)]
-        Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
+        with b.flat():
+            Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
     plate(.72, 1.55, 1.95, .55)                                                          # right: a gap for the roof hatch
     plate(.72, 1.55, -.4, -1.85)
     plate(-1.55, -.72, 1.95, .3)
@@ -543,7 +547,8 @@ def micro_hull(b, S):
     plate(-1.4, -.85, .26, -.46, 'paint_2_dark', 'paint_2')                              # the patch: a mismatched plate between them
     for x, y in ((-1.34, .2), (-.9, .2), (-1.34, -.4), (-.9, -.4)):
         decal_rect(b, (x, y, 1.012), (.045, .045), (0, 0, 1), 'metal_light')
-    b.prism([(-.6, -.3), (.6, -.3), (.7, -.2), (.7, .8), (.6, .9), (-.6, .9), (-.7, .8), (-.7, -.2)], .93, MICRO_DECK, 'metal_dark', top='metal_mid', inset=.03)
+    with b.flat():
+        b.prism([(-.6, -.3), (.6, -.3), (.7, -.2), (.7, .8), (.6, .9), (-.6, .9), (-.7, .8), (-.7, -.2)], .93, MICRO_DECK, 'metal_dark', top='metal_mid', inset=.03)
     b.sym(lambda: b.decal([(.2, 1.12, .96), (.55, .95, .96), (.62, 1.05, .96), (.2, 1.28, .96)], 'paint_2', (0, 0, 1)))        # chevrons ahead of the deck
     b.sym(lambda: b.decal([(.2, -.5, .96), (.55, -.64, .96), (.62, -.54, .96), (.2, -.36, .96)], 'paint_2', (0, 0, 1)))
     b.lathe((0, 1.55, .95), (0, 1.55, 1.1), [(0, .28), (.4, .26), (1, .1)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')       # sensor dish
@@ -557,7 +562,8 @@ def micro_hull(b, S):
         bridge(b, H, i, j, 1.75, -1.0, 5, .3, .6)                                       # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
-    b.prism([(-.9, -1.95), (.9, -1.95), (1.05, -2.1), (1.05, -2.9), (.9, -3.05), (-.9, -3.05), (-1.05, -2.9), (-1.05, -2.1)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
+    with b.flat():
+        b.prism([(-.9, -1.95), (.9, -1.95), (1.05, -2.1), (1.05, -2.9), (.9, -3.05), (-.9, -3.05), (-1.05, -2.9), (-1.05, -2.1)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
     for k in range(3):
         decal_rect(b, (0, -2.3 - k * .27, 1.126), (1.5, .1), (0, 0, 1), 'metal_black')
     for x, z in S.engine_slots():
@@ -573,8 +579,9 @@ def micro_hull(b, S):
         for poly in S.pods:
             ys = sorted({y for _, y in poly}, reverse=True)
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-            P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
-                     (x1 - .2, MICRO_POD_TOP), (x0 + .2, MICRO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
+            with b.flat():
+                P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
+                         (x1 - .2, MICRO_POD_TOP), (x0 + .2, MICRO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, MICRO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -583,8 +590,9 @@ def micro_hull(b, S):
             ys = sorted({y for _, y in f}, reverse=True)                                  # stations at the plan's corners, like the pods
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             zt = lambda y: MICRO_ARM[0] + (MICRO_ARM[1] - MICRO_ARM[0]) * (ys[0] - y) / (ys[0] - ys[-1])      # the plate rises from the tip to the root
-            A = Loft(b, f, ys, lambda y, x0, x1: [(x0, .26), (x1, .26), (x1 - .05, zt(y)), (x0 + .05, zt(y))],
-                     ['metal_dark', 'paint_2_dark', 'paint_2', 'paint_2_dark'])
+            with b.flat():
+                A = Loft(b, f, ys, lambda y, x0, x1: [(x0, .26), (x1, .26), (x1 - .05, zt(y)), (x0 + .05, zt(y))],
+                         ['metal_dark', 'paint_2_dark', 'paint_2', 'paint_2_dark'])
             for k in (.2, .55, .85):                                                       # dark grooves across the arm, a lamp at its tip
                 yy = ys[0] + (ys[-1] - ys[0]) * k
                 r = A.ring(yy)
@@ -697,16 +705,19 @@ def mili_hull(b, S):
         zs = zr - .26
         right = [(wb, zb), (w, za), (w - .05, zs), (wu, zr)]
         return [(-wb, zb)] + right + [(-x, z) for x, z in right[::-1][:-1]]
-    H = Loft(b, S.body[0], [y for y, _ in MILI_BODY], sec, MILI_BODY_MATS)
+    with b.flat():
+        H = Loft(b, S.body[0], [y for y, _ in MILI_BODY], sec, MILI_BODY_MATS)
 
     # roof: a ridge down the middle with a sensor dish, long armour plates in colour 1 on the shoulders, stripes across the nose
     ridge = mirror([(.3, 1.951), (.3, -1.801)])
-    Loft(b, ridge, [1.95, -1.8], lambda y, x0, x1: [(x0, .98), (x1, .98), (x1 * .62, 1.12), (x0 * .62, 1.12)],
-         ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
+    with b.flat():
+        Loft(b, ridge, [1.95, -1.8], lambda y, x0, x1: [(x0, .98), (x1, .98), (x1 * .62, 1.12), (x0 * .62, 1.12)],
+             ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
     b.lathe((0, 2.35, H.roof(2.35) - .02), (0, 2.35, 1.1), [(0, .3), (.4, .28), (1, .1)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')
     def plate(x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1'):
         poly = [(x0 + .08, y0), (x1 - .08, y0), (x1, y0 - .08), (x1, y1 + .08), (x1 - .08, y1), (x0 + .08, y1), (x0, y1 + .08), (x0, y0 - .08)]
-        Loft(b, poly, [y0 - .001, y0 - .08, y1 + .08, y1 + .001], lambda y, a, c: [(a, .98), (c, .98), (c - .09, 1.06), (a + .05, 1.06)], ['metal_dark', m1, m2, m1])
+        with b.flat():
+            Loft(b, poly, [y0 - .001, y0 - .08, y1 + .08, y1 + .001], lambda y, a, c: [(a, .98), (c, .98), (c - .09, 1.06), (a + .05, 1.06)], ['metal_dark', m1, m2, m1])
     for sx in (-1, 1):
         for y0, y1 in ((1.6, .62), (.48, -.55), (-.7, -1.75)):
             lo, hi = sorted((sx * 1.25, sx * 1.85))
@@ -725,7 +736,8 @@ def mili_hull(b, S):
         bridge(b, H, i, j, 1.4, -1.4, 6, .3, .6)                                        # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
-    b.prism([(-.95, -1.95), (.95, -1.95), (1.1, -2.1), (1.1, -2.95), (.95, -3.1), (-.95, -3.1), (-1.1, -2.95), (-1.1, -2.1)], .98, 1.2, 'paint_1_dark', top='paint_1', inset=.03)
+    with b.flat():
+        b.prism([(-.95, -1.95), (.95, -1.95), (1.1, -2.1), (1.1, -2.95), (.95, -3.1), (-.95, -3.1), (-1.1, -2.95), (-1.1, -2.1)], .98, 1.2, 'paint_1_dark', top='paint_1', inset=.03)
     for k in range(4):
         decal_rect(b, (0, -2.3 - k * .22, 1.206), (1.5, .1), (0, 0, 1), 'metal_black')
     for x, z in S.engine_slots():
@@ -741,8 +753,9 @@ def mili_hull(b, S):
         for poly in S.pods:
             ys = sorted({y for _, y in poly}, reverse=True)
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-            P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .62),
-                     (x1 - .24, MILI_POD_TOP), (x0 + .24, MILI_POD_TOP), (x0, .62), (x0, .1)], POD_MATS)
+            with b.flat():
+                P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .62),
+                         (x1 - .24, MILI_POD_TOP), (x0 + .24, MILI_POD_TOP), (x0, .62), (x0, .1)], POD_MATS)
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')
             decal_rect(b, (cx - .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')
