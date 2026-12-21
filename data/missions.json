@@ -17,15 +17,15 @@
     "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
     "learn": "They were fine. They were listening to something." },
   { "id": "copper", "thread": "milky", "name": "Copper from the Narrows", "resource": "copper", "n": 200, "station": "Earth Station", "lode": 2000,
-    "place": { "system": "narrows", "where": "The Narrows" },
+    "place": { "system": "narrows", "where": "The Narrows" }, "needs": { "fuel": 2 },
     "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
     "learn": "The Narrows were charted three hundred years ago. The charts were already wrong." },
   { "id": "impossible-star", "thread": "milky", "name": "An impossible star", "kind": "find", "lode": 3000,
-    "to": { "system": "fence", "where": "The Fence", "x": -25, "y": -250, "radius": 70, "who": "the impossible star" },
+    "to": { "system": "fence", "where": "The Fence", "x": -25, "y": -250, "radius": 70, "who": "the impossible star" }, "needs": { "fuel": 2 },
     "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
     "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
   { "id": "sieve", "thread": "milky", "name": "The Sieve", "kind": "hunt", "n": 5, "lode": 4000,
-    "place": { "system": "sieve", "where": "The Sieve" },
+    "place": { "system": "sieve", "where": "The Sieve" }, "needs": { "fuel": 4 },
     "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
     "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it." }
 ]

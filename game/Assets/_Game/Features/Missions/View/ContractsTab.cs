@@ -79,7 +79,10 @@ namespace GD.Features.Missions.View
             var rowId = id;
             plate.gameObject.AddComponent<Button>().onClick.AddListener(() => { offer = offer == rowId ? -1 : rowId; Build(); });
             float ty = (row - 7 * z) / 2f - (taken ? 2 * z : 0);
-            Kit.Text(plate.transform, j.N + " " + ResName(j.Resource), cJob, ty, Palette.White, z);
+            var job = j.N + " " + ResName(j.Resource);
+            Kit.Text(plate.transform, job, cJob, ty, Palette.White, z);
+            var ready = Check(o, j);
+            Chip(plate.transform, ready, cJob + UiFont.WidthUnits(job, z) + 8 * z, ty - z);
             if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, j.Done, j.N);
             if (route) Kit.Text(plate.transform, SystemName() + " > " + t.From, cRoute, ty, Palette.Normal, z);
             var (zoneName, zoneColour) = Zone();
@@ -97,11 +100,14 @@ namespace GD.Features.Missions.View
 
             int bw = 130 * z, bx = w - bw - 10 * z;
             var words = UiWords.WrapChars("\"" + MissionsFeature.Line(view.Data, t, j) + "\"", (bx - 30 * z) / (UiFont.Advance * z));
+            string fix = null;
+            foreach (var r in ready) if (r.FixText != null) { fix = fix == null ? r.FixText : fix + " / " + r.FixText; }
             int lines = Mathf.Min(words.Count, 3), eh = Mathf.Max(8 * z + lines * 11 * z + 16 * z, rh + 12 * z);
             var more = Kit.Rect("Open", parent, 0, y, w, eh).gameObject.AddComponent<Image>();
             more.color = RowOn;
             for (int i = 0; i < lines; i++) Kit.Text(more.transform, words[i], cJob, 6 * z + i * 11 * z, Palette.White, z);
-            Kit.Text(more.transform, "Earth Station Control / paid when all is handed in", cJob, 8 * z + lines * 11 * z, Palette.Dim, z);
+            if (fix == null) Kit.Text(more.transform, "Earth Station Control / paid when all is handed in", cJob, 8 * z + lines * 11 * z, Palette.Dim, z);
+            else { Readiness.Chip(ready, out var worst); Kit.Text(more.transform, (worst == ReadyState.Cannot ? "Cannot: " : "Fix: ") + fix, cJob, 8 * z + lines * 11 * z, StateColour(worst), z); }   // the way out takes the place of the sender's line: the row keeps its height, so Accept stays in the frame
             int by = (eh - rh) / 2;
             if (taken)
             {

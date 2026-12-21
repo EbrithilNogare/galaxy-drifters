@@ -34,3 +34,4 @@ How to work here, one short line each. Delete what no longer helps.
 - A new npm script must be named in CLAUDE.md. Docs at most 150 lines; a path in backticks must exist.
 - After a `data/` change: `node tools/data.js`, `node server/gen-config.cjs`; after a doc change: `node tools/docs.js`.
 - Before the report compare `git status` with your own file list.
+- `shot` runs every SnapshotShot in ONE game (order = number): earlier shots leave orders, hold and offers; a new shot sets what it shows by hand (`Orders.MainDone`, `Offers`, `Hold.Items`).

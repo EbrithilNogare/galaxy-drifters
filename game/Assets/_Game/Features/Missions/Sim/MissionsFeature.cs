@@ -155,6 +155,8 @@ namespace GD.Features.Missions.Sim
         public string GivesName { get; }
         /// <summary>The chain that teaches the first minutes (see <see cref="MissionStep"/>); empty for a mission that has none.</summary>
         public MissionStep[] Steps { get; }
+        /// <summary>What it asks of the ship and the pilot (data "needs"; <see cref="Needs.None"/> when absent).</summary>
+        public Needs Needs { get; }
 
         /// <summary>The mission has a place to go (<see cref="Goal"/>): a delivery or a find.</summary>
         public bool Delivers => Kind == Deliver || Kind == Find;
@@ -212,6 +214,7 @@ namespace GD.Features.Missions.Sim
                 if (Gives.Length < 1 || Gives.Length > 32 || Gives.IndexOf(':') >= 0) throw f.Bad("gives", $"is \"{Gives}\", must be 1 to 32 characters without a colon");
                 if (GivesName.Length < 1 || GivesName.Length > 24) throw f.Bad("givesName", $"has {GivesName.Length} characters, must be 1 to 24");
             }
+            Needs = Needs.Read(f);
             Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
             if (Steps.Length > 16) throw f.Bad("steps", $"has {Steps.Length}, must be at most 16");
@@ -222,6 +225,7 @@ namespace GD.Features.Missions.Sim
         public IEnumerable<(string Topic, string Id)> Links()
         {
             if (Resource != null) yield return ("resources", Resource);
+            if (Needs.Mission != null) yield return ("missions", Needs.Mission);
             foreach (var s in Steps) foreach (var l in s.Links()) yield return l;
         }
 
@@ -245,11 +249,14 @@ namespace GD.Features.Missions.Sim
         public int Step { get; }
         public string[] Resources { get; }
         public string[] Lines { get; }
+        /// <summary>What every contract asks of the ship besides its pieces (data "needs").</summary>
+        public Needs Needs { get; }
 
         public ContractTuning(Fields f)
         {
             Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
             Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
+            Needs = Needs.Read(f);
             if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");
             if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
             if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
@@ -259,7 +266,11 @@ namespace GD.Features.Missions.Sim
             if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
         }
 
-        public IEnumerable<(string Topic, string Id)> Links() { foreach (var r in Resources) yield return ("resources", r); }
+        public IEnumerable<(string Topic, string Id)> Links()
+        {
+            foreach (var r in Resources) yield return ("resources", r);
+            if (Needs.Mission != null) yield return ("missions", Needs.Mission);
+        }
 
         public static Topic<ContractTuning> Topic() => new Topic<ContractTuning>("contracts", f => new ContractTuning(f));
 

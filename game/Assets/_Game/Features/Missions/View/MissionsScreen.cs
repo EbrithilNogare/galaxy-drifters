@@ -23,6 +23,8 @@ namespace GD.Features.Missions.View
         int offer = -1;  // the row open on Contracts: an offer index, or -2 - i for contract i
         long shown = -1;
         RectTransform root;
+        UiScroll orders;   // the left column of Active: it scrolls when the main order and three contracts do not fit (a phone); its place is kept across rebuilds
+        float ordersAt;
 
         public int Tab => tab;
 
@@ -58,6 +60,15 @@ namespace GD.Features.Missions.View
             Build();
         }
 
+        /// <summary>Scrolls the orders list of Active to the end (the pictures use it); true when it scrolls.</summary>
+        public bool ScrollOrdersToEnd()
+        {
+            if (orders == null || !orders.Scrolls) return false;
+            ordersAt = orders.Content.sizeDelta.y - orders.Viewport.rect.height;
+            orders.Content.anchoredPosition = new Vector2(0, ordersAt);
+            return true;
+        }
+
         Simulation Sim => view.Driver.Sim;
 
         bool Orders(out Orders o)
@@ -81,7 +92,7 @@ namespace GD.Features.Missions.View
             var holds = Sim.World.Find<Hold>();
             long hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
-            return Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+            return Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
         }
 
         /// <summary>The words that say how far the place of a delivery is while the parts are aboard, hashed: the screen draws itself again when they change.</summary>
@@ -96,9 +107,12 @@ namespace GD.Features.Missions.View
 
         void Build()
         {
+            if (orders != null) ordersAt = orders.Content.anchoredPosition.y;
+            orders = null;
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
             shown = Key();
             if (!Orders(out var o)) return;
+            ship = Loadout.Read(view.Data, Sim.World, view.Player);
             int w = (int)root.sizeDelta.x, h = (int)root.sizeDelta.y, x = 0;
             string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
@@ -120,42 +134,51 @@ namespace GD.Features.Missions.View
         {
             var main = MissionsFeature.Current(view.Data, o);
             if (chosen == null || !MissionsView.Want(view, o, chosen, out _, out _, out _)) chosen = main != null ? MissionsFeature.Main : o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;
-            int lw = Mathf.Clamp(w * 38 / 100, 150 * z, 340 * z), y = top;
+            int lw = Mathf.Clamp(w * 38 / 100, 150 * z, 340 * z), y = 0;
+            orders = UiScroll.Make(root, 0, top, lw, h);
+            var list = orders.Content;
             var all = view.Data.Get(MainMission.Topic());
-            Kit.Text(root, "Main / Milky Way", 4 * z, y, Palette.Dim, z);
-            Kit.Text(root, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
+            Kit.Text(list, "Main / Milky Way", 4 * z, y, Palette.Dim, z);
+            Kit.Text(list, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
-            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw);
-            else if (main != null && main.Hunts) y = ListRow(o, MissionsFeature.Main, main.Name, "Destroy " + o.Progress + " / " + main.N + " " + MainMission.Foe, o.Progress, main.N, y, lw);
-            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw);
-            else { Kit.Text(root, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
+            var mainRows = main != null ? Check(o, MissionsFeature.Main) : null;
+            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw, mainRows, list);
+            else if (main != null && main.Hunts) y = ListRow(o, MissionsFeature.Main, main.Name, "Destroy " + o.Progress + " / " + main.N + " " + MainMission.Foe, o.Progress, main.N, y, lw, mainRows, list);
+            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw, mainRows, list);
+            else { Kit.Text(list, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
             y += 8 * z;
             var tuning = ContractTuning.Of(view.Data);
-            Kit.Text(root, "Contracts", 4 * z, y, Palette.Dim, z);
-            Kit.Text(root, o.Active.Count + " / " + tuning.Slots + " slots", lw - 4 * z, y, Palette.Dim, z, 1);
+            Kit.Text(list, "Contracts", 4 * z, y, Palette.Dim, z);
+            Kit.Text(list, o.Active.Count + " / " + tuning.Slots + " slots", lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var j = o.Active[i];
-                y = ListRow(o, MissionsFeature.Contract(i), j.N + " " + ResName(j.Resource), tuning.From + " / " + j.Pay + " LD", j.Done, j.N, y, lw);
+                y = ListRow(o, MissionsFeature.Contract(i), j.N + " " + ResName(j.Resource), tuning.From + " / " + j.Pay + " LD", j.Done, j.N, y, lw, Check(o, j), list);
             }
-            if (o.Active.Count < tuning.Slots && y + rh <= top + h)
-                Kit.Button(root, 0, y, lw, rh, "Take a contract", () => Show(TabContracts), z);
+            if (o.Active.Count < tuning.Slots)
+            {
+                Kit.Button(list, 0, y, lw, rh, "Take a contract", () => Show(TabContracts), z);
+                y += rh;
+            }
+            orders.SetContentHeight(y + 4 * z);
+            orders.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(ordersAt, 0, Mathf.Max(0, y + 4 * z - h)));
             if (chosen == null) { Empty(lw + 16 * z, top, w - lw - 16 * z); return; }
             Detail(o, lw + 16 * z, top, w - lw - 16 * z, h);
         }
 
-        int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw)
+        int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw, List<ReadyRow> rows, Transform list)
         {
-            int rowH = 38 * z;
+            int rowH = 48 * z;
             var on = key == chosen;
-            var card = Kit.Card(root, 0, y, lw, rowH, 6, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
+            var card = Kit.Card(list, 0, y, lw, rowH, 6, on ? FrameStyle.Tint(Palette.Holo, .9f, .2f) : FrameStyle.Row);
             card.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(TabActive, key));
             Kit.Text(card.transform, name, 8 * z, 6 * z, Palette.White, z);
             Kit.Text(card.transform, sub, 8 * z, 17 * z, Palette.Dim, z);
             if (o.Track == key) Kit.Text(card.transform, "HUD", lw - 8 * z, 6 * z, Palette.Good, z, 1);
-            Progress(card.transform, 8 * z, 29 * z, lw - 16 * z, 3 * z, have, need);
+            Chip(card.transform, rows, 8 * z, 28 * z);
+            Progress(card.transform, 8 * z, 40 * z, lw - 16 * z, 3 * z, have, need);
             return y + rowH + 4 * z;
         }
 

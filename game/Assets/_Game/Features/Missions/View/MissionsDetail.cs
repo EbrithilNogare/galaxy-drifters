@@ -88,12 +88,14 @@ namespace GD.Features.Missions.View
             var zone = isMain ? main.Where : null;
             y = Row("Time", "No time limit", x, y, w);
             y = zone != null ? Row("Zone", zone + (hunt ? ", enemies" : deliver ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
-            y = Row("Level", "None", x, y, w, Palette.Dim);
+            var needs = isMain ? Readiness.Of(main, o) : Readiness.Of(tuning, o.Active[index]);
+            y = needs.Level > 0 ? Row("Level", "Level " + needs.Level, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
             y += 4 * t;
 
             // 4 Support
             y = Head(Blocks[3], x, y, w);
             y = Row("Best ship", "Any", x, y, w);
+            var ready = Check(o, chosen);
             if (hunt) y = Row("Hand in", "None, kills count", x, y, w, Palette.Dim);
             else if (deliver) y = Row("Hand in", (main.Loads ? station + ", then " : "") + main.Goal.Who, x, y, w);
             else
@@ -102,6 +104,7 @@ namespace GD.Features.Missions.View
                 var held = Hold.Count(Sim.World, view.Player, resource);
                 y = Row("In the hold", held + " " + ResName(resource), x, y, w, held > 0 ? Palette.Good : Palette.Dim);
             }
+            y = ReadyLines(ready, x, y, w);
             y += 4 * t;
 
             // 5 Payment

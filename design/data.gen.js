@@ -1884,6 +1884,9 @@ window.GDD_DATA = {
     "system": "narrows",
     "where": "The Narrows"
    },
+   "needs": {
+    "fuel": 2
+   },
    "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
    "learn": "The Narrows were charted three hundred years ago. The charts were already wrong."
   },
@@ -1901,6 +1904,9 @@ window.GDD_DATA = {
     "radius": 70,
     "who": "the impossible star"
    },
+   "needs": {
+    "fuel": 2
+   },
    "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
    "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident."
   },
@@ -1914,6 +1920,9 @@ window.GDD_DATA = {
    "place": {
     "system": "sieve",
     "where": "The Sieve"
+   },
+   "needs": {
+    "fuel": 4
    },
    "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
    "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it."
