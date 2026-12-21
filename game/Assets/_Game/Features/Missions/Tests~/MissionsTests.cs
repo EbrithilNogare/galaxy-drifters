@@ -35,16 +35,16 @@ namespace GD.Features.Missions.Tests
             var sim = Game(out var player);
             var o = Orders(sim, player);
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("night-shift"));
-            Assert.That((o.Track, o.Active.Count, o.Offers.Count), Is.EqualTo(((string)null, 0, 4)), "the first step of the chain is taking the order");
+            Assert.That((o.Track, o.Active.Count, o.Offers.Count(j => !j.Delivers)), Is.EqualTo(((string)null, 0, 4)), "the first step of the chain is taking the order; the Deliver offers come after the four collect ones (DeliverContractTests)");
             var t = ContractTuning.Of(AppSimTests.RepoData());   // data/contracts.json
-            foreach (var j in o.Offers)
+            foreach (var j in o.Offers.Where(j => !j.Delivers))
             {
                 Assert.That(j.Resource, Is.EqualTo("iron"));
                 Assert.That(j.N % t.Step, Is.Zero);
                 Assert.That(j.N, Is.InRange(t.Min, t.Max));
                 Assert.That(j.Pay, Is.EqualTo((int)System.Math.Round(j.N * 1.2)), "Iron sells for 1, a contract pays 1.2 times that");
             }
-            Assert.That(o.Offers.Select(j => j.Pay), Is.Ordered, "cheapest first");
+            Assert.That(o.Offers.Where(j => !j.Delivers).Select(j => j.Pay), Is.Ordered, "cheapest first");
         }
 
         [Test]
@@ -143,7 +143,7 @@ namespace GD.Features.Missions.Tests
             var loaded = NewGame.Create(1, AppSimTests.RepoData(), out var p2, save, 0);
             loaded.Step(1);
             var o = Orders(loaded, p2);
-            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count), Is.EqualTo((0, 114, 1, 4)), "unknown dropped, progress short of done, new offers");
+            Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count(j => !j.Delivers)), Is.EqualTo((0, 114, 1, 4)), "unknown dropped, progress short of done, new offers");
         }
     }
 }

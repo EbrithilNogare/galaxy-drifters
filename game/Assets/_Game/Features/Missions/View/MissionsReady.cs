@@ -27,7 +27,7 @@ namespace GD.Features.Missions.View
 
         /// <summary>The rows of a contract, taken or on offer.</summary>
         List<ReadyRow> Check(in Orders o, in Job j) =>
-            Readiness.Rows(view.Data, Readiness.Of(ContractTuning.Of(view.Data), j), ship, Hold.Count(Sim.World, view.Player, j.Resource), o.MainDone);
+            Readiness.Rows(view.Data, Readiness.Of(ContractTuning.Of(view.Data), j), ship, j.Delivers ? 0 : Hold.Count(Sim.World, view.Player, j.Resource), o.MainDone);   // a delivery's goods are not in the hold
 
         /// <summary>The chip, left edge at <paramref name="x"/> (right edge when <paramref name="align"/> is 1), top at <paramref name="y"/>.</summary>
         void Chip(Transform parent, List<ReadyRow> rows, float x, float y, float align = 0)

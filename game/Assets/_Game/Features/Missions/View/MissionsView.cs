@@ -45,13 +45,17 @@ namespace GD.Features.Missions.View
         {
             if (view.Hud.JumpsTo == null || !Of(sim, player, out var o)) return "";
             var m = o.Track == null || o.Track == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
-            var system = m != null ? OrderFlags.Where(m, o, Home(view), res => Hold.Count(sim.World, player, res)) : o.Track != null ? Home(view) : null;
+            var system = m != null ? OrderFlags.Where(m, o, Home(view), res => Hold.Count(sim.World, player, res)) : o.Track != null ? ContractWhere(view, o) : null;
             var jumps = system == null ? 0 : view.Hud.JumpsTo(system);
             if (jumps < 1) return "";
             var words = " - " + jumps + (jumps == 1 ? " jump, 1 cell" : " jumps, " + jumps + " cells");
             var cells = sim.World.Find<Cells>();
             return cells != null && cells.Has(player) && cells.Get(player).Count < jumps ? words + ", have " + cells.Get(player).Count : words;
         }
+
+        /// <summary>The system of the tracked contract's open step: the exchange's, or for a delivery with its goods aboard the destination.</summary>
+        static string ContractWhere(ViewContext view, in Orders o) =>
+            o.Track.Length > 1 && int.TryParse(o.Track.Substring(1), out var i) && i >= 0 && i < o.Active.Count ? OrderFlags.Where(o.Active[i], Home(view)) : Home(view);
 
         static string TrackedText(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
         {
@@ -72,6 +76,12 @@ namespace GD.Features.Missions.View
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
             var j = o.Active[i];
+            if (j.Delivers)
+            {
+                var t = ContractTuning.Of(view.Data);
+                var goods = j.N + " " + Resource.Find(view.Data, j.Resource).Name;
+                return j.Aboard ? "Contract  carry " + goods + " to " + t.Deliver?.Route(j.To)?.Name : "Contract  load " + goods + " at " + t.From;
+            }
             return "Contract  " + j.Done + "/" + j.N + " " + Resource.Find(view.Data, j.Resource).Name;
         }
 
@@ -152,7 +162,14 @@ namespace GD.Features.Missions.View
                 return true;
             }
             if (!int.TryParse(order.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return false;
-            station = ContractTuning.Of(view.Data).From; resource = o.Active[i].Resource; left = o.Active[i].Left;
+            var t = ContractTuning.Of(view.Data);
+            station = t.From; resource = o.Active[i].Resource; left = o.Active[i].Left;
+            if (o.Active[i].Delivers)   // goods of the exchange: loaded at its dock, handed over at the destination's; no resource in the hold
+            {
+                var route = t.Deliver?.Route(o.Active[i].To);
+                if (o.Active[i].Aboard && route != null) station = route.Station;
+                resource = null;
+            }
             return true;
         }
 

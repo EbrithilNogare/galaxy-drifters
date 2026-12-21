@@ -83,20 +83,38 @@ namespace GD.Features.Missions.Sim
             (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier) * t.Collect);
 
         /// <summary>The words Earth sends with a contract: its line with {n} and {ore} filled in.</summary>
-        public static string Line(DataSet data, ContractTuning t, in Job j) =>
-            t.Lines[j.Line % t.Lines.Length].Replace("{n}", j.N.ToString(CultureInfo.InvariantCulture)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
+        public static string Line(DataSet data, ContractTuning t, in Job j)
+        {
+            var route = j.To != null ? t.Deliver?.Route(j.To) : null;
+            var lines = route != null ? t.Deliver.Lines : t.Lines;
+            var text = lines[j.Line % lines.Length].Replace("{n}", j.N.ToString(CultureInfo.InvariantCulture)).Replace("{ore}", Resource.Find(data, j.Resource).Name);
+            return route == null ? text : text.Replace("{to}", route.Name).Replace("{station}", route.Station);
+        }
+
+        /// <summary>The lode a Deliver contract of <paramref name="n"/> pieces over <paramref name="jumps"/> jumps pays: pieces x jumps x <see cref="DeliverTuning.Rate"/>.</summary>
+        public static int DeliverPay(DeliverTuning d, int n, int jumps) => (int)System.Math.Round((double)n * jumps * d.Rate);
+
+        /// <summary>A contract in the words of a row: "300 Iron", a Deliver one "Deliver 300 Iron".</summary>
+        public static string JobName(DataSet data, in Job j) => (j.To != null ? "Deliver " : "") + j.N.ToString(CultureInfo.InvariantCulture) + " " + Resource.Find(data, j.Resource).Name;
     }
 
-    /// <summary>One job: bring <see cref="N"/> pieces of a resource; <see cref="Done"/> are handed in. <see cref="Pay"/> is paid when all are; <see cref="Line"/> picks what Earth says.</summary>
+    /// <summary>One job: bring <see cref="N"/> pieces of a resource; <see cref="Done"/> are handed in. <see cref="Pay"/> is paid when all are; <see cref="Line"/> picks what Earth says.
+    /// A Deliver job has <see cref="To"/>, the star system (an id) whose station takes the goods; <see cref="Aboard"/> says they were loaded at the exchange (no cargo space, never sold, lost with the ship); <see cref="Done"/> stays 0.</summary>
     public struct Job
     {
         public string Resource;
         public int N, Done, Pay, Line;
+        public string To;
+        public bool Aboard;
 
         public readonly int Left => N - Done;
+        public readonly bool Delivers => To != null;
 
-        internal static ulong Hash(ulong h, in Job j) =>
-            SimHash.Mix(SimHash.Mix(SimHash.Text(h, j.Resource), ((ulong)(uint)j.N << 32) | (uint)j.Done), ((ulong)(uint)j.Pay << 32) | (uint)j.Line);
+        internal static ulong Hash(ulong h, in Job j)
+        {
+            h = SimHash.Mix(SimHash.Mix(SimHash.Text(h, j.Resource), ((ulong)(uint)j.N << 32) | (uint)j.Done), ((ulong)(uint)j.Pay << 32) | (uint)j.Line);
+            return j.To == null ? h : SimHash.Mix(SimHash.Text(h, j.To), j.Aboard ? 1UL : 0UL);   // a collect job hashes as before
+        }
     }
 
     /// <summary>The player's orders, on every ship: the main missions done and the pieces handed in for the current one, the contracts taken and the ones on offer (new ones at <see cref="OffersAt"/>),
@@ -126,9 +144,17 @@ namespace GD.Features.Missions.Sim
         internal static void State(in Orders o, Json e)
         {
             var active = Json.Arr();
-            foreach (var j in o.Active) active.Add(Json.Obj().Add("res", Json.Of(j.Resource)).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay)));
-            e.Add("missions", Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
-                .Add("offers", Json.Of(o.Offers.Count)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused)));
+            foreach (var j in o.Active)
+            {
+                var job = Json.Obj().Add("res", Json.Of(j.Resource)).Add("n", Json.Of(j.N)).Add("done", Json.Of(j.Done)).Add("pay", Json.Of(j.Pay));
+                active.Add(j.To == null ? job : job.Add("to", Json.Of(j.To)).Add("aboard", Json.Of(j.Aboard)));
+            }
+            int deliver = 0;
+            foreach (var j in o.Offers) if (j.To != null) deliver++;
+            // "offers" counts the collect ones, which come first in the list (a player of the Sim takes the last of them); the Deliver ones follow
+            var missions = Json.Obj().Add("mainDone", Json.Of(o.MainDone.Count)).Add("progress", Json.Of(o.Progress)).Add("step", Json.Of(o.Step)).Add("contracts", active)
+                .Add("offers", Json.Of(o.Offers.Count - deliver)).Add("contractsDone", Json.Of(o.ContractsDone)).Add("track", Json.Of(o.Track ?? "")).Add("refused", Json.Of(o.Refused));
+            e.Add("missions", deliver == 0 ? missions : missions.Add("deliverOffers", Json.Of(deliver)));
         }
     }
 
@@ -242,54 +268,5 @@ namespace GD.Features.Missions.Sim
         }
 
         public static Topic<MainMission> Topic() => new Topic<MainMission>("missions", f => new MainMission(f));
-    }
-
-    /// <summary>How contracts are offered, data/contracts.json (one entry, "default"): the station they come from and are handed in at, how many may be taken (<see cref="Slots"/>) and offered at once,
-    /// how often the offers change, the pay over the market (<see cref="Collect"/>, design/gdd-data.js → shipRules.contracts.collect), the amounts (<see cref="Min"/> to <see cref="Max"/> in steps) and resources, and Earth's lines.</summary>
-    public sealed class ContractTuning : IEntry, ILinks
-    {
-        public const string Default = "default";
-
-        public string Id { get; }
-        public string From { get; }
-        public int Slots { get; }
-        public int Offers { get; }
-        public float RefreshMinutes { get; }
-        public float Collect { get; }
-        public int Min { get; }
-        public int Max { get; }
-        public int Step { get; }
-        public string[] Resources { get; }
-        public string[] Lines { get; }
-        /// <summary>What every contract asks of the ship besides its pieces (data "needs").</summary>
-        public Needs Needs { get; }
-
-        public ContractTuning(Fields f)
-        {
-            Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
-            Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
-            Needs = Needs.Read(f);
-            if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");
-            if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
-            if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
-            if (!(Collect >= 0 && Collect <= 10)) throw f.Bad("collect", $"is {Collect}, must be 0 to 10");
-            if (Step < 1 || Min < Step || Max < Min || Max > 100000) throw f.Bad("max", $"min {Min}, max {Max}, step {Step}: need 1 <= step <= min <= max <= 100000");
-            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
-            if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
-        }
-
-        public IEnumerable<(string Topic, string Id)> Links()
-        {
-            foreach (var r in Resources) yield return ("resources", r);
-            if (Needs.Mission != null) yield return ("missions", Needs.Mission);
-        }
-
-        public static Topic<ContractTuning> Topic() => new Topic<ContractTuning>("contracts", f => new ContractTuning(f));
-
-        public static ContractTuning Of(DataSet data)
-        {
-            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
-            throw new DataException(new[] { "contracts.json: no entry \"default\"" });
-        }
     }
 }

@@ -15,7 +15,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `stock`: copies owned of each module kind and mark, placed or not. One copy may sit in the setups of many ships; the reader only checks that no setup uses more copies than owned.
 - `cargo`: a count per resource.
 - `lab` (version 3, `10-lab.md`): collector and machine levels, gas per tank (whole units), cells, parts, the queue and ticks left, the running upgrade and research, finished research, books and drops waiting, the zone, and `t` (unix second saved) so the next start knows how long the game was closed (at most 8 h).
-- `miss` (version 4, `08-progress.md`): main missions done, pieces handed in, contracts taken (at most 8), contracts finished, what the HUD tracks, the step of the teaching chain (`st`, version 7). Offers are not saved.
+- `miss` (version 4, `08-progress.md`): main missions done, pieces handed in, contracts taken (at most 8; a Deliver one has two more words: its system and whether the goods are aboard), contracts finished, what the HUD tracks, the step of the teaching chain (`st`, version 7). Offers are not saved.
 - `ach` (version 5, `08-progress.md`): ids earned (at most 32) and counters above zero (at most 24).
 - `daily` (version 9, `08-progress.md`): calendar day numbers of the player's own clock (days since 1970; `b` the first start, `s` the latest seen, `t` the day the last reward was taken, `n` its place in the row), `w` a reward waits, `u` the first main mission is done. A new save is all zeros.
 - Not saved: skills (not built), the graphics choices (PlayerPrefs on the device).

@@ -6,13 +6,15 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>One contract as the save keeps it: bring <see cref="N"/> of a resource, <see cref="Done"/> handed in, <see cref="Pay"/> lode when finished, <see cref="Line"/> the words Earth sent.</summary>
+    /// <summary>One contract as the save keeps it: bring <see cref="N"/> of a resource, <see cref="Done"/> handed in, <see cref="Pay"/> lode when finished, <see cref="Line"/> the words Earth sent.
+    /// A Deliver contract also has <see cref="To"/> (the star system whose station takes the goods; null for a collect one) and <see cref="Aboard"/> (loaded at the exchange).</summary>
     public readonly struct SavedJob
     {
-        public readonly string Resource;
+        public readonly string Resource, To;
         public readonly int N, Done, Pay, Line;
+        public readonly bool Aboard;
 
-        public SavedJob(string resource, int n, int done, int pay, int line) { Resource = resource; N = n; Done = done; Pay = pay; Line = line; }
+        public SavedJob(string resource, int n, int done, int pay, int line, string to = null, bool aboard = false) { Resource = resource; N = n; Done = done; Pay = pay; Line = line; To = to; Aboard = aboard; }
     }
 
     /// <summary>The missions as the save keeps them (docs/design/12-save.md → Missions, version 4): main missions done (ids, story order), the pieces handed in for the current one, the contracts taken,
@@ -41,7 +43,10 @@ namespace GD.Core.Sim
             foreach (var id in m.Done) done.Append(done.Length > 0 ? " " : "").Append(SaveText.Id(id, "mission id"));
             var jobs = new StringBuilder();
             foreach (var j in m.Contracts)
+            {
                 jobs.Append(jobs.Length > 0 ? "," : "").Append(SaveText.Id(j.Resource, "resource id")).Append(' ').Append(N(j.N)).Append(' ').Append(N(j.Done)).Append(' ').Append(N(j.Pay)).Append(' ').Append(N(j.Line));
+                if (j.To != null) jobs.Append(' ').Append(SaveText.Id(j.To, "system id")).Append(' ').Append(j.Aboard ? '1' : '0');   // a Deliver contract: two more words
+            }
             return Json.Obj().Add("done", Json.Of(done.ToString())).Add("p", Json.Of(Count(m.Progress, "mission progress")))
                 .Add("c", Json.Of(jobs.ToString())).Add("cd", Json.Of(Count(m.ContractsDone, "contracts done"))).Add("tr", Json.Of(Track(m.Track))).Add("st", Json.Of(SaveText.Number(m.Step, 0, MissionsSave.MaxStep, "mission step")));
         }
@@ -64,8 +69,9 @@ namespace GD.Core.Sim
                 {
                     if (m.Contracts.Count >= MissionsSave.MaxContracts) throw new FormatException($"save: more than {MissionsSave.MaxContracts} contracts");
                     var p = text.Split(' ');
-                    if (p.Length != 5) throw new FormatException($"save: contract \"{text}\" is not \"resource n done pay line\"");
-                    m.Contracts.Add(new SavedJob(SaveText.Id(p[0], "resource id"), Parse(p[1]), Parse(p[2]), Parse(p[3]), Parse(p[4])));
+                    if (p.Length != 5 && p.Length != 7) throw new FormatException($"save: contract \"{text}\" is not \"resource n done pay line\" or \"resource n done pay line system aboard\"");
+                    if (p.Length == 7 && p[6] != "0" && p[6] != "1") throw new FormatException($"save: contract \"{text}\": aboard is \"{p[6]}\", must be 0 or 1");
+                    m.Contracts.Add(new SavedJob(SaveText.Id(p[0], "resource id"), Parse(p[1]), Parse(p[2]), Parse(p[3]), Parse(p[4]), p.Length == 7 ? SaveText.Id(p[5], "system id") : null, p.Length == 7 && p[6] == "1"));
                 }
             return m;
         }

@@ -33,6 +33,13 @@ function fight(me, foe) {
   return { ...foe, time, win: hurt < (me.hull + me.shield) * 0.8, seconds: A.findEnemy + time + Math.max(0, hurt - me.shield) / me.repair };
 }
 
+/** Deliver contracts (data/contracts.json "deliver"): a full hold carried k jumps for pieces x k x rate, then back empty. A jump is one system across at the slowest class's speed (data/systems.json crossSeconds) plus the jump charge
+ *  (data/jump.json), twice for the round trip, plus a dock stop at each end. The best route of the data counts, the hold filled up to what the slots take (CARRY). Coins per hour; `at` is also what the --deliver table prints per jumps. */
+const SLOWEST = Math.min(...D.ships.map(s => S.standardSpeed(s.id))), CROSS = sum(D.systems, s => s.crossSeconds) / D.systems.length;
+const CARRY = D.contracts[0].slots * Math.max(...D.contracts[0].deliver.amounts);   // the contract slots full of the biggest job: the most a run can carry
+const deliverAt = (me, pace, hour, jumps, rate = D.contracts[0].deliver.rate) => hour / (2 * (jumps * (SLOWEST * CROSS / pace + D.jump[0].chargeSeconds) + A.dock)) * Math.min(me.cargo, CARRY) * jumps * rate;
+const deliverPay = (me, pace, hour) => Math.max(...D.contracts[0].deliver.routes.map(r => deliverAt(me, pace, hour, r.jumps)));
+
 /** Coins per hour for every job one ship can do in one place. */
 function jobs(ship, mark, place) {
   const me = S.stats(ship, fill(ship, mark)), where = PLACE[place], pace = me.speed * A.straight, hour = 3600 * A.busy, C = R.contracts;
@@ -42,7 +49,7 @@ function jobs(ship, mark, place) {
     return { rocks: trips * rocks, mine: trips * me.cargo * sum(q.ores, r => value(S.RES[r].tier)) / q.ores.length, best: trips * me.cargo * Math.max(...q.ores.map(r => value(S.RES[r].tier))) };
   });
   const mine = sum(field, f => f.mine) / field.length, best = Math.max(...field.map(f => f.best)), rocks = sum(field, f => f.rocks) / field.length;
-  const way = 2 * where.stationAway, deliver = hour / (way / pace + A.dock) * me.cargo * way / 1e4 * C.deliver;
+  const deliver = deliverPay(me, pace, hour);
   const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
   const loot = most(e => e.loot * hour / e.seconds), hunt = most(e => (e.loot + e.hp * C.hunt) * hour / e.seconds);
   return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect, rocks, kills: most(e => hour / e.seconds) };
@@ -131,3 +138,10 @@ Y.phases.forEach((p, i) => {
 if (process.argv.includes('--suggest')) normal.forEach((r, i) => { if (r.isNew) { const p = normal[i - 1]; console.log(r.ship.padEnd(6), c((r.by - p.by) * r.rate - p.modules)); } });
 console.log(bad.length ? 'Problems:\n- ' + bad.join('\n- ') : 'The pace is fine.');
 process.exitCode = bad.length ? 1 : 0;
+if (process.argv.includes('--deliver')) { // what a Deliver run pays per hour at 1, 4 and 5 jumps, next to the old per-pixel model and the best collect
+  console.log(`\nDeliver at rate ${D.contracts[0].deliver.rate} (Lode per piece and jump), Lode per hour:\nship   hold  old-model  collect   1 jump   4 jumps  5 jumps`);
+  for (const s of D.ships.filter(s => process.argv.includes('--all') || s.role === 'Transporter')) {
+    const step = B.path.find(p => p.ship === s.id), me = S.stats(s.id, fill(s.id, step.mark)), pace = me.speed * A.straight, hour = 3600 * A.busy, way = 2 * PLACE[step.place].stationAway;
+    console.log(s.id.padEnd(6), String(me.cargo).padStart(6), c(hour / (way / pace + A.dock) * me.cargo * way / 1e4 * 0.25), c(jobs(s.id, step.mark, step.place).collect), ...[1, 4, 5].map(k => c(deliverAt(me, pace, hour, k))));
+  }
+}

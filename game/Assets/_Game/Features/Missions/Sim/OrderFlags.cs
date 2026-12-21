@@ -7,7 +7,7 @@ namespace GD.Features.Missions.Sim
 {
     /// <summary>Where the open step of each order is, for the Map's flags (<see cref="OrderFlag"/>, Core): one flag per order, in the star system its next step is in. A collect order is in the system its ore is mined in while the hold lacks it
     /// (<see cref="MainMission.PlaceSystem"/>), then at the station that takes it (<paramref name="home"/>, the system Earth Station is in); a delivery loads at home, then flies to its place; a find flies to its place; a hunt is in its
-    /// system; a contract is handed in at home. It reads orders and the hold's count only, so it needs neither the Map nor the HUD.</summary>
+    /// system; a contract is handed in at home, a Deliver contract is loaded there and handed over in its destination's system (<see cref="Where(in Job, string)"/>). It reads orders and the hold's count only, so it needs neither the Map nor the HUD.</summary>
     public static class OrderFlags
     {
         /// <summary>Adds the flags of the main mission and of every taken contract to <paramref name="into"/>. <paramref name="held"/>: how many pieces of a resource the hold has.</summary>
@@ -18,9 +18,13 @@ namespace GD.Features.Missions.Sim
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var key = MissionsFeature.Contract(i);
-                into.Add(new OrderFlag(home, FlagKinds.Collect, key, o.Active[i].N + " " + Resource.Find(data, o.Active[i].Resource).Name, o.Track == key));
+                var j = o.Active[i];
+                into.Add(new OrderFlag(Where(j, home), j.Delivers ? FlagKinds.Deliver : FlagKinds.Collect, key, j.N + " " + Resource.Find(data, j.Resource).Name, o.Track == key));
             }
         }
+
+        /// <summary>The system of a contract's open step: the exchange's (<paramref name="home"/>) for a collect one and for a Deliver one that is not loaded yet, the destination once its goods are aboard.</summary>
+        public static string Where(in Job j, string home) => j.Delivers && j.Aboard ? j.To : home;
 
         /// <summary>The system of the main mission's open step.</summary>
         public static string Where(MainMission m, in Orders o, string home, Func<string, int> held)

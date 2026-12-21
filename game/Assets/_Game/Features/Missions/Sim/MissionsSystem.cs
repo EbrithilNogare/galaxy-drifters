@@ -13,6 +13,7 @@ namespace GD.Features.Missions.Sim
     {
         readonly DataSet data;
         readonly string system;   // the star system this Sim plays: a delivery's place is in one
+        readonly string home;   // the system Earth Station (the exchange) is in: the start kit's; a Deliver contract starts there and never goes there
         readonly ContractTuning tuning;
         readonly int refreshTicks;
         readonly IReadOnlyList<MainMission> missions;   // read once: a tick looks at the chain of every ship's orders and allocates nothing
@@ -24,6 +25,7 @@ namespace GD.Features.Missions.Sim
         {
             this.data = data;
             this.system = system;
+            home = StartKit.Of(data).SystemId;
             tuning = ContractTuning.Of(data);
             missions = data.Get(MainMission.Topic());
             refreshTicks = Math.Max(1, (int)Math.Round(tuning.RefreshMinutes * 60f * Simulation.TickRate));
@@ -44,6 +46,7 @@ namespace GD.Features.Missions.Sim
             var markets = world.Find<Market>();
             gave.Clear();
             Regift(sim);
+            LoseGoods(sim);
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !orders.Has(id)) orders.Set(id, Fresh());
@@ -108,6 +111,7 @@ namespace GD.Features.Missions.Sim
                 o.Offers.Add(new Job { Resource = res, N = n, Pay = MissionsFeature.Pay(data, tuning, market, res, n), Line = rng.Next(tuning.Lines.Length) });
             }
             o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));
+            OfferDeliver(sim, id, ref o);
             o.OffersAt = sim.Tick + refreshTicks;
             o.Version++;
         }
@@ -167,6 +171,7 @@ namespace GD.Features.Missions.Sim
             int index = -1;
             if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
             var station = main != null ? main.Station : tuning.From;
+            if (main == null && o.Active[index].Delivers) return GiveDeliver(sim, ship, index, ref o);
             if (main != null && main.Hunts) return "Nothing to hand in: destroy " + MainMission.Foe + " in " + main.PlaceWhere + ".";
             if (main != null && !main.Loads && main.Delivers) return "Nothing to hand in: fly to " + main.Goal.Who + ".";
             if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return main != null && main.Delivers ? "Load " + main.Cargo + " at " + station + "." : "Hand it in at " + station + ".";
@@ -221,7 +226,7 @@ namespace GD.Features.Missions.Sim
             if (!orders.Has(player)) return;
             var o = orders.Get(player);
             var m = new MissionsSave { Done = new List<string>(o.MainDone), Progress = o.Progress, ContractsDone = o.ContractsDone, Track = o.Track ?? "", Step = o.Step };
-            foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line));
+            foreach (var j in o.Active) m.Contracts.Add(new SavedJob(j.Resource, j.N, j.Done, j.Pay, j.Line, j.To, j.Aboard));
             into.Missions = m;
         }
 
@@ -239,6 +244,12 @@ namespace GD.Features.Missions.Sim
             foreach (var j in m.Contracts)
             {
                 if (o.Active.Count >= tuning.Slots || !Known(j.Resource) || j.N < 1) continue;
+                if (j.To != null)   // a Deliver contract: its destination must still be one the exchange sends to; nothing is handed in a part at a time
+                {
+                    if (tuning.Deliver?.Route(j.To) == null) continue;
+                    o.Active.Add(new Job { Resource = j.Resource, N = j.N, Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line), To = j.To, Aboard = j.Aboard });
+                    continue;
+                }
                 o.Active.Add(new Job { Resource = j.Resource, N = j.N, Done = Math.Max(0, Math.Min(j.Done, j.N - 1)), Pay = Math.Max(0, j.Pay), Line = Math.Max(0, j.Line) });
             }
             o.ContractsDone = Math.Max(0, m.ContractsDone);

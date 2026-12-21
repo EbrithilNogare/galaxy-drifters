@@ -147,7 +147,8 @@ namespace GD.Features.Missions.View
             for (int i = 0; i < o.Active.Count; i++)
             {
                 var j = o.Active[i];
-                y = ListRow(o, MissionsFeature.Contract(i), j.N + " " + ResName(j.Resource), tuning.From + " / " + j.Pay + " LD", j.Done, j.N, y, lw, Check(o, j), list);
+                var dest = j.Delivers ? tuning.Deliver?.Route(j.To) : null;
+                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : tuning.From) + " / " + j.Pay + " LD", Have(j), Need(j), y, lw, Check(o, j), list);
             }
             if (o.Active.Count < tuning.Slots)
             {

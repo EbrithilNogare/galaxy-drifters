@@ -137,7 +137,7 @@ namespace GD.Features.Missions.Tests
                 Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("missions.json").And.Some.Contains(says), bad);
             }
             files["missions"] = AppSimTests.RepoFiles()["missions"];
-            files["contracts"] = AppSimTests.RepoFiles()["contracts"].Replace("\"resources\"", "\"needs\": { \"level\": 3 }, \"resources\"");
+            files["contracts"] = AppSimTests.RepoFiles()["contracts"].Replace("\"resources\": [\"iron\"],", "\"needs\": { \"level\": 3 }, \"resources\": [\"iron\"],");
             Assert.That(ContractTuning.Of(DataSet.Load(files, FeatureList.Topics())).Needs.Level, Is.EqualTo(3), "a contract's needs are optional data too");
         }
     }

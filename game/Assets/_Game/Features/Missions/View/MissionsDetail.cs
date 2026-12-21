@@ -24,9 +24,10 @@ namespace GD.Features.Missions.View
         sealed class Brief
         {
             public string Key, Station, Resource, Title;
-            public bool IsMain, Deliver, Hunt;
+            public bool IsMain, Deliver, Hunt, Carry, Aboard;   // Carry: a Deliver contract
             public MainMission Main;
             public ContractTuning Tuning;
+            public DeliverRoute Route;   // where a Deliver contract goes
             public int Index = -1, N, Lode, Left;
         }
 
@@ -47,7 +48,14 @@ namespace GD.Features.Missions.View
             if (!b.IsMain) b.Index = int.Parse(key.Substring(1));
             b.N = b.IsMain ? b.Main.N : o.Active[b.Index].N;
             b.Lode = b.IsMain ? b.Main.Lode : o.Active[b.Index].Pay;
-            b.Title = b.IsMain ? b.Main.Name : b.N + " " + ResName(b.Resource);
+            if (!b.IsMain)
+            {
+                var j = o.Active[b.Index];
+                b.Carry = j.Delivers; b.Aboard = j.Aboard;
+                b.Route = j.Delivers ? b.Tuning.Deliver?.Route(j.To) : null;
+                b.Resource = j.Resource;   // Want says none for a delivery's goods (they are not in the hold); the words need it
+            }
+            b.Title = b.IsMain ? b.Main.Name : b.Carry ? MissionsFeature.JobName(view.Data, o.Active[b.Index]) : b.N + " " + ResName(b.Resource);
             return b;
         }
 
@@ -71,7 +79,7 @@ namespace GD.Features.Missions.View
         {
             var b = Read(o, chosen);
             var y = top;
-            if (!big) { Kit.Text(root, b.IsMain ? "Milky Way / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / collect / slot " + (b.Index + 1) + " of " + b.Tuning.Slots, x, y, Palette.Dim, z); y += 11 * z; }
+            if (!big) { Kit.Text(root, b.IsMain ? "Milky Way / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / " + (b.Carry ? "deliver" : "collect") + " / slot " + (b.Index + 1) + " of " + b.Tuning.Slots, x, y, Palette.Dim, z); y += 11 * z; }
             Kit.Text(root, b.Title, x, y, Palette.White, 2 * z);
             y = Briefing(o, b, x, y + 24 * z, w) + 6 * t;
             var keys = Keys(o, b);
@@ -115,6 +123,11 @@ namespace GD.Features.Missions.View
                 count = !onWay ? "not loaded" : MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.Goal) : "in " + main.Goal.Where;
                 have = o.Progress; need = 2;   // half: aboard, full: handed over (the mission is then done)
             }
+            else if (b.Carry)
+            {
+                say = !b.Aboard ? "Load " + b.N + " " + ResName(b.Resource) + " at " + b.Tuning.From : "Carry to " + b.Route?.Station + " in " + b.Route?.Name;
+                count = b.Aboard ? "aboard" : "not loaded"; have = b.Aboard ? 1 : 0; need = 2;
+            }
             else if (b.Hunt) { say = "Destroy " + b.N + " " + MainMission.Foe; count = o.Progress + " / " + b.N; have = o.Progress; need = b.N; }
             else { say = "Bring " + b.N + " " + ResName(b.Resource) + " to " + b.Station; count = (b.N - b.Left) + " / " + b.N; have = b.N - b.Left; need = b.N; }
             var cols = Mathf.Max(8, w / (UiFont.Advance * t));
@@ -128,9 +141,9 @@ namespace GD.Features.Missions.View
 
             // 3 Conditions
             y = Head(Blocks[2], x, y, w);
-            var zone = b.IsMain ? main.Where : null;
+            var zone = b.IsMain ? main.Where : b.Route?.Name;
             y = Row("Time", "No time limit", x, y, w);
-            y = zone != null ? Row("Zone", zone + (b.Hunt ? ", enemies" : b.Deliver ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
+            y = zone != null ? Row("Zone", zone + (b.Hunt ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
             var needs = b.IsMain ? Readiness.Of(main, o) : Readiness.Of(b.Tuning, o.Active[b.Index]);
             y = needs.Level > 0 ? Row("Level", "Level " + needs.Level, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
             y += 4 * t;
@@ -141,6 +154,7 @@ namespace GD.Features.Missions.View
             var ready = Check(o, b.Key);
             if (b.Hunt) y = Row("Hand in", "None, kills count", x, y, w, Palette.Dim);
             else if (b.Deliver) y = Row("Hand in", (main.Loads ? b.Station + ", then " : "") + main.Goal.Who, x, y, w);
+            else if (b.Carry) y = Row("Hand in", b.Tuning.From + ", then " + b.Route?.Station, x, y, w);
             else
             {
                 y = Row("Hand in", b.Station, x, y, w);
@@ -170,7 +184,7 @@ namespace GD.Features.Missions.View
             if (!hunt)
             {
                 var can = MissionsView.CanGive(view, Sim, view.Player, o, key);
-                keys.Add(new Act { Label = deliver && main.Loads ? "Load" : "Hand in", Click = () => Send(MissionsFeature.GiveOf(key)), Enabled = can, On = can });
+                keys.Add(new Act { Label = deliver && main.Loads || b.Carry && !b.Aboard ? "Load" : b.Carry ? "Hand over" : "Hand in", Click = () => Send(MissionsFeature.GiveOf(key)), Enabled = can, On = can });
             }
             var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
             var place = toPlace ? main.Goal.At : (Vec2?)null;

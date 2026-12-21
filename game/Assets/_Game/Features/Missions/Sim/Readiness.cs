@@ -29,8 +29,14 @@ namespace GD.Features.Missions.Sim
         /// <summary>What the main mission asks now: its data plus the room for the pieces still to bring (a collect) and a laser for a hunt.</summary>
         public static Needs Of(MainMission m, in Orders o) => m.Needs.With(m.Kind == MainMission.Collect ? System.Math.Max(0, m.N - o.Progress) : 0, m.Hunts);
 
-        /// <summary>What a contract asks: the data's for every contract plus room for the pieces still to bring.</summary>
-        public static Needs Of(ContractTuning t, in Job j) => t.Needs.With(j.Left, false);
+        /// <summary>What a contract asks: the data's for every contract plus room for the pieces still to bring. A Deliver contract asks room for its pieces until they are aboard (then they take none) and one cell for every jump
+        /// there until then; the way back is the player's choice.</summary>
+        public static Needs Of(ContractTuning t, in Job j)
+        {
+            if (!j.Delivers) return t.Needs.With(j.Left, false);
+            var route = t.Deliver?.Route(j.To);
+            return j.Aboard ? t.Needs : t.Needs.With(j.N, false, route == null ? 0 : route.Jumps);
+        }
 
         /// <summary>The rows of one order, in a fixed order: Level, Done first, Hold room, Fuel cells, Laser; only what is asked. <paramref name="held"/> is how many pieces of the order's resource the hold has (they already fill room the order may use).</summary>
         public static List<ReadyRow> Rows(DataSet data, Needs n, in Loadout ship, int held, IEnumerable<string> mainDone)

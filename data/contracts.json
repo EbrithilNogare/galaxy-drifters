@@ -4,5 +4,21 @@
     "lines": [
       "{n} {ore} for the cities on the water. They will not say thank you. We will.",
       "{n} {ore}. Earth is building something. Earth is always building something."
-    ] }
+    ],
+    "deliver": {
+      "rate": 1.7, "offers": 2,
+      "amounts": [150, 300, 500, 1000, 2500, 5000, 10000, 20000, 40000],
+      "resources": ["iron", "cobalt", "copper"],
+      "routes": [
+        { "system": "narrows",   "name": "The Narrows",  "station": "Rime Station",   "jumps": 1 },
+        { "system": "shallows",  "name": "The Shallows", "station": "Adit Station",   "jumps": 1 },
+        { "system": "sieve",     "name": "The Sieve",    "station": "Riddle Station", "jumps": 4 },
+        { "system": "greyfield", "name": "Greyfield",    "station": "Harrow Station", "jumps": 5 }
+      ],
+      "lines": [
+        "{n} {ore} to {station}, {to}. They have been waiting. Nobody said for what.",
+        "Carry {n} {ore} to {station}. The pay is by the jump, not by the thank you.",
+        "{n} {ore} for {to}. Earth does not ask what it is for. Neither should you."
+      ]
+    } }
 ]

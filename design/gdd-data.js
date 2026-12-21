@@ -67,8 +67,7 @@ window.GDD = {
   shipRules: {
     lostShare: 0.1,                          // a destroyed ship comes back for 10% of its price
     // Contracts. Each kind suits one ship role: collect = speed ships, deliver = transporters, hunt = fighters.
-    contracts: { collect: 1.2,               // × the normal selling price
-      deliver: 0.25,                         // Lode per piece and 10 000 px
+    contracts: { collect: 1.2,               // × the normal selling price (deliver: data/contracts.json "deliver" → rate, Lode per piece and jump; tools/balance.js --deliver)
       hunt: 0.5 },                           // Lode per HP and shield point of the enemy
   },
 
@@ -414,7 +413,7 @@ window.GDD = {
         { h: 70,   kind: "system",   name: "Skarr", do: "The end of the Krett arm", at: "skarr", pic: "krett_worker" },
         { h: 72.8, kind: "module",   name: "Web Spinner", do: "Buy it at Wehla: enemies near you fly at half speed", at: "wehla", pic: "drop_silk" },
         { h: 75.5, kind: "system",   name: "Senn", do: "The end of the Wenna arm", at: "senn", pic: "wenna_scout" },
-        { h: 80,   kind: "boss",     name: "Boss: Old Weave", idea: true, do: "Beat the Wenna boss in its lair (daily)", at: "wehla", pic: "wenna_boss" },
+        { h: 79.5, kind: "boss",     name: "Boss: Old Weave", idea: true, do: "Beat the Wenna boss in its lair (daily)", at: "wehla", pic: "wenna_boss" },
         { h: 82.5, kind: "research", name: "Wenna language", do: "Buy a book, research it (4 h)", at: "wehla", pic: "drop_silk" },
         { h: 85,   kind: "bounty",   name: "Bounty: Long Thread", idea: true, do: "Hunt a Wenna sniper and its escort, once", at: "senn", pic: "wenna_carrier", gets: "Lode, Antimatter, skill point" },
         { h: 87.5, kind: "contract", name: "Alien contracts", idea: true, do: "Krett and Wenna stations' contracts, now readable", at: "kilns", pic: "astation_wenna" },
@@ -472,7 +471,7 @@ window.GDD = {
         { h: 260,  kind: "prep",     name: "Stock up for the Halo", idea: true, do: "No stations ahead: buy extra cells for Antimatter, fill the cargo", at: "setik", pic: "gdd:trade" },
         { h: 264,  kind: "mission",  name: "Go on", do: "Fly to the Leaving with the Seal Key", at: "leaving", pic: "hole_black", thread: "shroud", gets: "Third Sunlighter map" },
         // The Halo
-        { h: 268,  kind: "mission",  name: "The Leaving", do: "Cross; a galaxy of perfect systems, nobody home", at: "threshold", pic: "hole_black", thread: "halo" },
+        { h: 270,  kind: "mission",  name: "The Leaving", do: "Cross; a galaxy of perfect systems, nobody home", at: "threshold", pic: "hole_black", thread: "halo" },
         { h: 279,  kind: "research", name: "Threshold research", do: "Read its Sunlighter beacon in the lab", at: "threshold", pic: "base_sunlighter" },
         { h: 285,  kind: "system",   name: "The Berth", do: "Dark; the Hush feeds round a second base", at: "berth", pic: "base_sunlighter" },
         { h: 290,  kind: "mission",  name: "The second base", do: "Find the second base, larger and colder", at: "berth", pic: "base_sunlighter", thread: "halo" },

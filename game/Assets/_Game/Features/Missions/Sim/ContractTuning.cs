@@ -1,0 +1,115 @@
+using System.Collections.Generic;
+using GD.Data;
+
+namespace GD.Features.Missions.Sim
+{
+    /// <summary>One place a Deliver contract can go (data/contracts.json "deliver" → "routes"): a star system (an id of data/systems.json) that has a station, its name for the screens, that station's name and the jumps from the exchange's system
+    /// (a test checks them against the star map). The pay is the pieces times these jumps times <see cref="DeliverTuning.Rate"/>.</summary>
+    public sealed class DeliverRoute
+    {
+        public string System { get; }
+        public string Name { get; }
+        public string Station { get; }
+        public int Jumps { get; }
+
+        internal DeliverRoute(Fields f)
+        {
+            System = f.String("system"); Name = f.String("name"); Station = f.String("station"); Jumps = f.Int("jumps");
+            if (System.Length == 0 || System.Length > 32) throw f.Bad("system", $"is \"{System}\", must be 1 to 32 characters");
+            if (Name.Length == 0 || Name.Length > 24) throw f.Bad("name", $"has {Name.Length} characters, must be 1 to 24");
+            if (Station.Length == 0 || Station.Length > 32) throw f.Bad("station", $"has {Station.Length} characters, must be 1 to 32");
+            if (Jumps < 1 || Jumps > 100) throw f.Bad("jumps", $"is {Jumps}, must be 1 to 100");
+        }
+    }
+
+    /// <summary>How Deliver contracts are offered (data/contracts.json "deliver"): goods of the exchange carried to a station in another star system. <see cref="Offers"/> of them come after the collect offers, each
+    /// <see cref="Amounts"/> pieces of one of <see cref="Resources"/> to one of <see cref="Routes"/>, paying pieces x jumps x <see cref="Rate"/> Lode; Earth's words are <see cref="Lines"/> with {n}, {ore}, {to} and {station} filled in.</summary>
+    public sealed class DeliverTuning
+    {
+        public float Rate { get; }
+        public int Offers { get; }
+        public int[] Amounts { get; }
+        public string[] Resources { get; }
+        public DeliverRoute[] Routes { get; }
+        public string[] Lines { get; }
+
+        internal DeliverTuning(Fields f)
+        {
+            Rate = f.Float("rate"); Offers = f.Int("offers"); Amounts = f.Ints("amounts"); Resources = f.Strings("resources"); Routes = f.Records("routes", g => new DeliverRoute(g)); Lines = f.Strings("lines");
+            if (!(Rate >= 0 && Rate <= 1000)) throw f.Bad("rate", $"is {Rate}, must be 0 to 1000");
+            if (Offers < 1 || Offers > 6) throw f.Bad("offers", $"is {Offers}, must be 1 to 6");
+            if (Amounts.Length == 0 || Amounts.Length > 32) throw f.Bad("amounts", $"has {Amounts.Length}, must be 1 to 32");
+            foreach (var a in Amounts) if (a < 1 || a > 100000) throw f.Bad("amounts", $"has {a}, must be 1 to 100000");
+            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
+            if (Routes.Length == 0) throw f.Bad("routes", $"is empty");
+            if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
+            var seen = new HashSet<string>();
+            foreach (var r in Routes) if (!seen.Add(r.System)) throw f.Bad("routes", $"has the system \"{r.System}\" twice");
+        }
+
+        /// <summary>The route to a system (an id), or null when the exchange sends nothing there.</summary>
+        public DeliverRoute Route(string system)
+        {
+            foreach (var r in Routes) if (r.System == system) return r;
+            return null;
+        }
+    }
+
+    /// <summary>How contracts are offered, data/contracts.json (one entry, "default"): the station they come from and are handed in at , how many may be taken (<see cref="Slots"/>) and offered at once,
+    /// how often the offers change, the pay over the market (<see cref="Collect"/>, design/gdd-data.js → shipRules.contracts.collect), the amounts (<see cref="Min"/> to <see cref="Max"/> in steps) and resources, and Earth's lines.
+    /// The optional <see cref="Deliver"/> adds the contracts that carry goods to another system.</summary>
+    public sealed class ContractTuning : IEntry, ILinks
+    {
+        public const string Default = "default";
+
+        public string Id { get; }
+        public string From { get; }
+        public int Slots { get; }
+        public int Offers { get; }
+        public float RefreshMinutes { get; }
+        public float Collect { get; }
+        public int Min { get; }
+        public int Max { get; }
+        public int Step { get; }
+        public string[] Resources { get; }
+        public string[] Lines { get; }
+        /// <summary>What every contract asks of the ship besides its pieces (data "needs").</summary>
+        public Needs Needs { get; }
+        /// <summary>The Deliver contracts; null when the data has none.</summary>
+        public DeliverTuning Deliver { get; }
+
+        public ContractTuning(Fields f)
+        {
+            Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
+            Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
+            Needs = Needs.Read(f);
+            Deliver = f.Has("deliver") ? f.Object("deliver", g => new DeliverTuning(g)) : null;
+            if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");
+            if (Offers < 1 || Offers > 12) throw f.Bad("offers", $"is {Offers}, must be 1 to 12");
+            if (!(RefreshMinutes >= 0.5f && RefreshMinutes <= 600)) throw f.Bad("refreshMinutes", $"is {RefreshMinutes}, must be 0.5 to 600");
+            if (!(Collect >= 0 && Collect <= 10)) throw f.Bad("collect", $"is {Collect}, must be 0 to 10");
+            if (Step < 1 || Min < Step || Max < Min || Max > 100000) throw f.Bad("max", $"min {Min}, max {Max}, step {Step}: need 1 <= step <= min <= max <= 100000");
+            if (Resources.Length == 0) throw f.Bad("resources", $"is empty");
+            if (Lines.Length == 0) throw f.Bad("lines", $"is empty");
+            if (Deliver != null)
+            {
+                if (Offers + Deliver.Offers > 12) throw f.Bad("offers", $"{Offers} collect and {Deliver.Offers} deliver offers are more than the 12 a table shows");
+            }
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links()
+        {
+            foreach (var r in Resources) yield return ("resources", r);
+            if (Deliver != null) foreach (var r in Deliver.Resources) yield return ("resources", r);
+            if (Needs.Mission != null) yield return ("missions", Needs.Mission);
+        }
+
+        public static Topic<ContractTuning> Topic() => new Topic<ContractTuning>("contracts", f => new ContractTuning(f));
+
+        public static ContractTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
+            throw new DataException(new[] { "contracts.json: no entry \"default\"" });
+        }
+    }
+}
