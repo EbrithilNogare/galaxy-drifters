@@ -566,6 +566,9 @@ window.GDD_DATA = {
  "contracts": [
   {
    "id": "default",
+   "xp": 40,
+   "rec": 3,
+   "bestShip": "Transporter",
    "from": "Earth Station",
    "slots": 3,
    "offers": 4,
@@ -1896,6 +1899,9 @@ window.GDD_DATA = {
  "missions": [
   {
    "id": "night-shift",
+   "xp": 60,
+   "rec": 1,
+   "bestShip": "Nano",
    "thread": "milky",
    "name": "Night shift",
    "resource": "iron",
@@ -1957,6 +1963,9 @@ window.GDD_DATA = {
   },
   {
    "id": "past-mars",
+   "xp": 60,
+   "rec": 3,
+   "bestShip": "Mili",
    "thread": "milky",
    "name": "Past Mars",
    "kind": "deliver",
@@ -1978,6 +1987,9 @@ window.GDD_DATA = {
   },
   {
    "id": "copper",
+   "xp": 60,
+   "rec": 5,
+   "bestShip": "Mili",
    "thread": "milky",
    "name": "Copper from the Narrows",
    "resource": "copper",
@@ -1996,6 +2008,9 @@ window.GDD_DATA = {
   },
   {
    "id": "impossible-star",
+   "xp": 60,
+   "rec": 7,
+   "bestShip": "Mid Speed",
    "thread": "milky",
    "name": "An impossible star",
    "kind": "find",
@@ -2016,6 +2031,9 @@ window.GDD_DATA = {
   },
   {
    "id": "sieve",
+   "xp": 60,
+   "rec": 9,
+   "bestShip": "Mid Speed",
    "thread": "milky",
    "name": "The Sieve",
    "kind": "hunt",
@@ -2033,6 +2051,9 @@ window.GDD_DATA = {
   },
   {
    "id": "pulse",
+   "xp": 60,
+   "rec": 11,
+   "bestShip": "Mid Speed",
    "thread": "milky",
    "name": "A pulse in the Fence",
    "kind": "find",

@@ -193,6 +193,10 @@ namespace GD.Features.Missions.Sim
         public MissionStep[] Steps { get; }
         /// <summary>What it asks of the ship and the pilot (data "needs"; <see cref="Needs.None"/> when absent).</summary>
         public Needs Needs { get; }
+        /// <summary>The XP it pays (data "xp"; tools/check keeps it equal to data/xp.json, Missions does not read Levels), the level the pilot should have (data "rec", 0 = no advice) and the best ship class for it (data "bestShip", "" = any). Shown only.</summary>
+        public int Xp { get; }
+        public int Rec { get; }
+        public string BestShip { get; }
 
         /// <summary>The mission has a place to go (<see cref="Goal"/>): a delivery or a find.</summary>
         public bool Delivers => Kind == Deliver || Kind == Find;
@@ -251,6 +255,10 @@ namespace GD.Features.Missions.Sim
                 if (GivesName.Length < 1 || GivesName.Length > 24) throw f.Bad("givesName", $"has {GivesName.Length} characters, must be 1 to 24");
             }
             Secret = f.Has("secret") && f.Bool("secret");
+            Xp = f.Int("xp"); Rec = f.Has("rec") ? f.Int("rec") : 0; BestShip = f.Has("bestShip") ? f.String("bestShip") : "";
+            if (Xp < 0 || Xp > 100000) throw f.Bad("xp", $"is {Xp}, must be 0 to 100000");
+            if (Rec < 0 || Rec > 500) throw f.Bad("rec", $"is {Rec}, must be 0 to 500");
+            if (BestShip.Length > 24) throw f.Bad("bestShip", $"has {BestShip.Length} characters, must be at most 24");
             Needs = Needs.Read(f);
             Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");

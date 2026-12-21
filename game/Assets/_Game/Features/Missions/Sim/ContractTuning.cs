@@ -75,6 +75,10 @@ namespace GD.Features.Missions.Sim
         public string[] Lines { get; }
         /// <summary>What every contract asks of the ship besides its pieces (data "needs").</summary>
         public Needs Needs { get; }
+        /// <summary>The XP it pays (data "xp"; tools/check keeps it equal to data/xp.json, Missions does not read Levels), the level the pilot should have (data "rec", 0 = no advice) and the best ship class for it (data "bestShip", "" = any). Shown only.</summary>
+        public int Xp { get; }
+        public int Rec { get; }
+        public string BestShip { get; }
         /// <summary>The Deliver contracts; null when the data has none.</summary>
         public DeliverTuning Deliver { get; }
 
@@ -82,6 +86,10 @@ namespace GD.Features.Missions.Sim
         {
             Id = f.String("id"); From = f.String("from"); Slots = f.Int("slots"); Offers = f.Int("offers"); RefreshMinutes = f.Float("refreshMinutes"); Collect = f.Float("collect");
             Min = f.Int("min"); Max = f.Int("max"); Step = f.Int("step"); Resources = f.Strings("resources"); Lines = f.Strings("lines");
+            Xp = f.Int("xp"); Rec = f.Has("rec") ? f.Int("rec") : 0; BestShip = f.Has("bestShip") ? f.String("bestShip") : "";
+            if (Xp < 0 || Xp > 100000) throw f.Bad("xp", $"is {Xp}, must be 0 to 100000");
+            if (Rec < 0 || Rec > 500) throw f.Bad("rec", $"is {Rec}, must be 0 to 500");
+            if (BestShip.Length > 24) throw f.Bad("bestShip", $"has {BestShip.Length} characters, must be at most 24");
             Needs = Needs.Read(f);
             Deliver = f.Has("deliver") ? f.Object("deliver", g => new DeliverTuning(g)) : null;
             if (Slots < 1 || Slots > 8) throw f.Bad("slots", $"is {Slots}, must be 1 to 8 (the save holds at most 8)");

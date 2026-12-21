@@ -1,5 +1,5 @@
 [
-  { "id": "default", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "min": 150, "max": 500, "step": 50,
+  { "id": "default", "xp": 40, "rec": 3, "bestShip": "Transporter", "from": "Earth Station", "slots": 3, "offers": 4, "refreshMinutes": 10, "collect": 1.2, "min": 150, "max": 500, "step": 50,
     "resources": ["iron"],
     "lines": [
       "{n} {ore} for the cities on the water. They will not say thank you. We will.",

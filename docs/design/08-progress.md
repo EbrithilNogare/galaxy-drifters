@@ -7,7 +7,7 @@ XP and levels, ranks, missions and contracts, and the balance of the year of pla
 
 ## Built
 ### Levels
-- XP counts what you do, not what it is worth, so levels follow time played. What pays XP is data (`data/xp.json`: the event and the amount). Paid today: a rock taken (1), each kind of mineral sold (2), a contract done (40), a main mission done (60).
+- XP counts what you do, not what it is worth, so levels follow time played. What pays XP is data (`data/xp.json`: the event and the amount). Paid today: a rock taken (1), each kind of mineral sold (2), a contract done (40), a main mission done (60). A mission and a contract also carry their own `xp` (checked equal to `xp.json`), a recommended level `rec` and a best ship class `bestShip`, shown in the Missions detail.
 - Level n needs n × 280 XP for the next level (`data/levels.json`).
 - Ships and mark levels of modules need a player level (`ships.json` `level`, `marks.json` `level`). Getting a lost ship back needs none. A level-up shows a popup.
 - Lab recipes, collectors and research also unlock by level (`10-lab.md`).

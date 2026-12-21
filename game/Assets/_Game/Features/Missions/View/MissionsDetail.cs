@@ -145,12 +145,14 @@ namespace GD.Features.Missions.View
             y = Row("Time", "No time limit", x, y, w);
             y = zone != null ? Row("Zone", zone + (b.Hunt ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
             var needs = b.IsMain ? Readiness.Of(main, o) : Readiness.Of(b.Tuning, o.Active[b.Index]);
-            y = needs.Level > 0 ? Row("Level", "Level " + needs.Level, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
+            var lv = System.Math.Max(needs.Level, b.IsMain ? main.Rec : b.Tuning.Rec);
+            y = lv > 0 ? Row("Level", "Level " + lv, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
             y += 4 * t;
 
             // 4 Support
             y = Head(Blocks[3], x, y, w);
-            y = Row("Best ship", "Any", x, y, w);
+            var best = b.IsMain ? main.BestShip : b.Tuning.BestShip;
+            y = best.Length > 0 ? Row("Best ship", best, x, y, w) : Row("Best ship", "Any", x, y, w);
             var ready = Check(o, b.Key);
             if (b.Hunt) y = Row("Hand in", "None, kills count", x, y, w, Palette.Dim);
             else if (b.Deliver) y = Row("Hand in", (main.Loads ? b.Station + ", then " : "") + main.Goal.Who, x, y, w);
@@ -171,7 +173,8 @@ namespace GD.Features.Missions.View
             Kit.Text(Pane, "Lode", x, y + 2 * t, Palette.Dim, t);
             if (b.Lode > 0) Kit.Text(Pane, b.Lode + " LD", vx, y, Palette.Lode, 2 * t); else Kit.Text(Pane, "None", vx, y + 2 * t, Palette.Dim, t);
             y += 19 * t;
-            y = Row("XP", "Yes", x, y, w);
+            var xp = b.IsMain ? main.Xp : b.Tuning.Xp;
+            y = xp > 0 ? Row("XP", "+" + xp, x, y, w, Palette.Good) : Row("XP", "None", x, y, w, Palette.Dim);
             return gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", main.Secret || b.Deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);
         }
 

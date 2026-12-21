@@ -145,5 +145,15 @@ namespace GD.Features.Missions.Tests
             var o = Orders(loaded, p2);
             Assert.That((o.MainDone.Count, o.Progress, o.Active.Count, o.Offers.Count(j => !j.Delivers)), Is.EqualTo((0, 114, 1, 4)), "unknown dropped, progress short of done, new offers");
         }
+
+        [Test]
+        public void TheBriefingNumbersComeFromData()
+        {
+            var d = AppSimTests.RepoData();
+            var m = d.Get(MainMission.Topic()).Single(x => x.Id == "pulse");
+            Assert.That((m.Xp, m.Rec, m.BestShip), Is.EqualTo((60, 11, "Mid Speed")));
+            var c = ContractTuning.Of(d);
+            Assert.That((c.Xp, c.Rec, c.BestShip), Is.EqualTo((40, 3, "Transporter")));
+        }
     }
 }

@@ -73,4 +73,8 @@ module.exports = () => {
     fs.readFileSync(path.join(art, f), 'utf8').split('\n').forEach((l, i) => {
       if (/['"]#[0-9a-fA-F]{6}['"]/.test(l.replace(/#.*$/, m => /['"]/.test(m) ? m : ''))) bad.push(`art/${f}:${i + 1}: a colour literal in a model script: use a material (art.materials) or kit.PALETTE`);
     });
+  /* Missions must not depend on Levels: a mission's and a contract's "xp" are plain data that has to equal data/xp.json. */
+  const xp = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, 'data/xp.json'), 'utf8')).map(e => [e.id, e.xp]));
+  for (const [file, kind, list] of [['missions', 'mission', JSON.parse(fs.readFileSync(path.join(root, 'data/missions.json'), 'utf8'))], ['contracts', 'contract', JSON.parse(fs.readFileSync(path.join(root, 'data/contracts.json'), 'utf8'))]])
+    for (const e of list) if (e.xp !== xp[kind]) bad.push(`data/${file}.json: ${e.id} has xp ${e.xp}, data/xp.json pays ${xp[kind]} for a ${kind}`);
 };
