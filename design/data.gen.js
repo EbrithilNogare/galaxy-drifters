@@ -3112,16 +3112,16 @@ window.GDD_DATA = {
    "id": "kilns-1",
    "system": "kilns",
    "ore": "aurelite",
-   "x": -300,
-   "y": 150,
+   "x": -420,
+   "y": 170,
    "rich": 2
   },
   {
    "id": "kilns-2",
    "system": "kilns",
    "ore": "cryonite",
-   "x": -380,
-   "y": 80,
+   "x": -420,
+   "y": 70,
    "rich": 2
   },
   {
@@ -3750,6 +3750,66 @@ window.GDD_DATA = {
   {
    "id": "greyfield2",
    "station": "Harrow Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "flint",
+   "station": "Flint Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "flint2",
+   "station": "Flint Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "loom",
+   "station": "Loom Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "loom2",
+   "station": "Loom Station",
    "mark": 2,
    "modules": [
     "thruster",
@@ -5780,7 +5840,6 @@ window.GDD_DATA = {
    "name": "The Kilns",
    "star": "blue giant",
    "zone": "frontier",
-   "stationless": true,
    "bodies": [
     {
      "name": "Cinder",
@@ -5813,7 +5872,24 @@ window.GDD_DATA = {
    "starY": 0,
    "crossSeconds": 460,
    "orbitsTo": 1,
-   "stations": [],
+   "stations": [
+    {
+     "name": "Flint Station",
+     "body": "Cinder",
+     "model": "astation_krett",
+     "x": -310,
+     "y": 45,
+     "cells": 110
+    },
+    {
+     "name": "Loom Station",
+     "body": "Flue",
+     "model": "astation_wenna",
+     "x": -310,
+     "y": 195,
+     "cells": 110
+    }
+   ],
    "squeeze": 0.2,
    "skyReach": 20,
    "backdrop": [

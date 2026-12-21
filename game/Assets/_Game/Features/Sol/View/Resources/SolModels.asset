@@ -44,6 +44,10 @@ MonoBehaviour:
     model: {fileID: -7084436661722288825, guid: d460aa71f51b2854ea7ca8ff5eb4c5e7, type: 3}
   - id: hole_black
     model: {fileID: -2626434085134606753, guid: b5dd5fbba3b9c974c9da0fb898a35410, type: 3}
+  - id: astation_krett
+    model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
+  - id: astation_wenna
+    model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
   - id: station_disc
     model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
   - id: ringed_gas

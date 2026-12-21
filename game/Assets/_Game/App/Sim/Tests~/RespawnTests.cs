@@ -32,6 +32,7 @@ namespace GD.App.Sim.Tests
 
         [TestCase("sol")]
         [TestCase("narrows")]
+        [TestCase("kilns")]
         public void DockingAtAStationRemembersItsSystem(string system)
         {
             var sim = Game(system, "", out var player, atStation: true);
@@ -107,7 +108,7 @@ namespace GD.App.Sim.Tests
         }
 
         [TestCase("")]
-        [TestCase("kilns")]    // a system with no station
+        [TestCase("breakers")] // a system with no station
         [TestCase("nowhere")]  // a system the data no longer has
         public void NoStationToWakeAtFallsBackToEarthStation(string home)
         {

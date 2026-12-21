@@ -78,7 +78,7 @@ Dull and simple so ships and rocks stand out.
 `catalog.py` (the model list), `gear.py`, `rocks.py`, `loot.py`, `stations.py`, `space.py`, `aliens.py`, `hush.py`, `crew.py`, `race_<id>.py`, `review.py` (check sheet), `check_model.py`, `render_views.py`, `export.py` (writes the `.glb` files, copies of library parts as `part:` nodes). To improve a model change its family file and render again; to add one register it in `catalog.py` and write its spec first (`06-art-style.md`).
 
 ## Planned
-- Placing the alien, Hush and Sunlighter models when their galaxies are built (M5–M10), black holes in each galaxy, the other station looks as the owners' stations.
+- Placing the alien (the Krett and Wenna stations stand in the Kilns), Hush and Sunlighter models when their galaxies are built (M5–M10), black holes in each galaxy, the other station looks as the owners' stations.
 - Alien modules on the same base plate with the species' shape (`09-world.md`).
 - Other races: `13-races.md`.
 - Possible new models: ambient old wrecks in space, plain rocks as field filler.

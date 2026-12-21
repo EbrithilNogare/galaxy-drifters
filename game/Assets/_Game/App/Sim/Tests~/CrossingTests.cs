@@ -9,7 +9,7 @@ using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>Crossing the Drain into Ember Reach (task black-hole-crossing; docs/design/05-energy-flight.md, 03-universe-zones.md → The Drain, The Kilns): the hole of data/systems.json, the crossing "A pulse in the Fence" gives, the Kilns, a bare system, as the arrival.
+    /// <summary>Crossing the Drain into Ember Reach (task black-hole-crossing; docs/design/05-energy-flight.md, 03-universe-zones.md → The Drain, The Kilns): the hole of data/systems.json, the crossing "A pulse in the Fence" gives, the Kilns, with its two stations (KilnsTests), as the arrival.
     /// The tunnel's look is another task; the save a crossing leads to is built here as the game does it (Travel.After).</summary>
     public class CrossingTests
     {
@@ -124,10 +124,10 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheKilnsIsABareSystemOfABlueGiantTwoOresAndNoStationOrCastAndTheMapKnowsIt()
+        public void TheKilnsIsASystemOfABlueGiantTwoOresTwoStationsAndNoCastAndTheMapKnowsIt()
         {
             var k = StarSystem.Find(Data, "kilns");
-            Assert.That((k.Name, k.Star, k.Zone, k.Stationless, k.Stations.Length), Is.EqualTo(("The Kilns", "blue giant", "frontier", true, 0)));
+            Assert.That((k.Name, k.Star, k.Zone, k.Stationless, k.Stations.Length), Is.EqualTo(("The Kilns", "blue giant", "frontier", false, 2)));
             Assert.That(k.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("blue-giant"));
             Assert.That(Data.Get(SunLook.Topic()).Select(l => l.Id), Does.Contain("blue-giant"));
             Assert.That((k.Cast.Length, k.LoneCount, k.Hole == null), Is.EqualTo((0, 0, true)), "no aliens, no pilots yet");

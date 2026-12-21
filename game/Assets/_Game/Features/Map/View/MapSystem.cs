@@ -225,7 +225,8 @@ namespace GD.Features.Map.View
                 Ring(layer, p.x, p.y, d, d, .3f, Palette.Hex("#c8d0dc")).name = "Station";
                 Dot(layer, p.x, p.y, d * .3f, Palette.Hex("#c8d0dc"));
                 labels.Add(new Rect(p.x - d / 2f, p.y - d / 2f, d, d));
-                if (name != null) Label(name, p, d / 2f, Palette.Menu, false);
+                if (!string.IsNullOrEmpty(m.Name)) Label(m.Name.ToUpperInvariant(), p, d / 2f, Palette.Menu, false);
+                else if (name != null) Label(name, p, d / 2f, Palette.Menu, false);
             }
         }
 

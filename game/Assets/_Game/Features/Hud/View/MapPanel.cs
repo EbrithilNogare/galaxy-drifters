@@ -95,7 +95,7 @@ namespace GD.Features.Hud.View
             Vec2 at = default; float radius = 0;
             var haveStation = false;
             foreach (var m in marks)
-                if (m.Kind == MapKind.Station) { at = m.Pos - here; radius = m.Radius; haveStation = true; break; }
+                if (m.Kind == MapKind.Station && (!haveStation || (m.Pos - here).Length < at.Length)) { at = m.Pos - here; radius = m.Radius; haveStation = true; }   // the nearest one
             OverStation = haveStation && at.Length <= radius;
             station.enabled = haveStation;
             if (haveStation) Place(station, at.X / range * k, -at.Y / range * k, 2 * radius / range * k);

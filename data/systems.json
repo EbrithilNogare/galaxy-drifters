@@ -265,7 +265,7 @@
     ]
   },
   {
-    "id": "kilns", "name": "The Kilns", "star": "blue giant", "zone": "frontier", "stationless": true,
+    "id": "kilns", "name": "The Kilns", "star": "blue giant", "zone": "frontier",
     "bodies": [
       { "name": "Cinder", "type": "rocky", "au": 1.5, "period": 212.2, "l0": 30.0,  "e": 0.02, "peri": 80.0 },
       { "name": "Flue",   "type": "gas",   "au": 2.5, "period": 456.6, "l0": 200.0, "e": 0.03, "peri": 10.0 },
@@ -273,7 +273,10 @@
     ],
     "backdropBodies": [],
     "startX": -350, "startY": 120, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
-    "stations": [],
+    "stations": [
+      { "name": "Flint Station", "body": "Cinder", "model": "astation_krett", "x": -310, "y": 45,  "cells": 110 },
+      { "name": "Loom Station",  "body": "Flue",   "model": "astation_wenna", "x": -310, "y": 195, "cells": 110 }
+    ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
       { "id": "sun",    "sun": "blue-giant", "layer": "planets", "x": 70, "y": 40, "depth": 190, "size": 22 },

@@ -25,7 +25,7 @@ namespace GD.Features.Sol.Sim
         public SystemBody[] Bodies { get; }
         /// <summary>Bodies only the backdrop draws (decisions 2026-12-14: the Moon and the planets past Saturn): the same records as <see cref="Bodies"/>, left out of the design's list and the Map screen.</summary>
         public SystemBody[] BackdropBodies { get; }
-        /// <summary>No station on purpose (a black hole, the Halo: decisions 2026-12-16): every other system has exactly one.</summary>
+        /// <summary>No station on purpose (a black hole, the Halo: decisions 2026-12-16): every other has one or more (a lost ship wakes at its first).</summary>
         public bool Stationless { get; }
         public Vec2 Start { get; }
         /// <summary>Where the star is on the play plane: the middle of the system's circle (decisions 2026-12-15: the whole system is a flat circle, its radius from <see cref="CrossSeconds"/>, <see cref="Chart.Radius"/>).</summary>
@@ -34,6 +34,7 @@ namespace GD.Features.Sol.Sim
         public float CrossSeconds { get; }
         /// <summary>The Map's chart of the system draws the outermost orbit at this share of the radius (<see cref="Chart"/>).</summary>
         public float OrbitsTo { get; }
+        /// <summary>The stations in data order (the Kilns have two side by side); the first is the system's home: the respawn point, the belt's middle and the Map chart's frame.</summary>
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
         /// <summary>The black hole in the middle of the circle (the key "hole"), or null: the system leads to another galaxy.</summary>
@@ -76,7 +77,12 @@ namespace GD.Features.Sol.Sim
             SkyReach = f.Has("skyReach") ? f.Float("skyReach") : 30f;
             if (!(SkyReach >= 1 && SkyReach <= 500)) throw f.Bad("skyReach", $"is {SkyReach}, must be 1 to 500 cells");
             if (Bodies.Length == 0) throw f.Bad("bodies", $"is empty");
-            if (Stations.Length > 1) throw f.Bad("stations", $"has {Stations.Length}: at most one per star system");
+            for (int i = 0; i < Stations.Length; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    if (Stations[i].Name == Stations[j].Name) throw f.Bad("stations", $"names \"{Stations[i].Name}\" twice: a station's name says which shop and which dock it is");
+                    if ((Stations[i].At - Stations[j].At).Length < (Stations[i].Cells + Stations[j].Cells) / 2f) throw f.Bad("stations", $"\"{Stations[i].Name}\" and \"{Stations[j].Name}\" overlap: their dock circles must be apart");
+                }
             if (Stations.Length == 0 && !Stationless) throw f.Bad("stations", $"is empty: every system has a station unless it says \"stationless\": true (black holes and the Halo)");
             if (Stations.Length > 0 && Stationless) throw f.Bad("stationless", $"is true, but the system has a station");
             if (Stationless && TrafficCount > 0) throw f.Bad("cast", $"has traffic, which docks at a station, in a stationless system");

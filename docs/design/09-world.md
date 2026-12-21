@@ -17,7 +17,7 @@ The setting, who lives where, the story and how texts sound. Lists: `design/gdd-
   - No exclamation marks, no prophecy, no chosen one. Never explain a mystery in the same mission that shows it.
   - **Earth's messages** keep a little dry corporate humour: polite, deadpan, like a safety notice that knows too much. Never slapstick, never winking. Aliens and the world itself stay dark and calm. Good from Earth: "Bring 300 Iron to Earth Station. Your quota is a suggestion. The suggestion is mandatory."
   - A task always has somebody behind it and a reason. Earth only asks what it can know: a discovery is "go and look", never "go and get X".
-- Alien ship and station models exist (Krett, Wenna, Oolm, Tesk, the Hush, six candidate races) but nothing places them in the game yet.
+- Alien ship and station models exist (Krett, Wenna, Oolm, Tesk, the Hush, six candidate races) but only the Krett and Wenna station models are placed (the Kilns, `03-universe-zones.md`).
 
 ## Planned
 ### History

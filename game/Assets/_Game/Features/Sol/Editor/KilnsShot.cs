@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Sol.Editor
 {
-    /// <summary>The Kilns in pictures for <c>node tools/unity.js shot</c> (out/unity/kilns-*.png, desktop 1920 × 1080): the arrival (the blue giant in the sky) and the Map's system level. It runs last, like the Drain's (the game is built afresh in the Kilns from a save through GameRoot's carry-over).</summary>
+    /// <summary>The Kilns in pictures for <c>node tools/unity.js shot</c> (out/unity/kilns-*.png, desktop 1920 × 1080): the arrival (the blue giant in the sky), the two stations side by side and the Map's system level. It runs last, like the Drain's (the game is built afresh in the Kilns from a save through GameRoot's carry-over).</summary>
     public static class KilnsShot
     {
         [SnapshotShot(204)]
@@ -29,6 +29,9 @@ namespace GD.Features.Sol.Editor
             {
                 Put(root, SolFeature.Of(sim).Start);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "kilns-arrival");
+                var st = SolFeature.Of(sim).Stations;
+                Put(root, (st[0].At + st[1].At) * 0.5f);   // in the gap between the two stations, the camera on the ship
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "kilns-stations");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "kilns-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 hud.Close();
             });

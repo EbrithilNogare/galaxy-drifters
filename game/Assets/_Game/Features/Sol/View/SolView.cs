@@ -116,7 +116,7 @@ namespace GD.Features.Sol.View
             {
                 var stations = sim.World.Find<Station>();
                 for (int id = 1; stations != null && id < sim.World.NextId; id++)
-                    if (stations.Has(id) && sim.World.Bodies.Has(id)) into.Add(new MapMark { Pos = sim.World.Bodies.Get(id).Pos, Radius = stations.Get(id).Cells / 2f, Kind = MapKind.Station });
+                    if (stations.Has(id) && sim.World.Bodies.Has(id)) into.Add(new MapMark { Pos = sim.World.Bodies.Get(id).Pos, Radius = stations.Get(id).Cells / 2f, Kind = MapKind.Station, Name = stations.Get(id).Name });
             });
         }
 

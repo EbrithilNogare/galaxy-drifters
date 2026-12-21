@@ -87,13 +87,17 @@ namespace GD.Features.Sol.Tests
         }
 
         [Test]
-        public void ASecondStationInOneSystemIsRefused()
+        public void ASecondStationOfTheSameNameOrOnTopOfTheFirstIsRefused()
         {
             var files = AppSimTests.RepoFiles();
             var one = "{ \"name\": \"Earth Station\", \"body\": \"Earth\", \"model\": \"station_hoop\", \"x\": 89, \"y\": 6, \"cells\": 105 }";
             Assert.That(files["systems"], Does.Contain(one));
-            files["systems"] = files["systems"].Replace(one, one + ", " + one);
-            Assert.That(DataSet.Check(files, FeatureList.Topics()), Has.Some.Contains("at most one"));
+            var same = new System.Collections.Generic.Dictionary<string, string>(files) { ["systems"] = files["systems"].Replace(one, one + ", " + one.Replace("\"x\": 89", "\"x\": 489")) };
+            Assert.That(DataSet.Check(same, FeatureList.Topics()), Has.Some.Contains("twice"));
+            var near = new System.Collections.Generic.Dictionary<string, string>(files) { ["systems"] = files["systems"].Replace(one, one + ", " + one.Replace("Earth Station", "Moon Dock").Replace("\"x\": 89", "\"x\": 100")) };
+            Assert.That(DataSet.Check(near, FeatureList.Topics()), Has.Some.Contains("overlap"));
+            var apart = new System.Collections.Generic.Dictionary<string, string>(files) { ["systems"] = files["systems"].Replace(one, one + ", " + one.Replace("Earth Station", "Moon Dock").Replace("\"x\": 89", "\"x\": 489")) };
+            Assert.That(DataSet.Check(apart, FeatureList.Topics()), Has.None.Contains("stations"), "two stations apart are allowed");
         }
 
         [TestCase("\"pace\": 0.45", "\"pace\": 0", "pace")]
