@@ -8,7 +8,8 @@ using UnityEngine;
 
 namespace GD.Features.Trade.Editor
 {
-    /// <summary>Trade's pictures for <c>node tools/unity.js shot</c>: each tab of the Trade screen over the station with 210 Iron in the hold, on a desktop and a phone (out/unity/trade-&lt;tab&gt;[-phone].png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
+    /// <summary>Trade's pictures for <c>node tools/unity.js shot</c>: each tab of the Trade screen over the station with 210 Iron in the hold, on a desktop and a phone (out/unity/trade-&lt;tab&gt;[-phone].png), the Buy hall with a pedestal's pop-up open (trade-popup[-phone].png;
+    /// the phone at 1334 x 750 = 667 x 375 at 2x, the smallest landscape phone), the Mk3 list with four modules (trade-buy-m3.png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
     public static class TradeShot
     {
         [SnapshotShot(6)]
@@ -27,6 +28,10 @@ namespace GD.Features.Trade.Editor
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-" + tab.ToLowerInvariant(), h => Open(tab));
                     HudShot.Take(root, cam, hud, 2340, 1080, true, "trade-" + tab.ToLowerInvariant() + "-phone", h => Open(tab));
                 }
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup", h => Open("Buy-M1-Pick-4"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-popup-phone", h => Open("Buy-M1-Pick-1"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-small-phone", h => Open("Buy-M1"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-buy-m3", h => Open("Buy-M3"));
                 sim.Send(new Command(TradeFeature.Sell, 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));
