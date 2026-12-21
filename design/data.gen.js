@@ -1475,6 +1475,16 @@ window.GDD_DATA = {
     },
     {
      "materials": [
+      "sl_stone_light",
+      "sl_stone",
+      "sl_stone_dark"
+     ],
+     "metal": 0,
+     "smooth": 0.12,
+     "shade": 0.5
+    },
+    {
+     "materials": [
       "rock",
       "rock_dark",
       "rock_light",
