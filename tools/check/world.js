@@ -23,8 +23,19 @@ const problem = (rel, text) => !ALLOWED[rel] && CALL.test(text.replace(/\/\/.*$/
   ? `${rel} calls WorldToScreenPoint/WorldToViewportPoint: what follows a thing in the world is a world-space object (Core/View ShipLabels, WorldBrackets), not a screen canvas moved every frame (game/CLAUDE.md); a picture or a screen-edge arrow goes on the allow-list in tools/check/world.js with its reason`
   : null;
 
+/* Colours of the maps' dots and of "chosen" are named in UI/Palette.cs (DotOf, Chosen, Neutral), never typed in a View file. */
+const COLOUR = /#(ff9f3a|aab4c4|c8d0dc)\b/i;
+const colourProblem = (rel, text) => IN_VIEW.test(rel) && COLOUR.test(text)
+  ? `${rel} types a palette colour (#ff9f3a, #aab4c4, #c8d0dc): use Palette.Chosen / Palette.DotOf / Palette.Neutral` : null;
+
 module.exports = () => {
   const all = files(GAME, /\.cs$/);
+  for (const f of all) {
+    const rel = path.relative(GAME, f).replaceAll('\\', '/');
+    const found = colourProblem(rel, read(f));
+    if (found) bad.push(found);
+  }
+  if (!colourProblem('Features/Map/View/X.cs', 'Palette.Hex("#ff9f3a")')) bad.push('tools/check/world.js: a typed palette colour in a View file is not caught');
   for (const f of all) {
     const rel = path.relative(GAME, f).replaceAll('\\', '/');
     if (!IN_VIEW.test(rel)) continue;

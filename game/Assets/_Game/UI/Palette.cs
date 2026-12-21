@@ -32,6 +32,11 @@ namespace GD.UI
         /// <summary>Green: a friendly ship (your own, a friendly pilot): its marker, its name tag, its dot on the maps (decisions 2026-12-13, 2026-12-14).</summary>
         public static readonly Color32 Ally = Hex("#5fe08a");
         public static readonly Color32 Space = Hex("#07080b");     // docs/design/06-art-style.md
+        /// <summary>A pilot who is neither angry nor friendly: grey.</summary>
+        public static readonly Color32 Neutral = Hex("#aab4c4");
+
+        /// <summary>The colour of a ship's dot on both maps (HUD minimap, Map screen): angry orange, friendly green, otherwise grey. Angry wins.</summary>
+        public static Color32 DotOf(bool angry, bool friendly) => angry ? Chosen : friendly ? Ally : Neutral;
 
         /// <summary>The colour of a bar: hp, shield, cargo, xp, energy (the battery). Always these.</summary>
         public static Color32 Of(BarKind kind) => kind switch

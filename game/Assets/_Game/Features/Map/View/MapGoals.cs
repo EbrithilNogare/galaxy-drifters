@@ -21,7 +21,7 @@ namespace GD.Features.Map.View
                 if (m.Kind != MapKind.Goal) continue;
                 var p = Stage(m.Pos);
                 var d = StationMark;
-                var colour = Palette.Hex("#ff9f3a");
+                var colour = Palette.Chosen;
                 Halo(layer, p.x, p.y, d * 2.4f, Palette.A(colour, .3f));
                 Ring(layer, p.x, p.y, d, d, .3f, colour).name = "Goal";
                 Dot(layer, p.x, p.y, d * .3f, colour);

@@ -83,7 +83,7 @@ namespace GD.Features.Map.View
             Say(layer, "N", mapX, mapY - mapR - 9 * ts - UiFont.Cap * ts, Palette.Label, ts, .5f);
             if (sketch.Hole)
             {
-                Halo(layer, mapX, mapY, 60 * ts, Palette.A(Palette.Hex("#ff9f3a"), .35f));
+                Halo(layer, mapX, mapY, 60 * ts, Palette.A(Palette.Chosen, .35f));
                 Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#020306"));
                 Ring(layer, mapX, mapY, 14 * ts, 14 * ts, .09f, Palette.Hex("#ffb060"));
             }
@@ -222,8 +222,8 @@ namespace GD.Features.Map.View
                 var d = StationMark;
                 p += new Vector2(d * .75f, -d * .75f);
                 Dot(layer, p.x, p.y, d, Palette.A(Palette.Hex("#0a1220"), .9f));
-                Ring(layer, p.x, p.y, d, d, .3f, Palette.Hex("#c8d0dc")).name = "Station";
-                Dot(layer, p.x, p.y, d * .3f, Palette.Hex("#c8d0dc"));
+                Ring(layer, p.x, p.y, d, d, .3f, Palette.Neutral).name = "Station";
+                Dot(layer, p.x, p.y, d * .3f, Palette.Neutral);
                 labels.Add(new Rect(p.x - d / 2f, p.y - d / 2f, d, d));
                 if (!string.IsNullOrEmpty(m.Name)) Label(m.Name.ToUpperInvariant(), p, d / 2f, Palette.Menu, false);
                 else if (name != null) Label(name, p, d / 2f, Palette.Menu, false);
@@ -256,10 +256,10 @@ namespace GD.Features.Map.View
                         continue;
                     }
                     if (id == view.Player) { shipCount++; continue; }
-                    if (world.Ships.Has(id)) { ships.Add(p.x, p.y, dot, Palette.Hex("#c8d0dc")); shipCount++; continue; }
+                    if (world.Ships.Has(id)) { ships.Add(p.x, p.y, dot, Palette.DotOf(false, false)); shipCount++; continue; }
                     if (!world.Npcs.Has(id)) continue;
                     shipCount++;
-                    var colour = view.Hud.IsAngry(sim, id) ? Palette.Chosen : world.Npcs.Get(id).Friendly ? Palette.Ally : Palette.Hex("#c8d0dc");
+                    var colour = Palette.DotOf(view.Hud.IsAngry(sim, id), world.Npcs.Get(id).Friendly);
                     ships.Add(p.x, p.y, dot, colour);
                 }
                 var me = world.Bodies.Has(view.Player) ? Stage(world.Bodies.Get(view.Player).Pos) : new Vector2(mapX, mapY);

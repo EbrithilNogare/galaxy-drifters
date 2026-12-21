@@ -14,7 +14,7 @@ namespace GD.Features.Missions.View
     public sealed partial class MissionsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public const int TabActive = 0, TabContracts = 1, TabDone = 2;
-        static readonly Color32 Line = Palette.A(Palette.Holo, .15f), Fill = Palette.Hex("#ff9f3a"), RowOn = Palette.Hex("#0f3442e0");
+        static readonly Color32 Line = Palette.A(Palette.Holo, .15f), Fill = Palette.Chosen, RowOn = Palette.Hex("#0f3442e0");
 
         ViewContext view;
         bool big;
