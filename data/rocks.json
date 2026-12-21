@@ -60,5 +60,13 @@
   { "id": "breakers-5", "system": "breakers", "ore": "cobalt", "x": 10,  "y": 66,  "rich": 1.5 },
   { "id": "breakers-6", "system": "breakers", "ore": "copper", "x": 96,  "y": 30,  "rich": 1.5 },
   { "id": "breakers-7", "system": "breakers", "ore": "cobalt", "x": -22, "y": -74, "rich": 1.5 },
-  { "id": "breakers-8", "system": "breakers", "ore": "copper", "x": -104,"y": -12, "rich": 1.5 }
+  { "id": "breakers-8", "system": "breakers", "ore": "copper", "x": -104,"y": -12, "rich": 1.5 },
+  { "id": "lastlight-1", "system": "lastlight", "ore": "iron",   "x": 30,  "y": 12,  "rich": 1.0 },
+  { "id": "lastlight-2", "system": "lastlight", "ore": "cobalt", "x": -44, "y": -30, "rich": 1.0 },
+  { "id": "lastlight-3", "system": "lastlight", "ore": "iron",   "x": 76,  "y": -40, "rich": 1.0 },
+  { "id": "lastlight-4", "system": "lastlight", "ore": "iron",   "x": -80, "y": 36,  "rich": 1.0 },
+  { "id": "lastlight-5", "system": "lastlight", "ore": "cobalt", "x": 14,  "y": 70,  "rich": 1.0 },
+  { "id": "lastlight-6", "system": "lastlight", "ore": "iron",   "x": 104, "y": 28,  "rich": 1.0 },
+  { "id": "lastlight-7", "system": "lastlight", "ore": "cobalt", "x": -20, "y": -76, "rich": 1.0 },
+  { "id": "lastlight-8", "system": "lastlight", "ore": "iron",   "x": -112,"y": -8,  "rich": 1.0 }
 ]

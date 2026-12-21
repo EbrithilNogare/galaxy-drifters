@@ -2348,6 +2348,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "lastlight",
+   "system": "lastlight",
+   "rimGap": 50,
+   "count": 45,
+   "beltRadius": 205,
+   "beltShare": 0.4,
+   "ores": [
+    "iron",
+    "cobalt"
+   ],
+   "weights": [
+    3,
+    2
+   ],
+   "richMin": 1,
+   "richMax": 1.25,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -3206,6 +3228,70 @@ window.GDD_DATA = {
    "x": -104,
    "y": -12,
    "rich": 1.5
+  },
+  {
+   "id": "lastlight-1",
+   "system": "lastlight",
+   "ore": "iron",
+   "x": 30,
+   "y": 12,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-2",
+   "system": "lastlight",
+   "ore": "cobalt",
+   "x": -44,
+   "y": -30,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-3",
+   "system": "lastlight",
+   "ore": "iron",
+   "x": 76,
+   "y": -40,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-4",
+   "system": "lastlight",
+   "ore": "iron",
+   "x": -80,
+   "y": 36,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-5",
+   "system": "lastlight",
+   "ore": "cobalt",
+   "x": 14,
+   "y": 70,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-6",
+   "system": "lastlight",
+   "ore": "iron",
+   "x": 104,
+   "y": 28,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-7",
+   "system": "lastlight",
+   "ore": "cobalt",
+   "x": -20,
+   "y": -76,
+   "rich": 1
+  },
+  {
+   "id": "lastlight-8",
+   "system": "lastlight",
+   "ore": "iron",
+   "x": -112,
+   "y": -8,
+   "rich": 1
   }
  ],
  "ships": [
@@ -3752,7 +3838,7 @@ window.GDD_DATA = {
    "kind": "wild",
    "own": "nobody",
    "zone": "badlands",
-   "only": "Where the Wakeful sleep, in their ships. No station"
+   "only": "Where the Wakeful sleep, in their ships. No station. They keep no watch, and they have left a place empty in the middle, as if for someone older than Earth who is late"
   },
   {
    "id": "swallow",
@@ -6315,6 +6401,267 @@ window.GDD_DATA = {
     {
      "class": "bigs",
      "count": 1
+    }
+   ]
+  },
+  {
+   "id": "lastlight",
+   "name": "Last Light",
+   "star": "red dwarf",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Taper",
+     "type": "rocky",
+     "au": 0.14,
+     "period": 24.1,
+     "l0": 300,
+     "e": 0.04,
+     "peri": 40
+    },
+    {
+     "name": "Lull",
+     "type": "rocky",
+     "au": 0.38,
+     "period": 107.7,
+     "l0": 150,
+     "e": 0.02,
+     "peri": 250
+    },
+    {
+     "name": "The Berths",
+     "type": "belt",
+     "au": 0.85
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 0,
+   "startY": 0,
+   "starX": -240,
+   "starY": -20,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "red-dwarf",
+     "layer": "planets",
+     "x": 215,
+     "y": -105,
+     "depth": 195,
+     "size": 8
+    },
+    {
+     "id": "lull",
+     "body": "Lull",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": -105,
+     "y": 72,
+     "depth": 125,
+     "size": 30,
+     "tint": "#56606c",
+     "mute": 0.92
+    },
+    {
+     "id": "wreck-1",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -170,
+     "y": 118,
+     "depth": 134,
+     "size": 5,
+     "tint": "#5d5851",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-2",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": -40,
+     "y": 150,
+     "depth": 130,
+     "size": 3,
+     "tint": "#69645c",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-3",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -215,
+     "y": 34,
+     "depth": 136,
+     "size": 3,
+     "tint": "#4f4b46",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-4",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": 30,
+     "y": 100,
+     "depth": 128,
+     "size": 6,
+     "tint": "#625d56",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-5",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -70,
+     "y": 20,
+     "depth": 133,
+     "size": 4,
+     "tint": "#56524c",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-6",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": -250,
+     "y": 92,
+     "depth": 131,
+     "size": 2,
+     "tint": "#6a655e",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-7",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 70,
+     "y": 40,
+     "depth": 135,
+     "size": 3,
+     "tint": "#4d4944",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-8",
+     "model": "planet_moon",
+     "layer": "planets",
+     "x": -120,
+     "y": 170,
+     "depth": 129,
+     "size": 4,
+     "tint": "#5b5750",
+     "mute": 0.85
+    },
+    {
+     "id": "wreck-9",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -10,
+     "y": -20,
+     "depth": 127,
+     "size": 2,
+     "tint": "#58544e",
+     "mute": 0.85
+    }
+   ],
+   "homes": [
+    {
+     "id": "berth-a",
+     "x": 164,
+     "y": 127,
+     "radius": 16
+    },
+    {
+     "id": "berth-b",
+     "x": -255,
+     "y": 410,
+     "radius": 16
+    },
+    {
+     "id": "berth-c",
+     "x": -653,
+     "y": 98,
+     "radius": 16
+    },
+    {
+     "id": "berth-d",
+     "x": -480,
+     "y": -376,
+     "radius": 16
+    },
+    {
+     "id": "berth-e",
+     "x": 25,
+     "y": -359,
+     "radius": 16
+    }
+   ],
+   "cast": [
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "berth-a"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-b"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-c"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "berth-c"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-c"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-d"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "foe": "kiter",
+     "home": "berth-d"
+    },
+    {
+     "class": "mili",
+     "kind": "crew",
+     "home": "berth-e"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "home": "berth-e"
     }
    ]
   }

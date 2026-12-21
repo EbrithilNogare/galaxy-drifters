@@ -414,5 +414,51 @@
       { "class": "mili", "foe": "kiter", "count": 1 },
       { "class": "bigs", "count": 1 }
     ]
+  },
+  {
+    "id": "lastlight", "name": "Last Light", "star": "red dwarf", "zone": "badlands", "stationless": true,
+    "bodies": [
+      { "name": "Taper",      "type": "rocky", "au": 0.14, "period": 24.1,  "l0": 300.0, "e": 0.04, "peri": 40.0 },
+      { "name": "Lull",       "type": "rocky", "au": 0.38, "period": 107.7, "l0": 150.0, "e": 0.02, "peri": 250.0 },
+      { "name": "The Berths", "type": "belt",  "au": 0.85 }
+    ],
+    "backdropBodies": [],
+    "startX": 0, "startY": 0, "starX": -240, "starY": -20, "crossSeconds": 440, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",   "sun": "red-dwarf", "layer": "planets", "x": 215, "y": -105, "depth": 195, "size": 8 },
+      { "id": "lull",  "body": "Lull", "model": "planet_moon", "layer": "planets", "x": -105, "y": 72, "depth": 125, "size": 30, "tint": "#56606c", "mute": 0.92 },
+      { "id": "wreck-1", "model": "planet_rocky", "layer": "planets", "x": -170, "y": 118, "depth": 134, "size": 5, "tint": "#5d5851", "mute": 0.85 },
+      { "id": "wreck-2", "model": "planet_moon", "layer": "planets", "x": -40, "y": 150, "depth": 130, "size": 3, "tint": "#69645c", "mute": 0.85 },
+      { "id": "wreck-3", "model": "planet_rocky", "layer": "planets", "x": -215, "y": 34, "depth": 136, "size": 3, "tint": "#4f4b46", "mute": 0.85 },
+      { "id": "wreck-4", "model": "planet_moon", "layer": "planets", "x": 30, "y": 100, "depth": 128, "size": 6, "tint": "#625d56", "mute": 0.85 },
+      { "id": "wreck-5", "model": "planet_rocky", "layer": "planets", "x": -70, "y": 20, "depth": 133, "size": 4, "tint": "#56524c", "mute": 0.85 },
+      { "id": "wreck-6", "model": "planet_moon", "layer": "planets", "x": -250, "y": 92, "depth": 131, "size": 2, "tint": "#6a655e", "mute": 0.85 },
+      { "id": "wreck-7", "model": "planet_rocky", "layer": "planets", "x": 70, "y": 40, "depth": 135, "size": 3, "tint": "#4d4944", "mute": 0.85 },
+      { "id": "wreck-8", "model": "planet_moon", "layer": "planets", "x": -120, "y": 170, "depth": 129, "size": 4, "tint": "#5b5750", "mute": 0.85 },
+      { "id": "wreck-9", "model": "planet_rocky", "layer": "planets", "x": -10, "y": -20, "depth": 127, "size": 2, "tint": "#58544e", "mute": 0.85 }
+    ],
+    "homes": [
+      { "id": "berth-a", "x": 164,  "y": 127,  "radius": 16 },
+      { "id": "berth-b", "x": -255, "y": 410,  "radius": 16 },
+      { "id": "berth-c", "x": -653, "y": 98,   "radius": 16 },
+      { "id": "berth-d", "x": -480, "y": -376, "radius": 16 },
+      { "id": "berth-e", "x": 25,   "y": -359, "radius": 16 }
+    ],
+    "cast": [
+      { "class": "mili", "kind": "crew", "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "home": "berth-b" },
+      { "class": "mili", "kind": "crew", "home": "berth-b" },
+      { "class": "mili", "kind": "crew", "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "home": "berth-d" },
+      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-d" },
+      { "class": "mili", "kind": "crew", "home": "berth-e" },
+      { "class": "bigs", "kind": "crew", "home": "berth-e" }
+    ]
   }
 ]

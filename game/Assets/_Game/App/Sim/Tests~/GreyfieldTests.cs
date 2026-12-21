@@ -130,7 +130,7 @@ namespace GD.App.Sim.Tests
             var files = AppSimTests.RepoFiles();
             files["systems"] = files["systems"].Substring(0, files["systems"].LastIndexOf(",\n  {\n    \"id\": \"greyfield\"")) + "\n]\n";
             foreach (var topic in new[] { "orefield", "rocks", "shops" })
-                files[topic] = string.Join("\n", files[topic].Split('\n').Where(l => !l.Contains("greyfield") && !l.Contains("\"breakers\"") && !l.Contains("Harrow"))).Replace(",\n]", "\n]");
+                files[topic] = string.Join("\n", files[topic].Split('\n').Where(l => !l.Contains("greyfield") && !l.Contains("\"breakers\"") && !l.Contains("\"lastlight\"") && !l.Contains("Harrow"))).Replace(",\n]", "\n]");
             Assert.That(files["systems"], Does.Not.Contain("greyfield"));
             var a = NewGame.Create(1, with, out _, null, 0); a.Step(600);
             var b = NewGame.Create(1, DataSet.Load(files, FeatureList.Topics()), out _, null, 0); b.Step(600);
