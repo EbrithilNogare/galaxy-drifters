@@ -48,6 +48,7 @@ namespace GD.Features.Combat.Editor
                 });
                 Shot(root, cam, hud, view, sim, crew, traffic, "mark-attack", () => { view.Claim(Vector2.zero, At(crew, sim), 2); root.Driver.Step(2); fighters.Get(crew).Hp = fighters.Get(crew).HpMax * .45f; });
                 Shot(root, cam, hud, view, sim, crew, traffic, "mark-attack-phone", null, true);
+                Shot(root, cam, hud, view, sim, crew, traffic, "mark-neutral-phone", () => view.Claim(Vector2.zero, At(traffic, sim), 1), true);
             });
             view.Marks.Auto();
             view.Claim(Vector2.zero, At(crew, sim), 2);   // stop firing
@@ -78,6 +79,8 @@ namespace GD.Features.Combat.Editor
             Hold(sim, crew, traffic);
             int w = phone ? 2532 : 1920, tall = phone ? 1170 : 1080;
             view.Marks.Use(w, tall, phone);   // the marks are in the world: the picture's size is set before the world is drawn
+            ShipLabels.Picture(w, tall, phone);
+            Snapshot.DrawAll(root);   // the focus is chosen in this frame: the labels of other features (the friendly pilots' bars) follow it in the next, as in the game
             HudShot.Take(root, cam, hud, w, tall, phone, name);
         }
     }

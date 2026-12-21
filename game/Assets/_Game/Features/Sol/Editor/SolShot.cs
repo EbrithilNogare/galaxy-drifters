@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Sol.Editor
 {
-    /// <summary>Sol's pictures for <c>node tools/unity.js shot</c> (decisions 2026-12-14): friendly pilots round you with their green name tags and ranks (out/unity/sol-friends.png), and the sky
+    /// <summary>Sol's pictures for <c>node tools/unity.js shot</c> (decisions 2026-12-14): friendly pilots round you with their green name labels and ranks (out/unity/sol-friends.png, sol-friends-phone.png), and the sky
     /// zoomed out with the planets and the Moon where they are today (sol-sky.png). The pilots it brought close fly on from where they were after.</summary>
     public static class SolShot
     {
@@ -36,11 +36,9 @@ namespace GD.Features.Sol.Editor
                 root.Driver.Step(1);
                 Hold();
                 Snapshot.DrawAll(root);
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "sol-friends", h =>
-                {
-                    sol.Tags.DrawThrough(h.Root.Canvas.worldCamera, 1920, 1080, false);
-                    sol.Tags.Draw(sim, cam);
-                });
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "sol-friends");
+                Hold();
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "sol-friends-phone");
                 var zoom = Object.FindAnyObjectByType<GameCamera>();
                 zoom.SetZoom(100f);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "sol-sky");

@@ -66,7 +66,7 @@ Outside it: `data/` (all game data), `tests/` (whole-game scenarios, old saves t
 ## Assemblies ✓ (checked on the asmdef files)
 - Sim assemblies have `noEngineReferences: true` and compile under `dotnet` from projects that `tools/dotnet.js` generates from their asmdefs (one each, plus one test project with every `Tests~`) outside `game/`, in `out/dotnet/`; netstandard2.1, C# 9, like Unity.
   An engine-free asmdef may use only other engine-free ones; it lists no precompiled reference (a check): the Sim needs no package.
-- `Core.Sim` uses `Data` (the JSON tree); `Data` uses nothing. `Core.Logs` and `Core.Saving` use nothing; `Core.View` uses `Core.Logs` and `Core.Saving`. `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
+- `Core.Sim` uses `Data` (the JSON tree); `Data` uses nothing. `Core.Logs` and `Core.Saving` use nothing; `Core.View` uses `Core.Logs`, `Core.Saving` and `UI` (the ship labels are drawn with its parts). `Features.X.Sim` uses only `Core.Sim` and `Data`. `Features.X.View` uses `Core.View`, `UI` and `Features.X.Sim`.
 - **A feature never uses another feature** (asmdef references, and `GD.Features.<Other>` in code).
 - `App` uses Core, Data, UI and every feature, never DevTools. DevTools registers itself with `[RuntimeInitializeOnLoadMethod]`; in a player it compiles only with the `GD_DEV` define (asmdef constraint `GD_DEV || UNITY_EDITOR`: the editor compiles it too, for its tests and Play mode).
 

@@ -34,6 +34,14 @@ namespace GD.Features.Combat.View.Tests
             return root;
         }
 
+        /// <summary>How many ships show the alert mark on their labels.</summary>
+        static int Alerted(CombatView view, Simulation sim)
+        {
+            var n = 0;
+            for (int id = 1; id < sim.World.NextId; id++) if (view.Marks.LabelOf(id)?.AlertShown == true) n++;
+            return n;
+        }
+
         [Test]
         public void TheModelListHasEveryModelTheCodeNames()
         {
@@ -54,11 +62,12 @@ namespace GD.Features.Combat.View.Tests
             root.Driver.Step(1);
             fighters.Get(3).Alert = 5;   // staged: Sol is Frontier, where nobody goes Alert
             view.Draw();
-            Assert.AreEqual(1, view.Alerts.Shown, "the alert mark over the crew ship");
+            Assert.IsTrue(view.Marks.LabelOf(3).AlertShown, "the alert mark on the crew ship's label");
+            Assert.AreEqual(1, Alerted(view, sim), "and on no other");
             fighters.Get(3).Alert = 0;
             view.Draw();
-            Assert.AreEqual(0, view.Alerts.Shown);
-            Assert.IsFalse(view.Alerts.LockedShown);
+            Assert.AreEqual(0, Alerted(view, sim), "calm again: the mark is gone");
+            Assert.IsFalse(view.Line.Shown);
 
             var dock = Enumerable.Range(1, sim.World.NextId - 1).First(id => sim.World.Docks.Has(id) && sim.World.Bodies.Has(id));
             var station = sim.World.Bodies.Get(dock).Pos;
@@ -68,11 +77,11 @@ namespace GD.Features.Combat.View.Tests
             root.Driver.Step(1);
             view.Draw();
             Assert.AreEqual(1, fighters.Get(1).Refused, "the Sim refused it in the safe zone");
-            Assert.IsTrue(view.Alerts.LockedShown, "and the line says why");
+            Assert.IsTrue(view.Line.Shown, "and the line says why");
             var seconds = BeamLook.Of(GameData.Load()).LockedSeconds;
             for (int i = 0; i < seconds * Simulation.TickRate + 5; i++) { Hold(); root.Driver.Step(1); }
             view.Draw();
-            Assert.IsFalse(view.Alerts.LockedShown, "gone after lockedSeconds");
+            Assert.IsFalse(view.Line.Shown, "gone after lockedSeconds");
         }
 
         [Test]

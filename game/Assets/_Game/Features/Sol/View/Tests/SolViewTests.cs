@@ -142,13 +142,12 @@ namespace GD.Features.Sol.View.Tests
             int tagged = 0;
             for (int id = 1; id < sim.World.NextId; id++)
             {
-                var hangsOn = Object.FindAnyObjectByType<SolView>().Tags.ParentOf(id);
-                if (!hangsOn) continue;
+                var label = Object.FindAnyObjectByType<SolView>().Tags.LabelOf(id);
+                if (label == null || !label.Active) continue;
                 tagged++;
-                Assert.AreEqual("Full", hangsOn.name, $"the name tag of {id} follows a ship: on the whole screen, not the safe area");
-                Assert.IsNotNull(hangsOn.parent.GetComponent<Canvas>(), "directly on the canvas");
+                Assert.AreEqual(RenderMode.WorldSpace, label.Transform.GetComponent<Canvas>().renderMode, $"the label of {id} is a canvas in the 3D scene, not on the GUI's screen");
             }
-            Assert.Greater(tagged, 0, "a friendly pilot has a tag");
+            Assert.Greater(tagged, 0, "a friendly pilot has a label");
         }
 
         [Test]

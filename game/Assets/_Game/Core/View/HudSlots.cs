@@ -146,6 +146,9 @@ namespace GD.Core.View
         /// <summary>The HP and shield of any ship that has them (the feature that fights puts it here); null = no feature says: the tags over the pilots draw no bars. A ship it gives nothing for (the friendly pilots, never fought) gets no bars either.</summary>
         public VitalsReader Vitals { get; set; }
 
+        /// <summary>The ship the player has marked or aims at, 0 for none (the feature that fights puts it here): the label over that ship shows its bars. Null = no feature says: no bars.</summary>
+        public Func<int> Focused { get; set; }
+
         readonly Dictionary<string, StatReader> stats = new Dictionary<string, StatReader>();
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();
         readonly List<MapSource> sources = new List<MapSource>();

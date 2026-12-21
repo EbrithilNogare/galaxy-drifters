@@ -1,3 +1,4 @@
+using GD.Core.View;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -64,6 +65,36 @@ namespace GD.Features.Combat.View.Tests
             Frame(() => marks.Label(2, new Vector3(900f, 0f, 0f), 2f, "Far", "Passive", Color.white, -1f, 0f));
             Assert.IsNull(marks.LabelOf(1), "a ship that was not asked for this frame is gone");
             Assert.IsNull(marks.LabelOf(2), "and one far off the screen is not drawn at all");
+        }
+
+        [Test]
+        public void TheAlertMarkSitsOnTheLabelWhileAskedForAndAShipWithNoTagHasNoTagLine()
+        {
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, -1f, 0f, 1f, Color.red));
+            Assert.IsTrue(marks.LabelOf(1).AlertShown, "the mark shows");
+            Assert.IsFalse(marks.LabelOf(1).BarsShown, "and it is not the bars");
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, -1f, 0f));
+            Assert.IsFalse(marks.LabelOf(1).AlertShown, "asked for no more: gone");
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", null, Color.white, -1f, 0f));
+            Assert.IsEmpty(marks.LabelOf(1).Tag, "no tag: the name alone");
+        }
+
+        [Test]
+        public void AShipsReachIsTheSameWhicheverWayItTurns()
+        {
+            var ship = new GameObject("reach test ship");
+            var hull = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            hull.transform.SetParent(ship.transform, false);
+            hull.transform.localScale = new Vector3(8f, 1f, 2f);
+            try
+            {
+                var straight = ShipLabels.RadiusOf(ship.transform);
+                ship.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
+                var turned = ShipLabels.RadiusOf(ship.transform);
+                Assert.AreEqual(straight, turned, 1e-3f, "the label clears the hull at every heading");
+                Assert.GreaterOrEqual(straight, 4f, "at least the half length");
+            }
+            finally { Object.DestroyImmediate(ship); }
         }
 
         [Test]

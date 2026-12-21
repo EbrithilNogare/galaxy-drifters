@@ -33,7 +33,7 @@ namespace GD.Features.Combat.View
             public Transform Model;
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
             public float Since = -1f;
-            public float Radius;
+            public float Radius, Reach;   // Radius: the shield and the clicks (the widest side); Reach: how far it reaches at any heading, for its label and brackets (ShipLabels.RadiusOf)
             /// <summary>Height of the model's middle above its own origin: the flat line a beam is cast along (ships fly at different heights only for the picture).</summary>
             public float MidY;
             /// <summary>The boxes of the model's meshes, where a beam meets the hull.</summary>
@@ -43,7 +43,7 @@ namespace GD.Features.Combat.View
         ViewContext view;
         ModelSet set;
         ShipMarks marks;
-        AlertMarks alerts;
+        LockedLine locked;
         Effects effects;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
         System.Func<int, bool> shieldUp;
@@ -60,13 +60,13 @@ namespace GD.Features.Combat.View
         int seenRefused;
         long lockedUntil;
         float alertHz, lockedTicks;
-        readonly Dictionary<int, (Transform model, float radius)> sizes = new Dictionary<int, (Transform, float)>();
+        readonly Dictionary<int, (Transform model, float radius, float reach)> sizes = new Dictionary<int, (Transform, float, float)>();
 
         public int Guns { get; private set; }
         public int Wrecks => wrecks.Count;
         public Effects Fx => effects;
         public ShipMarks Marks => marks;
-        public AlertMarks Alerts => alerts;
+        public LockedLine Line => locked;
         /// <summary>How many ticks the "Weapons locked" line stays (data/beam.json lockedSeconds).</summary>
         public int LockedTicks => (int)lockedTicks;
         public int Picked => picked;
@@ -85,7 +85,7 @@ namespace GD.Features.Combat.View
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
-            self.alerts = AlertMarks.Create(self.hostile);
+            self.locked = LockedLine.Create();
             self.alertHz = look.AlertBlinkHz; self.lockedTicks = look.LockedSeconds * Simulation.TickRate;
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
@@ -101,6 +101,7 @@ namespace GD.Features.Combat.View
             hud.Stat(HudSlots.Hp, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Hp, f.Get(id).HpMax) : ((float, float)?)null; });
             hud.Stat(HudSlots.Shield, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Shield, f.Get(id).ShieldMax) : ((float, float)?)null; });
             hud.Vitals = (sim, id) => { var f = sim.World.Find<Fighter>(); if (f == null || !f.Has(id)) return null; ref var x = ref f.Get(id); return new VitalsMark(x.Hp, x.HpMax, x.Shield, x.ShieldMax); };
+            hud.Focused = () => focused;
             hud.Angry((sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) && f.Get(id).Angry; });
             hud.Line((sim, id) => Salvage(sim.World.Find<Salvage>() is { } store && store.Has(id) ? store.Get(id).Items : null));
         }
@@ -133,7 +134,7 @@ namespace GD.Features.Combat.View
             var now = sim.Tick + view.Driver.Alpha;
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
-            alerts.Begin();
+            locked.Begin();
             marks.Begin(view.Camera.Camera);
             ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)
@@ -142,7 +143,7 @@ namespace GD.Features.Combat.View
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
-            alerts.End(Locked(sim, fighters));
+            locked.End(Locked(sim, fighters));
             PlayBreakup(sim, now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters);
@@ -157,7 +158,7 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
+                ship = new Ship { Model = model, Radius = RadiusOf(model), Reach = ShipLabels.RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id));
@@ -169,9 +170,11 @@ namespace GD.Features.Combat.View
                 Burn(id, ship, aimed, f.Target, fighters.Get(f.Target).HitShield, now);
             }
             else ship.Since = -1f;
-            Label(sim, id, model, ship, ref f, fighters);
-            if (f.Alert > 0 && sim.World.Npcs.Has(id)) alerts.Show(model.position, ship.Radius + .6f, view.Camera.Camera, now / Simulation.TickRate, alertHz);   // it has seen you and is about to attack
+            Label(sim, id, model, ship, ref f, fighters, f.Alert > 0 ? Blink(now) : 0f);   // an Alert ship has seen you and is about to attack: its label blinks a mark
         }
+
+        /// <summary>The alert mark's opacity: it blinks <see cref="alertHz"/> times a second.</summary>
+        float Blink(float now) => alertHz > 0f && Mathf.Repeat(now / Simulation.TickRate * alertHz, 1f) > .5f ? .35f : 1f;
 
         /// <summary>Whether the "Weapons locked" line shows: for lockedSeconds after the Sim refused a press on Fire (it counts them, <see cref="Fighter.Refused"/>).</summary>
         bool Locked(Simulation sim, Store<Fighter> fighters)

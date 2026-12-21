@@ -71,6 +71,7 @@ namespace GD.Features.Hud.Editor
         /// <summary>A picture of the game with its GUI (out/unity/&lt;name&gt;.png); <paramref name="then"/> runs once the GUI is sized (a feature's own canvas is drawn there).</summary>
         public static void Take(GameRoot root, Camera cam, HudView hud, int w, int h, bool big, string name, System.Action<HudView> then = null)
         {
+            ShipLabels.Picture(w, h, big);   // the labels over the ships are in the world: every feature's are sized for the picture before the world is drawn
             Snapshot.DrawAll(root);
             Object.FindAnyObjectByType<GameCamera>().LookAt(Focus ?? root.Bodies.Of(1).position);
             var world = new RenderTexture(w, h, 24);
@@ -122,6 +123,7 @@ namespace GD.Features.Hud.Editor
             Debug.Log($"Snapshot: {path} (GUI scale {hud.Root.Scale}, art {hud.Root.Width} x {hud.Root.Height}, big {big})");
             RenderTexture.active = null;
             ui.targetTexture = null;
+            ShipLabels.NoPicture();
             Object.DestroyImmediate(uiGo); Object.DestroyImmediate(world); Object.DestroyImmediate(glass); Object.DestroyImmediate(below); Object.DestroyImmediate(overBlack); Object.DestroyImmediate(overWhite);
         }
 

@@ -25,8 +25,8 @@ namespace GD.Features.Combat.View
             if (target != 0 && sim.World.Alive(target) && fighters.Has(target) && view.Bodies.Of(target) && ships.ContainsKey(target)) { focused = target; focusedFights = true; }
         }
 
-        /// <summary>The name and tag of an NPC ship that is not one of your own side (a friendly pilot's rank and name are on its own tag, drawn by the feature that flies it); bars only on the focused one.</summary>
-        void Label(Simulation sim, int id, Transform model, Ship ship, ref Fighter f, Store<Fighter> fighters)
+        /// <summary>The name and tag of an NPC ship that is not one of your own side (a friendly pilot's rank and name are on its own label, drawn by the feature that flies it); bars only on the focused one; <paramref name="alert"/> above 0: the alert mark.</summary>
+        void Label(Simulation sim, int id, Transform model, Ship ship, ref Fighter f, Store<Fighter> fighters, float alert)
         {
             var world = sim.World;
             if (!world.Npcs.Has(id) || world.Npcs.Get(id).Friendly) return;
@@ -34,7 +34,7 @@ namespace GD.Features.Combat.View
             var name = cls != null && foes.TryGetValue(cls, out var foe) ? foe.Name : "Ship";
             var color = Mark(sim, id, fighters);
             var bars = id == focused;
-            marks.Label(id, model.position, ship.Radius, name, TagOf(color), color, bars ? Share(f.Hp, f.HpMax) : -1f, bars ? Share(f.Shield, f.ShieldMax) : 0f);
+            marks.Label(id, model.position, ship.Reach, name, TagOf(color), color, bars ? Share(f.Hp, f.HpMax) : -1f, bars ? Share(f.Shield, f.ShieldMax) : 0f, alert, hostile);
         }
 
         /// <summary>The corner brackets round the focused ship, in the colour of who it is.</summary>
@@ -42,7 +42,7 @@ namespace GD.Features.Combat.View
         {
             if (focused == 0) return;
             var model = view.Bodies.Of(focused);
-            marks.Marker(model.position, (focusedFights ? ships[focused].Radius : Size(focused, model)) + .6f, Mark(sim, focused, fighters));
+            marks.Marker(model.position, (focusedFights ? ships[focused].Reach : Reach(focused, model)) + .6f, Mark(sim, focused, fighters));
         }
 
         /// <summary>The word under a ship's name: its colour in words (<see cref="Mark"/>).</summary>

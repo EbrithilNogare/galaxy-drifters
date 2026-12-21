@@ -42,7 +42,7 @@ namespace GD.Features.Sol.View
             self.heights = HeightTuning.Of(view.Data);
             self.models = Resources.Load<SolModels>(SolModels.Resource);
             self.Lay();
-            self.tags = PilotTags.Create(view);
+            self.tags = PilotTags.Create(view, self.transform);
             if (!self.models) Debug.LogError($"Sol: Resources/{SolModels.Resource}.asset is missing: run ProjectSetup (Editor/SolSetup)");
             else if (self.system != null) self.MakeBackdrop();
             self.PutOnHud(view.Hud);
@@ -134,7 +134,7 @@ namespace GD.Features.Sol.View
 
         void LateUpdate() => Draw();
 
-        /// <summary>The name tags over the friendly pilots (their canvas).</summary>
+        /// <summary>The labels over the friendly pilots.</summary>
         public PilotTags Tags => tags;
 
         /// <summary>The slots the tags read (the tests put a fake HP and rank in them).</summary>

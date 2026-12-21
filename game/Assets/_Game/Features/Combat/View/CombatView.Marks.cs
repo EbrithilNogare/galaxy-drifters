@@ -1,4 +1,5 @@
 using GD.Core.Sim;
+using GD.Core.View;
 using GD.Features.Combat.Sim;
 using UnityEngine;
 
@@ -41,8 +42,16 @@ namespace GD.Features.Combat.View
         float Size(int id, Transform model)
         {
             if (ships.TryGetValue(id, out var ship) && ship.Model == model) return ship.Radius;
-            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, RadiusOf(model));
-            return known.radius;
+            return Known(id, model).radius;
+        }
+
+        /// <summary>How far the ship reaches at any heading (its brackets stand round it).</summary>
+        float Reach(int id, Transform model) => ships.TryGetValue(id, out var ship) && ship.Model == model ? ship.Reach : Known(id, model).reach;
+
+        (Transform model, float radius, float reach) Known(int id, Transform model)
+        {
+            if (!sizes.TryGetValue(id, out var known) || known.model != model) sizes[id] = known = (model, RadiusOf(model), ShipLabels.RadiusOf(model));
+            return known;
         }
     }
 }
