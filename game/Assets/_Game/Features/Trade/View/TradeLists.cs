@@ -132,8 +132,8 @@ namespace GD.Features.Trade.View
             Kit.Text(body, "A jump to another system burns cells. The lab makes them too, slower.", 4, y + 8 * zf, Palette.Dim, .9f * zf);
         }
 
-        /// <summary>The shops of the dock the ship is over (the Trade key is only shown there): one for each mark the station sells.</summary>
-        List<Shop> ShopsHere(Simulation sim) =>
-            Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? TradeCommands.ShopsAt(view.Data, dock.Name) : new List<Shop>();
+        /// <summary>The shop of the dock the ship is over (the Trade key is only shown there): its eight items; null when the station sells nothing.</summary>
+        Shop ShopHere(Simulation sim) =>
+            Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? TradeCommands.ShopAt(view.Data, dock.Name) : null;
     }
 }

@@ -36,18 +36,6 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void EachStationHasAShopOfMarkOneAndTwoLikeEarths()
-        {
-            var earth = TradeFeature.ShopsAt(Data, "Earth Station");
-            foreach (var name in new[] { "Flint Station", "Loom Station" })
-            {
-                var here = TradeFeature.ShopsAt(Data, name);
-                Assert.That(here.Select(h => h.Mark), Is.EqualTo(new[] { 1, 2 }), name);
-                Assert.That(here.Select(h => h.Modules), Is.EqualTo(earth.Take(2).Select(h => h.Modules)), name);
-            }
-        }
-
-        [Test]
         public void AGameInTheKilnsBuildsBothStationsWithADockEach()
         {
             var sim = Game(null, "", out _);

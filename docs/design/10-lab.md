@@ -31,7 +31,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 
 ### What the player gets
 - **Fuel cells** bought at a station (`data/trade.json` `cellPrice`) or crafted. Nothing spends them yet; jumps are M6.
-- **Module parts:** Earth Station sells M3 modules for Lode and parts (`data/shops.json`).
+- **Module parts:** The Kilns' stations sell M3 modules for Lode and parts (`data/shops.json`).
 - Gas has no other use and is never sold.
 
 ### Rules the code keeps

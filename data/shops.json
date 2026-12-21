@@ -1,19 +1,10 @@
 [
-  { "id": "earth",  "station": "Earth Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "earth2", "station": "Earth Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "earth3", "station": "Earth Station", "mark": 3, "modules": ["cargo", "shield", "laser", "thruster"] },
-  { "id": "narrows",  "station": "Rime Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "narrows2", "station": "Rime Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "sieve",  "station": "Riddle Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "sieve2", "station": "Riddle Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "fence",  "station": "Stile Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "fence2", "station": "Stile Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "shallows",  "station": "Adit Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "shallows2", "station": "Adit Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "greyfield",  "station": "Harrow Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "greyfield2", "station": "Harrow Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "flint",  "station": "Flint Station", "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "flint2", "station": "Flint Station", "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "loom",   "station": "Loom Station",  "mark": 1, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] },
-  { "id": "loom2",  "station": "Loom Station",  "mark": 2, "modules": ["thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup"] }
+  { "id": "earth", "station": "Earth Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 1 }, { "module": "shield", "mark": 1 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 1 }] },
+  { "id": "narrows", "station": "Rime Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 2 }, { "module": "shield", "mark": 1 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 2 }] },
+  { "id": "sieve", "station": "Riddle Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 1 }, { "module": "shield", "mark": 1 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 2 }, { "module": "heavy", "mark": 2 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 1 }] },
+  { "id": "fence", "station": "Stile Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 1 }, { "module": "shield", "mark": 2 }, { "module": "generator", "mark": 2 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 1 }] },
+  { "id": "shallows", "station": "Adit Station", "items": [{ "module": "thruster", "mark": 2 }, { "module": "cargo", "mark": 1 }, { "module": "shield", "mark": 1 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 1 }] },
+  { "id": "greyfield", "station": "Harrow Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 1 }, { "module": "shield", "mark": 1 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 2 }, { "module": "pickup", "mark": 1 }] },
+  { "id": "flint", "station": "Flint Station", "items": [{ "module": "thruster", "mark": 3 }, { "module": "cargo", "mark": 2 }, { "module": "shield", "mark": 2 }, { "module": "generator", "mark": 1 }, { "module": "laser", "mark": 2 }, { "module": "heavy", "mark": 1 }, { "module": "repair", "mark": 1 }, { "module": "pickup", "mark": 2 }] },
+  { "id": "loom", "station": "Loom Station", "items": [{ "module": "thruster", "mark": 1 }, { "module": "cargo", "mark": 2 }, { "module": "shield", "mark": 2 }, { "module": "generator", "mark": 2 }, { "module": "laser", "mark": 1 }, { "module": "heavy", "mark": 2 }, { "module": "repair", "mark": 3 }, { "module": "pickup", "mark": 2 }] }
 ]

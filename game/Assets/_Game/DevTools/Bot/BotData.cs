@@ -21,12 +21,12 @@ namespace GD.DevTools.Bot
         public float Dps, ShieldPoints, Regen;
     }
 
-    /// <summary>One shop of a station (data/shops.json): every module of it is sold at <see cref="Mark"/>.</summary>
+    /// <summary>The shop of a station (data/shops.json): each module of it is sold at the mark of the same index in <see cref="Marks"/>.</summary>
     public sealed class ShopInfo
     {
         public string Station;
-        public int Mark;
         public string[] Modules;
+        public int[] Marks;
     }
 
     /// <summary>What the bot reads from the game's data, the way a player reads a shop window: raw JSON topics (data/*.json) parsed into the few numbers it needs, never the features' code.</summary>
@@ -64,9 +64,9 @@ namespace GD.DevTools.Bot
             }
             foreach (var s in Topic(files, "shops"))
             {
-                var list = new List<string>();
-                foreach (var x in s["modules"].Items) list.Add(x.AsString());
-                d.Shops.Add(new ShopInfo { Station = Str(s, "station"), Mark = I(s, "mark"), Modules = list.ToArray() });
+                var modules = new List<string>(); var marks = new List<int>();
+                foreach (var x in s["items"].Items) { modules.Add(Str(x, "module")); marks.Add(I(x, "mark")); }
+                d.Shops.Add(new ShopInfo { Station = Str(s, "station"), Modules = modules.ToArray(), Marks = marks.ToArray() });
             }
             foreach (var m in Topic(files, "missions"))
             {
@@ -95,10 +95,15 @@ namespace GD.DevTools.Bot
             return d;
         }
 
-        /// <summary>The shop of this station at mark 1 that sells the module, or false (the bot buys the first marks only: later ones need module parts and ore it does not gather).</summary>
+        /// <summary>Whether this station sells the module at that mark (the bot buys mark 1 only: later ones need module parts and ore it does not gather).</summary>
         public bool Sells(string station, string module, int mark)
         {
-            foreach (var s in Shops) if (s.Station == station && s.Mark == mark && Array.IndexOf(s.Modules, module) >= 0) return true;
+            foreach (var s in Shops)
+            {
+                if (s.Station != station) continue;
+                var at = Array.IndexOf(s.Modules, module);
+                if (at >= 0 && s.Marks[at] == mark) return true;
+            }
             return false;
         }
 

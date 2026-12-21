@@ -160,9 +160,10 @@ namespace GD.Features.Trade.Sim
         string Buy(Simulation sim, in Command c, in Dock dock, ref Purse purse)
         {
             var parts = c.Type.Split(':');
-            if (TradeFeature.ShopsAt(data, dock.Name).Count == 0) return "Nobody here sells anything.";
+            var shop = TradeFeature.ShopAt(data, dock.Name);
+            if (shop == null) return "Nobody here sells anything.";
             var module = parts.Length == 3 ? ModuleKind.Find(data, parts[1]) : null;
-            if (module == null || !int.TryParse(parts[2], out var number) || TradeFeature.ShopFor(data, dock.Name, module.Id, number) == null) return "This is not sold here.";
+            if (module == null || !int.TryParse(parts[2], out var number) || !shop.Sells(module.Id, number)) return "This is not sold here.";
             var terms = ModuleCosts.Terms(data, sim.World, c.Entity, module, number);
             var no = terms.Refusal(purse.Lode);
             if (no != null) return no;

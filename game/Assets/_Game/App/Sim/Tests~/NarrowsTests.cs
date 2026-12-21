@@ -52,16 +52,12 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void ItsOreIsCopperAndCobaltItsShopSellsMarkOneAndTwoLikeEarthsAndItsSunIsRed()
+        public void ItsOreIsCopperAndCobaltAndItsSunIsRed()
         {
             var data = Repo();
             var field = data.Get(OreField.Topic()).Single(o => o.System == Id);
             Assert.That(field.Ores, Is.EqualTo(new[] { "cobalt", "copper" }));
             Assert.That(data.Get(RockSpot.Topic()).Where(r => r.System == Id).Select(r => r.Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "cobalt", "copper" }));
-            var here = TradeFeature.ShopsAt(data, "Rime Station");
-            var earth = TradeFeature.ShopsAt(data, "Earth Station");
-            Assert.That(here.Select(h => h.Mark), Is.EqualTo(new[] { 1, 2 }), "Mark 1 and 2, no Mark 3");
-            Assert.That(here.Select(h => h.Modules), Is.EqualTo(earth.Take(2).Select(h => h.Modules)), "Earth's lists at those marks");
             var red = data.Get(SunLook.Topic()).Single(l => l.Id == "red-dwarf");
             var white = data.Get(SunLook.Topic()).Single(l => l.Id == "white-hot");
             Assert.That(red.Exposure, Is.LessThan(white.Exposure), "dimmer");

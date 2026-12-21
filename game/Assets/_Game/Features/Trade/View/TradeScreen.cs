@@ -18,7 +18,7 @@ namespace GD.Features.Trade.View
     }
 
     /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card trade-3d: the Pedestal hall): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// three tabs, on Buy the mark keys, lode and antimatter top right. Buy is the hall itself: the station's modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the clerk's counter offer, every
+    /// three tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the clerk's counter offer, every
     /// resource on its own, the spare modules) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
@@ -48,7 +48,7 @@ namespace GD.Features.Trade.View
 
         void Update() => hall?.Draw();
 
-        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-M&lt;mark&gt;" (the mark on the pedestals) and "-Pick-&lt;n&gt;" (the pop-up of pedestal n), e.g. "Buy-M2-Pick-3". Nothing moves: <paramref name="seconds"/> changes nothing.</summary>
+        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of pedestal n), e.g. "Buy-Pick-3". Nothing moves: <paramref name="seconds"/> changes nothing.</summary>
         public void Pose(float seconds, string tabName)
         {
             if (tabName == null) return;
@@ -58,7 +58,6 @@ namespace GD.Features.Trade.View
             tab = i; picked = -1;
             for (var k = 1; k < parts.Length; k++)
             {
-                if (parts[k].Length > 1 && parts[k][0] == 'M' && int.TryParse(parts[k].Substring(1), out var m)) mark = m;
                 if (parts[k] == "Pick" && k + 1 < parts.Length && int.TryParse(parts[k + 1], out var n)) picked = n;
             }
             Build();
@@ -116,15 +115,13 @@ namespace GD.Features.Trade.View
             var cellsHere = sim.World.Find<Cells>() is { } cs && cs.Has(view.Player);
             var names = cellsHere ? TabNames : new[] { TabNames[0], TabNames[1] };
             tab = Mathf.Clamp(tab, 0, names.Length - 1);
-            var tabs = Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
-            var last = (RectTransform)tabs[tabs.Count - 1].transform;
-            var shops = ShopsHere(sim);
-            if (shops.Count == 0) picked = -1;   // undocked: no pop-up stays open
-            StockHall(sim, purse, shops);
-            if (tab == 1) MarkKeys(shops, last.anchoredPosition.x + last.sizeDelta.x + 16 * z);
+            Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
+            var shop = ShopHere(sim);
+            if (shop == null) picked = -1;   // undocked: no pop-up stays open
+            StockHall(sim, purse, shop);
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
-            if (tab == 1) Shop(sim, purse, shops, message);
+            if (tab == 1) Shop(sim, purse, shop, message);
             else
             {
                 var panel = Kit.Card(root, 0, top, w, h - top - message, 6, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it

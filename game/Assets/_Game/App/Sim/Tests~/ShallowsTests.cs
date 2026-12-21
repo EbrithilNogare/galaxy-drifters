@@ -43,16 +43,12 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void ItsOreIsIronAndCobaltAndItsShopSellsMarkOneAndTwoLikeEarths()
+        public void ItsOreIsIronAndCobalt()
         {
             var data = Repo();
             var field = data.Get(OreField.Topic()).Single(o => o.System == Id);
             Assert.That(field.Ores, Is.EqualTo(new[] { "iron", "cobalt" }));
             Assert.That(data.Get(RockSpot.Topic()).Where(r => r.System == Id).Select(r => r.Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "cobalt", "iron" }));
-            var here = TradeFeature.ShopsAt(data, "Adit Station");
-            var earth = TradeFeature.ShopsAt(data, "Earth Station");
-            Assert.That(here.Select(h => h.Mark), Is.EqualTo(new[] { 1, 2 }), "Mark 1 and 2, no Mark 3");
-            Assert.That(here.Select(h => h.Modules), Is.EqualTo(earth.Take(2).Select(h => h.Modules)), "Earth's lists at those marks");
         }
 
         [Test]

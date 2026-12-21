@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GD.Features.Trade.Editor
 {
     /// <summary>Trade's pictures for <c>node tools/unity.js shot</c>: each tab of the Trade screen over the station with 210 Iron in the hold, on a desktop and a phone (out/unity/trade-&lt;tab&gt;[-phone].png), the Buy hall with a pedestal's pop-up open (trade-popup[-phone].png;
-    /// the phone at 1334 x 750 = 667 x 375 at 2x, the smallest landscape phone), the Mk3 list with four modules (trade-buy-m3.png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
+    /// the phone at 1334 x 750 = 667 x 375 at 2x, the smallest landscape phone), the Buy hall at Rime Station with two M2 items (trade-buy-rime[-phone].png) and a locked one's pop-up (trade-popup-rime.png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
     public static class TradeShot
     {
         [SnapshotShot(6)]
@@ -28,10 +28,14 @@ namespace GD.Features.Trade.Editor
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-" + tab.ToLowerInvariant(), h => Open(tab));
                     HudShot.Take(root, cam, hud, 2340, 1080, true, "trade-" + tab.ToLowerInvariant() + "-phone", h => Open(tab));
                 }
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup", h => Open("Buy-M1-Pick-4"));
-                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-popup-phone", h => Open("Buy-M1-Pick-1"));
-                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-small-phone", h => Open("Buy-M1"));
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-buy-m3", h => Open("Buy-M3"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup", h => Open("Buy-Pick-4"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-popup-phone", h => Open("Buy-Pick-1"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-small-phone", h => Open("Buy"));
+                SellAs(sim, "Rime Station");
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-buy-rime", h => Open("Buy"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-rime-phone", h => Open("Buy"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup-rime", h => Open("Buy-Pick-1"));
+                SellAs(sim, "Earth Station");
                 sim.Send(new Command(TradeFeature.Sell, 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));
@@ -40,6 +44,12 @@ namespace GD.Features.Trade.Editor
                 hud.Close();
                 HudShot.Go(root, hud, false);
             });
+        }
+
+        /// <summary>The dock the ship is over sells what another station sells (the shop is found by the dock's name).</summary>
+        static void SellAs(Simulation sim, string station)
+        {
+            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Docks.Has(id)) sim.World.Docks.Get(id).Name = station;
         }
 
         /// <summary>The Trade screen on a tab, the way a scenario's snapshot opens it.</summary>

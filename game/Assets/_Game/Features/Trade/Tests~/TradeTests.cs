@@ -70,9 +70,9 @@ namespace GD.Features.Trade.Tests
             Do(sim, TradeFeature.BuyOf("repair", 1), player);
             Assert.That((Purse(sim, player).Lode, Purse(sim, player).Message), Is.EqualTo((200, "Not enough lode.")));
             Do(sim, TradeFeature.BuyOf("repair", 3), player);
-            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "Earth's M3 list has no Repair Bot");
+            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "Earth sells Repair Bot at M1 only");
             Do(sim, TradeFeature.BuyOf("shield", 4), player);
-            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "M4 only at far stations");
+            Assert.That(Purse(sim, player).Message, Does.Contain("not sold here"), "M4 is sold nowhere");
         }
 
         [Test]
@@ -90,10 +90,19 @@ namespace GD.Features.Trade.Tests
             Assert.That(Purse(sim, player).Lode, Is.EqualTo(350), "it is gone: no second payment");
         }
 
-        /// <summary>A Sim of Trade alone: a station, a ship standing on it, and the Core stores that the lab and Levels would write (cells, module parts, rank), made here by hand only when asked for (a negative count: no store), so Trade's tests need no other feature.</summary>
-        static Simulation Shop(out int ship, int cells = -1, int cellQueued = 0, int parts = -1, int level = 0)
+        /// <summary>The shop of "Earth Station" as the tests of M3 want it: Cargo and Shield at M3, the rest at M1 (no real station sells either at M3).</summary>
+        static GD.Data.DataSet M3Hall()
         {
-            var sim = new Simulation(1, new TradeSystem(AppSimTests.RepoData()));
+            var files = AppSimTests.RepoFiles();
+            var items = new[] { ("thruster", 1), ("cargo", 3), ("shield", 3), ("generator", 1), ("laser", 1), ("heavy", 1), ("repair", 1), ("pickup", 1) };
+            files["shops"] = "[{ \"id\": \"earth\", \"station\": \"Earth Station\", \"items\": [" + string.Join(", ", System.Linq.Enumerable.Select(items, i => "{ \"module\": \"" + i.Item1 + "\", \"mark\": " + i.Item2 + " }")) + "] }]";
+            return GD.Data.DataSet.Load(files, FeatureList.Topics());
+        }
+
+        /// <summary>A Sim of Trade alone: a station, a ship standing on it, and the Core stores that the lab and Levels would write (cells, module parts, rank), made here by hand only when asked for (a negative count: no store), so Trade's tests need no other feature.</summary>
+        static Simulation Shop(out int ship, int cells = -1, int cellQueued = 0, int parts = -1, int level = 0, bool m3 = false)
+        {
+            var sim = new Simulation(1, new TradeSystem(m3 ? M3Hall() : AppSimTests.RepoData()));
             var station = sim.World.Create();
             sim.World.Bodies.Set(station, Body.At(Vec2.Zero));
             sim.World.Docks.Set(station, new Dock { Radius = 10, Name = "Earth Station" });
@@ -150,12 +159,12 @@ namespace GD.Features.Trade.Tests
         [Test]
         public void WithoutTheLabNoFuelCellIsSoldAndNoModuleWithPartsEither()
         {
-            var sim = Shop(out var ship);
+            var sim = Shop(out var ship, m3: true);
             Do(sim, TradeFeature.Cell, ship);
             Assert.That((Purse(sim, ship).Lode, Purse(sim, ship).Message), Is.EqualTo((500, "You have no store for fuel cells.")));
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That(Purse(sim, ship).Message, Is.EqualTo("Needs level 18."), "level 1 without Levels");
-            var high = Shop(out var other, level: 18);
+            var high = Shop(out var other, level: 18, m3: true);
             Purse(high, other).Lode = 100000;
             Do(high, TradeFeature.BuyOf("cargo", 3), other);
             Assert.That((Purse(high, other).Lode, Purse(high, other).Message), Is.EqualTo((100000, "Not enough module parts.")), "no module parts store: M3 is not for sale");
@@ -164,7 +173,7 @@ namespace GD.Features.Trade.Tests
         [Test]
         public void AnM3ModuleNeedsTheLevelTwoModulePartsAndTheLode()
         {
-            var sim = Shop(out var ship, parts: 5, level: 1);
+            var sim = Shop(out var ship, parts: 5, level: 1, m3: true);
             Purse(sim, ship).Lode = 100000;
             Do(sim, TradeFeature.BuyOf("cargo", 3), ship);
             Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Needs level 18.", 5)), "the level comes first: nothing is taken");
@@ -187,7 +196,7 @@ namespace GD.Features.Trade.Tests
         [Test]
         public void AnM3ModuleNeedsLodeToo()
         {
-            var sim = Shop(out var ship, parts: 5, level: 18);
+            var sim = Shop(out var ship, parts: 5, level: 18, m3: true);
             Stocks(sim, ship).hold.Add("cryonite", 200);
             Do(sim, TradeFeature.BuyOf("shield", 3), ship);
             Assert.That((Purse(sim, ship).Message, PartsOf(sim, ship)), Is.EqualTo(("Not enough lode.", 5)), "nothing is taken when the lode are short");
@@ -196,7 +205,7 @@ namespace GD.Features.Trade.Tests
         [Test]
         public void AnM3AndAnM4ModuleCostTheOreFromTheCargoAndTheSalvageToo()
         {
-            var sim = Shop(out var ship, parts: 20, level: 42);
+            var sim = Shop(out var ship, parts: 20, level: 42, m3: true);
             Purse(sim, ship).Lode = 10000000;
             var (hold, salvage) = Stocks(sim, ship);
             hold.Add("titanium", 150);   // the M3 Cargo needs 200 Titanium and 10 Scrap

@@ -36,18 +36,10 @@ namespace GD.Features.Trade.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new TradeSystem(data) };
 
-        /// <summary>Every shop of a station (one for each mark it sells), in file order; empty when it sells nothing.</summary>
-        public static List<Shop> ShopsAt(DataSet data, string station)
+        /// <summary>The shop of a station (its eight items), or null when the station sells nothing.</summary>
+        public static Shop ShopAt(DataSet data, string station)
         {
-            var list = new List<Shop>();
-            foreach (var s in data.Get(Shop.Topic())) if (s.Station == station) list.Add(s);
-            return list;
-        }
-
-        /// <summary>The shop of the station that lists this module at this mark, or null.</summary>
-        public static Shop ShopFor(DataSet data, string station, string module, int mark)
-        {
-            foreach (var s in ShopsAt(data, station)) if (s.Mark == mark && System.Array.IndexOf(s.Modules, module) >= 0) return s;
+            foreach (var s in data.Get(Shop.Topic())) if (s.Station == station) return s;
             return null;
         }
     }
@@ -103,25 +95,52 @@ namespace GD.Features.Trade.Sim
         }
     }
 
-    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and the modules it lists, all at one mark (a station that sells two marks has two entries).</summary>
+    /// <summary>One thing a shop sells: a module at the mark this station has it.</summary>
+    public readonly struct ShopItem
+    {
+        public readonly string Module;
+        public readonly int Mark;
+
+        public ShopItem(string module, int mark) { Module = module; Mark = mark; }
+    }
+
+    /// <summary>What a station sells, one entry of data/shops.json: its <see cref="Station"/> (the name of the dock) and exactly <see cref="Slots"/> different modules, each at one mark (the pedestals of the Trade hall, in order).</summary>
     public sealed class Shop : IEntry, ILinks
     {
+        public const int Slots = 8;
+
         public string Id { get; }
         public string Station { get; }
-        public int Mark { get; }
-        public string[] Modules { get; }
+        public ShopItem[] Items { get; }
 
         public Shop(Fields f)
         {
-            Id = f.String("id"); Station = f.String("station"); Mark = f.Int("mark"); Modules = f.Strings("modules");
-            if (Modules.Length == 0) throw f.Bad("modules", $"is empty");
-            if (Mark < 1 || Mark > 9) throw f.Bad("mark", $"is {Mark}, must be a mark number from 1 to 9");
+            Id = f.String("id"); Station = f.String("station");
+            Items = f.Records("items", r => new ShopItem(r.String("module"), r.Int("mark")));
+            if (Items.Length != Slots) throw f.Bad("items", $"has {Items.Length} items, must be {Slots}");
+            for (var i = 0; i < Items.Length; i++)
+            {
+                if (Items[i].Mark < 1 || Items[i].Mark > 9) throw f.Bad("items", $"item {i} has mark {Items[i].Mark}, must be a mark number from 1 to 9");
+                for (var j = 0; j < i; j++) if (Items[j].Module == Items[i].Module) throw f.Bad("items", $"lists \"{Items[i].Module}\" twice: the {Slots} items must be different");
+            }
         }
+
+        /// <summary>The mark this shop sells the module at, or 0 when it does not sell it.</summary>
+        public int MarkOf(string module)
+        {
+            foreach (var i in Items) if (i.Module == module) return i.Mark;
+            return 0;
+        }
+
+        public bool Sells(string module, int mark) => mark >= 1 && MarkOf(module) == mark;
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
-            yield return ("marks", Mark.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            foreach (var m in Modules) yield return ("modules", m);
+            foreach (var i in Items)
+            {
+                yield return ("marks", i.Mark.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                yield return ("modules", i.Module);
+            }
         }
 
         public static Topic<Shop> Topic() => new Topic<Shop>("shops", f => new Shop(f));

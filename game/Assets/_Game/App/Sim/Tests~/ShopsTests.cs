@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.Core.Sim;
+using GD.Data;
+using GD.Features.Sol.Sim;
+using GD.Features.Trade.Sim;
+using NUnit.Framework;
+
+namespace GD.App.Sim.Tests
+{
+    /// <summary>What every station sells (data/shops.json; decisions 2026-12-21 "Trade shows exactly 8"): eight different modules each, one shop for each station of data/systems.json, Earth M1 only,
+    /// the Milky Way's far stations one or two M2 each (all eight types between them), the Kilns the first M3.</summary>
+    public class ShopsTests
+    {
+        static readonly DataSet Data = AppSimTests.RepoData();
+        static readonly string[] Types = { "thruster", "cargo", "shield", "generator", "laser", "heavy", "repair", "pickup" };
+
+        /// <summary>The module types a station sells above M1, with the marks.</summary>
+        static Dictionary<string, int> Above(string station) => TradeFeature.ShopAt(Data, station).Items.Where(i => i.Mark > 1).ToDictionary(i => i.Module, i => i.Mark);
+
+        [Test]
+        public void EveryStationHasOneShopOfEightDifferentModules()
+        {
+            var shops = Data.Get(Shop.Topic());
+            Assert.That(shops.Select(s => s.Station), Is.Unique, "one entry for each station");
+            foreach (var s in shops) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
+            var stations = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Select(t => t.Name).ToList();
+            Assert.That(stations, Is.SupersetOf(shops.Select(s => s.Station)), "every shop belongs to a station of the data");
+        }
+
+        [Test]
+        public void EarthSellsEverythingAtMarkOneAndNothingHigher()
+        {
+            Assert.That(TradeFeature.ShopAt(Data, "Earth Station").Items.Select(i => i.Mark), Is.All.EqualTo(1));
+        }
+
+        [Test]
+        public void TheMilkyWaysFarStationsEachSellOneOrTwoMarkTwoItemsAndTogetherAllEight()
+        {
+            var seen = new List<string>();
+            foreach (var station in new[] { "Rime Station", "Riddle Station", "Stile Station", "Adit Station", "Harrow Station" })
+            {
+                var above = Above(station);
+                Assert.That(above.Count, Is.InRange(1, 2), station);
+                Assert.That(above.Values, Is.All.EqualTo(2), station);
+                seen.AddRange(above.Keys);
+            }
+            Assert.That(seen, Is.EquivalentTo(Types), "every type has its M2 somewhere, none twice");
+        }
+
+        [Test]
+        public void TheKilnsSellMarkThreeAndMarkTwoAndNothingAboveMarkThree()
+        {
+            Assert.That(Above("Flint Station"), Is.EquivalentTo(new Dictionary<string, int> { ["thruster"] = 3, ["laser"] = 2, ["shield"] = 2, ["cargo"] = 2, ["pickup"] = 2 }));
+            Assert.That(Above("Loom Station"), Is.EquivalentTo(new Dictionary<string, int> { ["repair"] = 3, ["generator"] = 2, ["heavy"] = 2, ["cargo"] = 2, ["pickup"] = 2, ["shield"] = 2 }));
+            Assert.That(Data.Get(Shop.Topic()).SelectMany(s => s.Items).Select(i => i.Mark), Is.All.LessThanOrEqualTo(3), "M4 is sold nowhere yet");
+        }
+
+        [Test]
+        public void ARepeatedOrMissingItemOrAnUnknownModuleOrMarkIsRefusedWhenTheDataLoads()
+        {
+            foreach (var (from, to, words) in new[] { ("{ \"module\": \"pickup\", \"mark\": 1 }] },\n  { \"id\": \"narrows\"", "{ \"module\": \"cargo\", \"mark\": 1 }] },\n  { \"id\": \"narrows\"", "twice"),
+                ("{ \"module\": \"thruster\", \"mark\": 1 }, { \"module\": \"cargo\", \"mark\": 1 }", "{ \"module\": \"thruster\", \"mark\": 1 }", "must be 8"),
+                ("\"module\": \"thruster\"", "\"module\": \"nothing\"", "nothing"), ("\"module\": \"thruster\", \"mark\": 1", "\"module\": \"thruster\", \"mark\": 7", "7") })
+            {
+                var files = AppSimTests.RepoFiles();
+                Assert.That(files["shops"], Does.Contain(from), words);
+                files["shops"] = files["shops"].Replace(from, to);
+                Assert.That(string.Join("\n", DataSet.Check(files, FeatureList.Topics())), Does.Contain("shops.json").And.Contain(words), words);
+            }
+        }
+    }
+}

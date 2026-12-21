@@ -55,13 +55,12 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void ItsOreIsCopperAndTitaniumItsShopSellsMarkOneAndTwoAndTheNarrowsHasAnArcToIt()
+        public void ItsOreIsCopperAndTitaniumAndTheNarrowsHasAnArcToIt()
         {
             var data = Repo();
             var field = data.Get(OreField.Topic()).Single(o => o.System == Id);
             Assert.That(field.Ores, Is.EqualTo(new[] { "copper", "titanium" }));
             Assert.That(data.Get(RockSpot.Topic()).Where(r => r.System == Id).Select(r => r.Ore).Distinct().OrderBy(o => o), Is.EqualTo(new[] { "copper", "titanium" }));
-            Assert.That(TradeFeature.ShopsAt(data, "Stile Station").Select(h => h.Mark), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(Travel.Gates(data, "narrows").Select(g => g.Target), Is.EquivalentTo(new[] { "sol", Id }), "the Narrows now leads on to the Fence");
             Assert.That(Travel.Gates(data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "narrows", "drain" }), "and on to the Drain");
         }
