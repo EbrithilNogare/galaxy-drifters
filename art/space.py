@@ -88,8 +88,8 @@ _ZONES = [
 
 # ---- Earth: the real continents as their own faces over a smooth sea, turned once so Africa and Europe face the game camera
 EARTH_FACES = (15, 15)      # latitude, longitude (degrees) in the middle of what the game camera sees of Earth: Africa and Europe, north up
-EARTH_BACK = -.15           # sea and cloud faces turned further from the camera than this (cosine) are left out: the backdrop never turns, so the far side is never seen
-LAND_BACK = -.05            # land behind the outline (the sea ball's outline still hides it)
+EARTH_BACK = -2            # no face is left out: the whole ball, seen from any side (playtest 5)
+LAND_BACK = -2
 EARTH_R = 3.4               # the ground; the land lies 0.6% above the sea
 EARTH_CLOUDS = 3.45         # the cloud shell, low, so its patches do not stand out of the outline
 COAST_TOL = .8              # degrees: how far the drawn coast may leave the 1 degree outline (Douglas-Peucker)
@@ -250,7 +250,7 @@ def terran(b):
     for _, ln in lines:
         k = len(pts); pts += [Vector(p) for p in ln]
         edges += [(k + i, k + i + 1) for i in range(len(ln) - 1)]
-    green = next(lp for lp in loops if _inside([lp], -42, 72))
+    green = next(lp for lp in loops if _inside([lp], -42, 72))        # at 1 degree it joins Canada's islands, so Greenland is also a box
     lat = -90 + LAND_STEP / 2
     while lat < 90:                                                              # inner points, a degree or more inside the coast
         step = LAND_STEP / max(.2, math.cos(math.radians(lat)))
@@ -270,7 +270,7 @@ def terran(b):
         a2 = sum(vs[tri[k]].x * vs[tri[(k + 1) % 3]].y - vs[tri[(k + 1) % 3]].x * vs[tri[k]].y for k in range(3))
         n3 = (w[1] - w[0]).cross(w[2] - w[0]) * (1 if a2 > 0 else -1)
         if n3.dot(w[0] + w[1] + w[2]) <= 0: continue                         # folded over near the pole: it would face into the ball
-        b.face([b.vert(p * lift) for p in w], _land_colour(cx, cy, zones, lines, _inside([green], cx, cy)))
+        b.face([b.vert(p * lift) for p in w], _land_colour(cx, cy, zones, lines, cy > 59 and -74 < cx < -10 and _inside([green], cx, cy)))
     def sky(c, n, i):
         v = c.normalized()
         if v.dot(f) < EARTH_BACK: return None
