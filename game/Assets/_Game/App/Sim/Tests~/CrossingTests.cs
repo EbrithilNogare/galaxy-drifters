@@ -52,6 +52,7 @@ namespace GD.App.Sim.Tests
             var sim = Game(true, out var p);
             Assert.That(JumpFeature.StateOf(sim.World, p).Value.Crosses, Is.True, "the mission gave it (the loaded game says so in its first tick)");
             Put(sim, p, Vec2.Zero);
+            sim.Send(new Command(JumpFeature.Confirm, p));
             Event done = default;
             for (int i = 0; i < 400 && done.Type == null; i++)
             {
@@ -117,7 +118,9 @@ namespace GD.App.Sim.Tests
             var sim = NewGame.Create(1, Data, out var p, save, 0);
             sim.World.Find<Cells>().Get(p).Count = 2;
             sim.Step(2);
-            Assert.That(JumpFeature.StateOf(sim.World, p).Value.Notices, Is.EqualTo(0), "no refusal before the missions have said what they gave");
+            var first = JumpFeature.StateOf(sim.World, p).Value;
+            Assert.That((first.Notice, first.Asking), Is.EqualTo((JumpFeature.NoConfirm, true)), "no refusal for a missing crossing before the missions have said what they gave: the hole asks");
+            sim.Send(new Command(JumpFeature.Confirm, p));
             var done = false;
             for (int i = 0; i < 300 && !done; i++) { sim.Step(); foreach (var e in sim.Events.Items) done |= e.Type == JumpFeature.Done; }
             Assert.That(done, Is.True);

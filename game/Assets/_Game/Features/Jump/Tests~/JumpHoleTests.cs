@@ -43,6 +43,7 @@ namespace GD.Features.Jump.Tests
         }
 
         static void Put(Simulation sim, int player, float dx) => sim.World.Bodies.Set(player, Body.At(Middle + new Vec2(dx, 0f)));
+        static void Confirm(Simulation sim, int player) => sim.Send(new Command(JumpFeature.Confirm, player));
         static JumpDrive Drive(Simulation sim, int player) => JumpFeature.StateOf(sim.World, player).Value;
         static int CellsOf(Simulation sim, int player) => sim.World.Find<Cells>().Get(player).Count;
 
@@ -76,6 +77,7 @@ namespace GD.Features.Jump.Tests
             var sim = Game(out var p, out _);
             Assert.That(CellsOf(sim, p), Is.EqualTo(3));
             Put(sim, p, 14f);   // inside the radius of 15
+            Confirm(sim, p);
             var ticks = UntilDone(sim, 400, out var done);
             Assert.That(ticks, Is.EqualTo(T.CrossTicks), "ten seconds, tick for tick");
             Assert.That(T.CrossTicks, Is.EqualTo(10 * Simulation.TickRate));
@@ -93,6 +95,7 @@ namespace GD.Features.Jump.Tests
             sim.Step(30);
             Assert.That(JumpFeature.StateOf(sim.World, p).Value.Charging, Is.False);
             Put(sim, p, 15f);
+            Confirm(sim, p);
             sim.Step(1);
             Assert.That(Drive(sim, p).Charging, Is.True, "inside at exactly the radius");
         }
@@ -102,6 +105,7 @@ namespace GD.Features.Jump.Tests
         {
             var sim = Game(out var p, out var stage);
             Put(sim, p, 0f);
+            Confirm(sim, p);
             sim.Step(20);
             Assert.That(Drive(sim, p).Charging, Is.True);
             sim.Send(new Command(JumpFeature.Charge, p));
@@ -116,10 +120,82 @@ namespace GD.Features.Jump.Tests
 
             var lost = Game(out var q, out var s2);
             Put(lost, q, 0f);
+            Confirm(lost, q);
             lost.Step(20);
             s2.Say = T.LossEvents[0]; s2.Entity = q;
             Assert.That(UntilDone(lost, 400, out _), Is.EqualTo(-1), "a ship lost in the tunnel does not arrive");
             Assert.That((Drive(lost, q).Charging, Drive(lost, q).Holing, CellsOf(lost, q)), Is.EqualTo((false, false, 3)), "and spends no cell");
+        }
+
+        [Test]
+        public void TheHoleAsksOncePerApproachInItsWarningRingAndNotNowArmsNothing()
+        {
+            var sim = Game(out var p, out _);
+            Put(sim, p, T.WarnFactor * 15f + 1f);
+            sim.Step(3);
+            Assert.That(Drive(sim, p).Asking, Is.False, "outside the ring: no question");
+            Put(sim, p, 30f);
+            sim.Step(1);
+            Assert.That((Drive(sim, p).Asking, Drive(sim, p).Armed), Is.EqualTo((true, false)), "in the ring: asked");
+            sim.Send(new Command(JumpFeature.NotNow, p));
+            sim.Step(5);
+            Assert.That((Drive(sim, p).Asking, Drive(sim, p).Armed), Is.EqualTo((false, false)), "Not now closes it and it does not come back");
+            Put(sim, p, 14f);
+            Assert.That(UntilDone(sim, 300, out _), Is.EqualTo(-1), "not armed: the hole never crosses");
+            var d = Drive(sim, p);
+            Assert.That((d.Charging, d.Asking, d.Armed, d.Notices, d.Notice), Is.EqualTo((false, true, false, 1, JumpFeature.NoConfirm)), "one notice and, in the hole, one more question");
+            sim.Send(new Command(JumpFeature.NotNow, p));
+            Assert.That(UntilDone(sim, 300, out _), Is.EqualTo(-1), "Not now again arms nothing");
+            Assert.That((Drive(sim, p).Asking, Drive(sim, p).Armed, Drive(sim, p).Notices), Is.EqualTo((false, false, 1)));
+            Assert.That(CellsOf(sim, p), Is.EqualTo(3));
+            Put(sim, p, 60f); sim.Step(2);
+            Put(sim, p, 30f); sim.Step(1);
+            Assert.That(Drive(sim, p).Asking, Is.True, "a new approach asks again");
+        }
+
+        [Test]
+        public void CrossArmsTheCrossingForThisApproachAndLeavingTheRingTakesItBack()
+        {
+            var sim = Game(out var p, out _);
+            Put(sim, p, 30f);
+            sim.Step(1);
+            Confirm(sim, p);
+            sim.Step(1);
+            Assert.That((Drive(sim, p).Asking, Drive(sim, p).Armed, Drive(sim, p).Charging), Is.EqualTo((false, true, false)), "armed, not yet in the hole");
+            Put(sim, p, 14f);
+            var ticks = UntilDone(sim, 400, out _);
+            Assert.That((ticks, CellsOf(sim, p), Drive(sim, p).Armed), Is.EqualTo((T.CrossTicks, 2, false)), "the crossing as before, one cell, the arm used up");
+
+            var back = Game(out var q, out _);
+            Put(back, q, 30f); back.Step(1);
+            Confirm(back, q); back.Step(1);
+            Put(back, q, 60f); back.Step(1);
+            Assert.That((Drive(back, q).Armed, Drive(back, q).Asked), Is.EqualTo((false, false)), "out of the ring: no arm left");
+            Put(back, q, 14f);
+            Assert.That(UntilDone(back, 300, out _), Is.EqualTo(-1), "a new approach needs a new answer");
+            Assert.That(Drive(back, q).Notice, Is.EqualTo(JumpFeature.NoConfirm));
+        }
+
+        [Test]
+        public void NoQuestionWithoutTheCrossingOrACellAndAnAnswerOutsideTheRingArmsNothing()
+        {
+            var sim = Game(out var p, out _, crossing: false);
+            Put(sim, p, 30f);
+            sim.Step(5);
+            Confirm(sim, p);
+            sim.Step(1);
+            Assert.That(Drive(sim, p).Asking || Drive(sim, p).Armed, Is.False, "no crossing: no question, no arm");
+            var empty = Game(out var q, out _, cells: 0);
+            Put(empty, q, 30f);
+            empty.Step(5);
+            Confirm(empty, q);
+            empty.Step(1);
+            Assert.That(Drive(empty, q).Asking || Drive(empty, q).Armed, Is.False, "no cell: no question, no arm");
+            var far = Game(out var r, out _);
+            Put(far, r, 80f);
+            Confirm(far, r);
+            far.Step(2);
+            Assert.That(Drive(far, r).Armed, Is.False, "far from the hole an answer arms nothing");
         }
 
         [Test]

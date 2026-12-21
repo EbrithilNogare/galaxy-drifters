@@ -76,8 +76,9 @@ namespace GD.Features.Jump.Sim
             var world = sim.World;
             foreach (var c in sim.Commands)
             {
-                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant) continue;
+                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant && c.Type != JumpFeature.Confirm && c.Type != JumpFeature.NotNow) continue;
                 if (!world.Alive(c.Entity) || !world.Ships.Has(c.Entity)) continue;
+                if (c.Type == JumpFeature.Confirm || c.Type == JumpFeature.NotNow) { Answer(sim, c.Entity, c.Type == JumpFeature.Confirm); continue; }
                 if (!drives.Has(c.Entity)) drives.Set(c.Entity, default);
                 ref var d = ref drives.Get(c.Entity);
                 if (c.Type == JumpFeature.DebugGrant) d.Owned = true;
@@ -99,39 +100,67 @@ namespace GD.Features.Jump.Sim
             sim.Emit(new Event(JumpFeature.Charging, ship, value: gate));
         }
 
-        /// <summary>The player's ship (the only one with a Core <see cref="Place"/>) comes into the hole: with the crossing and a cell it begins the crossing at once; without either the refusal says so, once. Nobody else crosses.</summary>
+        /// <summary>The answer to the hole's question: Cross arms the crossing (only for a pilot with the crossing and a cell, in the warning ring), Not now closes the question and arms nothing.</summary>
+        void Answer(Simulation sim, int ship, bool cross)
+        {
+            if (!drives.Has(ship)) return;
+            ref var d = ref drives.Get(ship);
+            d.Asking = false;
+            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || CellsOf(sim.World, ship) < 1) return;
+            if (!sim.World.Bodies.Has(ship) || !Hole.Within(sim.World.Bodies.Get(ship).Pos, Hole.Radius * tuning.WarnFactor)) return;
+            d.Asked = true; d.Armed = true;
+        }
+
+        /// <summary>The player's ship (the only one with a Core <see cref="Place"/>) near the hole. Within <see cref="JumpTuning.WarnFactor"/> radii, with the crossing and a cell, it is asked once per approach (<see cref="JumpDrive.Asking"/>); the question and the arm end when it leaves that ring.
+        /// In the hole an armed ship begins the crossing at once; an unarmed one is refused once per way in and asked once more. Nobody else crosses.</summary>
         void AtTheHole(Simulation sim)
         {
             var world = sim.World;
             places ??= world.Find<Place>();
             if (places == null) return;
+            var warn = Hole.Radius * tuning.WarnFactor;
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Alive(id) || !places.Has(id) || !world.Ships.Has(id) || !world.Bodies.Has(id)) continue;
-                var inside = Hole.Holds(world.Bodies.Get(id).Pos);
-                if (inside == (drives.Has(id) && drives.Get(id).Inside)) continue;
+                var pos = world.Bodies.Get(id).Pos;
+                var near = Hole.Within(pos, warn);
+                if (!near && !(drives.Has(id) && Touched(drives.Get(id)))) continue;
                 if (!drives.Has(id)) drives.Set(id, default);
                 ref var d = ref drives.Get(id);
+                var inside = Hole.Holds(pos);
+                var edge = inside != d.Inside;
                 d.Inside = inside;
+                var cell = CellsOf(world, id) >= 1;
+                if (!near) { d.Armed = false; d.Asked = false; d.Asking = false; }
+                else if (d.Crosses && cell && !d.Asked && !d.Armed) { d.Asked = true; d.Asking = true; }
+                if (!d.Crosses || !cell) d.Asking = false;
                 if (!inside || d.Charging) continue;
-                if (!d.Crosses) Note(sim, id, ref d, JumpFeature.NoCrossing);
-                else if (CellsOf(world, id) < 1) Note(sim, id, ref d, JumpFeature.NoCell);
+                if (!d.Crosses) { if (edge) Note(sim, id, ref d, JumpFeature.NoCrossing); }
+                else if (!cell) { if (edge) Note(sim, id, ref d, JumpFeature.NoCell); }
+                else if (!d.Armed)
+                {
+                    if (!edge) continue;
+                    Note(sim, id, ref d, JumpFeature.NoConfirm);
+                    d.Asking = true;   // in the hole itself the question comes once more: a pilot who said Not now may change their mind
+                }
                 else
                 {
-                    d.Charging = true; d.Holing = true; d.Charge = 0; d.Gate = 0;
+                    d.Asking = false; d.Charging = true; d.Holing = true; d.Charge = 0; d.Gate = 0;
                     sim.Emit(new Event(JumpFeature.Charging, id, value: JumpFeature.Hole));
                 }
             }
         }
 
+        static bool Touched(in JumpDrive d) => d.Inside || d.Armed || d.Asked || d.Asking;
+
         /// <summary>A crossing: nothing stops it (no hit, no press, no flying out) but the ship's loss; the last tick spends a cell and says it is done.</summary>
         void Cross(Simulation sim, int ship, ref JumpDrive d)
         {
-            if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Charge = 0; return; }
+            if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; return; }
             if (++d.Charge < tuning.CrossTicks) return;
             if (CellsOf(sim.World, ship) < 1) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
             cells.Get(ship).Count--;
-            d.Charging = false; d.Holing = false; d.Charge = 0; d.Jumps++;
+            d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Jumps++;
             sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Hole));
         }
 
@@ -173,7 +202,7 @@ namespace GD.Features.Jump.Sim
 
         static void Stop(Simulation sim, int ship, ref JumpDrive d, int why)
         {
-            d.Charging = false; d.Holing = false; d.Charge = 0; d.Gate = 0;
+            d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Gate = 0;
             Note(sim, ship, ref d, why);
         }
 

@@ -54,6 +54,57 @@ namespace GD.Features.Jump.View.Tests
             view.Refresh();
         }
 
+        /// <summary>Sol gets a black hole in its middle for the test, and the ship the crossing and cells; it flies <paramref name="dx"/> cells east of the middle (the warning ring is 2.5 radii of 15).</summary>
+        JumpDrive Hole(float dx, bool crossing = true)
+        {
+            var sim = root.Driver.Sim;
+            var place = sim.World.Find<Place>().Get(1);
+            jumps.Chart(jumps.Gates, jumps.Uncharted, new JumpHole(place.Middle, 15f, "kilns", "The Kilns"));
+            sim.World.Find<JumpDrive>().Set(1, new JumpDrive { Crosses = crossing });
+            sim.World.Find<Cells>().Get(1).Count = 2;
+            return At(dx);
+        }
+
+        JumpDrive At(float dx)
+        {
+            var sim = root.Driver.Sim;
+            sim.World.Bodies.Get(1) = Body.At(sim.World.Find<Place>().Get(1).Middle + new Vec2(dx, 0f));
+            root.Driver.Step(1);
+            view.Refresh();
+            return JumpFeature.StateOf(sim.World, 1).Value;
+        }
+
+        [Test]
+        public void TheHolesQuestionShowsWhileTheSimAsksAndItsKeysSendTheAnswers()
+        {
+            Assert.That(Hole(100f).Asking, Is.False);
+            Assert.That(view.Asking, Is.False, "far from the hole: no question");
+            Assert.That(At(30f).Asking, Is.True, "in the warning ring the Sim asks");
+            Assert.That(view.Asking, Is.True, "the question shows");
+            Assert.That(view.Cross, Is.Not.Null);
+            Assert.That(view.NotNow, Is.Not.Null);
+            Assert.That(view.Key, Is.Null, "no jump key with it");
+            view.Cross.Button.onClick.Invoke();
+            root.Driver.Step(1);
+            view.Refresh();
+            var d = JumpFeature.StateOf(root.Driver.Sim.World, 1).Value;
+            Assert.That((d.Armed, d.Asking, view.Asking), Is.EqualTo((true, false, false)), "Cross arms the crossing and the question closes");
+            At(100f);   // leave the ring
+            Assert.That(At(30f).Asking, Is.True, "a new approach asks again");
+            view.NotNow.Button.onClick.Invoke();
+            root.Driver.Step(1);
+            view.Refresh();
+            d = JumpFeature.StateOf(root.Driver.Sim.World, 1).Value;
+            Assert.That((d.Armed, d.Asking, view.Asking), Is.EqualTo((false, false, false)), "Not now closes it and arms nothing");
+        }
+
+        [Test]
+        public void WithoutTheCrossingTheHoleAsksNothingAndShowsNoPanel()
+        {
+            Hole(30f, crossing: false);
+            Assert.That(view.Asking, Is.False);
+        }
+
         [Test]
         public void ASystemWithNoArcShowsNoPanelAnywhereOnTheRing()
         {

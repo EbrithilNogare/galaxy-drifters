@@ -11,6 +11,7 @@ namespace GD.Features.Jump.View
     /// <summary>The jump drive's View (docs/design/05-energy-flight.md → Jumps between systems): while the player's ship is in an arc of the jump ring the panel (<see cref="JumpPanel"/>) shows the neighbour and the Jump key, which sends
     /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
     /// as the other refusals do. When a jump is done the screen washes out in the hologram's light for <c>flashSeconds</c> (the hyperspeed effect is a later card); the game is saved and built again in the next system by App.
+    /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
     /// It tells the Map's card why its Jump key cannot be pressed (<see cref="HudSlots.JumpNote"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
     [DefaultExecutionOrder(150)]
     public sealed class JumpView : MonoBehaviour
@@ -39,6 +40,10 @@ namespace GD.Features.Jump.View
         /// <summary>The Jump key while the panel shows, else null.</summary>
         public UiButton Key { get; private set; }
         public RectTransform Card { get; private set; }
+        /// <summary>The keys of the black hole's question ("Hole ahead") while it shows, else null: Cross arms the crossing, Not now closes the question.</summary>
+        public UiButton Cross { get; private set; }
+        public UiButton NotNow { get; private set; }
+        public bool Asking => Cross != null;
         public UiRoot Root => root;
         /// <summary>Whether the amber line shows, and the reason it gives (<see cref="JumpFeature.NoDrive"/> ...).</summary>
         public bool LineShown => line != null && line.gameObject.activeSelf;
@@ -73,6 +78,7 @@ namespace GD.Features.Jump.View
             var state = JumpFeature.StateOf(world, view.Player) ?? default;
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
             if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
+            else if (state.Asking && jumps.Hole.Exists) Show(AskKey, default, jumps.Hole.Name);   // the hole's question comes before an arc's panel
             else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
             else
             {
@@ -86,15 +92,27 @@ namespace GD.Features.Jump.View
             if (!Look(state, jumps)) Flash(state, jumps.Tuning.CrossTicks);
         }
 
-        void Show(long key, JumpLook look)
+        /// <summary>The key of the question's panel among the panels' keys (the others are never negative).</summary>
+        const long AskKey = -2L;
+
+        void Show(long key, JumpLook look, string ask = null)
         {
             var lift = Mathf.Round(view.Hud.BottomUnder(Bottom));   // over the panels said before it (the daily reward)
             key = (key * 4 + (root.Big ? 2 : 0) + 1) * 4099 + (long)lift;
             if (key == shownKey) return;
             shownKey = key;
             Clear(panel);
-            Key = null; Card = null;
+            Key = null; Card = null; Cross = null; NotNow = null;
             view.Hud.Bottom(Bottom, 0f);
+            if (ask != null)
+            {
+                var a = JumpAskPanel.Build(root, tuning, ask, view.Hud.TapMin, lift,
+                    () => view.Driver.Sim?.Send(new Command(JumpFeature.Confirm, view.Player)), () => view.Driver.Sim?.Send(new Command(JumpFeature.NotNow, view.Player)));
+                a.Card.transform.SetParent(panel, false);
+                Cross = a.Cross; NotNow = a.NotNow; Card = a.Card.rectTransform;
+                view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);
+                return;
+            }
             if (look.Name == null) return;
             var (k, card) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => view.Driver.Sim?.Send(new Command(JumpFeature.Charge, view.Player)));
             card.transform.SetParent(panel, false);

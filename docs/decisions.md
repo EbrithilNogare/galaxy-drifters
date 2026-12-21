@@ -99,6 +99,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-12 — The game keeps running when the window or tab loses focus, in menus too. — User
 - 2026-12-13 — Travel: fuel cells for jumps between systems (edge of one to the edge of the next, 10 s), black holes between galaxies; cargo stays; you get home only by flying or dying. Cells live in the lab's cell store (4 at start, up to 100 by lab level) and cost 50 Lode at any station (2026-12-11); no jump drive until M6 (2026-12-13). — User
 - 2026-12-07 — The black-hole hexagon is a normal system with the hole in the middle (fly into it to cross): no station, few rocks, enemies around. — User
+- 2026-12-21 — Crossing a black hole asks once per approach: HOLE AHEAD, Cross / Not now. — User (answer on the board card)
 - 2026-12-16 — Crossing a black hole is a 10 s tunnel scene of warping space that cannot be skipped; a normal jump also takes 10 s with its own hyperspeed effect. — User
 
 ## Ores, mining and resources

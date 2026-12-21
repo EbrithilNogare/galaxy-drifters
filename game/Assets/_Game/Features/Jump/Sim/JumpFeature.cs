@@ -6,13 +6,15 @@ namespace GD.Features.Jump.Sim
 {
     /// <summary>The jump drive (docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps; decisions 2026-12-15, 2026-12-19): in the outer ring of a system (from <see cref="JumpTuning.RingStart"/> of
     /// the radius to the rim, Core's <see cref="Place"/>) an arc faces each neighbour (a <see cref="JumpGate"/>: centred on the direction the galaxy map draws the line to it, in degrees from east toward north, north up). Inside one the player presses Jump (<see cref="Charge"/>: no pick, the arc says where), the drive charges for <see cref="JumpTuning.ChargeSeconds"/>, and a hit, leaving the arc or a second press cancels it; at the end one fuel cell
-    /// (Core's <see cref="Cells"/>, the lab's store) is spent and <see cref="Done"/> says where to: the game is saved and built again in that system (App). The drive is the pilot's (<see cref="SaveData.JumpDrive"/>), owned once, in every ship. A pilot who was given the crossing and flies into the black hole of a system (<see cref="JumpHole"/>, from data/systems.json "hole") is carried for <see cref="JumpTuning.CrossSeconds"/> by a crossing that nothing stops, then <see cref="Done"/> (value <see cref="Hole"/>) names the hole's system.
+    /// (Core's <see cref="Cells"/>, the lab's store) is spent and <see cref="Done"/> says where to: the game is saved and built again in that system (App). The drive is the pilot's (<see cref="SaveData.JumpDrive"/>), owned once, in every ship. A pilot who was given the crossing and flies into the black hole of a system (<see cref="JumpHole"/>, from data/systems.json "hole") and has said Cross to the question the hole asks once per approach (<see cref="Confirm"/>, in a ring <see cref="JumpTuning.WarnFactor"/> radii wide) is carried for <see cref="JumpTuning.CrossSeconds"/> by a crossing that nothing stops, then <see cref="Done"/> (value <see cref="Hole"/>) names the hole's system.
     /// Which systems border this one is not this feature's to know (the star map and the systems are other features' data): the game's composition root gives the gates (App/Sim Travel). Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/>
     /// and <see cref="Systems"/>; its View is JumpView.</summary>
     public static class JumpFeature
     {
         /// <summary>Press Jump: <c>jump.charge</c>, entity = the ship. Starts the charge when the drive is owned, the ship is in an arc and a cell is in the store; while charging it cancels.</summary>
         public const string Charge = "jump.charge";
+        /// <summary>The player's answer to "Hole ahead: cross?" (the ship is in the warning ring of the black hole): <c>jump.confirmcross</c> arms the crossing for this approach, <c>jump.notnow</c> closes the question and arms nothing. Only an armed ship that flies into the hole crosses; the arm ends when the ship leaves the ring.</summary>
+        public const string Confirm = "jump.confirmcross", NotNow = "jump.notnow";
         /// <summary>Debug tool (the Debug menu's "Jump drive"): <c>debug.jumpdrive</c> gives the ship's pilot the drive.</summary>
         public const string DebugGrant = "debug.jumpdrive";
         /// <summary>A jump is done: entity = the ship, point = the direction of its arc from the star, value = the gate's index (<see cref="TargetOf"/> names the system). One cell is spent.</summary>
@@ -23,7 +25,7 @@ namespace GD.Features.Jump.Sim
         public const string Refused = "jump.refused";
 
         /// <summary>Why a press did nothing or a charge stopped (the words: <see cref="JumpTuning.Reason"/>).</summary>
-        public const int NoDrive = 1, NoArc = 2, NoCell = 3, WasHit = 4, LeftArc = 5, Stopped = 6, NoCrossing = 7;
+        public const int NoDrive = 1, NoArc = 2, NoCell = 3, WasHit = 4, LeftArc = 5, Stopped = 6, NoCrossing = 7, NoConfirm = 8;
         /// <summary>The value of a <see cref="Charging"/> and <see cref="Done"/> event of a black-hole crossing (no arc: a gate's index is never below 0).</summary>
         public const int Hole = -1;
 
@@ -120,6 +122,8 @@ namespace GD.Features.Jump.Sim
 
         public bool Exists => Radius > 0f;
         public bool Holds(Vec2 pos) => Exists && (pos - Middle).Length <= Radius;
+        /// <summary>Whether <paramref name="pos"/> is within <paramref name="radius"/> of the middle (the warning ring is a wider one than the hole).</summary>
+        public bool Within(Vec2 pos, float radius) => Exists && (pos - Middle).Length <= radius;
     }
 
     /// <summary>A ship's jump drive: whether its pilot owns it (saved), the charge running (ticks done, toward which gate), and for the View the refusals so far with the last reason and the jumps done in this game (not saved).
@@ -129,19 +133,21 @@ namespace GD.Features.Jump.Sim
         public bool Owned, Charging;
         /// <summary>The pilot may cross black holes (not saved: the mission that gives it is, and says so again in the first tick of a loaded game), the ship's middle was inside the hole last tick, and the charge running is a crossing.</summary>
         public bool Crosses, Inside, Holing;
+        /// <summary>The black hole's question (not saved, per approach: they end when the ship leaves the warning ring): it is open, it was asked, the pilot agreed to cross.</summary>
+        public bool Asking, Asked, Armed;
         public int Charge, Gate, Notices, Notice, Jumps;
 
-        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0;
+        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0;
 
         internal static ulong Hash(ulong h, in JumpDrive d)
         {
             if (d.IsDefault) return h;
             h = SimHash.Mix(h, 0x4A554D50ul);
-            h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
+            h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul) | (d.Asking ? 32ul : 0ul) | (d.Asked ? 64ul : 0ul) | (d.Armed ? 128ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)d.Notices << 32) | (uint)d.Notice), (ulong)(uint)d.Jumps);
         }
 
-        internal static void State(in JumpDrive d, Json e) => e.Add("jump", Json.Obj().Add("owned", Json.Of(d.Owned)).Add("charging", Json.Of(d.Charging)).Add("crosses", Json.Of(d.Crosses)).Add("holing", Json.Of(d.Holing)).Add("charge", Json.Of(d.Charge))
+        internal static void State(in JumpDrive d, Json e) => e.Add("jump", Json.Obj().Add("owned", Json.Of(d.Owned)).Add("charging", Json.Of(d.Charging)).Add("crosses", Json.Of(d.Crosses)).Add("holing", Json.Of(d.Holing)).Add("asking", Json.Of(d.Asking)).Add("armed", Json.Of(d.Armed)).Add("charge", Json.Of(d.Charge))
             .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)));
     }
 }

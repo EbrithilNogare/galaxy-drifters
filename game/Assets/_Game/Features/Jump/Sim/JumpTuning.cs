@@ -30,6 +30,15 @@ namespace GD.Features.Jump.Sim
         public string NoDrive { get; }
         public string NoCell { get; }
         public string NoCrossing { get; }
+        /// <summary>How far round the hole the question "Hole ahead" starts, in holes' radii.</summary>
+        public float WarnFactor { get; }
+        public string NoConfirm { get; }
+        /// <summary>The words of the question: its title, the question with the system's name for {0}, the line under it and the two keys.</summary>
+        public string AskTitle { get; }
+        public string AskQuestion { get; }
+        public string AskNote { get; }
+        public string AskYes { get; }
+        public string AskNo { get; }
         public string NoArc { get; }
         public string Hit { get; }
         public string Left { get; }
@@ -58,11 +67,17 @@ namespace GD.Features.Jump.Sim
             FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
             LookJump = Look(f, "lookJump"); LookCross = Look(f, "lookCross");
             NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoCrossing = Words(f, "noCrossing"); NoArc = Words(f, "noArc");
+            WarnFactor = Range(f, "warnFactor", 1.2f, 8f); NoConfirm = Words(f, "noConfirm");
+            AskTitle = Words(f, "askTitle"); AskQuestion = Words(f, "askQuestion"); AskNote = Words(f, "askNote"); AskYes = Words(f, "askYes"); AskNo = Words(f, "askNo");
+            if (!AskQuestion.Contains("{0}")) throw f.Bad("askQuestion", $"must hold a {{0}} for the name of the system the hole leads to");
             Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped"); MapNote = Words(f, "mapNote");
             Uncharted = Words(f, "uncharted"); NotNeighbour = Words(f, "notNeighbour");
         }
 
         public static Topic<JumpTuning> Topic() => new Topic<JumpTuning>("jump", f => new JumpTuning(f));
+
+        /// <summary>The question with the name of the system the hole leads to.</summary>
+        public string Question(string system) => AskQuestion.Replace("{0}", system);
 
         public static JumpTuning Of(DataSet data)
         {
@@ -73,7 +88,7 @@ namespace GD.Features.Jump.Sim
         /// <summary>The words that say why a press did nothing or a charge stopped (<see cref="JumpFeature.NoDrive"/> ...), or "" for no reason.</summary>
         public string Reason(int notice) => notice switch
         {
-            JumpFeature.NoDrive => NoDrive, JumpFeature.NoArc => NoArc, JumpFeature.NoCell => NoCell, JumpFeature.NoCrossing => NoCrossing,
+            JumpFeature.NoDrive => NoDrive, JumpFeature.NoArc => NoArc, JumpFeature.NoCell => NoCell, JumpFeature.NoCrossing => NoCrossing, JumpFeature.NoConfirm => NoConfirm,
             JumpFeature.WasHit => Hit, JumpFeature.LeftArc => Left, JumpFeature.Stopped => Stopped, _ => "",
         };
 
