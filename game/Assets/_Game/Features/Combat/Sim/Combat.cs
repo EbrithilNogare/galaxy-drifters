@@ -19,6 +19,10 @@ namespace GD.Features.Combat.Sim
         public const string Shot = "laser.shot";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
+        /// <summary>The player's ship destroyed an enemy (not a boss): entity = the player, other = the enemy's old id. data/xp.json pays it.</summary>
+        public const string EnemyKilled = "enemy.killed";
+        /// <summary>The player's ship destroyed a boss (a foe with "boss": true): same fields as <see cref="EnemyKilled"/>.</summary>
+        public const string BossKilled = "boss.killed";
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 

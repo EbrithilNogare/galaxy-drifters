@@ -28,6 +28,7 @@ namespace GD.Features.Combat.Sim
         Store<Salvage> salvage;
         int[] dead = new int[8];
         int deadCount;
+        readonly Dictionary<int, int> lastHit = new Dictionary<int, int>();   // target -> its last shooter this tick (who killed it)
 
         public CombatSystem(DataSet data)
         {
@@ -72,6 +73,7 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             deadCount = 0;
+            lastHit.Clear();
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
             Survey(world);
             foreach (var c in sim.Commands) Command(world, c);
@@ -224,6 +226,7 @@ namespace GD.Features.Combat.Sim
             f.Hp -= damage - soaked;
             if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
             var world = sim.World;
+            lastHit[target] = shooter;
             if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
             if (f.Hp <= 0) AddDead(target);
         }
@@ -253,6 +256,8 @@ namespace GD.Features.Combat.Sim
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
+            if (lastHit.TryGetValue(id, out var killer) && world.Ships.Has(killer))   // only the player's kills pay (one event per death: Die runs once per ship)
+                sim.Emit(new Event(foe != null && foes.TryGetValue(foe, out var f) && f.Boss ? Combat.BossKilled : Combat.EnemyKilled, killer, id, pos));
             world.Destroy(id);
         }
 

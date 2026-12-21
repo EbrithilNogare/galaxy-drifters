@@ -109,9 +109,12 @@ namespace GD.Features.Combat.Sim
         public float Sensors { get; }
         /// <summary>The share of its laser reach it holds from the one it fights (the key "keep"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.KeepShare"/>). A kiter holds nearly all of it and backs off when you come closer.</summary>
         public float Keep { get; }
+        /// <summary>A boss (the key "boss": true): its kill is <see cref="Combat.BossKilled"/>, not <see cref="Combat.EnemyKilled"/>.</summary>
+        public bool Boss { get; }
 
         public Foe(Fields f)
         {
+            if (f.Has("boss")) Boss = f.Bool("boss");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");

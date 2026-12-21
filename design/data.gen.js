@@ -5405,11 +5405,13 @@ window.GDD_DATA = {
   },
   {
    "id": "enemy",
-   "xp": 8
+   "xp": 8,
+   "event": "enemy.killed"
   },
   {
    "id": "boss",
-   "xp": 50
+   "xp": 50,
+   "event": "boss.killed"
   },
   {
    "id": "contract",
