@@ -119,10 +119,14 @@ namespace GD.Features.Lab.View.Tests
             Assert.That((lamps.At("light_gas_hydrogen_5").gameObject.activeInHierarchy, lamps.At("light_gas_hydrogen_1").gameObject.activeInHierarchy), Is.EqualTo((true, false)), "the glow follows the stack shown");
         }
 
-        [Test]
-        public void APressOnAPlateOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays()
+        [TestCase(1920, 1080)]
+        [TestCase(2048, 1536)]
+        [TestCase(640, 480)]
+        public void APressOnAPlateOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays(int width, int height)
         {
-            var screen = Open(Game(out _));
+            var hud = Game(out _);
+            hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, false);   // the picture's shape comes from the screen's: never the test machine's window
+            var screen = Open(hud);
             var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).First(c => c.name.StartsWith("Lab picture"));
             var (at, turn) = (cam.transform.position, cam.transform.rotation);
             screen.Pick("helium");

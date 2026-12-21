@@ -47,7 +47,10 @@ namespace GD.Features.Lab.View
         /// The collectors stand side by side and their boxes overlap seen from near: of those the ray meets, the one whose pin is nearest across the screen.</summary>
         public string Hit(float x, float y)
         {
-            var ray = picture.Camera.ViewportPointToRay(new Vector3(x, 1f - y, 0f));
+            // not ViewportPointToRay: the picture stands far from the world's middle, where unprojecting in floats is degrees off (presses missed)
+            var cam = picture.Camera;
+            var tan = Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad);
+            var ray = new Ray(cam.transform.position, cam.transform.rotation * new Vector3((2f * x - 1f) * tan * cam.aspect, (1f - 2f * y) * tan, 1f));
             string best = null, gas = null;
             float near = float.MaxValue, gasNear = 0f, aside = float.MaxValue;
             float Meets(Transform t)

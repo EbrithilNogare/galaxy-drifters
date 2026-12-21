@@ -23,6 +23,8 @@ namespace GD.Features.Lab.View
         public const int Stacks = 10;
         /// <summary>How far a collector's tank reaches from its node toward the camera, in metres of the room.</summary>
         const float FootMetres = .7f;
+        /// <summary>The least room between a machine and the picture's side, as a share of its width.</summary>
+        const float Edge = .005f;
         /// <summary>The machines with a plate anchor "plate_" + id and an object "lab_" + id.</summary>
         public static readonly string[] Machines = { "crafter", "rack", "store", "desk", "specimen" };
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor");
@@ -128,7 +130,8 @@ namespace GD.Features.Lab.View
 
         // ---- the camera
         /// <summary>Puts the camera on the room's open side (away from the collectors on the back wall), tilted and with the field of view of the data, at the distance and aim that make the room's box fill the
-        /// picture but for the bands the data keeps free. A few rounds of measuring the box in the picture and correcting are exact enough for a fixed room.</summary>
+        /// picture but for the bands the data keeps free; on a narrow picture (a tablet) from as far back as keeps every machine whole. A few rounds of measuring the box in the picture and correcting are exact
+        /// enough for a fixed room.</summary>
         void Frame(LabLook look)
         {
             var cam = picture.Camera;
@@ -152,16 +155,18 @@ namespace GD.Features.Lab.View
             var target = box.center;
             var distance = box.size.magnitude * 1.5f;
             var tan = Mathf.Tan(look.Fov * 0.5f * Mathf.Deg2Rad);
-            for (var round = 0; round < 24; round++)
+            for (var round = 0; round < 48; round++)
             {
                 cam.transform.position = target - forward * distance;
+                var reach = round < 24 ? 0f : MachineReach();   // the second half only where the first left a machine cut
+                if (round == 24 && reach <= 1f) break;
                 float lx = 1f, hx = 0f, ly = 1f, hy = 0f;
                 foreach (var c in corners)
                 {
                     var v = cam.WorldToViewportPoint(c);
                     lx = Mathf.Min(lx, v.x); hx = Mathf.Max(hx, v.x); ly = Mathf.Min(ly, v.y); hy = Mathf.Max(hy, v.y);
                 }
-                var grow = Mathf.Max((hx - lx) / (x1 - x0), (hy - ly) / (y1 - y0));
+                var grow = Mathf.Max((hx - lx) / (x1 - x0), (hy - ly) / (y1 - y0), reach);
                 var across = 2f * distance * tan;
                 target -= cam.transform.right * (((x0 + x1) - (lx + hx)) * 0.5f * across * cam.aspect) + cam.transform.up * (((y0 + y1) - (ly + hy)) * 0.5f * across);
                 distance *= Mathf.Lerp(1f, grow, 0.8f);
@@ -169,6 +174,18 @@ namespace GD.Features.Lab.View
             cam.transform.position = target - forward * distance;
             Top = 1f;
             foreach (var c in corners) Top = Mathf.Min(Top, 1f - cam.WorldToViewportPoint(c).y);
+        }
+
+        /// <summary>How far from the middle the outermost machine reaches, against what keeps it whole (above 1: cut).</summary>
+        float MachineReach()
+        {
+            var reach = 0f;
+            foreach (var m in Machines)
+            {
+                var r = Box(m);
+                if (r.width > 0f) reach = Mathf.Max(reach, Mathf.Max(r.xMax - .5f, .5f - r.xMin) / (.5f - Edge));
+            }
+            return reach;
         }
 
         /// <summary>Where the top of the room's walls is in the picture (0..1 from the top): the plates hang in the dark band above it.</summary>

@@ -17,7 +17,7 @@ namespace GD.Features.Lab.View.Tests
     /// machine nor its plate, its line crosses no plate and the news stands beside it; the longest card (the crafter with a full queue) stays on the screen.</summary>
     public class LabLayoutTests
     {
-        static readonly (int w, int h, bool big)[] Sizes = { (1920, 1080, false), (2340, 1080, true), (2532, 1170, true) };
+        static readonly (int w, int h, bool big)[] Sizes = { (1920, 1080, false), (1920, 1200, false), (2340, 1080, true), (2532, 1170, true), (2048, 1536, false) };
         static readonly string[] All = { "hydrogen", "helium", "neon", "xenon", "crafter", "rack", "store", "desk", "specimen" };
         static readonly string[] Collectors = { "hydrogen", "helium", "neon", "xenon" };
 
