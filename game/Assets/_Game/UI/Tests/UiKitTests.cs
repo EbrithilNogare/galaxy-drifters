@@ -31,7 +31,7 @@ namespace GD.UI.Tests
             Assert.IsFalse(Pixel.IsBig(1920, 1080, 0f, false));
         }
 
-        // ---------- the font: Inter SemiBold as a distance field ----------
+        // ---------- the font: Chakra Petch SemiBold as a distance field ----------
 
         [Test]
         public void TheFontIsADistanceFieldThatHoldsEveryCharacterAndItsLooks()
@@ -67,6 +67,15 @@ namespace GD.UI.Tests
                 }
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void AdvanceIsJustAboveTheFontsAverageLetterInRunningText()
+        {
+            var text = "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first. Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody.";
+            var perLetter = UiFont.Width(text) / text.Length;
+            Assert.GreaterOrEqual(UiFont.Advance, perLetter, "a line of Advance-wide letters is never wider than its box");
+            Assert.Less(UiFont.Advance, perLetter + 1f, "and not much narrower than it could be");
         }
 
         [Test]

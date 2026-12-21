@@ -7,16 +7,17 @@ namespace GD.UI
     /// <summary>How a line of text is drawn: plain on glass, with a soft dark <see cref="Rim"/> under it when it lies over the world, or with a cyan <see cref="Glow"/> (the hologram's big numbers).</summary>
     public enum TextLook { Plain, Rim, Glow }
 
-    /// <summary>The GUI's one typeface: Inter SemiBold by Rasmus Andersson and the Inter project (v4.001, SIL Open Font License 1.1, docs/credits.md), in TextMesh Pro as a
+    /// <summary>The GUI's one typeface: Chakra Petch SemiBold by the Chakra Petch Project Authors (SIL Open Font License 1.1, docs/credits.md), in TextMesh Pro as a
     /// distance-field atlas, so it is sharp at every size and scale. Capitals only, a little spaced (docs/design-system.md → Letters). A line's size is its cap height:
     /// 7 GUI units at size 1, so a size-1 line is about 14 real pixels high on a Full HD screen. The font asset and its three materials are made by code (<c>UiKitSetup</c>, in the editor).</summary>
     public static class UiFont
     {
-        public const string AssetName = "Inter-SemiBold SDF";
+        public const string AssetName = "ChakraPetch-SemiBold SDF";
         /// <summary>Cap height of a size-1 line, in units: where the next line goes is measured from it (a line is 7 × size high, as the layouts count).</summary>
         public const int Cap = 7;
-        /// <summary>A capital's width at size 1 on average (with the spacing), in units: enough to guess how many letters fit a line before measuring it.</summary>
-        public const int Advance = 7;
+        /// <summary>A letter's width at size 1 in running text (with the spacing), rounded up to a whole unit: enough to guess how many letters fit a line before measuring it. Chakra Petch: 5.6 to 5.8 units
+        /// for the game's messages; UiKitTests keeps it just above what the font measures.</summary>
+        public const int Advance = 6;
         /// <summary>Space between letters, in hundredths of the font size (TextMesh Pro's character spacing).</summary>
         public const float Tracking = 4f;
         /// <summary>Every character the font asset holds: the printable ASCII and a few signs the game writes.</summary>

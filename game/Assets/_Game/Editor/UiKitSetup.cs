@@ -8,11 +8,11 @@ using UnityEngine.TextCore.LowLevel;
 namespace GD.EditorTools
 {
     /// <summary>The UI kit's assets, written from the font file: node tools/unity.js run GD.EditorTools.UiKitSetup.Run (ProjectSetup runs it). Safe to run again.
-    /// One TextMesh Pro font asset in UI/Resources: Inter SemiBold as a signed distance field (sharp at every size), with its plain material and two siblings, the soft dark rim
+    /// One TextMesh Pro font asset in UI/Resources: Chakra Petch SemiBold as a signed distance field (sharp at every size), with its plain material and two siblings, the soft dark rim
     /// for text over the world and the cyan glow (<see cref="TextLook"/>). And "TMP Settings", which TextMesh Pro asks for (its own importer would add a folder of sample fonts and shaders; this holds only what we use).</summary>
     public static class UiKitSetup
     {
-        public const string FontFile = "Assets/_Game/UI/Fonts/Inter-SemiBold.ttf";
+        public const string FontFile = "Assets/_Game/UI/Fonts/ChakraPetch-SemiBold.ttf";
         public const string OutDir = "Assets/_Game/UI/Resources";
         const int SamplingSize = 56, Padding = 7, Atlas = 1024;
 

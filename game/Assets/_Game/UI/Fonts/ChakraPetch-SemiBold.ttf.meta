@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: aa5c6792ce5394ef3adcae00b10d6f04
+guid: 0499eefbb20b7fa4a82435cde101a21b
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Inter
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
