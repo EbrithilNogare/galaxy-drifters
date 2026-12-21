@@ -35,7 +35,8 @@ namespace GD.Features.Jump.View
         bool crossing;
         JumpLookHost looks;
         float lookP, lookDoneAt = -1f, lookStrength;
-        string lookDone;
+        string lookDone, arrivalLook;
+        float arrivalAge, arrivalStrength, arrivalHeading;
 
         /// <summary>The Jump key while the panel shows, else null.</summary>
         public UiButton Key { get; private set; }
@@ -58,6 +59,7 @@ namespace GD.Features.Jump.View
             self.tuning = JumpTuning.Of(view.Data);
             self.root = UiRoot.Create("Jump", Order, self.transform);
             self.root.Resized += () => self.shownKey = long.MinValue;
+            self.Arrive();
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
             self.line = Kit.Rect("Line", self.root.Art, 0, 0, 0, 0);
             self.line.gameObject.SetActive(false);
@@ -68,8 +70,17 @@ namespace GD.Features.Jump.View
 
         void Update() => Refresh();
 
-        /// <summary>One look at the Sim: the panel, the line, the flash (tests and pictures call it; they have no frames).</summary>
-        public void Refresh()
+        /// <summary>The game was built by a jump that covered the screen (<see cref="JumpArrival"/>): the same look covers it from this first frame and clears over <c>flashSeconds</c>. False when no jump led here.</summary>
+        public bool Arrive()
+        {
+            if (!JumpArrival.Take(out var name, out var strength, out var heading) || !JumpLooks.Has(name)) return false;
+            arrivalLook = name; arrivalAge = 0f; arrivalStrength = strength; arrivalHeading = heading;
+            Looks.Show(name, 1f, 0f, strength, true, heading);
+            return true;
+        }
+
+        /// <summary>One look at the Sim: the panel, the line, the flash (tests and pictures call it; they have no frames). <paramref name="dt"/>: the frame's time, below 0 for the clock's.</summary>
+        public void Refresh(float dt = -1f)
         {
             var sim = view.Driver.Sim;
             var jumps = sim != null ? JumpFeature.Of(sim) : null;
@@ -89,7 +100,7 @@ namespace GD.Features.Jump.View
                 Show(1L + gate + 8L * (cells + 10000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
             }
             Notice(state);
-            if (!Look(state, jumps)) Flash(state, jumps.Tuning.CrossTicks);
+            if (!Look(state, jumps, dt < 0f ? Time.unscaledDeltaTime : dt)) Flash(state, jumps.Tuning.CrossTicks);
         }
 
         /// <summary>The key of the question's panel among the panels' keys (the others are never negative).</summary>
@@ -146,8 +157,14 @@ namespace GD.Features.Jump.View
 
         /// <summary>The look chosen for this jump or crossing (data/jump.json), when it is not the plain flash: it grows with the charge (p 0 to 1), holds covered once the jump is done until the next system is built (App),
         /// then, if nothing came, clears over <c>flashSeconds</c>; a charge cut short ebbs away. False when the flash does it all.</summary>
-        bool Look(in JumpDrive state, JumpSystem jumps)
+        bool Look(in JumpDrive state, JumpSystem jumps, float dt)
         {
+            if (arrivalLook != null)   // the jump's look from the old system goes on over the new one: covered, then clearing (a long first frame counts as a short one)
+            {
+                arrivalAge += Mathf.Min(dt, 0.05f);
+                if (arrivalAge < tuning.FlashSeconds) return Looks.Show(arrivalLook, 1f, arrivalAge / tuning.FlashSeconds, arrivalStrength, true, arrivalHeading);
+                arrivalLook = null; Looks.Hide();
+            }
             var cross = (state.Charging && state.Holing) || crossing;
             var name = lookDone ?? (cross ? tuning.LookCross : tuning.LookJump);
             if (!JumpLooks.Has(name)) { if (looks != null) looks.Hide(); return false; }
@@ -162,8 +179,10 @@ namespace GD.Features.Jump.View
             if (lookDone != null)
             {
                 var age = (Time.unscaledTime - lookDoneAt) / tuning.FlashSeconds;
-                if (age >= 2f) { lookDone = null; lookDoneAt = -1f; lookP = 0f; looks.Hide(); return true; }   // nothing came: the look never locks the game
-                return Looks.Show(lookDone, 1f, Mathf.Max(0f, age - 1f), lookStrength, true, HeadingOf(state, jumps));
+                if (age >= 2f) { lookDone = null; lookDoneAt = -1f; lookP = 0f; looks.Hide(); JumpArrival.Drop(); return true; }   // nothing came: the look never locks the game
+                var heading = HeadingOf(state, jumps);
+                JumpArrival.Cover(lookDone, lookStrength, heading);   // covered until the next system is built (age 1.25), then clearing
+                return Looks.Show(lookDone, 1f, Mathf.Max(0f, age - 1.25f) / 0.75f, lookStrength, true, heading);
             }
             if (state.Charging)
             {

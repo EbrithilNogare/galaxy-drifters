@@ -6,6 +6,7 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.Data;
 using GD.Features.Jump.Sim;
+using GD.Features.Jump.View;
 using GD.Features.Map.Sim;
 using NUnit.Framework;
 using UnityEngine;
@@ -79,6 +80,8 @@ namespace GD.App.Tests
             }
             Assert.That(Time.unscaledTime - started, Is.GreaterThanOrEqualTo(JumpTuning.Of(data).FlashSeconds - 0.05f), "the flash played first");
             Assert.That(next != null && next != root, "a new GameRoot was built");
+            var landed = Object.FindAnyObjectByType<JumpView>();
+            Assert.That(landed != null && landed.Looks.Showing && landed.Looks.Fx?.Name == JumpTuning.Of(data).LookJump, "the jump's look still covers the new system, from its first frames");
             var world = next.Driver.Sim.World;
             Assert.That((world.Bodies.Get(1).Pos - arrival).Length, Is.LessThan(0.5f), "in the arc that faces back, at 0.9 of the radius");
             Assert.AreEqual(1, world.Find<Cells>().Get(1).Count, "one cell spent");

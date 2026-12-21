@@ -4,13 +4,14 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.Data;
 using GD.Features.Jump.Sim;
+using GD.Features.Jump.View;
 using UnityEngine;
 
 namespace GD.App.View
 {
     /// <summary>A finished jump becomes the next system (docs/design/05-energy-flight.md → Jumps between systems; decisions 2026-12-19): in the tick of <see cref="JumpFeature.Done"/> the clock stops (nothing happens after the captured save,
     /// and no second jump can come), the game is captured as the save the next system starts from (<see cref="Travel.After"/>: the arc that faces back, cargo and all), the device save waits while the jump's flash plays (data/jump.json
-    /// flashSeconds), then <see cref="GameRoot.Restart"/> builds the game again from that save, the way any loaded game is built. It never locks the game: when no save comes of the jump (an unknown system, a capture that throws), one warning
+    /// flashSeconds), then <see cref="GameRoot.Restart"/> builds the game again from that save, the way any loaded game is built; the jump's look stays over the screen through it (<see cref="JumpArrival"/>). It never locks the game: when no save comes of the jump (an unknown system, a capture that throws), one warning
     /// is logged, the clock runs again and the hold is let go; the flash fades out by itself (JumpView).</summary>
     public sealed class JumpTrip : MonoBehaviour
     {
@@ -57,6 +58,7 @@ namespace GD.App.View
             var save = next;
             next = null;
             Let();
+            JumpArrival.Go();   // the covered screen goes on over the next system (the new JumpView takes it)
             GameRoot.Restart(save, rules);
         }
 

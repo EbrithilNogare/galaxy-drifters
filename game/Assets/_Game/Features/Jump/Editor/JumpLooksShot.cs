@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Jump.Editor
 {
-    /// <summary>The frames of every jump look, for choosing one (only when the environment variable GD_JUMPLOOKS is 1, as 84 pictures slow every <c>shot</c> run): out/unity/jl-&lt;look&gt;-&lt;jump|cross&gt;-&lt;n&gt;.png, n = 0 to 5 at p = 0, .2, .4, .6, .8, 1 and
+    /// <summary>The frames of the jump look (streaks) and of every crossing look, for choosing one (only when the environment variable GD_JUMPLOOKS is 1, as 35 pictures slow every <c>shot</c> run): out/unity/jl-&lt;look&gt;-&lt;jump|cross&gt;-&lt;n&gt;.png, n = 0 to 5 at p = 0, .2, .4, .6, .8, 1 and
     /// n = 6 half way through the arrival, over the game at Sol with the ship in the jump ring. out/jumplooks/montage.js puts them side by side.</summary>
     public static class JumpLooksShot
     {
@@ -39,6 +39,7 @@ namespace GD.Features.Jump.Editor
                 foreach (var look in JumpLooks.Names)
                     foreach (var cross in new[] { false, true })
                     {
+                        if (!cross && look != JumpLooks.Names[0]) continue;   // only streaks is a jump's look
                         var mode = cross ? "cross" : "jump";
                         for (var i = 0; i < Steps.Length; i++) One(root, cam, hud, view, look, mode, i, Steps[i], 0f, cross);
                         One(root, cam, hud, view, look, mode, 6, 1f, 0.5f, cross);
