@@ -57,8 +57,8 @@ namespace GD.Features.Jump.View.Tests
         [Test]
         public void ASystemWithNoArcShowsNoPanelAnywhereOnTheRing()
         {
-            Assert.That(jumps.Gates.Select(g => g.Target), Is.EqualTo(new[] { "narrows" }), "Sol has one arc today: the Narrows, built");
-            jumps.Chart(new JumpGate[0]);   // a system none of whose neighbours is built (the Shallows' side of Sol, before the Narrows)
+            Assert.That(jumps.Gates.Select(g => g.Target), Is.EquivalentTo(new[] { "narrows", "shallows" }), "Sol has two arcs today: the Narrows and the Shallows, both built");
+            jumps.Chart(new JumpGate[0]);   // a system none of whose neighbours is built
             for (int deg = 0; deg < 360; deg += 30)
             {
                 InTheArc(deg);
