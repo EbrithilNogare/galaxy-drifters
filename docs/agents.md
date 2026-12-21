@@ -4,7 +4,7 @@ The loop, the board and where tests run: `.claude/skills/work/SKILL.md`. Each ag
 
 ## How to use it
 1. Open a Code session in this folder on the PC (Unity and Blender run only there), **Opus**, effort **High**.
-2. Type `continue` for one story, or `/loop continue` to let it run; questions then wait on the cards.
+2. Type `continue` for one story, or `/loop Read .claude/loop.md and do one round as MAIN` to let it run (more sessions: `as HELPER`); questions then wait on the cards.
 3. Play the game when an epic is finished and say in chat what you dislike. That goes first.
 
 | Agent | Does | Never |

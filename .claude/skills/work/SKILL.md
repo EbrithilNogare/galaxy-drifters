@@ -64,5 +64,5 @@ Return: <numbers, pictures>
 - `docs/decisions.md`: only the user's decisions and choices that are hard to undo. No "— AI" lines for details.
 - `.claude/agent-memory/orchestrator/MEMORY.md`: lessons only, no run log. A repeated mistake becomes a check, not a paragraph.
 
-## Unattended (`/loop continue`)
-One whole story per firing, then ScheduleWakeup: 60 s when another is ready, 900 s when waiting for CI, 1800 s when waiting for the user or the limit. Stop when no story can go on without the user, or a red `main` failed two fixes. Questions wait on the cards.
+## Unattended
+The loop's rules (usage pace, claiming cards, one MAIN session, HELPERs): `.claude/loop.md`.

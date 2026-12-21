@@ -11,7 +11,7 @@ Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`de
 The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, reviewer, playtester) skip this section and "Answering the user": they do their brief and report.
 1. Use the `work` skill: epics and stories on the board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), who builds, where tests run, when to stop.
 2. Read only the files the task needs (table below).
-3. One story at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` passed and you looked at what the player sees. Heavy tests run on GitHub, never on this PC.
+3. One story at a time; the loop (`.claude/loop.md`) may run many. Before saying "done": `node tools/gate.js` passed and you looked at what the player sees. Heavy tests run on GitHub, never on this PC.
 4. Commit and push straight to `main`, no feature branches or pull requests, and never Git LFS (plain git only). Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
