@@ -13,12 +13,12 @@ namespace GD.Features.Trade.View
     /// finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), lit by its own lamps (Core.View's <see cref="Lamps"/>: light_hall_&lt;n&gt;, light_cool_&lt;n&gt;), seen by a perspective camera from the front and above,
     /// framed on the pedestals and the scanner's tray. On pedestal n (anchor item_n) stands a module's real model, the one the Fit screen draws (<see cref="Stock"/>); over the plate face trade_plate_n lies a world-space canvas, parented in
     /// the room, on the picture's layer, with the module's name, mark and price (<see cref="Plate"/>). It says which pedestal a press hits (<see cref="Hit"/>), every target at least as large as asked.</summary>
-    sealed class TradeHall : IDisposable
+    sealed partial class TradeHall : IDisposable
     {
         public const string Models = "TradeModels", Model = "place_trade";
         public const int Slots = 8;
-        /// <summary>The camera's tilt from the floor and field of view (degrees); a plate canvas's width in its own units; the most a model is grown and the widest it may stand on a pedestal (cells).</summary>
-        const float Tilt = 36f, Fov = 34f, PlateW = 100f, MostGrow = 1.25f, MostWide = 1.9f, Pedestal = 1.1f;
+        /// <summary>The camera's tilt from the floor and field of view (degrees); the most a model is grown and the widest it may stand on a pedestal (cells).</summary>
+        const float Tilt = 36f, Fov = 34f, MostGrow = 1.8f, MostWide = 1.9f, Pedestal = 1.1f;
 
         readonly ShipPicture picture;
         readonly ModelSet set;
@@ -51,7 +51,10 @@ namespace GD.Features.Trade.View
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             for (var i = 0; i < Slots; i++) { anchors[i] = Node("item_" + i); plateNodes[i] = Node("trade_plate_" + i); }
             lamps = Lamps.Of(view.Data, room, room.lossyScale.x, picture.Layer);
+            lampTuning = LampTuning.Of(view.Data);
             Frame(top, bottom);
+            BuildStage();
+            for (var i = 0; i < Slots; i++) Lit(i, false);
         }
 
         Transform Node(string name) => nodes.TryGetValue(name, out var t) ? t : null;
@@ -113,6 +116,7 @@ namespace GD.Features.Trade.View
                 distance *= Mathf.Lerp(1f, grow, 0.8f);
             }
             cam.transform.position = target - forward * distance;
+            cam.nearClipPlane = distance * .3f; cam.farClipPlane = distance * 3f;   // the hall is all within: a thin lit line on the floor (a ring, a rim) then stays on its surface, not dashed by depth noise
         }
 
         static Vector3[] Corners(Bounds b)
@@ -142,6 +146,7 @@ namespace GD.Features.Trade.View
             if (items[slot]) Kill(items[slot]);
             items[slot] = null;
             dirty = 2;
+            Lit(slot, id != null && anchors[slot]);
             if (id == null || !anchors[slot]) return;
             var model = set ? set.Find(id) : null;
             if (!model) { Debug.LogError($"Trade: no model \"{id}\" in {Models}: run TradeSetup"); return; }
@@ -159,48 +164,6 @@ namespace GD.Features.Trade.View
             var box = ModelParts.BoundsOf(go);
             go.transform.position += anchors[slot].position - new Vector3(box.center.x, box.min.y, box.center.z);
             items[slot] = go;
-        }
-
-        /// <summary>The words on a pedestal's plate: <paramref name="title"/> (null: a dark plate with no words) and the price, each in its colour. The canvas lies over the plate's face, a hair in front of it, facing the camera.</summary>
-        public void Plate(int slot, string title, string price, Color32 titleColour, Color32 priceColour)
-        {
-            if (slot < 0 || slot >= Slots) return;
-            if (plates[slot]) Kill(plates[slot]);
-            plates[slot] = null;
-            dirty = 2;
-            if (title == null || !plateNodes[slot] || plateNodes[slot].GetComponentInChildren<MeshFilter>() is not { } mf || !mf.sharedMesh) return;
-            var local = mf.sharedMesh.bounds;   // the bounds, not the vertices: an imported mesh is not readable in a build
-            var world = Corners(local);
-            for (var i = 0; i < world.Length; i++) world[i] = mf.transform.TransformPoint(world[i]);
-            var centre = mf.transform.TransformPoint(local.center);
-            var e = local.extents;
-            var thin = e.x <= e.y && e.x <= e.z ? Vector3.right : e.y <= e.z ? Vector3.up : Vector3.forward;   // the quad is flat across its thinnest axis
-            var normal = mf.transform.TransformDirection(thin).normalized;
-            if (Vector3.Dot(normal, picture.Camera.transform.position - centre) < 0f) normal = -normal;
-            var up = Vector3.ProjectOnPlane(Vector3.up, normal);
-            if (up.sqrMagnitude < 1e-6f) up = picture.Camera.transform.up;
-            var rotation = Quaternion.LookRotation(-normal, up.normalized);
-            Vector3 right = rotation * Vector3.right, top = rotation * Vector3.up;
-            float w0 = float.MaxValue, w1 = float.MinValue, h0 = float.MaxValue, h1 = float.MinValue;
-            foreach (var p in world) { var d = p - centre; w0 = Mathf.Min(w0, Vector3.Dot(d, right)); w1 = Mathf.Max(w1, Vector3.Dot(d, right)); h0 = Mathf.Min(h0, Vector3.Dot(d, top)); h1 = Mathf.Max(h1, Vector3.Dot(d, top)); }
-            float width = w1 - w0, height = h1 - h0;
-            if (width <= 0f || height <= 0f) return;
-            var go = new GameObject("Plate " + slot, typeof(RectTransform));
-            go.transform.SetParent(room, false);
-            var canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            var rt = (RectTransform)go.transform;
-            float ph = Mathf.Round(PlateW * height / width);
-            rt.pivot = new Vector2(.5f, .5f);
-            rt.sizeDelta = new Vector2(PlateW, ph);
-            go.transform.SetPositionAndRotation(centre + right * ((w0 + w1) / 2f) + top * ((h0 + h1) / 2f) + normal * (.01f * room.lossyScale.x), rotation);
-            go.transform.localScale = Vector3.one * (width / PlateW / room.lossyScale.x);
-            var size = Mathf.Min(1.3f, (PlateW - 8f) / Mathf.Max(1f, UiFont.Width(title, 1f)));
-            Kit.Text(rt, title, PlateW / 2f, ph * .3f - UiFont.Cap * size / 2f, titleColour, size, .5f);
-            var big = Mathf.Min(1.6f, (PlateW - 8f) / Mathf.Max(1f, UiFont.Width(price, 1f)));
-            Kit.Text(rt, price, PlateW / 2f, ph * .7f - UiFont.Cap * big / 2f, priceColour, big, .5f);
-            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
-            plates[slot] = go;
         }
 
         // ---- where things are
@@ -257,6 +220,7 @@ namespace GD.Features.Trade.View
         {
             for (var i = 0; i < Slots; i++) { if (items[i]) Kill(items[i]); if (plates[i]) Kill(plates[i]); }
             lamps.Dispose();
+            DisposeStage();
             picture.Dispose();
         }
 

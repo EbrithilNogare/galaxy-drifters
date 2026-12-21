@@ -44,3 +44,5 @@ How to work here, one short line each. Delete what no longer helps.
 - A many-picture shot (dozens of `HudShot.Take`, 2 s each) goes behind an env var (`GD_JUMPLOOKS=1 node tools/unity.js shot` passes it), so the normal `shot` stays fast; a View type for one-off checks: a temp Editor method via `unity.js run` (then delete it and its `.meta`).
 - `Kit.Icon(..., k)` with `(h - 8) / Icons.Size` is int division = 0 = invisible icon: write `(h - 8f)`.
 - `unity.js shot` always runs every shot (about 2.5 min): batch several layout tweaks per run; crop with `node_modules/sharp` and look at 1:1.
+- URP renderScale (Settings quality 0.65/0.8) also scales cameras that draw into a RenderTexture: menu pictures smeared; Core.View `PictureStudio` forces 1 while a picture camera draws. HudShot.Crisp hides this (scale 1 in shots); to probe a scale, dump the picture's RT, not the shot (the GUI camera scales too).
+- A temp Editor probe needing URP types: add the URP asmdef refs to the feature's Editor asmdef for the run, restore after.

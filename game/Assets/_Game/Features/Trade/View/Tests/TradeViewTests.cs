@@ -103,12 +103,12 @@ namespace GD.Features.Trade.View.Tests
                 Assert.IsNotNull(item, $"pedestal {slot}: the model of {id}");
                 var anchor = Node(hall, "item_" + slot);
                 Assert.IsNotNull(anchor, $"the anchor item_{slot}");
-                Assert.Less(Vector2.Distance(new Vector2(item.position.x, item.position.z), new Vector2(anchor.position.x, anchor.position.z)), .6f, $"pedestal {slot}: it stands on its pedestal");
+                Assert.Less(Vector2.Distance(new Vector2(item.position.x, item.position.z), new Vector2(anchor.position.x, anchor.position.z)), 1.2f, $"pedestal {slot}: it stands on its pedestal (a model grown to 1.8 cells has its origin off its middle)");
                 var plate = Node(hall, "Plate " + slot);
                 Assert.IsNotNull(plate, $"pedestal {slot}: a plate");
                 var face = Node(hall, "trade_plate_" + slot);
                 Assert.IsNotNull(face, $"the plate face trade_plate_{slot}");
-                Assert.Less(Vector3.Distance(plate.position, face.GetComponentInChildren<Renderer>().bounds.center), .1f, $"pedestal {slot}: the words lie on the plate's face");
+                Assert.Less(Vector3.Distance(plate.position, face.GetComponentInChildren<Renderer>().bounds.center), 2f * Node(hall, "trade_room").lossyScale.x, $"pedestal {slot}: the card hangs at the plate's face (a card is larger than the model's plate, turned to the camera and in front of it)");
                 Assert.AreEqual(RenderMode.WorldSpace, plate.GetComponent<Canvas>().renderMode, "the plate is in the world, not on the screen");
                 Assert.AreEqual(item.gameObject.layer, plate.gameObject.layer, "drawn by the hall's camera");
                 var name = ModuleKind.Find(GameData.Load(), id).Name.ToUpperInvariant();

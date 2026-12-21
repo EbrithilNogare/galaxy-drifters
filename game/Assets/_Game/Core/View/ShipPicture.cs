@@ -101,7 +101,7 @@ namespace GD.Core.View
         public RenderTexture Keep()
         {
             if (Owners[Layer - FirstLayer] == this) Owners[Layer - FirstLayer] = null;
-            if (Camera) { Camera.targetTexture = null; Destroy(Camera.gameObject); }   // unhooked first: a camera destroyed with its texture took the picture with it (black)
+            if (Camera) { PictureStudio.Remove(Camera); Camera.targetTexture = null; Destroy(Camera.gameObject); }   // unhooked first: a camera destroyed with its texture took the picture with it (black)
             if (Copy) Destroy(Copy);
             return Texture;
         }
@@ -130,6 +130,7 @@ namespace GD.Core.View
             Camera.cullingMask = 1 << layer;
             Camera.targetTexture = Texture;
             Camera.nearClipPlane = 0.1f; Camera.farClipPlane = 200f;
+            PictureStudio.Add(Camera);   // drawn at full resolution whatever the 3D quality is
             foreach (var t in Copy.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
         }
 
@@ -176,7 +177,7 @@ namespace GD.Core.View
         public void Dispose()
         {
             if (Owners[Layer - FirstLayer] == this) Owners[Layer - FirstLayer] = null;
-            if (Camera) Destroy(Camera.gameObject);
+            if (Camera) { PictureStudio.Remove(Camera); Destroy(Camera.gameObject); }
             if (Copy) Destroy(Copy);
             if (Texture) { Texture.Release(); Destroy(Texture); }
         }
