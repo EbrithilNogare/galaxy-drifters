@@ -25,7 +25,7 @@ The **Hush** borrows pieces of other makers. The **Sunlighters** are the one mak
 - One glow per model. Rocks, wrecks and the Hush are built from a seed.
 
 ### Gear (in game)
-Modules show inside the ship (Fit); guns and thrusters sit on the ship's anchors and show in flight only where a module is fitted.
+Only the player's ship keeps its decks in memory; NPC ships are drawn from outside and get no deck layers (`ModelParts.Fill(..., decks: false)`). Modules show inside the ship (Fit); guns and thrusters sit on the ship's anchors and show in flight only where a module is fitted.
 - **Module:** a room-sized machine bolted to a skid of its cells (1×1, 1×2, 2×2), at most 0.65 cell tall, told apart from above by its outline: it wears its category colour (`mod_<category>`) on gunmetal, one glow at most. Every skid has a hexagonal lock in its corners and a control desk at the front-left corner with 4 lamps for the level. A bigger mark is one bigger, more complete machine, never copies of the small one; M4 has its own 2×2 model (`_2x2_m4`). Each model: `art/specs/module_*.md`.
   - **Generator** (a hexagon): reactor drum and battery cells → plus cooler and bus bar → a ring reactor of six coil housings → a double ring.
   - **Shield** (a dome with three arms): emitter dome on three capacitor pylons → plus a capacitor bank → one big projector with finned pylons → a two-stage dome on six pylons.

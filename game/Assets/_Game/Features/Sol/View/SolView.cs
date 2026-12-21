@@ -183,7 +183,7 @@ namespace GD.Features.Sol.View
             if (!model) { Debug.LogError($"Sol: no model for entity {entity} in SolModels"); return; }
             var body = Instantiate(model);
             body.name = model.name;
-            ModelParts.Fill(body, models.parts);
+            ModelParts.Fill(body, models.parts, decks: false);   // only ever drawn from outside: no deck furniture in memory (the player's ship keeps its decks, GameRoot)
             if (ship) { ModelParts.Mount(body, models.parts, "engine_", "part:thruster"); Exhaust.Fit(body); }   // and the fire behind them, by speed (Draw)
             ModelParts.Show(body, Side.Outside);
             if (!ship && cells > 0f) body.transform.localScale = Vector3.one * (cells / Mathf.Max(0.01f, MaxSide(body)));   // the station is drawn as wide as data/systems.json says

@@ -15,8 +15,9 @@ namespace GD.Core.View
     {
         /// <summary>Puts a copy of the library part into every "part:name#n" node of the body, then shows the outside (the default,
         /// without the detail layer); returns how many parts were placed. Call <see cref="Show"/> after it to change the view.</summary>
-        public static int Fill(GameObject body, GameObject library)
+        public static int Fill(GameObject body, GameObject library, bool decks = true)
         {
+            if (!decks) StripDecks(body);
             var byName = Library(library);
             var placed = 0;
             foreach (var node in body.GetComponentsInChildren<Transform>(true))
@@ -33,6 +34,19 @@ namespace GD.Core.View
             }
             Show(body, Side.Outside);
             return placed;
+        }
+
+        /// <summary>Removes the deck layers (and their furniture nodes) of a model that is only ever drawn from outside (an NPC ship): nothing of the inside is held in memory.
+        /// <see cref="HasInside"/> is false afterwards, so <see cref="Show"/> draws its hull whatever the side.</summary>
+        public static void StripDecks(GameObject body)
+        {
+            var layers = new List<Transform>();
+            foreach (Transform layer in body.transform) if (IsDeck(layer.name)) layers.Add(layer);
+            foreach (var layer in layers)
+            {
+                layer.SetParent(null, false);
+                if (Application.isPlaying) Object.Destroy(layer.gameObject); else Object.DestroyImmediate(layer.gameObject);
+            }
         }
 
         /// <summary>Puts a copy of the library part <paramref name="part"/> (e.g. "part:thruster") on every anchor of the body whose name starts

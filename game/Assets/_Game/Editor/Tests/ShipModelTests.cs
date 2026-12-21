@@ -75,6 +75,32 @@ namespace GD.EditorTools.Tests
             }
         }
 
+        /// <summary>A ship drawn only from outside (an NPC) holds no deck copies; one that may be asked for its inside (the player's) has them.</summary>
+        [Test]
+        public void AnOutsideOnlyShipHoldsNoDecks()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>(DebugMenuSetup.ModelsRoot + "/parts.glb");
+            var path = DebugMenuSetup.ModelsRoot + "/Ships/" + new GD.Core.Sim.SaveData().Flying + ".glb";
+            var full = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            var npc = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            try
+            {
+                ModelParts.Fill(full, parts);
+                ModelParts.Fill(npc, parts, decks: false);
+                int Nodes(GameObject g) => g.GetComponentsInChildren<Transform>(true).Length;
+                int Meshes(GameObject g) => g.GetComponentsInChildren<Renderer>(true).Length;
+                Debug.Log($"DECKS {path}: with decks {Nodes(full)} transforms, {Meshes(full)} renderers; outside only {Nodes(npc)} transforms, {Meshes(npc)} renderers");
+                Assert.IsTrue(ModelParts.HasInside(full));
+                Assert.AreEqual(0, ModelParts.Decks(npc));
+                Assert.IsFalse(npc.GetComponentsInChildren<Transform>(true).Any(t => ModelParts.DeckOf(t.name) >= 0), "no deck layer");
+                Assert.Less(Nodes(npc), Nodes(full) / 2, "the deck furniture is the bulk of the transforms");
+                Assert.Less(Meshes(npc), Meshes(full));
+                Assert.Greater(Meshes(npc), 0, "the hull is still there");
+                Assert.AreEqual(Anchors(full, "engine_").Length, Anchors(npc, "engine_").Length, "the anchors stay");
+            }
+            finally { Object.DestroyImmediate(full); Object.DestroyImmediate(npc); }
+        }
+
         /// <summary>A ship's file has a "lab" anchor (where the room is, its scale the size) and the lab part placed on it: the game draws
         /// the placed copy and puts nothing on the anchor, so the lab is drawn once.</summary>
         [Test]
