@@ -1,7 +1,7 @@
 namespace GD.Features.CloudSave.Sim
 {
     /// <summary>What the start answer needs the game to tell the player's log (never shown to the player).</summary>
-    public enum StartNote { None, GetFailed, AnswerUnreadable, ServerCopyRefused, AlreadyTaken }
+    public enum StartNote { None, GetFailed, AnswerUnreadable, ServerCopyRefused, AlreadyTaken, LateServerCopy }
 
     /// <summary>What the game does with the answer of the first GET: the action, whether this session may upload at all, and the note for the log.</summary>
     public readonly struct StartAnswer
@@ -28,6 +28,10 @@ namespace GD.Features.CloudSave.Sim
         /// so the rule "the newest wins" loses nothing (the device's own save is kept the same way when the server's wins). A copy this device uploaded itself is no loss.</summary>
         public static bool ServerCopyLost(SyncAction action, bool serverReadable, long? serverUpdatedMs, long lastSyncServerUpdated) =>
             action == SyncAction.Upload && serverReadable && serverUpdatedMs.HasValue && serverUpdatedMs.Value != lastSyncServerUpdated;
+
+        /// <summary>A start GET asked again after a failed one (<paramref name="late"/>) never takes the server copy: a reload would drop what was played since. A 200 then means keep playing and upload nothing this session (the next start decides); a 404 or a failure is left as decided.</summary>
+        public static StartAnswer Late(StartAnswer answer, long status, bool late) =>
+            late && status == 200 ? new StartAnswer(SyncAction.Nothing, false, StartNote.LateServerCopy) : answer;
 
         /// <param name="status">The HTTP status of the GET; 0 or less when no answer came.</param>
         /// <param name="serverUpdatedMs">X-Updated of a 200; null when it was missing or not a number.</param>

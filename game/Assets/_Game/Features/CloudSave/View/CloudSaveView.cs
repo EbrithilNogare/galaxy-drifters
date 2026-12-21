@@ -38,7 +38,8 @@ namespace GD.Features.CloudSave.View
         SaveRules rules;
         long lastUploadMs, lastChangeMs, blockedUntilMs;
         long deadlineMs;
-        bool changed, leaving, uploadsAllowed;
+        bool changed, leaving, uploadsAllowed, startDecided;
+        int startTries;
         readonly HashSet<string> warned = new HashSet<string>();
 
         public static CloudSaveView Start(ViewContext view)
@@ -53,7 +54,7 @@ namespace GD.Features.CloudSave.View
             self.deviceKey = key;
             self.url = tuning.Url + "/save";
             self.rules = GameSave.Rules(view.Data);
-            self.lastUploadMs = Steady();
+            self.lastUploadMs = UploadPlan.NoUpload;
             DeviceSave.Changed += self.OnChanged;
             Current = self;
             self.Ask();
@@ -73,6 +74,7 @@ namespace GD.Features.CloudSave.View
             auth = account ? token : deviceKey;
             DeviceSave.Hold();
             holding = true;
+            startTries++;
             Send(Step.Start, UnityWebRequest.Get(url));
         }
 
@@ -102,7 +104,9 @@ namespace GD.Features.CloudSave.View
                 baseRevision = start.BaseRevision;
             }
             else answer = StartPlan.Decide(status, updated, readable, DeviceSave.WrittenMs, last.device, last.server, CloudMemory.SkewMs, tookServerCopy);
+            answer = StartPlan.Late(answer, status, startTries > 1);
             uploadsAllowed = answer.UploadsAllowed;
+            startDecided = answer.Note != StartNote.GetFailed; // a failed GET is asked again later; every other answer is final
             switch (answer.Note)
             {
                 case StartNote.GetFailed:
@@ -112,6 +116,7 @@ namespace GD.Features.CloudSave.View
                     break;
                 case StartNote.AnswerUnreadable: Warn("cloud save answer unreadable, nothing is uploaded this session", "get-answer"); break;
                 case StartNote.ServerCopyRefused: Warn("cloud save: the server copy is not a save this game reads, it is kept and nothing is uploaded this session", "bad-copy"); break;
+                case StartNote.LateServerCopy: Warn("cloud save: the server has a copy and the start was late, the game keeps running and nothing is uploaded this session", "late-copy"); break;
                 case StartNote.AlreadyTaken: Warn("cloud save: the server copy was already taken this start, nothing is uploaded this session", "take-twice"); break;
             }
             if (answer.Action == SyncAction.TakeServer) TakeServer(text, updated.Value);
@@ -152,6 +157,7 @@ namespace GD.Features.CloudSave.View
                 if (request.isDone || expired) Complete(expired);
                 return;
             }
+            if (!startDecided && UploadPlan.ShouldRetryStart(Steady(), startDecided, startTries, false, blockedUntilMs)) { Ask(); return; }
             TryPut(false);
         }
 

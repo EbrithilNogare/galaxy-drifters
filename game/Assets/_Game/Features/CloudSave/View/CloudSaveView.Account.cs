@@ -53,7 +53,7 @@ namespace GD.Features.CloudSave.View
         {
             switching = false;
             StopHolding();
-            uploadsAllowed = false; changed = false; retried = false; blockedUntilMs = 0; baseRevision = 0;
+            uploadsAllowed = false; changed = false; retried = false; blockedUntilMs = 0; baseRevision = 0; startDecided = false; startTries = 0;
             tookServerCopy = false; // another copy: it may be taken once again
             warned.Clear();
             Ask();

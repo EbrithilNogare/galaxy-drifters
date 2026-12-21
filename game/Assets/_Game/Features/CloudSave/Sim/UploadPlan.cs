@@ -13,8 +13,18 @@ namespace GD.Features.CloudSave.Sim
         {
             if (inFlight || !changedSinceUpload || nowMs < blockedUntilMs) return false;
             if (hidden) return true;
-            return nowMs - lastChangeMs >= t.AfterChangeSeconds * 1000L && nowMs - lastUploadMs >= t.UploadEverySeconds * 1000L;
+            return nowMs - lastChangeMs >= t.AfterChangeSeconds * 1000L && (lastUploadMs < 0 || nowMs - lastUploadMs >= t.UploadEverySeconds * 1000L);
         }
+
+        /// <summary>The value of "last upload" before the session has uploaded anything: the spacing applies between uploads, so the first one waits only for <see cref="CloudTuning.AfterChangeSeconds"/>.</summary>
+        public const long NoUpload = -1;
+
+        /// <summary>Most tries of the start GET in a session (the first one included).</summary>
+        public const int MaxStartTries = 4;
+
+        /// <summary>Whether to ask the server for the start state again: only while it is unknown because the GET failed (offline, 429, 5xx, timeout), nothing is in flight, the back-off is over and tries are left.</summary>
+        public static bool ShouldRetryStart(long nowMs, bool startDecided, int tries, bool inFlight, long blockedUntilMs) =>
+            !startDecided && !inFlight && tries < MaxStartTries && nowMs >= blockedUntilMs;
 
         /// <summary>When a request started at <paramref name="startMs"/> is given up whatever the web layer says: its timeout plus two seconds. The game then aborts it and counts it as no answer.</summary>
         public static long DeadlineMs(long startMs, CloudTuning t) => startMs + (t.TimeoutSeconds + 2) * 1000L;

@@ -92,5 +92,47 @@ namespace GD.Features.CloudSave.Tests
             }
             Assert.That(GD.Data.DataSet.Check(files, GD.App.Sim.FeatureList.Topics()), Is.Empty);
         }
+
+        [Test]
+        public void TheFirstUploadOfASessionWaitsOnlyTenSecondsEvenEarlyInTheSession()
+        {
+            Assert.That(Should(20 * S, lastUpload: UploadPlan.NoUpload, lastChange: 10 * S), Is.True, "change at 10 s, due at 20 s");
+            Assert.That(Should(15 * S, lastUpload: UploadPlan.NoUpload, lastChange: 10 * S), Is.False, "5 s after the change");
+        }
+
+        [Test]
+        public void ALaterChangeWithinThreeHundredSecondsOfTheLastUploadWaits()
+        {
+            Assert.That(Should(120 * S, lastUpload: 20 * S, lastChange: 100 * S), Is.False);
+            Assert.That(Should(320 * S, lastUpload: 20 * S, lastChange: 100 * S), Is.True);
+        }
+
+        [Test]
+        public void AFailedStartIsAskedAgainAfterItsBackOffAndOnlyAFewTimes()
+        {
+            Assert.That(UploadPlan.ShouldRetryStart(100 * S, false, 1, false, 300 * S), Is.False, "back-off lasts");
+            Assert.That(UploadPlan.ShouldRetryStart(300 * S, false, 1, false, 300 * S), Is.True);
+            Assert.That(UploadPlan.ShouldRetryStart(300 * S, false, 1, true, 300 * S), Is.False, "one in flight");
+            Assert.That(UploadPlan.ShouldRetryStart(300 * S, true, 1, false, 0), Is.False, "start known");
+            Assert.That(UploadPlan.ShouldRetryStart(300 * S, false, UploadPlan.MaxStartTries, false, 0), Is.False, "tries used up");
+        }
+
+        [Test]
+        public void AFailedStartRetriesThenUploadsOnceDecided()
+        {
+            var first = StartPlan.Decide(503, null, false, 5, 0, 0, 0, false);
+            Assert.That((first.UploadsAllowed, first.Note), Is.EqualTo((false, StartNote.GetFailed)), "no upload while unknown");
+            Assert.That(UploadPlan.ShouldRetryStart(300 * S, first.Note != StartNote.GetFailed, 1, false, UploadPlan.BlockedUntil(UploadResult.Unreachable, 0, 0, Tuning)), Is.True);
+            var retry = StartPlan.Decide(404, null, false, 5, 0, 0, 0, false);
+            Assert.That((retry.Action, retry.UploadsAllowed), Is.EqualTo((SyncAction.Upload, true)), "404: send the device save");
+            var old = StartPlan.Decide(200, 9000, true, 5, 0, 0, 0, false);
+            Assert.That(old.Action, Is.EqualTo(SyncAction.TakeServer), "at the real start an old cloud save is taken, not overwritten");
+            Assert.That(StartPlan.Late(retry, 404, true).Action, Is.EqualTo(SyncAction.Upload), "late 404: upload");
+            var lateOld = StartPlan.Late(old, 200, true);
+            Assert.That((lateOld.Action, lateOld.UploadsAllowed, lateOld.Note), Is.EqualTo((SyncAction.Nothing, false, StartNote.LateServerCopy)), "late 200: no reload, no upload");
+            var lateOwn = StartPlan.Late(StartPlan.Decide(200, 9000, true, 5, 5, 9000, 0, false), 200, true);
+            Assert.That((lateOwn.Action, lateOwn.UploadsAllowed), Is.EqualTo((SyncAction.Nothing, false)), "late 200 of our own copy: still no upload");
+            Assert.That(StartPlan.Late(old, 200, false).Action, Is.EqualTo(SyncAction.TakeServer), "not late: unchanged");
+        }
     }
 }
