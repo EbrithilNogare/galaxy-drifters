@@ -144,13 +144,7 @@ namespace GD.EditorTools.Gdd
             sim.Send(new Command("debug.lode", 1, new Vec2(20000, 0)));
             root.Driver.Step(2);
             FreePictures();
-            HudShot.Take(root, cam, hud, 1920, 1080, false, "gdd/garage", h =>
-            {
-                ScreenRemote.Open("Garage", -1f, "micro");
-                var screen = h.FrameRoot.GetComponentsInChildren<MonoBehaviour>(true).First(c => c.GetType().Name == "GarageScreen");
-                var next = screen.GetType().GetMethod("Next", BindingFlags.NonPublic | BindingFlags.Instance);
-                for (var i = 0; i < 12; i++) next.Invoke(screen, null);   // the editor runs no Update: the pictures of the classes are drawn here, a few per pass
-            });
+            HudShot.Take(root, cam, hud, 1920, 1080, false, "gdd/garage", h => ScreenRemote.Open("Garage", -1f, "micro"));   // the screen's pose draws its pictures in the editor
             hud.Close();
             FreePictures();
         }

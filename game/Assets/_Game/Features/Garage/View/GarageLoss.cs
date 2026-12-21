@@ -3,7 +3,6 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.Data;
 using GD.Features.Garage.Sim;
-using GD.UI;
 using UnityEngine;
 
 namespace GD.Features.Garage.View
@@ -38,6 +37,16 @@ namespace GD.Features.Garage.View
 
         public static void Done(string id) => Repairs.Remove(id);
 
+        static readonly List<string> Over = new List<string>();
+
+        /// <summary>Forgets every repair begun <paramref name="seconds"/> or more before <paramref name="now"/>, whichever class the screen shows.</summary>
+        public static void Expire(float now, float seconds)
+        {
+            Over.Clear();
+            foreach (var r in Repairs) if (now - r.Value >= seconds) Over.Add(r.Key);
+            foreach (var id in Over) Repairs.Remove(id);
+        }
+
         public static string NoticeFor(string id) => id != null && id == noticeClass ? notice : null;
 
         /// <summary>The line while it is still true: the hangar (its <paramref name="version"/>: every deal changes it) is as the loss left it.</summary>
@@ -68,25 +77,6 @@ namespace GD.Features.Garage.View
             else return;   // the Sim says otherwise (a game loaded meanwhile): nothing to tell
             noticeClass = lost.Class; notice = line; noticeVersion = g.Version;
             ScreenRemote.Open(GarageView.Screen, -1f, lost.Class);
-        }
-
-        /// <summary>The line about the loss on the form, centred in its width <paramref name="w"/>, in as many lines as it needs, the last one ending just above <paramref name="bottom"/>.</summary>
-        public static void Say(RectTransform form, string text, float w, float bottom, float zf)
-        {
-            var size = .9f * zf;
-            var words = text.Split(' ');
-            var lines = new List<string>();
-            var now = "";
-            foreach (var word in words)
-            {
-                var next = now.Length == 0 ? word : now + " " + word;
-                if (now.Length > 0 && UiFont.Width(next, size) > w - 24 * zf) { lines.Add(now); now = word; }
-                else now = next;
-            }
-            lines.Add(now);
-            var step = 11 * zf;
-            var y = bottom - lines.Count * step;
-            foreach (var line in lines) { Kit.Text(form, line, w / 2f, y, Palette.Normal, size, .5f); y += step; }
         }
     }
 }

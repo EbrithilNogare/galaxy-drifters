@@ -8,42 +8,42 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>The inside of the Garage screen (decision 2026-12-12: hangar carousel + requisition form; 2026-12-13: the ships as their 3D models): on the left the chosen class large, its own 3D model seen from above
-    /// as the Fit screen sees a ship (<see cref="ShipPicture.OfModel"/>), arrows to step through every class and a strip of all of them under it, each its model too (yours lit, the one you fly marked, the ones out of reach faint with their level); on the right the Mining Office's form for it: what it is, its numbers, its price, and
-    /// Board (one of yours), Sign and pay (a new one) or Repair (a lost one: 10 % of its price, played as an animation on its picture, <see cref="RepairLook"/>, that never holds anything up). It turns presses into <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands and draws
-    /// what the Sim says; rebuilt when the hangar, the lode or the level change. Parts that other features put on this screen (<see cref="HudSlots.Part"/>: the paints row) are drawn under the model, and every class is
-    /// drawn in the paint it wears (<see cref="ViewContext.Paint"/>). What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
-    sealed partial class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
+    /// <summary>The inside of the Garage screen (card garage-3d, the user's pick "Dry dock"): the dock as the game's 3D model over the whole screen (<see cref="GarageDock"/>) with the chosen class standing in it at its real size and
+    /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar); over the room the GUI: arrows to step through every class, on a desktop a strip of all of them
+    /// (each its model: GarageScreen.Pictures.cs), the parts other features put on this screen (<see cref="HudSlots.Part"/>: the paints row) and the deal card: name, state, price and Board (one of yours), Sign and pay (a new one) or
+    /// Repair (a lost one: 10 % of its price, played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands;
+    /// rebuilt when the hangar, the lode, the level or the parts change. What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
+    public sealed partial class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         static string chosen;   // kept for the run
-        static readonly Color Wrecked = new Color(.36f, .38f, .43f, 1f);   // a ship that was lost, until it is repaired
+        static GarageDock lastDock;
+        static GarageScreen lastOwner;
 
         ViewContext view;
-        bool big;
+        bool big, shownWorking;
         RectTransform root;
-        float zf;
-        int shownKey;
+        float zf, pad;
+        int shownKey, w, h;
         List<ShipClass> classes;
         ShipSpeeds speeds;
         ModelSet models;
-        /// <summary>The pictures of the classes drawn so far, by class and size in pixels: each is drawn once while the screen is open (the screen is made again when the lode changes).</summary>
-        readonly Dictionary<string, RenderTexture> pictures = new Dictionary<string, RenderTexture>();
-        /// <summary>Pictures asked for and not drawn yet, with the images waiting for each; a few start every frame (a layer each), and one is kept a frame after it started (<see cref="ShipPicture.Keep"/>).</summary>
-        readonly List<(string key, ShipClass c, int w, int h, PaintColours? paint)> asked = new List<(string, ShipClass, int, int, PaintColours?)>();
-        readonly List<(string key, ShipPicture picture, int frames)> drawing = new List<(string, ShipPicture, int)>();
-        readonly Dictionary<string, List<RawImage>> waiting = new Dictionary<string, List<RawImage>>();
-        /// <summary>The picture of the large class (one at a time: stepping to another frees it; the strip's small ones stay for the screen's life).</summary>
-        string largeKey;
-        /// <summary>The repair being played on the large picture (null: none), the class it is for, its dark picture, how long it takes, and the moment a picture or test froze it at (negative: it runs).</summary>
-        RepairLook look;
-        string lookClass;
-        RawImage lookImage;
+        GarageDock dock;
+        Transform pictureFrame;
         float repairSeconds, posed = -1f;
 
         public string Chosen => chosen;
         public static string Last => chosen;
+        /// <summary>The deal key (Flying, Board, Sign and pay, Repair) and the arrows; null before the screen is drawn (the tests press them).</summary>
+        public UiButton Action { get; private set; }
+        public UiButton PreviousKey { get; private set; }
+        public UiButton NextKey { get; private set; }
+        /// <summary>The ship standing in the dock (null: none or no room), and whether the robots are at work on it (the tests read them).</summary>
+        public GameObject Docked => dock?.Ship;
+        public bool RobotsWorking => dock != null && dock.Working;
+        /// <summary>How far the repair of the class shown is, in seconds (-1: none under way).</summary>
+        public float RepairAt => Working(out var s) ? s : -1f;
 
-        public void Init(ViewContext view, bool big)
+        internal void Init(ViewContext view, bool big)
         {
             this.view = view; this.big = big;
             GarageLoss.Opened();
@@ -62,13 +62,21 @@ namespace GD.Features.Garage.View
             Animate();
         }
 
-        /// <summary>The pictures choose a class by its id (the tab).</summary>
+        /// <summary>The pictures choose a class by its id (the tab) and freeze a repair at <paramref name="seconds"/> (negative: it runs).</summary>
         public void Pose(float seconds, string tab)
         {
             if (Find(tab) == null) return;
             chosen = tab; posed = seconds; Build();
             if (!Application.isPlaying) for (var i = 0; i < 60 && (asked.Count > 0 || drawing.Count > 0); i++) Next();   // the editor's pictures run no frames: the queue of pictures is drawn out now
             Animate();
+            dock?.Draw(true);
+        }
+
+        /// <summary>Shows another class: <paramref name="by"/> steps through the list, round at its ends.</summary>
+        public void Step(int by)
+        {
+            var i = Mathf.Max(0, classes.FindIndex(c => c.Id == chosen));
+            Choose(classes[(i + by + classes.Count) % classes.Count].Id);
         }
 
         ShipClass Find(string id) { foreach (var c in classes) if (c.Id == id) return c; return null; }
@@ -77,6 +85,7 @@ namespace GD.Features.Garage.View
         string Flying => view.Driver.Sim.World.Ships.Get(view.Player).Class;
         int Level => Rank.LevelOf(view.Driver.Sim.World, view.Player);
         int Lode => Wallet.FreeOf(view.Driver.Sim.World, view.Player);
+        int KeyH => big ? view.Hud.TapMin : 26;
 
         /// <summary>What the screen shows, as one number (read every frame: no text is made).</summary>
         int Key()
@@ -87,31 +96,71 @@ namespace GD.Features.Garage.View
 
         void Choose(string id) { chosen = id; Build(); }
 
-        void Step(int by)
-        {
-            var i = Mathf.Max(0, classes.FindIndex(c => c.Id == chosen));
-            Choose(classes[(i + by + classes.Count) % classes.Count].Id);
-        }
-
         float Now() => (view.Driver.Sim.Tick + view.Driver.Alpha) / Simulation.TickRate;
 
         void Build()
         {
-            look = null; lookImage = null; lookClass = null;
-            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
+            for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Kill(child.gameObject); }
+            Action = PreviousKey = NextKey = null;
             if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
             if (Find(chosen) == null) chosen = Flying;
             GarageLoss.Track(Hangar, classes, Now(), repairSeconds);
             shownKey = Key();
-            zf = big ? 1.6f : 1f;
-            int w = (int)root.sizeDelta.x, h = (int)root.sizeDelta.y, formW = Mathf.RoundToInt(w * .36f), leftW = w - formW - Mathf.RoundToInt(14 * zf);
-            Carousel(leftW, h);
-            Form(leftW + Mathf.RoundToInt(14 * zf), formW, h);
+            zf = big ? 1.6f : 1f; pad = 6f * zf;
+            w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
+            var parts = view.Hud.PartsOf(GarageView.Screen);   // what other features put on this screen
+            int strip = big ? 0 : 58, arrow = big ? view.Hud.TapMin : 30;   // the strip of every class on a desktop; a phone steps with the arrows
+            float partsH = 0f;
+            for (var i = 0; i < parts.Count; i++) partsH += parts[i].Height(zf) + (i > 0 ? 6f * zf : 0f);
+            float aw = Mathf.Round(w * (big ? .34f : .28f)), band = Mathf.Max(parts.Count > 0 ? partsH + 2f * pad : 0f, DealHeight());
+            float bandY = h - strip - (strip > 0 ? 6f : 0f) - band;
+            EnsureDock(arrow + 2f * pad, bandY - 4f * zf);
+            var ship = Find(chosen);
+            if (dock != null)
+            {
+                var paint = view.Paint.Of(view.Driver.Sim, view.Player, ship.Id);   // the class in the paint it wears
+                dock.Dock(models ? models.Find(ship.Id) : null, models ? models.parts : null, paint, ship.Id + "/" + (paint?.Key ?? 0));
+                Monitors();
+            }
+            else Kit.Text(root, "The dock is dark. Its room did not load.", w / 2f, bandY / 2f, Palette.Dim, zf, .5f);
+            float ay = Mathf.Round((bandY - arrow) / 2f);
+            PreviousKey = Kit.Button(root, pad, ay, arrow, arrow, "", () => Step(-1), zf, "Left", .7f * zf);
+            NextKey = Kit.Button(root, w - pad - arrow, ay, arrow, arrow, "", () => Step(1), zf, "Right", .7f * zf);
+            if (parts.Count > 0)
+            {
+                float pw = w - aw - 6f * zf;
+                var card = Kit.Card(root, 0, bandY, pw, band, 6, FrameStyle.Glass).rectTransform;
+                float py = pad + (band - 2f * pad - partsH) / 2f;
+                foreach (var part in parts) { part.Draw(card, pad, py, pw - 2f * pad, zf, big, ship.Id); py += part.Height(zf) + 6f * zf; }
+            }
+            var compact = big && (dock == null || dock.Across("main") * w < ReadableMonitor);   // a phone too small to read the monitors: the first numbers on the deal card too
+            Deal(ship, w - aw, bandY, aw, band, compact);
+            Note(w - aw, bandY, aw);
+            if (strip > 0) Strip(h - strip, strip);
+            shownWorking = Working(out _);
             Animate();
         }
 
+        void EnsureDock(float side, float bottom)
+        {
+            if (dock != null && !dock.Alive) { dock.Dispose(); dock = null; if (pictureFrame) Kill(pictureFrame.gameObject); pictureFrame = null; }
+            if (pictureFrame) return;
+            var canvas = GetComponentInParent<Canvas>();
+            var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
+            if (lastOwner == null && lastDock != null) lastDock.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
+            lastDock = null;
+            dock = GarageDock.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), side / Mathf.Max(1, w), side / Mathf.Max(1, w), 1f - bottom / Mathf.Max(1, h));
+            if (dock == null) return;
+            var image = Kit.Rect("Dock picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
+            image.texture = dock.Texture;
+            image.raycastTarget = false;
+            pictureFrame = image.transform;
+            pictureFrame.SetAsFirstSibling();
+            lastDock = dock; lastOwner = this;
+        }
+
         /// <summary>What a class is to you: flying, yours, lost, or for sale (out of reach below its level).</summary>
-        string Status(ShipClass c, out Color32 colour)
+        string Status(ShipClass c, out Color32 colour, bool deal = false)
         {
             var g = Hangar;
             if (c.Id == Flying) { colour = Palette.Holo; return "Flying"; }
@@ -119,169 +168,121 @@ namespace GD.Features.Garage.View
             if (g.HasLost(c.Id)) { colour = Palette.Bad; return "Lost"; }
             if (Level < c.Level) { colour = Palette.Dim; return "Level " + c.Level; }
             colour = Palette.LodeText;
-            return UiWords.Spaced(c.Price) + " LD";
+            return deal ? "For sale" : UiWords.Spaced(c.Price) + " LD";   // the deal card shows the price on its own line
         }
 
-        void Carousel(int w, int h)
-        {
-            var ship = Find(chosen);
-            int strip = Mathf.RoundToInt(big ? 92 : 58), arrow = big ? view.Hud.TapMin : 30, top = Mathf.RoundToInt(44 * zf);
-            var parts = view.Hud.PartsOf(GarageView.Screen);   // what other features put under the model
-            float partsH = parts.Count == 0 ? 0f : 10 * zf;
-            foreach (var part in parts) partsH += part.Height(zf) + 6 * zf;
-            var bay = Kit.Card(root, 0, 0, w, h - strip - 8 * zf, 6, FrameStyle.Glass).rectTransform;
-            float bh = h - strip - 8 * zf;
-            Kit.Text(bay, ship.Name, 14 * zf, 12 * zf, Palette.White, 2.4f * zf, 0, TextLook.Glow);
-            var status = Status(ship, out var colour);
-            Kit.Text(bay, ship.Size + " / " + ship.Role, 14 * zf, 12 * zf + 22 * zf, Palette.Label, zf);
-            Kit.Banner(bay, status, w - 14 * zf - (UiFont.Width(status, zf) + 14 * zf) / 2f, 12 * zf, colour, zf);
-            // with parts under it the model may rise beside the name (it is centred, the name is at the left); a name that reaches the middle of the bay (Max Transporter on a phone) keeps it below the title row
-            bool beside = parts.Count > 0 && 14 * zf + UiFont.Width(ship.Name, 2.4f * zf) < w / 2f - 40 * zf;
-            float mtop = beside ? 8 * zf : top + 8 * zf;
-            Model(bay, ship, arrow + 16 * zf, mtop, w - 2 * (arrow + 16 * zf), bh - mtop - 24 * zf - partsH, Level < ship.Level && !Hangar.Owns(ship.Id), true);
-            Kit.Text(bay, ship.Length.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " m long", 14 * zf, bh - partsH - 14 * zf, Palette.A(Palette.Label, .7f), .8f * zf);
-            float py = bh - partsH;
-            foreach (var part in parts) { part.Draw(bay, 10 * zf, py, w - 20 * zf, zf, big, ship.Id); py += part.Height(zf) + 6 * zf; }
-            float ay = mtop + (bh - mtop - partsH) / 2f - arrow / 2f;
-            ay = Mathf.Min(ay, bh - partsH - 14 * zf - arrow - 4 * zf);   // a small model (a long name below its title) leaves the arrows clear of the length
-            Kit.Button(bay, 10 * zf, ay, arrow, arrow, "", () => Step(-1), zf, "Left", .7f * zf);
-            Kit.Button(bay, w - 10 * zf - arrow, ay, arrow, arrow, "", () => Step(1), zf, "Right", .7f * zf);
-            // the strip: every class, small
-            float sy = h - strip, cw = (w - (classes.Count - 1) * 4f) / classes.Count;
-            for (var i = 0; i < classes.Count; i++)
-            {
-                var c = classes[i];
-                var id = c.Id;
-                var key = Kit.Button(root, i * (cw + 4), sy, Mathf.FloorToInt(cw), strip, "", () => Choose(id), zf);
-                key.SetOn(id == chosen);
-                var mine = Hangar.Owns(id);
-                Model(key.transform, c, 3, 3, cw - 6, strip - 14 * zf - 3, !mine && Level < c.Level);
-                var label = id == Flying ? "Flying" : mine ? "Yours" : Hangar.HasLost(id) ? "Lost" : Level < c.Level ? "Lv " + c.Level : c.Name;
-                var tc = id == Flying ? Palette.Holo : mine ? Palette.Good : Hangar.HasLost(id) ? Palette.Bad : Palette.Dim;
-                var size = Mathf.Min(.75f * zf, (cw - 4) / Mathf.Max(1f, UiFont.Width(label, 1)));
-                Kit.Text(key.transform, label, cw / 2f, strip - 11 * zf, tc, size, .5f);
-            }
-        }
+        /// <summary>How wide the main monitor must be on the screen, in units, for its words to be read (its canvas is <see cref="MainUnits"/> wide).</summary>
+        const float ReadableMonitor = 200f;
 
-        void Form(int x, int w, int h)
+        float DealHeight() => Mathf.Ceil(2f * pad + UiFont.Cap * 1.2f * zf + 5f * zf + UiFont.Cap * 1.6f * zf + 7f * zf + KeyH);
+
+        /// <summary>The deal card: the class's name and state, what it costs (or that it is yours), and the one key that deals; <paramref name="compact"/>: the price and the key on the right, HP, cargo and speed against the ship you fly on the left.</summary>
+        void Deal(ShipClass ship, float x, float y, float aw, float ah, bool compact)
         {
-            var ship = Find(chosen);
             var g = Hangar;
-            var form = Kit.Card(root, x, 0, w, h, 6, FrameStyle.Glass).rectTransform;
-            Kit.Brackets(form, 0, 0, w, h, Mathf.RoundToInt(10 * zf), Palette.A(Palette.Holo, .7f), big ? 2 : 1);
-            float px = 12 * zf, y = 12 * zf, line = 13 * zf;
-            Kit.Text(form, "Mining Office", px, y, Palette.Label, .8f * zf); y += 11 * zf;
-            Kit.Text(form, "Vessel requisition", px, y, Palette.Ink, 1.2f * zf); y += 16 * zf;
-            Kit.Rule(form, px, y, w - 2 * px, .3f); y += 8 * zf;
-            var s = ship.Shape;
-            var rows = new (string, string)[]
-            {
-                ("HP", ship.Hull.ToString()), ("Cargo", ship.Cargo.ToString()), ("Speed M1", speeds.Pixels(ship.Id).ToString("0", System.Globalization.CultureInfo.InvariantCulture)),
-                ("Grid", s.W + " x " + s.H + (s.Floors > 1 ? " x " + s.Floors : "")), ("Engines", s.Engines.ToString()), ("Laser slots", s.Outer.ToString()), ("Level", ship.Level.ToString()),
-            };
-            foreach (var (name, value) in rows)
-            {
-                Kit.Text(form, name, px, y, Palette.Dim, zf);
-                Kit.Text(form, value, w - px, y, Level < ship.Level && name == "Level" ? Palette.Bad : Palette.Text, zf, 1f);
-                y += line;
-            }
-            var bh = big ? view.Hud.TapMin : 30;
-            float by = h - bh - 12 * zf, pay = by - 30 * zf;
-            var yours = new (string, string, Color32)[] { ("Your level", Level.ToString(), Palette.Text), ("Your lode", UiWords.Spaced(Lode) + " LD", Palette.LodeText), ("Ships in your hangar", (g.Owned == null ? 0 : g.Owned.Count).ToString(), Palette.Text) };
-            y += 6 * zf;
-            var note = g.Message == null ? GarageLoss.Shown(ship.Id, g.Version) : null;
-            if (g.Message == null && note == null && y + 8 * zf + yours.Length * line < pay - 10 * zf)   // what you have (not while a refusal takes its place), when the form has room for it (a phone's is shorter)
-            {
-                Kit.Rule(form, px, y, w - 2 * px, .15f); y += 8 * zf;
-                foreach (var (name, value, colour) in yours)
-                {
-                    Kit.Text(form, name, px, y, Palette.Dim, zf);
-                    Kit.Text(form, value, w - px, y, colour, zf, 1f); y += line;
-                }
-            }
-            Kit.Rule(form, px, pay - 8 * zf, w - 2 * px, .3f);
+            var card = Kit.Card(root, x, y, aw, ah, 6, FrameStyle.Glass).rectTransform;
+            Kit.Brackets(card, 0, 0, (int)aw, (int)ah, Mathf.RoundToInt(8 * zf), Palette.A(Palette.Holo, .7f), big ? 2 : 1);
+            float tw = aw - 2f * pad, ty = pad;
+            var status = Status(ship, out var colour, true);
+            var statusW = UiFont.Width(status, .8f * zf);
+            var nameSize = Mathf.Min(1.2f * zf, (tw - statusW - 8f * zf) / Mathf.Max(1f, UiFont.Width(ship.Name, 1f)));
+            Kit.Text(card, ship.Name, pad, ty, Palette.White, nameSize, 0, TextLook.Glow);
+            Kit.Text(card, status, aw - pad, ty + UiFont.Cap * (nameSize - .8f * zf), colour, .8f * zf, 1f);
+            ty += UiFont.Cap * 1.2f * zf + 5f * zf;
+            var by = ah - pad - KeyH;
             var lost = g.HasLost(ship.Id);
+            if (compact) { Compact(card, ship, ty, tw, ah); return; }
             if (ship.Id == Flying || g.Owns(ship.Id))
             {
-                Kit.Text(form, ship.Id == Flying ? "You fly this ship." : "In your hangar, repaired.", px, pay, Palette.Good, zf);
-                var b = Kit.Button(form, px, by, Mathf.RoundToInt(w - 2 * px), bh, ship.Id == Flying ? "Flying" : "Board", () => Send(GarageFeature.BoardOf(ship.Id)), 1.2f * zf);
-                b.Interactable = ship.Id != Flying;
-                b.SetOn(ship.Id != Flying);
+                Kit.Text(card, ship.Id == Flying ? "You fly this ship." : "In your hangar, repaired.", pad, ty + 3f * zf, Palette.Good, .9f * zf);
+                Action = Kit.Button(card, pad, by, Mathf.RoundToInt(tw), KeyH, ship.Id == Flying ? "Flying" : "Board", () => Send(GarageFeature.BoardOf(ship.Id)), 1.2f * zf);
+                Action.Interactable = ship.Id != Flying;
+                Action.SetOn(ship.Id != Flying);
+                return;
             }
-            else
-            {
-                var price = GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
-                Kit.Text(form, lost ? "Repair" : "Price", px, pay + 3 * zf, Palette.Dim, zf);
-                Kit.Text(form, UiWords.Spaced(price) + " LD", w - px, pay, Lode >= price ? Palette.LodeText : Palette.Bad, 1.6f * zf, 1f);
-                var can = Lode >= price && GarageFeature.Meets(ship, lost, Level);
-                var b = Kit.Button(form, px, by, Mathf.RoundToInt(w - 2 * px), bh, lost ? "Repair" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
-                b.Interactable = can;
-                b.SetOn(can);
-            }
-            if (g.Message != null) Kit.Text(form, g.Message, w / 2f, pay - 26 * zf, Palette.Bad, .9f * zf, .5f);
-            else if (note != null) GarageLoss.Say(form, note, w, pay - 14 * zf, zf);
+            var price = GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
+            var label = lost ? "Repair" : "Price";
+            var money = UiWords.Spaced(price) + " LD";
+            var size = Mathf.Min(1.6f * zf, (tw - UiFont.Width(label, .9f * zf) - 8f * zf) / Mathf.Max(1f, UiFont.Width(money, 1f)));
+            Kit.Text(card, label, pad, ty + UiFont.Cap * (size - .9f * zf), Palette.Dim, .9f * zf);
+            Kit.Text(card, money, aw - pad, ty, Lode >= price ? Palette.LodeText : Palette.Bad, size, 1f);
+            var can = Lode >= price && GarageFeature.Meets(ship, lost, Level);
+            Action = Kit.Button(card, pad, by, Mathf.RoundToInt(tw), KeyH, lost ? "Repair" : "Sign and pay", () => Send(GarageFeature.BuyOf(ship.Id)), 1.2f * zf);
+            Action.Interactable = can;
+            Action.SetOn(can);
         }
 
-        /// <summary>The class's model as a picture <paramref name="w"/> × <paramref name="h"/> units at (x, y) of <paramref name="parent"/>; faint when out of reach. Nothing when the class has no model.</summary>
-        void Model(Transform parent, ShipClass c, float x, float y, float w, float h, bool dim, bool large = false)
+        void Compact(RectTransform card, ShipClass ship, float ty, float tw, float ah)
         {
-            var canvas = GetComponentInParent<Canvas>();
-            var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
-            int pw = Mathf.Clamp(Mathf.RoundToInt(w * scale), 16, 2048), ph = Mathf.Clamp(Mathf.RoundToInt(h * scale), 16, 2048);
-            var paint = view.Paint.Of(view.Driver.Sim, view.Player, c.Id);   // the class in the paint it wears
-            var key = c.Id + "/" + (paint?.Key ?? 0) + "/" + pw + "x" + ph;
-            if (large && largeKey != key) { if (largeKey != null) Free(largeKey); largeKey = key; }
-            if (!models || !models.Find(c.Id)) return;
-            var image = Kit.Rect("Model " + c.Id, parent, x, y, w, h).gameObject.AddComponent<RawImage>();
-            image.raycastTarget = false;
-            image.color = new Color(1f, 1f, 1f, dim ? .35f : 1f);
-            RepairLook twin = null;
-            if (large && Hangar.HasLost(c.Id)) image.color = Wrecked;
-            if (large && repairSeconds > 0f && GarageLoss.Repairing(c.Id))   // being repaired: dark under a scan line that leaves it whole
+            var g = Hangar;
+            var lost = g.HasLost(ship.Id);
+            float lw = Mathf.Round(tw * .55f), rx = pad + lw + 6f * zf, rw = tw - lw - 6f * zf, step = (ah - pad - ty) / 3f;
+            Bars(card, Stats(ship), Stats(Find(Flying) ?? ship), 3, pad, ty, lw, step, Mathf.Min(.8f * zf, step * .4f / UiFont.Cap), zf, true);
+            var mine = ship.Id == Flying || g.Owns(ship.Id);
+            var price = mine ? 0 : GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
+            var label = ship.Id == Flying ? "Flying" : mine ? "Board" : lost ? "Repair" : "Sign and pay";
+            if (!mine)
             {
-                image.color = Wrecked;
-                twin = look = RepairLook.Of(image, zf, ShipPicture.WidthOf(models.Find(c.Id), w, h)); lookClass = c.Id; lookImage = image;
+                var money = UiWords.Spaced(price) + " LD";
+                Kit.Text(card, money, rx + rw, ty, Lode >= price ? Palette.LodeText : Palette.Bad, Mathf.Min(1.4f * zf, rw / Mathf.Max(1f, UiFont.Width(money, 1f))), 1f);
             }
-            if (pictures.TryGetValue(key, out var texture) && texture) { image.texture = texture; if (twin != null) twin.Whole.texture = texture; return; }
-            image.enabled = false;   // shown once its picture is drawn (a frame or two)
-            if (twin != null) twin.Whole.enabled = false;
-            if (!waiting.TryGetValue(key, out var list))
-            {
-                waiting[key] = list = new List<RawImage>();
-                asked.Add((key, c, pw, ph, paint));
-            }
-            list.Add(image);
-            if (twin != null) list.Add(twin.Whole);
-            if (!Application.isPlaying) Next();   // the editor's pictures and tests run no Update: draw now (their own frame passes before the picture is taken)
+            var can = mine ? ship.Id != Flying : Lode >= price && GarageFeature.Meets(ship, lost, Level);
+            Action = Kit.Button(card, rx, ah - pad - KeyH, Mathf.RoundToInt(rw), KeyH, label, () => Send(mine ? GarageFeature.BoardOf(ship.Id) : GarageFeature.BuyOf(ship.Id)), Mathf.Min(1.2f * zf, (rw - 10f * zf) / Mathf.Max(1f, UiFont.Width(label, 1f))));
+            Action.Interactable = can;
+            Action.SetOn(can);
+        }
+
+        /// <summary>The Sim's refusal of the last deal or the line about the loss that opened the screen, on a small card over the deal card.</summary>
+        void Note(float x, float bandY, float aw)
+        {
+            var g = Hangar;
+            var text = g.Message ?? GarageLoss.Shown(chosen, g.Version);
+            if (text == null) return;
+            var lines = UiWords.Wrap(text, aw - 2f * pad, .9f * zf);
+            float step = 11f * zf, nh = Mathf.Ceil(2f * pad + lines.Count * step - 4f * zf);
+            var card = Kit.Card(root, x, bandY - 6f * zf - nh, aw, nh, 6, FrameStyle.Screen).rectTransform;
+            var ty = pad;
+            foreach (var line in lines) { Kit.Text(card, line, aw / 2f, ty, g.Message != null ? Palette.Bad : Palette.Normal, .9f * zf, .5f); ty += step; }
+        }
+
+        /// <summary>Whether the robots are repairing the class shown, and how far in (seconds of the Sim's clock, or the moment a picture or test froze it at).</summary>
+        bool Working(out float seconds)
+        {
+            seconds = 0f;
+            if (repairSeconds <= 0f || !GarageLoss.Repairing(chosen)) return false;
+            seconds = posed >= 0f ? posed : Now() - GarageLoss.StartOf(chosen);
+            return seconds < repairSeconds;
+        }
+
+        /// <summary>One frame of the dock: a repair over after its seconds is forgotten (whichever class is shown), the robots move, the ship turns whole from its nose to its tail; the picture is drawn while they work.</summary>
+        void Animate()
+        {
+            if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
+            if (posed < 0f) GarageLoss.Expire(Now(), repairSeconds);
+            var working = Working(out var seconds);
+            if (!working && GarageLoss.Repairing(chosen)) GarageLoss.Done(chosen);
+            if (working != shownWorking) { shownWorking = working; Monitors(); }
+            if (dock == null || !dock.Alive) return;
+            dock.Wear(Hangar.HasLost(chosen) ? 0f : working ? seconds / repairSeconds : 1f);
+            dock.Work(working, seconds, repairSeconds);
+            dock.Draw(working);
         }
 
         void Update() => Next();
 
-        /// <summary>One frame of the repair: the scan line a share of the way down by the Sim's clock (or the moment it was posed at); when it is done the picture is whole and the look is gone.</summary>
-        void Animate()
-        {
-            if (look == null) return;
-            var seconds = posed >= 0f ? posed : Now() - GarageLoss.StartOf(lookClass);
-            if (seconds >= repairSeconds)
-            {
-                look.Hide();
-                lookImage.color = Color.white;
-                GarageLoss.Done(lookClass);
-                look = null;
-                return;
-            }
-            look.Set(Mathf.Clamp01(seconds / repairSeconds), Mathf.Max(0f, seconds));
-        }
-
         void OnDestroy()
         {
             GarageLoss.Closed();
+            dock?.Dispose();
+            if (lastOwner == this) { lastDock = null; lastOwner = null; }
             foreach (var (_, picture, _) in drawing) picture.Dispose();
             drawing.Clear();
-            foreach (var t in pictures.Values) if (t) { t.Release(); if (Application.isPlaying) Destroy(t); else DestroyImmediate(t); }
+            foreach (var t in pictures.Values) if (t) { t.Release(); Kill(t); }
             pictures.Clear();
         }
 
         void Send(string type) => view.Driver.Sim.Send(new Command(type, view.Player));
+
+        static void Kill(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
     }
 }

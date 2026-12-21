@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.Core.View;
@@ -10,8 +11,9 @@ using UnityEngine;
 
 namespace GD.Features.Garage.Editor
 {
-    /// <summary>The garage's pictures for <c>node tools/unity.js shot</c>, over the station with 20 000 lode: the ship flown (out/unity/garage.png), a class for sale (garage-buy.png) and one out of reach
-    /// (garage-locked.png), then after buying a Micro and boarding it (garage-boarded.png, and the Micro on the dock and in Fit: hud-boarded.png, fit-boarded.png); the garage on a phone too (-phone).</summary>
+    /// <summary>The garage's pictures for <c>node tools/unity.js shot</c> (<c>GD_SHOTS=GarageShot</c> takes only these), over the station with 20 000 lode, each on a desktop and on the smallest phone (-phone: 1334 x 750 = 667 x 375 at 2x):
+    /// the ship flown, owning only the Nano (out/unity/garage.png), a class for sale (garage-buy.png), one out of reach (garage-locked.png), the biggest class with the longest name (garage-big.png, also on the tightest phone, 844 x 390: -tight); after buying a Micro and boarding it
+    /// (garage-boarded.png, and the Micro on the dock and in Fit: hud-boarded.png, fit-boarded.png); then the Micro lost (garage-lost.png) and its repair half done, the robots at work (garage-repair.png, garage-repair-tight.png).</summary>
     public static class GarageShot
     {
         [SnapshotShot(12)]
@@ -28,6 +30,8 @@ namespace GD.Features.Garage.Editor
                 Both(root, cam, hud, "garage", "nano");
                 Both(root, cam, hud, "garage-buy", "micro");
                 Both(root, cam, hud, "garage-locked", "bigt");
+                Both(root, cam, hud, "garage-big", "maxt");
+                Tight(root, cam, hud, "garage-big-tight", "maxt");
                 sim.Send(new Command(GarageFeature.BuyOf("micro"), 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(GarageFeature.BoardOf("micro"), 1));
@@ -38,17 +42,40 @@ namespace GD.Features.Garage.Editor
                 hud.Close();
                 sim.Send(new Command(GarageFeature.BoardOf("nano"), 1));   // back in the Nano: the pictures after these expect it
                 root.Driver.Step(2);
+                Lose(sim, "micro");
+                Both(root, cam, hud, "garage-lost", "micro");   // the dock dark round the lost Micro, the key reads Repair
+                sim.Send(new Command(GarageFeature.BuyOf("micro"), 1));
+                root.Driver.Step(2);
+                Both(root, cam, hud, "garage-repair", "micro", 2.5f);   // half of the five seconds: the robots at work
+                Tight(root, cam, hud, "garage-repair-tight", "micro", 2.5f);
+                GarageView.Forget();
                 hud.Close();
                 HudShot.Go(root, hud, false);
             });
         }
 
-        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship)
+        /// <summary>The class lost in a fight, as the Sim keeps it (still the player's, to repair for a share of its price).</summary>
+        static void Lose(Simulation sim, string ship)
+        {
+            ref var g = ref sim.World.Find<Hangar>().Get(1);
+            g.Owned?.Remove(ship);
+            (g.Lost ??= new List<string>()).Add(ship);
+            g.Version++;
+        }
+
+        /// <summary>The tightest phone: 844 x 390 art pixels at one real pixel each.</summary>
+        static void Tight(GameRoot root, Camera cam, HudView hud, string name, string ship, float seconds = -1f)
+        {
+            ShipPicture.FreeAll();
+            HudShot.Take(root, cam, hud, 844, 390, true, name, h => ScreenRemote.Open(GarageView.Screen, seconds, ship));
+        }
+
+        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship, float seconds = -1f)
         {
             ShipPicture.FreeAll();   // the screen of the picture before this one was never destroyed (edit mode): its pictures still hold the layers
-            HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => ScreenRemote.Open(GarageView.Screen, -1f, ship));
+            HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => ScreenRemote.Open(GarageView.Screen, seconds, ship));
             ShipPicture.FreeAll();
-            HudShot.Take(root, cam, hud, 2340, 1080, true, name + "-phone", h => ScreenRemote.Open(GarageView.Screen, -1f, ship));
+            HudShot.Take(root, cam, hud, 1334, 750, true, name + "-phone", h => ScreenRemote.Open(GarageView.Screen, seconds, ship));
         }
     }
 }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: GarageModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: place_garage
+    model: {fileID: 7182421942903200621, guid: 9134fe51ccc64424db7fc35c3459d118, type: 3}
+  - id: robot_arm
+    model: {fileID: 6090191009125238575, guid: 9256da71865fd49909ce549d8054cb39, type: 3}
+  - id: robot_drone
+    model: {fileID: 5904754469933959345, guid: 17e9c5727431f4fcc8f687e77c80e7c1, type: 3}

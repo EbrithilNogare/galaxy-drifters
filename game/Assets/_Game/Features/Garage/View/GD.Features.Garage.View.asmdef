@@ -1,6 +1,6 @@
 {
     "name": "GD.Features.Garage.View",
     "rootNamespace": "GD.Features.Garage.View",
-    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Garage.Sim", "Unity.InputSystem", "UnityEngine.UI"],
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Garage.Sim", "Unity.InputSystem", "UnityEngine.UI", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
     "autoReferenced": true
 }
