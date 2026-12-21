@@ -12,23 +12,28 @@ namespace GD.Features.Missions.View
     {
         // ---- Done
 
-        void Done(in Orders o, int top, int w)
+        void Done(in Orders o, int top, int w, int h)
         {
             var y = top;
             if (o.MainDone.Count == 0 && o.ContractsDone == 0) { Kit.Text(root, "Nothing done yet. Earth keeps count anyway.", w / 2f, top + 40 * z, Palette.Dim, z, .5f); return; }
-            Kit.Text(root, "Main missions", 4 * z, y, Palette.Dim, z);
+            Transform page = root;
+            UiScroll scroll = null;
+            if (big) { scroll = UiScroll.Make(root, 0, top, w, h); page = scroll.Content; y = 0; }   // a phone's lists are longer than its room
+            Kit.Text(page, "Main missions", 4 * z, y, Palette.Dim, z);
             y += 12 * z;
             foreach (var m in view.Data.Get(MainMission.Topic()))
             {
                 if (!o.MainDone.Contains(m.Id)) continue;
-                var card = Kit.Card(root, 0, y, w, 30 * z, 6, FrameStyle.Row);
+                var learn = big ? UiWords.WrapChars(m.Learn, (w - 20 * z) / (UiFont.Advance * z)) : new System.Collections.Generic.List<string> { m.Learn };   // a phone's words wrap
+                var card = Kit.Card(page, 0, y, w, (17 + 11 * learn.Count + 2) * z, 6, FrameStyle.Row);
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
                 Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
-                Kit.Text(card.transform, m.Learn, 10 * z, 17 * z, Palette.Dim, z);
-                y += 34 * z;
+                for (int i = 0; i < learn.Count; i++) Kit.Text(card.transform, learn[i], 10 * z, (17 + 11 * i) * z, Palette.Dim, z);
+                y += (17 + 11 * learn.Count + 2 + 4) * z;
             }
             y += 8 * z;
-            Kit.Text(root, "Contracts done  " + o.ContractsDone, 4 * z, y, Palette.Normal, z);
+            Kit.Text(page, "Contracts done  " + o.ContractsDone, 4 * z, y, Palette.Normal, z);
+            scroll?.SetContentHeight(y + 12 * z);
         }
 
         // ---- parts

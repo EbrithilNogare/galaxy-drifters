@@ -168,7 +168,7 @@ namespace GD.Features.Missions.Editor
         }
 
         /// <summary>The Fit Check (out/unity/fitcheck-*.png): Copper from the Narrows with one of the two fuel cells it asks and the hold too full for a contract (FIX chips, desktop and phone, Active and Contracts),
-        /// then with two cells and an empty hold (READY).</summary>
+        /// then with two cells and an empty hold (READY). The phone's deck has its own pictures (MissionsDeckShot.cs).</summary>
         [SnapshotShot(45)]
         public static void FitCheck(GameRoot root, Camera cam)
         {
@@ -202,14 +202,6 @@ namespace GD.Features.Missions.Editor
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fitcheck-ready", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "fitcheck-ready-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Contract(0)); });
-                foreach (var n in new[] { 250, 400 }) o.Active.Add(new Job { Resource = "iron", N = n, Pay = n * 12 / 10, Line = 0 });   // the longest list: the main order and all three slots, then two contracts and the Take button
-                o.Version++;
-                root.Driver.Step(2);
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "fitcheck-list-full-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "fitcheck-list-full-end-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); Screen()?.ScrollOrdersToEnd(); });
-                o.Active.RemoveAt(2); o.Version++;
-                root.Driver.Step(2);
-                HudShot.Take(root, cam, hud, 2340, 1080, true, "fitcheck-list-take-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); Screen()?.ScrollOrdersToEnd(); });
                 HudShot.Go(root, hud, false);
             });
         }

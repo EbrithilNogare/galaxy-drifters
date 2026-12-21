@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GD.Features.Missions.View
 {
     /// <summary>The Missions screen: tabs Active, Contracts and Done on top. Active is the dispatch console (design 01): the orders on the left grouped Main and Contracts, the chosen one on the right
-    /// as the tactical briefing (MissionsDetail.cs): Situation, Mission, Conditions, Support, Payment, then the buttons Hand in, Set course, Track and Drop.
+    /// as the tactical briefing (MissionsDetail.cs): Situation, Mission, Conditions, Support, Payment, then the buttons Hand in, Set course, Track and Drop. On a phone the screen is the thumb deck (MissionsDeck.cs).
     /// Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines. Rebuilt when the orders, the hold or the dock change.</summary>
     public sealed partial class MissionsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
@@ -23,7 +23,7 @@ namespace GD.Features.Missions.View
         int offer = -1;  // the row open on Contracts: an offer index, or -2 - i for contract i
         long shown = -1;
         RectTransform root;
-        UiScroll orders;   // the left column of Active: it scrolls when the main order and three contracts do not fit (a phone); its place is kept across rebuilds
+        UiScroll orders;   // the left column of Active: it scrolls when the main order and three contracts do not fit; its place is kept across rebuilds
         float ordersAt;
 
         public int Tab => tab;
@@ -58,15 +58,6 @@ namespace GD.Features.Missions.View
         {
             offer = offerIndex;
             Build();
-        }
-
-        /// <summary>Scrolls the orders list of Active to the end (the pictures use it); true when it scrolls.</summary>
-        public bool ScrollOrdersToEnd()
-        {
-            if (orders == null || !orders.Scrolls) return false;
-            ordersAt = orders.Content.sizeDelta.y - orders.Viewport.rect.height;
-            orders.Content.anchoredPosition = new Vector2(0, ordersAt);
-            return true;
         }
 
         Simulation Sim => view.Driver.Sim;
@@ -109,11 +100,13 @@ namespace GD.Features.Missions.View
         {
             if (orders != null) ordersAt = orders.Content.anchoredPosition.y;
             orders = null;
+            SaveCard();
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i).gameObject; if (Application.isPlaying) Destroy(child); else DestroyImmediate(child); }
             shown = Key();
             if (!Orders(out var o)) return;
             ship = Loadout.Read(view.Data, Sim.World, view.Player);
             int w = (int)root.sizeDelta.x, h = (int)root.sizeDelta.y, x = 0;
+            if (big) { Phone(o, w, h); return; }   // a phone: the thumb deck (MissionsDeck.cs)
             string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
             {
@@ -123,7 +116,7 @@ namespace GD.Features.Missions.View
             }
             int top = rh + 10 * z;
             if (tab == TabContracts) Contracts(o, top, w, h - top);
-            else if (tab == TabDone) Done(o, top, w);
+            else if (tab == TabDone) Done(o, top, w, h - top);
             else Active(o, top, w, h - top);
             if (o.Message != null) Kit.Text(root, o.Message, w, (rh - 7 * z) / 2f, Palette.Bad, z, 1);
         }

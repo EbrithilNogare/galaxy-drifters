@@ -49,15 +49,15 @@ namespace GD.Features.Missions.View
                 var c = StateColour(r.State);
                 var have = "asks " + r.Asks + "  have " + r.Have;
                 var state = r.State == ReadyState.Ok ? "OK" : r.State == ReadyState.Fix ? "MISSING" : "CANNOT";
-                Kit.Text(root, r.What, x, y, Palette.Dim, t);
-                Kit.Text(root, have, x + lw, y, Palette.White, t);
-                Kit.Text(root, state, x + w, y, c, t, 1);
+                Kit.Text(Pane, r.What, x, y, Palette.Dim, t);
+                Kit.Text(Pane, have, x + lw, y, Palette.White, t);
+                Kit.Text(Pane, state, x + w, y, c, t, 1);
                 var stateW = UiFont.WidthUnits(state, t) + 10 * t;
                 if (r.FixText == null) { y += 11 * t; continue; }
                 var fits = lw + UiFont.WidthUnits(have, t) + 10 * t + UiFont.WidthUnits(r.FixText, t) + stateW <= w;   // the way out shares the line when it fits (the phone has little height), else it goes under
-                if (fits) { Kit.Text(root, r.FixText, x + w - stateW, y, Palette.Dim, t, 1); y += 11 * t; continue; }
+                if (fits) { Kit.Text(Pane, r.FixText, x + w - stateW, y, Palette.Dim, t, 1); y += 11 * t; continue; }
                 y += 11 * t;
-                foreach (var line in UiWords.WrapChars(r.FixText, Mathf.Max(8, (w - lw) / (UiFont.Advance * t)))) { Kit.Text(root, line, x + lw, y, Palette.Dim, t); y += 11 * t; }
+                foreach (var line in UiWords.WrapChars(r.FixText, Mathf.Max(8, (w - lw) / (UiFont.Advance * t)))) { Kit.Text(Pane, line, x + lw, y, Palette.Dim, t); y += 11 * t; }
             }
             return y;
         }
