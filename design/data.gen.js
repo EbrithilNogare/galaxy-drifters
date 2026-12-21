@@ -1563,6 +1563,11 @@ window.GDD_DATA = {
      "metres": 3.5
     },
     {
+     "kind": "hall",
+     "colour": "#e6eefc",
+     "metres": 60
+    },
+    {
      "kind": "gas",
      "colour": "#ffffff",
      "metres": 3

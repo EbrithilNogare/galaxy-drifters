@@ -524,3 +524,23 @@ MonoBehaviour:
     path: Lab/lab.glb
     model: {fileID: -8271695732779509171, guid: 69eee8a5ae52c45d7a8eda40bedb47c1, type: 3}
     parts: {fileID: 8771091787928289351, guid: 5fa4a8f95fc4b4c8897523cbceaf0478, type: 3}
+  - group: Places
+    name: Place Garage
+    path: Places/place_garage.glb
+    model: {fileID: 7182421942903200621, guid: 9134fe51ccc64424db7fc35c3459d118, type: 3}
+    parts: {fileID: 0}
+  - group: Places
+    name: Place Trade
+    path: Places/place_trade.glb
+    model: {fileID: 1905344390096077996, guid: d8ae99033ae6a44b5953c91a4b68aa56, type: 3}
+    parts: {fileID: 0}
+  - group: Places
+    name: Robot Arm
+    path: Places/robot_arm.glb
+    model: {fileID: 6090191009125238575, guid: 9256da71865fd49909ce549d8054cb39, type: 3}
+    parts: {fileID: 0}
+  - group: Places
+    name: Robot Drone
+    path: Places/robot_drone.glb
+    model: {fileID: 5904754469933959345, guid: 17e9c5727431f4fcc8f687e77c80e7c1, type: 3}
+    parts: {fileID: 0}

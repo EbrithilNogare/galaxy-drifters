@@ -59,6 +59,12 @@ Harbour first: from above it must read "land here". 150 cells (Earth Station 105
 - **Disc** (`station_disc`, in game as Earth Station, 105 cells): a working wheel: hexagonal landing hub, four spokes, a ring corridor of twelve white pods (homes, berths, cargo yard, fuel tanks), two solar wings, two radiator booms.
 - **Wheel**, **Twin Ring** (`station_rings`), **Open Docks** (`station_piers`): built, not placed.
 
+### Station screens' rooms and robots (built, not placed yet)
+Rooms open to the camera: a back wall and two side walls turned 45 degrees back, no ceiling, nobody in them; every part the screen moves or overlays is its own object.
+- **Garage, Dry dock** (`place_garage`): a hazard-striped dock for any ship (130 x 100 m), four clamp cradles, a gantry crane (bridge, trolley, hook), three huge monitors on the back wall (faces for canvases), a control booth and a hangar door on the side walls.
+- **Trade, Pedestal hall** (`place_trade`): eight hexagonal pedestals in two rows (`item_<n>` for the module, a price plate face each), a ring scanner over an ore tray at the back (`sell_ore`), a price board.
+- **Repair robots:** an arm (`robot_arm`, one object per joint) and a hexagonal drone with four ducted fans (`robot_drone`).
+
 ### Space (in game, as backdrop)
 Dull and simple so ships and rocks stand out.
 - **Sun:** in game a shader disc (`data/sun.json` look, `GD/Sun`: white-hot core, yellow-orange rim, corona), not a model. The faceted `sun_star` ball (three shade patches, tinted by the star) exists but is not placed.
@@ -75,7 +81,7 @@ Dull and simple so ships and rocks stand out.
 - **The Sunlighter base** (200 cells): nested hexagonal rings and monolith slabs, aligned and floating apart, a dark well in the middle; pale stone (`sl_stone*`), one cold white line (`sl_glow`). No windows or doors: they were never your size.
 
 ### Files (`art/`)
-`catalog.py` (the model list), `gear.py`, `rocks.py`, `loot.py`, `stations.py`, `space.py`, `aliens.py`, `hush.py`, `crew.py`, `race_<id>.py`, `review.py` (check sheet), `check_model.py`, `render_views.py`, `export.py` (writes the `.glb` files, copies of library parts as `part:` nodes). To improve a model change its family file and render again; to add one register it in `catalog.py` and write its spec first (`06-art-style.md`).
+`catalog.py` (the model list), `gear.py`, `rocks.py`, `loot.py`, `stations.py`, `space.py`, `aliens.py`, `hush.py`, `crew.py`, `places.py`, `race_<id>.py`, `review.py` (check sheet), `check_model.py`, `render_views.py`, `export.py` (writes the `.glb` files, copies of library parts as `part:` nodes). To improve a model change its family file and render again; to add one register it in `catalog.py` and write its spec first (`06-art-style.md`).
 
 ## Planned
 - Placing the alien (the Krett and Wenna stations stand in the Kilns), Hush and Sunlighter models when their galaxies are built (M5–M10), black holes in each galaxy, the other station looks as the owners' stations.

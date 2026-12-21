@@ -12,7 +12,7 @@ namespace GD.App.Sim.Tests
         public void TheRepoLampsHaveEveryKindTheModelsUse()
         {
             var lamps = LampTuning.Of(AppSimTests.RepoData());
-            foreach (var kind in new[] { "warm", "cool", "lab", "red", "teal", "lamp", "gas" })   // art/shipkit.py, art/lab.py
+            foreach (var kind in new[] { "warm", "cool", "lab", "red", "teal", "lamp", "gas", "hall" })   // art/shipkit.py, art/lab.py, art/places.py
                 Assert.That(lamps.Of(kind), Is.Not.Null, kind);
             Assert.That(lamps.Of("nothing"), Is.Null);
             Assert.That(lamps.CellMetres, Is.EqualTo(7.27f).Within(1e-4f), "design/gdd-data.js art.scale.cell");

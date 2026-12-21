@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab', 'crew'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
+FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab', 'crew', 'places'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
 MODELS = {}      # id -> (group, family, fn, role)
 _loaded = False
 
@@ -73,7 +73,7 @@ def build(mid, picture=False):
     ob = fn(mid)
     if mid in CLIPPED:
         for o in [ob] + list(ob.children_recursive): o['allow_clip'] = True
-    if fam in ('space', 'lab'): ob['ao_flat'] = True   # plain white AO in the game (export.py): the backdrops, and the lab room (its pick is lit without shadows; a closed room's AO turns its floors black); kit.ready() does the same for pictures
+    if fam in ('space', 'lab') or group == 'place': ob['ao_flat'] = True   # plain white AO in the game (export.py): the backdrops, and the lab room (its pick is lit without shadows; a closed room's AO turns its floors black); kit.ready() does the same for pictures
     e, budgets = spec(group)
     n, ext = tris(ob), extent(ob)
     if role:

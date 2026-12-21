@@ -7,6 +7,7 @@
       { "kind": "red",  "colour": "#ff6a52", "metres": 10 },
       { "kind": "teal", "colour": "#62e3d2", "metres": 10 },
       { "kind": "lamp", "colour": "#ffcf86", "metres": 3.5 },
+      { "kind": "hall", "colour": "#e6eefc", "metres": 60 },
       { "kind": "gas",  "colour": "#ffffff", "metres": 3 }
     ] }
 ]
