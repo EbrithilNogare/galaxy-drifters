@@ -25,6 +25,8 @@ article.v h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:cen
 article.v h3 i{font-style:normal;background:var(--line);color:var(--tx);border-radius:3px;padding:0 7px;font-size:13px}
 article.v img{width:100%;height:auto;display:block;border:1px solid #14323f;background:#000;cursor:zoom-in;image-rendering:auto}
 article.v.big{grid-column:1/-1}
+blockquote{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--cy);background:#08131c;font-size:15px}
+.grid.txt{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 article.v.big img{cursor:zoom-out}
 article.v p{margin:6px 0 0;font-size:13.5px}
 article.v p b{color:var(--dim);font-weight:600;margin-right:6px}
@@ -57,6 +59,38 @@ const TOPICS=[
  {id:'pulse',name:'Pulse',what:'A shockwave ring expands from the ship and shoves a grid of dots, then white.',judge:'Clean and distinctive. About the last 15% is a flat pale wash.'},
  {id:'pixels',name:'Pixel sweep',what:'A pixel-block wipe in the GUI\'s own pixel style, with a good dissolve on arrival.',judge:'Reads as GUI art. The screen is mostly white from 0.6, so the second half shows little.'},
  {id:'fold',name:'Fold',what:'The picture pinches to a slit, a line and a point, then blooms open on the new system.',judge:'Weakest: reads as a CRT switching off, and the picture is hidden from about 0.5.'}
+ ]},
+{id:'earth-voice',card:'#4',name:'How Earth sounds in the missions',
+ q:'The chapter-1 asks from Earth, in three tones. The world stays dark and calm; Earth keeps a little dry corporate humour (docs/design/09-world.md, Voice). Pick one tone per mission, or write a mix in the note (for example: A for the Mining Office, C for Survey). The history lines (what the page says afterwards) stay as they are.',
+ slots:[
+  {id:'m1',label:'Pick for Night shift (Mining Office, collect Iron)'},
+  {id:'m2',label:'Pick for Past Mars (Control, deliver parts)'},
+  {id:'m3',label:'Pick for Copper from the Narrows (Mining Office, collect)'},
+  {id:'m4',label:'Pick for An impossible star (Survey, find)'},
+  {id:'m5',label:'Pick for The Sieve (Control, hunt)'},
+  {id:'m6',label:'Pick for A pulse in the Fence (Survey, find, secret)'}],
+ variants:[
+  {id:'memo',name:'The memo',what:'Forms, policy and soft threats said in the voice of an office. The funniest; the humour grows as the danger does.',texts:{
+   m1:'Mining Office, Form 12-B. Please bring Iron to Earth Station before the cities on the water finish being cold. Thank you for your continued engagement.',
+   m2:'Control. Parts for the miners past Mars, please. They have missed their check-in. By policy a missed check-in is a conversation to be had in person.',
+   m3:'Mining Office. 200 Copper from the Narrows. The charts there are three hundred years old and, in the spirit of continuous improvement, wrong. Please trust your eyes.',
+   m4:'Survey. Our charts list a system in the Fence as not possible. Please attend and confirm. Please do not take this personally; we have not.',
+   m5:'Control. The Wakeful have closed the Sieve. Please reopen it. Earth regrets that no one else is available. Earth has checked twice.',
+   m6:'Survey. Something in that system pulses every eleven minutes, for nobody, and has filed no report. Please locate it. Carefully. This is a request, not a request.'}},
+  {id:'dry',name:'Deadpan (today)',what:'Short, plain, one dry turn at the end. What the game says now.',texts:{
+   m1:'Bring Iron to Earth Station. The cities on the water are cold tonight.',
+   m2:'Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.',
+   m3:'200 Copper from the Narrows. The charts there are old. Trust your eyes.',
+   m4:'The Fence has a system our charts call impossible. Go and tell us we are wrong.',
+   m5:'The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.',
+   m6:'Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.'}},
+  {id:'warm',name:'The tired office',what:'Overworked people who like you and say so sideways. Warmer, quieter jokes; the worry shows.',texts:{
+   m1:'Iron, please. The cities on the water are cold, and the night shift has started wearing its coats indoors.',
+   m2:'These parts go to the miners past Mars. They have not answered in a day. Probably the radio. Probably. Take the good parts.',
+   m3:'200 Copper from the Narrows, please. The charts are old. Everyone who made them is older. Trust your eyes.',
+   m4:'There is a system in the Fence our charts call impossible. Fly there and tell us we are wrong. Nobody here would mind being wrong.',
+   m5:'The Wakeful have closed the Sieve. Open it. Earth is sorry it is you. Earth would like you to come back.',
+   m6:'Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.'}}
  ]}
 ];
 const $=id=>document.getElementById(id);
@@ -70,14 +104,15 @@ function build(){
   const sum=el('div','sum');sum.id='sum-'+t.id;sec.append(sum);
   for(const s of t.slots){
    sec.append(el('div','slot',s.label));
-   const grid=el('div','grid');
+   const grid=el('div','grid'+(t.variants[0].texts?' txt':''));
    t.variants.forEach((v,i)=>{
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
-    const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.id+' filmstrip';img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
-    img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);
-    const p1=el('p');p1.append(el('b','','Look'),document.createTextNode(v.what));a.append(p1);
-    const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);
+    if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
+    else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.id+' filmstrip';img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
+    img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);}
+    if(v.what){const p1=el('p');p1.append(el('b','',v.texts?'Tone':'Look'),document.createTextNode(v.what));a.append(p1);}
+    if(v.judge){const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);}
     const row=el('div','row');const b=el('button','pk','Pick '+v.name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>save(t.id+'-'+s.id,{variant:(picks[t.id+'-'+s.id]||{}).variant===v.id?'':v.id}));row.append(b);a.append(row);
     grid.append(a);
    });
