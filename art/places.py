@@ -1,4 +1,4 @@
-# The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, robot_arm.md, robot_drone.md):
+# The rooms of the station screens and their robots (specs art/specs/place_garage.md, place_trade.md, robot_arm.md, robot_drone.md) and the Missions screen's table (table_holo.md):
 #   place_garage  the Garage's Dry dock (the user's round-6 pick #1): dock, cradles, gantry crane, three huge monitors
 #   place_trade   the Trade's Pedestal hall (#10) with the Assay lab's ring scanner (#4)
 #   robot_arm     a repair arm, one object per joint;  robot_drone  a small hexagonal repair drone
@@ -411,6 +411,72 @@ def build_drone(name='robot_drone'):
     _empty('weld', root, (0, -2.3, -.2))
     return root
 
+# ---------------------------------------------------------------- table_holo: the Missions screen's projector table (spec art/specs/table_holo.md), front = -y
+def arc_seg(r0, r1, a0, a1, n=3):
+    """An outline between two radii and two angles (degrees), counter-clockwise."""
+    A = [math.radians(a0 + (a1 - a0) * k / n) for k in range(n + 1)]
+    return [(r1 * math.cos(a), r1 * math.sin(a)) for a in A] + [(r0 * math.cos(a), r0 * math.sin(a)) for a in reversed(A)]
+
+def table_room(b):
+    with b.flat():
+        b.prism(ring_pts(8.5, 36), -.3, 0, DARK, top='deck')
+        b.ring(ring_pts(8.5, 36), ring_pts(8.2, 36), 0, .06, BLK)
+    b.ring(ring_pts(6.6, 36), ring_pts(6.52, 36), 0, .02, 'trim_glow')                          # one thin light line in the floor
+    for k in range(24):                                                                        # the grating: bars from the table's foot to the floor's edge
+        a = 2 * pi * k / 24; c, s = math.cos(a), math.sin(a)
+        p = lambda r, w: (r * c - w * s, r * s + w * c, .012)
+        quad(b, p(6.7, -.05), p(8.1, -.05), p(8.1, .05), p(6.7, .05), BLK, (0, 0, 1))
+    for n, a in enumerate((38, 64, 90, 116, 142)):                                              # the racks behind, one arc, not two alike
+        h = (2.1, 2.6, 2.3, 2.6, 2.0)[n]
+        with b.at((7.5 * math.cos(math.radians(a)), 7.5 * math.sin(math.radians(a)), 0), rz=math.radians(a - 90)):
+            with b.flat():
+                b.box(0, 0, 0, 2.7, 1.0, h, BLK, chamfer=.06)
+                b.box(0, -.52, .15, 2.4, .08, h - .4, BLK)
+                b.box(-.45, .05, h, 1.2, .6, .1, DARK); b.box(.75, .05, h, .5, .6, (.22, .1, .3, .1, .22)[n], MID if n % 2 else DARK)   # vents and a junction box on top
+                for j in range(4): b.box(-.9 + j * .3, .05, h + .1, .12, .5, .03, BLK)
+            for j in range(int((h - .5) / .42)):
+                z = .3 + j * .42
+                b.box(-.1, -.6, z, 1.9, .08, .3, (DARK, MID, DARK, DARK, MID)[(n + j) % 5])
+                if (n * 3 + j) % 4 != 1: b.box(1.0, -.6, z + .1, .12, .06, .1, ('lamp_g', 'lamp_y', 'light_blue')[(n + j) % 3])
+            quad(b, (-1.2, -.55, h - .16), (1.2, -.55, h - .16), (1.2, -.55, h - .1), (-1.2, -.55, h - .1), 'trim_glow', (0, -1, 0))
+    for sx in (-1, 1):                                                                         # power cables from the racks to the feet
+        b.cyl((sx * 2.2, 6.7, .12), (sx * 2.6, 4.6, .12), .1, .1, 6, BLK); b.cyl((sx * 2.6, 4.6, .12), (sx * 2.7, 2.9, .3), .1, .1, 6, BLK)
+        b.box(sx * 2.6, 4.6, 0, .5, .3, .22, YEL)
+
+def table_body(b):
+    for k in range(4):                                                                         # four feet
+        with b.at(rz=pi / 4 + k * pi / 2):
+            b.box(3.7, 0, 0, 1.5, 1.1, .2, BLK, chamfer=.05)
+            b.box(3.5, 0, .2, 1.0, .8, .25, MID, chamfer=.05)
+            b.box(4.12, 0, .3, .1, .5, .16, YEL)
+    with b.flat():
+        b.prism(ring_pts(4.2, 24), .45, .7, BLK)                                               # the well's floor
+        b.ring(ring_pts(4.75, 24), ring_pts(4.1, 24), .55, 1.0, DARK)
+    b.ring(ring_pts(4.78, 24), ring_pts(4.7, 24), .74, .8, 'trim_glow')                          # a light line under the rim
+    b.prism(ring_pts(1.0, 16), .7, .82, DARK); b.prism(ring_pts(.62, 16), .82, .86, 'light_blue')  # the main lens
+    for k in range(12):                                                                        # twelve small lenses in the well
+        a = 2 * pi * k / 12
+        b.prism(ring_pts(.24, 8, 3.1 * math.cos(a), 3.1 * math.sin(a)), .7, .8, MID); b.prism(ring_pts(.12, 8, 3.1 * math.cos(a), 3.1 * math.sin(a)), .8, .83, 'light_blue')
+    for k in range(12):                                                                        # the rim: twelve console segments with gaps
+        a0 = k * 30 - 90 - 14; a1 = a0 + 28
+        with b.flat():
+            b.prism(arc_seg(4.15, 5.0, a0, a1), 1.0, 1.3, MID if k % 3 else DARK, top=DARK)
+        b.prism(arc_seg(4.15, 4.24, a0 + 1, a1 - 1), 1.3, 1.34, 'trim_glow')
+        with b.at(rz=math.radians(a0 + 14)):                                                   # keys on the top, every segment its own set
+            for j in range(5):
+                if (k * 5 + j * 3) % 7 < 2: continue
+                b.box(4.62, -.8 + j * .4, 1.3, .3, .26, .05, (STEEL, BLK, STEEL, 'lamp_y' if k % 4 == 1 else BLK, STEEL)[j])
+            if k % 2 == 0: b.box(5.02, 0, 1.05, .06, 1.2, .14, BLK)
+
+def build_table(name='table_holo'):
+    root = _root(name)
+    _mesh('table_room', root, table_room)
+    _mesh('table_body', root, table_body)
+    _empty('holo', root, (0, 0, 1.42))
+    _empty('light_cool_0', root, (0, 0, 2.4))
+    for n, x in enumerate((-4.6, 4.6)): _empty('light_hall_%d' % n, root, (x, 4.6, 3.4))
+    return root
+
 # ---------------------------------------------------------------- picture poses (never exported): the rooms in use
 MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game', 'Assets', '_Game', 'Art', 'Models')
 
@@ -444,3 +510,4 @@ register('place_garage', 'place', build_garage, pose=pose_garage)
 register('place_trade', 'place', build_trade, pose=pose_trade)
 register('robot_arm', 'robot', build_arm)
 register('robot_drone', 'robot', build_drone)
+register('table_holo', 'table', build_table)

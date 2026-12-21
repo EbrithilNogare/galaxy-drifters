@@ -63,6 +63,7 @@ Harbour first: from above it must read "land here". 150 cells (Earth Station 105
 Rooms open to the camera: a back wall and two side walls turned 45 degrees back, no ceiling, nobody in them; every part the screen moves or overlays is its own object.
 - **Garage, Dry dock** (`place_garage`): a hazard-striped dock for any ship (130 x 100 m), four clamp cradles, a gantry crane (bridge, trolley, hook), three huge monitors on the back wall (faces for canvases), a control booth and a hangar door on the side walls.
 - **Trade, Pedestal hall** (`place_trade`): eight hexagonal pedestals in two rows (`item_<n>` for the module, a price plate face each), a ring scanner over an ore tray at the back (`sell_ore`), a price board.
+- **Missions, Holo table** (`table_holo`): a round projector table, 10 m across, on a grating floor with an arc of equipment racks behind; the game draws the hologram over its anchor `holo`.
 - **Repair robots:** an arm (`robot_arm`, one object per joint) and a hexagonal drone with four ducted fans (`robot_drone`).
 
 ### Space (in game, as backdrop)
