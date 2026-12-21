@@ -1746,6 +1746,42 @@ window.GDD_DATA = {
      "text": "Heat: your engines run slower here."
     }
    ],
+   "ruleNames": [
+    {
+     "id": "radiation",
+     "text": "Radiation: shield drains"
+    },
+    {
+     "id": "dark",
+     "text": "Dark: short sight"
+    },
+    {
+     "id": "heat",
+     "text": "Heat: engines slow"
+    }
+   ],
+   "foeNames": [
+    {
+     "id": "maxf",
+     "text": "Wakeful leader"
+    },
+    {
+     "id": "bigs",
+     "text": "Wakeful hunter"
+    },
+    {
+     "id": "kiter",
+     "text": "Wakeful kiter"
+    },
+    {
+     "id": "mili",
+     "text": "Wakeful raider"
+    },
+    {
+     "id": "midt",
+     "text": "mining crew"
+    }
+   ],
    "shapeNames": [
     {
      "id": "spiral",

@@ -41,15 +41,16 @@ namespace GD.Features.Map.View
         void GalaxyLayer(int g)
         {
             ReadFlags();
+            starNames.Clear(); flagRects.Clear();
             var gal = plan.Galaxies[g];
             int top = big ? 70 : 44, side = big ? 190 : 110;
             var where = Draw(layer, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, PixelsPerUnit(), out var used);
             galaxyCentre = used.center;
             Say(layer, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
-            Say(layer, gal.Charted ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
+            Say(layer, Charted(gal) ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
             starWhere = where;
             RouteLines(where);
-            foreach (var s in plan.SystemsOf(gal.Id)) Star(layer, s, where[s], gal.Charted, true);
+            foreach (var s in plan.SystemsOf(gal.Id)) Star(layer, s, where[s], Charted(gal), true);
             Flags(where);
         }
 
@@ -80,8 +81,16 @@ namespace GD.Features.Map.View
             if (full && charted)
             {
                 var name = node.Name.ToUpperInvariant();
-                Say(parent, name, p.x, p.y + 17 * k, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
-                if (s == here) Say(parent, "You are here", p.x, p.y + 17 * k + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
+                var label = Say(parent, name, p.x, p.y + 17 * k, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
+                label.name = "Name " + node.Id;
+                var wide = UiFont.WidthUnits(name, ts);
+                starNames.Add((label, new Rect(p.x - wide / 2f, p.y + 17 * k, wide, UiFont.Cap * ts), s));
+                if (s == here)
+                {
+                    var here0 = Say(parent, "You are here", p.x, p.y + 17 * k + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
+                    var w2 = UiFont.WidthUnits("You are here", ts * .9f);
+                    starNames.Add((here0, new Rect(p.x - w2 / 2f, p.y + 17 * k + UiFont.Cap * ts + 4, w2, UiFont.Cap * ts * .9f), s));
+                }
             }
             if (full) Hit(parent, p.x, p.y, 44 * k, () => { st.SystemPicked = s; Build(); });
         }

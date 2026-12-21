@@ -41,3 +41,5 @@ How to work here, one short line each. Delete what no longer helps.
 - A shot that presses a screen's key (`onClick.Invoke`) rebuilds the screen: `return` after the first press, or the loop reads destroyed buttons and the whole `shot` run aborts.
 - Phone pictures at any size: `HudShot.Take(root, cam, hud, 844, 390, true, name, ...)` (1 px per unit = the tightest phone); a View test cannot run here (`unity.js test` runs all), so read it twice.
 - A many-picture shot (dozens of `HudShot.Take`, 2 s each) goes behind an env var (`GD_JUMPLOOKS=1 node tools/unity.js shot` passes it), so the normal `shot` stays fast; a View type for one-off checks: a temp Editor method via `unity.js run` (then delete it and its `.meta`).
+- `Kit.Icon(..., k)` with `(h - 8) / Icons.Size` is int division = 0 = invisible icon: write `(h - 8f)`.
+- `unity.js shot` always runs every shot (about 2.5 min): batch several layout tweaks per run; crop with `node_modules/sharp` and look at 1:1.

@@ -106,6 +106,12 @@ namespace GD.Features.Sol.View
             foreach (var z in view.Data.Get(Zone.Topic()))
                 if (ColorUtility.TryParseHtmlString(z.Color, out var zc)) hud.Zone(z.Id, z.Name, zc, z.Rule);
             Name();
+            foreach (var s in view.Data.Get(StarSystem.Topic()))   // the Map's plate says who lives there
+            {
+                var ids = new List<string>();
+                foreach (var c in s.AllCast()) if (c.Kind == CastKind.Crew) ids.Add(c.FoeId);
+                hud.Foes(s.Id, ids.ToArray());
+            }
             hud.Map((sim, player, into) =>
             {
                 var stations = sim.World.Find<Station>();

@@ -10,7 +10,7 @@ namespace GD.Features.Map.View
 {
     /// <summary>The inside of the Map screen (docs/design/03-universe-zones.md → Map; decisions 2026-12-15): a dark glass stage on which light is projected. Three levels, chosen by three icon keys at the right (System, Galaxy,
     /// Universe; their names on hover or a long press): the system you are in as a flat circle you tap to fly to (MapSystem.cs, where it opens), one galaxy (its stars as the dot-matrix hologram, its systems as points of light
-    /// joined by jump links, the system you are in ringed) and the four galaxies. A press on a system or a galaxy opens its card (MapCard.cs). Travel between systems is not built (M6), so every route is dashed and the card says so.
+    /// joined by jump links, the system you are in ringed) and the four galaxies. A press on a system opens its plate (MapPlate.cs, MapPlace.cs), a press on a galaxy its card (MapCard.cs). Travel between systems is not built (M6), so every route is dashed and the plate says so.
     /// Changing level zooms into or out of the star or galaxy it opens (MapZoom.cs). The clock (the pulse of "you", the breathing stars) follows <see cref="Time.unscaledTime"/> unless a picture holds it (<see cref="Pose"/>).</summary>
     public sealed partial class MapScreen : MonoBehaviour, IScreenPose
     {

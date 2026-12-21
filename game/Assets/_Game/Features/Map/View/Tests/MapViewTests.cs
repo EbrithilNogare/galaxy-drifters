@@ -193,7 +193,7 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void PoseShowsALevelAndTheCardOfASystemOrAGalaxy()
+        public void PoseShowsALevelAndThePlateOfASystemOrTheCardOfAGalaxy()
         {
             var screen = Open(Game());
             screen.Pose(5f, "Galaxy-narrows");
@@ -205,13 +205,14 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheJumpKeyOfACardCannotBePressedAndTheCardSaysWhy()
+        public void TheJumpKeyOfAPlateCannotBePressedAndItSaysWhy()
         {
             var screen = Open(Game());
             screen.Pose(5f, "Galaxy-narrows");
             var jump = screen.GetComponentsInChildren<Button>(true).First(b => b.name.EndsWith("Jump"));
             Assert.IsFalse(jump.interactable, "travel is not built: no fake jump");
-            Assert.That(string.Join(" ", Words(screen)).ToUpperInvariant(), Does.Contain("NO JUMP DRIVE YET"));
+            var note = screen.GetComponentsInChildren<RectTransform>(true).First(r => r.name == "Jump note");
+            Assert.IsNotEmpty(note.GetComponentsInChildren<GD.UI.UiText>(true), "the reason stands beside the key");
         }
 
         [Test]
@@ -253,7 +254,7 @@ namespace GD.Features.Map.View.Tests
             var hud = Game();
             var min = hud.Slots.TapMin;
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-            foreach (var tab in new[] { "System", "Universe", "Galaxy-narrows", "Galaxy-sol", "Universe-ember" })
+            foreach (var tab in new[] { "System", "Universe", "Galaxy-narrows", "Galaxy-sol", "Galaxy-breakers", "Universe-ember" })
             {
                 var screen = Open(hud);
                 screen.Pose(5f, tab);

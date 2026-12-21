@@ -53,9 +53,10 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheChipsKeepOneKindAndAPressOnAFlagOpensTheCardWithTheWayThere()
+        public void TheChipsKeepOneKindAndAPressOnAFlagOpensThePlateWithTheWayThere()
         {
             var hud = Game();
+            hud.DrawThrough(UnityEngine.Object.FindAnyObjectByType<UnityEngine.Camera>(), 1920, 1080, false);   // a stage tall enough for the whole plate
             OrdersOn(hud);
             var screen = Open(hud);
             screen.Pose(5f, "Galaxy");

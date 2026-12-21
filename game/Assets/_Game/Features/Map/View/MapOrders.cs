@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GD.Features.Map.View
 {
     /// <summary>The orders on the Galaxy map (design 03 "Chart Table"): a flag planted on every system that holds the open step of an order or a contract, a glass tag on a pole in the kind's colour with its icon (collect, deliver, hunt, find) and,
-    /// when several orders are in the system, one flag with their count; the tracked order's flag is lit. Five chips on top (All, Collect, Deliver, Hunt, Find) keep one kind. A press on a flag picks its system: the card lists
+    /// when several orders are in the system, one flag with their count; the tracked order's flag is lit. Five chips on top (All, Collect, Deliver, Hunt, Find) keep one kind. A press on a flag picks its system: the plate lists
     /// its orders and the way there (jumps, one fuel cell each), the way is drawn dashed on the map. The steps come from <c>HudSlots.Flags</c> (Core): the Map knows no feature that gives orders.</summary>
     public sealed partial class MapScreen
     {
@@ -68,6 +68,7 @@ namespace GD.Features.Map.View
             if (spot.Tracked) Kit.Glow(parent, x, y, w, h, 5, Palette.A(colour, .55f), big ? 8 : 5);
             var tag = Kit.Cut(parent, x, y, w, h, 5, spot.Tracked ? FrameStyle.Tint(colour, 1f, .55f) : FrameStyle.Tint(colour, picked ? 1f : .7f, .16f));
             tag.name = "Flag " + plan.Systems[spot.System].Id;
+            flagRects.Add(new Rect(x - 2, y - 2, w + 4, pole + 2));
             var icon = Kit.Icon(tag.transform, FlagIcon(spot.Kind), h / 2f + 1, h / 2f, (h - 8) / Icons.Size);
             icon.color = spot.Tracked ? Palette.White : colour;
             if (spot.Count > 1) Say(tag.transform, "x" + spot.Count, h + 2 * ts, (h - UiFont.Cap * ts) / 2f, spot.Tracked ? Palette.White : Palette.Ink);
@@ -108,6 +109,7 @@ namespace GD.Features.Map.View
             var total = 0;
             for (var i = 0; i < widths.Length; i++) { widths[i] = Kit.KeyWidth(names[i], ts); total += widths[i] + (i > 0 ? gap : 0); }
             var x = W - k - 14 - 14 - total;
+            chipsLeft = x;
             for (var i = 0; i < widths.Length; i++)
             {
                 var kind = kinds[i];
@@ -120,32 +122,7 @@ namespace GD.Features.Map.View
             chipsBottom = 14 + h;
         }
 
-        /// <summary>The y under the chips (0 when none are shown): a card keeps below it.</summary>
-        float chipsBottom;
-
-        /// <summary>The orders of a system on its card (kind icon and name, three at most) and the way there; returns the y under them. Nothing when no order is there.</summary>
-        float OrdersBlock(Transform card, int system, float x, float y, float inner)
-        {
-            var id = plan.Systems[system].Id;
-            var local = orderFlags.FindAll(f => f.System == id);
-            if (local.Count == 0) return y;
-            Say(card, "Orders", x, y, Palette.Label, ts * .9f);
-            y += UiFont.Cap * ts * .9f + 5;
-            for (var i = 0; i < local.Count && i < 3; i++)
-            {
-                var icon = Kit.Icon(card, FlagIcon(local[i].Kind), x + 6 * ts, y + UiFont.Cap * ts * .45f, .5f * ts);
-                icon.color = FlagColour(local[i].Kind);
-                y = Paragraph(card, local[i].Title, x + 17 * ts, y, inner - 17 * ts, local[i].Tracked ? Palette.White : Palette.Menu, ts * .9f) + 1;
-            }
-            if (local.Count > 3) { Say(card, "+" + (local.Count - 3) + " more", x + 17 * ts, y, Palette.Dim, ts * .9f); y += UiFont.Cap * ts * .9f + 5; }
-            if (system != here)
-            {
-                var route = here >= 0 ? plan.Route(here, system) : null;
-                var jumps = MapPlan.Jumps(route);
-                var words = jumps < 0 ? "No way from here: another galaxy." : "Route: " + jumps + (jumps == 1 ? " jump, 1 fuel cell" : " jumps, " + jumps + " fuel cells");
-                y = Paragraph(card, words, x, y, inner, jumps < 0 ? Palette.Bad : Palette.Chosen, ts * .9f) + 2;
-            }
-            return y + 4;
-        }
+        /// <summary>The y under the chips (0 when none are shown): the plate keeps below it.</summary>
+        float chipsBottom, chipsLeft;
     }
 }

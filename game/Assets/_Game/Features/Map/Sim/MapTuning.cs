@@ -40,6 +40,9 @@ namespace GD.Features.Map.Sim
         public Word[] OwnerNames { get; }
         public Word[] RuleTexts { get; }
         public Word[] ShapeNames { get; }
+        /// <summary>A rule in a few words (the plate of a system's dangers) and the foes of data/foes.json by the name the plate says, strongest first (<see cref="SystemFacts.Danger"/>).</summary>
+        public Word[] RuleNames { get; }
+        public Word[] FoeNames { get; }
         /// <summary>How hard the enemies of a galaxy are (data/galaxies.json enemies, a multiplier of their health and damage): up to each of <see cref="DangerSteps"/> (inclusive) the word of the same place in <see cref="DangerNames"/>, past the last the extra last word.</summary>
         public float[] DangerSteps { get; }
         public string[] DangerNames { get; }
@@ -56,6 +59,7 @@ namespace GD.Features.Map.Sim
         public string Owner(string id) => Say(OwnerNames, id, id.Length == 0 ? id : char.ToUpperInvariant(id[0]) + id.Substring(1));
         public string Rule(string id) => Say(RuleTexts, id, "");
         public string Shape(string id) => Say(ShapeNames, id, id);
+        public string RuleName(string id) => Say(RuleNames, id, "");
 
         public string Danger(float enemies)
         {
@@ -87,6 +91,7 @@ namespace GD.Features.Map.Sim
             JumpNote = f.String("jumpNote"); UnchartedNote = f.String("unchartedNote");
             Shake = f.Float("shake");
             KindNames = Words(f, "kindNames"); OwnerNames = Words(f, "ownerNames"); RuleTexts = Words(f, "ruleTexts"); ShapeNames = Words(f, "shapeNames");
+            RuleNames = Words(f, "ruleNames"); FoeNames = Words(f, "foeNames");
             DangerSteps = f.Floats("dangerSteps"); DangerNames = f.Strings("dangerNames");
             if (!(Shake >= 0f && Shake <= 0.5f)) throw f.Bad("shake", $"is {Shake}, must be 0 to 0.5");
             if (DangerNames.Length != DangerSteps.Length + 1) throw f.Bad("dangerNames", $"has {DangerNames.Length} words, must be one more than dangerSteps ({DangerSteps.Length})");

@@ -135,7 +135,7 @@ namespace GD.Core.View
     /// <summary>The places on the in-flight GUI where a feature puts what it owns (docs/architecture.md → Features): Combat its HP, shield and who is angry, Mining the cargo, Sol the
     /// place and the station, later features their screens. The HUD feature (Features/Hud) draws what is here and nothing more, so a feature that is removed takes its part of the GUI
     /// with it, and the HUD does not know any feature. The View reads <c>Driver.Sim</c> afresh every frame, so a reader gets the Sim each time.</summary>
-    public sealed class HudSlots
+    public sealed partial class HudSlots
     {
         /// <summary>The numbers of the status block: the bars and the level and lode.</summary>
         public const string Hp = "hp", Shield = "shield", Energy = "energy", Cargo = "cargo", Xp = "xp", Level = "level", Lode = "lode", Antimatter = "antimatter";

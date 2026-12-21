@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GD.Features.Map.Editor
 {
-    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the system chart with a course (where the map opens), the galaxy and the four galaxies with their dot-matrix stars, a system's card,
+    /// <summary>The Map's pictures for <c>node tools/unity.js shot</c> (out/unity/map-*.png): the system chart with a course (where the map opens), the galaxy and the four galaxies with their dot-matrix stars, a system's plate,
     /// three frames of the zoom from the galaxy into the system, on a desktop and on a phone.</summary>
     public static class MapShot
     {
@@ -26,6 +26,12 @@ namespace GD.Features.Map.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-system", h => Show(h, "System"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-galaxy", h => Show(h, "Galaxy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Galaxy-narrows"));
+                foreach (var (id, name) in new[] { ("breakers", "breakers"), ("kilns", "kilns"), ("shallows", "shallows"), ("sol", "sol") })   // the plate of a system with enemies, one with a rule (Ember Reach has no charts yet: charted for the picture) and a plain one
+                {
+                    var tab = "Galaxy-" + id;
+                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-plate-" + name, h => Show(h, tab, true));
+                    HudShot.Take(root, cam, hud, 844, 390, true, "map-plate-phone-" + name, h => Show(h, tab, true));
+                }
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe", h => Show(h, "Universe"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-card", h => Show(h, "Universe-ember"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Galaxy-ember"));
@@ -40,9 +46,10 @@ namespace GD.Features.Map.Editor
 
         static MapScreen Screen(HudView hud) => hud.FrameRoot.GetComponentInChildren<MapScreen>();
 
-        static void Show(HudView hud, string tab)
+        static void Show(HudView hud, string tab, bool seeAll = false)
         {
             hud.Open(MapView.Screen);
+            Screen(hud).SeeAll = seeAll;
             Screen(hud).Pose(5f, tab);
         }
     }
