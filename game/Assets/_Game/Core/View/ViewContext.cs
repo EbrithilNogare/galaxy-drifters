@@ -23,6 +23,8 @@ namespace GD.Core.View
         public ShipPaint Paint { get; } = new ShipPaint();
         /// <summary>The show of the player's ship being lost: the features that have a part in it listen here (<see cref="ShipLoss"/>).</summary>
         public ShipLoss Loss { get; }
+        /// <summary>True while a spoken message card (Earth Control's) is on screen: popups that would cover it wait.</summary>
+        public bool Speaking { get; set; }
 
         public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {

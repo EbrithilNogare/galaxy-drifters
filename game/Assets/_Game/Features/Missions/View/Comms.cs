@@ -86,6 +86,7 @@ namespace GD.Features.Missions.View
                 var child = root.Art.GetChild(i).gameObject;
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
+            view.Speaking = say != null;
             if (say == null) return;
             bool big = root.Big;
             int z = big ? 2 : 1, pad = 7 * z, w = big ? 420 : 190;

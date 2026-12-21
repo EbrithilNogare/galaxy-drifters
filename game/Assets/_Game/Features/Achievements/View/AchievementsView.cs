@@ -54,7 +54,7 @@ namespace GD.Features.Achievements.View
                     if (a.Got[i] && !known[i]) { known[i] = true; waiting.Enqueue(i); }
             shown = a.Total;
             if (until > 0f && Time.unscaledTime >= until) { until = 0f; Rebuild(); }
-            if (!Showing && waiting.Count > 0) Popup(waiting.Dequeue());   // one after the other
+            if (!Showing && waiting.Count > 0 && !view.Speaking) Popup(waiting.Dequeue());   // one after the other, and never over Earth Control's message (its Skip key)
         }
 
         /// <summary>Draws the popup canvas through a camera at this size (the editor's pictures).</summary>
