@@ -24,6 +24,9 @@ namespace GD.Features.Jump.Sim
         public string[] LossEvents { get; }
         public float NoticeSeconds { get; }
         public float FlashSeconds { get; }
+        /// <summary>The look of a jump and of a crossing ("flash", or a name of Features/Jump/View/Looks).</summary>
+        public string LookJump { get; }
+        public string LookCross { get; }
         public string NoDrive { get; }
         public string NoCell { get; }
         public string NoCrossing { get; }
@@ -53,6 +56,7 @@ namespace GD.Features.Jump.Sim
             CrossSeconds = Range(f, "crossSeconds", 1f, 60f); CrossEvents = Events(f, "crossEvents"); LossEvents = Events(f, "lossEvents");
             NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);
             FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
+            LookJump = Look(f, "lookJump"); LookCross = Look(f, "lookCross");
             NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoCrossing = Words(f, "noCrossing"); NoArc = Words(f, "noArc");
             Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped"); MapNote = Words(f, "mapNote");
             Uncharted = Words(f, "uncharted"); NotNeighbour = Words(f, "notNeighbour");
@@ -77,6 +81,12 @@ namespace GD.Features.Jump.Sim
         {
             var v = f.Float(name);
             return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
+        }
+
+        static string Look(Fields f, string name)
+        {
+            var s = f.String(name);
+            return s.Length >= 3 && s.Length <= 16 ? s : throw f.Bad(name, $"is \"{s}\", must be 3 to 16 characters");
         }
 
         static string Words(Fields f, string name)

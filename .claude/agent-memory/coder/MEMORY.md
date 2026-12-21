@@ -40,3 +40,4 @@ How to work here, one short line each. Delete what no longer helps.
 - `shot` runs every SnapshotShot in ONE game (order = number): earlier shots leave orders, hold and offers; a new shot sets what it shows by hand (`Orders.MainDone`, `Offers`, `Hold.Items`).
 - A shot that presses a screen's key (`onClick.Invoke`) rebuilds the screen: `return` after the first press, or the loop reads destroyed buttons and the whole `shot` run aborts.
 - Phone pictures at any size: `HudShot.Take(root, cam, hud, 844, 390, true, name, ...)` (1 px per unit = the tightest phone); a View test cannot run here (`unity.js test` runs all), so read it twice.
+- A many-picture shot (dozens of `HudShot.Take`, 2 s each) goes behind an env var (`GD_JUMPLOOKS=1 node tools/unity.js shot` passes it), so the normal `shot` stays fast; a View type for one-off checks: a temp Editor method via `unity.js run` (then delete it and its `.meta`).

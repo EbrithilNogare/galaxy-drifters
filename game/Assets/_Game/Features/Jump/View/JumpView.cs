@@ -1,6 +1,7 @@
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Jump.Sim;
+using GD.Features.Jump.View.Looks;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,6 +32,9 @@ namespace GD.Features.Jump.View
         int seenNotices = -1, seenJumps = -1, lineNotice;
         float lineUntil, flashFrom = -1f;
         bool crossing;
+        JumpLookHost looks;
+        float lookP, lookDoneAt = -1f, lookStrength;
+        string lookDone;
 
         /// <summary>The Jump key while the panel shows, else null.</summary>
         public UiButton Key { get; private set; }
@@ -39,6 +43,8 @@ namespace GD.Features.Jump.View
         /// <summary>Whether the amber line shows, and the reason it gives (<see cref="JumpFeature.NoDrive"/> ...).</summary>
         public bool LineShown => line != null && line.gameObject.activeSelf;
         public int LineNotice => lineNotice;
+        /// <summary>The canvas of the jump's look (made on first use; data/jump.json <c>lookJump</c>, <c>lookCross</c>), for tests and pictures.</summary>
+        public JumpLookHost Looks => looks ??= new JumpLookHost(transform, FlashOrder);
 
         public static JumpView Start(ViewContext view)
         {
@@ -77,7 +83,7 @@ namespace GD.Features.Jump.View
                 Show(1L + gate + 8L * (cells + 10000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
             }
             Notice(state);
-            Flash(state, jumps.Tuning.CrossTicks);
+            if (!Look(state, jumps)) Flash(state, jumps.Tuning.CrossTicks);
         }
 
         void Show(long key, JumpLook look)
@@ -120,6 +126,40 @@ namespace GD.Features.Jump.View
             flash.raycastTarget = true;   // nothing is pressed while the next system is built
         }
 
+        /// <summary>The look chosen for this jump or crossing (data/jump.json), when it is not the plain flash: it grows with the charge (p 0 to 1), holds covered once the jump is done until the next system is built (App),
+        /// then, if nothing came, clears over <c>flashSeconds</c>; a charge cut short ebbs away. False when the flash does it all.</summary>
+        bool Look(in JumpDrive state, JumpSystem jumps)
+        {
+            var cross = (state.Charging && state.Holing) || crossing;
+            var name = lookDone ?? (cross ? tuning.LookCross : tuning.LookJump);
+            if (!JumpLooks.Has(name)) { if (looks != null) looks.Hide(); return false; }
+            if (seenJumps < 0) seenJumps = state.Jumps;
+            if (state.Jumps != seenJumps)
+            {
+                seenJumps = state.Jumps;
+                lookDone = name; lookDoneAt = Time.unscaledTime; lookStrength = cross ? 1f : 0f; lookP = 1f;
+                crossing = false;
+            }
+            if (!state.Holing && lookDone == null) crossing = false;
+            if (lookDone != null)
+            {
+                var age = (Time.unscaledTime - lookDoneAt) / tuning.FlashSeconds;
+                if (age >= 2f) { lookDone = null; lookDoneAt = -1f; lookP = 0f; looks.Hide(); return true; }   // nothing came: the look never locks the game
+                return Looks.Show(lookDone, 1f, Mathf.Max(0f, age - 1f), lookStrength, true, HeadingOf(state, jumps));
+            }
+            if (state.Charging)
+            {
+                crossing = state.Holing;
+                lookP = Mathf.Clamp01((state.Charge + 1f) / (state.Holing ? jumps.Tuning.CrossTicks : jumps.ChargeTicks));
+                lookStrength = state.Holing ? 1f : 0f;
+            }
+            else lookP = Mathf.Max(0f, lookP - 3f * Time.unscaledDeltaTime);   // a charge cut short ebbs away
+            return Looks.Show(name, lookP, 0f, lookStrength, state.Holing, HeadingOf(state, jumps));
+        }
+
+        /// <summary>The way the jump leads, in radians (east 0, north up): toward the neighbour the arc faces.</summary>
+        static float HeadingOf(in JumpDrive state, JumpSystem jumps) => state.Gate >= 0 && state.Gate < jumps.Gates.Length ? jumps.Gates[state.Gate].Degrees * Mathf.Deg2Rad : 0f;
+
         void Flash(in JumpDrive state, int crossTicks)
         {
             if (seenJumps < 0) seenJumps = state.Jumps;
@@ -148,11 +188,14 @@ namespace GD.Features.Jump.View
             flash.enabled = t < 2f;
         }
 
+        void OnDestroy() => looks?.Dispose();
+
         /// <summary>Draws the panel's canvas through a camera at this size (the editor's pictures).</summary>
         public void DrawThrough(Camera camera, int width, int height, bool big)
         {
             root.DrawThrough(camera);
             root.Apply(width, height, big);
+            if (looks != null) { looks.Root.DrawThrough(camera); looks.Root.Apply(width, height, big); }
             shownKey = long.MinValue;
         }
 

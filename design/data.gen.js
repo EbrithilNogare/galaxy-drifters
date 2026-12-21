@@ -964,6 +964,8 @@ window.GDD_DATA = {
    ],
    "noticeSeconds": 3,
    "flashSeconds": 0.6,
+   "lookJump": "flash",
+   "lookCross": "flash",
    "noDrive": "No jump drive yet. Earth sends none.",
    "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
    "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
