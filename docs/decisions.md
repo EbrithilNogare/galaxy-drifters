@@ -142,6 +142,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-18 — Lamps light the whole game in real time with URP Forward+ (picked from the comparison in design/renders/lights-compare: Forward lights only 8 lamps per mesh, Deferred falls back to Forward on WebGL and drops MSAA, baking flattens the light and grows the models), no shadows, MSAA kept; lamps are the models' light_<kind>_<n> anchors (art.lights); the lab gets a ceiling light per block, the desk lamp, floor lamp and sconce, and a glow in each gas's colour at its tanks. Before it ships, Forward+ is tried in a real phone browser. Performance and download size weigh first in every step; baked light plus Forward+ for the lamps that change stays a later option (card lamps-baked-plus). — User
 
 ## Map and universe
+- 2026-12-21 — The Sunlighter base shows on the Map only once the find mission is done. — User
 - 2026-12-18 — A living system: every system keeps a fixed cast of pilots and enemies over its whole area, all simulated always (far ones drift round their home, near ones decide once a second), the killed come back home after a cooldown, ships keep apart with a cheap push; no spawning or vanishing near the player (03-universe-zones.md → Pilots and enemies). — User
 - 2026-12-07 — Four galaxies (Milky Way 9 systems, Ember Reach 9, Shroud 7, the Halo a ring of 6), one hexagon per system in the galaxy's shape, placed by hand; one hexagon per galaxy is its black hole. No regions. Edge jumps go through a hexagon's side to the neighbour. — User
 - 2026-12-13 — Only the Milky Way is charted; the other galaxies show stars without names. No fake travel before M6. Sol is Frontier in the data. — User
@@ -178,6 +179,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Year plan check: the Night shift steps follow the built chain, the first Wakeful fight and the first lab job move into the first 15 minutes, Past Mars pays only the jump drive, the Narrows' Wakeful is the kiting kind. — AI
 
 ## GUI and design system
+- 2026-12-21 — The Garage's Dry dock shows every ship at real size (a Nano sits small in the 105 m dock). — User
 - 2026-12-18 — Logo: the Stencilled crate (orange crate side, hazard stripes along the foot, rivets, stencil GD, "ORE · CLASS 3"); wordmark in Saira Stencil One. — User
 - 2026-12-20 — From the 38-board design canvas (board 33): the status panel and every menu screen get a notched outline (cut corners, 45 degree steps, bold corners), the screens fine diagonal hatching, every key a square with two cut corners, the currency strip and the place name the same cut tab; the level hexagon, bars, hexagon menu keys and the map stay as they are. — User
 - 2026-12-13 — GUI look: "Console glass" (flat dark glass panels, thin cyan light, blue hologram menu items; "Corner brackets" also liked); the pixel-art GUI is replaced; slowly toward hologram. Typeface Chakra Petch SemiBold (2026-12-18, replaced Inter), our own 2-unit line icons, Fit icon "Hull plan". Rejected as too big: "Emitter fan". — User; AI
