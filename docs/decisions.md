@@ -178,6 +178,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Year plan check: the Night shift steps follow the built chain, the first Wakeful fight and the first lab job move into the first 15 minutes, Past Mars pays only the jump drive, the Narrows' Wakeful is the kiting kind. — AI
 
 ## GUI and design system
+- 2026-12-18 — Logo: the Stencilled crate (orange crate side, hazard stripes along the foot, rivets, stencil GD, "ORE · CLASS 3"); wordmark in Saira Stencil One. — User
 - 2026-12-20 — From the 38-board design canvas (board 33): the status panel and every menu screen get a notched outline (cut corners, 45 degree steps, bold corners), the screens fine diagonal hatching, every key a square with two cut corners, the currency strip and the place name the same cut tab; the level hexagon, bars, hexagon menu keys and the map stay as they are. — User
 - 2026-12-13 — GUI look: "Console glass" (flat dark glass panels, thin cyan light, blue hologram menu items; "Corner brackets" also liked); the pixel-art GUI is replaced; slowly toward hologram. Typeface Chakra Petch SemiBold (2026-12-18, replaced Inter), our own 2-unit line icons, Fit icon "Hull plan". Rejected as too big: "Emitter fan". — User; AI
 - 2026-12-13 — Colour meaning: chosen = lit cyan; orange = a message to you / what you aimed at; amber = docked (Trade, Garage keys); green = friendly. — AI

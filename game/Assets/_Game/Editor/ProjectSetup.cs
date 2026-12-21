@@ -24,6 +24,7 @@ namespace GD.EditorTools
             Models();
             LookSetup.Materials(); // the models' materials finished from data/light.json (Art/Finishes, Core/View/Resources/WorldFinishes.asset): after the import, which they point into
             Player();
+            Icons();
             Background();
             Boot();
             SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
@@ -89,6 +90,47 @@ namespace GD.EditorTools
             Landscape();
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
             EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
+        }
+
+        /// <summary>The game icon (PNGs drawn by tools/icons.js): the default icon of every platform (iOS and Android's legacy and round icons scale it)
+        /// and Android's adaptive layers. Run alone: node tools/unity.js run GD.EditorTools.ProjectSetup.Icons.</summary>
+        public static void Icons()
+        {
+            const string dir = "Assets/_Game/Art/Icon/";
+            Texture2D Load(string name)
+            {
+                var imp = (TextureImporter)AssetImporter.GetAtPath(dir + name + ".png");
+                if (imp.textureCompression != TextureImporterCompression.Uncompressed || imp.mipmapEnabled)
+                {
+                    imp.textureCompression = TextureImporterCompression.Uncompressed;
+                    imp.mipmapEnabled = false;
+                    imp.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(dir + name + ".png");
+            }
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { Load("icon") }, IconKind.Any);
+            // Android's adaptive slots (kind 2), written through the settings asset: the Android module, which has the setters, is not on every machine.
+            var bg = Load("icon_adaptive_bg");
+            var fg = Load("icon_adaptive_fg");
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            var targets = so.FindProperty("m_BuildTargetPlatformIcons");
+            for (int i = 0; i < targets.arraySize; i++)
+            {
+                var target = targets.GetArrayElementAtIndex(i);
+                if (target.FindPropertyRelative("m_BuildTarget").stringValue != "Android") continue;
+                var icons = target.FindPropertyRelative("m_Icons");
+                for (int j = 0; j < icons.arraySize; j++)
+                {
+                    var icon = icons.GetArrayElementAtIndex(j);
+                    if (icon.FindPropertyRelative("m_Kind").intValue != 2) continue;
+                    var tex = icon.FindPropertyRelative("m_Textures");
+                    tex.arraySize = 2;
+                    tex.GetArrayElementAtIndex(0).objectReferenceValue = bg;
+                    tex.GetArrayElementAtIndex(1).objectReferenceValue = fg;
+                }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>The Android and iOS builds turn with the phone but only between landscape left and right (docs/design/07-ui-controls.md). Unity keeps one
