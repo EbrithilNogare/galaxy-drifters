@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using GD.App.View;
 using GD.Core.Sim;
@@ -39,25 +40,30 @@ namespace GD.Features.Hud.View.Tests
         public void EveryFeaturesNumberIsOnTheHudAndAFeatureThatIsNotThereLeavesNoBar()
         {
             var hud = Game(out _);
-            for (var i = 0; i < 4; i++) Assert.IsTrue(hud.BarShown(i), "HP, shield, cargo and XP (XP shows 0 until the levels feature is there)");
+            for (var i = 0; i < 4; i++) Assert.IsTrue(hud.BarShown(i), "HP, shield, energy (the battery) and cargo");
+            Assert.IsNotNull(hud.Slots.Rank?.Invoke(7), "the levels feature gives the badge its rank");
+            Assert.AreEqual("K", hud.Slots.Rank(7).Value.Letter, "level 7 is the second class (data/ranks.json)");
             var bare = new HudSlots();
             Assert.IsNull(bare.ReadStat(HudSlots.Hp, null, 1), "nobody put HP on it: no bar");
         }
 
         [Test]
-        public void TradeAndGarageComeOnlyOverTheStationAndTheDebugButtonStepsAside()
+        public void TradeAndGarageComeOnlyOverTheStation()
         {
             var hud = Game(out var root);
-            Assert.AreEqual(5, hud.MenuButtons, "Fit, Lab, Missions, Achievements, Account");
-            Assert.AreEqual(5, MenuRow.Used);
+            Assert.AreEqual(4, hud.MenuButtons, "Fit, Lab, Missions, Settings (the Map opens from the round map)");
+            var away = new[] { "Fit", "Lab", "Missions", "Settings" }.Select(hud.MenuKeyX).ToArray();
+            Assert.IsTrue(float.IsNaN(hud.MenuKeyX("Trade")), "no Trade key away from the station");
             var marks = new List<MapMark>();
             hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
             Assert.AreEqual(MapKind.Station, marks[0].Kind);
             root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);
             hud.Draw(); hud.Draw();
             Assert.IsTrue(hud.OverStation);
-            Assert.AreEqual(7, hud.MenuButtons, "and Trade, Garage");
-            Assert.AreEqual(7, MenuRow.Used);
+            Assert.AreEqual(6, hud.MenuButtons, "and Trade, Garage");
+            CollectionAssert.AreEqual(away, new[] { "Fit", "Lab", "Missions", "Settings" }.Select(hud.MenuKeyX).ToArray(), "the keys you had stay put (decisions 2026-12-14)");
+            Assert.Less(hud.MenuKeyX("Garage"), hud.MenuKeyX("Fit"), "the station's keys come on the left");
+            Assert.Less(hud.MenuKeyX("Trade"), hud.MenuKeyX("Garage"));
         }
 
         [Test]
@@ -67,7 +73,10 @@ namespace GD.Features.Hud.View.Tests
             hud.Open("Lab");
             Assert.AreEqual("Lab", hud.OpenScreen);
             Assert.Greater(hud.FrameRoot.Art.childCount, 0);
+            Assert.IsNotNull(hud.FrameRoot.Full.Find("Dim"), "the dimmed backdrop covers the whole screen, not the safe area");
+            Assert.IsNull(hud.FrameRoot.Art.Find("Dim"));
             hud.Close();
+            Assert.AreEqual(0, hud.FrameRoot.Full.childCount, "and goes with the screen");
             Assert.IsNull(hud.OpenScreen);
             Assert.AreEqual(0, hud.FrameRoot.Art.childCount);
         }
@@ -85,18 +94,84 @@ namespace GD.Features.Hud.View.Tests
         }
 
         [Test]
-        public void TheZoomStaysBetweenTheLimitsAndStartsAtOne()
+        public void OnAPhoneEveryKeyOfTheStationsScreensIsAtLeastThePhoneTapHeightHigh()
+        {
+            var hud = Game(out var root);
+            var min = HudTuning.Of(GameData.Load()).PhoneTapMin;
+            var marks = new List<MapMark>();
+            hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);   // docked: Trade and Garage are there
+            hud.Draw(); hud.Draw();
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
+            foreach (var id in new[] { "Trade", "Garage", "Missions", "Map" })   // Fit and Lab draw the ship into a picture: their own tests (Lab) and the pictures check them
+            {
+                hud.Open(id);
+                hud.Draw();
+                var keys = hud.FrameRoot.GetComponentsInChildren<Button>(true);
+                Assert.Greater(keys.Length, 1, id);
+                foreach (var b in keys) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, $"{id}: {b.name}");
+            }
+            hud.Close();
+        }
+
+        [Test]
+        public void TheZoomStartsFullyOutAndStaysBetweenTheLimits()
         {
             Game(out var root);
             var cam = Object.FindAnyObjectByType<GameCamera>();
             var tuning = CameraTuning.Of(GameData.Load());
-            Assert.AreEqual(1f, cam.Zoom);
-            Assert.AreEqual(tuning.ZoomMin, cam.SetZoom(0f));
+            Assert.AreEqual(tuning.ZoomMax, cam.Zoom, "a new game starts at the furthest zoom");
+            Assert.AreEqual(cam.ZoomMax, tuning.ZoomMax);
+            Assert.Less(cam.ZoomMin, 1f, "the Nano comes closer than the normal height");
+            Assert.AreEqual(cam.ZoomMin, cam.SetZoom(0f));
             Assert.AreEqual(tuning.ZoomMax, cam.SetZoom(100f));
             var near = cam.transform.position.y;
             cam.SetZoom(1f);
             Assert.AreEqual(GameCamera.Height, cam.transform.position.y, 1e-3f, "zoom 1 is where the camera always was");
             Assert.Greater(near, GameCamera.Height);
+        }
+
+        [Test]
+        public void TheClosestZoomFollowsTheFlownShipsLengthAndNeverClipsIntoIt()
+        {
+            Game(out var root);
+            var data = GameData.Load();
+            var cam = Object.FindAnyObjectByType<GameCamera>();
+            var tuning = CameraTuning.Of(data);
+            var player = root.Driver.Sim.World.Ships.Get(1);
+            Assert.AreEqual("nano", player.Class, "a new game flies the Nano");
+            var nano = cam.ZoomMin;
+            Assert.AreEqual(tuning.ZoomMax, cam.Zoom);
+            var heights = HeightTuning.Of(data);
+            foreach (var ship in data.Get(Ships.Topic()))
+            {
+                root.Driver.Sim.World.Ships.Get(1).Class = ship.Id;
+                root.Draw();
+                var want = tuning.ZoomMinFor(ship.Length, heights.Player, GameCamera.Fov, GameCamera.Height, GameCamera.Back);
+                Assert.AreEqual(want, cam.ZoomMin, 1e-5f, $"{ship.Id}: the closest zoom is computed from its length {ship.Length}");
+                Assert.AreEqual(cam.ZoomMin, cam.SetZoom(0f), ship.Id);
+                // the ship's middle is at its drawn height; its length square to the view fills "fill" of the screen's height there
+                var camera = cam.Camera;
+                var middle = new Vector3(cam.Focus.x, heights.Player, cam.Focus.z);
+                var centre = camera.WorldToViewportPoint(middle);
+                Assert.AreEqual(0.5f, centre.x, 1e-3f, ship.Id); Assert.AreEqual(0.5f, centre.y, 1e-3f, $"{ship.Id}: the ship's middle is on the middle of the screen, not above it");
+                var depth = Vector3.Dot(middle - camera.transform.position, camera.transform.forward);
+                var seen = 2f * depth * Mathf.Tan(GameCamera.Fov * Mathf.Deg2Rad / 2f);
+                Assert.AreEqual(ship.Length, seen * tuning.Fill, ship.Length * 0.01f, $"{ship.Id}: at the closest zoom its length is {tuning.Fill:0.##} of the screen");
+                Assert.Greater(depth - ship.Length / 2f, camera.nearClipPlane * 2f, $"{ship.Id}: the camera stays clear of the ship (near plane {camera.nearClipPlane})");
+            }
+            Assert.Greater(cam.ZoomMin, nano, "the biggest class stops further out than the Nano");
+            Assert.Less(cam.ZoomMin, cam.ZoomMax);
+            // zoomed in to the Nano's closest, then boarding a big ship: the zoom is clamped out to the big ship's closest
+            root.Driver.Sim.World.Ships.Get(1).Class = "nano";
+            root.Draw();
+            Assert.AreEqual(nano, cam.ZoomMin, 1e-5f);
+            cam.SetZoom(0f);
+            Assert.AreEqual(nano, cam.Zoom, 1e-5f);
+            root.Driver.Sim.World.Ships.Get(1).Class = "maxt";
+            root.Draw();
+            Assert.AreEqual(cam.ZoomMin, cam.Zoom, 1e-5f, "the zoom moved into the new range");
+            Assert.Greater(cam.Zoom, nano);
         }
     }
 }

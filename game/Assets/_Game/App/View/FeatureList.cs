@@ -13,7 +13,19 @@ namespace GD.App.View
             GD.Features.Combat.View.CombatView.Start(view);
             GD.Features.Fit.View.FitView.Start(view);
             GD.Features.Trade.View.TradeView.Start(view);
+            GD.Features.Garage.View.GarageView.Start(view);
+            GD.Features.Paints.View.PaintsView.Start(view);
             GD.Features.Levels.View.LevelsView.Start(view);
+            GD.Features.Daily.View.DailyView.Start(view);
+            GD.Features.Achievements.View.AchievementsView.Start(view);
+            GD.Features.Settings.View.SettingsView.Start(view);
+            GD.Features.Lab.View.LabView.Start(view);
+            GD.Features.Missions.View.MissionsView.Start(view);
+            GD.Features.CloudSave.View.CloudSaveView.Start(view);
+            GD.Features.Map.View.MapView.Start(view);
+            GD.Features.Rim.View.RimView.Start(view);
+            GD.Features.Jump.View.JumpView.Start(view);
+            GD.Features.IceField.View.IceFieldView.Start(view);
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }

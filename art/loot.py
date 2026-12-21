@@ -49,6 +49,11 @@ def pieces(objs, cuts, seed):
             if edges:
                 try: cutf |= {f for f in bmesh.ops.triangle_fill(p, use_beauty=True, use_dissolve=False, edges=edges)['geom'] if isinstance(f, bmesh.types.BMFace)}
                 except Exception: pass
+        bmesh.ops.dissolve_degenerate(p, dist=1e-5, edges=p.edges[:])       # slivers of the cap fill
+        bmesh.ops.delete(p, geom=[f for f in p.faces if f.calc_area() < 2e-5], context='FACES')   # and the slivers that stay (the Hush shrinks chunks to a third)
+        cutf = {f for f in cutf if f.is_valid}
+        bmesh.ops.recalc_face_normals(p, faces=p.faces[:])                  # the cap faces wound like their neighbours,
+        kit.outward_solids(p)                                                # every closed piece facing out
         if len(p.faces) < 8: p.free(); continue
         c = sum((v.co for v in p.verts), Vector()) / len(p.verts)
         out.append((p, names, cutf, c))
@@ -63,7 +68,7 @@ def chunk_object(p, names, cutf, c, recolour, cut_mat, name):
     for v in p.verts: v.co -= c
     me = bpy.data.meshes.new(name); p.to_mesh(me); p.free()
     for m in mats: me.materials.append(kit.MATS[m])
-    for poly in me.polygons: poly.use_smooth = False
+    kit.shade(me)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     return o
 
@@ -75,7 +80,7 @@ def wreck(objs, name, seed=1, fresh=True, cuts=2, drift=.12):
     size = max(max(v.co.x for p, *_ in chunks for v in p.verts) - min(v.co.x for p, *_ in chunks for v in p.verts), 1)
     for i, (p, names, cutf, c) in enumerate(chunks):
         o = chunk_object(p, names, cutf, c, burnt, 'wreck_burn' if fresh else 'metal_black', '%s_%d' % (name, i))
-        o.parent = root
+        o.parent = root; o['allow_clip'] = True                            # a cut piece of a hull keeps the hull's own sunk-in parts
         away = (c - ctr); away.z = 0
         o.location = c - ctr + away.normalized() * size * drift * rnd.uniform(.6, 1.2) if away.length else c - ctr
         o.rotation_euler = (rnd.uniform(-.2, .2), rnd.uniform(-.2, .2), rnd.uniform(-.35, .35))

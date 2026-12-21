@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Fit.Tests
 {
-    /// <summary>Fitting: the rules ported from design/ship-rules.js and its test (what is legal, what the stats become), then the same through commands on the real game.
+    /// <summary>Fitting: the rules ported from tools/ship-rules.js and its test (what is legal, what the stats become), then the same through commands on the real game.
     /// The Nano's start fitting (data/start.json): Shield, Generator, Cargo in its three inner cells (0 to 2), a Thruster in engine slot 3, a Pulse laser in laser slot 4.</summary>
     public class FitTests
     {
@@ -33,11 +33,11 @@ namespace GD.Features.Fit.Tests
         static FitRules Rules() => new FitRules(AppSimTests.RepoData());
 
         [Test]
-        public void TheNanoStartsWithItsFiveModulesAndRunsAtOneHundredSixtyNotOneHundred()
+        public void TheNanoStartsWithItsFiveModulesAndRunsAtOneHundredSixty()
         {
             var sim = Game(out var player);
             var s = sim.World.Stats.Get(player);
-            Assert.That(s.Speed, Is.EqualTo(160f).Within(1e-3), "100 + 240 thrust / 4 mass (docs/design/01-ship.md)");
+            Assert.That(s.Speed, Is.EqualTo(160f).Within(1e-3), "640 thrust / 4 mass, all of it from the engine (docs/design/01-ship.md)");
             Assert.That((s.Cargo, s.Shield, s.Dps), Is.EqualTo((700f, 50f, 20f)), "200 + 500, 50, 20: the modules, not combat.json's start gear");
         }
 
@@ -46,7 +46,7 @@ namespace GD.Features.Fit.Tests
         {
             var sim = Game(out var player);
             Do(sim, FitFeature.Take, player, 3);   // the thruster
-            Assert.That(sim.World.Stats.Get(player).Speed, Is.EqualTo(100f).Within(1e-3), "an empty ship still flies at its base speed");
+            Assert.That(sim.World.Stats.Get(player).Speed, Is.EqualTo(0f), "no engine, no speed: a class has no speed of its own");
             Do(sim, FitFeature.Take, player, 0);   // the shield
             Assert.That(sim.World.Stats.Get(player).Shield, Is.EqualTo(0f));
         }
@@ -127,14 +127,13 @@ namespace GD.Features.Fit.Tests
         }
 
         [Test]
-        public void AGeneratorAddsABatteryAndAnEmptyShipStillFlies()
+        public void AGeneratorAddsABattery()
         {
             var rules = Rules();
             var none = rules.Report("nano", new List<Placed>());
             var one = rules.Report("nano", new List<Placed> { new Placed("generator", 1, 0) });
             Assert.That(one.Energy, Is.GreaterThan(none.Energy));
             Assert.That(one.Supply, Is.GreaterThan(none.Supply));
-            foreach (var s in AppSimTests.RepoData().Get(Ships.Topic())) Assert.That(rules.Report(s.Id, new List<Placed>()).Stats.Speed, Is.GreaterThan(0f), s.Id);
         }
 
         [Test]

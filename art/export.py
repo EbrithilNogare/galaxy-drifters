@@ -2,9 +2,10 @@
 # blender -b --factory-startup -P export.py -- <out dir> [all | ship | family | id ...]     (nothing = all)
 # <out> is game/Assets/_Game/Art/Models. Ships go to <out>/Ships/, catalog models to <out>/<Family>/<id>.glb (folders in Unity's
 # capitalised style). parts.glb gets the parts of this run only: export all
-# before giving it to the game.
+# before giving it to the game. The lab room's parts (lab_*) go to Lab/lab_parts.glb instead.
 # <ship>.glb  its own geometry only: hull, <ship>_detail, <ship>_floor_<n>; the anchors (laser_, engine_, light_, lab);
 #             and every copy of a library part as an empty node 'part:<name>#<n>' that the game fills from parts.glb.
+# Every mesh carries baked AO in vertex colours (kit.bake_ao -> glTF COLOR_0; numbers: data/light.json -> ao).
 # parts.glb   every library part once, as mesh 'part:<name>' at its own origin: furniture, rows, machines, roof detail, gun,
 #             thruster, the lab. One mesh per part for all ships, so the game can draw all copies of a part in one call.
 import sys, os
@@ -18,13 +19,9 @@ OUT = args[0]
 want = args[1:] or ['all']
 ships = [s for s in fleet.DESIGNS if 'all' in want or s in want]
 models = [m for w in want if w not in fleet.DESIGNS for m in catalog.ids(w)]
+models = [m for m in models if not catalog.MODELS[m][1].startswith('race_') or any(w == 'races' or w == m for w in want)]   # the candidate races are not in the game yet: pictures only (`export.py -- <dir> races` writes them)
 
-def export(objs, path):
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in objs: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), export_format='GLB', use_selection=True, export_apply=True,
-                              export_yup=True, export_normals=False, export_extras=False)
-    print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
+export = kit.export
 
 def placements(root):
     """Copies of library parts -> empty nodes 'part:<name>#<n>' that the game fills from parts.glb (instancing)."""
@@ -34,8 +31,7 @@ def placements(root):
         e.parent = c.parent; e.matrix_basis = c.matrix_basis.copy()
         bpy.data.objects.remove(c)
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-catalog.materials()
+kit.scene()
 os.makedirs(os.path.join(OUT, 'Ships'), exist_ok=True)
 for sid in ships:
     S = shipkit.Ship(sid)
@@ -46,7 +42,8 @@ for sid in ships:
     roots = [ship, det] + [fleet.build('%s_floor_%d' % (sid, f))[0] for f in range(S.floors)]
     bpy.context.view_layer.update()
     for root in roots: placements(root)
-    export([o for r in roots for o in [r] + list(r.children_recursive)], os.path.join(OUT, 'Ships', sid + '.glb'))
+    tree = lambda rs: [o for r in rs for o in [r] + list(r.children_recursive)]
+    export(tree(roots), os.path.join(OUT, 'Ships', sid + '.glb'), groups=[tree(roots[:2])] + [tree([r]) for r in roots[2:]])   # the AO of the hull (with its detail) and of each floor is baked alone
     for r in roots:
         for o in [r] + list(r.children_recursive): bpy.data.objects.remove(o)
 
@@ -56,14 +53,19 @@ for mid in models:
     placements(root)
     fam = catalog.MODELS[mid][1].capitalize()
     os.makedirs(os.path.join(OUT, fam), exist_ok=True)
-    export([root] + list(root.children_recursive), os.path.join(OUT, fam, mid + '.glb'))
+    export([root] + list(root.children_recursive), os.path.join(OUT, fam, mid + '.glb'), flat=fam in ('Space', 'Lab'))   # plain white: the backdrops (planets, sun, hole: their plates would read as dirt) and the lab room (catalog.build)
     for o in [root] + list(root.children_recursive): bpy.data.objects.remove(o)
 
 parts = []
-for i, (name, me) in enumerate(sorted(kit.MESHES.items())):
+LAB_PARTS = 'lab_'                                       # the Lab screen's room (art/lab.py) keeps its level parts in Lab/lab_parts.glb: only the Lab screen loads them
+for name, me in sorted(kit.MESHES.items()):
     o = bpy.data.objects.new('part:' + name, me)
     bpy.context.scene.collection.objects.link(o)
-    o.location = ((i % 10) * 1.5, -(i // 10) * 1.5, 0)   # laid out in rows to look at; the game uses each at its own origin
     parts.append(o)
-export(parts, os.path.join(OUT, 'parts.glb'))
-print('PARTS', len(parts), 'TRIS', sum(len(p.vertices) - 2 for o in parts for p in o.data.polygons))
+for path, group in ((os.path.join(OUT, 'parts.glb'), [o for o in parts if not o.name.startswith('part:' + LAB_PARTS)]),
+                    (os.path.join(OUT, 'Lab', 'lab_parts.glb'), [o for o in parts if o.name.startswith('part:' + LAB_PARTS)])):
+    if not group: continue                              # a run without library parts of that kind writes no file
+    for i, o in enumerate(group): o.location = ((i % 10) * 1.5, -(i // 10) * 1.5, 0)   # laid out in rows to look at; the game uses each at its own origin
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    export(group, path, groups=[[o] for o in group])    # each part's AO is baked alone
+    print('PARTS', os.path.basename(path), len(group), 'TRIS', sum(len(p.vertices) - 2 for o in group for p in o.data.polygons))

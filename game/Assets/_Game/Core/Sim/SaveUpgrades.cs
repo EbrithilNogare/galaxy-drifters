@@ -70,5 +70,66 @@ namespace GD.Core.Sim
                 .Add("stock", Json.Of(""))
                 .Add("cargo", Json.Of(""));
         }
+
+        /// <summary>Version 3 saves the lab too (docs/design/12-save.md). A version 2 save has none: it gets a new lab (empty texts mean a new lab; see <see cref="LabSave"/>). Frozen: it writes its own literal.</summary>
+        public static void V2ToV3(Json save) => save.Add("lab", Json.Obj().Add("lv", Json.Of("")).Add("mv", Json.Of("")).Add("gas", Json.Of("")).Add("cells", Json.Of(0)).Add("parts", Json.Of(0)).Add("q", Json.Of("")).Add("qt", Json.Of(0))
+            .Add("up", Json.Of("")).Add("rs", Json.Of("")).Add("done", Json.Of("")).Add("books", Json.Of("")).Add("drops", Json.Of("")).Add("z", Json.Of("")).Add("t", Json.Of("0")));
+
+        /// <summary>Version 4 saves the missions (docs/design/12-save.md). A version 3 save has none: nothing done, no contracts, the main mission tracked. Frozen: it writes its own literal.</summary>
+        public static void V3ToV4(Json save) => save.Add("miss", Json.Obj().Add("done", Json.Of("")).Add("p", Json.Of(0)).Add("c", Json.Of("")).Add("cd", Json.Of(0)).Add("tr", Json.Of("m")));
+
+        /// <summary>Version 5 saves the achievements (docs/design/12-save.md). A version 4 save has none: nothing earned, nothing counted. Frozen: it writes its own literal.</summary>
+        public static void V4ToV5(Json save) => save.Add("ach", Json.Obj().Add("got", Json.Of("")).Add("n", Json.Of("")));
+
+        /// <summary>Version 6: the currency "coins" is called Lode (<c>pilot.coins</c> becomes <c>pilot.lode</c>, same number) and the premium currency Antimatter joins (<c>pilot.am</c>, none owned).
+        /// Frozen: it writes its own literals. A pilot object that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V5ToV6(Json save)
+        {
+            var pilot = save["pilot"];
+            if (pilot == null || pilot.Kind != JsonKind.Object) return;
+            if (pilot["lode"] != null) throw new FormatException("save: a version 5 save names the currency pilot.coins, but this one has pilot.lode too");
+            if (pilot["am"] != null) throw new FormatException("save: pilot.am (Antimatter) came in version 6, but this version 5 save has it");
+            var coins = pilot["coins"];
+            if (coins != null) { pilot.Remove("coins"); pilot.Add("lode", coins); }
+            pilot.Add("am", Json.Of(0));
+        }
+
+        /// <summary>Version 7 saves the step of the main mission's teaching chain (<c>miss.st</c>, docs/design/12-save.md). A version 6 save gets the end of any chain (1000): a player who is past the first minutes is never taught again.
+        /// Frozen: it writes its own literal. A <c>miss</c> that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V6ToV7(Json save)
+        {
+            var miss = save["miss"];
+            if (miss == null || miss.Kind != JsonKind.Object) return;
+            if (miss["st"] != null) throw new FormatException("save: miss.st (the teaching step) came in version 7, but this version 6 save has it");
+            miss.Add("st", Json.Of(1000));
+        }
+
+        /// <summary>Version 8 saves the paints owned (<c>paints</c>, ids joined by spaces, docs/design/12-save.md). A version 7 save owns the free one, steel. Frozen: it writes its own literal.</summary>
+        public static void V7ToV8(Json save)
+        {
+            save.Expect(JsonKind.Object);
+            if (save["paints"] != null) throw new FormatException("save: paints came in version 8, but this version 7 save has it");
+            save.Add("paints", Json.Of("steel"));
+        }
+
+        /// <summary>Version 9 saves the daily reward (<c>daily</c>, docs/design/12-save.md): nothing taken, nothing waiting. When a main mission is already done (<c>miss.done</c> is not empty) it is unlocked and its first day is day 1 of the calendar (b and s = 1, long ago): the player's next start
+        /// brings the first reward, a player past the first mission is not made to wait for "tomorrow". Otherwise no day is seen yet. Frozen: it writes its own literal. A <c>miss</c> that is missing or not an object leaves it locked, for the reader to refuse.</summary>
+        public static void V8ToV9(Json save)
+        {
+            save.Expect(JsonKind.Object);
+            if (save["daily"] != null) throw new FormatException("save: daily came in version 9, but this version 8 save has it");
+            var done = save["miss"] != null && save["miss"].Kind == JsonKind.Object && save["miss"]["done"] != null && save["miss"]["done"].Kind == JsonKind.String && save["miss"]["done"].AsString().Length > 0;
+            save.Add("daily", Json.Obj().Add("b", Json.Of(done ? 1 : 0)).Add("s", Json.Of(done ? 1 : 0)).Add("t", Json.Of(0)).Add("n", Json.Of(0)).Add("w", Json.Of(0)).Add("u", Json.Of(done ? 1 : 0)));
+        }
+
+        /// <summary>Version 10 saves whether the pilot owns the jump drive (<c>pilot.jump</c>, 0 or 1, docs/design/12-save.md): a version 9 save has none (nothing gave one before). Frozen: it writes its own literal.
+        /// A pilot object that is missing or not an object is left for the reader to refuse.</summary>
+        public static void V9ToV10(Json save)
+        {
+            var pilot = save["pilot"];
+            if (pilot == null || pilot.Kind != JsonKind.Object) return;
+            if (pilot["jump"] != null) throw new FormatException("save: pilot.jump (the jump drive) came in version 10, but this version 9 save has it");
+            pilot.Add("jump", Json.Of(0));
+        }
     }
 }

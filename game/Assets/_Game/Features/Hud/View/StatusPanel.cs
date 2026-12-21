@@ -6,78 +6,125 @@ using UnityEngine;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>The top left (design/hud.js status): the level in its purple hexagon, the four bars HP, shield, cargo and XP, the coins under them and the features' small lines (salvage).
-    /// Every number is read from <see cref="HudSlots"/>; a bar nobody provides is not drawn (its feature is not in the game). Level, XP and coins show 1, 0 and 0 until their
-    /// features put a number there. Taps on it do nothing and never fly the ship.</summary>
+    /// <summary>The top left (docs/design-system.md → The look): a glass panel with the level's hexagon on the left (its rank, and the XP along its edge) and a row for each of HP, shield, energy and cargo:
+    /// the stat's icon and a slanted bar with "value/max" inside, the slashes in one column (<see cref="UiStatRow"/>; the user's round 3 picks). A hit flashes the bar's edge and leaves a pale lag that drains,
+    /// HP growing back runs chevrons and a soft light through it, a full hold turns the cargo row amber with hazard stripes; no number ever jumps. Lode and Antimatter under the panel, each with its picture;
+    /// then the features' small lines (the mission tracked). Every number is read from <see cref="HudSlots"/>; a row nobody provides is left out and the others close up (its feature is not in the game).
+    /// Level and Lode show 1 and 0 until their features put a number there. Taps on it do nothing and never fly the ship.</summary>
     sealed class StatusPanel
     {
         public const int X = 8, Y = 8;
+        public const int Rows = 4;
 
-        readonly string[] ids = { HudSlots.Hp, HudSlots.Shield, HudSlots.Cargo, HudSlots.Xp };
-        readonly UiBar[] bars = new UiBar[4];
-        readonly List<PixelText> lines = new List<PixelText>();
-        PixelText level;
-        RectTransform coinPlate;
-        PixelText coinText;
-        string shownCoins;
+        readonly string[] ids = { HudSlots.Hp, HudSlots.Shield, HudSlots.Energy, HudSlots.Cargo };
+        readonly UiStatRow[] rows = new UiStatRow[Rows];
+        readonly List<UiText> lines = new List<UiText>();
+        LevelBadge level;
+        UiText lodeText, amText;
+        float lodeX, rowsTop, rowStep;
+        int shownMask = -1;
+        string shownLode, shownAm;
+        readonly StatusJuice juice = new StatusJuice(5);
+        const int LodeStat = 4;
 
-        /// <summary>The size of the part that catches presses (design/hud.js screen).</summary>
-        public static (int w, int h) Area(bool big) => big ? (370, 140) : (226, 90);
+        /// <summary>The size of the part that catches presses.</summary>
+        public static (int w, int h) Area(bool big) => big ? (Width(big) + 2 * X, 190) : (Width(big) + 2 * X, 124);
 
-        public bool BarShown(int i) => bars[i].gameObject.activeSelf;
+        static int RowW(bool big) => big ? 250 : 158;
+        static int Pad(bool big) => big ? 10 : 7;
+        static int Width(bool big) => Pad(big) * 2 + LevelBadge.Width(big) + (big ? 12 : 8) + RowW(big);
+        static int Height(bool big) => LevelBadge.Height(big) + 2 * (big ? 8 : 6);
+
+        public bool BarShown(int i) => rows[i].gameObject.activeSelf;
+        public UiStatRow Row(int i) => rows[i];
+        public LevelBadge Badge => level;
 
         public static StatusPanel Build(UiRoot root, HudSlots slots)
         {
             var self = new StatusPanel();
             bool big = root.Big;
-            int z = big ? 2 : 1, h = big ? 26 : 16, H = 4 * h, W = Pixel.Round(H * 1.14f), bw = big ? 250 : 150;
+            float zf = big ? 1.6f : 1f;
+            int w = Width(big), h = Height(big), pad = Pad(big), bd = LevelBadge.Width(big);
             var a = Area(big);
             Parts.Catcher(root.Art, 0, 0, a.w, a.h);
-            var labels = new[] { "HP", "SHIELD", "CARGO", "XP" };
-            var kinds = new[] { BarKind.Hp, BarKind.Shield, BarKind.Cargo, BarKind.Xp };
-            for (var i = 0; i < 4; i++)
-            {
-                int c = (int)((i + .5f) * h);
-                self.bars[i] = Kit.Bar(root.Art, X + W - Shapes.Tip(c, H) - Pixel.Round(h / 3f), Y + i * h, bw, h, kinds[i], labels[i], z);
-            }
-            Kit.Plate(root.Art, X, Y, W, H, new FrameStyle("#cfa6ff", "#6b3fa8", "#171028f4"));
-            Kit.Text(root.Art, "Level", X + W / 2f, Y + H * .2f, Palette.Hex("#cfa6ff"), z, .5f);
-            self.level = Kit.Text(root.Art, "1", X + W / 2f, Y + H * .42f, Palette.White, z * 2, .5f);
-
-            int cx = X + H / 4, cy = Y + H + 1;
-            var plate = Kit.Plate(root.Art, cx, cy, 40, h);
-            self.coinPlate = plate.rectTransform;
-            Kit.Hex(plate.transform, h / 2 - 2, h / 4, (int)(h * .6f), h / 2, Palette.Hex("#8a5a14"));
-            Kit.Hex(plate.transform, h / 2 - 2 + 1, h / 4 + 1, (int)(h * .6f) - 2, h / 2 - 2, Palette.Coins);
-            self.coinText = Kit.Text(plate.transform, "0", 0, (h - 7 * z) / 2f, Palette.CoinText, z, 1);
+            Kit.Notch(root.Art, X, Y, w, h, Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
+            self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - LevelBadge.Height(big)) / 2f, big);
+            var icons = new[] { "Hp", "Shield", "Energy", "Cargo" };
+            var kinds = new[] { BarKind.Hp, BarKind.Shield, BarKind.Energy, BarKind.Cargo };
+            int rx = X + pad + bd + (big ? 12 : 8), rh = Mathf.RoundToInt(14 * zf), barH = Mathf.RoundToInt(9 * zf);
+            self.rowStep = (h - 2 * pad) / (float)Rows;
+            self.rowsTop = Y + pad + (self.rowStep - rh) / 2f;
+            var numbers = UiFont.WidthUnits("/0000", .8f * zf) + Mathf.RoundToInt(2 * zf);
+            for (var i = 0; i < Rows; i++)
+                self.rows[i] = Kit.StatRow(root.Art, rx, self.rowsTop + i * self.rowStep, RowW(big), rh, barH, icons[i], Palette.Of(kinds[i]), .8f * zf, numbers,
+                    hits: i < 2, repairs: i == 0, fills: i == 3);   // HP and the shield show hits; HP a repair (the shield's own recharge is no news); the hold its fullness
+            float my = Y + h + 8 * zf, ic = 16 * zf;
+            Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
+            Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);
+            self.lodeX = X + 6 + ic;
+            self.lodeText = Kit.Text(root.Art, "0", self.lodeX, my + (ic - UiFont.Cap * zf) / 2f, Palette.LodeText, zf, 0, TextLook.Rim);
+            self.juice.Add(LodeStat, new StatusJuice.Rule(true, true, Palette.LodeText, Palette.Bad), null, root.Art, X + 6 + ic + 70 * zf, my, zf);
+            float ax = X + 100 * zf;
+            Kit.Icon(root.Art, "Antimatter", ax + ic / 2f, my + ic / 2f, ic / 24f);
+            self.amText = Kit.Text(root.Art, "0", ax + ic + 2, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
             for (var i = 0; i < slots.LineCount; i++)
-                self.lines.Add(Kit.Text(root.Art, "", X + 2, cy + h + 5 + i * (8 * z), Palette.Dim, z, 0, true));
-            self.shownCoins = null;
+                self.lines.Add(Kit.Text(root.Art, "", X + 4, my + ic + 12 * zf + i * 12 * zf, Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
+            slots.LinesBottom = slots.LineCount > 0 ? my + ic + 12 * zf + (slots.LineCount - 1) * 12 * zf + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
+            self.shownLode = null;
+            self.shownAm = null;
             return self;
         }
 
-        public void Draw(HudSlots slots, Simulation sim, int player, bool big)
+        public bool Flashing(int stat) => stat < Rows ? rows[stat].Flashing : juice.Flashing(stat);
+        public string Floater(int stat) => juice.FloaterText(stat);
+
+        /// <param name="now">The clock of the animations, in seconds (the HUD's real time; a picture gives its own).</param>
+        public void Draw(HudSlots slots, Simulation sim, int player, bool big, float now)
         {
-            for (var i = 0; i < 4; i++)
+            var mask = 0;
+            for (var i = 0; i < Rows; i++)
             {
                 var stat = slots.ReadStat(ids[i], sim, player);
-                bars[i].gameObject.SetActive(stat.HasValue || i == 3);
-                if (stat.HasValue) bars[i].Set(stat.Value.value, stat.Value.max);
-                else if (i == 3) bars[i].Set(0, 1, "0");   // XP: the levels feature is not in the game yet
+                if (!stat.HasValue) continue;
+                mask |= 1 << i;
+                rows[i].Set(stat.Value.value, stat.Value.max, now);
             }
+            if (mask != shownMask) Arrange(mask);
+            var xp = slots.ReadStat(HudSlots.Xp, sim, player);
             var lv = slots.ReadStat(HudSlots.Level, sim, player);
-            level.Text = lv.HasValue ? ((int)lv.Value.value).ToString() : "1";
-            var coins = slots.ReadStat(HudSlots.Coins, sim, player);
-            var text = Parts.Spaced(coins.HasValue ? (long)coins.Value.value : 0);
-            if (text != shownCoins)
+            var n = lv.HasValue ? (int)lv.Value.value : 1;
+            level.Set(n, xp?.value ?? 0, xp?.max ?? 1, slots.Rank?.Invoke(n));
+            var lode = slots.ReadStat(HudSlots.Lode, sim, player);
+            var text = UiWords.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
+            if (text != shownLode)
             {
-                shownCoins = text;
-                int z = big ? 2 : 1, h = big ? 26 : 16, w = PixelFont.Width(PixelFont.Normalize(text), z) + (int)(h * 1.9f);
-                coinPlate.sizeDelta = new Vector2(w, h);
-                coinText.MoveTo(w - h / 2 - 1, (h - 7 * z) / 2f);
-                coinText.Text = text;
+                shownLode = text;
+                lodeText.Text = text;
+                juice.SetStart(LodeStat, lodeX + lodeText.Width + 6);
             }
+            lodeText.Color = juice.Tint(LodeStat, now, Palette.LodeText);
+            var am = slots.ReadStat(HudSlots.Antimatter, sim, player);
+            var amNow = UiWords.Spaced(am.HasValue ? (long)am.Value.value : 0);
+            if (amNow != shownAm) { shownAm = amNow; amText.Text = amNow; }
             for (var i = 0; i < lines.Count; i++) lines[i].Text = slots.ReadLine(i, sim, player) ?? "";
+            juice.Update(now);
+        }
+
+        /// <summary>The rows that have a number, top down with no gap, in the middle of the panel.</summary>
+        void Arrange(int mask)
+        {
+            shownMask = mask;
+            int count = 0;
+            for (var i = 0; i < Rows; i++) if ((mask & 1 << i) != 0) count++;
+            var k = 0;
+            for (var i = 0; i < Rows; i++)
+            {
+                var on = (mask & 1 << i) != 0;
+                rows[i].gameObject.SetActive(on);
+                if (!on) continue;
+                var rt = (RectTransform)rows[i].transform;
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -(rowsTop + (k++ + (Rows - count) / 2f) * rowStep));
+            }
         }
     }
 }

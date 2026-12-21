@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.Jump.View.Tests",
+    "rootNamespace": "GD.Features.Jump.View.Tests",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Jump.Sim", "GD.Features.Jump.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

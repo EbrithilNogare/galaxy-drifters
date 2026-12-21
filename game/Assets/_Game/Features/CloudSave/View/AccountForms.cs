@@ -1,0 +1,107 @@
+using System;
+using GD.Features.CloudSave.Sim;
+using GD.UI;
+using UnityEngine;
+
+namespace GD.Features.CloudSave.View
+{
+    /// <summary>The four forms of the Account screen: a warning above the fields (Delete), a label beside each field, the message under them (the page's note, dim, while there is none),
+    /// one action button and Back. Enter in any field does the action; after every action the password fields are emptied. The action and the fields are off while a request runs; Back stays on.
+    /// The lowest phone panel (295 art pixels) holds the longest form, three fields, without the title.</summary>
+    public sealed partial class AccountScreen
+    {
+        const string NoRecovery = "There is no email: a forgotten password cannot be recovered.";
+        const string CannotUndo = "Deleting the account cannot be undone. Its nickname stays taken.";
+        const UiInputKind Nick = UiInputKind.Text;   // the one plain field of these forms: the nickname
+
+        UiInput nicknameInput;
+
+        void SignInForm() => Form("Sign in", null, NoRecovery, "Sign in", f => account.SignIn(f[0], f[1]),
+            ("Nickname", Nick), ("Password", UiInputKind.Password));
+
+        void NewAccountForm() => Form("New account", null, NoRecovery, "Create account", f => account.Create(f[0], f[1], f[2]),
+            ("Nickname", Nick), ("Password", UiInputKind.Password), ("Password again", UiInputKind.Password));
+
+        void ChangeForm() => Form("Change password", null, null, "Change password", f => account.ChangePassword(f[0], f[1], f[2]),
+            ("Current password", UiInputKind.Password), ("New password", UiInputKind.Password), ("New again", UiInputKind.Password));
+
+        void DeleteForm() => Form("Delete account", CannotUndo, null, "Delete account", f => account.Delete(f[0]),
+            ("Password", UiInputKind.Password));
+
+        /// <summary>Lays a form out in a column centred on the screen; the title only when there is room for it (a low screen leaves it out: the action button names the form).</summary>
+        void Form(string title, string warning, string pageNote, string action, Action<string[]> act, params (string label, UiInputKind kind)[] rows)
+        {
+            int labelW = UiFont.WidthUnits("CURRENT PASSWORD", z) + 8 * z, fieldW = big ? 440 : 220, gap = 8 * z;
+            int total = labelW + gap + fieldW, x0 = (w - total) / 2, fx = x0 + labelW + gap, line = 11 * z, step = fh + 3 * z;
+            var warn = AccountRules.Wrap(warning, Chars(w - 16), 2);
+            int titleH = 14 + 8 * z;
+            int needed = (warn.Length > 0 ? warn.Length * line + 3 * z : 0) + rows.Length * step + 2 * z + MessageHeight + 4 * z + fh;
+            var withTitle = needed + titleH <= h;
+            int y = Math.Max(0, (h - needed - (withTitle ? titleH : 0)) / 3);
+            if (withTitle) { Kit.Text(root, title, x0, y, Palette.Text, 2); y += titleH; }
+            foreach (var l in warn) { Kit.Text(root, l, w / 2f, y, Palette.Bad, z, .5f); y += line; }
+            if (warn.Length > 0) y += 3 * z;
+            var fields = new UiInput[rows.Length];
+            for (var i = 0; i < rows.Length; i++)
+            {
+                Kit.Text(root, rows[i].label, x0, y + (fh - 7 * z) / 2f, Palette.Dim, z);
+                var nick = rows[i].kind == Nick;
+                var input = nick ? UiInput.Make(root, fx, y, fieldW, fh, z, UiInputKind.Text, AccountRules.NicknameMax, AccountRules.NicknameChar)
+                    : UiInput.Make(root, fx, y, fieldW, fh, z, UiInputKind.Password, 2 * AccountRules.PasswordMax);
+                if (nick)
+                {
+                    input.Text = account.TypedNickname;
+                    input.Field.onValueChanged.AddListener(s => account.TypedNickname = s);   // a resize makes the screen again: the nickname stays
+                    nicknameInput = input;
+                }
+                fields[i] = input;
+                inputs.Add(input);
+                y += step;
+            }
+            y += 2 * z;
+            note = pageNote;
+            MessageAt(w / 2, y, w - 16);
+            y += MessageHeight + 4 * z;
+            void Submit()
+            {
+                if (account.Busy) return;
+                var values = new string[fields.Length];
+                for (var i = 0; i < fields.Length; i++) values[i] = fields[i].Text;
+                act(values);
+                foreach (var f in fields) if (f && f != nicknameInput) f.Text = "";   // a password is never kept on the screen, whatever the answer
+            }
+            foreach (var f in fields) f.Submitted += Submit;
+            var bw = ButtonWidth(action);
+            Button(fx, y, bw, action, Submit);
+            Button(fx + bw + gap, y, ButtonWidth("Back"), "Back", () => account.Show(AccountPage.Home), false);
+            if (!big && Application.isPlaying) foreach (var f in fields) if (f.Text.Length == 0) { f.Focus(); break; }   // the keyboard is there on a desktop; a phone opens its own keyboard only on a tap
+        }
+
+        const string RestoreKey = "Restore older copy";
+
+        /// <summary>The confirm page of Restore older copy: the older copy's date and level against the game's, what the swap does, Restore and Back.</summary>
+        void RestoreForm()
+        {
+            int line = 11 * z, total = 14 + 8 * z + 3 * line + 8 * z + fh;
+            int y = Math.Max(0, (h - total) / 3), x = w / 2;
+            Kit.Text(root, RestoreKey, x, y, Palette.Text, 2, .5f);
+            y += 14 + 8 * z;
+            if (!account.OlderCopy(out var when, out var level))
+            {
+                Kit.Text(root, "There is no older copy on this device.", x, y, Palette.Dim, z, .5f);
+                y += 3 * line + 8 * z;
+                Button(x - ButtonWidth("Back") / 2, y, ButtonWidth("Back"), "Back", () => account.Show(AccountPage.Home), false);
+                return;
+            }
+            Kit.Text(root, "Older copy: " + when + ", level " + level, x, y, Palette.White, z, .5f);
+            y += line;
+            foreach (var l in AccountRules.Wrap("Restore swaps them: the game you play now becomes the older copy.", Chars(w - 16), 2)) { Kit.Text(root, l, x, y, Palette.Dim, z, .5f); y += line; }
+            y += 8 * z;
+            int bw = ButtonWidth("Restore"), back = ButtonWidth("Back"), gap = 8 * z;
+            Button(x - (bw + gap + back) / 2, y, bw, "Restore", account.Restore);
+            Button(x - (bw + gap + back) / 2 + bw + gap, y, back, "Back", () => account.Show(AccountPage.Home), false);
+        }
+
+        int Chars(int width) => Math.Max(8, (width + z) / (UiFont.Advance * z));
+    }
+}

@@ -37,9 +37,10 @@ namespace GD.Features.Hud.Editor
             try
             {
                 Take(root, cam, hud, 1920, 1080, false, "hud-desktop");
-                Take(root, cam, hud, 2340, 1080, true, "hud-phone");
+                Take(root, cam, hud, 2532, 1170, true, "hud-phone");
                 Go(root, hud, true);
-                Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(6));
+                Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(5));
+                Take(root, cam, hud, 2340, 1080, true, "hud-station-phone");
                 Take(root, cam, hud, 2340, 1080, true, "hud-screen", h => h.Open("Lab"));
                 hud.Close();
                 var zoom = Object.FindAnyObjectByType<GameCamera>();
@@ -71,7 +72,7 @@ namespace GD.Features.Hud.Editor
         public static void Take(GameRoot root, Camera cam, HudView hud, int w, int h, bool big, string name, System.Action<HudView> then = null)
         {
             Snapshot.DrawAll(root);
-            Object.FindAnyObjectByType<GameCamera>().LookAt(root.Bodies.Of(1).position);
+            Object.FindAnyObjectByType<GameCamera>().LookAt(Focus ?? root.Bodies.Of(1).position);
             var world = new RenderTexture(w, h, 24);
             cam.targetTexture = world;
             cam.aspect = (float)w / h;
@@ -89,31 +90,43 @@ namespace GD.Features.Hud.Editor
             var glass = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             ui.targetTexture = glass;
             hud.DrawThrough(ui, w, h, big);
+            foreach (var other in Object.FindObjectsByType<GD.UI.UiRoot>(FindObjectsSortMode.None))   // the features' marks on the world, under the HUD (the marker, the pilots' name tags, the rock marks), are in the picture as in the game; popups above it have their own pictures
+                if (other.Canvas.worldCamera != ui && (other.Canvas.sortingOrder <= hud.Root.Canvas.sortingOrder || other.name == "Flight HUD")) { other.DrawThrough(ui); other.Apply(w, h, big); }
+            Snapshot.DrawAll(root);   // their parts placed again at this size
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)) SetLayer(canvas.transform, UiLayer);   // a canvas that made new children when it was sized (a feature's warning pill) has them on layer 0: the GUI camera must see them
             then?.Invoke(hud);
             hud.Draw();
             Canvas.ForceUpdateCanvases();
             ui.Render();
             Canvas.ForceUpdateCanvases();
             ui.Render();
+            var overBlack = Read(glass, w, h);
+            ui.backgroundColor = Color.white;
+            ui.Render();
+            var overWhite = Read(glass, w, h);
 
             var below = Read(world, w, h);
-            var above = Read(glass, w, h);
-            var a = above.GetPixels32();
-            var b = below.GetPixels32();
-            for (var i = 0; i < b.Length; i++)   // the GUI's pixels are premultiplied by their alpha (they were drawn over black)
+            var k0 = overBlack.GetPixels();
+            var k1 = overWhite.GetPixels();
+            var b = below.GetPixels();
+            for (var i = 0; i < b.Length; i++)   // drawn over black and over white: the difference is what the GUI lets through (in linear light, as the game blends), so it lies over the game exactly
             {
-                int k = 255 - a[i].a;
-                b[i] = new Color32((byte)Mathf.Min(255, a[i].r + b[i].r * k / 255), (byte)Mathf.Min(255, a[i].g + b[i].g * k / 255), (byte)Mathf.Min(255, a[i].b + b[i].b * k / 255), 255);
+                Color g0 = k0[i].linear, g1 = k1[i].linear, w0 = b[i].linear;
+                var through = Mathf.Clamp01((g1.r - g0.r + g1.g - g0.g + g1.b - g0.b) / 3f);
+                b[i] = new Color(g0.r + w0.r * through, g0.g + w0.g * through, g0.b + w0.b * through, 1f).gamma;
             }
-            below.SetPixels32(b);
+            below.SetPixels(b);
             Magnify(below, w, h, "../out/unity/" + name + "-corner.png");
             var path = Path.GetFullPath($"../out/unity/{name}.png");
             File.WriteAllBytes(path, below.EncodeToPNG());
             Debug.Log($"Snapshot: {path} (GUI scale {hud.Root.Scale}, art {hud.Root.Width} x {hud.Root.Height}, big {big})");
             RenderTexture.active = null;
             ui.targetTexture = null;
-            Object.DestroyImmediate(uiGo); Object.DestroyImmediate(world); Object.DestroyImmediate(glass); Object.DestroyImmediate(below); Object.DestroyImmediate(above);
+            Object.DestroyImmediate(uiGo); Object.DestroyImmediate(world); Object.DestroyImmediate(glass); Object.DestroyImmediate(below); Object.DestroyImmediate(overBlack); Object.DestroyImmediate(overWhite);
         }
+
+        /// <summary>Where <see cref="Take"/> points the camera instead of at the player's ship (a fight picture centred between two ships); null: at the ship.</summary>
+        public static Vector3? Focus;
 
         const int UiLayer = 5;
 

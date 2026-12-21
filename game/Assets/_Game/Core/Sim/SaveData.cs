@@ -46,23 +46,38 @@ namespace GD.Core.Sim
     /// <summary>Everything a player owns and has done, and nothing else: the world is made fresh from its seed when a system loads
     /// (docs/design/12-save.md). Features fill it in when they save and read from it when they load; <see cref="Save"/> turns it into text.
     /// Lists that follow a data list (cargo by resource) keep that list's order; only the first entries need to be there.
-    /// Skills, lab, achievements, missions and settings join in later versions, when their features exist.</summary>
+    /// Skills and settings join in later versions, when their features exist.</summary>
     public sealed class SaveData
     {
-        public string System = "sol";
+        /// <summary>The star system the pilot is in, an id of data/systems.json; empty: not said, the start kit's (<see cref="StartKit.SystemId"/>). A running game always writes it.</summary>
+        public string System = "";
         public float X, Y;
         /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
         public string Flying = "nano";
 
-        public int Coins, Xp, Level = 1;
+        public int Lode, Xp, Level = 1;
+        /// <summary>Version 6: Antimatter, the premium currency (Core's <see cref="Antimatter"/>; nothing spends it yet).</summary>
+        public int Antimatter;
+        /// <summary>Version 10: the pilot owns the jump drive (docs/design/05-energy-flight.md → Jumps; the pilot's, not a module: it works in every ship). The jump feature keeps it.</summary>
+        public bool JumpDrive;
         /// <summary>Shield points of the ship flown (its HP is in <see cref="Ships"/>).</summary>
         public int Shield;
 
         /// <summary>The ships owned, at most one per class.</summary>
         public List<OwnedShip> Ships = new List<OwnedShip> { new OwnedShip() };
+        /// <summary>Version 8: the ids of the paints owned (they work on every ship; <see cref="OwnedShip.Paint"/> is the one a ship wears). A new save owns steel, the free one. Which ids exist is the paints feature's to check when it loads (it drops what it does not know).</summary>
+        public List<string> Paints = new List<string> { "steel" };
         /// <summary>The setups, at most one per class; a class that is not owned may have one too.</summary>
         public List<ShipSetup> Setups = new List<ShipSetup>();
         public List<Stocked> Stock = new List<Stocked>();
         public List<int> Cargo = new List<int>();
+        /// <summary>The lab (docs/design/10-lab.md): levels, gas, queue, what runs, research and when it was saved. A new game has a new lab.</summary>
+        public LabSave Lab = new LabSave();
+        /// <summary>Version 4: the missions and contracts (<see cref="MissionsSave"/>).</summary>
+        public MissionsSave Missions = new MissionsSave();
+        /// <summary>Version 5: the achievements earned and the numbers counted for them (<see cref="AchievementsSave"/>).</summary>
+        public AchievementsSave Achievements = new AchievementsSave();
+        /// <summary>Version 9: the daily reward's days and streak (<see cref="DailySave"/>).</summary>
+        public DailySave Daily = new DailySave();
     }
 }

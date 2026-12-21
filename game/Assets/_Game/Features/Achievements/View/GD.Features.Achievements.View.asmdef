@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Achievements.View",
+    "rootNamespace": "GD.Features.Achievements.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Achievements.Sim", "UnityEngine.UI"],
+    "autoReferenced": true
+}

@@ -40,10 +40,18 @@ namespace GD.DevTools.Scenarios
         public int At { get; init; }
         public StepKind Kind { get; init; }
         public Command Command { get; init; }
+        /// <summary>A command's entity found by what it is, not by its number: a path to an entity of the state (<c>"entities[wreck=midt]"</c>), looked up when the step runs; null: <see cref="Command"/> names it.</summary>
+        public StatePath CommandEntity { get; init; }
         public Expectation Expect { get; init; }
         public string Snapshot { get; init; }
         /// <summary>A snapshot's earlier snapshot whose picture this one must differ from (the real build checks it: the View drew the change).</summary>
         public string Differs { get; init; }
+        /// <summary>A snapshot of the real build may show a menu screen: its id ("Lab", "Trade"), or "" to close the open one; null leaves the GUI as it is. The Sim runner ignores it.</summary>
+        public string Screen { get; init; }
+        /// <summary>With <see cref="Screen"/>: the moment of the screen's own animation to freeze it at, in seconds (the Lab's zoom), or -1 to let it run.</summary>
+        public float ScreenAt { get; init; } = -1f;
+        /// <summary>With <see cref="Screen"/>: the tab to show ("Craft"), or null.</summary>
+        public string ScreenTab { get; init; }
     }
 
     public sealed class StartBody
@@ -60,6 +68,8 @@ namespace GD.DevTools.Scenarios
 
         public string Name { get; private set; }
         public int Seed { get; private set; }
+        /// <summary>The system a new game starts in (the key <c>start.system</c>, an id of data/systems.json: the player stands at its start point); null: the start kit's (Sol).</summary>
+        public string System { get; private set; }
         public string DataHash { get; private set; }
         public IReadOnlyList<StartBody> Bodies { get; private set; }
         public IReadOnlyList<Step> Steps { get; private set; }
@@ -82,9 +92,11 @@ namespace GD.DevTools.Scenarios
             if (name != null && !Names.Ok(name)) throw new ScenarioException($"name: \"{name}\" must be 1 to 40 letters, digits, - or _");
 
             var start = root.Need("start");
-            Only(start, "start", "seed", "dataHash", "bodies", "save", "fixture");
+            Only(start, "start", "seed", "system", "dataHash", "bodies", "save", "fixture");
             foreach (var later in new[] { "save", "fixture" })
                 if (start[later] != null) throw new ScenarioException($"start.{later}: not yet: a scenario starts from a seed (starting from a save or a fixture comes with the save feature)");
+            var system = start["system"] == null ? null : start["system"].AsString();
+            if (system != null && (system.Length == 0 || system.Length > 40)) throw new ScenarioException("start.system: must be 1 to 40 characters (an id of data/systems.json)");
             var seed = start.Need("seed").AsInt();
             if (seed < 0) throw new ScenarioException("start.seed: must be 0 or more");
             var bodies = new List<StartBody>();
@@ -119,7 +131,7 @@ namespace GD.DevTools.Scenarios
             }
             return new Scenario
             {
-                Name = name, Seed = seed, Bodies = bodies, Steps = steps,
+                Name = name, Seed = seed, System = system, Bodies = bodies, Steps = steps,
                 DataHash = start["dataHash"] == null ? null : start["dataHash"].AsString(),
             };
         }
@@ -129,30 +141,43 @@ namespace GD.DevTools.Scenarios
             var where = $"steps[{i}]";
             try
             {
-                Only(s, where, "at", "command", "expect", "snapshot", "camera", "differs");
+                Only(s, where, "at", "command", "expect", "snapshot", "camera", "differs", "screen", "screenAt", "screenTab");
                 int at = s.Need("at").AsInt();
                 if (at < 0 || at > MaxTick) throw new ScenarioException($"{where}.at: {at} is outside 0 to {MaxTick}", i);
                 int kinds = (s["command"] != null ? 1 : 0) + (s["expect"] != null ? 1 : 0) + (s["snapshot"] != null ? 1 : 0);
                 if (kinds != 1) throw new ScenarioException($"{where}: needs exactly one of command, expect, snapshot (found {kinds})", i);
                 if (s["camera"] != null) throw new ScenarioException($"{where}.camera: not yet: a snapshot is drawn by the default camera (a camera API for the View comes later)", i);
                 if (s["differs"] != null && s["snapshot"] == null) throw new ScenarioException($"{where}.differs: only a snapshot can differ from another", i);
-                if (s["command"] != null) return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(s["command"]) };
+                if (s["snapshot"] == null && (s["screen"] != null || s["screenAt"] != null || s["screenTab"] != null)) throw new ScenarioException($"{where}: screen, screenAt and screenTab belong to a snapshot", i);
+                if (s["command"] != null)
+                {
+                    var c = s["command"];
+                    var byPath = c["entity"] != null && c["entity"].Kind == JsonKind.String ? StatePath.Parse(c["entity"].AsString()) : null;
+                    return new Step { Index = i, At = at, Kind = StepKind.Command, Command = ReadCommand(c), CommandEntity = byPath };
+                }
                 if (s["expect"] != null) return new Step { Index = i, At = at, Kind = StepKind.Expect, Expect = Expectations.Read(s["expect"]) };
                 var name = s["snapshot"].AsString();
                 if (!Names.Ok(name)) throw new ScenarioException($"{where}.snapshot: \"{name}\" must be 1 to 40 letters, digits, - or _ (it names files)", i);
-                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name, Differs = s["differs"] == null ? null : s["differs"].AsString() };
+                var screen = s["screen"] == null ? null : s["screen"].AsString();
+                if (screen != null && screen.Length > 0 && !Names.Ok(screen)) throw new ScenarioException($"{where}.screen: \"{screen}\" must be a screen id (letters and digits), or \"\" to close", i);
+                var screenAt = s["screenAt"] == null ? -1f : s["screenAt"].AsFloat();
+                if (screenAt > 60f) throw new ScenarioException($"{where}.screenAt: {screenAt} is more than 60 seconds", i);
+                var tab = s["screenTab"] == null ? null : s["screenTab"].AsString();
+                if ((s["screenAt"] != null || tab != null) && screen == null) throw new ScenarioException($"{where}: screenAt and screenTab need a screen", i);
+                if (tab != null && !Names.Ok(tab)) throw new ScenarioException($"{where}.screenTab: \"{tab}\" must be a tab name (letters and digits)", i);
+                return new Step { Index = i, At = at, Kind = StepKind.Snapshot, Snapshot = name, Differs = s["differs"] == null ? null : s["differs"].AsString(), Screen = screen, ScreenAt = screenAt, ScreenTab = tab };
             }
             catch (JsonException e) { throw new ScenarioException(e.Message, i); }
             catch (ScenarioException e) when (e.Step < 0) { throw new ScenarioException(e.Message, i); }
         }
 
-        /// <summary>The command JSON of the TestBridge: <c>{type, entity, point:[x, y]}</c>.</summary>
+        /// <summary>The command JSON of the TestBridge: <c>{type, entity, point:[x, y]}</c>; in a scenario the entity may be a path to it in the state (<see cref="Step.CommandEntity"/>).</summary>
         static Command ReadCommand(Json c)
         {
             Only(c, c.Path, "type", "entity", "point");
             var type = c.Need("type").AsString();
             if (type.Length == 0 || type.Length > 64) throw new ScenarioException($"{c.Path}.type: 1 to 64 characters");
-            return new Command(type, c["entity"] == null ? 0 : c["entity"].AsInt(), c["point"] == null ? Vec2.Zero : Point(c["point"]));
+            return new Command(type, c["entity"] == null || c["entity"].Kind == JsonKind.String ? 0 : c["entity"].AsInt(), c["point"] == null ? Vec2.Zero : Point(c["point"]));
         }
 
         internal static Vec2 Point(Json p)

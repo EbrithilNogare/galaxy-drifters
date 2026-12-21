@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Levels.Tests
 {
-    /// <summary>Levels: level n needs n x 55 XP for the next (data/levels.json); an event the data names pays its XP. Built on its own (no Mining, no Trade): the events are made by hand.</summary>
+    /// <summary>Levels: level n needs n x perLevel XP for the next (data/levels.json); an event the data names pays its XP. Built on its own (no Mining, no Trade): the events are made by hand.</summary>
     public class LevelsTests
     {
         sealed class Maker : ISystem
@@ -25,26 +25,29 @@ namespace GD.Features.Levels.Tests
             Assert.That((LevelsFeature.LevelOf(165, 55, out h, out n), h, n), Is.EqualTo((3, 0, 165)));
         }
 
+        static int PerLevel() => LevelTuning.Of(AppSimTests.RepoData()).PerLevel;
+
         [Test]
         public void AnEventOfTheDataPaysItsXpAndTheLevelUpIsAnnouncedOnce()
         {
             var data = AppSimTests.RepoData();
+            var per = PerLevel();
             var maker = new Maker();
             var sim = new Simulation(1, maker, new LevelsSystem(data));
             var player = sim.World.Create();
             sim.World.Ships.Set(player, new Ship { Class = "nano" });
             var ups = 0;
-            for (int i = 0; i < 56; i++)
+            for (int i = 0; i < per + 1; i++)
             {
                 maker.Type = "ore.taken"; maker.Entity = player;
                 sim.Step();
                 foreach (var e in sim.Events.Items) if (e.Type == LevelsFeature.Up) ups++;
             }
             ref var x = ref sim.World.Find<Experience>().Get(player);
-            Assert.That((x.Xp, x.Level, ups), Is.EqualTo((56, 2, 1)), "1 XP a rock: 55 rocks make level 2");
+            Assert.That((x.Xp, x.Level, ups), Is.EqualTo((per + 1, 2, 1)), "1 XP a rock: perLevel rocks make level 2");
             maker.Type = "something.else"; maker.Entity = player;
             sim.Step();
-            Assert.That(sim.World.Find<Experience>().Get(player).Xp, Is.EqualTo(56), "an event the data does not name pays nothing");
+            Assert.That(sim.World.Find<Experience>().Get(player).Xp, Is.EqualTo(per + 1), "an event the data does not name pays nothing");
         }
 
         [Test]
@@ -54,10 +57,23 @@ namespace GD.Features.Levels.Tests
             var player = sim.World.Create();
             sim.World.Ships.Set(player, new Ship { Class = "nano" });
             sim.Step();
-            sim.Send(new Command(LevelsFeature.Grant, player, new Vec2(60, 0)));
+            sim.Send(new Command(LevelsFeature.Grant, player, new Vec2(PerLevel() + 5, 0)));
             sim.Step(2);
             var x = sim.World.Find<Experience>().Get(player);
-            Assert.That((x.Level, x.Xp), Is.EqualTo((2, 60)));
+            Assert.That((x.Level, x.Xp), Is.EqualTo((2, PerLevel() + 5)));
+        }
+
+        [Test]
+        public void TheLevelIsAlsoCoreRankForFeaturesThatOnlyReadIt()
+        {
+            var sim = new Simulation(1, new LevelsSystem(AppSimTests.RepoData()));
+            var player = sim.World.Create();
+            sim.World.Ships.Set(player, new Ship { Class = "nano" });
+            sim.Step();
+            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(1));
+            sim.Send(new Command(LevelsFeature.Grant, player, new Vec2(PerLevel() + 5, 0)));
+            sim.Step(2);
+            Assert.That(sim.World.Find<Rank>().Get(player).Level, Is.EqualTo(2));
         }
     }
 }

@@ -11,31 +11,49 @@ namespace GD.Features.Combat.Sim
     {
         /// <summary>Click on a ship: focus it (<see cref="Command.Entity"/> = that ship).</summary>
         public const string Focus = "combat.focus";
+        /// <summary>Debug tool: full HP and full shield for the player's ship (entity).</summary>
+        public const string Heal = "debug.heal";
         /// <summary>Double click: start firing at that ship, or stop when already firing at it.</summary>
         public const string Fire = "combat.fire";
-        /// <summary>A laser hit: entity = the shooter, other = the target, value = the damage.</summary>
+        /// <summary>A beam started (once per burst, not per tick): entity = the shooter, other = the target, value = the damage the whole burst does.</summary>
         public const string Shot = "laser.shot";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>A wreck was looted: entity = the player, other = the wreck, value = the pieces.</summary>
         public const string Looted = "wreck.looted";
 
-        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic() };
+        public static Topic[] Topics() => new Topic[] { CombatTuning.Topic(), Foe.Topic(), LootTable.Topic(), BeamLook.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new CombatSystem(data) };
     }
 
-    /// <summary>What can fight: HP and shield now and at most, the guns, who it aims at. The Core ship and every NPC get one in the first tick they exist.
-    /// <see cref="Shots"/>, <see cref="Hits"/> and <see cref="HitDir"/>/<see cref="HitShield"/> are for the View: it draws a bolt when Shots grew and a patch on the
-    /// shield when Hits grew (state, not events, so a frame that ran several ticks misses nothing it needs).</summary>
+    /// <summary>What can fight: HP and shield now and at most, the guns, who it aims at. The Core ship and every NPC of data/foes.json get one in the first tick they exist.
+    /// <see cref="Beaming"/>, <see cref="Shots"/> (bursts so far), <see cref="Hits"/> (ticks hit) and <see cref="HitDir"/>/<see cref="HitShield"/> are for the View: it draws the beam while Beaming and
+    /// the impact on the target by whether its shield still had points (state, not events, so a frame that ran several ticks misses nothing it needs).</summary>
     public struct Fighter
     {
         public float Hp, HpMax, Shield, ShieldMax, Regen, Dps;
+        /// <summary>The class of the player's ship this fighter is (null for others): when Core's class changes (a ship boarded at a station) the fight gives the new ship its own whole hull. Not hashed: it follows the class.</summary>
+        public string Class;
+        /// <summary>The beam: true while the guns burn this tick (the target is in range and the burst is on, not its rest); <see cref="Cycle"/> counts the ticks into the burst-and-rest cycle.</summary>
+        public bool Beaming;
+        public int Cycle;
+        /// <summary>Ticks an angry NPC has had its enemy beyond forgetting range, in a row.</summary>
+        public int Away;
         /// <summary>The ship aimed at (focused); <see cref="Firing"/> says the guns are on. 0 = none.</summary>
         public int Target;
+        /// <summary><see cref="Angry"/>: the enemy attacks (follows its <see cref="Target"/> and fires); docs/design/03-universe-zones.md → Enemy states.</summary>
         public bool Firing, Angry;
-        /// <summary>Ticks until the shield recharges again, until the next shot, since the last hit taken.</summary>
-        public int ShieldDown, Cooldown, Quiet;
+        /// <summary>Ticks an enemy has been Alert (its sensors see a ship in a hostile zone, it attacks after data/combat.json alertSeconds); 0: not alert. The View marks an alert enemy.</summary>
+        public int Alert;
+        /// <summary>How far an enemy sees, cells (its foe's sensors, else data/combat.json sensorRange). Not hashed: it follows the class.</summary>
+        public float Sensors;
+        /// <summary>How far an enemy holds from the ship it fights, cells (its foe's keep share of the laser reach, else data/combat.json keepShare). Not hashed: it follows the foe.</summary>
+        public float Keep;
+        /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>
+        public int Refused;
+        /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>
+        public int ShieldDown, Quiet;
         public int Shots, Hits;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
@@ -45,33 +63,47 @@ namespace GD.Features.Combat.Sim
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Hp) << 32) | SimHash.Bits(f.HpMax)), (SimHash.Bits(f.Shield) << 32) | SimHash.Bits(f.ShieldMax));
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(f.Regen) << 32) | SimHash.Bits(f.Dps)), ((ulong)(uint)f.Target << 2) | (f.Firing ? 1UL : 0UL) | (f.Angry ? 2UL : 0UL));
-            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cooldown), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
-            return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
+            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.ShieldDown << 32) | (uint)f.Cycle), ((ulong)(uint)f.Quiet << 32) | (uint)f.Shots);
+            h = SimHash.Mix(h, ((ulong)(uint)f.Away << 1) | (f.Beaming ? 1UL : 0UL));
+            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)f.Hits << 1) | (f.HitShield ? 1UL : 0UL)), SimHash.Bits(f.HitDir));
+            return f.Alert != 0 || f.Refused != 0 ? SimHash.Mix(h, ((ulong)(uint)f.Alert << 32) | (uint)f.Refused) : h;   // mixed only when set: a game with neither hashes as before
         }
 
-        internal static void State(in Fighter f, Json e) =>
-            e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry));
+        internal static void State(in Fighter f, Json e)
+        {
+            e.Add("hp", SimHash.ToJson(f.Hp)).Add("shield", SimHash.ToJson(f.Shield)).Add("target", Json.Of(f.Target)).Add("firing", Json.Of(f.Firing)).Add("angry", Json.Of(f.Angry)).Add("beaming", Json.Of(f.Beaming));
+            if (f.Alert != 0) e.Add("alert", Json.Of(true));
+            if (f.Refused != 0) e.Add("refused", Json.Of(f.Refused));
+        }
     }
 
-    /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the pieces of loot it holds (the resource is the foe's).</summary>
+    /// <summary>What a destroyed ship left: its class, how big it was (cells across, for the View) and the loot it holds: <see cref="Loot"/> the salvage ids and <see cref="Pieces"/> how many of each (its loot table, rolled when it died).</summary>
     public struct Wreck
     {
-        public string Class, Loot;
-        public int Pieces;
+        public string Class;
+        public string[] Loot;
+        public int[] Pieces;
         public float Size;
 
-        internal static ulong Hash(ulong h, in Wreck w) => SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, w.Class), w.Loot), (ulong)(uint)w.Pieces), SimHash.Bits(w.Size));
+        /// <summary>The wreck of a ship of that class with all of its <paramref name="drops"/>, each rolled between its own least and most.</summary>
+        public static Wreck Made(string cls, Drop[] drops, Rng rng, float size)
+        {
+            var w = new Wreck { Class = cls, Loot = new string[drops.Length], Pieces = new int[drops.Length], Size = size };
+            for (int i = 0; i < drops.Length; i++) { w.Loot[i] = drops[i].Resource; w.Pieces[i] = drops[i].Min + rng.Next(drops[i].Max - drops[i].Min + 1); }
+            return w;
+        }
 
-        internal static void State(in Wreck w, Json e) => e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Pieces));
-    }
+        /// <summary>All the pieces, of every kind.</summary>
+        public readonly int Total { get { var t = 0; if (Pieces != null) foreach (var p in Pieces) t += p; return t; } }
 
-    /// <summary>The player's salvage (docs/design/02-resources.md → Salvage): kept apart from the cargo, never lost with the ship. One <see cref="Stock"/> of every salvage resource.</summary>
-    public struct Salvage
-    {
-        public Stock Items;
+        internal static ulong Hash(ulong h, in Wreck w)
+        {
+            h = SimHash.Text(h, w.Class);
+            if (w.Loot != null) foreach (var l in w.Loot) h = SimHash.Text(h, l);
+            if (w.Pieces != null) foreach (var p in w.Pieces) h = SimHash.Mix(h, (ulong)(uint)p);
+            return SimHash.Mix(h, SimHash.Bits(w.Size));
+        }
 
-        internal static ulong Hash(ulong h, in Salvage s) => s.Items.Hash(h);
-
-        internal static void State(in Salvage s, Json e) => e.Add("salvage", s.Items.Describe());
+        internal static void State(in Wreck w, Json e) => e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Total));
     }
 }

@@ -6,17 +6,32 @@ using UnityEngine.UI;
 
 namespace GD.UI
 {
-    /// <summary>A screen's canvas, scaled to the locked pixel size (design/hud.js pixel): Constant Pixel Size with the whole number of
+    /// <summary>A screen's canvas, scaled to the GUI unit (a Full HD screen is 960 × 540 units, Pixel): Constant Pixel Size with the whole number of
     /// <see cref="Pixel.Scale"/>, kept right when the window changes. Everything of the kit is placed inside <see cref="Art"/>, a rect whose
     /// top-left corner is the screen's and whose size is a whole number of art pixels (<see cref="Width"/> × <see cref="Height"/>), so
-    /// nothing lands between two real pixels. <see cref="Big"/> = a phone: the screen builds larger parts and size-2 text.</summary>
+    /// nothing lands between two real pixels. <see cref="Big"/> = a phone: the screen builds larger parts and size-2 text.
+    /// On a phone build <see cref="Art"/> keeps in from the edges by the <see cref="SafeInset"/> (a rounded corner, a notch, the gesture bar), so keys, bars and text sit in the safe area
+    /// and <see cref="Width"/> × <see cref="Height"/> are the safe part; on web and desktop it is the whole screen. <see cref="Full"/> is always the whole screen (the same top-left corner, <see cref="FullWidth"/> × <see cref="FullHeight"/>):
+    /// what is drawn on the world (marks that follow a ship or a rock, a dimmed backdrop) goes there, so it lands on the same pixel with or without an inset.</summary>
     public sealed class UiRoot : MonoBehaviour
     {
         public Canvas Canvas { get; private set; }
         public RectTransform Art { get; private set; }
-        public int Scale { get; private set; } = 1;
+        /// <summary>The whole screen, under <see cref="Art"/> in the draw order; see the class summary.</summary>
+        public RectTransform Full { get; private set; }
+        /// <summary>Real pixels per art pixel: the whole-number <see cref="Pixel.Scale"/> times the GUI's factor (<see cref="UiScale"/>); a whole number except on a desktop made smaller.</summary>
+        public float Scale { get; private set; } = 1f;
+        /// <summary>The size of <see cref="Art"/> (the safe area) in art pixels.</summary>
         public int Width { get; private set; }
         public int Height { get; private set; }
+        /// <summary>The size of <see cref="Full"/> (the whole screen) in art pixels.</summary>
+        public int FullWidth { get; private set; }
+        public int FullHeight { get; private set; }
+        /// <summary>How far <see cref="Art"/> keeps in from each edge of the screen, in art pixels (rounded up: never into the unsafe part).</summary>
+        public int InsetLeft { get; private set; }
+        public int InsetTop { get; private set; }
+        public int InsetRight { get; private set; }
+        public int InsetBottom { get; private set; }
         public bool Big { get; private set; }
 
         /// <summary>The screen changed shape: parts that sit away from a corner place themselves again.</summary>
@@ -24,8 +39,9 @@ namespace GD.UI
 
         CanvasScaler scaler;
         bool manual;
-        int shownW = -1, shownH = -1;
+        int shownW = -1, shownH = -1, shownScale = -1;
         bool shownBig;
+        SafeInset shownInset;
 
         /// <summary>A new canvas. With a camera it draws through it (pictures made by the editor, <see cref="Apply"/> sets the size by hand); without, it covers the screen.</summary>
         public static UiRoot Create(string name, int sortingOrder, Transform parent = null, Camera camera = null)
@@ -41,9 +57,10 @@ namespace GD.UI
             root.scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             root.scaler.referencePixelsPerUnit = 100f;   // the sprites are 100 per unit: a texel is an art pixel
             go.AddComponent<GraphicRaycaster>();
+            root.Full = Kit.Rect("Full", go.transform, 0, 0, 0, 0);
             root.Art = Kit.Rect("Art", go.transform, 0, 0, 0, 0);
             root.manual = camera != null;
-            if (!camera) root.Apply(Screen.width, Screen.height, Pixel.IsBig(Screen.width, Screen.height, Screen.dpi, Application.isMobilePlatform));
+            if (!camera) root.ApplyScreen();
             return root;
         }
 
@@ -58,20 +75,28 @@ namespace GD.UI
 
         void Update()
         {
-            if (!manual) Apply(Screen.width, Screen.height, Pixel.IsBig(Screen.width, Screen.height, Screen.dpi, Application.isMobilePlatform));
+            if (!manual) ApplyScreen();   // every frame: a turn from landscape left to right moves the safe area
         }
 
-        /// <summary>Sets the screen size in real pixels and whether it is a phone.</summary>
-        public void Apply(int screenW, int screenH, bool big)
+        void ApplyScreen() =>
+            Apply(Screen.width, Screen.height, Pixel.IsBig(Screen.width, Screen.height, Screen.dpi, Application.isMobilePlatform), SafeInset.Now(Screen.width, Screen.height));
+
+        /// <summary>Sets the screen size in real pixels, whether it is a phone and how far to keep in from the edges (none: the whole screen).</summary>
+        public void Apply(int screenW, int screenH, bool big, SafeInset inset = default)
         {
-            if (screenW == shownW && screenH == shownH && big == shownBig) return;
-            shownW = screenW; shownH = screenH; shownBig = big;
-            Scale = Pixel.Scale(screenW, screenH);
+            if (screenW == shownW && screenH == shownH && big == shownBig && shownScale == UiScale.Version && inset.Equals(shownInset)) return;
+            shownW = screenW; shownH = screenH; shownBig = big; shownScale = UiScale.Version; shownInset = inset;
+            Scale = UiScale.Scale(Pixel.Scale(screenW, screenH), UiScale.Factor(big));
             Big = big;
             scaler.scaleFactor = Scale;
             Canvas.scaleFactor = Scale;
-            Width = screenW / Scale; Height = screenH / Scale;
+            FullWidth = (int)(screenW / Scale); FullHeight = (int)(screenH / Scale);
+            Full.sizeDelta = new Vector2(FullWidth, FullHeight);
+            InsetLeft = Mathf.CeilToInt(inset.Left / Scale); InsetTop = Mathf.CeilToInt(inset.Top / Scale);
+            InsetRight = Mathf.CeilToInt(inset.Right / Scale); InsetBottom = Mathf.CeilToInt(inset.Bottom / Scale);
+            Width = Mathf.Max(1, FullWidth - InsetLeft - InsetRight); Height = Mathf.Max(1, FullHeight - InsetTop - InsetBottom);
             Art.sizeDelta = new Vector2(Width, Height);
+            Art.anchoredPosition = new Vector2(InsetLeft, -InsetTop);
             Resized?.Invoke();
         }
 

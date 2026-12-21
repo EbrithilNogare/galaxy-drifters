@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Paints.Sim;
+using GD.UI;
+using UnityEngine;
+
+namespace GD.Features.Paints.View
+{
+    /// <summary>The paints' View: tells the ships which paint a class wears (<see cref="ShipPaint.Reader"/>: the free paint is the model as it was built, so it gives null) and adds the paints row to the Garage screen  (<see cref="PaintsRow"/>).</summary>
+    public static class PaintsView
+    {
+        /// <summary>The id of the HUD's menu screen this feature adds a part to (HudSlots.Screen lists them): the Garage's View does not know this feature, nor this feature the Garage's code.</summary>
+        public const string GarageScreen = "Garage";
+
+        public static void Start(ViewContext view)
+        {
+            var free = Paint.FreeId(view.Data);
+            var colours = new Dictionary<string, PaintColours>();
+            foreach (var p in Paint.All(view.Data))
+                if (p.Id != free) colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent));
+            view.Paint.Reader = (sim, entity, shipClass) => colours.TryGetValue(PaintsFeature.WornBy(sim.World, entity, shipClass, free), out var c) ? c : (PaintColours?)null;
+            view.Paint.Named = id => colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
+            view.Hud.Part(GarageScreen, PaintsRow.Part(view, free));
+        }
+    }
+}

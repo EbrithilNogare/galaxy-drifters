@@ -6,12 +6,26 @@ from mathutils import Vector, Matrix
 
 MATS = {}
 
+# Smooth by angle (docs/design/06-art-style.md -> Rules): an edge whose faces meet at more than SMOOTH degrees stays a hard edge, flatter
+# edges are shaded smooth, so boxes, hexagons, chamfers and plates stay faceted while tanks, domes, curved hulls and planets lose their facets.
+# The one default for every model; a model sets b.smooth (0 = flat) only where it must differ. The normals go into the .glb (export.py).
+SMOOTH = 40
+
+def shade(me, angle=None):
+    """Shade a mesh smooth by angle (degrees; None = SMOOTH, 0 = flat faces)."""
+    a = SMOOTH if angle is None else angle
+    if a <= 0:
+        me.shade_flat()
+        return
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(a))
+
 def lin(c):
     c = c.lstrip('#')
     rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in rgb]
 
-def mat(name, color, emit=0.0, metal=0.0, rough=0.7):
+def mat(name, color, emit=0.0, metal=0.0, rough=0.7, alpha=1.0):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     try:
         m.use_nodes = True
@@ -31,21 +45,539 @@ def mat(name, color, emit=0.0, metal=0.0, rough=0.7):
         b.inputs['Emission Color'].default_value = (*col, 1)
         b.inputs['Emission Strength'].default_value = emit
     m.diffuse_color = (*col, 1)
+    if alpha < 1:      # see-through (clouds): exported as glTF alphaMode BLEND
+        b.inputs['Alpha'].default_value = alpha
+        m.diffuse_color = (*col, alpha)
+        m.use_backface_culling = True      # single-sided: the far side of a shell is not drawn through the near side
+        if hasattr(m, 'surface_render_method'): m.surface_render_method = 'BLENDED'
+        elif hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
     MATS[name] = m
 
-def palette():
-    """The materials from design/gdd-data.js -> art.materials, the one home of the colours (docs/design/06-art-style.md)."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    data = os.path.normpath(os.path.join(here, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
-    js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.art.materials))" % data
-    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+# ---------------------------------------------------------------- the shared base: every script in art/ starts here
+# Units: 1 Blender unit = 1 grid cell (7.27 m, gdd-data.js -> art.scale.cell); +Y nose, +Z up, glTF exported +Y up.
+# Colours: only the 32 of the palette (gdd-data.js -> art.palette, docs/design/06-art-style.md -> Palette). A model script names a
+# material (art.materials), never a colour; species and races name theirs in species[].art; lab gas colours (game data) are drawn
+# in their nearest palette colour (snap_apart). tools/check/data.js fails on a colour literal in a model script.
+SPACE = '#07080b'      # the game's space black behind every picture (a render background, not a model colour)
+DARK_TO = '#20242e'    # a paint's _dark shade is 30% toward this (the game works it out the same way)
+GLTF = dict(export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_normals=True, export_extras=False,
+            export_vertex_color='ACTIVE')       # the baked AO (kit.bake_ao) goes out as COLOR_0
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_GDD = os.path.normpath(os.path.join(_HERE, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
+_cache = {}
+
+def gdd(path):
+    """A value of design/gdd-data.js, e.g. gdd('art.scale')."""
+    if path not in _cache:
+        js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.%s))" % (_GDD, path)
+        _cache[path] = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+    return _cache[path]
+
+PALETTE = {}           # name -> '#rrggbb', filled by materials()
+
+def _lab(c):
+    r, g, b = lin(c)
+    X = (r * .4124 + g * .3576 + b * .1805) / .95047; Y = r * .2126 + g * .7152 + b * .0722; Z = (r * .0193 + g * .1192 + b * .9505) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > .008856 else 7.787 * t + 16 / 116
+    return (116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z)))
+
+def snap(c, avoid=()):
+    """The palette name nearest to a colour from game data (CIELAB distance), leaving out the names in avoid."""
+    if not PALETTE: PALETTE.update(gdd('art.palette'))
+    lc = _lab(c)
+    return min((n for n in PALETTE if n not in avoid), key=lambda n: math.dist(lc, _lab(PALETTE[n])))
+
+def snap_apart(cols):
+    """Distinct palette names for colours that must stay apart (the lab's gases): the closest pairs are matched first."""
+    out, used = {}, set()
+    for c in sorted(cols, key=lambda c: math.dist(_lab(c), _lab(PALETTE[snap(c)]))):
+        out[c] = snap(c, used); used.add(out[c])
+    return out
+
+def darken(c, k=.3, to=DARK_TO):
+    """A colour k of the way toward `to` (a paint's _dark shade)."""
+    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(to[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join('%02x' % round(x * (1 - k) + y * k) for x, y in zip(a, b))
 
 def materials():
-    for group in palette().values():
+    """Every material a model may use: art.materials (palette names), four per alien species and race (species[].art: three hull
+    colours and the glow, palette names), the module level lamps level_1..4 and one glowing gas colour per lab collector (gas_<id>,
+    the gas colour of the game data snapped to the palette, each its own)."""
+    PALETTE.clear(); PALETTE.update(gdd('art.palette'))
+    for group in gdd('art.materials').values():
         for name, v in group.items():
             if name == 'note': continue
-            v = list(v) + [0, 0, .7][len(v) - 1:]
-            mat(name, v[0], emit=v[1], metal=v[2], rough=v[3])
+            v = list(v) + [0, 0, .7, 1][len(v) - 1:]
+            mat(name, PALETTE[v[0]], emit=v[1], metal=v[2], rough=v[3], alpha=v[4])
+    for sp in gdd('species') + gdd('races'):
+        if sp['id'] == 'hush': continue                     # the Hush has its own materials (hush_*)
+        for i, n in enumerate(sp['art'][:3]): mat('%s_%d' % (sp['id'], i + 1), PALETTE[n])     # species[].art: palette names, dark to light
+        mat(sp['id'] + '_glow', PALETTE[sp['art'][3]], emit=2.2)
+    for k in range(1, 5): mat('level_%d' % k, PALETTE['green'], emit=2)      # module level lamps: the game lights the first <level>
+    gas = gdd('lab.collectors'); near = snap_apart([g['color'] for g in gas])
+    for g in gas: mat('gas_' + g['gas'], PALETTE[near[g['color']]], emit=.9)   # a collector's tank glows in its gas colour, each its own
+
+def scene():
+    """A new empty scene in cells (1 unit = 1 cell, metric) with every material made: the first call of every script."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 1.0
+    materials()
+    return sc
+
+def light(key=None):
+    """The default entry of data/light.json (one home for the lighting numbers); light('ao') = its baked-AO block."""
+    if 'light' not in _cache:
+        with open(os.path.join(_HERE, '..', 'data', 'light.json')) as f:
+            _cache['light'] = next(e for e in json.load(f) if e['id'] == 'default')
+    return _cache['light'] if key is None else _cache['light'][key]
+
+AO_NAME = 'ao'        # the colour attribute that holds the baked AO; exported as glTF COLOR_0 (GLTF: export_vertex_color='ACTIVE')
+
+# Two AO modes, one switch: the environment variable GD_AO=dev|final (docs/design/06-art-style.md -> Check a model: iterate in dev, export final).
+# final: Cycles bakes with data/light.json ao.samples, and every bake is kept in out/ao-cache/ (not committed), keyed by the group's geometry.
+# dev (the default of check pictures): no bake at all; a group whose geometry a final bake has seen gets that AO back, any other is white.
+# export() always bakes final and refuses dev when it writes into the game's folder (the game never gets dev AO).
+AO_MODE = os.environ.get('GD_AO', 'dev')
+if AO_MODE not in ('dev', 'final'): raise SystemExit('GD_AO must be dev or final, not %r' % AO_MODE)
+_AO_CACHE = os.path.normpath(os.path.join(_HERE, '..', 'out', 'ao-cache'))
+
+def _ao_key(grp):
+    """The group's objects in a fixed order and one key for their geometry: vertices (relative to the group's middle, so a deck moved aside
+    for a picture is the same deck), faces, material names, the ao numbers. Same key = same bake."""
+    import hashlib, numpy as np
+    mid = sum((o.matrix_world.translation for o in grp), Vector()) / len(grp)
+    sigs = []
+    for o in grp:
+        me = o.data; co = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co)
+        lv = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv)
+        mi = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi)
+        tot = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('loop_total', tot)
+        M = o.matrix_world.copy(); M.translation -= mid
+        h = hashlib.sha1(np.round(co, 4).tobytes() + lv.tobytes() + mi.tobytes() + tot.tobytes())
+        h.update(repr([round(x, 4) for r in M for x in r]).encode()); h.update(repr([m.name if m else '' for m in me.materials]).encode())
+        sigs.append((h.hexdigest(), o))
+    sigs.sort(key=lambda x: x[0])
+    k = hashlib.sha1(('|'.join(h for h, _ in sigs) + json.dumps([light('ao'), light('finishes')], sort_keys=True)).encode()).hexdigest()
+    return k, [o for _, o in sigs]
+
+def _ao_cached(key, objs):
+    """Put a final bake from the cache on these objects; False when there is none."""
+    import numpy as np
+    path = os.path.join(_AO_CACHE, key + '.npy')
+    if not os.path.exists(path): return False
+    buf = np.load(path).astype(np.float32); at = 0
+    for o in objs:
+        n = len(o.data.loops) * 4
+        o.data.color_attributes[AO_NAME].data.foreach_set('color', buf[at:at + n]); o.data.update(); at += n
+    return True
+
+def _ao_keep(key, objs):
+    import numpy as np
+    os.makedirs(_AO_CACHE, exist_ok=True)
+    parts = []
+    for o in objs:
+        b = np.zeros(len(o.data.loops) * 4, np.float32); o.data.color_attributes[AO_NAME].data.foreach_get('color', b); parts.append(b)
+    np.save(os.path.join(_AO_CACHE, key + '.npy'), np.concatenate(parts).astype(np.float16))
+
+def bake_ao(groups, flat=False, shared=False, final=None):
+    """Bake ambient occlusion into a vertex-colour attribute (greyscale, white = open) of every mesh in each group of objects. A group
+    sees only itself: a ship's hull, each of its floors and every library part are baked alone, because the game never shows them
+    together. Cycles on the CPU, bake type AO to vertex colours; numbers: data/light.json -> default.ao {distance (cells), min (the
+    darkest value kept), samples}. Glow materials (data/light.json finishes with a glow) and see-through ones (clouds) stay white, and
+    see-through faces cast no occlusion. flat=True writes plain white (backdrops: a planet's land plates would show as dirt). shared=True: a
+    mesh used by other objects keeps being shared (a library part baked once for all its copies, see ready()). final: the mode (None = AO_MODE,
+    see above); dev bakes nothing and takes the cached final bake or white. Returns the number of corners baked (or cached)."""
+    final = AO_MODE == 'final' if final is None else final
+    ao = light('ao'); lo = ao['min']; sc = bpy.context.scene
+    glow = {m for f in light('finishes') if f.get('glow') for m in f['materials']}
+    w0 = sc.world
+    keep = (sc.render.engine, sc.cycles.samples, sc.cycles.device, sc.cycles.use_denoising, w0, w0 and (w0.light_settings.distance, w0.light_settings.ao_factor), sc.cycles.use_adaptive_sampling)
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = ao['samples']; sc.cycles.use_denoising = False
+    sc.cycles.use_adaptive_sampling = False                     # every corner gets all the samples (adaptive sampling stopped early: the count did nothing above ~100)
+    if sc.world is None: sc.world = bpy.data.worlds.new('ao_world')
+    sc.world.light_settings.distance = ao['distance']; sc.world.light_settings.ao_factor = 1.0
+    allmesh = [o for o in sc.objects if o.type == 'MESH']
+    hid = {o: o.hide_render for o in allmesh}
+    n = 0
+
+    def clear_faces(o):
+        return [m is not None and m.diffuse_color[3] < 1 for m in o.data.materials]
+
+    def with_attr(o):
+        me = o.data
+        while AO_NAME in me.color_attributes: me.color_attributes.remove(me.color_attributes[AO_NAME])
+        me.color_attributes.new(AO_NAME, 'FLOAT_COLOR', 'CORNER')
+        me.color_attributes.active_color = me.color_attributes[AO_NAME]
+        me.color_attributes.render_color_index = list(me.color_attributes.keys()).index(AO_NAME)
+
+    def solid_only(o, clear):
+        """A temporary object without the see-through faces (they would shade what lies under them) and the original index of each
+        face kept, in order."""
+        t = o.copy(); t.data = o.data.copy(); sc.collection.objects.link(t)
+        bm = bmesh.new(); bm.from_mesh(t.data); bm.faces.ensure_lookup_table()
+        kept = [f.index for f in bm.faces if not clear[f.material_index]]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if clear[f.material_index]], context='FACES')
+        bm.to_mesh(t.data); bm.free()
+        with_attr(t)
+        return t, kept
+
+    try:
+        for grp in groups:
+            grp = [o for o in grp if o.type == 'MESH' and len(o.data.polygons)]
+            if not grp: continue
+            work, temps = [], []
+            for o in grp:
+                if o.data.users > 1 and not shared: o.data = o.data.copy()       # one mesh, one attribute: a mesh shared by two objects gets its own copy
+                with_attr(o)
+            key, order = _ao_key(grp) if not flat else (None, grp)
+            if not flat and not final:                             # dev: the cached final bake, else white
+                if _ao_cached(key, order): n += sum(len(o.data.loops) for o in grp); continue
+                flat_now = True
+            else: flat_now = flat
+            for o in grp:
+                clear = clear_faces(o)
+                if flat_now: pass
+                elif not any(clear): work.append((o, o, None))
+                elif not all(clear):
+                    t, kept = solid_only(o, clear); temps.append(t); work.append((o, t, kept))
+            for o in allmesh: o.hide_render = True
+            bpy.ops.object.select_all(action='DESELECT')
+            for _, t, _ in work: t.hide_render = False; t.select_set(True)
+            if work:
+                bpy.context.view_layer.objects.active = work[0][1]
+                bpy.ops.object.bake(type='AO', target='VERTEX_COLORS', use_clear=True)
+            for o in grp:                                          # white everywhere, then the baked values
+                me = o.data; cnt = len(me.loops)
+                buf = [1.0] * (cnt * 4)
+                src = next(((t, kept) for oo, t, kept in work if oo is o), None)
+                if src:
+                    t, kept = src
+                    tb = [0.0] * (len(t.data.loops) * 4); t.data.color_attributes[AO_NAME].data.foreach_get('color', tb)
+                    lit = {i for i, m in enumerate(me.materials) if m is not None and m.name in glow}
+                    if kept is None: kept = range(len(me.polygons))
+                    fa = me.attributes.get('flat')                  # flat() panels: one AO value per face, or a big face fades across (card shading-normals)
+                    for tp, op in zip(t.data.polygons, kept):
+                        P = me.polygons[op]
+                        v = [1.0 if P.material_index in lit else lo + (1 - lo) * min(1.0, max(0.0, tb[(tp.loop_start + k) * 4])) for k in range(P.loop_total)]
+                        if fa and fa.data[op].value: v = [sum(v) / len(v)] * len(v)
+                        for k in range(P.loop_total): buf[(P.loop_start + k) * 4: (P.loop_start + k) * 4 + 3] = [v[k]] * 3
+                me.color_attributes[AO_NAME].data.foreach_set('color', buf); me.update()
+                n += cnt
+            for t in temps:
+                me = t.data; bpy.data.objects.remove(t); bpy.data.meshes.remove(me)
+            if final and not flat: _ao_keep(key, order)
+    finally:
+        for o, h in hid.items():
+            if o.name in bpy.data.objects: o.hide_render = h
+        made = sc.world if keep[4] is None else None            # the bake's own world goes again, the scene's own gets its numbers back
+        sc.render.engine = keep[0]; sc.cycles.samples = keep[1]; sc.cycles.device = keep[2]; sc.cycles.use_denoising = keep[3]; sc.world = keep[4]; sc.cycles.use_adaptive_sampling = keep[6]
+        if keep[4] is not None: keep[4].light_settings.distance, keep[4].light_settings.ao_factor = keep[5]
+        if made is not None: bpy.data.worlds.remove(made)
+    return n
+
+def export(objs, path, groups=None, flat=False):
+    """Write these objects as one .glb with the shared glTF settings, after baking their AO (bake_ao: groups = lists of objects that
+    see each other, default all of objs together; flat = white, no bake)."""
+    objs = list(objs)
+    game = os.path.normcase(os.path.realpath(os.path.join(_HERE, '..', 'game')))
+    dev = os.environ.get('GD_AO') == 'dev'   # export bakes final unless dev is asked for explicitly (AO_MODE's default dev is for pictures)
+    if dev and os.path.normcase(os.path.realpath(path)).startswith(game + os.sep):
+        raise SystemExit('export: GD_AO=dev may not write into the game (%s): the game gets final AO only' % path)
+    bake_ao(groups or [objs], flat, final=not dev)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(path), **GLTF)
+    print('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
+
+# ---------------------------------------------------------------- the Unity look: every check picture is drawn the way the game draws it
+# docs/design/06-art-style.md -> Check a model. The game (Unity URP, forward, no shadows, no extra lights, no ray tracing) lights every opaque
+# model with one shader, GD/Model (game/Assets/_Game/Art/Shaders/GDModel.shader), set up by WorldLook.cs from data/light.json. Here the same:
+# EEVEE with shadows, ray tracing, AO, bloom and volumes off, and every material switched to the node group GD_Model, a copy of that shader:
+# albedo = base x pow(baked AO, ao.power); the key light (URP's diffuse plus its mobile GGX highlight); the ambient = the sky / equator /
+# ground gradient as Unity's light probe gives it (the gradient convolved and cut to the probe's 9 coefficients); the studio sky mirrored only
+# by metal over 0.5; the glow added after the light. The output goes through GD_Grade, URP's LDR grade (post exposure, neutral tone mapping,
+# contrast in LogC round ACEScc mid grey, saturation), and leaves Blender untouched (view transform Standard = the screen's sRGB). Blender's
+# own "Khronos PBR Neutral" is not Unity's neutral curve (that one is Hable's and darkens the mid tones), so the grade is done in the shader.
+# Only the AO bake (bake_ao) uses Cycles. All numbers come from data/light.json and art.camera; none is copied here.
+LUMA = (0.2126729, 0.7151522, 0.0721750)                     # URP's Luminance()
+LOGC = (5.555556, 0.047996, 0.244161, 0.386036)              # URP's LogC (a, b, c, d) and ACEScc mid grey: the frame of the contrast
+ACESCC_MID = 0.4135884
+NEUTRAL = (0.2, 0.29, 0.24, 0.272, 0.02, 0.3, 5.3)           # URP's neutral tone curve (a..f, white level)
+LUT = 32                                                     # the URP asset's grading LUT size (Settings/Mobile_RPAsset: m_ColorGradingLutSize)
+
+def to_lin(x):
+    """Unity's Mathf.GammaToLinearSpace (a colour set on a material or a light is gamma; the GPU gets this)."""
+    return x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 if x < 1 else x ** 2.2
+
+def to_gamma(x):
+    """Unity's Mathf.LinearToGammaSpace."""
+    return 0 if x <= 0 else x * 12.92 if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055 if x < 1 else x ** (1 / 2.2)
+
+def raw(c):
+    """A '#rrggbb' as Unity's ColorUtility reads it: 0..1 per channel, not linearised (the light probe and the studio cube take it as it is)."""
+    c = c.lstrip('#')
+    return [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+def _neutral(x):
+    a, b, c, d, e, f, w = NEUTRAL
+    curve = lambda v: ((v * (a * v + c * b) + d * e) / (v * (a * v + b) + d * f)) - e / f
+    ws = 1 / curve(w)
+    return min(1.0, max(0.0, curve(max(0.0, x) * ws) * ws))
+
+def _contrast_nodes():
+    """URP's LDR LUT is built at LUT points per channel (0, 1/31 .. 1) and read with linear filtering, so the contrast (in LogC round ACEScc
+    mid grey, then max 0) is that curve sampled at those points and drawn straight between them (it keeps the darkest tones off black)."""
+    t = light(); A, B, C, D = LOGC
+    con = 1 + t['contrast'] / 100
+    k = 10 ** ((con - 1) * (D - ACESCC_MID) / C)
+    return [max(0.0, (k * (A * (i / (LUT - 1)) + B) ** con - B) / A) for i in range(LUT)]
+
+def grade(rgb):
+    """URP's LDR grade of one linear colour (what the GD_Grade node group does): x 2^exposure, neutral tone curve, the LUT (contrast, saturation), 0..1."""
+    t = light(); sat = 1 + t['saturation'] / 100; P = _contrast_nodes()
+    def lut(x):
+        f = x * (LUT - 1); i = min(int(f), LUT - 2); return P[i] + (P[i + 1] - P[i]) * (f - i)
+    v = [lut(_neutral(x * 2 ** t['exposure'])) for x in rgb]
+    l = sum(x * w for x, w in zip(v, LUMA))
+    return [min(1.0, max(0.0, l + sat * (x - l))) for x in v]
+
+def look():
+    """The game's light in Blender's frame (+x right, +y nose = north, +z up; Unity's x, z, y with the model turned to face north, as the game does):
+    the way to the key light and its colour, the ambient as K0 + K1 z + K2 z^2 of a normal's z, the studio sky and the background."""
+    if 'look' in _cache: return _cache['look']
+    t = light()
+    p, y = math.radians(t['sunPitch']), math.radians(t['sunYaw'])
+    fwd = (math.cos(p) * math.sin(y), -math.sin(p), math.cos(p) * math.cos(y))      # Unity: the key light shines along its forward
+    sun_dir = (-fwd[0], -fwd[2], -fwd[1])
+    sun = [to_lin(c) * t['brightness'] * t['sunShare'] for c in raw(t['sun'])]          # URP: light colour, linear, times intensity
+    fill = t['brightness'] * (1 - t['sunShare'])
+    S, E, G = ([c * fill for c in raw(t[k])] for k in ('sky', 'equator', 'ground'))
+    # Unity's probe: the gradient seen through a cosine lobe, cut to 3 bands (WorldLook.Gradient); a zonal function, so per band one Legendre term
+    n = 2000
+    def coef(l, ch):
+        P = (lambda u: 1, lambda u: u, lambda u: (3 * u * u - 1) / 2)[l]
+        L = lambda u: E[ch] + (S[ch] - E[ch]) * u if u >= 0 else E[ch] + (G[ch] - E[ch]) * -u
+        h = 2 / n
+        return (2 * l + 1) / 2 * sum(L(-1 + (i + .5) * h) * P(-1 + (i + .5) * h) * h for i in range(n))
+    f = [[coef(l, ch) for ch in range(3)] for l in range(3)]
+    K0 = [f[0][c] - f[2][c] / 8 for c in range(3)]; K1 = [f[1][c] * 2 / 3 for c in range(3)]; K2 = [f[2][c] * 3 / 8 for c in range(3)]
+    st = t['studio']
+    studio = dict(low=raw(st['low']), high=raw(st['high']), band=[c * st['bandGain'] for c in raw(st['band'])], at=st['bandAt'], width=st['bandWidth'],
+                  lamp=[c * st['lampGain'] for c in raw(st['lamp'])])
+    _cache['look'] = dict(sun_dir=sun_dir, sun=sun, ambient=(K0, K1, K2), sky=(S, E, G), studio=studio,
+                          reflect=to_lin(t['reflect']),          # the reflection intensity reaches the shader through GammaToLinearSpace (linear colour space)
+                          space=grade([to_lin(c) for c in raw(SPACE)]))
+    return _cache['look']
+
+def _finish(name):
+    t = light()
+    f = next((f for f in t['finishes'] if name in f['materials']), None)
+    get = lambda k, d: f[k] if f and k in f else d
+    return dict(metal=get('metal', t['metal']), smooth=get('smooth', t['smooth']), glow=get('glow', 1.0), shade=get('shade', 1.0))
+
+class _Nodes:
+    """A node group built from code: m() is a Math node, v() a Vector Math node; arguments are sockets or numbers / triples."""
+    def __init__(s, nt): s.nt = nt
+    def _in(s, sock, val):
+        if hasattr(val, 'is_output'): s.nt.links.new(val, sock)
+        elif val is not None: sock.default_value = val if not isinstance(val, (int, float)) or sock.type == 'VALUE' else (val, val, val)
+    def m(s, op, a, b=None, c=None, clamp=False):
+        n = s.nt.nodes.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, x in enumerate((a, b, c)): s._in(n.inputs[i], x)
+        return n.outputs[0]
+    def v(s, op, a, b=None, c=None, scale=None):
+        n = s.nt.nodes.new('ShaderNodeVectorMath'); n.operation = op
+        for i, x in enumerate((a, b, c)): s._in(n.inputs[i], x)
+        if scale is not None: s._in(n.inputs[3], scale)
+        return n.outputs[1] if op in ('DOT_PRODUCT', 'LENGTH', 'DISTANCE') else n.outputs[0]
+    def clamp01(s, x): return s.v('MINIMUM', s.v('MAXIMUM', x, 0.0), 1.0)
+
+def _group(name, inputs, outputs):
+    g = bpy.data.node_groups.get(name)
+    if g: bpy.data.node_groups.remove(g)
+    g = bpy.data.node_groups.new(name, 'ShaderNodeTree')
+    for n, kind in inputs: g.interface.new_socket(n, in_out='INPUT', socket_type=kind)
+    for n, kind in outputs: g.interface.new_socket(n, in_out='OUTPUT', socket_type=kind)
+    return g, g.nodes.new('NodeGroupInput').outputs, g.nodes.new('NodeGroupOutput').inputs, _Nodes(g)
+
+def _grade_group():
+    """GD_Grade: URP's LDR grade as nodes (grade() is the same in Python)."""
+    t = light(); a, b, c, d, e, f, w = NEUTRAL
+    sat = 1 + t['saturation'] / 100
+    ws = 1 / (((w * (a * w + c * b) + d * e) / (w * (a * w + b) + d * f)) - e / f)
+    g, I, O, N = _group('GD_Grade', [('Color', 'NodeSocketColor')], [('Color', 'NodeSocketColor')])
+    x = N.v('SCALE', N.v('MAXIMUM', I['Color'], 0.0), scale=2 ** t['exposure'] * ws)         # post exposure, then into the tone curve's frame
+    num = N.v('MULTIPLY_ADD', N.v('MULTIPLY_ADD', x, a, c * b), x, d * e)
+    den = N.v('MULTIPLY_ADD', N.v('MULTIPLY_ADD', x, a, b), x, d * f)
+    y = N.clamp01(N.v('SCALE', N.v('SUBTRACT', N.v('DIVIDE', num, den), e / f), scale=ws))   # neutral tone mapping
+    cv = g.nodes.new('ShaderNodeRGBCurve'); cm = cv.mapping; cc = cm.curves[3]            # the LUT's contrast: straight lines between its points
+    P = _contrast_nodes()
+    while len(cc.points) < LUT: cc.points.new(0.5, 0.5)
+    for i, pt in enumerate(cc.points): pt.location = (i / (LUT - 1), P[i]); pt.handle_type = 'VECTOR'
+    cm.use_clip = False; cm.update()
+    g.links.new(y, cv.inputs['Color']); cv.inputs['Fac'].default_value = 1.0
+    lin = cv.outputs['Color']
+    luma = N.v('DOT_PRODUCT', lin, LUMA)
+    out = N.v('ADD', N.v('SCALE', lin, scale=sat), N.v('SCALE', (1.0, 1.0, 1.0), scale=N.m('MULTIPLY', luma, 1 - sat)))   # saturation round the luminance
+    g.links.new(N.clamp01(out), O['Color'])
+    return g
+
+def _model_group():
+    """GD_Model: GDModel.shader as nodes. Inputs per material (unity_materials sets them): base and glow as the game's material holds them, metal,
+    roughness, Mirror (1 for metal over 0.5), the studio band and lamp blurred for the roughness (the cube's mip), the AO power, alpha."""
+    L = look(); st = L['studio']
+    g, I, O, N = _group('GD_Model', [('Base', 'NodeSocketColor'), ('Glow', 'NodeSocketColor'), ('Metal', 'NodeSocketFloat'), ('Rough', 'NodeSocketFloat'),
+                                      ('Mirror', 'NodeSocketFloat'), ('BandK', 'NodeSocketFloat'), ('BandW', 'NodeSocketFloat'), ('LampK', 'NodeSocketFloat'),
+                                      ('LampW', 'NodeSocketFloat'), ('Power', 'NodeSocketFloat'), ('Alpha', 'NodeSocketFloat')], [('Shader', 'NodeSocketShader')])
+    geo = g.nodes.new('ShaderNodeNewGeometry'); nrm, view = geo.outputs['Normal'], geo.outputs['Incoming']
+    ao = g.nodes.new('ShaderNodeAttribute'); ao.attribute_type = 'GEOMETRY'; ao.attribute_name = AO_NAME
+    shade = N.m('POWER', N.m('MINIMUM', N.m('MAXIMUM', N.v('DOT_PRODUCT', ao.outputs['Color'], (1.0, 0.0, 0.0)), 0.0), 1.0), I['Power'])
+    albedo = N.v('SCALE', I['Base'], scale=shade)
+    omr = N.m('MULTIPLY_ADD', I['Metal'], -.96, .96)                                   # OneMinusReflectivityMetallic
+    diffuse = N.v('SCALE', albedo, scale=omr)
+    specular = N.v('ADD', N.v('SCALE', N.v('SUBTRACT', albedo, .04), scale=I['Metal']), .04)
+    rough = N.m('MAXIMUM', N.m('MULTIPLY', I['Rough'], I['Rough']), .0078125)          # HALF_MIN_SQRT
+    r2 = N.m('MAXIMUM', N.m('MULTIPLY', rough, rough), 6.103515625e-05)                 # HALF_MIN
+    sun = tuple(L['sun_dir'])
+    hv = N.v('NORMALIZE', N.v('ADD', view, sun))
+    ndl = N.m('MAXIMUM', N.v('DOT_PRODUCT', nrm, sun), 0.0)
+    noh = N.m('MAXIMUM', N.v('DOT_PRODUCT', nrm, hv), 0.0); loh = N.m('MAXIMUM', N.v('DOT_PRODUCT', sun, hv), 0.0)
+    dd = N.m('MULTIPLY_ADD', N.m('MULTIPLY', noh, noh), N.m('SUBTRACT', r2, 1.0), 1.00001)
+    spec = N.m('DIVIDE', r2, N.m('MULTIPLY', N.m('MULTIPLY', N.m('MULTIPLY', dd, dd), N.m('MAXIMUM', N.m('MULTIPLY', loh, loh), .1)), N.m('MULTIPLY_ADD', rough, 4.0, 2.0)))
+    direct = N.v('MULTIPLY', N.v('ADD', diffuse, N.v('SCALE', specular, scale=spec)), N.v('SCALE', tuple(L['sun']), scale=ndl))
+    K0, K1, K2 = L['ambient']
+    nz = N.v('DOT_PRODUCT', nrm, (0.0, 0.0, 1.0))
+    amb = N.v('MAXIMUM', N.v('ADD', N.v('ADD', tuple(K0), N.v('SCALE', tuple(K1), scale=nz)), N.v('SCALE', tuple(K2), scale=N.m('MULTIPLY', nz, nz))), 0.0)
+    env = N.v('MULTIPLY', amb, diffuse)
+    # the studio sky (WorldLook.Studio) in the mirrored direction, times reflect; only where Mirror is 1
+    R = N.v('REFLECT', N.v('SCALE', view, scale=-1.0), nrm)
+    rz, rx = N.v('DOT_PRODUCT', R, (0.0, 0.0, 1.0)), N.v('DOT_PRODUCT', R, (1.0, 0.0, 0.0))
+    def bump(at, width, k):
+        q = N.m('DIVIDE', N.m('SUBTRACT', rz, at), width)
+        return N.m('MULTIPLY', N.m('EXPONENT', N.m('MULTIPLY', N.m('MULTIPLY', q, q), -1.0)), k)
+    sky = N.v('ADD', tuple(st['low']), N.v('SCALE', tuple(h - l for h, l in zip(st['high'], st['low'])), scale=N.m('MAXIMUM', N.m('MINIMUM', rz, 1.0), 0.0)))
+    sky = N.v('ADD', sky, N.v('SCALE', tuple(st['band']), scale=bump(st['at'], I['BandW'], I['BandK'])))
+    sky = N.v('ADD', sky, N.v('SCALE', tuple(st['lamp']), scale=N.m('MULTIPLY', bump(.9, I['LampW'], I['LampK']), N.m('ADD', rx, .5, clamp=True))))
+    fres = N.m('POWER', N.m('SUBTRACT', 1.0, N.m('MAXIMUM', N.v('DOT_PRODUCT', nrm, view), 0.0)), 4.0)
+    grazing = N.m('ADD', N.m('SUBTRACT', 1.0, I['Rough']), N.m('SUBTRACT', 1.0, omr), clamp=True)
+    tint = N.v('ADD', N.v('SCALE', specular, scale=N.m('SUBTRACT', 1.0, fres)), N.v('SCALE', (1.0, 1.0, 1.0), scale=N.m('MULTIPLY', grazing, fres)))
+    mirror = N.v('SCALE', N.v('MULTIPLY', N.v('SCALE', sky, scale=L['reflect']), tint), scale=N.m('MULTIPLY', N.m('DIVIDE', 1.0, N.m('ADD', r2, 1.0)), I['Mirror']))
+    col = N.v('ADD', N.v('ADD', N.v('ADD', direct, env), mirror), I['Glow'])
+    gr = g.nodes.new('ShaderNodeGroup'); gr.node_tree = bpy.data.node_groups.get('GD_Grade') or _grade_group()
+    g.links.new(col, gr.inputs[0])
+    em = g.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 1.0; g.links.new(gr.outputs[0], em.inputs['Color'])
+    see = g.nodes.new('ShaderNodeBsdfTransparent'); mix = g.nodes.new('ShaderNodeMixShader')
+    g.links.new(I['Alpha'], mix.inputs[0]); g.links.new(see.outputs[0], mix.inputs[1]); g.links.new(em.outputs[0], mix.inputs[2])
+    g.links.new(mix.outputs[0], O['Shader'])
+    return g
+
+def unity_materials():
+    """Switch every model material to GD_Model with the values the game's material holds (WorldLook.FinishInto: metal and smoothness from the
+    finish or the default, base x shade in gamma (a plain colour property: Unity converts it), glow x glow as it is (an HDR property stays linear)). A material marked gd_tint (vein(): the game sets its
+    colours itself) keeps its colours. The Principled node stays for the glTF export, on an output only Cycles reads. Run by render()."""
+    grp = bpy.data.node_groups.get('GD_Model') or _model_group()
+    lw = look()['studio']['width']
+    for m in bpy.data.materials:
+        nt = m.node_tree
+        b = nt and nt.nodes.get('Principled BSDF')
+        if b is None or not b.outputs[0].links: continue          # a material of its own (a label: an emission) stays as it is
+        f = _finish(m.name)
+        base = list(b.inputs['Base Color'].default_value[:3])
+        glow = [c * b.inputs['Emission Strength'].default_value for c in b.inputs['Emission Color'].default_value[:3]]
+        if not m.get('gd_tint'):
+            base = [to_lin(to_gamma(c) * f['shade']) for c in base]
+            glow = [c * f['glow'] for c in glow]                                       # an HDR colour: Unity keeps it linear
+        pr = 1 - f['smooth']
+        mip = pr * (1.7 - .7 * pr) * 6                                                   # PerceptualRoughnessToMipmapLevel
+        blur = (math.pi / 2) / 32 * 2 ** mip * .5                                        # a 32 px cube face averaged down to that mip
+        at = look()['studio']['at']                                                      # an angle of blur moves z by sin(polar angle) there
+        band_w = math.sqrt(lw ** 2 + 2 * (blur * math.sqrt(1 - at * at)) ** 2); lamp_w = math.sqrt(.06 ** 2 + 2 * (blur * math.sqrt(1 - .81)) ** 2)
+        g = nt.nodes.get('GD') or nt.nodes.new('ShaderNodeGroup'); g.name = 'GD'; g.node_tree = grp
+        vals = dict(Base=(*base, 1), Glow=(*glow, 1), Metal=f['metal'], Rough=pr, Mirror=1.0 if f['metal'] > .5 else 0.0, BandK=lw / band_w, BandW=band_w,
+                    LampK=.06 / lamp_w, LampW=lamp_w, Power=light('ao')['power'], Alpha=b.inputs['Alpha'].default_value)
+        for k, v in vals.items(): g.inputs[k].default_value = v
+        out = nt.nodes.get('GD out') or nt.nodes.new('ShaderNodeOutputMaterial'); out.name = 'GD out'; out.target = 'EEVEE'
+        for o in nt.nodes:
+            if o.type == 'OUTPUT_MATERIAL' and o.name != out.name: o.target = 'CYCLES'
+        if not out.inputs[0].links: nt.links.new(g.outputs[0], out.inputs[0])
+        out.is_active_output = True
+
+def vein(color):
+    """The vein materials as the game tints them for a mineral (Features/Mining/View/RockView.Veins at full glow): glow = the mineral's colour,
+    the surface a dim copy; vein_hot a little whiter, vein_dark dimmer. colour = the mineral's '#rrggbb' from the game data (not a palette colour)."""
+    c = raw(color); hot = [x + (1 - x) * .12 for x in c]
+    for name, glow, surf in (('vein', c, [x * .06 for x in c]), ('vein_hot', hot, [x * .06 for x in hot]), ('vein_dark', [x * .35 for x in c], [x * .1 for x in c])):
+        m = MATS.get(name)
+        if m is None: continue
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (*[to_lin(x) for x in surf], 1)
+        b.inputs['Emission Color'].default_value = (*glow, 1); b.inputs['Emission Strength'].default_value = 1.0     # the game's HDR glow takes the hex as linear
+        m['gd_tint'] = True
+
+def studio(res=(480, 360)):
+    """The set-up every check picture shares (the game's look, see above): EEVEE without shadows, ray tracing, AO, bloom or volumes; the key light
+    from data/light.json without shadows; a world that is the space black (graded) to the camera and the sky / equator / ground gradient as light
+    for any material that is not GD_Model; view transform Standard. Returns the key light. Then render() for each picture."""
+    sc = bpy.context.scene; L = look()
+    sc.render.engine = 'BLENDER_EEVEE'
+    ee = sc.eevee
+    for k, v in dict(use_shadows=False, use_raytracing=False, use_gtao=False, use_bloom=False, use_ssr=False, use_fast_gi=False,
+                     use_volumetric_shadows=False, use_soft_shadows=False, taa_render_samples=16).items():
+        if hasattr(ee, k): setattr(ee, k, v)
+    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.filter_size = 1.0
+    vs = sc.view_settings
+    vs.view_transform = 'Standard'; vs.look = 'None'; vs.exposure = 0; vs.gamma = 1
+    w = bpy.data.worlds.new('w'); sc.world = w
+    try: w.use_nodes = True
+    except Exception: pass
+    nt = w.node_tree; nt.nodes.clear(); N = _Nodes(nt)
+    S, E, G = L['sky']
+    z = N.v('DOT_PRODUCT', nt.nodes.new('ShaderNodeTexCoord').outputs['Generated'], (0.0, 0.0, 1.0))
+    grad = N.v('ADD', N.v('ADD', tuple(E), N.v('SCALE', tuple(s - e for s, e in zip(S, E)), scale=N.m('MAXIMUM', z, 0.0))),
+               N.v('SCALE', tuple(gg - e for gg, e in zip(G, E)), scale=N.m('MAXIMUM', N.m('MULTIPLY', z, -1.0), 0.0)))
+    lit, black = nt.nodes.new('ShaderNodeBackground'), nt.nodes.new('ShaderNodeBackground')
+    nt.links.new(grad, lit.inputs[0]); black.inputs[0].default_value = (*L['space'], 1)
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], mix.inputs[0])
+    nt.links.new(lit.outputs[0], mix.inputs[1]); nt.links.new(black.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes.new('ShaderNodeOutputWorld').inputs[0])
+    sun = bpy.data.objects.new('key', bpy.data.lights.new('key', 'SUN')); sc.collection.objects.link(sun)
+    sun.data.energy = max(L['sun']); sun.data.color = [c / max(L['sun']) for c in L['sun']]; sun.data.use_shadow = False
+    sun.rotation_euler = (-Vector(L['sun_dir'])).to_track_quat('-Z', 'Y').to_euler()
+    unity_materials()
+    return sun
+
+def ready():
+    """Give every mesh that will be drawn the game's baked AO, as kit.export bakes it: a library part once, alone (all its copies share it), a
+    backdrop (a root marked ao_flat) plain white, the rest of what is shown as one group. Meshes that have the attribute already are left."""
+    sc = bpy.context.scene
+    todo = [o for o in sc.objects if o.type == 'MESH' and not o.hide_render and len(o.data.polygons) and AO_NAME not in o.data.color_attributes]
+    if not todo: return
+    lib = {me.name for me in MESHES.values()}
+    def flat(o):
+        while o is not None:
+            if o.get('ao_flat'): return True
+            o = o.parent
+        return False
+    parts, plain, rest = {}, [], []
+    for o in todo:
+        if flat(o): plain.append(o)
+        elif o.data.name in lib: parts.setdefault(o.data.name, o)
+        else: rest.append(o)
+    if plain: bake_ao([plain], flat=True)
+    if parts: bake_ao([[o] for o in parts.values()], shared=True)
+    if rest: bake_ao([rest])
+
+def render(path=None):
+    """One check picture in the game's look: the AO baked where it is missing (ready), the materials synced to GD_Model (unity_materials: a
+    material changed since, such as a test paint, is picked up), then EEVEE. path: where to write it (else the scene's file path)."""
+    sc = bpy.context.scene
+    if path: sc.render.filepath = path
+    ready()
+    unity_materials()
+    bpy.ops.render.render(write_still=True)
 
 # ---------------------------------------------------------------- geometry helpers
 def poly_area(pts):
@@ -117,6 +649,23 @@ def part(fn):
             del s.v[nv:]; del s.f[nf:]; del s.m[nf:]; del s.anchors[na:]
     return wrap
 
+def outward_solids(bm):
+    """recalc_face_normals guesses outside by one face and can turn a thin closed piece (a blade, a sliver) inside out:
+    every closed piece whose volume comes out negative is turned round."""
+    seen = set()
+    for f in bm.faces:
+        if f.index in seen: continue
+        region, stack = [], [f]; seen.add(f.index)
+        while stack:
+            g = stack.pop(); region.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen: seen.add(h.index); stack.append(h)
+        if any(len(e.link_faces) != 2 for g in region for e in g.edges): continue
+        vol = sum(g.verts[0].co.dot(g.verts[k].co.cross(g.verts[k + 1].co)) for g in region for k in range(1, len(g.verts) - 1))
+        if vol < 0:
+            for g in region: g.normal_flip()
+
 class B:
     def __init__(s):
         s.v, s.f, s.m = [], [], []
@@ -127,6 +676,10 @@ class B:
         s.interior = False
         s.decals = []    # (face index, normal): single faces that must face one way
         s.instances = [] # (part name, Matrix): copies of a library part, see place()
+        s.radial = None  # a centre (x, y, z): every normal points away from it (a ball: planets, suns), instead of smooth by angle
+        s.smooth = None  # smooth-by-angle in degrees for this mesh; None = SMOOTH (the kit's one default), 0 = flat (see shade)
+        s.clip_ok = []   # (first, end) face ranges drawn inside allow_clip(): sunk in on purpose, the checker lets them cut other parts
+        s.flat_ok = []   # (first, end) face ranges drawn inside flat(): hull panels, every edge of theirs hard whatever its angle
 
     def vert(s, p):
         s.v.append(tuple(s.T @ Vector(p)))
@@ -140,13 +693,37 @@ class B:
         s.face([s.vert(p) for p in pts], m)
         s.decals.append((len(s.f) - 1, s.T.to_3x3() @ Vector(normal)))
 
+    def outward(s, start=0, centre=(0, 0, 0)):
+        """Make every face from index `start` on face away from `centre` (open shells such as a ball seen from one side,
+        where the normal fix of mesh() cannot tell out from in)."""
+        c = Vector(centre)
+        for i in range(start, len(s.f)):
+            pts = [Vector(s.v[k]) for k in s.f[i]]
+            s.decals.append((i, sum(pts, Vector()) / len(pts) - c))
+
     def place(s, name, loc=(0, 0, 0), rz=0.0, scale=(1, 1, 1)):
         """Put a copy of the library part `name` here (see part_def). Every copy shares one mesh."""
         s.instances.append((name, s.T @ Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((*scale, 1))))
 
+    @contextmanager
+    def allow_clip(s):
+        """Parts drawn in this block are meant to cut into others (a greeble sunk into a hull, a pipe through a wall):
+        art/check_model.py does not report them as clipping. Stored as the face attribute allow_clip (not exported)."""
+        a = len(s.f)
+        try: yield
+        finally: s.clip_ok.append((a, len(s.f)))
+
     def anchor(s, kind, p, scale=1.0):
         """A named point (an empty in the model). scale: the size of what the game puts there (the lab is scaled in a narrow ship)."""
         s.anchors.append((kind, s.T @ Vector(p), scale))
+
+    @contextmanager
+    def flat(s):
+        """Faces drawn in this block are flat panels (a lofted hull, plates): every edge of theirs is hard, so a panel meeting its neighbour at less
+        than SMOOTH degrees never shades smooth into it and shows two colours (card shading-normals). Tanks and domes stay outside it."""
+        a = len(s.f)
+        try: yield
+        finally: s.flat_ok.append((a, len(s.f)))
 
     @contextmanager
     def at(s, loc=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, scale=1.0):
@@ -362,6 +939,7 @@ class B:
             o.parent = ob
             o.matrix_basis = M
             o['part'] = part
+            if part in CLIP_OK: o['allow_clip'] = True
         return ob
 
     def mesh(s, name):
@@ -375,13 +953,32 @@ class B:
         me.update()
         bm = bmesh.new(); bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        outward_solids(bm)
         bm.faces.ensure_lookup_table()
+        if s.clip_ok:
+            ok = bm.faces.layers.int.new('allow_clip')
+            for a, e in s.clip_ok:
+                for i in range(a, e): bm.faces[i][ok] = 1
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # flat shading in the game: welding is free
+        flat = bm.faces.layers.int.new('flat') if s.flat_ok else None
+        for a, e in s.flat_ok:
+            for i in range(a, e): bm.faces[i][flat] = 1
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # welded, so smooth faces share their normals
+        loose = [v for v in bm.verts if not v.link_faces]           # points of faces left out (a ball's far side)
+        if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')
         bm.to_mesh(me); bm.free()
-        for p in me.polygons:
-            p.use_smooth = False
+        shade(me, s.smooth)
+        fa = me.attributes.get('flat')
+        if fa:                                                       # flat() panels: their edges hard (after shade, which sets the rest by angle)
+            sharp = me.attributes.get('sharp_edge') or me.attributes.new('sharp_edge', 'BOOLEAN', 'EDGE')
+            for p in me.polygons:
+                if fa.data[p.index].value:
+                    for l in p.loop_indices: sharp.data[me.loops[l].edge_index].value = True
+            # 'flat' stays on the mesh: bake_ao gives those faces one AO value each
+        if s.radial is not None:
+            c = Vector(s.radial)
+            me.normals_split_custom_set_from_vertices([(Vector(v.co) - c).normalized() for v in me.vertices])
         return me
 
     def _anchors(s, ob, name):
@@ -403,14 +1000,16 @@ class B:
 # ---------------------------------------------------------------- the part library: repeating pieces built once, placed many times
 LIBRARY = {}     # name -> draw function f(b) that draws the part at the origin
 MESHES = {}      # name -> its mesh, built the first time it is placed
+CLIP_OK = set()  # parts that are placed sunk into others on purpose (see B.allow_clip)
 
-def part_def(name, fn):
+def part_def(name, fn, allow_clip=False):
     """Register a library part. Names that already exist keep their first definition (a part is the same everywhere).
-    Long names are shortened with a hash (Blender keeps names under 64 characters)."""
+    Long names are shortened with a hash (Blender keeps names under 64 characters). allow_clip: every copy may cut into other parts."""
     if len(name) > 40:
         import hashlib
         name = name[:30] + '~' + hashlib.md5(name.encode()).hexdigest()[:8]
     LIBRARY.setdefault(name, fn)
+    if allow_clip: CLIP_OK.add(name)
     return name
 
 def lib_mesh(name):

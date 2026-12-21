@@ -1,24 +1,263 @@
 [
   {
-    "id": "sol", "name": "Sol", "star": "yellow", "zone": "haven",
+    "id": "sol", "name": "Sol", "star": "yellow", "zone": "frontier",
     "bodies": [
-      { "name": "Mercury",  "type": "rocky",  "au": 0.39 },
-      { "name": "Venus",    "type": "rocky",  "au": 0.72 },
-      { "name": "Earth",    "type": "terran", "au": 1.0, "station": "disc" },
-      { "name": "Mars",     "type": "rocky",  "au": 1.52 },
+      { "name": "Mercury",  "type": "rocky",  "au": 0.39,  "period": 87.9691, "l0": 252.2503, "e": 0.2056, "peri": 77.4578 },
+      { "name": "Venus",    "type": "rocky",  "au": 0.72,  "period": 224.701, "l0": 181.9791, "e": 0.0068, "peri": 131.6025 },
+      { "name": "Earth",    "type": "terran", "au": 1.0,   "period": 365.256, "l0": 100.4646, "e": 0.0167, "peri": 102.9377, "station": "disc" },
+      { "name": "Mars",     "type": "rocky",  "au": 1.52,  "period": 686.98, "l0": 355.4466, "e": 0.0934, "peri": 336.0564 },
       { "name": "The Belt", "type": "belt",   "au": 2.7 },
-      { "name": "Jupiter",  "type": "gas",    "au": 5.2 },
-      { "name": "Saturn",   "type": "gas",    "au": 9.5 }
+      { "name": "Jupiter",  "type": "gas",    "au": 5.2,   "period": 4332.82, "l0": 34.3964, "e": 0.0484, "peri": 14.7285 },
+      { "name": "Saturn",   "type": "gas",    "au": 9.5,   "period": 10755.88, "l0": 49.9542, "e": 0.0539, "peri": 92.5989 }
     ],
-    "startX": 0, "startY": 0,
+    "backdropBodies": [
+      { "name": "Moon",     "type": "moon",   "au": 0.00257, "period": 27.321661, "l0": 218.3164, "around": "Earth" },
+      { "name": "Uranus",   "type": "gas",    "au": 19.2,  "period": 30687.4, "l0": 313.2381, "e": 0.0473, "peri": 170.9543 },
+      { "name": "Neptune",  "type": "gas",    "au": 30.1,  "period": 60189.7, "l0": 304.88, "e": 0.0086, "peri": 44.9648 },
+      { "name": "Pluto",    "type": "rocky",  "au": 39.5,  "period": 90553, "l0": 238.929, "e": 0.2488, "peri": 224.0689 }
+    ],
+    "startX": 0, "startY": 0, "starX": -221, "starY": 21, "crossSeconds": 487.5, "orbitsTo": 0.9,
     "stations": [
-      { "name": "Earth Station", "body": "Earth", "model": "station_disc", "x": 89, "y": 6, "cells": 150 }
+      { "name": "Earth Station", "body": "Earth", "model": "station_hoop", "x": 89, "y": 6, "cells": 105 }
     ],
+    "squeeze": 0.2, "skyReach": 22,
     "backdrop": [
-      { "id": "sun",   "model": "sun_star",      "layer": "planets", "x": -131, "y": 151, "depth": 160, "size": 16, "tint": "#ffe9b0", "mute": 0.35, "glow": 4 },
-      { "id": "earth", "body": "Earth", "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5, "glow": 0 }
+      { "id": "sun",     "sun": "white-hot", "layer": "planets", "x": -170, "y": 45, "depth": 160, "size": 16 },
+      { "id": "earth",   "body": "Earth",   "model": "planet_terran", "layer": "planets", "x": 37, "y": 115, "depth": 130, "size": 14, "tint": "#d4dbe6", "mute": 0.5 },
+      { "id": "moon",    "body": "Moon",    "model": "planet_moon",   "layer": "planets", "reach": 15, "depth": 128, "size": 4,  "tint": "#c3c8cf", "mute": 0.6 },
+      { "id": "mercury", "body": "Mercury", "model": "planet_rocky",  "layer": "planets", "depth": 170, "size": 4,  "tint": "#8b8f95", "mute": 0.6 },
+      { "id": "venus",   "body": "Venus",   "model": "planet_rocky",  "layer": "planets", "depth": 150, "size": 8,  "tint": "#ffcf86", "mute": 0.5 },
+      { "id": "mars",    "body": "Mars",    "model": "planet_rocky",  "layer": "planets", "depth": 160, "size": 6,  "tint": "#b0602c", "mute": 0.3 },
+      { "id": "jupiter", "body": "Jupiter", "model": "planet_gas",    "layer": "planets", "depth": 260, "size": 24, "tint": "#ffcf86", "mute": 0.4 },
+      { "id": "saturn",  "body": "Saturn",  "model": "planet_gas",    "layer": "planets", "depth": 320, "size": 20, "tint": "#c8962c", "mute": 0.4 },
+      { "id": "uranus",  "body": "Uranus",  "model": "planet_gas",    "layer": "planets", "depth": 400, "size": 12, "tint": "#8be1c8", "mute": 0.5 },
+      { "id": "neptune", "body": "Neptune", "model": "planet_gas",    "layer": "planets", "depth": 460, "size": 12, "tint": "#a0c0ff", "mute": 0.4 },
+      { "id": "pluto",   "body": "Pluto",   "model": "planet_rocky",  "layer": "planets", "depth": 520, "size": 4,  "tint": "#c3c8cf", "mute": 0.5 }
     ],
-    "pilots": ["micro", "mili", "maxf"],
-    "pilotX": 40, "pilotY": 5, "pilotArea": 55
+    "homes": [
+      { "id": "inner",         "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "belt-east",     "x": 250,  "y": 60,   "radius": 60 },
+      { "id": "belt-south",    "x": 60,   "y": -170, "radius": 60 },
+      { "id": "outer-north",   "x": -250, "y": 620,  "radius": 90 },
+      { "id": "outer-west",    "x": -880, "y": -150, "radius": 90 },
+      { "id": "outer-south",   "x": -150, "y": -720, "radius": 90 },
+      { "id": "sun-lane",      "x": -420, "y": 200,  "radius": 90 },
+      { "id": "mars-lane",     "x": 420,  "y": 380,  "radius": 90 },
+      { "id": "far-east",      "x": 520,  "y": -360, "radius": 90 },
+      { "id": "jupiter-reach", "x": -700, "y": 640,  "radius": 90 },
+      { "id": "mars-belt",     "x": 100,  "y": 200,  "radius": 40 },
+      { "id": "past-mars",     "x": 112,  "y": 400,  "radius": 40 }
+    ],
+    "cast": [
+      { "class": "midt",  "kind": "crew",    "home": "inner" },
+      { "class": "midt",  "kind": "crew",    "home": "inner" },
+      { "class": "micro", "kind": "pilot",   "home": "inner" },
+      { "class": "mili",  "kind": "pilot",   "home": "inner" },
+      { "class": "maxf",  "kind": "pilot",   "home": "inner" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "maxf",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "maxf",  "kind": "traffic", "home": "Earth Station" },
+      { "class": "micro", "kind": "traffic", "home": "Earth Station" },
+      { "class": "midt",  "kind": "crew",    "home": "belt-east" },
+      { "class": "midt",  "kind": "crew",    "home": "belt-east" },
+      { "class": "midt",  "kind": "crew",    "home": "belt-south" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-north" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-north" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-west" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-west" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-south" },
+      { "class": "midt",  "kind": "crew",    "home": "outer-south" },
+      { "class": "micro", "kind": "pilot",   "home": "sun-lane" },
+      { "class": "mili",  "kind": "pilot",   "home": "sun-lane" },
+      { "class": "maxf",  "kind": "pilot",   "home": "mars-lane" },
+      { "class": "micro", "kind": "pilot",   "home": "mars-lane" },
+      { "class": "mili",  "kind": "pilot",   "home": "far-east" },
+      { "class": "maxf",  "kind": "pilot",   "home": "jupiter-reach" },
+      { "class": "micro", "kind": "pilot",   "home": "jupiter-reach" },
+      { "class": "mili",  "kind": "crew",    "home": "mars-belt" },
+      { "class": "midt",  "kind": "crew",    "home": "past-mars" },
+      { "class": "midt",  "kind": "crew",    "home": "past-mars" }
+    ],
+    "trafficFrom": 460
+  },
+  {
+    "id": "narrows", "name": "The Narrows", "star": "red dwarf", "zone": "frontier",
+    "bodies": [
+      { "name": "Cinder",     "type": "rocky",  "au": 0.05, "period": 9.13,  "l0": 40.0,  "e": 0.04, "peri": 20.0 },
+      { "name": "Hearth",     "type": "rocky",  "au": 0.11, "period": 29.8,  "l0": 210.0, "e": 0.02, "peri": 100.0 },
+      { "name": "Rime",       "type": "gas",    "au": 0.32, "period": 147.9, "l0": 305.0, "e": 0.05, "peri": 250.0, "station": "wheel" },
+      { "name": "The Fringe", "type": "belt",   "au": 0.8 }
+    ],
+    "backdropBodies": [
+      { "name": "Shard",      "type": "moon",   "au": 0.0012, "period": 6.4, "l0": 130.0, "around": "Rime" }
+    ],
+    "startX": 0, "startY": 0, "starX": -250, "starY": 25, "crossSeconds": 420, "orbitsTo": 0.9,
+    "stations": [
+      { "name": "Rime Station", "body": "Rime", "model": "station_wheel", "x": 118, "y": 4, "cells": 150 }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",     "sun": "red-dwarf", "layer": "planets", "x": -190, "y": 80, "depth": 190, "size": 10 },
+      { "id": "rime",    "body": "Rime",    "model": "planet_gas",   "layer": "planets", "x": 55, "y": 125, "depth": 120, "size": 34, "tint": "#9fcdf2", "mute": 0.65 },
+      { "id": "shard",   "body": "Shard",   "model": "planet_moon",  "layer": "planets", "reach": 16, "depth": 118, "size": 5, "tint": "#b9c4cc", "mute": 0.6 },
+      { "id": "cinder",  "body": "Cinder",  "model": "planet_rocky", "layer": "planets", "depth": 170, "size": 5, "tint": "#6d4a3e", "mute": 0.5 },
+      { "id": "hearth",  "body": "Hearth",  "model": "planet_rocky", "layer": "planets", "depth": 150, "size": 8, "tint": "#8f6048", "mute": 0.45 }
+    ],
+    "homes": [
+      { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "lane-east",  "x": -60,  "y": -120, "radius": 80 },
+      { "id": "far-west",   "x": -600, "y": -100, "radius": 90 },
+      { "id": "raider-den", "x": -160, "y": 170,  "radius": 60 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "pilot",   "home": "inner" },
+      { "class": "mili",  "kind": "pilot",   "home": "far-west" },
+      { "class": "micro", "kind": "traffic", "home": "Rime Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Rime Station" },
+      { "class": "micro", "kind": "traffic", "home": "Rime Station" },
+      { "class": "maxf",  "kind": "traffic", "home": "Rime Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Rime Station" },
+      { "class": "micro", "kind": "traffic", "home": "Rime Station" },
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "raider-den" }
+    ],
+    "encounters": [
+      { "class": "mili", "foe": "kiter", "count": 2 },
+      { "class": "bigs", "count": 1 }
+    ],
+    "trafficFrom": 520
+  },
+  {
+    "id": "sieve", "name": "The Sieve", "star": "orange dwarf", "zone": "badlands",
+    "bodies": [
+      { "name": "Chaff",     "type": "rocky",  "au": 0.07, "period": 8.39,  "l0": 120.0, "e": 0.05, "peri": 60.0 },
+      { "name": "Grist",     "type": "rocky",  "au": 0.16, "period": 29.0,  "l0": 290.0, "e": 0.03, "peri": 170.0 },
+      { "name": "Riddle",    "type": "gas",    "au": 0.45, "period": 136.8, "l0": 15.0,  "e": 0.04, "peri": 300.0, "station": "piers" },
+      { "name": "The Sieve", "type": "belt",   "au": 0.9 }
+    ],
+    "backdropBodies": [],
+    "startX": 0, "startY": 0, "starX": 250, "starY": -30, "crossSeconds": 450, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Riddle Station", "body": "Riddle", "model": "station_piers", "x": -118, "y": 4, "cells": 150 }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",     "sun": "orange-dwarf", "layer": "planets", "x": 190, "y": -85, "depth": 190, "size": 11 },
+      { "id": "riddle",  "body": "Riddle", "model": "planet_gas",   "layer": "planets", "x": -70, "y": -135, "depth": 120, "size": 30, "tint": "#d8b48c", "mute": 0.65 },
+      { "id": "chaff",   "body": "Chaff",  "model": "planet_rocky", "layer": "planets", "depth": 170, "size": 5, "tint": "#7a5a48", "mute": 0.5 },
+      { "id": "grist",   "body": "Grist",  "model": "planet_rocky", "layer": "planets", "depth": 150, "size": 7, "tint": "#9a7a5c", "mute": 0.45 }
+    ],
+    "homes": [
+      { "id": "inner",    "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "far-east", "x": 520,  "y": -140, "radius": 90 },
+      { "id": "ambush-a", "x": -380, "y": -300, "radius": 70 },
+      { "id": "ambush-b", "x": 330,  "y": 330,  "radius": 70 }
+    ],
+    "cast": [
+      { "class": "mili",  "kind": "pilot",   "home": "inner" },
+      { "class": "micro", "kind": "traffic", "home": "Riddle Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Riddle Station" },
+      { "class": "micro", "kind": "traffic", "home": "Riddle Station" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-a" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-a" },
+      { "class": "mili",  "kind": "crew",    "home": "ambush-b" },
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "ambush-b" }
+    ],
+    "encounters": [
+      { "class": "mili", "count": 2 },
+      { "class": "mili", "foe": "kiter", "count": 1 },
+      { "class": "bigs", "count": 1 }
+    ],
+    "trafficFrom": 520
+  },
+  {
+    "id": "fence", "name": "The Fence", "star": "yellow dwarf", "zone": "frontier",
+    "bodies": [
+      { "name": "Picket", "type": "rocky", "au": 0.15, "period": 21.22, "l0": 0.0,   "e": 0.0, "peri": 0.0 },
+      { "name": "Rail",   "type": "rocky", "au": 0.30, "period": 60.02, "l0": 90.0,  "e": 0.0, "peri": 0.0 },
+      { "name": "Stile",  "type": "gas",   "au": 0.45, "period": 110.26, "l0": 180.0, "e": 0.0, "peri": 0.0, "station": "rings" },
+      { "name": "Post",   "type": "rocky", "au": 0.60, "period": 169.75, "l0": 270.0, "e": 0.0, "peri": 0.0 },
+      { "name": "The Wire", "type": "belt", "au": 0.75 }
+    ],
+    "backdropBodies": [
+      { "name": "Nail",   "type": "moon", "au": 0.0010, "period": 4.0,   "l0": 0.0, "around": "Stile" },
+      { "name": "Staple", "type": "moon", "au": 0.0020, "period": 11.31, "l0": 0.0, "around": "Stile" }
+    ],
+    "startX": 0, "startY": 0, "starX": -25, "starY": -250, "crossSeconds": 440, "orbitsTo": 0.9,
+    "stations": [
+      { "name": "Stile Station", "body": "Stile", "model": "station_rings", "x": -4, "y": 118, "cells": 150 }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",    "sun": "white-hot", "layer": "planets", "x": -80, "y": -190, "depth": 190, "size": 9 },
+      { "id": "stile",  "body": "Stile",  "model": "planet_gas",   "layer": "planets", "x": -125, "y": 55, "depth": 120, "size": 32, "tint": "#b9d4e6", "mute": 0.65 },
+      { "id": "nail",   "body": "Nail",   "model": "planet_moon",  "layer": "planets", "reach": 16, "depth": 118, "size": 5, "tint": "#c9ced2", "mute": 0.6 },
+      { "id": "staple", "body": "Staple", "model": "planet_moon",  "layer": "planets", "reach": 24, "depth": 118, "size": 4, "tint": "#c9ced2", "mute": 0.6 },
+      { "id": "picket", "body": "Picket", "model": "planet_rocky", "layer": "planets", "depth": 170, "size": 5, "tint": "#8a7566", "mute": 0.5 },
+      { "id": "rail",   "body": "Rail",   "model": "planet_rocky", "layer": "planets", "depth": 150, "size": 7, "tint": "#97826e", "mute": 0.45 },
+      { "id": "post",   "body": "Post",   "model": "planet_rocky", "layer": "planets", "depth": 135, "size": 8, "tint": "#7e8a94", "mute": 0.45 }
+    ],
+    "homes": [
+      { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "far-west",   "x": -560, "y": 120,  "radius": 90 },
+      { "id": "pirate-den", "x": 420,  "y": -380, "radius": 70 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "pilot",   "home": "inner" },
+      { "class": "mili",  "kind": "pilot",   "home": "far-west" },
+      { "class": "micro", "kind": "traffic", "home": "Stile Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Stile Station" },
+      { "class": "micro", "kind": "traffic", "home": "Stile Station" },
+      { "class": "maxf",  "kind": "traffic", "home": "Stile Station" },
+      { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
+      { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
+      { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
+      { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
+      { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "pirate-den" }
+    ],
+    "encounters": [
+      { "class": "mili", "count": 2 },
+      { "class": "mili", "foe": "kiter", "count": 1 }
+    ],
+    "trafficFrom": 520
+  },
+  {
+    "id": "drain", "name": "The Drain", "star": "black hole", "zone": "frontier", "stationless": true,
+    "bodies": [
+      { "name": "Dregs",     "type": "rocky", "au": 0.50, "period": 45.66, "l0": 70.0,  "e": 0.02, "peri": 20.0 },
+      { "name": "Slag",      "type": "rocky", "au": 0.85, "period": 101.2, "l0": 250.0, "e": 0.03, "peri": 140.0 },
+      { "name": "The Spill", "type": "belt",  "au": 1.0 }
+    ],
+    "backdropBodies": [],
+    "startX": 260, "startY": 40, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "hole",  "model": "hole_black",   "layer": "planets", "x": 0, "y": 0, "depth": 20, "size": 30, "tint": "#ffffff", "mute": 0.0 },
+      { "id": "dregs", "body": "Dregs", "model": "planet_rocky", "layer": "planets", "x": -150, "y": -110, "depth": 160, "size": 6, "tint": "#5f5650", "mute": 0.55 },
+      { "id": "slag",  "body": "Slag",  "model": "planet_rocky", "layer": "planets", "x": 120,  "y": 150,  "depth": 140, "size": 8, "tint": "#6e5d52", "mute": 0.5 }
+    ],
+    "homes": [
+      { "id": "rim-east", "x": 330,  "y": 60,   "radius": 80 },
+      { "id": "den",      "x": -420, "y": -300, "radius": 70 }
+    ],
+    "cast": [
+      { "class": "mili", "kind": "pilot", "home": "rim-east" },
+      { "class": "mili", "kind": "crew",  "home": "den" },
+      { "class": "mili", "kind": "crew",  "home": "den" },
+      { "class": "mili", "kind": "crew",  "foe": "kiter", "home": "den" }
+    ],
+    "encounters": [
+      { "class": "mili", "count": 2 },
+      { "class": "bigs", "count": 1 }
+    ]
   }
 ]

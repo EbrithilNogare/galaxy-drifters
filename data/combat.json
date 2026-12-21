@@ -1,3 +1,3 @@
 [
-  { "id": "default", "laserRange": 430, "enemyForgets": 3000, "shieldPause": 5, "combatSeconds": 10, "hullRepair": 0.02, "shotEvery": 0.4, "shield": "shield", "lasers": ["laser"] }
+  { "id": "default", "laserRange": 430, "rangeScale": [1, 2], "enemyForgets": 3000, "forgetSeconds": 10, "sensorRange": 640, "alertSeconds": 1.5, "safeMargin": 160, "shieldPause": 5, "combatSeconds": 10, "hullRepair": 0.02, "beamOn": 1.0, "beamOff": 0.2, "keepShare": 0.6, "wreckPerCell": 2, "wreckSize": 6, "explosionSeconds": 2.0, "shield": "shield", "lasers": ["laser"] }
 ]

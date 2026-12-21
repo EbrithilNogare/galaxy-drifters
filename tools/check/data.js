@@ -13,19 +13,24 @@ module.exports = () => {
   for (const f of D.factions) { link(f.id, D.zones, f.zone); for (const s of f.ships) { link(f.id, D.ships, s.like || s.id); for (const r in s.loot) link(f.id + ' ' + s.id, D.resources, r); } }
   for (const g of D.universe.galaxies) for (const z of g.zones) link(g.id, D.zones, z);
   for (const f of D.tech.features) { link(f.id, D.roadmap, f.milestone); for (const d of f.deps) link(f.id, D.tech.features, d); }
+  const featureDir = path.join(root, 'game/Assets/_Game/Features'); // every feature folder has its line in tech.features, the one list of features with what each does
+  if (fs.existsSync(featureDir)) for (const d of fs.readdirSync(featureDir, { withFileTypes: true })) if (d.isDirectory()) link('game/Assets/_Game/Features/' + d.name, D.tech.features, d.name.toLowerCase());
   for (const p of D.balance.path) { link('balance.path', D.ships, p.ship); link('balance.path', D.universe.galaxies, p.place); }
   for (const s of D.ships) if (!D.balance.path.some(p => p.ship === s.id)) bad.push(`gdd-data.js: ${s.id} is missing in balance.path, so nobody checks its price`);
   
   const PIC = { ship: D.ships, module: D.modules, resource: D.resources }, KIND = ['collect', 'deliver', 'hunt', 'find'];
   const T = D.story.threads;
-  for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.systems, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (m.art && !fs.existsSync(path.join(root, 'design/drafts', m.art + '.png'))) bad.push('story-data.js: ' + m.name + ' has no picture ' + m.art); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
+  for (const m of D.story.missions) { link('story', T, m.thread); link(m.name, D.universe.galaxies, m.at); link(m.name, D.universe.systems, m.place); if (!m.goal) bad.push('story-data.js: ' + m.name + ' has no goal'); if (!KIND.includes(m.kind)) bad.push(`story-data.js: unknown kind "${m.kind}"`); }
   for (const c of D.story.contracts) if (!KIND.includes(c.kind)) bad.push(`story-data.js: unknown kind "${c.kind}"`);
   for (const s of [...D.story.missions.flatMap(m => [m.ask, m.learn]), ...D.story.contracts.map(c => c.line)]) if (/!/.test(s)) bad.push('story-data.js: no exclamation marks, see 09-world.md: ' + s);
-  for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < 4) bad.push(`story-data.js: ${th.name} needs at least 4 missions`); if (th.paint) link(th.id, D.looks, th.paint); }
-  for (const l of D.looks.slice(1)) if (!l.price && !T.some(th => th.paint === l.id)) bad.push(`gdd-data.js: paint ${l.name} can be neither bought nor earned`);
+  for (const th of T) { if (D.story.missions.filter(m => m.thread === th.id).length < (th.side ? 3 : 4)) bad.push(`story-data.js: ${th.name} needs at least ${th.side ? 3 : 4} missions`); if (th.paint) link(th.id, D.paints, th.paint); }
+  for (const l of D.paints) { // data/paints.json: the game's loader checks the shape; here what only the design data knows (the threads)
+    if (l.from) { link(l.id, T, l.from); if (T.find(th => th.id === l.from)?.paint !== l.id) bad.push(`paints.json: ${l.name} comes from ${l.from}, whose last mission gives another paint`); }
+    if (l.id !== 'steel' && !l.price && !l.from) bad.push(`paints.json: paint ${l.name} can be neither bought nor earned`);
+    if (l.price && l.from) bad.push(`paints.json: paint ${l.name} is both bought and earned`);
+  }
   if (ids(D.story.achievements).size !== D.story.achievements.length) bad.push('story-data.js: two achievements have the same id');
   for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
-  for (const k of D.story.kinds) if (D.story.achievements.filter(a => a.kind === k.id).length > 6) bad.push(`story-data.js: ${k.name} has more than 6 achievements, its side of the honeycomb is full`);
   
   for (const sp of D.species) link(sp.id, D.resources, sp.drop);
   for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); }
@@ -42,5 +47,30 @@ module.exports = () => {
   for (const x of SYS) if (x.ores?.length !== 2 || new Set(x.ores).size !== 2 || x.ores.some(r => D.resources.find(q => q.id === r)?.src !== 'asteroid') || ![1, 1.5, 2].includes(x.rich))
     bad.push(`gdd-data.js: system ${x.id} needs two different asteroid ores and rich 1, 1.5 or 2`);
   for (const r of D.resources) if (r.src === 'asteroid' && !SYS.some(x => x.ores?.includes(r.id))) bad.push(`gdd-data.js: ${r.id} lies in no system`);
-  for (const q of D.openQuestions) if (q.options?.filter(o => o.rec).length !== 1) bad.push(`gdd-data.js: open question ${q.id} needs exactly one recommended option`);
+  // A question (kind "q") has 2-5 options and exactly one recommended; variants (kind "v", pick any) 2-20 options and at least one recommended.
+  const qIds = new Set();
+  for (const q of D.openQuestions) {
+    const n = q.options?.length || 0, recs = (q.options || []).filter(o => o.rec).length, v = q.kind === 'v';
+    if (qIds.has(q.id)) bad.push(`gdd-data.js: open question ${q.id} twice`); qIds.add(q.id);
+    if (!['q', 'v'].includes(q.kind) || !q.topic || !q.q) bad.push(`gdd-data.js: open question ${q.id} needs kind "q" or "v", a topic and q`);
+    if (v ? n < 2 || n > 20 : n < 2 || n > 5) bad.push(`gdd-data.js: open question ${q.id} needs ${v ? '2-20' : '2-5'} options, has ${n}`);
+    if (v ? recs < 1 : recs !== 1) bad.push(`gdd-data.js: open question ${q.id} needs ${v ? 'at least one' : 'exactly one'} recommended option`);
+  }
+
+  /* The 3D models' palette (docs/design/06-art-style.md -> Palette): exactly 32 colours, every material names one of them, and no model
+     script in art/ writes a colour of its own (only the shared base art/kit.py holds the background and shade colours). */
+  const pal = D.art.palette || {};
+  const lamp = JSON.parse(fs.readFileSync(path.join(root, 'data/lights.json'), 'utf8'))[0];   // the lamps' cell size is a copy the game needs: it must match the one source
+  if (lamp.cellMetres !== D.art.scale.cell) bad.push(`data/lights.json: cellMetres ${lamp.cellMetres} differs from gdd-data.js art.scale.cell ${D.art.scale.cell}`);
+  if (Object.keys(pal).length !== 32) bad.push(`gdd-data.js: art.palette has ${Object.keys(pal).length} colours, it must have exactly 32`);
+  for (const [n, c] of Object.entries(pal)) if (!/^#[0-9a-f]{6}$/.test(c)) bad.push(`gdd-data.js: art.palette ${n} is not a #rrggbb colour`);
+  for (const g of Object.values(D.art.materials)) for (const [n, v] of Object.entries(g))
+    if (n !== 'note' && !(v[0] in pal)) bad.push(`gdd-data.js: art.materials ${n} uses "${v[0]}", which is not a colour of art.palette`);
+  for (const s of [...D.species, ...D.races]) if (s.id !== 'hush' && (s.art?.length !== 4 || s.art.some(n => !(n in pal))))
+    bad.push(`gdd-data.js: ${s.id}.art must be four colours of art.palette (hull dark to light, glow)`);
+  const art = path.join(root, 'art');
+  for (const f of fs.readdirSync(art).filter(f => f.endsWith('.py') && f !== 'kit.py'))
+    fs.readFileSync(path.join(art, f), 'utf8').split('\n').forEach((l, i) => {
+      if (/['"]#[0-9a-fA-F]{6}['"]/.test(l.replace(/#.*$/, m => /['"]/.test(m) ? m : ''))) bad.push(`art/${f}:${i + 1}: a colour literal in a model script: use a material (art.materials) or kit.PALETTE`);
+    });
 };

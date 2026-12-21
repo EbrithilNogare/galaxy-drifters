@@ -1,3 +1,4 @@
+using System;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Hud.Sim;
@@ -7,7 +8,7 @@ using UnityEngine.InputSystem;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>The in-flight GUI (docs/design/07-ui-controls.md → GUI), built from the UI kit: the status block top left, the map top right with the place name, the menu row beside
+    /// <summary>The in-flight GUI (docs/design/07-ui-controls.md → GUI), built from the UI kit: the status panel top left, the round map top right with the place name, the menu row beside
     /// it, and the frames of the menu screens. It knows no other feature: what it shows is what the features put on <see cref="ViewContext.Hud"/> (their numbers, the station, who
     /// is angry, their screens), so a feature that is removed takes its part away. Reads the Sim afresh every frame. Runs after the other Views have drawn. Made again when the
     /// screen changes shape (phone or desktop, width).</summary>
@@ -28,9 +29,17 @@ namespace GD.Features.Hud.View
         /// <summary>The id of the menu screen that is open, or null.</summary>
         public string OpenScreen => frame.Open;
         public bool OverStation => map.OverStation;
+        /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>
+        public float MenuKeyX(string id) => menu.X(id);
         public int MenuButtons { get { var n = 0; for (var i = 0; i < MenuPanel.Entries.Length; i++) if (menu.Visible(i)) n++; return n; } }
         public bool BarShown(int i) => status.BarShown(i);
         public bool CaptionShown => menu.CaptionShown;
+
+        /// <summary>The clock the status block's animations run on: real time, unless a picture or a test sets it (then the animation shows that moment).</summary>
+        public float Clock => PoseTime ?? Time.unscaledTime;
+        public float? PoseTime { get; set; }
+        public bool StatFlashing(int stat) => status.Flashing(stat);
+        public string StatFloater(int stat) => status.Floater(stat);
 
         public static HudView Start(ViewContext view)
         {
@@ -38,27 +47,37 @@ namespace GD.Features.Hud.View
             self.view = view;
             self.tuning = HudTuning.Of(view.Data);
             view.Hud.TapMin = self.tuning.PhoneTapMin;
+            view.Hud.Stat(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? (s.Get(id).Amount, 0f) : ((float, float)?)null; });   // Core's premium currency: no feature owns it
             if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
             self.root = UiRoot.Create("Hud", 10, self.transform);
             self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin);
             self.root.Resized += self.Build;
             self.Build();
             self.Draw();
+            ScreenRemote.Open = self.opener = self.Show;
             return self;
         }
 
-        void OnDestroy() => MenuRow.SetUsed(0);
+        Action<string, float, string> opener;
+
+        void OnDestroy()
+        {
+            if (ScreenRemote.Open == opener) ScreenRemote.Open = null;
+        }
 
         void Build()
         {
             Parts.Clear(root.Art);
             status = StatusPanel.Build(root, view.Hud);
-            map = MapPanel.Build(root, view.Hud, tuning.MapRange);
+            map = MapPanel.Build(root, view.Hud, tuning.MapRange, () => Open("Map"));
             menu = MenuPanel.Build(root, Open);
             menu.Refresh(map.OverStation);
             menu.SetOpen(frame.Open);
             Draw();
         }
+
+        /// <summary>Makes the whole GUI again, as a change of the screen's shape does (a picture or a test wants a start with nothing seen before: the status block's animations judge a number by the last one they drew).</summary>
+        public void Remake() => Build();
 
         public void Open(string id)
         {
@@ -70,6 +89,14 @@ namespace GD.Features.Hud.View
         {
             frame.Close();
             menu.SetOpen(null);
+        }
+
+        /// <summary>What a scenario's snapshot asks, through <see cref="ScreenRemote"/>: opens a screen (empty text closes) and poses its own animation at a moment, on a tab.</summary>
+        void Show(string id, float seconds, string tab)
+        {
+            if (string.IsNullOrEmpty(id)) { Close(); return; }
+            Open(id);
+            if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenPose>()) screen.Pose(seconds, tab);
         }
 
         /// <summary>Pointing at a menu button (the pointer does it by itself; pictures and tests call it).</summary>
@@ -88,9 +115,10 @@ namespace GD.Features.Hud.View
         {
             var sim = view.Driver.Sim;
             if (sim == null) return;
-            status.Draw(view.Hud, sim, view.Player, root.Big);
+            status.Draw(view.Hud, sim, view.Player, root.Big, Clock);
             map.Draw(sim, view.Hud, view.Player);
             menu.Refresh(map.OverStation);
+            menu.Badges(view.Hud, sim, view.Player);
             if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim
         }
 

@@ -1,77 +1,151 @@
 using System.Collections.Generic;
+using GD.Core.Sim;
 using GD.Core.View;
+using GD.Features.Combat.Sim;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>The short-lived pictures of a fight, timed by the Sim's ticks (so a stopped clock stops them): laser bolts and the patch of hexagons where a shot
-    /// stopped on a shield. A bolt is the Pulse's bolt model (one colour, a soft halo of the same colour added round it, no white core; docs/design/04-combat-death.md → Weapons);
-    /// the patch is the cap of a ball round the ship that fades in 0.75 s. Not entities: nothing in the Sim reads them.</summary>
+    /// <summary>The short-lived pictures of a fight, timed by the Sim's ticks (so a stopped clock stops them): the laser beams (<see cref="Beams"/>), what a beam does where it lands (<see cref="Sparks"/>: sparks, flares,
+    /// rings, debris) and the patch of hexagons on a shield ball. A beam that lands on a shield rings it (a patch of cells and the bubble's outline, a small cyan flare, sparks; no spreading ring: drifting toward the shooter it read as a dark disc); one that lands on the hull burns it
+    /// (orange sparks, a pale flash now and then, chips of debris). Which of the two is the target's own `HitShield` (the shield still had points at the last tick of the beam). Every number is data/beam.json
+    /// (<see cref="BeamLook"/>). Not entities: nothing in the Sim reads them.</summary>
     public sealed class Effects
     {
-        /// <summary>How long a bolt flies (ticks) and how long a patch lasts (0.75 s, docs/design/04-combat-death.md → Damage).</summary>
-        public const int BoltTicks = 4, PatchTicks = 22;
-        /// <summary>The cap of the ball that lights up: the cosine of its half angle (about 55°).</summary>
-        const float Cap = 0.57f;
-        const float HaloLight = 0.22f;
+        /// <summary>How long a patch lasts (0.75 s, docs/design/04-combat-death.md → Damage).</summary>
+        public const int PatchTicks = 22;
+        static readonly int ColorId = Shader.PropertyToID("_Color"), DirId = Shader.PropertyToID("_Dir"), CapId = Shader.PropertyToID("_Cap"), CellId = Shader.PropertyToID("_Cell"), FadeId = Shader.PropertyToID("_Fade"), FillId = Shader.PropertyToID("_Fill"), RimId = Shader.PropertyToID("_Rim");
 
-        /// <summary>A bolt (the model with its own glow material, the halo round it) or a patch (a ball with its own material): made once, then lent out again and again,
-        /// so a shot or a hit allocates nothing once enough have been made.</summary>
-        sealed class Piece { public Transform Body; public Material Material; public Renderer[] Halo; }
-        struct Bolt { public Piece Piece; public Vector3 From, To; public int Start; }
+        /// <summary>A patch (a ball with its own material): made once, then lent out again and again, so a hit allocates nothing once enough have been made.</summary>
+        sealed class Piece { public Transform Body; public Material Material; }
         struct Patch { public Piece Piece; public int Target, Start; }
 
+        /// <summary>What one shooter's beam has left to do between frames: when it last put something at the impact and the shares of a spark not yet born.</summary>
+        sealed class Trail { public float Last = -1f, Sparks, Chips, NextPatch, NextFlash; }
+
         readonly Transform parent;
-        readonly GameObject boltModel;
-        readonly Shader beam, patch;
+        readonly BeamLook look;
+        readonly Shader patch;
         readonly Mesh ball;
-        readonly List<Bolt> bolts = new List<Bolt>();
+        readonly Beams beams;
+        readonly Sparks bits;
+        readonly Color shieldColor, hullColor, flashColor, debrisColor;
         readonly List<Patch> patches = new List<Patch>();
-        readonly Stack<Piece> freeBolts = new Stack<Piece>(), freePatches = new Stack<Piece>();
-        readonly Dictionary<Color, Material> halos = new Dictionary<Color, Material>();
+        readonly Stack<Piece> freePatches = new Stack<Piece>();
+        readonly Dictionary<int, Trail> trails = new Dictionary<int, Trail>();
+        uint seed = 2463534242u;
 
-        public int Bolts => bolts.Count;
         public int Patches => patches.Count;
+        /// <summary>Beams drawn in the last frame, and the sparks, flares and chips alive now.</summary>
+        public int BeamsLit => beams.Lit;
+        public int Bits => bits.Alive;
 
-        public Effects(Transform parent, GameObject boltModel)
+        public Effects(Transform parent, BeamLook look)
         {
-            this.parent = parent; this.boltModel = boltModel;
-            beam = Resources.Load<Shader>("Beam");
+            this.parent = parent; this.look = look;
+            var line = Resources.Load<Shader>("BeamLine");
+            var spark = Resources.Load<Shader>("Spark");
             patch = Resources.Load<Shader>("ShieldPatch");
-            if (!beam || !patch) Debug.LogError("Combat: Beam or ShieldPatch shader missing");
+            if (!line || !spark || !patch) Debug.LogError("Combat: BeamLine, Spark or ShieldPatch shader missing");
+            beams = new Beams(parent, line, look);
+            bits = new Sparks(parent, spark);
             ball = Ball(0.5f, 24, 14);
+            ColorUtility.TryParseHtmlString(look.Shield, out shieldColor);
+            ColorUtility.TryParseHtmlString(look.Hull, out hullColor);
+            ColorUtility.TryParseHtmlString(look.HullFlash, out flashColor);
+            ColorUtility.TryParseHtmlString(look.Debris, out debrisColor);
         }
 
-        public void Shoot(Vector3 from, Vector3 to, Color color, int tick)
+        // ---- a frame of beams
+
+        public void BeginFrame() => beams.Begin();
+
+        /// <summary>One gun's beam this frame (see <see cref="Beams.Draw"/>); <paramref name="now"/> in ticks.</summary>
+        public void Beam(Vector3 from, Vector3 to, Color color, float now, float ageSeconds, int salt, bool onTop = false) => beams.Draw(from, to, color, now / Simulation.TickRate, ageSeconds, salt, onTop);
+
+        public void EndFrame() => beams.End();
+
+        /// <summary>What a beam does where it lands this frame: <paramref name="at"/> is the point on the target's edge, <paramref name="outward"/> a unit vector on the plane away from the target's middle,
+        /// <paramref name="onShield"/> says whether it burns the shield or the hull. <paramref name="now"/> is the Sim's tick plus the share of the frame.</summary>
+        public void Impact(int shooter, int target, Vector3 at, Vector3 outward, float radius, bool onShield, float now)
         {
-            if (!boltModel) return;
-            var piece = freeBolts.Count > 0 ? freeBolts.Pop() : NewBolt();
-            if (piece.Material) { ModelTint.Glow(piece.Material, color); ModelTint.Surface(piece.Material, color * 0.05f); }   // the model's red surface colour would turn the glow white
-            var halo = HaloOf(color);
-            foreach (var r in piece.Halo) r.sharedMaterial = halo;
-            piece.Body.gameObject.SetActive(true);
-            bolts.Add(new Bolt { Piece = piece, From = from, To = to, Start = tick });
-            Place(bolts[bolts.Count - 1], 0f);
+            var t = now / Simulation.TickRate;
+            if (!trails.TryGetValue(shooter, out var trail)) trails[shooter] = trail = new Trail();
+            var dt = trail.Last < 0f ? 1f / Simulation.TickRate : Mathf.Clamp(t - trail.Last, 0f, 0.1f);
+            if (t < trail.Last) { trail.NextPatch = trail.NextFlash = 0f; dt = 0f; }   // the clock went back (a picture): start over
+            trail.Last = t;
+            var flick = beams.Flicker(t, shooter);
+            var perp = new Vector3(-outward.z, 0f, outward.x);
+            if (onShield)
+            {
+                bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * (0.8f + 0.3f * flick), 0f, shieldColor * 0.7f);
+                Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.0f, Sparks.Shape.Streak, Color.Lerp(shieldColor, Color.white, 0.45f), t);
+                if (t >= trail.NextPatch) { Shield(target, outward, radius, shieldColor * look.ShieldPatch, Mathf.RoundToInt(now)); trail.NextPatch = t + look.ShieldRefreshSeconds; }
+            }
+            else
+            {
+                bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.HullFlare * (0.8f + 0.3f * flick), 0f, hullColor * 0.75f);
+                if (t >= trail.NextFlash) { bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.12f, look.HullFlare * 1.5f, 0f, flashColor); trail.NextFlash = t + look.HullFlashSeconds * (0.6f + 0.8f * Rand()); }
+                Scatter(ref trail.Sparks, look.HullSparks, dt, at, outward, perp, 1.4f, Sparks.Shape.Streak, Color.Lerp(hullColor, flashColor, Rand() * 0.6f), t);
+                Scatter(ref trail.Chips, look.DebrisBits, dt, at, outward, perp, 1.0f, Sparks.Shape.Chip, debrisColor, t);
+            }
         }
 
-        Piece NewBolt()
+        /// <summary>A ship bursting (the lost ship's explosion, <see cref="ShipBreakup"/>): a flash that grows and fades, a fireball and a ring that spreads, and sparks and chips of debris flung every way; the bits are born at
+        /// <paramref name="born"/> (seconds of Sim time) at <paramref name="at"/> and the ship is about <paramref name="radius"/> cells round. The colours are the hull's of data/beam.json. Fills a part of the pool of <see cref="Sparks.Capacity"/>.</summary>
+        public void Explode(Vector3 at, float radius, float born)
         {
-            var body = Object.Instantiate(boltModel, parent, false).transform;
-            var own = ModelTint.Own(body.gameObject, "laser_glow");
-            body.localScale = new Vector3(1.8f, 1.8f, 1.5f);
-            var halo = Object.Instantiate(boltModel, body, false).transform;
-            halo.localScale = new Vector3(3.5f, 3.5f, 1.15f);
-            var rs = halo.GetComponentsInChildren<Renderer>();
-            foreach (var r in rs) r.shadowCastingMode = ShadowCastingMode.Off;
-            return new Piece { Body = body, Material = own.TryGetValue("laser_glow", out var m) ? m : null, Halo = rs };
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.55f, radius * 3.2f, 0.6f, flashColor);
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 1.2f, radius * 2.0f, 1.6f, hullColor * 0.9f);
+            bits.Emit(Sparks.Shape.Ring, at, Vector3.zero, born, 1.1f, radius * 0.8f, 5f, Color.Lerp(hullColor, flashColor, 0.4f));
+            Fling(48, 8f, 22f, 0.6f, 1.4f, 0.35f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.5f));
+            Fling(30, 2f, 9f, 1.1f, 2.0f, 0.5f, Sparks.Shape.Chip, at, born, debrisColor);
         }
 
-        /// <summary>The halo's material of that colour: one for all the bolts of a side.</summary>
-        Material HaloOf(Color color)
+        /// <summary>A smaller burst inside a bursting ship (a tank going up): a short flash and a few sparks at <paramref name="at"/>.</summary>
+        public void Pop(Vector3 at, float radius, float born)
         {
-            if (!halos.TryGetValue(color, out var m)) halos[color] = m = new Material(beam) { color = color * HaloLight };
-            return m;
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.35f, radius * 1.2f, 0.5f, flashColor);
+            Fling(10, 5f, 13f, 0.4f, 0.9f, 0.25f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.6f));
+        }
+
+        /// <summary>Throws <paramref name="count"/> bits out of <paramref name="at"/> in every direction on the plane, each with its own speed, life and size inside the ranges.</summary>
+        void Fling(int count, float speedMin, float speedMax, float lifeMin, float lifeMax, float size, Sparks.Shape shape, Vector3 at, float born, Color color)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var a = Rand() * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var speed = Mathf.Lerp(speedMin, speedMax, Rand());
+                var life = Mathf.Lerp(lifeMin, lifeMax, Rand());
+                var s = size * (0.7f + 0.6f * Rand());
+                if (shape == Sparks.Shape.Chip) bits.Emit(shape, at, dir * speed, born, life, s, -0.4f, color, (Rand() * 2f - 1f) * 9f);
+                else bits.Emit(shape, at, dir * speed, born, life, s, -0.6f, color);
+            }
+        }
+
+        float Rand()
+        {
+            seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+            return (seed & 0xFFFFFF) / 16777216f;
+        }
+
+        /// <summary>Lets the share <paramref name="owed"/> of a stream's bits be born this frame, each flying out from <paramref name="at"/> within a cone round <paramref name="outward"/> (<paramref name="spread"/> 1 = about 60° each way).</summary>
+        void Scatter(ref float owed, BeamLook.Burst burst, float dt, Vector3 at, Vector3 outward, Vector3 perp, float spread, Sparks.Shape shape, Color color, float t)
+        {
+            owed += burst.Rate * dt;
+            for (; owed >= 1f; owed -= 1f)
+            {
+                var side = (Rand() * 2f - 1f) * spread;
+                var dir = (outward * Mathf.Cos(side) + perp * Mathf.Sin(side)).normalized;
+                var speed = burst.Speed * (0.5f + Rand());
+                var life = burst.Life * (0.6f + 0.6f * Rand());
+                var size = burst.Size * (0.7f + 0.6f * Rand());
+                var born = t - Rand() * dt;   // spread through the frame
+                if (shape == Sparks.Shape.Chip) bits.Emit(shape, at, dir * speed, born, life, size, -0.4f, color, (Rand() * 2f - 1f) * 9f);
+                else bits.Emit(shape, at, dir * speed, born, life, size, -0.6f, color);
+            }
         }
 
         /// <summary>A patch on the ball of <paramref name="radius"/> round <paramref name="target"/>, facing <paramref name="toward"/> (a unit vector on the plane).</summary>
@@ -79,11 +153,13 @@ namespace GD.Features.Combat.View
         {
             var piece = freePatches.Count > 0 ? freePatches.Pop() : NewPatch();
             var material = piece.Material;
-            material.SetColor("_Color", color);
-            material.SetVector("_Dir", toward);
-            material.SetFloat("_Cap", Cap);
-            material.SetFloat("_Cell", Mathf.Max(0.6f, radius * 0.45f));
-            material.SetFloat("_Fade", 1f);
+            material.SetColor(ColorId, color);
+            material.SetVector(DirId, toward);
+            material.SetFloat(CapId, look.ShieldCap);
+            material.SetFloat(FillId, look.ShieldFill);
+            material.SetFloat(RimId, look.ShieldRim);
+            material.SetFloat(CellId, Mathf.Max(0.6f, radius * 0.45f));
+            material.SetFloat(FadeId, 1f);
             piece.Body.localScale = Vector3.one * radius * 2f;
             piece.Body.gameObject.SetActive(true);
             patches.Add(new Patch { Piece = piece, Target = target, Start = tick });
@@ -102,24 +178,19 @@ namespace GD.Features.Combat.View
             return new Piece { Body = go.transform, Material = material };
         }
 
-        /// <summary>Moves and ends the effects at <paramref name="now"/> (the Sim's tick plus the share of the frame); <paramref name="where"/> says where a ship is drawn (null: gone).</summary>
-        public void Update(float now, System.Func<int, Transform> where)
+        /// <summary>Moves and ends the effects at <paramref name="now"/> (the Sim's tick plus the share of the frame); <paramref name="where"/> says where a ship is drawn (null: gone), <paramref name="shielded"/> whether its shield has points (none: its patches go at once).</summary>
+        public void Update(float now, System.Func<int, Transform> where, System.Func<int, bool> shielded = null)
         {
-            for (int i = bolts.Count - 1; i >= 0; i--)
-            {
-                var s = (now - bolts[i].Start) / BoltTicks;
-                if (s >= 1f || s < 0f) { Park(bolts[i].Piece, freeBolts); bolts.RemoveAt(i); continue; }
-                Place(bolts[i], s);
-            }
             for (int i = patches.Count - 1; i >= 0; i--)
             {
                 var p = patches[i];
                 var s = (now - p.Start) / PatchTicks;
                 var at = where(p.Target);
-                if (s >= 1f || s < 0f || !at) { Park(p.Piece, freePatches); patches.RemoveAt(i); continue; }
+                if (s >= 1f || s < 0f || !at || (shielded != null && !shielded(p.Target))) { Park(p.Piece, freePatches); patches.RemoveAt(i); continue; }   // a shield that is down shows no bubble
                 p.Piece.Body.position = at.position;
-                p.Piece.Material.SetFloat("_Fade", (1f - s) * (1f - s));
+                p.Piece.Material.SetFloat(FadeId, (1f - s) * (1f - s));
             }
+            bits.Update(now / Simulation.TickRate);
         }
 
         /// <summary>A ball of <paramref name="radius"/> made by hand: a primitive needs a collider component, which the web build does not have (no physics).</summary>
@@ -153,22 +224,15 @@ namespace GD.Features.Combat.View
             free.Push(piece);
         }
 
-        static void Place(in Bolt b, float s)
-        {
-            var d = b.To - b.From;
-            b.Piece.Body.position = b.From + d * s;
-            if (d.sqrMagnitude > 1e-6f) b.Piece.Body.rotation = Quaternion.LookRotation(d.normalized);
-        }
-
-        /// <summary>Takes everything away: the ones flying and the spares, and their materials.</summary>
+        /// <summary>Takes everything away: the beams, the bits, the patches flying and the spare ones, and their materials.</summary>
         public void Clear()
         {
-            foreach (var b in bolts) Destroy(b.Piece);
+            beams.Clear();
+            bits.Clear();
+            bits.Destroy();
             foreach (var p in patches) Destroy(p.Piece);
-            foreach (var b in freeBolts) Destroy(b);
             foreach (var p in freePatches) Destroy(p);
-            foreach (var m in halos.Values) ModelTint.Remove(m);
-            bolts.Clear(); patches.Clear(); freeBolts.Clear(); freePatches.Clear(); halos.Clear();
+            patches.Clear(); freePatches.Clear(); trails.Clear();
         }
 
         static void Destroy(Piece piece)

@@ -26,6 +26,7 @@ def chunks():
     import fleet
     srcs = []
     for sid in fleet.DESIGNS:
+        if sid in fleet.VARIANTS: continue
         objs = fleet.build(sid)
         bpy.data.objects.remove(objs[1])
         srcs.append([objs[0], objs[2]] + [o for o in objs[3:]])
@@ -41,7 +42,7 @@ def chunks():
     return _chunks
 
 def growth(b, x, y, r, seed, z=0.0):
-    b.ico(1, r, lambda c, n, i: 'hush_light' if n.z > .5 else ('hush_dark' if n.z < -.2 else 'hush_body'), jitter=.3, scale=(1, 1, .6), seed=seed, center=(x, y, z))
+    with b.allow_clip(): b.ico(1, r, lambda c, n, i: 'hush_light' if n.z > .5 else ('hush_dark' if n.z < -.2 else 'hush_body'), jitter=.3, scale=(1, 1, .6), seed=seed, center=(x, y, z))
 
 def claw(b, x, y, a, L, seed):
     """A bent claw reaching forward from (x, y) at angle a (0 = forward)."""
@@ -64,7 +65,7 @@ def hush(role):
         for k, (x, y) in enumerate(spots):
             p, names, cutf, c, s = pool[k % len(pool)]
             o = chunk_object(p.copy(), names, cutf, c, dead, 'hush_body', '%s_chunk%d' % (name, k))
-            o.parent = root
+            o.parent = root; o['allow_clip'] = True                        # a caught chunk, half swallowed by the growth: sunk in on purpose
             o.scale = [size / s] * 3
             o.location = (x, y, rnd.uniform(-.2, .2))
             o.rotation_euler = (rnd.uniform(-.4, .4), rnd.uniform(-.4, .4), rnd.uniform(0, 2 * math.pi))

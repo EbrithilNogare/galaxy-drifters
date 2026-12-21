@@ -1,0 +1,11 @@
+[
+  {
+    "id": "default",
+    "first": ["Mira", "Tomas", "Ilse", "Juno", "Kofi", "Anouk", "Ravi", "Signe", "Pavel", "Noor", "Ezra", "Leni", "Dario", "Yuki", "Oskar", "Talia", "Bram", "Ines", "Matteo", "Saskia", "Hamid", "Liv", "Aurel", "Petra", "Kenji", "Wren", "Bastian", "Zora", "Emeka", "Halla"],
+    "handles": ["Rustbucket", "NovaKid", "Driftwood", "Cinder", "Lowgrav", "Ferrous", "Halfmoon", "Tinker", "Quietbeam", "Slagheap", "Orbitrash", "Bolt", "Graveldust", "Longhaul", "Moonmoth", "Static", "Brakeburn", "Saltline", "Coldstart", "Pebble", "Ironsong", "Redshift", "Dockrat", "Wanderlight"],
+    "handleShare": 0.5,
+    "numberShare": 0.35,
+    "levelMin": 2,
+    "levelMax": 24
+  }
+]

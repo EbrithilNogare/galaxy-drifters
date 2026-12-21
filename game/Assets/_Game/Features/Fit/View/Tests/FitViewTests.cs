@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.App.View;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.EditorTools;
+using GD.Features.Fit.Sim;
+using GD.Features.Hud.View;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace GD.Features.Fit.View.Tests
+{
+    /// <summary>The 3D Fit screen on the real models (decisions 2026-12-14): for every ship class, each deck shows exactly the Sim's grid of that deck (no more, no less) on the deck's own floor inside the deck's model,
+    /// one cell apart, the engine tiles under the engine anchors and the laser slots on the laser anchors. The guns in flight are a test of the whole game (Editor/Tests/GunsTests), as they need Combat too.
+    /// Pictures are not what is checked here (a batch run without graphics cannot draw them).</summary>
+    public class FitViewTests
+    {
+        [OneTimeSetUp]
+        public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
+
+        [TearDown]
+        public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        static HudView Game(out GameRoot root)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            root = Object.FindAnyObjectByType<GameRoot>();
+            root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            foreach (var sol in Object.FindObjectsByType<GD.Features.Sol.View.SolView>(FindObjectsSortMode.None)) sol.Draw();
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Draw();
+            return hud;
+        }
+
+        static void Board(GameRoot root, string cls)
+        {
+            root.Driver.Sim.World.Ships.Get(1).Class = cls;
+            root.Driver.Step(2);
+            Snapshot.DrawAll(root);
+        }
+
+        [Test]
+        public void EveryClassShowsTheSimsGridOnItsModelAndNothingElse()
+        {
+            var hud = Game(out var root);
+            var data = GameData.Load();
+            foreach (var cls in data.Get(Ships.Topic()))
+            {
+                Board(root, cls.Id);
+                hud.Open(FitView.Screen);
+                var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+                Assert.IsNotNull(screen.ShipCopy, cls.Id + ": the screen has its 3D picture");
+                var shape = cls.Shape;
+                var copy = screen.ShipCopy;
+                var engines = new HashSet<int>();
+                for (var deck = 0; deck < shape.Floors; deck++)
+                {
+                    screen.ShowLayer(deck);
+                    var places = screen.Places();
+                    var inner = places.Where(p => p.cell < shape.Inner).ToList();
+                    CollectionAssert.AreEquivalent(Enumerable.Range(deck * shape.W * shape.H, shape.W * shape.H), inner.Select(p => p.cell), $"{cls.Id} deck {deck + 1}: the Sim's cells of the deck, no stray ones");
+                    var floor = screen.FloorOf(deck);
+                    var box = DeckBox(copy, deck);
+                    foreach (var (cell, at) in inner)
+                    {
+                        var (_, x, y) = FitRules.Where(shape, cell);
+                        Assert.AreEqual(floor, at.y, .06f, $"{cls.Id} cell {cell} lies on its deck's floor");
+                        Assert.IsTrue(at.x > box.min.x && at.x < box.max.x && at.z > box.min.z && at.z < box.max.z, $"{cls.Id} cell {cell} is inside the deck's model");
+                        var local = copy.InverseTransformPoint(at);
+                        Assert.AreEqual(shape.W / 2f - x - .5f, local.x, .01f, $"{cls.Id} cell {cell}: column {x} of the kit's grid");
+                        Assert.AreEqual(y + .5f - shape.H / 2f, local.z, .01f, $"{cls.Id} cell {cell}: row {y} of the kit's grid");
+                    }
+                    foreach (var (cell, at) in places.Where(p => p.cell >= shape.Inner))
+                    {
+                        Assert.Less(cell, shape.Inner + shape.Engines, $"{cls.Id} deck {deck + 1}: only engine tiles besides the grid");
+                        Assert.IsTrue(engines.Add(cell), $"{cls.Id}: engine slot {cell - shape.Inner} shows on one deck only");
+                        if (Anchor(copy, "engine_", cell - shape.Inner) is { } node)
+                            Assert.AreEqual(copy.InverseTransformPoint(node.position).x, copy.InverseTransformPoint(at).x, .01f, $"{cls.Id}: engine tile {cell - shape.Inner} lies under its thruster");
+                    }
+                }
+                Assert.AreEqual(shape.Engines, engines.Count, cls.Id + ": every engine slot has its tile");
+                screen.ShowLayer(shape.Floors);
+                var hull = screen.Places();
+                CollectionAssert.AreEquivalent(Enumerable.Range(shape.Inner + shape.Engines, shape.Outer), hull.Select(p => p.cell), cls.Id + ": the hull shows the laser slots");
+                foreach (var (cell, at) in hull)
+                {
+                    var node = Anchor(copy, "laser_", cell - shape.Inner - shape.Engines);
+                    Assert.IsNotNull(node, $"{cls.Id}: laser slot {cell - shape.Inner - shape.Engines} has its anchor");
+                    Assert.AreEqual(node.position.x, at.x, .01f); Assert.AreEqual(node.position.z, at.z, .01f);
+                }
+                hud.Close();
+            }
+        }
+
+        [Test]
+        public void OnlyTheDeckShownIsLitByItsLampsAndTheHullByNone()
+        {
+            var hud = Game(out var root);
+            Board(root, "nano");
+            hud.Open(FitView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            screen.ShowLayer(0);
+            var lamps = screen.LampsOf(0);
+            Assert.That(lamps, Is.Not.Null, "the Nano's floor 1 has lamps");
+            Assert.That(lamps.Count, Is.EqualTo(23), "a light at every light_<kind>_<n> anchor of nano_floor_0");
+            Assert.That(lamps.Lit, Is.EqualTo(23), "all on while the deck shows");
+            var warm = lamps.At("light_warm_0_nano_floor_0");
+            var tuning = LampTuning.Of(GameData.Load());
+            var range = tuning.Range(tuning.Of("warm"), screen.ShipCopy.lossyScale.y);
+            Assert.That((warm.range, warm.intensity, warm.shadows), Is.EqualTo((range, tuning.Intensity(range), LightShadows.None)));
+            screen.ShowLayer(1);   // the Nano has one floor: layer 1 is its hull
+            Assert.That(screen.LampsOf(0).Lit, Is.EqualTo(0), "the hull shows no inside: no lamps");
+        }
+
+        static Bounds DeckBox(Transform copy, int deck)
+        {
+            var layer = copy.Cast<Transform>().First(t => ModelParts.DeckOf(t.name) == deck);
+            var renderers = layer.GetComponentsInChildren<Renderer>(true);
+            var b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        static Transform Anchor(Transform model, string kind, int index) =>
+            model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => ModelParts.IsAnchor(t.name, kind) && t.name.Substring(kind.Length).Split('_')[0] == index.ToString());
+    }
+}

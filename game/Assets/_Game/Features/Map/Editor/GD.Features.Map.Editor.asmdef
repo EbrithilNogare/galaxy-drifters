@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Map.Editor",
+    "rootNamespace": "GD.Features.Map.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Map.Sim", "GD.Features.Map.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

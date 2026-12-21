@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Lab.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GD.Features.Lab.View
+{
+    /// <summary>A press on a plate or on the room's picture.</summary>
+    sealed class LabClick : MonoBehaviour, IPointerClickHandler
+    {
+        public Action<PointerEventData> Do;
+
+        public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
+    }
+
+    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-18 "Lab screen": the room alone, the user's pick "Plates on pins"): the standalone room as the
+    /// game's 3D model over the whole screen (<see cref="LabPicture"/>), its gas stacks at the collectors' levels and their liquids as the tanks' gauges; a plate on a pin over every machine (LabPlates.cs); a press on a plate or on
+    /// a machine selects it (never zooms): its plate is lit and grows a card with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
+    /// that crafts light up (<see cref="LabStage"/>). It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>): the Sim decides and says why not. The screen is made again only when the
+    /// lab's state changes (<see cref="LabRoom.Version"/> and the rest of <see cref="Key"/>); the plates' bars and words follow it every frame, the card's times five times a second.</summary>
+    public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
+    {
+        ViewContext view;
+        LabState state;
+        bool big;
+        RectTransform root;
+        int z, w, h, btn, ui;
+        string chosen;
+        LabPicture picture;
+        LabStage stage;
+        Transform pictureFrame;
+        long shown = -1;
+        float nextLive;
+        readonly List<Action<LabRoom>> live = new List<Action<LabRoom>>();
+        readonly Dictionary<string, Color32> colours = new Dictionary<string, Color32>();
+        readonly Dictionary<string, string> symbols = new Dictionary<string, string>();
+
+        /// <summary>The machine chosen (a gas id, crafter, rack, store, desk or specimen), or null.</summary>
+        public string Chosen => chosen;
+
+        internal void Init(ViewContext view, LabState state, bool big)
+        {
+            this.view = view; this.state = state; this.big = big;
+            root = (RectTransform)transform;
+            foreach (var g in view.Data.Get(Gas.Topic())) { colours[g.Id] = Palette.Hex(g.Color); symbols[g.Id] = g.Symbol; }
+            Build();
+        }
+
+        // ---- what the Sim says
+
+        Simulation Sim => view.Driver.Sim;
+
+        LabRoom Room => Sim == null ? null : LabFeature.RoomOf(Sim.World, view.Player);
+
+        int PlayerLevel() => Sim == null ? 1 : Rank.LevelOf(Sim.World, view.Player);
+
+        long Key(LabRoom room)
+        {
+            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L;
+            return k ^ (chosen ?? "").GetHashCode();
+        }
+
+        void Send(string type) => Sim.Send(new Command(type, view.Player));
+
+        public void Refresh()
+        {
+            var room = Room;
+            if (room == null) return;
+            state.Seen = room.DoneCount;   // while the screen is open the dot of the Lab button is off
+            if (Key(room) != shown) Build();
+        }
+
+        // ---- every frame
+
+        void Update() => Tick(Time.unscaledDeltaTime);
+
+        /// <summary>One frame: the stacks and liquids follow the lab, the lit pipes run, the picture is drawn when it changed, the plates say what their machines do, and five times a second the card's live lines. Pictures and
+        /// tests call it too (Unity runs no Update in edit mode).</summary>
+        public void Tick(float dt, bool all = false)
+        {
+            var room = Room;
+            if (room == null) return;
+            if (picture != null)
+            {
+                picture.Show(room);
+                if (stage != null && stage.Update(room, GasIndex(chosen))) picture.Touch();
+                picture.Draw();
+            }
+            FillPlates(room);
+            nextLive -= dt;
+            if (nextLive > 0f && !all) return;
+            nextLive = 0.2f;
+            foreach (var update in live) update(room);
+        }
+
+        /// <summary>Shows the screen as a picture or scenario wants it: <paramref name="tab"/> "Room" chooses nothing, "Pick-&lt;id&gt;" chooses that machine (a gas id, crafter, rack, store, desk, specimen); null leaves it.
+        /// The lab has no animation of its own: <paramref name="seconds"/> changes nothing.</summary>
+        public void Pose(float seconds, string tab)
+        {
+            if (tab == "Room") { chosen = null; ui++; }
+            else if (tab != null && tab.StartsWith("Pick-", StringComparison.Ordinal)) { Pick(tab.Substring(5)); return; }
+            Build();
+            Tick(0f, true);
+        }
+
+        /// <summary>Selects a machine by its id (a gas id, crafter, rack, store, desk, specimen; null: none): its plate is lit and grows its card. The camera stays.</summary>
+        public void Pick(string id)
+        {
+            var room = Room;
+            if (id != null && room != null && room.Plan.PartOf(id) < 0 && id != "specimen") return;
+            chosen = id;
+            ui++;
+            Build();
+            Tick(0f, true);
+        }
+
+        int GasIndex(string id) { var room = Room; var part = room == null || id == null ? -1 : room.Plan.PartOf(id); return part >= 0 && part < room.Plan.Gases ? part : -1; }
+
+        /// <summary>A press on the room: the machine under it is chosen; a press on the floor or a wall chooses nothing.</summary>
+        void PressRoom(PointerEventData e)
+        {
+            if (picture == null) return;
+            var rect = (RectTransform)pictureFrame;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, e.position, e.pressEventCamera, out var local)) return;
+            var r = rect.rect;
+            Pick(picture.Hit((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height));
+        }
+
+        // ---- the screen
+
+        void Build()
+        {
+            live.Clear();
+            for (var i = root.childCount - 1; i >= 0; i--) if (root.GetChild(i) != pictureFrame) Kill(root.GetChild(i).gameObject);
+            var room = Room;
+            z = big ? 2 : 1;
+            w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
+            if (room == null) { Kit.Text(root, "No lab on this ship.", w / 2f, h / 2f, Palette.Dim, 2, .5f); return; }
+            shown = Key(room);
+            btn = big ? view.Hud.TapMin : 22;
+            EnsurePicture(room);
+            if (picture == null) { Kit.Text(root, "The lab is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }
+            picture.Show(room);
+            BuildPlates(room);
+            BuildCard(room);
+            BuildNews(room);
+            FillPlates(room);
+            foreach (var update in live) update(room);
+        }
+
+        void EnsurePicture(LabRoom room)
+        {
+            if (pictureFrame) return;
+            var canvas = GetComponentInParent<Canvas>();
+            var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
+            if (lastOwner == null && last.picture != null) { last.stage?.Dispose(); last.picture.Dispose(); }   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
+            picture = LabPicture.Make(view, room.Plan, GasColor, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
+            if (picture == null) return;
+            stage = new LabStage(picture, g => GasColor(room.Plan.GasId[g]), room.Plan.Gases);
+            var image = Kit.Rect("Room picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
+            image.texture = picture.Texture;
+            image.raycastTarget = true;
+            image.gameObject.AddComponent<LabClick>().Do = PressRoom;
+            pictureFrame = image.transform;
+            pictureFrame.SetAsFirstSibling();
+            last = (picture, stage); lastOwner = this;
+        }
+
+        void OnDestroy() { stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
+
+        static (LabPicture picture, LabStage stage) last;
+        static LabScreen lastOwner;
+
+        static void Kill(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+
+        Color32 GasColor(string id) => colours.TryGetValue(id, out var c) ? c : Palette.White;
+
+        string Symbol(LabPlan plan, int gas) => symbols.TryGetValue(plan.GasId[gas], out var s) ? s : plan.GasName[gas];
+
+        // ---- what the tests read
+
+        /// <summary>The level of stack the picture shows for a gas, its liquid's height share and tint, and whether its floor pipe is lit; 0, clear or false without a picture.</summary>
+        public int StackLevel(int gas) => picture?.ShownLevel(gas) ?? 0;
+        public bool StackShown(int gas, int level) => picture != null && picture.StackShown(gas, level);
+        public float LiquidHeight(int gas) => picture?.LiquidHeight(gas) ?? 0f;
+        public Color LiquidTint(int gas) => picture?.LiquidTint(gas) ?? Color.clear;
+        public bool PipeLit(int gas) => stage != null && stage.Lit(gas);
+        /// <summary>Which machine a press at (x, y) of the room's picture (0..1 from the top left) would choose.</summary>
+        public string HitAt(float x, float y) => picture?.Hit(x, y);
+        /// <summary>The room's lamps (null without a picture).</summary>
+        public Lamps Lamps => picture?.Lamps;
+        /// <summary>Where a machine's plate anchor is in the picture (0..1 from the top left); NaN when it has none.</summary>
+        public Vector2 AnchorOf(string id)
+        {
+            var room = Room;
+            if (picture == null || room == null) return new Vector2(float.NaN, float.NaN);
+            var g = GasIndex(id);
+            var node = g >= 0 ? picture.PlateOfGas(g) : picture.PlateOf(id);
+            return node ? picture.Where(node.position) : new Vector2(float.NaN, float.NaN);
+        }
+    }
+
+    /// <summary>What the Lab's View remembers between the screen being open and shut: how many finished things it had shown when it was last open (the dot on the Lab button).</summary>
+    sealed class LabState
+    {
+        public int Seen;
+    }
+}

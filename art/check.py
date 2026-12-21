@@ -1,7 +1,7 @@
 # Check pictures of one ship built by the recipe (docs/design/06-art-style.md -> Check it). Then compose them with sheet.py.
 # blender -b --factory-startup -P check.py -- <ship> <out dir> [outside|inside|all] [view,view...]
 # outside: game camera with and without the detail layer, 3/4 in two paints, the stern without thrusters.
-# inside: every deck from above and close up, lit by its own light anchors (a lamp on every light_ anchor), with people.
+# inside: every deck from above and close up, with people, lit as the game lights it (kit.studio: the key light and the sky, no lamps).
 import sys, os, math, json
 import bpy
 from mathutils import Vector
@@ -14,34 +14,15 @@ sid, OUT = args[0], args[1]
 what = args[2] if len(args) > 2 else 'all'
 only = args[3].split(',') if len(args) > 3 else None
 os.makedirs(OUT, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-kit.materials()
+sc = kit.scene()
 S = shipkit.Ship(sid)
 
-def shade(c, k=.3, to='#20242e'):
-    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; b = [int(to[i:i + 2], 16) for i in (1, 3, 5)]
-    return '#' + ''.join('%02x' % round(x * (1 - k) + y * k) for x, y in zip(a, b))
 def paint(look):
-    """A look from gdd-data.js: colour -> channel 1, accent -> channel 2; the base stays dark."""
+    """A look from gdd-data.js: colour -> channel 1, accent -> channel 2; the base stays dark (a look is the game's tint, not a model colour)."""
     for n, c in (('paint_1', look['color']), ('paint_2', look['accent'])):
-        kit.mat(n, c); kit.mat(n + '_dark', shade(c))
-LOOKS = {l['id']: l for l in shipkit.gdd('looks')}
-
-sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE'
-sc.render.resolution_x, sc.render.resolution_y = 720, 540
-sc.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); sc.world = w
-try: w.use_nodes = True
-except Exception: pass
-w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-def sun(name, energy, rot, color=(1, 1, 1)):
-    l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-    l.data.energy = energy; l.data.color = color; l.rotation_euler = rot
-    return l
-key = sun('key', 3.2, (math.radians(35), math.radians(-25), math.radians(35)), (1, .96, .9))
-fill = sun('fill', .9, (math.radians(70), math.radians(30), math.radians(200)), (.7, .8, 1))
-amb = sun('amb', .5, (0, 0, 0))
+        kit.mat(n, c); kit.mat(n + '_dark', kit.darken(c))
+LOOKS = {l['id']: l for l in shipkit.gdd('paints')}
+kit.studio((720, 540))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 meta = {}
 
@@ -65,7 +46,7 @@ def shot(name, show, d, zoom, look=None, fit=False):          # fit: ignore zoom
             uv = [w2c(sc, cam, p) for p in corners]
             if all(.05 < v.x < .95 and .05 < v.y < .95 for v in uv): break
             dist *= 1.03
-    sc.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+    kit.render(os.path.join(OUT, name + '.png'))
     if name == 'top':                      # where 100 m lies on the picture, for the scale bar
         pw = 2 * max(x for q in S.p['parts'] if 'pts' in q for x, _ in q['pts']) * S.m
         bar = 100 if pw >= 60 else 25                       # metres: a bar as wide as the ship, not wider than the picture
@@ -91,15 +72,6 @@ if what in ('inside', 'all'):
     for f, objs in enumerate(floors):
         for o in objs: o.location.x += 30 + f * 20
     bpy.context.view_layer.update()
-    lights, M = shipkit.gdd('art.lights'), S.m
-    for e in [o for o in sc.objects if o.type == 'EMPTY' and o.name.startswith('light_')]:
-        col, rng = lights[e.name.split('_')[1]]
-        l = bpy.data.objects.new('L', bpy.data.lights.new('L', 'POINT')); sc.collection.objects.link(l)
-        l.data.color = kit.lin(col); l.data.energy = 30; l.data.shadow_soft_size = .15
-        try: l.data.use_custom_distance = True; l.data.cutoff_distance = rng / M
-        except Exception: pass
-        l.location = e.matrix_world.translation
-    key.data.energy, fill.data.energy, amb.data.energy = .5, .2, .25
     pod = S.pods[0]
     pc = Vector((sum(x for x, _ in pod) / len(pod), sum(y for _, y in pod) / len(pod), 0))
     front = Vector((0, max(y for q in S.body for _, y in q) - 2.0, 0))

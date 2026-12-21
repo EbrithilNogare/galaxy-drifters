@@ -23,6 +23,17 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void TheThirdFieldIsTheBrowserKey()
+        {
+            Assert.AreEqual(("0.1.97", "a7ecf83"), BuildInfo.Parse("0.1.97 a7ecf83 NRJS-abc"));
+            Assert.AreEqual("NRJS-abc", BuildInfo.Key("0.1.97 a7ecf83 NRJS-abc"));
+            Assert.AreEqual("", BuildInfo.Key("0.1.97 a7ecf83"), "a build without the secret has no key");
+            Assert.AreEqual(("dev", "dev"), BuildInfo.Parse("a b c d"));
+            Assert.AreEqual("", BuildInfo.Key("a b c d"));
+            Assert.AreEqual("", BuildInfo.Key(null));
+        }
+
+        [Test]
         public void TheLineIsShownAsOne()
         {
             Assert.IsTrue(Regex.IsMatch(BuildInfo.Line, @"^(dev|v\S+ · \S+)$"));

@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GD.DebugMenu::GD.DebugMenu.ModelViewer
   catalog: {fileID: 11400000, guid: a1b63e660e32ee44fa1d39c9be3b5c83, type: 2}
+  materials: {fileID: 11400000, guid: 99e88dc6dc010bf4e8d8c2e4fe23b06b, type: 2}
   parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
 --- !u!4 &795894225
 Transform:

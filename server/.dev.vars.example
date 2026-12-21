@@ -1,2 +1,4 @@
 # Copy to .dev.vars (the repository ignores it): values for localhost only, they override wrangler.jsonc. No real secrets here either.
 ALLOWED_ORIGINS=http://127.0.0.1:*,http://localhost:*
+# Accounts stay closed (503) without it. Make your own local pepper, at least 32 characters, e.g. node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+PEPPER=

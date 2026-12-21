@@ -5,15 +5,80 @@ using UnityEngine;
 
 namespace GD.Core.View
 {
-    public enum MapKind { Ship, Angry, Station }
+    /// <summary>What a map mark is: a ship in a colour, the station, or a <see cref="Goal"/> (a place an order sends the player to, with a name: the Map's System level draws it as a small named mark).</summary>
+    public enum MapKind { Ship, Angry, Station, Ally, Goal }
 
-    /// <summary>Something the map shows: where it is, how big (cells, from its middle) and what it is.</summary>
+    /// <summary>Something the map shows: where it is, how big (cells, from its middle), what it is and, for a <see cref="MapKind.Goal"/>, its name.</summary>
     public struct MapMark
     {
         public Vec2 Pos;
         public float Radius;
         public MapKind Kind;
+        public string Name;
     }
+
+    /// <summary>A zone as the GUI shows it: its name, its colour and the rule in a sentence (the Map screen's cards).</summary>
+    public readonly struct ZoneInfo
+    {
+        public readonly string Name, Rule;
+        public readonly Color32 Color;
+
+        public ZoneInfo(string name, Color32 color, string rule) { Name = name; Color = color; Rule = rule; }
+    }
+
+    /// <summary>A body of the system the player is in, as the Map screen charts it: its name, its kind (rocky, terran, gas, belt), whether a station is at it,
+    /// and where the chart draws it round the star on the play plane: <see cref="Orbit"/> cells from <see cref="SystemSketch.Middle"/> at <see cref="Angle"/> (radians from east toward north; NaN: a ring, the belt).</summary>
+    public readonly struct SketchBody
+    {
+        public readonly string Name, Kind;
+        public readonly float Orbit, Angle;
+        public readonly bool Station;
+
+        public SketchBody(string name, string kind, bool station, float orbit, float angle) { Name = name; Kind = kind; Station = station; Orbit = orbit; Angle = angle; }
+    }
+
+    /// <summary>A system's ore field (the Map colours the rocks by its ore): its system (an id of data/starmap.json) and the ores (ids of data/resources.json).</summary>
+    public readonly struct FieldSketch
+    {
+        public readonly string System;
+        public readonly string[] Ores;
+
+        public FieldSketch(string system, string[] ores) { System = system; Ores = ores; }
+    }
+
+    /// <summary>The system the player is in (its id is the id of data/starmap.json), its name and its bodies, and its circle on the play plane (<see cref="Middle"/>, the star, and <see cref="Radius"/> in cells).</summary>
+    public sealed class SystemSketch
+    {
+        public string Id, Name;
+        public Vec2 Middle;
+        public float Radius;
+        /// <summary>The middle is a black hole, not a star: the Map draws a dark disc with a lit rim there.</summary>
+        public bool Hole;
+        public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
+    }
+
+    /// <summary>The pilot's rank at a level, as the level badge draws it (data/ranks.json, the Levels feature): the star class (its letter, name, colour and how big its star is, 0 to 1)
+    /// and the step inside the class (1 to <see cref="Steps"/>), counted by small stars on the orbit round it.</summary>
+    public readonly struct RankMark
+    {
+        public readonly string Letter, Name;
+        public readonly Color32 Color;
+        public readonly float Size;
+        public readonly int Step, Steps;
+
+        public RankMark(string letter, string name, Color32 color, float size, int step, int steps) { Letter = letter; Name = name; Color = color; Size = size; Step = step; Steps = steps; }
+    }
+
+    /// <summary>The HP and the shield of a ship now and at most (the feature that fights puts them on <see cref="HudSlots.Vitals"/>): the bars of a pilot's tag. A <see cref="ShieldMax"/> of 0: no shield.</summary>
+    public readonly struct VitalsMark
+    {
+        public readonly float Hp, HpMax, Shield, ShieldMax;
+
+        public VitalsMark(float hp, float hpMax, float shield, float shieldMax) { Hp = hp; HpMax = hpMax; Shield = shield; ShieldMax = shieldMax; }
+    }
+
+    /// <summary>The HP and shield of a ship, or null when no feature gives that ship any.</summary>
+    public delegate VitalsMark? VitalsReader(Simulation sim, int id);
 
     /// <summary>A number of the status block: its value and its most, or null when the player has none of it.</summary>
     public delegate (float value, float max)? StatReader(Simulation sim, int player);
@@ -22,19 +87,74 @@ namespace GD.Core.View
     /// <summary>Fills the inside of a menu screen: its rect (art pixels, top-left corner at the rect's) and whether it is a phone.</summary>
     public delegate void ScreenFill(RectTransform content, bool big);
 
+    /// <summary>A part one feature adds to the screen of another (the paints row on the Garage screen) without either knowing the other: how high it is at the screen's size factor (<paramref name="zf"/> as below), what it shows as one number (the screen draws itself again when it changes: read every
+    /// frame, no text is made), and how it draws itself into the room the screen gives it. <paramref name="ship"/> is what the screen is about (the Garage: the ship class it shows); <paramref name="zf"/> is the screen's size factor
+    /// (1 on a desktop, more on a phone); <paramref name="big"/> says it is a phone.</summary>
+    public readonly struct ScreenPart
+    {
+        public readonly System.Func<float, float> Height;
+        public readonly System.Func<Simulation, int, string, long> Key;
+        public readonly PartDraw Draw;
+
+        public ScreenPart(System.Func<float, float> height, System.Func<Simulation, int, string, long> key, PartDraw draw) { Height = height; Key = key; Draw = draw; }
+    }
+
+    /// <summary>Draws a <see cref="ScreenPart"/> at (x, y) of <paramref name="into"/>, <paramref name="width"/> wide, as high as its <see cref="ScreenPart.Height"/>.</summary>
+    public delegate void PartDraw(RectTransform into, float x, float y, float width, float zf, bool big, string ship);
+
+    /// <summary>A section of the Settings screen: its id, the name in the list and, for a section that brings its own inside (the Debug menu), what fills it (null: the HUD's screen of the same id).</summary>
+    public readonly struct SettingsSection
+    {
+        public readonly string Id, Title;
+        public readonly ScreenFill Fill;
+
+        public SettingsSection(string id, string title, ScreenFill fill) { Id = id; Title = title; Fill = fill; }
+    }
+
+    /// <summary>The sections of the Settings screen that plugins add (the Debug menu starts itself and nothing refers to it, so it cannot use the HUD's slots): by id, a second add of the same id replaces the first.</summary>
+    public static class SettingsSections
+    {
+        static readonly List<SettingsSection> Plugins = new List<SettingsSection>();
+
+        public static IReadOnlyList<SettingsSection> All => Plugins;
+
+        /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the Settings screen sets it for the plugins' sections, which have no data of their own.</summary>
+        public static int TapMin { get; set; } = 56;
+
+        /// <summary>The game's data, for a plugin section that reads some of it (the Debug menu's load test): the Settings feature sets it when the game starts; null in a scene with no game.</summary>
+        public static GD.Data.DataSet Data { get; set; }
+
+        public static void Add(string id, string title, ScreenFill fill)
+        {
+            Plugins.RemoveAll(s => s.Id == id);
+            Plugins.Add(new SettingsSection(id, title, fill));
+        }
+    }
+
     /// <summary>The places on the in-flight GUI where a feature puts what it owns (docs/architecture.md → Features): Combat its HP, shield and who is angry, Mining the cargo, Sol the
     /// place and the station, later features their screens. The HUD feature (Features/Hud) draws what is here and nothing more, so a feature that is removed takes its part of the GUI
     /// with it, and the HUD does not know any feature. The View reads <c>Driver.Sim</c> afresh every frame, so a reader gets the Sim each time.</summary>
     public sealed class HudSlots
     {
-        /// <summary>The numbers of the status block: the bars and the level and coins.</summary>
-        public const string Hp = "hp", Shield = "shield", Cargo = "cargo", Xp = "xp", Level = "level", Coins = "coins";
+        /// <summary>The numbers of the status block: the bars and the level and lode.</summary>
+        public const string Hp = "hp", Shield = "shield", Energy = "energy", Cargo = "cargo", Xp = "xp", Level = "level", Lode = "lode", Antimatter = "antimatter";
+
+        /// <summary>The rank of a level (the feature that owns levels puts it here); null = no ranks in the game: the badge shows the number alone.</summary>
+        public Func<int, RankMark?> Rank { get; set; }
+
+        /// <summary>The HP and shield of any ship that has them (the feature that fights puts it here); null = no feature says: the tags over the pilots draw no bars. A ship it gives nothing for (the friendly pilots, never fought) gets no bars either.</summary>
+        public VitalsReader Vitals { get; set; }
 
         readonly Dictionary<string, StatReader> stats = new Dictionary<string, StatReader>();
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();
         readonly List<MapSource> sources = new List<MapSource>();
         readonly List<LineReader> lines = new List<LineReader>();
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
+        readonly List<SettingsSection> sections = new List<SettingsSection>();
+        readonly Dictionary<string, List<ScreenPart>> parts = new Dictionary<string, List<ScreenPart>>();
+        readonly List<string> bottomIds = new List<string>();
+        readonly Dictionary<string, float> bottoms = new Dictionary<string, float>();
+        readonly Dictionary<string, List<Func<Simulation, int, bool>>> badges = new Dictionary<string, List<Func<Simulation, int, bool>>>();
 
         /// <summary>How high a button a phone's finger taps is at least, in art pixels (data/hud.json phoneTapMin): the HUD sets it, a feature's screen reads it.</summary>
         public int TapMin { get; set; } = 56;
@@ -69,13 +189,96 @@ namespace GD.Core.View
         public void Line(LineReader read) => lines.Add(read);
 
         public int LineCount => lines.Count;
+
+        /// <summary>Where the features' small lines end: the y of the bottom of the last one, in GUI units from the top of the screen (the HUD sets it when it builds; 0 until then). A feature that puts its own card under the lines reads it.</summary>
+        public float LinesBottom { get; set; }
         public string ReadLine(int index, Simulation sim, int player) => lines[index](sim, player);
 
         public void Place(string name, Color32 color) { PlaceName = name; PlaceColor = color; }
 
-        /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Achievements, Account, Trade, Garage). A button with none shows an empty frame.</summary>
+        readonly Dictionary<string, ZoneInfo> zones = new Dictionary<string, ZoneInfo>();
+
+        /// <summary>The zones of the game (the feature that owns them tells the GUI once): the Map screen colours and explains a system by its zone.</summary>
+        public void Zone(string id, string name, Color32 color, string rule) => zones[id] = new ZoneInfo(name, color, rule);
+
+        public bool TryZone(string id, out ZoneInfo zone) => zones.TryGetValue(id, out zone);
+
+        /// <summary>Where the ship is flying to (the feature that flies ships puts it here; null: it flies nowhere, or no feature says): the Map draws the course.</summary>
+        public Func<Simulation, int, Vec2?> Course { get; set; }
+
+        /// <summary>A panel at the bottom centre of the flight screen (the daily reward, the jump key) says how much of the bottom it takes now: GUI units up from the bottom edge, its gap included; 0 while it is not shown. Panels stack in the
+        /// order they first said it, the first lowest (<see cref="BottomUnder"/>), so two never overlap and none knows the other.</summary>
+        public void Bottom(string id, float height)
+        {
+            if (!bottoms.ContainsKey(id)) bottomIds.Add(id);
+            bottoms[id] = height > 0f ? height : 0f;
+        }
+
+        /// <summary>How much of the bottom the panels before <paramref name="id"/> take now (0 for the first): it stands on them.</summary>
+        public float BottomUnder(string id)
+        {
+            var sum = 0f;
+            foreach (var other in bottomIds) { if (other == id) break; sum += bottoms[other]; }
+            return sum;
+        }
+
+        /// <summary>Why the Map card of a system (its id, the last argument) cannot jump there (the feature that jumps puts it here: no drive yet, jump from the arc in flight, no arc yet, not a neighbour); null: no such feature, the Map says its own words.</summary>
+        public Func<Simulation, int, string, string> JumpNote { get; set; }
+
+        /// <summary>The star system an order sends the player to (an id of data/starmap.json; the feature that gives orders puts it here; null: none): the Galaxy map rings it in amber.</summary>
+        public Func<Simulation, int, string> OrderSystem { get; set; }
+
+        /// <summary>The system the player is in and what is in it (null: the game does not say).</summary>
+        public SystemSketch Here { get; private set; }
+
+        public void SystemHere(SystemSketch sketch) => Here = sketch;
+
+        readonly List<FieldSketch> fields = new List<FieldSketch>();
+
+        /// <summary>The ore fields of the game's systems (the feature that makes the rocks tells the GUI once).</summary>
+        public void Field(FieldSketch field) => fields.Add(field);
+
+        public IReadOnlyList<FieldSketch> Fields => fields;
+
+        /// <summary>The screen of a menu button (the id of the HUD's menu: Fit, Lab, Missions, Settings, Trade, Garage; Achievements and Account are screens inside Settings, see <see cref="Section"/>). A button with none shows an empty frame.</summary>
         public void Screen(string id, ScreenFill fill) => screens[id] = fill;
 
+        /// <summary>The Settings screen lists this screen as one of its sections (Achievements, Account): <paramref name="screenId"/> is a screen made with <see cref="Screen"/>, <paramref name="title"/> its name in the list.</summary>
+        public void Section(string screenId, string title) { if (!sections.Exists(s => s.Id == screenId)) sections.Add(new SettingsSection(screenId, title, null)); }
+
+        public IReadOnlyList<SettingsSection> Sections => sections;
+
+        /// <summary>A part for the screen of this id (the screen draws every part it is given, in the order they were added, one under the other).</summary>
+        public void Part(string screenId, ScreenPart part)
+        {
+            if (!parts.TryGetValue(screenId, out var list)) parts[screenId] = list = new List<ScreenPart>();
+            list.Add(part);
+        }
+
+        public IReadOnlyList<ScreenPart> PartsOf(string screenId) => parts.TryGetValue(screenId, out var list) ? list : (IReadOnlyList<ScreenPart>)System.Array.Empty<ScreenPart>();
+
+        /// <summary>What the parts of the screen show, as one number (0 with no part).</summary>
+        public long PartsKey(string screenId, Simulation sim, int player, string ship)
+        {
+            long key = 0;
+            foreach (var p in PartsOf(screenId)) key = key * 1000003L + p.Key(sim, player, ship);
+            return key;
+        }
+
         public ScreenFill ScreenOf(string id) => screens.TryGetValue(id, out var fill) ? fill : null;
+
+        /// <summary>A small dot on the menu button of this screen while <paramref name="says"/> is true (the Lab: something finished). Several features may add one to the same button; any true one lights it.</summary>
+        public void Badge(string screenId, Func<Simulation, int, bool> says)
+        {
+            if (!badges.TryGetValue(screenId, out var list)) badges[screenId] = list = new List<Func<Simulation, int, bool>>();
+            list.Add(says);
+        }
+
+        public bool HasBadge(string screenId, Simulation sim, int player)
+        {
+            if (!badges.TryGetValue(screenId, out var list)) return false;
+            for (int i = 0; i < list.Count; i++) if (list[i](sim, player)) return true;
+            return false;
+        }
     }
 }

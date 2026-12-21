@@ -1,0 +1,149 @@
+using System;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Jump.Sim
+{
+    /// <summary>Carries out <see cref="JumpFeature.Charge"/> and <see cref="JumpFeature.DebugGrant"/>, runs every charge and keeps the save's <c>pilot.jump</c>. It runs after the features that hit ships (Rim, Combat: their events of
+    /// this tick cancel a charge) and the one that lays the system out (Sol: Core's <see cref="Place"/>), and before the lab, which takes the cell count back from Core's <see cref="Cells"/> at the start of its step: a cell spent here is
+    /// gone from the lab in the same tick, so a save made right after <see cref="JumpFeature.Done"/> holds it. Nothing here reads a clock or a random number.</summary>
+    public sealed class JumpSystem : ISystem, IHasStores, ISaves
+    {
+        readonly JumpTuning tuning;
+        readonly int chargeTicks;
+        Store<JumpDrive> drives;
+        Store<Place> places;
+        Store<Cells> cells;
+
+        public JumpSystem(DataSet data, JumpGate[] gates, string[] uncharted = null)
+        {
+            tuning = JumpTuning.Of(data);
+            chargeTicks = tuning.ChargeTicks;
+            Chart(gates, uncharted);
+        }
+
+        public JumpTuning Tuning => tuning;
+        /// <summary>How many ticks a charge takes.</summary>
+        public int ChargeTicks => chargeTicks;
+        /// <summary>The arcs of the system this Sim lays out.</summary>
+        public JumpGate[] Gates { get; private set; }
+
+        /// <summary>The neighbours on the map that no arc leads to yet (ids of data/starmap.json).</summary>
+        public string[] Uncharted { get; private set; }
+
+        /// <summary>Gives this system its arcs and its neighbours with none: the composition root does when it builds the Sim (App/Sim Travel); a test or a picture may give its own.</summary>
+        public void Chart(JumpGate[] gates, string[] uncharted = null)
+        {
+            Gates = gates ?? Array.Empty<JumpGate>();
+            Uncharted = uncharted ?? Array.Empty<string>();
+        }
+
+        /// <summary>Why the Map card of <paramref name="system"/> cannot jump there (the jump happens in flight): no drive yet; else an arc of this system leads there (jump from it), a neighbour has no arc yet, or it is no neighbour.</summary>
+        public string MapNote(World world, int ship, string system)
+        {
+            if (!(drives.Has(ship) && drives.Get(ship).Owned)) return tuning.NoDrive;
+            foreach (var g in Gates) if (g.Target == system) return tuning.MapNote;
+            return Array.IndexOf(Uncharted, system) >= 0 ? tuning.Uncharted : tuning.NotNeighbour;
+        }
+
+        public void AddStores(World world)
+        {
+            if (drives != null) throw new InvalidOperationException("this JumpSystem already belongs to a Simulation: make one per Simulation (JumpFeature.Systems)");
+            drives = world.AddStore<JumpDrive>(JumpDrive.Hash, JumpDrive.State);
+        }
+
+        /// <summary>The gate whose arc the ship is in now, or -1.</summary>
+        public int GateOf(World world, int ship)
+        {
+            places ??= world.Find<Place>();
+            if (places == null || !places.Has(ship) || !world.Bodies.Has(ship)) return -1;
+            return JumpFeature.GateAt(tuning, Gates, places.Get(ship), world.Bodies.Get(ship).Pos);
+        }
+
+        /// <summary>The fuel cells in the ship's store (0 when the game keeps none).</summary>
+        public int CellsOf(World world, int ship)
+        {
+            cells ??= world.Find<Cells>();
+            return cells != null && cells.Has(ship) ? cells.Get(ship).Count : 0;
+        }
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            foreach (var c in sim.Commands)
+            {
+                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant) continue;
+                if (!world.Alive(c.Entity) || !world.Ships.Has(c.Entity)) continue;
+                if (!drives.Has(c.Entity)) drives.Set(c.Entity, default);
+                ref var d = ref drives.Get(c.Entity);
+                if (c.Type == JumpFeature.DebugGrant) d.Owned = true;
+                else Press(sim, c.Entity, ref d);
+            }
+            for (int id = 1; id < world.NextId; id++)
+                if (drives.Has(id) && drives.Get(id).Charging) Run(sim, id, ref drives.Get(id));
+        }
+
+        void Press(Simulation sim, int ship, ref JumpDrive d)
+        {
+            if (d.Charging) { Stop(sim, ship, ref d, JumpFeature.Stopped); return; }
+            if (!d.Owned) { Note(sim, ship, ref d, JumpFeature.NoDrive); return; }
+            var gate = GateOf(sim.World, ship);
+            if (gate < 0) { Note(sim, ship, ref d, JumpFeature.NoArc); return; }
+            if (CellsOf(sim.World, ship) < 1) { Note(sim, ship, ref d, JumpFeature.NoCell); return; }
+            d.Charging = true; d.Charge = 0; d.Gate = gate;
+            sim.Emit(new Event(JumpFeature.Charging, ship, value: gate));
+        }
+
+        /// <summary>One tick of a charge: a hit or a step out of its arc stops it; the last tick spends a cell and jumps.</summary>
+        void Run(Simulation sim, int ship, ref JumpDrive d)
+        {
+            if (WasHit(sim, ship)) { Stop(sim, ship, ref d, JumpFeature.WasHit); return; }
+            if (GateOf(sim.World, ship) != d.Gate) { Stop(sim, ship, ref d, JumpFeature.LeftArc); return; }
+            if (++d.Charge < chargeTicks) return;
+            if (CellsOf(sim.World, ship) < 1) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }   // the store emptied while it charged
+            cells.Get(ship).Count--;
+            var gate = d.Gate;
+            d.Charging = false; d.Charge = 0; d.Jumps++;
+            sim.Emit(new Event(JumpFeature.Done, ship, point: JumpFeature.Direction(Gates[gate].Degrees), value: gate));
+        }
+
+        bool WasHit(Simulation sim, int ship)
+        {
+            foreach (var e in sim.Events.Items)
+            {
+                if (e.Entity == ship && Contains(tuning.HitEvents, e.Type)) return true;
+                if (e.Other == ship && Contains(tuning.ShotEvents, e.Type)) return true;
+            }
+            return false;
+        }
+
+        static bool Contains(string[] list, string type)
+        {
+            for (int i = 0; i < list.Length; i++) if (list[i] == type) return true;
+            return false;
+        }
+
+        static void Stop(Simulation sim, int ship, ref JumpDrive d, int why)
+        {
+            d.Charging = false; d.Charge = 0; d.Gate = 0;
+            Note(sim, ship, ref d, why);
+        }
+
+        static void Note(Simulation sim, int ship, ref JumpDrive d, int why)
+        {
+            d.Notices++; d.Notice = why;
+            sim.Emit(new Event(JumpFeature.Refused, ship, value: why));
+        }
+
+        /// <summary>The pilot owns the drive or not; a game that never touched the drive leaves the save's field as it was.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (drives.Has(player)) into.JumpDrive = drives.Get(player).Owned;
+        }
+
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            if (from.JumpDrive) drives.Set(player, new JumpDrive { Owned = true });
+        }
+    }
+}

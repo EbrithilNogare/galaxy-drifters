@@ -9,3 +9,33 @@ export interface GuestsRow {
   created: number;
   updated: number;
 }
+
+export interface SavesRow {
+  user_id: number;
+  save: number[];
+  save_length: number;
+  save_version: number | null;
+  revision: number;
+  updated: number;
+}
+
+export interface SessionsRow {
+  token_hash: string;
+  user_id: number;
+  created: number;
+  expires: number;
+}
+
+export interface TriesRow {
+  subject: string;
+  last_try: number;
+  used: number;
+}
+
+export interface UsersRow {
+  id: number;
+  nickname: string;
+  password_hash: string;
+  created: number;
+  deactivated: number | null;
+}

@@ -4,14 +4,23 @@ using GD.Data;
 namespace GD.Core.Sim
 {
     /// <summary>Something the player picks up by clicking it (an ore rock, a wreck; docs/design/02-resources.md → How to collect), Core's component so that
-    /// the walking-up and the queue are written once. <see cref="Radius"/> is how big it is (cells): for a click, and the ship's middle must come within it plus <see cref="PickupTuning.Reach"/>. The feature that owns the thing reacts to <see cref="Pickups.Reached"/> and sets <see cref="Taken"/> (the tick it was taken):
+    /// the walking-up and the queue are written once. <see cref="Radius"/> is how big it is (cells): for a click, and the ship's middle must come within it plus one ship length (<see cref="PickupTuning.ReachShips"/>). The feature that owns the thing reacts to <see cref="Pickups.Reached"/> and sets <see cref="Taken"/> (the tick it was taken):
     /// its View shows the break-up by it, and Core removes the entity <see cref="PickupTuning.BreakTicks"/> later.</summary>
     public struct Pickup
     {
         public float Radius;
         public int Taken;
+        /// <summary>How many ticks the break-up lasts, written when a ship reaches it (a Pickup Booster shortens it); 0 = <see cref="PickupTuning.BreakTicks"/>.</summary>
+        public int Break;
 
-        internal static ulong Hash(ulong h, in Pickup p) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(p.Radius)), (ulong)(uint)p.Taken);
+        /// <summary>The ticks this thing breaks up for.</summary>
+        public readonly int Ticks(PickupTuning t) => Break > 0 ? Break : t.BreakTicks;
+
+        internal static ulong Hash(ulong h, in Pickup p)
+        {
+            h = SimHash.Mix(SimHash.Mix(h, SimHash.Bits(p.Radius)), (ulong)(uint)p.Taken);
+            return p.Break == 0 ? h : SimHash.Mix(h, (ulong)(uint)p.Break);
+        }
 
         internal static void State(in Pickup p, Json e)
         {
@@ -25,8 +34,8 @@ namespace GD.Core.Sim
         public const string Default = "default";
 
         public string Id { get; }
-        /// <summary>The ship's middle must come this close (Full HD pixels) to the thing's edge.</summary>
-        public float Reach { get; }
+        /// <summary>The ship's middle stops this many ship lengths (<see cref="ShipClass.Length"/>) from the thing's edge and takes it from there.</summary>
+        public float ReachShips { get; }
         /// <summary>The break-up takes this long (seconds); then the thing is gone.</summary>
         public float BreakSeconds { get; }
         /// <summary>How many clicks wait in the queue.</summary>
@@ -34,8 +43,8 @@ namespace GD.Core.Sim
 
         public PickupTuning(Fields f)
         {
-            Id = f.String("id"); Reach = f.Float("reach"); BreakSeconds = f.Float("breakSeconds"); Queue = f.Int("queue");
-            if (!(Reach >= 0 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 0 to 2000 px");
+            Id = f.String("id"); ReachShips = f.Float("reachShips"); BreakSeconds = f.Float("breakSeconds"); Queue = f.Int("queue");
+            if (!(ReachShips >= 0.25f && ReachShips <= 10)) throw f.Bad("reachShips", $"is {ReachShips}, must be 0.25 to 10 ship lengths");
             if (!(BreakSeconds >= 0.1f && BreakSeconds <= 10)) throw f.Bad("breakSeconds", $"is {BreakSeconds}, must be 0.1 to 10");
             if (Queue < 1 || Queue > 32) throw f.Bad("queue", $"is {Queue}, must be 1 to 32");
         }
@@ -93,13 +102,17 @@ namespace GD.Core.Sim
     public sealed class Errands : ISystem, IHasStores
     {
         readonly int queueMax, breakTicks;
-        readonly float reach;
+        readonly PickupTuning tuning;
+        readonly float reachShips;
+        readonly System.Collections.Generic.Dictionary<string, float> lengths = new System.Collections.Generic.Dictionary<string, float>();   // each ship class's length (data/ships.json), read once
         Store<Errand> errands;
 
         public Errands(DataSet data)
         {
             var t = PickupTuning.Of(data);
-            queueMax = t.Queue; breakTicks = t.BreakTicks; reach = t.Reach / Ships.PixelsPerCell;
+            tuning = t;
+            queueMax = t.Queue; breakTicks = t.BreakTicks; reachShips = t.ReachShips;
+            foreach (var c in data.Get(Ships.Topic())) lengths[c.Id] = c.Length;
         }
 
         public void AddStores(World world)
@@ -108,8 +121,8 @@ namespace GD.Core.Sim
             errands = world.AddStore<Errand>(Errand.Hash, Errand.State);
         }
 
-        /// <summary>How close (cells) the ship's middle must come to a thing of that radius.</summary>
-        public float Range(float radius) => radius + reach;
+        /// <summary>How close (cells) the middle of a ship of this class must come to a thing of that radius: its edge plus the ship's own length, times 1 + <paramref name="boost"/> (a Pickup Booster).</summary>
+        public float Range(string shipClass, float radius, float boost = 0f) => (radius + reachShips * (lengths.TryGetValue(shipClass, out var length) ? length : 0f)) * (1f + boost);
 
         public void Tick(Simulation sim)
         {
@@ -117,7 +130,7 @@ namespace GD.Core.Sim
             for (int id = 1; id < world.NextId; id++)
             {
                 if (world.Ships.Has(id) && !errands.Has(id)) errands.Set(id, new Errand { Queue = new int[queueMax] });
-                if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken != 0 && sim.Tick - world.Pickups.Get(id).Taken >= breakTicks) world.Destroy(id);
+                if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken != 0 && sim.Tick - world.Pickups.Get(id).Taken >= world.Pickups.Get(id).Ticks(tuning)) world.Destroy(id);
             }
             foreach (var c in sim.Commands)
                 for (int id = 1; id < world.NextId; id++)
@@ -134,8 +147,8 @@ namespace GD.Core.Sim
 
         void Add(ref Errand e, int thing)
         {
-            for (int i = 0; i < e.Count; i++) if (e.Queue[i] == thing) return;
-            if (e.Count < queueMax) e.Queue[e.Count++] = thing;
+            e.Queue[0] = thing;   // a new click replaces the old one: the ship goes only to the last thing clicked
+            e.Count = 1;
         }
 
         static void Clear(ref Errand e)
@@ -164,11 +177,19 @@ namespace GD.Core.Sim
             }
             var thing = e.Queue[0];
             var at = world.Bodies.Get(thing).Pos;
-            if ((at - here).Length <= Range(world.Pickups.Get(thing).Radius))
+            var boost = world.Stats.Has(ship) ? world.Stats.Get(ship).PickupBoost : 0f;   // a Pickup Booster: the ship takes things from that much further away (it stops earlier) and they break up that much quicker (0 = the data's reach and time)
+            if ((at - here).Length <= Range(world.Ships.Get(ship).Class, world.Pickups.Get(thing).Radius, boost))
             {
+                world.Pickups.Get(thing).Break = boost > 0f ? System.Math.Max(1, (int)(breakTicks / (1f + boost) + 0.5f)) : 0;
                 sim.Emit(new Event(Pickups.Reached, ship, thing, at));
                 Pop(ref e);
                 if (e.Count == 0) { Send(sim, ship, here); e.Active = false; }
+                return;
+            }
+            if (world.Stats.Has(ship) && world.Stats.Get(ship).Speed <= 0f)
+            {
+                Send(sim, ship, at);   // no engine (decisions 2026-12-19): flight refuses it and says so; the walk-up is dropped, or the queue would stay dead after the engine is fitted
+                Clear(ref e);
                 return;
             }
             if (!e.Active || e.Head != thing)

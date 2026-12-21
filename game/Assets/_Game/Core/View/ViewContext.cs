@@ -17,10 +17,18 @@ namespace GD.Core.View
         public PointerInput Pointer { get; }
         /// <summary>Where features put what the in-flight GUI shows (never null).</summary>
         public HudSlots Hud { get; }
+        /// <summary>What sits on the ships' slots, as the feature that knows says (never null).</summary>
+        public ShipGear Gear { get; } = new ShipGear();
+        /// <summary>Which paint a ship wears, as the feature that owns paints says (the Reader is null without it: every ship in the colours it was built in).</summary>
+        public ShipPaint Paint { get; } = new ShipPaint();
+        /// <summary>The show of the player's ship being lost: the features that have a part in it listen here (<see cref="ShipLoss"/>).</summary>
+        public ShipLoss Loss { get; }
 
         public ViewContext(TickDriver driver, GameCamera camera, BodyViews bodies, DataSet data, int player, PointerInput pointer = null, HudSlots hud = null)
         {
             Driver = driver; Camera = camera; Bodies = bodies; Data = data; Player = player; Pointer = pointer; Hud = hud ?? new HudSlots();
+            Loss = new ShipLoss(driver, bodies, player);
+            if (pointer) Loss.Happened += _ => pointer.LetGo();
         }
     }
 }

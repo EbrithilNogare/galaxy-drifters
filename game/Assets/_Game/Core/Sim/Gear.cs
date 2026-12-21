@@ -9,16 +9,21 @@ namespace GD.Core.Sim
     public struct ShipStats
     {
         public float Speed, Cargo, Shield, Regen, Dps, RepairBoost;
+        /// <summary>How much faster the ship picks things up, as a share (0.5 = 50% faster: it takes a rock or wreck from 1.5 times as far away, and the break-up takes 1 / 1.5 of its time; 0 = no Pickup Booster). Pickups reads it.</summary>
+        public float PickupBoost;
+        /// <summary>The level (mark) of the guns fitted, weighted by their damage (an M1 and an M4 laser of the same dps: 2.5); 0 with no gun. Combat reads it for the beam's reach (decisions 2026-12-14).</summary>
+        public float GunLevel;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Speed) << 32) | SimHash.Bits(s.Cargo)), (SimHash.Bits(s.Shield) << 32) | SimHash.Bits(s.Regen));
-            return SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost));
+            h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost)), SimHash.Bits(s.GunLevel));
+            return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 
         public static void State(in ShipStats s, Json e) =>
             e.Add("stats", Json.Obj().Add("speed", SimHash.ToJson(s.Speed)).Add("cargo", SimHash.ToJson(s.Cargo)).Add("shield", SimHash.ToJson(s.Shield))
-                .Add("regen", SimHash.ToJson(s.Regen)).Add("dps", SimHash.ToJson(s.Dps)).Add("repair", SimHash.ToJson(s.RepairBoost)));
+                .Add("regen", SimHash.ToJson(s.Regen)).Add("dps", SimHash.ToJson(s.Dps)).Add("repair", SimHash.ToJson(s.RepairBoost)).Add("gun", SimHash.ToJson(s.GunLevel)).Add("pickup", SimHash.ToJson(s.PickupBoost)));
     }
 
     /// <summary>The module copies the player owns, placed or not (docs/design/01-ship.md → Garage and shared modules): a count for each module kind and mark. Trade adds to it,

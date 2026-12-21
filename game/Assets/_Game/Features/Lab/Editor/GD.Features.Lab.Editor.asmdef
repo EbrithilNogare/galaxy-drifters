@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Lab.Editor",
+    "rootNamespace": "GD.Features.Lab.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Lab.Sim", "GD.Features.Lab.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

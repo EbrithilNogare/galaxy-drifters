@@ -1,8 +1,7 @@
-# §gui-next — New GUI: Missions first (open, waiting for the user's pick)
+# §gui-next — Missions screen: 20 directions and the pick
 
-The pixel GUI (`docs/design-system.md`) matched a pixel game; the world is now low-poly 3D. Missions is the hardest screen, so it tests the new look; the pick later becomes Trade, Garage, Fit, Account and the HUD.
-**20 directions drawn on the same sample mission:** https://claude.ai/artifact/6Q2ibS3eTgjLMtncxzn8Ho (a Design canvas: a brief page, 20 boards, a note under each). Numbers on it are samples, not game data.
-When the user picks, replace `docs/design-system.md` (do not keep both) and log the pick in `docs/decisions.md`.
+A canvas of 20 ways to draw the Missions screen on one sample mission: https://claude.ai/artifact/6Q2ibS3eTgjLMtncxzn8Ho (a brief page, 20 boards, a note under each). Its numbers are samples; it was drawn with steel and orange, not in the Console glass look of `docs/design-system.md`, which stays the look. Only the layouts count.
+**The pick (2026-12-21, `docs/decisions.md`):** 01 Dispatch Console and 08 Contract Exchange (built), plus the block order of 09, the Ready / Fix chips of 19, orders on the map from 03 and the phone layout of 18 (board tasks).
 
 ## Five questions the Missions screen answers (in this order)
 1. **Who asks, and why:** sender, relay delay, their words.
@@ -24,13 +23,8 @@ Exists in `design/story-data.js`: thread and step, sender, `ask`, goal and `n`, 
 01 Dispatch Console · 02 Hologram Comms · 03 Chart Table (the map is the screen) · 04 Work Order (a form) · 05 Ticket Board · 06 Route Map (metro lines) · 07 Terminal · 08 Contract Exchange (a table) · 09 Tactical Briefing (numbered paragraphs) · 10 Cockpit Monitors (like Fit) · 11 Honeycomb · 12 Swiss Dispatch · 13 Blueprint Sheet · 14 Flight Planner (bundle jobs on one route) · 15 Captain's Log · 16 Evidence Wall · 17 Radar Scope · 18 Thumb Deck (phone) · 19 Fit Check (ship against mission) · 20 Cinematic.
 The brief page scores each on story, many contracts, phone, build cost and fit with the 3D world.
 
-## Suggestion (AI's, not decided)
-01 as the skeleton, 08 for the contracts tab, 09's fixed paragraph order, 19's ready / fix chips, 03 for the map, 18 for phones. 04 or 10 if a stronger personality is wanted.
-
-## Decided (2026-12-11)
-1. The new look covers everything: HUD bars, menu row, all screens.
-2. Contracts: 3 slots at once, abandoning is free.
-3. Tracking: one mission shown on the HUD as one line (the user said A or B; A taken, B is a small change later).
-
-## Still open
-Which direction (or mix) of the 20.
+## Still to build
+- Active detail in a fixed order: Situation, Mission, Conditions, Support, Payment (09).
+- Ready / Fix chips: what a mission needs (level, earlier mission, cargo, fuel cells, weapons) against your ship, in the list and the detail (19).
+- Orders on the map, Set course opens it (03). Phones: one card at a time, the next peeking in, 56-unit keys (18).
+Already built: 3 contract slots, offers that refresh, one tracked order under the HUD status block, Drop.

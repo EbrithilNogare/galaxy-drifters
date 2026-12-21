@@ -19,7 +19,7 @@ namespace GD.EditorTools.Tests
         [Test]
         public void EveryOldSaveLoadsAndTodaysFormatIsWrittenBackByteForByte()
         {
-            // The ship grids the samples use (design/gdd-data.js → ships: floors, w, h, engines, outer).
+            // The ship grids the samples use (data/ships.json: floors, w, h, engines, outer).
             var rules = new SaveRules(id => id == "nano" ? new ShipShape(1, 1, 3, 1, 1) : id == "micro" ? new ShipShape(1, 2, 3, 1, 1)
                 : id == "mili" ? new ShipShape(1, 3, 3, 1, 2) : (ShipShape?)null);
             var files = Directory.GetFiles(SavesFolder, "*.json");

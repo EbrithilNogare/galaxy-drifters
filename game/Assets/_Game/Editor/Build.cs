@@ -10,7 +10,8 @@ using UnityEngine;
 namespace GD.EditorTools
 {
     /// <summary>Build entry points for GameCI (buildMethod) and tools/unity.js. Arguments GameCI passes:
-    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -buildCommit (with -buildVersion, both go to the game: BuildInfo), -dev (a development build with DevTools: the GD_DEV define).
+    /// -customBuildPath, -buildVersion, -androidVersionCode; ours: -buildCommit (with -buildVersion, both go to the game: BuildInfo), -nrKey (the New Relic browser key, which also goes to BuildInfo; GitHub's build passes it here because unity-builder
+    /// hands only its own fixed list of environment variables to Unity; the variable NEW_RELIC_PUBLIC_KEY is the fallback for builds on a computer), -dev (a development build with DevTools: the GD_DEV define).
     /// The data bake runs first.
     /// Settings changed for one build are put back afterwards, so a build never changes tracked files.</summary>
     public static class Build
@@ -44,7 +45,7 @@ namespace GD.EditorTools
 #endif
             try
             {
-                WriteBuildInfo(Arg("-buildVersion"), Arg("-buildCommit"));
+                WriteBuildInfo(Arg("-buildVersion"), Arg("-buildCommit"), Arg("-nrKey") ?? Environment.GetEnvironmentVariable("NEW_RELIC_PUBLIC_KEY"));
                 if (DataBake.Run().Count > 0) throw new BuildFailedException("data/ has problems; see the log");
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
@@ -69,11 +70,16 @@ namespace GD.EditorTools
 
         const string BuildInfoPath = "Assets/_Game/Core/View/Resources/BuildInfo.txt";
 
-        /// <summary>The game reads its version and commit from this file (GD.Core.View.BuildInfo); Player() deletes it after the build.</summary>
-        static void WriteBuildInfo(string version, string commit)
+        /// <summary>The game reads its version, commit and New Relic browser key (public by design, docs/security.md) from this file
+        /// (GD.Core.View.BuildInfo); Player() deletes it after the build. A key that is empty or not a browser key (NRJS-…, NRBR-… or …NRJB) is left out
+        /// (the game then sends no logs); its value is never printed.</summary>
+        static void WriteBuildInfo(string version, string commit, string key)
         {
             if (version == null || commit == null) return;
-            File.WriteAllText(BuildInfoPath, $"{version} {commit}");
+            key = key?.Trim() ?? "";
+            var valid = Regex.IsMatch(key, "^(NRJS-[A-Za-z0-9]+|NRBR-[A-Za-z0-9]+|[A-Za-z0-9]{16,64}NRJB)$"); // only a browser key (NRJS-…, NRBR-… or …NRJB): anything else (a licence key ends in NRAL and is secret) never goes into a public build
+            if (key.Length > 0 && !valid) Debug.LogWarning($"NEW_RELIC_PUBLIC_KEY is not a browser key (NRJS-…, NRBR-… or …NRJB): it is left out of the build and this build sends no logs. Its shape: {key.Length} characters, {(Regex.IsMatch(key, "^[A-Za-z0-9-]+$") ? "letters, digits and dashes only" : "other characters too (spaces? quotes?)")}, ends in {(key.Length > 8 && Regex.IsMatch(key.Substring(key.Length - 4), "^[A-Z]{4}$") ? key.Substring(key.Length - 4) : "no type marker")}."); // the last 4 capitals are New Relic's key type (NRAL, NRJB), not key material
+            File.WriteAllText(BuildInfoPath, valid ? $"{version} {commit} {key}" : $"{version} {commit}");
             AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
         }
 

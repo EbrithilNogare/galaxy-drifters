@@ -4,7 +4,7 @@ The repository is public: anyone can read every line. So no secret is ever commi
 Security comes first, even before speed of development.
 
 ## The guard (`tools/guard.js`)
-- **Before every commit** (`.githooks/pre-commit`) it checks what is staged. Switch it on once per clone: `git config core.hooksPath .githooks`.
+- **Before every commit** (`.githooks/pre-commit`) it checks what is staged, after the quick checks (`node tools/check.js --fast`). Switch it on once per clone: `git config core.hooksPath .githooks`.
   `node tools/check.js` fails while it is off. Never skip it with `--no-verify`.
 - **On every push** GitHub runs it on every file and on every line in the history, so a skipped hook is still caught.
 - It stops:
@@ -35,34 +35,39 @@ Security comes first, even before speed of development.
 | Secret | Lives in | Read by |
 |---|---|---|
 | Cloudflare deploy token `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → Actions secrets | The deploy action only |
-| Pepper, Google sign-in secret, New Relic licence key | GitHub → Actions secrets, copied by the deploy into Worker secrets | The Worker |
-| New Relic public (browser) key `NEW_RELIC_PUBLIC_KEY` (meant to be seen in a page) | GitHub → Actions, put into the web build | The game |
+| `PEPPER` (at least 32 characters); later the Google sign-in secret | GitHub → Actions secrets, copied by the deploy into Worker secrets (that deploy step comes with the first accounts deploy) | The Worker. Missing or too short: accounts answer `503 accounts_closed` |
+| New Relic browser key `NEW_RELIC_PUBLIC_KEY` (`NRJS-…`, `NRBR-…` or `…NRJB`, meant to be seen in a page) | GitHub → Actions secret (or variable), put into the web build and copied by the deploy into the Worker secret of that name | The game and the Worker (log sending; never in a line, error or answer). The build holds it on purpose: `tools/check/release.js` lets this one key through and still fails on the licence and user keys. The licence key is not used |
 | **Unity licence** `UNITY_LICENSE` (contents of `Unity_lic.ulf`), `UNITY_EMAIL`, `UNITY_PASSWORD` | GitHub → Actions secrets | **Only the Unity workflows** (`unity-check`, `build-*`); the guard blocks `*.ulf` so the licence never lands in the repository |
 | Everything for localhost: test values, the New Relic keys | `.env` in the repository root (ignored by git; names in `.env.example`) | `wrangler dev` (`--env-file`) |
 | AI's read-only keys (New Relic queries, Cloudflare logs and analytics) | `.env` in the repository root (ignored by git); in cloud sessions a network secret | Claude |
 
 Every token gets the fewest rights that work, and read-only where reading is enough. Production changes only through a commit and the deploy action.
 
-## Accounts and passwords
-An account is a **nickname and a password**, or **Google**. No email: no email codes, no password reset. A forgotten password loses the server's copy; the save on the device stays. Google accounts sign in with Google.
+## Accounts and passwords (built ✓, not deployed; Google planned)
+An account is a **nickname and a password**, or **Google** (planned, board card `google-signin`). No email: no email codes, no password reset. A forgotten password loses the server's copy; the save on the device stays.
 1. `POST /auth/register` and `POST /auth/login` send the nickname and the password over HTTPS. The password is never stored or logged.
-2. The server stores **bcrypt, cost 5 (32 rounds, about 2 ms of CPU)** of HMAC-SHA-256(pepper, password) in base64. The pre-hash adds the pepper and
+2. The server stores **bcrypt, cost 5 (32 rounds, about 2.5 ms of CPU, `docs/operations.md`)** of HMAC-SHA-256(pepper, password) in base64. The pre-hash adds the pepper and
    keeps every password under bcrypt's 72-byte limit. bcrypt comes from `bcryptjs` (plain JavaScript, runs in a Worker). The pepper is a Worker secret,
-   never in the database, so a stolen database alone is useless. Cost 5 is far below the usual 10 or more: once the pepper leaks too, guesses are cheap.
-   Chosen to fit the free plan's 10 ms limit; measure it when accounts are built.
-3. Compared in constant time. An unknown nickname costs the same time as a wrong password.
+   never in the database, so a stolen database alone is useless. Cost 5 is far below the usual 10 or more: once the pepper leaks too, guesses are cheap. Chosen to fit the free plan's 10 ms limit.
+3. Compared in constant time. An unknown nickname (or a deactivated account) runs the same try check and one bcrypt compare against a fixed dummy hash, so it costs the same work as a wrong password; both answer `401 wrong_login`.
 
-**Password rules** (NIST 800-63B): at least 12 characters, at most 128, any letters or spaces (normalised NFKC), no "must contain a digit" rules.
-The game refuses passwords found in known leaks (Have I Been Pwned range check: only the first 5 characters of a hash leave the device).
+**Nicknames:** 1 to 32 characters of `A-Z a-z 0-9 _ -`, unique ignoring case, stored as typed. Taken: `409 nickname_taken` (so a script can ask which names exist, at 10 requests a minute per address).
+**Password rules** (user, 2026-12-12, **looser than NIST 800-63B**, which asks for 8 or more and a leak check): 4 to 64 characters (code points after NFKC normalisation), any letters or spaces, no "must contain a digit" rules. A short password is guessable, so the limits below (one try per 2 seconds, bcrypt, the pepper) are what protect an account; there is no leak check in the game (it was planned, and a 4-character password is in every leak list anyway).
 
-**Wrong tries:** 5 per account, then 15 minutes of waiting; also counted per network address. Cloudflare Turnstile (free) on sign-up and sign-in.
+**Wrong passwords never lock an account.** Every password try, right or wrong, is slowed down instead: **one try per 2 seconds** per nickname on sign-in (keyed by the SHA-256 of the lowercased nickname, so known and unknown nicknames behave alike and no nickname is stored)
+and per account on password change and account delete; a faster try is `429 slow_down` with `Retry-After: 2`. The check runs before bcrypt, in one atomic statement, and `tries` keeps only the latest try time (the daily cleanup drops rows older than 15 minutes).
+**No bot check** (user, 2026-12-12): the account screen is in the game only (uGUI, no HTML), so there is nowhere to show a Turnstile widget. These limits replace it: `RL_AUTH` (below), the 2-second try, **at most 8 new accounts per network address a day** (`429 slow_down` "try again tomorrow"; one `tries` row `r:<SHA-256 of the address key>` with the start of its day and a count, taken atomically before bcrypt and given back when the nickname was taken a moment before; only an account that is really made counts), and the **storage guard on register**: above `NEW_GUEST_DB_LIMIT_BYTES` a new nickname is `503 storage_full` "New accounts are paused. Keep playing: your game saves on this device." and one error line (reads only; same limit as the guest save, below). Sign-in order: `RL_AUTH` → body → the try → one `SELECT` → bcrypt. Register: `RL_AUTH` → body → nickname rules → storage guard → the daily limit → bcrypt → insert (`409` if taken).
+**Rate limit** `RL_AUTH`: 10 requests a minute per address on register, login, password change and account delete → `429 slow_down`.
+**Fail closed:** without `PEPPER` (or shorter than 32 characters) those four routes answer `503 accounts_closed` "Accounts are not open yet. Keep playing: your game saves on this device." and write one error line; existing tokens keep working.
 
-## Sessions: bearer tokens
-- A successful sign-in returns a **token**: 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry.
-- The game keeps it only through `SessionStore` (a C# class, planned for M6): IndexedDB on web, behind the CSP (below); the Keychain on iOS and the Keystore on Android when accounts reach the apps.
+## Sessions: bearer tokens (built ✓)
+- A successful sign-in returns a **token**: `s1.` + base64url of 32 random bytes from `crypto.getRandomValues`. The database keeps only its SHA-256, the user and the expiry. `/save` tells a token from a guest key by the `s1.` prefix ("." is outside the key alphabet).
+- The game keeps it only in `SessionStore` (`Core/View/SessionStore.cs`, with its expiry, user id and nickname) → PlayerPrefs → IndexedDB on web, behind the CSP (below); cleared on sign-out, on `401` and at expiry (by this device's clock only: 80 days after the sign-in and after each answer that accepted it, as the server renews it), never logged; the Keychain on iOS and the Keystore on Android when accounts reach the apps.
   It sends `Authorization: Bearer <token>`. Cookies cannot work: the game (github.io) and the server (workers.dev) are different sites.
-- 90 days, renewed on use; one per device. Sign out deletes it; "sign out everywhere" deletes all. Changing the password and deleting the account ask for the password again.
-- A token can only read and write the save. That limits what a stolen one can do.
+- 90 days; renewed to 90 on use only when fewer than 80 are left (at most one write per ~10 days per device); expired → `401 signed_out`. At most 20 per account: a sign-in deletes the oldest beyond 20.
+  Sign out deletes it; "sign out everywhere" deletes all. Changing the password (ends every other session) and deleting the account ask for the password again (wrong: `403 wrong_password`).
+  **Deleting the account only deactivates it** (`users.deactivated` = the time): nothing is removed; its tokens answer `401 signed_out` everywhere, sign-in answers like an unknown nickname, its save is never served or written, the nickname stays taken. No reactivation.
+- A token can only read and write the save. That limits what a stolen one can do. The daily cleanup deletes expired sessions and old try times, never a guest, a user or a save.
 
 ## Guest saves: the device key
 Before an account exists, a device's save is found by a **device key**: 32 random bytes from the crypto generator, written as base64url (43 characters) or hex (64), made once by the game.
@@ -71,8 +76,9 @@ Before an account exists, a device's save is found by a **device key**: 32 rando
 - The database keeps only its **SHA-256** (`guests.secret_hash`). The row is found by an index on that hash, so the key is never compared to anything and there is no timing to hide: constant-time compare is not needed.
   A stolen database cannot give back a key, and 256 random bits cannot be guessed, so `GET` is not rate limited (every try is also a `404`).
 - Whoever has the key has the save: it can read and write this one save and nothing else. A lost key loses the server's copy; the device copy stays.
-- Where the key lives on the device is the game's job, **planned in `guest-save-game`** (`SessionStore`, same rules as the token above: no key in `localStorage`, none in logs).
-- **Rate limit** on `PUT /save`, Cloudflare's Rate Limiting binding (free on every plan; the counting itself writes nothing to D1): **10 per minute per key hash**, **30 per minute per network address**
+- On the device the key lives only in `SessionStore` (`Core/View/SessionStore.cs`; `tools/guard.js` refuses a key in PlayerPrefs anywhere else): made once from the system's crypto generator (`RandomNumberGenerator`, 32 bytes, base64url, 43 characters), kept in PlayerPrefs, which on web is IndexedDB of the page's origin (not `localStorage`). It goes only in the `Authorization` header: never in a log line, a message or the save. `CloudSaveView` sends `X-Session-Id` (the log session, not a secret) with it.
+- **Shared origin, accepted for now (user decision 2026-12-12):** the web build runs on `ebrithilnogare.github.io`, shared with the user's other Pages sites, so a script of any of them could read this IndexedDB (and the key). The key opens one guest save and nothing else; revisit with a custom domain before the game goes public.
+- **Rate limit** on `PUT` and `DELETE /save` (the account save counts per account instead of per key hash), Cloudflare's Rate Limiting binding (free on every plan; the counting itself writes nothing to D1): **10 per minute per key hash**, **30 per minute per network address**
   (`CF-Connecting-IP`, which Cloudflare sets itself; IPv6 counts by its /64). Over it: `429` and `Retry-After: 60`. Per location and approximate by design: it stops loops and slows abuse, it does **not** stop a determined attacker. The arithmetic:
   - **Writes** (free: 100 000 rows a day; a new guest writes 2 rows, the table and its index): one address at the limit is 30 × 60 × 24 = 43 200 saves a day, up to about 86 000 rows, most of the day. A second address uses up the rest.
     Then every save fails until midnight UTC, and the game keeps playing and saving on the device. Real players: about 15 saves a day each.
@@ -82,11 +88,17 @@ Before an account exists, a device's save is found by a **device key**: 32 rando
 - **CORS:** `ALLOWED_ORIGINS` in `wrangler.jsonc` is the game's address (`https://ebrithilnogare.github.io`). A browser call from any other address gets `403` (preflight included) and changes nothing; no cookies, no `Allow-Credentials`.
   Local development adds `http://127.0.0.1:*` (any port) only in `server/.dev.vars`, never in production. Calls without an `Origin` (the apps, tools) are allowed: the key protects them.
 
+## Balance config: `GET /config` (built ✓)
+- Public and read-only, no sign-in, no database, no secret: `data/` is in the public repository anyway. It is built into the Worker at deploy (`server/src/config.gen.ts`), so the Worker has nothing to read or write for it; the same CORS and `Origin` rule applies, and `ETag` gives `304`.
+- The trust is the Worker's own deploy: the game checks the answer as it checks the bake (`RemoteData`: values only, never an id, topic or field added or removed), takes none older than its build, never waits for it, and never takes the `cloud` topic (the server's own address) from the server. Before a kept copy runs, the game tries to start a new game with it and, when the player has a save that starts with the bundled numbers, that save too; any failure means the bundled numbers (the save is never moved or changed because of a config). It runs only on the next start, never mid-game. It sets no cookie and sends nothing about the player.
+
 ## Rules for the server and the game
 - SQL only with `?` and `.bind()`. Every input is checked for type and length before use. The server never parses a save (see `docs/architecture.md`).
 - CORS allows only the game's address and local development.
 - Errors tell the player what to do, never what went wrong inside. Logs never hold passwords, hashes, keys, tokens or saves: the Worker writes one line per request (route name, status, time, size; `app: "galaxy-drifters"` on every line), a test reads the lines to prove it.
-- **Partly there:** our own template (`game/Assets/WebGLTemplates/GD/`) has no inline script and no inline handler (a non-run JSON block holds the build's file names, `boot.js` starts Unity), but no CSP yet.
-  The CSP comes with task `nr-web`: a strict Content-Security-Policy (`<meta>`, GitHub Pages cannot send headers): scripts only from our own address and New Relic, no inline code
-  (the New Relic loader is a file). Unity web needs `'wasm-unsafe-eval'` in it. This is the main shield for the token in IndexedDB, so no token is stored on web before it exists.
+- **CSP (in the template):** our own template (`game/Assets/WebGLTemplates/GD/index.html`) has no inline script and no inline handler (a non-run JSON block holds the build's file names, `boot.js` starts Unity) and a strict Content-Security-Policy as a `<meta http-equiv>` (GitHub Pages cannot send headers, so `frame-ancestors` cannot be set):
+  `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self' blob: https://galaxy-drifters.d-3fa.workers.dev https://bam.eu01.nr-data.net; img-src 'self' data: blob:; style-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'`.
+  No New Relic script is loaded (the game sends its own log lines: `docs/operations.md` → Logs), so the only outside hosts are the Worker and New Relic's log endpoint, both in `connect-src`.
+  `'wasm-unsafe-eval'` lets Unity compile its WebAssembly (not JavaScript `eval`). `blob:` in `script-src` is there because the build uses gzip with Unity's decompression fallback (Pages sends no `Content-Encoding`), where the loader unpacks the framework in JavaScript and runs it from a blob address; a blob address can only be made by script that already runs, so it opens nothing for an injected tag. `worker-src` and `img-src` list `blob:` for the loader too, `data:` is for the empty icon.
+  This is the main shield for the token in IndexedDB. Seen in a headless Chromium check of the live page on 2026-12-12 (no CSP error in the console).
 - Sign-in rules stay as above. iOS apps that offer Google sign-in may need Sign in with Apple (App Store guideline 4.8): decide at M6.

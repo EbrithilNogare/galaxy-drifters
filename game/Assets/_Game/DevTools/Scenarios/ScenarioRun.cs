@@ -11,6 +11,10 @@ namespace GD.DevTools.Scenarios
         public string Name { get; init; }
         public int Tick { get; init; }
         public Json State { get; init; }
+        /// <summary>What the step asked the real build to show (see <see cref="Step.Screen"/>); null when it asked nothing.</summary>
+        public string Screen { get; init; }
+        public float ScreenAt { get; init; } = -1f;
+        public string ScreenTab { get; init; }
     }
 
     /// <summary>An expectation that did not hold.</summary>
@@ -53,11 +57,15 @@ namespace GD.DevTools.Scenarios
 
         /// <param name="create">Makes the Sim of a new game from the seed, every feature on.</param>
         /// <param name="dataHash">The hash of the data this host runs with; a scenario recorded with other data is refused.</param>
-        public static ScenarioRun Start(Scenario scenario, Func<ulong, Simulation> create, string dataHash = null)
+        public static ScenarioRun Start(Scenario scenario, Func<ulong, Simulation> create, string dataHash = null) =>
+            Start(scenario, (seed, system) => system == null ? create(seed) : throw new ScenarioException("start.system: this host starts a new game in the start system only"), dataHash);
+
+        /// <param name="create">Makes the Sim of a new game from the seed and the system it starts in (null: the start kit's), every feature on.</param>
+        public static ScenarioRun Start(Scenario scenario, Func<ulong, string, Simulation> create, string dataHash = null)
         {
             if (scenario.DataHash != null && dataHash != null && scenario.DataHash != dataHash)
                 throw new ScenarioException($"start.dataHash: the scenario was made with data {scenario.DataHash}, this is {dataHash}: record it again, or delete start.dataHash");
-            var sim = create((ulong)scenario.Seed) ?? throw new ScenarioException("the game made no Sim");
+            var sim = create((ulong)scenario.Seed, scenario.System) ?? throw new ScenarioException("the game made no Sim");
             if (sim.Tick != 0) throw new ScenarioException("a scenario starts from a Sim at tick 0");
             foreach (var b in scenario.Bodies) sim.World.Bodies.Set(sim.World.Create(), Body.At(b.Pos, b.Vel));
             return new ScenarioRun(scenario, sim);
@@ -77,7 +85,10 @@ namespace GD.DevTools.Scenarios
                 switch (step.Kind)
                 {
                     case StepKind.Command:
-                        Sim.Send(step.Command);
+                        if (step.CommandEntity == null) { Sim.Send(step.Command); break; }
+                        if (step.CommandEntity.TryGet(StateJson.Of(Sim), out var target, out var why) && target["id"] != null)
+                            Sim.Send(new Command(step.Command.Type, target["id"].AsInt(), step.Command.Point));
+                        else failures.Add(new Failure { Step = step.Index, Tick = Sim.Tick, Message = $"command {step.Command.Type}: no entity at that path ({why ?? "it has no id"})" });
                         break;
                     case StepKind.Expect:
                         checkedCount++;
@@ -85,7 +96,7 @@ namespace GD.DevTools.Scenarios
                         if (problem != null) failures.Add(new Failure { Step = step.Index, Tick = Sim.Tick, Message = problem });
                         break;
                     default:
-                        snapshot = new Snapshot { Name = step.Snapshot, Tick = Sim.Tick, State = StateJson.Of(Sim) };
+                        snapshot = new Snapshot { Name = step.Snapshot, Tick = Sim.Tick, State = StateJson.Of(Sim), Screen = step.Screen, ScreenAt = step.ScreenAt, ScreenTab = step.ScreenTab };
                         return true;
                 }
             }

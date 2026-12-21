@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "mining",
-  "note": "Three clicks on ore rocks (entities 6, 7 and 8 of data/rocks.json, 105 pieces each at richness 1.5) queue up: the Nano, fitted with its start gear (a cargo module: the hold is 700, docs/design/01-ship.md), flies to the first and empties it into the cargo, then to the second and the third: 315 pieces. The cap of a full hold is tested in the Mining feature's own tests (a hold of 200).",
+  "note": "Three clicks on ore rocks (entities 8, 9 and 10 of data/rocks.json (after the station and the five pilots), 23 pieces each: data/mining.json perRock 15 at richness 1.5) queue up: the Nano, fitted with its start gear (a cargo module: the hold is 700, docs/design/01-ship.md), flies to the first and empties it into the cargo, then to the second and the third: 69 pieces. The cap of a full hold is tested in the Mining feature's own tests (a hold of 200).",
   "start": {
     "seed": 1
   },
@@ -13,21 +13,21 @@
     {
       "at": 1,
       "expect": {
-        "path": "entities[id=6].rock",
+        "path": "entities[id=8].rock",
         "value": "iron"
       }
     },
     {
       "at": 1,
       "expect": {
-        "path": "entities[id=6].left",
-        "value": 105
+        "path": "entities[id=8].left",
+        "value": 23
       }
     },
     {
       "at": 1,
       "expect": {
-        "path": "entities[id=6].cells",
+        "path": "entities[id=8].cells",
         "value": 3
       }
     },
@@ -36,20 +36,6 @@
       "expect": {
         "path": "entities[id=1].cargoMax",
         "value": 700
-      }
-    },
-    {
-      "at": 2,
-      "command": {
-        "type": "pickup.take",
-        "entity": 6
-      }
-    },
-    {
-      "at": 2,
-      "command": {
-        "type": "pickup.take",
-        "entity": 7
       }
     },
     {
@@ -79,28 +65,42 @@
       "at": 250,
       "expect": {
         "path": "entities[id=1].cargo.iron",
-        "value": 105
+        "value": 23
       }
     },
     {
-      "at": 600,
+      "at": 255,
+      "command": {
+        "type": "pickup.take",
+        "entity": 9
+      }
+    },
+    {
+      "at": 420,
+      "command": {
+        "type": "pickup.take",
+        "entity": 10
+      }
+    },
+    {
+      "at": 900,
       "expect": {
         "event": "ore.taken",
         "count": 3
       }
     },
     {
-      "at": 600,
+      "at": 900,
       "expect": {
         "path": "entities[id=1].cargo.iron",
-        "value": 315
+        "value": 69
       }
     },
     {
       "at": 1000,
       "expect": {
         "path": "entities[id=1].cargo.iron",
-        "value": 315
+        "value": 69
       }
     },
     {

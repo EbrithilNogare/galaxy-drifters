@@ -1,6 +1,6 @@
-/* Plain loader and full-window canvas. Colours: docs/design-system.md (hud.js: ink, white text, blue-grey, orange).
-   The game's letters (Departure Mono) are inside the game; here a system monospace stands in until the font is a web file. */
-:root { --ink: #07070c; --text: #e9eef7; --dim: #8fa3c2; --track: #1a2133; --edge: #8793a8; --plate: #0e1424; --accent: #ffc07a; }
+/* Plain loader and full-window canvas. Colours: docs/design-system.md (dark glass, white text, blue-grey, the hologram cyan).
+   The game's letters (Inter) are inside the game; here a system monospace stands in until the font is a web file. */
+:root { --ink: #07070c; --text: #e9eef7; --dim: #8fa3c2; --track: #0e2a36; --edge: #5fe0ff99; --plate: #06161e; --accent: #5fe0ff; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: none;
   font: 16px ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace; text-transform: uppercase; color: var(--text); }

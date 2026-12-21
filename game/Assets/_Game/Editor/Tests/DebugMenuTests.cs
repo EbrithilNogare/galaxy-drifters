@@ -12,6 +12,7 @@ namespace GD.EditorTools.Tests
     public class DebugMenuTests
     {
         static ModelCatalog Catalog => AssetDatabase.LoadAssetAtPath<ModelCatalog>(DebugMenuSetup.CatalogPath);
+        static MaterialCatalog Materials => AssetDatabase.LoadAssetAtPath<MaterialCatalog>(MaterialSetup.CatalogPath);
 
         [Test]
         public void CatalogHoldsEveryModelOfTheFolderAndNothingElse()
@@ -48,11 +49,14 @@ namespace GD.EditorTools.Tests
                 try
                 {
                     var nodes = body.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("part:") && t.name.Contains("#"));
-                    Assert.AreEqual(nodes, ModelParts.Fill(body, parts), $"{e.path}: a part is missing in parts.glb");
+                    Assert.AreEqual(nodes, ModelParts.Fill(body, e.Library(parts)), $"{e.path}: a part is missing in {(e.parts ? AssetDatabase.GetAssetPath(e.parts) : "parts.glb")}");
                     Assert.Greater(ModelParts.BoundsOf(body).size.magnitude, 0f, $"{e.path} draws nothing");
                 }
                 finally { Object.DestroyImmediate(body); }
             }
+            var lab = Catalog.entries.First(x => x.path == "Lab/lab.glb");
+            Assert.AreEqual($"{DebugMenuSetup.ModelsRoot}/Lab/lab_parts.glb", AssetDatabase.GetAssetPath(lab.parts), "the Lab room's stacks and liquids come from its own library");
+            Assert.IsFalse(Catalog.entries.Any(x => x.path.EndsWith(DebugMenuSetup.PartsSuffix)), "a library is not a model to look at");
         }
 
         static int Drawn(Transform t) => t.GetComponentsInChildren<Renderer>(true).Count(r => r.enabled);
@@ -89,6 +93,28 @@ namespace GD.EditorTools.Tests
                     foreach (var d in decks) Assert.AreEqual(d.GetComponentsInChildren<Renderer>(true).Length, Drawn(d), $"{d.name} is not fully drawn inside");
                     Assert.Greater(hull.GetComponentsInChildren<Transform>().Length, 1, "the anchors must stay under the hull");
 
+                    Assert.AreEqual(decks.Length, ModelParts.Decks(body), $"{e.name}: the decks are counted by their numbers");
+                    for (var k = 0; k < decks.Length; k++)   // the Debug menu's Floor keys: one deck alone, nothing of the outside
+                    {
+                        ModelParts.ShowDeck(body, k);
+                        Assert.AreEqual(0, Drawn(hull) + Drawn(detail), $"{e.name} floor {k + 1}: the outside is drawn");
+                        foreach (var d in decks) Assert.AreEqual(ModelParts.DeckOf(d.name) == k ? d.GetComponentsInChildren<Renderer>(true).Length : 0, Drawn(d), $"{d.name} with floor {k + 1} shown");
+                    }
+
+                    ModelParts.Mount(body, parts, "engine_", "part:thruster");   // gear as the game mounts it on anchors: an interior never shows it
+                    var gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Object.DestroyImmediate(gun.GetComponent<Collider>());
+                    var anchor = hull.GetComponentsInChildren<Transform>().FirstOrDefault(t => ModelParts.IsAnchor(t.name, "laser_")) ?? hull;
+                    gun.transform.SetParent(anchor, false);   // a turret, as Combat puts one on a laser anchor
+                    for (var k = -1; k < decks.Length; k++)
+                    {
+                        ModelParts.ShowInterior(body, k);
+                        var outsideDrawn = body.transform.Cast<Transform>().Where(t => ModelParts.DeckOf(t.name) < 0).Sum(Drawn);
+                        Assert.AreEqual(0, outsideDrawn, $"{e.name} interior {(k < 0 ? "all decks" : "floor " + (k + 1))}: a renderer outside the decks is drawn (a turret, a thruster, the hull)");
+                        foreach (var d in decks) Assert.AreEqual(k < 0 || ModelParts.DeckOf(d.name) == k ? d.GetComponentsInChildren<Renderer>(true).Length : 0, Drawn(d), $"{d.name}, interior {k}");
+                    }
+                    Object.DestroyImmediate(gun);
+
                     ModelParts.Show(body, Side.Outside);   // back again: same as the default
                     Assert.AreEqual(0, decks.Sum(Drawn));
                     Assert.IsTrue(hull.GetComponent<Renderer>().enabled);
@@ -124,7 +150,7 @@ namespace GD.EditorTools.Tests
                 var body = Object.Instantiate(e.model);
                 try
                 {
-                    ModelParts.Fill(body, parts);
+                    ModelParts.Fill(body, e.Library(parts));
                     var before = Drawn(body.transform);
                     Assert.IsFalse(ModelParts.HasInside(body), $"{e.path} has decks: it needs the inside rule too");
                     ModelParts.Show(body, Side.Inside, detail: true);
@@ -135,7 +161,7 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void TheViewerShowsMetresNotCells()
+        public void TheCatalogKnowsTheCellSizeInMetres()
         {
             Assert.AreEqual(DebugMenuSetup.ReadCellMeters().Value, Catalog.metersPerUnit, 1e-4f, "the catalog's metres per cell is not art.scale.cell (run DebugMenuSetup.Run)");
             var e = Catalog.entries.First(x => x.name == "Max Fighter");
@@ -145,10 +171,25 @@ namespace GD.EditorTools.Tests
                 ModelParts.Fill(body, AssetDatabase.LoadAssetAtPath<GameObject>($"{DebugMenuSetup.ModelsRoot}/parts.glb"));
                 var size = ModelParts.BoundsOf(body).size;
                 Assert.AreEqual(100f, Mathf.Max(size.x, size.z) * Catalog.metersPerUnit, 2f, "the Max Fighter is about 100 m long");
-                StringAssert.Contains(" m", ModelViewer.SizeText(size, Catalog.metersPerUnit));
             }
             finally { Object.DestroyImmediate(body); }
-            Assert.AreEqual("1.1 km x 30 m x 5.5 m", ModelViewer.SizeText(new Vector3(550f, 15f, 2.75f), 2f)); // any scale: the formatting, not the cell size
+        }
+
+        /// <summary>The viewer's buttons did not answer: its clear gesture surface was made after the art rect, so it sat on top and swallowed every press. It is the first child of the canvas now.</summary>
+        [Test]
+        public void TheViewersGestureSurfaceSitsBehindItsButtons()
+        {
+            var again = 0;
+            var ui = new ViewerUi(Catalog, Materials, new ViewerUi.Hooks { Model = _ => { }, Material = _ => { }, Deck = _ => { }, Tab = _ => { }, Back = () => { }, Reset = () => again++, NextShip = () => { }, Spin = () => { } });
+            var canvas = ui.Gestures.transform.parent;
+            try
+            {
+                Assert.AreEqual(0, ui.Gestures.transform.GetSiblingIndex(), "the surface is behind everything");
+                Assert.Greater(canvas.Find("Art").GetSiblingIndex(), ui.Gestures.transform.GetSiblingIndex(), "the buttons are in front of it");
+                canvas.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Button Reset view").onClick.Invoke();
+                Assert.AreEqual(1, again, "Reset view is there and calls what it was given");
+            }
+            finally { Object.DestroyImmediate(canvas.gameObject); }
         }
 
         [Test]
@@ -167,6 +208,7 @@ namespace GD.EditorTools.Tests
             Assert.NotNull(viewer, "no ModelViewer in the scene");
             var so = new SerializedObject(viewer);
             Assert.AreEqual(Catalog, so.FindProperty("catalog").objectReferenceValue);
+            Assert.AreEqual(Materials, so.FindProperty("materials").objectReferenceValue, "the Materials page's catalog is not in the scene (run DebugMenuSetup.Run)");
             Assert.NotNull(so.FindProperty("parts").objectReferenceValue);
             Assert.AreEqual(DebugMenu.DebugMenu.ViewerScene, System.IO.Path.GetFileNameWithoutExtension(DebugMenuSetup.ViewerScene), "the Debug panel loads another name");
         }
@@ -180,7 +222,7 @@ namespace GD.EditorTools.Tests
             {
                 var ma = a.GetComponent<MeshFilter>().sharedMesh;
                 var mb = b.GetComponent<MeshFilter>().sharedMesh;
-                Assert.AreEqual(2000, ma.vertexCount, "4 corners per star");
+                Assert.AreEqual((500 + 3 * (500 / Starfield.GlintEvery)) * 4, ma.vertexCount, "4 corners per quad: one for a star, three for a glint");
                 Assert.AreEqual(1, ma.subMeshCount, "one draw call");
                 Assert.AreEqual("GD/Starfield", a.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "the shader is not found");
                 Assert.AreEqual(ma.bounds, mb.bounds);

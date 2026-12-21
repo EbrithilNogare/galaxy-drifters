@@ -12,6 +12,7 @@ const guard = require('../guard.js');
 const DEV_NAMES = /TestBridge|GDBridge|GD\.DevTools|window\.gd\b/g;
 const GAME_NAMES = /GD\.Core\.Sim|GameRoot/g; // in every build: if the scan cannot see these, it cannot see the others either (wrong folder, packing it cannot read)
 const CHUNK = 1 << 20; // the guard skips files over 5 MB: hand it the text in pieces
+const BROWSER_KEY = /looks like a New Relic browser key$/; // the one secret a build MUST hold: the browser key is public by design (docs/security.md) and the game sends its logs with it; the repository guard still refuses it in a commit
 
 function texts(dir) { // [relative name, text] of every file, gzip unpacked, binaries reduced to their printable runs
   return fs.readdirSync(dir, { recursive: true }).map(f => path.join(dir, f)).filter(f => fs.statSync(f).isFile()).map(f => {
@@ -30,7 +31,7 @@ function scan(dir) {
     for (const m of text.matchAll(DEV_NAMES)) found.devNames[m[0]] = (found.devNames[m[0]] || 0) + 1;
     found.gameNames += (text.match(GAME_NAMES) || []).length;
     for (let i = 0; i < text.length; i += CHUNK) // the guard's secret rules; a .txt name, so no code rules apply
-      found.secrets.push(...guard.problems(`build/${name}.txt`, text.slice(i, i + CHUNK + 200)).map(p => p.replace(/\.txt:\d+:/, ':')));
+      found.secrets.push(...guard.problems(`build/${name}.txt`, text.slice(i, i + CHUNK + 200)).map(p => p.replace(/\.txt:\d+:/, ':')).filter(p => !BROWSER_KEY.test(p)));
   }
   return found;
 }

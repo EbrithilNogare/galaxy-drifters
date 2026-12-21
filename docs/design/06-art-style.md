@@ -1,104 +1,81 @@
 # §art — Art style: dark industrial low poly 3D
 
-Chosen by the user from the 3D prototype (`docs/decisions.md`, 2026-12-08). Only the world changed: the GUI stays the pixel-art hexagon look of `docs/design-system.md`.
-Colours, triangle budgets, real sizes and the camera are numbers: `design/gdd-data.js` → `art`. The Blender kit that builds them: `art/`.
+How the world looks and how every 3D model is made: rules, palette, the ship recipe, light, the model spec workflow and checks. Numbers (palette, materials, budgets, sizes): `design/gdd-data.js` → `art`; light: `data/light.json`. The Blender kit: `art/`. The GUI has its own look: `docs/design-system.md`.
 
-## The idea
-Working machines in the dark, at real size. Mining ships are tools bought by companies, not toys: sharp faceted hulls, big flat plates, a few lines of lit windows that tell you how big they are.
-Space is near black, so the shapes read by their lit tops and their few lights. If a part has no job you could explain, it goes.
+![Nano](../../design/renders/spec/nano_q.webp)
+![Nano deck 1, inside](../../design/renders/spec/nano_inside_top.webp)
+![Rock and ore](../../design/renders/spec/ore_cubic_3_top.webp)
 
-## Rules
-- **Flat colours, no textures.** Every face has one colour from the palette. Detail is geometry or a flat decal face (window, seam, slot ring), never a texture.
-- **Faceted, not rounded.** Hulls are lofted from cross sections with hard edges. No subdivision, no smooth shading, no round caps; hexagons instead of cylinders.
-- **Few colours.** Three paint channels (Paint, below) and gunmetal for everything else.
-- **Glow is rare outside.** Only engines, lasers, ore veins, shields, lamps and windows shine. Never a glowing hull, never neon edges. Inside, thin cyan light strips are part of the furniture style (Inside, below).
-- **Low poly.** Stay inside the triangle budget (`art.budget`); spend triangles on the outline, not on small parts.
-- **Readable from above.** The camera looks almost straight down, so the top carries the shape: the plan, the roof steps, guns, engines. Sides show as a thin rim.
-- **Machines tell their job.** Cargo ships are holds and hatches, fighters are guns and armour, speed ships are engines with a cockpit. The Hush is grown, not built: no straight lines.
-- **Muted background.** Planets and suns are dull and simple, so ships, rocks and enemies always stand out.
-- **Original designs:** no copied ships, names or looks.
+## Built
+### The idea
+Working machines in the dark, at real size: tools bought by companies, not toys. Sharp faceted hulls, big flat plates, dark glass windows, a few lamps that tell you how big they are. Space is near black, so shapes read by their lit tops and few lights. A part with no explainable job goes.
 
-## Ship model recipe
-Every ship class is built the same way. The code is `art/shipkit.py`; a class only adds its heights and shape (`art/fleet.py`).
+### Rules
+- **Flat colours, no textures.** Every face has one of the 32 palette colours. Detail is geometry or a flat decal face (window, seam), never a texture.
+- **Faceted, shaded by angle.** Hulls are lofted from cross sections, no subdivision. Smooth by angle, one default (`art/kit.py` → `SMOOTH`, 40°): edges over 40° stay hard, flatter ones are smooth, so tubes and domes look round. Balls (planets, suns) use normals straight out; rocks stay flat.
+- **Few colours:** three paint channels plus gunmetal for the rest.
+- **Glow is rare outside:** only engines, lasers, ore veins, shields, lamps and station windows. Never a glowing hull or neon edges. At most about 5% glow per model.
+- **Low poly:** inside the triangle budget (`art.budget`); spend triangles on the outline.
+- **Readable from above:** the camera looks almost straight down, so the top carries the shape. Sides show as a thin rim.
+- **Machines tell their job:** cargo ships are holds and hatches, fighters guns and armour, speed ships engines. The Hush is grown, not built.
+- **Muted background:** planets and suns are dull and simple. Original designs only.
 
-1. **The plan comes from the pixel art.** `art/plan.js <ship>` reads the class's top-down plan from `design/ship-interiors.js` (body, pods, fins, struts, grid, engine slots) in grid cells. The model never moves an edge of it: seen from above, the model is the plan. To change a ship's outline, change the plan there and both the pixel picture and the model follow.
-2. **Real size.** 1 Blender unit = 1 grid cell, and a cell is the same size in every ship (`art.scale.cell`, 7.27 m): a module is the same machine everywhere, so a ship's size comes from its plan (the Max Fighter and the Max Transporter are both 13.75 cells, 100 m, wide). Inside, everything is at human size: `art.scale` gives the person, the floor height (deck to deck), doors, windows and walls in metres.
-3. **Height comes from the floors.** The grid is a box: the grid's cells across, one floor height per floor, deck 0 at z = 0. The hull must hold it with at least one wall all round; the build checks it (`FIT ... OK`). Then shape the height freely around it.
-4. **Shape, not boxes.** Loft the hull through cross sections at the plan's corners: a narrow keel, the widest chine at deck 0 (that is the plan's outline), then a ledge and a narrower upper hull for the upper floors, which can pinch in and step out along the ship. Make the height change along the ship: a low nose, a spine, roof plates that step, a raised engine house, pods lower than the body, fins as swept blades. Every raised part has a job (sensors, radiators, armour, engines).
-5. **Slots, not parts.** The hull only carries mounts; guns and thrusters are their own models, placed by the game on anchors:
-   - laser slot: anchor `laser_<n>` on a raised hexagonal mount (about 1.8 m), so the gun turns 360°: its barrels sweep over the roof, the fins and the detail, and never through another gun. The build checks it (`SWING ... OK`). With no gun bought, the mount shows a dark top;
-   - engine slot: anchor `engine_<n>` on the stern, one behind each engine slot tile of the plan, in the middle of that tile's floor, with a dark hexagonal socket. With no thruster bought, there is no nozzle and no fire;
-   - the numbering goes front to back, left to right (the kit sorts it), the same order as the slots in the fit screen.
-6. **Paint.** Every face takes one material. The base channel is the dark hull of every ship and never changes; a paint (a look, `gdd-data.js` → `looks`: colour + accent) recolours channels 1 and 2. The game works out the `_dark` shade (sides and undersides) from each colour:
+### Palette (32 names, hex in `art.palette`)
+Named by colour, never by use: `black ink iron hull plate metal steel pale white mint rock frost umber sand dune rust rust_dark yellow navy ocean teal moss olive violet violet_light amber warm red green cyan pink lilac`.
+- A **material** (`art.materials`) is a palette colour plus a finish `[colour, glow, metal, roughness, alpha]`. A model script names materials, never colours. `tools/check/data.js` fails on a colour literal in `art/` outside `kit.py`; `art/check_model.py` fails on a colour outside the palette.
+- Game-recoloured materials: `paint_1/2` and their `_dark` shades (`paint_base` is never recoloured: the base stays dark, decisions 2026-12-10), `vein`, `level_1..4`, `laser_glow`, `sun*` (`11-models.md`).
+- Each species and race names four colours (hull dark to light, glow) in `species[].art`.
+- **Windows:** one material `window_glass` (ink, metal 0.6, rough 0.2): dark glass that catches a glint, never lit. They sit where a crew looks out: cockpit panes on nose slopes, skylight bands on raised cabs, portholes on crew decks of the Mid classes and bigger. Stations keep warm lit windows.
 
-   | Channel | Where | Share of the top view |
-   |---|---|---|
-   | `paint_base` | The hull plates: the dark base of every ship | about half |
-   | `paint_1` | Big second panels: pods, armour plates, the engine frame | about a third |
-   | `paint_2` | Small accents: fins, horns, stripes | 5–10% |
-   | fixed | Gunmetal frame, keel, struts, sockets; glass, windows, lamps | the rest |
+### Ship model recipe
+Code `art/shipkit.py`; a class adds heights and shape (`art/fleet.py`, `fleet2.py`). Skill: `ship-model`.
+1. **Plan:** the top-down plan (body, pods, fins, struts, grid, engine slots, in cells) comes from `art/plans.json` through `art/plan.js` (baked once from the old pixel art). Seen from above the model is the plan; it never moves an edge.
+2. **Real size:** 1 Blender unit = 1 grid cell = 7.27 m (`art.scale.cell`), the same on every ship. Inside, human size (`art.scale`: floor height 5 m, doors, windows).
+3. **Height from the floors:** the grid is a box, one floor height per floor, deck 0 at z = 0; the hull holds it with a wall all round (`FIT ... OK`).
+4. **Shape, not boxes:** loft through cross sections (narrow keel, widest chine at deck 0, a ledge, a narrower upper hull). Every raised part has a job.
+5. **Slots, not parts:** laser slot = anchor `laser_<n>` on a raised hexagonal mount (about 1.8 m) so the gun turns 360° (`SWING OK`); engine slot = anchor `engine_<n>` on the stern, one behind each engine tile, with a dark socket. No gun or thruster bought: dark mount top, no nozzle. Numbered front to back, left to right, like the fit screen.
+6. **Paint channels:** `paint_base` (dark hull, about half the top view, never changes), `paint_1` (big second panels, about a third), `paint_2` (small accents, 5–10%); the rest is fixed (gunmetal, glass, lamps). The game works out `_dark` shades.
+7. **The top first:** windows, airlocks, lamps on the roof, as flat decal faces. Sides and keel plain.
+8. **Detail layer** `<ship>_detail` (vents, hatches, pipes, tanks, masts, 2–3 m each): drawn only on the player's ship, under the guns, own budget. Small ships carry about 5–8 detail triangles per cell², bigger classes 17 or less.
+9. **Inside: one model per floor** (`<ship>_floor_<n>`), seen only on the Fit screen. Full-height walls, ceiling lights as `light_<kind>_<n>` anchors where people work (the game lights them in real time, Forward+, no shadows, only on the Fit screen's decks and the Lab picture; kinds in `data/lights.json`), yellow-edged grated walkways, rooms packed with equipment, furniture in the user's reference style (light grey chamfered bodies, yellow accents, thin cyan strips, fixed colours `art.materials.inside`). Every room has a job, few people.
+10. **The lab:** every ship has the same small lab room (`art.scale.lab`, 16 × 9 m, scaled down evenly in a narrow ship like the Nano) behind a `lab` anchor (`shipkit.place_lab`); the Lab screen shows its own bigger room, the Warm workshop, with its collectors and tanks at levels 1–10 (`art/specs/lab.md`, `10-lab.md`).
+11. **Plan it like a real place:** before a layout write the story in the spec (crew, what they need: beds, galley, mess, bridge seat per pilot, store). The grid never moves; rooms fill the space between grid and hull. Stations the same.
+12. **Checks** (the build prints each): `PLAN`, `FIT OK`, `SWING OK`, `PAINT` shares, `LAB`, `TRIS` against `art.budget`. Then render the check sheet and look at it.
 
-   The build prints the shares (`PAINT`), so a new ship can be compared with the others.
-7. **The top first.** The camera sees the roof, so detail goes there, not on the sides or the bottom: windows as skylights on the upper slopes, airlocks on the ledges, lamps on the roof. They are flat decal faces, two triangles each. Sides and keel stay plain.
-8. **Human scale.** Show size with lit window dashes (1.2 m tall), airlock hatches for 2.4 m doors, a lamp or two.
-9. **Detail layer: the player's ship only.** Industrial noise on everything seen from above (vents, hatches, pipe runs, tanks, radiators, equipment boxes, masts, 2–3 m each) is its own model, `<ship>_detail`, which the game draws only on the player's ship; other ships use the plain hull. Its budget is separate (`art.budget`). It stays under the gun barrels and off the mounts.
-10. **Inside: one model per floor.** The same plan cut at that floor (an upper floor follows the narrower upper hull). The player only sees it zoomed in on the fit screen, so it carries the detail (`art.budget`). The check render puts 1.8 m people in it; the game does not.
-   - **Full height:** walls are the floor height (5 m, which is also the tallest a module may be) with a light cap.
-   - **Light only where people work:** ceiling lights are `light_<kind>` anchors 3.5 m above the deck (cool for work, warm, teal at the engines, red at airlocks, lab light, `art.lights`); the game draws them deferred. Only the lab, the middle of the body and the engines are lit; side parts such as pods are dark machinery with no people.
-   - **Joined by walkways:** grated walkways with yellow edges run beside the grid, across its front, through the struts and down every pod.
-   - **Packed like the pixel art:** rooms are full of equipment with only walkways free: rows against the walls (lockers, sleeping capsules, screens, servers, charge racks, suits, tools) and pieces in the middle (tables, consoles, tanks, machines, drones).
-   - **The furniture style** (the user's references): light grey chamfered bodies on dark frames, yellow corner accents and bands, thin cyan light strips at edges and feet, screens with cyan lines, crates in yellow, olive and grey, plants in white hexagonal pots. Fixed colours only (`art.materials.inside`), never the paint.
-   - **Every room has a job, few people:** Max Fighter deck 1 = lab, command room with the holo table, suits and airlock, gun power in the pods (dark), engine room; deck 2 = sensor room, workshop, life support, magazines with an ammunition hoist under every gun (dark), power room.
-11. **The lab.** Every ship has the same lab (`10-lab.md`): a room of `art.scale.lab` (16 × 9 m, wider than long) placed where it makes sense on the ship, in the Max Fighter the nose of deck 1, which therefore has no window. In a ship too narrow for it (the Nano) the room and its furniture are scaled down evenly to the largest size that fits, worked out by the recipe code (`lab_place`, checked by the `LAB` line); the `lab` anchor's scale tells the game the size. The floor model gives the room and a `lab` anchor; the lab itself is one shared model (now a plain stand-in from the pixel art: gas tanks, crafter, research desk, cell store).
-12. **Check it** (the build prints every line):
-   - `PLAN`: the model's width = the plan's width;
-   - `FIT OK`: the grid box and all floors are inside with a wall;
-   - `SWING OK`: every gun turns 360°;
-   - `PAINT`: the channel shares;
-   - `TRIS`: hull + every gun + every thruster, and the detail layer, against `art.budget`.
-   Render the check sheet: the pixel plan next to the game camera view with a scale bar, with and without the detail layer, a 3/4 view in two paints, the stern without thrusters; and every floor lit by its light anchors, from above and close up, with people.
+### Model spec: text first
+Every model has three layers; the text is on top:
+1. **Spec** `art/specs/<id>.md`: size in cells, colours by palette name, counts, heights, what is where and what never. Format: `art/specs/station_disc.md`. Ends with a `## Measured` block that `art/specfacts.py` rewrites; never edit it by hand.
+2. **Code** (the family's `.py` in `art/`) builds exactly what the spec says. Spec and code disagree: the spec wins.
+3. **Render** `design/renders/spec/<id>_q.webp` (3/4) and `<id>_top.webp` (game camera): `art/spec_render.py -- <id>`.
+Change order: spec → code → export → render. A new model starts with its spec. The user steers on `design/models.html` (feedback per model).
 
-## Model spec: text first (user, 2026-12-11)
-Every model has three layers, and the text is the top one:
-1. **Spec** `art/specs/<id>.md`: an exact description in cells, colours (palette names), counts, heights, what is where and what never. Format: `art/specs/station_disc.md` (front matter `id, name, family, code, source`; sections Job, Look in one line, Size, Layout, Colour and light, Anchors, Never).
-2. **Code** (the family's `.py` in `art/`): builds exactly what the spec says. A number in the spec is the same number in the code.
-3. **Render** (`design/renders/spec/<id>_q.webp` 3/4 and `<id>_top.webp` game camera; catalog models: `review.py`, ships: `preview.py`): proof that the code shows the spec.
-Every spec ends with a `## Measured` block (size, triangles, materials, a height map and a paint map seen from above, anchors with positions, lit faces, placed parts) that `blender -b --factory-startup -P art/specfacts.py -- <id>` rewrites from the built model; never edit it by hand. The words above it were seeded from `11-models.md` and, for ships, from the comments in `fleet.py` / `ships.py`; sharpen them when you change a model (`station_disc` shows the target).
-Changing a model always goes **spec → code → export → render**, never code alone. If the spec and the code disagree, the spec wins. A new model starts with its spec. A pixel picture (`design/*-sprites.js`) is a source: study its layout and style, write what you see into the spec, then build.
-The user steers all models on the Models page (`design/models.html`): render, spec and a feedback box per model. Feedback lives in its database (`feedback/<id>`); the `work` skill → "Model feedback" says how it is picked up.
+### Camera and light
+- **Camera:** perspective above and a little behind the ship, about 24° from straight down, fixed height, north up, player zoom by wheel or pinch.
+- **No shadow pass.** One warm key light from the upper left gives 20% of the light; the rest is a sky gradient (light above, grey at the sides, nearly black below). Space black behind. Grade: neutral tone mapping, +0.25 exposure, contrast and saturation +25, a soft glow (bloom) on what shines that the player can turn off or widen (Settings). All numbers: `data/light.json`.
+- **Baked ambient occlusion** instead of shadows: each model carries AO in its vertex colours (glTF `COLOR_0`, baked in `kit.export` with Cycles, every corner the full `ao.samples`: hull with detail, each floor, each library part). The shader `GD/Model` multiplies the base colour by pow(AO, power); glow is added after.
+- **Shiny metal:** metal and glass mirror a bright studio sky (`light.json` `studio`, one small cube map made once by `WorldLook`, no probes, no extra pass). Only high-metal materials mirror it; paint, rock and glow stay matte. Finishes per material name are in `light.json`.
+- Every view that draws a model through `WorldLook.Finish` gets this: flight, Fit, Garage, Lab, the model viewer.
 
-## Camera and light
-- Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, north up, the player zooms by wheel or pinch (`art.camera`).
-- One warm key light from the upper left, a weak cool sky light, space black `#07080b` behind, ACES tone mapping, soft bloom.
-- In Blender: nose +Y, up +Z, the grid's centre at 0, deck 0 at z = 0. Exported as glTF (+Y up).
-- Rocks: 2 cells across at richness x1, 3 at x1.5, 4 at x2 (`gdd-data.js` → `spaceView.rockSize`).
+### Materials (the shader family `GD/Mat/*`)
+- **No textures, ever:** each material is a hand-written shader whose pattern is arithmetic (`Art/Shaders/Materials`: `GDCommon.hlsl` the rules, noise, bump and the light of `GD/Model`; `GDPass.hlsl` the pass; ten shaders: Panel, Metal, Rock, Lava, Circuit, Weave, Crystal, Glass, Toon, Void). A material is one row of `Editor/MaterialSetup.cs` (shader + numbers, 30 rows); never edit a `.mat`.
+- **Works on WebGL 2, phones and Windows alike:** floats for pattern maths (half is 16 bit on phones), hashes without sin(), no sin() of a big number, no texture sampling, branches only on material properties, fixed unrolled loops, detail fades by its size on screen (`GDDetail`), `#pragma target 3.0`, no Shader Graph. An editmode test fails on a texture property, a shader error, or a shader no row uses. Cost: pattern shaders run 3 octaves of noise at most; check the FPS counter on a phone before a material goes on a big surface.
+- **Patterns are world-sized and turn with the object** (position times the object's scale, on the plane a face looks at), so the same plate size shows on a cube, a ship and a rock. Meshes need no UVs; the baked shade (vertex colour) still multiplies the colour.
+- **Look at one:** Settings → Debug → Model viewer → Materials tab: cube, sphere, torus, rock and a ship in the picked material under the game's light and grade; drag an object to turn it, drag empty space to turn all, Spin, Ship (next ship). Lamps and windows of the ship keep the game's finish. Pictures for the AI: `Unity.exe -batchmode -projectPath game -executeMethod GD.EditorTools.MaterialsShot.Run -quit` → `out/unity/materials-sheet.png`, one picture per material, `viewer-materials.png` (needs graphics, so not `tools/unity.js run`).
+- **Add one:** a row in `MaterialSetup.Table` (a new look of an existing shader needs no code), then `node tools/unity.js run GD.EditorTools.DebugMenuSetup.Run`. A new shader: copy a small one (`GDToon.shader`), follow the rules above.
 
-## Parts and files
-- **Code is the source.** Every model is built by the Python in `art/` and rebuilt from it; nobody edits a `.blend` by hand (it cannot be merged or reviewed). How to work on a ship: the `ship-model` skill.
-- **Part library.** Everything that repeats (furniture, rows of equipment, machines, roof detail, the gun, the thruster, the lab) is one library part, built once and placed as copies: a new ship reuses the parts and adds only what it lacks. Rows are one standard unit per kind, stretched to fit.
-- **Files for the game, glTF binary (`.glb`):** `game/Assets/_Game/Art/Models/Ships/<ship>.glb` holds the ship's own geometry (hull, detail layer, one mesh per floor), its anchors (`laser_`, `engine_`, `light_`, `lab`) and every copy of a part as an empty node `part:<name>#<n>`; `Models/parts.glb` holds every part once. The game loads the parts once and draws all copies of each in one call (instancing). glTF keeps the material names (paint channels), the anchors and the shared meshes; OBJ keeps none of them.
-- **Budgets count every copy** (`art.budget`): instancing saves memory and draw calls, not triangles.
+### Files and tools
+- **Code is the source.** Models are built by Python in `art/` and rebuilt from it; nobody edits a `.blend` by hand. Spec, rules and check: skill `ship-model`.
+- **Part library:** everything that repeats (furniture, equipment rows, machines, roof detail, gun, thruster, lab) is built once (`kit.part_def`) and placed as copies. Budgets count every copy.
+- **Game files:** glTF binary in `game/Assets/_Game/Art/Models/<Family>/<id>.glb`; ships hold their own geometry, anchors and `part:<name>#<n>` empty nodes; `Models/parts.glb` holds each part once and the game instances them; a model may have its own library `<id>_parts.glb` beside it for parts only it uses (the lab's levels). glTF keeps material names and anchors.
+- **Blender builds / the game adds:** Blender builds the 11 ships, modules, guns, thrusters, stations, rocks, ore, wrecks, salvage, species, the Hush, planets, suns. The game adds paint colours, the player's detail layer, level lamps, vein colour per mineral, engine fire, turning guns, beams, shield hits, break-ups, stars, and the GUI.
+- **Check a model:** `blender -b --factory-startup -P art/check_model.py -- <id|all>` (z-fighting, clipping, normals, aograd, degenerate faces, colours outside the palette; `aograd`: a roof face of 1 cell² or more outside `b.flat()` whose baked AO would fade across it like smoke, estimated from rays: draw big roofs, plates and hull panels inside `b.flat()`; enforced on the models listed in `AOG_MODELS` (the seven fleet2 ships), `--aograd-all` lists the rest; accepted findings in `art/check_baseline.txt`, which may only shrink; `node tools/check.js` runs it when Blender is installed); render `art/render_views.py`, `review.py`, `preview.py`, `check.py`. Look at it over black and next to a ship it meets. Does it read at real size? Is glow only where it has a job?
+- **Check pictures look like the game:** every render goes through `kit.studio()` and `kit.render()` (`art/kit.py` → the Unity look): EEVEE with no shadows, no ray tracing, no AO pass, no bloom (the game adds its soft glow), no lamps, and every material on `GD_Model`, a copy of `GD/Model` and `WorldLook` (key light, the sky gradient as Unity's light probe, the studio sky only on metal, glow after the light, URP's grade). Only the AO bake uses Cycles. Proof: `art/unity_match.py` beside the editor's `BlenderMatchShot` (`design/renders/variants/unity-vs-blender.webp`, Unity left).
+- **Iterate in dev, export final:** `GD_AO=dev` (the default of check pictures) bakes no AO: a mesh a final bake has seen gets that AO back from `out/ao-cache/`, a changed one is white. `GD_AO=final` bakes with `ao.samples`; `export.py` always bakes final and refuses `GD_AO=dev` for the game's folder. The Models page pictures: `art/spec_render.py` (final).
+- **Background and fire:** a star is one art pixel (about 330 on a Full HD screen, 2% warm, one in 24 a plus-shaped glint); grit one art pixel; debris dark low-poly rocks, 12 and 18 a screen, standing still. Engine fire: a three-band tapering flame (light, cyan, see-through tip), longer with thrust, flickering by a pixel.
+- PixelLab no longer draws game pictures.
 
-## Who makes what
-Blender builds every model from Python (the kit in `art/`); the AI models, renders a check picture and shows it. The game adds what changes while you play.
-
-| Blender (by code) | Game code |
-|---|---|
-| The 11 ships from outside, every floor inside | Paint colours (channels 1 and 2 and their dark shades), the detail layer on the player's ship only, level lamps on modules, vein colour per mineral |
-| Modules, guns, thrusters, bolts | Engine fire that grows with thrust, guns turning, shield hits, breaking apart |
-| Stations, rocks, ore, wrecks, salvage | Stars, nebula, moving background |
-| The Hush, alien ships, planets, suns | The GUI (pixel art, `docs/design-system.md`) |
-
-PixelLab no longer draws game pictures. It may come back for music and for concept art that models are built from.
-
-## Ships
-- The Max Fighter, the Nano, the Micro and the Mili are built by the recipe; the other classes still use the first models (`art/ships.py`) until they are rebuilt.
-- The Wakeful fly the human ship classes in their own paint (`factions[].pal`). Every alien species and the Hush have their own models (`11-models.md`).
-
-## Every other model
-Modules, guns, rocks, loot, stations, planets, aliens, the Hush and the Sunlighter base: what each should look like is in `11-models.md`.
-
-## Check a model
-1. Render it: `blender -b --factory-startup -P art/preview.py -- <model> <out>` (view A is the game camera).
-2. Look at it over black and next to a ship it meets in the game. Does it read at real size? Is the glow only where it has a job?
-3. Count triangles (the render prints them) against `art.budget`.
+## Planned
+- Models that exist in `art/` and the Art folder but are not placed in the game yet: aliens, the Hush, black hole, the three other station looks, Sunlighter base (`11-models.md`, `13-races.md`).
+- The six candidate races' models are not exported into the game (`export.py -- <dir> races` would).
+- `art/check_baseline.txt` shrinks to nothing as models are fixed.
+- PixelLab may come back for music and for concept art that models are built from.

@@ -4,20 +4,21 @@ Single-player top-down space game (flat play plane, dark industrial low poly 3D 
 fly it across star systems, collect minerals / salvage, trade for coins and modules at stations and fight NPCs in danger zones.
 Web first (phone + desktop, landscape). No deadline: built galaxy by galaxy (`design/gdd-data.js` → `roadmap`) by one person with Claude Pro.
 
-**Game code has started** in Unity (`game/`), by the tasks of `PLAN.md`; read it first. `garage.html`, `gdd.html` and `ship-rules.js` are design mock-ups, not game code.
+**The game** is Unity in `game/`, built task by task from the board. Into the code: `docs/architecture.md`, then `game/Assets/_Game/App/Sim/FeatureList.cs` (every feature, its data, tick order). `design/gdd.html` (the design document) is a page, not game code.
 
 ## Every session
 
-The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, modeler, reviewer) skip this section and "Answering the user": they do their brief and report.
-1. Use the `work` skill: it reads the task board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), sends the agents and says when to stop.
+The main session is the **orchestrator** of the AI team (`docs/agents.md`). **Subagents** (coder, reviewer, playtester) skip this section and "Answering the user": they do their brief and report.
+1. Use the `work` skill: epics and stories on the board (https://claude.ai/artifact/RwWtGSg5qbeAt8imvCogNK), who builds, where tests run, when to stop.
 2. Read only the files the task needs (table below).
-3. One task at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` and the reviewer passed, and `docs/quality.md` is met.
+3. One story at a time; `/loop continue` may run many. Before saying "done": `node tools/gate.js` passed and you looked at what the player sees. Heavy tests run on GitHub, never on this PC.
 4. Commit and push straight to `main`, no feature branches or pull requests, and never Git LFS (plain git only). Turn the guard on first: `git config core.hooksPath .githooks`.
 
 **Save tokens** (Claude Pro has tight limits):
-- Never read these whole, search them instead: `design/gdd.html`, `design/*-sprites.js`, `design/ship-interiors.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
-- Agents, models and effort: only as the `work` skill's table says (builders default to Sonnet).
+- Never read these whole, search them instead: `design/design.gen.js`, `design/data.gen.js`, `docs/decisions.md`, `art/ships.py` (never `*.glb`, `*.blend`).
+- Agents, models and effort: only as the `work` skill's table says (coders default to Sonnet; models are built by the main session itself with the `modeler` skill, no agent).
 - Check numbers with a script, not by reasoning.
+- **Few words in files:** docs say what is true now, in a few lines, once per story. No history, no reasons, no AI diary.
 
 ## Answering the user
 Think as long as needed, but answer briefly:
@@ -38,7 +39,7 @@ Each fact has one home. Link to it, never copy it.
 | When something is good enough | `docs/quality.md` |
 | Numbers and lists: modules, ships, loot, zones, roadmap, open questions | `design/gdd-data.js` |
 | How a mechanic works | `docs/design/*.md` |
-| What was decided, when and why | `docs/decisions.md` (append one line, never rewrite) |
+| What the user decided, and choices that are hard to undo | `docs/decisions.md` (by topic, one short line; a new decision replaces the old line) |
 | How the GUI looks and why | `docs/design-system.md` |
 | Work by other people that we must credit | `docs/credits.md` |
 | The world, its secret, how texts sound | `docs/design/09-world.md`, `design/story-data.js` |
@@ -57,28 +58,22 @@ Each fact has one home. Link to it, never copy it.
 
 | Path | What |
 |---|---|
-| `design/gdd.html` | Visual design document and playable space view (https://claude.ai/artifact/5tKRTxe46hnQH1cAGTz7zX) |
-| `design/garage.html` | Playable garage (https://claude.ai/artifact/ScEJ4v25MAtJmpHmnx47ak) |
-| `design/fleet.html` | Fleet page (https://claude.ai/artifact/CHRVDcqafoTpWjnCqeBvtL) |
-| `design/ship-rules.js` | Ship rules as pure code. Test: `node design/ship-rules.test.js` |
-| `design/ship-sprites.js`, `ship-interiors.js`, `world-sprites.js`, `station-sprites.js` | Old pixel sprites drawn by code; the design doc shows them until it is redrawn in 3D |
+| `design/gdd.html`, `design/design.gen.js` | The design document (https://claude.ai/artifact/5tKRTxe46hnQH1cAGTz7zX): a small page with no text of its own; it draws `docs/design/*.md` (pictures, Built, Planned), the 11 ship classes, the roadmap and the open questions. `node tools/docs.js` writes `design.gen.js` from the docs |
 | `art/` | Blender kit (Python) that builds every 3D model by code and exports it into `game/Assets/_Game/Art/Models/`. Art rules: `docs/design/06-art-style.md`; how: skill `ship-model` |
 | `data/` | All game data the game reads, one JSON file per topic (`ships`, `flight`, `layers`; the rest moves out of `design/gdd-data.js` when the game first needs it). `node tools/data.js` copies it into `design/data.gen.js` for the design pages |
-| `design/renders/` | Blender renders of the models for the design doc |
-| `design/ship-view.js`, `hud.js` | Helpers to show sprites; the parts of the GUI and the locked pixel size |
-| `design/drafts/` | PixelLab drafts the design doc still shows (lab, faces, story) |
+| `design/renders/` | Pictures of the design doc: Blender renders of the models (`spec/`) and screens of the game (`gdd/`) |
 | `CLAUDE.md`, `.github/`, `.githooks/`, `.claude/`, `.gitattributes`, `.gitignore`, `.env.example`, `global.json`, `package.json`, `package-lock.json`, `LICENSE`, `README.md` | Workflows (each starts with its purpose), the pre-commit guard, the AI team's setup (a hook writes missing `.meta` files in cloud sessions), repo settings, the .NET SDK pin, npm commands, licence, readme |
 | `design/board.html` | The page of the board. Its tasks live in its database |
-| `design/ore-rank/` | Ore rock ranking page (https://claude.ai/artifact/EV6k649LL4wDA2QAKJJoLS): the user's A–F picks in its database (round 1 `ranks`, round 2 `ranks2`); delete after the pick |
+| `design/proposals.html` | Design proposals page (https://claude.ai/artifact/Ujg9LmDb4VmrWZWp7eKBjH): ideas per screen, the user's ★ picks in its database (`picks`); a topic's ideas are deleted once built |
+| `design/playplan.html` | Play plan page (https://claude.ai/artifact/ELcKs5LNGL9SkoWBEPzTuB): the year step by step (`balance.year`, `balance.path`) plus a cheat sheet of ships, ores, modules, species, systems, bosses; republish with `gdd-data.js`, `data.gen.js`, `story-data.js` and the renders it shows |
 | `design/questions.html` | Questions page (https://claude.ai/artifact/RBBttCXnKD2aciTcdrkNd4): open questions, the user's picks in its database |
-| `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
+| `tools/check.js`, `tools/check/`, `tools/balance.js`, `tools/playthrough.js`, `tools/ship-rules.js`, `tools/docs.js`, `tools/dotnet.js`, `tools/db.js` | All automatic checks, `npm run check`, one file per topic in `check/` (GitHub runs them too); plays the whole year in numbers with the ship rules as code (`node tools/ship-rules.test.js`); an AI player plays the built game on the Sim and times it against the year plan, `npm run playthrough` (long runs: `nightly.yml` on GitHub); writes `design/design.gen.js`; builds and tests the Sim with dotnet, `npm run test`; writes the server's `schema.sql` and `types.ts` from its migrations |
 | `tools/agent-guard.js` | The agents' hook: no git writes, no secret files, read-only agents write only their memory |
-| `tools/gate.js`, `tools/ci.js` | Every machine check on a change before review (the `work` skill's gate); waits for GitHub runs without burning the API limit |
+| `tools/gate.js`, `tools/ci.js`, `tools/smoke.js` | Every machine check on a change before review (the `work` skill's gate); waits for GitHub runs without burning the API limit; the live server's smoke test after a deploy |
 | `tools/guard.js`, `tools/version.js` | Security guard before every commit (`docs/security.md`); the version `0.1.N` from git tags |
 | `tools/unity.js`, `tools/play.js`, `tools/sim.js`, `tools/unity-meta.js`, `tools/cloud-setup.sh` | Unity command line on the PC: `node tools/unity.js` (commands: `docs/operations.md`); `npm run play -- <scenario>` plays the web build in headless Chromium, `npm run sim -- <scenario>` plays it on the Sim in seconds (`docs/testing.md`); writes missing `.meta` files, `npm run fix`; what a cloud session installs |
 | `game/` | The game: Unity 6.7 LTS project, our code in `game/Assets/_Game/`; rules for working in it: `game/CLAUDE.md`. Unity only on the PC (`node tools/unity.js`) and on GitHub |
 | `tests/` | Tests across features: `saves/` holds old saves that must keep loading (a dotnet test reads every file); `scenarios/` holds whole-game scenarios (`npm run sim`, `npm run play`) |
-| `PLAN.md` | The plan for moving to Unity, task by task; deleted when done |
 | `server/` | Cloudflare Worker + D1 (`npm run server`, `npm run typecheck`). `GET /health` and the guest save (`GET`/`PUT /save`, `npm run test -w server`); accounts in M6; the plan is in `docs/architecture.md` |
 | GitHub | https://github.com/EbrithilNogare/galaxy-drifters (public; CC BY-NC-ND 4.0: `LICENSE`). The Check action runs `tools/check.js` on every push |
 
@@ -89,11 +84,11 @@ Each fact has one home. Link to it, never copy it.
 - **Balance:** after changing any price, stat, reward or enemy, run `node tools/balance.js` (`docs/design/08-progress.md`).
 - The user reads **visuals**, the AI reads **text**. When design changes:
   1. update `design/gdd-data.js` (numbers/lists) and/or `docs/design/*.md` (rules),
-  2. log it in `docs/decisions.md`,
-  3. make sure `design/gdd.html` still renders it, then republish the artifact with `gdd-data.js` and `data.gen.js` (same link).
-- **The game must not look made by AI.** Think like an art director first: what is this for, what in the world would answer it? Then build it only from the design system, which the user chose. Never restyle what the user already likes.
-- **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model). No PixelLab for game pictures. Every model has a text spec `art/specs/<id>.md` above its code: change spec → code → export → render (`06-art-style.md` → Model spec); the user steers on `design/models.html` (https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH; `node tools/models.js pack <dir>`).
-- Section ids are shared: `§ship`, `§build`, `§modules`… appear in the artifact, in `gdd-data.js` `sections`, and as doc headings.
+  2. log the user's decision in `docs/decisions.md`,
+  3. make sure `design/gdd.html` still renders it, then run `node tools/docs.js` and republish the artifact with `gdd-data.js`, `data.gen.js` and `design.gen.js` (same link).
+- **The game must not look made by AI.** Never build the first, intuitive take: think like an art director and a player first (what is this for, what in the world would answer it, what would players enjoy?), weigh a few variants, then build it only from the design system, which the user chose. It is a game, not a web form. Never restyle what the user already likes.
+- **3D models:** Blender builds them by code (the kit in `art/`); the AI renders a check picture and shows it (`docs/design/06-art-style.md` → Check a model; how: skill `modeler`). No PixelLab for game pictures. Every model has a text spec `art/specs/<id>.md` above its code: change spec → code → export → render (`06-art-style.md` → Model spec); the user steers on `design/models.html` (https://claude.ai/artifact/M3wB6NvSt8TaLpQTS64aUH; `node tools/models.js pack <dir>`).
+- Section ids are shared: `§ship`, `§build`, `§modules`… are the headings of `docs/design/*.md`; the page makes each one an anchor (`gdd.html#ship`).
 - Controls: point-to-move (hold = steer toward pointer, tap = fly to spot). No stick.
 - Invented names are fine; keep real names for common tier 1–2 stuff, invented for tier 3+.
 - No React. UI is uGUI built from C# (see `docs/architecture.md`).

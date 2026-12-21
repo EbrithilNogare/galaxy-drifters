@@ -8,25 +8,30 @@ using UnityEngine.Rendering;
 
 namespace GD.EditorTools
 {
-    /// <summary>Project settings by code (PLAN.md decision 14): node tools/unity.js run GD.EditorTools.ProjectSetup.Run
+    /// <summary>Project settings by code (docs/decisions.md 2026-12-09, assets by code): node tools/unity.js run GD.EditorTools.ProjectSetup.Run
     /// Safe to run again; commit everything it changes.</summary>
     public static class ProjectSetup
     {
         public const string BootScene = "Assets/_Game/App/View/Boot.unity";
-        const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
+        public const string RenderAsset = "Assets/Settings/Mobile_RPAsset.asset";
         const string ShipModel = "Assets/_Game/Art/Models/Ships/nano.glb"; // the ship a new game flies (SaveData.Flying); a test keeps them equal
         const string PartsModel = "Assets/_Game/Art/Models/parts.glb";
 
         public static void Run()
         {
             Rendering();
+            LookSetup.Run(RenderAsset); // no shadow maps; the volume profile the game camera grades with (Core/View/Resources/WorldLook.asset)
             Models();
+            LookSetup.Materials(); // the models' materials finished from data/light.json (Art/Finishes, Core/View/Resources/WorldFinishes.asset): after the import, which they point into
             Player();
+            Background();
             Boot();
             SolSetup.Run(); // Sol's model list (Features/Sol/View/Resources)
             MiningSetup.Run(); // Mining's and Combat's model lists (Features/*/View/Resources)
             CombatSetup.Run();
-            UiKitSetup.Run(); // the pixel font assets and TextMesh Pro's settings (UI/Resources)
+            FitSetup.Run(); // the module models the Fit screen renders (Features/Fit/View/Resources)
+            ShipSetup.Run(); // a model for every ship class (App/View/Resources): the player's ship follows the class flown
+            UiKitSetup.Run(); // the font asset and TextMesh Pro's settings (UI/Resources)
             DebugMenuSetup.Run(); // the model catalog and the viewer scene; adds the scene to the build list after Boot
             AssetDatabase.SaveAssets();
             Debug.Log("ProjectSetup: done");
@@ -57,7 +62,14 @@ namespace GD.EditorTools
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
         }
 
-        /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (PLAN.md §12).</summary>
+        /// <summary>The game keeps running when the window or tab loses focus, in menus too (user, 2026-12-12). The game also sets <c>Application.runInBackground</c> when it starts. Run alone: node tools/unity.js run GD.EditorTools.ProjectSetup.Background.</summary>
+        public static void Background()
+        {
+            PlayerSettings.runInBackground = true;
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Name, IL2CPP on phones, no splash, our web template, no template leftovers. The bundle id waits for the user (board card store-release).</summary>
         static void Player()
         {
             PlayerSettings.productName = "Galaxy Drifters";
@@ -74,8 +86,24 @@ namespace GD.EditorTools
             foreach (var target in new[] { NamedBuildTarget.WebGL, NamedBuildTarget.Android, NamedBuildTarget.iOS })
                 PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+            Landscape();
             EditorBuildSettings.RemoveConfigObject("com.unity.input.settings.actions");
             EditorBuildSettings.RemoveConfigObject("com.unity.dt.app-ui");
+        }
+
+        /// <summary>The Android and iOS builds turn with the phone but only between landscape left and right (docs/design/07-ui-controls.md). Unity keeps one
+        /// orientation setting for the Player, which web and desktop ignore, so this changes nothing for them. Run alone: node tools/unity.js run GD.EditorTools.ProjectSetup.Landscape.</summary>
+        public static void Landscape()
+        {
+            // Written through the settings asset itself: the PlayerSettings setters left ProjectSettings.asset unsaved in a batch run.
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            so.FindProperty("defaultScreenOrientation").intValue = (int)UIOrientation.AutoRotation;
+            so.FindProperty("allowedAutorotateToPortrait").boolValue = false;
+            so.FindProperty("allowedAutorotateToPortraitUpsideDown").boolValue = false;
+            so.FindProperty("allowedAutorotateToLandscapeLeft").boolValue = true;
+            so.FindProperty("allowedAutorotateToLandscapeRight").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>Boot.unity holds only the GameRoot; everything else is spawned by code.</summary>

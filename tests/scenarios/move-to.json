@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "move-to",
-  "note": "Point to move: a tap at (10, 0), ten cells east. The Nano (5 cells a second) turns its nose from north to east, flies there, brakes, says ship.arrived once and stops on the spot; the camera follows it and the near motes drift past.",
+  "note": "Point to move: a tap at (10, 0), ten cells east. The Nano (5 cells a second) turns its nose from north to east, flies there, brakes, says ship.arrived once and stops on the spot; the camera follows it and the grit and the debris drift past.",
   "start": { "seed": 1 },
   "steps": [
     { "at": 0, "snapshot": "start" },

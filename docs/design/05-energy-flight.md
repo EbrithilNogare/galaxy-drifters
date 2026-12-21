@@ -1,28 +1,43 @@
 # §space — Flight
 
-Power rules: see `01-ship.md`.
+The flight view, how a ship flies, the camera, the background layers, jumps and saving. Numbers: `data/flight.json`, `camera.json`, `layers.json`, `pilotflight.json`, `jump.json`. Code: `Features/Flight`, `Features/Jump`, Core `GameCamera`, `Dust`, `Starfield`.
 
-## §space — Flight view
-- Gameplay is 2D on one flat **play plane**, drawn as low poly 3D (`06-art-style.md`); the camera follows the ship.
-- On the plane (move 1:1 with the world): ship, NPCs, rocks, wrecks, stations.
-- Behind it, deeper layers drift slower: near motes ×0.7, nebula ×0.25, planets ×0.06, stars ×0.01 (`data/layers.json`).
-- Ship is small on screen (a Micro ≈ 3 grid cells, ~10% of height) so you see lots of space to search.
-- Rocks: one small size. Click one to pick it up (see `02-resources.md`).
-- Wrecks are rare: 1 for every 100 living ships (`spaceView.wrecksPerShip`), plus the ships you destroy.
-- The background is dim and low in contrast, so rocks and ships stand out.
+![Flying in Sol](../../design/renders/gdd/flight.webp)
 
-## Flight
-- Top-down, arcade-Newtonian: thrust adds velocity, light drag so the ship drifts but settles.
-- speed = ship base speed + thrust ÷ ship mass (less when the battery is empty). Ships fly without engines too. Built (task m1-fly): the base speed only; thrust ÷ mass joins with fitting (M3).
-- Point to move, in numbers (`data/flight.json`, which the design doc's playable space view reads too): the velocity eases toward the wanted one (`steer` per second); the wanted speed is the top speed, or the distance × `approach` near the point, so the ship slows down; closer than `arrive` px it has arrived (`ship.arrived`) and light `drag` settles it a few pixels short of the point (`approach` 0.55 brakes without overshoot, user 2026-12-10). The nose follows the velocity (`turn` per second) once faster than `turnFrom` px a second. Distances and speeds are Full HD pixels; 20 px = one grid cell, the Sim's unit.
-- Camera: follows ship, **fixed north-up**; the ship model turns freely. Looks almost straight down, about 24° tilted, fixed height, zoom by wheel or pinch (07-ui-controls.md) (`gdd-data.js` → `art.camera`).
-- No heat to manage on the ship in v1. System effects (heat, dark, radiation): `03-universe-zones.md`.
+## Built
+### Flight view
+- The game is 2D on one flat **play plane**, drawn as low-poly 3D (`06-art-style.md`). It is a Unity 3D scene; the design document shows pictures of it and has no playable space view.
+- On the plane (move 1:1 with the world): ships, rocks, wrecks, the station.
+- Ships are small (a Micro about 3 grid cells, ~10% of the screen height) so you see lots of space.
+- The background stays dim so rocks and ships stand out. Behind the plane, deeper layers drift slower (`data/layers.json`, parallax):
+  - grit ×0.8 and ×0.5 and dark scrap (debris) ×0.75 and ×0.45: real low-poly things standing still at the depth their parallax gives, so only the camera moves them;
+  - planets and Sun ×0.06 (the sky, `03-universe-zones.md`), stars ×0.01 (one art pixel each, a few plus-shaped glints).
+- The `nebula` layer is in the data but nothing draws it.
 
-## Jumps
-- Every system is a **hexagon** (`universe.systems`). Fly out through one of its six sides, jump (10 s, one fuel cell) and arrive at the matching side of the neighbour on that side. Then fly across, about 60 s in a Nano, to jump again. A side with no neighbour is the edge of the galaxy.
-- One cell takes you one system. Cells are yours, not the ship's: they sit in the lab's **cell store**, which holds 4 at the start and up to 100 when upgraded (`10-lab.md`). Cells are bought at stations or made in the lab (`10-lab.md`). Gas is everywhere, so you can never get stuck.
-- Cargo stays when you jump.
-- One hexagon of each galaxy is its **black hole**; it leads to the next galaxy's black hole and back. Only your ship can cross, after the Sunlighter base (`09-world.md`). The black-hole hexagon is a normal system you fly through: the hole in the middle (fly into it to cross), no station, few rocks, enemies around.
+### Camera
+- Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, **north up** (the ship model turns freely).
+- Zoom by mouse wheel or two-finger pinch. The game starts fully zoomed out (`zoomMax`, `data/camera.json`); the closest zoom follows the flown ship: its `length` (`data/ships.json`) fills `fill` of the screen's height, recomputed when another ship is boarded (the zoom is clamped into the new range). The camera keeps the ship (drawn `heights.player` up) on the middle of the screen at every zoom. Over a screen frame or a button nothing zooms.
 
-## Saving
-At any station, or after 30 s out of combat. You get home only by flying or dying.
+### Flight
+- Top-down, arcade-Newtonian: velocity eases toward the wanted velocity, light drag, so the ship drifts and settles.
+- Wanted speed = top speed, or distance × `approach` near the point, so it slows without overshoot. Closer than `arrive` px it has arrived. The nose follows the velocity.
+- Top speed = fitted engines' thrust ÷ the class's mass (`01-ship.md` → Engines): no engine, no flight. A move order to a ship with no engine is refused with a line ("No engine fitted: this ship cannot fly.", `flight.json` `noticeSeconds`) and a course in progress ends when the speed becomes 0. Without the Fit feature a ship flies at its class's speed with a standard M1 engine in every slot (`ShipSpeeds`).
+- Distances and speeds are Full HD pixels; 20 px = one grid cell, the Sim's unit.
+- No heat to manage on the ship. A thruster burns an engine flame that grows with thrust.
+- Controls (point to move, WASD): `07-ui-controls.md`.
+
+### Jumps between systems
+- **The jump drive** is the pilot's, not a module: owned once, it works in every ship (saved as `pilot.jump`). Past Mars gives it: Missions says the event its data builds, `data/jump.json` `giveEvents` names the events that give it, and Jump's gift system runs after Missions (events live one tick; a loaded save with the mission done gets it again). The Debug menu's "Jump drive" still does too.
+- Inside a neighbour's arc of the jump ring (`03-universe-zones.md` → Jumps) a panel shows at the bottom centre (over the daily reward's panel when both show: `HudSlots.Bottom`): the HUD's hexagon key (an arrow in its middle, toward the neighbour), "Jump to" and the neighbour's name, and what it costs (one cell, how many the store holds). Press Jump (no pick: the arc says where); the key shows a stop mark, and ten lights fill over the charge-up (`chargeSeconds`, 10 s) with the seconds left. A hit on the ship (a laser or a rim rock), leaving the arc or a second press cancels it.
+- A press that does nothing says why in an amber line at the top for `noticeSeconds` (3 s), as the other refusals do: no drive (the Map's words, "No jump drive yet. Earth sends none."), not in an arc, no fuel cell; a cancelled charge says why too.
+- At the end one fuel cell leaves the lab's store (Core `Cells`), the clock stops, the screen washes out in cyan light for `flashSeconds` (0.6 s; the 10 s hyperspeed effect is still to come; when the next system cannot be built the light fades out again and the game goes on), and the game is saved and built again in the next system from that save, the ship standing in that system's arc that faces back at 0.9 of its radius. Cargo, cells, the ship and everything else stay; the achievements count the jump.
+- Sol has an arc to the Narrows (built) and none to the Shallows (not yet); the picture (`out/unity/jump.png`) and the tests of the panel use a made-up neighbour.
+
+### Saving
+- The game saves on the device every 15 s while playing, when the page or app is left, and at quit (`12-save.md`). There is no "home": you get back by flying or by dying.
+
+## Planned
+- **The jump itself** is a 10 s hyperspeed effect (built: a short flash); crossing a black hole is a 10 s tunnel of warping space, never skippable.
+- **Fuel cells** are yours, not the ship's: they sit in the lab's cell store (4 at the start, 100 at the top level), bought at stations or crafted from gas (`10-lab.md`). Gas is everywhere, so you can never get stuck.
+- **Black-hole crossing** to the next galaxy after the Sunlighter base (`09-world.md`).
+- **System effects** on flight: Heat lowers top speed 30% (`03-universe-zones.md`).

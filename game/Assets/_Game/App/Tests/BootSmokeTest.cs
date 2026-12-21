@@ -1,6 +1,7 @@
 using System.Collections;
 using GD.App.View;
 using GD.Core.Sim;
+using GD.Features.Mining.Sim;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -23,7 +24,12 @@ namespace GD.App.Tests
             Assert.NotNull(root, "Boot has no GameRoot");
             var sim = root.Driver.Sim;
             Assert.Greater(sim.Tick, 0, "the clock steps the Sim");
-            Assert.AreEqual(sim.World.Bodies.Count, root.Bodies.Count, "every entity with a body is drawn, and nothing else is");
+            foreach (var id in root.Bodies.Entities)
+                Assert.IsTrue(sim.World.Alive(id) && sim.World.Bodies.Has(id), $"entity {id} is drawn but has no body in the Sim");
+            var rocks = sim.World.Find<Rock>();   // Mining draws only the rocks near the ship (data/mining.json near): a far rock may be undrawn, nothing else may
+            for (var id = 1; id < sim.World.NextId; id++)
+                if (sim.World.Bodies.Has(id) && (rocks == null || !rocks.Has(id))) Assert.IsTrue(root.Bodies.Drawn(id), $"entity {id} has a body but is not drawn");
+            Assert.IsTrue(root.Bodies.Drawn(1), "the player's ship is drawn");
 
             sim.Send(new Command(Commands.MoveTo, 1, new Vec2(5, 5))); // the command path; what a feature does with it is the feature's test
             var tick = sim.Tick;

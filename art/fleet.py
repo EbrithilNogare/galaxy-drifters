@@ -6,7 +6,7 @@ import bpy
 import kit
 from kit import B, part_def, tri_count
 from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
-                     decal_rect, slope_dashes, greeble, Props, lab_room, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
+                     decal_rect, bridge, portholes, greeble, Props, place_lab, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
 
 POD_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 # the two-tier body: keel, chine (the plan's outline), lower wall up to a ledge at floor 2, the upper hull, its sloped edge and the roof
@@ -47,7 +47,7 @@ def maxf_hull(b, S):
          (lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1]), (-lerp_table(sp, y)[0] * .6, lerp_table(sp, y)[1])], ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
     b.lathe((0, 4.25, 1.85), (0, 4.25, 2.2), [(0, .32), (.4, .3), (1, .12)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')     # sensor head
     for k in range(5):                                                                    # radiator slots along the ridge
-        decal_rect(b, (0, 2.9 - k * 1.1, 2.03 + .006), (.55, .5), (0, 0, 1), 'metal_black')
+        decal_rect(b, (0, 2.9 - k * 1.1, 2.03 + .012), (.55, .5), (0, 0, 1), 'metal_black')
 
     # roof: armour plates in colour 1 beside the spine, accent stripes, skylights of both decks on the upper slopes
     def roof():
@@ -58,13 +58,13 @@ def maxf_hull(b, S):
         decal_rect(b, (.92, .3, 1.66), (.05, 5.6), (0, 0, 1), 'paint_2')
     b.sym(roof)
     for i, j in ((6, 7), (8, 9)):                                                         # windows: right and left upper slope
-        slope_dashes(b, H, i, j, 3.3, 2.0, 4, .35, .6, 'window')
-        slope_dashes(b, H, i, j, -1.1, -2.3, 3, .35, .6, 'window')
-        slope_dashes(b, H, i, j, 5.4, 3.9, 3, .35, .6, 'window_cool')
+        portholes(b, H, i, j, 3.3, 2.0, 4, .35, .6)
+        portholes(b, H, i, j, -1.1, -2.3, 3, .35, .6)
+        bridge(b, H, i, j, 5.4, 3.9, 3, .35, .6)
     for sx in (-1, 1):                                                                    # crew airlocks on the ledges at the waist, seen from above
         x = sx * 2.65
         decal_rect(b, (x, .45, LEDGE + .028), (S.u(3.6), S.u(3.6)), (0, 0, 1), 'hazard')
-        decal_rect(b, (x, .45, LEDGE + .032), (S.u(2.6), S.u(2.6)), (0, 0, 1), 'metal_black')
+        decal_rect(b, (x, .45, LEDGE + .036), (S.u(2.6), S.u(2.6)), (0, 0, 1), 'metal_black')     # .008 over the hazard: still apart when the Hush shrinks it
         decal_rect(b, (x, -.1, LEDGE + .03), (.06, .06), (0, 0, 1), 'lamp_y')
 
     # engine house: a raised block over the engine slots with a radiator deck in colour 1
@@ -88,7 +88,6 @@ def maxf_hull(b, S):
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.2), ((x0 + x1) / 2 + (x1 - x0) / 4, -.2), (x1, .12), (x1, 1.12),
                      (x1 - .28, POD_TOP), (x0 + .28, POD_TOP), (x0, 1.12), (x0, .12)], POD_MATS)
             pods.append(P)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 6, .25, .55, 'window')        # crew windows on the outer slope
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')
         for f in S.fins:                                                                  # the plan's fins: swept blades, below the gun barrels
@@ -109,6 +108,7 @@ def maxf_detail(b, S):
     k = 0
     def g(x0, y0, x1, y1, z, h, **a):
         nonlocal k; k += 1
+        a['density'] = a.get('density', .75) * .5                                          # half the roof machinery (user, 2026-12-11)
         greeble(b, S, x0, y0, x1, y1, z, h, seed=k, avoid=avoid, **a)
     for sx in (-1, 1):
         lo, hi = sorted((sx * .95, sx * .2))                                              # roof between the spine and the plates
@@ -132,19 +132,20 @@ def maxf_detail(b, S):
     for sx in (-1, 1):
         for bar in S.bars:
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.12, .12):
+            for dy in (0,):
                 b.box(sx * ((bar['x0'] + bar['x1']) / 2 + .1), yc + dy, .55 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     # antennas on the spine and a dish on the engine house
-    for y in (3.3, -1.4):
+    for y in (-1.4,):
         b.box(.25, y, 2.04, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.25, y, 2.04 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')
     b.lathe((-1.1, -4.2, 2.0), (-1.1, -4.2, 2.0 + S.u(2.2)), [(0, S.u(.6)), (.5, S.u(.6)), (.55, S.u(2.6)), (1, S.u(2.9))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
 def maxf_floor(b, S, f):
     """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
-    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, art.lights) only where people work: the lab,
+    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, data/lights.json) only where people work: the lab,
     the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
     K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1)
     z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts
+    iw = lambda y: wall(y) - S.wall                                                       # the inner face of the side wall: rows stand against it
     D, lab_y, t = K.D, K.lab_y, K.t
     P.walk(-2.45, hy + .12, 2.45, hy + .42)                                               # cross walkway in front of the grid
 
@@ -202,12 +203,12 @@ def maxf_floor(b, S, f):
                     low_wall(wall(sy) + .14, sy + e * .26, 4.0, sy + e * .26, .3)
                 P.door(wall(sy) - u(.3), sy, 90, w=3.0)
             # along the side: space suits, lockers, an airlock under the roof hatch, terminals, the stairs up, power cells
-            P.bank(wall(2.5), 2.5, wall(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
-            P.bank(wall(1.15), 1.15, wall(.95), .95, .6, 2.0, 'lockers', side=-1)
+            P.bank(iw(2.5), 2.5, iw(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
+            P.bank(iw(1.15), 1.15, iw(.95), .95, .6, 2.0, 'lockers', side=-1)
             P.airlock(2.65, .45)
-            P.bank(wall(-.1), -.1, wall(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
+            P.bank(iw(-.1), -.1, iw(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
             P.stairs(wall(-2.0) - u(1.0), -2.0, 0)
-            P.bank(wall(-2.6), -2.6, wall(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
+            P.bank(iw(-2.6), -2.6, iw(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0), 3.4, 'cool', 9)
             # engine room at the stern: coolant tanks, conduits from the engine slots, screens on the stern wall
             P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
@@ -218,10 +219,10 @@ def maxf_floor(b, S, f):
         else:
             P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
             # along the side: computer racks at the front, life support at the back, the stairwell from deck 1
-            P.bank(wall(3.4), 3.4, wall(1.9), 1.9, .6, 2.2, 'servers', side=-1)
+            P.bank(iw(3.4), 3.4, iw(1.9), 1.9, .6, 2.2, 'servers', side=-1)
             P.rail(wall(-1.65) - u(2.1), -1.65, wall(-1.65) - u(2.1), -2.35)
             P.rail(hx + .45, -1.65, wall(-1.65) - u(.3), -1.65)
-            P.bank(wall(-2.55), -2.55, wall(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
+            P.bank(iw(-2.55), -2.55, iw(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0) + .05, 3.4, 'cool', 10)
             # power room at the stern: machines with a lit top, capacitor banks
             P.machine(1.85, -4.3, 3.2, 4.2, 2.4, glow='mod_power_glow')
@@ -308,11 +309,10 @@ def nano_hull(b, S):
     decal_rect(b, (0, -2.95, 1.126), (.8, .07), (0, 0, 1), 'paint_2')
     hx, hy = NANO_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .958), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .22, .96), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .22, .967), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.2, -.9, 3, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.5, -2.2, 2, .3, .6, 'window')
+        bridge(b, H, i, j, 1.2, -.9, 3, .3, .6)                                         # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.5, -2.0), (.5, -2.0), (.6, -2.15), (.6, -2.95), (.45, -3.1), (-.45, -3.1), (-.6, -2.95), (-.6, -2.15)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
@@ -333,7 +333,6 @@ def nano_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
                      (x1 - .2, NANO_POD_TOP), (x0 + .2, NANO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 5, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx, (ys[0] + ys[-1]) / 2, NANO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -348,92 +347,169 @@ def nano_hull(b, S):
     return H, [(gx, gy, z + NANO_MOUNT)]
 
 def nano_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
-    avoid = [(NANO_GUN[0], NANO_GUN[1], .4), (*NANO_AIRLOCK, .3)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=40 + k, avoid=avoid, **a)
-    g(-.36, -1.8, -.2, 1.3, .95, S.u(1.2), density=.8)                                    # between the ridge and the plates
-    g(.2, -1.8, .36, 1.3, .95, S.u(1.2), density=.8)
-    g(-.8, 1.5, .8, 2.05, .93, S.u(1.0), density=.7)                                       # in front of the plates
-    g(-.5, -3.0, .5, -2.1, 1.12, S.u(1.4), density=.9, paint=0)                            # engine house roof
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries a quarter of the Micro's roof machinery per area:
+    a cable run on each strut, one antenna and one dish."""
     for sx in (-1, 1):
-        lo, hi = sorted((sx * 1.5, sx * 1.85))
-        g(lo, -1.65, hi, 1.3, NANO_POD_TOP, S.u(1.2), density=.8)                          # pod roofs
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
-                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .42 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
+            b.box(sx * (bar['x0'] + bar['x1']) / 2, yc, .42 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(.5, 1.0, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.5, 1.0, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.3, -1.75, .95), (.3, -1.75, .95 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
+ROOM_H = 2.8           # metres: the rooms' walls inside a deck (above a door frame's 2.6 m)
+
+# The crew's own furniture (spec nano.md -> Crew and rooms), drawn straight into the floor mesh (no new library parts): metres, local,
+# a piece faces -y (its front, where you sit or stand), its back at +y, like the rows against a wall.
+def sofa(D, x, y, rot, L=2.6):
+    with D._at(x, y, rot):
+        D.box(0, .05, L - .06, .8, .22, D.DK)
+        D.box(0, -.02, L - .44, .72, .22, 'mod_cargo', z=.22, chamfer=.06)
+        D.box(0, .3, L - .44, .22, .55, 'mod_cargo', z=.44, chamfer=.06)
+        for e in (-1, 1): D.box(e * (L / 2 - .1), 0, .2, .8, .4, D.M, z=.22)
+        D.face(0, -.41, .06, L - .2, .03, D.GLOW)
+
+def bed(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .95, 2.05, .3, D.DK)
+        D.box(0, 0, .9, 2.0, .16, D.L, z=.3)
+        D.box(0, -.25, .88, 1.4, .1, D.Y, z=.46); D.box(0, .75, .6, .35, .1, D.L, z=.46)
+        D.box(0, 1.0, .95, .08, .9, D.M)
+
+def treadmill(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .8, 2.0, .18, D.DK); D.face(0, 0, .182, .55, 1.7, 'metal_black', (0, 0, 1))
+        for e in (-1, 1): D.box(e * .36, .85, .06, .06, 1.2, D.M)
+        D.box(0, .85, .8, .25, .08, D.M, z=1.2); D.face(0, .72, 1.3, .4, .14, 'screen')
+
+def weights(D, x, y, rot):
+    with D._at(x, y, rot):
+        D.box(0, 0, .4, 1.2, .45, D.M, top=D.L)
+        for e in (-1, 1): D.box(e * .45, .55, .06, .06, 1.2, D.DK)
+        D.box(0, .55, 1.6, .05, .05, 'metal', z=1.1)
+        for e in (-1, 1): D.box(e * .62, .55, .06, .35, .35, D.DK, z=.93)
+
+def washroom(D, x, y, rot, w, d):
+    """The bathroom: a closed box (shower and toilet inside), its door on the front (-y)."""
+    with D._at(x, y, rot):
+        D.box(0, 0, w, d, 2.6, D.L, top=D.M)
+        D.face(-w / 4, -d / 2 - .01, 1.05, .9, 2.1, D.DK); D.face(-w / 4, -d / 2 - .025, 2.2, .7, .05, D.GLOW)
+        D.face(w / 4, 0, 2.602, w * .35, d * .3, D.DK, (0, 0, 1))
+
 def nano_floor(b, S, f):
-    """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab sits in front of
-    the grid (scaled to fit), two seats at its door; the side walls carry lockers, suits and screens, an airlock under the roof hatch;
-    the engine room is behind the grid; the two pods are dark machinery (power and fuel). Furniture and the lab are library parts."""
+    """The one deck, planned like a real place (spec nano.md -> Crew and rooms): crew of 5. Corridors run beside the grid; the rooms
+    fill the strips between the grid and the hull and the two pods, behind 2.6 m walls with doorways: bridge, server room, mess and
+    galley, gym, airlock lobby, workshop, life support; the right pod holds the cabins and the bathroom, the left pod the store and
+    the fuel. The lab sits in front of the grid (scaled to fit), the engine room behind it, the nose is a closed sensor bay.
+    The grid and the engine tile never move. Library parts only where one exists; the crew's own pieces are drawn into the floor."""
     K = deck_core(b, S, f)
     z, u, P, cut, low_wall, wall, hx, hy = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy
     L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
+    Dr = Props(b, S, z, direct=True)                                                      # pieces drawn into the floor
+    RW, CW = .72, .695                                                                    # the rooms' wall (x of its middle), the corridor's outer edge
+    PW, PC = 1.55, 1.525                                                                  # in a pod: the rooms' wall, the corridor's outer edge
+    FRONT, MID, REAR = (.87, 1.58), (-.76, .57), (-1.62, -1.06)                           # the strip's three stretches between the strut passages
     P.walk(-.93, L.walk[0], .93, L.walk[1])                                               # cross walkway in front of the grid
     P.walk(-.93, -hy - .31, .93, -hy - .1)                                                # and behind it
-
     struts = K.struts
-    def pod(poly):
-        xs = [x for x, _ in poly]; ys = [y for _, y in poly]
-        x0, x1 = min(xs) + S.wall, max(xs) - S.wall
-        ya, yb = min(ys) + .45, max(ys) - .45
-        xc = (x0 + x1) / 2
-        P.walk(xc - .08, ya - .25, xc + .08, yb + .25)
-        for sy in struts:
-            P.walk(x0, sy - .13, xc - .08, sy + .13)
-        gaps = sorted(struts)
-        P.bank(x1, ya, x1, yb, 1.0, 3.2, 'cells', side=-1)                                # power cells along the outer wall
-        for ya_, yb_ in ((ya, gaps[0] - .22), (gaps[0] + .22, gaps[1] - .22), (gaps[1] + .22, yb)):
-            P.bank(x0, ya_, x0, yb_, .8, 3.0, 'pipes', side=1)                            # pipe walls on the inner wall
-        P.bank(xc - .3, yb + .22, xc + .3, yb + .22, .6, 2.6, 'servers', side=-1)
-        P.bank(xc - .3, ya - .22, xc + .3, ya - .22, .6, 2.6, 'pipes', side=1)
 
-    def side():
-        P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                    # walkway beside the grid
-        for y in (1.3, .65, 0, -.65, -1.3, -2.0):                                          # wall ribs
-            b.box(wall(y) - u(.2), y, z, u(.4), u(.4), cut + .01, 'metal_dark')
+    def side(e):
+        """One side: e = +1 right, -1 left (mirror by hand, the two sides hold different rooms)."""
+        X = lambda x: e * x
+        W = lambda y: e * wall(y)
+        P.walk(X(hx + .13), -hy - .1, X(CW), hy + .12)                                    # the corridor beside the grid
+        for sy in struts:                                                                 # passages through the struts into the pod
+            P.walk(X(CW), sy - .13, W(sy), sy + .13)
+            P.walk(W(sy) + X(.14), sy - .13, X(1.4), sy + .13)
+            for d in (-1, 1):
+                low_wall(W(sy) + X(.14), sy + d * .2, X(1.4), sy + d * .2, .3)
+                P.wall_x(sy + d * .15, X(RW + u(.15)), W(sy), h=ROOM_H)                       # the passage's walls between the rooms
+            P.door(W(sy) - X(u(.3)), sy, 90, w=2.0)
+        # the rooms' wall beside the corridor, with a doorway into each room; and the cross walls at the strip's ends
+        doors = {1: [(FRONT, [1.0]), ((-.76, -.15), [-.45]), (REAR, [-1.47])], -1: [(FRONT, [1.0]), (MID, [.05]), (REAR, [-1.47])]}[e]
+        for (y0, y1), gs in doors:
+            P.wall_y(X(RW), y0, y1, h=ROOM_H, gaps=[(g, 2.0) for g in gs])
+            for g in gs: P.door(X(RW), g, 90, w=2.0)
+        P.wall_x(FRONT[1], X(RW - u(.15)), W(FRONT[1]), h=ROOM_H)
+        P.wall_x(REAR[0], X(RW - u(.15)), W(REAR[0]), h=ROOM_H)
+        # the pod: a corridor on its inner side, rooms behind a wall on its outer side
         for poly in S.pods:
-            pod(poly)
-        for sy in struts:                                                                  # corridors through the struts into the pods
-            P.walk(hx + .45, sy - .13, wall(sy), sy + .13)
-            P.walk(wall(sy) + .14, sy - .13, 1.4, sy + .13)
-            for e in (-1, 1):
-                low_wall(wall(sy) + .14, sy + e * .2, 1.4, sy + e * .2, .3)
-            P.door(wall(sy) - u(.3), sy, 90, w=2.0)
-        P.bank(wall(1.4), 1.4, wall(.95), .95, .7, 2.2, 'suits', side=-1)                  # along the side wall: suits, lockers, screens, cells
-        P.bank(wall(.55), .55, wall(-.3), -.3, .6, 2.0, 'lockers', side=-1)
-        P.bank(wall(-1.1), -1.1, wall(-1.45), -1.45, .6, 1.2, 'screens', side=-1)
-        P.bank(wall(-.45), -.45, wall(-.95), -.95, .6, 1.9, 'cells', side=-1)
-        # engine room: power machines and a coolant tank either side of the engine tile, conduits, screens on the stern wall
-        P.machine(.78, -2.25, 2.4, 3.2, 2.4, glow='mod_power_glow')
-        P.tank(.78, -2.75, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
-        P.bank(.12, S.end + .15, .62, S.end + .15, .6, 1.3, 'screens', side=1)
-    b.sym(side)
-    P.airlock(*NANO_AIRLOCK, 1.8, 2.2)                                                    # right under the roof hatch: ladder, red light
-    P.stool(-.74, .1)
-    P.plant(-.8, -.1)
-    P.lamps(-.9, -1.5, .9, 1.9, 'cool', 8)
+            ys = [y for _, y in poly]
+            P.walk(X(1.395), min(ys) + .2, X(PC), max(ys) - .2)
+            x0, x1 = 1.3875, 1.8625
+            if e > 0:                                                                     # right pod: captain, crew, bathroom
+                P.wall_y(X(PW), .9, 1.33, h=ROOM_H, gaps=[(1.12, 2.0)]); P.door(X(PW), 1.12, 90, w=2.0)
+                P.wall_y(X(PW), MID[0], MID[1], h=ROOM_H, gaps=[(-.1, 2.0)]); P.door(X(PW), -.1, 90, w=2.0)
+                for yy in (.9, MID[1], MID[0]): P.wall_x(yy, X(PW + u(.15)), X(x1), h=ROOM_H)
+                bed(Dr, X(1.79), 1.07, 0)                                               # the captain's cabin
+                Dr.desk(X(1.66), 1.27, 0, 1.0, .55, False)
+                P.stool(X(1.66), 1.2)
+                for yy in (.38, .07): Dr.bunk(X(1.79), yy, 0)                                 # the crew cabin: two double bunks, four beds
+                P.bank(X(x1), -.7, X(x1), -.15, .6, 2.0, 'lockers', side=-e)
+                washroom(Dr, X(1.715), -1.31, -90 * e, 3.4, 2.0)                             # the bathroom, its door to the pod corridor
+                P.lamps(X(1.4), .9, X(1.86), 1.33, 'warm', 4)
+                P.lamps(X(1.4), -.76, X(1.86), .57, 'warm', 5)
+                P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'warm', 5)
+            else:                                                                         # left pod: the store, fuel and power at the rear
+                P.crate(X(1.77), 1.12, 0, 'furn_yellow', 'mod_cargo'); P.crate(X(1.6), 1.12, 0, 'furn_light', None)
+                for k, yy in enumerate((.4, .23, .06, -.11, -.28, -.45, -.62)):
+                    c, top = (('furn_yellow', 'furn_mid'), ('mod_cargo', None), ('furn_light', 'mod_cargo'), ('furn_mid', None), ('mod_cargo', 'mod_cargo'), ('furn_yellow', None), ('furn_light', 'furn_mid'))[k]
+                    P.crate(X(1.77), yy, 0, c, top)
+                    if k % 2 == 0: P.crate(X(1.6), yy, 0, top or 'furn_mid', None)
+                P.wall_y(X(PW), REAR[0], -1.06, h=ROOM_H, gaps=[(-1.3, 2.0)]); P.door(X(PW), -1.3, 90, w=2.0)
+                P.wall_x(-1.06, X(PW + u(.15)), X(x1), h=ROOM_H)
+                for yy in (-1.2, -1.42): P.pump(X(1.78), yy, -90 * e)
+                P.bank(X(1.57), -1.72, X(1.78), -1.72, .6, 2.0, 'cells', side=1)
+                P.lamps(X(1.4), -.76, X(1.86), 1.33, 'cool', 6)
+                P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'cool', 5)
+        if e < 0:
+            # bridge: three seats facing the left wall under the cockpit glass, a console each; the captain's seat in the middle is yellow
+            for k, yy in enumerate((1.44, 1.22, 1.0)):
+                P.console(X(.9875 - u(.45)), yy, 90)
+                P.seat(X(.9875 - u(1.45)), yy, 90, m='furn_yellow' if k == 1 else None)
+            # mess and galley: a sofa for three and a table with a stool at each end (five seats), the galley counter on the wall
+            sofa(Dr, X(.9875 - u(.45)), .37, 90, 2.6)
+            with Dr._at(X(.81), .37, 0):
+                Dr.box(0, 0, .5, 1.1, .7, Dr.DK); Dr.box(0, 0, .7, 1.4, .06, Dr.L, z=.7, chamfer=.15)
+            for yy in (.37 + u(1.0), .37 - u(1.0)): P.stool(X(.81), yy)
+            P.bank(W(-.1), -.1, W(-.7), -.7, .7, 1.0, 'galley', side=-e)
+            # gym
+            treadmill(Dr, X(.92), -1.24, 0)
+            weights(Dr, X(.83), -1.5, 90)
+            P.lamps(X(.74), FRONT[0], X(.98), FRONT[1], 'cool', 4)
+            P.lamps(X(.74), MID[0], X(.98), MID[1], 'warm', 4)
+            P.lamps(X(.74), REAR[0], X(.98), REAR[1], 'cool', 5)
+        else:
+            # server room, then the airlock lobby with suits and lockers, the workshop, life support
+            P.bank(W(1.52), 1.52, W(.93), .93, .6, 2.0, 'servers', side=-1)
+            P.bank(W(.55), .55, W(.3), .3, .7, 2.2, 'suits', side=-1)
+            P.bank(W(.22), .22, W(-.08), -.08, .6, 2.0, 'lockers', side=-1)
+            P.airlock(*NANO_AIRLOCK, 1.8, 2.2)                                            # right under the roof hatch: ladder, red light
+            P.wall_x(-.15, X(RW - u(.15)), W(-.15), h=ROOM_H)
+            P.bank(W(-.2), -.2, W(-.72), -.72, .7, 1.8, 'tools', side=-1)
+            P.desk(X(.822), -.46, -90, 2.4, 1.0)
+            for yy in (-1.2, -1.43): P.pump(X(.89), yy, 90)
+            P.lamps(X(.74), FRONT[0], X(.98), FRONT[1], 'cool', 4)
+            P.lamps(X(.74), -.76, X(.98), -.15, 'cool', 4)
+            P.lamps(X(.74), REAR[0], X(.98), REAR[1], 'cool', 5)
+        # engine room: power machines and a coolant tank either side of the engine tile, screens on the stern wall
+        P.machine(X(.78), -2.25, 2.4, 3.2, 2.4, glow='mod_power_glow')
+        P.tank(X(.78), -2.75, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
+        P.bank(X(.12), S.end + .15, X(.62), S.end + .15, .6, 1.3, 'screens', side=1)
+    side(1); side(-1)
+    P.lamps(-.6, -1.55, .6, 1.55, 'cool', 9)                                              # the corridors and the grid
     P.lamps(-.9, -2.8, .9, -1.6, 'teal', 8)
     P.pipes(-.62, -1.95, -.62, -2.6, n=2, h0=2.2)
 
-    # the lab in front of the grid, scaled to fit (S.lab_place); a door in its back wall; two seats facing screens beside it
+    # the lab in front of the grid, scaled to fit (S.lab_place); the nose in front of it is the closed sensor and comms bay
     K.lab_walls()
-    wy = lab_y - D / 2 - t
-    for e in (-1, 1):
-        P.bank(e * .5, wy, e * .78, wy, .5, 1.1, 'screens', side=-1)
-        P.seat(e * .62, wy - .12, 0, m='furn_yellow' if e < 0 else None)
-    P.bank(-.4, 3.08, .4, 3.08, .6, 1.6, 'servers', side=-1)                               # in the nose, in front of the lab
+    b.box(0, 3.05, z, .9, .3, u(2.6), 'furn_light', top='furn_mid')
+    decal_rect(b, (0, 3.05, z + u(2.6) + .002), (u(1.6), u(1.6)), (0, 0, 1), 'hazard')
+    decal_rect(b, (0, 3.05, z + u(2.6) + .004), (u(1.2), u(1.2)), (0, 0, 1), 'metal_black')
 
 def nano_people(b, S, f):
-    """People for the check render: crew at work, at human size (1.8 m)."""
+    """People for the check render: the five crew at work and at rest, at human size (1.8 m)."""
     z = f * S.F
-    for x, y in ((-.62, 1.5), (.2, 1.78), (.76, -.6), (-.72, -2.3)):
+    for x, y in ((-.79, 1.22), (-.8, 1.0), (-.72, .5), (.8, -.3), (1.46, .2)):
         person(b, S, x, y, z)
 
 # ================================================================= MICRO
@@ -475,11 +551,10 @@ def micro_hull(b, S):
         decal_rect(b, (0, y, H.roof(y) + .005), (w, h), (0, 0, 1), 'paint_2')
     hx, hy = MICRO_AIRLOCK                                                               # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .958), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, .96), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .2, .967), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.75, -1.0, 5, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.4, -2.25, 2, .3, .6, 'window')
+        bridge(b, H, i, j, 1.75, -1.0, 5, .3, .6)                                       # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.9, -1.95), (.9, -1.95), (1.05, -2.1), (1.05, -2.9), (.9, -3.05), (-.9, -3.05), (-1.05, -2.9), (-1.05, -2.1)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
@@ -500,7 +575,6 @@ def micro_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
                      (x1 - .2, MICRO_POD_TOP), (x0 + .2, MICRO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 6, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, MICRO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods
@@ -527,24 +601,14 @@ def micro_hull(b, S):
     return H, [(gx, gy, MICRO_DECK + MICRO_MOUNT)]
 
 def micro_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries about 6 detail triangles per cell of plan:
+    one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
     avoid = [(MICRO_GUN[0], MICRO_GUN[1], .8), (*MICRO_AIRLOCK, .3), (0, 1.55, .35)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=60 + k, avoid=avoid, **a)
-    g(-.5, -1.85, .5, -.45, .95, S.u(1.2), density=.8)                                    # behind the gun deck
-    g(-.5, 1.0, .5, 2.0, .95, S.u(1.0), density=.7)                                       # in front of it
-    g(-.7, 2.1, .7, 2.9, .85, S.u(.8), density=.6)                                        # the nose
-    g(-.95, -3.0, .95, -2.15, 1.12, S.u(1.4), density=.9, paint=0)                         # engine house roof
-    g(-1.5, -1.9, -.75, -1.5, .95, S.u(1.0), density=.8, paint=0)
+    greeble(b, S, -.95, -3.0, .95, -2.15, 1.12, S.u(1.4), seed=61, avoid=avoid, density=.35, paint=0)       # engine house roof
     for sx in (-1, 1):
-        lo, hi = sorted((sx * 2.0, sx * 2.6))
-        g(lo, -1.8, hi, .6, MICRO_POD_TOP, S.u(1.2), density=.8)                           # pod roofs
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             xc = (bar['x0'] + bar['x1']) / 2
-            for dx in (-.1, .1):
-                b.box(sx * xc + dx, (bar['y0'] + bar['y1'] - .18) / 2, .4 + (bar['x1'] - bar['x0']) / 2 * .8, S.u(.6), bar['y1'] - bar['y0'] - .18, S.u(.6), 'metal')
+            b.box(sx * xc, (bar['y0'] + bar['y1'] - .18) / 2, .4 + (bar['x1'] - bar['x0']) / 2 * .8, S.u(.6), bar['y1'] - bar['y0'] - .18, S.u(.6), 'metal')
     b.box(-.5, -1.25, .95, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(-.5, -1.25, .95 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((.4, -2.6, 1.12), (.4, -2.6, 1.12 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
@@ -655,11 +719,10 @@ def mili_hull(b, S):
         decal_rect(b, (0, y, H.roof(y) + .012), (w, h), (0, 0, 1), 'paint_2')
     hx, hy = MILI_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
     decal_rect(b, (hx, hy, 1.005), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, 1.008), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, 1.01), (.06, .06), (0, 0, 1), 'lamp_y')
+    decal_rect(b, (hx, hy, 1.011), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
+    decal_rect(b, (hx, hy - .2, 1.017), (.06, .06), (0, 0, 1), 'lamp_y')
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        slope_dashes(b, H, i, j, 1.4, -1.4, 6, .3, .6, 'window' if i == 3 else 'window_cool')
-        slope_dashes(b, H, i, j, -1.9, -2.9, 3, .3, .6, 'window')
+        bridge(b, H, i, j, 1.4, -1.4, 6, .3, .6)                                        # the cockpit: a small ship has no portholes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     b.prism([(-.95, -1.95), (.95, -1.95), (1.1, -2.1), (1.1, -2.95), (.95, -3.1), (-.95, -3.1), (-1.1, -2.95), (-1.1, -2.1)], .98, 1.2, 'paint_1_dark', top='paint_1', inset=.03)
@@ -680,7 +743,6 @@ def mili_hull(b, S):
             ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
             P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .62),
                      (x1 - .24, MILI_POD_TOP), (x0 + .24, MILI_POD_TOP), (x0, .62), (x0, .1)], POD_MATS)
-            slope_dashes(b, P, 3, 4, ys[1] - .1, ys[-2] + .1, 7, .25, .55, 'window')
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx + .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')
             decal_rect(b, (cx - .35, (ys[0] + ys[-1]) / 2 - .45, MILI_POD_TOP + .006), (.1, 2.7), (0, 0, 1), 'paint_2')
@@ -701,27 +763,14 @@ def mili_hull(b, S):
     return H, slots
 
 def mili_detail(b, S):
-    """The player's ship only: machinery on everything seen from above."""
+    """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries a quarter of the Micro's roof machinery per area:
+    one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
     avoid = [(*g, .5) for g in MILI_GUNS] + [(*MILI_AIRLOCK, .35), (0, 2.35, .4)]
-    k = 0
-    def g(x0, y0, x1, y1, z, h, **a):
-        nonlocal k; k += 1
-        greeble(b, S, x0, y0, x1, y1, z, h, seed=80 + k, avoid=avoid, **a)
+    greeble(b, S, -.95, -3.0, .95, -2.15, 1.2, S.u(1.4), seed=81, avoid=avoid, density=.6, paint=0)    # engine house roof
     for sx in (-1, 1):
-        lo, hi = sorted((sx * .4, sx * 1.15))
-        g(lo, 1.6, hi, -.1, 1.0, S.u(1.3), density=.8)                                      # the machinery field beside the ridge
-        g(lo, -.2, hi, -1.75, 1.0, S.u(1.3), density=.8)
-    g(-1.0, 2.05, 1.0, 2.2, .98, S.u(.8), density=.5)
-    g(-1.2, 2.65, 1.2, 3.0, .88, S.u(.8), density=.5)                                       # the nose
-    g(-.95, -3.0, .95, -2.15, 1.2, S.u(1.4), density=.9, paint=0)                           # engine house roof
-    g(-1.8, -2.0, -1.2, -2.9, 1.0, S.u(1.2), density=.8, paint=0)
-    for sx in (-1, 1):
-        lo, hi = sorted((sx * 2.9, sx * 3.6))
-        g(lo, -2.1, hi, -.1, MILI_POD_TOP, S.u(1.2), density=.8)                             # pod roofs, behind the gun
-        for bar in S.bars:                                                                  # cable runs on the struts
+        for bar in S.bars:                                                                  # one cable run on each strut
             yc = (bar['y0'] + bar['y1']) / 2; r = (bar['y1'] - bar['y0']) / 2
-            for dy in (-.1, .1):
-                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, .45 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
+            b.box(sx * (bar['x0'] + bar['x1']) / 2, yc, .45 + r * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
     b.box(-.8, -1.2, 1.0, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(-.8, -1.2, 1.0 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')   # antenna
     b.lathe((-1.45, -2.5, 1.0), (-1.45, -2.5, 1.0 + S.u(2.0)), [(0, S.u(.5)), (.5, S.u(.5)), (.55, S.u(2.4)), (1, S.u(2.7))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
@@ -797,15 +846,12 @@ def mili_floor(b, S, f):
 
     # the lab in the nose, scaled to fit (S.lab_place); a door in its back wall, screens beside it
     for x0_, x1_ in ((-W / 2 - t, -u(1.2)), (u(1.2), W / 2 + t)):
-        low_wall(x0_, lab_y - D / 2 - t / 2, x1_, lab_y - D / 2 - t / 2)
+        low_wall(x0_, lab_y - D / 2 - t / 2, x1_, lab_y - D / 2 - t / 2, h=LAB_FRONT_WALL)
     for e in (-1, 1):
         low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
     low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
     P.door(0, lab_y - D / 2 - t / 2, 0, w=2.4)
-    b.anchor('lab', (0, lab_y, z), scale=sc)
-    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
-    for x in (-W / 4, W / 4):
-        b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+    place_lab(b, S, lab_y, z, sc)
     wy = lab_y - D / 2 - t
     for e in (-1, 1):
         P.bank(e * .45, wy, e * .95, wy, .5, 1.1, 'screens', side=-1)
@@ -851,3 +897,9 @@ def build(name, people=False):
     print('TRIS hull', T(ship), 'guns', T(guns), 'thrusters', T(thr), 'total', T(ship) + T(guns) + T(thr),
           '| detail drawn', T(det), 'unique', tri_count(det, drawn=False), '| laser slots', n('laser'), 'engine slots', n('engine'))
     return [ship, det, guns, thr]
+
+import fleet2                                   # the seven bigger classes (art/fleet2.py), built the same way
+DESIGNS.update(fleet2.DESIGNS)
+import maxf_fable, max_fable                    # second designs of the Max Fighter and the Max (art/maxf_fable.py, art/max_fable.py): the model viewer only
+VARIANTS = set(maxf_fable.DESIGNS) | set(max_fable.DESIGNS)   # models of a class that already has one: never a source of the Hush's chunks
+DESIGNS.update(maxf_fable.DESIGNS); DESIGNS.update(max_fable.DESIGNS)

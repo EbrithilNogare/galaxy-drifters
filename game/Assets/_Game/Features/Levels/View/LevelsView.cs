@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GD.Features.Levels.View
 {
-    /// <summary>Levels' View: puts the level and the XP bar of the HUD (the share of the way to the next level) and shows a small popup for a few seconds when the player reaches a level
+    /// <summary>Levels' View: puts the level, the XP (the share of the way to the next level, the light along the level's hexagon) and the rank of a level (data/ranks.json: the star class and the step inside it) on the HUD, and shows a small popup for a few seconds when the player reaches a level
     /// (docs/design/07-ui-controls.md → GUI). It reads <see cref="Experience"/> afresh every frame, so a Sim swapped in by a scenario is followed too, and it shows no popup for the level the
     /// game starts at or loads at. The popup has its own canvas above the HUD and takes no press.</summary>
     [DefaultExecutionOrder(150)]
@@ -19,6 +19,7 @@ namespace GD.Features.Levels.View
         int shown;
         float until;
         int level;
+        System.Collections.Generic.IReadOnlyList<StarRank> ranks;
 
         public bool Showing => Time.unscaledTime < until && until > 0f;
         public int PopupLevel => level;
@@ -29,9 +30,20 @@ namespace GD.Features.Levels.View
             self.view = view;
             view.Hud.Stat(HudSlots.Level, (sim, player) => Of(sim, player, x => ((float)x.Level, 0f)));
             view.Hud.Stat(HudSlots.Xp, (sim, player) => Of(sim, player, x => ((float)x.Have, (float)x.Need)));
+            self.ranks = view.Data.Get(StarRank.Topic());
+            view.Hud.Rank = self.Rank;
             self.root = UiRoot.Create("Level up", 60, self.transform);
             self.root.Resized += self.Rebuild;
             return self;
+        }
+
+        /// <summary>The rank of a level as the badge draws it, or null when data/ranks.json has none.</summary>
+        public RankMark? Rank(int level)
+        {
+            var at = StarRank.Of(ranks, level);
+            if (at == null) return null;
+            var (r, step) = at.Value;
+            return new RankMark(r.Letter, r.Name, Palette.Hex(r.Color), r.Size, step, r.Levels);
         }
 
         static (float, float)? Of(Simulation sim, int player, System.Func<Experience, (float, float)> read)
@@ -74,10 +86,14 @@ namespace GD.Features.Levels.View
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
             if (!Showing) return;
-            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 110) * z, h = 38 * z + 6, x = (root.Width - w) / 2, y = root.Big ? 70 : 54;
-            var card = Kit.Card(root.Art, x, y, w, h, 6, new FrameStyle("#cfa6ff", "#6b3fa8", "#171028f4"));
-            Kit.Text(card.transform, "Level up", w / 2f, 6 * z, Palette.Hex("#cfa6ff"), z, .5f);
+            var rank = Rank(level);
+            var before = Rank(level - 1);
+            var newClass = rank.HasValue && before.HasValue && rank.Value.Letter != before.Value.Letter;   // a new star class: the rank is the news
+            int z = root.Big ? 2 : 1, w = (root.Big ? 150 : 120) * z, h = (rank.HasValue ? 50 : 38) * z + 6, x = (root.Width - w) / 2, y = root.Big ? 96 : 66;   // under the menu row
+            var card = Kit.Card(root.Art, x, y, w, h, 6, FrameStyle.Tint(Palette.Holo, .9f, .2f));
+            Kit.Text(card.transform, newClass ? "New rank" : "Level up", w / 2f, 6 * z, Palette.Label, z, .5f);
             Kit.Text(card.transform, "Level " + level, w / 2f, 6 * z + 12 * z, Palette.White, z * 2, .5f);
+            if (rank.HasValue) Kit.Text(card.transform, "Class " + rank.Value.Letter + " · " + rank.Value.Name, w / 2f, 6 * z + 32 * z, rank.Value.Color, z, .5f);
         }
     }
 }

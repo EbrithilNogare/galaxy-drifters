@@ -1,4 +1,6 @@
 using System;
+using GD.Core.Sim;
+using GD.Core.View;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,7 +17,7 @@ namespace GD.Features.Hud.View
         public MenuEntry(string id, string title, string hint, bool atStation = false) { Id = id; Title = title; Hint = hint; AtStation = atStation; }
     }
 
-    /// <summary>Shows the name of a button while the pointer is on it (design/hud.js: a plate under the row).</summary>
+    /// <summary>Shows the name of a button while the pointer is on it (a plate under the row).</summary>
     sealed class PointedAt : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         public Action<int> Enter;
@@ -26,25 +28,38 @@ namespace GD.Features.Hud.View
         public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     }
 
-    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon buttons with icons, Fit, Lab, Missions, Achievements and Account always, Trade and Garage
-    /// only while over the station. The Debug menu adds its button after these (<see cref="MenuRow"/>). Pointing at one shows its name; a press opens its screen.</summary>
+    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
+    /// Trade and Garage in amber only while over the station, on the left of the others: the row ends at the map, so keys that come and go are first and the others never move (decisions 2026-12-14). The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
+    /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
     {
         public static readonly MenuEntry[] Entries =
         {
+            new MenuEntry("Trade", "Trade", "Sell and buy here", true),   // the keys of the station first: the row grows to the left
+            new MenuEntry("Garage", "Garage", "Your ships", true),
             new MenuEntry("Fit", "Fit", "Fit your ship"),
-            new MenuEntry("Lab", "Lab", "Lab"),
-            new MenuEntry("Missions", "Missions", "Missions"),
-            new MenuEntry("Achievements", "Achievements", "Achievements"),
-            new MenuEntry("Account", "Account", "Account"),
-            new MenuEntry("Trade", "Trade", "Trade", true),
-            new MenuEntry("Garage", "Garage", "Garage", true),
+            new MenuEntry("Lab", "Lab", "Your ship's lab"),
+            new MenuEntry("Missions", "Missions", "Missions and contracts"),
+            new MenuEntry("Settings", "Settings", "Settings"),
         };
 
+        /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it), for the frame's title and icon.</summary>
+        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Galaxy map") };
+
+        /// <summary>The entry of a screen by its id, a key of the row or not; false when none has it.</summary>
+        public static bool Find(string id, out MenuEntry entry)
+        {
+            foreach (var e in Entries) if (e.Id == id) { entry = e; return true; }
+            foreach (var e in Others) if (e.Id == id) { entry = e; return true; }
+            entry = default;
+            return false;
+        }
+
         readonly UiButton[] buttons = new UiButton[Entries.Length];
+        readonly GameObject[] dots = new GameObject[Entries.Length];
         UiRoot root;
         GameObject caption;
-        bool atStation;
+        bool atStation, placed;
 
         public int Count(bool station)
         {
@@ -59,25 +74,66 @@ namespace GD.Features.Hud.View
         public static MenuPanel Build(UiRoot root, Action<string> open)
         {
             var self = new MenuPanel { root = root };
-            int z = root.Big ? 2 : 1, bw = MenuRow.ButtonWidth(root.Big), bh = MenuRow.ButtonHeight(root.Big);
+            float zf = root.Big ? 1.6f : 1f;
+            int bw = MenuRow.KeyWidth(root.Big), bh = MenuRow.KeyHeight(root.Big);
             for (var i = 0; i < Entries.Length; i++)
             {
                 var id = Entries[i].Id;
-                var (x, y) = MenuRow.Slot(i, root.Width, root.Big);
-                var b = Kit.Button(root.Art, x, y, bw, bh, "", () => open(id), z, id, z);
+                var b = Kit.HexButton(root.Art, 0, MenuRow.Margin, bh, Entries[i].Title, () => open(id), .72f * zf, id, .72f * zf);
+                b.SetDocked(Entries[i].AtStation);
                 var pointed = b.gameObject.AddComponent<PointedAt>();
                 pointed.Index = i; pointed.Enter = self.Show; pointed.Exit = self.Hide;
                 self.buttons[i] = b;
+                self.dots[i] = Dot(b.transform, bw, root.Big);
             }
             return self;
         }
 
-        /// <summary>Hides Trade and Garage unless over the station, and tells the row how many places are used.</summary>
+        /// <summary>The small dot of a key (docs/design/07-ui-controls.md → GUI): an orange light in its top right corner; off until a badge says so.</summary>
+        static GameObject Dot(Transform button, int bw, bool big)
+        {
+            int s = big ? 12 : 7;
+            var glow = Kit.Glow(button, bw * .72f - s / 2f, bw * .16f, s, s, s / 2 - 1, Palette.A(Palette.Chosen, .6f), 3);   // on the hexagon's upper right side
+            var dot = Kit.Rect("Dot", glow.transform, 3, 3, s, s).gameObject.AddComponent<UnityEngine.UI.Image>();
+            dot.sprite = Frames.Disc(); dot.color = Palette.Chosen; dot.raycastTarget = false;
+            glow.gameObject.SetActive(false);
+            return glow.gameObject;
+        }
+
+        /// <summary>Lights the dot of every shown button whose screen's badge (<see cref="HudSlots.Badge"/>) says true.</summary>
+        public void Badges(HudSlots slots, Simulation sim, int player)
+        {
+            for (var i = 0; i < Entries.Length; i++)
+            {
+                var on = buttons[i].gameObject.activeSelf && slots.HasBadge(Entries[i].Id, sim, player);
+                if (dots[i].activeSelf != on) dots[i].SetActive(on);
+            }
+        }
+
+        public bool DotShown(int i) => dots[i].activeSelf;
+
+        /// <summary>The left edge of the key of that screen, NaN when it is not shown.</summary>
+        public float X(string id)
+        {
+            for (var i = 0; i < Entries.Length; i++)
+                if (Entries[i].Id == id) return buttons[i].gameObject.activeSelf ? ((RectTransform)buttons[i].transform).anchoredPosition.x : float.NaN;
+            return float.NaN;
+        }
+
+        /// <summary>Hides Trade and Garage unless over the station, and puts the keys shown in a row that ends at the map.</summary>
         public void Refresh(bool station)
         {
-            atStation = station;
-            for (var i = 0; i < Entries.Length; i++) buttons[i].gameObject.SetActive(!Entries[i].AtStation || station);
-            MenuRow.SetUsed(Count(station));
+            if (station == atStation && placed) return;
+            atStation = station; placed = true;
+            int n = Count(station), k = 0;
+            for (var i = 0; i < Entries.Length; i++)
+            {
+                var shown = !Entries[i].AtStation || station;
+                buttons[i].gameObject.SetActive(shown);
+                if (!shown) continue;
+                var (x, y) = MenuRow.Slot(k++, n, root.Width, root.Big);
+                ((RectTransform)buttons[i].transform).anchoredPosition = new Vector2(x, -y);
+            }
         }
 
         /// <summary>Lights the button whose screen is open.</summary>
@@ -90,9 +146,9 @@ namespace GD.Features.Hud.View
         {
             Hide();
             if (!buttons[i].gameObject.activeSelf) return;
-            int bw = MenuRow.ButtonWidth(root.Big), bh = MenuRow.ButtonHeight(root.Big);
-            var (x, _) = MenuRow.Slot(i, root.Width, root.Big);
-            var plate = Kit.Banner(root.Art, Entries[i].Hint, x + bw / 2f, MenuRow.Margin + (int)(bh * 1.5f) + 4, Palette.Menu, root.Big ? 2 : 1);
+            int bw = MenuRow.KeyWidth(root.Big), bh = MenuRow.KeyHeight(root.Big);
+            var x = ((RectTransform)buttons[i].transform).anchoredPosition.x;
+            var plate = Kit.Banner(root.Art, Entries[i].Hint, x + bw / 2f, MenuRow.Margin + bh + 6, Entries[i].AtStation ? Palette.Amber : Palette.Menu, root.Big ? 1.6f : 1f);
             plate.raycastTarget = false;
             caption = plate.gameObject;
         }

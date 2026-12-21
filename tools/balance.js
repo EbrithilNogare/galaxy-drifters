@@ -4,7 +4,7 @@
  *   node tools/balance.js --suggest  also ship prices that would hit the goals
  * Goals and guesses: design/gdd-data.js → balance. */
 globalThis.window = globalThis;
-require('../design/gdd-data.js'); require('../design/ship-rules.js');
+require('../design/gdd-data.js'); require('./ship-rules.js');
 const D = GDD, S = SHIPS, R = D.shipRules, B = D.balance, A = B.guess;
 const value = tier => R.resourceValue[tier], sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
 const PLACE = Object.fromEntries(D.universe.galaxies.map(g => [g.id, g]));
@@ -56,10 +56,10 @@ function income({ owned, mark, place }, fast) {
   }).reduce((a, b) => b.coins > a.coins ? b : a);
 }
 
-/** trick = somebody found a way to earn this many times more coins. */
+/** trick = somebody found a way to earn this many times more Lode. */
 function play(fast, trick = 1) {
   const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship] };
-  const earn = (coins, level = 1) => { // works until the coins and the level are there
+  const earn = (coins, level = 1) => { // works until the Lode and the level are there
     const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
     while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
     hour += h; xp += g.xp * h; return h - early;
@@ -81,7 +81,7 @@ function play(fast, trick = 1) {
 
 const normal = play(false), fast = play(true), bad = [], h = n => n.toFixed(1).padStart(8), c = n => Math.round(n).toLocaleString('en').padStart(12);
 const reached = r => r.isNew ? r.bought : r.hour;
-console.log('step        place        hour    goal   level  ship price     modules     coins/h  earned with  fast player');
+console.log('step        place        hour    goal   level  ship price     modules     Lode/h  earned with  fast player');
 normal.forEach((r, i) => {
   console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
   if (process.argv.includes('--enemies')) console.log('   ' + r.foes.map(e => `${e.name}${e.boss ? ' (boss)' : ''}: ${e.win ? 'win' : 'LOSE'} in ${Math.round(e.time)} s`).join(', '));
@@ -104,9 +104,30 @@ for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).fil
 }
 const end = normal.at(-1).hour, quick = fast.at(-1).hour, cheat = play(true, 10).at(-1).hour;
 console.log(`\nEverything owned after ${end.toFixed(0)} h. A player who only does the best-paid thing: ${quick.toFixed(0)} h.
-Somebody who finds a trick for 10 times the coins: ${cheat.toFixed(0)} h, slowed down by levels.`);
+Somebody who finds a trick for 10 times the Lode: ${cheat.toFixed(0)} h, slowed down by levels.`);
 if (quick < end * B.fastest) bad.push(`the fastest way takes ${quick.toFixed(0)} h, it should take at least ${(end * B.fastest).toFixed(0)} h`);
 if (cheat < end * B.trick) bad.push(`with a coin trick everything takes only ${cheat.toFixed(0)} h, levels should keep it above ${(end * B.trick).toFixed(0)} h`);
+
+// The year plan (balance.year): every ship step stands in the galaxy of its hour, and no checked phase (one with a gap) goes longer than its gap
+// without something new: a ship, the first M2/M3/M4 modules, or a step that is not small.
+const Y = B.year;
+const phaseAt = hour => Y.phases.findIndex(p => hour <= p.until);
+for (const r of normal) if (Y.phases[phaseAt(r.by)]?.place !== r.place) bad.push(`${r.ship} M${r.mark} is planned at ${r.by} h, which is ${Y.phases[phaseAt(r.by)]?.place ?? 'after the year'}, not ${r.place}`);
+const events = [];
+for (const r of normal) if (r.isNew) events.push({ h: r.bought, what: S.SHIP[r.ship].name + ' bought' });
+for (const m of [2, 3, 4]) { const r = normal.find(r => r.mark === m); if (r) events.push({ h: r.hour, what: 'M' + m + ' modules' }); }
+for (const st of Y.steps) if (!st.small) events.push({ h: st.h, what: st.name });
+events.sort((a, b) => a.h - b.h);
+console.log('\nPhase         hours      events  longest gap  limit  between');
+Y.phases.forEach((p, i) => {
+  if (!p.gap) return;
+  const start = Y.phases[i - 1].until, mine = events.filter(e => e.h > start && e.h <= p.until);
+  const line = [{ h: start, what: 'phase start' }, ...mine, { h: p.until, what: 'phase end' }]; // the start counts as the last event before the first one
+  let worst = { gap: 0 };
+  for (let k = 1; k < line.length; k++) if (line[k].h - line[k - 1].h > worst.gap) worst = { gap: line[k].h - line[k - 1].h, from: line[k - 1], to: line[k] };
+  console.log(p.name.padEnd(13), `${start}-${p.until}`.padEnd(9), String(mine.length).padStart(6), (worst.gap.toFixed(1) + ' h').padStart(12), (p.gap + ' h').padStart(6), ' ', `${worst.from.what} (${worst.from.h.toFixed(1)}) and ${worst.to.what} (${worst.to.h.toFixed(1)})`);
+  if (worst.gap > p.gap) bad.push(`${p.name}: ${worst.gap.toFixed(1)} h without anything new (limit ${p.gap} h), between ${worst.from.what} (${worst.from.h.toFixed(1)} h) and ${worst.to.what} (${worst.to.h.toFixed(1)} h)`);
+});
 if (process.argv.includes('--suggest')) normal.forEach((r, i) => { if (r.isNew) { const p = normal[i - 1]; console.log(r.ship.padEnd(6), c((r.by - p.by) * r.rate - p.modules)); } });
 console.log(bad.length ? 'Problems:\n- ' + bad.join('\n- ') : 'The pace is fine.');
 process.exitCode = bad.length ? 1 : 0;

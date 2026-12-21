@@ -1,0 +1,7 @@
+{
+    "name": "GD.Core.Logs",
+    "rootNamespace": "GD.Core.Logs",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

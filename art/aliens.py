@@ -1,6 +1,6 @@
 # Aliens: one shape rule per species, five ships each and a station (docs/design/11-models.md -> Aliens). 1 unit = 1 grid cell.
 # A ship is the species' rule plus a set of numbers per role (art.models -> alien.roles: cells long). No insides.
-# Materials <species>_1.._3 (hull, dark to light) and <species>_glow (the only light) come from species[] (catalog.materials).
+# Materials <species>_1.._3 (hull, dark to light) and <species>_glow (the only light) come from species[] (kit.materials).
 # Anchors: laser_ (where bolts leave), engine_ (accent fire), dock (stations).
 import math, random
 from kit import part_def
@@ -10,6 +10,12 @@ from catalog import draw
 
 ROLES = next(e for e in gdd('art.models') if e['id'] == 'alien')['roles']
 
+def sunk(fn):
+    """A piece that grows into what it sits on (a crystal blade into a core, a thread into a rock): drawn inside b.allow_clip()."""
+    def wrap(b, *a, **k):
+        with b.allow_clip(): return fn(b, *a, **k)
+    return wrap
+
 def diamond(r, cx=0, cy=0, k=1.0):
     """A square turned on a corner, pointing +Y; k stretches it along Y."""
     return [(cx, cy + r * k), (cx - r, cy), (cx, cy - r * k), (cx + r, cy)]
@@ -18,11 +24,13 @@ def diamond(r, cx=0, cy=0, k=1.0):
 def chevron(w, L, notch=.35):
     return [(0, L / 2), (-w / 2, -L / 2), (0, -L / 2 + L * notch), (w / 2, -L / 2)]
 
+@sunk
 def shard(b, x, y, z, angle, length, r=.08):
     """A small crystal splinter from (x, y, z), pointing along angle (0 = backward) and a little up."""
     c, s = math.sin(angle), -math.cos(angle)
     b.lathe((x, y, z), (x + c * length, y + s * length, z + length * .35), [(0, r), (1, 0)], 3, 'krett_3', phase=math.pi / 2)
 
+@sunk
 def k_core(b, w, L, z0, z1, y=0.0):
     """An arrowhead hull: stepped crystal facets on top, splinters along its edges, one glowing seam down the spine."""
     with b.at((0, y, 0)):
@@ -39,6 +47,7 @@ def k_core(b, w, L, z0, z1, y=0.0):
                 shard(b, sx * w / 2 * t * .96, L / 2 - L * t, (z0 + z1) / 2, sx * .9, min(.9, w * .15), .07 + .02 * (w > 6))
         for sx in (-1, 1): shard(b, sx * w / 2 * .9, -L / 2 + .1, z1 * .5, sx * .3, min(1.4, L * .2), .12)
 
+@sunk
 def k_blade(b, x, y, angle, length, width, z=0.1, h=.5):
     """A pale crystal blade from (x, y) swept along angle (0 = backward); a glowing seam at its root."""
     c, s = math.cos(angle), math.sin(angle)
@@ -76,7 +85,7 @@ def krett(role):
         elif role == 'carrier':
             b.prism([(0, L / 2), (-1.6, L / 2 - 3), (-1.6, -L / 2 + 1), (0, -L / 2), (1.6, -L / 2 + 1), (1.6, L / 2 - 3)], -.5, .5, 'krett_1', top='krett_2', inset=.2)
             b.box(0, 0, .5, .3, L - 4, .06, 'krett_glow')
-            scout = part_def('krett_scout_small', lambda g: (k_core(g, 1.6, 2.6, -.2, .3), k_blade(g, .4, 0, .5, 1.3, .35), k_blade(g, -.4, 0, -.5, 1.3, .35)))
+            scout = part_def('krett_scout_small', allow_clip=True, fn=lambda g: (k_core(g, 1.6, 2.6, -.2, .3), k_blade(g, .4, 0, .5, 1.3, .35), k_blade(g, -.4, 0, -.5, 1.3, .35)))
             for i in range(4):
                 for sx in (-1, 1):
                     b.place(scout, (sx * 3.2, L / 2 - 4 - i * 3.2, 0), sx * -.35)
@@ -113,6 +122,7 @@ def _krett_station(b):
 # ================================================================ Wenna: threads and webs spun between rocks
 WENNA = ('wenna_2', 'wenna_1', 'wenna_3')
 
+@sunk
 def w_rock(b, x, y, r, seed):
     """A nest rock wrapped in two bands of silk, a tuft of web on its top."""
     lump(b, (x, y, 0), r, (1, .9, .7), seed, mats=WENNA)
@@ -126,6 +136,7 @@ def w_rock(b, x, y, r, seed):
     t = [(x + r * .1, y + r * .3), (x - r * .3, y + r * .85), (x + r * .45, y + r * .8)]
     web(b, t, r * .5, 'wenna_1', fine=False)
 
+@sunk
 def thread(b, p0, p1, r=.05):
     """A silk thread; long ones carry beads of dew."""
     b.cyl(p0, p1, r, r, 3, 'wenna_3')
@@ -135,6 +146,7 @@ def thread(b, p0, p1, r=.05):
         p = [p0[i] + (p1[i] - p0[i]) * t for i in range(3)]
         b.prism(hexagon(r * 1.8, p[0], p[1]), p[2] - r * 1.2, p[2] + r * 1.2, 'wenna_3')
 
+@sunk
 def web(b, pts, z=0.0, m='wenna_2', fine=True):
     """A flat membrane stretched between points (a fan from the first); fine: spider threads across it."""
     v = [b.vert((x, y, z)) for x, y in pts]
@@ -148,6 +160,7 @@ def web(b, pts, z=0.0, m='wenna_2', fine=True):
         for t in (.45, .75):
             b.cyl((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + .02), (x0 + (x2 - x0) * t, y0 + (y2 - y0) * t, z + .02), .02, .02, 3, 'wenna_3')
 
+@sunk
 def knot(b, x, y, z=0.0, r=.18):
     b.prism(hexagon(r, x, y), z - .1, z + .1, 'wenna_glow')
 
@@ -332,7 +345,7 @@ def steps(b, cx, cy, r, n, h, z0=0.0, k=1.0, windows=True):
         for t in (-.5, -.25, 0, .25, .5):
             for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
                 x, y = cx + sx * rr * (.5 + t) , cy + sy * rr * (.5 - t) * k
-                b.prism(diamond(min(r * .035, .12), x, y), z0 + h, z0 + h + .02, 'tesk_glow')
+                b.prism(diamond(min(r * .035, .12), x, y), z0 + h, z0 + h + .03, 'tesk_glow')    # proud of the step's bars
 
 def bar(b, x0, y0, x1, y1, z, w=.3, h=.25, m='tesk_1'):
     L = math.hypot(x1 - x0, y1 - y0)

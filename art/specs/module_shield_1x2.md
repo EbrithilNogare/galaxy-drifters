@@ -1,62 +1,62 @@
 ---
 id: module_shield_1x2
-name: Module Shield 1X2
+name: Shield M2
 family: gear
 code: art/gear.py
 ---
 ## Job
-Seen only on the fit screen, inside the ship.
+Takes hits first and recharges itself. Seen only on the Fit screen inside the ship, from nearly straight above, and as a small picture in the module list.
 
 ## Look
-A shield on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: a hexagonal emitter dish facing up in a gunmetal frame, a blue core (`shield_glow`). A bigger mark is the same machine with more of it, not scaled up.
+Stands on the shared skid: a gunmetal plate of its cells (0.06 cell smaller, 0.04 tall, `deck_plate` top), a dark hexagonal lock in three corners, and at the front-left corner (-x, -y, nearest the camera) a control desk 0.3 x 0.1 x 0.09 with the four level lamps in a row (`level_1` leftmost .. `level_4`). Outline from above: a round dome with three arms. The M1 dome with its three pylons at the back. In front a capacitor bank: three ribbed cans (0.22 across, 0.48 tall, blue caps) on a dark frame, and one pale waveguide pipe from the bank to the dome.
 
 ## Never
-More than 0.69 cell tall (it must fit under the deck above).
+More than 0.65 cell tall (it must fit under the deck above). More than 800 triangles. A second glow colour. Copies of the 1x1 machine instead of one bigger machine.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 0.94 x 1.94 x 0.64 cells (across x along x height); lowest z 0, highest z 0.64.
-- Triangles: 320.
-- Materials by surface area: `metal_dark` 41%, `deck_plate` 20%, `mod_defense` 14%, `metal_mid` 9%, `metal_light` 7%, `metal` 4%, `shield_glow` 4%.
+- Size: 0.94 x 1.94 x 0.58 cells (across x along x height); lowest z 0, highest z 0.58.
+- Triangles: 632.
+- Materials by surface area: `metal_dark` 43%, `deck_plate` 20%, `metal_mid` 18%, `mod_defense` 8%, `shield_glow` 6%, `metal_light` 3%.
 - Anchors: none.
 ### Top view (front = top row, one character = 0.16 x 0.16 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.07.
+Height map: `.` empty, `0`..`9` = highest point from z 0.00 up in steps of 0.06.
 ```
-0.22.0
-062620
-.3886.
-.6983.
-0.6.60
-..0...
-...0..
-0626.0
-.3886.
-.6983.
-026.60
-112..0
+0.77.0
+.1553.
+136651
+.7667.
+773377
+......
+......
+183881
+999999
+898998
+......
+220..0
 ```
 Paint map of what is seen from above:
 ```
-......
-......
-..db..
-..ff..
-......
+f..d.f
+..dd..
+.debd.
+.dddd.
+d.d..d
 ...a..
+..ee..
+.bbbb.
+eeebee
+.eeee.
 ......
-......
-...f..
-..db..
-......
-ig....
+hf...f
 ```
-Key: `a` = `deck_plate`, `b` = `mod_defense`, `d` = `metal_dark`, `f` = `metal`, `g` = `level_3`, `i` = `level_1`.
+Key: `a` = `deck_plate`, `b` = `metal_dark`, `d` = `mod_defense`, `e` = `metal_light`, `f` = `metal_black`, `h` = `level_1`.
 
 ### Lit faces (the only glow)
-- `shield_glow`: 16 faces, e.g. (0.0,0.6) (-0.1,0.5) (-0.1,0.5) (0.0,0.5) (0.0,0.5) (0.1,0.5) (0.1,0.5) (0.0,0.4) (0.0,-0.4) (-0.1,-0.5) ...
-- `level_1`: 6 faces, e.g. (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-0.9) (-0.4,-1.0)
-- `level_2`: 6 faces, e.g. (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-0.9) (-0.3,-1.0)
-- `level_3`: 6 faces, e.g. (-0.3,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-1.0)
-- `level_4`: 6 faces, e.g. (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.2,-0.9) (-0.1,-0.9) (-0.2,-1.0)
+- `shield_glow`: 12 faces, e.g. (-0.1,0.8) (0.1,0.8) (-0.2,0.7) (0.3,0.6) (-0.3,0.5) (0.0,0.5) (0.0,0.5) (0.0,0.5) (0.3,0.4) (-0.2,0.3) ...
+- `level_1`: 1 faces, e.g. (-0.4,-0.9)
+- `level_2`: 1 faces, e.g. (-0.3,-0.9)
+- `level_3`: 1 faces, e.g. (-0.3,-0.9)
+- `level_4`: 1 faces, e.g. (-0.2,-0.9)
 <!-- measured:end -->

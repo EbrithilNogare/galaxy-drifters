@@ -138,10 +138,38 @@ namespace GD.DevTools.Scenarios.Tests
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'path':'tick','value':'a','tolerance':1}}]}", "only a number value has a tolerance")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'event':'x','count':1,'min':1}}]}", "count cannot go with min or max")]
         [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'event':'x','min':3,'max':2}}]}", "min at most max")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':5}]}", "steps[0].screen: expected a string")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'La b'}]}", "steps[0].screen")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenAt':'1'}]}", "steps[0].screenAt: expected a number")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenAt':1e40}]}", "steps[0].screenAt")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenAt':61}]}", "more than 60 seconds")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenTab':3}]}", "steps[0].screenTab: expected a string")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenTab':'Cr aft'}]}", "steps[0].screenTab")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screenAt':1}]}", "need a screen")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screenTab':'Craft'}]}", "need a screen")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'command':{'type':'x'},'screen':'Lab'}]}", "belong to a snapshot")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'expect':{'path':'tick','value':1},'screenAt':2}]}", "belong to a snapshot")]
+        [TestCase("{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','scren':'Lab'}]}", "unknown key \"scren\"")]
         public void AnInvalidScenarioIsRefusedWithWhereAndWhy(string json, string says)
         {
             var e = Assert.Throws<ScenarioException>(() => Scenario.Parse(Q(json)));
             Assert.That(e.Message, Does.Contain(says));
+        }
+
+        [Test]
+        public void ASnapshotMayAskTheRealBuildToShowAScreenAndTheOtherRunnersIgnoreIt()
+        {
+            var json = "{'start':{'seed':1},'steps':[{'at':1,'snapshot':'a','screen':'Lab','screenAt':0.3,'screenTab':'Craft'},{'at':2,'snapshot':'b','screen':''},{'at':3,'snapshot':'c'},{'at':4,'snapshot':'d','screen':'Trade','screenAt':-1}]}";
+            var scenario = Scenario.Parse(Q(json));
+            var steps = scenario.Steps;
+            Assert.That((steps[0].Screen, steps[0].ScreenAt, steps[0].ScreenTab), Is.EqualTo(("Lab", 0.3f, "Craft")));
+            Assert.That((steps[1].Screen, steps[1].ScreenTab), Is.EqualTo(("", (string)null)), "an empty screen closes the open one");
+            Assert.That((steps[2].Screen, steps[2].ScreenAt), Is.EqualTo(((string)null, -1f)), "no screen: the GUI is left as it is");
+            Assert.That(steps[3].ScreenAt, Is.EqualTo(-1f), "negative: the animation runs");
+            var run = ScenarioRun.Start(scenario, Game).Run();
+            Assert.That((run.Ok, run.Snapshots.Count), Is.EqualTo((true, 4)));
+            var first = ScenarioRun.Start(scenario, Game);
+            Assert.That(first.Advance(out var snap) && snap.Screen == "Lab" && snap.ScreenAt == 0.3f && snap.ScreenTab == "Craft", Is.True, "the snapshot hands the request to the host");
         }
 
         [Test]
@@ -201,6 +229,24 @@ namespace GD.DevTools.Scenarios.Tests
             Assert.That(text, Does.Contain("pickup.take").And.Not.Contain("move.to"), "only the click is recorded");
             var r = ScenarioRun.Start(Scenario.Parse(text), seed => NewGame.Create(seed, GD.App.Sim.Tests.AppSimTests.RepoData(), out _)).Run();
             Assert.That(r.Hash, Is.EqualTo(sim.Hash().ToString("x16")), "the replay does the same without the doubled command");
+        }
+
+        [Test]
+        public void StartSystemStartsTheGameInThatSystemWithTheStartKitAndAHostThatCannotRefusesIt()
+        {
+            var text = Q("{'start':{'seed':1,'system':'narrows'},'steps':[{'at':3,'expect':{'path':'entities[id=1].pos[0]','value':0}}]}");
+            var data = GD.App.Sim.Tests.AppSimTests.RepoData();
+            var scenario = Scenario.Parse(text);
+            Assert.That(scenario.System, Is.EqualTo("narrows"));
+            var run = ScenarioRun.Start(scenario, (seed, system) => system == null ? NewGame.Create(seed, data, out _) : NewGame.In(system, seed, data, out _));
+            Assert.That(GD.Features.Sol.Sim.SolFeature.Of(run.Sim).Id, Is.EqualTo("narrows"));
+            run.Run();
+            Assert.That(run.Failures, Is.Empty);
+            var shape = data.Get(Ships.Topic()).First(c => c.Id == "nano").Shape;
+            Assert.That(run.Sim.World.Stats.Get(1).Speed, Is.GreaterThan(0f), "the start kit is fitted: the ship flies (a bare save would have no engine)");
+            Assert.That(shape.Engines, Is.GreaterThan(0));
+            Assert.Throws<ScenarioException>(() => ScenarioRun.Start(scenario, seed => NewGame.Create(seed, data, out _)), "a host that starts only in the start system says so");
+            Assert.Throws<ScenarioException>(() => Scenario.Parse(Q("{'start':{'seed':1,'system':''},'steps':[]}")));
         }
 
         [Test]

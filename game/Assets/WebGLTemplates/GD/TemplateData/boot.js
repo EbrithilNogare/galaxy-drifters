@@ -1,4 +1,4 @@
-// Starts Unity and drives the loader and the fullscreen button. No inline script: docs/security.md.
+// Starts Unity and drives the loader and the fullscreen button (hidden while fullscreen). No inline script: docs/security.md.
 (() => {
   const $ = id => document.getElementById(id);
   const game = $('game'), loader = $('loader'), line = $('loader-line'), error = $('loader-error'), button = $('fullscreen');
@@ -7,10 +7,13 @@
   const doc = document, ask = game.requestFullscreen || game.webkitRequestFullscreen;
   const current = () => doc.fullscreenElement || doc.webkitFullscreenElement;
   if (ask && (doc.fullscreenEnabled || doc.webkitFullscreenEnabled)) {
-    button.hidden = false;
+    // The button only enters fullscreen and is shown only while the page is not in it (Esc, or the browser's own way out, leaves it).
+    const show = () => { button.hidden = !!current(); };
+    show();
+    doc.addEventListener('fullscreenchange', show);
+    doc.addEventListener('webkitfullscreenchange', show);
     button.addEventListener('click', () => {
-      if (current()) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
-      else Promise.resolve(ask.call(game)).catch(() => {});
+      Promise.resolve(ask.call(game)).catch(() => {});
       button.blur(); // keys go back to the game
     });
   }

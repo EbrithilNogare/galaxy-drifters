@@ -1,44 +1,54 @@
 # §resources / §craft — Resources & module costs
 
-Lists: `design/gdd-data.js` → `resources`, `shipRules.resourceValue`, `modules[].needs`, `marks[].parts`.
+Ores, salvage, drops, picking things up, selling, and what resources pay for. Numbers: `data/resources.json`, `mining.json`, `orefield.json`, `rocks.json`, `pickup.json`, `trade.json`. Code: `Features/Mining`, Core `Pickups`.
 
-## How to collect
-Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is too far away, the ship flies there first.
-Several clicks make a queue. Any ship can do it, no module needed (a Pickup Booster makes it faster).
+![Tier 1 Cubic: Iron, Cobalt](../../design/renders/spec/ore_cubic_3_q.webp)
+![Tier 2 Crack nodes: Copper, Rose Quartz, Titanium](../../design/renders/spec/ore_nodes_3_q.webp)
+![Tier 3 Crackle crust: Aurelite, Cryonite](../../design/renders/spec/ore_crust_3_q.webp)
+![Tier 4 Basalt columns: Pyrax, Voidglass](../../design/renders/spec/ore_basalt_3_q.webp)
+![Tier 5 Glowing cracks: Nexium](../../design/renders/spec/ore_cracks_3_q.webp)
+![Trade screen](../../design/renders/gdd/trade.webp)
 
-| Source | How |
-|---|---|
-| Minerals (`asteroid`) | Rare rocks floating in space. About 2 on a Full HD screen. Each gives 70 pieces times its system's richness, and looks as big: 2 grid cells across at x1, 3 at x1.5, 4 at x2. |
-| Salvage (`salvage`) | Only from destroyed human and Hush ships: Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). |
-| Alien drops (`drop`) | Only from alien ships: Krett Teeth, Wenna Silk (T3), Oolm Gel, Tesk Glyphs (T4). |
+## Built
+### How to collect
+- Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is far, the ship flies there first.
+- A new click on an ore or wreck replaces the old one: the ship goes only to the last. Any ship can do it; no module needed.
+- The tapped rock gets four orange L-shaped corners; a queued one dimmer corners (`mining.json`). Nothing else marks the course.
+- **Full hold:** the cargo row turns amber with stripes, "HOLD FULL" shows under the ship, a rock reached anyway is refused (its corners blink red). What does not fit stays in the rock.
+- **Pickup animation:** ore pieces leave the glowing veins one after another and arc to the ship while the veins go dark; then the empty rock turns into a few plain stones that fly apart and shrink away.
 
-## Minerals
-Ten minerals. Each has one of five rock looks (`11-models.md` → Rocks and ore), in 3 sizes (2, 3, 4 cells): low poly dark stone with glowing ore. Looks are shared, so the colour of the glow tells which mineral it is, so no two
-colours may look alike. Same model in space and in the cargo. Some minerals are only for selling, on purpose.
+### Minerals
+- 10 minerals in `data/resources.json` (tier 1–5, each with its glow colour). Tiers 1–2 have real names, 3–5 invented.
+- Every mineral has its tier's rock look (`data/resources.json` `look`; the looks: `11-models.md` → Rocks and ore); the `vein` materials take the mineral's colour.
+- A rock is 2, 3 or 4 grid cells across for richness x1, x1.5, x2, and gives 15 pieces × richness (`mining.json`).
+- Same model in space and in the cargo.
 
-**Exactly 2 minerals per star system** (`universe.systems[].ores`), nothing else, so collecting others means travelling. Where each lies: `03-universe-zones.md` → Ores.
+### The ore field
+- Sol holds Iron only today. 8 fixed starter rocks beside the start (`data/rocks.json`, not scaled with the system) plus the field (`data/orefield.json`).
+- The system's circle, less `rimGap` from the rim, holds `count` rocks (`data/orefield.json`, the fixed ones included), spread evenly over the whole system: `beltShare` is only the fixed starter rocks round the home station (`beltRadius`). None lie on a station. The player has to search for ore.
+- A rock taken is replaced 20 s later at a random clear spot of the same part (belt or far), so the count and the spread stay. Nothing appears in the station, near a ship or near another rock. Seeded: same seed, same field.
+- The View draws only rocks within 150 cells of the ship or in its queue.
 
-**Pickup animation:** the glowing ore leaves the veins and flows to the ship, then the empty rock breaks apart along its cracks and fades out
-(`SPRITES.breakUp`, shown in `gdd.html` → `breakRock`).
+### Salvage
+- A destroyed ship leaves a wreck; click it to loot. Wrecks of the Mining crew, the Wakeful raider and kiter give Scrap, the Wakeful hunter Boards and Lenses, the leader Cores and Relics.
+- **Tiers:** Scrap (T1), Circuit Boards (T2), Pulse Lens (T3), Flux Core (T4), Relic Fragment (T5). Every enemy ship has its own loot table in `data/loot.json` (an entry per foe id of `foes.json` or other enemy ship, `drops`: resource, least, most); a wreck always pays everything on it. Small and mid ships 1–3 pieces, big ones and bosses 10–15, tier 5 only from bosses. Tables exist for the Wakeful and the Hush too; only ships of `data/foes.json` can be fought so far.
+- Salvage is kept apart from the cargo: takes no space, never lost with the ship, never sold. M3 and M4 modules spend it (and cargo ore) on top of Lode, level and parts (`modules[].needs`; `01-ship.md` → Buying).
 
-## Salvage
-Salvage is kept apart from the cargo: it takes no space, is never lost when the ship is, and is never sold. It only pays for modules, a few pieces each (for example an M3 Repair Bot: 30 000 coins and 10 Circuit Boards).
-**Alien drops** work the same way and pay for alien modules (`09-world.md`). What a drop is for is learnt by research in the lab.
+### Selling and money
+- Stations buy minerals for **Lode** by tier (`data/trade.json` `resourceValue`). Selling pays XP (`data/xp.json`).
+- **Antimatter** is a premium counter in the save and the HUD. Nothing spends it; only the Debug menu grants it.
+- The lab crafts fuel cells and module parts from gas (`10-lab.md`). Module parts are spent on M3 and M4 modules.
+- There is no refining.
 
-## Loot tables
-Every enemy ship has its own table (`factions[].ships[].loot`). It always gives everything on it, no luck: small and mid ships 1–3 pieces, big ships and bosses 10–15.
-**Tier 5 comes only from bosses.** Looting a wreck looks like picking up an ore: the items fly to the ship, then the wreck breaks apart and fades (`breakShip`).
-
-## What they are for
-1. Sell ore at stations for coins.
-2. Pay for M3 and M4 modules, together with coins and module parts from the lab: ore from the cargo on board, salvage from what you keep.
-3. Alien drops pay for alien modules.
-
-No refining. The lab crafts fuel cells and module parts from gas (`10-lab.md`).
-
-## Tiers & naming
-- Tier 1–2: real names. Tier 3–5: invented.
-- Higher tiers lie nearer each galaxy's black hole and in later galaxies (`03-universe-zones.md` → Ores).
-
-## Economy
-Currency: coins. Stations buy raw resources and sell modules and ships. How prices are set: `docs/design/08-progress.md`.
+## Planned
+- **Exactly 2 minerals per star system** (`data/starmap.json` `ores`, `rich`), nothing else, so other ores mean travelling. Richness follows the galaxy's shape, never the zone:
+  - Spiral and barred galaxies: lower tier at the arm ends, higher tier near the black hole; x1 at an arm end, x1.5 in the middle, x2 by the hole. Sol's end has only tier 1.
+  - Ember: the Krett arm is hot (Aurelite), the Wenna arm icy (Cryonite); the Kilns hold both.
+  - Shroud (packed): higher tier in the middle. The Halo (ring): higher tier and x2 opposite the hole; only here Nexium.
+  - A black-hole system holds the galaxy's best two ores but few rocks.
+- Open: rock size by galaxy and tier.
+- **Plain rocks** (the `stone_*` models, 1–6 cells, no ore): fill the field round ore rocks and the Belt.
+- **Alien drops** (Krett Teeth, Wenna Silk, Oolm Gel, Tesk Glyphs), only from alien ships; what a drop is for is learnt in the lab. They pay for alien modules.
+- **Ambient wrecks:** 1 per 100 living ships, plus the ones you make.
+- Higher tiers lie nearer each galaxy's black hole and in later galaxies.
+- The mining robot keystone picks up nearby rocks by itself (`08-progress.md` → Skills): the one exception to "nothing is picked up automatically".

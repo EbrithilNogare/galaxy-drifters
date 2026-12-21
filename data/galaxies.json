@@ -1,0 +1,6 @@
+[
+  {"id":"milky","name":"Milky Way","shape":"spiral","zones":["haven","frontier","badlands"],"enemies":0.5,"stationAway":6000,"note":"Ours. Start, Earth","charted":true,"holeTo":"ember","at":[0.27,0.36]},
+  {"id":"ember","name":"Ember Reach","shape":"barred","zones":["frontier","badlands"],"enemies":1.5,"stationAway":12000,"note":"Krett and Wenna","charted":false,"holeTo":"shroud","at":[0.73,0.3]},
+  {"id":"shroud","name":"Shroud","shape":"irregular","zones":["badlands","void"],"enemies":4,"stationAway":20000,"note":"Oolm, Tesk, the Hush","charted":false,"holeTo":"halo","at":[0.3,0.74]},
+  {"id":"halo","name":"The Halo","shape":"ring","zones":["void"],"enemies":5,"stationAway":30000,"note":"Built by the Sunlighters. The Hush","charted":false,"holeTo":"","at":[0.74,0.7]}
+]

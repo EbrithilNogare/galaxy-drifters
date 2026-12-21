@@ -1,5 +1,5 @@
 // The patch of hexagons where a shot stopped on a shield (docs/design/04-combat-death.md): the shield is invisible, so this is drawn on a ball round the
-// ship, only on the cap of the ball that faces the shooter (_Dir, a unit vector in the world, _Cap = the cosine of the cap's half angle), fading out with _Fade (1 to 0).
+// ship, brightest on the cap of the ball that faces the shooter (_Dir, a unit vector in the world, _Cap = the cosine of the cap's half angle), fading out with _Fade (1 to 0); its outline (_Rim) shows all round meanwhile.
 // Cells are laid out in the world's ground plane, so they hold still while the ship turns. Added to what is behind it.
 Shader "GD/ShieldPatch"
 {
@@ -10,6 +10,8 @@ Shader "GD/ShieldPatch"
         _Cap ("Cap", Float) = 0.6
         _Fade ("Fade", Float) = 1
         _Cell ("Cell size", Float) = 1.2
+        _Fill ("Fill between the lines", Float) = 0.22
+        _Rim ("Outline of the whole bubble", Float) = 0.5
     }
     SubShader
     {
@@ -29,7 +31,7 @@ Shader "GD/ShieldPatch"
 
             half4 _Color;
             float4 _Dir;
-            float _Cap, _Fade, _Cell;
+            float _Cap, _Fade, _Cell, _Fill, _Rim;
 
             struct Attributes { float3 pos : POSITION; float3 normal : NORMAL; };
             struct Varyings { float4 clip : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; };
@@ -59,7 +61,12 @@ Shader "GD/ShieldPatch"
                 float3 n = normalize(i.normal);
                 float cap = saturate((dot(n, _Dir.xyz) - _Cap) / (1.0 - _Cap));
                 float edge = smoothstep(0.38, 0.5, hex(i.world.xz / _Cell));   // 1 on the lines between the cells
-                float a = cap * (0.22 + 0.78 * edge) * _Fade;
+                float a = cap * (_Fill + (1.0 - _Fill) * edge) * _Fade;
+                // the bubble's outline, all round, while the patch lasts: so the shield reads as a ball, not only a spot
+                float facing = saturate(abs(mul((float3x3)UNITY_MATRIX_V, n).z));   // 1 where the ball faces the camera, 0 at its outline
+                float edgeOn = 1.0 - facing;
+                float rim = edgeOn * edgeOn * edgeOn * _Rim * _Fade;
+                a += rim;
                 return half4(_Color.rgb * a, 1.0);
             }
             ENDHLSL

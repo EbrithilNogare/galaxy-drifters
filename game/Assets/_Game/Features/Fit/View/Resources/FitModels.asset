@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: FitModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: module_shield_1x1
+    model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
+  - id: module_shield_1x2
+    model: {fileID: -8421824349169396570, guid: ad62188693ef85047b8d9d869000ead4, type: 3}
+  - id: module_shield_2x2
+    model: {fileID: -4630786683513882635, guid: b8a43238e9f8d964183ef0db2e6e7891, type: 3}
+  - id: module_shield_2x2_m4
+    model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
+  - id: module_generator_1x1
+    model: {fileID: 1438136119442948360, guid: ca68ee8147e4e77468f52cd9a66349ce, type: 3}
+  - id: module_generator_1x2
+    model: {fileID: -6659643885382271989, guid: 5497bb178e7a6484285e1474b6ce03fc, type: 3}
+  - id: module_generator_2x2
+    model: {fileID: 94680582587806498, guid: 60b2ea1ed519c44438952531ded83eb3, type: 3}
+  - id: module_generator_2x2_m4
+    model: {fileID: -8472023230150245585, guid: 678e1bdb29051469eb1535b8fb96a40c, type: 3}
+  - id: module_cargo_1x1
+    model: {fileID: -7486128472747467664, guid: 40a9631e58c1dcc4494476dbbd5c1196, type: 3}
+  - id: module_cargo_1x2
+    model: {fileID: 6550089895726913391, guid: 04c5eb3abccce7549b18855b0acaabc8, type: 3}
+  - id: module_cargo_2x2
+    model: {fileID: -7904419990374798297, guid: 26d4cebe9aab274429a5338dcbbf9abc, type: 3}
+  - id: module_cargo_2x2_m4
+    model: {fileID: 4604619417743038987, guid: 5e59ecbbfdddb48729a354088cf428bc, type: 3}
+  - id: module_repair_1x1
+    model: {fileID: -2401382234449803474, guid: 2b62468c6e42f7f489821d99401f65c9, type: 3}
+  - id: module_pickup_1x1
+    model: {fileID: -2801171182344570587, guid: e02241bd1d067984aa45b4be8e7c24fb, type: 3}
+  - id: gun_laser
+    model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
+  - id: gun_heavy
+    model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}
+  - id: thruster
+    model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}

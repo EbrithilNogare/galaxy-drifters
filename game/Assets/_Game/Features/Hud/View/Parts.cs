@@ -24,13 +24,5 @@ namespace GD.Features.Hud.View
                 if (Application.isPlaying) Object.Destroy(child); else Object.DestroyImmediate(child);
             }
         }
-
-        /// <summary>Thousands apart by a space, like the design doc's coins.</summary>
-        public static string Spaced(long n)
-        {
-            var s = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (var i = s.Length - 3; i > 0 && s[0] != '-'; i -= 3) s = s.Insert(i, " ");
-            return s;
-        }
     }
 }

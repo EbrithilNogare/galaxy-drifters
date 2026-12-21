@@ -5,7 +5,7 @@ namespace GD.Core.Sim
     /// <summary>Where a module sits: in the inner grid, in an engine slot under it, or in a laser slot outside.</summary>
     public enum SlotKind { Inner, Engine, Outer }
 
-    /// <summary>The grid of a ship class (design/gdd-data.js → ships): what the save needs to know whether a cell exists.
+    /// <summary>The grid of a ship class (data/ships.json): what the save needs to know whether a cell exists.
     /// Cells are numbered inner first (floor × w × h + row × w + column), then the engine slots, then the laser slots.</summary>
     public readonly struct ShipShape
     {
@@ -35,8 +35,13 @@ namespace GD.Core.Sim
     public sealed class SaveRules
     {
         readonly Func<string, ShipShape?> ships;
+        readonly Func<string> startSystem;
 
-        public SaveRules(Func<string, ShipShape?> ships) { this.ships = ships; }
+        /// <param name="startSystem">The id of the system a new game starts in (the start kit's), written for a <see cref="SaveData.System"/> that was never set; none: such a save cannot be written.</param>
+        public SaveRules(Func<string, ShipShape?> ships, Func<string> startSystem = null) { this.ships = ships; this.startSystem = startSystem; }
+
+        /// <summary>The system a save without one is in: the start kit's, or "" when the rules know none.</summary>
+        public string StartSystem => startSystem?.Invoke() ?? "";
 
         public ShipShape? Ship(string id) => ships(id);
     }

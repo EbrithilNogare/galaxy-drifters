@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.CloudSave.Sim",
+    "rootNamespace": "GD.Features.CloudSave.Sim",
+    "references": ["GD.Core.Sim", "GD.Data"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

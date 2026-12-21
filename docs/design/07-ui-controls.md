@@ -1,44 +1,48 @@
 # §ui — UI & controls
 
-Landscape only (phone + desktop). Lists: `design/gdd-data.js` → `ui.movement`, `ui.hud`, `ui.controls`, `ui.screens`.
+Controls, the HUD, the menu, the screens, phones and starting the game. Numbers: `data/hud.json`, `graphics.json`, `camera.json`, `flight.json`, `mining.json`, `beam.json`. GUI look and reasons: `docs/design-system.md`. Code: `Features/Hud`, `Features/Settings`, `Core/View`.
 
-## Movement: point to move (decided)
-- The ship flies to a **place**, never "in a direction" (like Diablo).
-- **Hold** finger / left mouse: the destination keeps following the pointer, so it feels like steering. Camera keeps the ship centred.
-- **Tap / click**: fly to that spot and stop. Releasing a hold = last point becomes the destination.
-- The flight is never drawn: no destination marker, no course line, no circle under the pointer or around a clicked ore.
-- WASD only as a secondary desktop option.
+![HUD on a phone](../../design/renders/gdd/hud-phone.webp)
+![Settings](../../design/renders/gdd/settings.webp)
+![Account](../../design/renders/gdd/account.webp)
 
-## Fighting
-- **Click / tap a ship:** focus it. A ring of dots around it (grey = neutral, orange = aggressive, red = you are firing at it), and its name, shield and HP above it. Hovering shows the same stats.
-- **Double-click / double-tap:** lasers start firing at it. Again: they stop. Focusing another ship also stops them.
-- **Turrets turn toward the target** on their own, on every ship. The ship itself keeps heading where it flies.
-- A ship you hit gets angry and follows you until you are `shipRules.enemyForgets` away. It does not flee or give up earlier. Only that ship: its neighbours stay calm (Krett packs are the one exception, `09-world.md`).
-- Click an ore or a wreck to pick it up; the ship flies to it when needed.
+## Built
+Landscape only (phone and desktop); the Android and iOS builds turn between landscape left and right and never to portrait (`ProjectSetup.Landscape`), and the GUI keeps in the safe area (`Screen.safeArea`: no key, bar or text under a rounded corner, a notch or the gesture bar; `UiRoot` insets `Art`, marks that follow ships and rocks and the dimmed backdrop use `Full`, the world stays full screen; web and desktop have no inset).
 
-## GUI
-Pixel art made of hexagons, drawn by `design/hud.js`. Colours, letters, parts and the reasons: `docs/design-system.md`.
-- **Pixel size is locked (GUI only; the world is 3D):** a Full HD screen is 960 × 540 art pixels, so 1 art pixel = 2 real pixels. Other screens use `HUD.pixel(width, height)`
-  with the **real** pixels of the device (CSS size × devicePixelRatio), always a whole number. No zoom.
-- Phones keep the pixel size and get larger parts and text (`big`).
-- Top left: level, HP, shield, cargo, XP, coins.
-- Bottom right: an achievement slides in, waits and leaves. On web the corner itself belongs to the HTML fullscreen button (40 px, 12 px from the edges): the achievement sits above it.
-- Top right: the map. It shows only ships (grey = neutral, orange = aggressive) and the station as a large grey circle, no resources.
-  The place name is below it. The border of both has the zone colour (green = peaceful). Clicking the map opens the galaxy map.
-- The side of the map that faces the station is light blue (not while you are over the station).
-- **Menu:** one row of hexagon buttons beside the map, with icons. Always Fit, Lab, Missions, Achievements and Account (sign-in, settings); over a station also Trade (sell cargo, buy modules) and Garage (choose or buy a ship). Pointing at one shows its name. Every new menu goes there.
-- **Screens** (Fit, Lab, Missions, Achievements, Trade, Garage, galaxy map): what each one shows and how it works is in `design/gdd-data.js` → `ui.screens`, shown in the design doc under §ui → Screens. Fit has its own zoom on the ship.
-- **Camera zoom (decided 2026-12-11):** the player zooms the flight view with the mouse wheel and a two-finger pinch, between limits in `data/camera.json` (1 = how the game starts; the angle stays). Over a screen frame or a button nothing zooms; two fingers on the world steer nothing.
-- **Phones:** a button that is tapped is at least `data/hud.json` `phoneTapMin` (56) art pixels high: the menu hexagons (88), the map, the Close button of a screen. Screens open from the menu; Lab, Missions and Achievements say they are not built yet until their features come. Taps on the GUI never fly the ship.
+### Movement: point to move
+- The ship flies to a **place**, never "in a direction". **Hold** a finger or the left mouse: the destination follows the pointer (steering). **Tap or click**: fly to that spot and stop. A tap on or under your own ship flies there.
+- Nothing is drawn for the flight: no marker, no course line. Only the Map's System level shows the course.
+- **WASD** on a desktop (`Features/Flight` `KeySteer`): W up the screen, A left, S down, D right, two keys a diagonal (no faster). It sends the same move command as a tap (a point `keysReach` ahead), replaces a tap's target and stops a walk to a rock; with no key held the ship coasts to a stop. Ignored while a text field has the keys.
 - No virtual stick, no action buttons.
 
-## Starting the game
-Play first: the game starts at once and saves on the device. Signing in only copies the save to the server for other devices (the `cloud-save` feature).
-The game never asks you to make an account; you find it under the Account icon.
-No title screen: the game opens straight into flight. Only an HTML loader covers it until the core pictures are loaded (it may be see-through).
-Sign-in opens from the Account icon over the running game.
-Sign-in offers Sign in, New account and Google side by side. An account is a nickname and a password, or Google; no email (`docs/security.md`).
+### Fighting
+- Click or tap another ship: four corner brackets say who it is: green your own and friendly pilots (their star badge, call sign and bars are on their tag, which moves with the ship to a hundredth of a pixel, never snapped), grey neutral, orange hostile (angry), red under attack or attacking you. A ship you may fight is also focused: two thin bars (shield over HP) join its label. Every NPC ship in view that is not a friendly pilot carries its name and a tag (Passive, Hostile, In combat) in its colour; the labels, the bars and the brackets are small world-space canvases in the 3D scene, turned to the camera and scaled to one size on the screen, so they move with the ship and do not shimmer. Click in empty space drops the marker and moves. An Alert enemy (it has seen you in a hostile zone and is about to attack) gets a blinking "!" pill over it in the hostile marker colour, clicked or not.
+- Double-click or double-tap: lasers burn beams at it; again: stop. Focusing another ship also stops them. Turrets turn toward the target on their own; the ship keeps heading where it flies. In a station's safe zone (or a zone that locks weapons) a double-click only focuses the ship, and "Weapons locked: station safe zone" shows at the top for `beam.lockedSeconds`; guns that were firing stop when you cross into it.
+- Combat rules: `04-combat-death.md`.
+- Click an ore or a wreck to pick it up (`02-resources.md`). A tapped rock gets four orange L-shaped corners.
 
-## Other modes
-- Map: full-screen system/galaxy map.
-- Station: Trade · Garage. Contracts are in Missions → Contracts. Repair is automatic and free (`04-combat-death.md`).
+### HUD
+Flat dark glass with thin cyan light.
+- **GUI unit:** a Full HD screen is 960 × 540 units (1 unit = 2 real pixels); other screens a whole number of real pixels from CSS size × devicePixelRatio, times the GUI factor (`graphics.json`). No zoom of the GUI.
+- **Top left:** one glass panel: the level hexagon (rank star class, steps on an orbit, level number, XP as light along the edge), rows HP, shield, energy, cargo (icon, slanted bar, value/max). A hit flashes the edge and leaves a pale lag; a repair runs chevrons; a full hold turns amber with stripes. Under it Lode (purple crystal) and Antimatter (cyan ring). The tracked order shows as a line under it ("Night shift 50/115 Iron").
+- **Top right:** the hexagon map: only ships (green friendly, grey neutral, orange aggressive) and the station as a grey disc. The place name below in the zone colour, the rim too; "Docked" over a station. A click opens the Map screen on your system.
+- **Rim warning (top middle):** from 88 % of the system's radius a small amber glass pill, "Edge of the system: asteroids beyond"; beyond the rim a red one that pulses, "Asteroid storm: head back", and two red chevrons on a ring round the ship pointing to the star (`rim.json`, `03-universe-zones.md` → The rim).
+- **Bottom right:** an achievement popup for a few seconds, above the web build's fullscreen button and the panels at the bottom, so it never covers a fight.
+- **Menu:** a row of hexagon keys left of the map, icon over name: Fit, Lab, Missions, Settings (gear); over a station also Trade and Garage in amber at the left end. New keys are added on the left. A dot on a key means news (Lab: something finished; Missions: an order can be handed in here).
+- **Settings** has tabs: Graphics (preset Low/Medium/High/Ultra/Custom, anti-aliasing, quality, glow, GUI scale; kept on the device), Achievements, Account, Debug (every build until the store release: model viewer, FPS overlay, test buttons, Load test, Antimatter +).
+- **Screens** (Fit, Lab, Missions, Trade, Garage, Map) are full-frame glass over the world. Fit, Garage and Lab show 3D pictures of the ship, drawn as a picture on the GUI; they cover the beam. The Garage also opens by itself after a ship is lost (`04-combat-death.md`).
+- **Zoom** the flight view with wheel or pinch (`camera.json`): it starts fully zoomed out and stops, closest, where the flown ship's length fills `fill` of the screen's height. Over a screen frame or a button nothing zooms; two fingers on the world steer nothing.
+- **Phones:** same unit, larger parts and text. Anything tapped is at least `phoneTapMin` (56) units high. Taps on the GUI never fly the ship.
+- **Debug → Load test:** doubles or halves ores, pilots and traffic until the frame rate holds `loadtest.json`'s target; a card reads fps, triangles, draws, ships, ore, ×N. Not saved.
+
+### Starting the game
+- No title screen: the game opens into flight at once (an HTML loader covers it while pictures load). It saves on the device.
+- The game never asks for an account. **Settings → Account:** signed out says "Saved on this device" with Sign in and New account; signed in shows the nickname, last cloud copy, Sign out, Sign out everywhere, Change password, Delete account (asks the password), Restore older copy. An account is a nickname and a password; no email, so a forgotten password cannot be recovered (`docs/security.md`).
+- Signing in copies the save to the server for other devices; the newest copy wins, silently (`12-save.md`).
+
+## Planned
+- **Skills, jumps and other keys** join the menu row on the left as their features arrive: Skills (M7), jump key on the Map card (M6).
+- **Intro film** (30–60 s, skippable) before the first flight (`09-world.md`).
+- **Google sign-in** (board card `google-signin`).
+- More Map: labels on the galaxy map saying what each system is like (board `map-labels-r5`).
+- Paints chosen in the Garage (`01-ship.md`).

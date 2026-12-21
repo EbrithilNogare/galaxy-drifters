@@ -8,6 +8,9 @@ namespace GD.Core.View
     /// writes it from the data and an editmode test fails when it is out of date.</summary>
     public sealed class ModelSet : ScriptableObject
     {
+        /// <summary>The name of App's set of every ship class's model in a Resources folder (the player's ship is drawn from it; the garage shows every class).</summary>
+        public const string Ships = "ShipModels";
+
         [Serializable]
         public struct Entry
         {

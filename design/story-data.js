@@ -1,4 +1,4 @@
-/* Missions, contract lines and achievements. What is behind them, and how they must sound: docs/design/09-world.md.
+/* Missions and contract lines (the achievements are in data/). What is behind them, and how they must sound: docs/design/09-world.md.
  * Loads after gdd-data.js. thread = id in threads, at = id in universe.galaxies. kind: collect | deliver | hunt | find (fly to a place).
  * Every mission comes from Earth Station Control, by relay; the further you are, the later and quieter it gets. */
 GDD.story = {
@@ -9,28 +9,30 @@ GDD.story = {
     { id: "shroud", name: "Shroud",      note: "The relay grows slow. The Tesk know where the road goes." },
     { id: "halo",   name: "The Halo",    note: "Where the Sunlighters went. They are still going." },
     { id: "wakeful", name: "The Wakeful", side: true, paint: "red",   note: "Miners who left the companies with the ships." },
+    { id: "umbra",   name: "The Umbra",   side: true,                 note: "They hear you in the dark." },
     { id: "hush",    name: "The Hush",    side: true, paint: "night", note: "What lives in the dark between stars." },
   ],
   // goal = the task in a few words (n = how many), place = system id for the map, pic = sprite shown when there is no story picture,
-  // secret = Earth cannot know what it gives, so the reward shows as unknown. art = story picture in design/drafts/, ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
+  // from = the Earth desk that asks (mining: the Mining Office, ore and quotas; control: traffic and security; survey: charts and finds), all by relay.
+  // secret = Earth cannot know what it gives, so the reward shows as unknown. ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
-    { thread: "milky", at: "milky", kind: "collect", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
-      ask: "Bring 300 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
-    { thread: "milky", at: "milky", kind: "deliver", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
-      ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something." },
-    { thread: "milky", at: "milky", kind: "find",    name: "First jump", goal: "Jump to the next star", place: "narrows", pic: ["module", "thruster"],
-      ask: "Fly to the edge of Sol and jump to the next star. Tell us if its rocks are ours.", learn: "Every star near Sol has been mined. Somebody was quicker.", gives: "Fuel cell recipe" },
-    { thread: "milky", at: "milky", kind: "collect", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
+    { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Night shift", goal: "Bring Iron to Earth Station", n: 300, place: "sol", pic: ["resource", "iron"],
+      ask: "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
+    { thread: "milky", at: "milky", kind: "deliver", from: "control", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
+      ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something.", gives: "Jump drive" },
+    { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
       ask: "200 Copper from the Narrows. The charts there are old. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
-    { thread: "milky", at: "milky", kind: "find",    name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
+    { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
       ask: "The Fence has a system our charts call impossible. Go and tell us we are wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
-    { thread: "milky", at: "milky", kind: "find",    name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"], art: "story/perfect-system",
+    { thread: "milky", at: "milky", kind: "hunt",    from: "control", name: "The Sieve", goal: "Destroy Wakeful in the Sieve", n: 5, place: "sieve", pic: ["ship", "mili"],
+      ask: "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.", learn: "The Wakeful were not guarding the Sieve. They were guarding the road behind it." },
+    { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"],
       ask: "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
 
     { thread: "ember",  at: "ember",  kind: "find",    name: "The other side", goal: "Look around the Kilns", place: "kilns", pic: ["resource", "aurelite"],
       ask: "We can still hear you. Barely. Tell us what you see.", learn: "Blue giants, and two kinds of station. Neither was built for people." },
     { thread: "ember",  at: "ember",  kind: "collect", name: "Something for home", goal: "Sell Aurelite", n: 200, place: "kilns", pic: ["resource", "aurelite"],
-      ask: "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries coins.", learn: "The Krett and the Wenna both bought it. Neither asked where you came from." },
+      ask: "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries Lode.", learn: "The Krett and the Wenna both bought it. Neither asked where you came from." },
     { thread: "ember",  at: "ember",  kind: "hunt",    name: "Three, then four", secret: true, goal: "Leave before the fifth Krett", place: "trikk", pic: ["resource", "lens"],
       ask: "The relay picked up a pack near your ship. Three of them. Then a fourth. Leave before the fifth.", learn: "One Krett calls the next. They do not chase. They wait.", gives: "Shard Laser" },
     { thread: "ember",  at: "ember",  kind: "find",    name: "Slowly, in Wehla", secret: true, goal: "Reach the heart of Wehla", place: "wehla", pic: ["resource", "cryonite"],
@@ -40,8 +42,8 @@ GDD.story = {
     { thread: "ember",  at: "ember",  kind: "find",    name: "A map in the wrecks", goal: "Follow the pattern", place: "burn", pic: ["resource", "relic"],
       ask: "Your lab found the same pattern in wrecks of both sides. Follow it.", learn: "A Sunlighter star map. It points through the Swallow, and past it." },
 
-    { thread: "shroud", at: "shroud", kind: "find",    name: "Out of the Swallow", goal: "Get out of the Scar", place: "scar", pic: ["resource", "pyrax"],
-      ask: "The relay takes hours now. Fly carefully. We will hear about it later.", learn: "You came out in the middle of a war: the Oolm against the Tesk." },
+    { thread: "shroud", at: "shroud", kind: "find",    name: "Out of the dark", goal: "Find a way out of Lohun's dark", place: "lohun", pic: ["resource", "voidglass"],
+      ask: "The relay takes hours now. Fly carefully. We will hear about it later.", learn: "You came out where the light ends. Something here does not want it back." },
     { thread: "shroud", at: "shroud", kind: "find",    name: "Lights off", secret: true, goal: "Cross Lohun with your lights off", place: "lohun", pic: ["resource", "voidglass"],
       ask: "Something in Lohun attacks anything that shines. Turn yours off and drift.", learn: "The Oolm grew in the dark at the rim of the light. They never wanted it brighter.", gives: "Lightless Drive" },
     { thread: "shroud", at: "shroud", kind: "deliver", name: "A book for the lab", goal: "Buy a Tesk book", place: "setik", pic: ["resource", "boards"],
@@ -64,17 +66,24 @@ GDD.story = {
 
     { thread: "wakeful", at: "milky", kind: "hunt",   name: "Raiders at the belt", goal: "Destroy the Wakeful ship", n: 1, place: "sol", pic: ["ship", "mili"],
       ask: "A Wakeful ship is stripping the belt near Mars. Make it stop.", learn: "The Wakeful were miners once. They left the companies and took the ships." },
-    { thread: "wakeful", at: "milky", kind: "find",   name: "Where they sleep", goal: "Find their place", place: "fence", pic: ["ship", "bigs"],
+    { thread: "wakeful", at: "milky", kind: "find",   name: "Where they sleep", goal: "Find their place", place: "lastlight", pic: ["ship", "bigs"],
       ask: "The Wakeful have a place without a station. Look at it. Touch nothing.", learn: "They live in their ships and never dock again." },
     { thread: "wakeful", at: "milky", kind: "hunt",   name: "Oru, again", goal: "Destroy Oru", n: 1, place: "fence", pic: ["ship", "bigs"],
       ask: "Destroy a pilot called Oru. He will be back. He always is.", learn: "He laughed and said: not at the station. Please." },
     { thread: "wakeful", at: "milky", kind: "hunt",   name: "The quiet one", goal: "Destroy the quiet one", n: 1, place: "fence", pic: ["ship", "maxf"],
       ask: "She shut a station down for eleven minutes. Stop her before she learns to do it longer.", learn: "She wanted Earth to hear how quiet it is out here." },
 
+    { thread: "umbra",  at: "shroud", kind: "find",    from: "survey", name: "A voice in the dark", goal: "Find the voice in Uloh", place: "uloh", pic: ["resource", "voidglass"],
+      ask: "The relay picks up a voice in Uloh. It is not a radio. It is your engines, played back. Go and look.", learn: "The Umbra hear ships the way we see them. To them you are loud." },
+    { thread: "umbra",  at: "shroud", kind: "find",    from: "control", name: "Their harbour", goal: "Dock at the Umbra harbour, engines low", place: "uloh", pic: ["resource", "cryonite"],
+      ask: "The Umbra will open their harbour to a quiet ship. Fly in with your engines low.", learn: "Inside, nobody speaks. They listen to the station breathe." },
+    { thread: "umbra",  at: "shroud", kind: "hunt",    from: "control", name: "The Listener", goal: "Clear the Umbra lair", n: 1, place: "uloh", pic: ["resource", "core"],
+      ask: "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.", learn: "They thanked you without a sound. The station was louder for a while." },
+
     { thread: "hush",   at: "shroud", kind: "find",    name: "A missing sun", goal: "Find the missing sun", place: "hollow", pic: ["resource", "voidglass"],
       ask: "The charts show a sun here. Go and see who is wrong.", learn: "It is still warm where it was." },
-    { thread: "hush",   at: "shroud", kind: "hunt",    name: "What is left", goal: "Destroy one of the Hush", n: 1, place: "hollow", pic: ["ship", "drone"],
-      ask: "Shoot one of them down and let the lab look at what is left.", learn: "Every piece came from somebody else's ship." },
+    { thread: "hush",   at: "shroud", kind: "hunt",    name: "What is left", goal: "Drive one of the Hush off", n: 1, place: "hollow", pic: ["ship", "drone"],
+      ask: "Drive one of them off and let the lab look at what falls.", learn: "Every piece came from somebody else's ship." },
     { thread: "hush",   at: "shroud", kind: "collect", name: "Glass that hums", goal: "Bring Voidglass", n: 200, place: "hollow", pic: ["resource", "voidglass"],
       ask: "Voidglass grows where the Hush has been. Bring 200, and do not hum back.", learn: "The Krett, the Wenna, the Oolm and the Tesk all have a word for it. It means the same." },
     { thread: "hush",   at: "halo",   kind: "find",    name: "It is polite", goal: "Stop. Lights off. Wait.", place: "berth", pic: ["ship", "hive"],
@@ -92,30 +101,9 @@ GDD.story = {
     { from: "station", kind: "hunt",    line: "{ship} near {place}. Remove. Payment after." },
     { from: "station", kind: "deliver", line: "Carry {n} {ore} to {place}. Do not open." },
   ],
-
-  // The six sides of the honeycomb on the Achievements screen, clockwise from the top.
-  kinds: [{ id: "mining", name: "Mining" , color: "#ff9f3a" }, { id: "fight", name: "Fight" , color: "#ff5a4f" }, { id: "fleet", name: "Fleet" , color: "#4a8dff" }, { id: "travel", name: "Travel" , color: "#3fd6a8" }, { id: "missions", name: "Missions" , color: "#ffc23d" }, { id: "history", name: "History" , color: "#c58cff" }],
-  // kind = its side of the honeycomb. when = [a number the game counts, the goal]. pic = [ship | module | resource, id].
-  achievements: [
-    { id: "rock1", kind: "mining",    name: "First rock",         text: "Pick up your first rock",            when: ["rocks", 1],       pic: ["resource", "iron"] },
-    { id: "rock1k", kind: "mining",   name: "Prospector",         text: "Pick up 1 000 rocks",                when: ["rocks", 1000],    pic: ["resource", "cobalt"] },
-    { id: "rock20k", kind: "mining",  name: "Still digging",      text: "Pick up 20 000 rocks",               when: ["rocks", 20000],   pic: ["resource", "nexium"] },
-    { id: "ores", kind: "mining",     name: "Ten colours",        text: "Carry every mineral once",           when: ["minerals", 10],   pic: ["resource", "voidglass"] },
-    { id: "death1", kind: "fight",   name: "Good morning",       text: "Wake up at a station",               when: ["deaths", 1],      pic: ["ship", "nano"] },
-    { id: "death10", kind: "fight",  name: "Good morning again", text: "Wake up 10 times",                   when: ["deaths", 10],     pic: ["ship", "micro"] },
-    { id: "kill1", kind: "fight",    name: "Not the last time",  text: "Destroy a ship",                     when: ["kills", 1],       pic: ["module", "laser"] },
-    { id: "kill1k", kind: "fight",   name: "Too many to count",  text: "Destroy 1 000 ships",                when: ["kills", 1000],    pic: ["module", "heavy"] },
-    { id: "boss1", kind: "fight",    name: "It had a name",      text: "Destroy a boss",                     when: ["bosses", 1],      pic: ["resource", "relic"] },
-    { id: "ship3", kind: "fleet",    name: "Three boats",        text: "Own 3 ships",                        when: ["ships", 3],       pic: ["ship", "mili"] },
-    { id: "ship11", kind: "fleet",   name: "Eleven boats",       text: "Own every ship",                     when: ["ships", 11],      pic: ["ship", "maxt"] },
-    { id: "m4", kind: "fleet",       name: "Like new",           text: "Own an M4 module",                   when: ["m4", 1],          pic: ["module", "generator"] },
-    { id: "coins1m", kind: "fleet",  name: "Paid in full",       text: "Earn 1 000 000 coins",               when: ["earned", 1e6],    pic: ["resource", "aurelite"] },
-    { id: "jump1", kind: "travel",    name: "The first fold",     text: "Jump to another star",               when: ["jumps", 1],       pic: ["module", "thruster"] },
-    { id: "galaxy4", kind: "travel",  name: "Somebody built this", text: "Reach the Halo",                    when: ["galaxies", 4],    pic: ["resource", "pyrax"] },
-    { id: "contract", kind: "missions", name: "No questions",       text: "Finish 100 contracts",               when: ["contracts", 100], pic: ["module", "cargo"] },
-    { id: "learn5", kind: "history",   name: "It does not add up", text: "Fill 5 lines of your history page",  when: ["learned", 5],     pic: ["resource", "boards"] },
-    { id: "learnAll", kind: "history", name: "It adds up",         text: "Fill every line of your history page", when: ["learned", 30],  pic: ["resource", "lens"] },
-    { id: "paints", kind: "fleet",   name: "Every colour",       text: "Own every paint",                    when: ["paints", 6],      pic: ["ship", "maxs"] },
-    { id: "further", kind: "missions",  name: "Further",            text: "Finish the Halo chapter",            when: ["chapters", 4],    pic: ["resource", "core"] },
-  ],
 };
+
+// The achievements and the six sides of the honeycomb live in data/ (achievements.json, achkinds.json: the game reads them, 2026-12-12). The pages keep the shape they had:
+// when = [the number the game counts, the goal].
+GDD.story.kinds = GDD.achkinds;
+GDD.story.achievements = GDD.achievements.map(a => ({ ...a, when: [a.counter, a.goal] }));

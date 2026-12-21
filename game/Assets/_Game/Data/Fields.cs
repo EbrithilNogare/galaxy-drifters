@@ -75,8 +75,28 @@ namespace GD.Data
             return result;
         }
 
+        /// <summary>An object of objects whose members are all numbers (a module's costs by mark: <c>{"3": {"titanium": 200}}</c>), by the outer name and then the inner one.</summary>
+        public Dictionary<string, Dictionary<string, float>> NumberMaps(string name)
+        {
+            var obj = Take(name);
+            obj.Expect(JsonKind.Object);
+            var result = new Dictionary<string, Dictionary<string, float>>();
+            foreach (var key in obj.Keys)
+            {
+                var inner = obj[key];
+                inner.Expect(JsonKind.Object);
+                var map = new Dictionary<string, float>();
+                foreach (var k in inner.Keys) map[k] = inner[k].AsFloat();
+                result[key] = map;
+            }
+            return result;
+        }
+
         /// <summary>Marks a field as read without reading it: for a field only other tools use (the design pages and their checks); it must exist.</summary>
         public void Skip(string name) => Take(name);
+
+        /// <summary>A nested object, read into a record by <paramref name="map"/> (same rules as an entry: a field it does not read is an error).</summary>
+        public T Object<T>(string name, Func<Fields, T> map) => Map(Take(name), map);
 
         /// <summary>An array of objects, each read into a record by <paramref name="map"/> (same rules as an entry).</summary>
         public T[] Records<T>(string name, Func<Fields, T> map)

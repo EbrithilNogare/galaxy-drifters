@@ -1,4 +1,4 @@
-/* Check topic: security (docs/security.md): the AI team's hooks and memory, the agent guard's cases, the secret guard,
+/* Check topic: security (docs/security.md): the AI team's hooks and memory (their length: quick.js), the agent guard's cases, the secret guard,
    and on a computer (not GitHub) the pre-commit hook switched on. */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const { root, bad, read, lines, files, short } = require('./ctx');
@@ -15,7 +15,6 @@ module.exports = () => {
     if (/^tools:/m.test(head) && !/^tools:.*\b(Edit|Write)\b/m.test(head) && !head.includes(`agent-guard.js" memory ${name}`)) no('read-only agent must keep its memory-only write hook');
     if (!fs.existsSync(path.join(root, '.claude/agent-memory', name, 'MEMORY.md'))) no(`has no .claude/agent-memory/${name}/MEMORY.md`);
   }
-  for (const f of files(path.join(root, '.claude/agent-memory'), /MEMORY\.md$/)) if (lines(f) > 60) bad.push(`${short(f)} is longer than 60 lines: merge or prune lessons`);
   const { verdict } = require('../agent-guard.js');
   const SHELL_CASES = { // command → must it be blocked? Every bypass found in a review becomes a line here.
     'git status': 0, 'git diff HEAD': 0, 'git log --oneline -5': 0, 'git -C game status': 0, 'git show HEAD:CLAUDE.md': 0, 'git grep TOKEN': 0,
@@ -42,6 +41,9 @@ module.exports = () => {
   
   const { problems } = require('../guard.js');
   const GUARD_CASES = [ // [file, one line, must the guard stop it?] Every rule has a bad sample; good ones prove it is not too wide.
+    ['server/src/log.ts', `const key = '${'eu01x' + '0'.repeat(31) + 'NRAL'}';`, 1], ['server/src/log.ts', `const key = '${'f'.repeat(36) + 'NRAL'}';`, 1], // New Relic licence keys, EU (eu01x…) and US form: made at run time so this file holds none
+    ['server/src/log.ts', `const key = '${'eu01x' + '0'.repeat(31) + 'NRJB'}';`, 1], // the API-keys form of the browser key: public in a build, never in a commit
+    ['server/src/log.ts', `const key = '${'NRBR-' + 'a'.repeat(24)}';`, 1], // the NRBR- form of the browser key
     ['game/Assets/_Game/App/View/Net.cs', 'request.certificateHandler = new AcceptAll();', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'class AcceptAll : UnityEngine.Networking.CertificateHandler { }', 1], ['game/Assets/_Game/App/View/Net.cs', 'var h = (CertificateHandler)null;', 1],
     ['game/Assets/_Game/App/View/Net.cs', 'ServicePointManager.ServerCertificateValidationCallback = (a, b, c, d) => true;', 1],
     ['game/Assets/_Game/App/View/Saves.cs', 'new BinaryFormatter().Deserialize(stream);', 1],

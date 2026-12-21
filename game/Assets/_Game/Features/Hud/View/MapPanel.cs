@@ -7,113 +7,120 @@ using UnityEngine.UI;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>The map in the top right corner (design/hud.js radar) and the place name under it: a hexagon plate with the zone's colour as its border, the ships round you as
-    /// grey (calm) or orange (angry) dots, you in the middle in cyan, the station as a large grey circle, and no resources. The side of the plate that faces the station is light
-    /// blue, not while you are over the station. Pressing it does nothing yet (the galaxy map comes later) but never flies the ship.</summary>
+    /// <summary>The map in the top right corner and the place name under it: a hexagon of glass standing on a point (decisions 2026-12-13: the HUD keeps hexagons) with a line of light in the zone's colour, the ships round you as grey (calm) or orange
+    /// (angry) dots, you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station lights while you are away from it;
+    /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen (a placeholder until the galaxy map is built); it never flies the ship.</summary>
     sealed class MapPanel
     {
-        static readonly Color32 Black = Palette.Outline, Neutral = Palette.Hex("#aab4c4"), Angry = Palette.Hex("#ff9f3a"), Me = Palette.Hex("#5fe0ff"),
-            StationGrey = Palette.Hex("#5d6676"), Lit = Palette.Hex("#d4f5ff");
+        static readonly Color32 Neutral = Palette.Hex("#aab4c4"), Angry = Palette.Hex("#ff9f3a"), Me = Palette.Holo, StationGrey = Palette.Hex("#5d6676");   // a friendly pilot (Core's Npc.Friendly) is Palette.Ally
 
         readonly List<MapMark> marks = new List<MapMark>();
-        readonly List<(int x, int y, int w, int h, Color32 c)> staged = new List<(int, int, int, int, Color32)>();
-        PixelRects layer;
-        int w, h, z;
+        readonly List<Image> dots = new List<Image>();
+        RectTransform inside;
+        Image station, toward, me;
+        GameObject docked;
+        int d, w;
         float range;
-        int shown = int.MinValue;
 
         /// <summary>True when the player is inside the station's circle (the menu then offers Trade and Garage).</summary>
         public bool OverStation { get; private set; }
 
-        public static MapPanel Build(UiRoot root, HudSlots slots, float range)
+        public static MapPanel Build(UiRoot root, HudSlots slots, float range, System.Action open)
         {
-            var self = new MapPanel { range = range, z = root.Big ? 2 : 1, w = MenuRow.MapWidth(root.Big), h = MenuRow.MapHeight(root.Big) };
-            int x = MenuRow.MapX(root.Width, root.Big), y = MenuRow.Margin;
-            var zone = slots.PlaceName != null ? slots.PlaceColor : Palette.Hex("#8793a8");
-            var plate = Kit.Plate(root.Art, x, y, self.w, self.h, new FrameStyle(zone, zone, Palette.Hex("#07131ee8")));
-            plate.raycastTarget = true;   // the galaxy map will open from here
-            var layerRect = Kit.Rect("Map", plate.transform, 0, 0, self.w, self.h);
-            self.layer = layerRect.gameObject.AddComponent<PixelRects>();
-            self.layer.raycastTarget = false;
+            var big = root.Big;
+            var self = new MapPanel { range = range, d = MenuRow.MapSize(big), w = MenuRow.MapWidth(big) };
+            int x = MenuRow.MapX(root.Width, big), y = MenuRow.Margin, d = self.d, w = self.w;
+            float zf = big ? 1.6f : 1f;
+            var zone = slots.PlaceName != null ? slots.PlaceColor : Palette.Holo;
+            var rt = Kit.Rect("Map", root.Art, x, y, w, d);
+            var glass = rt.gameObject.AddComponent<Image>();
+            glass.sprite = Frames.Hex(d, new FrameStyle(Palette.A(Palette.Glass, .85f), Palette.A(Palette.Glass, .85f)));
+            glass.alphaHitTestMinimumThreshold = .1f;
+            rt.gameObject.AddComponent<Button>().onClick.AddListener(() => open());   // the galaxy map opens from here
+            var mask = rt.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = true;
+            self.inside = Kit.Rect("Inside", rt, 0, 0, w, d);
+            self.station = self.Disc(StationGrey, 10);
+            for (var r = 1; r < 3; r++)   // range lines, faint hexagons
+            {
+                var hh = Mathf.RoundToInt(d * (1 - r / 3f));
+                var ring = Kit.Rect("Range", self.inside, (w - Frames.HexWidth(hh)) / 2f, (d - hh) / 2f, Frames.HexWidth(hh), hh).gameObject.AddComponent<Image>();
+                ring.sprite = Frames.HexRing(hh, 1f); ring.color = Palette.A(Palette.Holo, .14f); ring.raycastTarget = false;
+            }
+            self.me = self.Disc(Me, big ? 7 : 5);
+            var rim = Kit.Rect("Rim", root.Art, x, y, w, d).gameObject.AddComponent<Image>();
+            rim.sprite = Frames.HexRing(d, big ? 2.5f : 2f); rim.color = Palette.A(zone, .85f); rim.raycastTarget = false;
+            int td = d + 6;
+            self.toward = Kit.Rect("Toward", root.Art, x + w / 2f - Frames.HexWidth(td) / 2f, y - 3, Frames.HexWidth(td), td).gameObject.AddComponent<Image>();
+            self.toward.sprite = Frames.HexRing(td, big ? 4f : 3f); self.toward.color = Palette.Hex("#d4f5ff"); self.toward.raycastTarget = false;
+            self.toward.type = Image.Type.Filled; self.toward.fillMethod = Image.FillMethod.Radial360; self.toward.fillAmount = 1f / 6f; self.toward.fillClockwise = true;
+            self.toward.fillOrigin = (int)Image.Origin360.Top;   // one side: from the top point to the next
+            self.toward.rectTransform.pivot = new Vector2(.5f, .5f);
+            self.toward.rectTransform.anchoredPosition += new Vector2(Frames.HexWidth(td) / 2f, -td / 2f);   // turns round its middle, by sixths
+            float ty = y + d + 5 * zf;
             if (slots.PlaceName != null)
             {
-                int lw = PixelFont.Width(PixelFont.Normalize(slots.PlaceName), self.z) + (root.Big ? 39 : 24);
-                Kit.Banner(root.Art, slots.PlaceName, Mathf.Min(x + self.w / 2, root.Width - MenuRow.Margin - lw / 2f), y + self.h + 1, zone, root.Big ? 2 : 1).name = "Place";
+                var pill = Kit.Banner(root.Art, slots.PlaceName, Mathf.Min(x + w / 2f, root.Width - MenuRow.Margin - UiFont.Width(slots.PlaceName, zf) / 2f - 8 * zf), ty, zone, zf);   // on glass, like the currencies: it reads over the station
+                pill.name = "Place"; pill.raycastTarget = false;
+                ty += 16 * zf;
             }
+            self.docked = Kit.Text(root.Art, "Docked", x + w / 2f, ty, Palette.Amber, .9f * zf, .5f, TextLook.Rim).gameObject;
+            self.docked.SetActive(false);
             return self;
+        }
+
+        Image Disc(Color32 colour, float size)
+        {
+            var img = Kit.Rect("Dot", inside, 0, 0, size, size).gameObject.AddComponent<Image>();
+            img.sprite = Frames.Disc(); img.color = colour; img.raycastTarget = false;
+            img.rectTransform.pivot = new Vector2(.5f, .5f);
+            return img;
+        }
+
+        void Place(Image img, float x, float y, float size)
+        {
+            var rt = img.rectTransform;
+            rt.anchoredPosition = new Vector2(w / 2f + x, -(d / 2f + y));
+            rt.sizeDelta = new Vector2(size, size);
         }
 
         public void Draw(Simulation sim, HudSlots slots, int player)
         {
             var world = sim.World;
             if (!world.Bodies.Has(player)) return;
-            var me = world.Bodies.Get(player).Pos;
-            float k = h / 2f - 4;
-            staged.Clear();
+            var here = world.Bodies.Get(player).Pos;
+            float k = d / 2f - 4;
             marks.Clear();
             slots.CollectMarks(sim, player, marks);
-            Vec2 station = default; float stationR = 0;
+            Vec2 at = default; float radius = 0;
             var haveStation = false;
             foreach (var m in marks)
-                if (m.Kind == MapKind.Station) { station = m.Pos - me; stationR = m.Radius; haveStation = true; break; }
-            OverStation = haveStation && station.Length <= stationR;
-            if (haveStation) Disc(station.X / range * k, -station.Y / range * k, stationR / range * k);
+                if (m.Kind == MapKind.Station) { at = m.Pos - here; radius = m.Radius; haveStation = true; break; }
+            OverStation = haveStation && at.Length <= radius;
+            station.enabled = haveStation;
+            if (haveStation) Place(station, at.X / range * k, -at.Y / range * k, 2 * radius / range * k);
+            var n = 0;
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Npcs.Has(id) || !world.Bodies.Has(id)) continue;
-                var d = world.Bodies.Get(id).Pos - me;
-                Dot(d.X / range * k, -d.Y / range * k, slots.IsAngry(sim, id) ? Angry : Neutral);
+                var p = world.Bodies.Get(id).Pos - here;
+                float x = p.X / range * k, y = -p.Y / range * k;
+                if (Shapes.Hexagon(x + w / 2f, y + d / 2f, w, d) > -3f) continue;   // inside the hexagon only
+                if (n == dots.Count) dots.Add(Disc(Neutral, 4));
+                var dot = dots[n++];
+                dot.enabled = true;
+                dot.color = slots.IsAngry(sim, id) ? Angry : world.Npcs.Get(id).Friendly ? Palette.Ally : Neutral;
+                Place(dot, x, y, d > 100 ? 6 : 4);
             }
-            Dot(0, 0, Me);
-            if (haveStation && !OverStation) Highlight(station.X / range, -station.Y / range);
-            Apply();
-        }
-
-        /// <summary>The station's circle clipped to the plate (hud.js: one row at a time).</summary>
-        void Disc(float a, float b, float r)
-        {
-            for (float j = -h / 2f + 3; j < h / 2f - 3; j++)
+            for (var i = n; i < dots.Count; i++) dots[i].enabled = false;
+            me.transform.SetAsLastSibling();
+            toward.enabled = haveStation && !OverStation;
+            if (toward.enabled)   // the side the station's direction crosses (clockwise from the top point)
             {
-                float q = r * r - (j - b) * (j - b), side = Side(j);
-                int l = Pixel.Round(Mathf.Max(a - Mathf.Sqrt(Mathf.Max(q, 0)), -side)), e = Pixel.Round(Mathf.Min(a + Mathf.Sqrt(Mathf.Max(q, 0)), side));
-                if (q > 0 && e > l) staged.Add((w / 2 + l, h / 2 + (int)j, e - l, 1, StationGrey));
+                var angle = Mathf.Repeat(Mathf.Atan2(at.X, at.Y) * Mathf.Rad2Deg, 360f);
+                toward.rectTransform.localEulerAngles = new Vector3(0, 0, -60f * Mathf.Floor(angle / 60f));
             }
-        }
-
-        float Side(float j) => w / 2f - 4 - Mathf.Abs(j) / 2f;
-
-        /// <summary>A ship: a black 5 × 5 with its colour 3 × 3 inside, left out when it is outside the hexagon.</summary>
-        void Dot(float a, float b, Color32 c)
-        {
-            int px = Pixel.Round(a), py = Pixel.Round(b);
-            if (Mathf.Abs(py) > h / 2f - 6 || Mathf.Abs(px) > Side(py) - 2) return;
-            staged.Add((w / 2 + px - 2, h / 2 + py - 2, 5, 5, Black));
-            staged.Add((w / 2 + px - 1, h / 2 + py - 1, 3, 3, c));
-        }
-
-        /// <summary>The side of the hexagon the station lies toward, light blue (hud.js): the six sides counted clockwise from the top.</summary>
-        void Highlight(float sx, float sy)
-        {
-            int n = Pixel.Round((Mathf.Atan2(sy, sx) * Mathf.Rad2Deg + 450f) / 60f) % 6, t2 = 2 + z;
-            for (int j = 1; j < h - 1; j++)
-            {
-                int t = Shapes.Tip(j, h);
-                var up = j < h / 2;
-                if (n == 0 ? j <= t2 : n == 3 && j >= h - 1 - t2) staged.Add((t + 1, j, w - 2 * t - 2, 1, Lit));
-                else if (n == (up ? 1 : 2)) staged.Add((w - t - 1 - t2, j, t2, 1, Lit));
-                else if (n == (up ? 5 : 4)) staged.Add((t + 1, j, t2, 1, Lit));
-            }
-        }
-
-        /// <summary>Redraws the layer only when something moved by a pixel.</summary>
-        void Apply()
-        {
-            var hash = 17;
-            foreach (var r in staged) hash = hash * 31 + (r.x * 1009 + r.y) * 31 + r.w * 7 + r.h + r.c.r * 3 + r.c.g;
-            if (hash == shown) return;
-            shown = hash;
-            layer.Clear();
-            foreach (var r in staged) layer.Add(r.x, r.y, r.w, r.h, r.c);
+            if (docked.activeSelf != OverStation) docked.SetActive(OverStation);
         }
     }
 }

@@ -1,0 +1,12 @@
+[
+  { "id": "default", "cellMetres": 7.27, "power": 0.0796,
+    "kinds": [
+      { "kind": "warm", "colour": "#ffcf9a", "metres": 12 },
+      { "kind": "cool", "colour": "#cfe6ff", "metres": 12 },
+      { "kind": "lab",  "colour": "#e8f6ff", "metres": 10 },
+      { "kind": "red",  "colour": "#ff6a52", "metres": 10 },
+      { "kind": "teal", "colour": "#62e3d2", "metres": 10 },
+      { "kind": "lamp", "colour": "#ffcf86", "metres": 3.5 },
+      { "kind": "gas",  "colour": "#ffffff", "metres": 3 }
+    ] }
+]

@@ -1,0 +1,8 @@
+// A Worker for tests only (never deployed): it calls the logger and the cron with input no route can give (events, bad extras, steps that throw).
+{
+  "name": "galaxy-drifters-test-fixture",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "vars": { "VERSION": "test", "COMMIT": "test", "NEW_GUEST_DB_LIMIT_BYTES": "400000000" },
+  "d1_databases": [{ "binding": "DB", "database_name": "fixture", "database_id": "00000000-0000-0000-0000-000000000000" }]
+}

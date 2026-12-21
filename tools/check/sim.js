@@ -1,12 +1,14 @@
 /* Check topic: the Sim (docs/architecture.md → Sim and View, Assemblies). Engine-free folders have asmdefs with
    "noEngineReferences": true, and their code avoids what breaks determinism or fast Play Mode: threads and tasks, file IO,
    the clock, unseeded random, mutable statics, reflection (nobody: the JSON tree and hand-written readers need none). Every C# file has at most
-   300 lines. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
+   300 lines. A feature's tests (Features/<F>/Tests~) name no other feature (GD.Features.<Other>.): features know each other only through Core, so their
+   tests read Core's components and the save, and a removed feature breaks no other's tests. The same holds for a feature's Unity tests (Features/<F>/View/Tests: its asmdef and code),
+   except the two hosts every screen test loads the game through (HOSTS: the HUD opens the screens, Sol draws the world); a test of two features together goes in Editor/Tests. Then the Sim's dotnet tests run (tools/dotnet.js). Each ban is tested on a bad line below. */
 const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const { root, bad, read, lines, files, short } = require('./ctx');
 
 const GAME = path.join(root, 'game/Assets/_Game');
-const ENGINE_FREE = /^(Core\/Sim|Data|App\/Sim|Features\/[^/]+\/Sim|DevTools\/Scenarios)(\/|$)/;   // relative to _Game
+const ENGINE_FREE = /^(Core\/Sim|Data|App\/Sim|Features\/[^/]+\/Sim|DevTools\/Scenarios|DevTools\/Bot)(\/|$)/;   // relative to _Game
 const BANS = [
   [/\bSystem\.Threading\b|\bThread(Pool)?\b|\bTask\b|\basync\b|\bawait\b|\bParallel\.|\bInterlocked\b|\block\s*\(/, 'threads and tasks'],
   [/\bSystem\.IO\b|\b(File|Directory|Path)\.\w+\(|\b(StreamReader|StreamWriter|FileStream)\b/, 'file IO'],
@@ -46,9 +48,41 @@ const CASES = { // line → must it be banned? (reflection is banned in every en
   'foreach (var c in sim.Commands)': 0, 'ref var b = ref bodies.Get(id);': 0, 'static T Need<T>(JObject o, string name)': 0,
 };
 
+/* Two doc summaries in a row with no declaration between them (an edit that put a new member above an old summary): the line numbers of the second ones. */
+function doubled(text) {
+  const found = [];
+  let open = false;   // a summary ended and no declaration came yet
+  text.split('\n').forEach((line, i) => {
+    const t = line.trim();
+    if (t.startsWith('/// <summary>')) { if (open) found.push(i + 1); }
+    if (t.startsWith('///')) { if (t.includes('</summary>')) open = true; return; }
+    if (t === '' || (t.startsWith('[') && t.endsWith(']'))) return;   // blank lines and attributes come between a summary and its declaration
+    open = false;
+  });
+  return found;
+}
+const DOUBLED = [['/// <summary>A.</summary>\n/// <summary>B.</summary>\nint b;', 1], ['/// <summary>A\n/// more.</summary>\n\n/// <summary>B.</summary>\nint b;', 1],
+  ['/// <summary>A.</summary>\nint a;\n/// <summary>B.</summary>\nint b;', 0], ['/// <summary>A.</summary>\n/// <param name="x">X.</param>\n[Test]\nvoid A(int x) { }', 0],
+  ['/// <summary>A.</summary>\n[Preserve] public void A() { }\n/// <summary>B.</summary>\nint b;', 0]];
+
+/* The other features a feature's test file names (comments are not code). */
+const strangers = (feature, text) => [...text.replace(/\/\/.*$/gm, '').matchAll(/\bGD\.Features\.(\w+)\b/g)].map(m => m[1]).filter(f => f !== feature);
+/* The hosts a feature's Unity tests may name besides Core and itself, and the other features its test asmdef references. */
+const HOSTS = ['Hud', 'Sol'];
+const refStrangers = (feature, def) => [...new Set((def.references || []).map(r => (r.match(/^GD\.Features\.(\w+)\./) || [])[1]).filter(f => f && f !== feature && !HOSTS.includes(f)))];
+const REF_STRANGERS = [['Fit', { references: ['GD.Features.Combat.View'] }, 1], ['Fit', { references: ['GD.Features.Fit.Sim', 'GD.Features.Hud.View', 'GD.Features.Sol.View', 'GD.Core.View'] }, 0], ['Lab', {}, 0]];
+const STRANGERS = [['Garage', 'var f = sim.World.Find<GD.Features.Combat.Sim.Fighter>();', 1], ['Missions', 'using GD.Features.Trade.Sim;', 1], ['Garage', 'using GD.Features.Garage.Sim;', 0],
+  ['Garage', 'namespace GD.Features.Garage.Tests', 0], ['Garage', '// unlike GD.Features.Combat.Sim', 0], ['Garage', 'using GD.App.Sim.Tests;', 0]];
+
 module.exports = () => {
+  for (const [feature, def, wrong] of REF_STRANGERS)
+    if (!!refStrangers(feature, def).length !== !!wrong) bad.push(`tools/check/sim.js: in ${feature}'s View/Tests asmdef ${JSON.stringify(def)} should be ${wrong ? 'refused' : 'allowed'}`);
+  for (const [feature, line, wrong] of STRANGERS)
+    if (!!strangers(feature, line).length !== !!wrong) bad.push(`tools/check/sim.js: in ${feature}'s tests "${line}" should be ${wrong ? 'refused' : 'allowed'}`);
   for (const [def, wrong] of [[{ noEngineReferences: true }, 0], [{ noEngineReferences: true, precompiledReferences: [] }, 0], [{ noEngineReferences: true, precompiledReferences: ['Some.dll'] }, 1], [{}, 1]])
     if (!!asmdefProblem(def) !== !!wrong) bad.push(`tools/check/sim.js: asmdef ${JSON.stringify(def)} should be ${wrong ? 'refused' : 'allowed'}`);
+  for (const [text, wrong] of DOUBLED)
+    if (!!doubled(text).length !== !!wrong) bad.push(`tools/check/sim.js: ${JSON.stringify(text)} should be ${wrong ? 'refused' : 'allowed'} (two summaries in a row)`);
   for (const [line, banned] of Object.entries(CASES))
     if (!!bans(line).length !== !!banned) bad.push(`tools/check/sim.js: "${line}" should be ${banned ? 'banned' : 'allowed'} in the Sim`);
 
@@ -59,6 +93,12 @@ module.exports = () => {
   for (const f of files(GAME, /\.(cs|asmdef)$/)) {
     const where = path.relative(GAME, f).replaceAll('\\', '/'), hidden = where.split('/').some(s => s.endsWith('~') || s.startsWith('.'));
     if (f.endsWith('.cs') && lines(f) > 300) bad.push(`${short(f)} has more than 300 lines: split it`);
+    if (f.endsWith('.cs')) for (const n of doubled(read(f))) bad.push(`${short(f)}:${n}: a second /// <summary> with no declaration since the last one: one summary belongs to each member`);
+    const tests = where.match(/^Features\/([^/]+)\/Tests~\//);
+    if (tests && f.endsWith('.cs')) for (const other of new Set(strangers(tests[1], read(f)))) bad.push(`${short(f)} names the feature ${other}: a feature's tests use Core only (docs/architecture.md → Sim and View)`);
+    const viewTests = where.match(/^Features\/([^/]+)\/View\/Tests\//);
+    if (viewTests && f.endsWith('.asmdef')) for (const other of refStrangers(viewTests[1], JSON.parse(read(f)))) bad.push(`${short(f)} references the feature ${other}: a feature's tests load only Core, itself and the hosts ${HOSTS.join(', ')}; a test of two features goes in Editor/Tests (docs/architecture.md → Sim and View)`);
+    if (viewTests && f.endsWith('.cs')) for (const other of new Set(strangers(viewTests[1], read(f)).filter(o => !HOSTS.includes(o)))) bad.push(`${short(f)} names the feature ${other}: a feature's tests use Core, itself and the hosts ${HOSTS.join(', ')} only; a test of two features goes in Editor/Tests`);
     if (hidden || !ENGINE_FREE.test(where)) continue;
     if (f.endsWith('.asmdef')) { const p = asmdefProblem(JSON.parse(read(f))); if (p) bad.push(`${short(f)}: ${p}`); continue; }
     for (const p of bans(read(f))) bad.push(`${short(f)}:${p.replace(": ", ": uses ")}, which the Sim bans (docs/architecture.md)`);

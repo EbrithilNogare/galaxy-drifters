@@ -1,0 +1,22 @@
+[
+  {"id": "rock1", "kind": "mining", "name": "First rock", "text": "Pick up your first rock", "counter": "rocks", "goal": 1, "pic": ["resource", "iron"]},
+  {"id": "rock1k", "kind": "mining", "name": "Prospector", "text": "Pick up 1 000 rocks", "counter": "rocks", "goal": 1000, "pic": ["resource", "cobalt"]},
+  {"id": "rock20k", "kind": "mining", "name": "Still digging", "text": "Pick up 20 000 rocks", "counter": "rocks", "goal": 20000, "pic": ["resource", "nexium"]},
+  {"id": "ores", "kind": "mining", "name": "Ten colours", "text": "Carry every mineral once", "counter": "minerals", "goal": 10, "pic": ["resource", "voidglass"]},
+  {"id": "death1", "kind": "fight", "name": "Good morning", "text": "Wake up at a station", "counter": "deaths", "goal": 1, "pic": ["ship", "nano"]},
+  {"id": "death10", "kind": "fight", "name": "Good morning again", "text": "Wake up 10 times", "counter": "deaths", "goal": 10, "pic": ["ship", "micro"]},
+  {"id": "kill1", "kind": "fight", "name": "Not the last time", "text": "Destroy a ship", "counter": "kills", "goal": 1, "pic": ["module", "laser"]},
+  {"id": "kill1k", "kind": "fight", "name": "Too many to count", "text": "Destroy 1 000 ships", "counter": "kills", "goal": 1000, "pic": ["module", "heavy"]},
+  {"id": "boss1", "kind": "fight", "name": "It had a name", "text": "Destroy a boss", "counter": "bosses", "goal": 1, "pic": ["resource", "relic"]},
+  {"id": "ship3", "kind": "fleet", "name": "Three boats", "text": "Own 3 ships", "counter": "ships", "goal": 3, "pic": ["ship", "mili"]},
+  {"id": "ship11", "kind": "fleet", "name": "Eleven boats", "text": "Own every ship", "counter": "ships", "goal": 11, "pic": ["ship", "maxt"]},
+  {"id": "m4", "kind": "fleet", "name": "Like new", "text": "Own an M4 module", "counter": "m4", "goal": 1, "pic": ["module", "generator"]},
+  {"id": "coins1m", "kind": "fleet", "name": "Paid in full", "text": "Earn 1 000 000 Lode", "counter": "earned", "goal": 1000000, "pic": ["resource", "aurelite"]},
+  {"id": "jump1", "kind": "travel", "name": "The first fold", "text": "Jump to another star", "counter": "jumps", "goal": 1, "pic": ["module", "thruster"]},
+  {"id": "galaxy4", "kind": "travel", "name": "Somebody built this", "text": "Reach the Halo", "counter": "galaxies", "goal": 4, "pic": ["resource", "pyrax"]},
+  {"id": "contract", "kind": "missions", "name": "No questions", "text": "Finish 100 contracts", "counter": "contracts", "goal": 100, "pic": ["module", "cargo"]},
+  {"id": "learn5", "kind": "history", "name": "It does not add up", "text": "Fill 5 lines of your history page", "counter": "learned", "goal": 5, "pic": ["resource", "boards"]},
+  {"id": "learnAll", "kind": "history", "name": "It adds up", "text": "Fill every line of your history page", "counter": "learned", "goal": 30, "pic": ["resource", "lens"]},
+  {"id": "paints", "kind": "fleet", "name": "Every colour", "text": "Own every paint", "counter": "paints", "goal": 5, "pic": ["ship", "maxs"]},
+  {"id": "further", "kind": "missions", "name": "Further", "text": "Finish the Halo chapter", "counter": "chapters", "goal": 4, "pic": ["resource", "core"]}
+]

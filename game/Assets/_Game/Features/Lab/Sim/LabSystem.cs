@@ -1,0 +1,65 @@
+using System;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Lab.Sim
+{
+    /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place and lode when something writes them, opens the collectors
+    /// the level reaches, carries out the lab's commands, moves the lab one tick forward and writes the cells and parts to Core. Runs after Sol and before Trade (Trade reads what it writes) and Levels.</summary>
+    public sealed class LabSystem : ISystem, IHasStores, ISaves
+    {
+        readonly DataSet data;
+        readonly LabPlan plan;
+        Store<Laboratory> labs;
+
+        public LabSystem(DataSet data) { this.data = data; plan = new LabPlan(data); }
+
+        /// <summary>The save's lab is this ship's, saved at <paramref name="unixNow"/>.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (labs.Has(player)) into.Lab = LabFeature.Export(sim.World, player, unixNow);
+        }
+
+        /// <summary>The saved lab, then the time since it was saved (none when it never was, or the clock says earlier) run through it: at most the data's offline hours (<see cref="LabFeature.Import"/>).</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var away = from.Lab.Saved > 0 && unixNow > from.Lab.Saved ? unixNow - from.Lab.Saved : 0;
+            LabFeature.Import(data, sim, player, from.Lab, away);
+        }
+
+        public void AddStores(World world)
+        {
+            if (labs != null) throw new InvalidOperationException("this LabSystem already belongs to a Simulation: make one per Simulation (LabFeature.Systems)");
+            labs = world.AddStore<Laboratory>(Laboratory.Hash, Laboratory.State);
+            world.AddStore<Cells>(Cells.Hash, Cells.State);
+            world.AddStore<ModuleParts>(ModuleParts.Hash, ModuleParts.State);
+        }
+
+        public void Tick(Simulation sim)
+        {
+            var world = sim.World;
+            var ranks = world.Find<Rank>();
+            var places = world.Find<Place>();
+            var wallets = world.Find<Wallet>();
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (!world.Ships.Has(id)) continue;
+                if (!labs.Has(id)) labs.Set(id, new Laboratory { Room = new LabRoom(plan) });
+                var room = labs.Get(id).Room;
+                LabFeature.Pull(world, id, room);
+                var level = Rank.LevelOf(ranks, id);
+                room.Place = plan.PlaceOf(places != null && places.Has(id) ? places.Get(id).Zone : null);
+                var finished = room.DoneCount;
+                room.Open(level);
+                var fighting = sim.Tick < world.Ships.Get(id).CombatUntil;   // Core's: Combat sets it when the ship is hit
+                Wallet none = default;
+                ref var wallet = ref (wallets != null && wallets.Has(id) ? ref wallets.Get(id) : ref none);
+                foreach (var c in sim.Commands)
+                    if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet, fighting);
+                room.Advance(1);
+                LabFeature.Push(world, id, room);
+                if (room.DoneCount != finished) sim.Emit(new Event(LabFeature.Finished, id, value: room.DoneCount));
+            }
+        }
+    }
+}

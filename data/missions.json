@@ -1,0 +1,31 @@
+[
+  { "id": "night-shift", "thread": "milky", "name": "Night shift", "resource": "iron", "n": 115, "station": "Earth Station", "lode": 600,
+    "ask": "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.",
+    "learn": "Earth stopped growing anything in the ground eighty years ago.",
+    "steps": [
+      { "id": "take", "do": "Take Earth's order in Missions", "say": "You are the night shift now. There is an order waiting for you.", "check": { "took": 1 } },
+      { "id": "mine", "do": "Mine 40 Iron in the belt", "say": "The belt is past the station. The rocks will not mind.", "check": { "hold": "iron", "n": 40 } },
+      { "id": "give", "do": "Fly back and hand in the Iron at Earth Station", "say": "Dock and hand it in. Yes, all of it. We count.", "check": { "given": 1 } },
+      { "id": "sell", "do": "Mine more and sell it at the market", "say": "The next load is yours. The market buys anything that is not on fire.", "check": { "event": "cargo.sold" } },
+      { "id": "fit", "do": "Buy a Shield and fit it on the grid", "say": "Raiders near Mars. The Office suggests a Shield. The grid is full: Cargo makes way. Sell the hold down first.", "check": { "event": "fit.changed", "command": "fit.place:shield:" } },
+      { "id": "rest", "do": "Bring the rest: 115 Iron in all", "say": "Put the Cargo back. The rest is just work. The cities on the water are cold tonight.", "check": {} }
+    ] },
+  { "id": "past-mars", "thread": "milky", "name": "Past Mars", "kind": "deliver", "station": "Earth Station", "lode": 0,
+    "cargo": "the parts",
+    "to": { "system": "sol", "where": "Sol", "x": 112, "y": 400, "radius": 30, "who": "the miners" },
+    "gives": "jump-drive", "givesName": "Jump drive",
+    "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
+    "learn": "They were fine. They were listening to something." },
+  { "id": "copper", "thread": "milky", "name": "Copper from the Narrows", "resource": "copper", "n": 200, "station": "Earth Station", "lode": 2000,
+    "place": { "system": "narrows", "where": "The Narrows" },
+    "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
+    "learn": "The Narrows were charted three hundred years ago. The charts were already wrong." },
+  { "id": "impossible-star", "thread": "milky", "name": "An impossible star", "kind": "find", "lode": 3000,
+    "to": { "system": "fence", "where": "The Fence", "x": -25, "y": -250, "radius": 70, "who": "the impossible star" },
+    "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
+    "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
+  { "id": "sieve", "thread": "milky", "name": "The Sieve", "kind": "hunt", "n": 5, "lode": 4000,
+    "place": { "system": "sieve", "where": "The Sieve" },
+    "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
+    "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it." }
+]

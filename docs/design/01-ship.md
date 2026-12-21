@@ -1,46 +1,70 @@
 # §ship / §build / §modules / §power — Ships & fitting
 
-Numbers: `design/gdd-data.js` → `ships`, `looks`, `modules`, `marks`, `shipRules`.
-Rules as code: `design/ship-rules.js` (pure logic, port this to `src/` later). Tests: `node design/ship-rules.test.js`.
-Playable: `design/garage.html` (https://claude.ai/artifact/ScEJ4v25MAtJmpHmnx47ak).
+The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/ships.json`, `modules.json`, `marks.json`, `categories.json`, `fit.json`, `start.json`, `garage.json`. Code: `Features/Fit`, `Features/Garage`, `Features/Paints`.
 
-## Ship classes
-11 classes: Nano, Micro, Mili, Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Fighter, Max Transporter.
-A class fixes: floors × inner grid, engine slots, laser slots, base HP / cargo / speed / mass, price.
-Sizes of Nano to Mid Transporter and Max come from the user. The other sizes, and all prices from Mid up, are AI first values.
+![Fit screen](../../design/renders/gdd/fit.webp)
+![Garage](../../design/renders/gdd/garage.webp)
+![Max Fighter](../../design/renders/spec/maxf_q.webp)
 
-**Paints** are separate from the class. Some are bought at a station, the others are the reward of a side thread (`09-world.md`); every paint works on every ship. They change only the outside.
+## Built
+### Ship classes
+- 11 classes: Nano, Micro, Mili, Mid Speed, Mid Transporter, Big Speed, Big Transporter, Max, Max Speed, Max Fighter, Max Transporter.
+- A class fixes: floors, inner grid (w × h), engine slots, laser slots, hull HP, cargo, mass, length, price and the player level needed.
+- Every class is a Blender 3D model built by the recipe (`06-art-style.md`). Seen from above, the model is the plan of the grid.
+- You fly one ship, own at most one of each class. A new game owns the Nano.
+- **Paint:** each owned ship wears a paint (`ships[].paint` in the save, `steel` at first): see Paints below.
 
-## Three places for modules
-- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. May be rotated: a tap on a cell tries every way the module can cover it, unturned first, then turned (as `design/ship-rules.js` does); a command with the turned flag forces the turn.
-- **Engine slots:** under the bottom row of every floor, split evenly. Fitted from the inner view. Not part of the grid.
-- **Laser slots:** on the top layer (outside). Only lasers (Pulse, Heavy). Not a grid: slots sit in chunks of at most 2×2 on a hull shape that
-  differs per ship (sockets in `ship-sprites.js`). The same outline is the ship's outside model.
+### Three places for modules
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned.
+- **Engine slots:** below the bottom row of each floor, not part of the grid. Only Thrusters. A thruster flame shows only on a slot with a module.
+- **Laser slots:** on the outside, only lasers (Pulse, Heavy). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
 
-**View:** one layer at a time. A lift beside the ship shows Floor 2, Floor 1 and Hull (the outside); picking a module opens a layer where it fits (`07-ui-controls.md`).
+### Fit screen
+- The real 3D model seen nearly from above (`data/fit.json` `viewAngle`, 80°). Keys at the left, top down: Hull, then the highest floor down to 1 (a one-floor ship: Hull, 1); never lower than a finger's tap on a phone.
+- A deck is the hull cut open above that floor, with the modules on its grid cells. The Hull view is the outside, with the laser slots. Engine slots are fitted from the deck view.
+- The list at the right is grouped under Inner, Engines, Lasers, each module its real 3D model with its mark and copies free. One pointer state machine (`Features/Fit/View/FitInput`: idle, pressed, dragging) serves list and ship, mouse and touch: drag a module onto a cell and it snaps, red or green shows if it fits. A click on a fitted module picks that exact module (the ray meets its real model, whatever cells it covers) and takes it out; a click on a list module takes it in hand, a click on a place puts it there. Dropping on a fitted module swaps them.
+- A dragged fitted module is hidden where it stood, so it is never in two places; dropped off the grid (empty space or the list) it is taken out, dropped on a place the rules refuse or on its own it goes back, and a second finger or the pointer leaving the window cancels. A module from the list dropped off the grid does nothing. In the list a mostly vertical move scrolls, a horizontal one drags. Where the pointer is comes from one pick function, so a later true 3D drag swaps only that.
+- Fitting works anywhere except in combat. It never refills shield or HP. A change that would leave no room for the carried cargo is refused.
+- Rules in C#: `Features/Fit/Sim/FitRules`.
 
-**A new game** (`data/start.json`): the Nano with a Shield, a Generator and a Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 coins (so it holds 700 and flies at 160). Dropping a module on a fitted one swaps them; the rules are in C# (`Features/Fit/Sim/FitRules`), ported from `design/ship-rules.js`.
+### Modules
+- 8 kinds (`data/modules.json`): Shield, Generator, Cargo, Repair Bot, Pickup Booster (inner); Pulse Laser, Heavy Laser (outer); Thruster (engine).
+- Marks M1–M4 (`data/marks.json`): each needs a player level. Shield, Generator and Cargo grow with the mark: 1×1, 1×2, 2×2, 2×2 (the 1-wide Nano takes them only up to M2). The rest stay 1×1.
+- Every mark gives more per cell. Models: `11-models.md` → Gear.
+- Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (the only source of speed: thrust ÷ the class's mass; see Engines below).
+- **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. M3 and M4 also cost the ore from the cargo and the salvage listed in `modules[].needs` (`data/modules.json`): the Buy list dims an offer that lacks any and says what is missing ("Missing 50 Titanium, 6 Scrap"), a press is refused until it is there, buying takes it. Selling back pays half the price, only for copies not fitted.
+- **Models:** an M4 Shield, Generator and Cargo show their own `module_<kind>_2x2_m4` model on Fit and in the module list (`ModuleKind.ModelOf`).
+- Earth Station sells what `data/shops.json` lists: every module at M1 and M2, and an M3 set.
 
-Nothing is mandatory. No bridge, no corridors, no walking inside. An empty ship flies; a ship full of shields works.
+### Engines
+- **No engine, no flight.** A class has no speed of its own: top speed = the sum of the fitted Thrusters' thrust ÷ the class's `mass` (`data/ships.json`), in Full HD px/s; an empty ship has speed 0. Masses are set so that a ship with an M1 Thruster in every slot runs near 80 to 281 px/s (Nano 160, Max Transporter 80).
+- Thrust grows by its own `factors` per mark (`data/modules.json`: 1 / 1.2 / 1.4 / 1.7, one number per mark, first 1, never falling), not by the marks' general multiplier: thrust is the whole speed, so M4 is x1.7 (Nano 272 px/s), not x3.2. No other module has `factors`.
+- Code that needs the speed of a class with no fitting (the pilots of Sol, the system's size, flight without the Fit feature, the Garage list) asks `ShipSpeeds`: the class with a standard M1 Thruster in every engine slot, worked out from the data.
+- **Never stuck:** the last Thruster you own cannot be sold; a save that owns none gets one M1 Thruster; fitting works anywhere outside a fight, so an empty ship is fitted where it stands (a bought Mili waits docked); Fit warns "No engine fitted: this ship cannot fly." and a move order to a ship with no engine answers with the same line.
 
-## Levels
-M1–M4. **Shield, Generator and Cargo grow:** 1×1, 1×2, 2×2, 2×2. Everything else is always 1×1.
-Bigger levels give more per cell. Power use of growing modules follows their cells. The 1-wide Nano can use growing modules only up to M2.
+### Power
+- Fit shows power made vs needed and the ship's battery. Built-in power = 2 + 1 per engine and laser slot, plus a built-in battery; a Generator adds more (`data/fit.json`).
+- Modules draw power only in a fight (hit in the last 10 s, or own guns firing). The battery covers what the generators cannot make (needed − made, per second); outside a fight it charges with everything the generators make. With an empty battery in a fight modules run at power made ÷ needed, never below `fit.json` `minPower` (25%): laser damage, the whole speed (it is all thrust) and shield recharge slow, nothing else (never shield points, HP or cargo); a Nano with its modules does not drop below about 71 px/s at M1 (`minPower` alone would be 40). The HUD energy row shows the battery. Not saved: a session starts with a full battery.
 
-## Costs
-M1 and M2 cost coins. M3 and M4 also cost ore from the cargo on board and/or a few pieces of salvage (`modules[].needs`), plus 2 (M3) or 5 (M4) module parts from the lab (`marks[].parts`, `02-resources.md`). Selling gives back half the coins, no resources.
+### New game
+`data/start.json`: the Nano with Shield, Generator and Cargo in its three inner cells, a Thruster and a Pulse laser, and 500 Lode.
 
-## Power
-- Built-in power = 2 + 1 per engine and laser slot, plus a small built-in battery. A Generator adds power and its own battery.
-- Modules draw power only in combat. The battery covers what the generators cannot; outside combat it refills.
-- With an empty battery, modules run at power made ÷ power needed, never below 25%. This slows laser damage, engine thrust and shield recharge.
-- It never lowers shield points, HP, cargo or base speed, and never switches anything off.
+### Garage and shared modules
+- The Garage (needs a station) boards a ship you own or buys a class for its price once your level reaches the class's (`data/ships.json`). The ship you leave waits there, repaired.
+- A ship lost in a fight stays yours to repair for 10% of its price (`data/garage.json` `lostShare`), no level needed: the form's button reads Repair and the Garage opens on the lost ship by itself (`04-combat-death.md` → Ship loss). The Sim repairs at once; the screen then plays `repairSeconds` (5) on the ship's large picture, a stand-in for the repair robots that come with the 3D Garage (the dark model, a scan line passing over it that leaves it whole, welding sparks; no number, no countdown), which never holds anything up: boarding, other classes, closing the screen and flying away all work meanwhile, and a rebuild of the screen goes on from where it was. The free Nano is always yours.
+- Each class keeps its own setup, even when not owned.
+- One owned module copy may sit in the setups of many ships, but one ship cannot use the same copy twice. Only selling removes a copy from setups.
+- Nothing is mandatory: an empty ship flies. No bridge, no walking inside.
 
-## Garage and shared modules
-- Own several ships (one per class), fly one. **Switching ships needs a station.**
-- **Modules can be swapped anywhere**, except in combat. Buying and selling needs a station.
-- Each class remembers its setup, even while not owned.
-- One owned module can sit in the setups of any number of ships, but one ship cannot use the same copy twice.
-- Only selling removes a module from setups, and only where too few copies are left.
-- A swap, sale or ship switch that would not leave room for the carried cargo is refused.
-- Fitting never refills shield points or HP.
+### Paints
+- `data/paints.json` (names, colours, prices): Steel is free, three are bought at a station for Lode, two a side thread gives (`from`). A paint is owned for all your ships (saved, `12-save.md`) and worn by one ship at a time.
+- A paint recolours only the outside channels `paint_1` (colour) and `paint_2` (accent); the dark base never changes, the `_dark` shades are worked out in the game (`06-art-style.md`). Steel is the model as built. NPC ships keep their own colours.
+- The Garage screen has a paints row under the ship: a card for each paint with its two colours and its name. Tap an owned one to put it on the ship you fly, or one for sale to buy it (both at a station, never in a fight; buying needs the Lode); an earned one stays locked and names its thread. Commands `paint.buy:<id>`, `paint.set:<id>`.
+- Paint prices are a gap filler (`08-progress.md`): the year plan counts the steps that buy them, not their price.
+
+## Planned
+- **Side-thread paints:** Wakeful red and Hush are in the data and shown locked; the last mission of their thread (`09-world.md`) will give them (Missions does not yet).
+- **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
+- **Skill modules:** Mining robot, Cloak (`08-progress.md` → Skills).
+- Shops for M4, only at far stations.
+- The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

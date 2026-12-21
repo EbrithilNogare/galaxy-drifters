@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Jump.View",
+    "rootNamespace": "GD.Features.Jump.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Jump.Sim", "UnityEngine.UI"],
+    "autoReferenced": true
+}

@@ -13,12 +13,14 @@ namespace GD.Features.Levels.Sim
         public const string Up = "level.up";
         /// <summary>Give XP at once: type <c>levels.grant</c>, entity = the ship, point.x = the XP. A tool for scenarios and the Debug menu; no rule of the game sends it.</summary>
         public const string Grant = "levels.grant";
+        /// <summary>Debug tool: puts the ship's XP at 99% of what its level needs for the next (one point short at least); there already it levels up first and then does the same. Entity = the ship.</summary>
+        public const string Nearly = "levels.nearly";
 
-        public static Topic[] Topics() => new Topic[] { LevelTuning.Topic(), XpGain.Topic() };
+        public static Topic[] Topics() => new Topic[] { LevelTuning.Topic(), XpGain.Topic(), StarRank.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new LevelsSystem(data) };
 
-        /// <summary>Level from all the XP ever earned; <paramref name="have"/> of <paramref name="need"/> is the progress to the next level (design/ship-rules.js levelOf).</summary>
+        /// <summary>Level from all the XP ever earned; <paramref name="have"/> of <paramref name="need"/> is the progress to the next level (tools/ship-rules.js levelOf).</summary>
         public static int LevelOf(int xp, int perLevel, out int have, out int need)
         {
             var level = 1;

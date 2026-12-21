@@ -9,11 +9,7 @@ import kit
 from kit import B, part_def
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GDD = os.path.normpath(os.path.join(HERE, '..', 'design', 'gdd-data.js')).replace(os.sep, '/')
-
-def gdd(path):
-    js = "globalThis.window=globalThis;require('%s');console.log(JSON.stringify(GDD.%s))" % (GDD, path)
-    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+gdd = kit.gdd
 
 def mirror(right):
     """Right half (x >= 0, from the nose to the stern) -> the closed outline."""
@@ -40,6 +36,8 @@ def lerp_table(table, y):
     return table[-1][1]
 
 # ---------------------------------------------------------------- the ship: plan + scale
+BODY = {}        # a ship whose plan has several body parts (a nose and a hull) names ONE outline here (right half, nose to stern); fleet2.py fills it
+
 class Ship:
     """The plan of one class from the pixel art (plan.js) and its real size."""
     def __init__(s, sid):
@@ -48,6 +46,7 @@ class Ship:
         s.p = p
         sc = gdd('art.scale')
         s.body = [mirror(q['pts']) for q in p['parts'] if q['kind'] == 'body']
+        if sid in BODY: s.body = [mirror(BODY[sid])]
         s.pods = [q['pts'] for q in p['parts'] if q['kind'] == 'pod']          # right side; draw them with b.sym
         s.fins = [q['pts'] for q in p['parts'] if q['kind'] == 'fin']
         s.bars = [q for q in p['parts'] if q['kind'] == 'bar']
@@ -165,10 +164,15 @@ def _thruster(t):
 
 def blade(b, pts, zb, z_tip, z_root, m, top):
     """A fin from a plan polygon [tip, tip, root, root]: a sharp ridge from the tip (low) to the root (high). 8 triangles."""
+    if kit.poly_area(pts) < 0: pts = [pts[1], pts[0], pts[3], pts[2]]    # counter-clockwise, so the faces are wound outward
     p = [b.vert((x, y, zb)) for x, y in pts]
     (a, c), (d, e) = (pts[0], pts[1]), (pts[2], pts[3])
     rt = b.vert(((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, z_tip))
     rr = b.vert(((d[0] + e[0]) / 2, (d[1] + e[1]) / 2, z_root))
+    if math.dist(a, c) < 1e-6:                                            # a sharp tip: one point, no zero-area faces
+        b.face((p[3], p[2], p[0]), m); b.face((p[2], p[3], rr), m)
+        b.face((p[0], p[2], rr, rt), top); b.face((p[3], p[0], rt, rr), m)
+        return
     b.face((p[3], p[2], p[1], p[0]), m)
     b.face((p[0], p[1], rt), top); b.face((p[2], p[3], rr), m)
     b.face((p[1], p[2], rr, rt), top); b.face((p[3], p[0], rt, rr), m)
@@ -239,7 +243,7 @@ def check_plan(S, ob):
     """The model seen from above must keep the plan: same width and length."""
     xs = [v.co.x for v in ob.data.vertices]; ys = [v.co.y for v in ob.data.vertices]; zs = [v.co.z for v in ob.data.vertices]
     plan = [pt for q in S.p['parts'] if 'pts' in q for pt in q['pts']]
-    pw = 2 * max(max(x for x, _ in plan), max(q['x1'] for q in S.bars))
+    pw = 2 * max([x for x, _ in plan] + [q['x1'] for q in S.bars])
     print('PLAN', S.id, 'model %.1f x %.1f x %.1f m' % ((max(xs) - min(xs)) * S.m, (max(ys) - min(ys)) * S.m, (max(zs) - min(zs)) * S.m),
           '| plan width %.1f m' % (pw * S.m), 'OK' if abs((max(xs) - min(xs)) - pw) < .05 else 'DIFFERENT')
 
@@ -291,6 +295,16 @@ def check_swing(S, slots, hulls):
     return not bad
 
 # ---------------------------------------------------------------- decals on sloped faces
+GLASS = 'window_glass'     # the crew's windows: dark, glossy, never lit, never blue (user, 2026-12-13)
+
+def bridge(b, L, i, j, y0, y1, n, t0, t1):
+    """The bridge or cockpit windows: a row of tall dark panes with thin frames between them, on a Loft face."""
+    slope_dashes(b, L, i, j, y0, y1, n, t0, t1, GLASS, fill=.85, out=.01)
+
+def portholes(b, L, i, j, y0, y1, n, t0, t1):
+    """Crew portholes along a deck: short dark panes, about a 1.2 m window each."""
+    slope_dashes(b, L, i, j, y0, y1, n, t0, t1, GLASS, fill=.4, out=.01)
+
 def slope_dashes(b, L, i, j, y0, y1, n, t0, t1, m, fill=.6, out=.006):
     """Lit or dark dashes on the face of a Loft between ring points i and j (in that order going round), from y0 to y1."""
     for k in range(n):
@@ -414,8 +428,8 @@ class Props:
             s.box(0, 0, w, d, .08, s.L, z=.68, chamfer=.08)
             for e in (-1, 1): s.box(e * (w / 2 - .1), 0, .12, d - .1, .68, s.DK)
             s.box(0, .05, w - .3, .06, .4, s.DK, z=.28)
-            if glow: s.face(0, -d / 2 - .002, .72, w - .3, .03, s.GLOW)
-            s.face(-w / 2 + .12, -d / 2 - .002, .72, .2, .06, s.Y)
+            if glow: s.face(0, -d / 2 - .015, .72, w - .3, .03, s.GLOW)       # 15 mm proud of the front: no flicker
+            s.face(-w / 2 + .12, -d / 2 - .015, .72, .2, .06, s.Y)
     @part
     def console(s, x, y, rot=0, screens=2):
         s.desk(x, y, rot, 1.6, .8)
@@ -423,7 +437,7 @@ class Props:
             for k in range(screens):
                 dx = (k - (screens - 1) / 2) * .62
                 s.box(dx, .28, .58, .05, .42, s.DK, z=.85)
-                s.face(dx, .25, 1.06, .5, .34, 'screen'); s.face(dx - .1, .249, 1.12, .22, .025, s.GLOW); s.face(dx + .08, .249, .99, .14, .1, s.GLOW)
+                s.face(dx, .24, 1.06, .5, .34, 'screen'); s.face(dx - .1, .225, 1.12, .22, .025, s.GLOW); s.face(dx + .08, .225, .99, .14, .1, s.GLOW)   # 15 mm apart: no flicker
     @part
     def seat(s, x, y, rot=0, m=None):
         """A tall-backed chair on a pedestal with a glowing ring. m = the cushion colour (yellow for the command seat)."""
@@ -537,7 +551,7 @@ class Props:
         """A doorway: a dark frame with yellow corners and a light strip over it."""
         with s._at(x, y, rot):
             for e in (-1, 1):
-                s.box(e * (w / 2 + .15), 0, .3, .5, 2.6, s.DK); s.box(e * (w / 2 + .15), 0, .32, .52, .3, s.Y, z=2.3)
+                s.box(e * (w / 2 + .15), 0, .3, .5, 2.6, s.DK); s.box(e * (w / 2 + .15), 0, .32, .52, .26, s.Y, z=2.3)   # stops under the frame's top: no shared top face
             s.box(0, 0, w + .6, .5, .25, s.DK, z=2.35); s.face(0, -.252, 2.47, w, .06, s.GLOW)
 
     # ---- rows of equipment against a wall
@@ -556,8 +570,13 @@ class Props:
         uw = L / n * s.S.m
         for k in range(n):
             t = lo + (k + .5) * L / n
-            if along_y: loc, rot = (x0 + side * u(d), t, s.z), 90 * side
-            else: loc, rot = (t, y0 + side * u(d), s.z), (180 if side > 0 else 0)
+            f = (t - lo) / L if L else 0                                             # a slanted wall: each unit stands at the wall beside it
+            if along_y:
+                xw = (x0 if y0 < y1 else x1) + ((x1 if y0 < y1 else x0) - (x0 if y0 < y1 else x1)) * f
+                loc, rot = (xw + side * u(d), t, s.z), 90 * side
+            else:
+                yw = (y0 if x0 < x1 else y1) + ((y1 if x0 < x1 else y0) - (y0 if x0 < x1 else y1)) * f
+                loc, rot = (t, yw + side * u(d), s.z), (180 if side > 0 else 0)
             if along_y and side > 0 or not along_y and side < 0: kk = k
             else: kk = n - 1 - k                                                     # so the ends are the row's ends after turning
             todo = [('unit:%s:%d' % (kind, k % 2), lambda b, kind=kind, v=k % 2: Props(b, s.S, 0, direct=True).unit(kind, v), (uw, d / d0, h / h0))]
@@ -579,7 +598,9 @@ class Props:
         dark = kind in ('charges', 'servers', 'cells', 'pipes')
         s.face(0, 0, h / 2, 1.0, h, s.DK if dark else s.L)
         s.b.decal([(s.u(-.5), 0, s.u(h)), (s.u(.5), 0, s.u(h)), (s.u(.5), s.u(d), s.u(h)), (s.u(-.5), s.u(d), s.u(h))], s.M if dark else s.L, (0, 0, 1))
-        f = lambda x, z, w, hh, m: s.face(x, -.025, z, w, hh, m)
+        lay = [0]
+        def f(x, z, w, hh, m):                                                           # each detail 16 mm in front of the last: overlapping
+            lay[0] += 1; s.face(x, -.009 - .016 * lay[0], z, w, hh, m)                   # decals never share a plane
         f(0, h - .1, 1.0, .12, s.Y)                                                      # yellow band on top
         if not dark: f(0, .06, 1.0, .05, s.GLOW)                                         # light strip at the foot (not on the dark machines)
         if kind == 'lockers':
@@ -622,7 +643,7 @@ class Props:
 
     # ---- light, walkways and the bigger pieces
     def lamps(s, x0, y0, x1, y1, kind, every=7.0):
-        """Ceiling lights over a room, about every `every` metres: anchors light_<kind> 3.5 m above the deck (art.lights)."""
+        """Ceiling lights over a room, about every `every` metres: anchors light_<kind> 3.5 m above the deck (data/lights.json)."""
         nx = max(1, round(abs(x1 - x0) * s.S.m / every)); ny = max(1, round(abs(y1 - y0) * s.S.m / every))
         for i in range(nx):
             for j in range(ny):
@@ -659,8 +680,8 @@ class Props:
     def airlock(s, x, y, w=3.0, d=3.0):
         """An airlock on the deck under a roof hatch: a hazard floor, a ladder, red lights."""
         u = s.u
-        decal_rect(s.b, (x, y, s.z + .004), (u(w), u(d)), (0, 0, 1), 'hazard')
-        decal_rect(s.b, (x, y, s.z + .006), (u(w - .6), u(d - .6)), (0, 0, 1), 'metal_black')
+        decal_rect(s.b, (x, y, s.z + .008), (u(w), u(d)), (0, 0, 1), 'hazard')          # over the floor's own lines (.004)
+        decal_rect(s.b, (x, y, s.z + .010), (u(w - .6), u(d - .6)), (0, 0, 1), 'metal_black')
         for dx in (-.3, .3):
             s.b.box(x + u(dx), y, s.z, u(.08), u(.08), u(4.5), s.Y)
         s.b.anchor('light_red', (x, y, s.z + s.u(3.0)))
@@ -674,43 +695,199 @@ class Props:
                 s.box(dx, dy, .5, .5, .08, s.M, z=.55)
             s.face(0, -.452, .5, .3, .08, s.GLOW)
 
-# ---------------------------------------------------------------- the lab: the same room on every ship (its own model)
-def lab_room(b, S):
-    """The lab of the pixel art as a room, centred at 0 on the deck: 16 m across (x), 9 m along (y), the front wall at +y.
-    Gas tanks along the front wall, the crafter with its arm in the middle fed by pipes, the research desk with a hologram,
-    a specimen tank, the cell store and the queue rack along the back wall either side of the door. The real lab model replaces it later."""
+# ---------------------------------------------------------------- the lab: the same room on every ship (its own model: art/lab.py)
+# One source: the machines below. The ship's `lab` part (lab_room) draws them all into one mesh; the standalone model (art/lab.py)
+# draws each into its own named object. Everything faces -y (toward the camera: the game camera looks from the south), 16 x 9 m,
+# x across, y along, the room's centre at 0, the floor at z 0. Metres in the tables, units inside (S.u).
+LAB_GAS_FRONT = 3.3                  # y of the back row: collectors, research desk, specimen tank
+LAB_FRONT_WALL = 1.2                 # metres: the lab's south wall (the camera side) is a half wall, so a tilted camera sees into the lab
+LAB_NAMES = ['collector_hydrogen', 'collector_helium', 'collector_neon', 'collector_xenon', 'crafter', 'desk', 'store', 'rack', 'specimen']
+
+def lab_ctx():
+    """The room's numbers without a ship (the standalone model): u, m, lab like Ship."""
+    sc = gdd('art.scale')
+    m = sc['cell']
+    return SimpleNamespace(m=m, u=lambda metres: metres / m, lab=(sc['lab'][0] / m, sc['lab'][1] / m))
+
+def _hexbox(b, S, x, y, z0, z1, r, m, top=None):
+    b.prism(hexagon(S.u(r), S.u(x), S.u(y)), S.u(z0), S.u(z1), m, top=top)
+
+def lab_collector(b, S, gas):
+    """A gas collector, 2 m square: plinth, glass tank glowing in the gas colour, an intake cone and the manifold beam that joins its neighbours."""
+    P, u = Props(b, S, 0, direct=True), S.u
+    P.box(0, 0, 2.0, 2.0, .3, 'furn_dark', top='furn_mid')
+    P.face(0, -1.002, .15, 1.3, .08, 'furn_yellow')
+    b.lathe((0, 0, u(.3)), (0, 0, u(3.2)), [(0, u(.85)), (.06, u(.85)), (.08, u(.74)), (.92, u(.74)), (.94, u(.85)), (1, u(.85))],
+            6, ['furn_dark', 'furn_dark', 'gas_' + gas, 'furn_mid', 'furn_mid'], cap1='furn_mid')
+    b.cyl((0, 0, u(3.2)), (0, 0, u(3.75)), u(.5), u(.2), 6, 'furn_dark', cap1='furn_mid')
+    P.box(0, 0, 2.3, .26, .24, 'furn_dark', z=3.75, top='furn_mid')
+    for e in (-1, 1): P.box(e * .93, 0, .1, .2, 2.7, 'furn_mid', z=.3)          # two struts hold the tank
+
+LAB_STRIP = (-.882, .9, 1.6)          # metres: the tank's front (y), the foot and the height of its level strip
+
+def lab_strip(b, S):
+    """A tank's level strip, its own object `collector_<gas>_strip` (the Lab screen fills it to the gas level): a cyan gauge down the
+    tank's front, drawn from its origin at the foot upward, so scaling the object's height fills it from the bottom."""
+    decal_rect(b, (0, 0, S.u(LAB_STRIP[2] / 2)), (S.u(.12), S.u(LAB_STRIP[2])), (0, -1, 0), 'trim_glow')
+
+def lab_strip_at(name, S):
+    """(x, y, z) in units, in the room at scale 1, of the foot of a collector's strip."""
+    x, y = LAB_AT[name]
+    return S.u(x), S.u(y + LAB_STRIP[0]), S.u(LAB_STRIP[1])
+
+def lab_crafter(b, S):
+    """The crafter: a long bench with a robot arm at its left end reaching over the work cell, finished parts on the right, a gantry behind."""
+    P, u = Props(b, S, 0, direct=True), S.u
+    P.box(0, 0, 4.4, 1.8, .85, 'furn_dark', top='furn_mid')
+    P.box(0, -.05, 4.1, 1.5, .1, 'furn_light', z=.85)
+    P.face(-.3, -.05, .952, 1.3, .9, 'metal_black', (0, 0, 1))                      # the work cell
+    P.face(1.0, -.902, .45, 1.1, .4, 'screen'); P.face(.3, -.902, .45, .3, .12, 'lamp_g'); P.face(-.2, -.902, .45, .3, .12, 'lamp_y')
+    P.face(-1.0, -.902, .1, 2.4, .08, 'furn_yellow')
+    P.box(-.9, 1.0, .6, .5, .7, 'furn_mid', top='furn_dark')                          # gas intake at the back, joined by the floor duct
+    P.face(-.9, .748, .3, .4, .3, 'hazard', (0, -1, 0))
+    with b.at((u(-1.6), u(.15), u(.95))):                                           # the robot arm
+        b.prism(hexagon(u(.55)), 0, u(.3), 'furn_dark', top='furn_yellow')
+        P.box(0, 0, .45, .45, .9, 'furn_mid', z=.3)
+        b.cyl((u(-.3), 0, u(1.2)), (u(.3), 0, u(1.2)), u(.28), u(.28), 6, 'furn_dark', cap0='furn_mid', cap1='furn_mid')
+        with b.at((0, 0, u(1.2)), ry=math.radians(35)):
+            P.box(0, 0, .3, .3, 1.5, 'furn_light')
+            with b.at((0, 0, u(1.5)), ry=math.radians(130)):
+                b.cyl((u(-.2), 0, 0), (u(.2), 0, 0), u(.22), u(.22), 6, 'furn_dark', cap0='furn_mid', cap1='furn_mid')
+                P.box(0, 0, .24, .24, 1.7, 'furn_light')
+                P.box(0, 0, .4, .3, .22, 'furn_yellow', z=1.7)
+                P.box(0, 0, .12, .12, .14, 'core_glow', z=1.92)
+    P.box(1.15, -.15, .5, .36, .24, 'mod_boost', z=.95); P.face(1.15, -.15, 1.192, .22, .2, 'mod_boost_glow', (0, 0, 1))
+    P.box(1.75, -.15, .5, .36, .24, 'mod_power', z=.95)
+    for e in (-1, 1): P.box(e * 2.0, .7, .24, .24, 2.7, 'furn_dark')                  # the gantry behind the bench
+    P.box(0, .7, 4.4, .36, .26, 'furn_dark', z=2.7, top='furn_mid')
+    P.face(0, .51, 2.8, 3.8, .06, 'trim_glow')                                       # the work light under the gantry beam
+
+def lab_desk(b, S):
+    """The research desk: a long desk, two screens, a seat; the hologram of what is studied stands on it."""
+    P, u = Props(b, S, 0, direct=True), S.u
+    P.box(0, 0, 3.2, 1.1, .08, 'furn_light', z=.7)
+    for e in (-1, 1): P.box(e * 1.5, 0, .12, 1.0, .7, 'furn_dark')
+    P.box(0, .45, 2.9, .08, .5, 'furn_dark', z=.2)
+    for e in (-1, 1):
+        P.box(e * 1.1, .4, .9, .06, .6, 'furn_dark', z=.9)
+        P.face(e * 1.1, .368, 1.2, .8, .46, 'screen'); P.face(e * 1.1 - .12, .367, 1.38, .4, .05, 'trim_glow')
+    _hexbox(b, S, 0, .1, .78, .93, .42, 'furn_dark', 'trim_glow')
+    b.lathe((0, u(.1), u(.93)), (0, u(.1), u(2.1)), [(0, u(.4)), (1, u(.06))], 6, 'shield_glow')
+    b.ico(0, u(.32), lambda c, n, i: 'shield_glow', jitter=.12, seed=3, center=(0, u(.1), u(2.45)))
+    P.face(-.2, -.3, .785, 1.0, .2, 'trim_yellow', (0, 0, 1))
+    _hexbox(b, S, 0, -1.3, 0, .1, .3, 'furn_dark'); P.box(0, -1.3, .1, .1, .32, 'furn_dark', z=.1)    # the seat: its back to the camera
+    P.box(0, -1.3, .5, .5, .1, 'furn_mid', z=.42); P.box(0, -1.57, .5, .08, .7, 'furn_mid', z=.5)
+
+def lab_specimen(b, S):
+    """The specimen tank: a tall glass tank on a plinth with a small console, something alive floating in it."""
+    P, u = Props(b, S, 0, direct=True), S.u
+    P.box(0, 0, 1.9, 1.9, .4, 'furn_dark', top='furn_mid')
+    b.ring(hexagon(u(.85)), hexagon(u(.74)), u(.4), u(2.3), 'glass', top='furn_mid')            # an open glass tube: from above you look in
+    b.decal([(px, py, u(.402)) for px, py in hexagon(u(.74))], 'glass_dark', (0, 0, 1))
+    b.ico(0, u(.4), lambda c, n, i: 'lamp_g', jitter=.25, seed=5, scale=(1, 1, .8), center=(0, 0, u(1.75)))
+    for k in range(3):
+        a = k * 2.1 + .4
+        b.cyl((u(.2 * math.cos(a)), u(.2 * math.sin(a)), u(1.55)), (u(.45 * math.cos(a)), u(.45 * math.sin(a)), u(.9)), u(.1), u(.03), 4, 'lamp_g')
+    P.box(0, -1.2, .9, .5, 1.0, 'furn_dark', top='furn_mid')
+    P.face(0, -1.452, .75, .7, .3, 'screen'); P.face(0, -1.452, .3, .6, .08, 'furn_yellow')
+
+def lab_store(b, S):
+    """The cell store: a long cabinet of six bays, a door on each, fuel cells glowing behind slits."""
+    P = Props(b, S, 0, direct=True)
+    P.box(0, 0, 4.8, .8, 1.7, 'furn_dark', top='furn_light')
+    P.box(0, 0, 4.9, .9, .1, 'furn_mid', z=1.7)
+    for k in range(6):
+        x = (k - 2.5) * .78
+        P.box(x, -.44, .7, .08, 1.4, 'furn_mid', z=.12, top='furn_light')
+        for r in range(2): P.face(x, -.485, .4 + r * .5, .5, .16, 'core_glow')
+        P.face(x, -.485, 1.35, .5, .06, 'furn_yellow')
+
+def lab_rack(b, S):
+    """The queue rack: open steel shelving, module parts waiting on it in crates."""
+    P = Props(b, S, 0, direct=True)
+    P.box(0, .3, 4.8, .1, 1.7, 'furn_dark')
+    for x in (-2.4, 0, 2.4): P.box(x, 0, .12, .74, 1.74, 'furn_mid')        # posts a little proud of the shelves and the back
+    for z in (.35, 1.0, 1.65): P.box(0, 0, 4.8, .7, .06, 'furn_light', z=z)
+    cols = ['furn_yellow', 'mod_cargo', 'mod_boost', 'mod_laser', 'furn_yellow', 'mod_power']
+    for k, c in enumerate(cols):
+        P.box(-2.0 + (k % 3) * .75 + (k // 3) * 2.5, -.05, .55, .45, .4, c, z=.41 if k % 2 else 1.06)
+    P.face(0, -.352, .1, 4.4, .06, 'furn_yellow')
+
+LAB_AT = {'collector_hydrogen': (-6.6, LAB_GAS_FRONT), 'collector_helium': (-4.3, LAB_GAS_FRONT), 'collector_neon': (-2.0, LAB_GAS_FRONT),
+          'collector_xenon': (.3, LAB_GAS_FRONT), 'crafter': (.4, -.2), 'desk': (4.3, 3.2), 'specimen': (7.0, 3.1), 'store': (-5.0, -3.4), 'rack': (5.0, -3.4)}
+
+def lab_machine(name, b, S):
+    """Draw the machine `name` around its own origin (the footprint centre on the floor)."""
+    if name.startswith('collector_'): lab_collector(b, S, name[len('collector_'):])
+    else: globals()['lab_' + name](b, S)
+
+def lab_floor(b, S):
+    """The lab floor: dark tiles, lane marks, the gas lines on it from each collector to the crafter."""
     W, D = S.lab
     u = S.u
-    P = Props(b, S, 0, direct=True)                                       # metres -> units (local helper)
     b.box(0, 0, -.004, W, D, .006, 'tile', top='tile')
-    for k in range(8):                                          # floor tiles
-        decal_rect(b, (-W / 2 + (k + .5) * W / 8, 0, .004), (u(.06), D), (0, 0, 1), 'tile_edge')
-    gases = gdd('lab.collectors')
-    for k, g in enumerate(gases):                               # the four collectors' tanks: glass bodies glowing in their gas colour
-        kit.mat('gas_' + g['gas'], g['color'], emit=.9)
-        x, y = -W / 2 + u(1.6) + k * u(2.2), D / 2 - u(1.2)
-        b.lathe((x, y, 0), (x, y, u(3.4)), [(0, u(.95)), (.12, u(.95)), (.14, u(.8)), (.86, u(.8)), (.88, u(.95)), (1, u(.7))], 6,
-                ['furn_dark', 'furn_dark', 'gas_' + g['gas'], 'furn_dark', 'furn_mid'], cap1='furn_light')
-        b.box(x, y - u(1.0), u(2.9), u(.18), u(1.6), u(.18), 'furn_mid')                        # pipe to the manifold
-    b.box(-W / 2 + u(4.9), D / 2 - u(2.25), u(2.8), u(7.8), u(.3), u(.3), 'furn_mid')          # manifold over the tanks
-    b.box(-u(1.0), D / 2 - u(3.2), 0, u(.3), u(2.0), u(.3), 'furn_mid')                          # feed pipe down to the crafter
-    for k in range(3):                                          # three small tanks on the left wall
-        P.tank(-W / 2 + u(.7), D / 2 - u(3.2) - k * u(1.3), r=.5, h=1.8, m='gas_' + gases[k]['gas'], glow='furn_light')
-    with b.at((-u(.8), -u(.3), 0)):                             # the crafter: bench, robot arm, the part it makes
-        P.box(0, 0, 3.4, 1.8, .9, 'furn_dark', top='furn_light')
-        P.box(-1.1, 0, .8, .8, .5, 'furn_mid', z=.9)
-        P.box(-1.1, 0, .3, .3, 1.4, 'furn_mid', z=1.4); P.box(-.5, 0, 1.4, .3, .3, 'furn_mid', z=2.6); P.box(.15, 0, .25, .25, .6, 'furn_mid', z=2.1)
-        P.box(.15, 0, .5, .5, .3, 'core_glow', z=1.0)
-        P.box(1.0, .3, .6, .4, .15, 'mod_boost', z=.9); P.box(1.0, -.3, .6, .4, .15, 'mod_boost', z=.9)
-    with b.at((u(4.6), D / 2 - u(1.6), 0)):                    # research desk: screens, a seat, the hologram of what is studied
-        P.box(0, 0, 3.0, 1.1, .85, 'furn_dark', top='screen')
-        P.box(0, .45, 2.6, .1, .8, 'furn_dark', z=.85); P.box(0, .39, 2.3, .02, .6, 'screen', z=.95)
-        b.lathe((0, 0, u(.9)), (0, 0, u(2.4)), [(0, u(.6)), (1, u(.1))], 6, 'shield_glow')
-        P.box(0, 0, .6, .4, .4, 'light_blue', z=1.4)
-        P.seat(0, -u(1.0), 0, m='furn_mid')
-    P.tank(W / 2 - u(.9), -u(.3), r=.75, h=2.6, m='light_blue', glow='furn_light')            # specimen tank on the right wall
-    P.bank(-W / 2 + u(.3), -D / 2, -u(1.6), -D / 2, .6, 1.9, 'cells', side=1)                   # the cell store
-    P.bank(u(1.6), -D / 2, W / 2 - u(.3), -D / 2, .6, 1.9, 'racks', side=1)                     # the queue rack: parts waiting
+    for k in range(1, 8):
+        decal_rect(b, (-W / 2 + k * W / 8, 0, .004), (u(.06), D), (0, 0, 1), 'tile_edge')
+    for k in (-1, 0, 1):
+        decal_rect(b, (0, k * D / 4, .004), (W, u(.06)), (0, 0, 1), 'tile_edge')
+    for name in LAB_NAMES[:4]:                                                  # gas lines: collector front -> header -> crafter intake
+        x, y = LAB_AT[name]
+        decal_rect(b, (u(x), u(1.9), .006), (u(.14), u(1.0)), (0, 0, 1), 'gas_' + name[len('collector_'):])
+    decal_rect(b, (u(-3.15), u(1.4), .008), (u(6.9), u(.14)), (0, 0, 1), 'furn_mid')              # the header: all four lines join here, one feed goes on to the crafter
+    decal_rect(b, (u(-3.15), u(1.4), .010), (u(6.9), u(.05)), (0, 0, 1), 'trim_glow')       # floor lines in layers .002 apart: no flicker
+    decal_rect(b, (u(-.5), u(1.15), .008), (u(.2), u(.6)), (0, 0, 1), 'furn_mid')
+    for e in (-1, 1):                                                                         # the crafter's work zone and the lines to the store and the rack
+        decal_rect(b, (u(.4), u(-.2 + e * 1.6), .012), (u(5.4), u(.1)), (0, 0, 1), 'furn_yellow')
+    decal_rect(b, (u(.4), u(-1.45), .008), (u(.2), u(.5)), (0, 0, 1), 'furn_mid')            # the crafter's bus to the store and the rack
+    decal_rect(b, (0, u(-1.9), .006), (u(10.2), u(.14)), (0, 0, 1), 'furn_mid')
+    decal_rect(b, (0, u(-1.9), .007), (u(10.2), u(.05)), (0, 0, 1), 'trim_glow')
+    for sx in (-1, 1): decal_rect(b, (u(sx * 5.0), u(-2.45), .006), (u(.14), u(1.1)), (0, 0, 1), 'furn_mid')
+
+def strip_undersides(me):
+    """Delete the faces that look straight down (the camera is always above): a machine's bottom, the underside of a shelf."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.95], context='FACES')
+    bm.to_mesh(me); bm.free(); me.update()
+    return me
+
+_PLATES = {}
+def lab_plates(S):
+    """name -> (x, y, z) in units of every machine's plate point in the room at scale 1: its origin's x, y and its highest point."""
+    if not _PLATES:
+        for name in LAB_NAMES:
+            tmp = B(); lab_machine(name, tmp, S)
+            x, y = LAB_AT[name]
+            _PLATES[name] = (S.u(x), S.u(y), max(v[2] for v in tmp.v))
+    return _PLATES
+
+def lab_anchors(b, S, lab_y, z, sc):
+    """The lab's anchors on a ship's floor: `lab` (its scale is the lab's scale), a plate_<machine> at the top centre of each of the nine machines
+    (the old Lab screen put its plates there; the Lab screen now shows its own room, art/lab.py, so nothing reads them: to drop at the next ship
+    re-export, board card lab-ship-anchors), `light_lab`."""
+    b.anchor('lab', (0, lab_y, z), scale=sc)
+    for name, (x, y, h) in lab_plates(S).items():
+        b.anchor('plate_' + name, (x * sc, lab_y + y * sc, z + h * sc))
+    for x in (-S.lab[0] * sc / 4, S.lab[0] * sc / 4):
+        b.anchor('light_lab', (x, lab_y, z + S.u(3.5)))
+
+def place_lab(b, S, lab_y, z, sc):
+    """The lab on a ship's floor, placed like the game does: the shared `lab` part, the four tanks' level strips as their own parts
+    (`collector_<gas>_strip`; the old Lab screen filled them, nothing does now: card lab-ship-anchors) and the lab's anchors."""
+    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
+    for name in LAB_NAMES[:4]:
+        x, y, h = lab_strip_at(name, S)
+        b.place(part_def(name + '_strip', lambda bb: lab_strip(bb, S)), (x * sc, lab_y + y * sc, z + h * sc), 0, (sc, sc, sc))
+    lab_anchors(b, S, lab_y, z, sc)
+
+def lab_room(b, S):
+    """The lab as one mesh (the ship's `lab` part): the floor and every machine at its place; the standalone model is art/lab.py."""
+    mesh = b.mesh
+    b.mesh = lambda name: strip_undersides(mesh(name))                       # kit's lib_mesh builds the part through b.mesh
+    lab_floor(b, S)
+    for name in LAB_NAMES:
+        x, y = LAB_AT[name]
+        with b.at((S.u(x), S.u(y), 0)): lab_machine(name, b, S)
 
 # ---------------------------------------------------------------- the deck every ship shares (the floor block of a ship file starts here)
 def grid_well(b, S, z):
@@ -752,8 +929,8 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
         b.prism(inner, z - .04, z, deck)
         b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
         return inner
-    def low_wall(x0, y0, x1, y1, t=.4):
-        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut, 'furn_dark', top='furn_light')
+    def low_wall(x0, y0, x1, y1, t=.4, h=None):
+        b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut if h is None else u(h), 'furn_dark', top='furn_light')
     K.shell, K.low_wall = shell, low_wall
     K.body = shell(S.body[0] if body is None else body)
     for poly in (S.pods if pods is None else pods):
@@ -772,14 +949,11 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
     def lab_walls(gap=1.2, door=2.4):
         W, D, t, lab_y, sc = K.W, K.D, K.t, K.lab_y, K.sc
         for x0, x1 in ((-W / 2 - t, -u(gap)), (u(gap), W / 2 + t)):                       # front wall, open at the door
-            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2)
+            low_wall(x0, lab_y - D / 2 - t / 2, x1, lab_y - D / 2 - t / 2, h=LAB_FRONT_WALL)
         for e in (-1, 1):
             low_wall(e * (W / 2 + t / 2), lab_y - D / 2, e * (W / 2 + t / 2), lab_y + D / 2)
         low_wall(-W / 2 - t, lab_y + D / 2 + t / 2, W / 2 + t, lab_y + D / 2 + t / 2)
         K.P.door(0, lab_y - D / 2 - t / 2, 0, w=door)
-        b.anchor('lab', (0, lab_y, z), scale=sc)
-        b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))   # the shared lab model, placed like the game does
-        for x in (-W / 4, W / 4):
-            b.anchor('light_lab', (x, lab_y, z + u(3.5)))
+        place_lab(b, S, lab_y, z, sc)
     K.lab_walls = lab_walls
     return K

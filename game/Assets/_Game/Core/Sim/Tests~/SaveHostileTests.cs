@@ -84,10 +84,12 @@ namespace GD.Core.Sim.Tests
         [TestCase("'fly':'mili'", "'fly':'micro'", "is not a ship owned")]
         [TestCase("'fly':'mili'", "'fly':'Mili'", "ship flown must be")]
         [TestCase("'fly':'mili'", "'fly':1", "expected a string")]
-        [TestCase("'coins':500", "'coins':-1", "coins -1 is outside")]
-        [TestCase("'coins':500", "'coins':1000000001", "outside 0 to 1000000000")]
-        [TestCase("'coins':500", "'coins':99999999999999999999", "not a whole number")]
-        [TestCase("'coins':500", "'coins':1e3", "not a whole number")]
+        [TestCase("'lode':500", "'lode':-1", "lode -1 is outside")]
+        [TestCase("'lode':500", "'lode':1000000001", "outside 0 to 1000000000")]
+        [TestCase("'lode':500", "'lode':99999999999999999999", "not a whole number")]
+        [TestCase("'lode':500", "'lode':1e3", "not a whole number")]
+        [TestCase("'am':7", "'am':-1", "antimatter -1 is outside")]
+        [TestCase("'pilot':{'lode':500,'am':7,", "'pilot':{'lode':500,", "am is missing")]
         [TestCase("'level':3", "'level':0", "level 0 is outside")]
         [TestCase("'level':3", "'level':1001", "level 1001 is outside")]
         [TestCase("'shield':40", "'shield':-1", "shield -1 is outside")]
@@ -96,15 +98,44 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':2,", "", "no version")]
-        [TestCase("'v':2", "'v':'2'", "expected a number")]
-        [TestCase("'v':2", "'v':3", "unknown")]
+        [TestCase("'v':10,", "", "no version")]
+        [TestCase("'v':10", "'v':'10'", "expected a number")]
+        [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
+        [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
+        [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
+        [TestCase("'got':'rock1 kill1'", "'got':1", "expected a string")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2,kills'", "is not \"id n\"")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2,'", "is not \"id n\"")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths -2'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 2.5'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 99999999999'", "not a whole number")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'deaths 1000000001'", "is outside")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
+        [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
+        [TestCase(",'ach':", ",'achz':", "ach is missing")]
+        [TestCase("'v':10", "'v':11", "unknown")]
+        [TestCase(",'paints':'steel blue'", "", "paints is missing")]
+        [TestCase("'paints':'steel blue'", "'paints':5", "expected a string")]
+        [TestCase("'paints':'steel blue'", "'paints':'steel Blue'", "paint id must be")]
+        [TestCase("'tr':'c1','st':2", "'tr':'c1','st':1001", "is outside")]
+        [TestCase("'tr':'c1','st':2", "'tr':'c1'", "st is missing")]
         public void AWrongStringIsRefusedAndSaysWhere(string old, string with, string says)
         {
             old = old.Replace('\'', '"');
             var text = SaveSamples.RichText.Replace(old, with.Replace('\'', '"'));
             Assert.That(text, Is.Not.EqualTo(SaveSamples.RichText), "the test's old text is not in the save: " + old);
             var e = Assert.Throws<FormatException>(() => Save.Read(text, Rules));
+            Assert.That(e.Message, Does.Contain(says));
+        }
+
+        [TestCase("\"coins\":500,", "\"coins\":500,\"lode\":9,", "pilot.lode too")]
+        [TestCase("\"coins\":500,", "\"coins\":500,\"am\":3,", "pilot.am")]
+        [TestCase("\"coins\":500,", "\"lode\":500,", "pilot.coins")]   // no coins at all: a version 5 save that is missing its money
+        public void AVersionFiveSaveThatAlreadyHasTheNewPilotFieldsIsRefusedNotMerged(string old, string with, string says)
+        {
+            var v5 = System.IO.File.ReadAllText(System.IO.Path.Combine(SaveSamples.Root(), "tests", "saves", "v5-achievements.json"));
+            Assert.That(v5, Does.Contain(old));
+            var e = Assert.Throws<FormatException>(() => Save.Read(v5.Replace(old, with), Rules));
             Assert.That(e.Message, Does.Contain(says));
         }
 
@@ -135,9 +166,65 @@ namespace GD.Core.Sim.Tests
             var setup = new ShipSetup { Ship = "nano" };
             setup.Fitting.Add(new Placed("shield", 4, 2, turned: true));
             d.Setups.Add(setup);
-            d.Coins = d.Xp = d.Shield = 1_000_000_000;
+            d.Lode = d.Xp = d.Shield = 1_000_000_000;
             var text = Save.Write(d, Rules);
             Assert.That(Save.Write(Save.Read(text, Rules), Rules), Is.EqualTo(text));
+        }
+
+        static string WithPaints(string ids) => SaveSamples.RichText.Replace("\"paints\":\"steel blue\"", "\"paints\":\"" + ids + "\"");
+
+        /// <summary>What the paints reader lets through (the feature drops ids its data does not know): nothing, an id no data has; and what it refuses: a bad id, a paint twice.</summary>
+        [TestCase("", null)]
+        [TestCase("steel gone-since", null)]
+        [TestCase("steel  blue", "paint id must be")]
+        [TestCase("Steel", "paint id must be")]
+        [TestCase("steel blue steel", "owned twice")]
+        [TestCase(" steel", "paint id must be")]
+        public void ThePaintsReaderDropsNothingItDoesNotKnowAndRefusesBadText(string ids, string refuses)
+        {
+            if (refuses == null) { Assert.That(Save.Read(WithPaints(ids), Rules).Paints.Count, Is.EqualTo(ids.Length == 0 ? 0 : ids.Split(' ').Length)); return; }
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(ids), Rules)).Message, Does.Contain(refuses));
+        }
+
+        [Test]
+        public void AtMostSoManyPaintsAreReadOrWritten()
+        {
+            string Ids(int count) => string.Join(" ", Enumerable.Range(0, count).Select(i => "p" + i));
+            Assert.That(Save.Read(WithPaints(Ids(Save.MaxPaints)), Rules).Paints, Has.Count.EqualTo(Save.MaxPaints));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(Ids(Save.MaxPaints + 1)), Rules)).Message, Does.Contain("more than"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithPaints(string.Join(" ", Enumerable.Repeat("p", 100_000))), Rules)).Message, Does.Contain("bytes"), "the size cap comes first");
+            var d = new SaveData();
+            for (var i = 0; i <= Save.MaxPaints; i++) d.Paints.Add("p" + i);
+            Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain("at most"));
+            d.Paints = null;
+            Assert.Throws<FormatException>(() => Save.Write(d, Rules));
+        }
+
+        static string WithAch(string got, string n) => SaveSamples.RichText.Replace("\"got\":\"rock1 kill1\"", "\"got\":\"" + got + "\"").Replace("\"n\":\"deaths 2,kills 1,rocks 12\"", "\"n\":\"" + n + "\"");
+
+        /// <summary>What the achievements reader lets through (the feature drops what its data does not know): a counter at 0, ids no data has, a counter named twice, nothing at all.</summary>
+        [TestCase("", "")]
+        [TestCase("rock1", "rocks 0")]
+        [TestCase("gone-since rock1", "never-heard-of 5,rocks 1")]
+        [TestCase("rock1", "rocks 1,rocks 2")]
+        public void TheAchievementsReaderAcceptsWhatTheFeatureCanDropAndTheLimitsAreExact(string got, string n)
+        {
+            var d = Save.Read(WithAch(got, n), Rules);
+            Assert.That(d.Achievements.Got.Count, Is.EqualTo(got.Length == 0 ? 0 : got.Split(' ').Length));
+            Assert.That(d.Achievements.Counts.Count, Is.EqualTo(n.Length == 0 ? 0 : n.Split(',').Length));
+        }
+
+        [Test]
+        public void AtMostSoManyAchievementsAndCountersAreReadOrWritten()
+        {
+            string Ids(int count) => string.Join(" ", System.Linq.Enumerable.Range(0, count).Select(i => "a" + i));
+            string Counts(int count) => string.Join(",", System.Linq.Enumerable.Range(0, count).Select(i => "c" + i + " 1"));
+            Assert.DoesNotThrow(() => Save.Read(WithAch(Ids(AchievementsSave.MaxGot), Counts(AchievementsSave.MaxCounts)), Rules));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithAch(Ids(AchievementsSave.MaxGot + 1), ""), Rules)).Message, Does.Contain("more than"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(WithAch("", Counts(AchievementsSave.MaxCounts + 1)), Rules)).Message, Does.Contain("more than"));
+            var d = new SaveData();
+            for (var i = 0; i <= AchievementsSave.MaxGot; i++) d.Achievements.Got.Add("a" + i);
+            Assert.Throws<FormatException>(() => Save.Write(d, Rules));
         }
     }
 }

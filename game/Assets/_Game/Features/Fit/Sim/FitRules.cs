@@ -6,7 +6,8 @@ using GD.Data;
 namespace GD.Features.Fit.Sim
 {
     /// <summary>The numbers of fitting, data/fit.json (one entry, "default"; design/gdd-data.js → shipRules): the built-in power is
-    /// <see cref="PowerBase"/> + <see cref="PowerPerSlot"/> for every engine and laser slot, the built-in battery <see cref="Energy"/>, and with an empty battery modules never run slower than <see cref="MinPower"/>.</summary>
+    /// <see cref="PowerBase"/> + <see cref="PowerPerSlot"/> for every engine and laser slot, the built-in battery <see cref="Energy"/>, and with an empty battery modules never run slower than <see cref="MinPower"/>.
+    /// <see cref="ViewAngle"/> is only for the Fit screen's 3D camera (its View reads it).</summary>
     public sealed class FitTuning : IEntry
     {
         public const string Default = "default";
@@ -16,19 +17,24 @@ namespace GD.Features.Fit.Sim
         public float PowerPerSlot { get; }
         public float Energy { get; }
         public float MinPower { get; }
+        /// <summary>How high the Fit screen's camera looks from, in degrees above the horizon (90 = straight down; 80 = nearly top-down, the ship's shape still reads).</summary>
+        public float ViewAngle { get; }
 
         public FitTuning(Fields f)
         {
-            Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower");
-            if (PowerBase < 0 || PowerPerSlot < 0 || Energy < 0) throw f.Bad("powerBase", $"power and energy must be 0 or more");
+            Id = f.String("id"); PowerBase = f.Float("powerBase"); PowerPerSlot = f.Float("powerPerSlot"); Energy = f.Float("energy"); MinPower = f.Float("minPower"); ViewAngle = f.Float("viewAngle");
+            if (!(PowerBase >= 0 && PowerBase <= 50)) throw f.Bad("powerBase", $"is {PowerBase}, must be 0 to 50");
+            if (!(PowerPerSlot >= 0 && PowerPerSlot <= 50)) throw f.Bad("powerPerSlot", $"is {PowerPerSlot}, must be 0 to 50");
+            if (!(Energy >= 0 && Energy <= 1000)) throw f.Bad("energy", $"is {Energy}, must be 0 to 1000");
             if (!(MinPower > 0 && MinPower <= 1)) throw f.Bad("minPower", $"is {MinPower}, must be above 0 and at most 1");
+            if (!(ViewAngle >= 30 && ViewAngle <= 90)) throw f.Bad("viewAngle", $"is {ViewAngle}, must be 30 to 90 degrees above the horizon");
         }
 
         public static Topic<FitTuning> Topic() => new Topic<FitTuning>("fit", f => new FitTuning(f));
     }
 
-    /// <summary>What a ship with a fitting makes of it (design/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
-    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken.</summary>
+    /// <summary>What a ship with a fitting makes of it (tools/ship-rules.js → stats): the numbers the rest of the game reads (<see cref="Stats"/>) and the power figures of the Fit screen.
+    /// <see cref="Low"/> is how fast modules run once the battery is empty (1 = full speed); <see cref="Used"/> of <see cref="Cells"/> inner cells are taken. <see cref="ShipStats.Speed"/> is the fitted thrust over the class's mass (<see cref="ShipSpeeds.Of"/>): 0 with no engine.</summary>
     public struct FitReport
     {
         public ShipStats Stats;
@@ -36,7 +42,7 @@ namespace GD.Features.Fit.Sim
         public int Cells, Used;
     }
 
-    /// <summary>The rules of fitting, ported from design/ship-rules.js (place, remove, stats), plain functions over the data. A fitting is a list of <see cref="Placed"/>, each with the cell of its anchor
+    /// <summary>The rules of fitting, ported from tools/ship-rules.js (place, remove, stats), plain functions over the data. A fitting is a list of <see cref="Placed"/>, each with the cell of its anchor
     /// (<see cref="ShipShape"/>: the inner grid floor by floor and row by row, then the engine slots, then the laser slots). Every check answers null when it is fine or the reason, in the words the Fit screen shows.</summary>
     public sealed class FitRules
     {
@@ -52,11 +58,18 @@ namespace GD.Features.Fit.Sim
             foreach (var s in data.Get(Ships.Topic())) ships[s.Id] = s;
             foreach (var t in data.Get(FitTuning.Topic())) if (t.Id == FitTuning.Default) tuning = t;
             if (tuning == null) throw new DataException(new[] { "fit.json: no entry \"default\"" });
+            var problems = new List<string>();
+            foreach (var m in modules.Values)
+                if (m.Factors != null && m.Factors.Count != marks.Count) problems.Add($"modules.json: {m.Id} has {m.Factors.Count} factors, but there are {marks.Count} marks");
+            if (problems.Count > 0) throw new DataException(problems);
         }
 
         public ModuleKind Module(string id) => modules.TryGetValue(id, out var m) ? m : null;
         public Mark MarkOf(int number) => marks.TryGetValue(number, out var m) ? m : null;
         public ShipClass Ship(string id) => ships.TryGetValue(id, out var s) ? s : null;
+        public IEnumerable<ModuleKind> Modules => modules.Values;
+        public IEnumerable<Mark> Marks => marks.Values;
+        public FitTuning Tuning => tuning;
 
         /// <summary>Cells across and down a placed module takes (turned swaps them).</summary>
         public (int w, int h) Size(in Placed p)
@@ -155,7 +168,14 @@ namespace GD.Features.Fit.Sim
             return null;
         }
 
-        /// <summary>Like <see cref="Put"/> for a tap on a cell of the grid, as design/ship-rules.js does: when the module is not turned and does not go with its corner on that cell, it tries every
+        /// <summary>A saved module, when it still fits as it was placed (a module and level the data knows, the right slot, nothing under it, a copy owned and free): added to <paramref name="next"/>, true. No swap.</summary>
+        public bool Keep(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p) =>
+            modules.ContainsKey(p.Module) && marks.ContainsKey(p.Mark) && Geometry(shape, p) == null && Overlapping(shape, next, p).Count == 0
+            && Free(stock, next, p.Module, p.Mark) >= 1 && Add(next, p);
+
+        static bool Add(List<Placed> next, in Placed p) { next.Add(p); return true; }
+
+        /// <summary>Like <see cref="Put"/> for a tap on a cell of the grid, as tools/ship-rules.js does: when the module is not turned and does not go with its corner on that cell, it tries every
         /// way it could cover the cell, unturned first and then turned (only a module that is not square can be turned). The first that fits is kept on <paramref name="next"/>.</summary>
         public string PutAround(in ShipShape shape, ModuleStock stock, List<Placed> next, in Placed p)
         {
@@ -243,11 +263,11 @@ namespace GD.Features.Fit.Sim
             return null;
         }
 
-        /// <summary>The final numbers of a ship with a fitting (design/ship-rules.js → stats), with full-speed modules.</summary>
+        /// <summary>The final numbers of a ship with a fitting (tools/ship-rules.js → stats), with full-speed modules.</summary>
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];
-            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0;
+            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0;
             int used = 0;
             foreach (var p in fitting)
             {
@@ -257,12 +277,13 @@ namespace GD.Features.Fit.Sim
                 use += kind.Use * (kind.Grows ? w * h : 1);
                 if (kind.Kind == SlotKind.Inner) used += w * h;
                 shield += kind.Of("shield") * factor; regen += kind.Of("regen") * factor; dps += kind.Of("dps") * factor; thrust += kind.Of("thrust") * factor;
-                cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor;
+                gunLevels += kind.Of("dps") * factor * p.Mark;
+                cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor; pickup += kind.Of("pickup") * factor;
             }
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Speed = s.Speed + thrust / s.Mass, Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f },
+                Stats = new ShipStats { Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
                 Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,

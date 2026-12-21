@@ -32,6 +32,16 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void EveryShipClassHasItsModelForThePlayer()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<ModelSet>(ShipSetup.Asset);
+            Assert.NotNull(set, $"{ShipSetup.Asset} is missing: run ProjectSetup");
+            CollectionAssert.AreEqual(ShipSetup.Wanted(), set.models.Select(e => e.id).ToArray(), "out of date: run ProjectSetup");
+            foreach (var e in set.models) Assert.NotNull(e.model, $"no .glb for ship class {e.id}");
+            Assert.AreEqual(GameRoot.ShipModels, System.IO.Path.GetFileNameWithoutExtension(ShipSetup.Asset), "GameRoot loads it by this name");
+        }
+
+        [Test]
         public void TheShipGetsAThrusterOnEachEngineSlot()
         {
             var body = PlayersShip(out var root);
@@ -43,6 +53,26 @@ namespace GD.EditorTools.Tests
                 Assert.IsTrue(Anchors(body, "engine_").All(a => a.GetComponentsInChildren<Renderer>().Any(r => r.enabled)), "the thrusters are drawn");
             }
             finally { Object.DestroyImmediate(body); }
+        }
+
+        /// <summary>data/ships.json `length` is what pickups use as the distance to stop at: it must be the real length of the model (the longer flat side of the drawn ship, with its detail layer), within 5%.</summary>
+        [Test]
+        public void EveryShipsLengthInTheDataIsItsModelsLength()
+        {
+            var parts = AssetDatabase.LoadAssetAtPath<GameObject>(DebugMenuSetup.ModelsRoot + "/parts.glb");
+            var data = GameData.Load();
+            foreach (var ship in data.Get(GD.Core.Sim.Ships.Topic()))
+            {
+                var body = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(DebugMenuSetup.ModelsRoot + "/Ships/" + ship.Id + ".glb"));
+                try
+                {
+                    ModelParts.Fill(body, parts);
+                    ModelParts.Show(body, Side.Outside, detail: true);
+                    var size = ModelParts.BoundsOf(body).size;
+                    Assert.AreEqual(Mathf.Max(size.x, size.z), ship.Length, ship.Length * 0.05f, $"{ship.Id}: data/ships.json length is {ship.Length}");
+                }
+                finally { Object.DestroyImmediate(body); }
+            }
         }
 
         /// <summary>A ship's file has a "lab" anchor (where the room is, its scale the size) and the lab part placed on it: the game draws

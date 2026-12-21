@@ -1,0 +1,7 @@
+[
+  { "id": "sol", "system": "sol", "rimGap": 50, "count": 80, "beltRadius": 205, "beltShare": 0.1, "ores": ["iron"], "weights": [1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "narrows", "system": "narrows", "rimGap": 50, "count": 80, "beltRadius": 205, "beltShare": 0.1, "ores": ["cobalt", "copper"], "weights": [3, 2], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "sieve", "system": "sieve", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.9, "ores": ["quartz", "titanium"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "fence", "system": "fence", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.9, "ores": ["copper", "titanium"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "drain", "system": "drain", "rimGap": 50, "count": 25, "beltRadius": 205, "beltShare": 0.9, "ores": ["titanium", "quartz"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
+]

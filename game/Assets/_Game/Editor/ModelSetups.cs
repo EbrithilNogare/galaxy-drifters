@@ -65,13 +65,58 @@ namespace GD.EditorTools
         }
     }
 
-    /// <summary>Combat's models: the Pulse laser's bolt, the wreck and the salvage canister (the gun itself is a part of parts.glb).</summary>
+    /// <summary>The player's ships: one model for every class of data/ships.json, so the ship drawn follows the class flown (a ship boarded in the garage, the free ship after a loss). Read by App/View/GameRoot.</summary>
+    public static class ShipSetup
+    {
+        public const string Asset = "Assets/_Game/App/View/Resources/ShipModels.asset";
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory("Assets/_Game/App/View/Resources");
+            ModelSetups.Run(Asset, Wanted());
+        }
+
+        public static List<string> Wanted() => ModelSetups.Data().Get(Ships.Topic()).Select(s => s.Id).ToList();
+    }
+
+    /// <summary>Combat's models: the wreck, the salvage canister and every gun (the model of each laser slot module of data/modules.json: a ship shows the guns fitted).</summary>
     public static class CombatSetup
     {
         public const string Asset = "Assets/_Game/Features/Combat/View/Resources/CombatModels.asset";
 
         public static void Run() => ModelSetups.Run(Asset, Wanted());
 
-        public static List<string> Wanted() => new List<string> { "bolt_laser", "wreck_fresh", "salvage_crate" };
+        public static List<string> Wanted()
+        {
+            var ids = new List<string> { "wreck_fresh", "salvage_crate" };
+            foreach (var kind in ModelSetups.Data().Get(ModuleKind.Topic()))
+                if (kind.Kind == SlotKind.Outer && !ids.Contains(kind.Model)) ids.Add(kind.Model);
+            return ids;
+        }
+    }
+
+    /// <summary>Fit's models: every module's model (data/modules.json <c>model</c>) at every size a mark gives it, rendered into the Fit screen's module pictures.</summary>
+    public static class FitSetup
+    {
+        public const string Asset = "Assets/_Game/Features/Fit/View/Resources/FitModels.asset";
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory("Assets/_Game/Features/Fit/View/Resources");
+            ModelSetups.Run(Asset, Wanted());
+        }
+
+        public static List<string> Wanted()
+        {
+            var data = ModelSetups.Data();
+            var ids = new List<string>();
+            foreach (var kind in data.Get(ModuleKind.Topic()))
+                foreach (var mark in data.Get(Mark.Topic()))
+                {
+                    var (w, h) = mark.SizeFor(kind);
+                    ids.Add(kind.ModelOf(w, h, mark.Number));
+                }
+            return ids.Distinct().ToList();
+        }
     }
 }

@@ -41,11 +41,14 @@ namespace GD.EditorTools
         public static List<string> Wanted()
         {
             var data = DataSet.Load(DataBake.Files(), FeatureList.Topics());
-            var sol = SolFeature.Home(data);
             var ids = new List<string>();
-            ids.AddRange(sol.Stations.Select(s => s.Model));
-            ids.AddRange(sol.Backdrop.Select(b => b.Model));
-            ids.AddRange(sol.Pilots);
+            foreach (var sol in data.Get(StarSystem.Topic()))   // every system of data/systems.json
+            {
+                ids.AddRange(sol.Stations.Select(s => s.Model));
+                ids.AddRange(sol.Backdrop.Where(b => b.Model != null).Select(b => b.Model));   // the sun is drawn by a shader, not a model
+                ids.AddRange(sol.AllCast().Select(c => Crew.ModelOf(data, c.Class, c.Kind)));   // each ship of the cast as its crew model (data/crews.json), else its class
+            }
+            ids.AddRange(data.Get(Crew.Topic()).Select(c => c.Model));   // every ship look data/crews.json knows (the leader has no den yet, but flies its model the day it has one)
             return ids.Distinct().ToList();
         }
 

@@ -11,11 +11,7 @@ namespace GD.Core.Sim
     /// base 36, numbers without a sign or leading zeros, one space between stock entries, one comma between cargo entries.</summary>
     static class SaveText
     {
-        /// <summary>The most one entry of a list may be (a stock count, a cargo amount): with at most 64 entries (cargo) or 32 (stock: 8 kinds x
-        /// 4 marks) a sum over the list stays far under the int limit, so no hostile number can overflow one.</summary>
-        public const int MaxCount = 10_000_000;
-        /// <summary>The most a single number may be (coins, XP, HP, shield): never summed with a list.</summary>
-        public const int MaxSingle = 1_000_000_000;
+        public const int MaxCount = Save.MaxCount, MaxSingle = Save.MaxSingle;   // the limits' home is Save
         public const int MaxMark = 4;
         public const int MaxList = 64;     // entries of the cargo list
         public const int MaxIdLength = 32;

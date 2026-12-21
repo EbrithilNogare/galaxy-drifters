@@ -8,7 +8,7 @@ code: art/space.py
 Background: where you are. Dull and simple, so ships and rocks stand out.
 
 ## Look
-A faceted ball with flat colour patches, no textures: a faceted ball, grey or red-brown, a few crater dents.
+A rusty Mars-like ball on 1,280 small faces (jitter 4 %), flat colour patches, no textures. Three reds (`mars_1`, `mars_2`, `mars_3`) from two layers of noise, a few large dark plains, seven craters (a dark floor `mars_2` ringed by a lighter rim `mars_3`, 7 to 16 degrees wide), a small pale polar cap (`ice`, muted) at the north pole.
 
 ## Never
 Detail that competes with ships, glow.
@@ -16,40 +16,40 @@ Detail that competes with ships, glow.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 5.21 x 5.17 x 5.35 cells (across x along x height); lowest z -2.67, highest z 2.68.
-- Triangles: 320.
-- Materials by surface area: `mars_1` 48%, `mars_3` 30%, `mars_2` 22%.
+- Size: 5.24 x 5.33 x 5.24 cells (across x along x height); lowest z -2.64, highest z 2.6.
+- Triangles: 1280.
+- Materials by surface area: `mars_2` 47%, `mars_1` 32%, `mars_3` 18%, `ice` 3%.
 - Anchors: none.
-### Top view (front = top row, one character = 0.43 x 0.43 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -2.67 up in steps of 0.59.
+### Top view (front = top row, one character = 0.44 x 0.44 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -2.64 up in steps of 0.58.
 ```
-..4365665...
-.5652717645.
-.6.7.08.7.64
-457..80..1.5
-5678.0808726
-61088.880876
-5.7.9..0..15
-6.18.08.8764
-5.7..88..16.
-46571..7754.
-.363271254..
-...565663...
+..55666665..
+.5667777765.
+36777888765.
+677888888765
+678888888876
+678888988876
+678888888876
+678888888876
+678888888776
+467788887763
+.4667777764.
+..5566665...
 ```
 Paint map of what is seen from above:
 ```
-............
-...abbba....
-..aacaaaab..
-...cc.abbbb.
-.accca.b.bb.
-.ba.ccb.baa.
-.a.a.abbbaac
-.cc.cc.bc...
-ac.aa.aa.c..
-..cabbaa....
-...ab.aa....
-............
+...bdabc....
+...caaabbb..
+.abaaaaabaa.
+.ccbbbaacbba
+cacbbbbcccaa
+cacbbbbbcaaa
+bccababbbaaa
+aaaaabbaaaa.
+.aaaaccbabc.
+.aaaabbbbc..
+..baaaaabbb.
+....caacc...
 ```
-Key: `a` = `mars_1`, `b` = `mars_3`, `c` = `mars_2`.
+Key: `a` = `mars_2`, `b` = `mars_1`, `c` = `mars_3`, `d` = `ice`.
 <!-- measured:end -->

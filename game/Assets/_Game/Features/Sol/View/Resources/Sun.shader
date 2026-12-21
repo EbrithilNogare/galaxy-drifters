@@ -1,0 +1,144 @@
+// The sun (Features/Sol/View/SunDisc.cs, a look of data/sun.json): a square facing the camera that draws the ball and its light in one pass, so no
+// post-processing is needed (cheap on phones and the web). uv runs over the square in disc radii. The disc has limb darkening, granulation, spots and
+// optional flat facets (cells on the ball, like the low-poly models); outside it a corona with streamers, a wide halo (the bloom), optional spikes
+// and a ring. Everything is tone mapped here (1 - e^-x), so the core burns white and the rim keeps its colour. The disc covers the stars behind it.
+Shader "GD/Sun"
+{
+    Properties
+    {
+        _Core ("Core", Color) = (1, 0.97, 0.88, 1)
+        _Edge ("Edge", Color) = (1, 0.6, 0.2, 1)
+        _Corona ("Corona", Color) = (1, 0.8, 0.45, 1)
+        _Limb ("Limb darkening", Float) = 0.6
+        _Grain ("Granulation", Float) = 0.2
+        _GrainScale ("Granulation scale", Float) = 14
+        _Spots ("Spots", Float) = 0
+        _Facets ("Facets", Float) = 0
+        _CoronaSize ("Corona size", Float) = 0.25
+        _CoronaStrength ("Corona strength", Float) = 1
+        _Streamers ("Streamers", Float) = 0
+        _HaloSize ("Halo size", Float) = 1
+        _HaloStrength ("Halo strength", Float) = 0.3
+        _Spikes ("Spikes", Float) = 0
+        _SpikeStrength ("Spike strength", Float) = 0
+        _Ring ("Ring", Float) = 0
+        _RingRadius ("Ring radius", Float) = 2.5
+        _Steps ("Glow steps", Float) = 0
+        _Reach ("Reach", Float) = 4
+        _Exposure ("Exposure", Float) = 1.6
+        _Seed ("Seed", Float) = 3
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Pass
+        {
+            Name "Sun"
+            Blend One OneMinusSrcAlpha
+            ZWrite Off
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+            half4 _Core, _Edge, _Corona;
+            float _Limb, _Grain, _GrainScale, _Spots, _Facets;
+            float _CoronaSize, _CoronaStrength, _Streamers, _HaloSize, _HaloStrength;
+            float _Spikes, _SpikeStrength, _Ring, _RingRadius, _Steps, _Reach, _Exposure, _Seed;
+            CBUFFER_END
+
+            struct Attributes { float3 pos : POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 clip : SV_POSITION; float2 uv : TEXCOORD0; };
+
+            Varyings vert(Attributes i)
+            {
+                Varyings o;
+                o.clip = TransformObjectToHClip(i.pos);
+                o.uv = i.uv * _Reach;   // the mesh's uv is -1 to 1 across the square
+                return o;
+            }
+
+            float3 hash33(float3 p)
+            {
+                p = frac(p * float3(0.1031, 0.1030, 0.0973));
+                p += dot(p, p.yxz + 33.33);
+                return frac((p.xxy + p.yxx) * p.zyx);
+            }
+
+            float noise3(float3 p)
+            {
+                float3 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float n000 = hash33(i).x, n100 = hash33(i + float3(1, 0, 0)).x, n010 = hash33(i + float3(0, 1, 0)).x, n110 = hash33(i + float3(1, 1, 0)).x;
+                float n001 = hash33(i + float3(0, 0, 1)).x, n101 = hash33(i + float3(1, 0, 1)).x, n011 = hash33(i + float3(0, 1, 1)).x, n111 = hash33(i + float3(1, 1, 1)).x;
+                return lerp(lerp(lerp(n000, n100, f.x), lerp(n010, n110, f.x), f.y), lerp(lerp(n001, n101, f.x), lerp(n011, n111, f.x), f.y), f.z);
+            }
+
+            float fbm(float3 p)
+            {
+                float v = 0.0, a = 0.5;
+                for (int k = 0; k < 4; k++) { v += a * noise3(p); p = p * 2.03 + 17.1; a *= 0.5; }
+                return v / 0.9375;
+            }
+
+            /// The normal of the flat facet a point of the ball lies on: the nearest of jittered cell centres (Voronoi on the ball).
+            float3 facet(float3 n, float cells)
+            {
+                float3 q = n * cells, base = floor(q), best = n;
+                float bestD = 1e9;
+                for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                for (int z = -1; z <= 1; z++)
+                {
+                    float3 c = base + float3(x, y, z);
+                    float3 at = c + 0.15 + 0.7 * hash33(c + _Seed);
+                    float3 d = q - at;
+                    float dd = dot(d, d);
+                    if (dd < bestD) { bestD = dd; best = at; }
+                }
+                return normalize(best);
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float2 p = i.uv;
+                float r = length(p);
+                float aa = max(fwidth(r), 1e-4);
+                float disc = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+                float3 col = 0;
+                float t = 0;
+                if (r < 1.0 + aa)
+                {
+                    float3 n = float3(p / max(r, 1.0), sqrt(saturate(1.0 - r * r)));
+                    if (_Facets > 0.5) n = facet(n, _Facets);
+                    float mu = saturate(n.z);
+                    float heat = _Limb > 0.0 ? pow(mu, _Limb) : 1.0;                       // limb darkening
+                    float3 s = n * _GrainScale + _Seed * 7.0 + float3(0, 0, _Time.x * 0.6);
+                    float grain = (fbm(s) - 0.5) * 2.0 * _Grain;                             // granulation
+                    float spot = smoothstep(0.64, 0.7, fbm(n * 2.6 + _Seed * 3.0)) * _Spots;   // sunspots
+                    t = saturate(heat * (1.0 + grain) * (1.0 - 0.85 * spot));
+                    col = lerp(_Edge.rgb, _Core.rgb, t) * (0.25 + 1.75 * t) * disc;
+                }
+                float d = max(r - 1.0, 0.0);
+                float ang = atan2(p.y, p.x);
+                float corona = _CoronaStrength * exp(-d / _CoronaSize);
+                float streak = fbm(float3(cos(ang) * 3.0, sin(ang) * 3.0, _Seed + d * 0.35));
+                corona *= lerp(1.0, saturate(streak * 2.4 - 0.55) * 2.2, _Streamers);
+                float halo = _HaloStrength * (0.65 * exp(-d / _HaloSize) + 0.35 * exp(-d / (_HaloSize * 0.25)));   // a soft bloom: a wide and a tight fall-off
+                float spikes = _Spikes > 0.5 ? _SpikeStrength * pow(abs(cos(ang * _Spikes * 0.5)), 160.0) * exp(-d / (_Reach * 0.35)) : 0.0;
+                float ring = _Ring * exp(-pow((r - _RingRadius) / 0.12, 2.0));
+                float glow = corona + halo + spikes + ring;
+                glow *= 1.0 - smoothstep(_Reach * 0.55, _Reach, r);                          // fades out before the square's edge
+                if (_Steps > 0.5) glow = floor(glow * _Steps + 0.5) / _Steps;               // flat steps, like the pixel art
+                col += _Corona.rgb * glow * (1.0 - 0.6 * disc);
+                col = 1.0 - exp(-col * _Exposure);                                           // tone mapped: the core burns white
+                return half4(col, disc);
+            }
+            ENDHLSL
+        }
+    }
+}

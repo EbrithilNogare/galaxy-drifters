@@ -1,0 +1,6 @@
+{
+    "name": "GD.RemoteConfig",
+    "rootNamespace": "GD.RemoteConfig",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.App.Sim", "GD.RemoteConfig.Sim"],
+    "autoReferenced": true
+}

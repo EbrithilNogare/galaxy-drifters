@@ -7,8 +7,6 @@ using UnityEngine;
 
 namespace GD.EditorTools
 {
-    /// <summary>A picture of the Boot scene as the game shows it, drawn by the editor: node tools/unity.js shot
-    /// → out/unity/boot.png (1280 × 720), boot-phone.png (2340 × 1080) and boot-desktop.png (1920 × 1080), and the UI kit sample, out/unity/ui-*.png (UiKitShot). Needs a graphics card, so not on GitHub.</summary>
     /// <summary>Marks a static method <c>(GameRoot, Camera)</c> that takes a feature's pictures after the boot ones; lower <see cref="Order"/> first (the world goes on from one to the next).</summary>
     [System.AttributeUsage(System.AttributeTargets.Method)]
     public sealed class SnapshotShotAttribute : System.Attribute
@@ -17,6 +15,8 @@ namespace GD.EditorTools
         public SnapshotShotAttribute(int order) { Order = order; }
     }
 
+    /// <summary>A picture of the Boot scene as the game shows it, drawn by the editor: node tools/unity.js shot
+    /// → out/unity/boot.png (1280 × 720), boot-phone.png (2340 × 1080) and boot-desktop.png (1920 × 1080), and the UI kit sample, out/unity/ui-*.png (UiKitShot). Needs a graphics card, so not on GitHub.</summary>
     public static class Snapshot
     {
         public static void Boot()
@@ -51,6 +51,7 @@ namespace GD.EditorTools
         /// <summary>What LateUpdate would do in play: the bodies, then every feature view that has a public <c>Draw()</c> (editor pictures run no LateUpdate).</summary>
         public static void DrawAll(GameRoot root)
         {
+            root.Draw();   // the player's ship drawn as the class flown
             root.Bodies.Draw();
             foreach (var view in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {

@@ -41,14 +41,14 @@ Paint map of what is seen from above:
 .......
 .......
 ab...ba
-aa...ab
+ba...ab
 a.....a
 ca.c.ac
 b..a..b
 aa...aa
 bb...bb
 ab...ba
-aa...ab
+ba...ab
 b.....b
 ```
 Key: `a` = `krett_2`, `b` = `krett_3`, `c` = `krett_glow`.

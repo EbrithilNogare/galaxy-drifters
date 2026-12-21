@@ -1,7 +1,8 @@
 [
-  { "id": "ore",      "xp": 1,  "event": "ore.taken" },
-  { "id": "sell",     "xp": 2,  "event": "cargo.sold" },
-  { "id": "enemy",    "xp": 8 },
-  { "id": "boss",     "xp": 50 },
-  { "id": "contract", "xp": 40 }
+  {"id": "ore", "xp": 1, "event": "ore.taken"},
+  {"id": "sell", "xp": 2, "event": "cargo.sold"},
+  {"id": "enemy", "xp": 8},
+  {"id": "boss", "xp": 50},
+  {"id": "contract", "xp": 40, "event": "contract.done"},
+  {"id": "mission", "xp": 60, "event": "mission.done"}
 ]

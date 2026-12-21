@@ -3,13 +3,13 @@
   "configurations": [
     {
       "name": "design-doc",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "."],
       "port": 8765
     },
     {
       "name": "game-web",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "out/build/web"],
       "port": 8766
     },

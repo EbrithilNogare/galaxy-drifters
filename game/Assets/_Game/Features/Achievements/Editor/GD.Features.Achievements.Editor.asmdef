@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Achievements.Editor",
+    "rootNamespace": "GD.Features.Achievements.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Achievements.Sim", "GD.Features.Achievements.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

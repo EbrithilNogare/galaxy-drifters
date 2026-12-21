@@ -18,8 +18,8 @@ Code is a liability: before adding one, look for a way without it.
 | Universal Render Pipeline (`com.unity.render-pipelines.universal`) | 17.7.0 | Light, mobile-friendly rendering; one "Mobile" quality level for web and phones |
 | glTFast (`com.unity.cloud.gltfast`) | 6.21.0 | Loads the `.glb` models the Blender kit makes |
 | Input System (`com.unity.inputsystem`) | 6.7.0 | Touch and mouse input; actions in `.inputactions` JSON |
-| uGUI (`com.unity.ugui`) | 2.7.0 | The pixel GUI (Canvas, TextMesh Pro). TextMesh Pro's Bitmap shader is copied from its Essential Resources package into `UI/TextMeshPro` (the rest of that package is not used) |
-| Departure Mono (font file, not a package) | v1.500 | The GUI's only font, `game/Assets/_Game/UI/Fonts/DepartureMono-Regular.otf`, made into TextMesh Pro font assets by `Editor/UiKitSetup`. Source: github.com/rektdeckard/departure-mono releases; licence: `docs/credits.md` |
+| uGUI (`com.unity.ugui`) | 2.7.0 | The GUI (Canvas, TextMesh Pro). TextMesh Pro's mobile distance-field shader (`TMP_SDF-Mobile.shader`, `TMPro_Properties.cginc`) is copied from its Essential Resources package into `UI/TextMeshPro` (the rest of that package is not used) |
+| Inter SemiBold (font file, not a package) | v4.001 | The GUI's only typeface, `game/Assets/_Game/UI/Fonts/Inter-SemiBold.ttf`, made into a TextMesh Pro distance-field font asset by `Editor/UiKitSetup`. Source: github.com/rsms/inter releases; licence: `docs/credits.md` |
 | Test Framework (`com.unity.test-framework`) | 1.9.0 | Unity's tests (NUnit 3.5) |
 | Built-in modules (`com.unity.modules.*`) named in the manifest: `imageconversion`, `unitywebrequesttexture`, `androidjni` | 1.0.0 | glTFast loads `.glb` models with pictures through them, `Snapshot` saves a PNG (`EncodeToPNG`), the Android player needs `androidjni`. Cost in the web build: almost nothing, Unity strips what the code does not call |
 | Modules that stay only because a package needs them (not in the manifest; the lock file lists them) | 1.0.0 | `ui`, `imgui` (uGUI); `uielements` with `physics`, `animation`, `accessibility`, `hierarchycore` (Input System); `jsonserialize`, `unitywebrequest` (glTFast) |
@@ -45,9 +45,9 @@ Code is a liability: before adding one, look for a way without it.
 | `wrangler` | `^4.171.0` | Runs and deploys the Cloudflare Worker, D1 migrations |
 | `@cloudflare/workers-types` | `^5.20261203.1` | Types of the Worker runtime |
 | `typescript` | `^7.0.2` | Type-check (`npm run typecheck`) |
-| Cloudflare Workers + D1, Turnstile | free plan | The server, its database, sign-in bot protection (`docs/architecture.md`) |
+| Cloudflare Workers + D1 | free plan | The server and its database (`docs/architecture.md`) |
 | New Relic | free plan | One place for logs and errors (`docs/operations.md`) |
 | Server tests: `node:test` (built into node 22) + `createTestHarness` of `wrangler` | no package added | Runs the real Worker and a local D1 in the Workers runtime (`server/test/`). Chosen over Vitest + `@cloudflare/vitest-pool-workers`: that pool pins its own `wrangler` and `miniflare` (a second version of each, against the one-version rule) and needs Vitest 4 on top |
 | `node:sqlite` (built into node 22) | no package | `tools/db.js` builds `schema.sql` and `types.ts` from the migrations |
 | Cloudflare Rate Limiting binding (`ratelimits` in `wrangler.jsonc`) | free plan, no package | Limits for `PUT /save`; counts per location, approximate (`docs/security.md`) |
-| `bcryptjs` | with accounts (M6) | Password hashing that runs in a Worker |
+| `bcryptjs` | `3.0.3` exact | Password hashing that runs in a Worker |

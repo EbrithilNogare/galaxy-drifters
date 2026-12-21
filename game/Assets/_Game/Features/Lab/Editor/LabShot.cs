@@ -1,0 +1,61 @@
+using GD.App.View;
+using GD.Core.Sim;
+using GD.EditorTools;
+using GD.Features.Hud.Editor;
+using GD.Features.Hud.View;
+using GD.Features.Lab.Sim;
+using GD.Features.Lab.View;
+using UnityEngine;
+
+namespace GD.Features.Lab.Editor
+{
+    /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the room with its plates and nothing chosen, each kind of
+    /// machine chosen with its card (a collector upgrading, the crafter with a job, the desk researching, the store), the stacks at other levels (5, 3, 2 and a shut xenon, set straight into the lab for the picture), and a phone.</summary>
+    public static class LabShot
+    {
+        [SnapshotShot(9)]
+        public static void Take(GameRoot root, Camera cam)
+        {
+            var hud = Object.FindAnyObjectByType<HudView>();
+            if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
+            HudShot.Crisp(() =>
+            {
+                var sim = root.Driver.Sim;
+                HudShot.Go(root, hud, false);
+                sim.Send(new Command(LabFeature.AwayOf(3 * 3600), 1));   // three hours: the tanks are part full
+                root.Driver.Step(2);
+                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                sim.Send(new Command(LabFeature.StudyOf("faster1"), 1));
+                root.Driver.Step(2);
+                sim.Send(new Command(LabFeature.AwayOf(40 * 60), 1));   // forty minutes: both cells are done, the research still runs
+                root.Driver.Step(2);
+                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), 1));
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-dot");
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-room", h => Show(h, "Room"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-hydrogen", h => Show(h, "Pick-hydrogen"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-crafter", h => Show(h, "Pick-crafter"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-desk", h => Show(h, "Pick-desk"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-store", h => Show(h, "Pick-store"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-room", h => Show(h, "Room"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-hydrogen", h => Show(h, "Pick-hydrogen"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-crafter", h => Show(h, "Pick-crafter"));
+                var room = LabFeature.RoomOf(sim.World, 1);   // other levels, set straight into the lab: the data has no quicker way to them
+                int[] levels = { 5, 3, 2, 0 };
+                for (var g = 0; g < 4; g++) { room.Level[g] = levels[g]; room.Gas[g] = room.Capacity(g) * (g + 1) / 5; }
+                room.Version++;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-levels", h => Show(h, "Pick-neon"));
+                hud.Close();
+            });
+        }
+
+        static void Show(HudView hud, string tab)
+        {
+            hud.Open(LabView.Screen);
+            hud.FrameRoot.GetComponentInChildren<LabScreen>().Pose(-1f, tab);
+        }
+    }
+}

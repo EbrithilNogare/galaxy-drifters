@@ -1,43 +1,68 @@
 # §system — Design system of the GUI
 
-Code: the game's kit `game/Assets/_Game/UI`, a port of `design/hud.js` (which stays the design doc's copy). Seen live in `gdd.html` → Design system.
-**The user chose this look and likes it. Do not restyle it.** New screens are built from these parts, and a missing part is added in the same style.
+Code: the game's kit `game/Assets/_Game/UI` (`Kit` is the factory a screen calls). Pictures of every part: `node tools/unity.js shot` → `out/unity/ui-1920x1080.png` (the kit on one sheet) and the screens' `out/unity/<screen>.png`; the design doc shows copies (`design/renders/gdd/`).
+**The user chose this look** (decisions 2026-12-12 "GUI style": the style and colours of proposal "Console glass" on the old layout, plus "Corner brackets"). New screens are built from these parts; a missing part is added to the kit in the same style.
 
 ## The look
-Chunky pixel art made of hexagons, like a game console in an old cockpit.
-- **Plates:** long hexagons, pointed left and right. Black outline, metal border that is light on top and darker below, dark blue inside, slightly see-through.
-- **Bars:** full, strong colours with a light top edge, a dark bottom edge and hexagon notches. Name on the left and `value/max` on the right, on top of the bar, white with a black rim.
-- **Level:** the large purple hexagon that the four bars grow out of. Coins hang below it on their own small plate.
-- **Menu:** one row of hexagon buttons beside the map, with one-colour icons instead of words (white lines, softly filled). Every new menu goes there.
+Flat, dark glass with thin lines of cyan light, as if projected by the ship's own consoles (the ship insides have the same thin cyan light strips). Flat first, hologram only where it has a job.
+- **Notched frames** (decisions 2026-12-20, board 33 of the design canvas): the status panel and every menu screen have a chamfered, stepped outline (top-left and bottom-right corners cut, a 45 degree step in the top edge near the right and in the bottom edge near the left) with bold corner strokes, instead of rounded corners; a menu screen also has fine diagonal hatching behind its content. Nothing else of the HUD changed.
+- **Glass panels:** a flat dark teal fill you see a little through, a 1-unit edge line in cyan, the top edge lit brighter. Corners slightly round (6 units on panels, 4 on keys and cards, 2-3 on rows).
+- **Keys:** squares with two cut corners (top-left and bottom-right; the menu row stays hexagons), small glass boxes with a line icon and, in the menu row, the name under it. The key that is on (the open screen, the chosen tab or section) is **lit**: brighter fill, full cyan edge, a soft light round it. Keys of the station's own screens (Trade, Garage) are **amber** while docked.
+- **Bars:** a dark track with a thin edge in the bar's colour, the fill in that colour with a soft light round it. **Stat rows** (the HUD's status and the Fit screen's numbers, round 3 picks "Icons, no names" + "Slanted" + "Numbers in the bar"): the stat's coloured icon, then a thick bar leaning forward with `value/max` inside, right-aligned so the slash stands in one column; the numbers dark over the fill, light over the track. No number ever jumps or floats: a hit flashes the bar's edge white and leaves what it took pale on the track, draining after the fill; a repair runs thin chevrons through the fill with a soft light; a full hold turns the cargo row amber (icon, pulsing edge) with dark hazard stripes running through it (decisions 2026-12-13). On the Fit screen each row has ten even ticks, is full at the most the hull can reach and shows what the module in hand would change. On a card the words sit on a plain bar.
+- **Corner brackets:** four L-shaped lines round what is framed: the trade desk, the Mining Office form, the Fit console (a menu screen has the notched frame instead). The same shape as the ore tap, so the tap teaches the GUI.
+- **Hologram, how far:** glow only on what is lit (a lit key, a bar's fill, the level's number, a big price) and never on body text. No scanlines, no flicker, no gradients over text. The next step toward hologram (Holo table, Full hologram) is kept for later screens (decisions 2026-12-12); the Lab room (plates on pins over the 3D machines, gas in glass) and the Map (a dark stage with a galaxy projected on it) are the first to go a little further (decisions 2026-12-13).
+
+## Layout (unchanged from the pixel GUI)
+- **Top left:** one glass panel: the level's hexagon on the left, then four stat rows HP, Shield, Energy (the battery), Cargo. Lode and Antimatter under it, each a picture and a number; then the mission tracked.
+- **Hexagons** (decisions 2026-12-13): the level, the menu keys and the map are hexagons standing on a point, in the Console glass colours.
+- **Top right:** the hexagon map (ships as dots, the station a grey disc, the side of the rim toward the station lit), the place name under it in the zone's colour, and "Docked" in amber over a station. Pressing it opens the Map screen.
+- **Menu row:** one row of hexagon keys left of the map, each an icon over its name: Fit (the hull plan), Lab, Missions, Settings (the gear); docked also Trade and Garage. The Map opens only from the map (decisions 2026-12-13). A new menu goes there; a new setting or list of the player's own goes into Settings as a section.
+- **Level** (round 3 picks "Star classes" with the steps of "Orbits"): the XP to the next level is light running along the hexagon's edge from its top point; inside, the rank: the star of its class (data/ranks.json: seven classes M to O over levels 1 to 30, each a colour and a size, so they are told apart at a glance) and on one orbit round it a small star for each step inside the class; the level's number small under them. No bar inside. A new class says "New rank" in the level-up note.
+- **Ship markers** (round 3 pick "Corner brackets"): four corner brackets round a clicked ship in its colour (green ally, grey neutral, orange hostile, red under attack); a ship you may fight also gets its name and two thin bars, shield over HP, above the brackets; on a phone the name is as large as the HUD's words and the bars and corners grow with it.
+- **Fit** (round 3 pick "ship centre stage", fully 3D since 2026-12-14): the numbers as two rows of four stat rows across the top; small floor keys at the left (Deck over a big number, Hull with a laser); in the middle the ship's real model in perspective from behind and above, cut open above the chosen deck, flat tiles with a lit edge on every place (cyan cells, teal engine tiles, red laser slots; orange where the module in hand fits, green where it snaps, red where it cannot go) and every fitted module standing on its cells as its 3D model; the modules owned at the right as a square grid of their models seen at an angle, with names.
+- **Screens:** the game dimmed behind a nearly solid notched glass panel with hatching, the screen's icon and title top left, Close (Fly on Fit) top right. Tabs along the top (the Missions style), one level only (Settings: its sections are the tabs, each one list); a list longer than the page scrolls, one that fits does not.
 
 ## Colours
 | Colour | Means |
 |---|---|
-| Red, blue, orange, purple bars | HP, shield, cargo, XP. Always these |
-| White | Text |
-| Blue-grey | Less important text |
-| Yellow | Coins, achievements |
-| Orange border and text | Chosen, or a message to you |
+| Cyan (`#5fe0ff`) | The hologram: edges, lit keys, labels (dimmed), the map's "you" |
+| Red, blue, yellow, orange bars | HP, shield, energy (the battery), cargo. Always these; XP is the cyan light along the level's edge |
+| A star class's colour, red to blue | The rank (data/ranks.json): only inside the level's hexagon |
+| White / pale cyan | Text / icons |
+| Grey-blue | Less important text |
+| Ally green (`Palette.Ally`) | Friendly pilots: marker, name tag, map dots |
+| Yellow | Achievements, titles of a reward |
+| Purple-pink crystal | Lode (the currency) |
+| Cyan ring with a bright core | Antimatter (the premium currency) |
+| Lit (bright cyan) | Chosen: the open screen, the tab, the section, the row picked |
+| Orange edge and text | A message to you, or what you aimed at (the ore tap, a module held over a slot, the lab's machine) |
+| Amber | Docked: the station's own keys |
 | Green / light red | Better or safe / worse or lost |
-| Zone colour | Border of the map and the place name |
+| Zone colour | The map's rim and the place name |
 
 ## Letters
-Departure Mono, always capitals: 7 px per letter, 8 px high (the font file `game/Assets/_Game/UI/Fonts/DepartureMono-Regular.otf` in the game, `hud.js` → `FONT` in the design doc). Size 1 on desktop, size 2 for titles and for everything on phones, size 4 for one thing per screen. No other fonts.
+Inter SemiBold (v4.001, SIL Open Font License 1.1, `docs/credits.md`), the game's one typeface, in TextMesh Pro as a distance field (sharp at every scale). Always capitals, spaced 4%. A size is the height of the capitals: size 1 = 7 units (about 14 real pixels on Full HD); 2 for titles and phones (1.6 in the HUD), 3-4 for one thing per screen. Three looks: plain on glass, a soft dark rim over the world, a cyan glow for the big numbers.
 
-## Parts
+## Units and phones
+A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), smaller on a desktop (`data/graphics.json` `desktopUi`). Phones (`Pixel.IsBig`) get larger parts; a tapped key is at least `data/hud.json` `phoneTapMin` units high.
+
+## Parts (`Kit`)
 | Part | Use |
 |---|---|
-| `frame` | Hexagons and long hexagon plates |
-| `card` | Cards and panels of any size: fixed corners, edges that grow. Corner 12 for panels, 6 for small cards |
-| `bar` | Everything with a maximum |
-| `button` + `icon` | The menu. A new icon is 24 × 24, one colour, 2 px lines, from the same library (`docs/credits.md`) or drawn like it |
-| `stats` | Numbers of a ship, with what a module would change |
-| `status`, `radar`, `target`, `focus`, `toast`, `badge` | Fixed parts of the flight screen, achievements |
+| `Notch`, `Cut`, `Frames.Hatch` | The notched panel (status panel, menu screens; sizes `Frames.NotchSmall` and `NotchBig`), a strip or label that is a square with two cut corners (currencies, the place name; every key is this shape too), and the hatching tile |
+| `Card` | Panels, cards, rows of any size; styles `FrameStyle.Glass`, `Screen`, `Row`, `Key`, `Lit`, `Docked`, `Chosen`, `Field`, `Off`, `Tint(colour)` |
+| `Button`, `HexButton`, `Tabs`, `KeyWidth` | Keys with a label and/or icon (a hexagon key: the HUD's menu); a row of tabs |
+| `Bar`, `StatRow` | Everything with a maximum; a stat with its icon, a slanted bar and its effects (`UiStatRow`) |
+| `Text` | Every word (`UiText`, `UiFont`) |
+| `Icon` | 24-unit line icons, 2-unit lines, round ends (`Icons`, drawn from SVG paths by `VectorArt`): Fit, Lab, Missions, Map, Settings, Trade, Garage, Achievements, Account, Graphics, Debug, Close, arrows, Cargo, Cell, Lock, Chevron, Lode, Antimatter, Hp, Shield, Energy, Power, Regen, Speed, Laser, Engine, Star, Jump (an arrow, turned toward where it leads), Stop |
+| `Brackets`, `Glow`, `Rule`, `Banner`, `Dim` | Corner brackets, a soft light, a thin line, a label in a pill, the dark behind a screen |
+| `Plate`, `Hex` | Hexagons pointed left and right (only proposal pictures use them now); `Frames.Hex`, `HexRing`, `HexGlow`: hexagons standing on a point (level, menu, map) |
+| `UiScroll`, `UiInput`, `UiPan` | A list that scrolls; a text field; a big canvas the player drags and zooms (the Universe map) |
 
 ## Before drawing a new screen
 Think like an art director, so that the game does not look made by AI:
 1. Which **one question** does the player ask here? It gets the largest thing.
-2. Show the thing itself (the ship, the rock), not a card about it.
+2. Show the thing itself (the ship, its plan, the rock), not a card about it.
 3. Take away until it stops working, then put the last thing back.
-4. No glow, no glass, no gradients, no decoration without a job.
-5. Look at it at real size over black space **and** over the white station, and on a phone: nothing smaller than size 2 there.
+4. Light has a job: it says "on", "yours" or "look here". Nothing glows for decoration.
+5. Look at it at real size over black space **and** over the pale station, and on a phone.

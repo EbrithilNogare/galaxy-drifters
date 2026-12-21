@@ -42,7 +42,7 @@ namespace GD.Core.Sim.Tests
             string[] inner = modules.Where(m => m.Slot == "inner").Select(m => m.Id).ToArray(),
                 engines = modules.Where(m => m.Slot == "engine").Select(m => m.Id).ToArray(),
                 outer = modules.Where(m => m.Slot == "outer").Select(m => m.Id).ToArray();
-            var d = new SaveData { System = "andromeda-12", X = 123456.78f, Y = -98765.43f, Coins = 1_000_000_000, Xp = 1_000_000_000, Level = 99, Shield = 2000 };
+            var d = new SaveData { System = "andromeda-12", X = 123456.78f, Y = -98765.43f, Lode = 1_000_000_000, Xp = 1_000_000_000, Level = 99, Shield = 2000 };
             d.Ships.Clear();
             int placed = 0, k = 0;
             foreach (var pair in SaveSamples.Ships())
@@ -69,9 +69,14 @@ namespace GD.Core.Sim.Tests
             }
             d.Cargo.AddRange(Enumerable.Repeat(10_000_000, SaveSamples.Resources()));
 
+            SaveSamples.WorstLab(d.Lab);
+            for (var i = 0; i < AchievementsSave.MaxGot; i++) d.Achievements.Got.Add("achievement-" + i);   // every list of the achievements full, with ids longer than the real ones
+            for (var i = 0; i < AchievementsSave.MaxCounts; i++) d.Achievements.Counts.Add(new SavedCount("counter-" + i, 1_000_000_000));
+            d.Paints.Clear();
+            for (var i = 0; i < Save.MaxPaints; i++) d.Paints.Add("paint-" + i);   // every paint owned, with ids longer than the real ones (the longest is 5 characters)
             var text = Save.Write(d, SaveSamples.Rules());   // reads itself back, so it is a valid save
             int bytes = Encoding.UTF8.GetByteCount(text);
-            TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo)");
+            TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab and the achievements at their fullest)");
             System.Console.WriteLine($"SAVE WORST CASE: {bytes} bytes of {Save.MaxBytes}");
             Assert.That(bytes, Is.LessThan(Save.MaxBytes / 3), "the cap is meant to be 4x the worst case, with room for the sections that come later");
             Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");

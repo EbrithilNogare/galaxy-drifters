@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ore_vein
+  m_Shader: {fileID: 4800000, guid: c2da05b8b4afb1547a827c85f5c99b44, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Bump: 1.2
+    - _Contrast: 0.22
+    - _Cull: 0
+    - _MetalA: 0
+    - _MetalB: 0
+    - _Scale: 0.9
+    - _Smooth: 0.12
+    - _Vein: 1
+    - _VeinGlow: 3
+    - _VeinMetal: 0.5
+    - _VeinW: 0.05
+    m_Colors:
+    - _Accent: {r: 0.21960784, g: 0.84705883, b: 1, a: 1}
+    - _ColorA: {r: 0.22745098, g: 0.23137255, b: 0.2627451, a: 1}
+    - _ColorB: {r: 0.11372549, g: 0.11764706, b: 0.14117648, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

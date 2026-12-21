@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Paints.Editor",
+    "rootNamespace": "GD.Features.Paints.Editor",
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Paints.Sim", "GD.Features.Paints.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

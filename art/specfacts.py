@@ -1,5 +1,5 @@
 # Writes art/specs/<id>.md for every model (docs/design/06-art-style.md -> Model spec).
-# blender -b --factory-startup -P art/specfacts.py -- [id ...]      (nothing = every catalog model and every human ship)
+# blender -b --factory-startup -P art/specfacts.py -- [id ...]      (nothing = every catalog model, every human ship and every variant)
 # A spec that does not exist yet is written: front matter, the prose seeded from docs/design/11-models.md, and the Measured block.
 # A spec that exists keeps its words; only its Measured block (between the two markers) is rewritten from the built model.
 import sys, os, re, collections
@@ -14,11 +14,11 @@ A, Z = '<!-- measured:start (made by art/specfacts.py, do not edit) -->', '<!-- 
 
 # ---------------------------------------------------------------- prose, seeded once from docs/design/11-models.md
 MOD = {
-    'shield': 'a hexagonal emitter dish facing up in a gunmetal frame, a blue core (`shield_glow`)',
-    'generator': 'an upright hexagonal reactor drum with radiator fins, an amber core (`mod_power_glow`)',
-    'cargo': 'a stack of containers held by a gantry, no glow',
-    'repair': 'a docking cradle with a folded robot arm and a small drone on top, one violet lamp',
-    'pickup': 'a ring of tractor coils round an upward funnel, a violet core',
+    'shield': 'an emitter dome held by three capacitor pylons, a blue glow (`shield_glow`)',
+    'generator': 'a hexagonal reactor with its battery cells, an amber core (`mod_power_glow`)',
+    'cargo': 'containers in a rack with one bay empty, no glow',
+    'repair': 'a drone on its hexagonal pad, a folded welding arm, a rack of spare plates',
+    'pickup': 'a square stepped hopper with a tractor coil on each corner and a chute',
 }
 ROCK = {
     'round': 'a roundish faceted stone', 'long': 'a long faceted stone', 'split': 'a stone split in two halves',
@@ -49,12 +49,12 @@ PLANET = {
 def seed(mid, group, fam):
     """(job, look, never) for a model: one honest sentence each, from the model sheet."""
     k = mid.split('_')
+    if group == 'lab': return ('The room of the Lab screen, shown alone and briefly.', 'See the spec file: the Warm workshop, gas, craft and research left to right, collectors and tanks at levels 1-10.', 'A wall on the front side, textures.')
     if group == 'module':
-        return ('Seen only on the fit screen, inside the ship.', 'A %s on a square base plate of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; 4 small lamps at the front edge show the level (`level_1`..`level_4`). Machine: %s. A bigger mark is the same machine with more of it, not scaled up.' % (k[1], MOD[k[1]]), 'More than 0.69 cell tall (it must fit under the deck above).')
+        return ('Seen only on the fit screen, inside the ship.', 'A %s on a skid of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; a control desk at the front-left corner carries 4 lamps for the level (`level_1`..`level_4`). Machine: %s. A bigger mark is one bigger machine, never copies of the small one.' % (k[1], MOD[k[1]]), 'More than 0.65 cell tall (it must fit under the deck above).')
     if group == 'gun':
         return ('A gun on a ship slot, seen all the time.', {'laser': 'The twin cannon of the ship recipe on a hexagonal mount that turns 360 degrees.', 'heavy': 'The same housing, taller, one thick barrel with cooling rings, a radiator box at the back.'}[k[1]], 'Reaching further than 1.2 cells from its origin (the ship swing check).')
     if group == 'thruster': return ('The engine nozzle on a ship slot.', "The recipe's hexagonal nozzle; the game draws the fire.", 'Its own flame (the game draws it).')
-    if group == 'bolt': return ('A shot in flight.', 'A long thin hexagonal prism of pure glow (`laser_glow`, the game sets the side colour); %s.' % ('1 cell long' if k[1] == 'laser' else '1.6 cells long and thicker'), 'Any other colour than `laser_glow`.')
     if group == 'rock':
         kind = k[1] if k[0] == 'rock' else 'cubic'
         return ('The thing you hunt for most of the year: it must say "pick me" from far away; the ore reads by colour.', 'A faceted stone body with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`: the game sets the mineral colour): %s. Size %s of 3 (2 / 3 / 4 cells for richness x1 / x1.5 / x2).' % (ROCK[kind], k[-1]), 'Straight edges everywhere, symmetry, textures.')
@@ -206,21 +206,23 @@ def human(mid):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     os.makedirs(SPECS, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    catalog.materials()
-    ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')]
+    kit.scene()
+    ids = args or catalog.ids('all') + [s['id'] for s in shipkit.gdd('ships')] + sorted(fleet.VARIANTS)
     shipids = {s['id'] for s in shipkit.gdd('ships')}
     for mid in ids:
-        if mid in shipids:
+        if mid in fleet.VARIANTS:                 # a second model of a class: its spec is written by hand, only the Measured block is made here
+            obs = fleet.build(mid)
+            write(mid, human(mid), 'ships', '', '', None, facts(obs[:1] + obs[2:], mid))
+        elif mid in shipids:
             obs = fleet.build(mid) if mid in fleet.DESIGNS else [ships.build('ship_' + mid)]
             S = next(s for s in shipkit.gdd('ships') if s['id'] == mid)
             f = facts(obs[:1] + obs[2:] if len(obs) > 2 else obs, mid)
-            write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'design/ship-sprites.js', ship_seed(mid), f)
+            write(mid, S['name'], 'ships', 'art/fleet.py' if mid in fleet.DESIGNS else 'art/ships.py', 'art/plans.json', ship_seed(mid), f)
         else:
-            ob = catalog.build(mid)
+            ob = catalog.build(mid, picture=True)
             group, fam, _, _ = catalog.MODELS[mid]
             f = facts([ob], mid)
-            write(mid, human(mid), fam, 'art/%s.py' % fam, 'design/station-sprites.js' if group in ('station',) else '', seed(mid, group, fam), f)
+            write(mid, human(mid), fam, 'art/%s.py' % fam, '', seed(mid, group, fam) if not os.path.exists(os.path.join(SPECS, mid + '.md')) else None, f)
         for o in list(bpy.data.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         print('SPEC', mid)

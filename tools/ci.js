@@ -4,7 +4,7 @@
    Prints one line per run: workflow, conclusion, url. Exit 1 if any run did not succeed. A workflow with a path filter
    that this commit does not touch has no run: that prints "no run" and is not a failure.
    How it stays cheap: it checks the limit first and sleeps to the reset when under 200 calls; it looks for a new run
-   at most 10 times, 20 s apart; then one `gh run watch` at 60 s. Never poll gh in a loop of your own: run this in the
+   at most 25 times, 8 s apart; then one `gh run watch` at 30 s. Never poll gh in a loop of your own: run this in the
    background (run_in_background) and wait for it to finish. */
 const { execFileSync, spawnSync } = require('node:child_process'), path = require('node:path');
 const root = path.join(__dirname, '..');
@@ -22,10 +22,10 @@ function budget() { // the rate_limit endpoint itself costs nothing
 
 const runs = workflow => JSON.parse(gh('run', 'list', '--workflow', workflow, '--limit', '10', '--json', 'databaseId,headSha,event'));
 function find(workflow, filter) {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 25; i++) { // a new run shows up within seconds: ask every 8 s for up to 200 s (it was every 20 s, so a run was noticed up to 20 s late)
     const run = runs(workflow).find(filter);
     if (run) return run.databaseId;
-    sleep(20);
+    sleep(8);
   }
   return null;
 }
@@ -33,7 +33,7 @@ function find(workflow, filter) {
 function watch(workflow, id) {
   let r = {};
   for (let i = 0; i < 3 && !r.conclusion; i++) { // a network error ends `gh run watch` early: watch again
-    spawnSync('gh', ['run', 'watch', String(id), '--interval', '60', '--exit-status'], { cwd: root, stdio: 'ignore' });
+    spawnSync('gh', ['run', 'watch', String(id), '--interval', '30', '--exit-status'], { cwd: root, stdio: 'ignore' });
     r = JSON.parse(gh('run', 'view', String(id), '--json', 'conclusion,url'));
   }
   console.log(`${workflow}: ${r.conclusion || 'unfinished'} ${r.url}`);

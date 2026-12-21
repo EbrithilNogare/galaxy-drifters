@@ -63,15 +63,63 @@ namespace GD.Features.Mining.View.Tests
         }
 
         [Test]
+        public void ARockTheShipFliesToGetsFourCornersANewClickMovesThemToTheNewRockAndTheyGoWhenTheTargetIsGone()
+        {
+            var root = Game();
+            var view = Object.FindAnyObjectByType<MiningView>();
+            var sim = root.Driver.Sim;
+            view.Draw();
+            Assert.AreEqual(0, view.Marks.Shown, "nothing asked for: no corners");
+            sim.Send(new Command(Pickups.Take, 8));
+            root.Driver.Step(1);
+            view.PoseTime = 50f;
+            view.Draw();
+            Assert.AreEqual(1, view.Marks.Shown, "the rock flown to");
+            Assert.NotNull(view.Marks.Of(8));
+            sim.Send(new Command(Pickups.Take, 9));   // a new click replaces the old one: the ship flies only to the last rock clicked
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.AreEqual(1, view.Marks.Shown, "one rock at a time: no queue");
+            Assert.IsNull(view.Marks.Of(8), "the first rock lost its corners");
+            var near = view.Marks.Of(9);
+            Assert.NotNull(near);
+            Assert.That(near.parent, Is.SameAs(near.GetComponentInParent<GD.UI.UiRoot>().Full), "the corners follow a rock, so they sit on the whole screen, not the safe area");
+            view.Marks.Tag("HOLD FULL", new Vector2(100f, 100f), 6f, 1080, Color.white);
+            Assert.That(view.Marks.TagParent, Is.SameAs(near.parent), "the HOLD FULL tag follows the ship: on the whole screen too");
+            view.Marks.Tag(null, default, 0, 0, default);
+            Assert.AreEqual(8, near.GetComponent<GD.UI.UiRects>().Rects.Count, "four corners of two bars each");
+            Assert.That(near.GetComponent<GD.UI.UiRects>().Rects[0].c.r, Is.GreaterThan(0), "the corners are drawn");
+            view.PoseTime = 50.05f;
+            view.Draw();
+            var closing = near.sizeDelta.x;
+            view.PoseTime = 52f;
+            view.Draw();
+            Assert.Greater(closing, near.sizeDelta.x, "they snap in: bigger at first, then the size of the rock");
+            sim.Send(new Command(Pickups.Cancel, 1));
+            root.Driver.Step(1);
+            view.Draw();
+            Assert.AreEqual(0, view.Marks.Shown, "no longer the target: the corners are gone");
+            view.PoseTime = null;
+        }
+
+        [Test]
         public void TheGameDrawsTheRocksOfTheDataAndThePickupLetsPiecesFlyBeforeItBreaksUp()
         {
             var root = Game();
             var view = Object.FindAnyObjectByType<MiningView>();
             view.Draw();
-            Assert.AreEqual(8, view.Rocks, "data/rocks.json");
             var sim = root.Driver.Sim;
-            sim.World.Pickups.Get(6).Taken = sim.Tick;
-            var rock = root.Bodies.Of(6);
+            Assert.GreaterOrEqual(view.Rocks, 8, "the 8 rocks of data/rocks.json are all near the start");
+            var rim = new Vec2(-160, 9);   // the west rim of the system (decisions 2026-12-15): the field's east side is out of reach from there
+            sim.World.Bodies.Get(1) = Body.At(rim);
+            view.Draw();
+            var far = Enumerable.Range(1, sim.World.NextId - 1).Where(id => sim.World.Find<Rock>().Has(id) && (sim.World.Bodies.Get(id).Pos - rim).Length > 160f).ToList();
+            Assert.IsNotEmpty(far);
+            Assert.IsTrue(far.All(id => !root.Bodies.Of(id) || !root.Bodies.Of(id).gameObject.activeInHierarchy), "rocks far away are not shown (data/mining.json near)");
+            sim.World.Bodies.Get(1) = Body.At(Vec2.Zero);
+            view.Draw();
+            sim.World.Pickups.Get(8).Taken = sim.Tick;
+            var rock = root.Bodies.Of(8);
             view.Draw();
             Assert.LessOrEqual(rock.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("piece_ore") && t.gameObject.activeInHierarchy), 2, "hardly anything has left the veins at the first instant (a piece and its model node)");
             root.Driver.Step(12);   // about a third of the break-up: a few pieces are on their way

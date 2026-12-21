@@ -7,16 +7,19 @@ namespace GD.Features.Fit.Sim
 {
     /// <summary>Runs before Combat, Flight and Mining (so they read this tick's <see cref="ShipStats"/>). On the first tick a ship exists it gets its <see cref="Fitted"/> and, for the class a new game
     /// flies, the start kit (data/start.json: the module copies owned and where they sit). Then it carries out the fitting commands and writes the ship's stats.
-    /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (design/ship-rules.js canFit, overloaded).</summary>
-    public sealed class FitSystem : ISystem, IHasStores
+    /// Fitting changes anywhere, but not in combat, and never when the cargo would no longer fit (tools/ship-rules.js canFit, overloaded).</summary>
+    public sealed class FitSystem : ISystem, IHasStores, ISaves
     {
         readonly FitRules rules;
         readonly StartKit start;
+        readonly DataSet data;
         Store<Fitted> fitted;
         Store<Hold> holds;
+        Store<Battery> batteries;
 
         public FitSystem(DataSet data)
         {
+            this.data = data;
             rules = new FitRules(data);
             start = StartKit.Of(data);
             var ship = rules.Ship(start.Ship);
@@ -34,6 +37,7 @@ namespace GD.Features.Fit.Sim
         {
             if (fitted != null) throw new InvalidOperationException("this FitSystem already belongs to a Simulation: make one per Simulation (FitFeature.Systems)");
             fitted = world.AddStore<Fitted>(Fitted.Hash, Fitted.State);
+            batteries = world.AddStore<Battery>(Battery.Hash, Battery.State);
         }
 
         public void Tick(Simulation sim)
@@ -49,9 +53,29 @@ namespace GD.Features.Fit.Sim
                 if (!fitted.Has(id) || !world.Ships.Has(id)) continue;
                 var cls = world.Ships.Get(id).Class;
                 var fitting = Setup(ref fitted.Get(id), cls).Fitting;
-                world.Stats.Set(id, rules.Report(cls, fitting).Stats);
+                var report = rules.Report(cls, fitting);
+                world.Stats.Set(id, Power(sim, id, report));
                 Spares(world, id, cls, fitting);
             }
+        }
+
+        /// <summary>Power (docs/design/01-ship.md → Power): modules draw power only in a fight (a hit in the last combatSeconds, or the guns firing: Core's <see cref="Ship.CombatUntil"/>); the battery makes up what the generators
+        /// cannot (supply − use per second) and charges with what they make outside a fight. While it is empty in a fight the modules run at power made ÷ needed (<see cref="FitReport.Low"/>, never under minPower), which
+        /// slows the lasers' damage, the whole speed (it is all thrust) and the shield's recharge, and nothing else (not the shield's points, HP or cargo). Returns the ship's stats with that applied.</summary>
+        ShipStats Power(Simulation sim, int id, in FitReport report)
+        {
+            if (!batteries.Has(id)) batteries.Set(id, new Battery { Charge = report.Energy, Max = report.Energy, Power = 1f });
+            ref var b = ref batteries.Get(id);
+            b.Max = report.Energy;
+            var fight = sim.Tick < sim.World.Ships.Get(id).CombatUntil;
+            var draw = fight ? report.Use : 0f;
+            b.Charge = Math.Max(0f, Math.Min(b.Max, b.Charge + (report.Supply - draw) * Simulation.Dt));
+            b.Power = fight && b.Charge <= 0f && draw > report.Supply ? report.Low : 1f;
+            var s = report.Stats;
+            if (b.Power >= 1f) return s;
+            s.Dps *= b.Power; s.Regen *= b.Power;
+            s.Speed *= b.Power;
+            return s;
         }
 
         /// <summary>Writes Core's <see cref="Spare"/> (what Trade may sell and list) when the modules owned or the fitting changed.</summary>
@@ -80,6 +104,40 @@ namespace GD.Features.Fit.Sim
             foreach (var m in start.Modules) locker.Items.Add(m.module, m.mark, m.count);
             setups.Add(new ShipSetup { Ship = start.Ship, Fitting = new List<Placed>(start.Fitting) });
             fitted.Set(id, new Fitted { Setups = setups });
+        }
+
+        /// <summary>The save's setups are the ship's (an empty one is no setup); the module copies owned are Core's <see cref="Locker"/>, which Core saves.</summary>
+        public void Save(Simulation sim, int player, SaveData into, long unixNow)
+        {
+            if (!fitted.Has(player)) return;
+            into.Setups = new List<ShipSetup>();
+            foreach (var s in fitted.Get(player).Setups)
+                if (s.Fitting.Count > 0) into.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
+        }
+
+        /// <summary>The saved setups, made to fit today's data and the copies owned (Core loads the <see cref="Locker"/> first): a class the data lost, or a module that no longer fits as placed, is dropped.</summary>
+        public void Load(Simulation sim, int player, SaveData from, long unixNow)
+        {
+            var stock = Locker.Of(sim.World, player).Items;
+            GiveEngine(stock);
+            var setups = new List<ShipSetup>();
+            foreach (var s in from.Setups)
+            {
+                var ship = rules.Ship(s.Ship);
+                if (ship == null) continue;
+                var kept = new List<Placed>();
+                foreach (var p in s.Fitting) rules.Keep(ship.Shape, stock, kept, p);
+                setups.Add(new ShipSetup { Ship = s.Ship, Fitting = kept });
+            }
+            fitted.Set(player, new Fitted { Setups = setups });
+        }
+
+        /// <summary>An old save may own no engine (it could sell its last one when a ship still flew with no engine): a ship with none could never leave, so it gets one standard engine at M1 (docs/design/01-ship.md → Engines).</summary>
+        void GiveEngine(ModuleStock stock)
+        {
+            for (int i = 0; i < stock.Entries; i++) if (rules.Module(stock.At(i).Module) is { IsEngine: true }) return;
+            var engine = ShipSpeeds.Engine(data);
+            if (engine != null) stock.Add(engine.Id, 1, 1);
         }
 
         static ShipSetup Setup(ref Fitted f, string shipClass)

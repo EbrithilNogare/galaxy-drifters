@@ -22,7 +22,7 @@ namespace GD.Core.Sim.Tests
         {
             var d = Save.Read(SaveSamples.RichText, Rules);
             Assert.That((d.System, d.X, d.Y, d.Flying), Is.EqualTo(("sol", 12.5f, -3f, "mili")));
-            Assert.That((d.Coins, d.Xp, d.Level, d.Shield), Is.EqualTo((500, 42, 3, 40)));
+            Assert.That((d.Lode, d.Xp, d.Level, d.Shield), Is.EqualTo((500, 42, 3, 40)));
             Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/80", "mili/blue/300" }));
             Assert.That(d.Setups.Select(s => s.Ship), Is.EqualTo(new[] { "micro", "mili", "nano" }), "a class that is not owned keeps its setup");
             var fit = d.Setups.Single(s => s.Ship == "nano").Fitting;
@@ -31,8 +31,52 @@ namespace GD.Core.Sim.Tests
             Assert.That(d.Stock.Select(s => s.Module + s.Mark + "x" + s.Count),
                 Is.EqualTo(new[] { "shield1x1", "generator1x1", "cargo1x1", "repair3x4", "laser1x1", "heavy4x2", "thruster1x1" }));
             Assert.That(d.Cargo, Is.EqualTo(new[] { 12, 0, 340 }), "zeros at the end are left out");
+            Assert.That(d.Paints, Is.EqualTo(new[] { "steel", "blue" }));
             Assert.That(Save.Write(d, Rules), Is.EqualTo(SaveSamples.RichText));
         }
+
+        [Test]
+        public void AVersion7SaveOwnsSteelAndNothingElse()
+        {
+            var v7 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":7,").Replace(",\"jump\":1", "").Replace("\"paints\":\"steel blue\",", "").Replace(",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}", "");
+            var d = Save.Read(v7, Rules);
+            Assert.That(d.Paints, Is.EqualTo(new[] { "steel" }));
+            Assert.That(d.Ships.Select(s => s.Paint), Is.EqualTo(new[] { "steel", "blue" }), "what a ship wears is its own field: the paints feature checks it against what is owned");
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("paints").AsString(), Is.EqualTo("steel"));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(v7.Replace("\"ships\"", "\"paints\":\"steel\",\"ships\""), Rules)).Message, Does.Contain("came in version 8"));
+        }
+
+        [Test]
+        public void AVersion8SaveGetsADailyRewardThatIsDueAtOnceOnlyPastTheFirstMission()
+        {
+            var daily = ",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}";
+            var v8 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":8,").Replace(",\"jump\":1", "").Replace(daily, "");
+            var d = Save.Read(v8, Rules).Daily;
+            Assert.That((d.Born, d.Seen, d.Taken, d.Streak, d.Waiting, d.Unlocked), Is.EqualTo((1, 1, 0, 0, false, true)), "a mission is done: the game began long ago, the next start brings day 1");
+            var none = Save.Read(v8.Replace("\"done\":\"night-shift\"", "\"done\":\"\""), Rules).Daily;
+            Assert.That((none.Unlocked, none.Born, none.Seen), Is.EqualTo((false, 0, 0)), "nothing done: the reward waits for the first mission, and the next start is a first start");
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(v8.Replace("\"ach\"", "\"daily\":{},\"ach\""), Rules)).Message, Does.Contain("came in version 9"));
+        }
+
+        [Test]
+        public void AVersion9SaveHasNoJumpDrive()
+        {
+            var v9 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":9,").Replace(",\"jump\":1", "");
+            Assert.That(Save.Read(SaveSamples.RichText, Rules).JumpDrive, Is.True);
+            var d = Save.Read(v9, Rules);
+            Assert.That(d.JumpDrive, Is.False, "nothing gave a drive before version 10");
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("pilot").Need("jump").AsInt(), Is.EqualTo(0));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(v9.Replace("\"shield\":40}", "\"shield\":40,\"jump\":1}"), Rules)).Message, Does.Contain("came in version 10"));
+            Assert.Throws<FormatException>(() => Save.Read(SaveSamples.RichText.Replace("\"jump\":1", "\"jump\":2"), Rules), "a flag is 0 or 1");
+        }
+
+        [TestCase("\"b\":20000", "\"b\":-1")]
+        [TestCase("\"s\":20003", "\"s\":1000001")]
+        [TestCase("\"t\":20002", "\"t\":\"x\"")]
+        [TestCase("\"w\":1", "\"w\":2")]
+        [TestCase("\"u\":1", "\"u\":-1")]
+        public void ABadDailyFieldIsRefusedAsAFormatErrorAndNothingElse(string good, string bad) =>
+            Assert.Throws<FormatException>(() => Save.Read(SaveSamples.RichText.Replace(good, bad), Rules));
 
         [Test]
         public void ADefaultSaveIsAValidSave()
@@ -44,7 +88,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(2));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(10));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 
@@ -69,11 +113,13 @@ namespace GD.Core.Sim.Tests
             const string v1 = "{\"version\":1,\"tick\":90,\"rng\":\"00000000000000ff\",\"nextId\":4,\"entities\":["
                 + "{\"id\":2,\"body\":{\"pos\":[9,9],\"prev\":[1,-2],\"vel\":[15,0]}},{\"id\":1,\"body\":{\"pos\":[1.5,-2],\"prev\":[1,-2],\"vel\":[15,0]}}]}";
             var d = Save.Read(v1, Rules);
-            Assert.That((d.X, d.Y, d.System, d.Coins, d.Level, d.Flying), Is.EqualTo((1.5f, -2f, "sol", 500, 1, "nano")));
+            Assert.That((d.X, d.Y, d.System, d.Lode, d.Level, d.Flying), Is.EqualTo((1.5f, -2f, "sol", 500, 1, "nano")));
             Assert.That(d.Ships.Select(s => s.Id + "/" + s.Paint + "/" + s.Hp), Is.EqualTo(new[] { "nano/steel/100" }));
             Assert.That(d.Setups, Is.Empty);
             Assert.That(d.Stock, Is.Empty);
-            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("v").AsInt(), Is.EqualTo(2));
+            Assert.That(Json.Parse(Save.Write(d, Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
+            Assert.That(d.Lab.Saved, Is.EqualTo(0), "a lab upgrade step: version 2 had none, so a new one");
+            Assert.That((d.Lab.Collectors, d.Lab.Queue, d.Lab.Upgrade), Is.EqualTo((new System.Collections.Generic.List<int>(), new System.Collections.Generic.List<string>(), "")));
         }
 
         [TestCase("{'version':1,'tick':0,'rng':'0','nextId':1,'entities':[]}")]
@@ -97,7 +143,7 @@ namespace GD.Core.Sim.Tests
                 spoil(d);
                 Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain(says));
             }
-            Refuses(d => d.Coins = -1, "coins -1 is outside");
+            Refuses(d => d.Lode = -1, "lode -1 is outside");
             Refuses(d => d.Level = 0, "level 0 is outside");
             Refuses(d => d.System = "Sol", "system id must be");
             Refuses(d => d.Flying = "micro", "is not a ship owned");
@@ -172,7 +218,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void ASaveWithAByteOrderMarkLoads()
         {
-            Assert.That(Save.Read("﻿" + SaveSamples.RichText, Rules).Coins, Is.EqualTo(500));
+            Assert.That(Save.Read("﻿" + SaveSamples.RichText, Rules).Lode, Is.EqualTo(500));
         }
 
         [Test]

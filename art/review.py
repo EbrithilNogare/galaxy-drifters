@@ -12,23 +12,8 @@ which, OUT = args[0], args[1]
 FAR = 3.3 if 'far' in args else 2.6
 lineup = 'no-lineup' not in args and which not in ('gear', 'space')   # too small or not to scale
 os.makedirs(OUT, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-catalog.materials()
-
-sc.render.engine = 'CYCLES'               # EEVEE runs on software GL here: about 1 min a picture; Cycles on the CPU: seconds
-sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = True
-sc.cycles.max_bounces = 2; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 1
-sc.render.resolution_x, sc.render.resolution_y = 480, 360
-sc.view_settings.view_transform = 'Standard'
-w = bpy.data.worlds.new('w'); sc.world = w
-try: w.use_nodes = True
-except Exception: pass
-w.node_tree.nodes['Background'].inputs[0].default_value = (*kit.lin('#07080b'), 1)
-def sun(name, energy, rot, color=(1, 1, 1)):
-    l = bpy.data.objects.new(name, bpy.data.lights.new(name, 'SUN')); sc.collection.objects.link(l)
-    l.data.energy = energy; l.data.color = color; l.rotation_euler = [math.radians(a) for a in rot]
-sun('key', 3.2, (35, -25, 35), (1, .96, .9)); sun('fill', .9, (70, 30, 200), (.7, .8, 1)); sun('amb', .5, (0, 0, 0))
+sc = kit.scene()
+kit.studio()                              # the game's look (kit.py): EEVEE, GD_Model, no shadows
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.clip_end = 5000
 
@@ -46,13 +31,13 @@ def shot(key, obs, d, zoom=1.0):
     d = Vector(d).normalized(); cam.data.lens = 50
     cam.location = ctr + d * rad * FAR * zoom
     cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = os.path.join(OUT, key + '.png'); bpy.ops.render.render(write_still=True)
+    kit.render(os.path.join(OUT, key + '.png'))
 
 TOP, Q = (0, -.42, .91), (-.62, -.55, .55)    # the game camera; a 3/4 view from the front left
 ORES = [r['color'] for r in catalog.shipkit.gdd('resources') if r['src'] == 'asteroid']
 cells, built = [], []
 for n, mid in enumerate(catalog.ids(which)):
-    kit.mat('vein', ORES[n % len(ORES)], emit=1.2)      # the game sets the mineral's colour
+    kit.vein(ORES[n % len(ORES)])                                              # the game tints the veins in the mineral's colour
     ob = catalog.build(mid)
     built.append(ob)
     m = ob['cells'] * 7.27

@@ -1,7 +1,7 @@
 {
     "name": "GD.EditorTools.Tests",
     "rootNamespace": "GD.EditorTools.Tests",
-    "references": ["GD.EditorTools", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.DebugMenu", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GD.EditorTools", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.DebugMenu", "GD.Features.Fit.Sim", "GD.Features.Combat.Sim", "GD.Features.Combat.View", "GD.Features.Flight.View", "GD.Features.Garage.Sim", "GD.Features.Garage.View", "GD.Features.Hud.View", "GD.App.Sim", "GD.UI", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

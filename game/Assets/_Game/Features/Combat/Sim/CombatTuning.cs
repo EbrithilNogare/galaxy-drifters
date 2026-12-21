@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Data;
@@ -12,8 +13,11 @@ namespace GD.Features.Combat.Sim
         public const string Default = "default";
 
         public string Id { get; }
-        /// <summary>A laser hits a ship at most this far away.</summary>
+        /// <summary>A laser of level (mark) 1 hits a ship at most this far away.</summary>
         public float LaserRange { get; }
+        /// <summary>The reach of a laser by its level (decisions 2026-12-14): <see cref="LaserRange"/> times <see cref="RangeAtFirst"/> at level 1, rising in a straight line to times <see cref="RangeAtTop"/> at the top level of data/marks.json.</summary>
+        public float RangeAtFirst { get; }
+        public float RangeAtTop { get; }
         /// <summary>An angry enemy follows you until you are this far away.</summary>
         public float EnemyForgets { get; }
         /// <summary>Seconds the shield does not recharge after it reached zero.</summary>
@@ -22,8 +26,25 @@ namespace GD.Features.Combat.Sim
         public float CombatSeconds { get; }
         /// <summary>Share of full HP repaired per second, outside combat.</summary>
         public float HullRepair { get; }
-        /// <summary>Seconds between two shots of a ship's guns (a shot does dps × this).</summary>
-        public float ShotEvery { get; }
+        /// <summary>A laser is a beam: it burns for <see cref="BeamOn"/> seconds, rests <see cref="BeamOff"/> seconds and burns again while the ship fires. Damage per second while it burns is dps × (on + off) / on,
+        /// so over a whole cycle a ship still deals its dps (the numbers of data/modules.json and tools/balance.js hold).</summary>
+        public float BeamOn { get; }
+        public float BeamOff { get; }
+        /// <summary>An angry enemy that has had you beyond <see cref="EnemyForgets"/> this many seconds in a row calms down (it also calms when it dies or you do).</summary>
+        public float ForgetSeconds { get; }
+        /// <summary>An enemy sees a ship this close (its sensors; a foe of data/foes.json may have its own <see cref="Foe.Sensors"/>): in a hostile zone it is Alert for <see cref="AlertSeconds"/>, then attacks
+        /// (docs/design/03-universe-zones.md → Enemy states). At most <see cref="EnemyForgets"/>, or it would forget a ship it still sees.</summary>
+        public float SensorRange { get; }
+        public float AlertSeconds { get; }
+        /// <summary>The safe zone round every station (Core's <see cref="Dock"/>): this far beyond the station's own circle, no one fires and no enemy attacks.</summary>
+        public float SafeMargin { get; }
+        /// <summary>An enemy that is hit and turns on its shooter keeps this share of the laser reach (level 1) away from it.</summary>
+        public float KeepShare { get; }
+        /// <summary>The wreck of a ship is as wide as the longest side of its class in cells times <see cref="WreckPerCell"/>; one with no class (nothing known of it) is <see cref="WreckSize"/> cells wide.</summary>
+        public float WreckPerCell { get; }
+        public float WreckSize { get; }
+        /// <summary>The View's show when the player's ship is lost: the camera stays at the place this many seconds while the ship bursts (0: no show). The Sim never reads it.</summary>
+        public float ExplosionSeconds { get; }
         public string Shield { get; }
         public string[] Lasers { get; }
 
@@ -31,7 +52,14 @@ namespace GD.Features.Combat.Sim
         {
             Id = f.String("id"); LaserRange = Min(f, "laserRange", 1, 10000); EnemyForgets = Min(f, "enemyForgets", 1, 100000);
             ShieldPause = Min(f, "shieldPause", 0, 600); CombatSeconds = Min(f, "combatSeconds", 0, 600); HullRepair = Min(f, "hullRepair", 0, 1);
-            ShotEvery = Min(f, "shotEvery", 0.05f, 10); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
+            SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
+            KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
+            var scale = f.Floats("rangeScale");
+            if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
+            RangeAtFirst = scale[0]; RangeAtTop = scale[1];
+            if (EnemyForgets < LaserRange * RangeAtTop) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than the longest reach {LaserRange * RangeAtTop}: an enemy would forget you inside its own range");
+            if (SensorRange > EnemyForgets) throw f.Bad("sensorRange", $"is {SensorRange}, more than enemyForgets {EnemyForgets}: an enemy would forget a ship it still sees");
             if (EnemyForgets < LaserRange) throw f.Bad("enemyForgets", $"is {EnemyForgets}, less than laserRange {LaserRange}: an enemy would forget you inside its own range");
         }
 
@@ -49,6 +77,13 @@ namespace GD.Features.Combat.Sim
 
         public static Topic<CombatTuning> Topic() => new Topic<CombatTuning>("combat", f => new CombatTuning(f));
 
+        /// <summary>How far a laser of that level reaches, in pixels: <see cref="LaserRange"/> × the scale at that level (levels below 1 count as 1, above <paramref name="top"/> as the top).</summary>
+        public float Reach(float level, int top)
+        {
+            var share = top > 1 ? Math.Max(0f, Math.Min(1f, (level - 1f) / (top - 1f))) : 0f;
+            return LaserRange * (RangeAtFirst + (RangeAtTop - RangeAtFirst) * share);
+        }
+
         public static CombatTuning Of(DataSet data)
         {
             foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
@@ -56,31 +91,86 @@ namespace GD.Features.Combat.Sim
         }
     }
 
-    /// <summary>How an NPC ship class fights, one entry of data/foes.json (its id is a ship class of data/ships.json): HP is the class's hull.
-    /// What its wreck gives is always <see cref="Loot"/> (a resource id), between <see cref="LootMin"/> and <see cref="LootMax"/> pieces.</summary>
+    /// <summary>An enemy you may attack, one entry of data/foes.json: its id is its own, apart from the ship class it flies (<see cref="ClassId"/>, the key "class", an id of data/ships.json; absent: the id is the class, so the Wakeful raider "mili" and the Mining crew "midt" are the classes of that name); HP is the class's hull. A ship class that no foe uses cannot be fought at all: the
+    /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Whether it starts a fight is its zone's rule (Core's <see cref="Place"/>): where enemies are neutral it fights back once hit,
+    /// where they are hostile it attacks what its sensors (<see cref="Sensors"/>) see.
+    /// What its wreck gives is its <see cref="LootTable"/> (data/loot.json). <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
     public sealed class Foe : IEntry, ILinks
     {
         public string Id { get; }
+        /// <summary>The ship class it flies (its hull, its size, its look): the key "class", else its id.</summary>
+        public string ClassId { get; }
+        public string Name { get; }
+        public string Color { get; }
         public float Shield { get; }
         public float Dps { get; }
-        public string Loot { get; }
-        public int LootMin { get; }
-        public int LootMax { get; }
+        public string[] Guns { get; }
+        /// <summary>How far it sees, pixels (the key "sensors"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.SensorRange"/>).</summary>
+        public float Sensors { get; }
+        /// <summary>The share of its laser reach it holds from the one it fights (the key "keep"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.KeepShare"/>). A kiter holds nearly all of it and backs off when you come closer.</summary>
+        public float Keep { get; }
 
         public Foe(Fields f)
         {
-            Id = f.String("id"); Shield = f.Float("shield"); Dps = f.Float("dps"); Loot = f.String("loot"); LootMin = f.Int("lootMin"); LootMax = f.Int("lootMax");
+            Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
+            if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");
+            if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
-            if (LootMin < 0 || LootMax < LootMin || LootMax > 1000) throw f.Bad("lootMax", $"is {LootMax} (lootMin {LootMin}): need 0 <= lootMin <= lootMax <= 1000");
+            if (f.Has("sensors")) Sensors = f.Float("sensors");
+            if (f.Has("sensors") && !(Sensors >= 1 && Sensors <= 100000)) throw f.Bad("sensors", $"is {Sensors}, must be 1 to 100000");
+            if (f.Has("keep")) Keep = f.Float("keep");
+            if (f.Has("keep") && !(Keep >= 0.05f && Keep <= 1f)) throw f.Bad("keep", $"is {Keep}, must be 0.05 to 1 of the laser reach");
         }
 
         public IEnumerable<(string Topic, string Id)> Links()
         {
-            yield return (Ships.Name, Id);
-            yield return ("resources", Loot);
+            yield return (Ships.Name, ClassId);
+            foreach (var g in Guns) yield return ("modules", g);
+        }
+
+        /// <summary>What is wrong with the foes' guns: each must be a laser slot module (data/modules.json slot "outer"), and a foe has at most as many as its class has laser slots. Empty when all is well.</summary>
+        public static List<string> GunProblems(DataSet data)
+        {
+            var found = new List<string>();
+            foreach (var foe in data.Get(Topic()))
+            {
+                var cls = Ships.Find(data, foe.ClassId);
+                if (cls != null && foe.Guns.Length > cls.Shape.Outer) found.Add($"foes.json: {foe.Id} has {foe.Guns.Length} guns, its class has {cls.Shape.Outer} laser slots");
+                foreach (var g in foe.Guns)
+                    if (ModuleKind.Find(data, g) is { } m && m.Kind != SlotKind.Outer) found.Add($"foes.json: {foe.Id} has the gun \"{g}\", which is no laser (its slot is {m.Slot})");
+            }
+            return found;
         }
 
         public static Topic<Foe> Topic() => new Topic<Foe>("foes", f => new Foe(f));
+    }
+
+    /// <summary>One piece of a ship's loot: <see cref="Resource"/> (a salvage id of data/resources.json), between <see cref="Min"/> and <see cref="Max"/> pieces.</summary>
+    public readonly struct Drop
+    {
+        public readonly string Resource;
+        public readonly int Min, Max;
+
+        public Drop(string resource, int min, int max) { Resource = resource; Min = min; Max = max; }
+    }
+
+    /// <summary>What the wreck of a ship class gives, one entry of data/loot.json (docs/design/02-resources.md → Salvage): its <see cref="Drops"/>, all of them every time. Its id is the class of the ship,
+    /// also those the game does not have yet (the Hush). Every <see cref="Foe"/> needs an entry (a wreck with nothing in it would be a bug); that a drop is salvage is checked when Combat starts.</summary>
+    public sealed class LootTable : IEntry
+    {
+        public string Id { get; }
+        public Drop[] Drops { get; }
+
+        public LootTable(Fields f)
+        {
+            Id = f.String("id");
+            Drops = f.Records("drops", d => new Drop(d.String("resource"), d.Int("min"), d.Int("max")));
+            if (Drops.Length == 0) throw f.Bad("drops", $"is empty");
+            foreach (var d in Drops)
+                if (d.Min < 0 || d.Max < d.Min || d.Max > 1000) throw f.Bad("drops", $"{d.Resource}: need 0 <= min <= max <= 1000, is {d.Min} to {d.Max}");
+        }
+
+        public static Topic<LootTable> Topic() => new Topic<LootTable>("loot", f => new LootTable(f));
     }
 }

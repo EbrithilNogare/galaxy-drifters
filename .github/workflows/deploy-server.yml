@@ -44,6 +44,21 @@ jobs:
         run: |
           echo "VERSION=$(node tools/version.js)" >> "$GITHUB_ENV"
           echo "COMMIT=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Worker secrets from GitHub (before the deploy, so no live version lacks them; values never printed)
+        working-directory: server
+        env:
+          NEW_RELIC_PUBLIC_KEY: ${{ secrets.NEW_RELIC_PUBLIC_KEY || vars.NEW_RELIC_PUBLIC_KEY }}
+          PEPPER: ${{ secrets.PEPPER }}
+        # NEW_RELIC_PUBLIC_KEY: server logs to New Relic (else Workers Logs only). PEPPER: accounts (else they answer 503 accounts_closed).
+        # The pepper must never change once accounts exist: a new one makes every stored password fail.
+        run: |
+          for n in NEW_RELIC_PUBLIC_KEY PEPPER; do
+            if [ -n "${!n}" ]; then printf '%s' "${!n}" | npx wrangler secret put "$n" >/dev/null && echo "$n copied into the Worker"
+            else echo "$n is not set on GitHub: skipped"; fi
+          done
+          # Turnstile was dropped (docs/decisions.md, 2026-12-12): remove the secret the first deploys left in the Worker. Harmless when it is already gone.
+          # wrangler secret delete has no --force; in CI it asks nothing (its confirmation falls back to yes).
+          npx wrangler secret delete TURNSTILE_SECRET >/dev/null 2>&1 || true
       - name: Deploy
         working-directory: server
         # On failure the first error line becomes a public annotation, so Claude can read it without signing in to GitHub.
@@ -51,10 +66,8 @@ jobs:
           set -o pipefail
           npx wrangler deploy --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" 2>&1 | tee deploy.log || {
             echo "::error::$(grep -m1 -iE 'error|fail' deploy.log | tr -d '\r' | cut -c1-300)"; exit 1; }
-      - name: Smoke test
-        run: |
-          for i in 1 2 3 4 5 6; do
-            body=$(curl -fsS "$HEALTH_URL") && echo "$body" | grep -q "\"version\":\"$VERSION\"" && echo "$body" | grep -q '"ok":true' && { echo "Live: $body"; exit 0; }
-            sleep 5
-          done
-          echo "Health check failed: ${body:-no answer}"; exit 1
+      # Smoke test in two steps (tools/smoke.js), so the run shows which part is slow. No load test of the live server.
+      - name: Smoke test 1/2, wait until the new version is live
+        run: node tools/smoke.js wait "${HEALTH_URL%/health}" "$VERSION"
+      - name: Smoke test 2/2, every kind of route once
+        run: node tools/smoke.js routes "${HEALTH_URL%/health}"

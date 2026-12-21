@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 namespace GD.UI
 {
-    /// <summary>A list that scrolls (wheel, drag) and keeps its content on whole art pixels, so letters and plates stay sharp while it moves.
-    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/>.</summary>
+    /// <summary>A list that scrolls (wheel, drag) and keeps its content on whole units while it moves.
+    /// Make it with <see cref="Make"/>; put the rows in <see cref="Content"/>, positioned from its top-left corner, and set <see cref="SetContentHeight"/> (or <see cref="FitContent"/>).</summary>
     [DefaultExecutionOrder(1000)]   // after the ScrollRect has moved the content this frame
     public sealed class UiScroll : MonoBehaviour
     {
@@ -27,6 +27,28 @@ namespace GD.UI
         }
 
         public void SetContentHeight(int h) => Content.sizeDelta = new Vector2(Content.sizeDelta.x, h);
+
+        static readonly Vector3[] Corners = new Vector3[4];
+
+        /// <summary>Makes the content as high as what is in it reaches down (at least the viewport): a list built without counting its height scrolls when it is longer, and only then (with a little room under
+        /// its end). A line of text counts down to its letters, not to its rect, which reaches a whole capital below the baseline: a page whose last line sits on its bottom edge does not scroll.</summary>
+        public void FitContent()
+        {
+            var low = 0f;
+            foreach (RectTransform child in Content)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                child.GetWorldCorners(Corners);
+                float bottom = Content.InverseTransformPoint(Corners[0]).y, top = Content.InverseTransformPoint(Corners[1]).y;
+                if (child.TryGetComponent<UiText>(out _)) bottom = (top + bottom) / 2f - (top - bottom) * .15f;   // the baseline is the rect's middle; a descender reaches 0.3 capital under it
+                low = Mathf.Min(low, bottom);
+            }
+            int need = Mathf.CeilToInt(-low - .01f), view = (int)Viewport.rect.height;
+            SetContentHeight(need > view ? need + 4 : view);
+        }
+
+        /// <summary>True when the list is longer than its viewport (it scrolls).</summary>
+        public bool Scrolls => Content.sizeDelta.y > Viewport.rect.height + .5f;
 
         void LateUpdate()
         {

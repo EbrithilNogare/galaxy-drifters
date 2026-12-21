@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Sol.Sim
+{
+    /// <summary>The ship model a pilot of another company flies, data/crews.json: its <see cref="Class"/> is a ship class of data/ships.json (the class a pilot of data/systems.json flies: its speed and size; the key "class", absent: the entry's id),
+    /// the model an id under Art/Models (decisions 2026-12-13: humans outside the player's company fly the Crew family, never the player's ship set). An entry with a <see cref="Kind"/> (the key "kind": pilot, traffic or crew) is for the cast
+    /// members of that kind only and wins over one without (the Wakeful, who are crews, fly their class's own model); its <see cref="Paint"/> (the key "paint", an id of data/paints.json: the Wakeful wear red) is put on it by the View when a paint feature is on.
+    /// A class with no entry is drawn as the class's own model. Whether a pilot is friendly is its kind in the system's cast (<see cref="CastMember.Friendly"/>), not its class. The View and Editor/SolSetup read the model.</summary>
+    public sealed class Crew : IEntry, ILinks
+    {
+        public string Id { get; }
+        public string Class { get; }
+        public string Model { get; }
+        /// <summary>The kind of cast member it is for, or null (any).</summary>
+        public CastKind? Kind { get; }
+        /// <summary>The paint it wears, or null (the model as built).</summary>
+        public string Paint { get; }
+        /// <summary>The colour and accent (#rrggbb) of a livery of its own (keys "color" and "accent"), or null: the crew is painted as built, or in <see cref="Paint"/>.</summary>
+        public string Color { get; }
+        public string Accent { get; }
+
+        public Crew(Fields f)
+        {
+            Id = f.String("id");
+            Class = f.Has("class") ? f.String("class") : Id;
+            Model = f.String("model");
+            if (Model.Length == 0) throw f.Bad("model", $"is empty");
+            if (f.Has("kind"))
+            {
+                var kind = f.String("kind");
+                Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic or crew");
+            }
+            if (f.Has("color"))
+            {
+                Color = f.String("color"); Accent = f.String("accent");
+                if (!IsHex(Color)) throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
+                if (!IsHex(Accent)) throw f.Bad("accent", $"is \"{Accent}\", must be #rrggbb");
+            }
+            if (f.Has("paint"))
+            {
+                Paint = f.String("paint");
+                if (Paint.Length == 0) throw f.Bad("paint", $"is empty");
+            }
+        }
+
+        static bool IsHex(string s)
+        {
+            if (s.Length != 7 || s[0] != '#') return false;
+            for (int i = 1; i < 7; i++) if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f'))) return false;
+            return true;
+        }
+
+        public IEnumerable<(string Topic, string Id)> Links() { yield return (Ships.Name, Class); }
+
+        public static Topic<Crew> Topic() => new Topic<Crew>("crews", f => new Crew(f));
+
+        /// <summary>The entry a cast member of that class and kind is drawn by: the one made for its kind, else the one for any kind, else null (the class's own model).</summary>
+        public static Crew Of(DataSet data, string shipClass, CastKind kind)
+        {
+            Crew any = null;
+            foreach (var c in data.Get(Topic()))
+            {
+                if (c.Class != shipClass) continue;
+                if (c.Kind == kind) return c;
+                if (c.Kind == null && any == null) any = c;
+            }
+            return any;
+        }
+
+        /// <summary>What is wrong across the entries: two for the same class and the same kind (or both for any kind) would leave the look to the order of the file. Empty when all is well; <see cref="Pilots"/> refuses to start with a problem.</summary>
+        public static List<string> Problems(DataSet data)
+        {
+            var found = new List<string>();
+            var all = data.Get(Topic());
+            for (int i = 0; i < all.Count; i++)
+                for (int j = i + 1; j < all.Count; j++)
+                    if (all[i].Class == all[j].Class && all[i].Kind == all[j].Kind)
+                        found.Add($"crews.json: {all[i].Id} and {all[j].Id} are both for the class \"{all[i].Class}\" and {(all[i].Kind.HasValue ? "the kind " + all[i].Kind.Value.ToString().ToLowerInvariant() : "every kind")}: only one entry may be");
+            return found;
+        }
+
+        /// <summary>The model a pilot of that ship class and kind is drawn as: its crew model, else the class itself.</summary>
+        public static string ModelOf(DataSet data, string shipClass, CastKind kind = CastKind.Pilot) => Of(data, shipClass, kind)?.Model ?? shipClass;
+    }
+}
