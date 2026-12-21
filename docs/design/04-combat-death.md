@@ -42,5 +42,5 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
 - **Power** slowing lasers and shield recharge when the battery is empty (`01-ship.md` → Planned).
 - Alien salvage and drops; tier-5 salvage from bosses only.
-- **Respawn at the last station docked at** (one station today); the cargo-loss and respawn rules stay as built.
+- **Respawn at the last station docked at** (`SaveData.Home`, the system whose station; never docked: Earth Station, Sol); the cargo-loss and respawn rules stay as built.
 - No bolt models, ever: lasers are beams the game draws.

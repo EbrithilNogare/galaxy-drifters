@@ -52,6 +52,8 @@ namespace GD.Core.Sim
         /// <summary>The star system the pilot is in, an id of data/systems.json; empty: not said, the start kit's (<see cref="StartKit.SystemId"/>). A running game always writes it.</summary>
         public string System = "";
         public float X, Y;
+        /// <summary>The star system whose station the pilot docked at last: a lost ship wakes there (docs/design/04-combat-death.md). Optional in the file (key at.home); empty: never docked, the start system's station.</summary>
+        public string Home = "";
         /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
         public string Flying = "nano";
 

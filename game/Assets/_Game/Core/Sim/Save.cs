@@ -40,10 +40,12 @@ namespace GD.Core.Sim
             sorted.Sort((a, b) => string.CompareOrdinal(a.Ship, b.Ship));
             foreach (var s in sorted)
                 setups.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Ship, "ship id"))).Add("fit", Json.Of(SaveText.Fitting(s.Fitting))));
+            var at = Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
+                .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown")));
+            if (!string.IsNullOrEmpty(d.Home)) at.Add("home", Json.Of(SaveText.Id(d.Home, "home system id")));   // optional: an old save has none
             var text = Json.Obj()
                 .Add("v", Json.Of(Upgrades.Current))
-                .Add("at", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
-                    .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown"))))
+                .Add("at", at)
                 .Add("pilot", Json.Obj().Add("lode", Count(d.Lode, "lode")).Add("am", Count(d.Antimatter, "antimatter")).Add("xp", Count(d.Xp, "xp"))
                     .Add("level", Json.Of(SaveText.Number(d.Level, 1, MaxLevel, "level"))).Add("shield", Count(d.Shield, "shield")).Add("jump", Json.Of(d.JumpDrive ? 1 : 0)))
                 .Add("ships", ships)
@@ -92,6 +94,7 @@ namespace GD.Core.Sim
             d.X = at.Need("x").AsFloat();
             d.Y = at.Need("y").AsFloat();
             d.Flying = SaveText.Id(at.Need("fly").AsString(), "ship flown");
+            if (at.Has("home")) d.Home = SaveText.Id(at.Need("home").AsString(), "home system id");
 
             var pilot = save.Need("pilot");
             d.Lode = Single(pilot.Need("lode"), "lode");

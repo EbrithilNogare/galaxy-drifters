@@ -36,6 +36,19 @@ namespace GD.Features.Sol.Sim
             return null;
         }
 
+        /// <summary>The system a ship lost in this Sim wakes in when it is not this one (the last station docked at is elsewhere), else null.</summary>
+        public static string FarWake(Simulation sim)
+        {
+            foreach (var s in sim.Systems) if (s is Pilots p) return p.FarWake;
+            return null;
+        }
+
+        /// <summary>The respawn trip gave up (no save came of it): the ship stays where it woke.</summary>
+        public static void StayHere(Simulation sim)
+        {
+            foreach (var s in sim.Systems) if (s is Pilots p) p.StayHere();
+        }
+
         /// <summary>A new game: the player stands at the system's start point, in the zone of the system and inside its circle (Core's <see cref="Place"/>: the rim is a soft border, Features/Rim drops asteroids on a ship beyond it). The station and the cast are made in the first two ticks (see <see cref="Pilots"/>).
         /// The system is the one this Sim was made for.</summary>
         public static void Begin(Simulation sim, DataSet data, int player)

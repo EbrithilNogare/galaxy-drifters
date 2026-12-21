@@ -71,5 +71,20 @@ namespace GD.App.Sim
             save.System = next.Id; save.X = at.X; save.Y = at.Y;
             return save;
         }
+
+        /// <summary>The trip of <see cref="Respawn"/> gave up: the ship stays where it woke.</summary>
+        public static void StayHere(Simulation sim) => SolFeature.StayHere(sim);
+
+        /// <summary>The save a lost ship's game goes on from when its last station is in another system (<see cref="SolFeature.FarWake"/>, docs/design/04-combat-death.md): the game now (cargo lost, the free ship), standing in that system's station;
+        /// null when the ship wakes in this system.</summary>
+        public static SaveData Respawn(DataSet data, Simulation sim, int player, SaveData basis, long unixNow)
+        {
+            var target = SolFeature.FarWake(sim);
+            var next = target == null ? null : StarSystem.Find(data, target);
+            if (next == null || next.Stations.Length == 0) return null;
+            var save = GameSave.Capture(sim, player, basis, unixNow);
+            save.System = next.Id; save.Home = next.Id; save.X = next.Stations[0].At.X; save.Y = next.Stations[0].At.Y;
+            return save;
+        }
     }
 }

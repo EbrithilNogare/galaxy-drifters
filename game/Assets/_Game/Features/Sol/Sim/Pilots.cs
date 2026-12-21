@@ -112,7 +112,7 @@ namespace GD.Features.Sol.Sim
             t = tuning ?? throw new DataException(new[] { $"pilotflight.json: no entry \"{PilotTuning.Default}\"" });
             var crews = Crew.Problems(data);
             if (crews.Count > 0) throw new DataException(crews.ToArray());
-            this.system = system;
+            this.system = system; this.data = data;
             cast = system.AllCast();
             homes = new Home[system.Homes.Length + system.LoneCount];
             Array.Copy(system.Homes, homes, system.Homes.Length);
@@ -151,12 +151,13 @@ namespace GD.Features.Sol.Sim
         }
 
         /// <summary>The save says which system the pilot is in. The cast is not saved: a loaded game starts with the whole cast at home.</summary>
-        public void Save(Simulation sim, int player, SaveData into, long unixNow) => into.System = system.Id;
+        public void Save(Simulation sim, int player, SaveData into, long unixNow) { into.System = system.Id; into.Home = home; }
 
         /// <summary>A save from another system than the one this Sim lays out (it names one the data has not: <see cref="SolFeature.SystemFor"/> gave the start system), or from a point outside this one (<see cref="StarSystem.Far"/>: far out, float steps are lost and the ship could never fly back),
         /// starts at this system's start point (Core has put the ship at the saved position).</summary>
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
+            home = from.Home ?? "";
             var inside = from.X >= -StarSystem.Far && from.X <= StarSystem.Far && from.Y >= -StarSystem.Far && from.Y <= StarSystem.Far;
             if ((from.System.Length > 0 && from.System != system.Id) || !inside) sim.World.Bodies.Set(player, Body.At(system.Start));
         }
@@ -169,7 +170,8 @@ namespace GD.Features.Sol.Sim
             foreach (var c in sim.Commands) if (c.Type == WorldLoad.Name) load = WorldLoad.Factor(c);
             if (scenery && sim.Tick > 2) TickLoad(sim);
             foreach (var e in sim.Events.Items)
-                if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) WakeAtStation(sim, e.Entity);
+                if (e.Type == ShipEvents.Lost && world.Bodies.Has(e.Entity)) Wake(sim, e.Entity);
+            TrackDock(world);
             Gather(world);
             Roll(sim);
             nearCount = 0;

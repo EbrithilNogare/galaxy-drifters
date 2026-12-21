@@ -73,6 +73,7 @@ namespace GD.App.View
             JumpTrip.Attach(gameObject, Driver, data, rules, player, basis);   // a finished jump: the next system from the save
             context = new ViewContext(Driver, camera, Bodies, data, player, pointer);
             FeatureList.Start(context);
+            RespawnTrip.Attach(context, data, rules, player, basis);   // a lost ship whose last station is in another system: the game goes on there
             Paint(Driver.Sim);   // a saved paint shows from the first frame
             return camera.Camera;
         }
