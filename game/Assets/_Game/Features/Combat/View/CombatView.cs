@@ -34,6 +34,8 @@ namespace GD.Features.Combat.View
             /// <summary>The time (ticks) the burst now burning began; below 0: no beam.</summary>
             public float Since = -1f;
             public float Radius;
+            /// <summary>Height of the model's middle above its own origin: the flat line a beam is cast along (ships fly at different heights only for the picture).</summary>
+            public float MidY;
             /// <summary>The boxes of the model's meshes, where a beam meets the hull.</summary>
             public HullHit Hull;
         }
@@ -155,7 +157,7 @@ namespace GD.Features.Combat.View
             if (!ships.TryGetValue(id, out var ship) || ship.Model != model)
             {
                 if (ship != null) Guns -= ship.Guns.Length;
-                ship = new Ship { Model = model, Radius = RadiusOf(model), Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
+                ship = new Ship { Model = model, Radius = RadiusOf(model), MidY = ModelParts.BoundsOf(model.gameObject).center.y - model.position.y, Hull = HullHit.Of(model.gameObject) };   // the hull's boxes before a gun is on it
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id));
@@ -201,7 +203,7 @@ namespace GD.Features.Combat.View
         }
 
         /// <summary>One beam from every gun of the shooter to where it lands, and what the beam does there: on the shield, the point of the shield's ball that faces the shooter;
-        /// on the hull, the first point of the target's own meshes along the line from the gun to the target's middle (<see cref="HullHit"/>).</summary>
+        /// on the hull, the first point of the target's own meshes along the flat line from below the gun to the target's middle (<see cref="HullHit"/>).</summary>
         void Burn(int shooter, Ship ship, Transform target, int targetId, bool onShield, float now)
         {
             var origin = ship.Guns.Length > 0 ? ship.Muzzle(0) : view.Bodies.Of(shooter).position;
@@ -211,7 +213,7 @@ namespace GD.Features.Combat.View
             ships.TryGetValue(targetId, out var t);
             var radius = t != null ? t.Radius : 2f;
             var hit = target.position + away * radius + Vector3.up * 0.5f;
-            if (!onShield && t != null && t.Hull != null && t.Hull.Cast(origin, target.position, out var onHull)) hit = onHull;
+            if (!onShield && t != null && t.Hull != null && t.Hull.Cast(Flat(origin, target.position.y + t.MidY), Flat(target.position, target.position.y + t.MidY), out var onHull)) hit = onHull;   // one plane: the shooter's height does not slant the cast
             var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
             var mine = shooter == view.Player;   // only your own beam is drawn over the ships (decisions 2026-12-15); theirs hide behind the hulls nearer the camera
             var color = mine ? yours : theirs;
@@ -225,6 +227,8 @@ namespace GD.Features.Combat.View
             }
             effects.Impact(shooter, targetId, hit, away, radius, onShield, now);
         }
+
+        static Vector3 Flat(Vector3 p, float y) => new Vector3(p.x, y, p.z);
 
         /// <summary>The fighter a click lands on, or 0: an NPC ship alive, the nearest whose edge is within <see cref="ClickSlack"/>.</summary>
         public int Hit(Vec2 plane)
