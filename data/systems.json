@@ -204,6 +204,9 @@
       { "id": "rail",   "body": "Rail",   "model": "planet_rocky", "layer": "planets", "depth": 150, "size": 7, "tint": "#97826e", "mute": 0.45 },
       { "id": "post",   "body": "Post",   "model": "planet_rocky", "layer": "planets", "depth": 135, "size": 8, "tint": "#7e8a94", "mute": 0.45 }
     ],
+    "landmarks": [
+      { "id": "sunlighter-base", "model": "base_sunlighter", "x": 280, "y": 190, "cells": 200 }
+    ],
     "homes": [
       { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
       { "id": "far-west",   "x": -560, "y": 120,  "radius": 90 },

@@ -50,7 +50,8 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### The Fence
 - The border system "too perfect to be natural", one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`: no code. Frontier, 440 s across, a Sun-like star (`white-hot`). **Exact rings:** four planets (Picket, Rail, Stile, Post) at 0.15, 0.30, 0.45 and 0.60 AU on circles, a quarter turn apart, each with the period Kepler's law gives for one Sun; moons of Stile (Nail, Staple) at 1:2 distance with the same law; the belt **The Wire** outside the last ring. A test holds all of it.
 - **Stile Station** (`station_rings`) on the gas giant Stile, Mark 1 and 2 like Rime Station. Copper and Titanium, 60 rocks, rich 2.
-- **Cast:** two friendly pilots, four Earth ships as traffic, and the Wakeful: the pirate den (six, `pirate-den`: the side mission "clear a den of six raiders") and three alone (two raiders, a kiter). Frontier: they fight only when shot. Oru, the Quiet One and the Sunlighter base come with their own cards.
+- **Cast:** two friendly pilots, four Earth ships as traffic, and the Wakeful: the pirate den (six, `pirate-den`: the side mission "clear a den of six raiders") and three alone (two raiders, a kiter). Frontier: they fight only when shot. Oru and the Quiet One come with their own cards.
+- **The Sunlighter base** (`base_sunlighter`, 200 cells) stands at (280, 190), clear of the station, the start, the dens and the jump ring: a **landmark**, the key `landmarks` of a `systems.json` entry (id, model, x, y, cells; only the Fence has one). It is drawn on the play plane like a station and is no entity: no collision, no dock, no enemy, no label. A find step of a mission names its place (`to` x, y, radius) to make it findable; card "a pulse in the Fence" does.
 - The Narrows now has an arc to the Fence and the Fence one back; its other neighbour, the Drain, is built too (an arc each way).
 
 ### The Drain

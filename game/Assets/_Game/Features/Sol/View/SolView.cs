@@ -18,6 +18,7 @@ namespace GD.Features.Sol.View
         StarSystem system;
         HeightTuning heights;
         readonly List<BackdropView> backdrop = new List<BackdropView>();
+        readonly List<Transform> landmarks = new List<Transform>();
         System.Collections.Generic.Dictionary<string, Vec2> sky;
         ChartBody[] chart;
         float radius;
@@ -28,6 +29,9 @@ namespace GD.Features.Sol.View
         public static long? At { get; set; }
 
         public int Backdrops => backdrop.Count;
+
+        /// <summary>How many landmarks of the system are drawn on the play plane.</summary>
+        public int Landmarks => landmarks.Count;
 
         public static SolView Start(ViewContext view)
         {
@@ -61,6 +65,8 @@ namespace GD.Features.Sol.View
         {
             foreach (var b in backdrop) if (b.Root) { if (Application.isPlaying) Destroy(b.Root.gameObject); else DestroyImmediate(b.Root.gameObject); }
             backdrop.Clear();
+            foreach (var l in landmarks) if (l) { if (Application.isPlaying) Destroy(l.gameObject); else DestroyImmediate(l.gameObject); }
+            landmarks.Clear();
             system = next;
             Lay();
             if (models) MakeBackdrop();
@@ -69,6 +75,12 @@ namespace GD.Features.Sol.View
 
         void MakeBackdrop()
         {
+            foreach (var l in system.Landmarks)
+            {
+                var model = models.Find(l.Model);
+                if (!model) { Debug.LogError($"Sol: no model \"{l.Model}\" in SolModels"); continue; }
+                landmarks.Add(LandmarkView.Create(transform, l, Instantiate(model), models.parts));
+            }
             foreach (var b in system.Backdrop)
             {
                 var layer0 = SpaceLayer.Find(view.Data, b.Layer);

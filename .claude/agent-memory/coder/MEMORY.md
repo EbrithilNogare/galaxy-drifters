@@ -26,6 +26,9 @@ How to work here, one short line each. Delete what no longer helps.
 - A scenario cannot assert "absent": expect a counter of 0.
 - A speed or income change moves `balance.js`; its gaps sit at their limits.
 
+- A new x/y or negative-allowed number in `data/` needs its key in `DataLimitsTests.MinusOneIsValid`; a new `gives`-like link breaks tests that mutate data to an unknown id.
+- A new view model id: `node tools/unity.js run GD.EditorTools.ProjectSetup.Run` (SolSetup) before `shot`; the Editor asmdef cannot see View types.
+
 ## Web
 - Chromium needs `--enable-gpu --ignore-gpu-blocklist`; after `gd.step` the clock stays stopped, so step again to see a GUI command; click as move, down, 120 ms, up.
 - `build-web` overwrites the dev build in `out/build/web`.

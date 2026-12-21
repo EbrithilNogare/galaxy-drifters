@@ -109,7 +109,7 @@ namespace GD.App.Sim.Tests
             }
             Assert.That(Owned(AppSimTests.RepoFiles()), Is.True);
             Assert.That(Owned(Files("\"giveEvents\": [\"mission.gave:jump-drive\"]", "\"giveEvents\": []", "jump")), Is.False, "Jump names no event: nothing gives it");
-            Assert.That(Owned(Files("\"gives\": \"jump-drive\"", "\"gives\": \"copper-map\"", "missions")), Is.False, "the mission gives something else");
+            Assert.That(Owned(Files("\"gives\": \"jump-drive\"", "\"gives\": \"crossing\"", "missions")), Is.False, "the mission gives something else");
             Assert.That(Owned(Files("\"giveEvents\": [\"mission.gave:jump-drive\"]", "\"giveEvents\": [\"mission.gave:copper-map\", \"mission.gave:jump-drive\"]", "jump")), Is.True, "a list");
         }
 

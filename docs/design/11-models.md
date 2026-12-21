@@ -65,7 +65,7 @@ Dull and simple so ships and rocks stand out.
 - **Planets:** faceted balls with flat colour patches, no textures: rocky (Mars-like), terran (Earth with the real continents as faces, turned so Africa and Europe face the camera, clouds, ice caps), gas (bands and a storm), moon. A ringed gas ball exists, not placed.
 - **Black hole** (`hole_black`, 30 cells): black faceted ball, a tilted disc of three glowing rings, one thin bright ring. Not placed.
 
-### Aliens, the Hush, the Sunlighter base (built, not placed)
+### Aliens, the Hush, the Sunlighter base (built; the base stands in the Fence, the rest not placed)
 - Each species has 5 ships (scout, worker, warship, carrier, boss) and a station, from one shape rule in code; no insides; guns part of the hull; `laser_`/`engine_` anchors.
   - **Krett** (built, Ember): triangles and blades of pale crystal over a dark core, accent only in thin seams.
   - **Wenna** (grown, Ember): rocks bound by threads, web membranes, glowing knots.

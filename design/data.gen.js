@@ -4951,6 +4951,15 @@ window.GDD_DATA = {
      "mute": 0.45
     }
    ],
+   "landmarks": [
+    {
+     "id": "sunlighter-base",
+     "model": "base_sunlighter",
+     "x": 280,
+     "y": 190,
+     "cells": 200
+    }
+   ],
    "homes": [
     {
      "id": "inner",
@@ -5172,6 +5181,18 @@ window.GDD_DATA = {
      "count": 1
     }
    ]
+  }
+ ],
+ "technologies": [
+  {
+   "id": "jump-drive",
+   "name": "Jump drive",
+   "level": 0
+  },
+  {
+   "id": "crossing",
+   "name": "Black-hole crossing",
+   "level": 14
   }
  ],
  "trade": [

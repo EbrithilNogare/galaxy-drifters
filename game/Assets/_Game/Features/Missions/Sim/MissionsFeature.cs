@@ -42,7 +42,15 @@ namespace GD.Features.Missions.Sim
         /// <summary>Skip the teaching chain of the main mission: <c>missions.skip</c>. The mission goes on as the plain collect.</summary>
         public const string Skip = "missions.skip";
 
-        public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic() };
+        public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic(), Technology.Topic() };
+
+        /// <summary>Whether the pilot owns the technology: a mission that gives it is done. Locked until then, in every ship.</summary>
+        public static bool Owns(IReadOnlyList<MainMission> missions, in Orders o, string technology)
+        {
+            if (o.MainDone == null) return false;
+            for (int i = 0; i < missions.Count; i++) if (missions[i].Gives == technology && o.MainDone.Contains(missions[i].Id)) return true;
+            return false;
+        }
 
         /// <param name="system">The star system this Sim lays out (an id of data/systems.json; none: the start kit's): a delivery is handed over only there. The game's composition root says it, as it gives Jump its arcs.</param>
         public static ISystem[] Systems(DataSet data, string system = null) => new ISystem[] { new MissionsSystem(data, system ?? StartKit.Of(data).SystemId) };
@@ -226,6 +234,7 @@ namespace GD.Features.Missions.Sim
         {
             if (Resource != null) yield return ("resources", Resource);
             if (Needs.Mission != null) yield return ("missions", Needs.Mission);
+            if (Gives != null) yield return ("technologies", Gives);
             foreach (var s in Steps) foreach (var l in s.Links()) yield return l;
         }
 

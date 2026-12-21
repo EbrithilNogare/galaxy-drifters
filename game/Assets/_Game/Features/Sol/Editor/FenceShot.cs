@@ -33,6 +33,11 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-start");
                 Put(root, station.At + new Vec2(60f, 40f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-station");
+                var baseAt = SolFeature.Of(sim).Landmarks[0].At;
+                Put(root, baseAt + new Vec2(-125f, -10f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-base-near");
+                Put(root, baseAt);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-base");
                 for (int id = 2; id < sim.World.NextId; id++)
                 {
                     if (!sim.World.Npcs.Has(id) || sim.World.Npcs.Get(id).Friendly || !sim.World.Bodies.Has(id)) continue;

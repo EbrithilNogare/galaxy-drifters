@@ -40,6 +40,8 @@ MonoBehaviour:
     model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
   - id: station_rings
     model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
+  - id: base_sunlighter
+    model: {fileID: -7084436661722288825, guid: d460aa71f51b2854ea7ca8ff5eb4c5e7, type: 3}
   - id: hole_black
     model: {fileID: -2626434085134606753, guid: b5dd5fbba3b9c974c9da0fb898a35410, type: 3}
   - id: maxf

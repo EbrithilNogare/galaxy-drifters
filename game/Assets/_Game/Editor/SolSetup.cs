@@ -45,6 +45,7 @@ namespace GD.EditorTools
             foreach (var sol in data.Get(StarSystem.Topic()))   // every system of data/systems.json
             {
                 ids.AddRange(sol.Stations.Select(s => s.Model));
+                ids.AddRange(sol.Landmarks.Select(l => l.Model));
                 ids.AddRange(sol.Backdrop.Where(b => b.Model != null).Select(b => b.Model));   // the sun is drawn by a shader, not a model
                 ids.AddRange(sol.AllCast().Select(c => Crew.ModelOf(data, c.Class, c.Kind)));   // each ship of the cast as its crew model (data/crews.json), else its class
             }

@@ -43,6 +43,8 @@ namespace GD.App.Sim.Tests
             ["systems.backdrop[].y"] = "a place on the play plane: negative is left of or above the start",
             ["systems.stations[].x"] = "a place on the play plane: negative is left of or above the start",
             ["systems.stations[].y"] = "a place on the play plane: negative is left of or above the start",
+            ["systems.landmarks[].x"] = "a place on the play plane: negative is left of or above the start",
+            ["systems.landmarks[].y"] = "a place on the play plane: negative is left of or above the start",
         };
 
         sealed class Leaf

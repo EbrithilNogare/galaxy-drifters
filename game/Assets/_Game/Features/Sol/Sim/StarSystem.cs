@@ -36,6 +36,8 @@ namespace GD.Features.Sol.Sim
         public float OrbitsTo { get; }
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
+        /// <summary>Things that only stand in this system and are drawn on the play plane (the key "landmarks", none when absent).</summary>
+        public Landmark[] Landmarks { get; }
         /// <summary>The places the cast lives round (sectors, the belt, dens): a circle each, named.</summary>
         public Home[] Homes { get; }
         /// <summary>Everybody who flies in the system (decisions 2026-12-18, a living system): one entry per ship, the same class twice is two ships; each has a kind and a home.</summary>
@@ -62,6 +64,7 @@ namespace GD.Features.Sol.Sim
             Stations = f.Records("stations", s => new SystemStation(s));
             Stationless = f.Has("stationless") && f.Bool("stationless");
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
+            Landmarks = f.Has("landmarks") ? f.Records("landmarks", l => new Landmark(l)) : new Landmark[0];
             Homes = f.Records("homes", h => new Home(h));
             Cast = f.Records("cast", c => new CastMember(c));
             Encounters = f.Has("encounters") ? f.Records("encounters", c => new Encounter(c)) : new Encounter[0];

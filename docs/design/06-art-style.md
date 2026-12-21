@@ -75,7 +75,7 @@ Change order: spec → code → export → render. A new model starts with its s
 - PixelLab no longer draws game pictures.
 
 ## Planned
-- Models that exist in `art/` and the Art folder but are not placed in the game yet: aliens, the Hush, black hole, the three other station looks, Sunlighter base (`11-models.md`, `13-races.md`).
+- Models that exist in `art/` and the Art folder but are not placed in the game yet: aliens, the Hush, black hole, the three other station looks (`11-models.md`, `13-races.md`).
 - The six candidate races' models are not exported into the game (`export.py -- <dir> races` would).
 - `art/check_baseline.txt` shrinks to nothing as models are fixed.
 - PixelLab may come back for music and for concept art that models are built from.
