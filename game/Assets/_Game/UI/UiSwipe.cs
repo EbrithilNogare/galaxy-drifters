@@ -9,7 +9,7 @@ namespace GD.UI
     /// keeps its drag and a key inside keeps its press. Make it with <see cref="Add"/>.</summary>
     public sealed class UiSwipe : MonoBehaviour
     {
-        public const float MinFraction = .12f;
+        public const float MinFraction = .12f, MinPixels = 40f;   // a drag shorter than a small slip is a tap, whatever the rect's size
 
         public event Action<int> Swiped;
 
@@ -32,7 +32,7 @@ namespace GD.UI
         public int Release(Vector2 from, Vector2 to)
         {
             var scale = rect.lossyScale.x;
-            var way = Direction(to - from, MinFraction * rect.rect.width * (scale > 0f ? scale : 1f));
+            var way = Direction(to - from, Mathf.Max(MinPixels, MinFraction * rect.rect.width * (scale > 0f ? scale : 1f)));
             if (way != 0) Swiped?.Invoke(way);
             return way;
         }
