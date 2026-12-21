@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as real renders from the game (filmstrips of frames). The user picks one variant per slot and leaves a note; picks are saved. First topic: the jump and black-hole crossing animation, six looks.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures or short texts. The user picks one variant per slot and leaves a note; picks are saved. Topics: the look of the Missions screen, the intro film script.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -42,13 +42,22 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <body>
 <header>
 <h1>Design choices</h1>
-<p class="muted">Variants with real pictures from the game. Press a pick button on the variant you want; a note below each topic is for mixes and changes. Click a picture to enlarge it.</p>
+<p class="muted">Variants as pictures or short texts. Press a pick button on the variant you want; a note below each topic is for mixes and changes. Click a picture to enlarge it.</p>
 <div id="say"></div>
 </header>
 <main id="topics"></main>
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, judge, imgs {slot: file}. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+{id:'missions-look',card:'#304',name:'Missions: which look?',
+ q:'You said Missions has a different style from the other menus and wastes the screen. Four ways to make it a game menu, drawn with the game\'s own models and texts (sketches, not game pictures). Recommended: A, the holo table: it shows where to go and why at one look, and it is a 3D room like the Lab, Trade and the Garage.',
+ slots:[{id:'look',label:'Pick the look',img:'screen'}],
+ variants:[
+  {id:'table',name:'Holo table (recommended)',what:'A round table projects the system: your course, the place, Earth Station and your contracts stand on it as small models with plates on pins, like the Lab. The chosen order is the card on the right.',judge:'Best answer to "where do I go?". Needs one new 3D model (the table); a mission in another system shows that system.'},
+  {id:'hall',name:'Order hall',what:'Every order stands as its thing on a pedestal: the parts, the iron, later the enemy to hunt. The chosen one turns on the big disc.',judge:'The same room language as Trade, so the least new work with 3D. It does not show the way there, and iron contracts look alike.'},
+  {id:'target',name:'Live target',what:'The whole screen is the thing the order is about, large and in space; the words lie over it on the left, the other orders as tiles along the bottom.',judge:'The strongest mood, best for story missions. Weak for "500 iron".'},
+  {id:'slips',name:'Small slips',what:'A panel only as big as its content, the game stays visible beside it. The chosen order with its picture on top, the others as slips under it.',judge:'The smallest and fastest. Still flat, the least like the 3D menus.'}
+ ]},
 {id:'intro-script',card:'#245',name:'The intro film: the HR training',
  q:'A 30-60 s skippable film on the first start, from Earth\'s Mining Office, made of the game\'s own 3D models with text lines over them. It must show mining and fighting, once the ship opening from below as ore rises in (the only shot from below). Three scripts, seven shots each. Pick one (or mix in the note); the shots are then storyboarded with renders.',
  slots:[{id:'script',label:'Pick the script'}],
@@ -95,7 +104,7 @@ function build(){
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
     if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
-    else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.id+' filmstrip';img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
+    else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.label;img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
     img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);}
     if(v.what){const p1=el('p');p1.append(el('b','',v.texts?'Tone':'Look'),document.createTextNode(v.what));a.append(p1);}
     if(v.judge){const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);}
@@ -105,7 +114,7 @@ function build(){
    sec.append(grid);
   }
   sec.append(el('div','slot','Notes for this topic (mixes, changes, a look to try)'));
-  const ta=el('textarea');ta.rows=3;ta.id='note-'+t.id;ta.placeholder='e.g. Lane for jumps, Rings for crossings but lighter';let tm;
+  const ta=el('textarea');ta.rows=3;ta.id='note-'+t.id;ta.placeholder='e.g. A, but with the tiles of C';let tm;
   ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(t.id+'-note',{note:ta.value}),700);});sec.append(ta);
   $('topics').append(sec);
  }
