@@ -220,7 +220,8 @@ namespace GD.Features.Fit.View
             return true;
         }
 
-        static void Kill(GameObject go) { if (!go) return; if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
+        /// <summary>Switched off first: Destroy ends the frame later, and the picture is drawn again in this frame (a gun of the hull stayed on a deck).</summary>
+        static void Kill(GameObject go) { if (!go) return; if (Application.isPlaying) { go.SetActive(false); Object.Destroy(go); } else Object.DestroyImmediate(go); }
 
         public void Dispose()
         {

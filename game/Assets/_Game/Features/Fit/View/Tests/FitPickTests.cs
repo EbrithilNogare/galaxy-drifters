@@ -99,6 +99,20 @@ namespace GD.Features.Fit.View.Tests
         }
 
         [Test]
+        public void TheGunsShowOnTheHullOnlyWhateverTheOrderOfLayers()
+        {
+            var hud = Fitted(out _, out var rules, out _);
+            hud.Open(FitView.Screen);
+            var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            var hull = rules.Ship("maxf").Shape.Floors;
+            foreach (var layer in new[] { hull, 1, 0, 1, hull, 1, hull, 0, hull, 0, 1 })
+            {
+                screen.ShowLayer(layer);
+                Assert.AreEqual(layer == hull ? 2 : 0, screen.VisibleModels("laser", 1), $"layer {layer}: the two lasers show on the hull and on no deck");
+            }
+        }
+
+        [Test]
         public void ABareFloorPointStillPicksItsTile()
         {
             var hud = Fitted(out _, out var rules, out _);
