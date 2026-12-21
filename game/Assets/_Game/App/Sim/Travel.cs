@@ -10,7 +10,7 @@ namespace GD.App.Sim
 {
     /// <summary>Jumps between systems where the features meet (docs/design/05-energy-flight.md → Jumps between systems): the jump feature knows arcs and charges, the Map feature who borders whom and where the map draws each system, Sol
     /// which systems can be flown and how big each is; only the composition root may know all three. <see cref="Gates"/> gives the jump feature the arcs of a system and <see cref="Uncharted"/> its neighbours with no arc yet,
-    /// <see cref="After"/> turns a finished jump into the save the next system is built from.</summary>
+    /// <see cref="Hole"/> where the system's black hole is, <see cref="After"/> turns a finished jump or crossing into the save the next system is built from.</summary>
     public static class Travel
     {
         /// <summary>The arcs of <paramref name="system"/>: one for each neighbour on the galaxy map (data/starmap.json) that data/systems.json lays out (decisions 2026-12-19), centred on the direction the map draws the line to it
@@ -27,6 +27,14 @@ namespace GD.App.Sim
                 gates.Add(new JumpGate(plan.Systems[n].Id, plan.Systems[n].Name, Drawn(plan, here, n)));
             }
             return gates.ToArray();
+        }
+
+        /// <summary>The black hole of <paramref name="system"/> (the key "hole" of data/systems.json: it is the middle of the circle), or none.</summary>
+        public static JumpHole Hole(DataSet data, string system)
+        {
+            var home = StarSystem.Find(data, system);
+            if (home?.Hole == null) return default;
+            return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, StarSystem.Find(data, home.Hole.To)?.Name ?? home.Hole.To);
         }
 
         /// <summary>The neighbours of <paramref name="system"/> on the galaxy map that data/systems.json does not lay out yet: no arc leads there.</summary>
@@ -56,9 +64,10 @@ namespace GD.App.Sim
             var target = JumpFeature.TargetOf(sim, done);
             var next = target == null ? null : StarSystem.Find(data, target);
             if (next == null) return null;
-            var degrees = JumpFeature.Of(sim).Gates[(int)done.Value].Degrees;
+            var crossing = (int)done.Value == JumpFeature.Hole;
             var save = GameSave.Capture(sim, player, basis, unixNow);
-            var at = JumpFeature.Arrival(JumpTuning.Of(data), next.Middle, Chart.Radius(data, next), degrees);
+            var at = crossing ? next.Start   // out of a black hole: the start point of the system on the other side (it has no arc facing back)
+                : JumpFeature.Arrival(JumpTuning.Of(data), next.Middle, Chart.Radius(data, next), JumpFeature.Of(sim).Gates[(int)done.Value].Degrees);
             save.System = next.Id; save.X = at.X; save.Y = at.Y;
             return save;
         }

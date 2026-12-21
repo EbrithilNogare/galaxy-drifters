@@ -36,6 +36,8 @@ namespace GD.Features.Sol.Sim
         public float OrbitsTo { get; }
         public SystemStation[] Stations { get; }
         public Backdrop[] Backdrop { get; }
+        /// <summary>The black hole in the middle of the circle (the key "hole"), or null: the system leads to another galaxy.</summary>
+        public BlackHole Hole { get; }
         /// <summary>Things that only stand in this system and are drawn on the play plane (the key "landmarks", none when absent).</summary>
         public Landmark[] Landmarks { get; }
         /// <summary>The places the cast lives round (sectors, the belt, dens): a circle each, named.</summary>
@@ -64,6 +66,7 @@ namespace GD.Features.Sol.Sim
             Stations = f.Records("stations", s => new SystemStation(s));
             Stationless = f.Has("stationless") && f.Bool("stationless");
             Backdrop = f.Records("backdrop", b => new Backdrop(b));
+            Hole = f.Has("hole") ? f.Object("hole", h => new BlackHole(h)) : null;
             Landmarks = f.Has("landmarks") ? f.Records("landmarks", l => new Landmark(l)) : new Landmark[0];
             Homes = f.Records("homes", h => new Home(h));
             Cast = f.Records("cast", c => new CastMember(c));
@@ -132,6 +135,7 @@ namespace GD.Features.Sol.Sim
         public IEnumerable<(string Topic, string Id)> Links()
         {
             yield return ("zones", Zone);
+            if (Hole != null) yield return (TopicName, Hole.To);
             foreach (var c in Cast) yield return (Ships.Name, c.Class);
             foreach (var e in Encounters) yield return (Ships.Name, e.Class);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);

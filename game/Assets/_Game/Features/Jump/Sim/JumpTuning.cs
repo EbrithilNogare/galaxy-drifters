@@ -4,7 +4,7 @@ namespace GD.Features.Jump.Sim
 {
     /// <summary>data/jump.json (one entry, "default"; docs/design/05-energy-flight.md → Jumps between systems, 03-universe-zones.md → Hierarchy and jumps): the charge-up in seconds, the jump ring (from <see cref="RingStart"/> of the
     /// radius to the rim), where a jump arrives (<see cref="Arrive"/> of the radius, in the arc that faces back), how wide an arc is, the events that count as a hit on the charging ship (<see cref="HitEvents"/>: the event's entity is the ship hit;
-    /// <see cref="ShotEvents"/>: its other is), the events that give the ship's pilot the drive (<see cref="GiveEvents"/>: the event's entity is the ship; data names what other features say, as data/xp.json does), and the View's words and timings (the reasons a press did nothing, the Map card's notes (an arc leads there, no arc yet, no neighbour), how long a line shows, how long the flash before the next system lasts).</summary>
+    /// <see cref="ShotEvents"/>: its other is), the events that give the ship's pilot the drive (<see cref="GiveEvents"/>: the event's entity is the ship; data names what other features say, as data/xp.json does), how long a black-hole crossing takes (<see cref="CrossSeconds"/>), the events that give the crossing (<see cref="CrossEvents"/>) and the ones that end it unfinished (<see cref="LossEvents"/>: the ship was lost), and the View's words and timings (the reasons a press did nothing, the Map card's notes (an arc leads there, no arc yet, no neighbour), how long a line shows, how long the flash before the next system lasts).</summary>
     public sealed class JumpTuning : IEntry
     {
         public const string Default = "default";
@@ -19,10 +19,14 @@ namespace GD.Features.Jump.Sim
         public string[] HitEvents { get; }
         public string[] ShotEvents { get; }
         public string[] GiveEvents { get; }
+        public float CrossSeconds { get; }
+        public string[] CrossEvents { get; }
+        public string[] LossEvents { get; }
         public float NoticeSeconds { get; }
         public float FlashSeconds { get; }
         public string NoDrive { get; }
         public string NoCell { get; }
+        public string NoCrossing { get; }
         public string NoArc { get; }
         public string Hit { get; }
         public string Left { get; }
@@ -30,6 +34,9 @@ namespace GD.Features.Jump.Sim
         public string MapNote { get; }
         public string Uncharted { get; }
         public string NotNeighbour { get; }
+
+        /// <summary>The crossing of a black hole in ticks (at least one).</summary>
+        public int CrossTicks => System.Math.Max(1, (int)System.Math.Round(CrossSeconds * GD.Core.Sim.Simulation.TickRate));
 
         /// <summary>The charge-up in ticks (at least one).</summary>
         public int ChargeTicks => System.Math.Max(1, (int)System.Math.Round(ChargeSeconds * GD.Core.Sim.Simulation.TickRate));
@@ -43,9 +50,10 @@ namespace GD.Features.Jump.Sim
             if (Arrive <= RingStart) throw f.Bad("arrive", $"is {Arrive}: a jump must arrive inside the jump ring, past ringStart {RingStart}");
             ArcDegrees = Range(f, "arcDegrees", 10f, MostDegrees);
             HitEvents = Events(f, "hitEvents"); ShotEvents = Events(f, "shotEvents"); GiveEvents = Events(f, "giveEvents");
+            CrossSeconds = Range(f, "crossSeconds", 1f, 60f); CrossEvents = Events(f, "crossEvents"); LossEvents = Events(f, "lossEvents");
             NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);
             FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
-            NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoArc = Words(f, "noArc");
+            NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoCrossing = Words(f, "noCrossing"); NoArc = Words(f, "noArc");
             Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped"); MapNote = Words(f, "mapNote");
             Uncharted = Words(f, "uncharted"); NotNeighbour = Words(f, "notNeighbour");
         }
@@ -61,7 +69,7 @@ namespace GD.Features.Jump.Sim
         /// <summary>The words that say why a press did nothing or a charge stopped (<see cref="JumpFeature.NoDrive"/> ...), or "" for no reason.</summary>
         public string Reason(int notice) => notice switch
         {
-            JumpFeature.NoDrive => NoDrive, JumpFeature.NoArc => NoArc, JumpFeature.NoCell => NoCell,
+            JumpFeature.NoDrive => NoDrive, JumpFeature.NoArc => NoArc, JumpFeature.NoCell => NoCell, JumpFeature.NoCrossing => NoCrossing,
             JumpFeature.WasHit => Hit, JumpFeature.LeftArc => Left, JumpFeature.Stopped => Stopped, _ => "",
         };
 

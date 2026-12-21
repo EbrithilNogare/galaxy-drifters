@@ -955,9 +955,17 @@ window.GDD_DATA = {
    "giveEvents": [
     "mission.gave:jump-drive"
    ],
+   "crossSeconds": 10,
+   "crossEvents": [
+    "mission.gave:crossing"
+   ],
+   "lossEvents": [
+    "ship.destroyed"
+   ],
    "noticeSeconds": 3,
    "flashSeconds": 0.6,
    "noDrive": "No jump drive yet. Earth sends none.",
+   "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
    "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
    "noArc": "Not in a jump arc: fly to the outer ring, toward a neighbour.",
    "hit": "Jump cancelled: the ship was hit.",
@@ -2250,6 +2258,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "kilns",
+   "system": "kilns",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "aurelite",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2899,6 +2929,22 @@ window.GDD_DATA = {
    "ore": "quartz",
    "x": 300,
    "y": 70,
+   "rich": 2
+  },
+  {
+   "id": "kilns-1",
+   "system": "kilns",
+   "ore": "aurelite",
+   "x": -300,
+   "y": 150,
+   "rich": 2
+  },
+  {
+   "id": "kilns-2",
+   "system": "kilns",
+   "ore": "cryonite",
+   "x": -380,
+   "y": 80,
    "rich": 2
   }
  ],
@@ -3920,6 +3966,32 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 0.95,
+   "size": 1
+  },
+  {
+   "id": "blue-giant",
+   "name": "Blue giant",
+   "look": "A big blue-white disc, white in the middle and deep blue at the rim, a wide cold halo and long streamers: a young hot star that burns fast.",
+   "core": "#f2f8ff",
+   "edge": "#2f64e8",
+   "corona": "#5a98ff",
+   "limb": 1,
+   "grain": 0.07,
+   "grainScale": 12,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.16,
+   "coronaStrength": 1.3,
+   "streamers": 0.3,
+   "haloSize": 0.8,
+   "haloStrength": 0.16,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 2.2,
    "size": 1
   }
  ],
@@ -5121,6 +5193,10 @@ window.GDD_DATA = {
    "stations": [],
    "squeeze": 0.2,
    "skyReach": 20,
+   "hole": {
+    "to": "kilns",
+    "radius": 15
+   },
    "backdrop": [
     {
      "id": "hole",
@@ -5205,6 +5281,86 @@ window.GDD_DATA = {
      "count": 1
     }
    ]
+  },
+  {
+   "id": "kilns",
+   "name": "The Kilns",
+   "star": "blue giant",
+   "zone": "frontier",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Cinder",
+     "type": "rocky",
+     "au": 1.5,
+     "period": 212.2,
+     "l0": 30,
+     "e": 0.02,
+     "peri": 80
+    },
+    {
+     "name": "Flue",
+     "type": "gas",
+     "au": 2.5,
+     "period": 456.6,
+     "l0": 200,
+     "e": 0.03,
+     "peri": 10
+    },
+    {
+     "name": "The Ash",
+     "type": "belt",
+     "au": 3.2
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -350,
+   "startY": 120,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 460,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "blue-giant",
+     "layer": "planets",
+     "x": 70,
+     "y": 40,
+     "depth": 190,
+     "size": 22
+    },
+    {
+     "id": "cinder",
+     "body": "Cinder",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -160,
+     "y": -90,
+     "depth": 160,
+     "size": 7,
+     "tint": "#8a6a58",
+     "mute": 0.5
+    },
+    {
+     "id": "flue",
+     "body": "Flue",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 120,
+     "y": -20,
+     "depth": 120,
+     "size": 26,
+     "tint": "#c8b9a8",
+     "mute": 0.65
+    }
+   ],
+   "homes": [],
+   "cast": [],
+   "encounters": []
   }
  ],
  "technologies": [

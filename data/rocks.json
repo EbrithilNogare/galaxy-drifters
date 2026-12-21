@@ -34,5 +34,7 @@
   { "id": "drain-1", "system": "drain", "ore": "titanium", "x": 230, "y": 60, "rich": 2.0 },
   { "id": "drain-2", "system": "drain", "ore": "quartz", "x": 285, "y": 15, "rich": 2.0 },
   { "id": "drain-3", "system": "drain", "ore": "titanium", "x": 250, "y": -30, "rich": 2.0 },
-  { "id": "drain-4", "system": "drain", "ore": "quartz", "x": 300, "y": 70, "rich": 2.0 }
+  { "id": "drain-4", "system": "drain", "ore": "quartz", "x": 300, "y": 70, "rich": 2.0 },
+  { "id": "kilns-1", "system": "kilns", "ore": "aurelite", "x": -300, "y": 150, "rich": 2.0 },
+  { "id": "kilns-2", "system": "kilns", "ore": "cryonite", "x": -380, "y": 80, "rich": 2.0 }
 ]

@@ -15,11 +15,11 @@ namespace GD.Features.Jump.Sim
         Store<Place> places;
         Store<Cells> cells;
 
-        public JumpSystem(DataSet data, JumpGate[] gates, string[] uncharted = null)
+        public JumpSystem(DataSet data, JumpGate[] gates, string[] uncharted = null, JumpHole hole = default)
         {
             tuning = JumpTuning.Of(data);
             chargeTicks = tuning.ChargeTicks;
-            Chart(gates, uncharted);
+            Chart(gates, uncharted, hole);
         }
 
         public JumpTuning Tuning => tuning;
@@ -28,12 +28,16 @@ namespace GD.Features.Jump.Sim
         /// <summary>The arcs of the system this Sim lays out.</summary>
         public JumpGate[] Gates { get; private set; }
 
+        /// <summary>The black hole in the middle of this system, or none (<see cref="JumpHole.Exists"/>).</summary>
+        public JumpHole Hole { get; private set; }
+
         /// <summary>The neighbours on the map that no arc leads to yet (ids of data/starmap.json).</summary>
         public string[] Uncharted { get; private set; }
 
         /// <summary>Gives this system its arcs and its neighbours with none: the composition root does when it builds the Sim (App/Sim Travel); a test or a picture may give its own.</summary>
-        public void Chart(JumpGate[] gates, string[] uncharted = null)
+        public void Chart(JumpGate[] gates, string[] uncharted = null, JumpHole hole = default)
         {
+            Hole = hole;
             Gates = gates ?? Array.Empty<JumpGate>();
             Uncharted = uncharted ?? Array.Empty<string>();
         }
@@ -79,13 +83,14 @@ namespace GD.Features.Jump.Sim
                 if (c.Type == JumpFeature.DebugGrant) d.Owned = true;
                 else Press(sim, c.Entity, ref d);
             }
+            if (Hole.Exists && sim.Tick >= 2) AtTheHole(sim);   // not in the first ticks: a loaded game says again what its missions gave only then
             for (int id = 1; id < world.NextId; id++)
                 if (drives.Has(id) && drives.Get(id).Charging) Run(sim, id, ref drives.Get(id));
         }
 
         void Press(Simulation sim, int ship, ref JumpDrive d)
         {
-            if (d.Charging) { Stop(sim, ship, ref d, JumpFeature.Stopped); return; }
+            if (d.Charging) { if (!d.Holing) Stop(sim, ship, ref d, JumpFeature.Stopped); return; }   // a crossing cannot be stopped
             if (!d.Owned) { Note(sim, ship, ref d, JumpFeature.NoDrive); return; }
             var gate = GateOf(sim.World, ship);
             if (gate < 0) { Note(sim, ship, ref d, JumpFeature.NoArc); return; }
@@ -94,9 +99,52 @@ namespace GD.Features.Jump.Sim
             sim.Emit(new Event(JumpFeature.Charging, ship, value: gate));
         }
 
+        /// <summary>The player's ship (the only one with a Core <see cref="Place"/>) comes into the hole: with the crossing and a cell it begins the crossing at once; without either the refusal says so, once. Nobody else crosses.</summary>
+        void AtTheHole(Simulation sim)
+        {
+            var world = sim.World;
+            places ??= world.Find<Place>();
+            if (places == null) return;
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (!world.Alive(id) || !places.Has(id) || !world.Ships.Has(id) || !world.Bodies.Has(id)) continue;
+                var inside = Hole.Holds(world.Bodies.Get(id).Pos);
+                if (inside == (drives.Has(id) && drives.Get(id).Inside)) continue;
+                if (!drives.Has(id)) drives.Set(id, default);
+                ref var d = ref drives.Get(id);
+                d.Inside = inside;
+                if (!inside || d.Charging) continue;
+                if (!d.Crosses) Note(sim, id, ref d, JumpFeature.NoCrossing);
+                else if (CellsOf(world, id) < 1) Note(sim, id, ref d, JumpFeature.NoCell);
+                else
+                {
+                    d.Charging = true; d.Holing = true; d.Charge = 0; d.Gate = 0;
+                    sim.Emit(new Event(JumpFeature.Charging, id, value: JumpFeature.Hole));
+                }
+            }
+        }
+
+        /// <summary>A crossing: nothing stops it (no hit, no press, no flying out) but the ship's loss; the last tick spends a cell and says it is done.</summary>
+        void Cross(Simulation sim, int ship, ref JumpDrive d)
+        {
+            if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Charge = 0; return; }
+            if (++d.Charge < tuning.CrossTicks) return;
+            if (CellsOf(sim.World, ship) < 1) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
+            cells.Get(ship).Count--;
+            d.Charging = false; d.Holing = false; d.Charge = 0; d.Jumps++;
+            sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Hole));
+        }
+
+        bool Lost(Simulation sim, int ship)
+        {
+            foreach (var e in sim.Events.Items) if (e.Entity == ship && Contains(tuning.LossEvents, e.Type)) return true;
+            return false;
+        }
+
         /// <summary>One tick of a charge: a hit or a step out of its arc stops it; the last tick spends a cell and jumps.</summary>
         void Run(Simulation sim, int ship, ref JumpDrive d)
         {
+            if (d.Holing) { Cross(sim, ship, ref d); return; }
             if (WasHit(sim, ship)) { Stop(sim, ship, ref d, JumpFeature.WasHit); return; }
             if (GateOf(sim.World, ship) != d.Gate) { Stop(sim, ship, ref d, JumpFeature.LeftArc); return; }
             if (++d.Charge < chargeTicks) return;
@@ -125,7 +173,7 @@ namespace GD.Features.Jump.Sim
 
         static void Stop(Simulation sim, int ship, ref JumpDrive d, int why)
         {
-            d.Charging = false; d.Charge = 0; d.Gate = 0;
+            d.Charging = false; d.Holing = false; d.Charge = 0; d.Gate = 0;
             Note(sim, ship, ref d, why);
         }
 

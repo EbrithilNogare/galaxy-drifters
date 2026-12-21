@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using GD.App.Sim;
+using GD.App.Sim.Tests;
+using GD.Core.Sim;
+using GD.Data;
+using GD.Features.Jump.Sim;
+using NUnit.Framework;
+
+namespace GD.Features.Jump.Tests
+{
+    /// <summary>Crossing a black hole (data/jump.json: crossSeconds, crossEvents, lossEvents): a pilot who was given the crossing and flies into the hole is carried for ten seconds that nothing stops, one cell is spent and <see cref="JumpFeature.Done"/>
+    /// names where to; a pilot without it is refused once; nobody but the player's ship crosses. The Sim is the player and a stand-in for what other features write into Core, as JumpTests has it.</summary>
+    public class JumpHoleTests
+    {
+        static readonly DataSet Data = AppSimTests.RepoData();
+        static readonly JumpTuning T = JumpTuning.Of(Data);
+        static readonly Vec2 Middle = new Vec2(10f, -5f);
+        static readonly JumpHole Hole = new JumpHole(Middle, 15f, "kilns", "The Kilns");
+        static readonly JumpGate[] Gates = { new JumpGate("fence", "The Fence", 120) };
+
+        sealed class Stage : ISystem, IHasStores
+        {
+            public string Say;
+            public int Entity;
+            public void AddStores(World world) { world.AddStore<Place>(Place.Hash, Place.State); world.AddStore<Cells>(Cells.Hash, Cells.State); }
+            public void Tick(Simulation sim) { if (Say != null) { sim.Emit(new Event(Say, Entity)); Say = null; } }
+        }
+
+        static Simulation Game(out int player, out Stage stage, int cells = 3, bool crossing = true)
+        {
+            stage = new Stage();
+            var systems = new List<ISystem> { stage };
+            systems.AddRange(JumpFeature.Systems(Data, Gates, null, Hole));
+            systems.AddRange(JumpFeature.Gift(Data));
+            var sim = new Simulation(1, systems.ToArray());
+            player = NewGame.Start(sim, Data, null, 0, false);
+            sim.World.Find<Place>().Set(player, new Place { Middle = Middle, Radius = 100f });
+            sim.World.Find<Cells>().Set(player, new Cells { Count = cells, Max = 100 });
+            Put(sim, player, 60f);
+            if (crossing) { stage.Say = T.CrossEvents[0]; stage.Entity = player; }
+            sim.Step(3);
+            return sim;
+        }
+
+        static void Put(Simulation sim, int player, float dx) => sim.World.Bodies.Set(player, Body.At(Middle + new Vec2(dx, 0f)));
+        static JumpDrive Drive(Simulation sim, int player) => JumpFeature.StateOf(sim.World, player).Value;
+        static int CellsOf(Simulation sim, int player) => sim.World.Find<Cells>().Get(player).Count;
+
+        /// <summary>Steps until a jump.done, at most <paramref name="most"/> ticks; the ticks it took (-1: none) and the event.</summary>
+        static int UntilDone(Simulation sim, int most, out Event done)
+        {
+            done = default;
+            for (int i = 1; i <= most; i++)
+            {
+                sim.Step();
+                foreach (var e in sim.Events.Items) if (e.Type == JumpFeature.Done) { done = e; return i; }
+            }
+            return -1;
+        }
+
+        [Test]
+        public void ADataEventGivesTheCrossingAndNotTheDriveAndTheOtherWayRound()
+        {
+            var sim = Game(out var p, out var stage);
+            Assert.That(T.CrossEvents, Is.Not.Empty, "data/jump.json names who gives the crossing");
+            Assert.That((Drive(sim, p).Crosses, Drive(sim, p).Owned), Is.EqualTo((true, false)), "the crossing is no drive");
+            stage.Say = T.GiveEvents[0]; stage.Entity = p;
+            sim.Step(1);
+            Assert.That((Drive(sim, p).Crosses, Drive(sim, p).Owned), Is.EqualTo((true, true)), "the drive comes on its own event");
+            Assert.That(GameSave.Capture(sim, p, null, 0).JumpDrive, Is.True);
+        }
+
+        [Test]
+        public void FlyingIntoTheHoleCrossesInTenSecondsAndSpendsOneCell()
+        {
+            var sim = Game(out var p, out _);
+            Assert.That(CellsOf(sim, p), Is.EqualTo(3));
+            Put(sim, p, 14f);   // inside the radius of 15
+            var ticks = UntilDone(sim, 400, out var done);
+            Assert.That(ticks, Is.EqualTo(T.CrossTicks), "ten seconds, tick for tick");
+            Assert.That(T.CrossTicks, Is.EqualTo(10 * Simulation.TickRate));
+            Assert.That((done.Entity, (int)done.Value), Is.EqualTo((p, JumpFeature.Hole)));
+            Assert.That(JumpFeature.TargetOf(sim, done), Is.EqualTo("kilns"));
+            Assert.That(CellsOf(sim, p), Is.EqualTo(2), "one cell, as a jump");
+            Assert.That((Drive(sim, p).Charging, Drive(sim, p).Holing, Drive(sim, p).Jumps), Is.EqualTo((false, false, 1)));
+        }
+
+        [Test]
+        public void JustOutsideTheHoleNothingHappensAndTheEdgeCounts()
+        {
+            var sim = Game(out var p, out _);
+            Put(sim, p, 15.5f);
+            sim.Step(30);
+            Assert.That(JumpFeature.StateOf(sim.World, p).Value.Charging, Is.False);
+            Put(sim, p, 15f);
+            sim.Step(1);
+            Assert.That(Drive(sim, p).Charging, Is.True, "inside at exactly the radius");
+        }
+
+        [Test]
+        public void NothingStopsACrossingNoHitNoPressNoFlyingOutButTheLossOfTheShip()
+        {
+            var sim = Game(out var p, out var stage);
+            Put(sim, p, 0f);
+            sim.Step(20);
+            Assert.That(Drive(sim, p).Charging, Is.True);
+            sim.Send(new Command(JumpFeature.Charge, p));
+            stage.Say = T.HitEvents[0]; stage.Entity = p;
+            sim.Step(1);
+            Put(sim, p, 80f);   // out of the hole and out of every arc
+            sim.Step(20);
+            Assert.That((Drive(sim, p).Charging, Drive(sim, p).Notices), Is.EqualTo((true, 0)), "a hit, a second press and leaving cancel nothing and say nothing");
+            var ticks = UntilDone(sim, 400, out _);
+            Assert.That(ticks, Is.EqualTo(T.CrossTicks - 41), "it ran on to its end");
+            Assert.That(CellsOf(sim, p), Is.EqualTo(2));
+
+            var lost = Game(out var q, out var s2);
+            Put(lost, q, 0f);
+            lost.Step(20);
+            s2.Say = T.LossEvents[0]; s2.Entity = q;
+            Assert.That(UntilDone(lost, 400, out _), Is.EqualTo(-1), "a ship lost in the tunnel does not arrive");
+            Assert.That((Drive(lost, q).Charging, Drive(lost, q).Holing, CellsOf(lost, q)), Is.EqualTo((false, false, 3)), "and spends no cell");
+        }
+
+        [Test]
+        public void WithoutTheCrossingTheHoleRefusesOnceAWayInAndNeverCrosses()
+        {
+            var sim = Game(out var p, out _, crossing: false);
+            Put(sim, p, 3f);
+            Assert.That(UntilDone(sim, 400, out _), Is.EqualTo(-1), "never");
+            var d = Drive(sim, p);
+            Assert.That((d.Charging, d.Notices, d.Notice), Is.EqualTo((false, 1, JumpFeature.NoCrossing)), "one notice, not one a tick");
+            Assert.That(T.Reason(JumpFeature.NoCrossing), Is.Not.Empty);
+            Assert.That(CellsOf(sim, p), Is.EqualTo(3));
+            Put(sim, p, 60f); sim.Step(2); Put(sim, p, 3f); sim.Step(2);
+            Assert.That(Drive(sim, p).Notices, Is.EqualTo(2), "a new way in is a new notice");
+            Assert.That(GameSave.Capture(sim, p, null, 0).JumpDrive, Is.False, "the drive is another thing");
+        }
+
+        [Test]
+        public void WithTheCrossingButNoCellItRefusesLikeAJumpAndNeverBegins()
+        {
+            var sim = Game(out var p, out _, cells: 0);
+            Put(sim, p, 1f);
+            Assert.That(UntilDone(sim, 300, out _), Is.EqualTo(-1));
+            var d = Drive(sim, p);
+            Assert.That((d.Charging, d.Notices, d.Notice), Is.EqualTo((false, 1, JumpFeature.NoCell)));
+            Assert.That(T.Reason(JumpFeature.NoCell), Is.EqualTo(T.NoCell), "the words of a jump with no cell");
+        }
+
+        [Test]
+        public void ASystemWithoutAHoleHasNoCrossingAndAShipThereIsLeftAlone()
+        {
+            var stage = new Stage();
+            var systems = new List<ISystem> { stage };
+            systems.AddRange(JumpFeature.Systems(Data, Gates));
+            var sim = new Simulation(1, systems.ToArray());
+            var p = NewGame.Start(sim, Data, null, 0, false);
+            sim.World.Find<Place>().Set(p, new Place { Middle = Middle, Radius = 100f });
+            sim.World.Bodies.Set(p, Body.At(Middle));
+            sim.Step(10);
+            Assert.That(JumpFeature.StateOf(sim.World, p), Is.Null, "nothing touched the drive");
+        }
+    }
+}

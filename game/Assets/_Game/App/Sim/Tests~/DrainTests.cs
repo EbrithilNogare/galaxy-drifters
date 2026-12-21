@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>The Drain (data/systems.json, orefield.json, rocks.json; task system-drain): the black hole between the Fence and the Sieve, built from data alone: a normal system with the hole in the middle, no station and no traffic, few rocks,
-    /// two dead rocky planets, Wakeful about, and jump arcs to the Fence and the Sieve. Crossing the hole is another task (black-hole-crossing), so nothing here lets a ship through it.</summary>
+    /// two dead rocky planets, Wakeful about, and jump arcs to the Fence and the Sieve. Crossing the hole is CrossingTests'.</summary>
     public class DrainTests
     {
         const string Id = "drain";

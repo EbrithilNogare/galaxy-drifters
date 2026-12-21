@@ -30,6 +30,7 @@ namespace GD.Features.Jump.View
         long shownKey = long.MinValue;
         int seenNotices = -1, seenJumps = -1, lineNotice;
         float lineUntil, flashFrom = -1f;
+        bool crossing;
 
         /// <summary>The Jump key while the panel shows, else null.</summary>
         public UiButton Key { get; private set; }
@@ -65,7 +66,8 @@ namespace GD.Features.Jump.View
             var world = sim.World;
             var state = JumpFeature.StateOf(world, view.Player) ?? default;
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
-            if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
+            if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
+            else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
             else
             {
                 var g = jumps.Gates[gate];
@@ -75,7 +77,7 @@ namespace GD.Features.Jump.View
                 Show(1L + gate + 8L * (cells + 10000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
             }
             Notice(state);
-            Flash(state);
+            Flash(state, jumps.Tuning.CrossTicks);
         }
 
         void Show(long key, JumpLook look)
@@ -109,20 +111,35 @@ namespace GD.Features.Jump.View
             if (line.gameObject.activeSelf != show) line.gameObject.SetActive(show);
         }
 
-        void Flash(in JumpDrive state)
+        void MakeFlash()
+        {
+            if (flashRoot) return;
+            flashRoot = UiRoot.Create("Jump flash", FlashOrder, transform);
+            flash = Kit.Rect("Flash", flashRoot.Full, 0, 0, 0, 0).gameObject.AddComponent<Image>();
+            flash.rectTransform.anchorMin = Vector2.zero; flash.rectTransform.anchorMax = Vector2.one; flash.rectTransform.sizeDelta = Vector2.zero;
+            flash.raycastTarget = true;   // nothing is pressed while the next system is built
+        }
+
+        void Flash(in JumpDrive state, int crossTicks)
         {
             if (seenJumps < 0) seenJumps = state.Jumps;
             if (state.Jumps != seenJumps)
             {
                 seenJumps = state.Jumps;
-                if (!flashRoot)
-                {
-                    flashRoot = UiRoot.Create("Jump flash", FlashOrder, transform);
-                    flash = Kit.Rect("Flash", flashRoot.Full, 0, 0, 0, 0).gameObject.AddComponent<Image>();
-                    flash.rectTransform.anchorMin = Vector2.zero; flash.rectTransform.anchorMax = Vector2.one; flash.rectTransform.sizeDelta = Vector2.zero;
-                    flash.raycastTarget = true;   // nothing is pressed while the next system is built
-                }
-                flashFrom = Time.unscaledTime;
+                MakeFlash();
+                flashFrom = Time.unscaledTime - (crossing ? .9f * tuning.FlashSeconds : 0f);   // the end of a crossing goes on from the wash it reached
+                crossing = false;
+            }
+            if (!state.Holing) crossing = false;   // a crossing cut short (the ship was lost) leaves nothing for the next jump's flash
+            if (state.Charging && state.Holing)
+            {
+                // a crossing: the screen washes toward the hologram's light over the whole crossing (the tunnel's own look is a later card); the flash of the arrival follows
+                MakeFlash();
+                var w = Mathf.Clamp01((state.Charge + 1f) / crossTicks);
+                flash.color = Color.Lerp(new Color(.37f, .88f, 1f, 0f), new Color(.85f, .97f, 1f, .92f), w * w);
+                flash.enabled = true;
+                crossing = true;
+                return;
             }
             if (flash == null) return;
             var t = flashFrom < 0f ? 2f : (Time.unscaledTime - flashFrom) / tuning.FlashSeconds;   // up to white in flashSeconds (the next system is built then), and back down in as long when nothing comes: the flash never locks the game

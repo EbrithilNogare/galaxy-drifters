@@ -243,6 +243,7 @@
     "startX": 260, "startY": 40, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
+    "hole": { "to": "kilns", "radius": 15 },
     "backdrop": [
       { "id": "hole",  "model": "hole_black",   "layer": "planets", "x": 0, "y": 0, "depth": 20, "size": 30, "tint": "#ffffff", "mute": 0.0 },
       { "id": "dregs", "body": "Dregs", "model": "planet_rocky", "layer": "planets", "x": -150, "y": -110, "depth": 160, "size": 6, "tint": "#5f5650", "mute": 0.55 },
@@ -262,5 +263,25 @@
       { "class": "mili", "count": 2 },
       { "class": "bigs", "count": 1 }
     ]
+  },
+  {
+    "id": "kilns", "name": "The Kilns", "star": "blue giant", "zone": "frontier", "stationless": true,
+    "bodies": [
+      { "name": "Cinder", "type": "rocky", "au": 1.5, "period": 212.2, "l0": 30.0,  "e": 0.02, "peri": 80.0 },
+      { "name": "Flue",   "type": "gas",   "au": 2.5, "period": 456.6, "l0": 200.0, "e": 0.03, "peri": 10.0 },
+      { "name": "The Ash", "type": "belt", "au": 3.2 }
+    ],
+    "backdropBodies": [],
+    "startX": -350, "startY": 120, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",    "sun": "blue-giant", "layer": "planets", "x": 70, "y": 40, "depth": 190, "size": 22 },
+      { "id": "cinder", "body": "Cinder", "model": "planet_rocky", "layer": "planets", "x": -160, "y": -90, "depth": 160, "size": 7, "tint": "#8a6a58", "mute": 0.5 },
+      { "id": "flue",   "body": "Flue",   "model": "planet_gas",   "layer": "planets", "x": 120, "y": -20, "depth": 120, "size": 26, "tint": "#c8b9a8", "mute": 0.65 }
+    ],
+    "homes": [],
+    "cast": [],
+    "encounters": []
   }
 ]

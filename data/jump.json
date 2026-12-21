@@ -1,8 +1,10 @@
 [
   { "id": "default", "chargeSeconds": 10, "ringStart": 0.8, "arrive": 0.9, "arcDegrees": 60,
     "hitEvents": ["ship.struck"], "shotEvents": ["laser.shot"], "giveEvents": ["mission.gave:jump-drive"],
+    "crossSeconds": 10, "crossEvents": ["mission.gave:crossing"], "lossEvents": ["ship.destroyed"],
     "noticeSeconds": 3, "flashSeconds": 0.6,
     "noDrive": "No jump drive yet. Earth sends none.",
+    "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
     "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
     "noArc": "Not in a jump arc: fly to the outer ring, toward a neighbour.",
     "hit": "Jump cancelled: the ship was hit.",
