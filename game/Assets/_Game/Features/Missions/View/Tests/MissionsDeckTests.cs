@@ -162,7 +162,7 @@ namespace GD.Features.Missions.View.Tests
             Assert.AreEqual(0, Named("Dot").Length);
         }
 
-        UiButton SkipKey() => hud.FrameRoot.GetComponentsInChildren<UiButton>(true).FirstOrDefault(b => b.GetComponentsInChildren<UiText>(true).Any(t => t.Text == "Skip lesson"));
+        UiButton SkipKey() => hud.FrameRoot.GetComponentsInChildren<UiButton>(true).FirstOrDefault(b => b.name == "Button Skip lesson");
 
         [Test]
         public void WhileATeachingStepIsOpenTheActiveCardHasASkipLessonKeyThatEndsTheChainWithoutTheCommsCard()
