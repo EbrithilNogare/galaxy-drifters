@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Drifters: design choices</title>
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as real renders from the game (filmstrips of frames). The user picks one variant per slot and leaves a note; picks are saved. First topic: the jump and black-hole crossing animation, six looks.">
+<style>
+:root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:22px 20px 8px;max-width:1500px;margin:0 auto}
+h1{margin:0 0 4px;font-size:24px;letter-spacing:.04em;text-transform:uppercase;color:var(--cy)}
+.muted{color:var(--dim);margin:0}
+#say{min-height:1.4em;color:var(--am);font-size:13px}
+main{max-width:1500px;margin:0 auto;padding:0 20px 80px}
+section.topic{margin:26px 0 40px}
+section.topic>h2{font-size:19px;margin:0 0 4px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.slot{margin:22px 0 6px;font-size:14px;color:var(--cy);text-transform:uppercase;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(620px,1fr));gap:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+article.v{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;position:relative}
+article.v.pick{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+article.v h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:center}
+article.v h3 i{font-style:normal;background:var(--line);color:var(--tx);border-radius:3px;padding:0 7px;font-size:13px}
+article.v img{width:100%;height:auto;display:block;border:1px solid #14323f;background:#000;cursor:zoom-in;image-rendering:auto}
+article.v.big{grid-column:1/-1}
+article.v.big img{cursor:zoom-out}
+article.v p{margin:6px 0 0;font-size:13.5px}
+article.v p b{color:var(--dim);font-weight:600;margin-right:6px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+button.pk{background:#102a38;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:38px}
+button.pk[aria-pressed=true]{background:var(--ok);color:#03130c;border-color:var(--ok);font-weight:700}
+button.pk:disabled{opacity:.45;cursor:default}
+textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px;font:inherit;font-size:13px;resize:vertical}
+.sum{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
+.sum b{color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+<h1>Design choices</h1>
+<p class="muted">Variants with real pictures from the game. Press a pick button on the variant you want; a note below each topic is for mixes and changes. Click a picture to enlarge it.</p>
+<div id="say"></div>
+</header>
+<main id="topics"></main>
+<script>
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, judge, imgs {slot: file}. Add a topic = add an entry (and its pictures under pics/). */
+const TOPICS=[
+{id:'jump-look',card:'#285',name:'Jump and crossing animation',
+ q:'What the screen does during the 10 s charge of a jump, and as the next system is built under it. A jump to the next system is calmer (cyan and white); a crossing to another galaxy is heavier (violet and amber, wobble). Each strip: progress 0, .2, .4, .6, .8, covered (the next system builds here), and the arrival fading out. Ship, HUD and the real Sol picture behind.',
+ slots:[{id:'jump',label:'Pick for a jump to the next system',img:'jump'},{id:'cross',label:'Pick for a crossing to another galaxy',img:'cross'}],
+ variants:[
+ {id:'lane',name:'Lane',what:'Parallel star streaks run along the ship\'s heading; the ship stays crisp and a wake trails behind.',judge:'Best fit for a top-down game. The crossing is clearly heavier.'},
+ {id:'streaks',name:'Streaks',what:'Stars stretch into radial hyperspeed lines from the centre, then a clean white-out.',judge:'The most hyperspace. The violet and amber crossing reads a little like fireworks.'},
+ {id:'rings',name:'Rings',what:'Hexagon rings rush toward you like a tunnel, cyan to white.',judge:'Fits the hologram look. The first frames are dense and heavy.'},
+ {id:'pulse',name:'Pulse',what:'A shockwave ring expands from the ship and shoves a grid of dots, then white.',judge:'Clean and distinctive. About the last 15% is a flat pale wash.'},
+ {id:'pixels',name:'Pixel sweep',what:'A pixel-block wipe in the GUI\'s own pixel style, with a good dissolve on arrival.',judge:'Reads as GUI art. The screen is mostly white from 0.6, so the second half shows little.'},
+ {id:'fold',name:'Fold',what:'The picture pinches to a slit, a line and a point, then blooms open on the new system.',judge:'Weakest: reads as a CRT switching off, and the picture is hidden from about 0.5.'}
+ ]}
+];
+const $=id=>document.getElementById(id);
+const say=t=>{$('say').textContent=t;};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const picks={};let db=null;
+function build(){
+ for(const t of TOPICS){
+  const sec=el('section','topic');sec.id=t.id;
+  sec.append(el('h2','',t.card+'  '+t.name),el('p','muted',t.q));
+  const sum=el('div','sum');sum.id='sum-'+t.id;sec.append(sum);
+  for(const s of t.slots){
+   sec.append(el('div','slot',s.label));
+   const grid=el('div','grid');
+   t.variants.forEach((v,i)=>{
+    const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
+    const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
+    const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.id+' filmstrip';img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
+    img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);
+    const p1=el('p');p1.append(el('b','','Look'),document.createTextNode(v.what));a.append(p1);
+    const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);
+    const row=el('div','row');const b=el('button','pk','Pick '+v.name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>save(t.id+'-'+s.id,{variant:(picks[t.id+'-'+s.id]||{}).variant===v.id?'':v.id}));row.append(b);a.append(row);
+    grid.append(a);
+   });
+   sec.append(grid);
+  }
+  sec.append(el('div','slot','Notes for this topic (mixes, changes, a look to try)'));
+  const ta=el('textarea');ta.rows=3;ta.id='note-'+t.id;ta.placeholder='e.g. Lane for jumps, Rings for crossings but lighter';let tm;
+  ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(t.id+'-note',{note:ta.value}),700);});sec.append(ta);
+  $('topics').append(sec);
+ }
+}
+function paint(){
+ for(const t of TOPICS){
+  const parts=[];
+  for(const s of t.slots){
+   const cur=(picks[t.id+'-'+s.id]||{}).variant||'';
+   for(const v of t.variants){const a=$(t.id+'-'+s.id+'-'+v.id),on=cur===v.id;a.classList.toggle('pick',on);const b=a.querySelector('button.pk');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Picked':'Pick '+v.name;b.disabled=!db;}
+   const v=t.variants.find(x=>x.id===cur);parts.push(s.label.replace('Pick for ','')+': '+(v?v.name:'not picked'));
+  }
+  const sum=$('sum-'+t.id);sum.textContent='';sum.append(document.createTextNode('Picks so far, '));parts.forEach((p,i)=>{if(i)sum.append(document.createTextNode(' · '));const [k,val]=p.split(': ');sum.append(document.createTextNode(k+': '));sum.append(el('b','',val));});
+  const ta=$('note-'+t.id);ta.disabled=!db;if(document.activeElement!==ta)ta.value=(picks[t.id+'-note']||{}).note||'';
+ }
+}
+async function save(id,patch){
+ if(!db)return;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
+ try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}
+}
+build();paint();say('Connecting…');
+(async()=>{
+ db=window.claude?await claude.use('db'):null;
+ if(!db){say('Open this page on claude.ai, signed in, to save your picks. The pick buttons are off here.');paint();return;}
+ const slow=setTimeout(()=>say('Still loading the saved picks…'),10000);
+ db.collection('picks').onSnapshot(s=>{clearTimeout(slow);for(const d of s.docs)picks[d.id]=d.data();say('');paint();},e=>{clearTimeout(slow);say('Could not load picks: '+(e&&e.message||'error'));});
+ paint();
+})();
+</script>
+</body>
+</html>
