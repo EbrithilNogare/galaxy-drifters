@@ -49,48 +49,15 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, judge, imgs {slot: file}. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'jump-look',card:'#285',name:'Jump and crossing animation',
- q:'What the screen does during the 10 s charge of a jump, and as the next system is built under it. A jump to the next system is calmer (cyan and white); a crossing to another galaxy is heavier (violet and amber, wobble). Each strip: progress 0, .2, .4, .6, .8, covered (the next system builds here), and the arrival fading out. Ship, HUD and the real Sol picture behind.',
- slots:[{id:'jump',label:'Pick for a jump to the next system',img:'jump'},{id:'cross',label:'Pick for a crossing to another galaxy',img:'cross'}],
+{id:'jump-look',card:'#285',name:'Crossing animation: the black hole',
+ q:'The jump to the next system is decided: Streaks (built). Now the 10 s crossing to another galaxy; you asked for something more like a black hole. Four new looks, violet and amber, against the Streaks crossing the game has now. Each strip: progress 0, .2, .4, .6, .8, covered (the next galaxy builds here), and the arrival fading out. Ship, HUD and the real Sol picture behind.',
+ slots:[{id:'cross',label:'Pick for a crossing to another galaxy',img:'cross'}],
  variants:[
- {id:'lane',name:'Lane',what:'Parallel star streaks run along the ship\'s heading; the ship stays crisp and a wake trails behind.',judge:'Best fit for a top-down game. The crossing is clearly heavier.'},
- {id:'streaks',name:'Streaks',what:'Stars stretch into radial hyperspeed lines from the centre, then a clean white-out.',judge:'The most hyperspace. The violet and amber crossing reads a little like fireworks.'},
- {id:'rings',name:'Rings',what:'Hexagon rings rush toward you like a tunnel, cyan to white.',judge:'Fits the hologram look. The first frames are dense and heavy.'},
- {id:'pulse',name:'Pulse',what:'A shockwave ring expands from the ship and shoves a grid of dots, then white.',judge:'Clean and distinctive. About the last 15% is a flat pale wash.'},
- {id:'pixels',name:'Pixel sweep',what:'A pixel-block wipe in the GUI\'s own pixel style, with a good dissolve on arrival.',judge:'Reads as GUI art. The screen is mostly white from 0.6, so the second half shows little.'},
- {id:'fold',name:'Fold',what:'The picture pinches to a slit, a line and a point, then blooms open on the new system.',judge:'Weakest: reads as a CRT switching off, and the picture is hidden from about 0.5.'}
- ]},
-{id:'earth-voice',card:'#4',name:'How Earth sounds in the missions',
- q:'The chapter-1 asks from Earth, in three tones. The world stays dark and calm; Earth keeps a little dry corporate humour (docs/design/09-world.md, Voice). Pick one tone per mission, or write a mix in the note (for example: A for the Mining Office, C for Survey). The history lines (what the page says afterwards) stay as they are.',
- slots:[
-  {id:'m1',label:'Pick for Night shift (Mining Office, collect Iron)'},
-  {id:'m2',label:'Pick for Past Mars (Control, deliver parts)'},
-  {id:'m3',label:'Pick for Copper from the Narrows (Mining Office, collect)'},
-  {id:'m4',label:'Pick for An impossible star (Survey, find)'},
-  {id:'m5',label:'Pick for The Sieve (Control, hunt)'},
-  {id:'m6',label:'Pick for A pulse in the Fence (Survey, find, secret)'}],
- variants:[
-  {id:'memo',name:'The memo',what:'Forms, policy and soft threats said in the voice of an office. The funniest; the humour grows as the danger does.',texts:{
-   m1:'Mining Office, Form 12-B. Please bring Iron to Earth Station before the cities on the water finish being cold. Thank you for your continued engagement.',
-   m2:'Control. Parts for the miners past Mars, please. They have missed their check-in. By policy a missed check-in is a conversation to be had in person.',
-   m3:'Mining Office. 200 Copper from the Narrows. The charts there are three hundred years old and, in the spirit of continuous improvement, wrong. Please trust your eyes.',
-   m4:'Survey. Our charts list a system in the Fence as not possible. Please attend and confirm. Please do not take this personally; we have not.',
-   m5:'Control. The Wakeful have closed the Sieve. Please reopen it. Earth regrets that no one else is available. Earth has checked twice.',
-   m6:'Survey. Something in that system pulses every eleven minutes, for nobody, and has filed no report. Please locate it. Carefully. This is a request, not a request.'}},
-  {id:'dry',name:'Deadpan (today)',what:'Short, plain, one dry turn at the end. What the game says now.',texts:{
-   m1:'Bring Iron to Earth Station. The cities on the water are cold tonight.',
-   m2:'Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.',
-   m3:'200 Copper from the Narrows. The charts there are old. Trust your eyes.',
-   m4:'The Fence has a system our charts call impossible. Go and tell us we are wrong.',
-   m5:'The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.',
-   m6:'Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.'}},
-  {id:'warm',name:'The tired office',what:'Overworked people who like you and say so sideways. Warmer, quieter jokes; the worry shows.',texts:{
-   m1:'Iron, please. The cities on the water are cold, and the night shift has started wearing its coats indoors.',
-   m2:'These parts go to the miners past Mars. They have not answered in a day. Probably the radio. Probably. Take the good parts.',
-   m3:'200 Copper from the Narrows, please. The charts are old. Everyone who made them is older. Trust your eyes.',
-   m4:'There is a system in the Fence our charts call impossible. Fly there and tell us we are wrong. Nobody here would mind being wrong.',
-   m5:'The Wakeful have closed the Sieve. Open it. Earth is sorry it is you. Earth would like you to come back.',
-   m6:'Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.'}}
+ {id:'swirl',name:'Swirl',what:'Stars and dust wind into a dark centre; a thin tilted accretion ring and a photon halo grow round it, then the dark swallows the screen.',judge:'Reads as a ringed planet in the middle frames. Calm, the least violent.'},
+ {id:'lens',name:'Lens',what:'A dark disc grows with a thin amber photon ring and a violet halo; stars bend into arcs around it, then the ring flares to a pale white-violet.',judge:'The most literal black hole. Clean and readable; the end is a bright wash.'},
+ {id:'maw',name:'Maw',what:'The world becomes a spiral funnel of rings that run inward; a pit grows from the middle until the screen is black.',judge:'The strongest feeling of falling in. Busiest and loudest; ends black.'},
+ {id:'horizon',name:'Horizon',what:'The edges darken, a thin bright ring around a black shadow with a glare line and jets appears, then it shrinks to a point and blooms to white-violet.',judge:'Elegant and cinematic. The ship stays visible in the shadow until late.'},
+ {id:'streaks',name:'Streaks (now)',what:'The jump\'s hyperspeed lines, heavier and violet.',judge:'What the game does today: fine, but not a black hole.'}
  ]},
 {id:'intro-script',card:'#245',name:'The intro film: the HR training',
  q:'A 30-60 s skippable film on the first start, from Earth\'s Mining Office, made of the game\'s own 3D models with text lines over them. It must show mining and fighting, once the ship opening from below as ore rises in (the only shot from below). Three scripts, seven shots each. Pick one (or mix in the note); the shots are then storyboarded with renders.',

@@ -17,17 +17,17 @@ GDD.story = {
   // secret = Earth cannot know what it gives, so the reward shows as unknown. ask = what Earth tells you, learn = the line for your history page, gives = the technology it unlocks (it also needs a level).
   missions: [
     { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Night shift", goal: "Bring Iron to Earth Station", n: 115, place: "sol", pic: ["resource", "iron"],
-      ask: "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.", learn: "Earth stopped growing anything in the ground eighty years ago." },
+      ask: "Bring 115 Iron to Earth Station, please. The cities on the water are cold, and the night shift has started wearing its coats indoors.", learn: "Earth stopped growing anything in the ground eighty years ago." },
     { thread: "milky", at: "milky", kind: "deliver", from: "control", name: "Past Mars", goal: "Carry the parts past Mars", place: "sol", pic: ["resource", "boards"],
-      ask: "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.", learn: "They were fine. They were listening to something.", gives: "Jump drive" },
+      ask: "Carry these parts to the miners past Mars. They have not answered in a day. Probably the radio. Probably. Take the good parts.", learn: "They were fine. They were listening to something.", gives: "Jump drive" },
     { thread: "milky", at: "milky", kind: "collect", from: "mining", name: "Copper from the Narrows", goal: "Bring Copper", n: 200, place: "narrows", pic: ["resource", "copper"],
-      ask: "200 Copper from the Narrows. The charts there are old. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
+      ask: "200 Copper from the Narrows, please. The charts are old. Everyone who made them is older. Trust your eyes.", learn: "The Narrows were charted three hundred years ago. The charts were already wrong." },
     { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "An impossible star", goal: "Fly to the impossible star", place: "fence", pic: ["resource", "quartz"],
-      ask: "The Fence has a system our charts call impossible. Go and tell us we are wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
+      ask: "There is a system in the Fence our charts call impossible. Fly there and tell us we are wrong. Nobody here would mind being wrong.", learn: "Planets in exact rings. Moons at exact distances. Nobody makes that by accident." },
     { thread: "milky", at: "milky", kind: "hunt",    from: "control", name: "The Sieve", goal: "Destroy Wakeful in the Sieve", n: 5, place: "sieve", pic: ["ship", "mili"],
-      ask: "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.", learn: "The Wakeful were not guarding the Sieve. They were guarding the road behind it." },
+      ask: "The Wakeful have closed the Sieve. Open it. Earth is sorry it is you. Earth would like you to come back.", learn: "The Wakeful were not guarding the Sieve. They were guarding the road behind it." },
     { thread: "milky", at: "milky", kind: "find",    from: "survey", name: "A pulse in the Fence", goal: "Find the source of the pulse", secret: true, place: "fence", pic: ["resource", "relic"],
-      ask: "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
+      ask: "Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.", learn: "Something older than Earth taught your ship a road through a black hole. It taught only yours.", gives: "Crossing black holes" },
 
     { thread: "ember",  at: "ember",  kind: "find",    name: "The other side", goal: "Look around the Kilns", place: "kilns", pic: ["resource", "aurelite"],
       ask: "We can still hear you. Barely. Tell us what you see.", learn: "Blue giants, and two kinds of station. Neither was built for people." },

@@ -1902,7 +1902,7 @@ window.GDD_DATA = {
    "n": 115,
    "station": "Earth Station",
    "lode": 600,
-   "ask": "Bring 115 Iron to Earth Station. The cities on the water are cold tonight.",
+   "ask": "Bring 115 Iron to Earth Station, please. The cities on the water are cold, and the night shift has started wearing its coats indoors.",
    "learn": "Earth stopped growing anything in the ground eighty years ago.",
    "steps": [
     {
@@ -1973,7 +1973,7 @@ window.GDD_DATA = {
    },
    "gives": "jump-drive",
    "givesName": "Jump drive",
-   "ask": "Carry these parts to the miners past Mars. They have not answered for a day. Maybe their radio.",
+   "ask": "Carry these parts to the miners past Mars. They have not answered in a day. Probably the radio. Probably. Take the good parts.",
    "learn": "They were fine. They were listening to something."
   },
   {
@@ -1991,7 +1991,7 @@ window.GDD_DATA = {
    "needs": {
     "fuel": 2
    },
-   "ask": "200 Copper from the Narrows. The charts there are old. Trust your eyes.",
+   "ask": "200 Copper from the Narrows, please. The charts are old. Everyone who made them is older. Trust your eyes.",
    "learn": "The Narrows were charted three hundred years ago. The charts were already wrong."
   },
   {
@@ -2011,7 +2011,7 @@ window.GDD_DATA = {
    "needs": {
     "fuel": 2
    },
-   "ask": "The Fence has a system our charts call impossible. Go and tell us we are wrong.",
+   "ask": "There is a system in the Fence our charts call impossible. Fly there and tell us we are wrong. Nobody here would mind being wrong.",
    "learn": "Planets in exact rings. Moons at exact distances. Nobody makes that by accident."
   },
   {
@@ -2028,7 +2028,7 @@ window.GDD_DATA = {
    "needs": {
     "fuel": 4
    },
-   "ask": "The Wakeful have closed the Sieve. Open it. Earth regrets it cannot send anyone else. Earth has checked.",
+   "ask": "The Wakeful have closed the Sieve. Open it. Earth is sorry it is you. Earth would like you to come back.",
    "learn": "The Wakeful were not guarding the Sieve. They were guarding the road behind it."
   },
   {
@@ -2052,7 +2052,7 @@ window.GDD_DATA = {
    },
    "gives": "crossing",
    "givesName": "Crossing black holes",
-   "ask": "Something in the impossible system is sending a pulse of energy, every eleven minutes, for nobody. We cannot tell what it is. Go and look. Carefully.",
+   "ask": "Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.",
    "learn": "Something older than Earth taught your ship a road through a black hole. It taught only yours."
   }
  ],
