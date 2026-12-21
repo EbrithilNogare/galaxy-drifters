@@ -57,7 +57,7 @@ namespace GD.Features.Missions.Sim
             if (n.Fuel > 0)
             {
                 if (ship.Fuel >= n.Fuel) rows.Add(Row("Fuel cells", n.Fuel, ship.Fuel, ReadyState.Ok, null));
-                else rows.Add(Row("Fuel cells", n.Fuel, ship.Fuel, ReadyState.Fix, ship.FuelMax < n.Fuel ? "Upgrade the Cell store in the Lab" : n.Fuel - ship.Fuel == 1 ? "Craft one in the Lab" : "Craft " + Num(n.Fuel - ship.Fuel) + " in the Lab"));
+                else rows.Add(Row("Fuel cells", n.Fuel, ship.Fuel, ReadyState.Fix, ship.FuelMax < n.Fuel ? "Upgrade the Cell store in the Lab" : n.Fuel - ship.Fuel == 1 ? "Buy one at a station or craft one in the Lab" : "Buy " + Num(n.Fuel - ship.Fuel) + " at a station or craft them in the Lab"));
             }
             if (n.Weapons)
             {

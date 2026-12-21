@@ -44,14 +44,14 @@ namespace GD.Features.Missions.Tests
             ship.Fuel = 0;
             var rows = Rows(new Needs(0, null, 0, 1, false), ship);
             Assert.That(rows.Single().State, Is.EqualTo(ReadyState.Fix));
-            Assert.That((rows[0].Asks, rows[0].Have, rows[0].FixText), Is.EqualTo(("1", "0", "Craft one in the Lab")));
+            Assert.That((rows[0].Asks, rows[0].Have, rows[0].FixText), Is.EqualTo(("1", "0", "Buy one at a station or craft one in the Lab")));
             Assert.That(Readiness.Chip(rows, out var worst), Is.EqualTo("1 FIX"));
             Assert.That(worst, Is.EqualTo(ReadyState.Fix));
 
             ship.Level = 2;
             rows = Rows(new Needs(5, null, 0, 2, false), ship);
             Assert.That(rows.Select(r => r.State), Is.All.EqualTo(ReadyState.Fix));
-            Assert.That(rows[1].FixText, Is.EqualTo("Craft 2 in the Lab"));
+            Assert.That(rows[1].FixText, Is.EqualTo("Buy 2 at a station or craft them in the Lab"));
             Assert.That(Readiness.Chip(rows, out _), Is.EqualTo("2 FIX"), "the number is the rows to mend");
 
             ship.FuelMax = 1;

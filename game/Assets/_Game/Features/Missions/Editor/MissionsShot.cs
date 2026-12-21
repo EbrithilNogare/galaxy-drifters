@@ -163,6 +163,7 @@ namespace GD.Features.Missions.Editor
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-missions", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Main); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "sieve-hud-phone", h => h.Close());
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-hud", h => h.Close());
                 HudShot.Go(root, hud, false);
             });
         }

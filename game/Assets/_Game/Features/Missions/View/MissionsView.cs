@@ -36,6 +36,25 @@ namespace GD.Features.Missions.View
         /// a step without a check ("rest") leaves the line to the tracked order: "Night shift  50/115 Iron"; empty when nothing is tracked.</summary>
         static string Tracked(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
         {
+            var line = TrackedText(view, missions, sim, player);
+            return line.Length == 0 ? line : line + Way(view, missions, sim, player);
+        }
+
+        /// <summary>When the tracked order's open step is in another system, the way there: " - 4 jumps, 4 cells" (and ", have 1" while the store holds fewer cells than that); nothing when it is here or there is no way.</summary>
+        internal static string Way(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
+        {
+            if (view.Hud.JumpsTo == null || !Of(sim, player, out var o)) return "";
+            var m = o.Track == null || o.Track == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
+            var system = m != null ? OrderFlags.Where(m, o, Home(view), res => Hold.Count(sim.World, player, res)) : o.Track != null ? Home(view) : null;
+            var jumps = system == null ? 0 : view.Hud.JumpsTo(system);
+            if (jumps < 1) return "";
+            var words = " - " + jumps + (jumps == 1 ? " jump, 1 cell" : " jumps, " + jumps + " cells");
+            var cells = sim.World.Find<Cells>();
+            return cells != null && cells.Has(player) && cells.Get(player).Count < jumps ? words + ", have " + cells.Get(player).Count : words;
+        }
+
+        static string TrackedText(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
+        {
             if (!Of(sim, player, out var o)) return "";
             var step = MissionsFeature.OpenStep(missions, o);
             if (step != null && step.Check != MissionStep.None)

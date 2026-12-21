@@ -13,6 +13,21 @@ namespace GD.Features.Map.View
         {
             var plan = new MapPlan(view.Data);
             var state = new MapState();
+            string lastFrom = null, lastTo = null;   // the HUD asks every frame: the route is worked out again only when the pair changes
+            var lastJumps = -1;
+            view.Hud.JumpsTo = id =>
+            {
+                var here = view.Hud.Here?.Id;
+                if (here == null) return -1;
+                if (here != lastFrom || id != lastTo)
+                {
+                    var from = plan.SystemIndex(here);
+                    var to = plan.SystemIndex(id);
+                    lastJumps = from < 0 || to < 0 ? -1 : MapPlan.Jumps(plan.Route(from, to));
+                    lastFrom = here; lastTo = id;
+                }
+                return lastJumps;
+            };
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MapScreen>().Init(view, plan, state, big));
         }
     }

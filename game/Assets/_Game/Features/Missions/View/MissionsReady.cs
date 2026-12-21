@@ -42,7 +42,7 @@ namespace GD.Features.Missions.View
 
         static ReadyState Worst(List<ReadyRow> rows) { Readiness.Chip(rows, out var worst); return worst; }
 
-        /// <summary>The first row that is not met, in a line for a phone's card header ("Fuel cells: have 1 of 2. Craft one in the Lab"); null when READY.</summary>
+        /// <summary>The first row that is not met, in a line for a phone's card header ("Fuel cells: have 1 of 2. Buy one at a station or craft one in the Lab"); null when READY.</summary>
         static string FixLine(List<ReadyRow> rows)
         {
             ReadyRow? pick = null;
