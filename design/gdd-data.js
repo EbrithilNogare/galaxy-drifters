@@ -170,8 +170,8 @@ window.GDD = {
   },
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
   bosses: [
-    { id: "oru",   name: "Oru",           of: "raiders", ship: "bigs", at: "fence" },
-    { id: "quiet", name: "The Quiet One", of: "raiders", ship: "maxf", at: "fence" },
+    { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence" },
+    { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence" },
     { id: "krett", name: "",              of: "krett",                 at: "trikk" },
     { id: "wenna", name: "",              of: "wenna",                 at: "wehla" },
     { id: "oolm",  name: "",              of: "oolm",                  at: "lohun" },

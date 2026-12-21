@@ -46,7 +46,10 @@ Never heavy runs or loops on the user's PC. `playtester` runs once, at the end o
 | 3D models | you, with the `modeler` skill |
 | Review | reviewer, sonnet, high; opus for saves, security, Core |
 
-Pass `model` and `effort` in every call. One builder at a time; two only in worktrees, on different files, never two with Unity.
+Pass `model` and `effort` in every call. Never just wait (user, 2026-12-22): while a builder, gate or CI run goes, other stories run too.
+- **Lanes:** one builder in the main folder holds Unity; one or two more in worktrees (`isolation: "worktree"`) on files nobody else touches (Sim, data, tools, server), no Unity, checked by dotnet tests; you build models, briefs and design choices meanwhile.
+- Only one lane at a time changes the save form (`Core/Sim/Save*.cs`). Lanes do not write agent memory; they report lessons.
+- Taking a lane in: apply its diff to `main` when the Unity lane is free, regenerate the generated files, compile, pictures, gate, commit; one story, one commit. Then remove the worktree.
 
 ## Brief
 ```
