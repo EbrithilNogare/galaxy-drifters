@@ -8,6 +8,10 @@ How the code is built: `docs/architecture.md`. How to test and look: `docs/testi
 - Files at most 300 lines. New content is data in `data/`, not code.
 - Engine-free code (`Core/Sim`, `Data`, later `Features/*/Sim`) is built and tested outside Unity too: `node tools/dotnet.js test` (NUnit 4 tests in `Tests~/`, which Unity ignores).
 
+## What belongs to a thing in the world lives in the world
+- A label, bracket, bar, marker or warning that follows a ship, rock, station or place is a 3D object (a world-space canvas or a mesh, parented to it or put at its world position), never a screen-space canvas moved every frame from `WorldToScreenPoint` / `WorldToViewportPoint`: that flickers against the thing it marks (user rule 2026-12-21).
+- Screen space is for the HUD and the screens only. Core/View `ShipLabels` is the model: one shared 3D label class, drawn through the camera at one size on screen.
+
 ## Never hand-edit Unity's files
 - Scenes (`.unity`), prefabs, `.asset`, `.mat`, `ProjectSettings/`, `Packages/packages-lock.json` and the other YAML Unity writes: they hold GUIDs and file ids that a text edit breaks silently.
 - **Packages:** add, remove or change one package line in `Packages/manifest.json`; a PC session then runs Unity `compile`, which writes `packages-lock.json`; commit both. Never hand-edit the lock.
