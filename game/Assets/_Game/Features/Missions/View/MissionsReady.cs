@@ -40,6 +40,37 @@ namespace GD.Features.Missions.View
             Kit.Text(parent, text, left + 5 * z, y + z, c, z);
         }
 
+        static ReadyState Worst(List<ReadyRow> rows) { Readiness.Chip(rows, out var worst); return worst; }
+
+        /// <summary>The first row that is not met, in a line for a phone's card header ("Fuel cells: have 1 of 2. Craft one in the Lab"); null when READY.</summary>
+        static string FixLine(List<ReadyRow> rows)
+        {
+            ReadyRow? pick = null;
+            foreach (var r in rows) if (r.State == ReadyState.Cannot) { pick = r; break; }
+            if (pick == null) foreach (var r in rows) if (r.State == ReadyState.Fix) { pick = r; break; }
+            if (pick == null) return null;
+            var p = pick.Value;
+            return p.What + ": have " + p.Have + " of " + p.Asks + (p.FixText != null ? ". " + p.FixText : "");
+        }
+
+        /// <summary>The Payment block in one line, the same words: "5000 LD / XP / technology ???".</summary>
+        string PayLine(in Orders o, Brief b)
+        {
+            var main = b.Main;
+            var s = b.Lode > 0 ? b.Lode + " LD" : "No lode";
+            s += " / XP";
+            if (b.IsMain && main.GivesName != null) s += " / " + (main.Secret || b.Deliver && o.Progress < 1 ? "technology ???" : main.GivesName);
+            return s;
+        }
+
+        /// <summary>The text cut with ".." when it is wider than <paramref name="w"/> units at the screen's size.</summary>
+        string Cut(string s, int w)
+        {
+            if (UiFont.WidthUnits(s, z) <= w) return s;
+            while (s.Length > 1 && UiFont.WidthUnits(s + "..", z) > w) s = s.Substring(0, s.Length - 1);
+            return s.TrimEnd() + "..";
+        }
+
         /// <summary>The Support block's lines: what an order asks, what the ship has and OK / MISSING / CANNOT, with the way out under a line that is not met.</summary>
         int ReadyLines(List<ReadyRow> rows, int x, int y, int w)
         {

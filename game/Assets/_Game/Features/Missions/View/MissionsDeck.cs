@@ -135,6 +135,14 @@ namespace GD.Features.Missions.View
             int size = h >= 240 && UiFont.WidthUnits(b.Title, 4) + chipW + 36 <= w ? 4 : 2, line = size * UiFont.Cap, head = 10 + line + 8;
             Kit.Text(frame.transform, b.Title, 10, 10, Palette.White, size);
             Chip(frame.transform, rows, w - 10, 10 + (line - 9 * z) / 2f, 1);
+            string fix = FixLine(rows), pay = PayLine(o, b);   // two fixed lines under the title; the payment goes first when the scroll would get under about four lines
+            int step = 11 * z, room = h - 8 - 4;
+            if (room - (head + (fix != null ? step : 0) + step) < 44 * z) pay = null;
+            if (room - (head + (fix != null ? step : 0)) < 44 * z) fix = null;
+            int lineY = head - 1;
+            if (fix != null) { Kit.Text(frame.transform, Cut(fix, w - 20), 10, lineY, StateColour(Worst(rows)), z); lineY += step; }
+            if (pay != null) { Kit.Text(frame.transform, Cut(pay, w - 20), 10, lineY, Palette.Dim, z); lineY += step; }
+            head = fix != null || pay != null ? lineY + 3 : head;
             Kit.Rule(frame.transform, 8, head, w - 16, .25f);
 
             var scroll = UiScroll.Make(frame.transform, 0, head + 4, w, h - head - 8);

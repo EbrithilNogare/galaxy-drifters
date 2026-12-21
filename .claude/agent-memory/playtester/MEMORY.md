@@ -1,4 +1,6 @@
 # Playtester memory
 Lessons about how to play and judge here (not project facts: those go to their home). One line each: date — pattern — how to spot it. Under 60 lines.
 2026-12-12 — `npm run sim --png` / `play` fail with "browserType.launch: Executable doesn't exist" — run `npx playwright install chromium` once, rerun; sim `--png` only draws SVG maps, the real look is in `out/play/*/`. A machine check cannot catch it.
+2026-12-21 — `out/build/web` can be days older than HEAD (play then fails steps of new features, e.g. no `jump` in the state) — compare `ls -l out/build/web/Build` with `git log -1`; the newest real pictures are then the editor tests' `out/unity/*.png` (written by Unity test runs, 844x390 phone ones are 2340x1080). A machine check (build stamp in result.json vs git) could catch it.
+2026-12-21 — the scenario runner cannot jump between systems, set a level or load a save, so a whole-chapter walk is impossible there; the chain is only covered by per-mission dotnet tests (`node tools/dotnet.js test --filter ...`, fast). Needs never block (Readiness warns only): "level 14" is a chip, not a gate.
 2026-12-12 — modal screens (Missions) hide the HUD, so a "dot lights on button" cannot be seen in snapshots taken while the modal is open — ask for a snapshot just before opening or after closing, or an expectation on the dot's state.
