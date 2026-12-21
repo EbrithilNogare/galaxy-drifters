@@ -8,7 +8,7 @@ namespace GD.Features.Combat.Sim
     /// the ship, <see cref="Npc.Follow"/>, and fires) and back to Patrol when the ship is gone, has been beyond <see cref="CombatTuning.EnemyForgets"/> for <see cref="CombatTuning.ForgetSeconds"/>, or is in a safe zone.
     /// The zone's rule is Core's <see cref="Place"/> of the ship seen: hostile, sight starts the Alert; neutral (Frontier), only a hit starts the Attack, and only for the ship hit. Every station (Core's <see cref="Dock"/>)
     /// has a safe zone, <see cref="CombatTuning.SafeMargin"/> beyond its circle: no beam burns from or into it, a press on Fire there is refused (<see cref="Fighter.Refused"/>), and an enemy hunting a ship that enters it
-    /// stops there and goes back to patrol. Outside a hostile zone nothing is looked at: an enemy thinks only of the ship it already fights. A ship in a zone whose weapons are locked neither fires nor is fired at.</summary>
+    /// stops there and goes back to patrol. An enemy whose <see cref="Npc.Asleep"/> is set looks at nothing until it is hit. Outside a hostile zone nothing is looked at: an enemy thinks only of the ship it already fights. A ship in a zone whose weapons are locked neither fires nor is fired at.</summary>
     public sealed partial class CombatSystem
     {
         Store<Place> places;
@@ -58,6 +58,7 @@ namespace GD.Features.Combat.Sim
         /// <summary>One tick of an enemy's mind (see the class).</summary>
         void Think(World world, int id, ref Fighter f, Vec2 here)
         {
+            if (world.Npcs.Get(id).Asleep) { f.Alert = 0; return; }   // asleep (Core's Npc.Asleep): it sees nothing until a hit, or the feature that flies it, wakes it
             if (f.Angry)
             {
                 var hunted = world.Npcs.Get(id).Follow;
@@ -92,6 +93,7 @@ namespace GD.Features.Combat.Sim
             f.Angry = true; f.Alert = 0; f.Target = enemy; f.Firing = true;
             ref var n = ref world.Npcs.Get(id);
             n.Follow = enemy; n.Keep = f.Keep > 0 ? f.Keep : range * t.KeepShare;
+            n.Asleep = false;   // a hit wakes it
         }
 
         /// <summary>An angry NPC calms down when the one it follows is gone, or has been beyond forgetting range for <see cref="CombatTuning.ForgetSeconds"/> in a row (and everyone else stays calm).

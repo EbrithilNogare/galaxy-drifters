@@ -28,21 +28,27 @@ namespace GD.Features.Sol.Sim
         public int Home, Member;
         /// <summary>Beyond the near radius of the player (<see cref="PilotTuning.Near"/>): it only drifts round its home.</summary>
         public bool Far;
+        /// <summary>Asleep (a cast entry with "asleep", Pilots.Sleep): it lies still where it was made; Core's <see cref="Npc.Asleep"/> keeps Combat from seeing for it. In the hash and the state only when set.</summary>
+        public bool Asleep;
         /// <summary>Its own random (splitmix64, <see cref="Callsigns.Next"/>): every choice it makes comes from it, never from the Sim's random.</summary>
         public ulong Seed;
 
         public const byte Wander = 0, Arriving = 1, Docked = 2, Leaving = 3, Away = 4;
 
-        internal static ulong Hash(ulong h, in Pilot p) =>
-            SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
+        internal static ulong Hash(ulong h, in Pilot p)
+        {
+            h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(h, p.Class), SimHash.Bits(p.Target)), ((ulong)(uint)p.Wait << 32) | (uint)p.Leg),
                 (SimHash.Bits(p.Heading) << 32) | SimHash.Bits(p.PrevHeading)), ((ulong)p.Mode << 56) | ((ulong)(uint)p.Slot << 24) | (uint)p.Trip),
                 ((ulong)p.Kind << 56) | ((ulong)(p.Far ? 1 : 0) << 48) | ((ulong)(ushort)p.Home << 32) | (uint)p.Member), p.Seed);
+            return p.Asleep ? SimHash.Mix(h, 1UL) : h;   // mixed only when set: a game with no sleeper hashes as before
+        }
 
         internal static void State(in Pilot p, Json e)
         {
             e.Add("pilot", Json.Of(p.Class ?? "")).Add("kind", Json.Of(p.Kind == CastKind.Crew ? "crew" : p.Kind == CastKind.Traffic ? "traffic" : "pilot"))
                 .Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
             if (p.Far) e.Add("far", Json.Of(true));
+            if (p.Asleep) e.Add("asleep", Json.Of(true));
             if (p.Mode != Wander) e.Add("trip", Json.Of(ModeName(p.Mode))).Add("trips", Json.Of(p.Trip));
         }
 
@@ -88,7 +94,8 @@ namespace GD.Features.Sol.Sim
         readonly ShipSpeeds speeds;   // the speed of a class with a standard engine in every slot: what the pilots fly at (a share of it: pilotflight.json)
         readonly Dictionary<string, float> length = new Dictionary<string, float>();     // cells, by ship class
         readonly PilotTuning t;
-        readonly float arrive, turnFrom, legMax, waitMin, waitMax, near2;
+        readonly float arrive, turnFrom, legMax, waitMin, waitMax, near2, wake2;
+        readonly bool sleepy;   // some of the cast sleeps (Pilots.Sleep)
         readonly int thinkTicks, respawnTicks;
         /// <summary>The circle of the system (Core's <see cref="Place"/> as the player has it): nobody of the system is ever outside it, not even a pilot that chases you out (the rim is for the player, <c>Features/Rim</c>).</summary>
         readonly Place circle;
@@ -123,6 +130,8 @@ namespace GD.Features.Sol.Sim
             legMax = t.LegMax * Simulation.TickRate;
             waitMin = t.WaitMin; waitMax = t.WaitMax;
             near2 = t.Near * t.Near;
+            wake2 = t.WakeRange * t.WakeRange;
+            foreach (var m in cast) if (m.Asleep) sleepy = true;
             thinkTicks = Math.Max(1, (int)Math.Round(t.Think * Simulation.TickRate));
             respawnTicks = (int)Math.Round(t.RespawnMinutes * 60f * Simulation.TickRate);
             names = Callsigns.Of(data);
@@ -174,6 +183,7 @@ namespace GD.Features.Sol.Sim
             TrackDock(world);
             Gather(world);
             Roll(sim);
+            if (sleepy) Rouse(world);
             nearCount = 0;
             for (int id = 1; id < world.NextId; id++)
             {
@@ -191,6 +201,7 @@ namespace GD.Features.Sol.Sim
         void Fly(Simulation sim, int id, ref Pilot p, ref Body b, bool think)
         {
             var world = sim.World;
+            if (p.Asleep) { Doze(id, ref p, ref b, think); return; }
             var npc = world.Npcs.Has(id) ? world.Npcs.Get(id) : default;
             if (npc.Follow != 0 && world.Bodies.Has(npc.Follow))
             {

@@ -54,8 +54,10 @@ namespace GD.Features.Sol.Sim
                 p.Target = Pick(sim, home);
                 p.Wait = (int)(sim.Rng.Range(waitMin, waitMax) * Simulation.TickRate);
                 p.Far = !Near(sim.World.Bodies.Get(id).Pos);
+                var npc = Named(sim, id, new Npc { Class = cls, Foe = cast[i].Foe }, cast[i].Friendly, 0, slotOf[i], 0);
+                if (cast[i].Asleep) { Lull(ref p, ref npc); sim.World.Bodies.Get(id).Pos = BerthSpot(i); }
                 pilots.Set(id, p);
-                sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = cls, Foe = cast[i].Foe }, cast[i].Friendly, 0, slotOf[i], 0));
+                sim.World.Npcs.Set(id, npc);
                 made[i] = id;
             }
         }
@@ -84,6 +86,7 @@ namespace GD.Features.Sol.Sim
         int MakeMember(Simulation sim, int i, Vec2 at, int lives)
         {
             var m = cast[i];
+            if (m.Asleep && lives == 0) at = BerthSpot(i);   // a sleeper lies in its berth's ring (Pilots.Sleep)
             var id = sim.World.Create();
             sim.World.Bodies.Set(id, Body.At(at));
             var p = new Pilot { Class = m.Class, Kind = m.Kind, Home = homeOf[i], Member = i, Slot = slotOf[i], Trip = lives, Heading = Heading.North, PrevHeading = Heading.North,
@@ -91,8 +94,10 @@ namespace GD.Features.Sol.Sim
             p.Target = PickIn(homes[homeOf[i]], ref p.Seed);
             p.Wait = Rest(ref p.Seed);
             p.Far = !Near(at);
+            var npc = Named(sim, id, new Npc { Class = m.Class, Foe = m.Foe }, m.Friendly, 0, slotOf[i], lives);
+            if (m.Asleep && lives == 0) Lull(ref p, ref npc);   // one that comes back after it was killed is awake
             pilots.Set(id, p);
-            sim.World.Npcs.Set(id, Named(sim, id, new Npc { Class = m.Class, Foe = m.Foe }, m.Friendly, 0, slotOf[i], lives));
+            sim.World.Npcs.Set(id, npc);
             return id;
         }
 

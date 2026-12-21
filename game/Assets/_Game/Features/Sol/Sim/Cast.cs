@@ -41,6 +41,8 @@ namespace GD.Features.Sol.Sim
         public string HomeId { get; }
         /// <summary>The enemy of data/foes.json a crew is, when it is not the one named like its class (the key "foe", only for a crew; null: its class's foe). Which foe may fly which class is checked against foes.json when the Sim is made (App/Sim/CastChecks).</summary>
         public string Foe { get; }
+        /// <summary>The key "asleep" (only for a crew): it starts asleep, lies still and sees nothing until it is shot or the player comes within <see cref="PilotTuning.WakeRange"/>; then its whole home wakes, for good (Pilots.Sleep).</summary>
+        public bool Asleep { get; }
         public bool Friendly => Kind != CastKind.Crew;
         /// <summary>The foe's id: <see cref="Foe"/>, else the class.</summary>
         public string FoeId => Foe ?? Class;
@@ -63,6 +65,11 @@ namespace GD.Features.Sol.Sim
                 if (Kind != CastKind.Crew) throw f.Bad("foe", $"is on a {kind}: only a crew is an enemy");
                 if (foe.Length == 0 || foe.Length > 32) throw f.Bad("foe", $"is \"{foe}\", must be 1 to 32 characters");
                 Foe = foe == Class ? null : foe;   // the foe of the class is the default: the same enemy, the same hash
+            }
+            if (f.Has("asleep"))
+            {
+                Asleep = f.Bool("asleep");
+                if (Asleep && Kind != CastKind.Crew) throw f.Bad("asleep", $"is on a {kind}: only a crew sleeps");
             }
         }
 

@@ -10,8 +10,9 @@ using NUnit.Framework;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>Last Light (data/systems.json, orefield.json, rocks.json, starmap.json; task system-lastlight): the Wakeful sleep here, in their ships. No new rule: a sleeper is a Wakeful of a den with a tiny home (16 cells), so it hardly moves, and the dens lie far
-    /// apart in a ring round an empty middle, clear of where a jump arrives, so nothing sees you until you fly up to a berth (Badlands: then it attacks like any Wakeful). The Breakers and Last Light have an arc to each other. Its clue is the card line on the star map.</summary>
+    /// <summary>Last Light (data/systems.json, orefield.json, rocks.json, starmap.json; task system-lastlight): the Wakeful sleep here, in their ships (cast entries with "asleep", Pilots.Sleep): a sleeper lies still and sees nothing until it is shot or a ship
+    /// comes within pilotflight.json wakeRange, then its whole berth wakes for good and attacks like any Badlands Wakeful. The berths lie far apart in a ring round an empty middle, clear of where a jump arrives.
+    /// The Breakers and Last Light have an arc to each other. Its clue is the card line on the star map.</summary>
     public class LastLightTests
     {
         const string Id = "lastlight";
@@ -61,16 +62,16 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheSleepersAreTwelveWakefulInFiveTinyBerthsWithAnEmptyMiddleAndNoOneElse()
+        public void TheSleepersAreTwelveWakefulInFiveBerthsWithAnEmptyMiddleAndNoOneElse()
         {
             var data = Repo();
             var s = StarSystem.Find(data, Id);
             Assert.That(s.Cast.Length, Is.EqualTo(12));
-            Assert.That(s.Cast.All(c => c.Kind == CastKind.Crew), Is.True, "no pilot, no traffic: only Wakeful");
+            Assert.That(s.Cast.All(c => c.Kind == CastKind.Crew && c.Asleep), Is.True, "no pilot, no traffic: only sleeping Wakeful");
             Assert.That(s.LoneCount, Is.EqualTo(0), "none wanders alone: they all sleep in a berth");
             Assert.That(s.AllCast().Select(c => c.FoeId).Distinct().OrderBy(f => f), Is.EqualTo(new[] { "bigs", "kiter", "mili" }), "existing foes only");
             Assert.That(s.Homes.Length, Is.EqualTo(5));
-            Assert.That(s.Homes.All(h => h.Radius <= 16f), Is.True, "a berth is tiny: a sleeper hardly moves");
+            Assert.That(s.Homes.All(h => h.Radius == 24f), Is.True, "a berth is 24 cells: three ships huddle without their labels overlapping");
             Assert.That(s.Cast.Select(c => c.HomeId).Distinct().Count(), Is.EqualTo(5));
             foreach (var h in s.Homes)
                 Assert.That((h.At - s.Middle).Length, Is.InRange(380f, 480f), $"{h.Id} lies on the ring round the middle");
@@ -110,19 +111,116 @@ namespace GD.App.Sim.Tests
             }
         }
 
+        static List<int> Berth(Simulation sim, StarSystem s, string home)
+        {
+            var h = s.HomeNamed(home);
+            return Wakeful(sim).Where(id => (sim.World.Bodies.Get(id).Pos - h.At).Length <= h.Radius + 4f).ToList();
+        }
+
+        /// <summary>A spot <paramref name="distance"/> cells from one ship of the berth and at least <paramref name="others"/> from every other of it, and that ship.</summary>
+        static (int target, Vec2 spot) Standoff(Simulation sim, List<int> berth, float distance, float others)
+        {
+            foreach (var id in berth)
+                for (int k = 0; k < 8; k++)
+                {
+                    var at = sim.World.Bodies.Get(id).Pos;
+                    var spot = at + new Vec2((float)System.Math.Cos(k * System.Math.PI / 4), (float)System.Math.Sin(k * System.Math.PI / 4)) * distance;
+                    if (berth.All(o => o == id || (sim.World.Bodies.Get(o).Pos - spot).Length >= others)) return (id, spot);
+                }
+            throw new AssertionException("no spot");
+        }
+
+        static void Put(Simulation sim, int player, Vec2 at) => sim.World.Bodies.Get(player) = Body.At(at);
+
         [Test]
-        public void FlyingUpToABerthWakesItThenItAttacksWithoutAShot()
+        public void ASleeperAtTwentyCellsStaysPutAndSilentThoughTheBadlandsSensorsReachIt()
         {
             var data = Repo();
-            var t = CombatTuning.Of(data);
+            var s = StarSystem.Find(data, Id);
+            var wake = data.Get(PilotTuning.Topic()).Single().WakeRange;
+            var sight = CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell;
+            Assert.That((wake, sight), Is.EqualTo((12f, 32f)), "the wake range is well under the Badlands' sensors");
             var sim = Run(data, out var player, Arrival(data), 60);
             var fighters = sim.World.Find<Fighter>();
-            var sleeper = Wakeful(sim).First();
-            sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(sleeper).Pos + new Vec2(t.SensorRange / Ships.PixelsPerCell - 3f, 0f));
-            sim.Step(1);
-            Assert.That(fighters.Get(sleeper).Alert, Is.EqualTo(1), "Alert: it sees the player");
-            sim.Step((int)(t.AlertSeconds * Simulation.TickRate + 0.5f));
-            Assert.That((fighters.Get(sleeper).Angry, fighters.Get(sleeper).Target), Is.EqualTo((true, player)), "Attack");
+            var berth = Berth(sim, s, "berth-c");
+            Assert.That(berth.Count, Is.EqualTo(3));
+            foreach (var a in berth) foreach (var b in berth.Where(b => b > a))
+                Assert.That((sim.World.Bodies.Get(a).Pos - sim.World.Bodies.Get(b).Pos).Length, Is.GreaterThan(20f), "huddled sleepers are spread on a ring: their labels do not overlap");
+            var (target, spot) = Standoff(sim, berth, 20f, wake + 2f);
+            Put(sim, player, spot);
+            sim.Step(2);
+            var was = Wakeful(sim).ToDictionary(id => id, id => sim.World.Bodies.Get(id).Pos);
+            sim.Step(40 * 30);
+            Assert.That(Wakeful(sim).Count, Is.EqualTo(12));
+            foreach (var id in Wakeful(sim))
+            {
+                Assert.That(sim.World.Npcs.Get(id).Asleep, Is.True, "still asleep");
+                Assert.That((fighters.Get(id).Angry, fighters.Get(id).Alert, fighters.Get(id).Firing), Is.EqualTo((false, 0, false)), "no alert, no chase, no shot");
+                Assert.That((sim.World.Bodies.Get(id).Pos - was[id]).Length, Is.LessThan(0.5f), "it did not leave its place");
+            }
+            Assert.That((sim.World.Bodies.Get(target).Pos - spot).Length, Is.EqualTo(20f).Within(0.5f));
+            Assert.That(sim.World.Find<Fighter>().Get(player).Hp, Is.EqualTo(sim.World.Find<Fighter>().Get(player).HpMax), "nobody shot at the player");
+        }
+
+        [Test]
+        public void ABerthWakesTogetherForGoodWhenAShipComesWithinTheWakeRangeThenItAttacks()
+        {
+            var data = Repo();
+            var s = StarSystem.Find(data, Id);
+            var t = CombatTuning.Of(data);
+            var wake = data.Get(PilotTuning.Topic()).Single().WakeRange;
+            var sim = Run(data, out var player, Arrival(data), 60);
+            var fighters = sim.World.Find<Fighter>();
+            var berth = Berth(sim, s, "berth-c");
+            var (_, spotOut) = Standoff(sim, berth, wake + 1f, wake + 0.5f);
+            Put(sim, player, spotOut);
+            sim.Step(60);
+            Assert.That(Wakeful(sim).All(id => sim.World.Npcs.Get(id).Asleep), Is.True, "just outside the wake range: all asleep");
+            var (_, spotIn) = Standoff(sim, berth, wake - 1f, 0f);
+            Put(sim, player, spotIn);
+            sim.Step(2);
+            Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep), Is.True, "inside it: the whole berth is awake");
+            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(9), "the other four berths sleep on");
+            sim.Step((int)(t.AlertSeconds * Simulation.TickRate + 0.5f) + 20);
+            var sees = berth.Where(id => (sim.World.Bodies.Get(id).Pos - spotIn).Length < t.SensorRange / Ships.PixelsPerCell - 2f).ToList();
+            Assert.That(sees, Is.Not.Empty);
+            foreach (var id in sees) Assert.That((fighters.Get(id).Angry, fighters.Get(id).Target), Is.EqualTo((true, player)), "Badlands: the ones whose sensors see you attack");
+            Put(sim, player, s.Middle);
+            sim.Step(40 * 30);
+            Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep && sim.World.Alive(id)), Is.True, "a woken ship never sleeps again");
+        }
+
+        [Test]
+        public void ASleeperThatIsShotWakesItsBerthMatesToo()
+        {
+            var data = Repo();
+            var s = StarSystem.Find(data, Id);
+            var wake = data.Get(PilotTuning.Topic()).Single().WakeRange;
+            var sim = Run(data, out var player, Arrival(data), 60);
+            var fighters = sim.World.Find<Fighter>();
+            var berth = Berth(sim, s, "berth-c");
+            var (target, spot) = Standoff(sim, berth, 20f, wake + 2f);
+            Put(sim, player, spot);
+            sim.Step(2);
+            sim.Send(new Command(Combat.Focus, target));
+            sim.Send(new Command(Combat.Fire, target));
+            for (int i = 0; i < 90 && fighters.Get(target).Hits == 0; i++) sim.Step(1);
+            Assert.That(fighters.Get(target).Hits, Is.GreaterThan(0), "the player's beam reached it");
+            sim.Step(2);
+            Assert.That(berth.All(id => !sim.World.Npcs.Get(id).Asleep), Is.True, "it woke, and its mates with it");
+            Assert.That(berth.Where(id => id != target).All(id => fighters.Get(id).Hits == 0), Is.True, "the mates were never hit");
+            Assert.That(Wakeful(sim).Count(id => sim.World.Npcs.Get(id).Asleep), Is.EqualTo(9), "the other berths sleep on");
+        }
+
+        [Test]
+        public void OnlyLastLightHasSleepersAndTheKeyIsForCrewOnly()
+        {
+            var data = Repo();
+            foreach (var s in data.Get(StarSystem.Topic()).Where(s => s.Id != Id))
+                Assert.That(s.AllCast().Any(c => c.Asleep), Is.False, $"{s.Id} has no sleeper");
+            var files = AppSimTests.RepoFiles();
+            files["systems"] = files["systems"].Replace("{ \"class\": \"mili\", \"kind\": \"crew\", \"asleep\": true, \"home\": \"berth-a\" }", "{ \"class\": \"mili\", \"kind\": \"pilot\", \"asleep\": true, \"home\": \"berth-a\" }");
+            Assert.That(DataSet.Check(files, FeatureList.Topics()), Is.Not.Empty, "a pilot cannot sleep");
         }
 
         [Test]

@@ -21,6 +21,8 @@ namespace GD.Core.Sim
         public int Level;
         /// <summary>Never fought: no targeting, no beam hits it.</summary>
         public bool Friendly;
+        /// <summary>Asleep: an enemy that does not look, does not alert and does not attack (Combat) until it is hit by the player or the feature that flies it wakes it. In the hash and the state only when set.</summary>
+        public bool Asleep;
 
         /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
         public readonly string FoeId => Foe ?? Class;
@@ -28,7 +30,8 @@ namespace GD.Core.Sim
         internal static ulong Hash(ulong h, in Npc n)
         {
             h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, n.Class), n.Name), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep)), ((ulong)(uint)n.Level << 1) | (n.Friendly ? 1UL : 0UL));
-            return n.Foe == null ? h : SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
+            if (n.Foe != null) h = SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
+            return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
         }
 
         internal static void State(in Npc n, Json e)
@@ -37,6 +40,7 @@ namespace GD.Core.Sim
             if (n.Follow != 0) e.Add("follow", Json.Of(n.Follow));
             if (n.Name != null) e.Add("name", Json.Of(n.Name)).Add("level", Json.Of(n.Level));
             if (n.Friendly) e.Add("friendly", Json.Of(true));
+            if (n.Asleep) e.Add("asleep", Json.Of(true));
         }
     }
 }

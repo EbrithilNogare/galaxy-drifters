@@ -3,5 +3,5 @@
     "tripPace": 0.75, "dockMin": 10, "dockMax": 25, "awayMin": 5, "awayMax": 25,
     "dockShare": 0.12, "onTheWay": 0.5, "comeInFrom": 0.15, "comeInSpan": 0.75, "leaveReach": 4, "tripLegs": 4, "backOff": 0.5,
     "near": 350, "think": 1, "respawnMinutes": 3, "drift": 0.6, "mineGap": 6, "pushGap": 1, "push": 4,
-    "loneHome": 20, "loneStation": 90, "loneStart": 250, "loneApart": 150 }
+    "loneHome": 20, "loneStation": 90, "loneStart": 250, "loneApart": 150, "wakeRange": 12 }
 ]

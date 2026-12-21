@@ -2560,7 +2560,8 @@ window.GDD_DATA = {
    "loneHome": 20,
    "loneStation": 90,
    "loneStart": 250,
-   "loneApart": 150
+   "loneApart": 150,
+   "wakeRange": 12
   }
  ],
  "ranks": [
@@ -6742,95 +6743,107 @@ window.GDD_DATA = {
      "id": "berth-a",
      "x": 164,
      "y": 127,
-     "radius": 16
+     "radius": 24
     },
     {
      "id": "berth-b",
      "x": -255,
      "y": 410,
-     "radius": 16
+     "radius": 24
     },
     {
      "id": "berth-c",
      "x": -653,
      "y": 98,
-     "radius": 16
+     "radius": 24
     },
     {
      "id": "berth-d",
      "x": -480,
      "y": -376,
-     "radius": 16
+     "radius": 24
     },
     {
      "id": "berth-e",
      "x": 25,
      "y": -359,
-     "radius": 16
+     "radius": 24
     }
    ],
    "cast": [
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-a"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-a"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "foe": "kiter",
      "home": "berth-a"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-b"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-b"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-c"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "foe": "kiter",
      "home": "berth-c"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-c"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-d"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "foe": "kiter",
      "home": "berth-d"
     },
     {
      "class": "mili",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-e"
     },
     {
      "class": "bigs",
      "kind": "crew",
+     "asleep": true,
      "home": "berth-e"
     }
    ]

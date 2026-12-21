@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace GD.Features.Sol.Editor
 {
-    /// <summary>Last Light in pictures for <c>node tools/unity.js shot</c> (out/unity/lastlight-*.png, desktop 1920 × 1080): where a jump from the Breakers arrives, a few cells outside the sight of a berth of sleepers, and the Map's system level.
+    /// <summary>Last Light in pictures for <c>node tools/unity.js shot</c> (out/unity/lastlight-*.png, desktop 1920 × 1080): where a jump from the Breakers arrives, 30 cells from a berth of sleepers (outside its wake range), and the Map's system level.
     /// It runs last, like the Breakers' (the game is built afresh in Last Light from a save through GameRoot's carry-over).</summary>
     public static class LastLightShot
     {
@@ -34,7 +34,7 @@ namespace GD.Features.Sol.Editor
             {
                 Put(root, Arrival);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lastlight-arrival");
-                Put(root, berth + new Vec2(-34f, -6f));
+                Put(root, berth + new Vec2(-30f, -3f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lastlight-berth");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lastlight-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 hud.Close();

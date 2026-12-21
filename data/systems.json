@@ -443,25 +443,25 @@
       { "id": "wreck-9", "model": "planet_rocky", "layer": "planets", "x": -10, "y": -20, "depth": 127, "size": 2, "tint": "#58544e", "mute": 0.85 }
     ],
     "homes": [
-      { "id": "berth-a", "x": 164,  "y": 127,  "radius": 16 },
-      { "id": "berth-b", "x": -255, "y": 410,  "radius": 16 },
-      { "id": "berth-c", "x": -653, "y": 98,   "radius": 16 },
-      { "id": "berth-d", "x": -480, "y": -376, "radius": 16 },
-      { "id": "berth-e", "x": 25,   "y": -359, "radius": 16 }
+      { "id": "berth-a", "x": 164,  "y": 127,  "radius": 24 },
+      { "id": "berth-b", "x": -255, "y": 410,  "radius": 24 },
+      { "id": "berth-c", "x": -653, "y": 98,   "radius": 24 },
+      { "id": "berth-d", "x": -480, "y": -376, "radius": 24 },
+      { "id": "berth-e", "x": 25,   "y": -359, "radius": 24 }
     ],
     "cast": [
-      { "class": "mili", "kind": "crew", "home": "berth-a" },
-      { "class": "mili", "kind": "crew", "home": "berth-a" },
-      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-a" },
-      { "class": "mili", "kind": "crew", "home": "berth-b" },
-      { "class": "mili", "kind": "crew", "home": "berth-b" },
-      { "class": "mili", "kind": "crew", "home": "berth-c" },
-      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-c" },
-      { "class": "mili", "kind": "crew", "home": "berth-c" },
-      { "class": "mili", "kind": "crew", "home": "berth-d" },
-      { "class": "mili", "kind": "crew", "foe": "kiter", "home": "berth-d" },
-      { "class": "mili", "kind": "crew", "home": "berth-e" },
-      { "class": "bigs", "kind": "crew", "home": "berth-e" }
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "asleep": true, "foe": "kiter", "home": "berth-a" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-b" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-b" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "asleep": true, "foe": "kiter", "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-c" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-d" },
+      { "class": "mili", "kind": "crew", "asleep": true, "foe": "kiter", "home": "berth-d" },
+      { "class": "mili", "kind": "crew", "asleep": true, "home": "berth-e" },
+      { "class": "bigs", "kind": "crew", "asleep": true, "home": "berth-e" }
     ]
   }
 ]
