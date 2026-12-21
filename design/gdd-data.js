@@ -386,7 +386,7 @@ window.GDD = {
         { h: 22.5, kind: "mission",  name: "The Sieve", do: "Destroy 5 Wakeful to open the road", at: "sieve", pic: "mili", thread: "milky" },
         { h: 23,   kind: "system",   name: "Last Light", do: "No station; the Wakeful sleep in their ships", at: "lastlight", pic: "wreck_old" },
         { h: 23.2, kind: "side",     name: "Where they sleep", do: "Look at the Wakeful camp; touch nothing", at: "lastlight", pic: "bigs", thread: "wakeful" },
-        { h: 24,   kind: "mission",  name: "A pulse in the Fence", do: "Find the Sunlighter base (level 14)", at: "fence", pic: "base_sunlighter", thread: "milky", gets: "Crossing black holes" },
+        { h: 24,   kind: "mission",  name: "A pulse in the Fence", do: "Find the Sunlighter base (level 11)", at: "fence", pic: "base_sunlighter", thread: "milky", gets: "Crossing black holes" },
         // Ember Reach
         { h: 26,   kind: "system",   name: "The Swallow", do: "Come out of the Drain; a Krett pack calls the next", at: "swallow", pic: "krett_scout" },
         { h: 28,   kind: "system",   name: "The Kilns", do: "Heat; a Krett and a Wenna station side by side", at: "kilns", pic: "astation_krett" },

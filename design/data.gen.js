@@ -2041,7 +2041,7 @@ window.GDD_DATA = {
    },
    "needs": {
     "fuel": 2,
-    "level": 14
+    "level": 11
    },
    "gives": "crossing",
    "givesName": "Crossing black holes",
@@ -6762,7 +6762,7 @@ window.GDD_DATA = {
   {
    "id": "crossing",
    "name": "Black-hole crossing",
-   "level": 14
+   "level": 11
   }
  ],
  "trade": [

@@ -20,7 +20,7 @@ namespace GD.App.Sim.Tests
 
         static DataSet WithPulse() => Data;   // the real data holds the mission
 
-        static SaveData AfterTheSieve(string system) => new SaveData { System = system, Level = 14, Missions = new MissionsSave { Done = { "night-shift", "past-mars", "copper", "impossible-star", "sieve" } } };
+        static SaveData AfterTheSieve(string system) => new SaveData { System = system, Level = 11, Missions = new MissionsSave { Done = { "night-shift", "past-mars", "copper", "impossible-star", "sieve" } } };
 
         static Simulation Game(DataSet data, string system, out int player)
         {
@@ -87,10 +87,10 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheCrossingIsATechnologyOfLevel14ThatNobodyOwnsUntilAMissionGivesIt()
+        public void TheCrossingIsATechnologyOfLevel11ThatNobodyOwnsUntilAMissionGivesIt()
         {
             var tech = Technology.Find(Data, "crossing");
-            Assert.That((tech.Name, tech.Level), Is.EqualTo(("Black-hole crossing", 14)));
+            Assert.That((tech.Name, tech.Level), Is.EqualTo(("Black-hole crossing", 11)));
             var none = new Orders { MainDone = new System.Collections.Generic.List<string>() };
             Assert.That(MissionsFeature.Owns(Data.Get(MainMission.Topic()), none, "crossing"), Is.False, "locked on a new game");
             var data = WithPulse();
