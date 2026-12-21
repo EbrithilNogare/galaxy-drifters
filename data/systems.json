@@ -283,5 +283,44 @@
     "homes": [],
     "cast": [],
     "encounters": []
+  },
+  {
+    "id": "shallows", "name": "The Shallows", "star": "orange dwarf", "zone": "haven",
+    "bodies": [
+      { "name": "Seam",         "type": "rocky", "au": 0.12, "period": 18.83, "l0": 75.0,  "e": 0.03, "peri": 40.0 },
+      { "name": "Spoil",        "type": "rocky", "au": 0.25, "period": 56.6,  "l0": 200.0, "e": 0.02, "peri": 150.0 },
+      { "name": "Adit",         "type": "gas",   "au": 0.55, "period": 184.8, "l0": 320.0, "e": 0.03, "peri": 90.0, "station": "disc" },
+      { "name": "The Workings", "type": "belt",  "au": 1.0 }
+    ],
+    "backdropBodies": [
+      { "name": "Cage", "type": "moon", "au": 0.0012, "period": 6.4, "l0": 40.0, "around": "Adit" }
+    ],
+    "startX": 0, "startY": 0, "starX": 230, "starY": 140, "crossSeconds": 410, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Adit Station", "body": "Adit", "model": "station_disc", "x": 6, "y": -122, "cells": 130 }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",   "sun": "orange-dwarf", "layer": "planets", "x": 175, "y": 105, "depth": 190, "size": 10 },
+      { "id": "adit",  "body": "Adit", "model": "ringed_gas",   "layer": "planets", "x": -95, "y": 20, "depth": 120, "size": 34, "tint": "#c8a67c", "mute": 0.65 },
+      { "id": "cage",  "body": "Cage",  "model": "planet_moon",  "layer": "planets", "reach": 18, "depth": 118, "size": 5, "tint": "#b8aa9c", "mute": 0.6 },
+      { "id": "seam",  "body": "Seam",  "model": "planet_rocky", "layer": "planets", "depth": 140, "size": 10, "tint": "#a8643c", "mute": 0.4 },
+      { "id": "spoil", "body": "Spoil", "model": "planet_rocky", "layer": "planets", "depth": 165, "size": 6, "tint": "#8a7a6c", "mute": 0.5 }
+    ],
+    "homes": [
+      { "id": "inner",       "x": 0,    "y": 5,    "radius": 55 },
+      { "id": "old-shaft",   "x": -420, "y": 90,   "radius": 90 },
+      { "id": "spoil-heap",  "x": 380,  "y": -230, "radius": 90 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "pilot",   "home": "inner" },
+      { "class": "mili",  "kind": "pilot",   "home": "old-shaft" },
+      { "class": "micro", "kind": "pilot",   "home": "spoil-heap" },
+      { "class": "micro", "kind": "traffic", "home": "Adit Station" },
+      { "class": "mili",  "kind": "traffic", "home": "Adit Station" },
+      { "class": "micro", "kind": "traffic", "home": "Adit Station" }
+    ],
+    "encounters": [],
+    "trafficFrom": 520
   }
 ]

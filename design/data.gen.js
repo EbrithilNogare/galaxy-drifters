@@ -2282,6 +2282,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "shallows",
+   "system": "shallows",
+   "rimGap": 50,
+   "count": 70,
+   "beltRadius": 205,
+   "beltShare": 0.3,
+   "ores": [
+    "iron",
+    "cobalt"
+   ],
+   "weights": [
+    3,
+    2
+   ],
+   "richMin": 1,
+   "richMax": 1.25,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -2948,6 +2970,70 @@ window.GDD_DATA = {
    "x": -380,
    "y": 80,
    "rich": 2
+  },
+  {
+   "id": "shallows-1",
+   "system": "shallows",
+   "ore": "iron",
+   "x": 34,
+   "y": -14,
+   "rich": 1
+  },
+  {
+   "id": "shallows-2",
+   "system": "shallows",
+   "ore": "cobalt",
+   "x": -48,
+   "y": 38,
+   "rich": 1
+  },
+  {
+   "id": "shallows-3",
+   "system": "shallows",
+   "ore": "iron",
+   "x": -82,
+   "y": -26,
+   "rich": 1
+  },
+  {
+   "id": "shallows-4",
+   "system": "shallows",
+   "ore": "iron",
+   "x": 70,
+   "y": 52,
+   "rich": 1
+  },
+  {
+   "id": "shallows-5",
+   "system": "shallows",
+   "ore": "cobalt",
+   "x": 20,
+   "y": 78,
+   "rich": 1
+  },
+  {
+   "id": "shallows-6",
+   "system": "shallows",
+   "ore": "iron",
+   "x": -16,
+   "y": -66,
+   "rich": 1
+  },
+  {
+   "id": "shallows-7",
+   "system": "shallows",
+   "ore": "iron",
+   "x": 108,
+   "y": -34,
+   "rich": 1
+  },
+  {
+   "id": "shallows-8",
+   "system": "shallows",
+   "ore": "cobalt",
+   "x": -118,
+   "y": 46,
+   "rich": 1
   }
  ],
  "ships": [
@@ -3270,6 +3356,36 @@ window.GDD_DATA = {
     "repair",
     "pickup"
    ]
+  },
+  {
+   "id": "shallows",
+   "station": "Adit Station",
+   "mark": 1,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
+  },
+  {
+   "id": "shallows2",
+   "station": "Adit Station",
+   "mark": 2,
+   "modules": [
+    "thruster",
+    "cargo",
+    "shield",
+    "generator",
+    "laser",
+    "heavy",
+    "repair",
+    "pickup"
+   ]
   }
  ],
  "starmap": [
@@ -3362,7 +3478,7 @@ window.GDD_DATA = {
    "kind": "core",
    "own": "people",
    "zone": "haven",
-   "only": "Quiet old mines at the end of the arm"
+   "only": "Quiet old mines at the end of the arm. In the oldest shaft a Sunlighter mark is cut into the rock, and every line of it points at the Fence"
   },
   {
    "id": "sieve",
@@ -5363,6 +5479,183 @@ window.GDD_DATA = {
    "homes": [],
    "cast": [],
    "encounters": []
+  },
+  {
+   "id": "shallows",
+   "name": "The Shallows",
+   "star": "orange dwarf",
+   "zone": "haven",
+   "bodies": [
+    {
+     "name": "Seam",
+     "type": "rocky",
+     "au": 0.12,
+     "period": 18.83,
+     "l0": 75,
+     "e": 0.03,
+     "peri": 40
+    },
+    {
+     "name": "Spoil",
+     "type": "rocky",
+     "au": 0.25,
+     "period": 56.6,
+     "l0": 200,
+     "e": 0.02,
+     "peri": 150
+    },
+    {
+     "name": "Adit",
+     "type": "gas",
+     "au": 0.55,
+     "period": 184.8,
+     "l0": 320,
+     "e": 0.03,
+     "peri": 90,
+     "station": "disc"
+    },
+    {
+     "name": "The Workings",
+     "type": "belt",
+     "au": 1
+    }
+   ],
+   "backdropBodies": [
+    {
+     "name": "Cage",
+     "type": "moon",
+     "au": 0.0012,
+     "period": 6.4,
+     "l0": 40,
+     "around": "Adit"
+    }
+   ],
+   "startX": 0,
+   "startY": 0,
+   "starX": 230,
+   "starY": 140,
+   "crossSeconds": 410,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Adit Station",
+     "body": "Adit",
+     "model": "station_disc",
+     "x": 6,
+     "y": -122,
+     "cells": 130
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "orange-dwarf",
+     "layer": "planets",
+     "x": 175,
+     "y": 105,
+     "depth": 190,
+     "size": 10
+    },
+    {
+     "id": "adit",
+     "body": "Adit",
+     "model": "ringed_gas",
+     "layer": "planets",
+     "x": -95,
+     "y": 20,
+     "depth": 120,
+     "size": 34,
+     "tint": "#c8a67c",
+     "mute": 0.65
+    },
+    {
+     "id": "cage",
+     "body": "Cage",
+     "model": "planet_moon",
+     "layer": "planets",
+     "reach": 18,
+     "depth": 118,
+     "size": 5,
+     "tint": "#b8aa9c",
+     "mute": 0.6
+    },
+    {
+     "id": "seam",
+     "body": "Seam",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 140,
+     "size": 10,
+     "tint": "#a8643c",
+     "mute": 0.4
+    },
+    {
+     "id": "spoil",
+     "body": "Spoil",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "depth": 165,
+     "size": 6,
+     "tint": "#8a7a6c",
+     "mute": 0.5
+    }
+   ],
+   "homes": [
+    {
+     "id": "inner",
+     "x": 0,
+     "y": 5,
+     "radius": 55
+    },
+    {
+     "id": "old-shaft",
+     "x": -420,
+     "y": 90,
+     "radius": 90
+    },
+    {
+     "id": "spoil-heap",
+     "x": 380,
+     "y": -230,
+     "radius": 90
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "inner"
+    },
+    {
+     "class": "mili",
+     "kind": "pilot",
+     "home": "old-shaft"
+    },
+    {
+     "class": "micro",
+     "kind": "pilot",
+     "home": "spoil-heap"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Adit Station"
+    },
+    {
+     "class": "mili",
+     "kind": "traffic",
+     "home": "Adit Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traffic",
+     "home": "Adit Station"
+    }
+   ],
+   "encounters": [],
+   "trafficFrom": 520
   }
  ],
  "technologies": [

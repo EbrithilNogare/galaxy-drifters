@@ -44,5 +44,9 @@ MonoBehaviour:
     model: {fileID: -7084436661722288825, guid: d460aa71f51b2854ea7ca8ff5eb4c5e7, type: 3}
   - id: hole_black
     model: {fileID: -2626434085134606753, guid: b5dd5fbba3b9c974c9da0fb898a35410, type: 3}
+  - id: station_disc
+    model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
+  - id: ringed_gas
+    model: {fileID: 7521616740973858072, guid: 9e99373b61449dd42b634b539376feef, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}

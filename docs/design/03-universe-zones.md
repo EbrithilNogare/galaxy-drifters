@@ -9,7 +9,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ## Built
 ### Systems
 - Every system is **one flat circle** on the play plane, seen from above, north up. Its radius is set so the slowest ship class crosses it rim to rim in `systems.crossSeconds` (487.5 s; "slowest" = the class with a standard M1 engine in every slot, `ShipSpeeds`: 80 px/s, the Max Transporter; systems were 120 s across until decisions 2026-12-19, then 5 times wider; when speed came only from engines the number went from 600 to 487.5 so the radius stayed 975 cells).
-- **Sol**: 1950 cells across, radius 975 (1 cell = 7.27 m). The Max Transporter (4 cells/s with M1 engines) crosses it in 487.5 s, the Nano (8 cells/s) in about 244 s, the Max Speed (14.1 cells/s) in about 139 s. A system is laid out when `systems.json` has its entry: Sol, the Narrows, the Fence, the Drain, the Sieve and the Kilns so far.
+- **Sol**: 1950 cells across, radius 975 (1 cell = 7.27 m). The Max Transporter (4 cells/s with M1 engines) crosses it in 487.5 s, the Nano (8 cells/s) in about 244 s, the Max Speed (14.1 cells/s) in about 139 s. A system is laid out when `systems.json` has its entry: Sol, the Narrows, the Fence, the Drain, the Sieve, the Kilns and the Shallows so far.
 - The circle is a soft border, not a wall (below, **The rim**): flight (a tap, hold or WASD) may take the ship past it. Only a tap on the Map (it charts just the circle) is moved to the rim, and a saved position outside starts on the rim (Core `Place.Inside`). Pilots, traffic and ores never go or spawn outside it, and an angry pilot's chase stops at the circle.
 - The player starts at the plane's origin, just off Earth Station's west corner. The star stands 310 cells west of the station (the start, the station, its pilots and traffic and the 8 starter rocks keep their places; only the distances to the rest of the system were scaled).
 - Planets and the Sun are pictures far below the play plane (layer `planets`), not to scale and dulled; nothing can fly to them. The sky shows the planets where they really are today (JPL orbital elements, Kepler's equation, Earth/station fixed, Sun upper left where the key light comes from); the Moon at its real phase (`Sol/Sim/Sky.cs`). A body without elements gets a made-up but stable period.
@@ -23,7 +23,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 ### Jumps
 - **The jump ring** is the outer part of a system's circle, from `ringStart` (0.8) of the radius to the rim. In it a 60° arc (`arcDegrees`) faces each neighbour of `starmap.json`, centred on the direction the Galaxy map draws the line to it (north up, as in the system; the spiral arms are bent, so this is not the hexagon's side: from Sol the Narrows is at 25°, the Shallows at 164°). Only neighbours that `systems.json` lays out get an arc (decisions 2026-12-19); which ones, and where, the game's composition root works out (`App/Sim/Travel`), so the jump feature knows neither the map nor the systems. On the Shroud's shaken map some neighbours are drawn 42° to 58° apart, so their arcs would share part of the ring (the first wins there; no rule yet); elsewhere arcs never touch.
 - A jump arrives in the next system's arc that faces back (the same line on the map, the other way), at `arrive` (0.9) of its radius. How to jump: `05-energy-flight.md` → Jumps between systems.
-- Sol's neighbours on the map are the Narrows and the Shallows. The Narrows is built, so Sol has an arc to it (25°) and the Narrows one back (205°); the Shallows is not, so no arc leads there yet.
+- Sol's neighbours on the map are the Narrows and the Shallows, both built: Sol has an arc to each (25° and 164°) and each one back (205° and 344°).
 - The Map card's Jump key stays dimmed (the jump is made in flight): without the drive it says "No jump drive yet. Earth sends none."; with it, for a system an arc leads to, to jump from that arc; for a neighbour with no arc yet, that no way is charted; for any other, that a jump goes only to a neighbour.
 
 ### Earth Station
@@ -38,7 +38,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - **Order flags (Galaxy):** a flag on every system that holds the open step of an order or contract: a glass tag on a pole in the kind's colour and icon (collect amber, deliver green, hunt red, find violet), one flag with a count for several orders, lit for the tracked one. Chips All, Collect, Deliver, Hunt, Find keep one kind. A flag's card lists its orders and the way there (jumps, one fuel cell each), drawn dashed on the map. Set course on an order (Missions) opens the Map on its system with the flag picked, and points the ship when the step is in the system it is in. Missions tells the Map through Core's `OrderFlag`.
 - **Universe:** the four galaxies on one canvas you drag and zoom; black-hole tunnels as dashed purple lines (all locked).
 - Only the Milky Way is charted (`galaxies.json`); the rest show stars without names.
-- The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol, the Narrows, the Fence, the Drain, the Sieve and the Kilns can be built (Greyfield is next: the Sieve has an arc back to the Drain only).
+- The data holds all 4 galaxies and 31 systems (`starmap.json`), but only Sol, the Narrows, the Fence, the Drain, the Sieve, the Kilns and the Shallows can be built (Greyfield is next: the Sieve has an arc back to the Drain only).
 
 ### The Narrows
 - The first system after Sol, by jump from Sol's Narrows arc (25°) and back; one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`, `sun`, `icefields`: no code. Frontier, 420 s across (radius 840 cells: narrower than Sol). A dim **red dwarf** (`sun.json` red-dwarf: small, deep red, dimmer than the white-hot Sun), two rocky planets (Cinder, Hearth), the **ice giant Rime** (a pale blue-grey gas ball, with its moon Shard) and the outer ring The Fringe; **Rime Station** (model `station_wheel`, 150 cells) circles Rime; the start stands 118 cells west of it. The jump arrives 756 cells from the star, west of the lane.
@@ -63,6 +63,13 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - The first system of Ember Reach, one entry of `systems.json` plus its lines in `orefield` and `rocks`, `sun`: a **bare system** so the crossing has somewhere to arrive. Frontier, 460 s across, `stationless` for now (the Ember epic gives it its Krett and Wenna stations), no cast, no jump arcs (its neighbours are not built). A **blue giant** (`sun.json` blue-giant), the rocky Cinder, the gas giant Flue and the belt The Ash; **60 rocks** of Aurelite and Cryonite (two fixed near the arrival).
 - A crossing arrives at its `startX`/`startY`.
 
+### The Shallows
+- Sol's second neighbour and the end of the Milky Way's right arm, one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`, `starmap`: no code. **Haven**, 410 s across: weapons locked, no Wakeful, no crew. An **orange dwarf** (`sun.json` orange-dwarf), the rust world Seam, the grey Spoil, the ringed gas giant **Adit** (model `ringed_gas`, the moon Cage) with **Adit Station** (`station_disc`, 130 cells) and the belt **The Workings**.
+- **Ore:** Iron and Cobalt, 70 rocks, the poorest field (1 to 1.25); eight fixed rocks round the start. **Shop:** Adit Station sells Mark 1 and 2 like Rime Station.
+- **Cast:** three friendly pilots (two Micros, a Mili) and three Earth ships as traffic; no encounters.
+- **Clue:** the card line on the Galaxy map (`starmap.json` `only`): in the oldest shaft a Sunlighter mark is cut into the rock and every line of it points at the Fence.
+- Its one neighbour is Sol (an arc each way). Pictures: `out/unity/shallows-*.png`.
+
 ### The Sieve
 - A Badlands border system, one entry of `systems.json` plus its lines in `orefield`, `rocks`, `shops`, `sun`: no code. 450 s across. An **orange dwarf** (`sun.json` orange-dwarf: between the red dwarf and the Sun in exposure), two rocky planets (Chaff, Grist), the gas giant **Riddle** with **Riddle Station** (`station_piers`) and the belt **The Sieve**.
 - **Ore:** Rose Quartz and Titanium, 60 rocks, richer than the Narrows (1.5 to 2); eight fixed rocks round the start. **Shop:** Riddle Station sells Mark 1 and 2 like Rime Station.
@@ -75,7 +82,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 | Zone | NPCs | Weapons |
 |---|---|---|
-| Haven | pilots, no enemies (planned: a Haven system's cast has none) | locked |
+| Haven | pilots, no enemies (the Shallows' cast has none) | locked |
 | Frontier | pilots; enemies ignore you until you shoot, then only the one you hit fights back | yes |
 | Badlands | enemies attack the moment their sensors see you | yes |
 | Deep Void | the Hush (planned), no sunlight | yes |

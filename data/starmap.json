@@ -3,7 +3,7 @@
   {"id":"fence","galaxy":"milky","hex":[1,0],"ores":["copper","titanium"],"rich":2,"name":"The Fence","kind":"border","own":"people","zone":"frontier","only":"Wakeful raiders. A system too perfect to be natural hides the Sunlighter base, beside the black hole"},
   {"id":"narrows","galaxy":"milky","hex":[2,0],"ores":["cobalt","copper"],"rich":1.5,"name":"The Narrows","kind":"core","own":"people","zone":"frontier","only":"The first stars after Sol"},
   {"id":"sol","galaxy":"milky","hex":[2,1],"ores":["iron","cobalt"],"rich":1.5,"name":"Sol","kind":"core","own":"people","zone":"frontier","only":"Earth Station above a grey Earth. The Moon, Mars, the asteroid belt"},
-  {"id":"shallows","galaxy":"milky","hex":[1,2],"ores":["iron","cobalt"],"rich":1,"name":"The Shallows","kind":"core","own":"people","zone":"haven","only":"Quiet old mines at the end of the arm"},
+  {"id":"shallows","galaxy":"milky","hex":[1,2],"ores":["iron","cobalt"],"rich":1,"name":"The Shallows","kind":"core","own":"people","zone":"haven","only":"Quiet old mines at the end of the arm. In the oldest shaft a Sunlighter mark is cut into the rock, and every line of it points at the Fence"},
   {"id":"sieve","galaxy":"milky","hex":[-1,0],"ores":["quartz","titanium"],"rich":2,"name":"The Sieve","kind":"border","own":"people","zone":"badlands","only":"Wakeful ambushes on the way to the black hole"},
   {"id":"greyfield","galaxy":"milky","hex":[-2,0],"ores":["iron","quartz"],"rich":1.5,"name":"Greyfield","kind":"core","own":"people","zone":"frontier","only":"Earth pilots mining old fields"},
   {"id":"breakers","galaxy":"milky","hex":[-2,-1],"ores":["cobalt","copper"],"rich":1.5,"name":"The Breakers","kind":"wild","own":"nobody","zone":"badlands","only":"Wakeful space"},
