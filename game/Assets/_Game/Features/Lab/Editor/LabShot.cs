@@ -30,8 +30,10 @@ namespace GD.Features.Lab.Editor
                 root.Driver.Step(2);
                 sim.Send(new Command(LabFeature.AwayOf(40 * 60), 1));   // forty minutes: both cells are done, the research still runs
                 root.Driver.Step(2);
-                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
-                sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
+                var gases = LabFeature.RoomOf(sim.World, 1);
+                for (var g = 0; g < 2; g++) gases.Gas[g] = gases.Capacity(g);   // gas for three cells
+                gases.Level[gases.Plan.PartOf("store")] = 2;   // room in the store for three more cells
+                for (var i = 0; i < 3; i++) sim.Send(new Command(LabFeature.CraftOf("cell"), 1));   // a full queue: the crafter's longest card
                 sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), 1));
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-dot");
@@ -43,6 +45,9 @@ namespace GD.Features.Lab.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-room", h => Show(h, "Room"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-hydrogen", h => Show(h, "Pick-hydrogen"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-crafter", h => Show(h, "Pick-crafter"));
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "lab-phone-desk", h => Show(h, "Pick-desk"));   // 844 x 390 at 3 x
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "lab-phone-specimen", h => Show(h, "Pick-specimen"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-specimen", h => Show(h, "Pick-specimen"));
                 var room = LabFeature.RoomOf(sim.World, 1);   // other levels, set straight into the lab: the data has no quicker way to them
                 int[] levels = { 5, 3, 2, 0 };
                 for (var g = 0; g < 4; g++) { room.Level[g] = levels[g]; room.Gas[g] = room.Capacity(g) * (g + 1) / 5; }

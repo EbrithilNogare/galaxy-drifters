@@ -5,10 +5,14 @@ using UnityEngine;
 namespace GD.Features.Lab.View
 {
     /// <summary>The one line at the bottom of the Lab screen (the user's pick "Plates on pins"): what came in while the game was closed and what was made (the gas of every tank, the cells and parts; only when a whole unit came in, and until the player's first order), else the Sim's reason
-    /// for the last refusal (light red), else the last thing that finished (green). A pill in the middle of the screen's foot, cut to its width.</summary>
+    /// for the last refusal (light red), else the last thing that finished (green). A pill in the middle of the screen's foot, cut to its width; beside an open card where the middle would run into it.</summary>
     public sealed partial class LabScreen
     {
         float NewsH => UiFont.Cap * z + 8 * z;
+        RectTransform newsRect;
+
+        /// <summary>The pill's rect in the screen's units, zero with no news (the tests read it).</summary>
+        public Rect NewsRect => newsRect ? new Rect(newsRect.anchoredPosition.x, -newsRect.anchoredPosition.y, newsRect.sizeDelta.x, newsRect.sizeDelta.y) : Rect.zero;
 
         /// <summary>What the line says now, and whether it is a refusal (the tests read it).</summary>
         public string News(out bool refused)
@@ -33,9 +37,16 @@ namespace GD.Features.Lab.View
         void BuildNews(LabRoom room)
         {
             var text = News(out var refused);
+            newsRect = null;
             if (text == null) return;
-            var pill = Kit.Banner(root, LabKit.Short(text, w - 60 * z, z), w / 2f, h - NewsH - 4 * z, refused ? Palette.Bad : Palette.Good, z);
-            pill.raycastTarget = false;
+            var line = LabKit.Short(text, w - 60 * z, z);
+            var middle = w / 2f;
+            if (cardRect.width > 0 && middle - (UiFont.WidthUnits(line, z) + 14 * z) / 2f < cardRect.xMax + 6)
+            {
+                line = LabKit.Short(text, w - cardRect.xMax - 12 - 14 * z, z);
+                middle = (cardRect.xMax + 6 + w - 6) / 2f;
+            }
+            newsRect = Kit.Banner(root, line, middle, h - NewsH - 4 * z, refused ? Palette.Bad : Palette.Good, z).rectTransform;
         }
     }
 }

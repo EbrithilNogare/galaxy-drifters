@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace GD.Features.Lab.View
+{
+    /// <summary>Where things are in the Lab screen's picture (LabPicture.cs): the plate anchors, the floor pipes, the machines' boxes and which machine a press hits.</summary>
+    sealed partial class LabPicture
+    {
+        // ---- where things are
+
+        /// <summary>The plate anchor of a gas's collector at the level shown, or of a machine (<see cref="Machines"/>); null when the model has none.</summary>
+        public Transform PlateOfGas(int gas) => plate[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1];
+        public Transform PlateOf(string machine) => Node("plate_" + machine);
+
+        /// <summary>The corners of a gas's floor pipe in the world, from its stack to the crafter (flow_&lt;gas&gt;_0..3); empty when the model has none.</summary>
+        public Vector3[] Flow(int gas) => flow[gas];
+
+        /// <summary>The box a machine (lab_&lt;id&gt;) takes in the picture: x 0..1 from the left, y 0..1 from the top; a zero rect when the model has none.</summary>
+        public Rect Box(string machine) => BoxOf(Node("lab_" + machine));
+
+        /// <summary><paramref name="ahead"/>: what reaches further than that from the node toward the camera is left out (world units).</summary>
+        Rect BoxOf(Transform t, float ahead = float.MaxValue)
+        {
+            if (!t) return Rect.zero;
+            var parts = t.GetComponentsInChildren<Renderer>();
+            if (parts.Length == 0) return Rect.zero;
+            var b = parts[0].bounds;
+            foreach (var r in parts) b.Encapsulate(r.bounds);
+            float x0 = 1f, x1 = 0f, y0 = 1f, y1 = 0f;
+            for (var i = 0; i < 8; i++)
+            {
+                var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                var over = Vector3.Dot(c - t.position, front) - ahead;
+                if (over > 0f) c -= front * over;
+                var v = Where(c);
+                x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y);
+            }
+            return Rect.MinMaxRect(x0, y0, x1, y1);
+        }
+
+        /// <summary>The box the stack of a gas shown now takes in the picture, like <see cref="Box"/>, without the stub of floor pipe that runs forward from its foot.</summary>
+        public Rect BoxOfGas(int gas) => BoxOf(stack[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1], FootMetres * Metre);
+
+        /// <summary>Where a world point is in the picture: x 0..1 from the left, y 0..1 from the top.</summary>
+        public Vector2 Where(Vector3 world) { var v = picture.Where(world); return new Vector2(v.x, v.y); }
+
+        /// <summary>The machine (a gas id, or crafter, rack, store, desk, specimen) a press at (x, y) of the picture (0..1 from the top left) hits: the nearest box of what is drawn along the ray; null when none.
+        /// The collectors stand side by side and their boxes overlap seen from near: of those the ray meets, the one whose pin is nearest across the screen.</summary>
+        public string Hit(float x, float y)
+        {
+            var ray = picture.Camera.ViewportPointToRay(new Vector3(x, 1f - y, 0f));
+            string best = null, gas = null;
+            float near = float.MaxValue, gasNear = 0f, aside = float.MaxValue;
+            float Meets(Transform t)
+            {
+                var first = float.MaxValue;
+                if (!t || !t.gameObject.activeInHierarchy) return first;
+                foreach (var r in t.GetComponentsInChildren<Renderer>())
+                    if (r.enabled && r.bounds.IntersectRay(ray, out var d)) first = Mathf.Min(first, d);
+                return first;
+            }
+            for (var g = 0; g < gases.Length; g++)
+            {
+                var d = Meets(stack[g, Mathf.Clamp(ShownLevel(g), 1, Stacks) - 1]);
+                if (d == float.MaxValue) continue;
+                var pin = PlateOfGas(g);
+                var off = pin ? Mathf.Abs(Where(pin.position).x - x) : 1f;
+                if (off < aside) { aside = off; gas = gases[g]; gasNear = d; }
+            }
+            if (gas != null) { best = gas; near = gasNear; }
+            foreach (var m in Machines)
+            {
+                var d = Meets(Node("lab_" + m));
+                if (d < near) { near = d; best = m; }
+            }
+            return best;
+        }
+    }
+}

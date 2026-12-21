@@ -4,6 +4,8 @@ using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
 using NUnit.Framework;
+using System.Linq;
+using UnityEngine.UI;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -54,6 +56,32 @@ namespace GD.Features.Fit.View.Tests
         {
             var rig = Open();
             CollectionAssert.AreEqual(new[] { "Inner", "Engines", "Lasers" }, rig.Screen.Headings);
+        }
+
+        [Test]
+        public void EveryTilesPictureHasAtLeastAsManyPixelsAsItTakesOnTheScreen()
+        {
+            var rig = Open();
+            var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
+            foreach (var (w, h, big) in new[] { (1920, 1080, false), (2532, 1170, true), (3840, 2160, false), (1280, 720, false) })
+            {
+                rig.Hud.Close();
+                rig.Hud.DrawThrough(cam, w, h, big);
+                rig.Hud.Open(FitView.Screen);
+                var scale = rig.Hud.FrameRoot.Canvas.scaleFactor;
+                var pictures = rig.Hud.FrameRoot.GetComponentsInChildren<RawImage>(true).Where(i => i.name == "Picture" && i.texture && i.texture.name == "Module sheet").ToList();
+                Assert.IsNotEmpty(pictures, "the list's tiles show the sheet");
+                foreach (var picture in pictures)
+                {
+                    var shown = ((RectTransform)picture.transform).sizeDelta * scale;
+                    var drawn = new Vector2(picture.uvRect.width * picture.texture.width, picture.uvRect.height * picture.texture.height);
+                    Assert.That(drawn.x, Is.GreaterThanOrEqualTo(shown.x - 1f), $"{w}x{h}: {drawn} pixels shown {shown} large");
+                    Assert.That(drawn.y, Is.GreaterThanOrEqualTo(shown.y - 1f), $"{w}x{h}: {drawn} pixels shown {shown} large");
+                }
+                var sheet = (RenderTexture)pictures[0].texture;
+                Assert.That(Mathf.Max(sheet.width, sheet.height), Is.LessThanOrEqualTo(4096));
+                Assert.That(sheet.antiAliasing, Is.GreaterThan(1), "smooth edges");
+            }
         }
 
         [Test]

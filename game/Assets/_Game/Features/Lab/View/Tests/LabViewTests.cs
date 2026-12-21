@@ -203,22 +203,6 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void TheCardStandsOnTheSideAwayFromTheChosenMachine()
-        {
-            var hud = Game(out _);
-            foreach (var big in new[] { false, true })
-            {
-                if (big) hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-                var screen = Open(hud);
-                screen.Pick("hydrogen");
-                var w = ((RectTransform)screen.transform).rect.width;
-                Assert.Greater(screen.CardRect.center.x, w / 2f, (big ? "phone" : "desktop") + ": hydrogen is on the left, its card on the right");
-                screen.Pick("specimen");
-                Assert.Less(screen.CardRect.center.x, w / 2f, (big ? "phone" : "desktop") + ": the specimen tube is on the right, its card on the left");
-            }
-        }
-
-        [Test]
         public void TheDotOfTheLabButtonLightsWhileSomethingFinishedAndGoesOutOnceTheScreenWasOpen()
         {
             var hud = Game(out var root);

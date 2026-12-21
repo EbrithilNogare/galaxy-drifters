@@ -73,7 +73,7 @@ namespace GD.Features.Rim.View
                     self.falling[i] = t;
                 }
             }
-            self.warning = RimWarning.Create(self.transform);
+            self.warning = RimWarning.Create(view.Hud, self.transform);
             self.arrow = new RimArrow(self.transform);
             self.scale = ShipLabels.Create(self.transform);
             return self;

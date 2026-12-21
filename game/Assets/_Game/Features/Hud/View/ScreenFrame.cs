@@ -54,7 +54,7 @@ namespace GD.Features.Hud.View
             Parts.Clear(Root.Full);
             Parts.Clear(Root.Art);
             Content = null;
-            if (Open == null) return;
+            if (Open == null) { slots.Header(null); return; }
             var big = Root.Big;
             int z = big ? 2 : 1, inset = 20, pw = Root.Width - 2 * inset, ph = Root.Height - 2 * 12;
             var dim = Kit.Dim(Root.Full);   // behind the whole screen, the panel keeps to the safe area
@@ -71,6 +71,8 @@ namespace GD.Features.Hud.View
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);
             Kit.Rule(card.transform, 12, top + bh + 4, pw - 24, .25f);
             Kit.Button(card.transform, pw - 12 - bw, top, bw, bh, Open == "Fit" ? "Fly" : "Close", Close, z);   // the Fit screen's way out is back to flying (the user's design)
+            float free = inset + tx + UiFont.WidthUnits(title, 2) + 8 * z, end = inset + pw - 12 - bw - 8 * z;
+            slots.Header(new Rect(free, 12 + top, end - free, bh));   // where the warning lines stand while this screen is open (Core.View's TopLine)
             int header = top + bh + 8;
             Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, ph - header - 12);
             var fill = slots.ScreenOf(Open);

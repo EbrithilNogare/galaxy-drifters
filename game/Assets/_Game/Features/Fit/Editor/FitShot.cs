@@ -41,7 +41,9 @@ namespace GD.Features.Fit.Editor
                 Snapshot.DrawAll(root);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order", h => { });
                 HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-no-engine-order-phone", h => { });
-                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order-map", h => h.Open("Map"));   // a refused tap on the Map shows its line over the screen
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order-map", h => h.Open("Map"));   // a refused tap on the Map shows its line in the screen's header
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-no-engine-order-fit", h => h.Open(FitView.Screen));
+                HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-no-engine-order-fit-phone", h => h.Open(FitView.Screen));
                 hud.Close();
                 sim.Send(new Command(FitFeature.PlaceOf("thruster", 1), 1, new Vec2(3, 0)));
                 root.Driver.Step(2);

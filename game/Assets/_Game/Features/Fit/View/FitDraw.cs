@@ -30,12 +30,12 @@ namespace GD.Features.Fit.View
         {
             if (!Read(out _, out var cls, out _, out _)) return;
             var ship = rules.Ship(cls);
-            zt = big ? 1.6f : 1f;
+            zt = SizeFactor(big);
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
             if (layer > ship.Shape.Floors) layer = 0;
             statsH = Mathf.RoundToInt(2 * 15 * zt + 4 * zt);
             keysW = KeyHeight(big, view.Hud.TapMin);
-            storeW = Mathf.RoundToInt(w * (big ? .33f : .34f));
+            storeW = StoreWidth(w, big);
             int gap = Mathf.RoundToInt(8 * zt), top = statsH + gap;
             shipRect = new Rect(keysW + gap, top, w - keysW - storeW - 2 * gap, h - top - Mathf.RoundToInt(14 * zt));
             EnsurePicture(cls);

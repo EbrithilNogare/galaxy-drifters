@@ -85,7 +85,7 @@ namespace GD.Features.Combat.View
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
             ColorUtility.TryParseHtmlString(look.MarkHostile, out self.hostile); ColorUtility.TryParseHtmlString(look.MarkAttack, out self.attack);
-            self.locked = LockedLine.Create();
+            self.locked = LockedLine.Create(view.Hud);
             self.alertHz = look.AlertBlinkHz; self.lockedTicks = look.LockedSeconds * Simulation.TickRate;
             foreach (var f in view.Data.Get(Foe.Topic())) self.foes[f.Id] = f;
             view.Pointer?.AddClaim(self);
@@ -134,7 +134,6 @@ namespace GD.Features.Combat.View
             var now = sim.Tick + view.Driver.Alpha;
             var wreckStore = world.Find<Wreck>();
             effects.BeginFrame();
-            locked.Begin();
             marks.Begin(view.Camera.Camera);
             ChooseFocus(sim, fighters);
             for (int id = 1; id < world.NextId; id++)

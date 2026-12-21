@@ -194,6 +194,15 @@ namespace GD.Features.Lab.View
         public string HitAt(float x, float y) => picture?.Hit(x, y);
         /// <summary>The room's lamps (null without a picture).</summary>
         public Lamps Lamps => picture?.Lamps;
+        /// <summary>The box a machine takes on the screen, in the screen's units (x, y from the top left); a zero rect when the model has none.</summary>
+        public Rect MachineRect(string id)
+        {
+            if (picture == null) return Rect.zero;
+            var g = GasIndex(id);
+            var box = g >= 0 ? picture.BoxOfGas(g) : picture.Box(id);
+            return new Rect(box.x * w, box.y * h, box.width * w, box.height * h);
+        }
+
         /// <summary>Where a machine's plate anchor is in the picture (0..1 from the top left); NaN when it has none.</summary>
         public Vector2 AnchorOf(string id)
         {

@@ -21,13 +21,15 @@ namespace GD.Features.Jump.View
         /// <summary>The flash over everything (the popups are 60).</summary>
         public const int FlashOrder = 90;
         const int LineTop = 116;   // its own row: the rim's warning is at 40, the weapons-locked line at 64, no engine at 90
+        const int LineRank = 3;   // the answer to a press: in a screen's header before the standing warnings
         /// <summary>Its name among the panels at the bottom centre (HudSlots.Bottom).</summary>
         const string Bottom = "jump";
 
         ViewContext view;
         JumpTuning tuning;
         UiRoot root, flashRoot;
-        RectTransform panel, line;
+        RectTransform panel;
+        TopLine line;
         Image flash;
         long shownKey = long.MinValue;
         int seenNotices = -1, seenJumps = -1, lineNotice;
@@ -47,7 +49,7 @@ namespace GD.Features.Jump.View
         public bool Asking => Cross != null;
         public UiRoot Root => root;
         /// <summary>Whether the amber line shows, and the reason it gives (<see cref="JumpFeature.NoDrive"/> ...).</summary>
-        public bool LineShown => line != null && line.gameObject.activeSelf;
+        public bool LineShown => line != null && line.Shown;
         public int LineNotice => lineNotice;
         /// <summary>The canvas of the jump's look (made on first use; data/jump.json <c>lookJump</c>, <c>lookCross</c>), for tests and pictures.</summary>
         public JumpLookHost Looks => looks ??= new JumpLookHost(transform, FlashOrder);
@@ -61,8 +63,7 @@ namespace GD.Features.Jump.View
             self.root.Resized += () => self.shownKey = long.MinValue;
             self.Arrive();
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
-            self.line = Kit.Rect("Line", self.root.Art, 0, 0, 0, 0);
-            self.line.gameObject.SetActive(false);
+            self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
             view.Hud.Bottom(Bottom, 0f);
             view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim)?.MapNote(sim.World, player, system) ?? self.tuning.NoDrive;
             return self;
@@ -139,11 +140,8 @@ namespace GD.Features.Jump.View
                 seenNotices = state.Notices;
                 lineNotice = state.Notice;
                 lineUntil = Time.unscaledTime + tuning.NoticeSeconds;
-                Clear(line);
-                Kit.Banner(line, tuning.Reason(state.Notice), root.Width / 2f, LineTop, Palette.Amber, root.Big ? 2 : 1);
             }
-            var show = lineNotice != 0 && Time.unscaledTime < lineUntil;
-            if (line.gameObject.activeSelf != show) line.gameObject.SetActive(show);
+            if (lineNotice != 0 && Time.unscaledTime < lineUntil) line.Show(tuning.Reason(lineNotice), Palette.Amber); else line.Hide();
         }
 
         void MakeFlash()

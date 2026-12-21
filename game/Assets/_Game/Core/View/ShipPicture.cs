@@ -12,6 +12,8 @@ namespace GD.Core.View
     public sealed class ShipPicture : IDisposable
     {
         public const int FirstLayer = 24, LastLayer = 30;
+        /// <summary>The longest side of a picture's texture, unless a screen asks for more (<see cref="OfModel"/>).</summary>
+        public const int MaxSide = 2048;
 
         static readonly ShipPicture[] Owners = new ShipPicture[LastLayer - FirstLayer + 1];
 
@@ -67,7 +69,7 @@ namespace GD.Core.View
 
         /// <summary>A picture of a ship class that is not flown (the garage): its model from <see cref="ModelSet"/> made the way the game makes the player's (library parts, a thruster on each engine slot, the detail layer,
         /// the materials' finish), seen straight down, nose up, filling <paramref name="fill"/> of the picture, drawn once, in <paramref name="paint"/> (null: as built). Null when every layer of the pool is taken.</summary>
-        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = Fill, PaintColours? paint = null)
+        public static ShipPicture OfModel(ViewContext view, GameObject model, GameObject parts, string name, int pixelsW, int pixelsH, float fill = Fill, PaintColours? paint = null, int maxSide = MaxSide)
         {
             for (var i = 0; i < Owners.Length; i++)
             {
@@ -78,7 +80,7 @@ namespace GD.Core.View
                 ModelParts.Show(body, Side.Outside, detail: true);
                 WorldLook.Finish(body);
                 ShipPaint.Apply(body, paint);
-                var picture = new ShipPicture(view, body, name, FirstLayer + i, pixelsW, pixelsH);
+                var picture = new ShipPicture(view, body, name, FirstLayer + i, pixelsW, pixelsH, maxSide);
                 picture.Camera.backgroundColor = Color.clear;   // the GUI behind the picture shows round the ship
                 picture.FrameFromAbove(fill);
                 return picture;
@@ -106,7 +108,7 @@ namespace GD.Core.View
             return Texture;
         }
 
-        ShipPicture(ViewContext view, GameObject copy, string name, int layer, int w, int h)
+        ShipPicture(ViewContext view, GameObject copy, string name, int layer, int w, int h, int maxSide = MaxSide)
         {
             Layer = layer;
             Owners[layer - FirstLayer] = this;
@@ -120,7 +122,7 @@ namespace GD.Core.View
             foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)
                 if (ModelParts.DeckOf(part.name) < 0)
                     foreach (var r in part.GetComponentsInChildren<Renderer>(true)) outside.Add((r, r.enabled));
-            Texture = new RenderTexture(Mathf.Clamp(w, 64, 2048), Mathf.Clamp(h, 64, 2048), 24) { name = name, filterMode = FilterMode.Bilinear, antiAliasing = 4 };
+            Texture = new RenderTexture(Mathf.Clamp(w, 64, maxSide), Mathf.Clamp(h, 64, maxSide), 24) { name = name, filterMode = FilterMode.Bilinear, antiAliasing = 4 };
             var go = new GameObject(name + " camera");
             Camera = go.AddComponent<Camera>();
             Camera.enabled = false;

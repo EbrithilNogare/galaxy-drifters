@@ -8,9 +8,9 @@ using UnityEngine.UI;
 namespace GD.Features.Lab.View
 {
     /// <summary>The plates on pins (the user's pick "Plates on pins", proposals round 5, deleted once built): one plate over every machine. The four collectors, the rack, the store and the desk hang in a row in the dark band
-    /// above the room's walls, each as near over its machine as the row allows (the plates are packed left to right and never overlap; with a card open on a desktop the row leaves its side free), an elbow line on a rail of its
+    /// above the room's walls (over the back wall where the screen is wide), each as near over its machine as the row allows (the plates are packed left to right and never overlap; a card never moves them), an elbow line on a rail of its
     /// own (no two rails share a height where they run side by side) and a pin down to the machine's plate anchor as the camera sees it; the crafter's plate stands on the floor in front of the crafter (over it, it would hide the
-    /// rack and the store), the specimen tube's beside its top (under it when the screen is too narrow). On a phone the row holds the rack and the store only when it fits; otherwise they hang over their machines, moved down past
+    /// rack and the store; beside it when the picture has no room under it), the specimen tube's beside its top (under it when the screen is too narrow). On a phone the row holds the rack and the store only when it fits; otherwise they hang over their machines, moved down past
     /// any plate they would cover. A plate is solid glass (the room never shows through words), at least a finger high on a phone, its words and
     /// bar from LabPlateWords.cs; the chosen one is lit (the Chosen style). A press on a plate chooses its machine.</summary>
     public sealed partial class LabScreen
@@ -31,8 +31,7 @@ namespace GD.Features.Lab.View
 
         readonly List<Plate> plates = new List<Plate>();
         RectTransform plateRoot, lineRoot;
-        int plateTop, cardW;
-        bool cardBelow, cardRight;
+        int plateTop;
         readonly List<Rect> rails = new List<Rect>();
 
         /// <summary>The rails of the plates' elbow lines (x, y, length, 1) in the screen's units (the tests read them).</summary>
@@ -56,7 +55,6 @@ namespace GD.Features.Lab.View
             lineRoot = Kit.Rect("Plate lines", root, 0, 0, w, h);
             plateRoot = Kit.Rect("Plates", root, 0, 0, w, h);
             var plan = room.Plan;
-            cardW = chosen == null ? 0 : big ? 460 : 260;
             plateTop = Mathf.RoundToInt(picture.Top * h);
             float gasW = GasPlateWidth(room), gasH = Height(true);
             var row = new List<Plate>();
@@ -67,13 +65,6 @@ namespace GD.Features.Lab.View
             var specimen = New("specimen", plan.PartOf("desk"), picture.PlateOf("specimen"), MachinePlateWidth(room, "specimen"), Height(false), false);
             row.RemoveAll(p => p.Anchor == null); low.RemoveAll(p => p.Anchor == null);
             float right = w - 4, left = 4;
-            cardBelow = false;
-            cardRight = chosen != null && ChosenX() < w / 2f;   // the card goes to the side away from the chosen machine: the glass is the gauge
-            if (chosen != null && !big)   // a desktop's card: in the dark top left when the row leaves room, else at the bottom; on the right always at the bottom (the reading corner), since the top right holds the specimen tube
-            {
-                if (!cardRight && Width(row) <= right - left - (12 + cardW)) left += 12 + cardW;
-                else cardBelow = true;
-            }
             if (big && Width(row) > right - left)   // a phone: the rack and the store hang over their machines instead
                 foreach (var p in row.ToArray()) if (p.Id == "rack" || p.Id == "store") { row.Remove(p); low.Add(p); p.Row = false; }
             row.Sort((a, b) => a.AnchorX.CompareTo(b.AnchorX));
@@ -86,11 +77,16 @@ namespace GD.Features.Lab.View
             {
                 p.X = Mathf.Clamp(p.AnchorX - p.W / 2f, 4, w - p.W - 4);
                 p.Y = Mathf.Max(rowBottom + 6, p.AnchorY - p.H - 22 * z);
-                if (p.Id == "crafter")   // on the floor in front of it, beside a card at the bottom
+                if (p.Id == "crafter")   // on the floor in front of it; beside it when there is no room under it over the line of news
                 {
-                    p.Floor = true; p.Y = Mathf.Round(picture.Box("crafter").yMax * h + 8 * z);
-                    float cx0 = cardRight ? w - 8 - cardW : 8, cx1 = cx0 + cardW;
-                    if (chosen != null && (big || cardBelow) && p.X < cx1 + 6 && cx0 - 6 < p.X + p.W) p.X = Mathf.Clamp(cardRight ? cx0 - 8 - p.W : cx1 + 8, 4, w - p.W - 4);
+                    var box = picture.Box("crafter");
+                    var most = h - NewsH - 8 * z - p.H;
+                    p.Floor = true; p.Y = Mathf.Round(box.yMax * h + 8 * z);
+                    if (p.Y > most)
+                    {
+                        p.X = Mathf.Clamp(Mathf.Round(box.xMax * w + 8 * z), 4, w - p.W - 4);
+                        p.Y = Mathf.Round(Mathf.Min(box.yMax * h - p.H, most));
+                    }
                 }
                 Clear(p, placed);
                 placed.Add(new Rect(p.X, p.Y, p.W, p.H));
@@ -98,7 +94,8 @@ namespace GD.Features.Lab.View
             if (specimen.Anchor != null)
             {
                 specimen.X = specimen.AnchorX + 12 * z;
-                specimen.Side = specimen.X + specimen.W <= w - 4;   // beside the tube's top; on a narrow screen under it, on a pin
+                specimen.Side = specimen.X + specimen.W <= w - 4;   // beside the tube's top, on the right or else the left; on a narrow screen under it, on a pin
+                if (!specimen.Side) { specimen.X = specimen.AnchorX - 12 * z - specimen.W; specimen.Side = specimen.X >= 4; }
                 if (specimen.Side) specimen.Y = Mathf.Max(specimen.AnchorY - 6 * z, rowBottom + 6);
                 else { specimen.X = Mathf.Clamp(specimen.AnchorX - specimen.W / 2f, 4, w - specimen.W - 4); specimen.Y = specimen.AnchorY + 14 * z; specimen.Hangs = true; }
                 Clear(specimen, placed);
@@ -107,13 +104,6 @@ namespace GD.Features.Lab.View
             foreach (var p in row) Draw(p, room);
             foreach (var p in low) Draw(p, room);
             if (specimen.Anchor != null) Draw(specimen, room);
-        }
-
-        /// <summary>Where the chosen machine's plate anchor is across the screen, in units.</summary>
-        float ChosenX()
-        {
-            var at = AnchorOf(chosen);
-            return float.IsNaN(at.x) ? w / 2f : at.x * w;
         }
 
         /// <summary>Gives every row plate whose anchor is not under it a rail of its own: the lowest lane under the row where no other rail runs over the same stretch.</summary>

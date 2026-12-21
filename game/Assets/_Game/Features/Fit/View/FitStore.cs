@@ -75,17 +75,38 @@ namespace GD.Features.Fit.View
             return cols;
         }
 
+        static float SizeFactor(bool big) => big ? 1.6f : 1f;
+        static int StoreWidth(int screen, bool big) => Mathf.RoundToInt(screen * (big ? .33f : .34f));
+        /// <summary>The share of a tile its picture takes across and down, and the side of the module in hand under the pointer (art units at size 1).</summary>
+        const float PictureAcross = .92f, PictureDown = .86f, GhostSide = 40f;
+
+        /// <summary>The side of a tile and how many go across, in a list <paramref name="store"/> units wide.</summary>
+        static (int tile, int cols, int pad, int gap) Grid(int store, float zoom, int tapMin, bool phone)
+        {
+            int pad = Mathf.RoundToInt(6 * zoom), gap = Mathf.RoundToInt(5 * zoom), inner = store - 2 * pad, cols = Columns(inner, gap, tapMin, phone);
+            return ((inner - (cols - 1) * gap) / cols, cols, pad, gap);
+        }
+
+        /// <summary>The most real pixels of the screen a module's picture takes across or down on this screen (a tile, or the module in hand).</summary>
+        float PicturePixels()
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            var zoom = SizeFactor(big);
+            var tile = Grid(StoreWidth((int)root.sizeDelta.x, big), zoom, view.Hud.TapMin, big).tile;
+            return Mathf.Max(tile * PictureAcross, GhostSide * zoom) * (canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f);
+        }
+
         /// <summary>The list: under each heading of the ship's sections (Inner, Engines, Lasers; docs/design/01-ship.md) the modules owned for it, each a tile of its real model. A tile is at least the phone's tap height.</summary>
         void BuildStore()
         {
             if (!Read(out _, out _, out var fitting, out var stock)) return;
-            int pad = Mathf.RoundToInt(6 * zt), gap = Mathf.RoundToInt(5 * zt), sh = (int)storeRoot.sizeDelta.y, inner = storeW - 2 * pad;
-            int cols = Columns(inner, gap, view.Hud.TapMin, big);
+            var (tile, cols, pad, gap) = Grid(storeW, zt, view.Hud.TapMin, big);
+            int sh = (int)storeRoot.sizeDelta.y, inner = storeW - 2 * pad;
             Headings.Clear();
             var field = Kit.Card(storeRoot, 0, 0, storeW, sh, 6, FrameStyle.Field);
             field.raycastTarget = true;
             Kit.Text(storeRoot, "Modules", pad + 2, pad, Palette.Label, .9f * zt);
-            int top = pad + Mathf.RoundToInt(12 * zt), tile = (inner - (cols - 1) * gap) / cols, nameH = Mathf.RoundToInt(11 * zt), headH = Mathf.RoundToInt(13 * zt);
+            int top = pad + Mathf.RoundToInt(12 * zt), nameH = Mathf.RoundToInt(11 * zt), headH = Mathf.RoundToInt(13 * zt);
             var scroll = UiScroll.Make(storeRoot, pad, top, inner, sh - top - pad);
             listScroll = scroll.Viewport.GetComponent<ScrollRect>();
             var y = 0;
@@ -129,7 +150,7 @@ namespace GD.Features.Fit.View
             card.raycastTarget = true;
             var pointer = card.gameObject.AddComponent<FitItem>();
             pointer.Screen = this; pointer.Module = item.Module; pointer.Mark = item.Mark;
-            var pic = Picture(card.transform, item.Module, item.Mark, tile * .04f, tile * .04f, tile * .92f, tile * .86f);
+            var pic = Picture(card.transform, item.Module, item.Mark, tile * (1f - PictureAcross) / 2f, tile * .04f, tile * PictureAcross, tile * PictureDown);
             if (pic != null && free == 0) pic.color = new Color(1, 1, 1, .35f);
             var foot = Kit.Rect("Kind", card.transform, 3, tile - 4, tile - 6, Mathf.Max(1, Mathf.RoundToInt(2 * zt))).gameObject.AddComponent<Image>();
             foot.color = free > 0 ? colour : Palette.A(colour, .35f); foot.raycastTarget = false;
@@ -160,7 +181,7 @@ namespace GD.Features.Fit.View
         void MakeGhost(string module, int mark)
         {
             KillGhost();
-            var size = Mathf.RoundToInt(40 * zt);
+            var size = Mathf.RoundToInt(GhostSide * zt);
             ghost = Kit.Rect("Ghost", root, 0, 0, size, size);
             Picture(ghost, module, mark, 0, 0, size, size);
             ghost.gameObject.SetActive(false);

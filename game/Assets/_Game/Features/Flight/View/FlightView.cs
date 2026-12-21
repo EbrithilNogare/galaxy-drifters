@@ -35,7 +35,7 @@ namespace GD.Features.Flight.View
             var self = new GameObject("Flight").AddComponent<FlightView>();
             self.view = view;
             self.speeds = new ShipSpeeds(view.Data);
-            self.line = NoEngineLine.Create(self.transform);
+            self.line = NoEngineLine.Create(view.Hud, self.transform);
             FlightTuning tuning = null;
             foreach (var t in view.Data.Get(FlightTuning.Topic()))
                 if (t.Id == FlightTuning.Default) { self.approach = t.Approach; tuning = t; self.noticeTicks = t.NoticeSeconds * Simulation.TickRate; }

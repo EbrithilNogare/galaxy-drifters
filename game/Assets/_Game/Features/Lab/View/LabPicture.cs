@@ -16,11 +16,13 @@ namespace GD.Features.Lab.View
     /// liquid and dark pips), its liquid (part:lab_liquid_&lt;L&gt;) is scaled in height to how full the tank is, and the white liquid and lamp materials are tinted per renderer with the gas's own colour (a property block, the
     /// finished material is never changed); the room's lamps (Core.View's <see cref="Lamps"/>, data/lights.json) light it while the screen is open, a tank's glow lamp in its gas's colour, at the level shown,
     /// dark when the collector is shut. It also says where a node is in the picture (<see cref="Where"/>), which machine a press hits (<see cref="Hit"/>) and where each gas's floor pipe runs (<see cref="Flow"/>).</summary>
-    sealed class LabPicture : IDisposable
+    sealed partial class LabPicture : IDisposable
     {
         public const string Models = "LabModels", Model = "lab";
         /// <summary>The stacks the model has per gas (art/specs/lab.md): a collector level above this shows the top stack.</summary>
         public const int Stacks = 10;
+        /// <summary>How far a collector's tank reaches from its node toward the camera, in metres of the room.</summary>
+        const float FootMetres = .7f;
         /// <summary>The machines with a plate anchor "plate_" + id and an object "lab_" + id.</summary>
         public static readonly string[] Machines = { "crafter", "rack", "store", "desk", "specimen" };
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor");
@@ -39,6 +41,7 @@ namespace GD.Features.Lab.View
         readonly LabLook look;
         readonly Lamps lamps;
         bool dirty = true;
+        Vector3 front;   // the way from the back wall toward the camera, along the floor
 
         /// <summary>One metre of the room in world units: the distance between the first two collector slots over the metres data/labview.json says they are apart (0 when the model lacks them).</summary>
         public float Metre { get; }
@@ -53,7 +56,8 @@ namespace GD.Features.Lab.View
             var set = Resources.Load<ModelSet>(Models);
             var model = set ? set.Find(Model) : null;
             if (!model) { Debug.LogError($"Lab: Resources/{Models}.asset has no {Model}: run LabSetup (Features/Lab/Editor)"); return null; }
-            var picture = ShipPicture.OfModel(view, model, set.parts, "Lab picture", pixelsW, pixelsH);
+            var fit = Mathf.Min(1f, (float)ShipPicture.MaxSide / Mathf.Max(pixelsW, pixelsH));   // both sides alike: one side cut alone stretched the room
+            var picture = ShipPicture.OfModel(view, model, set.parts, "Lab picture", Mathf.RoundToInt(pixelsW * fit), Mathf.RoundToInt(pixelsH * fit));
             return picture == null ? null : new LabPicture(picture, plan, colour, LabLook.Of(view.Data), LightTuning.Of(view.Data), view.Data);
         }
 
@@ -123,7 +127,6 @@ namespace GD.Features.Lab.View
         }
 
         // ---- the camera
-
         /// <summary>Puts the camera on the room's open side (away from the collectors on the back wall), tilted and with the field of view of the data, at the distance and aim that make the room's box fill the
         /// picture but for the bands the data keeps free. A few rounds of measuring the box in the picture and correcting are exact enough for a fixed room.</summary>
         void Frame(LabLook look)
@@ -139,6 +142,7 @@ namespace GD.Features.Lab.View
             var box = room && room.TryGetComponent<Renderer>(out var rr) ? rr.bounds : ModelParts.BoundsOf(picture.Copy);
             var back = picture.Copy.transform.rotation * Vector3.back;   // the room's back wall, where the collectors stand (art/specs/lab.md: everything faces -y in Blender, +z as built)
             back = new Vector3(Mathf.Round(back.x), 0f, Mathf.Round(back.z));
+            front = -back;
             var pitch = (90f - look.Tilt) * Mathf.Deg2Rad;
             var forward = Vector3.down * Mathf.Sin(pitch) + back * Mathf.Cos(pitch);
             cam.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
@@ -171,7 +175,6 @@ namespace GD.Features.Lab.View
         public float Top { get; private set; }
 
         // ---- the gas stacks
-
         /// <summary>Shows the stack of each collector's level (1 to <see cref="Stacks"/>; a shut one shows level 1, no liquid, dark lamps), its liquid at the tank's share, tinted in its gas's colour. Cheap when nothing changed.</summary>
         public void Show(LabRoom room)
         {
@@ -231,53 +234,8 @@ namespace GD.Features.Lab.View
             return Color.clear;
         }
 
-        // ---- where things are
-
-        /// <summary>The plate anchor of a gas's collector at the level shown, or of a machine (<see cref="Machines"/>); null when the model has none.</summary>
-        public Transform PlateOfGas(int gas) => plate[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1];
-        public Transform PlateOf(string machine) => Node("plate_" + machine);
-
-        /// <summary>The corners of a gas's floor pipe in the world, from its stack to the crafter (flow_&lt;gas&gt;_0..3); empty when the model has none.</summary>
-        public Vector3[] Flow(int gas) => flow[gas];
-
-        /// <summary>The box a machine (lab_&lt;id&gt;) takes in the picture: x 0..1 from the left, y 0..1 from the top; a zero rect when the model has none.</summary>
-        public Rect Box(string machine)
-        {
-            var t = Node("lab_" + machine);
-            if (!t || !t.TryGetComponent<Renderer>(out var r)) return Rect.zero;
-            var b = r.bounds;
-            float x0 = 1f, x1 = 0f, y0 = 1f, y1 = 0f;
-            for (var i = 0; i < 8; i++)
-            {
-                var v = Where(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z));
-                x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y);
-            }
-            return Rect.MinMaxRect(x0, y0, x1, y1);
-        }
-
-        /// <summary>Where a world point is in the picture: x 0..1 from the left, y 0..1 from the top.</summary>
-        public Vector2 Where(Vector3 world) { var v = picture.Where(world); return new Vector2(v.x, v.y); }
-
-        /// <summary>The machine (a gas id, or crafter, rack, store, desk, specimen) a press at (x, y) of the picture (0..1 from the top left) hits: the nearest box of what is drawn along the ray; null when none.</summary>
-        public string Hit(float x, float y)
-        {
-            var ray = picture.Camera.ViewportPointToRay(new Vector3(x, 1f - y, 0f));
-            string best = null;
-            var near = float.MaxValue;
-            void Try(string id, Transform t)
-            {
-                if (!t || !t.gameObject.activeInHierarchy) return;
-                foreach (var r in t.GetComponentsInChildren<Renderer>())
-                    if (r.enabled && r.bounds.IntersectRay(ray, out var d) && d < near) { near = d; best = id; }
-            }
-            for (var g = 0; g < gases.Length; g++) Try(gases[g], stack[g, Mathf.Clamp(ShownLevel(g), 1, Stacks) - 1]);
-            foreach (var m in Machines) Try(m, Node("lab_" + m));
-            return best;
-        }
-
         /// <summary>Draws the picture again at the next <see cref="Draw"/>.</summary>
         public void Touch() => dirty = true;
-
         /// <summary>Renders the picture when something changed since the last time (or always, <paramref name="force"/>).</summary>
         public void Draw(bool force = false)
         {
@@ -288,7 +246,6 @@ namespace GD.Features.Lab.View
 
         /// <summary>The room's lamps (the tests read them).</summary>
         public Lamps Lamps => lamps;
-
         public void Dispose() { lamps.Dispose(); picture.Dispose(); }
     }
 }

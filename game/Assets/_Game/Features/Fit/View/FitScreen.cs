@@ -46,7 +46,7 @@ namespace GD.Features.Fit.View
             root = (RectTransform)transform;
             Input = new FitInput(this);
             foreach (var c in view.Data.Get(Category.Topic())) colours[c.Id] = Palette.Hex(c.Color);
-            ModuleIcons.Ensure(view, Wanted());
+            ModuleIcons.Ensure(view, Wanted(), PicturePixels());
             Build();
         }
 
