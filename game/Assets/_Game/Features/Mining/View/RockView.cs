@@ -11,7 +11,7 @@ namespace GD.Features.Mining.View
     {
         const int Pieces = 8, Stones = 6;
         /// <summary>Shares of the break-up (0 to 1): the veins go dark by <see cref="Dark"/>, the rock turns into stones at <see cref="Split"/>.</summary>
-        const float Dark = 0.4f, Split = 0.4f, PieceStart = 0.02f, PieceEvery = 0.05f, PieceFlight = 0.35f;
+        const float Dark = 0.4f, Split = 0.4f, PieceStart = 0.02f, PieceEvery = 0.05f, PieceFlight = 0.35f, BelowHull = 1.5f;
 
         readonly int id;
         readonly Transform root, rock;
@@ -74,7 +74,7 @@ namespace GD.Features.Mining.View
                 if (s <= 0f || s >= 1f) continue;
                 var e = s * s * (3f - 2f * s);
                 var p = Vector3.Lerp(from[i], ship, e);
-                p.y += 0.5f + Mathf.Sin(Mathf.PI * s) * 2.2f;   // p.y already runs from the rock's height to the ship's (data/heights.json): the piece flies up into the ship, not under it
+                p.y -= BelowHull * e;   // p.y runs from the rock's height up to the ship's (data/heights.json); it stops under the hull, so the piece rises into the belly and the hull covers it
                 pieces[i].position = p;
                 pieces[i].localScale = Vector3.one * (3.2f - 1.6f * e);
             }
