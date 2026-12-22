@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Lairs.Sim
 {
     /// <summary>A named boss's lair, one entry of data/lairs.json (docs/design/03-universe-zones.md → Lairs): the system it lies in, its middle and <see cref="Radius"/> (cells: where its ships fly their rounds), the <see cref="Boss"/>, the
-    /// <see cref="Escort"/> beside it, the hazard (<see cref="Mines"/>, <see cref="Storm"/> cells across the middle; both optional), the <see cref="Drones"/> it sends out in a fight, the <see cref="Lode"/> its kill pays and how long it stays away.
+    /// <see cref="Escort"/> beside it, the hazard (<see cref="Mines"/>, <see cref="Storm"/> cells across the middle; both optional), the <see cref="Drones"/> it sends out in a fight, the <see cref="Lode"/> and <see cref="Antimatter"/> its kill pays and how long it stays away.
     /// What its wreck gives is its foe's table in data/loot.json, its strength its foe's entry in data/foes.json. A new lair is one entry here and one of each of those.</summary>
     public sealed class LairPlan : IEntry
     {
@@ -23,8 +23,9 @@ namespace GD.Features.Lairs.Sim
         public DroneBay Drones { get; }
         /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
         public float Storm { get; }
-        /// <summary>What the kill pays at once, every time. The place for Antimatter is beside it (docs/decisions.md → Bosses: later).</summary>
+        /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
         public int Lode { get; }
+        public int Antimatter { get; }
         /// <summary>Minutes of real time from the boss's death to its return.</summary>
         public float BackMinutes { get; }
 
@@ -49,6 +50,7 @@ namespace GD.Features.Lairs.Sim
             Storm = f.Has("storm") ? Range(f, "storm", 10f, 300f) : 0f;
             Lode = f.Int("lode");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
+            if (f.Has("antimatter")) Antimatter = Whole(f, "antimatter", 0, 100);
             BackMinutes = Range(f, "backMinutes", 1f, 10080f);
         }
 

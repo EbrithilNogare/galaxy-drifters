@@ -115,7 +115,7 @@ namespace GD.EditorTools.Tests
             }
             Assert.IsFalse(World.Alive(boss));
             Snapshot.DrawAll(root);
-            Assert.AreEqual("Oru down: +5 000 Lode", Object.FindAnyObjectByType<LairsView>().Line.Text);
+            Assert.AreEqual("Oru down: +5 000 Lode, +10 Antimatter", Object.FindAnyObjectByType<LairsView>().Line.Text);
             Assert.NotNull(Object.FindAnyObjectByType<CombatView>().Felled);
             Assert.IsNull(root.Bodies.Of(boss), "the model itself is gone");
         }

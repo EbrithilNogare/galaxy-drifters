@@ -158,7 +158,7 @@ namespace GD.Features.Missions.Sim
         }
     }
 
-    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/> and the XP of data/xp.json "mission".
+    /// <summary>A main mission the game can play, one entry of data/missions.json in story order (the words come from design/story-data.js → missions), paid <see cref="Lode"/>, <see cref="Antimatter"/> and the XP of data/xp.json "mission".
     /// <see cref="Learn"/> is the line it adds to the history page. Its <see cref="Kind"/> is <see cref="Collect"/> (the default: bring <see cref="N"/> of a resource to a station's dock, a part at a time) or
     /// <see cref="Deliver"/> (load <see cref="Cargo"/> at the station, then fly to <see cref="Goal"/>; no resource, no amount) or <see cref="Find"/> (fly to <see cref="Goal"/>: no cargo, no station) or <see cref="Hunt"/> (destroy <see cref="N"/> ships in the system of <see cref="PlaceSystem"/>: no station, finishes by itself). It may name what it <see cref="Gives"/>.</summary>
     public sealed class MainMission : IEntry, ILinks
@@ -175,6 +175,7 @@ namespace GD.Features.Missions.Sim
         public int N { get; }
         public string Station { get; }
         public int Lode { get; }
+        public int Antimatter { get; }
         public string Ask { get; }
         public string Learn { get; }
         /// <summary>What a delivery carries, as the HUD says it ("the parts"); null for a collect mission.</summary>
@@ -262,6 +263,8 @@ namespace GD.Features.Missions.Sim
             Needs = Needs.Read(f);
             Steps = f.Has("steps") ? f.Records("steps", g => new MissionStep(g)) : System.Array.Empty<MissionStep>();
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
+            if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
+            if (Antimatter < 0 || Antimatter > 100000) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100000");
             if (Steps.Length > 16) throw f.Bad("steps", $"has {Steps.Length}, must be at most 16");
             var seen = new HashSet<string>();
             foreach (var s in Steps) if (!seen.Add(s.Id)) throw f.Bad("steps", $"has the id \"{s.Id}\" twice");

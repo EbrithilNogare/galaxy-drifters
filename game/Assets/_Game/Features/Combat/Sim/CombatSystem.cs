@@ -258,7 +258,12 @@ namespace GD.Features.Combat.Sim
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
             if (lastHit.TryGetValue(id, out var killer) && world.Ships.Has(killer))   // only the player's kills pay (one event per death: Die runs once per ship)
-                sim.Emit(new Event(foe != null && foes.TryGetValue(foe, out var f) && f.Boss ? Combat.BossKilled : Combat.EnemyKilled, killer, id, pos));
+            {
+                Foe kind = null;
+                if (foe != null) foes.TryGetValue(foe, out kind);
+                if (kind != null) Antimatter.Give(world, killer, kind.Antimatter);
+                sim.Emit(new Event(kind != null && kind.Boss ? Combat.BossKilled : Combat.EnemyKilled, killer, id, pos));
+            }
             world.Destroy(id);
         }
 

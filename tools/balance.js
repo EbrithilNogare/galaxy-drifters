@@ -118,6 +118,16 @@ for (const lair of D.lairs) {
   for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);
   if (!D.ships.some(s => against(s.id, 4).win)) bad.push(`${boss.name} cannot be beaten by any ship`);
 }
+// Antimatter (data/foes.json a kill, data/lairs.json a boss, once an hour; the daily reward comes on top) against what the lab's two dearest levels cost.
+// Kills an hour as jobs() counts them, each a small raider (the common prey); bosses in a lair from the first ship that wins them.
+const AM = D.labtuning[0].upgrade.antimatter.filter(n => n > 0), RAIDER = D.foes.find(f => f.id === 'mili').antimatter;
+console.log(`\nAntimatter an hour (lab levels ${AM.join(' and ')}; the daily reward, up to ${Math.max(...D.daily[0].amounts)} a day, not counted)\nlevel  ship       a normal hour  only raiders  bosses once   normal hours to ${AM[0]}`);
+for (const [level, ship] of [[5, 'mili'], [12, 'mids'], [25, 'max']]) {
+  const step = B.path.find(p => p.ship === ship), kills = jobs(ship, step.mark, step.place).kills, me = S.stats(ship, fill(ship, step.mark, ['shield', 'generator']));
+  const bosses = level < 20 ? 0 : sum(D.lairs, l => l.antimatter), normal = B.day.hunt * kills * RAIDER;
+  console.log(`${String(level).padEnd(7)}${S.SHIP[ship].name.padEnd(11)}${String(Math.round(normal)).padStart(9)}${String(Math.round(kills * RAIDER)).padStart(14)}${String(bosses).padStart(13)}${(AM[0] / (normal + bosses)).toFixed(1).padStart(14)}`);
+  if (AM[0] / (normal + bosses) < 1) bad.push(`at level ${level} the lab's ${AM[0]} Antimatter comes in under an hour of normal play`);
+}
 const end = normal.at(-1).hour, quick = fast.at(-1).hour, cheat = play(true, 10).at(-1).hour;
 console.log(`\nEverything owned after ${end.toFixed(0)} h. A player who only does the best-paid thing: ${quick.toFixed(0)} h.
 Somebody who finds a trick for 10 times the Lode: ${cheat.toFixed(0)} h, slowed down by levels.`);

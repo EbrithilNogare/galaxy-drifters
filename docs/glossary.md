@@ -8,7 +8,7 @@ Words used across the project.
 - **Paint** — the colours of a ship's outside, for all your ships (`data/paints.json`).
 - **Setup** — the modules fitted to one ship class. Kept even when the ship is lost.
 - **Lode** (LD) — the currency, a purple crystal. Earned by selling ore and finishing contracts and missions; pays for modules, ships and lab upgrades.
-- **Antimatter** — the second, premium currency (a cyan ring with a core). Shown in the HUD next to Lode; the daily reward gives it and the lab's levels 9 and 10 cost it.
+- **Antimatter** — the second, premium currency (a cyan ring with a core). Shown in the HUD next to Lode; kills, missions and the daily reward give it and the lab's levels 9 and 10 cost it.
 - **Beam** — what a laser fires: it burns for 1 s, rests 0.2 s, burns again while you fire (`04-combat-death.md` → Weapons).
 - **Friendly pilot** — a human ship of your side (Earth pilots, the station's traffic): green, with a call sign and a rank over it like another player; never fought (`03-universe-zones.md` → Pilots).
 - **Traffic** — ships that come into the system, dock at the station and leave again; each trip is a new pilot.

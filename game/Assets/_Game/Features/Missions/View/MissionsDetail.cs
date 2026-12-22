@@ -28,7 +28,7 @@ namespace GD.Features.Missions.View
             public MainMission Main;
             public ContractTuning Tuning;
             public DeliverRoute Route;   // where a Deliver contract goes
-            public int Index = -1, N, Lode, Left;
+            public int Index = -1, N, Lode, Antimatter, Left;
         }
 
         /// <summary>One key under the briefing.</summary>
@@ -48,6 +48,7 @@ namespace GD.Features.Missions.View
             if (!b.IsMain) b.Index = int.Parse(key.Substring(1));
             b.N = b.IsMain ? b.Main.N : o.Active[b.Index].N;
             b.Lode = b.IsMain ? b.Main.Lode : o.Active[b.Index].Pay;
+            b.Antimatter = b.IsMain ? b.Main.Antimatter : 0;   // contracts pay none
             if (!b.IsMain)
             {
                 var j = o.Active[b.Index];
@@ -185,6 +186,7 @@ namespace GD.Features.Missions.View
             Kit.Text(Pane, "Lode", x, y + 2 * t, Palette.Dim, t);
             if (b.Lode > 0) Kit.Text(Pane, b.Lode + " LD", vx, y, Palette.Lode, 2 * t); else Kit.Text(Pane, "None", vx, y + 2 * t, Palette.Dim, t);
             y += 19 * t;
+            y = b.Antimatter > 0 ? Row("Antimatter", "+" + b.Antimatter, x, y, w, Palette.AntimatterText) : Row("Antimatter", "None", x, y, w, Palette.Dim);
             var xp = b.IsMain ? main.Xp : b.Tuning.Xp;
             y = xp > 0 ? Row("XP", "+" + xp, x, y, w, Palette.Good) : Row("XP", "None", x, y, w, Palette.Dim);
             return gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", main.Secret || b.Deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);

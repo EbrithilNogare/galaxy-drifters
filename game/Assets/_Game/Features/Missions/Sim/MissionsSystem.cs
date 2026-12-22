@@ -206,7 +206,7 @@ namespace GD.Features.Missions.Sim
             return null;
         }
 
-        /// <summary>The main mission is done: it is written down, pays its lode and says so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it
+        /// <summary>The main mission is done: it is written down, pays its lode and Antimatter and says so (<see cref="MissionsFeature.MissionDone"/>, and <see cref="MissionsFeature.GaveOf"/> of what it gives, in this tick: a system that runs later in it
         /// sees both). The next mission starts at its first step; the HUD keeps showing the main order when it was shown, which is now the next one.</summary>
         void Finish(Simulation sim, int ship, MainMission main, ref Orders o)
         {
@@ -215,6 +215,7 @@ namespace GD.Features.Missions.Sim
             o.Progress = 0;
             o.Step = 0;   // the next mission's chain, if it has one
             if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
+            Antimatter.Give(sim.World, ship, main.Antimatter);
             sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
             if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
             if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once

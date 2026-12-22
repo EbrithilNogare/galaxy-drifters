@@ -29,6 +29,8 @@ namespace GD.Features.Missions.View
                 var card = Kit.Card(page, 0, y, w, (17 + 11 * learn.Count + 2) * z, 6, FrameStyle.Row);
                 Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
                 Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
+                var paid = m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName;
+                if (m.Antimatter > 0) Kit.Text(card.transform, m.Antimatter + " AM", w - 18 * z - UiFont.WidthUnits(paid, z), 6 * z, Palette.AntimatterText, z, 1);
                 for (int i = 0; i < learn.Count; i++) Kit.Text(card.transform, learn[i], 10 * z, (17 + 11 * i) * z, Palette.Dim, z);
                 y += (17 + 11 * learn.Count + 2 + 4) * z;
             }

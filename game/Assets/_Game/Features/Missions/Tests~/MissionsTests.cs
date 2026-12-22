@@ -106,6 +106,9 @@ namespace GD.Features.Missions.Tests
             var o = Orders(sim, player);
             Assert.That((o.MainDone.Single(), o.Progress, Hold(sim, player).Of("iron")), Is.EqualTo(("night-shift", 0, 45)));
             Assert.That(Lode(sim, player), Is.EqualTo(lode + 600));
+            Assert.That(sim.World.Find<Antimatter>().Get(player).Amount, Is.EqualTo(5), "data/missions.json night-shift");
+            sim.Step(60);
+            Assert.That(GameSave.Capture(sim, player, null, 0).Antimatter, Is.EqualTo(5), "paid once, and the save keeps it");
             Assert.That(MissionsFeature.Current(AppSimTests.RepoData(), o).Id, Is.EqualTo("past-mars"), "the next mission of the chapter");
             Assert.That(o.Track, Is.Null, "nothing was tracked, so nothing is now");
         }

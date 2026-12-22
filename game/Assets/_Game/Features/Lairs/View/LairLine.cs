@@ -26,7 +26,7 @@ namespace GD.Features.Lairs.View
             line = new TopLine(hud, root, "Lair", Top, Rank);
         }
 
-        public static string Fallen(string name, long lode) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" : $"{name} down";
+        public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";
 
         /// <summary>Says it until <paramref name="end"/> (ticks), instead of what it said before.</summary>
         public void Say(string words, Color32 ink, float end) { text = words; colour = ink; until = end; }

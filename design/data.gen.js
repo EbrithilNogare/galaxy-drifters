@@ -783,6 +783,7 @@ window.GDD_DATA = {
    "color": "#e9a23b",
    "shield": 30,
    "dps": 8,
+   "antimatter": 1,
    "guns": [
     "laser",
     "laser"
@@ -794,6 +795,7 @@ window.GDD_DATA = {
    "color": "#ff5a4f",
    "shield": 20,
    "dps": 13,
+   "antimatter": 1,
    "guns": [
     "laser"
    ]
@@ -805,6 +807,7 @@ window.GDD_DATA = {
    "color": "#ff5a4f",
    "shield": 20,
    "dps": 12,
+   "antimatter": 1,
    "guns": [
     "laser"
    ],
@@ -816,6 +819,7 @@ window.GDD_DATA = {
    "color": "#ff5a4f",
    "shield": 200,
    "dps": 78,
+   "antimatter": 3,
    "guns": [
     "heavy",
     "heavy",
@@ -830,6 +834,7 @@ window.GDD_DATA = {
    "color": "#ff5a4f",
    "shield": 500,
    "dps": 150,
+   "antimatter": 8,
    "guns": [
     "heavy",
     "heavy",
@@ -2280,6 +2285,7 @@ window.GDD_DATA = {
    "y": -420,
    "radius": 24,
    "lode": 5000,
+   "antimatter": 10,
    "backMinutes": 60,
    "boss": {
     "foe": "oru",
@@ -2313,6 +2319,7 @@ window.GDD_DATA = {
    "y": -790,
    "radius": 20,
    "lode": 8000,
+   "antimatter": 15,
    "backMinutes": 60,
    "silent": true,
    "boss": {
@@ -3024,6 +3031,7 @@ window.GDD_DATA = {
    "n": 115,
    "station": "Earth Station",
    "lode": 600,
+   "antimatter": 5,
    "ask": "Bring 115 Iron to Earth Station, please. The cities on the water are cold, and the night shift has started wearing its coats indoors.",
    "learn": "Earth stopped growing anything in the ground eighty years ago.",
    "steps": [
@@ -3087,6 +3095,7 @@ window.GDD_DATA = {
    "kind": "deliver",
    "station": "Earth Station",
    "lode": 0,
+   "antimatter": 5,
    "cargo": "the parts",
    "to": {
     "system": "sol",
@@ -3112,6 +3121,7 @@ window.GDD_DATA = {
    "n": 200,
    "station": "Earth Station",
    "lode": 2000,
+   "antimatter": 10,
    "place": {
     "system": "narrows",
     "where": "The Narrows"
@@ -3131,6 +3141,7 @@ window.GDD_DATA = {
    "name": "An impossible star",
    "kind": "find",
    "lode": 3000,
+   "antimatter": 10,
    "to": {
     "system": "fence",
     "where": "The Fence",
@@ -3155,6 +3166,7 @@ window.GDD_DATA = {
    "kind": "hunt",
    "n": 5,
    "lode": 4000,
+   "antimatter": 15,
    "place": {
     "system": "sieve",
     "where": "The Sieve"
@@ -3174,6 +3186,7 @@ window.GDD_DATA = {
    "name": "A pulse in the Fence",
    "kind": "find",
    "lode": 5000,
+   "antimatter": 20,
    "secret": true,
    "to": {
     "system": "fence",

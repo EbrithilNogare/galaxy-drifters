@@ -113,9 +113,13 @@ namespace GD.Features.Combat.Sim
         public float Keep { get; }
         /// <summary>A boss (the key "boss": true): its kill is <see cref="Combat.BossKilled"/>, not <see cref="Combat.EnemyKilled"/>.</summary>
         public bool Boss { get; }
+        /// <summary>The Antimatter a player's kill of it pays (the key "antimatter", by its tier; none for a drone, and none for a lair's boss: its lair pays, data/lairs.json).</summary>
+        public int Antimatter { get; }
 
         public Foe(Fields f)
         {
+            if (f.Has("antimatter")) Antimatter = f.Int("antimatter");
+            if (Antimatter < 0 || Antimatter > 100) throw f.Bad("antimatter", $"is {Antimatter}, must be 0 to 100");
             if (f.Has("boss")) Boss = f.Bool("boss");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");

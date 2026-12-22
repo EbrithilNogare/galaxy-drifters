@@ -24,8 +24,9 @@ namespace GD.Features.Hud.View
         float lodeX, rowsTop, rowStep;
         int shownMask = -1;
         string shownLode, shownAm;
-        readonly StatusJuice juice = new StatusJuice(5);
-        const int LodeStat = 4;
+        readonly StatusJuice juice = new StatusJuice(6);
+        const int LodeStat = 4, AmStat = 5;
+        float amX;
 
         /// <summary>The size of the part that catches presses.</summary>
         public static (int w, int h) Area(bool big) => big ? (Width(big) + 2 * X, 190) : (Width(big) + 2 * X, 124);
@@ -66,7 +67,9 @@ namespace GD.Features.Hud.View
             self.juice.Add(LodeStat, new StatusJuice.Rule(true, true, Palette.LodeText, Palette.Bad), null, root.Art, X + 6 + ic + 70 * zf, my, zf);
             float ax = X + 100 * zf;
             Kit.Icon(root.Art, "Antimatter", ax + ic / 2f, my + ic / 2f, ic / 24f);
-            self.amText = Kit.Text(root.Art, "0", ax + ic + 2, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
+            self.amX = ax + ic + 2;
+            self.juice.Add(AmStat, new StatusJuice.Rule(true, true, Palette.AntimatterText, Palette.Bad), null, root.Art, self.amX + 20 * zf, my, zf);
+            self.amText = Kit.Text(root.Art, "0", self.amX, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
             for (var i = 0; i < slots.LineCount; i++)
                 self.lines.Add(Kit.Text(root.Art, "", X + 4, my + ic + 12 * zf + i * 12 * zf, Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
             slots.LinesBottom = slots.LineCount > 0 ? my + ic + 12 * zf + (slots.LineCount - 1) * 12 * zf + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
@@ -106,7 +109,14 @@ namespace GD.Features.Hud.View
             lodeText.Color = juice.Tint(LodeStat, now, Palette.LodeText);
             var am = slots.ReadStat(HudSlots.Antimatter, sim, player);
             var amNow = UiWords.Spaced(am.HasValue ? (long)am.Value.value : 0);
-            if (amNow != shownAm) { shownAm = amNow; amText.Text = amNow; }
+            juice.Set(AmStat, am?.value ?? 0, 0f, now);   // a gain floats beside it, as the Lode's does
+            if (amNow != shownAm)
+            {
+                shownAm = amNow;
+                amText.Text = amNow;
+                juice.SetStart(AmStat, amX + amText.Width + 6);
+            }
+            amText.Color = juice.Tint(AmStat, now, Palette.AntimatterText);
             for (var i = 0; i < lines.Count; i++) lines[i].Text = slots.ReadLine(i, sim, player) ?? "";
             juice.Update(now);
         }

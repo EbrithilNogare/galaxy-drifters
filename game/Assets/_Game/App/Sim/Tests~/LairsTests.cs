@@ -248,7 +248,8 @@ namespace GD.App.Sim.Tests
             sim.Step(4);
             int Lode() => sim.World.Find<Wallet>().Get(player).Lode;
             int Xp() => sim.World.Find<Experience>().Get(player).Xp;
-            int lode = Lode(), xp = Xp();
+            int Am() => sim.World.Find<Antimatter>() is { } a && a.Has(player) ? a.Get(player).Amount : 0;
+            int lode = Lode(), xp = Xp(), am = Am();
             var boss = Kill(sim, player, plan);
             var fell = sim.Events.Items.ToArray().Single(e => e.Type == LairsFeature.Fell);
             Assert.That((fell.Entity, fell.Other, fell.Value), Is.EqualTo((player, boss, (float)plan.Lode)));
@@ -257,7 +258,7 @@ namespace GD.App.Sim.Tests
             var wreck = wrecks.Get(Enumerable.Range(1, sim.World.NextId - 1).Single(wrecks.Has));
             Assert.That(wreck.Loot.Zip(wreck.Pieces, (l, n) => (l, n)), Is.EqualTo(table.Drops.Select(d => (d.Resource, d.Min))));
             sim.Step(120);
-            Assert.That((Lode() - lode, Xp() - xp), Is.EqualTo((plan.Lode, 50)), "paid once");
+            Assert.That((Lode() - lode, Xp() - xp, Am() - am), Is.EqualTo((plan.Lode, 50, plan.Antimatter)), "paid once");
         }
 
         [Test]

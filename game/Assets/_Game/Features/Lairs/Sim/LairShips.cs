@@ -6,7 +6,7 @@ using GD.Data;
 namespace GD.Features.Lairs.Sim
 {
     /// <summary>Who lives in a lair: the second tick lays the lairs of the system out (after Sol's ships, from seeds of its own, so nothing else is renumbered or drawn differently), then once a tick the deaths, the returns, the drones and the flight
-    /// (LairShips.Fly). When a boss dies its lode is paid, its drones die with it, its mines and its storm go dead, and it is away for <see cref="LairPlan.BackMinutes"/>; it comes back whole, with a full escort and new mines, once no player is near (at the start of a game: at once).</summary>
+    /// (LairShips.Fly). When a boss dies its lode and Antimatter are paid, its drones die with it, its mines and its storm go dead, and it is away for <see cref="LairPlan.BackMinutes"/>; it comes back whole, with a full escort and new mines, once no player is near (at the start of a game: at once).</summary>
     public sealed partial class LairShips : ISystem, IHasStores
     {
         const int Laid = 2;   // the tick that lays the lairs out
@@ -108,6 +108,7 @@ namespace GD.Features.Lairs.Sim
             foreach (var e in sim.Events.Items)
                 if (e.Other == l.Boss && Array.IndexOf(t.KillEvents, e.Type) >= 0) { killer = e.Entity; where = e.Point; }
             if (killer != 0 && world.Find<Wallet>() is { } wallets && wallets.Has(killer)) wallets.Get(killer).Earn(plan.Lode);
+            if (killer != 0) Antimatter.Give(world, killer, plan.Antimatter);
             var boss = l.Boss;
             foreach (var d in l.Drones) if (d != 0) world.Destroy(d);
             Array.Clear(l.Drones, 0, l.Drones.Length);

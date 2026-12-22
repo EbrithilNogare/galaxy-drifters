@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Features.Combat.Sim;
+using GD.Features.Lairs.Sim;
 using GD.Features.Levels.Sim;
 using NUnit.Framework;
 using CombatApi = GD.Features.Combat.Sim.Combat;
 
 namespace GD.App.Sim.Tests
 {
-    /// <summary>Kills pay XP (data/xp.json): the player's kill of an enemy pays "enemy", of a boss "boss", once; a kill by another ship pays nothing.</summary>
+    /// <summary>Kills pay XP (data/xp.json: an enemy "enemy", a boss "boss") and Antimatter (the foe's own, data/foes.json), once; a kill by another ship pays nothing.</summary>
     public class KillXpTests
     {
         static Simulation Game(bool boss, out int player, out int raider, out int other)
@@ -33,6 +34,8 @@ namespace GD.App.Sim.Tests
 
         static int Xp(Simulation sim, int player) => sim.World.Find<Experience>().Get(player).Xp;
 
+        static int Am(Simulation sim, int player) => sim.World.Find<Antimatter>() is { } a && a.Has(player) ? a.Get(player).Amount : 0;
+
         static int Kill(Simulation sim, int shooter, int target, int pay)
         {
             var fighters = sim.World.Find<Fighter>();
@@ -54,9 +57,10 @@ namespace GD.App.Sim.Tests
             var before = Xp(sim, player);
             Kill(sim, player, raider, 0);
             Assert.That(sim.World.Alive(raider), Is.False);
-            Assert.That(Xp(sim, player) - before, Is.EqualTo(8));
+            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((8, 1)));
             sim.Step(60);
-            Assert.That(Xp(sim, player) - before, Is.EqualTo(8), "not paid twice");
+            Assert.That((Xp(sim, player) - before, Am(sim, player)), Is.EqualTo((8, 1)), "not paid twice");
+            Assert.That(GameSave.Capture(sim, player, null, 0).Antimatter, Is.EqualTo(1), "the save keeps it");
         }
 
         [Test]
@@ -77,7 +81,22 @@ namespace GD.App.Sim.Tests
             sim.World.Bodies.Get(player) = Body.At(new Vec2(1e5f, 1e5f));
             Kill(sim, raider, other, 0);
             Assert.That(sim.World.Alive(other), Is.False, "the other raider died");
-            Assert.That(Xp(sim, player), Is.EqualTo(before));
+            Assert.That((Xp(sim, player), Am(sim, player)), Is.EqualTo((before, 0)));
+        }
+
+        [Test]
+        public void EnemiesPayOneToTenByTierADroneNothingAndALairsBossIsPaidByItsLairOnly()
+        {
+            var data = AppSimTests.RepoData();
+            var bosses = new HashSet<string>();
+            foreach (var l in data.Get(LairPlan.Topic()))
+            {
+                bosses.Add(l.Boss.Foe);
+                Assert.That(l.Antimatter, Is.InRange(2, 100), l.Id);
+            }
+            foreach (var f in data.Get(Foe.Topic()))
+                if (f.Id == "drone" || bosses.Contains(f.Id)) Assert.That(f.Antimatter, Is.Zero, f.Id);
+                else Assert.That(f.Antimatter, Is.InRange(1, 10), f.Id);
         }
     }
 }
