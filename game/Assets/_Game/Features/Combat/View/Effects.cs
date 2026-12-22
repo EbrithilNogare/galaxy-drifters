@@ -30,6 +30,7 @@ namespace GD.Features.Combat.View
         readonly Mesh ball;
         readonly Beams beams;
         readonly Sparks bits;
+        readonly Explosions explosions;
         readonly Color shieldColor, hullColor, flashColor, debrisColor;
         readonly List<Patch> patches = new List<Patch>();
         readonly Stack<Piece> freePatches = new Stack<Piece>();
@@ -40,6 +41,8 @@ namespace GD.Features.Combat.View
         /// <summary>Beams drawn in the last frame, and the sparks, flares and chips alive now.</summary>
         public int BeamsLit => beams.Lit;
         public int Bits => bits.Alive;
+        /// <summary>Bursting ships seen now.</summary>
+        public int Bursting => explosions.Alive;
 
         public Effects(Transform parent, BeamLook look)
         {
@@ -47,9 +50,11 @@ namespace GD.Features.Combat.View
             var line = Resources.Load<Shader>("BeamLine");
             var spark = Resources.Load<Shader>("Spark");
             patch = Resources.Load<Shader>("ShieldPatch");
-            if (!line || !spark || !patch) Debug.LogError("Combat: BeamLine, Spark or ShieldPatch shader missing");
+            var burst = Resources.Load<Shader>("Explosion");
+            if (!line || !spark || !patch || !burst) Debug.LogError("Combat: BeamLine, Spark, ShieldPatch or Explosion shader missing");
             beams = new Beams(parent, line, look);
             bits = new Sparks(parent, spark);
+            explosions = new Explosions(parent, burst);
             ball = Ball(0.5f, 24, 14);
             ColorUtility.TryParseHtmlString(look.Shield, out shieldColor);
             ColorUtility.TryParseHtmlString(look.Hull, out hullColor);
@@ -92,15 +97,13 @@ namespace GD.Features.Combat.View
             }
         }
 
-        /// <summary>A ship bursting (the lost ship's explosion, <see cref="ShipBreakup"/>): a flash that grows and fades, a fireball and a ring that spreads, and sparks and chips of debris flung every way; the bits are born at
-        /// <paramref name="born"/> (seconds of Sim time) at <paramref name="at"/> and the ship is about <paramref name="radius"/> cells round. The colours are the hull's of data/beam.json. Fills a part of the pool of <see cref="Sparks.Capacity"/>.</summary>
+        /// <summary>A ship bursting (<see cref="ShipBreakup"/>), about <paramref name="radius"/> cells round, at <paramref name="at"/> from <paramref name="born"/> (seconds of Sim time): the flash, the shock disc and the ember cloud
+        /// (<see cref="Explosions"/>), and glowing chips flung out of it.</summary>
         public void Explode(Vector3 at, float radius, float born)
         {
-            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.55f, radius * 3.2f, 0.6f, flashColor);
-            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 1.2f, radius * 2.0f, 1.6f, hullColor * 0.9f);
-            bits.Emit(Sparks.Shape.Ring, at, Vector3.zero, born, 1.1f, radius * 0.8f, 5f, Color.Lerp(hullColor, flashColor, 0.4f));
-            Fling(48, 8f, 22f, 0.6f, 1.4f, 0.35f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.5f));
-            Fling(30, 2f, 9f, 1.1f, 2.0f, 0.5f, Sparks.Shape.Chip, at, born, debrisColor);
+            explosions.Add(at, radius, born);
+            Fling(26, radius * 0.5f, radius * 1.8f, 0.8f, 1.8f, 0.22f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.5f));
+            Fling(20, radius * 0.3f, radius * 1.1f, 1.1f, 2.2f, 0.3f, Sparks.Shape.Chip, at, born, hullColor);
         }
 
         /// <summary>A blast that reached <paramref name="radius"/> cells round <paramref name="at"/> (a mine): the flash and the fireball fill it, and the ring stands exactly at its edge from the first moment, so what is seen is what was hit.</summary>
@@ -205,6 +208,7 @@ namespace GD.Features.Combat.View
                 p.Piece.Material.SetFloat(FadeId, (1f - s) * (1f - s));
             }
             bits.Update(now / Simulation.TickRate);
+            explosions.Update(now / Simulation.TickRate);
         }
 
         /// <summary>A ball of <paramref name="radius"/> made by hand: a primitive needs a collider component, which the web build does not have (no physics).</summary>
@@ -244,6 +248,7 @@ namespace GD.Features.Combat.View
             beams.Clear();
             bits.Clear();
             bits.Destroy();
+            explosions.Clear();
             foreach (var p in patches) Destroy(p.Piece);
             foreach (var p in freePatches) Destroy(p);
             patches.Clear(); freePatches.Clear(); trails.Clear();

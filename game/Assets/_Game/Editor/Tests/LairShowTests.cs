@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
@@ -118,6 +119,52 @@ namespace GD.EditorTools.Tests
             Assert.AreEqual("Oru down: +5 000 Lode, +10 Antimatter", Object.FindAnyObjectByType<LairsView>().Line.Text);
             Assert.NotNull(Object.FindAnyObjectByType<CombatView>().Felled);
             Assert.IsNull(root.Bodies.Of(boss), "the model itself is gone");
+            var fights = Object.FindAnyObjectByType<CombatView>();
+            Assert.AreEqual(1, fights.Fx.Bursting, "the shock disc and the embers");
+            root.Driver.Step(90);
+            Snapshot.DrawAll(root);
+            Assert.AreEqual(0, fights.Fx.Bursting, "it is over");
+            Assert.IsNull(fights.Felled, "and its parts are gone");
+        }
+
+        [Test]
+        public void EveryShipThatIsDestroyedBurstsAndItsWreckShowsAsTheSmokeThins()
+        {
+            Game();
+            var fighters = World.Find<Fighter>();
+            var pilots = new List<int>();
+            for (int tries = 0; tries < 120 && pilots.Count < 2; tries++)
+            {
+                root.Driver.Step(30);
+                pilots.Clear();
+                for (int id = 1; id < World.NextId; id++) if (fighters.Has(id) && !World.Ships.Has(id) && World.Bodies.Has(id)) pilots.Add(id);
+            }
+            Assert.GreaterOrEqual(pilots.Count, 2);
+            var fights = Object.FindAnyObjectByType<CombatView>();
+            List<int> Wrecks() { var found = new List<int>(); for (int id = 1; id < World.NextId; id++) if (World.Find<Wreck>().Has(id)) found.Add(id); return found; }
+            Assert.IsEmpty(Wrecks());
+            for (int n = 0; n < 2; n++)
+            {
+                var foe = pilots[n];
+                World.Bodies.Set(1, Body.At(World.Bodies.Get(foe).Pos + new Vec2(0f, 9f)));
+                root.Driver.Step(1);
+                Snapshot.DrawAll(root);
+                fighters.Get(foe).Shield = 0f; fighters.Get(foe).Hp = 0.1f;
+                root.Driver.Sim.Send(new Command("combat.fire", foe));
+                for (int i = 0; i < 30 && World.Alive(foe); i++) root.Driver.Step(1);
+                Assert.IsFalse(World.Alive(foe), "destroyed");
+                Snapshot.DrawAll(root);
+                Assert.AreEqual(n + 1, fights.Fx.Bursting, "both burst at once");
+                Assert.Greater(Wrecks().Count, n, "its wreck is in the world");
+                Assert.IsFalse(fights.WreckSeen(Wrecks()[n]), "not seen in the fire");
+            }
+            root.Driver.Step(45);
+            Snapshot.DrawAll(root);
+            foreach (var wreck in Wrecks()) Assert.IsTrue(fights.WreckSeen(wreck), "seen as the smoke thins");
+            root.Driver.Step(45);
+            Snapshot.DrawAll(root);
+            Assert.AreEqual(0, fights.Fx.Bursting);
+            Assert.IsNull(fights.Felled);
         }
     }
 }

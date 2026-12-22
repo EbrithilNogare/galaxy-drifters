@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design proposals</title>
-<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user. Open: the system info on the galaxy map; new level stars for levels 31 to 46; ship explosions.">
+<meta name="claude:search" content="Galaxy Drifters design proposals: numbered idea sheets per screen, starred and noted by the user. Open: twenty looks for the ore rocks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
@@ -58,7 +58,7 @@ textarea{width:100%;min-height:38px;font:inherit;font-size:14px;color:inherit;ba
 <main>
 <header class="top">
 <h1>Design proposals</h1>
-<p class="muted">Open: ten calmer ways to show a system's info on the galaxy map, six sets of new level stars for levels 31 to 46, and twenty ways a ship can explode. Star what you want; write what to mix or change in its note.</p>
+<p class="muted">Open: twenty looks for the ore rocks. Star what you want; write what to mix or change in its note.</p>
 <p id="say" class="muted" role="status"></p>
 </header>
 <nav id="nav" aria-label="Topics"></nav>
@@ -114,117 +114,6 @@ function anti(x,cx,cy,s=8){A(x,cx,cy,s,0,TAU,C.am,s*.32);x.save();x.beginPath();
 
 /* ===== the topics: a topic's ideas are deleted once built ===== */
 const TOPICS=[];
-/* ===== round 9: a ship explodes (story explosions-20). One draw per idea: d(x,t), t = seconds since the hit, 0,0 = the ship's middle, the ship 110 px long, nose up.
-   The sheet shows six moments of it, the strip under it plays it ===== */
-const R9=(()=>{
-const E=v=>1-(1-Math.min(1,Math.max(0,v)))**3,S=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),wh='#ffffff',fire='#ff8a2e',hot='#ffd9a0',cold='#8fd4ff';
-const heat=h=>h>.75?mix(hot,wh,(h-.75)*4):h>.4?mix(fire,hot,(h-.4)/.35):h>.12?mix('#7a1c0c',fire,(h-.12)/.28):mix('#1a1c22','#7a1c0c',h/.12);
-/* the ship: six parts, each [outline, middle] */
-const PT=[[[-9,-55],[9,-55],[15,-22],[-15,-22]],[[-15,-22],[15,-22],[17,12],[-17,12]],[[-17,12],[17,12],[13,38],[-13,38]],[[-19,-12],[-42,14],[-42,34],[-19,24]],[[19,-12],[42,14],[42,34],[19,24]],[[-12,38],[12,38],[10,50],[-10,50]]]
- .map(p=>{const m=[0,1].map(k=>p.reduce((a,q)=>a+q[k],0)/p.length);return{p:p.map(q=>[q[0]-m[0],q[1]-m[1]]),m};});
-const R=RNG(77),BIT=Array.from({length:160},()=>({a:R()*TAU,v:.25+R()*.75,s:R(),q:R(),w:(R()-.5)*8}));
-function part(x,i,o={}){const{dx=0,dy=0,r=0,s=1,h=0,A:al0=1,line}=o,q=PT[i];if(al0<=0||s<=0)return;x.save();x.globalAlpha*=al0;x.translate(q.m[0]+dx,q.m[1]+dy);x.rotate(r);x.scale(s,s);
-  if(line)sp(x,q.p,line,1.4);else{fp(x,q.p,h?mix('#59616e',heat(h),Math.min(1,h*1.3)):'#59616e');fp(x,q.p.map(([a,b])=>[a*.62,b*.62]),h?mix('#3a414c',heat(h*.8),Math.min(1,h)):'#3a414c');sp(x,q.p,h?heat(Math.min(1,h+.15)):'#868f9c',1);}x.restore();}
-const ship=(x,o)=>{for(let i=0;i<6;i++)part(x,i,o);};
-/* the parts fly apart: far px at t seconds, turning; h0 = how hot at first */
-const fly=(x,t,far,h0=1,o={})=>PT.forEach((q,i)=>{const l=Math.hypot(...q.m)||1,b=BIT[i+3],a=Math.atan2(q.m[1]||.3,q.m[0]||(i%2?.4:-.4)),d=far*(.45+.55*b.v)*E(t/2.4);part(x,i,{dx:Math.cos(a)*d,dy:Math.sin(a)*d,r:b.w*.22*t,h:Math.max(0,h0-t*(o.cool||.55)),A:1-S(t,o.end||1.9,(o.end||1.9)+.5),...o.p});});
-const add=(x,f)=>{x.save();x.globalCompositeOperation='lighter';f();x.restore();};
-const ball=(x,cx,cy,r,c,a)=>{if(a<=0||r<=0)return;add(x,()=>{x.fillStyle=rg(x,cx,cy,0,r,[[0,al(mix(c,wh,.8),a)],[.25,al(mix(c,wh,.3),a*.8)],[.6,al(c,a*.3)],[1,al(c,0)]]);x.fillRect(cx-r,cy-r,2*r,2*r);});};
-const ring=(x,r,c,w,a,o={})=>{if(a<=0||r<=0)return;add(x,()=>{x.save();x.rotate(o.rot||0);x.scale(1,o.flat||1);A(x,0,0,r,o.a0||0,o.a1||TAU,al(c,a),w,{g:w*3});x.restore();});};
-const flash=(x,t,at,r,c,len=.35)=>{const u=(t-at)/len;if(u>=0&&u<1)ball(x,0,0,r*(.6+.4*E(u*2)),c,(1-u)**1.5);};
-/* streaks: n sparks out to `far`, each fading by its own end */
-const sparks=(x,t,n,far,c,o={})=>add(x,()=>{for(let i=0;i<n;i++){const b=BIT[(i+(o.k||0))%160],L0=(o.life||1.1)*(.5+b.s*.7),u=t/L0;if(u<=0||u>=1)continue;const a=o.arc?o.arc[0]+(o.arc[1]-o.arc[0])*b.q:b.a,d=far*b.v*E(u),e=far*b.v*E(u-.1*(o.len||1));L(x,Math.cos(a)*e,Math.sin(a)*e,Math.cos(a)*d,Math.sin(a)*d,al(mix(c,wh,.6*(1-u)),1-u),(o.w||1.6)*(1-u*.5),{cap:'round'});}});
-const chips=(x,t,n,far,cf,o={})=>{for(let i=0;i<n;i++){const b=BIT[(i+40+(o.k||0))%160],u=t/((o.life||2.2)*(.6+b.s*.4));if(u<=0||u>=1)continue;const d=far*b.v*E(u*.8),z=(o.s||4)*(.5+b.q);x.save();x.globalAlpha*=1-S(u,.7,1);x.translate(Math.cos(b.a)*d,Math.sin(b.a)*d);x.rotate(b.w*t);const c=cf(u,b,i);if(o.shape==='sq')box(x,-z/2,-z/2,z,z,{f:c,s:o.edge&&mix(c,wh,.5),lw:.8});else fp(x,o.shape==='gem'?[[0,-z],[z*.6,0],[0,z],[-z*.6,0]]:[[-z,-z*.3],[z*.5,-z*.6],[z,z*.4],[-z*.2,z*.6]],c);x.restore();}};
-/* a jagged bolt */
-const bolt=(x,x0,y0,x1,y1,k,c,w)=>{const r=RNG(k+3),p=[];for(let i=0;i<=7;i++){const f=i/7,j=i%7?(r()-.5)*Math.hypot(x1-x0,y1-y0)*.28:0;p.push([x0+(x1-x0)*f+j*(y1-y0)/160,y0+(y1-y0)*f+j]);}add(x,()=>{sp(x,p,al(c,.5),w*3,{open:1});sp(x,p,mix(c,wh,.8),w,{open:1});});};
-const puff=(x,cx,cy,r,c,a)=>{if(a<=0||r<=0)return;x.save();x.fillStyle=rg(x,cx,cy,0,r,[[0,al(c,a)],[.55,al(c,a*.6)],[1,al(c,0)]]);x.fillRect(cx-r,cy-r,2*r,2*r);x.restore();};
-
-const today=(x,t)=>{fly(x,t,70,.5);flash(x,t,0,130,hot,.55);ball(x,0,0,85*E(t/.6),fire,.8*(1-S(t,.2,1.2)));ring(x,40+150*E(t/1.1),fire,2,1-S(t,.3,1.1));sparks(x,t,48,150,fire);};
-const D={
-chain(x,t){const P=[[0,34,.05],[-30,20,.28],[28,18,.45],[4,-28,.62]],T=.95;
-  if(t<T){const j=t>.05?(BIT[Math.floor(t*30)%160].q-.5)*2.5*t:0;x.save();x.translate(j,-j);ship(x,{h:t*.45});for(const[a,b,s]of P)if(t>s)L(x,a-6,b-4,a+7,b+5,heat(.9),2.4);x.restore();}
-  else fly(x,t-T,95,1);
-  for(const[a,b,s]of P){const u=(t-s)/.4;if(u>0&&u<1){ball(x,a,b,34*E(u*2),fire,1-u);x.save();x.translate(a,b);sparks(x,u*.5,14,46,hot,{life:.5,k:Math.round(a+60)});x.restore();}}
-  if(t>T){const u=t-T;flash(x,t,T,185,hot,.45);ball(x,0,8,95*E(u/.5),fire,.9*(1-S(u,.15,1)));ring(x,175*E(u/.9),hot,2.4,1-S(u,.25,.9));sparks(x,u,60,170,fire,{life:1.2});chips(x,u,20,120,a=>heat(1-a*1.5));}},
-implode(x,t){const T=.75;if(t<T){const u=(t/T)**2.2;add(x,()=>{for(let i=0;i<34;i++){const b=BIT[i],d=150*b.v*(1-S(t,0,T))+4;L(x,Math.cos(b.a)*d,Math.sin(b.a)*d,Math.cos(b.a)*(d+22*u),Math.sin(b.a)*(d+22*u),al(cold,.7*u),1.2);}});x.save();x.rotate(u*2.2);x.scale(1-u*.97,1-u*.97);ship(x,{h:u});x.restore();ball(x,0,0,26*u,cold,u);}
-  else{const u=t-T;if(u<.09){dot(x,0,0,2,wh);return;}flash(x,t,T+.09,210,cold,.4);ring(x,230*E((u-.09)/.8),cold,5,1-S(u,.3,.9));ring(x,150*E((u-.09)/1.1),'#b79bff',1.6,1-S(u,.4,1.2));sparks(x,u-.09,70,215,cold,{life:.9,w:1.3});chips(x,u-.09,26,130,()=>'#454d59',{s:2.6});}},
-disc(x,t){fly(x,t,60,.9);flash(x,t,0,150,hot,.4);ball(x,0,0,62*E(t/.4),fire,1-S(t,.2,.9));const r=250*E(t/1.5),a=1-S(t,.6,1.6),o={flat:.3,rot:-.28};
-  ring(x,r,cold,7,a,o);ring(x,r*.93,'#5a7cff',14,a*.35,o);ring(x,r*.8,wh,1.2,a*.6,o);add(x,()=>{x.save();x.rotate(-.28);for(let i=0;i<40;i++){const b=BIT[i+9],d=r*(.9+b.q*.18);dot(x,Math.cos(b.a)*d,Math.sin(b.a)*d*.3,1.2,al(cold,a));}x.restore();});},
-halves(x,t){const T=.55,c=S(t,0,T),u=Math.max(0,t-T),d=62*E(u/2.2),H=[[0,1,3],[2,4,5]];
-  H.forEach((g,k)=>{const s=k?1:-1;x.save();x.translate(s*d*.45,s*d);x.rotate(s*.32*E(u/2.2)*1.4);x.globalAlpha=1-S(t,2,2.45);for(const i of g)part(x,i,{h:u?Math.max(0,.55-u*.4):c*.2});if(u){for(let i=0;i<4;i++){const f=(-12+i*8);ball(x,f,11*1,(9+4*Math.sin(t*23+i*2))*(1-S(u,.5,1.7)),fire,.9);}}x.restore();});
-  if(!u||u<.25)add(x,()=>{const w=u?1-u*4:1;L(x,-46*c,22-2*c,46*c*c,8,al(wh,w),2+u*30);L(x,-46*c,22-2*c,46*c*c,8,al(fire,w*.6),8+u*70);});
-  if(u){sparks(x,u,40,120,fire,{arc:[-.5,.2]});sparks(x,u,40,120,fire,{arc:[PI-.5,PI+.2],k:50});chips(x,u,14,80,a=>heat(.8-a));}},
-air(x,t){const J=[[-16,-10,PI+.3],[17,4,-.2],[-10,36,PI*.6],[8,-50,-PI*.6]];x.save();x.rotate(.5*E(t/2.6));x.globalAlpha=1-S(t,2,2.5);ship(x,{});for(const[a,b,w]of J)L(x,a-4,b-4,a+4,b+5,'#0a0c10',2.4);
-  for(let i=0;i<5;i++)if(t<.3+i*.22&&Math.sin(t*50+i)>-.3)dot(x,[-6,6,0,-30,30][i],[-30,-6,20,18,18][i],2,'#ffe9a8',4);
-  J.forEach(([a,b,w],k)=>{const s=t-k*.16;if(s<=0)return;for(let i=0;i<16;i++){const q=BIT[i+k*16],u=(s*1.1-q.s*.9);if(u<=0||u>1.2)continue;const e=100*E(u*.8),g=w+(q.q-.5)*.5;puff(x,a+Math.cos(g)*e,b+Math.sin(g)*e,5+e*.2,'#d6ecff',.34*(1-u/1.2));if(i%2)dot(x,a+Math.cos(g)*e*1.15,b+Math.sin(g)*e*1.15,1.1,al(wh,1-u/1.2));}});x.restore();},
-bloom(x,t){fly(x,t,50,.8,{end:1.1});flash(x,t,0,140,'#b79bff',.35);const n=7;add(x,()=>{for(let k=0;k<2;k++)for(let i=0;i<n;i++){const a=i*TAU/n+k*.45+t*.25,l=(k?95:140)*E((t-k*.12)/1.1),w=l*.32,al0=(1-S(t,.7,1.9))*.8;if(l<=0)continue;x.save();x.rotate(a);x.fillStyle=lg(x,0,0,l,0,[[0,al(wh,al0)],[.3,al(k?'#6fd0ff':'#a36bff',al0*.7)],[1,al(k?'#3a6cff':'#ff6fd0',0)]]);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(l*.5,-w,l,0);x.quadraticCurveTo(l*.5,w,0,0);x.fill();x.restore();}});sparks(x,t,24,160,'#ff9fe0',{life:1.5});},
-emp(x,t){const T=.8,k=Math.floor(t*14);if(t<T){ship(x,{h:0});for(let i=0;i<3+t*5;i++){const a=PT[(k+i)%6].m,b=PT[(k*3+i*2+1)%6].m;bolt(x,a[0]*1.3,a[1]*1.1,b[0]*1.3,b[1]*1.1,k*7+i,cold,1);}}
-  else{const u=t-T;fly(x,u,55,0,{p:{}});flash(x,t,T,150,cold,.3);const r=210*E(u/1.1);add(x,()=>{for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const cx=a*24+(b&1)*12,cy=b*20.8,d=Math.hypot(cx,cy),f=1-Math.abs(d-r)/34;if(f>0)hex(x,cx,cy,12.5,{s:al(cold,f*(1-S(u,.5,1.2))),lw:1.3,flat:0});}});if(u<1.1)for(let i=0;i<5;i++){const q=BIT[(k+i*9)%160];bolt(x,Math.cos(q.a)*18,Math.sin(q.a)*18,Math.cos(q.a)*(50+70*q.v),Math.sin(q.a)*(50+70*q.v),k*5+i,cold,.9*(1.1-u));}}},
-ember(x,t){fly(x,t,45,.9);for(let i=0;i<26;i++){const b=BIT[i+20],u=t-.04-b.s*.18;if(u<=0)continue;const d=82*b.v*E(u/1.5),h=Math.max(0,1-u*.75-b.q*.2),r=(16+20*b.q)*E(u/.5);const cx=Math.cos(b.a)*d,cy=Math.sin(b.a)*d;puff(x,cx,cy,r*1.25,mix('#15110f',heat(h),Math.min(1,h*1.6)),.85*(1-S(t,1.6,2.5)));if(h>.35)ball(x,cx,cy,r*.8,fire,(h-.35));}chips(x,t,46,150,(u,b)=>heat(1-u),{s:1.6,life:2.6});},
-star(x,t){fly(x,t,60,.7);const a=t<.12?t/.12:(1-S(t,.12,1.1))**1.4,l=E(t/.18)*(1-S(t,.3,1.3)*.6);add(x,()=>{for(const[r,q,w]of[[0,300,5],[PI/2,120,4],[PI/4,80,2.4],[-PI/4,80,2.4]]){x.save();x.rotate(r);const m=q*l;x.fillStyle=lg(x,-m,0,m,0,[[0,al(cold,0)],[.4,al(cold,a*.8)],[.5,al(wh,a)],[.6,al(cold,a*.8)],[1,al(cold,0)]]);fp(x,[[-m,0],[0,-w*a],[m,0],[0,w*a]],x.fillStyle);x.restore();}});ball(x,0,0,95*l,cold,a);ring(x,120*E(t/1.2),cold,1.2,.7*(1-S(t,.3,1.2)));sparks(x,t,30,130,cold,{life:1});},
-shards(x,t){flash(x,t,0,70,wh,.14);chips(x,t,90,240,(u,b,i)=>i%5?mix('#a9b4c2','#3a414c',b.q):heat(1-u*1.3),{s:4.6,life:2.6});add(x,()=>{for(let i=0;i<34;i++){const b=BIT[i+100],d=260*b.v*E(t/1.5);L(x,Math.cos(b.a)*d*.55,Math.sin(b.a)*d*.55,Math.cos(b.a)*d,Math.sin(b.a)*d,al('#cfd8e4',.35*(1-S(t,.2,1.1))),.8);}});part(x,1,{r:t*.8,h:Math.max(0,.6-t*.4),A:1-S(t,1.9,2.4)});},
-ammo(x,t){const T=1.15;if(t<T)ship(x,{h:t*.5});else fly(x,t-T,85,.9);add(x,()=>{for(let i=0;i<22;i++){const b=BIT[i+60],s=i*.055,u=(t-s)/.3;if(u<0||u>1)continue;const m=PT[3+(i&1)].m,a=b.a,q0=230*E(u),q1=230*E(u-.28);const c=i%3?'#ff5a4f':'#8fd4ff';for(const[w,p]of[[5,.35],[1.8,1]])L(x,m[0]+Math.cos(a)*q1,m[1]+Math.sin(a)*q1,m[0]+Math.cos(a)*q0,m[1]+Math.sin(a)*q0,al(p===1?mix(c,wh,.7):c,p),w,{cap:'round'});if(u<.4)ball(x,m[0],m[1],20,c,1-u*2.5);}});if(t>T){flash(x,t,T,165,'#ff8a7a',.4);ring(x,150*E((t-T)/.9),'#ff5a4f',2,1-S(t-T,.3,.9));sparks(x,t-T,40,150,'#ff8a4a');}},
-tear(x,t){const o=E(t/.5)*(1-S(t,1.25,1.7)),u=S(t,.35,1.35);x.save();x.rotate(.35);
-  const P0=[],P1=[];for(let i=0;i<=14;i++){const f=i/14*2-1,r=BIT[i+4],w=(1-f*f)*22*o*(.6+.8*r.q),y=f*115*Math.min(1,o*1.3);P0.push([-w,y]);P1.unshift([w,y]);}const P2=P0.concat(P1);
-  if(u<1){x.save();x.rotate(-.35);x.scale(1-u*.96,1-u*.4);x.rotate(u*.8);ship(x,{A:1-S(u,.8,1)});x.restore();}
-  if(o>0){add(x,()=>sp(x,P2,al('#a36bff',.6),12*o));x.save();if(u<1){x.globalAlpha=S(t,.2,.5);}fp(x,P2,'#02010a');x.restore();add(x,()=>sp(x,P2,'#e6ccff',2));}
-  add(x,()=>{for(let i=0;i<30;i++){const b=BIT[i+70],d=(1-((t*1.1+b.s)%1))*120*b.v+8;if(o>.1)dot(x,Math.cos(b.a)*d*.8,Math.sin(b.a)*d,1.3,al('#d8b8ff',o));}});x.restore();
-  if(t>1.65){flash(x,t,1.65,120,'#a36bff',.3);ring(x,170*E((t-1.65)/.6),'#a36bff',2,1-S(t,1.8,2.25));}},
-cells(x,t){const T=.3;if(t<T){ship(x,{});add(x,()=>{for(let a=-3;a<=3;a++)L(x,a*12,-55,a*12,50,al(cold,t/T*.8),1);for(let b=-4;b<=4;b++)L(x,-42,b*12,42,b*12,al(cold,t/T*.8),1);});return;}
-  const u=t-T;let i=0;for(let b=-4;b<=3;b++)for(let a=-3;a<=2;a++){i++;const cx=a*12+6,cy=b*12+6;if(Math.abs(cx)>(cy<-20?14:cy<8?20:40))continue;const q=BIT[i%160],w=Math.max(0,u-Math.hypot(cx,cy-20)/170),d=E(w/2)*95*(.3+q.v),an=Math.atan2(cy,cx);x.save();x.globalAlpha=1-S(t,1.7+q.s*.4,2.3+q.s*.2);x.translate(cx+Math.cos(an)*d,cy+Math.sin(an)*d);x.rotate(q.w*.3*w);const z=11*(1-w*.12);box(x,-z/2,-z/2,z,z,{f:mix('#4a525e',['#ff9a2e','#4aa8ff','#ffd23f','#59616e','#59616e'][i%5],w?.75:0),s:mix(cold,wh,.3),lw:w?1.2:.6});x.restore();}
-  ball(x,0,14,80*E(u/.3),cold,.7*(1-S(u,.05,.6)));},
-melt(x,t){const h=S(t,0,.7);if(t<1.1){x.save();x.scale(1+.12*S(t,.5,1.1),1-.12*S(t,.5,1.1));ship(x,{h:h*.95,A:1-S(t,.75,1.1)});x.restore();ball(x,0,5,80*h,fire,.45*h);}
-  for(let i=0;i<46;i++){const b=BIT[i+30],s=.45+b.s*.5,u=t-s;if(u<=0)continue;const m=PT[i%6].m,d=105*b.v*E(u/2.2),r=(3+5.5*b.q)*(1-u*.12),k=Math.max(0,1-u*(.45+b.q*.2)),cx=m[0]+Math.cos(b.a)*d,cy=m[1]+Math.sin(b.a)*d;x.save();x.globalAlpha=1-S(t,2,2.5);if(k>.25)ball(x,cx,cy,r*2.6,fire,(k-.25)*.7);x.translate(cx,cy);x.rotate(b.a);x.beginPath();x.ellipse(0,0,r*(1+.7*Math.max(0,1-u*1.5)),r,0,0,TAU);x.fillStyle=heat(k);x.fill();x.restore();}},
-wheel(x,t){const T=1.2,a=t<T?3.2*t*t*t:0;if(t<T){x.save();x.rotate(a*1.6);ship(x,{h:t*.3});add(x,()=>{for(const s of[-1,1]){const l=(60+40*t)*(.85+.15*Math.sin(t*60+s));x.fillStyle=lg(x,0,45,0,45+l,[[0,al(wh,1)],[.25,al(cold,.9)],[1,al('#3a6cff',0)]]);fp(x,[[s*8-7,46],[s*8+7,46],[s*(14+t*26),46+l]],x.fillStyle);}});x.restore();
-   add(x,()=>{for(let i=0;i<44;i++){const q=t-i*.022;if(q<=0)continue;const an=PI/2+3.2*q**3*1.6,r=55+(t-q)*130;dot(x,Math.cos(an)*r,Math.sin(an)*r,4.6-i*.08,al(i<8?cold:fire,.75*(1-i/44)));}});}
-  else{const u=t-T;x.save();x.rotate(5.5);fly(x,u,130,.8,{end:1});x.restore();flash(x,t,T,170,cold,.4);for(let k=0;k<3;k++)ring(x,(120+k*26)*E(u/.8),k?fire:cold,2.6,1-S(u,.3,1),{a0:k*2.1+u*3,a1:k*2.1+u*3+3.4});sparks(x,u,60,190,fire);}},
-nova(x,t){fly(x,t,40,1,{end:.8});flash(x,t,0,170,hot,.5);const g=1-S(t,1.5,2.5);for(let i=0;i<30;i++){const b=BIT[i+50],d=(70+34*b.q)*E(t/1.9)*1.25;puff(x,Math.cos(b.a)*d,Math.sin(b.a)*d,20+14*b.s,i%3?'#7a2c6c':'#1f6c86',.38*S(t,.15,.6)*g);}
-  ring(x,150*E(t/1.9),'#ff9fd0',1.6,g);ring(x,128*E(t/1.9),'#6fe0ff',1,g*.9);add(x,()=>{for(let i=0;i<44;i++){const b=BIT[i+80],r0=95*E(t/1.9),r1=r0+(26+30*b.q)*E(t/1.4);L(x,Math.cos(b.a)*r0,Math.sin(b.a)*r0,Math.cos(b.a)*r1,Math.sin(b.a)*r1,al(i%2?'#ffb0a0':'#9ff0ff',.55*g),.9);}});ball(x,0,0,13,cold,S(t,.4,.7)*g);if(t>.4)dot(x,0,0,1.8,al(wh,g));},
-cargo(x,t){const col=['#ff9a5a','#7fd4ff','#b8c4d4','#5cf0a8','#e08cff','#ffd23f'];fly(x,t,75,.7);flash(x,t,0,120,hot,.35);ball(x,0,0,62*E(t/.4),fire,.8*(1-S(t,.15,.8)));chips(x,t,44,170,(u,b,i)=>mix(col[i%6],wh,.15*Math.abs(Math.sin(u*20+i))),{s:6.5,life:3.1,shape:'gem'});chips(x,t,9,110,(u,b,i)=>col[i%6],{s:12,life:3.4,shape:'sq',edge:1,k:33});sparks(x,t,26,140,hot);},
-anti(x,t){const T=.28;if(t<T){ship(x,{});const u=t/T;dot(x,6,10,3+60*u*u,'#000000');A(x,6,10,3+60*u*u,0,TAU,'#ff5fb4',2,{g:14});return;}
-  const u=t-T;if(u<.1){box(x,-480,-320,960,640,{f:wh});x.save();for(let i=0;i<6;i++)fp(x,PT[i].p.map(q=>[q[0]+PT[i].m[0],q[1]+PT[i].m[1]]),'#000000');x.restore();return;}
-  const v=u-.1;box(x,-480,-320,960,640,{f:al(wh,.55*(1-S(v,0,.35)))});for(const i of[0,3,4]){const m=PT[i].m,l=Math.hypot(...m);part(x,i,{dx:m[0]/l*60*E(v/2),dy:m[1]/l*60*E(v/2),r:BIT[i].w*.12*v,h:Math.max(0,.9-v),A:1-S(t,2,2.45)});}
-  const r=62*(1-S(v,.4,1.3));if(r>0){dot(x,0,4,r,'#000000');add(x,()=>A(x,0,4,r,0,TAU,'#ffb0dc',2.4,{g:16}));}ring(x,240*E(v/.9),'#ff5fb4',1.4,1-S(v,.2,.9));},
-bones(x,t){const u=S(t,.05,.75),y=-60+122*u;if(t<1.05){x.save();x.beginPath();x.rect(-60,y,120,140);x.clip();ship(x,{});x.restore();x.save();x.beginPath();x.rect(-60,-70,120,y+70);x.clip();for(let i=0;i<6;i++){part(x,i,{line:heat(1-.5*S(t,.5,1.05))});const q=PT[i];L(x,q.m[0]-8,q.m[1]-8,q.m[0]+8,q.m[1]+8,heat(.6),1);L(x,q.m[0]+8,q.m[1]-8,q.m[0]-8,q.m[1]+8,heat(.6),1);}L(x,0,-55,0,50,heat(.8),1.6);x.restore();
-   if(u<1)add(x,()=>{L(x,-46,y,46,y,al(fire,.8),9);L(x,-44,y,44,y,wh,1.6);});x.save();x.translate(0,y);if(u<1)for(let i=0;i<26;i++){const b=BIT[i],w=(t*1.8+b.s)%1;add(x,()=>dot(x,(b.q-.5)*70+(b.v-.6)*40*w,-60*w,1.8*(1-w),heat(1-w)));}x.restore();}
-  else{const v=t-1.05;fly(x,v,80,0,{end:1,p:{line:heat(Math.max(.1,.6-v*.4))}});flash(x,t,1.05,90,fire,.3);sparks(x,v,34,120,fire);chips(x,v,24,95,a=>heat(.7-a*.7),{s:3});}},
-quiet(x,t){const c=S(t,.2,1.2);PT.forEach((q,i)=>{const b=BIT[i+5],l=Math.hypot(...q.m)||1,d=30*E(Math.max(0,t-.5-i*.08)/2.6);part(x,i,{dx:q.m[0]/l*d,dy:q.m[1]/l*d,r:b.w*.05*Math.max(0,t-.5),h:0,A:1-S(t,2.1,2.55)});});for(let i=0;i<7;i++){const on=t<.25+i*.13&&(t<.2||Math.sin(t*60+i*3)>-.2);if(on)dot(x,[-6,6,0,-30,30,-8,8][i],[-34,-34,-4,20,20,22,22][i],2,'#ffe9a8',5);}
-  add(x,()=>{for(let i=0;i<5;i++){const p=PT[i].m,q=PT[(i+1)%6].m;L(x,(p[0]+q[0])/2-7,(p[1]+q[1])/2-4,(p[0]+q[0])/2+7,(p[1]+q[1])/2+3,al(fire,.9*c*(1-S(t,1.2,2))),1.5,{g:6});}});puff(x,0,10,58*E((t-.5)/2),'#aebccb',.22*(1-S(t,1.2,2.4)));chips(x,t-.5,18,60,()=>'#6c7683',{s:2.2,life:2.2});},
-};
-const back=(x,w,h,k)=>{x.fillStyle='#04060b';x.fillRect(0,0,w,h);const r=RNG(k+5);for(let i=0;i<w*h/7000;i++){x.fillStyle=al('#cfe0ff',.15+r()*.45);x.fillRect(Math.round(r()*w),Math.round(r()*h),1.6,1.6);}};
-const M=[.08,.35,.7,1.05,1.5,2.05];
-const idea=(k,title,o)=>({title,...o,acap:'Playing, looping: 2.6 s, then a second of nothing',
- f:x=>{(o.m||M).forEach((t,i)=>{const X=(i%3)*640,Y=(i/3|0)*540;x.save();x.beginPath();x.rect(X,Y,638,538);x.clip();x.translate(X,Y);back(x,640,540,i);x.save();x.translate(320,275);x.scale(1.45,1.45);x.rotate(.35);D[k](x,t);x.restore();T(x,t.toFixed(2)+' s',18,24,{z:18,c:C.mu});x.restore();});},
- a:(x,s)=>{const t=s%3.6;back(x,960,320,3);x.save();x.translate(480,160);x.rotate(.35);if(t<2.6&&t>.0)D[k](x,t);x.restore();}});
-D.today=today;
-return[
- {...idea('today','What the game shows now',{what:'A flash, a fireball, one ring, sparks; the parts drift off and shrink. It is all one moment.'}),ref:1},
- {sub:'Fire and force'},
- idea('chain','Chain reaction',{m:[.12,.4,.7,1,1.25,1.9],rec:'It has a story in one second: something gives, then the next thing, then everything. You see it coming, and the last flash feels earned. Small ships can skip to the last blow, bosses get more steps.',what:'Four small bursts walk over the hull, it shakes and glows, then the big one.',cost:'Small: today\'s Pop and Explode, timed one after another, plus a glow on the hull.'}),
- idea('disc','Shock disc',{what:'A flat blue ring runs out on a tilted plane, far past the ship; the ship itself burns small in its middle.',why:'The classic of space films; reads from far away.',cost:'Small: one tilted ring. Risk: it can look like an area that hurts.'}),
- idea('ember','Ember cloud',{what:'A slow boiling fireball that cools from white over orange to black soot full of sparks.',why:'Heavy and dirty; suits big transporters.',cost:'Medium: many soft puffs, the dearest one for a phone.'}),
- idea('shards','Shrapnel',{what:'Hardly any fire: the hull becomes a hundred sharp pieces that shoot out and keep going.',why:'Low poly at its best; very clear at any zoom.',cost:'Small: chips only.'}),
- idea('ammo','Ammunition cooks off',{m:[.1,.35,.65,.95,1.25,1.8],what:'The laser batteries let go: wild red and blue beams shoot out in all directions, then it bursts.',why:'Our ships carry lasers; no other game\'s ship dies like this.',cost:'Small: the beams exist. Risk: a player may think they are shot at.'}),
- idea('wheel','Engine runs wild',{m:[.3,.75,1.05,1.24,1.5,1.95],what:'One engine sticks at full power, the ship spins faster and faster like a firework wheel and flies apart.',why:'Funny and dramatic; good for small fast ships.',cost:'Medium: the model turns while its thrusters burn. Needs 1.2 s before the burst.'}),
- idea('star','Star flash',{what:'One hard point of light with long rays across the screen, then only sparks.',why:'Short and elegant; the best for many small enemies at once.',cost:'Small: one sprite.'}),
- {sub:'Strange physics'},
- idea('implode','Core collapse',{m:[.1,.45,.68,.88,1.1,1.6],what:'The ship is pulled into its own core, a blink of nothing, then a cold blue ring snaps out.',why:'The pause is the trick: silence before the blow. Strong for reactors and bosses.',cost:'Medium: the model shrinks and turns, one new timing.'}),
- idea('tear','Space tears open',{m:[.15,.45,.8,1.15,1.7,1.95],what:'A black crack with a violet edge opens, swallows the ship and closes.',why:'Belongs to the jump drive and the Hush.',cost:'Medium: one new shape. No wreck stays, so where does the loot come from?'}),
- idea('anti','Antimatter',{m:[.15,.3,.5,.8,1.3,1.9],what:'A black ball eats the middle, the picture turns to negative for a blink, only the ends of the ship are left.',why:'Ties to antimatter, the premium currency.',cost:'Small. Risk: the white blink; it must be off for players who avoid flashes.'}),
- idea('bloom','Plasma flower',{what:'Violet and blue petals open from the reactor and fade.',why:'Beautiful and alien: fits grown ships (Wenna, Oolm).',cost:'Small: one petal shape, turned.'}),
- idea('emp','Blackout',{m:[.15,.5,.78,.95,1.2,1.7],what:'Lightning crawls over the hull, then a pulse runs out through a net of hexagons and every light is dead.',why:'Speaks the language of our hologram GUI.',cost:'Medium: bolts and the net are new; the shield\'s cells exist.'}),
- idea('nova','Little nova',{m:[.08,.3,.6,1,1.5,2.1],what:'Two thin shells of coloured gas spread and hang there like a nebula, a white spark stays in the middle.',why:'The loveliest still picture; marks the place for a while.',cost:'Medium: soft gas costs fill on phones.'}),
- {sub:'What the ship is made of'},
- idea('halves','Broken in two',{m:[.2,.5,.65,1,1.5,2.05],what:'A burning line cuts the hull, the halves drift apart with fire inside the cut.',why:'You see the real ship to the end, and the wreck (#365) can be these halves.',cost:'Medium: the model is cut once, as wrecks are cut today.'}),
- idea('cells','Falls into its cells',{m:[.15,.32,.6,.95,1.4,2],what:'The build grid lights up, then the ship comes apart into its cells, each in the colour of its module.',why:'Only this game has it: you fitted that grid yourself. Best for your own ship.',cost:'Medium: flying module tiles instead of hull parts.'}),
- idea('melt','Melts',{m:[.2,.55,.85,1.2,1.6,2.1],what:'The hull glows, goes soft and breaks into drops that cool from white to black.',why:'Suits heat: the heavy laser, systems near a star.',cost:'Medium: the model fades into drops.'}),
- idea('bones','Skin burns off',{m:[.15,.4,.65,.95,1.2,1.7],what:'A line of fire runs from nose to tail and leaves only the glowing frame, which then breaks.',why:'Clear direction, very readable; pairs with the wreck shader (#365).',cost:'Medium: a burn line in the material, a frame model or wire lines.'}),
- idea('cargo','The hold bursts',{what:'A short bang, and what the ship carried sprays out: crystals and crates in the colours of the ores.',why:'You see the reward at once; the pieces are the loot you then collect.',cost:'Small: salvage pieces exist.'}),
- {sub:'No fire at all'},
- idea('air','The air goes out',{m:[.2,.5,.85,1.2,1.6,2.1],what:'White jets shoot from holes, freeze to glitter, the ship tumbles and its windows go dark.',why:'What would really happen in space; fits the dark tone.',cost:'Small: soft puffs. Quiet: may feel weak after a long fight.'}),
- idea('quiet','Lights out',{m:[.1,.4,.8,1.2,1.7,2.2],what:'The windows die one by one, seams glow, the ship slowly comes apart and drifts.',why:'Sad and eerie: for the Wakeful, or a ship that was shot from far away.',cost:'Small. Too calm as the only explosion.'}),
-];})();
-TOPICS.push({id:'r9explosions',name:'Ship explosions',q:'Twenty ways a destroyed ship can go. The sheet shows six moments, the strip under it plays the whole thing. They are drawings with a simple stand-in ship, not game pictures; in the game your real model comes apart. You can star more than one: each race, or small and big ships, may get its own.',ideas:R9});
 /* ----- r10rocks: twenty ore rocks (#358), pictures from the game (pics/rocks, not committed) ----- */
 const R10=[
  {title:'What the game shows now',src:'pics/rocks/now.webp',what:'One shape per tier: blocks, crossed cracks, crust, columns, wide cracks.',ref:1},
