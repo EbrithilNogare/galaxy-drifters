@@ -17,8 +17,7 @@ namespace GD.Features.Map.View
             var half = hexR * .866f;   // half of the picked star's hexagon
             float away = Mathf.Max(big ? 30 : 46, half + (big ? 18 : 14)), top = 8;
             Flow(list, maxW, gap, out var bw, out var bh);
-            var floor = chipsBottom > 0f ? chipsBottom + 6 : top;   // under the chips when there are any
-            while (bh > H - floor - 8 && Shrink(list)) Flow(list, maxW, gap, out bw, out bh);   // too tall for the stage: the least needed plates go
+            while (bh > H - top - 8 && Shrink(list)) Flow(list, maxW, gap, out bw, out bh);   // too tall for the stage: the least needed plates go
             var head = list[0];
             var forbidden = ForbiddenRects();
             float bestScore = float.MaxValue, bestX = 0, bestY = 0;
@@ -26,14 +25,14 @@ namespace GD.Features.Map.View
             if (Low)
             {
                 bestX = MapGeometry.PlateColumn(W, H, Keys).X;
-                bestY = Mathf.Clamp(star.y - head.H / 2f, floor, Mathf.Max(floor, H - 8 - bh));
+                bestY = Mathf.Clamp(star.y - head.H / 2f, top, Mathf.Max(top, H - 8 - bh));
             }
             else foreach (var right in new[] { true, false })
             {
                 var x = Mathf.Clamp(right ? star.x + away : star.x - away - bw, 6, W - 6 - bw);
                 foreach (var dy in new[] { -head.H / 2f, -bh + head.H / 2f, -bh / 2f, -head.H / 2f - 50, 24f, -bh - 24 })
                 {
-                    var y = Mathf.Clamp(star.y + dy, x + bw > chipsLeft - 6 && chipsBottom > 0f ? floor : top, H - 10 - bh);
+                    var y = Mathf.Clamp(star.y + dy, top, H - 10 - bh);
                     var score = Score(list, s, x, y, forbidden, right, bw) + Mathf.Abs(y - (star.y - head.H / 2f)) * .02f + Mathf.Abs(x - (right ? star.x + away : star.x - away - bw)) * .05f;
                     if (score >= bestScore) continue;
                     bestScore = score; bestX = x; bestY = y; bestRight = right;
@@ -91,13 +90,12 @@ namespace GD.Features.Map.View
             }
         }
 
-        /// <summary>What the plate must not cover: the level keys (and the chips), the title, the corner the web page's fullscreen key takes.</summary>
+        /// <summary>What the plate must not cover: the level keys, the title, the corner the web page's fullscreen key takes.</summary>
         List<Rect> ForbiddenRects()
         {
             var k = big ? tapMin : 40;
             var title = big ? 70f : 44f;   // the galaxy's name and its line at the top left
             var list = new List<Rect> { new Rect(W - k - 18, 0, k + 18, 14 + 3 * (k + 8) + 4), new Rect(W - Clear, H - Clear, Clear, Clear), new Rect(0, 0, 14 + Mathf.Max(UiFont.Width(plan.Galaxies[st.GalaxyShown].Name, big ? 2.4f : 2f), UiFont.Width("Charted. Press a star.", ts)) + 14, title) };
-            if (chipsBottom > 0f) list.Add(new Rect(chipsLeft - 6, 0, W - chipsLeft + 6, chipsBottom + 6));
             var star = starWhere[st.SystemPicked];
             list.Add(new Rect(star.x - hexR * .866f, hexY - hexR, hexR * 1.732f, 2f * hexR));   // the picked star, its name and the hexagon round them
             return list;

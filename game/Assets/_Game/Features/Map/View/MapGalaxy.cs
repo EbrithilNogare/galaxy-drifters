@@ -55,21 +55,20 @@ namespace GD.Features.Map.View
             ReadFlags();
             starNames.Clear(); flagRects.Clear();
             var gal = plan.Galaxies[g];
-            var chips = orderFlags.Count > 0 ? ChipLayout(null) : W;
-            var where = Draw(layer, g, MapGeometry.GalaxyRoom(W, H, big, Keys, chips), true, PixelsPerUnit(), out var used);
+            var where = Draw(layer, g, MapGeometry.GalaxyRoom(W, H, big, Keys), true, PixelsPerUnit(), out var used);
             galaxyCentre = used.center;
             galaxyWidth = used.width;
             Say(layer, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
             if (!Low || !Charted(gal)) Say(layer, Charted(gal) ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
             starWhere = where;
-            LayWords(g, where, chips);
+            LayWords(g, where);
             RouteLines(where);
             foreach (var s in plan.SystemsOf(gal.Id)) Star(layer, s, where[s], Charted(gal), true);
             Flags(where);
         }
 
         /// <summary>The words and tags of a low stage, so that none lies on another.</summary>
-        void LayWords(int g, Vector2[] where, float chips)
+        void LayWords(int g, Vector2[] where)
         {
             laidWords = laidTags = null;
             if (!Low) return;
@@ -92,7 +91,6 @@ namespace GD.Features.Map.View
                 if (s == st.SystemPicked) picked = i;
             }
             var taken = new List<Box> { new Box(0f, 0f, 24f + UiFont.Width(gal.Name, big ? 2.4f : 2f), 34f) };   // the title
-            if (orderFlags.Count > 0) taken.Add(new Box(chips, 14f, W - chips, tapMin));
             var stage = new Box(0f, 0f, MapGeometry.PlateColumn(W, H, Keys).X, H);
             var laid = MapLabels.Place(input, picked, MapGeometry.StarScale(big), UiFont.Cap * ts, MapGeometry.FlagTag(true, big, tapMin, ts, 0f).h, taken, stage, galaxyCentre.x, galaxyCentre.y);
             laidWords = new Box?[plan.Systems.Length]; laidTags = new Box?[plan.Systems.Length];

@@ -8,13 +8,10 @@ using UnityEngine.UI;
 namespace GD.Features.Map.View
 {
     /// <summary>The orders on the Galaxy map (design 03 "Chart Table"): a flag planted on every system that holds the open step of an order or a contract, a glass tag on a pole in the kind's colour with its icon (collect, deliver, hunt, find) and,
-    /// when several orders are in the system, one flag with their count; the tracked order's flag is lit. Five chips on top (All, Collect, Deliver, Hunt, Find) keep one kind. A press on a flag picks its system: the plate lists
+    /// when several orders are in the system, one flag with their count; the tracked order's flag is lit. A press on a flag picks its system: the plate lists
     /// its orders and the way there (jumps, one fuel cell each), the way is drawn dashed on the map. The steps come from <c>HudSlots.Flags</c> (Core): the Map knows no feature that gives orders.</summary>
     public sealed partial class MapScreen
     {
-        static readonly string[] FlagKindIds = { FlagKinds.Collect, FlagKinds.Deliver, FlagKinds.Hunt, FlagKinds.Find };
-        static readonly string[] FlagKindNames = { "Collect", "Deliver", "Hunt", "Find" };
-
         readonly List<OrderFlag> orderFlags = new List<OrderFlag>();
         List<FlagSpot> spots = new List<FlagSpot>();
 
@@ -29,12 +26,12 @@ namespace GD.Features.Map.View
         public static string FlagIcon(string kind) =>
             kind == FlagKinds.Deliver ? "Deliver" : kind == FlagKinds.Hunt ? "Hunt" : kind == FlagKinds.Find ? "Find" : "Collect";
 
-        /// <summary>Reads the steps of the orders again and groups them by system under the chip that is on (each time the Galaxy level is made).</summary>
+        /// <summary>Reads the steps of the orders again and groups them by system (each time the Galaxy level is made).</summary>
         void ReadFlags()
         {
             orderFlags.Clear();
             if (view.Driver.Sim != null) view.Hud.CollectFlags(view.Driver.Sim, view.Player, orderFlags);
-            spots = FlagBoard.Spots(plan, orderFlags, st.Filter);
+            spots = FlagBoard.Spots(plan, orderFlags);
         }
 
         /// <summary>The way from the system you are in to the one picked, when it holds a flag; drawn under the stars as dashes in the orange of what you aimed at.</summary>
@@ -114,45 +111,5 @@ namespace GD.Features.Map.View
             }
             return Crowd(p.x - w) < Crowd(p.x);
         }
-
-        /// <summary>Where the five chips go, left of the level keys: the x of the first, and their widths into <paramref name="widths"/> when it is given.</summary>
-        float ChipLayout(int[] widths)
-        {
-            var total = 0;
-            for (var i = 0; i <= FlagKindNames.Length; i++)
-            {
-                var w = Kit.KeyWidth(i == 0 ? "All" : FlagKindNames[i - 1], ts);
-                if (widths != null) widths[i] = w;
-                total += w + (i > 0 ? ChipGap : 0);
-            }
-            return W - Keys - 14 - 14 - total;
-        }
-
-        int ChipGap => Mathf.RoundToInt(6 * ts);
-
-        /// <summary>The five chips on top: All and a kind each. A kind no order has is dim and cannot be pressed; none are shown while there are no orders.</summary>
-        void Chips()
-        {
-            chipsBottom = 0f;
-            if (st.Level != MapState.Galaxy || orderFlags.Count == 0) return;
-            int h = big ? tapMin : 26;
-            var widths = new int[FlagKindNames.Length + 1];
-            var x = ChipLayout(widths);
-            chipsLeft = x;
-            for (var i = 0; i < widths.Length; i++)
-            {
-                var kind = i == 0 ? FlagBoard.All : FlagKindIds[i - 1];
-                var name = i == 0 ? "All" : FlagKindNames[i - 1];
-                var chip = Kit.Button(chrome, x, 14, widths[i], h, name, () => { st.Filter = kind; Build(); }, ts);
-                chip.name = "Chip " + name;
-                chip.SetOn(st.Filter == kind);
-                chip.Interactable = kind == FlagBoard.All || FlagBoard.Count(orderFlags, kind) > 0 || st.Filter == kind;
-                x += widths[i] + ChipGap;
-            }
-            chipsBottom = 14 + h;
-        }
-
-        /// <summary>The y under the chips (0 when none are shown): the plate keeps below it.</summary>
-        float chipsBottom, chipsLeft;
     }
 }

@@ -76,15 +76,15 @@ namespace GD.Features.Map.Sim
             return new Box(w - keys - 20f - width, 0f, width, h);
         }
 
-        /// <summary>The room of the galaxy on the Galaxy level. On a low stage it is left of the plate's column and of the order chips (<paramref name="chipsLeft"/>; the stage's width when there are none), under the title.</summary>
-        public static Box GalaxyRoom(float w, float h, bool big, float keys, float chipsLeft)
+        /// <summary>The room of the galaxy on the Galaxy level. On a low stage it is left of the plate's column, under the title.</summary>
+        public static Box GalaxyRoom(float w, float h, bool big, float keys)
         {
             if (!Low(w, h, big))
             {
                 float top = big ? 70f : 44f, side = big ? 190f : 110f;
                 return new Box(20f, top, w - 40f - (side - 20f), h - top - 30f);
             }
-            var right = Math.Min(PlateColumn(w, h, keys).X - 40f, chipsLeft - 6f);   // the names of the outermost stars reach past the picture
+            var right = PlateColumn(w, h, keys).X - 40f;   // the names of the outermost stars reach past the picture
             return new Box(40f, 34f, right - 40f, h - 34f - 16f);   // under the title's line; a name with no room under its star stands above it
         }
 

@@ -15,20 +15,16 @@ namespace GD.Features.Map.Sim
         public int Count => Orders.Count;
     }
 
-    /// <summary>What the Galaxy map flags: the orders' steps (<see cref="OrderFlag"/>, from Core: the feature that gives orders lists them, the Map has never heard of it) grouped by system, one flag for all the orders of a system,
-    /// narrowed by a kind chip (<see cref="All"/> or a <see cref="FlagKinds"/> value).</summary>
+    /// <summary>What the Galaxy map flags: the orders' steps (<see cref="OrderFlag"/>, from Core: the feature that gives orders lists them, the Map has never heard of it) grouped by system, one flag for all the orders of a system.</summary>
     public static class FlagBoard
     {
-        public const string All = "All";
-
         /// <summary>The flags to draw, in the order of the systems of the plan; steps in a system the plan does not know are left out.</summary>
-        public static List<FlagSpot> Spots(MapPlan plan, IReadOnlyList<OrderFlag> flags, string filter = All)
+        public static List<FlagSpot> Spots(MapPlan plan, IReadOnlyList<OrderFlag> flags)
         {
             var spots = new List<FlagSpot>();
             var at = new Dictionary<int, FlagSpot>();
             foreach (var f in flags)
             {
-                if (filter != All && f.Kind != filter) continue;
                 var s = plan.SystemIndex(f.System);
                 if (s < 0) continue;
                 if (!at.TryGetValue(s, out var spot)) { at[s] = spot = new FlagSpot { System = s, Kind = f.Kind }; spots.Add(spot); }
@@ -37,14 +33,6 @@ namespace GD.Features.Map.Sim
             }
             spots.Sort((a, b) => a.System.CompareTo(b.System));
             return spots;
-        }
-
-        /// <summary>How many orders of this kind there are (<see cref="All"/>: every one); the chips use it to say which kinds have any.</summary>
-        public static int Count(IReadOnlyList<OrderFlag> flags, string kind)
-        {
-            var n = 0;
-            foreach (var f in flags) if (kind == All || f.Kind == kind) n++;
-            return n;
         }
 
         /// <summary>The flag of a system, or null.</summary>

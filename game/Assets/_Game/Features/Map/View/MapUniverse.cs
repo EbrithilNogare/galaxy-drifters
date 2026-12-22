@@ -80,7 +80,7 @@ namespace GD.Features.Map.View
                 var zoom = 1f;
                 if (Low)   // on a phone the first look is far enough out that a galaxy is smaller here than on its own level
                 {
-                    var own = GalaxyFit.Of(plan, plan.Galaxies[Mathf.Max(0, mine)].Id, MapGeometry.GalaxyRoom(W, H, big, Keys, W));
+                    var own = GalaxyFit.Of(plan, plan.Galaxies[Mathf.Max(0, mine)].Id, MapGeometry.GalaxyRoom(W, H, big, Keys));
                     zoom = MapGeometry.FirstZoom(own.Used.W, boxes[Mathf.Max(0, mine)].width, pan.MinZoom);
                 }
                 pan.Center(home.x, home.y, zoom);

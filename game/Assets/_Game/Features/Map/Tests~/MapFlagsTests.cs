@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Map.Tests
 {
-    /// <summary>The Galaxy map's flags: the steps of orders grouped one flag to a system with a count, narrowed by a kind chip, the tracked order leading its flag; and the way (jumps, fuel cells) to a flagged system.</summary>
+    /// <summary>The Galaxy map's flags: the steps of orders grouped one flag to a system with a count, the tracked order leading its flag; and the way (jumps, fuel cells) to a flagged system.</summary>
     public class MapFlagsTests
     {
         static readonly MapPlan Plan = new MapPlan(AppSimTests.RepoData());
@@ -35,16 +35,6 @@ namespace GD.Features.Map.Tests
         {
             var spots = FlagBoard.Spots(Plan, new List<OrderFlag> { Flag("sol", FlagKinds.Collect, "m"), Flag("sol", FlagKinds.Collect, "c0"), Flag("sol", FlagKinds.Collect, "c1") });
             Assert.That(spots.Select(s => s.Count), Is.EqualTo(new[] { 3 }));
-        }
-
-        [Test]
-        public void AKindChipKeepsOnlyThatKindAndAllKeepsEverything()
-        {
-            Assert.That(FlagBoard.Spots(Plan, Three(), FlagBoard.All).Count, Is.EqualTo(2));
-            var finds = FlagBoard.Spots(Plan, Three(), FlagKinds.Find);
-            Assert.That(finds.Select(s => Plan.Systems[s.System].Id), Is.EqualTo(new[] { "fence" }));
-            Assert.That(FlagBoard.Spots(Plan, Three(), FlagKinds.Hunt), Is.Empty);
-            Assert.That((FlagBoard.Count(Three(), FlagBoard.All), FlagBoard.Count(Three(), FlagKinds.Collect), FlagBoard.Count(Three(), FlagKinds.Hunt)), Is.EqualTo((3, 2, 0)));
         }
 
         [Test]

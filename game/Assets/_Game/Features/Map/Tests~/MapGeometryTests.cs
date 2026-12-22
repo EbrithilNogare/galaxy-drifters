@@ -29,7 +29,7 @@ namespace GD.Features.Map.Tests
             foreach (var (name, w, h, big, keys) in Stages)
                 foreach (var g in plan.Galaxies)
                 {
-                    var own = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, big, keys, w));
+                    var own = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, big, keys));
                     var four = GalaxyFit.Of(plan, g.Id, MapGeometry.UniverseRoom(g, tune));
                     var first = MapGeometry.FirstZoom(own.Used.W, four.Used.W, MapGeometry.FurthestOut);
                     foreach (var zoom in new[] { first, 1f, 1.7f })
@@ -80,9 +80,8 @@ namespace GD.Features.Map.Tests
         /// <summary>The words of the Galaxy level on a low stage as the screen lays them out, and what is wrong with them.</summary>
         static int Lay(MapPlan plan, Galaxy g, float w, float h, float keys, int here, int picked, ICollection<int> flagged, List<string> bad, string what)
         {
-            float chips = flagged.Count > 0 ? w - keys - 28 - 420 : w;   // the five order chips at the top, left of the level keys
             var column = MapGeometry.PlateColumn(w, h, keys);
-            var fit = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, true, keys, chips));
+            var fit = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, true, keys));
             var systems = plan.SystemsOf(g.Id);
             var stars = new MapLabels.Star[systems.Length];
             var pick = -1;
@@ -96,12 +95,11 @@ namespace GD.Features.Map.Tests
             }
             var th = MapGeometry.FlagTag(true, true, TapMin, Ts, 0f).h;
             var fixedWords = new List<Box> { new Box(0, 0, 24 + Wide(g.Name, 2.4f), 34) };
-            if (flagged.Count > 0) fixedWords.Add(new Box(chips, 14, w - chips, TapMin));
             var stage = new Box(0, 0, column.X, h);
             var laid = MapLabels.Place(stars, pick, K, Cap, th, fixedWords, stage, fit.Used.MidX, fit.Used.MidY);
 
             var words = new List<(string, Box)>();
-            for (var i = 0; i < fixedWords.Count; i++) words.Add((i == 0 ? "the title" : "the chips", fixedWords[i]));
+            for (var i = 0; i < fixedWords.Count; i++) words.Add(("the title", fixedWords[i]));
             var names = 0;
             for (var i = 0; i < systems.Length; i++)
             {
@@ -135,7 +133,7 @@ namespace GD.Features.Map.Tests
             }
             for (var i = 0; i < words.Count; i++)
                 for (var j = i + 1; j < words.Count; j++)
-                    if (words[i].Item2.Overlaps(words[j].Item2) && !(words[i].Item1 == "the title" && words[j].Item1 == "the chips")) bad.Add($"{what}: {words[i].Item1} lies on {words[j].Item1}");
+                    if (words[i].Item2.Overlaps(words[j].Item2)) bad.Add($"{what}: {words[i].Item1} lies on {words[j].Item1}");
             return names;
         }
 

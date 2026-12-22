@@ -38,8 +38,6 @@ namespace GD.Features.Map.View
         public const int Universe = 0, Galaxy = 1, System = 2;
         public int Level = System;
         public int GalaxyShown = -1, SystemPicked = -1, GalaxyPicked = -1;
-        /// <summary>The chip that is on over the Galaxy level: <see cref="FlagBoard.All"/> or a kind of order.</summary>
-        public string Filter = FlagBoard.All;
         /// <summary>Where the Universe canvas was dragged to and its zoom; NaN until the first look, which centres the player's galaxy.</summary>
         public float PanX = float.NaN, PanY, PanZoom = 1f;
     }

@@ -81,7 +81,6 @@ namespace GD.Features.Map.View
             if (chrome) Kill(chrome.gameObject);
             chrome = Kit.Rect("Keys", root, 0, 0, W, H);
             Rail();
-            Chips();
             Card();
             Breathe(true);
         }
@@ -172,7 +171,6 @@ namespace GD.Features.Map.View
                 if (parts.Length > 1)
                 {
                     var s = plan.SystemIndex(parts[1]); var g = plan.GalaxyIndex(parts[1]);
-                    if (s >= 0) st.Filter = FlagBoard.All;   // a flag opened on (Set course) is never hidden by a chip left on
                     if (st.Level == MapState.Galaxy && s >= 0) { st.GalaxyShown = plan.GalaxyIndex(plan.Systems[s].Galaxy); st.SystemPicked = s; }
                     else if (st.Level == MapState.Galaxy && g >= 0) st.GalaxyShown = g;
                     else if (st.Level == MapState.Universe && g >= 0) st.GalaxyPicked = g;
