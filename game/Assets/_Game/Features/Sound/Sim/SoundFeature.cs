@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+using GD.Data;
+
+namespace GD.Features.Sound.Sim
+{
+    /// <summary>Sound (docs/design/14-sound.md): which event of the game plays which sound, how loud and how often (data/sounds.json, soundtuning.json). It has no rules of the game, so no system; the player of it all is
+    /// the View. The sounds are made by code: art/sound/sounds.js.</summary>
+    public static class SoundFeature
+    {
+        /// <summary>The one event that is not the Sim's: a key of the GUI was pressed.</summary>
+        public const string Key = "gui.key";
+
+        public static Topic[] Topics() => new Topic[] { Cue.Topic(), SoundTuning.Topic() };
+    }
+
+    /// <summary>One sound of data/sounds.json: played once at each of its events, or a loop that swells and fades: always (the music), with the ship's speed (the engines), or while its events keep coming (the lasers).</summary>
+    public sealed class Cue : IEntry
+    {
+        public const string Always = "always", Speed = "speed", Event = "event";
+
+        public string Id { get; }
+        /// <summary>The recordings (Resources/Sounds), one of them each time.</summary>
+        public string[] Files { get; }
+        /// <summary>Empty: played once per event.</summary>
+        public string Loop { get; } = "";
+        public string[] On { get; } = Array.Empty<string>();
+        /// <summary>Only the player's own events count; else everybody's, quieter with distance.</summary>
+        public bool Mine { get; }
+        public float Volume { get; }
+        /// <summary>Played once: the least seconds between two, and how far the pitch wanders (0.05: 5% up or down).</summary>
+        public float Gap { get; }
+        public float Pitch { get; }
+        /// <summary>A loop: the seconds it takes to swell and to fade.</summary>
+        public float Rise { get; }
+        public float Fall { get; }
+        /// <summary>A loop of events goes on this long after the last one.</summary>
+        public float Hold { get; }
+        /// <summary>The engines' pitch standing still and at full speed.</summary>
+        public float Low { get; } = 1f;
+        public float High { get; } = 1f;
+
+        public Cue(Fields f)
+        {
+            Id = f.String("id"); Files = f.Strings("files"); Volume = Within(f, "volume", 0f, 1f);
+            if (Files.Length == 0) throw f.Bad("files", $"is empty");
+            if (f.Has("loop"))
+            {
+                Loop = f.String("loop");
+                if (Loop != Always && Loop != Speed && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, speed or event");
+                Rise = Within(f, "rise", 0.01f, 30f); Fall = Within(f, "fall", 0.01f, 30f);
+                if (Loop == Speed) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
+                if (Loop == Event) Hold = Within(f, "hold", 0f, 30f);
+            }
+            else { Gap = Within(f, "gap", 0f, 60f); Pitch = Within(f, "pitch", 0f, 0.5f); }
+            if (Loop == "" || Loop == Event)
+            {
+                On = f.Strings("on");
+                if (On.Length == 0) throw f.Bad("on", $"is empty");
+            }
+            if (f.Has("mine")) Mine = f.Bool("mine");
+        }
+
+        internal static float Within(Fields f, string name, float from, float to)
+        {
+            var v = f.Float(name);
+            if (!(v >= from && v <= to)) throw f.Bad(name, $"is {v}, must be {from} to {to}");
+            return v;
+        }
+
+        public static Topic<Cue> Topic() => new Topic<Cue>("sounds", f => new Cue(f));
+    }
+
+    /// <summary>data/soundtuning.json: how far away things are heard, how a sound that comes again and again gets quieter, and the volumes of the settings.</summary>
+    public sealed class SoundTuning : IEntry
+    {
+        /// <summary>The names of <see cref="Levels"/>, as the settings show them.</summary>
+        public static string[] LevelNames() => new[] { "Off", "Quiet", "Normal", "Loud" };
+
+        public string Id { get; }
+        /// <summary>From this far on nothing is heard, in Full HD pixels like every distance of the data.</summary>
+        public float Hear { get; }
+        /// <summary>How loud another ship's sound is right beside the player.</summary>
+        public float Others { get; }
+        /// <summary>How far to one ear a sound at the edge of hearing goes (1: all the way).</summary>
+        public float Side { get; }
+        /// <summary>Seconds a loop's end is blended into its start.</summary>
+        public float Seam { get; }
+        /// <summary>Each play tires a sound by this share; tired out it has lost <see cref="TireMost"/> of its volume; it recovers in about <see cref="TireSeconds"/>.</summary>
+        public float TireStep { get; }
+        public float TireMost { get; }
+        public float TireSeconds { get; }
+        public float[] Levels { get; }
+        /// <summary>The level a device starts with.</summary>
+        public int Start { get; }
+
+        public SoundTuning(Fields f)
+        {
+            Id = f.String("id"); Hear = Cue.Within(f, "hear", 1f, 100000f); Others = Cue.Within(f, "others", 0f, 1f); Side = Cue.Within(f, "side", 0f, 1f); Seam = Cue.Within(f, "seam", 0.05f, 5f);
+            TireStep = Cue.Within(f, "tireStep", 0f, 1f); TireMost = Cue.Within(f, "tireMost", 0f, 1f); TireSeconds = Cue.Within(f, "tireSeconds", 0.1f, 600f);
+            Levels = f.Floats("levels"); Start = f.Int("start");
+            if (Levels.Length != LevelNames().Length || Levels[0] != 0f) throw f.Bad("levels", $"must be {LevelNames().Length} volumes, the first one 0 (off)");
+            for (var i = 0; i < Levels.Length; i++) if (!(Levels[i] >= 0f && Levels[i] <= 1f) || (i > 0 && Levels[i] <= Levels[i - 1])) throw f.Bad("levels", $"must rise from 0 to at most 1");
+            if (Start < 0 || Start >= Levels.Length) throw f.Bad("start", $"is {Start}, must be 0 to {Levels.Length - 1}");
+        }
+
+        public static Topic<SoundTuning> Topic() => new Topic<SoundTuning>("soundtuning", f => new SoundTuning(f));
+
+        public static SoundTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == "default") return e;
+            throw new DataException(new[] { "soundtuning.json: no entry \"default\"" });
+        }
+
+        /// <summary>How loud something that far away (Full HD pixels) is: 1 right here, falling softly to 0 at <see cref="Hear"/>.</summary>
+        public float Nearness(float distance)
+        {
+            var x = 1f - Math.Min(1f, Math.Max(0f, distance) / Hear);
+            return x * x;
+        }
+    }
+
+    /// <summary>Keeps one sound from getting on the player's nerves: never twice within its gap, and quieter the more often it comes, until it had a rest.</summary>
+    public sealed class SoundRest
+    {
+        readonly Cue sound;
+        readonly SoundTuning tuning;
+        float last = float.NegativeInfinity, tired;
+
+        public SoundRest(Cue sound, SoundTuning tuning) { this.sound = sound; this.tuning = tuning; }
+
+        /// <summary>Asks to play it at that time (seconds of any clock that only goes forward): 0 = not now, else its volume.</summary>
+        public float Ask(float now)
+        {
+            if (now - last < sound.Gap) return 0f;
+            tired *= (float)Math.Exp(-Math.Min(now - last, 1e6f) / tuning.TireSeconds);
+            var volume = sound.Volume * (1f - tuning.TireMost * tired);
+            tired = Math.Min(1f, tired + tuning.TireStep);
+            last = now;
+            return volume;
+        }
+    }
+}

@@ -52,26 +52,29 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 </header>
 <main id="topics"></main>
 <script>
-/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'music',card:'#260',name:'Music: deep background only',
- q:'After your note: no rises, no bells, no melody. Only a deep bass and dark background noise that stay the same all the time. Each loop is about a minute long. A to D are from before, E to N are the ten new ones. No need to pick one yet: write in the notes which come close and what is wrong with them. Listen with headphones or real speakers: a phone speaker cannot play most of it.',
- slots:[{id:'deep',label:'Pick for the background'}],
+{id:'sounds',card:'#260',name:'Sounds in the game',
+ q:'They are all in the game; the volumes are in Settings, Sound. Nothing to pick: write in the note which ones to change and how, for example E duller or L shorter.',
+ slots:[{id:'all',label:'Listen',listen:true}],
  variants:[
- {id:'deep',name:'Deep space',audio:'deep.wav',what:'One very low bass tone with a second one quietly above it, and a dark rumble under both.',judge:'Recommended on paper: it is the steadiest, with the bass clearly in front.'},
- {id:'hull',name:'Inside the hull',audio:'hull.wav',what:'The low hum of a ship and the air in its vents.',judge:'The most background noise of the four, and the easiest to hear on small speakers. More ship than space.'},
- {id:'rumble',name:'Rumble',audio:'rumble.wav',what:'Almost only dark noise, like far thunder that never comes, with a trace of bass.',judge:'The least like music.'},
- {id:'abyss',name:'Abyss',audio:'abyss.wav',what:'Three low tones that slowly rub against each other, hardly any noise.',judge:'The heaviest bass, a little threatening. It moves slowly by itself, but never rises.'}
- ,{id:'blackhole',name:'Black hole',audio:'blackhole.wav',what:'Two tones so close together that they throb about once a second, a little rough. Hardly any noise.',judge:'The lowest and heaviest.'}
- ,{id:'solarwind',name:'Solar wind',audio:'solarwind.wav',what:'Mostly a steady stream of air, brighter than the others, over a soft bass.',judge:'The most noise you can hear, and the best one on small speakers.'}
- ,{id:'engine',name:'Far engine',audio:'engine.wav',what:'A low hum that trembles quickly, like a big engine many walls away.',judge:'More ship than space.'}
- ,{id:'tunnel',name:'Hollow pipe',audio:'tunnel.wav',what:'Noise that rings like a very long empty tube, with no real tone.',judge:'Cold and empty.'}
- ,{id:'submarine',name:'Under pressure',audio:'submarine.wav',what:'Dull and thick, as if deep under water, with a sub-bass below.',judge:'Feels closed in, not wide.'}
- ,{id:'reactor',name:'Reactor',audio:'reactor.wav',what:'An electric hum with an edge, like a transformer.',judge:'The hardest and most technical.'}
- ,{id:'nebula',name:'Nebula',audio:'nebula.wav',what:'Noise tuned to five deep tones, so it is half wind and half chord. It never changes.',judge:'The softest and widest, the closest to music.'}
- ,{id:'waves',name:'Dark sea',audio:'waves.wav',what:'Noise that slowly opens and closes, like a far sea at night. The loudness stays almost the same.',judge:'The one with the most movement.'}
- ,{id:'giants',name:'Sleeping giants',audio:'giants.wav',what:'A deep fifth with a breath of noise above it, like a choir too low to have words.',judge:'The most solemn.'}
- ,{id:'silence',name:'Near silence',audio:'silence.wav',what:'One very low tone, a breath of rumble, and half as loud as the rest.',judge:'For leaving nearly all the room to the sounds of the game.'}
+ {id:'mix',name:'A minute of play',audio:'mix.wav',what:'Hollow pipe, engines, eight ores, a full hold, a hit, a fight of ten seconds, a ship breaking up, salvage, a jump, then trade, fitting and a finished mission.',judge:'Start here: this is how loud things are next to each other in the game (setting Normal). Below, each sound alone and louder.'},
+ {id:'music',name:'Hollow pipe',audio:'music.wav',loop:true,what:'The music you picked. The game blends its end into its start, so there is no seam. The player on this page makes a tiny gap by itself.',judge:'No change to the sound.'},
+ {id:'engine',name:'Engines',audio:'engine.wav',loop:true,what:'A low, airy push. It swells and fades with your speed.',judge:'All the time while you fly.'},
+ {id:'beam',name:'Lasers',audio:'beam.wav',loop:true,what:'One soft hum for the whole fight, instead of a sound every 1.2 seconds. Other ships too, quieter with distance.',judge:'While somebody near you fires.'},
+ {id:'ore_1',name:'Ore picked up',audio:'ore_1.wav',what:'A stone set down in a padded hold. The game has three of them and shifts each one a little.',judge:'The most frequent one; it gets quieter when you collect a lot.'},
+ {id:'loot',name:'Salvage',audio:'loot.wav',what:'Like ore, but heavier and with a little metal.',judge:'Per wreck.'},
+ {id:'blast',name:'A ship breaks up',audio:'blast.wav',what:'A far, muffled boom.',judge:'Quieter with distance.'},
+ {id:'hit',name:'You are hit',audio:'hit.wav',what:'A dull thud, by a rock or a mine.',judge:'Not for laser hits.'},
+ {id:'lost',name:'Your ship is lost',audio:'lost.wav',what:'Everything runs down.',judge:'Rare.'},
+ {id:'charge',name:'The drive charges',audio:'charge.wav',what:'A deep breath in.',judge:'Per jump.'},
+ {id:'jump',name:'The jump',audio:'jump.wav',what:'A deep breath out.',judge:'Per jump.'},
+ {id:'trade',name:'Trade',audio:'trade.wav',what:'Two soft taps for buying and selling.',judge:'Per trade.'},
+ {id:'fit',name:'A module snaps in',audio:'fit.wav',what:'A short dull click. Also for a paint.',judge:'While fitting.'},
+ {id:'good',name:'Something good',audio:'good.wav',what:'Two warm low notes that melt together: a mission, a level, an achievement, a reward.',judge:'A few times an hour. The only one with notes.'},
+ {id:'no',name:'Not possible',audio:'no.wav',what:'A double thud: the hold is full, no xenon.',judge:'Now and then.'},
+ {id:'cloak',name:'Cloak',audio:'cloak.wav',what:'A soft breath, on and off.',judge:'Per use.'},
+ {id:'key',name:'A key of the menus',audio:'key.wav',what:'Barely there.',judge:'Every press.'}
  ]}
 ];
 const $=id=>document.getElementById(id);
@@ -91,14 +94,15 @@ function build(){
    t.variants.forEach((v,i)=>{
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
-    if(v.audio){const au=el('audio');au.controls=true;au.loop=true;au.preload='none';au.style.width='100%';au.src='pics/'+t.id+'/'+v.audio;au.setAttribute('aria-label',v.name);au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause();}));a.append(au);}
+    if(v.audio){const au=el('audio');au.controls=true;au.loop=!s.listen||!!v.loop;au.preload='none';au.style.width='100%';au.src='pics/'+t.id+'/'+v.audio;au.setAttribute('aria-label',v.name);au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause();}));a.append(au);}
     else if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
     else if(v.pics)for(const p of v.pics){const f=pic(t,p);f.lastChild.alt=v.name+', '+p[1];f.lastChild.addEventListener('click',()=>a.classList.toggle('big'));a.append(f);}
     else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.label;img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
     img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);}
-    if(v.what){const p1=el('p');p1.append(el('b','',v.texts?'Tone':'Look'),document.createTextNode(v.what));a.append(p1);}
+    if(v.what){const p1=el('p');p1.append(el('b','',s.listen?'Sound':v.texts?'Tone':'Look'),document.createTextNode(v.what));a.append(p1);}
     if(v.build){const p3=el('p');p3.append(el('b','','Built as'),document.createTextNode(v.build));a.append(p3);}
-    if(v.judge){const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);}
+    if(v.judge){const p2=el('p');p2.append(el('b','',s.listen?'When':'Verdict'),document.createTextNode(v.judge));a.append(p2);}
+    if(s.listen){grid.append(a);return;}
     const row=el('div','row');const b=el('button','pk','Pick '+v.name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>save(t.id+'-'+s.id,{variant:(picks[t.id+'-'+s.id]||{}).variant===v.id?'':v.id}));row.append(b);a.append(row);
     grid.append(a);
    });
@@ -114,11 +118,12 @@ function paint(){
  for(const t of TOPICS){
   const parts=[];
   for(const s of t.slots){
+   if(s.listen)continue;
    const cur=(picks[t.id+'-'+s.id]||{}).variant||'';
    for(const v of t.variants){const a=$(t.id+'-'+s.id+'-'+v.id),on=cur===v.id;a.classList.toggle('pick',on);const b=a.querySelector('button.pk');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Picked':'Pick '+v.name;b.disabled=!db;}
    const v=t.variants.find(x=>x.id===cur);parts.push(s.label.replace('Pick for ','')+': '+(v?v.name:'not picked'));
   }
-  const sum=$('sum-'+t.id);sum.textContent='';sum.append(document.createTextNode('Picks so far, '));parts.forEach((p,i)=>{if(i)sum.append(document.createTextNode(' · '));const [k,val]=p.split(': ');sum.append(document.createTextNode(k+': '));sum.append(el('b','',val));});
+  const sum=$('sum-'+t.id);sum.textContent='';sum.hidden=!parts.length;if(parts.length)sum.append(document.createTextNode('Picks so far, '));parts.forEach((p,i)=>{if(i)sum.append(document.createTextNode(' · '));const [k,val]=p.split(': ');sum.append(document.createTextNode(k+': '));sum.append(el('b','',val));});
   const ta=$('note-'+t.id);ta.disabled=!db;if(document.activeElement!==ta)ta.value=(picks[t.id+'-note']||{}).note||'';
  }
 }

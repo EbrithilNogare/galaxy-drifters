@@ -14,9 +14,8 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-05 — Space follows real physics mixed with science that could be real but is not discovered yet. — User
 - 2026-12-07 — Play first: no title screen, the game starts at once, saves on the device; an account only copies the save, and the game never suggests making one (only under Account). — User
 - 2026-12-12 — Vertical slice = Sol, the first hour and more: fly, collect, fight, trade, fit, level, lab (built whole), missions, achievements, guest save; works on web and is deployed. Early on build several features before one test pass and skip tests of the obvious. — User
-- 2026-12-07 — Silent until M7 (no sound before). — User
 - 2026-12-16 — One game for everyone, no difficulty choice. No endgame: the year is the game; more galaxies may come in updates. Strangers first play it only when all four galaxies are done (planning round 1). — User
-- 2026-12-16 — Sound from M7: dark ambient synth, slow pads, sparse; the user hears several examples before one is chosen. — User
+- 2026-12-22 — Sound is in the game now: the music is "Hollow pipe" (deep steady noise, no rises, no bells, no melody, no seam); engines, ore, lasers and the rest get quiet, dull sounds that nobody minds hearing 500 times an hour: no high frequencies, nothing that pops out. — User
 
 ## World and story
 - 2026-12-05 — The Sunlighters are the oldest civilization (normal evolution, only first); nobody meets them, they are known by what they left; a dream you chase, never a task you finish. The other species evolved later and none can cross between galaxies; where two share a galaxy they fight and leave battlefields. — User

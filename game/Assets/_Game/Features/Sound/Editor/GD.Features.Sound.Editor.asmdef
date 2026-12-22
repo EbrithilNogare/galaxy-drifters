@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Sound.Editor",
+    "rootNamespace": "GD.Features.Sound.Editor",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

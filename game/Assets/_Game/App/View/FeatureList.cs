@@ -21,6 +21,7 @@ namespace GD.App.View
             GD.Features.Daily.View.DailyView.Start(view);
             GD.Features.Achievements.View.AchievementsView.Start(view);
             GD.Features.Settings.View.SettingsView.Start(view);
+            GD.Features.Sound.View.SoundView.Start(view);
             GD.Features.Lab.View.LabView.Start(view);
             GD.Features.Skills.View.SkillsView.Start(view);
             GD.Features.Cloak.View.CloakView.Start(view);

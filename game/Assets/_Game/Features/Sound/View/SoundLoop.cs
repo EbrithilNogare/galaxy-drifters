@@ -1,0 +1,52 @@
+using GD.Features.Sound.Sim;
+using UnityEngine;
+
+namespace GD.Features.Sound.View
+{
+    /// <summary>One sound that goes on and on without a seam: two sources play the same clip, and before one ends the other starts and takes over (the loops are noise, so the two blend at an even loudness).
+    /// A loop set on one source would click: the web's packed audio has a sliver of silence at both ends.</summary>
+    public sealed class SoundLoop
+    {
+        readonly AudioSource[] sources = new AudioSource[2];
+        readonly float seam;
+        bool on;   // it plays, or should: a source found stopped then ran out unseen
+        int now;
+        float age, level;
+
+        public Cue Sound { get; }
+        /// <summary>How loud it is now, before the setting's volume (0: silent, nothing plays).</summary>
+        public float Level => level;
+        public AudioSource Playing => sources[now];
+
+        public SoundLoop(GameObject host, Cue sound, AudioClip clip, float seam)
+        {
+            Sound = sound;
+            this.seam = seam;
+            for (var i = 0; i < 2; i++)
+            {
+                sources[i] = host.AddComponent<AudioSource>();
+                sources[i].clip = clip; sources[i].playOnAwake = false; sources[i].spatialBlend = 0f; sources[i].volume = 0f;
+            }
+        }
+
+        /// <summary>One frame: goes toward <paramref name="wanted"/> (0 to 1) as fast as the sound may swell or fade.</summary>
+        public void Move(float wanted, float pitch, float volume, float dt)
+        {
+            var a = sources[now];
+            if (a.clip.loadState != AudioDataLoadState.Loaded) return;   // the web unpacks it in its own time
+            var seam = Mathf.Min(this.seam, a.clip.length * .4f);
+            if (volume <= 0f || (on && !a.isPlaying)) { level = 0f; on = false; }   // it swells again from nothing, never starts hard
+            wanted = volume > 0f ? Mathf.Clamp01(wanted) : 0f;
+            level = Mathf.MoveTowards(level, wanted, dt / (wanted > level ? Sound.Rise : Sound.Fall));
+            if (level <= 0f) { on = false; foreach (var s in sources) if (s.isPlaying) s.Stop(); return; }
+            if (!on) { a.time = 0f; a.Play(); age = seam; on = true; }
+            else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { now = 1 - now; sources[now].time = 0f; sources[now].Play(); age = 0f; }
+            age += dt * pitch;
+            var x = Mathf.Clamp01(age / seam) * Mathf.PI / 2f;
+            var loud = level * level * (3f - 2f * level) * Sound.Volume * volume;   // soft at both ends
+            sources[now].volume = loud * Mathf.Sin(x);
+            sources[1 - now].volume = loud * Mathf.Cos(x);
+            sources[0].pitch = sources[1].pitch = pitch;
+        }
+    }
+}

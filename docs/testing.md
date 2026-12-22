@@ -105,7 +105,7 @@ Every system of `App/Sim/FeatureList.cs` is played by at least one scenario; a f
 | Levels | `levels`, `trade-fit` (XP from events) | `level`, `xp`, `level.up` |
 | Lab | `lab`, `lab-gauge`, `lab-screen` | `lab.*`, `cells`, `lab.finished` |
 | Achievements | `Features/Achievements/Tests~/scenarios/achievements-mining` | `ach.counts`, `ach.total`, `achievement.unlocked` |
-No system, so no scenario (data and pure functions only, covered by their unit tests): **Hud** (`data/hud.json`; HudViewTests), **Settings** (`data/graphics.json`; SettingsTests),
+No system, so no scenario (data and pure functions only, covered by their unit tests): **Hud** (`data/hud.json`; HudViewTests), **Settings** (`data/graphics.json`; SettingsTests), **Sound** (`data/sounds.json`; SoundTests, SoundViewTests),
 **CloudSave** (the sync, upload and account planners, run by the View's HTTP; the tests of `Features/CloudSave/Tests~`), **Intro** (`data/intro.json`; IntroTests, IntroViewTests; a run driven by a tool starts without the film, `intro=1` in the page's address asks for it), **Map** (the galaxy layout and words as functions of `data/`; MapDataTests, MapWordsTests; its screen is `map.json` / `ui-sizes`).
 
 ## The playthrough (`npm run playthrough -- --hours 3 [--skill 0.8] [--seed 1]`, any session, about 35 s for 3 game hours)

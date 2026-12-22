@@ -1,0 +1,126 @@
+// Makes every sound of the game by code (no recordings, nothing to credit): node art/sound/sounds.js [name…]
+// Writes game/Assets/_Game/Features/Sound/View/Resources/Sounds/*.wav and prints how loud and how dark each one is.
+// The look of the sound (docs/design/14-sound.md): quiet, dull, soft starts, almost nothing above 1 kHz. When it plays: data/sounds.json.
+const fs = require('fs'), path = require('path');
+const OUT = path.join(__dirname, '../../game/Assets/_Game/Features/Sound/View/Resources/Sounds');
+const TAU = Math.PI * 2;
+let seed = 1;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+// ---- parts
+const make = (sr, s, sides = 1) => ({ sr, n: Math.round(sr * s), ch: Array.from({ length: sides }, () => new Float32Array(Math.round(sr * s))) });
+/** Noise that rings near f: the higher q, the more it is a tone. rms 1. */
+function ringing(n, sr, f, q) {
+  const w = TAU * f / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al, B = al / a0, A1 = -2 * Math.cos(w) / a0, A2 = (1 - al) / a0, o = new Float32Array(n);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, v1 = 0, v2 = 0, e = 0;
+  for (let i = -sr * 2; i < n; i++) {
+    const x = rnd() * 2 - 1, y = B * (x - x2) - A1 * y1 - A2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    const v = B * (y - u2) - A1 * v1 - A2 * v2; u2 = u1; u1 = y; v2 = v1; v1 = v;
+    if (i >= 0) { o[i] = v; e += v * v; }
+  }
+  return scale(o, 1 / Math.sqrt(e / n));
+}
+/** Noise with everything above cut taken off (three times) and what is under low too. rms 1. */
+function dark(n, sr, cut, low = 20) {
+  const o = new Float32Array(n), k = 1 - Math.exp(-TAU * cut / sr), kl = 1 - Math.exp(-TAU * low / sr);
+  let a = 0, b = 0, c = 0, d = 0, e = 0;
+  for (let i = -sr; i < n; i++) { a += k * (rnd() * 2 - 1 - a); b += k * (a - b); c += k * (b - c); d += kl * (c - d); if (i >= 0) { o[i] = c - d; e += o[i] * o[i]; } }
+  return scale(o, 1 / Math.sqrt(e / n));
+}
+const scale = (o, g) => { for (let i = 0; i < o.length; i++) o[i] *= g; return o; };
+/** A soft start of up seconds, then falling to a third every fall seconds. */
+const shape = (t, up, fall) => t < 0 ? 0 : t < up ? .5 - .5 * Math.cos(Math.PI * t / up) : Math.exp(-(t - up) / fall);
+/** A struck body: tones [hz, volume, fall], all starting softly at the time at; slide: how far the pitch sinks (0.1 = 10%). */
+function body(b, at, tones, up, slide = 0) {
+  for (const [f, v, fall] of tones) { let p = rnd() * TAU; for (let i = 0; i < b.n; i++) { const t = i / b.sr - at; if (t < 0) continue; p += TAU * f * (1 - slide * (1 - Math.exp(-t / fall))) / b.sr; for (const c of b.ch) c[i] += Math.sin(p) * v * shape(t, up, fall); } }
+}
+/** Dull noise with the same kind of life. */
+function puff(b, at, cut, v, up, fall, low = 40) { const o = dark(b.n, b.sr, cut, low); for (let i = 0; i < b.n; i++) { const g = v * shape(i / b.sr - at, up, fall); for (const c of b.ch) c[i] += o[i] * g; } }
+/** Noise that swells and goes like a breath: from 0 up to its fullest at mid seconds and back to 0 at the end. */
+function breath(b, f, q, v, mid) { const o = ringing(b.n, b.sr, f, q), end = b.n / b.sr; for (let i = 0; i < b.n; i++) { const t = i / b.sr, x = t < mid ? t / mid : 1 - (t - mid) / (end - mid), g = v * Math.sin(x * Math.PI / 2) ** 2; for (const c of b.ch) c[i] += o[i] * g; } }
+
+// ---- the sounds: [seconds, level in dB (how loud an ear finds its loudest moment), how it is made]
+const ONE = 24000;
+const UP = 4;   // the files are this much louder, so the setting Loud has something to give (data/soundtuning.json levels)
+const stone = (k, second) => b => { body(b, 0, [[172 * k, .8, .075], [271 * k, .45, .055], [398 * k, .2, .035]], .009, .08); puff(b, 0, 520, .5, .008, .03); body(b, second, [[205 * k, .3, .06], [318 * k, .14, .04]], .01, .05); };
+const SOUNDS = {
+  // picked up: a stone set down in a padded hold; three of them, so it never repeats exactly
+  ore_1: [.5, -32, stone(1, .085)], ore_2: [.5, -32, stone(.93, .1)], ore_3: [.5, -32, stone(1.07, .075)],
+  // salvage: heavier, a little metal in it
+  loot: [.8, -31, b => { body(b, 0, [[131, .8, .13], [214, .5, .16], [343, .22, .13], [467, .08, .09]], .014, .03); puff(b, 0, 420, .4, .012, .05); body(b, .13, [[156, .35, .12], [249, .16, .1]], .014); }],
+  // a ship breaks up: a far, muffled boom
+  blast: [2.4, -28, b => { puff(b, 0, 210, 1, .03, .42, 28); puff(b, .05, 480, .3, .04, .16); body(b, 0, [[62, .9, .4], [93, .4, .28]], .025, .3); }],
+  // the ship is hit by a rock or a mine
+  hit: [.7, -28, b => { body(b, 0, [[96, .9, .1], [151, .5, .09], [243, .2, .06]], .01, .15); puff(b, 0, 330, .6, .01, .07); }],
+  // the ship is lost: everything runs down
+  lost: [3, -28, b => { body(b, 0, [[110, .7, .9], [165, .35, .7], [220, .15, .5]], .06, .5); puff(b, 0, 260, .5, .05, .7); }],
+  // the drive gathers, and the jump itself: breaths, no whistle
+  charge: [2.6, -31, b => { breath(b, 98, 7, .8, 1.9); breath(b, 147, 9, .4, 2); breath(b, 294, 9, .1, 2.1); }],
+  jump: [2.6, -28, b => { breath(b, 130, 1.6, .8, .5); breath(b, 65, 3, .7, .7); breath(b, 330, 1.5, .16, .4); }],
+  // coins and modules change hands
+  trade: [.5, -34, b => { body(b, 0, [[233, .5, .06], [349, .2, .045]], .009); body(b, .095, [[262, .45, .075], [392, .16, .05]], .01); puff(b, 0, 600, .12, .008, .03); }],
+  // a module snaps in
+  fit: [.4, -33, b => { body(b, 0, [[147, .7, .05], [262, .35, .04]], .007, .06); puff(b, 0, 560, .4, .006, .025); }],
+  // something good: two warm low notes that melt together
+  good: [2.2, -31, b => { body(b, 0, [[196, .5, .5], [392, .07, .25]], .06); body(b, .2, [[294, .4, .6], [588, .04, .25]], .08); body(b, 0, [[98, .4, .6]], .06); }],
+  // it cannot be done
+  no: [.45, -33, b => { body(b, 0, [[139, .7, .05]], .01, .05); body(b, .13, [[124, .7, .07]], .01, .05); puff(b, 0, 300, .2, .01, .04); }],
+  // the cloak goes on or off
+  cloak: [1.2, -34, b => { breath(b, 247, 3, .7, .35); breath(b, 124, 4, .5, .45); }],
+  // a key of the GUI
+  key: [.12, -40, b => { body(b, 0, [[277, .6, .016], [415, .25, .012]], .005); }],
+};
+// what goes on and on: noise from end to end, so the game can fade its end into its start without a seam (SoundLoop)
+const LOOPS = {
+  // the engines: a low, airy push
+  engine: [14, -36, b => { mix(b, ringing(b.n, b.sr, 73, 6), .8); mix(b, ringing(b.n, b.sr, 110, 8), .4); mix(b, ringing(b.n, b.sr, 183, 7), .16); mix(b, dark(b.n, b.sr, 260, 50), .35); }],
+  // the lasers: one soft hum for the whole fight
+  beam: [14, -36, b => { mix(b, ringing(b.n, b.sr, 165, 26), .7); mix(b, ringing(b.n, b.sr, 247, 30), .35); mix(b, ringing(b.n, b.sr, 330, 26), .16); mix(b, dark(b.n, b.sr, 420, 120), .16); }],
+};
+const mix = (b, o, v) => { for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] += o[i] * v; };
+
+/** The music, "Hollow pipe" (the user's pick, 2026-12-22): noise that rings like a very long empty tube. It repeats exactly after 45 s. Made at 24 kHz, kept at 12 (nothing is up there). */
+function hollowPipe() {
+  seed = 11;
+  const sr = 24000, S = 45, N = sr * S, F = sr * 4, out = [new Float32Array(N), new Float32Array(N)];
+  const add = (one, same, vol) => { const mid = one(); for (const o of out) { const own = one(); for (let i = 0; i < N; i++) { const at = k => mid[k] * same + own[k] * (1 - same); let v = at(i); if (i < F) { const t = i / F * Math.PI / 2; v = v * Math.sin(t) + at(N + i) * Math.cos(t); } o[i] += v * vol; } } };
+  for (const [f, q, v] of [[82.4, 14, .5], [123.5, 18, .22], [164.8, 22, .09]]) add(() => ringing(N + F, sr, f, q), .2, v);
+  add(() => wind(N + F, sr, 80, .15, 18, S), .35, .35);
+  const taps = 63, h = Array.from({ length: taps }, (_, i) => { const x = i - 31; return (x ? Math.sin(Math.PI * x * .46) / (Math.PI * x) : .46) * (.54 - .46 * Math.cos(TAU * i / (taps - 1))); });
+  return { sr: sr / 2, n: N / 2, ch: out.map(o => { const r = new Float32Array(N / 2); for (let i = 0; i < r.length; i++) { let v = 0; for (let k = 0; k < taps; k++) v += h[k] * o[(i * 2 + k - 31 + N) % N]; r[i] = v; } return r; }) };
+}
+/** Dark noise whose edge moves a little, back where it began after S seconds. */
+function wind(n, sr, cut, move, low, S) {
+  const o = new Float32Array(n), p = rnd() * TAU, m = TAU * 2 / S / sr, kl = 1 - Math.exp(-TAU * low / sr); let a = 0, b = 0, c = 0, d = 0, e = 0;
+  for (let i = -sr; i < n; i++) { const k = 1 - Math.exp(-TAU * cut * (1 + move * Math.sin(m * i + p)) / sr); a += k * (rnd() * 2 - 1 - a); b += k * (a - b); c += k * (b - c); d += kl * (c - d); if (i >= 0) { o[i] = c - d; e += o[i] * o[i]; } }
+  return scale(o, 1 / Math.sqrt(e / n));
+}
+
+// ---- how an ear hears it: the A-weighted level of the loudest 85 ms (dB), and the share of what is heard that lies above 1 kHz
+const aWeight = f => { const x = f * f; return x === 0 ? 0 : (148693636 * x * x / ((x + 424.36) * Math.sqrt((x + 11599.29) * (x + 544496.41)) * (x + 148693636))) * 1.2589; };
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) for (let i = 0; i < n; i += len) for (let k = 0; k < len / 2; k++) { const w = -TAU * k / len, c = Math.cos(w), s = Math.sin(w), u = i + k, v = u + len / 2, x = re[v] * c - im[v] * s, y = re[v] * s + im[v] * c; re[v] = re[u] - x; im[v] = im[u] - y; re[u] += x; im[u] += y; }
+}
+function heard(b) {
+  const size = b.sr === 12000 ? 1024 : 2048; let loud = 0, all = 0, high = 0;
+  for (let at = -size / 2; at < b.n; at += size / 2) { const re = new Float64Array(size), im = new Float64Array(size); for (let i = 0; i < size; i++) re[i] = (b.ch[0][at + i] || 0) * (.5 - .5 * Math.cos(TAU * i / size)); fft(re, im); let e = 0; for (let k = 1; k < size / 2; k++) { const f = k * b.sr / size, p = (re[k] ** 2 + im[k] ** 2) * aWeight(f) ** 2; e += p; if (f > 1000) high += p; } all += e; loud = Math.max(loud, e); }
+  return { db: 10 * Math.log10(loud * 2 / (size * size) / .375), high: high / all };
+}
+function save(name, b, db, ends = true) {
+  if (ends) for (const c of b.ch) for (let i = 0; i < 480; i++) c[b.n - 1 - i] *= i / 480;
+  const g = 10 ** ((db - heard(b).db) / 20); let peak = 0;
+  for (const c of b.ch) for (let i = 0; i < b.n; i++) { c[i] = Math.tanh(c[i] * g); peak = Math.max(peak, Math.abs(c[i])); }
+  const k = b.ch.length, w = Buffer.alloc(44 + b.n * 2 * k);
+  w.write('RIFF', 0); w.writeUInt32LE(36 + b.n * 2 * k, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(k, 22); w.writeUInt32LE(b.sr, 24); w.writeUInt32LE(b.sr * 2 * k, 28); w.writeUInt16LE(2 * k, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(b.n * 2 * k, 40);
+  for (let i = 0; i < b.n; i++) b.ch.forEach((c, j) => w.writeInt16LE(Math.round(c[i] * 32767), 44 + (i * k + j) * 2));
+  fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + '.wav'), w);
+  const h = heard(b); let step = 0; for (let i = 1; i < b.n; i++) step = Math.max(step, Math.abs(b.ch[0][i] - b.ch[0][i - 1]));
+  console.log(`${name.padEnd(9)} ${(b.n / b.sr).toFixed(2)} s  heard ${h.db.toFixed(1)} dB  peak ${peak.toFixed(2)}  above 1 kHz ${(h.high * 100).toFixed(1)}%  seam ${Math.abs(b.ch[0][0] - b.ch[0][b.n - 1]).toFixed(4)} (largest step ${step.toFixed(4)})  ${(w.length / 1024).toFixed(0)} KB`);
+}
+
+const only = process.argv.slice(2), want = n => !only.length || only.includes(n);
+for (const [n, [s, db, how]] of Object.entries(SOUNDS)) if (want(n)) { seed = 7 + n.length * 31 + n.charCodeAt(n.length - 1); const b = make(ONE, s); how(b); save(n, b, db + UP); }
+for (const [n, [s, db, how]] of Object.entries(LOOPS)) if (want(n)) { seed = 5 + n.length; const b = make(12000, s); how(b); save(n, b, db + UP, false); }
+if (want('music')) save('music', hollowPipe(), -36 + UP, false);

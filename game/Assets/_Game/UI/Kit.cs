@@ -164,6 +164,34 @@ namespace GD.UI
             return list;
         }
 
+        /// <summary>One row of a settings table: name and a dim line about it on the left, the choices on the right, a rule under it. On a narrow page the choices go under the name. <paramref name="y"/> moves to the next row.</summary>
+        public static List<UiButton> Choices(RectTransform pane, string title, string about, string[] names, int chosen, System.Action<int> pick, ref int y, float size, int keyHeight, int gap, int w)
+        {
+            var keys = 0;
+            foreach (var n in names) keys += KeyWidth(n, size, keyHeight * 2) + gap;
+            var under = keys > w * .62f;
+            int words = Mathf.RoundToInt(20 * size), rowH = under ? words + gap + keyHeight : Mathf.Max(keyHeight, words) + 2 * gap;
+            float ty = y + (under ? gap : (rowH - words) / 2f);
+            Text(pane, title, 4, ty, Palette.Text, size);
+            Text(pane, about, 4, ty + 11 * size, Palette.Dim, .9f * size);
+            var top = under ? y + gap + words + gap / 2 : y + (rowH - keyHeight) / 2;
+            var made = Tabs(pane, under ? 4 : w - keys + gap, top, keyHeight, names, chosen, pick, size, gap);
+            y += rowH;
+            Rule(pane, 0, y, w);
+            y += gap + 1;
+            return made;
+        }
+
+        /// <summary>A dim note under a settings table, wrapped to its width.</summary>
+        public static void Note(RectTransform pane, string text, int y, float size, int w)
+        {
+            foreach (var line in UiWords.Wrap(text, w - 8, size))
+            {
+                Text(pane, line, 4, y, Palette.Dim, size);
+                y += Mathf.RoundToInt(12 * size);
+            }
+        }
+
         /// <summary>Four corner brackets round a rect (the ore tap's shape): L lines <paramref name="length"/> units long and <paramref name="thick"/> wide.</summary>
         public static UiRects Brackets(Transform parent, float x, float y, int w, int h, int length, Color32 color, int thick = 1)
         {

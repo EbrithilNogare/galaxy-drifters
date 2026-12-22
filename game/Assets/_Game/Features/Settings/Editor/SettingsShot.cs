@@ -26,7 +26,7 @@ namespace GD.Features.Settings.Editor
             {
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "gui-desktop");
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "gui-phone");
-                foreach (var section in new[] { "Graphics", "Achievements", "Account", "Debug" })
+                foreach (var section in new[] { "Graphics", "Achievements", "Sound", "Account", "Debug" })
                 {
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "settings-" + section.ToLowerInvariant(), h => Section(h, section));
                     HudShot.Take(root, cam, hud, 2340, 1080, true, "settings-" + section.ToLowerInvariant() + "-phone", h => Section(h, section));

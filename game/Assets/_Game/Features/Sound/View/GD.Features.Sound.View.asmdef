@@ -1,0 +1,14 @@
+{
+    "name": "GD.Features.Sound.View",
+    "rootNamespace": "GD.Features.Sound.View",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Sound.Sim",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}
