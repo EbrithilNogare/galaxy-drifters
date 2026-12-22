@@ -25,6 +25,9 @@ namespace GD.Core.View
         public ShipLoss Loss { get; }
         /// <summary>Where a feature that blows something up says so; whoever draws the explosions of the fights draws it.</summary>
         public Blasts Blasts { get; } = new Blasts();
+        PickupNotes notes;
+        /// <summary>What the player just picked up, written by the ship: the features that pick things up add their lines here (made when first asked for).</summary>
+        public PickupNotes Notes => notes ? notes : notes = PickupNotes.Create(this);
         /// <summary>True while a spoken message card (Earth Control's) is on screen: popups that would cover it wait.</summary>
         public bool Speaking { get; set; }
 

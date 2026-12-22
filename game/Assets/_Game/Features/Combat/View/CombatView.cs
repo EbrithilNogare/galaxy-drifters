@@ -92,6 +92,7 @@ namespace GD.Features.Combat.View
             self.PutOnHud(view.Hud);
             self.StartBreakup();
             self.StartBlasts();
+            view.Driver.Ticked += self.Looted;
             self.Draw();
             return self;
         }

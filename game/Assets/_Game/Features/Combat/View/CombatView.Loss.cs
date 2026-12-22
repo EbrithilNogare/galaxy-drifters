@@ -38,6 +38,7 @@ namespace GD.Features.Combat.View
         void OnDestroy()
         {
             if (view == null) return;
+            if (view.Driver) view.Driver.Ticked -= Looted;
             view.Loss.Happened -= Explode;
             view.Loss.Cancelled -= Abandon;
             breakup?.Destroy();

@@ -14,6 +14,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 - Click or tap an ore or a wreck to pick it up. Nothing is picked up automatically. If it is far, the ship flies there first.
 - A new click on an ore or wreck replaces the old one: the ship goes only to the last. Any ship can do it; no module needed.
 - The tapped rock gets four orange L-shaped corners, drawn in the 3D scene on the rock (they close in with a snap, hug the rock at any zoom, never flicker); a queued one dimmer corners (`mining.json`). Nothing else marks the course.
+- **What you got:** a line by the ship for each thing taken (its icon in its colour, "+45 Iron", `Core/View/PickupNotes`) counts up while the pieces flow in, then fades; the HUD's cargo bar counts with it. More of the same adds to its line; the lines stand under the ship, or beside it where a ship's label is in the way. Only what fitted is counted.
 - **Full hold:** the cargo row turns amber with stripes, "HOLD FULL" shows under the ship (a label in the 3D scene), a rock reached anyway is refused (its corners blink red). What does not fit stays in the rock.
 - **Pickup animation:** ore pieces leave the glowing veins one after another and rise into the ship's belly from below while the veins go dark; then the empty rock turns into a few plain stones that fly apart and shrink away.
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -90,8 +91,41 @@ namespace GD.Core.View
         public float HpShare => barsOn ? Mathf.Clamp01(shownHp) : -1f;
         public float ShieldShare => barsOn ? Mathf.Clamp01(shownShield) : -1f;
 
+        static readonly List<ShipLabel> live = new List<ShipLabel>();   // every label there is, whichever feature owns it
+        float wide;
+
+        /// <summary>Where <paramref name="at"/> is seen, in half screen heights from the middle of the picture: for telling whether things in the world cover each other (nothing is placed on a screen by it).</summary>
+        public static Vector2 Seen(Camera cam, Vector3 at)
+        {
+            var p = cam.transform.InverseTransformPoint(at);
+            var half = cam.orthographic ? cam.orthographicSize : p.z * Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad);
+            return new Vector2(p.x, p.y) / Mathf.Max(.001f, half);
+        }
+
+        /// <summary>Whether any label that shows now stands where <paramref name="box"/> is (in <see cref="Seen"/>'s measure): what else is written by a ship keeps clear of them.</summary>
+        public static bool Overlaps(Camera cam, Rect box)
+        {
+            for (var i = live.Count - 1; i >= 0; i--)
+            {
+                var l = live[i];
+                if (!l.go) { live.RemoveAt(i); continue; }   // its scene is gone
+                if (l.go.activeInHierarchy && l.Box(cam).Overlaps(box)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The part of the picture the words and bars cover, in <see cref="Seen"/>'s measure.</summary>
+        public Rect Box(Camera cam)
+        {
+            float h = root.sizeDelta.y, y = below ? -h : 0f;
+            var a = Seen(cam, root.TransformPoint(new Vector3(-wide / 2f, y, 0f)));
+            var b = Seen(cam, root.TransformPoint(new Vector3(wide / 2f, y + h, 0f)));
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
         public ShipLabel(Transform parent, int id, MarkLook look)
         {
+            live.Add(this);
             this.look = look;
             go = new GameObject("Label " + id, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -196,6 +230,7 @@ namespace GD.Core.View
             bars.anchoredPosition = new Vector2(0f, -barsY);
             if (pill) pill.anchoredPosition = new Vector2(left + rowW + look.Gap, -(rowH - pill.sizeDelta.y) / 2f);   // beside the name, as tall as it needs: it does not move the name
             root.sizeDelta = new Vector2(Width, barsOn ? barsY + 2 * look.BarH + look.Gap + 1 : y + 1);
+            wide = Mathf.Max(rowW, hasTag ? tagText.Width : 0f, barsOn ? look.BarW : 0f);
         }
 
         void Fill(Image fill, float share, ref float shown)
@@ -213,6 +248,6 @@ namespace GD.Core.View
 
         public void Show(bool on) { if (go.activeSelf != on) go.SetActive(on); }
 
-        public void Destroy() { if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }
+        public void Destroy() { live.Remove(this); if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go); }
     }
 }

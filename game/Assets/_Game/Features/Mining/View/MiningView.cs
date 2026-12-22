@@ -48,31 +48,37 @@ namespace GD.Features.Mining.View
             self.fullColour = full;
             self.set = Resources.Load<ModelSet>(Models);
             if (!self.set) Debug.LogError($"Mining: Resources/{Models}.asset is missing: run ProjectSetup (Editor/MiningSetup)");
-            view.Hud.Stat(HudSlots.Cargo, Cargo);
+            var notes = view.Notes;
+            view.Hud.Stat(HudSlots.Cargo, (sim, player) => Cargo(sim, player, notes.Coming(sim)));
             foreach (var field in view.Data.Get(OreField.Topic())) view.Hud.Field(new FieldSketch(field.System, field.Ores));   // the Map colours the rocks by their ore
             view.Driver.Ticked += self.Tick;
             self.Draw();
             return self;
         }
 
-        /// <summary>The cargo bar: what the hold holds and how much it can.</summary>
-        static (float, float)? Cargo(Simulation sim, int player)
+        /// <summary>The cargo bar: what the hold holds and how much it can; the ore just taken (<paramref name="coming"/>) counts in as its pickup line counts up.</summary>
+        static (float, float)? Cargo(Simulation sim, int player, int coming)
         {
             var holds = sim.World.Find<Hold>();
             if (holds == null || !holds.Has(player)) return null;
             ref var hold = ref holds.Get(player);
-            return (hold.Items.Total, hold.Capacity);
+            return (Mathf.Max(0, hold.Items.Total - coming), hold.Capacity);
         }
 
         void LateUpdate() => Draw();
 
         void OnDestroy() { if (view?.Driver) view.Driver.Ticked -= Tick; }
 
-        /// <summary>After every tick: the pickups the Sim refused to the player's ship this tick (the hold was full).</summary>
+        /// <summary>After every tick: the ore the player's ship took (its pickup line) and the pickups the Sim refused this tick (the hold was full).</summary>
         void Tick(Simulation sim)
         {
             foreach (var e in sim.Events.Items)
-                if (e.Type == Sim.Mining.Full && e.Entity == view.Player && !refusedNow.Contains(e.Other)) refusedNow.Add(e.Other);
+            {
+                if (e.Entity != view.Player) continue;
+                if (e.Type == Sim.Mining.Full && !refusedNow.Contains(e.Other)) refusedNow.Add(e.Other);
+                else if (e.Type == Sim.Mining.Taken && sim.World.Find<Rock>() is { } store && store.Has(e.Other))
+                    view.Notes.Add(Resource.Find(view.Data, store.Get(e.Other).Ore), "Ore", (int)e.Value, sim.World.Pickups.Get(e.Other).Ticks(pickup), e.Other, true);
+            }
         }
 
         /// <summary>One frame of drawing (the editmode tests call it: Unity runs no LateUpdate there).</summary>

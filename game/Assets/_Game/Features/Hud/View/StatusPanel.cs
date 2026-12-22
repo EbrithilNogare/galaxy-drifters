@@ -58,7 +58,7 @@ namespace GD.Features.Hud.View
             var numbers = UiFont.WidthUnits("/0000", .8f * zf) + Mathf.RoundToInt(2 * zf);
             for (var i = 0; i < Rows; i++)
                 self.rows[i] = Kit.StatRow(root.Art, rx, self.rowsTop + i * self.rowStep, RowW(big), rh, barH, icons[i], Palette.Of(kinds[i]), .8f * zf, numbers,
-                    hits: i < 2, repairs: i == 0, fills: i == 3);   // HP and the shield show hits; HP a repair (the shield's own recharge is no news); the hold its fullness
+                    hits: i < 2, repairs: i == 0 || i == 3, fills: i == 3);   // HP and the shield show hits; HP a repair and the hold a pickup (the shield's own recharge is no news); the hold its fullness
             float my = Y + h + 8 * zf, ic = 16 * zf;
             Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
             Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);

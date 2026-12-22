@@ -53,6 +53,36 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
+        public void ALootedWreckWritesOneLineForEachThingItHeld()
+        {
+            var root = Game(out _);
+            var sim = root.Driver.Sim;
+            var foe = Enumerable.Range(2, sim.World.NextId - 2).First(id => sim.World.Find<Fighter>().Has(id) && !sim.World.Ships.Has(id));
+            var at = new Vec2(-12f, -9f);
+            sim.World.Bodies.Get(1) = Body.At(at);
+            sim.World.Bodies.Get(foe) = Body.At(at + new Vec2(8f, 3f));
+            var fighters = sim.World.Find<Fighter>();
+            fighters.Get(foe).Hp = 1; fighters.Get(foe).Shield = 0;
+            sim.Send(new Command(Sim.Combat.Focus, foe));
+            sim.Send(new Command(Sim.Combat.Fire, foe));
+            var wrecks = sim.World.Find<Wreck>();
+            for (var i = 0; i < 200 && !wrecks.Has(foe); i++) root.Driver.Step(1);
+            var wreck = Enumerable.Range(2, sim.World.NextId - 2).Last(id => wrecks.Has(id));
+            wrecks.Get(wreck).Loot = new[] { "boards", "lens" };
+            wrecks.Get(wreck).Pieces = new[] { 8, 5 };
+            sim.Send(new Command(Pickups.Take, wreck));
+            root.Driver.Step(1);
+            for (var i = 0; i < 300 && sim.World.Find<Errand>().Get(1).Count > 0; i++) root.Driver.Step(1);
+            root.Driver.Step(40);
+            var notes = Object.FindAnyObjectByType<PickupNotes>();
+            notes.Use(1920, 1080, false);
+            notes.Draw();
+            Assert.AreEqual(2, notes.Shown);
+            Assert.That(notes.TextAt(0), Is.EqualTo("+8 Circuit Boards").IgnoreCase);
+            Assert.That(notes.TextAt(1), Is.EqualTo("+5 Pulse Lens").IgnoreCase);
+        }
+
+        [Test]
         public void AnAlertEnemyGetsItsMarkAndAFireRefusedOverTheStationShowsTheLockedLineForAWhile()
         {
             var root = Game(out var view);
