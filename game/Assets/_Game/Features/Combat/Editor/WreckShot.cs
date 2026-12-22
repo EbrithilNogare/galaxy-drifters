@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.Editor
 {
-    /// <summary>The wrecks of the ships that fly near the start, close up, for <c>node tools/unity.js shot</c> (out/unity/wreck-*.png): hot after 3 seconds, cooling at 7, cold at 12.</summary>
+    /// <summary>The wrecks of the ships that fly near the start, close up, for <c>node tools/unity.js shot</c> (out/unity/wreck-*.png): hot after 3 seconds, cooling at 7, turning to ash at 11 and half gone at 15.</summary>
     public static class WreckShot
     {
         [SnapshotShot(94)]
@@ -25,11 +25,11 @@ namespace GD.Features.Combat.Editor
             Debug.Log("Snapshot: wreck ships " + string.Join(" ", seen.Keys));
             var place = new Vector3(3000f, 0f, 3000f);
             foreach (var pair in seen)
-                foreach (var (age, name) in new[] { (3f, "hot"), (7f, "cooling"), (12f, "cold") })
+                foreach (var (age, name) in new[] { (3f, "hot"), (7f, "cooling"), (11f, "ash"), (15f, "crumbling") })
                 {
                     var holder = new GameObject("Shot").transform;
                     holder.position = place;
-                    var hull = new WreckHull(pair.Value, holder, WreckStyle.Husk, 11);
+                    var hull = new WreckHull(pair.Value, holder, 11);
                     hull.Root.localRotation = Quaternion.Euler(0f, 35f, 0f);
                     hull.Pose(age);
                     var back = cam.transform.position; var turn = cam.transform.rotation; var ortho = cam.orthographicSize; var fov = cam.fieldOfView;

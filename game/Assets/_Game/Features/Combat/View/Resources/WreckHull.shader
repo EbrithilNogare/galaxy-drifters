@@ -1,5 +1,5 @@
-// A destroyed ship's own model as a wreck (Features/Combat/View/WreckHull.cs): the hull's materials keep their colour but are dented, cut into jagged pieces, burnt round the cuts and holes,
-// and glow there until they have cooled. Everything is worked out from where a point was on the whole ship (_Rest: object to ship, the ship one unit long, its middle at 0), so parts fit together.
+// A destroyed ship's own model as a wreck (Features/Combat/View/WreckHull.cs): the hull is dented, burnt out and holed, glows in its cracks and torn
+// edges until it has cooled, then turns to pale ash that crumbles away from its ends to its heart. Everything is worked out from where a point was on the whole ship (_Rest: object to ship, the ship one unit long, its middle at 0), so parts fit together.
 Shader "GD/WreckHull"
 {
     Properties
@@ -13,6 +13,7 @@ Shader "GD/WreckHull"
         _Cracks ("Glowing cracks", Range(0, 1)) = 0.3
         _Dent ("Dents", Float) = 0.03
         _Heat ("Heat left", Range(0, 1)) = 1
+        _Ash ("Crumbled to ash", Range(0, 1)) = 0
         _Seed ("Seed", Float) = 0
     }
     SubShader
@@ -24,10 +25,9 @@ Shader "GD/WreckHull"
 
         CBUFFER_START(UnityPerMaterial)
             float4 baseColorFactor;
-            float metallicFactor, roughnessFactor, aoPower, _Char, _Holes, _Cracks, _Dent, _Heat, _Seed;
+            float metallicFactor, roughnessFactor, aoPower, _Char, _Holes, _Cracks, _Dent, _Heat, _Ash, _Seed;
         CBUFFER_END
         float4x4 _Rest, _Back;   // object to ship, ship to object (a property block's: each part of the ship has its own)
-        float4 _Cut;             // the piece: from, to along the cut's axis (x, y) and the axis' lean (z, w)
 
         float Hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 
@@ -49,19 +49,18 @@ Shader "GD/WreckHull"
             float3 q = o.ship * 5.0 + _Seed;
             float3 push = float3(Noise(q), Noise(q + 31.7), Noise(q + 67.3)) - 0.5;
             push -= normalize(o.ship + 1e-4) * saturate(Noise(q * 0.7 + 11.0) - 0.45) * 1.6;   // bashed in here and there
-            o.positionWS = TransformObjectToWorld(i.positionOS + mul((float3x3)_Back, push * _Dent));
+            o.positionWS = TransformObjectToWorld(i.positionOS + mul((float3x3)_Back, push * (_Dent + _Ash * 0.09)));   // ash loosens
             o.positionCS = TransformWorldToHClip(o.positionWS);
             o.shade = i.color.r;
             return o;
         }
 
-        // How far the point is inside its piece (below 0: cut away), and how far from the next hole.
+        // How far the point is from the next hole, and from where the hull has crumbled to (below 0: gone).
         float2 Left(float3 p)
         {
-            float jag = (Noise(p * 9.0 + _Seed) - 0.5) * 0.14 + (Noise(p * 27.0 + _Seed) - 0.5) * 0.05;
-            float along = p.z + p.x * _Cut.z + p.y * _Cut.w + jag;
             float hole = (1.0 - _Holes * 0.42) - (Noise(p * 6.0 + _Seed + 5.0) * 0.8 + Noise(p * 21.0 + _Seed) * 0.2);
-            return float2(min(along - _Cut.x, _Cut.y - along), hole * 0.25);
+            float crumb = Noise(p * 11.0 + _Seed + 20.0) * 0.45 + Noise(p * 42.0 + _Seed) * 0.35 + saturate(1.0 - length(p) * 1.6) * 0.2;
+            return float2(hole * 0.25, crumb + 0.02 - _Ash * 1.05);
         }
         ENDHLSL
 
@@ -81,8 +80,8 @@ Shader "GD/WreckHull"
             half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 float2 left = Left(i.ship);
-                float edge = min(left.x, left.y);
-                clip(edge);
+                clip(min(left.x, left.y));
+                float edge = left.x;
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float3 normal = normalize(cross(ddy(i.positionWS), ddx(i.positionWS)));   // the dents bend the panels: each is lit as it lies now
                 normal = dot(normal, view) < 0.0 ? -normal : normal;
@@ -93,6 +92,8 @@ Shader "GD/WreckHull"
                 float3 paint = baseColorFactor.rgb * pow(saturate(i.shade), aoPower);
                 float3 albedo = lerp(paint * (0.7 + 0.3 * grain), 0.007 + 0.016 * grain, burnt * 0.96);
                 if (!outside) albedo = 0.02 + 0.04 * grain * cloud;
+                float ash = saturate(_Ash * 5.0) * saturate(0.35 + (0.3 - left.y) * 3.0);   // pale first where it is about to go
+                albedo = lerp(albedo, 0.1 + 0.13 * grain, ash);
 
                 // embers: a thin line of fire on every torn edge, and cracks in the burnt skin
                 float spark = Noise(i.ship * 70.0 + _Seed);

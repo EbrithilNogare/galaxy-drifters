@@ -180,6 +180,13 @@ namespace GD.EditorTools.Tests
             root.Driver.Step(45);
             Snapshot.DrawAll(root);
             Assert.AreEqual(0, fights.Fx.Bursting);
+            root.Driver.Step(30 * 21);
+            Snapshot.DrawAll(root);
+            foreach (var id in Wrecks())
+            {
+                Assert.IsFalse(fights.WreckOf(id).Hull.Root.gameObject.activeSelf, "the hull is ash and gone");
+                Assert.That(fights.WreckOf(id).Waiting, Is.InRange(1, 4), "its salvage waits to be picked up");
+            }
             Assert.IsNull(fights.Felled);
         }
     }
