@@ -147,7 +147,12 @@ namespace GD.Features.Fit.View
             }
             if (!held) return;
             held.SetActive(at.HasValue);
-            if (at.HasValue) Put(held.transform, at.Value, turned);
+            if (!at.HasValue) return;
+            Put(held.transform, at.Value, turned);
+            var above = BoxOf(held).max.y + .02f * picture.Scale - picture.Ceiling;
+            if (above <= 0f) return;   // its top would be cut off with the roof: down along the view, so it stays under the pointer
+            var eye = at.Value - picture.Camera.transform.position;
+            held.transform.position += eye * (above / Mathf.Max(.01f, -eye.y));
         }
 
         /// <summary>True when a model of the module in hand is in the picture.</summary>

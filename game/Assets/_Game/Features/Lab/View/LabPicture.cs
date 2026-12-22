@@ -172,6 +172,9 @@ namespace GD.Features.Lab.View
                 distance *= Mathf.Lerp(1f, grow, 0.8f);
             }
             cam.transform.position = target - forward * distance;
+            var nearest = float.MaxValue;
+            foreach (var c in corners) nearest = Mathf.Min(nearest, cam.WorldToViewportPoint(c).z);
+            cam.nearClipPlane = Mathf.Max(.05f, Mathf.Min(distance * .3f, nearest * .8f));   // as in the garage: a near plane at the camera leaves so little depth that thin plates cut each other
             Top = 1f;
             foreach (var c in corners) Top = Mathf.Min(Top, 1f - cam.WorldToViewportPoint(c).y);
         }

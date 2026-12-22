@@ -148,7 +148,7 @@ namespace GD.Features.Fit.View
                 {
                     for (var d = 0; d <= layer; d++)
                         if (decks[d]) foreach (var r in decks[d].GetComponentsInChildren<Renderer>(true)) r.enabled = true;
-                    var cut = new Plane(Vector3.down, new Vector3(0f, floorY[layer] + storey * 1.02f, 0f));   // what is above the deck's walls is cut away; the normal points to what stays
+                    var cut = new Plane(Vector3.down, new Vector3(0f, Ceiling, 0f));   // what is above the deck's walls is cut away; the normal points to what stays
                     var m = cam.worldToCameraMatrix;
                     var n = m.MultiplyVector(cut.normal).normalized;
                     var p = m.MultiplyPoint(cut.ClosestPointOnPlane(cam.transform.position));
@@ -162,6 +162,9 @@ namespace GD.Features.Fit.View
 
         /// <summary>The world height of a deck's floor (the top of its floor plate).</summary>
         public float Floor(int deck) => deck >= 0 && deck < floorY.Length ? floorY[deck] : ship.Copy.transform.position.y;
+
+        /// <summary>The height above which the deck shown is cut away; no limit on the hull.</summary>
+        public float Ceiling => shownLayer >= 0 && shownLayer < decks.Count ? floorY[shownLayer] + storey * 1.02f : float.MaxValue;
 
         /// <summary>The deck an anchor's height is on.</summary>
         public int DeckAt(float y)

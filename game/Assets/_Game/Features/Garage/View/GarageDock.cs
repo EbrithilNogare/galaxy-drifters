@@ -18,7 +18,9 @@ namespace GD.Features.Garage.View
         const float Tilt = 30f, Fov = 34f, Turn = 35f;
         /// <summary>How far in front of the main monitor's middle the crane stops, in cells (its bridge is .55 cells deep).</summary>
         const float CraneGap = .55f;
-        static readonly int BaseColor = Shader.PropertyToID("baseColorFactor");
+        static readonly int BaseColor = Shader.PropertyToID("baseColorFactor"), Metallic = Shader.PropertyToID("metallicFactor"), Roughness = Shader.PropertyToID("roughnessFactor");
+        /// <summary>The docked ship's metal and glass, lit by the hall as paint is: a mirror here shows only the dark half of the studio sky, and a nose cap reads as a hole.</summary>
+        const float DockMetal = .3f, DockRough = .6f;
         static readonly Color Wrecked = new Color(.36f, .38f, .43f, 1f);   // a ship that was lost, until it is repaired
 
         readonly ShipPicture picture;
@@ -224,6 +226,7 @@ namespace GD.Features.Garage.View
                     if (!m || !m.HasProperty(BaseColor)) continue;
                     block.Clear();
                     block.SetColor(BaseColor, m.GetColor(BaseColor) * tint);
+                    if (m.HasProperty(Metallic) && m.GetFloat(Metallic) > .5f) { block.SetFloat(Metallic, DockMetal); block.SetFloat(Roughness, DockRough); }
                     r.SetPropertyBlock(block, i);
                 }
             }
@@ -265,6 +268,12 @@ namespace GD.Features.Garage.View
             picture.Dispose();
         }
 
-        static void Kill(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
+        /// <summary>An object is switched off first: Destroy ends the frame later, and the picture is drawn again in this frame (the ship before stood in the new one for a frame).</summary>
+        static void Kill(UnityEngine.Object o)
+        {
+            if (!Application.isPlaying) { UnityEngine.Object.DestroyImmediate(o); return; }
+            if (o is GameObject go) go.SetActive(false);
+            UnityEngine.Object.Destroy(o);
+        }
     }
 }

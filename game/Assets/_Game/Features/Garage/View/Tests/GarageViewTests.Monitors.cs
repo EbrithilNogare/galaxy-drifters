@@ -39,5 +39,27 @@ namespace GD.Features.Garage.View.Tests
                 hud.Close();
             }
         }
+
+        [Test]
+        public void TheShipInTheDockShowsNoMirrorAndTheCameraKeepsItsDepth()
+        {
+            var hud = Game(out var root);
+            Dock(hud, root);
+            var ship = Open(hud, "nano").Docked;
+            var block = new MaterialPropertyBlock();
+            var mirrors = 0;
+            foreach (var r in ship.GetComponentsInChildren<Renderer>())
+                for (var i = 0; r.enabled && i < r.sharedMaterials.Length; i++)
+                {
+                    if (!(r.sharedMaterials[i].GetFloat("metallicFactor") > .5f)) continue;
+                    mirrors++;
+                    r.GetPropertyBlock(block, i);
+                    Assert.IsTrue(block.HasFloat("metallicFactor") && block.GetFloat("metallicFactor") < .5f, r.sharedMaterials[i].name + ": lit, not a mirror of the dark sky");
+                }
+            Assert.Greater(mirrors, 0, "the ship has metal");
+            var eye = System.Array.Find(Object.FindObjectsByType<Camera>(FindObjectsSortMode.None), c => c.name == "Garage picture camera");
+            Assert.Greater(eye.nearClipPlane, eye.farClipPlane * .01f, "a near plane at the camera makes thin plates cut each other");
+            hud.Close();
+        }
     }
 }
