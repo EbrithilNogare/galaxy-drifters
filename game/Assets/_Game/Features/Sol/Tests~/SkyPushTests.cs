@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace GD.Features.Sol.Tests
 {
-    /// <summary>The sky pushed further down (data/layers.json planets push, <see cref="SkyPlace.Pushed"/>): the same picture at the start zoom, far less change when zooming, always behind the dust.</summary>
+    /// <summary>The sky pushed far away (data/layers.json planets push, <see cref="SkyPlace.Pushed"/>): the same picture at the start zoom, as still as the stars when zooming and flying, drawn behind the dust and inside the far plane.</summary>
     public class SkyPushTests
     {
         const long Noon = 1_800_000_000L;
@@ -20,21 +20,24 @@ namespace GD.Features.Sol.Tests
 
         static float NanoZoom => CameraTuning.Of(Data).ZoomMinFor(Data.Get(Ships.Topic()).First(s => s.Id == "nano").Length, Player, CameraRig.Fov, CameraRig.Height, CameraRig.Back);
 
-        static (SkyPlace before, SkyPlace after) Places(StarSystem system, Backdrop b)
+        /// <summary>The picture as data/systems.json gives it, and as the layer pushes it.</summary>
+        static (SkyPlace given, SkyPlace pushed) Places(StarSystem system, Backdrop b)
         {
             var at = b.At;
             if (b.Orbits) at = Sky.Place(system, Sky.Days(Noon), CameraRig.Height)[b.Id];
-            var before = new SkyPlace(at, b.Depth, b.Size, Layer(b).Parallax);
-            return (before, before.Pushed(Layer(b).Push, Layer(b).Nearest, ZoomMax, Player));
+            var given = new SkyPlace(at, b.Depth, b.Size, Layer(b).Parallax);
+            return (given, given.Pushed(Layer(b).Push, ZoomMax, Player));
         }
 
+        static float Squeeze(StarSystem system, Backdrop b) => SkyPlace.Squeeze(system.Backdrop.Where(o => o.Layer == b.Layer).Select(o => Places(system, o).pushed), Layer(b).Nearest);
+
         /// <summary>Where the picture's middle shows (1080p pixels from the screen's middle) and how wide it is there, the camera looking at (x, z).</summary>
-        static (float x, float y, float size) Seen(SkyPlace p, float zoom, float x, float z)
+        static (float x, float y, float size) Seen(SkyPlace p, float zoom, float x, float z, float squeeze = 1f)
         {
             var eye = CameraRig.Eye(x, z, zoom, CameraRig.Lift(Player));
-            var (px, pz) = p.Position(x, z);
-            var at = CameraRig.Project(eye, px, -p.Depth, pz);
-            var size = p.Size / 2f / (at.depth * (float)Math.Tan(CameraRig.Fov * Math.PI / 360.0));
+            var (px, py, pz) = p.Drawn(x, z, eye, squeeze);
+            var at = CameraRig.Project(eye, px, py, pz);
+            var size = p.Size * squeeze / 2f / (at.depth * (float)Math.Tan(CameraRig.Fov * Math.PI / 360.0));
             return (at.x * 540f, at.y * 540f, size * 1080f);
         }
 
@@ -45,27 +48,47 @@ namespace GD.Features.Sol.Tests
         [TestCase("sol", "earth")]
         [TestCase("narrows", "rime")]
         [TestCase("narrows", "cinder")]
-        public void TheSkyLooksTheSameFullyOutAndHardlyChangesZoomingIn(string id, string body)
+        [TestCase("fence", "stile")]
+        public void TheSkyLooksAsGivenFullyOutAndStaysAsStillAsTheStars(string id, string body)
         {
             var system = StarSystem.Find(Data, id);
-            var (before, after) = Places(system, system.Backdrop.First(b => b.Id == body));
-            foreach (var (x, z) in new[] { (0f, 0f), (300f, -170f), (-650f, 420f) })   // standing and flying: the drift is the same too
-            {
-                var a = Seen(before, ZoomMax, x, z);
-                var b = Seen(after, ZoomMax, x, z);
-                Assert.That(b.x, Is.EqualTo(a.x).Within(0.5f), $"{body} x fully out at {x},{z}");
-                Assert.That(b.y, Is.EqualTo(a.y).Within(0.5f), $"{body} y fully out at {x},{z}");
-                Assert.That(b.size, Is.EqualTo(a.size).Within(0.5f), $"{body} size fully out");
-            }
-            var zoom = NanoZoom;
-            var outB = Seen(before, ZoomMax, 0f, 0f);
-            var inB = Seen(before, zoom, 0f, 0f);
-            var outA = Seen(after, ZoomMax, 0f, 0f);
-            var inA = Seen(after, zoom, 0f, 0f);
-            TestContext.Progress.WriteLine($"sky {id} {body}: out ({outB.x:0},{outB.y:0}) {outB.size:0}px | in before ({inB.x:0},{inB.y:0}) {inB.size:0}px, moved {Moved(outB, inB):0}px, grew {inB.size / outB.size - 1:P0}" +
-                $" | in after ({inA.x:0},{inA.y:0}) {inA.size:0}px, moved {Moved(outA, inA):0}px, grew {inA.size / outA.size - 1:P0}");
-            Assert.That(Moved(outA, inA), Is.LessThan(Moved(outB, inB) * 0.34f), "moves about a third as much");
-            Assert.That(inA.size - outA.size, Is.LessThan((inB.size - outB.size) * 0.34f), "grows about a third as much");
+            var b = system.Backdrop.First(o => o.Id == body);
+            var (given, pushed) = Places(system, b);
+            var squeeze = Squeeze(system, b);
+            var a = Seen(given, ZoomMax, 0f, 0f);
+            var home = Seen(pushed, ZoomMax, 0f, 0f, squeeze);
+            Assert.That(Moved(a, home), Is.LessThan(0.5f), $"{body}'s place fully out");
+            Assert.That(home.size, Is.EqualTo(a.size).Within(0.5f), $"{body}'s size fully out");
+
+            var near = Seen(pushed, NanoZoom, 0f, 0f, squeeze);
+            var far = Seen(pushed, ZoomMax, -160f, 120f, squeeze);   // 200 cells away
+            TestContext.Progress.WriteLine($"sky {id} {body}: out ({home.x:0},{home.y:0}) {home.size:0}px | zoomed in moved {Moved(home, near):0.0}px, grew {near.size / home.size - 1:P1} | 200 cells on moved {Moved(home, far):0.0}px, grew {far.size / home.size - 1:P1}");
+            Assert.That(Moved(home, near), Is.LessThan(8f), "zooming in hardly moves it");
+            Assert.That(near.size / home.size, Is.EqualTo(1f).Within(0.01f), "zooming in hardly makes it bigger");
+            Assert.That(Moved(home, far), Is.LessThan(12f), "flying hardly moves it");
+            Assert.That(far.size / home.size, Is.EqualTo(1f).Within(0.01f), "nor makes it bigger");
+        }
+
+        /// <summary>Shrunk toward the eye (<see cref="SkyPlace.Squeeze"/>) every picture of every system shows where and as big as it would at its real distance, at every zoom and place.</summary>
+        [Test]
+        public void DrawnNearItLooksAsFarAsItIs()
+        {
+            foreach (var system in Data.Get(StarSystem.Topic()))
+                foreach (var b in system.Backdrop)
+                {
+                    var pushed = Places(system, b).pushed;
+                    var squeeze = Squeeze(system, b);
+                    Assert.That(squeeze, Layer(b).Push > 1f ? Is.LessThan(0.1f) : Is.EqualTo(1f), $"{system.Id} {b.Id}");
+                    foreach (var zoom in new[] { ZoomMax, NanoZoom })
+                        foreach (var (x, z) in new[] { (0f, 0f), (300f, -170f), (-650f, 420f) })
+                        {
+                            var real = Seen(pushed, zoom, x, z);
+                            var drawn = Seen(pushed, zoom, x, z, squeeze);
+                            if (Math.Abs(real.x) > 2000f || Math.Abs(real.y) > 2000f) continue;   // off the screen
+                            Assert.That(Moved(real, drawn), Is.LessThan(0.1f), $"{system.Id} {b.Id} at zoom {zoom}, {x},{z}");
+                            Assert.That(drawn.size, Is.EqualTo(real.size).Within(0.05f), $"{system.Id} {b.Id}");
+                        }
+                }
         }
 
         /// <summary>The black hole is not pushed: it stands still in the world on the Sim's crossing circle, as wide as it, at every zoom and wherever the ship is, and only the few specks between it and the play plane lie over it.</summary>
@@ -131,28 +154,32 @@ namespace GD.Features.Sol.Tests
             });
         }
 
-        /// <summary>Every pushed sky picture of every system lies behind the deepest dust (a model is at most as deep as it is wide) and every picture in front of the far plane, from anywhere in its system.</summary>
+        /// <summary>Every pushed sky picture of every system is drawn below the deepest dust (a model is at most as deep as it is wide) and every picture in front of the far plane, from anywhere in its system, at every zoom.</summary>
         [Test]
-        public void EveryPictureLiesBehindTheDustAndInsideTheFarPlane()
+        public void EveryPictureIsDrawnBehindTheDustAndInsideTheFarPlane()
         {
             var dust = Data.Get(SpaceLayer.Topic()).Where(l => l.IsDust).Max(l => l.To);
+            var furthest = 0f;
             foreach (var system in Data.Get(StarSystem.Topic()))
             {
                 var radius = Chart.Radius(Data, system);
                 foreach (var b in system.Backdrop)
                 {
-                    var (_, after) = Places(system, b);
-                    if (Layer(b).Push > 1f) Assert.That(after.Depth - after.Size / 2f, Is.GreaterThan(dust), $"{system.Id} {b.Id}: in front of the dust");
-                    foreach (var (dx, dz) in new[] { (-1f, 0f), (1f, 0f), (0f, -1f), (0f, 1f) })
-                    {
-                        float x = system.Middle.X + dx * radius, z = system.Middle.Y + dz * radius;
-                        var eye = CameraRig.Eye(x, z, ZoomMax, CameraRig.Lift(Player));
-                        var (px, pz) = after.Position(x, z);
-                        var at = CameraRig.Project(eye, px, -after.Depth, pz);
-                        Assert.That(at.depth + after.Size / 2f, Is.LessThan(CameraRig.Far), $"{system.Id} {b.Id}: past the far plane");
-                    }
+                    var pushed = Places(system, b).pushed;
+                    var squeeze = Squeeze(system, b);
+                    foreach (var zoom in new[] { ZoomMax, NanoZoom })
+                        foreach (var (dx, dz) in new[] { (0f, 0f), (-1f, 0f), (1f, 0f), (0f, -1f), (0f, 1f) })
+                        {
+                            float x = system.Middle.X + dx * radius, z = system.Middle.Y + dz * radius;
+                            var eye = CameraRig.Eye(x, z, zoom, CameraRig.Lift(Player));
+                            var (px, py, pz) = pushed.Drawn(x, z, eye, squeeze);
+                            if (Layer(b).Push > 1f) Assert.That(-py - pushed.Size * squeeze / 2f, Is.GreaterThan(dust), $"{system.Id} {b.Id}: in front of the dust");
+                            furthest = Math.Max(furthest, CameraRig.Project(eye, px, py, pz).depth + pushed.Size * squeeze / 2f);
+                        }
                 }
             }
+            TestContext.Progress.WriteLine($"the furthest sky picture is drawn {furthest:0} cells from the camera");
+            Assert.That(furthest, Is.LessThan(CameraRig.Far), "past the far plane");
         }
     }
 }

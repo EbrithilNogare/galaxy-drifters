@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GD.Features.Sol.View.Tests
 {
     /// <summary>Sol's View on the real models and the real data: the model list is current, the station is its true size, the game builds with the
-    /// feature and without it, the pilots are drawn and turn to their headings, the background drifts at its layer's parallax.</summary>
+    /// feature and without it, the pilots are drawn and turn to their headings, the background stays as still as the stars.</summary>
     public class SolViewTests
     {
         [OneTimeSetUp]
@@ -192,24 +192,24 @@ namespace GD.Features.Sol.View.Tests
         }
 
         [Test]
-        public void TheBackgroundDriftsAtItsLayersParallaxOnly()
+        public void TheSunStaysPutOnTheScreenWhileZoomingAndFlying()
         {
             Game();
-            var data = GameData.Load();
-            var layer = SpaceLayer.Find(data, "planets");
-            var entry = System.Array.Find(Sol().Backdrop, b => b.Id == "sun");
-            var parallax = new SkyPlace(entry.At, entry.Depth, entry.Size, layer.Parallax).Pushed(layer.Push, layer.Nearest, CameraTuning.Of(data).ZoomMax, HeightTuning.Of(data).Player).Parallax;
             var sun = GameObject.Find("sun").transform;
             var camera = Object.FindAnyObjectByType<GameCamera>();
-            camera.LookAt(Vector3.zero);
-            Object.FindAnyObjectByType<SolView>().Draw();
-            var home = sun.position;
-            camera.LookAt(new Vector3(200f, 0f, 100f));
-            Object.FindAnyObjectByType<SolView>().Draw();
-            var moved = sun.position - home;
-            Assert.AreEqual((1f - parallax) * 200f, moved.x, 1e-2f, "it follows the camera except for its parallax share");
-            Assert.AreEqual((1f - parallax) * 100f, moved.z, 1e-2f);
-            Assert.Less(sun.position.y, -20f, "far below the play plane");
+            var view = Object.FindAnyObjectByType<SolView>();
+            Vector3 Way(Vector3 focus, float zoom)
+            {
+                camera.SetZoom(zoom);
+                camera.LookAt(focus);
+                view.Draw();
+                Assert.Less(sun.position.y, -220f, "below the dust");
+                Assert.That(camera.Camera.transform.InverseTransformPoint(sun.position).z, Is.InRange(0f, camera.Camera.farClipPlane), "in front of the far plane");
+                return (sun.position - camera.transform.position).normalized;   // the camera never turns, so this is where it shows
+            }
+            var home = Way(Vector3.zero, camera.ZoomMax);
+            Assert.Less(Vector3.Angle(home, Way(Vector3.zero, camera.ZoomMin)), 0.3f, "zooming in (the screen is 40 degrees high)");
+            Assert.Less(Vector3.Angle(home, Way(new Vector3(160f, 0f, 120f), camera.ZoomMax)), 0.5f, "200 cells further");
         }
     }
 }

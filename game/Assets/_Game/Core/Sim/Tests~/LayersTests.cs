@@ -8,7 +8,7 @@ namespace GD.Core.Sim.Tests
     public class LayersTests
     {
         const string Layers = "[{\"id\":\"play\",\"name\":\"Play plane\",\"parallax\":1,\"holds\":\"Ships\"}," +
-            "{\"id\":\"sky\",\"name\":\"Planets\",\"parallax\":0.06,\"push\":4,\"nearest\":300,\"holds\":\"Planets\"}," +
+            "{\"id\":\"sky\",\"name\":\"Planets\",\"parallax\":0.01,\"push\":200,\"nearest\":420,\"holds\":\"Planets\"}," +
             "{\"id\":\"scrap\",\"name\":\"Debris\",\"holds\":\"Scrap\",\"kind\":\"debris\",\"from\":14,\"to\":220,\"falloff\":4,\"perScreen\":64," +
             "\"sizeNear\":0.8,\"sizeFar\":0.6,\"colorNear\":\"#3c465a\",\"colorFar\":\"#2b2e33\",\"lightNear\":0.8,\"lightFar\":0.3}]";
 
@@ -23,15 +23,15 @@ namespace GD.Core.Sim.Tests
             var play = SpaceLayer.Find(data, "play");
             Assert.That((play.IsDust, play.Parallax, play.Push, play.Nearest), Is.EqualTo((false, 1f, 1f, 0f)), "a sheet, pushed nowhere");
             var sky = SpaceLayer.Find(data, "sky");
-            Assert.That((sky.IsDust, sky.Push, sky.Nearest), Is.EqualTo((false, 4f, 300f)));
+            Assert.That((sky.IsDust, sky.Push, sky.Nearest), Is.EqualTo((false, 200f, 420f)));
             var scrap = SpaceLayer.Find(data, "scrap");
             Assert.That((scrap.IsDust, scrap.Kind, scrap.From, scrap.To, scrap.Falloff, scrap.PerScreen), Is.EqualTo((true, SpaceLayer.Debris, 14f, 220f, 4f, 64)));
             Assert.That((scrap.SizeNear, scrap.SizeFar, scrap.ColorNear, scrap.ColorFar, scrap.LightNear, scrap.LightFar), Is.EqualTo((0.8f, 0.6f, "#3c465a", "#2b2e33", 0.8f, 0.3f)));
         }
 
-        [TestCase("\"parallax\":0.06", "\"parallax\":1.5", "parallax: is 1.5")]
-        [TestCase("\"push\":4", "\"push\":0.5", "push: is 0.5")]
-        [TestCase("\"nearest\":300", "\"nearest\":-1", "nearest: is -1")]
+        [TestCase("\"parallax\":0.01", "\"parallax\":1.5", "parallax: is 1.5")]
+        [TestCase("\"push\":200", "\"push\":0.5", "push: is 0.5")]
+        [TestCase("\"nearest\":420", "\"nearest\":-1", "nearest: is -1")]
         [TestCase("\"from\":14", "\"from\":0", "from: is 0")]
         [TestCase("\"to\":220", "\"to\":10", "to: is 10")]
         [TestCase("\"falloff\":4", "\"falloff\":1", "falloff: is 1")]

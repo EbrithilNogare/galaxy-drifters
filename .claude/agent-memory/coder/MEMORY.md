@@ -57,3 +57,4 @@ How to work here, one short line each. Delete what no longer helps.
 - A dark or bright patch on a ship: compare each .glb triangle's winding with its stored normal in node (opposite = a hole you see through), and the material's metal (0.9 mirrors a dark sky: black in a room).
 - A polygon's fan triangulation spills out of hollow outlines: in Blender geometry checks use `calc_loop_triangles`.
 - `unity.js test` prints the counts of the last good run when the compile fails ("344 passed" with exit 1): trust the exit code. Results are in `out/unity/tests.xml` only (other .xml there are old).
+- Is a picture fault yours? Copy your files aside, `git show HEAD:<file> > <file>`, take the shot, copy yours back (15 s).

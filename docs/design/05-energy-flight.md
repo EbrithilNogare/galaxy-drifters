@@ -11,7 +11,7 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 - Ships are small (a Micro about 3 grid cells, ~10% of the screen height) so you see lots of space.
 - The background stays dim so rocks and ships stand out (`data/layers.json`):
   - grit (specks) and debris (dark low-poly scrap): real things standing still below the plane, so only the camera moves them. Each piece has its own depth, anywhere in the kind's `from` to `to` range, so there are no sheets; the deeper, the smaller, dimmer and slower (`sizeNear`/`sizeFar`, `lightNear`/`lightFar`); `falloff` says how fast they thin out with depth, `perScreen` how many are on a Full HD screen fully zoomed out;
-  - planets and Sun (the sky, `03-universe-zones.md`), parallax ×0.06 as they look, stars ×0.01 (one art pixel each, a few plus-shaped glints).
+  - planets and Sun (the sky, `03-universe-zones.md`), parallax ×0.01 as they look: 200 cells of flight or the whole zoom shift them about 10 pixels or less on a Full HD screen; the stars never move (one art pixel each, a few plus-shaped glints).
 - The `nebula` entry is in the data but nothing draws it.
 
 ### Camera

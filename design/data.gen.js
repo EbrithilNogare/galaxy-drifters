@@ -2435,9 +2435,9 @@ window.GDD_DATA = {
   {
    "id": "planets",
    "name": "Planets & sun",
-   "parallax": 0.06,
-   "push": 4,
-   "nearest": 300,
+   "parallax": 0.01,
+   "push": 200,
+   "nearest": 420,
    "holds": "Planets, star glow"
   },
   {

@@ -7,44 +7,41 @@ using UnityEngine;
 namespace GD.Features.Sol.View
 {
     /// <summary>A planet or sun far below the play plane (docs/design/06-art-style.md: dull and simple, not to scale; docs/design/11-models.md: a layer
-    /// of data/layers.json). Where, how deep, how big and how fast it drifts is its <see cref="SkyPlace"/>: the data's numbers pushed further down by the layer
-    /// (<see cref="SkyPlace.Pushed"/>), so it looks as written at the start zoom and hardly changes while zooming. When the camera looks at the point F it sits
-    /// at at + (1 − parallax) × F, so it hardly drifts while the ship flies. Scaled so its widest side is the place's size.</summary>
+    /// of data/layers.json). Where, how deep, how big and how fast it drifts is its <see cref="SkyPlace"/>: the data's numbers pushed far away by the layer
+    /// (<see cref="SkyPlace.Pushed"/>), so it looks as written at the start zoom and hardly changes while zooming or flying. It is drawn shrunk toward the camera
+    /// (<see cref="SkyPlace.Drawn"/>), just behind the dust and in front of the far plane. Scaled so its widest side is the place's size.</summary>
     public sealed class BackdropView
     {
         readonly Transform root;
         readonly SkyPlace place;
+        readonly float squeeze;
 
         public Transform Root => root;
         public SkyPlace At => place;
 
-        BackdropView(Transform root, SkyPlace place)
+        BackdropView(Transform root, SkyPlace place, float squeeze)
         {
-            this.root = root; this.place = place;
+            this.root = root; this.place = place; this.squeeze = squeeze;
         }
 
-        /// <summary>A planet's model.</summary>
-        public static BackdropView Create(Transform parent, Backdrop data, GameObject model, SkyPlace place)
+        /// <summary>A planet's model, drawn at <paramref name="squeeze"/> of its distance and size (<see cref="SkyPlace.Squeeze"/>). The caller then puts it in the sky with <see cref="Place"/>.</summary>
+        public static BackdropView Create(Transform parent, Backdrop data, GameObject model, SkyPlace place, float squeeze)
         {
             model.name = data.Id;
             model.transform.SetParent(parent, false);
             var extent = Mathf.Max(0.001f, MaxSide(model));
-            model.transform.localScale = Vector3.one * (place.Size / extent);
+            model.transform.localScale = Vector3.one * (place.Size * squeeze / extent);
             Dull(model, data.Tint, data.Mute);
-            var view = new BackdropView(model.transform, place);
-            view.Place(Vector3.zero);
-            return view;
+            return new BackdropView(model.transform, place, squeeze);
         }
 
         /// <summary>A sun: its look of data/sun.json drawn by the sun shader (<see cref="SunDisc"/>), a disc facing the camera (which never turns), under an empty named as the backdrop.</summary>
-        public static BackdropView Sun(Transform parent, Backdrop data, SunLook look, SkyPlace place, Quaternion camera)
+        public static BackdropView Sun(Transform parent, Backdrop data, SunLook look, SkyPlace place, float squeeze, Quaternion camera)
         {
             var root = new GameObject(data.Id).transform;
             root.SetParent(parent, false);
-            SunDisc.Create(root, look, place.Size / 2f, camera);
-            var view = new BackdropView(root, place);
-            view.Place(Vector3.zero);
-            return view;
+            SunDisc.Create(root, look, place.Size * squeeze / 2f, camera);
+            return new BackdropView(root, place, squeeze);
         }
 
         /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="tint"/>: the planet is a dull
@@ -87,10 +84,11 @@ namespace GD.Features.Sol.View
             return Mathf.Max(size.x, Mathf.Max(size.y, size.z));
         }
 
-        public void Place(Vector3 focus)
+        /// <summary>Every frame, once the camera has moved: <paramref name="focus"/> is what it looks at, <paramref name="eye"/> where it is.</summary>
+        public void Place(Vector3 focus, Vector3 eye)
         {
-            var (x, z) = place.Position(focus.x, focus.z);
-            root.position = new Vector3(x, -place.Depth, z);
+            var (x, y, z) = place.Drawn(focus.x, focus.z, (eye.x, eye.y, eye.z), squeeze);
+            root.position = new Vector3(x, y, z);
         }
     }
 }

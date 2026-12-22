@@ -5,7 +5,7 @@ namespace GD.Core.Sim
     /// <summary>One entry of data/layers.json (docs/design/05-energy-flight.md), the look of the space below the play plane. Only the View reads it; no rule of the Sim does,
     /// so it never touches a ship. Two shapes. A kind of dust (<c>kind</c> grit or debris): a depth range below the play plane and what its pieces look like at both ends
     /// (<see cref="DustField"/>). Every other entry is a sheet of the sky with a drift compared to the play plane (1 = with the world, 0 = fixed); the planets' one
-    /// also says how much further down its pictures are drawn (<see cref="SkyPlace.Pushed"/>).</summary>
+    /// also says how much further away its pictures are (<see cref="SkyPlace.Pushed"/>).</summary>
     public sealed class SpaceLayer : IEntry
     {
         public const string Grit = "grit", Debris = "debris";
@@ -18,7 +18,7 @@ namespace GD.Core.Sim
         public string Kind { get; }
         public bool IsDust => Kind != null;
 
-        /// <summary>How many times deeper than its picture's depth a sky picture of this layer is drawn (1: as given), and the least depth it gets.</summary>
+        /// <summary>How many times deeper than its picture's depth a sky picture of this layer is (1: as given), and how many cells below the camera the nearest of them is drawn (<see cref="SkyPlace.Squeeze"/>; 0: where it is).</summary>
         public float Push { get; } = 1f;
         public float Nearest { get; }
 
@@ -56,7 +56,7 @@ namespace GD.Core.Sim
                 return;
             }
             Parallax = Range(f, "parallax", 0f, 1f);
-            if (f.Has("push")) Push = Range(f, "push", 1f, 10f);
+            if (f.Has("push")) Push = Range(f, "push", 1f, 1000f);
             if (f.Has("nearest")) Nearest = Range(f, "nearest", 0f, 2000f);
         }
 

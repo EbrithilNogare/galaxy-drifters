@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Sol.Sim;
@@ -9,7 +10,7 @@ namespace GD.Features.Sol.View
     /// <summary>Sol's View: draws what the Sim holds (the station and the pilots, each an entity with a body, so <see cref="BodyViews"/> moves them),
     /// turns the pilots' models to their headings, and draws the planets and the sun behind the play plane. The background is not in the Sim
     /// (no rule reads it): data/systems.json says where, how deep and how big, and its layer in data/layers.json how fast it drifts as the camera
-    /// follows the player and how much further down it is drawn. Reads the Sim afresh every frame, so a Sim swapped in by a scenario is drawn too. Runs after Flight's View (the camera has moved).</summary>
+    /// follows the player and how much further away it is. Reads the Sim afresh every frame, so a Sim swapped in by a scenario is drawn too. Runs after Flight's View (the camera has moved).</summary>
     [DefaultExecutionOrder(115)]
     public sealed class SolView : MonoBehaviour
     {
@@ -82,22 +83,28 @@ namespace GD.Features.Sol.View
                 landmarks.Add(LandmarkView.Create(transform, l, Instantiate(model), models.parts));
             }
             var zoom = CameraTuning.Of(view.Data).ZoomMax;
+            var places = new Dictionary<Backdrop, SkyPlace>();
             foreach (var b in system.Backdrop)
             {
                 var at = b.At;
                 if (b.Orbits && !sky.TryGetValue(b.Id, out at)) continue;   // no frame to place it in (the data check refuses that)
                 var layer = SpaceLayer.Find(view.Data, b.Layer);
-                var place = new SkyPlace(at, b.Depth, b.Size, layer.Parallax).Pushed(layer.Push, layer.Nearest, zoom, heights.Player);
+                places[b] = new SkyPlace(at, b.Depth, b.Size, layer.Parallax).Pushed(layer.Push, zoom, heights.Player);
+            }
+            foreach (var b in system.Backdrop)
+            {
+                if (!places.TryGetValue(b, out var place)) continue;
+                var squeeze = SkyPlace.Squeeze(places.Where(p => p.Key.Layer == b.Layer).Select(p => p.Value), SpaceLayer.Find(view.Data, b.Layer).Nearest);
                 if (b.Sun != null)
                 {
                     SunLook look = null;
                     foreach (var l in view.Data.Get(SunLook.Topic())) if (l.Id == b.Sun) look = l;
-                    if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, place, view.Camera.transform.rotation));
+                    if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, place, squeeze, view.Camera.transform.rotation));
                     continue;
                 }
                 var model = models.Find(b.Model);
                 if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
-                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), place));
+                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), place, squeeze));
             }
         }
 
@@ -155,7 +162,8 @@ namespace GD.Features.Sol.View
             var laid = SolFeature.Of(sim);
             if (laid != null && laid != system) Change(laid);
             var focus = view.Camera.Focus;
-            foreach (var b in backdrop) b.Place(focus);
+            var eye = view.Camera.transform.position;
+            foreach (var b in backdrop) b.Place(focus, eye);
 
             var stations = sim.World.Find<Station>();
             var pilots = sim.World.Find<Pilot>();
