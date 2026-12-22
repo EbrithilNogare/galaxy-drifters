@@ -152,21 +152,27 @@ namespace GD.Features.Sound.View.Tests
             first.time = first.clip.length - 4f;   // near its end
             var samples = new float[1024];
             var parts = new System.Collections.Generic.List<float>();   // the loudness of each quarter of a second
-            float sum = 0f, began = Time.realtimeSinceStartup;
+            float sum = 0f, began = Time.realtimeSinceStartup, power = 1f, slowest = 0f;
+            var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
             int n = 0, part = 0;
             while (Time.realtimeSinceStartup - began < 6f)
             {
                 yield return null;
+                slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
+                power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume * SoundPrefs.MusicVolume, 2f));   // the two together are always as loud as one
                 AudioListener.GetOutputData(samples, 0);
                 sum += samples.Sum(x => x * x) / samples.Length; n++;
                 if ((int)((Time.realtimeSinceStartup - began) * 4f) == part) continue;
                 parts.Add(Mathf.Sqrt(sum / n)); sum = 0f; n = 0; part = (int)((Time.realtimeSinceStartup - began) * 4f);
             }
             float least = parts.Skip(1).Min(), most = parts.Average();
-            Debug.Log($"SOUNDCHECK start {before:0.00} s, loudness over the seam: least {least:0.0000}, mean {most:0.0000}, swapped {music.Playing != first}");
+            Debug.Log($"SOUNDCHECK start {before:0.00} s, loudness over the seam: least {least:0.0000}, mean {most:0.0000}, swapped {music.Playing != first}, power {power:0.00}, slowest frame {slowest:0.00} s, audio clock {before / 5f:0.0}x");
             Assert.AreNotSame(first, music.Playing, "the other source took over");
             Assert.IsTrue(music.Playing.isPlaying);
-            if (most > 0f) Assert.Greater(least, most * .25f, "no hole");   // a machine without a sound card gives zeros
+            Assert.AreEqual(2, both.Length);
+            Assert.Greater(power, .98f, "the end fades exactly as the start swells");
+            var card = before < 7f && slowest < .2f;   // GitHub's machine has no sound card: its sound clock runs at another speed and little of it can be listened to
+            if (card && most > 0f) Assert.Greater(least, most * .25f, "no hole");
             yield return new ExitPlayMode();
         }
     }
