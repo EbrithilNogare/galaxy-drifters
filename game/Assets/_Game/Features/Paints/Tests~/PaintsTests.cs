@@ -40,13 +40,13 @@ namespace GD.Features.Paints.Tests
         static string Wears(Simulation sim, int player) => PaintsFeature.WornBy(Data, sim.World, player, sim.World.Ships.Get(player).Class);
 
         [Test]
-        public void TheDataHasSixPaintsWithExactlyOneFreeAndTheEarnedOnesNameTheirThread()
+        public void TheDataHasEightPaintsWithExactlyOneFreeAndTheEarnedOnesNameTheirThreadOrAchievement()
         {
             var all = Paint.All(Data);
-            Assert.That(all.Select(p => p.Id), Is.EqualTo(new[] { "steel", "red", "blue", "green", "sand", "night" }));
+            Assert.That(all.Select(p => p.Id), Is.EqualTo(new[] { "steel", "red", "blue", "green", "sand", "night", "copper", "bone" }));
             Assert.That(Paint.FreeId(Data), Is.EqualTo("steel"));
             Assert.That(all.Where(p => p.Price > 0).Select(p => p.Name + p.Price), Is.EqualTo(new[] { "Ocean20000", "Moss50000", "Sand100000" }));
-            Assert.That(all.Where(p => p.From.Length > 0).Select(p => p.Id + "<" + p.From), Is.EqualTo(new[] { "red<wakeful", "night<hush" }));
+            Assert.That(all.Where(p => p.From.Length > 0).Select(p => p.Id + "<" + p.From), Is.EqualTo(new[] { "red<wakeful", "night<hush", "copper<achievement:rock1k", "bone<achievement:kill1k" }));
             Assert.That(Paint.Find(Data, "blue").Color + Paint.Find(Data, "blue").Accent, Is.EqualTo("#2c4560#a0442c"));
             Assert.That(all.Count, Is.LessThanOrEqualTo(Save.MaxPaints));
         }
@@ -175,6 +175,28 @@ namespace GD.Features.Paints.Tests
             Assert.That(PaintsFeature.WornBy(Data, sim.World, player, "nano"), Is.EqualTo("green"));
             var back = GameSave.Capture(sim, player, save, 0);
             Assert.That(back.Ships.Select(s => s.Id + "/" + s.Paint), Is.EqualTo(new[] { "nano/green", "micro/blue" }));
+        }
+
+        [Test]
+        public void AnAchievementGivesItsPaintOnceAndCountsIt()
+        {
+            var save = new SaveData();
+            save.Achievements.Counts.Add(new SavedCount("rocks", 1000));   // the goal of rock1k: earned in the first tick
+            var sim = NewGame.Create(1, Data, out var player, save, 0);
+            var says = 0;
+            for (int i = 0; i < 6; i++) { sim.Step(1); foreach (var e in sim.Events.Items) if (e.Type == PaintsFeature.Earned) says++; }
+            Assert.That(says, Is.EqualTo(1));
+            Assert.That(Wardrobe(sim, player).Owned, Is.EqualTo(new[] { "steel", "copper" }));
+        }
+
+        [Test]
+        public void ASaveWithTheAchievementGetsThePaintItDidNotHaveYet()
+        {
+            var save = new SaveData();
+            save.Achievements.Got.Add("rock1k");
+            var sim = NewGame.Create(1, Data, out var player, save, 0);
+            sim.Step(2);
+            Assert.That(Wardrobe(sim, player).Owned, Is.EqualTo(new[] { "steel", "copper" }));
         }
 
         [Test]

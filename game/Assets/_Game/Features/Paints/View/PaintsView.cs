@@ -19,6 +19,7 @@ namespace GD.Features.Paints.View
             var colours = new Dictionary<string, PaintColours>();
             foreach (var p in Paint.All(view.Data))
                 if (p.Id != free) colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent));
+            view.Hud.DeedGives = id => { foreach (var p in Paint.All(view.Data)) if (p.Achievement == id) return p.Name + " paint"; return null; };
             var tried = new PaintsTry();
             view.Paint.Reader = (sim, entity, shipClass) =>
             {

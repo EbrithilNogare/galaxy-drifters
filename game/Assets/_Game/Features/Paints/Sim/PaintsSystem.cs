@@ -28,6 +28,8 @@ namespace GD.Features.Paints.Sim
         public void Tick(Simulation sim)
         {
             var world = sim.World;
+            for (int id = 1; id < world.NextId; id++)
+                if (wardrobes.Has(id) && wardrobes.Get(id).Due is { Count: > 0 }) Hand(sim, id, ref wardrobes.Get(id));
             foreach (var c in sim.Commands)
             {
                 var colon = c.Type.IndexOf(':');
@@ -41,7 +43,30 @@ namespace GD.Features.Paints.Sim
             }
         }
 
-        Wardrobe New() => new Wardrobe { Owned = new List<string> { free }, Worn = new List<Wear>() };
+        static void Hand(Simulation sim, int player, ref Wardrobe w)
+        {
+            foreach (var id in w.Due)
+            {
+                if (w.Owns(id)) continue;
+                w.Owned.Add(id);
+                sim.Emit(new Event(PaintsFeature.Earned, player));
+            }
+            w.Due.Clear();
+            w.Version++;
+        }
+
+        /// <summary>The player has won this paint: it is theirs in the next tick.</summary>
+        internal static void Win(World world, int player, string free, string paint)
+        {
+            var store = world.Find<Wardrobe>();
+            if (!store.Has(player)) store.Set(player, New(free));
+            ref var w = ref store.Get(player);
+            if (!w.Owns(paint)) (w.Due ??= new List<string>()).Add(paint);
+        }
+
+        Wardrobe New() => New(free);
+
+        static Wardrobe New(string free) => new Wardrobe { Owned = new List<string> { free }, Worn = new List<Wear>() };
 
         string Deal(Simulation sim, in Command c, string verb, string id, ref Wardrobe w)
         {
@@ -52,7 +77,7 @@ namespace GD.Features.Paints.Sim
             if (verb == PaintsFeature.Buy) return Buy(sim, c.Entity, paint, ref w);
             var ship = world.Ships.Get(c.Entity);
             if (sim.Tick < ship.CombatUntil) return "Not during combat.";
-            if (!w.Owns(paint.Id)) return paint.From.Length > 0 ? "You earn this paint with a side mission." : "Buy this paint first.";
+            if (!w.Owns(paint.Id)) return paint.Achievement != null ? "You earn this paint with an achievement." : paint.From.Length > 0 ? "You earn this paint with a side mission." : "Buy this paint first.";
             Wear(ref w, ship.Class, paint.Id);
             sim.Emit(new Event(PaintsFeature.Worn, c.Entity));
             return null;
@@ -95,6 +120,24 @@ namespace GD.Features.Paints.Sim
             foreach (var s in from.Ships)
                 if (w.Owns(s.Paint) && s.Paint != free && Ships.Find(data, s.Id) != null) w.Worn.Add(new Wear(s.Id, s.Paint));
             wardrobes.Set(player, w);
+            if (from.Achievements is { } done)   // an achievement earned before its paint was in the game
+                foreach (var p in Paint.All(data)) if (p.Achievement != null && done.Got.Contains(p.Achievement)) Win(sim.World, player, free, p.Id);
+        }
+    }
+
+    /// <summary>Gives a paint for its achievement (data/paints.json <c>from</c>): by the event's name, so neither feature knows the other.</summary>
+    public sealed class PaintGifts : ISystem
+    {
+        readonly DataSet data;
+        readonly string free;
+
+        public PaintGifts(DataSet data) { this.data = data; free = Paint.FreeId(data); }
+
+        public void Tick(Simulation sim)
+        {
+            foreach (var e in sim.Events.Items)
+                foreach (var p in Paint.All(data))
+                    if (p.Achievement != null && e.Type == p.From && sim.World.Ships.Has(e.Entity)) PaintsSystem.Win(sim.World, e.Entity, free, p.Id);
         }
     }
 }

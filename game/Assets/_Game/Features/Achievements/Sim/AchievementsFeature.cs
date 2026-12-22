@@ -12,6 +12,8 @@ namespace GD.Features.Achievements.Sim
     {
         /// <summary>An achievement was earned: entity = the ship, other = its place in data/achievements.json, value = how many are earned now.</summary>
         public const string Unlocked = "achievement.unlocked";
+        /// <summary>The same by its id, for whoever gives something for it (a paint): type <c>achievement:&lt;id&gt;</c>, entity = the ship.</summary>
+        public static string Of(string id) => "achievement:" + id;
 
         public static Topic[] Topics() => new Topic[] { AchievementKind.Topic(), Counter.Topic(), Achievement.Topic() };
 

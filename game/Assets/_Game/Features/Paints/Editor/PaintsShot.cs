@@ -32,6 +32,7 @@ namespace GD.Features.Paints.Editor
                 Both(root, cam, hud, "paints-garage-ocean", "nano");
                 Both(root, cam, hud, "paints-garage-other", "micro");
                 Both(root, cam, hud, "paints-garage-try", "micro", "sand");   // Sand tried on a ship not owned
+                Both(root, cam, hud, "paints-garage-won", "nano", "copper");   // a paint an achievement gives, tried on
                 Both(root, cam, hud, "paints-garage-long", "maxt");   // the longest class name (15 letters): the model keeps below the title
                 Both(root, cam, hud, "paints-garage-big", "bigs");
                 Both(root, cam, hud, "paints-garage-mid", "mids");

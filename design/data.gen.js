@@ -92,7 +92,8 @@ window.GDD_DATA = {
   {
    "id": "paints",
    "events": [
-    "paint.bought"
+    "paint.bought",
+    "paint.earned"
    ],
    "amount": "one",
    "who": "self"
@@ -327,7 +328,7 @@ window.GDD_DATA = {
    "name": "Every colour",
    "text": "Own every paint",
    "counter": "paints",
-   "goal": 5,
+   "goal": 7,
    "pic": [
     "ship",
     "maxs"
@@ -3856,6 +3857,22 @@ window.GDD_DATA = {
    "accent": "#6c4f96",
    "price": 0,
    "from": "hush"
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "color": "#7a4526",
+   "accent": "#2f5e56",
+   "price": 0,
+   "from": "achievement:rock1k"
+  },
+  {
+   "id": "bone",
+   "name": "Bone",
+   "color": "#8d8878",
+   "accent": "#7e2420",
+   "price": 0,
+   "from": "achievement:kill1k"
   }
  ],
  "pickup": [

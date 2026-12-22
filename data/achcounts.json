@@ -11,6 +11,6 @@
   {"id": "galaxies", "events": [], "amount": "one", "who": "self"},
   {"id": "contracts", "events": ["contract.done"], "amount": "one", "who": "self"},
   {"id": "learned", "events": [], "amount": "one", "who": "self"},
-  {"id": "paints", "events": ["paint.bought"], "amount": "one", "who": "self"},
+  {"id": "paints", "events": ["paint.bought", "paint.earned"], "amount": "one", "who": "self"},
   {"id": "chapters", "events": [], "amount": "one", "who": "self"}
 ]

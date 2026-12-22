@@ -20,15 +20,15 @@ namespace GD.Features.Garage.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), width, height, phone);
             var screen = Open(hud, "nano");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            Assert.AreEqual(6, screen.OnRack.Count, "steel, Wakeful, Ocean, Moss, Sand, Hush");
+            Assert.AreEqual(8, screen.OnRack.Count, "steel, Wakeful, Ocean, Moss, Sand, Hush, Copper, Bone");
             var room = GameObject.Find("Garage picture ship").transform;
             bool On(string name) => room.Find(name).gameObject.activeSelf;
-            for (var i = 0; i < 8; i++) Assert.AreEqual(i < 6, On("garage_canister_" + i), "canister " + i);
+            for (var i = 0; i < 8; i++) Assert.IsTrue(On("garage_canister_" + i), "canister " + i);
             Assert.IsTrue(On("garage_ring_0") && !On("garage_seal_0") && !On("garage_lock_0"), "steel is owned and worn");
             Assert.IsTrue(On("garage_lock_1") && !On("garage_seal_1"), "Wakeful is earned in its thread");
             Assert.IsTrue(On("garage_seal_2") && !On("garage_lock_2"), "Ocean is for sale");
             var nearest = float.MaxValue;
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < 8; i++)
             {
                 var at = screen.CapAt(i);
                 Assert.IsTrue(screen.RackArea.Contains(at), $"cap {i} at {at} is in the press area {screen.RackArea}");
@@ -41,7 +41,7 @@ namespace GD.Features.Garage.View.Tests
             Assert.Greater(screen.RackKeyArea.width, 0f, "20 000 lode buys Ocean: its key can be pressed");
             long Lode() => Wallet.FreeOf(root.Driver.Sim.World, 1);
             var lode = Lode();
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < 8; i++)
                 foreach (var dy in new[] { 0f, -.4f, .4f })
                 {
                     screen.PickRack(2);

@@ -18,6 +18,8 @@ namespace GD.Features.Paints.Sim
         public const string Bought = "paint.bought";
         /// <summary>A paint was put on the ship flown: entity = the player's ship.</summary>
         public const string Worn = "paint.worn";
+        /// <summary>A paint was won with an achievement: entity = the player's ship.</summary>
+        public const string Earned = "paint.earned";
 
         public static string BuyOf(string paint) => Buy + ":" + paint;
         public static string SetOf(string paint) => Set + ":" + paint;
@@ -25,6 +27,9 @@ namespace GD.Features.Paints.Sim
         public static Topic[] Topics() => new Topic[] { Paint.Topic() };
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new PaintsSystem(data) };
+
+        /// <summary>Sees the achievement of a paint; runs after Achievements.</summary>
+        public static ISystem[] Gifts(DataSet data) => new ISystem[] { new PaintGifts(data) };
 
         /// <summary>The paint a ship class of the entity wears: the one it was given, else the free one (an entity with no <see cref="Wardrobe"/> wears the free paint).</summary>
         public static string WornBy(DataSet data, World world, int entity, string shipClass) => WornBy(world, entity, shipClass, Paint.FreeId(data));
@@ -44,7 +49,7 @@ namespace GD.Features.Paints.Sim
         }
 
         /// <summary>The paint is not for sale and not earned yet: what the Garage shows locked.</summary>
-        public static bool Earned(Paint paint) => paint.From.Length > 0;
+        public static bool IsEarned(Paint paint) => paint.From.Length > 0;
     }
 
     /// <summary>A paint of data/paints.json: its name, its colour (the big outside panels, channel 1) and accent (the small ones, channel 2) as #rrggbb, its price in lode (0: not for sale) and, for a paint a side thread gives,
@@ -67,6 +72,10 @@ namespace GD.Features.Paints.Sim
             if (Price < 0 || Price > Save.MaxSingle) throw f.Bad("price", $"is {Price}, must be 0 to {Save.MaxSingle}");
             if (Price > 0 && From.Length > 0) throw f.Bad("from", $"is \"{From}\" but the paint has a price: it is bought or earned, not both");
         }
+
+        /// <summary>The achievement that gives this paint, or null (<see cref="From"/> is "achievement:" and its id: also the event that says it is earned).</summary>
+        public string Achievement => From.StartsWith(Deed, System.StringComparison.Ordinal) ? From.Substring(Deed.Length) : null;
+        const string Deed = "achievement:";
 
         public static Topic<Paint> Topic() => new Topic<Paint>("paints", f => new Paint(f));
 
@@ -117,6 +126,8 @@ namespace GD.Features.Paints.Sim
         public List<Wear> Worn;
         public string Message;
         public int Version;
+        /// <summary>Paints won, owned from the next tick on (so Achievements counts them too). Not saved: a load finds them again by the achievements.</summary>
+        public List<string> Due;
 
         public readonly bool Owns(string id) => Owned != null && Owned.Contains(id);
 
@@ -129,6 +140,7 @@ namespace GD.Features.Paints.Sim
         /// <summary>The state of a new game (nothing bought, nothing painted, no deal yet) adds nothing to the hash, so a game that never touches paints keeps the hashes of replays recorded without the feature.</summary>
         internal static ulong Hash(ulong h, in Wardrobe w)
         {
+            if (w.Due != null) foreach (var s in w.Due) h = SimHash.Text(h, s);
             if (w.Version == 0 && w.Message == null && (w.Owned == null || w.Owned.Count <= 1) && (w.Worn == null || w.Worn.Count == 0)) return h;
             h = SimHash.Mix(h, 0x5041494E54ul);
             if (w.Owned != null) foreach (var s in w.Owned) h = SimHash.Text(h, s);

@@ -84,7 +84,8 @@ namespace GD.Features.Achievements.View
             float nameSize = Mathf.Min(s.Name, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(a.Name, 1)));
             float total = 7 * nameSize + 6 + 7 * s.Line, top = (h - total) / 2f;
             Kit.Text(row, a.Name, left, top, earned ? Palette.GoldText : Palette.Ink, nameSize);
-            Kit.Text(row, a.Text, left, top + 7 * nameSize + 6, Palette.Dim, Mathf.Min(s.Line, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(a.Text, 1))));
+            var line = view.Hud.DeedGives?.Invoke(a.Id) is { } gives ? a.Text + ": " + gives : a.Text;
+            Kit.Text(row, line, left, top + 7 * nameSize + 6, Palette.Dim, Mathf.Min(s.Line, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(line, 1))));
             float cap = 7 * s.Number;
             if (earned) { Kit.Text(row, "Earned", right, (h - cap) / 2f, Palette.Gold, s.Number, 1); return; }
             var said = UiWords.Spaced(have) + "/" + UiWords.Spaced(a.Goal);

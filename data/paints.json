@@ -4,5 +4,7 @@
   { "id": "blue",  "name": "Ocean",   "color": "#2c4560", "accent": "#a0442c", "price": 20000,  "from": "" },
   { "id": "green", "name": "Moss",    "color": "#3a4a3c", "accent": "#a08236", "price": 50000,  "from": "" },
   { "id": "sand",  "name": "Sand",    "color": "#6e5f4a", "accent": "#5a3626", "price": 100000, "from": "" },
-  { "id": "night", "name": "Hush",    "color": "#2c2e3a", "accent": "#6c4f96", "price": 0,      "from": "hush" }
+  { "id": "night", "name": "Hush",    "color": "#2c2e3a", "accent": "#6c4f96", "price": 0,      "from": "hush" },
+  { "id": "copper", "name": "Copper", "color": "#7a4526", "accent": "#2f5e56", "price": 0,     "from": "achievement:rock1k" },
+  { "id": "bone",  "name": "Bone",    "color": "#8d8878", "accent": "#7e2420", "price": 0,      "from": "achievement:kill1k" }
 ]

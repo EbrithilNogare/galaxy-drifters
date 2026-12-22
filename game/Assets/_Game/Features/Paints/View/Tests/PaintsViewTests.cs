@@ -168,8 +168,8 @@ namespace GD.Features.Paints.View.Tests
             var rack = hud.Slots.RackOf("Garage");
             var items = new List<RackItem>();
             rack.Items("nano", items);
-            CollectionAssert.AreEqual(new[] { "steel", "red", "blue", "green", "sand", "night" }, items.Select(i => i.Id));
-            CollectionAssert.AreEqual(new[] { RackState.Own, RackState.Locked, RackState.Sale, RackState.Sale, RackState.Sale, RackState.Locked }, items.Select(i => i.State));
+            CollectionAssert.AreEqual(new[] { "steel", "red", "blue", "green", "sand", "night", "copper", "bone" }, items.Select(i => i.Id));
+            CollectionAssert.AreEqual(new[] { RackState.Own, RackState.Locked, RackState.Sale, RackState.Sale, RackState.Sale, RackState.Locked, RackState.Locked, RackState.Locked }, items.Select(i => i.State));
             Assert.IsTrue(Says("WORN"), "the worn paint is shown: nothing to do");
             Assert.IsFalse(Deed().Interactable);
             var steel = PlayersMain(root);

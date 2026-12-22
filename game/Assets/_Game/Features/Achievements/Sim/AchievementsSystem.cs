@@ -66,6 +66,7 @@ namespace GD.Features.Achievements.Sim
                 if (a.Got[i] || counterOf[i] < 0 || a.Counts[counterOf[i]] < list[i].Goal) continue;
                 a.Got[i] = true; a.Total++; a.Last = i;
                 sim.Emit(new Event(AchievementsFeature.Unlocked, id, i, value: a.Total));
+                sim.Emit(new Event(AchievementsFeature.Of(list[i].Id), id));
             }
         }
 
