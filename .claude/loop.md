@@ -3,7 +3,7 @@
 Start: `/loop Read .claude/loop.md and do one round as MAIN` in one session only; `/loop Read .claude/loop.md and do one round as HELPER` in any other. The session paces itself; stop it by saying so. The user's newest message always wins over this file. How a story is planned, briefed, checked and shipped: the `work` skill; this file adds only what is special to the loop.
 
 ## Both roles
-1. **Usage first** (`get_usage`). Wanted percent of the 5-hour window = the share of its 5 hours that has passed. More than 10 points above: start nothing new, finish what runs. More than 10 below: MAIN adds one builder. From 95 %: commit or write down what is open, then wake up only after the window's reset. All sessions share one limit.
+1. **Usage first** (`get_usage`). The aim: the 5-hour window is used up at its end, not before. Work out where the speed of the last 20 to 30 minutes would end: used + speed x minutes left. Over 105 %: start nothing new, finish what runs. Under 90 %: MAIN adds one builder. From 95 % used: commit or write down what is open, then wake up only after the window's reset. All sessions share one limit.
 2. **Unfinished work before new work**, the user's complaints (`from: "user"`) before the epic, blocked cards never.
 3. **Claim before you start:** set the card to `doing` with `lane` = this session's short name and the folders it will change (`ifVersion` makes sure only one session gets it). A card that is `doing`, or whose folders another `doing` card names, is taken.
 4. Agents: only Sonnet 5.6 or Opus 5.6, medium or high, as the card says. Sonnet for routine stories; Opus for new Core systems, saves, looks and hard bugs.
