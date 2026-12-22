@@ -48,7 +48,10 @@ namespace GD.Features.Sound.View
 
         void Update()
         {
-            if (!Unlocked) Unlocked = (Pointer.current != null && Pointer.current.press.isPressed) || (Keyboard.current != null && Keyboard.current.anyKey.isPressed);
+            if (Unlocked) return;
+            var tap = Pointer.current?.press;
+            var key = Keyboard.current?.anyKey;
+            Unlocked = (tap != null && (tap.isPressed || tap.wasPressedThisFrame)) || (key != null && (key.isPressed || key.wasPressedThisFrame));   // a quick tap is over before the frame looks
         }
 
         public void Play(string file, float volume, float pitch, float side)
