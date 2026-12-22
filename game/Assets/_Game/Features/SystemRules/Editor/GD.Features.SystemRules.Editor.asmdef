@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.SystemRules.Editor",
+    "rootNamespace": "GD.Features.SystemRules.Editor",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.UI", "GD.App.View", "GD.EditorTools", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.SystemRules.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -14,17 +14,19 @@ namespace GD.Core.Sim
         public float Sensors;
         /// <summary>Enemies give up on the ship at this share of their forgetting range.</summary>
         public float Forgets;
-        /// <summary>How far the player sees round the ship, in Full HD pixels; 0 = everything. For the Views.</summary>
+        /// <summary>How far the player sees round the ship, in pixels of a 1920 wide screen whatever the zoom; 0 = everything. For the Views.</summary>
         public float View;
+        /// <summary>Up to here the sight is clear; from here to <see cref="View"/> it fades.</summary>
+        public float Clear;
 
         public static ulong Hash(ulong h, in Conditions c)
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(c.Speed) << 32) | SimHash.Bits(c.ShieldDrain)), (SimHash.Bits(c.Sensors) << 32) | SimHash.Bits(c.Forgets));
-            return SimHash.Mix(h, SimHash.Bits(c.View));
+            return SimHash.Mix(h, (SimHash.Bits(c.Clear) << 32) | SimHash.Bits(c.View));
         }
 
         public static void State(in Conditions c, Json e) =>
             e.Add("conditions", Json.Obj().Add("speed", SimHash.ToJson(c.Speed)).Add("drain", SimHash.ToJson(c.ShieldDrain)).Add("sensors", SimHash.ToJson(c.Sensors))
-                .Add("forgets", SimHash.ToJson(c.Forgets)).Add("view", SimHash.ToJson(c.View)));
+                .Add("forgets", SimHash.ToJson(c.Forgets)).Add("view", SimHash.ToJson(c.View)).Add("clear", SimHash.ToJson(c.Clear)));
     }
 }

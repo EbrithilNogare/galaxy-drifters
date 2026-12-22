@@ -77,5 +77,24 @@ namespace GD.Features.SystemRules.View.Tests
             Assert.IsFalse(hud.IsHalted(HudSlots.Hp, driver.Sim, Player));
             Assert.IsNull(view.Text, "no words without a text");
         }
+
+        [Test]
+        public void TheSightIsShortOnlyInADarkPlaceAndItsSizeIsTheScreens()
+        {
+            var view = Start("", 0f);
+            var sight = view.GetComponentInChildren<DarkSight>();
+            sight.Draw();
+            Assert.IsFalse(sight.Shown);
+            driver.Sim.World.Conditions.Set(Player, new Conditions { Speed = 1f, Sensors = 1f, Forgets = 1f, View = 600f, Clear = 120f });
+            sight.Draw();
+            Assert.IsTrue(sight.Shown);
+            Assert.AreEqual(.25f, sight.Fog.GetFloat("_Dark") - sight.Fog.GetFloat("_Clear"), 1e-4f, "it fades over a quarter of the screen's width");
+            Assert.AreEqual(600f / 1920f, sight.Fog.GetFloat("_Dark"), 1e-4f);
+            Assert.IsTrue(sight.Fog.shader.isSupported);
+            foreach (var g in sight.GetComponentsInChildren<UnityEngine.UI.Graphic>()) Assert.IsFalse(g.raycastTarget, "presses go through it");
+            driver.Sim.World.Conditions.Set(Player, new Conditions { Speed = 1f, Sensors = 1f, Forgets = 1f });
+            sight.Draw();
+            Assert.IsFalse(sight.Shown, "light again");
+        }
     }
 }

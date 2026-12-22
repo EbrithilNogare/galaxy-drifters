@@ -26,7 +26,7 @@ namespace GD.Features.SystemRules.Sim
     {
         readonly Conditions here;
 
-        public RuleSystem(SystemRule r) => here = new Conditions { Speed = r.Speed, ShieldDrain = r.ShieldDrain, Sensors = r.Sensors, Forgets = r.Forgets, View = r.View };
+        public RuleSystem(SystemRule r) => here = new Conditions { Speed = r.Speed, ShieldDrain = r.ShieldDrain, Sensors = r.Sensors, Forgets = r.Forgets, View = r.View, Clear = r.Clear };
 
         public void Tick(Simulation sim)
         {

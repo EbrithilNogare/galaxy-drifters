@@ -7073,7 +7073,8 @@ window.GDD_DATA = {
   },
   {
    "id": "dark",
-   "view": 300,
+   "view": 600,
+   "clear": 120,
    "sensors": 0.5,
    "forgets": 0.5
   },

@@ -30,6 +30,7 @@ namespace GD.Features.SystemRules.View
             var self = new GameObject("System rules").AddComponent<SystemRulesView>();
             self.view = view;
             view.Hud.Halt(HudSlots.Shield, Drained);
+            DarkSight.Start(view, self.transform);
             if (string.IsNullOrEmpty(words)) return self;
             self.words = words;
             self.root = UiRoot.Create("System rules HUD", 8, self.transform);
