@@ -13,7 +13,7 @@ namespace GD.Features.Lab.View
     /// <summary>The 3D picture of the Lab screen (decisions 2026-12-18): the standalone room lab.glb (art/specs/lab.md) alone, from <see cref="ModelSet"/> Resources/LabModels.asset (Features/Lab/Editor/LabSetup), its library parts
     /// filled from Art/Models/Lab/lab_parts.glb and its materials finished like every model (Core.View's <see cref="ShipPicture.OfModel"/>), seen by a perspective camera from the room's open side at the tilt and field of view of data/labview.json,
     /// framed so the room fills the picture but for the bands the data keeps free. Every gas has ten stacks (lab_collector_&lt;gas&gt;_1..10): only the one of the collector's level shows (a shut collector shows level 1 with no
-    /// liquid and dark pips), its liquid (part:lab_liquid_&lt;L&gt;) is scaled in height to how full the tank is, and the white liquid and lamp materials are tinted per renderer with the gas's own colour (a property block, the
+    /// liquid and dark pips), its liquid (part:lab_liquid_&lt;L&gt;) lies in the tank and is scaled in length to how full it is. The crafter, rack, store and desk have a look per level too (lab_&lt;machine&gt;_&lt;L&gt;), one shown, and the white liquid and lamp materials are tinted per renderer with the gas's own colour (a property block, the
     /// finished material is never changed); the room's lamps (Core.View's <see cref="Lamps"/>, data/lights.json) light it while the screen is open, a tank's glow lamp in its gas's colour, at the level shown,
     /// dark when the collector is shut. It also says where a node is in the picture (<see cref="Where"/>), which machine a press hits (<see cref="Hit"/>) and where each gas's floor pipe runs (<see cref="Flow"/>).</summary>
     sealed partial class LabPicture : IDisposable
@@ -21,12 +21,14 @@ namespace GD.Features.Lab.View
         public const string Models = "LabModels", Model = "lab";
         /// <summary>The stacks the model has per gas (art/specs/lab.md): a collector level above this shows the top stack.</summary>
         public const int Stacks = 10;
-        /// <summary>How far a collector's tank reaches from its node toward the camera, in metres of the room.</summary>
-        const float FootMetres = .7f;
+        /// <summary>How far a collector reaches from its node toward the camera, in metres of the room (its tank lies further out).</summary>
+        const float FootMetres = 1.1f;
         /// <summary>The least room between a machine and the picture's side, as a share of its width.</summary>
         const float Edge = .005f;
-        /// <summary>The machines with a plate anchor "plate_" + id and an object "lab_" + id.</summary>
+        /// <summary>The machines with an object "lab_" + id; all but the specimen have a look per level, "lab_" + id + "_" + L with its plate anchor "plate_" + id + "_" + L.</summary>
         public static readonly string[] Machines = { "crafter", "rack", "store", "desk", "specimen" };
+        /// <summary>The looks a machine has: a higher level shows the top one.</summary>
+        public const int MachineStacks = 5;
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor");
 
         readonly ShipPicture picture;
@@ -37,6 +39,7 @@ namespace GD.Features.Lab.View
         readonly Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
         readonly List<(Renderer renderer, int slot, int gas, bool lamp, Color baseColour, Color glow)>[] tinted;
         readonly int[] shownLevel;
+        readonly int[] shownMachine = new int[Machines.Length];
         readonly float[] shownFill;
         readonly bool[] shownShut;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -198,6 +201,16 @@ namespace GD.Features.Lab.View
         /// <summary>Shows the stack of each collector's level (1 to <see cref="Stacks"/>; a shut one shows level 1, no liquid, dark lamps), its liquid at the tank's share, tinted in its gas's colour. Cheap when nothing changed.</summary>
         public void Show(LabRoom room)
         {
+            for (var m = 0; m < Machines.Length; m++)
+            {
+                var part = Machines[m] == "specimen" ? -1 : room.Plan.PartOf(Machines[m]);
+                if (part < 0) continue;
+                var level = Mathf.Clamp(room.Level[part], 1, MachineStacks);
+                if (level == shownMachine[m]) continue;
+                for (var l = 1; l <= MachineStacks; l++) if (Node($"lab_{Machines[m]}_{l}") is { } look1) look1.gameObject.SetActive(l == level);
+                shownMachine[m] = level;
+                dirty = true;
+            }
             for (var g = 0; g < gases.Length && g < room.Plan.Gases; g++)
             {
                 var shut = room.Level[g] <= 0;
@@ -215,7 +228,7 @@ namespace GD.Features.Lab.View
                 {
                     drop.gameObject.SetActive(fill > 0.001f);
                     var s = drop.localScale;
-                    drop.localScale = new Vector3(s.x, Mathf.Max(0.001f, fill), s.z);
+                    drop.localScale = new Vector3(Mathf.Max(0.001f, fill), s.y, s.z);
                 }
                 dirty = true;
             }
@@ -241,9 +254,9 @@ namespace GD.Features.Lab.View
             lamps.Tint("gas", gases[g], c, !shut);   // the tank's glow lamp: a child of the stack's anchor, so only the level shown shines
         }
 
-        /// <summary>The level of stack shown for a gas now (1..<see cref="Stacks"/>; 0 before the first <see cref="Show"/>), and its liquid's height share (the tests read them).</summary>
+        /// <summary>The level of stack shown for a gas now (1..<see cref="Stacks"/>; 0 before the first <see cref="Show"/>), and its liquid's share of the tank (the tests read them).</summary>
         public int ShownLevel(int gas) => Mathf.Max(0, shownLevel[gas]);
-        public float LiquidHeight(int gas) { var l = ShownLevel(gas); var d = l > 0 ? liquid[gas, l - 1] : null; return d && d.gameObject.activeSelf ? d.localScale.y : 0f; }
+        public float LiquidShare(int gas) { var l = ShownLevel(gas); var d = l > 0 ? liquid[gas, l - 1] : null; return d && d.gameObject.activeSelf ? d.localScale.x : 0f; }
         /// <summary>Whether the stack of a gas at a level is shown (the tests read it).</summary>
         public bool StackShown(int gas, int level) => stack[gas, level - 1] && stack[gas, level - 1].gameObject.activeSelf;
         /// <summary>The tint the liquid of a gas has now, read back from its renderers' blocks (the tests read it); clear when it has none.</summary>

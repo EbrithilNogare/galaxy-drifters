@@ -89,14 +89,35 @@ namespace GD.Features.Lab.View.Tests
                 Assert.AreEqual(1, screen.StackLevel(g), "level 1, or shut");
                 for (var l = 2; l <= 10; l++) Assert.IsFalse(screen.StackShown(g, l), $"gas {g} level {l} is hidden");
             }
-            Assert.AreEqual(400f / 500f, screen.LiquidHeight(0), .01f);
-            Assert.AreEqual(190f / 300f, screen.LiquidHeight(1), .01f);
-            Assert.AreEqual(0f, screen.LiquidHeight(2), "a shut collector has no liquid");
+            Assert.AreEqual(400f / 500f, screen.LiquidShare(0), .01f);
+            Assert.AreEqual(190f / 300f, screen.LiquidShare(1), .01f);
+            Assert.AreEqual(0f, screen.LiquidShare(2), "a shut collector has no liquid");
             var tint = screen.LiquidTint(1);
             Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { .6f, .6f * 210 / 255f, .6f * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");
             room.Level[0] = 5; room.Level[1] = 3; room.Version++;   // another level shows another stack (the model and the data have ten)
             screen.Tick(0f, true);
             Assert.That((screen.StackLevel(0), screen.StackShown(0, 5), screen.StackShown(0, 1), screen.StackLevel(1)), Is.EqualTo((5, true, false, 3)));
+        }
+
+        [Test]
+        public void EachMachineShowsTheLookOfItsLevelAndItsPlateFollows()
+        {
+            var screen = Open(Game(out var root));
+            var room = Room(root);
+            var before = screen.AnchorOf("store");
+            foreach (var id in new[] { "crafter", "rack", "store", "desk" }) Assert.AreEqual(1, screen.MachineLook(id), id);
+            foreach (var id in new[] { "crafter", "rack", "store", "desk" }) room.Level[room.Plan.PartOf(id)] = 5;
+            room.Version++;
+            screen.Tick(0f, true);
+            var copy = GameObject.Find("Lab picture ship").transform;
+            foreach (var id in new[] { "crafter", "rack", "store", "desk" })
+            {
+                Assert.AreEqual(5, screen.MachineLook(id), id);
+                for (var l = 1; l <= 5; l++) Assert.AreEqual(l == 5, copy.Find($"lab_{id}/lab_{id}_{l}").gameObject.activeSelf, $"{id} level {l}");
+            }
+            Assert.AreEqual("store", screen.HitAt(.42f, screen.AnchorOf("store").y + .1f), "a press on the cells beside the display, over the crafter's hood");
+            Assert.AreEqual("crafter", screen.HitAt(screen.AnchorOf("crafter").x, screen.AnchorOf("crafter").y + .03f), "a press on the crafter's bench");
+            Assert.Less(screen.AnchorOf("store").y, before.y - .05f, "a bigger store's plate anchor is higher on the wall");
         }
 
         [Test]
@@ -107,8 +128,8 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             var screen = Open(hud);
             var lamps = screen.Lamps;
-            Assert.That(lamps.Count, Is.EqualTo(46), "6 room lamps and a glow per gas and level (4 x 10)");
-            Assert.That(lamps.Lit, Is.EqualTo(8), "the room's 6 and the glows of hydrogen and helium at level 1; shut tanks are dark");
+            Assert.That(lamps.Count, Is.EqualTo(43), "3 room lamps and a glow per gas and level (4 x 10)");
+            Assert.That(lamps.Lit, Is.EqualTo(5), "the room's 3 and the glows of hydrogen and helium at level 1; shut tanks are dark");
             var helium = lamps.At("light_gas_helium_1");
             Color32 data = helium.color;
             Assert.That((data.r, data.g, data.b), Is.EqualTo(((byte)255, (byte)210, (byte)74)), "helium's data colour");

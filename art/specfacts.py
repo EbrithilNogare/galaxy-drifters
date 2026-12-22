@@ -48,7 +48,7 @@ PLANET = {
 def seed(mid, group, fam):
     """(job, look, never) for a model: one honest sentence each, from the model sheet."""
     k = mid.split('_')
-    if group == 'lab': return ('The room of the Lab screen, shown alone and briefly.', 'See the spec file: the Warm workshop, gas, craft and research left to right, collectors and tanks at levels 1-10.', 'A wall on the front side, textures.')
+    if group == 'lab': return ('The room of the Lab screen, shown alone and briefly.', 'See the spec file: the Cellar, gas, craft and research left to right, every machine at each of its levels.', 'A wall on the front side, textures.')
     if group == 'module':
         return ('Seen only on the fit screen, inside the ship.', 'A %s on a skid of its cells; the machine wears its category colour (`mod_<category>`), the frame is gunmetal; a control desk at the front-left corner carries 4 lamps for the level (`level_1`..`level_4`). Machine: %s. A bigger mark is one bigger machine, never copies of the small one.' % (k[1], MOD[k[1]]), 'More than 0.65 cell tall (it must fit under the deck above).')
     if group == 'gun':
@@ -153,7 +153,7 @@ def layout(allo, lo, hi, mid):
     hm, mm = [], []
     for j in range(ny - 1, -1, -1):
         hm.append(''.join('.' if H[j][i] is None else str(min(9, int((H[j][i] - zlo) / step))) for i in range(nx)))
-        mm.append(''.join(key[Mt[j][i].most_common(1)[0][0]] if Mt[j][i] else '.' for i in range(nx)))
+        mm.append(''.join(key.get(Mt[j][i].most_common(1)[0][0], '?') if Mt[j][i] else '.' for i in range(nx)))
     anchors = sorted((x.name.split('.')[0], x.matrix_world.translation) for x in allo if x.type == 'EMPTY' and not x.name.startswith('part:'))
     parts = collections.defaultdict(list)
     for x in allo:

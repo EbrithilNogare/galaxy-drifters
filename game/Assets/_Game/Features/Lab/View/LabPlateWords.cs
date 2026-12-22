@@ -63,7 +63,7 @@ namespace GD.Features.Lab.View
             else
             {
                 var topic = room.ResTopic;
-                share = topic < 0 ? 0f : 1f - (float)room.ResLeft / room.StudyTicks(topic);
+                share = topic < 0 ? 0f : Studied(room, topic);
                 sig = Mix(Mix(sig, topic), topic < 0 ? 0 : Seconds(room.ResLeft));
                 if (p.Id == "specimen") sig = Mix(sig, 77);
                 if (sig == p.Sig) { p.Bar.Set(share); return; }

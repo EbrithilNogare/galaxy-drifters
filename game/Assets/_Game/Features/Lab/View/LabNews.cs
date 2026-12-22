@@ -41,7 +41,13 @@ namespace GD.Features.Lab.View
             if (text == null) return;
             var line = LabKit.Short(text, w - 60 * z, z);
             var middle = w / 2f;
-            if (cardRect.width > 0 && middle - (UiFont.WidthUnits(line, z) + 14 * z) / 2f < cardRect.xMax + 6)
+            var rack = PlateRect("rack");
+            if (big && rack.width > 0)   // a phone: beside the queue's plate
+            {
+                line = LabKit.Short(text, w - rack.xMax - 12 - 14 * z, z);
+                middle = (rack.xMax + 6 + w - 6) / 2f;
+            }
+            else if (cardRect.width > 0 && middle - (UiFont.WidthUnits(line, z) + 14 * z) / 2f < cardRect.xMax + 6)
             {
                 line = LabKit.Short(text, w - cardRect.xMax - 12 - 14 * z, z);
                 middle = (cardRect.xMax + 6 + w - 6) / 2f;

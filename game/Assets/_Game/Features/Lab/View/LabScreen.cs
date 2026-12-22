@@ -185,10 +185,12 @@ namespace GD.Features.Lab.View
 
         // ---- what the tests read
 
-        /// <summary>The level of stack the picture shows for a gas, its liquid's height share and tint, and whether its floor pipe is lit; 0, clear or false without a picture.</summary>
+        /// <summary>The level of stack the picture shows for a gas, its liquid's share of the tank and tint, and whether its floor pipe is lit; 0, clear or false without a picture.</summary>
         public int StackLevel(int gas) => picture?.ShownLevel(gas) ?? 0;
         public bool StackShown(int gas, int level) => picture != null && picture.StackShown(gas, level);
-        public float LiquidHeight(int gas) => picture?.LiquidHeight(gas) ?? 0f;
+        public float LiquidShare(int gas) => picture?.LiquidShare(gas) ?? 0f;
+        /// <summary>The level of look the picture shows for a machine (crafter, rack, store, desk).</summary>
+        public int MachineLook(string id) => picture?.ShownMachine(id) ?? 0;
         public Color LiquidTint(int gas) => picture?.LiquidTint(gas) ?? Color.clear;
         public bool PipeLit(int gas) => stage != null && stage.Lit(gas);
         /// <summary>Which machine a press at (x, y) of the room's picture (0..1 from the top left) would choose.</summary>

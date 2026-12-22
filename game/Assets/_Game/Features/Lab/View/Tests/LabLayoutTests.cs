@@ -27,7 +27,7 @@ namespace GD.Features.Lab.View.Tests
         [TearDown]
         public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        /// <summary>The game with a full queue of three at the crafter (and, <paramref name="collectors"/> above 0, every collector at that level: 9 has the longest price, gas, Lode, Antimatter and hours; 10 is the top).</summary>
+        /// <summary>The game with a full queue of three at the crafter (and, <paramref name="collectors"/> above 0, every collector at that level and the machines at their top one: 9 has the longest price, gas, Lode, Antimatter and hours; 10 is the top).</summary>
         static HudView Game(int collectors, out GameRoot root)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
@@ -42,7 +42,7 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             var room = LabFeature.RoomOf(sim.World, 1);
             Assert.AreEqual(3, room.QueueCount);
-            if (collectors > 0) { for (var g = 0; g < room.Plan.Gases; g++) room.Level[g] = collectors; room.Version++; }
+            if (collectors > 0) { for (var g = 0; g < room.Plan.Gases; g++) room.Level[g] = collectors; foreach (var id in new[] { "crafter", "rack", "store", "desk" }) room.Level[room.Plan.PartOf(id)] = room.Plan.MachineLevels; room.Version++; }
             var hud = Object.FindAnyObjectByType<HudView>();
             hud.Draw();
             return hud;

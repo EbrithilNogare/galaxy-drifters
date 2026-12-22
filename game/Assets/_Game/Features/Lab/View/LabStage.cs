@@ -12,7 +12,7 @@ namespace GD.Features.Lab.View
     sealed class LabStage : IDisposable
     {
         /// <summary>The strip's width and its height over the pipe's corners, in metres of the room (<see cref="LabPicture.Metre"/>); the dashes count metres.</summary>
-        const float Width = 0.16f, Lift = 0.09f;
+        const float Width = 0.1f, Lift = 0.09f;
 
         readonly float metre;
 

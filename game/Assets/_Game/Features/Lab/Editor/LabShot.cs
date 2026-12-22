@@ -57,6 +57,11 @@ namespace GD.Features.Lab.Editor
                 room.Version++;
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-antimatter", h => Show(h, "Pick-helium"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-antimatter", h => Show(h, "Pick-helium"));
+                for (var g = 0; g < 4; g++) { room.Level[g] = 10; room.Gas[g] = room.Capacity(g) * (4 - g) / 5; }
+                foreach (var id in new[] { "crafter", "rack", "store", "desk" }) room.Level[room.Plan.PartOf(id)] = 5;
+                room.Version++;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-top", h => Show(h, "Room"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-top", h => Show(h, "Room"));
                 hud.Close();
             });
         }

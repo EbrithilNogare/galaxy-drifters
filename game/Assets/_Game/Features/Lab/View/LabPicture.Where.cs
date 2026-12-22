@@ -9,7 +9,9 @@ namespace GD.Features.Lab.View
 
         /// <summary>The plate anchor of a gas's collector at the level shown, or of a machine (<see cref="Machines"/>); null when the model has none.</summary>
         public Transform PlateOfGas(int gas) => plate[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1];
-        public Transform PlateOf(string machine) => Node("plate_" + machine);
+        public Transform PlateOf(string machine) => Node($"plate_{machine}_{ShownMachine(machine)}") ?? Node("plate_" + machine);
+        /// <summary>The level of look shown for a machine now (1 before the first <see cref="Show"/>).</summary>
+        public int ShownMachine(string machine) => Mathf.Max(1, shownMachine[System.Array.IndexOf(Machines, machine)]);
 
         /// <summary>The corners of a gas's floor pipe in the world, from its stack to the crafter (flow_&lt;gas&gt;_0..3); empty when the model has none.</summary>
         public Vector3[] Flow(int gas) => flow[gas];
@@ -37,22 +39,21 @@ namespace GD.Features.Lab.View
             return Rect.MinMaxRect(x0, y0, x1, y1);
         }
 
-        /// <summary>The box the stack of a gas shown now takes in the picture, like <see cref="Box"/>, without the stub of floor pipe that runs forward from its foot.</summary>
+        /// <summary>The box the stack of a gas shown now takes in the picture, like <see cref="Box"/>: the collector on the wall, without its tank in front.</summary>
         public Rect BoxOfGas(int gas) => BoxOf(stack[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1], FootMetres * Metre);
 
         /// <summary>Where a world point is in the picture: x 0..1 from the left, y 0..1 from the top.</summary>
         public Vector2 Where(Vector3 world) { var v = picture.Where(world); return new Vector2(v.x, v.y); }
 
-        /// <summary>The machine (a gas id, or crafter, rack, store, desk, specimen) a press at (x, y) of the picture (0..1 from the top left) hits: the nearest box of what is drawn along the ray; null when none.
-        /// The collectors stand side by side and their boxes overlap seen from near: of those the ray meets, the one whose pin is nearest across the screen.</summary>
+        /// <summary>The machine (a gas id, or crafter, rack, store, desk, specimen) a press at (x, y) of the picture (0..1 from the top left) hits: the nearest box of what is drawn along the ray; null when none.</summary>
         public string Hit(float x, float y)
         {
             // not ViewportPointToRay: the picture stands far from the world's middle, where unprojecting in floats is degrees off (presses missed)
             var cam = picture.Camera;
             var tan = Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad);
             var ray = new Ray(cam.transform.position, cam.transform.rotation * new Vector3((2f * x - 1f) * tan * cam.aspect, (1f - 2f * y) * tan, 1f));
-            string best = null, gas = null;
-            float near = float.MaxValue, gasNear = 0f, aside = float.MaxValue;
+            string best = null;
+            var near = float.MaxValue;
             float Meets(Transform t)
             {
                 var first = float.MaxValue;
@@ -64,12 +65,8 @@ namespace GD.Features.Lab.View
             for (var g = 0; g < gases.Length; g++)
             {
                 var d = Meets(stack[g, Mathf.Clamp(ShownLevel(g), 1, Stacks) - 1]);
-                if (d == float.MaxValue) continue;
-                var pin = PlateOfGas(g);
-                var off = pin ? Mathf.Abs(Where(pin.position).x - x) : 1f;
-                if (off < aside) { aside = off; gas = gases[g]; gasNear = d; }
+                if (d < near) { near = d; best = gases[g]; }
             }
-            if (gas != null) { best = gas; near = gasNear; }
             foreach (var m in Machines)
             {
                 var d = Meets(Node("lab_" + m));

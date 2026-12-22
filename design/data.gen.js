@@ -2271,7 +2271,7 @@ window.GDD_DATA = {
    "top": 0.1,
    "bottom": -0.15,
    "side": -0.2,
-   "slotMetres": 2,
+   "slotMetres": 1.5,
    "liquidGlow": 0.5,
    "liquidBase": 0.6,
    "lampGlow": 1
@@ -2515,8 +2515,7 @@ window.GDD_DATA = {
       "metal_mid",
       "metal_dark",
       "metal_black",
-      "lab_copper",
-      "lab_brass"
+      "lab_copper"
      ],
      "metal": 0.9,
      "smooth": 0.82
@@ -2584,7 +2583,6 @@ window.GDD_DATA = {
       "screen",
       "mod_power_glow",
       "mod_boost_glow",
-      "lab_lamp",
       "lab_bubble",
       "lab_specimen",
       "lab_creature",

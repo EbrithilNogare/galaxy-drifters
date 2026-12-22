@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The line from the card (LabCard.cs) to its plate: straight up where the plate is over the card, else from the card's right side across and up, or across alone to a plate beside it; never through another plate
+    /// <summary>The line from the card (LabCard.cs) to its plate: straight up where the plate is over the card, else from the card's right side across and up, or across alone to a plate beside it, or up, across and up; never through another plate
     /// (the words of the screen).</summary>
     public sealed partial class LabScreen
     {
@@ -36,6 +36,17 @@ namespace GD.Features.Lab.View
                         var y = Mathf.Round(cardRect.y + down);
                         if (x <= cardRect.xMax || !Free(cardRect.xMax, y, x, y, own) || !Free(x, top, x, y, own)) continue;
                         Segment(cardRect.xMax, y, x, y, colour);
+                        Segment(x, y, x, top, colour);
+                        return;
+                    }
+            var side = cardRect.xMax - 8;   // up from the card's top, across in the gap over what stands beside it, up again
+            for (var y = Mathf.Round(cardRect.y - 4); y > top + 4; y -= 4)
+                for (var off = 0f; off <= own.W / 2f - 6; off += 4)
+                    foreach (var x in new[] { mid - off, mid + off })
+                    {
+                        if (!Free(side, y, side, cardRect.y, own) || !Free(side, y, x, y, own) || !Free(x, top, x, y, own)) continue;
+                        Segment(side, y, side, cardRect.y, colour);
+                        Segment(side, y, x, y, colour);
                         Segment(x, y, x, top, colour);
                         return;
                     }

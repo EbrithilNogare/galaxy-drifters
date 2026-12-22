@@ -31,8 +31,10 @@ namespace GD.Features.Lab.View
             var floor = 0f;
             for (var g = 0; g < room.Plan.Gases; g++) floor = Mathf.Max(floor, picture.BoxOfGas(g).yMax * h);
             var crafterPlate = PlateRect("crafter");
-            var limit = Mathf.Min(picture.Box("crafter").xMin * w, crafterPlate.width > 0 ? crafterPlate.x : w) - 16;
-            foreach (var p in plates) if (p.Id != "crafter" && p.X < 8 + limit && p.X + p.W > 8) floor = Mathf.Max(floor, p.Y + p.H);
+            var rackPlate = PlateRect("rack");
+            var wide = Mathf.Min(picture.Box("crafter").xMin * w, crafterPlate.width > 0 ? crafterPlate.x : w) - 16;   // the crafter's long card shows the queue itself: it may stand over the queue's plate
+            var limit = Mathf.Min(wide, Mathf.Min(picture.Box("rack").xMin * w, rackPlate.width > 0 ? rackPlate.x : w) - 16);
+            foreach (var p in plates) if (p.Id != "crafter" && p.Id != "rack" && p.X < 8 + limit && p.X + p.W > 8) floor = Mathf.Max(floor, p.Y + p.H);
             var most = h - 6 - (floor + 4);
             float pad = 6 * z, one = Mathf.Min(big ? 460 : 260, limit);
             var keep = live.Count;
@@ -40,7 +42,7 @@ namespace GD.Features.Lab.View
             if (!fits && chosen == "crafter")   // the longest card: the queue beside the recipes and the upgrade
             {
                 var gutter = 8 * z;
-                var columns = Mathf.Floor(Mathf.Min(2 * (one - 2 * pad), limit - 2 * pad - gutter));
+                var columns = Mathf.Floor(Mathf.Min(2 * (one - 2 * pad), wide - 2 * pad - gutter));
                 if (columns >= (big ? 440 : 340))
                 {
                     Kill(panel);
@@ -220,7 +222,7 @@ namespace GD.Features.Lab.View
                 if (room.ResTopic == t)
                 {
                     var bar = new LabBar(cardBody, cx, cy, cardInner, 9 * z + 2, Palette.Holo, z, plan.TopicName[t]);
-                    live.Add(r => { if (r.ResTopic != topic) return; bar.Set(1f - (float)r.ResLeft / r.StudyTicks(topic)); bar.Right.Text = LabText.Time(r.ResLeft); });
+                    live.Add(r => { if (r.ResTopic != topic) return; bar.Set(Studied(r, topic)); bar.Right.Text = LabText.Time(r.ResLeft); });
                     cy += 9 * z + 2 + 4 * z;
                     continue;
                 }

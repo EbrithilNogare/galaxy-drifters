@@ -60,13 +60,14 @@ namespace GD.Features.Lab.View
             var row = new List<Plate>();
             for (var g = 0; g < plan.Gases; g++) row.Add(New(plan.GasId[g], g, picture.PlateOfGas(g), gasW, gasH, true));
             var low = new List<Plate>();
-            foreach (var id in new[] { "rack", "store", "desk" }) row.Add(New(id, plan.PartOf(id), picture.PlateOf(id), MachinePlateWidth(room, id), Height(false), true));
+            foreach (var id in new[] { "store", "desk" }) row.Add(New(id, plan.PartOf(id), picture.PlateOf(id), MachinePlateWidth(room, id), Height(false), true));
             low.Add(New("crafter", plan.PartOf("crafter"), picture.PlateOf("crafter"), MachinePlateWidth(room, "crafter"), Height(false), false));
+            low.Add(New("rack", plan.PartOf("rack"), picture.PlateOf("rack"), MachinePlateWidth(room, "rack"), Height(false), false));
             var specimen = New("specimen", plan.PartOf("desk"), picture.PlateOf("specimen"), MachinePlateWidth(room, "specimen"), Height(false), false);
             row.RemoveAll(p => p.Anchor == null); low.RemoveAll(p => p.Anchor == null);
             float right = w - 4, left = 4;
-            if (big && Width(row) > right - left)   // a phone: the rack and the store hang over their machines instead
-                foreach (var p in row.ToArray()) if (p.Id == "rack" || p.Id == "store") { row.Remove(p); low.Add(p); p.Row = false; }
+            if (big && Width(row) > right - left)   // a phone: the store's plate hangs over it instead
+                foreach (var p in row.ToArray()) if (p.Id == "store") { row.Remove(p); low.Add(p); p.Row = false; }
             row.Sort((a, b) => a.AnchorX.CompareTo(b.AnchorX));
             Pack(row, left, right);
             rowBottom = 0f;
@@ -77,12 +78,15 @@ namespace GD.Features.Lab.View
             {
                 p.X = Mathf.Clamp(p.AnchorX - p.W / 2f, 4, w - p.W - 4);
                 p.Y = Mathf.Max(rowBottom + 6, p.AnchorY - p.H - 22 * z);
+                if (p.Id == "rack") { p.Y = RackY(p); p.Floor = p.Y > p.AnchorY; }
                 if (p.Id == "crafter")   // on the floor in front of it; beside it when there is no room under it over the line of news
                 {
                     var box = picture.Box("crafter");
-                    var most = h - NewsH - 8 * z - p.H;
+                    var rack = low.Find(q => q.Id == "rack");
+                    var most = (rack == null ? h - NewsH - 8 * z : RackY(rack) - 6) - p.H;
                     p.Floor = true; p.Y = Mathf.Round(box.yMax * h + 8 * z);
-                    if (p.Y > most)
+                    if (p.Y > most && p.Y <= most + p.H) p.Y = Mathf.Round(most);   // a little over its foot
+                    else if (p.Y > most)
                     {
                         p.X = Mathf.Clamp(Mathf.Round(box.xMax * w + 8 * z), 4, w - p.W - 4);
                         p.Y = Mathf.Round(Mathf.Min(box.yMax * h - p.H, most));
@@ -122,6 +126,12 @@ namespace GD.Features.Lab.View
                 rails.Add(new Rect(Mathf.Min(mid, p.AnchorX), p.Rail, Mathf.Abs(mid - p.AnchorX) + 1, 1));
             }
         }
+
+        /// <summary>How much of a study is done, 0 to 1 (a desk upgraded meanwhile has a shorter time for it than what is left of the old one).</summary>
+        static float Studied(LabRoom room, int topic) => Mathf.Clamp01(1f - (float)room.ResLeft / room.StudyTicks(topic));
+
+        /// <summary>The queue's plate: over the queue and the line of news; on a phone at the bottom edge, the news beside it (LabNews.cs).</summary>
+        float RackY(Plate p) => Mathf.Round(big ? h - 6 - p.H : Mathf.Min(p.AnchorY - p.H / 2f, h - NewsH - 8 * z - p.H));
 
         Plate New(string id, int part, Transform anchor, float pw, float ph, bool inRow)
         {
