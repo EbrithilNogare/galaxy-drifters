@@ -104,10 +104,12 @@ namespace GD.Features.Combat.Sim
             }
         }
 
+        float HullOf(World world, int id, string shipClass) => Perks.Whole(world, id, Perk.Hull, (int)classes[shipClass].Hull);
+
         /// <summary>The player's ship fights with what is fitted in it (its <see cref="ShipStats"/>); with no fitting feature, with the start gear of data/combat.json.</summary>
         Fighter PlayerFighter(World world, int id, string shipClass)
         {
-            var hp = classes[shipClass].Hull;
+            var hp = HullOf(world, id, shipClass);
             if (world.Stats.Has(id))
             {
                 var s = world.Stats.Get(id);
@@ -179,7 +181,8 @@ namespace GD.Features.Combat.Sim
         {
             var world = sim.World;
             var boost = 1f;
-            if (world.Ships.Has(id) && world.Ships.Get(id).Class != f.Class && classes.TryGetValue(world.Ships.Get(id).Class, out var flown)) { f.Class = flown.Id; f.HpMax = flown.Hull; f.Hp = flown.Hull; }   // another class boarded at a station (the garage): its own hull, whole
+            if (world.Ships.Has(id) && world.Ships.Get(id).Class != f.Class && classes.TryGetValue(world.Ships.Get(id).Class, out var flown)) { f.Class = flown.Id; f.HpMax = f.Hp = HullOf(world, id, flown.Id); }   // another class boarded at a station (the garage): its own hull, whole
+            if (world.Ships.Has(id) && f.Class != null && HullOf(world, id, f.Class) is var full && full != f.HpMax) { f.Hp = Math.Min(full, f.Hp * full / f.HpMax); f.HpMax = full; }   // a hull skill learned or taken back: the same share of the hull is left
             if (world.Ships.Has(id) && world.Stats.Has(id))   // a refit changes the guns and the shield at once, never the points the ship has (docs/design/01-ship.md → Garage)
             {
                 var s = world.Stats.Get(id);
@@ -214,8 +217,8 @@ namespace GD.Features.Combat.Sim
         }
 
         /// <summary>How far (cells) the guns of that ship reach: the fitted lasers' level (<see cref="ShipStats.GunLevel"/>) from level 1's reach to the top level's (data/combat.json rangeScale); level 1's for NPCs and for a game without the fitting feature.</summary>
-        float Reach(World world, int id) =>
-            world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : range;
+        float Reach(World world, int id) => Perks.Of(world, id, Perk.Range) * (
+            world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : range);
 
         /// <summary>One tick of a beam: damage to the shield first; what is left goes to HP. A shield that this tick emptied waits <see cref="CombatTuning.ShieldPause"/> before it recharges.
         /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
@@ -255,7 +258,7 @@ namespace GD.Features.Combat.Sim
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
             world.Bodies.Set(wreck, Body.At(pos));
             wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
-            world.Pickups.Set(wreck, new Pickup { Radius = size / 2f });
+            world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }
             sim.Emit(new Event(Combat.Destroyed, id, wreck, pos));
@@ -285,7 +288,7 @@ namespace GD.Features.Combat.Sim
         void Loot(Simulation sim, in Event e)
         {
             ref var w = ref wrecks.Get(e.Other);
-            for (int i = 0; i < w.Loot.Length; i++) salvage.Get(e.Entity).Items.Add(w.Loot[i], w.Pieces[i]);
+            for (int i = 0; i < w.Loot.Length; i++) { w.Pieces[i] = Perks.Pieces(sim.World, e.Entity, Perk.Salvage, w.Pieces[i], sim.Rng); salvage.Get(e.Entity).Items.Add(w.Loot[i], w.Pieces[i]); }
             sim.World.Pickups.Get(e.Other).Taken = sim.Tick;
             sim.Emit(new Event(Combat.Looted, e.Entity, e.Other, sim.World.Bodies.Get(e.Other).Pos, w.Total));
         }

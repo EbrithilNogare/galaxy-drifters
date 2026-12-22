@@ -31,6 +31,9 @@ namespace GD.Features.Garage.Sim
 
         /// <summary>What buying this class costs now: its price, or the repair share of it when it was lost.</summary>
         public static int PriceOf(ShipClass ship, bool lost, GarageTuning tuning) => lost ? (int)System.Math.Round(ship.Price * tuning.LostShare) : ship.Price;
+
+        /// <summary>The price for a pilot whose skills make a repair cheaper.</summary>
+        public static int PriceFor(World world, int player, ShipClass ship, bool lost, GarageTuning tuning) => lost ? Perks.Whole(world, player, Perk.Repair, PriceOf(ship, true, tuning)) : ship.Price;
     }
 
     /// <summary>The ships the player owns (in the order they were first owned), the ones lost in a fight (still theirs, to repair cheaply), the class flown when Garage last looked,

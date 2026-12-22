@@ -25,6 +25,13 @@ namespace GD.Features.Jump.Sim
         public JumpTuning Tuning => tuning;
         /// <summary>How many ticks a charge takes.</summary>
         public int ChargeTicks => chargeTicks;
+        /// <summary>The same for a ship whose pilot's skills shorten it.</summary>
+        public int ChargeTicksOf(World world, int ship) => Perks.Whole(world, ship, Perk.JumpCharge, chargeTicks);
+
+        /// <summary>The ship has what a jump costs: a cell, or the skill that makes jumps free.</summary>
+        public bool CanPay(World world, int ship) => Perks.Has(world, ship, BigPerk.FreeJumps) || CellsOf(world, ship) >= 1;
+
+        void Pay(World world, int ship) { if (!Perks.Has(world, ship, BigPerk.FreeJumps)) cells.Get(ship).Count--; }
         /// <summary>The arcs of the system this Sim lays out.</summary>
         public JumpGate[] Gates { get; private set; }
 
@@ -46,7 +53,7 @@ namespace GD.Features.Jump.Sim
         public string WhyNot(World world, int ship, string system)
         {
             if (!(drives.Has(ship) && drives.Get(ship).Owned)) return tuning.NoDrive;
-            foreach (var g in Gates) if (g.Target == system) return CellsOf(world, ship) < 1 ? tuning.NoCell : null;
+            foreach (var g in Gates) if (g.Target == system) return !CanPay(world, ship) ? tuning.NoCell : null;
             return tuning.Uncharted;
         }
 
@@ -104,7 +111,7 @@ namespace GD.Features.Jump.Sim
             if (!d.Owned) { Note(sim, ship, ref d, JumpFeature.NoDrive); return; }
             var gate = GateOf(sim.World, ship);
             if (gate < 0) { Note(sim, ship, ref d, JumpFeature.NoArc); return; }
-            if (CellsOf(sim.World, ship) < 1) { Note(sim, ship, ref d, JumpFeature.NoCell); return; }
+            if (!CanPay(sim.World, ship)) { Note(sim, ship, ref d, JumpFeature.NoCell); return; }
             d.Charging = true; d.Charge = 0; d.Gate = gate;
             sim.Emit(new Event(JumpFeature.Charging, ship, value: gate));
         }
@@ -115,7 +122,7 @@ namespace GD.Features.Jump.Sim
             if (!drives.Has(ship)) return;
             ref var d = ref drives.Get(ship);
             d.Asking = false;
-            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || CellsOf(sim.World, ship) < 1) return;
+            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || !CanPay(sim.World, ship)) return;
             if (!sim.World.Bodies.Has(ship) || !Hole.Within(sim.World.Bodies.Get(ship).Pos, Hole.Radius * tuning.WarnFactor)) return;
             d.Asked = true; d.Armed = true;
         }
@@ -139,7 +146,7 @@ namespace GD.Features.Jump.Sim
                 var inside = Hole.Holds(pos);
                 var edge = inside != d.Inside;
                 d.Inside = inside;
-                var cell = CellsOf(world, id) >= 1;
+                var cell = CanPay(world, id);
                 if (!near) { d.Armed = false; d.Asked = false; d.Asking = false; }
                 else if (d.Crosses && cell && !d.Asked && !d.Armed) { d.Asked = true; d.Asking = true; }
                 if (!d.Crosses || !cell) d.Asking = false;
@@ -167,8 +174,8 @@ namespace GD.Features.Jump.Sim
         {
             if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; return; }
             if (++d.Charge < tuning.CrossTicks) return;
-            if (CellsOf(sim.World, ship) < 1) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
-            cells.Get(ship).Count--;
+            if (!CanPay(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
+            Pay(sim.World, ship);
             d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Jumps++;
             sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Hole));
         }
@@ -185,9 +192,9 @@ namespace GD.Features.Jump.Sim
             if (d.Holing) { Cross(sim, ship, ref d); return; }
             if (WasHit(sim, ship)) { Stop(sim, ship, ref d, JumpFeature.WasHit); return; }
             if (GateOf(sim.World, ship) != d.Gate) { Stop(sim, ship, ref d, JumpFeature.LeftArc); return; }
-            if (++d.Charge < chargeTicks) return;
-            if (CellsOf(sim.World, ship) < 1) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }   // the store emptied while it charged
-            cells.Get(ship).Count--;
+            if (++d.Charge < ChargeTicksOf(sim.World, ship)) return;
+            if (!CanPay(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }   // the store emptied while it charged
+            Pay(sim.World, ship);
             var gate = d.Gate;
             d.Charging = false; d.Charge = 0; d.Jumps++;
             sim.Emit(new Event(JumpFeature.Done, ship, point: JumpFeature.Direction(Gates[gate].Degrees), value: gate));

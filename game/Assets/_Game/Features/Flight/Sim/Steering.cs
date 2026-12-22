@@ -81,7 +81,7 @@ namespace GD.Features.Flight.Sim
             }
             b.Vel += accel * Simulation.Dt;
 
-            Heading.Follow(ref f.PrevHeading, ref f.Heading, b.Vel, turn, turnFrom);
+            Heading.Follow(ref f.PrevHeading, ref f.Heading, b.Vel, turn * Perks.Of(sim.World, id, Perk.Turning), turnFrom);
         }
 
         /// <summary>The speed a ship wants: its top speed, less as the point gets near (distance × approach). The Flight View sizes the engine fire by it.</summary>

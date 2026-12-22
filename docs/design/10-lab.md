@@ -12,7 +12,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - The Lab key opens the **Cellar** room alone over the whole screen (its own model, not the ship's small lab): a camera from the open south side, 45° from straight down, 40° field (`labview.json`).
 - **Displays:** every machine has its own display in the room, leaning toward the camera, and the game writes on it (`FaceCanvas`, as on the Garage's monitors). A collector's stands at its tank's right end: symbol, level, the tank as a bar in the gas's colour, its rate where there is room (else on the card), the time left while it upgrades (a shut one: dim, the level it opens at). The store's and the research's hang on the back wall, the crafter's and the queue's stand on the floor in front of them, the specimen tube's at its foot. Words are as large as the HUD's on a phone (size 2, never under 1.8), larger than that on a desktop; a time in orange is an upgrade's.
 - **Everything shows its level:** collectors and lying tanks 1 to 10 (bigger, more fans, more fittings), the crafter, the queue (a slot per job), the store (as many cells as it holds) and the research department 1 to 5; lines on the floor mark where the tanks, the queue and the research places grow. A shut collector shows level 1, dark. The **liquid is the gauge**: it runs along the glass as the tank fills, glowing in the gas's colour.
-- A press on a machine or its display **selects** it (never zooms): the display is lit in orange and a **card** opens on a big screen that comes down from the ceiling (`LabBoard`), always on the other side of the room than the machine, so it never covers it with what that machine does: a collector's amount, rate, time to full and upgrade; the crafter's recipes with Craft keys, its upgrade and the queue with take-out keys; the rack's and store's upgrade; the desk's and specimen's research topics with Study keys. A refusal says why at the card's foot, always in view; the line of news waits while a card is open.
+- A press on a machine or its display **selects** it (never zooms): the display is lit in orange and a big screen comes down from the ceiling (`LabBoard`), always on the other side of the room than the machine, so it never covers it. On it is the machine's **card**: a collector's amount, rate, time to full and upgrade; the crafter's recipes with Craft keys, its upgrade and the queue with take-out keys; the rack's and store's upgrade; the desk's and specimen's research topics with Study keys. A refusal says why at the card's foot, always in view; the line of news waits while a card is open.
 - The chosen gas's floor pipe lights up, and so do the pipes of the gases the crafting job uses.
 - One line at the bottom: what came in while away and what was made (until your first order), else the last refusal or the last thing finished. A dot on the Lab key tells something finished since you last looked. Phones: every key a finger high; a machine and its display are one press area.
 
@@ -27,7 +27,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 
 ### Time
 - The lab runs in real time: the Sim ticks 30 times a second; an hour is 108 000 ticks. Gas is counted in whole ticks, so an hour is the same on every machine.
-- **While the game is closed** it works for up to 8 hours (`offlineHours`): the save keeps when it closed, and the next start runs the time between in one step (from the server's clock when there is one). A test holds that 8 hours at once equal 8 hours of ticks.
+- **While the game is closed** it works for up to 8 hours (`offlineHours`; 16 with the skill Long shift, `08-progress.md` → Skills): the save keeps when it closed, and the next start runs the time between in one step (from the server's clock when there is one). A test holds that 8 hours at once equal 8 hours of ticks.
 
 ### What the player gets
 - **Fuel cells** bought at a station (`data/trade.json` `cellPrice`) or crafted. Nothing spends them yet; jumps are M6.
@@ -44,7 +44,6 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Alien drops** reach the lab when alien ships exist (M8): `lab.drop` has no sender yet, `lab.book` neither. A drop topic tells what the drop is for and where it sells best.
 - **Recipes unlocked later by missions** (today by level only).
 - **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
-- **The lab's keystone** on the skill board (Build branch): offline time 8 h → 16 h.
 - **Lab level 9 and level 10** each open one new research.
 - **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).
 - **Sunlighter research** in the Halo: one topic per Halo system (`03-universe-zones.md`).

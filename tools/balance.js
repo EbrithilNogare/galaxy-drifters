@@ -40,24 +40,28 @@ const CARRY = D.contracts[0].slots * Math.max(...D.contracts[0].deliver.amounts)
 const deliverAt = (me, pace, hour, jumps, rate = D.contracts[0].deliver.rate) => hour / (2 * (jumps * (SLOWEST * CROSS / pace + D.jump[0].chargeSeconds) + A.dock)) * Math.min(me.cargo, CARRY) * jumps * rate;
 const deliverPay = (me, pace, hour) => Math.max(...D.contracts[0].deliver.routes.map(r => deliverAt(me, pace, hour, r.jumps)));
 
+/** The skills (data/skills.json) a pilot has by a level, as if the points were spread evenly over the whole tree: a stat's sum times the share of the tree that is learned. */
+const TREE = D.skills.length, STEPS = {}; for (const s of D.skills) if (s.stat) STEPS[s.stat] = (STEPS[s.stat] || 0) + s.step;
+const skill = (stat, level) => 1 + STEPS[stat] / 100 * Math.min(1, (level - 1) / TREE);
 /** Coins per hour for every job one ship can do in one place. */
-function jobs(ship, mark, place) {
-  const me = S.stats(ship, fill(ship, mark)), where = PLACE[place], pace = me.speed * A.straight, hour = 3600 * A.busy, C = R.contracts;
+function jobs(ship, mark, place, level = 1) {
+  const me = S.stats(ship, fill(ship, mark)), k = stat => skill(stat, level), where = PLACE[place], pace = me.speed * k('speed') * A.straight, hour = 3600 * A.busy, C = R.contracts;
+  me.cargo *= k('cargo'); me.pickup /= k('pickup-time'); me.dps *= k('damage'); me.shield *= k('shield'); me.hull *= k('hull'); me.regen *= k('recharge');
   // mining: the galaxy's systems with rocks (not its black hole); rich = bigger rocks, so fewer rocks fill the cargo
   const field = D.universe.systems.filter(q => q.galaxy === place && !q.hole).map(q => {
-    const rocks = me.cargo / (R.loot.asteroid * q.rich), trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
-    return { rocks: trips * rocks, mine: trips * me.cargo * sum(q.ores, r => value(S.RES[r].tier)) / q.ores.length, best: trips * me.cargo * Math.max(...q.ores.map(r => value(S.RES[r].tier))) };
+    const rocks = me.cargo / (R.loot.asteroid * q.rich * k('ore')), trips = hour / (rocks * (A.rockGap / pace + A.look + A.pickup / me.pickup) + 2 * where.stationAway / pace + A.dock);
+    return { rocks: trips * rocks, mine: k('sell') * trips * me.cargo * sum(q.ores, r => value(S.RES[r].tier)) / q.ores.length, best: k('sell') * trips * me.cargo * Math.max(...q.ores.map(r => value(S.RES[r].tier))) };
   });
   const mine = sum(field, f => f.mine) / field.length, best = Math.max(...field.map(f => f.best)), rocks = sum(field, f => f.rocks) / field.length;
-  const deliver = deliverPay(me, pace, hour);
+  const deliver = k('pay') * deliverPay(me, pace, hour);
   const foes = enemiesIn(where).map(e => fight(me, e)), prey = foes.filter(e => e.win && !e.boss), most = f => Math.max(0, ...prey.map(f));
-  const loot = most(e => e.loot * hour / e.seconds), hunt = most(e => (e.loot + e.hp * C.hunt) * hour / e.seconds);
-  return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect, rocks, kills: most(e => hour / e.seconds) };
+  const loot = most(e => k('sell') * k('salvage') * e.loot * hour / e.seconds), hunt = most(e => (k('sell') * k('salvage') * e.loot + k('pay') * e.hp * C.hunt) * hour / e.seconds);
+  return { ship, foes, mine, best, loot, deliver, hunt, collect: mine * C.collect * k('pay'), rocks, kills: most(e => hour / e.seconds) };
 }
 /** What the player earns with the best of their ships. fast = a player who only does the best-paid thing. */
-function income({ owned, mark, place }, fast) {
+function income({ owned, mark, place, level }, fast) {
   return owned.map(ship => {
-    const j = jobs(ship, mark, place), contract = Math.max(j.deliver, j.hunt, fast ? j.best * R.contracts.collect : j.collect), day = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, X = R.xp;
+    const j = jobs(ship, mark, place, level), contract = Math.max(j.deliver, j.hunt, fast ? j.best * R.contracts.collect * skill('pay', level) : j.collect), day = fast ? { mine: 0, contract: 1, hunt: 0 } : B.day, X = R.xp;
     return { ...j, coins: day.mine * j.mine + day.contract * contract + day.hunt * j.loot,
       xp: (day.mine + day.contract / 3) * j.rocks * X.ore + day.contract * 60 * A.busy / A.contractMinutes * X.contract + day.hunt * j.kills * X.enemy };
   }).reduce((a, b) => b.coins > a.coins ? b : a);
@@ -65,11 +69,11 @@ function income({ owned, mark, place }, fast) {
 
 /** trick = somebody found a way to earn this many times more Lode. */
 function play(fast, trick = 1) {
-  const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship] };
+  const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship], level: 1 };
   const earn = (coins, level = 1) => { // works until the Lode and the level are there
     const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
     while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
-    hour += h; xp += g.xp * h; return h - early;
+    hour += h; xp += g.xp * h; now.level = S.levelOf(xp).level; return h - early;
   };
   return B.path.map(step => {
     const isNew = !now.owned.includes(step.ship), ship = S.SHIP[step.ship], from = hour, rate = income({ ...now, place: step.place }, fast).coins;
@@ -81,7 +85,7 @@ function play(fast, trick = 1) {
       const [id, m] = key.split(':'), more = Math.max(0, n - (have[key] || 0)); have[key] = (have[key] || 0) + more;
       modules += more * (S.modulePrice(id, +m) + sum(Object.entries(S.needsOf(id, +m)), ([r, k]) => k * value(S.RES[r].tier)));
     }
-    waited += earn(modules, S.MARK[step.mark].level); now.mark = step.mark;
+    waited += earn(modules * skill('buy', now.level), S.MARK[step.mark].level); now.mark = step.mark;
     return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: jobs(step.ship, step.mark, step.place).foes };
   });
 }

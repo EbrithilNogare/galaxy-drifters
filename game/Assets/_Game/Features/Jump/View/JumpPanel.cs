@@ -10,7 +10,9 @@ namespace GD.Features.Jump.View
     {
         public readonly string Name;
         public readonly float Degrees;
+        /// <summary>The fuel cells in the store; <see cref="Free"/>: this pilot's jumps cost none.</summary>
         public readonly int Cells, Lit, SecondsLeft;
+        public const int Free = -1;
 
         public JumpLook(string name, float degrees, int cells, int lit, int secondsLeft) { Name = name; Degrees = degrees; Cells = cells; Lit = lit; SecondsLeft = secondsLeft; }
 
@@ -33,7 +35,7 @@ namespace GD.Features.Jump.View
             int pad = R(12 * k), gap = R(12 * k), keyH = big ? Mathf.Max(tapMin + 8, R(60 * k)) : 48, keyW = Mathf.CeilToInt(Frames.HexWidth(keyH));
             float nameSize = ts * 1.6f;
             int segW = R(9 * k), segH = R(7 * k), segGap = R(2 * k), strip = Segments * segW + (Segments - 1) * segGap;
-            string cost = look.Cells > 0 ? "1 cell  -  " + look.Cells + " in store" : "No fuel cell";
+            string cost = look.Cells == JumpLook.Free ? "Free jump" : look.Cells > 0 ? "1 cell  -  " + look.Cells + " in store" : "No fuel cell";
             string left = look.SecondsLeft + " s";
             int colW = Mathf.Max(Mathf.Max(UiFont.WidthUnits(look.Name, nameSize), UiFont.WidthUnits("Jump to", ts)), Mathf.Max(UiFont.WidthUnits(cost, ts * .9f), strip + R(8 * k) + UiFont.WidthUnits("10 s", ts)));
             int w = pad + keyW + gap + colW + pad, h = pad + keyH + pad;

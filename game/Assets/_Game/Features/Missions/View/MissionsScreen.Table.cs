@@ -162,9 +162,10 @@ namespace GD.Features.Missions.View
                 var jumps = view.Hud.JumpsTo?.Invoke(scene.System) ?? 0;
                 if (jumps > 0)
                 {
-                    words = jumps == 1 ? "1 jump" : jumps + " jumps, " + jumps + " fuel cells";
+                    var free = Perks.Has(Sim.World, view.Player, BigPerk.FreeJumps);
+                    words = jumps == 1 ? "1 jump" : jumps + " jumps" + (free ? "" : ", " + jumps + " fuel cells");
                     var cells = Sim.World.Find<Cells>();
-                    if (cells != null && cells.Has(view.Player) && cells.Get(view.Player).Count < jumps) words += ", you have " + cells.Get(view.Player).Count;
+                    if (!free && cells != null && cells.Has(view.Player) && cells.Get(view.Player).Count < jumps) words += ", you have " + cells.Get(view.Player).Count;
                 }
             }
             if (name == null) return;

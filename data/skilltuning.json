@@ -1,0 +1,3 @@
+[
+  {"id": "default", "levels": 45, "bigAfter": 7, "resetCost": 50, "givers": [{"id": "oru", "event": "lair.beaten:oru"},{"id": "quiet", "event": "lair.beaten:quiet"},{"id": "night-shift", "event": "mission.done:night-shift"}]}
+]

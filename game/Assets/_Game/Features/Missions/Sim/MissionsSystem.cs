@@ -108,7 +108,7 @@ namespace GD.Features.Missions.Sim
             {
                 var res = tuning.Resources[rng.Next(tuning.Resources.Length)];
                 var n = tuning.Min + rng.Next(steps) * tuning.Step;
-                o.Offers.Add(new Job { Resource = res, N = n, Pay = MissionsFeature.Pay(data, tuning, market, res, n), Line = rng.Next(tuning.Lines.Length) });
+                o.Offers.Add(new Job { Resource = res, N = n, Pay = Perks.Whole(sim.World, id, Perk.Pay, MissionsFeature.Pay(data, tuning, market, res, n)), Line = rng.Next(tuning.Lines.Length) });
             }
             o.Offers.Sort((a, b) => a.Pay.CompareTo(b.Pay));
             OfferDeliver(sim, id, ref o);
@@ -217,6 +217,7 @@ namespace GD.Features.Missions.Sim
             if (wallets != null && wallets.Has(ship)) wallets.Get(ship).Earn(main.Lode);
             Antimatter.Give(sim.World, ship, main.Antimatter);
             sim.Emit(new Event(MissionsFeature.MissionDone, ship, main.Lode));
+            sim.Emit(new Event(MissionsFeature.DoneOf(main.Id), ship));
             if (main.Gives != null) sim.Emit(new Event(MissionsFeature.GaveOf(main.Gives), ship));
             if (main.Gives != null && main.Gives == tuning.Deliver?.Technology) o.OffersAt = 0;   // the Deliver contracts are offered at once
             if (o.Track == MissionsFeature.Main && MissionsFeature.Current(missions, o) == null) o.Track = o.Active.Count > 0 ? MissionsFeature.Contract(0) : null;

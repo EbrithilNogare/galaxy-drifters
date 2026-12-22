@@ -26,6 +26,11 @@ namespace GD.Features.Lab.Sim
         public readonly bool[] Finished, Owned;
         /// <summary>The percent every collector gathers more, from the research that is done; the place the lab is in (a number of <see cref="LabPlan.PlaceId"/>).</summary>
         public int GatherPercent, Place;
+        /// <summary>What the pilot's skills change, in percent (Core's <see cref="Perks"/>, read before every tick): not part of the lab's state.</summary>
+        public int SkillGas, SkillTank, SkillCraft, SkillStudy, SkillUpgrade;
+        /// <summary>The lab works this long while the game is closed: the data's hours, twice that with the skill.</summary>
+        public int OfflineHours => LongShift ? 2 * Plan.OfflineHours : Plan.OfflineHours;
+        public bool LongShift;
         /// <summary>Why the last command was refused (null when it worked), and how many were refused; grows with everything that changes the lab for the screen to redraw.</summary>
         public string Message;
         public int Refused, Version;
@@ -61,10 +66,12 @@ namespace GD.Features.Lab.Sim
         public int Machine(int machine) => Level[Plan.MachinePart(machine)];
         public int Slots => Plan.Slots(Machine(LabPlan.Rack));
         public int CellCapacity => Plan.StoreCapacity(Machine(LabPlan.Store));
-        public long Capacity(int gas) => Level[gas] == 0 ? 0 : Plan.Tank[gas][Level[gas] - 1] * LabPlan.Unit;
+        public long Capacity(int gas) => Level[gas] == 0 ? 0 : TankAt(gas, Level[gas]) * LabPlan.Unit;
+        /// <summary>What the tank holds at a level, in whole units.</summary>
+        public long TankAt(int gas, int level) => (long)Plan.Tank[gas][level - 1] * (100 + SkillTank) / 100;
         public int Units(int gas) => (int)(Gas[gas] / LabPlan.Unit);
         /// <summary>Sub-units one tick gathers into this tank: rate × place percent × (100 + research percent).</summary>
-        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + GatherPercent);
+        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + GatherPercent + SkillGas);
         /// <summary>Ticks until this tank is full at the rate it gathers now (rounded up): 0 when it is full or shut, -1 when it gathers nothing (the Lab screen says "Full in ..." from it).</summary>
         public long TicksToFull(int gas)
         {
@@ -80,9 +87,9 @@ namespace GD.Features.Lab.Sim
             for (int i = 0; i < QueueCount; i++) if (Plan.Makes[Queue[i]] == makes) n++;
             return n;
         }
-        public int CraftTicks(int recipe) => LabPlan.Ticks(Plan.RecipeMinutes[recipe], Plan.CrafterPercent, Machine(LabPlan.Crafter));
-        public int StudyTicks(int topic) => LabPlan.Ticks(Plan.TopicMinutes[topic], Plan.DeskPercent, Machine(LabPlan.Desk));
-        public int UpgradeTicks(int newLevel) => Plan.UpMinutes[newLevel - 2] * LabPlan.MinuteTicks;
+        public int CraftTicks(int recipe) => LabPlan.Ticks(Plan.RecipeMinutes[recipe], Plan.CrafterPercent, Machine(LabPlan.Crafter)) * (100 + SkillCraft) / 100;
+        public int StudyTicks(int topic) => LabPlan.Ticks(Plan.TopicMinutes[topic], Plan.DeskPercent, Machine(LabPlan.Desk)) * (100 + SkillStudy) / 100;
+        public int UpgradeTicks(int newLevel) => (int)((long)Plan.UpMinutes[newLevel - 2] * LabPlan.MinuteTicks * (100 + SkillUpgrade) / 100);
 
         // ---- Hash and state document
 

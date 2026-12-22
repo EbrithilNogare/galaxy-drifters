@@ -51,6 +51,7 @@ namespace GD.Features.Mining.View
             var notes = view.Notes;
             view.Hud.Stat(HudSlots.Cargo, (sim, player) => Cargo(sim, player, notes.Coming(sim)));
             foreach (var field in view.Data.Get(OreField.Topic())) view.Hud.Field(new FieldSketch(field.System, field.Ores));   // the Map colours the rocks by their ore
+            CargoWindow.Start(view, self.transform);
             view.Driver.Ticked += self.Tick;
             self.Draw();
             return self;

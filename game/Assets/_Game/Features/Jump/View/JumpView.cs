@@ -96,10 +96,10 @@ namespace GD.Features.Jump.View
             else
             {
                 var g = jumps.Gates[gate];
-                int lit = state.Charging ? Mathf.Clamp(Mathf.CeilToInt(JumpPanel.Segments * (state.Charge + 1f) / jumps.ChargeTicks), 1, JumpPanel.Segments) : 0;
-                int left = state.Charging ? Mathf.CeilToInt((jumps.ChargeTicks - state.Charge) / (float)Simulation.TickRate) : 0;
-                var cells = Mathf.Min(jumps.CellsOf(world, view.Player), 9999);
-                Show(1L + gate + 8L * (cells + 10000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
+                int lit = state.Charging ? Mathf.Clamp(Mathf.CeilToInt(JumpPanel.Segments * (state.Charge + 1f) / jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player)), 1, JumpPanel.Segments) : 0;
+                int left = state.Charging ? Mathf.CeilToInt((jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player) - state.Charge) / (float)Simulation.TickRate) : 0;
+                var cells = Perks.Has(world, view.Player, BigPerk.FreeJumps) ? JumpLook.Free : Mathf.Min(jumps.CellsOf(world, view.Player), 9999);
+                Show(1L + gate + 8L * (cells + 1 + 20000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
             }
             Notice(state);
             if (!Look(state, jumps, dt < 0f ? Time.unscaledDeltaTime : dt)) Flash(state, jumps.Tuning.CrossTicks);
@@ -186,7 +186,7 @@ namespace GD.Features.Jump.View
             if (state.Charging)
             {
                 crossing = state.Holing;
-                lookP = Mathf.Clamp01((state.Charge + 1f) / (state.Holing ? jumps.Tuning.CrossTicks : jumps.ChargeTicks));
+                lookP = Mathf.Clamp01((state.Charge + 1f) / (state.Holing ? jumps.Tuning.CrossTicks : jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player)));
                 lookStrength = state.Holing ? 1f : 0f;
             }
             else lookP = Mathf.Max(0f, lookP - 3f * Time.unscaledDeltaTime);   // a charge cut short ebbs away

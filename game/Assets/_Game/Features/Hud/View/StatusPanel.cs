@@ -3,6 +3,7 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GD.Features.Hud.View
 {
@@ -10,7 +11,7 @@ namespace GD.Features.Hud.View
     /// the stat's icon and a slanted bar with "value/max" inside, the slashes in one column (<see cref="UiStatRow"/>; the user's round 3 picks). A hit flashes the bar's edge and leaves a pale lag that drains,
     /// HP growing back runs chevrons and a soft light through it, a full hold turns the cargo row amber with hazard stripes; no number ever jumps. Lode and Antimatter under the panel, each with its picture;
     /// then the features' small lines (the mission tracked). Every number is read from <see cref="HudSlots"/>; a row nobody provides is left out and the others close up (its feature is not in the game).
-    /// Level and Lode show 1 and 0 until their features put a number there. Taps on it do nothing and never fly the ship.</summary>
+    /// Level and Lode show 1 and 0 until their features put a number there. The badge and the cargo row are keys (<see cref="HudSlots.LevelPress"/>, <see cref="HudSlots.CargoPress"/>); other taps on it do nothing and never fly the ship.</summary>
     sealed class StatusPanel
     {
         public const int X = 8, Y = 8;
@@ -21,6 +22,7 @@ namespace GD.Features.Hud.View
         readonly List<UiText> lines = new List<UiText>();
         LevelBadge level;
         UiText lodeText, amText;
+        Image cargoGlow;
         float lodeX, rowsTop, rowStep;
         int shownMask = -1;
         string shownLode, shownAm;
@@ -60,6 +62,7 @@ namespace GD.Features.Hud.View
             for (var i = 0; i < Rows; i++)
                 self.rows[i] = Kit.StatRow(root.Art, rx, self.rowsTop + i * self.rowStep, RowW(big), rh, barH, icons[i], Palette.Of(kinds[i]), .8f * zf, numbers,
                     hits: i < 2, repairs: i == 0 || i == 3, fills: i == 3);   // HP and the shield show hits; HP a repair and the hold a pickup (the shield's own recharge is no news); the hold its fullness
+            if (slots.CargoPress != null) self.cargoGlow = CargoKey(self.rows[3].transform, RowW(big), rh, Mathf.Max(rh + 6, big ? slots.TapMin : 0), () => slots.CargoPress());
             float my = Y + h + 8 * zf, ic = 16 * zf;
             Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
             slots.StatusBottom = my + ic + 4 * zf;
@@ -78,6 +81,21 @@ namespace GD.Features.Hud.View
             self.shownLode = null;
             self.shownAm = null;
             return self;
+        }
+
+        /// <summary>The cargo row as a key, a finger high on a phone (the rows round it are no keys), with a soft light while its window is open.</summary>
+        static Image CargoKey(Transform row, int w, int rowH, int h, UnityEngine.Events.UnityAction click)
+        {
+            var glow = Kit.Cut(row, -3, -1, w + 6, rowH + 2, 4, new FrameStyle(Palette.A(Palette.Chosen, .8f), Palette.A(Palette.Chosen, .14f)));
+            glow.raycastTarget = false; glow.enabled = false;
+            glow.transform.SetAsFirstSibling();
+            var area = Parts.Catcher(row, 0, (rowH - h) / 2, w, h);
+            area.name = "Cargo key";
+            var key = area.gameObject.AddComponent<Button>();
+            key.transition = Selectable.Transition.None;
+            key.navigation = new Navigation { mode = Navigation.Mode.None };
+            key.onClick.AddListener(click);
+            return glow;
         }
 
         public bool Flashing(int stat) => stat < Rows ? rows[stat].Flashing : juice.Flashing(stat);
@@ -101,6 +119,7 @@ namespace GD.Features.Hud.View
             var n = lv.HasValue ? (int)lv.Value.value : 1;
             level.Set(n, xp?.value ?? 0, xp?.max ?? 1, slots.Rank?.Invoke(n));
             level.Light(slots.LevelOpen);
+            if (cargoGlow && cargoGlow.enabled != slots.CargoOpen) cargoGlow.enabled = slots.CargoOpen;
             var lode = slots.ReadStat(HudSlots.Lode, sim, player);
             var text = UiWords.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
             if (text != shownLode)

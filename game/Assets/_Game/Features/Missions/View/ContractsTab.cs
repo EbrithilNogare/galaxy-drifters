@@ -119,12 +119,12 @@ namespace GD.Features.Missions.View
             {
                 jy = 3 * z; ty = (row - 7 * z) / 2f;
                 Chip(plate.transform, ready, cJob, 12 * z);
-                if (taken) Progress(plate.transform, cJob, 23 * z, Mathf.Min(120 * z, (zones ? cZone : cPays - UiFont.WidthUnits("9999 LD", z)) - cJob - 12 * z), 3 * z, Have(j), Need(j));
+                if (taken) Progress(plate.transform, cJob, 23 * z, Mathf.Min(120 * z, (zones ? cZone : cPays - UiFont.WidthUnits("9999 LD", z)) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
             }
             else
             {
                 Chip(plate.transform, ready, cJob + UiFont.WidthUnits(job, z) + 8 * z, ty - z);
-                if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, Have(j), Need(j));
+                if (taken) Progress(plate.transform, cJob, (int)ty + 9 * z, Mathf.Min(120 * z, (route ? cRoute : cZone) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
             }
             Kit.Text(plate.transform, job, cJob, jy, Palette.White, z);
             if (route) Kit.Text(plate.transform, dest != null ? t.From + " > " + dest.Name : SystemName() + " > " + t.From, cRoute, ty, Palette.Normal, z);
@@ -178,6 +178,9 @@ namespace GD.Features.Missions.View
             openTo = y + eh;
             return y + eh;
         }
+
+        /// <summary>What is picked up for the taken contract of row <paramref name="id"/> (-2 - i).</summary>
+        int Aboard(in Orders o, int id) => Picked(o, MissionsFeature.Contract(-2 - id));
 
         /// <summary>The bar of a contract taken: the pieces handed in; a delivery is half done once its goods are aboard.</summary>
         static int Have(in Job j) => j.Delivers ? (j.Aboard ? 1 : 0) : j.Done;

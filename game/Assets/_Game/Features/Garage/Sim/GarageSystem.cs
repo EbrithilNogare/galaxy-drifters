@@ -75,7 +75,7 @@ namespace GD.Features.Garage.Sim
             var lost = g.HasLost(ship.Id);
             var level = Rank.LevelOf(sim.World, player);
             if (!GarageFeature.Meets(ship, lost, level)) return "Needs level " + ship.Level + ".";
-            var price = GarageFeature.PriceOf(ship, lost, tuning);
+            var price = GarageFeature.PriceFor(sim.World, player, ship, lost, tuning);
             var wallets = sim.World.Find<Wallet>();   // Trade keeps the lode; without it nobody here takes money
             if (wallets == null || !wallets.Has(player)) return "Nobody here takes lode.";
             if (!wallets.Get(player).TryPay(price)) return "Not enough lode.";
@@ -91,7 +91,7 @@ namespace GD.Features.Garage.Sim
             if (!g.Owns(ship.Id)) return g.HasLost(ship.Id) ? "That ship was lost. Repair it first." : "You do not own this ship.";
             if (world.Ships.Get(player).Class == ship.Id) return "You are flying it.";
             var holds = world.Find<Hold>();   // Mining's; the new ship's own hold before modules is what surely fits
-            if (holds != null && holds.Has(player) && holds.Get(player).Items.Total > ship.Cargo) return "Its hold is too small for your cargo. Sell first.";
+            if (holds != null && holds.Has(player) && holds.Get(player).Items.Total > Perks.Whole(world, player, Perk.Cargo, (int)ship.Cargo)) return "Its hold is too small for your cargo. Sell first.";
             world.Ships.Get(player).Class = ship.Id;
             g.Flown = ship.Id;
             sim.Emit(new Event(GarageFeature.Boarded, player));

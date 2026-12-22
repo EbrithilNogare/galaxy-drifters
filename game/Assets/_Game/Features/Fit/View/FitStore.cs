@@ -38,16 +38,22 @@ namespace GD.Features.Fit.View
             var after = WithHeld(ship.Shape, stock, fitting);
             FitReport? next = after == null ? (FitReport?)null : rules.Report(cls, after);
             var most = FitLimits.Most(rules, cls);
+            // with the pilot's skills, as the HUD shows them
+            var world = view.Driver.Sim.World;
+            ShipStats On(in FitReport r) => Perks.On(world, view.Player, r.Stats);
+            ShipStats has = On(now), can = On(most);
+            var then = next.HasValue ? On(next.Value) : (ShipStats?)null;
+            var hull = Perks.Whole(world, view.Player, Perk.Hull, (int)ship.Hull);
             var rows = new (string icon, BarKind? kind, Color32 colour, float value, float max, float? then, bool less)[]
             {
-                ("Hp", BarKind.Hp, default, ship.Hull, ship.Hull, null, false),
-                ("Shield", BarKind.Shield, default, now.Stats.Shield, most.Stats.Shield, next?.Stats.Shield, false),
+                ("Hp", BarKind.Hp, default, hull, hull, null, false),
+                ("Shield", BarKind.Shield, default, has.Shield, can.Shield, then?.Shield, false),
                 ("Energy", BarKind.Energy, default, now.Energy, most.Energy, next?.Energy, false),
                 ("Power", BarKind.Energy, default, now.Use, Mathf.Max(1f, (next ?? now).Supply), next?.Use, true),
-                ("Cargo", BarKind.Cargo, default, now.Stats.Cargo, most.Stats.Cargo, next?.Stats.Cargo, false),
-                ("Speed", null, Palette.Holo, now.Stats.Speed, most.Stats.Speed, next?.Stats.Speed, false),
-                ("Laser", BarKind.Hp, default, now.Stats.Dps, most.Stats.Dps, next?.Stats.Dps, false),
-                ("Regen", BarKind.Shield, default, now.Stats.Regen, most.Stats.Regen, next?.Stats.Regen, false),
+                ("Cargo", BarKind.Cargo, default, has.Cargo, can.Cargo, then?.Cargo, false),
+                ("Speed", null, Palette.Holo, has.Speed, can.Speed, then?.Speed, false),
+                ("Laser", BarKind.Hp, default, has.Dps, can.Dps, then?.Dps, false),
+                ("Regen", BarKind.Shield, default, has.Regen, can.Regen, then?.Regen, false),
             };
             int gap = Mathf.RoundToInt(8 * zt), cw = (w - 3 * gap) / 4, rh = Mathf.RoundToInt(15 * zt), bh = Mathf.RoundToInt(10 * zt), deltaW = Mathf.RoundToInt(30 * zt);
             int numbers = UiFont.WidthUnits("/00000", .8f * zt) + Mathf.RoundToInt(2 * zt), end = Mathf.RoundToInt(3 * zt);

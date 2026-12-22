@@ -12,6 +12,8 @@ namespace GD.Core.Sim
         public int Taken;
         /// <summary>How many ticks the break-up lasts, written when a ship reaches it (a Pickup Booster shortens it); 0 = <see cref="PickupTuning.BreakTicks"/>.</summary>
         public int Break;
+        /// <summary>A wreck, not a rock (whoever makes it says so): which skill makes its break-up shorter.</summary>
+        public bool IsWreck;
 
         /// <summary>The ticks this thing breaks up for.</summary>
         public readonly int Ticks(PickupTuning t) => Break > 0 ? Break : t.BreakTicks;
@@ -178,9 +180,11 @@ namespace GD.Core.Sim
             var thing = e.Queue[0];
             var at = world.Bodies.Get(thing).Pos;
             var boost = world.Stats.Has(ship) ? world.Stats.Get(ship).PickupBoost : 0f;   // a Pickup Booster: the ship takes things from that much further away (it stops earlier) and they break up that much quicker (0 = the data's reach and time)
-            if ((at - here).Length <= Range(world.Ships.Get(ship).Class, world.Pickups.Get(thing).Radius, boost))
+            if ((at - here).Length <= Range(world.Ships.Get(ship).Class, world.Pickups.Get(thing).Radius, (1f + boost) * Perks.Of(world, ship, Perk.PickupReach) - 1f))
             {
-                world.Pickups.Get(thing).Break = boost > 0f ? System.Math.Max(1, (int)(breakTicks / (1f + boost) + 0.5f)) : 0;
+                ref var pickup = ref world.Pickups.Get(thing);
+                var faster = (1f + boost) / Perks.Of(world, ship, pickup.IsWreck ? Perk.Loot : Perk.PickupTime);
+                pickup.Break = faster > 1f ? System.Math.Max(1, (int)(breakTicks / faster + 0.5f)) : 0;
                 sim.Emit(new Event(Pickups.Reached, ship, thing, at));
                 Pop(ref e);
                 if (e.Count == 0) { Stop(sim, ship); e.Active = false; }

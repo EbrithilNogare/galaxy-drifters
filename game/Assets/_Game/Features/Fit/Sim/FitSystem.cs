@@ -71,7 +71,7 @@ namespace GD.Features.Fit.Sim
             var draw = fight ? report.Use : 0f;
             b.Charge = Math.Max(0f, Math.Min(b.Max, b.Charge + (report.Supply - draw) * Simulation.Dt));
             b.Power = fight && b.Charge <= 0f && draw > report.Supply ? report.Low : 1f;
-            var s = report.Stats;
+            var s = Perks.On(sim.World, id, report.Stats);
             if (b.Power >= 1f) return s;
             s.Dps *= b.Power; s.Regen *= b.Power;
             s.Speed *= b.Power;
@@ -166,7 +166,7 @@ namespace GD.Features.Fit.Sim
                 else if (c.Type == FitFeature.Take) no = rules.Take(shape, next, (int)c.Point.X);
                 else if (c.Type == FitFeature.Move) no = rules.Move(shape, next, (int)c.Point.X, (int)c.Point.Y);
                 else return;
-                if (no == null) no = Overloaded(c.Entity, ship.Class, next);
+                if (no == null) no = Overloaded(world, c.Entity, ship.Class, next);
             }
             if (no != null) { f.Message = no; f.Refused++; return; }
             setup.Fitting = next;
@@ -183,10 +183,10 @@ namespace GD.Features.Fit.Sim
             return no;
         }
 
-        string Overloaded(int ship, string shipClass, List<Placed> next)
+        string Overloaded(World world, int ship, string shipClass, List<Placed> next)
         {
             if (holds == null || !holds.Has(ship)) return null;
-            return holds.Get(ship).Items.Total > rules.Report(shipClass, next).Stats.Cargo ? "Your cargo would not fit any more." : null;
+            return holds.Get(ship).Items.Total > Perks.Whole(world, ship, Perk.Cargo, (int)rules.Report(shipClass, next).Stats.Cargo) ? "Your cargo would not fit any more." : null;
         }
     }
 }

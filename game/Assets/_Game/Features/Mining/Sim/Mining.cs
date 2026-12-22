@@ -29,8 +29,10 @@ namespace GD.Features.Mining.Sim
         public string Ore;
         public int Left;
         public float Cells;
+        /// <summary>The ore a skill adds is in it already.</summary>
+        public bool Opened;
 
-        internal static ulong Hash(ulong h, in Rock r) => SimHash.Mix(SimHash.Mix(SimHash.Text(h, r.Ore), (ulong)(uint)r.Left), SimHash.Bits(r.Cells));
+        internal static ulong Hash(ulong h, in Rock r) => SimHash.Mix(SimHash.Mix(SimHash.Text(h, r.Ore), (ulong)(uint)r.Left | (r.Opened ? 1ul << 32 : 0ul)), SimHash.Bits(r.Cells));
 
         internal static void State(in Rock r, Json e) => e.Add("rock", Json.Of(r.Ore ?? "")).Add("left", Json.Of(r.Left)).Add("cells", SimHash.ToJson(r.Cells));
     }

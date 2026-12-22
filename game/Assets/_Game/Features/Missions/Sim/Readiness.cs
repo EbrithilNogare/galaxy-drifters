@@ -60,7 +60,7 @@ namespace GD.Features.Missions.Sim
                 else if (ship.Capacity >= n.Cargo) rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Fix, "Sell or hand in something: " + Num(n.Cargo - room) + " more room"));
                 else rows.Add(Row("Hold room", n.Cargo, room, ReadyState.Fix, "Fit Cargo modules in the grid"));
             }
-            if (n.Fuel > 0)
+            if (n.Fuel > 0 && !ship.FreeJumps)
             {
                 if (ship.Fuel >= n.Fuel) rows.Add(Row("Fuel cells", n.Fuel, ship.Fuel, ReadyState.Ok, null));
                 else rows.Add(Row("Fuel cells", n.Fuel, ship.Fuel, ReadyState.Fix, ship.FuelMax < n.Fuel ? "Upgrade the Cell store in the Lab" : n.Fuel - ship.Fuel == 1 ? "Buy one at a station or craft one in the Lab" : "Buy " + Num(n.Fuel - ship.Fuel) + " at a station or craft them in the Lab"));

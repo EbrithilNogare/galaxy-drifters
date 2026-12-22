@@ -109,6 +109,7 @@ namespace GD.Features.Mining.Sim
             ref var hold = ref holds.Get(ship);
             ref var r = ref rocks.Get(rock);
             var room = hold.Capacity - hold.Items.Total;
+            if (!r.Opened) { r.Opened = true; r.Left = Perks.Pieces(sim.World, ship, Perk.Ore, r.Left, sim.Rng); }   // once per rock, also when it is taken in two goes
             var n = Math.Min(r.Left, Math.Max(0, room));
             if (n < r.Left) sim.Emit(new Event(Mining.Full, ship, rock));
             if (n <= 0) return;

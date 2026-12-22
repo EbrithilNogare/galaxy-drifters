@@ -114,6 +114,7 @@ namespace GD.Features.Lairs.Sim
             Array.Clear(l.Drones, 0, l.Drones.Length);
             for (int m = 0; m < l.Fuse.Length; m++) l.Fuse[m] = Lair.Gone;
             l.Boss = 0; l.Storm = 0f; l.Stock = 0; l.Back = plan.BackTicks; l.Died = WallClock.Second(sim);
+            if (killer != 0) sim.Emit(new Event(LairsFeature.BeatenOf(plan.Id), killer));
             sim.Emit(new Event(LairsFeature.Fell, killer, boss, where, killer != 0 ? plan.Lode : 0));
         }
 

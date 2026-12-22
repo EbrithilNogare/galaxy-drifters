@@ -88,6 +88,18 @@ namespace GD.Features.Jump.Tests
         }
 
         [Test]
+        public void ThePilotWhoseJumpsAreFreeCrossesWithNoCell()
+        {
+            var sim = Game(out var p, out _, cells: 0);
+            sim.World.Perks.Set(p, new Perks { Percent = new int[Perks.Ids().Length], Big = 1 << (int)BigPerk.FreeJumps });
+            Put(sim, p, 14f);
+            sim.Step(1);
+            Assert.That(Drive(sim, p).Asking, Is.True, "the hole asks");
+            Confirm(sim, p);
+            Assert.That((UntilDone(sim, 400, out _), CellsOf(sim, p)), Is.EqualTo((T.CrossTicks, 0)));
+        }
+
+        [Test]
         public void JustOutsideTheHoleNothingHappensAndTheEdgeCounts()
         {
             var sim = Game(out var p, out _);

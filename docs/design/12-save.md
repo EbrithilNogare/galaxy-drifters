@@ -5,7 +5,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 12)
+### What is in it (version 13)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), and the class flown (`fly`).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
@@ -19,14 +19,15 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `ach` (version 5, `08-progress.md`): ids earned (at most 32) and counters above zero (at most 24).
 - `daily` (version 9, `08-progress.md`): calendar day numbers of the player's own clock (days since 1970; `b` the first start, `s` the latest seen, `t` the day the last reward was taken, `n` its place in the row), `w` a reward waits, `u` the first main mission is done. A new save is all zeros.
 - `lairs` (version 12, `03-universe-zones.md` → Lairs; no key when no boss is away): each boss that is away and the unix second it died, "oru 1765431000,quiet 1765432000" (at most 8, none twice).
-- Not saved: skills (not built), the graphics choices (PlayerPrefs on the device).
+- `skills` (version 13, `08-progress.md` → Skills; no key when there is nothing): "skills learned,what gave a point once,resets", ids separated by spaces (at most 128 and 64). A boss away in `lairs` or a mission done in `miss` counts as a giver too, so an old save gets its points.
+- Not saved: the graphics choices (PlayerPrefs on the device).
 
 ### Format: JSON with short strings for what repeats
 - **A fitting** is one string: per module a letter for the kind (upper case = as placed, lower case = turned), its mark digit and its cell as 2 base-36 digits. `A100b101C102` = kind A mark 1 in cell 00, kind B mark 1 turned in cell 01, kind C mark 1 in cell 02. Kind letters come from `modules[]` order and are never reused. Cell numbers continue after the inner grid: engine slots, then laser slots. The cell is the anchor only; footprints and overlaps are checked by Fit when it loads.
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
 - **The lab** is short strings too (`lv`, `mv` one character per level, 0–9 then `a` for 10; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes), 12→13 (no skills; nothing changes). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:
@@ -48,7 +49,6 @@ Writing brings every count back inside the limits: a save at a limit that earns 
 
 ## Planned
 - Each of these joins as the next version, with an upgrade step; no guessed shape is frozen before its feature exists:
-  - **skills learned** (M7), about 0.8 KB;
   - **settings** (GUI choices in the save instead of the device), about 0.3 KB;
   - **missions** at full size (30 active, 100 done), about 2.3 KB;
 - Together about 5 KB; the worst case with everything stays under 10 KB, inside the 16 KB cap.

@@ -122,7 +122,7 @@ namespace GD.Features.Trade.Sim
                 var n = items.AmountAt(i);
                 if (n <= 0 || (only != null && items.IdAt(i) != only)) continue;
                 var tier = Resource.Find(data, items.IdAt(i)).Tier;
-                var lode = tuning.Worth(tier, n);
+                var lode = Perks.Whole(sim.World, c.Entity, Perk.Sell, tuning.Worth(tier, n));
                 items.Add(items.IdAt(i), -n);
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));

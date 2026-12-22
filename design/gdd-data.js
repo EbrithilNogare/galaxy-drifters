@@ -43,7 +43,7 @@ window.GDD = {
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloudsave",  deps: [],                    milestone: "M6", desc: "The device save copied to the server (the guest save, or the account save while signed in; the newer copy wins, silently) and the Account screen" },
       { id: "lab",        deps: [],                    milestone: "M1", desc: "Gas collectors, fuel cells and module parts, research; offline up to 8 h (first slice: the whole lab)" },
-      { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "Hexagon skill board, keystones" },
+      { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "The skill honeycomb in the lab (data/skills.json): a point a level, boss and mission; a skill needs a learned neighbour of its colour; six big skills; what they change is Core's Perks" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
       { id: "story",      deps: ["missions"],          milestone: "M7", desc: "Story missions, the Sunlighter base, paints" },
       { id: "achievements", deps: [],                  milestone: "M1", desc: "Pictures for the player, no effect in the game: counters fed by the events data/achcounts.json names, goals, the kind-dial screen in Settings, a popup, saved in the save" },
@@ -157,25 +157,8 @@ window.GDD = {
     { id: "myriad", name: "Myriad", evolved: "Swarm intelligence: no ship, only a thousand shards that agree", look: "Swarm: dozens of small identical tetra shards flying as one shape", hull: ["#202020", "#484848", "#8c8c8c"], art: ["iron", "plate", "steel", "green"], accent: "#5aff5a" },
     { id: "sparr", name: "Sparr", evolved: "Zero-gravity web spinners: all structure, no walls", look: "Trusses: open triangle frames with pods hung at the nodes", hull: ["#1c1c1c", "#4a3a2a", "#8a6a4a"], art: ["black", "umber", "sand", "amber"], accent: "#ffcc00" },
   ],
-  // Skill board (2026-12-18): six spokes from the middle, each a chain of 10 small nodes taken in order, then its keystone; 66 points = the whole board by the end of the year.
-  // A node: stat, step per point (% of today's value; minus = less), n points in a row. No XP or Antimatter boosts (they would break the year plan).
-  skills: {
-    points: { levels: 45, bosses: 8, bounties: 5, missions: 8, missionsAre: "the last mission of each chapter (4) and side thread (3), and the Night shift chain" },
-    branches: [
-      { id: "mining",  name: "Mining",  keystone: "Mining robot: a module that picks up nearby rocks while on",
-        nodes: [{ stat: "pickup speed", step: 5, n: 3 }, { stat: "pickup reach", step: 5, n: 2 }, { stat: "ore per rock", step: 4, n: 3 }, { stat: "cargo", step: 5, n: 2 }] },
-      { id: "combat",  name: "Combat",  keystone: "Cloak: 30 s invisible for 20 xenon, firing ends it",
-        nodes: [{ stat: "laser damage", step: 3, n: 3 }, { stat: "shield", step: 4, n: 2 }, { stat: "hull", step: 4, n: 2 }, { stat: "laser range", step: 3, n: 2 }, { stat: "shield recharge", step: 5, n: 1 }] },
-      { id: "flight",  name: "Flight",  keystone: "Free jumps: a jump costs no fuel cell",
-        nodes: [{ stat: "top speed", step: 3, n: 3 }, { stat: "turning", step: 5, n: 2 }, { stat: "jump charge time", step: -8, n: 3 }, { stat: "rim damage", step: -10, n: 2 }] },
-      { id: "build",   name: "Build",   keystone: "Long shift: the lab works 16 h offline (was 8 h)",
-        nodes: [{ stat: "gas collecting", step: 5, n: 3 }, { stat: "craft time", step: -5, n: 3 }, { stat: "research time", step: -5, n: 2 }, { stat: "gas tank size", step: 10, n: 2 }] },
-      { id: "trade",   name: "Trade",   keystone: "Earth and back: jump to Earth Station and from there back to where you were",
-        nodes: [{ stat: "sell price", step: 2, n: 3 }, { stat: "buy price", step: -2, n: 3 }, { stat: "contract pay", step: 4, n: 2 }, { stat: "repair cost", step: -10, n: 2 }] },
-      { id: "science", name: "Science", keystone: "Plain speech: ships whose language you know warn you first (their alert lasts 3 times as long)",
-        nodes: [{ stat: "salvage drops", step: 4, n: 3 }, { stat: "sensor range", step: 5, n: 3 }, { stat: "lab upgrade time", step: -5, n: 2 }, { stat: "wreck looting time", step: -10, n: 2 }] },
-    ],
-  },
+  // The skill honeycomb lives in data/skills.json, skillbranches.json, skillstats.json and skilltuning.json. Points in a year: 45 levels, 8 bosses, 5 named bounties and 8 missions (the last of each chapter (4) and
+  // side thread (3), and the Night shift chain) = 66, the whole tree; skilltuning.json lists the givers that are built. No XP or Antimatter skills (they would break the year plan).
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (a built one: data/lairs.json, foes.json, loot.json). of = faction or species, at = system of its lair.
   bosses: [
     { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence", lair: "oru" },

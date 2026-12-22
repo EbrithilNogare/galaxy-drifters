@@ -3031,7 +3031,7 @@ window.GDD_DATA = {
    ],
    "grow": 10,
    "mult": 3.2,
-   "price": 1000,
+   "price": 1200,
    "parts": 5,
    "color": "#ffb03a"
   }
@@ -4693,7 +4693,7 @@ window.GDD_DATA = {
    "size": "Mid",
    "role": "Transporter",
    "level": 10,
-   "price": 410000,
+   "price": 430000,
    "floors": 2,
    "w": 3,
    "h": 6,
@@ -4710,7 +4710,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Speed",
    "level": 14,
-   "price": 835000,
+   "price": 900000,
    "floors": 2,
    "w": 3,
    "h": 7,
@@ -4727,7 +4727,7 @@ window.GDD_DATA = {
    "size": "Big",
    "role": "Transporter",
    "level": 20,
-   "price": 2000000,
+   "price": 2150000,
    "floors": 2,
    "w": 4,
    "h": 8,
@@ -4744,7 +4744,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "All-round",
    "level": 25,
-   "price": 3145000,
+   "price": 3500000,
    "floors": 2,
    "w": 5,
    "h": 8,
@@ -4761,7 +4761,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Speed",
    "level": 30,
-   "price": 4150000,
+   "price": 4600000,
    "floors": 2,
    "w": 4,
    "h": 6,
@@ -4778,7 +4778,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Fighter",
    "level": 35,
-   "price": 5870000,
+   "price": 6600000,
    "floors": 2,
    "w": 4,
    "h": 7,
@@ -4795,7 +4795,7 @@ window.GDD_DATA = {
    "size": "Max",
    "role": "Transporter",
    "level": 40,
-   "price": 7730000,
+   "price": 8600000,
    "floors": 3,
    "w": 5,
    "h": 9,
@@ -5109,6 +5109,834 @@ window.GDD_DATA = {
     {
      "module": "pickup",
      "mark": 2
+    }
+   ]
+  }
+ ],
+ "skillbranches": [
+  {
+   "id": "mining",
+   "name": "Mining",
+   "color": "#ffb347"
+  },
+  {
+   "id": "combat",
+   "name": "Combat",
+   "color": "#ff7a70"
+  },
+  {
+   "id": "flight",
+   "name": "Flight",
+   "color": "#5fe0ff"
+  },
+  {
+   "id": "build",
+   "name": "Build",
+   "color": "#5fe08a"
+  },
+  {
+   "id": "trade",
+   "name": "Trade",
+   "color": "#c98bff"
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "color": "#7aa8ff"
+  }
+ ],
+ "skills": [
+  {
+   "id": "mining-1",
+   "branch": "mining",
+   "stat": "pickup-time",
+   "step": -5,
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "mining-2",
+   "branch": "mining",
+   "stat": "pickup-time",
+   "step": -5,
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "id": "mining-3",
+   "branch": "mining",
+   "stat": "ore",
+   "step": 4,
+   "at": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "mining-4",
+   "branch": "mining",
+   "stat": "pickup-reach",
+   "step": 5,
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "id": "mining-5",
+   "branch": "mining",
+   "stat": "pickup-time",
+   "step": -5,
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "id": "mining-6",
+   "branch": "mining",
+   "stat": "ore",
+   "step": 4,
+   "at": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "mining-7",
+   "branch": "mining",
+   "stat": "pickup-reach",
+   "step": 5,
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "id": "mining-8",
+   "branch": "mining",
+   "stat": "cargo",
+   "step": 5,
+   "at": [
+    3,
+    1
+   ]
+  },
+  {
+   "id": "mining-9",
+   "branch": "mining",
+   "stat": "cargo",
+   "step": 5,
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "mining-10",
+   "branch": "mining",
+   "stat": "ore",
+   "step": 4,
+   "at": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "robot",
+   "branch": "mining",
+   "name": "Mining robot",
+   "says": "A module that picks up nearby rocks while it is on",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "id": "combat-1",
+   "branch": "combat",
+   "stat": "damage",
+   "step": 3,
+   "at": [
+    1,
+    -1
+   ]
+  },
+  {
+   "id": "combat-2",
+   "branch": "combat",
+   "stat": "damage",
+   "step": 3,
+   "at": [
+    2,
+    -2
+   ]
+  },
+  {
+   "id": "combat-3",
+   "branch": "combat",
+   "stat": "shield",
+   "step": 4,
+   "at": [
+    2,
+    -1
+   ]
+  },
+  {
+   "id": "combat-4",
+   "branch": "combat",
+   "stat": "hull",
+   "step": 4,
+   "at": [
+    3,
+    -3
+   ]
+  },
+  {
+   "id": "combat-5",
+   "branch": "combat",
+   "stat": "damage",
+   "step": 3,
+   "at": [
+    3,
+    -2
+   ]
+  },
+  {
+   "id": "combat-6",
+   "branch": "combat",
+   "stat": "shield",
+   "step": 4,
+   "at": [
+    3,
+    -1
+   ]
+  },
+  {
+   "id": "combat-7",
+   "branch": "combat",
+   "stat": "hull",
+   "step": 4,
+   "at": [
+    4,
+    -4
+   ]
+  },
+  {
+   "id": "combat-8",
+   "branch": "combat",
+   "stat": "range",
+   "step": 3,
+   "at": [
+    4,
+    -3
+   ]
+  },
+  {
+   "id": "combat-9",
+   "branch": "combat",
+   "stat": "range",
+   "step": 3,
+   "at": [
+    4,
+    -2
+   ]
+  },
+  {
+   "id": "combat-10",
+   "branch": "combat",
+   "stat": "recharge",
+   "step": 5,
+   "at": [
+    4,
+    -1
+   ]
+  },
+  {
+   "id": "cloak",
+   "branch": "combat",
+   "name": "Cloak",
+   "says": "30 seconds unseen for 20 xenon; firing ends it",
+   "at": [
+    5,
+    -4
+   ]
+  },
+  {
+   "id": "flight-1",
+   "branch": "flight",
+   "stat": "speed",
+   "step": 3,
+   "at": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "flight-2",
+   "branch": "flight",
+   "stat": "speed",
+   "step": 3,
+   "at": [
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "flight-3",
+   "branch": "flight",
+   "stat": "jump-charge",
+   "step": -8,
+   "at": [
+    1,
+    -2
+   ]
+  },
+  {
+   "id": "flight-4",
+   "branch": "flight",
+   "stat": "turning",
+   "step": 5,
+   "at": [
+    0,
+    -3
+   ]
+  },
+  {
+   "id": "flight-5",
+   "branch": "flight",
+   "stat": "speed",
+   "step": 3,
+   "at": [
+    1,
+    -3
+   ]
+  },
+  {
+   "id": "flight-6",
+   "branch": "flight",
+   "stat": "jump-charge",
+   "step": -8,
+   "at": [
+    2,
+    -3
+   ]
+  },
+  {
+   "id": "flight-7",
+   "branch": "flight",
+   "stat": "turning",
+   "step": 5,
+   "at": [
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "flight-8",
+   "branch": "flight",
+   "stat": "rim",
+   "step": -10,
+   "at": [
+    1,
+    -4
+   ]
+  },
+  {
+   "id": "flight-9",
+   "branch": "flight",
+   "stat": "rim",
+   "step": -10,
+   "at": [
+    2,
+    -4
+   ]
+  },
+  {
+   "id": "flight-10",
+   "branch": "flight",
+   "stat": "jump-charge",
+   "step": -8,
+   "at": [
+    3,
+    -4
+   ]
+  },
+  {
+   "id": "free-jumps",
+   "branch": "flight",
+   "name": "Free jumps",
+   "says": "A jump costs no fuel cell",
+   "at": [
+    -1,
+    -4
+   ],
+   "big": "free-jumps",
+   "needs": {
+    "core": 10,
+    "cryonite": 500
+   }
+  },
+  {
+   "id": "build-1",
+   "branch": "build",
+   "stat": "gas",
+   "step": 5,
+   "at": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "build-2",
+   "branch": "build",
+   "stat": "gas",
+   "step": 5,
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "build-3",
+   "branch": "build",
+   "stat": "craft",
+   "step": -5,
+   "at": [
+    -1,
+    2
+   ]
+  },
+  {
+   "id": "build-4",
+   "branch": "build",
+   "stat": "study",
+   "step": -5,
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "id": "build-5",
+   "branch": "build",
+   "stat": "gas",
+   "step": 5,
+   "at": [
+    -1,
+    3
+   ]
+  },
+  {
+   "id": "build-6",
+   "branch": "build",
+   "stat": "craft",
+   "step": -5,
+   "at": [
+    -2,
+    3
+   ]
+  },
+  {
+   "id": "build-7",
+   "branch": "build",
+   "stat": "study",
+   "step": -5,
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "id": "build-8",
+   "branch": "build",
+   "stat": "tank",
+   "step": 10,
+   "at": [
+    -1,
+    4
+   ]
+  },
+  {
+   "id": "build-9",
+   "branch": "build",
+   "stat": "tank",
+   "step": 10,
+   "at": [
+    -2,
+    4
+   ]
+  },
+  {
+   "id": "build-10",
+   "branch": "build",
+   "stat": "craft",
+   "step": -5,
+   "at": [
+    -3,
+    4
+   ]
+  },
+  {
+   "id": "long-shift",
+   "branch": "build",
+   "name": "Long shift",
+   "says": "The lab works 16 hours while the game is closed, not 8",
+   "at": [
+    1,
+    4
+   ],
+   "big": "long-shift",
+   "needs": {
+    "boards": 60,
+    "lens": 20
+   }
+  },
+  {
+   "id": "trade-1",
+   "branch": "trade",
+   "stat": "sell",
+   "step": 2,
+   "at": [
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "trade-2",
+   "branch": "trade",
+   "stat": "sell",
+   "step": 2,
+   "at": [
+    -2,
+    0
+   ]
+  },
+  {
+   "id": "trade-3",
+   "branch": "trade",
+   "stat": "buy",
+   "step": -2,
+   "at": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "id": "trade-4",
+   "branch": "trade",
+   "stat": "pay",
+   "step": 4,
+   "at": [
+    -3,
+    0
+   ]
+  },
+  {
+   "id": "trade-5",
+   "branch": "trade",
+   "stat": "sell",
+   "step": 2,
+   "at": [
+    -2,
+    -1
+   ]
+  },
+  {
+   "id": "trade-6",
+   "branch": "trade",
+   "stat": "buy",
+   "step": -2,
+   "at": [
+    -1,
+    -2
+   ]
+  },
+  {
+   "id": "trade-7",
+   "branch": "trade",
+   "stat": "pay",
+   "step": 4,
+   "at": [
+    -4,
+    0
+   ]
+  },
+  {
+   "id": "trade-8",
+   "branch": "trade",
+   "stat": "repair",
+   "step": -10,
+   "at": [
+    -3,
+    -1
+   ]
+  },
+  {
+   "id": "trade-9",
+   "branch": "trade",
+   "stat": "repair",
+   "step": -10,
+   "at": [
+    -2,
+    -2
+   ]
+  },
+  {
+   "id": "trade-10",
+   "branch": "trade",
+   "stat": "buy",
+   "step": -2,
+   "at": [
+    -1,
+    -3
+   ]
+  },
+  {
+   "id": "earth-jump",
+   "branch": "trade",
+   "name": "Earth and back",
+   "says": "Jump to Earth Station, and from there back to where you were",
+   "at": [
+    -5,
+    0
+   ]
+  },
+  {
+   "id": "science-1",
+   "branch": "science",
+   "stat": "salvage",
+   "step": 4,
+   "at": [
+    -1,
+    1
+   ]
+  },
+  {
+   "id": "science-2",
+   "branch": "science",
+   "stat": "salvage",
+   "step": 4,
+   "at": [
+    -2,
+    2
+   ]
+  },
+  {
+   "id": "science-3",
+   "branch": "science",
+   "stat": "hidden",
+   "step": -5,
+   "at": [
+    -2,
+    1
+   ]
+  },
+  {
+   "id": "science-4",
+   "branch": "science",
+   "stat": "lab-upgrade",
+   "step": -5,
+   "at": [
+    -3,
+    3
+   ]
+  },
+  {
+   "id": "science-5",
+   "branch": "science",
+   "stat": "salvage",
+   "step": 4,
+   "at": [
+    -3,
+    2
+   ]
+  },
+  {
+   "id": "science-6",
+   "branch": "science",
+   "stat": "hidden",
+   "step": -5,
+   "at": [
+    -3,
+    1
+   ]
+  },
+  {
+   "id": "science-7",
+   "branch": "science",
+   "stat": "lab-upgrade",
+   "step": -5,
+   "at": [
+    -4,
+    4
+   ]
+  },
+  {
+   "id": "science-8",
+   "branch": "science",
+   "stat": "loot",
+   "step": -10,
+   "at": [
+    -4,
+    3
+   ]
+  },
+  {
+   "id": "science-9",
+   "branch": "science",
+   "stat": "loot",
+   "step": -10,
+   "at": [
+    -4,
+    2
+   ]
+  },
+  {
+   "id": "science-10",
+   "branch": "science",
+   "stat": "hidden",
+   "step": -5,
+   "at": [
+    -4,
+    1
+   ]
+  },
+  {
+   "id": "plain-speech",
+   "branch": "science",
+   "name": "Plain speech",
+   "says": "Ships whose language you know warn you first: their alert lasts 3 times as long",
+   "at": [
+    -5,
+    4
+   ]
+  }
+ ],
+ "skillstats": [
+  {
+   "id": "pickup-time",
+   "name": "Pickup time"
+  },
+  {
+   "id": "pickup-reach",
+   "name": "Pickup reach"
+  },
+  {
+   "id": "ore",
+   "name": "Ore per rock"
+  },
+  {
+   "id": "cargo",
+   "name": "Cargo"
+  },
+  {
+   "id": "damage",
+   "name": "Laser damage"
+  },
+  {
+   "id": "shield",
+   "name": "Shield"
+  },
+  {
+   "id": "hull",
+   "name": "Hull"
+  },
+  {
+   "id": "range",
+   "name": "Laser range"
+  },
+  {
+   "id": "recharge",
+   "name": "Shield recharge"
+  },
+  {
+   "id": "speed",
+   "name": "Top speed"
+  },
+  {
+   "id": "turning",
+   "name": "Turning"
+  },
+  {
+   "id": "jump-charge",
+   "name": "Jump charge time"
+  },
+  {
+   "id": "rim",
+   "name": "Rim damage"
+  },
+  {
+   "id": "gas",
+   "name": "Gas collecting"
+  },
+  {
+   "id": "craft",
+   "name": "Craft time"
+  },
+  {
+   "id": "study",
+   "name": "Research time"
+  },
+  {
+   "id": "tank",
+   "name": "Gas tanks"
+  },
+  {
+   "id": "sell",
+   "name": "Ore price"
+  },
+  {
+   "id": "buy",
+   "name": "Module price"
+  },
+  {
+   "id": "pay",
+   "name": "Contract pay"
+  },
+  {
+   "id": "repair",
+   "name": "Ship repair cost"
+  },
+  {
+   "id": "salvage",
+   "name": "Salvage per wreck"
+  },
+  {
+   "id": "hidden",
+   "name": "Enemies see you from"
+  },
+  {
+   "id": "lab-upgrade",
+   "name": "Lab upgrade time"
+  },
+  {
+   "id": "loot",
+   "name": "Looting time"
+  }
+ ],
+ "skilltuning": [
+  {
+   "id": "default",
+   "levels": 45,
+   "bigAfter": 7,
+   "resetCost": 50,
+   "givers": [
+    {
+     "id": "oru",
+     "event": "lair.beaten:oru"
+    },
+    {
+     "id": "quiet",
+     "event": "lair.beaten:quiet"
+    },
+    {
+     "id": "night-shift",
+     "event": "mission.done:night-shift"
     }
    ]
   }

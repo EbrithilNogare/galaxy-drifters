@@ -141,5 +141,11 @@ namespace GD.Core.Sim
         {
             if (save["lairs"] != null) throw new FormatException("save: lairs came in version 12, but this version 11 save has it");
         }
+
+        /// <summary>Version 13 may hold skills (<c>skills</c>, docs/design/12-save.md): a version 12 save learned none, and none means no key, so nothing changes.</summary>
+        public static void V12ToV13(Json save)
+        {
+            if (save["skills"] != null) throw new FormatException("save: skills came in version 13, but this version 12 save has it");
+        }
     }
 }

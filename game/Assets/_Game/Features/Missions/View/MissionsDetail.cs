@@ -136,7 +136,12 @@ namespace GD.Features.Missions.View
                 count = b.Aboard ? "aboard" : "not loaded"; have = b.Aboard ? 1 : 0; need = 2;
             }
             else if (b.Hunt) { say = "Destroy " + b.N + " " + MainMission.Foe; count = o.Progress + " / " + b.N; have = o.Progress; need = b.N; }
-            else { say = "Bring " + b.N + " " + ResName(b.Resource) + " to " + b.Station; count = (b.N - b.Left) + " / " + b.N; have = b.N - b.Left; need = b.N; }
+            else   // two halves, each with its count and bar: pick up, then deliver
+            {
+                var picked = Picked(o, chosen);
+                y = Half("Pick up " + b.N + " " + ResName(b.Resource), picked, b.N, x, y, w) + 4 * t;
+                say = "Deliver to " + b.Station; count = (b.N - b.Left) + " / " + b.N; have = b.N - b.Left; need = b.N;
+            }
             var cols = Mathf.Max(8, w / (UiFont.Advance * t));
             var sayLines = UiWords.WrapChars(say, cols - count.Length - 2);
             for (int i = 0; i < sayLines.Count; i++) { Kit.Text(Pane, sayLines[i], x, y, Palette.White, t); y += 11 * t; }
@@ -145,6 +150,14 @@ namespace GD.Features.Missions.View
             if (step != null) { foreach (var line in UiWords.WrapChars("Now: " + step.Do, cols)) { Kit.Text(Pane, line, x, y, Palette.Dim, t); y += 11 * t; } }
             Progress(Pane, x, y, w, 4 * t, have, need);
             return y + 8 * t;
+        }
+
+        int Half(string say, int have, int need, int x, int y, int w)
+        {
+            Kit.Text(Pane, say, x, y, Palette.White, t);
+            Kit.Text(Pane, have + " / " + need, x + w, y, have >= need ? Palette.Good : Palette.ChosenText, t, 1);
+            Progress(Pane, x, y + 11 * t, w, 4 * t, 0, need, have);
+            return y + 17 * t;
         }
 
         /// <summary>The other three blocks, Conditions, Support and Payment; returns the y under Payment.</summary>

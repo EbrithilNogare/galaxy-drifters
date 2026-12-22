@@ -24,10 +24,18 @@ namespace GD.Features.Lab.Sim
             if (!sim.World.Ships.Has(ship)) throw new InvalidOperationException($"entity {ship} is not a ship");
             if (!labs.Has(ship)) labs.Set(ship, new Laboratory { Room = new LabRoom(new LabPlan(data)) });   // the system gives every ship its lab on its first tick: it finds this one there
             var room = labs.Get(ship).Room;
+            Skills(sim.World, ship, room);
             room.Load(save);
-            var most = room.Plan.OfflineHours * 3600L;
+            var most = room.OfflineHours * 3600L;
             room.Catch(Math.Min(Math.Max(secondsAway, 0), most));
             Push(sim.World, ship, room);
+        }
+
+        /// <summary>What the pilot's skills change in the lab.</summary>
+        internal static void Skills(World world, int ship, LabRoom room)
+        {
+            room.SkillGas = Perks.PercentOf(world, ship, Perk.Gas); room.SkillTank = Perks.PercentOf(world, ship, Perk.Tank); room.SkillCraft = Perks.PercentOf(world, ship, Perk.Craft);
+            room.SkillStudy = Perks.PercentOf(world, ship, Perk.Study); room.SkillUpgrade = Perks.PercentOf(world, ship, Perk.LabUpgrade); room.LongShift = Perks.Has(world, ship, BigPerk.LongShift);
         }
 
         /// <summary>The cells and parts of Core's stores are the truth between ticks (Trade may have changed them).</summary>

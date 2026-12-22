@@ -51,7 +51,7 @@ namespace GD.Features.Trade.View
                 {
                     if (stock.AmountAt(i) <= 0) continue;
                     var res = Resource.Find(view.Data, stock.IdAt(i));
-                    items.Add((stock.IdAt(i), res.Name, stock.AmountAt(i), Tuning.Worth(res.Tier, stock.AmountAt(i))));
+                    items.Add((stock.IdAt(i), res.Name, stock.AmountAt(i), Perks.Whole(sim.World, view.Player, Perk.Sell, Tuning.Worth(res.Tier, stock.AmountAt(i)))));
                 }
             }
             var offer = Kit.Card(body, 0, 0, offerW, h, 6, FrameStyle.Glass).rectTransform;

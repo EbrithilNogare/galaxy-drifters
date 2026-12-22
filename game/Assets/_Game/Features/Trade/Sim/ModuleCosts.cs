@@ -60,7 +60,7 @@ namespace GD.Features.Trade.Sim
         {
             var mark = Mark.Find(data, number);
             var parts = world.Find<ModuleParts>();
-            return new BuyTerms(TradeTuning.BuyPrice(module, mark), mark, Rank.LevelOf(world, ship), parts != null && parts.Has(ship) ? parts.Get(ship).Count : -1, Missing(data, world, ship, module, number));
+            return new BuyTerms(Perks.Whole(world, ship, Perk.Buy, TradeTuning.BuyPrice(module, mark)), mark, Rank.LevelOf(world, ship), parts != null && parts.Has(ship) ? parts.Get(ship).Count : -1, Missing(data, world, ship, module, number));
         }
 
         /// <summary>"Missing 120 Cryonite, 10 Scrap" for what <see cref="Missing"/> found, or null when nothing is.</summary>

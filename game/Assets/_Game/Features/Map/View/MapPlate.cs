@@ -107,12 +107,13 @@ namespace GD.Features.Map.View
             else
             {
                 var jumps = MapPlan.Jumps(route);
-                var way = new Line { Name = "Jumps", Icon = "Jump", Text = jumps + (jumps == 1 ? " jump" : " jumps"), Right = jumps + (jumps == 1 ? " fuel cell" : " fuel cells") };
+                var free = sim != null && Perks.Has(sim.World, view.Player, BigPerk.FreeJumps);
+                var way = new Line { Name = "Jumps", Icon = "Jump", Text = jumps + (jumps == 1 ? " jump" : " jumps"), Right = free ? "" : jumps + (jumps == 1 ? " fuel cell" : " fuel cells") };
                 into.Add(way);
                 var why = sim != null ? view.Hud.JumpNote?.Invoke(sim, view.Player, next) : null;
                 if (big && why != null && why.IndexOfAny(new[] { '.', ':' }) is var end && end > 0) why = why.Substring(0, end);   // a phone has room for its first words, beside the jumps when they fit
                 if (big && why != null && IconRoom + UiFont.WidthUnits(way.Text, Fs) + 8f * Fs + UiFont.WidthUnits(why, Fs) <= PlateMaxWidth - 2f * CardPad) { way.Right = why; why = null; }
-                if (!big && sim?.World.Find<Cells>() is { } cells && cells.Has(view.Player)) way.Right += ", you have " + cells.Get(view.Player).Count;
+                if (!big && !free && sim?.World.Find<Cells>() is { } cells && cells.Has(view.Player)) way.Right += ", you have " + cells.Get(view.Player).Count;
                 if (why != null) foreach (var words in UiWords.Wrap(why, PlateMaxWidth - 2 * CardPad - IconRoom, Fs)) into.Add(new Line { Name = "Why", Text = words, Ink = Palette.Dim });
             }
             if (node.IsHole) into.Add(new Line { Name = "Sealed", Icon = "Lock", Text = "The way on is sealed" });

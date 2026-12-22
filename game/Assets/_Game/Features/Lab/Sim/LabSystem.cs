@@ -48,6 +48,7 @@ namespace GD.Features.Lab.Sim
                 if (!labs.Has(id)) labs.Set(id, new Laboratory { Room = new LabRoom(plan) });
                 var room = labs.Get(id).Room;
                 LabFeature.Pull(world, id, room);
+                LabFeature.Skills(world, id, room);
                 var level = Rank.LevelOf(ranks, id);
                 room.Place = plan.PlaceOf(places != null && places.Has(id) ? places.Get(id).Zone : null);
                 var finished = room.DoneCount;

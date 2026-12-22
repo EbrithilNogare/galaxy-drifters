@@ -23,6 +23,8 @@ namespace GD.Features.Missions.Sim
         public const string ContractDone = "contract.done";
         /// <summary>A main mission was finished: entity = the ship, other = the lode it paid.</summary>
         public const string MissionDone = "mission.done";
+        /// <summary>The same with the mission's id in the name, for who waits for one mission (data/skilltuning.json).</summary>
+        public static string DoneOf(string mission) => MissionDone + ":" + mission;
         /// <summary>A main mission that gives something was finished (or, in a game loaded after that, is seen to be done): entity = the ship; the type is <see cref="GaveOf"/> of what it gives ("mission.gave:jump-drive"),
         /// so data names who reacts (data/jump.json "giveEvents") and this feature names no other. It is emitted again in the first tick of a loaded game, for every mission done: a gift lost with an old save arrives.</summary>
         public const string Gave = "mission.gave";

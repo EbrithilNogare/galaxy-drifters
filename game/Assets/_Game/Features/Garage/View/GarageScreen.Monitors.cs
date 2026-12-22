@@ -105,7 +105,7 @@ namespace GD.Features.Garage.View
             Kit.Text(into, status, 6, y, colour, Fit(status, mw - 12f, 1.1f)); y += 12f;
             var size = metres.ToString("0", CultureInfo.InvariantCulture) + " m long";
             Kit.Text(into, size, 6, y, Palette.Dim, Fit(size, mw - 12f, .75f)); y += 9f;
-            var need = lost ? "Repair " + UiWords.Spaced(GarageFeature.PriceOf(ship, true, GarageTuning.Of(view.Data))) + " LD" : locked ? "Needs level " + ship.Level : "Level " + ship.Level;
+            var need = lost ? "Repair " + UiWords.Spaced(GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, true, GarageTuning.Of(view.Data))) + " LD" : locked ? "Needs level " + ship.Level : "Level " + ship.Level;
             Kit.Text(into, need, 6, y, lost || locked ? Palette.Bad : Palette.Dim, Fit(need, mw - 12f, .75f));
         }
 

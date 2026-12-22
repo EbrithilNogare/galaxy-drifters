@@ -78,7 +78,7 @@ namespace GD.Features.Rim.Sim
                 ref var r = ref s.Rocks[i];
                 if (r.Left > 0) continue;
                 var from = MathF.Atan2(off.Y, off.X) + spread * Unit(sim.Tick, id);   // out from the star, a little to either side
-                r = new Falling { Left = flightTicks, Total = flightTicks, Angle = from, Damage = t.Dps(Points(sim.World, id), d - place.Radius) * t.HitEvery };
+                r = new Falling { Left = flightTicks, Total = flightTicks, Angle = from, Damage = t.Dps(Points(sim.World, id), d - place.Radius) * t.HitEvery * Perks.Of(sim.World, id, Perk.Rim) };
                 break;   // no free place: the cap is a hard one, the throw is skipped
             }
         }

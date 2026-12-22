@@ -180,7 +180,7 @@ namespace GD.Features.Garage.View
                 Action.SetOn(ship.Id != Flying);
                 return;
             }
-            var price = GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
+            var price = GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, lost, GarageTuning.Of(view.Data));
             var label = lost ? "Repair" : "Price";
             var money = UiWords.Spaced(price) + " LD";
             var size = Mathf.Min(1.6f * zf, (tw - UiFont.Width(label, .9f * zf) - 8f * zf) / Mathf.Max(1f, UiFont.Width(money, 1f)));
@@ -199,7 +199,7 @@ namespace GD.Features.Garage.View
             float lw = Mathf.Round(tw * .55f), rx = pad + lw + 6f * zf, rw = tw - lw - 6f * zf, step = (ah - pad - ty) / 3f;
             Bars(card, Stats(ship), Stats(Find(Flying) ?? ship), Best(), 3, pad, ty, lw, step, Mathf.Min(.8f * zf, step * .4f / UiFont.Cap), zf, true);
             var mine = ship.Id == Flying || g.Owns(ship.Id);
-            var price = mine ? 0 : GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
+            var price = mine ? 0 : GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, lost, GarageTuning.Of(view.Data));
             var label = ship.Id == Flying ? "Flying" : mine ? "Board" : lost ? "Repair" : "Sign and pay";
             if (!mine)
             {

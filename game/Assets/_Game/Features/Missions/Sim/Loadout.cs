@@ -10,6 +10,8 @@ namespace GD.Features.Missions.Sim
     {
         public int Level, Capacity, Used, Fuel, FuelMax, Outer, CargoCeiling;
         public bool Armed;
+        /// <summary>The pilot's jumps cost no fuel cell (a skill): no order asks for any.</summary>
+        public bool FreeJumps;
 
         /// <summary>A component nobody writes (no Lab, no fitting, no hold) reads as nothing, except the guns: a game without fitting fights with the class as it is.</summary>
         public static Loadout Read(DataSet data, World world, int ship)
@@ -27,6 +29,7 @@ namespace GD.Features.Missions.Sim
             var l = new Loadout { Level = Rank.LevelOf(world, ship) };
             if (world.Find<Hold>() is { } holds && holds.Has(ship)) { l.Capacity = holds.Get(ship).Capacity; l.Used = holds.Get(ship).Items.Total; }
             if (world.Find<Cells>() is { } cells && cells.Has(ship)) { l.Fuel = cells.Get(ship).Count; l.FuelMax = cells.Get(ship).Max; }
+            l.FreeJumps = Perks.Has(world, ship, BigPerk.FreeJumps);
             var stats = world.Find<ShipStats>();
             l.Armed = stats == null || !stats.Has(ship) || stats.Get(ship).Dps > 0f;
             return l;
@@ -49,6 +52,6 @@ namespace GD.Features.Missions.Sim
         }
 
         /// <summary>A number that changes when the check might: the screen draws itself again then.</summary>
-        public readonly long Key => (long)SimHash.Mix(SimHash.Mix(SimHash.Mix((ulong)(uint)Level, (ulong)(uint)Capacity), ((ulong)(uint)Used << 32) | (uint)Fuel), ((ulong)(uint)FuelMax << 1) | (Armed ? 1UL : 0UL));
+        public readonly long Key => (long)SimHash.Mix(SimHash.Mix(SimHash.Mix((ulong)(uint)Level, (ulong)(uint)Capacity), ((ulong)(uint)Used << 32) | (uint)Fuel), ((ulong)(uint)FuelMax << 2) | (FreeJumps ? 2ul : 0ul) | (Armed ? 1UL : 0UL));
     }
 }

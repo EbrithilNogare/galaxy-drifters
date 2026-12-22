@@ -1,0 +1,8 @@
+[
+  {"id": "mining", "name": "Mining", "color": "#ffb347"},
+  {"id": "combat", "name": "Combat", "color": "#ff7a70"},
+  {"id": "flight", "name": "Flight", "color": "#5fe0ff"},
+  {"id": "build", "name": "Build", "color": "#5fe08a"},
+  {"id": "trade", "name": "Trade", "color": "#c98bff"},
+  {"id": "science", "name": "Science", "color": "#7aa8ff"}
+]

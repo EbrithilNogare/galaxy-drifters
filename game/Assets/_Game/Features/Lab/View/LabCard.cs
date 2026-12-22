@@ -248,7 +248,7 @@ namespace GD.Features.Lab.View
             if (level >= plan.Top(part)) { Words("At its top level.", Palette.Dim); return; }
             var to = level + 1;
             var step = to - 2;
-            var brings = part < plan.Gases ? "+" + LabText.PerHour(room, part, to) + "/H, tank " + plan.Tank[part][to - 1]
+            var brings = part < plan.Gases ? "+" + LabText.PerHour(room, part, to) + "/H, tank " + room.TankAt(part, to)
                 : part == plan.PartOf("rack") ? "Queue " + plan.Slots(to) + " slots" : part == plan.PartOf("store") ? "Holds " + plan.StoreCapacity(to) + " cells"
                 : (part == plan.PartOf("crafter") ? "Jobs take " + plan.CrafterPercent : "Studies take " + plan.DeskPercent) + " % of the time";
             var says = new List<(string Text, Color32 Ink)> { ("Level " + to + ": " + brings, Palette.Dim), (UpCost(room, part, step) + ", " + LabText.Time(room.UpgradeTicks(to)), Palette.LodeText) };

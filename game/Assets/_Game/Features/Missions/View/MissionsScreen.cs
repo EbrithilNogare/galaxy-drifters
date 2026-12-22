@@ -155,7 +155,7 @@ namespace GD.Features.Missions.View
             var mainRows = main != null ? Check(o, MissionsFeature.Main) : null;
             if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw, mainRows, list);
             else if (main != null && main.Hunts) y = ListRow(o, MissionsFeature.Main, main.Name, "Destroy " + o.Progress + " / " + main.N + " " + MainMission.Foe, o.Progress, main.N, y, lw, mainRows, list);
-            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, "Bring " + o.Progress + " / " + main.N + " " + ResName(main.Resource), o.Progress, main.N, y, lw, mainRows, list);
+            else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, Halves(o, MissionsFeature.Main, main.N, o.Progress, ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list, Picked(o, MissionsFeature.Main));
             else { Kit.Text(list, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
             y += 8 * z;
             var tuning = ContractTuning.Of(view.Data);
@@ -166,7 +166,7 @@ namespace GD.Features.Missions.View
             {
                 var j = o.Active[i];
                 var dest = j.Delivers ? tuning.Deliver?.Route(j.To) : null;
-                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : tuning.From) + " / " + j.Pay + " LD", Have(j), Need(j), y, lw, Check(o, j), list);
+                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : Halves(o, MissionsFeature.Contract(i), j.N, j.Done, null)) + " / " + j.Pay + " LD", Have(j), Need(j), y, lw, Check(o, j), list, Picked(o, MissionsFeature.Contract(i)));
             }
             if (o.Active.Count < tuning.Slots)
             {
@@ -178,7 +178,17 @@ namespace GD.Features.Missions.View
             Console(o, lw + 16 * z, top, w - lw - 16 * z, top + h);
         }
 
-        int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw, List<ReadyRow> rows, Transform list)
+        /// <summary>How much of a collect order is picked up: handed in or in the hold for it (<see cref="PickedUp"/>).</summary>
+        int Picked(in Orders o, string key) => MissionsView.Picked(Sim, view.Player, MissionsFeature.Current(view.Data, o), o, key);
+
+        /// <summary>The open half of a collect order, short: "Pick up 5 of 200 Copper", then "Deliver 0 of 200 Copper".</summary>
+        string Halves(in Orders o, string key, int n, int done, string name)
+        {
+            var picked = Picked(o, key);
+            return (picked < n ? "Pick up " + picked : "Deliver " + done) + " of " + n + (name == null ? "" : " " + name);
+        }
+
+        int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw, List<ReadyRow> rows, Transform list, int picked = 0)
         {
             int rowH = 48 * z;
             var on = key == chosen;
@@ -189,7 +199,7 @@ namespace GD.Features.Missions.View
             Kit.Text(card.transform, sub, 8 * z, 17 * z, Palette.Dim, z);
             if (o.Track == key) Kit.Text(card.transform, "HUD", lw - 8 * z, 6 * z, Palette.Good, z, 1);
             Chip(card.transform, rows, 8 * z, 28 * z);
-            Progress(card.transform, 8 * z, 40 * z, lw - 16 * z, 3 * z, have, need);
+            Progress(card.transform, 8 * z, 40 * z, lw - 16 * z, 3 * z, have, need, picked);
             return y + rowH + 4 * z;
         }
 

@@ -130,11 +130,11 @@ namespace GD.Features.Lab.Sim
             return null;
         }
 
-        /// <summary>The game was closed for this many seconds: the lab worked for them, but not past <see cref="LabPlan.OfflineHours"/> hours.</summary>
+        /// <summary>The game was closed for this many seconds: the lab worked for them, but not past <see cref="OfflineHours"/> hours.</summary>
         string Away(string text)
         {
             if (text.Length > 10 || !long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)) return "That is not a time.";
-            Catch(Math.Min(seconds, Plan.OfflineHours * 3600L));
+            Catch(Math.Min(seconds, OfflineHours * 3600L));
             return null;
         }
     }

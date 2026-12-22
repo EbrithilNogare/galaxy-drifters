@@ -21,6 +21,8 @@ namespace GD.App.Sim.Tests
             ["heights.station"] = "a height may be below the plane (-50 to 50 cells)",
             ["heights.dust"] = "the background lies below the plane (-100 to 0 cells)",
             ["light.exposure"] = "a grade in -3 to 3 stops",
+            ["skills.at[]"] = "a cell of the honeycomb, -10 to 10 on both axes",
+            ["skills.step"] = "minus is less: -50 to 50 percent",
             ["light.contrast"] = "a grade in -100 to 100",
             ["light.saturation"] = "a grade in -100 to 100",
             ["light.sunYaw"] = "degrees from north, negative is west (-180 to 180)",

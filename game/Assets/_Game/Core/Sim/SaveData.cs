@@ -46,7 +46,7 @@ namespace GD.Core.Sim
     /// <summary>Everything a player owns and has done, and nothing else: the world is made fresh from its seed when a system loads
     /// (docs/design/12-save.md). Features fill it in when they save and read from it when they load; <see cref="Save"/> turns it into text.
     /// Lists that follow a data list (cargo by resource) keep that list's order; only the first entries need to be there.
-    /// Skills and settings join in later versions, when their features exist.</summary>
+    /// Settings are not in it (docs/design/12-save.md).</summary>
     public sealed class SaveData
     {
         /// <summary>The star system the pilot is in, an id of data/systems.json; empty: not said, the start kit's (<see cref="StartKit.SystemId"/>). A running game always writes it.</summary>
@@ -83,5 +83,7 @@ namespace GD.Core.Sim
         public DailySave Daily = new DailySave();
         /// <summary>Version 12: the bosses that are away, each with the time it died (<see cref="LairDeath"/>). Optional in the file (key lairs); empty: all are at home.</summary>
         public List<LairDeath> Lairs = new List<LairDeath>();
+        /// <summary>Version 13: the skills learned and what gave a point once (<see cref="SkillsSave"/>). Optional in the file (key skills); empty: none.</summary>
+        public SkillsSave Skills = new SkillsSave();
     }
 }

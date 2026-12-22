@@ -44,9 +44,11 @@ namespace GD.Features.Missions.View
 
         string ResName(string id) => Resource.Find(view.Data, id).Name;
 
-        static void Progress(Transform parent, int x, int y, int w, int h, int have, int need)
+        /// <summary>A bar of what is done; <paramref name="picked"/>, when more: what is aboard and not handed in yet, in amber behind it.</summary>
+        static void Progress(Transform parent, int x, int y, int w, int h, int have, int need, int picked = 0)
         {
             Box(parent, x, y, w, h, Line);
+            if (picked > have && need > 0) Box(parent, x, y, Mathf.Clamp(Mathf.CeilToInt(w * (float)picked / need), 1, w), h, Palette.Amber);
             var f = need <= 0 ? 0 : Mathf.Clamp(w * have / need, 0, w);
             if (f > 0) Box(parent, x, y, f, h, Fill);
         }

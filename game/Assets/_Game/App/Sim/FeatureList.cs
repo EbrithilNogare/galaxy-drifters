@@ -27,6 +27,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Missions.Sim.MissionsFeature.Topics());
             topics.AddRange(GD.Features.Daily.Sim.DailyFeature.Topics());
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
+            topics.AddRange(GD.Features.Skills.Sim.SkillsFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
             topics.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Topics());
             topics.AddRange(GD.Features.Settings.Sim.SettingsFeature.Topics());
@@ -51,6 +52,7 @@ namespace GD.App.Sim
             systems.Add(new WallClock()); // Core: the real time, first: the systems after it read it, in a tick and at a load
             systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
+            systems.AddRange(GD.Features.Skills.Sim.SkillsFeature.Systems(data));   // before every feature that reads Core's Perks, and first to load: the saved shield, gas and hull are measured with them
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Hazards(data, system, scenery));   // after Fit (the storm takes the shield's recharge from the stats it wrote), before Combat: a mine's hit and a lair's alarm are taken in the same tick
@@ -67,6 +69,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data, system));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
             systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Gift(data));   // after Missions: it reads the "mission.gave:..." event of data/jump.json giveEvents, which lives one tick, and Jump itself runs before Missions; a save made right after that tick holds the drive
+            systems.AddRange(GD.Features.Skills.Sim.SkillsFeature.Points(data));   // after Lairs and Missions: their events give points
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
             systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)
             systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
