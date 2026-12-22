@@ -228,6 +228,33 @@ namespace GD.Features.Sound.View.Tests
             yield return new ExitPlayMode();
         }
 
+        /// <summary>The playing source is set to loop: a frame that comes after its end finds it at its start again, still playing, and hands over at once.</summary>
+        [UnityTest]
+        public IEnumerator ALoopThatBeganAgainBetweenTwoFramesHandsOverAtFullLoudness()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            yield return new EnterPlayMode();
+            SoundView game = null;
+            for (var i = 0; i < 300 && !game; i++) { game = Object.FindAnyObjectByType<SoundView>(); yield return null; }
+            game.enabled = false;
+            var music = game.Player.Loops.First(l => l.Sound.Id == "music");
+            for (var i = 0; i < 10; i++) { music.Move(1f, 1f, 1f, 1f); yield return null; }
+            var first = music.Playing;
+            var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
+            Assert.IsTrue(first.loop, "it can never run out");
+            first.time = first.clip.length * .8f;   // before the seam
+            music.Move(1f, 1f, 1f, .02f);
+            Assert.AreSame(first, music.Playing);
+            first.time = .1f;   // past its end and round
+            music.Move(1f, 1f, 1f, .02f);
+            Assert.AreNotSame(first, music.Playing, "the other source took over");
+            Assert.IsTrue(music.Playing.isPlaying);
+            Assert.IsFalse(first.isPlaying, "never both from the start");
+            Assert.AreEqual(1, music.Turns);
+            Assert.AreEqual(1f, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f), .02f, "as loud as before");
+            yield return new ExitPlayMode();
+        }
+
         [UnityTest]
         public IEnumerator TheBlendHoldsWhenTheSoundsClockRunsFiveTimesFasterThanTheGames()
         {

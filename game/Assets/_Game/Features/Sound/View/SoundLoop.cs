@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GD.Features.Sound.View
 {
     /// <summary>One sound that goes on and on without a seam: two sources play the same clip, and before one ends the other starts and takes over (the loops are noise, so the two blend at an even loudness).
-    /// A loop set on one source would click: the web's packed audio has a sliver of silence at both ends.</summary>
+    /// A loop set on one source would click: the web's packed audio has a sliver of silence at both ends. The playing source is still set to loop, as a net: when a frame comes too late for the hand-over it starts again by itself and the music never stops.</summary>
     public sealed class SoundLoop
     {
         readonly AudioSource[] sources = new AudioSource[2];
@@ -12,7 +12,7 @@ namespace GD.Features.Sound.View
         bool on;   // it plays, or should: a source found stopped then ran out unseen
         int now;
         bool blending;
-        float level, seen;
+        float level, seen, at;   // at: where the playing source was a frame ago
         /// <summary>A loop that ran out less than this many seconds ago goes on as if nothing had happened; after a longer silence it swells again.</summary>
         const float Blink = .5f;
 
@@ -41,15 +41,16 @@ namespace GD.Features.Sound.View
             var a = sources[now];
             if (a.clip.loadState != AudioDataLoadState.Loaded) return;   // the web unpacks it in its own time
             var seam = Mathf.Min(this.seam, a.clip.length * .4f);
-            var ranOut = on && !a.isPlaying;   // between two frames: a slow frame, or a sound clock that jumps
-            var blink = ranOut && Time.realtimeSinceStartup - seen < Blink;
+            var wrapped = on && a.isPlaying && a.time < at - a.clip.length * .5f;   // it passed its end between two frames (a slow frame, or a sound clock that jumps) and began again by itself
+            var ranOut = on && !a.isPlaying;
+            var blink = wrapped || (ranOut && Time.realtimeSinceStartup - seen < Blink);
             seen = Time.realtimeSinceStartup;
             if (volume <= 0f || (ranOut && !blink)) { level = 0f; on = false; }   // it swells again from nothing, never starts hard
             wanted = volume > 0f ? Mathf.Clamp01(wanted) : 0f;
             level = Mathf.MoveTowards(level, wanted, dt / (wanted > level ? Sound.Rise : Sound.Fall));
             if (level <= 0f) { on = false; foreach (var s in sources) if (s.isPlaying) s.Stop(); return; }
-            if (!on) { a.time = 0f; a.Play(); blending = false; on = true; }
-            else if (blink) { Turn(); blending = false; }   // nothing is left to blend with
+            if (!on) { a.time = 0f; a.loop = true; a.Play(); blending = false; on = true; }
+            else if (blink) { a.Stop(); Turn(); blending = false; }   // nothing is left to blend with
             else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { Turn(); blending = true; }
             var into = blending ? Mathf.Clamp01(sources[now].time / seam) : 1f;   // measured on the sound itself: the game's clock may run differently (a slow frame, a busy sound card)
             if (into >= 1f) blending = false;
@@ -58,8 +59,16 @@ namespace GD.Features.Sound.View
             sources[now].volume = loud * Mathf.Sin(x);
             sources[1 - now].volume = loud * Mathf.Cos(x);
             sources[0].pitch = sources[1].pitch = pitch;
+            at = sources[now].time;
         }
 
-        void Turn() { now = 1 - now; sources[now].time = 0f; sources[now].Play(); Turns++; }
+        /// <summary>The other source takes over from its start; the one before runs out to its end and stops there.</summary>
+        void Turn()
+        {
+            sources[now].loop = false;
+            now = 1 - now;
+            sources[now].time = 0f; sources[now].loop = true; sources[now].Play();
+            Turns++;
+        }
     }
 }
