@@ -171,14 +171,28 @@ def wx(K, y):
     ys = [p[1] for p in K.body]
     return K.wall(min(max(y, min(ys) + .01), max(ys) - .01))
 
+def clear(keep, y0, y1, gap=.24):
+    """The run y0 > y1 of a wall without what must stay free (the doors and ladders at the heights `keep`)."""
+    if not any(y1 - gap < c < y0 + gap for c in keep): return [(y0, y1)]
+    return [(c, a) for a, c in segs(y1, y0, keep, gap)]
+
 def rb(P, K, y0, y1, kind, d, h):
     """Equipment along the right inner wall (and its twin on the left), between y0 and y1, on a straight stretch of the wall."""
     x = min(wx(K, y0), wx(K, y1))
-    P.bank(x, y0, x, y1, d, h, kind, side=-1)
+    for a, c in clear(K.keep[1], y0, y1): P.bank(x, a, x, c, d, h, kind, side=-1)
 
 def lb(P, K, y0, y1, kind, d, h):
     x = min(wx(K, y0), wx(K, y1))
-    P.bank(-x, y0, -x, y1, d, h, kind, side=1)
+    for a, c in clear(K.keep[-1], y0, y1): P.bank(-x, a, -x, c, d, h, kind, side=1)
+
+def bunks(P, K, y0, y1, sides=(1, -1)):
+    """Double bunks lying along the wall, head to foot, so the corridor beside them stays open."""
+    for e in sides:
+        for a, c in clear(K.keep[e], y0, y1):
+            n = max(1, int((a - c) / P.u(2.6)))
+            for k in range(n):
+                y = c + (k + .5) * (a - c) / n
+                P.bunk(e * (min(wx(K, y - P.u(1.1)), wx(K, y + P.u(1.1))) - P.u(.62)), y, 0 if e > 0 else 180)
 
 def both(P, K, y0, y1, kind, d, h):
     rb(P, K, y0, y1, kind, d, h); lb(P, K, y0, y1, kind, d, h)
@@ -249,7 +263,7 @@ def pod_room(K, S, poly, kind, sgn, f, guns=(), cuts=()):
     elif kind == 'cargo':
         for a, bb in sg:
             bk(x1, a, bb, 'racks', .8, 1.8, -1)
-            ta = fit(xc + u(1.9), a, bb, u(.6))
+            ta = fit(xc + u(1.9), a, bb - .35, u(.6))                                      # the end of the walkway stays free for the ladder
             n = max(1, int((ta[1] - ta[0]) / .95)) if ta else 0
             for k in range(n):
                 P.crates(sgn * (xc + u(1.9)), ta[0] + (k + .5) * (ta[1] - ta[0]) / n, 0, n=2 if wide else 1)
@@ -304,13 +318,26 @@ def lab_front_props(K, S):
         P.bank(e * .55, wy, e * .9, wy, .5, 1.1, 'screens', side=-1)
         P.seat(e * .72, wy - .12, 0, m='furn_yellow' if e < 0 else None)
 
+def pod_end(S, poly, x):
+    """The highest y on the pod's middle line where a person still stands inside it."""
+    y = max(p[1] for p in poly) - .45
+    inner = kit.offset_poly(poly, S.wall)
+    while y > 0 or True:
+        a, c = span(inner, y)
+        if a is not None and a < x - .12 and c > x + .12: return y
+        y -= .05
+
 def deck(b, S, f, cfg):
     """One deck of a two-tier ship. cfg: tbl, podf (floors the pods have), pods (polygons for the deck, default the plan's), kinds {f: [(right, left) per pod]},
     ribs (ys), cross (front walkway y range or None), extra(K, f) for the ship's own rooms, guns (for magazines)."""
     pods = cfg.get('pods', S.pods) if f < cfg.get('podf', 1) else []
     if f >= 1 and 'pods_up' in cfg: pods = cfg['pods_up']
-    K = deck_core(b, S, f, body=None if f == 0 else upper_outline(cfg['tbl']), pods=pods, lab_front=cfg.get('lab_front') if f == 0 else None)
+    K = deck_core(b, S, f, body=None if f == 0 else upper_outline(cfg['tbl']), pods=pods, lab_front=cfg.get('lab_front') if f == 0 else None,
+                  doors=cfg['doors'] if f == 0 and 'doors' in cfg else None)
     K.b = b
+    ways = cfg.get('doors', K.struts) if f == 0 else []
+    climb = cfg.get('climb', -.9)                                                          # the ladder between the decks: left wall, the same place on each
+    K.keep = K.P.keep = {1: list(ways), -1: list(ways) + [climb + .4 * k for k in range(S.floors - 1)]}
     z, u, P, wall, hx, hy = K.z, K.u, K.P, K.wall, K.hx, K.hy
     sw = hx + .3
     if f == 0 and K.L.walk:
@@ -325,9 +352,22 @@ def deck(b, S, f, cfg):
     kinds = cfg.get('kinds', {}).get(f, [])
     for i, poly in enumerate(pods):
         kr, kl = kinds[i] if i < len(kinds) else ('power', 'fuel')
-        cuts = [(q['y0'] + q['y1']) / 2 for q in S.bars]
+        cuts = ways
         pod_room(K, S, poly, kr, 1, f, cfg.get('guns', ()), cuts)
         pod_room(K, S, poly, kl, -1, f, [(-gx, gy) for gx, gy in cfg.get('guns', ())], cuts)
+    for k in {f - 1, f} & set(range(S.floors - 1)):                                        # up to the next deck, and the hatch of the one below
+        y = climb + .4 * k
+        P.ladder(u(.45) - min(wall(y), span(kit.offset_poly(upper_outline(cfg['tbl']), S.wall), y)[1]), y, 90, up=k == f)
+    for poly in cfg.get('pods_up') or (S.pods if cfg.get('podf', 1) > 1 else []):          # and one in every pod that has two decks
+        if f > 1: continue
+        lo, hi = min(y for _, y in poly), max(y for _, y in poly)
+        x = (min(x for x, _ in poly) + max(x for x, _ in poly)) / 2
+        for e in (-1, 1): P.ladder(e * x, pod_end(S, poly, x) - u(.5), 0, up=f == 0)
+    if f == 0 and 'doors' in cfg:                                                          # pods right at the hull: a door in the one wall between them
+        for y in ways:
+            for e in (-1, 1):
+                P.door(e * (wall(y) - u(.3)), y, 90 * e, w=2.4)
+                P.walk(min(e * sw, e * wall(y)), y - .16, max(e * sw, e * wall(y)), y + .16)
     if f == 0 and S.bars: strut_corridors(K, S, b)
     if f == 0:
         y = AIRLOCK[S.id]; xo = min(wall(y - .2), wall(y + .2))
@@ -355,7 +395,8 @@ def plates(b, H, tbl, x0, bands, m=('paint_1_dark', 'paint_1'), inner=0.0):
 
 def crate_rows(P, xs, ys, rot=90, n=2, m=None):
     for x in xs:
-        for y in ys: P.crates(x, y, rot, n=n, m=m)
+        for y in ys:
+            if not any(abs(y - c) < .34 for c in P.keep[1 if x > 0 else -1]): P.crates(x, y, rot, n=n, m=m)
 
 # ================================================================= MID SPEED
 # The courier-interceptor: a narrow needle body holding the 2 x 5 grid, a long gun nacelle either side on two struts with a swept fin on its
@@ -393,7 +434,7 @@ def mids_extra(K, f):
         lb(P, K, 2.0, 1.1, 'screens', .6, 1.2); lb(P, K, .8, -.2, 'galley', .7, 1.0); lb(P, K, -.6, -1.8, 'racks', .7, 1.8)
         P.lamps(-1.2, -2.4, 1.2, 2.9, 'cool', 8)
     else:
-        rb(P, K, 2.0, .2, 'capsules', 2.1, 2.4); lb(P, K, 2.0, .2, 'capsules', 2.1, 2.4)
+        bunks(P, K, 2.0, .2)
         rb(P, K, -.2, -1.8, 'lockers', .6, 2.0); lb(P, K, -.2, -1.8, 'screens', .6, 1.2)
         P.holo_table(0, 3.9, 1.0); P.console(-.5, 3.55, 0); P.console(.5, 3.55, 0); P.seat(0, 3.45, 0, m='furn_yellow')
         P.lamps(-.6, 3.1, .6, 4.5, 'cool', 8); P.lamps(-1.2, -2.4, 1.2, 2.9, 'warm', 8)
@@ -452,9 +493,21 @@ def midt_floor(b, S, f):
 def midt_people(b, S, f): crowd(b, S, f, MIDT_CFG['spots'])
 
 
-def clamp_pods(S, tbl_poly_x, pods):
-    """Pods that overlap the body: their inner edge starts at the body's inner wall, so the deck shows one wall, not two."""
-    return [[(max(x, tbl_poly_x), y) for x, y in poly] for poly in pods]
+def clamp_pods(S, pods):
+    """Pods that overlap the body: their inner edge lies inside the body's wall (which may slant), so the deck shows one wall, not two."""
+    inner = kit.offset_poly(S.body[0], S.wall)
+    out = []
+    for poly in pods:
+        new = []
+        for i, (x, y) in enumerate(poly):
+            hull = span(inner, y)[1]
+            new.append((max(x, hull + S.wall / 2), y))
+            x2, y2 = poly[(i + 1) % len(poly)]
+            if x < hull and x2 < span(inner, y2)[1]:                                       # its inner side: round the hull's corners with it
+                lo, hi = sorted((y, y2))
+                new += [(cx + S.wall / 2, cy) for cx, cy in sorted((p for p in inner if p[0] > 0 and lo + .05 < p[1] < hi - .05), key=lambda p: p[1], reverse=y2 < y)]
+        out.append(new)
+    return out
 
 # ================================================================= BIG SPEED
 # The delta: a long dagger body holding the 3 x 7 grid, a swept wing either side (one deck) with a gun nacelle on it (two decks) and a fin on its
@@ -497,19 +550,18 @@ def bigs_extra(K, f):
         lb(P, K, 3.2, 2.0, 'screens', .6, 1.2); lb(P, K, 1.6, -.4, 'galley', .7, 1.0); lb(P, K, -.8, -2.6, 'racks', .7, 1.8)
         P.lamps(-1.6, -3.3, 1.6, 3.6, 'cool', 8)
     else:
-        rb(P, K, 3.2, .2, 'capsules', 2.1, 2.4); lb(P, K, 3.2, .2, 'capsules', 2.1, 2.4)
+        bunks(P, K, 3.2, .2)
         rb(P, K, -.4, -2.8, 'lockers', .6, 2.0); lb(P, K, -.4, -2.8, 'racks', .7, 1.8)
         P.holo_table(0, 5.2, 1.1); P.console(-.6, 4.85, 0); P.console(.6, 4.85, 0); P.seat(0, 4.7, 0, m='furn_yellow')
         P.lamps(-.8, 4.3, .8, 5.9, 'cool', 8); P.lamps(-1.6, -3.3, 1.6, 3.6, 'warm', 8)
 
-BIGS_CFG = dict(podf=1, ribs=(2.8, 1.4, 0, -1.4, -2.8), extra=bigs_extra, guns=[g for g in BIGS_GUNS if g[0]],
+BIGS_CFG = dict(podf=1, ribs=(2.8, 1.4, 0, -1.4, -2.8), extra=bigs_extra, doors=[-.6], climb=-3.1, guns=[g for g in BIGS_GUNS if g[0]],
                 spots={0: [(1.8, 2.4), (-1.8, .6), (0, -3.95)], 1: [(0, 5.0), (-1.7, 2.0), (1.7, -1.5)]})
 def bigs_floor(b, S, f):
     tbl = TBL(S, BIGS_ROWS, .5)
     BIGS_CFG['tbl'] = tbl
     wing, nac = S.pods
-    wx0 = shipkit.span(kit.offset_poly(S.body[0], S.wall), 0)[1]
-    BIGS_CFG['pods'] = clamp_pods(S, wx0, [wing]); BIGS_CFG['pods_up'] = [nac]
+    BIGS_CFG['pods'] = clamp_pods(S, [wing]); BIGS_CFG['pods_up'] = [nac]
     BIGS_CFG['kinds'] = {0: [('power', 'fuel')], 1: [('mag', 'mag')]}
     BIGS_CFG['podf'] = 1
     deck(b, S, f, BIGS_CFG)
@@ -554,12 +606,11 @@ def bigt_extra(K, f):
         P.holo_table(0, 5.6, 1.1); P.console(-.7, 5.2, 0); P.console(.7, 5.2, 0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
 
-BIGT_CFG = dict(podf=1, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.0, 2.0, 0, -2.0, -4.0), extra=bigt_extra,
+BIGT_CFG = dict(podf=1, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.0, 1.0, 0, -1.0, -4.0), extra=bigt_extra, doors=[2.2, -2.4],
                 spots={0: [(2.2, 4.2), (-2.2, 1.0), (1.0, -3.95)], 1: [(0, 5.3), (-2.0, -1.0)]})
 def bigt_floor(b, S, f):
     BIGT_CFG['tbl'] = TBL(S, BIGT_ROWS, .7); BIGT_CFG['guns'] = BIGT_GUNS
-    wx0 = shipkit.span(kit.offset_poly(S.body[0], S.wall), 0)[1]
-    BIGT_CFG['pods'] = clamp_pods(S, wx0, S.pods)
+    BIGT_CFG['pods'] = clamp_pods(S, S.pods)
     deck(b, S, f, BIGT_CFG)
 def bigt_people(b, S, f): crowd(b, S, f, BIGT_CFG['spots'])
 
@@ -596,11 +647,10 @@ def max_extra(K, f):
     if f == 0:
         rb(P, K, 3.6, 2.2, 'suits', 1.0, 2.2); rb(P, K, 1.9, .9, 'lockers', .6, 2.0); rb(P, K, -.3, -2.2, 'tools', .7, 1.8)
         lb(P, K, 3.6, 2.2, 'screens', .6, 1.2); lb(P, K, 1.9, .6, 'galley', .7, 1.0); lb(P, K, .2, -1.8, 'capsules', 2.1, 2.4); lb(P, K, -2.0, -3.0, 'racks', .7, 1.8)
-        P.stairs(wx(K, -2.0) - u(1.0), -2.0, 0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'cool', 8)
     else:
         rb(P, K, 3.8, 1.0, 'servers', .6, 2.0); lb(P, K, 3.8, 1.0, 'racks', .7, 1.8)
-        rb(P, K, .6, -3.0, 'capsules', 2.1, 2.4); lb(P, K, .6, -3.0, 'lockers', .6, 2.0)
+        bunks(P, K, .6, -3.0, (1,)); lb(P, K, .6, -3.0, 'lockers', .6, 2.0)
         P.holo_table(0, 5.6, 1.2); P.console(-.8, 5.2, 0); P.console(.8, 5.2, 0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
 
@@ -647,7 +697,7 @@ def maxs_extra(K, f):
         lb(P, K, 3.2, 1.8, 'screens', .6, 1.2); lb(P, K, 1.4, -.2, 'galley', .7, 1.0); lb(P, K, -.6, -2.8, 'racks', .7, 1.8)
         P.lamps(-2.0, -3.4, 2.0, 3.8, 'cool', 8)
     else:
-        rb(P, K, 3.2, .4, 'capsules', 2.1, 2.4); lb(P, K, 3.2, .4, 'capsules', 2.1, 2.4)
+        bunks(P, K, 2.75, .4)
         rb(P, K, -.2, -2.8, 'servers', .6, 2.0); lb(P, K, -.2, -2.8, 'lockers', .6, 2.0)
         P.holo_table(0, 4.6, 1.1); P.console(-.6, 4.25, 0); P.console(.6, 4.25, 0); P.seat(0, 4.1, 0, m='furn_yellow')
         P.lamps(-.8, 3.8, .8, 5.2, 'cool', 8); P.lamps(-2.0, -3.4, 2.0, 3.6, 'warm', 8)

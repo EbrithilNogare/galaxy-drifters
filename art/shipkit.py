@@ -1,5 +1,6 @@
 # The ship model recipe in code (docs/design/06-art-style.md -> Ship model recipe). A ship file (fleet.py) only adds heights and shape.
 # Units: 1 Blender unit = 1 grid cell. Metres come from art.scale in design/gdd-data.js.
+from contextlib import nullcontext
 import json, math, os, subprocess
 from types import SimpleNamespace
 import bpy
@@ -545,6 +546,18 @@ class Props:
                 s.box(0, -1.8 + k * .4, w, .4, .25 + k * .25, s.M, top=s.L)
                 s.face(0, -1.8 + k * .4 - .19, .25 + k * .25 + .002, w, .06, s.Y, (0, 0, 1))
             for e in (-1, 1): s.box(e * (w / 2 + .04), 0, .06, steps * .4, .06, s.Y, z=1.0 + steps * .12)
+    @part
+    def ladder(s, x, y, rot=0, up=True):
+        """A ladder between two decks, climbed from -Y with its back to +Y: up = it starts here on a hazard pad; else its hatch in this deck, with a rail."""
+        with s._at(x, y, rot):
+            if up:
+                s.face(0, -.45, .008, 1.2, .9, 'hazard', (0, 0, 1)); s.face(0, -.45, .010, .8, .5, 'metal_black', (0, 0, 1))
+                for e in (-1, 1): s.box(e * .32, 0, .1, .1, 4.86, s.Y)
+                for k in range(11): s.box(0, 0, .56, .06, .06, s.L, z=.35 + k * .42)
+            else:
+                s.face(0, 0, .008, 1.2, 1.0, 'hazard', (0, 0, 1)); s.face(0, 0, .010, .9, .7, 'metal_black', (0, 0, 1))
+                for e in (-1, 1): s.box(e * .62, 0, .06, 1.0, 1.0, s.Y)
+                s.box(0, .5, 1.3, .06, 1.0, s.Y)
     def rail(s, x0, y0, x1, y1, h=1.0):
         u = s.u; L = math.hypot(x1 - x0, y1 - y0); n = max(2, int(L / u(2.5)))
         for k in range(n + 1):
@@ -928,11 +941,43 @@ def engine_tile(b, S, z):
         b.prism([(x - .25, ey0 + .55), (x, ey0 + .3), (x + .25, ey0 + .55), (x + .25, ey0 + .7), (x, ey0 + .45), (x - .25, ey0 + .7)], z + .02, z + .03, 'lamp_b')
     return ey0, ey1
 
-def deck_core(b, S, f, body=None, pods=None, lab_front=None):
+def wall_runs(poly, inner, gaps):
+    """The wall between two outlines (same corners) without its gaps, as closed polygons. gaps: [(side, y, half width)]: side 1 / -1 the wall
+    furthest right / left at that height, 'in' the one nearest to the ship's middle."""
+    n, cut = len(poly), {}
+    for side, y, h in gaps:
+        best = None
+        for i in range(n):
+            a, c = poly[i], poly[(i + 1) % n]
+            if min(a[1], c[1]) > y - h + 1e-6 or max(a[1], c[1]) < y + h - 1e-6: continue      # the whole opening lies in one straight wall
+            x = a[0] + (c[0] - a[0]) * (y - a[1]) / (c[1] - a[1])
+            key = abs(x) if side == 'in' else -x * side
+            if best is None or key < best[0]: best = (key, i)
+        if best is None: raise ValueError('no straight wall for a door at y %.2f' % y)
+        cut.setdefault(best[1], []).append((y - h, y + h))
+    if not cut: return None
+    at = lambda p, q, y: (p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]), y)
+    runs, run = [], []
+    first = min(cut); order = [(first + k) % n for k in range(n + 1)]                          # start in a wall with an opening
+    for k, i in enumerate(order):
+        j = (i + 1) % n; o0, o1, i0, i1 = poly[i], poly[j], inner[i], inner[j]
+        ys = sorted(cut.get(i, []), reverse=o1[1] < o0[1])
+        if k == n: ys = ys[:1]                                                               # back in the first wall: up to its first opening
+        if k > 0: run.append((o0, i0))
+        for m, (lo, hi) in enumerate(ys):
+            if o1[1] < o0[1]: lo, hi = hi, lo
+            if not (k == 0 and m == 0) :
+                run.append((at(o0, o1, lo), at(i0, i1, lo))); runs.append(run); run = []
+            if k < n: run = [(at(o0, o1, hi), at(i0, i1, hi))]
+    if k == n and run and not cut.get(order[-1]): runs.append(run)
+    return [[p for p, _ in q] + [p for _, p in reversed(q)] for q in runs if len(q) > 1]
+
+def deck_core(b, S, f, body=None, pods=None, lab_front=None, doors=None, door_w=2.5):
     """What every deck starts with: the shell (floor plate and full-height wall with a light cap) of the body and the pods, `low_wall`,
     the grid well, the engine slot tiles and the lab's place. A ship's floor function adds only its rooms, props and walkways.
     body: the body polygon (default S.body[0]; a ship whose upper deck is narrower passes it). pods: the right-side pod polygons
-    (default S.pods; mirrored here). lab_front: y of the lab's front wall for a ship that keeps the full-size lab at a fixed spot
+    (default S.pods; mirrored here). doors: the y of every way between the body and its pods (default: the struts on the lowest deck),
+    an opening door_w metres wide in both walls, on both sides. lab_front: y of the lab's front wall for a ship that keeps the full-size lab at a fixed spot
     (the Max Fighter; then L.walk is None); None: S.lab_place(), the lab scaled to fit in front of the grid (always sized
     to S.body[0], not to body=). The lab is rectangular with its door centred at x 0. Returns a namespace:
       z u P cut  deck height, metres->units, the Props on this deck, wall height
@@ -942,17 +987,36 @@ def deck_core(b, S, f, body=None, pods=None, lab_front=None):
       lab_walls(gap, door)  the lab's front/side/back walls with the door, the 'lab' anchor, the lab part and its lights."""
     z, u, cut = f * S.F, S.u, S.F
     K = SimpleNamespace(z=z, u=u, cut=cut, P=Props(b, S, z))
-    def shell(poly, deck='deck_plate'):
+    ways = ([(q['y0'] + q['y1']) / 2 for q in S.bars] if f == 0 else []) if doors is None else doors
+    def shell(poly, deck='deck_plate', gaps=(), sill=True):
         inner = kit.offset_poly(poly, S.wall)
         b.prism(inner, z - .04, z, deck)
-        b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
+        if not sill: b.prism(poly, z - .05, z - .042, deck)                                 # the floor reaches under the shared wall
+        runs = wall_runs(poly, inner, gaps)
+        if runs is None: b.ring(poly, inner, z - .04, z + cut, 'furn_dark', top='furn_light')
+        else:
+            for run in runs:
+                with nullcontext() if sill else b.allow_clip():                              # a pod at the hull: its wall ends inside the hull's
+                    b.prism(run, z - .04, z + cut, 'furn_dark', top='furn_light')
+            for side, y, h in gaps if sill else ():                                          # the sill under each opening, a hair under the deck and the corridors
+                for e in ((1, -1) if side == 'in' else (side,)):
+                    a, c = (span(p, y) for p in (poly, inner))
+                    k = (0 if abs(a[0]) < abs(a[1]) else 1) if side == 'in' else (1 if side > 0 else 0)
+                    b.box((a[k] + c[k]) / 2, y, z - .044, abs(a[k] - c[k]) + .02, 2 * h, .04, 'deck_plate')
+                    if side == 'in': break
         return inner
     def low_wall(x0, y0, x1, y1, t=.4, h=None):
         b.box((x0 + x1) / 2, (y0 + y1) / 2, z, max(abs(x1 - x0), u(t)), max(abs(y1 - y0), u(t)), cut if h is None else u(h), 'furn_dark', top='furn_light')
     K.shell, K.low_wall = shell, low_wall
-    K.body = shell(S.body[0] if body is None else body)
+    dw = u(door_w / 2)
+    K.body = shell(S.body[0] if body is None else body, gaps=[(e, y, dw) for y in ways for e in (-1, 1)])
     for poly in (S.pods if pods is None else pods):
-        shell(poly); shell(flip(poly))
+        mine = [('in', y, dw) for y in ways if min(p[1] for p in poly) < y - dw and max(p[1] for p in poly) > y + dw]
+        if doors and mine:                                                                   # a pod right at the hull has no wall of its own there: its whole inner side is open
+            k = min(range(len(poly)), key=lambda i: abs(poly[i][0] + poly[(i + 1) % len(poly)][0]) - abs(poly[i][1] - poly[(i + 1) % len(poly)][1]))
+            a, c = poly[k][1], poly[(k + 1) % len(poly)][1]
+            mine = [('in', (a + c) / 2, abs(a - c) / 2 - .002)]
+        shell(poly, gaps=mine, sill=not doors); shell(flip(poly), gaps=mine, sill=not doors)
     K.wall = lambda y: span(K.body, y)[1]
     K.hx, K.hy = S.gw / 2, S.gh / 2
     if lab_front is None:

@@ -148,7 +148,7 @@ def maxf_floor(b, S, f):
     """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
     rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, data/lights.json) only where people work: the lab,
     the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
-    K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1)
+    K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1, door_w=3.0)
     z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts
     iw = lambda y: wall(y) - S.wall                                                       # the inner face of the side wall: rows stand against it
     D, lab_y, t = K.D, K.lab_y, K.t
@@ -197,9 +197,11 @@ def maxf_floor(b, S, f):
         for k in range(12):                                                                # wall ribs
             y = 3.4 - k * .65
             b.box(wall(y) - u(.2), y, z, u(.4), u(.4), cut + .01, 'metal_dark')
-        P.pipes(wall(3.4) - u(.55), 3.4, wall(-3.6) - u(.55), -3.6, n=1, h0=1.2)
+        for ya, yb in ((3.4 if f else 2.9, -2.8), (-3.35, -3.6)) if f == 0 else ((3.4, -3.6),):                 # the pipe along the wall, none across the doors to the pods
+            P.pipes(wall(ya) - u(.55), ya, wall(yb) - u(.55), yb, n=1, h0=1.2)
         for poly in S.pods:
             pod(poly)
+            P.ladder((min(x for x, _ in poly) + max(x for x, _ in poly)) / 2, max(y for _, y in poly) - .62, 0, up=f == 0)       # from the gun power room up to the magazine
         if f == 0:
             for sy in struts:                                                              # corridors through the struts
                 P.walk(hx + .45, sy - .2, wall(sy), sy + .2)
@@ -212,7 +214,7 @@ def maxf_floor(b, S, f):
             P.bank(iw(1.15), 1.15, iw(.95), .95, .6, 2.0, 'lockers', side=-1)
             P.airlock_room(wall(.45) - u(3.0), wall(.45), .26, .64)
             P.bank(iw(-.1), -.1, iw(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
-            P.stairs(wall(-2.0) - u(1.0), -2.0, 0)
+            P.stairs(span(kit.offset_poly(maxf_upper(S), S.wall), -2.0)[1] - u(1.0), -2.0, 0)   # inside the narrower deck above too
             P.bank(iw(-2.6), -2.6, iw(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0), 3.4, 'cool', 9)
             # engine room at the stern: coolant tanks, conduits from the engine slots, screens on the stern wall
@@ -226,7 +228,7 @@ def maxf_floor(b, S, f):
             # along the side: computer racks at the front, life support at the back, the stairwell from deck 1
             P.bank(iw(3.4), 3.4, iw(1.9), 1.9, .6, 2.2, 'servers', side=-1)
             P.rail(wall(-1.65) - u(2.1), -1.65, wall(-1.65) - u(2.1), -2.35)
-            P.rail(hx + .45, -1.65, wall(-1.65) - u(.3), -1.65)
+            P.rail(hx + .45, -2.35, wall(-2.35) - u(.3), -2.35)                             # the stairs come up at its front end
             P.bank(iw(-2.55), -2.55, iw(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
             P.lamps(hx + .45, -3.4, wall(0) + .05, 3.4, 'cool', 10)
             # power room at the stern: machines with a lit top, capacitor banks
@@ -469,7 +471,7 @@ def nano_floor(b, S, f):
                 P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'cool', 5)
         if e < 0:
             # bridge: three seats facing the left wall under the cockpit glass, a console each; the captain's seat in the middle is yellow
-            for k, yy in enumerate((1.44, 1.22, 1.0)):
+            for k, yy in enumerate((1.46, 1.3, 1.14)):
                 P.console(X(.9875 - u(.45)), yy, 90)
                 P.seat(X(.9875 - u(1.45)), yy, 90, m='furn_yellow' if k == 1 else None)
             # mess and galley: a sofa for three and a table with a stool at each end (five seats), the galley counter on the wall
@@ -490,8 +492,8 @@ def nano_floor(b, S, f):
             P.bank(W(.55), .55, W(.4), .4, .7, 2.2, 'suits', side=-1)
             P.bank(W(.38), .38, W(.24), .24, .6, 2.0, 'lockers', side=-1)
             P.airlock_room(X(RW), W(.02), *NANO_AIRLOCK, h=ROOM_H)                        # sealed, at the hull's edge
-            P.bank(W(-.2), -.2, W(-.72), -.72, .7, 1.8, 'tools', side=-1)
-            P.desk(X(.822), -.46, -90, 2.4, 1.0)
+            P.bank(W(-.54), -.54, W(-.74), -.74, .7, 1.8, 'tools', side=-1); P.bank(W(-.2), -.2, W(-.36), -.36, .7, 1.8, 'tools', side=-1)
+            P.desk(X(.822), -.64, -90, 1.2, 1.0)                                          # beside the door, not in it
             for yy in (-1.2, -1.43): P.pump(X(.89), yy, 90)
             P.lamps(X(.74), FRONT[0], X(.98), FRONT[1], 'cool', 4)
             P.lamps(X(.74), -.76, X(.98), -.15, 'cool', 4)
@@ -626,7 +628,7 @@ def micro_floor(b, S, f):
     (scaled to fit, S.lab_place), the grid is in the middle with a walkway all round, suits and the airlock on the
     right, a galley and screens on the left, the engine room behind; the pods are dark machinery: fuel tanks (left), power cells (right)."""
     wx = span(kit.offset_poly(S.body[0], S.wall), 0)[1]                                    # inner wall of the body beside the grid
-    K = deck_core(b, S, f, pods=[[(wx, y) if x < wx else (x, y) for x, y in poly] for poly in S.pods])   # a pod shares the body's flank wall
+    K = deck_core(b, S, f, pods=[[(wx, y) if x < wx else (x, y) for x, y in poly] for poly in S.pods], doors=[-.55], door_w=2.0)   # a pod shares the body's flank wall
     z, u, P, cut, wall, hx, hy = K.z, K.u, K.P, K.cut, K.wall, K.hx, K.hy
     L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
     P.walk(-1.52, L.walk[0], 1.52, L.walk[1])                                              # cross walkway in front of the grid
@@ -673,7 +675,7 @@ def micro_floor(b, S, f):
     P.machine(1.2, -2.35, 4.0, 5.6, 2.6, glow='mod_power_glow')
     P.tank(-1.2, -2.35, r=1.4, h=3.0, m='mod_engine', glow='engine_glow')
     P.bank(-.5, S.end + .15, .5, S.end + .15, .6, 1.3, 'screens', side=1)
-    P.pipes(-1.62, -2.0, -1.62, -2.9, n=2, h0=2.2)
+    P.pipes(-1.54, -1.75, -1.54, -2.35, n=2, h0=2.2)                                      # where the flank is still straight: the stern narrows behind it
 
     # the lab in the nose, scaled to fit (S.lab_place); a door in its back wall; two seats facing screens beside it
     K.lab_walls()
