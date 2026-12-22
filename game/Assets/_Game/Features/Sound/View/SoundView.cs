@@ -23,6 +23,12 @@ namespace GD.Features.Sound.View
         readonly Dictionary<string, List<int>> ends = new Dictionary<string, List<int>>();   // an event's name → the loops it ends
         int[] from;   // whose event a loop plays for
         float[] heard, until;   // per sound that loops on events: how loud its last one was and when it is over
+        PickupTuning pickups;
+        int[] last;   // per sound: its newest play, and in from whose beam it is
+        // the run of taps now: its sound, volume, start tick, seconds and how many taps came
+        Cue run;
+        float runVolume, runSeconds;
+        int runStart, runTaps;
         int[] cues;   // which sound each loop of the player is
 
         public SoundPlayer Player => player;
@@ -35,7 +41,8 @@ namespace GD.Features.Sound.View
             self.player = SoundPlayer.For(view.Data, self.transform);
             var list = view.Data.Get(Cue.Topic());
             self.sounds = new Cue[list.Count]; self.rests = new SoundRest[list.Count];
-            self.heard = new float[list.Count]; self.until = new float[list.Count]; self.from = new int[list.Count];
+            self.heard = new float[list.Count]; self.until = new float[list.Count]; self.from = new int[list.Count]; self.last = new int[list.Count];
+            self.pickups = PickupTuning.Of(view.Data);
             for (var i = 0; i < list.Count; i++)
             {
                 self.sounds[i] = list[i];
@@ -58,12 +65,33 @@ namespace GD.Features.Sound.View
 
         static void Add(Dictionary<string, List<int>> to, string name, int sound) { if (!to.TryGetValue(name, out var at)) to[name] = at = new List<int>(); at.Add(sound); }
 
-        void Tick(Simulation sim) { foreach (var e in sim.Events.Items) Hear(e, sim.World); }
+        void Tick(Simulation sim)
+        {
+            foreach (var e in sim.Events.Items) Hear(e, sim.World, sim.Tick);
+            Tap(sim.Tick);
+        }
 
-        void Hear(in Event e, World world)
+        /// <summary>The taps of the run that are due, on the Sim's own clock: it is the clock of what they stand for.</summary>
+        void Tap(int tick)
+        {
+            if (run == null) return;
+            var files = run.Files;
+            float ring = player.Length(files[files.Length - 1]);
+            var count = TapTimes.Count(files.Length, runSeconds, ring);
+            while (runTaps < count && tick - runStart >= (int)(TapTimes.At(runTaps, count, runSeconds, ring) * Simulation.TickRate + .5f))
+                player.Play(files[TapTimes.File(runTaps++, count, files.Length)], runVolume, 1f, 0f);
+            if (runTaps >= count) run = null;
+        }
+
+        void Hear(in Event e, World world, int tick)
         {
             if (AudioListener.pause || !player.Unlocked) return;   // a sound started now would wait and burst out with all the others later
-            if (ends.TryGetValue(e.Type, out var over)) foreach (var i in over) if (from[i] == e.Entity) until[i] = 0f;
+            if (ends.TryGetValue(e.Type, out var over)) foreach (var i in over)
+                {
+                    if (from[i] != e.Entity) continue;
+                    until[i] = 0f;
+                    if (sounds[i].Loop == "") { player.End(last[i], sounds[i].Fall); last[i] = 0; }
+                }
             if (!by.TryGetValue(e.Type, out var list)) return;
             foreach (var i in list)
             {
@@ -85,7 +113,16 @@ namespace GD.Features.Sound.View
                 }
                 var volume = SoundFeature.Volume(tuning, world, view.Player, s.Group);
                 if (volume <= 0f) continue;
-                player.Play(s.Files[Random.Range(0, s.Files.Length)], rests[i].Ask(now) * near * volume, 1f + Random.Range(-s.Pitch, s.Pitch), side);
+                var loud = rests[i].Ask(now) * near * volume;
+                if (loud <= 0f) continue;
+                if (s.Taps)
+                {
+                    run = s; runVolume = loud; runStart = tick; runTaps = 0;
+                    runSeconds = (world != null && world.Pickups.Has(e.Other) ? world.Pickups.Get(e.Other).Ticks(pickups) : pickups.BreakTicks) / (float)Simulation.TickRate;
+                    continue;
+                }
+                last[i] = player.Play(s.Files[Random.Range(0, s.Files.Length)], loud, 1f + Random.Range(-s.Pitch, s.Pitch), side);
+                if (s.Off.Length > 0) from[i] = e.Other;
             }
         }
 
@@ -107,6 +144,7 @@ namespace GD.Features.Sound.View
         {
             if (AudioListener.pause || !player.Unlocked) return;
             dt = Mathf.Min(dt, .1f);
+            player.Fade(dt);
             var push = Thrust();
             for (var k = 0; k < cues.Length; k++)
             {
@@ -136,7 +174,7 @@ namespace GD.Features.Sound.View
             float size = big ? 1.6f : 1f;
             int high = big ? view.Hud.TapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
             var titles = new[] { "Master", "Effects", "Engines", "Background" };
-            var about = new[] { "All sound at once", "Lasers, hits, explosions", "Your ship's engines", "The deep hum of space" };
+            var about = new[] { "All sound at once", "Collecting, lasers, hits", "Your ship's engines", "The deep hum of space" };
             for (var g = 0; g < titles.Length; g++)
             {
                 var group = g;

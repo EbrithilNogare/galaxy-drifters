@@ -6215,6 +6215,26 @@ window.GDD_DATA = {
    "hold": 1.1
   },
   {
+   "id": "collect",
+   "group": "effects",
+   "files": [
+    "collect_1",
+    "collect_2",
+    "collect_3",
+    "collect_4",
+    "collect_5"
+   ],
+   "taps": true,
+   "on": [
+    "ore.taken",
+    "wreck.looted"
+   ],
+   "mine": true,
+   "volume": 1,
+   "gap": 0.1,
+   "pitch": 0
+  },
+  {
    "id": "shield",
    "group": "effects",
    "files": [
@@ -6223,6 +6243,10 @@ window.GDD_DATA = {
    "on": [
     "laser.shield"
    ],
+   "off": [
+    "laser.rest"
+   ],
+   "fall": 0.5,
    "volume": 1,
    "gap": 0.9,
    "pitch": 0.03
@@ -6236,6 +6260,10 @@ window.GDD_DATA = {
    "on": [
     "laser.hull"
    ],
+   "off": [
+    "laser.rest"
+   ],
+   "fall": 0.5,
    "volume": 1,
    "gap": 0.9,
    "pitch": 0.05

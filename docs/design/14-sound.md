@@ -4,11 +4,13 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 
 ## Built
 **The rule:** a sound may be heard 500 times an hour without getting on anyone's nerves. Quiet, dull, a soft start (at least 5 ms), next to nothing above 1 kHz, no bells, no whistles, nothing that pops out of the background.
+**The second rule:** a sound for something that lasts is exactly as long as it: it begins and ends with it, also when that is cut short.
 
 - **Music:** "Hollow pipe": noise that rings like a very long empty tube. It never changes, rises or stops; its end is blended into its start.
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
-- **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam and a little after.
+- **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
+- **Collecting ore or salvage:** "Count up": five deep taps, each a little higher, spread over the time the break-up takes (1.4 s, shorter with a Pickup Booster or skills); a very quick one has fewer taps.
 - **A ship breaks up:** one deep boom, as long as the explosion.
 - **The jump:** "Deep choir", a low chord that slides up for 3 s as the charge begins, holds as long as the flight lasts, and slides down for 3 s on arrival or when the jump is cancelled.
 - **A module or paint goes on:** short and deep.
@@ -18,5 +20,4 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned
-- Ore and salvage (something that sounds like collecting): the user picks on the Design choices page (#260).
 - Out for now (user, 2026-12-22): ship lost, drive charging, trade, something good, not possible, cloak, menu keys.

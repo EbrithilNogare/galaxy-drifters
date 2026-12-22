@@ -54,25 +54,29 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'snd-ore2',card:'#260',name:'Ore picked up: five sounds of collecting',
- q:'After your note: each one says "got it". Low and soft, no bells.',
- slots:[{id:'pick',label:'Pick one',once:true}],
+{id:'dark-sight',card:'#362',name:'Dark systems: how your short sight looks',
+ q:'In a dark system you see 300 pixels round your ship, and enemies notice you from only half as far. Sketches drawn over a real picture of the game: the sight is the same in all four, only the look differs. The status, the keys and the small map stay bright.',
+ slots:[{id:'pick',label:'Pick this'}],
  variants:[
- {id:'two',name:'Two drops',audio:'ore_two.wav',what:'Two round drops, the second one higher: got it.',judge:'Recommended: the clearest "collected", and still soft.'},
- {id:'scoop',name:'Scoop',audio:'ore_scoop.wav',what:'Slides up from below and closes with a small plop.',judge:'You hear it being picked up.'},
- {id:'count',name:'Count up',audio:'ore_count.wav',what:'Three tiny taps, each a little higher, like a counter.',judge:'The most like a score.'},
- {id:'gulp',name:'Gulp',audio:'ore_gulp.wav',what:'The ship swallows it.',judge:'The funniest.'},
- {id:'pluck',name:'Low string',audio:'ore_pluck.wav',what:'Two notes on a deep, soft string.',judge:'The warmest, closest to music.'}
+ {id:'fade',name:'Fades to black',what:'Your ship lights a soft circle. Past it there is nothing.',judge:'Recommended: the calmest and the most frightening, and the cheapest for a phone.',pics:[['fade-close.webp','']]},
+ {id:'sonar',name:'Instrument ring',what:'The same dark, with a thin measured ring where your sight ends.',judge:'You always know exactly how far you see. More machine, less fear.',pics:[['sonar-close.webp','']]},
+ {id:'fog',name:'Dark matter fog',what:'A violet fog closes in round the circle and drifts slowly.',judge:'The most atmosphere, and the most work for a phone.',pics:[['fog-close.webp','']]},
+ {id:'lights',name:'Only their lights',what:'Black, but far ships still show their engine fire and lamps (bottom right).',judge:'Fair and beautiful: you see that someone is there, not who. It gives away a little more than the rule does now.',pics:[['lights-close.webp','']]}
  ]},
-{id:'snd-loot2',card:'#260',name:'Salvage: the same five, heavier',
- q:'The same ideas, lower and longer, with a thud below. It is best to pick the same letter as for ore, then the two belong together.',
- slots:[{id:'pick',label:'Pick one',once:true}],
+{id:'sell-hall',card:'#308',name:'Selling in the trade hall',
+ q:'Today selling is a list on a panel, while buying is a hall with real things. Sketches over the real hall; the ore heaps would be real 3D models.',
+ slots:[{id:'pick',label:'Pick this'}],
  variants:[
- {id:'two',name:'Two drops',audio:'loot_two.wav',what:'Two round drops, the second one higher: got it.',judge:'Recommended: the clearest "collected", and still soft.'},
- {id:'scoop',name:'Scoop',audio:'loot_scoop.wav',what:'Slides up from below and closes with a small plop.',judge:'You hear it being picked up.'},
- {id:'count',name:'Count up',audio:'loot_count.wav',what:'Three tiny taps, each a little higher, like a counter.',judge:'The most like a score.'},
- {id:'gulp',name:'Gulp',audio:'loot_gulp.wav',what:'The ship swallows it.',judge:'The funniest.'},
- {id:'pluck',name:'Low string',audio:'loot_pluck.wav',what:'Two notes on a deep, soft string.',judge:'The warmest, closest to music.'}
+ {id:'stands',name:'On the same stands',what:'Your cargo lies on the stands, one kind each, with its price on the plate. Press a heap to sell it, or Sell all.',judge:'Recommended: it works exactly like buying, so there is nothing to learn.',pics:[['stands-close.webp','']]},
+ {id:'ring',name:'Through the scanner',what:'Your cargo rides on a belt through the scanner ring: each heap is weighed, its price lights up, and it is gone.',judge:'More of a show, best with Sell all. Selling only one kind takes longer.',pics:[['ring-close.webp','']]}
+ ]},
+{id:'two-stations',card:'#293',name:'Where do the Mast and the Miners\' Town go?',
+ q:'You liked both for other systems of the Milky Way. Four human stations are still to be rebuilt: Riddle in the Sieve, Stile in the Fence, Adit in the Shallows, Harrow in Greyfield. First picture the Mast, second the Miners\' Town.',
+ slots:[{id:'pick',label:'Pick this'}],
+ variants:[
+ {id:'adit-riddle',name:'Town at Adit, Mast at Riddle',what:'The Miners\' Town in the Shallows, among the quiet old mines. The Mast in the Sieve, where its big dishes listen for Wakeful ambushes.',judge:'Recommended: each one has a reason to look the way it does.',pics:[['mast-close.png','The Mast'],['town-close.png','The Miners\' Town']]},
+ {id:'adit-stile',name:'Town at Adit, Mast at Stile',what:'The Mast stands at the Fence instead, the border where the unknown begins, and listens outward.',judge:'Also a good reason: here the player searches for the Sunlighter base.',pics:[]},
+ {id:'harrow-riddle',name:'Town at Harrow, Mast at Riddle',what:'The Miners\' Town in Greyfield, where Earth pilots live and work.',judge:'A busier system for the busiest station.',pics:[]}
  ]}
 ];
 const $=id=>document.getElementById(id);

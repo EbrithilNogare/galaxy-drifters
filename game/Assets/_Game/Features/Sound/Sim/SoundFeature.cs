@@ -40,12 +40,14 @@ namespace GD.Features.Sound.Sim
         public string Id { get; }
         /// <summary>Which volume of the settings it obeys (<see cref="SoundFeature.Groups"/>, without the master).</summary>
         public string Group { get; }
-        /// <summary>The recordings (Resources/Sounds), one of them each time.</summary>
+        /// <summary>The recordings (Resources/Sounds), one of them each time; with <see cref="Taps"/> all of them, in this order.</summary>
         public string[] Files { get; }
+        /// <summary>The files are taps spread evenly over the time the thing of the event (a <see cref="Pickup"/>) takes to be collected: the first begins with it, the last ends with it.</summary>
+        public bool Taps { get; }
         /// <summary>Empty: played once per event.</summary>
         public string Loop { get; } = "";
         public string[] On { get; } = Array.Empty<string>();
-        /// <summary>A loop of events: what ends it before <see cref="Hold"/> is over.</summary>
+        /// <summary>What ends it early: a loop of events before <see cref="Hold"/> is over, a sound played once when the other ship of its event says so (a beam that stops); it then fades for <see cref="Fall"/> seconds.</summary>
         public string[] Off { get; } = Array.Empty<string>();
         /// <summary>Only the player's own events count; else everybody's, quieter with distance.</summary>
         public bool Mine { get; }
@@ -81,7 +83,9 @@ namespace GD.Features.Sound.Sim
                 On = f.Strings("on");
                 if (On.Length == 0) throw f.Bad("on", $"is empty");
             }
-            if (Loop == Event && f.Has("off")) Off = f.Strings("off");
+            if (Loop != "" && f.Has("taps")) throw f.Bad("taps", $"is for a sound without a loop");
+            if (f.Has("taps")) Taps = f.Bool("taps");
+            if ((Loop == "" || Loop == Event) && f.Has("off")) { Off = f.Strings("off"); if (Loop == "") Fall = Within(f, "fall", 0.01f, 30f); }
             if (f.Has("mine")) Mine = f.Bool("mine");
         }
 
@@ -93,6 +97,22 @@ namespace GD.Features.Sound.Sim
         }
 
         public static Topic<Cue> Topic() => new Topic<Cue>("sounds", f => new Cue(f));
+    }
+
+    /// <summary>When each tap of a <see cref="Cue.Taps"/> sound comes, so that the whole run lasts as long as what it stands for.</summary>
+    public static class TapTimes
+    {
+        /// <summary>Two taps closer than this (seconds) are one blur: a quick collecting gets fewer of them.</summary>
+        const float Closest = 0.08f;
+
+        /// <summary>How many of the <paramref name="files"/> taps fit into that many seconds when one rings for <paramref name="ring"/> seconds: always at least one.</summary>
+        public static int Count(int files, float seconds, float ring) => Math.Max(1, Math.Min(files, 1 + (int)(Math.Max(0f, seconds - ring) / Closest)));
+
+        /// <summary>The seconds after the start at which tap <paramref name="i"/> of <paramref name="count"/> begins.</summary>
+        public static float At(int i, int count, float seconds, float ring) => count < 2 ? 0f : i * Math.Max(0f, seconds - ring) / (count - 1);
+
+        /// <summary>Which file tap i is: the first and the last are always the first and the last file.</summary>
+        public static int File(int i, int count, int files) => count < 2 ? files - 1 : (int)Math.Round(i * (files - 1) / (double)(count - 1));
     }
 
     /// <summary>data/soundtuning.json: how far away things are heard, how a sound that comes again and again gets quieter, and the volumes of the settings.</summary>

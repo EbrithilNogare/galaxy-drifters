@@ -15,7 +15,7 @@ namespace GD.Features.Sound.View.Tests
 {
     /// <summary>The sounds on the real game: every file is there, an event of the player plays its sound, a far one none, the engines follow the speed, and in play mode something comes out of the loudspeaker, without a hole
     /// where a loop starts again.</summary>
-    public class SoundViewTests
+    public partial class SoundViewTests
     {
         GameRoot root;
         SoundView view;

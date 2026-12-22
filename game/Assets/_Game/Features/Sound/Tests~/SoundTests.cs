@@ -70,5 +70,24 @@ namespace GD.Features.Sound.Tests
 
         [TestCase("12")] [TestCase("1242")] [TestCase("12a2")]
         public void ABadSoundTextIsRefused(string text) => Assert.Throws<FormatException>(() => Save.Write(new SaveData { Sound = text }, GameSave.Rules(Data)));
+
+        /// <summary>The user's rule (2026-12-22): a sound for something that lasts is exactly as long. The explosion is one recording, so its file must follow data/combat.json.</summary>
+        [Test]
+        public void TheExplosionSoundsAsLongAsItIsSeen()
+        {
+            var root = TestContext.CurrentContext.TestDirectory;
+            while (!System.IO.File.Exists(System.IO.Path.Combine(root, "data", "combat.json"))) root = System.IO.Path.GetDirectoryName(root);
+            var seen = Json.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "data", "combat.json"))).Items[0]["explosionSeconds"].AsFloat();
+            var wav = System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "game", "Assets", "_Game", "Features", "Sound", "View", "Resources", "Sounds", "blast.wav"));
+            Assert.AreEqual(seen, (wav.Length - 44) / (float)BitConverter.ToInt32(wav, 28), .05f, "node art/sound/sounds.js blast");
+        }
+
+        [TestCase(1.4f, 5)] [TestCase(.5f, 2)] [TestCase(.2f, 1)] [TestCase(10f, 5)]
+        public void AQuickCollectingGetsFewerTapsNeverABlur(float seconds, int taps)
+        {
+            Assert.AreEqual(taps, TapTimes.Count(5, seconds, .35f));
+            Assert.AreEqual(4, TapTimes.File(taps - 1, taps, 5), "always ends on the last one");
+            Assert.AreEqual(Math.Max(0f, seconds - .35f) * (taps > 1 ? 1 : 0), TapTimes.At(taps - 1, taps, seconds, .35f), 1e-4f);
+        }
     }
 }
