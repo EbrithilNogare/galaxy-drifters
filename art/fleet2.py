@@ -484,6 +484,7 @@ def midt_detail(b, S):
            [(x, y, .5) for x, y in MIDT_GUNS], 120, antenna=(1.3, 4.6, 1.5), strut_z=.55)
 
 def midt_extra(K, f):
+    """The grid is the hold; along it on both decks stands what the crew loads by hand. People live in the right pods, the ship's own things are in the left ones, the bridge is deck 2's nose."""
     P, u = K.P, K.u
     ys = (2.6, 1.6, .6, -.4, -1.4, -2.4)
     if f == 0:
@@ -491,12 +492,22 @@ def midt_extra(K, f):
         rb(P, K, 4.2, 3.6, 'suits', 1.0, 2.2); lb(P, K, 4.2, 3.6, 'lockers', .6, 2.0)
         P.lamps(-1.8, -2.9, 1.8, 3.1, 'cool', 8)
     else:
-        crate_rows(P, (2.0, -2.0), ys, n=3); rb(P, K, 4.4, 3.6, 'screens', .6, 1.2); lb(P, K, 4.4, 3.6, 'servers', .6, 2.0)
-        P.holo_table(0, 4.5, 1.1); P.console(-.7, 4.2, 0); P.console(.7, 4.2, 0)
-        P.lamps(-1.8, -2.9, 1.8, 3.1, 'warm', 8)
+        rb(P, K, 2.4, .9, 'racks', .45, 1.8); rb(P, K, -.6, -2.4, 'tools', .45, 1.8); lb(P, K, 2.4, .9, 'lockers', .45, 2.0); lb(P, K, -1.3, -2.6, 'racks', .45, 1.8)   # beside the grid is only a walkway here
+        yb = 3.66                                                                          # the bridge behind a wall with a door
+        P.wall_x(yb, -K.wall(yb), K.wall(yb), h=rooms.ROOM_H, gaps=[(0, 2.0)]); P.door(0, yb, 0, w=2.0)
+        rb(P, K, 4.4, 3.8, 'screens', .6, 1.2); lb(P, K, 4.4, 3.8, 'servers', .6, 2.0)
+        P.holo_table(0, 4.12, 1.0)
+        P.console(0, 5.0, 0); P.seat(0, 4.84, 0)                                           # the pilot in front, the captain (yellow) and the loadmaster behind
+        for e in (-1, 1): P.console(e * .62, 4.62, 0); P.seat(e * .62, 4.46, 0, m='furn_yellow' if e < 0 else None)
+        P.lamps(-.9, 3.7, .9, 5.1, 'cool', 8); P.lamps(-1.8, -2.9, 1.8, 3.1, 'warm', 8)
 
-MIDT_CFG = dict(podf=2, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')], 1: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(3.5, 1.8, 0, -1.8, -3.4), extra=midt_extra,
-                spots={0: [(1.7, 3.2), (-1.7, 1.0), (.5, -2.65)], 1: [(0, 3.8), (-1.5, -.5)]})
+MIDT_CFG = dict(podf=2, kinds={
+                    0: [(rooms.pod([('mess', 2.08, 2.9, 2.5), ('lounge', 1.06, 2.08, 1.5)], tip='stairs'), rooms.pod([('store', 2.08, 2.9, 2.5), ('workshop', 1.06, 2.08, 1.5)], tip='stairs')),
+                        (rooms.pod([('store', -2.25, -.85, -1.5), ('store', -3.9, -2.25, -3.1)], tip='stairs'), rooms.pod([('power', -2.0, -.85, -1.4), ('fuel', -3.9, -2.0, -3.0)], tip='stairs'))],
+                    1: [(rooms.pod([('captain', 1.95, 2.9, 2.4), ('bath', 1.06, 1.95, 1.5)], tip='stairs'), rooms.pod([('gunroom', 2.08, 2.9, 2.5), ('store', 1.06, 2.08, 1.5)], tip='stairs')),
+                        (rooms.pod([('cabin', -1.95, -.85, -1.4), ('cabin', -3.05, -1.95, -2.5), ('bath', -3.9, -3.05, -3.5)], tip='stairs'), rooms.pod([('gunroom', -2.0, -.85, -1.4), ('fuel', -3.9, -2.0, -3.0)], tip='stairs'))]},
+                ribs=(3.5, 1.8, 0, -1.8, -3.4), extra=midt_extra,
+                spots={0: [(1.7, 3.2), (-1.7, 1.0), (.5, -2.65), (3.6, 2.6), (3.6, 1.4)], 1: [(0, 3.85), (-1.5, -.5), (3.7, -1.2)]})
 def midt_floor(b, S, f):
     MIDT_CFG['tbl'] = TBL(S, MIDT_ROWS, .55); MIDT_CFG['guns'] = MIDT_GUNS
     deck(b, S, f, MIDT_CFG)

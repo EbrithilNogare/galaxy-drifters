@@ -49,12 +49,6 @@ merrow_worker	clip	merrow_worker/merrow_2 ~ merrow_worker/merrow_2
 merrow_worker	clip	merrow_worker/merrow_2 ~ merrow_worker/merrow_3
 merrow_worker	clip	merrow_worker/merrow_glow ~ merrow_worker/merrow_2
 micro	clip	micro/metal_mid ~ micro/paint_base_dark
-midt_floor_1	clip	crate:furn_light:mod_cargo ~ midt_floor_1/deck_plate
-midt_floor_1	clip	crate:furn_mid:furn_mid ~ midt_floor_1/deck_plate
-midt_floor_1	clip	crate:furn_mid:mod_cargo ~ midt_floor_1/deck_plate
-midt_floor_1	clip	crate:furn_yellow:furn_mid ~ midt_floor_1/deck_plate
-midt_floor_1	clip	crate:mod_cargo:furn_mid ~ midt_floor_1/deck_plate
-midt_floor_1	clip	crate:mod_cargo:mod_cargo ~ midt_floor_1/deck_plate
 myriad_boss	clip	myriad_boss/myriad_glow ~ myriad_boss/myriad_3
 myriad_fighter	clip	myriad_fighter/myriad_glow ~ myriad_fighter/myriad_3
 myriad_miner	clip	myriad_miner/myriad_glow ~ myriad_miner/myriad_3

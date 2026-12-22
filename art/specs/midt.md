@@ -22,7 +22,7 @@ A boxy hold under two columns of cargo hatches, a rounded cab in front, two carg
 5. **Cargo pods**: the plan's two pods per side, roof z 1.42 (two decks high), joined to the body by two hexagonal struts (z .55).
 6. **Guns**: four, one on each pod: (+-3.55, 2.3) and (+-3.55, -2.25), barbettes .25 high.
 7. **Detail layer**: machinery on the pod roofs and behind the last hatch, one antenna, one cable run on each strut.
-8. **Inside**: the grid is the hold; crates stack along both sides of it on both decks, suits and lockers by the cab, the lab (full size) in the nose on deck 1, a bridge with a holo table in the nose on deck 2; the pods are cargo bays (crates and racks).
+8. **Inside**: Crew and rooms.
 
 ## Colour and light
 Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: dark glass windows (`window_glass`: glossy, never lit, never blue; user, 2026-12-13): bridge panes on the nose slopes, portholes along the crew decks, none on pods, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
@@ -32,6 +32,24 @@ Human ship in the dark base paint (`paint_base`, about 45% of the top view), col
 
 ## Never
 Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
+
+## Crew and rooms (inside; `06-art-style.md` -> Plan it like a real place; built with `art/rooms.py`)
+**Story.** A freighter that is away for weeks. The crew of 8 lives beside the freight, not in it: captain, pilot, loadmaster, two gunners, an engineer, two deckhands. The right pods are for people, the left pods for the ship.
+
+The grid (3 x 6 cells on each deck) and the engine tiles never move. On deck 1 four passages (y 1.9 and -2.47) lead from the walkway into the pods. A corridor runs along the inner side of every pod; at its front end a door opens to the landing with the ladder to the pod's other deck.
+| Need | Where | What is in it |
+|---|---|---|
+| Bridge, 3 seats | deck 2, nose | the pilot in front, captain (yellow) and loadmaster behind, a holo table by the door |
+| Mess and galley | right front pod, deck 1 | the galley counter, a table, a sofa |
+| Lounge and gym | right front pod, deck 1 | a wall of screens, a sofa, a table, a treadmill |
+| Captain's cabin | right front pod, deck 2 | bed, desk, lockers |
+| Two crew cabins, 7 of 12 beds taken | right rear pod, deck 2 | double bunks along the hull, lockers, a table |
+| Bathrooms | right pods, deck 2 | closed boxes with a door to the corridor |
+| Gunnery, a seat each | left pods, deck 2, under the guns | a console, a wall of charges |
+| Stores | left front pod (both decks), right rear pod, deck 1 | crates in rows with a way between |
+| Workshop | left front pod, deck 1 | tool wall, workbench, the repair drone |
+| Power and fuel | left rear pod | battery walls, a pump, eight tanks on two decks |
+| Hand-loaded freight | beside the grid | crates on deck 1; racks, tools and lockers on the walls of deck 2, where there is only a walkway |
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
@@ -53,7 +71,7 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.45 up in steps of 0.26
 8.88888.8
 984...489
 .1888881.
-777878777
+7778.8777
 ....7....
 ```
 Paint map of what is seen from above:

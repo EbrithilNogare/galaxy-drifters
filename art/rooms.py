@@ -74,11 +74,17 @@ def power(r):
     r.front('cells', .9, 2.6, .4, .4); r.hull('cells', .9, 2.6, .4, 1.6)
     r.P.pump(r.x(2.6), r.y0 + r.u(1.6), 0)
 
-ROOMS = {f.__name__: f for f in (captain, cabin, mess, lounge, bath, store, workshop, fuel, power)}
+def gunroom(r):
+    """A gunner's seat under the pod's guns, and their charges."""
+    r.front('charges', .7, 2.2, .3, .5)
+    xm = (r.x(0) + r.o(0)) / 2
+    r.P.console(xm, r.y1 - r.u(2.2), 0); r.P.seat(xm, r.y1 - r.u(3.2), 0)
+
+ROOMS = {f.__name__: f for f in (captain, cabin, mess, lounge, bath, store, workshop, fuel, power, gunroom)}
 
 def pod(rooms, tip=None):
     """The inside of one pod as rooms: [(kind, y0, y1, door y)] from the front to the rear, touching each other. tip: 'gunnery' puts a gunner's seat into the pod's
-    nose, behind a door at the corridor's front end. Returns what fleet2.deck calls for each such pod: draw(K, S, poly, e, ways)."""
+    nose, behind a door at the corridor's front end; 'stairs' leaves the front as the landing of the ladder between two decks, behind such a door. Returns what fleet2.deck calls for each such pod: draw(K, S, poly, e, ways)."""
     def draw(K, S, poly, e, ways):
         P, u = K.P, K.u
         Dr = Props(K.b, S, K.z, direct=True)
@@ -101,6 +107,8 @@ def pod(rooms, tip=None):
             P.wall_x(yb, e * x0, e * out(yb), h=ROOM_H); return
         xd = x0 + .09                                                                      # the nose: a door at the corridor's end, the gunner looks ahead
         P.wall_x(yb, e * x0, e * out(yb), h=ROOM_H, gaps=[(e * xd, 1.2)]); P.door(e * xd, yb, 0, w=1.2)
+        if tip == 'stairs':
+            P.lamps(e * x0, yb, e * out(yb), yb + u(3), 'cool', 7); return
         yn = yb + u(4.2); a, c = span(inner, yn); xm = e * (a + c) / 2
         P.console(xm, yn, 0); P.seat(xm, yn - u(1.0), 0)
         P.bank(e * (out(yb + .3) - .02), yb + .05, e * (out(yb + .3) - .02), yb + .3, .7, 2.2, 'charges', side=-e)
