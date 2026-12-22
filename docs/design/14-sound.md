@@ -10,6 +10,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam and a little after.
 - **A ship breaks up:** one deep boom, as long as the explosion.
+- **The jump:** "Deep choir", a low chord that slides up for 3 s as the charge begins, holds as long as the flight lasts, and slides down for 3 s on arrival or when the jump is cancelled.
 - **A module or paint goes on:** short and deep.
 - **Rest:** the same sound never comes twice within its gap, and gets quieter (down to half) the more often it comes, until it had a rest.
 - **Distance:** others are heard up to `hear` pixels away (a little more than a screen), a little to the left or right.
@@ -17,5 +18,5 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned
-- Ore and salvage (something that sounds like collecting) and the jump (3 s faster, a flight that repeats without end, 3 s slower): the user picks on the Design choices page (#260).
+- Ore and salvage (something that sounds like collecting): the user picks on the Design choices page (#260).
 - Out for now (user, 2026-12-22): ship lost, drive charging, trade, something good, not possible, cloak, menu keys.

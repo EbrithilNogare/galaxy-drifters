@@ -104,6 +104,30 @@ namespace GD.Features.Sound.View.Tests
             Assert.AreEqual(0f, beam.Level, "off in the gap between two bursts");
         }
 
+        [TestCase("jump.refused")] [TestCase("jump.done")] [TestCase("ship.destroyed")]
+        public void TheJumpSpeedsUpFliesAsLongAsItMustAndSlowsDown(string end)
+        {
+            Game();
+            var jump = view.Player.Loops.First(l => l.Sound.Id == "jump");
+            Say(new Event("jump.charging", 9, point: new Vec2(5f, 0f)));
+            view.Flow(.1f);
+            Assert.AreEqual(0f, jump.Level, "another ship's jump is its own");
+            Say(new Event("jump.charging", 1));
+            view.Flow(.1f);
+            Assert.AreEqual(.667f, jump.Playing.pitch, .01f, "it begins low");
+            for (var i = 0; i < 30; i++) view.Flow(.1f);
+            Assert.AreEqual(1f, jump.Level, .01f, "at full speed after 3 s");
+            Assert.AreEqual(1f, jump.Playing.pitch, .01f);
+            for (var i = 0; i < 200; i++) view.Flow(.1f);
+            Assert.AreEqual(1f, jump.Level, .01f, "and still 20 s later");
+            Say(new Event(end, 1));
+            for (var i = 0; i < 15; i++) view.Flow(.1f);
+            Assert.AreEqual(.5f, jump.Level, .05f, "half way down after 1.5 s");
+            Assert.AreEqual(.83f, jump.Playing.pitch, .03f);
+            for (var i = 0; i < 17; i++) view.Flow(.1f);
+            Assert.AreEqual(0f, jump.Level);
+        }
+
         [Test]
         public void TheEnginesFollowHowHardTheyWork()
         {

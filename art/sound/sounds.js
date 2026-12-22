@@ -61,6 +61,8 @@ const LOOPS = {
   engine: [14, -36, b => { mix(b, ringing(b.n, b.sr, 73, 6), .8); mix(b, ringing(b.n, b.sr, 110, 8), .4); mix(b, ringing(b.n, b.sr, 183, 7), .16); mix(b, dark(b.n, b.sr, 260, 50), .35); }],
   // the lasers: one soft hum, on while a beam burns
   beam: [14, -36, b => { mix(b, ringing(b.n, b.sr, 165, 26), .7); mix(b, ringing(b.n, b.sr, 247, 30), .35); mix(b, ringing(b.n, b.sr, 330, 26), .16); mix(b, dark(b.n, b.sr, 420, 120), .16); }],
+  // the jump, "Deep choir" (the user's pick, 2026-12-22): a low chord, two voices a note; the game slides its pitch up and down
+  jump: [18, -31, b => { for (const [k, v, d] of [[1, .6, 0], [1.5, .4, .3], [2, .25, -.2], [3, .09, .4]]) for (const s of [-1, 1]) { const w = TAU * (k * 73.5 + s * (.25 + d * .2)) / b.sr, p = rnd() * TAU; for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] += Math.sin(p + w * i) * v * .5; } mix(b, ringing(b.n, b.sr, 147, 12), .08); }],
 };
 const mix = (b, o, v) => { for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] += o[i] * v; };
 

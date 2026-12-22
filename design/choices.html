@@ -73,25 +73,6 @@ const TOPICS=[
  {id:'count',name:'Count up',audio:'loot_count.wav',what:'Three tiny taps, each a little higher, like a counter.',judge:'The most like a score.'},
  {id:'gulp',name:'Gulp',audio:'loot_gulp.wav',what:'The ship swallows it.',judge:'The funniest.'},
  {id:'pluck',name:'Low string',audio:'loot_pluck.wav',what:'Two notes on a deep, soft string.',judge:'The warmest, closest to music.'}
- ]},
-{id:'snd-jump',card:'#260',name:'The jump: five ideas',
- q:'Each one is 3 seconds of getting faster, 10 seconds of flight, played twice here to show that it can go on for ever, and 3 seconds of slowing down.',
- slots:[{id:'pick',label:'Pick one',once:true}],
- variants:[
- {id:'jump_tunnel',name:'Through the pipe',audio:'jump_tunnel.wav',what:'The Hollow pipe itself rises, flies and sinks again.',judge:'Recommended: it grows out of the music and goes back into it.'},
- {id:'jump_engine',name:'Engines at full',audio:'jump_engine.wav',what:'A deep drone whose beat gets faster and faster.',judge:'You feel the power most.'},
- {id:'jump_wind',name:'Rushing past',audio:'jump_wind.wav',what:'Dark wind that moves from ear to ear.',judge:'You feel the speed most. Best with headphones.'},
- {id:'jump_rings',name:'Rings',audio:'jump_rings.wav',what:'You fly through one ring after another, faster and faster.',judge:'The strongest rhythm: maybe too much on a long flight.'},
- {id:'jump_choir',name:'Deep choir',audio:'jump_choir.wav',what:'A low chord slides up and holds.',judge:'The most solemn, the closest to music.'}
- ]},
-{id:'snd-new',card:'#260',name:'New after your note',
- q:'Nothing to pick here: say in the note what to change. Also coming with the next build: engines half as loud, following how hard they work; ship lost, drive charging, trade, something good, not possible, cloak and menu keys are taken out for now.',
- slots:[{id:'all',label:'Listen',listen:true}],
- variants:[
- {id:'laser',name:'The laser with its gap',audio:'laser.wav',loop:true,what:'The hum you liked, now exactly as the beam fires: one second on, a fifth of a second off.',judge:'While you fire.'},
- {id:'hit_shield',name:'A laser on a shield',audio:'hit_shield.wav',what:'A trembling, electric hum as long as the beam, then it dies away.',judge:'You are hit and the shield holds.'},
- {id:'hit_hull',name:'A laser on the hull',audio:'hit_hull.wav',what:'Metal burns and crackles, darker and rougher.',judge:'You are hit and the shield is gone.'},
- {id:'fit_deep',name:'A module snaps in, deeper',audio:'fit_deep.wav',what:'The same idea an octave lower, and a little longer.',judge:'While fitting.'}
  ]}
 ];
 const $=id=>document.getElementById(id);

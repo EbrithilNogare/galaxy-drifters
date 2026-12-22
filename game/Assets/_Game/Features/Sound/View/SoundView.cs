@@ -115,7 +115,7 @@ namespace GD.Features.Sound.View
                 var s = loop.Sound;
                 var volume = SoundFeature.Volume(tuning, view.Driver.Sim?.World, view.Player, s.Group);
                 var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Thrust ? push : Time.unscaledTime < until[i] ? heard[i] : 0f;
-                loop.Move(wanted, Mathf.Lerp(s.Low, s.High, loop.Level), volume, dt);
+                loop.Move(wanted, Mathf.SmoothStep(s.Low, s.High, loop.Level), volume, dt);
             }
         }
 

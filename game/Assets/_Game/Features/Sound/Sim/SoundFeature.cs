@@ -58,7 +58,7 @@ namespace GD.Features.Sound.Sim
         public float Fall { get; }
         /// <summary>A loop of events goes on at most this long after the last one.</summary>
         public float Hold { get; }
-        /// <summary>The engines' pitch idle and flat out.</summary>
+        /// <summary>A loop's pitch when it begins to swell and at its loudest (the engines: idle and flat out).</summary>
         public float Low { get; } = 1f;
         public float High { get; } = 1f;
 
@@ -72,7 +72,7 @@ namespace GD.Features.Sound.Sim
                 Loop = f.String("loop");
                 if (Loop != Always && Loop != Thrust && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, thrust or event");
                 Rise = Within(f, "rise", 0.01f, 30f); Fall = Within(f, "fall", 0.01f, 30f);
-                if (Loop == Thrust) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
+                if (Loop == Thrust || f.Has("low")) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
                 if (Loop == Event) Hold = Within(f, "hold", 0f, 30f);
             }
             else { Gap = Within(f, "gap", 0f, 60f); Pitch = Within(f, "pitch", 0f, 0.5f); }

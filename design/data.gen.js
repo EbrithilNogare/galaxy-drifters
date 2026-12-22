@@ -6241,6 +6241,29 @@ window.GDD_DATA = {
    "pitch": 0.05
   },
   {
+   "id": "jump",
+   "group": "effects",
+   "files": [
+    "jump"
+   ],
+   "loop": "event",
+   "on": [
+    "jump.charging"
+   ],
+   "off": [
+    "jump.done",
+    "jump.refused",
+    "ship.destroyed"
+   ],
+   "mine": true,
+   "volume": 1,
+   "rise": 3,
+   "fall": 3,
+   "low": 0.667,
+   "high": 1,
+   "hold": 30
+  },
+  {
    "id": "blast",
    "group": "effects",
    "files": [
