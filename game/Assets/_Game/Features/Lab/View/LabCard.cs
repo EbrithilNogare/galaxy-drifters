@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The card of the chosen machine: solid, in the Chosen style, at the bottom left over the gas bay, under the collectors and left of the crafter and its display (nothing moves for it). It holds what that machine does: a collector its amount, rate, tank, time to full and its upgrade; the crafter its
-    /// recipes with their costs and a Craft key each, the queue with a take-out key per job, and its upgrade (in two columns when one does not fit); the rack and the store their numbers and upgrade; the desk and the specimen tube
+    /// <summary>The card of the chosen machine, on the big screen that comes down from the ceiling on the other side of the room (<see cref="LabBoard"/>; the screen's part: LabScreen.Board.cs). It holds what that machine does: a collector its amount, rate, tank, time to full and its upgrade; the crafter its
+    /// recipes with their costs and a Craft key each, its upgrade, and the queue with a take-out key per job; the rack and the store their numbers and upgrade; the desk and the specimen tube
     /// the research topics, their state and a Study key, the desk also its upgrade. Every key sends a <see cref="LabFeature"/> command; the Sim decides and its refusal shows at the card's foot. A card taller than the room it has
     /// scrolls (its title stays).</summary>
     public sealed partial class LabScreen
@@ -17,47 +17,38 @@ namespace GD.Features.Lab.View
         RectTransform cardBody;
         float cx, cy, cardInner;
         Rect cardRect;
+        RectTransform cardPanel;
+        bool right;
+        (string id, float y) held;
 
         /// <summary>The card's rect in the screen's units (zero when nothing is chosen; the tests read it).</summary>
         public Rect CardRect => cardRect;
 
         void BuildCard(LabRoom room)
         {
-            cardRect = Rect.zero;
+            cardRect = Rect.zero; cardPanel = null;
             if (chosen == null) return;
-            // the space: under the collectors and left of the crafter and its display
-            var floor = 0f;
-            for (var g = 0; g < room.Plan.Gases; g++) floor = Mathf.Max(floor, picture.BoxOfGas(g).yMax * h);
-            Rect crafterAt = DisplayRect("crafter"), rackAt = DisplayRect("rack");
-            var wide = Mathf.Min(picture.Box("crafter").xMin * w, crafterAt.width > 0 ? crafterAt.x : w) - 16;   // the crafter's long card shows the queue itself: it may stand over the queue's display
-            var limit = Mathf.Min(wide, Mathf.Min(picture.Box("rack").xMin * w, rackAt.width > 0 ? rackAt.x : w) - 16);
-            var most = h - 6 - (floor + 4);
-            float pad = 6 * z, one = Mathf.Min(big ? 460 : 260, limit);
-            var keep = live.Count;
-            var panel = Card(room, one, 0f, most, out var fits);
-            if (!fits && chosen == "crafter")   // the longest card: the queue beside the recipes and the upgrade
-            {
-                var gutter = 8 * z;
-                var columns = Mathf.Floor(Mathf.Min(2 * (one - 2 * pad), wide - 2 * pad - gutter));
-                if (columns >= (big ? 440 : 340))
-                {
-                    Kill(panel);
-                    live.RemoveRange(keep, live.Count - keep);
-                    Card(room, columns + gutter + 2 * pad, Mathf.Round(columns * (big ? .53f : .55f)), most, out _);
-                }
-            }
+            // the screen hangs on the other side of the room than the machine it is for (the user), over nothing of it nor of the crafter
+            var self = MachineRect(chosen); var own = DisplayRect(chosen); var mid = DisplayRect("crafter");
+            right = self.center.x < w * .6f;
+            var wide = (right ? w - Mathf.Max(mid.xMax, Mathf.Max(self.xMax, own.xMax)) : Mathf.Min(mid.x, Mathf.Min(self.x, own.width > 0 ? own.x : w))) - 16 - 2 * Rim;
+            var most = h - CardTop - 6 - Rim;
+            float pad = 6 * z, one = Mathf.Min(big ? 460 : 280, wide);
+            Card(room, one, most);
         }
 
-        /// <summary>The card, <paramref name="width"/> wide, at most <paramref name="most"/> high; <paramref name="column"/> above 0: two columns, the first that wide (the crafter's queue in the second).
-        /// <paramref name="fits"/>: all of it shows without scrolling.</summary>
-        GameObject Card(LabRoom room, float width, float column, float most, out bool fits)
+        /// <summary>The card, <paramref name="width"/> wide, at most <paramref name="most"/> high.</summary>
+        void Card(LabRoom room, float width, float most)
         {
             var plan = room.Plan;
             float pad = 6 * z, titleH = LineH + 4 * z;
-            var panel = Kit.Card(root, 8, 8, width, 40, 4, Solid);
-            panel.raycastTarget = true;   // a press on the card is not a press on the room
+            var mask = Kit.Rect("Card mask", root, 0, 0, w, h);   // while it comes down nothing of it is seen above the room
+            mask.gameObject.AddComponent<RectMask2D>();
+            var panel = Kit.Card(mask, 8, 8, width, 40, 4, Solid);
+            panel.raycastTarget = true;   // a press on the card or its frame is not a press on the room
+            panel.raycastPadding = Vector4.one * -Rim;
             var inner = width - 2 * pad;
-            cardInner = column > 0 ? column : inner;
+            cardInner = inner;
             var gas = GasIndex(chosen);
             var part = chosen == "specimen" ? plan.PartOf("desk") : plan.PartOf(chosen);
             var title = gas >= 0 ? plan.PartName(gas) : chosen == "specimen" ? "Specimen" : plan.PartName(part);
@@ -67,30 +58,30 @@ namespace GD.Features.Lab.View
             cardBody = scroll.Content;
             cx = 0; cy = 0;
             if (gas >= 0) Collector(room, gas);
-            else if (chosen == "crafter") { Recipes(room); if (column <= 0) { Queue(room); Gap(); } else Gap(); }
+            else if (chosen == "crafter") { Recipes(room); Gap(); }
             else if (chosen == "rack") Words("Queue " + room.QueueCount + "/" + room.Slots + " slots", Palette.Text);
             else if (chosen == "store") { Words("Cells " + room.Cells + "/" + room.CellCapacity, Palette.Text); Words("Parts " + room.Parts + "/" + plan.PartsMax + " on the racks", Palette.Dim); }
             else Topics(room);
             if (chosen != "specimen" && !(gas >= 0 && room.Level[gas] == 0)) Upgrade(room, part);
-            if (room.Message != null) { cy += 2 * z; Words(room.Message, Palette.Bad); }
-            var end = cy;
-            if (column > 0)
-            {
-                cx = column + 8 * z; cardInner = inner - cx; cy = 0;
-                Queue(room);
-                end = Mathf.Max(end, cy); cx = 0; cardInner = column;
-            }
-            var tall = Mathf.CeilToInt(end);
-            var bodyH = Mathf.Min(tall, Mathf.Max(btn, most - titleH - 2 * pad));
-            fits = tall <= bodyH;
-            var ch = Mathf.Round(titleH + bodyH + 2 * pad);
-            var y = Mathf.Round(h - 6 - ch);
-            var rt = panel.rectTransform;
-            rt.sizeDelta = new Vector2(width, ch); rt.anchoredPosition = new Vector2(8, -y);
+            if (chosen == "crafter") { cy += 2 * z; Queue(room); }   // last: a phone scrolls to it, and the queue has a display of its own
+            var tall = Mathf.CeilToInt(cy);
+            var no = room.Message != null ? LabKit.Wrap(room.Message, inner, z) : null;   // a refusal stands under the list, seen wherever it is scrolled to
+            var foot = no == null ? 0f : no.Count * LineH + 2 * z;
+            var bodyH = Mathf.Min(tall, Mathf.Max(btn, most - titleH - 2 * pad - foot));
+            for (var i = 0; no != null && i < no.Count; i++) Kit.Text(panel.transform, no[i], pad, pad + titleH + bodyH + 2 * z + i * LineH, Palette.Bad, z);
+            var ch = Mathf.Round(titleH + bodyH + foot + 2 * pad);
+            var x = right ? w - 8 - Rim - width : 8 + Rim;
+            cardPanel = panel.rectTransform;
+            cardPanel.sizeDelta = new Vector2(width, ch);
             scroll.Viewport.sizeDelta = new Vector2(inner, bodyH);
             scroll.SetContentHeight(tall);
-            cardRect = new Rect(8, y, width, ch);
-            return panel.gameObject;
+            var at = held.id == chosen ? Mathf.Clamp(held.y, 0f, Mathf.Max(0f, tall - bodyH)) : 0f;   // an order builds the card anew: it stays where it was scrolled to
+            var id = chosen;
+            held = (id, at);
+            cardBody.anchoredPosition = new Vector2(0f, at);
+            var list = cardBody;
+            scroll.GetComponent<ScrollRect>().onValueChanged.AddListener(_ => { if (list) held = (id, list.anchoredPosition.y); });
+            cardRect = new Rect(x, CardTop, width, ch);
         }
 
         // ---- rows of the card

@@ -20,7 +20,7 @@ namespace GD.Features.Lab.View
 
     /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-18 "Lab screen": the room alone, the displays in the room, card lab-displays): the standalone room as the
     /// game's 3D model over the whole screen (<see cref="LabPicture"/>), its gas stacks at the collectors' levels and their liquids as the tanks' gauges; every machine's own display says how it is doing (LabDisplays.cs); a press on
-    /// a machine selects it (never zooms): its display is lit and a card opens with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
+    /// a machine selects it (never zooms): its display is lit and a big screen comes down on the other side with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
     /// that crafts light up (<see cref="LabStage"/>). It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>): the Sim decides and says why not. The screen is made again only when the
     /// lab's state changes (<see cref="LabRoom.Version"/> and the rest of <see cref="Key"/>); the displays' bars and words follow it every frame, the card's times five times a second.</summary>
     public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
@@ -91,6 +91,7 @@ namespace GD.Features.Lab.View
                 picture.Show(room);
                 if (stage != null && stage.Update(room, GasIndex(chosen))) picture.Touch();
                 FillDisplays(room);
+                DropBoard(dt);
                 picture.Draw();
             }
             nextLive -= dt;
@@ -149,6 +150,7 @@ namespace GD.Features.Lab.View
             picture.Show(room);
             BuildDisplays(room);
             BuildCard(room);
+            HangBoard();
             BuildNews(room);
             FillDisplays(room);
             picture.Layered();
@@ -173,7 +175,7 @@ namespace GD.Features.Lab.View
             last = (picture, stage); lastOwner = this;
         }
 
-        void OnDestroy() { stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
+        void OnDestroy() { board?.Dispose(); stage?.Dispose(); picture?.Dispose(); if (lastOwner == this) last = default; }
 
         static (LabPicture picture, LabStage stage) last;
         static LabScreen lastOwner;

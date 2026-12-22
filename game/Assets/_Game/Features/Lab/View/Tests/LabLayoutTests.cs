@@ -13,8 +13,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>Where things stand on the Lab screen, desktop and phones: the room runs off the picture with every machine whole in it; the card stands at the bottom left, covers no collector on the wall and not the chosen
-    /// machine, and the news stands beside it; every display is whole, alone and large enough to read; the longest card (the crafter with a full queue) stays on the screen.</summary>
+    /// <summary>Where things stand on the Lab screen, desktop and phones: the room runs off the picture with every machine whole in it; the card hangs on the big screen on the other side
+    /// of the room than its machine; every display is whole, alone and large enough to read; the longest card (the crafter with a full queue) stays on the screen.</summary>
     public class LabLayoutTests
     {
         static readonly (int w, int h, bool big)[] Sizes = { (1920, 1080, false), (1920, 1200, false), (2340, 1080, true), (2532, 1170, true), (2048, 1536, false) };
@@ -83,7 +83,7 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void TheCardStandsAtTheBottomLeftAndHidesNothingItsMachineNeeds([Values(0, 9, 10)] int collectors)
+        public void TheCardHangsOnTheOtherSideAndHidesNothingOfItsMachine([Values(0, 9, 10)] int collectors)
         {
             var hud = Game(collectors, out _);
             foreach (var size in Sizes)
@@ -95,12 +95,13 @@ namespace GD.Features.Lab.View.Tests
                     screen.Pick(id);
                     var at = $"{id} {size.w}x{size.h} collectors {collectors}";
                     var card = screen.CardRect;
-                    Assert.AreEqual(8f, card.x, at + ": at the left");
-                    Assert.That(card.yMax, Is.EqualTo(area.y - 6).Within(1f), at + ": at the bottom");
-                    Assert.That(card.yMin, Is.GreaterThanOrEqualTo(0f), at + ": on the screen");
-                    Assert.IsFalse(card.Overlaps(screen.MachineRect(id)), at + " card " + card + " over its machine " + screen.MachineRect(id));
-                    foreach (var gas in Collectors) Assert.IsFalse(card.Overlaps(screen.MachineRect(gas)), at + " card " + card + " over " + gas + " " + screen.MachineRect(gas));
-                    Assert.IsFalse(card.Overlaps(screen.NewsRect), at + " card " + card + " under the news " + screen.NewsRect);
+                    var self = screen.MachineRect(id);
+                    Assert.IsTrue(screen.BoardShown, at + ": on the big screen");
+                    Assert.AreEqual(self.center.x < area.x * .6f, card.center.x > area.x / 2f, at + ": on the other side of the room than its machine");
+                    Assert.IsTrue(card.xMin >= 8 && card.yMin >= 8 && card.xMax <= area.x - 8 && card.yMax <= area.y - 6, at + ": whole on the screen " + card);
+                    Assert.IsFalse(card.Overlaps(self), at + " card " + card + " over its machine " + self);
+                    Assert.IsFalse(card.Overlaps(screen.DisplayRect(id)), at + " card " + card + " over its machine's display");
+                    Assert.AreEqual(Rect.zero, screen.NewsRect, at + ": the card says it itself");
                 }
             }
         }

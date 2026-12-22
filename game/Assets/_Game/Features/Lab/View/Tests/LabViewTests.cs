@@ -264,5 +264,29 @@ namespace GD.Features.Lab.View.Tests
             foreach (var id in screen.DisplayIds.ToList())
                 foreach (var x in new[] { .1f, .5f, .9f }) Assert.AreEqual(id, Hit(screen, screen.DisplayRect(id), x, .5f), $"a press on the display of {id} at {x}");
         }
+
+        [Test]
+        public void OnAPhoneARefusalIsInViewAndTheCardStaysWhereItWasScrolledTo()
+        {
+            var hud = Game(out var root);
+            hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, 2340, 1080, true);
+            var room = Room(root);
+            for (var i = 0; i < 3; i++) room.Queue[i] = 0;
+            room.QueueCount = 3; room.CraftLeft = 900; room.Version++;
+            var screen = Open(hud);
+            screen.Pick("crafter");
+            var scroll = screen.GetComponentsInChildren<ScrollRect>(true).Single();
+            Assert.Greater(scroll.content.sizeDelta.y, scroll.viewport.sizeDelta.y + 30f, "longer than a phone");
+            scroll.content.anchoredPosition = new Vector2(0f, 30f);
+            scroll.onValueChanged.Invoke(Vector2.zero);
+            room.Message = "The queue is full."; room.Refused++; room.Version++;
+            screen.Refresh();
+            scroll = screen.GetComponentsInChildren<ScrollRect>(true).Single(r => r);
+            Assert.AreEqual(30f, scroll.content.anchoredPosition.y, 1f);
+            var line = screen.GetComponentsInChildren<GD.UI.UiText>(true).Single(t => t.Text.ToLowerInvariant() == "the queue is full.");
+            Assert.IsNull(line.GetComponentInParent<ScrollRect>(true), "outside the list");
+            var card = screen.CardRect;
+            Assert.LessOrEqual(card.yMax, ((RectTransform)screen.transform).sizeDelta.y - 6f);
+        }
     }
 }

@@ -9,6 +9,18 @@ namespace GD.Features.Lab.View
 
         readonly System.Collections.Generic.Dictionary<string, GameObject> canvases = new System.Collections.Generic.Dictionary<string, GameObject>();
 
+        /// <summary>The room's copy in the picture.</summary>
+        public Transform Room => picture.Copy.transform;
+
+        /// <summary>A material of the room by the first of these names it has (null: none), for what the screen adds to it.</summary>
+        public Material Material(params string[] names)
+        {
+            foreach (var name in names)
+                foreach (var r in picture.Copy.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials) if (m && m.name.Replace(" (Instance)", "") == name) return m;
+            return null;
+        }
+
         /// <summary>The box the display of a machine takes in the picture (0..1 from the top left); a zero rect when the model has none.</summary>
         public Rect Face(string id) => BoxOf(Node("screen_" + id));
 
