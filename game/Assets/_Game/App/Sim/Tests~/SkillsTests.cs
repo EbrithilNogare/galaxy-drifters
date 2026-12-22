@@ -83,8 +83,8 @@ namespace GD.App.Sim.Tests
             var hours = LabFeature.RoomOf(sim.World, player).OfflineHours;
             Assert.That(Learn(sim, player, "long-shift"), Is.Null);
             Assert.That((items.Of("boards"), items.Of("lens"), LabFeature.RoomOf(sim.World, player).OfflineHours), Is.EqualTo((0, 5, hours * 2)));
-            foreach (var n in new[] { 1, 2, 4 }) Learn(sim, player, "mining-" + n);
-            Assert.That(Learn(sim, player, "robot"), Is.EqualTo("Not in the game yet."));
+            foreach (var n in new[] { 1, 2, 4 }) Learn(sim, player, "science-" + n);
+            Assert.That(Learn(sim, player, "plain-speech"), Is.EqualTo("Not in the game yet."));
         }
 
         [Test]

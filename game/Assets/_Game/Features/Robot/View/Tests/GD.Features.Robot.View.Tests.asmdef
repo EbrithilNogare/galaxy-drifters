@@ -1,0 +1,30 @@
+{
+    "name": "GD.Features.Robot.View.Tests",
+    "rootNamespace": "GD.Features.Robot.View.Tests",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Robot.Sim",
+        "GD.App.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Robot.View",
+        "GD.Features.Hud.View",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

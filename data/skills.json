@@ -9,7 +9,7 @@
   {"id": "mining-8", "branch": "mining", "stat": "cargo", "step": 5, "at": [3,1]},
   {"id": "mining-9", "branch": "mining", "stat": "cargo", "step": 5, "at": [2,2]},
   {"id": "mining-10", "branch": "mining", "stat": "ore", "step": 4, "at": [1,3]},
-  {"id": "robot", "branch": "mining", "name": "Mining robot", "icon": "Debug", "says": "A module that picks up nearby rocks while it is on", "at": [5,0]},
+  {"id": "robot", "branch": "mining", "name": "Mining robot", "icon": "Debug", "says": "A module with a robot that flies out and picks up nearby rocks", "at": [5,0], "big": "robot", "gives": "robot", "needs": {"boards": 20, "core": 10}},
   {"id": "combat-1", "branch": "combat", "stat": "damage", "step": 3, "at": [1,-1]},
   {"id": "combat-2", "branch": "combat", "stat": "damage", "step": 3, "at": [2,-2]},
   {"id": "combat-3", "branch": "combat", "stat": "shield", "step": 4, "at": [2,-1]},

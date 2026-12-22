@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: RobotModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: robot_miner
+    model: {fileID: -8941411844741517549, guid: f1f0b3ebd02eef447594057a8642db57, type: 3}

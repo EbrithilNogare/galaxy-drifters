@@ -306,10 +306,43 @@ def _cloak(b):
     for y in (-.17, .17): b.box(.355, y, Z, .2, .05, .2, 'metal_dark')
     b.box(.27, .06, Z, .1, .06, .07, 'metal_mid')                   # the feed into the collar
 
+# ---- Mining Robot: a crab with three claws; it flies (robot_miner) and sits in its bay inside the ship (module_robot_1x1). Front = +y
+def _quad(p, q, w0, w1):
+    """A bar from p to q, w0 wide at p and w1 at q, counter-clockwise from above."""
+    dx, dy = q[0] - p[0], q[1] - p[1]; l = math.hypot(dx, dy); nx, ny = -dy / l, dx / l
+    return [(p[0] - nx * w0, p[1] - ny * w0), (q[0] - nx * w1, q[1] - ny * w1), (q[0] + nx * w1, q[1] + ny * w1), (p[0] + nx * w0, p[1] + ny * w0)]
+
+def _crab(b):
+    hull = [(.2, -.44), (.37, -.14), (.31, .2), (.14, .32), (-.14, .32), (-.31, .2), (-.37, -.14), (-.2, -.44)]
+    def small(k, dy=0.0): return [(x * k, y * k + dy) for x, y in hull]
+    with b.flat():
+        b.prism(hull, .08, .24, 'metal_dark', inset=.03)
+        b.prism(small(.8, -.02), .24, .33, 'hazard', inset=.05)
+        b.box(0, -.12, .33, .1, .34, .03, 'metal_dark')
+        b.box(0, .185, .33, .2, .07, .035, 'metal_black', top='mod_boost_glow')              # the eye
+        for s in (-1, 1):
+            elbow, tip = (.6 * s, .42), (.2 * s, .86)
+            b.prism(_quad((.3 * s, .1), elbow, .075, .065), .11, .21, 'metal_mid')
+            b.prism(_quad((elbow[0] + .02 * s, elbow[1] - .03), tip, .085, .025), .1, .23, 'metal_dark')
+            b.prism(_quad((elbow[0] + (tip[0] - elbow[0]) * .72, elbow[1] + (tip[1] - elbow[1]) * .72), (tip[0], tip[1]), .055, .036), .09, .245, 'metal_light')
+        b.prism(_quad((0, .28), (0, .62), .06, .03), .1, .19, 'metal_mid')
+        b.prism(_quad((0, .54), (0, .68), .045, .018), .09, .2, 'metal_light')
+    for s in (-1, 1): b.lathe((.13 * s, -.38, .17), (.13 * s, -.56, .17), [(0, .065), (1, .085)], 8, 'metal_mid', cap1='mod_boost_glow')
+
+def _robot(b):
+    with b.at((.05, .02, Z + .05), scale=.5): _crab(b)
+    with b.flat():
+        for s in (-1, 1):
+            b.box(.05 + .36 * s, .06, Z, .05, .62, .2, 'metal_dark')
+            b.box(.05 + .36 * s, .06, Z + .2, .03, .56, .015, 'mod_boost')
+            b.box(.05 + .1 * s, .0, Z, .05, .4, .09, 'metal_mid')                             # the rails it rests on
+        b.box(.05, -.3, Z, .3, .05, .1, 'metal_dark')                                        # the stop behind its nozzles
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
-           'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak}}
+           'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
+           'robot': {(1, 1): _robot}}
 
 def module(kind, w, d, m4=False):
     def f(b):
@@ -333,4 +366,5 @@ for kind in MODULES:
     if grows: draw('module_%s_2x2_m4' % kind, 'module', module(kind, 2, 2, True))     # the top mark has its own machine
 draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
 draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
+draw('robot_miner', 'miner', _crab)
 draw('thruster', 'thruster', lambda b: b.place(part_def('thruster', _thruster)))

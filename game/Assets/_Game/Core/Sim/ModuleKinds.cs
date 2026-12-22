@@ -51,7 +51,7 @@ namespace GD.Core.Sim
     /// TODO(modules-data): this table is a copy of ids and slots until modules move to data/; then the letter becomes a field there.</summary>
     public static class ModuleKinds
     {
-        public const int Count = 9;
+        public const int Count = 10;
 
         public static bool Find(char letter, out string id, out SlotKind slot)
         {
@@ -67,6 +67,7 @@ namespace GD.Core.Sim
                 case 'G': id = "heavy"; slot = SlotKind.Outer; return true;
                 case 'H': id = "thruster"; slot = SlotKind.Engine; return true;
                 case 'I': id = "cloak"; return true;
+                case 'J': id = "robot"; return true;
                 default: id = null; return false;
             }
         }

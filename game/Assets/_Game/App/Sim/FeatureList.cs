@@ -29,6 +29,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Levels.Sim.LevelsFeature.Topics());
             topics.AddRange(GD.Features.Skills.Sim.SkillsFeature.Topics());
             topics.AddRange(GD.Features.Cloak.Sim.CloakFeature.Topics());
+            topics.AddRange(GD.Features.Robot.Sim.RobotFeature.Topics());
             topics.AddRange(GD.Features.Lab.Sim.LabFeature.Topics());
             topics.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Topics());
             topics.AddRange(GD.Features.Settings.Sim.SettingsFeature.Topics());
@@ -56,6 +57,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Skills.Sim.SkillsFeature.Systems(data));   // before every feature that reads Core's Perks, and first to load: the saved shield, gas and hull are measured with them
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Cloak.Sim.CloakFeature.Systems(data));   // after Fit (its module), before Combat: who is hidden this tick
+            systems.AddRange(GD.Features.Robot.Sim.RobotFeature.Systems(data));   // after Fit (its module), before Mining: a rock it reaches is emptied in the same tick
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Hazards(data, system, scenery));   // after Fit (the storm takes the shield's recharge from the stats it wrote), before Combat: a mine's hit and a lair's alarm are taken in the same tick
             systems.AddRange(GD.Features.SystemRules.Sim.SystemRulesFeature.Systems(data, Travel.Rule(data, system)));   // before Combat and Flight: they obey the system's rule

@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.Robot.Sim",
+    "rootNamespace": "GD.Features.Robot.Sim",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Data"
+    ],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

@@ -16,6 +16,7 @@ namespace GD.Features.Cloak.View
     {
         /// <summary>With the other panels over the world, under the screens (50).</summary>
         const int Order = 45;
+        const string Corner = "cloak";
         const int LineTop = 140, LineRank = 4;
         const float LineSeconds = 3f, FlashSeconds = .45f;
 
@@ -41,6 +42,7 @@ namespace GD.Features.Cloak.View
         {
             var self = new GameObject("Cloak").AddComponent<CloakView>();
             self.view = view;
+            view.Hud.Corner(Corner, 0f);   // its place in the row of keys, before any is shown
             self.tuning = CloakTuning.Of(view.Data);
             self.root = UiRoot.Create("Cloak", Order, self.transform);
             self.root.Resized += () => self.shown = -1;
@@ -86,7 +88,7 @@ namespace GD.Features.Cloak.View
             int left = on ? world.Cloaks.Get(view.Player).Left : 0, seconds = (left + Simulation.TickRate - 1) / Simulation.TickRate;
             var has = CloakFeature.Has(world, view.Player);
             var enough = Xenon.FreeOf(world, view.Player) >= tuning.Xenon;
-            var key = !has ? 0L : 1L + (on ? 2L : 0L) + (enough ? 4L : 0L) + 8L * seconds;
+            var key = !has ? 0L : 1L + (on ? 2L : 0L) + (enough ? 4L : 0L) + 8L * view.Hud.CornerPlace(Corner) + 64L * seconds;
             if (key != shown) Build(key, has, on, enough, seconds);
             if (ring) ring.fillAmount = left / (float)Mathf.Max(1, CloakFeature.Ticks(world, view.Player));
         }
@@ -96,13 +98,10 @@ namespace GD.Features.Cloak.View
             shown = key;
             for (var i = root.Art.childCount - 1; i >= 0; i--)
                 if (root.Art.GetChild(i) != line.Holder) ModelTint.Remove(root.Art.GetChild(i).gameObject);
-            Key = null; ring = null; view.Hud.CornerTop = 0f;
-            if (!has) return;
+            Key = null; ring = null;
+            if (!has) { view.Hud.Corner(Corner, 0f); return; }
             var big = root.Big;
-            int h = big ? view.Hud.TapMin + 12 : 52, pad = big ? 14 : 12, page = big ? 72 : 44;   // page: the corner the web page's fullscreen key takes
-            var w = Mathf.CeilToInt(Frames.HexWidth(h));
-            float x = root.Width - pad - w, y = root.Height - page - h;
-            view.Hud.CornerTop = page + h;
+            var (x, y, w, h) = CornerSpot.Take(view.Hud, root, Corner);
             Key = Kit.HexButton(root.Art, x, y, h, on ? seconds + " s" : tuning.Xenon + " Xe", Press, big ? 1.5f : 1f, "Cloak", big ? 1.1f : .9f);
             Key.name = "Cloak key";
             Key.SetOn(on);

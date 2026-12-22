@@ -1,0 +1,20 @@
+{
+    "name": "GD.Features.Robot.Editor",
+    "rootNamespace": "GD.Features.Robot.Editor",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Robot.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Hud.View",
+        "GD.Features.Hud.Editor",
+        "GD.Features.Robot.View"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

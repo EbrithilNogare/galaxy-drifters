@@ -3422,6 +3422,20 @@ window.GDD_DATA = {
    },
    "needs": {},
    "note": "Hides the ship while it burns xenon. Firing ends it."
+  },
+  {
+   "id": "robot",
+   "name": "Mining Robot",
+   "model": "module_robot_1x1",
+   "cat": "boost",
+   "slot": "inner",
+   "price": 0,
+   "use": 0,
+   "out": {
+    "robot": 1
+   },
+   "needs": {},
+   "note": "Flies out and picks up nearby rocks by itself."
   }
  ],
  "orefield": [
@@ -4048,6 +4062,13 @@ window.GDD_DATA = {
     "hull": "#ff9a4a",
     "rock": "#c9b8a2"
    }
+  }
+ ],
+ "robot": [
+  {
+   "id": "default",
+   "reach": 45,
+   "speed": 26
   }
  ],
  "rocks": [
@@ -5245,11 +5266,17 @@ window.GDD_DATA = {
    "branch": "mining",
    "name": "Mining robot",
    "icon": "Debug",
-   "says": "A module that picks up nearby rocks while it is on",
+   "says": "A module with a robot that flies out and picks up nearby rocks",
    "at": [
     5,
     0
-   ]
+   ],
+   "big": "robot",
+   "gives": "robot",
+   "needs": {
+    "boards": 20,
+    "core": 10
+   }
   },
   {
    "id": "combat-1",

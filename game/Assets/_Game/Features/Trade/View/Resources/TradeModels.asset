@@ -52,3 +52,5 @@ MonoBehaviour:
     model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
   - id: module_cloak_1x1
     model: {fileID: 74745006321515692, guid: b699f6110b226e41762a60a16fdbb1fc, type: 3}
+  - id: module_robot_1x1
+    model: {fileID: 4563216163530922440, guid: 03a6af4365350f49bef6175b2b150e65, type: 3}

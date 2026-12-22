@@ -460,6 +460,11 @@ MonoBehaviour:
     model: {fileID: -2401382234449803474, guid: 2b62468c6e42f7f489821d99401f65c9, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Robot 1x1
+    path: Gear/module_robot_1x1.glb
+    model: {fileID: 4563216163530922440, guid: 03a6af4365350f49bef6175b2b150e65, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Shield 1x1
     path: Gear/module_shield_1x1.glb
     model: {fileID: -793106209929241015, guid: 2944d16f339261c42a9abe9145a63d46, type: 3}
@@ -478,6 +483,11 @@ MonoBehaviour:
     name: Module Shield 2x2 M4
     path: Gear/module_shield_2x2_m4.glb
     model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Robot Miner
+    path: Gear/robot_miner.glb
+    model: {fileID: -8941411844741517549, guid: f1f0b3ebd02eef447594057a8642db57, type: 3}
     parts: {fileID: 0}
   - group: Gear
     name: Thruster

@@ -15,12 +15,15 @@ namespace GD.Core.Sim
         public float GunLevel;
         /// <summary>The seconds a fitted cloak hides the ship; 0 with none.</summary>
         public float Cloak;
+        /// <summary>Above 0: a mining robot is fitted.</summary>
+        public float Robot;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Speed) << 32) | SimHash.Bits(s.Cargo)), (SimHash.Bits(s.Shield) << 32) | SimHash.Bits(s.Regen));
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost)), SimHash.Bits(s.GunLevel));
             if (s.Cloak != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Cloak));
+            if (s.Robot != 0f) h = SimHash.Mix(h, ~(ulong)SimHash.Bits(s.Robot));
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 

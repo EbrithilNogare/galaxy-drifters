@@ -1,0 +1,14 @@
+{
+    "name": "GD.Features.Robot.View",
+    "rootNamespace": "GD.Features.Robot.View",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Robot.Sim",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

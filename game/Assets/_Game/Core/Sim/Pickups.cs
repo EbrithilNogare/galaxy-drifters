@@ -53,6 +53,13 @@ namespace GD.Core.Sim
 
         public int BreakTicks => (int)(BreakSeconds * Simulation.TickRate);
 
+        /// <summary>The <see cref="Pickup.Break"/> of a thing this ship takes: shorter with a Pickup Booster and skills, 0 when it is the usual time.</summary>
+        public int BreakFor(World world, int ship, bool wreck)
+        {
+            var faster = (1f + (world.Stats.Has(ship) ? world.Stats.Get(ship).PickupBoost : 0f)) / Perks.Of(world, ship, wreck ? Perk.Loot : Perk.PickupTime);
+            return faster > 1f ? Math.Max(1, (int)(BreakTicks / faster + 0.5f)) : 0;
+        }
+
         public static Topic<PickupTuning> Topic() => new Topic<PickupTuning>("pickup", f => new PickupTuning(f));
 
         public static PickupTuning Of(DataSet data)
@@ -103,7 +110,7 @@ namespace GD.Core.Sim
     /// a move command that is not its own (the player steers) empties the queue.</summary>
     public sealed class Errands : ISystem, IHasStores
     {
-        readonly int queueMax, breakTicks;
+        readonly int queueMax;
         readonly PickupTuning tuning;
         readonly float reachShips;
         readonly System.Collections.Generic.Dictionary<string, float> lengths = new System.Collections.Generic.Dictionary<string, float>();   // each ship class's length (data/ships.json), read once
@@ -113,7 +120,7 @@ namespace GD.Core.Sim
         {
             var t = PickupTuning.Of(data);
             tuning = t;
-            queueMax = t.Queue; breakTicks = t.BreakTicks; reachShips = t.ReachShips;
+            queueMax = t.Queue; reachShips = t.ReachShips;
             foreach (var c in data.Get(Ships.Topic())) lengths[c.Id] = c.Length;
         }
 
@@ -183,8 +190,7 @@ namespace GD.Core.Sim
             if ((at - here).Length <= Range(world.Ships.Get(ship).Class, world.Pickups.Get(thing).Radius, (1f + boost) * Perks.Of(world, ship, Perk.PickupReach) - 1f))
             {
                 ref var pickup = ref world.Pickups.Get(thing);
-                var faster = (1f + boost) / Perks.Of(world, ship, pickup.IsWreck ? Perk.Loot : Perk.PickupTime);
-                pickup.Break = faster > 1f ? System.Math.Max(1, (int)(breakTicks / faster + 0.5f)) : 0;
+                pickup.Break = tuning.BreakFor(world, ship, pickup.IsWreck);
                 sim.Emit(new Event(Pickups.Reached, ship, thing, at));
                 Pop(ref e);
                 if (e.Count == 0) { Stop(sim, ship); e.Active = false; }

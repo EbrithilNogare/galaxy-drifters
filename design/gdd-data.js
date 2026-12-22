@@ -43,6 +43,7 @@ window.GDD = {
       { id: "universe",   deps: ["power"],             milestone: "M6", desc: "Hex star systems, galaxies, edge jumps, black holes, map" },
       { id: "cloudsave",  deps: [],                    milestone: "M6", desc: "The device save copied to the server (the guest save, or the account save while signed in; the newer copy wins, silently) and the Account screen" },
       { id: "lab",        deps: [],                    milestone: "M1", desc: "Gas collectors, fuel cells and module parts, research; offline up to 8 h (first slice: the whole lab)" },
+      { id: "robot",      deps: ["fit", "mining", "skills"], milestone: "M7", desc: "The big Mining skill's module (data/robot.json): a robot that flies to the rocks near the ship and empties them into the hold through Core's Pickups" },
       { id: "cloak",      deps: ["fit", "combat", "lab", "skills"], milestone: "M7", desc: "The big Combat skill's module (data/cloak.json): 30 s unseen for 20 xenon from the lab, the ship's own beam ends it; who is hidden is Core's Cloaked, which Combat obeys" },
       { id: "skills",     deps: ["levels"],            milestone: "M7", desc: "The skill honeycomb in the lab (data/skills.json): a point a level, boss and mission; a skill needs a learned neighbour of its colour; six big skills; what they change is Core's Perks" },
       { id: "species",    deps: ["npc", "universe"],   milestone: "M8", desc: "Alien species, their stations, ships, modules, fonts" },
@@ -253,8 +254,9 @@ window.GDD = {
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
-      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
+      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot"], size: [0.9, 2],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
       { id: "gun",      family: "gear",     kinds: ["laser", "heavy"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
+      { id: "miner",    family: "gear",     kinds: ["robot_miner"],                        size: [1, 1.6],   budget: "gun", note: "the mining robot in flight; its bay in the ship is module_robot" },
       { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [0.7, 1],   budget: "gun" },
       { id: "rock",     family: "rocks",    kinds: ["cubic", "nodes", "basalt"],         size: [2, 4],     budget: "rock", note: "× 3 sizes: rockSize × universe.systems[].rich" },
       { id: "ore",      family: "ores",     kinds: ["tree", "comb", "ice", "knives", "burst"], size: [2, 4],  budget: "rock", note: "× 3 sizes, one look for one ore; shader materials (Editor/MaterialSetup.cs)" },
