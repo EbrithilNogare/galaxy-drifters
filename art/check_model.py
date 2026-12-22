@@ -1,6 +1,6 @@
 # The model checker (docs/design/06-art-style.md -> Check a model): faults a picture hides, found in the geometry. Prints no pictures.
 # blender -b --factory-startup -P art/check_model.py -- <id|all|ships|family|prefix ...> [--limit 20] [--why] [--full]
-#     [--selftest] [--baseline art/check_baseline.txt] [--write-baseline art/check_baseline.txt]
+#     [--zfight-wide] [--selftest] [--baseline art/check_baseline.txt] [--write-baseline art/check_baseline.txt]
 # --selftest: first one planted fault per category (art/check_model.py -> FIXTURES) must be found, so the checker cannot go blind.
 # --baseline: the known findings (one per line: model, category, the two parts); a finding not in it, or a line of it no longer
 # found, fails (the file may only shrink). The last line is CHECK_MODEL OK or CHECK_MODEL FAIL (tools/check/art.js reads it).
@@ -9,6 +9,8 @@
 # worst findings over all models (at most --limit, 20 by default), each with the two parts and a position in cells; --why adds the reason.
 #   zfight      coplanar overlapping faces of different materials (they flicker in the game; one colour on both cannot be seen), where a player sees them:
 #               facing up or toward the game camera, and nothing of the model above them
+#               --zfight-wide checks it as the player sees it instead (art/zfight.py): one colour with another shade, every side, the gap of every
+#               camera, the ship with its guns, thrusters and modules. Off by default until the models pass; the report names the cameras (--why)
 #   clip        a part that passes through another and shows on both sides of it; a part sunk into another (a greeble in a hull)
 #               is fine, so is a poke shorter than CLIP_TOL, a part placed with allow_clip (kit.B.allow_clip, part_def(allow_clip=True))
 #   normals     an inside-out closed part, faces wound against their neighbours, shading normals that face into their face
@@ -24,7 +26,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kit, catalog, fleet, shipkit
+import kit, catalog, fleet, shipkit, zfight
 
 CATS = ['zfight', 'normals', 'aograd', 'clip', 'degenerate', 'loose', 'materials']     # also the order of the findings: the worst kinds first
 ZF_GAP = .0019      # cells (1.4 cm): planes closer than this fight in the depth buffer at the game camera's distance (near plane 1, about 120 cells away)
@@ -49,6 +51,7 @@ LIMIT = opt('--limit', 20)
 BASE = opt('--baseline', ''); WRITE = opt('--write-baseline', '')
 SELF = '--selftest' in args
 ALL_AOG = '--aograd-all' in args
+WIDE = '--zfight-wide' in args
 AOG_PREFIX = ('module_', 'station_', 'base_')   # families already fixed, by id prefix
 WHY = '--why' in args; FULL = '--full' in args
 want = [a for a in args if not a.startswith('--')] or ['all']
@@ -391,6 +394,18 @@ def check_aograd(m):
         out.append((spread, m.parts[pid]['name'], '-', c, 'a face of %.1f cells² facing up fades by %.0f%% of its shade across (baked AO is per vertex): draw it in flat() or cut it up' % (area, spread * 100)))
     return out
 
+def wide(mid, roots):
+    """check_zfight as the player sees it: art/zfight.py on the model put together as in the game."""
+    stdout, extra = sys.stdout, []
+    try:
+        with open(os.devnull, 'w') as sys.stdout: groups, extra = zfight.assemble(mid, roots)
+        sys.stdout = stdout
+        return zfight.check(mid, groups, Model)
+    finally:
+        sys.stdout = stdout
+        for r in extra:
+            for o in [r] + list(r.children_recursive): bpy.data.objects.remove(o)
+
 CHECKS = {'zfight': check_zfight, 'normals': check_normals, 'aograd': check_aograd, 'clip': check_clip, 'degenerate': check_degenerate, 'loose': check_loose, 'materials': check_materials}
 
 def _raw(name, verts, faces, mat='metal'):
@@ -431,6 +446,7 @@ def selftest():
         if not CHECKS[cat](Model(roots)): blind.append(cat)
         for r in roots:
             for o in [r] + list(r.children_recursive): bpy.data.objects.remove(o)
+    if WIDE: blind += ['zfight-wide: ' + w for w in zfight.selftest(Model)]
     print('SELFTEST %s' % ('OK: every category finds its planted fault' if not blind else 'BLIND: ' + ', '.join(blind)))
     return not blind
 
@@ -447,7 +463,8 @@ def main():
         try: roots = build(mid)
         finally: sys.stdout.close(); sys.stdout = stdout
         m = Model(roots); m.mid = mid
-        res = {c: CHECKS[c](m) for c in CATS}
+        res = {c: CHECKS[c](m) for c in CATS if not (WIDE and c == 'zfight')}
+        if WIDE: res['zfight'] = wide(mid, roots)
         fails = [c for c in CATS if res[c]]
         for c in CATS:
             if res[c]: summary[c][0] += 1; summary[c][1] += len(res[c])

@@ -6,6 +6,7 @@
    build-web                        release web build (gzip) into out/build/web
    build-android                    APK into out/build/android
    shot                             picture of the Boot scene drawn by the editor: out/unity/boot.png
+   zfight [id,id...]                which models show surfaces fighting for one depth, drawn like the web build: out/unity/zfight.json (Editor/ZFightShot.cs)
    run <Namespace.Class.Method>     an Editor method, e.g. GD.EditorTools.ProjectSetup.Run
    Unity's version comes from game/ProjectSettings/ProjectVersion.txt; the editor from UNITY_EXE or Unity Hub's folder.
    Prints the errors of Unity's log (out/unity/<command>.log) and exits with Unity's code. */
@@ -39,6 +40,7 @@ const ARGS = {
   'build-web': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Web', '-customBuildPath', path.join(root, 'out/build/web'), '-buildTarget', 'WebGL', ...stamp()],
   'build-android': () => ['-quit', '-executeMethod', 'GD.EditorTools.Build.Android', '-customBuildPath', path.join(root, 'out/build/android/galaxy-drifters.apk'), '-buildTarget', 'Android', ...stamp()],
   shot: () => ['-quit', '-executeMethod', 'GD.EditorTools.Snapshot.Boot'],
+  zfight: () => ['-quit', '-force-glcore', '-executeMethod', 'GD.EditorTools.ZFightShot.Run'],   // OpenGL: 24-bit depth, near plane at 0, as WebGL
   run: () => { if (!arg) throw new Error('run needs a method, e.g. GD.EditorTools.ProjectSetup.Run'); return ['-quit', '-executeMethod', arg]; },
 };
 
@@ -47,7 +49,7 @@ function main() {
   if (editorOpen()) { console.error('The Unity editor has this project open. Close it, then run this again.'); process.exitCode = 2; return; }
   fs.mkdirSync(out, { recursive: true });
   const log = path.join(out, `${cmd}.log`), started = Date.now();
-  const run = spawnSync(editor(), ['-batchmode', ...(cmd === 'shot' ? [] : ['-nographics']), '-projectPath', game, '-logFile', log, ...ARGS[cmd]()], { stdio: 'inherit' });
+  const run = spawnSync(editor(), ['-batchmode', ...(cmd === 'shot' || cmd === 'zfight' ? [] : ['-nographics']), '-projectPath', game, '-logFile', log, ...ARGS[cmd]()], { stdio: 'inherit', env: cmd === 'zfight' ? { ...process.env, GD_MODELS: arg || 'all' } : process.env });
   const text = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
   const errors = [...new Set(text.split(/\r?\n/).filter(l => /error CS\d+|Exception:|^Error|BuildFailed|compilation errors|Aborting batchmode|Failed to /i.test(l) && !/Access token is unavailable/.test(l)))];
   if (errors.length) console.error(`${errors.length} error line(s) in ${path.relative(root, log)}:\n- ${errors.slice(0, 40).join('\n- ')}`);
