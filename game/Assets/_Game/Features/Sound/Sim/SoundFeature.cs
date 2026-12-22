@@ -8,16 +8,13 @@ namespace GD.Features.Sound.Sim
     /// the View. The sounds are made by code: art/sound/sounds.js.</summary>
     public static class SoundFeature
     {
-        /// <summary>The one event that is not the Sim's: a key of the GUI was pressed.</summary>
-        public const string Key = "gui.key";
-
         public static Topic[] Topics() => new Topic[] { Cue.Topic(), SoundTuning.Topic() };
     }
 
-    /// <summary>One sound of data/sounds.json: played once at each of its events, or a loop that swells and fades: always (the music), with the ship's speed (the engines), or while its events keep coming (the lasers).</summary>
+    /// <summary>One sound of data/sounds.json: played once at each of its events, or a loop that swells and fades: always (the music), as hard as the engines work, or from its event to the one that ends it (the lasers).</summary>
     public sealed class Cue : IEntry
     {
-        public const string Always = "always", Speed = "speed", Event = "event";
+        public const string Always = "always", Thrust = "thrust", Event = "event";
 
         public string Id { get; }
         /// <summary>The recordings (Resources/Sounds), one of them each time.</summary>
@@ -25,6 +22,8 @@ namespace GD.Features.Sound.Sim
         /// <summary>Empty: played once per event.</summary>
         public string Loop { get; } = "";
         public string[] On { get; } = Array.Empty<string>();
+        /// <summary>A loop of events: what ends it before <see cref="Hold"/> is over.</summary>
+        public string[] Off { get; } = Array.Empty<string>();
         /// <summary>Only the player's own events count; else everybody's, quieter with distance.</summary>
         public bool Mine { get; }
         public float Volume { get; }
@@ -34,9 +33,9 @@ namespace GD.Features.Sound.Sim
         /// <summary>A loop: the seconds it takes to swell and to fade.</summary>
         public float Rise { get; }
         public float Fall { get; }
-        /// <summary>A loop of events goes on this long after the last one.</summary>
+        /// <summary>A loop of events goes on at most this long after the last one.</summary>
         public float Hold { get; }
-        /// <summary>The engines' pitch standing still and at full speed.</summary>
+        /// <summary>The engines' pitch idle and flat out.</summary>
         public float Low { get; } = 1f;
         public float High { get; } = 1f;
 
@@ -47,9 +46,9 @@ namespace GD.Features.Sound.Sim
             if (f.Has("loop"))
             {
                 Loop = f.String("loop");
-                if (Loop != Always && Loop != Speed && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, speed or event");
+                if (Loop != Always && Loop != Thrust && Loop != Event) throw f.Bad("loop", $"\"{Loop}\" is not always, thrust or event");
                 Rise = Within(f, "rise", 0.01f, 30f); Fall = Within(f, "fall", 0.01f, 30f);
-                if (Loop == Speed) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
+                if (Loop == Thrust) { Low = Within(f, "low", 0.5f, 2f); High = Within(f, "high", 0.5f, 2f); }
                 if (Loop == Event) Hold = Within(f, "hold", 0f, 30f);
             }
             else { Gap = Within(f, "gap", 0f, 60f); Pitch = Within(f, "pitch", 0f, 0.5f); }
@@ -58,6 +57,7 @@ namespace GD.Features.Sound.Sim
                 On = f.Strings("on");
                 if (On.Length == 0) throw f.Bad("on", $"is empty");
             }
+            if (Loop == Event && f.Has("off")) Off = f.Strings("off");
             if (f.Has("mine")) Mine = f.Bool("mine");
         }
 

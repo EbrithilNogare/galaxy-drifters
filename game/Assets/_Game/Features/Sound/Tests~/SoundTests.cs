@@ -24,21 +24,21 @@ namespace GD.Features.Sound.Tests
                 foreach (var t in a.GetTypes())
                     foreach (var c in t.GetFields(BindingFlags.Public | BindingFlags.Static))
                         if (c.IsLiteral && c.FieldType == typeof(string)) known.Add((string)c.GetRawConstantValue());
-            foreach (var s in Data.Get(Cue.Topic())) foreach (var on in s.On) Assert.IsTrue(known.Contains(on), s.Id + ": no event \"" + on + "\"");
+            foreach (var s in Data.Get(Cue.Topic())) foreach (var on in s.On.Concat(s.Off)) Assert.IsTrue(known.Contains(on), s.Id + ": no event \"" + on + "\"");
         }
 
         [Test]
         public void ASoundNeverComesTwiceWithinItsGapAndGetsQuieterUntilItRests()
         {
             var tuning = SoundTuning.Of(Data);
-            var ore = Data.Get(Cue.Topic()).First(s => s.Id == "ore");
-            var rest = new SoundRest(ore, tuning);
+            var sound = Data.Get(Cue.Topic()).First(s => s.Id == "fit");
+            var rest = new SoundRest(sound, tuning);
             var first = rest.Ask(0f);
-            Assert.AreEqual(ore.Volume, first, 1e-5f);
-            Assert.AreEqual(0f, rest.Ask(ore.Gap * .5f), "too soon");
+            Assert.AreEqual(sound.Volume, first, 1e-5f);
+            Assert.AreEqual(0f, rest.Ask(sound.Gap * .5f), "too soon");
             float t = 0f, last = first;
-            for (var i = 0; i < 500; i++) { t += ore.Gap * 1.1f; var v = rest.Ask(t); Assert.LessOrEqual(v, last + 1e-4f); last = v; }
-            Assert.AreEqual(ore.Volume * (1f - tuning.TireMost), last, .03f, "tired out: quieter, never silent");
+            for (var i = 0; i < 500; i++) { t += sound.Gap * 1.1f; var v = rest.Ask(t); Assert.LessOrEqual(v, last + 1e-4f); last = v; }
+            Assert.AreEqual(sound.Volume * (1f - tuning.TireMost), last, .03f, "tired out: quieter, never silent");
             Assert.AreEqual(first, rest.Ask(t + tuning.TireSeconds * 8f), .01f, "rested");
         }
 

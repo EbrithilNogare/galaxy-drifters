@@ -52,29 +52,56 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 </header>
 <main id="topics"></main>
 <script>
-/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'sounds',card:'#260',name:'Sounds in the game',
- q:'They are all in the game; the volumes are in Settings, Sound. Nothing to pick: write in the note which ones to change and how, for example E duller or L shorter.',
+{id:'snd-ore',card:'#260',name:'Ore picked up: five ideas',
+ q:'The stone is out. Pick one, or say in the note what is wrong with them. In the game it plays each time a rock comes aboard, a little higher or lower each time, and quieter when you collect a lot.',
+ slots:[{id:'pick',label:'Pick one',once:true}],
+ variants:[
+ {id:'ore_suck',name:'Sucked in',audio:'ore_suck.wav',what:'A soft pull of air that ends in a dull thud, as if the ore flew into the hold.',judge:'Recommended: it tells what happens in the picture, the ore flies to the ship.'},
+ {id:'ore_pebbles',name:'Pebbles',audio:'ore_pebbles.wav',what:'A handful of small dull stones rolling into a box.',judge:'The most natural one, and the busiest.'},
+ {id:'ore_hum',name:'Magnet',audio:'ore_hum.wav',what:'A short warm hum that swells and goes. No knock at all.',judge:'The softest: there is nothing to get tired of.'},
+ {id:'ore_crunch',name:'Crunch',audio:'ore_crunch.wav',what:'Gravel being crushed, muffled.',judge:'The roughest.'},
+ {id:'ore_drop',name:'Drop',audio:'ore_drop.wav',what:'A deep, round drop.',judge:'The shortest and simplest, a little playful.'}
+ ]},
+{id:'snd-loot',card:'#260',name:'Salvage: five ideas',
+ q:'Heavier than ore, because it is a piece of a ship.',
+ slots:[{id:'pick',label:'Pick one',once:true}],
+ variants:[
+ {id:'loot_magnet',name:'Magnet clamp',audio:'loot_magnet.wav',what:'A hum takes hold, then a deep clunk.',judge:'Recommended: it belongs to the ore sounds, but heavier.'},
+ {id:'loot_bin',name:'Scrap in a bin',audio:'loot_bin.wav',what:'Five dull pieces of metal falling into a box.',judge:'You hear that it is metal.'},
+ {id:'loot_arm',name:'Crane arm',audio:'loot_arm.wav',what:'A low motor turns, then sets the piece down.',judge:'The most like a machine.'},
+ {id:'loot_lock',name:'Air lock',audio:'loot_lock.wav',what:'Air rushes out softly, then the hatch shuts.',judge:'The calmest.'},
+ {id:'loot_groan',name:'Groaning metal',audio:'loot_groan.wav',what:'A bent plate gives way.',judge:'A little eerie.'}
+ ]},
+{id:'snd-blast',card:'#260',name:'A ship breaks up: five ideas',
+ q:'All deeper and longer than the old one. Headphones or real speakers needed.',
+ slots:[{id:'pick',label:'Pick one',once:true}],
+ variants:[
+ {id:'blast_deep',name:'Deep boom',audio:'blast_deep.wav',what:'One heavy boom that sinks and rolls away for four seconds.',judge:'Recommended: big, but it does not jump at you.'},
+ {id:'blast_double',name:'Crack and boom',audio:'blast_double.wav',what:'A short crack, then the boom.',judge:'The clearest hit.'},
+ {id:'blast_implode',name:'Sucked in first',audio:'blast_implode.wav',what:'Everything is pulled in, then it bursts.',judge:'The most like science fiction.'},
+ {id:'blast_thunder',name:'Rolling thunder',audio:'blast_thunder.wav',what:'Five waves, each one further away.',judge:'For a big ship.'},
+ {id:'blast_burn',name:'Burning out',audio:'blast_burn.wav',what:'A boom, then the wreck crackles and dies.',judge:'Fits our wrecks that burn out.'}
+ ]},
+{id:'snd-jump',card:'#260',name:'The jump: five ideas',
+ q:'Each one is 3 seconds of getting faster, 10 seconds of flight, played twice here to show that it can go on for ever, and 3 seconds of slowing down.',
+ slots:[{id:'pick',label:'Pick one',once:true}],
+ variants:[
+ {id:'jump_tunnel',name:'Through the pipe',audio:'jump_tunnel.wav',what:'The Hollow pipe itself rises, flies and sinks again.',judge:'Recommended: it grows out of the music and goes back into it.'},
+ {id:'jump_engine',name:'Engines at full',audio:'jump_engine.wav',what:'A deep drone whose beat gets faster and faster.',judge:'You feel the power most.'},
+ {id:'jump_wind',name:'Rushing past',audio:'jump_wind.wav',what:'Dark wind that moves from ear to ear.',judge:'You feel the speed most. Best with headphones.'},
+ {id:'jump_rings',name:'Rings',audio:'jump_rings.wav',what:'You fly through one ring after another, faster and faster.',judge:'The strongest rhythm: maybe too much on a long flight.'},
+ {id:'jump_choir',name:'Deep choir',audio:'jump_choir.wav',what:'A low chord slides up and holds.',judge:'The most solemn, the closest to music.'}
+ ]},
+{id:'snd-new',card:'#260',name:'New after your note',
+ q:'Nothing to pick here: say in the note what to change. Also coming with the next build: engines half as loud, following how hard they work; ship lost, drive charging, trade, something good, not possible, cloak and menu keys are taken out for now.',
  slots:[{id:'all',label:'Listen',listen:true}],
  variants:[
- {id:'mix',name:'A minute of play',audio:'mix.wav',what:'Hollow pipe, engines, eight ores, a full hold, a hit, a fight of ten seconds, a ship breaking up, salvage, a jump, then trade, fitting and a finished mission.',judge:'Start here: this is how loud things are next to each other in the game (setting Normal). Below, each sound alone and louder.'},
- {id:'music',name:'Hollow pipe',audio:'music.wav',loop:true,what:'The music you picked. The game blends its end into its start, so there is no seam. The player on this page makes a tiny gap by itself.',judge:'No change to the sound.'},
- {id:'engine',name:'Engines',audio:'engine.wav',loop:true,what:'A low, airy push. It swells and fades with your speed.',judge:'All the time while you fly.'},
- {id:'beam',name:'Lasers',audio:'beam.wav',loop:true,what:'One soft hum for the whole fight, instead of a sound every 1.2 seconds. Other ships too, quieter with distance.',judge:'While somebody near you fires.'},
- {id:'ore_1',name:'Ore picked up',audio:'ore_1.wav',what:'A stone set down in a padded hold. The game has three of them and shifts each one a little.',judge:'The most frequent one; it gets quieter when you collect a lot.'},
- {id:'loot',name:'Salvage',audio:'loot.wav',what:'Like ore, but heavier and with a little metal.',judge:'Per wreck.'},
- {id:'blast',name:'A ship breaks up',audio:'blast.wav',what:'A far, muffled boom.',judge:'Quieter with distance.'},
- {id:'hit',name:'You are hit',audio:'hit.wav',what:'A dull thud, by a rock or a mine.',judge:'Not for laser hits.'},
- {id:'lost',name:'Your ship is lost',audio:'lost.wav',what:'Everything runs down.',judge:'Rare.'},
- {id:'charge',name:'The drive charges',audio:'charge.wav',what:'A deep breath in.',judge:'Per jump.'},
- {id:'jump',name:'The jump',audio:'jump.wav',what:'A deep breath out.',judge:'Per jump.'},
- {id:'trade',name:'Trade',audio:'trade.wav',what:'Two soft taps for buying and selling.',judge:'Per trade.'},
- {id:'fit',name:'A module snaps in',audio:'fit.wav',what:'A short dull click. Also for a paint.',judge:'While fitting.'},
- {id:'good',name:'Something good',audio:'good.wav',what:'Two warm low notes that melt together: a mission, a level, an achievement, a reward.',judge:'A few times an hour. The only one with notes.'},
- {id:'no',name:'Not possible',audio:'no.wav',what:'A double thud: the hold is full, no xenon.',judge:'Now and then.'},
- {id:'cloak',name:'Cloak',audio:'cloak.wav',what:'A soft breath, on and off.',judge:'Per use.'},
- {id:'key',name:'A key of the menus',audio:'key.wav',what:'Barely there.',judge:'Every press.'}
+ {id:'laser',name:'The laser with its gap',audio:'laser.wav',loop:true,what:'The hum you liked, now exactly as the beam fires: one second on, a fifth of a second off.',judge:'While you fire.'},
+ {id:'hit_shield',name:'A laser on a shield',audio:'hit_shield.wav',what:'A trembling, electric hum as long as the beam, then it dies away.',judge:'You are hit and the shield holds.'},
+ {id:'hit_hull',name:'A laser on the hull',audio:'hit_hull.wav',what:'Metal burns and crackles, darker and rougher.',judge:'You are hit and the shield is gone.'},
+ {id:'fit_deep',name:'A module snaps in, deeper',audio:'fit_deep.wav',what:'The same idea an octave lower, and a little longer.',judge:'While fitting.'}
  ]}
 ];
 const $=id=>document.getElementById(id);
@@ -94,7 +121,7 @@ function build(){
    t.variants.forEach((v,i)=>{
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
-    if(v.audio){const au=el('audio');au.controls=true;au.loop=!s.listen||!!v.loop;au.preload='none';au.style.width='100%';au.src='pics/'+t.id+'/'+v.audio;au.setAttribute('aria-label',v.name);au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause();}));a.append(au);}
+    if(v.audio){const au=el('audio');au.controls=true;au.loop=!(s.listen||s.once)||!!v.loop;au.preload='none';au.style.width='100%';au.src='pics/'+t.id+'/'+v.audio;au.setAttribute('aria-label',v.name);au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause();}));a.append(au);}
     else if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
     else if(v.pics)for(const p of v.pics){const f=pic(t,p);f.lastChild.alt=v.name+', '+p[1];f.lastChild.addEventListener('click',()=>a.classList.toggle('big'));a.append(f);}
     else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.label;img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';

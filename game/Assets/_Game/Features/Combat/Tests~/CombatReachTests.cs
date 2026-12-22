@@ -58,5 +58,36 @@ namespace GD.Features.Combat.Tests
             Assert.That(fighters.Get(player).Beaming, Is.EqualTo(hits), $"level {level} at {cells} cells");
             Assert.That(fighters.Get(Crew).Shield < fighters.Get(Crew).ShieldMax, Is.EqualTo(hits), "the hit lands or nothing does");
         }
+
+        /// <summary>The sounds hang on these events: every beam that starts ends with a Rest, and the ship hit is told what burns, a shield or the hull.</summary>
+        [TestCase(true), TestCase(false)]
+        public void ABeamSaysWhenItIsOverAndWhatItBurns(bool shield)
+        {
+            var data = AppSimTests.RepoData();
+            var systems = System.Array.FindAll(FeatureList.Systems(data), s => s.GetType().Name != "FitSystem");
+            var sim = new Simulation(1, systems);
+            var player = NewGame.Start(sim, data, null, 0);
+            sim.World.Stats.Set(player, new ShipStats { Speed = 100, Dps = 1, GunLevel = 1 });
+            sim.Step(2);
+            var fighters = sim.World.Find<Fighter>();
+            var at = new Vec2(-10, 0);
+            Aim(sim, Crew);
+            int shots = 0, rests = 0, burns = 0;
+            for (var i = 0; i < 5 * 36; i++)
+            {
+                Put(sim, Crew, at);
+                if (!shield) fighters.Get(Crew).Shield = 0f;
+                sim.Step();
+                foreach (var e in sim.Events.Items)
+                {
+                    if (e.Type == Combat.Sim.Combat.Shot && e.Entity == player) shots++;
+                    if (e.Type == Combat.Sim.Combat.Rest && e.Entity == player) { rests++; Assert.That(fighters.Get(player).Beaming, Is.False); }
+                    if (e.Type == (shield ? Combat.Sim.Combat.OnShield : Combat.Sim.Combat.OnHull) && e.Entity == Crew && e.Other == player) burns++;
+                }
+            }
+            Assert.That(shots, Is.InRange(4, 6), "a burst every 1.2 s");
+            Assert.That(burns, Is.EqualTo(shots));
+            Assert.That(rests, Is.InRange(shots - 1, shots));
+        }
     }
 }

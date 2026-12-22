@@ -17,6 +17,10 @@ namespace GD.Features.Combat.Sim
         public const string Fire = "combat.fire";
         /// <summary>A beam started (once per burst, not per tick): entity = the shooter, other = the target, value = the damage the whole burst does.</summary>
         public const string Shot = "laser.shot";
+        /// <summary>That beam is over (its burst ended, or it lost its target).</summary>
+        public const string Rest = "laser.rest";
+        /// <summary>A beam that started burns a shield, or the hull: entity = the ship hit, other = the shooter.</summary>
+        public const string OnShield = "laser.shield", OnHull = "laser.hull";
         /// <summary>A ship was destroyed: entity = it (gone now), other = its wreck (0 for the player).</summary>
         public const string Destroyed = "ship.destroyed";
         /// <summary>The player's ship destroyed an enemy (not a boss): entity = the player, other = the enemy's old id. data/xp.json pays it.</summary>

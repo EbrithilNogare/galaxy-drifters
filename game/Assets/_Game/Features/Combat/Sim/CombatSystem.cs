@@ -81,7 +81,7 @@ namespace GD.Features.Combat.Sim
                 if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
                 else if (e.Type == ShipEvents.Alarm && world.Npcs.Has(e.Entity) && fighters.Has(e.Entity) && world.Ships.Has(e.Other)) Attack(world, e.Entity, e.Other, ref fighters.Get(e.Entity));   // one of its group hunts: so does it
             for (int id = 1; id < world.NextId; id++)
-                if (fighters.Has(id) && world.Bodies.Has(id)) Step(sim, id, ref fighters.Get(id));
+                if (fighters.Has(id) && world.Bodies.Has(id)) { var beam = fighters.Get(id).Beaming; Step(sim, id, ref fighters.Get(id)); Tell(sim, id, beam, fighters.Get(id)); }
             for (int i = 0; i < deadCount; i++) Die(sim, dead[i]);
             foreach (var e in sim.Events.Items)
                 if (e.Type == Pickups.Reached && wrecks.Has(e.Other) && salvage.Has(e.Entity)) Loot(sim, e);

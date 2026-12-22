@@ -65,62 +65,58 @@ namespace GD.Features.Sound.View.Tests
         public void ThePlayersEventsAreHeardNearOnesTooAndFarOnesNot()
         {
             Game();
-            Say(new Event("ore.taken", 1));
-            StringAssert.StartsWith("ore_", view.Player.Played.Last());
+            Say(new Event("laser.shield", 1));
+            Assert.AreEqual("hit_shield", view.Player.Played.Last());
             var n = view.Player.Played.Count;
-            Say(new Event("ship.destroyed", 9, point: new Vec2(Ships.Cells(1500f), 0f)));
+            Say(new Event("laser.hull", 9, point: new Vec2(Ships.Cells(1500f), 0f)));
             Assert.AreEqual(n, view.Player.Played.Count, "too far away");
-            Say(new Event("ship.struck", 9, point: new Vec2(5f, 0f)));
-            Assert.AreEqual(n, view.Player.Played.Count, "another ship's bump is its own");
-            Say(new Event("ship.destroyed", 9, point: new Vec2(Ships.Cells(400f), 0f)));
-            Assert.AreEqual("blast", view.Player.Played.Last());
+            Say(new Event("fit.changed", 9, point: new Vec2(5f, 0f)));
+            Assert.AreEqual(n, view.Player.Played.Count, "another ship's fitting is its own");
+            Say(new Event("laser.hull", 9, point: new Vec2(Ships.Cells(400f), 0f)));
+            Assert.AreEqual("hit_hull", view.Player.Played.Last());
         }
 
         [Test]
-        public void AKeyIsHeardAndOffIsSilent()
+        public void OffIsSilent()
         {
             Game();
-            var key = Kit.Button(new GameObject("Holder", typeof(RectTransform)).transform, 0, 0, 40, 20, "Key", () => { });
             SoundPrefs.SetSounds(0);
-            key.Button.onClick.Invoke();
+            Say(new Event("laser.hull", 1));
             Assert.IsEmpty(view.Player.Played);
             SoundPrefs.SetSounds(2);
-            key.Button.onClick.Invoke();
-            Assert.AreEqual("key", view.Player.Played.Last());
+            Say(new Event("laser.hull", 1));
+            Assert.AreEqual("hit_hull", view.Player.Played.Last());
         }
 
         [Test]
-        public void TheBeamSwellsWhileShotsComeAndFades()
+        public void TheLaserIsHeardExactlyWhileItBurns()
         {
             Game();
             var beam = view.Player.Loops.First(l => l.Sound.Id == "beam");
             Say(new Event("laser.shot", 1));
-            for (var i = 0; i < 10; i++) view.Flow(.1f);
-            Assert.AreEqual(1f, beam.Level, .01f);
-            beam.Move(0f, 1f, 1f, .1f);
-            Assert.That(beam.Level, Is.InRange(.5f, .99f), "it does not stop at once");
+            view.Flow(.1f);
+            Assert.AreEqual(1f, beam.Level, .01f, "on at once");
+            Say(new Event("laser.rest", 9));
+            view.Flow(.1f);
+            Assert.AreEqual(1f, beam.Level, .01f, "another ship's beam is over");
+            Say(new Event("laser.rest", 1));
+            view.Flow(.1f);
+            Assert.AreEqual(0f, beam.Level, "off in the gap between two bursts");
         }
 
         [Test]
-        public void TheEnginesFollowTheSpeed()
+        public void TheEnginesFollowHowHardTheyWork()
         {
             Game();
             var engine = view.Player.Loops.First(l => l.Sound.Id == "engine");
-            var sim = root.Driver.Sim;
-            void Fly(float share)
-            {
-                var full = Ships.Cells(sim.World.Stats.Get(1).Speed);
-                Assert.Greater(full, 0f);
-                sim.World.Bodies.Set(1, Body.At(sim.World.Bodies.Get(1).Pos, new Vec2(full * share, 0f)));
-                for (var i = 0; i < 40; i++) view.Flow(.1f);
-            }
+            var fire = Object.FindAnyObjectByType<GD.Core.View.BodyViews>().Of(1).GetComponent<GD.Core.View.Exhaust>();
             root.Driver.Thaw();
-            Fly(1f);
-            Assert.AreEqual(1f, engine.Level, .02f, "flat out");
-            Fly(.5f);
-            Assert.AreEqual(.5f, engine.Level, .02f);
-            Fly(0f);
-            Assert.AreEqual(0f, engine.Level, "standing still: silent");
+            foreach (var hard in new[] { 1f, .5f, 0f })
+            {
+                fire.Thrust = hard;
+                for (var i = 0; i < 40; i++) view.Flow(.1f);
+                Assert.AreEqual(hard, engine.Level, .02f);
+            }
         }
 
         [Test]
@@ -178,6 +174,34 @@ namespace GD.Features.Sound.View.Tests
             yield return new ExitPlayMode();
         }
 
+        /// <summary>A machine whose sound clock jumps: the loop is found at its end again and again between two frames.</summary>
+        [UnityTest]
+        public IEnumerator ALoopThatRanOutBetweenTwoFramesGoesOnAtOnceButSwellsAfterALongSilence()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            yield return new EnterPlayMode();
+            SoundView game = null;
+            for (var i = 0; i < 300 && !game; i++) { game = Object.FindAnyObjectByType<SoundView>(); yield return null; }
+            game.enabled = false;
+            var music = game.Player.Loops.First(l => l.Sound.Id == "music");
+            for (var i = 0; i < 10; i++) { music.Move(1f, 1f, 1f, 1f); yield return null; }
+            var both = music.Playing.GetComponents<AudioSource>().Where(s => s.clip == music.Playing.clip).ToArray();
+            for (var i = 0; i < 20; i++)
+            {
+                foreach (var s in both) s.Stop();   // both ran out
+                music.Move(1f, 1f, 1f, .02f);
+                Assert.IsTrue(music.Playing.isPlaying, "it plays again in the same frame");
+                Assert.AreEqual(1f, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f), .02f, "as loud as before");
+                yield return null;
+            }
+            Assert.AreEqual(20, music.Turns);
+            foreach (var s in both) s.Stop();
+            for (var began = Time.realtimeSinceStartup; Time.realtimeSinceStartup - began < .7f;) yield return null;
+            music.Move(1f, 1f, 1f, .02f);
+            Assert.Less(music.Level, .1f, "after a long silence it swells from nothing");
+            yield return new ExitPlayMode();
+        }
+
         [UnityTest]
         public IEnumerator TheBlendHoldsWhenTheSoundsClockRunsFiveTimesFasterThanTheGames()
         {
@@ -198,7 +222,7 @@ namespace GD.Features.Sound.View.Tests
                 power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f));
                 yield return null;
             }
-            Assert.AreNotSame(first, music.Playing);
+            Assert.Greater(music.Turns, 0, "the other source took over");
             Assert.Greater(power, .98f);
             Assert.IsTrue(music.Playing.isPlaying);
             yield return new ExitPlayMode();

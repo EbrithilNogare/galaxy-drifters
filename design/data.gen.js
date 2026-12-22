@@ -6187,8 +6187,8 @@ window.GDD_DATA = {
    "files": [
     "engine"
    ],
-   "loop": "speed",
-   "volume": 0.8,
+   "loop": "thrust",
+   "volume": 0.4,
    "rise": 0.8,
    "fall": 1.2,
    "low": 0.92,
@@ -6203,119 +6203,37 @@ window.GDD_DATA = {
    "on": [
     "laser.shot"
    ],
+   "off": [
+    "laser.rest"
+   ],
    "volume": 0.9,
-   "rise": 0.25,
-   "fall": 0.9,
-   "hold": 1.4
+   "rise": 0.05,
+   "fall": 0.07,
+   "hold": 1.1
   },
   {
-   "id": "ore",
+   "id": "shield",
    "files": [
-    "ore_1",
-    "ore_2",
-    "ore_3"
+    "hit_shield"
    ],
    "on": [
-    "ore.taken"
+    "laser.shield"
    ],
    "volume": 1,
-   "gap": 0.15,
-   "pitch": 0.05
-  },
-  {
-   "id": "loot",
-   "files": [
-    "loot"
-   ],
-   "on": [
-    "wreck.looted"
-   ],
-   "volume": 1,
-   "gap": 0.2,
-   "pitch": 0.05
-  },
-  {
-   "id": "blast",
-   "files": [
-    "blast"
-   ],
-   "on": [
-    "ship.destroyed",
-    "lair.blast"
-   ],
-   "volume": 1,
-   "gap": 0.2,
-   "pitch": 0.08
-  },
-  {
-   "id": "hit",
-   "files": [
-    "hit"
-   ],
-   "on": [
-    "ship.struck"
-   ],
-   "mine": true,
-   "volume": 0.7,
-   "gap": 0.25,
-   "pitch": 0.06
-  },
-  {
-   "id": "lost",
-   "files": [
-    "lost"
-   ],
-   "on": [
-    "ship.lost"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 2,
-   "pitch": 0
-  },
-  {
-   "id": "charge",
-   "files": [
-    "charge"
-   ],
-   "on": [
-    "jump.charging"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 2,
-   "pitch": 0
-  },
-  {
-   "id": "jump",
-   "files": [
-    "jump"
-   ],
-   "on": [
-    "jump.done"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 2,
-   "pitch": 0
-  },
-  {
-   "id": "trade",
-   "files": [
-    "trade"
-   ],
-   "on": [
-    "cargo.sold",
-    "module.bought",
-    "module.resold",
-    "cell.bought",
-    "ship.bought",
-    "paint.bought"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 0.2,
+   "gap": 0.9,
    "pitch": 0.03
+  },
+  {
+   "id": "hull",
+   "files": [
+    "hit_hull"
+   ],
+   "on": [
+    "laser.hull"
+   ],
+   "volume": 1,
+   "gap": 0.9,
+   "pitch": 0.05
   },
   {
    "id": "fit",
@@ -6331,68 +6249,6 @@ window.GDD_DATA = {
    "volume": 1,
    "gap": 0.1,
    "pitch": 0.04
-  },
-  {
-   "id": "good",
-   "files": [
-    "good"
-   ],
-   "on": [
-    "mission.done",
-    "contract.done",
-    "level.up",
-    "achievement.unlocked",
-    "daily.taken",
-    "skill.learned",
-    "lab.finished",
-    "paint.earned"
-   ],
-   "mine": true,
-   "volume": 0.7,
-   "gap": 3,
-   "pitch": 0
-  },
-  {
-   "id": "no",
-   "files": [
-    "no"
-   ],
-   "on": [
-    "cargo.full",
-    "cloak.refused",
-    "jump.refused"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 1.5,
-   "pitch": 0
-  },
-  {
-   "id": "cloak",
-   "files": [
-    "cloak"
-   ],
-   "on": [
-    "cloak.on",
-    "cloak.off"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 0.3,
-   "pitch": 0
-  },
-  {
-   "id": "key",
-   "files": [
-    "key"
-   ],
-   "on": [
-    "gui.key"
-   ],
-   "mine": true,
-   "volume": 1,
-   "gap": 0.06,
-   "pitch": 0.03
   }
  ],
  "soundtuning": [

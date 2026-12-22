@@ -12,7 +12,12 @@ namespace GD.Features.Sound.View
         bool on;   // it plays, or should: a source found stopped then ran out unseen
         int now;
         bool blending;
-        float level;
+        float level, seen;
+        /// <summary>A loop that ran out less than this many seconds ago goes on as if nothing had happened; after a longer silence it swells again.</summary>
+        const float Blink = .5f;
+
+        /// <summary>How often the other source took over.</summary>
+        public int Turns { get; private set; }
 
         public Cue Sound { get; }
         /// <summary>How loud it is now, before the setting's volume (0: silent, nothing plays).</summary>
@@ -36,12 +41,16 @@ namespace GD.Features.Sound.View
             var a = sources[now];
             if (a.clip.loadState != AudioDataLoadState.Loaded) return;   // the web unpacks it in its own time
             var seam = Mathf.Min(this.seam, a.clip.length * .4f);
-            if (volume <= 0f || (on && !a.isPlaying)) { level = 0f; on = false; }   // it swells again from nothing, never starts hard
+            var ranOut = on && !a.isPlaying;   // between two frames: a slow frame, or a sound clock that jumps
+            var blink = ranOut && Time.realtimeSinceStartup - seen < Blink;
+            seen = Time.realtimeSinceStartup;
+            if (volume <= 0f || (ranOut && !blink)) { level = 0f; on = false; }   // it swells again from nothing, never starts hard
             wanted = volume > 0f ? Mathf.Clamp01(wanted) : 0f;
             level = Mathf.MoveTowards(level, wanted, dt / (wanted > level ? Sound.Rise : Sound.Fall));
             if (level <= 0f) { on = false; foreach (var s in sources) if (s.isPlaying) s.Stop(); return; }
             if (!on) { a.time = 0f; a.Play(); blending = false; on = true; }
-            else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { now = 1 - now; sources[now].time = 0f; sources[now].Play(); blending = true; }
+            else if (blink) { Turn(); blending = false; }   // nothing is left to blend with
+            else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { Turn(); blending = true; }
             var into = blending ? Mathf.Clamp01(sources[now].time / seam) : 1f;   // measured on the sound itself: the game's clock may run differently (a slow frame, a busy sound card)
             if (into >= 1f) blending = false;
             var x = into * Mathf.PI / 2f;
@@ -50,5 +59,7 @@ namespace GD.Features.Sound.View
             sources[1 - now].volume = loud * Mathf.Cos(x);
             sources[0].pitch = sources[1].pitch = pitch;
         }
+
+        void Turn() { now = 1 - now; sources[now].time = 0f; sources[now].Play(); Turns++; }
     }
 }

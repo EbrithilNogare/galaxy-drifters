@@ -8,14 +8,11 @@ using Event = GD.Core.Sim.Event;
 
 namespace GD.Features.Sound.View
 {
-    /// <summary>Listens to the game and plays its sounds (docs/design/14-sound.md): each tick's events by name, as data/sounds.json says, so it knows no other feature; the player's speed for the engines; every key of the GUI.
+    /// <summary>Listens to the game and plays its sounds (docs/design/14-sound.md): each tick's events by name, as data/sounds.json says, so it knows no other feature; how hard the player's engines work (Core's <see cref="Exhaust"/>).
     /// Its two volumes are a section of the Settings screen.</summary>
     public sealed class SoundView : MonoBehaviour
     {
         public const string Section = "Sound";
-
-        /// <summary>What is left of a loop's loudness at each quieter event after it.</summary>
-        const float Forget = .7f;
 
         ViewContext view;
         SoundTuning tuning;
@@ -23,6 +20,8 @@ namespace GD.Features.Sound.View
         readonly Dictionary<string, List<int>> by = new Dictionary<string, List<int>>();   // an event's name → the sounds it plays
         Cue[] sounds;
         SoundRest[] rests;
+        readonly Dictionary<string, List<int>> ends = new Dictionary<string, List<int>>();   // an event's name → the loops it ends
+        int[] from;   // whose event a loop plays for
         float[] heard, until;   // per sound that loops on events: how loud its last one was and when it is over
         int[] cues;   // which sound each loop of the player is
 
@@ -37,17 +36,17 @@ namespace GD.Features.Sound.View
             self.player = SoundPlayer.For(view.Data, self.transform);
             var list = view.Data.Get(Cue.Topic());
             self.sounds = new Cue[list.Count]; self.rests = new SoundRest[list.Count];
-            self.heard = new float[list.Count]; self.until = new float[list.Count];
+            self.heard = new float[list.Count]; self.until = new float[list.Count]; self.from = new int[list.Count];
             for (var i = 0; i < list.Count; i++)
             {
                 self.sounds[i] = list[i];
                 self.rests[i] = new SoundRest(list[i], self.tuning);
-                foreach (var on in list[i].On) { if (!self.by.TryGetValue(on, out var at)) self.by[on] = at = new List<int>(); at.Add(i); }
+                foreach (var on in list[i].On) Add(self.by, on, i);
+                foreach (var off in list[i].Off) Add(self.ends, off, i);
             }
             self.cues = new int[self.player.Loops.Count];
             for (var k = 0; k < self.cues.Length; k++) for (var i = 0; i < list.Count; i++) if (list[i].Id == self.player.Loops[k].Sound.Id) self.cues[k] = i;
             view.Driver.Ticked += self.Tick;
-            UiButton.Pressed += self.KeyPressed;
             view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view.Hud.TapMin));
             view.Hud.Section(Section, Section);
             return self;
@@ -56,20 +55,16 @@ namespace GD.Features.Sound.View
         void OnDestroy()
         {
             if (view?.Driver) view.Driver.Ticked -= Tick;
-            UiButton.Pressed -= KeyPressed;
         }
 
-        void KeyPressed()
-        {
-            if (this) Hear(new Event(SoundFeature.Key, view.Player), null);
-            else UiButton.Pressed -= KeyPressed;   // the editor's tests throw a game away without OnDestroy
-        }
+        static void Add(Dictionary<string, List<int>> to, string name, int sound) { if (!to.TryGetValue(name, out var at)) to[name] = at = new List<int>(); at.Add(sound); }
 
         void Tick(Simulation sim) { foreach (var e in sim.Events.Items) Hear(e, sim.World); }
 
         void Hear(in Event e, World world)
         {
             if (AudioListener.pause || !player.Unlocked) return;   // a sound started now would wait and burst out with all the others later
+            if (ends.TryGetValue(e.Type, out var over)) foreach (var i in over) if (from[i] == e.Entity) until[i] = 0f;
             if (!by.TryGetValue(e.Type, out var list)) return;
             foreach (var i in list)
             {
@@ -85,8 +80,8 @@ namespace GD.Features.Sound.View
                 var now = Time.unscaledTime;
                 if (s.Loop != "")
                 {
-                    heard[i] = now < until[i] ? Mathf.Max(heard[i] * Forget, near) : near;   // two ships firing: the louder one, until it stops
-                    until[i] = now + s.Hold;
+                    if (now < until[i] && from[i] != e.Entity && heard[i] > near) continue;   // two ships firing: the louder one
+                    heard[i] = near; from[i] = e.Entity; until[i] = now + s.Hold;
                     continue;
                 }
                 if (SoundPrefs.SoundsVolume <= 0f) continue;
@@ -112,25 +107,24 @@ namespace GD.Features.Sound.View
         {
             if (AudioListener.pause || !player.Unlocked) return;
             dt = Mathf.Min(dt, .1f);
-            var push = Speed();
+            var push = Thrust();
             for (var k = 0; k < cues.Length; k++)
             {
                 var loop = player.Loops[k];
                 var i = cues[k];
                 var s = loop.Sound;
                 var volume = s.Loop == Cue.Always ? SoundPrefs.MusicVolume : SoundPrefs.SoundsVolume;
-                var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Speed ? push : Time.unscaledTime < until[i] ? heard[i] : 0f;
+                var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Thrust ? push : Time.unscaledTime < until[i] ? heard[i] : 0f;
                 loop.Move(wanted, Mathf.Lerp(s.Low, s.High, loop.Level), volume, dt);
             }
         }
 
-        /// <summary>How fast the player's ship goes, as a share of its full speed (0 while the clock stands).</summary>
-        float Speed()
+        /// <summary>How hard the player's engines work, 0 to 1: the length of their fire (0 while the clock stands).</summary>
+        float Thrust()
         {
-            var world = view.Driver.Sim?.World;
-            if (world == null || view.Driver.Frozen || !world.Bodies.Has(view.Player) || !world.Stats.Has(view.Player)) return 0f;
-            var full = Ships.Cells(world.Stats.Get(view.Player).Speed);
-            return full > 0f ? Mathf.Clamp01(world.Bodies.Get(view.Player).Vel.Length / full) : 0f;
+            if (view.Driver.Frozen) return 0f;
+            var ship = view.Bodies.Of(view.Player);
+            return ship && ship.TryGetComponent<Exhaust>(out var fire) ? Mathf.Clamp01(fire.Thrust) : 0f;
         }
     }
 
@@ -141,7 +135,7 @@ namespace GD.Features.Sound.View
         {
             float size = big ? 1.6f : 1f;
             int high = big ? tapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
-            Kit.Choices(pane, "Sounds", "Engines, lasers, ore, keys", SoundTuning.LevelNames(), SoundPrefs.Sounds, SoundPrefs.SetSounds, ref y, size, high, gap, w);
+            Kit.Choices(pane, "Sounds", "Engines, lasers, hits", SoundTuning.LevelNames(), SoundPrefs.Sounds, SoundPrefs.SetSounds, ref y, size, high, gap, w);
             Kit.Choices(pane, "Music", "The deep hum of space", SoundTuning.LevelNames(), SoundPrefs.Music, SoundPrefs.SetMusic, ref y, size, high, gap, w);
             Kit.Note(pane, "The settings apply at once and stay on this device, not in your account.", y + gap, size, w);
         }

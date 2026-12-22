@@ -13,9 +13,6 @@ namespace GD.UI
         bool on, docked;
         int hex;   // a hexagon key this high (the HUD's menu), 0 = a square key with two cut corners
 
-        /// <summary>A key was pressed, any key of the GUI (the Sound feature answers it).</summary>
-        public static event System.Action Pressed;
-
         public Button Button { get; private set; }
         public bool On => on;
 
@@ -28,7 +25,6 @@ namespace GD.UI
         public void Init(Image frame, Button button, int w, int h, float size, string text, string iconId, float iconScale, int hex = 0)
         {
             this.frame = frame; Button = button; this.hex = hex;
-            button.onClick.AddListener(() => Pressed?.Invoke());
             glow = Kit.Rect("Glow", transform, -Reach, -Reach, w + 2 * Reach, h + 2 * Reach).gameObject.AddComponent<Image>();
             if (hex > 0) { glow.sprite = Frames.HexGlow(hex, Reach, Palette.A(Palette.White, .5f)); glow.rectTransform.sizeDelta = new Vector2(Frames.HexWidth(hex) + 2 * Reach, hex + 2 * Reach); }
             else { glow.sprite = Frames.CutGlow(Cut, Reach, Palette.A(Palette.White, .5f)); glow.type = Image.Type.Sliced; }
