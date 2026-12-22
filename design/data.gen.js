@@ -3771,6 +3771,51 @@ window.GDD_DATA = {
    "levels": 5,
    "color": "#6f9dff",
    "size": 1
+  },
+  {
+   "id": "wr",
+   "letter": "W",
+   "name": "Wolf-Rayet",
+   "levels": 4,
+   "color": "#8ce6ff",
+   "size": 1,
+   "shape": "wr"
+  },
+  {
+   "id": "nova",
+   "letter": "S",
+   "name": "Supernova",
+   "levels": 2,
+   "color": "#ffe9a8",
+   "size": 1,
+   "shape": "nova"
+  },
+  {
+   "id": "neutron",
+   "letter": "N",
+   "name": "Neutron star",
+   "levels": 4,
+   "color": "#6dffd8",
+   "size": 1,
+   "shape": "neutron"
+  },
+  {
+   "id": "pulsar",
+   "letter": "P",
+   "name": "Pulsar",
+   "levels": 3,
+   "color": "#b79bff",
+   "size": 1,
+   "shape": "pulsar"
+  },
+  {
+   "id": "bhole",
+   "letter": "H",
+   "name": "Black hole",
+   "levels": 3,
+   "color": "#ff9a4a",
+   "size": 1,
+   "shape": "bhole"
   }
  ],
  "resources": [

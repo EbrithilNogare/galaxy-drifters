@@ -62,7 +62,7 @@ namespace GD.Features.Levels.View
                 {
                     var badge = 52 * zf;
                     var holder = Kit.Rect("Star " + n, scroll.Content, cx - badge / 2f, mid - badge / 2f, badge, badge);
-                    RankStar.Build(holder, badge / 2f, badge / 2f, badge, 7f * zf).Set(rank.Value.Color, rank.Value.Size, rank.Value.Step, rank.Value.Steps);
+                    rank.Value.Draw(RankStar.Build(holder, badge / 2f, badge / 2f, badge, 7f * zf));
                     if (!reached) holder.gameObject.AddComponent<CanvasGroup>().alpha = .4f;
                 }
                 Kit.Text(scroll.Content, n.ToString(System.Globalization.CultureInfo.InvariantCulture), numberX, mid - UiFont.Cap * zf * .6f, mine ? Palette.White : reached ? Palette.Label : Palette.Menu, 1.2f * zf);

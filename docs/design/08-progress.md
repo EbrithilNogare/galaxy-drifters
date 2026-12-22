@@ -14,7 +14,7 @@ XP and levels, ranks, missions and contracts, and the balance of the year of pla
 - Lab recipes, collectors and research also unlock by level (`10-lab.md`).
 
 ### Ranks
-The level badge shows a rank (`data/ranks.json`): seven star classes M K G F A B O, four or five levels each, levels 1–30; past 30 the last class stays full. The class's star grows and whitens; a small star on its orbit for each step. Ranks are only shown, no rule reads them. Friendly pilots show a rank like yours.
+The level badge shows a rank (`data/ranks.json`): seven star classes M K G F A B O, four or five levels each (levels 1–30), then what an O star becomes (31–46): Wolf-Rayet, supernova, neutron star, pulsar, black hole; past 46 the last class stays full. Up to O the class's star grows and whitens, later each class has its own shape (only the pulsar's beams turn); a small star on its orbit for each step. Ranks are only shown, no rule reads them. Friendly pilots show a rank like yours.
 
 ### Missions and contracts (Missions screen)
 - Tabs: missions, Contracts (the exchange), Done (finished missions with their history lines).

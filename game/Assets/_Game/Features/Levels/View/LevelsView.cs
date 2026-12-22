@@ -44,7 +44,7 @@ namespace GD.Features.Levels.View
             var at = StarRank.Of(ranks, level);
             if (at == null) return null;
             var (r, step) = at.Value;
-            return new RankMark(r.Letter, r.Name, Palette.Hex(r.Color), r.Size, step, r.Levels);
+            return new RankMark(r.Letter, r.Name, Palette.Hex(r.Color), r.Size, step, r.Levels, r.Shape);
         }
 
         static (float, float)? Of(Simulation sim, int player, System.Func<Experience, (float, float)> read)

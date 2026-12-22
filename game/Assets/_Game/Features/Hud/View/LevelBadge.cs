@@ -78,7 +78,7 @@ namespace GD.Features.Hud.View
             number.gameObject.SetActive(has); alone.gameObject.SetActive(!has);
             if (!has) return;
             var r = rank.Value;
-            star.Set(r.Color, r.Size, r.Step, r.Steps);
+            r.Draw(star);
         }
     }
 }

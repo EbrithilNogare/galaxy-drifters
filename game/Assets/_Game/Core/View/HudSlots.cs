@@ -57,16 +57,18 @@ namespace GD.Core.View
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 
-    /// <summary>The pilot's rank at a level, as the level badge draws it (data/ranks.json, the Levels feature): the star class (its letter, name, colour and how big its star is, 0 to 1)
-    /// and the step inside the class (1 to <see cref="Steps"/>), counted by small stars on the orbit round it.</summary>
+    /// <summary>The pilot's rank at a level, as the level badge draws it (data/ranks.json, the Levels feature): the star class (its letter, name, colour, how big its star is, 0 to 1, and its shape, "" = the plain star)
+    /// and the step inside the class (1 to <see cref="Steps"/>), counted by small stars on the orbit round it. <see cref="Draw"/> puts it on a badge's star.</summary>
     public readonly struct RankMark
     {
         public readonly string Letter, Name;
         public readonly Color32 Color;
         public readonly float Size;
         public readonly int Step, Steps;
+        public readonly string Shape;
 
-        public RankMark(string letter, string name, Color32 color, float size, int step, int steps) { Letter = letter; Name = name; Color = color; Size = size; Step = step; Steps = steps; }
+        public RankMark(string letter, string name, Color32 color, float size, int step, int steps, string shape = "") { Letter = letter; Name = name; Color = color; Size = size; Step = step; Steps = steps; Shape = shape; }
+        public void Draw(GD.UI.RankStar star) => star.Set(Color, Size, Step, Steps, Shape);
     }
 
     /// <summary>The HP and the shield of a ship now and at most (the feature that fights puts them on <see cref="HudSlots.Vitals"/>): the bars of a pilot's tag. A <see cref="ShieldMax"/> of 0: no shield.</summary>

@@ -191,8 +191,7 @@ namespace GD.Core.View
                     badge = Kit.Rect("Rank", root, 0, 0, look.Side, look.Side);
                     star = RankStar.Build(badge, look.Side / 2f, look.Side / 2f, StarHeight * k, StepIcon * k, .09f);
                 }
-                var r = rank.Value;
-                star.Set(r.Color, r.Size, r.Step, r.Steps);
+                rank.Value.Draw(star);
             }
             else if (leveled)
             {
