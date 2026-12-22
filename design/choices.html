@@ -32,7 +32,7 @@ article.v.big img{cursor:zoom-out}
 article.v .pic img.real,.now img.real{width:100%;height:420px;object-fit:none;object-position:4% 72%;display:block;border:1px solid #14323f;background:#000}
 article.v.big .pic{overflow:auto}article.v.big .pic img.real{width:auto;height:auto;max-width:none}
 article.v{min-width:0}
-.now{max-width:740px;margin-top:14px}
+.now{max-width:740px;margin-top:14px}.now img{max-width:100%}
 article.v p{margin:6px 0 0;font-size:13.5px}
 article.v p b{color:var(--dim);font-weight:600;margin-right:6px}
 .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
@@ -54,12 +54,21 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+{id:'skill-tree',card:'#37',name:'The skill tree in the lab',
+ q:'The same 66 skills in all three: six branches of ten small skills, each with one big skill at its end. One point each; levels, bosses and chapters give the points, and a full year pays for all of them, so the choice is what comes first. Filled = learned, bright outline = you can take it now, dark = not yet, orange = pressed. Drawn with the game\'s font and icons; the look can still change.',
+ now:['finds-phone-close.webp','The second tab, the same in all three: languages are paid in book pieces, drops are studied as today. Faster collecting I to III move into the Build branch in place of its three gas skills, so nothing counts twice.'],
+ slots:[{id:'shape',label:'Pick for the skill tree'}],
+ variants:[
+ {id:'honeycomb',name:'Honeycomb',what:'The whole tree is one comb. You can take any cell that touches one you have, also across into the next branch. A big skill opens when you have 7 of the 10 in its branch.',judge:'Recommended. The most ways to go, and all of it fits on a phone at once. Cells are 37 by 43 on the smallest phone, a bit small for a thumb, but a press only chooses; the big Learn key spends the point. You read what a skill is after pressing it.',pics:[['a-phone-close.webp','Smallest phone'],['a-desk-close.webp','Desktop']]},
+ {id:'forks',name:'Forks',what:'Every branch starts with two skills, then splits into two ways that meet again at the big skill. One finished way opens it; the other way can wait.',judge:'Clear left or right choices and the quickest road to a big skill (6 points). Fewer ways than the comb, and the whole width is used, so the text sits in one strip below.',pics:[['b-phone-close.webp','Smallest phone'],['b-desk-close.webp','Desktop']]},
+ {id:'pages',name:'One branch a page',what:'Six tabs. Each branch has four short rows, one per kind of skill, with the name and the number written on every key. The big skill opens at 7 of 10.',judge:'The easiest to read and to press. But you never see the whole tree, and it feels more like a list than a tree.',pics:[['c-phone-close.webp','Smallest phone'],['c-desk-close.webp','Desktop']]}
+ ]},
 {id:'lab-card',card:'#354',name:'Lab: where the card with the keys sits',
  q:'Every machine in the Lab now has its own display in the room (these are game pictures). The card with the keys (Craft, Upgrade, Study) can stay a panel or sit on a big screen in the room. B is a mock-up made from the same pictures.',
  slots:[{id:'place',label:'Pick for the card'}],
  variants:[
- {id:'a',name:'Panel at the bottom left',what:'As today: the card opens over the gas bay. Built already.',judge:'Recommended. It covers the gas tanks and their displays while it is open; crafter, queue, store and research stay readable, and the keys are near the left thumb on a phone.',pics:[['a-phone.webp','Phone, hydrogen chosen'],['a-desk.webp','Desktop, crafter chosen']]},
- {id:'b',name:'Big screen in the room',what:'A screen comes down from the ceiling in front of the back wall and shows the same card.',judge:'All of it is part of the room, but on a phone it covers the store and most of the research display, and the keys are far from the thumbs.',pics:[['b-phone.webp','Phone, hydrogen chosen (mock-up)'],['b-desk.webp','Desktop, crafter chosen (mock-up)']]}
+ {id:'a',name:'Panel at the bottom left',what:'As today: the card opens over the gas bay. Built already.',judge:'Recommended. It covers the gas tanks and their displays while it is open; crafter, queue, store and research stay readable, and the keys are near the left thumb on a phone.',pics:[['a-phone-close.webp','Phone, hydrogen chosen'],['a-desk-close.webp','Desktop, crafter chosen']]},
+ {id:'b',name:'Big screen in the room',what:'A screen comes down from the ceiling in front of the back wall and shows the same card.',judge:'All of it is part of the room, but on a phone it covers the store and most of the research display, and the keys are far from the thumbs.',pics:[['b-phone-close.webp','Phone, hydrogen chosen (mock-up)'],['b-desk-close.webp','Desktop, crafter chosen (mock-up)']]}
  ]}
 ];
 const $=id=>document.getElementById(id);
