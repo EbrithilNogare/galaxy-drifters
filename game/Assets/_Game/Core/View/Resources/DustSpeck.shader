@@ -1,6 +1,7 @@
 // Grit below the play plane (Core/View/Dust.cs): specks that stand still in the world; the camera's flight alone moves them on screen.
 // Each speck is four vertices at its middle; the vertex shader opens them into a square facing the camera, its side in cells (uv.z)
-// but never under uv.w real pixels, so a far speck zoomed out does not flicker away. Ships cover them (depth test, no depth write).
+// but never under uv.w real pixels, so a far speck zoomed out does not flicker away. Ships cover them (depth test), and they write depth, so the sun's
+// see-through disc, drawn after, stays behind them.
 Shader "GD/DustSpeck"
 {
     SubShader
@@ -9,7 +10,7 @@ Shader "GD/DustSpeck"
         Pass
         {
             Name "DustSpeck"
-            ZWrite Off
+            ZWrite On
             ZTest LEqual
             Cull Off
 

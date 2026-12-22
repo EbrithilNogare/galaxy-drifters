@@ -2,51 +2,81 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>A depth layer of the space view, one entry of data/layers.json (docs/design/05-energy-flight.md): how fast it drifts
-    /// compared to the play plane (1 = with the world, 0 = fixed). Only the View draws layers; no rule of the Sim reads them, so they
-    /// never touch a ship. A layer drawn as specks (the grit) or as tumbling scrap (kind "debris") also says how many on a Full HD screen,
-    /// their width in art pixels, their colour and how bright (0 to 1); the others have none of these yet.</summary>
+    /// <summary>One entry of data/layers.json (docs/design/05-energy-flight.md), the look of the space below the play plane. Only the View reads it; no rule of the Sim does,
+    /// so it never touches a ship. Two shapes. A kind of dust (<c>kind</c> grit or debris): a depth range below the play plane and what its pieces look like at both ends
+    /// (<see cref="DustField"/>). Every other entry is a sheet of the sky with a drift compared to the play plane (1 = with the world, 0 = fixed); the planets' one
+    /// also says how much further down its pictures are drawn (<see cref="SkyPlace.Pushed"/>).</summary>
     public sealed class SpaceLayer : IEntry
     {
-        public const string Specks = "specks", Debris = "debris";
+        public const string Grit = "grit", Debris = "debris";
 
         public string Id { get; }
         public string Name { get; }
-        public float Parallax { get; }
         public string Holds { get; }
-        /// <summary><see cref="Specks"/> (the default) or <see cref="Debris"/>; only read when the layer has a perScreen.</summary>
-        public string Kind { get; } = Specks;
+        public float Parallax { get; }
+        /// <summary><see cref="Grit"/> or <see cref="Debris"/> for a kind of dust, else null.</summary>
+        public string Kind { get; }
+        public bool IsDust => Kind != null;
+
+        /// <summary>How many times deeper than its picture's depth a sky picture of this layer is drawn (1: as given), and the least depth it gets.</summary>
+        public float Push { get; } = 1f;
+        public float Nearest { get; }
+
+        // dust only: the depth range (cells below the play plane), how fast the volume thins, pieces on a Full HD screen at the start zoom, and both ends' look (size in cells)
+        public float From { get; }
+        public float To { get; }
+        public float Falloff { get; }
         public int PerScreen { get; }
-        /// <summary>The width of one speck, or the mean width of one piece of scrap, in art pixels.</summary>
-        public float Size { get; }
-        public string Color { get; }
-        public float Light { get; }
+        public float SizeNear { get; }
+        public float SizeFar { get; }
+        public string ColorNear { get; }
+        public string ColorFar { get; }
+        public float LightNear { get; }
+        public float LightFar { get; }
 
         public SpaceLayer(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); Holds = f.String("holds");
-            Parallax = f.Float("parallax");
-            if (!(Parallax >= 0 && Parallax <= 1)) throw f.Bad("parallax", $"is {Parallax}, must be 0 to 1");
-            if (f.Has("kind")) Kind = f.String("kind");
-            if (Kind != Specks && Kind != Debris) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Specks}\" or \"{Debris}\"");
-            if (!f.Has("perScreen")) return;
-            PerScreen = f.Int("perScreen"); Size = f.Float("size"); Color = f.String("color"); Light = f.Float("light");
-            if (PerScreen < 1 || PerScreen > 2000) throw f.Bad("perScreen", $"is {PerScreen}, must be 1 to 2000");
-            if (!(Size >= 1 && Size <= 16)) throw f.Bad("size", $"is {Size}, must be 1 to 16 art pixels");
-            if (Color.Length != 7 || Color[0] != '#' || !IsHex(Color)) throw f.Bad("color", $"is \"{Color}\", must be #rrggbb");
-            if (!(Light > 0 && Light <= 1)) throw f.Bad("light", $"is {Light}, must be above 0 and at most 1");
+            if (f.Has("kind"))
+            {
+                Kind = f.String("kind");
+                if (Kind != Grit && Kind != Debris) throw f.Bad("kind", $"is \"{Kind}\", must be \"{Grit}\" or \"{Debris}\"");
+                From = Range(f, "from", 1f, 600f);
+                To = Range(f, "to", 1f, 600f);
+                if (To <= From) throw f.Bad("to", $"is {To}, must be deeper than from");
+                Falloff = Range(f, "falloff", 2f, 6f);
+                PerScreen = f.Int("perScreen");
+                if (PerScreen < 1 || PerScreen > 2000) throw f.Bad("perScreen", $"is {PerScreen}, must be 1 to 2000");
+                SizeNear = Range(f, "sizeNear", 0.01f, 4f);
+                SizeFar = Range(f, "sizeFar", 0.01f, 4f);
+                ColorNear = Hex(f, "colorNear");
+                ColorFar = Hex(f, "colorFar");
+                LightNear = Range(f, "lightNear", 0.01f, 1f);
+                LightFar = Range(f, "lightFar", 0.01f, 1f);
+                return;
+            }
+            Parallax = Range(f, "parallax", 0f, 1f);
+            if (f.Has("push")) Push = Range(f, "push", 1f, 10f);
+            if (f.Has("nearest")) Nearest = Range(f, "nearest", 0f, 2000f);
         }
 
-        static bool IsHex(string s)
+        static float Range(Fields f, string name, float min, float max)
         {
-            for (int i = 1; i < s.Length; i++)
-                if (!System.Uri.IsHexDigit(s[i])) return false;
-            return true;
+            var v = f.Float(name);
+            return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
+        }
+
+        static string Hex(Fields f, string name)
+        {
+            var s = f.String(name);
+            var ok = s.Length == 7 && s[0] == '#';
+            for (int i = 1; ok && i < s.Length; i++) ok = System.Uri.IsHexDigit(s[i]);
+            return ok ? s : throw f.Bad(name, $"is \"{s}\", must be #rrggbb");
         }
 
         public static Topic<SpaceLayer> Topic() => new Topic<SpaceLayer>("layers", f => new SpaceLayer(f));
 
-        /// <summary>The layer of that id, or null.</summary>
+        /// <summary>The entry of that id, or null.</summary>
         public static SpaceLayer Find(DataSet data, string id)
         {
             foreach (var l in data.Get(Topic())) if (l.Id == id) return l;

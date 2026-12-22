@@ -14,15 +14,24 @@ namespace GD.Core.Sim
         public float ZoomMax { get; }
         /// <summary>The share of the screen's height the flown ship's length fills at the closest zoom.</summary>
         public float Fill { get; }
-        /// <summary>How much one wheel notch changes the zoom: the factor is e to this power (0.12: 12% per notch).</summary>
-        public float WheelStep { get; }
+        /// <summary>How many wheel notches lead from the furthest zoom to the closest (<see cref="ZoomWheel"/>).</summary>
+        public float Notches { get; }
+        /// <summary>Seconds until a notch's glide has done 95 % of its way.</summary>
+        public float Settle { get; }
+        /// <summary>The most notches taken at once, and how many more a second after that: a trackpad that reports one notch an event stays in hand.</summary>
+        public float WheelBurst { get; }
+        public float WheelRate { get; }
 
         public CameraTuning(Fields f)
         {
-            Id = f.String("id"); Fill = f.Float("fill"); ZoomMax = f.Float("zoomMax"); WheelStep = f.Float("wheelStep");
+            Id = f.String("id"); Fill = f.Float("fill"); ZoomMax = f.Float("zoomMax");
+            Notches = f.Float("notches"); Settle = f.Float("settle"); WheelBurst = f.Float("wheelBurst"); WheelRate = f.Float("wheelRate");
             if (!(Fill >= 0.3f && Fill <= 1f)) throw f.Bad("fill", $"is {Fill}, must be 0.3 to 1");
             if (!(ZoomMax >= 1f && ZoomMax <= 4f)) throw f.Bad("zoomMax", $"is {ZoomMax}, must be 1 to 4");
-            if (!(WheelStep > 0f && WheelStep <= 1f)) throw f.Bad("wheelStep", $"is {WheelStep}, must be above 0 and at most 1");
+            if (!(Notches >= 1f && Notches <= 30f)) throw f.Bad("notches", $"is {Notches}, must be 1 to 30");
+            if (!(Settle >= 0.02f && Settle <= 1f)) throw f.Bad("settle", $"is {Settle}, must be 0.02 to 1 second");
+            if (!(WheelBurst >= 1f && WheelBurst <= 20f)) throw f.Bad("wheelBurst", $"is {WheelBurst}, must be 1 to 20 notches");
+            if (!(WheelRate >= 1f && WheelRate <= 100f)) throw f.Bad("wheelRate", $"is {WheelRate}, must be 1 to 100 notches a second");
         }
 
         /// <summary>The closest zoom for a ship <paramref name="length"/> cells long drawn <paramref name="drawnHeight"/> cells above the play plane (data/heights.json player), seen

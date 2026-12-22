@@ -8,8 +8,8 @@ namespace GD.Core.View
     /// the starfield. Following the ship is the flight feature's: its View calls <see cref="LookAt"/> every frame.</summary>
     public sealed class GameCamera : MonoBehaviour
     {
-        // art.camera in design/gdd-data.js, in grid cells (1 world unit = 1 cell): atan(30 / 68) = 23.8°. Into data/ with the art topic.
-        public const float Fov = 40f, Height = 68f, Back = 30f;
+        // art.camera in design/gdd-data.js, in grid cells (1 world unit = 1 cell): atan(30 / 68) = 23.8°. The numbers are Core's CameraRig.
+        public const float Fov = CameraRig.Fov, Height = CameraRig.Height, Back = CameraRig.Back;
         static readonly Color Space = new Color32(0x07, 0x08, 0x0b, 0xff);
 
         public Camera Camera { get; private set; }
@@ -25,7 +25,7 @@ namespace GD.Core.View
             cam.backgroundColor = Space;
             cam.fieldOfView = Fov;
             cam.nearClipPlane = 1f;
-            cam.farClipPlane = 1000f;
+            cam.farClipPlane = CameraRig.Far;   // the planets and the sun lie far down (data/layers.json push)
             go.tag = "MainCamera";
             var self = go.AddComponent<GameCamera>();
             self.Camera = cam;
@@ -40,16 +40,17 @@ namespace GD.Core.View
         public float Zoom { get; private set; } = 1f;
         public float ZoomMin { get; private set; } = 1f;
         public float ZoomMax { get; private set; } = 1f;
-        public float WheelStep { get; private set; } = 0.12f;
+        /// <summary>The zoom's data (data/camera.json); null for a camera that was not given any.</summary>
+        public CameraTuning Tuning => tuning;
         public CameraZoom Zoomer { get; private set; }
 
         CameraTuning tuning;
         float lift;   // how high the flown ship is drawn above the plane (FitShip)
 
-        /// <summary>The furthest zoom and the wheel's step, from the data, and the start: fully zoomed out. A camera that was not given any stays at 1.</summary>
+        /// <summary>The furthest zoom and the wheel's numbers, from the data, and the start: fully zoomed out. A camera that was not given any stays at 1.</summary>
         public void UseTuning(CameraTuning t)
         {
-            tuning = t; ZoomMax = t.ZoomMax; WheelStep = t.WheelStep;
+            tuning = t; ZoomMax = t.ZoomMax;
             SetZoom(ZoomMax);
         }
 
@@ -94,7 +95,7 @@ namespace GD.Core.View
             Focus = focus;
             // The ship is drawn `lift` cells above the plane the camera looks at, so it shows above the middle of the screen, far above it when zoomed in. Moving the camera
             // north by lift·Back/Height (same angle) puts the ship's middle on the middle of the screen at every zoom; Focus stays the point of the plane under the ship.
-            transform.position = focus + new Vector3(0f, Height, -Back) * Zoom + new Vector3(0f, 0f, lift * Back / Height);
+            transform.position = focus + new Vector3(0f, Height, -Back) * Zoom + new Vector3(0f, 0f, CameraRig.Lift(lift));
             transform.rotation = Quaternion.LookRotation(new Vector3(0f, -Height, Back), Vector3.up);
         }
 

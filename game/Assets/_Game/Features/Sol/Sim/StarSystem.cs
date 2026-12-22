@@ -244,7 +244,7 @@ namespace GD.Features.Sol.Sim
             if (!(Reach >= 0 && Reach <= 200)) throw f.Bad("reach", $"is {Reach}, must be 0 to 200 cells");
             Body = f.Has("body") ? f.String("body") : null;
             Depth = f.Float("depth"); Size = f.Float("size");
-            if (!(Depth >= 20 && Depth <= 600)) throw f.Bad("depth", $"is {Depth}, must be 20 to 600 cells below the play plane");
+            if (!(Depth >= 5 && Depth <= 600)) throw f.Bad("depth", $"is {Depth}, must be 5 to 600 cells below the play plane");
             if (!(Size >= 1 && Size <= 400)) throw f.Bad("size", $"is {Size}, must be 1 to 400 cells across");
             if (f.Has("sun")) { Sun = f.String("sun"); return; }   // a sun: its look says how it is drawn
             Model = f.String("model"); Tint = f.String("tint"); Mute = f.Float("mute");

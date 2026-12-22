@@ -195,7 +195,10 @@ namespace GD.Features.Sol.View.Tests
         public void TheBackgroundDriftsAtItsLayersParallaxOnly()
         {
             Game();
-            var parallax = SpaceLayer.Find(GameData.Load(), "planets").Parallax;
+            var data = GameData.Load();
+            var layer = SpaceLayer.Find(data, "planets");
+            var entry = System.Array.Find(Sol().Backdrop, b => b.Id == "sun");
+            var parallax = new SkyPlace(entry.At, entry.Depth, entry.Size, layer.Parallax).Pushed(layer.Push, layer.Nearest, CameraTuning.Of(data).ZoomMax, HeightTuning.Of(data).Player).Parallax;
             var sun = GameObject.Find("sun").transform;
             var camera = Object.FindAnyObjectByType<GameCamera>();
             camera.LookAt(Vector3.zero);

@@ -54,6 +54,24 @@ namespace GD.EditorTools
             Back(root);
         }
 
+        /// <summary>The Drain with the ship on the black hole (out/unity/look-hole-out.png, look-hole-06.png, look-hole-closest.png): fully out, at 0.6 and at the closest zoom. It runs last (the game is built afresh in the Drain from a save through GameRoot's carry-over).</summary>
+        [SnapshotShot(210)]
+        public static void Hole(GameRoot old, Camera oldCam)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            var root = Object.FindAnyObjectByType<GameRoot>();
+            typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = "drain" });
+            var cam = root.Show();
+            root.Driver.Freeze();
+            root.Driver.Step(2);
+            Warm(cam);
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(Vec2.Zero);   // the middle of the Drain: the hole
+            root.Driver.Step(1);
+            var view = Object.FindAnyObjectByType<GameCamera>();
+            view.LookAt(SimSpace.ToWorld(Vec2.Zero));   // before the first DrawAll: the sky is placed by where the camera looks
+            foreach (var (zoom, name) in new[] { (view.ZoomMax, "look-hole-out"), (0.6f, "look-hole-06"), (view.ZoomMin, "look-hole-closest") }) Frame(root, cam, zoom, name, Vec2.Zero, Vec2.Zero);
+        }
+
         /// <summary>One picture drawn and thrown away: the first one after loading shows stand-in materials.</summary>
         public static void Warm(Camera cam)
         {
@@ -111,7 +129,7 @@ namespace GD.EditorTools
                 var draw = t.GetMethod("Draw", any, null, System.Type.EmptyTypes, null) ?? (t.Name == "Motes" || t.Name == "Debris" ? t.GetMethod("LateUpdate", any) : null);
                 if (draw == null || !(t.Name == "Dust" || t.Name == "Motes" || t.Name == "Debris")) continue;
                 draw.Invoke(mb, null);
-                Debug.Log($"LookShot: {mb.name} count {t.GetProperty("Count")?.GetValue(mb)} depth {t.GetProperty("Depth")?.GetValue(mb)} density {t.GetProperty("Density")?.GetValue(mb)}");
+                Debug.Log($"LookShot: {mb.name} count {t.GetProperty("Count")?.GetValue(mb)}");
             }
         }
     }

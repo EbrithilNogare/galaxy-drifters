@@ -9,14 +9,14 @@ The flight view, how a ship flies, the camera, the background layers, jumps and 
 - The game is 2D on one flat **play plane**, drawn as low-poly 3D (`06-art-style.md`). It is a Unity 3D scene; the design document shows pictures of it and has no playable space view.
 - On the plane (move 1:1 with the world): ships, rocks, wrecks, the station.
 - Ships are small (a Micro about 3 grid cells, ~10% of the screen height) so you see lots of space.
-- The background stays dim so rocks and ships stand out. Behind the plane, deeper layers drift slower (`data/layers.json`, parallax):
-  - grit ×0.8 and ×0.5 and dark scrap (debris) ×0.75 and ×0.45: real low-poly things standing still at the depth their parallax gives, so only the camera moves them;
-  - planets and Sun ×0.06 (the sky, `03-universe-zones.md`), stars ×0.01 (one art pixel each, a few plus-shaped glints).
-- The `nebula` layer is in the data but nothing draws it.
+- The background stays dim so rocks and ships stand out (`data/layers.json`):
+  - grit (specks) and debris (dark low-poly scrap): real things standing still below the plane, so only the camera moves them. Each piece has its own depth, anywhere in the kind's `from` to `to` range, so there are no sheets; the deeper, the smaller, dimmer and slower (`sizeNear`/`sizeFar`, `lightNear`/`lightFar`); `falloff` says how fast they thin out with depth, `perScreen` how many are on a Full HD screen fully zoomed out;
+  - planets and Sun (the sky, `03-universe-zones.md`), parallax ×0.06 as they look, stars ×0.01 (one art pixel each, a few plus-shaped glints).
+- The `nebula` entry is in the data but nothing draws it.
 
 ### Camera
 - Perspective camera above and a little behind the ship, about 24° from straight down, fixed height, **north up** (the ship model turns freely).
-- Zoom by mouse wheel or two-finger pinch. The game starts fully zoomed out (`zoomMax`, `data/camera.json`); the closest zoom follows the flown ship: its `length` (`data/ships.json`) fills `fill` of the screen's height, recomputed when another ship is boarded (the zoom is clamped into the new range). The camera keeps the ship (drawn `heights.player` up) on the middle of the screen at every zoom. Over a screen frame or a button nothing zooms.
+- Zoom by mouse wheel, trackpad or two-finger pinch: `notches` wheel steps lead from fully out to fully in, each gliding there in `settle` seconds (a stream of trackpad steps is held to `wheelRate` a second); the pinch follows the fingers one to one. The game starts fully zoomed out (`zoomMax`, `data/camera.json`); the closest zoom follows the flown ship: its `length` (`data/ships.json`) fills `fill` of the screen's height, recomputed when another ship is boarded (the zoom is clamped into the new range). The camera keeps the ship (drawn `heights.player` up) on the middle of the screen at every zoom. Over a screen frame or a button nothing zooms.
 
 ### Flight
 - Top-down, arcade-Newtonian: velocity eases toward the wanted velocity, light drag, so the ship drifts and settles.

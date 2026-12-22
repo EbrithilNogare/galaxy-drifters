@@ -9,7 +9,7 @@ namespace GD.Features.Sol.View
     /// <summary>Sol's View: draws what the Sim holds (the station and the pilots, each an entity with a body, so <see cref="BodyViews"/> moves them),
     /// turns the pilots' models to their headings, and draws the planets and the sun behind the play plane. The background is not in the Sim
     /// (no rule reads it): data/systems.json says where, how deep and how big, and its layer in data/layers.json how fast it drifts as the camera
-    /// follows the player. Reads the Sim afresh every frame, so a Sim swapped in by a scenario is drawn too. Runs after Flight's View (the camera has moved).</summary>
+    /// follows the player and how much further down it is drawn. Reads the Sim afresh every frame, so a Sim swapped in by a scenario is drawn too. Runs after Flight's View (the camera has moved).</summary>
     [DefaultExecutionOrder(115)]
     public sealed class SolView : MonoBehaviour
     {
@@ -81,22 +81,23 @@ namespace GD.Features.Sol.View
                 if (!model) { Debug.LogError($"Sol: no model \"{l.Model}\" in SolModels"); continue; }
                 landmarks.Add(LandmarkView.Create(transform, l, Instantiate(model), models.parts));
             }
+            var zoom = CameraTuning.Of(view.Data).ZoomMax;
             foreach (var b in system.Backdrop)
             {
-                var layer0 = SpaceLayer.Find(view.Data, b.Layer);
+                var at = b.At;
+                if (b.Orbits && !sky.TryGetValue(b.Id, out at)) continue;   // no frame to place it in (the data check refuses that)
+                var layer = SpaceLayer.Find(view.Data, b.Layer);
+                var place = new SkyPlace(at, b.Depth, b.Size, layer.Parallax).Pushed(layer.Push, layer.Nearest, zoom, heights.Player);
                 if (b.Sun != null)
                 {
                     SunLook look = null;
                     foreach (var l in view.Data.Get(SunLook.Topic())) if (l.Id == b.Sun) look = l;
-                    if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, layer0.Parallax, view.Camera.transform.rotation));
+                    if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, place, view.Camera.transform.rotation));
                     continue;
                 }
                 var model = models.Find(b.Model);
                 if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
-                var layer = SpaceLayer.Find(view.Data, b.Layer);
-                var at = b.At;
-                if (b.Orbits && !sky.TryGetValue(b.Id, out at)) continue;   // no frame to place it in (the data check refuses that)
-                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), layer.Parallax, view.Camera.transform.rotation, at));
+                backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), place));
             }
         }
 

@@ -55,7 +55,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(edge, Is.InRange(-sol.Stations[0].Cells / 2, 40f), "the player starts over or just beside the station, not a screen away");
         }
 
-        [TestCase("\"depth\": 160", "\"depth\": 5", "depth")]
+        [TestCase("\"depth\": 160", "\"depth\": 4", "depth")]
         [TestCase("\"depth\": 160", "\"depth\": 5000", "depth")]
         [TestCase("\"size\": 16", "\"size\": 0", "size")]
         [TestCase("\"cells\": 105", "\"cells\": 3", "cells")]

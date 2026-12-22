@@ -1,10 +1,9 @@
 [
   { "id": "play", "name": "Play plane", "parallax": 1.0, "holds": "Ship, NPCs, rocks, wrecks, stations" },
-  { "id": "grit-near", "name": "Near grit", "parallax": 0.8, "holds": "One-pixel specks, gives speed feel", "perScreen": 45, "size": 1, "color": "#8b8f95", "light": 0.8 },
-  { "id": "debris-near", "name": "Near debris", "parallax": 0.75, "holds": "Dark scrap, standing still", "kind": "debris", "perScreen": 12, "size": 5.6, "color": "#2b2e33", "light": 0.55 },
-  { "id": "grit-far", "name": "Far grit", "parallax": 0.5, "holds": "Fainter one-pixel specks", "perScreen": 75, "size": 1, "color": "#6c7077", "light": 0.36 },
-  { "id": "debris-far", "name": "Far debris", "parallax": 0.45, "holds": "Smaller, darker scrap", "kind": "debris", "perScreen": 18, "size": 3.5, "color": "#2b2e33", "light": 0.38 },
+  { "id": "grit", "name": "Grit", "holds": "Specks, gives speed feel", "kind": "grit", "from": 14, "to": 220, "falloff": 4, "perScreen": 270, "sizeNear": 0.13, "sizeFar": 0.2, "colorNear": "#8b8f95", "colorFar": "#5c6068", "lightNear": 0.8, "lightFar": 0.3 },
+  { "id": "debris", "name": "Debris", "holds": "Dark scrap, standing still", "kind": "debris", "from": 14, "to": 220, "falloff": 4, "perScreen": 64, "sizeNear": 0.8, "sizeFar": 0.6, "colorNear": "#2b2e33", "colorFar": "#2b2e33", "lightNear": 0.55, "lightFar": 0.3 },
   { "id": "nebula", "name": "Nebula", "parallax": 0.25, "holds": "Coloured gas clouds" },
-  { "id": "planets", "name": "Planets & sun", "parallax": 0.06, "holds": "Planets, star glow" },
+  { "id": "planets", "name": "Planets & sun", "parallax": 0.06, "push": 4, "nearest": 300, "holds": "Planets, star glow" },
+  { "id": "hole", "name": "Black hole", "parallax": 1.0, "holds": "The hole of the Drain: it stands still in the world, as big as the crossing and on it" },
   { "id": "stars", "name": "Star field", "parallax": 0.01, "holds": "Distant stars" }
 ]

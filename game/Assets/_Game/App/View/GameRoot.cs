@@ -61,7 +61,7 @@ namespace GD.App.View
             WorldLook.Grade(camera.Camera, look);
             var heights = HeightTuning.Of(data);
             foreach (var layer in data.Get(SpaceLayer.Topic()))
-                if (layer.PerScreen > 0) Dust.Create(camera, layer, -heights.Dust); // the grit and the scrap that show the flight (data/layers.json), standing still below the plane
+                if (layer.IsDust) Dust.Create(camera, layer, camera.ZoomMax, -heights.Dust); // the grit and the scrap that show the flight (data/layers.json), standing still below the plane
             Bodies = BodyViews.Create(Driver);
             context = null; painted = 0;   // a game made again (the TestBridge, the editor's pictures) paints its new model afresh
             shipModels = Resources.Load<ModelSet>(ShipModels);

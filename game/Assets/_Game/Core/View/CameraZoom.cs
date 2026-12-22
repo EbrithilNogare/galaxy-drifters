@@ -1,17 +1,15 @@
+using GD.Core.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace GD.Core.View
 {
     /// <summary>The player's zoom (docs/design/07-ui-controls.md → GUI): the mouse wheel and two fingers pinching change <see cref="GameCamera.Zoom"/> between the limits of
-    /// data/camera.json, a little smoothed. Nothing happens over the GUI (an open screen covers the whole view). While two fingers are down <see cref="Pinching"/> is true and the
+    /// data/camera.json: the wheel's notches glide there (<see cref="ZoomWheel"/>), the pinch follows the fingers at once. Nothing happens over the GUI (an open screen covers the whole view). While two fingers are down <see cref="Pinching"/> is true and the
     /// pointer sends the ship nowhere.</summary>
     public sealed class CameraZoom : MonoBehaviour
     {
-        /// <summary>The wheel's units per notch on a mouse (Windows reports 120; the smaller steps of a trackpad count as a quarter notch at least).</summary>
-        const float Notch = 120f;
-        const float Smooth = 14f;
-
+        readonly ZoomWheel wheel = new ZoomWheel();
         GameCamera cam;
         float want = 1f, applied = 1f, lastSpread;
 
@@ -22,15 +20,17 @@ namespace GD.Core.View
         void Update()
         {
             if (!Mathf.Approximately(cam.Zoom, applied)) want = applied = cam.Zoom;   // set from outside (a test, a screen)
+            var tuning = cam.Tuning;
+            if (tuning == null) return;
+            var seconds = Time.unscaledDeltaTime;
             var mouse = Mouse.current;
-            if (mouse != null)
-            {
-                var dy = mouse.scroll.ReadValue().y;
-                if (dy != 0f && !GuiHits.Over(mouse.position.ReadValue()))
-                    want = Mathf.Clamp(want * Mathf.Exp(-Mathf.Sign(dy) * Mathf.Clamp(Mathf.Abs(dy) / Notch, 0.25f, 3f) * cam.WheelStep), cam.ZoomMin, cam.ZoomMax);
-            }
+            var dy = mouse == null ? 0f : mouse.scroll.ReadValue().y;
+            if (dy != 0f && GuiHits.Over(mouse.position.ReadValue())) dy = 0f;
+            var notches = wheel.Take(dy, seconds, tuning);   // every frame: the budget refills
+            if (notches != 0f) want = ZoomWheel.Step(want, notches, cam.ZoomMin, cam.ZoomMax, tuning);
             Pinch();
-            if (Mathf.Abs(cam.Zoom - want) > 1e-4f) applied = cam.SetZoom(Mathf.Lerp(cam.Zoom, want, 1f - Mathf.Exp(-Smooth * Time.unscaledDeltaTime)));
+            want = Mathf.Clamp(want, cam.ZoomMin, cam.ZoomMax);   // the range follows the flown ship
+            if (cam.Zoom != want) applied = cam.SetZoom(ZoomWheel.Glide(cam.Zoom, want, seconds, tuning));
         }
 
         void Pinch()
@@ -38,7 +38,8 @@ namespace GD.Core.View
             var spread = FingerSpread(out var over);
             Pinching = spread >= 0f;
             if (!Pinching || over) { lastSpread = 0f; return; }
-            if (lastSpread > 1f && spread > 1f) want = Mathf.Clamp(want * lastSpread / spread, cam.ZoomMin, cam.ZoomMax);   // fingers apart = closer
+            if (lastSpread > 1f && spread > 1f)
+                want = applied = cam.SetZoom(want * lastSpread / spread);   // fingers apart = closer, one to one
             lastSpread = spread;
         }
 

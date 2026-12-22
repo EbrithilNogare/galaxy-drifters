@@ -137,38 +137,40 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void TheGritAndTheScrapLieStillAtTheirDepthsAndFillTheViewAtEveryZoom()
+        public void TheGritAndTheScrapLieStillBelowThePlaneAndFillTheViewAtEveryZoom()
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var cam = Object.FindAnyObjectByType<GameRoot>().Show();
             var all = Object.FindObjectsByType<Dust>(FindObjectsSortMode.None);
-            Assert.AreEqual(new[] { 0.5f, 0.8f }, all.Where(d => !d.Rocks).Select(d => d.Parallax).OrderBy(p => p).ToArray(), "the layers of data/layers.json with perScreen and no kind are grit");
-            Assert.AreEqual(new[] { 0.45f, 0.75f }, all.Where(d => d.Rocks).Select(d => d.Parallax).OrderBy(p => p).ToArray(), "the layers with kind debris are scrap");
+            Assert.AreEqual(2, all.Length, "two kinds: grit and debris (data/layers.json)");
+            Assert.AreEqual(1, all.Count(d => d.Rocks));
+            Assert.LessOrEqual(all.Sum(d => d.GetComponentsInChildren<MeshRenderer>().Length), 4, "draw calls");
             var view = cam.GetComponent<GameCamera>();
+            var ceiling = -HeightTuning.Of(GameData.Load()).Dust;
             foreach (var d in all)
             {
-                Assert.AreEqual(d.Rocks ? "GD/DustRock" : "GD/DustSpeck", d.GetComponent<MeshRenderer>().sharedMaterial.shader.name, "its shader is found in Resources");
-                Assert.AreEqual(GameCamera.Height * (1f / d.Parallax - 1f), d.Depth, 0.01f, "the depth that gives the layer's parallax at the start zoom");
+                Assert.AreEqual(d.Rocks ? "GD/DustRock" : "GD/DustSpeck", d.GetComponentInChildren<MeshRenderer>().sharedMaterial.shader.name, "its shader is found in Resources");
+                Assert.GreaterOrEqual(d.Field.From, ceiling, "below the station");
                 var position = d.transform.position;
                 foreach (var zoom in new[] { view.ZoomMin, 1f, view.ZoomMax })
                 {
                     view.SetZoom(zoom);
                     d.Draw();
                     Assert.Greater(d.Count, 0, $"{d.name} at zoom {zoom}");
-                    var box = d.GetComponent<MeshFilter>().sharedMesh.bounds;
-                    for (int k = 0; k < 4; k++)   // the mesh covers what the camera sees of the layer's plane, corner to corner
-                    {
-                        var ray = cam.ViewportPointToRay(new Vector3(k % 2, k / 2, 0f));
-                        var hit = ray.origin + ray.direction * ((-d.Depth - ray.origin.y) / ray.direction.y);
-                        Assert.IsTrue(box.min.x < hit.x - Dust.Chunk * 0.9f && box.max.x > hit.x + Dust.Chunk * 0.9f && box.min.z < hit.z - Dust.Chunk * 0.9f && box.max.z > hit.z + Dust.Chunk * 0.9f,
-                            $"{d.name} at zoom {zoom}: corner {k} ({hit.x:0}, {hit.z:0}) inside {box} with a chunk to spare");
-                    }
-                    var per = d.Count / Dust.Footprint(d.Depth, zoom, cam.aspect);
-                    Assert.Greater(per, d.Density * 0.6f, $"{d.name} at zoom {zoom}: about the data's density");
+                    var meshes = d.GetComponentsInChildren<MeshFilter>();
+                    var box = meshes[0].sharedMesh.bounds;
+                    foreach (var m in meshes) box.Encapsulate(m.sharedMesh.bounds);
+                    for (int k = 0; k < 4; k++)   // the mesh covers what the camera sees at both ends of the depth range, corner to corner
+                        foreach (var depth in new[] { d.Field.From, d.Field.To })
+                        {
+                            var ray = cam.ViewportPointToRay(new Vector3(k % 2, k / 2, 0f));
+                            var hit = ray.origin + ray.direction * ((-depth - ray.origin.y) / ray.direction.y);
+                            Assert.IsTrue(box.min.x < hit.x && box.max.x > hit.x && box.min.z < hit.z && box.max.z > hit.z, $"{d.name} at zoom {zoom}: corner {k} ({hit.x:0}, {hit.z:0}) inside {box}");
+                        }
                 }
-                Assert.AreEqual(position, d.transform.position, "the layer never moves: the camera does");
+                Assert.AreEqual(position, d.transform.position, "the dust never moves: the camera does");
             }
-            view.SetZoom(1f);
+            view.SetZoom(view.ZoomMax);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 

@@ -1,174 +1,141 @@
+using System.Collections.Generic;
 using GD.Core.Sim;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace GD.Core.View
 {
-    /// <summary>A layer of grit or scrap below the play plane (data/layers.json, a layer with perScreen): real things standing still in the world at the layer's depth, so they
-    /// move on screen only because the camera flies over them and their parallax is the true one at every zoom (user, 2026-12-13: "moved by code, it stutters").
-    /// The depth comes from the layer's parallax at the start zoom (a layer that drifts at 0.8 of the plane's speed there lies 68 × (1/0.8 − 1) = 17 cells down).
-    /// The world is cut into square chunks; what a chunk holds follows from its place and the layer's seed alone, so a chunk that comes back holds the same pieces.
-    /// Every frame the camera's view of the layer's plane is measured; when the chunks it touches (plus one chunk round them, so nothing pops in at an edge) change,
-    /// the layer's one mesh is written again from reused buffers (pieces come and go with their chunks; a steady density, any zoom). One mesh and one draw call per layer.
-    /// Scrap is low-poly rocks lit from the upper left (Resources/DustRock.shader), static (user, 2026-12-12: darker, 30 % smaller, not turning); grit is specks that face
-    /// the camera, never thinner than one real pixel (Resources/DustSpeck.shader). View only: the Sim never sees it.</summary>
+    /// <summary>One kind of dust below the play plane (data/layers.json, kind grit or debris): real things standing still in the world, each at its own depth, so they move on
+    /// screen only because the camera flies over them and their parallax is the true one at every zoom (user, 2026-12-13: "moved by code, it stutters"). Where the pieces are
+    /// is <see cref="DustField"/>'s; here they become meshes, four draw calls in all: one for the specks, three for the scrap (by depth, so a rebuild stays small). Every frame
+    /// the chunks the camera sees are measured; when a mesh's chunks change, it is written again from reused buffers (pieces come and go with their chunks; a steady density, any zoom).
+    /// Scrap is low-poly rocks lit from the upper left (Resources/DustRock.shader), static (user, 2026-12-12: darker, not turning); grit is specks that face the camera,
+    /// never thinner than one real pixel (Resources/DustSpeck.shader). View only: the Sim never sees it.</summary>
     [DefaultExecutionOrder(120)]
     public sealed class Dust : MonoBehaviour
     {
-        /// <summary>A chunk's side in cells.</summary>
-        public const float Chunk = 24f;
-        /// <summary>The design's art pixel on the play plane at the start zoom, in cells: 1920 real pixels show 96 cells, an art pixel is 2 real pixels.</summary>
-        public const float ArtPixel = 0.1f;
-        const float FullHd = 16f / 9f;
+        /// <summary>The widest screen the editor's pictures and tests may render after the last <see cref="Draw"/>.</summary>
+        const float WidestPicture = 2.4f;
+
+        /// <summary>The slabs of one mesh: <see cref="First"/> up to <see cref="End"/> (not included).</summary>
+        sealed class Part
+        {
+            public int First, End, Count;
+            public Mesh Mesh;
+        }
 
         GameCamera view;
-        SpaceLayer layer;
+        DustField field;
         DustShapes shapes;
-        Mesh mesh;
         Material material;
-        Color tint;
-        int seed;
-        float size;
         bool rocks;
-        RectInt drawn = new RectInt(0, 0, -1, -1);
-        readonly Vector3[] corners = new Vector3[4];
+        Part[] parts;
+        readonly DustField.Span[] drawn = new DustField.Span[DustField.Slabs];
+        readonly List<DustPiece> pieces = new List<DustPiece>(1024);
+        bool made;
 
-        public float Parallax => layer.Parallax;
-        /// <summary>Cells below the play plane.</summary>
-        public float Depth { get; private set; }
-        /// <summary>Pieces per square cell, and the pieces in the mesh now.</summary>
-        public float Density { get; private set; }
-        public int Count { get; private set; }
+        public DustField Field => field;
+        /// <summary>Pieces in the meshes now.</summary>
+        public int Count { get { var n = 0; foreach (var p in parts) n += p.Count; return n; } }
         public bool Rocks => rocks;
         public int Rebuilds { get; private set; }
 
-        /// <summary>How deep a layer of this parallax at the start zoom lies (cells below the play plane): seen from the camera's height, it moves at that share of the plane's speed.</summary>
-        public static float DepthOf(float parallax) => GameCamera.Height * (1f / Mathf.Max(0.01f, parallax) - 1f);
-
-        /// <param name="minDepth">Never higher than this (data/heights.json: dust, below the station).</param>
-        public static Dust Create(GameCamera view, SpaceLayer layer, float minDepth = 14f)
+        /// <param name="zoom">The start zoom (camera.zoomMax): where the data's density is counted.</param>
+        /// <param name="ceiling">No piece nearer the play plane than this (data/heights.json: dust, below the station).</param>
+        public static Dust Create(GameCamera view, SpaceLayer kind, float zoom, float ceiling)
         {
-            var go = new GameObject("Dust " + layer.Id);
+            var go = new GameObject("Dust " + kind.Id);
             var self = go.AddComponent<Dust>();
             self.view = view;
-            self.layer = layer;
-            self.rocks = layer.Kind == SpaceLayer.Debris;
-            self.seed = SeedOf(layer.Id);
-            self.shapes = new DustShapes(self.seed);
-            self.Depth = Mathf.Max(minDepth, DepthOf(layer.Parallax));
-            var shrink = GameCamera.Height / (GameCamera.Height + self.Depth);   // how much smaller a thing at that depth looks than on the plane, at the start zoom
-            self.size = layer.Size * ArtPixel / shrink;
-            self.Density = layer.PerScreen / Footprint(self.Depth, 1f, FullHd);
-            ColorUtility.TryParseHtmlString(layer.Color, out var tint);
-            self.tint = tint * layer.Light;
-            self.mesh = new Mesh { name = "Dust " + layer.Id };
-            self.mesh.MarkDynamic();
-            go.AddComponent<MeshFilter>().sharedMesh = self.mesh;
-            var r = go.AddComponent<MeshRenderer>();
+            self.rocks = kind.Kind == SpaceLayer.Debris;
+            var seed = DustField.SeedOf(kind.Id);
+            self.field = new DustField(kind, zoom, ceiling, seed);
+            self.shapes = new DustShapes(seed);
             var shader = Resources.Load<Shader>(self.rocks ? "DustRock" : "DustSpeck");
             if (!shader) Debug.LogError("Dust: shader missing");
-            r.sharedMaterial = self.material = new Material(shader) { name = go.name, renderQueue = 2001 + Mathf.RoundToInt(layer.Parallax * 100) };   // far layers first
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
-            r.lightProbeUsage = LightProbeUsage.Off;
-            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            self.material = new Material(shader) { name = go.name };
+            var cuts = DustField.Meshes(self.rocks);
+            self.parts = new Part[cuts.Length - 1];
+            for (int i = 0; i < self.parts.Length; i++) self.parts[i] = self.Add(cuts[i], cuts[i + 1]);
             self.Draw();
             return self;
         }
 
-        /// <summary>A number made of a layer's id, the same on every run, so two layers never share their random places.</summary>
-        public static int SeedOf(string id)
+        Part Add(int first, int end)
         {
-            var h = 17;
-            foreach (var c in id) h = h * 31 + c;
-            return h;
-        }
-
-        /// <summary>The area (square cells) of the plane <paramref name="depth"/> cells below the play plane that the game camera sees at <paramref name="zoom"/> on a screen of that aspect.</summary>
-        public static float Footprint(float depth, float zoom, float aspect)
-        {
-            var eye = new Vector3(0f, GameCamera.Height, -GameCamera.Back) * zoom;
-            var forward = (-eye).normalized;
-            var right = Vector3.right;
-            var up = Vector3.Cross(forward, right);
-            var ty = Mathf.Tan(GameCamera.Fov * 0.5f * Mathf.Deg2Rad);
-            var area = 0f;
-            var prev = Vector2.zero;
-            for (int k = 0; k <= 4; k++)
-            {
-                var sx = (k % 4 == 1 || k % 4 == 2) ? 1f : -1f;
-                var sy = (k % 4 >= 2) ? 1f : -1f;
-                var dir = forward + right * (ty * aspect * sx) + up * (ty * sy);
-                var hit = eye + dir * ((-depth - eye.y) / dir.y);
-                var p = new Vector2(hit.x, hit.z);
-                if (k > 0) area += prev.x * p.y - p.x * prev.y;
-                prev = p;
-            }
-            return Mathf.Abs(area) * 0.5f;
+            var go = new GameObject(name + " " + first);
+            go.transform.SetParent(transform, false);
+            var mesh = new Mesh { name = go.name };
+            mesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return new Part { First = first, End = end, Mesh = mesh };
         }
 
         void LateUpdate() => Draw();
 
-        /// <summary>Measures what the camera sees of the layer and writes the mesh again if other chunks are in view (the editor's pictures call it: they run no LateUpdate).</summary>
+        /// <summary>Measures what the camera sees and writes a mesh again if other chunks are in its view (the editor's pictures call it: they run no LateUpdate).</summary>
         public void Draw()
         {
             var cam = view ? view.Camera : null;
             if (!cam) return;
-            if (!Seen(cam, out var min, out var max)) return;
-            var margin = Chunk + size;
-            var want = new RectInt(Mathf.FloorToInt((min.x - margin) / Chunk), Mathf.FloorToInt((min.y - margin) / Chunk), 0, 0);
-            want.xMax = Mathf.FloorToInt((max.x + margin) / Chunk) + 1;
-            want.yMax = Mathf.FloorToInt((max.y + margin) / Chunk) + 1;
-            if (want.Equals(drawn)) return;
-            drawn = want;
-            Build(want);
-        }
-
-        /// <summary>The box (x, z) round where the camera's four corner rays meet the layer's plane; false when one misses it.</summary>
-        bool Seen(Camera cam, out Vector2 min, out Vector2 max)
-        {
-            min = new Vector2(float.MaxValue, float.MaxValue); max = -min;
-            for (int k = 0; k < 4; k++)
+            var eye = cam.transform.position;
+            var aspect = Application.isPlaying ? cam.aspect : Mathf.Max(cam.aspect, WidestPicture);
+            foreach (var part in parts)
             {
-                var ray = cam.ViewportPointToRay(new Vector3(k % 2, k / 2, 0f));
-                if (ray.direction.y > -1e-3f) return false;
-                var hit = ray.origin + ray.direction * ((-Depth - ray.origin.y) / ray.direction.y);
-                min = Vector2.Min(min, new Vector2(hit.x, hit.z)); max = Vector2.Max(max, new Vector2(hit.x, hit.z));
+                var changed = !made;
+                for (int i = part.First; i < part.End; i++)
+                {
+                    var seen = field.Seen(i, (eye.x, eye.y, eye.z), aspect);
+                    changed |= !seen.Equals(drawn[i]);
+                    drawn[i] = seen;
+                }
+                if (changed) Build(part);
             }
-            return true;
+            made = true;
         }
 
-        void Build(RectInt chunks)
+        void Build(Part part)
         {
             shapes.Clear();
-            Count = 0;
-            var perChunk = Density * Chunk * Chunk;
-            for (int cz = chunks.yMin; cz < chunks.yMax; cz++)
-                for (int cx = chunks.xMin; cx < chunks.xMax; cx++)
+            pieces.Clear();
+            var lo = new Vector3(float.MaxValue, -field.SlabTo(part.End - 1) - field.Widest, float.MaxValue);
+            var hi = new Vector3(float.MinValue, -field.SlabFrom(part.First) + field.Widest, float.MinValue);
+            for (int i = part.First; i < part.End; i++)
+            {
+                var span = drawn[i];
+                var chunk = field.Chunk(i);
+                for (int cz = span.Z0; cz < span.Z1; cz++)
+                    for (int cx = span.X0; cx < span.X1; cx++) field.Fill(i, cx, cz, pieces);
+                lo.x = Mathf.Min(lo.x, span.X0 * chunk); lo.z = Mathf.Min(lo.z, span.Z0 * chunk);
+                hi.x = Mathf.Max(hi.x, span.X1 * chunk); hi.z = Mathf.Max(hi.z, span.Z1 * chunk);
+            }
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                var p = pieces[i];
+                var at = new Vector3(p.X, -p.Depth, p.Z);
+                var c = (Color32)new Color(p.R, p.G, p.B, 1f);
+                if (rocks)
                 {
-                    var h = DustShapes.Seed(seed, cx, cz);
-                    var n = Mathf.FloorToInt(perChunk + DustShapes.Next(ref h));
-                    for (int i = 0; i < n; i++)
-                    {
-                        var at = new Vector3((cx + DustShapes.Next(ref h)) * Chunk, -Depth, (cz + DustShapes.Next(ref h)) * Chunk);
-                        var shade = 0.75f + 0.35f * DustShapes.Next(ref h);
-                        var c = (Color32)new Color(tint.r * shade, tint.g * shade, tint.b * shade, 1f);
-                        if (rocks)
-                        {
-                            var turn = Quaternion.Euler(360f * DustShapes.Next(ref h), 360f * DustShapes.Next(ref h), 360f * DustShapes.Next(ref h));
-                            shapes.Rock((int)(DustShapes.Next(ref h) * DustShapes.RockShapes) % DustShapes.RockShapes, at, size * (0.7f + 0.6f * DustShapes.Next(ref h)), turn, c);
-                        }
-                        else shapes.Speck(at, size, 1f, c);
-                        Count++;
-                    }
+                    var turn = Quaternion.Euler(360f * p.TurnX, 360f * p.TurnY, 360f * p.TurnZ);
+                    shapes.Rock((int)(p.Shape * DustShapes.RockShapes) % DustShapes.RockShapes, p.Depth > DustField.SimpleFrom, at, p.Size, turn, c);
                 }
-            var lo = new Vector3(chunks.xMin * Chunk, -Depth - size, chunks.yMin * Chunk);
-            var hi = new Vector3(chunks.xMax * Chunk, -Depth + size, chunks.yMax * Chunk);
-            var bounds = new Bounds((lo + hi) * 0.5f, hi - lo);
-            shapes.Into(mesh, bounds);
+                else shapes.Speck(at, p.Size, 1f, c);
+            }
+            shapes.Into(part.Mesh, new Bounds((lo + hi) * 0.5f, hi - lo));
+            part.Count = pieces.Count;
             Rebuilds++;
         }
 
-        void OnDestroy() { ModelTint.Remove(mesh); ModelTint.Remove(material); }
+        void OnDestroy()
+        {
+            foreach (var p in parts) ModelTint.Remove(p.Mesh);
+            ModelTint.Remove(material);
+        }
     }
 }
