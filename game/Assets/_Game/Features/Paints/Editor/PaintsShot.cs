@@ -1,3 +1,4 @@
+using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.Core.View;
@@ -5,6 +6,7 @@ using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
 using GD.Features.Paints.Sim;
+using GD.UI;
 using UnityEngine;
 
 namespace GD.Features.Paints.Editor
@@ -29,6 +31,7 @@ namespace GD.Features.Paints.Editor
                 Do(root, PaintsFeature.SetOf("blue"));
                 Both(root, cam, hud, "paints-garage-ocean", "nano");
                 Both(root, cam, hud, "paints-garage-other", "micro");
+                Both(root, cam, hud, "paints-garage-try", "micro", 4);   // Sand tried on a ship not owned
                 Both(root, cam, hud, "paints-garage-long", "maxt");   // the longest class name (15 letters): the model keeps below the title
                 Both(root, cam, hud, "paints-garage-big", "bigs");
                 Both(root, cam, hud, "paints-garage-mid", "mids");
@@ -48,12 +51,24 @@ namespace GD.Features.Paints.Editor
             root.Driver.Step(2);
         }
 
-        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship)
+        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship, int tried = -1)
         {
+            void Open(HudView h)
+            {
+                ScreenRemote.Open("Garage", -1f, ship);
+                if (tried < 0) return;
+                h.Draw();
+                h.FrameRoot.GetComponentsInChildren<UiButton>().Where(b => b.transform.Find("Chip")).ElementAt(tried).Button.onClick.Invoke();
+                h.Draw();
+            }
+
             ShipPicture.FreeAll();
-            HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => ScreenRemote.Open("Garage", -1f, ship));
+            HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => Open(h));
             ShipPicture.FreeAll();
-            HudShot.Take(root, cam, hud, 2340, 1080, true, name + "-phone", h => ScreenRemote.Open("Garage", -1f, ship));
+            HudShot.Take(root, cam, hud, 2340, 1080, true, name + "-phone", h => Open(h));
+            if (tried < 0) return;
+            ShipPicture.FreeAll();
+            HudShot.Take(root, cam, hud, 844, 390, true, name + "-tight", h => Open(h));   // the tightest phone
         }
 
         /// <summary>The Nano a little way from the first ship that is not the player's, close in.</summary>

@@ -117,6 +117,8 @@ namespace GD.Features.Paints.View.Tests
 
         static Color32 PlayersMain(GameRoot root) => root.Bodies.Of(1).GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(m => m.name == "paint_1").GetColor("baseColorFactor");
 
+        static UiButton Deed(HudView hud) => Cards(hud)[0].transform.parent.GetComponentsInChildren<UiButton>(true).Single(x => x.transform.Find("Chip") == null);
+
         [Test]
         public void ThePlayersShipWearsItsPaintTheOthersKeepTheirColoursAndSteelIsTheModelAsBuilt()
         {
@@ -156,7 +158,7 @@ namespace GD.Features.Paints.View.Tests
         static List<UiButton> Cards(HudView hud) => hud.FrameRoot.GetComponentsInChildren<UiButton>(true).Where(b => b.transform.Find("Chip") != null).ToList();
 
         [Test]
-        public void TheGarageHasACardForEachPaintThatBuysAndPutsOnByAPressAndLocksWhatIsEarned()
+        public void ATapOnlyShowsAPaintAndTheKeyBuysAndPaints()
         {
             var hud = Game(out var root);
             var sim = root.Driver.Sim;
@@ -168,21 +170,42 @@ namespace GD.Features.Paints.View.Tests
             var cards = Cards(hud);
             Assert.AreEqual(6, cards.Count, "steel, Wakeful, Ocean, Moss, Sand, Hush");
             Assert.AreEqual(3, cards[0].transform.Cast<Transform>().Count(t => t.name == "Chip"), "a thin frame, the colour and the accent");
-            CollectionAssert.AreEqual(new[] { true, false, true, false, false, false }, cards.Select(c => c.Interactable).ToArray(), "steel is worn (lit); Ocean is for sale and paid for; Moss and Sand cost more; the earned ones are locked");
-            cards[2].Button.onClick.Invoke();
-            root.Driver.Step(2); hud.Draw();
+            Assert.IsTrue(cards.All(c => c.Interactable), "every paint can be tried, the locked ones too");
+            Assert.IsFalse(Deed(hud).Interactable, "the worn paint is shown: nothing to do");
+            var steel = PlayersMain(root);
+            void Tap(int i) { Cards(hud)[i].Button.onClick.Invoke(); root.Driver.Step(2); hud.Draw(); root.Draw(); root.Bodies.Draw(); }
+            void Press() { Deed(hud).Button.onClick.Invoke(); root.Driver.Step(2); hud.Draw(); root.Draw(); root.Bodies.Draw(); }
+            Color32? Dock() => GameObject.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.transform.root != root.Bodies.Of(1).root)
+                .SelectMany(r => r.sharedMaterials).Where(m => m && m.name == "paint_1").Select(m => (Color32?)Of(m)).FirstOrDefault(c => c.Equals(Hex(Ocean.Color)));
+            Tap(2);
+            Assert.IsFalse(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "blue"), "a tap buys nothing");
+            Assert.AreEqual(steel, PlayersMain(root), "and paints nothing");
+            Assert.IsNotNull(Dock(), "the ship in the dock shows Ocean");
+            Assert.AreEqual("BUY PAINT", Deed(hud).Label);
+            Press();
             Assert.IsTrue(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "blue"));
-            hud.Draw();
-            cards = Cards(hud);
-            Assert.IsTrue(cards[2].Interactable, "now owned: a press puts it on");
-            cards[2].Button.onClick.Invoke();
-            root.Driver.Step(2); hud.Draw(); root.Draw(); root.Bodies.Draw();
+            Assert.AreEqual(steel, PlayersMain(root), "buying does not paint");
+            Assert.AreEqual("PAINT", Deed(hud).Label);
+            Press();
             Assert.AreEqual(Hex(Ocean.Color), PlayersMain(root));
+            Tap(1);
+            Assert.AreEqual("LOCKED", Deed(hud).Label);
+            Assert.IsFalse(Deed(hud).Interactable);
+            ScreenRemote.Open("Garage", -1f, "micro");
+            hud.Draw();
+            ScreenRemote.Open("Garage", -1f, "nano");
+            hud.Draw();
+            Assert.AreEqual("WORN", Deed(hud).Label, "another ship forgets the try");
+            Tap(1);
+            hud.Close();
+            hud.Open("Garage");
+            hud.Draw();
+            Assert.AreEqual("WORN", Deed(hud).Label, "leaving the Garage forgets the try");
             hud.Close();
         }
 
         [Test]
-        public void OnAPhoneEveryPaintCardIsAtLeastThePhoneTapHeightHighAndAShipNotFlownWaits()
+        public void OnAPhoneEveryPaintCardIsAtLeastThePhoneTapHeightHighAndTooLittleLodeBuysNothing()
         {
             var hud = Game(out var root);
             var sim = root.Driver.Sim;
@@ -198,7 +221,10 @@ namespace GD.Features.Paints.View.Tests
             foreach (var c in cards) Assert.GreaterOrEqual(((RectTransform)c.transform).rect.height, min, "a card is a key");
             ScreenRemote.Open("Garage", -1f, "micro");
             hud.Draw();
-            Assert.AreEqual(1, Cards(hud).Count(c => c.Interactable), "only the paint on the Micro (steel, lit): nothing can be put on a ship that is not flown, and 500 lode buys nothing");
+            Cards(hud)[2].Button.onClick.Invoke();
+            hud.Draw();
+            Assert.IsFalse(Deed(hud).Interactable, "Ocean only tried on the Micro: 500 lode buys nothing");
+            Assert.GreaterOrEqual(((RectTransform)Deed(hud).transform).rect.height, min, "the deed is a key");
             ScreenRemote.Open("Garage", -1f, "nano");
             hud.Close();
         }

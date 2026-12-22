@@ -118,7 +118,7 @@ namespace GD.Features.Garage.View
             var ship = Find(chosen);
             if (dock != null)
             {
-                var paint = view.Paint.Of(view.Driver.Sim, view.Player, ship.Id);   // the class in the paint it wears
+                var paint = view.Paint.Of(view.Driver.Sim, ~view.Player, ship.Id);   // ~player: the ship in the dock, in the paint tried on it or the one it wears
                 dock.Dock(models ? models.Find(ship.Id) : null, models ? models.parts : null, paint, ship.Id + "/" + (paint?.Key ?? 0));
                 Monitors();
             }

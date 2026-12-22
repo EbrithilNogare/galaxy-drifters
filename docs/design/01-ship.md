@@ -60,7 +60,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 ### Paints
 - `data/paints.json` (names, colours, prices): Steel is free, three are bought at a station for Lode, two a side thread gives (`from`). A paint is owned for all your ships (saved, `12-save.md`) and worn by one ship at a time.
 - A paint recolours only the outside channels `paint_1` (colour) and `paint_2` (accent); the dark base never changes, the `_dark` shades are worked out in the game (`06-art-style.md`). Steel is the model as built. NPC ships keep their own colours.
-- The Garage screen has a paints row under the dock: a card for each paint with its two colours and its name. Tap an owned one to put it on the ship you fly, or one for sale to buy it (both at a station, never in a fight; buying needs the Lode); an earned one stays locked and names its thread. Commands `paint.buy:<id>`, `paint.set:<id>`.
+- The Garage screen has a paints row under the dock: a card for each paint with its two colours and its name. A tap on any card only shows that paint on the ship in the dock, owned or not; picking another ship or leaving forgets it. The key after the cards does the deed: Paint (the ship you fly, at a station, never in a fight) or Buy paint with its price (at a station); an earned one reads Locked and names its thread. Commands `paint.buy:<id>`, `paint.set:<id>`.
 - Paint prices are a gap filler (`08-progress.md`): the year plan counts the steps that buy them, not their price.
 
 ## Planned

@@ -19,9 +19,15 @@ namespace GD.Features.Paints.View
             var colours = new Dictionary<string, PaintColours>();
             foreach (var p in Paint.All(view.Data))
                 if (p.Id != free) colours[p.Id] = new PaintColours(Palette.Hex(p.Color), Palette.Hex(p.Accent));
-            view.Paint.Reader = (sim, entity, shipClass) => colours.TryGetValue(PaintsFeature.WornBy(sim.World, entity, shipClass, free), out var c) ? c : (PaintColours?)null;
+            var tried = new PaintsTry();
+            view.Paint.Reader = (sim, entity, shipClass) =>
+            {
+                // a negative entity (~player) is the ship in the Garage's dock: the paint tried on it, else the one it wears
+                var id = entity < 0 ? tried.Of(shipClass) ?? PaintsFeature.WornBy(sim.World, ~entity, shipClass, free) : PaintsFeature.WornBy(sim.World, entity, shipClass, free);
+                return colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
+            };
             view.Paint.Named = id => colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
-            view.Hud.Part(GarageScreen, PaintsRow.Part(view, free));
+            view.Hud.Part(GarageScreen, PaintsRow.Part(view, free, tried));
         }
     }
 }
