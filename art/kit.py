@@ -599,6 +599,26 @@ def offset_poly(pts, d):
         k = max(0.35, bis.dot(n1))
         q = p1 + bis * (d / k)
         out.append((q.x, q.y))
+    for i in range(n):   # an edge shorter than the inset (a narrow nose) turns round and folds the face: close it to a point
+        j = (i + 1) % n
+        e = Vector(pts[j]) - Vector(pts[i])
+        if d > 0 and e.dot(Vector(out[j]) - Vector(out[i])) < 0:
+            mid, e = (Vector(out[i]) + Vector(out[j])) / 2, e.normalized() * .002
+            out[i], out[j] = tuple(mid - e), tuple(mid + e)
+    return uncross(out) if d > 0 else out
+
+def uncross(pts):
+    """Where the two edges beside a short one cross each other (a narrow nose), its ends go to the crossing; the point count stays."""
+    out, n = list(pts), len(pts)
+    for i in range(n if n > 4 else 0):
+        a, p, q, c = (Vector(out[(i + k) % n]) for k in (-1, 0, 1, 2))
+        r, t = p - a, c - q
+        den = r.x * t.y - r.y * t.x
+        if abs(den) < 1e-9: continue
+        u, v = ((q - a).x * t.y - (q - a).y * t.x) / den, ((q - a).x * r.y - (q - a).y * r.x) / den
+        if 0 < u < 1 and 0 < v < 1:
+            x, e = a + r * u, (q - p).normalized() * .002
+            out[i], out[(i + 1) % n] = tuple(x + e), tuple(x - e)
     return out
 
 def mirror_x(right):

@@ -117,9 +117,11 @@ def pod_loft(b, poly, top, inset=.28, keel=-.2, strip=True, mats=POD_MATS):
     """A pod lofted over its plan polygon: a keel, vertical flanks to a shoulder, a roof. Returns the Loft."""
     ys = sorted({y for _, y in poly}, reverse=True)
     ys = [ys[0] - .001] + ys[1:-1] + [ys[-1] + .001]
-    with b.flat():
-        P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, keel), ((x0 + x1) / 2 + (x1 - x0) / 4, keel), (x1, .12), (x1, top - .3),
-                 (x1 - inset, top), (x0 + inset, top), (x0, top - .3), (x0, .12)], mats)
+    def section(y, x0, x1):
+        w = min(inset, (x1 - x0) / 2 - .005)          # a nose narrower than the two chamfers: they meet, never cross (a crossed face shows a hole)
+        return [((x0 + x1) / 2 - (x1 - x0) / 4, keel), ((x0 + x1) / 2 + (x1 - x0) / 4, keel), (x1, .12), (x1, top - .3),
+                (x1 - w, top), (x0 + w, top), (x0, top - .3), (x0, .12)]
+    with b.flat(): P = Loft(b, poly, ys, section, mats)
     if strip:
         cx = sum(x for x, _ in poly) / len(poly)
         decal_rect(b, (cx + .05, (ys[0] + ys[-1]) / 2, top + .006), (.05, abs(ys[0] - ys[-1]) - .9), (0, 0, 1), 'paint_2')
@@ -506,7 +508,7 @@ def clamp_pods(S, pods):
             if x < hull and x2 < span(inner, y2)[1]:                                       # its inner side: round the hull's corners with it
                 lo, hi = sorted((y, y2))
                 new += [(cx + S.wall / 2, cy) for cx, cy in sorted((p for p in inner if p[0] > 0 and lo + .05 < p[1] < hi - .05), key=lambda p: p[1], reverse=y2 < y)]
-        out.append(new)
+        out.append(kit.uncross(new))              # the clamp can push a nose point past the outer edge
     return out
 
 # ================================================================= BIG SPEED

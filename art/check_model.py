@@ -212,6 +212,8 @@ def check_degenerate(m):
         if area < DEGEN: out.append((DEGEN - area, m.parts[pid]['name'], mname, c, 'face %d of %s has area %.1e cells²' % (pi, m.obs[oi].name, area)))
     return out
 
+FOLDED = .05    # cells²: smaller folded slivers cannot be seen
+
 def check_normals(m):
     out = []
     for pid, P in enumerate(m.parts):
@@ -236,6 +238,10 @@ def check_normals(m):
         bad = [p for p in me.polygons if p.area > DEGEN and any(cn[l].vector.dot(p.normal) < -.05 for l in p.loop_indices)]
         if bad:
             out.append((len(bad), o.name, '-', o.matrix_world @ bad[0].center, '%d faces whose shading normals point into the face (dark, flickering shading)' % len(bad)))
+        me.calc_loop_triangles()                                             # a face folded over itself: one of its triangles faces the other way, a hole in the game
+        bad = [t for t in me.loop_triangles if t.area > FOLDED and t.normal.dot(me.polygons[t.polygon_index].normal) < 0]
+        if bad:
+            out.append((len(bad), o.name, '-', o.matrix_world @ bad[0].center, '%d triangles of a face that folds over itself (a hole in the game)' % len(bad)))
     return out
 
 def _tri2(t, u, w, o):
