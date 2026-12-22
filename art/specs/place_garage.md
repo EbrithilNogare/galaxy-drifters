@@ -3,13 +3,13 @@ id: place_garage
 name: Garage (Dry dock)
 family: places
 code: art/places.py
-source: the user's pick "Dry dock" (proposals round 6, #1) with their change: the ship keeps its front-left 3/4 turn, the room faces the camera (a back wall and two side walls 45 degrees back), huge data monitors on the back wall
+source: the user's pick "Dry dock" (proposals round 6, #1) with their change: the ship keeps its front-left 3/4 turn, the room faces the camera (a back wall and two side walls 45 degrees back), huge data monitors on the back wall; the paint rack (#301): the user's own idea, a rack at 45 degrees with the canisters lying on it, colours on the caps, name and price on the wall
 ---
 ## Job
 The Garage screen's room (card garage-3d): the focused ship rests in a dock, seen from the front and above; the back wall's monitors compare it with the ship you fly. It must read as a working shipyard at a glance (clamps, crane, hazard paint), and leave the ship and the monitors as the two brightest, cleanest things.
 
 ## Look in one line
-A hangar open to the camera: dark steel floor plates round a dock marked by hazard stripes, four yellow clamp cradles, a yellow gantry crane riding on two rails over it, a ribbed back wall carrying three huge black-framed monitors, two side walls turned 45 degrees back (a control booth with lit windows on the left, a hangar door on the right), tool carts, crates and hose reels by the walls; nobody in it.
+A hangar open to the camera: dark steel floor plates round a dock marked by hazard stripes, four yellow clamp cradles, a yellow gantry crane on two short rails at its back, a ribbed back wall carrying three huge black-framed monitors, two side walls turned 45 degrees back (a control booth with lit windows on the left, the paint rack and its monitor on the right), tool carts, crates and hose reels by the walls; nobody in it.
 
 ## Size
 Metres, x right, y toward the back wall, floor at z = 0, the dock's centre at 0: back wall 180 m wide at y = 70, side walls from its ends 85 m long toward the camera at 45 degrees, walls 60 m high, the floor reaching y = -90. The dock 130 x 100 m fits every ship turned 35 degrees (the biggest, the Max Transporter, is 105 m). In cells like every model (x 1/7.27). Triangles: `art.budget` place.
@@ -22,12 +22,16 @@ Metres, x right, y toward the back wall, floor at z = 0, the dock's centre at 0:
 | `garage_cradle_<n>` (4) | a clamp cradle each (base block, two clamp arms, rubber pads), placed for a Mid Speed; origin at its foot; the game moves them under any ship | yes |
 | `garage_crane` | the crane's bridge across the rails; origin at its middle | along y |
 | `garage_trolley`, `garage_hook` | the trolley on the bridge and the hook block on its cable, children of the crane | trolley along x |
+| `garage_rack` | the paint rack at (104, 2): two triangular ends in hazard yellow, two rails under each of two rows, open cradles for 8 canisters | no |
+| `garage_canister_<n>` (8) | paint n's canister, lying at 45 degrees, its cap toward the camera: pale steel body, band and valve `paint_2`, cap `paint_1` (the game paints it as it paints a ship); row by row from the front, left to right | shown or not |
+| `garage_seal_<n>`, `garage_lock_<n>`, `garage_ring_<n>` | on its cap: a steel strap with a yellow tag (for sale), crossed bars with a padlock (not earned), a light round it (shown on the ship) | shown or not |
+| `garage_screen_paint` | the paint monitor's face on the right wall, 46 x 24 m | no |
 
 ## Anchors
 `ship_dock` (the dock's centre on the cradles' pads), `robot_arm_<n>` (4, the dock's corners), `robot_drone_<n>` (2, in the air beside the dock), `light_hall_<n>` (high on the walls, kind `hall`), `light_warm_0` (the booth).
 
 ## Never
-People, a ceiling (the camera looks in from above), glow brighter than the monitors, the player's paint colours.
+People, a ceiling (the camera looks in from above), glow brighter than the monitors, the player's paint colours anywhere but on the canisters.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

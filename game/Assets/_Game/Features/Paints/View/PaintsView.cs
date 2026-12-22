@@ -7,10 +7,10 @@ using UnityEngine;
 
 namespace GD.Features.Paints.View
 {
-    /// <summary>The paints' View: tells the ships which paint a class wears (<see cref="ShipPaint.Reader"/>: the free paint is the model as it was built, so it gives null) and adds the paints row to the Garage screen  (<see cref="PaintsRow"/>).</summary>
+    /// <summary>The paints' View: tells the ships which paint a class wears (<see cref="ShipPaint.Reader"/>: the free paint is the model as it was built, so it gives null) and fills the rack in the Garage's dock (<see cref="PaintsRack"/>).</summary>
     public static class PaintsView
     {
-        /// <summary>The id of the HUD's menu screen this feature adds a part to (HudSlots.Screen lists them): the Garage's View does not know this feature, nor this feature the Garage's code.</summary>
+        /// <summary>The id of the HUD's menu screen whose rack this feature fills (HudSlots.Screen lists them): the Garage's View does not know this feature, nor this feature the Garage's code.</summary>
         public const string GarageScreen = "Garage";
 
         public static void Start(ViewContext view)
@@ -27,7 +27,7 @@ namespace GD.Features.Paints.View
                 return colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
             };
             view.Paint.Named = id => colours.TryGetValue(id, out var c) ? c : (PaintColours?)null;
-            view.Hud.Part(GarageScreen, PaintsRow.Part(view, free, tried));
+            view.Hud.Rack(GarageScreen, PaintsRack.Make(view, free, tried));
         }
     }
 }

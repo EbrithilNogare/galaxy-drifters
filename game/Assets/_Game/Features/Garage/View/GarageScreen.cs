@@ -8,11 +8,11 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>The inside of the Garage screen (card garage-3d, the user's pick "Dry dock"): the dock as the game's 3D model over the whole screen (<see cref="GarageDock"/>) with the chosen class standing in it at its real size and
-    /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar); over the room the GUI: arrows to step through every class, on a desktop a strip of all of them
-    /// (each its model: GarageScreen.Pictures.cs), the parts other features put on this screen (<see cref="HudSlots.Part"/>: the paints row) and the deal card: name, state, price and Board (one of yours), Sign and pay (a new one) or
-    /// Repair (a lost one: 10 % of its price, played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/> commands;
-    /// rebuilt when the hangar, the lode, the level or the parts change. What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
+    /// <summary>The inside of the Garage screen (card garage-3d, the user's pick "Dry dock"): the dock as the game's 3D model over the whole screen (<see cref="GarageDock"/>) with the chosen class standing in it,
+    /// the three monitors on its back wall (GarageScreen.Monitors.cs: the class against the ship you fly, what it is, your hangar) and the paint rack at its right (GarageScreen.Rack.cs); along the bottom the GUI: a
+    /// strip of every class (each its model: GarageScreen.Pictures.cs), and the deal card: name, state, price and Board (one of yours), Sign and pay (for sale) or
+    /// Repair (a lost one: 10 % of its price, played by the dock's robots, <see cref="GarageRobots"/>, that never hold anything up). Presses become <see cref="GarageFeature.Board"/> and <see cref="GarageFeature.Buy"/>
+    /// commands; it is rebuilt when the hangar, the lode, the level or the rack change. What it keeps across its own rebuilds (a repair under way, the line about the loss that opened it) is <see cref="GarageLoss"/>.</summary>
     public sealed partial class GarageScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         static string chosen;   // kept for the run
@@ -33,10 +33,8 @@ namespace GD.Features.Garage.View
 
         public string Chosen => chosen;
         public static string Last => chosen;
-        /// <summary>The deal key (Flying, Board, Sign and pay, Repair) and the arrows; null before the screen is drawn (the tests press them).</summary>
+        /// <summary>The deal key (Flying, Board, Sign and pay, Repair); null before the screen is drawn (the tests press them).</summary>
         public UiButton Action { get; private set; }
-        public UiButton PreviousKey { get; private set; }
-        public UiButton NextKey { get; private set; }
         /// <summary>The ship standing in the dock (null: none or no room), and whether the robots are at work on it (the tests read them).</summary>
         public GameObject Docked => dock?.Ship;
         public bool RobotsWorking => dock != null && dock.Working;
@@ -73,13 +71,6 @@ namespace GD.Features.Garage.View
             dock?.Draw(true);
         }
 
-        /// <summary>Shows another class: <paramref name="by"/> steps through the list, round at its ends.</summary>
-        public void Step(int by)
-        {
-            var i = Mathf.Max(0, classes.FindIndex(c => c.Id == chosen));
-            Choose(classes[(i + by + classes.Count) % classes.Count].Id);
-        }
-
         ShipClass Find(string id) { foreach (var c in classes) if (c.Id == id) return c; return null; }
 
         Hangar Hangar => view.Driver.Sim.World.Find<Hangar>() is { } s && s.Has(view.Player) ? s.Get(view.Player) : default;
@@ -92,52 +83,40 @@ namespace GD.Features.Garage.View
         int Key()
         {
             var g = Hangar;
-            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level, view.Hud.PartsKey(GarageView.Screen, view.Driver.Sim, view.Player, chosen));
+            return System.HashCode.Combine(chosen, Flying, g.Version, g.Owned == null ? 0 : g.Owned.Count, Lode, Level, Rack?.Key(view.Driver.Sim, view.Player, chosen) ?? 0L);
         }
 
-        void Choose(string id) { chosen = id; Build(); }
+        void Choose(string id) { chosen = id; Rack?.Pick(id, null, root); Build(); }
 
         float Now() => (view.Driver.Sim.Tick + view.Driver.Alpha) / Simulation.TickRate;
 
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) { var child = root.GetChild(i); if (child != pictureFrame) Kill(child.gameObject); }
-            Action = PreviousKey = NextKey = null;
+            Action = BackKey = null;
             if (view.Driver.Sim == null || !view.Driver.Sim.World.Ships.Has(view.Player)) return;
             if (Find(chosen) == null) chosen = Flying;
             GarageLoss.Track(Hangar, classes, Now(), repairSeconds);
             shownKey = Key();
             zf = big ? 1.6f : 1f; pad = 6f * zf;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
-            var parts = view.Hud.PartsOf(GarageView.Screen);   // what other features put on this screen
-            int strip = big ? 0 : 58, arrow = big ? view.Hud.TapMin : 30;   // the strip of every class on a desktop; a phone steps with the arrows
-            float partsH = 0f;
-            for (var i = 0; i < parts.Count; i++) partsH += parts[i].Height(zf) + (i > 0 ? 6f * zf : 0f);
-            float aw = Mathf.Round(w * (big ? .34f : .28f)), band = Mathf.Max(parts.Count > 0 ? partsH + 2f * pad : 0f, DealHeight());
-            float bandY = h - strip - (strip > 0 ? 6f : 0f) - band;
-            EnsureDock(arrow + 2f * pad, bandY - 4f * zf);
+            float aw = Mathf.Round(w * (big ? .34f : .28f)), band = DealHeight(), bandY = h - band;
+            EnsureDock(pad, bandY - 4f * zf);
             var ship = Find(chosen);
             if (dock != null)
             {
                 var paint = view.Paint.Of(view.Driver.Sim, ~view.Player, ship.Id);   // ~player: the ship in the dock, in the paint tried on it or the one it wears
                 dock.Dock(models ? models.Find(ship.Id) : null, models ? models.parts : null, paint, ship.Id + "/" + (paint?.Key ?? 0));
                 Monitors();
+                DressRack(ship.Id);
+                RackPresses();
             }
             else Kit.Text(root, "The dock is dark. Its room did not load.", w / 2f, bandY / 2f, Palette.Dim, zf, .5f);
-            float ay = Mathf.Round((bandY - arrow) / 2f);
-            PreviousKey = Kit.Button(root, pad, ay, arrow, arrow, "", () => Step(-1), zf, "Left", .7f * zf);
-            NextKey = Kit.Button(root, w - pad - arrow, ay, arrow, arrow, "", () => Step(1), zf, "Right", .7f * zf);
-            if (parts.Count > 0)
-            {
-                float pw = w - aw - 6f * zf;
-                var card = Kit.Card(root, 0, bandY, pw, band, 6, FrameStyle.Glass).rectTransform;
-                float py = pad + (band - 2f * pad - partsH) / 2f;
-                foreach (var part in parts) { part.Draw(card, pad, py, pw - 2f * pad, zf, big, ship.Id); py += part.Height(zf) + 6f * zf; }
-            }
             var compact = big && (dock == null || dock.Across("main") * w < ReadableMonitor);   // a phone too small to read the monitors: the first numbers on the deal card too
-            Deal(ship, w - aw, bandY, aw, band, compact);
+            if (compact && Rack is { } rack && rack.Trying(ship.Id)) RackCard(rack, ship.Id, w - aw, bandY, aw, band);
+            else Deal(ship, w - aw, bandY, aw, band, compact);
             Note(w - aw, bandY, aw);
-            if (strip > 0) Strip(h - strip, strip);
+            Strip(0f, bandY, w - aw - 6f * zf, band);
             shownWorking = Working(out _);
             Animate();
         }

@@ -18,7 +18,7 @@ using UnityEngine.UI;
 namespace GD.Features.Garage.View.Tests
 {
     /// <summary>The Garage screen's Dry dock on the real game (card garage-3d): the model list is current; the room is place_garage with the ship shown standing at ship_dock at its real size, the four cradles under its hull and a world-space
-    /// canvas on each monitor (in capitals); the main monitor compares the ship shown with the ship flown; the deal key buys and boards, the arrows step; a lost ship reads Repair and its repair sets the robots to work without holding
+    /// canvas on each monitor (in capitals); the main monitor compares the ship shown with the ship flown; the deal key buys and boards, the strip shows any class; a lost ship reads Repair and its repair sets the robots to work without holding
     /// anything up; on a phone every key is a finger high.</summary>
     public partial class GarageViewTests
     {
@@ -155,7 +155,7 @@ namespace GD.Features.Garage.View.Tests
         }
 
         [Test]
-        public void TheDealKeyBuysAndBoardsAndTheArrowsStep()
+        public void TheDealKeyBuysAndBoardsAndTheStripShowsAnyClass()
         {
             var hud = Game(out var root);
             Dock(hud, root);
@@ -170,13 +170,11 @@ namespace GD.Features.Garage.View.Tests
             Assert.AreEqual("micro", root.Driver.Sim.World.Ships.Get(1).Class, "boarded");
             Assert.AreEqual("FLYING", screen.Action.Label);
             Assert.IsFalse(screen.Action.Interactable);
-            Do(root, hud, screen.NextKey);
-            Assert.AreEqual("mili", screen.Chosen, "the next class");
-            Do(root, hud, screen.PreviousKey);
-            Do(root, hud, screen.PreviousKey);
+            Assert.AreEqual(11, screen.ShipKeys.Count, "every class is on the strip");
+            Do(root, hud, screen.ShipKeys["maxt"]);
+            Assert.AreEqual("maxt", screen.Chosen);
+            Do(root, hud, screen.ShipKeys["nano"]);
             Assert.AreEqual("nano", screen.Chosen);
-            Do(root, hud, screen.PreviousKey);
-            Assert.AreEqual("maxt", screen.Chosen, "round at the end of the list");
             hud.Close();
         }
 
@@ -232,13 +230,13 @@ namespace GD.Features.Garage.View.Tests
             Dock(hud, root);
             var screen = Repairing(hud, root);
             var start = GarageView.RepairStart("micro");
-            Do(root, hud, screen.NextKey);
+            Do(root, hud, screen.ShipKeys["mili"]);
             Assert.AreEqual("mili", screen.Chosen);
             Assert.IsFalse(screen.RobotsWorking, "the Mili is whole: the robots rest");
             Assert.AreEqual(-1f, screen.RepairAt);
             root.Driver.Step(Simulation.TickRate);   // a second goes by
             hud.Draw();
-            Do(root, hud, screen.PreviousKey);
+            Do(root, hud, screen.ShipKeys["micro"]);
             Assert.AreEqual("micro", screen.Chosen);
             Assert.IsTrue(screen.RobotsWorking, "back on the Micro: the robots work again");
             Assert.AreEqual(start, GarageView.RepairStart("micro"), "the same repair, not a new one");
@@ -279,7 +277,7 @@ namespace GD.Features.Garage.View.Tests
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 1334, 750, true);
             var screen = Open(hud, "maxt");
             var size = ((RectTransform)screen.transform).sizeDelta;
-            foreach (var key in new[] { screen.Action, screen.PreviousKey, screen.NextKey })
+            foreach (var key in screen.ShipKeys.Values.Append(screen.Action))
             {
                 var rt = (RectTransform)key.transform;
                 Assert.GreaterOrEqual(rt.sizeDelta.y, min, $"{key.name} is a key");

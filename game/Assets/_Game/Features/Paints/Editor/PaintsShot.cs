@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.Paints.Editor
 {
-    /// <summary>The paints' pictures for <c>node tools/unity.js shot</c> (out/unity/paints-*.png), over the station with 200 000 lode: the Garage with the paints row, on a desktop and on a phone, before anything is bought (paints-garage) and
+    /// <summary>The paints' pictures for <c>node tools/unity.js shot</c> (out/unity/paints-*.png), over the station with 200 000 lode: the Garage with the paint rack, on a desktop and on a phone, before anything is bought (paints-garage) and
     /// with Ocean bought and on the Nano (paints-garage-ocean), a Micro's page in Ocean while the Nano is flown (paints-garage-other), and the Nano in Ocean in flight beside another ship (paints-flight-ocean.png, the ship next to it keeps its colours).</summary>
     public static class PaintsShot
     {
@@ -31,7 +31,7 @@ namespace GD.Features.Paints.Editor
                 Do(root, PaintsFeature.SetOf("blue"));
                 Both(root, cam, hud, "paints-garage-ocean", "nano");
                 Both(root, cam, hud, "paints-garage-other", "micro");
-                Both(root, cam, hud, "paints-garage-try", "micro", 4);   // Sand tried on a ship not owned
+                Both(root, cam, hud, "paints-garage-try", "micro", "sand");   // Sand tried on a ship not owned
                 Both(root, cam, hud, "paints-garage-long", "maxt");   // the longest class name (15 letters): the model keeps below the title
                 Both(root, cam, hud, "paints-garage-big", "bigs");
                 Both(root, cam, hud, "paints-garage-mid", "mids");
@@ -51,14 +51,14 @@ namespace GD.Features.Paints.Editor
             root.Driver.Step(2);
         }
 
-        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship, int tried = -1)
+        static void Both(GameRoot root, Camera cam, HudView hud, string name, string ship, string tried = null)
         {
             void Open(HudView h)
             {
                 ScreenRemote.Open("Garage", -1f, ship);
-                if (tried < 0) return;
+                if (tried == null) return;
                 h.Draw();
-                h.FrameRoot.GetComponentsInChildren<UiButton>().Where(b => b.transform.Find("Chip")).ElementAt(tried).Button.onClick.Invoke();
+                h.Slots.RackOf("Garage").Pick(ship, tried, h.FrameRoot.GetComponentsInChildren<MonoBehaviour>(true).First(b => b.GetType().Name == "GarageScreen").transform);
                 h.Draw();
             }
 
@@ -66,7 +66,7 @@ namespace GD.Features.Paints.Editor
             HudShot.Take(root, cam, hud, 1920, 1080, false, name, h => Open(h));
             ShipPicture.FreeAll();
             HudShot.Take(root, cam, hud, 2340, 1080, true, name + "-phone", h => Open(h));
-            if (tried < 0) return;
+            if (tried == null) return;
             ShipPicture.FreeAll();
             HudShot.Take(root, cam, hud, 844, 390, true, name + "-tight", h => Open(h));   // the tightest phone
         }

@@ -22,16 +22,17 @@ def _empty(name, parent, p):
     e.parent = parent; e.location = tuple(c * K for c in p)
     return e
 
-def _mesh(name, parent, draw, origin=(0, 0, 0)):
-    """One object drawn in metres; its origin at `origin` (metres), so the game moves or turns it round that point."""
+def _mesh(name, parent, draw, origin=(0, 0, 0), rz=None):
+    """One object drawn in metres; its origin at `origin` (metres), so the game moves or turns it round that point. With `rz` it is drawn round its origin and the object itself is turned (a screen the game writes on)."""
     b = B()
     with b.at(scale=K): draw(b)
     me = shipkit.strip_undersides(b.mesh(name))
     o = [c * K for c in origin]
-    for v in me.vertices: v.co.x -= o[0]; v.co.y -= o[1]; v.co.z -= o[2]
+    if rz is None:
+        for v in me.vertices: v.co.x -= o[0]; v.co.y -= o[1]; v.co.z -= o[2]
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    ob.parent = parent; ob.location = o
+    ob.parent = parent; ob.location = o; ob.rotation_euler.z = rz or 0
     return ob
 
 def _root(name):
@@ -41,6 +42,9 @@ def _root(name):
 
 def _at(b, p, draw):
     with b.at(p): draw(b)
+
+def _turned(b, p, rz, draw):
+    with b.at(p, rz=rz): draw(b)
 
 # ---------------------------------------------------------------- helpers (metres)
 def quad(b, p0, p1, p2, p3, m, n):
@@ -120,8 +124,8 @@ GW, GY, GH, GS = 90.0, 70.0, 60.0, 85.0                   # half the back wall, 
 GSX, GSY = GW + GS / math.sqrt(2), GY - GS / math.sqrt(2)  # the side walls' front ends
 DOCK = (65.0, 50.0)                                       # half the dock
 CRADLES = [(-22, -12), (22, -12), (-22, 12), (22, 12)]    # under a Mid Speed
-RAIL_X, RAIL_Z, RAIL_Y0, RAIL_Y1 = 78.0, 52.0, -62.0, GY - 2
-CRANE_Y, TROLLEY_X = 8.0, -14.0
+RAIL_X, RAIL_Z, RAIL_Y0, RAIL_Y1 = 78.0, 52.0, 22.0, GY - 2   # short rails at the back: the paint rack stands in front of the right one
+CRANE_Y, TROLLEY_X = 44.0, -14.0
 
 def cradle(b):
     """A clamp cradle: a chamfered yellow base, two clamp arms leaning in, rubber pads on top; origin at its foot."""
@@ -177,15 +181,7 @@ def garage_room(b):
         for k in range(5): b.box(-8 + k * 4, -5.2, 2.3, .5, .4, 4.9, DARK)
         b.box(0, 0, -14, 3, 3, 14, DARK)                                                       # its leg
         for k in range(7): b.box(-9, -6.5, -14 + k * 2, 3, 2, .3, MID)                         # stairs
-    # hangar door on the right wall: a tall frame with hazard posts and a darker slab
-    ux, uy = (GSX - GW) / GS, (GSY - GY) / GS
-    with b.at((GW + ux * 45, GY + uy * 45, 0), rz=math.atan2(uy, ux)):
-        with b.flat():
-            b.box(0, -1.2, 0, 34, .6, 40, 'hull_light')
-            b.box(0, -1.6, 40, 38, 1.5, 3, DARK)
-        for sx in (-1, 1): b.box(sx * 18, -1.6, 0, 2, 2, 39.8, YEL)
-        for k in range(1, 6): b.box(0, -1.55, k * 7, 33, .2, .4, DARK)
-        b.box(0, -2, 41, 2, .6, 1.2, 'light_red')
+    with b.at((*PAINT_AT, 0), rz=PAINT_RZ): screen_frame(b, 0, 1.5, PAINT_Z, PAINT_W, PAINT_H)          # the paint monitor on the right wall
     # rails on pylons along y, at the crane's height
     for sx in (-1, 1):
         x = sx * RAIL_X
@@ -198,8 +194,8 @@ def garage_room(b):
             for k in range(1, 7):
                 b.box(x, y - 1.4, k * 7.4, 3.4, .5, .5, DARK); b.box(x + sx * 1.4, y, k * 7.4 - 3.7, .5, 3.4, .5, DARK)
     # decor by the walls
-    for (x, y, rz) in [(-70, 50, .2), (-50, 58, -.1), (60, 55, .4), (35, 60, 0)]: cart(b, x, y, rz)
-    for (x, y, s) in [(-80, 30, 5), (-80, 36, 5), (-80, 33, 5), (82, -20, 4), (82, -14, 4)]: crate(b, x, y, 0, s)
+    for (x, y, rz) in [(-70, 50, .2), (-50, 58, -.1), (35, 60, 0)]: cart(b, x, y, rz)
+    for (x, y, s) in [(-80, 30, 5), (-80, 36, 5), (-80, 33, 5)]: crate(b, x, y, 0, s)
     crate(b, -80, 33, 4, 4.5)
     for (x, y) in [(-40, 62), (-30, 62), (45, 62)]: reel(b, x, y)
     b.box(0, GY - 6, 0, 30, 4, 2.2, 'furn_dark', chamfer=.2)                                   # a workbench under the main monitor
@@ -207,6 +203,66 @@ def garage_room(b):
 
 MON_Y = GY - 2.2                                          # the monitors' backs, clear of the wall's ribs
 MONITORS = {'main': (0, 34, 72, 36), 'left': (-62, 30, 32, 24), 'right': (62, 30, 32, 24)}
+
+PAINT_AT, PAINT_RZ, PAINT_Z, PAINT_W, PAINT_H = (112.0, 45.2), -pi / 4, 34, 46, 24      # the paint monitor: its face's middle on the right wall, a hair off its ribs
+
+# ---------------------------------------------------------------- the paint rack: canisters lie on it at 45 degrees, their coloured caps toward the camera
+RACK_AT, RACK_RZ = (104.0, 2.0), -.40
+CAN_R, CAN_L, CAN_P, CAN_STEP = 5.7, 15.0, 13.8, 12.6     # a canister's radius and length, the pitch across, the step between the two rows
+CAN_ROWS, CAN_COLS = 2, 4                                  # room for 8 paints
+C45 = math.sqrt(.5)
+
+def slot(n):
+    """The low end of canister n's axis in the rack's frame: row by row from the front, left to right."""
+    row, col = divmod(n, CAN_COLS); return ((col - (CAN_COLS - 1) / 2) * CAN_P, 3 + row * CAN_STEP, CAN_R * C45 + 2.0 + row * CAN_STEP)
+
+def along(p, t): return (p[0], p[1] - t * C45, p[2] + t * C45)      # t metres up a canister's axis: toward the camera and up
+
+def paint_rack(b):
+    """The frame: two triangular ends, two rails under each row and an open cradle on every rail for every canister."""
+    half = CAN_COLS / 2 * CAN_P + 1.8
+    for e in (-1, 1):
+        b.box(e * half, 4, 0, 2.4, 38, 2.2, DARK, chamfer=.3); b.box(e * half, 21, 2.2, 2.4, 2.6, 24, DARK)
+        with b.at((e * half, -9.2, 3.4), rx=-pi / 4): b.box(0, 0, 0, 2.6, 2.6, 36, YEL, chamfer=.3)
+    for row in range(CAN_ROWS):
+        for t in (2.0, 10.5):
+            p = along(slot(row * CAN_COLS), t); d = CAN_R * 1.13 + 1.35
+            b.box(0, p[1] - d * C45, p[2] - d * C45 - .9, 2 * half - 2.6, 1.8, 1.8, MID)
+    for n in range(CAN_ROWS * CAN_COLS):
+        for t in (2.0, 10.5): b.lathe(along(slot(n), t - .7), along(slot(n), t + .7), [(0, CAN_R * 1.13), (1, CAN_R * 1.13)], 14, BLK, cap0=BLK, cap1=BLK)
+
+def canister(n):
+    """Paint n's canister: a pale steel body, the accent on its band and valve, the paint on its big cap (paint_1 and paint_2: the game paints them as a ship)."""
+    def draw(b):
+        a = lambda t: along(slot(n), t); r = CAN_R; lo = CAN_L
+        b.lathe(a(0), a(lo), [(0, r * .72), (.08, r), (1, r)], 14, 'hull_light', cap0=DARK)
+        b.lathe(a(11.7), a(13.3), [(0, r * 1.03), (1, r * 1.03)], 14, 'paint_2')
+        b.lathe(a(lo), a(lo + 1.8), [(0, r * 1.07), (.6, r * 1.07), (1, r * .88)], 14, 'paint_1', cap0=DARK, cap1='paint_1')
+        b.lathe(a(lo + 1.83), a(lo + 2.9), [(0, r * .36), (1, r * .3)], 8, 'paint_2', cap1='paint_2')
+    return draw
+
+def on_cap(n, draw):
+    """Something drawn flat on canister n's cap: x across, y up the cap, z out of it."""
+    def fn(b):
+        with b.at(along(slot(n), CAN_L + 1.85), rx=pi / 4), b.allow_clip(): draw(b)                 # a strap and a lock never show together
+    return fn
+
+def seal(b):
+    """For sale: a steel strap over the cap with a yellow tag."""
+    r = CAN_R; b.box(0, 0, .02, 2.1 * r, 1.5, 1.4, MID); b.box(r * .62, -.2, 1.42, 2.6, 2.6, .4, YEL, chamfer=.2)
+
+def lock(b):
+    """Not earned yet: crossed bars and a padlock over the cap."""
+    r = CAN_R
+    for e in (-1, 1):
+        with b.at((0, 0, .02 + (e > 0) * .72), rz=e * pi / 4): b.box(0, 0, 0, 2.2 * r, 1.3, .7, MID)
+    b.box(0, -.3, 1.45, 3.8, 3.8, 1.1, YEL, chamfer=.3); b.box(0, -.3, 2.56, .9, 1.6, .06, BLK)
+
+def ring(n):
+    """The light round the cap of the paint shown on the ship."""
+    def draw(b):
+        with b.allow_clip(): b.lathe(along(slot(n), CAN_L - .8), along(slot(n), CAN_L + .4), [(0, CAN_R * 1.19), (1, CAN_R * 1.19)], 20, 'trim_glow', cap0='trim_glow', cap1='trim_glow')     # round the canister on purpose
+    return draw
 
 def crane_bridge(b):
     with b.flat():
@@ -233,6 +289,11 @@ def build_garage(name='place_garage'):
         _mesh('garage_screen_' + key, root, screen_face(cx, MON_Y, cz, w, h), (cx, MON_Y - 1.5, cz))
     for n, (x, y) in enumerate(CRADLES):                                     # four objects (not a library part): the game moves each under the ship
         _mesh('garage_cradle_%d' % n, root, lambda b, x=x, y=y: _at(b, (x, y, .05), cradle), (x, y, .05))
+    with_rack = lambda draw: (lambda b: _turned(b, (*RACK_AT, 0), RACK_RZ, draw))
+    _mesh('garage_rack', root, with_rack(paint_rack), (*RACK_AT, 0))
+    for n in range(CAN_ROWS * CAN_COLS):                                     # one object per canister, its strap, its lock and its light: the game shows what the player's paints need
+        for key, draw in (('canister', canister(n)), ('seal', on_cap(n, seal)), ('lock', on_cap(n, lock)), ('ring', ring(n))): _mesh('garage_%s_%d' % (key, n), root, with_rack(draw), (*RACK_AT, 0))
+    _mesh('garage_screen_paint', root, screen_face(0, 1.5, 0, PAINT_W, PAINT_H), (*PAINT_AT, PAINT_Z), PAINT_RZ)
     _mesh('garage_crane', root, crane_bridge, (0, CRANE_Y, RAIL_Z + 3.6))
     _mesh('garage_trolley', root, trolley, (TROLLEY_X, CRANE_Y, RAIL_Z + 7.6))
     _mesh('garage_hook', root, hook, (TROLLEY_X, CRANE_Y, 24.2))

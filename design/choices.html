@@ -54,14 +54,6 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'garage-paint',card:'#301',name:'Garage: the paint station (round 1)',
- q:'The right side of the dock becomes a paint station. Press a tank: the ship in the dock tries that paint and the station\'s own monitor shows the name, both colours, the price or how to earn it, and the key. The arrows and the row of paint cards are gone; the ships are picked at the bottom, on the phone too. The biggest ship stands in the dock and hides nothing; the crane\'s front pylons moved back to make room. Your hangar (level, Lode, ships) keeps its monitor on the back wall. Colours are the paints of the game, a little lit. Full = yours, half closed = for sale, behind bars with a lock = locked, empty foot = room for more paints. Rough blocks from Blender in a mock-up of the screen.',
- slots:[{id:'station',label:'Pick the station to build',img:'wide'}],
- variants:[
-  {id:'a',name:'The Tank Rack (recommended)',what:'Tall glass tanks stand on two steps like bottles behind a bar, the monitor hangs over them. A hose runs from the tank you pressed to the robot arm at the dock.',build:'Eight places, six filled; more paints add a third step. When you put a paint on, the tank drains a little and the arm sprays the ship.',judge:'Closest to what you asked for: canisters full of real colour, all in front, all free to press. The hose ties the station to the ship.',pics:[['a-close-wide.webp','The Garage'],['a-close-close.webp','Close up']]},
-  {id:'b',name:'The Drum',what:'A huge drum like that of a revolver holds the paints as cartridges; you see their coloured ends. The monitor stands under it.',build:'Eight chambers. The drum turns the chosen paint to the top with a clunk. More than eight paints need smaller chambers or a second ring.',judge:'The boldest shape and the best movement. But you see little paint, two thirds of it is steel, and there is an end to how many fit.',pics:[['b-close-wide.webp','The Garage'],['b-close-close.webp','Close up']]},
-  {id:'c',name:'The Drum Yard',what:'Low wide drums on two tracks along the dock, the monitor on two posts behind them.',build:'Eight places, longer tracks for more. The chosen drum rolls forward to the dock.',judge:'The most like a real yard. But front drums cover those behind, so on a phone they are the hardest to press.',pics:[['c-close-wide.webp','The Garage'],['c-close-close.webp','Close up']]},
- ]}
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};

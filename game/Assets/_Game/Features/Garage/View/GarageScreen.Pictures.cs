@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Garage.View
 {
-    /// <summary>The Garage screen's strip of every class (a desktop's): a key each with the class's model seen from above and what it is to you, and the queue that draws those pictures (see <see cref="GarageScreen"/>).</summary>
+    /// <summary>The Garage screen's strip of every class (along the bottom): a key each with the class's model seen from above and what it is to you, and the queue that draws those pictures (see <see cref="GarageScreen"/>).</summary>
     public sealed partial class GarageScreen
     {
         /// <summary>The pictures of the classes drawn so far, by class, paint and size in pixels: each is drawn once while the screen is open.</summary>
@@ -17,16 +17,21 @@ namespace GD.Features.Garage.View
         readonly List<(string key, ShipPicture picture, int frames)> drawing = new List<(string, ShipPicture, int)>();
         readonly Dictionary<string, List<RawImage>> waiting = new Dictionary<string, List<RawImage>>();
 
-        /// <summary>The strip at <paramref name="y"/>, <paramref name="height"/> high: every class, yours lit, the one you fly marked, the ones out of reach faint with their level.</summary>
-        void Strip(float y, int height)
+        /// <summary>The keys of the strip by class id (the tests press them).</summary>
+        public Dictionary<string, UiButton> ShipKeys { get; } = new Dictionary<string, UiButton>();
+
+        /// <summary>The strip in a rect of the screen: every class, yours lit, the one you fly marked, the ones out of reach faint with their level.</summary>
+        void Strip(float x, float y, float width, float height)
         {
             var g = Hangar;
-            float cw = (w - (classes.Count - 1) * 4f) / classes.Count;
+            const float gap = 4f;
+            float cw = (width - (classes.Count - 1) * gap) / classes.Count;
+            ShipKeys.Clear();
             for (var i = 0; i < classes.Count; i++)
             {
                 var c = classes[i];
                 var id = c.Id;
-                var key = Kit.Button(root, i * (cw + 4), y, Mathf.FloorToInt(cw), height, "", () => Choose(id), zf);
+                var key = ShipKeys[id] = Kit.Button(root, x + i * (cw + gap), y, Mathf.FloorToInt(cw), Mathf.FloorToInt(height), "", () => Choose(id), zf);
                 key.SetOn(id == chosen);
                 var mine = g.Owns(id);
                 Model(key.transform, c, 3, 3, cw - 6, height - 14 * zf - 3, !mine && Level < c.Level);

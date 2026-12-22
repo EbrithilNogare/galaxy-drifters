@@ -107,12 +107,14 @@ namespace GD.Features.Garage.View
             cam.nearClipPlane = 0.05f; cam.farClipPlane = 400f;
             if (WorldLook.Grades) cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var cell = room.lossyScale.x;
-            var box = new Bounds(Centre(), Vector3.one * cell);
-            for (var i = 0; i < 4; i++) if (Node("robot_arm_" + i) is { } a) { box.Encapsulate(a.position); box.Encapsulate(a.position + Vector3.up * (2.5f * cell)); }
-            foreach (var key in new[] { "main", "left", "right" }) if (Node("garage_screen_" + key) is { } s && s.GetComponentInChildren<Renderer>() is { } r) box.Encapsulate(r.bounds);
+            var corners = new List<Vector3>(Corners(new Bounds(Centre(), Vector3.one * cell)));
+            for (var i = 0; i < 4; i++) if (Node("robot_arm_" + i) is { } a) { corners.Add(a.position); corners.Add(a.position + Vector3.up * (2.5f * cell)); }
+            foreach (var name in new[] { "garage_screen_main", "garage_screen_left", "garage_screen_right", "garage_screen_paint", "garage_rack" })
+                if (Node(name) is { } s && s.GetComponentInChildren<Renderer>() is { } r) corners.AddRange(Corners(r.bounds));
+            var box = new Bounds(corners[0], Vector3.zero);
+            foreach (var c in corners) box.Encapsulate(c);
             var forward = Vector3.down * Mathf.Sin(Tilt * Mathf.Deg2Rad) + Back() * Mathf.Cos(Tilt * Mathf.Deg2Rad);
             cam.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
-            var corners = Corners(box);
             float x0 = left, x1 = 1f - right, y0 = bottom, y1 = .98f;
             var target = box.center;
             var distance = box.size.magnitude * 1.5f;

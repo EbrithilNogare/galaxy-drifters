@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Features.Paints.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GD.Features.Paints.View
+{
+    /// <summary>The paints on the rack of the Garage's dock (docs/design/01-ship.md → Paints), a <see cref="ScreenRack"/>: a canister for every paint, owned, for sale or earned in a side thread and not won yet (locked).
+    /// A press on a canister only shows the paint on the ship in the dock (<see cref="PaintsTry"/>) and on the monitor: its name, its two colours, its price or how to earn it, and a key; a press on that key does
+    /// what the key says: <see cref="PaintsFeature.Set"/> (the ship flown only) or <see cref="PaintsFeature.Buy"/>.</summary>
+    static class PaintsRack
+    {
+        public static ScreenRack Make(ViewContext view, string free, PaintsTry tried) => new ScreenRack
+        {
+            Key = (sim, player, ship) => Key(sim, player, ship, free, tried),
+            Items = (ship, into) =>
+            {
+                var now = At(view, free, tried, ship);
+                if (now.Shown == null) return;
+                foreach (var p in Paint.All(view.Data))
+                    into.Add(new RackItem(p.Id, view.Paint.Named?.Invoke(p.Id), PaintsFeature.Owns(view.Data, view.Driver.Sim.World, view.Player, p.Id) ? RackState.Own : p.Price > 0 ? RackState.Sale : RackState.Locked, p.Id == now.Shown.Id));
+            },
+            Pick = tried.Pick,
+            Trying = ship => At(view, free, tried, ship) is { Shown: { } } now && !now.Worn,
+            Write = (canvas, ship) => Write(canvas, At(view, free, tried, ship)),
+            Deed = ship => { var now = At(view, free, tried, ship); if (now.May) view.Driver.Sim.Send(new Command(now.Has ? PaintsFeature.SetOf(now.Shown.Id) : PaintsFeature.BuyOf(now.Shown.Id), view.Player)); },
+        };
+
+        static long Key(Simulation sim, int player, string ship, string free, PaintsTry tried)
+        {
+            tried.Keep(ship);   // read every frame and before the dock is dressed: another ship or a closed screen forgets the try
+            var world = sim.World;
+            if (!world.Ships.Has(player)) return 0;
+            var wardrobe = world.Find<Wardrobe>() is { } s && s.Has(player) ? s.Get(player) : default;
+            var flown = world.Ships.Get(player);
+            var docked = world.Bodies.Has(player) && Dock.At(world, world.Bodies.Get(player).Pos, out _);
+            return HashCode.Combine(wardrobe.Version, wardrobe.Owned == null ? 0 : wardrobe.Owned.Count, Wallet.FreeOf(world, player), docked, flown.Class == ship, sim.Tick < flown.CombatUntil,
+                PaintsFeature.WornBy(world, player, ship, free), tried.Of(ship));
+        }
+
+        /// <summary>The paint shown and what may be done with it now.</summary>
+        struct Now
+        {
+            public Paint Shown;
+            public bool Has, Worn, May, Short;   // Short: too little lode
+            public string Why;   // why nothing may be done (null: nothing to say)
+        }
+
+        static Now At(ViewContext view, string free, PaintsTry tried, string ship)
+        {
+            var sim = view.Driver.Sim;
+            var world = sim.World;
+            if (!world.Ships.Has(view.Player)) return default;
+            var flown = world.Ships.Get(view.Player);
+            var docked = world.Bodies.Has(view.Player) && Dock.At(world, world.Bodies.Get(view.Player).Pos, out _);
+            var worn = PaintsFeature.WornBy(world, view.Player, ship, free);
+            var p = Paint.Find(view.Data, tried.Of(ship) ?? worn);
+            var now = new Now { Shown = p, Has = PaintsFeature.Owns(view.Data, world, view.Player, p.Id), Worn = p.Id == worn };
+            now.Short = !now.Has && p.Price > Wallet.FreeOf(world, view.Player);
+            now.Why = now.Worn ? null : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
+                : now.Has && sim.Tick < flown.CombatUntil ? "Not during combat." : null;
+            now.May = !now.Worn && now.Why == null && !now.Short;
+            return now;
+        }
+
+        /// <summary>The monitor: the name, what the paint is to you, its two colours, and at the bottom the price and the key (or why there is none).</summary>
+        static Rect Write(RectTransform into, Now now)
+        {
+            var p = now.Shown;
+            if (p == null) return Rect.zero;
+            float w = into.sizeDelta.x, h = into.sizeDelta.y, chip = Mathf.Round(h * .34f);
+            Chip(into, w - 6f - 2f * chip, 6f, chip, chip, Palette.Hex(p.Color));
+            Chip(into, w - 6f - chip, 6f, chip, chip, Palette.Hex(p.Accent));
+            float room = w - 16f - 2f * chip;
+            Kit.Text(into, p.Name, 6f, 6f, Palette.White, Fit(p.Name, room, 1.7f), 0, TextLook.Glow);
+            var (status, colour) = now.Worn ? ("Worn", Palette.Holo) : now.Has ? ("Owned", Palette.Good) : p.Price > 0 ? ("For sale", Palette.Label) : ("Locked", Palette.Bad);
+            Kit.Text(into, status, 6f, 21f, colour, Fit(status, room, 1f));
+            float kh = 15f, kw = 46f, ky = h - kh - 5f;
+            var sale = !now.Has && p.Price > 0;
+            if (now.Why != null)
+            {
+                var y = h - 5f - UiFont.Cap * .85f;
+                if (sale) Kit.Text(into, UiWords.Spaced(p.Price) + " LD", w - 6f, y, now.Short ? Palette.Bad : Palette.LodeText, .85f, 1f);
+                Kit.Text(into, now.Why, 6f, y - (sale ? 10f : 0f), Palette.Dim, Fit(now.Why, w - 12f, .85f));
+                return Rect.zero;
+            }
+            if (sale) { var price = UiWords.Spaced(p.Price) + " LD"; Kit.Text(into, price, 6f, ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, Fit(price, w - kw - 16f, 1.3f)); }
+            var label = Label(now);
+            var key = Kit.Button(into, w - kw - 5f, ky, (int)kw, (int)kh, label, () => { }, Fit(label, kw - 6f, 1f));   // a picture of a key: the screen makes the press area over it
+            key.Interactable = now.May;
+            key.SetOn(now.May);
+            return now.May ? new Rect(w - kw - 5f, ky, kw, kh) : Rect.zero;
+        }
+
+        static string Label(Now now) => now.Worn ? "Worn" : now.Has ? "Paint" : "Buy paint";
+
+        static float Fit(string text, float width, float most) => Mathf.Min(most, width / Mathf.Max(1f, UiFont.Width(text, 1f)));
+
+        static string Capital(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        static void Chip(Transform parent, float x, float y, float w, float h, Color32 colour)
+        {
+            var image = Kit.Rect("Chip", parent, x, y, w, h).gameObject.AddComponent<Image>();
+            image.color = colour;
+            image.raycastTarget = false;
+        }
+    }
+
+    /// <summary>The paint tried on in the Garage: a look only, never sent to the Sim. It holds for one ship class on one open screen.</summary>
+    sealed class PaintsTry
+    {
+        string ship, paint;
+        Transform screen;
+
+        public void Pick(string onShip, string id, Transform on) { ship = onShip; paint = id; screen = on; }
+
+        public void Keep(string shown) { if (!screen || shown != ship) paint = null; }
+
+        public string Of(string shown) => screen && shown == ship ? paint : null;
+    }
+}
