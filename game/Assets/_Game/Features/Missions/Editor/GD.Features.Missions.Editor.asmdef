@@ -1,7 +1,7 @@
 {
     "name": "GD.Features.Missions.Editor",
     "rootNamespace": "GD.Features.Missions.Editor",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "UnityEngine.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Missions.Sim", "GD.Features.Missions.View"],
+    "references": ["GD.App.View", "GD.App.Sim", "GD.Data", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "UnityEngine.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Missions.Sim", "GD.Features.Missions.View"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

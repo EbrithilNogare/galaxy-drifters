@@ -75,6 +75,24 @@ namespace GD.Features.CloudSave.View.Tests
         }
 
         [Test]
+        public void APressBesideSettingsDoesNotCloseItWhileAFieldHoldsText()
+        {
+            var hud = Game();
+            ScreenRemote.Open("Settings", -1f, "Account");
+            var screen = hud.FrameRoot.GetComponentInChildren<AccountScreen>();
+            screen.Pose(0f, "SignIn");
+            var fields = screen.GetComponentsInChildren<UiInput>();
+            Assert.IsNotEmpty(fields);
+            foreach (var f in fields) f.Text = "";
+            fields[fields.Length - 1].Text = "half typed";
+            hud.PressOutside(new Vector2(-50f, -50f), null);
+            Assert.AreEqual("Settings", hud.OpenScreen, "typed words are not thrown away");
+            fields[fields.Length - 1].Text = "";
+            hud.PressOutside(new Vector2(-50f, -50f), null);
+            Assert.IsNull(hud.OpenScreen);
+        }
+
+        [Test]
         public void InSettingsThePanelFollowsThePageAndItsTopStays()
         {
             var hud = Game();

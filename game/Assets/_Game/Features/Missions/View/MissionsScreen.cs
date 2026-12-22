@@ -8,9 +8,11 @@ using UnityEngine.UI;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>The Missions screen: tabs Active, Contracts and Done on top. Active is the dispatch console (design 01): the orders on the left grouped Main and Contracts, the chosen one on the right
-    /// as the tactical briefing (MissionsDetail.cs): Situation, Mission, Conditions, Support, Payment, then the buttons Hand in, Set course, Track and Drop. On a phone the screen is the thumb deck (MissionsDeck.cs).
-    /// Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines. Rebuilt when the orders, the hold or the dock change.</summary>
+    /// <summary>The Missions screen: tabs Active, Contracts and Done on top. Active is the dispatch console (design 01): the orders on the left grouped Main and Contracts, on the right the holo table
+    /// (MissionsScreen.Table.cs) and under it the chosen order's tactical briefing (MissionsDetail.cs, MissionsScreen.Console.cs): Situation, Mission, Conditions, Support, Payment, and the buttons Hand in,
+    /// Set course, Track and Drop. On a phone the screen is the thumb deck (MissionsDeck.cs). Contracts is the exchange (design 08, ContractsTab.cs), Done the missions finished with their history lines;
+    /// on a desktop the panel is as high as those two need. Rebuilt when the orders, the hold, the dock or the ship's place change.</summary>
+    [ExecuteAlways]   // OnDestroy in edit mode too: the table's picture is let go with the screen
     public sealed partial class MissionsScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public const int TabActive = 0, TabContracts = 1, TabDone = 2;
@@ -75,6 +77,7 @@ namespace GD.Features.Missions.View
         public void Refresh()
         {
             if (Key() != shown) Build();
+            if (Application.isPlaying) Tick(Time.unscaledDeltaTime);   // the hologram building and its running dashes
         }
 
         long Key()
@@ -83,7 +86,8 @@ namespace GD.Features.Missions.View
             var holds = Sim.World.Find<Hold>();
             long hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
             var docked = Sim.World.Bodies.Has(view.Player) && Dock.At(Sim.World, Sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
-            return Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
+            var place = !big && tab == TabActive ? Place() : 0;   // only the table shows where the ship is: elsewhere a flying ship must not remake a list being read
+            return place * 15485863L ^ Away(o) * 524287L ^ o.Version * 1000003L ^ o.Refused * 7919L ^ hold * 31 ^ docked * 131L ^ MinutesLeft(o) * 65599L ^ Loadout.Quick(Sim.World, view.Player).Key * 104729L ^ (long)tab << 40 ^ (long)offer << 48 ^ (chosen ?? "").GetHashCode();
         }
 
         /// <summary>The words that say how far the place of a delivery is while the parts are aboard, hashed: the screen draws itself again when they change.</summary>
@@ -92,6 +96,13 @@ namespace GD.Features.Missions.View
             var m = MissionsFeature.Current(view.Data, o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !Sim.World.Bodies.Has(view.Player)) return 0;
             return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.Goal).GetHashCode();
+        }
+
+        /// <summary>The system the ship is in and, coarsely, where in it (the table's "You" follows).</summary>
+        long Place()
+        {
+            var at = Sim.World.Bodies.Has(view.Player) ? Sim.World.Bodies.Get(view.Player).Pos : new Vec2(1e6f, 1e6f);
+            return (view.Hud.Here?.Id.GetHashCode() ?? 0) * 7919L + Mathf.RoundToInt(at.X / 60f) * 4099L + Mathf.RoundToInt(at.Y / 60f);
         }
 
         int MinutesLeft(in Orders o) => System.Math.Max(0, (o.OffersAt - Sim.Tick + Simulation.TickRate * 60 - 1) / (Simulation.TickRate * 60));
@@ -105,8 +116,9 @@ namespace GD.Features.Missions.View
             shown = Key();
             if (!Orders(out var o)) return;
             ship = Loadout.Read(view.Data, Sim.World, view.Player);
-            int w = (int)root.sizeDelta.x, h = (int)root.sizeDelta.y, x = 0;
-            if (big) { Phone(o, w, h); return; }   // a phone: the thumb deck (MissionsDeck.cs)
+            var panel = root.GetComponent<ScreenPanel>();
+            int w = (int)root.sizeDelta.x, h = panel ? panel.Room : (int)root.sizeDelta.y, x = 0;
+            if (big) { DropTable(); Phone(o, w, h); return; }   // a phone: the thumb deck (MissionsDeck.cs)
             string[] names = { "Active", "Contracts", "Done " + (o.MainDone.Count + o.ContractsDone) };
             for (int i = 0; i < names.Length; i++)
             {
@@ -115,9 +127,14 @@ namespace GD.Features.Missions.View
                 x += bw + 6 * z;
             }
             int top = rh + 10 * z;
-            if (tab == TabContracts) Contracts(o, top, w, h - top);
-            else if (tab == TabDone) Done(o, top, w, h - top);
+            var high = h;   // Active takes all the room, the lists only what they need
+            if (tab != TabActive)
+            {
+                DropTable();
+                high = tab == TabContracts ? Contracts(o, top, w, h - top) : Done(o, top, w, h - top);
+            }
             else Active(o, top, w, h - top);
+            if (panel) panel.Fit(high);
             if (o.Message != null) Kit.Text(root, o.Message, w, (rh - 7 * z) / 2f, Palette.Bad, z, 1);
         }
 
@@ -157,8 +174,7 @@ namespace GD.Features.Missions.View
             }
             orders.SetContentHeight(y + 4 * z);
             orders.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(ordersAt, 0, Mathf.Max(0, y + 4 * z - h)));
-            if (chosen == null) { Empty(lw + 16 * z, top, w - lw - 16 * z); return; }
-            Detail(o, lw + 16 * z, top, w - lw - 16 * z, h);
+            Console(o, lw + 16 * z, top, w - lw - 16 * z, top + h);
         }
 
         int ListRow(in Orders o, string key, string name, string sub, int have, int need, int y, int lw, List<ReadyRow> rows, Transform list)
@@ -175,14 +191,6 @@ namespace GD.Features.Missions.View
             Progress(card.transform, 8 * z, 40 * z, lw - 16 * z, 3 * z, have, need);
             return y + rowH + 4 * z;
         }
-
-        void Empty(int x, int top, int w)
-        {
-            Kit.Text(root, "No orders.", x + w / 2f, top + 40 * z, Palette.Dim, 2 * z, .5f);
-            Kit.Text(root, "Earth says that is normal. Take a contract.", x + w / 2f, top + 64 * z, Palette.Dim, z, .5f);
-            Kit.Button(root, x + w / 2 - 70 * z, top + 84 * z, 140 * z, rh, "Contracts", () => Show(TabContracts), z);
-        }
-
 
         /// <summary>Set course: opens the Map on the star system of the order's open step with its flag picked (the Map's card tells the way), and, when that step is in the system the ship is in, points the ship at it
         /// (Core's move command, like a tap there): at <paramref name="place"/> when there is one, else the station's dock.</summary>

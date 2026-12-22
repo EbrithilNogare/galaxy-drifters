@@ -48,17 +48,7 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <main id="topics"></main>
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, judge, imgs {slot: file}. Add a topic = add an entry (and its pictures under pics/). */
-const TOPICS=[
-{id:'missions-look',card:'#304',name:'Missions: which look?',
- q:'You said Missions has a different style from the other menus and wastes the screen. Four ways to make it a game menu, drawn with the game\'s own models and texts (sketches, not game pictures). Recommended: A, the holo table: it shows where to go and why at one look, and it is a 3D room like the Lab, Trade and the Garage.',
- slots:[{id:'look',label:'Pick the look',img:'screen'}],
- variants:[
-  {id:'table',name:'Holo table (recommended)',what:'A round table projects the system: your course, the place, Earth Station and your contracts stand on it as small models with plates on pins, like the Lab. The chosen order is the card on the right.',judge:'Best answer to "where do I go?". Needs one new 3D model (the table); a mission in another system shows that system.'},
-  {id:'hall',name:'Order hall',what:'Every order stands as its thing on a pedestal: the parts, the iron, later the enemy to hunt. The chosen one turns on the big disc.',judge:'The same room language as Trade, so the least new work with 3D. It does not show the way there, and iron contracts look alike.'},
-  {id:'target',name:'Live target',what:'The whole screen is the thing the order is about, large and in space; the words lie over it on the left, the other orders as tiles along the bottom.',judge:'The strongest mood, best for story missions. Weak for "500 iron".'},
-  {id:'slips',name:'Small slips',what:'A panel only as big as its content, the game stays visible beside it. The chosen order with its picture on top, the others as slips under it.',judge:'The smallest and fastest. Still flat, the least like the 3D menus.'}
- ]}
-];
+const TOPICS=[];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
@@ -106,7 +96,7 @@ async function save(id,patch){
  if(!db)return;const old=picks[id]||{},next={...old,...patch,at:new Date().toISOString()};picks[id]=next;paint();
  try{await db.doc('picks/'+id).set(next);say('');}catch(e){picks[id]=old;paint();say('Not saved: '+(e&&e.message||'try again'));}
 }
-build();paint();say('Connecting…');
+build();if(!TOPICS.length)$('topics').append(el('p','muted','Nothing to choose right now.'));paint();say('Connecting…');
 (async()=>{
  db=window.claude?await claude.use('db'):null;
  if(!db){say('Open this page on claude.ai, signed in, to save your picks. The pick buttons are off here.');paint();return;}

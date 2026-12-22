@@ -12,10 +12,11 @@ namespace GD.Features.Missions.View
     {
         // ---- Done
 
-        void Done(in Orders o, int top, int w, int h)
+        /// <summary>Returns how far down it reaches (at most top + h): the panel's height on a desktop.</summary>
+        int Done(in Orders o, int top, int w, int h)
         {
             var y = top;
-            if (o.MainDone.Count == 0 && o.ContractsDone == 0) { Kit.Text(root, "Nothing done yet. Earth keeps count anyway.", w / 2f, top + 40 * z, Palette.Dim, z, .5f); return; }
+            if (o.MainDone.Count == 0 && o.ContractsDone == 0) { Kit.Text(root, "Nothing done yet. Earth keeps count anyway.", w / 2f, top + 40 * z, Palette.Dim, z, .5f); return top + 90 * z; }
             Transform page = root;
             UiScroll scroll = null;
             if (big) { scroll = UiScroll.Make(root, 0, top, w, h); page = scroll.Content; y = 0; }   // a phone's lists are longer than its room
@@ -34,6 +35,7 @@ namespace GD.Features.Missions.View
             y += 8 * z;
             Kit.Text(page, "Contracts done  " + o.ContractsDone, 4 * z, y, Palette.Normal, z);
             scroll?.SetContentHeight(y + 12 * z);
+            return Mathf.Min(y + 14 * z, top + h);
         }
 
         // ---- parts

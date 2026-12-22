@@ -12,7 +12,7 @@ namespace GD.Features.CloudSave.View
     /// Change password and Delete account; on both, Restore older copy while the device keeps one (the copy that lost a sync, or the game a restore replaced). The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
     /// Built only from the kit (Kit, UiButton, UiInput, UiText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
     /// Made again when the page changes; the message, the busy state and the time change in place, so typed text stays.</summary>
-    public sealed partial class AccountScreen : MonoBehaviour, IScreenRefresh, IScreenPose
+    public sealed partial class AccountScreen : MonoBehaviour, IScreenRefresh, IScreenPose, IScreenGuard
     {
         Account account;
         RectTransform root;
@@ -31,6 +31,16 @@ namespace GD.Features.CloudSave.View
 
         /// <summary>The page shown (the tests and pictures read it).</summary>
         public AccountPage Page => account.Page;
+
+        /// <summary>A field of the form holds text: a press beside the Settings panel must not throw it away.</summary>
+        public bool Holds
+        {
+            get
+            {
+                foreach (var f in inputs) if (f && f.Text.Length > 0) return true;
+                return false;
+            }
+        }
 
         internal void Init(Account owner, int phoneTapMin, bool isBig)
         {

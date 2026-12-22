@@ -51,3 +51,4 @@ How to work here, one short line each. Delete what no longer helps.
 - View tests: `FindAnyObjectByType<Camera>()` may return a screen's picture camera that dies on Close; take `GameCamera`'s `.Camera`.
 - GitHub's Unity window is small (4:3): a View test sets its size (`hud.DrawThrough`); to try all tests there, make `UiRoot.ApplyScreen` apply 640x480 for one run, then restore.
 - Picture cameras stand 40 km out: `ViewportPointToRay` is degrees off there, build the ray from the camera's fov.
+- A model's lamp material in a 3D picture: `SetColor` on the HDR glow is linear (0.16 looks pale grey, 0.035 is dim); smooth metal shows lamps as white streaks (roughness .95 on a `ModelTint.Own` copy).

@@ -967,6 +967,31 @@ window.GDD_DATA = {
    "dust": -14
   }
  ],
+ "holotable": [
+  {
+   "id": "default",
+   "tilt": 34,
+   "fov": 30,
+   "rebuildSeconds": 0.4,
+   "dashFps": 30,
+   "discMetres": 4,
+   "floatMetres": 0.45,
+   "compress": 0.5,
+   "inner": 0.46,
+   "edge": 0.8,
+   "apart": 0.46,
+   "spread": 55,
+   "things": 6,
+   "station": 0.4,
+   "ship": 0.38,
+   "rock": 0.26,
+   "marker": 0.11,
+   "lead": 1.5,
+   "miner": "crew_miner",
+   "foePaint": "red",
+   "oreCells": 3
+  }
+ ],
  "hud": [
   {
    "id": "default",

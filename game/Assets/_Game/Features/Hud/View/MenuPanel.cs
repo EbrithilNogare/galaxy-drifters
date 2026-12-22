@@ -112,6 +112,20 @@ namespace GD.Features.Hud.View
 
         public bool DotShown(int i) => dots[i].activeSelf;
 
+        public RectTransform Key(string id)
+        {
+            for (var i = 0; i < Entries.Length; i++) if (Entries[i].Id == id) return (RectTransform)buttons[i].transform;
+            return null;
+        }
+
+        /// <summary>The id of the shown key at a point of the screen; null when none is there.</summary>
+        public string KeyAt(Vector2 point, Camera camera)
+        {
+            for (var i = 0; i < Entries.Length; i++)
+                if (buttons[i].gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)buttons[i].transform, point, camera)) return Entries[i].Id;
+            return null;
+        }
+
         /// <summary>The left edge of the key of that screen, NaN when it is not shown.</summary>
         public float X(string id)
         {

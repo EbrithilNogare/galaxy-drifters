@@ -31,6 +31,8 @@ namespace GD.Features.Hud.View
         public bool OverStation => map.OverStation;
         /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>
         public float MenuKeyX(string id) => menu.X(id);
+        /// <summary>The key of that screen on the row (the tests press it); null when no key has it.</summary>
+        public RectTransform MenuKey(string id) => menu.Key(id);
         public int MenuButtons { get { var n = 0; for (var i = 0; i < MenuPanel.Entries.Length; i++) if (menu.Visible(i)) n++; return n; } }
         public bool BarShown(int i) => status.BarShown(i);
         public bool CaptionShown => menu.CaptionShown;
@@ -50,7 +52,7 @@ namespace GD.Features.Hud.View
             view.Hud.Stat(HudSlots.Antimatter, (sim, id) => { var s = sim.World.Find<Antimatter>(); return s != null && s.Has(id) ? (s.Get(id).Amount, 0f) : ((float, float)?)null; });   // Core's premium currency: no feature owns it
             if (Application.isPlaying) UiRoot.EnsureEventSystem();   // the buttons need it (the Debug menu makes it too, when it is there)
             self.root = UiRoot.Create("Hud", 10, self.transform);
-            self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin);
+            self.frame = new ScreenFrame(self.transform, view.Hud, self.tuning.PhoneTapMin) { Outside = self.PressOutside };
             self.root.Resized += self.Build;
             self.Build();
             self.Draw();
@@ -89,6 +91,15 @@ namespace GD.Features.Hud.View
         {
             frame.Close();
             menu.SetOpen(null);
+        }
+
+        /// <summary>A press beside the open screen's panel (the dim lies over the HUD): on another menu key it opens that screen, anywhere else it closes this one, unless the screen holds something
+        /// half typed (<see cref="IScreenGuard"/>).</summary>
+        public void PressOutside(Vector2 point, Camera camera)
+        {
+            var key = menu.KeyAt(point, camera);
+            if (key != null && key != frame.Open) Open(key);
+            else if (!frame.Guarded) Close();
         }
 
         /// <summary>What a scenario's snapshot asks, through <see cref="ScreenRemote"/>: opens a screen (empty text closes) and poses its own animation at a moment, on a tab.</summary>

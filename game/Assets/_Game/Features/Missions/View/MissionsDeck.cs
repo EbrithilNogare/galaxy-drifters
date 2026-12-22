@@ -40,6 +40,13 @@ namespace GD.Features.Missions.View
             if (index >= 0 && index < deck.Count) Show(TabActive, deck[index]);
         }
 
+        void Empty(int x, int top, int w)
+        {
+            Kit.Text(root, "No orders.", x + w / 2f, top + 40 * z, Palette.Dim, 2 * z, .5f);
+            Kit.Text(root, "Earth says that is normal. Take a contract.", x + w / 2f, top + 64 * z, Palette.Dim, z, .5f);
+            Kit.Button(root, x + w / 2 - 70 * z, top + 84 * z, 140 * z, rh, "Contracts", () => Show(TabContracts), z);
+        }
+
         /// <summary>Scrolls the open card to its end (the pictures use it); true when it scrolls.</summary>
         public bool ScrollCardToEnd()
         {

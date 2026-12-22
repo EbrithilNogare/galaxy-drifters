@@ -47,12 +47,37 @@ namespace GD.Features.Hud.View.Tests
         public void AScreenWithoutAWishKeepsTheFullPanel(int width, int height, bool big)
         {
             var hud = Game(width, height, big);
-            foreach (var id in new[] { "Lab", "Missions", "Fit" })
+            foreach (var id in new[] { "Lab", "Fit" })
             {
                 hud.Open(id);
                 Assert.AreEqual(Full(hud), Panel(hud), id);
                 Assert.IsNull(hud.FrameRoot.GetComponentInChildren<ScreenPanel>(), id);
             }
+            hud.Open("Missions");   // it wishes all of it: its Active tab takes the whole panel, its lists less (MissionsTableTests)
+            Assert.AreEqual(Full(hud), Panel(hud), "Missions");
+        }
+
+        [TestCase(1920, 1080, false)]
+        [TestCase(2340, 1080, true)]
+        public void APressBesideTheScreenOnAMenuKeyOpensThatScreenAndElsewhereCloses(int width, int height, bool big)
+        {
+            var hud = Game(width, height, big);
+            var camera = Object.FindAnyObjectByType<GameCamera>().Camera;
+            Vector2 On(string id)
+            {
+                var key = hud.MenuKey(id);
+                return RectTransformUtility.WorldToScreenPoint(camera, key.TransformPoint(key.rect.center));
+            }
+            hud.Open("Settings");
+            hud.PressOutside(On("Lab"), camera);
+            Assert.AreEqual("Lab", hud.OpenScreen, "one press switches");
+            hud.PressOutside(On("Fit"), camera);
+            Assert.AreEqual("Fit", hud.OpenScreen);
+            hud.PressOutside(On("Fit"), camera);
+            Assert.IsNull(hud.OpenScreen, "the open screen's own key closes it");
+            hud.Open("Settings");
+            hud.PressOutside(new Vector2(-50f, -50f), camera);
+            Assert.IsNull(hud.OpenScreen);
         }
 
         [TestCase(1920, 1080, false)]

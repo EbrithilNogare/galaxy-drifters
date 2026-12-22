@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.App.Sim;
+using GD.Core.Sim;
+using GD.Data;
+using GD.EditorTools;
+using GD.Features.Missions.Sim;
+
+namespace GD.Features.Missions.Editor
+{
+    /// <summary>Writes the model list of the Missions View (Features/Missions/View/Resources/MissionsModels.asset, a ModelSet): the holo table table_holo.glb (art/specs/table_holo.md) and what its hologram can
+    /// show: every station of data/systems.json, the miners' ship and the rocks of data/holotable.json and the enemy classes of the systems' crews, with parts.glb. A model reaches a player only when something refers
+    /// to it, so this asset is that reference. Safe to run again: <c>node tools/unity.js run GD.Features.Missions.Editor.MissionsSetup.Run</c> (ProjectSetup does not call it; an editmode test fails when the asset is
+    /// out of date).</summary>
+    public static class MissionsSetup
+    {
+        public const string Asset = "Assets/_Game/Features/Missions/View/Resources/MissionsModels.asset";
+        public const string Table = "table_holo";
+
+        public static List<string> Wanted()
+        {
+            var files = DataBake.Files();
+            var data = DataSet.Load(files, FeatureList.Topics());
+            var t = HoloTuning.Of(data);
+            var ids = new List<string> { Table, t.Miner };
+            foreach (var system in TableChart.Read(files))
+            {
+                ids.AddRange(system.Stations.Select(s => s.Model));
+                if (system.FoeClass != null) ids.Add(system.FoeClass);
+            }
+            foreach (var r in data.Get(Resource.Topic()))
+                if (r.Look != null) ids.Add($"ore_{r.Look}_{t.OreCells}");
+            return ids.Distinct().ToList();
+        }
+
+        public static void Run()
+        {
+            System.IO.Directory.CreateDirectory("Assets/_Game/Features/Missions/View/Resources");
+            ModelSetups.Run(Asset, Wanted());
+        }
+    }
+}

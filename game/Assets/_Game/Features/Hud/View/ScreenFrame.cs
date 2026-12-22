@@ -1,10 +1,20 @@
 using GD.Core.View;
+using System;
 using GD.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GD.Features.Hud.View
 {
+    /// <summary>A press on the dim round a screen's panel.</summary>
+    sealed class OutsidePress : MonoBehaviour, IPointerClickHandler
+    {
+        public Action<Vector2, Camera> Do;
+
+        public void OnPointerClick(PointerEventData e) => Do?.Invoke(e.position, e.pressEventCamera);
+    }
+
     /// <summary>The frame of a menu screen (Fit, Lab, Missions, ...): the game dimmed behind a glass panel with light brackets on its corners, the screen's icon and title and a Close key, over the whole view, so no press
     /// reaches the world and the wheel does not zoom. The panel is the full view, or as wide as the screen wishes (<see cref="ScreenWish"/>) and then as high as it asks (<see cref="ScreenPanel"/>), centred, with a lighter dim
     /// round a narrow one. What is inside comes from the feature that owns the screen (<see cref="HudSlots.Screen"/>); a screen nobody fills says,
@@ -17,6 +27,20 @@ namespace GD.Features.Hud.View
         public UiRoot Root { get; }
         public string Open { get; private set; }
         public RectTransform Content { get; private set; }
+
+        /// <summary>A press outside the panel, at a point of the screen (the HUD says what it does).</summary>
+        public Action<Vector2, Camera> Outside { get; set; }
+
+        /// <summary>Whether something on the screen holds what a stray press must not throw away (<see cref="IScreenGuard"/>).</summary>
+        public bool Guarded
+        {
+            get
+            {
+                if (!Content) return false;
+                foreach (var guard in Content.GetComponentsInChildren<IScreenGuard>()) if (guard.Holds) return true;
+                return false;
+            }
+        }
 
         public ScreenFrame(Transform parent, HudSlots slots, int phoneTapMin)
         {
@@ -69,7 +93,7 @@ namespace GD.Features.Hud.View
             }
             int x = (Root.Width - pw) / 2, ph = header + room + 12;
             var dim = Kit.Dim(Root.Full, pw < full ? .3f : .6f);   // behind the whole screen, the panel keeps to the safe area; round a narrow panel the game stays visible
-            dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);   // a press outside the panel closes it
+            dim.gameObject.AddComponent<OutsidePress>().Do = Outside;   // a press outside the panel closes it, or opens the menu key under it
             var card = Kit.Notch(Root.Art, x, y, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
             var hatch = Kit.Rect("Hatching", card.transform, 10, 10, pw - 20, ph - 20).gameObject.AddComponent<Image>();   // fine diagonal lines behind the content of a big screen

@@ -25,7 +25,8 @@ namespace GD.Features.Missions.View
 
         int openFrom, openTo;   // where the open row lies in the table (a phone scrolls it into view)
 
-        void Contracts(in Orders o, int top, int w, int h)
+        /// <summary>Returns how far down it reaches (at most top + h): the panel's height on a desktop.</summary>
+        int Contracts(in Orders o, int top, int w, int h)
         {
             openFrom = openTo = 0;
             var t = ContractTuning.Of(view.Data);
@@ -72,7 +73,9 @@ namespace GD.Features.Missions.View
                 ly = TableRow(list, o, o.Offers[i], i, ly, row, w, route, zones, cJob, cRoute, cZone, cPays, cVs);
             if (o.Offers.Count == 0) { Kit.Text(list, "Earth has nothing more today. New offers " + (mins <= 0 ? "soon." : "in " + mins + " min."), w / 2f, ly + 10 * z, Palette.Dim, z, .5f); ly += 30 * z; }
             scroll.SetContentHeight(ly);
+            if (!big) scroll.Viewport.sizeDelta = new Vector2(w, Mathf.Min(ly, top + h - y));
             if (big && openTo > 0) scroll.Content.anchoredPosition = new Vector2(0, Mathf.Clamp(openTo - (int)scroll.Viewport.rect.height, 0, Mathf.Min(openFrom + row, Mathf.Max(0, ly - (int)scroll.Viewport.rect.height))));   // the open row's keys are in sight (its job line may scroll off)
+            return y + Mathf.Min(ly, top + h - y);
         }
 
         /// <summary>A phone's heading: the title and the slots on one line, the next offers and what the contracts taken pay on the next; returns where the table's heads go.</summary>

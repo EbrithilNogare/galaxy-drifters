@@ -42,7 +42,7 @@ namespace GD.Features.Missions.Sim
         /// <summary>Skip the teaching chain of the main mission: <c>missions.skip</c>. The mission goes on as the plain collect.</summary>
         public const string Skip = "missions.skip";
 
-        public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic(), Technology.Topic() };
+        public static Topic[] Topics() => new Topic[] { MainMission.Topic(), ContractTuning.Topic(), Technology.Topic(), HoloTuning.Topic() };
 
         /// <summary>Whether the pilot owns the technology: a mission that gives it is done. Locked until then, in every ship.</summary>
         public static bool Owns(IReadOnlyList<MainMission> missions, in Orders o, string technology)

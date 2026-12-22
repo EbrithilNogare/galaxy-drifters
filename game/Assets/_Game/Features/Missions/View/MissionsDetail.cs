@@ -79,7 +79,7 @@ namespace GD.Features.Missions.View
         {
             var b = Read(o, chosen);
             var y = top;
-            if (!big) { Kit.Text(root, b.IsMain ? "Milky Way / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / " + (b.Carry ? "deliver" : "collect") + " / slot " + (b.Index + 1) + " of " + b.Tuning.Slots, x, y, Palette.Dim, z); y += 11 * z; }
+            if (!big) { Kit.Text(root, Crumb(b), x, y, Palette.Dim, z); y += 11 * z; }
             Kit.Text(root, b.Title, x, y, Palette.White, 2 * z);
             y = Briefing(o, b, x, y + 24 * z, w) + 6 * t;
             var keys = Keys(o, b);
@@ -93,6 +93,9 @@ namespace GD.Features.Missions.View
             }
         }
 
+        /// <summary>Which order of which kind this is, a small line over its briefing.</summary>
+        string Crumb(Brief b) => b.IsMain ? "Milky Way / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / " + (b.Carry ? "deliver" : "collect") + " / slot " + (b.Index + 1) + " of " + b.Tuning.Slots;
+
         int Number(MainMission main)
         {
             var all = view.Data.Get(MainMission.Topic());
@@ -101,7 +104,10 @@ namespace GD.Features.Missions.View
         }
 
         /// <summary>The five blocks, from the top of Situation at <paramref name="y"/> down; returns the y under Payment.</summary>
-        int Briefing(in Orders o, Brief b, int x, int y, int w)
+        int Briefing(in Orders o, Brief b, int x, int y, int w) => Terms(o, b, x, Story(o, b, x, y, w), w);
+
+        /// <summary>The first two blocks, Situation and Mission; returns the y under them.</summary>
+        int Story(in Orders o, Brief b, int x, int y, int w)
         {
             var main = b.Main;
 
@@ -137,7 +143,13 @@ namespace GD.Features.Missions.View
             var step = b.IsMain ? MissionsFeature.OpenStep(view.Data, o) : null;
             if (step != null) { foreach (var line in UiWords.WrapChars("Now: " + step.Do, cols)) { Kit.Text(Pane, line, x, y, Palette.Dim, t); y += 11 * t; } }
             Progress(Pane, x, y, w, 4 * t, have, need);
-            y += 8 * t;
+            return y + 8 * t;
+        }
+
+        /// <summary>The other three blocks, Conditions, Support and Payment; returns the y under Payment.</summary>
+        int Terms(in Orders o, Brief b, int x, int y, int w)
+        {
+            var main = b.Main;
 
             // 3 Conditions
             y = Head(Blocks[2], x, y, w);

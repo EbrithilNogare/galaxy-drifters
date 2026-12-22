@@ -544,3 +544,8 @@ MonoBehaviour:
     path: Places/robot_drone.glb
     model: {fileID: 5904754469933959345, guid: 17e9c5727431f4fcc8f687e77c80e7c1, type: 3}
     parts: {fileID: 0}
+  - group: Places
+    name: Table Holo
+    path: Places/table_holo.glb
+    model: {fileID: 4771565679528230025, guid: 5154de75d2f02d84586321aa61a92c30, type: 3}
+    parts: {fileID: 0}

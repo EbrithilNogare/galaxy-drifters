@@ -15,7 +15,8 @@ namespace GD.Features.Missions.View
 
         public static void Start(ViewContext view)
         {
-            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big));
+            var full = new Vector2(float.PositiveInfinity, float.PositiveInfinity);   // the whole panel; the lists then take only what they need (ScreenPanel)
+            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big), _ => full);
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
             view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));

@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Core.View;
+using GD.Data;
+using GD.Features.Missions.Sim;
+using GD.UI;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GD.Features.Missions.View
+{
+    /// <summary>A press on the holo table's picture.</summary>
+    sealed class TableClick : MonoBehaviour, IPointerClickHandler
+    {
+        public System.Action<PointerEventData> Do;
+
+        public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
+    }
+
+    /// <summary>The holo table on the Active tab of a desktop (HoloTable): the picture above the briefing, the plates on pins over it (the next stop with what to do there in amber, where the order ends, you),
+    /// the name of another star system on the disc's edge, and a press on a place another order goes to chooses that order. The picture is kept while the screen is made again and let go with the tab and the screen.</summary>
+    public sealed partial class MissionsScreen
+    {
+        HoloTable table;
+        List<TableSystem> chart;   // the systems of the data, read once a screen
+        (string colour, string accent) minerPaint;
+        string shape;              // the hologram shown: another one builds itself again
+        Vector2Int tableSize;      // the picture in art units
+        Vector2Int youAt;          // where "You" stands on the disc shown, in fortieths of its radius
+        RectTransform tableFrame;
+        readonly List<Rect> plateRects = new List<Rect>();
+
+        /// <summary>The holo table's picture while the Active tab shows it (the tests and pictures read these).</summary>
+        public bool TableShown => table != null && tableFrame;
+        public TableScene Table => table?.Scene;
+        public IReadOnlyList<Rect> Plates => plateRects;
+        public Vector2 TableSize => tableSize;
+        public int TableDraws => table?.Draws ?? 0;
+        public int TableLegs => table?.Legs ?? 0;
+        public Camera TableCamera => table?.Camera;
+        public RenderTexture TableTexture => table?.Texture;
+        /// <summary>The room thing <paramref name="i"/> of the table takes in the picture, in units from its top left.</summary>
+        public Rect ThingRect(int i) { var r = table.Box(i); return new Rect(r.x * tableSize.x, r.y * tableSize.y, r.width * tableSize.x, r.height * tableSize.y); }
+
+        /// <summary>Shows the hologram <paramref name="seconds"/> into its building (negative: built); the pictures use it.</summary>
+        public void PoseTable(float seconds) => table?.Pose(seconds);
+
+        /// <summary>One frame of the hologram (Refresh calls it).</summary>
+        public void Tick(float dt) => table?.Frame(dt);
+
+        void OnDestroy() => DropTable();
+
+        void DropTable()
+        {
+            table?.Dispose();
+            table = null; shape = null; tableFrame = null;
+        }
+
+        /// <summary>The picture at (x, y), w × h, with its hologram and plates. False (and no picture) when there is no room or the model did not load.</summary>
+        bool ShowTable(in Orders o, int x, int y, int w, int h)
+        {
+            plateRects.Clear();
+            if (w < 200 * z || h < 100 * z) { DropTable(); return false; }
+            var canvas = GetComponentInParent<Canvas>();
+            var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
+            if (table != null && (tableSize != new Vector2Int(w, h) || !table.Texture)) DropTable();
+            if (table == null) table = HoloTable.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
+            if (table == null) return false;
+            tableSize = new Vector2Int(w, h);
+            var image = Kit.Rect("Table picture", root, x, y, w, h).gameObject.AddComponent<RawImage>();
+            image.texture = table.Texture;
+            image.raycastTarget = true;
+            image.gameObject.AddComponent<TableClick>().Do = PressPicture;
+            tableFrame = image.rectTransform;
+
+            var scene = Plan(o);
+            var now = scene.Shape();
+            var spot = scene.Player < 0 ? Vector2Int.zero : new Vector2Int(Mathf.RoundToInt(scene.Things[scene.Player].Disc.X * 40f), Mathf.RoundToInt(scene.Things[scene.Player].Disc.Y * 40f));
+            if (now != shape || spot != youAt || table.Scene == null) table.Show(scene, now != shape);
+            else table.Retell(scene);   // the screen is made again for much that leaves the hologram as it is: only the words and the orders are new
+            shape = now; youAt = spot;
+            if (Application.isPlaying) table.Frame(0f); else table.Pose(-1f);   // edit mode runs no frames: all built
+            return true;
+        }
+
+        TableScene Plan(in Orders o)
+        {
+            if (chart == null)
+            {
+                IReadOnlyDictionary<string, string> files = Bundle.Read(Resources.Load<TextAsset>(DataOverlay.Resource).text);
+                files = DataOverlay.Overlay?.Invoke(files) ?? files;
+                chart = TableChart.Read(files);
+                minerPaint = TableChart.CrewPaint(files, HoloTuning.Of(view.Data).Miner);
+            }
+            var sim = Sim;
+            var at = sim.World.Bodies.Has(view.Player) ? sim.World.Bodies.Get(view.Player).Pos : (Vec2?)null;
+            var scene = TablePlan.Build(view.Data, chart, o, chosen, MissionsView.Home(view), view.Hud.Here?.Id, at, res => Hold.Count(sim.World, view.Player, res));
+            foreach (var thing in scene.Things)
+                if (thing.Kind == TableKind.Miners) (thing.Colour, thing.Accent) = minerPaint;
+            return scene;
+        }
+
+        // ---- the plates
+
+        void BuildPlates()
+        {
+            var scene = table.Scene;
+            var taken = new List<Rect>();
+            var things = new List<Rect>();
+            for (var i = 0; i < scene.Things.Count; i++) things.Add(ThingRect(i));
+            if (scene.Charted) things.Add(StarRect());   // a plate keeps off the star too
+            var lines = Kit.Rect("Plate lines", tableFrame, 0, 0, tableSize.x, tableSize.y);
+            var size = new Vector2(tableSize.x, tableSize.y);
+
+            RimPlate(scene, taken);
+            if (scene.Next >= 0) Plate(scene.Things[scene.Next].Name, scene.NextWords, Palette.Chosen, Palette.ChosenText, things[scene.Next], taken, things, lines, size);
+            if (scene.Final >= 0) Plate(scene.Things[scene.Final].Name, scene.FinalWords, Palette.Holo, Palette.Label, things[scene.Final], taken, things, lines, size);
+            if (scene.Player >= 0) Plate(scene.Things[scene.Player].Name, null, Palette.Holo, Palette.Label, things[scene.Player], taken, things, lines, size);
+        }
+
+        void Plate(string name, string words, Color32 colour, Color32 ink, Rect own, List<Rect> taken, List<Rect> things, Transform lines, Vector2 picture)
+        {
+            var w = Mathf.Max(UiFont.WidthUnits(name, z), words == null ? 0 : UiFont.WidthUnits(words, z)) + 10 * z;
+            var h = (words == null ? 13 : 23) * z;
+            var r = TablePlates.Place(picture, new Vector2(w, h), own, taken, things);
+            taken.Add(r);
+            plateRects.Add(r);
+            Pin(lines, r, own, colour);
+            var card = Kit.Card(tableFrame, r.x, r.y, r.width, r.height, 4, FrameStyle.Tint(colour, .8f, .1f));
+            card.name = "Plate";
+            Kit.Text(card.transform, name, 5 * z, 3 * z, Palette.White, z);
+            if (words != null) Kit.Text(card.transform, words, 5 * z, 13 * z, ink, z);
+        }
+
+        Rect StarRect()
+        {
+            var r = table.StarBox;
+            return new Rect(r.x * tableSize.x, r.y * tableSize.y, r.width * tableSize.x, r.height * tableSize.y);
+        }
+
+        /// <summary>A line with one corner from the plate to the thing it names, a dot at the thing.</summary>
+        void Pin(Transform lines, Rect plate, Rect own, Color32 colour)
+        {
+            var to = new Vector2(Mathf.Clamp(plate.center.x, own.xMin, own.xMax), Mathf.Clamp(plate.center.y, own.yMin, own.yMax));
+            var from = new Vector2(Mathf.Clamp(to.x, plate.xMin + 3, plate.xMax - 3), Mathf.Clamp(to.y, plate.yMin + 3, plate.yMax - 3));
+            var soft = Palette.A(colour, .8f);
+            Box(lines, Mathf.RoundToInt(from.x), Mathf.RoundToInt(Mathf.Min(from.y, to.y)), z, Mathf.RoundToInt(Mathf.Abs(to.y - from.y)) + z, soft);
+            Box(lines, Mathf.RoundToInt(Mathf.Min(from.x, to.x)), Mathf.RoundToInt(to.y), Mathf.RoundToInt(Mathf.Abs(to.x - from.x)) + z, z, soft);
+            Box(lines, Mathf.RoundToInt(to.x) - z, Mathf.RoundToInt(to.y) - z, 3 * z, 3 * z, colour);
+        }
+
+        /// <summary>On the front edge of the disc: the name of a system the ship is not in with the way there, or what the chart lacks.</summary>
+        void RimPlate(TableScene scene, List<Rect> taken)
+        {
+            string name = null, words = null;
+            if (!scene.Charted) name = scene.SystemName + " is not on the chart";
+            else if (scene.Missing != null) name = scene.Missing + " is not on the chart";
+            else if (!scene.Here)
+            {
+                name = scene.SystemName;
+                var jumps = view.Hud.JumpsTo?.Invoke(scene.System) ?? 0;
+                if (jumps > 0)
+                {
+                    words = jumps == 1 ? "1 jump" : jumps + " jumps, " + jumps + " fuel cells";
+                    var cells = Sim.World.Find<Cells>();
+                    if (cells != null && cells.Has(view.Player) && cells.Get(view.Player).Count < jumps) words += ", you have " + cells.Get(view.Player).Count;
+                }
+            }
+            if (name == null) return;
+            var w = Mathf.Max(UiFont.WidthUnits(name, z), words == null ? 0 : UiFont.WidthUnits(words, z)) + 12 * z;
+            var h = (words == null ? 13 : 23) * z;
+            var rim = table.FrontRim;
+            var r = new Rect(Mathf.Round(Mathf.Clamp(rim.x * tableSize.x - w / 2f, 2, tableSize.x - w - 2)), Mathf.Round(Mathf.Clamp(rim.y * tableSize.y - h / 2f, 2, tableSize.y - h - 2)), w, h);
+            taken.Add(r);
+            plateRects.Add(r);
+            var card = Kit.Card(tableFrame, r.x, r.y, r.width, r.height, 4, FrameStyle.Tint(Palette.Holo, .8f, .1f));
+            card.name = "Plate";
+            Kit.Text(card.transform, name, r.width / 2f, 3 * z, Palette.White, z, .5f);
+            if (words != null) Kit.Text(card.transform, words, r.width / 2f, 13 * z, Palette.ChosenText, z, .5f);
+        }
+
+        // ---- presses
+
+        void PressPicture(PointerEventData e)
+        {
+            if (!tableFrame || !RectTransformUtility.ScreenPointToLocalPointInRectangle(tableFrame, e.position, e.pressEventCamera, out var local)) return;
+            var r = tableFrame.rect;
+            PressTable((local.x - r.xMin) / r.width, (r.yMax - local.y) / r.height);
+        }
+
+        /// <summary>A press at (x, y) of the table's picture (0..1 from the top left): a place where another taken order goes chooses that order; anything else does nothing.</summary>
+        public void PressTable(float x, float y)
+        {
+            if (table?.Scene == null) return;
+            var i = table.Hit(x, y, 14f * z / Mathf.Max(1, tableSize.x), 14f * z / Mathf.Max(1, tableSize.y));
+            if (i < 0) return;
+            var orders = table.Scene.Things[i].Orders;
+            if (orders.Count > 0 && !orders.Contains(chosen)) Show(TabActive, orders[0]);
+        }
+    }
+}

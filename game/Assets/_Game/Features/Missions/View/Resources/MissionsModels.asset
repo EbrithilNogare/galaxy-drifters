@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: MissionsModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: table_holo
+    model: {fileID: 4771565679528230025, guid: 5154de75d2f02d84586321aa61a92c30, type: 3}
+  - id: crew_miner
+    model: {fileID: 5959514051980774796, guid: 1c5e99846d3ab4121986f2e901a60993, type: 3}
+  - id: station_hoop
+    model: {fileID: -133860687058387725, guid: e913e1e62531540cb94a1e22e8462458, type: 3}
+  - id: midt
+    model: {fileID: 8771091787928289351, guid: 97dd17f65fbf916400b8746af5a02a1c, type: 3}
+  - id: station_wheel
+    model: {fileID: -487465780212048873, guid: b66568ebff840e345a120efd21091798, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - id: station_piers
+    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
+  - id: station_rings
+    model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
+  - id: astation_krett
+    model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
+  - id: astation_wenna
+    model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
+  - id: station_disc
+    model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
+  - id: ore_cubic_3
+    model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
+  - id: ore_nodes_3
+    model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
+  - id: ore_crust_3
+    model: {fileID: 8957937492762047066, guid: b3bf71c7f53cc4b1f9265ff59d09d6d4, type: 3}
+  - id: ore_basalt_3
+    model: {fileID: 817332252769598370, guid: 4452529c176ce459eb10708cfe920f33, type: 3}
+  - id: ore_cracks_3
+    model: {fileID: 6483710495501401639, guid: afe17f7d903394583bdf375bfba27cf9, type: 3}
