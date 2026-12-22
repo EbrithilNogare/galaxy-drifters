@@ -338,10 +338,10 @@ def _gpart(name, draw):
 def _g_vent(col):
     def d(b):
         b.box(0, 0, 0, 1, 1, 1, 'metal_dark', top=col)
-        for k in range(3): decal_rect(b, (0, -.3 + .3 * k, 1.004), (.75, .12), (0, 0, 1), 'metal_black')
+        for k in range(3): decal_rect(b, (0, -.3 + .3 * k, 1.04), (.75, .12), (0, 0, 1), 'metal_black')
     return _gpart('vent_' + col, d)
 def _g_hatch(b):
-    decal_rect(b, (0, 0, .004), (.9, .9), (0, 0, 1), 'hazard'); b.box(0, 0, 0, .75, .75, 1, 'metal_mid', top='metal_dark')
+    decal_rect(b, (0, 0, .15), (.9, .9), (0, 0, 1), 'hazard'); b.box(0, 0, 0, .75, .75, 1, 'metal_mid', top='metal_dark')
 def _g_pipes(n):
     def d(b):
         for k in range(n): b.box(-.3 + .6 * k / max(1, n - 1), 0, .45, .16, 1, .5, 'metal')
