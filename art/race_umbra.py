@@ -13,7 +13,7 @@ def horn(b, x, y0, y1, r1, z=.2, rings=2):
         rr = r1 * (.28 + (.55 - .28) * min(1, (t - .45) / .3)) if t < .75 else r1 * (.55 + (1 - .55) * (t - .75) / .25)
         b.lathe((x, y0 + L * t + .05, z), (x, y0 + L * t - .05, z), [(0, rr * 1.12), (1, rr * 1.12)], 8, 'umbra_glow')
 
-def ear(b, x, y, R, spread, heading, ribs, z=.2, th=.08):
+def ear(b, x, y, R, spread, heading, ribs, z=.2, th=.08, step=0):
     """A flat fan with apex (x, y): radius R, `spread` degrees wide, pointing `heading` degrees from forward (clockwise), with ribs."""
     a0 = math.radians(heading - spread / 2); a1 = math.radians(heading + spread / 2)
     n = ribs
@@ -21,7 +21,7 @@ def ear(b, x, y, R, spread, heading, ribs, z=.2, th=.08):
     pts = [(x, y)] + arc
     if poly_area(pts) < 0: pts = pts[::-1]
     b.prism(pts, z - th, z, 'umbra_2', top='umbra_2')
-    for px, py in arc: b.cyl((x, y, z + .02), (px, py, z + .02), .05, .035, 4, 'umbra_3')
+    for k, (px, py) in enumerate(arc): b.cyl((x, y, z + .02 + step * k), (px, py, z + .02), .05, .035, 4, 'umbra_3')     # step: each rib's root this much higher, as they meet in one point
     for p, q in zip(arc, arc[1:]): b.cyl((p[0], p[1], z + .02), (q[0], q[1], z + .02), .05, .05, 4, 'umbra_3')
 
 def body(b, y0, y1, r, z=.2):
@@ -112,7 +112,7 @@ def station(b):
         for k in range(12):
             a = k * math.pi / 6
             with b.at((22 * math.sin(a), 22 * math.cos(a), -.8), rz=-a):
-                ear(b, 0, 0, 16, 70, 0, 8, z=0, th=.4)
+                ear(b, 0, 0, 16, 70, 0, 8, z=0, th=.4, step=.006)
         b.prism([(14 * math.cos(k * math.pi / 12), 14 * math.sin(k * math.pi / 12)) for k in range(24)], -1.3, -1.0, 'umbra_1', top='umbra_1')
         for k in range(24):
             a = k * math.pi / 12

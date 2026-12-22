@@ -531,7 +531,7 @@ def shell(b, rnd):
 # the machines: (name, where in metres, its rotation, how it is drawn in its own frame)
 MACHINES = [('crafter', (CRAFT[0], CRAFT[1]), lambda b, r: crafter(b, r)),
             ('rack', (CX0 + .7, D / 2), lambda b, r: queue_rack(b)),
-            ('store', (CX1 - .75, D / 2), lambda b, r: cell_store(b)),
+            ('store', (CX1 - .77, D / 2 - .03), lambda b, r: cell_store(b)),
             ('desk', (RX0 + 1.45, D / 2), lambda b, r: desk_and_scanner(b, r)),
             ('specimen', (W / 2 - 1.0, D / 2 - 1.0), lambda b, r: specimen(b, r))]
 

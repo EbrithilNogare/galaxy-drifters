@@ -150,7 +150,7 @@ def detail(b, S, regions, avoid, seed, scale=1.0, antenna=None, dish=None, cable
         for bar in S.bars:
             yc = (bar['y0'] + bar['y1']) / 2; rr = (bar['y1'] - bar['y0']) / 2
             for dy in ((-.12, .12) if cables > 1 else (0,)):
-                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, strut_z + rr * .8, bar['x1'] - bar['x0'], S.u(.6), S.u(.6), 'metal')
+                b.box(sx * (bar['x0'] + bar['x1']) / 2, yc + dy, strut_z + rr * .8, bar['x1'] - bar['x0'] - .02, S.u(.6), S.u(.6), 'metal')
     if antenna:
         x, y, z = antenna
         b.box(x, y, z, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(x, y, z + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')
@@ -175,7 +175,8 @@ def wx(K, y):
 
 def clear(keep, y0, y1, gap=.24):
     """The run y0 > y1 of a wall without what must stay free (the doors and ladders at the heights `keep`)."""
-    if not any(y1 - gap < c < y0 + gap for c in keep): return [(y0, y1)]
+    keep = [c for c in keep if y1 - gap < c < y0 + gap]
+    if not keep: return [(y0, y1)]
     return [(c, a) for a, c in segs(y1, y0, keep, gap)]
 
 def rb(P, K, y0, y1, kind, d, h):
@@ -238,7 +239,7 @@ def pod_room(K, S, poly, kind, sgn, f, guns=(), cuts=()):
     tank_at = lambda xr, a, bb, r: fit(xr, a, bb, u(r))
     if kind == 'power':
         for a, bb in sg:
-            bk(x1, a, bb, 'cells', 1.0, 3.2, -1); bk(x0, a, bb, 'pipes' if bb - a > .6 else 'servers', .8, 3.0, 1)
+            bk(x1, a, bb, 'cells', 1.0, 3.2, -1); bk(x0, a, bb, 'pipes' if bb - a > .6 else 'servers', .84, 3.0, 1)
     elif kind == 'fuel':
         for a, bb in sg:
             rt = 1.2 if wide else .9

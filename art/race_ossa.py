@@ -49,7 +49,7 @@ def worker(b):
         b.box(0, -.4 + k * .0, .12 + k * .0, .7, .7, .0, 'ossa_2') if False else None
     for k, (x, y) in enumerate(((-.3, .35), (.3, -.35), (-.3, -.9), (.3, .9))):
         b.box(x, y, .1, .7, .7, .55, 'ossa_2', top='ossa_3', chamfer=.06)
-    b.box(0, 0, .65, .1, 1.8, .05, 'ossa_glow')
+    b.box(0, 0, .65, .12, 1.8, .05, 'ossa_glow')
     skull(b, 2.6, 1.0, 1.0, .4, teeth=3)
     b.anchor('laser', (0, 3.6, .2)); b.anchor('engine', (0, -3.3, .2))
 

@@ -47,11 +47,11 @@ module.exports = () => {
   }
   const exe = blender();
   if (!exe) { console.log('art: no Blender here, so the model checker did not run (set BLENDER to its path to run it)'); return; }
-  const run = spawnSync(exe, ['-b', '--factory-startup', '-P', path.join(root, 'art', 'check_model.py'), '--', 'all', '--selftest', '--baseline', base],
+  const run = spawnSync(exe, ['-b', '--factory-startup', '-P', path.join(root, 'art', 'check_model.py'), '--', 'all', '--selftest', '--zfight-wide', '--baseline', base],
                         { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
   const out = (run.stdout || '') + (run.stderr || '');
   if (!/CHECK_MODEL OK/.test(out)) {
     const keep = out.split('\n').filter(l => /^(SELFTEST|SUMMARY|BASELINE|  gone|\s*\d+ \w+ |CHECK_MODEL|Traceback|\w*Error)/.test(l)).slice(0, 25);
-    bad.push('art/check_model.py found problems in the 3D models (blender -b --factory-startup -P art/check_model.py -- all --why):\n  ' + keep.join('\n  '));
+    bad.push('art/check_model.py found problems in the 3D models (blender -b --factory-startup -P art/check_model.py -- all --zfight-wide --why):\n  ' + keep.join('\n  '));
   }
 };

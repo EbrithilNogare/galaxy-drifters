@@ -336,7 +336,7 @@ def selftest(Model):
              ('hidden under a box', None, (block, plate(1, .5), lambda b: b.box(0, 0, .9, 1.5, 1.5, .5, 'metal')))]
     wrong = []
     for name, cam, draws in cases:
-        b = kit.B()
+        b = kit.B(); b.gap = 0                                              # the plants stay as they are
         for d in draws: d(b)
         o = b.build('fx_wide')
         text = ' '.join(f[4].split(':')[0] for f in check('fx_wide', [('body', o)], Model))

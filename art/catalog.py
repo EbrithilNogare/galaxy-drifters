@@ -26,7 +26,9 @@ def register(mid, group, fn, role=None, allow_clip=False, pose=None):
 def draw(mid, group, f, role=None, allow_clip=False):
     """A model drawn into one builder: f(b). Repeating pieces inside it should be library parts (b.place)."""
     def fn(name):
-        b = kit.B(); f(b)
+        b = kit.B()
+        if 'umbra' in mid or 'merrow' in mid: b.gap = 0      # thin organic pieces: a lift pushes them through each other
+        f(b)
         return b.build(name)
     register(mid, group, fn, role, allow_clip)
 

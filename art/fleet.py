@@ -72,7 +72,7 @@ def maxf_hull(b, S):
 
     # engine house: a raised block over the engine slots with a radiator deck in colour 1
     with b.flat():
-        b.prism([(-1.7, -2.8), (1.7, -2.8), (1.9, -3.0), (1.9, -4.7), (1.6, -5.0), (-1.6, -5.0), (-1.9, -4.7), (-1.9, -3.0)], 1.9, 2.0, 'paint_1_dark', top='paint_1', inset=.04)
+        b.prism([(-1.7, -2.8), (1.7, -2.8), (1.9, -3.0), (1.9, -4.7), (1.6, -5.0), (-1.6, -5.0), (-1.9, -4.7), (-1.9, -3.0)], 1.86, 2.0, 'paint_1_dark', top='paint_1', inset=.04)
     for k in range(4):
         decal_rect(b, (0, -3.2 - k * .45, 2.006), (2.8, .2), (0, 0, 1), 'metal_black')
     b.box(0, S.end + .1, S.u(-.5), 2.6, .2, S.top + .2 - S.u(-.5), 'paint_1_dark', top='paint_1')       # the engine frame on the stern
@@ -661,7 +661,7 @@ def micro_floor(b, S, f):
             P.bank(x1, ya, x1, door_y - .25, 1.0, 3.2, 'cells', side=-1)
             P.bank(x1, door_y + .25, x1, yb, 1.0, 3.2, 'cells', side=-1)
             P.bank(x0, ya, x0, door_y - .25, .8, 3.0, 'pipes', side=1)
-            P.bank(x0, door_y + .25, x0, yb, .8, 3.0, 'servers', side=1)
+            P.bank(x0, door_y + .25, x0, yb, .84, 3.0, 'servers', side=1)
             P.bank(xc - .3, yb + .22, xc + .3, yb + .22, .6, 2.6, 'servers', side=-1)
         else:                                                                              # fuel: a tank each side of the door, pipes along the walls
             for ty in (-1.2, .25):

@@ -50,14 +50,14 @@ def _cells(b, x, y, nx, ny, z=Z):
 def _generator_1x1(b):
     b.place(part_def('mod_drum', _drum), (-.02, .13, 0))
     _cells(b, .0, -.33, 4, 1)
-    b.box(.195, -.2, Z, .5, .035, .12, 'metal_light')            # the bus bar behind the cells
+    b.box(.195, -.2, Z, .51, .035, .12, 'metal_light')            # the bus bar behind the cells
     b.box(.3, -.1, Z, .06, .17, .07, 'metal_light')              # and its feed from the drum
 
 def _generator_1x2(b):
     b.place(part_def('mod_drum', _drum), (0, .56, 0))
     b.vents(.06, .02, Z, .62, .4, 5, slat='metal_light')         # the cooler between drum and bank
     _cells(b, -.08, -.62, 4, 2)
-    b.box(.115, -.51, Z, .5, .03, .12, 'metal_light')
+    b.box(.115, -.51, Z, .51, .03, .12, 'metal_light')
     b.box(-.38, -.05, Z, .07, 1.0, .1, 'metal_light', top='hazard')   # the thick bus along the left side
 
 def _ring(b, r, z0, z1, tube, housing):
@@ -130,7 +130,7 @@ def _shield_1x2(b):
         for a in THREE: _pylon(b, a, .38, .17, .46, .3)
     b.box(0, -.42, Z, .84, .34, .06, 'metal_dark')
     cap = part_def('mod_cap', _cap)
-    for x in (-.27, 0, .27): b.place(cap, (x, -.42, Z + .06))
+    for x in (-.27, 0, .27): b.place(cap, (x, -.42, Z + .055))
     b.pipe([(0, -.3, .16), (0, .2, .16)], .04, 'metal_light')    # the waveguide to the dome
 
 def _shield_2x2(b):

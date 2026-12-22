@@ -31,7 +31,6 @@ astation_umbra	clip	astation_umbra/umbra_3 ~ astation_umbra/umbra_3
 astation_umbra	clip	astation_umbra/umbra_glow ~ astation_umbra/umbra_3
 bigt	clip	bigt/metal_dark ~ bigt/paint_1_dark
 bigt	clip	bigt/metal_dark ~ bigt/paint_base_dark
-maxf_floor_1	clip	maxf_floor_1/furn_dark ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	maxf_floor_1/furn_light ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	unit:charges:0 ~ maxf_floor_1/deck_plate
 maxf_floor_1	clip	unit:charges:1 ~ maxf_floor_1/deck_plate
@@ -71,7 +70,6 @@ ossa_scout	clip	ossa_scout/ossa_1 ~ ossa_scout/ossa_2
 ossa_transporter	clip	ossa_transporter/ossa_1 ~ ossa_transporter/ossa_2
 ossa_warship	clip	ossa_warship/ossa_1 ~ ossa_warship/ossa_2
 ossa_worker	clip	ossa_worker/ossa_1 ~ ossa_worker/ossa_2
-ossa_worker	clip	ossa_worker/ossa_2 ~ ossa_worker/ossa_2
 sparr_boss	clip	sparr_boss/sparr_1 ~ sparr_boss/sparr_1
 sparr_boss	clip	sparr_boss/sparr_2 ~ sparr_boss/sparr_1
 sparr_boss	clip	sparr_boss/sparr_2 ~ sparr_boss/sparr_2

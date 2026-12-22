@@ -162,7 +162,7 @@ def web(b, pts, z=0.0, m='wenna_2', fine=True):
 
 @sunk
 def knot(b, x, y, z=0.0, r=.18):
-    b.prism(hexagon(r, x, y), z - .1, z + .1, 'wenna_glow')
+    b.prism(hexagon(r, x, y), z - .1, z + .12, 'wenna_glow')
 
 def wenna(role):
     L = ROLES[role]
@@ -375,8 +375,8 @@ def tesk(role):
                 for j in (-1, 0, 1):
                     cx, cy = (i - j) * d / 1.414, (i + j) * d / 1.414
                     steps(b, cx, cy, 1.9 if i or j else 2.5, 2 if i or j else 3, .35, -.5, windows=not (i or j))
-                    if i < 1: bar(b, cx, cy, cx + d / 1.414, cy + d / 1.414, -.4)
-                    if j < 1: bar(b, cx, cy, cx - d / 1.414, cy + d / 1.414, -.4)
+                    if i < 1: bar(b, cx, cy, cx + d / 1.414, cy + d / 1.414, -.46)
+                    if j < 1: bar(b, cx, cy, cx - d / 1.414, cy + d / 1.414, -.46)
             b.anchor('laser', (0, 6.5, .2)); b.anchor('engine', (0, -6.5, 0))
         elif role == 'boss':
             steps(b, 0, 0, 7, 5, .4, -.8)

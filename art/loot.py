@@ -61,12 +61,35 @@ def pieces(objs, cuts, seed):
     bm.free()
     return out, ctr
 
-def chunk_object(p, names, cutf, c, recolour, cut_mat, name):
-    """A chunk (bmesh from pieces) as an object with its origin at its centre c: materials through recolour, cut faces in cut_mat."""
+def unfold(bm):
+    """The cut's caps leave folded skins: two faces that share corners and cover each other in one plane. The smaller goes (the game draws both sides of a face)."""
+    import numpy as np, zfight
+    from mathutils.geometry import tessellate_polygon
+    bm.normal_update(); gone = set()
+    tris = lambda f: [tuple(f.verts[k].co.copy() for k in t) for t in tessellate_polygon([[v.co for v in f.verts]])]
+    faces = [f for f in bm.faces if f.calc_area() > 1e-7]
+    N = np.array([tuple(f.normal) for f in faces]); d = np.array([f.verts[0].co.dot(f.normal) for f in faces]); size = [(f.calc_area(), f.index) for f in faces]
+    for i, f in enumerate(faces):
+        turn = N @ N[i]
+        for j in np.nonzero((np.abs(turn) > .9998) & (np.abs(np.where(turn > 0, d, -d) - d[i]) < .01))[0]:
+            g = faces[j]
+            if size[j] <= size[i] or g in gone: continue
+            shared = set(f.verts) & set(g.verts)
+            if not shared and turn[j] > 0: continue                        # one piece on another: kit.separate lifts it
+            hits = [zfight.overlap(a, f.normal, b, 1e-4) for a in tris(f) for b in tris(g)]
+            if sum(h[0] for h in hits if h) > (.02 if shared else .15) * size[i][0]: gone.add(f); break
+    bmesh.ops.delete(bm, geom=list(gone), context='FACES')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); kit.outward_solids(bm)
+    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) > 1 and not e.is_contiguous])     # what is left on both sides of a fold is two pieces
+
+def chunk_object(p, names, cutf, c, recolour, cut_mat, name, scale=1.0):
+    """A chunk (bmesh from pieces) as an object with its origin at its centre c: materials through recolour, cut faces in cut_mat.
+    scale: how big it is drawn later, so its faces still stand clear of each other then."""
     mats = list(dict.fromkeys([recolour(n) for n in names] + [cut_mat]))
     for f in p.faces:
         f.material_index = mats.index(cut_mat if f in cutf else recolour(names[f.material_index]))
     for v in p.verts: v.co -= c
+    unfold(p); kit.separate(p, .004 / min(1.0, scale))
     me = bpy.data.meshes.new(name); p.to_mesh(me); p.free()
     for m in mats: me.materials.append(kit.MATS[m])
     kit.shade(me)

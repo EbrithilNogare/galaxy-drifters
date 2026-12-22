@@ -341,7 +341,7 @@ def _g_vent(col):
         for k in range(3): decal_rect(b, (0, -.3 + .3 * k, 1.04), (.75, .12), (0, 0, 1), 'metal_black')
     return _gpart('vent_' + col, d)
 def _g_hatch(b):
-    decal_rect(b, (0, 0, .15), (.9, .9), (0, 0, 1), 'hazard'); b.box(0, 0, 0, .75, .75, 1, 'metal_mid', top='metal_dark')
+    decal_rect(b, (0, 0, .25), (.9, .9), (0, 0, 1), 'hazard'); b.box(0, 0, 0, .75, .75, 1, 'metal_mid', top='metal_dark')
 def _g_pipes(n):
     def d(b):
         for k in range(n): b.box(-.3 + .6 * k / max(1, n - 1), 0, .45, .16, 1, .5, 'metal')
@@ -382,7 +382,7 @@ def greeble(b, S, x0, y0, x1, y1, z, hmax, seed, avoid=(), density=.75, paint=.1
             w, d = cw * .8, ch * .8
             h = min(hmax, u(rnd.choice((.6, 1.0, 1.5))))
             if kind == 'v': b.place(_g_vent(col), (cx, cy, z), 0, (w, d, h))
-            elif kind == 'h': b.place(_gpart('hatch', _g_hatch), (cx, cy, z), 0, (w, d, min(h, u(.3))))
+            elif kind == 'h': b.place(_gpart('hatch', _g_hatch), (cx, cy, z), 0, (w, d, min(h, u(.36))))
             elif kind == 'p': b.place(_g_pipes(rnd.choice((2, 3))), (cx, cy, z), 0, (w, ch, h))
             elif kind == 't':
                 r = min(w, h * 2) * .9
@@ -419,6 +419,7 @@ class Props:
     Sizes in metres; x, y in units; rot in degrees. A piece faces +Y: its user stands at -Y, its screens look back at them."""
     L, M, DK, Y, GLOW = 'furn_light', 'furn_mid', 'furn_dark', 'furn_yellow', 'trim_glow'
     def __init__(s, b, S, z, direct=False):
+        b.gap = .002                                             # rooms are seen from near: details lie closer than on a hull
         s.b, s.S, s.z, s.u, s.direct = b, S, z, S.u, direct      # direct: draw into b (inside a library part) instead of placing copies
     def _at(s, x, y, rot, z=0):
         return s.b.at((x, y, s.z + z), rz=math.radians(rot))
@@ -551,11 +552,11 @@ class Props:
         """A ladder between two decks, climbed from -Y with its back to +Y: up = it starts here on a hazard pad; else its hatch in this deck, with a rail."""
         with s._at(x, y, rot):
             if up:
-                s.face(0, -.45, .008, 1.2, .9, 'hazard', (0, 0, 1)); s.face(0, -.45, .010, .8, .5, 'metal_black', (0, 0, 1))
+                s.face(0, -.45, .07, 1.2, .9, 'hazard', (0, 0, 1)); s.face(0, -.45, .09, .8, .5, 'metal_black', (0, 0, 1))
                 for e in (-1, 1): s.box(e * .32, 0, .1, .1, 4.86, s.Y)
                 for k in range(11): s.box(0, 0, .56, .06, .06, s.L, z=.35 + k * .42)
             else:
-                s.face(0, 0, .008, 1.2, 1.0, 'hazard', (0, 0, 1)); s.face(0, 0, .010, .9, .7, 'metal_black', (0, 0, 1))
+                s.face(0, 0, .07, 1.2, 1.0, 'hazard', (0, 0, 1)); s.face(0, 0, .09, .9, .7, 'metal_black', (0, 0, 1))
                 for e in (-1, 1): s.box(e * .62, 0, .06, 1.0, 1.0, s.Y)
                 s.box(0, .5, 1.3, .06, 1.0, s.Y)
     def rail(s, x0, y0, x1, y1, h=1.0):
@@ -576,7 +577,7 @@ class Props:
         """A doorway: a dark frame with yellow corners and a light strip over it."""
         with s._at(x, y, rot):
             for e in (-1, 1):
-                s.box(e * (w / 2 + .15), 0, .3, .5, 2.6, s.DK); s.box(e * (w / 2 + .15), 0, .32, .52, .26, s.Y, z=2.3)   # stops under the frame's top: no shared top face
+                s.box(e * (w / 2 + .15), 0, .34, .5, 2.6, s.DK); s.box(e * (w / 2 + .15), 0, .38, .52, .26, s.Y, z=2.3)   # stops under the frame's top: no shared top face
             s.box(0, 0, w + .6, .5, .25, s.DK, z=2.35); s.face(0, -.252, 2.47, w, .06, s.GLOW)
 
     # ---- rows of equipment against a wall

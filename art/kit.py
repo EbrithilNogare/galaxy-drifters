@@ -686,9 +686,80 @@ def outward_solids(bm):
         if vol < 0:
             for g in region: g.normal_flip()
 
+def separate(bm, gap):
+    """Faces that lie over each other in (almost) one plane flicker in the game: every one that overlaps another facing the same way is
+    lifted until it stands `gap` clear of what is under it. The order stays: the outer one, in one plane the one drawn later. A face moves
+    with its whole flat (the coplanar faces it shares edges with); its side walls stretch along. Pieces that share corners stay."""
+    import numpy as np, zfight
+    bm.faces.ensure_lookup_table(); bm.verts.index_update(); bm.normal_update()
+    faces = [f for f in bm.faces if f.calc_area() > 1e-7]
+    if len(faces) < 2 or not gap: return 0
+    near = gap * 5                                                         # what is this near may be reached by a lifted face, so it is lifted on too
+    N = np.array([tuple(f.normal) for f in faces], np.float32)
+    P = [np.array([tuple(v.co) for v in f.verts]) for f in faces]
+    lo, hi = np.array([p.min(0) for p in P]) - near, np.array([p.max(0) for p in P]) + near
+    C = np.array([p.mean(0) for p in P])
+    pairs = []
+    for a in range(0, len(faces), 1000):
+        i, j = np.nonzero(N[a:a + 1000] @ N.T > .9998); i += a
+        k = i < j; i, j = i[k], j[k]
+        k = np.all((lo[i] <= hi[j]) & (lo[j] <= hi[i]), 1); i, j = i[k], j[k]
+        k = np.abs(np.einsum('ij,ij->i', C[j] - C[i], N[i])) < near * 1.5; pairs += zip(i[k].tolist(), j[k].tolist())
+    if not pairs: return 0
+    flat, at = {}, {f.index: k for k, f in enumerate(faces)}                  # face -> its flat's number
+    for k, f in enumerate(faces):
+        if k in flat: continue
+        flat[k] = k; todo = [f]
+        while todo:
+            g = todo.pop()
+            for e in g.edges:
+                for h in e.link_faces:
+                    q = at.get(h.index)
+                    if q is not None and q not in flat and h.normal.dot(f.normal) > .99995: flat[q] = k; todo.append(h)
+    tris = {}
+    def cut(k):
+        if k not in tris:
+            from mathutils.geometry import tessellate_polygon
+            vs = [v.co.copy() for v in faces[k].verts]
+            tris[k] = [tuple(vs[q] for q in t) for t in tessellate_polygon([vs])]
+        return tris[k]
+    under = {}                                                             # flat -> {flat it overlaps: how far that one is over it}
+    for i, j in pairs:
+        a, b = flat[i], flat[j]
+        if a == b or b in under.get(a, ()) or set(faces[i].verts) & set(faces[j].verts): continue
+        n, found = faces[i].normal, None
+        for ta in cut(i):
+            for tb in cut(j):
+                hit = zfight.overlap(ta, n, tb, near)
+                if hit and hit[0] > 1e-6: found = hit[2]; break
+            if found is not None: break
+        if found is not None: under.setdefault(a, {})[b] = found; under.setdefault(b, {})[a] = -found
+    lift, done = {}, set()
+    def over(a, b):                                                        # is a over b?
+        d = under[b][a]
+        return d > 1e-6 or (abs(d) <= 1e-6 and faces[a].index > faces[b].index)
+    def settle(a, path):
+        if a in done: return lift.get(a, 0.0)
+        up = 0.0
+        for b, d in under[a].items():
+            if b in path or not over(a, b): continue
+            up = max(up, settle(b, path | {a}) + gap + d)                      # d: how far b is over a (negative: under it)
+        done.add(a); lift[a] = up
+        return up
+    for a in sorted(under, key=lambda a: faces[a].index): settle(a, frozenset())
+    move = {}
+    for k, a in flat.items():
+        up = lift.get(a, 0.0)
+        if up > 1e-6:
+            for v in faces[k].verts: move.setdefault(v, {})[a] = faces[a].normal * up     # once per flat; a corner of two lifted flats moves with both
+    for v, by in move.items():
+        for d in by.values(): v.co += d
+    return sum(u > 1e-6 for u in lift.values())
+
 class B:
     def __init__(s):
         s.v, s.f, s.m = [], [], []
+        s.gap = .004     # cells: how far mesh() lifts a face over the one it lies on (separate()): the flight camera at full zoom needs .0029, a room .0011; 0 = leave them
         s.T = Matrix.Identity(4)
         s.anchors = []   # (kind, Vector, scale)
         s.mask = None    # (polygon, zmin): see part()
@@ -982,6 +1053,7 @@ class B:
                 for i in range(a, e): bm.faces[i][ok] = 1
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
+        separate(bm, s.gap)
         flat = bm.faces.layers.int.new('flat') if s.flat_ok or s.panels else None
         for a, e in s.flat_ok:
             for i in range(a, e): bm.faces[i][flat] = 1

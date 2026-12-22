@@ -10,7 +10,8 @@
 #   zfight      coplanar overlapping faces of different materials (they flicker in the game; one colour on both cannot be seen), where a player sees them:
 #               facing up or toward the game camera, and nothing of the model above them
 #               --zfight-wide checks it as the player sees it instead (art/zfight.py): one colour with another shade, every side, the gap of every
-#               camera, the ship with its guns, thrusters and modules. Off by default until the models pass; the report names the cameras (--why)
+#               camera of the game, the ship with its guns, thrusters and modules; the report names the cameras (--why). tools/check.js runs it.
+#               --zfight-viewer also lists what only the Debug model viewer shows (from below, from very far)
 #   clip        a part that passes through another and shows on both sides of it; a part sunk into another (a greeble in a hull)
 #               is fine, so is a poke shorter than CLIP_TOL, a part placed with allow_clip (kit.B.allow_clip, part_def(allow_clip=True))
 #   normals     an inside-out closed part, faces wound against their neighbours, shading normals that face into their face
@@ -53,6 +54,7 @@ SELF = '--selftest' in args
 ALL_AOG = '--aograd-all' in args
 WIDE = '--zfight-wide' in args
 AOG_PREFIX = ('module_', 'station_', 'base_')   # families already fixed, by id prefix
+VIEWER = '--zfight-viewer' in args
 WHY = '--why' in args; FULL = '--full' in args
 want = [a for a in args if not a.startswith('--')] or ['all']
 
@@ -406,7 +408,7 @@ def wide(mid, roots):
     try:
         with open(os.devnull, 'w') as sys.stdout: groups, extra = zfight.assemble(mid, roots)
         sys.stdout = stdout
-        return zfight.check(mid, groups, Model)
+        return [f for f in zfight.check(mid, groups, Model) if VIEWER or not f[4].startswith('viewer:')]
     finally:
         sys.stdout = stdout
         for r in extra:
@@ -426,7 +428,7 @@ CUBE_F = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), 
 
 def fixture(cat):
     if cat == 'zfight':                                       # a decal lying exactly on a roof, in another colour
-        b = kit.B(); b.box(0, 0, 0, 2, 2, 1, 'metal'); b.face([b.vert(p) for p in ((-.5, -.5, 1), (.5, -.5, 1), (.5, .5, 1), (-.5, .5, 1))], 'paint_2')
+        b = kit.B(); b.gap = 0; b.box(0, 0, 0, 2, 2, 1, 'metal'); b.face([b.vert(p) for p in ((-.5, -.5, 1), (.5, -.5, 1), (.5, .5, 1), (-.5, .5, 1))], 'paint_2')
         return [b.build('fx_zfight')]
     if cat == 'clip':                                         # a bar through a thin wall, out on both sides
         b = kit.B(); b.box(0, 0, 0, .2, 3, 2, 'metal'); b.box(0, 0, .5, 2, .4, .4, 'paint_2')

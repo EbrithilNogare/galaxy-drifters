@@ -64,7 +64,7 @@ def hush(role):
         spots = [(0, 0)] if n == 1 else [((L * .3) * math.cos(k * 2 * math.pi / n + .4), (L * .3) * math.sin(k * 2 * math.pi / n + .4)) for k in range(n)]
         for k, (x, y) in enumerate(spots):
             p, names, cutf, c, s = pool[k % len(pool)]
-            o = chunk_object(p.copy(), names, cutf, c, dead, 'hush_body', '%s_chunk%d' % (name, k))
+            o = chunk_object(p.copy(), names, cutf, c, dead, 'hush_body', '%s_chunk%d' % (name, k), size / s)
             o.parent = root; o['allow_clip'] = True                        # a caught chunk, half swallowed by the growth: sunk in on purpose
             o.scale = [size / s] * 3
             o.location = (x, y, rnd.uniform(-.2, .2))

@@ -60,7 +60,7 @@ def slab(b, x0, y0, x1, y1, z0, z1, m, top, inset=.04):
 def mount(b, x, y, z, h, r=.34):
     """A laser slot (recipe 5): a raised hexagonal mount, so the gun turns 360 degrees over everything near it; empty, it shows a dark top."""
     n = len(b.f)
-    lo = [b.vert((px, py, z - .02)) for px, py in hexagon(r, x, y)]; hi = [b.vert((px, py, z + h)) for px, py in hexagon(r - .05, x, y)]
+    lo = [b.vert((px, py, z - .02)) for px, py in hexagon(r, x, y)]; hi = [b.vert((px, py, z + h - .004)) for px, py in hexagon(r - .05, x, y)]
     for k in range(6): b.face((lo[k], lo[(k + 1) % 6], hi[(k + 1) % 6], hi[k]), 'paint_base_dark')
     b.face(hi, 'metal_black')
     facing_out(b, n)
@@ -103,10 +103,10 @@ def hull(b, S):
     # the visor: bridge panes across the canopy's front slope and down both cheeks; portholes of the cabins along the roof's shoulders
     for i, j in ((7, 8), (8, 9)):
         for k in range(3):
-            slope_dashes(b, H, i, j, 5.42, 5.06, 1, .1 + k * .3, .34 + k * .3, GLASS, fill=1.0, out=.01)
+            slope_dashes(b, H, i, j, 5.42, 5.06, 1, .1 + k * .3, .34 + k * .3, GLASS, fill=1.0, out=.016)
             slope_dashes(b, H, i, j, 3.73, 3.57, 1, .14 + k * .29, .36 + k * .29, GLASS, fill=1.0, out=.01)   # the bay master's windows look aft over the bay doors
     for i, j in ((6, 7), (9, 10)):
-        bridge(b, H, i, j, 5.0, 3.86, 4, .2, .8)
+        bridge(b, H, i, j, 4.62, 3.86, 4, .2, .8)
         for y0, y1, n in ((3.25, 1.75, 4), (1.45, -1.05, 6), (-1.35, -3.1, 4)):
             portholes(b, H, i, j, y0, y1, n, .34, .62)
         slope_dashes(b, H, i, j, -3.7, -4.3, 4, .2, .8, 'metal_black', fill=.5)             # the engine house's side intakes
