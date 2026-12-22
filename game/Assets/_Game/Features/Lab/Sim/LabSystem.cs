@@ -32,6 +32,7 @@ namespace GD.Features.Lab.Sim
             if (labs != null) throw new InvalidOperationException("this LabSystem already belongs to a Simulation: make one per Simulation (LabFeature.Systems)");
             labs = world.AddStore<Laboratory>(Laboratory.Hash, Laboratory.State);
             world.AddStore<Cells>(Cells.Hash, Cells.State);
+            world.AddStore<Xenon>(Xenon.Hash, Xenon.State);
             world.AddStore<ModuleParts>(ModuleParts.Hash, ModuleParts.State);
         }
 

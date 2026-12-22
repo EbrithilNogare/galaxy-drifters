@@ -23,6 +23,7 @@ namespace GD.App.View
             GD.Features.Settings.View.SettingsView.Start(view);
             GD.Features.Lab.View.LabView.Start(view);
             GD.Features.Skills.View.SkillsView.Start(view);
+            GD.Features.Cloak.View.CloakView.Start(view);
             GD.Features.Missions.View.MissionsView.Start(view);
             GD.Features.CloudSave.View.CloudSaveView.Start(view);
             GD.Features.Map.View.MapView.Start(view);

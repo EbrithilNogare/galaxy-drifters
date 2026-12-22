@@ -34,7 +34,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - Effects: Shield (points, recharge), Generator (power and battery, below), Cargo (hold), Repair Bot (hull repair faster), Pickup Booster (`out.pickup` × the mark's multiplier = percent faster: the ship takes a rock or wreck from (1 + percent) times as far away, so it stops earlier, and the break-up takes 1 ÷ (1 + percent) of `data/pickup.json` `breakSeconds`), lasers (damage, reach grows with mark), Thruster (the only source of speed: thrust ÷ the class's mass; see Engines below).
 - **Buying** (`Trade`): price = module price × mark price. A mark needs its player level, and M3/M4 need 2/5 module parts from the lab. M3 and M4 also cost the ore from the cargo and the salvage listed in `modules[].needs` (`data/modules.json`): the Buy list dims an offer that lacks any and says what is missing ("Missing 50 Titanium, 6 Scrap"), a press is refused until it is there, buying takes it. Selling back pays half the price, only for copies not fitted.
 - **Models:** an M4 Shield, Generator and Cargo show their own `module_<kind>_2x2_m4` model on Fit and in the module list (`ModuleKind.ModelOf`).
-- Every station's shop (`data/shops.json`) sells eight different modules, one of each type, each at one mark. Earth sells all eight at M1 and never more; each far station of the Milky Way adds one or two M2; the Kilns add M3 and more M2; M4 is sold nowhere yet.
+- Every station's shop (`data/shops.json`) sells eight different modules, one of each type (the Cloak comes with its skill), each at one mark. Earth sells all eight at M1 and never more; each far station of the Milky Way adds one or two M2; the Kilns add M3 and more M2; M4 is sold nowhere yet.
 
 ### Engines
 - **No engine, no flight.** A class has no speed of its own: top speed = the sum of the fitted Thrusters' thrust ÷ the class's `mass` (`data/ships.json`), in Full HD px/s; an empty ship has speed 0. Masses are set so that a ship with an M1 Thruster in every slot runs near 80 to 281 px/s (Nano 160, Max Transporter 80).
@@ -66,6 +66,6 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 ## Planned
 - **Side-thread paints:** Wakeful red and Hush are in the data and shown locked; the last mission of their thread (`09-world.md`) will give them (Missions does not yet).
 - **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
-- **Skill modules:** Mining robot, Cloak (`08-progress.md` → Skills).
+- **Skill modules:** Mining robot (`08-progress.md` → Skills).
 - Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

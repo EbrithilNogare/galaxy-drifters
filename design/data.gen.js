@@ -531,6 +531,12 @@ window.GDD_DATA = {
    "color": "#4fd1c5"
   }
  ],
+ "cloak": [
+  {
+   "id": "default",
+   "xenon": 20
+  }
+ ],
  "cloud": [
   {
    "id": "default",
@@ -3402,6 +3408,20 @@ window.GDD_DATA = {
     }
    },
    "note": "The only source of speed: thrust ÷ ship mass. No engine, no flight."
+  },
+  {
+   "id": "cloak",
+   "name": "Cloak",
+   "model": "module_cloak_1x1",
+   "cat": "boost",
+   "slot": "inner",
+   "price": 0,
+   "use": 0,
+   "out": {
+    "cloak": 30
+   },
+   "needs": {},
+   "note": "Hides the ship while it burns xenon. Firing ends it."
   }
  ],
  "orefield": [
@@ -5336,11 +5356,17 @@ window.GDD_DATA = {
    "branch": "combat",
    "name": "Cloak",
    "icon": "Cloak",
-   "says": "30 seconds unseen for 20 xenon; firing ends it",
+   "says": "A module that hides your ship for 30 seconds: it burns 20 xenon, firing ends it",
    "at": [
     5,
     -4
-   ]
+   ],
+   "big": "cloak",
+   "gives": "cloak",
+   "needs": {
+    "core": 10,
+    "lens": 20
+   }
   },
   {
    "id": "flight-1",

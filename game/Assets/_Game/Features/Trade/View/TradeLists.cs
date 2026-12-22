@@ -89,12 +89,13 @@ namespace GD.Features.Trade.View
         {
             var spare = sim.World.Spares.Has(view.Player) ? sim.World.Spares.Get(view.Player) : default;
             if (spare.Free == null || spare.Free.Entries == 0) return;
-            Kit.Text(body, "Spare modules", x, y, Palette.Label, .9f * zf);
-            y += Mathf.RoundToInt(14 * zf);
+            var head = false;
             for (var i = 0; i < spare.Free.Entries; i++)
             {
                 var item = spare.Free.At(i);
                 var module = ModuleKind.Find(view.Data, item.Module);
+                if (module.Price == 0) continue;   // it came with a skill: nobody buys it
+                if (!head) { Kit.Text(body, "Spare modules", x, y, Palette.Label, .9f * zf); y += Mathf.RoundToInt(14 * zf); head = true; }
                 var pay = Tuning.ResellPrice(module, Mark.Find(view.Data, item.Mark));
                 var card = Row(body, y, w, module.Name + " M" + item.Mark, Palette.White);
                 card.anchoredPosition = new Vector2(x, -y);

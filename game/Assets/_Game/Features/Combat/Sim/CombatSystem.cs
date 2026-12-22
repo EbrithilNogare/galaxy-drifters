@@ -202,6 +202,7 @@ namespace GD.Features.Combat.Sim
             var phase = f.Cycle;   // where in the burst-and-rest cycle this tick is; it counts on every tick, firing or not, so toggling the guns cannot skip the rest
             f.Cycle = (f.Cycle + 1) % cycleTicks;
             if (world.Npcs.Has(id)) Think(world, id, ref f, here);
+            if (world.Cloaks.Has(id) && world.Cloaks.Get(id).Fresh) { world.Cloaks.Get(id).Fresh = false; StopBeam(ref f); }   // the guns stop as the cloak goes on
             if (!f.Firing) return;
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
             if (Locked(world, id, here, f.Target)) { StopBeam(ref f); return; }   // a safe zone or a zone of locked weapons: the guns stop (a press on Fire after leaving starts them again)
@@ -211,6 +212,7 @@ namespace GD.Features.Combat.Sim
             if (phase < onTicks)
             {
                 f.Beaming = true;
+                Cloaked.End(world, id);
                 if (!was) { f.Shots++; sim.Emit(new Event(Combat.Shot, id, f.Target, value: f.Dps * beamBoost * onTicks * Simulation.Dt)); }
                 Hit(sim, f.Target, id, f.Dps * beamBoost * Simulation.Dt, to.Length > 1e-4f ? to * (-1f / to.Length) : new Vec2(0, 1));
             }

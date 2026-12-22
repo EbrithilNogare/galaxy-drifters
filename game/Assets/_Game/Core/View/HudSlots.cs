@@ -205,6 +205,9 @@ namespace GD.Core.View
             bottoms[id] = height > 0f ? height : 0f;
         }
 
+        /// <summary>How high (units from the bottom) a key at the bottom right reaches, 0 with none: a toast there stands on it. Whoever puts a key there says so, above the web page's own fullscreen key.</summary>
+        public float CornerTop { get; set; }
+
         /// <summary>How much of the bottom the panels before <paramref name="id"/> take now (0 for the first): it stands on them.</summary>
         public float BottomUnder(string id)
         {

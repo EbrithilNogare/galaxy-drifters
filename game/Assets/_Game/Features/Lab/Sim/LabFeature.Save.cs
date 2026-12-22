@@ -38,11 +38,18 @@ namespace GD.Features.Lab.Sim
             room.SkillStudy = Perks.PercentOf(world, ship, Perk.Study); room.SkillUpgrade = Perks.PercentOf(world, ship, Perk.LabUpgrade); room.LongShift = Perks.Has(world, ship, BigPerk.LongShift);
         }
 
-        /// <summary>The cells and parts of Core's stores are the truth between ticks (Trade may have changed them).</summary>
+        /// <summary>The cells and parts of Core's stores are the truth between ticks (Trade may have changed them), and what others burned of the xenon leaves its tank.</summary>
         internal static void Pull(World world, int ship, LabRoom room)
         {
             var cells = world.Find<Cells>();
             if (cells != null && cells.Has(ship)) room.Cells = Math.Max(0, Math.Min(cells.Get(ship).Count, room.CellCapacity));
+            var xenon = world.Find<Xenon>();
+            var tank = room.Plan.PartOf(Xenon.Gas);
+            if (xenon != null && xenon.Has(ship) && tank >= 0)
+            {
+                room.Gas[tank] = Math.Max(0L, room.Gas[tank] - xenon.Get(ship).Spent * (long)LabPlan.Unit);
+                xenon.Get(ship).Spent = 0;
+            }
             var parts = world.Find<ModuleParts>();
             if (parts != null && parts.Has(ship)) room.Parts = Math.Max(0, Math.Min(parts.Get(ship).Count, room.Plan.PartsMax));
         }
@@ -52,6 +59,8 @@ namespace GD.Features.Lab.Sim
         {
             var cells = world.Find<Cells>();
             if (cells != null) cells.Set(ship, new Cells { Count = room.Cells, Max = room.CellCapacity, Queued = room.Queued(LabPlan.MakesCell) });
+            var tank = room.Plan.PartOf(Xenon.Gas);
+            if (tank >= 0) world.Find<Xenon>()?.Set(ship, new Xenon { Units = room.Units(tank) });
             var parts = world.Find<ModuleParts>();
             if (parts != null) parts.Set(ship, new ModuleParts { Count = room.Parts, Max = room.Plan.PartsMax, Queued = room.Queued(LabPlan.MakesParts) });
         }

@@ -10,14 +10,14 @@ namespace GD.Core.Sim
     }
 
     /// <summary>The big skills that change a rule instead of a number (<see cref="Perks.BigIds"/>).</summary>
-    public enum BigPerk { FreeJumps, LongShift, EarthJump }
+    public enum BigPerk { FreeJumps, LongShift, EarthJump, Cloak }
 
     /// <summary>What the pilot's skills change, on the ship that flies: percent per <see cref="Perk"/> and the big ones. The skills feature writes it, whoever owns the number asks here
     /// (<see cref="Of"/>, <see cref="Has"/>); without that feature everything is as the data says.</summary>
     public struct Perks
     {
         const string Names = "pickup-time pickup-reach ore cargo damage shield hull range recharge speed turning jump-charge rim gas craft study tank sell buy pay repair salvage hidden lab-upgrade loot";
-        const string BigNames = "free-jumps long-shift earth-jump";
+        const string BigNames = "free-jumps long-shift earth-jump cloak";
 
         /// <summary>The ids the data uses, in the order of <see cref="Perk"/> and of <see cref="BigPerk"/>.</summary>
         public static string[] Ids() => Names.Split(' ');

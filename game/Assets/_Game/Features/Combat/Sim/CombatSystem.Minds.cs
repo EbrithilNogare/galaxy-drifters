@@ -69,7 +69,7 @@ namespace GD.Features.Combat.Sim
             if (f.Angry)
             {
                 var hunted = world.Npcs.Get(id).Follow;
-                if (world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim: back to patrol
+                if (Cloaked.Is(world, hunted) || world.Bodies.Has(hunted) && Safe(world.Bodies.Get(hunted).Pos)) { Calm(world, id, ref f); return; }   // the hunt stops at the safe zone's rim or when the ship is gone from sight: back to patrol
                 Forget(world, id, ref f, here);
                 return;
             }
@@ -86,6 +86,7 @@ namespace GD.Features.Combat.Sim
             var bestDistance = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
+                if (Cloaked.Is(world, ships[i])) continue;
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
                 var reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer

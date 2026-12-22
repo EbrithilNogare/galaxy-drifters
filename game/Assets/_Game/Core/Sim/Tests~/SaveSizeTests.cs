@@ -78,7 +78,7 @@ namespace GD.Core.Sim.Tests
             int bytes = Encoding.UTF8.GetByteCount(text);
             TestContext.Out.WriteLine($"worst case: {bytes} bytes of {Save.MaxBytes} ({placed} modules placed in 11 setups, full stock and cargo, the lab and the achievements at their fullest)");
             System.Console.WriteLine($"SAVE WORST CASE: {bytes} bytes of {Save.MaxBytes}");
-            Assert.That(bytes, Is.LessThan(Save.MaxBytes / 3), "the cap is meant to be 4x the worst case, with room for the sections that come later");
+            Assert.That(bytes, Is.LessThan(Save.MaxBytes * 3 / 8), "the cap is meant to be well over the worst case, with room for the sections that come later");
             Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");
         }
 

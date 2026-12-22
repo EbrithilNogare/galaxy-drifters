@@ -272,10 +272,44 @@ def _pickup(b):
         b.box(0, -.37, Z, .2, .26, .1, 'metal_mid', top='metal_black')        # the chute out to the hold
         for k in range(3): _rect(b, 0, -.3 - k * .07, .146, .16, .025, 'metal_light')
 
+# ---- Cloak: an eye that is shut, six blades over a violet pupil, and the xenon flask it burns
+def _ngon(n, r, turn=0.0): return [(r * math.cos(turn + k * 2 * math.pi / n), r * math.sin(turn + k * 2 * math.pi / n)) for k in range(n)]
+
+def _iris(b, r0, r1, z):
+    """Six blades: each starts at a side of the pupil (radius r0) and runs along the side before it out to the collar (r1)."""
+    p = hexagon(r0)
+    def out(k):                                                     # where the pupil's side k-1 .. k, drawn on, meets the collar
+        (ax, ay), (bx, by) = p[(k - 1) % 6], p[k % 6]
+        dx, dy = (bx - ax) / r0, (by - ay) / r0
+        t = -(bx * dx + by * dy) + math.sqrt((bx * dx + by * dy) ** 2 - r0 * r0 + r1 * r1)
+        return bx + dx * t, by + dy * t
+    for k in range(6):
+        q0, q1 = out(k), out(k + 1)
+        a = math.atan2(q0[1], q0[0]); mid = (r1 * math.cos(a + math.pi / 6), r1 * math.sin(a + math.pi / 6))
+        top = z + .018 * (k % 2)
+        b.prism([p[k], q0, mid, q1, p[(k + 1) % 6]], z - .05, top, 'metal_mid' if k % 2 else 'metal_dark')
+        n = (q1[0] - p[(k + 1) % 6][0], q1[1] - p[(k + 1) % 6][1]); l = math.hypot(*n); w = (n[1] / l * .014, -n[0] / l * .014)
+        e0, e1 = p[(k + 1) % 6], (p[(k + 1) % 6][0] + n[0] * .96, p[(k + 1) % 6][1] + n[1] * .96)
+        quad = [e0, e1, (e1[0] - w[0], e1[1] - w[1]), (e0[0] - w[0], e0[1] - w[1])]
+        b.decal([(x, y, z + .022) for x, y in quad], 'metal_light', (0, 0, 1))   # the ground edge of the blade
+
+def _cloak(b):
+    with b.at((-.08, .06, 0)):
+        with b.flat():
+            b.ring(_ngon(12, .33), _ngon(12, .285), Z, .24, 'metal_dark', top='metal_dark')
+            b.ring(_ngon(12, .345), _ngon(12, .3), .24, .262, 'mod_boost')
+            b.ring(_ngon(12, .33), _ngon(12, .285), .262, .32, 'metal_mid', top='metal')
+            b.prism(hexagon(.07), Z, .19, 'metal_black', top='mod_boost_glow')
+            _iris(b, .05, .285, .26)
+    b.lathe((.355, -.3, .13), (.355, .3, .13), [(0, .05), (.08, .085), (.44, .085), (.44, .09), (.56, .09), (.56, .085), (.92, .085), (1, .05)], 8,
+            ['metal_light', 'metal_light', 'mod_boost', 'mod_boost', 'mod_boost', 'metal_light', 'metal_light'], phase=math.pi / 8, cap0='metal_dark', cap1='metal_dark')
+    for y in (-.17, .17): b.box(.355, y, Z, .2, .05, .2, 'metal_dark')
+    b.box(.27, .06, Z, .1, .06, .07, 'metal_mid')                   # the feed into the collar
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
-           'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}}
+           'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak}}
 
 def module(kind, w, d, m4=False):
     def f(b):

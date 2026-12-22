@@ -86,7 +86,7 @@ namespace GD.Features.Achievements.View
             float label = big ? 1.6f : 1f, name = big ? 2.4f : 2f;   // a phone's words as large as the HUD's (docs/design-system.md)
             int pad = big ? 10 : 6, nameY = pad + (big ? 20 : 12), h = nameY + Mathf.CeilToInt(UiFont.Cap * name) + pad + 4;
             int w = Mathf.Max(big ? 240 : 150, UiFont.WidthUnits(a.Name, name) + 4 * pad), margin = big ? 16 : 10, key = big ? 84 : 44;   // key: the corner the web page's fullscreen key takes
-            var up = Mathf.Max(key, Mathf.CeilToInt(view.Hud.BottomUnder(Screen)) + margin);   // no panel of its own there: the sum of all of them
+            var up = Mathf.Max(key, Mathf.CeilToInt(Mathf.Max(view.Hud.BottomUnder(Screen), view.Hud.CornerTop)) + margin);   // no panel of its own there: the sum of all of them
             var card = Kit.Card(root.Art, root.Width - w - margin, root.Height - h - up, w, h, 6, FrameStyle.Tint(Palette.Gold, .9f, .2f));
             Kit.Text(card.transform, "Achievement", w / 2f, pad, Palette.Gold, label, .5f);
             Kit.Text(card.transform, a.Name, w / 2f, nameY, Palette.White, name, .5f);

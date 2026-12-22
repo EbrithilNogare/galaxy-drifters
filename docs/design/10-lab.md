@@ -43,7 +43,6 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Languages:** 100 pieces of a race's books start its topic (today one book); it takes 10 minutes (today 4 to 8 hours). It opens that race's stations and makes its chat plain English (`09-world.md` → Languages). The desk shows the count, `37/100`.
 - **Alien drops** reach the lab when alien ships exist (M8): `lab.drop` has no sender yet, `lab.book` neither. A drop topic tells what the drop is for and where it sells best.
 - **Recipes unlocked later by missions** (today by level only).
-- **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
 - **Lab level 9 and level 10** each open one new research.
 - **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).
 - **Sunlighter research** in the Halo: one topic per Halo system (`03-universe-zones.md`).

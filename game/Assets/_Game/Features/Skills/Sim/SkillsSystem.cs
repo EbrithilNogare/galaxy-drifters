@@ -73,6 +73,8 @@ namespace GD.Features.Skills.Sim
             plan.Pay(sim.World, ship, skill);
             tree.Known[skill] = true;
             tree.Count++;
+            var gives = plan.Skills[skill].Gives;
+            if (gives != null && Locker.Of(sim.World, ship).Items.Count(gives, 1) == 0) Locker.Of(sim.World, ship).Items.Add(gives, 1, 1);
             sim.Emit(new Event(SkillsFeature.Learned, ship, value: tree.Count));
             return null;
         }

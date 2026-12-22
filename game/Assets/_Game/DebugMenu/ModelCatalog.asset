@@ -425,6 +425,11 @@ MonoBehaviour:
     model: {fileID: 4604619417743038987, guid: 5e59ecbbfdddb48729a354088cf428bc, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Cloak 1x1
+    path: Gear/module_cloak_1x1.glb
+    model: {fileID: 74745006321515692, guid: b699f6110b226e41762a60a16fdbb1fc, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Generator 1x1
     path: Gear/module_generator_1x1.glb
     model: {fileID: 1438136119442948360, guid: ca68ee8147e4e77468f52cd9a66349ce, type: 3}

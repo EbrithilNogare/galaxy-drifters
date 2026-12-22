@@ -137,6 +137,7 @@ namespace GD.Features.Trade.Sim
             var parts = c.Type.Split(':');
             var module = parts.Length == 3 ? ModuleKind.Find(data, parts[1]) : null;
             if (module == null || !int.TryParse(parts[2], out var number) || Mark.Find(data, number) == null) return "That is not a module.";
+            if (module.Price == 0) return "Nobody buys this one.";   // it came with a skill
             var spares = sim.World.Spares;
             if (!spares.Has(c.Entity) || spares.Get(c.Entity).Free.Count(module.Id, number) < 1) return "You have none to spare: take it out of the ship first.";
             var owned = Locker.Of(sim.World, c.Entity).Items;

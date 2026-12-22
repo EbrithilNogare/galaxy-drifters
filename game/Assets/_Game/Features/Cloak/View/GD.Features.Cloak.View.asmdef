@@ -1,0 +1,14 @@
+{
+    "name": "GD.Features.Cloak.View",
+    "rootNamespace": "GD.Features.Cloak.View",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Cloak.Sim",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

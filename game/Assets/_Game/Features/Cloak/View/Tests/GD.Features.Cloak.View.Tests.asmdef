@@ -1,0 +1,29 @@
+{
+    "name": "GD.Features.Cloak.View.Tests",
+    "rootNamespace": "GD.Features.Cloak.View.Tests",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Cloak.Sim",
+        "GD.App.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Cloak.View",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

@@ -20,7 +20,7 @@
   {"id": "combat-8", "branch": "combat", "stat": "range", "step": 3, "at": [4,-3]},
   {"id": "combat-9", "branch": "combat", "stat": "range", "step": 3, "at": [4,-2]},
   {"id": "combat-10", "branch": "combat", "stat": "recharge", "step": 5, "at": [4,-1]},
-  {"id": "cloak", "branch": "combat", "name": "Cloak", "icon": "Cloak", "says": "30 seconds unseen for 20 xenon; firing ends it", "at": [5,-4]},
+  {"id": "cloak", "branch": "combat", "name": "Cloak", "icon": "Cloak", "says": "A module that hides your ship for 30 seconds: it burns 20 xenon, firing ends it", "at": [5,-4], "big": "cloak", "gives": "cloak", "needs": {"core": 10, "lens": 20}},
   {"id": "flight-1", "branch": "flight", "stat": "speed", "step": 3, "at": [0,-1]},
   {"id": "flight-2", "branch": "flight", "stat": "speed", "step": 3, "at": [0,-2]},
   {"id": "flight-3", "branch": "flight", "stat": "jump-charge", "step": -8, "at": [1,-2]},

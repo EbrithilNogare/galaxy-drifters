@@ -50,3 +50,5 @@ MonoBehaviour:
     model: {fileID: -5836693200970396107, guid: f6b8b4ceebc5d3b43aa2d6a7807c4c12, type: 3}
   - id: thruster
     model: {fileID: 3888879277882904152, guid: 4d7fc53276c904f48824a51762672e3d, type: 3}
+  - id: module_cloak_1x1
+    model: {fileID: 74745006321515692, guid: b699f6110b226e41762a60a16fdbb1fc, type: 3}

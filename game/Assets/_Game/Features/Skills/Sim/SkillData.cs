@@ -45,6 +45,8 @@ namespace GD.Features.Skills.Sim
         public string Name { get; }
         public string Says { get; }
         public string Big { get; }
+        /// <summary>The module that comes with a big skill (one, at mark 1, if the pilot has none), or null.</summary>
+        public string Gives { get; }
         /// <summary>A big skill's picture; a small one has its stat's.</summary>
         public string Icon { get; }
         /// <summary>Its place: the honeycomb's two axes (east, south-east); the sign is 0, 0.</summary>
@@ -74,6 +76,7 @@ namespace GD.Features.Skills.Sim
                 Big = f.String("big");
                 if (Array.IndexOf(Perks.BigIds(), Big) < 0) throw f.Bad("big", $"is \"{Big}\", which the game does not have");
             }
+            if (f.Has("gives")) Gives = f.String("gives");
             if (!f.Has("needs")) return;
             var needs = new List<(string, int)>();
             foreach (var n in f.Numbers("needs"))
@@ -88,6 +91,7 @@ namespace GD.Features.Skills.Sim
         {
             yield return ("skillbranches", Branch);
             if (Stat != null) yield return ("skillstats", Stat);
+            if (Gives != null) yield return ("modules", Gives);
             foreach (var n in Needs) yield return ("resources", n.Resource);
         }
 

@@ -1,0 +1,20 @@
+{
+    "name": "GD.Features.Cloak.Editor",
+    "rootNamespace": "GD.Features.Cloak.Editor",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Cloak.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Hud.View",
+        "GD.Features.Hud.Editor",
+        "GD.Features.Cloak.View"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}
