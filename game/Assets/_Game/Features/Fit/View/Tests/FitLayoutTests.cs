@@ -84,6 +84,37 @@ namespace GD.Features.Fit.View.Tests
             }
         }
 
+        static System.Collections.Generic.List<RawImage> ListPictures(Rig rig) =>
+            rig.Screen.GetComponentsInChildren<RawImage>(true).Where(i => i.name == "Picture" && i.texture && i.texture.name == "Module sheet").ToList();
+
+        [Test]
+        public void TheModuleInHandIsTheCardsPictureAtTheCardsSize()
+        {
+            var rig = Open();
+            var cards = ListPictures(rig);
+            rig.Screen.Input.Pick = (p, c) => -1;
+            rig.Screen.Input.OverList = (p, c) => true;
+            rig.Screen.Input.Press(FitInput.Origin.List, "laser", 1, new Vector2(500f, 0f), null);
+            rig.Screen.Input.Move(new Vector2(440f, 0f));
+            var ghost = rig.Screen.transform.Find("Ghost").GetComponentInChildren<RawImage>(true);
+            var card = cards.Single(c => c.uvRect == ghost.uvRect && !c.transform.IsChildOf(ghost.transform.parent));
+            Assert.AreSame(card.texture, ghost.texture);
+            Assert.That(Vector2.Distance(((RectTransform)card.transform).sizeDelta, ((RectTransform)ghost.transform).sizeDelta), Is.LessThan(.5f), "as large as on its card");
+        }
+
+        [Test]
+        public void ClosingTheScreenReleasesTheModulePictures()
+        {
+            var rig = Open();
+            var sheet = (RenderTexture)ListPictures(rig)[0].texture;
+            rig.Screen.Stop();
+            Assert.IsFalse(sheet, "the sheet's texture is gone with the last screen");
+            rig.Hud.Close();
+            rig.Hud.Open(FitView.Screen);
+            rig.Screen = rig.Hud.FrameRoot.GetComponentInChildren<FitScreen>();
+            Assert.IsNotEmpty(ListPictures(rig), "made again on the next opening");
+        }
+
         [Test]
         public void OnAPhoneKeysAndListTilesAreAtLeastAFingerTall()
         {

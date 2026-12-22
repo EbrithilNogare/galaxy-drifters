@@ -85,7 +85,10 @@ namespace GD.Features.Fit.View
             marks = null; picture = null;
         }
 
-        void OnDestroy() => FreePicture();
+        /// <summary>The screen is closed: its pictures of the ship and of the modules are released (the tests call it: Unity runs no OnDestroy in edit mode).</summary>
+        public void Stop() { FreePicture(); ModuleIcons.Release(this); }
+
+        void OnDestroy() => Stop();
 
         /// <summary>The floor keys, the tiles and modules on the ship, and the line under it: the part that changes with the layer and the module in hand.</summary>
         void BuildShip()

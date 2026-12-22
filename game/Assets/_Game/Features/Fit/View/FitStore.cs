@@ -77,8 +77,8 @@ namespace GD.Features.Fit.View
 
         static float SizeFactor(bool big) => big ? 1.6f : 1f;
         static int StoreWidth(int screen, bool big) => Mathf.RoundToInt(screen * (big ? .33f : .34f));
-        /// <summary>The share of a tile its picture takes across and down, and the side of the module in hand under the pointer (art units at size 1).</summary>
-        const float PictureAcross = .92f, PictureDown = .86f, GhostSide = 40f;
+        /// <summary>The share of a tile its picture takes across and down; the module in hand under the pointer is as large as that.</summary>
+        const float PictureAcross = .92f, PictureDown = .86f;
 
         /// <summary>The side of a tile and how many go across, in a list <paramref name="store"/> units wide.</summary>
         static (int tile, int cols, int pad, int gap) Grid(int store, float zoom, int tapMin, bool phone)
@@ -87,13 +87,14 @@ namespace GD.Features.Fit.View
             return ((inner - (cols - 1) * gap) / cols, cols, pad, gap);
         }
 
-        /// <summary>The most real pixels of the screen a module's picture takes across or down on this screen (a tile, or the module in hand).</summary>
+        /// <summary>The side of a tile of the list on this screen (art units).</summary>
+        int TileSide() => Grid(StoreWidth((int)root.sizeDelta.x, big), SizeFactor(big), view.Hud.TapMin, big).tile;
+
+        /// <summary>The most real pixels of the screen a module's picture takes across or down on this screen.</summary>
         float PicturePixels()
         {
             var canvas = GetComponentInParent<Canvas>();
-            var zoom = SizeFactor(big);
-            var tile = Grid(StoreWidth((int)root.sizeDelta.x, big), zoom, view.Hud.TapMin, big).tile;
-            return Mathf.Max(tile * PictureAcross, GhostSide * zoom) * (canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f);
+            return TileSide() * PictureAcross * (canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f);
         }
 
         /// <summary>The list: under each heading of the ship's sections (Inner, Engines, Lasers; docs/design/01-ship.md) the modules owned for it, each a tile of its real model. A tile is at least the phone's tap height.</summary>
@@ -181,9 +182,9 @@ namespace GD.Features.Fit.View
         void MakeGhost(string module, int mark)
         {
             KillGhost();
-            var size = Mathf.RoundToInt(GhostSide * zt);
-            ghost = Kit.Rect("Ghost", root, 0, 0, size, size);
-            Picture(ghost, module, mark, 0, 0, size, size);
+            var tile = TileSide();   // the card's own picture, at the card's size
+            ghost = Kit.Rect("Ghost", root, 0, 0, tile * PictureAcross, tile * PictureDown);
+            Picture(ghost, module, mark, 0, 0, tile * PictureAcross, tile * PictureDown);
             ghost.gameObject.SetActive(false);
         }
 

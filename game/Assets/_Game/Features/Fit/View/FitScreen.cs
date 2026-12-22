@@ -47,7 +47,7 @@ namespace GD.Features.Fit.View
             Backdrop.Show(root, MenuPattern.Blueprint);
             Input = new FitInput(this);
             foreach (var c in view.Data.Get(Category.Topic())) colours[c.Id] = Palette.Hex(c.Color);
-            ModuleIcons.Ensure(view, Wanted(), PicturePixels());
+            ModuleIcons.Ensure(view, this, Wanted(), PicturePixels());
             Build();
         }
 

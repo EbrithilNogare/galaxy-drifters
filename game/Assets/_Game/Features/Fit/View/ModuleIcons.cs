@@ -7,7 +7,7 @@ namespace GD.Features.Fit.View
     /// <summary>The 3D pictures of the modules on the Fit screen's list (decisions 2026-12-14: the list shows the modules as 3D items, not flat icons): every module model (data/modules.json <c>model</c>;
     /// Resources/FitModels.asset) rendered once into one sheet from above and the side at the angle of a part on a workbench, lit as the game lights its models. A tile shows a piece of the sheet on a RawImage
     /// (<see cref="TryGet"/>). Each model has a square cell of its own and fills it, and a cell has at least as many pixels as the biggest tile takes on the screen, so no picture is ever shown larger than it was drawn.
-    /// Made the first time a Fit screen opens and kept for the session, made again only when a screen needs bigger cells: one camera, one layer of Core.View's picture pool, let go a frame later (a camera's Render only asks for the picture).</summary>
+    /// Made when a Fit screen opens (again when one needs bigger cells) and released when the last one closes: one camera, one layer of Core.View's picture pool, let go a frame later (a camera's Render only asks for the picture).</summary>
     static class ModuleIcons
     {
         public const string Resource = "FitModels";
@@ -22,13 +22,16 @@ namespace GD.Features.Fit.View
         static readonly Dictionary<string, Rect> Uv = new Dictionary<string, Rect>();
         static ShipPicture pending;
         static int madeFrame, cell;
+        /// <summary>The screens that show the sheet now.</summary>
+        static readonly List<Object> Holders = new List<Object>();
 
         /// <summary>The pixels a cell needs to be shown <paramref name="tilePixels"/> wide or high without being enlarged, at most what keeps the sheet's longer side inside <see cref="MaxSide"/>.</summary>
         static int CellFor(float tilePixels, int columns, int rows) => Mathf.Min(Mathf.CeilToInt(tilePixels / (Fill * (1f + 2f * Margin))), MaxSide / Mathf.Max(columns, rows));
 
-        /// <summary>Renders the sheet when there is none, or its cells are too small for a tile <paramref name="tilePixels"/> (real pixels of the screen) large.</summary>
-        public static void Ensure(ViewContext view, IReadOnlyList<string> wanted, float tilePixels)
+        /// <summary>Renders the sheet when there is none, or its cells are too small for a tile <paramref name="tilePixels"/> (real pixels of the screen) large. <paramref name="holder"/> shows it until it calls <see cref="Release"/>.</summary>
+        public static void Ensure(ViewContext view, Object holder, IReadOnlyList<string> wanted, float tilePixels)
         {
+            if (!Holders.Contains(holder)) Holders.Add(holder);
             int columns = Mathf.Max(MinColumns, Mathf.CeilToInt(Mathf.Sqrt(wanted.Count))), rows = Mathf.Max(1, (wanted.Count + columns - 1) / columns);
             var need = CellFor(tilePixels, columns, rows);
             if ((sheet || pending != null) && need <= cell) return;
@@ -92,7 +95,15 @@ namespace GD.Features.Fit.View
             return Rect.MinMaxRect(x0, y0, x1, y1);
         }
 
-        /// <summary>Lets go of the sheet there is, to make a bigger one.</summary>
+        /// <summary><paramref name="holder"/> shows the sheet no more: with the last one gone its texture is released.</summary>
+        public static void Release(Object holder)
+        {
+            Holders.Remove(holder);
+            Holders.RemoveAll(h => !h);   // a screen destroyed in edit mode never called
+            if (Holders.Count == 0) Drop();
+        }
+
+        /// <summary>Lets go of the sheet there is, to make a bigger one or for good.</summary>
         static void Drop()
         {
             Settle(true);

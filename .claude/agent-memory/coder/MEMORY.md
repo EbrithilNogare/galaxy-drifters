@@ -7,6 +7,7 @@ How to work here, one short line each. Delete what no longer helps.
 - A trailing `&` in a background run ends it at once.
 
 ## Unity
+- An old complaint card may be fixed already: take the "before" picture first and say so.
 - Tests pass while nothing is drawn: take `node tools/unity.js shot` and open the picture.
 - `test` and `run` are `-nographics`: render tests and camera pictures need `shot` or the editor binary.
 - A failed compile leaves `game/Temp/UnityLockfile`: delete it only when no Unity process runs.
@@ -48,9 +49,8 @@ How to work here, one short line each. Delete what no longer helps.
 - `unity.js test` cannot filter: a temp static method in the feature's View/Tests folder calling `TestRunnerApi.Execute(new ExecutionSettings(new Filter{testMode=EditMode, groupNames={"ClassName"}}){runSynchronously=true})` with an `ICallbacks` that logs results, run by `unity.js run`, runs chosen test classes in ~15 s (delete it and its `.meta` after).
 - `GD_SHOTS=SettingsShot,LabShot node tools/unity.js shot` runs only those (in their order); a 3D-picture screen opened by a shot needs `IScreenPose.Pose`, else it shows its unframed first render.
 - URP renderScale (Settings quality 0.65/0.8) also scales cameras that draw into a RenderTexture: menu pictures smeared; Core.View `PictureStudio` forces 1 while a picture camera draws. HudShot.Crisp hides this (scale 1 in shots); to probe a scale, dump the picture's RT, not the shot (the GUI camera scales too).
-- A temp Editor probe needing URP types: add the URP asmdef refs to the feature's Editor asmdef for the run, restore after.
+- A temp Editor probe needing URP types: add the URP asmdef refs to the feature's Editor asmdef for the run, restore after. In View tests take `GameCamera`'s `.Camera` (`FindAnyObjectByType<Camera>()` may return a picture camera that dies on Close).
 - A shot of another station's shop: rename every Dock (`world.Docks.Get(id).Name = ...`), the shop is found by the dock's name; no travel needed.
-- View tests: `FindAnyObjectByType<Camera>()` may return a screen's picture camera that dies on Close; take `GameCamera`'s `.Camera`.
 - GitHub's Unity window is small (4:3): a View test sets its size (`hud.DrawThrough`); to try all tests there, make `UiRoot.ApplyScreen` apply 640x480 for one run, then restore.
 - Which surface owns a pixel: in a temp edit of the shot, set that submesh's material to null (magenta) or empty its triangles.
 - A model's lamp material in a 3D picture: `SetColor` on the HDR glow is linear (0.16 looks pale grey, 0.035 is dim); smooth metal shows lamps as white streaks (roughness .95 on a `ModelTint.Own` copy).
