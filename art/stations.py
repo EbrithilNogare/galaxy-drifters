@@ -74,7 +74,7 @@ def _crane(b):
 def _tower(b):
     """The control tower: a hexagonal stub with a band of windows, a dish on its roof."""
     b.prism(hexagon(1.6), -2.5, -.5, 'station_grey', top='station_white', inset=.1)
-    b.prism(hexagon(1.7), -.5, 0, 'glass_dark', top='station_white')
+    b.prism(hexagon(1.7), -.52, 0, 'glass_dark', top='station_white')
     with b.allow_clip():                                                 # lit window blocks set through the glass band
         for k in range(6):
             a = k * math.pi / 3 + math.pi / 6
@@ -98,7 +98,7 @@ JOINTS = {'truss', 'corridor', 'minipod', 'tower'}   # set into what they join o
 P = {k: part_def('st_' + k, f, allow_clip=k in JOINTS) for k, f in (('hab', _hab), ('truss', _truss), ('solar', _solar), ('radiator', _radiator), ('tank', _tank),
                                               ('containers', _containers), ('crane', _crane), ('tower', _tower))}
 
-LIFT = .004      # a placed part stands 3 cm proud of the deck or ring it sits in, so two tops never share a plane (they would flicker)
+LIFT = .016      # a placed part stands 9 cm proud of the deck or ring it sits in, so two tops never share a plane (they would flicker)
 
 def put(b, part, x, y, rz=0.0, scale=(1, 1, 1), z=TOP):
     b.place(P[part], (x, y, z + LIFT), rz, scale)
@@ -124,14 +124,14 @@ def dock(b, pts, z=TOP, lamps=3.0):
         nx, ny = -(y1 - y0) / L, (x1 - x0) / L
         mx, my = (x0 + x1) / 2 - nx * .5, (y0 + y1) / 2 - ny * .5
         with b.at((mx, my, z), rz=a):
-            b.decal([(-L / 2 + .6, -.12, .01), (L / 2 - .6, -.12, .01), (L / 2 - .6, .12, .01), (-L / 2 + .6, .12, .01)], 'hazard', (0, 0, 1))
+            b.decal([(-L / 2 + .6, -.12, .02), (L / 2 - .6, -.12, .02), (L / 2 - .6, .12, .02), (-L / 2 + .6, .12, .02)], 'hazard', (0, 0, 1))
         for k in range(1, int(L / lamps)):
             t = k / int(L / lamps)
             b.box(x0 + (x1 - x0) * t - nx * 1.0, y0 + (y1 - y0) * t - ny * 1.0, z, .25, .25, .06, 'lamp_y')
     r = min(max(p[0] for p in pts) - min(p[0] for p in pts), max(p[1] for p in pts) - min(p[1] for p in pts)) * .28
     o, i = hexagon(r, cx, cy, math.pi / 6), hexagon(r - .3, cx, cy, math.pi / 6)
     for k in range(6):
-        b.decal([(*o[k], z + .01), (*o[(k + 1) % 6], z + .01), (*i[(k + 1) % 6], z + .01), (*i[k], z + .01)], 'hazard', (0, 0, 1))
+        b.decal([(*o[k], z + .02), (*o[(k + 1) % 6], z + .02), (*i[(k + 1) % 6], z + .02), (*i[k], z + .02)], 'hazard', (0, 0, 1))
     b.anchor('dock', (cx, cy, z))
 
 # ---------------------------------------------------------------- the four human looks (150 cells across: more than a screen)
@@ -229,12 +229,12 @@ def _berths(b):
         for k in range(6):
             b.decal([(*o[k], -.88), (*o[(k + 1) % 6], -.88), (*i[(k + 1) % 6], -.88), (*i[k], -.88)], 'hazard', (0, 0, 1))
         for dx in (-2.4, 2.4):
-            for dy in (-1.9, 3.1): b.box(x + dx * .95, dy, -.9, .22, .22, .06, 'light_blue')
+            for dy in (-1.9, 3.1): b.box(x + dx * .95, dy, -.91, .22, .22, .07, 'light_blue')
         b.box(x + 1.6, -2.7, -.9, .35, 1.6, .25, 'furn_yellow')                        # the fuel arm
         b.box(x + 1.6, -1.95, -.9, .6, .3, .35, 'furn_yellow', top='hazard')
     b.box(0, -3.4, -.9, MOD_L - 1.0, 1.0, .75, 'station_white', top='station_grey', bevel=.08)      # the hangar wall
     for x in (-4.0, 0.0, 4.0): b.decal([(x - 1.2, -2.89, -.85), (x + 1.2, -2.89, -.85), (x + 1.2, -2.89, -.25), (x - 1.2, -2.89, -.25)], 'metal_black', (0, 1, 0))
-    for k in range(6): b.box(-5 + k * 2, 3.6, -.9, .25, .25, .06, 'lamp_y')
+    for k in range(6): b.box(-5 + k * 2, 3.6, -.91, .25, .25, .07, 'lamp_y')
 
 def _yard(b):
     """Cargo yard: container stacks and a folded crane on a dark deck."""
@@ -459,13 +459,13 @@ def tube(b, p0, p1, r, m='station_hull', band='metal_black', every=5.0, segs=8):
 def stripe(b, x0, y0, x1, y1, z, w, m):
     """A flat painted line."""
     L = math.hypot(x1 - x0, y1 - y0)
-    with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .01), rz=math.atan2(y1 - y0, x1 - x0)):
+    with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .018), rz=math.atan2(y1 - y0, x1 - x0)):
         b.decal([(-L / 2, -w / 2, 0), (L / 2, -w / 2, 0), (L / 2, w / 2, 0), (-L / 2, w / 2, 0)], m, (0, 0, 1))
 
 def dashes(b, x0, y0, x1, y1, z, n, wid=.3, m='station_window', fill=.55, dark=0.0):
     """A row of flat marks: windows in a roof, lane marks."""
     L = math.hypot(x1 - x0, y1 - y0); s = L / n
-    with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .012), rz=math.atan2(y1 - y0, x1 - x0)):
+    with b.at(((x0 + x1) / 2, (y0 + y1) / 2, z + .02), rz=math.atan2(y1 - y0, x1 - x0)):
         for k in range(n):
             c = -L / 2 + (k + .5) * s; h = s * fill / 2
             b.decal([(c - h, -wid / 2, 0), (c + h, -wid / 2, 0), (c + h, wid / 2, 0), (c - h, wid / 2, 0)], 'window_glass' if LIT.random() < dark else m, (0, 0, 1))
@@ -530,7 +530,7 @@ def rooms(b, q, cols, m='station_dark', h=.9):
     b.prism(q, ZT - 1.1, z, m, top='station_hull', bevel=.15)
     for i in range(2):                                          # a roof plate or two replaced in darker steel
         j = LIT.randrange(cols); u0 = LIT.choice((.2, .58))
-        b.decal([(*P(u, v), z + .004) for u, v in ((u0, (j + .1) / cols), (u0 + .2, (j + .1) / cols), (u0 + .2, (j + .9) / cols), (u0, (j + .9) / cols))], 'station_dark', (0, 0, 1))
+        b.decal([(*P(u, v), z + .016) for u, v in ((u0, (j + .1) / cols), (u0 + .2, (j + .1) / cols), (u0 + .2, (j + .9) / cols), (u0, (j + .9) / cols))], 'station_dark', (0, 0, 1))
     stripe(b, *P(.5, .05), *P(.5, .95), z, .55, 'station_dark')
     for j in range(1, cols):
         for u0, u1 in ((.08, .44), (.56, .92)): stripe(b, *P(u0, j / cols), *P(u1, j / cols), z, .13, 'station_dark')
