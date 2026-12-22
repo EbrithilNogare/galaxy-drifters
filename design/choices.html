@@ -54,14 +54,24 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'music',card:'#260',name:'Music, round 2: deep background only',
- q:'After your note: no rises, no bells, no melody. Only a deep bass and dark background noise that stay the same all the time. Each loop is a minute long. Listen with headphones or real speakers: a phone speaker cannot play most of it.',
+{id:'music',card:'#260',name:'Music: deep background only',
+ q:'After your note: no rises, no bells, no melody. Only a deep bass and dark background noise that stay the same all the time. Each loop is about a minute long. A to D are from before, E to N are the ten new ones. No need to pick one yet: write in the notes which come close and what is wrong with them. Listen with headphones or real speakers: a phone speaker cannot play most of it.',
  slots:[{id:'deep',label:'Pick for the background'}],
  variants:[
  {id:'deep',name:'Deep space',audio:'deep.wav',what:'One very low bass tone with a second one quietly above it, and a dark rumble under both.',judge:'Recommended on paper: it is the steadiest, with the bass clearly in front.'},
  {id:'hull',name:'Inside the hull',audio:'hull.wav',what:'The low hum of a ship and the air in its vents.',judge:'The most background noise of the four, and the easiest to hear on small speakers. More ship than space.'},
  {id:'rumble',name:'Rumble',audio:'rumble.wav',what:'Almost only dark noise, like far thunder that never comes, with a trace of bass.',judge:'The least like music.'},
  {id:'abyss',name:'Abyss',audio:'abyss.wav',what:'Three low tones that slowly rub against each other, hardly any noise.',judge:'The heaviest bass, a little threatening. It moves slowly by itself, but never rises.'}
+ ,{id:'blackhole',name:'Black hole',audio:'blackhole.wav',what:'Two tones so close together that they throb about once a second, a little rough. Hardly any noise.',judge:'The lowest and heaviest.'}
+ ,{id:'solarwind',name:'Solar wind',audio:'solarwind.wav',what:'Mostly a steady stream of air, brighter than the others, over a soft bass.',judge:'The most noise you can hear, and the best one on small speakers.'}
+ ,{id:'engine',name:'Far engine',audio:'engine.wav',what:'A low hum that trembles quickly, like a big engine many walls away.',judge:'More ship than space.'}
+ ,{id:'tunnel',name:'Hollow pipe',audio:'tunnel.wav',what:'Noise that rings like a very long empty tube, with no real tone.',judge:'Cold and empty.'}
+ ,{id:'submarine',name:'Under pressure',audio:'submarine.wav',what:'Dull and thick, as if deep under water, with a sub-bass below.',judge:'Feels closed in, not wide.'}
+ ,{id:'reactor',name:'Reactor',audio:'reactor.wav',what:'An electric hum with an edge, like a transformer.',judge:'The hardest and most technical.'}
+ ,{id:'nebula',name:'Nebula',audio:'nebula.wav',what:'Noise tuned to five deep tones, so it is half wind and half chord. It never changes.',judge:'The softest and widest, the closest to music.'}
+ ,{id:'waves',name:'Dark sea',audio:'waves.wav',what:'Noise that slowly opens and closes, like a far sea at night. The loudness stays almost the same.',judge:'The one with the most movement.'}
+ ,{id:'giants',name:'Sleeping giants',audio:'giants.wav',what:'A deep fifth with a breath of noise above it, like a choir too low to have words.',judge:'The most solemn.'}
+ ,{id:'silence',name:'Near silence',audio:'silence.wav',what:'One very low tone, a breath of rumble, and half as loud as the rest.',judge:'For leaving nearly all the room to the sounds of the game.'}
  ]}
 ];
 const $=id=>document.getElementById(id);
