@@ -49,39 +49,28 @@ namespace GD.Features.Map.View
 
         int[] RouteTo(int system) => here >= 0 && system >= 0 && system != here && orderFlags.Exists(f => f.System == plan.Systems[system].Id) ? plan.Route(here, system) : null;
 
-        /// <summary>What a flag on a low stage keeps off: every star's marks and name, the title and the chips (the flags before it are added as they are made).</summary>
-        readonly List<Box> keep = new List<Box>();
-
         /// <summary>The flags of the galaxy shown, on top of its stars.</summary>
         void Flags(Vector2[] where)
         {
-            keep.Clear();
-            if (Low)
-            {
-                var k = MapGeometry.StarScale(big);
-                foreach (var s in plan.SystemsOf(plan.Galaxies[st.GalaxyShown].Id)) keep.Add(MapGeometry.RingBox(where[s].x, where[s].y, k));
-                foreach (var (_, r, _) in starNames) keep.Add(new Box(r.x, r.y, r.width, r.height));
-                keep.Add(new Box(0f, 0f, 200f, 52f));   // the galaxy's name
-                if (orderFlags.Count > 0) { var x = ChipLayout(null); keep.Add(new Box(x, 14f, W - x, tapMin)); }
-            }
             foreach (var spot in spots)
                 if (plan.Systems[spot.System].Galaxy == plan.Galaxies[st.GalaxyShown].Id) Flag(layer, spot, where[spot.System]);
         }
 
+        /// <summary>The width of the "x3" of a flag with several orders, 0 for one.</summary>
+        float FlagCountWidth(FlagSpot spot) => spot.Count > 1 ? UiFont.WidthUnits("x" + spot.Count, ts) : 0f;
+
         /// <summary>One flag: a pole from the star and a glass tag in the kind's colour with its icon, and the count when several orders are there; its press picks the system (at least a finger wide on a phone). On a desktop the tag stands
-        /// over its star; on a low stage it takes a free spot round it, so it hides no other star or name (<see cref="MapGeometry.FlagSpotFor"/>).</summary>
+        /// over its star; on a low stage it takes a free spot round it, so it hides no other star or name (<see cref="MapLabels"/>).</summary>
         void Flag(Transform parent, FlagSpot spot, Vector2 p)
         {
             var colour = FlagColour(spot.Kind);
             bool low = Low, picked = spot.System == st.SystemPicked;
-            float words = spot.Count > 1 ? UiFont.WidthUnits("x" + spot.Count, ts) : 0f;
-            var (w, h) = MapGeometry.FlagTag(low, big, tapMin, ts, words);
+            var (w, h) = MapGeometry.FlagTag(low, big, tapMin, ts, FlagCountWidth(spot));
             var ink = picked ? Palette.Chosen : Palette.A(colour, spot.Tracked ? 1f : .8f);
             float x, y, pole = h + 8 * ts;
             if (low)
             {
-                var free = MapGeometry.FlagSpotFor(p.x, p.y, MapGeometry.StarScale(big), w, h, keep, new Box(0f, 0f, MapGeometry.PlateColumn(W, H, Keys).X, H));
-                keep.Add(free);
+                var free = laidTags[spot.System].Value;
                 x = free.X; y = free.Y;
                 var line = Kit.Rect("Pole", parent, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>();
                 line.raycastTarget = false;

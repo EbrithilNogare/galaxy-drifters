@@ -75,56 +75,130 @@ namespace GD.Features.Map.Tests
         // a name is never wider than this in the game's font (the widest of the star names is under 6.4 a letter at size 1)
         static float Wide(string words, float size) => 6.5f * words.Length * size;
 
+        const float K = 1.5f, Ts = 1.6f, Cap = 7f * Ts, TapMin = 56f;
+
+        /// <summary>The words of the Galaxy level on a low stage as the screen lays them out, and what is wrong with them.</summary>
+        static int Lay(MapPlan plan, Galaxy g, float w, float h, float keys, int here, int picked, ICollection<int> flagged, List<string> bad, string what)
+        {
+            float chips = flagged.Count > 0 ? w - keys - 28 - 420 : w;   // the five order chips at the top, left of the level keys
+            var column = MapGeometry.PlateColumn(w, h, keys);
+            var fit = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, true, keys, chips));
+            var systems = plan.SystemsOf(g.Id);
+            var stars = new MapLabels.Star[systems.Length];
+            var pick = -1;
+            for (var i = 0; i < systems.Length; i++)
+            {
+                var s = systems[i];
+                var (px, py) = plan.Position(s);
+                var (x, y) = fit.At(px, py);
+                stars[i] = new MapLabels.Star { X = x, Y = y, Name = Wide(plan.Systems[s].Name, Ts), Here = s == here ? Wide("You are here", Ts * .9f) : 0f, Tag = flagged.Contains(s) ? MapGeometry.FlagTag(true, true, TapMin, Ts, Wide("x2", Ts)).w : 0f };
+                if (s == picked) pick = i;
+            }
+            var th = MapGeometry.FlagTag(true, true, TapMin, Ts, 0f).h;
+            var fixedWords = new List<Box> { new Box(0, 0, 24 + Wide(g.Name, 2.4f), 34) };
+            if (flagged.Count > 0) fixedWords.Add(new Box(chips, 14, w - chips, TapMin));
+            var stage = new Box(0, 0, column.X, h);
+            var laid = MapLabels.Place(stars, pick, K, Cap, th, fixedWords, stage, fit.Used.MidX, fit.Used.MidY);
+
+            var words = new List<(string, Box)>();
+            for (var i = 0; i < fixedWords.Count; i++) words.Add((i == 0 ? "the title" : "the chips", fixedWords[i]));
+            var names = 0;
+            for (var i = 0; i < systems.Length; i++)
+            {
+                var id = plan.Systems[systems[i]].Id;
+                var ring = MapGeometry.RingBox(stars[i].X, stars[i].Y, K);
+                if (ring.Right > column.X) bad.Add($"{what}: the star {id} lies under the plate");
+                if (ring.X < 0 || ring.Bottom > h) bad.Add($"{what}: the star {id} is off the stage");
+                var must = i == pick || stars[i].Here > 0f;
+                if (laid.Words[i] is Box name)
+                {
+                    names++;
+                    words.Add(("the name of " + id, name));
+                    if (!MapLabels.Own(stars, i, name)) { if (must) forced++; else bad.Add($"{what}: the name of {id} stands nearer to another star"); }
+                    if (name.X < 0 || name.Right > column.X || name.Y < 0 || name.Bottom > h) bad.Add($"{what}: the name of {id} leaves the stage");
+                }
+                else if (must) bad.Add($"{what}: the name of {id} is not drawn");
+                if (stars[i].Tag > 0f)
+                {
+                    if (!(laid.Tags[i] is Box tag)) { bad.Add($"{what}: {id} has no flag"); continue; }
+                    words.Add(("the flag of " + id, tag));
+                    if (tag.X < 0 || tag.Y < 0 || tag.Right > w || tag.Bottom > h) bad.Add($"{what}: the flag of {id} is off the stage");
+                    for (var o = 0; o < systems.Length; o++)
+                        if (o != i && tag.Overlaps(MapGeometry.RingBox(stars[o].X, stars[o].Y, K))) bad.Add($"{what}: the flag of {id} covers the star {plan.Systems[systems[o]].Id}");
+                }
+            }
+            if (pick >= 0)
+            {
+                var star = stars[pick];
+                var (_, r) = MapGeometry.HexAround(star.X, star.Y, K, laid.Words[pick] ?? default);
+                if (star.X + r * .866f > column.X + 1f) bad.Add($"{what}: the picked hexagon reaches under the plate by {star.X + r * .866f - column.X:0}");
+            }
+            for (var i = 0; i < words.Count; i++)
+                for (var j = i + 1; j < words.Count; j++)
+                    if (words[i].Item2.Overlaps(words[j].Item2) && !(words[i].Item1 == "the title" && words[j].Item1 == "the chips")) bad.Add($"{what}: {words[i].Item1} lies on {words[j].Item1}");
+            return names;
+        }
+
+        static int forced;
+
+        static readonly (string name, float w, float h, float keys)[] Phones = { ("2532x1170", 1202, 475, 56), ("2340x1080", 1106, 430, 56), ("844x390", 780, 280, 56) };
+
         [Test]
-        public void OnAPhoneNoFlagHidesANeighbourAndNoStarLiesUnderThePlate()
+        public void OnAPhoneNoTwoWordsLieOnEachOtherAndTheNamesThatMatterAreDrawn()
         {
             var (plan, _) = Game();
             var bad = new List<string>();
-            var checkedSystems = 0;
-            foreach (var (name, w, h, big, keys) in Stages)
+            var laid = 0;
+            foreach (var (name, w, h, keys) in Phones)
             {
-                if (!MapGeometry.Low(w, h, big)) continue;
-                float k = MapGeometry.StarScale(big), ts = 1.6f, cap = 7 * ts, tapMin = 56;
-                var column = MapGeometry.PlateColumn(w, h, keys);
-                var chips = w - keys - 28 - 420;   // the five order chips at the top, left of the level keys
+                Assert.That(MapGeometry.Low(w, h, true), Is.True, name);
                 foreach (var g in plan.Galaxies)
                 {
-                    var fit = GalaxyFit.Of(plan, g.Id, MapGeometry.GalaxyRoom(w, h, big, keys, chips));
                     var systems = plan.SystemsOf(g.Id);
-                    foreach (var s in systems)
-                    {
-                        checkedSystems++;
-                        var (px, py) = plan.Position(s);
-                        var (x, y) = fit.At(px, py);
-                        var label = MapGeometry.NameBox(x, y, k, Wide(plan.Systems[s].Name, ts), cap);
-                        foreach (var (what, box) in new[] { ("star", MapGeometry.RingBox(x, y, k)), ("name", label) })
-                        {
-                            if (box.Right > column.X) bad.Add($"{name}: the {what} of {plan.Systems[s].Id} lies under the plate by {box.Right - column.X:0}");
-                            if (box.X < 0 || box.Bottom > h) bad.Add($"{name}: the {what} of {plan.Systems[s].Id} is off the stage");
-                        }
-                        var (_, r) = MapGeometry.HexAround(y, k, label);   // the picked star's hexagon
-                        if (x + r * .866f > column.X) bad.Add($"{name}: the hexagon of {plan.Systems[s].Id} reaches under the plate by {x + r * .866f - column.X:0}");
-                        if (x - r * .866f < 0) bad.Add($"{name}: the hexagon of {plan.Systems[s].Id} is off the stage");
-                        var keep = new List<Box> { new Box(chips, 14, w - chips, tapMin), new Box(0, 0, 200, 52) };
-                        var others = new List<(string, Box)>();
-                        foreach (var o in systems)
-                        {
-                            var (qx, qy) = plan.Position(o);
-                            var (ox, oy) = fit.At(qx, qy);
-                            var ring = MapGeometry.RingBox(ox, oy, k);
-                            var words = MapGeometry.NameBox(ox, oy, k, Wide(plan.Systems[o].Name, ts), cap);
-                            keep.Add(ring); keep.Add(words);
-                            if (o != s) { others.Add((plan.Systems[o].Id + "'s ring", ring)); others.Add((plan.Systems[o].Id + "'s name", words)); }
-                        }
-                        var (tw, th) = MapGeometry.FlagTag(true, big, tapMin, ts, Wide("x2", ts));   // the widest tag: with a count of two orders or more
-                        var tag = MapGeometry.FlagSpotFor(x, y, k, tw, th, keep, new Box(0, 0, column.X, h));
-                        foreach (var (what, box) in others) if (tag.Overlaps(box)) bad.Add($"{name}: the flag of {plan.Systems[s].Id} covers {what} by {tag.Shared(box):0}");
-                        if (tag.X < 0 || tag.Y < 0 || tag.Right > w || tag.Bottom > h) bad.Add($"{name}: the flag of {plan.Systems[s].Id} is off the stage");
-                    }
+                    var n = systems.Length;
+                    // orders in no system, or in three of them: every third of the way round
+                    var orders = new List<int[]> { new int[0] };
+                    for (var shift = 0; shift < (n + 2) / 3; shift++) orders.Add(new[] { systems[shift], systems[(shift + n / 3) % n], systems[(shift + 2 * n / 3) % n] });
+                    if (g.Id == "milky") orders.Add(new[] { plan.SystemIndex("sol"), plan.SystemIndex("fence"), plan.SystemIndex("sieve") });
+                    foreach (var flagged in orders)
+                        for (var here = -1; here < n; here++)
+                            for (var picked = -1; picked < n; picked++)
+                            {
+                                Lay(plan, g, w, h, keys, here < 0 ? -1 : systems[here], picked < 0 ? -1 : systems[picked], flagged, bad,
+                                    $"{name} {g.Id} here {(here < 0 ? "-" : plan.Systems[systems[here]].Id)} picked {(picked < 0 ? "-" : plan.Systems[systems[picked]].Id)} orders {flagged.Length}:{(flagged.Length > 0 ? plan.Systems[flagged[0]].Id : "")}");
+                                laid++;
+                            }
                 }
             }
-            Assert.That(checkedSystems, Is.EqualTo(3 * plan.Systems.Length));
-            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            Assert.That(laid, Is.GreaterThan(3000));
+            TestContext.Progress.WriteLine($"names that must be drawn and found no place by their own star: {forced} in {laid} layouts");
+            Assert.That(bad, Is.Empty, bad.Count + " wrong of " + laid + "\n" + string.Join("\n", bad.GetRange(0, System.Math.Min(40, bad.Count))));
+        }
+
+        [Test]
+        public void HowManyNamesAPhoneDraws()
+        {
+            var (plan, _) = Game();
+            var sol = plan.SystemIndex("sol");
+            var orders = new[] { sol, plan.SystemIndex("fence"), plan.SystemIndex("sieve") };
+            foreach (var (name, w, h, keys) in Phones)
+                foreach (var g in plan.Galaxies)
+                {
+                    var bad = new List<string>();
+                    var total = plan.SystemsOf(g.Id).Length;
+                    var none = Lay(plan, g, w, h, keys, sol, -1, new int[0], bad, name);
+                    var withOrders = Lay(plan, g, w, h, keys, sol, -1, g.Id == "milky" ? orders : new int[0], bad, name);
+                    TestContext.Progress.WriteLine($"{name} {g.Id}: {none} of {total} names, {withOrders} with orders");
+                    Assert.That(none, Is.GreaterThanOrEqualTo(h < 400 ? total / 3 : total * 2 / 3), name + " " + g.Id);
+                }
+        }
+
+        [Test]
+        public void ASmallWindowOfFourToThreeIsNotAPhoneStage()
+        {
+            Assert.That(MapGeometry.Low(736, 372, false), Is.True);
+            Assert.That(MapGeometry.Low(576, 402, false), Is.False, "too narrow for a column of its own");
+            Assert.That(MapGeometry.Low(1307, 693, false), Is.False);
         }
     }
 }

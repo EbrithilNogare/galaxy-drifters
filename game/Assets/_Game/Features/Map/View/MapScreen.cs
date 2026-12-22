@@ -103,7 +103,7 @@ namespace GD.Features.Map.View
                 icon.color = level == st.Level ? Palette.White : Palette.Ink;
                 key.gameObject.AddComponent<MapKeyName>().Init(chrome, LevelNames[level], new Vector2(x - 8, 14 + i * (k + gap) + k / 2f), ts, () => Show(level));
             }
-            if (st.Level != MapState.Galaxy || st.SystemPicked >= 0) return;   // the legend of the dashed links; the card sits there when one is open
+            if (st.Level != MapState.Galaxy || st.SystemPicked >= 0 || Low) return;   // the legend of the dashed links; the card sits there when one is open, and a low stage gives its room to the galaxy
             var legend = Kit.Rect("Legend", chrome, 14, H - 20 * ts, 10, 10);
             var lines = Kit.Rect("Dash", legend, 0, 5, 26, 2).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;

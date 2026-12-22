@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD.Features.Map.Sim;
 using GD.UI;
 using UnityEngine;
@@ -20,8 +21,11 @@ namespace GD.Features.Map.View
         /// <summary>The width of the level keys at the right.</summary>
         int Keys => big ? tapMin : 40;
 
-        /// <summary>A stage as low as a phone's: the plate has a column of its own and the flags find a free spot between the stars.</summary>
+        /// <summary>A stage as low and wide as a phone's: the plate has a column of its own, and the flags and names find free spots between the stars (<see cref="MapLabels"/>).</summary>
         bool Low => MapGeometry.Low(W, H, big);
+
+        /// <summary>On a low stage, for each system: where its words and its flag's tag stand (null: not drawn). Null on a high stage, where every name stands under its star.</summary>
+        Box?[] laidWords, laidTags;
 
         /// <summary>Puts one galaxy's stars and links into <paramref name="parent"/>, scaled to fit the room and centred in it; returns where a system of it is. <paramref name="px"/>: real pixels per unit of the parent.</summary>
         Vector2[] Draw(Transform parent, int g, in Box room, bool detail, float px, out Rect used)
@@ -56,11 +60,43 @@ namespace GD.Features.Map.View
             galaxyCentre = used.center;
             galaxyWidth = used.width;
             Say(layer, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
-            Say(layer, Charted(gal) ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
+            if (!Low || !Charted(gal)) Say(layer, Charted(gal) ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
             starWhere = where;
+            LayWords(g, where, chips);
             RouteLines(where);
             foreach (var s in plan.SystemsOf(gal.Id)) Star(layer, s, where[s], Charted(gal), true);
             Flags(where);
+        }
+
+        /// <summary>The words and tags of a low stage, so that none lies on another.</summary>
+        void LayWords(int g, Vector2[] where, float chips)
+        {
+            laidWords = laidTags = null;
+            if (!Low) return;
+            var gal = plan.Galaxies[g];
+            var systems = plan.SystemsOf(gal.Id);
+            var charted = Charted(gal);
+            var input = new MapLabels.Star[systems.Length];
+            var picked = -1;
+            for (var i = 0; i < systems.Length; i++)
+            {
+                var s = systems[i];
+                var spot = FlagBoard.At(spots, s);
+                input[i] = new MapLabels.Star
+                {
+                    X = where[s].x, Y = where[s].y,
+                    Name = charted ? UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts) : 0f,
+                    Here = charted && s == here ? UiFont.WidthUnits("You are here", ts * .9f) : 0f,
+                    Tag = spot == null ? 0f : MapGeometry.FlagTag(true, big, tapMin, ts, FlagCountWidth(spot)).w,
+                };
+                if (s == st.SystemPicked) picked = i;
+            }
+            var taken = new List<Box> { new Box(0f, 0f, 24f + UiFont.Width(gal.Name, big ? 2.4f : 2f), 34f) };   // the title
+            if (orderFlags.Count > 0) taken.Add(new Box(chips, 14f, W - chips, tapMin));
+            var stage = new Box(0f, 0f, MapGeometry.PlateColumn(W, H, Keys).X, H);
+            var laid = MapLabels.Place(input, picked, MapGeometry.StarScale(big), UiFont.Cap * ts, MapGeometry.FlagTag(true, big, tapMin, ts, 0f).h, taken, stage, galaxyCentre.x, galaxyCentre.y);
+            laidWords = new Box?[plan.Systems.Length]; laidTags = new Box?[plan.Systems.Length];
+            for (var i = 0; i < systems.Length; i++) { laidWords[systems[i]] = laid.Words[i]; laidTags[systems[i]] = laid.Tags[i]; }
         }
 
         /// <summary>The name of a star and "You are here" under it, as a box (no size in a galaxy with no names).</summary>
@@ -97,27 +133,29 @@ namespace GD.Features.Map.View
                 var ring = Ring(parent, p.x, p.y, 22 * k, 22 * k, .07f, Palette.Holo);
                 Pulse(ring, 22 * k);
             }
-            if (full && s == st.SystemPicked)
+            if (!full) return;
+            var words = laidWords == null ? WordsOf(s, p, k, charted) : laidWords[s];   // under the star, on a low stage wherever there is room (or nowhere)
+            if (s == st.SystemPicked)
             {
-                (hexY, hexR) = MapGeometry.HexAround(p.y, k, WordsOf(s, p, k, charted));
+                (hexY, hexR) = MapGeometry.HexAround(p.x, p.y, k, words ?? MapGeometry.NameBox(p.x, p.y, k, 0f, 0f));
                 chase = MapHexChase.Make(parent, p.x, hexY, hexR, k, Palette.Holo);
                 chase.At(clock);
             }
-            if (full && charted)
+            if (charted && words is Box at)
             {
                 var name = node.Name.ToUpperInvariant();
-                var label = Say(parent, name, p.x, p.y + 17 * k, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
+                var label = Say(parent, name, at.MidX, at.Y, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
                 label.name = "Name " + node.Id;
                 var wide = UiFont.WidthUnits(name, ts);
-                starNames.Add((label, new Rect(p.x - wide / 2f, p.y + 17 * k, wide, UiFont.Cap * ts), s));
+                starNames.Add((label, new Rect(at.MidX - wide / 2f, at.Y, wide, UiFont.Cap * ts), s));
                 if (s == here)
                 {
-                    var here0 = Say(parent, "You are here", p.x, p.y + 17 * k + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
+                    var here0 = Say(parent, "You are here", at.MidX, at.Y + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
                     var w2 = UiFont.WidthUnits("You are here", ts * .9f);
-                    starNames.Add((here0, new Rect(p.x - w2 / 2f, p.y + 17 * k + UiFont.Cap * ts + 4, w2, UiFont.Cap * ts * .9f), s));
+                    starNames.Add((here0, new Rect(at.MidX - w2 / 2f, at.Y + UiFont.Cap * ts + 4, w2, UiFont.Cap * ts * .9f), s));
                 }
             }
-            if (full) Hit(parent, p.x, p.y, 44 * k, () => { st.SystemPicked = s; Build(); });
+            Hit(parent, p.x, p.y, 44 * k, () => { st.SystemPicked = s; Build(); });
         }
     }
 }

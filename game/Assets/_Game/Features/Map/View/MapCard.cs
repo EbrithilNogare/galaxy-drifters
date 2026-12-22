@@ -12,7 +12,7 @@ namespace GD.Features.Map.View
         {
             if (st.Level == MapState.Galaxy && st.SystemPicked >= 0) SystemPlate(st.SystemPicked);
             else if (st.Level == MapState.Universe && st.GalaxyPicked >= 0) GalaxyCard(st.GalaxyPicked);
-            else if (st.Level == MapState.Universe)   // the strip the galaxies leave free says what to do
+            else if (st.Level == MapState.Universe && !Low)   // the strip the galaxies leave free says what to do (a phone has none: the line under the title says it)
             {
                 var card = Open(out var w);
                 var y = Paragraph(card.transform, "Press a galaxy to read about it. Its map opens from its card.", 12, 12, w - 24, Palette.Dim) + 6;

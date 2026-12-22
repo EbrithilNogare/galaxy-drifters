@@ -66,7 +66,7 @@ namespace GD.Features.Map.Sim
     /// ask them for every screen size.</summary>
     public static class MapGeometry
     {
-        /// <summary>A low, wide stage (a phone held sideways; a small window of another shape keeps the desktop layout, there is no width to spare): the galaxy keeps to the left and the plate has a column of its own on the right.</summary>
+        /// <summary>A low stage (a phone, a very small window): the galaxy keeps to the left and the plate has a column of its own on the right.</summary>
         public static bool Low(float w, float h, bool big) => h < (big ? 500f : 450f) && w > h * 1.9f;
 
         /// <summary>The column of the plate on a low stage, left of the level keys (<paramref name="keys"/>: their width).</summary>
@@ -85,7 +85,7 @@ namespace GD.Features.Map.Sim
                 return new Box(20f, top, w - 40f - (side - 20f), h - top - 30f);
             }
             var right = Math.Min(PlateColumn(w, h, keys).X - 40f, chipsLeft - 6f);   // the names of the outermost stars reach past the picture
-            return new Box(40f, 52f, right - 40f, h - 52f - 26f);   // the names under the lowest stars stay on the stage
+            return new Box(40f, 34f, right - 40f, h - 34f - 16f);   // under the title's line; a name with no room under its star stands above it
         }
 
         /// <summary>The room of a galaxy on the canvas of the four galaxies (data/galaxies.json at, maptuning universe and galaxyBox); its name stands under it.</summary>
@@ -126,12 +126,22 @@ namespace GD.Features.Map.Sim
         /// <summary>The box of a star's name, under it; <paramref name="line"/> 1 is the line under the name ("You are here").</summary>
         public static Box NameBox(float x, float y, float k, float width, float cap, int line = 0) => new Box(x - width / 2f, y + 17f * k + line * (cap + 4f), width, cap);
 
-        /// <summary>The hexagon on its point round a star and its words (<paramref name="words"/>: the box of its name lines): its middle height and the radius to its corners.</summary>
-        public static (float y, float r) HexAround(float y, float k, in Box words)
+        /// <summary>The hexagon on its point round a star at (x, y) and its words (<paramref name="words"/>: the box of its name lines, under or over it): its middle height and the radius to its corners.</summary>
+        public static (float y, float r) HexAround(float x, float y, float k, in Box words)
         {
-            float top = y - 11f * k, bottom = words.Bottom + 3f, mid = (top + bottom) / 2f, hy = (bottom - top) / 2f, hw = Math.Max(words.W / 2f + 4f, 11f * k);
+            float top = Math.Min(y - 11f * k, words.Y - 3f), bottom = Math.Max(y + 11f * k, words.Bottom + 3f), mid = (top + bottom) / 2f, hy = (bottom - top) / 2f;
+            float hw = Math.Max(Math.Max(x - words.X, words.Right - x) + 4f, 11f * k);
             const float root3 = 1.7320508f;
             return (mid, Math.Max(2f * hw / root3, hy + hw / root3));
+        }
+
+        /// <summary>Whether a box lies on the hexagon on its point of radius <paramref name="r"/> round (x, y).</summary>
+        public static bool HexCovers(float x, float y, float r, in Box box)
+        {
+            float dx = box.MidX - x, dy = box.MidY - y, hw = box.W / 2f, hh = box.H / 2f, side = r * .8660254f;
+            return Math.Abs(dx) < side + hw && Math.Abs(dy) < r + hh
+                && Math.Abs(.5f * dx + .8660254f * dy) < side + .5f * hw + .8660254f * hh
+                && Math.Abs(.5f * dx - .8660254f * dy) < side + .5f * hw + .8660254f * hh;
         }
 
         /// <summary>The size of a flag's tag; <paramref name="count"/> is the width of its "x3", 0 for one order. On a low stage it is smaller, so it fits between the stars (its press stays a finger wide).</summary>
