@@ -27,6 +27,10 @@ namespace GD.Features.Map.Editor
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "map-phone-system", h => Show(h, "System"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-galaxy", h => Show(h, "Galaxy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Galaxy-narrows"));
+                var far = hud.Slots.FarJump;
+                hud.Slots.FarJump = (sim, player) => "sieve";   // the way back of the skill Earth and back
+                HudShot.Take(root, cam, hud, 844, 390, true, "map-far", h => Show(h, "Galaxy-sieve", true));
+                hud.Slots.FarJump = far;
                 foreach (var (id, name) in new[] { ("breakers", "breakers"), ("kilns", "kilns"), ("shallows", "shallows"), ("sol", "sol"), ("narrows", "narrows"), ("sieve", "sieve") })   // the plate of a system with enemies, one with a rule (Ember Reach has no charts yet: charted for the picture) and a plain one
                 {
                     var tab = "Galaxy-" + id;

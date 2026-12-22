@@ -36,6 +36,110 @@ namespace GD.App.Sim.Tests
             return System.Math.Atan2(y0 - y1, x1 - x0) * 180.0 / System.Math.PI;
         }
 
+        /// <summary>A game in that system with the drive and, if asked, the skill Earth and back.</summary>
+        static Simulation Far(DataSet data, SaveData save, out int player, bool skill = true)
+        {
+            save.JumpDrive = true;
+            if (skill && !save.Skills.Learned.Contains("earth-jump")) save.Skills.Learned.Add("earth-jump");
+            var sim = NewGame.Create(1, data, out player, save, 0);
+            sim.Step(2);
+            return sim;
+        }
+
+        static Event? Jumped(Simulation sim, int player, int most)
+        {
+            for (int i = 0; i < most; i++)
+            {
+                sim.Step(1);
+                foreach (var e in sim.Events.Items) if (e.Type == JumpFeature.Done && e.Entity == player) return e;
+            }
+            return null;
+        }
+
+        [Test]
+        public void EarthAndBackGoesToTheStationAndReturnsToThePlaceItBegan()
+        {
+            var data = AppSimTests.RepoData();
+            var out1 = Far(data, new SaveData { System = "narrows", X = 9f, Y = -7f }, out var p);
+            Assert.That(JumpFeature.Of(out1).FarTarget(out1.World, p), Is.EqualTo("sol"));
+            SetCells(out1, p, 2);
+            var began = out1.World.Bodies.Get(p).Pos;
+            out1.Send(new Command(JumpFeature.Earth, p));
+            var done = Jumped(out1, p, JumpFeature.Of(out1).ChargeTicks + 5);
+            Assert.That(done.HasValue, Is.True, "it charges anywhere, with no arc");
+            var save = Save.Read(Save.Write(Travel.After(data, out1, p, null, done.Value, 0), GameSave.Rules(data)), GameSave.Rules(data));
+            Assert.That((save.System, save.Back, save.BackX, save.BackY), Is.EqualTo(("sol", "narrows", began.X, began.Y)), "the way back is saved");
+            var home = Far(data, save, out p);
+            var station = SolFeature.Home(data).Stations[0].At;
+            Assert.That((home.World.Bodies.Get(p).Pos - station).Length, Is.LessThan(3f), "over Earth's station");
+            Assert.That(JumpFeature.Of(home).FarTarget(home.World, p), Is.EqualTo("narrows"));
+            home.Send(new Command(JumpFeature.Earth, p));
+            done = Jumped(home, p, JumpFeature.Of(home).ChargeTicks + 5);
+            Assert.That(done.HasValue, Is.True);
+            save = Travel.After(data, home, p, save, done.Value, 0);
+            Assert.That((save.System, save.X, save.Y, save.Back), Is.EqualTo(("narrows", began.X, began.Y, "")), "there and back once");
+        }
+
+        /// <summary>A charge to Earth that runs, in that system.</summary>
+        static Simulation Charging(string system, out int p)
+        {
+            var sim = Far(AppSimTests.RepoData(), new SaveData { System = system }, out p);
+            SetCells(sim, p, 2);
+            sim.Send(new Command(JumpFeature.Earth, p)); sim.Step(5);
+            Assert.That(JumpFeature.StateOf(sim.World, p).Value.Far, Is.True);
+            return sim;
+        }
+
+        [Test]
+        public void TakingTheSkillBackStopsTheChargeAndCostsNoCell()
+        {
+            var sim = Charging("narrows", out var p);
+            sim.World.Perks.Set(p, new Perks { Percent = new int[Perks.Ids().Length] });
+            sim.Step(1);
+            Assert.That((JumpFeature.StateOf(sim.World, p).Value.Charging, sim.World.Find<Cells>().Get(p).Count), Is.EqualTo((false, 2)));
+        }
+
+        [Test]
+        public void TheHoleAsksOnlyWhenTheChargeToEarthIsOver()
+        {
+            var sim = Far(AppSimTests.RepoData(), new SaveData { System = "drain" }, out var p);
+            SetCells(sim, p, 2);
+            var jumps = JumpFeature.Of(sim);
+            sim.World.Find<JumpDrive>().Get(p).Crosses = true;
+            var at = jumps.Hole.Middle + new Vec2(jumps.Hole.Radius * (1f + jumps.Tuning.WarnFactor) / 2f, 0f);
+            sim.World.Bodies.Set(p, Body.At(at));
+            sim.Step(1);
+            JumpDrive Now() => JumpFeature.StateOf(sim.World, p).Value;
+            Assert.That(Now().Asking, Is.True);
+            sim.Send(new Command(JumpFeature.Earth, p)); sim.Step(3);
+            Assert.That((Now().Far, Now().Asking), Is.EqualTo((true, false)), "the panel shows the charge and its Stop");
+            sim.Send(new Command(JumpFeature.Charge, p)); sim.Step(2);
+            Assert.That((Now().Charging, Now().Asking), Is.EqualTo((false, true)), "then it asks again");
+        }
+
+        static void SetCells(Simulation sim, int player, int count) => sim.World.Find<Cells>().Get(player).Count = count;
+
+        [Test]
+        public void EarthAndBackNeedsTheSkillACellAndQuiet()
+        {
+            var data = AppSimTests.RepoData();
+            var none = Far(data, new SaveData { System = "narrows" }, out var p, false);
+            Assert.That(JumpFeature.Of(none).FarTarget(none.World, p), Is.Null);
+            none.Send(new Command(JumpFeature.Earth, p)); none.Step(1);
+            Assert.That(JumpFeature.StateOf(none.World, p).Value.Charging, Is.False);
+            var sim = Far(data, new SaveData { System = "narrows" }, out p);
+            sim.Send(new Command(JumpFeature.Earth, p)); sim.Step(1);
+            Assert.That(JumpFeature.StateOf(sim.World, p).Value.Notice, Is.EqualTo(JumpFeature.NoCell));
+            SetCells(sim, p, 1);
+            sim.Send(new Command(JumpFeature.Earth, p)); sim.Step(5);
+            Assert.That(JumpFeature.StateOf(sim.World, p).Value.Far, Is.True);
+            sim.Send(new Command(JumpFeature.Charge, p)); sim.Step(1);
+            var d = JumpFeature.StateOf(sim.World, p).Value;
+            Assert.That((d.Charging, d.Far, d.Notice), Is.EqualTo((false, false, JumpFeature.Stopped)), "the panel's Stop");
+            var atHome = Far(data, new SaveData(), out p);
+            Assert.That(JumpFeature.Of(atHome).FarTarget(atHome.World, p), Is.Null, "at Earth with nowhere to go back to");
+        }
+
         [Test]
         public void SolHasAnArcForEachNeighbourTheDataLaysOutFacingWhereTheMapDrawsIt()
         {

@@ -15,6 +15,8 @@ namespace GD.Features.Jump.Sim
         public const string Charge = "jump.charge";
         /// <summary>The player's answer to "Hole ahead: cross?" (the ship is in the warning ring of the black hole): <c>jump.confirmcross</c> arms the crossing for this approach, <c>jump.notnow</c> closes the question and arms nothing. Only an armed ship that flies into the hole crosses; the arm ends when the ship leaves the ring.</summary>
         public const string Confirm = "jump.confirmcross", NotNow = "jump.notnow";
+        /// <summary>The skill Earth and back (<see cref="BigPerk.EarthJump"/>): <c>jump.earth</c> starts the charge of a jump to Earth from anywhere, and at Earth of the one back to where that began (<see cref="JumpSystem.FarTarget"/>).</summary>
+        public const string Earth = "jump.earth";
         /// <summary>Debug tool (the Debug menu's "Jump drive"): <c>debug.jumpdrive</c> gives the ship's pilot the drive.</summary>
         public const string DebugGrant = "debug.jumpdrive";
         /// <summary>A jump is done: entity = the ship, point = the direction of its arc from the star, value = the gate's index (<see cref="TargetOf"/> names the system). One cell is spent.</summary>
@@ -28,6 +30,8 @@ namespace GD.Features.Jump.Sim
         public const int NoDrive = 1, NoArc = 2, NoCell = 3, WasHit = 4, LeftArc = 5, Stopped = 6, NoCrossing = 7, NoConfirm = 8;
         /// <summary>The value of a <see cref="Charging"/> and <see cref="Done"/> event of a black-hole crossing (no arc: a gate's index is never below 0).</summary>
         public const int Hole = -1;
+        /// <summary>The value of a <see cref="Charging"/> and <see cref="Done"/> event of a jump to Earth or back from it.</summary>
+        public const int Far = -2;
 
         public static Topic[] Topics() => new Topic[] { JumpTuning.Topic() };
 
@@ -38,8 +42,9 @@ namespace GD.Features.Jump.Sim
 
         /// <param name="gates">The arcs of the system this Sim lays out (none: no neighbour the game has).</param>
         /// <param name="uncharted">Its neighbours on the map that no arc leads to yet (the Map card says so).</param>
+        /// <param name="far">Which system this is and which one is Earth's (none: no skill jumps).</param>
         /// <param name="hole">The black hole in the middle of this system (none: nothing to cross).</param>
-        public static ISystem[] Systems(DataSet data, JumpGate[] gates, string[] uncharted = null, JumpHole hole = default) => new ISystem[] { new JumpSystem(data, gates, uncharted, hole) };
+        public static ISystem[] Systems(DataSet data, JumpGate[] gates, string[] uncharted = null, JumpHole hole = default, JumpFar far = default) => new ISystem[] { new JumpSystem(data, gates, uncharted, hole, far) };
 
         /// <summary>The jump system of a Sim, or null when the game has no jumps.</summary>
         public static JumpSystem Of(Simulation sim)
@@ -59,6 +64,7 @@ namespace GD.Features.Jump.Sim
         public static string TargetOf(Simulation sim, in Event done)
         {
             if (done.Type == Done && (int)done.Value == Hole) return Of(sim)?.Hole.Target;
+            if (done.Type == Done && (int)done.Value == Far) return Of(sim)?.FarTarget(sim.World, done.Entity);
             var gates = Of(sim)?.Gates;
             var i = (int)done.Value;
             return done.Type == Done && gates != null && i >= 0 && i < gates.Length ? gates[i].Target : null;
@@ -149,6 +155,17 @@ namespace GD.Features.Jump.Sim
         public bool Within(Vec2 pos, float radius) => Exists && (pos - Middle).Length <= radius;
     }
 
+    /// <summary>What the skill Earth and back needs to know (the composition root tells it): the system this Sim lays out, Earth's, and the name of a system the game can lay out (null: it cannot). A default one is none.</summary>
+    public readonly struct JumpFar
+    {
+        public readonly string Here, Earth;
+        readonly Func<string, string> name;
+
+        public JumpFar(string here, string earth, Func<string, string> name) { Here = here; Earth = earth; this.name = name; }
+
+        public string NameOf(string system) => string.IsNullOrEmpty(system) ? null : name?.Invoke(system);
+    }
+
     /// <summary>A ship's jump drive: whether its pilot owns it (saved), the charge running (ticks done, toward which gate), and for the View the refusals so far with the last reason and the jumps done in this game (not saved).
     /// A ship nothing touched has none, and the default hashes as nothing.</summary>
     public struct JumpDrive
@@ -159,18 +176,24 @@ namespace GD.Features.Jump.Sim
         /// <summary>The black hole's question (not saved, per approach: they end when the ship leaves the warning ring): it is open, it was asked, the pilot agreed to cross.</summary>
         public bool Asking, Asked, Armed;
         public int Charge, Gate, Notices, Notice, Jumps;
+        /// <summary>The charge running is a jump to Earth or back; and (saved) where the last one to Earth began: the way back.</summary>
+        public bool Far;
+        public string Back;
+        public Vec2 BackAt;
 
-        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0;
+        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0 && !Far && Back == null;
 
         internal static ulong Hash(ulong h, in JumpDrive d)
         {
             if (d.IsDefault) return h;
             h = SimHash.Mix(h, 0x4A554D50ul);
             h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul) | (d.Asking ? 32ul : 0ul) | (d.Asked ? 64ul : 0ul) | (d.Armed ? 128ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
+            if (d.Far) h = SimHash.Mix(h, 0x464152ul);
+            if (d.Back != null) h = SimHash.Mix(SimHash.Text(h, d.Back), (SimHash.Bits(d.BackAt.X) << 32) | SimHash.Bits(d.BackAt.Y));
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)d.Notices << 32) | (uint)d.Notice), (ulong)(uint)d.Jumps);
         }
 
         internal static void State(in JumpDrive d, Json e) => e.Add("jump", Json.Obj().Add("owned", Json.Of(d.Owned)).Add("charging", Json.Of(d.Charging)).Add("crosses", Json.Of(d.Crosses)).Add("holing", Json.Of(d.Holing)).Add("asking", Json.Of(d.Asking)).Add("armed", Json.Of(d.Armed)).Add("charge", Json.Of(d.Charge))
-            .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)));
+            .Add("gate", Json.Of(d.Gate)).Add("notice", Json.Of(d.Notice)).Add("jumps", Json.Of(d.Jumps)).Add("back", Json.Of(d.Back ?? "")));
     }
 }

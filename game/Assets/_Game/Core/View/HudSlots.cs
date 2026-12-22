@@ -219,6 +219,10 @@ namespace GD.Core.View
         /// <summary>Where to fly for a jump to the neighbour system with this id: a point of the arc that faces it (sim, player, system); null: no arc leads there. The feature that jumps puts it here.</summary>
         public Func<Simulation, int, string, Vec2?> JumpCourse { get; set; }
 
+        /// <summary>The system the skill Earth and back takes the player to now (Earth's; at Earth the one they came from), or null; and the order that starts it. The feature that jumps puts them here.</summary>
+        public Func<Simulation, int, string> FarJump { get; set; }
+        public Action FarPress { get; set; }
+
         /// <summary>How many jumps (= fuel cells) lead from the system the player is in to the system with this id (the feature that charts the stars puts it here; null: none says). 0: it is here; -1: no way (another galaxy, unknown).</summary>
         public Func<string, int> JumpsTo { get; set; }
 

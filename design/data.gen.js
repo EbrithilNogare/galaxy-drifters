@@ -5679,11 +5679,16 @@ window.GDD_DATA = {
    "branch": "trade",
    "name": "Earth and back",
    "icon": "Dock",
-   "says": "Jump to Earth Station, and from there back to where you were",
+   "says": "On the Map: jump to Earth Station from anywhere, and from there back to where you were",
    "at": [
     -5,
     0
-   ]
+   ],
+   "big": "earth-jump",
+   "needs": {
+    "titanium": 500,
+    "lens": 20
+   }
   },
   {
    "id": "science-1",

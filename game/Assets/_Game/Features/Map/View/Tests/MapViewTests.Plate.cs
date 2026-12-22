@@ -86,6 +86,22 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
+        public void WhereTheSkillEarthAndBackLeadsThePlateJumpsThereAndTheMapCloses()
+        {
+            var hud = Desk();
+            var pressed = 0;
+            hud.Slots.FarJump = (sim, player) => "kilns";   // in another galaxy: no way leads there
+            hud.Slots.FarPress = () => pressed++;
+            var screen = Open(hud);
+            screen.Pose(5f, "Galaxy-narrows");
+            Assert.IsNull(Key(screen, "Jump there"));
+            screen.Pose(5f, "Galaxy-kilns");
+            Key(screen, "Jump there").onClick.Invoke();
+            Assert.AreEqual(1, pressed);
+            Assert.IsNull(hud.FrameRoot.GetComponentInChildren<MapScreen>(), "the jump panel shows the charge");
+        }
+
+        [Test]
         public void ATapOnAStarUnderAPlateFallsThroughBecauseNothingButTheKeysCatchesIt()
         {
             var hud = Desk();

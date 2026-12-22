@@ -45,6 +45,9 @@ namespace GD.App.Sim
             return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, StarSystem.Find(data, home.Hole.To)?.Name ?? home.Hole.To);
         }
 
+        /// <summary>What the skill Earth and back needs: this system, the start kit's (Earth's), and the names of the systems the game can lay out.</summary>
+        public static JumpFar Far(DataSet data, string system) => new JumpFar(system, StartKit.Of(data).SystemId, id => StarSystem.Find(data, id)?.Name);
+
         /// <summary>The neighbours of <paramref name="system"/> on the galaxy map that data/systems.json does not lay out yet: no arc leads there.</summary>
         public static string[] Uncharted(DataSet data, string system)
         {
@@ -74,8 +77,12 @@ namespace GD.App.Sim
             if (next == null) return null;
             var crossing = (int)done.Value == JumpFeature.Hole;
             var save = GameSave.Capture(sim, player, basis, unixNow);
-            var at = crossing ? next.Start   // out of a black hole: the start point of the system on the other side (it has no arc facing back)
+            var far = (int)done.Value == JumpFeature.Far;
+            var back = far && target == save.Back;
+            var at = back ? new Vec2(save.BackX, save.BackY) : far ? next.Stations[0].At   // the skill Earth and back: over Earth's station, or where it began
+                : crossing ? next.Start   // out of a black hole: the start point of the system on the other side (it has no arc facing back)
                 : JumpFeature.Arrival(JumpTuning.Of(data), next.Middle, Chart.Radius(data, next), JumpFeature.Of(sim).Gates[(int)done.Value].Degrees);
+            if (!far || back) { save.Back = ""; save.BackX = save.BackY = 0f; }   // used, or left behind by another jump
             save.System = next.Id; save.X = at.X; save.Y = at.Y;
             return save;
         }

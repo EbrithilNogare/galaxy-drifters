@@ -45,6 +45,8 @@ namespace GD.Core.Sim
             var at = Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
                 .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown")));
             if (!string.IsNullOrEmpty(d.Home)) at.Add("home", Json.Of(SaveText.Id(d.Home, "home system id")));   // optional: an old save has none
+            if (!string.IsNullOrEmpty(d.Back))
+                at.Add("back", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.Back, "system to go back to"))).Add("x", Json.Of(SaveText.Finite(d.BackX, "back x"))).Add("y", Json.Of(SaveText.Finite(d.BackY, "back y"))));
             var tree = Json.Obj()
                 .Add("v", Json.Of(Upgrades.Current))
                 .Add("at", at)
@@ -99,6 +101,12 @@ namespace GD.Core.Sim
             d.Y = at.Need("y").AsFloat();
             d.Flying = SaveText.Id(at.Need("fly").AsString(), "ship flown");
             if (at.Has("home")) d.Home = SaveText.Id(at.Need("home").AsString(), "home system id");
+            if (at.Has("back"))
+            {
+                var back = at.Need("back");
+                d.Back = SaveText.Id(back.Need("sys").AsString(), "system to go back to");
+                d.BackX = back.Need("x").AsFloat(); d.BackY = back.Need("y").AsFloat();
+            }
 
             var pilot = save.Need("pilot");
             d.Lode = Single(pilot.Need("lode"), "lode");

@@ -30,7 +30,7 @@ namespace GD.Features.Jump.Tests
         {
             stage = new Stage();
             var systems = new List<ISystem> { stage };
-            systems.AddRange(JumpFeature.Systems(Data, Gates, null, Hole));
+            systems.AddRange(JumpFeature.Systems(Data, Gates, null, Hole, new JumpFar("drain", "sol", id => id)));
             systems.AddRange(JumpFeature.Gift(Data));
             var sim = new Simulation(1, systems.ToArray());
             player = NewGame.Start(sim, Data, null, 0, false);
@@ -97,6 +97,20 @@ namespace GD.Features.Jump.Tests
             Assert.That(Drive(sim, p).Asking, Is.True, "the hole asks");
             Confirm(sim, p);
             Assert.That((UntilDone(sim, 400, out _), CellsOf(sim, p)), Is.EqualTo((T.CrossTicks, 0)));
+        }
+
+        [Test]
+        public void ALostShipDoesNotGoOnWithItsJumpToEarth()
+        {
+            var sim = Game(out var p, out var stage);
+            sim.World.Find<JumpDrive>().Get(p).Owned = true;
+            sim.World.Perks.Set(p, new Perks { Percent = new int[Perks.Ids().Length], Big = 1 << (int)BigPerk.EarthJump });
+            sim.Send(new Command(JumpFeature.Earth, p));
+            sim.Step(20);
+            Assert.That(Drive(sim, p).Far, Is.True);
+            stage.Say = T.LossEvents[0]; stage.Entity = p;
+            Assert.That(UntilDone(sim, 400, out _), Is.EqualTo(-1));
+            Assert.That((Drive(sim, p).Charging, Drive(sim, p).Far, CellsOf(sim, p)), Is.EqualTo((false, false, 3)));
         }
 
         [Test]

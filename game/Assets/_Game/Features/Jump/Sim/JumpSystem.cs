@@ -15,8 +15,9 @@ namespace GD.Features.Jump.Sim
         Store<Place> places;
         Store<Cells> cells;
 
-        public JumpSystem(DataSet data, JumpGate[] gates, string[] uncharted = null, JumpHole hole = default)
+        public JumpSystem(DataSet data, JumpGate[] gates, string[] uncharted = null, JumpHole hole = default, JumpFar far = default)
         {
+            Far = far;
             tuning = JumpTuning.Of(data);
             chargeTicks = tuning.ChargeTicks;
             Chart(gates, uncharted, hole);
@@ -32,6 +33,17 @@ namespace GD.Features.Jump.Sim
         public bool CanPay(World world, int ship) => Perks.Has(world, ship, BigPerk.FreeJumps) || CellsOf(world, ship) >= 1;
 
         void Pay(World world, int ship) { if (!Perks.Has(world, ship, BigPerk.FreeJumps)) cells.Get(ship).Count--; }
+        /// <summary>Which system this is and which is Earth's.</summary>
+        public JumpFar Far { get; }
+
+        /// <summary>Where the skill Earth and back takes this ship now: to Earth, at Earth back to where the last such jump began; null: nowhere (no skill, no drive, nothing to go back to).</summary>
+        public string FarTarget(World world, int ship)
+        {
+            if (Far.Here == null || !Perks.Has(world, ship, BigPerk.EarthJump) || !drives.Has(ship) || !drives.Get(ship).Owned) return null;
+            var to = Far.Here == Far.Earth ? drives.Get(ship).Back : Far.Earth;
+            return Far.NameOf(to) != null ? to : null;
+        }
+
         /// <summary>The arcs of the system this Sim lays out.</summary>
         public JumpGate[] Gates { get; private set; }
 
@@ -92,12 +104,13 @@ namespace GD.Features.Jump.Sim
             var world = sim.World;
             foreach (var c in sim.Commands)
             {
-                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant && c.Type != JumpFeature.Confirm && c.Type != JumpFeature.NotNow) continue;
+                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant && c.Type != JumpFeature.Confirm && c.Type != JumpFeature.NotNow && c.Type != JumpFeature.Earth) continue;
                 if (!world.Alive(c.Entity) || !world.Ships.Has(c.Entity)) continue;
                 if (c.Type == JumpFeature.Confirm || c.Type == JumpFeature.NotNow) { Answer(sim, c.Entity, c.Type == JumpFeature.Confirm); continue; }
                 if (!drives.Has(c.Entity)) drives.Set(c.Entity, default);
                 ref var d = ref drives.Get(c.Entity);
                 if (c.Type == JumpFeature.DebugGrant) d.Owned = true;
+                else if (c.Type == JumpFeature.Earth) PressFar(sim, c.Entity, ref d);
                 else Press(sim, c.Entity, ref d);
             }
             if (Hole.Exists && sim.Tick >= 2) AtTheHole(sim);   // not in the first ticks: a loaded game says again what its missions gave only then
@@ -114,6 +127,15 @@ namespace GD.Features.Jump.Sim
             if (!CanPay(sim.World, ship)) { Note(sim, ship, ref d, JumpFeature.NoCell); return; }
             d.Charging = true; d.Charge = 0; d.Gate = gate;
             sim.Emit(new Event(JumpFeature.Charging, ship, value: gate));
+        }
+
+        void PressFar(Simulation sim, int ship, ref JumpDrive d)
+        {
+            if (d.Charging || FarTarget(sim.World, ship) == null) return;   // the Map shows no key then
+            if (!CanPay(sim.World, ship)) { Note(sim, ship, ref d, JumpFeature.NoCell); return; }
+            d.Charging = true; d.Far = true; d.Charge = 0; d.Gate = 0;
+            d.Asking = false; d.Asked = false;   // a black hole's question waits until the charge is over
+            sim.Emit(new Event(JumpFeature.Charging, ship, value: JumpFeature.Far));
         }
 
         /// <summary>The answer to the hole's question: Cross arms the crossing (only for a pilot with the crossing and a cell, in the warning ring), Not now closes the question and arms nothing.</summary>
@@ -148,7 +170,7 @@ namespace GD.Features.Jump.Sim
                 d.Inside = inside;
                 var cell = CanPay(world, id);
                 if (!near) { d.Armed = false; d.Asked = false; d.Asking = false; }
-                else if (d.Crosses && cell && !d.Asked && !d.Armed) { d.Asked = true; d.Asking = true; }
+                else if (d.Crosses && cell && !d.Asked && !d.Armed && !d.Charging) { d.Asked = true; d.Asking = true; }
                 if (!d.Crosses || !cell) d.Asking = false;
                 if (!inside || d.Charging) continue;
                 if (!d.Crosses) { if (edge) Note(sim, id, ref d, JumpFeature.NoCrossing); }
@@ -186,17 +208,26 @@ namespace GD.Features.Jump.Sim
             return false;
         }
 
-        /// <summary>One tick of a charge: a hit or a step out of its arc stops it; the last tick spends a cell and jumps.</summary>
+        /// <summary>One tick of a charge: a hit or a step out of its arc (a jump to Earth has none) stops it; the last tick spends a cell and jumps.</summary>
         void Run(Simulation sim, int ship, ref JumpDrive d)
         {
             if (d.Holing) { Cross(sim, ship, ref d); return; }
             if (WasHit(sim, ship)) { Stop(sim, ship, ref d, JumpFeature.WasHit); return; }
-            if (GateOf(sim.World, ship) != d.Gate) { Stop(sim, ship, ref d, JumpFeature.LeftArc); return; }
+            if (d.Far && Lost(sim, ship)) { d.Charging = false; d.Far = false; d.Charge = 0; return; }   // the ship that wakes does not go on with it
+            if (d.Far && FarTarget(sim.World, ship) == null) { Stop(sim, ship, ref d, JumpFeature.Stopped); return; }   // the skill was taken back
+            if (!d.Far && GateOf(sim.World, ship) != d.Gate) { Stop(sim, ship, ref d, JumpFeature.LeftArc); return; }
             if (++d.Charge < ChargeTicksOf(sim.World, ship)) return;
             if (!CanPay(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }   // the store emptied while it charged
             Pay(sim.World, ship);
             var gate = d.Gate;
             d.Charging = false; d.Charge = 0; d.Jumps++;
+            if (d.Far)
+            {
+                d.Far = false;
+                if (Far.Here != Far.Earth) { d.Back = Far.Here; d.BackAt = sim.World.Bodies.Get(ship).Pos; }
+                sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Far));
+                return;
+            }
             sim.Emit(new Event(JumpFeature.Done, ship, point: JumpFeature.Direction(Gates[gate].Degrees), value: gate));
         }
 
@@ -218,7 +249,7 @@ namespace GD.Features.Jump.Sim
 
         static void Stop(Simulation sim, int ship, ref JumpDrive d, int why)
         {
-            d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Gate = 0;
+            d.Charging = false; d.Holing = false; d.Far = false; d.Armed = false; d.Charge = 0; d.Gate = 0;
             Note(sim, ship, ref d, why);
         }
 
@@ -231,12 +262,14 @@ namespace GD.Features.Jump.Sim
         /// <summary>The pilot owns the drive or not; a game that never touched the drive leaves the save's field as it was.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
         {
-            if (drives.Has(player)) into.JumpDrive = drives.Get(player).Owned;
+            if (!drives.Has(player)) return;
+            var d = drives.Get(player);
+            into.JumpDrive = d.Owned; into.Back = d.Back ?? ""; into.BackX = d.BackAt.X; into.BackY = d.BackAt.Y;
         }
 
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
-            if (from.JumpDrive) drives.Set(player, new JumpDrive { Owned = true });
+            if (from.JumpDrive) drives.Set(player, new JumpDrive { Owned = true, Back = string.IsNullOrEmpty(from.Back) ? null : from.Back, BackAt = new Vec2(from.BackX, from.BackY) });
         }
     }
 }

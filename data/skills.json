@@ -53,7 +53,7 @@
   {"id": "trade-8", "branch": "trade", "stat": "repair", "step": -10, "at": [-3,-1]},
   {"id": "trade-9", "branch": "trade", "stat": "repair", "step": -10, "at": [-2,-2]},
   {"id": "trade-10", "branch": "trade", "stat": "buy", "step": -2, "at": [-1,-3]},
-  {"id": "earth-jump", "branch": "trade", "name": "Earth and back", "icon": "Dock", "says": "Jump to Earth Station, and from there back to where you were", "at": [-5,0]},
+  {"id": "earth-jump", "branch": "trade", "name": "Earth and back", "icon": "Dock", "says": "On the Map: jump to Earth Station from anywhere, and from there back to where you were", "at": [-5,0], "big": "earth-jump", "needs": {"titanium": 500, "lens": 20}},
   {"id": "science-1", "branch": "science", "stat": "salvage", "step": 4, "at": [-1,1]},
   {"id": "science-2", "branch": "science", "stat": "salvage", "step": 4, "at": [-2,2]},
   {"id": "science-3", "branch": "science", "stat": "hidden", "step": -5, "at": [-2,1]},

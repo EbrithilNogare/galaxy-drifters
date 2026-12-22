@@ -238,12 +238,13 @@ namespace GD.Features.Map.View
             }, true);
         }
 
-        /// <summary>The keys under the card: Look closer in the system you are in, else Set course (dimmed while no jump arc leads that way), and More; null when there is nothing to press.</summary>
+        /// <summary>The keys under the card: Look closer in the system you are in, Jump there where the skill Earth and back leads, else Set course (dimmed while no jump arc leads that way), and More; null when there is nothing to press.</summary>
         Piece Actions(int s, bool charted, string next)
         {
             int bh = big ? tapMin : 28;
             var sim = view.Driver.Sim;
-            var go = s == here ? "Look closer" : next != null && view.Hud.JumpCourse != null ? "Set course" : null;
+            var far = sim != null && s != here && view.Hud.FarJump?.Invoke(sim, view.Player) == plan.Systems[s].Id;   // the skill Earth and back leads there
+            var go = s == here ? "Look closer" : far ? "Jump there" : next != null && view.Hud.JumpCourse != null ? "Set course" : null;
             var more = charted ? st.More ? "Less" : "More" : null;
             if (go == null && more == null) return null;
             var course = next != null && sim != null ? view.Hud.JumpCourse?.Invoke(sim, view.Player, next) : null;   // no jump feature: no key
@@ -252,13 +253,16 @@ namespace GD.Features.Map.View
             {
                 if (go != null)
                 {
-                    var key = Kit.Button(parent, at.X, at.Y, (int)gw, bh, go, s == here ? (UnityEngine.Events.UnityAction)(() => Show(MapState.System)) : () => SetCourse(next), Fs);
-                    key.Interactable = s == here || course.HasValue;
+                    var key = Kit.Button(parent, at.X, at.Y, (int)gw, bh, go, s == here ? (UnityEngine.Events.UnityAction)(() => Show(MapState.System)) : far ? FarJump : () => SetCourse(next), Fs);
+                    key.Interactable = s == here || far || course.HasValue;
                     key.SetOn(key.Interactable);
                 }
                 if (more != null) Kit.Button(parent, at.X + gw + gap, at.Y, (int)mw, bh, more, () => { st.More = !st.More; Build(); }, Fs);
             }, true);
         }
+
+        /// <summary>Starts the jump of the skill Earth and back and closes the Map: the jump panel shows the charge.</summary>
+        void FarJump() { view.Hud.FarPress?.Invoke(); ScreenRemote.Open?.Invoke("", -1f, null); }
 
         /// <summary>Sends the ship to the jump arc that faces the neighbour <paramref name="next"/> (a flight order as a tap gives it: any press on space ends it) and shows the course on the chart of the system you are in.</summary>
         void SetCourse(string next)

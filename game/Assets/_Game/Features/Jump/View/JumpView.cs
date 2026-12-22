@@ -67,6 +67,8 @@ namespace GD.Features.Jump.View
             view.Hud.Bottom(Bottom, 0f);
             view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim) is { } j ? j.WhyNot(sim.World, player, system) : self.tuning.NoDrive;
             view.Hud.JumpCourse = (sim, player, system) => JumpFeature.Of(sim)?.CourseTo(sim.World, player, system);
+            view.Hud.FarJump = (sim, player) => JumpFeature.Of(sim)?.FarTarget(sim.World, player);
+            view.Hud.FarPress = () => view.Driver.Sim?.Send(new Command(JumpFeature.Earth, view.Player));
             return self;
         }
 
@@ -92,14 +94,16 @@ namespace GD.Features.Jump.View
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
             if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
             else if (state.Asking && jumps.Hole.Exists) Show(AskKey, default, jumps.Hole.Name);   // the hole's question comes before an arc's panel
+            else if (state.Charging && state.Far) Panel(6, jumps.Far.NameOf(jumps.FarTarget(world, view.Player)), 0f);   // a system has six arcs at most: 0 to 5
             else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
-            else
+            else Panel(gate, jumps.Gates[gate].Name, jumps.Gates[gate].Degrees);
+
+            void Panel(int id, string name, float degrees)
             {
-                var g = jumps.Gates[gate];
                 int lit = state.Charging ? Mathf.Clamp(Mathf.CeilToInt(JumpPanel.Segments * (state.Charge + 1f) / jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player)), 1, JumpPanel.Segments) : 0;
                 int left = state.Charging ? Mathf.CeilToInt((jumps.ChargeTicksOf(view.Driver.Sim.World, view.Player) - state.Charge) / (float)Simulation.TickRate) : 0;
                 var cells = Perks.Has(world, view.Player, BigPerk.FreeJumps) ? JumpLook.Free : Mathf.Min(jumps.CellsOf(world, view.Player), 9999);
-                Show(1L + gate + 8L * (cells + 1 + 20000L * (lit + 16L * left)), new JumpLook(g.Name, g.Degrees, cells, lit, left));
+                Show(1L + id + 8L * (cells + 1 + 20000L * (lit + 16L * left)), new JumpLook(name, degrees, cells, lit, left));
             }
             Notice(state);
             if (!Look(state, jumps, dt < 0f ? Time.unscaledDeltaTime : dt)) Flash(state, jumps.Tuning.CrossTicks);
@@ -194,7 +198,7 @@ namespace GD.Features.Jump.View
         }
 
         /// <summary>The way the jump leads, in radians (east 0, north up): toward the neighbour the arc faces.</summary>
-        static float HeadingOf(in JumpDrive state, JumpSystem jumps) => state.Gate >= 0 && state.Gate < jumps.Gates.Length ? jumps.Gates[state.Gate].Degrees * Mathf.Deg2Rad : 0f;
+        static float HeadingOf(in JumpDrive state, JumpSystem jumps) => !state.Far && state.Gate >= 0 && state.Gate < jumps.Gates.Length ? jumps.Gates[state.Gate].Degrees * Mathf.Deg2Rad : 0f;
 
         void Flash(in JumpDrive state, int crossTicks)
         {

@@ -54,6 +54,9 @@ namespace GD.Core.Sim
         public float X, Y;
         /// <summary>The star system whose station the pilot docked at last: a lost ship wakes there (docs/design/04-combat-death.md). Optional in the file (key at.home); empty: never docked, the start system's station.</summary>
         public string Home = "";
+        /// <summary>Where the jump to Earth of the skill Earth and back began: the star system and the place in it. Optional in the file (key at.back); empty: no way back.</summary>
+        public string Back = "";
+        public float BackX, BackY;
         /// <summary>The class of the ship flown: one of <see cref="Ships"/>.</summary>
         public string Flying = "nano";
 
