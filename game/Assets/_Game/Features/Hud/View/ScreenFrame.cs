@@ -97,7 +97,7 @@ namespace GD.Features.Hud.View
             var card = Kit.Notch(Root.Art, x, y, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
             var hatch = Kit.Rect("Hatching", card.transform, 10, 10, pw - 20, ph - 20).gameObject.AddComponent<Image>();   // fine diagonal lines behind the content of a big screen
-            hatch.sprite = Frames.Hatch(); hatch.type = Image.Type.Tiled; hatch.color = Palette.A(Palette.Holo, .07f); hatch.raycastTarget = false;
+            hatch.sprite = Frames.Hatch(); hatch.type = Image.Type.Tiled; var panel = FrameStyle.Screen.Fill; hatch.color = Color32.Lerp(new Color32(panel.r, panel.g, panel.b, 255), new Color32(255, 255, 255, 255), .04f);   // a shade of the panel itself: seen only when looked for hatch.raycastTarget = false;
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }
             var tx = 16;
