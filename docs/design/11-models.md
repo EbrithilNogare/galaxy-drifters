@@ -34,17 +34,19 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
 - **Guns** turn 360° on the hexagonal mount. Pulse Laser: the twin cannon. Heavy Laser: taller, one thick barrel with cooling rings. **Thruster:** the hexagonal nozzle; the game draws the fire. No bolt models: lasers are beams.
 
 ### Rocks and ore
-- Rock with ore: a faceted stone with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`; the game sets the mineral's colour), 2/3/4 cells for richness x1/x1.5/x2, anchor `pickup` on top. One look per tier (`data/resources.json` `look`, model `ore_<look>_<cells>`; every ore in all five looks: `design/renders/variants/ore-looks-r1.webp`):
-  - tier 1 **Cubic** (`ore_cubic_*`): intergrown blocks, every third one ore;
-  - tier 2 **Crack nodes** (`ore_nodes_*`): a lump with four thin ore cracks and ore crystals where they meet;
-  - tier 3 **Crackle crust** (`ore_crust_*`): rock plates off a glowing core, light in every gap;
-  - tier 4 **Basalt columns** (`ore_basalt_*`): packed hexagonal columns, a quarter of them ore and higher;
-  - tier 5 **Glowing cracks** (`ore_cracks_*`): a lump split by five wide cracks, hot near the middle.
+- Rock with ore: a faceted stone with its ore built in, glowing (`vein`, `vein_hot`, `vein_dark`; the game sets the mineral's colour), 2/3/4 cells for richness x1/x1.5/x2, anchor `pickup` on top. The look comes from `data/resources.json` `look`, model `ore_<look>_<cells>`. Drawn for one ore, with shader materials (`art/ores.py`):
+  - Copper **Copper tree** (`ore_tree_*`): a small stone, short copper trees all round it, green-blue tips;
+  - Aurelite **Honeycomb** (`ore_comb_*`): hexagon cells with gold rims, most full of light, some empty;
+  - Cryonite **Blue ice** (`ore_ice_*`): a few big frosted blocks, small stones frozen in;
+  - Voidglass **Black glass knives** (`ore_knives_*`): long blades with stars in them round a hot heart;
+  - Nexium **Held together by light** (`ore_burst_*`): shells of a broken stone round a ball of light.
+- Still by tier, until the user picks theirs (`art/rocks.py`): Iron and Cobalt **Cubic** (`ore_cubic_*`: intergrown blocks, every third one ore), Rose Quartz and Titanium **Crack nodes** (`ore_nodes_*`: thin ore cracks, crystals where they meet), Pyrax **Basalt columns** (`ore_basalt_*`: packed hexagonal columns, a quarter of them ore).
+- A model's material named like a row of `Editor/MaterialSetup.cs` (`basalt`, `ore_*`) becomes that shader material (`LookSetup.Materials`), shared by all rocks; after a new row run `MaterialSetup.Run`, then `LookSetup.Materials`.
 - Three plain stones (`stone_a/b/c`) are what a picked-up rock breaks into.
 - Ore piece: a crystal shard (0.3 cell) that flies to the ship.
 
 ### Loot (in game)
-- **Wreck:** no model of its own: the ship's, broken and burnt by a shader (`04-combat-death.md` → Wrecks and loot). `wreck_fresh` stands in for a ship that was never drawn. `wreck_old` (dark) is for old finds, not placed.
+- **Wreck:** no model of its own: the ship's, burnt out by a shader (`04-combat-death.md` → Wrecks and loot). `wreck_fresh` stands in for a ship that was never drawn. `wreck_old` (dark) is for old finds, not placed.
 - **Salvage:** a sealed hexagonal canister (0.4 cell) with a band in the tier's colour and a gold ring.
 - Alien drops (0.4 cell, the species' glow): Krett Teeth a curved fang, Wenna Silk a wound cocoon, Oolm Gel a blob in a membrane, Tesk Glyphs a tablet of nested squares. Not placed.
 

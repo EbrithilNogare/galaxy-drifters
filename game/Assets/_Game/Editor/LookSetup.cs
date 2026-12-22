@@ -120,7 +120,7 @@ namespace GD.EditorTools
             foreach (var path in paths)
                 foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().OrderBy(m => m.name, System.StringComparer.Ordinal))
                 {
-                    if (!made.TryGetValue(m.name, out var done)) made[m.name] = done = Bake(m, look);
+                    if (!made.TryGetValue(m.name, out var done)) made[m.name] = done = MaterialSetup.Of(m.name) ?? Bake(m, look);   // a name of the material family: that shader material itself
                     pairs.Add(new WorldFinishes.Pair { imported = m, finished = done });
                 }
             foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { FinishesFolder }))   // a material no model has any more goes

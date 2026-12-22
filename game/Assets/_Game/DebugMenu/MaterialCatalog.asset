@@ -133,3 +133,23 @@ MonoBehaviour:
     name: Toon Bands
     note: flat light bands, a highlight and a rim; plain colour
     material: {fileID: 2100000, guid: a2eab656b9975324192f1bc4d5d9d86b, type: 2}
+  - group: Ore
+    name: Native Copper
+    note: bare copper, grown like a tree
+    material: {fileID: 2100000, guid: e92ec6a7dcb48764288e3ca574a3c84b, type: 2}
+  - group: Ore
+    name: Comb Rim
+    note: the dull gold rims of Aurelite's cells
+    material: {fileID: 2100000, guid: 68736c20982bd484b8030c4dc22f4688, type: 2}
+  - group: Ore
+    name: Blue Ice
+    note: 'Cryonite: frosted ice, every facet its own depth'
+    material: {fileID: 2100000, guid: 42060c29f91883d42b0b0102d3931144, type: 2}
+  - group: Ore
+    name: Void Glass
+    note: 'Voidglass: black glass with stars in it'
+    material: {fileID: 2100000, guid: 65189715303ddff43bc83ce95a422a2c, type: 2}
+  - group: Ore
+    name: Nexium Core
+    note: the light that holds a Nexium rock together
+    material: {fileID: 2100000, guid: 8356c5ef0e7fede4fa49b9bf188d3ad1, type: 2}

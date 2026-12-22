@@ -13,6 +13,12 @@ namespace GD.Features.Mining.View
         /// <summary>Shares of the break-up (0 to 1): the veins go dark by <see cref="Dark"/>, the rock turns into stones at <see cref="Split"/>.</summary>
         const float Dark = 0.4f, Split = 0.4f, PieceStart = 0.02f, PieceEvery = 0.05f, PieceFlight = 0.35f, BelowHull = 1.5f;
 
+        /// <summary>The ore's own shader materials (Editor/MaterialSetup.cs) and their colours that go out with the veins at a pickup.</summary>
+        static readonly (string slot, string[] colours)[] Lit =
+        {
+            ("ore_ice", new[] { "_Light", "_Deep", "_Glint" }), ("ore_void", new[] { "_Star", "_Nebula", "_Rim" }), ("ore_core", new[] { "_Inner", "_Outer" }),
+        };
+
         readonly int id;
         readonly Transform root, rock;
         readonly Color glow;
@@ -22,7 +28,11 @@ namespace GD.Features.Mining.View
         readonly List<Transform> pieces = new List<Transform>(), stones = new List<Transform>();
         readonly List<Vector3> from = new List<Vector3>(), way = new List<Vector3>();
         readonly float radius;
+        readonly List<(Material material, string name, Color full)> lit = new List<(Material, string, Color)>();
         bool built;
+
+        /// <summary>How brightly the ore's own materials shine now, 0 to 1 (1 without any, or untouched; the tests read it).</summary>
+        public float Shine => lit.Count == 0 ? 1f : lit[0].material.GetColor(lit[0].name).maxColorComponent / Mathf.Max(1e-4f, lit[0].full.maxColorComponent);
 
         public Transform Root => root;
         public bool Alive => root;
@@ -65,7 +75,9 @@ namespace GD.Features.Mining.View
             }
             if (!built) Build();
             var centre = root.position;
-            Veins(1f - Mathf.Clamp01(taken / Dark));
+            var light = 1f - Mathf.Clamp01(taken / Dark);
+            Veins(light);
+            foreach (var (material, name, full) in lit) material.SetColor(name, full * Mathf.Lerp(0.06f, 1f, light));   // burnt out, not a black hole
             rock.gameObject.SetActive(taken < Split);
             for (int i = 0; i < pieces.Count; i++)
             {
@@ -92,6 +104,8 @@ namespace GD.Features.Mining.View
         void Build()
         {
             built = true;
+            foreach (var (slot, colours) in Lit)   // copies only now: untouched rocks share one material
+                if (ModelTint.Own(rock.gameObject, slot).TryGetValue(slot, out var own)) foreach (var c in colours) lit.Add((own, c, own.GetColor(c)));
             var rng = new System.Random(id * 7919);
             var centre = root.position;
             for (int i = 0; pieceModel && i < Pieces; i++)

@@ -1,0 +1,85 @@
+# Ore rocks drawn for their ore (the user's stars of #358): ore_<look>_<cells>, 2 / 3 / 4 cells across, a richer rock has more of everything.
+# tree = Copper, comb = Aurelite, ice = Cryonite, knives = Voidglass, burst = Nexium (data/resources.json `look`). 1 unit = 1 grid cell.
+# Slots vein / vein_hot / vein_dark glow in the ore's colour (the game's tint) and go dark at a pickup; basalt and ore_* are shader materials of the game (Editor/MaterialSetup.cs).
+import math, random
+from mathutils import Vector as V, Matrix
+from catalog import draw
+from rocks import add_bm, dome
+pi = math.pi
+
+def lump(b, rad, seed, m, sc=(1, .95, .62), jit=.17, c=(0, 0, 0), sub=2, cut=-.35):
+    old = b.T; b.T = old @ Matrix.Translation(c)
+    add_bm(b, dome(rad, sc, jit, seed, sub=sub, fine=0, cut=cut), m if callable(m) else (lambda ce, n, i: m)); b.T = old
+
+def frame(d, p): return Matrix.Translation(p) @ V(d).normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+
+def limb(b, p, q, w0, w1, m, cap):
+    """A four-sided branch from p to q."""
+    r = [[b.vert(frame(q - p, c) @ V((w * math.cos(pi / 2 * k), w * math.sin(pi / 2 * k), 0))) for k in range(4)] for c, w in ((p, w0), (q, w1))]
+    for k in range(4): j = (k + 1) % 4; b.face((r[0][k], r[0][j], r[1][j], r[1][k]), m)
+    b.face(r[1], cap)
+
+def tree(b, r, size):
+    lump(b, .58, 12, 'basalt', (1, .95, .6), cut=-.3)
+    fat = {2: 1.45, 3: 1.1, 4: 1}[size]                                   # the small rock's tips must still be seen in flight
+    def grow(p, d, ln, w, dep):
+        q = p + d * ln; t = fat if dep == 2 else 1; limb(b, p, q, w * t, w * .7 * t, 'ore_copper' if dep < 2 else 'vein', 'vein_hot' if dep == 2 else 'ore_copper')
+        if dep == 2: return
+        for s in ((-1, 0, 1) if dep == 0 else (-.8, .8)):
+            grow(q - d * w * .3, (d + V((r.uniform(-.2, .2), r.uniform(-.2, .2), .15)) + V((-d.y, d.x, 0)) * s * 1.15).normalized(), ln * .85, w * .72, dep + 1)
+    n = {2: 5, 3: 7, 4: 8}[size]
+    for k in range(n):
+        a = 2 * pi * k / (n - 1) + r.uniform(-.15, .15); q = .34 if k else 0
+        grow(V((math.cos(a) * q, math.sin(a) * q, .22)), V((math.cos(a) * (1 if k else .1), math.sin(a) * (1 if k else .1), .45 if k % 2 else .8)).normalized(), r.uniform(.36, .42), .115, 0)
+
+def comb(b, r, size):
+    d = .56; R = {2: .95, 3: 1.4, 4: 1.5}[size]; ri = d * .577; A = [pi / 6 + k * pi / 3 for k in range(6)]; h = {}
+    for j in range(-6, 7):
+        for i in range(-6, 7):
+            x, y = (i + (j % 2) * .5) * d, j * d * .866; q = (x / R) ** 2 + (y / R / .93) ** 2
+            if q < 1: h[round(x, 3), round(y, 3)] = .12 + R * .5 * math.sqrt(1 - q) * r.uniform(.8, 1.1)
+    for (x, y), z in h.items():
+        full = r.random(); P = lambda s, t: [b.vert((x + ri * s * math.cos(a), y + ri * s * math.sin(a), t)) for a in A]
+        a1, a2, a3 = P(1, z), P(.76, z + .02), P(.7, z - (.1 if full > .3 else .36))
+        for k in range(6):
+            j = (k + 1) % 6; near = h.get((round(x + d * math.cos(A[k] + pi / 6), 3), round(y + d * math.sin(A[k] + pi / 6), 3)), -.35)
+            if near < z:                                                  # a wall is drawn only down to the next cell's rim
+                lo = [b.vert((x + ri * math.cos(A[q]), y + ri * math.sin(A[q]), near)) for q in (k, j)]; b.face((lo[0], lo[1], a1[j], a1[k]), 'basalt')
+            b.face((a1[k], a1[j], a2[j], a2[k]), 'ore_comb'); b.face((a2[k], a2[j], a3[j], a3[k]), 'vein_dark')
+        b.face(a3, 'vein_hot' if full > .75 else 'vein' if full > .3 else 'basalt')
+
+def ice(b, r, size):
+    big = [(-.2, .15, .15, 1.15, (1, .8, .95), 61), (.8, -.35, 0, .75, (.9, 1, .8), 63), (-.75, -.75, 0, .6, (1, .8, .8), 65), (.4, .95, 0, .55, (1.1, .7, .8), 68), (-1.15, .75, 0, .6, (.8, 1, .9), 71), (.35, -1.25, 0, .6, (1, .75, .9), 74)]
+    for x, y, z, s, sc, sd in big[:{2: 3, 3: 4, 4: 6}[size]]: lump(b, s, sd, lambda c, n, i: 'vein' if n.z < .15 and i % 7 == 0 else 'ore_ice', sc, .2, (x, y, z), sub=1, cut=-.5)
+    for x, y, s in ((-1.05, .3, .38), (.35, -.9, .4), (1.1, .5, .32), (1.0, -1.1, .36))[:size]: lump(b, s, int(s * 200), 'basalt', jit=.2, c=(x, y, .05), sub=1, cut=-.6)
+
+def knives(b, r, size):
+    lump(b, 1.0, 101, 'basalt', cut=-.3); n = {2: 6, 3: 8, 4: 11}[size]
+    for k in range(n):
+        a = 2 * pi * k / n + r.uniform(-.15, .15); ln = r.uniform(1.2, 1.7); c = V((math.cos(a), math.sin(a), 0)); s = V((-c.y, c.x, 0)); P = []; f = 8 / max(8, n)
+        for t, w in ((0, .3), (.4, .34), (.75, .22), (1, .02)):
+            m = c * (.25 + t * ln * .85) + V((0, 0, .2 + 1.15 * t * (1.25 - t * .75) * (.6 + .5 * (k % 2)))); w *= f
+            P.append([b.vert(m - s * w), b.vert(m + V((0, 0, .09 * (1 - t) + .01))), b.vert(m + s * w), b.vert(m - V((0, 0, .16 * (1 - t) + .01)))])
+        for i in range(3):
+            for q in range(4): j = (q + 1) % 4; b.face((P[i][q], P[i][j], P[i + 1][j], P[i + 1][q]), 'vein' if q == 1 and i > 0 and k % 2 else 'ore_void')
+        b.face(P[3], 'vein')
+    lump(b, .56, 104, 'vein_hot', (1, .9, .8), c=(0, 0, .42), sub=1)
+
+def burst(b, r, size):
+    b.ico(2, .84, lambda c, n, i: 'ore_core', jitter=.06, seed=3, center=(0, 0, .15)); n = {2: 8, 3: 11, 4: 15}[size]; f = math.sqrt(11 / n)
+    for k in range(n):                                                    # shells of a broken stone, evenly round the upper side
+        z = 1 - 1.25 * (k + .5) / n; a = k * 2.39996 + .4; q = math.sqrt(1 - z * z); d = V((q * math.cos(a), q * math.sin(a), z)); s = r.uniform(.33, .44) * f
+        old = b.T; b.T = old @ frame(d, (d.x * 1.26, d.y * 1.2, .15 + d.z * .95)) @ Matrix.Rotation(r.uniform(0, 6), 4, 'Z')
+        b.ico(1, s, lambda c, nn, i: 'vein' if nn.z < -.75 else 'basalt', jitter=.2, scale=(1.05, 1.05, .6), seed=k + 5, center=(0, 0, 0)); b.T = old
+
+def fitted(shape, size, seed):
+    """The shape drawn, then scaled and moved so it is `size` cells across round the origin, `pickup` over its middle."""
+    def f(b):
+        b.smooth = 0; b.gap = .004; first = len(b.v); shape(b, random.Random(seed), size); pts = b.v[first:]
+        lo, hi = [[g(v[i] for v in pts) for i in (0, 1)] for g in (min, max)]; k = size / max(hi[0] - lo[0], hi[1] - lo[1]); cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+        b.v[first:] = [((v[0] - cx) * k, (v[1] - cy) * k, v[2] * k) for v in pts]
+        b.anchor('pickup', (0, 0, max(v[2] for v in b.v[first:])))
+    return f
+
+for look, seed in (('tree', 31), ('comb', 73), ('ice', 80), ('knives', 101), ('burst', 122)):
+    for size in (2, 3, 4): draw('ore_%s_%d' % (look, size), 'rock', fitted(globals()[look], size, seed + size), allow_clip=True)

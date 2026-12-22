@@ -172,7 +172,7 @@ namespace GD.EditorTools.Tests
                 Snapshot.DrawAll(root);
                 Assert.AreEqual(n + 1, fights.Fx.Bursting, "both burst at once");
                 Assert.Greater(Wrecks().Count, n, "its wreck is in the world");
-                Assert.AreEqual(3, fights.WreckOf(Wrecks()[n])?.Hull?.Pieces.Length, "its own hull in pieces, from the first moment");
+                Assert.NotNull(fights.WreckOf(Wrecks()[n])?.Hull, "its own hull, from the first moment");
             }
             root.Driver.Step(45);
             Snapshot.DrawAll(root);

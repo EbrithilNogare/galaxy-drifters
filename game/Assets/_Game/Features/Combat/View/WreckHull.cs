@@ -10,7 +10,8 @@ namespace GD.Features.Combat.View
     {
         public int Pieces;
         public float Gap, Char, Holes, Cracks, Dent, GlowSeconds;
-        public static WreckStyle Broken => new WreckStyle { Pieces = 3, Gap = 0.13f, Char = 0.45f, Holes = 0.3f, Cracks = 0.45f, Dent = 0.05f, GlowSeconds = 40f };
+        /// <summary>The user's pick (#365): one burnt hull with holes and glowing cracks that cools a few seconds after the explosion.</summary>
+        public static WreckStyle Husk => new WreckStyle { Pieces = 1, Char = 0.85f, Holes = 0.62f, Cracks = 0.95f, Dent = 0.08f, GlowSeconds = 9f };
     }
 
     /// <summary>A copy of the ship that was destroyed (its class, paint and guns), broken into jagged pieces that drift apart, its materials burnt by GD/WreckHull. Timed by the caller.</summary>

@@ -62,6 +62,21 @@ namespace GD.Features.Mining.View.Tests
             Assert.GreaterOrEqual(seen, 3, "vein, vein_hot and vein_dark are all on the model");
         }
 
+        [TestCase("cryonite"), TestCase("voidglass"), TestCase("nexium")]
+        public void ARocksOwnLightGoesOutWithItsVeinsAndOnlyOnTheRockThatIsTaken(string ore)
+        {
+            var r = Resource.Find(GameData.Load(), ore);
+            RockView Make(int id) { var made = RockView.Create(id, Set().Find($"ore_{r.Look}_3"), Color.white, Set().Find("piece_ore"), new GameObject[1]); WorldLook.Finish(made.Root.gameObject); return made; }
+            RockView taken = Make(1), other = Make(2);
+            taken.Update(0f, 0.01f, Vector3.zero);
+            Assert.Greater(taken.Shine, 0.9f);
+            taken.Update(0f, 0.4f, Vector3.zero);
+            Assert.Less(taken.Shine, 0.1f, "dark before it breaks into plain stones");
+            other.Update(0f, -1f, Vector3.zero);
+            Assert.AreEqual(1f, other.Shine);
+            Object.DestroyImmediate(taken.Root.gameObject); Object.DestroyImmediate(other.Root.gameObject);
+        }
+
         [Test]
         public void ARockTheShipFliesToGetsFourCornersANewClickMovesThemToTheNewRockAndTheyGoWhenTheTargetIsGone()
         {

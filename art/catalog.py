@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, shipkit
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-FAMILIES = [f for f in ['gear', 'rocks', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab', 'crew', 'places'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
+FAMILIES = [f for f in ['gear', 'rocks', 'ores', 'loot', 'stations', 'space', 'aliens', 'hush', 'lab', 'crew', 'places'] if os.path.exists(os.path.join(_HERE, f + '.py'))] + sorted(f[:-3] for f in os.listdir(_HERE) if f.startswith('race_') and f.endswith('.py'))   # race_<id>.py: the candidate races
 MODELS = {}      # id -> (group, family, fn, role)
 _loaded = False
 

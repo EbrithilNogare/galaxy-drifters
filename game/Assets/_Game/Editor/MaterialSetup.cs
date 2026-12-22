@@ -96,6 +96,13 @@ namespace GD.EditorTools
                 "_Color=#1c3a5240;_Smooth=0.95;_Refl=1;_Fres=3;_Rim=0 0 0;_Hex=0;_SrcBlend=5;_DstBlend=10;_ZWrite=0"),
 
             D("toon_bands", "Toon Bands", "Stylised", "flat light bands, a highlight and a rim; plain colour", "Toon", ""),
+
+            // ore rocks (art/ores.py): a model's material of the same name becomes this one (LookSetup.Materials); one ore each, in its colour
+            D("ore_copper", "Native Copper", "Ore", "bare copper, grown like a tree", "Metal", "_Color=#c9794a;_Metal=0.85;_Smooth=0.7;_Brush=0.3;_BrushScale=8;_Iri=0;_IriScale=1.3"),
+            D("ore_comb", "Comb Rim", "Ore", "the dull gold rims of Aurelite's cells", "Metal", "_Color=#6e5a34;_Metal=0.85;_Smooth=0.4;_Brush=0.2;_BrushScale=8;_Iri=0;_IriScale=1.3"),
+            D("ore_ice", "Blue Ice", "Ore", "Cryonite: frosted ice, every facet its own depth", "Crystal", "_Light=#53acfb;_Deep=#034075;_Glint=0.483 0.979 1.559;_Facets=2;_Frost=0.75"),
+            D("ore_void", "Void Glass", "Ore", "Voidglass: black glass with stars in it", "Void", "_Body=#0a0612;_Star=1.549 0.554 2.379;_Nebula=0.359 0.004 0.885;_Rim=0.599 0.007 1.474;_Density=0.25;_Speed=1"),
+            D("ore_core", "Nexium Core", "Ore", "the light that holds a Nexium rock together", "Plasma", "_Inner=0.191 1.800 0.466;_Outer=0.001 0.725 0.056;_Scale=1.3;_Speed=1.2;_Core=0.8;_SrcBlend=1;_DstBlend=0;_ZWrite=1"),
         };
 
         public static void Run()
@@ -113,6 +120,10 @@ namespace GD.EditorTools
             Debug.Log($"MaterialSetup: {Table.Length} materials");
         }
 
+        /// <summary>The family's material for a model's material of that name, or null.</summary>
+        public static Material Of(string id) => !Table.Any(d => d.Id == id) ? null
+            : AssetDatabase.LoadAssetAtPath<Material>($"{Folder}/{id}.mat") is { } m && m ? m : throw new System.InvalidOperationException($"MaterialSetup: {id} is in the table but not made: run MaterialSetup.Run first");
+
         public static string PathOf(Def d) => $"{Folder}/{d.Id}.mat";
 
         static void Make(Def d)
@@ -125,7 +136,7 @@ namespace GD.EditorTools
             m.shader = shader;
             var fresh = new Material(shader);
             m.CopyPropertiesFromMaterial(fresh);   // the shader's own defaults first: the row is the whole truth
-            m.renderQueue = fresh.renderQueue;
+            m.renderQueue = d.Props.TryGetValue("_ZWrite", out var solid) && solid == "1" ? 2000 : fresh.renderQueue;   // a glow drawn solid sorts with the solid things
             Object.DestroyImmediate(fresh);
             foreach (var (key, value) in d.Props)
             {

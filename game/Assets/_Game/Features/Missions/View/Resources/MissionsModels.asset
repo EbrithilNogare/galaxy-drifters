@@ -38,11 +38,17 @@ MonoBehaviour:
     model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
+  - id: ore_tree_3
+    model: {fileID: 6114390245119815195, guid: 4a369294530f0b1f4cf7465711521256, type: 3}
   - id: ore_nodes_3
     model: {fileID: -4937261575132732839, guid: 4d6d1b8d394034288a45cfdf085bce9b, type: 3}
-  - id: ore_crust_3
-    model: {fileID: 8957937492762047066, guid: b3bf71c7f53cc4b1f9265ff59d09d6d4, type: 3}
+  - id: ore_comb_3
+    model: {fileID: 6198869000585887959, guid: bdcfcf1e1aeab4ff0e5e16e06ddcf9ec, type: 3}
+  - id: ore_ice_3
+    model: {fileID: 5227249099390458827, guid: 2bc83dfc5cfd23599c4d4316c84732d4, type: 3}
   - id: ore_basalt_3
     model: {fileID: 817332252769598370, guid: 4452529c176ce459eb10708cfe920f33, type: 3}
-  - id: ore_cracks_3
-    model: {fileID: 6483710495501401639, guid: afe17f7d903394583bdf375bfba27cf9, type: 3}
+  - id: ore_knives_3
+    model: {fileID: 5301874296547380620, guid: 220dce5b288bc9d142714f56806f1f21, type: 3}
+  - id: ore_burst_3
+    model: {fileID: -7588172960860413935, guid: b127f8af4b4a1e14e570b2fef3cb9664, type: 3}

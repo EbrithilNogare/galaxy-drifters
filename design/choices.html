@@ -54,15 +54,6 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'wreck-look',card:'#365',name:'What is left of a destroyed ship',
- q:'The wreck is now the ship\'s own model with its paint and guns, broken and burnt by a shader. These are game pictures of a Nano, a Mili and a Mining crew transporter, seen close up. The first one is in the game already; the others are other settings of the same shader.',
- slots:[{id:'look',label:'Pick for the wreck'}],
- variants:[
- {id:'broken',name:'Broken',what:'Three jagged pieces that drift apart, burnt at the torn edges, with embers that go out in about 45 seconds.',judge:'Recommended, in the game now. You still see which ship it was, and it lies there as one thing to click.',pics:[['broken-close.webp','Seconds after the explosion'],['broken-later-close.webp','35 seconds later, cooling'],['flight-close.webp','In flight, beside a whole transporter']]},
- {id:'husk',name:'Burnt husk',what:'The hull stays in one piece: black, with big holes and glowing cracks.',judge:'The shape is clearest, but the paint is gone and from far away it can look like a dark ship that still flies.',pics:[['husk-close.webp','Seconds after the explosion']]},
- {id:'cold',name:'Snapped, no fire',what:'Two pieces, dented, paint kept, nothing glows.',judge:'The calmest and the easiest to recognise, but dull next to the new explosion.',pics:[['cold-close.webp','Seconds after the explosion']]},
- {id:'shattered',name:'Shattered',what:'Six torn pieces, far apart, all burning.',judge:'The wildest. You no longer see which ship it was, and it takes a lot of room when several ships die.',pics:[['shattered-close.webp','Seconds after the explosion']]}
- ]},
 {id:'skill-tree',card:'#37',name:'The skill tree in the lab',
  q:'The same 66 skills in all three: six branches of ten small skills, each with one big skill at its end. One point each; levels, bosses and chapters give the points, and a full year pays for all of them, so the choice is what comes first. Filled = learned, bright outline = you can take it now, dark = not yet, orange = pressed. Drawn with the game\'s font and icons; the look can still change.',
  now:['finds-phone-close.webp','The second tab, the same in all three: languages are paid in book pieces, drops are studied as today. Faster collecting I to III move into the Build branch in place of its three gas skills, so nothing counts twice.'],

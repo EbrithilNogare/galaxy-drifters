@@ -27,7 +27,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ### Wrecks and loot
 - A destroyed ship leaves a wreck. Click it: its loot (Scrap from the crew, the raider and the kiter, Boards and Lenses from the hunter, Cores and Relics from the leader) flies to you, the wreck breaks apart and fades. Salvage is kept apart from the cargo (`02-resources.md`).
-- A wreck is the destroyed ship's own model, with its paint and guns (`WreckHull.cs`, shader `GD/WreckHull`): cut into three jagged pieces that drift apart inside the explosion, dented and burnt, embers on the torn edges that go out in about 45 s. Loot shows as salvage canisters in the resource's colour.
+- A wreck is the destroyed ship's own model, with its paint and guns (`WreckHull.cs`, shader `GD/WreckHull`): one dented, burnt-out hull with holes, its cracks and torn edges glowing through the explosion and cooling to dark within about 10 s. Loot shows as salvage canisters in the resource's colour.
 
 ### Ship loss
 - HP at zero: the ship and its cargo are lost. Lode, salvage, modules and setups stay. In that very tick the Sim puts the free Nano in the dock of Earth Station (any way of losing a ship does: a fight, the rocks beyond the rim).

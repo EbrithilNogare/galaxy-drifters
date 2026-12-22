@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>A wreck on screen (docs/design/02-resources.md → Loot tables, 11-models.md → Loot): the destroyed ship's own model in burnt pieces (<see cref="WreckHull"/>), adrift from where and how it was turned; a wreck whose
+    /// <summary>A wreck on screen (docs/design/02-resources.md → Loot tables, 11-models.md → Loot): the destroyed ship's own model, burnt out (<see cref="WreckHull"/>), adrift from where and how it was turned; a wreck whose
     /// ship was never drawn is the stock model wreck_fresh. When looted its salvage canisters (the resource's colour on their band) fly to the ship, then the pieces drift away and shrink to nothing. Timed by the Sim's ticks.</summary>
     public sealed class WreckView
     {
@@ -37,7 +37,7 @@ namespace GD.Features.Combat.View
         {
             var root = new GameObject("Wreck " + id).transform;
             root.position = ship.position;
-            var hull = new WreckHull(ship, root, WreckStyle.Broken, id);
+            var hull = new WreckHull(ship, root, WreckStyle.Husk, id);
             var made = new WreckView(id, root, hull.Root, hull.Size, bands, piece) { own = hull, turned = hull.Root.localRotation, born = born };
             foreach (var p in hull.Pieces)
             {

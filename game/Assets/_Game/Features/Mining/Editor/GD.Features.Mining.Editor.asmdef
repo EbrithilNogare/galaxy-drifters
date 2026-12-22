@@ -1,7 +1,7 @@
 {
     "name": "GD.Features.Mining.Editor",
     "rootNamespace": "GD.Features.Mining.Editor",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Mining.Sim", "GD.Features.Mining.View"],
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Mining.Sim", "GD.Features.Mining.View"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

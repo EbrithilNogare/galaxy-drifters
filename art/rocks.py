@@ -1,6 +1,5 @@
 # Rocks: ore rocks, plain stones, ore pieces (docs/design/11-models.md -> Rocks and ore). 1 unit = 1 grid cell.
-# Ore rocks: one look per tier (decisions.md 2026-12-16), ore_<look>_<cells> in 2 / 3 / 4 cells: tier 1 cubic, 2 nodes, 3 crust,
-# 4 basalt, 5 cracks (data/resources.json `look`). Ore faces use `vein`, `vein_hot` and `vein_dark`; the game sets the mineral colours.
+# Ore rocks, the looks without a pick yet: ore_<look>_<cells> in 2 / 3 / 4 cells: cubic, nodes, basalt (data/resources.json `look`; the picked ones: ores.py).
 # The camera is about 24 degrees off straight down, so the lumps are domes cut flat a little under their middle: the budget goes on top.
 import math, random
 import bmesh
@@ -106,12 +105,12 @@ def crack_paths(rnd, s, n=4):
 def segdist(p, a, b):
     ab = b - a; t = max(0, min(1, (p - a).dot(ab) / max(ab.length_squared, 1e-9))); return (p - (a + ab * t)).length
 
-def crack_mat(segs, seed, core=.45, edge=.9, hot=True):
-    """Material by distance to the nearest crack (in crack widths): ore core (hot on the first pieces), dark ore edge, else rock."""
+def crack_mat(segs, seed, core=.35, edge=.7):
+    """Material by distance to the nearest crack (in crack widths): ore core, dark ore edge, else rock."""
     def f(c, n, i):
         if n.z < -.25: return 'rock_dark'
-        q = Vector((c.x, c.y)); d, h = min((segdist(q, a, b2) / w, ht) for a, b2, w, ht in segs)
-        if d < core: return 'vein_hot' if h and hot else 'vein'
+        q = Vector((c.x, c.y)); d = min(segdist(q, a, b2) / w for a, b2, w, _ in segs)
+        if d < core: return 'vein'
         if d < edge: return 'vein_dark'
         return 'rock_light' if hash((round(n.x, 2), round(n.y, 2), seed)) % 9 == 0 else 'rock'   # by facet: a split facet stays one face
     return f
@@ -129,49 +128,18 @@ def nugget(b, c, size, rnd):
         j = (i + 1) % 4
         b.face((v[i], v[j], v[4]), 'vein_hot' if i % 2 else 'vein'); b.face((v[j], v[i], v[5]), 'vein')
 
-# ---- Glowing cracks (tier 5) and Crack nodes (tier 2): a lump split by branching glowing cracks. Tier 5: five wide arms burning hot
-# near the middle; tier 2: four thin cracks, never hot, with ore crystals bulging where they meet.
-def cracks(size, seed, nodes=False):
+# ---- Crack nodes (Rose Quartz, Titanium): a lump split by four thin branching cracks of ore, crystals bulging where they meet.
+def nodes(size, seed):
     def f(b):
         b.smooth = 0
-        rnd = random.Random(seed); segs = crack_paths(rnd, size, 4 if nodes else 5); rad = size / 2
-        add_bm(b, dome(rad, SC, .2, seed), crack_mat(segs, seed, *((.35, .7, False) if nodes else (.55, 1.05, True))))
+        rnd = random.Random(seed); segs = crack_paths(rnd, size, 4); rad = size / 2
+        add_bm(b, dome(rad, SC, .2, seed), crack_mat(segs, seed))
         top = rad * SC[2]
-        if nodes:
-            pts = [segs[0][0]] + [b2 for k, (a, b2, w, h) in enumerate(segs) if k % 4 in (1, 2)]   # the middle and every bend: up to six crystals
-            for q in pts[:6]:
-                z = topz(rad, q.x, q.y)
-                if z > .05 * size: nugget(b, (q.x, q.y, z - .01 * size), size * rnd.uniform(.12, .14), rnd); top = max(top, z + size * .18)
+        pts = [segs[0][0]] + [b2 for k, (a, b2, w, h) in enumerate(segs) if k % 4 in (1, 2)]   # the middle and every bend: up to six crystals
+        for q in pts[:6]:
+            z = topz(rad, q.x, q.y)
+            if z > .05 * size: nugget(b, (q.x, q.y, z - .01 * size), size * rnd.uniform(.12, .14), rnd); top = max(top, z + size * .18)
         b.anchor('pickup', (0, 0, top))
-    return f
-
-# ---- Crackle crust (tier 3): the rock skin split into plates that sit a little off a glowing ore core, light in every gap.
-def crust(size, seed, plates=16):
-    def f(b):
-        b.smooth = 0
-        rnd = random.Random(seed); rad = size / 2
-        add_bm(b, dome(rad * .97, SC, 0, seed, fine=0, cut=-.26), lambda c, n, i: 'rock_dark' if n.z < -.9 else ('vein_hot' if n.z > .5 else 'vein'))
-        seeds = [Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(.1, 1))).normalized() for _ in range(plates)] + [Vector((0, 0, -1))]
-        p = bmesh.new(); bmesh.ops.create_icosphere(p, subdivisions=3, radius=rad)
-        jr = random.Random(seed + 2)
-        for v in p.verts:
-            k = 1 + jr.uniform(-.06, .06); v.co = Vector((v.co.x * k * SC[0], v.co.y * k * SC[1], v.co.z * k * SC[2]))
-        groups = {}
-        for fa in p.faces:
-            if fa.calc_center_median().z < -.25 * rad * SC[2]: continue          # under the rock: never seen from the game camera
-            c = fa.calc_center_median().normalized(); groups.setdefault(max(range(len(seeds)), key=lambda k: c.dot(seeds[k])), []).append(fa)
-        rm = random.Random(seed + 3); start = len(b.f)
-        for g, fs in groups.items():
-            vs = {v for fa in fs for v in fa.verts}; cen = sum((v.co for v in vs), Vector()) / len(vs)
-            off = seeds[g] * .03 * size; idx = {}
-            for v in vs: idx[v] = b.vert(cen + (v.co - cen) * .9 + off)
-            for fa in fs:
-                n = fa.normal
-                m = 'rock_dark' if n.z < -.2 else ('rock_light' if rm.random() < .12 else 'rock')
-                b.face([idx[v] for v in fa.verts], m)
-        b.outward(start)               # the plates are open shells: every face looks away from the middle
-        p.free()
-        b.anchor('pickup', (0, 0, rad * SC[2] * 1.06))
     return f
 
 # ---- Basalt columns (tier 4): packed hexagonal columns, tallest in the middle, a quarter of them ore with glowing tops.
@@ -204,10 +172,8 @@ def column(b, x, y, r, z0, z1, inset, side, top):
         j = (i + 1) % 6; b.face((lo[i], lo[j], hi[j], hi[i]), side(i))
 
 for size, seed in ((2, 52), (3, 61), (4, 77)):
-    draw('ore_nodes_%d' % size, 'rock', cracks(size, seed, nodes=True), allow_clip=True)    # nuggets sunk into the lump
-    draw('ore_crust_%d' % size, 'rock', crust(size, seed))
+    draw('ore_nodes_%d' % size, 'rock', nodes(size, seed), allow_clip=True)    # nuggets sunk into the lump
     draw('ore_basalt_%d' % size, 'rock', basalt(size, seed + 3), allow_clip=True)           # columns packed into each other
-    draw('ore_cracks_%d' % size, 'rock', cracks(size, seed + 5))
 
 def stone(size, seed, scale):
     return lambda b: lump(b, (0, 0, 0), size / 2, scale, seed)

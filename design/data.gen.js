@@ -3877,7 +3877,7 @@ window.GDD_DATA = {
    "tier": 2,
    "real": true,
    "color": "#07cfb3",
-   "look": "nodes"
+   "look": "tree"
   },
   {
    "id": "quartz",
@@ -3904,7 +3904,7 @@ window.GDD_DATA = {
    "tier": 3,
    "real": false,
    "color": "#f0bc00",
-   "look": "crust"
+   "look": "comb"
   },
   {
    "id": "cryonite",
@@ -3913,7 +3913,7 @@ window.GDD_DATA = {
    "tier": 3,
    "real": false,
    "color": "#128df9",
-   "look": "crust"
+   "look": "ice"
   },
   {
    "id": "pyrax",
@@ -3931,7 +3931,7 @@ window.GDD_DATA = {
    "tier": 4,
    "real": false,
    "color": "#a816fd",
-   "look": "basalt"
+   "look": "knives"
   },
   {
    "id": "nexium",
@@ -3940,7 +3940,7 @@ window.GDD_DATA = {
    "tier": 5,
    "real": false,
    "color": "#089a30",
-   "look": "cracks"
+   "look": "burst"
   },
   {
    "id": "scrap",

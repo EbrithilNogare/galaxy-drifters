@@ -95,36 +95,6 @@ MonoBehaviour:
     model: {fileID: -4347797232511232695, guid: c583fbe787b9c4b37b982cac3e13b309, type: 3}
     parts: {fileID: 0}
   - group: Rocks
-    name: Ore Cracks 2
-    path: Rocks/ore_cracks_2.glb
-    model: {fileID: 69773514662741468, guid: 3d7a4ab73a75543b59934931f4ec730a, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Ore Cracks 3
-    path: Rocks/ore_cracks_3.glb
-    model: {fileID: 6483710495501401639, guid: afe17f7d903394583bdf375bfba27cf9, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Ore Cracks 4
-    path: Rocks/ore_cracks_4.glb
-    model: {fileID: 1433559137947952601, guid: 72925019a78494dce9d42a7cd204fab4, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Ore Crust 2
-    path: Rocks/ore_crust_2.glb
-    model: {fileID: -3338135079886948290, guid: dbe03bda7097b4bce9aae99ca1dc0f88, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Ore Crust 3
-    path: Rocks/ore_crust_3.glb
-    model: {fileID: 8957937492762047066, guid: b3bf71c7f53cc4b1f9265ff59d09d6d4, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
-    name: Ore Crust 4
-    path: Rocks/ore_crust_4.glb
-    model: {fileID: 2486915290455553102, guid: dda94ce33cef3469c82c3d6e22460e26, type: 3}
-    parts: {fileID: 0}
-  - group: Rocks
     name: Ore Cubic 2
     path: Rocks/ore_cubic_2.glb
     model: {fileID: 3178138717970524700, guid: e13a8b2ec8af3db4b98348d0ffbab099, type: 3}
@@ -529,6 +499,81 @@ MonoBehaviour:
     path: Lab/lab.glb
     model: {fileID: -8271695732779509171, guid: 69eee8a5ae52c45d7a8eda40bedb47c1, type: 3}
     parts: {fileID: 8771091787928289351, guid: 5fa4a8f95fc4b4c8897523cbceaf0478, type: 3}
+  - group: Ores
+    name: Ore Burst 2
+    path: Ores/ore_burst_2.glb
+    model: {fileID: -8049897419353840331, guid: d0976720e76fa171768fb378b6b2027b, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Burst 3
+    path: Ores/ore_burst_3.glb
+    model: {fileID: -7588172960860413935, guid: b127f8af4b4a1e14e570b2fef3cb9664, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Burst 4
+    path: Ores/ore_burst_4.glb
+    model: {fileID: -4503315884662545698, guid: 060f05adf82cf7d1565ae0e2d491d6b4, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Comb 2
+    path: Ores/ore_comb_2.glb
+    model: {fileID: 7940015456985384790, guid: 1e06dede03995d0e6aaa36f7413b5185, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Comb 3
+    path: Ores/ore_comb_3.glb
+    model: {fileID: 6198869000585887959, guid: bdcfcf1e1aeab4ff0e5e16e06ddcf9ec, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Comb 4
+    path: Ores/ore_comb_4.glb
+    model: {fileID: 5419384062036587070, guid: 2e2a80387441282d35a87f81eb5b92e6, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Ice 2
+    path: Ores/ore_ice_2.glb
+    model: {fileID: -3520320312039206585, guid: 3a39d74331556e352bf202ac8fd24870, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Ice 3
+    path: Ores/ore_ice_3.glb
+    model: {fileID: 5227249099390458827, guid: 2bc83dfc5cfd23599c4d4316c84732d4, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Ice 4
+    path: Ores/ore_ice_4.glb
+    model: {fileID: -1782387025789561221, guid: dea523d206aa05edec33c5739edd0ad7, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Knives 2
+    path: Ores/ore_knives_2.glb
+    model: {fileID: 3781331183048976392, guid: 0aead85b0dcb6102c7f7ff2fb0cca3bd, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Knives 3
+    path: Ores/ore_knives_3.glb
+    model: {fileID: 5301874296547380620, guid: 220dce5b288bc9d142714f56806f1f21, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Knives 4
+    path: Ores/ore_knives_4.glb
+    model: {fileID: -5981940393972257397, guid: a8aaf6cc8a40531a1075d5a0311423db, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Tree 2
+    path: Ores/ore_tree_2.glb
+    model: {fileID: 1258776957343675282, guid: aec87bcf18d3f0340655f8f038ab905b, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Tree 3
+    path: Ores/ore_tree_3.glb
+    model: {fileID: 6114390245119815195, guid: 4a369294530f0b1f4cf7465711521256, type: 3}
+    parts: {fileID: 0}
+  - group: Ores
+    name: Ore Tree 4
+    path: Ores/ore_tree_4.glb
+    model: {fileID: 518599646204932229, guid: 0bfc6d280719244f474003ef257251b9, type: 3}
+    parts: {fileID: 0}
   - group: Places
     name: Place Garage
     path: Places/place_garage.glb
