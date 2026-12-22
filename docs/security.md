@@ -14,11 +14,11 @@ Security comes first, even before speed of development.
     and any long value given to a name like `password`, `token`, `apiKey`, `secret`.
   - **Big files:** over 5 MB.
   - **Unsafe shortcuts** in `server/` code and the game's web code (`.jslib` bridges, the WebGL template): `eval`, HTML from text (`innerHTML`), SQL built from text, `Access-Control-Allow-Origin: *`,
-    switched-off HTTPS checks, secrets in `console.*`, `Math.random`, `debugger`.
+    switched-off HTTPS checks, secrets in `console.*`, a token, password, secret or device key in `localStorage`, `Math.random`, `debugger`.
     A real exception needs `guard:allow <reason>` on that line; the reason is read in review. Secrets have no exception.
   - **For the Unity project**: secret files `*.keystore`, `*.jks`, `*.p12`, `*.p8`, `*.mobileprovision`, `*.ulf`, `*.alf` (Unity licence files); and in every `.cs` file of `game/`:
-    - no certificate bypass (`certificateHandler`, `CertificateHandler` subclasses, `ServerCertificateValidationCallback`), no `BinaryFormatter` (or its unsafe kin), no token in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets.
-      Each rule has a bad sample in `tools/check/security.js`.
+    - no certificate bypass (`certificateHandler`, `CertificateHandler` subclasses, `ServerCertificateValidationCallback`), no `BinaryFormatter` (or its unsafe kin), no token, password, secret or device key in `PlayerPrefs` outside `SessionStore`, no `Debug.Log` of secrets.
+      Each rule has a bad sample in `tools/check/security.js` or `tools/check/game.js`; the rules read one line at a time.
     - The Sim's bans of `docs/architecture.md` (threads, file IO, `DateTime.Now`, unseeded random, mutable statics, reflection) are a check, not the guard: `tools/check/sim.js`.
   - **The web build** is scanned by `tools/check/release.js` (a step of `build-web.yml`, and by hand after a local `tools/unity.js build-web`): the guard's secret patterns (the New Relic licence key among them)
     over every file, unpacked; a release must not contain the names of DevTools and the TestBridge, and a dev build must (`--dev`: proves the scan sees them).

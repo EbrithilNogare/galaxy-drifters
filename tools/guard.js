@@ -41,17 +41,17 @@ const UNSAFE = [
   [/rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED/, 'turns off HTTPS checks'],
   [/console\.\w+\([^)]*\b(password|passwd|token|secret|cookie|authorization|session)\b/i, 'may print a secret into the logs'],
   [/\bMath\.random\s*\(/, 'not random enough for tokens and breaks replays; use crypto.getRandomValues'],
-  [/\blocalStorage\.\w+\([^)]*\b(token|session|password)\b/i, TOKEN_RULE],
+  [/\blocalStorage\s*(?:\.\w+\s*\(|\[)(?:[^;]*|[^)]*)(token|session|passw(or)?d|secret|device[._-]?key)|\blocalStorage\.\w*(token|session|passw(or)?d|secret|device_?key)\w*\s*=/i, TOKEN_RULE],
   [/\bdebugger\s*;/, 'left-over debugger stop'],
 ];
 /* Unsafe shortcuts in the game's C# (every .cs file in game/); the same guard:allow exception. The Sim's own bans: tools/check/sim.js. */
 const CS = /^game\/.*\.cs$/;
 const PREFS_RULE = 'keeps a secret where any app can read it; only SessionStore may store the token';
 const UNSAFE_CS = [
-  [/\b[cC]ertificateHandler\b|\b(Server|Remote)CertificateValidationCallback\b/, 'bypasses or replaces HTTPS certificate checks'],
+  [/\b[cC]ertificateHandler\b|\b(Server|Remote)CertificateValidationCallback\b|\bServerCertificateCustomValidationCallback\b|\bDangerousAcceptAnyServerCertificateValidator\b/, 'bypasses or replaces HTTPS certificate checks'],
   [/\b(BinaryFormatter|SoapFormatter|NetDataContractSerializer|LosFormatter|ObjectStateFormatter)\b/, 'unsafe deserializer: it can run code from a file; use JSON'],
-  [/\bPlayerPrefs\.Set\w*\s*\([^)]*\b(token|session|password|secret)/i, PREFS_RULE],
-  [/\b(Debug\.Log\w*|Console\.Write\w*)\s*\([^;]*\b(password|passwd|token|secret|cookie|authorization|session)\b/i, 'may print a secret into the logs'],
+  [/\bPlayerPrefs\.Set\w*\s*\((?:[^;]*|[^)]*)(token|session|passw(or)?d|secret|device[._-]?key)/i, PREFS_RULE],
+  [/\b(Debug\.Log\w*|Console\.Write\w*)\s*\([^;]*(\b(password|passwd|token|secret|cookie|authorization|session)\b|[a-z_](password|passwd|token|secret)\b)/i, 'may print a secret into the logs'],
 ];
 const MAX_MB = 5;
 
