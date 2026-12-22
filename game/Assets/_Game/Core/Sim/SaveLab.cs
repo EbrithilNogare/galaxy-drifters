@@ -12,7 +12,9 @@ namespace GD.Core.Sim
     {
         /// <summary>The most jobs a queue may ever hold: the save keeps at most this many, and the lab refuses data whose queue could grow past it (the one home of the number).</summary>
         public const int MaxJobs = 16;
-        /// <summary>The level of every collector and then every machine, in the order of the lab's data (a digit each).</summary>
+        /// <summary>The highest level a part of the lab may ever have: the save writes a level as one character, 0 to 9 and then a for 10 (the one home of the number).</summary>
+        public const int MaxLevel = 10;
+        /// <summary>The level of every collector and then every machine, in the order of the lab's data (one character each).</summary>
         public List<int> Collectors = new List<int>(), Machines = new List<int>();
         /// <summary>Whole units of gas in each tank, in the order of the collectors (the part of a unit that was still gathering is not kept).</summary>
         public List<int> Gas = new List<int>();
@@ -36,7 +38,8 @@ namespace GD.Core.Sim
     /// <summary>The lab part of a save: short strings, strict reader that throws <see cref="FormatException"/> and nothing else (the same rules as <see cref="SaveText"/>).</summary>
     static class SaveLab
     {
-        public const int MaxTopics = 64, MaxParts = 16, MaxLevel = 9;
+        public const int MaxTopics = 64, MaxParts = 16;
+        const string LevelChars = "0123456789a";
         /// <summary>The latest time a save may say (year 5138): a unix second count of at most 11 digits.</summary>
         public const long MaxTime = 99_999_999_999L;
 
@@ -74,13 +77,13 @@ namespace GD.Core.Sim
         static Json Num(int value, string what) => Json.Of(Count(value, what));
         static int Count(int value, string what) => SaveText.Number(value, 0, SaveText.MaxSingle, what);
 
-        // ---- Levels: one digit each
+        // ---- Levels: one character each (0-9, a = 10)
 
         static string Levels(IReadOnlyList<int> levels, string what)
         {
             if (levels.Count > MaxParts) throw new FormatException($"save: {what} lists {levels.Count} parts, at most {MaxParts}");
             var text = new StringBuilder();
-            foreach (var v in levels) text.Append((char)('0' + SaveText.Number(v, 0, MaxLevel, what)));
+            foreach (var v in levels) text.Append(LevelChars[SaveText.Number(v, 0, LabSave.MaxLevel, what)]);
             return text.ToString();
         }
 
@@ -90,8 +93,9 @@ namespace GD.Core.Sim
             var levels = new List<int>(text.Length);
             foreach (var c in text)
             {
-                if (c < '0' || c > '9') throw new FormatException($"save: {what}: '{c}' is not a level digit");
-                levels.Add(c - '0');
+                var level = LevelChars.IndexOf(c);
+                if (level < 0) throw new FormatException($"save: {what}: '{c}' is not a level digit");
+                levels.Add(level);
             }
             return levels;
         }
@@ -133,7 +137,7 @@ namespace GD.Core.Sim
             if (id.Length == 0) return "";
             SaveText.Id(id, "running part");
             var text = id + " ";
-            if (withLevel) text += SaveText.Number(to, 2, MaxLevel, "upgrade level").ToString(CultureInfo.InvariantCulture) + " ";
+            if (withLevel) text += SaveText.Number(to, 2, LabSave.MaxLevel, "upgrade level").ToString(CultureInfo.InvariantCulture) + " ";
             return text + SaveText.Number(left, 1, SaveText.MaxSingle, "time left").ToString(CultureInfo.InvariantCulture);
         }
 
@@ -144,7 +148,7 @@ namespace GD.Core.Sim
             var parts = text.Split(' ');
             if (parts.Length != (withLevel ? 3 : 2)) throw new FormatException($"save: \"{text}\" needs {(withLevel ? "a part, a level and a time" : "a topic and a time")}");
             id = SaveText.Id(parts[0], "running part");
-            if (withLevel) to = SaveText.Number(Plain(parts[1], "upgrade level"), 2, MaxLevel, "upgrade level");
+            if (withLevel) to = SaveText.Number(Plain(parts[1], "upgrade level"), 2, LabSave.MaxLevel, "upgrade level");
             left = SaveText.Number(Plain(parts[withLevel ? 2 : 1], "time left"), 1, SaveText.MaxSingle, "time left");
         }
 

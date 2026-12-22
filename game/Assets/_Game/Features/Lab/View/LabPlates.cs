@@ -184,7 +184,7 @@ namespace GD.Features.Lab.View
             var rate = 0;
             var place = 0;
             foreach (var percent in plan.PlacePercent) place = Mathf.Max(place, percent);
-            for (var g = 0; g < plan.Gases; g++) rate = Mathf.Max(rate, (int)((long)plan.Rate[g][plan.MaxLevel - 1] * place * (100 + room.GatherPercent) / 10000));
+            for (var g = 0; g < plan.Gases; g++) rate = Mathf.Max(rate, (int)((long)plan.Rate[g][plan.CollectorLevels - 1] * place * (100 + room.GatherPercent) / 10000));
             return big ? Wide("XE  L" + LabPicture.Stacks) + 2 * Pad : Wide("XE  L" + LabPicture.Stacks, "+" + rate + "/H", "88 M 88 S", "Level 88");
         }
 
@@ -193,7 +193,7 @@ namespace GD.Features.Lab.View
         {
             var plan = room.Plan;
             var gap = UiFont.WidthUnits("  ", z);
-            var title = id == "specimen" ? "Specimen" : Title(plan, id, plan.MaxLevel);
+            var title = id == "specimen" ? "Specimen" : Title(plan, id, plan.MachineLevels);
             var most = Wide(title) + gap + UiFont.WidthUnits("8 H 88 M", z);
             switch (id)
             {

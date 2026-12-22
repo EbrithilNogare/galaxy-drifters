@@ -58,7 +58,7 @@ namespace GD.Core.Sim
         public string Flying = "nano";
 
         public int Lode, Xp, Level = 1;
-        /// <summary>Version 6: Antimatter, the premium currency (Core's <see cref="Antimatter"/>; nothing spends it yet).</summary>
+        /// <summary>Version 6: Antimatter, the premium currency (Core's <see cref="Antimatter"/>).</summary>
         public int Antimatter;
         /// <summary>Version 10: the pilot owns the jump drive (docs/design/05-energy-flight.md → Jumps; the pilot's, not a module: it works in every ship). The jump feature keeps it.</summary>
         public bool JumpDrive;

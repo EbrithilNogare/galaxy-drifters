@@ -5,7 +5,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 10)
+### What is in it (version 11)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), and the class flown (`fly`).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
@@ -23,9 +23,9 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ### Format: JSON with short strings for what repeats
 - **A fitting** is one string: per module a letter for the kind (upper case = as placed, lower case = turned), its mark digit and its cell as 2 base-36 digits. `A100b101C102` = kind A mark 1 in cell 00, kind B mark 1 turned in cell 01, kind C mark 1 in cell 02. Kind letters come from `modules[]` order and are never reused. Cell numbers continue after the inner grid: engine slots, then laser slots. The cell is the anchor only; footprints and overlaps are checked by Fit when it loads.
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
-- **The lab** is short strings too (`lv`, `mv` one digit per level; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
+- **The lab** is short strings too (`lv`, `mv` one character per level, 0–9 then `a` for 10; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:

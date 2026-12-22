@@ -17,11 +17,11 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - One line at the bottom: what came in while away and what was made (until your first order), else the last refusal or the last thing finished. A dot on the Lab key tells something finished since you last looked. Phones: every plate and key a finger high.
 
 ### The parts
-- **Collect:** four collectors, one per gas: hydrogen, helium, neon, xenon. Level 1 to 5 sets gas per hour and tank size. Neon opens at player level 8, xenon at 15. A full tank stops collecting. A new game starts with gas for one fuel cell in the tanks (`labgases.json` `start`), so the first lab job comes at about minute 10. The **place** multiplies the rate (`labtuning.places`: Haven ×1, Frontier ×1.2, Badlands ×1.5, Deep Void ×2); Sol is Frontier.
+- **Collect:** four collectors, one per gas: hydrogen, helium, neon, xenon. Level 1 to 10 sets gas per hour and tank size (from level 5 on: about ×1.35 the rate and ×1.4 the tank a level). Neon opens at player level 8, xenon at 15. A full tank stops collecting. A new game starts with gas for one fuel cell in the tanks (`labgases.json` `start`), so the first lab job comes at about minute 10. The **place** multiplies the rate (`labtuning.places`: Haven ×1, Frontier ×1.2, Badlands ×1.5, Deep Void ×2); Sol is Frontier.
 - **Craft:** from gas it makes fuel cells (level 1) and module parts (level 8; M3 modules need 2, M4 need 5). One job crafts at a time; the **queue** (3 slots at the start) counts the crafting job too. A job costs its gas when queued; taking it out gives it back.
 - **Cell store:** holds fuel cells, bought or crafted: 4 at the start, up to 100 at the top. A cell job is refused when it would pass what the store holds; stations sell no cell when it is full. Parts wait on the racks, at most 99.
 - **Research:** one topic at a time. Alien languages (a book starts it), alien drops (one drop starts it), faster collecting (3 steps: +15%, +15%, +20% to every collector, together ×1.5). A topic with a missing book or drop shows what it needs.
-- **Upgrades** cost gas and Lode, need a player level and take time. A collector pays in its own gas, a machine in helium. Machines and collectors go to level 5: crafter (×0.85 time per level), research desk (×0.8), queue rack (+1 slot), cell store (more cells).
+- **Upgrades** cost gas and Lode, need a player level and take time. A collector pays in its own gas, a machine in helium. Collectors (with their tanks) go to level 10; levels 9 and 10 also cost Antimatter (50, then 150) and level 10 needs player level 34. Machines go to level 5: crafter (×0.85 time per level), research desk (×0.8), queue rack (+1 slot), cell store (more cells).
 - **Three things at once, each one at a time:** one upgrade, one craft and one research run together and never block each other; upgrading the crafter or desk does not stop it. Collectors always gather.
 - **Not during a fight:** while the ship was hit in the last 10 s or its guns fire, orders (upgrade, craft, take out, study) are refused ("Not during a fight."); what runs goes on.
 
@@ -44,6 +44,6 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **Recipes unlocked later by missions** (today by level only).
 - **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
 - **The lab's keystone** on the skill board (Build branch): offline time 8 h → 16 h.
-- **Levels 9 and 10** of collectors and tanks also cost Antimatter (`08-progress.md` → Antimatter). Lab level 9 and level 10 each open one new research.
+- **Lab level 9 and level 10** each open one new research.
 - **Upgrades fill the gaps:** the lab fills while you are away and an upgrade takes time; there is no upgrade queue, so the daily return is "collect, start the next upgrade" (`08-progress.md` → Daily reward).
 - **Sunlighter research** in the Halo: one topic per Halo system (`03-universe-zones.md`).

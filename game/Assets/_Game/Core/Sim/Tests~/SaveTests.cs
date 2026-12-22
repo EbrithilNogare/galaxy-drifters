@@ -38,7 +38,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void AVersion7SaveOwnsSteelAndNothingElse()
         {
-            var v7 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":7,").Replace(",\"jump\":1", "").Replace("\"paints\":\"steel blue\",", "").Replace(",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}", "");
+            var v7 = SaveSamples.RichText.Replace("{\"v\":11,", "{\"v\":7,").Replace(",\"jump\":1", "").Replace("\"paints\":\"steel blue\",", "").Replace(",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}", "");
             var d = Save.Read(v7, Rules);
             Assert.That(d.Paints, Is.EqualTo(new[] { "steel" }));
             Assert.That(d.Ships.Select(s => s.Paint), Is.EqualTo(new[] { "steel", "blue" }), "what a ship wears is its own field: the paints feature checks it against what is owned");
@@ -50,7 +50,7 @@ namespace GD.Core.Sim.Tests
         public void AVersion8SaveGetsADailyRewardThatIsDueAtOnceOnlyPastTheFirstMission()
         {
             var daily = ",\"daily\":{\"b\":20000,\"s\":20003,\"t\":20002,\"n\":2,\"w\":1,\"u\":1}";
-            var v8 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":8,").Replace(",\"jump\":1", "").Replace(daily, "");
+            var v8 = SaveSamples.RichText.Replace("{\"v\":11,", "{\"v\":8,").Replace(",\"jump\":1", "").Replace(daily, "");
             var d = Save.Read(v8, Rules).Daily;
             Assert.That((d.Born, d.Seen, d.Taken, d.Streak, d.Waiting, d.Unlocked), Is.EqualTo((1, 1, 0, 0, false, true)), "a mission is done: the game began long ago, the next start brings day 1");
             var none = Save.Read(v8.Replace("\"done\":\"night-shift\"", "\"done\":\"\""), Rules).Daily;
@@ -61,7 +61,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void AVersion9SaveHasNoJumpDrive()
         {
-            var v9 = SaveSamples.RichText.Replace("{\"v\":10,", "{\"v\":9,").Replace(",\"jump\":1", "");
+            var v9 = SaveSamples.RichText.Replace("{\"v\":11,", "{\"v\":9,").Replace(",\"jump\":1", "");
             Assert.That(Save.Read(SaveSamples.RichText, Rules).JumpDrive, Is.True);
             var d = Save.Read(v9, Rules);
             Assert.That(d.JumpDrive, Is.False, "nothing gave a drive before version 10");
@@ -88,7 +88,7 @@ namespace GD.Core.Sim.Tests
         [Test]
         public void TodaysSaveHasTodaysVersion()
         {
-            Assert.That(Save.Upgrades.Current, Is.EqualTo(10));
+            Assert.That(Save.Upgrades.Current, Is.EqualTo(11));
             Assert.That(Json.Parse(Save.Write(new SaveData(), Rules)).Need("v").AsInt(), Is.EqualTo(Save.Upgrades.Current));
         }
 

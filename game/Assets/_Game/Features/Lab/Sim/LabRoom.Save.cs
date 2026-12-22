@@ -28,8 +28,8 @@ namespace GD.Features.Lab.Sim
         public void Load(LabSave s)
         {
             Start();
-            for (int g = 0; g < Plan.Gases && g < s.Collectors.Count; g++) Level[g] = Math.Min(s.Collectors[g], Plan.MaxLevel);
-            for (int m = 0; m < LabPlan.Machines && m < s.Machines.Count; m++) Level[Plan.MachinePart(m)] = Math.Max(1, Math.Min(s.Machines[m], Plan.MaxLevel));
+            for (int g = 0; g < Plan.Gases && g < s.Collectors.Count; g++) Level[g] = Math.Min(s.Collectors[g], Plan.CollectorLevels);
+            for (int m = 0; m < LabPlan.Machines && m < s.Machines.Count; m++) Level[Plan.MachinePart(m)] = Math.Max(1, Math.Min(s.Machines[m], Plan.MachineLevels));
             for (int g = 0; g < Plan.Gases && g < s.Gas.Count; g++) Gas[g] = Math.Min(s.Gas[g] * LabPlan.Unit, Capacity(g));
             Cells = Math.Min(s.Cells, CellCapacity);
             Parts = Math.Min(s.Parts, Plan.PartsMax);
@@ -44,7 +44,7 @@ namespace GD.Features.Lab.Sim
             }
             if (QueueCount > 0) CraftLeft = s.CraftLeft < 1 ? CraftTicks(Queue[0]) : Math.Min(s.CraftLeft, CraftTicks(Queue[0]));
             var part = Plan.PartOf(s.Upgrade);
-            if (part >= 0 && Level[part] > 0 && s.UpgradeTo == Level[part] + 1 && s.UpgradeTo <= Plan.MaxLevel)
+            if (part >= 0 && Level[part] > 0 && s.UpgradeTo == Level[part] + 1 && s.UpgradeTo <= Plan.Top(part))
             {
                 UpPart = part; UpTo = s.UpgradeTo;
                 UpLeft = Math.Max(1, Math.Min(s.UpgradeLeft, UpgradeTicks(UpTo)));

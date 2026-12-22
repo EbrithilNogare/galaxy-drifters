@@ -27,8 +27,8 @@ namespace GD.Features.Lab.View.Tests
         [TearDown]
         public void Clean() => EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        /// <summary>The game with a full queue of three at the crafter (and, <paramref name="top"/>, every collector at its top level).</summary>
-        static HudView Game(bool top, out GameRoot root)
+        /// <summary>The game with a full queue of three at the crafter (and, <paramref name="collectors"/> above 0, every collector at that level: 9 has the longest price, gas, Lode, Antimatter and hours; 10 is the top).</summary>
+        static HudView Game(int collectors, out GameRoot root)
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             root = Object.FindAnyObjectByType<GameRoot>();
@@ -42,7 +42,7 @@ namespace GD.Features.Lab.View.Tests
             root.Driver.Step(2);
             var room = LabFeature.RoomOf(sim.World, 1);
             Assert.AreEqual(3, room.QueueCount);
-            if (top) { for (var g = 0; g < room.Plan.Gases; g++) room.Level[g] = room.Plan.MaxLevel; room.Version++; }
+            if (collectors > 0) { for (var g = 0; g < room.Plan.Gases; g++) room.Level[g] = collectors; room.Version++; }
             var hud = Object.FindAnyObjectByType<HudView>();
             hud.Draw();
             return hud;
@@ -59,16 +59,16 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void EveryMachineIsWholeInThePictureAndThePlatesStandOnTheScreen([Values(false, true)] bool top)
+        public void EveryMachineIsWholeInThePictureAndThePlatesStandOnTheScreen([Values(0, 9, 10)] int collectors)
         {
-            var hud = Game(top, out _);
+            var hud = Game(collectors, out _);
             foreach (var size in Sizes)
             {
                 var screen = Open(hud, size);
                 var area = ((RectTransform)screen.transform).sizeDelta;
                 foreach (var id in All)
                 {
-                    var at = $"{id} {size.w}x{size.h} top {top}";
+                    var at = $"{id} {size.w}x{size.h} collectors {collectors}";
                     var box = screen.MachineRect(id);
                     Assert.IsTrue(box.width > 0 && box.xMin >= 0 && box.yMin >= 0 && box.xMax <= area.x && box.yMax <= area.y, at + " machine " + box + " in " + area);
                     var plate = screen.PlateRect(id);
@@ -83,9 +83,9 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void TheCardStandsAtTheBottomLeftAndHidesNothingItsMachineNeeds([Values(false, true)] bool top)
+        public void TheCardStandsAtTheBottomLeftAndHidesNothingItsMachineNeeds([Values(0, 9, 10)] int collectors)
         {
-            var hud = Game(top, out _);
+            var hud = Game(collectors, out _);
             foreach (var size in Sizes)
             {
                 var screen = Open(hud, size);
@@ -94,7 +94,7 @@ namespace GD.Features.Lab.View.Tests
                 foreach (var id in All)
                 {
                     screen.Pick(id);
-                    var at = $"{id} {size.w}x{size.h} top {top}";
+                    var at = $"{id} {size.w}x{size.h} collectors {collectors}";
                     var card = screen.CardRect;
                     Assert.AreEqual(8f, card.x, at + ": at the left");
                     Assert.That(card.yMax, Is.EqualTo(area.y - 6).Within(1f), at + ": at the bottom");
@@ -115,7 +115,7 @@ namespace GD.Features.Lab.View.Tests
         [Test]
         public void TheCraftersFullQueueHasItsThreeKeysAndShowsWholeOnADesktop()
         {
-            var hud = Game(false, out _);
+            var hud = Game(0, out _);
             foreach (var size in Sizes)
             {
                 var screen = Open(hud, size);

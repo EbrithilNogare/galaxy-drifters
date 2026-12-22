@@ -10,14 +10,24 @@ namespace GD.Features.Lab.Sim
         /// <summary>The refusal while the ship is in a fight.</summary>
         public const string InFight = "Not during a fight.";
 
-        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the lode an upgrade is paid from.
-        /// The lab works anywhere except in a fight (decisions 2026-12-13): while <paramref name="fighting"/>, the player's orders (upgrade, craft, unqueue, study) are refused; what already runs goes on.</summary>
+        /// <summary>Why an upgrade is refused when the player has too little Antimatter.</summary>
+        public const string NoAntimatter = "Not enough Antimatter.";
+
+        /// <summary><see cref="Run(string, int, ref Wallet, ref Antimatter, bool)"/> for a player who has no Antimatter.</summary>
         public void Run(string type, int rank, ref Wallet wallet, bool fighting = false)
+        {
+            Antimatter none = default;
+            Run(type, rank, ref wallet, ref none, fighting);
+        }
+
+        /// <summary>Runs one command of the lab (<paramref name="type"/> is <c>lab.verb:argument</c>). <paramref name="rank"/> is the player's level, <paramref name="wallet"/> the lode and <paramref name="premium"/> the Antimatter an upgrade is paid from.
+        /// The lab works anywhere except in a fight (decisions 2026-12-13): while <paramref name="fighting"/>, the player's orders (upgrade, craft, unqueue, study) are refused; what already runs goes on.</summary>
+        public void Run(string type, int rank, ref Wallet wallet, ref Antimatter premium, bool fighting = false)
         {
             string no;
             if (Is(type, LabFeature.Upgrade, out _) || Is(type, LabFeature.Craft, out _) || Is(type, LabFeature.Unqueue, out _) || Is(type, LabFeature.Study, out _)) ForgetAway();   // the player is back at work: the news of the time away is over
             if (fighting && (Is(type, LabFeature.Upgrade, out _) || Is(type, LabFeature.Craft, out _) || Is(type, LabFeature.Unqueue, out _) || Is(type, LabFeature.Study, out _))) no = InFight;
-            else if (Is(type, LabFeature.Upgrade, out var arg)) no = Upgrade(arg, rank, ref wallet);
+            else if (Is(type, LabFeature.Upgrade, out var arg)) no = Upgrade(arg, rank, ref wallet, ref premium);
             else if (Is(type, LabFeature.Craft, out arg)) no = Craft(arg, rank);
             else if (Is(type, LabFeature.Unqueue, out arg)) no = Unqueue(arg);
             else if (Is(type, LabFeature.Study, out arg)) no = Study(arg, rank);
@@ -42,19 +52,21 @@ namespace GD.Features.Lab.Sim
 
         string NotEnough(int gas) => "Not enough " + Plan.GasName[gas].ToLowerInvariant() + ".";
 
-        string Upgrade(string id, int rank, ref Wallet wallet)
+        string Upgrade(string id, int rank, ref Wallet wallet, ref Antimatter premium)
         {
             var part = Plan.PartOf(id);
             if (part < 0) return "The lab has nothing called that.";
             if (UpPart >= 0) return "Another upgrade is running.";
             if (Level[part] == 0) return Plan.PartName(part) + " is not open yet.";
             var to = Level[part] + 1;
-            if (to > Plan.MaxLevel) return "It is at its top level.";
+            if (to > Plan.Top(part)) return "It is at its top level.";
             var step = to - 2;
             if (rank < Plan.UpLevel[step]) return Needs(Plan.UpLevel[step]);
             var gas = Plan.UpgradeGas(part);
             if (Gas[gas] < Plan.UpGas[step] * LabPlan.Unit) return NotEnough(gas);
+            if (premium.Amount < Plan.UpAntimatter[step]) return NoAntimatter;
             if (!wallet.TryPay(Plan.UpLode[step])) return "Not enough Lode.";
+            premium.Amount -= Plan.UpAntimatter[step];
             Gas[gas] -= Plan.UpGas[step] * LabPlan.Unit;
             UpPart = part; UpTo = to; UpLeft = UpgradeTicks(to);
             return null;

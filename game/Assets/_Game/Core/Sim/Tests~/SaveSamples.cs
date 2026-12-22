@@ -104,19 +104,19 @@ namespace GD.Core.Sim.Tests
             return d;
         }
 
-        /// <summary>The lab at its fullest for today's data (docs/design/10-lab.md): every part at level 5, every tank full, the queue at its longest, an upgrade and a research running, every topic done or waiting.</summary>
+        /// <summary>The lab at its fullest for today's data (docs/design/10-lab.md): every part at its top level, every tank full, the queue at its longest, an upgrade and a research running, every topic done or waiting.</summary>
         public static void WorstLab(LabSave l)
         {
-            l.Collectors.AddRange(new[] { 5, 5, 5, 5 }); l.Machines.AddRange(new[] { 5, 5, 5, 5 }); l.Gas.AddRange(new[] { 2500, 1800, 900, 360 });
+            l.Collectors.AddRange(new[] { 10, 10, 10, 10 }); l.Machines.AddRange(new[] { 5, 5, 5, 5 }); l.Gas.AddRange(new[] { 13500, 9700, 6500, 5400 });
             l.Cells = 100; l.Parts = 99; l.Queue.AddRange(System.Linq.Enumerable.Repeat("parts", 7)); l.CraftLeft = 100_000_000;
-            l.Upgrade = "hydrogen"; l.UpgradeTo = 5; l.UpgradeLeft = 648_000; l.Research = "faster3"; l.ResearchLeft = 2_592_000;
+            l.Upgrade = "hydrogen"; l.UpgradeTo = 10; l.UpgradeLeft = 2_592_000; l.Research = "faster3"; l.ResearchLeft = 2_592_000;
             l.Done.AddRange(new[] { "faster1", "faster2", "krett", "wenna", "oolm", "tesk", "teeth", "silk", "gel", "glyphs" });
             l.Books.AddRange(new[] { "krett", "wenna", "oolm", "tesk" }); l.Drops.AddRange(new[] { "teeth", "silk", "gel", "glyphs" });
             l.Zone = "badlands"; l.Saved = 1_765_432_100;
         }
 
         /// <summary>What <see cref="Rich"/> is written as: the format at a glance.</summary>
-        public const string RichText = "{\"v\":10,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
+        public const string RichText = "{\"v\":11,\"at\":{\"sys\":\"sol\",\"x\":12.5,\"y\":-3.0,\"fly\":\"mili\"},"
             + "\"pilot\":{\"lode\":500,\"am\":7,\"xp\":42,\"level\":3,\"shield\":40,\"jump\":1},"
             + "\"ships\":[{\"id\":\"nano\",\"paint\":\"steel\",\"hp\":80},{\"id\":\"mili\",\"paint\":\"blue\",\"hp\":300}],\"paints\":\"steel blue\","
             + "\"setups\":[{\"id\":\"micro\",\"fit\":\"A100\"},{\"id\":\"mili\",\"fit\":\"A100G40aG40b\"},{\"id\":\"nano\",\"fit\":\"A100b101C102H103F104\"}],"

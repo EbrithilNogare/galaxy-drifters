@@ -26,7 +26,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning", "labview" }));
             var plan = new LabPlan(AppSimTests.RepoData());
-            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.MaxLevel, plan.MaxSlots), Is.EqualTo((4, 2, 11, 5, 7)));
+            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.CollectorLevels, plan.MachineLevels, plan.MaxSlots), Is.EqualTo((4, 2, 11, 10, 5, 7)));
             Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
         }
 
@@ -47,10 +47,13 @@ namespace GD.Features.Lab.Tests
         [TestCase("labresearch", "\"after\": \"faster1\"", "\"after\": \"faster0\"", "points to labresearch \"faster0\"")]
         [TestCase("labresearch", "\"from\": \"lab\"", "\"from\": \"sky\"", "must be lab, book or drop")]
         [TestCase("labtuning", "\"queue\": 3", "\"queue\": 0", "queue")]
-        [TestCase("labtuning", "\"maxLevel\": 5", "\"maxLevel\": 12", "maxLevel")]
+        [TestCase("labtuning", "\"collectorLevels\": 10", "\"collectorLevels\": 12", "collectorLevels")]
+        [TestCase("labtuning", "\"machineLevels\": 5", "\"machineLevels\": 0", "machineLevels")]
+        [TestCase("labtuning", "\"antimatter\": [0,", "\"antimatter\": [-1,", "must be 0 to 1000000")]
+        [TestCase("labtuning", "50, 150]", "50]", "same number of entries")]
         [TestCase("labtuning", "\"lode\": [5000,", "\"coin\": [5000,", "lode is missing")]
         [TestCase("labtuning", "\"lode\": [5000,", "\"cost\": 1, \"lode\": [5000,", "unknown field")]
-        [TestCase("labtuning", "\"level\": [1, 5, 10, 20]", "\"level\": [1, 5, 10]", "same number of entries")]
+        [TestCase("labtuning", "29, 34]", "29]", "same number of entries")]
         public void AWrongFileIsAnErrorThatSaysWhere(string file, string from, string to, string says)
         {
             Assert.That(Problems(file, from, to), Has.Some.Contains(says).And.Some.Contains(file + ".json"));
@@ -61,7 +64,7 @@ namespace GD.Features.Lab.Tests
         [TestCase("labtuning", "\"haven\": 1,", "", "no \"haven\"")]
         [TestCase("labtuning", "\"frontier\": 1.2", "\"frontier\": 1.255", "whole number of percent")]
         [TestCase("labmachines", "\"holds\": [4, 10, 25, 50, 100]", "\"holds\": [4, 10, 25, 50]", "holds 4 numbers")]
-        [TestCase("labgases", "\"tank\": [500, 800, 1200, 1800, 2500]", "\"tank\": [500, 800, 1200, 1800]", "rate")]
+        [TestCase("labgases", "9600, 13500]", "9600]", "rate")]
         [TestCase("labtuning", "\"queue\": 3", "\"queue\": 15", "grow to 19 jobs")]
         public void FilesThatDoNotFitEachOtherAreRefusedWhenTheLabIsMade(string file, string from, string to, string says)
         {
@@ -70,6 +73,28 @@ namespace GD.Features.Lab.Tests
             files[file] = files[file].Replace(from, to);
             var ex = Assert.Throws<DataException>(() => new LabPlan(DataSet.Load(files, FeatureList.Topics())));
             Assert.That(string.Join("\n", ex.Problems), Does.Contain(says));
+        }
+
+        /// <summary>Levels 6 to 10 of the collectors: from level 5 the rate grows 1.35 times and the tank 1.4 times a level (rounded to clean numbers), and every price of a step grows with it.</summary>
+        [Test]
+        public void LevelsSixToTenFollowTheCurveAndThePricesGrow()
+        {
+            var data = AppSimTests.RepoData();
+            foreach (var gas in data.Get(Gas.Topic()))
+                for (var i = 5; i < 10; i++)
+                {
+                    Assert.That(gas.Rate[i], Is.EqualTo(gas.Rate[4] * System.Math.Pow(1.35, i - 4)).Within(3).Percent, gas.Id + " rate of level " + (i + 1));
+                    Assert.That(gas.Tank[i], Is.EqualTo(gas.Tank[4] * System.Math.Pow(1.4, i - 4)).Within(3).Percent, gas.Id + " tank of level " + (i + 1));
+                }
+            var table = LabTuning.Of(data).Upgrade;
+            foreach (var list in new[] { table.Lode, table.Gas, table.Minutes, table.Level })
+            {
+                Assert.That(list, Has.Length.EqualTo(9));
+                Assert.That(list, Is.Ordered.Ascending);
+                Assert.That(list, Is.Unique);
+            }
+            Assert.That(table.Level, Is.EqualTo(new[] { 1, 5, 10, 20, 22, 24, 26, 29, 34 }), "the year plan reaches lab level 9 at player level 29 and level 10 at 34");
+            Assert.That(table.Antimatter, Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0, 0, 50, 150 }), "levels 9 and 10 cost Antimatter too");
         }
 
         /// <summary>An upgrade is paid out of a tank, so a step's gas must fit the tank of the level you pay at: otherwise a collector or a machine stops short of its top level for good (found by the first pace check).</summary>

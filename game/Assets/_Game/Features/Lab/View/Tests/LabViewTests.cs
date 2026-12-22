@@ -94,7 +94,7 @@ namespace GD.Features.Lab.View.Tests
             Assert.AreEqual(0f, screen.LiquidHeight(2), "a shut collector has no liquid");
             var tint = screen.LiquidTint(1);
             Assert.That(new[] { tint.r, tint.g, tint.b }, Is.EqualTo(new[] { .6f, .6f * 210 / 255f, .6f * 74 / 255f }).Within(.02f), "helium's liquid in helium's data colour (dimmed, so the grade keeps its hue)");
-            room.Level[0] = 5; room.Level[1] = 3; room.Version++;   // another level shows another stack (the model has ten; the data five today)
+            room.Level[0] = 5; room.Level[1] = 3; room.Version++;   // another level shows another stack (the model and the data have ten)
             screen.Tick(0f, true);
             Assert.That((screen.StackLevel(0), screen.StackShown(0, 5), screen.StackShown(0, 1), screen.StackLevel(1)), Is.EqualTo((5, true, false, 3)));
         }

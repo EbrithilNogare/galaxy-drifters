@@ -22,11 +22,11 @@ namespace GD.Features.Lab.Sim
         public const int MakesCell = 1, MakesParts = 2;
         public const string CellId = "cell", PartsId = "parts";
 
-        public readonly int Gases, Recipes, Topics, Queue, MaxLevel, PartsMax, OfflineHours, MaxSlots, QueuePerLevel, CrafterPercent, DeskPercent, Haven;
+        public readonly int Gases, Recipes, Topics, Queue, CollectorLevels, MachineLevels, PartsMax, OfflineHours, MaxSlots, QueuePerLevel, CrafterPercent, DeskPercent, Haven;
         public readonly string[] GasId, GasName, RecipeId, RecipeName, TopicId, TopicName, PlaceId;
         public readonly int[] Opens, StartGas, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicGather, TopicAfter, TopicFrom, StoreHolds, PlacePercent;
         public readonly int[][] Rate, Tank, Cost;
-        public readonly int[] UpLode, UpGas, UpMinutes, UpLevel;
+        public readonly int[] UpLode, UpGas, UpMinutes, UpLevel, UpAntimatter;
 
         public const int FromLab = 0, FromBook = 1, FromDrop = 2;
 
@@ -38,15 +38,15 @@ namespace GD.Features.Lab.Sim
             var recipes = data.Get(Recipe.Topic());
             var research = data.Get(Research.Topic());
             var problems = new List<string>();
-            Queue = tuning.Queue; MaxLevel = tuning.MaxLevel; PartsMax = tuning.PartsMax; OfflineHours = tuning.OfflineHours;
-            UpLode = tuning.Upgrade.Lode; UpGas = tuning.Upgrade.Gas; UpMinutes = tuning.Upgrade.Minutes; UpLevel = tuning.Upgrade.Level;
+            Queue = tuning.Queue; CollectorLevels = tuning.CollectorLevels; MachineLevels = tuning.MachineLevels; PartsMax = tuning.PartsMax; OfflineHours = tuning.OfflineHours;
+            UpLode = tuning.Upgrade.Lode; UpGas = tuning.Upgrade.Gas; UpMinutes = tuning.Upgrade.Minutes; UpLevel = tuning.Upgrade.Level; UpAntimatter = tuning.Upgrade.Antimatter;
 
             Gases = gases.Count;
             GasId = new string[Gases]; GasName = new string[Gases]; Opens = new int[Gases]; StartGas = new int[Gases]; Rate = new int[Gases][]; Tank = new int[Gases][];
             for (int g = 0; g < Gases; g++)
             {
                 GasId[g] = gases[g].Id; GasName[g] = gases[g].Name; Opens[g] = gases[g].Opens; StartGas[g] = gases[g].Start; Rate[g] = gases[g].Rate; Tank[g] = gases[g].Tank;
-                if (Rate[g].Length != MaxLevel) problems.Add($"labgases.json: {GasId[g]} has {Rate[g].Length} levels, labtuning.json maxLevel is {MaxLevel}");
+                if (Rate[g].Length != CollectorLevels) problems.Add($"labgases.json: {GasId[g]} has {Rate[g].Length} levels, labtuning.json collectorLevels is {CollectorLevels}");
             }
             if (Array.IndexOf(GasId, MachineGas) < 0) problems.Add($"labgases.json: no gas \"{MachineGas}\" (the gas every machine upgrade is paid in)");
 
@@ -55,8 +55,8 @@ namespace GD.Features.Lab.Sim
             if (desk != null) DeskPercent = Percent(desk, problems);
             if (rack != null) QueuePerLevel = rack.QueuePerLevel;
             StoreHolds = store?.Holds ?? new int[0];
-            if (store != null && StoreHolds.Length != MaxLevel) problems.Add($"labmachines.json: store holds {StoreHolds.Length} numbers, maxLevel is {MaxLevel}");
-            MaxSlots = Queue + QueuePerLevel * (MaxLevel - 1);
+            if (store != null && StoreHolds.Length != MachineLevels) problems.Add($"labmachines.json: store holds {StoreHolds.Length} numbers, machineLevels is {MachineLevels}");
+            MaxSlots = Queue + QueuePerLevel * (MachineLevels - 1);
             if (MaxSlots > LabSave.MaxJobs) problems.Add($"labtuning.json: the queue can grow to {MaxSlots} jobs, at most {LabSave.MaxJobs}");
 
             Recipes = recipes.Count;
@@ -115,6 +115,8 @@ namespace GD.Features.Lab.Sim
         public int Parts => Gases + Machines;
         public int MachinePart(int machine) => Gases + machine;
         public bool IsCollector(int part) => part >= 0 && part < Gases;
+        /// <summary>The highest level of a part: the collectors (with their tanks) and the machines have their own.</summary>
+        public int Top(int part) => IsCollector(part) ? CollectorLevels : MachineLevels;
 
         /// <summary>The part of a collector's gas id or a machine's id (crafter, desk, rack, store), or -1.</summary>
         public int PartOf(string id)

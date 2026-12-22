@@ -4,7 +4,7 @@ using GD.Data;
 
 namespace GD.Features.Lab.Sim
 {
-    /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place and lode when something writes them, opens the collectors
+    /// <summary>Gives every ship its lab on its first tick, then each tick: takes the cells and parts back from Core (Trade may have changed them), reads the player's level, place, lode and Antimatter when something writes them, opens the collectors
     /// the level reaches, carries out the lab's commands, moves the lab one tick forward and writes the cells and parts to Core. Runs after Sol and before Trade (Trade reads what it writes) and Levels.</summary>
     public sealed class LabSystem : ISystem, IHasStores, ISaves
     {
@@ -41,6 +41,7 @@ namespace GD.Features.Lab.Sim
             var ranks = world.Find<Rank>();
             var places = world.Find<Place>();
             var wallets = world.Find<Wallet>();
+            var antimatter = world.Find<Antimatter>();   // Core's Treasury keeps it
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Ships.Has(id)) continue;
@@ -54,8 +55,10 @@ namespace GD.Features.Lab.Sim
                 var fighting = sim.Tick < world.Ships.Get(id).CombatUntil;   // Core's: Combat sets it when the ship is hit
                 Wallet none = default;
                 ref var wallet = ref (wallets != null && wallets.Has(id) ? ref wallets.Get(id) : ref none);
+                Antimatter nothing = default;
+                ref var premium = ref (antimatter != null && antimatter.Has(id) ? ref antimatter.Get(id) : ref nothing);
                 foreach (var c in sim.Commands)
-                    if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet, fighting);
+                    if (c.Entity == id && c.Type.StartsWith("lab.", StringComparison.Ordinal)) room.Run(c.Type, level, ref wallet, ref premium, fighting);
                 room.Advance(1);
                 LabFeature.Push(world, id, room);
                 if (room.DoneCount != finished) sim.Emit(new Event(LabFeature.Finished, id, value: room.DoneCount));

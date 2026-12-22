@@ -26,6 +26,19 @@ namespace GD.Core.Sim.Tests
         }
 
         [Test]
+        public void ALevelTenIsTheCharacterAAndAVersion10SaveStillReadsTheSame()
+        {
+            var d = SaveSamples.Rich();
+            d.Lab.Collectors[0] = 10; d.Lab.Upgrade = "helium"; d.Lab.UpgradeTo = 10;
+            var text = Save.Write(d, Rules);
+            Assert.That(text, Does.Contain("\"lv\":\"a210\"").And.Contain("\"up\":\"helium 10 4000\""));
+            var back = Save.Read(text, Rules).Lab;
+            Assert.That((back.Collectors[0], back.UpgradeTo), Is.EqualTo((10, 10)));
+            var old = Save.Read(SaveSamples.RichText.Replace("{\"v\":11,", "{\"v\":10,"), Rules);
+            Assert.That(Save.Write(old, Rules), Is.EqualTo(SaveSamples.RichText), "a version 10 save's digits mean what they did");
+        }
+
+        [Test]
         public void TheLabComesBackFieldByField()
         {
             var lab = Save.Read(SaveSamples.RichText, Rules).Lab;
@@ -42,6 +55,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'lv':'3210'", "'lv':'-210'", "not a level digit")]
         [TestCase("'lv':'3210'", "'lv':'32100000000000000'", "at most 16")]
         [TestCase("'mv':'2123'", "'mv':'21é3'", "not a level digit")]
+        [TestCase("'lv':'3210'", "'lv':'b210'", "not a level digit")]
+        [TestCase("'lv':'3210'", "'lv':'A210'", "not a level digit")]
         [TestCase("'gas':'500,120,8'", "'gas':'500,,8'", "number is expected")]
         [TestCase("'gas':'500,120,8'", "'gas':'500,120,8,'", "number is expected")]
         [TestCase("'gas':'500,120,8'", "'gas':'500,0120,8'", "not a plain number")]
@@ -59,8 +74,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'qt':1234", "'qt':-1", "outside")]
         [TestCase("'up':'crafter 3 4000'", "'up':'crafter 3'", "needs a part, a level and a time")]
         [TestCase("'up':'crafter 3 4000'", "'up':'crafter 3 4000 5'", "needs a part, a level and a time")]
-        [TestCase("'up':'crafter 3 4000'", "'up':'crafter 1 4000'", "outside 2 to 9")]
-        [TestCase("'up':'crafter 3 4000'", "'up':'crafter 10 4000'", "outside 2 to 9")]
+        [TestCase("'up':'crafter 3 4000'", "'up':'crafter 1 4000'", "outside 2 to 10")]
+        [TestCase("'up':'crafter 3 4000'", "'up':'crafter 11 4000'", "outside 2 to 10")]
         [TestCase("'up':'crafter 3 4000'", "'up':'crafter 03 4000'", "not a plain number")]
         [TestCase("'up':'crafter 3 4000'", "'up':'crafter 3 0'", "outside 1 to")]
         [TestCase("'up':'crafter 3 4000'", "'up':'crafter 3 4x'", "not a plain number")]
@@ -116,7 +131,7 @@ namespace GD.Core.Sim.Tests
                 spoil(d.Lab);
                 Assert.That(Assert.Throws<FormatException>(() => Save.Write(d, Rules)).Message, Does.Contain(says));
             }
-            Refuses(l => l.Collectors[0] = 10, "outside 0 to 9");
+            Refuses(l => l.Collectors[0] = 11, "outside 0 to 10");
             Refuses(l => l.Machines.AddRange(new int[16]), "at most 16");
             Refuses(l => l.Gas[0] = -1, "outside");
             Refuses(l => l.Cells = -1, "cells -1 is outside");
@@ -124,7 +139,7 @@ namespace GD.Core.Sim.Tests
             Refuses(l => l.Queue.Add("Bad Id"), "must be 1 to 32 characters");
             Refuses(l => l.Queue.AddRange(new string[14].Select(_ => "cell")), "at most 16");
             Refuses(l => l.Done.Add("krett"), "twice");
-            Refuses(l => l.UpgradeTo = 1, "outside 2 to 9");
+            Refuses(l => l.UpgradeTo = 1, "outside 2 to 10");
             Refuses(l => l.UpgradeLeft = 0, "outside 1 to");
             Refuses(l => l.ResearchLeft = -4, "outside 1 to");
             Refuses(l => l.Zone = "Haven", "zone id");
@@ -132,7 +147,7 @@ namespace GD.Core.Sim.Tests
             Refuses(l => l.Saved = 100_000_000_000L, "outside 0 to");
         }
 
-        /// <summary>What the lab costs in a save: the data's worst (every part at 9, every list full of the longest ids it has) and then the most the reader allows (every list full of 32-character ids).</summary>
+        /// <summary>What the lab costs in a save: the data's worst (every part at its top level, every list full of the longest ids it has) and then the most the reader allows (every list full of 32-character ids).</summary>
         [Test]
         public void TheLabIsAFewHundredBytesAndEvenTheMostTheReaderAllowsLeavesRoomUnderTheCap()
         {
@@ -147,7 +162,7 @@ namespace GD.Core.Sim.Tests
             string Id(int i) => "id" + i.ToString("D2") + new string('x', 27);
             l.Queue.Clear(); l.Queue.AddRange(Enumerable.Range(0, 16).Select(Id));
             l.Gas.Clear(); l.Gas.AddRange(Enumerable.Repeat(10_000_000, 16));
-            l.Collectors.Clear(); l.Collectors.AddRange(Enumerable.Repeat(9, 16)); l.Machines.Clear(); l.Machines.AddRange(Enumerable.Repeat(9, 16));
+            l.Collectors.Clear(); l.Collectors.AddRange(Enumerable.Repeat(10, 16)); l.Machines.Clear(); l.Machines.AddRange(Enumerable.Repeat(10, 16));
             l.Done.Clear(); l.Done.AddRange(Enumerable.Range(0, 64).Select(Id)); l.Books.Clear(); l.Books.AddRange(Enumerable.Range(0, 64).Select(Id)); l.Drops.Clear(); l.Drops.AddRange(Enumerable.Range(0, 64).Select(Id));
             l.Upgrade = Id(1); l.Research = Id(2);
             var most = Encoding.UTF8.GetByteCount(Save.Write(d, Rules)) - plain;

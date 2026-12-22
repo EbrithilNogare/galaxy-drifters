@@ -17,6 +17,13 @@ namespace GD.Features.Lab.Tests
             return new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => "sol");
         }
 
+        static string Sample(string name, [System.Runtime.CompilerServices.CallerFilePath] string here = "")
+        {
+            var dir = new System.IO.DirectoryInfo(System.IO.Path.GetDirectoryName(here));
+            while (!System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "global.json"))) dir = dir.Parent;
+            return System.IO.File.ReadAllText(System.IO.Path.Combine(dir.FullName, "tests", "saves", name)).Trim();
+        }
+
         static Simulation Busy(out int ship)
         {
             var sim = Game(out ship, rank: 8, lode: 100000, zone: "frontier");
@@ -44,6 +51,20 @@ namespace GD.Features.Lab.Tests
             Assert.That(room.Owned[room.Plan.TopicOf("krett")] && room.Owned[room.Plan.TopicOf("silk")], Is.True);
             Assert.That(b.World.Find<Cells>().Get(shipB).Queued, Is.EqualTo(2), "Core's stores follow at once");
             Assert.That(text, Does.Contain("\"t\":\"1765432100\""));
+        }
+
+        /// <summary>The sample of the version 11 save (tests/saves/v11-lab-ten.json): a hydrogen collector at level 10 and a helium one on its way there.</summary>
+        [Test]
+        public void ACollectorAtLevelTenComesBackFromTheSave()
+        {
+            var data = Save.Read(Sample("v11-lab-ten.json"), Rules());
+            var sim = Game(out var ship, rank: 40);
+            LabFeature.Import(LabKit.Repo(), sim, ship, data.Lab, 0);
+            var room = RoomOf(sim, ship);
+            Assert.That(room.Level, Is.EqualTo(new[] { 10, 9, 6, 1, 5, 3, 4, 5 }));
+            Assert.That((room.Units(0), room.UpPart, room.UpTo, room.UpLeft), Is.EqualTo((13500, 1, 10, 500000)));
+            room.Advance(room.UpLeft);
+            Assert.That((room.Level[1], room.Capacity(1)), Is.EqualTo((10, 9700 * LabPlan.Unit)));
         }
 
         [Test]
@@ -81,14 +102,14 @@ namespace GD.Features.Lab.Tests
         public void ASaveThatDoesNotFitTodaysDataIsMadeToFit()
         {
             var s = new LabSave { Cells = 50, Parts = 5000, Zone = "mars", CraftLeft = 999999999 };
-            s.Collectors.AddRange(new[] { 9, 9, 9, 9 }); s.Machines.AddRange(new[] { 0, 9, 1, 1 }); s.Gas.AddRange(new[] { 10_000_000, 10_000_000, 10_000_000, 10_000_000, 5, 5 });
+            s.Collectors.AddRange(new[] { 12, 12, 12, 12 }); s.Machines.AddRange(new[] { 0, 9, 1, 1 }); s.Gas.AddRange(new[] { 10_000_000, 10_000_000, 10_000_000, 10_000_000, 5, 5 });
             s.Queue.AddRange(new[] { "cell", "ghost", "parts", "cell", "cell" });
             s.Upgrade = "ghost"; s.UpgradeTo = 3; s.UpgradeLeft = 5; s.Research = "faster1"; s.ResearchLeft = 999_999_999;
             s.Done.AddRange(new[] { "krett", "ghost", "faster1" }); s.Books.AddRange(new[] { "wenna", "faster2", "teeth" }); s.Drops.AddRange(new[] { "teeth", "oolm" });
             var sim = Game(out var ship);
             LabFeature.Import(LabKit.Repo(), sim, ship, s, 0);
             var room = RoomOf(sim, ship);
-            Assert.That(room.Level, Is.EqualTo(new[] { 5, 5, 5, 5, 1, 5, 1, 1 }), "no level above the highest, a machine never below 1");
+            Assert.That(room.Level, Is.EqualTo(new[] { 10, 10, 10, 10, 1, 5, 1, 1 }), "no level above the highest, a machine never below 1");
             for (int g = 0; g < 4; g++) Assert.That(room.Gas[g], Is.EqualTo(room.Capacity(g)), "a tank holds what it holds");
             Assert.That((room.Cells, room.Parts, room.Place), Is.EqualTo((4, 99, room.Plan.Haven)), "the store of level 1 holds 4; an unknown place is the safe one");
             Assert.That(room.Queue.Take(room.QueueCount).Select(r => room.Plan.RecipeId[r]), Is.EqualTo(new[] { "cell", "parts", "cell" }), "an unknown id is dropped, three slots");

@@ -73,6 +73,72 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
+        public void EveryCollectorGoesToTenStepByStepAndTheMachinesStopAtFive()
+        {
+            var room = Room();
+            var plan = room.Plan;
+            var wallet = new Wallet { Lode = 100_000_000 };
+            var premium = new Antimatter { Amount = 1000 };
+            for (var g = 0; g < plan.Gases; g++)
+            {
+                room.Level[g] = 1;
+                for (var to = 2; to <= 10; to++)
+                {
+                    room.Gas[g] = room.Capacity(g);
+                    room.Run("lab.upgrade:" + plan.GasId[g], 40, ref wallet, ref premium);
+                    Assert.That((room.Message, room.UpTo), Is.EqualTo(((string)null, to)), plan.GasId[g] + " to level " + to);
+                    room.Advance(room.UpLeft);
+                    Assert.That(room.Level[g], Is.EqualTo(to));
+                }
+                room.Run("lab.upgrade:" + plan.GasId[g], 40, ref wallet, ref premium);
+                Assert.That(room.Message, Is.EqualTo("It is at its top level."));
+                Assert.That(room.Capacity(g), Is.EqualTo((long)plan.Tank[g][9] * LabPlan.Unit), "the tank grows with the collector");
+            }
+            Assert.That(premium.Amount, Is.EqualTo(1000 - 4 * (50 + 150)));
+            Fill(room, "helium", 1800);
+            room.Level[plan.PartOf("crafter")] = 5;
+            room.Run("lab.upgrade:crafter", 40, ref wallet, ref premium);
+            Assert.That(room.Message, Is.EqualTo("It is at its top level."), "a machine stops at level 5");
+        }
+
+        [Test]
+        public void LevelsNineAndTenCostAntimatterAndTooLittleOfItIsItsOwnRefusal()
+        {
+            var room = Room();
+            room.Level[0] = 8;
+            Fill(room, "hydrogen", 6900);
+            var wallet = new Wallet { Lode = 10_000_000 };
+            var premium = new Antimatter { Amount = 49 };
+            room.Run("lab.upgrade:hydrogen", 36, ref wallet, ref premium);
+            Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen"), room.UpPart), Is.EqualTo((LabRoom.NoAntimatter, 0, 49, 6900, -1)), "nothing is paid");
+            premium.Amount = 60;
+            room.Run("lab.upgrade:hydrogen", 36, ref wallet, ref premium);
+            Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen")), Is.EqualTo(((string)null, 350000, 10, 4400)));
+        }
+
+        [Test]
+        public void TheAntimatterIsTakenFromCoresStore()
+        {
+            var sim = new Simulation(1, new ISystem[] { new Treasury(), new LabSystem(Repo()) });
+            var ship = sim.World.Create();
+            sim.World.Ships.Set(ship, new Ship { Class = "nano" });
+            sim.World.AddStore<Rank>(Rank.Hash).Set(ship, new Rank { Level = 40 });
+            sim.World.AddStore<Wallet>(Wallet.Hash).Set(ship, new Wallet { Lode = 10_000_000 });
+            sim.Step();
+            var room = RoomOf(sim, ship);
+            room.Level[0] = 9;
+            Fill(room, "hydrogen", 9600);
+            sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), ship));
+            sim.Step();
+            Assert.That(room.Message, Is.EqualTo(LabRoom.NoAntimatter), "none given yet");
+            sim.Send(new Command(Treasury.Grant, ship, new Vec2(200, 0)));
+            sim.Step();
+            sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), ship));
+            sim.Step();
+            Assert.That((room.Message, room.UpTo, sim.World.Find<Antimatter>().Get(ship).Amount), Is.EqualTo(((string)null, 10, 50)));
+        }
+
+        [Test]
         public void ResearchRunsOneTopicAtATimeInOrderAndTheGatherBonusAppliesWhenItIsDone()
         {
             var room = Room();

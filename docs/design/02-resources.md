@@ -36,7 +36,7 @@ Ores, salvage, drops, picking things up, selling, and what resources pay for. Nu
 
 ### Selling and money
 - Stations buy minerals for **Lode** by tier (`data/trade.json` `resourceValue`). Selling pays XP (`data/xp.json`).
-- **Antimatter** is a premium counter in the save and the HUD. Nothing spends it; only the Debug menu grants it.
+- **Antimatter** is a premium counter in the save and the HUD. The daily reward and the Debug menu give it; the lab's steps to levels 9 and 10 spend it (`10-lab.md`).
 - The lab crafts fuel cells and module parts from gas (`10-lab.md`). Module parts are spent on M3 and M4 modules.
 - There is no refining.
 

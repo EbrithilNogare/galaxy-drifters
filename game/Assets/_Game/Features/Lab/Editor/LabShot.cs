@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GD.Features.Lab.Editor
 {
     /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the room with its plates and nothing chosen, each kind of
-    /// machine chosen with its card (a collector upgrading, the crafter with a job, the desk researching, the store), the stacks at other levels (5, 3, 2 and a shut xenon, set straight into the lab for the picture), and a phone.</summary>
+    /// machine chosen with its card (a collector upgrading, the crafter with a job, the desk researching, the store), the stacks at other levels (5, 3, 2 and a shut xenon, set straight into the lab for the picture), the card with the Antimatter price (a collector at level 9), and a phone.</summary>
     public static class LabShot
     {
         [SnapshotShot(9)]
@@ -53,6 +53,10 @@ namespace GD.Features.Lab.Editor
                 for (var g = 0; g < 4; g++) { room.Level[g] = levels[g]; room.Gas[g] = room.Capacity(g) * (g + 1) / 5; }
                 room.Version++;
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-levels", h => Show(h, "Pick-neon"));
+                room.Level[1] = 9; room.Gas[1] = room.Capacity(1); room.UpPart = -1; room.UpTo = room.UpLeft = 0;   // the longest price: the step to level 10 costs gas, Lode, Antimatter and a day
+                room.Version++;
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-antimatter", h => Show(h, "Pick-helium"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-antimatter", h => Show(h, "Pick-helium"));
                 hud.Close();
             });
         }

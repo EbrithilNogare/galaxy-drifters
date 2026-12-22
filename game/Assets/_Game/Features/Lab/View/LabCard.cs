@@ -257,7 +257,7 @@ namespace GD.Features.Lab.View
                 cy += 9 * z + 2 + 4 * z;
                 return;
             }
-            if (level >= plan.MaxLevel) { Words("At its top level.", Palette.Dim); return; }
+            if (level >= plan.Top(part)) { Words("At its top level.", Palette.Dim); return; }
             var to = level + 1;
             var step = to - 2;
             var brings = part < plan.Gases ? "+" + LabText.PerHour(room, part, to) + "/H, tank " + plan.Tank[part][to - 1]
@@ -281,7 +281,8 @@ namespace GD.Features.Lab.View
             cy = (beside ? Mathf.Max(end, cy + btn) : cy + btn) + 4 * z;
         }
 
-        string UpCost(LabRoom room, int part, int step) => LabText.Num(room.Plan.UpGas[step]) + " " + Symbol(room.Plan, room.Plan.UpgradeGas(part)) + " + " + LabText.Lode(room.Plan.UpLode[step]) + " LD";
+        string UpCost(LabRoom room, int part, int step) => LabText.Num(room.Plan.UpGas[step]) + " " + Symbol(room.Plan, room.Plan.UpgradeGas(part)) + " + " + LabText.Lode(room.Plan.UpLode[step]) + " LD"
+            + (room.Plan.UpAntimatter[step] > 0 ? " + " + LabText.Num(room.Plan.UpAntimatter[step]) + " AM" : "");
 
         string RecipeCost(LabPlan plan, int r)
         {

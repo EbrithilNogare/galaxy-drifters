@@ -131,5 +131,9 @@ namespace GD.Core.Sim
             if (pilot["jump"] != null) throw new FormatException("save: pilot.jump (the jump drive) came in version 10, but this version 9 save has it");
             pilot.Add("jump", Json.Of(0));
         }
+
+        /// <summary>Version 11: a lab level may be 10, written as <c>a</c> (<c>lab.lv</c>, <c>lab.mv</c>, docs/design/12-save.md). A version 10 save's digits 0 to 9 mean what they did, so nothing changes;
+        /// the new number keeps an older game from reading the new form.</summary>
+        public static void V10ToV11(Json save) { }
     }
 }

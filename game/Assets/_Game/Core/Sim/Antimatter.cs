@@ -3,7 +3,7 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>Antimatter, the premium currency (docs/design/02-resources.md → Selling and money): a counter on the player's ship, 0 until something gives some. Nothing spends it yet; the HUD shows it next to Lode.
+    /// <summary>Antimatter, the premium currency (docs/design/02-resources.md → Selling and money): a counter on the player's ship, 0 until something gives some (the daily reward). The lab's upgrades to levels 9 and 10 spend it; the HUD shows it next to Lode.
     /// Core's, because no feature owns it. The component exists only once there is something to count (a grant or a save that holds some), so a game that never has any hashes as before.</summary>
     public struct Antimatter
     {
