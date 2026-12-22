@@ -190,6 +190,11 @@ MonoBehaviour:
     model: {fileID: 1957901937975749257, guid: 3cfa384536896834399ee67b094dd3d5, type: 3}
     parts: {fileID: 0}
   - group: Stations
+    name: Station Gate
+    path: Stations/station_gate.glb
+    model: {fileID: -167485058081636684, guid: a5d0fd723a6ff1e4e8ca5c0002e5e35b, type: 3}
+    parts: {fileID: 0}
+  - group: Stations
     name: Station Hoop
     path: Stations/station_hoop.glb
     model: {fileID: -133860687058387725, guid: e913e1e62531540cb94a1e22e8462458, type: 3}

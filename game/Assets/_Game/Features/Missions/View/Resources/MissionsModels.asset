@@ -28,8 +28,8 @@ MonoBehaviour:
     model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
   - id: station_mast
     model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
-  - id: station_rings
-    model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
+  - id: station_gate
+    model: {fileID: -167485058081636684, guid: a5d0fd723a6ff1e4e8ca5c0002e5e35b, type: 3}
   - id: astation_krett
     model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
   - id: astation_wenna

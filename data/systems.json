@@ -182,7 +182,7 @@
     "bodies": [
       { "name": "Picket", "type": "rocky", "au": 0.15, "period": 21.22, "l0": 0.0,   "e": 0.0, "peri": 0.0 },
       { "name": "Rail",   "type": "rocky", "au": 0.30, "period": 60.02, "l0": 90.0,  "e": 0.0, "peri": 0.0 },
-      { "name": "Stile",  "type": "gas",   "au": 0.45, "period": 110.26, "l0": 180.0, "e": 0.0, "peri": 0.0, "station": "rings" },
+      { "name": "Stile",  "type": "gas",   "au": 0.45, "period": 110.26, "l0": 180.0, "e": 0.0, "peri": 0.0, "station": "gate" },
       { "name": "Post",   "type": "rocky", "au": 0.60, "period": 169.75, "l0": 270.0, "e": 0.0, "peri": 0.0 },
       { "name": "The Wire", "type": "belt", "au": 0.75 }
     ],
@@ -192,7 +192,7 @@
     ],
     "startX": 0, "startY": 0, "starX": -25, "starY": -250, "crossSeconds": 440, "orbitsTo": 0.9,
     "stations": [
-      { "name": "Stile Station", "body": "Stile", "model": "station_rings", "x": -4, "y": 118, "cells": 150 }
+      { "name": "Stile Station", "body": "Stile", "model": "station_gate", "x": -4, "y": 118, "cells": 137 }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [

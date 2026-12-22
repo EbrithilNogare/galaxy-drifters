@@ -46,7 +46,7 @@ namespace GD.App.Sim.Tests
                 Assert.That(planets[i].Period, Is.EqualTo(365.25 * Math.Sqrt(Math.Pow(planets[i].Au, 3))).Within(0.01), "Kepler's third law for a star of one Sun");
             }
             Assert.That(s.Bodies.Single(b => b.Type == "belt").Au, Is.GreaterThan(planets.Last().Au), "the belt is outside the last ring");
-            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Stile Station", "station_rings", "Stile") }));
+            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Stile Station", "station_gate", "Stile") }));
             var moons = s.BackdropBodies.Where(b => b.Around == "Stile").OrderBy(b => b.Au).ToArray();
             Assert.That(moons.Select(m => m.Name), Is.EqualTo(new[] { "Nail", "Staple" }));
             Assert.That(moons[1].Au / moons[0].Au, Is.EqualTo(2f).Within(1e-4f), "exact distances");

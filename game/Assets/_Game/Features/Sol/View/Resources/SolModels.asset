@@ -38,8 +38,8 @@ MonoBehaviour:
     model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
   - id: station_mast
     model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
-  - id: station_rings
-    model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
+  - id: station_gate
+    model: {fileID: -167485058081636684, guid: a5d0fd723a6ff1e4e8ca5c0002e5e35b, type: 3}
   - id: base_sunlighter
     model: {fileID: -7084436661722288825, guid: d460aa71f51b2854ea7ca8ff5eb4c5e7, type: 3}
   - id: hole_black

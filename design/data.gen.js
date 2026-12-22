@@ -8007,7 +8007,7 @@ window.GDD_DATA = {
      "l0": 180,
      "e": 0,
      "peri": 0,
-     "station": "rings"
+     "station": "gate"
     },
     {
      "name": "Post",
@@ -8052,10 +8052,10 @@ window.GDD_DATA = {
     {
      "name": "Stile Station",
      "body": "Stile",
-     "model": "station_rings",
+     "model": "station_gate",
      "x": -4,
      "y": 118,
-     "cells": 150
+     "cells": 137
     }
    ],
    "squeeze": 0.2,

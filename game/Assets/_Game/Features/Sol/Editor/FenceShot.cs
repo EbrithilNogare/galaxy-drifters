@@ -33,6 +33,10 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-start");
                 Put(root, station.At + new Vec2(60f, 40f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-station");
+                Put(root, station.At + new Vec2(0f, -44f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-gate");
+                Put(root, station.At + new Vec2(0f, 22f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-lane");
                 var baseAt = SolFeature.Of(sim).Landmarks[0].At;
                 Put(root, baseAt + new Vec2(-125f, -10f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fence-base-near");

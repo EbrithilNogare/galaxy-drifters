@@ -806,6 +806,82 @@ def mast(b):
 def _mast(b):
     with b.at(rz=-math.pi / 2): mast(b)                         # turned half round in the game: so the gate faces east, where ships arrive
 
+# ================================================================ Stile Station: the Gatehouse (spec art/specs/station_gate.md)
+# Two long walls with a lane between them, every ship that crosses the border flies through: the border guard lives in the west wall, the families in the east wall.
+def quad(w, h): return [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+
+def solar(b, x, y, w, h, nx, ny):
+    """A field of solar cells on a spar, some swapped for plain dark ones."""
+    dx, dy = w / nx, h / ny
+    for i in range(nx):
+        for j in range(ny): b.box(x - w / 2 + (i + .5) * dx, y - h / 2 + (j + .5) * dy, ZW - .16, dx - .25, dy - .25, .16, 'metal_black', top='metal_black' if LIT.random() < .06 else 'solar_dark')
+    b.box(x, y, ZW - .45, w, .6, .25, 'metal_dark')
+
+def gatehouse(b):
+    LIT.seed(3); ys = [-60 + 15 * i for i in range(9)]; X = 24
+    WEST = ('rooms', 'guard', 'impound', 'rooms', 'cells', 'rooms', 'tanks', 'rooms')               # south to north, as drawn
+    EAST = ('rooms', 'garden', 'rooms', 'school', 'rooms', 'market', 'garden', 'rooms')
+    OUT = {-1: ('solar', 'solar', '', 'solar', 'fins', 'solar', 'dish', 'solar'), 1: ('solar', 'fins', 'solar', 'solar', 'solar', 'solar', 'fins', 'solar')}
+    for s, plan in ((-1, WEST), (1, EAST)):
+        go = 'lamp_g' if s > 0 else 'lamp_r'
+        for i in range(8): tunnel(b, s * X, ys[i], s * X, ys[i + 1])
+        for i in range(1, 8): joint(b, s * X, ys[i], 1.7, 'lamp_y')
+        for i, kind in enumerate(plan):
+            y = ys[i] + 7.5
+            if kind not in ('impound', 'tanks'):
+                with b.allow_clip(): b.box(s * (X + 1.9), y, ZT - .8, 2.4, 2.0, .8, 'station_dark')           # the door from the corridor
+            with b.at((s * 30.7, y, 0), rz=math.pi if s < 0 and kind in ('impound', 'tanks') else 0):
+                if kind == 'rooms': rooms(b, quad(7.4, 12.6), 4, h=(.9, .6, .75)[i % 3])
+                elif kind == 'garden': b.prism(quad(7.4, 12.4), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.8); stripe(b, 0, -4.2, 0, 4.2, ZT + .8, .4, 'station_dark')
+                elif kind == 'guard':                                                                # the guard hall: yellow stripes at its doors to the lane
+                    b.prism(quad(7.4, 13), ZT - 1.1, ZT + 1.0, 'station_dark', top='station_dark', bevel=.2); b.box(.9, 0, ZT + 1.0, .9, 9, .08, 'metal_black', top='station_window')
+                    for k in range(7): stripe(b, 2.0, -4.5 + 1.5 * k - .4, 3.0, -4.5 + 1.5 * k + .4, ZT + 1.0, .45, 'hazard')
+                elif kind == 'cells':                                                                # where smugglers wait: small windows, a yard under a grating
+                    b.prism(quad(7.4, 12.6), ZT - 1.1, ZT + .6, 'station_dark', top='station_dark', bevel=.2)
+                    for k in range(6): stripe(b, -2.4, -5.0 + 2 * k - .3, -2.4, -5.0 + 2 * k + .3, ZT + .6, .3, 'station_window')
+                    b.box(1.0, 0, ZT + .6, 3.6, 8, .05, 'metal_black', top='runway')
+                    for k in range(5): b.box(1.0, -3.2 + 1.6 * k, ZT + .65, 3.6, .18, .08, 'metal_dark')
+                elif kind == 'school': b.prism(quad(7.4, 13), ZT - 1.1, ZT + 1.0, 'station_dark', top='station_hull', bevel=.2); [b.box(0, y0, ZT + 1.0, 4.6, 1.1, .08, 'metal_black', top='station_window') for y0 in (-4, 0, 4)]
+                elif kind == 'market':                                                               # the market hall: a long skylight, awnings in two colours
+                    b.prism(quad(7.4, 13), ZT - 1.1, ZT + 1.0, 'station_dark', top='station_hull', bevel=.2); b.box(0, 0, ZT + 1.0, 1.0, 10.4, .08, 'metal_black', top='station_window')
+                    for sx in (-1, 1):
+                        for k in range(6): b.box(sx * 2.0, -4.75 + 1.9 * k, ZT + 1.0, 1.7, 1.3, .1, ('trim_orange', 'station_dark', 'mod_defense')[(k + (sx > 0)) % 3])
+                elif kind == 'impound':                                                              # what the guard took: a yard of containers under a yellow cart
+                    b.box(4.2, 0, ZW - 1.15, 18, 13.4, .25, 'station_dark', top='runway')
+                    for k in range(5):
+                        for j in range(4):
+                            if (k * 3 + j * 5) % 7 in (0, 3): continue
+                            b.box(-2.4 + k * 3.2, -4.6 + j * 3.0, ZW - .9, 2.7, 1.8, (.9, .55, .75)[(k + 2 * j) % 3], ('hull_dark', 'mod_laser', 'metal_dark', 'tile_engine')[(2 * k + j) % 4])
+                    for y0 in (-6.5, 6.5): beam(b, -4.6, y0, 13, y0, ZW + .1, .5, .5, 'metal_black')
+                    lattice(b, 6.6, -6.5, 6.6, 6.5, ZW + .55, 1.3); cart(b, (6.6, -6.5), (6.6, 6.5), .3)
+                    with b.allow_clip(): b.box(-5.6, 0, ZW - .9, 2.4, 2.0, .7, 'station_dark')
+                else:                                                                                # water and air
+                    b.box(-3.0, 0, ZW - .5, 6.4, .8, .4, 'station_dark')
+                    with b.allow_clip(): b.box(.4, 0, ZW - .5, 1.0, 9, .4, 'station_dark')
+                    for y0 in (-2.9, 2.9): roundtank(b, .4, y0, ZW - 1.0, 2.4, 1.7, 'station_hull' if y0 < 0 else 'station_dark')
+            out = OUT[s][i]
+            if out == 'solar': beam(b, s * 35.3, ys[i] + .4, s * 35.3, ys[i + 1] - .4, ZW - .05, .6, .4, 'metal_dark'); solar(b, s * 42.4, y, 12.8, 14.2, 2, 3)
+            elif out == 'fins':
+                b.box(s * 39.4, y, ZW - .5, 9.4, .9, .3, 'station_dark')
+                for k in range(6): b.box(s * 41.2, y - 5 + 2 * k, ZW - .2, 8.6, 1.35, .12, 'metal_black', top='hull_dark')
+            elif out == 'dish': beam(b, s * 34.0, y, s * 38, y, ZW - .5, .9, .4, 'station_dark'); dish(b, s * 43, y, ZT - 1.0, 5.4, 1.4)
+        for e in (-1, 1):                                                                            # docking stations at the ends of the walls
+            with b.at((s * X, e * 60, 0), rz=-e * math.pi / 2): port(b, 0)
+        for i in (1, 3, 5, 7):                                                                       # the lights of the lane: green on the right, red on the left
+            lattice(b, s * 22.2, ys[i], s * 18.0, ys[i], ZW, 1.2); node(b, s * 17.0, ys[i], 1.5, go, s=.7)
+        for y0, y1 in ((-58, -34.2), (-25.8, -2.2), (2.2, 27.8), (32.2, 58)):                          # a rail of small lights along the wall
+            beam(b, s * 21.6, y0, s * 21.6, y1, ZW - .5, .35, .3, 'metal_black')
+            for k in range(int((y1 - y0) / 3.4) + 1):
+                y = y0 + .6 + 3.4 * k
+                if y < y1 and min(abs(y - ys[i]) for i in (1, 3, 5, 7)) > 1.0: lamp(b, s * 21.6, y, ZW - .5, go, .45)
+        with b.allow_clip(): b.box(s * 9.6, 0, ZT - 1.0, 1.9, 1.8, .9, 'station_dark')
+        tunnel(b, s * 8.2, 0, s * 23.9, 0, 1.6)
+    b.prism(hexagon(10.6), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(9.6), z=T - .4, lamps=2.6)
+    for s in (-1, 1): lattice(b, s * 6.0, 30, s * 22.3, 30, ZW, 2.2)                                 # the bridge with the control room looks down the lane
+    control(b, 0, 30)
+    for y in (-32.4, -27.6): lattice(b, -22.3, y, 22.3, y, ZW, 1.5); beam(b, -15, y + (1.2 if y > -30 else -1.2), 15, y + (1.2 if y > -30 else -1.2), ZW + .05, .35, .4, 'furn_yellow')
+    for k in range(9): b.box(-14 + 3.5 * k, -30, ZW - .3, 1.3, 3.2, .25, 'metal_black', top='metal_dark'); lamp(b, -14 + 3.5 * k, -30, ZW - .05, 'lamp_b', .6)       # the scanner: every hold is looked into here
+
 draw('station_disc', 'station', disc)
 draw('station_rings', 'station', rings)
 draw('station_piers', 'station', piers)
@@ -816,3 +892,6 @@ def _west(b):
 draw('station_sunflower', 'station', _west)
 draw('station_town', 'station', town)                          # its gate is in the south: turned half round in the game it faces north, where the player comes from
 draw('station_mast', 'station', _mast)
+def _gate(b):
+    with b.at(rz=math.pi): gatehouse(b)                         # the game shows a model turned half round: so the scanner is at the south end, where ships arrive
+draw('station_gate', 'station', _gate)
