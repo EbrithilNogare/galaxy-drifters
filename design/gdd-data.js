@@ -267,7 +267,7 @@ window.GDD = {
       { id: "salvage",  family: "loot",     kinds: ["crate"],                              size: [0.3, 0.5], budget: "small" },
       { id: "mine",     family: "loot",     kinds: ["raider"],                             size: [1.4, 2],   budget: "mine", note: "goes off when a ship is near (bosses: Oru)" },
       { id: "drop",     family: "loot",     kinds: ["teeth", "silk", "gel", "glyphs"],     size: [0.3, 0.5], budget: "small" },
-      { id: "station",  family: "stations", kinds: ["sunflower", "town", "disc", "rings", "piers"],    size: [100, 160], budget: "station", note: "Earth Station (disc) is built at its game size, 105" },
+      { id: "station",  family: "stations", kinds: ["sunflower", "town", "mast", "disc", "rings", "piers"],    size: [100, 160], budget: "station", note: "Earth Station (disc) is built at its game size, 105" },
       { id: "base",     family: "stations", kinds: ["sunlighter"],                         size: [190, 210], budget: "station" },
       { id: "sun",      family: "space",    kinds: ["star"],                               size: [8, 12],    budget: "planet", note: "background, not to scale" },
       { id: "planet",   family: "space",    kinds: ["rocky", "terran", "gas", "moon"],     size: [2, 10],    budget: "planet", note: "background, not to scale" },

@@ -739,6 +739,73 @@ def town(b):
         for x, m in ((34.2, 'trim_orange'), (36.1, 'mod_defense'), (38.3, 'trim_orange'), (40.2, 'trim_orange')): b.prism(ngon(6, .5, x, x, (x % 1) - .5), ZW - .15, ZW + .1, m, bevel=.12)
         for x, y in ((19.6, -13), (19.6, 13), (31.6, -13), (31.6, 13)): lamp(b, x, y, ZW - .9, 'lamp_y', .4)
 
+# ================================================================ Riddle Station: the Mast (spec art/specs/station_mast.md)
+# A long truss with twelve solar wings through a tunnel ring of 18 sides: the relay with its great dish, and the rescue post with its hospital.
+def wing(b, x, y0, y1):
+    """A solar wing beside the truss: cells in frames on a spar, tied to it by a short arm."""
+    sy = 1 if y1 > 0 else -1; m = (y1 - y0) / 5
+    b.box(x, (y0 + y1) / 2, ZW - .45, .6, abs(y1 - y0), .25, 'metal_dark'); b.box(x, sy * (abs(y0) + 1.0) / 2, ZW - .45, .5, abs(y0) - 1.0, .22, 'metal_black')
+    for i in (-1, 1):
+        for j in range(5): b.box(x + i * 2.35, y0 + (j + .5) * m, ZW - .16, 4.45, abs(m) - .25, .16, 'metal_black', top='metal_black' if LIT.random() < .06 else 'solar_dark')
+
+def mast(b):
+    LIT.seed(6); n, R = 18, 41.0; GATE = 13; V = ngon(n, R); r = R * math.cos(math.pi / n)
+    for k in range(n):
+        if k != GATE: tunnel(b, *V[k], *V[(k + 1) % n])
+        joint(b, *V[k], 1.9, {GATE: 'lamp_g', GATE + 1: 'lamp_r'}.get(k, 'lamp_y'))
+    # the mast: a truss from tip to tip, in the middle it carries the deck
+    for s in (-1, 1):
+        lattice(b, s * 9.6, 0, s * 39.2, 0, ZW, 2.4); lattice(b, s * 42.8, 0, s * 74, 0, ZW, 2.4)
+        for x in (49.7, 60.7, 71.7):
+            for t in (-1, 1): wing(b, s * x, t * 3.2, t * 33)
+            node(b, s * x, 0, 1.8, 'lamp_r')
+        for x in (18, 26):                                                                           # the batteries hang on the truss, radiators beside them
+            b.box(s * x, 0, ZW + .02, 4.6, 1.7, .5, 'station_dark', top='metal_dark'); b.box(s * x, 0, ZW + .52, 3.0, .3, .04, 'metal_black', top='core_glow')
+        for y in (-3.4, 3.4):
+            for x in (15.4, 17, 18.6, 25.4, 27, 28.6): b.box(s * x, y, ZW - .2, 1.2, 4.0, .12, 'metal_black', top='hull_dark')
+    # three tunnels to the deck; the control room sits on the one toward the dish
+    with b.at((0, 0, 0), rz=math.pi / 2):
+        joint(b, r, 0, 1.9, 'lamp_y'); tunnel(b, 27.8, 0, r, 0, 1.6); tunnel(b, 7.8, 0, 18.7, 0, 1.5); control(b, 23.4, 0)
+        with b.allow_clip():                                                                         # its doors: the tunnels end in them
+            for x in (17.8, 29.2): b.box(x, 0, ZT - .5, 2.2, 1.6, .9, 'station_dark')
+    for v in (11, 16):
+        a = TAU * v / n; c, s = math.cos(a), math.sin(a); tunnel(b, 7.6 * c, 7.6 * s, (R - .4) * c, (R - .4) * s, 1.6)
+    for a in (90, 220, 320):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        with b.allow_clip(), b.at((8.9 * c, 8.9 * s, 0), rz=math.radians(a)): b.box(0, 0, ZT - 1.0, 1.9, 1.8, .9, 'station_dark')
+    b.prism(hexagon(10.6), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(9.6), z=T - .4, lamps=2.6)
+    q = trap(n, 31.6, 38.9, 1.8)
+    for k in range(n):
+        with side(b, n, k):
+            if k in (0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 14, 16, 17):                                 # the door from the ring into the room
+                with b.allow_clip(): b.box(r - 1.2, 0, ZT - .8, 1.6, .9 if k in (12, 14) else 2.0, .8, 'station_dark')
+            if k in (1, 2, 3, 5, 6, 7, 10, 16): rooms(b, q, 3, h=(.9, .6, .75)[k % 3])
+            elif k in (0, 8): b.prism(q, ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9); stripe(b, 35.2, -2.6, 35.2, 2.6, ZT + .8, .4, 'station_dark')
+            elif k == 9:                                                                             # the hospital: a lit cross on a dark roof
+                b.prism(q, ZT - 1.1, ZT + 1.0, 'station_dark', top='station_dark', bevel=.2)
+                for w, h in ((4.4, 1.3), (1.3, 4.4)): b.decal([(35.3 - w / 2, -h / 2, ZT + 1.02 + w * .001), (35.3 + w / 2, -h / 2, ZT + 1.02 + w * .001), (35.3 + w / 2, h / 2, ZT + 1.02 + w * .001), (35.3 - w / 2, h / 2, ZT + 1.02 + w * .001)], 'station_window', (0, 0, 1))
+            elif k == 17:                                                                            # the rescue hall: yellow stripes on its doors toward the deck
+                b.prism(q, ZT - 1.1, ZT + 1.0, 'station_dark', top='station_hull', bevel=.2); z = ZT + 1.0
+                for y in (-1.7, 1.7): stripe(b, 36.0, y - 1.1, 36.0, y + 1.1, z, 3.0, 'station_dark')
+                for y in (-2.4, -1.2, 0, 1.2, 2.4): stripe(b, 32.5, y - .35, 33.4, y + .35, z, .4, 'hazard')
+            elif k in (12, 14):                                                                      # water and air
+                with b.allow_clip(): b.box(35.4, 0, ZW - .5, 1.0, 8.4, .4, 'station_dark')
+                b.box(37.4, 0, ZW - .5, 3.4, .7, .4, 'station_dark')
+                for y in (-2.5, 2.5): roundtank(b, 35.4, y, ZW - 1.0, 2.0, 1.7, 'station_hull' if y < 0 else 'station_dark')
+            if k in (11, 12, 14, 15):                                                                # docking stations outside, a little apart
+                with b.at((2 * r + .6, {11: -1.2, 12: 1.2, 14: -1.2, 15: 1.2}[k], 0), rz=math.pi): port(b, r + .5)
+    # the relay: a great dish and two small ones on the side away from the gate
+    with b.at((0, 0, 0), rz=math.pi / 2):
+        with b.allow_clip(): b.box(r + 3.6, 0, ZT - 1.0, 5.6, 2.4, .9, 'station_dark')
+    dish(b, 0, 59.4, ZT - 1.2, 13.0, 2.0); b.prism(ngon(12, 3.4, 0, 0, 59.4), ZT - 1.6, ZT - 1.2, 'station_dark')
+    beam(b, 0, r + 5.5, 0, 57, ZT - 1.25, 1.6, .5, 'station_dark')
+    for sx in (-1, 1):
+        x, y = V[4 if sx > 0 else 5][0] * 2.6, 51.0
+        with b.allow_clip(): beam(b, *V[4 if sx > 0 else 5], x, y, ZT - .95, .9, .5, 'station_dark')
+        dish(b, x, y, ZT - 1.0, 5.0, 1.4)
+def _mast(b):
+    with b.at(rz=-math.pi / 2): mast(b)                         # turned half round in the game: so the gate faces east, where ships arrive
+
 draw('station_disc', 'station', disc)
 draw('station_rings', 'station', rings)
 draw('station_piers', 'station', piers)
@@ -748,3 +815,4 @@ def _west(b):
     with b.at(rz=math.pi): sunflower(b)                         # the game shows a model turned half round: so the gate faces west, where ships arrive
 draw('station_sunflower', 'station', _west)
 draw('station_town', 'station', town)                          # its gate is in the south: turned half round in the game it faces north, where the player comes from
+draw('station_mast', 'station', _mast)

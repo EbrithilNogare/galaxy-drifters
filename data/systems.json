@@ -139,13 +139,13 @@
     "bodies": [
       { "name": "Chaff",     "type": "rocky",  "au": 0.07, "period": 8.39,  "l0": 120.0, "e": 0.05, "peri": 60.0 },
       { "name": "Grist",     "type": "rocky",  "au": 0.16, "period": 29.0,  "l0": 290.0, "e": 0.03, "peri": 170.0 },
-      { "name": "Riddle",    "type": "gas",    "au": 0.45, "period": 136.8, "l0": 15.0,  "e": 0.04, "peri": 300.0, "station": "piers" },
+      { "name": "Riddle",    "type": "gas",    "au": 0.45, "period": 136.8, "l0": 15.0,  "e": 0.04, "peri": 300.0, "station": "mast" },
       { "name": "The Sieve", "type": "belt",   "au": 0.9 }
     ],
     "backdropBodies": [],
     "startX": 0, "startY": 0, "starX": 250, "starY": -30, "crossSeconds": 450, "orbitsTo": 1.0,
     "stations": [
-      { "name": "Riddle Station", "body": "Riddle", "model": "station_piers", "x": -118, "y": 4, "cells": 150 }
+      { "name": "Riddle Station", "body": "Riddle", "model": "station_mast", "x": -118, "y": 4, "cells": 153 }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [

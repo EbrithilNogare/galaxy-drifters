@@ -61,6 +61,7 @@ Harbour first: from above it must read "land here". 150 cells (Earth Station 105
 - **Disc** (`station_disc`, in game as Earth Station, 105 cells): a working wheel: hexagonal landing hub, four spokes, a ring corridor of twelve white pods (homes, berths, cargo yard, fuel tanks), two solar wings, two radiator booms.
 - **Sunflower** (`station_sunflower`, in game as Rime Station, 139 cells): a field of solar cells inside a ring of rooms, a small hexagonal deck in the middle, a channel to the gate in the west, twenty rooms on the ring.
 - **Miners' Town** (`station_town`, in game as Adit Station, 147 cells): a round street with homes on both sides of it, a roof of solar panels outside, in the middle the deck and an ore yard with a belt into the crusher hall.
+- **Mast** (`station_mast`, in game as Riddle Station, 153 cells): a long truss with twelve solar wings through a ring of rooms, a great relay dish on the far side, a hospital with a lit cross.
 - **Twin Ring** (`station_rings`), **Open Docks** (`station_piers`): built, not placed.
 
 ### Station screens' rooms and robots (built, not placed yet)

@@ -195,6 +195,11 @@ MonoBehaviour:
     model: {fileID: -133860687058387725, guid: e913e1e62531540cb94a1e22e8462458, type: 3}
     parts: {fileID: 0}
   - group: Stations
+    name: Station Mast
+    path: Stations/station_mast.glb
+    model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
+    parts: {fileID: 0}
+  - group: Stations
     name: Station Piers
     path: Stations/station_piers.glb
     model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}

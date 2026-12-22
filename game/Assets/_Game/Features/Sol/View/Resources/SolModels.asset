@@ -36,8 +36,8 @@ MonoBehaviour:
     model: {fileID: 4488346576817837584, guid: b66568ebff840e345a120efd21091798, type: 3}
   - id: bigs
     model: {fileID: 8771091787928289351, guid: 13bac51e80ada2f505db0e56008585cf, type: 3}
-  - id: station_piers
-    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
+  - id: station_mast
+    model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
   - id: station_rings
     model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
   - id: base_sunlighter
@@ -52,5 +52,7 @@ MonoBehaviour:
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas
     model: {fileID: 7521616740973858072, guid: 9e99373b61449dd42b634b539376feef, type: 3}
+  - id: station_piers
+    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}

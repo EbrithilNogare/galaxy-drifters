@@ -33,6 +33,10 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-start");
                 Put(root, station.At + new Vec2(60f, 40f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-station");
+                Put(root, station.At + new Vec2(34f, 0f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-gate");
+                Put(root, station.At + new Vec2(-34f, 14f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "sieve-relay");
                 for (int id = 2; id < sim.World.NextId; id++)
                 {
                     if (!sim.World.Npcs.Has(id) || sim.World.Npcs.Get(id).Friendly || !sim.World.Bodies.Has(id)) continue;

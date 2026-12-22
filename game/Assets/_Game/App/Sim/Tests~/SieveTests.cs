@@ -35,7 +35,7 @@ namespace GD.App.Sim.Tests
             var s = StarSystem.Find(data, Id);
             Assert.That((s.Name, s.Star, s.Zone, s.Stationless), Is.EqualTo(("The Sieve", "orange dwarf", "badlands", false)));
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Chaff"), ("rocky", "Grist"), ("gas", "Riddle"), ("belt", "The Sieve") }));
-            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Riddle Station", "station_piers", "Riddle") }));
+            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Riddle Station", "station_mast", "Riddle") }));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("orange-dwarf"));
             var orange = data.Get(SunLook.Topic()).Single(l => l.Id == "orange-dwarf");
             Assert.That(orange.Exposure, Is.InRange(data.Get(SunLook.Topic()).Single(l => l.Id == "red-dwarf").Exposure, data.Get(SunLook.Topic()).Single(l => l.Id == "white-hot").Exposure), "between the red dwarf and the Sun");

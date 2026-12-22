@@ -26,8 +26,8 @@ MonoBehaviour:
     model: {fileID: 4488346576817837584, guid: b66568ebff840e345a120efd21091798, type: 3}
   - id: mili
     model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
-  - id: station_piers
-    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
+  - id: station_mast
+    model: {fileID: -6876905978904251973, guid: 381bc0cb8f9f19b47814fcf4def2773e, type: 3}
   - id: station_rings
     model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
   - id: astation_krett
@@ -36,6 +36,8 @@ MonoBehaviour:
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
+  - id: station_piers
+    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_tree_3

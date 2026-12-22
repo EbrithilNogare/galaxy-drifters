@@ -7819,7 +7819,7 @@ window.GDD_DATA = {
      "l0": 15,
      "e": 0.04,
      "peri": 300,
-     "station": "piers"
+     "station": "mast"
     },
     {
      "name": "The Sieve",
@@ -7838,10 +7838,10 @@ window.GDD_DATA = {
     {
      "name": "Riddle Station",
      "body": "Riddle",
-     "model": "station_piers",
+     "model": "station_mast",
      "x": -118,
      "y": 4,
-     "cells": 150
+     "cells": 153
     }
    ],
    "squeeze": 0.2,
