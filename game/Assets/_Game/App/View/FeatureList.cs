@@ -26,6 +26,7 @@ namespace GD.App.View
             GD.Features.Rim.View.RimView.Start(view);
             GD.Features.Jump.View.JumpView.Start(view);
             GD.Features.IceField.View.IceFieldView.Start(view);
+            GD.Features.Intro.View.IntroView.Start(view);   // the film of a first new game, over everything (it holds the clock while it plays)
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
     }

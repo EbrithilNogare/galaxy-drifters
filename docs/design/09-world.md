@@ -30,7 +30,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 6. **Earth now:** grey, the land full, cities float on the oceans, everything comes from space. People jump between nearby stars with fuel cells. Nobody has met another species.
 7. **You:** a new miner with one Nano. At about hour 24 you find an old Sunlighter base in a system too perfect to be natural. It writes black-hole crossing into your lab; nobody can copy it. From then on you explore and study every species for its technology.
 - **The Sunlighters are a dream, never a task.** You never meet them. Each galaxy has a star map that points further; the last points past the Halo. No ending; more galaxies may come.
-- The Milky Way and Solar System are real; everything else is invented, follows real physics, and has our own names. The **Wakeful** (raiders who left Earth's companies) are the enemies in the Milky Way. The intro film (30–60 s, skippable, from the game's own 3D models, with Earth's Mining Office giving a short HR training) comes before the first flight.
+- The Milky Way and Solar System are real; everything else is invented, follows real physics, and has our own names. The **Wakeful** (raiders who left Earth's companies) are the enemies in the Milky Way. The intro film (about 22 s, skippable, from the game's own 3D models: the safety film of Earth's Mining Office, seven shots with one sentence each, `data/intro.json`) comes before the first flight.
 
 ### Species
 | Species | Galaxy | Ships | To you | You learn |

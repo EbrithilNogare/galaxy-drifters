@@ -491,7 +491,10 @@ window.GDD_DATA = {
    "id": "default",
    "zoomMax": 1.8,
    "fill": 0.9,
-   "wheelStep": 0.12
+   "notches": 5,
+   "settle": 0.15,
+   "wheelBurst": 2,
+   "wheelRate": 10
   }
  ],
  "categories": [
@@ -1019,6 +1022,806 @@ window.GDD_DATA = {
    "glow": 0.04
   }
  ],
+ "intro": [
+  {
+   "id": "dock",
+   "shows": "The Nano on the dock, clean",
+   "line": "Safety first. Welcome to your first day.",
+   "seconds": 3.2,
+   "camera": {
+    "from": [
+     -13.5,
+     2.2,
+     -8
+    ],
+    "to": [
+     -10.4,
+     1.3,
+     -6.8
+    ],
+    "lookFrom": [
+     0.6,
+     -1.1,
+     0.4
+    ],
+    "lookTo": [
+     0.2,
+     -1,
+     0.2
+    ],
+    "fov": 28
+   },
+   "lights": [
+    {
+     "at": [
+      -5,
+      2,
+      -4
+     ],
+     "color": "#ffb45c",
+     "intensity": 28,
+     "range": 16
+    },
+    {
+     "at": [
+      6,
+      1,
+      5
+     ],
+     "color": "#5aa8ff",
+     "intensity": 30,
+     "range": 16
+    }
+   ],
+   "things": [
+    {
+     "model": "station_hoop",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "pin": "origin"
+    },
+    {
+     "model": "nano",
+     "at": [
+      0,
+      -1.5,
+      0
+     ],
+     "pin": "origin",
+     "yaw": 35
+    },
+    {
+     "model": "salvage_crate",
+     "at": [
+      3.8,
+      -1.55,
+      -1.6
+     ],
+     "size": 0.95,
+     "yaw": 20
+    },
+    {
+     "model": "salvage_crate",
+     "at": [
+      4.3,
+      -1.55,
+      -0.4
+     ],
+     "size": 0.95,
+     "yaw": 305
+    },
+    {
+     "model": "robot_drone",
+     "at": [
+      -3.6,
+      -0.2,
+      1.8
+     ],
+     "to": [
+      -3.1,
+      0.2,
+      1.2
+     ],
+     "size": 1.1,
+     "yaw": 320
+    }
+   ]
+  },
+  {
+   "id": "lift",
+   "shows": "It lifts off, a marker blinks ahead",
+   "line": "Tap where you want to go. The ship knows the rest.",
+   "seconds": 3.2,
+   "camera": {
+    "from": [
+     -12,
+     4.6,
+     -5
+    ],
+    "to": [
+     -10.5,
+     6,
+     -3.5
+    ],
+    "lookFrom": [
+     2,
+     -0.2,
+     2
+    ],
+    "lookTo": [
+     5,
+     1.4,
+     5
+    ],
+    "fov": 32
+   },
+   "lights": [
+    {
+     "at": [
+      -6,
+      3,
+      -2
+     ],
+     "color": "#ffb45c",
+     "intensity": 24,
+     "range": 18
+    }
+   ],
+   "things": [
+    {
+     "model": "station_hoop",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "pin": "origin"
+    },
+    {
+     "model": "nano",
+     "at": [
+      0,
+      -1.5,
+      0
+     ],
+     "to": [
+      3.4,
+      2.4,
+      3.4
+     ],
+     "move": [
+      0.3,
+      3.2
+     ],
+     "pin": "origin",
+     "yaw": 225,
+     "thrust": 1,
+     "thrustAt": 0.5
+    },
+    {
+     "model": "prop:marker",
+     "at": [
+      7.6,
+      3.6,
+      7.6
+     ],
+     "size": 3.4
+    }
+   ]
+  },
+  {
+   "id": "ore",
+   "shows": "From below: the belly opens, ore rises in",
+   "line": "Tap a rock. Ore goes up. Pilots do not.",
+   "seconds": 3.4,
+   "camera": {
+    "from": [
+     -4.2,
+     -8.8,
+     -8
+    ],
+    "to": [
+     -3,
+     -8,
+     -7.2
+    ],
+    "lookFrom": [
+     0.4,
+     -2,
+     0
+    ],
+    "lookTo": [
+     0.3,
+     -1.7,
+     0
+    ],
+    "fov": 34
+   },
+   "lights": [
+    {
+     "at": [
+      -3,
+      -4,
+      -3
+     ],
+     "color": "#7fb8ff",
+     "intensity": 30,
+     "range": 14
+    },
+    {
+     "at": [
+      0,
+      -0.9,
+      0
+     ],
+     "color": "#ffae3c",
+     "intensity": 5,
+     "range": 4
+    }
+   ],
+   "things": [
+    {
+     "model": "nano",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "pin": "origin",
+     "yaw": 270
+    },
+    {
+     "model": "prop:bay",
+     "at": [
+      0,
+      -0.45,
+      0
+     ],
+     "yaw": 270,
+     "size": 2.6,
+     "move": [
+      0.2,
+      0.9
+     ]
+    },
+    {
+     "model": "ore_cubic_4",
+     "at": [
+      3,
+      -3.8,
+      -0.4
+     ],
+     "size": 3.2,
+     "spin": 6,
+     "tilt": 160,
+     "tint": "#c83408"
+    },
+    {
+     "model": "piece_ore",
+     "at": [
+      2.4,
+      -3.2,
+      -0.4
+     ],
+     "to": [
+      0,
+      -0.5,
+      0
+     ],
+     "move": [
+      0.8,
+      2
+     ],
+     "size": 0.55,
+     "count": 9,
+     "stagger": 0.17,
+     "scatter": 1.3,
+     "spin": 200,
+     "tint": "#c83408"
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "shows": "The station, a crate, a module slides into the grid",
+   "line": "Sell the ore, buy a module, fit it where it fits.",
+   "seconds": 3.4,
+   "camera": {
+    "from": [
+     -2.6,
+     7.4,
+     -5.6
+    ],
+    "to": [
+     -1,
+     6.6,
+     -4.8
+    ],
+    "lookFrom": [
+     -0.3,
+     0,
+     -0.1
+    ],
+    "lookTo": [
+     0,
+     0,
+     0
+    ],
+    "fov": 34
+   },
+   "lights": [
+    {
+     "at": [
+      3,
+      4,
+      -3
+     ],
+     "color": "#fff0d8",
+     "intensity": 30,
+     "range": 14
+    },
+    {
+     "at": [
+      -5,
+      2,
+      3
+     ],
+     "color": "#5aa8ff",
+     "intensity": 18,
+     "range": 12
+    }
+   ],
+   "things": [
+    {
+     "model": "station_hoop",
+     "at": [
+      0,
+      -36,
+      30
+     ],
+     "pin": "origin"
+    },
+    {
+     "model": "nano",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "pin": "origin",
+     "yaw": 90,
+     "side": "inside"
+    },
+    {
+     "model": "prop:grid",
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "yaw": 90,
+     "size": 3
+    },
+    {
+     "model": "module_cargo_1x1",
+     "at": [
+      1,
+      0.05,
+      0
+     ],
+     "pin": "origin",
+     "yaw": 90
+    },
+    {
+     "model": "module_generator_1x1",
+     "at": [
+      -0.3,
+      1.9,
+      -2.2
+     ],
+     "to": [
+      0,
+      0.05,
+      0
+     ],
+     "move": [
+      0.5,
+      1.9
+     ],
+     "pin": "origin",
+     "yaw": 0,
+     "yawTo": 90,
+     "turn": [
+      0.5,
+      1.6
+     ]
+    },
+    {
+     "model": "salvage_crate",
+     "at": [
+      -3.6,
+      1.1,
+      -1.9
+     ],
+     "to": [
+      -4.8,
+      1.5,
+      -2.2
+     ],
+     "size": 1.2,
+     "yaw": 30,
+     "spin": 14
+    }
+   ],
+   "blasts": [
+    {
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "time": 1.9,
+     "size": 0.9,
+     "color": "#7de3ff"
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "shows": "Dark hulls drift behind a rock; one turns",
+   "line": "If a ship is resting, let it rest.",
+   "seconds": 3.2,
+   "camera": {
+    "from": [
+     -2.5,
+     3,
+     -19
+    ],
+    "to": [
+     -0.5,
+     2.4,
+     -17
+    ],
+    "lookFrom": [
+     0,
+     0.5,
+     4
+    ],
+    "lookTo": [
+     1.5,
+     0.5,
+     4
+    ],
+    "fov": 30
+   },
+   "lights": [
+    {
+     "at": [
+      3.5,
+      0.6,
+      2
+     ],
+     "color": "#ff3a24",
+     "intensity": 40,
+     "range": 12
+    },
+    {
+     "at": [
+      14,
+      6,
+      24
+     ],
+     "color": "#3f6cff",
+     "intensity": 300,
+     "range": 40
+    }
+   ],
+   "things": [
+    {
+     "model": "stone_b",
+     "at": [
+      -4.6,
+      -1,
+      0
+     ],
+     "size": 9.5,
+     "spin": 5,
+     "tint": "#8a8f9c"
+    },
+    {
+     "model": "maxf",
+     "at": [
+      4.6,
+      0,
+      9
+     ],
+     "to": [
+      4,
+      0,
+      8.4
+     ],
+     "yaw": 80,
+     "yawTo": 15,
+     "turn": [
+      1.1,
+      2.7
+     ],
+     "thrust": 0.8,
+     "thrustAt": 2.5,
+     "tint": "#4c5464"
+    },
+    {
+     "model": "maxf",
+     "at": [
+      13,
+      3,
+      22
+     ],
+     "to": [
+      11.5,
+      3,
+      22
+     ],
+     "yaw": 95,
+     "tint": "#3c4452"
+    },
+    {
+     "model": "maxf",
+     "at": [
+      -9,
+      3.5,
+      24
+     ],
+     "to": [
+      -8,
+      3.5,
+      24
+     ],
+     "yaw": 70,
+     "tint": "#343c4a"
+    }
+   ]
+  },
+  {
+   "id": "beam",
+   "shows": "A beam, a small explosion",
+   "line": "In a disagreement, use the beam. Politely.",
+   "seconds": 3,
+   "camera": {
+    "from": [
+     -7,
+     5,
+     -12
+    ],
+    "to": [
+     -5.6,
+     4.4,
+     -10.4
+    ],
+    "lookFrom": [
+     8,
+     0.5,
+     6
+    ],
+    "lookTo": [
+     9,
+     0.5,
+     6.5
+    ],
+    "fov": 34
+   },
+   "lights": [
+    {
+     "at": [
+      14.5,
+      3,
+      6
+     ],
+     "color": "#ff8a2a",
+     "intensity": 30,
+     "range": 18
+    }
+   ],
+   "things": [
+    {
+     "model": "nano",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      0.8,
+      0,
+      0.45
+     ],
+     "pin": "origin",
+     "yaw": 241,
+     "thrust": 0.6,
+     "gun": "gun_laser"
+    },
+    {
+     "model": "maxf",
+     "at": [
+      17,
+      0.6,
+      9.3
+     ],
+     "to": [
+      17.8,
+      0.6,
+      9.8
+     ],
+     "yaw": 61,
+     "thrust": 0.4,
+     "tint": "#4c5464"
+    },
+    {
+     "model": "stone_a",
+     "at": [
+      14,
+      0.8,
+      7.7
+     ],
+     "to": [
+      12,
+      3.2,
+      5.6
+     ],
+     "size": 0.9,
+     "shown": [
+      1.25,
+      3
+     ],
+     "move": [
+      1.25,
+      3
+     ],
+     "spin": 220,
+     "count": 5,
+     "scatter": 1.6,
+     "tint": "#8a8f9c"
+    }
+   ],
+   "beams": [
+    {
+     "gun": "nano",
+     "to": [
+      14.1,
+      0.8,
+      7.8
+     ],
+     "shown": [
+      0.45,
+      1.7
+     ],
+     "color": "#4cc8ff"
+    }
+   ],
+   "blasts": [
+    {
+     "at": [
+      13.9,
+      0.9,
+      7.6
+     ],
+     "time": 1.25,
+     "size": 3.4,
+     "color": "#ff9a2e"
+    },
+    {
+     "at": [
+      15.5,
+      1.5,
+      9.1
+     ],
+     "time": 1.75,
+     "size": 2.2,
+     "color": "#ffd9a0"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "shows": "The Nano flies home past a cold Earth; a stamp: APPROVED",
+   "line": "Earth is cold. Bring something back.",
+   "seconds": 3.4,
+   "camera": {
+    "from": [
+     -9,
+     2.2,
+     -8
+    ],
+    "to": [
+     -12.5,
+     3.4,
+     -11.5
+    ],
+    "lookFrom": [
+     1,
+     -0.6,
+     4
+    ],
+    "lookTo": [
+     1.5,
+     -1.2,
+     5
+    ],
+    "fov": 32
+   },
+   "lights": [
+    {
+     "at": [
+      8,
+      -2,
+      6
+     ],
+     "color": "#6fa8ff",
+     "intensity": 60,
+     "range": 20
+    },
+    {
+     "at": [
+      -10,
+      8,
+      -8
+     ],
+     "color": "#ffd9a8",
+     "intensity": 60,
+     "range": 17
+    }
+   ],
+   "things": [
+    {
+     "model": "planet_terran",
+     "at": [
+      30,
+      -54,
+      70
+     ],
+     "size": 100,
+     "spin": 1.5,
+     "tint": "#9fb4cc"
+    },
+    {
+     "model": "nano",
+     "at": [
+      -1.6,
+      0.2,
+      -1
+     ],
+     "to": [
+      0.2,
+      -0.2,
+      3.4
+     ],
+     "pin": "origin",
+     "yaw": 204,
+     "thrust": 1
+    },
+    {
+     "model": "salvage_crate",
+     "at": [
+      -3.6,
+      -0.2,
+      -2.4
+     ],
+     "to": [
+      -2.2,
+      -0.5,
+      1.2
+     ],
+     "size": 0.9,
+     "spin": 40
+    }
+   ],
+   "stamp": "APPROVED",
+   "stampAt": 1.1
+  }
+ ],
  "jump": [
   {
    "id": "default",
@@ -1078,14 +1881,24 @@ window.GDD_DATA = {
     90,
     130,
     180,
-    240
+    240,
+    325,
+    440,
+    590,
+    800,
+    1080
    ],
    "tank": [
     500,
     800,
     1200,
     1800,
-    2500
+    2500,
+    3500,
+    4900,
+    6900,
+    9600,
+    13500
    ]
   },
   {
@@ -1100,14 +1913,24 @@ window.GDD_DATA = {
     45,
     65,
     90,
-    120
+    120,
+    160,
+    220,
+    300,
+    400,
+    540
    ],
    "tank": [
     300,
     500,
     800,
     1200,
-    1800
+    1800,
+    2500,
+    3500,
+    4900,
+    6900,
+    9700
    ]
   },
   {
@@ -1122,14 +1945,24 @@ window.GDD_DATA = {
     16,
     24,
     34,
-    46
+    46,
+    62,
+    84,
+    115,
+    150,
+    210
    ],
    "tank": [
     150,
     250,
     400,
     800,
-    1200
+    1200,
+    1700,
+    2400,
+    3300,
+    4600,
+    6500
    ]
   },
   {
@@ -1144,14 +1977,24 @@ window.GDD_DATA = {
     6,
     9,
     13,
-    18
+    18,
+    24,
+    33,
+    44,
+    60,
+    80
    ],
    "tank": [
     60,
     130,
     320,
     720,
-    1000
+    1000,
+    1400,
+    2000,
+    2700,
+    3800,
+    5400
    ]
   }
  ],
@@ -1298,32 +2141,64 @@ window.GDD_DATA = {
    "id": "default",
    "queue": 3,
    "offlineHours": 8,
-   "maxLevel": 5,
+   "collectorLevels": 10,
+   "machineLevels": 5,
    "partsMax": 99,
    "upgrade": {
     "lode": [
      5000,
      15000,
      40000,
-     100000
+     100000,
+     150000,
+     200000,
+     270000,
+     350000,
+     450000
     ],
     "gas": [
      50,
      120,
      300,
-     700
+     700,
+     900,
+     1300,
+     1800,
+     2500,
+     3500
     ],
     "minutes": [
      10,
      30,
      120,
-     360
+     360,
+     480,
+     600,
+     720,
+     960,
+     1440
     ],
     "level": [
      1,
      5,
      10,
-     20
+     20,
+     22,
+     24,
+     26,
+     29,
+     34
+    ],
+    "antimatter": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     50,
+     150
     ]
    },
    "places": {
@@ -1356,46 +2231,36 @@ window.GDD_DATA = {
    "holds": "Ship, NPCs, rocks, wrecks, stations"
   },
   {
-   "id": "grit-near",
-   "name": "Near grit",
-   "parallax": 0.8,
-   "holds": "One-pixel specks, gives speed feel",
-   "perScreen": 45,
-   "size": 1,
-   "color": "#8b8f95",
-   "light": 0.8
+   "id": "grit",
+   "name": "Grit",
+   "holds": "Specks, gives speed feel",
+   "kind": "grit",
+   "from": 14,
+   "to": 220,
+   "falloff": 4,
+   "perScreen": 270,
+   "sizeNear": 0.13,
+   "sizeFar": 0.2,
+   "colorNear": "#8b8f95",
+   "colorFar": "#5c6068",
+   "lightNear": 0.8,
+   "lightFar": 0.3
   },
   {
-   "id": "debris-near",
-   "name": "Near debris",
-   "parallax": 0.75,
+   "id": "debris",
+   "name": "Debris",
    "holds": "Dark scrap, standing still",
    "kind": "debris",
-   "perScreen": 12,
-   "size": 5.6,
-   "color": "#2b2e33",
-   "light": 0.55
-  },
-  {
-   "id": "grit-far",
-   "name": "Far grit",
-   "parallax": 0.5,
-   "holds": "Fainter one-pixel specks",
-   "perScreen": 75,
-   "size": 1,
-   "color": "#6c7077",
-   "light": 0.36
-  },
-  {
-   "id": "debris-far",
-   "name": "Far debris",
-   "parallax": 0.45,
-   "holds": "Smaller, darker scrap",
-   "kind": "debris",
-   "perScreen": 18,
-   "size": 3.5,
-   "color": "#2b2e33",
-   "light": 0.38
+   "from": 14,
+   "to": 220,
+   "falloff": 4,
+   "perScreen": 64,
+   "sizeNear": 0.8,
+   "sizeFar": 0.6,
+   "colorNear": "#2b2e33",
+   "colorFar": "#2b2e33",
+   "lightNear": 0.55,
+   "lightFar": 0.3
   },
   {
    "id": "nebula",
@@ -1407,7 +2272,15 @@ window.GDD_DATA = {
    "id": "planets",
    "name": "Planets & sun",
    "parallax": 0.06,
+   "push": 4,
+   "nearest": 300,
    "holds": "Planets, star glow"
+  },
+  {
+   "id": "hole",
+   "name": "Black hole",
+   "parallax": 1,
+   "holds": "The hole of the Drain: it stands still in the world, as big as the crossing and on it"
   },
   {
    "id": "stars",
@@ -1832,6 +2705,9 @@ window.GDD_DATA = {
      "id": "midt",
      "text": "mining crew"
     }
+   ],
+   "otherPlayers": [
+    "midt"
    ],
    "shapeNames": [
     {
@@ -5726,6 +6602,8 @@ window.GDD_DATA = {
    "landmarks": [
     {
      "id": "sunlighter-base",
+     "name": "Sunlighter base",
+     "foundBy": "pulse",
      "model": "base_sunlighter",
      "x": 280,
      "y": 190,
@@ -5877,10 +6755,10 @@ window.GDD_DATA = {
     {
      "id": "hole",
      "model": "hole_black",
-     "layer": "planets",
+     "layer": "hole",
      "x": 0,
      "y": 0,
-     "depth": 20,
+     "depth": 6,
      "size": 30,
      "tint": "#ffffff",
      "mute": 0

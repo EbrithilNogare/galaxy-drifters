@@ -17,6 +17,7 @@ window.GDD = {
     // Feature plugins, one folder each in game/Assets/_Game/Features/. Remove the folder and its two feature-list lines and the game still runs.
     features: [
       { id: "flight",     deps: [],                    milestone: "M1", desc: "Thrust, turn, camera follow" },
+      { id: "intro",      deps: [],                    milestone: "M1", desc: "The intro film (data/intro.json): on a device's first new game seven one-line shots of the game's own models play over everything, the clock standing still; a tap skips it; noted on the device, not in the save" },
       { id: "rim",        deps: ["sol", "combat"],     milestone: "M2", desc: "The soft border of a system: past its circle nothing stops the ship, stray asteroids fall on it (hits through the shield and hull, a share of the ship's points that grows with the time and the distance out; needs Sol for the circle and Combat for the damage: without Combat the rocks fall harmlessly), a warning and a drifting field in the View (data/rim.json)" },
       { id: "icefield",   deps: [],                    milestone: "M6", desc: "A lane of ice rocks in a system (data/icefields.json, keyed by the system): a ship that touches one is slowed to a share of its top speed, the player's and the pilots' alike; no ore, nothing to pick up; the Narrows has one, Sol none. Made from the data alone, no entity" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
@@ -539,7 +540,7 @@ window.GDD.universe.systems = window.GDD.starmap;
   if (t) window.GDD.lab = {
     collectors: D.labgases.map(g => Object.assign({ gas: g.id }, g)),
     upgrade: Object.assign({ coins: t.upgrade.lode }, t.upgrade), machines: D.labmachines, queue: t.queue, crafts: D.labrecipes, research: D.labresearch,
-    offlineHours: t.offlineHours, maxLevel: t.maxLevel, partsMax: t.partsMax, places: t.places,
+    offlineHours: t.offlineHours, collectorLevels: t.collectorLevels, machineLevels: t.machineLevels, partsMax: t.partsMax, places: t.places,
   };
 }
 

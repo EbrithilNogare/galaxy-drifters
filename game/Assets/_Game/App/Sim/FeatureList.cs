@@ -15,6 +15,7 @@ namespace GD.App.Sim
             var topics = new List<Topic> { Ships.Topic(), SpaceLayer.Topic(), Resource.Topic(), ModuleKind.Topic(), PickupTuning.Topic(), CameraTuning.Topic(), HeightTuning.Topic(), LightTuning.Topic(), LampTuning.Topic(), Mark.Topic(), Category.Topic(), StartKit.Topic(), LoadTuning.Topic() }; // Core's: the ship classes, the depth layers, the resources and modules (their levels, kinds), how picking up works, how far the camera zooms, how high each kind of thing is drawn, how the world is lit, the lamps of the models, what a new game starts with, the Debug menu's load test
             topics.AddRange(GD.Features.Flight.Sim.Flight.Topics());
             topics.AddRange(GD.Features.Rim.Sim.RimFeature.Topics());
+            topics.AddRange(GD.Features.Intro.Sim.IntroFeature.Topics());
             topics.AddRange(GD.Features.Sol.Sim.SolFeature.Topics());
             topics.AddRange(GD.Features.Combat.Sim.Combat.Topics());
             topics.AddRange(GD.Features.Mining.Sim.Mining.Topics());

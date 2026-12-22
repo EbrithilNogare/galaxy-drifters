@@ -101,17 +101,10 @@ GDD.story = {
     { from: "station", kind: "hunt",    line: "{ship} near {place}. Remove. Payment after." },
     { from: "station", kind: "deliver", line: "Carry {n} {ore} to {place}. Do not open." },
   ],
-  // The intro film (the safety film, user 2026-12-22): seven shots of about 3 s on the first start, a tap skips it; the game's own models, one line each.
-  intro: [
-    { shot: "The Nano on the dock, clean", line: "Safety first. Welcome to your first day." },
-    { shot: "It lifts off, a marker blinks ahead", line: "Tap where you want to go. The ship knows the rest." },
-    { shot: "From below: the belly opens, ore rises in", line: "Tap a rock. Ore goes up. Pilots do not." },
-    { shot: "The station, a crate, a module slides into the grid", line: "Sell the ore, buy a module, fit it where it fits." },
-    { shot: "Dark hulls drift behind a rock; one turns", line: "If a ship is resting, let it rest." },
-    { shot: "A beam, a small explosion", line: "In a disagreement, use the beam. Politely." },
-    { shot: "A stamp: APPROVED", line: "Earth is cold. Bring something back." },
-  ],
 };
+
+// The intro film's shots and lines live in data/intro.json (the game reads them): what each shot shows and its one sentence.
+GDD.story.intro = GDD.intro.map(s => ({ shot: s.shows, line: s.line }));
 
 // The achievements and the six sides of the honeycomb live in data/ (achievements.json, achkinds.json: the game reads them, 2026-12-12). The pages keep the shape they had:
 // when = [the number the game counts, the goal].

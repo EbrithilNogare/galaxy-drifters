@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace GD.Core.View
 {
@@ -86,6 +87,30 @@ namespace GD.Core.View
                 return picture;
             }
             return null;
+        }
+
+        /// <summary>An empty stage for a picture of several things a View puts there itself (<see cref="Put"/>: the intro film), seen by a perspective camera with the game's grade, the stage's axes the world's.
+        /// The View moves the camera and draws. Null when every layer of the pool is taken.</summary>
+        public static ShipPicture Stage(ViewContext view, string name, int pixelsW, int pixelsH, int maxSide = MaxSide)
+        {
+            for (var i = 0; i < Owners.Length; i++)
+            {
+                if (Owners[i] != null && Owners[i].Copy) continue;
+                var picture = new ShipPicture(view, new GameObject(), name, FirstLayer + i, pixelsW, pixelsH, maxSide);
+                picture.Copy.transform.rotation = Quaternion.identity;
+                picture.Camera.orthographic = false;
+                picture.Camera.farClipPlane = 600f;
+                picture.Camera.GetUniversalAdditionalCameraData().renderPostProcessing = WorldLook.Grades;
+                return picture;
+            }
+            return null;
+        }
+
+        /// <summary>Moves a made object onto the stage: under <see cref="Copy"/> (its places are then the stage's), it and all its parts on this picture's layer.</summary>
+        public void Put(GameObject made)
+        {
+            made.transform.SetParent(Copy.transform, false);
+            SetLayer(made.transform, Layer);
         }
 
         /// <summary>The camera straight down over the drawn model, nose up, the model filling <paramref name="fill"/> of the picture's height or width; draws the picture.</summary>

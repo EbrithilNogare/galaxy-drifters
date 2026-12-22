@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Intro.Editor",
+    "rootNamespace": "GD.Features.Intro.Editor",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Intro.Sim", "GD.Features.Intro.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

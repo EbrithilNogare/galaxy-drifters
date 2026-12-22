@@ -45,6 +45,15 @@ namespace GD.App.Sim.Tests
             ["systems.stations[].y"] = "a place on the play plane: negative is left of or above the start",
             ["systems.landmarks[].x"] = "a place on the play plane: negative is left of or above the start",
             ["systems.landmarks[].y"] = "a place on the play plane: negative is left of or above the start",
+            ["intro.camera.from[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.camera.to[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.camera.lookFrom[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.camera.lookTo[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.lights[].at[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.things[].at[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.things[].to[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.beams[].to[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
+            ["intro.blasts[].at[]"] = "a place on the stage of a shot: negative is left of, below or before its middle",
         };
 
         sealed class Leaf
