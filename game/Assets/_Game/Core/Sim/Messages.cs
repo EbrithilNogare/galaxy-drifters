@@ -24,6 +24,9 @@ namespace GD.Core.Sim
         /// <see cref="Command.Entity"/>. The View sends it on a tap, and while a hold moves (at most once per tick), and on release;
         /// the flight feature (Features/Flight) flies the ship there.</summary>
         public const string MoveTo = "move.to";
+        /// <summary><see cref="Command.Entity"/> has nowhere to go any more: it brakes and glides out the way it is going. Never "move to where you are" instead: a ship on its way is past
+        /// that point a tick later, flies back and turns right round.</summary>
+        public const string Stop = "move.stop";
     }
 
     /// <summary>Output of the Sim: what happened in the last tick ("ship.destroyed", "cargo.sold"...). Features and the View

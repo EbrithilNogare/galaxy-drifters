@@ -97,7 +97,7 @@ namespace GD.Core.Sim
     }
 
     /// <summary>Walks the ship up to what it was told to pick up. Runs first in a tick, before the features that react to <see cref="Pickups.Reached"/>.
-    /// It sends the ship Core's own <see cref="Commands.MoveTo"/> (queued for the next tick, like a click), so Flight needs no knowledge of it;
+    /// It sends the ship Core's own <see cref="Commands.MoveTo"/>, and <see cref="Commands.Stop"/> when the thing is taken (queued for the next tick, like a click), so Flight needs no knowledge of it;
     /// a move command that is not its own (the player steers) empties the queue.</summary>
     public sealed class Errands : ISystem, IHasStores
     {
@@ -171,7 +171,7 @@ namespace GD.Core.Sim
             var here = world.Bodies.Get(ship).Pos;
             if (e.Count == 0)
             {
-                if (e.Active) Send(sim, ship, here);   // the queue is done: stop where the ship is
+                if (e.Active) Stop(sim, ship);   // the queue is done
                 e.Active = false;
                 return;
             }
@@ -183,7 +183,7 @@ namespace GD.Core.Sim
                 world.Pickups.Get(thing).Break = boost > 0f ? System.Math.Max(1, (int)(breakTicks / (1f + boost) + 0.5f)) : 0;
                 sim.Emit(new Event(Pickups.Reached, ship, thing, at));
                 Pop(ref e);
-                if (e.Count == 0) { Send(sim, ship, here); e.Active = false; }
+                if (e.Count == 0) { Stop(sim, ship); e.Active = false; }
                 return;
             }
             if (world.Stats.Has(ship) && world.Stats.Get(ship).Speed <= 0f)
@@ -199,6 +199,8 @@ namespace GD.Core.Sim
                 e.Head = thing;
             }
         }
+
+        static void Stop(Simulation sim, int ship) => sim.Send(new Command(Commands.Stop, ship));
 
         static void Send(Simulation sim, int ship, Vec2 point)
         {

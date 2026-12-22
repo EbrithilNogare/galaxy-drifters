@@ -45,8 +45,9 @@ namespace GD.Features.Flight.Sim
 
             foreach (var c in sim.Commands)
             {
-                if (c.Type != Commands.MoveTo || !flying.Has(c.Entity)) continue;
+                if ((c.Type != Commands.MoveTo && c.Type != Commands.Stop) || !flying.Has(c.Entity)) continue;
                 ref var f = ref flying.Get(c.Entity);
+                if (c.Type == Commands.Stop) { f.Going = false; continue; }   // the drag brings it to rest, its nose stays the way it goes
                 if (world.Ships.Has(c.Entity) && Top(world, c.Entity) <= 0f) { f.Going = false; f.Refused++; continue; }   // no engine: the ship cannot fly (the View says so)
                 f.Dest = c.Point;   // anywhere: the rim of a system is a soft border (Features/Rim), not a wall
                 f.Going = true;
