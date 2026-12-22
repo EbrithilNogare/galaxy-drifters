@@ -52,8 +52,17 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 </header>
 <main id="topics"></main>
 <script>
-/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
+{id:'music',card:'#260',name:'Music: what space sounds like',
+ q:'Dark ambient synth, slow pads, sparse, as you decided. Each is a 48 second loop made by code, so nothing has to be licensed. Headphones or real speakers help: a phone speaker drops the low notes. These are sketches of the mood; the one you pick grows longer and gets calmer and tenser versions for stations and fights.',
+ slots:[{id:'mood',label:'Pick for the mood'}],
+ variants:[
+ {id:'drift',name:'Deep drift',audio:'drift.wav',what:'Four slow chords in a minor key over a very low tone, wind far away, two lonely bells.',judge:'Recommended on paper: it changes enough to be heard for an hour and leaves room for the sounds of the game.'},
+ {id:'signal',name:'Signal',audio:'signal.wav',what:'Almost nothing: one low tone, and a few pings that echo from left to right like a radio call without an answer.',judge:'The emptiest and loneliest. The pings could be mistaken for a message of the game.'},
+ {id:'machine',name:'Old machine',audio:'machine.wav',what:'A low hum with a slow heartbeat under it, a clang of metal now and then.',judge:'The darkest and most industrial. Good for a fight or a dangerous system, tiring for hours.'},
+ {id:'light',name:'Far light',audio:'light.wav',what:'Wide, warmer chords high over a soft low tone, a few glassy notes.',judge:'The most hopeful. Fits a station more than empty space.'}
+ ]}
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
@@ -72,7 +81,8 @@ function build(){
    t.variants.forEach((v,i)=>{
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
-    if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
+    if(v.audio){const au=el('audio');au.controls=true;au.loop=true;au.preload='none';au.style.width='100%';au.src='pics/'+t.id+'/'+v.audio;au.setAttribute('aria-label',v.name);au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>{if(o!==au)o.pause();}));a.append(au);}
+    else if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
     else if(v.pics)for(const p of v.pics){const f=pic(t,p);f.lastChild.alt=v.name+', '+p[1];f.lastChild.addEventListener('click',()=>a.classList.toggle('big'));a.append(f);}
     else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.label;img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
     img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);}
