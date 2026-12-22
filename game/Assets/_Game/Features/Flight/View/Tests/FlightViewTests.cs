@@ -41,6 +41,12 @@ namespace GD.Features.Flight.View.Tests
             }
         }
 
+        [TestCase(1f, 100f, 1f)]     // far from the point: flat out
+        [TestCase(0.7f, 100f, 0.7f)] // a hot system: the engines run slower
+        [TestCase(0.7f, 2f, 0.4f)]   // near the point: the approach speed, heat or not
+        public void TheFireFollowsTheTopSpeedThePlaceAllows(float factor, float distance, float fire) =>
+            Assert.That(FlightView.Fire(10f, factor, distance, 2f), Is.EqualTo(fire).Within(1e-4f));
+
         [Test]
         public void EveryShipsFireBurnsBehindItsSternAndGrowsWithThrust()
         {

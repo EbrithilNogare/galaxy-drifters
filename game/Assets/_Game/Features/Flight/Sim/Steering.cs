@@ -87,10 +87,13 @@ namespace GD.Features.Flight.Sim
         /// <summary>The speed a ship wants: its top speed, less as the point gets near (distance × approach). The Flight View sizes the engine fire by it.</summary>
         public static float WantedSpeed(float top, float distance, float approach) => Math.Min(top, distance * approach);
 
-        /// <summary>The ship's top speed in cells a second: what the fitting says, or else the class's with a standard engine; times what the place allows (Core's <see cref="Conditions.Speed"/>).</summary>
+        /// <summary>What the place the ship is in allows of its top speed (Core's <see cref="Conditions.Speed"/>; a hot system: engines run slower), 1 in a normal place.</summary>
+        public static float SpeedFactor(World world, int id) => world.Conditions.Has(id) ? world.Conditions.Get(id).Speed : 1f;
+
+        /// <summary>The ship's top speed in cells a second: what the fitting says, or else the class's with a standard engine; times <see cref="SpeedFactor"/>.</summary>
         float Top(World world, int id)
         {
-            var factor = world.Conditions.Has(id) ? world.Conditions.Get(id).Speed : 1f;   // a hot system: engines run slower
+            var factor = SpeedFactor(world, id);
             if (world.Stats.Has(id)) return Math.Max(0f, Ships.Cells(world.Stats.Get(id).Speed)) * factor;
             var cls = world.Ships.Get(id).Class;
             return speeds.Knows(cls) ? speeds.Cells(cls) * factor : throw new InvalidOperationException($"flight: no ship class \"{cls}\" in data/ships.json");

@@ -1,0 +1,10 @@
+{
+    "name": "GD.Features.SystemRules.View.Tests",
+    "rootNamespace": "GD.Features.SystemRules.View.Tests",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.Features.SystemRules.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

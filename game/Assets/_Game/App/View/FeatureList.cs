@@ -1,4 +1,6 @@
+using GD.App.Sim;
 using GD.Core.View;
+using GD.Features.Map.Sim;
 
 namespace GD.App.View
 {
@@ -27,8 +29,12 @@ namespace GD.App.View
             GD.Features.Jump.View.JumpView.Start(view);
             GD.Features.IceField.View.IceFieldView.Start(view);
             GD.Features.Lairs.View.LairsView.Start(view);   // after Paints (its ships ask for a paint by name) and Combat (it draws their blasts)
+            GD.Features.SystemRules.View.SystemRulesView.Start(view, RuleText(view));   // after Sol: it says which system this is
             GD.Features.Intro.View.IntroView.Start(view);   // the film of a first new game, over everything (it holds the clock while it plays)
             GD.Features.Hud.View.HudView.Start(view);   // last: the other Views have put their numbers on view.Hud by now
         }
+
+        /// <summary>The words for the rule of the system the game is in (data/starmap.json "rule", maptuning.json "ruleTexts"); empty without one.</summary>
+        static string RuleText(ViewContext view) => MapTuning.Of(view.Data).Rule(Travel.Rule(view.Data, view.Hud.Here?.Id));
     }
 }

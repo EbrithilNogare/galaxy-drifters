@@ -45,7 +45,12 @@ namespace GD.Features.Flight.View
             return self;
         }
 
-        /// <summary>How hard the engines work, 0 to 1: the speed they want (<see cref="Steering.WantedSpeed"/>) over the top speed,
+        /// <summary>The fire for a ship <paramref name="distance"/> from where it flies: the speed its engines want, with the top speed times <paramref name="factor"/> (<see cref="Steering.SpeedFactor"/>),
+        /// over the top speed of a normal place, 0 to 1: where a system slows the ship, its fire is smaller too.</summary>
+        public static float Fire(float top, float factor, float distance, float approach) =>
+            top > 0f ? Mathf.Clamp01(Steering.WantedSpeed(top * factor, distance, approach) / top) : 0f;
+
+        /// <summary>How hard the engines work, 0 to 1 (<see cref="Fire"/>),
         /// and 0 when the ship has nowhere to go. The fire of <see cref="Exhaust"/> follows it.</summary>
         float Wanted(World world, int id, in Flying f)
         {
@@ -53,7 +58,7 @@ namespace GD.Features.Flight.View
             var speed = world.Stats.Has(id) ? world.Stats.Get(id).Speed : speeds.Pixels(world.Ships.Get(id).Class);
             var top = Ships.Cells(speed);
             var distance = (f.Dest - world.Bodies.Get(id).Pos).Length;
-            return top > 0f ? Mathf.Clamp01(Steering.WantedSpeed(top, distance, approach) / top) : 0f;
+            return Fire(top, Steering.SpeedFactor(world, id), distance, approach);
         }
 
         /// <summary>The pictures of the editor run no LateUpdate: they call this.</summary>
