@@ -66,13 +66,13 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void TheWakefulHaveADenOfSixAndTwoLoneRaidersAndNoLeaderYet()
+        public void TheWakefulHaveADenOfSixAndTwoLoneRaidersAndTheirLeaderIsInHisLair()
         {
             var s = StarSystem.Find(Repo(), Id);
             Assert.That(s.Cast.Count(c => c.Kind == CastKind.Crew), Is.EqualTo(6), "the pirate den of the side mission");
             Assert.That(s.Cast.Where(c => c.Kind == CastKind.Crew).Select(c => c.HomeId).Distinct(), Is.EqualTo(new[] { "pirate-den" }));
             Assert.That(s.Encounters.Select(e => (e.FoeId, e.Count)), Is.EqualTo(new[] { ("mili", 2), ("kiter", 1) }));
-            Assert.That(s.AllCast().Any(c => c.Class == "maxf" && c.Kind == CastKind.Crew), Is.False, "the leader and Oru wait for their lairs (card bosses-milky)");
+            Assert.That(s.AllCast().Any(c => c.Class == "maxf" && c.Kind == CastKind.Crew), Is.False, "Oru is no cast member: he lives in his lair (data/lairs.json, LairsTests)");
         }
 
         [Test]

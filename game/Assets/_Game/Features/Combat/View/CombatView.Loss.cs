@@ -41,6 +41,7 @@ namespace GD.Features.Combat.View
             view.Loss.Happened -= Explode;
             view.Loss.Cancelled -= Abandon;
             breakup?.Destroy();
+            StopBlasts();
             if (holding && view.Camera) view.Camera.Release();
         }
 

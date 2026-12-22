@@ -34,8 +34,8 @@ namespace GD.Core.Sim.Tests
             Assert.That(text, Does.Contain("\"lv\":\"a210\"").And.Contain("\"up\":\"helium 10 4000\""));
             var back = Save.Read(text, Rules).Lab;
             Assert.That((back.Collectors[0], back.UpgradeTo), Is.EqualTo((10, 10)));
-            var old = Save.Read(SaveSamples.RichText.Replace("{\"v\":11,", "{\"v\":10,"), Rules);
-            Assert.That(Save.Write(old, Rules), Is.EqualTo(SaveSamples.RichText), "a version 10 save's digits mean what they did");
+            var old = Save.Read(SaveSamples.RichText.Replace(SaveSamples.Lairs, "").Replace("{\"v\":12,", "{\"v\":10,"), Rules);
+            Assert.That(Save.Write(old, Rules), Is.EqualTo(SaveSamples.RichText.Replace(SaveSamples.Lairs, "")), "a version 10 save's digits mean what they did");
         }
 
         [Test]

@@ -6,22 +6,23 @@ namespace GD.UI
     /// <summary>One stat as a row (docs/design-system.md → Parts; the user's round 3 picks: the icons of "Icons, no names", the bar of "Slanted", the numbers of "Numbers in the bar"): a coloured icon, then a thick
     /// bar leaning forward with "value/max" inside it, right-aligned so the slash stands in one column on every row of the same width; the numbers are dark over the fill and light over the track.
     /// What can happen on it, each switched on by the caller (<see cref="Init"/>): a hit (a loss) flashes the bar's edge white and leaves the lost piece pale on the track, draining after the fill;
-    /// a repair (a gain) runs thin chevrons through the fill with a soft light; a full bar (a full hold) turns the icon and the edge amber with dark hazard stripes running through it. Never a number that jumps or floats.
+    /// a repair (a gain) runs thin chevrons through the fill with a soft light; a full bar (a full hold) turns the icon and the edge amber with dark hazard stripes running through it; a bar that cannot fill now (<see cref="Halted"/>) shows the same amber with the stripes standing still. Never a number that jumps or floats.
     /// The HUD (top left) and the Fit screen (its stats, with <see cref="Preview"/> and even ticks) share it. Make it with <see cref="Kit.StatRow"/>; call <see cref="Set"/> with the clock every frame.</summary>
     public sealed class UiStatRow : MonoBehaviour
     {
         const float LagHold = .45f, FlashSeconds = .22f, RepairFor = .4f, RepairFade = .35f, ChevronSpeed = 14f, StripeSpeed = 10f;
-        static readonly Color32 Ink = Palette.Hex("#08141b"), InkMax = Palette.Hex("#08141bc0"), Warn = Palette.Chosen, WarnText = Palette.ChosenText;
+        static readonly Color32 Dark = Palette.Hex("#140a008c"), Stopped = Palette.Hex("#9a5a18d0"), Ink = Palette.Hex("#08141b"), InkMax = Palette.Hex("#08141bc0"), Warn = Palette.Chosen, WarnText = Palette.ChosenText;
 
         Color32 colour;
         Image icon, fill, glow, lag, gain, flash, bloom, edge;
+        Image fullImage;
         Image[] ticks = new Image[0];
         RectTransform bar, low, high, repair, repairTiles, full, fullTiles;
         UiText lowValue, lowMax, highValue, highMax, delta;
         int bw, bh, slant;
         float slashX, size;
         bool hits, repairs, fills, showMax = true;
-        bool known, isFull;
+        bool known, isFull, shownHalted;
         float last, top, lagValue, holdUntil, flashAt = -100f, repairAt = -100f, light, lastNow = -1f;
         int shownValue = int.MinValue, shownMax = int.MinValue, shownFill = -1, shownLag = -1;
 
@@ -30,6 +31,8 @@ namespace GD.UI
         public int Lagging => lag.enabled ? shownLag : 0;
         public float Light => light;
         public bool Full => isFull;
+        /// <summary>Something keeps the bar from filling (a storm in which no shield recharges): set it before <see cref="Set"/>.</summary>
+        public bool Halted { get; set; }
         public bool Flashing => flash.enabled;
         public string Value => highValue.Text + highMax.Text;
 
@@ -57,7 +60,8 @@ namespace GD.UI
             repair = Mask("Repair");
             repairTiles = Tiles(repair, "chevrons", Palette.A(Palette.White, .55f));
             full = Mask("Full");
-            fullTiles = Tiles(full, "stripes", Palette.Hex("#140a008c"));
+            fullTiles = Tiles(full, "stripes", Dark);
+            fullImage = fullTiles.GetComponent<Image>();
             if (tenths)
             {
                 ticks = new Image[9];
@@ -128,9 +132,9 @@ namespace GD.UI
                 repairTiles.anchoredPosition = new Vector2(-Tile(repairTiles) + now * ChevronSpeed % Tile(repairTiles), 0);
                 repairTiles.GetComponent<Image>().canvasRenderer.SetAlpha(light);
             }
-            if (isFull)
+            if (isFull || Halted)
             {
-                fullTiles.anchoredPosition = new Vector2(-Tile(fullTiles) + now * StripeSpeed % Tile(fullTiles), 0);
+                fullTiles.anchoredPosition = new Vector2(-Tile(fullTiles) + (isFull ? now * StripeSpeed % Tile(fullTiles) : 0f), 0);   // they run on a full bar and stand still on a stopped one
                 edge.canvasRenderer.SetAlpha(.6f + .4f * Mathf.Sin(now * 5f));
             }
         }
@@ -164,9 +168,9 @@ namespace GD.UI
             var most = Mathf.RoundToInt(max);
             var wasFull = isFull;
             isFull = fills && max > 0 && value >= max;
-            if (width != shownFill || number != shownValue || most != shownMax || isFull != wasFull || gainW != (int)gain.rectTransform.sizeDelta.x)
+            if (width != shownFill || number != shownValue || most != shownMax || isFull != wasFull || Halted != shownHalted || gainW != (int)gain.rectTransform.sizeDelta.x)
             {
-                shownFill = width; shownValue = number; shownMax = most;
+                shownFill = width; shownValue = number; shownMax = most; shownHalted = Halted;
                 Size(fill, width); fill.enabled = width > 0;
                 glow.rectTransform.sizeDelta = new Vector2(width + 6, bh + 6); glow.enabled = width > 0;
                 bloom.rectTransform.sizeDelta = glow.rectTransform.sizeDelta;
@@ -180,9 +184,10 @@ namespace GD.UI
                 highValue.MoveTo(slashX - 1 - split, ty); highMax.MoveTo(slashX - split, ty);
                 highValue.Color = isFull ? WarnText : gainTo >= 0f ? (gainTo > value ? Palette.Good : Palette.Bad) : Palette.White;
                 lowValue.Color = gainTo >= 0f && gainTo < lagTo ? Palette.Hex("#5a0d08") : Ink;
-                icon.color = isFull ? Warn : colour;
-                edge.enabled = isFull;
-                full.gameObject.SetActive(isFull);
+                icon.color = isFull || Halted ? Warn : colour;
+                edge.enabled = isFull || Halted;
+                full.gameObject.SetActive(isFull || Halted);
+                fullImage.color = isFull ? Dark : Stopped;   // light ones on a stopped bar: they show over an empty track too
                 full.sizeDelta = new Vector2(bw - slant, bh);
                 repair.sizeDelta = new Vector2(Mathf.Max(0, width - slant), bh);
                 for (var i = 0; i < ticks.Length; i++) ticks[i].color = (i + 1) / 10f <= share + 1e-4f ? Palette.A(Ink, .45f) : Palette.A(Palette.White, .16f);

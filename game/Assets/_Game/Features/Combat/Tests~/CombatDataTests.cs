@@ -13,7 +13,8 @@ namespace GD.Features.Combat.Tests
             var data = AppSimTests.RepoData();
             var tables = new System.Collections.Generic.Dictionary<string, LootTable>();
             foreach (var l in data.Get(LootTable.Topic())) tables[l.Id] = l;
-            foreach (var foe in data.Get(Foe.Topic())) Assert.That(tables.ContainsKey(foe.Id), Is.True, foe.Id + " has a table");
+            var bosses = new System.Collections.Generic.HashSet<string>();
+            foreach (var foe in data.Get(Foe.Topic())) { Assert.That(tables.ContainsKey(foe.Id), Is.True, foe.Id + " has a table"); if (foe.Boss) bosses.Add(foe.Id); }
             foreach (var l in tables.Values)
             {
                 int min = 0, max = 0, top = 0;
@@ -25,6 +26,7 @@ namespace GD.Features.Combat.Tests
                     min += d.Min; max += d.Max;
                 }
                 var big = (min, max) == (10, 15);
+                if (bosses.Contains(l.Id)) { Assert.That(min, Is.EqualTo(max).And.InRange(10, 15), l.Id + ": a named boss pays the same every time, 10 to 15 pieces"); continue; }
                 Assert.That(big || (min, max) == (1, 3), Is.True, l.Id + " pays " + min + " to " + max + ": 1 to 3, or 10 to 15");
                 var ship = GD.Core.Sim.Ships.Find(data, l.Id);   // the Hush's ships are not in the game yet: only their table is
                 if (ship != null) Assert.That(big, Is.EqualTo(ship.Size == "Big" || ship.Size == "Max"), l.Id + ": the size of the class says which table");

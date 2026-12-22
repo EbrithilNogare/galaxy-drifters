@@ -1,0 +1,44 @@
+using GD.Core.View;
+using GD.UI;
+using UnityEngine;
+
+namespace GD.Features.Lairs.View
+{
+    /// <summary>What a lair tells the player in words, one line at the top for a few seconds (<see cref="TopLine"/>): why the shield stands still, on entering a storm; the boss's name and what it paid, on its death. Short: on a phone the row between the status panel and the menu keys holds about 34 letters.</summary>
+    public sealed class LairLine
+    {
+        public const string StormText = "Dark storm: no shield recharge";
+        const int Top = 64;    // the row of "Weapons locked", which shows only at a station: no lair lies near one
+        const int Rank = 2;
+
+        readonly UiRoot root;
+        readonly TopLine line;
+        string text;
+        Color32 colour;
+        float until = float.MinValue;
+
+        /// <summary>What it says now, or null (the tests).</summary>
+        public string Text => line.Shown ? text : null;
+
+        public LairLine(HudSlots hud, Transform parent)
+        {
+            root = UiRoot.Create("Lairs HUD", 8, parent);
+            line = new TopLine(hud, root, "Lair", Top, Rank);
+        }
+
+        public static string Fallen(string name, long lode) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" : $"{name} down";
+
+        /// <summary>Says it until <paramref name="end"/> (ticks), instead of what it said before.</summary>
+        public void Say(string words, Color32 ink, float end) { text = words; colour = ink; until = end; }
+
+        public void Draw(float now)
+        {
+            if (text != null && now < until) line.Show(text, colour);
+            else if (text != null) { text = null; line.Hide(); }
+        }
+
+        public void Stop() { text = null; line.Hide(); }
+
+        public void Destroy() { if (root) ModelTint.Remove(root.gameObject); }
+    }
+}

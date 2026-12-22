@@ -91,6 +91,7 @@ namespace GD.Features.Combat.View
             view.Pointer?.AddClaim(self);
             self.PutOnHud(view.Hud);
             self.StartBreakup();
+            self.StartBlasts();
             self.Draw();
             return self;
         }
@@ -102,6 +103,7 @@ namespace GD.Features.Combat.View
             hud.Stat(HudSlots.Shield, (sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) ? (f.Get(id).Shield, f.Get(id).ShieldMax) : ((float, float)?)null; });
             hud.Vitals = (sim, id) => { var f = sim.World.Find<Fighter>(); if (f == null || !f.Has(id)) return null; ref var x = ref f.Get(id); return new VitalsMark(x.Hp, x.HpMax, x.Shield, x.ShieldMax); };
             hud.Focused = () => focused;
+            hud.FoeName = id => foes.TryGetValue(id, out var foe) ? foe.Name : null;
             hud.Angry((sim, id) => { var f = sim.World.Find<Fighter>(); return f != null && f.Has(id) && f.Get(id).Angry; });
             hud.Line((sim, id) => Salvage(sim.World.Find<Salvage>() is { } store && store.Has(id) ? store.Get(id).Items : null));
         }
@@ -144,6 +146,7 @@ namespace GD.Features.Combat.View
             effects.EndFrame();
             locked.End(Locked(sim, fighters));
             PlayBreakup(sim, now);
+            PlayFelled(sim, now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters);
             marks.End();

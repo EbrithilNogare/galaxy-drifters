@@ -33,9 +33,11 @@ window.GDD_DATA = {
   },
   {
    "id": "bosses",
-   "events": [],
+   "events": [
+    "boss.killed"
+   ],
    "amount": "one",
-   "who": "other"
+   "who": "self"
   },
   {
    "id": "ships",
@@ -837,6 +839,53 @@ window.GDD_DATA = {
     "laser"
    ],
    "keep": 0.7
+  },
+  {
+   "id": "oru",
+   "class": "maxf",
+   "name": "Oru",
+   "color": "#ff5a4f",
+   "boss": true,
+   "hull": 2700,
+   "shield": 180,
+   "dps": 130,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy",
+    "laser",
+    "laser"
+   ],
+   "keep": 0.7
+  },
+  {
+   "id": "quiet",
+   "class": "max",
+   "name": "The Quiet One",
+   "color": "#e04fc0",
+   "boss": true,
+   "hull": 3000,
+   "shield": 200,
+   "dps": 120,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "keep": 0.7
+  },
+  {
+   "id": "drone",
+   "class": "nano",
+   "name": "Hush drone",
+   "color": "#e04fc0",
+   "shield": 0,
+   "dps": 8,
+   "guns": [
+    "laser"
+   ]
   }
  ],
  "galaxies": [
@@ -2223,6 +2272,114 @@ window.GDD_DATA = {
    "lampGlow": 1
   }
  ],
+ "lairs": [
+  {
+   "id": "oru",
+   "system": "fence",
+   "x": -360,
+   "y": -420,
+   "radius": 24,
+   "lode": 5000,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "oru",
+    "class": "maxf",
+    "paint": "red",
+    "accent": "#d6a11e"
+   },
+   "escort": {
+    "foe": "mili",
+    "class": "mili",
+    "count": 4,
+    "paint": "red"
+   },
+   "mines": {
+    "count": 30,
+    "from": 28,
+    "to": 80,
+    "apart": 15,
+    "gapDegrees": 100,
+    "gapWidth": 18,
+    "trigger": 11,
+    "blast": 7,
+    "armSeconds": 1.2,
+    "damage": 90
+   }
+  },
+  {
+   "id": "quiet",
+   "system": "fence",
+   "x": 110,
+   "y": -790,
+   "radius": 20,
+   "lode": 8000,
+   "backMinutes": 60,
+   "silent": true,
+   "boss": {
+    "foe": "quiet",
+    "class": "max",
+    "model": "hush_boss"
+   },
+   "storm": 70,
+   "drones": {
+    "ship": {
+     "foe": "drone",
+     "class": "nano",
+     "model": "hush_scout"
+    },
+    "alive": 4,
+    "stock": 12,
+    "everySeconds": 4
+   }
+  }
+ ],
+ "lairtuning": [
+  {
+   "id": "default",
+   "pace": 0.45,
+   "chase": 0.7,
+   "dronePace": 0.75,
+   "backOff": 0.5,
+   "gap": 0.5,
+   "steer": 1.4,
+   "approach": 0.5,
+   "turn": 3,
+   "turnFrom": 0.5,
+   "arrive": 3,
+   "waitSeconds": 3,
+   "escortGap": 14,
+   "pushGap": 1,
+   "push": 4,
+   "away": 100,
+   "escortBackSeconds": 180,
+   "calmSeconds": 3,
+   "killEvents": [
+    "boss.killed"
+   ],
+   "look": {
+    "reach": 130,
+    "mineHeight": 1.5,
+    "mineSize": 1.5,
+    "lampDim": 0.3,
+    "lampLit": 4,
+    "blinkHz": 5,
+    "blinkEndHz": 12,
+    "warn": "#ff3020",
+    "fadeSeconds": 1.2,
+    "stormDeep": 9,
+    "stormVeil": 2,
+    "stormDark": "#030306",
+    "stormBody": "#1c1b24",
+    "stormEdge": "#6a6874",
+    "stormVein": "#3a2c42",
+    "stormDrift": 1.5,
+    "stormBeat": 7,
+    "stormFade": 4,
+    "wakeSeconds": 0.6,
+    "lineSeconds": 5
+   }
+  }
+ ],
  "layers": [
   {
    "id": "play",
@@ -2557,6 +2714,36 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "oru",
+   "drops": [
+    {
+     "resource": "core",
+     "min": 8,
+     "max": 8
+    },
+    {
+     "resource": "relic",
+     "min": 5,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "id": "quiet",
+   "drops": [
+    {
+     "resource": "core",
+     "min": 5,
+     "max": 5
+    },
+    {
+     "resource": "relic",
+     "min": 10,
+     "max": 10
+    }
+   ]
+  },
+  {
    "id": "drone",
    "drops": [
     {
@@ -2685,6 +2872,18 @@ window.GDD_DATA = {
     }
    ],
    "foeNames": [
+    {
+     "id": "oru",
+     "text": "Oru"
+    },
+    {
+     "id": "quiet",
+     "text": "The Quiet One"
+    },
+    {
+     "id": "drone",
+     "text": "Hush drone"
+    },
     {
      "id": "maxf",
      "text": "Wakeful leader"

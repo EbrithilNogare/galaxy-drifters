@@ -102,7 +102,7 @@ namespace GD.Features.Hud.View
             var n = 0;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!world.Npcs.Has(id) || !world.Bodies.Has(id)) continue;
+                if (!world.Npcs.Has(id) || !world.Bodies.Has(id) || world.Npcs.Get(id).Silent) continue;   // a silent one shows on no map
                 var p = world.Bodies.Get(id).Pos - here;
                 float x = p.X / range * k, y = -p.Y / range * k;
                 if (Shapes.Hexagon(x + w / 2f, y + d / 2f, w, d) > -3f) continue;   // inside the hexagon only

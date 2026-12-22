@@ -28,6 +28,8 @@ namespace GD.App.Sim.Tests
             ["icefields.fromY"] = "a place on the play plane: negative is left of or above the start",
             ["icefields.toX"] = "a place on the play plane: negative is left of or above the start",
             ["icefields.toY"] = "a place on the play plane: negative is left of or above the start",
+            ["lairs.x"] = "a place on the play plane: negative is left of or above the start",
+            ["lairs.y"] = "a place on the play plane: negative is left of or above the start",
             ["rocks.x"] = "a place on the play plane: negative is left of or above the start",
             ["rocks.y"] = "a place on the play plane: negative is left of or above the start",
             ["starmap.hex[]"] = "axial hexagon numbers [q, r] run negative to the left and up from [0, 0]",

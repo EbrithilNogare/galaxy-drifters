@@ -135,5 +135,11 @@ namespace GD.Core.Sim
         /// <summary>Version 11: a lab level may be 10, written as <c>a</c> (<c>lab.lv</c>, <c>lab.mv</c>, docs/design/12-save.md). A version 10 save's digits 0 to 9 mean what they did, so nothing changes;
         /// the new number keeps an older game from reading the new form.</summary>
         public static void V10ToV11(Json save) { }
+
+        /// <summary>Version 12 may list the bosses that are away (<c>lairs</c>, docs/design/12-save.md): a version 11 save killed none, and none away means no key, so nothing changes.</summary>
+        public static void V11ToV12(Json save)
+        {
+            if (save["lairs"] != null) throw new FormatException("save: lairs came in version 12, but this version 11 save has it");
+        }
     }
 }

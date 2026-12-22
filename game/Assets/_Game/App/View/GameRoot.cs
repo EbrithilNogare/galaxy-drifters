@@ -70,6 +70,7 @@ namespace GD.App.View
             var pointer = gameObject.AddComponent<PointerInput>();
             pointer.Init(Driver, camera, player, heights);
             if (DeviceSave.Enabled) DeviceSaver.Attach(gameObject, Driver, rules, player, basis); // before the features: their Views may copy the save
+            ClockTeller.Attach(gameObject, Driver, player);
             JumpTrip.Attach(gameObject, Driver, data, rules, player, basis);   // a finished jump: the next system from the save
             context = new ViewContext(Driver, camera, Bodies, data, player, pointer);
             FeatureList.Start(context);

@@ -97,6 +97,7 @@ Every system of `App/Sim/FeatureList.cs` is played by at least one scenario; a f
 | Mining | `mining` | `rock`, `left`, `cargo`, `ore.taken` |
 | Combat | `combat`, `loss` | `target`, `angry`, `wreck`, `salvage`, `hp`, `ship.lost` |
 | Rim | `rim`, `rim-loss` | `outside`, `beyond`, `landed`, `hp`, `ship.lost` |
+| Lairs | `lairs` | `lair`, `mines`, `blown`, `alarmed`, `silent`, `storm`, `drones`, `back`, `lives`, `boss.killed`, `lair.fell`; pictures: `GD_SHOTS=LairsShot node tools/unity.js shot` |
 | Fit | `fit-3d`, `trade-fit` | `stats`, `fitted` |
 | Trade | `trade-fit`, `lab-screen` (`trade.cell`) | `lode`, `modules`, `cells` |
 | Garage | `garage` | `ships`, `garageRefused`, `ship`, `ship.bought`, `ship.boarded` |

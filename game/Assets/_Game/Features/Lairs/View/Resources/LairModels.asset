@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d50943dbb954f409f55cb594cc3cba, type: 3}
+  m_Name: LairModels
+  m_EditorClassIdentifier: GD.Core.View::GD.Core.View.ModelSet
+  parts: {fileID: 8771091787928289351, guid: 825e0637884fb524ebf949692253a420, type: 3}
+  models:
+  - id: maxf
+    model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - id: mili
+    model: {fileID: 8771091787928289351, guid: 8b9fd09e54a45d145bf18d0da07818cb, type: 3}
+  - id: mine_raider
+    model: {fileID: -5516845530872355031, guid: 48c759d641cf1e442b7b6b023dfd3293, type: 3}
+  - id: hush_boss
+    model: {fileID: 2867911142364656861, guid: c8f56e2ab5690bb4fb200c4158a215cc, type: 3}
+  - id: hush_scout
+    model: {fileID: -3050792949848154371, guid: 705fc16ecf761dd41878c7f7bea65db4, type: 3}

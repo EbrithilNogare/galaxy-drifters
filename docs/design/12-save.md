@@ -5,7 +5,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 ## Built
 **What for:** carry the player from one session (and device) to the next. Only what the player owns and has done is saved, never the world: rocks, wrecks and enemies are made fresh from the seed when a system loads.
 
-### What is in it (version 11)
+### What is in it (version 12)
 - `v`: the format version. Upgrade steps bring an old save to today (`docs/architecture.md` → Save).
 - `at`: system id, position (x, y), and the class flown (`fly`).
 - `pilot`: Lode, Antimatter (`am`), XP, level, shield of the ship flown, `jump` 1 when the pilot owns the jump drive (version 10, `05-energy-flight.md`). HP is saved only in `ships`.
@@ -18,6 +18,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - `miss` (version 4, `08-progress.md`): main missions done, pieces handed in, contracts taken (at most 8; a Deliver one has two more words: its system and whether the goods are aboard), contracts finished, what the HUD tracks, the step of the teaching chain (`st`, version 7). Offers are not saved.
 - `ach` (version 5, `08-progress.md`): ids earned (at most 32) and counters above zero (at most 24).
 - `daily` (version 9, `08-progress.md`): calendar day numbers of the player's own clock (days since 1970; `b` the first start, `s` the latest seen, `t` the day the last reward was taken, `n` its place in the row), `w` a reward waits, `u` the first main mission is done. A new save is all zeros.
+- `lairs` (version 12, `03-universe-zones.md` → Lairs; no key when no boss is away): each boss that is away and the unix second it died, "oru 1765431000,quiet 1765432000" (at most 8, none twice).
 - Not saved: skills (not built), the graphics choices (PlayerPrefs on the device).
 
 ### Format: JSON with short strings for what repeats
@@ -25,7 +26,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 - **Stock** is `A1n A2n …` (kind, mark, count). **Cargo** is a comma list in `resources[]` order, trailing zeros left out. Counts at most 10 000 000; Lode, Antimatter, XP, HP and shield at most 1 000 000 000. Ids are 1–32 characters of a-z, 0-9, `_`, `-`.
 - **The lab** is short strings too (`lv`, `mv` one character per level, 0–9 then `a` for 10; `gas` a comma list; `q`, `done`, `books`, `drops` space-separated words; `up` = `part level ticks`; `rs` = `topic ticks`; `z` zone id; `t` unix seconds as text). A new lab is every text empty and `t` "0".
 - `Save.Write` reads its own text back before it returns; the reader throws `FormatException` and nothing else.
-- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes). Old saves in `tests/saves/` prove each.
+- **Upgrades:** 1→2 (the Sim's world becomes a new pilot), 2→3 (new lab), 3→4 (no missions done), 4→5 (nothing earned), 5→6 (`pilot.coins` renamed `pilot.lode`, `pilot.am` joins), 6→7 (`miss.st` 1000: the Night shift chain counts as done), 7→8 (`paints` "steel"), 8→9 (`daily` fresh, unlocked when a main mission is done), 9→10 (`pilot.jump` 0: no drive), 10→11 (a lab level may be 10; nothing else changes), 11→12 (no boss is away; nothing changes). Old saves in `tests/saves/` prove each.
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:
@@ -34,7 +35,8 @@ A game starts from a save before its first tick. What does not fit today's data 
 - a module that no longer fits (unknown, wrong slot, overlap, no free copy) is dropped from its setup;
 - a paint owned that the data does not know is dropped (steel is always owned); a ship wearing a paint not owned wears steel;
 - a position outside the system's circle starts on the rim; an unknown system starts at the system's start point;
-- the lab runs the time since `t`.
+- the lab runs the time since `t`;
+- a boss stays away for what is left of its time since it died (the second is noted once, when it dies); a death in the future counts as one just now, an unknown lair is dropped. Every system carries the deaths along until their time is over.
 Writing brings every count back inside the limits: a save at a limit that earns more loses what is over, never the save.
 
 ### Sync (the player's side)
@@ -42,7 +44,7 @@ Writing brings every count back inside the limits: a save at a limit that earns 
 - With the CloudSave feature it also keeps a copy on the server (a guest copy per device, or the account's once signed in). The newest copy wins, silently; the copy that lost stays on the device as the one backup (Settings → Account → Restore older copy swaps it, after asking). The first sign-in on a device takes the account's copy when it has one: signing in never sends this device's game over an account's. The first upload of a session goes 10 s after the first change; later ones are 300 s apart. A failed start GET is asked again (back-off, at most 4 tries); nothing is uploaded until the start answer is known. A late answer of 404 uploads the device save; a late 200 never replaces the running game and uploads nothing this session.
 
 ### Size
-**Cap: 16 KB** (16384 bytes of UTF-8) on the device and on the server (`MAX_SAVE_BYTES` in `server/src/save.ts`; a check keeps the two equal). Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, full stock and cargo, fullest lab, long achievement ids): 5.2 KB. The most the reader allows of the lab is 7.1 KB, so even that with the worst fleet stays under the cap.
+**Cap: 16 KB** (16384 bytes of UTF-8) on the device and on the server (`MAX_SAVE_BYTES` in `server/src/save.ts`; a check keeps the two equal). Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, full stock and cargo, fullest lab, long achievement ids): 5.3 KB, plus at most 160 bytes for `lairs`. The most the reader allows of the lab is 7.1 KB, so even that with the worst fleet stays under the cap.
 
 ## Planned
 - Each of these joins as the next version, with an upgrade step; no guessed shape is frozen before its feature exists:

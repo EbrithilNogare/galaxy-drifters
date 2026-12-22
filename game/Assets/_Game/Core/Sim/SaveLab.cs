@@ -168,13 +168,13 @@ namespace GD.Core.Sim
 
         // ---- The time of saving: unix seconds as plain text (it passes 2^31 in 2038)
 
-        static string Time(long seconds)
+        internal static string Time(long seconds)
         {
             if (seconds < 0 || seconds > MaxTime) throw new FormatException($"save: the time {seconds} is outside 0 to {MaxTime}");
             return seconds.ToString(CultureInfo.InvariantCulture);
         }
 
-        static long ReadTime(string text)
+        internal static long ReadTime(string text)
         {
             if (text.Length == 0 || text.Length > 11 || (text.Length > 1 && text[0] == '0')) throw new FormatException($"save: the time \"{text}\" is not a plain number of seconds");
             long v = 0;

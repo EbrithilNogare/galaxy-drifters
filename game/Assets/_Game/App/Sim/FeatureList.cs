@@ -34,6 +34,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Map.Sim.MapFeature.Topics());
             topics.AddRange(GD.Features.Jump.Sim.JumpFeature.Topics());
             topics.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Topics());
+            topics.AddRange(GD.Features.Lairs.Sim.LairsFeature.Topics());
             return topics.ToArray();
         }
 
@@ -46,12 +47,15 @@ namespace GD.App.Sim
             var crossed = CastChecks.Problems(data);   // what takes two features to check (the cast against the foes, the paints of the crews)
             if (crossed.Count > 0) throw new DataException(crossed.ToArray());
             var systems = new List<ISystem>();
+            systems.Add(new WallClock()); // Core: the real time, first: the systems after it read it, in a tick and at a load
             systems.Add(new Treasury()); // Core: the premium currency and its debug grant
             systems.Add(new Errands(data)); // Core: walks the ship up to what it was told to pick up, first, so the features that take it react in the same tick
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
+            systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Hazards(data, system, scenery));   // after Fit (the storm takes the shield's recharge from the stats it wrote), before Combat: a mine's hit and a lair's alarm are taken in the same tick
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, system, scenery));
+            systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Systems(data, system, scenery));   // after Combat (it sees a boss die in that tick) and Sol (whose ships keep their numbers), before Trade: it pays through the Wallet
             systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Systems(data, Travel.Gates(data, system), Travel.Uncharted(data, system), Travel.Hole(data, system)));   // after Rim, Combat (a hit this tick cancels a charge) and Sol (the circle), before the lab: it takes back the cell a jump spent in the same tick
             systems.AddRange(GD.Features.Lab.Sim.LabFeature.Systems(data));   // after Sol, before Trade: Trade reads the cells and parts it writes; it reads the level Levels wrote the tick before
             systems.AddRange(GD.Features.Flight.Sim.Flight.Systems(data));

@@ -103,6 +103,20 @@ namespace GD.Features.Combat.View
             Fling(30, 2f, 9f, 1.1f, 2.0f, 0.5f, Sparks.Shape.Chip, at, born, debrisColor);
         }
 
+        /// <summary>A blast that reached <paramref name="radius"/> cells round <paramref name="at"/> (a mine): the flash and the fireball fill it, and the ring stands exactly at its edge from the first moment, so what is seen is what was hit.</summary>
+        public void Blast(Vector3 at, float radius, float born)
+        {
+            const float ringAt = 0.94f;   // where in its square the ring of GD/Spark ends for the eye
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.3f, radius * 1.2f, 0.1f, flashColor);
+            bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, born, 0.9f, radius * 1.1f, 0.2f, hullColor);
+            bits.Emit(Sparks.Shape.Ring, at, Vector3.zero, born, 0.6f, radius / ringAt, 0f, hullColor * 0.5f);
+            Fling(28, radius * 0.9f, radius * 2.2f, 0.35f, 0.6f, 0.42f, Sparks.Shape.Streak, at, born, Color.Lerp(hullColor, flashColor, 0.5f));
+            Fling(12, radius * 0.4f, radius * 1.1f, 0.7f, 1.2f, 0.5f, Sparks.Shape.Chip, at, born, debrisColor);
+        }
+
+        /// <summary>A hit on the shield of <paramref name="target"/> from <paramref name="toward"/> that is no beam: the patch of cells, at the tick.</summary>
+        public void ShieldHit(int target, Vector3 toward, float radius, int tick) => Shield(target, toward, radius, shieldColor * look.ShieldPatch, tick);
+
         /// <summary>A smaller burst inside a bursting ship (a tank going up): a short flash and a few sparks at <paramref name="at"/>.</summary>
         public void Pop(Vector3 at, float radius, float born)
         {

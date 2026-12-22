@@ -79,6 +79,7 @@ namespace GD.Features.Combat.Sim
             foreach (var c in sim.Commands) Command(world, c);
             foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
                 if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
+                else if (e.Type == ShipEvents.Alarm && world.Npcs.Has(e.Entity) && fighters.Has(e.Entity) && world.Ships.Has(e.Other)) Attack(world, e.Entity, e.Other, ref fighters.Get(e.Entity));   // one of its group hunts: so does it
             for (int id = 1; id < world.NextId; id++)
                 if (fighters.Has(id) && world.Bodies.Has(id)) Step(sim, id, ref fighters.Get(id));
             for (int i = 0; i < deadCount; i++) Die(sim, dead[i]);
@@ -98,7 +99,7 @@ namespace GD.Features.Combat.Sim
             }
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
-                var hp = classes[foe.ClassId].Hull;
+                var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
                 fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = range * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }

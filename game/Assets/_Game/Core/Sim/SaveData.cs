@@ -81,5 +81,7 @@ namespace GD.Core.Sim
         public AchievementsSave Achievements = new AchievementsSave();
         /// <summary>Version 9: the daily reward's days and streak (<see cref="DailySave"/>).</summary>
         public DailySave Daily = new DailySave();
+        /// <summary>Version 12: the bosses that are away, each with the time it died (<see cref="LairDeath"/>). Optional in the file (key lairs); empty: all are at home.</summary>
+        public List<LairDeath> Lairs = new List<LairDeath>();
     }
 }

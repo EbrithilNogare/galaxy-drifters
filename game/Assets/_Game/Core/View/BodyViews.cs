@@ -64,7 +64,7 @@ namespace GD.Core.View
             }
             foreach (var id in gone)
             {
-                if (views[id]) Destroy(views[id].gameObject);
+                if (views[id]) ModelTint.Remove(views[id].gameObject);
                 views.Remove(id);
                 heights.Remove(id);
             }

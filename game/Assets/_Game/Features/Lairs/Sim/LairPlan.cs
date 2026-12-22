@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using GD.Core.Sim;
+using GD.Data;
+
+namespace GD.Features.Lairs.Sim
+{
+    /// <summary>A named boss's lair, one entry of data/lairs.json (docs/design/03-universe-zones.md → Lairs): the system it lies in, its middle and <see cref="Radius"/> (cells: where its ships fly their rounds), the <see cref="Boss"/>, the
+    /// <see cref="Escort"/> beside it, the hazard (<see cref="Mines"/>, <see cref="Storm"/> cells across the middle; both optional), the <see cref="Drones"/> it sends out in a fight, the <see cref="Lode"/> its kill pays and how long it stays away.
+    /// What its wreck gives is its foe's table in data/loot.json, its strength its foe's entry in data/foes.json. A new lair is one entry here and one of each of those.</summary>
+    public sealed class LairPlan : IEntry
+    {
+        public string Id { get; }
+        public string System { get; }
+        public Vec2 At { get; }
+        public float Radius { get; }
+        public LairMember Boss { get; }
+        /// <summary>The boss shows nothing and does nothing until it is hit (Core's <see cref="Npc.Silent"/>), and again once it is back home.</summary>
+        public bool Silent { get; }
+        /// <summary>The ships beside the boss, or null.</summary>
+        public LairMember Escort { get; }
+        public int EscortCount { get; }
+        public MineField Mines { get; }
+        public DroneBay Drones { get; }
+        /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
+        public float Storm { get; }
+        /// <summary>What the kill pays at once, every time. The place for Antimatter is beside it (docs/decisions.md → Bosses: later).</summary>
+        public int Lode { get; }
+        /// <summary>Minutes of real time from the boss's death to its return.</summary>
+        public float BackMinutes { get; }
+
+        public int BackTicks => (int)(BackMinutes * 60f * Simulation.TickRate);
+        /// <summary>How far from the middle anything of the lair lies (cells).</summary>
+        public float Reach => global::System.Math.Max(Radius, global::System.Math.Max(Storm, Mines == null ? 0f : Mines.To + Mines.Trigger));
+
+        public LairPlan(Fields f)
+        {
+            Id = f.String("id"); System = f.String("system");
+            At = new Vec2(Range(f, "x", -Far, Far), Range(f, "y", -Far, Far));
+            Radius = Range(f, "radius", 10f, 300f);
+            Boss = f.Object("boss", b => new LairMember(b));
+            Silent = f.Has("silent") && f.Bool("silent");
+            if (f.Has("escort"))
+            {
+                Escort = f.Object("escort", e => new LairMember(e, true));
+                EscortCount = Escort.Count;
+            }
+            Mines = f.Has("mines") ? f.Object("mines", m => new MineField(m)) : null;
+            Drones = f.Has("drones") ? f.Object("drones", d => new DroneBay(d)) : null;
+            Storm = f.Has("storm") ? Range(f, "storm", 10f, 300f) : 0f;
+            Lode = f.Int("lode");
+            if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
+            BackMinutes = Range(f, "backMinutes", 1f, 10080f);
+        }
+
+        const float Far = 100000f;
+
+        internal static float Range(Fields f, string name, float min, float max)
+        {
+            var v = f.Float(name);
+            return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
+        }
+
+        internal static int Whole(Fields f, string name, int min, int max)
+        {
+            var v = f.Int(name);
+            return v >= min && v <= max ? v : throw f.Bad(name, $"is {v}, must be {min} to {max}");
+        }
+
+        public static Topic<LairPlan> Topic() => new Topic<LairPlan>("lairs", f => new LairPlan(f));
+    }
+
+    /// <summary>A ship of a lair: its foe (an id of data/foes.json) and the ship class that foe flies, as a cast entry of data/systems.json says them (a test holds the two together).</summary>
+    public sealed class LairMember
+    {
+        public string Foe { get; }
+        public string Class { get; }
+        public int Count { get; } = 1;
+        /// <summary>How it looks: the model it is drawn as (default its class), the paint on it (an id of data/paints.json; null: as the model is built) and an accent of its own instead of that paint's (#rrggbb; null: the paint's). The Sim reads none of them.</summary>
+        public string Model { get; }
+        public string Paint { get; }
+        public string Accent { get; }
+
+        internal LairMember(Fields f, bool counted = false)
+        {
+            Foe = f.String("foe"); Class = f.String("class");
+            if (Foe.Length == 0) throw f.Bad("foe", $"is empty");
+            if (Class.Length == 0) throw f.Bad("class", $"is empty");
+            Model = f.Has("model") ? f.String("model") : Class;
+            Paint = f.Has("paint") ? f.String("paint") : null;
+            Accent = f.Has("accent") ? LairLook.Colour(f, "accent") : null;
+            if (Accent != null && Paint == null) throw f.Bad("accent", $"needs a paint beside it");
+            if (counted) Count = LairPlan.Whole(f, "count", 1, 12);
+        }
+    }
+
+    /// <summary>The mines of a lair: <see cref="Count"/> of them at seeded places between <see cref="From"/> and <see cref="To"/> cells from the middle, at least <see cref="Apart"/> cells from each other, none in the lane <see cref="GapWidth"/> cells wide that
+    /// leads from the middle out at <see cref="GapDegrees"/> (from east toward north): whoever flies in it sets none off. A mine arms when a player's ship comes within <see cref="Trigger"/> cells, blinks for <see cref="ArmSeconds"/> and goes off:
+    /// <see cref="Damage"/> to every player's ship within <see cref="Blast"/> cells then. The lair's own ships and the pilots set none off and take nothing: they answer the field's signal, and an escort that clears its own field would leave no field.</summary>
+    public sealed class MineField
+    {
+        public int Count { get; }
+        public float From { get; }
+        public float To { get; }
+        public float Apart { get; }
+        public float GapDegrees { get; }
+        public float GapWidth { get; }
+        public float Trigger { get; }
+        public float Blast { get; }
+        public float ArmSeconds { get; }
+        public float Damage { get; }
+        public int ArmTicks => global::System.Math.Max(1, (int)(ArmSeconds * Simulation.TickRate + 0.5f));
+
+        internal MineField(Fields f)
+        {
+            Count = LairPlan.Whole(f, "count", 1, 128); From = LairPlan.Range(f, "from", 1f, 300f); To = LairPlan.Range(f, "to", 1f, 300f); Apart = LairPlan.Range(f, "apart", 1f, 100f);
+            GapDegrees = LairPlan.Range(f, "gapDegrees", 0f, 360f); GapWidth = LairPlan.Range(f, "gapWidth", 1f, 200f);
+            Trigger = LairPlan.Range(f, "trigger", 0.5f, 50f); Blast = LairPlan.Range(f, "blast", 0.5f, 50f); ArmSeconds = LairPlan.Range(f, "armSeconds", 0.1f, 30f); Damage = LairPlan.Range(f, "damage", 0f, 100000f);
+            if (To <= From) throw f.Bad("to", $"is {To}, must be more than from {From}");
+            if (From <= Trigger + Clear) throw f.Bad("from", $"is {From}, must be more than the trigger {Trigger} plus {Clear}: a mine must never lie under the boss's start");
+            if (Blast > Trigger) throw f.Bad("blast", $"is {Blast}, more than the trigger {Trigger}: a mine would reach a ship it never warned");
+        }
+
+        /// <summary>Cells round the middle kept clear of any mine's trigger: the boss's start.</summary>
+        public const float Clear = 8f;
+    }
+
+    /// <summary>The drones a boss sends out while it fights: one every <see cref="EverySeconds"/>, at most <see cref="Alive"/> at once and <see cref="Stock"/> in all until the boss is back (so nobody farms them); one that comes home goes back into the stock.</summary>
+    public sealed class DroneBay
+    {
+        public LairMember Ship { get; }
+        public int Alive { get; }
+        public int Stock { get; }
+        public float EverySeconds { get; }
+
+        internal DroneBay(Fields f)
+        {
+            Ship = f.Object("ship", s => new LairMember(s));
+            Alive = LairPlan.Whole(f, "alive", 1, 16); Stock = LairPlan.Whole(f, "stock", 1, 200); EverySeconds = LairPlan.Range(f, "everySeconds", 0.2f, 600f);
+        }
+    }
+
+    /// <summary>How the ships of every lair fly and come back, data/lairtuning.json (one entry, "default"). Speeds are shares of the class's top speed (<see cref="ShipSpeeds"/>), distances cells, rates per second.</summary>
+    public sealed class LairTuning : IEntry
+    {
+        public const string Default = "default";
+
+        public string Id { get; }
+        /// <summary>The speed of the boss's rounds; of a ship that hunts, or flies home from a hunt; of a drone.</summary>
+        public float Pace { get; }
+        public float Chase { get; }
+        public float DronePace { get; }
+        /// <summary>The share of that speed a hunter backs off at when you come closer than it keeps, and the share of its keep it never comes closer than.</summary>
+        public float BackOff { get; }
+        public float Gap { get; }
+        public float Steer { get; }
+        public float Approach { get; }
+        public float Turn { get; }
+        public float TurnFrom { get; }
+        public float Arrive { get; }
+        public float WaitSeconds { get; }
+        /// <summary>How far from the boss its escort flies.</summary>
+        public float EscortGap { get; }
+        /// <summary>Two ships of a lair closer than <see cref="PushGap"/> × their mean length are moved apart by <see cref="Push"/> × the overlap a second.</summary>
+        public float PushGap { get; }
+        public float Push { get; }
+        /// <summary>Nobody of a lair appears while a player's ship is within this many cells of the lair's reach.</summary>
+        public float Away { get; }
+        /// <summary>A lost escort is back this long after its loss while the boss lives, counted only while the lair is calm.</summary>
+        public float EscortBackSeconds { get; }
+        /// <summary>The events that say the player destroyed a boss (entity = the player's ship, other = the boss), from whoever fights; the lode of the lair is paid on them.</summary>
+        public string[] KillEvents { get; }
+        /// <summary>A game that begins beside a lair: nobody of it looks for a ship this long.</summary>
+        public int CalmTicks { get; }
+        /// <summary>How the mines, the storm and the boss's moments look; the Sim reads none of it.</summary>
+        public LairLook Look { get; }
+
+        public LairTuning(Fields f)
+        {
+            Id = f.String("id");
+            Pace = LairPlan.Range(f, "pace", 0.05f, 1f); Chase = LairPlan.Range(f, "chase", 0.05f, 2f); DronePace = LairPlan.Range(f, "dronePace", 0.05f, 2f);
+            BackOff = LairPlan.Range(f, "backOff", 0f, 1f); Gap = LairPlan.Range(f, "gap", 0f, 1f);
+            Steer = LairPlan.Range(f, "steer", 0.05f, 29f); Approach = LairPlan.Range(f, "approach", 0.05f, 29f); Turn = LairPlan.Range(f, "turn", 0.05f, 29f); TurnFrom = LairPlan.Range(f, "turnFrom", 0f, 5f);
+            Arrive = LairPlan.Range(f, "arrive", 0.05f, 20f); WaitSeconds = LairPlan.Range(f, "waitSeconds", 0f, 120f); EscortGap = LairPlan.Range(f, "escortGap", 1f, 100f);
+            PushGap = LairPlan.Range(f, "pushGap", 0f, 5f); Push = LairPlan.Range(f, "push", 0f, 29f);
+            Away = LairPlan.Range(f, "away", 10f, 1000f); EscortBackSeconds = LairPlan.Range(f, "escortBackSeconds", 1f, 36000f);
+            KillEvents = f.Strings("killEvents");
+            CalmTicks = (int)(LairPlan.Range(f, "calmSeconds", 0.1f, 60f) * Simulation.TickRate);
+            Look = f.Object("look", l => new LairLook(l));
+        }
+
+        public static Topic<LairTuning> Topic() => new Topic<LairTuning>("lairtuning", f => new LairTuning(f));
+
+        public static LairTuning Of(DataSet data)
+        {
+            foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
+            throw new DataException(new[] { $"lairtuning.json: no entry \"{Default}\"" });
+        }
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Lairs.Editor",
+    "rootNamespace": "GD.Features.Lairs.Editor",
+    "references": ["GD.App.Sim", "GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Combat.Sim", "GD.Features.Lairs.Sim", "GD.Features.Lairs.View"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

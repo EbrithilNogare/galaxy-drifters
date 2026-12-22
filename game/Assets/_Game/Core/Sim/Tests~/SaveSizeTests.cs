@@ -81,5 +81,16 @@ namespace GD.Core.Sim.Tests
             Assert.That(bytes, Is.LessThan(Save.MaxBytes / 3), "the cap is meant to be 4x the worst case, with room for the sections that come later");
             Assert.That(Save.Write(Save.Read(text, SaveSamples.Rules()), SaveSamples.Rules()), Is.EqualTo(text), "and it reads back");
         }
+
+        /// <summary>Every boss away, with ids longer than the real ones. Measured by itself: the worst case above has no byte left under its third of the cap, so it does not hold this part (docs/design/12-save.md → Size says both).</summary>
+        [Test]
+        public void EveryBossAwayAddsLessThan160Bytes()
+        {
+            var d = SaveSamples.Rich();
+            d.Lairs.Clear();
+            var none = Encoding.UTF8.GetByteCount(Save.Write(d, SaveSamples.Rules()));
+            for (var i = 0; i < Save.MaxLairs; i++) d.Lairs.Add(new LairDeath("lair-" + i, 1_765_432_100));
+            Assert.That(Encoding.UTF8.GetByteCount(Save.Write(d, SaveSamples.Rules())) - none, Is.LessThan(160));
+        }
     }
 }

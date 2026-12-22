@@ -1,0 +1,7 @@
+{
+    "name": "GD.Features.Lairs.Sim",
+    "rootNamespace": "GD.Features.Lairs.Sim",
+    "references": ["GD.Core.Sim", "GD.Data"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

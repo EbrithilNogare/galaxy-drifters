@@ -109,6 +109,15 @@ for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).fil
   if (beats(first.ship, first.mark)) bad.push(`${boss.name} (boss) in ${place.name} is too easy for a ${first.ship} M${first.mark}`);
   if (!D.ships.some(s => beats(s.id, 4))) bad.push(`${boss.name} (boss) in ${place.name} cannot be beaten by any ship`);
 }
+// The built lairs (data/lairs.json, foes.json): boss, escort (half its damage: it dies first) and drones. Fought standing, the ships before M2 must lose and some ship must win; how a pilot really fares: LairFightTests.
+for (const lair of D.lairs) {
+  const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), helper = foe(lair.escort?.foe ?? lair.drones.ship.foe);
+  const all = { hp: points(boss) + points(helper) * (lair.escort?.count ?? lair.drones.alive), dps: boss.dps + helper.dps * (lair.escort?.count ?? lair.drones.alive) / 2, loot: 0 };
+  const against = (id, m) => { const me = S.stats(id, fill(id, m, ['shield', 'generator'])); return fight(lair.storm ? { ...me, regen: 0 } : me, all); };
+  if (process.argv.includes('--enemies')) console.log(`${boss.name}: ` + B.path.map(p => [p, against(p.ship, p.mark)]).map(([p, f]) => `${p.ship} M${p.mark} ${f.win ? 'wins' : 'loses'} (${Math.round(f.time)} s)`).join(', '));
+  for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);
+  if (!D.ships.some(s => against(s.id, 4).win)) bad.push(`${boss.name} cannot be beaten by any ship`);
+}
 const end = normal.at(-1).hour, quick = fast.at(-1).hour, cheat = play(true, 10).at(-1).hour;
 console.log(`\nEverything owned after ${end.toFixed(0)} h. A player who only does the best-paid thing: ${quick.toFixed(0)} h.
 Somebody who finds a trick for 10 times the Lode: ${cheat.toFixed(0)} h, slowed down by levels.`);

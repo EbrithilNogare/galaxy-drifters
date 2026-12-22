@@ -1,0 +1,8 @@
+[
+  { "id": "oru", "system": "fence", "x": -360, "y": -420, "radius": 24, "lode": 5000, "backMinutes": 60,
+    "boss": { "foe": "oru", "class": "maxf", "paint": "red", "accent": "#d6a11e" }, "escort": { "foe": "mili", "class": "mili", "count": 4, "paint": "red" },
+    "mines": { "count": 30, "from": 28, "to": 80, "apart": 15, "gapDegrees": 100, "gapWidth": 18, "trigger": 11, "blast": 7, "armSeconds": 1.2, "damage": 90 } },
+  { "id": "quiet", "system": "fence", "x": 110, "y": -790, "radius": 20, "lode": 8000, "backMinutes": 60, "silent": true,
+    "boss": { "foe": "quiet", "class": "max", "model": "hush_boss" }, "storm": 70,
+    "drones": { "ship": { "foe": "drone", "class": "nano", "model": "hush_scout" }, "alive": 4, "stock": 12, "everySeconds": 4 } }
+]

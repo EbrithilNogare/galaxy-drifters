@@ -91,7 +91,7 @@ namespace GD.Features.Combat.Sim
         }
     }
 
-    /// <summary>An enemy you may attack, one entry of data/foes.json: its id is its own, apart from the ship class it flies (<see cref="ClassId"/>, the key "class", an id of data/ships.json; absent: the id is the class, so the Wakeful raider "mili" and the Mining crew "midt" are the classes of that name); HP is the class's hull. A ship class that no foe uses cannot be fought at all: the
+    /// <summary>An enemy you may attack, one entry of data/foes.json: its id is its own, apart from the ship class it flies (<see cref="ClassId"/>, the key "class", an id of data/ships.json; absent: the id is the class, so the Wakeful raider "mili" and the Mining crew "midt" are the classes of that name); HP is the class's hull, or the entry's own <see cref="Hull"/>. A ship class that no foe uses cannot be fought at all: the
     /// player's own race (Earth's traffic) is left out on purpose (docs/design/04-combat-death.md → Own race). Whether it starts a fight is its zone's rule (Core's <see cref="Place"/>): where enemies are neutral it fights back once hit,
     /// where they are hostile it attacks what its sensors (<see cref="Sensors"/>) see.
     /// What its wreck gives is its <see cref="LootTable"/> (data/loot.json). <see cref="Guns"/> are the module ids (data/modules.json, laser slot modules) on its laser slots from the first, the guns its model shows (its damage is <see cref="Dps"/>). <see cref="Name"/> and <see cref="Color"/> (#rrggbb) are its label over the focus ring.</summary>
@@ -102,6 +102,8 @@ namespace GD.Features.Combat.Sim
         public string ClassId { get; }
         public string Name { get; }
         public string Color { get; }
+        /// <summary>Its HP when it is not its class's hull (the key "hull": a boss; 0 when the entry has none).</summary>
+        public float Hull { get; }
         public float Shield { get; }
         public float Dps { get; }
         public string[] Guns { get; }
@@ -120,6 +122,8 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("hull")) Hull = f.Float("hull");
+            if (f.Has("hull") && !(Hull >= 1 && Hull <= 1000000)) throw f.Bad("hull", $"is {Hull}, must be 1 to 1000000");
             if (f.Has("sensors")) Sensors = f.Float("sensors");
             if (f.Has("sensors") && !(Sensors >= 1 && Sensors <= 100000)) throw f.Bad("sensors", $"is {Sensors}, must be 1 to 100000");
             if (f.Has("keep")) Keep = f.Float("keep");

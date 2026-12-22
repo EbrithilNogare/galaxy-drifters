@@ -98,8 +98,8 @@ namespace GD.Core.Sim.Tests
         [TestCase("'stock':'A11 B11 C11 D34 F11 G42 H11',", "", "stock is missing")]
         [TestCase("'setups':", "'setupz':", "setups is missing")]
         [TestCase("'cargo':'12,0,340'", "'cargo':5", "expected a string")]
-        [TestCase("'v':11,", "", "no version")]
-        [TestCase("'v':11", "'v':'11'", "expected a number")]
+        [TestCase("'v':12,", "", "no version")]
+        [TestCase("'v':12", "'v':'12'", "expected a number")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1 rock1'", "earned twice")]
         [TestCase("'got':'rock1 kill1'", "'got':'Rock1'", "achievement id must be")]
         [TestCase("'got':'rock1 kill1'", "'got':'rock1  kill1'", "achievement id must be")]
@@ -113,7 +113,18 @@ namespace GD.Core.Sim.Tests
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':'Deaths 2'", "counter id must be")]
         [TestCase("'n':'deaths 2,kills 1,rocks 12'", "'n':5", "expected a string")]
         [TestCase(",'ach':", ",'achz':", "ach is missing")]
-        [TestCase("'v':11", "'v':12", "unknown")]
+        [TestCase("'v':12", "'v':13", "unknown")]
+        [TestCase("oru 1765431000,quiet 1765432000", "", "is not \"id second\"")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru", "is not \"id second\"")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru 1765431000,", "is not \"id second\"")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru 1 2", "is not \"id second\"")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru 1765431000,oru 1765432000", "listed twice")]
+        [TestCase("oru 1765431000,quiet 1765432000", "Oru 1765431000", "lair id must be")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru -5", "not a plain number of seconds")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru 05", "not a plain number of seconds")]
+        [TestCase("oru 1765431000,quiet 1765432000", "oru 999999999999", "not a plain number of seconds")]
+        [TestCase("'lairs':'oru 1765431000,quiet 1765432000'", "'lairs':7", "expected a string")]
+        [TestCase("'lairs':'oru 1765431000,quiet 1765432000'", "'lairs':null", "expected a string")]
         [TestCase(",'paints':'steel blue'", "", "paints is missing")]
         [TestCase("'paints':'steel blue'", "'paints':5", "expected a string")]
         [TestCase("'paints':'steel blue'", "'paints':'steel Blue'", "paint id must be")]
@@ -146,6 +157,9 @@ namespace GD.Core.Sim.Tests
             Assert.That(Assert.Throws<FormatException>(() => Save.Read(text, Rules)).Message, Does.Contain("more than 64"));
             text = SaveSamples.RichText.Replace("\"cargo\":\"12,0,340\"", "\"cargo\":\"" + string.Join(",", Enumerable.Repeat("1", 64)) + "\"");
             Assert.That(Save.Read(text, Rules).Cargo, Has.Count.EqualTo(64), "64 entries are fine");
+
+            text = SaveSamples.RichText.Replace("oru 1765431000,quiet 1765432000", string.Join(",", Enumerable.Range(0, Save.MaxLairs + 1).Select(i => "lair" + i + " 5")));
+            Assert.That(Assert.Throws<FormatException>(() => Save.Read(text, Rules)).Message, Does.Contain("more than 8 lairs"));
 
             var noShips = Json.Parse(SaveSamples.RichText);
             noShips.Set("ships", Json.Arr());

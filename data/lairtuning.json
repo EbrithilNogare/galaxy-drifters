@@ -1,0 +1,9 @@
+[
+  { "id": "default", "pace": 0.45, "chase": 0.7, "dronePace": 0.75, "backOff": 0.5, "gap": 0.5, "steer": 1.4, "approach": 0.5, "turn": 3, "turnFrom": 0.5, "arrive": 3, "waitSeconds": 3,
+    "escortGap": 14, "pushGap": 1, "push": 4, "away": 100, "escortBackSeconds": 180, "calmSeconds": 3, "killEvents": ["boss.killed"],
+    "look": {
+      "reach": 130, "mineHeight": 1.5, "mineSize": 1.5, "lampDim": 0.3, "lampLit": 4, "blinkHz": 5, "blinkEndHz": 12, "warn": "#ff3020", "fadeSeconds": 1.2,
+      "stormDeep": 9, "stormVeil": 2, "stormDark": "#030306", "stormBody": "#1c1b24", "stormEdge": "#6a6874", "stormVein": "#3a2c42", "stormDrift": 1.5, "stormBeat": 7, "stormFade": 4,
+      "wakeSeconds": 0.6, "lineSeconds": 5
+    } }
+]

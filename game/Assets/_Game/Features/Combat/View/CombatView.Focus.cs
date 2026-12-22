@@ -29,7 +29,7 @@ namespace GD.Features.Combat.View
         void Label(Simulation sim, int id, Transform model, Ship ship, ref Fighter f, Store<Fighter> fighters, float alert)
         {
             var world = sim.World;
-            if (!world.Npcs.Has(id) || world.Npcs.Get(id).Friendly) return;
+            if (!world.Npcs.Has(id) || world.Npcs.Get(id).Friendly || world.Npcs.Get(id).Silent) return;   // a silent one has no name, tag or bars until it is hit
             var cls = world.Npcs.Get(id).FoeId;
             var name = cls != null && foes.TryGetValue(cls, out var foe) ? foe.Name : "Ship";
             var color = Mark(sim, id, fighters);

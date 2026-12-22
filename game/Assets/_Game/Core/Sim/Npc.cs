@@ -23,6 +23,10 @@ namespace GD.Core.Sim
         public bool Friendly;
         /// <summary>Asleep: an enemy that does not look, does not alert and does not attack (Combat) until it is hit by the player or the feature that flies it wakes it. In the hash and the state only when set.</summary>
         public bool Asleep;
+        /// <summary>It guards a place: its sensors look for a ship, and it attacks what they see, whatever the zone's rule (Combat). In the hash and the state only when set.</summary>
+        public bool Guard;
+        /// <summary>Silent: asleep, and nothing may show it either (no label, no mark on a map, no warning) until it is hit; Combat clears it then. In the hash and the state only when set.</summary>
+        public bool Silent;
 
         /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
         public readonly string FoeId => Foe ?? Class;
@@ -31,6 +35,7 @@ namespace GD.Core.Sim
         {
             h = SimHash.Mix(SimHash.Mix(SimHash.Mix(SimHash.Text(SimHash.Text(h, n.Class), n.Name), (ulong)(uint)n.Follow), SimHash.Bits(n.Keep)), ((ulong)(uint)n.Level << 1) | (n.Friendly ? 1UL : 0UL));
             if (n.Foe != null) h = SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
+            if (n.Guard || n.Silent) h = SimHash.Mix(h, 0x6A00UL | (n.Guard ? 1UL : 0UL) | (n.Silent ? 2UL : 0UL));
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
         }
 
@@ -41,6 +46,8 @@ namespace GD.Core.Sim
             if (n.Name != null) e.Add("name", Json.Of(n.Name)).Add("level", Json.Of(n.Level));
             if (n.Friendly) e.Add("friendly", Json.Of(true));
             if (n.Asleep) e.Add("asleep", Json.Of(true));
+            if (n.Guard) e.Add("guard", Json.Of(true));
+            if (n.Silent) e.Add("silent", Json.Of(true));
         }
     }
 }

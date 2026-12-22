@@ -405,6 +405,11 @@ MonoBehaviour:
     model: {fileID: -5358926417019940920, guid: 97d882d0b1bb7a74087cd73d0e7bc0de, type: 3}
     parts: {fileID: 0}
   - group: Loot
+    name: Mine Raider
+    path: Loot/mine_raider.glb
+    model: {fileID: -5516845530872355031, guid: 48c759d641cf1e442b7b6b023dfd3293, type: 3}
+    parts: {fileID: 0}
+  - group: Loot
     name: Salvage Crate
     path: Loot/salvage_crate.glb
     model: {fileID: -5562591347090477334, guid: f60ba5ec369a9024ba56b84ad6351037, type: 3}

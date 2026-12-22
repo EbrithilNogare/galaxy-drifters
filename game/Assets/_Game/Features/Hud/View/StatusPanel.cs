@@ -87,6 +87,7 @@ namespace GD.Features.Hud.View
                 var stat = slots.ReadStat(ids[i], sim, player);
                 if (!stat.HasValue) continue;
                 mask |= 1 << i;
+                rows[i].Halted = slots.IsHalted(ids[i], sim, player);
                 rows[i].Set(stat.Value.value, stat.Value.max, now);
             }
             if (mask != shownMask) Arrange(mask);

@@ -108,7 +108,7 @@ namespace GD.Core.Sim
         public static SaveData Copy(SaveData d)
         {
             var c = new SaveData { System = d.System, Home = d.Home ?? "", X = d.X, Y = d.Y, Flying = d.Flying, Lode = d.Lode, Antimatter = d.Antimatter, Xp = d.Xp, Level = d.Level, Shield = d.Shield, JumpDrive = d.JumpDrive,
-                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Paints = new List<string>(d.Paints), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()), Daily = Copy(d.Daily ?? new DailySave()) };
+                Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Paints = new List<string>(d.Paints), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()), Daily = Copy(d.Daily ?? new DailySave()), Lairs = new List<LairDeath>(d.Lairs) };
             foreach (var s in d.Ships) c.Ships.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
             foreach (var s in d.Setups) c.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
             return c;

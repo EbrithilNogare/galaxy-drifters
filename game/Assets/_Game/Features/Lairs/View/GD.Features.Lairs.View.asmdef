@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Lairs.View",
+    "rootNamespace": "GD.Features.Lairs.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.UI", "GD.Features.Lairs.Sim"],
+    "autoReferenced": true
+}

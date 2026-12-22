@@ -86,5 +86,8 @@ namespace GD.Core.Sim
         /// <summary>Something that is no gun hit the ship (the stray asteroids beyond a system's rim): entity = the ship, point = the unit vector from the ship toward where the hit came from, value = the damage.
         /// Whoever keeps the ship's shield and hull takes it off like any other damage (Combat: shield first, then hull, a ship at zero is lost); the feature that sends it runs before that one in the tick.</summary>
         public const string Struck = "ship.struck";
+        /// <summary>An enemy is told to attack (entity = the <see cref="Npc"/>, other = the ship it shall hunt): one of its group hunts already (a boss's lair). Whoever fights (Combat) turns it on that ship as a hit would; the feature that sends it runs
+        /// before that one in the tick.</summary>
+        public const string Alarm = "npc.alarm";
     }
 }

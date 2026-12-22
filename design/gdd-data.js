@@ -20,6 +20,7 @@ window.GDD = {
       { id: "intro",      deps: [],                    milestone: "M1", desc: "The intro film (data/intro.json): on a device's first new game seven one-line shots of the game's own models play over everything, the clock standing still; a tap skips it; noted on the device, not in the save" },
       { id: "rim",        deps: ["sol", "combat"],     milestone: "M2", desc: "The soft border of a system: past its circle nothing stops the ship, stray asteroids fall on it (hits through the shield and hull, a share of the ship's points that grows with the time and the distance out; needs Sol for the circle and Combat for the damage: without Combat the rocks fall harmlessly), a warning and a drifting field in the View (data/rim.json)" },
       { id: "icefield",   deps: [],                    milestone: "M6", desc: "A lane of ice rocks in a system (data/icefields.json, keyed by the system): a ship that touches one is slowed to a share of its top speed, the player's and the pilots' alike; no ore, nothing to pick up; the Narrows has one, Sol none. Made from the data alone, no entity" },
+      { id: "lairs",      deps: ["combat"],            milestone: "M6", desc: "The lairs of the named bosses (data/lairs.json, keyed by the system, and lairtuning.json): Oru with his raiders in a mine field, the Quiet One silent in a storm where no shield recharges, her drones; a boss is back an hour of real time after its death, with the same loot" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
       { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
       { id: "power",      deps: [],                    milestone: "M1", desc: "Built-in power, generators, batteries" },
@@ -169,10 +170,10 @@ window.GDD = {
         nodes: [{ stat: "salvage drops", step: 4, n: 3 }, { stat: "sensor range", step: 5, n: 3 }, { stat: "language research time", step: -5, n: 2 }, { stat: "wreck looting time", step: -10, n: 2 }] },
     ],
   },
-  // Named bosses: 2 per galaxy, each with its own name, picture and loot (stats and loot when its galaxy is built). of = faction or species, at = system of its lair.
+  // Named bosses: 2 per galaxy, each with its own name, picture and loot (a built one: data/lairs.json, foes.json, loot.json). of = faction or species, at = system of its lair.
   bosses: [
-    { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence" },
-    { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence" },
+    { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence", lair: "oru" },
+    { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence", lair: "quiet" },
     { id: "krett", name: "",              of: "krett",                 at: "trikk" },
     { id: "wenna", name: "",              of: "wenna",                 at: "wehla" },
     { id: "oolm",  name: "",              of: "oolm",                  at: "lohun" },
