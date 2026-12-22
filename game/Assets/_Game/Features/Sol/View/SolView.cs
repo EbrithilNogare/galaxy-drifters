@@ -119,6 +119,7 @@ namespace GD.Features.Sol.View
                 var ids = new List<string>();
                 foreach (var c in s.AllCast()) if (c.Kind == CastKind.Crew) ids.Add(c.FoeId);
                 hud.Foes(s.Id, ids.ToArray());
+                hud.Stations(s.Id, System.Array.ConvertAll(s.Stations, t => t.Name));
             }
             hud.Map((sim, player, into) =>
             {

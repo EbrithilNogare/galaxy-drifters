@@ -43,9 +43,7 @@ namespace GD.Features.Jump.Sim
         public string Hit { get; }
         public string Left { get; }
         public string Stopped { get; }
-        public string MapNote { get; }
         public string Uncharted { get; }
-        public string NotNeighbour { get; }
 
         /// <summary>The crossing of a black hole in ticks (at least one).</summary>
         public int CrossTicks => System.Math.Max(1, (int)System.Math.Round(CrossSeconds * GD.Core.Sim.Simulation.TickRate));
@@ -70,8 +68,8 @@ namespace GD.Features.Jump.Sim
             WarnFactor = Range(f, "warnFactor", 1.2f, 8f); NoConfirm = Words(f, "noConfirm");
             AskTitle = Words(f, "askTitle"); AskQuestion = Words(f, "askQuestion"); AskNote = Words(f, "askNote"); AskYes = Words(f, "askYes"); AskNo = Words(f, "askNo");
             if (!AskQuestion.Contains("{0}")) throw f.Bad("askQuestion", $"must hold a {{0}} for the name of the system the hole leads to");
-            Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped"); MapNote = Words(f, "mapNote");
-            Uncharted = Words(f, "uncharted"); NotNeighbour = Words(f, "notNeighbour");
+            Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped");
+            Uncharted = Words(f, "uncharted");
         }
 
         public static Topic<JumpTuning> Topic() => new Topic<JumpTuning>("jump", f => new JumpTuning(f));

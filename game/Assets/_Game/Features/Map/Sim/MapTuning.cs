@@ -31,7 +31,6 @@ namespace GD.Features.Map.Sim
         public float UniverseH { get; }
         public float GalaxyW { get; }
         public float GalaxyH { get; }
-        public string JumpNote { get; }
         public string UnchartedNote { get; }
         /// <summary>How far the systems of an irregular galaxy are shaken off their hexagon grid (in hexagon units, at most).</summary>
         public float Shake { get; }
@@ -43,6 +42,13 @@ namespace GD.Features.Map.Sim
         /// <summary>A rule in a few words (the plate of a system's dangers) and the foes of data/foes.json by the name the plate says, strongest first (<see cref="SystemFacts.Danger"/>).</summary>
         public Word[] RuleNames { get; }
         public Word[] FoeNames { get; }
+        /// <summary>How the enemies of a zone behave, in a few words (by zone id), and the zones where they attack the moment they see you.</summary>
+        public Word[] FoeWords { get; }
+        /// <summary>The same in one word, for a phone.</summary>
+        public Word[] FoeWordsShort { get; }
+        /// <summary>What to say of a zone with no enemies (by zone id).</summary>
+        public Word[] QuietWords { get; }
+        public string[] OnSight { get; }
         /// <summary>The foes (data/foes.json ids) whose ships stand for other players, as in an MMO: the plate's DANGER does not count them (the Mining crew). One entry here for each such kind of crew.</summary>
         public string[] OtherPlayers { get; }
         /// <summary>How hard the enemies of a galaxy are (data/galaxies.json enemies, a multiplier of their health and damage): up to each of <see cref="DangerSteps"/> (inclusive) the word of the same place in <see cref="DangerNames"/>, past the last the extra last word.</summary>
@@ -64,6 +70,9 @@ namespace GD.Features.Map.Sim
         public string Rule(string id) => Say(RuleTexts, id, "");
         public string Shape(string id) => Say(ShapeNames, id, id);
         public string RuleName(string id) => Say(RuleNames, id, "");
+        public string FoeWord(string zone, bool brief = false) => Say(brief ? FoeWordsShort : FoeWords, zone, "");
+        public string QuietWord(string zone) => Say(QuietWords, zone, "");
+        public bool AttackOnSight(string zone) => System.Array.IndexOf(OnSight, zone) >= 0;
 
         public string Danger(float enemies)
         {
@@ -92,10 +101,11 @@ namespace GD.Features.Map.Sim
             if (u.Length != 2 || !(u[0] >= 400f && u[0] <= 4000f && u[1] >= 300f && u[1] <= 4000f)) throw f.Bad("universe", $"must be [width, height], 400 to 4000 by 300 to 4000 units");
             if (g.Length != 2 || !(g[0] >= 100f && g[0] <= u[0] && g[1] >= 80f && g[1] <= u[1])) throw f.Bad("galaxyBox", $"must be [width, height], at least 100 by 80 units and inside the universe");
             UniverseW = u[0]; UniverseH = u[1]; GalaxyW = g[0]; GalaxyH = g[1];
-            JumpNote = f.String("jumpNote"); UnchartedNote = f.String("unchartedNote");
+            UnchartedNote = f.String("unchartedNote");
             Shake = f.Float("shake");
             KindNames = Words(f, "kindNames"); OwnerNames = Words(f, "ownerNames"); RuleTexts = Words(f, "ruleTexts"); ShapeNames = Words(f, "shapeNames");
             RuleNames = Words(f, "ruleNames"); FoeNames = Words(f, "foeNames");
+            FoeWords = Words(f, "foeWords"); FoeWordsShort = Words(f, "foeWordsShort"); QuietWords = Words(f, "quietWords"); OnSight = f.Strings("onSight");
             OtherPlayers = f.Strings("otherPlayers");
             for (var i = 0; i < OtherPlayers.Length; i++)
                 if (OtherPlayers[i].Length == 0 || System.Array.IndexOf(OtherPlayers, OtherPlayers[i]) != i) throw f.Bad("otherPlayers", $"has an empty or a doubled id \"{OtherPlayers[i]}\"");

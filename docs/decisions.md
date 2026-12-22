@@ -268,6 +268,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-16 — Process: an agent that meets a blocked command stops that check and reports what it needed; it never rephrases a command past the guard (a reviewer tried once). — AI
 - 2026-12-16 — Process: models are built by the main session itself (whatever model the user chose for it), in the same chat, one by one, never by an agent; the modeler agent became the `modeler` skill. — User
 - 2026-12-16 — Process: the rest of the game is planned in rounds on the Questions page: questions (2-5 options, one answer) and variant lists (up to 20, pick any), each with a longer "Read more", the AI's recommendation and the choices "you decide after research", "I don't know", "explain better" and a free note; clear work becomes board cards, the year of play lives in 08-progress.md. — User
+- 2026-12-22 — Map, system info (#357): "Four answers": the hex plate with one calm card (the way, what is there, who is there, your orders), the rest behind More. — User
 - 2026-12-22 — Map: a "Set course" key (points the ship at the jump arc) replaces the unpressable Jump key. — User
 - 2026-12-22 — System rules hit enemies and crews too: in radiation they spawn without shields; races without shield tech rely on hull or their own protection. — User
 - 2026-12-22 — Level badge, levels 31-46: new star classes. — User

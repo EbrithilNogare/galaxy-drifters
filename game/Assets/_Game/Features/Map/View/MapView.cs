@@ -38,6 +38,8 @@ namespace GD.Features.Map.View
         public const int Universe = 0, Galaxy = 1, System = 2;
         public int Level = System;
         public int GalaxyShown = -1, SystemPicked = -1, GalaxyPicked = -1;
+        /// <summary>Whether the card of a system shows what waits behind its More key.</summary>
+        public bool More;
         /// <summary>Where the Universe canvas was dragged to and its zoom; NaN until the first look, which centres the player's galaxy.</summary>
         public float PanX = float.NaN, PanY, PanZoom = 1f;
     }

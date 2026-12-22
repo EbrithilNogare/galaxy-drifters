@@ -17,7 +17,6 @@ namespace GD.Features.Map.View
             var half = hexR * .866f;   // half of the picked star's hexagon
             float away = Mathf.Max(big ? 30 : 46, half + (big ? 18 : 14)), top = 8;
             Flow(list, maxW, gap, out var bw, out var bh);
-            while (bh > H - top - 8 && Shrink(list)) Flow(list, maxW, gap, out bw, out bh);   // too tall for the stage: the least needed plates go
             var head = list[0];
             var forbidden = ForbiddenRects();
             float bestScore = float.MaxValue, bestX = 0, bestY = 0;
@@ -49,15 +48,6 @@ namespace GD.Features.Map.View
                 var r = new Rect(rect.x - 4, rect.y - 3, rect.width + 8, rect.height + 6);
                 foreach (var p in list) if (r.Overlaps(new Rect(bestX + p.X, bestY + p.Y, p.W, p.H))) { text.gameObject.SetActive(false); break; }
             }
-        }
-
-        /// <summary>Takes the least needed plate off a plate that is too tall: richness, the ores, the orders from the last one, the owner, the jumps count, and last of all the links (navigation); false when none is left.</summary>
-        static bool Shrink(List<Piece> list)
-        {
-            foreach (var kind in new[] { "Fact More", "Fact Rich", "Fact Ore ", "Order ", "Fact Owner", "Fact Jumps", "Fact Links" })
-                for (var i = list.Count - 1; i > 0; i--)
-                    if (list[i].Name.StartsWith(kind)) { list.RemoveAt(i); return true; }
-            return false;
         }
 
         /// <summary>Puts the pieces in rows no wider than <paramref name="maxW"/>, left to right then down; a piece of its own (the head, the keys) has a row to itself.</summary>

@@ -33,6 +33,8 @@ namespace GD.Features.Map.Editor
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "map-plate-" + name, h => Show(h, tab, true));
                     HudShot.Take(root, cam, hud, 844, 390, true, "map-plate-phone-" + name, h => Show(h, tab, true));
                 }
+                foreach (var phone in new[] { false, true })
+                    HudShot.Take(root, cam, hud, phone ? 844 : 1920, phone ? 390 : 1080, phone, "map-more" + (phone ? "-phone" : ""), h => { Show(h, "Galaxy-narrows", true); Key(h, "More"); });   // the state lives as long as the game: Show shuts it
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe", h => Show(h, "Universe"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-card", h => Show(h, "Universe-ember"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-uncharted", h => Show(h, "Galaxy-ember"));
@@ -103,6 +105,13 @@ namespace GD.Features.Map.Editor
             hud.Open(MapView.Screen);
             Screen(hud).SeeAll = seeAll;
             Screen(hud).Pose(5f, tab);
+            Key(hud, "Less");
+        }
+
+        /// <summary>Presses the key with this word when there is one.</summary>
+        static void Key(HudView hud, string label)
+        {
+            foreach (var b in Screen(hud).GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == "Button " + label) { b.onClick.Invoke(); return; }
         }
     }
 }

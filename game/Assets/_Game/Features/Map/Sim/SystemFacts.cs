@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GD.Features.Map.Sim
 {
-    /// <summary>The two facts of a system's plate that are not a plain field of the chart: how dangerous its enemies are and what its rule does. Pure words from data (the foes the game says live there, data/starmap.json rule).</summary>
+    /// <summary>What a system's card says of its enemies. Pure words from data (the foes the game says live there, data/starmap.json rule).</summary>
     public static class SystemFacts
     {
         /// <summary>The enemies of a system in a few words: the three strongest kinds with how many (<see cref="MapTuning.FoeNames"/> is strongest first) and "+n more" for the rest, as "1 Wakeful hunter, 3 kiters, 5 raiders".
@@ -30,6 +30,25 @@ namespace GD.Features.Map.Sim
                 counted -= n;
             }
             return counted > 0 && text.Length > 0 ? text + " +" + counted + " more" : text;
+        }
+
+        /// <summary>The enemies in two words, as "4 Wakeful": how many and the name they share, "4 enemies" when they share none; "" when there is none.</summary>
+        public static string Who(IReadOnlyList<string> foeIds, MapTuning tune)
+        {
+            var n = Count(foeIds, tune);
+            if (n == 0) return "";
+            string shared = null;
+            foreach (var w in tune.FoeNames)
+            {
+                if (tune.IsOtherPlayer(w.Id)) continue;
+                var here = false;
+                foreach (var id in foeIds) here |= id == w.Id;
+                if (!here) continue;
+                var space = w.Text.IndexOf(' ');
+                var first = space > 0 ? w.Text.Substring(0, space) : w.Text;
+                if (shared == null) shared = first; else if (shared != first) shared = "";
+            }
+            return n + " " + (shared.Length > 0 && shared != "The" ? shared : n == 1 ? "enemy" : "enemies");
         }
 
         /// <summary>How many ships of the foes <see cref="Danger"/> counts live there.</summary>

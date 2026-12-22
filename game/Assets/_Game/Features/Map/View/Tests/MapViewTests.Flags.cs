@@ -63,7 +63,7 @@ namespace GD.Features.Map.View.Tests
             PressFlag(screen, "fence");
             Assert.AreEqual("fence", new MapPlan(GameData.Load()).Systems[screen.SystemPicked].Id);
             var words = string.Join(" ", Words(screen));
-            Assert.That(words, Does.Contain("An impossible star").IgnoreCase.And.Contain("Route: 2 jumps, 2 fuel cells").IgnoreCase, "Sol, The Narrows, The Fence");
+            Assert.That(words, Does.Contain("An impossible star").IgnoreCase.And.Contain("2 jumps 2 fuel cells").IgnoreCase, "Sol, The Narrows, The Fence");
         }
 
         [Test]

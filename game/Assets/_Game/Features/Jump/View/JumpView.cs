@@ -12,7 +12,7 @@ namespace GD.Features.Jump.View
     /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
     /// as the other refusals do. When a jump is done the screen washes out in the hologram's light for <c>flashSeconds</c> (the hyperspeed effect is a later card); the game is saved and built again in the next system by App.
     /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
-    /// It tells the Map's card why its Jump key cannot be pressed (<see cref="HudSlots.JumpNote"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
+    /// It tells the Map why a jump cannot be made and where to fly for it (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
     [DefaultExecutionOrder(150)]
     public sealed class JumpView : MonoBehaviour
     {
@@ -65,7 +65,8 @@ namespace GD.Features.Jump.View
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
             self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
             view.Hud.Bottom(Bottom, 0f);
-            view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim)?.MapNote(sim.World, player, system) ?? self.tuning.NoDrive;
+            view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim) is { } j ? j.WhyNot(sim.World, player, system) : self.tuning.NoDrive;
+            view.Hud.JumpCourse = (sim, player, system) => JumpFeature.Of(sim)?.CourseTo(sim.World, player, system);
             return self;
         }
 

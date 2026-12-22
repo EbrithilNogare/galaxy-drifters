@@ -1,4 +1,5 @@
 using System.Linq;
+using GD.App.View;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Hud.View;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The plate of a system on the Galaxy level (round 5 pick "05 Hex plate"): a plate with the name and, under it, a small plate for each fact; the names it would touch go while it shows; Jump, the orders and the way there stay on it. Asserted on the objects' names and what is active, not on the words.</summary>
+    /// <summary>The plate of a system on the Galaxy level (the picks "Hex plate" and "Four answers"): a head with the name, one card whose lines answer a player's questions, More, and Set course to the jump arc.</summary>
     public partial class MapViewTests
     {
         /// <summary>The game on a desktop screen: a plate that is too tall for a small stage drops its least needed plates, so the pictures of the tests are one size.</summary>
@@ -20,7 +21,11 @@ namespace GD.Features.Map.View.Tests
             return hud;
         }
 
-        static string[] Plates(MapScreen screen) => screen.GetComponentsInChildren<Image>(true).Select(i => i.name).Where(n => n == "Plate" || n.StartsWith("Fact ") || n.StartsWith("Order ")).ToArray();
+        /// <summary>The lines of the card, by name, with their words.</summary>
+        static System.Collections.Generic.Dictionary<string, string> Lines(MapScreen screen) => screen.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line "))
+            .GroupBy(r => r.name.Substring(5)).ToDictionary(g => g.Key, g => string.Join(" | ", g.SelectMany(r => r.GetComponentsInChildren<UiText>(true)).Select(t => t.Text)));
+
+        static Button Key(MapScreen screen, string label) => screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button " + label);
 
         static bool NameShown(MapScreen screen, string system)
         {
@@ -29,28 +34,59 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void APlateHoldsTheNameAndOneSmallPlateForEachFactOfASystem()
+        public void TheCardAnswersTheWayWhatIsThereAndWhoIsThere()
         {
             var screen = Open(Desk());
+            screen.Pose(5f, "Galaxy-narrows");
+            var lines = Lines(screen);
+            CollectionAssert.AreEqual(new[] { "Jumps", "Why", "Ores", "Station", "Foes" }, lines.Keys, "in the order a player asks; no drive yet, so the way says why");
+            StringAssert.StartsWith("1 JUMP | 1 FUEL CELL, YOU HAVE ", lines["Jumps"]);
+            Assert.AreEqual("COBALT, COPPER | ROCKS X1.5", lines["Ores"]);
+            Assert.AreEqual("RIME STATION", lines["Station"]);
+            StringAssert.EndsWith("WAKEFUL | CALM UNTIL YOU SHOOT", lines["Foes"]);
             screen.Pose(5f, "Galaxy-breakers");
-            var plates = Plates(screen);
-            CollectionAssert.Contains(plates, "Plate");
-            foreach (var fact in new[] { "Fact Owner", "Fact Ore cobalt", "Fact Ore copper", "Fact Rich", "Fact Danger", "Fact Jumps", "Fact Links" }) CollectionAssert.Contains(plates, fact);
-            CollectionAssert.DoesNotContain(plates, "Fact Dangers", "the Breakers have no rule");
-            Assert.IsNotNull(screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button Jump"), "the Jump key is on the plate");
+            StringAssert.EndsWith("ATTACK ON SIGHT", Lines(screen)["Foes"]);
             screen.Pose(5f, "Galaxy-shallows");
-            plates = Plates(screen);
-            CollectionAssert.DoesNotContain(plates, "Fact Danger", "no enemy in the Shallows");
-            CollectionAssert.DoesNotContain(plates, "Fact Dangers");
-            CollectionAssert.Contains(plates, "Fact Owner");
+            Assert.AreEqual("NOBODY HOSTILE | WEAPONS LOCKED", Lines(screen)["Foes"]);
             screen.Pose(5f, "Galaxy-drain");
-            CollectionAssert.Contains(Plates(screen), "Fact Sealed", "a black hole has no ore, only a sealed way");
+            Assert.IsTrue(Lines(screen).ContainsKey("Sealed") && !Lines(screen).ContainsKey("Ores"), "a black hole has no ore, only a sealed way");
             screen.Pose(5f, "Galaxy");
-            CollectionAssert.IsEmpty(Plates(screen), "no plate until a star is pressed");
+            CollectionAssert.IsEmpty(Lines(screen), "no card until a star is pressed");
         }
 
         [Test]
-        public void ATapOnAStarUnderAPlateFallsThroughBecauseNoPlateCatchesIt()
+        public void MoreOpensTheRestAndLessShutsIt()
+        {
+            var screen = Open(Desk());
+            screen.Pose(5f, "Galaxy-narrows");
+            Assert.IsFalse(Lines(screen).ContainsKey("Held by"));
+            Key(screen, "More").onClick.Invoke();
+            var lines = Lines(screen);
+            foreach (var name in new[] { "Jumps", "Held by", "Who", "Kind", "Jumps to" }) Assert.IsTrue(lines.ContainsKey(name), name);
+            Key(screen, "Less").onClick.Invoke();
+            Assert.IsFalse(Lines(screen).ContainsKey("Held by"));
+        }
+
+        [Test]
+        public void SetCourseFliesToTheArcTowardTheFirstSystemOfTheWay()
+        {
+            var hud = Desk();
+            var screen = Open(hud);
+            var sim = Object.FindAnyObjectByType<GameRoot>().Driver.Sim;
+            screen.Pose(5f, "Galaxy-fence");   // two jumps: the way starts at the Narrows
+            var arc = hud.Slots.JumpCourse(sim, 1, "narrows");
+            Assert.IsNotNull(arc);
+            Assert.IsTrue(Key(screen, "Set course").interactable, "without a drive too: the ship may fly there");
+            Key(screen, "Set course").onClick.Invoke();
+            sim.Step(2);
+            Assert.AreEqual(MapState.System, screen.Level, "the chart of your system shows the course");
+            var course = hud.Slots.Course(sim, 1);
+            Assert.IsNotNull(course);
+            Assert.Less((course.Value - arc.Value).Length, 1f);
+        }
+
+        [Test]
+        public void ATapOnAStarUnderAPlateFallsThroughBecauseNothingButTheKeysCatchesIt()
         {
             var hud = Desk();
             OrdersOn(hud);
@@ -58,32 +94,26 @@ namespace GD.Features.Map.View.Tests
             foreach (var tab in new[] { "Galaxy-breakers", "Galaxy-fence", "Galaxy-sol" })
             {
                 screen.Pose(5f, tab);
-                var plates = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Plate" || i.name.StartsWith("Fact ") || i.name.StartsWith("Order ") || i.name == "Jump note" || i.name == "Leader").ToArray();
-                Assert.Greater(plates.Length, 4, tab);
-                foreach (var p in plates) Assert.IsFalse(p.raycastTarget, tab + ": " + p.name + " must let a tap through to the star beneath");
-                var keys = screen.GetComponentsInChildren<Button>(true).Where(b => b.name == "Button Jump" || b.name == "Button Look closer").ToArray();
-                Assert.IsNotEmpty(keys, tab + ": the key still takes a tap");
-                foreach (var k in keys) Assert.IsTrue(k.GetComponent<Image>().raycastTarget);
+                var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of "));
+                foreach (var g in plate.GetComponentsInChildren<Graphic>(true))
+                    Assert.IsTrue(!g.raycastTarget || g.GetComponentInParent<Button>(true), tab + ": " + g.name + " must let a tap through to the star beneath");
+                Assert.AreEqual(2, plate.GetComponentsInChildren<Button>(true).Count(b => b.GetComponent<Image>().raycastTarget), tab + ": both keys take a tap");
                 var hits = screen.GetComponentsInChildren<Image>(true).Where(i => i.name == "Hit" && i.raycastTarget).ToArray();
                 Assert.GreaterOrEqual(hits.Length, 9, tab + ": every star keeps its press");
             }
         }
 
         [Test]
-        public void ARuleOfTheSystemIsItsOwnPlateAndAnUnchartedGalaxyKeepsItsFacts()
+        public void ARuleOfTheSystemHasItsLineAndAnUnchartedGalaxyKeepsItsFacts()
         {
             var screen = Open(Desk());
             screen.SeeAll = true;
             screen.Pose(5f, "Galaxy-kilns");
-            var plates = Plates(screen);
-            CollectionAssert.Contains(plates, "Fact Dangers", "the Kilns: heat");
-            CollectionAssert.DoesNotContain(plates, "Fact Danger", "and no enemy lives there");
+            Assert.AreEqual("HEAT: ENGINES SLOW", Lines(screen)["Rule"]);
             screen.SeeAll = false;
             screen.Pose(5f, "Galaxy-kilns");
-            plates = Plates(screen);
-            CollectionAssert.Contains(plates, "Fact Uncharted", "no charts: no facts, only the note");
-            CollectionAssert.DoesNotContain(plates, "Fact Dangers");
-            Assert.IsNotNull(screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button Jump"));
+            CollectionAssert.AreEqual(new[] { "Uncharted" }, Lines(screen).Keys, "no charts: no facts, only the note");
+            Assert.IsNull(Key(screen, "Set course"), "no way leads to another galaxy");
         }
 
         [Test]
@@ -106,41 +136,65 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheOrdersOfASystemAreOnItsPlateWithTheWayThereAndThePlayersOwnSystemHasNoRoute()
+        public void TheOrdersOfASystemAreOnItsCardInOrangeAndYourOwnSystemHasLookCloser()
         {
             var hud = Desk();
             OrdersOn(hud);
             var screen = Open(hud);
             screen.Pose(5f, "Galaxy-fence");
-            var plates = Plates(screen);
-            CollectionAssert.Contains(plates, "Order c1");
-            CollectionAssert.Contains(plates, "Fact Orders");
-            CollectionAssert.Contains(plates, "Fact Route");
+            Assert.IsTrue(Lines(screen).ContainsKey("Order c1"));
+            var text = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name == "Line Order c1").GetComponentInChildren<UiText>();
+            Assert.AreEqual((Color)Palette.ChosenText, (Color)text.Color);
             screen.Pose(5f, "Galaxy-sol");
-            plates = Plates(screen);
-            CollectionAssert.Contains(plates, "Order c0");
-            CollectionAssert.Contains(plates, "Fact Here");
-            CollectionAssert.DoesNotContain(plates, "Fact Route", "you are there");
-            Assert.IsNotNull(screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button Look closer"), "Look closer on your own system");
-            Assert.IsNull(screen.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Button Jump"));
+            var lines = Lines(screen);
+            Assert.IsTrue(lines.ContainsKey("Order c0") && lines["Here"] == "YOU ARE HERE" && !lines.ContainsKey("Jumps"));
+            Assert.IsNotNull(Key(screen, "Look closer"));
+            Assert.IsNull(Key(screen, "Set course"));
         }
 
         [Test]
-        public void OnAPhoneTheFactPlatesWriteAtSizeTwoOrMoreAndTheKeysAreAFingerHigh()
+        public void OnAPhoneTheCardWritesAtSizeTwoStaysOnTheStageAndTheKeysAreAFingerHigh()
         {
             var hud = Game();
             OrdersOn(hud);
             hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
             var screen = Open(hud);
-            foreach (var tab in new[] { "Galaxy-breakers", "Galaxy-fence" })
+            foreach (var tab in new[] { "Galaxy-breakers", "Galaxy-fence", "Galaxy-narrows" })
             {
                 screen.Pose(5f, tab);
-                var facts = screen.GetComponentsInChildren<Image>(true).Where(i => i.name.StartsWith("Fact ") || i.name.StartsWith("Order ")).ToArray();
-                Assert.Greater(facts.Length, 4, tab);
-                foreach (var f in facts)
-                    foreach (var t in f.GetComponentsInChildren<UiText>(true)) Assert.GreaterOrEqual(t.Size, 2f, tab + ": " + f.name);
-                foreach (var b in screen.GetComponentsInChildren<Button>(true).Where(b => b.name == "Button Jump" || b.name == "Button Look closer"))
-                    Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, hud.Slots.TapMin, tab + ": " + b.name);
+                foreach (var more in new[] { "More", "Less" })
+                {
+                    var plate = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("Plate of "));
+                    var stage = ((RectTransform)screen.transform).rect;
+                    Assert.LessOrEqual(-plate.anchoredPosition.y + plate.rect.height, stage.height, tab + " fits its stage");
+                    Assert.LessOrEqual(plate.anchoredPosition.x + plate.rect.width, stage.width, tab);
+                    foreach (var line in plate.GetComponentsInChildren<RectTransform>(true).Where(r => r.name.StartsWith("Line ")))
+                        foreach (var t in line.GetComponentsInChildren<UiText>(true)) Assert.GreaterOrEqual(t.Size, 2f, tab + ": " + line.name);
+                    foreach (var b in plate.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, hud.Slots.TapMin, tab + ": " + b.name);
+                    Key(screen, more).onClick.Invoke();
+                }
+            }
+        }
+
+        [Test]
+        public void OnThePhoneNoAnswerIsLostItIsOnOneOfTheTwoFacesOfTheCard()
+        {
+            var hud = Game();
+            OrdersOn(hud);
+            hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 844, 390, true);
+            var screen = Open(hud);
+            foreach (var (tab, station) in new[] { ("Galaxy-fence", "STILE STATION"), ("Galaxy-narrows", "RIME STATION") })
+            {
+                screen.Pose(5f, tab);
+                var front = Lines(screen);
+                Key(screen, "More").onClick.Invoke();
+                var back = Lines(screen);
+                Key(screen, "Less").onClick.Invoke();
+                Assert.IsTrue(front.TryGetValue("Station", out var at) || back.TryGetValue("Station", out at), tab + ": the station");
+                Assert.AreEqual(station, at);
+                Assert.IsTrue(front.ContainsKey("Ores") || back.ContainsKey("Ores"), tab + ": the ores");
+                StringAssert.EndsWith("| CALM", front["Foes"], tab);
+                StringAssert.Contains("NO JUMP DRIVE YET", front["Jumps"]);
             }
         }
     }

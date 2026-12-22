@@ -213,8 +213,11 @@ namespace GD.Core.View
             return sum;
         }
 
-        /// <summary>Why the Map card of a system (its id, the last argument) cannot jump there (the feature that jumps puts it here: no drive yet, jump from the arc in flight, no arc yet, not a neighbour); null: no such feature, the Map says its own words.</summary>
+        /// <summary>Why the player cannot jump to the neighbour system with this id (no drive yet, no way charted, no fuel cell); null: they can, from the arc that faces it. The feature that jumps puts it here; null: no such feature.</summary>
         public Func<Simulation, int, string, string> JumpNote { get; set; }
+
+        /// <summary>Where to fly for a jump to the neighbour system with this id: a point of the arc that faces it (sim, player, system); null: no arc leads there. The feature that jumps puts it here.</summary>
+        public Func<Simulation, int, string, Vec2?> JumpCourse { get; set; }
 
         /// <summary>How many jumps (= fuel cells) lead from the system the player is in to the system with this id (the feature that charts the stars puts it here; null: none says). 0: it is here; -1: no way (another galaxy, unknown).</summary>
         public Func<string, int> JumpsTo { get; set; }

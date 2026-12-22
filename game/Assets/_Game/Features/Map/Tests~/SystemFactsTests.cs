@@ -29,6 +29,17 @@ namespace GD.Features.Map.Tests
         }
 
         [Test]
+        public void WhoSaysHowManyAndTheNameTheyShare()
+        {
+            var t = Tuning();
+            Assert.That(SystemFacts.Who(new[] { "mili", "bigs", "midt", "kiter" }, t), Is.EqualTo("3 Wakeful"));
+            Assert.That(SystemFacts.Who(new[] { "mili", "drone" }, t), Is.EqualTo("2 enemies"));
+            Assert.That(SystemFacts.Who(new[] { "midt" }, t), Is.EqualTo(""));
+            Assert.That(t.FoeWord("frontier"), Is.EqualTo("calm until you shoot"));
+            Assert.That((t.AttackOnSight("badlands"), t.AttackOnSight("frontier")), Is.EqualTo((true, false)));
+        }
+
+        [Test]
         public void ARuleHasAShortNameInTheData()
         {
             var t = Tuning();

@@ -158,8 +158,10 @@ namespace GD.Features.Jump.View.Tests
             Press();
             Assert.That(JumpFeature.StateOf(root.Driver.Sim.World, 1).Value.Charging, Is.True);
             Assert.That(view.Key.GetComponentsInChildren<UnityEngine.UI.Image>(true), Has.Some.Property("name").EqualTo("Icon Stop"), "the key shows the stop mark while it charges");
-            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "narrows"), Is.EqualTo(jumps.Tuning.MapNote), "with the drive the Map says to jump from the arc");
-            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "fence"), Is.EqualTo(jumps.Tuning.NotNeighbour));
+            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "narrows"), Is.Null, "with the drive nothing stands in the way");
+            Assert.That(hud.Slots.JumpCourse(root.Driver.Sim, 1, "narrows"), Is.Not.Null, "and the Map can set a course to the arc");
+            Assert.That(hud.Slots.JumpCourse(root.Driver.Sim, 1, "fence"), Is.Null);
+            Assert.That(hud.Slots.JumpNote(root.Driver.Sim, 1, "fence"), Is.EqualTo(jumps.Tuning.Uncharted));
             Press();
             Assert.That((JumpFeature.StateOf(root.Driver.Sim.World, 1).Value.Charging, view.LineNotice), Is.EqualTo((false, JumpFeature.Stopped)));
         }

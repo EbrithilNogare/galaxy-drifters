@@ -74,6 +74,29 @@ namespace GD.Features.Jump.Sim
         /// <summary>Where a jump through an arc centred on <paramref name="degrees"/> arrives in the next system: in its arc that faces back (the same line on the map, the other way: + 180°), <see cref="JumpTuning.Arrive"/> of its radius from its star.</summary>
         public static Vec2 Arrival(JumpTuning t, Vec2 middle, float radius, double degrees) => middle + Direction(degrees + 180.0) * (t.Arrive * radius);
 
+        /// <summary>The point of a gate's arc a ship at <paramref name="pos"/> flies to: the nearest one whose straight way keeps a fifth of the system's radius off the star, else the one that keeps the most.
+        /// It stays 5 degrees inside the arc and half way across the ring.</summary>
+        public static Vec2 CourseTo(JumpTuning t, in JumpGate gate, in Place place, Vec2 pos)
+        {
+            const int steps = 24;
+            const float clear = .2f;
+            double half = Math.Max(0.0, t.ArcDegrees / 2.0 - 5.0);
+            var from = pos - place.Middle;
+            Vec2 best = default;
+            float bestFar = 0f, bestOff = -1f;
+            for (var i = 0; i <= steps; i++)
+            {
+                var to = Direction(gate.Degrees + half * (2.0 * i / steps - 1.0)) * ((t.RingStart + 1f) / 2f * place.Radius);
+                var way = to - from;
+                var far = way.Length;
+                var at = far > 0f ? Math.Max(0f, Math.Min(1f, -(from.X * way.X + from.Y * way.Y) / (far * far))) : 0f;
+                var off = Math.Min((from + way * at).Length, clear * place.Radius);   // how near the star the way comes, no more than what is enough
+                if (bestOff >= 0f && (off < bestOff || (off == bestOff && far >= bestFar))) continue;
+                best = to; bestFar = far; bestOff = off;
+            }
+            return place.Middle + best;
+        }
+
         /// <summary>The angle between two directions in degrees, -180 to 180.</summary>
         public static double Between(double a, double b)
         {

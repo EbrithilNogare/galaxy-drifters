@@ -1917,9 +1917,7 @@ window.GDD_DATA = {
    "hit": "Jump cancelled: the ship was hit.",
    "left": "Jump cancelled: the ship left the jump arc.",
    "stopped": "Jump cancelled.",
-   "mapNote": "Jump from the outer ring of your system, in the arc that faces this one.",
-   "uncharted": "No way is charted there yet: no jump arc leads to it.",
-   "notNeighbour": "Not next to your system: a jump goes only to a neighbour."
+   "uncharted": "No way is charted there yet: no jump arc leads to it."
   }
  ],
  "labgases": [
@@ -2798,7 +2796,6 @@ window.GDD_DATA = {
     560,
     380
    ],
-   "jumpNote": "No jump drive yet. Earth sends none.",
    "unchartedNote": "No charts of this galaxy yet.",
    "shake": 0.3,
    "kindNames": [
@@ -2910,6 +2907,44 @@ window.GDD_DATA = {
      "id": "midt",
      "text": "mining crew"
     }
+   ],
+   "quietWords": [
+    {
+     "id": "haven",
+     "text": "weapons locked"
+    }
+   ],
+   "foeWords": [
+    {
+     "id": "frontier",
+     "text": "calm until you shoot"
+    },
+    {
+     "id": "badlands",
+     "text": "attack on sight"
+    },
+    {
+     "id": "void",
+     "text": "attack on sight"
+    }
+   ],
+   "foeWordsShort": [
+    {
+     "id": "frontier",
+     "text": "calm"
+    },
+    {
+     "id": "badlands",
+     "text": "attack"
+    },
+    {
+     "id": "void",
+     "text": "attack"
+    }
+   ],
+   "onSight": [
+    "badlands",
+    "void"
    ],
    "otherPlayers": [
     "midt"

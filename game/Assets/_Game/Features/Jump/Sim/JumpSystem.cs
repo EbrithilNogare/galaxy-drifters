@@ -42,12 +42,21 @@ namespace GD.Features.Jump.Sim
             Uncharted = uncharted ?? Array.Empty<string>();
         }
 
-        /// <summary>Why the Map card of <paramref name="system"/> cannot jump there (the jump happens in flight): no drive yet; else an arc of this system leads there (jump from it), a neighbour has no arc yet, or it is no neighbour.</summary>
-        public string MapNote(World world, int ship, string system)
+        /// <summary>Why the ship cannot jump to the neighbour <paramref name="system"/>: no drive yet, no arc of this system leads there, or no fuel cell; null: it can, from the arc.</summary>
+        public string WhyNot(World world, int ship, string system)
         {
             if (!(drives.Has(ship) && drives.Get(ship).Owned)) return tuning.NoDrive;
-            foreach (var g in Gates) if (g.Target == system) return tuning.MapNote;
-            return Array.IndexOf(Uncharted, system) >= 0 ? tuning.Uncharted : tuning.NotNeighbour;
+            foreach (var g in Gates) if (g.Target == system) return CellsOf(world, ship) < 1 ? tuning.NoCell : null;
+            return tuning.Uncharted;
+        }
+
+        /// <summary>Where to fly for a jump to the neighbour <paramref name="system"/> (<see cref="JumpFeature.CourseTo"/>); null: no arc leads there, or the system has no circle.</summary>
+        public Vec2? CourseTo(World world, int ship, string system)
+        {
+            places ??= world.Find<Place>();
+            if (places == null || !places.Has(ship) || !world.Bodies.Has(ship) || !(places.Get(ship).Radius > 0f)) return null;
+            foreach (var g in Gates) if (g.Target == system) return JumpFeature.CourseTo(tuning, g, places.Get(ship), world.Bodies.Get(ship).Pos);
+            return null;
         }
 
         public void AddStores(World world)

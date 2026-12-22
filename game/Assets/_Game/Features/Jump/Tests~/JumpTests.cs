@@ -220,5 +220,34 @@ namespace GD.Features.Jump.Tests
             with.Step(100); bare.Step(100);
             Assert.That(with.Hash(), Is.EqualTo(bare.Hash()), "old replays and scenarios keep their hashes");
         }
+
+        [Test]
+        public void ACourseEndsInTheArcAndKeepsOffTheStar()
+        {
+            var place = new Place { Middle = new Vec2(10f, -5f), Radius = R };
+            foreach (var gate in Two)
+                for (var a = 0; a < 360; a += 15)
+                    foreach (var r in new[] { .1f, .5f, .9f })
+                    {
+                        var pos = place.Middle + JumpFeature.Direction(a) * (r * R);
+                        var to = JumpFeature.CourseTo(T, gate, place, pos);
+                        Assert.That(JumpFeature.GateAt(T, new[] { gate }, place, to), Is.EqualTo(0), $"from {a} degrees, {r}: in the arc");
+                        if (r < .3f) continue;   // already beside the star
+                        var nearest = float.MaxValue;
+                        for (var i = 0; i <= 200; i++) nearest = System.Math.Min(nearest, (pos + (to - pos) * (i / 200f) - place.Middle).Length);
+                        Assert.That(nearest, Is.GreaterThan(.1f * R), $"from {a} degrees, {r}: not through the star");
+                    }
+        }
+
+        [Test]
+        public void TheMapSaysWhyAJumpCannotBeMade()
+        {
+            var sim = Game(out var player, out _);
+            string Why(Simulation g, int p, string to = "narrows") => JumpFeature.Of(g).WhyNot(g.World, p, to);
+            Assert.That(Why(sim, player), Is.EqualTo(T.NoDrive));
+            Assert.That(Why(Owned(out var p1, out _), p1), Is.Null);
+            Assert.That(Why(Owned(out var p2, out _), p2, "fence"), Is.EqualTo(T.Uncharted));
+            Assert.That(Why(Owned(out var p3, out _, 0), p3), Is.EqualTo(T.NoCell), "said before the long flight to the arc");
+        }
     }
 }
