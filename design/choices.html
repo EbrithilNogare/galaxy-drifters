@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxy Drifters: design choices</title>
-<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures or short texts. The user picks one variant per slot and leaves a note; picks are saved. Topics: the look of the Missions screen.">
+<meta name="claude:search" content="Galaxy Drifters design choices: a page of numbered variants per open design question, each shown as pictures or short texts. The user picks one variant per slot and leaves a note; picks are saved. Topics: the pattern behind the menus, the look of the Missions screen.">
 <style>
 :root{--bg:#070d14;--panel:#0d1b27;--line:#1c4a5c;--cy:#5fe3ff;--tx:#dbe9f0;--dim:#7f98a5;--am:#ffb23d;--ok:#4ee0a0}
 *{box-sizing:border-box}
@@ -28,6 +28,11 @@ article.v.big{grid-column:1/-1}
 blockquote{white-space:pre-wrap;margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--cy);background:#08131c;font-size:15px}
 .grid.txt{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 article.v.big img{cursor:zoom-out}
+.pic{margin:0 0 8px}.pic span{display:block;color:var(--dim);font-size:12.5px;margin-bottom:3px}
+article.v .pic img.real,.now img.real{width:100%;height:420px;object-fit:none;object-position:4% 72%;display:block;border:1px solid #14323f;background:#000}
+article.v.big .pic{overflow:auto}article.v.big .pic img.real{width:auto;height:auto;max-width:none}
+article.v{min-width:0}
+.now{max-width:740px;margin-top:14px}
 article.v p{margin:6px 0 0;font-size:13.5px}
 article.v p b{color:var(--dim);font-weight:600;margin-right:6px}
 .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
@@ -47,17 +52,51 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 </header>
 <main id="topics"></main>
 <script>
-/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, judge, imgs {slot: file}. Add a topic = add an entry (and its pictures under pics/). */
-const TOPICS=[];
+/* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
+const TOPICS=[
+ {"id":"hatch","card":"#347","name":"The pattern behind the menus","q":"What replaces the faint diagonal lines behind every menu? All are drawn at the strength of today's lines on a real Missions screen, so look closely; the second picture of each is a stronger close-up.","now":["today-menu.webp","Today, real size"],"slots":[{"id":"menus","label":"Pick for the menus"}],"variants":[
+  {"id":"hull","name":"Hull plates","what":"Staggered ship plates with cut corners, hatches, vents.","build":"One tile, repeated (as the hatching is now), 128 x 72 units.","judge":"The ship round you. Calm, matches the notched frames.","pics":[["hull-menu.webp","Real size, real strength"],["hull-close.webp","Close up, about five times as strong"]]},
+  {"id":"rivets","name":"Rivet rows","what":"Double rows of rivets along the seams of big plates.","build":"One tile, repeated (as the hatching is now), 96 x 64 units.","judge":"Plain industrial. The dots are the weakest at this strength.","pics":[["rivets-menu.webp","Real size, real strength"],["rivets-close.webp","Close up, about five times as strong"]]},
+  {"id":"star","name":"Star chart","what":"Chart lines with ticks, small stars and a short charted route.","build":"One tile, repeated (as the hatching is now), 120 x 120 units.","judge":"Recommended if one pattern serves all menus: airy, leaves text alone.","pics":[["star-menu.webp","Real size, real strength"],["star-close.webp","Close up, about five times as strong"]]},
+  {"id":"orbit","name":"Orbits","what":"Planets on rings round a sun in the lower left corner.","build":"One picture or a few drawn circles, anchored to the corner; not a tile.","judge":"Never repeats, so it reads as a place. A small panel shows only a few arcs.","pics":[["orbit-menu.webp","Real size, real strength"],["orbit-close.webp","Close up, about five times as strong"]]},
+  {"id":"honey","name":"Honeycomb","what":"Hexagon cells like the badges, the level and the minimap.","build":"One tile, repeated (as the hatching is now), 111 x 96 units.","judge":"Fits the GUI at once, but it is the pattern most space games use.","pics":[["honey-menu.webp","Real size, real strength"],["honey-close.webp","Close up, about five times as strong"]]},
+  {"id":"ore","name":"Ore veins","what":"Cracks in rock with nuggets at their ends, as you mine them.","build":"One tile, repeated (as the hatching is now), 210 x 150 units.","judge":"The most about mining. Organic lines against a straight GUI.","pics":[["ore-menu.webp","Real size, real strength"],["ore-close.webp","Close up, about five times as strong"]]},
+  {"id":"circuit","name":"Circuit traces","what":"Board traces with 45 degree bends, pads and chips.","build":"One tile, repeated (as the hatching is now), 160 x 112 units.","judge":"The 45 degree bends echo the frame. Busy under long text.","pics":[["circuit-menu.webp","Real size, real strength"],["circuit-close.webp","Close up, about five times as strong"]]},
+  {"id":"blue","name":"Blueprint marks","what":"Drawing marks: a centre cross, measures, a section arrow, a deck outline.","build":"One tile, repeated (as the hatching is now), 240 x 160 units, small texts baked in.","judge":"Made for Fit: the shipyard drawing under your ship.","pics":[["blue-menu.webp","Real size, real strength"],["blue-close.webp","Close up, about five times as strong"]]},
+  {"id":"codes","name":"Sector codes","what":"Stencilled codes of sectors, docks and gates.","build":"One tile, repeated (as the hatching is now), 270 x 108 units, texts baked in.","judge":"Much character, but words behind words: the riskiest for reading.","pics":[["codes-menu.webp","Real size, real strength"],["codes-close.webp","Close up, about five times as strong"]]},
+  {"id":"net","name":"Cargo net","what":"A slack net with knots, as over the crates in a hold.","build":"One tile, repeated (as the hatching is now), 30 x 30 units.","judge":"Even and quiet, close to today's density. More fabric than metal.","pics":[["net-menu.webp","Real size, real strength"],["net-close.webp","Close up, about five times as strong"]]},
+  {"id":"radar","name":"Radar rings","what":"Range rings with degree ticks, a sweep and a few blips.","build":"One picture or drawn rings, anchored; not a tile.","judge":"Strong shape, big empty fields. A small panel shows only a part.","pics":[["radar-menu.webp","Real size, real strength"],["radar-close.webp","Close up, about five times as strong"]]},
+  {"id":"sun","name":"Sunlighter stars","what":"Eight-pointed stars that lock together, too perfect to be natural.","build":"One tile, repeated (as the hatching is now), 80 x 80 units.","judge":"Beautiful, but it gives the Sunlighters away early; better kept for their base.","pics":[["sun-menu.webp","Real size, real strength"],["sun-close.webp","Close up, about five times as strong"]]},
+  {"id":"solar","name":"Solar cells","what":"Panels of cells with cut corners on a truss, as on the stations.","build":"One tile, repeated (as the hatching is now), 100 x 74 units.","judge":"Clearly from this game. Its many level lines come close to rows of a table.","pics":[["solar-menu.webp","Real size, real strength"],["solar-close.webp","Close up, about five times as strong"]]},
+  {"id":"tread","name":"Deck tread","what":"Raised dashes of a non-slip deck plate.","build":"One tile, repeated (as the hatching is now), 18 x 18 units.","judge":"The closest to today: a quiet texture with a reason. Cheapest swap.","pics":[["tread-menu.webp","Real size, real strength"],["tread-close.webp","Close up, about five times as strong"]]},
+  {"id":"rocks","name":"Asteroid field","what":"Outlines of the low poly rocks you mine, big and small.","build":"One tile, repeated (as the hatching is now), 250 x 180 units.","judge":"Playful and from the game's own models. Empty panels look good with it.","pics":[["rocks-menu.webp","Real size, real strength"],["rocks-close.webp","Close up, about five times as strong"]]},
+  {"id":"truss","name":"Station truss","what":"Girders with braces and nodes, and a cable duct between them.","build":"One tile, repeated (as the hatching is now), 56 x 84 units.","judge":"Bands across the panel; can fight with table rows.","pics":[["truss-menu.webp","Real size, real strength"],["truss-close.webp","Close up, about five times as strong"]]},
+  {"id":"lanes","name":"Flight lanes","what":"Arrows and dashes painted on a landing deck.","build":"One tile, repeated (as the hatching is now), 96 x 60 units.","judge":"Has a direction, so it pulls the eye to the right.","pics":[["lanes-menu.webp","Real size, real strength"],["lanes-close.webp","Close up, about five times as strong"]]},
+  {"id":"grav","name":"Gravity map","what":"Height lines round heavy bodies, as a pilot would chart them.","build":"One tile, repeated (as the hatching is now), 250 x 180 units, baked from numbers.","judge":"Soft and rich, the least like a grid. Suits the Map.","pics":[["grav-menu.webp","Real size, real strength"],["grav-close.webp","Close up, about five times as strong"]]},
+  {"id":"hole","name":"Black hole","what":"A chart grid that twists round a black hole.","build":"One picture (about 900 x 500 units), anchored; not a tile.","judge":"The most dramatic; it wants an empty lower left, which Missions has.","pics":[["hole-menu.webp","Real size, real strength"],["hole-close.webp","Close up, about five times as strong"]]},
+  {"id":"glyphs","name":"Alien pages","what":"Lines of writing from the books you collect, two scripts.","build":"One tile, repeated (as the hatching is now), 206 x 120 units.","judge":"A mystery to notice. Needs the final signs of the languages.","pics":[["glyphs-menu.webp","Real size, real strength"],["glyphs-close.webp","Close up, about five times as strong"]]},
+  {"id":"set","name":"A pattern per menu","what":"Missions: star chart. Settings: circuit traces. Achievements: honeycomb. Fit: blueprint marks. Lab: alien pages.","build":"The same code with the tile named per screen; five tiles instead of one.","judge":"Recommended overall: each room gets its own wall. The Lab shows only a strip of it, its 3D room covers the panel. Swap any of them in the note.","pics":[["set-missions.webp","Missions, real strength","4% 72%"],["set-settings.webp","Settings, real strength","49% 36%"],["set-achievements.webp","Achievements, real strength","49% 36%"],["set-fit.webp","Fit, real strength","4% 6%"],["set-lab.webp","Lab, real strength","4% 4%"]]}]},
+{id:'missions-look',card:'#304',name:'Missions: which look?',
+ q:'You said Missions has a different style from the other menus and wastes the screen. Four ways to make it a game menu, drawn with the game\'s own models and texts (sketches, not game pictures). Recommended: A, the holo table: it shows where to go and why at one look, and it is a 3D room like the Lab, Trade and the Garage.',
+ slots:[{id:'look',label:'Pick the look',img:'screen'}],
+ variants:[
+  {id:'table',name:'Holo table (recommended)',what:'A round table projects the system: your course, the place, Earth Station and your contracts stand on it as small models with plates on pins, like the Lab. The chosen order is the card on the right.',judge:'Best answer to "where do I go?". Needs one new 3D model (the table); a mission in another system shows that system.'},
+  {id:'hall',name:'Order hall',what:'Every order stands as its thing on a pedestal: the parts, the iron, later the enemy to hunt. The chosen one turns on the big disc.',judge:'The same room language as Trade, so the least new work with 3D. It does not show the way there, and iron contracts look alike.'},
+  {id:'target',name:'Live target',what:'The whole screen is the thing the order is about, large and in space; the words lie over it on the left, the other orders as tiles along the bottom.',judge:'The strongest mood, best for story missions. Weak for "500 iron".'},
+  {id:'slips',name:'Small slips',what:'A panel only as big as its content, the game stays visible beside it. The chosen order with its picture on top, the others as slips under it.',judge:'The smallest and fastest. Still flat, the least like the 3D menus.'}
+ ]}
+];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const picks={};let db=null;
 function build(){
+ const pic=(t,p)=>{const f=el('div','pic');f.append(el('span','',p[1]));const i=el('img',p[0].includes('-close')?'':'real');i.loading='lazy';i.alt=p[1];i.src='pics/'+t.id+'/'+p[0];if(p[2])i.style.objectPosition=p[2];f.append(i);return f;};
  for(const t of TOPICS){
   const sec=el('section','topic');sec.id=t.id;
   sec.append(el('h2','',t.card+'  '+t.name),el('p','muted',t.q));
   const sum=el('div','sum');sum.id='sum-'+t.id;sec.append(sum);
+  if(t.now){const n=pic(t,t.now);n.classList.add('now');sec.append(n);}
   for(const s of t.slots){
    sec.append(el('div','slot',s.label));
    const grid=el('div','grid'+(t.variants[0].texts?' txt':''));
@@ -65,9 +104,11 @@ function build(){
     const a=el('article','v');a.id=t.id+'-'+s.id+'-'+v.id;
     const h=el('h3');h.append(el('i','',String.fromCharCode(65+i)),document.createTextNode(v.name));a.append(h);
     if(v.texts){const q=el('blockquote','',v.texts[s.id]);a.append(q);}
+    else if(v.pics)for(const p of v.pics){const f=pic(t,p);f.lastChild.alt=v.name+', '+p[1];f.lastChild.addEventListener('click',()=>a.classList.toggle('big'));a.append(f);}
     else{const img=el('img');img.loading='lazy';img.alt=v.name+', '+s.label;img.src='pics/'+t.id+'/'+v.id+'-'+s.img+'.png';
     img.addEventListener('click',()=>a.classList.toggle('big'));a.append(img);}
     if(v.what){const p1=el('p');p1.append(el('b','',v.texts?'Tone':'Look'),document.createTextNode(v.what));a.append(p1);}
+    if(v.build){const p3=el('p');p3.append(el('b','','Built as'),document.createTextNode(v.build));a.append(p3);}
     if(v.judge){const p2=el('p');p2.append(el('b','','Verdict'),document.createTextNode(v.judge));a.append(p2);}
     const row=el('div','row');const b=el('button','pk','Pick '+v.name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>save(t.id+'-'+s.id,{variant:(picks[t.id+'-'+s.id]||{}).variant===v.id?'':v.id}));row.append(b);a.append(row);
     grid.append(a);
