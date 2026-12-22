@@ -1,0 +1,21 @@
+{
+    "name": "GD.Features.Skills.Editor",
+    "rootNamespace": "GD.Features.Skills.Editor",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Skills.Sim",
+        "GD.App.View",
+        "GD.EditorTools",
+        "GD.Features.Hud.View",
+        "GD.Features.Hud.Editor",
+        "GD.Features.Levels.Sim",
+        "GD.Features.Skills.View"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

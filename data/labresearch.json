@@ -1,7 +1,4 @@
 [
-  { "id": "faster1", "name": "Faster collecting I",   "from": "lab",  "minutes": 120,  "level": 1,  "gather": 15 },
-  { "id": "faster2", "name": "Faster collecting II",  "from": "lab",  "minutes": 480,  "level": 8,  "gather": 15, "after": "faster1" },
-  { "id": "faster3", "name": "Faster collecting III", "from": "lab",  "minutes": 1440, "level": 15, "gather": 20, "after": "faster2" },
   { "id": "krett",   "name": "Krett language",        "from": "book", "minutes": 240,  "level": 1 },
   { "id": "wenna",   "name": "Wenna language",        "from": "book", "minutes": 240,  "level": 1 },
   { "id": "oolm",    "name": "Oolm language",         "from": "book", "minutes": 480,  "level": 1 },

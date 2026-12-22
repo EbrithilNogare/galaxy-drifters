@@ -103,6 +103,11 @@ namespace GD.Features.Skills.Sim
         public void Load(Simulation sim, int player, SaveData from, long unixNow)
         {
             var t = Fresh();
+            foreach (var id in from.Lab.Done)   // the lab's old gather research became the gas skills
+            {
+                var i = plan.IndexOf(id == "faster1" ? "build-1" : id == "faster2" ? "build-2" : id == "faster3" ? "build-5" : null);
+                if (i >= 0 && !t.Known[i]) { t.Known[i] = true; t.Count++; }
+            }
             foreach (var id in from.Skills.Learned)
             {
                 var i = plan.IndexOf(id);

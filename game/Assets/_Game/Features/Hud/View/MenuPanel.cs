@@ -8,13 +8,13 @@ using UnityEngine.UI;
 
 namespace GD.Features.Hud.View
 {
-    /// <summary>One button of the menu: its id (also the icon's), the name of its screen, what pointing at it says, and whether it only exists over a station.</summary>
+    /// <summary>One button of the menu: its id (the icon's too unless it names one), the name of its screen, what pointing at it says, and whether it only exists over a station.</summary>
     readonly struct MenuEntry
     {
-        public readonly string Id, Title, Hint;
+        public readonly string Id, Title, Hint, Icon;
         public readonly bool AtStation;
 
-        public MenuEntry(string id, string title, string hint, bool atStation = false) { Id = id; Title = title; Hint = hint; AtStation = atStation; }
+        public MenuEntry(string id, string title, string hint, bool atStation = false, string icon = null) { Id = id; Icon = icon ?? id; Title = title; Hint = hint; AtStation = atStation; }
     }
 
     /// <summary>Shows the name of a button while the pointer is on it (a plate under the row).</summary>
@@ -43,8 +43,8 @@ namespace GD.Features.Hud.View
             new MenuEntry("Settings", "Settings", "Settings"),
         };
 
-        /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it), for the frame's title and icon.</summary>
-        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Galaxy map") };
+        /// <summary>The screens that have no key in the row (the Map: a press on the round map opens it; Skills: the Lab's research desk does), for the frame's title and icon.</summary>
+        static readonly MenuEntry[] Others = { new MenuEntry("Map", "Map", "Galaxy map"), new MenuEntry("Skills", "Skills", "Your skills", icon: "Lab") };
 
         /// <summary>The entry of a screen by its id, a key of the row or not; false when none has it.</summary>
         public static bool Find(string id, out MenuEntry entry)

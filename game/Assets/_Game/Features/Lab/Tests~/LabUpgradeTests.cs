@@ -139,29 +139,18 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
-        public void ResearchRunsOneTopicAtATimeInOrderAndTheGatherBonusAppliesWhenItIsDone()
+        public void ResearchRunsOneTopicAtATime()
         {
             var room = Room();
-            Assert.That(Run(room, "lab.study:faster1"), Is.Null);
-            Assert.That((room.ResLeft, room.ResTopic), Is.EqualTo((216000, room.Plan.TopicOf("faster1"))), "120 minutes");
-            Assert.That(Run(room, "lab.study:faster1"), Is.EqualTo("Another topic is being studied."));
-            room.Advance(215999);
-            Assert.That(room.GatherPercent, Is.EqualTo(0));
+            foreach (var id in new[] { "krett", "wenna" }) Assert.That(Run(room, "lab.book:" + id), Is.Null);
+            Assert.That(Run(room, "lab.study:krett"), Is.Null);
+            Assert.That(Run(room, "lab.study:wenna"), Is.EqualTo("Another topic is being studied."));
+            room.Advance(240 * 1800 - 1);
+            Assert.That(room.ResTopic, Is.EqualTo(room.Plan.TopicOf("krett")));
             room.Advance(1);
-            Assert.That((room.GatherPercent, room.Done, room.ResTopic), Is.EqualTo((15, "Faster collecting I is done.", -1)));
-            Assert.That(Run(room, "lab.study:faster1"), Is.EqualTo("You know that already."));
-            Assert.That(Run(room, "lab.study:faster2", rank: 8), Is.Null, "the one before it is done");
-            room.Advance(LabPlan.Ticks(480, 80, 1) + 0L);
-            Assert.That(room.GatherPercent, Is.EqualTo(30));
-            Assert.That(Run(room, "lab.study:faster3", rank: 14), Is.EqualTo("Needs level 15."));
-        }
-
-        [Test]
-        public void ATopicNeedsItsOrderBeforeItsLevelOrItsBook()
-        {
-            var room = Room();
-            Assert.That(Run(room, "lab.study:faster2", rank: 8), Is.EqualTo("Finish Faster collecting I first."));
-            Assert.That(Run(room, "lab.study:faster3", rank: 20), Is.EqualTo("Finish Faster collecting II first."));
+            Assert.That((room.Done, room.ResTopic), Is.EqualTo(("Krett language is done.", -1)));
+            Assert.That(Run(room, "lab.study:krett"), Is.EqualTo("You know that already."));
+            Assert.That(Run(room, "lab.study:wenna"), Is.Null);
         }
 
         [Test]
@@ -173,7 +162,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(Run(room, "lab.study:krett"), Is.Null);
             Assert.That((room.ResLeft, room.Owned[room.Plan.TopicOf("krett")]), Is.EqualTo((240 * 1800, false)), "240 minutes; the book is gone");
             room.Advance(240 * 1800);
-            Assert.That((room.Finished[room.Plan.TopicOf("krett")], room.GatherPercent), Is.EqualTo((true, 0)), "a language gathers nothing");
+            Assert.That(room.Finished[room.Plan.TopicOf("krett")], Is.True);
             Assert.That(Run(room, "lab.book:krett"), Is.EqualTo("You know that already."));
             Assert.That(Run(room, "lab.drop:teeth"), Is.Null);
             Assert.That(Run(room, "lab.study:teeth"), Is.Null);

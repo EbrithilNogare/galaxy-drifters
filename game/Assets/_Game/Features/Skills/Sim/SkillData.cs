@@ -22,10 +22,12 @@ namespace GD.Features.Skills.Sim
     {
         public string Id { get; }
         public string Name { get; }
+        /// <summary>Its picture on the honeycomb (GD.UI Icons).</summary>
+        public string Icon { get; }
 
         public SkillStat(Fields f)
         {
-            Id = f.String("id"); Name = f.String("name");
+            Id = f.String("id"); Name = f.String("name"); Icon = f.String("icon");
             if (Array.IndexOf(Perks.Ids(), Id) < 0) throw f.Bad("id", $"is \"{Id}\", which no perk of the game has");
         }
 
@@ -43,6 +45,8 @@ namespace GD.Features.Skills.Sim
         public string Name { get; }
         public string Says { get; }
         public string Big { get; }
+        /// <summary>A big skill's picture; a small one has its stat's.</summary>
+        public string Icon { get; }
         /// <summary>Its place: the honeycomb's two axes (east, south-east); the sign is 0, 0.</summary>
         public int Q { get; }
         public int R { get; }
@@ -64,7 +68,7 @@ namespace GD.Features.Skills.Sim
                 if (Step == 0 || Step < -50 || Step > 50) throw f.Bad("step", $"is {Step}, must be -50 to 50 and not 0");
                 return;
             }
-            Name = f.String("name"); Says = f.String("says");
+            Name = f.String("name"); Says = f.String("says"); Icon = f.String("icon");
             if (f.Has("big"))
             {
                 Big = f.String("big");

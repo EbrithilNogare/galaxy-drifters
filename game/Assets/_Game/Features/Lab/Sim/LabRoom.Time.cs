@@ -102,7 +102,6 @@ namespace GD.Features.Lab.Sim
         void FinishResearch()
         {
             Finished[ResTopic] = true;
-            GatherPercent += Plan.TopicGather[ResTopic];
             var text = Plan.TopicName[ResTopic] + " is done.";
             ResTopic = -1; ResLeft = 0;
             Finish(text);

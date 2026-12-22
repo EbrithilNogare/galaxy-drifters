@@ -26,7 +26,8 @@ namespace GD.Features.Lab.Editor
                 root.Driver.Step(2);
                 sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
                 sim.Send(new Command(LabFeature.CraftOf("cell"), 1));
-                sim.Send(new Command(LabFeature.StudyOf("faster1"), 1));
+                sim.Send(new Command(LabFeature.BookOf("krett"), 1));
+                sim.Send(new Command(LabFeature.StudyOf("krett"), 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(LabFeature.AwayOf(40 * 60), 1));   // forty minutes: both cells are done, the research still runs
                 root.Driver.Step(2);

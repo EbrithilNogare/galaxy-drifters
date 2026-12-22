@@ -25,7 +25,7 @@ namespace GD.Features.Lab.Sim
         /// <summary>Per topic: done, and the book or drop for it that is owned (taken when the topic starts).</summary>
         public readonly bool[] Finished, Owned;
         /// <summary>The percent every collector gathers more, from the research that is done; the place the lab is in (a number of <see cref="LabPlan.PlaceId"/>).</summary>
-        public int GatherPercent, Place;
+        public int Place;
         /// <summary>What the pilot's skills change, in percent (Core's <see cref="Perks"/>, read before every tick): not part of the lab's state.</summary>
         public int SkillGas, SkillTank, SkillCraft, SkillStudy, SkillUpgrade;
         /// <summary>The lab works this long while the game is closed: the data's hours, twice that with the skill.</summary>
@@ -53,7 +53,7 @@ namespace GD.Features.Lab.Sim
             for (int g = 0; g < Plan.Gases; g++) Level[g] = Plan.Opens[g] <= 1 ? 1 : 0;
             for (int m = 0; m < LabPlan.Machines; m++) Level[Plan.MachinePart(m)] = 1;
             for (int g = 0; g < Plan.Gases; g++) Gas[g] = Level[g] > 0 ? Math.Min((long)Plan.StartGas[g] * LabPlan.Unit, Capacity(g)) : 0;
-            Cells = Parts = QueueCount = CraftLeft = UpTo = UpLeft = ResLeft = GatherPercent = Refused = DoneCount = 0;
+            Cells = Parts = QueueCount = CraftLeft = UpTo = UpLeft = ResLeft = Refused = DoneCount = 0;
             UpPart = ResTopic = -1;
             Message = Done = null;
             Place = Plan.Haven;
@@ -70,8 +70,8 @@ namespace GD.Features.Lab.Sim
         /// <summary>What the tank holds at a level, in whole units.</summary>
         public long TankAt(int gas, int level) => (long)Plan.Tank[gas][level - 1] * (100 + SkillTank) / 100;
         public int Units(int gas) => (int)(Gas[gas] / LabPlan.Unit);
-        /// <summary>Sub-units one tick gathers into this tank: rate × place percent × (100 + research percent).</summary>
-        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + GatherPercent + SkillGas);
+        /// <summary>Sub-units one tick gathers into this tank: rate × place percent × (100 + the skills' percent).</summary>
+        public long Gain(int gas) => Level[gas] == 0 ? 0 : (long)Plan.Rate[gas][Level[gas] - 1] * Plan.PlacePercent[Place] * (100 + SkillGas);
         /// <summary>Ticks until this tank is full at the rate it gathers now (rounded up): 0 when it is full or shut, -1 when it gathers nothing (the Lab screen says "Full in ..." from it).</summary>
         public long TicksToFull(int gas)
         {
@@ -100,7 +100,7 @@ namespace GD.Features.Lab.Sim
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)Cells << 32) | (uint)Parts), ((ulong)(uint)QueueCount << 32) | (uint)CraftLeft);
             for (int i = 0; i < QueueCount; i++) h = SimHash.Mix(h, (ulong)(uint)Queue[i]);
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)UpPart << 32) | (uint)UpTo), ((ulong)(uint)UpLeft << 32) | (uint)ResTopic);
-            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)ResLeft << 32) | (uint)GatherPercent), ((ulong)(uint)Place << 32) | (uint)DoneCount);
+            h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)ResLeft << 32) | (uint)SkillGas), ((ulong)(uint)Place << 32) | (uint)DoneCount);
             for (int t = 0; t < Finished.Length; t++) h = SimHash.Mix(h, (Finished[t] ? 1UL : 0UL) | (Owned[t] ? 2UL : 0UL));
             return SimHash.Text(SimHash.Text(SimHash.Mix(h, ((ulong)(uint)Refused << 32) | (uint)Version), Message), Done);
         }
@@ -123,7 +123,7 @@ namespace GD.Features.Lab.Sim
             return Json.Obj().Add("levels", levels).Add("gas", gas).Add("queue", queue).Add("craftLeft", Json.Of(QueueCount > 0 ? CraftLeft : 0))
                 .Add("upgrade", UpPart < 0 ? Json.Null() : Json.Obj().Add("part", Json.Of(Plan.PartId(UpPart))).Add("to", Json.Of(UpTo)).Add("left", Json.Of(UpLeft)))
                 .Add("research", ResTopic < 0 ? Json.Null() : Json.Obj().Add("topic", Json.Of(Plan.TopicId[ResTopic])).Add("left", Json.Of(ResLeft)))
-                .Add("done", done).Add("owned", owned).Add("gather", Json.Of(GatherPercent)).Add("place", Json.Of(Plan.PlaceId[Place]))
+                .Add("done", done).Add("owned", owned).Add("gather", Json.Of(SkillGas)).Add("place", Json.Of(Plan.PlaceId[Place]))
                 .Add("note", Json.Of(Done ?? "")).Add("noted", Json.Of(DoneCount)).Add("refused", Json.Of(Refused)).Add("message", Json.Of(Message ?? ""));
         }
     }

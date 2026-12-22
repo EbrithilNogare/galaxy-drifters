@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "lab",
-  "note": "The lab in a whole new game, in hours at a time: 8 hours away on top of the start gas (40 hydrogen, 10 helium) fill what 8 hours gather (hydrogen 60 an hour, helium 30 in a normal zone, x1.2 here; the hydrogen tank is full, helium 298 of 300), two fuel cells are queued (40 hydrogen and 10 helium each, paid when queued) and crafted in 2 minutes each, Core's Cells holds them; faster collecting I is studied (120 minutes, done inside the next 8 hours away), the tanks are full again, two more cells are paid and then one more hour away gathers 69 hydrogen, not 60: the bonus of the research (+15 percent) applied. Every number is the Sim's.",
+  "note": "The lab in a whole new game, in hours at a time: 8 hours away on top of the start gas (40 hydrogen, 10 helium) fill what 8 hours gather (hydrogen 60 an hour, helium 30 in a normal zone, x1.2 here; the hydrogen tank is full, helium 298 of 300), two fuel cells are queued (40 hydrogen and 10 helium each, paid when queued) and crafted in 2 minutes each, Core's Cells holds them; the Krett language is studied from its book (240 minutes, done inside the next 8 hours away), the tanks are full again, two more cells are paid and then one more hour away gathers 72 more. Every number is the Sim's.",
   "start": {
     "seed": 1
   },
@@ -133,7 +133,14 @@
     {
       "at": 7280,
       "command": {
-        "type": "lab.study:faster1",
+        "type": "lab.book:krett",
+        "entity": 1
+      }
+    },
+    {
+      "at": 7280,
+      "command": {
+        "type": "lab.study:krett",
         "entity": 1
       }
     },
@@ -141,7 +148,7 @@
       "at": 7282,
       "expect": {
         "path": "entities[id=1].lab.research.topic",
-        "value": "faster1"
+        "value": "krett"
       }
     },
     {
@@ -155,14 +162,7 @@
       "at": 7290,
       "expect": {
         "path": "entities[id=1].lab.done[0]",
-        "value": "faster1"
-      }
-    },
-    {
-      "at": 7290,
-      "expect": {
-        "path": "entities[id=1].lab.gather",
-        "value": 15
+        "value": "krett"
       }
     },
     {
@@ -232,7 +232,7 @@
       "at": 7300,
       "expect": {
         "path": "entities[id=1].lab.gas.hydrogen",
-        "value": 500,
+        "value": 492,
         "tolerance": 0.1
       }
     },

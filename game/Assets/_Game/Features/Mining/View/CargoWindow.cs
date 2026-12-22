@@ -168,6 +168,7 @@ namespace GD.Features.Mining.View
                 Color32 colour = Palette.Hex(Resource.Find(view.Data, ore).Color);
                 var dim = chosen != null && chosen != ore;
                 img.sprite = Frames.Hex(size, new FrameStyle(Shade(colour, dim ? .3f : 1.15f), Shade(colour, dim ? .18f : .62f)));
+                img.alphaHitTestMinimumThreshold = .1f;
                 img.gameObject.AddComponent<Press>().Do = _ => Choose(ore);
             }
         }

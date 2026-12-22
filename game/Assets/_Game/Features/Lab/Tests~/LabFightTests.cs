@@ -26,12 +26,13 @@ namespace GD.Features.Lab.Tests
         [TestCase("lab.upgrade:helium")]
         [TestCase("lab.craft:cell")]
         [TestCase("lab.unqueue:0")]
-        [TestCase("lab.study:faster1")]
+        [TestCase("lab.study:krett")]
         public void EveryOrderIsRefusedInAFightAndGoesThroughAfter(string order)
         {
             var sim = Game(out var ship, rank: 20, lode: 100000);
             var room = RoomOf(sim, ship);
             Fill(room, "hydrogen", 300); Fill(room, "helium", 300);
+            room.Owned[room.Plan.TopicOf("krett")] = true;
             if (order == "lab.unqueue:0") { sim.Send(new Command("lab.craft:cell", ship)); sim.Step(); }
             sim.World.Ships.Get(ship).CombatUntil = sim.Tick + 100;   // Combat sets it when the ship is hit or while its guns fire
             var version = room.Version;

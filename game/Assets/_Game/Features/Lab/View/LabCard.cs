@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.View;
 using GD.Features.Lab.Sim;
 using GD.UI;
 using UnityEngine;
@@ -14,6 +15,9 @@ namespace GD.Features.Lab.View
     public sealed partial class LabScreen
     {
         static readonly FrameStyle Solid = new FrameStyle(Palette.Chosen, Palette.Hex("#2e1a0aff"));   // the Chosen style, solid: the room never shows through words
+        /// <summary>The menu screen of the skill honeycomb, when some feature has one: the desk leads to it.</summary>
+        const string SkillScreen = "Skills";
+        bool SkillPoint => view.Hud.HasBadge(SkillScreen, Sim, view.Player);
         RectTransform cardBody;
         float cx, cy, cardInner;
         Rect cardRect;
@@ -141,7 +145,7 @@ namespace GD.Features.Lab.View
             if (room.Level[g] == 0) { Words("Opens at level " + plan.Opens[g] + ".", Palette.Dim); return; }
             Live(r => r.Units(g) + "/" + (int)(r.Capacity(g) / LabPlan.Unit) + "  +" + LabText.PerHour(r, g, r.Level[g]) + "/H", Palette.Text);
             Live(r => { var t = r.TicksToFull(g); return t == 0 ? "The tank is full." : t < 0 ? "Not gathering." : "Full in " + LabText.Time(t); }, Palette.Good);
-            Words("Place " + plan.PlaceId[room.Place] + " x" + (plan.PlacePercent[room.Place] / 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", research +" + room.GatherPercent + " %", Palette.Dim);
+            Words("Place " + plan.PlaceId[room.Place] + " x" + (plan.PlacePercent[room.Place] / 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", skills +" + room.SkillGas + " %", Palette.Dim);
             Gap();
         }
 
@@ -202,6 +206,7 @@ namespace GD.Features.Lab.View
         void Topics(LabRoom room)
         {
             var plan = room.Plan;
+            if (view.Hud.ScreenOf(SkillScreen) != null) { Row("Skills", Palette.Text, "Open", () => ScreenRemote.Open?.Invoke(SkillScreen, -1f, null), true, SkillPoint ? "You have a point to spend" : "A point with every level", SkillPoint ? Palette.Chosen : (Color32?)null); Gap(); }
             for (var t = 0; t < plan.Topics; t++)
             {
                 var topic = t;
@@ -225,8 +230,6 @@ namespace GD.Features.Lab.View
             var plan = room.Plan;
             if (room.Finished[t]) return "Done";
             if (PlayerLevel() < plan.TopicLevel[t]) return "Needs level " + plan.TopicLevel[t];
-            var before = plan.TopicAfter[t];
-            if (before >= 0 && !room.Finished[before]) return "After " + plan.TopicName[before];
             if (plan.TopicFrom[t] == LabPlan.FromBook && !room.Owned[t]) return "Needs a book";
             if (plan.TopicFrom[t] == LabPlan.FromDrop && !room.Owned[t]) return "Needs a drop";
             return null;

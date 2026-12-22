@@ -59,14 +59,14 @@ namespace GD.Features.Lab.Tests
         }
 
         [Test]
-        public void TheZoneMultipliesTheRateAndTheResearchBonusAddsToIt()
+        public void TheZoneMultipliesTheRateAndTheSkillsAddToIt()
         {
             var room = Dry();
             room.Place = room.Plan.PlaceOf("frontier");
             room.Advance(Hour);
             Assert.That(room.Gas[0], Is.EqualTo(72 * LabPlan.Unit), "Frontier x1.2");
             room = Dry();
-            room.Place = room.Plan.PlaceOf("badlands"); room.GatherPercent = 15;
+            room.Place = room.Plan.PlaceOf("badlands"); room.SkillGas = 15;
             room.Advance(Hour);
             Assert.That(room.Gas[0], Is.EqualTo(111_780_000_000L), "60 x 1.5 x 1.15 = 103.5 units, exactly");
             Assert.That(room.Plan.PlaceOf("void"), Is.Not.EqualTo(room.Plan.Haven));
@@ -81,7 +81,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(LabPlan.Ticks(2, 85, 2), Is.EqualTo(3060));
             Assert.That(LabPlan.Ticks(2, 85, 3), Is.EqualTo(2601));
             Assert.That(LabPlan.Ticks(20, 85, 5), Is.EqualTo(18792), "36000 x 0.85^4 = 18792.2");
-            Assert.That(LabPlan.Ticks(120, 80, 3), Is.EqualTo(138240), "faster1 at desk level 3: 216000 x 0.64");
+            Assert.That(LabPlan.Ticks(120, 80, 3), Is.EqualTo(138240), "two hours at desk level 3: 216000 x 0.64");
             Assert.That(LabPlan.Ticks(1, 1, 9), Is.EqualTo(1), "never under one tick");
             var room = Room();
             room.Level[room.Plan.PartOf("crafter")] = 2;
@@ -89,9 +89,9 @@ namespace GD.Features.Lab.Tests
             Run(room, "lab.craft:cell");
             Assert.That(room.CraftLeft, Is.EqualTo(3060));
             room.Level[room.Plan.PartOf("desk")] = 2;
-            room.Owned[room.Plan.TopicOf("faster1")] = false;
-            Run(room, "lab.study:faster1");
-            Assert.That(room.ResLeft, Is.EqualTo(172800), "faster1 is 120 minutes, x0.8 at desk level 2");
+            room.Owned[room.Plan.TopicOf("krett")] = true;
+            Run(room, "lab.study:krett");
+            Assert.That(room.ResLeft, Is.EqualTo(345600), "a language is 240 minutes, x0.8 at desk level 2");
         }
 
         [Test]
@@ -166,9 +166,9 @@ namespace GD.Features.Lab.Tests
             {
                 new[] { "lab.craft:rocket", "The crafter cannot make that." }, new[] { "lab.craft:cell", "Not enough hydrogen." }, new[] { "lab.unqueue:0", "There is no such job." },
                 new[] { "lab.unqueue:-1", "There is no such job." }, new[] { "lab.unqueue:x", "There is no such job." }, new[] { "lab.study:nothing", "The lab knows no such topic." },
-                new[] { "lab.study:krett", "You need its book first." }, new[] { "lab.study:teeth", "You need one of its drops first." }, new[] { "lab.study:faster2", "Needs level 8." },
+                new[] { "lab.study:krett", "You need its book first." }, new[] { "lab.study:teeth", "You need one of its drops first." },
                 new[] { "lab.upgrade:warp", "The lab has nothing called that." }, new[] { "lab.upgrade:neon", "Neon collector is not open yet." },
-                new[] { "lab.upgrade:hydrogen", "Not enough hydrogen." }, new[] { "lab.book:faster1", "That is not a book of ours." }, new[] { "lab.drop:krett", "That is not a drop we study." },
+                new[] { "lab.upgrade:hydrogen", "Not enough hydrogen." }, new[] { "lab.book:teeth", "That is not a book of ours." }, new[] { "lab.drop:krett", "That is not a drop we study." },
                 new[] { "lab.away:soon", "That is not a time." }, new[] { "lab.away:-5", "That is not a time." },
             };
             var refused = 0;

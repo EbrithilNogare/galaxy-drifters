@@ -36,7 +36,6 @@ namespace GD.Features.Lab.Sim
             foreach (var id in s.Done) { var t = Plan.TopicOf(id); if (t >= 0) Finished[t] = true; }
             foreach (var id in s.Books) Own(id, LabPlan.FromBook);
             foreach (var id in s.Drops) Own(id, LabPlan.FromDrop);
-            for (int t = 0; t < Plan.Topics; t++) if (Finished[t]) GatherPercent += Plan.TopicGather[t];
             foreach (var id in s.Queue)
             {
                 var r = Plan.RecipeOf(id);

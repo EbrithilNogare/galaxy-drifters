@@ -96,9 +96,8 @@ namespace GD.Features.Lab.Sim
         public static Topic<Recipe> Topic() => new Topic<Recipe>("labrecipes", f => new Recipe(f));
     }
 
-    /// <summary>A research topic, one entry of data/labresearch.json. <see cref="From"/> says what starts it: the lab itself, a book (command <c>lab.book</c>) or an alien drop; <see cref="Gather"/> is the percent it adds
-    /// to every collector's rate when it is done (0 for a topic that only unlocks something), <see cref="After"/> the topic that must be done first (null: none).</summary>
-    public sealed class Research : IEntry, ILinks
+    /// <summary>A research topic, one entry of data/labresearch.json. <see cref="From"/> says what starts it: the lab itself, a book (command <c>lab.book</c>) or an alien drop.</summary>
+    public sealed class Research : IEntry
     {
         public const string FromLab = "lab", FromBook = "book", FromDrop = "drop";
 
@@ -107,24 +106,13 @@ namespace GD.Features.Lab.Sim
         public string From { get; }
         public int Minutes { get; }
         public int Level { get; }
-        public int Gather { get; }
-        public string After { get; }
 
         public Research(Fields f)
         {
             Id = f.String("id"); Name = f.String("name"); From = f.String("from"); Minutes = f.Int("minutes"); Level = f.Int("level");
-            Gather = f.Has("gather") ? f.Int("gather") : 0;
-            After = f.Has("after") ? f.String("after") : null;
             if (From != FromLab && From != FromBook && From != FromDrop) throw f.Bad("from", $"is \"{From}\", must be lab, book or drop");
             if (Minutes < 1 || Minutes > 100000) throw f.Bad("minutes", $"is {Minutes}, must be 1 to 100000");
             if (Level < 1 || Level > 1000) throw f.Bad("level", $"is {Level}, must be 1 to 1000");
-            if (Gather < 0 || Gather > 1000) throw f.Bad("gather", $"is {Gather}, must be 0 to 1000");
-            if (After == Id) throw f.Bad("after", $"is the topic itself");
-        }
-
-        public IEnumerable<(string Topic, string Id)> Links()
-        {
-            if (After != null) yield return ("labresearch", After);
         }
 
         public static Topic<Research> Topic() => new Topic<Research>("labresearch", f => new Research(f));

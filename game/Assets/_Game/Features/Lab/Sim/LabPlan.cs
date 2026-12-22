@@ -24,7 +24,7 @@ namespace GD.Features.Lab.Sim
 
         public readonly int Gases, Recipes, Topics, Queue, CollectorLevels, MachineLevels, PartsMax, OfflineHours, MaxSlots, QueuePerLevel, CrafterPercent, DeskPercent, Haven;
         public readonly string[] GasId, GasName, RecipeId, RecipeName, TopicId, TopicName, PlaceId;
-        public readonly int[] Opens, StartGas, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicGather, TopicAfter, TopicFrom, StoreHolds, PlacePercent;
+        public readonly int[] Opens, StartGas, RecipeMinutes, RecipeLevel, Makes, TopicMinutes, TopicLevel, TopicFrom, StoreHolds, PlacePercent;
         public readonly int[][] Rate, Tank, Cost;
         public readonly int[] UpLode, UpGas, UpMinutes, UpLevel, UpAntimatter;
 
@@ -72,13 +72,12 @@ namespace GD.Features.Lab.Sim
             }
 
             Topics = research.Count;
-            TopicId = new string[Topics]; TopicName = new string[Topics]; TopicMinutes = new int[Topics]; TopicLevel = new int[Topics]; TopicGather = new int[Topics]; TopicAfter = new int[Topics]; TopicFrom = new int[Topics];
+            TopicId = new string[Topics]; TopicName = new string[Topics]; TopicMinutes = new int[Topics]; TopicLevel = new int[Topics]; TopicFrom = new int[Topics];
             for (int t = 0; t < Topics; t++) TopicId[t] = research[t].Id;
             for (int t = 0; t < Topics; t++)
             {
                 var r = research[t];
-                TopicName[t] = r.Name; TopicMinutes[t] = r.Minutes; TopicLevel[t] = r.Level; TopicGather[t] = r.Gather;
-                TopicAfter[t] = r.After == null ? -1 : Array.IndexOf(TopicId, r.After);
+                TopicName[t] = r.Name; TopicMinutes[t] = r.Minutes; TopicLevel[t] = r.Level;
                 TopicFrom[t] = r.From == Research.FromLab ? FromLab : r.From == Research.FromBook ? FromBook : FromDrop;
             }
 

@@ -1,0 +1,13 @@
+{
+    "name": "GD.Features.Skills.View",
+    "rootNamespace": "GD.Features.Skills.View",
+    "references": [
+        "GD.Core.Sim",
+        "GD.Core.View",
+        "GD.Data",
+        "GD.UI",
+        "GD.Features.Skills.Sim",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}

@@ -98,7 +98,7 @@ namespace GD.Features.Hud.View
             card.raycastTarget = true;   // a press on the panel is not a press outside it
             var wall = Backdrop.Make(card.transform, 10, 10, pw - 20, ph - 20, FrameStyle.Screen.Fill);   // the screen inside names its pattern (Backdrop.Show)
             string title = Open, icon = null;
-            if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }
+            if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Icon; }
             var tx = 16;
             if (icon != null) { Kit.Icon(card.transform, icon, 16 + 10 * z, top + bh / 2f, .85f * z); tx += 24 * z; }
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);

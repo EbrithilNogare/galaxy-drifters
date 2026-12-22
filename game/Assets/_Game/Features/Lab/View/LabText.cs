@@ -25,12 +25,12 @@ namespace GD.Features.Lab.View
             return N(s) + " S";
         }
 
-        /// <summary>The whole units a collector gathers an hour at <paramref name="level"/> (rounded), with the place the lab is in and the research that is done counted.</summary>
+        /// <summary>The whole units a collector gathers an hour at <paramref name="level"/> (rounded), with the place the lab is in and the skills counted.</summary>
         public static int PerHour(LabRoom room, int gas, int level)
         {
             if (level < 1) return 0;
             var p = room.Plan;
-            return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.GatherPercent + room.SkillGas) + 5000) / 10000);
+            return (int)((p.Rate[gas][level - 1] * (long)p.PlacePercent[room.Place] * (100 + room.SkillGas) + 5000) / 10000);
         }
 
         /// <summary>The number as text (counts).</summary>

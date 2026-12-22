@@ -13,7 +13,7 @@ namespace GD.UI
         public const int Texels = Size * Frames.TexelsPerUnit;
         const float Line = 2f;
 
-        public static readonly string[] Ids = { "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
+        public static readonly string[] Ids = { "Turn", "Rim", "Clock", "Sell", "Buy", "Cloak", "Moon", "Speech", "Radar", "Fit", "Lab", "Missions", "Map", "Settings", "Trade", "Garage", "Achievements", "Account", "Graphics", "Debug", "Close", "Left", "Right", "Cargo", "Cell", "Lock", "Chevron", "Lode", "Antimatter", "Hp", "Shield", "Energy", "Power", "Regen", "Speed", "Laser", "Engine", "Star", "Ore", "Check", "Jump", "Stop", "Collect", "Deliver", "Hunt", "Find", "Dock" };
 
         static VectorLayer[] Source(string id)
         {
@@ -53,6 +53,15 @@ namespace GD.UI
                 "Jump" => new[] { S("M5 12h14M13.5 6.5l5.5 5.5-5.5 5.5") },   // an arrow east, centred: the jump key turns it toward the neighbour
                 "Stop" => new[] { S("M7.5 7.5h9v9h-9z") },   // stop a charge
                 "Collect" => new[] { S("M12 3.5v10M7.5 9.5l4.5 4.5 4.5-4.5M4.5 15.5v5h15v-5") },   // an order's kinds (the Map's flags): an arrow down into a tray
+                "Turn" => new[] { S("M5 20C5 11 9 7 18 7M13.5 2.5L18.5 7 13.5 11.5") },
+                "Rim" => new[] { S("M12 4l8.5 15h-17zM12 10v4M12 16.2v.6") },
+                "Clock" => new[] { S("M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 7.5V12l3 2") },
+                "Sell" => new[] { S("M12 20V5M6 11l6-6 6 6") },
+                "Buy" => new[] { S("M12 4v15M6 13l6 6 6-6") },
+                "Cloak" => new[] { S("M3 12C7 6 17 6 21 12C17 18 7 18 3 12M5 19L19 5") },
+                "Moon" => new[] { S("M18.5 14.5A7.5 7.5 0 1 1 10.5 4.5A6 6 0 0 0 18.5 14.5") },
+                "Speech" => new[] { S("M4 5h16v11h-9l-4.5 4v-4H4z") },
+                "Radar" => new[] { S("M12 19a2 2 0 1 0 0-4a2 2 0 1 0 0 4M6.5 12.5a7.5 7.5 0 0 1 11 0M3.5 9a12 12 0 0 1 17 0") },
                 "Deliver" => new[] { S("M3.5 8l6-3 6 3v6.5l-6 3-6-3zM3.5 8l6 3 6-3M9.5 11v6.5M18.5 9.5l2.5 2.5-2.5 2.5") },   // a parcel and an arrow on
                 "Hunt" => new[] { S("M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"), F("M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0") },   // a crosshair
                 "Find" => new[] { S("M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.3 15.3l5.2 5.2") },   // a magnifier

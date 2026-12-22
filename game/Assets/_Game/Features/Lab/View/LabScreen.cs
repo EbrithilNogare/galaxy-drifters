@@ -62,7 +62,7 @@ namespace GD.Features.Lab.View
 
         long Key(LabRoom room)
         {
-            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L;
+            long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L ^ (SkillPoint ? 1L << 50 : 0);
             return k ^ (chosen ?? "").GetHashCode();
         }
 

@@ -69,8 +69,8 @@ namespace GD.Features.Skills.Sim
             var s = Skills[skill];
             if (tree.Has(skill)) return "You know this already.";
             if (!s.Built) return "Not in the game yet.";
-            if (s.IsBig && LearnedIn(tree, s.Branch) < Tuning.BigAfter) return "Needs " + Tuning.BigAfter + " skills of its colour.";
-            if (!Open(tree, skill)) return "Needs a skill beside it in its colour.";
+            if (s.IsBig && LearnedIn(tree, s.Branch) < Tuning.BigAfter) return "Needs " + Tuning.BigAfter + " of its colour.";
+            if (!Open(tree, skill)) return "Needs its colour beside it.";
             if (SkillsFeature.Free(Tuning, tree, Rank.LevelOf(world, ship)) < 1) return "No free point.";
             foreach (var (id, amount) in s.Needs)
                 if (Held(world, ship, id) < amount) return "Needs " + amount + " " + Resource.Find(data, id).Name + ".";

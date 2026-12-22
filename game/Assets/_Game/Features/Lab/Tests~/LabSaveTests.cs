@@ -29,7 +29,7 @@ namespace GD.Features.Lab.Tests
             var sim = Game(out ship, rank: 8, lode: 100000, zone: "frontier");
             var room = RoomOf(sim, ship);
             Fill(room, "hydrogen", 300); Fill(room, "helium", 200); Fill(room, "neon", 30);
-            foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("parts"), LabFeature.CraftOf("cell"), LabFeature.UpgradeOf("helium"), LabFeature.StudyOf("faster1"), LabFeature.BookOf("krett"), LabFeature.DropOf("silk") })
+            foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("parts"), LabFeature.CraftOf("cell"), LabFeature.UpgradeOf("helium"), LabFeature.BookOf("wenna"), LabFeature.StudyOf("wenna"), LabFeature.BookOf("krett"), LabFeature.DropOf("silk") })
                 sim.Send(new Command(c, ship));
             sim.Step(1000);
             return sim;
@@ -47,7 +47,7 @@ namespace GD.Features.Lab.Tests
             var again = new SaveData { Lab = LabFeature.Export(b.World, shipB, 1765432100) };
             Assert.That(Save.Write(again, Rules()), Is.EqualTo(text), "export, write, read, import, export: the same text");
             var room = RoomOf(b, shipB);
-            Assert.That((room.QueueCount, room.UpPart, room.ResTopic, room.Place), Is.EqualTo((3, room.Plan.PartOf("helium"), room.Plan.TopicOf("faster1"), room.Plan.PlaceOf("frontier"))));
+            Assert.That((room.QueueCount, room.UpPart, room.ResTopic, room.Place), Is.EqualTo((3, room.Plan.PartOf("helium"), room.Plan.TopicOf("wenna"), room.Plan.PlaceOf("frontier"))));
             Assert.That(room.Owned[room.Plan.TopicOf("krett")] && room.Owned[room.Plan.TopicOf("silk")], Is.True);
             Assert.That(b.World.Find<Cells>().Get(shipB).Queued, Is.EqualTo(2), "Core's stores follow at once");
             Assert.That(text, Does.Contain("\"t\":\"1765432100\""));
@@ -94,8 +94,7 @@ namespace GD.Features.Lab.Tests
             LabFeature.Import(LabKit.Repo(), b, shipB, save, 4 * 3600);
             var room = RoomOf(b, shipB);
             Assert.That((room.QueueCount, room.UpPart, room.ResTopic, room.Cells, room.Parts, room.Level[1]), Is.EqualTo((0, -1, -1, 2, 1, 2)), "queue done, upgrade and research done");
-            Assert.That(room.Finished[room.Plan.TopicOf("faster1")], Is.True);
-            Assert.That(room.GatherPercent, Is.EqualTo(15));
+            Assert.That(room.Finished[room.Plan.TopicOf("wenna")], Is.True);
         }
 
         [Test]
@@ -104,8 +103,8 @@ namespace GD.Features.Lab.Tests
             var s = new LabSave { Cells = 50, Parts = 5000, Zone = "mars", CraftLeft = 999999999 };
             s.Collectors.AddRange(new[] { 12, 12, 12, 12 }); s.Machines.AddRange(new[] { 0, 9, 1, 1 }); s.Gas.AddRange(new[] { 10_000_000, 10_000_000, 10_000_000, 10_000_000, 5, 5 });
             s.Queue.AddRange(new[] { "cell", "ghost", "parts", "cell", "cell" });
-            s.Upgrade = "ghost"; s.UpgradeTo = 3; s.UpgradeLeft = 5; s.Research = "faster1"; s.ResearchLeft = 999_999_999;
-            s.Done.AddRange(new[] { "krett", "ghost", "faster1" }); s.Books.AddRange(new[] { "wenna", "faster2", "teeth" }); s.Drops.AddRange(new[] { "teeth", "oolm" });
+            s.Upgrade = "ghost"; s.UpgradeTo = 3; s.UpgradeLeft = 5; s.Research = "krett"; s.ResearchLeft = 999_999_999;
+            s.Done.AddRange(new[] { "krett", "ghost", "tesk" }); s.Books.AddRange(new[] { "wenna", "silk", "faster2" }); s.Drops.AddRange(new[] { "teeth", "oolm" });
             var sim = Game(out var ship);
             LabFeature.Import(LabKit.Repo(), sim, ship, s, 0);
             var room = RoomOf(sim, ship);
@@ -117,7 +116,6 @@ namespace GD.Features.Lab.Tests
             Assert.That(room.UpPart, Is.EqualTo(-1), "an unknown part");
             Assert.That(room.ResTopic, Is.EqualTo(-1), "a topic that is done does not run again");
             Assert.That(room.Finished.Count(x => x), Is.EqualTo(2));
-            Assert.That(room.GatherPercent, Is.EqualTo(15));
             Assert.That(room.Owned.Count(x => x), Is.EqualTo(2), "wenna (a book) and oolm (not a drop: no), teeth (a drop): only what is the right kind");
         }
 

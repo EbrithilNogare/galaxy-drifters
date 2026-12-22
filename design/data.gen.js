@@ -2106,32 +2106,6 @@ window.GDD_DATA = {
  ],
  "labresearch": [
   {
-   "id": "faster1",
-   "name": "Faster collecting I",
-   "from": "lab",
-   "minutes": 120,
-   "level": 1,
-   "gather": 15
-  },
-  {
-   "id": "faster2",
-   "name": "Faster collecting II",
-   "from": "lab",
-   "minutes": 480,
-   "level": 8,
-   "gather": 15,
-   "after": "faster1"
-  },
-  {
-   "id": "faster3",
-   "name": "Faster collecting III",
-   "from": "lab",
-   "minutes": 1440,
-   "level": 15,
-   "gather": 20,
-   "after": "faster2"
-  },
-  {
    "id": "krett",
    "name": "Krett language",
    "from": "book",
@@ -5250,6 +5224,7 @@ window.GDD_DATA = {
    "id": "robot",
    "branch": "mining",
    "name": "Mining robot",
+   "icon": "Debug",
    "says": "A module that picks up nearby rocks while it is on",
    "at": [
     5,
@@ -5360,6 +5335,7 @@ window.GDD_DATA = {
    "id": "cloak",
    "branch": "combat",
    "name": "Cloak",
+   "icon": "Cloak",
    "says": "30 seconds unseen for 20 xenon; firing ends it",
    "at": [
     5,
@@ -5470,6 +5446,7 @@ window.GDD_DATA = {
    "id": "free-jumps",
    "branch": "flight",
    "name": "Free jumps",
+   "icon": "Jump",
    "says": "A jump costs no fuel cell",
    "at": [
     -1,
@@ -5485,7 +5462,7 @@ window.GDD_DATA = {
    "id": "build-1",
    "branch": "build",
    "stat": "gas",
-   "step": 5,
+   "step": 15,
    "at": [
     0,
     1
@@ -5495,7 +5472,7 @@ window.GDD_DATA = {
    "id": "build-2",
    "branch": "build",
    "stat": "gas",
-   "step": 5,
+   "step": 15,
    "at": [
     0,
     2
@@ -5525,7 +5502,7 @@ window.GDD_DATA = {
    "id": "build-5",
    "branch": "build",
    "stat": "gas",
-   "step": 5,
+   "step": 20,
    "at": [
     -1,
     3
@@ -5585,6 +5562,7 @@ window.GDD_DATA = {
    "id": "long-shift",
    "branch": "build",
    "name": "Long shift",
+   "icon": "Moon",
    "says": "The lab works 16 hours while the game is closed, not 8",
    "at": [
     1,
@@ -5700,6 +5678,7 @@ window.GDD_DATA = {
    "id": "earth-jump",
    "branch": "trade",
    "name": "Earth and back",
+   "icon": "Dock",
    "says": "Jump to Earth Station, and from there back to where you were",
    "at": [
     -5,
@@ -5810,6 +5789,7 @@ window.GDD_DATA = {
    "id": "plain-speech",
    "branch": "science",
    "name": "Plain speech",
+   "icon": "Speech",
    "says": "Ships whose language you know warn you first: their alert lasts 3 times as long",
    "at": [
     -5,
@@ -5820,103 +5800,128 @@ window.GDD_DATA = {
  "skillstats": [
   {
    "id": "pickup-time",
-   "name": "Pickup time"
+   "name": "Pickup time",
+   "icon": "Collect"
   },
   {
    "id": "pickup-reach",
-   "name": "Pickup reach"
+   "name": "Pickup reach",
+   "icon": "Find"
   },
   {
    "id": "ore",
-   "name": "Ore per rock"
+   "name": "Ore per rock",
+   "icon": "Ore"
   },
   {
    "id": "cargo",
-   "name": "Cargo"
+   "name": "Cargo",
+   "icon": "Cargo"
   },
   {
    "id": "damage",
-   "name": "Laser damage"
+   "name": "Laser damage",
+   "icon": "Laser"
   },
   {
    "id": "shield",
-   "name": "Shield"
+   "name": "Shield",
+   "icon": "Shield"
   },
   {
    "id": "hull",
-   "name": "Hull"
+   "name": "Hull",
+   "icon": "Hp"
   },
   {
    "id": "range",
-   "name": "Laser range"
+   "name": "Laser range",
+   "icon": "Hunt"
   },
   {
    "id": "recharge",
-   "name": "Shield recharge"
+   "name": "Shield recharge",
+   "icon": "Regen"
   },
   {
    "id": "speed",
-   "name": "Top speed"
+   "name": "Top speed",
+   "icon": "Speed"
   },
   {
    "id": "turning",
-   "name": "Turning"
+   "name": "Turning",
+   "icon": "Turn"
   },
   {
    "id": "jump-charge",
-   "name": "Jump charge time"
+   "name": "Jump charge time",
+   "icon": "Energy"
   },
   {
    "id": "rim",
-   "name": "Rim damage"
+   "name": "Rim damage",
+   "icon": "Rim"
   },
   {
    "id": "gas",
-   "name": "Gas collecting"
+   "name": "Gas collecting",
+   "icon": "Lab"
   },
   {
    "id": "craft",
-   "name": "Craft time"
+   "name": "Craft time",
+   "icon": "Settings"
   },
   {
    "id": "study",
-   "name": "Research time"
+   "name": "Research time",
+   "icon": "Clock"
   },
   {
    "id": "tank",
-   "name": "Gas tanks"
+   "name": "Gas tanks",
+   "icon": "Cell"
   },
   {
    "id": "sell",
-   "name": "Ore price"
+   "name": "Ore price",
+   "icon": "Sell"
   },
   {
    "id": "buy",
-   "name": "Module price"
+   "name": "Module price",
+   "icon": "Buy"
   },
   {
    "id": "pay",
-   "name": "Contract pay"
+   "name": "Contract pay",
+   "icon": "Missions"
   },
   {
    "id": "repair",
-   "name": "Ship repair cost"
+   "name": "Ship repair cost",
+   "icon": "Garage"
   },
   {
    "id": "salvage",
-   "name": "Salvage per wreck"
+   "name": "Salvage per wreck",
+   "icon": "Deliver"
   },
   {
    "id": "hidden",
-   "name": "Enemies see you from"
+   "name": "Enemies see you from",
+   "icon": "Radar"
   },
   {
    "id": "lab-upgrade",
-   "name": "Lab upgrade time"
+   "name": "Lab upgrade time",
+   "icon": "Power"
   },
   {
    "id": "loot",
-   "name": "Looting time"
+   "name": "Looting time",
+   "icon": "Star"
   }
  ],
  "skilltuning": [

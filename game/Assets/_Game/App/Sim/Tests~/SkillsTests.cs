@@ -58,7 +58,7 @@ namespace GD.App.Sim.Tests
             Assert.That(Learn(sim, player, "mining-1"), Is.EqualTo("No free point."));
             sim = Game(out player, 4);
             Assert.That(Free(sim, player), Is.EqualTo(3));
-            Assert.That(Learn(sim, player, "mining-2"), Is.EqualTo("Needs a skill beside it in its colour."));
+            Assert.That(Learn(sim, player, "mining-2"), Is.EqualTo("Needs its colour beside it."));
             Assert.That(Learn(sim, player, "mining-1"), Is.Null);
             Assert.That(Learn(sim, player, "mining-1"), Is.EqualTo("You know this already."));
             foreach (var s in Plan.Skills.Where(s => s.Branch != "mining" && !Plan.First[Plan.IndexOf(s.Id)]))
@@ -73,9 +73,9 @@ namespace GD.App.Sim.Tests
         {
             var sim = Game(out var player, 12);
             foreach (var n in new[] { 1, 2, 3, 4, 5, 6 }) Assert.That(Learn(sim, player, "build-" + n), Is.Null);
-            Assert.That(Learn(sim, player, "long-shift"), Is.EqualTo("Needs 7 skills of its colour."));
+            Assert.That(Learn(sim, player, "long-shift"), Is.EqualTo("Needs 7 of its colour."));
             Assert.That(Learn(sim, player, "build-10"), Is.Null);
-            Assert.That(Learn(sim, player, "long-shift"), Is.EqualTo("Needs a skill beside it in its colour."), "the corner cell is not learned");
+            Assert.That(Learn(sim, player, "long-shift"), Is.EqualTo("Needs its colour beside it."), "the corner cell is not learned");
             Assert.That(Learn(sim, player, "build-7"), Is.Null);
             Assert.That(Learn(sim, player, "long-shift"), Is.EqualTo("Needs 60 Circuit Boards."));
             var items = sim.World.Find<Salvage>().Get(player).Items;
@@ -101,7 +101,7 @@ namespace GD.App.Sim.Tests
             Assert.That(after.Speed / before.Speed, Is.EqualTo(1.09f).Within(1e-4f));
             Assert.That(after.Dps / before.Dps, Is.EqualTo(1.09f).Within(1e-4f));
             Assert.That((world.Find<Fighter>().Get(player).HpMax, world.Find<Fighter>().Get(player).Hp), Is.EqualTo((108f, 108f)), "a Nano: 100 + 8 %");
-            Assert.That((room.Gain(0) / (double)gain, room.Capacity(0) / (double)tank, room.CraftTicks(0) / (double)craft), Is.EqualTo((1.15, 1.2, 0.85)));
+            Assert.That((room.Gain(0) / (double)gain, room.Capacity(0) / (double)tank, room.CraftTicks(0) / (double)craft), Is.EqualTo((1.5, 1.2, 0.85)));
             Assert.That((Perks.Whole(world, player, Perk.Sell, 1000), Perks.Whole(world, player, Perk.Buy, 1000), Perks.Whole(world, player, Perk.Repair, 1000)), Is.EqualTo((1060, 940, 800)));
         }
 
@@ -117,6 +117,16 @@ namespace GD.App.Sim.Tests
             sim.Step(1);
             var f = sim.World.Find<Fighter>().Get(player);
             Assert.That((f.Hp, f.HpMax), Is.EqualTo((100f, 100f)));
+        }
+
+        [Test]
+        public void TheOldGatherResearchComesBackAsTheGasSkills()
+        {
+            var save = new SaveData();
+            save.Lab.Done.AddRange(new[] { "faster1", "faster2", "krett" });
+            var sim = Game(out var player, 1, save);
+            Assert.That((Tree(sim, player).Has(Plan.IndexOf("build-1")), Tree(sim, player).Has(Plan.IndexOf("build-2")), Tree(sim, player).Count), Is.EqualTo((true, true, 2)));
+            Assert.That(LabFeature.RoomOf(sim.World, player).SkillGas, Is.EqualTo(30), "the 15 + 15 % the research gave");
         }
 
         [Test]

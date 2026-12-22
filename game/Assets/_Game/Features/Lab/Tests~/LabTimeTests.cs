@@ -11,7 +11,7 @@ namespace GD.Features.Lab.Tests
     /// <summary>One call for n ticks is n calls for one tick; the lab in a Sim: its stores, its commands, no allocation, the same hash twice, and a game without it.</summary>
     public class LabTimeTests
     {
-        /// <summary>A lab in the middle of everything: a queue of three, an upgrade and a research that finish while time passes (one changes the rates), tanks that fill and tanks that are full, a place and a gather bonus.</summary>
+        /// <summary>A lab in the middle of everything: a queue of three, an upgrade and a research that finish while time passes (one changes the rates), tanks that fill and tanks that are full, a place and a skill.</summary>
         static LabRoom Rich()
         {
             var room = Room();
@@ -19,9 +19,9 @@ namespace GD.Features.Lab.Tests
             s.Collectors.AddRange(new[] { 3, 2, 2, 0 }); s.Machines.AddRange(new[] { 2, 2, 2, 3 }); s.Gas.AddRange(new[] { 1190, 500, 10, 0 });
             s.Cells = 1; s.Queue.AddRange(new[] { "cell", "parts", "cell" }); s.CraftLeft = 2000;
             s.Upgrade = "hydrogen"; s.UpgradeTo = 4; s.UpgradeLeft = 50000;
-            s.Research = "faster1"; s.ResearchLeft = 60000; s.Done.Add("krett");
+            s.Research = "wenna"; s.ResearchLeft = 60000; s.Done.Add("krett");
             room.Load(s);
-            room.GatherPercent = 15;
+            room.SkillGas = 15;
             return room;
         }
 
@@ -29,7 +29,7 @@ namespace GD.Features.Lab.Tests
         public void TheRichLabReallyHasEverythingGoingOn()
         {
             var room = Rich();
-            Assert.That((room.QueueCount, room.UpPart, room.ResTopic, room.Place), Is.EqualTo((3, 0, room.Plan.TopicOf("faster1"), room.Plan.PlaceOf("frontier"))));
+            Assert.That((room.QueueCount, room.UpPart, room.ResTopic, room.Place), Is.EqualTo((3, 0, room.Plan.TopicOf("wenna"), room.Plan.PlaceOf("frontier"))));
             Assert.That(room.Gas[1], Is.EqualTo(room.Capacity(1)), "a full tank");
             Assert.That(room.Gas[0], Is.LessThan(room.Capacity(0)), "a tank that fills");
         }
@@ -51,7 +51,7 @@ namespace GD.Features.Lab.Tests
                 Assert.That(once.Hash(0), Is.EqualTo(ones.Hash(0)), "after " + done + " ticks");
             }
             Assert.That(once.DoneCount, Is.GreaterThanOrEqualTo(5), "the three jobs, the upgrade and the research all finished on the way");
-            Assert.That((once.Level[0], once.GatherPercent), Is.EqualTo((4, 30)), "the upgrade and the research changed the rates on the way");
+            Assert.That(once.Level[0], Is.EqualTo(4), "the upgrade changed the rate on the way");
             Assert.That(once.Gas, Is.EqualTo(ones.Gas));
         }
 
@@ -136,9 +136,10 @@ namespace GD.Features.Lab.Tests
             sim.Send(new Command(LabFeature.CraftOf("cell"), ship));
             sim.Send(new Command(LabFeature.CraftOf("cell"), ship));
             sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), ship));
-            sim.Send(new Command(LabFeature.StudyOf("faster1"), ship));
+            sim.Send(new Command(LabFeature.BookOf("krett"), ship));
+            sim.Send(new Command(LabFeature.StudyOf("krett"), ship));
             sim.Step(60);
-            Assert.That((room.QueueCount, room.UpPart, room.ResTopic), Is.EqualTo((2, 0, room.Plan.TopicOf("faster1"))));
+            Assert.That((room.QueueCount, room.UpPart, room.ResTopic), Is.EqualTo((2, 0, room.Plan.TopicOf("krett"))));
             var before = GC.GetAllocatedBytesForCurrentThread();
             sim.Step(600);
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(2048), "bytes allocated by 600 ticks");
@@ -151,7 +152,7 @@ namespace GD.Features.Lab.Tests
             {
                 var sim = Game(out var ship, rank: 8, lode: 100000, zone: "badlands");
                 Fill(RoomOf(sim, ship), "hydrogen", 100); Fill(RoomOf(sim, ship), "helium", 100);
-                foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("cell"), LabFeature.StudyOf("faster1"), LabFeature.UpgradeOf("helium"), LabFeature.AwayOf(3 * 3600) })
+                foreach (var c in new[] { LabFeature.CraftOf("cell"), LabFeature.CraftOf("cell"), LabFeature.BookOf("krett"), LabFeature.StudyOf("krett"), LabFeature.UpgradeOf("helium"), LabFeature.AwayOf(3 * 3600) })
                     sim.Send(new Command(c, ship));
                 sim.Step(5000);
                 return sim.Hash();

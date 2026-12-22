@@ -26,7 +26,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             Assert.That(LabFeature.Topics().Select(t => t.Name), Is.EqualTo(new[] { "labgases", "labmachines", "labrecipes", "labresearch", "labtuning", "labview" }));
             var plan = new LabPlan(AppSimTests.RepoData());
-            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.CollectorLevels, plan.MachineLevels, plan.MaxSlots), Is.EqualTo((4, 2, 11, 10, 5, 7)));
+            Assert.That((plan.Gases, plan.Recipes, plan.Topics, plan.CollectorLevels, plan.MachineLevels, plan.MaxSlots), Is.EqualTo((4, 2, 8, 10, 5, 7)));
             Assert.That((plan.CrafterPercent, plan.DeskPercent, plan.QueuePerLevel), Is.EqualTo((85, 80, 1)));
         }
 
@@ -44,8 +44,7 @@ namespace GD.Features.Lab.Tests
         [TestCase("labrecipes", "\"helium\": 10", "\"argon\": 10", "points to labgases \"argon\"")]
         [TestCase("labrecipes", "\"minutes\": 2,", "\"minutes\": 0,", "must be 1 to 100000")]
         [TestCase("labrecipes", "\"hydrogen\": 40", "\"hydrogen\": 4.5", "must be a whole number")]
-        [TestCase("labresearch", "\"after\": \"faster1\"", "\"after\": \"faster0\"", "points to labresearch \"faster0\"")]
-        [TestCase("labresearch", "\"from\": \"lab\"", "\"from\": \"sky\"", "must be lab, book or drop")]
+        [TestCase("labresearch", "\"from\": \"book\"", "\"from\": \"sky\"", "must be lab, book or drop")]
         [TestCase("labtuning", "\"queue\": 3", "\"queue\": 0", "queue")]
         [TestCase("labtuning", "\"collectorLevels\": 10", "\"collectorLevels\": 12", "collectorLevels")]
         [TestCase("labtuning", "\"machineLevels\": 5", "\"machineLevels\": 0", "machineLevels")]
