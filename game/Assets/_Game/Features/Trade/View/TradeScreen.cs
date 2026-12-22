@@ -38,6 +38,7 @@ namespace GD.Features.Trade.View
         {
             this.view = view; this.big = big;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.Circuit);
             Build();
         }
 

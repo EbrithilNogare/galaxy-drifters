@@ -57,6 +57,28 @@ namespace GD.Features.Hud.View.Tests
             Assert.AreEqual(Full(hud), Panel(hud), "Missions");
         }
 
+        [Test]
+        public void EveryScreenHasItsOwnWallAndOneThatNamesNoneHasTheDefault()
+        {
+            var hud = Game(1920, 1080, false);
+            MenuPattern Wall() => hud.FrameRoot.GetComponentInChildren<Backdrop>().Pattern;
+            foreach (var (id, pattern) in new[] { ("Missions", MenuPattern.StarChart), ("Fit", MenuPattern.Blueprint), ("Lab", MenuPattern.AlienPages) })
+            {
+                hud.Open(id);
+                Assert.AreEqual(pattern, Wall(), id);
+            }
+            foreach (var (section, pattern) in new[] { ("Graphics", MenuPattern.Circuit), ("Achievements", MenuPattern.Honeycomb), ("Account", MenuPattern.Circuit) })
+            {
+                ScreenRemote.Open("Settings", -1f, section);
+                Assert.AreEqual(pattern, Wall(), section);
+            }
+            ScreenRemote.Open("Settings", -1f, "Graphics");   // the section is kept for the run
+            hud.Slots.Screen("Test", (content, _) => { });
+            hud.Open("Test");
+            Assert.AreEqual(default(MenuPattern), Wall());
+            Assert.IsFalse(hud.FrameRoot.GetComponentInChildren<Backdrop>().raycastTarget, "it takes no press");
+        }
+
         [TestCase(1920, 1080, false)]
         [TestCase(2340, 1080, true)]
         public void APressBesideTheScreenOnAMenuKeyOpensThatScreenAndElsewhereCloses(int width, int height, bool big)

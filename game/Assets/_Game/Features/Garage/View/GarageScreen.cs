@@ -49,6 +49,7 @@ namespace GD.Features.Garage.View
             GarageLoss.Opened();
             repairSeconds = GarageTuning.Of(view.Data).RepairSeconds;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.Blueprint);
             classes = new List<ShipClass>(view.Data.Get(Ships.Topic()));
             speeds = new ShipSpeeds(view.Data);   // the class's speed with a standard M1 engine in every slot: what the list can promise
             models = Resources.Load<ModelSet>(ModelSet.Ships);

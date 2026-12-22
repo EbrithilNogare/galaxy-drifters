@@ -47,6 +47,7 @@ namespace GD.Features.Lab.View
         {
             this.view = view; this.state = state; this.big = big;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.AlienPages);
             foreach (var g in view.Data.Get(Gas.Topic())) { colours[g.Id] = Palette.Hex(g.Color); symbols[g.Id] = g.Symbol; }
             Build();
         }

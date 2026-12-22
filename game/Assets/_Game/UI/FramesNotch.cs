@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GD.UI
 {
     /// <summary>The notched look (decisions 2026-12-20, board 33 of the design canvas): a frame whose outline is chamfered and stepped instead of rounded, bold at the corners,
-    /// the key that is a square with two cut corners, the soft light round it, and the fine diagonal hatching that fills a big screen. All 9-sliced and made once, like the rest of <see cref="Frames"/>.</summary>
+    /// the key that is a square with two cut corners, and the soft light round it. All 9-sliced and made once, like the rest of <see cref="Frames"/>.</summary>
     public static partial class Frames
     {
         /// <summary>The notch sizes in units: a small one (the status panel) and a big one (a menu screen): corner cut, how far the step is from the corner, how deep the step is.</summary>
@@ -84,24 +84,6 @@ namespace GD.UI
             var shape = CutPoints(w - 2 * pad, w - 2 * pad, c * k);
             var px = Shapes.Glow(w, w, (x, y) => Shapes.Polygon(x - pad, y - pad, shape), colour, pad);
             return Glows[(2000 + c, reach, colour)] = Make(px, w, w, new Vector4(b * k, b * k, b * k, b * k));
-        }
-
-        /// <summary>One tile (8 units square) of fine diagonal lines, white on clear (tint it, tile it: Image.Type.Tiled): the hatching behind a big screen's content.</summary>
-        public static Sprite Hatch()
-        {
-            if (Cache.TryGetValue(("hatch", 0, default), out var cached) && cached) return cached;
-            int k = TexelsPerUnit, n = 8 * k;
-            var px = new Color32[n * n];
-            for (var j = 0; j < n; j++)
-                for (var i = 0; i < n; i++)
-                {
-                    var u = (i + j) % n;
-                    var a = Shapes.Clamp01(.45f * k - Mathf.Min(u, n - u) + .5f);
-                    if (a > 0f) px[j * n + i] = new Color32(255, 255, 255, (byte)(a * 255f));
-                }
-            var sprite = Make(px, n, n, Vector4.zero);
-            sprite.texture.wrapMode = TextureWrapMode.Repeat;
-            return Cache[("hatch", 0, default)] = sprite;
         }
     }
 }

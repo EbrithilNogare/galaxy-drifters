@@ -41,11 +41,8 @@ namespace GD.UI.Tests
         }
 
         [Test]
-        public void TheHatchingTilesAndTheGlowRoundACutKeyHasTheKeysSliceBorder()
+        public void TheGlowRoundACutKeyHasTheKeysSliceBorder()
         {
-            var tile = Frames.Hatch().texture;
-            Assert.AreEqual(tile.width, tile.height);
-            Assert.AreEqual(TextureWrapMode.Repeat, tile.wrapMode, "it tiles");
             var glow = Frames.CutGlow(UiButton.Cut, UiButton.Reach, Palette.Holo);
             var b = (UiButton.Cut + UiButton.Reach + 1) * Frames.TexelsPerUnit;
             Assert.AreEqual(new Vector4(b, b, b, b), glow.border);

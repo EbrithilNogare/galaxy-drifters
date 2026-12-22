@@ -34,6 +34,7 @@ namespace GD.Features.Missions.View
         {
             this.view = view; this.big = big;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.StarChart);
             z = big ? 2 : 1; rh = big ? view.Hud.TapMin : 24;
             if (Orders(out var o) && o.Track != null) chosen = o.Track;
             if (MissionsFeature.Current(view.Data, o) == null && o.Active.Count == 0) tab = TabContracts;   // nothing to do: show what can be taken

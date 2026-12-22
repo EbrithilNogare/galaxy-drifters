@@ -44,6 +44,7 @@ namespace GD.Features.Fit.View
         {
             this.view = view; this.rules = rules; this.big = big;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.Blueprint);
             Input = new FitInput(this);
             foreach (var c in view.Data.Get(Category.Topic())) colours[c.Id] = Palette.Hex(c.Color);
             ModuleIcons.Ensure(view, Wanted(), PicturePixels());

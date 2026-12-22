@@ -40,6 +40,7 @@ namespace GD.Features.Map.View
             this.view = view; this.plan = plan; st = state; this.big = big;
             tune = MapTuning.Of(view.Data);
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.StarChart);
             tapMin = view.Hud.TapMin;
             var sketch = view.Hud.Here;
             here = sketch == null ? -1 : plan.SystemIndex(sketch.Id);

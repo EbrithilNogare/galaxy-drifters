@@ -84,6 +84,7 @@ namespace GD.Features.Settings.View
             int w = (int)page.sizeDelta.x, h = (int)page.sizeDelta.y;
             scroll = UiScroll.Make(page, 0, 0, w, h);
             pane = Kit.Rect("Section", scroll.Content, 0, 0, w, h);   // a section is built into all the room there is, like a screen; the panel follows what it uses, never the other way
+            Backdrop.Show(root, MenuPattern.Circuit);   // a section may name its own after this
             if (chosen == Graphics) GraphicsPane.Build(pane, big, tapMin);
             else
             {

@@ -96,8 +96,7 @@ namespace GD.Features.Hud.View
             dim.gameObject.AddComponent<OutsidePress>().Do = Outside;   // a press outside the panel closes it, or opens the menu key under it
             var card = Kit.Notch(Root.Art, x, y, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
-            var hatch = Kit.Rect("Hatching", card.transform, 10, 10, pw - 20, ph - 20).gameObject.AddComponent<Image>();   // fine diagonal lines behind the content of a big screen
-            hatch.sprite = Frames.Hatch(); hatch.type = Image.Type.Tiled; var panel = FrameStyle.Screen.Fill; hatch.color = Color32.Lerp(new Color32(panel.r, panel.g, panel.b, 255), new Color32(255, 255, 255, 255), .04f);   // a shade of the panel itself: seen only when looked for hatch.raycastTarget = false;
+            var wall = Backdrop.Make(card.transform, 10, 10, pw - 20, ph - 20, FrameStyle.Screen.Fill);   // the screen inside names its pattern (Backdrop.Show)
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Id; }
             var tx = 16;
@@ -114,7 +113,7 @@ namespace GD.Features.Hud.View
                     var high = Mathf.Clamp(Mathf.CeilToInt(wanted), 1, room);
                     content.sizeDelta = new Vector2(content.sizeDelta.x, high);
                     card.rectTransform.sizeDelta = new Vector2(pw, header + high + 12);
-                    hatch.rectTransform.sizeDelta = new Vector2(pw - 20, header + high + 12 - 20);
+                    wall.rectTransform.sizeDelta = new Vector2(pw - 20, header + high + 12 - 20);
                     return high;
                 });
             var fill = slots.ScreenOf(Open);

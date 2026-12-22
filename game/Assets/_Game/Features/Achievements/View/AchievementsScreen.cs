@@ -42,6 +42,7 @@ namespace GD.Features.Achievements.View
         {
             view = v; big = isBig;
             root = (RectTransform)transform;
+            Backdrop.Show(root, MenuPattern.Honeycomb);
             all = ToArray(v.Data.Get(Achievement.Topic()));
             kinds = ToArray(v.Data.Get(AchievementKind.Topic()));
             counters = ToArray(v.Data.Get(Counter.Topic()));
