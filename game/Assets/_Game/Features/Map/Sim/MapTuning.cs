@@ -43,6 +43,8 @@ namespace GD.Features.Map.Sim
         /// <summary>A rule in a few words (the plate of a system's dangers) and the foes of data/foes.json by the name the plate says, strongest first (<see cref="SystemFacts.Danger"/>).</summary>
         public Word[] RuleNames { get; }
         public Word[] FoeNames { get; }
+        /// <summary>The foes (data/foes.json ids) whose ships stand for other players, as in an MMO: the plate's DANGER does not count them (the Mining crew). One entry here for each such kind of crew.</summary>
+        public string[] OtherPlayers { get; }
         /// <summary>How hard the enemies of a galaxy are (data/galaxies.json enemies, a multiplier of their health and damage): up to each of <see cref="DangerSteps"/> (inclusive) the word of the same place in <see cref="DangerNames"/>, past the last the extra last word.</summary>
         public float[] DangerSteps { get; }
         public string[] DangerNames { get; }
@@ -54,6 +56,8 @@ namespace GD.Features.Map.Sim
             public string Text { get; }
             public Word(Fields f) { Id = f.String("id"); Text = f.String("text"); }
         }
+
+        public bool IsOtherPlayer(string foe) => System.Array.IndexOf(OtherPlayers, foe) >= 0;
 
         public string Kind(string id) => Say(KindNames, id, id);
         public string Owner(string id) => Say(OwnerNames, id, id.Length == 0 ? id : char.ToUpperInvariant(id[0]) + id.Substring(1));
@@ -92,6 +96,9 @@ namespace GD.Features.Map.Sim
             Shake = f.Float("shake");
             KindNames = Words(f, "kindNames"); OwnerNames = Words(f, "ownerNames"); RuleTexts = Words(f, "ruleTexts"); ShapeNames = Words(f, "shapeNames");
             RuleNames = Words(f, "ruleNames"); FoeNames = Words(f, "foeNames");
+            OtherPlayers = f.Strings("otherPlayers");
+            for (var i = 0; i < OtherPlayers.Length; i++)
+                if (OtherPlayers[i].Length == 0 || System.Array.IndexOf(OtherPlayers, OtherPlayers[i]) != i) throw f.Bad("otherPlayers", $"has an empty or a doubled id \"{OtherPlayers[i]}\"");
             DangerSteps = f.Floats("dangerSteps"); DangerNames = f.Strings("dangerNames");
             if (!(Shake >= 0f && Shake <= 0.5f)) throw f.Bad("shake", $"is {Shake}, must be 0 to 0.5");
             if (DangerNames.Length != DangerSteps.Length + 1) throw f.Bad("dangerNames", $"has {DangerNames.Length} words, must be one more than dangerSteps ({DangerSteps.Length})");

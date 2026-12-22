@@ -8,7 +8,7 @@ namespace GD.Features.Mining.Sim
     /// <summary>How ore is scattered over a whole system, one entry of data/orefield.json (docs/design/02-resources.md → The ore field). The field covers the whole circle of the system (Core's <see cref="Place"/>, written by the feature that lays the system out; decisions 2026-12-15),
     /// <see cref="RimGap"/> cells in from its rim, but it is densest round the home station (decisions 2026-12-19: a starter belt keeps the first minutes quick in a system that is 5 times wider): <see cref="Count"/> rocks in all (the fixed rocks of data/rocks.json count),
     /// <see cref="BeltShare"/> of them within <see cref="BeltRadius"/> cells of the first dock, the rest anywhere else in the disc. A new game puts the rocks at random spots; whenever a rock is taken a new one appears <see cref="RespawnSeconds"/> later
-    /// in the same part (belt or far), so the number of rocks and the way they are spread never change (fresh game or two hours of taking every rock). Nothing appears within <see cref="ClearStation"/> cells of a dock's edge, within
+    /// in the same part (belt or far), so the number of rocks and the way they are spread never change (fresh game or two hours of taking every rock). Nothing appears within <see cref="ClearStation"/> cells of a dock's edge (or a landmark's, Core's IFootprints), within
     /// <see cref="ClearShip"/> of a ship, or within <see cref="RockGap"/> of another rock. Rich rocks (x1 to x2, <see cref="RichMin"/> to <see cref="RichMax"/>) are picked at random.</summary>
     public sealed class OreField : IEntry, ILinks
     {

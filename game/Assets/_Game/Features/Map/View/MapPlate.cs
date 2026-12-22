@@ -10,7 +10,7 @@ namespace GD.Features.Map.View
 {
     /// <summary>The plate of a system on the Galaxy level (decisions: round 5 pick "05 Hex plate", docs/design/03-universe-zones.md → Galaxy): a solid plate pointed left and right beside the star with its name and zone, a row of small plates under it, one fact each
     /// (who holds it, the two ores and how rich the rocks are, the enemies, the rule, how many orders, where it is from you, the jump links), the orders of the system and the way there, and the Jump key (Look closer in the system you are in) with the reason it cannot be pressed.
-    /// It stands on the side of the star with the most room (<see cref="PlacePlate"/>) and takes away the names of the stars it would touch. A galaxy with no charts is "Unknown star" and a note.</summary>
+    /// It stands on the side of the star with the most room, or in its column on a low stage (<see cref="PlacePlate"/>), and takes away the names of the other stars it would touch. A galaxy with no charts is "Unknown star" and a note.</summary>
     public sealed partial class MapScreen
     {
         /// <summary>One thing of a plate: its size and how it draws itself at its place (<see cref="X"/>, <see cref="Y"/> in the plate's box) in a parent.</summary>
@@ -181,7 +181,7 @@ namespace GD.Features.Map.View
             }, true);
         }
 
-        /// <summary>How wide the plate may be (units): wider on a phone, where the text is bigger.</summary>
-        float PlateMaxWidth => big ? Mathf.Min(W * .42f, 340) : Mathf.Min(W * .4f, 340);
+        /// <summary>How wide the plate may be (units): its column on a low stage, else wider on a phone, where the text is bigger.</summary>
+        float PlateMaxWidth => Low ? MapGeometry.PlateColumn(W, H, Keys).W : big ? Mathf.Min(W * .42f, 340) : Mathf.Min(W * .4f, 340);
     }
 }

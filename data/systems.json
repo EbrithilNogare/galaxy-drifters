@@ -205,7 +205,7 @@
       { "id": "post",   "body": "Post",   "model": "planet_rocky", "layer": "planets", "depth": 135, "size": 8, "tint": "#7e8a94", "mute": 0.45 }
     ],
     "landmarks": [
-      { "id": "sunlighter-base", "model": "base_sunlighter", "x": 280, "y": 190, "cells": 200 }
+      { "id": "sunlighter-base", "name": "Sunlighter base", "foundBy": "pulse", "model": "base_sunlighter", "x": 280, "y": 190, "cells": 200 }
     ],
     "homes": [
       { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
@@ -245,7 +245,7 @@
     "squeeze": 0.2, "skyReach": 20,
     "hole": { "to": "kilns", "radius": 15 },
     "backdrop": [
-      { "id": "hole",  "model": "hole_black",   "layer": "planets", "x": 0, "y": 0, "depth": 20, "size": 30, "tint": "#ffffff", "mute": 0.0 },
+      { "id": "hole",  "model": "hole_black",   "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 30, "tint": "#ffffff", "mute": 0.0 },
       { "id": "dregs", "body": "Dregs", "model": "planet_rocky", "layer": "planets", "x": -150, "y": -110, "depth": 160, "size": 6, "tint": "#5f5650", "mute": 0.55 },
       { "id": "slag",  "body": "Slag",  "model": "planet_rocky", "layer": "planets", "x": 120,  "y": 150,  "depth": 140, "size": 8, "tint": "#6e5d52", "mute": 0.5 }
     ],

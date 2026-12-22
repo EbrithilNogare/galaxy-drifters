@@ -9,19 +9,27 @@ namespace GD.Features.Map.View
     /// and pulsing. A galaxy without charts shows its stars but no names. The links out of the system you are in are dashed and brighter: they are the routes that will open with the jump drive (M6).</summary>
     public sealed partial class MapScreen
     {
-        /// <summary>The middle of the galaxy's picture on the Galaxy level (stage units): where the zoom from the four galaxies lands.</summary>
+        /// <summary>The middle and the width of the galaxy's picture on the Galaxy level (stage units): where the zoom from the four galaxies lands.</summary>
         Vector2 galaxyCentre;
+        float galaxyWidth;
 
-        /// <summary>Puts one galaxy's stars and links into <paramref name="parent"/>, scaled to fit the box (left, top, width, height) and centred in it; returns where a system of it is. <paramref name="px"/>: real pixels per unit of the parent.</summary>
-        Vector2[] Draw(Transform parent, int g, float left, float top, float w, float h, bool detail, float px, out Rect used)
+        /// <summary>The mark round the picked system, and where its hexagon is (the plate keeps off it).</summary>
+        MapHexChase chase;
+        float hexY, hexR;
+
+        /// <summary>The width of the level keys at the right.</summary>
+        int Keys => big ? tapMin : 40;
+
+        /// <summary>A stage as low as a phone's: the plate has a column of its own and the flags find a free spot between the stars.</summary>
+        bool Low => MapGeometry.Low(W, H, big);
+
+        /// <summary>Puts one galaxy's stars and links into <paramref name="parent"/>, scaled to fit the room and centred in it; returns where a system of it is. <paramref name="px"/>: real pixels per unit of the parent.</summary>
+        Vector2[] Draw(Transform parent, int g, in Box room, bool detail, float px, out Rect used)
         {
             var gal = plan.Galaxies[g];
-            var b = plan.Bounds(gal.Id);
-            b = (b.x0 - .7f, b.y0 - .7f, b.x1 + .7f, b.y1 + .7f);   // a margin, so the ends of the arms are in the picture
-            float bw = b.x1 - b.x0, bh = b.y1 - b.y0, scale = Mathf.Min(w / bw, h / bh);
-            float ox = left + (w - bw * scale) / 2f, oy = top + (h - bh * scale) / 2f;
-            used = new Rect(ox, oy, bw * scale, bh * scale);
-            Vector2 P(float x, float y) => new Vector2(ox + (x - b.x0) * scale, oy + (y - b.y0) * scale);
+            var fit = GalaxyFit.Of(plan, gal.Id, room);
+            used = new Rect(fit.Used.X, fit.Used.Y, fit.Used.W, fit.Used.H);
+            Vector2 P(float x, float y) { var (sx, sy) = fit.At(x, y); return new Vector2(sx, sy); }
             var area = ((RectTransform)parent).sizeDelta;
             if (px > 0f) stars.Add(MapStars.Make(parent, area.x, area.y, SpecksOf(gal.Id), P, px, tune, gal.Id));
             var systems = plan.SystemsOf(gal.Id);
@@ -43,9 +51,10 @@ namespace GD.Features.Map.View
             ReadFlags();
             starNames.Clear(); flagRects.Clear();
             var gal = plan.Galaxies[g];
-            int top = big ? 70 : 44, side = big ? 190 : 110;
-            var where = Draw(layer, g, 20, top, W - 2 * 20 - (side - 20), H - top - 30, true, PixelsPerUnit(), out var used);
+            var chips = orderFlags.Count > 0 ? ChipLayout(null) : W;
+            var where = Draw(layer, g, MapGeometry.GalaxyRoom(W, H, big, Keys, chips), true, PixelsPerUnit(), out var used);
             galaxyCentre = used.center;
+            galaxyWidth = used.width;
             Say(layer, gal.Name, 16, 14, Palette.Ink, big ? 2.4f : 2f);
             Say(layer, Charted(gal) ? "Charted. Press a star." : "No charts. Stars only.", 16, 14 + (big ? 30 : 22), Palette.Dim);
             starWhere = where;
@@ -54,7 +63,18 @@ namespace GD.Features.Map.View
             Flags(where);
         }
 
-        /// <summary>One star of a galaxy at <paramref name="p"/>: a soft glow in the zone's colour, a bright core, the black hole's dark disc, the pulsing ring of "you", the orange ring of the one whose card is open, its name, and a press.</summary>
+        /// <summary>The name of a star and "You are here" under it, as a box (no size in a galaxy with no names).</summary>
+        Box WordsOf(int s, Vector2 p, float k, bool charted)
+        {
+            if (!charted) return MapGeometry.NameBox(p.x, p.y, k, 0f, 0f);
+            float cap = UiFont.Cap * ts, wide = UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts);
+            if (s != here) return MapGeometry.NameBox(p.x, p.y, k, wide, cap);
+            var w = Mathf.Max(wide, UiFont.WidthUnits("You are here", ts * .9f));
+            var first = MapGeometry.NameBox(p.x, p.y, k, w, cap);
+            return new Box(first.X, first.Y, first.W, MapGeometry.NameBox(p.x, p.y, k, w, cap, 1).Bottom - first.Y);
+        }
+
+        /// <summary>One star of a galaxy at <paramref name="p"/>: a soft glow in the zone's colour, a bright core, the black hole's dark disc, the pulsing ring of "you", the running hexagon (<see cref="MapHexChase"/>) round the one whose plate is open, its name, and a press.</summary>
         void Star(Transform parent, int s, Vector2 p, bool charted, bool full)
         {
             var node = plan.Systems[s];
@@ -77,7 +97,12 @@ namespace GD.Features.Map.View
                 var ring = Ring(parent, p.x, p.y, 22 * k, 22 * k, .07f, Palette.Holo);
                 Pulse(ring, 22 * k);
             }
-            if (full && s == st.SystemPicked) Ring(parent, p.x, p.y, 28 * k, 28 * k, .08f, Palette.Chosen);
+            if (full && s == st.SystemPicked)
+            {
+                (hexY, hexR) = MapGeometry.HexAround(p.y, k, WordsOf(s, p, k, charted));
+                chase = MapHexChase.Make(parent, p.x, hexY, hexR, k, Palette.Holo);
+                chase.At(clock);
+            }
             if (full && charted)
             {
                 var name = node.Name.ToUpperInvariant();

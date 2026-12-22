@@ -30,8 +30,8 @@ namespace GD.Features.Map.View
         MapStars(RectTransform rect, MapTuning t) { Rect = rect; twinkle = t.Twinkle; period = t.TwinkleSeconds; }
 
         /// <summary>The stars over a <paramref name="w"/> by <paramref name="h"/> rect of <paramref name="parent"/> (its top-left corner at the parent's): <paramref name="at"/> turns a speck's place (galaxy units) into GUI units
-        /// of that rect, <paramref name="px"/> is how many real pixels one GUI unit is there.</summary>
-        public static MapStars Make(Transform parent, float w, float h, Speck[] specks, Func<float, float, Vector2> at, float px, MapTuning t, string seed)
+        /// of that rect, <paramref name="px"/> is how many real pixels one GUI unit is there, <paramref name="lift"/> brightens the dots (the picked galaxy).</summary>
+        public static MapStars Make(Transform parent, float w, float h, Speck[] specks, Func<float, float, Vector2> at, float px, MapTuning t, string seed, float lift = 1f)
         {
             var stars = new MapStars(Kit.Rect("Stars", parent, 0, 0, w, h), t);
             px = Mathf.Max(.25f, px);
@@ -56,7 +56,7 @@ namespace GD.Features.Map.View
                 var k = Mathf.Clamp01(cells[key] / t.DotFull);
                 var size = Mathf.Round(1f + (t.DotMax - 1f) * k);   // whole pixels
                 var p = new Vector2((key.x + (key.y & 1) * .5f) * pitch, key.y * pitch);
-                var colour = (Color32)new Color(.37f + .6f * k * k, .88f + .1f * k, 1f, .35f + .65f * k);
+                var colour = (Color32)new Color(.37f + .6f * k * k, .88f + .1f * k, 1f, Mathf.Clamp01((.35f + .65f * k) * lift));
                 var h2 = (hash ^ (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663)) * 16777619u;
                 stars.Add(Snap(p, size, px), size / px, colour, (h2 >> 8 & 0xFFFF) / 65536f);
             }

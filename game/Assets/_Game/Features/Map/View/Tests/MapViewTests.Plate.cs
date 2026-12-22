@@ -87,13 +87,21 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void TheNamesThePlateWouldTouchAreTakenAwayWhileItShows()
+        public void ThePickedStarKeepsItsNameInsideItsHexagonWhileThePlateShows()
         {
             var screen = Open(Desk());
             screen.Pose(5f, "Galaxy");
             foreach (var id in new[] { "narrows", "shallows", "sol" }) Assert.IsTrue(NameShown(screen, id), id);
             screen.Pose(5f, "Galaxy-narrows");
-            Assert.IsFalse(NameShown(screen, "narrows"), "the plate says the name itself");
+            Assert.IsTrue(NameShown(screen, "narrows"), "the picked star's own name stays readable");
+            var hex = screen.GetComponentsInChildren<RectTransform>(true).Single(r => r.name == "Hex chase");
+            var name = (RectTransform)screen.GetComponentsInChildren<UiText>(true).First(t => t.name == "Name narrows").transform;
+            var r = name.rect;   // the capitals are the upper half of a line's rect
+            foreach (var corner in new[] { new Vector2(r.xMin + 1, r.yMax), new Vector2(r.xMax - 1, r.yMax), new Vector2(r.xMin + 1, r.center.y), new Vector2(r.xMax - 1, r.center.y) })
+            {
+                var p = (Vector2)hex.InverseTransformPoint(name.TransformPoint(corner)) - hex.rect.center;
+                Assert.LessOrEqual(Mathf.Abs(p.y) + Mathf.Abs(p.x) / 1.732f, hex.rect.height / 2f + 1f, "the name lies inside the hexagon");
+            }
             Assert.IsTrue(NameShown(screen, "lastlight"), "a name far from the plate stays");
         }
 

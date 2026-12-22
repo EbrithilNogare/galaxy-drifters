@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using GD.Core.Sim;
 using GD.Data;
 using GD.Features.Jump.Sim;
+using GD.Features.Mining.Sim;
 using GD.Features.Missions.Sim;
 using GD.Features.Sol.Sim;
 using NUnit.Framework;
@@ -116,6 +118,62 @@ namespace GD.App.Sim.Tests
             var files = AppSimTests.RepoFiles();
             files["missions"] = files["missions"].Replace("\"gives\": \"jump-drive\"", "\"gives\": \"warp-drive\"");
             Assert.That(DataSet.Check(files, FeatureList.Topics()), Is.Not.Empty, "a mission gives only what data/technologies.json lists");
+        }
+
+        static List<Sight> Sights(Simulation sim, int player)
+        {
+            var into = new List<Sight>();
+            foreach (var s in sim.Systems) if (s is ISights known) known.Sights(sim, player, into);   // as the Map asks
+            return into;
+        }
+
+        [Test]
+        public void TheMapHearsOfTheBaseOnlyOnceTheMissionThatFindsItIsDone()
+        {
+            var sim = Game(Data, "fence", out var p);
+            Assert.That(Sights(sim, p), Is.Empty, "nothing before it is found");
+            var mission = Data.Get(MainMission.Topic()).Single(m => m.Id == Base().FoundBy);
+            Assert.That((mission.Kind, mission.Goal.SystemId, mission.Goal.At.X, mission.Goal.At.Y), Is.EqualTo((MainMission.Find, "fence", Base().At.X, Base().At.Y)), "the mission that finds it flies to it");
+            Put(sim, p, Base().At);
+            sim.Step(3);
+            var seen = Sights(sim, p).Single();
+            Assert.That((seen.Id, seen.Name, seen.At.X, seen.At.Y), Is.EqualTo(("sunlighter-base", "Sunlighter base", Base().At.X, Base().At.Y)));
+        }
+
+        [Test]
+        public void ASaveWithTheMissionDoneMarksTheBaseAtOnceAndOnlyInItsSystem()
+        {
+            var save = AfterTheSieve("fence");
+            save.Missions.Done.Add(Pulse);
+            var sim = NewGame.Create(1, Data, out var p, save, 0);
+            Assert.That(Sights(sim, p), Has.Count.EqualTo(1), "before the first tick: the save says it is done");
+            sim.Step(5);
+            Assert.That(Sights(sim, p), Has.Count.EqualTo(1));
+            save.System = "sol";
+            var sol = NewGame.Create(1, Data, out var q, save, 0);
+            sol.Step(5);
+            Assert.That(Sights(sol, q), Is.Empty, "Sol has no landmark");
+        }
+
+        [Test]
+        public void NoRockOfTheFenceLiesUnderTheBaseFromTheStartNorAfterNewOnesGrow()
+        {
+            var clear = Base().Cells / 2f + Data.Get(OreField.Topic()).Single(o => o.System == "fence").ClearStation;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                var sim = new Simulation(seed, FeatureList.Systems(Data, true, "fence"));
+                NewGame.Start(sim, Data, new SaveData { System = "fence" }, 0);
+                sim.Step(2);
+                var rocks = sim.World.Find<Rock>();
+                var grown = Enumerable.Range(1, sim.World.NextId - 1).Where(rocks.Has).ToArray();
+                Assert.That(grown, Has.Length.EqualTo(60), $"seed {seed}: the field is as full as before");
+                foreach (var id in grown) Assert.That((sim.World.Bodies.Get(id).Pos - Base().At).Length, Is.GreaterThanOrEqualTo(clear), $"seed {seed}: rock {id}");
+                foreach (var id in grown) sim.World.Destroy(id);   // all taken: they grow again elsewhere
+                sim.Step(30 * 30);
+                var again = Enumerable.Range(1, sim.World.NextId - 1).Where(rocks.Has).ToArray();
+                Assert.That(again, Is.Not.Empty, $"seed {seed}");
+                foreach (var id in again) Assert.That((sim.World.Bodies.Get(id).Pos - Base().At).Length, Is.GreaterThanOrEqualTo(clear), $"seed {seed}: new rock {id}");
+            }
         }
 
         [Test]

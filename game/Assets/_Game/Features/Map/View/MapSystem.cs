@@ -73,7 +73,7 @@ namespace GD.Features.Map.View
             cellPx = mapR / radius;
             var tap = Kit.Rect("Tap", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<Image>();   // under everything: a tap anywhere flies there
             tap.color = new Color32(0, 0, 0, 0); tap.raycastTarget = true;
-            tap.gameObject.AddComponent<MapTap>().Init(this);
+            var press = tap.gameObject.AddComponent<MapTap>(); press.Init(this);
             var disc = Centered("Space", layer, mapX, mapY, 2 * mapR, 2 * mapR).gameObject.AddComponent<Image>();
             disc.sprite = Frames.Disc(); disc.color = Palette.A(Palette.Hex("#050a14"), .55f); disc.raycastTarget = false;
             var lines = Kit.Rect("Orbits", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>();
@@ -106,6 +106,7 @@ namespace GD.Features.Map.View
             foreach (var b in sketch.Bodies) if (!float.IsNaN(b.Angle)) { var at = PlanetAt(b); var size = PlanetSize(b); labels.Add(new Rect(at.x - size / 2f, at.y - size / 2f, size, size)); }   // names keep off every mark
             Stations();
             Goals();
+            Sights(press);
             foreach (var b in sketch.Bodies) if (b.Station) Planet(b);   // the station's planet is named first, after its station
             for (var i = sketch.Bodies.Length - 1; i >= 0; i--) if (sketch.Bodies[i].Kind != "belt" && !sketch.Bodies[i].Station) Planet(sketch.Bodies[i]);   // then the outer ones: where the inner ones crowd, their names give way
             rockColour = Palette.A(Palette.Hex("#8b8f95"), .9f);
@@ -234,6 +235,7 @@ namespace GD.Features.Map.View
         void Live(float dt)
         {
             if (ships == null) return;
+            if (SightsChanged(dt)) { Build(); return; }
             nextLive -= dt;
             if (nextLive > 0f && !posed) return;
             nextLive = .1f;
@@ -289,6 +291,7 @@ namespace GD.Features.Map.View
             if (sim == null) return;
             var point = PlaneAt(stage);
             sim.Send(new Command(Commands.MoveTo, view.Player, point));
+            HidePlaceNames();   // a tap on a place names it again (MapPlaceName)
             LastTap = point;
             nextLive = 0f;
         }

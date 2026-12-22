@@ -1,10 +1,12 @@
+using GD.Features.Map.Sim;
 using GD.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace GD.Features.Map.View
 {
-    /// <summary>The zoom between levels (decisions 2026-12-15: it zooms in and out, it does not slide): going deeper, the level being left grows round the star (or galaxy) that opens, up to data/maptuning.json zoomDepth times,
+    /// <summary>The zoom between levels (decisions 2026-12-15: it zooms in and out, it does not slide): going deeper, the level being left grows round the star (or galaxy) that opens, up to data/maptuning.json zoomDepth times
+    /// (between a galaxy and the four: exactly as much as the galaxy is bigger on its own level, so it ends at the size and place it has there),
     /// and fades, while the new level grows out of that point to its full size and moves to its own middle; going back is the same run backwards. It takes zoomSeconds, eased at both ends; a second tap anywhere ends it.</summary>
     public sealed partial class MapScreen
     {
@@ -12,6 +14,7 @@ namespace GD.Features.Map.View
         Image skip;
         float zoomT = 1f;
         bool zoomIn;
+        float zoomDepth;
         Vector2 zoomFocus, zoomCentre;   // stage units: the point of the outer level that opens, the middle of the inner level
 
         /// <summary>True while a zoom runs.</summary>
@@ -23,7 +26,6 @@ namespace GD.Features.Map.View
             if (level == st.Level) return;
             var from = st.Level;
             var deeper = level > from;
-            var focus = deeper ? Focus(from, level) : Vector2.zero;
             var centre = deeper ? Vector2.zero : Centre(from);
             st.Level = level;
             if (level == MapState.Galaxy && st.GalaxyPicked >= 0) st.GalaxyShown = st.GalaxyPicked;
@@ -31,6 +33,7 @@ namespace GD.Features.Map.View
             st.SystemPicked = -1;
             if (level != MapState.Universe) st.GalaxyPicked = -1;
             if (posed || tune.ZoomSeconds <= 0f || layer == null) { Build(); return; }
+            var focus = deeper ? Focus(from, level) : Vector2.zero;
             leaving = layer;
             leaving.name = "Leaving";
             Fill();
@@ -39,6 +42,8 @@ namespace GD.Features.Map.View
             zoomIn = deeper;
             zoomFocus = deeper ? focus : Focus(level, from);
             zoomCentre = deeper ? Centre(level) : centre;
+            var g = st.GalaxyShown;
+            zoomDepth = Mathf.Min(from, level) == MapState.Universe && Mathf.Max(from, level) == MapState.Galaxy ? galaxyWidth / (boxes[g].width * pan.Zoom) : tune.ZoomDepth;
             skip = Kit.Rect("Skip", clip, 0, 0, W - 2, H - 2).gameObject.AddComponent<Image>();   // a second tap ends it
             skip.color = new Color32(0, 0, 0, 0); skip.raycastTarget = true;
             skip.gameObject.AddComponent<MapClick>().Do = EndZoom;
@@ -72,25 +77,16 @@ namespace GD.Features.Map.View
             var u = zoomIn ? e : 1f - e;   // 0: the outer level as it is, 1: the inner level as it is
             var outer = zoomIn ? leaving : layer;
             var inner = zoomIn ? layer : leaving;
-            var depth = tune.ZoomDepth;
-            var grow = Mathf.Pow(depth, u);
-            var at = Vector2.Lerp(zoomFocus, zoomCentre, u);
-            Place(outer, grow, zoomFocus, at, 1f - Smooth(.1f, .7f, u));
-            Place(inner, grow / depth, zoomCentre, at, Smooth(.3f, .9f, u));
+            var (a, b) = MapGeometry.Zoom(u, zoomDepth, zoomFocus.x, zoomFocus.y, zoomCentre.x, zoomCentre.y);
+            Place(outer, a);
+            Place(inner, b);
         }
 
-        /// <summary>A layer at <paramref name="scale"/> with its point <paramref name="from"/> (stage units) put at <paramref name="to"/>.</summary>
-        static void Place(RectTransform rt, float scale, Vector2 from, Vector2 to, float alpha)
+        static void Place(RectTransform rt, in LayerPlace p)
         {
-            rt.localScale = new Vector3(scale, scale, 1f);
-            rt.anchoredPosition = new Vector2(to.x - scale * from.x, -(to.y - scale * from.y));
-            rt.GetComponent<CanvasGroup>().alpha = alpha;
-        }
-
-        static float Smooth(float a, float b, float x)
-        {
-            var t = Mathf.Clamp01((x - a) / (b - a));
-            return t * t * (3f - 2f * t);
+            rt.localScale = new Vector3(p.Scale, p.Scale, 1f);
+            rt.anchoredPosition = new Vector2(p.X, -p.Y);
+            rt.GetComponent<CanvasGroup>().alpha = p.Alpha;
         }
 
         /// <summary>Ends a zoom where it was going.</summary>
@@ -114,7 +110,7 @@ namespace GD.Features.Map.View
         Vector2 Focus(int outer, int inner)
         {
             if (outer == MapState.Galaxy) return here >= 0 && starWhere != null && plan.GalaxyIndex(plan.Systems[here].Galaxy) == st.GalaxyShown ? starWhere[here] : new Vector2((W - 2) / 2f, (H - 2) / 2f);
-            var g = inner == MapState.System && here >= 0 ? plan.GalaxyIndex(plan.Systems[here].Galaxy) : st.GalaxyPicked >= 0 ? st.GalaxyPicked : st.GalaxyShown;
+            var g = inner == MapState.System && here >= 0 ? plan.GalaxyIndex(plan.Systems[here].Galaxy) : st.GalaxyShown;
             return UniversePoint(g);
         }
 

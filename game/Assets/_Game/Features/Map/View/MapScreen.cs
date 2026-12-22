@@ -68,6 +68,7 @@ namespace GD.Features.Map.View
         void Fill()
         {
             pulses.Clear(); stars.Clear();
+            chase = null;   // a level that is left keeps its hexagon still
             ResetSystem();
             layer = Kit.Rect(LevelNames[st.Level], clip, 0, 0, W - 2, H - 2);
             layer.gameObject.AddComponent<CanvasGroup>();
@@ -129,6 +130,7 @@ namespace GD.Features.Map.View
             Live(dt);
             TickUniverse(dt);
             Breathe(false);
+            if (chase) chase.At(clock);
             var beat = 0.5f + 0.5f * Mathf.Sin(clock * 3.2f);
             foreach (var (ring, size) in pulses)
             {

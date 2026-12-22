@@ -19,9 +19,11 @@ namespace GD.Features.Map.Tests
         }
 
         [Test]
-        public void MinersAreNamedOnTheirOwnAndNoEnemyIsAnEmptyWord()
+        public void CrewsThatStandForOtherPlayersAreNoDangerAndNoEnemyIsAnEmptyWord()
         {
-            Assert.That(SystemFacts.Danger(new[] { "midt", "midt" }, Tuning()), Is.EqualTo("2 mining crews"));
+            Assert.That(SystemFacts.Danger(new[] { "midt", "midt" }, Tuning()), Is.EqualTo(""), "the Mining crew stands for other players");
+            Assert.That(SystemFacts.Danger(new[] { "midt", "mili", "midt" }, Tuning()), Is.EqualTo("1 Wakeful raider"), "and takes no place among the enemies");
+            Assert.That(SystemFacts.Count(new[] { "midt", "mili", "midt" }, Tuning()), Is.EqualTo(1));
             Assert.That(SystemFacts.Danger(new string[0], Tuning()), Is.EqualTo(""));
             Assert.That(SystemFacts.Danger(new[] { "ghost" }, Tuning()), Is.EqualTo(""), "a foe the table does not name is not counted");
         }

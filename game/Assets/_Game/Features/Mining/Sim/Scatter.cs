@@ -18,6 +18,7 @@ namespace GD.Features.Mining.Sim
         bool hasBelt;
         int beltCount, farCount, beltTarget, farTarget;
         readonly List<int> due = new List<int>();   // the ticks new rocks are due, oldest first
+        readonly List<(Vec2 at, float radius)> standing = new List<(Vec2, float)>();   // the landmarks (Core's IFootprints): no rock under one, as at a station's edge
         Rng rng;
         int target;
         // the Debug menu's load test (WorldLoad): extra rocks made by the same rules, a few a tick, none of them counted in the field and none of them takeable
@@ -60,6 +61,7 @@ namespace GD.Features.Mining.Sim
         {
             var world = sim.World;
             disc = field.DiscIn(Circle(world));
+            foreach (var s in sim.Systems) if (s is IFootprints marks) marks.Footprints(standing);
             for (int id = 1; id < world.NextId && !hasBelt; id++)
                 if (world.Alive(id) && world.Docks.Has(id) && world.Bodies.Has(id)) { home = world.Bodies.Get(id).Pos; hasBelt = true; }
             beltTarget = hasBelt ? (int)Math.Round(field.Count * field.BeltShare) : 0;
@@ -109,6 +111,7 @@ namespace GD.Features.Mining.Sim
             if (disc.Radius <= 0f) return;   // no circle, no field: nowhere to put them
             loadRng = loadRng ?? new Rng(0x10AD7E57UL);
             blockers.Clear();   // what a rock must stay clear of, looked up once a tick
+            foreach (var (p, r) in standing) blockers.Add((p, r + field.ClearStation));
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Alive(id) || !world.Bodies.Has(id)) continue;
@@ -185,9 +188,10 @@ namespace GD.Features.Mining.Sim
             return id;
         }
 
-        /// <summary>Not inside a dock (and a margin), not on a ship, not on another rock.</summary>
+        /// <summary>Not inside a dock or a landmark (and a margin), not on a ship, not on another rock.</summary>
         bool Clear(World world, Vec2 at)
         {
+            foreach (var (p, r) in standing) if ((p - at).Length < r + field.ClearStation) return false;
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Alive(id) || !world.Bodies.Has(id)) continue;

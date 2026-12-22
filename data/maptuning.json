@@ -11,6 +11,7 @@
     "ruleTexts": [ { "id": "radiation", "text": "Radiation eats your shield. Your HP is safe." }, { "id": "dark", "text": "Dark: you see little, and so do they." }, { "id": "heat", "text": "Heat: your engines run slower here." } ],
     "ruleNames": [ { "id": "radiation", "text": "Radiation: shield drains" }, { "id": "dark", "text": "Dark: short sight" }, { "id": "heat", "text": "Heat: engines slow" } ],
     "foeNames": [ { "id": "maxf", "text": "Wakeful leader" }, { "id": "bigs", "text": "Wakeful hunter" }, { "id": "kiter", "text": "Wakeful kiter" }, { "id": "mili", "text": "Wakeful raider" }, { "id": "midt", "text": "mining crew" } ],
+    "otherPlayers": ["midt"],
     "shapeNames": [ { "id": "spiral", "text": "Spiral galaxy" }, { "id": "barred", "text": "Barred galaxy" }, { "id": "irregular", "text": "Irregular galaxy" }, { "id": "ring", "text": "Ring galaxy" } ],
     "dangerSteps": [0.5, 1.5, 4], "dangerNames": ["Quiet", "Rough", "Deadly", "Worse than deadly"] }
 ]
