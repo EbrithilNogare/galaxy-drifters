@@ -43,11 +43,11 @@ namespace GD.EditorTools
             }
         }
 
-        /// <summary>The 3D pictures' stage 40 km out (ShipPicture): the Garage's and the trade hall's near plane at 0.3 of the distance, Fit's at 0.2.</summary>
+        /// <summary>The 3D pictures' stage, at its place furthest from the origin (ShipPicture): the Garage's and the trade hall's near plane at 0.3 of the distance, Fit's at 0.2.</summary>
         static Rig Picture(string name, float radius, float fov, float near, float pitch, float yaw)
         {
             var d = Reach(Mathf.Max(radius, 4f), fov);   // a module on its pedestal is a small part of the hall: closer, the rounding out here alone would move its outlines
-            return new Rig { Name = name, Fov = fov, Near = d * near, Far = name == "garage" ? 400f : d * 3f, Distance = d, Forward = Down(pitch, yaw), World = new Vector3(40000f, 0f, 40000f) };
+            return new Rig { Name = name, Fov = fov, Near = d * near, Far = name == "garage" ? 400f : d * 3f, Distance = d, Forward = Down(pitch, yaw), World = new Vector3(ShipPicture.StageX + ShipPicture.StageStep * (ShipPicture.LastLayer - ShipPicture.FirstLayer), 0f, ShipPicture.StageZ) };
         }
 
         public static IEnumerable<Rig> Every(float radius) =>

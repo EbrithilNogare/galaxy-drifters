@@ -16,6 +16,10 @@ namespace GD.Core.View
         /// <summary>The longest side of a picture's texture, unless a screen asks for more (<see cref="OfModel"/>).</summary>
         public const int MaxSide = 2048;
 
+        /// <summary>Where the pictures' models stand (x and z, cells): one place per layer, <see cref="StageStep"/> apart. Every place is beyond where a ship can live (a system reaches about 1300 cells from the
+        /// origin, and the rim kills soon after), and under 4096, where positions still round to 1/4096 cell (art/zfight.py).</summary>
+        public const float StageX = 2200f, StageZ = 3000f, StageStep = 300f;
+
         static readonly ShipPicture[] Owners = new ShipPicture[LastLayer - FirstLayer + 1];
 
         readonly Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
@@ -141,7 +145,7 @@ namespace GD.Core.View
             Copy = copy;
             Copy.name = name + " ship";
             Copy.transform.SetParent(null, false);
-            Copy.transform.SetPositionAndRotation(new Vector3(40000f + 1000f * (layer - FirstLayer), 0f, 40000f), SimSpace.Facing(Mathf.PI / 2f));   // a place per layer: lights ignore layers, so a picture's lamps (Lamps) must never reach another picture, even one going away this frame
+            Copy.transform.SetPositionAndRotation(new Vector3(StageX + StageStep * (layer - FirstLayer), 0f, StageZ), SimSpace.Facing(Mathf.PI / 2f));   // a place per layer: lights ignore layers, so a picture's lamps (Lamps) must never reach another picture, even one going away this frame
             SetLayer(Copy.transform, layer);
             foreach (var b in Copy.GetComponentsInChildren<MonoBehaviour>(true)) { b.enabled = false; Destroy(b); }   // a picture, not a ship: nothing of the live one (the exhaust, a feature's script) works on the copy
             foreach (Transform part in Copy.transform)   // the outside as the live ship draws it: hull, detail, and what features mounted on it (guns, thrusters, fire)

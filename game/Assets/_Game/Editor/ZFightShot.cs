@@ -25,8 +25,8 @@ namespace GD.EditorTools
     {
         const int W = 1280, H = 960, Moves = 6, Square = 48;
 
-        static bool Stage(ZFightRigs.Rig rig) => rig.World.x > 10000f;
-        /// <summary>Fewer flipping pixels than this are outlines (measured on plates with a wide gap: 15, on the far stage 45).</summary>
+        static bool Stage(ZFightRigs.Rig rig) => rig.World.x > 1000f;
+        /// <summary>Fewer flipping pixels than this are outlines (measured on plates with a wide gap: 15, on the stage 45).</summary>
         static int Least(ZFightRigs.Rig rig) => Stage(rig) ? 150 : 40;
 
         public static void Run()
@@ -189,7 +189,7 @@ namespace GD.EditorTools
                     var near = 0;
                     if (changed[i] && x > 0 && y > 0 && x < W - 1 && y < H - 1)
                         for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if (changed[i + dy * W + dx]) near++;
-                    var flips = near >= (Stage(rig) ? 9 : 6);   // on the far stage positions round to 1/256 cell, so outlines wobble a pixel wide
+                    var flips = near >= (Stage(rig) ? 9 : 6);   // on the stage thicker outlines are left out
                     marked[i] = flips ? new Color32(255, 0, 255, 255) : new Color32((byte)(shots[0][i].r / 2), (byte)(shots[0][i].g / 2), (byte)(shots[0][i].b / 2), 255);
                     if (!flips) continue;
                     n++;

@@ -8,8 +8,8 @@
 #   seen      from outside along the directions of that camera, past the hull and the parts the two belong to.
 # The cameras and their gaps, in cells (each finding names those that show it, the game's own first):
 #   flight    GameCamera: near 1, far 4000, up to zoomMax (data/camera.json) times the normal height. Ships in every heading.
-#   stage     Garage, Fit, Trade, Lab, Missions and the film draw 40 000 cells out (ShipPicture). Their near planes (0.2 or 0.3 of the distance)
-#             leave the depth buffer fine, but 32-bit positions out there are multiples of 1/256 cell, and that rounding is the gap.
+#   stage     Garage, Fit, Trade, Lab, Missions and the film draw up to 4 000 cells out (ShipPicture). Their near planes (0.2 or 0.3 of the distance)
+#             leave the depth buffer fine, but 32-bit positions out there are multiples of 1/4096 cell, and that rounding is the gap.
 #   viewer    ModelViewer: near = 1% of the distance, up to 4 times the distance that frames the model; from every side, also below.
 import math, collections, json, os
 import bpy
@@ -24,13 +24,8 @@ def data(name):
 
 DEPTH = 2 ** 24             # the web build's depth buffer: 24 bits, the near plane at 0
 STEPS = 1.5                 # depth steps two surfaces need: half a step of rounding each, and some from 32-bit positions (ZFightShot.Gaps measured up to 1.4)
-STAGE = 40000.0             # ShipPicture: where the pictures' models stand
-STAGE_ULPS = 1.65           # roundings of a position out there that two walls need (ZFightShot.Gaps measured up to 1.64)
-def stage_share(n, deck):
-    """The share of that gap a face with this normal needs. The stage is far out along the plane, not up: a roof needs a quarter (measured .0015 of
-    .0064). A deck is only seen by Fit, from 80 degrees: there a wall needs no more than a roof (.0018), a slope of 45 degrees the most (.0031)."""
-    flat = math.hypot(n.x, n.y)
-    return .3 + .4 * flat * abs(n.z) if deck else .25 + .75 * flat
+STAGE = 4000.0              # ShipPicture: the furthest out a picture's model stands
+STAGE_ULPS = 2.05           # roundings of a position out there that two faces need, facing any way (ZFightShot.Gaps measured up to 2.04)
 SCREEN = 1080               # pixels of the picture's height
 PIXELS = 12.0               # a fight smaller than this many pixels is not seen (the picture test asks for as much)
 PARALLEL = math.cos(math.radians(4))
@@ -298,8 +293,7 @@ def check(mid, groups, Model):
         shown = []                                                          # (camera, directions, gap, area) of the cameras near enough to flicker and big enough to see
         for cam, look_from, reach in cams:
             for g, px in reach:
-                if cam == 'stage': g *= stage_share(A[3], '_floor_' in mid)
-                elif cam == 'flight' and abs(A[3].z) < .3: g *= .5          # a wall, seen at a slant: the way to the one behind is longer (measured .0010 of .0021)
+                if cam == 'flight' and abs(A[3].z) < .3: g *= .5          # a wall, seen at a slant: the way to the one behind is longer (measured .0010 of .0021)
                 area = sum(h[0] for h in (overlap(m.tris[a], m.faces[m.tri_face[a]][3], m.tris[b], g) for _, a, b in pieces[:16]) if h)
                 if area >= PIXELS * px * px: shown.append((cam, look_from, g, area)); break
         if not shown: continue
