@@ -50,6 +50,8 @@ const SOUNDS = {
   hit_shield: [1.6, -31, b => { const o = ringing(b.n, b.sr, 262, 14), p = ringing(b.n, b.sr, 393, 18), d = dark(b.n, b.sr, 500, 120); each(b, (t, i) => (o[i] * .6 + p[i] * .28 + d[i] * .14 + Math.sin(TAU * 131 * t) * .3) * (1 - .35 * (.5 + .5 * Math.sin(TAU * 23 * t))) * held(t, .07, .93, .55)); }],
   // a laser burns the hull: metal that burns and crackles
   hit_hull: [1.6, -30, b => { const o = ringing(b.n, b.sr, 180, 1.1), d = dark(b.n, b.sr, 260, 40); let g = 0; each(b, (t, i) => { if (rnd() < 48 / b.sr) g = .45 + rnd() * .55; g *= Math.exp(-1 / (b.sr * .016)); return (o[i] * g * 1.1 + d[i] * .4) * held(t, .05, .95, .5); }); body(b, 0, [[68, .8, .2], [103, .4, .15]], .02, .1); }],
+  // a ship breaks up: one deep boom that sinks and is over with the explosion you see (data/combat.json explosionSeconds, 2 s)
+  blast: [2, -27, b => { puff(b, 0, 150, 1.2, .02, .42, 22); puff(b, .02, 420, .35, .02, .16); let p = 0; each(b, t => { p += TAU * (30 + 38 * Math.exp(-t / .25)) / b.sr; return Math.sin(p) * 1.1 * shape(t, .02, .4); }); for (const c of b.ch) for (let i = 0; i < b.n; i++) c[i] *= held(i / b.sr, .001, 1.1, .88); }],
   // a module snaps in: deep and short
   fit: [.8, -32, b => { body(b, 0, [[62, 1, .12], [104, .5, .09], [161, .18, .06]], .009, .08); puff(b, 0, 280, .35, .008, .04); }],
 };

@@ -52,7 +52,7 @@ window.GDD = {
       { id: "daily",      deps: [],                    milestone: "M1", desc: "The daily reward (data/daily.json): Antimatter that rises each calendar day of the player's own clock to day 7, taken from a small panel; the View sends the day, the Sim keeps the streak (a save field); waits until the first main mission is done" },
       { id: "jump",       deps: ["sol", "map", "lab"], milestone: "M6", desc: "The jump drive (data/jump.json): in the outer ring of a system a 60° arc faces each neighbour of the star map that can be flown; press Jump, charge 10 s (a hit, leaving the arc or a second press cancels), one fuel cell, and the game is saved and built again in the next system, in its arc that faces back. The drive is the pilot's (a save field); the Debug menu gives it until Past Mars does" },
       { id: "settings",   deps: [],                    milestone: "M1", desc: "The gear screen: Graphics (anti-aliasing, quality, GUI scale) and the sections other features and the Debug plugin add (Achievements, Sound, Account, Debug)" },
-      { id: "sound",      deps: ["settings"],          milestone: "M7", desc: "The music and every sound (data/sounds.json, soundtuning.json): View only, it plays by the names of the Sim's events; two volumes in Settings; files made by art/sound/sounds.js" },
+      { id: "sound",      deps: ["settings"],          milestone: "M7", desc: "The music and every sound (data/sounds.json, soundtuning.json): it plays by the names of the Sim's events; a master and three volumes in Settings, kept in the save; files made by art/sound/sounds.js" },
     ],
   },
 

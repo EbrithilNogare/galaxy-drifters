@@ -54,35 +54,25 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position], audio (a file that loops; in a slot with listen:true there is nothing to pick and only variants with loop:true repeat, as with once:true) or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'snd-ore',card:'#260',name:'Ore picked up: five ideas',
- q:'The stone is out. Pick one, or say in the note what is wrong with them. In the game it plays each time a rock comes aboard, a little higher or lower each time, and quieter when you collect a lot.',
+{id:'snd-ore2',card:'#260',name:'Ore picked up: five sounds of collecting',
+ q:'After your note: each one says "got it". Low and soft, no bells.',
  slots:[{id:'pick',label:'Pick one',once:true}],
  variants:[
- {id:'ore_suck',name:'Sucked in',audio:'ore_suck.wav',what:'A soft pull of air that ends in a dull thud, as if the ore flew into the hold.',judge:'Recommended: it tells what happens in the picture, the ore flies to the ship.'},
- {id:'ore_pebbles',name:'Pebbles',audio:'ore_pebbles.wav',what:'A handful of small dull stones rolling into a box.',judge:'The most natural one, and the busiest.'},
- {id:'ore_hum',name:'Magnet',audio:'ore_hum.wav',what:'A short warm hum that swells and goes. No knock at all.',judge:'The softest: there is nothing to get tired of.'},
- {id:'ore_crunch',name:'Crunch',audio:'ore_crunch.wav',what:'Gravel being crushed, muffled.',judge:'The roughest.'},
- {id:'ore_drop',name:'Drop',audio:'ore_drop.wav',what:'A deep, round drop.',judge:'The shortest and simplest, a little playful.'}
+ {id:'two',name:'Two drops',audio:'ore_two.wav',what:'Two round drops, the second one higher: got it.',judge:'Recommended: the clearest "collected", and still soft.'},
+ {id:'scoop',name:'Scoop',audio:'ore_scoop.wav',what:'Slides up from below and closes with a small plop.',judge:'You hear it being picked up.'},
+ {id:'count',name:'Count up',audio:'ore_count.wav',what:'Three tiny taps, each a little higher, like a counter.',judge:'The most like a score.'},
+ {id:'gulp',name:'Gulp',audio:'ore_gulp.wav',what:'The ship swallows it.',judge:'The funniest.'},
+ {id:'pluck',name:'Low string',audio:'ore_pluck.wav',what:'Two notes on a deep, soft string.',judge:'The warmest, closest to music.'}
  ]},
-{id:'snd-loot',card:'#260',name:'Salvage: five ideas',
- q:'Heavier than ore, because it is a piece of a ship.',
+{id:'snd-loot2',card:'#260',name:'Salvage: the same five, heavier',
+ q:'The same ideas, lower and longer, with a thud below. It is best to pick the same letter as for ore, then the two belong together.',
  slots:[{id:'pick',label:'Pick one',once:true}],
  variants:[
- {id:'loot_magnet',name:'Magnet clamp',audio:'loot_magnet.wav',what:'A hum takes hold, then a deep clunk.',judge:'Recommended: it belongs to the ore sounds, but heavier.'},
- {id:'loot_bin',name:'Scrap in a bin',audio:'loot_bin.wav',what:'Five dull pieces of metal falling into a box.',judge:'You hear that it is metal.'},
- {id:'loot_arm',name:'Crane arm',audio:'loot_arm.wav',what:'A low motor turns, then sets the piece down.',judge:'The most like a machine.'},
- {id:'loot_lock',name:'Air lock',audio:'loot_lock.wav',what:'Air rushes out softly, then the hatch shuts.',judge:'The calmest.'},
- {id:'loot_groan',name:'Groaning metal',audio:'loot_groan.wav',what:'A bent plate gives way.',judge:'A little eerie.'}
- ]},
-{id:'snd-blast',card:'#260',name:'A ship breaks up: five ideas',
- q:'All deeper and longer than the old one. Headphones or real speakers needed.',
- slots:[{id:'pick',label:'Pick one',once:true}],
- variants:[
- {id:'blast_deep',name:'Deep boom',audio:'blast_deep.wav',what:'One heavy boom that sinks and rolls away for four seconds.',judge:'Recommended: big, but it does not jump at you.'},
- {id:'blast_double',name:'Crack and boom',audio:'blast_double.wav',what:'A short crack, then the boom.',judge:'The clearest hit.'},
- {id:'blast_implode',name:'Sucked in first',audio:'blast_implode.wav',what:'Everything is pulled in, then it bursts.',judge:'The most like science fiction.'},
- {id:'blast_thunder',name:'Rolling thunder',audio:'blast_thunder.wav',what:'Five waves, each one further away.',judge:'For a big ship.'},
- {id:'blast_burn',name:'Burning out',audio:'blast_burn.wav',what:'A boom, then the wreck crackles and dies.',judge:'Fits our wrecks that burn out.'}
+ {id:'two',name:'Two drops',audio:'loot_two.wav',what:'Two round drops, the second one higher: got it.',judge:'Recommended: the clearest "collected", and still soft.'},
+ {id:'scoop',name:'Scoop',audio:'loot_scoop.wav',what:'Slides up from below and closes with a small plop.',judge:'You hear it being picked up.'},
+ {id:'count',name:'Count up',audio:'loot_count.wav',what:'Three tiny taps, each a little higher, like a counter.',judge:'The most like a score.'},
+ {id:'gulp',name:'Gulp',audio:'loot_gulp.wav',what:'The ship swallows it.',judge:'The funniest.'},
+ {id:'pluck',name:'Low string',audio:'loot_pluck.wav',what:'Two notes on a deep, soft string.',judge:'The warmest, closest to music.'}
  ]},
 {id:'snd-jump',card:'#260',name:'The jump: five ideas',
  q:'Each one is 3 seconds of getting faster, 10 seconds of flight, played twice here to show that it can go on for ever, and 3 seconds of slowing down.',

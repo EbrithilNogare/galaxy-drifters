@@ -1,8 +1,9 @@
 [
-  { "id": "music",  "files": ["music"],  "loop": "always", "volume": 1.0, "rise": 4, "fall": 2 },
-  { "id": "engine", "files": ["engine"], "loop": "thrust", "volume": 0.4, "rise": 0.8, "fall": 1.2, "low": 0.92, "high": 1.06 },
-  { "id": "beam",   "files": ["beam"],   "loop": "event",  "on": ["laser.shot"], "off": ["laser.rest"], "volume": 0.9, "rise": 0.05, "fall": 0.07, "hold": 1.1 },
-  { "id": "shield", "files": ["hit_shield"], "on": ["laser.shield"], "volume": 1.0, "gap": 0.9, "pitch": 0.03 },
-  { "id": "hull",   "files": ["hit_hull"],   "on": ["laser.hull"],   "volume": 1.0, "gap": 0.9, "pitch": 0.05 },
-  { "id": "fit",    "files": ["fit"],    "on": ["fit.changed", "paint.worn", "ship.boarded"], "mine": true, "volume": 1.0, "gap": 0.1, "pitch": 0.04 }
+  { "id": "music",  "group": "background", "files": ["music"],  "loop": "always", "volume": 1.0, "rise": 4, "fall": 2 },
+  { "id": "engine", "group": "engines", "files": ["engine"], "loop": "thrust", "volume": 0.4, "rise": 0.8, "fall": 1.2, "low": 0.92, "high": 1.06 },
+  { "id": "beam",   "group": "effects", "files": ["beam"],   "loop": "event",  "on": ["laser.shot"], "off": ["laser.rest"], "volume": 0.9, "rise": 0.05, "fall": 0.07, "hold": 1.1 },
+  { "id": "shield", "group": "effects", "files": ["hit_shield"], "on": ["laser.shield"], "volume": 1.0, "gap": 0.9, "pitch": 0.03 },
+  { "id": "hull",   "group": "effects", "files": ["hit_hull"],   "on": ["laser.hull"],   "volume": 1.0, "gap": 0.9, "pitch": 0.05 },
+  { "id": "blast",  "group": "effects", "files": ["blast"],  "on": ["ship.destroyed", "lair.blast"], "volume": 1.0, "gap": 0.2, "pitch": 0.04 },
+  { "id": "fit",    "group": "effects", "files": ["fit"],    "on": ["fit.changed", "paint.worn", "ship.boarded"], "mine": true, "volume": 1.0, "gap": 0.1, "pitch": 0.04 }
 ]

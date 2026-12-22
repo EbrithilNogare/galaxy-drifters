@@ -88,5 +88,7 @@ namespace GD.Core.Sim
         public List<LairDeath> Lairs = new List<LairDeath>();
         /// <summary>Version 13: the skills learned and what gave a point once (<see cref="SkillsSave"/>). Optional in the file (key skills); empty: none.</summary>
         public SkillsSave Skills = new SkillsSave();
+        /// <summary>Version 14: the sound settings, one digit 0 to 3 each: master, effects, engines, background. Optional in the file (key snd); empty: never changed.</summary>
+        public string Sound = "";
     }
 }

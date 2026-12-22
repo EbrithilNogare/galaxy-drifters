@@ -79,6 +79,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)
             systems.AddRange(GD.Features.Achievements.Sim.AchievementsFeature.Systems(data)); // last of the features: it counts the events of every feature before it
             systems.AddRange(GD.Features.Paints.Sim.PaintsFeature.Gifts(data));   // after Achievements: a paint for an achievement
+            systems.AddRange(GD.Features.Sound.Sim.SoundFeature.Systems(data));   // anywhere: it only keeps the volumes the player chose
             systems.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Systems(data, system));   // after Flight and Sol's pilots (they set the velocity), before Motion: a ship touching ice is slowed in the tick it moves
             systems.Add(new Motion()); // Core: moves every body by its velocity, after the systems that steer
             return systems.ToArray();

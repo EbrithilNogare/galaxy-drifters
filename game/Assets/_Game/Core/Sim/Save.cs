@@ -27,7 +27,7 @@ namespace GD.Core.Sim
         public const int MaxLairs = 8;
 
         /// <summary>The game's upgrade steps: version 1 (the Sim's world) becomes version 2 (the player's things), version 2 becomes version 3 (the lab joins), version 3 becomes version 4 (missions join), version 4 becomes version 5 (achievements join), version 5 becomes version 6 (coins are called lode, antimatter joins), version 6 becomes version 7 (the missions keep the step of the teaching chain), version 7 becomes version 8 (the paints owned), version 8 becomes version 9 (the daily reward), version 9 becomes version 10 (the jump drive), version 10 becomes version 11 (lab levels up to 10), version 11 becomes version 12 (the bosses that are away).</summary>
-        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8, SaveSteps.V8ToV9, SaveSteps.V9ToV10, SaveSteps.V10ToV11, SaveSteps.V11ToV12, SaveSteps.V12ToV13);
+        public static SaveUpgrades Upgrades => new SaveUpgrades(SaveSteps.V1ToV2, SaveSteps.V2ToV3, SaveSteps.V3ToV4, SaveSteps.V4ToV5, SaveSteps.V5ToV6, SaveSteps.V6ToV7, SaveSteps.V7ToV8, SaveSteps.V8ToV9, SaveSteps.V9ToV10, SaveSteps.V10ToV11, SaveSteps.V11ToV12, SaveSteps.V12ToV13, SaveSteps.V13ToV14);
 
         /// <summary>Writes a save of today's version and reads it back with the same <paramref name="rules"/>, so a save that the game would
         /// refuse to load is never written: it throws <see cref="FormatException"/> instead (a bad id, a count out of range, a cell outside the
@@ -63,6 +63,7 @@ namespace GD.Core.Sim
                 .Add("daily", SaveDaily.Write(d.Daily ?? new DailySave()));
             if (d.Lairs != null && d.Lairs.Count > 0) tree.Add("lairs", Json.Of(SaveLairs.Write(d.Lairs)));   // optional: nobody is away
             if (d.Skills != null && !d.Skills.IsEmpty) tree.Add("skills", Json.Of(SaveSkills.Write(d.Skills)));   // optional: nothing learned
+            if (!string.IsNullOrEmpty(d.Sound)) tree.Add("snd", Json.Of(SaveSteps.Sound(d.Sound)));   // optional: never changed
             var text = tree.ToString();
             int bytes = Encoding.UTF8.GetByteCount(text);
             if (bytes > MaxBytes) throw new InvalidOperationException($"the save has {bytes} bytes, the limit is {MaxBytes}");
@@ -155,6 +156,7 @@ namespace GD.Core.Sim
             d.Daily = SaveDaily.Read(save.Need("daily"));
             if (save.Has("lairs")) d.Lairs = SaveLairs.Read(save.Need("lairs").AsString());
             if (save.Has("skills")) d.Skills = SaveSkills.Read(save.Need("skills").AsString());
+            if (save.Has("snd")) d.Sound = SaveSteps.Sound(save.Need("snd").AsString());
             return d;
         }
 

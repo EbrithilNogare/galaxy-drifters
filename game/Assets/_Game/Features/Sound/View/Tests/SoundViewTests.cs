@@ -43,11 +43,12 @@ namespace GD.Features.Sound.View.Tests
             public void Tick(Simulation sim) => sim.Emit(What);
         }
 
-        void Say(Event e)
+        void Say(Event e, string order = null)
         {
-            var sim = new Simulation(1, new Says { What = e });
+            var sim = new Simulation(1, new SoundSystem(SoundTuning.Of(GameData.Load())), new Says { What = e });
             var me = sim.World.Create();
             sim.World.Bodies.Set(me, Body.At(Vec2.Zero));
+            if (order != null) { sim.Send(new Command(order, me)); }
             root.Driver.Run(sim);
             root.Driver.Step(1);
         }
@@ -80,10 +81,9 @@ namespace GD.Features.Sound.View.Tests
         public void OffIsSilent()
         {
             Game();
-            SoundPrefs.SetSounds(0);
-            Say(new Event("laser.hull", 1));
+            Say(new Event("laser.hull", 1), "sound.set:effects:0");
+            Say(new Event("laser.hull", 1), "sound.set:master:0");
             Assert.IsEmpty(view.Player.Played);
-            SoundPrefs.SetSounds(2);
             Say(new Event("laser.hull", 1));
             Assert.AreEqual("hit_hull", view.Player.Played.Last());
         }
@@ -119,6 +119,8 @@ namespace GD.Features.Sound.View.Tests
             }
         }
 
+        void Order(string group, int level) { root.Driver.Sim.Send(new Command("sound.set:" + group + ":" + level, 1)); root.Driver.Step(1); }
+
         [Test]
         public void OffAndOnAgainTheMusicSwellsFromNothing()
         {
@@ -126,9 +128,9 @@ namespace GD.Features.Sound.View.Tests
             var music = view.Player.Loops.First(l => l.Sound.Id == "music");
             for (var i = 0; i < 60; i++) view.Flow(.1f);
             Assert.AreEqual(1f, music.Level, .01f);
-            SoundPrefs.SetMusic(0); view.Flow(.1f);
+            Order("background", 0); view.Flow(.1f);
             Assert.AreEqual(0f, music.Level);
-            SoundPrefs.SetMusic(2); view.Flow(.1f);
+            Order("background", 2); view.Flow(.1f);
             Assert.Less(music.Level, .1f);
         }
 
@@ -157,7 +159,7 @@ namespace GD.Features.Sound.View.Tests
                 yield return null;
                 slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
                 swapped |= music.Playing != first;
-                power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume * SoundPrefs.MusicVolume, 2f));   // the two together are always as loud as one
+                power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume * SoundFeature.Volume(SoundTuning.Of(GameData.Load()), root ? root.Driver.Sim.World : null, 1, "background"), 2f));   // the two together are always as loud as one
                 AudioListener.GetOutputData(samples, 0);
                 sum += samples.Sum(x => x * x) / samples.Length; n++;
                 if ((int)((Time.realtimeSinceStartup - began) * 4f) == part) continue;

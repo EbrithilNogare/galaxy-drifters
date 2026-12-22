@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GD.App.Sim;
 using GD.App.Sim.Tests;
+using GD.Core.Sim;
 using GD.Data;
 using GD.Features.Sound.Sim;
 using NUnit.Framework;
@@ -50,5 +51,24 @@ namespace GD.Features.Sound.Tests
             Assert.Greater(t.Nearness(t.Hear * .3f), t.Nearness(t.Hear * .6f));
             Assert.AreEqual(0f, t.Nearness(t.Hear * 2f));
         }
+
+        [Test]
+        public void TheVolumesGoIntoTheSaveAndComeBack()
+        {
+            var sim = NewGame.Create(1, Data, out var player);
+            sim.Step(1);
+            Assert.AreEqual("", GameSave.Capture(sim, player, null, 0).Sound, "nothing chosen, nothing saved");
+            foreach (var order in new[] { "sound.set:master:0", "sound.set:engines:1", "sound.set:master:3", "sound.set:nothing:1", "sound.set:effects:9" }) sim.Send(new Command(order, player));
+            sim.Step(1);
+            var save = GameSave.Capture(sim, player, null, 0);
+            Assert.AreEqual("0212", save.Sound, "master off, engines quiet, the bad orders ignored");
+            var again = NewGame.Create(2, Data, out var other, Save.Read(Save.Write(save, GameSave.Rules(Data)), GameSave.Rules(Data)), 0);
+            Assert.AreEqual(0f, SoundFeature.Volume(SoundTuning.Of(Data), again.World, other, "background"), "the master is off");
+            again.Send(new Command(SoundFeature.SetTo(0, 1), other)); again.Step(1);
+            Assert.AreEqual(SoundTuning.Of(Data).Levels[1], SoundFeature.Volume(SoundTuning.Of(Data), again.World, other, "engines"), "and the rest was kept");
+        }
+
+        [TestCase("12")] [TestCase("1242")] [TestCase("12a2")]
+        public void ABadSoundTextIsRefused(string text) => Assert.Throws<FormatException>(() => Save.Write(new SaveData { Sound = text }, GameSave.Rules(Data)));
     }
 }

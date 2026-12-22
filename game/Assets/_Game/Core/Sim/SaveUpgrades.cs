@@ -147,5 +147,19 @@ namespace GD.Core.Sim
         {
             if (save["skills"] != null) throw new FormatException("save: skills came in version 13, but this version 12 save has it");
         }
+
+        /// <summary>Version 14 may hold the sound settings (<c>snd</c>): a version 13 save has none, and none means the start values, so nothing changes.</summary>
+        public static void V13ToV14(Json save)
+        {
+            if (save["snd"] != null) throw new FormatException("save: the sound settings came in version 14, but this version 13 save has them");
+        }
+
+        /// <summary>The text of <c>snd</c>, checked on the way in and out: four digits 0 to 3.</summary>
+        public static string Sound(string text)
+        {
+            if (text.Length != 4) throw new FormatException("save: snd must be four digits 0 to 3");
+            foreach (var c in text) if (c < '0' || c > '3') throw new FormatException("save: snd must be four digits 0 to 3");
+            return text;
+        }
     }
 }

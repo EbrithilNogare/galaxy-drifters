@@ -9,13 +9,13 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **Engines:** a low, airy push, as loud as the engines work.
 - **Lasers:** a soft hum exactly while a beam burns, with the gap between two bursts; other ships' lasers too, quieter with distance.
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam and a little after.
+- **A ship breaks up:** one deep boom, as long as the explosion.
 - **A module or paint goes on:** short and deep.
 - **Rest:** the same sound never comes twice within its gap, and gets quieter (down to half) the more often it comes, until it had a rest.
 - **Distance:** others are heard up to `hear` pixels away (a little more than a screen), a little to the left or right.
-- **Settings → Sound:** Sounds and Music, each Off, Quiet, Normal or Loud. Another tab or window in front: silence. In a browser it starts with the first tap or key.
+- **Settings → Sound:** Master (on or off) and Effects, Engines, Background (Off, Quiet, Normal, Loud), kept in the save, so in the account. Another tab or window in front: silence. In a browser it starts with the first tap or key.
 - **Made by code:** `node art/sound/sounds.js [name]` writes the files and prints how loud an ear finds each one and how much lies above 1 kHz. No recordings, nothing to credit.
 
 ## Planned
-- Ore, salvage, a ship breaking up and the jump (3 s faster, a flight that repeats without end, 3 s slower): the user picks on the Design choices page (#260).
-- Settings: master, effects and background, kept in the account.
+- Ore and salvage (something that sounds like collecting) and the jump (3 s faster, a flight that repeats without end, 3 s slower): the user picks on the Design choices page (#260).
 - Out for now (user, 2026-12-22): ship lost, drive charging, trade, something good, not possible, cloak, menu keys.

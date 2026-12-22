@@ -9,7 +9,7 @@ using Event = GD.Core.Sim.Event;
 namespace GD.Features.Sound.View
 {
     /// <summary>Listens to the game and plays its sounds (docs/design/14-sound.md): each tick's events by name, as data/sounds.json says, so it knows no other feature; how hard the player's engines work (Core's <see cref="Exhaust"/>).
-    /// Its two volumes are a section of the Settings screen.</summary>
+    /// Its volumes are a section of the Settings screen.</summary>
     public sealed class SoundView : MonoBehaviour
     {
         public const string Section = "Sound";
@@ -32,7 +32,6 @@ namespace GD.Features.Sound.View
             var self = new GameObject("Sound").AddComponent<SoundView>();
             self.view = view;
             self.tuning = SoundTuning.Of(view.Data);
-            SoundPrefs.Start(self.tuning);
             self.player = SoundPlayer.For(view.Data, self.transform);
             var list = view.Data.Get(Cue.Topic());
             self.sounds = new Cue[list.Count]; self.rests = new SoundRest[list.Count];
@@ -47,7 +46,7 @@ namespace GD.Features.Sound.View
             self.cues = new int[self.player.Loops.Count];
             for (var k = 0; k < self.cues.Length; k++) for (var i = 0; i < list.Count; i++) if (list[i].Id == self.player.Loops[k].Sound.Id) self.cues[k] = i;
             view.Driver.Ticked += self.Tick;
-            view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view.Hud.TapMin));
+            view.Hud.Screen(Section, (content, big) => SoundPane.Build(content, big, view, self.tuning));
             view.Hud.Section(Section, Section);
             return self;
         }
@@ -84,8 +83,9 @@ namespace GD.Features.Sound.View
                     heard[i] = near; from[i] = e.Entity; until[i] = now + s.Hold;
                     continue;
                 }
-                if (SoundPrefs.SoundsVolume <= 0f) continue;
-                player.Play(s.Files[Random.Range(0, s.Files.Length)], rests[i].Ask(now) * near * SoundPrefs.SoundsVolume, 1f + Random.Range(-s.Pitch, s.Pitch), side);
+                var volume = SoundFeature.Volume(tuning, world, view.Player, s.Group);
+                if (volume <= 0f) continue;
+                player.Play(s.Files[Random.Range(0, s.Files.Length)], rests[i].Ask(now) * near * volume, 1f + Random.Range(-s.Pitch, s.Pitch), side);
             }
         }
 
@@ -113,7 +113,7 @@ namespace GD.Features.Sound.View
                 var loop = player.Loops[k];
                 var i = cues[k];
                 var s = loop.Sound;
-                var volume = s.Loop == Cue.Always ? SoundPrefs.MusicVolume : SoundPrefs.SoundsVolume;
+                var volume = SoundFeature.Volume(tuning, view.Driver.Sim?.World, view.Player, s.Group);
                 var wanted = s.Loop == Cue.Always ? 1f : s.Loop == Cue.Thrust ? push : Time.unscaledTime < until[i] ? heard[i] : 0f;
                 loop.Move(wanted, Mathf.Lerp(s.Low, s.High, loop.Level), volume, dt);
             }
@@ -128,16 +128,22 @@ namespace GD.Features.Sound.View
         }
     }
 
-    /// <summary>The Sound section of the Settings screen: the two volumes. A press applies at once and is kept on the device.</summary>
+    /// <summary>The Sound section of the Settings screen: the master, on or off, and a volume per group. A press is an order to the Sim, so it is in the save and follows the account.</summary>
     static class SoundPane
     {
-        public static void Build(RectTransform pane, bool big, int tapMin)
+        public static void Build(RectTransform pane, bool big, ViewContext view, SoundTuning tuning)
         {
             float size = big ? 1.6f : 1f;
-            int high = big ? tapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
-            Kit.Choices(pane, "Sounds", "Engines, lasers, hits", SoundTuning.LevelNames(), SoundPrefs.Sounds, SoundPrefs.SetSounds, ref y, size, high, gap, w);
-            Kit.Choices(pane, "Music", "The deep hum of space", SoundTuning.LevelNames(), SoundPrefs.Music, SoundPrefs.SetMusic, ref y, size, high, gap, w);
-            Kit.Note(pane, "The settings apply at once and stay on this device, not in your account.", y + gap, size, w);
+            int high = big ? view.Hud.TapMin : 24, gap = big ? 8 : 4, y = 0, w = (int)pane.sizeDelta.x;
+            var titles = new[] { "Master", "Effects", "Engines", "Background" };
+            var about = new[] { "All sound at once", "Lasers, hits, explosions", "Your ship's engines", "The deep hum of space" };
+            for (var g = 0; g < titles.Length; g++)
+            {
+                var group = g;
+                Kit.Choices(pane, titles[g], about[g], g == 0 ? new[] { "Off", "On" } : SoundTuning.LevelNames(), SoundFeature.Level(tuning, view.Driver.Sim?.World, view.Player, g),
+                    level => view.Driver.Sim?.Send(new Command(SoundFeature.SetTo(group, level), view.Player)), ref y, size, high, gap, w);
+            }
+            Kit.Note(pane, "The settings apply at once and belong to your account: they are the same on every device you sign in on.", y + gap, size, w);
         }
     }
 }

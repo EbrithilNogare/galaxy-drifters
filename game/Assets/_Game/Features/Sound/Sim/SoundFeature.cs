@@ -1,13 +1,34 @@
 using System;
 using System.Collections.Generic;
+using GD.Core.Sim;
 using GD.Data;
 
 namespace GD.Features.Sound.Sim
 {
-    /// <summary>Sound (docs/design/14-sound.md): which event of the game plays which sound, how loud and how often (data/sounds.json, soundtuning.json). It has no rules of the game, so no system; the player of it all is
+    /// <summary>Sound (docs/design/14-sound.md): which event of the game plays which sound, how loud and how often (data/sounds.json, soundtuning.json). Its one system keeps the volumes the player chose (<see cref="SoundSystem"/>), which go into the save and so into the account; the player of it all is
     /// the View. The sounds are made by code: art/sound/sounds.js.</summary>
     public static class SoundFeature
     {
+        /// <summary>The settings in the order of the save's digits. The master is only on (1) or off (0), the others are steps of <see cref="SoundTuning.Levels"/>.</summary>
+        public static string[] Groups() => new[] { "master", "effects", "engines", "background" };
+
+        /// <summary>The player's order "sound.set:group:level".</summary>
+        public const string Set = "sound.set";
+        public static string SetTo(int group, int level) => Set + ":" + Groups()[group] + ":" + level;
+
+        public static ISystem[] Systems(DataSet data) => new ISystem[] { new SoundSystem(SoundTuning.Of(data)) };
+
+        /// <summary>The step chosen for a group (its place in <see cref="Groups"/>); what a new player starts with when nothing was chosen.</summary>
+        public static int Level(SoundTuning tuning, World world, int player, int group)
+        {
+            var chosen = world?.Find<SoundChoice>();
+            return chosen != null && chosen.Has(player) ? chosen.Get(player).Of(group) : group == 0 ? 1 : tuning.Start;
+        }
+
+        /// <summary>How loud a group is, 0 to 1, the master included.</summary>
+        public static float Volume(SoundTuning tuning, World world, int player, string group) =>
+            Level(tuning, world, player, 0) == 0 ? 0f : tuning.Levels[Level(tuning, world, player, Array.IndexOf(Groups(), group))];
+
         public static Topic[] Topics() => new Topic[] { Cue.Topic(), SoundTuning.Topic() };
     }
 
@@ -17,6 +38,8 @@ namespace GD.Features.Sound.Sim
         public const string Always = "always", Thrust = "thrust", Event = "event";
 
         public string Id { get; }
+        /// <summary>Which volume of the settings it obeys (<see cref="SoundFeature.Groups"/>, without the master).</summary>
+        public string Group { get; }
         /// <summary>The recordings (Resources/Sounds), one of them each time.</summary>
         public string[] Files { get; }
         /// <summary>Empty: played once per event.</summary>
@@ -41,7 +64,8 @@ namespace GD.Features.Sound.Sim
 
         public Cue(Fields f)
         {
-            Id = f.String("id"); Files = f.Strings("files"); Volume = Within(f, "volume", 0f, 1f);
+            Id = f.String("id"); Group = f.String("group"); Files = f.Strings("files"); Volume = Within(f, "volume", 0f, 1f);
+            if (Array.IndexOf(SoundFeature.Groups(), Group) < 1) throw f.Bad("group", $"\"{Group}\" is not effects, engines or background");
             if (Files.Length == 0) throw f.Bad("files", $"is empty");
             if (f.Has("loop"))
             {

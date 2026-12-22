@@ -6174,6 +6174,7 @@ window.GDD_DATA = {
  "sounds": [
   {
    "id": "music",
+   "group": "background",
    "files": [
     "music"
    ],
@@ -6184,6 +6185,7 @@ window.GDD_DATA = {
   },
   {
    "id": "engine",
+   "group": "engines",
    "files": [
     "engine"
    ],
@@ -6196,6 +6198,7 @@ window.GDD_DATA = {
   },
   {
    "id": "beam",
+   "group": "effects",
    "files": [
     "beam"
    ],
@@ -6213,6 +6216,7 @@ window.GDD_DATA = {
   },
   {
    "id": "shield",
+   "group": "effects",
    "files": [
     "hit_shield"
    ],
@@ -6225,6 +6229,7 @@ window.GDD_DATA = {
   },
   {
    "id": "hull",
+   "group": "effects",
    "files": [
     "hit_hull"
    ],
@@ -6236,7 +6241,22 @@ window.GDD_DATA = {
    "pitch": 0.05
   },
   {
+   "id": "blast",
+   "group": "effects",
+   "files": [
+    "blast"
+   ],
+   "on": [
+    "ship.destroyed",
+    "lair.blast"
+   ],
+   "volume": 1,
+   "gap": 0.2,
+   "pitch": 0.04
+  },
+  {
    "id": "fit",
+   "group": "effects",
    "files": [
     "fit"
    ],
