@@ -20,7 +20,7 @@ namespace GD.Features.Garage.View.Tests
     /// <summary>The Garage screen's Dry dock on the real game (card garage-3d): the model list is current; the room is place_garage with the ship shown standing at ship_dock at its real size, the four cradles under its hull and a world-space
     /// canvas on each monitor (in capitals); the main monitor compares the ship shown with the ship flown; the deal key buys and boards, the arrows step; a lost ship reads Repair and its repair sets the robots to work without holding
     /// anything up; on a phone every key is a finger high.</summary>
-    public class GarageViewTests
+    public partial class GarageViewTests
     {
         [OneTimeSetUp]
         public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");
@@ -148,7 +148,7 @@ namespace GD.Features.Garage.View.Tests
             var main = Node(Room(), "Monitor main");
             var words = Words(main);
             CollectionAssert.Contains(words, "AGAINST YOUR NANO");
-            CollectionAssert.Contains(words, "3500", "the Max Transporter's HP");
+            CollectionAssert.Contains(words, "3500 +3 400", "the Max Transporter's HP and how much more that is");
             var bars = main.GetComponentsInChildren<Image>(true).Where(i => i.name == "Bar").Select(i => (Color32)i.color).ToList();
             Assert.IsTrue(bars.Any(c => c.Equals(Palette.Good)), "green where it is better than the Nano");
             hud.Close();

@@ -217,7 +217,7 @@ namespace GD.Features.Garage.View
             var g = Hangar;
             var lost = g.HasLost(ship.Id);
             float lw = Mathf.Round(tw * .55f), rx = pad + lw + 6f * zf, rw = tw - lw - 6f * zf, step = (ah - pad - ty) / 3f;
-            Bars(card, Stats(ship), Stats(Find(Flying) ?? ship), 3, pad, ty, lw, step, Mathf.Min(.8f * zf, step * .4f / UiFont.Cap), zf, true);
+            Bars(card, Stats(ship), Stats(Find(Flying) ?? ship), Best(), 3, pad, ty, lw, step, Mathf.Min(.8f * zf, step * .4f / UiFont.Cap), zf, true);
             var mine = ship.Id == Flying || g.Owns(ship.Id);
             var price = mine ? 0 : GarageFeature.PriceOf(ship, lost, GarageTuning.Of(view.Data));
             var label = ship.Id == Flying ? "Flying" : mine ? "Board" : lost ? "Repair" : "Sign and pay";

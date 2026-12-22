@@ -130,6 +130,7 @@ namespace GD.Features.Garage.View
                 distance *= Mathf.Lerp(1f, grow, 0.8f);
             }
             cam.transform.position = target - forward * distance;
+            cam.nearClipPlane = distance * .3f;   // as in the trade hall: a near plane at the camera leaves so little depth here that the monitors' faces cut their own words
         }
 
         static Vector3[] Corners(Bounds b)
