@@ -99,6 +99,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 | Badlands | enemies attack the moment their sensors see you | yes |
 | Deep Void | the Hush (planned), no sunlight | yes |
 
+- **System rules** (`data/systemrules.json`; which system: `rule` in `data/starmap.json`; on the player's ship only, in the whole system): Radiation drains 2% of the full shield a second and stops its recharge, never HP; Dark halves how far enemies see you and follow you; Heat makes your top speed 30% lower. The Map's plate names the rule.
 - Where weapons are locked no beam burns, yours or theirs; a press on Fire is refused with the same line as in a safe zone (Earth Station, above).
 
 ### Pilots, traffic, enemies in Sol
@@ -133,7 +134,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ### Zone rules
 - A zone sets whether enemies are passive or attack, never the ore. A Haven system's cast has no enemies. Enemy strength depends on the galaxy only (`enemies`), never on the player.
-- **System rules** (`universe.rules`, for a whole system): Radiation (battlefields) drains shields, never HP; Dark shows only a small circle round you; Heat makes top speed 30% lower. Stars behave like real ones (`stars`), but are only a background picture.
+- **System rules** still to show: in a dark system only a small circle round you is visible (map corner too), and arriving in a ruled system says its rule in flight. Stars behave like real ones (`stars`), but are only a background picture.
 
 ### Pilots and enemies
 - Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.

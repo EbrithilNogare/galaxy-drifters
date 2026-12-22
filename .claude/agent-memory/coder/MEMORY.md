@@ -35,6 +35,7 @@ How to work here, one short line each. Delete what no longer helps.
 - `build-web` overwrites the dev build in `out/build/web`.
 
 ## Checks
+- A new `Features/` folder needs its line in `design/gdd-data.js` `tech.features` (id = folder in lower case), else `check.js` fails.
 - A new npm script must be named in CLAUDE.md. Docs at most 150 lines; a path in backticks must exist.
 - `check.js` (over 3 min: run it in the background) bans `WorldToViewportPoint` in View code even for overlap tests (use `ShipLabel.Seen`).
 - After a `data/` change: `node tools/data.js`, `node server/gen-config.cjs`; after a doc change: `node tools/docs.js`.
@@ -54,7 +55,6 @@ How to work here, one short line each. Delete what no longer helps.
 - Which surface owns a pixel: in a temp edit of the shot, set that submesh's material to null (magenta) or empty its triangles.
 - A model's lamp material in a 3D picture: `SetColor` on the HDR glow is linear (0.16 looks pale grey, 0.035 is dim); smooth metal shows lamps as white streaks (roughness .95 on a `ModelTint.Own` copy).
 - Depth as the web build has it (24 bits, near at 0): run the editor binary with `-batchmode -force-glcore`; d3d12 hides fights in flight.
-- A dark or bright patch on a ship: compare each .glb triangle's winding with its stored normal in node (opposite = a hole you see through), and the material's metal (0.9 mirrors a dark sky: black in a room).
-- A polygon's fan triangulation spills out of hollow outlines: in Blender geometry checks use `calc_loop_triangles`.
+- A dark or bright patch on a ship: compare each .glb triangle's winding with its stored normal in node (opposite = a hole you see through), and the material's metal (0.9 mirrors a dark sky: black in a room). A polygon's fan triangulation spills out of hollow outlines: in Blender checks use `calc_loop_triangles`.
 - `unity.js test` prints the counts of the last good run when the compile fails ("344 passed" with exit 1): trust the exit code. Results are in `out/unity/tests.xml` only (other .xml there are old).
 - Is a picture fault yours? Copy your files aside, `git show HEAD:<file> > <file>`, take the shot, copy yours back (15 s).

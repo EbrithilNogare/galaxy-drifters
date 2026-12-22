@@ -83,12 +83,13 @@ namespace GD.Features.Combat.Sim
         static int Seen(World world, int[] ships, int count, Vec2 here, float sensors)
         {
             int best = 0;
-            var bestDistance = sensors * sensors;
+            var bestDistance = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
-                if (d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
+                var reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
+                if (d2 <= reach * reach && d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
             }
             return best;
         }
@@ -110,7 +111,8 @@ namespace GD.Features.Combat.Sim
             var hunted = world.Npcs.Get(id).Follow;
             if (world.Alive(hunted) && world.Bodies.Has(hunted))
             {
-                if ((world.Bodies.Get(hunted).Pos - here).Length <= forgets) { f.Away = 0; return true; }
+                var reach = world.Conditions.Has(hunted) ? forgets * world.Conditions.Get(hunted).Forgets : forgets;
+                if ((world.Bodies.Get(hunted).Pos - here).Length <= reach) { f.Away = 0; return true; }
                 if (++f.Away < forgetTicks) return true;
             }
             Calm(world, id, ref f);

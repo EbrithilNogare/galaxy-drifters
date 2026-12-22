@@ -188,7 +188,9 @@ namespace GD.Features.Combat.Sim
             if (f.Shield > f.ShieldMax) f.Shield = f.ShieldMax;   // a saved shield waits for this tick's stats
             if (f.ShieldDown > 0) f.ShieldDown--;
             f.Quiet++;
-            if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
+            var drain = world.Conditions.Has(id) ? world.Conditions.Get(id).ShieldDrain : 0f;
+            if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
+            else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
             if (f.Quiet >= quietTicks && f.Hp < f.HpMax) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * boost * Simulation.Dt);
 
             var here = world.Bodies.Get(id).Pos;

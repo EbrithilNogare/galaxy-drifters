@@ -37,7 +37,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ## Planned
 - **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
-- **System rules** (radiation, dark, heat): `03-universe-zones.md` (zone rules and safe zones are built there).
+- **System rules** on the four species and the Hush (today only the player's ship obeys them): `03-universe-zones.md`.
 - **Enemy behaviour** beyond the built states and sight: packs, and the behaviours of `03-universe-zones.md` → Pilots and enemies.
 - **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
 - **Power** slowing lasers and shield recharge when the battery is empty (`01-ship.md` → Planned).

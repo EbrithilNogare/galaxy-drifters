@@ -52,6 +52,8 @@ namespace GD.Core.Sim
         public Store<Locker> Lockers { get; }
         public Store<Spare> Spares { get; }
         public Store<Dock> Docks { get; }
+        /// <summary>What the place a ship is in does to it.</summary>
+        public Store<Conditions> Conditions { get; }
 
         public World()
         {
@@ -61,6 +63,7 @@ namespace GD.Core.Sim
             Lockers = AddStore<Locker>(Locker.Hash, Locker.State);
             Spares = AddStore<Spare>(Spare.Hash, Spare.State);
             Docks = AddStore<Dock>(Dock.Hash, Dock.State);
+            Conditions = AddStore<Conditions>(Sim.Conditions.Hash, Sim.Conditions.State);
             Bodies = AddStore((ulong h, in Body b) => SimHash.Mix(SimHash.Mix(h, SimHash.Bits(b.Pos)), SimHash.Mix(SimHash.Bits(b.Prev), SimHash.Bits(b.Vel))),
                 (in Body b, Json e) => e.Add("pos", SimHash.ToJson(b.Pos)).Add("vel", SimHash.ToJson(b.Vel)));
             Ships = AddStore((ulong h, in Ship s) => SimHash.Mix(SimHash.Text(h, s.Class), (ulong)(uint)s.CombatUntil), (in Ship s, Json e) => e.Add("ship", Json.Of(s.Class ?? "")));

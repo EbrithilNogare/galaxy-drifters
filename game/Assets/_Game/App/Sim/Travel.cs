@@ -29,6 +29,14 @@ namespace GD.App.Sim
             return gates.ToArray();
         }
 
+        /// <summary>The rule of the whole of <paramref name="system"/> (the key "rule" of data/starmap.json: radiation, dark or heat), or "".</summary>
+        public static string Rule(DataSet data, string system)
+        {
+            foreach (var n in data.Get(StarNode.Topic()))
+                if (n.Id == system) return n.Rule;
+            return "";
+        }
+
         /// <summary>The black hole of <paramref name="system"/> (the key "hole" of data/systems.json: it is the middle of the circle), or none.</summary>
         public static JumpHole Hole(DataSet data, string system)
         {

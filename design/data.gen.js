@@ -5760,6 +5760,22 @@ window.GDD_DATA = {
    "size": 1
   }
  ],
+ "systemrules": [
+  {
+   "id": "radiation",
+   "shieldDrain": 0.02
+  },
+  {
+   "id": "dark",
+   "view": 300,
+   "sensors": 0.5,
+   "forgets": 0.5
+  },
+  {
+   "id": "heat",
+   "speed": 0.7
+  }
+ ],
  "systems": [
   {
    "id": "sol",

@@ -20,6 +20,7 @@ window.GDD = {
       { id: "intro",      deps: [],                    milestone: "M1", desc: "The intro film (data/intro.json): on a device's first new game seven one-line shots of the game's own models play over everything, the clock standing still; a tap skips it; noted on the device, not in the save" },
       { id: "rim",        deps: ["sol", "combat"],     milestone: "M2", desc: "The soft border of a system: past its circle nothing stops the ship, stray asteroids fall on it (hits through the shield and hull, a share of the ship's points that grows with the time and the distance out; needs Sol for the circle and Combat for the damage: without Combat the rocks fall harmlessly), a warning and a drifting field in the View (data/rim.json)" },
       { id: "icefield",   deps: [],                    milestone: "M6", desc: "A lane of ice rocks in a system (data/icefields.json, keyed by the system): a ship that touches one is slowed to a share of its top speed, the player's and the pilots' alike; no ore, nothing to pick up; the Narrows has one, Sol none. Made from the data alone, no entity" },
+      { id: "systemrules", deps: ["flight", "combat"],   milestone: "M6", desc: "The rules of whole systems (data/systemrules.json; which system: starmap.json): heat slows the player's top speed, radiation drains its shield and stops the recharge, dark makes enemies see it and follow it less far; a system without a rule is untouched" },
       { id: "lairs",      deps: ["combat"],            milestone: "M6", desc: "The lairs of the named bosses (data/lairs.json, keyed by the system, and lairtuning.json): Oru with his raiders in a mine field, the Quiet One silent in a storm where no shield recharges, her drones; a boss is back an hour of real time after its death, with the same loot" },
       { id: "sol",        deps: [],                    milestone: "M1", desc: "The start system from data: Earth Station, the Sun, Earth, the Moon and the planets behind where they are today, friendly Earth pilots with call signs and ranks, traffic that docks and leaves (data/systems.json, pilotflight.json, crews.json, callsigns.json, zones.json, sun.json)" },
       { id: "hud",        deps: [],                    milestone: "M1", desc: "The in-flight GUI, View only: status, map, menu row and screen frames; each feature puts its part on it (HudSlots), so none is known to it" },
@@ -121,13 +122,8 @@ window.GDD = {
     // enemies = how strong they are there (x HP and damage), never depends on the player. stationAway = px from the rocks to a station, jumps included.
     // Star systems: one hexagon each (pointy top, axial hex = [q, r]: q right, r down-right), placed by hand. The seed only places ores and enemies.
     // Each side of a system leads to the neighbour on that side (an edge jump); a side with no neighbour is the galaxy's edge.
-    // own = who owns it; rich = how much a rock gives (x1 arm end, x1.5 arm middle, x2 next to the black hole); hole = this system's black hole and when it opens; rule = what the whole system does (rules below).
-    // What a system's rule does (systems[].rule). The star itself is only a picture: it never blocks or affects the ship.
-    rules: {
-      radiation: { shieldDrain: 0.02 },              // share of full shield lost per second in the whole system; never the hull
-      dark: { view: 300, sensors: 0.5, forgets: 0.5 }, // px you see around you (map corner too); enemies see and follow you at these shares
-      heat: { speed: 0.7 },                           // engines run hot: top speed × this
-    },
+    // own = who owns it; rich = how much a rock gives (x1 arm end, x1.5 arm middle, x2 next to the black hole); hole = this system's black hole and when it opens; rule = what the whole system does (data/systemrules.json).
+    // What a system's rule does (systems[].rule): data/systemrules.json. The star itself is only a picture: it never blocks or affects the ship.
     // The start, our real Solar System (planets, au = real distance from the Sun, and the play layout): data/systems.json, merged as GDD.systems.
   },
 

@@ -35,6 +35,7 @@ namespace GD.App.Sim
             topics.AddRange(GD.Features.Jump.Sim.JumpFeature.Topics());
             topics.AddRange(GD.Features.IceField.Sim.IceFieldFeature.Topics());
             topics.AddRange(GD.Features.Lairs.Sim.LairsFeature.Topics());
+            topics.AddRange(GD.Features.SystemRules.Sim.SystemRulesFeature.Topics());
             return topics.ToArray();
         }
 
@@ -53,6 +54,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Fit.Sim.FitFeature.Systems(data));   // before Combat, Flight and Mining: they read this tick's ship stats
             systems.AddRange(GD.Features.Rim.Sim.RimFeature.Systems(data));   // before Combat: a rock lands as a ShipEvents.Struck that Combat takes off the shield and hull in the same tick
             systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Hazards(data, system, scenery));   // after Fit (the storm takes the shield's recharge from the stats it wrote), before Combat: a mine's hit and a lair's alarm are taken in the same tick
+            systems.AddRange(GD.Features.SystemRules.Sim.SystemRulesFeature.Systems(data, Travel.Rule(data, system)));   // before Combat and Flight: they obey the system's rule
             systems.AddRange(GD.Features.Combat.Sim.Combat.Systems(data));   // before Sol and Flight: a lost ship is put home and stops flying in the same tick
             systems.AddRange(GD.Features.Sol.Sim.SolFeature.Systems(data, system, scenery));
             systems.AddRange(GD.Features.Lairs.Sim.LairsFeature.Systems(data, system, scenery));   // after Combat (it sees a boss die in that tick) and Sol (whose ships keep their numbers), before Trade: it pays through the Wallet
