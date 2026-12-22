@@ -489,6 +489,36 @@ return[
  idea('quiet','Lights out',{m:[.1,.4,.8,1.2,1.7,2.2],what:'The windows die one by one, seams glow, the ship slowly comes apart and drifts.',why:'Sad and eerie: for the Wakeful, or a ship that was shot from far away.',cost:'Small. Too calm as the only explosion.'}),
 ];})();
 TOPICS.push({id:'r9explosions',name:'Ship explosions',q:'Twenty ways a destroyed ship can go. The sheet shows six moments, the strip under it plays the whole thing. They are drawings with a simple stand-in ship, not game pictures; in the game your real model comes apart. You can star more than one: each race, or small and big ships, may get its own.',ideas:R9});
+/* ----- r10rocks: twenty ore rocks (#358), pictures from the game (pics/rocks, not committed) ----- */
+const R10=[
+ {title:'What the game shows now',src:'pics/rocks/now.webp',what:'One shape per tier: blocks, crossed cracks, crust, columns, wide cracks.',ref:1},
+ {sub:'Tier 1: Iron, Cobalt'},
+ {title:'Banded ironstone',src:'pics/rocks/banded.webp',rec:'For Iron.',what:'Layers of old sea floor, dark stone and glowing iron by turns, broken and tilted.',why:'Real banded ironstone: most iron on Earth comes from it.',cost:'Cheap: 400 triangles. Shown as Iron; also fits Cobalt.'},
+ {title:'Iron meteorite',src:'pics/rocks/meteorite.webp',what:'A lump of dark iron, melted smooth, with thumb-deep pits that glow.',why:'What an iron meteorite looks like after a hot fall.',cost:'900 triangles; plainer than the others from far away. Shown as Iron; also fits Titanium.'},
+ {title:'Grape cobalt',src:'pics/rocks/grapes.webp',what:'Shiny balls of ore grow out of the stone like grapes.',why:'Real too: many ores grow in such balls.',cost:'900 triangles. Shown as Cobalt; also fits Copper.'},
+ {title:'Perfect cubes',src:'pics/rocks/pyrite.webp',rec:'For Cobalt.',what:'Perfect metal cubes stick out of rough stone, one big, many small.',why:'Pyrite does exactly this. Straight edges in a rock look like treasure.',cost:'Cheap: 260 triangles. Keeps a hint of today\'s cubes. Shown as Cobalt; also fits Iron, Aurelite.'},
+ {sub:'Tier 2: Copper, Rose Quartz, Titanium'},
+ {title:'Copper tree',src:'pics/rocks/coppertree.webp',what:'Copper grown into little trees, the tips turned green-blue.',why:'Native copper really branches like this.',cost:'The dearest: 2100 triangles, and the thin arms get lost from far away. Shown as Copper; also fits Aurelite.'},
+ {title:'Malachite',src:'pics/rocks/malachite.webp',rec:'For Copper.',what:'Fat rounded lumps with dark stripes, like cut malachite.',why:'Copper\'s own stone: the colour of the ore is the colour of the rock.',cost:'2000 triangles, can be halved. Shown as Copper; also fits Nexium.'},
+ {title:'Rose geode',src:'pics/rocks/geode.webp',rec:'For Rose Quartz.',what:'A stone bowl, plain outside, full of pink crystals inside.',why:'You look straight down into it: made for our camera.',cost:'700 triangles. Shown as Rose Quartz; also fits Cryonite, Voidglass.'},
+ {title:'Crystal burst',src:'pics/rocks/druse.webp',what:'Big six-sided crystals burst out of a dark stone.',why:'The classic crystal rock; the outline alone says "crystal".',cost:'420 triangles. Shown as Rose Quartz; also fits Titanium, Cryonite.'},
+ {title:'Titanium needles',src:'pics/rocks/needles.webp',rec:'For Titanium.',what:'Bundles of bright metal needles run right through the stone.',why:'Titanium ore (rutile) grows as needles.',cost:'390 triangles. Shown as Titanium; also fits Cobalt.'},
+ {sub:'Tier 3: Aurelite, Cryonite'},
+ {title:'Gold in white stone',src:'pics/rocks/gilded.webp',what:'Pale stone with thin gold veins and a nest of nuggets on top.',why:'Looks precious, not radioactive.',cost:'The pale stone is close to the debris: hardest to tell from far away. Shown as Aurelite; also fits Titanium.'},
+ {title:'Honeycomb',src:'pics/rocks/honeycomb.webp',rec:'For Aurelite.',what:'Six-sided cells, some full of liquid gold, some empty.',why:'An invented ore may have an invented shape. Mining it could empty the cells one by one.',cost:'1400 triangles. Shown as Aurelite; also fits Pyrax.'},
+ {title:'Blue ice',src:'pics/rocks/iceberg.webp',rec:'For Cryonite.',what:'Blocks of clear blue ice with stones frozen in.',why:'Cryonite is cold: you see it at once.',cost:'Cheap: 220 triangles. Shown as Cryonite; also fits Rose Quartz.'},
+ {title:'Frozen splash',src:'pics/rocks/splash.webp',what:'Ice that froze in the middle of a splash.',why:'The most dynamic outline.',cost:'May be taken for a mine or an enemy. Shown as Cryonite; also fits Voidglass.'},
+ {sub:'Tier 4: Pyrax, Voidglass'},
+ {title:'Green-hot boulder',src:'pics/rocks/lavaball.webp',what:'A black crust over green glow that slowly moves.',why:'The living lava shader does all the work.',cost:'300 triangles; a plain ball in outline. Shown as Pyrax; also fits Aurelite.'},
+ {title:'Smokers',src:'pics/rocks/smokers.webp',rec:'For Pyrax.',what:'Little chimneys with green-hot throats, like the smokers on the sea floor.',why:'Looks dangerous and hot; good for a rock you mine with care.',cost:'740 triangles. Shown as Pyrax; also fits Nexium.'},
+ {title:'Black glass knives',src:'pics/rocks/shards.webp',rec:'For Voidglass.',what:'Curved black blades with a violet edge, stars inside the glass.',why:'Volcanic glass, sharp enough to fear.',cost:'380 triangles. Shown as Voidglass; also fits Cobalt.'},
+ {title:'The held eye',src:'pics/rocks/eye.webp',what:'A ball of black glass with a sky of its own, held by five claws of stone.',why:'Mysterious: somebody or something shaped it.',cost:'670 triangles; darkest from far away. Shown as Voidglass; also fits Nexium.'},
+ {sub:'Tier 5: Nexium'},
+ {title:'Held together by light',src:'pics/rocks/burst.webp',rec:'For Nexium.',what:'A rock blown to pieces that never flew apart: a green light holds them.',why:'The rarest ore should break a rule of nature.',cost:'300 triangles. The pieces can move a little. Shown as Nexium; also fits Voidglass, Pyrax.'},
+ {title:'Step crystals',src:'pics/rocks/steps.webp',what:'Metal grown in square steps, like bismuth crystals, with a shine of other colours.',why:'Looks made and is not: you want to land there.',cost:'790 triangles. Shown as Nexium; also fits Copper, Rose Quartz.'},
+ {title:'Stone shell',src:'pics/rocks/spiral.webp',what:'A giant stone shell with a glowing groove.',why:'A hint of life for the world\'s secret.',cost:'550 triangles. Many of them would look copied: good for one special rock per system. Shown as Nexium; also fits Cryonite.'},
+];
+TOPICS.push({id:'r10rocks',name:'Ore rocks',q:'Twenty new ore rocks with the shader materials, drawn by the game itself in its own light: large close up, in the corner as you see it in flight beside a Nano and plain debris. Today each tier has one shape; these are meant one per ore, so you learn to know an ore by shape and by colour. Star one or more per ore (a rock can change its ore: write it in the note). The ore still flows out and the glow goes dark when you mine it.',ideas:R10});
 /* ===== topics end ===== */
 
 /* ===== page: build, draw, save ===== */
@@ -506,7 +536,7 @@ const io='IntersectionObserver'in window&&!/[?&]all\b/.test(location.search)?new
   const a=e.target._anim;if(a){if(e.isIntersecting&&ready)ANIMS.add(a);else ANIMS.delete(a);}}},{rootMargin:'700px 0px'}):null;
 function job(img,fn,w,h,k,id){const j={img,fn,w,h,k,id};img._job=j;if(io)io.observe(img);else waiting.push(j);}
 function card(t,it,n){const id=t.id+'-'+n,s=el('article','idea'+(it.ref?' ref':''));s.id=id;
-  const img=el('img','pic');img.alt=it.title+': '+it.what;img.width=W;img.height=H;s.append(img);job(img,it.f,W,H,1,id);
+  const img=el('img','pic');img.alt=it.title+': '+it.what;img.width=W;img.height=H;s.append(img);if(it.src){img.loading='lazy';img.src=it.src;}else job(img,it.f,W,H,1,id);
   img.addEventListener('click',()=>s.classList.toggle('wide'));
   if(it.p||it.a){const ex=el('div','extra');
     if(it.p){const fg=el('figure'),im=el('img','phone');im.alt='Phone landscape: '+it.title;im.width=PW;im.height=PH;fg.append(im,el('figcaption','','Phone, landscape 844 × 390'));ex.append(fg);job(im,it.p,PW,PH,2,id+'-phone');}
