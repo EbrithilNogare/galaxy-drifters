@@ -20,6 +20,9 @@ namespace GD.Features.Levels.Sim
 
         public static ISystem[] Systems(DataSet data) => new ISystem[] { new LevelsSystem(data) };
 
+        /// <summary>All the XP a pilot has earned when <paramref name="level"/> begins.</summary>
+        public static long TotalAt(int level, int perLevel) => (long)perLevel * level * (level - 1) / 2;
+
         /// <summary>Level from all the XP ever earned; <paramref name="have"/> of <paramref name="need"/> is the progress to the next level (tools/ship-rules.js levelOf).</summary>
         public static int LevelOf(int xp, int perLevel, out int have, out int need)
         {
@@ -40,17 +43,19 @@ namespace GD.Features.Levels.Sim
         internal static void State(in Experience x, Json e) => e.Add("xp", Json.Of(x.Xp)).Add("level", Json.Of(x.Level));
     }
 
-    /// <summary>data/levels.json (one entry, "default"): how much XP level 1 needs for the next one.</summary>
+    /// <summary>data/levels.json (one entry, "default"): how much XP level 1 needs for the next one, and the level the year plan ends at (<see cref="Last"/>: only the level window reads it, levels go on past it).</summary>
     public sealed class LevelTuning : IEntry
     {
         public const string Default = "default";
 
         public string Id { get; }
         public int PerLevel { get; }
+        public int Last { get; }
 
         public LevelTuning(Fields f)
         {
-            Id = f.String("id"); PerLevel = f.Int("perLevel");
+            Id = f.String("id"); PerLevel = f.Int("perLevel"); Last = f.Int("last");
+            if (Last < 2 || Last > GD.Core.Sim.Save.MaxLevel) throw f.Bad("last", $"is {Last}, must be 2 to {GD.Core.Sim.Save.MaxLevel}");
             if (PerLevel < 1 || PerLevel > 100000) throw f.Bad("perLevel", $"is {PerLevel}, must be 1 to 100000");
         }
 

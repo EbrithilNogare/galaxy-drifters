@@ -11,7 +11,8 @@ namespace GD.Features.Hud.View
     /// (the Levels feature not in the game) the number alone, large.</summary>
     public sealed class LevelBadge
     {
-        Image xp;
+        RectTransform root;
+        Image xp, glow;
         RankStar star;
         UiText number, alone;
         float h, w, zf;
@@ -33,6 +34,9 @@ namespace GD.Features.Hud.View
             int hh = Height(big);
             self.h = hh; self.w = Frames.HexWidth(hh); self.zf = big ? 1.6f : 1f;
             var rt = Kit.Rect("Level", parent, x, y, self.w, hh);
+            self.root = rt;
+            var glow = self.glow = Kit.Rect("Glow", rt, -4, -4, self.w + 8, hh + 8).gameObject.AddComponent<Image>();
+            glow.sprite = Frames.HexGlow(hh, 4, Palette.Holo); glow.raycastTarget = false; glow.enabled = false;
             var glass = rt.gameObject.AddComponent<Image>();
             glass.sprite = Frames.Hex(hh, new FrameStyle(Palette.A(Palette.Holo, .3f), Palette.A(Palette.Glass, .88f))); glass.raycastTarget = false;
             var track = Kit.Rect("Track", rt, 0, 0, self.w, hh).gameObject.AddComponent<Image>();
@@ -46,6 +50,20 @@ namespace GD.Features.Hud.View
             self.alone = Kit.Text(rt, "1", cx, (hh - UiFont.Cap * 2f * self.zf) / 2f, Palette.White, 2f * self.zf, .5f, TextLook.Glow);   // no ranks: the number alone, large
             return self;
         }
+
+        /// <summary>Makes the badge a key: the whole rect takes the press (a finger's size on a phone).</summary>
+        public void Press(UnityEngine.Events.UnityAction click)
+        {
+            var area = Parts.Catcher(root, 0, 0, Mathf.CeilToInt(w), Mathf.CeilToInt(h));
+            area.name = "Level key";
+            var key = area.gameObject.AddComponent<Button>();
+            key.transition = Selectable.Transition.None;
+            key.navigation = new Navigation { mode = Navigation.Mode.None };
+            key.onClick.AddListener(click);
+        }
+
+        /// <summary>A soft light round the hexagon while its window is open.</summary>
+        public void Light(bool on) { if (glow.enabled != on) glow.enabled = on; }
 
         public void Set(int level, float xpHave, float xpMax, RankMark? rank)
         {

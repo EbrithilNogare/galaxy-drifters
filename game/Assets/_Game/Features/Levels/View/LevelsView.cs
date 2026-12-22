@@ -32,6 +32,7 @@ namespace GD.Features.Levels.View
             view.Hud.Stat(HudSlots.Xp, (sim, player) => Of(sim, player, x => ((float)x.Have, (float)x.Need)));
             self.ranks = view.Data.Get(StarRank.Topic());
             view.Hud.Rank = self.Rank;
+            LevelWindow.Start(view, self.transform);
             self.root = UiRoot.Create("Level up", 60, self.transform);
             self.root.Resized += self.Rebuild;
             return self;

@@ -50,6 +50,7 @@ namespace GD.Features.Hud.View
             Parts.Catcher(root.Art, 0, 0, a.w, a.h);
             Kit.Notch(root.Art, X, Y, w, h, Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
             self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - LevelBadge.Height(big)) / 2f, big);
+            if (slots.LevelPress != null) self.level.Press(() => slots.LevelPress());
             var icons = new[] { "Hp", "Shield", "Energy", "Cargo" };
             var kinds = new[] { BarKind.Hp, BarKind.Shield, BarKind.Energy, BarKind.Cargo };
             int rx = X + pad + bd + (big ? 12 : 8), rh = Mathf.RoundToInt(14 * zf), barH = Mathf.RoundToInt(9 * zf);
@@ -61,6 +62,7 @@ namespace GD.Features.Hud.View
                     hits: i < 2, repairs: i == 0 || i == 3, fills: i == 3);   // HP and the shield show hits; HP a repair and the hold a pickup (the shield's own recharge is no news); the hold its fullness
             float my = Y + h + 8 * zf, ic = 16 * zf;
             Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
+            slots.StatusBottom = my + ic + 4 * zf;
             Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);
             self.lodeX = X + 6 + ic;
             self.lodeText = Kit.Text(root.Art, "0", self.lodeX, my + (ic - UiFont.Cap * zf) / 2f, Palette.LodeText, zf, 0, TextLook.Rim);
@@ -98,6 +100,7 @@ namespace GD.Features.Hud.View
             var lv = slots.ReadStat(HudSlots.Level, sim, player);
             var n = lv.HasValue ? (int)lv.Value.value : 1;
             level.Set(n, xp?.value ?? 0, xp?.max ?? 1, slots.Rank?.Invoke(n));
+            level.Light(slots.LevelOpen);
             var lode = slots.ReadStat(HudSlots.Lode, sim, player);
             var text = UiWords.Spaced(lode.HasValue ? juice.Lode((long)lode.Value.value, now, LodeStat) : 0);   // no lode yet (the purse is made in the first tick): nothing to judge a change by
             if (text != shownLode)

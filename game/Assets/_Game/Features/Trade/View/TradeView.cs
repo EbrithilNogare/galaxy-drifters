@@ -13,6 +13,7 @@ namespace GD.Features.Trade.View
         public static void Start(ViewContext view)
         {
             view.Hud.Stat(HudSlots.Lode, Lode);
+            view.Hud.Unlocks((sim, player, into) => { foreach (var mark in view.Data.Get(Mark.Topic())) into.Add(new Unlock(mark.Level, "Fit", mark.Name + " modules")); });
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<TradeScreen>().Init(view, big));
         }
 

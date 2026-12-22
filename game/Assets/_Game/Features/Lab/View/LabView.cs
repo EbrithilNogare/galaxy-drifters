@@ -13,6 +13,8 @@ namespace GD.Features.Lab.View
         {
             var state = new LabState();
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<LabScreen>().Init(view, state, big));
+            var plan = new LabPlan(view.Data);
+            view.Hud.Unlocks((sim, player, into) => { foreach (var (level, name) in LabUnlocks.Of(plan)) into.Add(new Unlock(level, Screen, name)); });
             view.Hud.Badge(Screen, (sim, player) =>
             {
                 var room = LabFeature.RoomOf(sim.World, player);

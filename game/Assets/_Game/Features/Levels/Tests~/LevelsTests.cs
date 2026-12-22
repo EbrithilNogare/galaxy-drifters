@@ -64,6 +64,26 @@ namespace GD.Features.Levels.Tests
         }
 
         [Test]
+        public void TheXpEarnedInAllWhenALevelBeginsIsWhatMakesThatLevel()
+        {
+            var tuning = LevelTuning.Of(AppSimTests.RepoData());
+            for (var n = 1; n <= tuning.Last + 5; n++)
+            {
+                var total = (int)LevelsFeature.TotalAt(n, tuning.PerLevel);
+                Assert.That((LevelsFeature.LevelOf(total, tuning.PerLevel, out var have, out _), have), Is.EqualTo((n, 0)));
+            }
+        }
+
+        [Test]
+        public void TheLastLevelOpensAfterEveryShipAndMark()
+        {
+            var data = AppSimTests.RepoData();
+            var last = LevelTuning.Of(data).Last;
+            foreach (var ship in data.Get(Ships.Topic())) Assert.That(ship.Level, Is.LessThanOrEqualTo(last), ship.Id);
+            foreach (var mark in data.Get(Mark.Topic())) Assert.That(mark.Level, Is.LessThanOrEqualTo(last), mark.Name);
+        }
+
+        [Test]
         public void TheLevelIsAlsoCoreRankForFeaturesThatOnlyReadIt()
         {
             var sim = new Simulation(1, new LevelsSystem(AppSimTests.RepoData()));

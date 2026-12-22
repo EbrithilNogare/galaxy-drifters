@@ -1,3 +1,4 @@
+using GD.Core.Sim;
 using GD.Core.View;
 
 namespace GD.Features.Garage.View
@@ -11,6 +12,7 @@ namespace GD.Features.Garage.View
         public static void Start(ViewContext view)
         {
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<GarageScreen>().Init(view, big));
+            view.Hud.Unlocks((sim, player, into) => { foreach (var ship in view.Data.Get(Ships.Topic())) into.Add(new Unlock(ship.Level, Screen, ship.Name)); });
             view.Loss.Settled += lost => GarageLoss.Offer(view, lost);
         }
 

@@ -2456,7 +2456,8 @@ window.GDD_DATA = {
  "levels": [
   {
    "id": "default",
-   "perLevel": 280
+   "perLevel": 280,
+   "last": 46
   }
  ],
  "light": [

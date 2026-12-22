@@ -22,7 +22,21 @@ namespace GD.Features.Missions.View
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
             view.Hud.Flags((sim, player, into) => Flags(view, sim, player, into));
             Comms.Start(view);
+            view.Hud.Unlocks((sim, player, into) => Unlocks(view, missions, sim, player, into));
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
+        }
+
+        /// <summary>The technologies that ask a level (0: none asked, not listed); one a secret mission gives is ??? until the pilot owns it, as on this screen.</summary>
+        static void Unlocks(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<Unlock> into)
+        {
+            Of(sim, player, out var o);
+            foreach (var t in view.Data.Get(Technology.Topic()))
+            {
+                if (t.Level < 1) continue;
+                var secret = false;
+                foreach (var m in missions) secret |= m.Secret && m.Gives == t.Id;
+                into.Add(new Unlock(t.Level, Screen, secret && !MissionsFeature.Owns(missions, o, t.Id) ? "Technology ???" : t.Name));
+            }
         }
 
         static bool Of(Simulation sim, int player, out Orders o)
