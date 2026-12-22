@@ -1,6 +1,6 @@
 # The two pictures of every model for the Models page (docs/design/06-art-style.md -> Model spec): design/renders/spec/<id>_top.webp (the game
 # camera's angle) and <id>_q.webp (3/4 from the front left), in the game's look (kit.studio) with the final AO (GD_AO=dev for a quick look).
-# blender -b --factory-startup -P art/spec_render.py -- [id ...]      (nothing = every spec in art/specs, and nano_inside: the Nano's deck 1)
+# blender -b --factory-startup -P art/spec_render.py -- [id ...]      (nothing = every spec in art/specs, and <ship>_inside: deck 1 of the ships planned like real places, INSIDE)
 # Ships: 720 x 540, the player's ship (detail layer, guns, thrusters) in the steel look, framed as check.py frames them; other models: 480 x 360,
 # framed as review.py's far stills (nothing cropped); rocks with their veins in the colour of the first mineral that has their look (iron for the others).
 import sys, os, time
@@ -11,9 +11,10 @@ sys.path.insert(0, HERE)
 import kit, catalog, fleet, shipkit
 
 if 'GD_AO' not in os.environ: kit.AO_MODE = 'final'           # the published pictures carry the game's AO
+INSIDE = {'nano': (900, 1300), 'micro': (1200, 1240)}                  # ship: size of its deck's picture
 OUT = os.path.join(HERE, '..', 'design', 'renders', 'spec')
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-ids = args or sorted(f[:-3] for f in os.listdir(os.path.join(HERE, 'specs')) if f.endswith('.md')) + ['nano_inside']
+ids = args or sorted(f[:-3] for f in os.listdir(os.path.join(HERE, 'specs')) if f.endswith('.md')) + [i + '_inside' for i in INSIDE]
 sc = kit.scene()
 kit.studio()
 sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.quality = 82
@@ -51,9 +52,9 @@ for mid in ids:
     if mid in ships:
         obs = fleet.build(mid)
         shot(mid + '_top', obs, TOP, 3.1, (720, 540)); shot(mid + '_q', obs, Vector((-.62, .55, .55)).normalized(), 3.1, (720, 540))
-    elif mid == 'nano_inside':
-        obs = fleet.build('nano_floor_0', people=True)
-        shot(mid + '_top', obs, TOP, 2.6, (900, 1300)); shot(mid + '_q', obs, Vector((.35, -.6, .75)).normalized(), 2.2, (1400, 1000))
+    elif mid.endswith('_inside'):
+        obs = fleet.build(mid[:-7] + '_floor_0', people=True)
+        shot(mid + '_top', obs, TOP, 2.6, INSIDE[mid[:-7]]); shot(mid + '_q', obs, Vector((.35, -.6, .75)).normalized(), 2.2, (1400, 1000))
     elif mid in models:
         kit.vein(by_look.get(mid.split('_')[1], res[0]['color']) if mid.startswith('ore_') else res[0]['color'])
         obs = [catalog.build(mid, picture=True)]

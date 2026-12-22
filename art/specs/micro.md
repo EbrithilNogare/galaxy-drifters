@@ -17,6 +17,28 @@ Floor 1 carries the `lab` anchor (its scale is the lab's scale here) and, next t
 ## Never
 Textures, round caps, smooth shading, a glowing hull.
 
+## Crew and rooms (inside, floor 1; `06-art-style.md` -> Plan it like a real place)
+**Story.** A tug. It drags wrecks and rocks home with its two grabber arms and is away for weeks. 44 x 48 m over its pods, one deck. Crew 6: the captain, a pilot and an arm operator on the bridge, an engineer and two hands for the store and the workshop. Work is in the body and the left pod, home is the right pod.
+
+The grid (2 x 3 cells) and the engine tile never move. Beside the grid a 1 m corridor, then a 2.6 m wall with doorways and rooms 3 m deep; a passage at y -0.55 leads into each pod (7 x 18 m inside).
+| Need | Where | What is in it |
+|---|---|---|
+| Bridge, 3 seats | body, left, front (y 0.72..1.6) | three seats with consoles facing the left wall under the cockpit glass: pilot, captain (yellow), arm operator |
+| Mess and galley for 6 | body, left, middle (y -0.36..0.66) | sofa for three, a table with three stools, the galley counter |
+| Gym | body, left, rear (y -1.56..-0.74) | treadmill, weight bench |
+| Airlock lobby | body, right, front (y 0.72..1.6) | the airlock at the hull's edge, suits beside it |
+| Workshop | body, right, middle (y -0.36..0.66) | tool walls, a workbench |
+| Life support | body, right, rear (y -1.56..-0.74) | two pumps, pipes |
+| Captain's cabin | right pod, front (y 0.12..0.6) | a bed, a desk, a sofa for a visitor, lockers |
+| Crew cabin, 5 of its 6 beds taken | right pod, middle (y -1.2..0.12) | three double bunks, lockers, a table for four |
+| Bathroom | right pod, rear (y -1.84..-1.2) | a closed box (shower and toilet), its door to the pod's corridor |
+| Store | left pod, front (y -0.95..0.6) | crates in rows, with a gap to the back row |
+| Fuel and power | left pod, rear (y -1.84..-0.95) | two fuel tanks, power cells |
+| Servers | either side of the lab | a rack in each corner |
+| Lab, engine room | nose, stern | the shared lab part, scaled 0.9; power machine, coolant tank, screens |
+
+**Light.** Warm in the mess and the right pod, cool where people work, teal at the engine, red in the airlock.
+
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
