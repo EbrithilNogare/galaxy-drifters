@@ -5476,7 +5476,7 @@ window.GDD_DATA = {
    "kind": "domain",
    "own": "tesk",
    "zone": "frontier",
-   "only": "Tesk home: the best market, books in every language, the Seal Key, their boss"
+   "only": "Tesk home: the best market, the Seal Key, their boss"
   },
   {
    "id": "tessar",

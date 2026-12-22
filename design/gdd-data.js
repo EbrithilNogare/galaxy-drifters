@@ -141,6 +141,16 @@ window.GDD = {
     { id: "hush",  name: "The Hush", galaxy: "shroud", grown: null, accent: "#d070a0", hull: ["#140e1c", "#2a1f3a", "#463458"], look: "Other ships stuck together", learn: "Life in dark matter. Every species fears it", drop: "voidglass", modules: [] },
   ],
 
+  // Planned (docs/design/09-world.md, Languages; starting values, measured later): a race's station trades only once you know its language: find `pieces` of its books, then research it for `minutes`
+  // (data/labresearch.json still holds the old book and hours: it changes with the code). Pieces for: an old drifting wreck of the race (`perSystem` of them, each back after `backMinutes`), one of its ships destroyed,
+  // the archive of a system (once), the race's mission (once). guess = what a normal player finds an hour among one race (half of it where two races share a system).
+  languages: {
+    pieces: 100, minutes: 10,
+    wreck: { pieces: 5, perSystem: 4, backMinutes: 60 }, ship: { pieces: 2 }, archive: { pieces: 10 },
+    mission: { pieces: 20, krett: "The other side", wenna: "Slowly, in Wehla", oolm: "Out of the dark", tesk: "A book for the lab" },
+    guess: { wrecks: 3, ships: 3 },
+  },
+
   // Candidate races kept by the user (docs/design/13-races.md): not placed in the world yet. One shape rule each, three ships (scout, worker, warship: art/race_<id>.py).
   // hull = three greys of the race, dark to light; accent = its only light. Same fields as species[] where they overlap.
   races: [
@@ -166,8 +176,8 @@ window.GDD = {
         nodes: [{ stat: "gas collecting", step: 5, n: 3 }, { stat: "craft time", step: -5, n: 3 }, { stat: "research time", step: -5, n: 2 }, { stat: "gas tank size", step: 10, n: 2 }] },
       { id: "trade",   name: "Trade",   keystone: "Earth and back: jump to Earth Station and from there back to where you were",
         nodes: [{ stat: "sell price", step: 2, n: 3 }, { stat: "buy price", step: -2, n: 3 }, { stat: "contract pay", step: 4, n: 2 }, { stat: "repair cost", step: -10, n: 2 }] },
-      { id: "science", name: "Science", keystone: "Plain speech: read alien chat without research",
-        nodes: [{ stat: "salvage drops", step: 4, n: 3 }, { stat: "sensor range", step: 5, n: 3 }, { stat: "language research time", step: -5, n: 2 }, { stat: "wreck looting time", step: -10, n: 2 }] },
+      { id: "science", name: "Science", keystone: "Plain speech: ships whose language you know warn you first (their alert lasts 3 times as long)",
+        nodes: [{ stat: "salvage drops", step: 4, n: 3 }, { stat: "sensor range", step: 5, n: 3 }, { stat: "lab upgrade time", step: -5, n: 2 }, { stat: "wreck looting time", step: -10, n: 2 }] },
     ],
   },
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (a built one: data/lairs.json, foes.json, loot.json). of = faction or species, at = system of its lair.
@@ -301,6 +311,26 @@ window.GDD = {
   // topic groups the page; info = the longer text behind "Read more" (paragraphs split by a blank line); round = which planning round asked it.
   // The page adds to every question: "You decide after research", "I don't know", "Explain better" and a free text field.
   openQuestions: [
+    { id: "language-boards", topic: "Alien languages", kind: "q", round: 5, q: "What else waits for a race's language, besides its shop and market?",
+      why: "Story missions come from Earth by relay, so they never wait.",
+      options: [
+        { a: "Its contracts and its Wanted board; story missions stay open", rec: true, info: "One rule: what the station itself writes, you must be able to read. The plan needs them only after the language." },
+        { a: "Only the shop and the market", info: "Contracts and bounties show in their letters but can be taken." },
+        { a: "Also the story missions at that race's places", info: "Slower: the mission that gives the first 20 pieces would have to move." },
+      ] },
+    { id: "language-ships", topic: "Alien languages", kind: "q", round: 5, q: "Can you buy a new ship at an alien station before you know its language?",
+      why: "You named modules, paints and cargo. Switching to a ship you own and fitting your own modules always work.",
+      options: [
+        { a: "No, it waits like the rest", rec: true, info: "One rule for the player: before the language only docking, repair and fuel cells. No ship of the year plan falls into such a wait." },
+        { a: "Yes, ships are always sold", info: "They are human ships, but then a station you cannot talk to sells the dearest thing in the game." },
+      ] },
+    { id: "plain-speech", topic: "Alien languages", kind: "q", round: 5, q: "What does the keystone Plain speech do now?",
+      why: "It let you read alien chat without research, which would skip the gate.",
+      options: [
+        { a: "Alien ships whose language you know warn you first: their alert lasts 3 times as long", rec: true, info: "Time to leave or to shoot first. Useless without the languages, so it skips nothing." },
+        { a: "Stations whose language you know trade 5% better", info: "Simple, but it moves the balance and looks like the Trade branch." },
+        { a: "You find twice as many pieces", info: "Worthless once the four languages are known (hour 128)." },
+      ] },
   ],
 
   // Galaxy by galaxy. No deadline, so no weeks; if something must wait, species wait first.
@@ -399,7 +429,8 @@ window.GDD = {
         { h: 26,   kind: "system",   name: "The Swallow", do: "Come out of the Drain; a Krett pack calls the next", at: "swallow", pic: "krett_scout" },
         { h: 28,   kind: "system",   name: "The Kilns", do: "Heat; a Krett and a Wenna station side by side", at: "kilns", pic: "astation_krett" },
         { h: 29,   kind: "mission",  name: "The other side", do: "Look around the Kilns and report", at: "kilns", pic: "astation_wenna", thread: "ember" },
-        { h: 31,   kind: "research", name: "Krett language", do: "Buy a book, research it (4 h): their chat turns to English", at: "kilns", pic: "drop_teeth" },
+        { h: 31,   kind: "research", name: "Krett language", do: "100 pieces of their books, then 10 minutes in the lab: Flint Station trades with you", at: "kilns", pic: "drop_teeth" },
+        { h: 32,   kind: "contract", name: "Alien contracts", idea: true, do: "A station's contracts and Wanted board open with its language; the Krett first", at: "kilns", pic: "astation_krett" },
         { h: 33,   kind: "mission",  name: "Something for home", do: "Sell 200 Aurelite at an alien station", at: "kilns", pic: "ore_crust_3", thread: "ember" },
         { h: 35,   kind: "species",  name: "Wenna snipers", do: "Close the distance on webs that shoot from far", at: "kilns", pic: "wenna_scout" },
         { h: 37.5, kind: "system",   name: "Trikk", do: "Krett home: heat, their station sells their modules", at: "trikk", pic: "krett_warship" },
@@ -407,24 +438,23 @@ window.GDD = {
         { h: 41,   kind: "unlock",   name: "M3 modules", do: "Level 18: blue, 2×2 modules with parts", at: "trikk", pic: "module_shield_2x2", small: true },
         { h: 42.5, kind: "mission",  name: "Three, then four", do: "Leave a Krett pack before the fifth arrives", at: "trikk", pic: "krett_scout", thread: "ember", gets: "Shard Laser technology" },
         { h: 44,   kind: "module",   name: "Shard Laser", do: "Buy it at Trikk: shots split in two", at: "trikk", pic: "gun_laser" },
-        { h: 45,   kind: "system",   name: "Kett", do: "Krett packs everywhere", at: "kett", pic: "krett_carrier" },
         { h: 49,   kind: "system",   name: "Wehla", do: "Wenna home: webs between the rocks", at: "wehla", pic: "wenna_warship" },
         { h: 51.5, kind: "mission",  name: "Slowly, in Wehla", do: "Reach the heart of the web, slowly", at: "wehla", pic: "wenna_worker", thread: "ember", gets: "Silk Cargo technology" },
+        { h: 52.5, kind: "research", name: "Wenna language", do: "100 pieces, 10 minutes in the lab: Wenna stations trade with you", at: "wehla", pic: "drop_silk" },
         { h: 53,   kind: "module",   name: "Silk Cargo", do: "Buy it at Wehla: cargo that weighs nothing", at: "wehla", pic: "drop_silk" },
         { h: 55,   kind: "mission",  name: "The Burn", do: "Fly through the battlefield; radiation eats shields", at: "burn", pic: "wreck_fresh", thread: "ember" },
         { h: 57.5, kind: "bounty",   name: "Bounty: Shardback", idea: true, do: "Hunt a Krett carrier and its escort, once", at: "burn", pic: "krett_carrier", gets: "Lode, Antimatter, skill point" },
         { h: 60,   kind: "boss",     name: "Boss: Tkarr", idea: true, do: "Beat the Krett boss in its lair (daily)", at: "trikk", pic: "krett_boss" },
         { h: 62.5, kind: "system",   name: "Ulwen", do: "Wenna webs round the Cryonite", at: "ulwen", pic: "wenna_carrier" },
         { h: 65,   kind: "research", name: "Krett Teeth", do: "Research the drop in the lab", at: "trikk", pic: "drop_teeth" },
-        { h: 66,   kind: "paint",    name: "Moss paint", do: "Buy it at an Ember station", at: "kilns", pic: "gdd:garage" },
-        { h: 67.5, kind: "module",   name: "Prism Plate", do: "Buy it at Trikk: a fifth of laser damage goes back", at: "trikk", pic: "drop_teeth" },
+        { h: 67.5, kind: "system",   name: "Kett", do: "Krett packs everywhere", at: "kett", pic: "krett_carrier" },
         { h: 70,   kind: "system",   name: "Skarr", do: "The end of the Krett arm", at: "skarr", pic: "krett_worker" },
         { h: 72.8, kind: "module",   name: "Web Spinner", do: "Buy it at Wehla: enemies near you fly at half speed", at: "wehla", pic: "drop_silk" },
         { h: 75.5, kind: "system",   name: "Senn", do: "The end of the Wenna arm", at: "senn", pic: "wenna_scout" },
         { h: 79.5, kind: "boss",     name: "Boss: Old Weave", idea: true, do: "Beat the Wenna boss in its lair (daily)", at: "wehla", pic: "wenna_boss" },
-        { h: 82.5, kind: "research", name: "Wenna language", do: "Buy a book, research it (4 h)", at: "wehla", pic: "drop_silk" },
+        { h: 82.5, kind: "paint",    name: "Moss paint", do: "Buy it at an Ember station", at: "kilns", pic: "gdd:garage" },
         { h: 85,   kind: "bounty",   name: "Bounty: Long Thread", idea: true, do: "Hunt a Wenna sniper and its escort, once", at: "senn", pic: "wenna_carrier", gets: "Lode, Antimatter, skill point" },
-        { h: 87.5, kind: "contract", name: "Alien contracts", idea: true, do: "Krett and Wenna stations' contracts, now readable", at: "kilns", pic: "astation_wenna" },
+        { h: 87.5, kind: "module",   name: "Prism Plate", do: "Buy it at Trikk: a fifth of laser damage goes back", at: "trikk", pic: "drop_teeth" },
         { h: 90.5, kind: "side",     name: "The quiet one", do: "Go home and stop the Quiet One", at: "fence", pic: "maxf", thread: "wakeful", gets: "Wakeful paint" },
         { h: 93.2, kind: "research", name: "Wenna Silk", do: "Research the drop in the lab", at: "wehla", pic: "drop_silk" },
         { h: 96,   kind: "skill",    name: "Keystone: Mining robot", idea: true, do: "Finish the Mining branch: a module that picks up rocks", at: "kilns", pic: "module_pickup_1x1" },
@@ -436,13 +466,14 @@ window.GDD = {
         { h: 109,  kind: "system",   name: "Lohun", do: "Oolm home: dark, brown dwarfs", at: "lohun", pic: "oolm_warship" },
         { h: 112,  kind: "mission",  name: "Out of the dark", idea: true, do: "Find a way out of the Oolm's dark", at: "lohun", pic: "oolm_worker", thread: "shroud" },
         { h: 115,  kind: "mission",  name: "Lights off", do: "Cross Lohun with your lights off", at: "lohun", pic: "oolm_carrier", thread: "shroud", gets: "Lightless Drive technology" },
+        { h: 116.5,kind: "research", name: "Oolm language", do: "100 pieces, 10 minutes in the lab: Lohun trades with you", at: "lohun", pic: "drop_gel" },
         { h: 117,  kind: "module",   name: "Lightless Drive", do: "Buy it at Lohun: enemies see you at half the distance", at: "lohun", pic: "drop_gel" },
         { h: 118,  kind: "system",   name: "Tessar", do: "Tesk tolls on every jump", at: "tessar", pic: "tesk_scout" },
         { h: 120,  kind: "system",   name: "Setik", do: "Tesk home: the best market, prices move", at: "setik", pic: "astation_tesk" },
+        { h: 123,  kind: "mission",  name: "A book for the lab", do: "Find a Tesk ledger in a wreck: 20 pieces of their language", at: "setik", pic: "drop_glyphs", thread: "shroud" },
         { h: 124,  kind: "species",  name: "Umbra", do: "In Uloh's dark they hear you; the cloak does not hide you", at: "uloh", pic: "umbra_scout" },
-        { h: 128,  kind: "mission",  name: "A book for the lab", do: "Buy a Tesk book: Tesk language (8 h)", at: "setik", pic: "drop_glyphs", thread: "shroud" },
-        { h: 130,  kind: "paint",    name: "Sand paint", do: "Buy it at Setik", at: "setik", pic: "gdd:garage" },
-        { h: 132,  kind: "research", name: "Oolm language", do: "A Tesk book in Oolm, researched (8 h)", at: "setik", pic: "drop_gel" },
+        { h: 128,  kind: "research", name: "Tesk language", do: "100 pieces, 10 minutes in the lab: the best market opens", at: "setik", pic: "drop_glyphs" },
+        { h: 132,  kind: "paint",    name: "Sand paint", do: "Buy it at Setik", at: "setik", pic: "gdd:garage" },
         { h: 136,  kind: "module",   name: "Vault Cargo", do: "Buy it at Setik: cargo that survives your death", at: "setik", pic: "drop_glyphs" },
         { h: 140,  kind: "boss",     name: "Boss: The Bloom", idea: true, do: "Beat the Oolm boss in its lair (daily)", at: "lohun", pic: "oolm_boss" },
         { h: 143,  kind: "side",     name: "A voice in the dark", idea: true, do: "Answer an Umbra call by sound", at: "uloh", pic: "umbra_miner", thread: "umbra" },
@@ -497,7 +528,7 @@ window.GDD = {
         { h: 345,  kind: "research", name: "Still research", do: "Read its beacon in the lab", at: "still", pic: "base_sunlighter" },
         { h: 349,  kind: "system",   name: "The Plain", do: "Nothing, very carefully placed", at: "plain", pic: "planet_moon" },
         { h: 354,  kind: "research", name: "Plain research", do: "Read its beacon in the lab", at: "plain", pic: "base_sunlighter" },
-        { h: 358.5, kind: "skill",   name: "Keystone: Plain speech", idea: true, do: "Finish the Science branch: read alien chat; the board is full", at: "plain", pic: "drop_glyphs" },
+        { h: 358.5, kind: "skill",   name: "Keystone: Plain speech", idea: true, do: "Finish the Science branch: aliens you can read warn you first; the board is full", at: "plain", pic: "drop_glyphs" },
         { h: 365,  kind: "mission",  name: "Further", do: "Follow the last map; no road there yet", at: "halo", pic: "sun_star", thread: "halo" },
       ],
     },

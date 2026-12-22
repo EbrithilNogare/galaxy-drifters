@@ -40,7 +40,8 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 
 ## Planned
 - **Cells pay for jumps** between systems (M6, `05-energy-flight.md`); gas is everywhere, so you can never get stuck.
-- **Alien books and drops** reach the lab when alien stations and ships exist (M8): `lab.book` and `lab.drop` have no sender yet. A drop topic tells what the drop is for and where it sells best; a language topic makes alien chat plain English.
+- **Languages:** 100 pieces of a race's books start its topic (today one book); it takes 10 minutes (today 4 to 8 hours). It opens that race's stations and makes its chat plain English (`09-world.md` → Languages). The desk shows the count, `37/100`.
+- **Alien drops** reach the lab when alien ships exist (M8): `lab.drop` has no sender yet, `lab.book` neither. A drop topic tells what the drop is for and where it sells best.
 - **Recipes unlocked later by missions** (today by level only).
 - **Cloak's 20 xenon** comes with the Cloak module (M4+, `08-progress.md` → Skills).
 - **The lab's keystone** on the skill board (Build branch): offline time 8 h → 16 h.

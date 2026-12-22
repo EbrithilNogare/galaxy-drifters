@@ -47,7 +47,18 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 - **Races (candidates, `13-races.md`):** six more shape rules; Umbra become a small faction in Shroud with a harbour in Uloh (they hear you in the dark and through a cloak), the rest wait.
 
 ### Languages and battlefields
-- Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. Books bought at alien stations plus lab research show plain English; a keystone does too (`08-progress.md`).
+Numbers: `gdd-data.js` → `languages`.
+- Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. A known language shows plain English.
+- **A language opens the race's stations** (Krett, Wenna, Oolm, Tesk). Find 100 pieces of their books, then research it 10 minutes in the lab (`10-lab.md`). The Umbra open theirs by their side thread instead.
+  - Without it: docking, repair, waking there after a lost ship, fuel cells, your own ships and modules. Locked: buying modules and paints, selling cargo. Proposed: buying ships, the station's contracts and its Wanted board wait too; story missions never do (Earth sends them).
+  - Until then your cargo sells at human stations, or at a race you can already read.
+- **Pieces** lie only in the race's own galaxy: in its home systems, where two races meet (both races' pieces), and at the hole you arrive by (Krett in the Swallow, Oolm in the Leaving). They take no cargo space; none drop after 100.
+  - An old drifting wreck of the race: 5. Four per race in a system, each back after an hour. Nobody has to be shot for it, so where they leave you alone (the Frontier systems of the Wenna and Tesk) you can leave them alone.
+  - One of its ships destroyed: 2, whoever started the fight.
+  - The system's archive, a dead relay to find: 10, once.
+  - The race's mission: 20, once (The other side, Slowly in Wehla, Out of the dark, A book for the lab).
+  - About 3 to 4.5 hours of normal play among one race, at most 6 without a shot; wrecks come back, so nobody gets stuck.
+- **The locked shop:** the goods stand behind a shut glass, their names in the race's letters, no prices. One display in the middle counts `37/100`, a lamp for every ten pieces; at 100 it says to research the language in the lab. Repair and fuel cells stay lit and in plain pictures.
 - Battlefields where two species meet: the Burn (Krett and Wenna), the Scar (Oolm and Tesk): radiation drains shields in the whole system, wreck fields hold both species' drops, mines wait in the dark.
 
 ### Missions and paints
