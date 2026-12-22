@@ -155,10 +155,12 @@ namespace GD.Features.Sound.View.Tests
             float sum = 0f, began = Time.realtimeSinceStartup, power = 1f, slowest = 0f;
             var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
             int n = 0, part = 0;
+            var swapped = false;
             while (Time.realtimeSinceStartup - began < 6f)
             {
                 yield return null;
                 slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
+                swapped |= music.Playing != first;
                 power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume * SoundPrefs.MusicVolume, 2f));   // the two together are always as loud as one
                 AudioListener.GetOutputData(samples, 0);
                 sum += samples.Sum(x => x * x) / samples.Length; n++;
@@ -166,13 +168,39 @@ namespace GD.Features.Sound.View.Tests
                 parts.Add(Mathf.Sqrt(sum / n)); sum = 0f; n = 0; part = (int)((Time.realtimeSinceStartup - began) * 4f);
             }
             float least = parts.Skip(1).Min(), most = parts.Average();
-            Debug.Log($"SOUNDCHECK start {before:0.00} s, loudness over the seam: least {least:0.0000}, mean {most:0.0000}, swapped {music.Playing != first}, power {power:0.00}, slowest frame {slowest:0.00} s, audio clock {before / 5f:0.0}x");
-            Assert.AreNotSame(first, music.Playing, "the other source took over");
+            Debug.Log($"SOUNDCHECK start {before:0.00} s, loudness over the seam: least {least:0.0000}, mean {most:0.0000}, swapped {swapped}, power {power:0.00}, slowest frame {slowest:0.00} s, audio clock {before / 5f:0.0}x");
+            Assert.IsTrue(swapped, "the other source took over");
             Assert.IsTrue(music.Playing.isPlaying);
             Assert.AreEqual(2, both.Length);
             Assert.Greater(power, .98f, "the end fades exactly as the start swells");
             var card = before < 7f && slowest < .2f;   // GitHub's machine has no sound card: its sound clock runs at another speed and little of it can be listened to
             if (card && most > 0f) Assert.Greater(least, most * .25f, "no hole");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator TheBlendHoldsWhenTheSoundsClockRunsFiveTimesFasterThanTheGames()
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+            yield return new EnterPlayMode();
+            SoundView game = null;
+            for (var i = 0; i < 300 && !game; i++) { game = Object.FindAnyObjectByType<SoundView>(); yield return null; }
+            game.enabled = false;   // the test moves the loop itself
+            var music = game.Player.Loops.First(l => l.Sound.Id == "music");
+            for (var i = 0; i < 10; i++) { music.Move(1f, 1f, 1f, 1f); yield return null; }
+            var first = music.Playing;
+            var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
+            first.time = first.clip.length - 5f;
+            var power = 1f;
+            for (var began = Time.realtimeSinceStartup; Time.realtimeSinceStartup - began < 2f;)
+            {
+                music.Move(1f, 5f, 1f, Time.unscaledDeltaTime / 5f);
+                power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f));
+                yield return null;
+            }
+            Assert.AreNotSame(first, music.Playing);
+            Assert.Greater(power, .98f);
+            Assert.IsTrue(music.Playing.isPlaying);
             yield return new ExitPlayMode();
         }
     }

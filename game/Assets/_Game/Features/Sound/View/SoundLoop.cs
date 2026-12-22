@@ -11,7 +11,8 @@ namespace GD.Features.Sound.View
         readonly float seam;
         bool on;   // it plays, or should: a source found stopped then ran out unseen
         int now;
-        float age, level;
+        bool blending;
+        float level;
 
         public Cue Sound { get; }
         /// <summary>How loud it is now, before the setting's volume (0: silent, nothing plays).</summary>
@@ -39,10 +40,11 @@ namespace GD.Features.Sound.View
             wanted = volume > 0f ? Mathf.Clamp01(wanted) : 0f;
             level = Mathf.MoveTowards(level, wanted, dt / (wanted > level ? Sound.Rise : Sound.Fall));
             if (level <= 0f) { on = false; foreach (var s in sources) if (s.isPlaying) s.Stop(); return; }
-            if (!on) { a.time = 0f; a.Play(); age = seam; on = true; }
-            else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { now = 1 - now; sources[now].time = 0f; sources[now].Play(); age = 0f; }
-            age += dt * pitch;
-            var x = Mathf.Clamp01(age / seam) * Mathf.PI / 2f;
+            if (!on) { a.time = 0f; a.Play(); blending = false; on = true; }
+            else if (a.time > a.clip.length - seam && !sources[1 - now].isPlaying) { now = 1 - now; sources[now].time = 0f; sources[now].Play(); blending = true; }
+            var into = blending ? Mathf.Clamp01(sources[now].time / seam) : 1f;   // measured on the sound itself: the game's clock may run differently (a slow frame, a busy sound card)
+            if (into >= 1f) blending = false;
+            var x = into * Mathf.PI / 2f;
             var loud = level * level * (3f - 2f * level) * Sound.Volume * volume;   // soft at both ends
             sources[now].volume = loud * Mathf.Sin(x);
             sources[1 - now].volume = loud * Mathf.Cos(x);
