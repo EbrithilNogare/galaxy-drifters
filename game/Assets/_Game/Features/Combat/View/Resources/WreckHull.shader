@@ -1,0 +1,129 @@
+// A destroyed ship's own model as a wreck (Features/Combat/View/WreckHull.cs): the hull's materials keep their colour but are dented, cut into jagged pieces, burnt round the cuts and holes,
+// and glow there until they have cooled. Everything is worked out from where a point was on the whole ship (_Rest: object to ship, the ship one unit long, its middle at 0), so parts fit together.
+Shader "GD/WreckHull"
+{
+    Properties
+    {
+        baseColorFactor ("Base colour", Color) = (.3, .3, .3, 1)
+        metallicFactor ("Metal", Range(0, 1)) = 0
+        roughnessFactor ("Roughness", Range(0, 1)) = 0.7
+        aoPower ("Baked shade power", Float) = 3
+        _Char ("Burnt", Range(0, 1)) = 0.5
+        _Holes ("Holes", Range(0, 1)) = 0.2
+        _Cracks ("Glowing cracks", Range(0, 1)) = 0.3
+        _Dent ("Dents", Float) = 0.03
+        _Heat ("Heat left", Range(0, 1)) = 1
+        _Seed ("Seed", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "AlphaTest" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "True" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 baseColorFactor;
+            float metallicFactor, roughnessFactor, aoPower, _Char, _Holes, _Cracks, _Dent, _Heat, _Seed;
+        CBUFFER_END
+        float4x4 _Rest, _Back;   // object to ship, ship to object (a property block's: each part of the ship has its own)
+        float4 _Cut;             // the piece: from, to along the cut's axis (x, y) and the axis' lean (z, w)
+
+        float Hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+
+        float Noise(float3 p)
+        {
+            float3 i = floor(p), f = frac(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(lerp(Hash(i), Hash(i + float3(1, 0, 0)), f.x), lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
+                        lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x), lerp(Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+        }
+
+        struct Attributes { float3 positionOS : POSITION; float4 color : COLOR; };
+        struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 ship : TEXCOORD1; half shade : TEXCOORD2; };
+
+        Varyings vert(Attributes i)
+        {
+            Varyings o;
+            o.ship = mul(_Rest, float4(i.positionOS, 1)).xyz;
+            float3 q = o.ship * 5.0 + _Seed;
+            float3 push = float3(Noise(q), Noise(q + 31.7), Noise(q + 67.3)) - 0.5;
+            push -= normalize(o.ship + 1e-4) * saturate(Noise(q * 0.7 + 11.0) - 0.45) * 1.6;   // bashed in here and there
+            o.positionWS = TransformObjectToWorld(i.positionOS + mul((float3x3)_Back, push * _Dent));
+            o.positionCS = TransformWorldToHClip(o.positionWS);
+            o.shade = i.color.r;
+            return o;
+        }
+
+        // How far the point is inside its piece (below 0: cut away), and how far from the next hole.
+        float2 Left(float3 p)
+        {
+            float jag = (Noise(p * 9.0 + _Seed) - 0.5) * 0.14 + (Noise(p * 27.0 + _Seed) - 0.5) * 0.05;
+            float along = p.z + p.x * _Cut.z + p.y * _Cut.w + jag;
+            float hole = (1.0 - _Holes * 0.42) - (Noise(p * 6.0 + _Seed + 5.0) * 0.8 + Noise(p * 21.0 + _Seed) * 0.2);
+            return float2(min(along - _Cut.x, _Cut.y - along), hole * 0.25);
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
+            {
+                float2 left = Left(i.ship);
+                float edge = min(left.x, left.y);
+                clip(edge);
+                float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float3 normal = normalize(cross(ddy(i.positionWS), ddx(i.positionWS)));   // the dents bend the panels: each is lit as it lies now
+                normal = dot(normal, view) < 0.0 ? -normal : normal;
+                bool outside = IS_FRONT_VFACE(face, true, false);
+
+                float grain = Noise(i.ship * 34.0 + _Seed), cloud = Noise(i.ship * 5.0 + _Seed + 9.0) * 0.6 + Noise(i.ship * 13.0 + _Seed) * 0.4;
+                float burnt = saturate((_Char * 1.5 - cloud) * 3.0 + exp(-edge * 26.0) * (0.5 + _Char) + grain * 0.15);
+                float3 paint = baseColorFactor.rgb * pow(saturate(i.shade), aoPower);
+                float3 albedo = lerp(paint * (0.7 + 0.3 * grain), 0.007 + 0.016 * grain, burnt * 0.96);
+                if (!outside) albedo = 0.02 + 0.04 * grain * cloud;
+
+                // embers: a thin line of fire on every torn edge, and cracks in the burnt skin
+                float spark = Noise(i.ship * 70.0 + _Seed);
+                float rim = exp(-edge * 120.0) * (0.15 + 1.5 * grain * spark + 0.35 * spark);
+                float vein = 1.0 - smoothstep(0.0, 0.035, abs(Noise(i.ship * 15.0 + _Seed + 3.0) - 0.5));
+                float fire = rim + vein * burnt * _Cracks * (0.35 + 0.9 * spark) * smoothstep(0.5, 0.8, cloud + _Cracks * 0.15);
+                fire = saturate(fire * (0.75 + 0.35 * sin(_Time.y * 1.7 + grain * 9.0)) * 1.25 * _Heat - (1.0 - _Heat) * 0.35);
+                float3 glow = (fire > 0.6 ? lerp(float3(2.6, 0.75, 0.1), float3(3.4, 2.0, 0.8), (fire - 0.6) * 2.5) : lerp(float3(0.25, 0.015, 0.0), float3(2.6, 0.75, 0.1), fire / 0.6)) * fire;
+                if (!outside) glow += float3(0.42, 0.06, 0.006) * exp(-edge * 24.0) * (0.2 + 1.3 * grain * spark) * _Heat * _Heat;
+
+                BRDFData brdf = InitializeBRDFData(albedo, metallicFactor * (1.0 - burnt), half3(0, 0, 0), (1.0 - roughnessFactor) * (1.0 - burnt), 1.0h, false, false);
+                half3 color = LightingPhysicallyBased(brdf, GetMainLight(), normal, view, true, false) + SampleSHPixel(half3(0, 0, 0), normal) * max(brdf.diffuse, albedo * 0.6);
+                return half4(color + glow, 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            half frag(Varyings i) : SV_Target { float2 left = Left(i.ship); clip(min(left.x, left.y)); return 0; }
+            ENDHLSL
+        }
+    }
+}

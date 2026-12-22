@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>A wreck on screen (docs/design/02-resources.md → Loot tables, 11-models.md → Loot): the wreck model cut into chunks, scaled to the ship it was, drifting a little
-    /// apart. When looted its salvage canisters (the resource's colour on their band) fly to the ship, then the chunks drift away and shrink to nothing. Timed by the Sim's ticks.</summary>
+    /// <summary>A wreck on screen (docs/design/02-resources.md → Loot tables, 11-models.md → Loot): the destroyed ship's own model in burnt pieces (<see cref="WreckHull"/>), adrift from where and how it was turned; a wreck whose
+    /// ship was never drawn is the stock model wreck_fresh. When looted its salvage canisters (the resource's colour on their band) fly to the ship, then the pieces drift away and shrink to nothing. Timed by the Sim's ticks.</summary>
     public sealed class WreckView
     {
         const float PieceStart = 0.02f, PieceEvery = 0.07f, PieceFlight = 0.4f, Split = 0.3f;
@@ -17,15 +17,40 @@ namespace GD.Features.Combat.View
         readonly List<Transform> chunks = new List<Transform>(), pieces = new List<Transform>();
         readonly List<Vector3> chunkAt = new List<Vector3>(), chunkWay = new List<Vector3>(), from = new List<Vector3>();
         readonly float size;
+        WreckHull own;
+        Quaternion turned;
+        float born;
         bool built;
 
         public Transform Root => root;
         public bool Alive => root;
+        /// <summary>The ship's own model in pieces, or null (the stock model).</summary>
+        public WreckHull Hull => own;
 
         WreckView(int id, Transform root, Transform hull, float size, List<Color> bands, GameObject piece)
         {
             this.id = id; this.root = root; this.hull = hull; this.size = size; this.bands = bands; pieceModel = piece;
         }
+
+        /// <summary>The wreck of <paramref name="ship"/>, a ship drawn now that was destroyed at the tick <paramref name="born"/>; it lies round the ship's middle.</summary>
+        public static WreckView Of(int id, Transform ship, float born, List<Color> bands, GameObject piece)
+        {
+            var root = new GameObject("Wreck " + id).transform;
+            root.position = ship.position;
+            var hull = new WreckHull(ship, root, WreckStyle.Broken, id);
+            var made = new WreckView(id, root, hull.Root, hull.Size, bands, piece) { own = hull, turned = hull.Root.localRotation, born = born };
+            foreach (var p in hull.Pieces)
+            {
+                made.chunks.Add(p);
+                made.chunkAt.Add(Vector3.zero);
+                var way = Vector3.ProjectOnPlane(p.localPosition, Vector3.up);
+                made.chunkWay.Add(way.sqrMagnitude < 1e-4f ? Vector3.right : way.normalized);
+            }
+            return made;
+        }
+
+        /// <summary>Lets go of what was made for it (its object goes with its body).</summary>
+        public void Destroy() { own?.Destroy(); own = null; }
 
         /// <param name="cells">How many cells across the ship was: the model is scaled to it.</param>
         /// <param name="bands">The colour of each piece of loot (at most 12 fly to the ship, spread over the kinds when there are more).</param>
@@ -52,7 +77,13 @@ namespace GD.Features.Combat.View
         public void Update(float now, float taken, Vector3 ship)
         {
             if (!root) return;
-            hull.localRotation = Quaternion.Euler(0f, id * 41f + now * 0.05f, 0f);   // adrift
+            if (own != null)
+            {
+                var age = Mathf.Max(0f, now - born);
+                hull.localRotation = Quaternion.Euler(0f, age * (id % 2 == 0 ? 0.05f : -0.05f), 0f) * turned;   // adrift, from the ship's own heading
+                own.Pose(age / GD.Core.Sim.Simulation.TickRate);
+            }
+            else hull.localRotation = Quaternion.Euler(0f, id * 41f + now * 0.05f, 0f);
             if (taken < 0f) return;
             if (!built) Build();
             for (int i = 0; i < pieces.Count; i++)
@@ -70,7 +101,7 @@ namespace GD.Features.Combat.View
             var u = Mathf.Clamp01((taken - Split) / (1f - Split));
             for (int i = 0; i < chunks.Count; i++)
             {
-                chunks[i].localPosition = chunkAt[i] + chunkWay[i] * (u * size * 0.5f / hull.localScale.x);
+                chunks[i].localPosition = (own != null ? chunks[i].localPosition : chunkAt[i]) + chunkWay[i] * (u * size * 0.5f / hull.localScale.x);
                 chunks[i].localScale = Vector3.one * Mathf.Max(0.001f, 1f - u * u);
             }
         }

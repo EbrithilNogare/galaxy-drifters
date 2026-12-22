@@ -10,7 +10,7 @@ namespace GD.Features.Combat.View
     public sealed class ShipBreakup
     {
         /// <summary>How far a part flies by the end, in lengths of the ship's longest side, and the share of the way at which parts start to shrink.</summary>
-        const float Reach = 1.3f, ShrinkFrom = 0.6f, BigPart = 0.55f;
+        const float Reach = 1.3f, ShrinkFrom = 0.6f, BigPart = 0.55f, SmallPart = 0.25f;
 
         readonly Transform root;
         readonly Transform[] chunks;
@@ -36,14 +36,21 @@ namespace GD.Features.Combat.View
             for (int i = 0; i < chunks.Length; i++) { scale[i] = chunks[i].localScale; turned[i] = chunks[i].rotation; }
         }
 
-        /// <summary>A copy of <paramref name="model"/> under <paramref name="parent"/>, where the model is now.</summary>
-        public static ShipBreakup Of(Transform model, Transform parent)
+        /// <summary>A copy of a ship as it is drawn now, with no life of its own: no scripts, no thruster fire.</summary>
+        internal static Transform Still(Transform model, Transform parent)
         {
             var copy = Object.Instantiate(model.gameObject, parent, true);
-            copy.name = "Breakup " + model.name;
-            foreach (var script in copy.GetComponentsInChildren<MonoBehaviour>(true)) Dispose(script);
+            foreach (var script in copy.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(script);   // at once: the copy may be copied again in this frame
             foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
                 if (r.gameObject.name == "flame") r.enabled = false;   // the thrusters' fire was a script's: it would hang in the air
+            return copy.transform;
+        }
+
+        /// <summary>A copy of <paramref name="model"/> under <paramref name="parent"/>, where the model is now; <paramref name="smallOnly"/>: only its small parts are seen (the hull is a wreck's: <see cref="WreckHull"/>).</summary>
+        public static ShipBreakup Of(Transform model, Transform parent, bool smallOnly = false)
+        {
+            var copy = Still(model, parent).gameObject;
+            copy.name = "Breakup " + model.name;
             var extent = ModelParts.BoundsOf(copy);
             var middle = extent.center; middle.y = copy.transform.position.y;
             var size = Mathf.Max(extent.size.x, extent.size.z);
@@ -55,9 +62,10 @@ namespace GD.Features.Combat.View
             foreach (var r in copy.GetComponentsInChildren<Renderer>())   // parents before children: each is put where it belongs in the same order every frame
             {
                 if (!r.enabled) continue;
+                var b = r.bounds;
+                if (smallOnly && Mathf.Max(b.size.x, b.size.z) > size * SmallPart) { r.enabled = false; continue; }
                 parts.Add(r.transform);
                 from.Add(r.transform.position);
-                var b = r.bounds;
                 var away = Vector3.ProjectOnPlane(b.center - extent.center, Vector3.up);
                 if (Mathf.Max(b.size.x, b.size.z) >= size * BigPart) { way.Add(new Vector3(Next(ref seed) - 0.5f, 0f, Next(ref seed) - 0.5f) * 0.5f); spin.Add(0.12f * (Next(ref seed) < 0.5f ? -1f : 1f)); continue; }   // the hull hardly moves: it turns a little and shrinks
                 var a = Next(ref seed) * 0.7f - 0.35f;   // a little off the straight way out, so the pieces do not fan out like a flower
@@ -97,11 +105,6 @@ namespace GD.Features.Combat.View
         {
             if (!root) return;
             if (Application.isPlaying) Object.Destroy(root.gameObject); else Object.DestroyImmediate(root.gameObject);
-        }
-
-        static void Dispose(Object o)
-        {
-            if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
         }
     }
 }

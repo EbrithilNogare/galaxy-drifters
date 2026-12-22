@@ -38,7 +38,8 @@ namespace GD.Core.View
             heights[entity] = height;
             WorldLook.Finish(view);   // the materials' finish of data/light.json (metal, smoothness, glow)
             view.transform.SetParent(transform, true);
-            Place(1f);
+            var world = driver.Sim.World;   // only itself: whoever died in this tick is drawn until the next frame, so the others can still show how it ends
+            if (world.Alive(entity) && world.Bodies.Has(entity)) PlaceOne(entity, view.transform, 1f);
         }
 
         /// <summary>How high the entity is drawn above the plane (0 for none).</summary>
@@ -52,15 +53,20 @@ namespace GD.Core.View
         /// <summary>One frame of placing (the editmode tests and the editor's pictures call it: Unity runs no LateUpdate there).</summary>
         public void Draw() => Place(driver.Alpha);
 
+        void PlaceOne(int entity, Transform view, float alpha)
+        {
+            var at = SimSpace.Drawn(driver.Sim.World.Bodies.Get(entity), alpha);
+            at.y = heights[entity];
+            view.position = at;
+        }
+
         void Place(float alpha)
         {
             var world = driver.Sim.World;
             foreach (var pair in views)
             {
                 if (!world.Alive(pair.Key) || !world.Bodies.Has(pair.Key)) { gone.Add(pair.Key); continue; }
-                var at = SimSpace.Drawn(world.Bodies.Get(pair.Key), alpha);
-                at.y = heights[pair.Key];
-                pair.Value.position = at;
+                PlaceOne(pair.Key, pair.Value, alpha);
             }
             foreach (var id in gone)
             {

@@ -44,7 +44,7 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
 - Ore piece: a crystal shard (0.3 cell) that flies to the ship.
 
 ### Loot (in game)
-- **Wreck:** the shared model `wreck_fresh` cut into chunks, scaled to the ship it was; cut faces glow `wreck_burn`. `wreck_old` (dark) is for old finds, not placed.
+- **Wreck:** no model of its own: the ship's, broken and burnt by a shader (`04-combat-death.md` → Wrecks and loot). `wreck_fresh` stands in for a ship that was never drawn. `wreck_old` (dark) is for old finds, not placed.
 - **Salvage:** a sealed hexagonal canister (0.4 cell) with a band in the tier's colour and a gold ring.
 - Alien drops (0.4 cell, the species' glow): Krett Teeth a curved fang, Wenna Silk a wound cocoon, Oolm Gel a blob in a membrane, Tesk Glyphs a tablet of nested squares. Not placed.
 

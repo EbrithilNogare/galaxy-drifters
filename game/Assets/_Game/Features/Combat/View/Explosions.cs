@@ -92,11 +92,11 @@ namespace GD.Features.Combat.View
                 var heat = Mathf.Max(0f, 1f - age * 0.75f - q * 0.2f);
                 var size = r * (0.21f + 0.27f * q) * Out(age / 0.5f);
                 var way = r * 1.1f * speed * Out(age / 1.5f);
-                var at = b.At + new Vector3(Mathf.Cos(angle) * way, r * (0.6f + 0.3f * q), Mathf.Sin(angle) * way);
+                var at = b.At + new Vector3(Mathf.Cos(angle) * way, r * (0.35f + 0.25f * q), Mathf.Sin(angle) * way);
                 Flatly(at, size * 1.3f, Color.Lerp(Soot, Heat(heat), Mathf.Min(1f, heat * 1.6f)), 0.85f * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.9f) / 1.4f)), Smoke, q);
                 if (heat > 0.35f) Flatly(at, size * 0.9f, Fire * 2f, heat - 0.35f, Glow, q);
             }
-            var up = b.At + Vector3.up * (r * 0.9f);
+            var up = b.At + Vector3.up * (r * 0.5f);
             Flatly(up, r * 0.85f * Out(t / 0.4f), Fire * 2.5f, 1f - Mathf.SmoothStep(0f, 1f, (t - 0.2f) / 0.7f), Glow, 0f);
             if (t < 0.4f) Flatly(up, r * 2f * (0.6f + 0.4f * Out(t / 0.2f)), Hot * 3f, Mathf.Pow(1f - t / 0.4f, 1.5f), Glow, 0f);
             var disc = r * DiscReach * Out(t / 1.5f);

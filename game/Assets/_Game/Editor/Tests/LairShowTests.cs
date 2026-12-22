@@ -128,7 +128,23 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
-        public void EveryShipThatIsDestroyedBurstsAndItsWreckShowsAsTheSmokeThins()
+        public void ANewBodyLetsWhoDiedInTheSameTickBeSeenUntilTheNextFrame()
+        {
+            Game();
+            var dead = World.Create();
+            World.Bodies.Set(dead, Body.At(default));
+            root.Bodies.Add(dead, new GameObject("Dead"));
+            World.Destroy(dead);
+            var fresh = World.Create();
+            World.Bodies.Set(fresh, Body.At(new Vec2(5f, 0f)));
+            root.Bodies.Add(fresh, new GameObject("Fresh"));
+            Assert.NotNull(root.Bodies.Of(dead), "its explosion still needs its model");
+            root.Bodies.Draw();
+            Assert.IsNull(root.Bodies.Of(dead));
+        }
+
+        [Test]
+        public void EveryShipThatIsDestroyedBurstsAndItsOwnHullIsTheWreck()
         {
             Game();
             var fighters = World.Find<Fighter>();
@@ -156,11 +172,11 @@ namespace GD.EditorTools.Tests
                 Snapshot.DrawAll(root);
                 Assert.AreEqual(n + 1, fights.Fx.Bursting, "both burst at once");
                 Assert.Greater(Wrecks().Count, n, "its wreck is in the world");
-                Assert.IsFalse(fights.WreckSeen(Wrecks()[n]), "not seen in the fire");
+                Assert.AreEqual(3, fights.WreckOf(Wrecks()[n])?.Hull?.Pieces.Length, "its own hull in pieces, from the first moment");
             }
             root.Driver.Step(45);
             Snapshot.DrawAll(root);
-            foreach (var wreck in Wrecks()) Assert.IsTrue(fights.WreckSeen(wreck), "seen as the smoke thins");
+            foreach (var wreck in Wrecks()) Assert.NotNull(fights.WreckOf(wreck), "still there when the smoke is gone");
             root.Driver.Step(45);
             Snapshot.DrawAll(root);
             Assert.AreEqual(0, fights.Fx.Bursting);

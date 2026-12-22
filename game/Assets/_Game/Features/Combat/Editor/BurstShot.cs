@@ -40,7 +40,7 @@ namespace GD.Features.Combat.Editor
             {
                 Object.FindAnyObjectByType<GameCamera>().LookAt(middle);
                 var tick = 0;
-                foreach (var (to, name) in new[] { (3, "flash"), (10, "disc"), (22, "embers"), (45, "smoke") })
+                foreach (var (to, name) in new[] { (3, "flash"), (10, "disc"), (22, "embers"), (45, "smoke"), (150, "wreck") })
                 {
                     root.Driver.Step(to - tick);
                     tick = to;

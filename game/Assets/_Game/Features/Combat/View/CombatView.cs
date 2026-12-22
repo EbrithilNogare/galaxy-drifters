@@ -49,7 +49,6 @@ namespace GD.Features.Combat.View
         System.Func<int, bool> shieldUp;
         PickupTuning pickup;
         readonly Dictionary<int, Ship> ships = new Dictionary<int, Ship>();
-        readonly Dictionary<int, WreckView> wrecks = new Dictionary<int, WreckView>();
         readonly Dictionary<string, Foe> foes = new Dictionary<string, Foe>();
         Color yours, theirs;
         /// <summary>The marker colours by who a ship is (data/beam.json).</summary>
@@ -148,6 +147,7 @@ namespace GD.Features.Combat.View
             locked.End(Locked(sim, fighters));
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
+            TidyWrecks();
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters);
             marks.End();
@@ -267,30 +267,6 @@ namespace GD.Features.Combat.View
             picked = 0;
             sim.Send(new Command(taps >= 2 ? Sim.Combat.Fire : Sim.Combat.Focus, id));
             return true;
-        }
-
-        // ---- wrecks
-
-        void DrawWreck(Simulation sim, int id, ref Wreck data, float now)
-        {
-            if (!wrecks.TryGetValue(id, out var wreck) || !wreck.Alive)
-            {
-                var model = set.Find("wreck_fresh");
-                if (!model) { Debug.LogError($"Combat: no model wreck_fresh in {Models}"); return; }
-                var bands = new List<Color>();   // one canister for each piece, in the colour of its resource
-                for (int i = 0; data.Loot != null && i < data.Loot.Length; i++)
-                {
-                    var band = Color.white;
-                    if (Resource.Find(view.Data, data.Loot[i]) is { } resource) ColorUtility.TryParseHtmlString(resource.Color, out band);
-                    for (int n = 0; n < data.Pieces[i]; n++) bands.Add(band);
-                }
-                wreck = WreckView.Create(id, model, data.Size, bands, set.Find("salvage_crate"));
-                wrecks[id] = wreck;
-                view.Bodies.Add(id, wreck.Root.gameObject, HeightTuning.Of(view.Data).Wreck);
-            }
-            var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
-            var ship = view.Bodies.Of(view.Player);
-            wreck.Update(now, taken == 0 ? -1f : (now - taken) / sim.World.Pickups.Get(id).Ticks(pickup), ship ? ship.position : wreck.Root.position);
         }
     }
 }
