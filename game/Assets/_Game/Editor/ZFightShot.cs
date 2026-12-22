@@ -41,6 +41,7 @@ namespace GD.EditorTools
             {
                 var body = ZFightRigs.Body(id);
                 if (!body) { Debug.LogError("ZFightShot: no model " + id); continue; }
+                Draw(body, ZFightRigs.For(id, body).First(), 0);   // thrown away: a model's very first picture has no reflections yet, and would count as a flip
                 foreach (var rig in ZFightRigs.For(id, body))
                 {
                     var n = Flips(body, rig, $"zfight-{id.Replace(':', '-')}-{rig.Name}", out var spots);

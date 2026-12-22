@@ -235,9 +235,9 @@ MonoBehaviour:
     model: {fileID: -4180948329319116201, guid: 97bdcbd8f83235a438331879422c5792, type: 3}
     parts: {fileID: 0}
   - group: Stations
-    name: Station Wheel
-    path: Stations/station_wheel.glb
-    model: {fileID: -487465780212048873, guid: b66568ebff840e345a120efd21091798, type: 3}
+    name: Station Sunflower
+    path: Stations/station_sunflower.glb
+    model: {fileID: 4488346576817837584, guid: b66568ebff840e345a120efd21091798, type: 3}
     parts: {fileID: 0}
   - group: Aliens
     name: Astation Krett

@@ -93,7 +93,7 @@
     "bodies": [
       { "name": "Cinder",     "type": "rocky",  "au": 0.05, "period": 9.13,  "l0": 40.0,  "e": 0.04, "peri": 20.0 },
       { "name": "Hearth",     "type": "rocky",  "au": 0.11, "period": 29.8,  "l0": 210.0, "e": 0.02, "peri": 100.0 },
-      { "name": "Rime",       "type": "gas",    "au": 0.32, "period": 147.9, "l0": 305.0, "e": 0.05, "peri": 250.0, "station": "wheel" },
+      { "name": "Rime",       "type": "gas",    "au": 0.32, "period": 147.9, "l0": 305.0, "e": 0.05, "peri": 250.0, "station": "sunflower" },
       { "name": "The Fringe", "type": "belt",   "au": 0.8 }
     ],
     "backdropBodies": [
@@ -101,7 +101,7 @@
     ],
     "startX": 0, "startY": 0, "starX": -250, "starY": 25, "crossSeconds": 420, "orbitsTo": 0.9,
     "stations": [
-      { "name": "Rime Station", "body": "Rime", "model": "station_wheel", "x": 118, "y": 4, "cells": 150 }
+      { "name": "Rime Station", "body": "Rime", "model": "station_sunflower", "x": 118, "y": 4, "cells": 139 }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [

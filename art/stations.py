@@ -135,46 +135,9 @@ def dock(b, pts, z=TOP, lamps=3.0):
     b.anchor('dock', (cx, cy, z))
 
 # ---------------------------------------------------------------- the four human looks (150 cells across: more than a screen)
-def along(poly, every, inset=0.0):
-    """Points every `every` cells along a closed outline, moved `inset` inward, with the edge's angle: [(x, y, angle)]."""
-    out, n = [], len(poly)
-    cx = sum(p[0] for p in poly) / n; cy = sum(p[1] for p in poly) / n
-    for i in range(n):
-        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
-        L = math.hypot(x1 - x0, y1 - y0); k = max(1, int(L / every))
-        for j in range(k):
-            t = (j + .5) / k
-            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-            d = math.hypot(cx - x, cy - y) or 1
-            out.append((x + (cx - x) / d * inset, y + (cy - y) * inset / d, math.atan2(y1 - y0, x1 - x0)))
-    return out
-
 def yard(b, x, y, a, z, rnd):
     """One spot of harbour clutter: containers, a tank or a radiator."""
     put(b, rnd.choice(('containers', 'containers', 'tank', 'radiator')), x, y, a, z=z)
-
-def wheel(b):
-    """A ring of habitats on six truss spokes round a hub; the hub is the dock."""
-    rnd = random.Random(1)
-    dock(b, hexagon(22, phase=math.pi / 6))
-    b.prism(hexagon(25, phase=math.pi / 6), TOP - 2.6, TOP - 1.2, 'station_grey', top='station_white')
-    for x, y, a in along(hexagon(25, phase=math.pi / 6), 6, 1.6):
-        put(b, 'crane' if rnd.random() < .3 else 'containers', x, y, a + math.pi / 2, z=TOP - 1.2)
-    ring(b, 0, 0, 52, 62, 24)
-    for k in range(24):
-        a = (k + .5) * math.pi / 12
-        yard(b, 57 * math.cos(a), 57 * math.sin(a), a + math.pi / 2, TOP, rnd)
-    for k in range(6):
-        a = k * math.pi / 3
-        c, s_ = math.cos(a), math.sin(a)
-        truss(b, 22 * c, 22 * s_, 52.2 * c, 52.2 * s_, TOP - .3)
-        for t in (30, 42): put(b, 'radiator', t * c + 2.2 * -s_, t * s_ + 2.2 * c, a, z=TOP - .4)
-        put(b, 'hab', 36 * c - 2.4 * -s_, 36 * s_ - 2.4 * c, a, z=TOP - .4)
-    for sx in (-1, 1):
-        truss(b, sx * 62, 0, sx * 75, 0, TOP - .3)
-        for k in range(2):
-            for sy in (-1, 1): put(b, 'solar', sx * (65.5 + k * 6.5), sy * 2.2, 0, z=TOP - .4)
-    put(b, 'tower', 0, 25.5, z=TOP + .2)
 
 # ---- Earth Station (spec art/specs/station_disc.md): a working wheel after the user's prototype. A hexagonal landing hub in an empty
 # middle, four pressurised spokes, a ring of twelve pods joined by modules (homes, parking berths, cargo yard, fuel tanks), two solar
@@ -607,9 +570,98 @@ def hoop(b):
     cart(b, Vo[14], Vo[15], .5)
     deck(b, math.radians(100))
 
-draw('station_wheel', 'station', wheel)
+# ================================================================ Rime Station: the Sunflower (spec art/specs/station_sunflower.md)
+# A tunnel ring of 24 sides filled with one disc of solar cells round a small deck; homes, halls and radiators hang outside the ring.
+def cells(b, n, r0, r1, dark=False, lo=.35, hi=.35, slot=0.0, gate=0):
+    """A sector of the solar disc (in a side frame): a sheet of cells with two joints; an old one was swapped for a plain dark one. lo, hi: the gap at
+    its two edges; slot: half the width of a gap along its middle, for a tunnel; gate: this many degrees
+    past the way in, whose side it follows, 12.5 wide."""
+    t = math.tan(math.pi / n); g = math.radians(abs(gate))
+    way = lambda x: max(-x * t + .35, 6.25 / math.cos(g) - x * math.tan(g))
+    low = way if gate > 0 else lambda x: -x * t + lo
+    high = (lambda x: -way(x)) if gate < 0 else lambda x: x * t - hi
+    for y0, y1 in ((low, lambda x: -slot), (lambda x: slot, high)) if slot else ((low, high),):
+        b.prism([(r0, y0(r0)), (r1, y0(r1)), (r1, y1(r1)), (r0, y1(r0))], ZW - .2, ZW - .04, 'metal_black', top='metal_black' if dark else 'solar_dark')
+        for f in (1 / 3, 2 / 3): x = r0 + (r1 - r0) * f; stripe(b, x, y0(x) + .05, x, y1(x) - .05, ZW - .04, .14, 'metal_mid')
+
+def garden(b, q): b.prism(q, ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9)
+
+def cellhall(b, n):
+    """A charging hall (in a side frame): a dark hall with a skylight, and a rack of fuel cells outside, the full ones glow."""
+    b.prism(trap(n, 59.4, 64.2, 1.0), ZT - 1.1, ZT + .6, 'station_dark', top='station_dark', bevel=.2)
+    dashes(b, 61.8, -5, 61.8, 5, ZT + .6, 5, .7, 'station_window', .7, .2)
+    b.box(66.9, 0, ZW - .8, 4.4, 12.6, .25, 'metal_black')
+    for k in range(5):
+        y = -5 + 2.5 * k; full = LIT.random() < .6
+        b.box(66.9, y, ZW - .55, 3.4, 1.7, .75, 'station_dark', top='core_glow' if full else 'metal_dark')
+        for x in (65.9, 67.9): b.box(x, y, ZW + .2, .3, 1.8, .06, 'metal_black')
+
+def sunflower(b):
+    LIT.seed(4); n, R = 24, 58.0; P = math.radians(-7.5); GATE = 11
+    V = ngon(n, R, P)
+    for k in range(n):
+        if k != GATE: tunnel(b, *V[k], *V[(k + 1) % n])
+        joint(b, *V[k], 1.9, {GATE: 'lamp_g', GATE + 1: 'lamp_r'}.get(k, 'lamp_y'))
+    # the disc: three rings of cells, open toward the gate, on three hoops tied to the tunnel ring
+    old = {(1, 5), (1, 17), (2, 2), (2, 9), (2, 20), (0, 9)}
+    for i, (r0, r1, m) in enumerate(((17.4, 25.5, 12), (26.5, 36.5, 24), (37.5, 47.5, 24))):
+        for k in range(m):
+            a = 360 / m * (k + .5) - (7.5 if m == 24 else 0)
+            off = (a - 165 + 180) % 360 - 180; gate = off if abs(off) < 540 / m else 0
+            if abs(off) < 1: continue                                                                   # the way in
+            cut = [a / 15 % 24 - q for q in (0, 6, 18)]                                                 # 0: a tunnel over the middle; 1, -1, 23: along an edge
+            with b.at((0, 0, 0), rz=math.radians(a)):
+                if m == 24: cells(b, m, r0, r1, (i, k) in old, slot=1.35 if 0 in cut else 0, gate=gate)
+                else: cells(b, m, r0, r1, (i, k) in old, lo=1.4 if 1 in cut else .35, hi=1.4 if -1 in cut or 23 in cut else .35, gate=gate)
+    for r in (16.6, 26, 37, 48.2):
+        W = ngon(n, r, P)
+        for k in range(n):
+            if k == GATE or r < 27 and k in (GATE - 1, GATE + 1): continue
+            p, q = W[k], W[(k + 1) % n]
+            if r == 37 and k in (GATE - 1, GATE + 1):                                                    # its end stays out of the way in
+                f = .16; p, q = (p, (q[0] + (p[0] - q[0]) * f, q[1] + (p[1] - q[1]) * f)) if k < GATE else ((p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f), q)
+            if k in (0, 6, 18):                                                                          # open where a tunnel crosses
+                h = .5 - 1.3 / math.dist(p, q)
+                for u, v in ((p, q), (q, p)): beam(b, *u, u[0] + (v[0] - u[0]) * h, u[1] + (v[1] - u[1]) * h, ZW - .1, .5, .4, 'metal_dark')
+            else: beam(b, *p, *q, ZW - .1, .5, .4, 'metal_dark')
+    for k in range(n):
+        if k in (0, 6, 18): continue
+        a = P + k * TAU / n
+        if k % 2 or k == 12: lattice(b, 48.5 * math.cos(a), 48.5 * math.sin(a), 56.3 * math.cos(a), 56.3 * math.sin(a), ZW, 1.1)
+    # three tunnels over the disc to the deck; the control room sits on the one from the east
+    for a in (0, 90, 270):
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        tunnel(b, 8.2 * c, 8.2 * s_, (R - .5) * c, (R - .5) * s_, 1.5); joint(b, (R - .4) * c, (R - .4) * s_, 1.7)
+    # the cleaners' gantry: a bridge across the cells on two hoops, its cart on it
+    ga = math.radians(-37.5); c, s_ = math.cos(ga), math.sin(ga)
+    lattice(b, 26 * c, 26 * s_, 48.2 * c, 48.2 * s_, ZW + .35, 1.5); cart(b, (26 * c, 26 * s_), (48.2 * c, 48.2 * s_), .62)
+    b.prism(hexagon(10.6), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(9.6), z=T - .4, lamps=2.6)
+    for k in range(n):
+        with side(b, n, k, P):
+            if k not in (GATE, 10, 12, 13, 16):                                                          # the passage from the tunnel into the room (a radiator: its pipe)
+                w = 1.0 if k in (4, 7, 17, 22) else 2.0
+                with b.allow_clip(): b.box(59.3, 0, ZT - .8, 1.8, w, .8, 'station_dark')
+            if k in (0, 1, 2, 5, 6, 18, 19, 21, 23): rooms(b, trap(n, 59.6, 66.4, 1.2), (4, 5, 4)[k % 3], h=(.9, .6)[k % 2])
+            elif k in (3, 20): garden(b, trap(n, 59.8, 66.2, 1.6))
+            elif k in (8, 9, 14, 15): cellhall(b, n)
+            elif k in (4, 7, 17, 22):                                                                    # radiators: charging makes heat
+                b.box(61, 0, ZW - .5, 3.6, 1.0, .4, 'station_dark'); b.box(66, 0, ZW - .5, 8, 13, .3, 'station_dark')
+                for y in range(-6, 7, 2): b.box(66, y, ZW - .2, 8, 1.3, .1, 'metal_black', top='hull_dark')
+            elif k == 13:                                                                                # the control room looks at the gate
+                control(b, 65, 0); b.box(59.6, 0, ZT - .5, 1.6, 1.6, 1.0, 'station_dark')
+                dish(b, 62, 6.2, ZT - 1.0, 1.6, 1.0, 'metal_black'); b.box(60, 5.6, ZT - .6, 2.4, .5, .4, 'station_dark')
+            if k in (3, 20, 5):                                                                          # water and air, inside the ring beside the gardens
+                with b.allow_clip(): b.box(53.6, 0, ZW - .5, 1.0, 9, .4, 'station_dark')
+                b.box(55.6, 0, ZW - .5, 3.0, .7, .4, 'station_dark')
+                for y in (-2.6, 2.6): roundtank(b, 53.6, y, ZW - 1.0, 2.1, 1.7, 'station_hull' if y < 0 else 'station_dark')
+            if k in (10, 12, 16):
+                with b.at((2 * R + .3, 0, 0), rz=math.pi): port(b, R + .5)
+
 draw('station_disc', 'station', disc)
 draw('station_rings', 'station', rings)
 draw('station_piers', 'station', piers)
 draw('base_sunlighter', 'base', sunlighter)
 draw('station_hoop', 'station', hoop)
+def _west(b):
+    with b.at(rz=math.pi): sunflower(b)                         # the game shows a model turned half round: so the gate faces west, where ships arrive
+draw('station_sunflower', 'station', _west)

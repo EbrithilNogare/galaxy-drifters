@@ -6348,7 +6348,7 @@ window.GDD_DATA = {
      "l0": 305,
      "e": 0.05,
      "peri": 250,
-     "station": "wheel"
+     "station": "sunflower"
     },
     {
      "name": "The Fringe",
@@ -6376,10 +6376,10 @@ window.GDD_DATA = {
     {
      "name": "Rime Station",
      "body": "Rime",
-     "model": "station_wheel",
+     "model": "station_sunflower",
      "x": 118,
      "y": 4,
-     "cells": 150
+     "cells": 139
     }
    ],
    "squeeze": 0.2,

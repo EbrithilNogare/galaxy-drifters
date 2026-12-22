@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.IceField.Editor
 {
-    /// <summary>The Narrows in pictures for <c>node tools/unity.js shot</c> (out/unity/narrows-*.png, desktop 1920 × 1080): the ship at the Wheel station, in the ice lane, beside it (a run of the lane's rocks about to be touched), and the Map's system level.
+    /// <summary>The Narrows in pictures for <c>node tools/unity.js shot</c> (out/unity/narrows-*.png, desktop 1920 × 1080): the ship at the Sunflower station, in the ice lane, beside it (a run of the lane's rocks about to be touched), and the Map's system level.
     /// It runs last: the game is built afresh in the Narrows from a save (the Editor has no device save, so the save goes through GameRoot's private carry-over, which is what a jump uses), and the pictures before it are of Sol.</summary>
     public static class IceShot
     {

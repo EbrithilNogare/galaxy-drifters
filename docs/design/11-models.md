@@ -57,7 +57,8 @@ One family (`art/crew.py`, `data/crews.json` maps class to model): the ship lang
 ### Human stations
 Harbour first: from above it must read "land here". 150 cells (Earth Station 105), more than a screen; ships fly over, so it lies under the play plane (top at z = −1.5). Every look has a **dock**: a flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights, anchor `dock`; around it a tower, hab blocks, cranes, containers, tanks, radiators, solar wings, masts. Concrete grey (`station_*`), rust trim.
 - **Disc** (`station_disc`, in game as Earth Station, 105 cells): a working wheel: hexagonal landing hub, four spokes, a ring corridor of twelve white pods (homes, berths, cargo yard, fuel tanks), two solar wings, two radiator booms.
-- **Wheel**, **Twin Ring** (`station_rings`), **Open Docks** (`station_piers`): built, not placed.
+- **Sunflower** (`station_sunflower`, in game as Rime Station, 139 cells): a field of solar cells inside a ring of rooms, a small hexagonal deck in the middle, a channel to the gate in the west, twenty rooms on the ring.
+- **Twin Ring** (`station_rings`), **Open Docks** (`station_piers`): built, not placed.
 
 ### Station screens' rooms and robots (built, not placed yet)
 Rooms open to the camera: a back wall and two side walls turned 45 degrees back, no ceiling, nobody in them; every part the screen moves or overlays is its own object.

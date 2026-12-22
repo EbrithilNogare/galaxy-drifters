@@ -93,7 +93,6 @@ sparr_warship	clip	sparr_warship/sparr_3 ~ sparr_warship/sparr_2
 sparr_worker	clip	sparr_worker/sparr_2 ~ sparr_worker/sparr_2
 station_piers	clip	station_piers/station_grey ~ station_piers/station_dark
 station_rings	clip	st_ring_24_32_0.373 ~ station_rings/station_dark
-station_wheel	clip	st_hab ~ st_hab
 torin_boss	clip	torin_boss/torin_1 ~ torin_boss/torin_2
 torin_boss	clip	torin_boss/torin_2 ~ torin_boss/torin_1
 torin_boss	clip	torin_boss/torin_2 ~ torin_boss/torin_2

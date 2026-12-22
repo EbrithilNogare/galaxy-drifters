@@ -13,7 +13,7 @@ using NUnit.Framework;
 namespace GD.App.Sim.Tests
 {
     /// <summary>The Narrows (data/systems.json, icefields.json, orefield.json, rocks.json, shops.json, sun.json): the first system after Sol is data and one feature, the ice field. It loads and builds from the real data,
-    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Wheel station, Copper and Cobalt, an ice lane, Earth traffic, two pilots, three lone Wakeful raiders and the kiter in the den),
+    /// holds what the design decided (docs/decisions.md 2026-12-19: a red dwarf, two rocky planets and an ice giant with the Sunflower station, Copper and Cobalt, an ice lane, Earth traffic, two pilots, three lone Wakeful raiders and the kiter in the den),
     /// is reached by a jump from Sol and back, and leaves Sol exactly as it was.</summary>
     public class NarrowsTests
     {
@@ -31,14 +31,14 @@ namespace GD.App.Sim.Tests
         static List<int> Having<T>(Simulation sim, Store<T> store) where T : struct => Enumerable.Range(1, sim.World.NextId - 1).Where(store.Has).ToList();
 
         [Test]
-        public void TheNarrowsIsADarkRedStarWithTwoRockyPlanetsAnIceGiantAndItsWheelStation()
+        public void TheNarrowsIsADarkRedStarWithTwoRockyPlanetsAnIceGiantAndItsSunflowerStation()
         {
             var data = Repo();
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             var s = StarSystem.Find(data, Id);
             Assert.That((s.Name, s.Star, s.Zone, s.Stationless), Is.EqualTo(("The Narrows", "red dwarf", "frontier", false)));
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Cinder"), ("rocky", "Hearth"), ("gas", "Rime"), ("belt", "The Fringe") }));
-            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Rime Station", "station_wheel", "Rime") }));
+            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Rime Station", "station_sunflower", "Rime") }));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("red-dwarf"));
             Assert.That(data.Get(SunLook.Topic()).Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf", "blue-giant" }));
             Assert.That(Chart.Radius(data, s), Is.LessThan(Chart.Radius(data, StarSystem.Find(data, "sol"))), "narrower than Sol");

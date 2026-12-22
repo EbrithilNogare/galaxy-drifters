@@ -38,7 +38,6 @@ ASTATION = {'krett': 'a spire field', 'wenna': 'a web between asteroids', 'oolm'
 HUSH = {'scout': 'the Drone: one chunk, growth and three claws', 'worker': 'two chunks round a growth sac', 'warship': 'four chunks, claws to the front',
         'carrier': 'a growth shell with drones stuck on it', 'boss': 'the Hive: a ball of a dozen chunks round a growth core with a glowing mouth'}
 STATION = {
-    'wheel': 'a ring of hab blocks on four truss spokes round a hub; the dock is the hub',
     'disc': 'a flat stepped platform like an oil rig deck; the dock is its roof (Earth Station)',
     'rings': 'two rings side by side, joined by a long dock in the middle (Twin Ring)',
     'piers': 'a long spine with piers to both sides, berths between them, cranes over the berths; the dock is the spine middle (Open Docks)'}
