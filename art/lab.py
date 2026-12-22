@@ -3,11 +3,10 @@
 # the wall, the crafter, the queue along the front; levels 1..5), RESEARCH (the table with the research tree, the creature tank, scanner,
 # language booth, bench and data wall; the table's level 1..5).
 # Drawn in metres inside `with b.at(scale=K)`, so the model is in cells like every model. Objects (the game finds them by name):
-#   lab_room (shell and decor); lab_<machine> for crafter, rack, store, desk (an empty 'alts') > lab_<machine>_<L> (L 1..5) > its meshes and
-#   plate_<machine>_<L>; lab_specimen, plate_specimen;
+#   lab_room (shell and decor); lab_<machine> for crafter, rack, store, desk (an empty 'alts') > lab_<machine>_<L> (L 1..5) > its meshes; lab_specimen;
 #   lab_collector_<gas> (an 'alts' empty at its slot) > lab_collector_<gas>_<L> (L 1..10) > part:lab_coll_<L>, part:lab_tank_<L>,
-#   part:lab_liquid_<L> (origin at the liquid's left end: the game scales it along x to the gas level), plate_collector_<gas>_<L>;
-#   screen_<id> (the dark glass of the display beside each machine); flow_<gas>_<n> (the corners of the gas's floor pipe).
+#   part:lab_liquid_<L> (origin at the liquid's left end: the game scales it along x to the gas level);
+#   screen_<id> (the dark glass of the display of each machine, a flat face whose object leans toward the camera); flow_<gas>_<n> (the corners of the gas's floor pipe).
 # The liquid and the gas lamps are white (lab_liquid, lab_liquid_top, lab_gas_lit): the game tints them per gas.
 # blender -b --factory-startup -P art/lab.py -- <out dir> [gas levels, e.g. 7,5,3,1] [fills, e.g. .8,.55,.4,.2] [machines' level]   the Lab screen's view (tinted)
 import os, sys, math, json, random
@@ -81,12 +80,15 @@ def dec(b, x, y, z, w, h, m, n=(0, -1, 0)):
     decal_rect(b, (x, y, z), (w, h), n, m)
 
 # ---------------------------------------------------------------- displays (their faces are objects of their own: the game writes on them)
-SCREENS = {}                                                             # id -> (x, y, z of the lower edge's middle, w, h)
-def frame_screen(b, sid, x, y, z, w, h, leg=True):
-    """The body of a display: a black frame, a lit line under it, a foot when it stands on the floor."""
+SCREENS = {}                                                             # id -> (x, y, z of the middle, w, h)
+LEAN = math.radians(40)                                                  # every display leans back by this, so the camera (45 degrees down) reads it straight on
+def frame_screen(b, sid, x, y, z, w, h, hold='foot'):
+    """The body of a display: a black frame with a lit line under it, on two feet, or on two arms from the wall behind it."""
     SCREENS[sid] = (x, y, z, w, h)
-    b.box(x, y, z - .05, w + .1, .1, h + .1, 'black'); b.box(x, y - .02, z - .09, w * .5, .08, .04, 'machine_hi')
-    if leg: b.box(x, y + .02, 0, .12, .08, z - .05, 'machine_dk'); b.box(x, y + .02, 0, .5, .3, .04, 'machine_dk')
+    with b.at((x, y, z), rx=-LEAN): b.box(0, .06, -h / 2 - .06, w + .12, .1, h + .12, 'black', chamfer=.02); b.box(0, -.01, -h / 2 - .1, w * .5, .08, .04, 'machine_hi')
+    for e in (-1, 1):
+        if hold == 'foot': top = z - .06 * math.cos(LEAN); b.box(x + e * w * .32, y + .16, 0, .12, .1, max(.1, top), 'machine_dk'); b.box(x + e * w * .32, y + .16, 0, .34, .4, .04, 'machine_dk')
+        if hold == 'wall': b.box(x + e * w * .3, (y + D / 2) / 2 + .1, z + .1, .12, D / 2 - y - .2, .12, 'machine_dk')
 
 # ---------------------------------------------------------------- gas: a collector and a tank per level
 def col_size(L): t = (L - 1) / 9; return .98 + .42 * t, .62 + .4 * t, 2.05 + 2.25 * t      # width, depth, height
@@ -113,7 +115,7 @@ def collector(b, L):
     if L >= 8: b.box(0, f - .04, h - .16, w * .98, .1, .12, 'hazard'); [b.box(-w * .4 + k * w * .2, f - .045, h - .16, w * .08, .1, .121, 'black') for k in range(5)]
     if L >= 6: b.box(0, -d * .45, h, w * .5, d * .5, min(.22, H - .06 - h), 'machine', top='machine_hi')
 
-def tank_size(L): t = (L - 1) / 9; return .32 + .38 * t, 2.3 + 2.7 * t                 # radius, length
+def tank_size(L): t = (L - 1) / 9; return .32 + .38 * t, 2.1 + 1.9 * t                 # radius, length
 def tank_z(L): return tank_size(L)[0] + .16 + .06 * (L > 5)
 
 def tank(b, L):
@@ -219,7 +221,7 @@ def queue(b, rnd, L):
 def store(b, rnd, L):
     """The cell store on the wall (y 0, the room at -y): as many fuel cells as it holds, round its display when it reaches that high."""
     c = HOLDS[L - 1]; cols = (4, 5, 7, 10, 13)[L - 1]; w = cols * .42 + .2
-    free = lambda r, k: .16 + r * .42 < 3.0 or abs(-w / 2 + .1 + (k + .5) * .42) > 1.1
+    free = lambda r, k: .16 + r * .42 < 2.4 or abs(-w / 2 + .1 + (k + .5) * .42) > 1.4
     at = [(r, k) for r in range(12) for k in range(cols) if free(r, k)][:c]; rows = at[-1][0] + 1; h = rows * .42 + .2
     b.box(0, -.21, 0, w, .42, h, 'machine_dk', top='machine'); b.box(0, -.3, h, w + .06, .62, .06, 'machine_hi')
     for e in (-1, 1): b.box(e * (w / 2 + .03), -.32, 0, .08, .62, h, 'machine')
@@ -280,14 +282,12 @@ def specimen(b, rnd):
     b.ico(1, .36, lambda c, n, i: 'creature' if i % 3 else 'creature2', jitter=.28, seed=4, scale=(1, 1, 1.35), center=(0, 0, 1.95))
     for k in range(5): a = k * 2 * pi / 5 + .4; b.cyl((.18 * math.cos(a), .18 * math.sin(a), 1.65), (.42 * math.cos(a + .4), .42 * math.sin(a + .4), .75), .05, .012, 4, 'creature2')
     bubbles(b, rnd, 0, 0, .5, h * .85, r * .7, 7)
-    b.box(0, -r * 1.25 - .2, 0, .6, .36, .8, 'machine', top='machine_dk', chamfer=.03)
-    with b.at((0, -r * 1.25 - .2, .8), rx=math.radians(-25)): dec(b, 0, 0, .004, .46, .26, 'screen_g', (0, 0, 1))
 
 # ---------------------------------------------------------------- the room
 def lane(k): return -3.06 + .08 * k
 def floor_pipe(k):
     """The corners of gas k's floor pipe (x, y, metres): from its tank's end to its lane, along the lane, to the crafter's side. No pipe crosses another."""
-    y = CRAFT[1] + .22 - .15 * k; return [(-4.05, ROWS[k]), (lane(k), ROWS[k]), (lane(k), y), (-1.2, y)]
+    y = CRAFT[1] + .22 - .15 * k; return [(-4.98, ROWS[k]), (lane(k), ROWS[k]), (lane(k), y), (-1.2, y)]
 
 def flat(b, x, y, w, d, m, z=.004): decal_rect(b, (x, y, z), (w, d), (0, 0, 1), m)
 
@@ -307,19 +307,19 @@ def shell(b, rnd):
     for k, g in enumerate(GAS):                                         # the marked place of each tank, the pipe to the crafter
         x, y = TX + ln / 2, ROWS[k]
         for e in (-1, 1): flat(b, x, y + e * (r + .02), ln, .04, 'machine_hi', .005); flat(b, x + e * ln / 2, y, .04, r * 2, 'machine_hi', .005)
-        for q in range(4): flat(b, TX + ln - .25 - q * .22, y - r + .22, .1, .26, 'hazard', .005)
+        for q in range(3): flat(b, TX + ln - .25 - q * .22, y - r + .22, .1, .26, 'hazard', .005)
         pts = [(px, py, .045) for px, py in floor_pipe(k)]; b.pipe(pts, .034, 'pipe', 6)
-        frame_screen(b, g, -3.62, y - .1, .34, .84, .56)
+        frame_screen(b, g, -4.06, y - .12, .42, 1.84, .86)
     qw = (QUEUE + 4) * QP
     for e in (-1, 1): flat(b, QX + qw / 2, -2.4 + e * .84, qw, .035, 'hazard', .005)
     for a in range(8):                                                   # a ring round the table's full size
         with b.at((*TABLE, 0), rz=(a + .5) * pi / 4): flat(b, 1.92, 0, .05, 1.3, 'line_res', .005)
     for x, y, w, d in ((8.12, -2.42, 1.9, 1.7), (4.95, -2.87, 2.6, .9)):       # the places of the booth and the bench
         for e in (-1, 1): flat(b, x + e * w / 2, y, .04, d, 'line_res', .005); flat(b, x, y + e * d / 2, w, .04, 'line_res', .005)
-    frame_screen(b, 'crafter', 2.32, .1, .75, 1.15, .72); frame_screen(b, 'rack', 2.42, -1.35, .62, .95, .6); frame_screen(b, 'store', 0, D / 2 - .72, 3.35, 1.9, .95, False); frame_screen(b, 'desk', TABLE[0], D / 2 - .62, 2.9, 2.4, 1.2, False)
-    for x, z in ((0, 3.8), (TABLE[0], 3.4)): b.box(x, D / 2 - .3, z, .3, .5, .16, 'machine_dk')         # the arms of the two on the wall
+    frame_screen(b, 'crafter', 0, -.95, .56, 3.7, 1.4); frame_screen(b, 'rack', 0, -3.5, .36, 3.0, .8); frame_screen(b, 'specimen', 4.1, 1.2, .62, 1.7, .66)
+    frame_screen(b, 'store', 0, D / 2 - .95, 3.75, 2.5, 1.5, 'wall'); frame_screen(b, 'desk', 6.27, D / 2 - .95, 3.75, 5.2, 1.5, 'wall')
 
-# the machines with levels: (name, [(where in metres, how it is drawn, from which level)], where its pin points (z above the floor))
+# the machines with levels: (name, [(where in metres, how it is drawn, from which level)])
 LEVELLED = [('crafter', [(CRAFT, crafter_bench, 1), (CRAFT, crafter_cabinet, 2), (CRAFT, crafter_hood, 4), (CRAFT, crafter_duct(-1), 5), (CRAFT, crafter_duct(1), 5)]), ('rack', [((0, -2.4), queue, 1)]), ('store', [((0, D / 2), store, 1)]),
             ('desk', [(TABLE, table, 1), ((8.3, 2.0), scanner, 1), ((6.27, D / 2), datawall, 1), ((8.12, -2.42), booth, 2), ((4.95, -2.87), bench, 3)])]
 
@@ -358,25 +358,23 @@ def build(name='lab'):
     kit.MATS['lab_liquid'].use_backface_culling = False                 # the liquid is seen through: its far side glows too (glTF doubleSided)
     root = _empty(name, None, (0, 0, 0)); rnd = random.Random(1)
     _mesh('lab_room', root, lambda b: shell(b, rnd))
-    for sid, (x, y, z, w, h) in SCREENS.items():
-        _mesh('screen_' + sid, root, lambda b, q=(x, y, z, w, h): dec(b, q[0], q[1] - .062, q[2] + q[4] / 2, q[3], q[4], 'screen_dk'))
+    for sid, (x, y, z, w, h) in SCREENS.items():                         # the object itself leans, so its box is flat: the game lays its canvas on it
+        ob = _mesh('screen_' + sid, root, lambda b, w=w, h=h: dec(b, 0, 0, 0, w, h, 'screen_dk'))
+        ob.location = _cells((x, y, z)); ob.rotation_euler.x = -LEAN
     for mname, parts in LEVELLED:
         top = _empty('lab_' + mname, root, _cells((*parts[0][0], 0)), alts=True)
         for L in MLEVELS:
             lv = _empty('lab_%s_%d' % (mname, L), top, (0, 0, 0), level=L); base = parts[0][0]
             for n, (at, draw, first) in enumerate(parts):
                 if L < first: continue
-                ob = _mesh('lab_%s_%d_%d' % (mname, L, n), lv, lambda b, d=draw: d(b, random.Random(2), L), (at[0] - base[0], at[1] - base[1]))
-                if n == 0: _empty('plate_%s_%d' % (mname, L), lv, (ob.location.x, ob.location.y, max(v.co.z for v in ob.data.vertices)))
-    ob = _mesh('lab_specimen', root, lambda b: specimen(b, random.Random(2)), (4.2, 2.25))
-    _empty('plate_specimen', root, (ob.location.x, ob.location.y, max(v.co.z for v in ob.data.vertices)))
+                _mesh('lab_%s_%d_%d' % (mname, L, n), lv, lambda b, d=draw: d(b, random.Random(2), L), (at[0] - base[0], at[1] - base[1]))
+    _mesh('lab_specimen', root, lambda b: specimen(b, random.Random(2)), (4.2, 2.25))
     for k, g in enumerate(GAS):
         slot = _empty('lab_collector_' + g, root, _cells((SLOTS[k], D / 2, 0)), alts=True)
         tx, ty = TX - SLOTS[k], ROWS[k] - D / 2
         for L in LEVELS:
             lv = _empty('lab_collector_%s_%d' % (g, L), slot, (0, 0, 0), level=L); r, ln = tank_size(L)
             _copy('lab_coll_%d' % L, lv, (0, 0, 0)); _copy('lab_tank_%d' % L, lv, _cells((tx, ty, 0))); _copy('lab_liquid_%d' % L, lv, _cells((tx + .17, ty, tank_z(L))))
-            _empty('plate_collector_%s_%d' % (g, L), lv, _cells((0, -col_size(L)[1] / 2, col_size(L)[2])))
             _empty('light_gas_%s_%d' % (g, L), lv, _cells((tx + ln * .4, ty, tank_z(L))))      # the liquid's glow (the game tints it with the gas)
         for n, (x, y) in enumerate(floor_pipe(k)): _empty('flow_%s_%d' % (g, n), root, _cells((x, y, .045)))
     for n, (kind, p) in enumerate(LAMPS): _empty('light_%s_%d' % (kind, n), root, _cells(p))   # light_<kind>_<n>, as the ships' lamps

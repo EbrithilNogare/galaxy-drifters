@@ -14,9 +14,9 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>The Lab screen on the real game: the room's model list is current; the screen opens on the standalone room with a plate on every machine and no card; each gas shows only the stack of its collector's level
-    /// (a shut one level 1, no liquid), its liquid as high as the tank is full and tinted in the gas's colour; a press on a plate or a machine selects it (its card, the camera stays) and lights its gas's pipe; a key sends the Sim's
-    /// command; the line of news says what came in while away; the dot of the Lab button; on a phone every key and plate is a finger high.</summary>
+    /// <summary>The Lab screen on the real game: the room's model list is current; the screen opens on the standalone room with a display on every machine and no card; each gas shows only the stack of its collector's level
+    /// (a shut one level 1, no liquid), its liquid as high as the tank is full and tinted in the gas's colour; a press on a display or a machine selects it (its card, the camera stays) and lights its gas's pipe; a key sends the Sim's
+    /// command; the line of news says what came in while away; the dot of the Lab button; on a phone every key is a finger high.</summary>
     public class LabViewTests
     {
         [OneTimeSetUp]
@@ -46,6 +46,13 @@ namespace GD.Features.Lab.View.Tests
             return screen;
         }
 
+        /// <summary>What a press at a share of a rect on the screen hits.</summary>
+        static string Hit(LabScreen screen, Rect at, float x, float y)
+        {
+            var area = ((RectTransform)screen.transform).sizeDelta;
+            return screen.HitAt((at.x + at.width * x) / area.x, (at.y + at.height * y) / area.y);
+        }
+
         static LabRoom Room(GameRoot root) => LabFeature.RoomOf(root.Driver.Sim.World, 1);
 
         [Test]
@@ -59,11 +66,11 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void TheScreenOpensOnTheRoomAloneWithAPlateOnEveryMachineAndNoCard()
+        public void TheScreenOpensOnTheRoomAloneWithADisplayOnEveryMachineAndNoCard()
         {
             var screen = Open(Game(out _));
             Assert.IsNotNull(screen, "the Lab button opens the lab's own screen, not the HUD's 'not built yet'");
-            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "rack", "store", "desk", "specimen" }, screen.PlateIds.ToList());
+            CollectionAssert.AreEquivalent(new[] { "hydrogen", "helium", "neon", "xenon", "crafter", "rack", "store", "desk", "specimen" }, screen.DisplayIds.ToList());
             Assert.IsNull(screen.Chosen);
             Assert.AreEqual(Rect.zero, screen.CardRect);
             var copy = GameObject.Find("Lab picture ship");
@@ -73,7 +80,7 @@ namespace GD.Features.Lab.View.Tests
             Assert.IsFalse(cam.orthographic);
             Assert.AreEqual(40f, cam.fieldOfView, .01f);
             Assert.AreEqual(45f, Vector3.Angle(cam.transform.forward, Vector3.down), .5f, "45 degrees from straight down");
-            foreach (var id in screen.PlateIds) Assert.That(screen.AnchorOf(id).x, Is.InRange(0f, 1f), id + " is in the picture");
+            foreach (var id in screen.DisplayIds) Assert.Greater(screen.DisplayRect(id).width, 0f, id + " is in the picture");
         }
 
         [Test]
@@ -100,11 +107,10 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void EachMachineShowsTheLookOfItsLevelAndItsPlateFollows()
+        public void EachMachineShowsTheLookOfItsLevel()
         {
             var screen = Open(Game(out var root));
             var room = Room(root);
-            var before = screen.AnchorOf("store");
             foreach (var id in new[] { "crafter", "rack", "store", "desk" }) Assert.AreEqual(1, screen.MachineLook(id), id);
             foreach (var id in new[] { "crafter", "rack", "store", "desk" }) room.Level[room.Plan.PartOf(id)] = 5;
             room.Version++;
@@ -115,9 +121,8 @@ namespace GD.Features.Lab.View.Tests
                 Assert.AreEqual(5, screen.MachineLook(id), id);
                 for (var l = 1; l <= 5; l++) Assert.AreEqual(l == 5, copy.Find($"lab_{id}/lab_{id}_{l}").gameObject.activeSelf, $"{id} level {l}");
             }
-            Assert.AreEqual("store", screen.HitAt(.42f, screen.AnchorOf("store").y + .1f), "a press on the cells beside the display, over the crafter's hood");
-            Assert.AreEqual("crafter", screen.HitAt(screen.AnchorOf("crafter").x, screen.AnchorOf("crafter").y + .03f), "a press on the crafter's bench");
-            Assert.Less(screen.AnchorOf("store").y, before.y - .05f, "a bigger store's plate anchor is higher on the wall");
+            Assert.AreEqual("store", Hit(screen, screen.MachineRect("store"), .1f, .5f), "a press on the cells, left of the crafter's hood");
+            Assert.AreEqual("crafter", Hit(screen, screen.MachineRect("crafter"), .5f, .7f), "a press on the crafter's bench");
         }
 
         [Test]
@@ -143,7 +148,7 @@ namespace GD.Features.Lab.View.Tests
         [TestCase(1920, 1080)]
         [TestCase(2048, 1536)]
         [TestCase(640, 480)]
-        public void APressOnAPlateOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays(int width, int height)
+        public void APressOnADisplayOrAMachineSelectsItShowsItsCardLightsItsPipeAndTheCameraStays(int width, int height)
         {
             var hud = Game(out _);
             hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, false);   // the picture's shape comes from the screen's: never the test machine's window
@@ -152,15 +157,12 @@ namespace GD.Features.Lab.View.Tests
             var (at, turn) = (cam.transform.position, cam.transform.rotation);
             screen.Pick("helium");
             Assert.AreEqual("helium", screen.Chosen);
-            Assert.AreNotEqual(Rect.zero, screen.CardRect, "the chosen plate grows a card");
+            Assert.AreNotEqual(Rect.zero, screen.CardRect, "a card opens");
             Assert.IsTrue(screen.PipeLit(1));
             Assert.IsFalse(screen.PipeLit(0));
             Assert.AreEqual((at, turn), (cam.transform.position, cam.transform.rotation), "a press selects; it never zooms");
-            foreach (var id in new[] { "crafter", "desk", "store", "hydrogen" })
-            {
-                var p = screen.AnchorOf(id);
-                Assert.AreEqual(id, screen.HitAt(p.x, p.y + .03f), "a press just under " + id + "'s plate anchor is on " + id);
-            }
+            foreach (var id in screen.DisplayIds) Assert.AreEqual(id, Hit(screen, screen.DisplayRect(id), .5f, .5f), "a press on the display of " + id);
+            foreach (var id in new[] { "hydrogen", "crafter" }) Assert.AreEqual(id, Hit(screen, screen.MachineRect(id), .5f, .5f), "a press on " + id);
             screen.Pose(-1f, "Room");
             Assert.IsNull(screen.Chosen);
         }
@@ -209,25 +211,6 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void NoTwoElbowRailsRunOverTheSameStretchAtTheSameHeight()
-        {
-            var hud = Game(out var root);
-            foreach (var big in new[] { false, true })
-            {
-                if (big) hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), 2340, 1080, true);
-                foreach (var pick in new[] { "Room", "Pick-hydrogen", "Pick-desk" })
-                {
-                    var screen = Open(hud);
-                    screen.Pose(-1f, pick);
-                    var rails = screen.Rails;
-                    for (var i = 0; i < rails.Count; i++)
-                        for (var j = i + 1; j < rails.Count; j++)
-                            Assert.IsFalse(Mathf.Abs(rails[i].y - rails[j].y) < 1f && rails[i].xMin < rails[j].xMax && rails[j].xMin < rails[i].xMax, $"{(big ? "phone" : "desktop")} {pick}: rails {rails[i]} and {rails[j]}");
-                }
-            }
-        }
-
-        [Test]
         public void TheDotOfTheLabButtonLightsWhileSomethingFinishedAndGoesOutOnceTheScreenWasOpen()
         {
             var hud = Game(out var root);
@@ -248,7 +231,7 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void OnAPhoneEveryKeyAndPlateIsAtLeastThePhoneTapHeightHigh()
+        public void OnAPhoneEveryKeyIsAtLeastThePhoneTapHeightHigh()
         {
             var hud = Game(out var root);
             root.Driver.Sim.Send(new Command(LabFeature.AwayOf(3600), 1));
@@ -260,8 +243,26 @@ namespace GD.Features.Lab.View.Tests
                 var screen = Open(hud);
                 screen.Pose(-1f, pick);
                 foreach (var b in screen.GetComponentsInChildren<Button>(true)) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, pick + ": " + b.name);
-                foreach (var id in screen.PlateIds) Assert.GreaterOrEqual(screen.PlateRect(id).height, min, pick + ": plate " + id);
             }
+        }
+
+        [TestCase(1920, 1080, false)]
+        [TestCase(2340, 1080, true)]
+        public void AnUpgradingCollectorSaysItsTimeAndAtTheTopLevelsEveryDisplayTakesItsOwnPress(int width, int height, bool phone)
+        {
+            var hud = Game(out var root);
+            hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, phone);
+            var room = Room(root);
+            room.UpPart = 0; room.UpTo = 2; room.UpLeft = 30 * 60 * 8; room.Version++;
+            var screen = Open(hud);
+            string Words() => string.Join(" ", GameObject.Find("Display hydrogen").GetComponentsInChildren<GD.UI.UiText>(true).Select(t => t.Text));
+            StringAssert.Contains("8 M", Words());
+            for (var g = 0; g < 4; g++) room.Level[g] = 10;
+            foreach (var id in new[] { "crafter", "rack", "store", "desk" }) room.Level[room.Plan.PartOf(id)] = 5;
+            room.Version++;
+            screen.Refresh(); screen.Tick(0f, true);
+            foreach (var id in screen.DisplayIds.ToList())
+                foreach (var x in new[] { .1f, .5f, .9f }) Assert.AreEqual(id, Hit(screen, screen.DisplayRect(id), x, .5f), $"a press on the display of {id} at {x}");
         }
     }
 }

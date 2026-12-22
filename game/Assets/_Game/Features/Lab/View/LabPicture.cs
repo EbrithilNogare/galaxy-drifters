@@ -25,7 +25,7 @@ namespace GD.Features.Lab.View
         const float FootMetres = 1.1f;
         /// <summary>The least room between a machine and the picture's side, as a share of its width.</summary>
         const float Edge = .005f;
-        /// <summary>The machines with an object "lab_" + id; all but the specimen have a look per level, "lab_" + id + "_" + L with its plate anchor "plate_" + id + "_" + L.</summary>
+        /// <summary>The machines with an object "lab_" + id; all but the specimen have a look per level, "lab_" + id + "_" + L.</summary>
         public static readonly string[] Machines = { "crafter", "rack", "store", "desk", "specimen" };
         /// <summary>The looks a machine has: a higher level shows the top one.</summary>
         public const int MachineStacks = 5;
@@ -34,7 +34,7 @@ namespace GD.Features.Lab.View
         readonly ShipPicture picture;
         readonly string[] gases;
         readonly Color[] colours;
-        readonly Transform[,] stack, liquid, plate;
+        readonly Transform[,] stack, liquid;
         readonly Vector3[][] flow;
         readonly Dictionary<string, Transform> nodes = new Dictionary<string, Transform>();
         readonly List<(Renderer renderer, int slot, int gas, bool lamp, Color baseColour, Color glow)>[] tinted;
@@ -45,7 +45,7 @@ namespace GD.Features.Lab.View
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly LabLook look;
         readonly Lamps lamps;
-        bool dirty = true;
+        int dirty = 2;   // draws still to do: a canvas made this frame builds its words late, so a change is drawn twice
         Vector3 front;   // the way from the back wall toward the camera, along the floor
 
         /// <summary>One metre of the room in world units: the distance between the first two collector slots over the metres data/labview.json says they are apart (0 when the model lacks them).</summary>
@@ -74,7 +74,7 @@ namespace GD.Features.Lab.View
             foreach (var t in picture.Copy.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
             gases = plan.GasId;
             var n = gases.Length;
-            colours = new Color[n]; stack = new Transform[n, Stacks]; liquid = new Transform[n, Stacks]; plate = new Transform[n, Stacks]; flow = new Vector3[n][];
+            colours = new Color[n]; stack = new Transform[n, Stacks]; liquid = new Transform[n, Stacks]; flow = new Vector3[n][];
             shownLevel = new int[n]; shownFill = new float[n]; shownShut = new bool[n];
             tinted = new List<(Renderer, int, int, bool, Color, Color)>[n];
             for (var g = 0; g < n; g++)
@@ -85,7 +85,6 @@ namespace GD.Features.Lab.View
                 {
                     if (!nodes.TryGetValue($"lab_collector_{gases[g]}_{l + 1}", out var s)) continue;
                     stack[g, l] = s;
-                    plate[g, l] = Node($"plate_collector_{gases[g]}_{l + 1}");
                     foreach (Transform child in s) if (child.name.StartsWith("part:lab_liquid_", StringComparison.Ordinal)) liquid[g, l] = child;
                     Collect(s, g);
                 }
@@ -194,7 +193,7 @@ namespace GD.Features.Lab.View
             return reach;
         }
 
-        /// <summary>Where the top of the room's walls is in the picture (0..1 from the top): the plates hang in the dark band above it.</summary>
+        /// <summary>Where the top of the room's walls is in the picture (0..1 from the top).</summary>
         public float Top { get; private set; }
 
         // ---- the gas stacks
@@ -209,7 +208,7 @@ namespace GD.Features.Lab.View
                 if (level == shownMachine[m]) continue;
                 for (var l = 1; l <= MachineStacks; l++) if (Node($"lab_{Machines[m]}_{l}") is { } look1) look1.gameObject.SetActive(l == level);
                 shownMachine[m] = level;
-                dirty = true;
+                dirty = 2;
             }
             for (var g = 0; g < gases.Length && g < room.Plan.Gases; g++)
             {
@@ -230,7 +229,7 @@ namespace GD.Features.Lab.View
                     var s = drop.localScale;
                     drop.localScale = new Vector3(Mathf.Max(0.001f, fill), s.y, s.z);
                 }
-                dirty = true;
+                dirty = 2;
             }
         }
 
@@ -268,12 +267,13 @@ namespace GD.Features.Lab.View
         }
 
         /// <summary>Draws the picture again at the next <see cref="Draw"/>.</summary>
-        public void Touch() => dirty = true;
+        public void Touch() => dirty = 2;
         /// <summary>Renders the picture when something changed since the last time (or always, <paramref name="force"/>).</summary>
         public void Draw(bool force = false)
         {
-            if (!dirty && !force) return;
-            dirty = false;
+            if (dirty <= 0 && !force) return;
+            dirty = Mathf.Max(0, dirty - 1);
+            Canvas.ForceUpdateCanvases();
             if (ShipPicture.CanDraw) picture.Camera.Render();
         }
 

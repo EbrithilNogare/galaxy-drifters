@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace GD.Features.Lab.Editor
 {
-    /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the room with its plates and nothing chosen, each kind of
+    /// <summary>The Lab's pictures for <c>node tools/unity.js shot</c> (out/unity/lab-*.png): the Lab button with its dot after hours away (two crafts finished), the room with its displays and nothing chosen, each kind of
     /// machine chosen with its card (a collector upgrading, the crafter with a job, the desk researching, the store), the stacks at other levels (5, 3, 2 and a shut xenon, set straight into the lab for the picture), the card with the Antimatter price (a collector at level 9), and a phone.</summary>
     public static class LabShot
     {
@@ -34,6 +34,8 @@ namespace GD.Features.Lab.Editor
                 for (var g = 0; g < 2; g++) gases.Gas[g] = gases.Capacity(g);   // gas for three cells
                 gases.Level[gases.Plan.PartOf("store")] = 2;   // room in the store for three more cells
                 for (var i = 0; i < 3; i++) sim.Send(new Command(LabFeature.CraftOf("cell"), 1));   // a full queue: the crafter's longest card
+                sim.Send(new Command("debug.lode", 1, new Vec2(20000, 0)));
+                root.Driver.Step(2);
                 sim.Send(new Command(LabFeature.UpgradeOf("hydrogen"), 1));
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-dot");

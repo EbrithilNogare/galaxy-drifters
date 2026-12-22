@@ -3,7 +3,7 @@ using GD.Data;
 namespace GD.Features.Lab.Sim
 {
     /// <summary>How the Lab screen looks at its room (the model lab.glb, art/specs/lab.md), data/labview.json (one entry, "default"): a perspective camera from the south (the room's open side), <see cref="Tilt"/> degrees from
-    /// straight down (at most <see cref="MostTilt"/>), <see cref="Fov"/> degrees of vertical field of view, framed so the room fills the picture except <see cref="Top"/> of its height at the top (the dark band where the plates hang),
+    /// straight down (at most <see cref="MostTilt"/>), <see cref="Fov"/> degrees of vertical field of view, framed so the room fills the picture except <see cref="Top"/> of its height at the top,
     /// <see cref="Bottom"/> at the bottom and <see cref="Side"/> of its width on each side (below 0: the room runs that far off the picture). <see cref="SlotMetres"/> is how far apart two collector slots are in the model (art/specs/lab.md), so the View knows a
     /// metre of it. The game tints the white liquids and lamps with each gas's colour: the liquid's glow (<see cref="LiquidGlow"/>) and lit colour (<see cref="LiquidBase"/>) at most that share of it, so the grade's tone mapping keeps
     /// helium yellow and neon orange; the lamps' glow (<see cref="LampGlow"/>). The View reads it; no rule of the Sim does.</summary>

@@ -2266,7 +2266,7 @@ window.GDD_DATA = {
    "id": "default",
    "tilt": 45,
    "fov": 40,
-   "top": 0.1,
+   "top": 0.01,
    "bottom": -0.15,
    "side": -0.2,
    "slotMetres": 1.5,

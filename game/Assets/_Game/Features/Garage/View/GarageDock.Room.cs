@@ -1,3 +1,4 @@
+using GD.Core.View;
 using UnityEngine;
 
 namespace GD.Features.Garage.View
@@ -42,32 +43,8 @@ namespace GD.Features.Garage.View
             if (monitors.TryGetValue(key, out var old) && old) Kill(old);
             monitors.Remove(key);
             dirty = 2;
-            if (Node("garage_screen_" + key) is not { } face || face.GetComponentInChildren<MeshFilter>() is not { } mf || !mf.sharedMesh) return null;
-            var local = mf.sharedMesh.bounds;   // the bounds, not the vertices: an imported mesh is not readable in a build
-            var world = Corners(local);
-            for (var i = 0; i < world.Length; i++) world[i] = mf.transform.TransformPoint(world[i]);
-            var centre = mf.transform.TransformPoint(local.center);
-            var e = local.extents;
-            var thin = e.x <= e.y && e.x <= e.z ? Vector3.right : e.y <= e.z ? Vector3.up : Vector3.forward;   // the quad is flat across its thinnest axis
-            var normal = mf.transform.TransformDirection(thin).normalized;
-            if (Vector3.Dot(normal, picture.Camera.transform.position - centre) < 0f) normal = -normal;
-            var up = Vector3.ProjectOnPlane(Vector3.up, normal);
-            if (up.sqrMagnitude < 1e-6f) up = picture.Camera.transform.up;
-            var rotation = Quaternion.LookRotation(-normal, up.normalized);
-            Vector3 right = rotation * Vector3.right, top = rotation * Vector3.up;
-            float w0 = float.MaxValue, w1 = float.MinValue, h0 = float.MaxValue, h1 = float.MinValue;
-            foreach (var p in world) { var d = p - centre; w0 = Mathf.Min(w0, Vector3.Dot(d, right)); w1 = Mathf.Max(w1, Vector3.Dot(d, right)); h0 = Mathf.Min(h0, Vector3.Dot(d, top)); h1 = Mathf.Max(h1, Vector3.Dot(d, top)); }
-            float width = w1 - w0, height = h1 - h0;
-            if (width <= 0f || height <= 0f) return null;
-            var go = new GameObject("Monitor " + key, typeof(RectTransform)) { layer = picture.Layer };
-            go.transform.SetParent(room, false);
-            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            var rt = (RectTransform)go.transform;
-            rt.pivot = new Vector2(.5f, .5f);
-            rt.sizeDelta = new Vector2(units, Mathf.Round(units * height / width));
-            go.transform.SetPositionAndRotation(centre + right * ((w0 + w1) / 2f) + top * ((h0 + h1) / 2f) + normal * (.01f * room.lossyScale.x), rotation);
-            go.transform.localScale = Vector3.one * (width / units / room.lossyScale.x);
-            monitors[key] = go;
+            var rt = FaceCanvas.Make("Monitor " + key, room, Node("garage_screen_" + key), picture.Camera, picture.Layer, units);
+            if (rt) monitors[key] = rt.gameObject;
             return rt;
         }
 

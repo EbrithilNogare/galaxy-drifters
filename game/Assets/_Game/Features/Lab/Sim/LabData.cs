@@ -11,7 +11,7 @@ namespace GD.Features.Lab.Sim
     {
         public string Id { get; }
         public string Name { get; }
-        /// <summary>The short name for a place too small for the name (H2, He, Ne, Xe): the Lab screen's plate of a tank.</summary>
+        /// <summary>The short name for a place too small for the name (H2, He, Ne, Xe): the Lab's display of a tank.</summary>
         public string Symbol { get; }
         public string Color { get; }
         public int Opens { get; }

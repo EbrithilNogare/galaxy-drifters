@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>A press on a plate or on the room's picture.</summary>
+    /// <summary>A press on the room's picture.</summary>
     sealed class LabClick : MonoBehaviour, IPointerClickHandler
     {
         public Action<PointerEventData> Do;
@@ -18,11 +18,11 @@ namespace GD.Features.Lab.View
         public void OnPointerClick(PointerEventData e) => Do?.Invoke(e);
     }
 
-    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-18 "Lab screen": the room alone, the user's pick "Plates on pins"): the standalone room as the
-    /// game's 3D model over the whole screen (<see cref="LabPicture"/>), its gas stacks at the collectors' levels and their liquids as the tanks' gauges; a plate on a pin over every machine (LabPlates.cs); a press on a plate or on
-    /// a machine selects it (never zooms): its plate is lit and grows a card with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
+    /// <summary>The inside of the Lab screen (design/gdd-data.js → ui.screens → lab, docs/design/10-lab.md; decisions 2026-12-18 "Lab screen": the room alone, the displays in the room, card lab-displays): the standalone room as the
+    /// game's 3D model over the whole screen (<see cref="LabPicture"/>), its gas stacks at the collectors' levels and their liquids as the tanks' gauges; every machine's own display says how it is doing (LabDisplays.cs); a press on
+    /// a machine selects it (never zooms): its display is lit and a card opens with what that machine does and its keys (LabCard.cs); one line of news at the bottom (LabNews.cs); the chosen gas's floor pipe and the pipes of the job
     /// that crafts light up (<see cref="LabStage"/>). It sends <see cref="LabFeature"/> commands and draws what the lab says (<see cref="LabRoom"/>): the Sim decides and says why not. The screen is made again only when the
-    /// lab's state changes (<see cref="LabRoom.Version"/> and the rest of <see cref="Key"/>); the plates' bars and words follow it every frame, the card's times five times a second.</summary>
+    /// lab's state changes (<see cref="LabRoom.Version"/> and the rest of <see cref="Key"/>); the displays' bars and words follow it every frame, the card's times five times a second.</summary>
     public sealed partial class LabScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         ViewContext view;
@@ -80,7 +80,7 @@ namespace GD.Features.Lab.View
 
         void Update() => Tick(Time.unscaledDeltaTime);
 
-        /// <summary>One frame: the stacks and liquids follow the lab, the lit pipes run, the picture is drawn when it changed, the plates say what their machines do, and five times a second the card's live lines. Pictures and
+        /// <summary>One frame: the stacks and liquids follow the lab, the lit pipes run, the picture is drawn when it changed, the displays say what their machines do, and five times a second the card's live lines. Pictures and
         /// tests call it too (Unity runs no Update in edit mode).</summary>
         public void Tick(float dt, bool all = false)
         {
@@ -90,9 +90,9 @@ namespace GD.Features.Lab.View
             {
                 picture.Show(room);
                 if (stage != null && stage.Update(room, GasIndex(chosen))) picture.Touch();
+                FillDisplays(room);
                 picture.Draw();
             }
-            FillPlates(room);
             nextLive -= dt;
             if (nextLive > 0f && !all) return;
             nextLive = 0.2f;
@@ -109,7 +109,7 @@ namespace GD.Features.Lab.View
             Tick(0f, true);
         }
 
-        /// <summary>Selects a machine by its id (a gas id, crafter, rack, store, desk, specimen; null: none): its plate is lit and grows its card. The camera stays.</summary>
+        /// <summary>Selects a machine by its id (a gas id, crafter, rack, store, desk, specimen; null: none): its display is lit and its card opens. The camera stays.</summary>
         public void Pick(string id)
         {
             var room = Room;
@@ -147,10 +147,11 @@ namespace GD.Features.Lab.View
             EnsurePicture(room);
             if (picture == null) { Kit.Text(root, "The lab is dark. Its room did not load.", w / 2f, h / 2f, Palette.Dim, z, .5f); return; }
             picture.Show(room);
-            BuildPlates(room);
+            BuildDisplays(room);
             BuildCard(room);
             BuildNews(room);
-            FillPlates(room);
+            FillDisplays(room);
+            picture.Layered();
             foreach (var update in live) update(room);
         }
 
@@ -204,16 +205,6 @@ namespace GD.Features.Lab.View
             var g = GasIndex(id);
             var box = g >= 0 ? picture.BoxOfGas(g) : picture.Box(id);
             return new Rect(box.x * w, box.y * h, box.width * w, box.height * h);
-        }
-
-        /// <summary>Where a machine's plate anchor is in the picture (0..1 from the top left); NaN when it has none.</summary>
-        public Vector2 AnchorOf(string id)
-        {
-            var room = Room;
-            if (picture == null || room == null) return new Vector2(float.NaN, float.NaN);
-            var g = GasIndex(id);
-            var node = g >= 0 ? picture.PlateOfGas(g) : picture.PlateOf(id);
-            return node ? picture.Where(node.position) : new Vector2(float.NaN, float.NaN);
         }
     }
 

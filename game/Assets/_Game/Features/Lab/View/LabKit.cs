@@ -5,42 +5,10 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The small parts of the Lab screen's plates and card, all from the kit's sprites and colours (docs/design-system.md; the shapes of the user's pick "Plates on pins", proposals round 5): lines, elbows, pins,
+    /// <summary>The small parts of the Lab screen's displays and card, all from the kit's sprites and colours (docs/design-system.md):
     /// the design system's bar in any colour (live: its fill follows a share) and words cut or wrapped to a width.</summary>
     static class LabKit
     {
-        /// <summary>A plain rect in one colour (lines, pins).</summary>
-        public static Image Fill(Transform p, float x, float y, float w, float h, Color32 c)
-        {
-            var img = Kit.Rect("Line", p, x, y, w, h).gameObject.AddComponent<Image>();
-            img.color = c; img.raycastTarget = false;
-            return img;
-        }
-
-        public static void HLine(Transform p, float x0, float x1, float y, Color32 c) => Fill(p, Mathf.Min(x0, x1), y, Mathf.Abs(x1 - x0) + 1, 1, c);
-        public static void VLine(Transform p, float x, float y0, float y1, Color32 c) => Fill(p, x, Mathf.Min(y0, y1), 1, Mathf.Abs(y1 - y0) + 1, c);
-
-        /// <summary>A line from a to b with one corner: across first, then down (or down first).</summary>
-        public static void Elbow(Transform p, Vector2 a, Vector2 b, Color32 c, bool acrossFirst)
-        {
-            if (acrossFirst) { HLine(p, a.x, b.x, a.y, c); VLine(p, b.x, a.y, b.y, c); }
-            else { VLine(p, a.x, a.y, b.y, c); HLine(p, a.x, b.x, b.y, c); }
-        }
-
-        /// <summary>A small round dot (a pin's head).</summary>
-        public static void Dot(Transform p, float cx, float cy, float d, Color32 c)
-        {
-            var img = Kit.Rect("Dot", p, cx - d / 2f, cy - d / 2f, d, d).gameObject.AddComponent<Image>();
-            img.sprite = Frames.Disc(); img.color = c; img.raycastTarget = false;
-        }
-
-        /// <summary>A pin from (x, y0) down to the machine at y1, its head a dot.</summary>
-        public static void Pin(Transform p, float x, float y0, float y1, Color32 c, float dot)
-        {
-            VLine(p, x, y0, y1, Palette.A(c, .7f));
-            Dot(p, x + .5f, y1, dot, c);
-        }
-
         /// <summary>A text cut with a full stop until it is at most <paramref name="width"/> units wide at text size <paramref name="size"/>.</summary>
         public static string Short(string text, float width, float size)
         {

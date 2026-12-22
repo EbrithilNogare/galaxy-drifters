@@ -13,8 +13,8 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>Where things stand on the Lab screen, desktop and phones: the room runs off the picture with every machine whole in it; the card stands at the bottom left, moves no plate, covers no collector, not the chosen
-    /// machine nor its plate, its line crosses no plate and the news stands beside it; the longest card (the crafter with a full queue) stays on the screen.</summary>
+    /// <summary>Where things stand on the Lab screen, desktop and phones: the room runs off the picture with every machine whole in it; the card stands at the bottom left, covers no collector on the wall and not the chosen
+    /// machine, and the news stands beside it; every display is whole, alone and large enough to read; the longest card (the crafter with a full queue) stays on the screen.</summary>
     public class LabLayoutTests
     {
         static readonly (int w, int h, bool big)[] Sizes = { (1920, 1080, false), (1920, 1200, false), (2340, 1080, true), (2532, 1170, true), (2048, 1536, false) };
@@ -59,7 +59,7 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
-        public void EveryMachineIsWholeInThePictureAndThePlatesStandOnTheScreen([Values(0, 9, 10)] int collectors)
+        public void EveryMachineAndItsDisplayAreWholeInThePictureAndTheWordsAreLarge([Values(0, 9, 10)] int collectors)
         {
             var hud = Game(collectors, out _);
             foreach (var size in Sizes)
@@ -71,13 +71,13 @@ namespace GD.Features.Lab.View.Tests
                     var at = $"{id} {size.w}x{size.h} collectors {collectors}";
                     var box = screen.MachineRect(id);
                     Assert.IsTrue(box.width > 0 && box.xMin >= 0 && box.yMin >= 0 && box.xMax <= area.x && box.yMax <= area.y, at + " machine " + box + " in " + area);
-                    var plate = screen.PlateRect(id);
-                    Assert.IsTrue(plate.xMin >= 0 && plate.yMin >= 0 && plate.xMax <= area.x && plate.yMax <= area.y, at + " plate " + plate + " in " + area);
-                    Assert.IsFalse(plate.Overlaps(screen.NewsRect), at + " plate " + plate + " under the news " + screen.NewsRect);
-                    foreach (var gas in Collectors) if (plate.xMax > screen.MachineRect(gas).xMin && plate.xMin < screen.MachineRect(gas).xMax && plate.yMin < screen.MachineRect(gas).center.y)
-                        Assert.LessOrEqual(plate.yMax, screen.AnchorOf(gas).y * area.y + 1f, at + " plate " + plate + " hides the head of " + gas);
+                    var display = screen.DisplayRect(id);
+                    Assert.IsTrue(display.width > 0 && display.xMin >= 0 && display.yMin >= 0 && display.xMax <= area.x && display.yMax <= area.y, at + " display " + display + " in " + area);
+                    Assert.IsFalse(display.Overlaps(screen.NewsRect), at + " display " + display + " under the news " + screen.NewsRect);
                     foreach (var other in All)
-                        if (other != id) Assert.IsFalse(plate.Overlaps(screen.PlateRect(other)), at + " plate over the plate of " + other);
+                        if (other != id) Assert.IsFalse(display.Overlaps(screen.DisplayRect(other)), at + " display over the display of " + other);
+                    Debug.Log($"LAB DISPLAY {at}: {display.width:0} x {display.height:0}, words {screen.DisplaySize(id):0.00}");
+                    if (size.big) Assert.GreaterOrEqual(screen.DisplaySize(id), 1.8f, at + ": words as large as the HUD's on a phone");
                 }
             }
         }
@@ -90,7 +90,6 @@ namespace GD.Features.Lab.View.Tests
             {
                 var screen = Open(hud, size);
                 var area = ((RectTransform)screen.transform).sizeDelta;
-                var before = All.ToDictionary(id => id, id => screen.PlateRect(id));
                 foreach (var id in All)
                 {
                     screen.Pick(id);
@@ -99,15 +98,9 @@ namespace GD.Features.Lab.View.Tests
                     Assert.AreEqual(8f, card.x, at + ": at the left");
                     Assert.That(card.yMax, Is.EqualTo(area.y - 6).Within(1f), at + ": at the bottom");
                     Assert.That(card.yMin, Is.GreaterThanOrEqualTo(0f), at + ": on the screen");
-                    foreach (var other in All) Assert.AreEqual(before[other], screen.PlateRect(other), at + ": the plate of " + other + " stays");
-                    Assert.IsFalse(card.Overlaps(screen.PlateRect(id)), at + " card " + card + " over its plate " + screen.PlateRect(id));
                     Assert.IsFalse(card.Overlaps(screen.MachineRect(id)), at + " card " + card + " over its machine " + screen.MachineRect(id));
                     foreach (var gas in Collectors) Assert.IsFalse(card.Overlaps(screen.MachineRect(gas)), at + " card " + card + " over " + gas + " " + screen.MachineRect(gas));
                     Assert.IsFalse(card.Overlaps(screen.NewsRect), at + " card " + card + " under the news " + screen.NewsRect);
-                    Assert.IsNotEmpty(screen.Links, at + ": a line to its plate");
-                    foreach (var piece in screen.Links)
-                        foreach (var other in All)
-                            if (other != id) Assert.IsFalse(piece.Overlaps(screen.PlateRect(other)), at + " line " + piece + " over the plate of " + other + " " + screen.PlateRect(other));
                 }
             }
         }

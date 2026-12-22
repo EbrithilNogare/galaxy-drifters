@@ -3,7 +3,7 @@ using GD.Features.Lab.Sim;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The words and numbers of the Lab screen, worked out from the Sim's lab (<see cref="LabRoom"/>) and nothing else: one place, so the plates, the card and the news say the same thing. The font has capitals only; the kit makes them.</summary>
+    /// <summary>The words and numbers of the Lab screen, worked out from the Sim's lab (<see cref="LabRoom"/>) and nothing else: one place, so the displays, the card and the news say the same thing. The font has capitals only; the kit makes them.</summary>
     static class LabText
     {
         static string N(long n) => n.ToString(CultureInfo.InvariantCulture);

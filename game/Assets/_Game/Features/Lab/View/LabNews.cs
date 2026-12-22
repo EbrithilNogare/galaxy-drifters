@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The one line at the bottom of the Lab screen (the user's pick "Plates on pins"): what came in while the game was closed and what was made (the gas of every tank, the cells and parts; only when a whole unit came in, and until the player's first order), else the Sim's reason
+    /// <summary>The one line at the bottom of the Lab screen (card lab-displays): what came in while the game was closed and what was made (the gas of every tank, the cells and parts; only when a whole unit came in, and until the player's first order), else the Sim's reason
     /// for the last refusal (light red), else the last thing that finished (green). A pill in the middle of the screen's foot, cut to its width; beside an open card where the middle would run into it.</summary>
     public sealed partial class LabScreen
     {
@@ -41,8 +41,8 @@ namespace GD.Features.Lab.View
             if (text == null) return;
             var line = LabKit.Short(text, w - 60 * z, z);
             var middle = w / 2f;
-            var rack = PlateRect("rack");
-            if (big && rack.width > 0)   // a phone: beside the queue's plate
+            var rack = DisplayRect("rack");
+            if (big && rack.width > 0)   // a phone: beside the queue's display
             {
                 line = LabKit.Short(text, w - rack.xMax - 12 - 14 * z, z);
                 middle = (rack.xMax + 6 + w - 6) / 2f;

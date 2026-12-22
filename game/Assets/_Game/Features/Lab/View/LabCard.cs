@@ -7,8 +7,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>The card the chosen plate grows (the user's pick "Plates on pins"): solid, in the Chosen style, at the bottom left over the empty floor of the gas bay, under the collectors and left of the crafter and its plate
-    /// (the plates never move for it), joined to its plate by a line that crosses no words (LabLink.cs). It holds what that machine does: a collector its amount, rate, tank, time to full and its upgrade; the crafter its
+    /// <summary>The card of the chosen machine: solid, in the Chosen style, at the bottom left over the gas bay, under the collectors and left of the crafter and its display (nothing moves for it). It holds what that machine does: a collector its amount, rate, tank, time to full and its upgrade; the crafter its
     /// recipes with their costs and a Craft key each, the queue with a take-out key per job, and its upgrade (in two columns when one does not fit); the rack and the store their numbers and upgrade; the desk and the specimen tube
     /// the research topics, their state and a Study key, the desk also its upgrade. Every key sends a <see cref="LabFeature"/> command; the Sim decides and its refusal shows at the card's foot. A card taller than the room it has
     /// scrolls (its title stays).</summary>
@@ -25,16 +24,13 @@ namespace GD.Features.Lab.View
         void BuildCard(LabRoom room)
         {
             cardRect = Rect.zero;
-            links.Clear();
             if (chosen == null) return;
-            // the space: under the collectors (and the plates that hang lower), left of the crafter and its plate
+            // the space: under the collectors and left of the crafter and its display
             var floor = 0f;
             for (var g = 0; g < room.Plan.Gases; g++) floor = Mathf.Max(floor, picture.BoxOfGas(g).yMax * h);
-            var crafterPlate = PlateRect("crafter");
-            var rackPlate = PlateRect("rack");
-            var wide = Mathf.Min(picture.Box("crafter").xMin * w, crafterPlate.width > 0 ? crafterPlate.x : w) - 16;   // the crafter's long card shows the queue itself: it may stand over the queue's plate
-            var limit = Mathf.Min(wide, Mathf.Min(picture.Box("rack").xMin * w, rackPlate.width > 0 ? rackPlate.x : w) - 16);
-            foreach (var p in plates) if (p.Id != "crafter" && p.Id != "rack" && p.X < 8 + limit && p.X + p.W > 8) floor = Mathf.Max(floor, p.Y + p.H);
+            Rect crafterAt = DisplayRect("crafter"), rackAt = DisplayRect("rack");
+            var wide = Mathf.Min(picture.Box("crafter").xMin * w, crafterAt.width > 0 ? crafterAt.x : w) - 16;   // the crafter's long card shows the queue itself: it may stand over the queue's display
+            var limit = Mathf.Min(wide, Mathf.Min(picture.Box("rack").xMin * w, rackAt.width > 0 ? rackAt.x : w) - 16);
             var most = h - 6 - (floor + 4);
             float pad = 6 * z, one = Mathf.Min(big ? 460 : 260, limit);
             var keep = live.Count;
@@ -50,7 +46,6 @@ namespace GD.Features.Lab.View
                     Card(room, columns + gutter + 2 * pad, Mathf.Round(columns * (big ? .53f : .55f)), most, out _);
                 }
             }
-            Link();
         }
 
         /// <summary>The card, <paramref name="width"/> wide, at most <paramref name="most"/> high; <paramref name="column"/> above 0: two columns, the first that wide (the crafter's queue in the second).

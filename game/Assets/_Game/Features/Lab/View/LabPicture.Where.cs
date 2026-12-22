@@ -2,14 +2,32 @@ using UnityEngine;
 
 namespace GD.Features.Lab.View
 {
-    /// <summary>Where things are in the Lab screen's picture (LabPicture.cs): the plate anchors, the floor pipes, the machines' boxes and which machine a press hits.</summary>
+    /// <summary>Where things are in the Lab screen's picture (LabPicture.cs): the displays, the floor pipes, the machines' boxes and which machine a press hits.</summary>
     sealed partial class LabPicture
     {
         // ---- where things are
 
-        /// <summary>The plate anchor of a gas's collector at the level shown, or of a machine (<see cref="Machines"/>); null when the model has none.</summary>
-        public Transform PlateOfGas(int gas) => plate[gas, Mathf.Clamp(ShownLevel(gas), 1, Stacks) - 1];
-        public Transform PlateOf(string machine) => Node($"plate_{machine}_{ShownMachine(machine)}") ?? Node("plate_" + machine);
+        readonly System.Collections.Generic.Dictionary<string, GameObject> canvases = new System.Collections.Generic.Dictionary<string, GameObject>();
+
+        /// <summary>The box the display of a machine takes in the picture (0..1 from the top left); a zero rect when the model has none.</summary>
+        public Rect Face(string id) => BoxOf(Node("screen_" + id));
+
+        /// <summary>A fresh canvas on the display of a machine, <paramref name="units"/> wide; what is written there shows after <see cref="Layered"/>.</summary>
+        public RectTransform Write(string id, float units)
+        {
+            if (canvases.TryGetValue(id, out var old) && old) { if (Application.isPlaying) { old.SetActive(false); UnityEngine.Object.Destroy(old); } else UnityEngine.Object.DestroyImmediate(old); }
+            var rt = GD.Core.View.FaceCanvas.Make("Display " + id, picture.Copy.transform, Node("screen_" + id), picture.Camera, picture.Layer, units);
+            canvases[id] = rt ? rt.gameObject : null;
+            return rt;
+        }
+
+        /// <summary>Puts all that was written on the displays on the picture's layer and has the picture drawn again.</summary>
+        public void Layered()
+        {
+            foreach (var c in canvases.Values) if (c) foreach (var t in c.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
+            Touch();
+        }
+
         /// <summary>The level of look shown for a machine now (1 before the first <see cref="Show"/>).</summary>
         public int ShownMachine(string machine) => Mathf.Max(1, shownMachine[System.Array.IndexOf(Machines, machine)]);
 
@@ -62,6 +80,12 @@ namespace GD.Features.Lab.View
                     if (r.enabled && r.bounds.IntersectRay(ray, out var d)) first = Mathf.Min(first, d);
                 return first;
             }
+            foreach (var c in canvases)   // the displays first: a press on what you read is a press on its machine, whatever big box stands in front
+            {
+                var d = c.Value ? Meets(Node("screen_" + c.Key)) : float.MaxValue;
+                if (d < near) { near = d; best = c.Key; }
+            }
+            if (best != null) return best;
             for (var g = 0; g < gases.Length; g++)
             {
                 var d = Meets(stack[g, Mathf.Clamp(ShownLevel(g), 1, Stacks) - 1]);

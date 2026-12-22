@@ -1,4 +1,4 @@
 [
-  { "id": "default", "tilt": 45, "fov": 40, "top": 0.1, "bottom": -0.15, "side": -0.2,
+  { "id": "default", "tilt": 45, "fov": 40, "top": 0.01, "bottom": -0.15, "side": -0.2,
     "slotMetres": 1.5, "liquidGlow": 0.5, "liquidBase": 0.6, "lampGlow": 1 }
 ]
