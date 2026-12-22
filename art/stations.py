@@ -657,6 +657,88 @@ def sunflower(b):
             if k in (10, 12, 16):
                 with b.at((2 * R + .3, 0, 0), rz=math.pi): port(b, R + .5)
 
+# ================================================================ Adit Station: the Miners' Town (spec art/specs/station_town.md)
+# The tunnel ring is a street of 28 sides with homes on both sides of it and a roof of solar panels all round; the landing deck and the ore yard are its square.
+def ore(b, x, y, m, seed, low='mod_laser'):
+    """An open bin with a heap of ore: a dark tub, the heap in three broken steps."""
+    rnd = random.Random(seed)
+    b.prism(ngon(8, 3.1, math.pi / 8, x, y), ZW - .9, ZW - .25, 'station_dark', top='metal_black')
+    for r, z0, z1 in ((2.6, .25, .02), (1.75, .02, -.24), (.95, -.24, -.45)):
+        q = [(x + (r * rnd.uniform(.8, 1.06)) * math.cos(t), y + (r * rnd.uniform(.8, 1.06)) * math.sin(t)) for t in (TAU * (k + rnd.uniform(-.2, .2)) / 9 for k in range(9))]
+        b.prism(q, ZW - z0, ZW - z1, low, top=m if r < 2 else low, bevel=.12)
+
+def town(b):
+    LIT.seed(8); n, R = 28, 50.0; P = math.radians(-180 / 28); GATE = 20; PORTS = (3, 10, 17, 24)
+    t = math.tan(math.pi / n); V = ngon(n, R, P)
+    for k in range(n):
+        if k != GATE: tunnel(b, *V[k], *V[(k + 1) % n])
+        joint(b, *V[k], 1.7, {GATE: 'lamp_g', GATE + 1: 'lamp_r'}.get(k, 'lamp_y'))
+        if k % 2 and k != GATE + 1:                                                                  # a truss between two homes carries the solar roof
+            a = P + k * TAU / n; c, s = math.cos(a), math.sin(a); lattice(b, 51.8 * c, 51.8 * s, 60.4 * c, 60.4 * s, ZW - .05, .9)
+    old = {(4, 1), (9, 0), (13, 1), (23, 1), (26, 0)}
+    for k in range(n):
+        if k == GATE: continue
+        with side(b, n, k, P):
+            def way(x0, x1, w=2.0):                                                                  # the door from the street
+                with b.allow_clip(): b.box((x0 + x1) / 2, 0, ZT - .8, x1 - x0, w, .8, 'station_dark')
+            # outside the street
+            if k in PORTS:                                                                           # behind a docking station: radiators
+                way(50.4, 53.0, 1.0); b.box(56, 0, ZW - .5, 7.0, .9, .4, 'station_dark')
+                for y in range(-4, 5, 2): b.box(56.4, y, ZW - .1, 5.4, 1.3, .1, 'metal_black', top='hull_dark')
+            else:
+                way(50.4, 52.0)
+                if k in (0, 6, 14, 25):                                                              # gardens under glass, a path along the middle
+                    b.prism(trap(n, 51.6, 58.6, 1.0), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.9); stripe(b, 55.1, -3.2, 55.1, 3.2, ZT + .8, .4, 'station_dark')
+                else: rooms(b, trap(n, 51.6, 58.6, .7), 3, h=(.9, .6, .75)[k % 3])
+            # inside the street: the sides next to a docking station stay empty, ships dock there
+            q = trap(n, 41.6, 48.0, .7)
+            if k in (5, 6, 8, 15, 27): way(47.8, 49.2); rooms(b, q, 3, h=(.6, .9)[k % 2])
+            elif k == 7:                                                                             # the crusher hall: the ore comes in on a belt
+                way(47.8, 49.2); b.prism(q, ZT - 1.1, ZT + 1.0, 'station_dark', top='station_hull', bevel=.2)
+                b.box(44.8, 0, ZT + 1.0, 4.6, 1.5, .1, 'metal_black', top='station_dark'); b.box(44.8, 0, ZT + 1.1, 3.8, .5, .04, 'metal_black', top='station_window')
+                for y in (-2.7, 2.7): b.prism(ngon(8, .9, 0, 45.6, y), ZT + 1.0, ZT + 1.18, 'metal_black', top='metal_dark')
+            elif k == 14:                                                                            # the town hall: one long skylight
+                way(47.8, 49.2); b.prism(q, ZT - 1.1, ZT + 1.0, 'station_dark', top='station_hull', bevel=.2)
+                b.box(44.8, 0, ZT + 1.0, 1.3, 6.4, .08, 'metal_black', top='station_window'); stripe(b, 42.7, -2.8, 42.7, 2.8, ZT + 1.0, .3, 'station_dark'); stripe(b, 46.9, -3, 46.9, 3, ZT + 1.0, .3, 'station_dark')
+            elif k == 0:                                                                             # the ball court under glass
+                way(47.8, 49.2); b.prism(trap(n, 40.4, 48.0, .6), ZT - 1.0, ZT + .7, 'window_glass', top='metal_dark', inset=.7); z = ZT + .7
+                for x in (42.0, 46.4): stripe(b, x, -2.9, x, 2.9, z, .16, 'station_hull')
+                for y in (-2.9, 2.9): stripe(b, 42.0, y, 46.4, y, z, .16, 'station_hull')
+                stripe(b, 42.0, 0, 46.4, 0, z, .16, 'station_hull'); ringmark(b, ngon(10, 1.0, 0, 44.2, 0), ngon(10, .84, 0, 44.2, 0), z, 'station_hull')
+            elif k in (13, 21):                                                                   # water and air
+                way(46.6, 49.2, .9)
+                with b.allow_clip(): b.box(45.0, 0, ZW - .5, 1.0, 9, .4, 'station_dark')
+                for y in (-2.6, 2.6): roundtank(b, 45.0, y, ZW - 1.0, 2.1, 1.7, 'station_hull' if y < 0 else 'station_dark')
+            elif k == 22:                                                                            # the control room looks at the gate
+                control(b, 41.6, 0); b.box(47.9, 0, ZT - .5, 2.0, 1.6, 1.0, 'station_dark')
+            if k in PORTS: port(b, R - .6)
+            # the solar roof
+            for j, (x0, x1) in enumerate(((61.2, 67.1), (67.4, 73.5))): b.prism(trap(n, x0, x1, .35), ZW - .2, ZW, 'metal_black', top='metal_black' if (k, j) in old else 'solar_dark')
+            for x in (64.2, 70.4): stripe(b, x, -x * t + .5, x, x * t - .5, ZW, .14, 'metal_mid')
+            stripe(b, 61.4, 0, 66.9, 0, ZW, .14, 'metal_mid'); stripe(b, 67.6, 0, 73.3, 0, ZW, .14, 'metal_mid')
+            beam(b, 60.4, -60 * t, 60.4, 60 * t, ZW - .05, .7, .4, 'metal_dark')
+    # the square: the landing deck, three tunnels to the street
+    for v in (2, 12, 26):
+        a = 360 / n * (v - .5)
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); tunnel(b, 7.6 * c, 7.6 * s, (R - .5) * c, (R - .5) * s, 1.5)
+        with b.allow_clip(): b.box(8.9 * c, 8.9 * s, ZT - 1.0, 1.8, 1.8, .9, 'station_dark')
+    b.prism(hexagon(10.6), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(9.6), z=T - .4, lamps=2.6)
+    # the ore yard, what the town lives from: four bins of iron and cobalt under a gantry, containers, the belt to the crusher
+    with b.at((0, 0, 0), rz=math.pi / 2):
+        b.box(25.6, 0, ZW - 1.15, 14, 27, .25, 'station_dark', top='runway')
+        for i, (x, y, m) in enumerate(((22.4, -8.8, 'trim_orange'), (22.4, -1.6, 'trim_orange'), (28.8, -8.8, 'mod_defense'), (28.8, -1.6, 'trim_orange'))): ore(b, x, y, m, 11 + i, 'tile_engine' if m == 'mod_defense' else 'mod_laser')
+        for i in range(3):                                                                           # containers, ready to be shipped
+            for j in range(4):
+                if (i, j) in ((0, 3), (2, 0)): continue
+                b.box(21.4 + j * 2.9, 5.6 + i * 2.5, ZW - .9, 2.6, 1.7, (.9, .55, .75)[(i + 2 * j) % 3], ('hull_dark', 'mod_laser', 'metal_dark', 'tile_engine')[(2 * i + j) % 4])
+        for x in (18.9, 32.3): beam(b, x, -13.2, x, 13.2, ZW + .1, .6, .5, 'metal_black'); stripe(b, x, -13, x, 13, ZW + .1, .16, 'furn_yellow')
+        lattice(b, 18.9, -5.2, 32.3, -5.2, ZW + .55, 1.3); cart(b, (18.9, -5.2), (32.3, -5.2), .72)
+        lattice(b, 9.0, 0, 18.7, 0, ZW - .3, 1.5)
+        b.box(37.0, 0, ZW - .55, 9.0, 1.7, .4, 'metal_black', top='metal_dark')                      # the belt, a few lumps on their way
+        for sy in (-1, 1): b.box(37.0, sy * 1.0, ZW - .5, 9.0, .22, .5, 'station_dark')
+        for x, m in ((34.2, 'trim_orange'), (36.1, 'mod_defense'), (38.3, 'trim_orange'), (40.2, 'trim_orange')): b.prism(ngon(6, .5, x, x, (x % 1) - .5), ZW - .15, ZW + .1, m, bevel=.12)
+        for x, y in ((19.6, -13), (19.6, 13), (31.6, -13), (31.6, 13)): lamp(b, x, y, ZW - .9, 'lamp_y', .4)
+
 draw('station_disc', 'station', disc)
 draw('station_rings', 'station', rings)
 draw('station_piers', 'station', piers)
@@ -665,3 +747,4 @@ draw('station_hoop', 'station', hoop)
 def _west(b):
     with b.at(rz=math.pi): sunflower(b)                         # the game shows a model turned half round: so the gate faces west, where ships arrive
 draw('station_sunflower', 'station', _west)
+draw('station_town', 'station', town)                          # its gate is in the south: turned half round in the game it faces north, where the player comes from

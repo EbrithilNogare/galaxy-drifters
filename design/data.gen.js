@@ -4587,8 +4587,8 @@ window.GDD_DATA = {
    "id": "shallows-6",
    "system": "shallows",
    "ore": "iron",
-   "x": -16,
-   "y": -66,
+   "x": -26,
+   "y": -42,
    "rich": 1
   },
   {
@@ -8500,7 +8500,7 @@ window.GDD_DATA = {
      "l0": 320,
      "e": 0.03,
      "peri": 90,
-     "station": "disc"
+     "station": "town"
     },
     {
      "name": "The Workings",
@@ -8528,10 +8528,10 @@ window.GDD_DATA = {
     {
      "name": "Adit Station",
      "body": "Adit",
-     "model": "station_disc",
+     "model": "station_town",
      "x": 6,
      "y": -122,
-     "cells": 130
+     "cells": 147
     }
    ],
    "squeeze": 0.2,

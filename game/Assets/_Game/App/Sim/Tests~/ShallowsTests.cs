@@ -35,7 +35,7 @@ namespace GD.App.Sim.Tests
             var s = StarSystem.Find(data, Id);
             Assert.That((s.Name, s.Star, s.Zone, s.Stationless), Is.EqualTo(("The Shallows", "orange dwarf", "haven", false)));
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Seam"), ("rocky", "Spoil"), ("gas", "Adit"), ("belt", "The Workings") }));
-            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Adit Station", "station_disc", "Adit") }));
+            Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Adit Station", "station_town", "Adit") }));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("orange-dwarf"));
             Assert.That(s.Backdrop.Single(b => b.Body == "Adit").Model, Is.EqualTo("ringed_gas"));
             Assert.That(s.CrossSeconds, Is.InRange(400f, 500f), "loop times stay near Sol's");

@@ -209,6 +209,11 @@ MonoBehaviour:
     path: Stations/station_sunflower.glb
     model: {fileID: 4488346576817837584, guid: b66568ebff840e345a120efd21091798, type: 3}
     parts: {fileID: 0}
+  - group: Stations
+    name: Station Town
+    path: Stations/station_town.glb
+    model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
+    parts: {fileID: 0}
   - group: Aliens
     name: Astation Krett
     path: Aliens/astation_krett.glb

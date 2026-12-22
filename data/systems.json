@@ -292,7 +292,7 @@
     "bodies": [
       { "name": "Seam",         "type": "rocky", "au": 0.12, "period": 18.83, "l0": 75.0,  "e": 0.03, "peri": 40.0 },
       { "name": "Spoil",        "type": "rocky", "au": 0.25, "period": 56.6,  "l0": 200.0, "e": 0.02, "peri": 150.0 },
-      { "name": "Adit",         "type": "gas",   "au": 0.55, "period": 184.8, "l0": 320.0, "e": 0.03, "peri": 90.0, "station": "disc" },
+      { "name": "Adit",         "type": "gas",   "au": 0.55, "period": 184.8, "l0": 320.0, "e": 0.03, "peri": 90.0, "station": "town" },
       { "name": "The Workings", "type": "belt",  "au": 1.0 }
     ],
     "backdropBodies": [
@@ -300,7 +300,7 @@
     ],
     "startX": 0, "startY": 0, "starX": 230, "starY": 140, "crossSeconds": 410, "orbitsTo": 1.0,
     "stations": [
-      { "name": "Adit Station", "body": "Adit", "model": "station_disc", "x": 6, "y": -122, "cells": 130 }
+      { "name": "Adit Station", "body": "Adit", "model": "station_town", "x": 6, "y": -122, "cells": 147 }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [

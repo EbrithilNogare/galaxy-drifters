@@ -32,6 +32,10 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "shallows-start");
                 Put(root, station.At + new Vec2(60f, 40f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "shallows-station");
+                Put(root, station.At + new Vec2(8f, 38f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "shallows-gate");
+                Put(root, station.At + new Vec2(-22f, -22f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "shallows-yard");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "shallows-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 hud.Close();
             });
