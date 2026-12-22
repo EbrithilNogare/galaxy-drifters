@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Features.Trade.Sim;
 using GD.UI;
@@ -7,7 +6,7 @@ using TradeCommands = GD.Features.Trade.Sim.TradeFeature;
 
 namespace GD.Features.Trade.View
 {
-    /// <summary>The Sell and Cells tabs of the Trade screen, panels over the hall: the clerk's counter offer, every resource on its own and the spare modules; the fuel cells and the module parts held.</summary>
+    /// <summary>The Sell and Cells tabs of the Trade screen, panels over the hall: the spare modules under the cargo (TradeSell.cs); the fuel cells and the module parts held.</summary>
     public sealed partial class TradeScreen
     {
         // ---- parts every tab uses
@@ -37,58 +36,11 @@ namespace GD.Features.Trade.View
 
         TradeTuning Tuning => TradeTuning.Of(view.Data);
 
-        // ---- Sell: the counter offer and the hold, one resource at a time
-
-        void Sell(Simulation sim, RectTransform body)
-        {
-            int w = (int)body.sizeDelta.x, h = (int)body.sizeDelta.y, offerW = Mathf.RoundToInt(w * .42f), listX = offerW + 12 * z, listW = w - listX;
-            var holds = sim.World.Find<Hold>();
-            var items = new List<(string id, string name, int amount, int worth)>();
-            if (holds != null && holds.Has(view.Player))
-            {
-                var stock = holds.Get(view.Player).Items;
-                for (var i = 0; i < stock.Count; i++)
-                {
-                    if (stock.AmountAt(i) <= 0) continue;
-                    var res = Resource.Find(view.Data, stock.IdAt(i));
-                    items.Add((stock.IdAt(i), res.Name, stock.AmountAt(i), Perks.Whole(sim.World, view.Player, Perk.Sell, Tuning.Worth(res.Tier, stock.AmountAt(i)))));
-                }
-            }
-            var offer = Kit.Card(body, 0, 0, offerW, h, 6, FrameStyle.Glass).rectTransform;
-            Kit.Brackets(offer, 0, 0, offerW, h, 10 * z, Palette.A(Palette.Holo, .7f), z);
-            float y = 12 * zf, x = 14 * zf;
-            Kit.Text(offer, "Trade desk / " + (Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var dock) ? dock.Name : "station"), x, y, Palette.Label, .9f * zf); y += 16 * zf;
-            var said = items.Count == 0 ? "\"Your hold is empty. Come back with something I can weigh.\"" : "\"I can take all of it. I will say it is worth more than it is. You will say thank you.\"";
-            foreach (var line in UiWords.Wrap(said, offerW - 2 * x, zf)) { Kit.Text(offer, line, x, y, Palette.Text, zf); y += 12 * zf; }
-            if (items.Count == 0) { Kit.Text(body, "The hold is empty.", listX, 0, Palette.Dim, zf); Spares(sim, body, listX, Mathf.RoundToInt(22 * zf), listW); return; }   // the spares below the line, never over it
-            var total = 0; var what = "";
-            foreach (var it in items) { total += it.worth; what += (what.Length > 0 ? ", " : "For ") + it.amount + " " + it.name; }
-            var bh = big ? view.Hud.TapMin : 30;
-            y = Mathf.Max(y + 6 * zf, (h - bh) / 2f - 30 * zf);   // the offer in the middle of the card, the quote above it, Sell all at the bottom
-            foreach (var line in UiWords.Wrap(what, offerW - 2 * x, .85f * zf)) { Kit.Text(offer, line, x, y, Palette.Dim, .85f * zf); y += 11 * zf; }
-            y += 6 * zf;
-            Kit.Text(offer, "+" + UiWords.Spaced(total) + " LD", x, y, Palette.LodeText, 3 * zf, 0, TextLook.Glow);
-            var all = Kit.Button(offer, x, h - bh - 12 * zf, Mathf.RoundToInt(offerW - 2 * x), bh, "Sell all", () => Send(TradeCommands.Sell), 1.3f * zf);
-            all.SetOn(true);
-            Kit.Text(body, "Let me pick", listX, 0, Palette.Label, .9f * zf);
-            int ly = Mathf.RoundToInt(14 * zf);
-            foreach (var it in items)
-            {
-                var card = Row(body, ly, listW, it.name, Palette.White).transform as RectTransform;
-                card.anchoredPosition = new Vector2(listX, -ly);
-                Key(card, listW, "Sell", TradeCommands.SellOf(it.id));
-                var rx = Right(card, listW - bw - 12 * zf, "+" + it.worth, Palette.LodeText);
-                Right(card, rx, it.amount + " pcs", Palette.Dim);
-                ly += row;
-            }
-            Spares(sim, body, listX, ly + 6 * z, listW);
-        }
-
         /// <summary>The modules owned and not fitted, which sell back for a share of their price.</summary>
-        void Spares(Simulation sim, RectTransform body, int x, int y, int w)
+        int Spares(Simulation sim, RectTransform body, int x, int y, int w)
         {
             var spare = sim.World.Spares.Has(view.Player) ? sim.World.Spares.Get(view.Player) : default;
-            if (spare.Free == null || spare.Free.Entries == 0) return;
+            if (spare.Free == null || spare.Free.Entries == 0) return y;
             var head = false;
             for (var i = 0; i < spare.Free.Entries; i++)
             {
@@ -104,6 +56,7 @@ namespace GD.Features.Trade.View
                 Right(card, rx, "x" + item.Count, Palette.Dim);
                 y += row;
             }
+            return y;
         }
 
         // ---- Cells: fuel cells and module parts

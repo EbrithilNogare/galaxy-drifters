@@ -18,8 +18,7 @@ namespace GD.Features.Trade.View
     }
 
     /// <summary>The inside of the Trade screen (decision 2026-12-12 "Settings layout": counter offer + sell, buy, cells tabs; card trade-3d: the Pedestal hall): the hall as the game's 3D model over the whole screen (<see cref="TradeHall"/>),
-    /// three tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the clerk's counter offer, every
-    /// resource on its own, the spare modules) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
+    /// three tabs, lode and antimatter top right. Buy is the hall itself: the station's eight modules on the pedestals, a press opens a pop-up with Buy (TradeShop.cs); Sell (the hold as a honeycomb and the ore on the desk, TradeSell.cs) and Cells (fuel cells, module parts) are panels over the room (TradeLists.cs). Rebuilt whenever the lode, the cargo, the modules owned, the dock or the last refusal change, so a press shows at once.</summary>
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public static readonly string[] TabNames = { "Sell", "Buy", "Cells" };
@@ -49,7 +48,7 @@ namespace GD.Features.Trade.View
 
         void Update() => hall?.Draw();
 
-        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of pedestal n), e.g. "Buy-Pick-3". Nothing moves: <paramref name="seconds"/> changes nothing.</summary>
+        /// <summary>Shows the screen as a picture or scenario wants it: a tab name, then optionally "-Pick-&lt;n&gt;" (the pop-up of pedestal n) or "-Ore-&lt;id&gt;" (the ore on the desk), e.g. "Buy-Pick-3", "Sell-Ore-copper". Nothing moves: <paramref name="seconds"/> changes nothing.</summary>
         public void Pose(float seconds, string tabName)
         {
             if (tabName == null) return;
@@ -60,6 +59,7 @@ namespace GD.Features.Trade.View
             for (var k = 1; k < parts.Length; k++)
             {
                 if (parts[k] == "Pick" && k + 1 < parts.Length && int.TryParse(parts[k + 1], out var n)) picked = n;
+                if (parts[k] == "Ore" && k + 1 < parts.Length) ore = parts[k + 1];
             }
             Build();
             hall?.Draw(true);

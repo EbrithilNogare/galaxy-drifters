@@ -130,7 +130,7 @@ namespace GD.Features.Mining.View
             int left = 8, y = R(view.Hud.StatusBottom) + 6, pad = R(10 * zf);
             int h = Mathf.Min(R(250 * zf), root.Height - y - 8), head = R(24 * zf);
             var cell = Mathf.Min(R(24 * zf), Mathf.FloorToInt((h - head - 2 * pad) / (.75f * (2 * HoldGrid.Side - 2) + 1f)));   // the height of one cell: nine rows of them
-            float across = Frames.HexWidth(cell), gridW = across * (2 * HoldGrid.Side - 1), gridH = cell * (.75f * (2 * HoldGrid.Side - 2) + 1f);
+            float gridW = HoldGrid.Size(cell).x, gridH = HoldGrid.Size(cell).y;
             int list = R(175 * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - 2 * left);
             h = R(gridH) + head + 2 * pad;
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
@@ -142,7 +142,7 @@ namespace GD.Features.Mining.View
             Kit.Text(card, "Cargo", pad + R(20 * zf), pad + R(2 * zf), Palette.Ink, 1.2f * zf);
             Kit.Text(card, UiWords.Spaced(total) + " / " + UiWords.Spaced(hold.Capacity), w - pad, pad + R(2 * zf), total >= hold.Capacity ? Palette.Amber : Palette.White, 1.2f * zf, 1);
 
-            Grid(hold, pad, pad + head, across, cell);
+            HoldGrid.Draw(card, view.Data, hold, pad, pad + head, cell, chosen, Choose);
             var scroll = UiScroll.Make(card, R(gridW) + 2 * pad, pad + head, w - R(gridW) - 3 * pad, h - head - 2 * pad);
             int tall = List(scroll.Content, hold, w - R(gridW) - 3 * pad, zf);
             scroll.SetContentHeight(tall);
@@ -150,27 +150,6 @@ namespace GD.Features.Mining.View
             var content = scroll.Content;
             content.anchoredPosition = new Vector2(0f, scrolled);
             scroll.GetComponent<ScrollRect>().onValueChanged.AddListener(_ => { if (content) scrolled = content.anchoredPosition.y; });
-        }
-
-        void Grid(in Hold hold, float left, float top, float across, int cell)
-        {
-            var fill = HoldGrid.Fill(hold.Items, hold.Capacity);
-            var places = HoldGrid.Places();
-            int size = Mathf.Max(6, cell - 2);
-            var dark = Frames.Hex(size, new FrameStyle(Palette.A(Palette.Holo, .2f), Palette.Hex("#081a22ff")));
-            for (int i = 0; i < places.Length; i++)
-            {
-                float cx = left + across * (HoldGrid.Side - .5f + places[i].x), cy = top + cell / 2f + cell * .75f * (places[i].row + HoldGrid.Side - 1);
-                var width = Frames.HexWidth(size);
-                var img = Kit.Rect("Cell", card, cx - width / 2f, cy - size / 2f, width, size).gameObject.AddComponent<Image>();
-                if (fill[i] < 0) { img.sprite = dark; img.raycastTarget = false; continue; }
-                var ore = hold.Items.IdAt(fill[i]);
-                Color32 colour = Palette.Hex(Resource.Find(view.Data, ore).Color);
-                var dim = chosen != null && chosen != ore;
-                img.sprite = Frames.Hex(size, new FrameStyle(Shade(colour, dim ? .3f : 1.15f), Shade(colour, dim ? .18f : .62f)));
-                img.alphaHitTestMinimumThreshold = .1f;
-                img.gameObject.AddComponent<Press>().Do = _ => Choose(ore);
-            }
         }
 
         /// <summary>The ores aboard, most first, then the ones an order wants and the hold has none of, then the salvage. Returns the height.</summary>
@@ -233,8 +212,6 @@ namespace GD.Features.Mining.View
             }
             return any;
         }
-
-        static Color32 Shade(Color32 c, float k) => new Color32((byte)Mathf.Min(255, c.r * k), (byte)Mathf.Min(255, c.g * k), (byte)Mathf.Min(255, c.b * k), 255);
 
         /// <summary>A press beside the window goes on to the HUD's key under it, if there is one, and the window closes; the row itself only closes.</summary>
         void PressOutside(PointerEventData e)

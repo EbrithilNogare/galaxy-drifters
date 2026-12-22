@@ -9,7 +9,7 @@ namespace GD.Features.Trade.Sim
     /// Its lines in App/Sim/FeatureList.cs are <see cref="Topics"/> and <see cref="Systems"/>; its View is TradeView.</summary>
     public static class TradeFeature
     {
-        /// <summary>Sell the whole cargo (type <c>trade.sell</c>) or one resource (<c>trade.sell:iron</c>, use <see cref="SellOf"/>). Only over a dock.</summary>
+        /// <summary>Sell the whole cargo (type <c>trade.sell</c>) one resource (<c>trade.sell:iron</c>, use <see cref="SellOf(string)"/>) or some pieces of it (<c>trade.sell:iron:10</c>). Only over a dock.</summary>
         public const string Sell = "trade.sell";
         /// <summary>Debug tool, anywhere: adds <c>point.x</c> lode to the purse. Entity = the ship.</summary>
         public const string Grant = "debug.lode";
@@ -29,6 +29,12 @@ namespace GD.Features.Trade.Sim
         public const string Resold = "module.resold";
 
         public static string SellOf(string resource) => Sell + ":" + resource;
+        public static string SellOf(string resource, int pieces) => Sell + ":" + resource + ":" + pieces.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>The lode that <paramref name="pieces"/> of the <paramref name="held"/> pieces of a resource bring: what the whole pile is worth less what the rest still is, so selling piece by piece pays
+        /// exactly as much as selling all at once, whatever a skill adds and however it rounds.</summary>
+        public static int Pays(TradeTuning tuning, World world, int ship, int tier, int held, int pieces) =>
+            Perks.Whole(world, ship, Perk.Sell, tuning.Worth(tier, held)) - Perks.Whole(world, ship, Perk.Sell, tuning.Worth(tier, held - pieces));
         public static string ResellOf(string module, int mark) => Resell + ":" + module + ":" + mark.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public static string BuyOf(string module, int mark) => Buy + ":" + module + ":" + mark.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

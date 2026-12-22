@@ -8,7 +8,7 @@ namespace GD.Features.Trade.Tests
 {
     /// <summary>Trade: over the station the cargo sells for lode by tier (data/trade.json) and the shop's modules can be bought; anywhere else nothing happens.
     /// The Nano starts at the station's edge and 500 lode.</summary>
-    public class TradeTests
+    public partial class TradeTests
     {
         static Simulation Game(out int player)
         {

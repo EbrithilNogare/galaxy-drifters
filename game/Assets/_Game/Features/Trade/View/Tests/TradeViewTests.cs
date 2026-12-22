@@ -117,6 +117,36 @@ namespace GD.Features.Trade.View.Tests
             }
         }
 
+        /// <summary>Sell: the hold's honeycomb; a press on an ore's cell puts it on the desk, whose keys sell a number of it.</summary>
+        [Test]
+        public void SellShowsTheHoldAndSellsANumberOfTheOrePressed()
+        {
+            var hud = Game(out var root);
+            Dock(hud, root);
+            var hold = root.Driver.Sim.World.Find<Hold>().Get(1).Items;
+            hold.Add("iron", 150); hold.Add("copper", 40);
+            var screen = Open(hud, "Sell");
+            screen.Choose(null);
+            Assert.AreEqual("iron", screen.Ore, "the most first");
+            var cells = screen.GetComponentsInChildren<UnityEngine.UI.Image>().Where(i => i.name == "Cell" && i.raycastTarget).ToList();
+            var copper = cells.Last();   // poured in: the ore there is least of lies on top
+            UnityEngine.EventSystems.ExecuteEvents.Execute(copper.gameObject, new UnityEngine.EventSystems.PointerEventData(null), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            Assert.AreEqual("copper", screen.Ore);
+            CollectionAssert.IsSubsetOf(new[] { "COPPER", "40 PCS", "2 LD A PIECE", "+2", "+20", "+80", "+230 LD" }, Words(screen.transform).Select(x => x.ToUpperInvariant()).ToArray());
+            UnityEngine.UI.Button Key(string label) => screen.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.GetComponentsInChildren<UiText>().Any(t => t.Text.ToUpperInvariant() == label));
+            Assert.IsFalse(Key("100").interactable, "there are only 40");
+            var lode = PurseOf(root).Lode;
+            Key("10").onClick.Invoke();
+            root.Driver.Step(2);
+            Assert.AreEqual((30, lode + 20), (hold.Of("copper"), PurseOf(root).Lode));
+            screen.Refresh();
+            Key("ALL").onClick.Invoke();
+            root.Driver.Step(2);
+            screen.Refresh();
+            Assert.AreEqual((0, 150, "copper"), (hold.Of("copper"), hold.Of("iron"), screen.Ore));
+            Assert.IsFalse(screen.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.GetComponentsInChildren<UiText>().Any(t => t.Text.ToUpperInvariant() == "ALL")), "sold out: a second tap sells no other ore");
+        }
+
         /// <summary>Makes the station the ship stands on sell what another station sells (the shop is found by the dock's name).</summary>
         static void SellAs(GameRoot root, string station)
         {

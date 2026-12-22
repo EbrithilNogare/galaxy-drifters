@@ -36,6 +36,9 @@ namespace GD.Features.Trade.Editor
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-rime-phone", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup-rime", h => Open("Buy-Pick-1"));
                 SellAs(sim, "Earth Station");
+                Many(sim);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-many", h => Open("Sell-Ore-titanium"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-sell-many-phone", h => Open("Sell-Ore-titanium"));
                 sim.Send(new Command(TradeFeature.Sell, 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(TradeFeature.BuyOf("repair", 1), 1));
@@ -50,6 +53,13 @@ namespace GD.Features.Trade.Editor
         static void SellAs(Simulation sim, string station)
         {
             for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Docks.Has(id)) sim.World.Docks.Get(id).Name = station;
+        }
+
+        /// <summary>A big hold with some of every ore.</summary>
+        static void Many(Simulation sim)
+        {
+            ref var hold = ref sim.World.Find<Hold>().Get(1);
+            for (var i = 0; i < hold.Items.Count; i++) hold.Items.Add(hold.Items.IdAt(i), 8 + 12 * (i * 7 % 10));
         }
 
         /// <summary>The Trade screen on a tab, the way a scenario's snapshot opens it.</summary>

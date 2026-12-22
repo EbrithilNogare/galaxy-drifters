@@ -115,14 +115,18 @@ namespace GD.Features.Trade.Sim
             var holds = sim.World.Find<Hold>();
             if (holds == null || !holds.Has(c.Entity)) return "You have nothing to sell.";
             var items = holds.Get(c.Entity).Items;
-            var only = c.Type.Length > TradeFeature.Sell.Length + 1 && c.Type[TradeFeature.Sell.Length] == ':' ? c.Type.Substring(TradeFeature.Sell.Length + 1) : null;
+            var words = c.Type.Split(':');   // trade.sell, trade.sell:iron or trade.sell:iron:10
+            var only = words.Length > 1 ? words[1] : null;
+            var some = 0;
+            if (words.Length > 3 || (words.Length == 3 && (!int.TryParse(words[2], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out some) || some < 1))) return "That is not an amount.";
             var sold = false;
             for (int i = 0; i < items.Count; i++)
             {
-                var n = items.AmountAt(i);
-                if (n <= 0 || (only != null && items.IdAt(i) != only)) continue;
-                var tier = Resource.Find(data, items.IdAt(i)).Tier;
-                var lode = Perks.Whole(sim.World, c.Entity, Perk.Sell, tuning.Worth(tier, n));
+                var held = items.AmountAt(i);
+                if (held <= 0 || (only != null && items.IdAt(i) != only)) continue;
+                if (some > held) return "You do not have that many.";
+                var n = some > 0 ? some : held;
+                var lode = TradeFeature.Pays(tuning, sim.World, c.Entity, Resource.Find(data, items.IdAt(i)).Tier, held, n);
                 items.Add(items.IdAt(i), -n);
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));
