@@ -15,7 +15,7 @@ namespace GD.Features.Combat.Sim
         public string Id { get; }
         /// <summary>A laser of level (mark) 1 hits a ship at most this far away.</summary>
         public float LaserRange { get; }
-        /// <summary>The reach of a laser by its level (decisions 2026-12-14): <see cref="LaserRange"/> times <see cref="RangeAtFirst"/> at level 1, rising in a straight line to times <see cref="RangeAtTop"/> at the top level of data/marks.json.</summary>
+        /// <summary>The reach of a laser by its level (decisions 2026-12-22): <see cref="LaserRange"/> times <see cref="RangeAtFirst"/> at level 1, rising in a straight line to times <see cref="RangeAtTop"/> at the top level of data/marks.json.</summary>
         public float RangeAtFirst { get; }
         public float RangeAtTop { get; }
         /// <summary>An angry enemy follows you until you are this far away.</summary>

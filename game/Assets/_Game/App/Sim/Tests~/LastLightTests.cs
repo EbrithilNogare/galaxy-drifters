@@ -75,7 +75,7 @@ namespace GD.App.Sim.Tests
             Assert.That(s.Cast.Select(c => c.HomeId).Distinct().Count(), Is.EqualTo(5));
             foreach (var h in s.Homes)
                 Assert.That((h.At - s.Middle).Length, Is.InRange(380f, 480f), $"{h.Id} lies on the ring round the middle");
-            Assert.That(s.Homes.Min(h => (h.At - s.Middle).Length), Is.GreaterThan(CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell * 10f), "the middle is empty");
+            Assert.That(s.Homes.Min(h => (h.At - s.Middle).Length), Is.GreaterThan(CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell * 8f), "the middle is empty");
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace GD.App.Sim.Tests
             var s = StarSystem.Find(data, Id);
             var wake = data.Get(PilotTuning.Topic()).Single().WakeRange;
             var sight = CombatTuning.Of(data).SensorRange / Ships.PixelsPerCell;
-            Assert.That((wake, sight), Is.EqualTo((12f, 32f)), "the wake range is well under the Badlands' sensors");
+            Assert.That((wake, sight), Is.EqualTo((12f, 48f)), "the wake range is well under the Badlands' sensors");
             var sim = Run(data, out var player, Arrival(data), 60);
             var fighters = sim.World.Find<Fighter>();
             var berth = Berth(sim, s, "berth-c");

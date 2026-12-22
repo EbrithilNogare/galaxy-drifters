@@ -66,7 +66,7 @@ namespace GD.App.Sim.Tests
     sealed class LairPilot
     {
         public bool Rest;
-        public float Range = 17f;
+        public float Range = 29f;
 
         public struct Result { public bool Won; public float Seconds, Left; public int Passes, Blown; }
 
@@ -115,7 +115,7 @@ namespace GD.App.Sim.Tests
                 var at = world.Bodies.Get(target).Pos;
                 var to = at - me;
                 sim.Send(new Command(Commands.MoveTo, player, from < 0 ? plan.At : at - to * (Range / Math.Max(to.Length, 0.1f))));
-                if (to.Length < 27f && !(f.Target == target && f.Firing)) sim.Send(new Command(CombatApi.Fire, target));
+                if (to.Length < 34f && !(f.Target == target && f.Firing)) sim.Send(new Command(CombatApi.Fire, target));
             }
             return r;
         }

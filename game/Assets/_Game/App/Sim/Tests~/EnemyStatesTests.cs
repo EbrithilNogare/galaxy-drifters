@@ -78,7 +78,7 @@ namespace GD.App.Sim.Tests
             Assert.That((F(sim, crew).Angry, F(sim, crew).Target, F(sim, crew).Firing, F(sim, crew).Alert), Is.EqualTo((true, player, true, 0)), "Attack");
             Assert.That(sim.World.Npcs.Get(crew).Follow, Is.EqualTo(player), "it follows the player");
             var hp = F(sim, player).Hp + F(sim, player).Shield;
-            sim.Step(90);
+            sim.Step(150);   // it closes in from its sensors to its reach first
             Assert.That(F(sim, player).Hp + F(sim, player).Shield, Is.LessThan(hp), "and fires at him");
 
             var far = new Vec2(-200f, 600f);   // well beyond enemyForgets, inside the circle, away from the station

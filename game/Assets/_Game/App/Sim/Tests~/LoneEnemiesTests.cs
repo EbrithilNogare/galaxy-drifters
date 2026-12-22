@@ -172,13 +172,13 @@ namespace GD.App.Sim.Tests
             var kiter = Enemies(sim, "kiter").First();
             var keep = F(sim, kiter).Keep;
             Assert.That(keep, Is.EqualTo(0.95f * reach).Within(1e-3), "it holds 0.95 of its reach (foes.json keep)");
-            sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(kiter).Pos + new Vec2(14f, 0f));
+            sim.World.Bodies.Get(player) = Body.At(sim.World.Bodies.Get(kiter).Pos + new Vec2(21f, 0f));
             sim.Send(new Command(Combat.Focus, kiter));
             sim.Send(new Command(Combat.Fire, kiter));
             for (int i = 0; i < 6 * Simulation.TickRate; i++) { sim.Step(); if (i % 30 == 0) sim.Send(new Command(Combat.Heal, player)); }
             Assert.That(F(sim, kiter).Angry, Is.True, "shot at: it fights back (Frontier)");
             var apart = (sim.World.Bodies.Get(player).Pos - sim.World.Bodies.Get(kiter).Pos).Length;
-            Assert.That(apart, Is.InRange(keep * 0.9f, keep * 1.05f), $"it backed off from 14 cells to about {keep:0.0} ({apart:0.0})");
+            Assert.That(apart, Is.InRange(keep * 0.9f, keep * 1.05f), $"it backed off from 21 cells to about {keep:0.0} ({apart:0.0})");
             Assert.That(F(sim, player).Hits, Is.GreaterThan(0), "and it fires from there");
 
             var distances = Charge(sim, player, kiter, 12, out _);

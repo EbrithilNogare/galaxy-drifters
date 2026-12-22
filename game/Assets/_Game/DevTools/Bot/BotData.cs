@@ -44,7 +44,7 @@ namespace GD.DevTools.Bot
         public readonly Dictionary<string, float[]> Foes = new Dictionary<string, float[]>();
         /// <summary>The ship class each foe flies (data/foes.json "class", else its own id).</summary>
         public readonly Dictionary<string, string> FoeClass = new Dictionary<string, string>();
-        public float Duty = 0.83f, Reach = 21.5f;
+        public float Duty = 0.83f, Reach = 32.25f;
         /// <summary>Cells beyond a station's circle where nobody fires (data/combat.json safeMargin).</summary>
         public float SafeMargin;
         /// <summary>The lab: gas ids in order, the lode, gas and player level each collector upgrade needs (index = its level - 1), the cost of one fuel cell.</summary>

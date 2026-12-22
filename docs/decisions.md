@@ -122,7 +122,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-13 — Fighting: click focuses a ship, double-click starts firing, again stops; an angry enemy follows until you are very far; hover shows HP and shield. Every ship can be clicked; its corner brackets say who it is: green ally, grey neutral, orange hostile, red under attack, with HP and shield bars on top. Turrets turn toward their target. — User
 - 2026-12-13 — Shield invisible: a hit shows hexagons on a ball only where the shot is stopped. A shield shot to zero does not recharge for 5 s; otherwise it recharges always, hull repairs free only outside combat. "In a fight" = hit in the last 10 s or your guns firing (2026-12-13). — User
 - 2026-12-15 — Lasers are beams: a continuous beam burns 1 s, rests 0.2 s, and dps over a cycle stays the module's dps (balance unchanged); shield hits ring, hull hits burn. Every beam starts at the gun's barrel end (laser_glow tip) and is 50% thinner; the player's beam draws on top (2026-12-15). — User
-- 2026-12-14 — Laser range grows with the module's level, linearly from 100% of 430 px (21.5 cells) at M1 to 200% at the top level. — User
+- 2026-12-22 — Laser range grows with the module's level, linearly from 645 px (32.25 cells) at M1 to 860 px (43 cells) at the top level. — User
 - 2026-12-13 — Sol is Frontier (set 2026-12-09): enemies there are passive, and hitting one angers only that ship, never its group (Krett packs keep their call for help). — User
 - 2026-12-12 — Mining crew in Sol: the first fight with a Nano is long and it wins without healing; keep until played. — User
 - 2026-12-19 — The first fight is a lone small Wakeful near Mars (the year plan's "Raiders at the belt"), before the Mining crew; crews stay as strong as now (a Micro needs the Heavy Laser and Shields). — User
@@ -265,3 +265,6 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-16 — Process: an agent that meets a blocked command stops that check and reports what it needed; it never rephrases a command past the guard (a reviewer tried once). — AI
 - 2026-12-16 — Process: models are built by the main session itself (whatever model the user chose for it), in the same chat, one by one, never by an agent; the modeler agent became the `modeler` skill. — User
 - 2026-12-16 — Process: the rest of the game is planned in rounds on the Questions page: questions (2-5 options, one answer) and variant lists (up to 20, pick any), each with a longer "Read more", the AI's recommendation and the choices "you decide after research", "I don't know", "explain better" and a free note; clear work becomes board cards, the year of play lives in 08-progress.md. — User
+- 2026-12-22 — Map: a "Set course" key (points the ship at the jump arc) replaces the unpressable Jump key. — User
+- 2026-12-22 — System rules hit enemies and crews too: in radiation they spawn without shields; races without shield tech rely on hull or their own protection. — User
+- 2026-12-22 — Level badge, levels 31-46: new star classes. — User

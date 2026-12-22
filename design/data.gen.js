@@ -543,14 +543,14 @@ window.GDD_DATA = {
  "combat": [
   {
    "id": "default",
-   "laserRange": 430,
+   "laserRange": 645,
    "rangeScale": [
     1,
-    2
+    1.3333
    ],
    "enemyForgets": 3000,
    "forgetSeconds": 10,
-   "sensorRange": 640,
+   "sensorRange": 960,
    "alertSeconds": 1.5,
    "safeMargin": 160,
    "shieldPause": 5,

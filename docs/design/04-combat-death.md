@@ -15,7 +15,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 ### Weapons: beams
 - Lasers only (Pulse, Heavy). Every fitted laser burns a continuous beam for 1.0 s, rests 0.2 s, burns again while a target is in range (`combat.json` `beamOn`, `beamOff`).
 - While burning it deals dps × 1.2, so a whole cycle deals exactly its dps (the numbers of `data/modules.json`). One tick of beam is one tick of damage.
-- **Reach:** 430 px (21.5 cells) at M1, twice that at M4 (`rangeScale`); a ship with several levels reaches the level averaged by damage. NPCs reach as level 1.
+- **Reach:** 645 px (32.25 cells) at M1, rising evenly to 860 px (43 cells) at M4 (`rangeScale`); a ship with several levels reaches the level averaged by damage. NPCs reach as level 1. An enemy's sensors (960 px, 48 cells) see farther than any laser reaches.
 - **Look** (`data/beam.json`): a thin white-hot core in a soft glow (yours cyan, theirs red-orange), flickering, swelling in over 0.08 s from the end of the gun's barrel. Your beam is drawn over every ship and rock; an NPC's stays behind nearer hulls. The 3D screens (Fit, Lab, Garage) cover it.
 - **Impact:** on a shield, the cells of a wide cap of its ball light up and the bubble's outline shows, with a cyan flare and sparks; on the hull, exactly where the beam meets the model: orange sparks, a pale flash, small debris. The target's own state (shield points left at the last tick) picks which.
 - Pooled ribbons and one dynamic mesh for sparks: nothing allocated per frame, no textures.

@@ -177,7 +177,7 @@ namespace GD.Features.Combat.Tests
         {
             var sim = Game(out var player);
             var fighters = sim.World.Find<Fighter>();
-            Put(sim, Crew, new Vec2(60, 0));   // beyond the laser (430 px, 59 cells)
+            Put(sim, Crew, new Vec2(60, 0));   // beyond the laser (645 px, 32.25 cells)
             Aim(sim, Crew);
             Run(sim, 40, Crew, new Vec2(60, 0));
             Assert.That(fighters.Get(player).Beaming, Is.False);
@@ -196,7 +196,7 @@ namespace GD.Features.Combat.Tests
             sim.World.Find<Fighter>().Get(player).Firing = false;   // no more damage: only the chase is looked at
             Run(sim, 15 * 30);
             var far = (sim.World.Bodies.Get(Crew).Pos - sim.World.Bodies.Get(player).Pos).Length;
-            Assert.That(far, Is.InRange(9f, 17f), "about 0.6 of the laser range (21.5 cells): it backed off and keeps its distance");
+            Assert.That(far, Is.InRange(15f, 24f), "about 0.6 of the laser range (32.25 cells): it backed off and keeps its distance");
         }
 
         [Test]

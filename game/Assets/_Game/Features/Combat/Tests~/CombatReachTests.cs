@@ -40,10 +40,10 @@ namespace GD.Features.Combat.Tests
             Assert.That(fighters.Has(Other), Is.True, "its mate still can be fought");
         }
 
-        [TestCase(1f, 20f, true), TestCase(1f, 30f, false), TestCase(2.5f, 30f, true), TestCase(2.5f, 34f, false), TestCase(4f, 42f, true), TestCase(4f, 44f, false)]
+        [TestCase(1f, 31f, true), TestCase(1f, 34f, false), TestCase(2.5f, 36f, true), TestCase(2.5f, 39f, false), TestCase(4f, 42f, true), TestCase(4f, 44f, false)]
         public void TheBeamReachesFartherTheHigherTheLaserLevel(float level, float cells, bool hits)
         {
-            // data/combat.json: 430 px (21.5 cells) at level 1, twice that at level 4 (the top of data/marks.json), in a straight line between: 2.5 → 32.25 cells, 4 → 43
+            // data/combat.json: 645 px (32.25 cells) at level 1, 4/3 of that at level 4 (the top of data/marks.json), in a straight line between: 2.5 → 37.6 cells, 4 → 43
             var data = AppSimTests.RepoData();
             var systems = System.Array.FindAll(FeatureList.Systems(data), s => s.GetType().Name != "FitSystem");   // no fitting: the test writes the ship's numbers itself
             var sim = new Simulation(1, systems);
