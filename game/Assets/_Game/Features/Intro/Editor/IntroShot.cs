@@ -1,4 +1,5 @@
 using GD.App.View;
+using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
@@ -15,6 +16,8 @@ namespace GD.Features.Intro.Editor
         [SnapshotShot(300)]
         public static void Take(GameRoot root, Camera cam)
         {
+            root = Object.FindAnyObjectByType<GameRoot>();   // pictures before this one opened the scene again: the game that is open now
+            cam = Object.FindAnyObjectByType<GameCamera>().Camera;
             var hud = Object.FindAnyObjectByType<HudView>();
             var intro = Object.FindAnyObjectByType<IntroView>();
             if (!hud || !intro) { Debug.LogError("Snapshot: no HudView or IntroView in the game"); return; }

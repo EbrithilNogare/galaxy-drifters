@@ -249,7 +249,7 @@ namespace GD.Features.Map.View
                 var dot = (big ? 7f : 5f);
                 for (var id = 1; id < world.NextId; id++)
                 {
-                    if (!world.Bodies.Has(id)) continue;
+                    if (!world.Bodies.Has(id) || (view.Camera && !view.Camera.Sees(world, view.Player, world.Bodies.Get(id).Pos))) continue;   // in a dark system only what you see
                     var p = Stage(world.Bodies.Get(id).Pos);
                     if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken == 0)
                     {

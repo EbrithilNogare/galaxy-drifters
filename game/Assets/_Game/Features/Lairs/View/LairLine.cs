@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GD.Features.Lairs.View
 {
-    /// <summary>What a lair tells the player in words, one line at the top for a few seconds (<see cref="TopLine"/>): why the shield stands still, on entering a storm; the boss's name and what it paid, on its death. Short: on a phone the row between the status panel and the menu keys holds about 34 letters.</summary>
+    /// <summary>What a lair tells the player in words, one line at the top for a few seconds (<see cref="TopLine"/>): why the shield stands still, on entering a storm; the boss's name and what it paid, on its death. On a phone it stands under the status panel.</summary>
     public sealed class LairLine
     {
         public const string StormText = "Dark storm: no shield recharge";
@@ -23,7 +23,7 @@ namespace GD.Features.Lairs.View
         public LairLine(HudSlots hud, Transform parent)
         {
             root = UiRoot.Create("Lairs HUD", 8, parent);
-            line = new TopLine(hud, root, "Lair", Top, Rank);
+            line = new TopLine(hud, root, "Lair", Top, Rank, TopLine.UnderStatus);
         }
 
         public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";

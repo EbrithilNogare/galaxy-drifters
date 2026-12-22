@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GD.Features.Hud.View
 {
     /// <summary>The map in the top right corner and the place name under it: a hexagon of glass standing on a point (decisions 2026-12-13: the HUD keeps hexagons) with a line of light in the zone's colour, the ships round you as grey (calm) or orange
-    /// (angry) dots, you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station lights while you are away from it;
+    /// (angry) dots (in a dark system only those you see), you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station lights while you are away from it;
     /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen (a placeholder until the galaxy map is built); it never flies the ship.</summary>
     sealed class MapPanel
     {
@@ -48,6 +48,8 @@ namespace GD.Features.Hud.View
                 ring.sprite = Frames.HexRing(hh, 1f); ring.color = Palette.A(Palette.Holo, .14f); ring.raycastTarget = false;
             }
             self.me = self.Disc(Me, big ? 7 : 5);
+            self.me.name = "You";
+            self.Place(self.me, 0f, 0f, big ? 7 : 5);   // always the middle
             var rim = Kit.Rect("Rim", root.Art, x, y, w, d).gameObject.AddComponent<Image>();
             rim.sprite = Frames.HexRing(d, big ? 2.5f : 2f); rim.color = Palette.A(zone, .85f); rim.raycastTarget = false;
             int td = d + 6;
@@ -84,7 +86,10 @@ namespace GD.Features.Hud.View
             rt.sizeDelta = new Vector2(size, size);
         }
 
-        public void Draw(Simulation sim, HudSlots slots, int player)
+        /// <summary>The ships drawn now, without yours (the tests).</summary>
+        public int Ships { get; private set; }
+
+        public void Draw(Simulation sim, HudSlots slots, int player, GameCamera camera)
         {
             var world = sim.World;
             if (!world.Bodies.Has(player)) return;
@@ -103,6 +108,7 @@ namespace GD.Features.Hud.View
             for (int id = 1; id < world.NextId; id++)
             {
                 if (!world.Npcs.Has(id) || !world.Bodies.Has(id) || world.Npcs.Get(id).Silent) continue;   // a silent one shows on no map
+                if (camera && !camera.Sees(world, player, world.Bodies.Get(id).Pos)) continue;
                 var p = world.Bodies.Get(id).Pos - here;
                 float x = p.X / range * k, y = -p.Y / range * k;
                 if (Shapes.Hexagon(x + w / 2f, y + d / 2f, w, d) > -3f) continue;   // inside the hexagon only
@@ -113,6 +119,7 @@ namespace GD.Features.Hud.View
                 Place(dot, x, y, d > 100 ? 6 : 4);
             }
             for (var i = n; i < dots.Count; i++) dots[i].enabled = false;
+            Ships = n;
             me.transform.SetAsLastSibling();
             toward.enabled = haveStation && !OverStation;
             if (toward.enabled)   // the side the station's direction crosses (clockwise from the top point)

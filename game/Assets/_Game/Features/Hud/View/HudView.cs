@@ -29,6 +29,8 @@ namespace GD.Features.Hud.View
         /// <summary>The id of the menu screen that is open, or null.</summary>
         public string OpenScreen => frame.Open;
         public bool OverStation => map.OverStation;
+        /// <summary>The ships on the map corner now, without yours.</summary>
+        public int ShipsOnMap => map.Ships;
         /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>
         public float MenuKeyX(string id) => menu.X(id);
         /// <summary>The key of that screen on the row (the tests press it); null when no key has it.</summary>
@@ -127,7 +129,7 @@ namespace GD.Features.Hud.View
             var sim = view.Driver.Sim;
             if (sim == null) return;
             status.Draw(view.Hud, sim, view.Player, root.Big, Clock);
-            map.Draw(sim, view.Hud, view.Player);
+            map.Draw(sim, view.Hud, view.Player, view.Camera);
             menu.Refresh(map.OverStation);
             menu.Badges(view.Hud, sim, view.Player);
             if (frame.Content) foreach (var screen in frame.Content.GetComponents<IScreenRefresh>()) screen.Refresh();   // an open screen follows the Sim

@@ -12,17 +12,16 @@ namespace GD.Features.SystemRules.View
     {
         /// <summary>How long the words show, in seconds.</summary>
         public const int Seconds = 8;
-        // on a phone the status panel and the menu keys leave no room beside them: the line stands under the panel
-        const int Top = 64, PhoneTop = 156, Rank = 1;
+        const int Top = 64, Rank = 1;
 
         ViewContext view;
         UiRoot root;
-        TopLine line, phoneLine;
+        TopLine line;
         string words;
         long until = -1;
 
         /// <summary>What it says now, or null (the tests).</summary>
-        public string Text => line != null && (line.Shown || phoneLine.Shown) ? words : null;
+        public string Text => line != null && line.Shown ? words : null;
 
         /// <summary><paramref name="words"/>: the text of the rule of the system the game is in; empty: no rule, nothing to say.</summary>
         public static SystemRulesView Start(ViewContext view, string words)
@@ -34,8 +33,7 @@ namespace GD.Features.SystemRules.View
             if (string.IsNullOrEmpty(words)) return self;
             self.words = words;
             self.root = UiRoot.Create("System rules HUD", 8, self.transform);
-            self.line = new TopLine(view.Hud, self.root, "Rule", Top, Rank);
-            self.phoneLine = new TopLine(view.Hud, self.root, "Rule (phone)", PhoneTop, Rank);
+            self.line = new TopLine(view.Hud, self.root, "Rule", Top, Rank, TopLine.UnderStatus);
             return self;
         }
 
@@ -55,10 +53,8 @@ namespace GD.Features.SystemRules.View
                 if (!world.Conditions.Has(view.Player) || !world.Bodies.Has(view.Player) || Dock.At(world, world.Bodies.Get(view.Player).Pos, out _)) return;
                 until = sim.Tick + Seconds * Simulation.TickRate;
             }
-            var on = sim.Tick < until;
-            (root.Big ? line : phoneLine).Hide();
-            if (on) (root.Big ? phoneLine : line).Show(words, Palette.Amber);
-            else (root.Big ? phoneLine : line).Hide();
+            if (sim.Tick < until) line.Show(words, Palette.Amber);
+            else line.Hide();
         }
     }
 }

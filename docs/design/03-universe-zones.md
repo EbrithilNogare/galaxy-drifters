@@ -99,7 +99,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 | Badlands | enemies attack the moment their sensors see you | yes |
 | Deep Void | the Hush (planned), no sunlight | yes |
 
-- **System rules** (`data/systemrules.json`; which system: `rule` in `data/starmap.json`; on the player's ship only, in the whole system): Radiation drains 2% of the full shield a second and stops its recharge, never HP; Dark halves how far enemies see you and follow you, and your own sight fades into black space fog: clear up to `clear` px from the ship, nothing left at `view` px (of a 1920 wide screen, whatever the zoom; the HUD stays bright; `DarkSight`); Heat makes your top speed 30% lower. The Map's plate names the rule; arriving in a ruled system says it in flight, once, for a few seconds. In radiation the shield bar shows as halted; in heat the engine fire is smaller.
+- **System rules** (`data/systemrules.json`; which system: `rule` in `data/starmap.json`; on the player's ship only, in the whole system): Radiation drains 2% of the full shield a second and stops its recharge, never HP; Dark halves how far enemies see you and follow you, and your own sight fades into black space fog: clear up to `clear` px from the ship, nothing left at `view` px (of a 1920 wide screen, whatever the zoom; the HUD stays bright; `DarkSight`), and the map corner and the Map's System level show only the ships and rocks within that sight (as it is when zoomed out all the way; the station and the planets stay); Heat makes your top speed 30% lower. The Map's plate names the rule; arriving in a ruled system says it in flight, once, for a few seconds. In radiation the shield bar shows as halted; in heat the engine fire is smaller.
 - Where weapons are locked no beam burns, yours or theirs; a press on Fire is refused with the same line as in a safe zone (Earth Station, above).
 
 ### Pilots, traffic, enemies in Sol
@@ -134,7 +134,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ### Zone rules
 - A zone sets whether enemies are passive or attack, never the ore. A Haven system's cast has no enemies. Enemy strength depends on the galaxy only (`enemies`), never on the player.
-- **System rules** still to show: in a dark system the map corner shows only what you see. Stars behave like real ones (`stars`), but are only a background picture.
+- Stars behave like real ones (`stars`), but are only a background picture.
 
 ### Pilots and enemies
 - Pilots in the Milky Way only, counts per zone (`pilots.perZone`); they mine, sell, fight and take contracts you never see. Chat: a few lines, mostly calls for help with bosses.

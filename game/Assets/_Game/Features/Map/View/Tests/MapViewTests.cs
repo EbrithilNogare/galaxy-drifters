@@ -116,6 +116,38 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
+        public void InADarkSystemTheChartAndTheCornerShowOnlyWhatYouSee()
+        {
+            var hud = Game();
+            var sim = Sim();
+            var here = sim.World.Bodies.Get(1).Pos;
+            int near = -1, far = -1;
+            for (var id = 2; id < sim.World.NextId; id++)
+            {
+                if (!sim.World.Npcs.Has(id) || !sim.World.Bodies.Has(id) || sim.World.Npcs.Get(id).Silent) continue;
+                sim.World.Bodies.Get(id) = Body.At(here + new Vec2(near < 0 ? 20f : 120f, 0f));   // one close by, the others inside the corner's range but in the dark
+                if (near < 0) near = id; else far = id;
+            }
+            Assert.Greater(far, 0);
+            hud.Draw();
+            Assert.Greater(hud.ShipsOnMap, 1, "in the light the corner shows them all");
+            sim.World.Conditions.Set(1, new Conditions { Speed = 1f, Sensors = 1f, Forgets = 1f, View = 600f, Clear = 120f });
+            hud.Draw();
+            Assert.AreEqual(1, hud.ShipsOnMap, "the one in sight");
+            var you = hud.Root.GetComponentsInChildren<Image>().First(i => i.name == "You").rectTransform;
+            var around = (RectTransform)you.parent;
+            Assert.AreEqual(0f, (you.anchoredPosition - new Vector2(around.sizeDelta.x / 2f, -around.sizeDelta.y / 2f)).magnitude, .01f, "you are in the middle of the corner");
+            var screen = Open(hud);
+            screen.Pose(1f, "System");
+            var rocks = 0;
+            var eye = Object.FindAnyObjectByType<GameCamera>();
+            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Pickups.Has(id) && sim.World.Bodies.Has(id) && sim.World.Pickups.Get(id).Taken == 0 && (sim.World.Bodies.Get(id).Pos - here).Length <= eye.Cells(600f)) rocks++;
+            Assert.AreEqual(2, screen.ShipsHere, "you and the one in sight");
+            Assert.AreEqual(rocks, screen.RocksHere);
+            Assert.AreEqual(eye.Cells(1920f) * 600f / 1920f, eye.Cells(600f), .01f);
+        }
+
+        [Test]
         public void TheSystemChartShowsEveryShipAndRockAndNoFactsCard()
         {
             var screen = Open(Game());

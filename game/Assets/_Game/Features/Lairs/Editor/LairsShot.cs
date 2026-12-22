@@ -142,6 +142,7 @@ namespace GD.Features.Lairs.Editor
             World.Find<Fighter>().Get(1).Shield = 90f;
             Put(l.At + new Vec2(-14f, 32f), 45);
             Picture("lairs-storm-in");
+            Picture("lairs-storm-in-phone", null, 100f, true);
             Put(l.At + new Vec2(-20f, l.Storm - 2f), 2);
             Picture("lairs-storm-edge");
             Put(l.At + new Vec2(-10f, 14f), 2);
