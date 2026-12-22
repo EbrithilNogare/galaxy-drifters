@@ -8,6 +8,7 @@ import bpy
 import kit
 from kit import B, part_def
 import shipkit
+import rooms
 from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, barbette, engine_mount, blade, decal_rect, bridge, portholes,
                      greeble, person, lab_room)
 from fleet import POD_MATS, BODY_MATS
@@ -331,7 +332,7 @@ def pod_end(S, poly, x):
         y -= .05
 
 def deck(b, S, f, cfg):
-    """One deck of a two-tier ship. cfg: tbl, podf (floors the pods have), pods (polygons for the deck, default the plan's), kinds {f: [(right, left) per pod]},
+    """One deck of a two-tier ship. cfg: tbl, podf (floors the pods have), pods (polygons for the deck, default the plan's), kinds {f: [(right, left) per pod]} (a kind of pod_room or rooms.pod(...)),
     ribs (ys), cross (front walkway y range or None), extra(K, f) for the ship's own rooms, guns (for magazines)."""
     pods = cfg.get('pods', S.pods) if f < cfg.get('podf', 1) else []
     if f >= 1 and 'pods_up' in cfg: pods = cfg['pods_up']
@@ -355,9 +356,9 @@ def deck(b, S, f, cfg):
     kinds = cfg.get('kinds', {}).get(f, [])
     for i, poly in enumerate(pods):
         kr, kl = kinds[i] if i < len(kinds) else ('power', 'fuel')
-        cuts = ways
-        pod_room(K, S, poly, kr, 1, f, cfg.get('guns', ()), cuts)
-        pod_room(K, S, poly, kl, -1, f, [(-gx, gy) for gx, gy in cfg.get('guns', ())], cuts)
+        for e, kind in ((1, kr), (-1, kl)):
+            if callable(kind): kind(K, S, poly, e, ways)                                    # planned rooms (rooms.py)
+            else: pod_room(K, S, poly, kind, e, f, [(e * gx, gy) for gx, gy in cfg.get('guns', ())], ways)
     for k in {f - 1, f} & set(range(S.floors - 1)):                                        # up to the next deck, and the hatch of the one below
         y = climb + .4 * k
         P.ladder(u(.45) - min(wall(y), span(kit.offset_poly(upper_outline(cfg['tbl']), S.wall), y)[1]), y, 90, up=k == f)
@@ -431,19 +432,25 @@ def mids_detail(b, S):
            [(x, y, .5) for x, y in MIDS_GUNS], 100, antenna=(.2, -1.7, 1.52), strut_z=.45)
 
 def mids_extra(K, f):
+    """Beside the grid there is only room for a corridor with things on the wall: the crew lives and works in the nacelles, flies from deck 2's nose."""
     P, u = K.P, K.u
     if f == 0:
-        rb(P, K, 2.0, 1.1, 'suits', 1.0, 2.2); rb(P, K, .8, -.2, 'lockers', .6, 2.0); rb(P, K, -.6, -1.7, 'tools', .7, 1.8)
-        lb(P, K, 2.0, 1.1, 'screens', .6, 1.2); lb(P, K, .8, -.2, 'galley', .7, 1.0); lb(P, K, -.6, -1.8, 'racks', .7, 1.8)
+        rb(P, K, 2.0, 1.1, 'servers', .6, 2.0); rb(P, K, .8, -.2, 'suits', 1.0, 2.2); rb(P, K, -.6, -1.7, 'tools', .7, 1.8)
+        lb(P, K, 2.0, 1.1, 'screens', .6, 1.2); lb(P, K, .8, -.2, 'lockers', .6, 2.0); lb(P, K, -.6, -1.8, 'racks', .7, 1.8)
         P.lamps(-1.2, -2.4, 1.2, 2.9, 'cool', 8)
     else:
-        bunks(P, K, 2.0, .2)
-        rb(P, K, -.2, -1.8, 'lockers', .6, 2.0); lb(P, K, -.2, -1.8, 'screens', .6, 1.2)
-        P.holo_table(0, 3.9, 1.0); P.console(-.5, 3.55, 0); P.console(.5, 3.55, 0); P.seat(0, 3.45, 0, m='furn_yellow')
+        yb = 3.02                                                                          # the bridge in the nose, behind a wall with a door
+        P.wall_x(yb, -K.wall(yb), K.wall(yb), h=rooms.ROOM_H, gaps=[(0, 2.0)]); P.door(0, yb, 0, w=2.0)
+        P.holo_table(0, 3.42, .8)
+        P.console(0, 4.22, 0); P.seat(0, 4.06, 0)                                          # the pilot in front, the captain (yellow) and the navigator behind
+        for e in (-1, 1): P.console(e * .42, 3.86, 0); P.seat(e * .42, 3.7, 0, m='furn_yellow' if e < 0 else None)
         P.lamps(-.6, 3.1, .6, 4.5, 'cool', 8); P.lamps(-1.2, -2.4, 1.2, 2.9, 'warm', 8)
 
-MIDS_CFG = dict(podf=1, kinds={0: [('power', 'fuel')]}, ribs=(1.8, .6, -.6, -1.8), extra=mids_extra,
-                spots={0: [(1.25, 1.5), (-1.25, .3), (.3, -2.65), (-.5, 3.2)], 1: [(-.9, 1.0), (.2, 3.5), (.9, -1.0)]})
+MIDS_CFG = dict(podf=1, kinds={0: [(
+                    rooms.pod([('mess', .3, 1.2, .5), ('lounge', -.45, .3, -.1), ('cabin', -1.55, -.45, -1.2), ('captain', -2.4, -1.55, -2.1), ('bath', -3.2, -2.4, -2.8)], tip='gunnery'),
+                    rooms.pod([('store', 0, 1.2, .3), ('workshop', -1.15, 0, -.4), ('power', -2.0, -1.15, -1.45), ('fuel', -3.2, -2.0, -2.4)], tip='gunnery'))]},
+                ribs=(1.8, .6, -.6, -1.8), extra=mids_extra,
+                spots={0: [(3.05, .55), (3.05, -.9), (-3.0, -.6), (-3.0, 1.5), (1.25, 1.5)], 1: [(.05, 3.85)]})
 def mids_floor(b, S, f):
     MIDS_CFG['tbl'] = TBL(S, MIDS_ROWS, .45); MIDS_CFG['guns'] = MIDS_GUNS
     deck(b, S, f, MIDS_CFG)

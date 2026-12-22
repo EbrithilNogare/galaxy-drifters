@@ -22,7 +22,7 @@ A narrow needle body between two long gun nacelles with a swept fin on each oute
 5. **Nacelles**: the plan's long pointed pods, roof at z 0.9, a colour 2 stripe; two hexagonal struts (z .45) join each to the body; a fin blade on the outer flank (tip z .62, root .95) so the guns clear it.
 6. **Guns**: four, at (+-3.0, 1.5) and (+-3.0, -1.3), barbettes .25 high.
 7. **Detail layer** (player's ship only): machinery behind the plates, on the nacelle roofs between the guns, a few boxes in the nose, one antenna, one cable run on each strut.
-8. **Inside**: deck 1 has the lab (scaled to 0.58 to fit), suits, lockers and tools on the right, screens, galley and racks on the left, engine room behind with machines and tanks, and in the one-deck nacelles power cells (right) and fuel tanks (left). Deck 2 is crew capsules, lockers and screens, a bridge in the nose with a holo table; no nacelles.
+8. **Inside**: Crew and rooms.
 
 ## Colour and light
 Human ship in the dark base paint (`paint_base`, about 45% of the top view), colour 1 on plates and pods (about 40%), colour 2 on fins and stripes (under 8%), gunmetal for frames, struts and sockets. Light only where it has a job: dark glass windows (`window_glass`: glossy, never lit, never blue; user, 2026-12-13): bridge panes on the nose slopes, portholes along the crew decks, none on pods, lamp strips on the struts, navigation lights (green right, red left) on the pods, thruster fire (the game).
@@ -32,6 +32,27 @@ Human ship in the dark base paint (`paint_base`, about 45% of the top view), col
 
 ## Never
 Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 degrees, roof machinery denser than the Max Fighter's per area.
+
+## Crew and rooms (inside; `06-art-style.md` -> Plan it like a real place; built with `art/rooms.py`)
+**Story.** A courier that is shot at. Two decks in a body so narrow that beside the grid there is only a corridor, so its crew of 6 lives and works in the two nacelles (9 x 43 m inside) and flies from the nose of deck 2: captain, pilot, navigator, a gunner for each nacelle, an engineer.
+
+The grid (2 x 5 cells on each deck) and the engine tiles never move. Two passages through the struts (y 0.75 and -1.75) lead from the deck 1 corridor into each nacelle, where a corridor runs along the inner side.
+| Need | Where | What is in it |
+|---|---|---|
+| Bridge, 3 seats | deck 2, nose | the pilot in front, captain (yellow) and navigator behind, a holo table by the door |
+| Gunnery, a seat each | the nose of each nacelle, behind a door | a console looking ahead, a rack of charges |
+| Mess and galley | right nacelle (y 0.3..1.2) | the galley counter, two tables, a sofa |
+| Lounge and gym | right nacelle (y -0.45..0.3) | a wall of screens, a sofa, a treadmill |
+| Crew cabin, 5 of its 6 beds taken | right nacelle (y -1.55..-0.45) | three double bunks, lockers, a table |
+| Captain's cabin | right nacelle (y -2.4..-1.55) | bed, desk, lockers, a sofa for a visitor |
+| Bathroom | right nacelle (y -3.2..-2.4) | a closed box, its door to the corridor |
+| Hold | left nacelle (y 0..1.2) | what the courier carries: crates in rows |
+| Workshop | left nacelle (y -1.15..0) | tool wall, workbench, the repair drone |
+| Power, fuel | left nacelle (y -2..-1.15 and -3.2..-2) | power cells and a pump; two fuel tanks |
+| Suits, airlock, lockers, servers, tools | deck 1, along the corridor beside the grid | on the walls, nothing stands in the way |
+| Lab, engine rooms | deck 1 nose; the stern of both decks | the shared lab part, scaled 0.58; screens and cells |
+
+**Light.** Warm where the crew lives, cool where it works, teal and warm at the engines, red in the airlock.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
@@ -61,7 +82,7 @@ Paint map of what is seen from above:
 ....a....
 ...aaa...
 ...aaa...
-cc.aaa.cc
+.b.aaa.b.
 cb.b.b.bc
 n.dieid.o
 .hcaaach.
