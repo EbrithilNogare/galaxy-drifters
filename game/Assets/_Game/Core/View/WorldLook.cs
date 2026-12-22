@@ -22,6 +22,10 @@ namespace GD.Core.View
         public const string ModelShader = "GD/Model";
         static readonly int BaseId = Shader.PropertyToID("baseColorFactor"), MetallicId = Shader.PropertyToID("metallicFactor"), RoughnessId = Shader.PropertyToID("roughnessFactor"), EmissiveId = Shader.PropertyToID("emissiveFactor"), AoPowerId = Shader.PropertyToID("aoPower");
 
+        static Light sun;   // the key light
+        static bool dimmed;
+        static SphericalHarmonicsL2 probe;   // the world's light while it is dimmed
+        static float mirrored, shine;
         static LightTuning tuned;
         static GlowLevel glow = GlowLevel.Low;
         static Cubemap sky;
@@ -41,6 +45,7 @@ namespace GD.Core.View
             key.color = Hex(t.Sun);
             key.intensity = t.Brightness * t.SunShare;
             key.shadows = LightShadows.None;
+            sun = key;
             var fill = t.Brightness * (1f - t.SunShare);
             RenderSettings.ambientMode = AmbientMode.Custom;   // the probe is made here: the engine's own gradient is only baked by the lighting window
             RenderSettings.ambientProbe = Gradient(Hex(t.Sky) * fill, Hex(t.Equator) * fill, Hex(t.Ground) * fill);
@@ -52,6 +57,26 @@ namespace GD.Core.View
             RenderSettings.reflectionIntensity = t.Reflect;
             RenderSettings.skybox = null;
             return key;
+        }
+
+        /// <summary>Less of the world's light (shares of the ambient, the sun and the reflections) for a room lit by its own lamps, until <see cref="Undim"/>: around one camera's drawing (<see cref="PictureStudio.Around"/>).</summary>
+        public static void Dim(float ambient, float sunShare, float reflect)
+        {
+            if (dimmed) return;
+            dimmed = true;
+            (probe, mirrored, shine) = (RenderSettings.ambientProbe, RenderSettings.reflectionIntensity, sun ? sun.intensity : 0f);
+            RenderSettings.ambientProbe = probe * ambient;
+            RenderSettings.reflectionIntensity = mirrored * reflect;
+            if (sun) sun.intensity = shine * sunShare;
+        }
+
+        public static void Undim()
+        {
+            if (!dimmed) return;
+            dimmed = false;
+            RenderSettings.ambientProbe = probe;
+            RenderSettings.reflectionIntensity = mirrored;
+            if (sun) sun.intensity = shine;
         }
 
         /// <summary>Grades what <paramref name="camera"/> draws: a global volume from Resources/WorldLook.asset with the data's numbers. False when the profile is missing.</summary>

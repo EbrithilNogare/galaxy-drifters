@@ -57,6 +57,12 @@ namespace GD.Core.View
             foreach (var (light, _, _) in made) if (light) light.enabled = on;
         }
 
+        /// <summary>Makes the lamps of a kind (or, <paramref name="but"/>, all the others) shine that many times as strong.</summary>
+        public void Gain(string kind, float times, bool but = false)
+        {
+            foreach (var (light, k, _) in made) if (light && k == kind != but) light.intensity *= times;
+        }
+
         /// <summary>The lamps of a kind whose name goes on with <paramref name="tag"/> (a lab tank's light_gas_&lt;gas&gt;_&lt;level&gt;: kind "gas", tag the gas) take this colour and are on or off.</summary>
         public void Tint(string kind, string tag, Color colour, bool on)
         {

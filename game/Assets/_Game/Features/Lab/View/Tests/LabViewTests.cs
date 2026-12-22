@@ -126,6 +126,14 @@ namespace GD.Features.Lab.View.Tests
         }
 
         [Test]
+        public void TheLampsOverTheMachinesShineOnlyInThePictureAndTheWorldKeepsItsLight()
+        {
+            var hud = Game(out _);
+            var before = RenderSettings.ambientProbe; var spots = Open(hud).Spots;
+            Assert.That((spots.Count > 0, spots.Any(s => s.enabled), RenderSettings.ambientProbe == before), Is.EqualTo((true, false, true)), "off outside the picture");
+        }
+
+        [Test]
         public void TheRoomIsLitByItsLampsAndEachOpenTankByAGlowInItsGasColourAtTheLevelShown()
         {
             var hud = Game(out var root);

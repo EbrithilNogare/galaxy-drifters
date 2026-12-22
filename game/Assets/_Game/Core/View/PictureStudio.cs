@@ -12,6 +12,7 @@ namespace GD.Core.View
     public static class PictureStudio
     {
         static readonly HashSet<Camera> Cameras = new HashSet<Camera>();
+        static readonly Dictionary<Camera, (System.Action Before, System.Action After)> Rounds = new Dictionary<Camera, (System.Action, System.Action)>();
         static float saved = -1f;
 
         public static void Add(Camera camera)
@@ -21,8 +22,12 @@ namespace GD.Core.View
             Cameras.Add(camera);
         }
 
+        /// <summary>What to do right before and right after an added camera draws (a room's own light): the pipeline may draw later in the frame than <see cref="Camera.Render"/> is called.</summary>
+        public static void Around(Camera camera, System.Action before, System.Action after) => Rounds[camera] = (before, after);
+
         public static void Remove(Camera camera)
         {
+            Rounds.Remove(camera);
             if (!Cameras.Remove(camera) || Cameras.Count > 0) return;
             RenderPipelineManager.beginCameraRendering -= Begin;
             RenderPipelineManager.endCameraRendering -= End;
@@ -30,6 +35,7 @@ namespace GD.Core.View
 
         static void Begin(ScriptableRenderContext context, Camera camera)
         {
+            if (Rounds.TryGetValue(camera, out var round)) round.Before();
             if (!Cameras.Contains(camera) || GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset asset || Mathf.Approximately(asset.renderScale, 1f)) return;
             saved = asset.renderScale;
             asset.renderScale = 1f;
@@ -37,6 +43,7 @@ namespace GD.Core.View
 
         static void End(ScriptableRenderContext context, Camera camera)
         {
+            if (Rounds.TryGetValue(camera, out var round)) round.After();
             if (saved < 0f || !Cameras.Contains(camera) || GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset asset) return;
             asset.renderScale = saved;
             saved = -1f;

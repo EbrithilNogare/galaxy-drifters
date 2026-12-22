@@ -54,16 +54,6 @@ textarea{width:100%;margin-top:10px;background:#08131c;color:var(--tx);border:1p
 <script>
 /* TOPICS: one entry per open design question. slots: what is picked (one variant each). variants: id, name, what, build, judge, and either texts {slot: text}, pics [file, label, crop position] or one png per slot (s.img). now: a [file, label] of how it is today. Add a topic = add an entry (and its pictures under pics/). */
 const TOPICS=[
-{id:'lab-light',card:'#302',name:'Lab: how the room is lit',
- q:'Today one even grey light falls on everything, so the room looks flat. Each picture is the real Lab screen, only the lamps differ: first the Lab you start with, then every machine at its top level. Click a picture to make it bigger.',
- now:['now-start.webp','Today'],
- slots:[{id:'light',label:'Pick for the light'}],
- variants:[
- {id:'night',name:'Night shift',pics:[['night-start.webp','Start'],['night-top.webp','Top level']],what:'A dark room. Cool lamps over the tanks, warm ones over the crafter and the queue, one bright lamp over the research table.',build:'About 12 lamps with their own cones, the general light down to an eighth.',judge:'Recommended: the machines and the gas colours stand out most, and it fits the dark industrial look. The spot on the crafter\'s roof is still too bright; I would soften it.'},
- {id:'parts',name:'Three departments',pics:[['parts-start.webp','Start'],['parts-top.webp','Top level']],what:'Each part has its own quiet tint: teal for the gas, warm for the crafter, violet for research.',build:'Two wide lamps per part, the general light down to a third.',judge:'You see at once where one part ends. The teal tints the clear hydrogen a little.'},
- {id:'clean',name:'Clean room',pics:[['clean-start.webp','Start'],['clean-top.webp','Top level']],what:'White light from the ceiling, like a real laboratory; the walls stay dark.',build:'Eight high lamps in two rows, the general light down to under a half.',judge:'The easiest to read, but the closest to today and the least mood.'},
- {id:'side',name:'Side light',pics:[['side-start.webp','Start'],['side-top.webp','Top level']],what:'One strong light from the left, as from a big window, and a weak blue one from the right.',build:'Two lamps outside the room, no sun, the general light down to a quarter.',judge:'Gives the tanks and cabinets the most shape. The middle of the room gets little of it.'}
- ]}
 ];
 const $=id=>document.getElementById(id);
 const say=t=>{$('say').textContent=t;};

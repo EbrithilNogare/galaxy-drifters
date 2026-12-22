@@ -200,6 +200,7 @@ namespace GD.Features.Lab.View
         public string HitAt(float x, float y) => picture?.Hit(x, y);
         /// <summary>The room's lamps (null without a picture).</summary>
         public Lamps Lamps => picture?.Lamps;
+        public IReadOnlyList<Light> Spots => picture?.Spots;
         /// <summary>The box a machine takes on the screen, in the screen's units (x, y from the top left); a zero rect when the model has none.</summary>
         public Rect MachineRect(string id)
         {

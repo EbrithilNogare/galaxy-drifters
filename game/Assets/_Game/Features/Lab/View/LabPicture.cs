@@ -97,6 +97,7 @@ namespace GD.Features.Lab.View
             var slot0 = Node("lab_collector_" + gases[0]); var slot1 = n > 1 ? Node("lab_collector_" + gases[1]) : null;
             Metre = slot0 && slot1 ? Vector3.Distance(slot0.position, slot1.position) / look.SlotMetres : 0f;
             Frame(look);
+            Hang();
         }
 
         /// <summary>How the room is turned in the world the picture shares with the game: by a quarter turn, so the game's sun (data/light.json, the one key light) shines from behind the camera. Facing into it, the camera

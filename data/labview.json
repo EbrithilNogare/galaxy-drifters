@@ -1,4 +1,20 @@
 [
   { "id": "default", "tilt": 45, "fov": 40, "top": 0.01, "bottom": -0.15, "side": -0.2,
-    "slotMetres": 1.5, "liquidGlow": 0.5, "liquidBase": 0.6, "lampGlow": 1 }
+    "slotMetres": 1.5, "liquidGlow": 0.5, "liquidBase": 0.6, "lampGlow": 1,
+    "ambient": 0.18, "sun": 0.15, "reflect": 0.43, "roomLamps": 0, "tankLamps": 1.8,
+    "spots": [
+      { "x": 0.1, "y": 0.3, "up": 3.2, "toX": 0.1, "toY": 0.3, "toUp": 0, "cone": 62, "colour": "#cfe9ff", "light": 1.5 },
+      { "x": 0.1, "y": 0.5, "up": 3.2, "toX": 0.1, "toY": 0.5, "toUp": 0, "cone": 62, "colour": "#cfe9ff", "light": 1.5 },
+      { "x": 0.1, "y": 0.7, "up": 3.2, "toX": 0.1, "toY": 0.7, "toUp": 0, "cone": 62, "colour": "#cfe9ff", "light": 1.5 },
+      { "x": 0.1, "y": 0.9, "up": 3.2, "toX": 0.1, "toY": 0.9, "toUp": 0, "cone": 62, "colour": "#cfe9ff", "light": 1.5 },
+      { "x": 0.15, "y": 0.22, "up": 4.5, "toX": 0.15, "toY": 0.02, "toUp": 1.5, "cone": 70, "colour": "#cfe9ff", "light": 1.9 },
+      { "x": 0.47, "y": 0.42, "up": 7.5, "toX": 0.47, "toY": 0.42, "toUp": 0, "cone": 34, "colour": "#ffd49a", "light": 5 },
+      { "x": 0.41, "y": 0.8, "up": 6, "toX": 0.41, "toY": 0.8, "toUp": 0, "cone": 36, "colour": "#ffd49a", "light": 2.2 },
+      { "x": 0.5, "y": 0.25, "up": 4, "toX": 0.5, "toY": 0.02, "toUp": 1.2, "cone": 48, "colour": "#ffd49a", "light": 2.4 },
+      { "x": 0.83, "y": 0.52, "up": 4.6, "toX": 0.83, "toY": 0.52, "toUp": 0, "cone": 56, "colour": "#b9d4ff", "light": 4 },
+      { "x": 0.72, "y": 0.22, "up": 4, "toX": 0.72, "toY": 0.22, "toUp": 0, "cone": 46, "colour": "#b9d4ff", "light": 2.4 },
+      { "x": 0.93, "y": 0.25, "up": 4, "toX": 0.93, "toY": 0.25, "toUp": 0, "cone": 46, "colour": "#b9d4ff", "light": 2.2 },
+      { "x": 0.45, "y": 0.75, "up": 6, "toX": 0, "toY": 0.45, "toUp": 2, "cone": 75, "colour": "#cfe9ff", "light": 1.1 },
+      { "x": 0.6, "y": 0.75, "up": 6, "toX": 1, "toY": 0.45, "toUp": 2, "cone": 75, "colour": "#cfe9ff", "light": 1.1 }
+    ] }
 ]

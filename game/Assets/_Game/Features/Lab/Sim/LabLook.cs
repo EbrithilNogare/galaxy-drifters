@@ -23,8 +23,20 @@ namespace GD.Features.Lab.Sim
         public float LiquidBase { get; }
         public float LampGlow { get; }
 
+        /// <summary>The room's own light (decisions 2026-12-22, Night shift): the share of the world's ambient, sun and reflections it gets, how much stronger the room's and the tanks' lamps shine than elsewhere,
+        /// and the lamps over the machines.</summary>
+        public float Ambient { get; }
+        public float Sun { get; }
+        public float Reflect { get; }
+        public float RoomLamps { get; }
+        public float TankLamps { get; }
+        public LabSpot[] Spots { get; }
+
         public LabLook(Fields f)
         {
+            Ambient = Share(f, "ambient", 1f); Sun = Share(f, "sun", 1f); Reflect = Share(f, "reflect", 1f); RoomLamps = Share(f, "roomLamps", 5f); TankLamps = Share(f, "tankLamps", 5f);
+            Spots = f.Records("spots", s => new LabSpot(s));
+            if (Spots.Length > 16) throw f.Bad("spots", $"has {Spots.Length} lamps, at most 16: with the room's own and the tanks' a camera draws 32");
             Id = f.String("id"); Tilt = f.Float("tilt"); Fov = f.Float("fov"); Top = f.Float("top"); Bottom = f.Float("bottom"); Side = f.Float("side");
             SlotMetres = f.Float("slotMetres"); LiquidGlow = f.Float("liquidGlow"); LiquidBase = f.Float("liquidBase"); LampGlow = f.Float("lampGlow");
             if (!(SlotMetres > 0f && SlotMetres <= 20f)) throw f.Bad("slotMetres", $"is {SlotMetres}, must be above 0 and at most 20");
@@ -37,12 +49,42 @@ namespace GD.Features.Lab.Sim
             if (!(Side >= -0.5f && Side <= 0.3f)) throw f.Bad("side", $"is {Side}, must be -0.5 to 0.3");
         }
 
+        internal static float Share(Fields f, string name, float most, float least = 0f)
+        {
+            var v = f.Float(name);
+            return v >= least && v <= most ? v : throw f.Bad(name, $"is {v}, must be {least} to {most}");
+        }
+
         public static Topic<LabLook> Topic() => new Topic<LabLook>("labview", f => new LabLook(f));
 
         public static LabLook Of(DataSet data)
         {
             foreach (var e in data.Get(Topic())) if (e.Id == Default) return e;
             throw new DataException(new[] { "labview.json: no entry \"default\"" });
+        }
+    }
+
+    /// <summary>A lamp over the Lab: where it hangs and what it points at (<see cref="X"/> across from the left wall and <see cref="Y"/> from the back wall as shares of the room, Up in metres), how wide its cone
+    /// is (degrees), its colour (#rrggbb) and how much light arrives where it points.</summary>
+    public sealed class LabSpot
+    {
+        public float X { get; }
+        public float Y { get; }
+        public float Up { get; }
+        public float ToX { get; }
+        public float ToY { get; }
+        public float ToUp { get; }
+        public float Cone { get; }
+        public string Colour { get; }
+        public float Light { get; }
+
+        public LabSpot(Fields f)
+        {
+            X = LabLook.Share(f, "x", 1f); Y = LabLook.Share(f, "y", 1f); Up = LabLook.Share(f, "up", 20f, 1f);
+            ToX = LabLook.Share(f, "toX", 1f); ToY = LabLook.Share(f, "toY", 1f); ToUp = LabLook.Share(f, "toUp", 5f);
+            Cone = LabLook.Share(f, "cone", 170f, 1f); Colour = f.String("colour"); Light = LabLook.Share(f, "light", 20f);
+            if (Colour.Length != 7 || Colour[0] != '#') throw f.Bad("colour", $"is \"{Colour}\", must be #rrggbb");
+            if (Up <= ToUp) throw f.Bad("up", $"is {Up}, must be above toUp {ToUp}");
         }
     }
 }
