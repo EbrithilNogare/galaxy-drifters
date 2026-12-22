@@ -2,9 +2,17 @@
 # 1 unit = 1 grid cell. A station lies under the play plane (its top at TOP), so ships fly over it. Its dock is a landing deck
 # of at least 20 cells with the anchor `dock`. Everything that repeats is a library part placed as copies.
 import math, random
-from kit import part_def, chamfer_rect, offset_poly
+import catalog, kit
+from kit import chamfer_rect, offset_poly
 from shipkit import hexagon
-from catalog import draw
+
+def _panels(f, area=1.0):
+    """Every big face of a station that faces up is a flat panel (one shade, never a smoky fade); tanks and domes stay round."""
+    def fn(b): b.panels = area; return f(b)
+    return fn
+
+def draw(mid, group, f, **kw): catalog.draw(mid, group, _panels(f), **kw)
+def part_def(name, f, **kw): return kit.part_def(name, _panels(f, .02), **kw)   # smaller: a truss is one short part placed stretched
 
 TOP = -1.5     # the top of every station, under the keels of the ships flying over it
 

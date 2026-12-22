@@ -49,7 +49,9 @@ def hull_ring(tbl, y, w, zwmin):
 
 def tier_hull(b, S, tbl, zwmin=.85):
     with b.flat():    # hull panels: one AO value each, or the ledge and roof fade from dark to light like smoke (check_model aograd)
-        return Loft(b, S.body[0], [y for y, _ in tbl], lambda y, x0, w: hull_ring(tbl, y, w, zwmin), BODY_MATS)
+        H = Loft(b, S.body[0], [y for y, _ in tbl], lambda y, x0, w: hull_ring(tbl, y, w, zwmin), BODY_MATS)
+    ledge_door(b, S, AIRLOCK[S.id])
+    return H
 
 def upper_outline(tbl):
     """The outline of the upper hull (floors 2 and up) for deck_core."""
@@ -78,11 +80,15 @@ def spine(b, H, y0, y1, w, h):
 def sensor(b, x, y, z, r=.3, h=.35):
     b.lathe((x, y, z), (x, y, z + h), [(0, r), (.4, r * .93), (1, r * .35)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')
 
-def hatch(b, S, x, y, z, m=3.2):
-    """A crew airlock hatch seen from above (on a ledge or a roof)."""
-    decal_rect(b, (x, y, z + .004), (S.u(m), S.u(m)), (0, 0, 1), 'hazard')
-    decal_rect(b, (x, y, z + .010), (S.u(m - 1), S.u(m - 1)), (0, 0, 1), 'metal_black')      # layers .006 apart: still apart in a Hush chunk
-    decal_rect(b, (x, y - S.u(m) * .8, z + .016), (.06, .06), (0, 0, 1), 'lamp_y')
+# where each ship's airlock is (y of the chamber's middle, right side): between pods, struts and rooms, so its outer door opens into space
+AIRLOCK = {'mids': -.4, 'midt': .4, 'bigs': 4.15, 'bigt': 0, 'max': .3, 'maxs': -.1, 'maxt': .25}
+
+def ledge_door(b, S, y):
+    """The airlock's outer door seen from above: a hazard frame and a dark door on the outer rim of the ledge, a red lamp."""
+    x = span(S.body[0], y)[1] - S.u(1.3)
+    decal_rect(b, (x, y, LEDGE + .024), (S.u(1.9), S.u(2.8)), (0, 0, 1), 'hazard')
+    decal_rect(b, (x + S.u(.2), y, LEDGE + .030), (S.u(1.5), S.u(1.9)), (0, 0, 1), 'metal_black')      # layers .006 apart: still apart in a Hush chunk
+    decal_rect(b, (x - S.u(.75), y, LEDGE + .036), (.05, .05), (0, 0, 1), 'lamp_r')
 
 def stern(b, S, H, tbl, y0, hw):
     """The stern: a raised radiator block over the engine rooms (colour 1), the engine frame on the stern face and an empty socket for every thruster."""
@@ -323,8 +329,9 @@ def deck(b, S, f, cfg):
         pod_room(K, S, poly, kr, 1, f, cfg.get('guns', ()), cuts)
         pod_room(K, S, poly, kl, -1, f, [(-gx, gy) for gx, gy in cfg.get('guns', ())], cuts)
     if f == 0 and S.bars: strut_corridors(K, S, b)
-    if f == 0 and cfg.get('airlock') is not None:
-        for sx in (-1, 1): P.airlock(sx * ledge_x(cfg['tbl'], cfg['airlock'], S), cfg['airlock'], 1.8, 2.2)
+    if f == 0:
+        y = AIRLOCK[S.id]; xo = min(wall(y - .2), wall(y + .2))
+        P.airlock_room(max(sw + u(.2) if y < hy + .42 else 0, xo - u(3.0)), xo, y - .19, y + .19)
     engine_room(K, S, 'cool' if f == 0 else 'warm')
     if f == 0: lab_front_props(K, S)
     cfg['extra'](K, f)
@@ -429,7 +436,7 @@ def midt_extra(K, f):
     P, u = K.P, K.u
     ys = (2.6, 1.6, .6, -.4, -1.4, -2.4)
     if f == 0:
-        crate_rows(P, (2.0,), ys); crate_rows(P, (-2.0,), ys, m='mod_cargo')
+        crate_rows(P, (2.0,), [y for y in ys if y != .6]); crate_rows(P, (-2.0,), ys, m='mod_cargo')
         rb(P, K, 4.2, 3.6, 'suits', 1.0, 2.2); lb(P, K, 4.2, 3.6, 'lockers', .6, 2.0)
         P.lamps(-1.8, -2.9, 1.8, 3.1, 'cool', 8)
     else:
@@ -448,10 +455,6 @@ def midt_people(b, S, f): crowd(b, S, f, MIDT_CFG['spots'])
 def clamp_pods(S, tbl_poly_x, pods):
     """Pods that overlap the body: their inner edge starts at the body's inner wall, so the deck shows one wall, not two."""
     return [[(max(x, tbl_poly_x), y) for x, y in poly] for poly in pods]
-
-def ledge_x(tbl, y, S):
-    w = span(S.body[0], y)[1]; wu = lerp_table(tbl, y)[2]
-    return (w + wu) / 2
 
 # ================================================================= BIG SPEED
 # The delta: a long dagger body holding the 3 x 7 grid, a swept wing either side (one deck) with a gun nacelle on it (two decks) and a fin on its
@@ -528,8 +531,6 @@ def bigt_hull(b, S):
     plates(b, H, tbl, .15, [(3.8, 1.8), (1.6, -.4), (-.6, -2.6), (-2.8, -4.2)])
     with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 8.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -3.9, 1.0)
-    for sx in (-1, 1):
-        hatch(b, S, sx * ledge_x(tbl, .5, S), .5, LEDGE + .02)
     def side():
         for poly in S.pods: pod_loft(b, [(max(x, 3.3), y) for x, y in poly], BIGT_TOP, inset=.22)
     b.sym(side)
@@ -544,7 +545,7 @@ def bigt_extra(K, f):
     P, u = K.P, K.u
     ys = (3.2, 2.2, 1.2, .2, -.8, -1.8, -2.8, -3.6)
     if f == 0:
-        crate_rows(P, (2.7,), ys); crate_rows(P, (-2.7,), ys, m='mod_cargo')
+        crate_rows(P, (2.7,), [y for y in ys if y != .2]); crate_rows(P, (-2.7,), ys, m='mod_cargo')
         rb(P, K, 5.2, 4.7, 'suits', 1.0, 2.2); lb(P, K, 5.2, 4.7, 'lockers', .6, 2.0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'cool', 8)
     else:
@@ -553,7 +554,7 @@ def bigt_extra(K, f):
         P.holo_table(0, 5.6, 1.1); P.console(-.7, 5.2, 0); P.console(.7, 5.2, 0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
 
-BIGT_CFG = dict(podf=1, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.0, 2.0, 0, -2.0, -4.0), extra=bigt_extra, airlock=.5,
+BIGT_CFG = dict(podf=1, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.0, 2.0, 0, -2.0, -4.0), extra=bigt_extra,
                 spots={0: [(2.2, 4.2), (-2.2, 1.0), (1.0, -3.95)], 1: [(0, 5.3), (-2.0, -1.0)]})
 def bigt_floor(b, S, f):
     BIGT_CFG['tbl'] = TBL(S, BIGT_ROWS, .7); BIGT_CFG['guns'] = BIGT_GUNS
@@ -579,8 +580,6 @@ def max_hull(b, S):
         portholes(b, H, i, j, 3.5, -2.0, 4, .35, .6)
     plates(b, H, tbl, .6, [(3.7, 1.4), (1.2, -1.2), (-1.4, -2.9)])
     stern(b, S, H, tbl, -3.5, 1.2)
-    for sx in (-1, 1):
-        hatch(b, S, sx * ledge_x(tbl, .5, S), .5, LEDGE + .02)
     def side():
         struts(b, S, .55)
         for poly in S.pods: pod_loft(b, poly, MAX_TOP, inset=.3)
@@ -605,7 +604,7 @@ def max_extra(K, f):
         P.holo_table(0, 5.6, 1.2); P.console(-.8, 5.2, 0); P.console(.8, 5.2, 0)
         P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
 
-MAX_CFG = dict(podf=2, kinds={0: [('guns', 'guns')], 1: [('mag', 'mag')]}, ribs=(3.8, 2.4, .2, -1.2, -3.0), extra=max_extra, airlock=.5,
+MAX_CFG = dict(podf=2, kinds={0: [('guns', 'guns')], 1: [('mag', 'mag')]}, ribs=(3.8, 2.4, .2, -1.2, -3.0), extra=max_extra,
                spots={0: [(2.6, 1.2), (-2.4, 3.0), (0, -4.2)], 1: [(0, 5.2), (-2.4, 1.0)]})
 def max_floor(b, S, f):
     MAX_CFG['tbl'] = TBL(S, MAX_ROWS, .7); MAX_CFG['guns'] = MAX_GUNS[:8]
@@ -676,8 +675,6 @@ def maxt_hull(b, S):
     plates(b, H, tbl, .15, [(4.9, 2.4), (2.1, -.5), (-.8, -3.2), (-3.4, -5.0)])
     with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 10.0), (0, 0, 1), 'metal_black')
     stern(b, S, H, tbl, -4.7, 1.2)
-    for sx in (-1, 1):
-        hatch(b, S, sx * ledge_x(tbl, .5, S), .5, LEDGE + .02)
     def side():
         struts(b, S, .55)
         for poly in S.pods: pod_loft(b, poly, MAXT_TOP, inset=.24)
@@ -693,7 +690,7 @@ def maxt_extra(K, f):
     P, u = K.P, K.u
     ys = (4.2, 3.2, 2.2, 1.2, .2, -.8, -1.8, -2.8, -3.8, -4.6)
     if f == 0:
-        crate_rows(P, (3.05,), ys); crate_rows(P, (-3.05,), ys, m='mod_cargo')
+        crate_rows(P, (3.05,), [y for y in ys if y != .2]); crate_rows(P, (-3.05,), ys, m='mod_cargo')
         rb(P, K, 7.0, 5.9, 'suits', 1.0, 2.2); lb(P, K, 7.0, 5.9, 'lockers', .6, 2.0)
         P.lamps(-3.0, -4.7, 3.0, 4.9, 'cool', 8)
     elif f == 1:
@@ -707,7 +704,7 @@ def maxt_extra(K, f):
         P.lamps(-3.0, -4.7, 3.0, 4.9, 'cool', 8)
 
 MAXT_CFG = dict(podf=2, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')], 1: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.4, 2.2, 0, -2.2, -4.4),
-                extra=maxt_extra, airlock=.5,
+                extra=maxt_extra,
                 spots={0: [(2.8, 5.5), (-2.8, 1.0), (0, -5.1)], 1: [(0, 6.5), (-2.7, -1.0)], 2: [(0, 6.6), (2.6, 2.0)]})
 def maxt_floor(b, S, f):
     MAXT_CFG['tbl'] = TBL(S, MAXT_ROWS, .7); MAXT_CFG['guns'] = MAXT_GUNS

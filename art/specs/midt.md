@@ -37,7 +37,7 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 ## Measured
 
 - Size: 8.5 x 11.46 x 2.34 cells (across x along x height); lowest z -0.45, highest z 1.89.
-- Triangles: 1172.
+- Triangles: 1178.
 - Materials by surface area: `paint_base_dark` 34%, `metal_dark` 24%, `paint_base` 14%, `paint_1` 10%, `paint_1_dark` 9%, `metal_mid` 7%, `metal_black` 1%.
 - Anchors: engine x2, laser x4.
 ### Top view (front = top row, one character = 0.94 x 0.95 cells, left = -x)
@@ -63,7 +63,7 @@ Paint map of what is seen from above:
 bcababacb
 bccb.bccb
 .d.....d.
-bccb.bccb
+bccb.bjcb
 bcababacb
 d.cb.bc.d
 bccb.bccb
@@ -71,7 +71,7 @@ bccb.bccb
 bcdabadcb
 ....d....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `j` = `hazard`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (0.00, -4.70, 1.03)
@@ -84,8 +84,8 @@ Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid
 ### Lit faces (the only glow)
 - `laser_glow`: 8 faces, e.g. (-3.6,3.5) (-3.5,3.5) (3.5,3.5) (3.6,3.5) (-3.6,-1.0) (-3.5,-1.0) (3.5,-1.0) (3.6,-1.0)
 - `lamp_y`: 4 faces, e.g. (-2.6,1.9) (2.6,1.9) (-2.6,-2.5) (2.6,-2.5)
+- `lamp_r`: 3 faces, e.g. (-4.0,3.4) (2.1,0.4) (-4.0,-4.0)
 - `lamp_g`: 2 faces, e.g. (4.0,3.4) (4.0,-4.0)
-- `lamp_r`: 2 faces, e.g. (-4.0,3.4) (-4.0,-4.0)
 - `engine_glow`: 2 faces, e.g. (0.0,-5.6) (0.0,-5.6)
 - `lamp_b`: 1 faces, e.g. (0.0,4.9)
 <!-- measured:end -->

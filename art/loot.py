@@ -51,6 +51,7 @@ def pieces(objs, cuts, seed):
                 except Exception: pass
         bmesh.ops.dissolve_degenerate(p, dist=1e-5, edges=p.edges[:])       # slivers of the cap fill
         bmesh.ops.delete(p, geom=[f for f in p.faces if f.calc_area() < 2e-5], context='FACES')   # and the slivers that stay (the Hush shrinks chunks to a third)
+        bmesh.ops.delete(p, geom=[v for v in p.verts if not v.link_faces], context='VERTS')      # points the cut left behind
         cutf = {f for f in cutf if f.is_valid}
         bmesh.ops.recalc_face_normals(p, faces=p.faces[:])                  # the cap faces wound like their neighbours,
         kit.outward_solids(p)                                                # every closed piece facing out

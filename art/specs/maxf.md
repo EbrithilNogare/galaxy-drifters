@@ -44,18 +44,18 @@ Paint map of what is seen from above:
 ```
 .....aa.....
 cbc.daad.cbc
-g.gcakaacg.g
+g.gcajaacg.g
 cbdab.abadbc
 cbcab.abacbc
 ...dbeabd...
-...lbhhbl...
+....bhhb....
 cbcab.abacbc
 cbcdbeabdcbc
 ddda.ba.ad.d
 cbcda.aadcbc
 .....dd.....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `e` = `paint_base_dark`, `g` = `metal_dark`, `h` = `paint_2`, `k` = `metal_light`, `l` = `lamp_y`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `e` = `paint_base_dark`, `g` = `metal_dark`, `h` = `paint_2`, `j` = `metal_light`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (-0.50, -5.20, 1.03)
@@ -81,9 +81,9 @@ Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid
 
 ### Lit faces (the only glow)
 - `laser_glow`: 32 faces, e.g. (-6.3,5.9) (-6.1,5.9) (-4.6,5.9) (-4.4,5.9) (4.4,5.9) (4.6,5.9) (6.1,5.9) (6.3,5.9) (-6.3,3.9) (-6.1,3.9) ...
-- `lamp_y`: 6 faces, e.g. (-3.7,3.2) (3.7,3.2) (-2.7,-0.1) (2.7,-0.1) (-3.7,-3.1) (3.7,-3.1)
+- `lamp_r`: 4 faces, e.g. (-6.6,5.5) (-2.7,0.5) (2.7,0.5) (-6.6,-4.6)
+- `lamp_y`: 4 faces, e.g. (-3.7,3.2) (3.7,3.2) (-3.7,-3.1) (3.7,-3.1)
 - `engine_glow`: 4 faces, e.g. (-0.5,-6.1) (-0.5,-6.1) (0.5,-6.1) (0.5,-6.1)
 - `lamp_g`: 2 faces, e.g. (6.6,5.5) (6.6,-4.6)
-- `lamp_r`: 2 faces, e.g. (-6.6,5.5) (-6.6,-4.6)
 - `lamp_b`: 1 faces, e.g. (0.0,4.2)
 <!-- measured:end -->

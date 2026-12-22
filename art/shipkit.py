@@ -122,6 +122,18 @@ class Loft:
         return best
 
 # ---------------------------------------------------------------- slots: the hull only carries mounts and anchors
+def hull_door(b, S, lo, hi, y, w=2.0):
+    """The airlock's outer door on the hull's shoulder: lo(y), hi(y) -> (x, z) of the shoulder panel's lower and upper edge; a hazard frame, a dark door, a lamp."""
+    def strip(wm, k0, k1, off, m):
+        hw = S.u(wm) / 2; p = []
+        for yy, ks in ((y - hw, (k0, k1)), (y + hw, (k1, k0))):
+            (x0, z0), (x1, z1) = lo(yy), hi(yy)
+            p += [(x0 + (x1 - x0) * k, yy, z0 + (z1 - z0) * k) for k in ks]
+        (x0, z0), (x1, z1) = lo(y), hi(y); L = math.hypot(x1 - x0, z1 - z0); sg = 1 if x0 > 0 else -1
+        n = (abs(z1 - z0) / L * sg, 0, abs(x1 - x0) / L)
+        b.decal([(x + n[0] * off, yy, z + n[2] * off) for x, yy, z in p], m, n)
+    strip(w, .06, .94, .004, 'hazard'); strip(w - .6, .16, .84, .010, 'metal_black'); strip(.5, .40, .60, .016, 'lamp_r')
+
 def hexagon(r, cx=0, cy=0, phase=0.0):
     return [(cx + r * math.cos(phase + k * math.pi / 3), cy + r * math.sin(phase + k * math.pi / 3)) for k in range(6)]
 
@@ -677,14 +689,20 @@ class Props:
             s.box(0, 0, w * .7, d * .6, .25, s.M, z=h, top=glow or s.L)
             for dx in (-w * .3, w * .3): s.box(dx, d / 2 + .1, .35, .35, h * .8, s.DK)
             s.face(0, -d / 2 - .003, h * .7, w * .6, .08, s.GLOW); s.face(-w / 2 + .35, -d / 2 - .003, h - .2, .4, .25, s.Y); s.face(w / 2 - .35, -d / 2 - .003, h - .2, .4, .25, s.Y)
-    def airlock(s, x, y, w=3.0, d=3.0):
-        """An airlock on the deck under a roof hatch: a hazard floor, a ladder, red lights."""
-        u = s.u
-        decal_rect(s.b, (x, y, s.z + .008), (u(w), u(d)), (0, 0, 1), 'hazard')          # over the floor's own lines (.004)
-        decal_rect(s.b, (x, y, s.z + .010), (u(w - .6), u(d - .6)), (0, 0, 1), 'metal_black')
-        for dx in (-.3, .3):
-            s.b.box(x + u(dx), y, s.z, u(.08), u(.08), u(4.5), s.Y)
-        s.b.anchor('light_red', (x, y, s.z + s.u(3.0)))
+    def airlock_room(s, xi, xo, y0, y1, h=2.72, w=1.4):
+        """The airlock (user, 2026-12: ships are left at the hull's edge, never through the roof): a sealed chamber between the wall beside the corridor (x xi) and
+        the hull (x xo, the inner face of its wall), from y0 to y1, an inner door to the corridor and an outer door in the hull, a hazard floor, one red lamp."""
+        u = s.u; ym = (y0 + y1) / 2; e = 1 if xo > xi else -1; x0, x1 = xi + e * u(.15), xo
+        s.wall_y(xi, y0, y1, h=h, gaps=[(ym, w)]); s.door(xi, ym, 90, w=w)
+        for y in (y0, y1): s.wall_x(y, x0, x1, h=h)
+        xm, wd, d = (x0 + x1) / 2, abs(x1 - x0), abs(y1 - y0) - u(.34)
+        decal_rect(s.b, (xm, ym, s.z + .008), (wd - u(.04), d), (0, 0, 1), 'hazard')
+        decal_rect(s.b, (xm, ym, s.z + .010), (wd - u(.34), d - u(.3)), (0, 0, 1), 'metal_black')
+        s.b.box(xi, ym, s.z, u(.1), u(w - .1), u(2.2), s.M, top=s.L)                       # both doors are shut: an airlock is sealed
+        with s._at(x1 - e * u(.12), ym, 90):
+            for k in (-1, 1): s.box(k * (w / 2 + .12), 0, .24, .24, 2.5, s.Y)
+            s.box(0, 0, w, .16, 2.3, s.M, top=s.L); s.box(0, 0, w + .5, .24, .2, s.Y, z=2.5)
+        s.b.anchor('light_red', (xm, ym, s.z + u(3.0)))
     @part
     def drone(s, x, y, rot=0):
         """A repair drone on its pad."""

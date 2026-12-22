@@ -21,7 +21,7 @@ Textures, round caps, smooth shading, a glowing hull.
 ## Measured
 
 - Size: 7.88 x 7.71 x 1.78 cells (across x along x height); lowest z -0.4, highest z 1.38.
-- Triangles: 792.
+- Triangles: 790.
 - Materials by surface area: `paint_base_dark` 31%, `metal_dark` 22%, `paint_base` 15%, `paint_1_dark` 12%, `paint_1` 8%, `metal_mid` 7%, `paint_2` 2%, `metal_black` 1%.
 - Anchors: engine x1, laser x2.
 ### Top view (front = top row, one character = 0.66 x 0.64 cells, left = -x)
@@ -32,7 +32,7 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.40 up in steps of 0.20
 665777777566
 99676..77699
 77677..77677
-..677....6..
+..677...76..
 66676..77666
 66667..75666
 665787787566
@@ -49,13 +49,13 @@ bd.b.ja.b.db
 ..ecj...ce..
 bcbddfadcbcb
 ddec....cedd
-pgecb..bcego
+ogecb..bcegp
 bd.c....c.db
 ...b..a.b...
 .....gh.....
 .....ee.....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1_dark`, `c` = `paint_1`, `d` = `paint_2`, `e` = `metal_mid`, `f` = `paint_base_dark`, `g` = `metal_dark`, `h` = `metal_black`, `i` = `window_glass`, `j` = `metal_light`, `o` = `lamp_g`, `p` = `lamp_r`.
+Key: `a` = `paint_base`, `b` = `paint_1_dark`, `c` = `paint_1`, `d` = `paint_2`, `e` = `metal_mid`, `f` = `paint_base_dark`, `g` = `metal_dark`, `h` = `metal_black`, `i` = `window_glass`, `j` = `metal_light`, `o` = `lamp_r`, `p` = `lamp_g`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (0.00, -3.20, 0.34)
@@ -63,10 +63,10 @@ Key: `a` = `paint_base`, `b` = `paint_1_dark`, `c` = `paint_1`, `d` = `paint_2`,
 - `laser_1` at (3.25, 1.25, 1.16)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 5 faces, e.g. (-2.5,0.8) (2.5,0.8) (-2.5,-0.9) (2.5,-0.9) (1.5,-2.6)
+- `lamp_y`: 4 faces, e.g. (-2.5,0.8) (2.5,0.8) (-2.5,-0.9) (2.5,-0.9)
 - `laser_glow`: 4 faces, e.g. (-3.3,2.5) (-3.2,2.5) (3.2,2.5) (3.3,2.5)
+- `lamp_r`: 2 faces, e.g. (2.0,0.2) (-3.7,-1.4)
 - `lamp_b`: 1 faces, e.g. (0.0,2.3)
 - `lamp_g`: 1 faces, e.g. (3.7,-1.4)
-- `lamp_r`: 1 faces, e.g. (-3.7,-1.4)
 - `engine_glow`: 1 faces, e.g. (0.0,-4.1)
 <!-- measured:end -->

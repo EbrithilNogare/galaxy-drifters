@@ -407,4 +407,7 @@ for sp, (ship, station) in SPECIES.items():
     for role in ROLES:
         draw('%s_%s' % (sp, role), 'alien', ship(role), role)
 for sp, (ship, station) in SPECIES.items():
-    draw('astation_' + sp, 'astation', station)
+    def flat_station(b, station=station, sp=sp):
+        if sp != 'oolm': b.panels = 1.0                  # big plates are one shade each; Oolm's are round and stay smooth
+        return station(b)
+    draw('astation_' + sp, 'astation', flat_station)

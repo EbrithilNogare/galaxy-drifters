@@ -28,7 +28,7 @@ Textures, round caps, smooth shading, a glowing hull.
 | Mess and lounge for 5 | body, left strip, middle (y 0.06..0.57) | a sofa for three on the outer wall, a table in front of it with a stool at each end: five seats |
 | Galley | body, left strip, middle (y -0.76..0.0) | a galley counter (cooker, sink, cupboards) on the outer wall, warm light |
 | Small gym | body, left strip, rear (y -1.6..-1.06) | a treadmill and a weight bench |
-| Crew lockers, suits, airlock | body, right strip, middle (y -0.12..0.57) | the airlock under the roof hatch (ladder, red light), suits and lockers on the outer wall |
+| Crew lockers, suits, airlock | body, right strip, middle (y -0.15..0.57) | the airlock: a sealed chamber at the hull (y -0.15..0.20) with a door to the corridor and one in the hull's shoulder, red light; suits and lockers on the outer wall before it |
 | Maintenance workshop | body, right strip, middle (y -0.76..-0.18) | a workbench, a tool wall, a repair drone on its pad |
 | Life support | body, right strip, rear (y -1.6..-1.06) | air and water recycler (a machine), pipe walls |
 | Captain's cabin, 1 bed | right pod, front (y 0.9..1.33) | a bed, a desk with a stool, a locker |
@@ -89,10 +89,10 @@ Key: `a` = `paint_base`, `b` = `paint_1_dark`, `c` = `paint_1`, `d` = `metal_mid
 - `laser_0` at (0.00, 2.60, 1.16)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 5 faces, e.g. (-1.3,0.7) (1.3,0.7) (0.7,-0.1) (-1.3,-0.9) (1.3,-0.9)
+- `lamp_y`: 4 faces, e.g. (-1.3,0.7) (1.3,0.7) (-1.3,-0.9) (1.3,-0.9)
+- `lamp_r`: 2 faces, e.g. (-1.9,1.2) (1.0,0.0)
 - `laser_glow`: 2 faces, e.g. (-0.1,3.8) (0.1,3.8)
 - `lamp_b`: 1 faces, e.g. (0.0,1.2)
 - `lamp_g`: 1 faces, e.g. (1.8,1.2)
-- `lamp_r`: 1 faces, e.g. (-1.9,1.2)
 - `engine_glow`: 1 faces, e.g. (0.0,-4.1)
 <!-- measured:end -->

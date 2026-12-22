@@ -679,6 +679,7 @@ class B:
         s.radial = None  # a centre (x, y, z): every normal points away from it (a ball: planets, suns), instead of smooth by angle
         s.smooth = None  # smooth-by-angle in degrees for this mesh; None = SMOOTH (the kit's one default), 0 = flat (see shade)
         s.clip_ok = []   # (first, end) face ranges drawn inside allow_clip(): sunk in on purpose, the checker lets them cut other parts
+        s.panels = None  # cells²: every face facing up at least this big is drawn as in flat(), without wrapping the code (big stations: art/stations.py); None = only flat() blocks
         s.flat_ok = []   # (first, end) face ranges drawn inside flat(): hull panels, every edge of theirs hard whatever its angle
 
     def vert(s, p):
@@ -961,9 +962,12 @@ class B:
                 for i in range(a, e): bm.faces[i][ok] = 1
         for i, n in s.decals:
             if bm.faces[i].normal.dot(n) < 0: bm.faces[i].normal_flip()
-        flat = bm.faces.layers.int.new('flat') if s.flat_ok else None
+        flat = bm.faces.layers.int.new('flat') if s.flat_ok or s.panels else None
         for a, e in s.flat_ok:
             for i in range(a, e): bm.faces[i][flat] = 1
+        if s.panels:
+            for f in bm.faces:
+                if f.normal.z > .45 and f.calc_area() >= s.panels: f[flat] = 1
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)   # welded, so smooth faces share their normals
         loose = [v for v in bm.verts if not v.link_faces]           # points of faces left out (a ball's far side)
         if loose: bmesh.ops.delete(bm, geom=loose, context='VERTS')

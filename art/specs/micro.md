@@ -21,7 +21,7 @@ Textures, round caps, smooth shading, a glowing hull.
 ## Measured
 
 - Size: 6 x 7.52 x 1.87 cells (across x along x height); lowest z -0.4, highest z 1.47.
-- Triangles: 758.
+- Triangles: 754.
 - Materials by surface area: `paint_base_dark` 27%, `metal_dark` 26%, `paint_base` 16%, `paint_1_dark` 11%, `paint_1` 8%, `metal_mid` 6%, `paint_2` 2%, `paint_2_dark` 1%.
 - Anchors: engine x1, laser x1.
 ### Top view (front = top row, one character = 0.6 x 0.63 cells, left = -x)
@@ -30,7 +30,7 @@ Height map: `.` empty, `0`..`9` = highest point from z -0.40 up in steps of 0.21
 4.552255.4
 44.6666.44
 5566886655
-..667766..
+..6677665.
 6666996666
 ..669966..
 ..666666..
@@ -47,7 +47,7 @@ e.c..a.c.e
 e.cbiabc.e
 d.hbddbc.d
 ebcbgdbcbe
-..he...k..
+..he...h..
 cbcbeabcbc
 ...b..bc..
 ebcb..bcbe
@@ -55,17 +55,17 @@ ebcb..bcbe
 ....gg....
 ....dd....
 ```
-Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `e` = `paint_2`, `g` = `metal_dark`, `h` = `window_glass`, `i` = `metal_light`, `k` = `hazard`.
+Key: `a` = `paint_base`, `b` = `paint_1`, `c` = `paint_1_dark`, `d` = `metal_mid`, `e` = `paint_2`, `g` = `metal_dark`, `h` = `window_glass`, `i` = `metal_light`.
 
 ### Anchors (x, y, z in cells)
 - `engine_0` at (0.00, -3.20, 0.34)
 - `laser_0` at (0.00, 0.30, 1.25)
 
 ### Lit faces (the only glow)
-- `lamp_y`: 5 faces, e.g. (-2.7,3.3) (2.7,3.3) (-2.6,1.2) (2.6,1.2) (1.4,-0.1)
+- `lamp_y`: 4 faces, e.g. (-2.7,3.3) (2.7,3.3) (-2.6,1.2) (2.6,1.2)
+- `lamp_r`: 2 faces, e.g. (1.7,1.2) (-2.7,0.3)
 - `laser_glow`: 2 faces, e.g. (-0.1,1.5) (0.1,1.5)
 - `lamp_b`: 1 faces, e.g. (0.0,1.5)
 - `lamp_g`: 1 faces, e.g. (2.7,0.3)
-- `lamp_r`: 1 faces, e.g. (-2.7,0.3)
 - `engine_glow`: 1 faces, e.g. (0.0,-4.1)
 <!-- measured:end -->

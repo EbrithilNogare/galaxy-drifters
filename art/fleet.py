@@ -5,7 +5,7 @@ import math
 import bpy
 import kit
 from kit import B, part_def, tri_count
-from shipkit import (Ship, deck_core, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
+from shipkit import (Ship, deck_core, hull_door, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
                      decal_rect, bridge, portholes, greeble, Props, place_lab, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
 
 POD_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_1', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
@@ -65,10 +65,10 @@ def maxf_hull(b, S):
         portholes(b, H, i, j, -1.1, -2.3, 3, .35, .6)
         bridge(b, H, i, j, 5.4, 3.9, 3, .35, .6)
     for sx in (-1, 1):                                                                    # crew airlocks on the ledges at the waist, seen from above
-        x = sx * 2.65
-        decal_rect(b, (x, .45, LEDGE + .028), (S.u(3.6), S.u(3.6)), (0, 0, 1), 'hazard')
-        decal_rect(b, (x, .45, LEDGE + .036), (S.u(2.6), S.u(2.6)), (0, 0, 1), 'metal_black')     # .008 over the hazard: still apart when the Hush shrinks it
-        decal_rect(b, (x, -.1, LEDGE + .03), (.06, .06), (0, 0, 1), 'lamp_y')
+        w = span(S.body[0], .45)[1] - S.u(1.3)
+        decal_rect(b, (sx * w, .45, LEDGE + .028), (S.u(1.9), S.u(2.8)), (0, 0, 1), 'hazard')
+        decal_rect(b, (sx * (w + S.u(.2)), .45, LEDGE + .036), (S.u(1.5), S.u(1.9)), (0, 0, 1), 'metal_black')     # .008 over the hazard: still apart when the Hush shrinks it
+        decal_rect(b, (sx * (w - S.u(.75)), .45, LEDGE + .044), (.05, .05), (0, 0, 1), 'lamp_r')
 
     # engine house: a raised block over the engine slots with a radiator deck in colour 1
     with b.flat():
@@ -207,10 +207,10 @@ def maxf_floor(b, S, f):
                 for e in (-1, 1):
                     low_wall(wall(sy) + .14, sy + e * .26, 4.0, sy + e * .26, .3)
                 P.door(wall(sy) - u(.3), sy, 90, w=3.0)
-            # along the side: space suits, lockers, an airlock under the roof hatch, terminals, the stairs up, power cells
+            # along the side: space suits, lockers, the airlock, terminals, the stairs up, power cells
             P.bank(iw(2.5), 2.5, iw(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
             P.bank(iw(1.15), 1.15, iw(.95), .95, .6, 2.0, 'lockers', side=-1)
-            P.airlock(2.65, .45)
+            P.airlock_room(wall(.45) - u(3.0), wall(.45), .26, .64)
             P.bank(iw(-.1), -.1, iw(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
             P.stairs(wall(-2.0) - u(1.0), -2.0, 0)
             P.bank(iw(-2.6), -2.6, iw(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
@@ -280,7 +280,7 @@ def maxf_people(b, S, f):
 NANO_BODY = [(3.4365, (.12, .30, .74)), (3.0625, (.02, .20, .90)), (2.125, (-.30, .04, .92)), (1.5, (-.40, 0, .95)),
              (-2.25, (-.38, 0, .95)), (-3.1865, (-.20, .06, .95))]
 NANO_POD_TOP, NANO_GUN, NANO_MOUNT = .88, (0, 2.6), .25
-NANO_AIRLOCK = (.7, .12)                                   # the roof hatch and the airlock under it
+NANO_AIRLOCK = (-.15, .2)                                  # the airlock's chamber along y, on the right side: its outer door is in the hull's shoulder
 NANO_BODY_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_base', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 
 def nano_hull(b, S):
@@ -293,7 +293,7 @@ def nano_hull(b, S):
     with b.flat():    # hull panels: one AO value each, or the sides and roof fade from dark to light like smoke (check_model aograd)
         H = Loft(b, S.body[0], [y for y, _ in NANO_BODY], sec, NANO_BODY_MATS)
 
-    # roof: a ridge down the middle with a sensor head, armour plates in colour 1 (one is a patch in colour 2), an airlock hatch
+    # roof: a ridge down the middle with a sensor head, armour plates in colour 1 (one is a patch in colour 2)
     ridge = mirror([(.2, 1.401), (.2, -1.801)])
     Loft(b, ridge, [1.4, -1.8], lambda y, x0, x1: [(x0, .95 - .02), (x1, .95 - .02), (x1 * .6, 1.08), (x0 * .6, 1.08)],
          ['metal_dark', 'paint_base_dark', 'paint_base', 'paint_base_dark'])
@@ -301,7 +301,7 @@ def nano_hull(b, S):
     def plate(x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1'):
         poly = [(x0 + .06, y0), (x1 - .06, y0), (x1, y0 - .06), (x1, y1 + .06), (x1 - .06, y1), (x0 + .06, y1), (x0, y1 + .06), (x0, y0 - .06)]
         with b.flat(): Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
-    plate(.38, .8, 1.35, .45)                                                            # the right plate has a gap for the roof hatch
+    plate(.38, .8, 1.35, .45)                                                            # the right side has a gap over the airlock's door
     plate(.38, .8, -.2, -1.9)
     plate(-.8, -.38, 1.35, .25)
     plate(-.8, -.38, -.95, -1.9)
@@ -313,12 +313,11 @@ def nano_hull(b, S):
     decal_rect(b, (.6, -1.05, 1.012), (.05, 1.5), (0, 0, 1), 'paint_2')
     b.sym(lambda: b.decal([(.3, 2.93, .915), (.7, 2.62, .92), (.7, 2.7, .92), (.3, 3.01, .915)], 'paint_2', (0, 0, 1)))   # chevrons round the gun
     decal_rect(b, (0, -2.95, 1.126), (.8, .07), (0, 0, 1), 'paint_2')
-    hx, hy = NANO_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
-    decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .22, .967), (.06, .06), (0, 0, 1), 'lamp_y')
+    hull_door(b, S, lambda y: sec(y, 0, span(S.body[0], y)[1])[3], lambda y: sec(y, 0, span(S.body[0], y)[1])[4], sum(NANO_AIRLOCK) / 2)      # the airlock's outer door, at the hull's edge
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        bridge(b, H, i, j, 1.2, -.9, 3, .3, .6)                                         # the cockpit: a small ship has no portholes
+        if i == 5: bridge(b, H, i, j, 1.2, -.9, 3, .3, .6)                              # the cockpit: a small ship has no portholes
+        else:                                                                             # right: the airlock's door stands between the panes
+            bridge(b, H, i, j, 1.2, .3, 2, .3, .6); bridge(b, H, i, j, -.25, -.9, 1, .3, .6)
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     with b.flat(): b.prism([(-.5, -2.0), (.5, -2.0), (.6, -2.15), (.6, -2.95), (.45, -3.1), (-.45, -3.1), (-.6, -2.95), (-.6, -2.15)], .93, 1.12, 'paint_1_dark', top='paint_1', inset=.03)
@@ -488,10 +487,9 @@ def nano_floor(b, S, f):
         else:
             # server room, then the airlock lobby with suits and lockers, the workshop, life support
             P.bank(W(1.52), 1.52, W(.93), .93, .6, 2.0, 'servers', side=-1)
-            P.bank(W(.55), .55, W(.3), .3, .7, 2.2, 'suits', side=-1)
-            P.bank(W(.22), .22, W(-.08), -.08, .6, 2.0, 'lockers', side=-1)
-            P.airlock(*NANO_AIRLOCK, 1.8, 2.2)                                            # right under the roof hatch: ladder, red light
-            P.wall_x(-.15, X(RW - u(.15)), W(-.15), h=ROOM_H)
+            P.bank(W(.55), .55, W(.4), .4, .7, 2.2, 'suits', side=-1)
+            P.bank(W(.38), .38, W(.24), .24, .6, 2.0, 'lockers', side=-1)
+            P.airlock_room(X(RW), W(.02), *NANO_AIRLOCK, h=ROOM_H)                        # sealed, at the hull's edge
             P.bank(W(-.2), -.2, W(-.72), -.72, .7, 1.8, 'tools', side=-1)
             P.desk(X(.822), -.46, -90, 2.4, 1.0)
             for yy in (-1.2, -1.43): P.pump(X(.89), yy, 90)
@@ -526,7 +524,7 @@ def nano_people(b, S, f):
 MICRO_BODY = [(3.374, (.14, .30, .72)), (2.9375, (.04, .22, .84)), (2.0, (-.30, .04, .92)), (1.5, (-.40, 0, .95)),
               (-2.375, (-.38, 0, .95)), (-3.1865, (-.20, .06, .95))]
 MICRO_POD_TOP, MICRO_GUN, MICRO_MOUNT, MICRO_DECK = .88, (0, .3), .25, 1.0
-MICRO_AIRLOCK = (1.42, .08)                                # the roof hatch and the airlock under it (right side)
+MICRO_AIRLOCK = (1.0, 1.45)                                  # the airlock's chamber along y (right side), its outer door in the hull's shoulder
 MICRO_ARM = (.40, .62)                                      # the grabber arm's top z at its tip and at its root
 MICRO_BODY_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_base', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 
@@ -540,12 +538,12 @@ def micro_hull(b, S):
     with b.flat():
         H = Loft(b, S.body[0], [y for y, _ in MICRO_BODY], sec, MICRO_BODY_MATS)
 
-    # roof: armour plates in colour 1 each side of a gun deck, a sensor dish in front of it, a roof hatch over the airlock
+    # roof: armour plates in colour 1 each side of a gun deck, a sensor dish in front of it
     def plate(x0, x1, y0, y1, m1='paint_1_dark', m2='paint_1'):
         poly = [(x0 + .06, y0), (x1 - .06, y0), (x1, y0 - .06), (x1, y1 + .06), (x1 - .06, y1), (x0 + .06, y1), (x0, y1 + .06), (x0, y0 - .06)]
         with b.flat():
             Loft(b, poly, [y0 - .001, y0 - .06, y1 + .06, y1 + .001], lambda y, a, c: [(a, .93), (c, .93), (c - .08, 1.01), (a + .04, 1.01)], ['metal_dark', m1, m2, m1])
-    plate(.72, 1.55, 1.95, .55)                                                          # right: a gap for the roof hatch
+    plate(.72, 1.55, 1.95, .55)                                                          # right: a gap over the airlock's door
     plate(.72, 1.55, -.4, -1.85)
     plate(-1.55, -.72, 1.95, .3)
     plate(-1.55, -.72, -.5, -1.85)
@@ -559,12 +557,10 @@ def micro_hull(b, S):
     b.lathe((0, 1.55, .95), (0, 1.55, 1.1), [(0, .28), (.4, .26), (1, .1)], 6, ['metal_mid', 'metal_light'], cap1='lamp_b')       # sensor dish
     for y, w, h in ((2.2, 1.3, .07), (2.45, 1.0, .06)):                                  # stripes across the nose
         decal_rect(b, (0, y, H.roof(y) + .005), (w, h), (0, 0, 1), 'paint_2')
-    hx, hy = MICRO_AIRLOCK                                                               # crew airlock hatch on the roof, seen from above
-    decal_rect(b, (hx, hy, .955), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, .961), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, .967), (.06, .06), (0, 0, 1), 'lamp_y')
+    hull_door(b, S, lambda y: sec(y, 0, span(S.body[0], y)[1])[3], lambda y: sec(y, 0, span(S.body[0], y)[1])[4], sum(MICRO_AIRLOCK) / 2)      # the airlock's outer door, at the hull's edge
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        bridge(b, H, i, j, 1.75, -1.0, 5, .3, .6)                                       # the cockpit: a small ship has no portholes
+        if i == 5: bridge(b, H, i, j, 1.75, -1.0, 5, .3, .6)                            # the cockpit: a small ship has no portholes
+        else: bridge(b, H, i, j, .9, -1.0, 3, .3, .6)   # right: the airlock's door in front of the panes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     with b.flat():
@@ -616,7 +612,7 @@ def micro_hull(b, S):
 def micro_detail(b, S):
     """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries about 6 detail triangles per cell of plan:
     one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
-    avoid = [(MICRO_GUN[0], MICRO_GUN[1], .8), (*MICRO_AIRLOCK, .3), (0, 1.55, .35)]
+    avoid = [(MICRO_GUN[0], MICRO_GUN[1], .8), (0, 1.55, .35)]
     greeble(b, S, -.95, -3.0, .95, -2.15, 1.12, S.u(1.4), seed=61, avoid=avoid, density=.35, paint=0)       # engine house roof
     for sx in (-1, 1):
         for bar in S.bars:                                                                  # one cable run on each strut
@@ -627,7 +623,7 @@ def micro_detail(b, S):
 
 def micro_floor(b, S, f):
     """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab fills the nose
-    (scaled to fit, S.lab_place), the grid is in the middle with a walkway all round, suits and an airlock under the roof hatch on the
+    (scaled to fit, S.lab_place), the grid is in the middle with a walkway all round, suits and the airlock on the
     right, a galley and screens on the left, the engine room behind; the pods are dark machinery: fuel tanks (left), power cells (right)."""
     wx = span(kit.offset_poly(S.body[0], S.wall), 0)[1]                                    # inner wall of the body beside the grid
     K = deck_core(b, S, f, pods=[[(wx, y) if x < wx else (x, y) for x, y in poly] for poly in S.pods])   # a pod shares the body's flank wall
@@ -638,10 +634,10 @@ def micro_floor(b, S, f):
     P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                         # walkways down both sides of the grid
     P.walk(-hx - .45, -hy - .1, -hx - .13, hy + .12)
 
-    # right wall: suits, the airlock under the roof hatch, lockers; left wall: screens, a galley, racks
-    P.bank(wall(1.45), 1.45, wall(.75), .75, .7, 2.2, 'suits', side=-1)
+    # right wall: suits, the airlock, lockers; left wall: screens, a galley, racks
+    P.bank(wall(.92), .92, wall(.2), .2, .7, 2.2, 'suits', side=-1)
     P.bank(wall(-.85), -.85, wall(-1.4), -1.4, .6, 2.0, 'lockers', side=-1)                  # below the pod door (y -.74 .. -.36)
-    P.airlock(*MICRO_AIRLOCK, 1.8, 2.2)
+    P.airlock_room(wall(1.22) - u(2.2), wall(1.22), *MICRO_AIRLOCK, h=cut * S.m)             # sealed, at the hull's edge
     for e, (ya, yb, kind, d, h) in enumerate(((1.45, .75, 'screens', .6, 1.2), (.55, -.35, 'galley', .7, 1.0), (-.85, -1.45, 'racks', .7, 1.8))):
         P.bank(-wall(ya), ya, -wall(yb), yb, d, h, kind, side=1)
     P.stool(-1.55, .1); P.plant(-1.6, .65)                                              # off the walkway, in front of the galley
@@ -700,7 +696,7 @@ MILI_BODY = [(3.5615, (.14, .30, .70)), (3.0, (.05, .22, .86)), (2.3, (-.28, .06
              (-2.25, (-.38, 0, 1.0)), (-3.1865, (-.20, .06, 1.0))]
 MILI_POD_TOP, MILI_MOUNT = .86, .30                        # pod roof; the barbette lifts the barrels well clear of the body roof
 MILI_GUNS = [(sx * 3.25, 1.25) for sx in (-1, 1)]          # the two laser slots: the roof of each pod, in front of the struts
-MILI_AIRLOCK = (1.45, -2.4)                                # the roof hatch and the airlock under it (engine room, right side)
+MILI_AIRLOCK = (.02, .45)                                   # the airlock's chamber along y (right side), its outer door in the hull's shoulder
 MILI_BODY_MATS = ['metal_dark', 'paint_base_dark', 'paint_base_dark', 'paint_1_dark', 'paint_base', 'paint_1_dark', 'paint_base_dark', 'paint_base_dark']
 
 def mili_hull(b, S):
@@ -733,12 +729,10 @@ def mili_hull(b, S):
         decal_rect(b, (x, y, 1.062), (.045, .045), (0, 0, 1), 'metal_light')
     for y, w, h in ((2.55, 1.9, .08), (2.8, 1.3, .07)):                                  # stripes across the nose
         decal_rect(b, (0, y, H.roof(y) + .012), (w, h), (0, 0, 1), 'paint_2')
-    hx, hy = MILI_AIRLOCK                                                                # crew airlock hatch on the roof, seen from above
-    decal_rect(b, (hx, hy, 1.005), (S.u(2.2), S.u(2.2)), (0, 0, 1), 'hazard')
-    decal_rect(b, (hx, hy, 1.011), (S.u(1.6), S.u(1.6)), (0, 0, 1), 'metal_black')
-    decal_rect(b, (hx, hy - .2, 1.017), (.06, .06), (0, 0, 1), 'lamp_y')
+    hull_door(b, S, lambda y: sec(y, 0, span(S.body[0], y)[1])[3], lambda y: sec(y, 0, span(S.body[0], y)[1])[4], sum(MILI_AIRLOCK) / 2)      # the airlock's outer door, at the hull's edge
     for i, j in ((3, 4), (5, 6)):                                                         # skylights over the grid and the engine room
-        bridge(b, H, i, j, 1.4, -1.4, 6, .3, .6)                                        # the cockpit: a small ship has no portholes
+        if i == 5: bridge(b, H, i, j, 1.4, -1.4, 6, .3, .6)                            # the cockpit: a small ship has no portholes
+        else: bridge(b, H, i, j, 1.4, .467, 2, .3, .6); bridge(b, H, i, j, 0, -1.4, 3, .3, .6)   # right: the airlock's door between the panes
 
     # engine house: a raised block over the engine slot, a radiator deck in colour 1, a frame round the empty socket
     with b.flat():
@@ -783,7 +777,7 @@ def mili_hull(b, S):
 def mili_detail(b, S):
     """The player's ship only. Light on purpose (user, 2026-12-11): a small ship carries a quarter of the Micro's roof machinery per area:
     one block of machinery on the engine house, a cable run on each strut, one antenna and one dish."""
-    avoid = [(*g, .5) for g in MILI_GUNS] + [(*MILI_AIRLOCK, .35), (0, 2.35, .4)]
+    avoid = [(*g, .5) for g in MILI_GUNS] + [(0, 2.35, .4)]
     greeble(b, S, -.95, -3.0, .95, -2.15, 1.2, S.u(1.4), seed=81, avoid=avoid, density=.6, paint=0)    # engine house roof
     for sx in (-1, 1):
         for bar in S.bars:                                                                  # one cable run on each strut
@@ -795,7 +789,7 @@ def mili_detail(b, S):
 def mili_floor(b, S, f):
     """The one deck: walls the full floor height with light caps, grated walkways, rooms packed with equipment. The lab fills the nose
     (scaled to fit, S.lab_place); the grid is in the middle with a walkway all round; beside it suits, tools and lockers on the right,
-    screens, sleeping capsules and racks on the left; the engine room behind with the airlock under the roof hatch. Two corridors
+    screens, sleeping capsules and racks on the left; the airlock on the right between the struts, the engine room behind. Two corridors
     through the struts lead into the pods: power cells (right) and fuel tanks (left), dark machinery."""
     K = deck_core(b, S, f)
     z, u, P, cut, low_wall, wall, hx, hy = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy
@@ -817,7 +811,8 @@ def mili_floor(b, S, f):
     # right wall: suits, tools, lockers; left wall: screens, sleeping capsules, racks; none at the strut doors
     ra, rb, rc = (1.55, .98), (.52, -.65), (-1.1, -1.55)
     P.bank(wall(ra[0]), ra[0], wall(ra[1]), ra[1], 1.0, 2.2, 'suits', side=-1)
-    P.bank(wall(rb[0]), rb[0], wall(rb[1]), rb[1], .8, 1.8, 'tools', side=-1)
+    P.airlock_room(wall(.24) - u(2.2), wall(.24), *MILI_AIRLOCK, h=cut * S.m)              # sealed, at the hull's edge
+    P.bank(wall(-.06), -.06, wall(rb[1]), rb[1], .8, 1.8, 'tools', side=-1)
     P.bank(wall(rc[0]), rc[0], wall(rc[1]), rc[1], .6, 2.0, 'lockers', side=-1)
     P.bank(-wall(ra[0]), ra[0], -wall(ra[1]), ra[1], .6, 1.2, 'screens', side=1)
     P.bank(-wall(.5), .5, -wall(-.5), -.5, 2.1, 2.4, 'capsules', side=1)
@@ -855,8 +850,7 @@ def mili_floor(b, S, f):
     P.lamps(-1.5, -1.5, 1.5, 1.9, 'cool', 8)
     P.lamps(-1.8, -3.0, 1.8, -1.8, 'teal', 8)
 
-    # engine room: the airlock under the roof hatch, a power machine and a coolant tank, screens on the stern wall
-    P.airlock(*MILI_AIRLOCK, 1.8, 2.2)
+    # engine room: a power machine and a coolant tank, screens on the stern wall
     P.machine(-1.5, -2.35, 4.0, 5.6, 2.6, glow='mod_power_glow')
     P.tank(1.4, -2.85, r=1.0, h=3.0, m='mod_engine', glow='engine_glow')
     P.tank(-1.45, -2.9, r=.9, h=3.0, m='mod_engine', glow='engine_glow')

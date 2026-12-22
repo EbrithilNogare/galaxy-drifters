@@ -49,7 +49,7 @@ LIMIT = opt('--limit', 20)
 BASE = opt('--baseline', ''); WRITE = opt('--write-baseline', '')
 SELF = '--selftest' in args
 ALL_AOG = '--aograd-all' in args
-AOG_PREFIX = ('module_',)   # families already fixed, by id prefix
+AOG_PREFIX = ('module_', 'station_', 'base_')   # families already fixed, by id prefix
 WHY = '--why' in args; FULL = '--full' in args
 want = [a for a in args if not a.startswith('--')] or ['all']
 

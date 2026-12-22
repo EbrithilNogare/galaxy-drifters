@@ -29,6 +29,7 @@ def cube(b, M, e, ore, k):
 def cubic(size, seed):
     """size cells across (the widest the blocks reach is scaled to it), a richer rock has more blocks."""
     def f(b):
+        b.panels = 1.0                                        # a block's big top is one shade, never a smoky fade
         rnd = random.Random(seed)
         n = {2: 8, 3: 11, 4: 14}[size]
         blocks = []

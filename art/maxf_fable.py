@@ -477,7 +477,7 @@ def passages(D, e):
         for d in (-1, 1):
             D.K.low_wall(e * (W(sy) + .14), sy + d * .22, e * 4.0, sy + d * .22, .3)
         P.door(e * (W(sy) - u(.3)), sy, 90, w=2.0)
-        if k == 0: P.airlock(e * 3.44, sy, 2.0, 2.0)
+        if k == 0: P.airlock_room(e * (3.44 - u(1.3)), e * (3.44 + u(1.3)), sy - .17, sy + .17)
 
 def engine_room(D):
     """Behind the grid on both decks: power either side of the engine tiles, a bulkhead and a door at the end of each corridor."""
