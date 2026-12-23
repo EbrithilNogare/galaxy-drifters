@@ -32,6 +32,10 @@ namespace GD.Features.Sol.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "greyfield-start");
                 Put(root, station.At + new Vec2(60f, 40f));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "greyfield-station");
+                Put(root, station.At + new Vec2(30f, 46f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "greyfield-end");
+                Put(root, station.At + new Vec2(-8f, -6f));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "greyfield-core");
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "greyfield-map", h => ScreenRemote.Open?.Invoke("Map", 5f, "System"));
                 hud.Close();
             });

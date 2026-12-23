@@ -882,6 +882,84 @@ def gatehouse(b):
     for y in (-32.4, -27.6): lattice(b, -22.3, y, 22.3, y, ZW, 1.5); beam(b, -15, y + (1.2 if y > -30 else -1.2), 15, y + (1.2 if y > -30 else -1.2), ZW + .05, .35, .4, 'furn_yellow')
     for k in range(9): b.box(-14 + 3.5 * k, -30, ZW - .3, 1.3, 3.2, .25, 'metal_black', top='metal_dark'); lamp(b, -14 + 3.5 * k, -30, ZW - .05, 'lamp_b', .6)       # the scanner: every hold is looked into here
 
+# ================================================================ Harrow Station: the Snail (spec art/specs/station_snail.md)
+# One corridor that has wound outward for a hundred years: dark old homes round the deck, new ones with solar cells outside, bare ribs at the end, where the next stretch is being built.
+def _coil(deg):
+    """How far from the middle the corridor is after so many degrees."""
+    t = deg / 360; return 17.0 + 17.6 * t + 2.2 * t * t
+
+def snail(b):
+    LIT.seed(29); pts, a = [], 0.0
+    while a < 830:
+        r = _coil(a); pts.append((r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))); a += math.degrees(12.6 / r)
+    NEW = 4; N = len(pts) - 1 - NEW                                                                  # the last sides are not finished
+    KIND = {0: 'hall', 3: 'garden', 6: 'tanks', 8: 'school', 11: 'garden', 13: 'bins', 14: 'bins', 17: 'market', 20: 'garden', 22: 'port', 25: 'works', 28: 'port', 30: 'garden', 32: 'control', 34: 'port'}
+    for i in range(N):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]; L = math.dist(pts[i], pts[i + 1]); old = i < 10
+        tunnel(b, x0, y0, x1, y1, 1.6, 'station_dark' if old else 'hull_dark'); kind = KIND.get(i, 'rooms')
+        with b.at(((x0 + x1) / 2, (y0 + y1) / 2, 0), rz=math.atan2(y1 - y0, x1 - x0) - math.pi / 2):    # +x points outward
+            if kind != 'port':
+                with b.allow_clip(): b.box(1.9, 0, ZT - .8, 2.3, .9 if kind == 'tanks' else 2.0, .8, 'station_dark')
+            with b.at((6.3, 0, 0)):
+                w, h = 7.0, L - .5
+                if kind == 'rooms': _oldrooms(b, w, h, i) if old else rooms(b, quad(w, h), 3, h=(.9, .6, .75)[i % 3])
+                elif kind == 'garden': b.prism(quad(w, h), ZT - 1.0, ZT + .8, 'window_glass', top='lab_leaf', inset=.8); stripe(b, 0, -h / 2 + 1.6, 0, h / 2 - 1.6, ZT + .8, .4, 'station_dark')
+                elif kind == 'tanks':
+                    b.box(-2.0, 0, ZW - .5, 4.0, .8, .4, 'station_dark')
+                    with b.allow_clip(): b.box(.2, 0, ZW - .5, 1.0, 8.6, .4, 'station_dark')
+                    for y in (-2.7, 2.7): roundtank(b, .2, y, ZW - 1.0, 2.2, 1.7, 'station_hull' if y < 0 else 'station_dark')
+                elif kind == 'bins':                                                                 # the four crews bring iron and rose quartz
+                    b.box(.2, 0, ZW - 1.15, 7.4, h, .25, 'station_dark', top='runway'); stripe(b, 3.6, -h / 2 + .4, 3.6, h / 2 - .4, ZW - .9, .22, 'hazard')
+                    for y, (m, low) in ((-3.1, ('trim_orange', 'mod_laser')), (3.1, ('mod_boost', 'hull_dark'))): ore(b, 0, y if i % 2 else -y, m, 40 + i + int(y), low)
+                elif kind == 'control': control(b, 2.0, 0)
+                elif kind != 'port':
+                    b.prism(quad(w, h), ZT - 1.1, ZT + 1.0, 'station_dark', top='station_dark' if kind == 'hall' else 'station_hull', bevel=.2); z = ZT + 1.0
+                    if kind == 'hall': ringmark(b, ngon(12, 2.9), ngon(12, 2.6), z, 'station_window'); b.box(0, 0, z, .9, .9, .08, 'metal_black', top='station_window')     # the founders' hall
+                    elif kind == 'school': [b.box(0, y, z, 4.4, 1.0, .08, 'metal_black', top='station_window') for y in (-3.6, 0, 3.6)]
+                    elif kind == 'market':
+                        b.box(0, 0, z, .9, h - 2.6, .08, 'metal_black', top='station_window')
+                        for sx in (-1, 1):
+                            for k in range(5): b.box(sx * 1.9, -3.8 + 1.9 * k, z, 1.6, 1.3, .1, ('trim_orange', 'station_dark', 'mod_defense')[(k + (sx > 0)) % 3])
+                    elif kind == 'works':                                                            # the workshop: yellow marks at its doors
+                        b.box(-.8, 0, z, 1.1, h - 3, .08, 'metal_black', top='station_window')
+                        for k in range(6): stripe(b, 1.9, -4 + 1.6 * k - .4, 2.8, -4 + 1.6 * k + .4, z, .42, 'hazard')
+            if kind == 'port': tunnel(b, .4, 0, 12.6, 0, .8); port_out(b, 12.0)
+            elif i > 19 and kind != 'control' and 'port' not in (KIND.get(i - 1), KIND.get(i + 1)):   # the new homes have their own solar cells
+                beam(b, 10.7, -L / 2 + .3, 10.7, L / 2 - .3, ZW - .05, .5, .4, 'metal_dark'); solar(b, 16.0, 0, 9.6, L + .8, 2, 2)
+    for i in range(N + 1): joint(b, *pts[i], 1.6, 'lamp_y')
+    for i in range(N, N + NEW):                                                                      # the stretch that is being built: ribs, a few plates, a yellow cart
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]; L = math.dist(pts[i], pts[i + 1]); k = i - N
+        with b.at(((x0 + x1) / 2, (y0 + y1) / 2, 0), rz=math.atan2(y1 - y0, x1 - x0) - math.pi / 2):
+            lattice(b, 0, -L / 2 + 2.0, 0, L / 2 - 1.5, ZW + .02, 1.7)
+            with b.allow_clip():                                                                     # the ribs of the corridor to come
+                for y in range(-1, 2): b.box(0, y * 3.2, ZW - .5, 2.4, .35, .5, 'metal_dark')
+            if k < 3:
+                q = quad(7, L - .6)
+                for j in range(4): u, v = q[j], q[(j + 1) % 4]; beam(b, 6.3 + u[0], u[1], 6.3 + v[0], v[1], ZW, .45, .45, 'metal_dark')
+                b.box(6.3, 0, ZW - .2, 6.4, .35, .3, 'metal_dark')
+                for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1))[:(4, 2, 0)[k]]: b.box(6.3 + sx * 1.6, sy * L * .23, ZW - .3, 2.8, L * .38, .22, 'station_dark', top='station_hull' if (sx + sy + k) % 3 else 'metal_dark')
+        node(b, *pts[i + 1], 1.4, 'lamp_r')
+    (x0, y0), (x1, y1) = pts[N + 1], pts[N + 2]; cart(b, (x0, y0), (x1, y1), .5)
+    tunnel(b, 7.8, 0, pts[0][0], 0, 1.5)
+    with b.allow_clip(): b.box(9.4, 0, ZT - 1.0, 1.9, 1.8, .9, 'station_dark')
+    b.prism(hexagon(10.6), T - 2.8, T - 1.5, 'station_dark'); dock(b, hexagon(9.6), z=T - .4, lamps=2.6)
+    for g in (36, 96, 156, 216, 276, 336):                                                           # trusses hold the turns together
+        for t in (0, 360):
+            r0, r1 = _coil(g + t) + 10.5, _coil(g + t + 360) - 1.9
+            if g + t + 360 < 760: c, s = math.cos(math.radians(g)), math.sin(math.radians(g)); lattice(b, r0 * c, r0 * s, r1 * c, r1 * s, ZW, 1.2)
+
+def _oldrooms(b, w, h, i):
+    """A home of the first years: dark steel, patched, small windows."""
+    z = ZT + (.6, .75, .5)[i % 3]
+    b.prism(quad(w, h), ZT - 1.1, z, 'station_dark', top='station_dark', bevel=.15)
+    for k in range(3): u, v = LIT.uniform(-2.2, 2.2), LIT.uniform(-h / 2 + 2, h / 2 - 2); b.box(u, v, z, 1.9, 1.5, .05, 'metal_dark', top=('station_hull', 'hull_dark', 'mod_laser')[k])
+    for sx in (-1, 1):
+        for k in range(4): y = (k - 1.5) * (h - 2.4) / 4; stripe(b, sx * 2.9, y - .3, sx * 2.9, y + .3, z, .28, 'window_glass' if LIT.random() < .35 else 'station_window')
+
+def port_out(b, x):
+    """A docking station that points outward (in a side frame)."""
+    with b.at((x, 0, 0), rz=math.pi): port(b, 0)
+
 draw('station_disc', 'station', disc)
 draw('station_rings', 'station', rings)
 draw('station_piers', 'station', piers)
@@ -895,3 +973,6 @@ draw('station_mast', 'station', _mast)
 def _gate(b):
     with b.at(rz=math.pi): gatehouse(b)                         # the game shows a model turned half round: so the scanner is at the south end, where ships arrive
 draw('station_gate', 'station', _gate)
+def _snail(b):
+    with b.at(rz=math.radians(116)): snail(b)                   # the game turns it half round again: so its open end is in the north-east, where the player comes from
+draw('station_snail', 'station', _snail)

@@ -4635,8 +4635,8 @@ window.GDD_DATA = {
    "id": "greyfield-4",
    "system": "greyfield",
    "ore": "iron",
-   "x": -64,
-   "y": -34,
+   "x": -50,
+   "y": -2,
    "rich": 1.25
   },
   {
@@ -4667,8 +4667,8 @@ window.GDD_DATA = {
    "id": "greyfield-8",
    "system": "greyfield",
    "ore": "quartz",
-   "x": -20,
-   "y": -78,
+   "x": 7,
+   "y": -74,
    "rich": 1.25
   },
   {
@@ -8668,7 +8668,7 @@ window.GDD_DATA = {
      "l0": 120,
      "e": 0.03,
      "peri": 200,
-     "station": "piers"
+     "station": "snail"
     },
     {
      "name": "Cairn",
@@ -8705,10 +8705,10 @@ window.GDD_DATA = {
     {
      "name": "Harrow Station",
      "body": "Harrow",
-     "model": "station_piers",
+     "model": "station_snail",
      "x": -84,
      "y": -88,
-     "cells": 140
+     "cells": 159
     }
    ],
    "squeeze": 0.2,

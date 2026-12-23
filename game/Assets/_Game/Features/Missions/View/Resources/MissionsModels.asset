@@ -36,8 +36,8 @@ MonoBehaviour:
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
-  - id: station_piers
-    model: {fileID: -6086572704001355962, guid: 777ef65edcb933248a6311647b96a910, type: 3}
+  - id: station_snail
+    model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_tree_3

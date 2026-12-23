@@ -330,7 +330,7 @@
     "id": "greyfield", "name": "Greyfield", "star": "white dwarf", "zone": "frontier",
     "bodies": [
       { "name": "Slag",           "type": "rocky", "au": 0.10, "period": 14.9,  "l0": 250.0, "e": 0.04, "peri": 30.0 },
-      { "name": "Harrow",         "type": "rocky", "au": 0.30, "period": 77.4,  "l0": 120.0, "e": 0.03, "peri": 200.0, "station": "piers" },
+      { "name": "Harrow",         "type": "rocky", "au": 0.30, "period": 77.4,  "l0": 120.0, "e": 0.03, "peri": 200.0, "station": "snail" },
       { "name": "Cairn",          "type": "rocky", "au": 0.55, "period": 192.2, "l0": 20.0,  "e": 0.05, "peri": 310.0 },
       { "name": "The Old Fields", "type": "belt",  "au": 0.9 }
     ],
@@ -339,7 +339,7 @@
     ],
     "startX": 0, "startY": 0, "starX": -240, "starY": 90, "crossSeconds": 430, "orbitsTo": 1.0,
     "stations": [
-      { "name": "Harrow Station", "body": "Harrow", "model": "station_piers", "x": -84, "y": -88, "cells": 140 }
+      { "name": "Harrow Station", "body": "Harrow", "model": "station_snail", "x": -84, "y": -88, "cells": 159 }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [

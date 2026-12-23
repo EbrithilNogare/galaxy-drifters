@@ -58,12 +58,13 @@ One family (`art/crew.py`, `data/crews.json` maps class to model): the ship lang
 
 ### Human stations
 Harbour first: from above it must read "land here". 150 cells (Earth Station 105), more than a screen; ships fly over, so it lies under the play plane (top at z = −1.5). Every look has a **dock**: a flat landing deck of at least 20 cells (a Max Transporter fits) with runway lights, anchor `dock`; around it a tower, hab blocks, cranes, containers, tanks, radiators, solar wings, masts. Concrete grey (`station_*`), rust trim.
-- **Disc** (`station_disc`, in game as Earth Station, 105 cells): a working wheel: hexagonal landing hub, four spokes, a ring corridor of twelve white pods (homes, berths, cargo yard, fuel tanks), two solar wings, two radiator booms.
+- **Hoop** (`station_hoop`, in game as Earth Station, 105 cells): a tunnel ring with rooms, gardens, tanks and solar bays on it, an inner hexagon of tunnel round the landing deck, one gate.
 - **Sunflower** (`station_sunflower`, in game as Rime Station, 139 cells): a field of solar cells inside a ring of rooms, a small hexagonal deck in the middle, a channel to the gate in the west, twenty rooms on the ring.
 - **Miners' Town** (`station_town`, in game as Adit Station, 147 cells): a round street with homes on both sides of it, a roof of solar panels outside, in the middle the deck and an ore yard with a belt into the crusher hall.
 - **Mast** (`station_mast`, in game as Riddle Station, 153 cells): a long truss with twelve solar wings through a ring of rooms, a great relay dish on the far side, a hospital with a lit cross.
 - **Gatehouse** (`station_gate`, in game as Stile Station, 137 cells): two long walls of rooms, the border guard in one and the families in the other, a lane of green and red lights between them, a yellow scanner across its entrance.
-- **Open Docks** (`station_piers`, in game as Harrow Station until its new design is picked), **Twin Ring** (`station_rings`): built, not placed.
+- **Snail** (`station_snail`, in game as Harrow Station, 159 cells): one corridor that winds outward in more than two turns, dark old homes round the deck, new ones with solar cells outside, bare ribs at the open end.
+- **Disc** (`station_disc`), **Open Docks** (`station_piers`), **Twin Ring** (`station_rings`): built, not placed.
 
 ### Station screens' rooms and robots (built, not placed yet)
 Rooms open to the camera: a back wall and two side walls turned 45 degrees back, no ceiling, nobody in them; every part the screen moves or overlays is its own object.
