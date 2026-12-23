@@ -196,7 +196,7 @@ def write(mid, name, fam, code, source, seedv, f, budget=None):
     else:
         job, look, never = seedv
         t = '---\nid: %s\nname: %s\nfamily: %s\ncode: %s\n%s---\n## Job\n%s\n\n## Look\n%s\n\n## Never\n%s\n\n%s\n' % (mid, name, fam, code, ('source: %s\n' % source) if source else '', job, look, never, m)
-    open(path, 'w').write(t)
+    open(path, 'w', newline='\n').write(t)
 
 def human(mid):
     if mid.startswith('astation_'): return mid.split('_')[1].title() + ' Station'
