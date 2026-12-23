@@ -46,6 +46,7 @@ namespace GD.Features.Fit.View
             shown = Key();
             BuildStats();
             BuildShip();
+            ModuleIcons.Ensure(view, this, Wanted(), PicturePixels());
             BuildStore();
         }
 

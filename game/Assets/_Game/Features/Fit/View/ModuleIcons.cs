@@ -22,6 +22,8 @@ namespace GD.Features.Fit.View
         static readonly Dictionary<string, Rect> Uv = new Dictionary<string, Rect>();
         static ShipPicture pending;
         static int madeFrame, cell;
+        /// <summary>The pictures the sheet was made for.</summary>
+        static readonly HashSet<string> Asked = new HashSet<string>();
         /// <summary>The screens that show the sheet now.</summary>
         static readonly List<Object> Holders = new List<Object>();
 
@@ -34,16 +36,18 @@ namespace GD.Features.Fit.View
             if (!Holders.Contains(holder)) Holders.Add(holder);
             int columns = Mathf.Max(MinColumns, Mathf.CeilToInt(Mathf.Sqrt(wanted.Count))), rows = Mathf.Max(1, (wanted.Count + columns - 1) / columns);
             var need = CellFor(tilePixels, columns, rows);
-            if ((sheet || pending != null) && need <= cell) return;
+            if ((sheet || pending != null) && need <= cell && Asked.IsSupersetOf(wanted)) return;
             var set = Resources.Load<ModelSet>(Resource);
             if (!set) { Debug.LogError($"Fit: Resources/{Resource}.asset is missing: run ProjectSetup (Editor/FitSetup)"); return; }
             Drop();
+            Asked.UnionWith(wanted);
             var root = new GameObject("Module sheet");
             var placed = new List<string>();
             foreach (var id in wanted)
             {
-                var model = set.Find(id);
-                if (!model) { Debug.LogError($"Fit: no model \"{id}\" in {Resource}"); continue; }
+                var name = LevelLamps.Model(id, out _);
+                var model = set.Find(name);
+                if (!model) { Debug.LogError($"Fit: no model \"{name}\" in {Resource}"); continue; }
                 var copy = Object.Instantiate(model, root.transform, false);
                 copy.name = id;
                 placed.Add(id);
@@ -61,6 +65,8 @@ namespace GD.Features.Fit.View
             {
                 var node = pending.Copy.transform.Find(placed[i]);
                 if (!node) continue;
+                LevelLamps.Model(placed[i], out var level);
+                LevelLamps.Show(node.gameObject, level);
                 var box = BoxOf(cam, node);
                 node.localScale *= Slot * Fill / Mathf.Max(.01f, Mathf.Max(box.width, box.height));
                 box = BoxOf(cam, node);
@@ -108,6 +114,7 @@ namespace GD.Features.Fit.View
         {
             Settle(true);
             Uv.Clear();
+            Asked.Clear();
             cell = 0;
             if (!sheet) return;
             sheet.Release();

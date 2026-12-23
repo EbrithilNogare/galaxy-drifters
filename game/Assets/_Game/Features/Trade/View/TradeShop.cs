@@ -73,7 +73,7 @@ namespace GD.Features.Trade.View
                 var module = ModuleKind.Find(view.Data, id);
                 var m = GD.Core.Sim.Mark.Find(view.Data, MarkAt(slot));
                 var (sw, sh) = m.SizeFor(module);
-                hall.Stock(slot, module.ModelOf(sw, sh, m.Number));
+                hall.Stock(slot, module.ModelOf(sw, sh, m.Number), m.Number);
                 var terms = ModuleCosts.Terms(view.Data, sim.World, view.Player, module, m.Number);
                 if (!terms.Reached) { hall.Plate(slot, module.Name + " M" + m.Number, "LEVEL " + m.Level, slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
                 if (!terms.Known) { hall.Plate(slot, module.Name + " M" + m.Number, "LOCKED", slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }

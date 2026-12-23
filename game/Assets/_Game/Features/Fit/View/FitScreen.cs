@@ -47,21 +47,19 @@ namespace GD.Features.Fit.View
             Backdrop.Show(root, MenuPattern.Blueprint);
             Input = new FitInput(this);
             foreach (var c in view.Data.Get(Category.Topic())) colours[c.Id] = Palette.Hex(c.Color);
-            ModuleIcons.Ensure(view, this, Wanted(), PicturePixels());
             Build();
         }
 
-        /// <summary>Every module model at every size a mark gives it.</summary>
+        /// <summary>The pictures the list needs: one per module and mark the player owns.</summary>
         List<string> Wanted()
         {
             var list = new List<string>();
-            foreach (var kind in rules.Modules)
-                foreach (var mark in rules.Marks)
-                {
-                    var (w, h) = mark.SizeFor(kind);
-                    var id = kind.ModelOf(w, h, mark.Number);
-                    if (!list.Contains(id)) list.Add(id);
-                }
+            if (!Read(out _, out _, out _, out var stock)) return list;
+            for (var i = 0; i < stock.Entries; i++)
+            {
+                var id = ModelOf(stock.At(i).Module, stock.At(i).Mark);
+                if (id != null && !list.Contains(id)) list.Add(id);
+            }
             return list;
         }
 
@@ -104,14 +102,14 @@ namespace GD.Features.Fit.View
             return kind != null && colours.TryGetValue(kind.Cat, out var c) ? c : Palette.Dim;
         }
 
-        /// <summary>The model a placed module shows (its size by its mark).</summary>
+        /// <summary>The model a placed module shows (its size by its mark) with its mark, for the level lamps (<see cref="LevelLamps.Key"/>).</summary>
         string ModelOf(string module, int mark)
         {
             var kind = rules.Module(module);
             var m = rules.MarkOf(mark);
             if (kind == null || m == null) return null;
             var (w, h) = m.SizeFor(kind);
-            return kind.ModelOf(w, h, mark);
+            return LevelLamps.Key(kind.ModelOf(w, h, mark), mark);
         }
 
         // ---- what the player does (the pointer's side is FitInput, the only place that sends a fit command)

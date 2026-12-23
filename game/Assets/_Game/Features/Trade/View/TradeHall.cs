@@ -145,10 +145,10 @@ namespace GD.Features.Trade.View
         // ---- what stands on the pedestals
 
         /// <summary>Puts the model <paramref name="id"/> on pedestal <paramref name="slot"/> (null: nothing), its foot on the pedestal's top, turned a little toward the camera, grown or shrunk to fit. Cheap when it stands there already.</summary>
-        public void Stock(int slot, string id)
+        public void Stock(int slot, string id, int level = 0)
         {
-            if (slot < 0 || slot >= Slots || stocked[slot] == id && (id == null || items[slot])) return;
-            stocked[slot] = id;
+            if (slot < 0 || slot >= Slots || stocked[slot] == LevelLamps.Key(id, level) && (id == null || items[slot])) return;
+            stocked[slot] = LevelLamps.Key(id, level);
             if (items[slot]) Scrap.Kill(items[slot]);
             items[slot] = null;
             dirty = 2;
@@ -160,6 +160,7 @@ namespace GD.Features.Trade.View
             go.name = "Item " + slot + " " + id;
             ModelParts.Fill(go, set.parts);
             WorldLook.Finish(go);
+            LevelLamps.Show(go, level);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             var cell = room.lossyScale.x;

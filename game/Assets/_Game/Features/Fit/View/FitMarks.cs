@@ -119,12 +119,14 @@ namespace GD.Features.Fit.View
 
         GameObject Make(string id)
         {
-            var model = set ? set.Find(id) : null;
-            if (!model) { Debug.LogError($"Fit: no model \"{id}\" in {ModuleIcons.Resource}"); return null; }
+            var name = LevelLamps.Model(id, out var level);
+            var model = set ? set.Find(name) : null;
+            if (!model) { Debug.LogError($"Fit: no model \"{name}\" in {ModuleIcons.Resource}"); return null; }
             var go = Object.Instantiate(model, root, false);
             go.name = id;
             ModelParts.Fill(go, set.parts);
             WorldLook.Finish(go);
+            LevelLamps.Show(go, level);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = picture.Layer;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             return go;
