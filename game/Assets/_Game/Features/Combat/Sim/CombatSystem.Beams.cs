@@ -46,6 +46,7 @@ namespace GD.Features.Combat.Sim
             var soaked = Math.Min(f.Shield, damage);
             f.Shield -= soaked;
             f.Hp -= damage - soaked;
+            Flesh.Cut(sim.World, target, damage - soaked);
             if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
             var world = sim.World;
             lastHit[target] = shooter;

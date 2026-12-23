@@ -21,6 +21,7 @@ namespace GD.Features.Lairs.Sim
             ref var s = ref ships.Get(id);
             ref var b = ref world.Bodies.Get(id);
             ref var n = ref world.Npcs.Get(id);
+            if (s.Role == LairRole.Drone && plan.Pieces != null) { Swim(l, plan, ref s, ref b); return; }
             var top = speeds.Cells(n.Class) * Conditions.SpeedOf(world, id);
             Vec2 want;
             if (n.Follow != 0 && world.Bodies.Has(n.Follow))

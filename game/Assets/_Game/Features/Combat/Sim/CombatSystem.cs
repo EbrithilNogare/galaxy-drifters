@@ -198,6 +198,7 @@ namespace GD.Features.Combat.Sim
             else if (drain > 0f && world.Npcs.Has(id)) f.Shield = f.ShieldMax = 0f;   // who lives in radiation has no shield left
             else if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
             else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
+            if (f.Hp > 0f) f.Hp = Math.Min(f.HpMax, f.Hp + Flesh.Healed(world, id));
             if (f.Hp > 0f && f.Hp < f.HpMax && (f.Quiet >= quietTicks || bud > 0f)) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * (f.Quiet >= quietTicks ? boost : bud) * Simulation.Dt);   // in a fight only what a Budding Bot mends
 
             var here = world.Bodies.Get(id).Pos;

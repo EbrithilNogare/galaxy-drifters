@@ -47,6 +47,7 @@ namespace GD.Features.Lairs.Sim
             this.world = world;
             lairs = world.Find<Lair>() ?? throw new InvalidOperationException("LairShips needs LairHazards before it (App/Sim/FeatureList.cs)");
             ships = world.Find<LairShip>();
+            foreach (var p in plans) if (p.Pieces != null && flesh == null) flesh = world.AddStore<Flesh>(Flesh.Hash);
         }
 
         public void Tick(Simulation sim)
@@ -69,6 +70,7 @@ namespace GD.Features.Lairs.Sim
                 Escorts(sim, id, ref l, plan);
                 if (plan.Spires is { OpenTicks: > 0 }) Silk(sim, id, ref l, plan);
                 else if (plan.Spires != null) Calls(sim, id, ref l, plan);
+                else if (plan.Pieces != null) Shed(sim, id, ref l, plan);
                 else if (plan.Drones != null) Drones(sim, id, ref l, plan);
                 FlyAll(l, plan, sim.Tick);
             }

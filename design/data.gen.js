@@ -1587,6 +1587,36 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.6
+  },
+  {
+   "id": "ullo",
+   "class": "max",
+   "name": "Ullo",
+   "color": "#c8d47a",
+   "boss": true,
+   "hull": 18000,
+   "shield": 0,
+   "dps": 235,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.7
+  },
+  {
+   "id": "ullo_piece",
+   "class": "micro",
+   "name": "Torn gel",
+   "color": "#c8d47a",
+   "hull": 400,
+   "shield": 0,
+   "dps": 0,
+   "antimatter": 1,
+   "guns": [],
+   "hullGuns": true
   }
  ],
  "galaxies": [
@@ -3232,6 +3262,37 @@ window.GDD_DATA = {
     "charge": 0.5,
     "chargeKeep": 16
    }
+  },
+  {
+   "id": "ullo",
+   "system": "lohun",
+   "x": 520,
+   "y": -330,
+   "radius": 14,
+   "lode": 16000,
+   "antimatter": 16,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "ullo",
+    "class": "max",
+    "model": "oolm_boss"
+   },
+   "drones": {
+    "ship": {
+     "foe": "ullo_piece",
+     "class": "micro",
+     "model": "oolm_piece"
+    },
+    "alive": 6,
+    "stock": 30,
+    "everySeconds": 1
+   },
+   "pieces": {
+    "per": 900,
+    "heal": 700,
+    "fling": 34,
+    "pace": 4
+   }
   }
  ],
  "lairtuning": [
@@ -3832,6 +3893,31 @@ window.GDD_DATA = {
      "max": 3
     }
    ]
+  },
+  {
+   "id": "ullo",
+   "drops": [
+    {
+     "resource": "gel",
+     "min": 10,
+     "max": 10
+    },
+    {
+     "resource": "relic",
+     "min": 5,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "id": "ullo_piece",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -3957,6 +4043,14 @@ window.GDD_DATA = {
     {
      "id": "lissa",
      "text": "Lissa"
+    },
+    {
+     "id": "ullo",
+     "text": "Ullo"
+    },
+    {
+     "id": "ullo_piece",
+     "text": "Torn gel"
     },
     {
      "id": "wenna_spinner",
@@ -8435,6 +8529,10 @@ window.GDD_DATA = {
     {
      "id": "lissa",
      "event": "lair.beaten:lissa"
+    },
+    {
+     "id": "ullo",
+     "event": "lair.beaten:ullo"
     },
     {
      "id": "night-shift",

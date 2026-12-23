@@ -34,3 +34,7 @@ MonoBehaviour:
     model: {fileID: 3453896470859654945, guid: 34064c0b24eea404985a8bc3a7ac1195, type: 3}
   - id: wenna_spinner
     model: {fileID: -1494698328797806926, guid: 92ecf583cd3d4ce69eed334a78b8f793, type: 3}
+  - id: oolm_boss
+    model: {fileID: -7452404480742338186, guid: 358f7ad70fc3ec546aa0777086e94d19, type: 3}
+  - id: oolm_piece
+    model: {fileID: -6161646821023044808, guid: 8aa94206ba66d064daec763a61fa3ade, type: 3}

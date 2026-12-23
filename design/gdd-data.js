@@ -172,8 +172,7 @@ window.GDD = {
     { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence", lair: "quiet" },
     { id: "krett", name: "Akkra",         of: "krett", ship: "krett_boss", at: "trikk", lair: "akkra" },
     { id: "wenna", name: "Lissa",         of: "wenna", ship: "wenna_boss", at: "wehla", lair: "lissa" },
-    { id: "oolm",  name: "Ullo",          of: "oolm",                  at: "lohun",
-      fight: { hull: 18000, heal: 6000, dps: 235, lode: 16000, antimatter: 16, loot: { gel: 10, relic: 5 } } },
+    { id: "oolm",  name: "Ullo",          of: "oolm", ship: "oolm_boss", at: "lohun", lair: "ullo" },
     { id: "tesk",  name: "The Auditor",   of: "tesk",                  at: "setik",
       fight: { hull: 19000, own: 5000, dps: 200, helpers: [{ what: "clerk", count: 12, atOnce: 5, hull: 400, dps: 16 }], lode: 20000, antimatter: 20, loot: { glyphs: 10, relic: 5 } } },
     { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "hollow" },
@@ -284,6 +283,7 @@ window.GDD = {
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
       { id: "lab",      family: "lab",      kinds: [],                                      size: [2.4, 2.8], budget: "labroom", note: "the Lab screen's room (the Cellar) with every machine at each of its levels; the small lab inside each ship is the ship's own part" },
+      { id: "torn",     family: "aliens",   kinds: ["oolm_piece"],                                          size: [4, 7],     budget: "alien_m", note: "what comes off a species boss and swims back" },
       { id: "nest",     family: "aliens",   kinds: ["krett_spire", "wenna_spinner"],                         size: [9, 13],    budget: "alien_m", note: "what stands round a species boss and must be broken" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
       // The kept candidate races (docs/design/13-races.md): scout, worker and warship are in art/race_<id>.py; these are the working fleet and the station.

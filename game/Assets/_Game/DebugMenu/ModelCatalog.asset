@@ -280,6 +280,11 @@ MonoBehaviour:
     model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Oolm Piece
+    path: Aliens/oolm_piece.glb
+    model: {fileID: -6161646821023044808, guid: 8aa94206ba66d064daec763a61fa3ade, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Oolm Scout
     path: Aliens/oolm_scout.glb
     model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}

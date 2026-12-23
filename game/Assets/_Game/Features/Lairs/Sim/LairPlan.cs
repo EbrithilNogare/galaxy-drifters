@@ -23,6 +23,8 @@ namespace GD.Features.Lairs.Sim
         public DroneBay Drones { get; }
         /// <summary>What stands round the boss and calls its drones for it (they then come from there, not from the boss), or null.</summary>
         public SpireRing Spires { get; }
+        /// <summary>The boss comes off in pieces that swim back to it (its drones are the pieces), or null.</summary>
+        public TornPieces Pieces { get; }
         /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
         public float Storm { get; }
         /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
@@ -50,6 +52,8 @@ namespace GD.Features.Lairs.Sim
             Mines = f.Has("mines") ? f.Object("mines", m => new MineField(m)) : null;
             Drones = f.Has("drones") ? f.Object("drones", d => new DroneBay(d)) : null;
             Spires = f.Has("spires") ? f.Object("spires", s => new SpireRing(s)) : null;
+            Pieces = f.Has("pieces") ? f.Object("pieces", p => new TornPieces(p)) : null;
+            if (Pieces != null && (Drones == null || Spires != null)) throw f.Bad("pieces", $"needs drones (the ships that are the pieces) and no spires");
             if (Spires is { Pack: > 0 } && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
             if (Spires is { Pack: > 0 } && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
             Storm = f.Has("storm") ? Range(f, "storm", 10f, 300f) : 0f;
@@ -143,6 +147,21 @@ namespace GD.Features.Lairs.Sim
         {
             Ship = f.Object("ship", s => new LairMember(s));
             Alive = LairPlan.Whole(f, "alive", 1, 16); Stock = LairPlan.Whole(f, "stock", 1, 200); EverySeconds = LairPlan.Range(f, "everySeconds", 0.2f, 600f);
+        }
+    }
+
+    /// <summary>What comes off a boss (Ullo): a piece for every <see cref="Per"/> points of hull it loses, flung <see cref="Fling"/> cells out; it swims back at <see cref="Pace"/> cells a second and gives <see cref="Heal"/> points when it arrives.</summary>
+    public sealed class TornPieces
+    {
+        public float Per { get; }
+        public float Heal { get; }
+        public float Fling { get; }
+        public float Pace { get; }
+
+        internal TornPieces(Fields f)
+        {
+            Per = LairPlan.Range(f, "per", 1f, 100000f); Heal = LairPlan.Range(f, "heal", 0f, 100000f); Fling = LairPlan.Range(f, "fling", 5f, 100f); Pace = LairPlan.Range(f, "pace", 0.5f, 50f);
+            if (Heal >= Per) throw f.Bad("heal", $"is {Heal}, must be less than per, {Per}: else the fight never ends");
         }
     }
 

@@ -30,7 +30,7 @@ namespace GD.Features.Lairs.View
         public const string SpireText = "A spire called a pack: break the spires";
 
         /// <summary>The silk of Lissa: what to do while it holds, when it tears, when it is back.</summary>
-        public const string SilkText = "Silk takes every hit: hunt the four spinners", TornText = "The silk is torn: shoot her now", SpunText = "New silk: hunt the four spinners again";
+        public const string SilkText = "Silk takes every hit: hunt the four spinners", TornText = "The silk is torn: shoot her now", SpunText = "New silk: hunt the four spinners again", GelText = "Burn the torn-off gel before it swims back";
 
         public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";
 

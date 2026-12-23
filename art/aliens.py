@@ -463,6 +463,18 @@ for sp, (ship, station) in SPECIES.items():
         draw('%s_%s' % (sp, role), 'alien', ship(role), role)
 draw('krett_spire', 'nest', krett_spire)
 draw('wenna_spinner', 'nest', wenna_spinner)
+
+def oolm_piece(b):
+    """A piece torn off Ullo: a lopsided bell with its wound open to the front, light running out of it, tatters behind."""
+    with b.allow_clip():
+        bell(b, 0, .2, 1.7, segs=7)
+        bell(b, -1.25, -.5, .85, -.25); bell(b, 1.1, -.75, .65, -.3)
+        for k in range(5):                                                      # the torn edge: splinters of skin round a glowing wound
+            a = math.radians(38 + 26 * k); c, s = math.cos(a), math.sin(a); r = 1.75 + .35 * (k % 2)
+            b.lathe((c * 1.3, .2 + s * 1.3, .15), (c * (r + .75), .2 + s * (r + .75), -.1 + .25 * (k % 2)), [(0, .3), (.5, .2), (1, .03)], 4, ['oolm_2', 'oolm_3'])
+        b.lathe((0, 1.35, .3), (0, 2.15, .2), [(0, .62), (.55, .4), (1, .08)], 6, 'oolm_glow')
+        for k, x in enumerate((-1.1, -.4, .35, 1.0)): strip(b, x, -1.2, 2.0 + .5 * (k % 2), .32, seed=k + 3, n=4)
+draw('oolm_piece', 'torn', oolm_piece)
 for sp, (ship, station) in SPECIES.items():
     def flat_station(b, station=station, sp=sp):
         if sp != 'oolm': b.panels = 1.0                  # big plates are one shade each; Oolm's are round and stay smooth

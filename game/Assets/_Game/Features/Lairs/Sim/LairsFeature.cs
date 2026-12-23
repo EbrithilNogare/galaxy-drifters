@@ -15,6 +15,8 @@ namespace GD.Features.Lairs.Sim
         public const string Called = "lair.called";
         /// <summary>The silk round a boss tore, it can be hurt now: entity = the boss, point = where.</summary>
         public const string Torn = "lair.torn";
+        /// <summary>A piece came off the boss (Other: the piece), or swam home and is part of it again (Value: the hull it brought back).</summary>
+        public const string TornOff = "lair.piece", Rejoined = "lair.rejoined";
         /// <summary>It spun new silk: entity = the boss, other = the first of the new spinners, point = where, value = how many.</summary>
         public const string Spun = "lair.spun";
         /// <summary>The player beat this lair's boss: entity = the player (data/skilltuning.json waits for it by name).</summary>

@@ -13,7 +13,7 @@ namespace GD.Features.Lairs.View
     {
         const int ThreadPoints = 14;
         const float BeadSeconds = 1.6f, ShellShare = .3f;   // where on its way a thread meets the silk, a share of her length
-        static readonly Color Lilac = new Color(.85f, .69f, .94f, .85f);
+        static readonly Color Lilac = new Color(.85f, .69f, .94f, .85f), Gel = new Color(.62f, .72f, .3f, .7f);
 
         readonly List<LineRenderer> threads = new List<LineRenderer>(), beads = new List<LineRenderer>();
         readonly HashSet<int> warned = new HashSet<int>();
@@ -29,17 +29,28 @@ namespace GD.Features.Lairs.View
             {
                 if (!lairs.Has(id)) continue;
                 ref var l = ref lairs.Get(id);
-                if (!plans.TryGetValue(l.Id, out var plan) || plan.Spires == null || plan.Spires.OpenTicks == 0) continue;
+                if (!plans.TryGetValue(l.Id, out var plan)) continue;
+                if (plan.Pieces != null) { DrawPieces(id, l, now); continue; }
+                if (plan.Spires == null || plan.Spires.OpenTicks == 0) continue;
                 if (!l.Alarmed) warned.Remove(id);
                 else if (l.SpiresUp > 0 && warned.Add(id)) line.Say(LairLine.SilkText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
                 if (l.Boss == 0 || view.Bodies.Of(l.Boss) is not { } boss || !boss) continue;
-                foreach (var s in l.Spires) if (s != 0 && view.Bodies.Of(s) is { } spinner && spinner) Tie(spinner.position + Vector3.up * 2.2f, boss.position + Vector3.up, s, now / Simulation.TickRate);
+                foreach (var s in l.Spires) if (s != 0 && view.Bodies.Of(s) is { } spinner && spinner) Tie(spinner.position + Vector3.up * 2.2f, boss.position + Vector3.up, s, now / Simulation.TickRate, Lilac);
             }
             for (int i = Tied; i < threads.Count; i++) threads[i].enabled = beads[i].enabled = false;
         }
 
+        /// <summary>A strand of gel from every torn-off piece to the boss it swims back to, and what to do about it when the first comes off.</summary>
+        void DrawPieces(int lair, in Lair l, float now)
+        {
+            if (!l.Alarmed && l.DronesOut == 0) warned.Remove(lair);
+            else if (l.DronesOut > 0 && warned.Add(lair)) line.Say(LairLine.GelText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
+            if (l.Boss == 0 || view.Bodies.Of(l.Boss) is not { } boss || !boss) return;
+            foreach (var d in l.Drones) if (d != 0 && view.Bodies.Of(d) is { } piece && piece) Tie(piece.position + Vector3.up, boss.position + Vector3.up, d, now / Simulation.TickRate, Gel);
+        }
+
         /// <summary>One thread: taut, with a slow swing across; its bead is a short bright piece of the same way.</summary>
-        void Tie(Vector3 from, Vector3 to, int id, float seconds)
+        void Tie(Vector3 from, Vector3 to, int id, float seconds, Color colour)
         {
             var way = to - from;
             var length = way.magnitude;
@@ -50,6 +61,7 @@ namespace GD.Features.Lairs.View
             if (threads.Count == Tied) { threads.Add(Strand(ThreadPoints, .22f, Lilac)); beads.Add(Strand(4, .55f, new Color(1f, .93f, 1f, 1f))); }
             LineRenderer thread = threads[Tied], bead = beads[Tied++];
             thread.enabled = bead.enabled = true;
+            thread.startColor = thread.endColor = colour; bead.startColor = bead.endColor = Color.Lerp(colour, Color.white, .6f);
             for (int k = 0; k < ThreadPoints; k++) thread.SetPosition(k, At(k / (ThreadPoints - 1f)));
             var run = Mathf.Repeat(seconds / BeadSeconds + id * .37f, 1f);
             for (int k = 0; k < 4; k++) bead.SetPosition(k, At(Mathf.Clamp01(run + k * .7f / length)));
