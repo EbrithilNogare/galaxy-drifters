@@ -155,9 +155,9 @@ namespace GD.Features.Lab.View
             for (var r = 0; r < plan.Recipes; r++)
             {
                 var id = plan.RecipeId[r];
-                var locked = PlayerLevel() < plan.RecipeLevel[r];
-                Row(plan.RecipeName[r] + "  " + LabText.Time(room.CraftTicks(r)), Palette.Text, "Craft", () => Send(LabFeature.CraftOf(id)), !locked,
-                    locked ? "Needs level " + plan.RecipeLevel[r] : RecipeCost(plan, r), locked ? Palette.Bad : Palette.LodeText);
+                var no = NoCraft(room, r);
+                Row(plan.RecipeName[r] + "  " + LabText.Time(room.CraftTicks(r)), Palette.Text, "Craft", () => Send(LabFeature.CraftOf(id)), no == null,
+                    no == null || no == LabRoom.QueueFull || OfPrice(no) ? RecipeCost(plan, r) : no, no == null ? Palette.LodeText : no == LabRoom.QueueFull ? Palette.Dim : Palette.Bad);   // the card says "Queue 3/3" already
             }
         }
 
@@ -254,9 +254,11 @@ namespace GD.Features.Lab.View
             var brings = part < plan.Gases ? "+" + LabText.PerHour(room, part, to) + "/H, tank " + room.TankAt(part, to)
                 : part == plan.PartOf("rack") ? "Queue " + plan.Slots(to) + " slots" : part == plan.PartOf("store") ? "Holds " + plan.StoreCapacity(to) + " cells"
                 : (part == plan.PartOf("crafter") ? "Jobs take " + plan.CrafterPercent : "Studies take " + plan.DeskPercent) + " % of the time";
-            var says = new List<(string Text, Color32 Ink)> { ("Level " + to + ": " + brings, Palette.Dim), (UpCost(room, part, step) + ", " + LabText.Time(room.UpgradeTicks(to)), Palette.LodeText) };
+            var no = NoUpgrade(room, part);
+            var says = new List<(string Text, Color32 Ink)> { ("Level " + to + ": " + brings, Palette.Dim), (UpCost(room, part, step) + ", " + LabText.Time(room.UpgradeTicks(to)), OfPrice(no) ? Palette.Bad : Palette.LodeText) };
             if (PlayerLevel() < plan.UpLevel[step]) says.Add(("Needs level " + plan.UpLevel[step], Palette.Bad));
             if (room.UpPart >= 0) says.Add(("One upgrade at a time: " + plan.PartName(room.UpPart) + " first.", Palette.Dim));
+            else if (no == LabRoom.InFight) says.Add((no, Palette.Bad));
             var id = plan.PartId(part);
             // a phone's card is wide and low: the key stands beside its words there, under them everywhere else
             var beside = big && cardInner >= 360;
@@ -268,9 +270,12 @@ namespace GD.Features.Lab.View
             foreach (var s in says) Words(s.Text, s.Ink, textW);
             var end = cy;
             if (beside) cy = top + Mathf.Max(0f, Mathf.Round((lines * LineH - btn) / 2f));
-            Key("Upgrade", () => Send(LabFeature.UpgradeOf(id)), room.UpPart < 0, cardInner - kw, kw);
+            Key("Upgrade", () => Send(LabFeature.UpgradeOf(id)), no == null, cardInner - kw, kw);
             cy = (beside ? Mathf.Max(end, cy + btn) : cy + btn) + 4 * z;
         }
+
+        /// <summary>The refusal is about the price: the card shows it in red instead of the words.</summary>
+        static bool OfPrice(string no) => no != null && no.StartsWith("Not enough", StringComparison.Ordinal);
 
         string UpCost(LabRoom room, int part, int step) => LabText.Num(room.Plan.UpGas[step]) + " " + Symbol(room.Plan, room.Plan.UpgradeGas(part)) + " + " + LabText.Lode(room.Plan.UpLode[step]) + " LD"
             + (room.Plan.UpAntimatter[step] > 0 ? " + " + LabText.Num(room.Plan.UpAntimatter[step]) + " AM" : "");

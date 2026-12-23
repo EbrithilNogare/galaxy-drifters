@@ -59,6 +59,9 @@ namespace GD.Features.Lab.Editor
                 room.Gas[0] = room.Capacity(0); room.Gas[2] = room.Capacity(2); room.Version++;   // two full tanks: orange on their displays
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-full", h => Show(h, "Room"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-full", h => Show(h, "Room"));
+                room.UpPart = -1; room.UpTo = room.UpLeft = 0; room.Gas[1] = 0; room.Level[1] = 1; room.Version++;   // what cannot be paid: a grey key, its price in red
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-short", h => Show(h, "Pick-helium"));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "lab-phone-short", h => Show(h, "Pick-helium"));
                 room.Level[1] = 9; room.Gas[1] = room.Capacity(1); room.UpPart = -1; room.UpTo = room.UpLeft = 0;   // the longest price: the step to level 10 costs gas, Lode, Antimatter and a day
                 room.Version++;
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "lab-antimatter", h => Show(h, "Pick-helium"));

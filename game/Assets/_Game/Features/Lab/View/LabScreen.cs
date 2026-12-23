@@ -60,10 +60,25 @@ namespace GD.Features.Lab.View
 
         int PlayerLevel() => Sim == null ? 1 : Rank.LevelOf(Sim.World, view.Player);
 
+        bool Fighting => Sim.World.Ships.Has(view.Player) && Sim.Tick < Sim.World.Ships.Get(view.Player).CombatUntil;
+
+        /// <summary>Why the lab would refuse this upgrade or this job now, or null (the Sim's own rules): its key is grey then.</summary>
+        string NoUpgrade(LabRoom room, int part)
+        {
+            var wallets = Sim.World.Find<Wallet>();
+            var premiums = Sim.World.Find<Antimatter>();
+            return Fighting ? LabRoom.InFight : room.NoUpgrade(part, PlayerLevel(), wallets != null && wallets.Has(view.Player) ? wallets.Get(view.Player) : default, premiums != null && premiums.Has(view.Player) ? premiums.Get(view.Player) : default);
+        }
+
+        string NoCraft(LabRoom room, int recipe) => Fighting ? LabRoom.InFight : room.NoCraft(recipe, PlayerLevel());
+
         long Key(LabRoom room)
         {
             long k = room.Version * 1000003L ^ room.Refused * 7919L ^ room.Cells * 31L ^ room.Parts * 131L ^ room.QueueCount * 524287L ^ PlayerLevel() * 65599L ^ ui * 104729L ^ (SkillPoint ? 1L << 50 : 0);
-            return k ^ (chosen ?? "").GetHashCode();
+            if (chosen == null) return k;
+            k = k * 31L + (NoUpgrade(room, room.Plan.PartOf(chosen == "specimen" ? "desk" : chosen)) ?? "").GetHashCode();
+            for (var r = 0; r < room.Plan.Recipes; r++) k = k * 31L + (NoCraft(room, r) ?? "").GetHashCode();   // gas comes in, a fight ends: the card's keys follow
+            return k ^ chosen.GetHashCode();
         }
 
         void Send(string type) => Sim.Send(new Command(type, view.Player));

@@ -15,7 +15,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - A press on a machine or its display **selects** it (never zooms): the display is lit in orange and a big screen comes down from the ceiling (`LabBoard`), always on the other side of the room than the machine, so it never covers it. On it is the machine's **card**: a collector's amount, rate, time to full and upgrade; the crafter's recipes with Craft keys, its upgrade and the queue with take-out keys; the rack's and store's upgrade; the desk's and specimen's research topics with Study keys. A refusal says why at the card's foot, always in view; the line of news waits while a card is open.
 - **Light: Night shift.** The room is dark; lamps hang over the tanks, the crafter, the queue and the research machines, and the gases light their tanks (`data/labview.json`). They shine only in the Lab's picture.
 - The chosen gas's floor pipe lights up, and so do the pipes of the gases the crafting job uses.
-- One line at the bottom: what came in while away and what was made (until your first order), else the last refusal or the last thing finished. A dot on the Lab key tells that something finished or a tank filled up since you last looked. A full tank's display says Full in orange. Phones: every key a finger high; a machine and its display are one press area.
+- One line at the bottom: what came in while away and what was made (until your first order), else the last refusal or the last thing finished. A dot on the Lab key tells that something finished or a tank filled up since you last looked. A full tank's display says Full in orange. A key the lab would refuse is grey: a price you cannot pay stands in red, any other reason in words. Phones: every key a finger high; a machine and its display are one press area.
 
 ### The parts
 - **Collect:** four collectors, one per gas: hydrogen, helium, neon, xenon. Level 1 to 10 sets gas per hour and tank size (from level 5 on: about ×1.35 the rate and ×1.4 the tank a level). Neon opens at player level 8, xenon at 15. A full tank stops collecting. A new game starts with gas for one fuel cell in the tanks (`labgases.json` `start`), so the first lab job comes at about minute 10. The **place** multiplies the rate (`labtuning.places`: Haven ×1, Frontier ×1.2, Badlands ×1.5, Deep Void ×2); Sol is Frontier.
@@ -31,7 +31,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - **While the game is closed** it works for up to 8 hours (`offlineHours`; 16 with the skill Long shift, `08-progress.md` → Skills): the save keeps when it closed, and the next start runs the time between in one step (from the server's clock when there is one). A test holds that 8 hours at once equal 8 hours of ticks.
 
 ### What the player gets
-- **Fuel cells** bought at a station (`data/trade.json` `cellPrice`) or crafted. Nothing spends them yet; jumps are M6.
+- **Fuel cells** bought at a station (`data/trade.json` `cellPrice`) or crafted. A jump spends one.
 - **Module parts:** The Kilns' stations sell M3 modules for Lode and parts (`data/shops.json`).
 - Gas has no other use and is never sold.
 

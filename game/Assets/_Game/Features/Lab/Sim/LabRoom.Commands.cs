@@ -8,7 +8,7 @@ namespace GD.Features.Lab.Sim
     public sealed partial class LabRoom
     {
         /// <summary>The refusal while the ship is in a fight.</summary>
-        public const string InFight = "Not during a fight.";
+        public const string InFight = "Not during a fight.", QueueFull = "The queue is full.";
 
         /// <summary>Why an upgrade is refused when the player has too little Antimatter.</summary>
         public const string NoAntimatter = "Not enough Antimatter.";
@@ -52,9 +52,9 @@ namespace GD.Features.Lab.Sim
 
         string NotEnough(int gas) => "Not enough " + Plan.GasName[gas].ToLowerInvariant() + ".";
 
-        string Upgrade(string id, int rank, ref Wallet wallet, ref Antimatter premium)
+        /// <summary>Why this part cannot be upgraded now, or null when it can: the one rule for the order and for the screen's key.</summary>
+        public string NoUpgrade(int part, int rank, in Wallet wallet, in Antimatter premium)
         {
-            var part = Plan.PartOf(id);
             if (part < 0) return "The lab has nothing called that.";
             if (UpPart >= 0) return "Another upgrade is running.";
             if (Level[part] == 0) return Plan.PartName(part) + " is not open yet.";
@@ -65,23 +65,40 @@ namespace GD.Features.Lab.Sim
             var gas = Plan.UpgradeGas(part);
             if (Gas[gas] < Plan.UpGas[step] * LabPlan.Unit) return NotEnough(gas);
             if (premium.Amount < Plan.UpAntimatter[step]) return NoAntimatter;
-            if (!wallet.TryPay(Plan.UpLode[step])) return "Not enough Lode.";
+            return wallet.Free < Plan.UpLode[step] ? "Not enough Lode." : null;
+        }
+
+        string Upgrade(string id, int rank, ref Wallet wallet, ref Antimatter premium)
+        {
+            var part = Plan.PartOf(id);
+            var no = NoUpgrade(part, rank, wallet, premium);
+            if (no != null) return no;
+            int to = Level[part] + 1, step = to - 2, gas = Plan.UpgradeGas(part);
+            wallet.TryPay(Plan.UpLode[step]);
             premium.Amount -= Plan.UpAntimatter[step];
             Gas[gas] -= Plan.UpGas[step] * LabPlan.Unit;
             UpPart = part; UpTo = to; UpLeft = UpgradeTicks(to);
             return null;
         }
 
-        string Craft(string id, int rank)
+        /// <summary>Why this recipe cannot be queued now, or null when it can: the one rule for the order and for the screen's key.</summary>
+        public string NoCraft(int r, int rank)
         {
-            var r = Plan.RecipeOf(id);
             if (r < 0) return "The crafter cannot make that.";
             if (rank < Plan.RecipeLevel[r]) return Needs(Plan.RecipeLevel[r]);
-            if (QueueCount >= Slots) return "The queue is full.";
+            if (QueueCount >= Slots) return QueueFull;
             if (Plan.Makes[r] == LabPlan.MakesCell && Cells + Queued(LabPlan.MakesCell) >= CellCapacity) return "The cell store is full.";
             if (Plan.Makes[r] == LabPlan.MakesParts && Parts + Queued(LabPlan.MakesParts) >= Plan.PartsMax) return "The racks are full.";
             for (int g = 0; g < Plan.Gases; g++)
                 if (Gas[g] < Plan.Cost[r][g] * LabPlan.Unit) return NotEnough(g);
+            return null;
+        }
+
+        string Craft(string id, int rank)
+        {
+            var r = Plan.RecipeOf(id);
+            var no = NoCraft(r, rank);
+            if (no != null) return no;
             for (int g = 0; g < Plan.Gases; g++) Gas[g] -= Plan.Cost[r][g] * LabPlan.Unit;
             Queue[QueueCount++] = r;
             if (QueueCount == 1) CraftLeft = CraftTicks(r);
