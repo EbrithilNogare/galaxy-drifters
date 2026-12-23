@@ -189,3 +189,59 @@ test('every log line has app galaxy-drifters and holds no key, hash or save', as
   assert.ok(!lines.includes(key) && !lines.includes('my private save text') && !lines.includes(createHash('sha256').update(key).digest('hex')));
   assert.ok(parsed.some(l => l.status === 400 && l.message === 'refused: weak_key'));
 });
+
+test('a PUT that names the revision it replaces is stored only over that revision: a newer copy answers 409 and stays', async () => {
+  const key = newKey();
+  const first = await put(key, 'first', { 'x-base-revision': '0' });
+  assert.equal(first.status, 201);
+  const { updated, revision } = await first.json();
+  assert.equal(revision, updated);
+  assert.equal((await get(key)).headers.get('x-revision'), String(revision));
+
+  const second = await put(key, 'second', { 'x-base-revision': String(revision) });
+  assert.equal(second.status, 200);
+  const next = (await second.json()).revision;
+  assert.ok(next > revision, 'a revision grows with every write');
+
+  for (const stale of [String(revision), '0']) {
+    const late = await put(key, 'stale', { 'x-base-revision': stale });
+    assert.equal(late.status, 409, `base ${stale}`);
+    const body = await late.json();
+    assert.deepEqual([body.error, body.revision, body.updated], ['conflict', next, next]);
+  }
+  assert.equal(await (await get(key)).text(), 'second', 'the newer copy is not overwritten');
+});
+
+test('a base above 0 with no copy on the server is a conflict with revision 0', async () => {
+  const res = await put(newKey(), 'x', { 'x-base-revision': '1234' });
+  assert.equal(res.status, 409);
+  const body = await res.json();
+  assert.deepEqual([body.revision, body.updated], [0, null]);
+});
+
+test('an older game without X-Base-Revision still overwrites, and the revision moves on so a newer game sees it', async () => {
+  const key = newKey();
+  const { revision } = await (await put(key, 'new game', { 'x-base-revision': '0' })).json();
+  const old = await put(key, 'old game');
+  assert.equal(old.status, 200);
+  assert.ok((await old.json()).revision > revision);
+  assert.equal((await put(key, 'new game again', { 'x-base-revision': String(revision) })).status, 409);
+  assert.equal(await (await get(key)).text(), 'old game');
+});
+
+test('two PUTs with the same base at once: exactly one is stored', async () => {
+  const key = newKey();
+  const { revision } = await (await put(key, 'start', { 'x-base-revision': '0' })).json();
+  const both = await Promise.all(['a', 'b'].map(save => put(key, save, { 'x-base-revision': String(revision) })));
+  assert.deepEqual(both.map(r => r.status).sort(), [200, 409]);
+});
+
+test('a broken X-Base-Revision is 400 and nothing is stored', async () => {
+  for (const bad of ['-1', '1.5', 'x', '1'.repeat(16)]) {
+    const key = newKey();
+    const res = await put(key, 'x', { 'x-base-revision': bad });
+    assert.equal(res.status, 400, `"${bad}"`);
+    assert.equal((await res.json()).error, 'bad_revision');
+    assert.equal((await get(key)).status, 404);
+  }
+});

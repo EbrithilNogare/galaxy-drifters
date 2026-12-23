@@ -5,18 +5,11 @@
 import type { Env } from './env';
 import { ApiError, bytes, json, noContent, type Done } from './http';
 import type { Logger } from './log';
-import { guardStorage, readSave, saveVersionOf, slow } from './save';
+import { badRevision, baseRevisionOf, conflict, guardStorage, readSave, saveVersionOf, slow } from './save';
 import { signedIn } from './session';
 import type { SavesRow } from './db/types';
 
 const userKey = (userId: number): string => `u:${userId}`; // the per-account save limit shares RL_KEY with the device keys (their hashes never hold ":")
-
-function baseRevisionOf(request: Request): number {
-  const raw = request.headers.get('x-base-revision');
-  if (raw === null || !/^\d{1,15}$/.test(raw))
-    throw new ApiError(400, 'bad_revision', 'Send X-Base-Revision: the revision of the server copy this save replaces, or 0 when this device never got one.');
-  return Number(raw);
-}
 
 export async function getAccountSave(request: Request, env: Env, _ip: string, logger: Logger): Promise<Done> {
   const { userId } = await signedIn(request, env, logger);
@@ -35,6 +28,7 @@ export async function putAccountSave(request: Request, env: Env, ip: string, log
   const { userId } = await signedIn(request, env, logger);
   const version = saveVersionOf(request);
   const base = baseRevisionOf(request);
+  if (base === null) throw badRevision(); // the account save always names it (a guest PUT of an older game may not)
   const body = await readSave(request);
   if (!(await env.RL_KEY.limit({ key: userKey(userId) })).success) throw slow();
   guardStorage(env, await env.DB.prepare('SELECT 1 AS found FROM saves WHERE user_id = ?1').bind(userId).all<{ found: number }>());
@@ -55,10 +49,7 @@ export async function putAccountSave(request: Request, env: Env, ip: string, log
   if (!stored) {
     const current = await env.DB.prepare('SELECT revision, updated FROM saves WHERE user_id = ?1').bind(userId).first<Pick<SavesRow, 'revision' | 'updated'>>();
     logger.event('warn', 'save conflict', { reason: 'conflict' });
-    throw new ApiError(409, 'conflict', 'Another device saved first. Load the server copy, choose which to keep, then save again with its revision.', {}, {
-      revision: current?.revision ?? 0,
-      updated: current?.updated ?? null,
-    });
+    throw conflict({ revision: current?.revision ?? 0, updated: current?.updated ?? null });
   }
   const created = base === 0; // base 0 can only insert (no stored revision is 0), a base above 0 can only update
   return { response: json({ ok: true, updated: now, revision: stored.revision }, created ? 201 : 200), message: created ? 'save created' : 'save stored', bytes: body.byteLength };

@@ -149,7 +149,12 @@ namespace GD.App.View
         {
             var text = DeviceSave.Text;
             if (text == null) return null;
-            try { return Save.Read(text, rules); }
+            try
+            {
+                var save = Save.Read(text, rules);
+                if (save.Notes.Count > 0) Debug.LogWarning($"device save: {save.Notes.Count} notes, {save.KeptShips.Count} ships and {save.KeptSetups.Count} fittings of unknown classes kept aside"); // counts only: no text of the save
+                return save;
+            }
             catch (FormatException)
             {
                 Debug.LogWarning($"device save unreadable ({text.Length} characters): kept as a backup, starting a new game");

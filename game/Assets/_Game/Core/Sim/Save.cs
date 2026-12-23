@@ -34,16 +34,20 @@ namespace GD.Core.Sim
         /// ship, more modules in a setup than owned) and <see cref="InvalidOperationException"/> when the text would be over <see cref="MaxBytes"/>.</summary>
         public static string Write(SaveData d, SaveRules rules)
         {
+            // A class this version does not know is written only from the kept lists (they go back as they were read).
+            string Known(string id) => rules.Ship(id) != null ? id : throw new FormatException($"save: there is no ship class \"{id}\"");
             var ships = Json.Arr();
-            foreach (var s in d.Ships)
-                ships.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Id, "ship id"))).Add("paint", Json.Of(SaveText.Id(s.Paint, "paint id"))).Add("hp", Count(s.Hp, "ship hp")));
+            void Ship(string id, OwnedShip s) => ships.Add(Json.Obj().Add("id", Json.Of(id)).Add("paint", Json.Of(SaveText.Id(s.Paint, "paint id"))).Add("hp", Count(s.Hp, "ship hp")));
+            foreach (var s in d.Ships) Ship(Known(SaveText.Id(s.Id, "ship id")), s);
+            foreach (var s in d.KeptShips) Ship(SaveText.Id(s.Id, "ship id"), s);
             var setups = Json.Arr();
-            var sorted = new List<ShipSetup>(d.Setups);
+            var sorted = new List<KeptSetup>();
+            foreach (var s in d.Setups) sorted.Add(new KeptSetup(Known(SaveText.Id(s.Ship, "ship id")), SaveText.Fitting(s.Fitting)));
+            foreach (var s in d.KeptSetups) sorted.Add(new KeptSetup(SaveText.Id(s.Ship, "ship id"), SaveShips.StillOwned(s.Fit, d.Stock)));
             sorted.Sort((a, b) => string.CompareOrdinal(a.Ship, b.Ship));
-            foreach (var s in sorted)
-                setups.Add(Json.Obj().Add("id", Json.Of(SaveText.Id(s.Ship, "ship id"))).Add("fit", Json.Of(SaveText.Fitting(s.Fitting))));
+            foreach (var s in sorted) setups.Add(Json.Obj().Add("id", Json.Of(s.Ship)).Add("fit", Json.Of(s.Fit)));
             var at = Json.Obj().Add("sys", Json.Of(SaveText.Id(d.System.Length > 0 ? d.System : rules.StartSystem, "system id"))).Add("x", Json.Of(SaveText.Finite(d.X, "x")))
-                .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(SaveText.Id(d.Flying, "ship flown")));
+                .Add("y", Json.Of(SaveText.Finite(d.Y, "y"))).Add("fly", Json.Of(Known(SaveText.Id(d.Flying, "ship flown"))));
             if (!string.IsNullOrEmpty(d.Home)) at.Add("home", Json.Of(SaveText.Id(d.Home, "home system id")));   // optional: an old save has none
             if (!string.IsNullOrEmpty(d.Back))
                 at.Add("back", Json.Obj().Add("sys", Json.Of(SaveText.Id(d.Back, "system to go back to"))).Add("x", Json.Of(SaveText.Finite(d.BackX, "back x"))).Add("y", Json.Of(SaveText.Finite(d.BackY, "back y"))));
@@ -77,7 +81,8 @@ namespace GD.Core.Sim
         static Json Count(int value, string what) => Json.Of(SaveText.Number(value, 0, SaveText.MaxSingle, what));
 
         /// <summary>Reads a save, upgrading an old version first. A save that is unknown, broken or hostile throws <see cref="FormatException"/>
-        /// and nothing else. <paramref name="rules"/> says which ships exist and how big their grids are.</summary>
+        /// and nothing else. <paramref name="rules"/> says which ships exist and how big their grids are. A ship class they do not know is kept aside
+        /// (<see cref="SaveData.KeptShips"/>), not refused.</summary>
         public static SaveData Read(string json, SaveRules rules, SaveUpgrades upgrades = null)
         {
             try { return ReadInto(json ?? throw new FormatException("save is missing (null)"), rules, upgrades ?? Upgrades); }
@@ -124,12 +129,14 @@ namespace GD.Core.Sim
             foreach (var s in save.Need("ships").Items)
             {
                 var ship = new OwnedShip { Id = SaveText.Id(s.Need("id").AsString(), "ship id"), Paint = SaveText.Id(s.Need("paint").AsString(), "paint id"), Hp = Single(s.Need("hp"), "ship hp") };
-                if (rules.Ship(ship.Id) == null) throw new FormatException($"save: {s.Path}: there is no ship class \"{ship.Id}\"");
                 if (!owned.Add(ship.Id)) throw new FormatException($"save: {s.Path}: the ship class \"{ship.Id}\" is owned twice");
-                d.Ships.Add(ship);
+                if (rules.Ship(ship.Id) == null) SaveShips.Keep(d, ship, s.Path);
+                else d.Ships.Add(ship);
             }
             d.Paints = SavePaints.Read(save.Need("paints").AsString());
-            if (!owned.Contains(d.Flying)) throw new FormatException($"save: at.fly \"{d.Flying}\" is not a ship owned");
+            // The ship flown may be one kept aside: another one is flown, once the setups and the stock are read.
+            var gone = d.KeptShips.Exists(s => s.Id == d.Flying) && rules.Ship(rules.StartShip) != null;
+            if (!gone && (!owned.Contains(d.Flying) || rules.Ship(d.Flying) == null)) throw new FormatException($"save: at.fly \"{d.Flying}\" is not a ship owned");
 
             d.Stock = SaveText.ReadStock(save.Need("stock").AsString());
             var copies = new Dictionary<string, int>();
@@ -138,8 +145,10 @@ namespace GD.Core.Sim
             foreach (var s in save.Need("setups").Items)
             {
                 var setup = new ShipSetup { Ship = SaveText.Id(s.Need("id").AsString(), "ship id") };
-                var shape = rules.Ship(setup.Ship) ?? throw new FormatException($"save: {s.Path}: there is no ship class \"{setup.Ship}\"");
                 if (!classes.Add(setup.Ship)) throw new FormatException($"save: {s.Path}: the ship class \"{setup.Ship}\" has two setups");
+                var known = rules.Ship(setup.Ship);
+                if (known == null) { SaveShips.Keep(d, setup.Ship, s.Need("fit").AsString(), s.Path + ".fit"); continue; }
+                var shape = known.Value;
                 setup.Fitting = SaveText.ReadFitting(s.Need("fit").AsString(), shape, s.Path + ".fit");
                 var used = new Dictionary<string, int>();
                 foreach (var p in setup.Fitting)
@@ -161,6 +170,7 @@ namespace GD.Core.Sim
             if (save.Has("snd")) d.Sound = SaveSteps.Sound(save.Need("snd").AsString());
             if (save.Has("pieces")) d.Pieces = SaveBooks.Read(save.Need("pieces").AsString(), SaveBooks.MaxRaces, "book pieces");
             if (save.Has("finds")) d.Finds = SaveBooks.Read(save.Need("finds").AsString(), SaveBooks.MaxFinds, "places emptied");
+            if (gone) SaveShips.FlyAnother(d, rules);
             return d;
         }
 

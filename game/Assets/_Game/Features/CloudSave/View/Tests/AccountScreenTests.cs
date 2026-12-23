@@ -25,6 +25,7 @@ namespace GD.Features.CloudSave.View.Tests
         [TearDown]
         public void Clean()
         {
+            TabLock.Read = TabLock.Browser;
             SessionStore.SignOut();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
@@ -85,6 +86,20 @@ namespace GD.Features.CloudSave.View.Tests
             Assert.AreEqual(4, screen.GetComponentsInChildren<UiText>().First(t => t.Text == "TWENTY_CHARS_PILOT77").Size);
             var buttons = screen.GetComponentsInChildren<Button>().Select(b => b.name).ToList();
             CollectionAssert.IsSupersetOf(buttons, new[] { "Button Sign out", "Button Sign out everywhere", "Button Change password", "Button Delete account" });
+        }
+
+        [Test]
+        public void ASecondTabSaysInTheCloudCopysLineThatItMakesNone()
+        {
+            var hud = Game();
+            TabLock.Read = () => TabState.Theirs;
+            foreach (var signedIn in new[] { false, true })
+            {
+                if (signedIn) SignInHere();
+                var texts = Open(hud, "Home").GetComponentsInChildren<UiText>().Select(t => t.Text).ToList();
+                CollectionAssert.Contains(texts, TabLock.OtherTabLine.ToUpperInvariant());
+                CollectionAssert.DoesNotContain(texts, "NO CLOUD COPY YET");
+            }
         }
 
         [Test]

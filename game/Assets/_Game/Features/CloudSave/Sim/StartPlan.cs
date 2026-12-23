@@ -29,6 +29,9 @@ namespace GD.Features.CloudSave.Sim
         public static bool ServerCopyLost(SyncAction action, bool serverReadable, long? serverUpdatedMs, long lastSyncServerUpdated) =>
             action == SyncAction.Upload && serverReadable && serverUpdatedMs.HasValue && serverUpdatedMs.Value != lastSyncServerUpdated;
 
+        /// <summary>The revision the next PUT of the guest save names (X-Base-Revision): the one the start's 200 answered (its updated time for a server that sends none), 0 when there is no copy.</summary>
+        public static long GuestBase(long status, long? revision, long? updatedMs) => status == 200 ? revision ?? updatedMs ?? 0 : 0;
+
         /// <summary>A start GET asked again after a failed one (<paramref name="late"/>) never takes the server copy: a reload would drop what was played since. A 200 then means keep playing and upload nothing this session (the next start decides); a 404 or a failure is left as decided.</summary>
         public static StartAnswer Late(StartAnswer answer, long status, bool late) =>
             late && status == 200 ? new StartAnswer(SyncAction.Nothing, false, StartNote.LateServerCopy) : answer;

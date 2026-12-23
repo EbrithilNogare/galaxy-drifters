@@ -68,7 +68,7 @@ namespace GD.Core.Sim
         }
 
         /// <summary>What a save may hold for this data: the ship classes and their grids.</summary>
-        public static SaveRules Rules(DataSet data) => new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => StartKit.Of(data).SystemId);
+        public static SaveRules Rules(DataSet data) => new SaveRules(id => { var c = Ships.Find(data, id); return c == null ? (ShipShape?)null : c.Shape; }, () => StartKit.Of(data).SystemId, () => StartKit.Of(data).Ship);
 
         /// <summary>Where each id of a stock sits in the save's cargo list (the order of data/resources.json).</summary>
         public static int[] CargoPlaces(DataSet data, string[] ids)
@@ -111,6 +111,8 @@ namespace GD.Core.Sim
                 Ships = new List<OwnedShip>(), Setups = new List<ShipSetup>(), Paints = new List<string>(d.Paints), Stock = new List<Stocked>(d.Stock), Cargo = new List<int>(d.Cargo), Lab = Copy(d.Lab), Missions = Copy(d.Missions ?? new MissionsSave()), Achievements = Copy(d.Achievements ?? new AchievementsSave()), Daily = Copy(d.Daily ?? new DailySave()), Lairs = new List<LairDeath>(d.Lairs), Pieces = new List<SavedFind>(d.Pieces), Finds = new List<SavedFind>(d.Finds), Skills = new SkillsSave { Learned = new List<string>(d.Skills.Learned), Givers = new List<string>(d.Skills.Givers), Resets = d.Skills.Resets } };
             foreach (var s in d.Ships) c.Ships.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
             foreach (var s in d.Setups) c.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
+            foreach (var s in d.KeptShips) c.KeptShips.Add(new OwnedShip { Id = s.Id, Paint = s.Paint, Hp = s.Hp });
+            c.KeptSetups.AddRange(d.KeptSetups);
             return c;
         }
 

@@ -43,6 +43,14 @@ namespace GD.Core.Sim
         public List<Placed> Fitting = new List<Placed>();
     }
 
+    /// <summary>The fitting of a ship class this version does not know: the save's own short string (docs/design/12-save.md), unread.</summary>
+    public readonly struct KeptSetup
+    {
+        public readonly string Ship, Fit;
+
+        public KeptSetup(string ship, string fit) { Ship = ship; Fit = fit; }
+    }
+
     /// <summary>Everything a player owns and has done, and nothing else: the world is made fresh from its seed when a system loads
     /// (docs/design/12-save.md). Features fill it in when they save and read from it when they load; <see cref="Save"/> turns it into text.
     /// Lists that follow a data list (cargo by resource) keep that list's order; only the first entries need to be there.
@@ -92,5 +100,11 @@ namespace GD.Core.Sim
         public string Sound = "";
         /// <summary>Version 15: the pieces of alien books found, by race, and the places they lay in that are empty (<see cref="SavedFind"/>). Optional in the file (keys pieces and finds); empty: none.</summary>
         public List<SavedFind> Pieces = new List<SavedFind>(), Finds = new List<SavedFind>();
+        /// <summary>The ships owned of a class this version does not know (gone from the data, or added by a newer version) and their fittings, as they were read. The game never sees them
+        /// (not owned, not flown, not counted); <see cref="Save.Write"/> puts them back, so the version that knows the class has them again.</summary>
+        public List<OwnedShip> KeptShips = new List<OwnedShip>();
+        public List<KeptSetup> KeptSetups = new List<KeptSetup>();
+        /// <summary>What <see cref="Save.Read"/> had to do so the save loads (a ship class this version does not know), one line each, for the log. Never written.</summary>
+        public List<string> Notes = new List<string>();
     }
 }

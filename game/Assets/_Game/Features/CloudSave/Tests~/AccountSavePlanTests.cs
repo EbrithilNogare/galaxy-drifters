@@ -113,6 +113,16 @@ namespace GD.Features.CloudSave.Tests
         [TestCase(0L)] [TestCase(429L)] [TestCase(500L)] [TestCase(503L)] [TestCase(400L)]
         public void AfterAConflictAFailedGetWaitsForTheNextSlot(long status) => Conflict(AccountSavePlan.AfterConflictGet(status, null, null, false, T, 0, false), ConflictStep.WaitForSlot, 0);
 
+        /// <summary>A PUT that was stored but whose answer was lost makes the next one a conflict with the device's own text: nothing is loaded again and nothing sent.</summary>
+        [Test] public void AfterAConflictTheDevicesOwnCopyOnTheServerIsNoConflict()
+        {
+            Conflict(AccountSavePlan.AfterConflictGet(200, T + 10, BigRevision, true, T, 0, false, true), ConflictStep.AlreadyThere, BigRevision);
+            Conflict(AccountSavePlan.AfterConflictGet(200, T, BigRevision, true, T + 10, 0, true, true), ConflictStep.AlreadyThere, BigRevision);
+        }
+
+        [TestCase(200L, 7L, 9L, 7L)] [TestCase(200L, null, 9L, 9L)] [TestCase(404L, null, null, 0L)] [TestCase(0L, null, null, 0L)]
+        public void TheGuestPutNamesTheRevisionTheStartSaw(long status, long? revision, long? updated, long names) => Assert.That(StartPlan.GuestBase(status, revision, updated), Is.EqualTo(names));
+
         [Test]
         public void TheWholeConflictLoopRetriesOnce()
         {

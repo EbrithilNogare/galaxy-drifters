@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using GD.App.Sim.Tests;
 using GD.Core.Sim;
@@ -48,6 +50,26 @@ namespace GD.Features.CloudSave.Tests
             withMark[0] = 0xEF; withMark[1] = 0xBB; withMark[2] = 0xBF;
             good.CopyTo(withMark, 3);
             Assert.That(SaveWire.TryDecode(withMark, Rules(), out _), Is.False, "a byte order mark");
+        }
+
+        [Test]
+        public void TheCloudCopyKeepsAShipAnOlderGameDoesNotKnow()
+        {
+            var full = Rules();
+            var older = new SaveRules(id => id == "mili" ? (ShipShape?)null : full.Ship(id), () => "sol", () => "nano");
+            var newer = new SaveData();
+            var engine = new Placed("thruster", 1, full.Ship("mili").Value.Inner);
+            newer.Ships.Add(new OwnedShip { Id = "mili", Hp = 50 });
+            newer.Setups.Add(new ShipSetup { Ship = "mili", Fitting = new List<Placed> { engine } });
+            newer.Stock.Add(new Stocked("thruster", 1, 1));
+            newer.Flying = "mili";
+
+            Assert.That(SaveWire.TryDecode(SaveWire.Encode(Save.Write(newer, full)), older, out var taken), Is.True, "the older game reads the cloud copy");
+            var uploaded = SaveWire.Encode(Save.Write(Save.Read(taken, older), older));
+            Assert.That(SaveWire.TryDecode(uploaded, full, out var text), Is.True);
+            var back = Save.Read(text, full);
+            Assert.That(back.Ships.Single(s => s.Id == "mili").Hp, Is.EqualTo(50));
+            Assert.That(back.Setups.Single(s => s.Ship == "mili").Fitting.Single().Cell, Is.EqualTo(engine.Cell));
         }
 
         [Test]

@@ -77,8 +77,6 @@ namespace GD.Core.Sim.Tests
         [TestCase("'sys':'sol'", "'sys':'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'", "system id must be")]
         [TestCase("'sys':'sol'", "'sys':null", "expected a string")]
         [TestCase("'paint':'steel'", "'paint':'Steel'", "paint id must be")]
-        [TestCase("'id':'nano'", "'id':'ghost'", "no ship class")]
-        [TestCase("'id':'micro'", "'id':'ghost'", "no ship class")]
         [TestCase("'id':'mili','paint'", "'id':'nano','paint'", "owned twice")]
         [TestCase("{'id':'micro','fit':'A100'}", "{'id':'mili','fit':'A100'}", "has two setups")]
         [TestCase("'fly':'mili'", "'fly':'micro'", "is not a ship owned")]

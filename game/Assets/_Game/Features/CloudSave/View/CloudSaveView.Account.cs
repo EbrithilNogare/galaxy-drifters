@@ -6,8 +6,8 @@ using UnityEngine.Networking;
 
 namespace GD.Features.CloudSave.View
 {
-    /// <summary>The account save's half of <see cref="CloudSaveView"/> (<see cref="AccountSavePlan"/>): each PUT names the revision last seen; a 409 brings the server copy and the newest wins silently,
-    /// with one PUT again; a 401 anywhere, or the sign-in's end by its date, drops the token and goes back to the guest save. A sign-in or sign-out waits for the request in flight (a PUT is never
+    /// <summary>The revisions and the account's half of <see cref="CloudSaveView"/> (<see cref="AccountSavePlan"/>): each PUT, guest or account, names the revision last seen; a 409 brings the server copy
+    /// and the newest wins silently, with one PUT again. A 401 of an account, or the sign-in's end by its date, drops the token and goes back to the guest save. A sign-in or sign-out waits for the request in flight (a PUT is never
     /// cancelled) and then starts again with the other copy; a sign-out first sends the account what this device has, once (<see cref="UploadThen"/>).</summary>
     public sealed partial class CloudSaveView
     {
@@ -72,7 +72,7 @@ namespace GD.Features.CloudSave.View
             else SwitchNow();
         }
 
-        void AccountPutAnswered(long status, string body, string retryAfter)
+        void PutAnswered(long status, string body, string retryAfter)
         {
             var wasRetry = retried;
             retried = false;
@@ -80,7 +80,7 @@ namespace GD.Features.CloudSave.View
             {
                 case PutStep.Stored:
                     if (AccountWire.TryParseStored(body, out var updated, out var revision)) baseRevision = revision;
-                    else { updated = WallMs(); Warn("cloud save answer unreadable: the next upload finds the revision again", "put-answer"); } // a wrong base costs one conflict, then it is known
+                    else { updated = SaveWire.ParseUpdated(body) ?? WallMs(); Warn("cloud save answer unreadable: the next upload finds the revision again", "put-answer"); } // a wrong base costs one conflict, then it is known
                     Stored(updated);
                     break;
                 case PutStep.FetchServer:
@@ -90,7 +90,7 @@ namespace GD.Features.CloudSave.View
                     blockedUntilMs = Steady() + tuning.UploadEverySeconds * 1000L;
                     Warn("cloud save: another device saved again, waiting for the next upload", "conflict-again");
                     break;
-                case PutStep.SignedOut:
+                case PutStep.SignedOut when account:
                     TokenDied();
                     break;
                 default:
@@ -103,7 +103,7 @@ namespace GD.Features.CloudSave.View
         {
             string text = null;
             var readable = status == 200 && SaveWire.TryDecode(bytes, rules, out text);
-            var next = AccountSavePlan.AfterConflictGet(status, updated, revision, readable, DeviceSave.WrittenMs, CloudMemory.SkewMs, tookServerCopy);
+            var next = AccountSavePlan.AfterConflictGet(status, updated, revision, readable, DeviceSave.WrittenMs, CloudMemory.SkewMs, tookServerCopy, readable && text == DeviceSave.Text);
             switch (next.Step)
             {
                 case ConflictStep.TakeServer:
@@ -119,7 +119,12 @@ namespace GD.Features.CloudSave.View
                     uploadsAllowed = false;
                     Warn("cloud save: the server copy cannot be taken, it is kept and nothing is uploaded this session", "conflict-stop");
                     break;
-                case ConflictStep.SignedOut:
+                case ConflictStep.AlreadyThere:   // the answer of an upload that was stored got lost
+                    baseRevision = next.BaseRevision;
+                    CloudMemory.Remember(owner, DeviceSave.WrittenMs ?? 0, updated.Value);   // not Stored: that time is not now, it says nothing about the clocks
+                    changed = false;
+                    break;
+                case ConflictStep.SignedOut when account:
                     TokenDied();
                     break;
                 default:

@@ -48,6 +48,8 @@
     error.hidden = false;
     loader.hidden = false; // also after a fatal error in a running game
   };
+  // Unity writes its files (PlayerPrefs: the save) to IndexedDB by itself; without this it does it the old way and warns that JS_FileSystem_Sync() is deprecated.
+  config.autoSyncPersistentDataPath = true;
   config.showBanner = (message, type) => { if (type === 'error') fail(message); else console.warn(message); };
 
   if (typeof createUnityInstance !== 'function') fail('Build/*.loader.js did not load'); // the file is missing or blocked

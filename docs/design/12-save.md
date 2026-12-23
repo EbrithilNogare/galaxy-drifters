@@ -33,6 +33,7 @@ What is saved, its format, upgrades, loading, sync and size. Code: `Core/Sim/Sav
 
 ### Loading
 A game starts from a save before its first tick. What does not fit today's data or rules is made to fit, never refused:
+- a ship class this version does not know (gone from the data, or added by a newer version) is kept aside: the game does not see it, and the ship and its fitting are written back on every save (at most 16 of each; a module of that fitting sold in the meantime is left out). If it was the ship flown, another owned ship (else the free one) is flown as built, getting an owned engine only when it has none; `SaveData.Notes` says what happened. A module letter this version does not know in the stock or a known ship's fitting makes the whole save unreadable, as a newer format does;
 - level is worked out from XP; XP stops one point short of level 1001;
 - the ship flown with saved HP 0 gets full HP; HP above the class's most, or a shield above what is fitted, comes down to it;
 - a module that no longer fits (unknown, wrong slot, overlap, no free copy) is dropped from its setup;
@@ -45,6 +46,8 @@ Writing brings every count back inside the limits: a save at a limit that earns 
 ### Sync (the player's side)
 - The game always saves on the device first: every 15 s while playing, when the page or app is left, and at quit.
 - With the CloudSave feature it also keeps a copy on the server (a guest copy per device, or the account's once signed in). The newest copy wins, silently; the copy that lost stays on the device as the one backup (Settings → Account → Restore older copy swaps it, after asking). The first sign-in on a device takes the account's copy when it has one: signing in never sends this device's game over an account's. The first upload of a session goes 10 s after the first change; later ones are 300 s apart. A failed start GET is asked again (back-off, at most 4 tries); nothing is uploaded until the start answer is known. A late answer of 404 uploads the device save; a late 200 never replaces the running game and uploads nothing this session.
+- Each server copy, guest or account, has a revision (the guest's is its updated time). A PUT names the revision it replaces (`X-Base-Revision`, 0 for none). When another save got there first the server answers 409 and keeps its copy; the game fetches it and the newest wins as above, the loser becoming the backup. A server copy equal to the device save is no conflict. A guest PUT without the header, from an older game, is stored as it comes.
+- On the web only one tab syncs: the first takes a Web Lock. A tab opened after it plays but neither fetches nor uploads until it is reloaded with the first one closed, and Account says so where the last cloud copy stands. The device save is one for all tabs: the last to write it wins.
 
 ### Size
 **Cap: 16 KB** (16384 bytes of UTF-8) on the device and on the server (`MAX_SAVE_BYTES` in `server/src/save.ts`; a check keeps the two equal). Measured by the real writer (`SaveSizeTests`: 11 setups with 606 modules, full stock and cargo, fullest lab, long achievement ids): 5.3 KB, plus at most 160 bytes for `lairs`. The most the reader allows of the lab is 7.1 KB, so even that with the worst fleet stays under the cap.

@@ -35,13 +35,17 @@ namespace GD.Core.Sim
     public sealed class SaveRules
     {
         readonly Func<string, ShipShape?> ships;
-        readonly Func<string> startSystem;
+        readonly Func<string> startSystem, startShip;
 
         /// <param name="startSystem">The id of the system a new game starts in (the start kit's), written for a <see cref="SaveData.System"/> that was never set; none: such a save cannot be written.</param>
-        public SaveRules(Func<string, ShipShape?> ships, Func<string> startSystem = null) { this.ships = ships; this.startSystem = startSystem; }
+        /// <param name="startShip">The class of the start kit's ship, flown when the data no longer has the ship a save flies and no other is owned; none: such a save is refused.</param>
+        public SaveRules(Func<string, ShipShape?> ships, Func<string> startSystem = null, Func<string> startShip = null) { this.ships = ships; this.startSystem = startSystem; this.startShip = startShip; }
 
         /// <summary>The system a save without one is in: the start kit's, or "" when the rules know none.</summary>
         public string StartSystem => startSystem?.Invoke() ?? "";
+
+        /// <summary>The start kit's ship class, or "" when the rules know none.</summary>
+        public string StartShip => startShip?.Invoke() ?? "";
 
         public ShipShape? Ship(string id) => ships(id);
     }

@@ -1,8 +1,11 @@
 /* Guest saves: one save per device, found by the SHA-256 of a random key the device made (task guest-save-server, docs/architecture.md → Server).
-   The server never parses the save: it checks the size and stores the bytes. The account save (account-save.ts) shares the checks below. */
+   The server never parses the save: it checks the size and stores the bytes. The account save (account-save.ts) shares the checks below.
+   A guest copy's revision is its `updated` time, which grows with every write. A PUT that names it (X-Base-Revision, 0 = never saw a copy) is stored only
+   over that revision, else 409 conflict; a PUT without the header (an older game) is stored as it comes. */
 import type { Env } from './env';
 import type { GuestsRow } from './db/types';
 import { ApiError, bytes, json, noContent, readCapped, type Done } from './http';
+import type { Logger } from './log';
 
 export const MAX_SAVE_BYTES = 16 * 1024; // the player state is about 4 KB at worst in the compact format; the tables check this limit too (0001_guests.sql, 0002_accounts.sql)
 
@@ -41,6 +44,19 @@ export function saveVersionOf(request: Request): number | null {
   return Number(raw);
 }
 
+/* The revision a PUT replaces; null when the header is not there. */
+export function baseRevisionOf(request: Request): number | null {
+  const raw = request.headers.get('x-base-revision');
+  if (raw === null) return null;
+  if (!/^\d{1,15}$/.test(raw)) throw badRevision();
+  return Number(raw);
+}
+
+export const badRevision = () => new ApiError(400, 'bad_revision', 'Send X-Base-Revision: the revision of the server copy this save replaces, or 0 when this device never got one.');
+
+export const conflict = (current: { revision: number; updated: number | null }) =>
+  new ApiError(409, 'conflict', 'Another copy of the game saved first. Load the server copy, choose which to keep, then save again with its revision.', {}, current);
+
 /* The save bytes of a PUT: 1 to 16 KB, refused without reading more than the cap. */
 export async function readSave(request: Request): Promise<Uint8Array> {
   const declared = request.headers.get('content-length');
@@ -60,11 +76,12 @@ export function guardStorage(env: Env, known: D1Result<unknown>): void {
 
 export const noSave = () => new ApiError(404, 'no_save', 'Nothing is saved for this device yet. Keep playing: the game uploads the device copy.');
 
-export async function putSave(request: Request, env: Env, ip: string): Promise<Done> {
+export async function putSave(request: Request, env: Env, ip: string, logger: Logger): Promise<Done> {
   // Cheapest checks first: the address limit needs no work, the key limit needs the hash.
   if (!(await env.RL_IP.limit({ key: ip })).success) throw slow();
   const key = readKey(request);
   const version = saveVersionOf(request);
+  const base = baseRevisionOf(request);
   const body = await readSave(request);
 
   const hash = await hashKey(key);
@@ -72,16 +89,26 @@ export async function putSave(request: Request, env: Env, ip: string): Promise<D
 
   guardStorage(env, await env.DB.prepare('SELECT 1 AS found FROM guests WHERE secret_hash = ?1').bind(hash).all<{ found: number }>());
 
+  // One statement, so two PUTs with the same base cannot both win: as the account save (account-save.ts). A base above 0 with no row selects nothing
+  // (the copy was deleted): a conflict too. `updated` is past the one it replaces even within a millisecond, so a revision never repeats.
   const now = Date.now();
   const row = await env.DB.prepare(
-    `INSERT INTO guests (secret_hash, save, save_length, save_version, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?5)
-     ON CONFLICT (secret_hash) DO UPDATE SET save = excluded.save, save_length = excluded.save_length, save_version = excluded.save_version, updated = excluded.updated
-     RETURNING created`,
+    `INSERT INTO guests (secret_hash, save, save_length, save_version, created, updated)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?5 WHERE ?6 IS NULL OR ?6 = 0 OR EXISTS (SELECT 1 FROM guests WHERE secret_hash = ?1)
+     ON CONFLICT (secret_hash) DO UPDATE SET save = excluded.save, save_length = excluded.save_length, save_version = excluded.save_version,
+       updated = max(excluded.updated, guests.updated + 1)
+     WHERE ?6 IS NULL OR guests.updated = ?6
+     RETURNING created, updated`,
   )
-    .bind(hash, body, body.byteLength, version, now)
-    .first<Pick<GuestsRow, 'created'>>();
-  const created = row?.created === now;
-  return { response: json({ ok: true, updated: now }, created ? 201 : 200), message: created ? 'save created' : 'save stored', bytes: body.byteLength };
+    .bind(hash, body, body.byteLength, version, now, base)
+    .first<Pick<GuestsRow, 'created' | 'updated'>>();
+  if (!row) {
+    const current = await env.DB.prepare('SELECT updated FROM guests WHERE secret_hash = ?1').bind(hash).first<Pick<GuestsRow, 'updated'>>();
+    logger.event('warn', 'save conflict', { reason: 'conflict' });
+    throw conflict({ revision: current?.updated ?? 0, updated: current?.updated ?? null });
+  }
+  const created = row.updated === row.created;
+  return { response: json({ ok: true, updated: row.updated, revision: row.updated }, created ? 201 : 200), message: created ? 'save created' : 'save stored', bytes: body.byteLength };
 }
 
 export async function getSave(request: Request, env: Env): Promise<Done> {
@@ -91,7 +118,7 @@ export async function getSave(request: Request, env: Env): Promise<Done> {
     .first<Pick<GuestsRow, 'save' | 'save_version' | 'updated'>>();
   if (!row) throw noSave();
   const save = new Uint8Array(row.save);
-  const headers: Record<string, string> = { 'x-updated': String(row.updated) };
+  const headers: Record<string, string> = { 'x-updated': String(row.updated), 'x-revision': String(row.updated) };
   if (row.save_version !== null) headers['x-save-version'] = String(row.save_version);
   return { response: bytes(save, headers), message: 'save sent', bytes: save.byteLength };
 }

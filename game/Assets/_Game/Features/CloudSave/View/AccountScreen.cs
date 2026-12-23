@@ -141,6 +141,7 @@ namespace GD.Features.CloudSave.View
         /// <summary>"Last cloud copy 2026-12-12 14:03" of the copy that applies now (the account's or the guest's), or that there is none.</summary>
         static string TimeLine()
         {
+            if (TabLock.State == TabState.Theirs) return TabLock.OtherTabLine;
             var shown = CloudMemory.Shown(CloudMemory.ServerUpdated(SessionStore.UserId));
             return shown == null ? "No cloud copy yet" : "Last cloud copy " + shown;
         }

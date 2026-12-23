@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 namespace GD.Features.CloudSave.View
 {
     /// <summary>CloudSave's View (docs/architecture.md → Save, Server): copies the device save (<see cref="DeviceSave"/>) to the server and, at start, takes the server's copy when it is the newer.
-    /// Signed out it is the guest save (the device key); signed in (<see cref="SessionStore.Token"/>) the account save, with revisions (CloudSaveView.Account.cs). The Account screen is <see cref="AccountScreen"/>.
+    /// Signed out it is the guest save (the device key); signed in (<see cref="SessionStore.Token"/>) the account save. Both have revisions (CloudSaveView.Account.cs). Only one browser tab syncs (<see cref="TabLock"/>). The Account screen is <see cref="AccountScreen"/>.
     /// All rules are in the Sim half (<see cref="SyncDecision"/>, <see cref="StartPlan"/>, <see cref="AccountSavePlan"/>, <see cref="UploadPlan"/>, <see cref="SaveWire"/>); this class moves bytes with one UnityWebRequest at a time, polled in Update.
     /// At start it asks the server (GET) while the game holds its device writes; the answer decides: take the server copy (the game starts again from it, once), upload, or nothing. Later it uploads by the schedule:
     /// after a change, every few minutes, and at once when the page or app is left. A sign-in or sign-out starts it again with the other copy (<see cref="Switch"/>). The key or token goes only in the Authorization header,
@@ -68,12 +68,14 @@ namespace GD.Features.CloudSave.View
 
         void Ask()
         {
+            if (!holding) { DeviceSave.Hold(); holding = true; }
+            var tab = TabLock.State;
+            if (tab == TabState.Asking) return;   // Update asks again
+            if (tab == TabState.Theirs) { StopHolding(); startDecided = true; return; }   // another tab keeps the cloud copy: this one plays and sends nothing
             var token = SessionStore.Token;
             account = token != null;
             owner = account ? SessionStore.UserId : 0;
             auth = account ? token : deviceKey;
-            DeviceSave.Hold();
-            holding = true;
             startTries++;
             Send(Step.Start, UnityWebRequest.Get(url));
         }
@@ -103,7 +105,11 @@ namespace GD.Features.CloudSave.View
                 answer = start.Answer;
                 baseRevision = start.BaseRevision;
             }
-            else answer = StartPlan.Decide(status, updated, readable, DeviceSave.WrittenMs, last.device, last.server, CloudMemory.SkewMs, tookServerCopy);
+            else
+            {
+                answer = StartPlan.Decide(status, updated, readable, DeviceSave.WrittenMs, last.device, last.server, CloudMemory.SkewMs, tookServerCopy);
+                baseRevision = StartPlan.GuestBase(status, revision, updated);
+            }
             answer = StartPlan.Late(answer, status, startTries > 1);
             uploadsAllowed = answer.UploadsAllowed;
             startDecided = answer.Note != StartNote.GetFailed; // a failed GET is asked again later; every other answer is final
@@ -193,7 +199,7 @@ namespace GD.Features.CloudSave.View
                 downloadHandler = new DownloadHandlerBuffer(),
             };
             r.SetRequestHeader("X-Save-Version", SaveWire.VersionOf(text).ToString(CultureInfo.InvariantCulture));
-            if (account) r.SetRequestHeader("X-Base-Revision", baseRevision.ToString(CultureInfo.InvariantCulture));
+            r.SetRequestHeader("X-Base-Revision", baseRevision.ToString(CultureInfo.InvariantCulture));
             Send(Step.Put, r);
             return true;
         }
@@ -224,16 +230,7 @@ namespace GD.Features.CloudSave.View
             if (Settling) { Settle(what, status, body); return; }   // a sign-in or sign-out was waiting for this answer
             if (what == Step.Start) StartAnswered(status, bytes, updated, revision, retryAfter);
             else if (what == Step.ConflictGet) ConflictAnswered(status, bytes, updated, revision, retryAfter);
-            else if (account) AccountPutAnswered(status, body, retryAfter);
-            else GuestPutAnswered(status, body, retryAfter);
-        }
-
-        void GuestPutAnswered(long status, string body, string retryAfter)
-        {
-            var result = UploadPlan.Classify(status);
-            if (result != UploadResult.Stored) { PutFailed(result, status, retryAfter); return; }
-            var updated = SaveWire.ParseUpdated(body) ?? WallMs();
-            Stored(updated);
+            else PutAnswered(status, body, retryAfter);
         }
 
         /// <summary>A PUT was stored at <paramref name="updated"/> (server time).</summary>
