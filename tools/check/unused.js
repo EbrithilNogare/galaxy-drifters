@@ -10,7 +10,7 @@ const PICTURE = /\.(glb|png|jpg|jpeg|tga|exr|psd|webp|svg|bmp|tif)$/;
 const WHOLE_FOLDER = /DebugMenu\/(Model|Material)Catalog\.asset$|\/WorldFinishes\.asset$/;
 const UNUSED = {};   // path under game/Assets/ or data/ → why it is kept although nothing uses it
 const keep = (reason, ...names) => { for (const n of names) UNUSED['game/Assets/_Game/Art/Models/' + n + '.glb'] = reason; };
-keep('a race of a later galaxy: no system has it yet', 'Aliens/astation_oolm', 'Aliens/astation_tesk', 'Aliens/oolm_boss', 'Aliens/oolm_carrier', 'Aliens/oolm_worker',
+keep('a race of a later galaxy: no system has it yet', 'Aliens/astation_tesk', 'Aliens/oolm_boss',
   'Aliens/tesk_boss', 'Aliens/tesk_carrier', 'Aliens/tesk_scout', 'Aliens/tesk_warship', 'Aliens/tesk_worker');
 keep('a Hush class no crew flies yet', 'Hush/hush_carrier', 'Hush/hush_warship', 'Hush/hush_worker');
 keep('a loot model no View draws yet', 'Loot/drop_gel', 'Loot/drop_glyphs', 'Loot/drop_silk', 'Loot/drop_teeth', 'Loot/wreck_old');

@@ -77,7 +77,7 @@ namespace GD.Features.Flight.View
                 if (!model) continue;
                 ref var f = ref flying.Get(id);
                 model.rotation = SimSpace.Facing(f.PrevHeading, f.Heading, view.Driver.Alpha);
-                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(Wanted(sim.World, id, f), Exhaust.PlayerRate);
+                if (model.TryGetComponent<Exhaust>(out var fire)) fire.Toward(LightsOut.Is(sim.World, id) ? 0f : Wanted(sim.World, id, f), Exhaust.PlayerRate);
             }
             var player = view.Bodies.Of(view.Player);
             if (!player) return;

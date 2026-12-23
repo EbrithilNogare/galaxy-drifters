@@ -37,6 +37,7 @@ namespace GD.Features.Missions.Sim
             if (orders != null) throw new InvalidOperationException("this MissionsSystem already belongs to a Simulation: make one per Simulation (MissionsFeature.Systems)");
             orders = world.AddStore<Orders>(Orders.Hash, Orders.State);
             techs = world.AddStore<Techs>(Techs.Hash);
+            dark = world.AddStore<LightsOut>(LightsOut.Hash, LightsOut.State);
         }
 
         /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
@@ -71,6 +72,7 @@ namespace GD.Features.Missions.Sim
                 if (!orders.Has(id)) continue;
                 ref var o = ref orders.Get(id);
                 Arrive(sim, id, ref o);
+                Darken(sim, id, ref o);
                 Hunt(sim, ref o, id);
                 Counted(sim, ref o, id);
                 Know(id, o);
@@ -98,6 +100,7 @@ namespace GD.Features.Missions.Sim
             var main = MissionsFeature.Current(missions, o);
             if (main != null && main.Loads && o.Progress < 1) return;
             if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.To(o.Progress).Holds(sim.World.Bodies.Get(ship).Pos)) return;
+            if (main.Unseen > 0f && Found(sim, ship)) return;   // not with somebody on its tail
             if (o.Progress < main.Marks.Length - 1)   // a mark of a trail: it lights the next
             {
                 sim.Emit(new Event(MissionsFeature.Marked, ship, point: main.To(o.Progress).At, value: o.Progress + 1));

@@ -118,5 +118,11 @@
   { "id": "senn-5", "system": "senn", "ore": "quartz", "x": 218, "y": -129, "rich": 1.25 },
   { "id": "senn-6", "system": "senn", "ore": "quartz", "x": 240, "y": -129, "rich": 1.25 },
   { "id": "leaving-1", "system": "leaving", "ore": "pyrax", "x": 78, "y": 58, "rich": 2.0 },
-  { "id": "leaving-2", "system": "leaving", "ore": "voidglass", "x": 84, "y": -58, "rich": 2.0 }
+  { "id": "leaving-2", "system": "leaving", "ore": "voidglass", "x": 84, "y": -58, "rich": 2.0 },
+  { "id": "lohun-1", "system": "lohun", "ore": "voidglass", "x": -352, "y": -110, "rich": 1.75 },
+  { "id": "lohun-2", "system": "lohun", "ore": "cryonite", "x": -385, "y": -40, "rich": 1.75 },
+  { "id": "lohun-3", "system": "lohun", "ore": "voidglass", "x": 20, "y": 30, "rich": 1.75 },
+  { "id": "lohun-4", "system": "lohun", "ore": "cryonite", "x": 42, "y": 8, "rich": 1.75 },
+  { "id": "lohun-5", "system": "lohun", "ore": "voidglass", "x": 28, "y": -6, "rich": 1.75 },
+  { "id": "lohun-6", "system": "lohun", "ore": "cryonite", "x": 12, "y": 16, "rich": 1.75 }
 ]

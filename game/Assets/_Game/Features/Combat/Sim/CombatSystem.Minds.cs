@@ -91,7 +91,7 @@ namespace GD.Features.Combat.Sim
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
                 var reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
-                reach *= Perks.Of(world, ships[i], Perk.Hidden);
+                reach *= Perks.Of(world, ships[i], Perk.Hidden) * LightsOut.Of(world, ships[i]);
                 if (d2 <= reach * reach && d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
             }
             return best;

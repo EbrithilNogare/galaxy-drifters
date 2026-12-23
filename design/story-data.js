@@ -44,7 +44,7 @@ GDD.story = {
 
     { thread: "shroud", at: "shroud", kind: "find",    name: "Out of the dark", goal: "Find a way out of Lohun's dark", place: "lohun", pic: ["resource", "voidglass"],
       ask: "The relay takes hours now. Fly carefully. We will hear about it later.", learn: "You came out where the light ends. Something here does not want it back." },
-    { thread: "shroud", at: "shroud", kind: "find",    name: "Lights off", secret: true, goal: "Cross Lohun with your lights off", place: "lohun", pic: ["resource", "voidglass"],
+    { thread: "shroud", at: "shroud", kind: "find",    name: "Lights off", secret: true, goal: "Fly the Oolm's five marks through Lohun unseen", place: "lohun", pic: ["resource", "voidglass"],
       ask: "Something in Lohun attacks anything that shines. Turn yours off and drift.", learn: "The Oolm grew in the dark at the rim of the light. They never wanted it brighter.", gives: "Lightless Drive" },
     { thread: "shroud", at: "shroud", kind: "find",    name: "A book for the lab", goal: "Find a Tesk ledger", place: "setik", pic: ["resource", "boards"],
       ask: "The Tesk write everything down, and now and then they lose a ship. Find a ledger. The lab will do the rest.", learn: "The Tesk keep accounts of everyone. Their oldest page is about somebody who left." },

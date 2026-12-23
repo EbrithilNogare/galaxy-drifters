@@ -23,5 +23,18 @@
       { "id": "wehla-3", "system": "wehla", "x": -90, "y": -230 },
       { "id": "wehla-4", "system": "wehla", "x": 270, "y": -170 },
       { "id": "wehla-archive", "system": "wehla", "x": -460, "y": 130, "archive": true }
+    ] },
+  { "id": "oolm", "name": "Oolm", "color": "#c8d47a", "wreckModel": "oolm_worker", "archiveModel": "oolm_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "giftEvent": "mission.done:out-dark", "gift": 20, "foes": ["oolm_scout", "oolm_warship"],
+    "places": [
+      { "id": "lohun-1", "system": "lohun", "x": -180, "y": -230 },
+      { "id": "lohun-2", "system": "lohun", "x": 190, "y": 260 },
+      { "id": "lohun-3", "system": "lohun", "x": 230, "y": -210 },
+      { "id": "lohun-4", "system": "lohun", "x": -170, "y": 210 },
+      { "id": "lohun-archive", "system": "lohun", "x": 440, "y": -40, "archive": true },
+      { "id": "leaving-1", "system": "leaving", "x": 160, "y": 190 },
+      { "id": "leaving-2", "system": "leaving", "x": -160, "y": -190 },
+      { "id": "leaving-3", "system": "leaving", "x": -220, "y": 170 },
+      { "id": "leaving-4", "system": "leaving", "x": 220, "y": -270 },
+      { "id": "leaving-archive", "system": "leaving", "x": -410, "y": -270, "archive": true }
     ] }
 ]

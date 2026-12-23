@@ -8,13 +8,15 @@ using UnityEngine.Rendering;
 namespace GD.Features.Missions.View
 {
     /// <summary>The marks of a trail in space (<see cref="MainMission.Marks"/>): golden signs the Sunlighters left under the old hulks. The next one breathes, a found one burns, and a line of light runs from each found mark to the one after it.
-    /// With the last, the lines close round the system like a constellation, and it stays lit in that system for good. Reads the Sim afresh every frame.</summary>
+    /// With the last, the lines close round the system like a constellation, and it stays lit in that system for good. A trail flown unseen (<see cref="MainMission.Unseen"/>) has the Oolm's bells instead. Reads the Sim afresh every frame.</summary>
     [DefaultExecutionOrder(126)]
     public sealed class TrailView : MonoBehaviour
     {
         const float Size = 9f, Below = 3f, DrawSeconds = 2.5f, Wide = 1.1f;
         static readonly float[] Rings = { .38f, .66f, 1f };
         static readonly Color Gold = new Color(1f, .82f, .42f, .9f), Pale = new Color(1f, .95f, .8f, 1f);
+        /// <summary>The marks of a trail flown unseen are the Oolm's own: the faint green of their gel, two soft bells without a scale.</summary>
+        static readonly Color Moss = new Color(.55f, .62f, .3f, .7f), Foam = new Color(.8f, .88f, .55f, .9f);
 
         sealed class Drawn { public MainMission Mission; public Transform[] Signs; public MeshRenderer[] Lit; public LineRenderer[] Lines; public float[] Grown; }
 
@@ -88,11 +90,11 @@ namespace GD.Features.Missions.View
                 var t = new Drawn { Mission = m, Signs = new Transform[n], Lit = new MeshRenderer[n], Lines = new LineRenderer[n], Grown = new float[n] };
                 for (int i = 0; i < n; i++)
                 {
-                    var sign = Thing("Mark", transform, Sign(false)).transform;
+                    var sign = Thing("Mark", transform, m.Unseen > 0f ? Bell(false) : Sign(false)).transform;
                     sign.position = SimSpace.ToWorld(m.Marks[i].At) + Vector3.down * Below;
                     t.Signs[i] = sign;
-                    t.Lit[i] = Thing("Lit", sign, Sign(true));
-                    t.Lines[i] = Line();
+                    t.Lit[i] = Thing("Lit", sign, m.Unseen > 0f ? Bell(true) : Sign(true));
+                    t.Lines[i] = Line(m.Unseen > 0f ? Moss : Gold);
                     t.Grown[i] = -1f;   // a line that was there when the game was loaded is whole at once
                 }
                 trails.Add(t);
@@ -110,14 +112,14 @@ namespace GD.Features.Missions.View
             return r;
         }
 
-        LineRenderer Line()
+        LineRenderer Line(Color c)
         {
             var go = new GameObject("Way");
             go.transform.SetParent(transform, false);
             var l = go.AddComponent<LineRenderer>();
             l.sharedMaterial = Threads.Material;
             l.positionCount = 2; l.widthMultiplier = .5f; l.useWorldSpace = true;
-            l.startColor = l.endColor = new Color(Gold.r, Gold.g, Gold.b, .7f);
+            l.startColor = l.endColor = new Color(c.r, c.g, c.b, .7f);
             l.shadowCastingMode = ShadowCastingMode.Off; l.receiveShadows = false;
             return l;
         }
@@ -144,6 +146,28 @@ namespace GD.Features.Missions.View
             }
             for (int k = 0; k < 36; k++) threads.Add(new[] { At(k / 36f, 1.05f), At(k / 36f, k % 3 == 0 ? 1.16f : 1.1f) }, .16f, Gold, lit ? .9f : .45f, lit ? .9f : .45f);   // a scale: somebody measured this
             return threads.Mesh(lit ? "Mark lit" : "Mark");
+        }
+
+        /// <summary>The Oolm's mark, a bell seen from above: a six-cornered rim that swells between its corners, a smaller one inside and six strips that trail from it; <paramref name="lit"/> is the brighter heart of one that is reached.</summary>
+        static Mesh Bell(bool lit)
+        {
+            var threads = new Threads();
+            Vector3 At(float turn, float r) => new Vector3(Mathf.Sin(turn * 2f * Mathf.PI), 0f, Mathf.Cos(turn * 2f * Mathf.PI)) * (Size * r);
+            void Rim(float r, float width, float alpha)
+            {
+                var way = new Vector3[73];
+                for (int k = 0; k <= 72; k++) way[k] = At(k / 72f, r * (1f + .09f * Mathf.Abs(Mathf.Sin(k / 72f * 6f * Mathf.PI))));
+                threads.Add(way, width * Wide, lit ? Foam : Moss, alpha, alpha);
+            }
+            if (lit) { Rim(.24f, .5f, .9f); Rim(.5f, .16f, .7f); return threads.Mesh("Bell lit"); }
+            Rim(.82f, .34f, .7f); Rim(.42f, .22f, .5f);
+            for (int k = 0; k < 6; k++)
+            {
+                var way = new Vector3[9];
+                for (int i = 0; i <= 8; i++) way[i] = At(k / 6f + .022f * Mathf.Sin(i * .9f), .84f + .05f * i);
+                threads.Add(way, .22f, Moss, .6f, 0f);
+            }
+            return threads.Mesh("Bell");
         }
 
         void Clear()

@@ -35,6 +35,8 @@ namespace GD.Features.Missions.Sim
         public Destination Goal { get; }
         /// <summary>The marks of a find that is a trail, in the order they are found (data "trail"; the first is <see cref="Goal"/>); empty for one that has a single place. <see cref="N"/> is how many.</summary>
         public Destination[] Marks { get; } = System.Array.Empty<Destination>();
+        /// <summary>A trail to be flown unseen (data "unseen"): from its first mark on the ship's lights are off and enemies see it only from this share of the distance; who is found, or fires, starts again at the first mark. 0: an ordinary trail.</summary>
+        public float Unseen { get; }
         /// <summary>Where the mission sends the pilot after that much progress: the next mark of a trail, else <see cref="Goal"/>.</summary>
         public Destination To(int progress) => Marks.Length == 0 ? Goal : Marks[System.Math.Max(0, System.Math.Min(progress, Marks.Length - 1))];
         /// <summary>Where a collect mission's resource is found: a star system (an id of data/systems.json) and its name for the HUD ("The Narrows"); null for a mission that sends nowhere.</summary>
@@ -135,6 +137,11 @@ namespace GD.Features.Missions.Sim
                     if (way[0].a != Goal.At.X || way[0].b != Goal.At.Y) throw f.Bad("trail", $"begins at {way[0].a}, {way[0].b}, must begin at the place \"to\" names");
                     Marks = System.Array.ConvertAll(way, p => Goal.Moved(new Vec2(p.a, p.b)));
                     N = Marks.Length;
+                    if (f.Has("unseen"))
+                    {
+                        Unseen = f.Float("unseen");
+                        if (!(Unseen >= 0.05f && Unseen < 1f)) throw f.Bad("unseen", $"is {Unseen}, must be 0.05 to less than 1");
+                    }
                 }
             }
             if (f.Has("gives"))

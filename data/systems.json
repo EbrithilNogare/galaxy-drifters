@@ -735,6 +735,50 @@
     "encounters": []
   },
   {
+    "id": "lohun", "name": "Lohun", "star": "brown dwarfs", "zone": "badlands",
+    "bodies": [
+      { "name": "Murk",         "type": "rocky", "au": 0.3, "period": 212.2, "l0": 140.0, "e": 0.02, "peri": 30.0 },
+      { "name": "Ebb",          "type": "gas",   "au": 0.6, "period": 600.2, "l0": 250.0, "e": 0.03, "peri": 200.0 },
+      { "name": "The Settling", "type": "belt",  "au": 0.8 }
+    ],
+    "backdropBodies": [],
+    "startX": -340, "startY": -60, "starX": 0, "starY": 0, "crossSeconds": 450, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Bloom Station", "body": "Ebb", "model": "astation_oolm", "x": -285, "y": 5, "cells": 110, "race": "oolm" }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",   "sun": "brown-dwarf", "layer": "planets", "x": 66, "y": 36, "depth": 190, "size": 19 },
+      { "id": "sun-2", "sun": "brown-ember", "layer": "planets", "x": 27, "y": 43, "depth": 190, "size": 11 },
+      { "id": "murk",  "body": "Murk", "model": "planet_rocky", "layer": "planets", "x": -100, "y": 32, "depth": 160, "size": 8, "tint": "#4a4038", "mute": 0.6 },
+      { "id": "ebb",   "body": "Ebb",  "model": "planet_gas",   "layer": "planets", "x": -112, "y": -26, "depth": 120, "size": 23, "tint": "#5c5a40", "mute": 0.6 }
+    ],
+    "homes": [
+      { "id": "smack",       "x": 30,  "y": 20,   "radius": 35 },
+      { "id": "drift-north", "x": -60, "y": 310,  "radius": 25 },
+      { "id": "drift-south", "x": 40,  "y": -300, "radius": 25 },
+      { "id": "drift-east",  "x": 330, "y": 120,  "radius": 25 }
+    ],
+    "cast": [
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "smack" },
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "smack" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "smack" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "smack" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "smack" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "smack" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" }
+    ],
+    "encounters": []
+  },
+  {
     "id": "shallows", "name": "The Shallows", "star": "orange dwarf", "zone": "haven",
     "bodies": [
       { "name": "Seam",         "type": "rocky", "au": 0.12, "period": 18.83, "l0": 75.0,  "e": 0.03, "peri": 40.0 },

@@ -603,6 +603,88 @@ window.GDD_DATA = {
      "archive": true
     }
    ]
+  },
+  {
+   "id": "oolm",
+   "name": "Oolm",
+   "color": "#c8d47a",
+   "wreckModel": "oolm_worker",
+   "archiveModel": "oolm_carrier",
+   "need": 100,
+   "wreck": 5,
+   "ship": 2,
+   "archive": 10,
+   "backMinutes": 60,
+   "giftEvent": "mission.done:out-dark",
+   "gift": 20,
+   "foes": [
+    "oolm_scout",
+    "oolm_warship"
+   ],
+   "places": [
+    {
+     "id": "lohun-1",
+     "system": "lohun",
+     "x": -180,
+     "y": -230
+    },
+    {
+     "id": "lohun-2",
+     "system": "lohun",
+     "x": 190,
+     "y": 260
+    },
+    {
+     "id": "lohun-3",
+     "system": "lohun",
+     "x": 230,
+     "y": -210
+    },
+    {
+     "id": "lohun-4",
+     "system": "lohun",
+     "x": -170,
+     "y": 210
+    },
+    {
+     "id": "lohun-archive",
+     "system": "lohun",
+     "x": 440,
+     "y": -40,
+     "archive": true
+    },
+    {
+     "id": "leaving-1",
+     "system": "leaving",
+     "x": 160,
+     "y": 190
+    },
+    {
+     "id": "leaving-2",
+     "system": "leaving",
+     "x": -160,
+     "y": -190
+    },
+    {
+     "id": "leaving-3",
+     "system": "leaving",
+     "x": -220,
+     "y": 170
+    },
+    {
+     "id": "leaving-4",
+     "system": "leaving",
+     "x": 220,
+     "y": -270
+    },
+    {
+     "id": "leaving-archive",
+     "system": "leaving",
+     "x": -410,
+     "y": -270,
+     "archive": true
+    }
+   ]
   }
  ],
  "callsigns": [
@@ -950,6 +1032,15 @@ window.GDD_DATA = {
      "resources": [
       "pyrax",
       "voidglass"
+     ]
+    },
+    {
+     "system": "lohun",
+     "name": "Lohun",
+     "zone": "badlands",
+     "resources": [
+      "voidglass",
+      "cryonite"
      ]
     }
    ],
@@ -4399,6 +4490,82 @@ window.GDD_DATA = {
    "givesName": "Second Sunlighter map",
    "ask": "Your lab found the same pattern in wrecks of both sides. Follow it.",
    "learn": "A Sunlighter star map. It points through the Swallow, and past it."
+  },
+  {
+   "id": "out-dark",
+   "xp": 60,
+   "rec": 26,
+   "bestShip": "Big Speed",
+   "thread": "shroud",
+   "name": "Out of the dark",
+   "kind": "find",
+   "lode": 50000,
+   "antimatter": 30,
+   "extra": "20 pieces of Oolm books",
+   "to": {
+    "system": "lohun",
+    "where": "Lohun",
+    "x": -250,
+    "y": 330,
+    "radius": 40,
+    "who": "the last of the light"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The relay takes hours now. Fly carefully. We will hear about it later.",
+   "learn": "You came out where the light ends. Something here does not want it back."
+  },
+  {
+   "id": "lights-off",
+   "xp": 60,
+   "rec": 27,
+   "bestShip": "Big Speed",
+   "thread": "shroud",
+   "name": "Lights off",
+   "kind": "find",
+   "lode": 55000,
+   "antimatter": 30,
+   "secret": true,
+   "to": {
+    "system": "lohun",
+    "where": "Lohun",
+    "x": -190,
+    "y": 60,
+    "radius": 14,
+    "who": "the next mark"
+   },
+   "trail": [
+    [
+     -190,
+     60
+    ],
+    [
+     -60,
+     10
+    ],
+    [
+     60,
+     70
+    ],
+    [
+     180,
+     -20
+    ],
+    [
+     300,
+     -70
+    ]
+   ],
+   "unseen": 0.5,
+   "needs": {
+    "fuel": 0,
+    "level": 27
+   },
+   "gives": "lightless-drive",
+   "givesName": "Lightless Drive",
+   "ask": "Something in Lohun attacks anything that shines. Turn yours off and drift.",
+   "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter."
   }
  ],
  "modules": [
@@ -5211,6 +5378,28 @@ window.GDD_DATA = {
    ],
    "richMin": 1.5,
    "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "lohun",
+   "system": "lohun",
+   "rimGap": 50,
+   "count": 50,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "voidglass",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
    "respawnSeconds": 20,
    "clearStation": 8,
    "clearShip": 14,
@@ -6606,6 +6795,54 @@ window.GDD_DATA = {
    "x": 84,
    "y": -58,
    "rich": 2
+  },
+  {
+   "id": "lohun-1",
+   "system": "lohun",
+   "ore": "voidglass",
+   "x": -352,
+   "y": -110,
+   "rich": 1.75
+  },
+  {
+   "id": "lohun-2",
+   "system": "lohun",
+   "ore": "cryonite",
+   "x": -385,
+   "y": -40,
+   "rich": 1.75
+  },
+  {
+   "id": "lohun-3",
+   "system": "lohun",
+   "ore": "voidglass",
+   "x": 20,
+   "y": 30,
+   "rich": 1.75
+  },
+  {
+   "id": "lohun-4",
+   "system": "lohun",
+   "ore": "cryonite",
+   "x": 42,
+   "y": 8,
+   "rich": 1.75
+  },
+  {
+   "id": "lohun-5",
+   "system": "lohun",
+   "ore": "voidglass",
+   "x": 28,
+   "y": -6,
+   "rich": 1.75
+  },
+  {
+   "id": "lohun-6",
+   "system": "lohun",
+   "ore": "cryonite",
+   "x": 12,
+   "y": 16,
+   "rich": 1.75
   }
  ],
  "ships": [
@@ -7174,6 +7411,44 @@ window.GDD_DATA = {
     },
     {
      "module": "thruster",
+     "mark": 2
+    }
+   ]
+  },
+  {
+   "id": "bloom",
+   "station": "Bloom Station",
+   "items": [
+    {
+     "module": "repair",
+     "mark": 3
+    },
+    {
+     "module": "thruster",
+     "mark": 3
+    },
+    {
+     "module": "pickup",
+     "mark": 3
+    },
+    {
+     "module": "cargo",
+     "mark": 3
+    },
+    {
+     "module": "generator",
+     "mark": 3
+    },
+    {
+     "module": "shield",
+     "mark": 3
+    },
+    {
+     "module": "laser",
+     "mark": 2
+    },
+    {
+     "module": "heavy",
      "mark": 2
     }
    ]
@@ -9172,6 +9447,66 @@ window.GDD_DATA = {
    "steps": 0,
    "reach": 4,
    "exposure": 1.3,
+   "size": 1
+  },
+  {
+   "id": "brown-dwarf",
+   "seed": 13,
+   "name": "Brown dwarf",
+   "look": "A star that never caught fire: a dull disc of brown and wine-red cloud with dark storms, hardly brighter than a planet, a thin red breath round it.",
+   "core": "#94452f",
+   "edge": "#2c0c12",
+   "corona": "#6a1e22",
+   "limb": 1.5,
+   "grain": 0.34,
+   "grainScale": 4,
+   "spots": 0.7,
+   "facets": 0,
+   "coronaSize": 0.06,
+   "coronaStrength": 0.35,
+   "streamers": 0,
+   "haloSize": 0.4,
+   "haloStrength": 0.05,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 0.42,
+   "size": 1
+  },
+  {
+   "id": "brown-ember",
+   "seed": 21,
+   "name": "Cold brown dwarf",
+   "look": "The smaller of the two: violet-brown and almost out, only its cloud bands still glow a little.",
+   "core": "#7a3a56",
+   "edge": "#180a1a",
+   "corona": "#44183a",
+   "limb": 1.6,
+   "grain": 0.36,
+   "grainScale": 5,
+   "spots": 0.8,
+   "facets": 0,
+   "coronaSize": 0.05,
+   "coronaStrength": 0.25,
+   "streamers": 0,
+   "haloSize": 0.35,
+   "haloStrength": 0.04,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 0.36,
    "size": 1
   }
  ],
@@ -13348,6 +13683,220 @@ window.GDD_DATA = {
    "encounters": []
   },
   {
+   "id": "lohun",
+   "name": "Lohun",
+   "star": "brown dwarfs",
+   "zone": "badlands",
+   "bodies": [
+    {
+     "name": "Murk",
+     "type": "rocky",
+     "au": 0.3,
+     "period": 212.2,
+     "l0": 140,
+     "e": 0.02,
+     "peri": 30
+    },
+    {
+     "name": "Ebb",
+     "type": "gas",
+     "au": 0.6,
+     "period": 600.2,
+     "l0": 250,
+     "e": 0.03,
+     "peri": 200
+    },
+    {
+     "name": "The Settling",
+     "type": "belt",
+     "au": 0.8
+    }
+   ],
+   "backdropBodies": [],
+   "startX": -340,
+   "startY": -60,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 450,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Bloom Station",
+     "body": "Ebb",
+     "model": "astation_oolm",
+     "x": -285,
+     "y": 5,
+     "cells": 110,
+     "race": "oolm"
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "brown-dwarf",
+     "layer": "planets",
+     "x": 66,
+     "y": 36,
+     "depth": 190,
+     "size": 19
+    },
+    {
+     "id": "sun-2",
+     "sun": "brown-ember",
+     "layer": "planets",
+     "x": 27,
+     "y": 43,
+     "depth": 190,
+     "size": 11
+    },
+    {
+     "id": "murk",
+     "body": "Murk",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -100,
+     "y": 32,
+     "depth": 160,
+     "size": 8,
+     "tint": "#4a4038",
+     "mute": 0.6
+    },
+    {
+     "id": "ebb",
+     "body": "Ebb",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -112,
+     "y": -26,
+     "depth": 120,
+     "size": 23,
+     "tint": "#5c5a40",
+     "mute": 0.6
+    }
+   ],
+   "homes": [
+    {
+     "id": "smack",
+     "x": 30,
+     "y": 20,
+     "radius": 35
+    },
+    {
+     "id": "drift-north",
+     "x": -60,
+     "y": 310,
+     "radius": 25
+    },
+    {
+     "id": "drift-south",
+     "x": 40,
+     "y": -300,
+     "radius": 25
+    },
+    {
+     "id": "drift-east",
+     "x": 330,
+     "y": 120,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "smack"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "smack"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "smack"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "smack"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "smack"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "smack"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    }
+   ],
+   "encounters": []
+  },
+  {
    "id": "shallows",
    "name": "The Shallows",
    "star": "orange dwarf",
@@ -14370,6 +14919,11 @@ window.GDD_DATA = {
    "id": "ember-map",
    "name": "Second Sunlighter map",
    "level": 0
+  },
+  {
+   "id": "lightless-drive",
+   "name": "Lightless Drive",
+   "level": 27
   }
  ],
  "trade": [

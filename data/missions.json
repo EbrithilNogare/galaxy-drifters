@@ -57,5 +57,14 @@
     "to": { "system": "burn", "where": "The Burn", "x": 336, "y": 62, "radius": 14, "who": "the mark in the wrecks" }, "trail": [[336, 62], [184, 210], [-205, 228], [-192, -186], [262, -206]], "needs": { "fuel": 0 },
     "gives": "ember-map", "givesName": "Second Sunlighter map",
     "ask": "Your lab found the same pattern in wrecks of both sides. Follow it.",
-    "learn": "A Sunlighter star map. It points through the Swallow, and past it." }
+    "learn": "A Sunlighter star map. It points through the Swallow, and past it." },
+  { "id": "out-dark", "xp": 60, "rec": 26, "bestShip": "Big Speed", "thread": "shroud", "name": "Out of the dark", "kind": "find", "lode": 50000, "antimatter": 30, "extra": "20 pieces of Oolm books",
+    "to": { "system": "lohun", "where": "Lohun", "x": -250, "y": 330, "radius": 40, "who": "the last of the light" }, "needs": { "fuel": 0 },
+    "ask": "The relay takes hours now. Fly carefully. We will hear about it later.",
+    "learn": "You came out where the light ends. Something here does not want it back." },
+  { "id": "lights-off", "xp": 60, "rec": 27, "bestShip": "Big Speed", "thread": "shroud", "name": "Lights off", "kind": "find", "lode": 55000, "antimatter": 30, "secret": true,
+    "to": { "system": "lohun", "where": "Lohun", "x": -190, "y": 60, "radius": 14, "who": "the next mark" }, "trail": [[-190, 60], [-60, 10], [60, 70], [180, -20], [300, -70]], "unseen": 0.5, "needs": { "fuel": 0, "level": 27 },
+    "gives": "lightless-drive", "givesName": "Lightless Drive",
+    "ask": "Something in Lohun attacks anything that shines. Turn yours off and drift.",
+    "learn": "The Oolm grew in the dark at the rim of the light. They never wanted it brighter." }
 ]

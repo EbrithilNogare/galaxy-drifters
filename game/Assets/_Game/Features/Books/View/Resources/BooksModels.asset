@@ -22,3 +22,7 @@ MonoBehaviour:
     model: {fileID: -5442530614166481505, guid: 2e1f5543592092440a079a90c719cbbb, type: 3}
   - id: wenna_carrier
     model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}
+  - id: oolm_worker
+    model: {fileID: -4950781752111057025, guid: 3e200e86c246f204db87c65f359bd886, type: 3}
+  - id: oolm_carrier
+    model: {fileID: -7107412656418073883, guid: be70d7783f63c7e428a63cb412c5d79e, type: 3}

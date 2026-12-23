@@ -25,6 +25,7 @@ namespace GD.Features.Missions.View
             view.Hud.Flags((sim, player, into) => Flags(view, sim, player, into));
             Comms.Start(view);
             TrailView.Start(view);
+            LightsLine.Start(view);
             view.Hud.Unlocks((sim, player, into) => Unlocks(view, missions, sim, player, into));
             view.Hud.Wants = (sim, player, into) => Wants(view, missions, sim, player, into);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
@@ -75,6 +76,11 @@ namespace GD.Features.Missions.View
                 if (main.Kind == MainMission.Escape) into.Add(o.Progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
                 else if (main.Counts) into.Add(Count(o.Progress, main.N, main.Kind == MainMission.Sell ? Name(view, main.Resource) + " sold" : MainMission.Foe));
                 else if (main.Loads) into.Add(o.Progress < 1 ? "Load " + main.Cargo : "Carry " + main.Cargo + " to " + main.Goal.Who);
+                else if (main.Unseen > 0f)
+                {
+                    into.Add(o.Progress == 0 ? "Fly to the first mark" : Count(o.Progress, main.N, "marks"));
+                    if (o.Progress > 0) into.Add("Stay unseen");
+                }
                 else if (main.Delivers) into.Add(main.Marks.Length > 0 ? Count(o.Progress, main.N, "marks") : "Fly to " + main.Goal.Who);
                 else Collecting(main.Resource, main.N, main.N - o.Progress, main.Station);
                 return;

@@ -44,6 +44,10 @@ MonoBehaviour:
     model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
   - id: oolm_scout
     model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
+  - id: astation_oolm
+    model: {fileID: 8150115513574124601, guid: b7e27b36d1c6f2e4483b8635f4b4fc78, type: 3}
+  - id: oolm_warship
+    model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail

@@ -89,7 +89,7 @@ namespace GD.App.Sim.Tests
         {
             var races = Data.Get(BookRace.Topic());
             var locked = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Where(s => s.Race != null).ToArray();
-            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station" }));
+            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station", "Bloom Station" }));
             foreach (var s in locked)
             {
                 var race = races.Single(r => r.Id == s.Race);
