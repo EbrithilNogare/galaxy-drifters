@@ -136,7 +136,7 @@ window.GDD = {
   // Alien species. ships: scout, worker, warship, carrier, boss (3D models later). drop = resource id. Modules: 2 each for now, paid with Lode and their drop.
   species: [
     { id: "krett", name: "Krett", galaxy: "ember",  grown: false, accent: "#8ce0c8", hull: ["#16222a", "#2c4450", "#4a6c78"], art: ["ink", "navy", "teal", "mint"], look: "Triangles and blades of pale crystal", learn: "One pack calls the next", drop: "teeth", modules: ["Shard Laser: shots split in two", "Prism Plate: sends a fifth of laser damage back"] },
-    { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], art: ["violet", "violet_light", "rock", "lilac"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: cargo that weighs nothing", "Web Spinner: enemies near you fly at half speed"] },
+    { id: "wenna", name: "Wenna", galaxy: "ember",  grown: true,  accent: "#d8b0f0", hull: ["#262434", "#433e5a", "#686284"], art: ["violet", "violet_light", "rock", "lilac"], look: "Threads and webs spun between rocks", learn: "Webs slow you near rich rocks", drop: "silk", modules: ["Silk Cargo: holds twice as much as Cargo of its size", "Web Spinner: enemies near you fly at half speed"] },
     { id: "oolm",  name: "Oolm",  galaxy: "shroud", grown: true,  accent: "#c8d47a", hull: ["#1c2a1c", "#36502e", "#5c7c44"], art: ["black", "moss", "olive", "warm"], look: "Soft jellies that pulse and split", learn: "Turn your lights off and they drift past", drop: "gel", modules: ["Lightless Drive: always on, enemies see you at half the distance", "Budding Bot: repairs HP slowly, even in combat"] },
     { id: "tesk",  name: "Tesk",  galaxy: "shroud", grown: false, accent: "#a0c0ff", hull: ["#1c2230", "#343e54", "#56627c"], art: ["ink", "navy", "plate", "frost"], look: "Squares inside squares, turned on a corner", learn: "Their prices move; a toll on every jump", drop: "glyphs", modules: ["Vault Cargo: survives your death", "Ledger: sell cargo anywhere for 70%"] },
     { id: "hush",  name: "The Hush", galaxy: "shroud", grown: null, accent: "#d070a0", hull: ["#140e1c", "#2a1f3a", "#463458"], look: "Other ships stuck together", learn: "Life in dark matter. Every species fears it", drop: "voidglass", modules: [] },
@@ -261,7 +261,7 @@ window.GDD = {
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
-      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot", "prism", "spinner"], size: [0.9, 3],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
+      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot", "prism", "spinner", "silkcargo"], size: [0.9, 3],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
       { id: "gun",      family: "gear",     kinds: ["laser", "heavy", "shard"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
       { id: "miner",    family: "gear",     kinds: ["robot_miner"],                        size: [1, 1.6],   budget: "gun", note: "the mining robot in flight; its bay in the ship is module_robot" },
       { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [0.7, 1],   budget: "gun" },
@@ -305,13 +305,6 @@ window.GDD = {
   // topic groups the page; info = the longer text behind "Read more" (paragraphs split by a blank line); round = which planning round asked it.
   // The page adds to every question: "You decide after research", "I don't know", "Explain better" and a free text field.
   openQuestions: [
-    { id: "silk-cargo", topic: "Alien modules", kind: "q", round: 6, q: "What does the Wenna module Silk Cargo do?",
-      why: "The plan says: cargo that weighs nothing. But cargo already weighs nothing in the game, only the ship's class has a weight, so today it would be a plain Cargo. You get its technology in Wehla and buy it at Skein Station.",
-      options: [
-        { a: "What lies in the silk is not lost with the ship", rec: true, info: "When your ship is destroyed, the pieces in the Silk Cargo's own space come home with you. No human module does that, and it makes long trips into the Badlands less scary. It holds less than a normal Cargo." },
-        { a: "It holds twice as much as a Cargo of its size", info: "Simple, but only a better Cargo, not a new effect. Every ship would take it, and trips would pay more, which moves the balance." },
-        { a: "Cargo gets a weight: a full hold slows every ship, silk does not", info: "Exactly what the plan says, and the hold becomes a real decision. But it changes how every ship flies from the first hour, and the speed skills, the contracts and the whole balance have to be checked again." },
-      ] },
     { id: "language-boards", topic: "Alien languages", kind: "q", round: 5, q: "What else waits for a race's language, besides its shop and market?",
       why: "Story missions come from Earth by relay, so they never wait.",
       options: [
@@ -440,7 +433,7 @@ window.GDD = {
         { h: 49,   kind: "system",   name: "Wehla", do: "Wenna home: webs between the rocks", at: "wehla", pic: "wenna_warship" },
         { h: 51.5, kind: "mission",  name: "Slowly, in Wehla", do: "Reach the heart of the web, slowly", at: "wehla", pic: "wenna_worker", thread: "ember", gets: "Silk Cargo technology" },
         { h: 52.5, kind: "research", name: "Wenna language", do: "100 pieces, 10 minutes in the lab: Wenna stations trade with you", at: "wehla", pic: "drop_silk" },
-        { h: 53,   kind: "module",   name: "Silk Cargo", do: "Buy it at Wehla: cargo that weighs nothing", at: "wehla", pic: "drop_silk" },
+        { h: 53,   kind: "module",   name: "Silk Cargo", do: "Buy it at Wehla: twice the hold of a Cargo of its size", at: "wehla", pic: "drop_silk" },
         { h: 55,   kind: "mission",  name: "The Burn", do: "Fly through the battlefield; radiation eats shields", at: "burn", pic: "wreck_fresh", thread: "ember" },
         { h: 57.5, kind: "bounty",   name: "Bounty: Shardback", idea: true, do: "Hunt a Krett carrier and its escort, once", at: "burn", pic: "krett_carrier", gets: "Lode, Antimatter, skill point" },
         { h: 60,   kind: "boss",     name: "Boss: Akkra", do: "Break her three crystal spires, then beat her", at: "trikk", pic: "krett_boss" },

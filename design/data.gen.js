@@ -4633,6 +4633,58 @@ window.GDD_DATA = {
     }
    },
    "note": "Enemies near your ship fly at half their speed."
+  },
+  {
+   "id": "silkcargo",
+   "name": "Silk Cargo",
+   "model": "module_silkcargo_3x2",
+   "cat": "cargo",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "price": 900,
+   "use": 0,
+   "tech": "silk-cargo",
+   "out": {
+    "cargo": 4000
+   },
+   "factors": [
+    1,
+    1.25,
+    1.5,
+    2.5
+   ],
+   "needs": {
+    "1": {
+     "silk": 10
+    },
+    "2": {
+     "silk": 20
+    },
+    "3": {
+     "silk": 30
+    },
+    "4": {
+     "silk": 60
+    }
+   },
+   "note": "Silk stretches: it holds twice as much as Cargo of its size."
   }
  ],
  "orefield": [
@@ -6956,7 +7008,7 @@ window.GDD_DATA = {
      "mark": 3
     },
     {
-     "module": "cargo",
+     "module": "silkcargo",
      "mark": 3
     },
     {

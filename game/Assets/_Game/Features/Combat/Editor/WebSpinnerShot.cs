@@ -28,8 +28,8 @@ namespace GD.Features.Combat.Editor
             var save = new SaveData { System = where, X = 290, Y = 130, Xp = 220000, Level = 40, Lode = 400000, Flying = "mili" };
             save.Lab.Done.Add("wenna");
             save.Ships.Add(new OwnedShip { Id = "mili", Paint = "steel", Hp = 300 });
-            foreach (var (id, n) in new[] { ("spinner", 2), ("thruster", 1), ("cargo", 1) }) save.Stock.Add(new Stocked(id, id == "spinner" ? 3 : 1, n));
-            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed("spinner", 3, 0), new Placed("cargo", 1, 6) } });
+            foreach (var (id, n) in new[] { ("spinner", 2), ("thruster", 1), ("silkcargo", 1) }) save.Stock.Add(new Stocked(id, id == "thruster" ? 1 : 3, n));
+            save.Setups.Add(new Core.Sim.ShipSetup { Ship = "mili", Fitting = new List<Placed> { new Placed("spinner", 3, 0), new Placed("silkcargo", 3, 3) } });
             typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, save);
             var cam = root.Show();
             root.Driver.Freeze();
@@ -44,6 +44,7 @@ namespace GD.Features.Combat.Editor
                 {
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "spinner-fit", h => ScreenRemote.Open?.Invoke("Fit", -1f, null));
                     HudShot.Take(root, cam, hud, 1920, 1080, false, "spinner-shop", h => ScreenRemote.Open?.Invoke("Trade", -1f, "Buy-Pick-0"));
+                    HudShot.Take(root, cam, hud, 1920, 1080, false, "silkcargo-shop", h => ScreenRemote.Open?.Invoke("Trade", -1f, "Buy-Pick-2"));
                     return;
                 }
                 var scouts = new List<int>();

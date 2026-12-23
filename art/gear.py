@@ -389,13 +389,15 @@ def _spinner_skid(b):
     b.box(-.27, -.4, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
     for k in range(4): _rect(b, -.36 + k * .06, -.4, Z + .096, .04, .045, 'level_%d' % (k + 1))
 
+def _thread(b, p, q, w=.03, m='wenna_3'):
+    """A flat ribbon seen from above."""
+    dx, dy = q[0] - p[0], q[1] - p[1]; k = w / 2 / max(1e-6, math.hypot(dx, dy)); nx, ny = -dy * k, dx * k
+    b.face([b.vert(v) for v in ((p[0] - nx, p[1] - ny, p[2]), (q[0] - nx, q[1] - ny, q[2]), (q[0] + nx, q[1] + ny, q[2]), (p[0] + nx, p[1] + ny, p[2]))], m)
+
 def _spinner(b):
     """Web Spinner (Wenna): a cocoon held between two rock hooks, threads drawn from it over both outer cells to knots that glow."""
     with b.flat(): b.box(1, .04, Z, 2.7, .74, .04, 'wenna_1', top='wenna_1', inset=.02)
-    def thread(p, q, w=.03, m='wenna_3'):
-        """A flat ribbon seen from above."""
-        dx, dy = q[0] - p[0], q[1] - p[1]; k = w / 2 / max(1e-6, math.hypot(dx, dy)); nx, ny = -dy * k, dx * k
-        b.face([b.vert(v) for v in ((p[0] - nx, p[1] - ny, p[2]), (q[0] - nx, q[1] - ny, q[2]), (q[0] + nx, q[1] + ny, q[2]), (p[0] + nx, p[1] + ny, p[2]))], m)
+    thread = lambda *a: _thread(b, *a)
     with b.allow_clip():
         b.lathe((.52, .04, .34), (1.48, .04, .34), [(0, .05), (.16, .18), (.4, .27), (.6, .27), (.84, .18), (1, .05)], 8, ['wenna_2', 'wenna_3', 'wenna_2', 'wenna_3', 'wenna_2'])   # the cocoon
         for t in (.3, .5, .7):                                                                    # windings that shine through
@@ -421,15 +423,58 @@ def _spinner(b):
             b.lathe((1 + s * .3, -.32, Z), (1 + s * .16, -.12, .52), [(0, .09), (.6, .06), (1, .015)], 5, 'wenna_2')
             b.box(1 + s * .44, .4, Z, .12, .1, .12, 'metal_mid', top='metal_light', inset=.015)
 
+def _silk_skid(b):
+    """The shared skid, cut to the T: a bar of three cells at the front, one cell behind its middle."""
+    e, s, g = 1.47, .47, .03
+    with b.flat(): b.prism([(-s, -.97), (s, -.97), (s, g), (e, g), (e, .97), (-e, .97), (-e, g), (-s, g)], 0, Z, 'metal_dark', top='deck_plate')
+    for x, y in ((-1.4, .9), (1.4, .9), (-1.4, .1), (1.4, .1), (.4, -.9)):
+        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
+    b.box(-.3, -.9, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
+    for k in range(4): _rect(b, -.39 + k * .06, -.9, Z + .096, .04, .045, 'level_%d' % (k + 1))
+
+def _silk(b):
+    """Silk Cargo (Wenna): three silk bales wrung shut in the bar, threads of light in their folds; behind them an open one with our containers in it."""
+    def bale(x, y, r, h, turn, twist):
+        """A round bale of silk, wrung shut: folds and threads wind up to the knot."""
+        prof = [(0, .84), (.3, 1), (.62, .88), (.86, .5), (1, .16)]
+        n = 10; rings = []
+        for i, (p, q) in enumerate(prof):
+            a0 = turn + twist * p
+            rings.append([b.vert((x + r * q * (1 if k % 2 else .86) * math.cos(a0 + 2 * math.pi * k / n), y + r * q * (1 if k % 2 else .86) * math.sin(a0 + 2 * math.pi * k / n), Z + (h - Z) * p)) for k in range(n)])
+        for lo, hi in zip(rings, rings[1:]):
+            for k in range(n): b.face([lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]], 'wenna_3' if k % 2 else 'wenna_2')     # a light and a dark side to each fold
+        b.lathe((x, y, h - .03), (x, y, h + .08), [(0, .075), (.4, .05), (1, .13)], 5, ['wenna_glow', 'wenna_3'], cap1='wenna_2', phase=turn)     # tied, then the loose end
+        for k in range(1, n, 4):                                                                  # threads along some of the folds
+            pts = []
+            for p, q in prof[1:]:
+                a = turn + twist * p + 2 * math.pi * k / n
+                pts.append((x + (r * q + .014) * math.cos(a), y + (r * q + .014) * math.sin(a), Z + (h - Z) * p + .014))
+            for p, q in zip(pts, pts[1:]): _thread(b, p, q, .03, 'wenna_glow')
+    with b.allow_clip():
+        bale(-1.0, .5, .44, .44, .2, 1.1); bale(-.02, .52, .47, .56, .6, 1.3); bale(1.0, .47, .42, .5, .9, 1.0)
+        for x in (-.5, .5):                                                                        # rock the Wenna grew between them, and the rope they hang on
+            b.lathe((x, .86, Z), (x, .8, .42), [(0, .09), (.6, .055), (1, .015)], 5, 'wenna_2')
+            b.lathe((x, .14, Z), (x, .2, .42), [(0, .09), (.6, .055), (1, .015)], 5, 'wenna_2')
+        n = 9; ring = lambda r, z: [(.0 + r * math.cos(2 * math.pi * k / n), -.42 + r * math.sin(2 * math.pi * k / n), z) for k in range(n)]
+        levels = [ring(.36, Z), ring(.43, .2), ring(.4, .32), ring(.35, .36), ring(.325, .35), ring(.3, .16)]       # the open sack: out, up over its rolled rim and in again
+        v = [[b.vert(p) for p in l] for l in levels]
+        for (lo, hi), m in zip(zip(v, v[1:]), ('wenna_2', 'wenna_3', 'wenna_2', 'wenna_glow', 'wenna_1')):
+            for k in range(n): b.face([lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]], m)
+        b.face(v[-1], 'wenna_1')
+        for (x, y, z, sx, sy), m in (((-.1, -.36, .16, .3, .16), 'mod_cargo'), ((.12, -.52, .16, .16, .24), 'metal'), ((-.12, -.55, .16, .18, .12), 'mod_cargo')):
+            b.box(x, y, z, sx, sy, .24, m, inset=.012)
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
-           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}}
+           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}, 'silkcargo': {(3, 2): _silk}}
 
 def module(kind, w, d, m4=False):
     def f(b):
         if kind == 'prism': _prism_skid(b)
+        elif kind == 'silkcargo': _silk_skid(b)
         elif kind == 'spinner':
             with b.at((-1, 0, 0)): _spinner_skid(b); _spinner(b)     # drawn from its first cell, stands on the middle one
             return

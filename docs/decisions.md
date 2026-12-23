@@ -87,6 +87,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-22 — A destroyed ship leaves its own model as a wreck (#365): the burnt husk, one black hull with holes and glowing cracks, that cools in a few seconds, then turns to ash and slowly disappears; its loot stays. — User
 - 2026-12-22 — Every ship explodes the same way: the shock disc and the ember cloud combined (proposals, #366). — User
 - 2026-12-19 — A lost ship bursts in front of the player for 2 s (`explosionSeconds`; a tap or key ends it), then the Garage opens by itself on it; the button reads Repair, not Buy back. The free Nano wakes docked in the station (not at the start point beside it), so the Garage deals at once. — AI
+- 2026-12-23 — Silk Cargo (Wenna) is simply bigger: it holds twice as much as Cargo of its size (User); a T of four cells, sold at M3 at Skein Station for 90 000 Lode, 30 Wenna Silk and 2 parts (AI).
 - 2026-12-05 — Alien modules have odd shapes on the grid and an effect no human module has; the second ones: Prism Plate (Krett), Web Spinner (Wenna), Budding Bot (Oolm), Ledger (Tesk). — User
 - 2026-12-16 — Keystones: Mining robot (module that picks up nearby rocks), Cloak (module, 20 xenon from the lab, 30 s invisible, firing ends it), the lab's keystone for Build: offline time 8 h → 16 h (2026-12-16), free jumps, Earth and back, read alien chat. The Lightless Drive stays always on and halves how far enemies see you. — User
 - 2026-12-07 — Heat: engines run hot, top speed 30% lower. — User

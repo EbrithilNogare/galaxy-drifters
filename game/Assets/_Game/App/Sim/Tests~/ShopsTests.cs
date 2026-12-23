@@ -27,9 +27,9 @@ namespace GD.App.Sim.Tests
             var home = shops.Single(s => s.Station == "Splinter Station").Items.Select(i => i.Module).ToArray();   // the Krett home sells its own two for two of ours
             Assert.That(home, Has.Length.EqualTo(8).And.Unique);
             Assert.That(home.Except(Types), Is.EquivalentTo(new[] { "shard", "prism" }));
-            var wenna = shops.Single(s => s.Station == "Skein Station").Items.Select(i => i.Module).ToArray();   // the Wenna home sells its Web Spinner for our laser
+            var wenna = shops.Single(s => s.Station == "Skein Station").Items.Select(i => i.Module).ToArray();   // the Wenna home sells its Web Spinner for our laser and its Silk Cargo for our Cargo
             Assert.That(wenna, Has.Length.EqualTo(8).And.Unique);
-            Assert.That(wenna.Except(Types), Is.EquivalentTo(new[] { "spinner" }));
+            Assert.That(wenna.Except(Types), Is.EquivalentTo(new[] { "spinner", "silkcargo" }));
             var stations = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Select(t => t.Name).ToList();
             Assert.That(stations, Is.SupersetOf(shops.Select(s => s.Station)), "every shop belongs to a station of the data");
         }

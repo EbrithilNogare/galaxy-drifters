@@ -58,3 +58,5 @@ MonoBehaviour:
     model: {fileID: 7027742454281778708, guid: 8dd245c247682493cdc608e8b7520420, type: 3}
   - id: module_spinner_3x1
     model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
+  - id: module_silkcargo_3x2
+    model: {fileID: 8920676306166441634, guid: f74bd152f390ce643bba8bc3024ca3a8, type: 3}

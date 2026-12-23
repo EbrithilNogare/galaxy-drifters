@@ -15,7 +15,7 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - **Paint:** each owned ship wears a paint (`ships[].paint` in the save, `steel` at first): see Paints below.
 
 ### Three places for modules
-- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned. An alien module may be no rectangle (`cells` in `modules.json`): the Krett **Prism Plate** is an L of three cells with two ways round, and another module may stand in its corner; the Wenna **Web Spinner** is a bar of three.
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned. An alien module may be no rectangle (`cells` in `modules.json`): the Krett **Prism Plate** is an L of three cells with two ways round, and another module may stand in its corner; the Wenna **Web Spinner** is a bar of three, their **Silk Cargo** a T of four that holds twice as much as Cargo of its size (its technology comes from the mission Slowly, in Wehla).
 - **Engine slots:** below the bottom row of each floor, not part of the grid. Only Thrusters. A thruster flame shows only on a slot with a module.
 - **Laser slots:** on the outside, only lasers (Pulse, Heavy, and the Krett Shard Laser). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
 

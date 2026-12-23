@@ -530,6 +530,11 @@ MonoBehaviour:
     model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Silkcargo 3x2
+    path: Gear/module_silkcargo_3x2.glb
+    model: {fileID: 8920676306166441634, guid: f74bd152f390ce643bba8bc3024ca3a8, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Spinner 3x1
     path: Gear/module_spinner_3x1.glb
     model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
