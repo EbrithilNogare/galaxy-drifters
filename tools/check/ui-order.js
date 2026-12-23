@@ -10,6 +10,7 @@ const OUTSIDE = /(^|\/)(Tests~?|Editor)\//;
 
 /* "file: root name" → why it really belongs over an open screen. */
 const ALLOWED = {
+  'Features/Settings/View/KeepSize.cs: Keep this size': 'the question after a new UI scale: it must be answered first, and goes back by itself after 10 seconds',
   'DebugMenu/LoadTest.cs: Load test': 'the debug menu\'s load test card: its figures and Stop key must stay in reach over an open screen',
   'Features/Achievements/View/AchievementsView.cs: Achievement popup': 'a toast of a few seconds in a corner, shown when the achievement is earned, also with a screen open',
   'Features/Levels/View/LevelsView.cs: Level up': 'a toast of a few seconds, shown at a level up, also with a screen open',

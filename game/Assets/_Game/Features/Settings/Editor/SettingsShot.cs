@@ -19,7 +19,7 @@ namespace GD.Features.Settings.Editor
             var hud = Object.FindAnyObjectByType<HudView>();
             if (!hud) { Debug.LogError("Snapshot: no HudView in the game"); return; }
             var g = GraphicsTuning.Of(GameData.Load());
-            UiScale.Use(g.DesktopUi, g.UiSmall, g.UiLarge);
+            UiScale.Use(g.DesktopUi);
             GraphicsPrefs.Start(g, false);   // the choices a desktop starts with, as the running game does (the Editor applies none of them)
             DebugMenu.DebugMenu.Register();
             HudShot.Crisp(() =>
@@ -33,7 +33,7 @@ namespace GD.Features.Settings.Editor
                 }
                 hud.Close();
             });
-            UiScale.Use(1f, 1f, 1f);
+            UiScale.Use(1f);
         }
 
         static void Section(HudView hud, string id)

@@ -53,9 +53,9 @@ namespace GD.Features.Missions.Editor
                 Take("table-hunt-4x3", 2048, 1536, "m");
                 Take("table-hunt-720", 1280, 720, "m");
                 Orders(new[] { "night-shift" }, iron);
-                UiScale.Use(.7f, 1f, 1f);   // the desktop's smaller GUI (data/graphics.json desktopUi), as a player has it
+                UiScale.Use(.7f);   // the desktop's smaller GUI (data/graphics.json desktopUi), as a player has it
                 Take("table-desktop", 1920, 1080, "m");
-                UiScale.Use(1f, 1f, 1f);
+                UiScale.Use(1f);
                 Orders(new[] { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse" });
                 Take("table-none", 1920, 1080, null);
                 hud.Close();

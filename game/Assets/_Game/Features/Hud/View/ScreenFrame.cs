@@ -76,6 +76,9 @@ namespace GD.Features.Hud.View
 
         public void Rebuild()
         {
+            var small = Open != null && slots.WishOf(Open) is { } asks && !float.IsInfinity(asks(Root.Big).x);   // a narrow panel (Settings on a desktop) may grow as far as the HUD
+            (int, int)? least = Open == null || small ? null : UiScale.MenuLeast(Root.Big);
+            if (Root.Least != least) { var was = Root.Scale; Root.Least = least; if (Root.Scale != was) return; }   // another size: the root has called this again
             Parts.Clear(Root.Full);
             Parts.Clear(Root.Art);
             Content = null;

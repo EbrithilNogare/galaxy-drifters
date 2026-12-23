@@ -38,11 +38,11 @@ namespace GD.Features.Settings.View
             qualityKeys = Kit.Choices(pane, "Quality", new[] { "Low", "Medium", "High" }, 0, i => { GraphicsPrefs.Set((GraphicsPrefs.Quality)i); Sync(); }, ref y, zf, bh, gap, w);
             glowKeys = Kit.Choices(pane, "Glow", new[] { "Off", "Low", "High" }, 0, i => { GraphicsPrefs.Set((GlowLevel)i); Sync(); }, ref y, zf, bh, gap, w);
             Sync();
-            // on a phone Small is not offered: its keys are already as small as a finger allows (UiScale.Factor)
-            var scales = big ? new[] { UiScale.Choice.Auto, UiScale.Choice.Normal, UiScale.Choice.Large } : new[] { UiScale.Choice.Auto, UiScale.Choice.Small, UiScale.Choice.Normal, UiScale.Choice.Large };
-            var names = new string[scales.Length];
-            for (var i = 0; i < scales.Length; i++) names[i] = scales[i].ToString();
-            Kit.Choices(pane, "UI scale", names, Mathf.Max(0, Array.IndexOf(scales, GraphicsPrefs.Gui)), i => GraphicsPrefs.Set(scales[i]), ref y, zf, bh, gap, w);
+            var tuning = GraphicsPrefs.Tuning;
+            if (tuning == null) return;
+            var scale = Kit.SliderRow(pane, "UI scale", tuning.UiLeast, tuning.UiMost, tuning.UiStep, UiScale.Percent, ref y, zf, bh, gap, w, v => v + "%");
+            scale.name = "UI scale";
+            scale.Chosen = v => KeepSize.Try(v, tuning.UiAsk);   // on letting go, not under the finger
         }
     }
 }

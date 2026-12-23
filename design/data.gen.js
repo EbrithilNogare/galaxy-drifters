@@ -1521,9 +1521,11 @@ window.GDD_DATA = {
  "graphics": [
   {
    "id": "default",
-   "desktopUi": 0.7,
-   "uiSmall": 0.55,
-   "uiLarge": 1.4,
+   "desktopUi": 0.55,
+   "uiLeast": 25,
+   "uiMost": 400,
+   "uiStep": 5,
+   "uiAsk": 10,
    "qualityScales": {
     "low": 0.65,
     "medium": 0.8,

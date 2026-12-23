@@ -33,10 +33,14 @@ namespace GD.Features.Settings.Sim
         }
 
         public string Id { get; }
-        /// <summary>The GUI's size on a desktop with the setting on Auto, as a share of the locked pixel size (0.7: 30% smaller). A phone stays at 1.</summary>
+        /// <summary>The GUI's size on a desktop at a UI scale of 100%, as a share of the locked pixel size. A phone's is 1.</summary>
         public float DesktopUi { get; }
-        public float UiSmall { get; }
-        public float UiLarge { get; }
+        /// <summary>The UI scale's slider, in percent: its ends and its step.</summary>
+        public int UiLeast { get; }
+        public int UiMost { get; }
+        public int UiStep { get; }
+        /// <summary>Seconds the question "Keep this size?" waits before the old size comes back.</summary>
+        public float UiAsk { get; }
         /// <summary>The 3D picture's resolution as a share of the screen's, by quality (low, medium, high).</summary>
         public Dictionary<string, float> QualityScales { get; }
         public Preset[] Presets { get; }
@@ -48,7 +52,7 @@ namespace GD.Features.Settings.Sim
 
         public GraphicsTuning(Fields f)
         {
-            Id = f.String("id"); DesktopUi = f.Float("desktopUi"); UiSmall = f.Float("uiSmall"); UiLarge = f.Float("uiLarge");
+            Id = f.String("id"); DesktopUi = f.Float("desktopUi"); UiLeast = f.Int("uiLeast"); UiMost = f.Int("uiMost"); UiStep = f.Int("uiStep"); UiAsk = f.Float("uiAsk");
             QualityScales = f.Numbers("qualityScales");
             var names = f.Strings("presets"); var aa = f.Strings("presetAa"); var quality = f.Strings("presetQuality"); var glow = f.Strings("presetGlow");
             PresetDesktop = f.String("presetDesktop"); PresetPhone = f.String("presetPhone");
@@ -65,8 +69,10 @@ namespace GD.Features.Settings.Sim
             }
             foreach (var p in new[] { PresetDesktop, PresetPhone }) if (Array.IndexOf(names, p) < 0) throw f.Bad("presetDesktop", $"\"{p}\" is not one of the presets");
             if (!(DesktopUi >= 0.3f && DesktopUi <= 1f)) throw f.Bad("desktopUi", $"is {DesktopUi}, must be 0.3 to 1");
-            if (!(UiSmall >= 0.3f && UiSmall <= 1f)) throw f.Bad("uiSmall", $"is {UiSmall}, must be 0.3 to 1");
-            if (!(UiLarge >= 1f && UiLarge <= 3f)) throw f.Bad("uiLarge", $"is {UiLarge}, must be 1 to 3");
+            if (UiLeast < 10 || UiLeast > 100) throw f.Bad("uiLeast", $"is {UiLeast}, must be 10 to 100");
+            if (UiMost < 100 || UiMost > 800) throw f.Bad("uiMost", $"is {UiMost}, must be 100 to 800");
+            if (UiStep < 1 || UiStep > 50 || (100 - UiLeast) % UiStep != 0 || (UiMost - UiLeast) % UiStep != 0) throw f.Bad("uiStep", $"is {UiStep}, must be 1 to 50 and reach 100 and both ends");
+            if (!(UiAsk >= 3f && UiAsk <= 60f)) throw f.Bad("uiAsk", $"is {UiAsk}, must be 3 to 60 seconds");
             foreach (var q in Qualities())
                 if (!QualityScales.TryGetValue(q, out var s) || !(s >= 0.3f && s <= 1f)) throw f.Bad("qualityScales", $"must have \"{q}\" from 0.3 to 1");
             if (QualityScales.Count != Qualities().Length) throw f.Bad("qualityScales", $"has {QualityScales.Count} entries, must be low, medium and high");

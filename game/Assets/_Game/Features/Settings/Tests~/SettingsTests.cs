@@ -28,10 +28,11 @@ namespace GD.Features.Settings.Tests
         }
 
         [Test]
-        public void TheDataSaysADesktopGuiAboutThirtyPercentSmallerAndMsaaOnEveryDevice()
+        public void TheDataSaysAScaleFrom25To400PercentAndMsaaOnEveryDevice()
         {
             var g = GraphicsTuning.Of(AppSimTests.RepoData());
-            Assert.That(g.DesktopUi, Is.InRange(0.65f, 0.75f), "25 to 35% smaller");
+            Assert.That((g.UiLeast, g.UiMost), Is.EqualTo((25, 400)), "the user, 2026-12-23");
+            Assert.That(g.DesktopUi, Is.EqualTo(0.55f), "100% is what Small was");
             var desktop = g.Named(g.PresetDesktop);
             var phone = g.Named(g.PresetPhone);
             Assert.That(desktop.Aa, Is.EqualTo("msaa4"));
@@ -40,8 +41,6 @@ namespace GD.Features.Settings.Tests
             Assert.That(phone.Quality, Is.EqualTo("medium"));
             Assert.That(g.QualityScales["high"], Is.EqualTo(1f), "high is the screen's own resolution");
             Assert.That(g.QualityScales["low"], Is.LessThan(g.QualityScales["medium"]));
-            Assert.That(g.UiSmall, Is.LessThan(1f));
-            Assert.That(g.UiLarge, Is.GreaterThan(1f));
         }
     }
 }

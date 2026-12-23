@@ -48,7 +48,7 @@ Chakra Petch SemiBold (SIL Open Font License 1.1, `docs/credits.md`), the game's
 The Stencilled crate, drawn by code in `node tools/icons.js` (stencil strokes, no font): the 1024 icon every platform scales, Android's adaptive layers (`game/Assets/_Game/Art/Icon`, set by `ProjectSetup.Icons`), and the web page's favicons, touch icon and PWA manifest (`WebGLTemplates/GD/TemplateData`). Under 64 px only GD on orange.
 
 ## Units and phones
-A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), smaller on a desktop (`data/graphics.json` `desktopUi`). Phones (`Pixel.IsBig`) get larger parts; a tapped key is at least `data/hud.json` `phoneTapMin` units high.
+A Full HD screen is 960 × 540 GUI units (the old art pixels; `Pixel.Scale`), smaller on a desktop (`data/graphics.json` `desktopUi`). The player's UI scale is a slider from 25% to 400% (`UiScale`); a new size must be kept within 10 seconds or the old one comes back. The HUD and each menu stop growing where their layout would no longer fit (`HudLeast`, `MenuLeast`). Phones (`Pixel.IsBig`) get larger parts; a tapped key is at least `data/hud.json` `phoneTapMin` units high.
 
 ## Parts (`Kit`)
 | Part | Use |

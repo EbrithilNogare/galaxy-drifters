@@ -36,9 +36,9 @@ namespace GD.EditorTools.Gdd
             LookShot.Warm(cam);
             Directory.CreateDirectory(Path.GetFullPath(Out));
             var g = GraphicsTuning.Of(GameData.Load());
-            UiScale.Use(g.DesktopUi, g.UiSmall, g.UiLarge);   // the GUI as a desktop player has it
+            UiScale.Use(g.DesktopUi);   // the GUI as a desktop player has it
             try { Run(root, cam); }
-            finally { UiScale.Use(1f, 1f, 1f); }
+            finally { UiScale.Use(1f); }
         }
 
         static void Run(GameRoot root, Camera cam)
@@ -68,7 +68,7 @@ namespace GD.EditorTools.Gdd
                 if (m == null) { Debug.LogError("GddShots: no shot " + name); continue; }
                 FreePictures();
                 m.Invoke(null, new object[] { root, cam });
-                UiScale.Use(g.DesktopUi, g.UiSmall, g.UiLarge);
+                UiScale.Use(g.DesktopUi);
             }
         }
 

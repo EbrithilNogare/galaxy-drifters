@@ -18,7 +18,7 @@ namespace GD.Features.Settings.View
         public enum Aa { Off, Fxaa, Msaa2, Msaa4 }
         public enum Quality { Low, Medium, High }
 
-        public const string AaKey = "gd.aa", QualityKey = "gd.quality", GlowKey = "gd.glow", UiKey = "gd.ui";
+        public const string AaKey = "gd.aa", QualityKey = "gd.quality", GlowKey = "gd.glow", UiKey = "gd.uiscale", OldUiKey = "gd.ui";
 
         static GraphicsTuning tuning;
         static UniversalRenderPipelineAsset copy;
@@ -26,7 +26,8 @@ namespace GD.Features.Settings.View
         public static Aa AntiAliasing { get; private set; } = Aa.Off;
         public static Quality Detail { get; private set; } = Quality.Medium;
         public static GlowLevel Glow { get; private set; } = GlowLevel.Low;
-        public static UiScale.Choice Gui => UiScale.Current;
+        /// <summary>The numbers of data/graphics.json; null before the game started.</summary>
+        public static GraphicsTuning Tuning => tuning;
 
         static bool Persist => !Application.isEditor;
 
@@ -34,13 +35,15 @@ namespace GD.Features.Settings.View
         public static void Start(GraphicsTuning data, bool isPhone)
         {
             tuning = data;
-            UiScale.Use(data.DesktopUi, data.UiSmall, data.UiLarge);
+            UiScale.Use(data.DesktopUi);
             var start = data.Named(isPhone ? data.PresetPhone : data.PresetDesktop);
             AntiAliasing = Read(AaKey, start.Aa, GraphicsTuning.AntiAliasing(), v => (Aa)v);
             Detail = Read(QualityKey, start.Quality, GraphicsTuning.Qualities(), v => (Quality)v);
             Glow = Read(GlowKey, start.Glow, GraphicsTuning.Glows(), v => (GlowLevel)v);
-            var ui = Persist && PlayerPrefs.HasKey(UiKey) ? PlayerPrefs.GetInt(UiKey) : 0;
-            UiScale.Current = ui >= 0 && ui <= (int)UiScale.Choice.Large ? (UiScale.Choice)ui : UiScale.Choice.Auto;
+            var ui = UiScale.Normal;
+            if (Persist && PlayerPrefs.HasKey(UiKey)) ui = PlayerPrefs.GetInt(UiKey);
+            else if (Persist && PlayerPrefs.HasKey(OldUiKey)) ui = UiScale.FromChoice(PlayerPrefs.GetInt(OldUiKey), Screen.width, Screen.height, isPhone, data.UiStep);   // the four choices before the slider
+            UiScale.Percent = Mathf.Clamp(ui, data.UiLeast, data.UiMost);
             Apply();
         }
 
@@ -91,10 +94,10 @@ namespace GD.Features.Settings.View
             Apply();
         }
 
-        public static void Set(UiScale.Choice value)
+        /// <summary>Writes the UI scale in use down: the player keeps it.</summary>
+        public static void KeepGui()
         {
-            UiScale.Current = value;
-            if (Persist) { PlayerPrefs.SetInt(UiKey, (int)value); PlayerPrefs.Save(); }
+            if (Persist) { PlayerPrefs.SetInt(UiKey, UiScale.Percent); PlayerPrefs.Save(); }
         }
 
         static void Save(string key, string value)

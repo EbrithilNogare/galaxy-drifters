@@ -175,11 +175,11 @@ namespace GD.UI
         }
 
         /// <summary>The same row with a slider (<see cref="UiSlider"/>) over three fifths of the page.</summary>
-        public static UiSlider SliderRow(RectTransform pane, string title, int from, int to, int step, int value, ref int y, float size, int keyHeight, int gap, int w)
+        public static UiSlider SliderRow(RectTransform pane, string title, int from, int to, int step, int value, ref int y, float size, int keyHeight, int gap, int w, System.Func<int, string> words = null)
         {
             var top = Row(pane, title, false, ref y, size, keyHeight, gap, w);
             var wide = Mathf.RoundToInt(w * .62f);
-            return Slider(pane, w - wide - 4, top, wide, keyHeight, from, to, step, value, size);
+            return Slider(pane, w - wide - 4, top, wide, keyHeight, from, to, step, value, size, words);
         }
 
         /// <summary>A row's name and the rule under it; returns the top of what stands in it.</summary>

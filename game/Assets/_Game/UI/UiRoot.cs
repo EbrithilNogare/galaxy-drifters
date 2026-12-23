@@ -19,7 +19,7 @@ namespace GD.UI
         public RectTransform Art { get; private set; }
         /// <summary>The whole screen, under <see cref="Art"/> in the draw order; see the class summary.</summary>
         public RectTransform Full { get; private set; }
-        /// <summary>Real pixels per art pixel: the whole-number <see cref="Pixel.Scale"/> times the GUI's factor (<see cref="UiScale"/>); a whole number except on a desktop made smaller.</summary>
+        /// <summary>Real pixels per art pixel: the whole-number <see cref="Pixel.Scale"/> times the GUI's factor (<see cref="UiScale"/>); held back where the layout would not fit.</summary>
         public float Scale { get; private set; } = 1f;
         /// <summary>The size of <see cref="Art"/> (the safe area) in art pixels.</summary>
         public int Width { get; private set; }
@@ -39,6 +39,30 @@ namespace GD.UI
         /// <summary>The screen changed shape: parts that sit away from a corner place themselves again.</summary>
         public event Action Resized;
 
+        /// <summary>The smallest stage (units) this canvas is laid out for; the GUI grows no further than it still fits. Nothing: the HUD's (<see cref="UiScale.HudLeast"/>).</summary>
+        public (int w, int h)? Least
+        {
+            get => least;
+            set { if (value == least) return; least = value; Again(); }
+        }
+
+        /// <summary>Always drawn at 100%, whatever UI scale the player tries (the question whether to keep it).</summary>
+        public bool Fixed
+        {
+            get => atNormal;
+            set { if (value == atNormal) return; atNormal = value; Again(); }
+        }
+
+        /// <summary>The same screen, sized again at once.</summary>
+        void Again()
+        {
+            if (shownW < 0) return;
+            shownScale = -1;
+            Apply(shownW, shownH, shownBig, shownInset);
+        }
+
+        (int w, int h)? least;
+        bool atNormal;
         CanvasScaler scaler;
         bool manual;
         int shownW = -1, shownH = -1, shownScale = -1;
@@ -88,7 +112,12 @@ namespace GD.UI
         {
             if (screenW == shownW && screenH == shownH && big == shownBig && shownScale == UiScale.Version && inset.Equals(shownInset)) return;
             shownW = screenW; shownH = screenH; shownBig = big; shownScale = UiScale.Version; shownInset = inset;
-            Scale = UiScale.Of(screenW, screenH, big);
+            Scale = UiScale.Of(screenW, screenH, big, Fixed ? UiScale.Normal : UiScale.Percent, Least);
+            if (!inset.IsNone)   // the layout must fit into the safe part
+            {
+                var need = Least ?? UiScale.HudLeast(big);
+                Scale = Mathf.Min(Scale, (screenW - inset.Left - inset.Right) / (float)need.w, (screenH - inset.Top - inset.Bottom) / (float)need.h);
+            }
             Big = big;
             scaler.scaleFactor = Scale;
             Canvas.scaleFactor = Scale;
