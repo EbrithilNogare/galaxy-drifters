@@ -84,18 +84,37 @@ namespace GD.Features.Fit.View.Tests
             }
         }
 
-        [TestCase(80f)]
-        [TestCase(45f)]
-        public void AClickOnAFittedModulePicksThatModelOnADeckAndOnTheHull(float angle)
+        /// <summary>The whole ship is inside the picture: nothing of it is cut off by the screen's shape.</summary>
+        static void Whole(FitScreen screen, string what)
+        {
+            var cam = GameObject.Find("Fit picture camera").GetComponent<Camera>();
+            var box = ModelParts.BoundsOf(screen.ShipCopy.gameObject);
+            for (var i = 0; i < 8; i++)
+            {
+                var at = cam.WorldToViewportPoint(box.center + Vector3.Scale(box.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)));
+                Assert.That(at.x, Is.InRange(0f, 1f), what + ": the ship's side is cut");
+                Assert.That(at.y, Is.InRange(0f, 1f), what + ": the ship's end is cut");
+            }
+        }
+
+        [TestCase(80f, 0, 0)]
+        [TestCase(45f, 0, 0)]
+        [TestCase(80f, 1600, 1200)]
+        [TestCase(80f, 1024, 768)]
+        [TestCase(80f, 1920, 1200)]
+        public void AClickOnAFittedModulePicksThatModelOnADeckAndOnTheHull(float angle, int width, int height)
         {
             FitScreen.ViewAngle = angle;
             var hud = Fitted(out _, out var rules, out var fitting);
+            if (width > 0) hud.DrawThrough(Object.FindAnyObjectByType<GameCamera>().Camera, width, height, false);
             hud.Open(FitView.Screen);
             var screen = hud.FrameRoot.GetComponentInChildren<FitScreen>();
             screen.ShowLayer(0);
-            Check(screen, rules, fitting, $"{angle}° deck 1", 5);
+            Whole(screen, $"{width}x{height} deck 1");
+            Check(screen, rules, fitting, $"{angle}° {width}x{height} deck 1", 5);
             screen.ShowLayer(rules.Ship("maxf").Shape.Floors);
-            Check(screen, rules, fitting, $"{angle}° hull", 2);
+            Whole(screen, $"{width}x{height} hull");
+            Check(screen, rules, fitting, $"{angle}° {width}x{height} hull", 2);
         }
 
         [Test]

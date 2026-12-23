@@ -11,7 +11,7 @@ using UnityEngine;
 namespace GD.Features.Fit.Editor
 {
     /// <summary>Fit's pictures for <c>node tools/unity.js shot</c> (out/unity/fit-*.png): the Nano's own fitting in 3D; a Repair Bot in hand with the places it fits edged in orange; a Repair Bot carried over the grid
-    /// (snapped, green) and over a fitted place where it cannot go (red); the Nano with no engine (fit-no-engine: the warning under the ship, fit-no-engine-order: the line a refused move order shows); the Hull layer with the laser slot; a phone (844 × 390 at 3 ×) and a small one (667 × 375 at 2 ×); the Mid Speed's two decks and hull; the Max Fighter with an M3 shield on four
+    /// (snapped, green) and over a fitted place where it cannot go (red); the Nano with no engine (fit-no-engine: the warning under the ship, fit-no-engine-order: the line a refused move order shows); the Hull layer with the laser slot; a 4:3 screen (fit-4x3); a phone (844 × 390 at 3 ×) and a small one (667 × 375 at 2 ×); the Mid Speed's two decks and hull; the Max Fighter with an M3 shield on four
     /// cells; one picture of deck 1 of every class (fit-class-&lt;id&gt;); and the Nano in flight with no laser (no gun) and with a heavy laser (its own gun). Drag and drop itself is the Unity EventSystem's:
     /// <see cref="FitScreen.Carry"/> is the call a drag makes while it is over a place.</summary>
     public static class FitShot
@@ -52,6 +52,7 @@ namespace GD.Features.Fit.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-drag-no", h => { h.Open(FitView.Screen); Screen(h).Carry("generator", 2, 2); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-held-laser", h => { h.Open(FitView.Screen); Screen(h).Carry("heavy", 1, 4); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "fit-hull", h => { h.Open(FitView.Screen); Screen(h).ShowLayer(1); });
+                HudShot.Take(root, cam, hud, 1600, 1200, false, "fit-4x3", h => { h.Open(FitView.Screen); Screen(h).Select("repair", 1); });
                 HudShot.Take(root, cam, hud, 2532, 1170, true, "fit-phone", h => { h.Open(FitView.Screen); Screen(h).Select("repair", 1); });
                 HudShot.Take(root, cam, hud, 1334, 750, true, "fit-small-phone", h => { h.Open(FitView.Screen); Screen(h).Select("repair", 1); });
                 hud.Close();

@@ -130,7 +130,8 @@ namespace GD.Features.Garage.View
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             if (lastOwner == null && lastDock != null) lastDock.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastDock = null;
-            dock = GarageDock.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), side / Mathf.Max(1, w), side / Mathf.Max(1, w), 1f - bottom / Mathf.Max(1, h));
+            var fit = big ? scale : Mathf.Min(scale, ShipPicture.MaxSide / (float)Mathf.Max(w, h));   // a texture's longest side is held to MaxSide: both sides shrink alike, or the picture is stretched (a phone keeps the wider picture: its paint caps are a finger apart in it)
+            dock = GarageDock.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), side / Mathf.Max(1, w), side / Mathf.Max(1, w), 1f - bottom / Mathf.Max(1, h));
             if (dock == null) return;
             var image = Kit.Rect("Dock picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = dock.Texture;

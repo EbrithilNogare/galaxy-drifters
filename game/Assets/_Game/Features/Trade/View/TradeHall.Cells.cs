@@ -60,7 +60,7 @@ namespace GD.Features.Trade.View
                 Lit(cellSlot, false); Lit(partSlot, false);
             }
             for (var i = 0; i < Slots; i++) if (on || i == cellSlot || i == partSlot) { Stock(i, null); Plate(i, null, null, default, default); }
-            Frame(top, on ? counterBottom : bottom);
+            Frame(on ? counterTop : top, on ? counterBottom : bottom);
             dirty = 2;
         }
 

@@ -28,25 +28,30 @@ namespace GD.Features.Trade.View
         readonly GameObject[] items = new GameObject[Slots], plates = new GameObject[Slots];
         readonly string[] stocked = new string[Slots];
         readonly Lamps lamps;
-        readonly float top, bottom, counterBottom;
+        readonly float top, bottom, counterTop, counterBottom, phoneUnits;
         int dirty = 2;
 
         public RenderTexture Texture => picture.Texture;
 
         /// <summary>Null when the model list or the hall's model is missing from the build (TradeSetup not run) or no picture layer is free. <paramref name="top"/> and <paramref name="bottom"/>: the shares of the
-        /// picture's height the GUI keeps for itself, where no pedestal goes.</summary>
-        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float bottom, float counterBottom)
+        /// picture's height the GUI keeps for itself, where no pedestal goes (the counter's: on the Cells tab). <paramref name="phoneUnits"/>: on a phone, how many of the GUI's units the picture is wide (the cards are sized by it); 0 elsewhere.</summary>
+        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float bottom, float counterTop, float counterBottom, float phoneUnits)
         {
-            var set = Resources.Load<ModelSet>(Models);
+            var set = TradeScreen.HallModels();
             var model = set ? set.Find(Model) : null;
-            if (!model) { Debug.LogError($"Trade: Resources/{Models}.asset has no {Model}: run TradeSetup (Features/Trade/Editor)"); return null; }
+            if (!model)
+            {
+                if (!TradeScreen.HallReported) Debug.LogError($"Trade: Resources/{Models}.asset has no {Model}: run TradeSetup (Features/Trade/Editor)");
+                TradeScreen.HallReported = true;
+                return null;
+            }
             var picture = ShipPicture.OfModel(view, model, set.parts, "Trade picture", pixelsW, pixelsH);
-            return picture == null ? null : new TradeHall(view, picture, set, top, bottom, counterBottom);
+            return picture == null ? null : new TradeHall(view, picture, set, top, bottom, counterTop, counterBottom, phoneUnits);
         }
 
-        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float bottom, float counterBottom)
+        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float bottom, float counterTop, float counterBottom, float phoneUnits)
         {
-            this.picture = picture; this.set = set; this.top = top; this.bottom = bottom; this.counterBottom = counterBottom;
+            this.picture = picture; this.set = set; this.top = top; this.bottom = bottom; this.counterTop = counterTop; this.counterBottom = counterBottom; this.phoneUnits = phoneUnits;
             room = picture.Copy.transform;
             room.rotation = Facing(LightTuning.Of(view.Data));
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
@@ -93,7 +98,7 @@ namespace GD.Features.Trade.View
             var first = true;
             void Add(Bounds b) { if (first) { box = b; first = false; } else box.Encapsulate(b); }
             for (var i = 0; i < Slots; i++) { if (counter && i != cellSlot && i != partSlot) continue; if (anchors[i]) Add(PedestalBox(i)); if (plateNodes[i] && plateNodes[i].GetComponentInChildren<Renderer>() is { } r) Add(r.bounds); }
-            if (!counter && Node("sell_ore") is { } ore) Add(new Bounds(ore.position, Vector3.one * room.lossyScale.x));   // the scanner's tray: its ring may run up behind the GUI
+            if (!counter && phoneUnits <= 0f && Node("sell_ore") is { } ore) Add(new Bounds(ore.position, Vector3.one * room.lossyScale.x));   // the scanner's tray: its ring may run up behind the GUI; a phone frames the goods alone, closer
             if (first) box = ModelParts.BoundsOf(picture.Copy);
             var forward = Vector3.down * Mathf.Sin(Tilt * Mathf.Deg2Rad) + Back() * Mathf.Cos(Tilt * Mathf.Deg2Rad);
             cam.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
@@ -169,7 +174,7 @@ namespace GD.Features.Trade.View
 
         // ---- where things are
 
-        /// <summary>The box a pedestal with what stands on it and its plate takes in the picture: x 0..1 from the left, y 0..1 from the top; a zero rect when the hall has no such pedestal.</summary>
+        /// <summary>The box a pedestal with what stands on it, its plate and its card takes in the picture: x 0..1 from the left, y 0..1 from the top; a zero rect when the hall has no such pedestal.</summary>
         public Rect Box(int slot)
         {
             if (slot < 0 || slot >= Slots || !anchors[slot]) return Rect.zero;
@@ -182,15 +187,18 @@ namespace GD.Features.Trade.View
                 var v = picture.Where(c);
                 x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y);
             }
+            var card = CardBox(slot);
+            if (card != Rect.zero) { x0 = Mathf.Min(x0, card.xMin); x1 = Mathf.Max(x1, card.xMax); y0 = Mathf.Min(y0, card.yMin); y1 = Mathf.Max(y1, card.yMax); }
             return Rect.MinMaxRect(x0, y0, x1, y1);
         }
 
-        /// <summary>Which pedestal a press at (x, y) of the picture (0..1 from the top left) hits: the nearest whose box, grown to at least <paramref name="minW"/> × <paramref name="minH"/> (shares of the picture) round its middle,
+        /// <summary>Which pedestal a press at (x, y) of the picture (0..1 from the top left) hits: the one whose card is under it (cards never overlap); else the nearest whose box, grown to at least <paramref name="minW"/> × <paramref name="minH"/> (shares of the picture) round its middle,
         /// holds the press; only pedestals <paramref name="open"/> says yes to; -1 when none.</summary>
         public int Hit(float x, float y, float minW, float minH, Func<int, bool> open)
         {
             var best = -1;
             var near = float.MaxValue;
+            for (var i = 0; i < Slots; i++) if (open(i) && CardBox(i).Contains(new Vector2(x, y))) return i;
             for (var i = 0; i < Slots; i++)
             {
                 if (!open(i)) continue;

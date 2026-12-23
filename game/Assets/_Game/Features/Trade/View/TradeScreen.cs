@@ -22,6 +22,10 @@ namespace GD.Features.Trade.View
     public sealed partial class TradeScreen : MonoBehaviour, IScreenRefresh, IScreenPose
     {
         public static readonly string[] TabNames = { "Sell", "Buy", "Cells" };
+        /// <summary>Where the hall's models come from (a test swaps in a load that fails).</summary>
+        public static Func<ModelSet> HallModels = () => Resources.Load<ModelSet>(TradeHall.Models);
+        /// <summary>A failed load of the hall was already logged: once a run, not on every rebuild.</summary>
+        public static bool HallReported;
         static int tab;   // kept for the run
 
         ViewContext view;
@@ -143,10 +147,12 @@ namespace GD.Features.Trade.View
             var y = (th - UiFont.Cap * 1.4f * zf) / 2f;
             var money = UiWords.Spaced(purse.Lode) + " LD";
             float x = w - 4 * z;
+            var am = Antimatter(sim);
+            var wide = UiFont.Width(money, 1.4f * zf) + 18 * zf + (am < 0 ? 0f : 22 * zf + UiFont.Width(UiWords.Spaced(am), 1.4f * zf) + 18 * zf);
+            Kit.Card(root, Mathf.Floor(w - 2 * z - wide), 2 * z, Mathf.Ceil(wide), th - 4 * z, 3, FrameStyle.Screen);   // a lamp of the hall may stand right behind the numbers
             Kit.Text(root, money, x, y, Palette.LodeText, 1.4f * zf, 1f);
             x -= UiFont.Width(money, 1.4f * zf) + 12 * zf;
             Kit.Icon(root, "Lode", x, th / 2f, .7f * zf);
-            var am = Antimatter(sim);
             if (am < 0) return;
             x -= 22 * zf;
             var amText = UiWords.Spaced(am);
@@ -164,7 +170,8 @@ namespace GD.Features.Trade.View
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             if (lastOwner == null && lastHall != null) lastHall.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastHall = null;
-            hall = TradeHall.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), (top + 4f * z) / Mathf.Max(1, h), 18f * z / Mathf.Max(1, h), (KeyH + (big ? 44f : 40f) * z) / Mathf.Max(1, h));
+            var fit = Mathf.Min(scale, ShipPicture.MaxSide / (float)Mathf.Max(w, h));   // a texture's longest side is held to MaxSide: both sides shrink alike, or the picture is stretched
+            hall = TradeHall.Make(view, Mathf.RoundToInt(w * fit), Mathf.RoundToInt(h * fit), (top + (big ? PhoneHead : 4f) * z) / Mathf.Max(1, h), (big ? PhoneFoot : 18f) * z / Mathf.Max(1, h), (top + 4f * z) / Mathf.Max(1, h), (KeyH + (big ? 44f : 40f) * z) / Mathf.Max(1, h), big ? w : 0f);
             if (hall == null) return;
             var image = Kit.Rect("Hall picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = hall.Texture;

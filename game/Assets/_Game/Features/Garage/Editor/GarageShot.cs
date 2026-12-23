@@ -12,7 +12,7 @@ using UnityEngine;
 namespace GD.Features.Garage.Editor
 {
     /// <summary>The garage's pictures for <c>node tools/unity.js shot</c> (<c>GD_SHOTS=GarageShot</c> takes only these), over the station with 20 000 lode, each on a desktop and on the smallest phone (-phone: 1334 x 750 = 667 x 375 at 2x):
-    /// the ship flown, owning only the Nano (out/unity/garage.png), a class for sale (garage-buy.png), one out of reach (garage-locked.png), the biggest class with the longest name (garage-big.png, also on the tightest phone, 844 x 390: -tight); after buying a Micro and boarding it
+    /// the ship flown, owning only the Nano (out/unity/garage.png), a class for sale (garage-buy.png), one out of reach (garage-locked.png), the biggest class with the longest name (garage-big.png, also on the tightest phone, 844 x 390: -tight, and on a 4:3 screen: garage-4x3); after buying a Micro and boarding it
     /// (garage-boarded.png, and the Micro on the dock and in Fit: hud-boarded.png, fit-boarded.png); then the Micro lost (garage-lost.png) and its repair half done, the robots at work (garage-repair.png, garage-repair-tight.png).</summary>
     public static class GarageShot
     {
@@ -32,6 +32,8 @@ namespace GD.Features.Garage.Editor
                 Both(root, cam, hud, "garage-locked", "bigt");
                 Both(root, cam, hud, "garage-big", "maxt");
                 Tight(root, cam, hud, "garage-big-tight", "maxt");
+                ShipPicture.FreeAll();
+                HudShot.Take(root, cam, hud, 1600, 1200, false, "garage-4x3", h => ScreenRemote.Open(GarageView.Screen, -1f, "maxt"));   // 4:3, the narrowest desktop
                 sim.Send(new Command(GarageFeature.BuyOf("micro"), 1));
                 root.Driver.Step(2);
                 sim.Send(new Command(GarageFeature.BoardOf("micro"), 1));

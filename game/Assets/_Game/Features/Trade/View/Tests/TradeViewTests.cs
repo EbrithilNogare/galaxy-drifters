@@ -104,7 +104,7 @@ namespace GD.Features.Trade.View.Tests
         {
             var hud = Game(out var root);
             var station = Dock(hud, root);
-            var screen = Open(hud, "Buy");
+            var screen = OpenAt(hud, 1920, 1080, false, "Buy");   // the desktop's cards, at the plates; a phone's have their own test
             var shop = TradeFeature.ShopAt(GameData.Load(), station);
             var hall = Hall();
             Assert.IsNotNull(hall, "the hall is its own model");
@@ -127,7 +127,7 @@ namespace GD.Features.Trade.View.Tests
                 Assert.AreEqual(RenderMode.WorldSpace, plate.GetComponent<Canvas>().renderMode, "the plate is in the world, not on the screen");
                 Assert.AreEqual(item.gameObject.layer, plate.gameObject.layer, "drawn by the hall's camera");
                 var name = ModuleKind.Find(GameData.Load(), id).Name.ToUpperInvariant();
-                CollectionAssert.Contains(Words(plate), name + " M1");
+                StringAssert.Contains(name + " M1", string.Join(" ", Words(plate)), "its name and mark, on a phone's card perhaps on two lines");
                 Assert.IsTrue(Words(plate).Any(w => w.EndsWith(" LD")), $"pedestal {slot}: its price");
             }
         }
@@ -259,12 +259,12 @@ namespace GD.Features.Trade.View.Tests
             PurseOf(root).Lode = 1000;
             screen.Pose(-1f, "Buy-Pick-" + slot);
             Assert.AreEqual("repair", screen.ModuleAt(slot), "still on its pedestal");
-            var title = Node(Hall(), "Plate " + slot).GetComponentsInChildren<UiText>(true).First(t => t.Text == "REPAIR BOT M1");
+            var title = Node(Hall(), "Plate " + slot).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("REPAIR"));
             Assert.AreEqual((Color32)Palette.ChosenText, title.Color, "the picked plate stays lit");
             CollectionAssert.Contains(Words(screen.transform), "NO USE ON YOUR SHIP NOW");
             Assert.IsTrue(screen.PopupBuy.Interactable, "it can still be bought");
             var other = Enumerable.Range(0, 8).First(s => s != slot && screen.ModuleAt(s) == "pickup");
-            var otherTitle = Node(Hall(), "Plate " + other).GetComponentsInChildren<UiText>(true).First(t => t.Text == "PICKUP BOOSTER M1");
+            var otherTitle = Node(Hall(), "Plate " + other).GetComponentsInChildren<UiText>(true).First(t => t.Text.StartsWith("PICKUP"));
             Assert.AreEqual((Color32)Palette.Dim, otherTitle.Color, "a plate of no use is dim");
             spare.Useful.Add("repair", 1, 1);
             screen.Pose(-1f, "Buy-Pick-" + slot);

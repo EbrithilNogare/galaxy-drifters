@@ -11,6 +11,8 @@ namespace GD.Features.Garage.View.Tests
     public partial class GarageViewTests
     {
         [TestCase(1920, 1080, false)]
+        [TestCase(1600, 1200, false)]
+        [TestCase(1024, 768, false)]
         [TestCase(2340, 1080, true)]
         [TestCase(1334, 750, true)]
         public void ThePaintRackHasACanisterPerPaintAndAPressOnACapShowsItOnTheShip(int width, int height, bool phone)

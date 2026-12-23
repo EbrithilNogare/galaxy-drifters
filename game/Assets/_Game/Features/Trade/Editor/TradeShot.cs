@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GD.Features.Trade.Editor
 {
     /// <summary>Trade's pictures for <c>node tools/unity.js shot</c>: each tab of the Trade screen over the station with 210 Iron in the hold, on a desktop and a phone (out/unity/trade-&lt;tab&gt;[-phone].png), the Buy hall with a pedestal's pop-up open (trade-popup[-phone].png;
-    /// the phone at 1334 x 750 = 667 x 375 at 2x, the smallest landscape phone), the Buy hall at Rime Station with two M2 items (trade-buy-rime[-phone].png) and a locked one's pop-up (trade-popup-rime.png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
+    /// the phone at 1334 x 750 = 667 x 375 at 2x, the smallest landscape phone), the Buy hall on a 4:3 screen (trade-buy-4x3.png), the Buy hall at Rime Station with two M2 items (trade-buy-rime[-phone].png) and a locked one's pop-up (trade-popup-rime.png), M3 goods on the tightest phone (trade-buy-tight-phone, trade-popup-m3-phone.png), and after selling it and buying a Repair Bot (trade-bought.png).</summary>
     public static class TradeShot
     {
         [SnapshotShot(6)]
@@ -37,6 +37,7 @@ namespace GD.Features.Trade.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-cells-full", h => Open("Cells"));
                 sim.World.Find<Cells>().Get(1).Max = 4; sim.World.Find<Cells>().Get(1).Count = 0;
                 sim.World.Find<ModuleParts>().Get(1).Count = 0;
+                HudShot.Take(root, cam, hud, 1600, 1200, false, "trade-buy-4x3", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup", h => Open("Buy-Pick-4"));
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-popup-phone", h => Open("Buy-Pick-1"));
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-small-phone", h => Open("Buy"));
@@ -44,6 +45,9 @@ namespace GD.Features.Trade.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-buy-rime", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-rime-phone", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup-rime", h => Open("Buy-Pick-1"));
+                SellAs(sim, "Skein Station");   // M3 goods on the tightest phone: long names, and a pop-up whose words scroll
+                HudShot.Take(root, cam, hud, 844, 390, true, "trade-buy-tight-phone", h => Open("Buy"));
+                HudShot.Take(root, cam, hud, 844, 390, true, "trade-popup-m3-phone", h => Open("Buy-Pick-0"));
                 SellAs(sim, "Flint Station", "krett");
                 root.Driver.Step(2);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-foreign", h => Open("Buy"));
