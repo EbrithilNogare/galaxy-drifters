@@ -3375,7 +3375,7 @@ window.GDD_DATA = {
    "y": -330,
    "radius": 14,
    "lode": 16000,
-   "antimatter": 16,
+   "antimatter": 14,
    "backMinutes": 60,
    "boss": {
     "foe": "ullo",
@@ -3406,6 +3406,7 @@ window.GDD_DATA = {
    "y": -330,
    "radius": 14,
    "lode": 14000,
+   "antimatter": 2,
    "backMinutes": 60,
    "boss": {
     "foe": "listener",
