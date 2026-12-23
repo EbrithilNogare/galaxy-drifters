@@ -574,6 +574,7 @@ def micro_floor(b, S, f):
     K = deck_core(b, S, f, pods=[[(wx, y) if x < wx else (x, y) for x, y in poly] for poly in S.pods], doors=[PD], door_w=2.0)   # a pod shares the body's flank wall
     z, u, P, cut, wall, hx, hy = K.z, K.u, K.P, K.cut, K.wall, K.hx, K.hy
     L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
+    K.b, K.f, K.guns = b, f, ()
     Dr = Props(b, S, z, direct=True)                                                       # pieces drawn into the floor
     RW, CW = 1.32, 1.285                                                                   # the rooms' wall (x of its middle), the corridor's outer edge
     PW, PC = 1.99, 1.95                                                                    # in a pod: the rooms' wall, the corridor's outer edge
@@ -587,8 +588,9 @@ def micro_floor(b, S, f):
         X = lambda x: e * x
         W = lambda y: e * wall(y)
         P.walk(X(hx + .13), -hy - .1, X(CW), hy + .12)                                     # the corridor beside the grid
-        rooms = {1: [(FRONT, .86), (MID, .2), (REAR, -1.0)], -1: [(FRONT, .86), (MID, .16), (REAR, -1.0)]}[e]
-        for (y0, y1), g in rooms:
+        F = rooms
+        for (y0, y1), g, m in {1: [(FRONT, .86, F.WORK), (MID, .2, F.WORK), (REAR, -1.0, F.TECH)], -1: [(FRONT, .86, ('tile_edge', 'tile')), (MID, .16, F.HOME), (REAR, -1.0, F.WORK)]}[e]:
+            F.Cell(K, S, e, 1, RW + u(.15), wall, y0, y1).floor(m)
             P.wall_y(X(RW), y0, y1, h=ROOM_H, gaps=[(g, 2.0)]); P.door(X(RW), g, 90, w=2.0)
             for yy in (y0, y1): P.wall_x(yy, X(RW - u(.15)), W(yy), h=ROOM_H)
         # the passage into the pod, and the pod: a corridor along the body's flank, rooms behind a wall on its outer side
@@ -626,44 +628,14 @@ def micro_floor(b, S, f):
         P.lamps(X(RW), REAR[0], X(wx), REAR[1], 'cool', 6)
     side(1); side(-1)
 
-    # the right pod: the crew's home. Captain's cabin in front, the crew cabin with three double bunks, the bathroom at the rear
-    CAP, CREW, BATH = (.12, .6), (-1.2, .12), (-1.84, -1.2)
-    for (y0, y1), g in ((CAP, .3), (CREW, -.25)):
-        P.wall_y(PW, y0, y1, h=ROOM_H, gaps=[(g, 2.0)]); P.door(PW, g, 90, w=2.0)
-    for yy in (CAP[0], BATH[1]): P.wall_x(yy, PW - u(.15), px1, h=ROOM_H)
-    bed(Dr, px1 - u(.62), .3, 0)
-    Dr.desk(PW + u(1.4), .55, 0, 1.6, .7); P.stool(PW + u(1.4), .55 - u(.85))
-    sofa(Dr, PW + u(2.3), .12 + u(.75), 180, 1.9)                                            # for a visitor
-    P.bank(PW + u(2.5), .6, PW + u(4.0), .6, .5, 2.0, 'lockers', side=-1); P.plant(PW + u(.8), .19)
-    for yy in (-.06, -.4, -.74): Dr.bunk(px1 - u(.6), yy, 0)
-    P.table(PW + u(2.1), -.62, 0)
-    P.bank(PW + u(.4), .1, px1 - u(1.6), .1, .55, 2.0, 'lockers', side=-1)
-    washroom(Dr, (PW + px1) / 2 - .03, (BATH[0] + BATH[1]) / 2 + .02, -90, 3.4, 4.2)
-    P.lamps(PW, CAP[0], px1, CAP[1], 'warm', 6)
-    P.lamps(PW, CREW[0], px1, CREW[1], 'warm', 6)
-    P.lamps(PW, BATH[0], px1, BATH[1], 'warm', 6)
+    # the right pod: the crew's home: captain's cabin in front, the crew cabin with three double bunks, the bathroom at the rear; the left pod: what the arms bring in, and the fuel
+    out = lambda y: span(kit.offset_poly(S.pods[0], S.wall), y)[1]
+    rooms.column(K, S, 1, 1, PC + .02, out, [('captain', .1, .6, .35), ('cabin', -1.2, .1, -.25), ('bath', -1.84, -1.2, -1.5)])
+    rooms.column(K, S, -1, 1, PC + .02, out, [('hold', -.95, .6, -.3), ('fuel', -1.84, -.95, -1.4)])
+    for e in (-1, 1): P.wall_x(.6, e * (wx + .02), e * PC, h=ROOM_H); P.wall_x(-1.84, e * (wx + .02), e * PC, h=ROOM_H)
 
-    # the left pod: the tug's store in front (what the arms bring in), fuel and power behind a wall at the rear
-    P.wall_x(-.95, -PW + u(.15), -px1, h=ROOM_H)
-    P.wall_y(-PW, -1.84, -.95, h=ROOM_H, gaps=[(-1.4, 2.0)]); P.door(-PW, -1.4, 90, w=2.0)
-    cols = (('furn_yellow', 'furn_mid'), ('mod_cargo', None), ('furn_light', 'mod_cargo'), ('furn_mid', None), ('mod_cargo', 'mod_cargo'), ('furn_yellow', None))
-    for r, x in enumerate((px1 - u(.8), px1 - u(2.2), px1 - u(3.6))):
-        for k in range((7, 8, 6)[r]):
-            if (r, k) in ((2, 2), (2, 3), (1, 5)): continue                                # a gap to reach the back row
-            c, top = cols[(k + r * 2) % 6]
-            P.crate(-x, -.82 + k * .19, 0, c, top if r < 2 else None)
-    for yy in (-1.16, -1.56): P.tank(-px1 + u(2.0), yy, r=1.2, h=3.2, glow='engine_glow')
-    P.bank(-PW - u(.4), -1.0, -px1 + u(3), -1.0, .7, 2.4, 'cells', side=-1)
-    P.lamps(-PW, -.95, -px1, .6, 'cool', 7)
-    P.lamps(-PW, -1.84, -px1, -.95, 'cool', 6)
-
-    # engine room: a power machine and a coolant tank either side of the engine tile, screens on the stern wall
-    P.machine(1.2, -2.35, 4.0, 5.6, 2.6, glow='mod_power_glow')
-    P.tank(-1.2, -2.35, r=1.4, h=3.0, m='mod_engine', glow='engine_glow')
-    P.bank(-.5, S.end + .15, .5, S.end + .15, .6, 1.3, 'screens', side=1)
-    P.pipes(-1.54, -1.75, -1.54, -2.35, n=2, h0=2.2)                                       # where the flank is still straight: the stern narrows behind it
-    P.lamps(-1.0, -1.55, 1.0, 1.6, 'cool', 8)
-    P.lamps(-1.0, -3.0, 1.0, -1.6, 'teal', 8)
+    rooms.engine_hall(K, S)
+    P.lamps(-1.0, -1.55, 1.0, 1.6, 'cool', 12)
 
     # the lab in the nose, scaled to fit (S.lab_place); the ship's servers stand in the corners either side of it
     K.lab_walls()
@@ -782,6 +754,7 @@ def mili_floor(b, S, f):
     K = deck_core(b, S, f)
     z, u, P, low_wall, wall, hx, hy = K.z, K.u, K.P, K.low_wall, K.wall, K.hx, K.hy
     L, lab_y, t, D = K.L, K.lab_y, K.t, K.D
+    K.b, K.f, K.guns = b, f, ()
     Dr = Props(b, S, z, direct=True)                                                       # pieces drawn into the floor
     s1, s0 = max(K.struts), min(K.struts)
     pod = S.pods[0]
@@ -798,7 +771,8 @@ def mili_floor(b, S, f):
         X = lambda x: e * x
         W = lambda y: e * wall(y)
         P.walk(X(hx + .13), -hy - .1, X(CW), hy + .12)                                     # the corridor beside the grid
-        def room(y0, y1, g):
+        def room(y0, y1, g, m=rooms.WORK):
+            rooms.Cell(K, S, e, 1, RW + u(.15), wall, y0, y1).floor(m)
             P.wall_y(X(RW), y0, y1, h=ROOM_H, gaps=[(g, 2.0)]); P.door(X(RW), g, 90, w=2.0)
             for yy in (y0, y1): P.wall_x(yy, X(RW - u(.15)), W(yy), h=ROOM_H)
         for sy in (s1, s0):                                                                # through the struts into the pod
@@ -809,10 +783,10 @@ def mili_floor(b, S, f):
         P.walk(X(x0 + .02), -2.1, X(PC), 2.1)                                              # the pod's corridor, on its inner side
         xw = wall(0)
         if e < 0:
-            room(*FRONT, 1.28)
+            room(*FRONT, 1.28, ('tile_edge', 'tile'))
             for k, yy in enumerate((1.42, 1.13)):                                          # bridge: captain (yellow) and pilot, facing the left wall under the cockpit glass
                 P.console(X(xw - u(.42)), yy, 90); P.seat(X(xw - u(1.3)), yy, 90, m='furn_yellow' if k == 0 else None)
-            room(*MID, -.05)
+            room(*MID, -.05, rooms.HOME)
             sofa(Dr, X(xw - u(.42)), .3, 90, 2.6)                                          # mess for eight in two sittings: sofa, table, stools; the galley beside it
             with Dr._at(X(xw - u(1.35)), .3, 0):
                 Dr.box(0, 0, .4, 1.1, .7, Dr.DK); Dr.box(0, 0, .7, 1.9, .06, Dr.L, z=.7, chamfer=.15)
@@ -824,63 +798,22 @@ def mili_floor(b, S, f):
             room(*FRONT, 1.28)
             P.bank(W(1.55), 1.55, W(1.0), 1.0, .7, 2.2, 'suits', side=-1)
             P.airlock_room(wall(.24) - u(2.2), wall(.24), *MILI_AIRLOCK, h=ROOM_H)         # sealed, at the hull's edge, its door straight on the corridor
-            room(MID[0], -.03, -.34)                                                       # gunnery: a gunner for each pod's gun
+            room(MID[0], -.03, -.34, rooms.TECH)                                                       # gunnery: a gunner for each pod's gun
             for yy in (-.19, -.49): P.console(X(xw - u(.42)), yy, -90); P.seat(X(xw - u(1.3)), yy, -90)
-            room(*REAR, -1.26)
+            room(*REAR, -1.26, rooms.TECH)
             for yy in (-1.19, -1.43): P.pump(X(xw - u(.75)), yy, 90)                       # life support
         P.lamps(X(RW), FRONT[0], X(xw), FRONT[1], 'cool', 5)
         P.lamps(X(RW), MID[0], X(xw), MID[1] if e < 0 else -.03, 'warm' if e < 0 else 'cool', 6)
         P.lamps(X(RW), REAR[0], X(xw), REAR[1], 'cool', 6)
     side(1); side(-1)
 
-    def pod_rooms(e, rooms, cross):
-        """The walls of a pod's rooms: [(y0, y1, door y)], cross walls at the given y."""
-        for y0, y1, g in rooms:
-            P.wall_y(e * PW, y0, y1, h=ROOM_H, gaps=[(g, 2.0)]); P.door(e * PW, g, 90, w=2.0)
-        for yy in cross: P.wall_x(yy, e * (PW - u(.15)), e * x1, h=ROOM_H)
+    # the right pod: home: the captain's cabin, two crew cabins, the lounge, the bathroom; the left pod: work: the store, the workshop with the repair drone, the fuel
+    out = lambda y: span(kit.offset_poly(pod, S.wall), y)[1]
+    rooms.column(K, S, 1, 1, PC + .02, out, [('captain', 1.46, 2.1, 1.7), ('cabin', .5, 1.46, 1.15), ('cabin', -.46, .5, .2), ('lounge', -1.46, -.46, -.7), ('bath', -2.1, -1.46, -1.7)])
+    rooms.column(K, S, -1, 1, PC + .02, out, [('hold', .14, 2.1, 1.2), ('workshop', -.96, .14, -.6), ('fuel', -1.86, -.96, -1.3)])
 
-    # the right pod: home. From the front: the captain's cabin, two crew cabins, the lounge, the bathroom
-    CAP, CA, CB, LO, BA = (1.46, 2.2), (.5, 1.46), (-.46, .5), (-1.46, -.46), (-2.2, -1.5)
-    pod_rooms(1, [(*CAP, 1.66), (*CA, 1.15), (*CB, .2), (*LO, -.7)], (CAP[0], CA[0], CB[0], LO[0]))
-    bed(Dr, x1 - u(.6), 1.46 + u(1.4), 0)
-    Dr.desk(PW + u(2.2), 2.24 - u(.4), 0, 1.6, .7); P.stool(PW + u(2.2), 2.24 - u(1.25))
-    P.plant(PW + u(3.6), 2.14)
-    for y0, y1 in (CA, CB):
-        for yy in (y1 - .2, y1 - .53): Dr.bunk(x1 - u(.6), yy, 0)
-        P.bank(PW + u(.4), y1 - .02, x1 - u(1.6), y1 - .02, .55, 2.0, 'lockers', side=-1)
-        P.table(PW + u(2.6), y0 + .3, 90)
-    sofa(Dr, x1 - u(.5), -.86, -90, 2.8); sofa(Dr, PW + u(3.2), -1.46 + u(.6), 180, 2.8)
-    P.table(PW + u(3.2), -.98, 90)
-    P.bank(PW + u(1.2), -.48, x1 - u(1.2), -.48, .5, 1.4, 'screens', side=-1); P.plant(x1 - u(.5), -1.36)
-    washroom(Dr, (PW + x1) / 2 - .06, (BA[0] + BA[1]) / 2, -90, 3.8, 4.0)
-    for y0, y1 in (CAP, CA, CB, LO, BA): P.lamps(PW, y0, x1, y1, 'warm', 7)
-
-    # the left pod: work. The store in front, the workshop with the repair drone, fuel and power at the rear
-    pod_rooms(-1, [(-.96, .14, -.6), (-2.2, -.96, -1.3)], (.14, -.96))
-    cols = (('furn_yellow', 'furn_mid'), ('mod_cargo', None), ('furn_light', 'mod_cargo'), ('furn_mid', None), ('mod_cargo', 'mod_cargo'), ('furn_yellow', None))
-    for r, back in enumerate((.8, 2.2, 3.6)):
-        for k in range((9, 9, 6)[r]):
-            if (r, k) in ((1, 4), (2, 3), (2, 4)): continue                                # a gap to reach the back row
-            c, top = cols[(k + r * 2) % 6]
-            P.crate(-x1 + u(back), .28 + k * .19, 0, c, top if r < 2 else None)
-    P.bank(-x1, .06, -x1, -.9, .8, 1.8, 'tools', side=1)
-    P.desk(-PW - u(3.0), .14 - u(.6), 0, 2.4, .9); P.stool(-PW - u(3.0), .14 - u(1.5))
-    P.drone(-PW - u(2.7), -.62)
-    for yy in (-1.22, -1.66): P.tank(-x1 + u(1.5), yy, r=1.3, h=3.2, glow='engine_glow')
-    P.bank(-PW - u(.4), -.98, -x1 + u(3.2), -.98, .8, 2.6, 'cells', side=-1)
-    P.pump(-PW - u(1.8), -1.95, 0)
-    P.lamps(-PW, .14, -x1, 2.2, 'cool', 8)
-    P.lamps(-PW, -.96, -x1, .14, 'cool', 8)
-    P.lamps(-PW, -2.2, -x1, -.96, 'cool', 8)
-
-    # engine room: a power machine and two coolant tanks, screens on the stern wall
-    P.machine(-1.5, -2.35, 4.0, 5.6, 2.6, glow='mod_power_glow')
-    P.tank(1.4, -2.85, r=1.0, h=3.0, m='mod_engine', glow='engine_glow')
-    for yy in (-2.1, -2.4): P.pump(1.55, yy, 90)                                           # coolant pumps
-    P.tank(-1.45, -2.9, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
-    P.bank(-.5, S.end + .15, .5, S.end + .15, .6, 1.3, 'screens', side=1)
-    P.lamps(-1.5, -1.5, 1.5, 1.6, 'cool', 9)
-    P.lamps(-1.8, -3.0, 1.8, -1.8, 'teal', 8)
+    rooms.engine_hall(K, S)
+    P.lamps(-1.5, -1.5, 1.5, 1.6, 'cool', 12)
 
     # the lab in the nose, scaled to fit (S.lab_place); the ship's servers stand either side of it
     K.lab_walls()

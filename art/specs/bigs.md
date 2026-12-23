@@ -17,9 +17,9 @@ A long dagger body with a swept wing on each side, a gun nacelle on the wing and
 ## Layout
 1. **Lower hull** is the plan (nose y 7.56, 2.19 half wide from y 3.5 to -4.125, stern -5.19 at 1.94). Stations y -> (keel, chine, roof z): 6.75 -> (0, .22, 1.05); 4.875 -> (-.2, .12, 1.25); 3.7 to -4.125 -> (-.4, 0, 1.6); stern -> (-.25, .05, 1.78).
 2. **Upper hull**: the plan less 0.5, at least grid + .42 (half 1.92).
-3. **Roof**: a sensor head at y 6.0, dark glass bridge panes (`window_glass`) on the nose slopes, dark glass portholes along the body, a low spine from y 3.3 to -1.9, two armour plates each side of it (y 3.2 to .8, .4 to -1.8), four dark joints across (y 4.3, 3.45, .6, -2.05), a colour 2 plate behind the nose gun.
+3. **Roof**: a sensor head at y 6.0, dark glass bridge panes (`window_glass`) on the nose slopes, dark glass portholes along the body, a low spine from y 3.3 to -1.85, two armour plates each side of it (y 3.2 to .8, .4 to -1.8), four dark joints across (y 4.3, 3.45, .6, -2.05), a colour 2 plate behind the nose gun.
 4. **Stern**: radiator block (y -3.7), engine frame, three sockets (x -1, 0, 1).
-5. **Wings**: the plan's delta (one deck, roof z .8, base paint on top), its part inside the body not built. At the root of each lies an intake for the engines (a dark mouth at y 2.25, .5 wide, sinking into the wing at y .75); three flat panels (colour 1) and a steering flap at the rear edge. **Nacelles**: the plan's second pod on each wing, two decks high (roof 1.42), no windows; **fins**: blades on the wing's outer edge (tip .55, root .95).
+5. **Wings**: the plan's delta (one deck, roof z .8, base paint on top), its part inside the body not built. At the root of each lies an intake for the engines (a dark mouth at y 2.25, .5 wide, sinking into the wing at y .75); three flat panels (colour 1) and a steering flap at the rear edge. **Nacelles**: the plan's second pod on each wing, lying on the wing (from its roof up to 1.42), no windows; **fins**: blades on the wing's outer edge (tip .55, root .95).
 6. **Guns**: six: (+-3.6, -.7) and (+-3.6, -3.4) on the nacelles (barbettes .25), (0, 4.9) and (0, -3.3) on the body roof (barbettes .4).
 7. **Detail layer**: behind the plates, on the nacelles, in the nose, one antenna, no cable runs (no struts). Attitude jets on the nose and the nacelles belong to the hull.
 8. **Inside**: Crew and rooms.
@@ -60,7 +60,7 @@ The grid (3 x 7 cells on each deck) and the engine tiles never move. On deck 1 o
 
 - Size: 11.38 x 13.71 x 2.62 cells (across x along x height); lowest z -0.4, highest z 2.22.
 - Triangles: 1756.
-- Materials by surface area: `paint_base_dark` 32%, `metal_dark` 21%, `paint_base` 17%, `paint_1_dark` 13%, `paint_1` 6%, `metal_mid` 4%, `paint_2_dark` 3%, `paint_2` 2%.
+- Materials by surface area: `paint_base_dark` 29%, `metal_dark` 21%, `paint_base` 18%, `paint_1_dark` 14%, `paint_1` 6%, `metal_mid` 5%, `paint_2_dark` 3%, `paint_2` 2%.
 - Anchors: engine x6, laser x6.
 ### Top view (front = top row, one character = 1.14 x 1.14 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -0.40 up in steps of 0.29.
@@ -85,8 +85,8 @@ Paint map of what is seen from above:
 ....aak...
 ...ahaa...
 ..bbccbb..
-n.abccba.o
-.cbafaabc.
+n.abfaba.o
+.cbacaabc.
 ba.bccb.ab
 ccbbfabbcc
 dd.aeaa.dd

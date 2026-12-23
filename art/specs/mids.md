@@ -39,20 +39,20 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 The grid (2 x 5 cells on each deck) and the engine tiles never move. Two passages through the struts (y 0.75 and -1.75) lead from the deck 1 corridor into each nacelle, where a corridor runs along the inner side.
 | Need | Where | What is in it |
 |---|---|---|
-| Bridge, 3 seats | deck 2, nose | the pilot in front, captain (yellow) and navigator behind, a holo table by the door |
+| Bridge, 5 seats | deck 2, nose | the pilots' helm, the captain (yellow) on a step behind it, a station at each wall |
 | Gunnery, a seat each | the nose of each nacelle, behind a door | a console looking ahead, a rack of charges |
 | Mess and galley | right nacelle (y 0.3..1.2) | the galley counter, two tables, a sofa |
 | Lounge and gym | right nacelle (y -0.45..0.3) | a wall of screens, a sofa, a treadmill |
-| Crew cabin, 5 of its 6 beds taken | right nacelle (y -1.55..-0.45) | three double bunks, lockers, a table |
+| Crew cabin, 5 of its 6 beds taken | right nacelle (y -1.55..-0.45) | three double bunks, lockers, a table on a rug |
 | Captain's cabin | right nacelle (y -2.4..-1.55) | bed, desk, lockers, a sofa for a visitor |
-| Bathroom | right nacelle (y -3.2..-2.4) | a closed box, its door to the corridor |
-| Hold | left nacelle (y 0..1.2) | what the courier carries: crates in rows |
+| Bathroom | right nacelle (y -3.2..-2.4) | showers, toilets, washstands |
+| Hold | left nacelle (y 0..1.2) | what the courier carries, on pallet racks |
 | Workshop | left nacelle (y -1.15..0) | tool wall, workbench, the repair drone |
 | Power, fuel | left nacelle (y -2..-1.15 and -3.2..-2) | power cells and a pump; two fuel tanks |
 | Suits, airlock, lockers, servers, tools | deck 1, along the corridor beside the grid | on the walls, nothing stands in the way |
 | Lab, engine rooms | deck 1 nose; the stern of both decks | the shared lab part, scaled 0.58; screens and cells |
 
-**Light.** Warm where the crew lives, cool where it works, teal and warm at the engines, red in the airlock.
+**Light.** Warm where the crew lives, cool where it works, teal and warm at the engines, red in the airlock. Boards on the floor where people live, plates where they work, grating round machines, yellow bay lines where things are stored.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

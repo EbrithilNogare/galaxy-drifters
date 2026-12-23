@@ -16,8 +16,8 @@ Straight lines of its own, lit windows.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 12.68 x 12.55 x 6.31 cells (across x along x height); lowest z -3.64, highest z 2.68.
-- Triangles: 1672.
+- Size: 12.68 x 12.55 x 6.32 cells (across x along x height); lowest z -3.64, highest z 2.68.
+- Triangles: 1678.
 - Materials by surface area: `metal_dark` 28%, `hush_body` 16%, `paint_base_dark` 13%, `hush_dark` 9%, `hush_light` 9%, `paint_base` 6%, `paint_1_dark` 6%, `metal_mid` 5%.
 - Anchors:  x1, laser_0_hush_warship_growth x1.
 ### Top view (front = top row, one character = 1.06 x 1.05 cells, left = -x)
@@ -39,7 +39,7 @@ Height map: `.` empty, `0`..`9` = highest point from z -3.64 up in steps of 0.70
 Paint map of what is seen from above:
 ```
 ............
-.me.gggj....
+.le.gggj....
 .ecjbc..j...
 ...bdbdd.cc.
 ...gbdeaaeg.
@@ -47,11 +47,11 @@ Paint map of what is seen from above:
 .gcaaaa.b...
 eecgadaaf...
 .cgb..aa....
-.....fkbfb..
+.....fmbfb..
 ............
 ............
 ```
-Key: `a` = `hush_light`, `b` = `paint_base`, `c` = `paint_1`, `d` = `hush_body`, `e` = `paint_1_dark`, `f` = `metal_dark`, `g` = `metal_mid`, `j` = `hush_dark`, `k` = `metal_black`, `m` = `paint_2_dark`.
+Key: `a` = `hush_light`, `b` = `paint_base`, `c` = `paint_1`, `d` = `hush_body`, `e` = `paint_1_dark`, `f` = `metal_dark`, `g` = `metal_mid`, `j` = `hush_dark`, `l` = `paint_2_dark`, `m` = `metal_black`.
 
 ### Anchors (x, y, z in cells)
 - `` at (0.00, 0.00, 0.00)

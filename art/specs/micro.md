@@ -29,15 +29,15 @@ The grid (2 x 3 cells) and the engine tile never move. Beside the grid a 1 m cor
 | Airlock lobby | body, right, front (y 0.72..1.6) | the airlock at the hull's edge, suits beside it |
 | Workshop | body, right, middle (y -0.36..0.66) | tool walls, a workbench |
 | Life support | body, right, rear (y -1.56..-0.74) | two pumps, pipes |
-| Captain's cabin | right pod, front (y 0.12..0.6) | a bed, a desk, a sofa for a visitor, lockers |
+| Captain's cabin | right pod, front (y 0.1..0.6) | a bed, a desk, lockers |
 | Crew cabin, 5 of its 6 beds taken | right pod, middle (y -1.2..0.12) | three double bunks, lockers, a table for four |
-| Bathroom | right pod, rear (y -1.84..-1.2) | a closed box (shower and toilet), its door to the pod's corridor |
-| Store | left pod, front (y -0.95..0.6) | crates in rows, with a gap to the back row |
-| Fuel and power | left pod, rear (y -1.84..-0.95) | two fuel tanks, power cells |
+| Bathroom | right pod, rear (y -1.84..-1.2) | shower, toilet, washstand |
+| Store | left pod, front (y -0.95..0.6) | crates on marked bays |
+| Fuel | left pod, rear (y -1.84..-0.95) | two fuel tanks |
 | Servers | either side of the lab | a rack in each corner |
-| Lab, engine room | nose, stern | the shared lab part, scaled 0.9; power machine, coolant tank, screens |
+| Lab, engine room | nose, stern | the shared lab part, scaled 0.9; reactor and its control desk, transformer, coolant tanks, pumps |
 
-**Light.** Warm in the mess and the right pod, cool where people work, teal at the engine, red in the airlock.
+**Light.** Warm in the mess and the right pod, cool where people work, teal at the engine, red in the airlock. Boards on the floor where people live, plates where they work, grating round machines, yellow bay lines where things are stored.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

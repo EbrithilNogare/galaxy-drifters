@@ -39,17 +39,18 @@ Textures, round caps, smooth shading, a glowing hull, guns that cannot turn 360 
 The grid (3 x 6 cells on each deck) and the engine tiles never move. On deck 1 four passages (y 1.9 and -2.47) lead from the walkway into the pods. A corridor runs along the inner side of every pod; at its front end a door opens to the landing with the ladder to the pod's other deck.
 | Need | Where | What is in it |
 |---|---|---|
-| Bridge, 3 seats | deck 2, nose | the pilot in front, captain (yellow) and loadmaster behind, a holo table by the door |
+| Bridge, 5 seats | deck 2, nose | the pilots' helm, the captain (yellow) on a step behind it, a holo table, a station at each wall, big screens ahead |
 | Mess and galley | right front pod, deck 1 | the galley counter, a table, a sofa |
 | Lounge and gym | right front pod, deck 1 | a wall of screens, a sofa, a table, a treadmill |
 | Captain's cabin | right front pod, deck 2 | bed, desk, lockers |
 | Two crew cabins, 7 of 12 beds taken | right rear pod, deck 2 | double bunks along the hull, lockers, a table |
-| Bathrooms | right pods, deck 2 | closed boxes with a door to the corridor |
+| Bathrooms | right pods, deck 2 | showers, toilets, washstands |
 | Gunnery, a seat each | left pods, deck 2, under the guns | a console, a wall of charges |
-| Stores | left front pod (both decks), right rear pod, deck 1 | crates in rows with a way between |
+| Stores | left front pod (both decks), right rear pod, deck 1 | pallet racks |
 | Workshop | left front pod, deck 1 | tool wall, workbench, the repair drone |
-| Power and fuel | left rear pod | battery walls, a pump, eight tanks on two decks |
-| Hand-loaded freight | beside the grid | crates on deck 1; racks, tools and lockers on the walls of deck 2, where there is only a walkway |
+| Power and fuel | left rear pod | the reactor and its cells, six tanks on two decks |
+| Engine halls | the stern of both decks | reactor, control desk, transformer, coolant tanks |
+| Hand-loaded freight, suits | beside the grid | shallow store rooms with pallet racks on deck 1, suits by the airlock; racks, tools and lockers on the walls of deck 2, where there is only a walkway |
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

@@ -17,8 +17,8 @@ Straight lines of its own, lit windows.
 ## Measured
 
 - Size: 23.21 x 21.05 x 8.14 cells (across x along x height); lowest z -4.88, highest z 3.25.
-- Triangles: 3576.
-- Materials by surface area: `metal_dark` 26%, `hush_body` 19%, `hush_dark` 13%, `hush_light` 11%, `paint_base_dark` 10%, `paint_base` 5%, `paint_1_dark` 5%, `paint_1` 3%.
+- Triangles: 3585.
+- Materials by surface area: `metal_dark` 27%, `hush_body` 19%, `hush_dark` 13%, `hush_light` 11%, `paint_base_dark` 10%, `paint_base` 5%, `paint_1_dark` 5%, `paint_1` 3%.
 - Anchors:  x1, laser_0_hush_boss_growth x1.
 ### Top view (front = top row, one character = 1.93 x 1.91 cells, left = -x)
 Height map: `.` empty, `0`..`9` = highest point from z -4.88 up in steps of 0.90.
