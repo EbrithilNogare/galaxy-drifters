@@ -58,13 +58,15 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void WithKrettItTradesAndLoomStationNeverAsks()
+        public void EachLanguageOpensItsOwnStationsOnly()
         {
             var sim = Game("Flint Station", out var p, "krett");
             Assert.That(Say(sim, p, TradeFeature.Sell), Is.Null);
             Assert.That(Say(sim, p, AnItem("Flint Station")), Is.Null);
             sim = Game("Loom Station", out p);
-            Assert.That(Say(sim, p, TradeFeature.Sell), Is.Null, "no Wenna pieces can be found yet, so its door is open");
+            Assert.That(Say(sim, p, TradeFeature.Sell), Is.EqualTo("They speak only Wenna."));
+            sim = Game("Loom Station", out p, "wenna");
+            Assert.That(Say(sim, p, TradeFeature.Sell), Is.Null);
         }
 
         [Test]
@@ -87,7 +89,7 @@ namespace GD.App.Sim.Tests
         {
             var races = Data.Get(BookRace.Topic());
             var locked = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Where(s => s.Race != null).ToArray();
-            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Splinter Station" }));
+            Assert.That(locked.Select(s => s.Name), Is.EqualTo(new[] { "Flint Station", "Loom Station", "Splinter Station", "Skein Station" }));
             foreach (var s in locked)
             {
                 var race = races.Single(r => r.Id == s.Race);

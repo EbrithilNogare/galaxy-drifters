@@ -45,10 +45,10 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void AureliteSoldAtTheWennaStationCountsAndOtherOreDoesNot()
+        public void AureliteSoldAtAStationCountsAndOtherOreDoesNot()
         {
-            var loom = StarSystem.Find(Data, "kilns").Stations.Single(s => s.Name == "Loom Station").At;
-            Game("home-aurelite", "kilns", loom);
+            var flint = StarSystem.Find(Data, "kilns").Stations.Single(s => s.Name == "Flint Station").At;
+            Game("home-aurelite", "kilns", flint, s => s.Lab.Done.Add("krett"));
             var hold = sim.World.Find<Hold>().Get(player).Items;
             hold.Add("iron", 30); hold.Add("aurelite", 150);
             sim.Send(new Command(TradeFeature.Sell, player));

@@ -17,7 +17,7 @@ namespace GD.App.Sim.Tests
         static Simulation Game(Vec2? at, string home, out int player)
         {   // a pilot who speaks Krett: without it Flint Station buys no ore (LanguageDoorsTests)
             var at2 = at ?? Kilns.Start;
-            var sim = NewGame.Create(1, Data, out player, new SaveData { System = "kilns", Home = home, X = at2.X, Y = at2.Y, Lab = new LabSave { Done = { "krett" } } }, 0);
+            var sim = NewGame.Create(1, Data, out player, new SaveData { System = "kilns", Home = home, X = at2.X, Y = at2.Y, Lab = new LabSave { Done = { "krett", "wenna" } } }, 0);
             sim.Step(3);
             return sim;
         }

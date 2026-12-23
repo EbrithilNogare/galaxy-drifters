@@ -15,5 +15,13 @@
       { "id": "trikk-3", "system": "trikk", "x": -60,  "y": -60 },
       { "id": "trikk-4", "system": "trikk", "x": 290,  "y": -230 },
       { "id": "trikk-archive", "system": "trikk", "x": -440, "y": -260, "archive": true }
+    ] },
+  { "id": "wenna", "name": "Wenna", "color": "#d8b0f0", "wreckModel": "wenna_worker", "archiveModel": "wenna_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "giftEvent": "mission.done:slowly-wehla", "gift": 20, "foes": ["wenna_scout", "wenna_warship"],
+    "places": [
+      { "id": "wehla-1", "system": "wehla", "x": 200, "y": 250 },
+      { "id": "wehla-2", "system": "wehla", "x": -220, "y": 190 },
+      { "id": "wehla-3", "system": "wehla", "x": -90, "y": -230 },
+      { "id": "wehla-4", "system": "wehla", "x": 270, "y": -170 },
+      { "id": "wehla-archive", "system": "wehla", "x": -460, "y": 130, "archive": true }
     ] }
 ]

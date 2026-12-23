@@ -99,6 +99,13 @@ namespace GD.Features.Books.View
             return new Drawn { Root = root, Name = archive ? race.Name + " archive" : "Old " + race.Name + " wreck", Scale = (archive ? BooksSystem.ArchiveCells : BooksSystem.WreckCells) / Mathf.Max(.01f, Mathf.Max(size.x, size.z)), Lean = id % 2 == 0 ? 14f : -11f };
         }
 
+        /// <summary>A dead hull: dark, but never so dark that it is lost against the sky (the Wenna's is nearly black), with a breath of the race's light in it.</summary>
+        static Color Cold(Color c, Color accent)
+        {
+            var k = Mathf.Max(Dark, .055f / Mathf.Max(.02f, c.grayscale));
+            return new Color(c.r * k + accent.r * .03f, c.g * k + accent.g * .03f, c.b * k + accent.b * .03f, 1f);
+        }
+
         /// <summary>The ship as it is after a very long time: its crystal nearly black, its light an ember.</summary>
         void Cool(GameObject model, Color accent)
         {
@@ -113,7 +120,7 @@ namespace GD.Features.Books.View
                         copy = new Material(WorldLook.Finished(mats[i]) ?? mats[i]);
                         var c = mats[i].HasProperty("baseColorFactor") ? mats[i].GetColor("baseColorFactor") : Color.gray;
                         var light = mats[i].name.Contains("glow");
-                        ModelTint.Surface(copy, light ? accent * Ember : new Color(c.r * Dark, c.g * Dark, c.b * Dark, 1f));
+                        ModelTint.Surface(copy, light ? accent * Ember : Cold(c, accent));
                         ModelTint.Glow(copy, light ? accent * Ember : Color.black);
                         cold[mats[i]] = copy;
                     }

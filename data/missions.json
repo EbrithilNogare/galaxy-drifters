@@ -37,12 +37,20 @@
     "to": { "system": "kilns", "where": "The Kilns", "x": 0, "y": 0, "radius": 90, "who": "the blue giant" }, "needs": { "fuel": 0 },
     "ask": "We can still hear you. Barely. Tell us what you see.",
     "learn": "Blue giants, and two kinds of station. Neither was built for people." },
-  { "id": "home-aurelite", "xp": 60, "rec": 13, "bestShip": "Mid Speed", "thread": "ember", "name": "Something for home", "kind": "sell", "station": "Loom Station", "resource": "aurelite", "n": 200, "lode": 12000, "antimatter": 20,
+  { "id": "home-aurelite", "xp": 60, "rec": 13, "bestShip": "Mid Speed", "thread": "ember", "name": "Something for home", "kind": "sell", "station": "Flint Station", "resource": "aurelite", "n": 200, "lode": 12000, "antimatter": 20,
     "place": { "system": "kilns", "where": "The Kilns" }, "needs": { "fuel": 0 },
     "ask": "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries Lode.",
     "learn": "They bought it. They did not ask where you came from." },
   { "id": "three-four", "xp": 60, "rec": 15, "bestShip": "Mid Speed", "thread": "ember", "name": "Three, then four", "kind": "escape", "goal": "leave before the fifth Krett", "lode": 20000, "antimatter": 25, "secret": true,
     "place": { "system": "trikk", "where": "Trikk" }, "needs": { "fuel": 0, "level": 14 }, "gives": "shard-laser", "givesName": "Shard Laser",
     "ask": "The relay picked up a pack near your ship. Three of them. Then a fourth. Leave before the fifth.",
-    "learn": "One Krett calls the next. They do not chase. They wait." }
+    "learn": "One Krett calls the next. They do not chase. They wait." },
+  { "id": "slowly-wehla", "xp": 60, "rec": 17, "bestShip": "Big Speed", "thread": "ember", "name": "Slowly, in Wehla", "kind": "find", "lode": 25000, "antimatter": 25, "secret": true, "extra": "20 pieces of Wenna books",
+    "to": { "system": "wehla", "where": "Wehla", "x": -270, "y": -60, "radius": 14, "who": "the heart of the web" }, "needs": { "fuel": 0, "level": 16 }, "gives": "silk-cargo", "givesName": "Silk Cargo",
+    "ask": "Something spins between the rocks in Wehla. Go in slowly. Come out slower.",
+    "learn": "The Wenna were here first. The Krett cut their webs and never left." },
+  { "id": "burn", "xp": 60, "rec": 17, "bestShip": "Big Speed", "thread": "ember", "name": "The Burn", "kind": "find", "lode": 25000, "antimatter": 25,
+    "to": { "system": "burn", "where": "The Burn", "x": -330, "y": 10, "radius": 40, "who": "the western front" }, "needs": { "fuel": 0 },
+    "ask": "Our instruments read radiation and wreckage. We read a war.",
+    "learn": "They have fought here for fifty thousand years. Neither side remembers why." }
 ]

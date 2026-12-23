@@ -38,6 +38,8 @@ MonoBehaviour:
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
   - id: wenna_scout
     model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
+  - id: wenna_warship
+    model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail

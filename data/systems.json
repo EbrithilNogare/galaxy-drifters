@@ -314,7 +314,7 @@
     "startX": -350, "startY": 120, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
     "stations": [
       { "name": "Flint Station", "body": "Cinder", "model": "astation_krett", "x": -310, "y": 45,  "cells": 110, "race": "krett" },
-      { "name": "Loom Station",  "body": "Flue",   "model": "astation_wenna", "x": -310, "y": 195, "cells": 110 }
+      { "name": "Loom Station",  "body": "Flue",   "model": "astation_wenna", "x": -310, "y": 195, "cells": 110, "race": "wenna" }
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
@@ -446,6 +446,43 @@
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "wenna-south" },
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "wenna-south" },
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "wenna-south" }
+    ],
+    "encounters": []
+  },
+  {
+    "id": "wehla", "name": "Wehla", "star": "orange dwarf", "zone": "frontier",
+    "bodies": [
+      { "name": "Tuft",     "type": "rocky", "au": 0.7, "period": 74.0,  "l0": 60.0,  "e": 0.02, "peri": 15.0 },
+      { "name": "Skein",    "type": "gas",   "au": 1.6, "period": 255.7, "l0": 320.0, "e": 0.03, "peri": 120.0 },
+      { "name": "The Lint", "type": "belt",  "au": 2.4 }
+    ],
+    "backdropBodies": [],
+    "startX": 340, "startY": 60, "starX": 0, "starY": 0, "crossSeconds": 440, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Skein Station", "body": "Skein", "model": "astation_wenna", "x": 290, "y": 130, "cells": 110, "race": "wenna" }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",   "sun": "orange-dwarf", "layer": "planets", "x": 70, "y": 38, "depth": 190, "size": 22 },
+      { "id": "tuft",  "body": "Tuft",  "model": "planet_rocky", "layer": "planets", "x": -98, "y": -30, "depth": 160, "size": 7,  "tint": "#7a6a88", "mute": 0.45 },
+      { "id": "skein", "body": "Skein", "model": "planet_gas",   "layer": "planets", "x": 116, "y": -24, "depth": 120, "size": 24, "tint": "#b8a0cc", "mute": 0.55 }
+    ],
+    "homes": [
+      { "id": "heart",     "x": -270, "y": -60,  "radius": 40 },
+      { "id": "web-north", "x": -60,  "y": 330,  "radius": 20 },
+      { "id": "web-south", "x": 110,  "y": -320, "radius": 20 }
+    ],
+    "cast": [
+      { "class": "bigs", "kind": "crew", "foe": "wenna_warship", "home": "heart" },
+      { "class": "bigs", "kind": "crew", "foe": "wenna_warship", "home": "heart" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "heart" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "heart" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-north" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-north" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-north" },
+      { "class": "bigs", "kind": "crew", "foe": "wenna_warship", "home": "web-south" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-south" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-south" }
     ],
     "encounters": []
   },

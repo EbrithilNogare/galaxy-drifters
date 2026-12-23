@@ -305,6 +305,13 @@ window.GDD = {
   // topic groups the page; info = the longer text behind "Read more" (paragraphs split by a blank line); round = which planning round asked it.
   // The page adds to every question: "You decide after research", "I don't know", "Explain better" and a free text field.
   openQuestions: [
+    { id: "silk-cargo", topic: "Alien modules", kind: "q", round: 6, q: "What does the Wenna module Silk Cargo do?",
+      why: "The plan says: cargo that weighs nothing. But cargo already weighs nothing in the game, only the ship's class has a weight, so today it would be a plain Cargo. You get its technology in Wehla and buy it at Skein Station.",
+      options: [
+        { a: "What lies in the silk is not lost with the ship", rec: true, info: "When your ship is destroyed, the pieces in the Silk Cargo's own space come home with you. No human module does that, and it makes long trips into the Badlands less scary. It holds less than a normal Cargo." },
+        { a: "It holds twice as much as a Cargo of its size", info: "Simple, but only a better Cargo, not a new effect. Every ship would take it, and trips would pay more, which moves the balance." },
+        { a: "Cargo gets a weight: a full hold slows every ship, silk does not", info: "Exactly what the plan says, and the hold becomes a real decision. But it changes how every ship flies from the first hour, and the speed skills, the contracts and the whole balance have to be checked again." },
+      ] },
     { id: "language-boards", topic: "Alien languages", kind: "q", round: 5, q: "What else waits for a race's language, besides its shop and market?",
       why: "Story missions come from Earth by relay, so they never wait.",
       options: [

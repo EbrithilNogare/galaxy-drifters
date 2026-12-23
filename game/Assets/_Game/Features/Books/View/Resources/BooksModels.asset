@@ -18,3 +18,7 @@ MonoBehaviour:
     model: {fileID: 6954570624449710974, guid: 06e0244a80c85174daeaddc5abc26b61, type: 3}
   - id: krett_carrier
     model: {fileID: 7746425496593814727, guid: fb870aac2fd8b9542bb2fa67a70c741e, type: 3}
+  - id: wenna_worker
+    model: {fileID: -5442530614166481505, guid: 2e1f5543592092440a079a90c719cbbb, type: 3}
+  - id: wenna_carrier
+    model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}

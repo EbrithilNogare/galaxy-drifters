@@ -11,7 +11,7 @@ namespace GD.Features.Webs.View
     [DefaultExecutionOrder(125)]
     public sealed class WebsView : MonoBehaviour
     {
-        const int Spokes = 17, Rings = 9;
+        const int Spokes = 17;
         ViewContext view;
         Simulation built;
         readonly List<Transform> nets = new List<Transform>();
@@ -68,6 +68,7 @@ namespace GD.Features.Webs.View
             ColorUtility.TryParseHtmlString(w.Color, out var colour);
             var deep = Color.Lerp(colour, new Color(.38f, .3f, .62f), .55f);
             var threads = new Threads();
+            var rings = Mathf.Clamp(Mathf.RoundToInt(w.Radius / 3.3f), 7, 20);   // a bigger web has more rings, not wider holes
             var hub = new Vector3((Rand() - .5f) * w.Radius * .3f, 0f, (Rand() - .5f) * w.Radius * .3f);
             var ends = new Vector3[Spokes];
             for (int i = 0; i < Spokes; i++)
@@ -79,9 +80,9 @@ namespace GD.Features.Webs.View
                 for (int k = 0; k <= 10; k++) { var t = k / 10f; way.Add(Vector3.Lerp(hub, ends[i], t) + bow * (4f * t * (1f - t)) + Vector3.down * (2f * (1f - t))); }
                 threads.Add(way, .22f, colour, .75f, .12f);
             }
-            for (int r = 1; r <= Rings; r++)
+            for (int r = 1; r <= rings; r++)
             {
-                var share = Mathf.Pow(r / (float)Rings, .85f) * .93f;
+                var share = Mathf.Pow(r / (float)rings, .85f) * .93f;
                 for (int i = 0; i < Spokes; i++)
                 {
                     if (Rand() < .13f) continue;   // torn here

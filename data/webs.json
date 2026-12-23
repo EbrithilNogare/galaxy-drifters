@@ -1,4 +1,7 @@
 [
   { "id": "kilns-south", "system": "kilns", "x": 250, "y": -230, "radius": 30, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 3, "free": ["wenna_scout", "wenna_warship"] },
-  { "id": "kilns-north", "system": "kilns", "x": 270, "y": 210, "radius": 26, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 8, "free": ["wenna_scout", "wenna_warship"] }
+  { "id": "kilns-north", "system": "kilns", "x": 270, "y": 210, "radius": 26, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 8, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "wehla-heart", "system": "wehla", "x": -270, "y": -60, "radius": 64, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 21, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "wehla-north", "system": "wehla", "x": -60, "y": 330, "radius": 28, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 4, "free": ["wenna_scout", "wenna_warship"] },
+  { "id": "wehla-south", "system": "wehla", "x": 110, "y": -320, "radius": 30, "slow": 0.3, "grip": 5, "color": "#d8b0f0", "seed": 13, "free": ["wenna_scout", "wenna_warship"] }
 ]

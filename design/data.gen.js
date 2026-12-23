@@ -552,6 +552,57 @@ window.GDD_DATA = {
      "archive": true
     }
    ]
+  },
+  {
+   "id": "wenna",
+   "name": "Wenna",
+   "color": "#d8b0f0",
+   "wreckModel": "wenna_worker",
+   "archiveModel": "wenna_carrier",
+   "need": 100,
+   "wreck": 5,
+   "ship": 2,
+   "archive": 10,
+   "backMinutes": 60,
+   "giftEvent": "mission.done:slowly-wehla",
+   "gift": 20,
+   "foes": [
+    "wenna_scout",
+    "wenna_warship"
+   ],
+   "places": [
+    {
+     "id": "wehla-1",
+     "system": "wehla",
+     "x": 200,
+     "y": 250
+    },
+    {
+     "id": "wehla-2",
+     "system": "wehla",
+     "x": -220,
+     "y": 190
+    },
+    {
+     "id": "wehla-3",
+     "system": "wehla",
+     "x": -90,
+     "y": -230
+    },
+    {
+     "id": "wehla-4",
+     "system": "wehla",
+     "x": 270,
+     "y": -170
+    },
+    {
+     "id": "wehla-archive",
+     "system": "wehla",
+     "x": -460,
+     "y": 130,
+     "archive": true
+    }
+   ]
   }
  ],
  "callsigns": [
@@ -3831,7 +3882,7 @@ window.GDD_DATA = {
    "thread": "ember",
    "name": "Something for home",
    "kind": "sell",
-   "station": "Loom Station",
+   "station": "Flint Station",
    "resource": "aurelite",
    "n": 200,
    "lode": 12000,
@@ -3870,6 +3921,59 @@ window.GDD_DATA = {
    "givesName": "Shard Laser",
    "ask": "The relay picked up a pack near your ship. Three of them. Then a fourth. Leave before the fifth.",
    "learn": "One Krett calls the next. They do not chase. They wait."
+  },
+  {
+   "id": "slowly-wehla",
+   "xp": 60,
+   "rec": 17,
+   "bestShip": "Big Speed",
+   "thread": "ember",
+   "name": "Slowly, in Wehla",
+   "kind": "find",
+   "lode": 25000,
+   "antimatter": 25,
+   "secret": true,
+   "extra": "20 pieces of Wenna books",
+   "to": {
+    "system": "wehla",
+    "where": "Wehla",
+    "x": -270,
+    "y": -60,
+    "radius": 14,
+    "who": "the heart of the web"
+   },
+   "needs": {
+    "fuel": 0,
+    "level": 16
+   },
+   "gives": "silk-cargo",
+   "givesName": "Silk Cargo",
+   "ask": "Something spins between the rocks in Wehla. Go in slowly. Come out slower.",
+   "learn": "The Wenna were here first. The Krett cut their webs and never left."
+  },
+  {
+   "id": "burn",
+   "xp": 60,
+   "rec": 17,
+   "bestShip": "Big Speed",
+   "thread": "ember",
+   "name": "The Burn",
+   "kind": "find",
+   "lode": 25000,
+   "antimatter": 25,
+   "to": {
+    "system": "burn",
+    "where": "The Burn",
+    "x": -330,
+    "y": 10,
+    "radius": 40,
+    "who": "the western front"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "Our instruments read radiation and wreckage. We read a war.",
+   "learn": "They have fought here for fifty thousand years. Neither side remembers why."
   }
  ],
  "modules": [
@@ -4451,6 +4555,28 @@ window.GDD_DATA = {
    ],
    "richMin": 1.5,
    "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "wehla",
+   "system": "wehla",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.8,
+   "ores": [
+    "cryonite",
+    "quartz"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
    "respawnSeconds": 20,
    "clearStation": 8,
    "clearShip": 14,
@@ -5542,6 +5668,78 @@ window.GDD_DATA = {
    "x": 325,
    "y": -20,
    "rich": 2
+  },
+  {
+   "id": "wehla-1",
+   "system": "wehla",
+   "ore": "quartz",
+   "x": 330,
+   "y": 15,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-2",
+   "system": "wehla",
+   "ore": "cryonite",
+   "x": 385,
+   "y": 75,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-3",
+   "system": "wehla",
+   "ore": "quartz",
+   "x": -262,
+   "y": -52,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-4",
+   "system": "wehla",
+   "ore": "cryonite",
+   "x": -279,
+   "y": -58,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-5",
+   "system": "wehla",
+   "ore": "quartz",
+   "x": -268,
+   "y": -72,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-6",
+   "system": "wehla",
+   "ore": "cryonite",
+   "x": -53,
+   "y": 336,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-7",
+   "system": "wehla",
+   "ore": "quartz",
+   "x": -68,
+   "y": 324,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-8",
+   "system": "wehla",
+   "ore": "cryonite",
+   "x": 104,
+   "y": -314,
+   "rich": 1.75
+  },
+  {
+   "id": "wehla-9",
+   "system": "wehla",
+   "ore": "quartz",
+   "x": 118,
+   "y": -327,
+   "rich": 1.75
   }
  ],
  "ships": [
@@ -6072,6 +6270,44 @@ window.GDD_DATA = {
     },
     {
      "module": "pickup",
+     "mark": 2
+    }
+   ]
+  },
+  {
+   "id": "skein",
+   "station": "Skein Station",
+   "items": [
+    {
+     "module": "repair",
+     "mark": 3
+    },
+    {
+     "module": "cargo",
+     "mark": 3
+    },
+    {
+     "module": "pickup",
+     "mark": 3
+    },
+    {
+     "module": "generator",
+     "mark": 3
+    },
+    {
+     "module": "heavy",
+     "mark": 3
+    },
+    {
+     "module": "shield",
+     "mark": 2
+    },
+    {
+     "module": "laser",
+     "mark": 2
+    },
+    {
+     "module": "thruster",
      "mark": 2
     }
    ]
@@ -9396,7 +9632,8 @@ window.GDD_DATA = {
      "model": "astation_wenna",
      "x": -310,
      "y": 195,
-     "cells": 110
+     "cells": 110,
+     "race": "wenna"
     }
    ],
    "squeeze": 0.2,
@@ -10262,6 +10499,175 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_scout",
      "home": "wenna-south"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "wehla",
+   "name": "Wehla",
+   "star": "orange dwarf",
+   "zone": "frontier",
+   "bodies": [
+    {
+     "name": "Tuft",
+     "type": "rocky",
+     "au": 0.7,
+     "period": 74,
+     "l0": 60,
+     "e": 0.02,
+     "peri": 15
+    },
+    {
+     "name": "Skein",
+     "type": "gas",
+     "au": 1.6,
+     "period": 255.7,
+     "l0": 320,
+     "e": 0.03,
+     "peri": 120
+    },
+    {
+     "name": "The Lint",
+     "type": "belt",
+     "au": 2.4
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 340,
+   "startY": 60,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Skein Station",
+     "body": "Skein",
+     "model": "astation_wenna",
+     "x": 290,
+     "y": 130,
+     "cells": 110,
+     "race": "wenna"
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "orange-dwarf",
+     "layer": "planets",
+     "x": 70,
+     "y": 38,
+     "depth": 190,
+     "size": 22
+    },
+    {
+     "id": "tuft",
+     "body": "Tuft",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -98,
+     "y": -30,
+     "depth": 160,
+     "size": 7,
+     "tint": "#7a6a88",
+     "mute": 0.45
+    },
+    {
+     "id": "skein",
+     "body": "Skein",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": 116,
+     "y": -24,
+     "depth": 120,
+     "size": 24,
+     "tint": "#b8a0cc",
+     "mute": 0.55
+    }
+   ],
+   "homes": [
+    {
+     "id": "heart",
+     "x": -270,
+     "y": -60,
+     "radius": 40
+    },
+    {
+     "id": "web-north",
+     "x": -60,
+     "y": 330,
+     "radius": 20
+    },
+    {
+     "id": "web-south",
+     "x": 110,
+     "y": -320,
+     "radius": 20
+    }
+   ],
+   "cast": [
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "heart"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "heart"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "heart"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "heart"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "web-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-south"
     }
    ],
    "encounters": []
@@ -11279,6 +11685,11 @@ window.GDD_DATA = {
    "id": "shard-laser",
    "name": "Shard Laser",
    "level": 14
+  },
+  {
+   "id": "silk-cargo",
+   "name": "Silk Cargo",
+   "level": 16
   }
  ],
  "trade": [
@@ -11322,6 +11733,51 @@ window.GDD_DATA = {
    "grip": 5,
    "color": "#d8b0f0",
    "seed": 8,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "wehla-heart",
+   "system": "wehla",
+   "x": -270,
+   "y": -60,
+   "radius": 64,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 21,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "wehla-north",
+   "system": "wehla",
+   "x": -60,
+   "y": 330,
+   "radius": 28,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 4,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "wehla-south",
+   "system": "wehla",
+   "x": 110,
+   "y": -320,
+   "radius": 30,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 13,
    "free": [
     "wenna_scout",
     "wenna_warship"

@@ -80,5 +80,14 @@
   { "id": "swallow-1", "system": "swallow", "ore": "aurelite", "x": 105, "y": 30, "rich": 2.0 },
   { "id": "swallow-2", "system": "swallow", "ore": "cryonite", "x": 100, "y": -35, "rich": 2.0 },
   { "id": "burn-1", "system": "burn", "ore": "quartz", "x": 330, "y": 55, "rich": 2.0 },
-  { "id": "burn-2", "system": "burn", "ore": "cryonite", "x": 325, "y": -20, "rich": 2.0 }
+  { "id": "burn-2", "system": "burn", "ore": "cryonite", "x": 325, "y": -20, "rich": 2.0 },
+  { "id": "wehla-1", "system": "wehla", "ore": "quartz", "x": 330, "y": 15, "rich": 1.75 },
+  { "id": "wehla-2", "system": "wehla", "ore": "cryonite", "x": 385, "y": 75, "rich": 1.75 },
+  { "id": "wehla-3", "system": "wehla", "ore": "quartz", "x": -262, "y": -52, "rich": 1.75 },
+  { "id": "wehla-4", "system": "wehla", "ore": "cryonite", "x": -279, "y": -58, "rich": 1.75 },
+  { "id": "wehla-5", "system": "wehla", "ore": "quartz", "x": -268, "y": -72, "rich": 1.75 },
+  { "id": "wehla-6", "system": "wehla", "ore": "cryonite", "x": -53, "y": 336, "rich": 1.75 },
+  { "id": "wehla-7", "system": "wehla", "ore": "quartz", "x": -68, "y": 324, "rich": 1.75 },
+  { "id": "wehla-8", "system": "wehla", "ore": "cryonite", "x": 104, "y": -314, "rich": 1.75 },
+  { "id": "wehla-9", "system": "wehla", "ore": "quartz", "x": 118, "y": -327, "rich": 1.75 }
 ]
