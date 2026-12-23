@@ -37,7 +37,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ## Planned
 - **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
-- **Species bosses** (lives, damage and loot come from the balance script when each is built):
+- **Species bosses** (life, damage and loot: `bosses` → `fight` in `design/gdd-data.js`; `tools/balance.js` checks that your ship of that hour loses if it never leaves, and wins with a few pauses in 45 to 65 s of shooting):
   - **Akkra** (Krett, Trikk): three tall crystal spires stand round her nest, and each calls a pack of three again and again. A broken spire calls nobody. With all three broken she is alone and charges at you herself.
   - **Lissa** (Wenna, Wehla): a cocoon of silk takes every hit for her, fed by four small spinners far out on long threads. When all four are dead the silk tears and she is open, until she has spun new ones.
   - **Ullo** (Oolm, Lohun): every strong hit tears off a piece of gel. The pieces swim back and each that arrives heals it; a piece you destroy never comes back.

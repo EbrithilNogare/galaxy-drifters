@@ -34,7 +34,7 @@ module.exports = () => {
   for (const a of D.story.achievements) { link(a.id, PIC[a.pic[0]], a.pic[1]); link(a.id, D.story.kinds, a.kind); }
   
   for (const sp of D.species) link(sp.id, D.resources, sp.drop);
-  for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); }
+  for (const b of D.bosses) { link(b.id, [...D.factions, ...D.species], b.of); link(b.id, D.universe.systems, b.at); for (const r of Object.keys(b.fight?.loot || {})) link(b.id, D.resources, r); }
   const SYS = D.universe.systems, NEXT = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   for (const g of D.universe.galaxies) { // each galaxy: one black hole, no two systems on one hexagon, all joined by edges
     const mine = SYS.filter(x => x.galaxy === g.id), at = new Map(mine.map(x => [x.hex.join(), x]));

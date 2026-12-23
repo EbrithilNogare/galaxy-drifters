@@ -122,13 +122,29 @@ for (const lair of D.lairs) {
   for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);
   if (!D.ships.some(s => against(s.id, 4).win)) bad.push(`${boss.name} cannot be beaten by any ship`);
 }
+// The planned bosses (gdd-data.js bosses → fight), against the best ship of the path at the hour the year plan meets them, fought standing, helpers at half their damage. It must take a while, and be lost by a pilot who never
+// leaves to let the shield come back, but not by so much that two such pauses would not save them; a later ship of the path wins it standing.
+for (const boss of D.bosses.filter(b => b.fight)) {
+  const F = boss.fight, helpers = F.helpers || [], hour = B.year.steps.find(s => s.kind === 'boss' && s.name === 'Boss: ' + boss.name)?.h;
+  if (hour === undefined) { bad.push(`${boss.name} has no step in the year plan`); continue; }
+  const all = { hp: F.hull + (F.own || 0) + (F.heal || 0) + sum(helpers, x => x.count * x.hull), dps: F.dps + sum(helpers, x => (x.atOnce || x.count) * x.dps) / 2, loot: 0 };
+  const stand = p => { const me = S.stats(p.ship, fill(p.ship, p.mark, ['shield', 'generator'])), f = fight(me, all); return { ...f, p, lost: Math.max(0, all.dps - me.regen) * f.time / ((me.hull + me.shield) * 0.8) }; };
+  const owned = B.path.filter(p => p.by <= hour).map(stand), best = owned.reduce((a, b) => b.lost < a.lost ? b : a), later = B.path.filter(p => p.by > hour).map(stand).find(f => f.win);
+  if (process.argv.includes('--enemies')) console.log(`${boss.name} at hour ${hour}: best with ${best.p.ship} M${best.p.mark}, ${Math.round(best.time)} s, takes ${best.lost.toFixed(1)} times what the ship holds; first wins standing: ${later ? `${later.p.ship} M${later.p.mark} (hour ${later.p.by})` : 'nobody'}`);
+  if (best.win) bad.push(`${boss.name} is too easy at hour ${hour} for a ${best.p.ship} M${best.p.mark}`);
+  if (best.lost > 3) bad.push(`${boss.name} is too hard at hour ${hour}: ${best.lost.toFixed(1)} times what a ${best.p.ship} M${best.p.mark} holds`);
+  if (best.time < 30 || best.time > 90) bad.push(`${boss.name} takes ${Math.round(best.time)} s at hour ${hour}, must be 30 to 90`);
+  if (!later) bad.push(`${boss.name} is beaten standing by no ship of the path`);
+}
 // Antimatter (data/foes.json a kill, data/lairs.json a boss, once an hour; the daily reward comes on top) against what the lab's two dearest levels cost.
 // Kills an hour as jobs() counts them, each a small raider (the common prey); bosses in a lair from the first ship that wins them.
 const AM = D.labtuning[0].upgrade.antimatter.filter(n => n > 0), RAIDER = D.foes.find(f => f.id === 'mili').antimatter;
+// All bosses of one galaxy once: nobody crosses to another one and back within the hour.
+const galaxyOf = id => D.universe.systems.find(q => q.id === id).galaxy, MOST = Math.max(...D.universe.galaxies.map(g => sum(D.lairs.filter(l => galaxyOf(l.system) === g.id), l => l.antimatter) + sum(D.bosses.filter(b => b.fight && galaxyOf(b.at) === g.id), b => b.fight.antimatter)));
 console.log(`\nAntimatter an hour (lab levels ${AM.join(' and ')}; the daily reward, up to ${Math.max(...D.daily[0].amounts)} a day, not counted)\nlevel  ship       a normal hour  only raiders  bosses once   normal hours to ${AM[0]}`);
 for (const [level, ship] of [[5, 'mili'], [12, 'mids'], [25, 'max']]) {
   const step = B.path.find(p => p.ship === ship), kills = jobs(ship, step.mark, step.place).kills, me = S.stats(ship, fill(ship, step.mark, ['shield', 'generator']));
-  const bosses = level < 20 ? 0 : sum(D.lairs, l => l.antimatter), normal = B.day.hunt * kills * RAIDER;
+  const bosses = level < 20 ? 0 : MOST, normal = B.day.hunt * kills * RAIDER;
   console.log(`${String(level).padEnd(7)}${S.SHIP[ship].name.padEnd(11)}${String(Math.round(normal)).padStart(9)}${String(Math.round(kills * RAIDER)).padStart(14)}${String(bosses).padStart(13)}${(AM[0] / (normal + bosses)).toFixed(1).padStart(14)}`);
   if (AM[0] / (normal + bosses) < 1) bad.push(`at level ${level} the lab's ${AM[0]} Antimatter comes in under an hour of normal play`);
 }

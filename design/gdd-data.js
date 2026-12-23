@@ -163,13 +163,19 @@ window.GDD = {
   // The skill honeycomb lives in data/skills.json, skillbranches.json, skillstats.json and skilltuning.json. Points in a year: 45 levels, 8 bosses, 5 named bounties and 8 missions (the last of each chapter (4) and
   // side thread (3), and the Night shift chain) = 66, the whole tree; skilltuning.json lists the givers that are built. No XP or Antimatter skills (they would break the year plan).
   // Named bosses: 2 per galaxy, each with its own name, picture and loot (a built one: data/lairs.json, foes.json, loot.json). of = faction or species, at = system of its lair.
+  // fight = the plan of one that is not built yet (it moves to data/ then; tools/balance.js checks it): hull, own = its second bar (a shield, or what its species has instead), dps, heal = what it wins back in a usual fight,
+  // helpers = what stands or flies round it and must be shot too (count: in the whole fight, atOnce: as many shoot together, each with hull and dps); loot = pieces, the same every time.
   bosses: [
     { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence", lair: "oru" },
     { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence", lair: "quiet" },
-    { id: "krett", name: "Akkra",         of: "krett",                 at: "trikk" },
-    { id: "wenna", name: "Lissa",         of: "wenna",                 at: "wehla" },
-    { id: "oolm",  name: "Ullo",          of: "oolm",                  at: "lohun" },
-    { id: "tesk",  name: "The Auditor",   of: "tesk",                  at: "setik" },
+    { id: "krett", name: "Akkra",         of: "krett",                 at: "trikk",
+      fight: { hull: 6000, dps: 85, helpers: [{ what: "crystal spire", count: 3, hull: 600, dps: 0 }, { what: "Krett scout", count: 9, atOnce: 3, hull: 200, dps: 20 }], lode: 10000, antimatter: 15, loot: { teeth: 10, relic: 5 } } },
+    { id: "wenna", name: "Lissa",         of: "wenna",                 at: "wehla",
+      fight: { hull: 9000, dps: 160, helpers: [{ what: "spinner", count: 4, hull: 800, dps: 15 }], lode: 12000, antimatter: 18, loot: { silk: 10, relic: 5 } } },
+    { id: "oolm",  name: "Ullo",          of: "oolm",                  at: "lohun",
+      fight: { hull: 18000, heal: 6000, dps: 235, lode: 16000, antimatter: 16, loot: { gel: 10, relic: 5 } } },
+    { id: "tesk",  name: "The Auditor",   of: "tesk",                  at: "setik",
+      fight: { hull: 19000, own: 5000, dps: 200, helpers: [{ what: "clerk", count: 12, atOnce: 5, hull: 400, dps: 16 }], lode: 20000, antimatter: 20, loot: { glyphs: 10, relic: 5 } } },
     { id: "hive",  name: "The Hive",      of: "hush",    ship: "hive", at: "hollow" },
     { id: "hush2", name: "",              of: "hush",                  at: "halo" },
   ],
