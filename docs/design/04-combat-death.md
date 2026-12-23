@@ -33,7 +33,7 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - Shield points and regen come from fitted Shield modules.
 - **Silk** (the Wenna, `silk` in `foes.json`; `View/Silk.cs`): lilac threads wound round the hull, always seen. They take the hits first, and fewer are left with every hit. Silk never recharges in a fight; after 10 s without a hit it is spun again in 3 s. Radiation does not touch it.
 - **Gel** (the Oolm, `gel` in `foes.json`; `CombatSystem.Gel.cs`, `View/Gel.cs`): a jelly over the hull, always seen, with a bar of its own colour. It takes the hits first and grows back all the time, whole in 25 s, also in a fight. Hits open holes in it that close again: finish one ship before you turn to the next. Radiation does not touch it.
-- **Hiding** (the Oolm, `hides`; Core's `Cloaked`): in a dark system nobody sees them, they are on no map and cannot be aimed at until they fire. A shot or a hit shows them for 4 s. From nearer than 26 cells their outline glimmers faintly. No system with Oolm is built yet.
+- **Hiding** (the Oolm, `hides`; Core's `Cloaked`): in a dark system nobody sees them, they are on no map and cannot be aimed at until they fire. A shot or a hit shows them for 4 s. From nearer than 26 cells their outline glimmers faintly. They live in the Leaving (`03-universe-zones.md`).
 - **Snipers** (`reach` in `foes.json`): the Wenna shoot from 45 cells, farther than any laser of yours, and keep that distance. Fly close.
 
 ### Wrecks and loot

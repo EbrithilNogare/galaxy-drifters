@@ -40,6 +40,9 @@ namespace GD.Features.Jump.Editor
             {
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "jump-ask", h => Show(h, view, 1920, 1080, false));
                 HudShot.Take(root, cam, hud, 844, 390, true, "jump-ask-phone", h => Show(h, view, 844, 390, true));
+                JumpFeature.Of(sim).Chart(null, null, new JumpHole(middle, 15f, "drain", "The Drain", true, new JumpOn("leaving", "The Leaving", null)));   // the Swallow's question for a pilot with the second map
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "jump-ask-two", h => Show(h, view, 1920, 1080, false));
+                HudShot.Take(root, cam, hud, 844, 390, true, "jump-ask-two-phone", h => Show(h, view, 844, 390, true));
             });
         }
 

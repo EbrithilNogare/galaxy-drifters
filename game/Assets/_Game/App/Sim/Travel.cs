@@ -42,8 +42,11 @@ namespace GD.App.Sim
         {
             var home = StarSystem.Find(data, system);
             if (home?.Hole == null) return default;
-            return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, StarSystem.Find(data, home.Hole.To)?.Name ?? home.Hole.To, home.Hole.Free);
+            var on = home.Hole.On;
+            return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, NameOf(data, home.Hole.To), home.Hole.Free, on == null ? default : new JumpOn(on.To, NameOf(data, on.To), on.Technology));
         }
+
+        static string NameOf(DataSet data, string system) => StarSystem.Find(data, system)?.Name ?? system;
 
         /// <summary>What the skill Earth and back needs: this system, the start kit's (Earth's), and the names of the systems the game can lay out.</summary>
         public static JumpFar Far(DataSet data, string system) => new JumpFar(system, StartKit.Of(data).SystemId, id => StarSystem.Find(data, id)?.Name);
@@ -75,7 +78,7 @@ namespace GD.App.Sim
             var target = JumpFeature.TargetOf(sim, done);
             var next = target == null ? null : StarSystem.Find(data, target);
             if (next == null) return null;
-            var crossing = (int)done.Value == JumpFeature.Hole;
+            var crossing = JumpFeature.Crossing(done);
             var save = GameSave.Capture(sim, player, basis, unixNow);
             var far = (int)done.Value == JumpFeature.Far;
             var back = far && target == save.Back;

@@ -175,6 +175,11 @@ MonoBehaviour:
     model: {fileID: 7521616740973858072, guid: 9e99373b61449dd42b634b539376feef, type: 3}
     parts: {fileID: 0}
   - group: Space
+    name: Ringwork Broken
+    path: Space/ringwork_broken.glb
+    model: {fileID: 363888930383534960, guid: df7ae34173e874843a7f5cad9d6def5d, type: 3}
+    parts: {fileID: 0}
+  - group: Space
     name: Sun Star
     path: Space/sun_star.glb
     model: {fileID: 5327663670866562866, guid: 8b844b08d448b7e4ea58e2fc6572cd0f, type: 3}

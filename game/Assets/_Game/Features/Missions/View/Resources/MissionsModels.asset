@@ -42,6 +42,8 @@ MonoBehaviour:
     model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}
   - id: krett_warship
     model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
+  - id: oolm_scout
+    model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail

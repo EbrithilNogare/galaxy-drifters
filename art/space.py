@@ -326,6 +326,58 @@ def hole(b):
             i = [(r0 * math.cos(k * 2 * math.pi / n), r0 * math.sin(k * 2 * math.pi / n)) for k in range(n)]
             b.ring(o, i, -z, z, m)
 
+# ---------------------------------------------------------------- the Sunlighters' ring round a black hole (spec art/specs/ringwork_broken.md)
+RING_IN, RING_OUT, RING_SIDES = 26.0, 33.0, 12
+
+def _ring_segment(b, part=(0.0, 1.0), lit=True, torn=(False, False), outer=True, stone=True):
+    """One of the ring's twelve exact sides, or a stretch of it (part: from, to along the side; torn: a broken end there), its middle at the origin, outside toward +x:
+    a dark slab, a broad pale terrace outside and a narrow one inside, the line of light sunk between them, a thin slab floating outside it, and a monolith pointing at the hole."""
+    half = math.pi / RING_SIDES
+    mid = (RING_IN + RING_OUT) / 2
+    def edge(r, t):                       # the point at t (0..1) along the side at radius r, the gap taken off both ends
+        w = r * math.tan(half) - .4
+        return (r - mid, -w + 2 * w * t)
+    def rip(r, end):                      # how far a torn end reaches at radius r: one jagged line through all the layers
+        if not torn[end]: return part[end]
+        return part[end] + (1 if end else -1) * .075 * (((r * .83) % 2.0) - 1.0)
+    def slab(r0, r1, z0, z1, m, top=None, bevel=0.0):
+        n = max(1, round((r1 - r0) / 1.15)) if any(torn) else 1
+        rs = [r1 + (r0 - r1) * j / n for j in range(n + 1)]
+        ends = [edge(r, rip(r, 1)) for r in (rs if torn[1] else (r1, r0))]
+        starts = [edge(r, rip(r, 0)) for r in (reversed(rs) if torn[0] else (r0, r1))]
+        b.prism(ends + starts, z0, z1, m, top=top, bevel=0.0 if any(torn) else bevel)
+    with b.flat():
+        slab(RING_IN, RING_OUT, -2.6, -.9, 'sl_stone_dark', bevel=.3)
+        slab(RING_IN + 3.2, RING_OUT - .5, -.89, .5, 'sl_stone', top='sl_stone_light', bevel=.35)
+        slab(RING_IN + .4, RING_IN + 1.7, -.89, -.1, 'sl_stone', bevel=.2)
+        if lit: slab(RING_IN + 2.25, RING_IN + 2.65, -.89, -.6, 'sl_glow')
+        if outer: slab(RING_OUT + 1.5, RING_OUT + 2.6, -2.2, -1.2, 'sl_stone_dark', top='sl_stone')
+        if stone:
+            x = RING_IN - mid
+            b.prism([(x + .1, -1.5), (x + .1, 1.5), (x - 4.6, .55), (x - 4.6, -.55)], -2.0, .2, 'sl_stone_dark', top='sl_stone', bevel=.2)
+
+def ring_broken(b):
+    """Twelve sides, exact; three are gone from the south-east, the light is out beside the break, and what is left of them drifts away."""
+    b.radial = None
+    mid = (RING_IN + RING_OUT) / 2
+    def side(k, out=0.0, z=0.0, turn=0.0, tilt=0.0, roll=0.0, **how):
+        a = k * 2 * math.pi / RING_SIDES
+        with b.at(((mid + out) * math.cos(a), (mid + out) * math.sin(a), z), rz=a + turn, rx=tilt, ry=roll):
+            _ring_segment(b, **how)
+    for k in range(1, 8): side(k)
+    side(0, out=1.6, z=-.8, turn=.09, tilt=.09, lit=False, part=(.18, 1.0), torn=(True, False), outer=False)        # beside the break: loose, dark, torn
+    side(8, out=.8, z=-.5, turn=-.05, lit=False, part=(0.0, .84), torn=(False, True))
+    side(9.4, out=6.5, z=-3.0, turn=-.55, tilt=-.35, lit=False, part=(.1, .62), torn=(True, True), outer=False)     # the pieces of the three that are gone
+    side(10.35, out=12.0, z=-2.0, turn=.75, tilt=.3, roll=.25, lit=False, part=(.15, .95), torn=(True, True), outer=False)
+    side(11.2, out=8.5, z=-4.0, turn=1.2, roll=-.3, lit=False, part=(.5, .95), torn=(True, True), outer=False, stone=False)
+    side(10.0, out=-9.5, z=-3.4, turn=.5, tilt=.45, lit=False, part=(.35, .75), torn=(True, True), outer=False, stone=False)   # one falls toward the hole
+    rnd = random.Random(4)
+    with b.flat():
+        for _ in range(26):                                                         # splinters along the break, all the same stone
+            a = math.radians(rnd.uniform(-88, -8)); r = rnd.uniform(21, 46); s = rnd.uniform(.3, 1.2) * rnd.uniform(.5, 1)
+            with b.at((r * math.cos(a), r * math.sin(a), rnd.uniform(-8.4, -7.0)), rz=rnd.uniform(0, 3), rx=rnd.uniform(-.5, .5)):
+                b.prism([(-s, -s * .5), (s * .8, -s * .6), (s, s * .3), (-s * .3, s * .7)], -.25 * s, .25 * s, 'sl_stone_dark', top=rnd.choice(('sl_stone', 'sl_stone_light')))
+
 draw('sun_star', 'sun', sun)
 draw('planet_rocky', 'planet', rocky)
 draw('planet_terran', 'planet', terran)
@@ -333,3 +385,4 @@ draw('planet_gas', 'planet', gas)
 draw('planet_moon', 'planet', moon)
 draw('ringed_gas', 'ringed', ringed)
 draw('hole_black', 'hole', hole)
+draw('ringwork_broken', 'ringwork', ring_broken)

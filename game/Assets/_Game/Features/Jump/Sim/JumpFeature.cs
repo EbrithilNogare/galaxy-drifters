@@ -15,6 +15,8 @@ namespace GD.Features.Jump.Sim
         public const string Charge = "jump.charge";
         /// <summary>The player's answer to "Hole ahead: cross?" (the ship is in the warning ring of the black hole): <c>jump.confirmcross</c> arms the crossing for this approach, <c>jump.notnow</c> closes the question and arms nothing. Only an armed ship that flies into the hole crosses; the arm ends when the ship leaves the ring.</summary>
         public const string Confirm = "jump.confirmcross", NotNow = "jump.notnow";
+        /// <summary>The same answer for the hole's way on (<see cref="JumpHole.On"/>), for a pilot who owns its technology and a fuel cell.</summary>
+        public const string ConfirmOn = "jump.confirmon";
         /// <summary>The skill Earth and back (<see cref="BigPerk.EarthJump"/>): <c>jump.earth</c> starts the charge of a jump to Earth from anywhere, and at Earth of the one back to where that began (<see cref="JumpSystem.FarTarget"/>).</summary>
         public const string Earth = "jump.earth";
         /// <summary>Debug tool (the Debug menu's "Jump drive"): <c>debug.jumpdrive</c> gives the ship's pilot the drive.</summary>
@@ -30,6 +32,10 @@ namespace GD.Features.Jump.Sim
         public const int NoDrive = 1, NoArc = 2, NoCell = 3, WasHit = 4, LeftArc = 5, Stopped = 6, NoCrossing = 7, NoConfirm = 8;
         /// <summary>The value of a <see cref="Charging"/> and <see cref="Done"/> event of a black-hole crossing (no arc: a gate's index is never below 0).</summary>
         public const int Hole = -1;
+        /// <summary>The same for a crossing by the hole's way on (<see cref="JumpHole.On"/>).</summary>
+        public const int HoleOn = -3;
+        /// <summary>Whether a <see cref="Charging"/> or <see cref="Done"/> event is a black-hole crossing, whichever way.</summary>
+        public static bool Crossing(in Event e) => (int)e.Value == Hole || (int)e.Value == HoleOn;
         /// <summary>The value of a <see cref="Charging"/> and <see cref="Done"/> event of a jump to Earth or back from it.</summary>
         public const int Far = -2;
 
@@ -64,6 +70,7 @@ namespace GD.Features.Jump.Sim
         public static string TargetOf(Simulation sim, in Event done)
         {
             if (done.Type == Done && (int)done.Value == Hole) return Of(sim)?.Hole.Target;
+            if (done.Type == Done && (int)done.Value == HoleOn) return Of(sim)?.Hole.On.Target;
             if (done.Type == Done && (int)done.Value == Far) return Of(sim)?.FarTarget(sim.World, done.Entity);
             var gates = Of(sim)?.Gates;
             var i = (int)done.Value;
@@ -148,13 +155,23 @@ namespace GD.Features.Jump.Sim
         public readonly string Target, Name;
         /// <summary>Crossing it costs no fuel cell.</summary>
         public readonly bool Free;
+        /// <summary>The second way, on to the next galaxy (a default one: none).</summary>
+        public readonly JumpOn On;
 
-        public JumpHole(Vec2 middle, float radius, string target, string name, bool free = false) { Middle = middle; Radius = radius; Target = target; Name = name; Free = free; }
+        public JumpHole(Vec2 middle, float radius, string target, string name, bool free = false, JumpOn on = default) { Middle = middle; Radius = radius; Target = target; Name = name; Free = free; On = on; }
 
         public bool Exists => Radius > 0f;
         public bool Holds(Vec2 pos) => Exists && (pos - Middle).Length <= Radius;
         /// <summary>Whether <paramref name="pos"/> is within <paramref name="radius"/> of the middle (the warning ring is a wider one than the hole).</summary>
         public bool Within(Vec2 pos, float radius) => Exists && (pos - Middle).Length <= radius;
+    }
+
+    /// <summary>A black hole's way on: the system it leads to, its name and the technology a pilot needs for it. It costs a fuel cell.</summary>
+    public readonly struct JumpOn
+    {
+        public readonly string Target, Name, Technology;
+
+        public JumpOn(string target, string name, string technology) { Target = target; Name = name; Technology = technology; }
     }
 
     /// <summary>What the skill Earth and back needs to know (the composition root tells it): the system this Sim lays out, Earth's, and the name of a system the game can lay out (null: it cannot). A default one is none.</summary>
@@ -177,19 +194,21 @@ namespace GD.Features.Jump.Sim
         public bool Crosses, Inside, Holing;
         /// <summary>The black hole's question (not saved, per approach: they end when the ship leaves the warning ring): it is open, it was asked, the pilot agreed to cross.</summary>
         public bool Asking, Asked, Armed;
+        /// <summary>The pilot chose the hole's way on (<see cref="JumpHole.On"/>), not the first one.</summary>
+        public bool On;
         public int Charge, Gate, Notices, Notice, Jumps;
         /// <summary>The charge running is a jump to Earth or back; and (saved) where the last one to Earth began: the way back.</summary>
         public bool Far;
         public string Back;
         public Vec2 BackAt;
 
-        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0 && !Far && Back == null;
+        public readonly bool IsDefault => !Owned && !Charging && !Crosses && !Inside && !Holing && !Asking && !Asked && !Armed && !On && Charge == 0 && Gate == 0 && Notices == 0 && Notice == 0 && Jumps == 0 && !Far && Back == null;
 
         internal static ulong Hash(ulong h, in JumpDrive d)
         {
             if (d.IsDefault) return h;
             h = SimHash.Mix(h, 0x4A554D50ul);
-            h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul) | (d.Asking ? 32ul : 0ul) | (d.Asked ? 64ul : 0ul) | (d.Armed ? 128ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
+            h = SimHash.Mix(SimHash.Mix(h, (d.Owned ? 1ul : 0ul) | (d.Charging ? 2ul : 0ul) | (d.Crosses ? 4ul : 0ul) | (d.Inside ? 8ul : 0ul) | (d.Holing ? 16ul : 0ul) | (d.Asking ? 32ul : 0ul) | (d.Asked ? 64ul : 0ul) | (d.Armed ? 128ul : 0ul) | (d.On ? 256ul : 0ul)), ((ulong)(uint)d.Charge << 32) | (uint)d.Gate);
             if (d.Far) h = SimHash.Mix(h, 0x464152ul);
             if (d.Back != null) h = SimHash.Mix(SimHash.Text(h, d.Back), (SimHash.Bits(d.BackAt.X) << 32) | SimHash.Bits(d.BackAt.Y));
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)d.Notices << 32) | (uint)d.Notice), (ulong)(uint)d.Jumps);

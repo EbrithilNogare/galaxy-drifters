@@ -70,6 +70,8 @@ MonoBehaviour:
     model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}
   - id: krett_spire
     model: {fileID: -1550396438356943070, guid: dfaed0c959e5c1851e4b67f52b994ebf, type: 3}
+  - id: ringwork_broken
+    model: {fileID: 363888930383534960, guid: df7ae34173e874843a7f5cad9d6def5d, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas

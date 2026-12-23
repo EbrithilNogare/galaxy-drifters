@@ -78,7 +78,7 @@ Dull and simple so ships and rocks stand out.
 - **Sun:** in game a shader disc (`data/sun.json` look, `GD/Sun`: white-hot core, yellow-orange rim, corona), not a model. The faceted `sun_star` ball (three shade patches, tinted by the star) exists but is not placed.
 - **Planets:** faceted balls with flat colour patches, no textures: rocky (Mars-like), terran (Earth with the real continents as faces, turned so Africa and Europe face the camera, clouds, ice caps), gas (bands and a storm), moon. A ringed gas ball exists, not placed.
 - **Stars of their own:** every system outside the Milky Way has its own star, drawn by the same shader from its look in `sun.json`. Ember Reach: Kilns a blue giant, Trikk an orange giant, Kett twin stars, Skarr a red giant, the Burn a dying star that throws off two shells (`shells`), Wehla a pearl star with arches of glowing threads on its rim (`loops`), Ulwen a white dwarf, Senn a pale yellow star.
-- **Black hole** (backdrop `hole_black`, the Drain and the Swallow): the shader `GD/Hole`, not a model. Light bends round it as it really does (`HoleDisc.cs` works the paths out once into a table), so the glowing disc is seen in front, over and under the shadow, brighter on the side that turns toward you.
+- **Black hole** (backdrop `hole_black`: the Drain, the Swallow, the Leaving): the shader `GD/Hole`, not a model. Light bends round it as it really does (`HoleDisc.cs` works the paths out once into a table), so the glowing disc is seen in front, over and under the shadow, brighter on the side that turns toward you.
 
 ### Aliens, the Hush, the Sunlighter base (built; the base stands in the Fence, the rest not placed)
 - Each species has 5 ships (scout, worker, warship, carrier, boss) and a station, from one shape rule in code; no insides; guns part of the hull; `laser_`/`engine_` anchors.
@@ -87,13 +87,13 @@ Dull and simple so ships and rocks stand out.
   - **Oolm** (grown, Shroud): soft hexagonal bells with skirts and strips, a dim core.
   - **Tesk** (built, Shroud): diamonds stepped up like pyramids, symmetric, square accent windows.
 - **The Hush:** other ships stuck together: wreck chunks fused by dark violet growth (`hush_body`), pink glow at the joints (`hush_glow`). Drone, worker, warship, carrier, the Hive boss.
-- **The Sunlighter base** (200 cells): nested hexagonal rings and monolith slabs, aligned and floating apart, a dark well in the middle; pale stone (`sl_stone*`), one cold white line (`sl_glow`). No windows or doors: they were never your size.
+- **The Sunlighter base** (200 cells): nested hexagonal rings and monolith slabs, aligned and floating apart, a dark well in the middle; pale stone (`sl_stone*`), one cold white line (`sl_glow`). No windows or doors: they were never your size. **Their ring round the Leaving's hole** (`ringwork_broken`, 80 cells): twelve exact sides, a monolith on each pointing at the hole, three sides torn away.
 
 ### Files (`art/`)
 `catalog.py` (the model list), `gear.py`, `rocks.py`, `loot.py`, `stations.py`, `space.py`, `aliens.py`, `hush.py`, `crew.py`, `places.py`, `race_<id>.py`, `review.py` (check sheet), `check_model.py`, `render_views.py`, `export.py` (writes the `.glb` files, copies of library parts as `part:` nodes). To improve a model change its family file and render again; to add one register it in `catalog.py` and write its spec first (`06-art-style.md`).
 
 ## Planned
-- **Stars to come,** each built with its system. Shroud: the Leaving a black hole in a broken ring, the Scar a pulsar with two beams, Lohun two brown dwarfs, Uloh one almost out, the Hollow a burned-out star with glowing cracks, Setik a yellow star with two rings the Tesk built, Tessar an orange star with a half-built one. The Halo: the Threshold a black hole with two whole rings, the Berth a red star in a shell with holes, the Even a white star in three exact rings, the Halo a shell in perfect order, the Still a star that was moved and drags a tail, the Plain no star, only points of light in exact rows.
+- **Stars to come,** each built with its system. Shroud: the Scar a pulsar with two beams, Lohun two brown dwarfs, Uloh one almost out, the Hollow a burned-out star with glowing cracks, Setik a yellow star with two rings the Tesk built, Tessar an orange star with a half-built one. The Halo: the Threshold a black hole with two whole rings, the Berth a red star in a shell with holes, the Even a white star in three exact rings, the Halo a shell in perfect order, the Still a star that was moved and drags a tail, the Plain no star, only points of light in exact rows.
 - Placing the alien (the Krett and Wenna stations stand in the Kilns), Hush and Sunlighter models when their galaxies are built (M5–M10), black holes in each galaxy, the other station looks as the owners' stations.
 - Alien modules on the same base plate with the species' shape (`09-world.md`).
 - Other races: `13-races.md`.

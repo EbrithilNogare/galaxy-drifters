@@ -47,7 +47,7 @@ namespace GD.App.View
                 try { next = Travel.After(data, sim, player, basis, e, DateTimeOffset.UtcNow.ToUnixTimeSeconds()); }
                 catch (Exception x) { next = null; Debug.LogWarning("jump: the next system's save could not be made (" + x.GetType().Name + "); the game goes on here"); }   // the type only: a message could hold a piece of the save
                 if (next == null) { if (froze) driver.Thaw(); froze = false; return; }
-                left = e.Value != JumpFeature.Hole && tuning.LookJump == JumpFlight.Look ? tuning.Path.Half : tuning.FlashSeconds;
+                left = !JumpFeature.Crossing(e) && tuning.LookJump == JumpFlight.Look ? tuning.Path.Half : tuning.FlashSeconds;
                 DeviceSave.Hold(); held = true;   // the old system's game is not written over the jump while the flash plays
                 return;
             }

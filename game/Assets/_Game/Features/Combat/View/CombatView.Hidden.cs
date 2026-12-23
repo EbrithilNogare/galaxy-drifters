@@ -9,7 +9,7 @@ namespace GD.Features.Combat.View
     public sealed partial class CombatView
     {
         /// <summary>From this far (cells) nothing is seen, and how much of the outline shows when they are beside you.</summary>
-        const float GlimmerFrom = 26f, Glimmer = .5f;
+        const float GlimmerFrom = 26f, Glimmer = .28f;
         static readonly Color HiddenColour = new Color(.72f, .95f, .55f);
 
         readonly Dictionary<int, Veil> veils = new Dictionary<int, Veil>();

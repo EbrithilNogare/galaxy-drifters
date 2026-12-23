@@ -47,6 +47,8 @@ namespace GD.Features.Jump.View
         /// <summary>The keys of the black hole's question ("Hole ahead") while it shows, else null: Cross arms the crossing, Not now closes the question.</summary>
         public UiButton Cross { get; private set; }
         public UiButton NotNow { get; private set; }
+        /// <summary>The key of the hole's way on, or null (the hole has one way, or the pilot does not know the other).</summary>
+        public UiButton CrossOn { get; private set; }
         public bool Asking => Cross != null;
         public UiRoot Root => root;
         /// <summary>Whether the amber line shows, and the reason it gives (<see cref="JumpFeature.NoDrive"/> ...).</summary>
@@ -98,7 +100,7 @@ namespace GD.Features.Jump.View
             var state = JumpFeature.StateOf(world, view.Player) ?? default;
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
             if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
-            else if (state.Asking && jumps.Hole.Exists) Show(AskKey, default, jumps.Hole.Name, jumps.Hole.Free);   // the hole's question comes before an arc's panel
+            else if (state.Asking && jumps.Hole.Exists) AskHole(jumps, world);   // the hole's question comes before an arc's panel
             else if (state.Charging && state.Far) Panel(6, jumps.Far.NameOf(jumps.FarTarget(world, view.Player)), 0f);   // a system has six arcs at most: 0 to 5
             else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
             else Panel(gate, jumps.Gates[gate].Name, jumps.Gates[gate].Degrees);
@@ -117,26 +119,26 @@ namespace GD.Features.Jump.View
         /// <summary>The key of the question's panel among the panels' keys (the others are never negative).</summary>
         const long AskKey = -2L;
 
-        void Show(long key, JumpLook look, string ask = null, bool free = false)
+        void Show(long key, JumpLook look, string ask = null, bool free = false, string on = null, bool onOpen = false)
         {
             var lift = Mathf.Round(view.Hud.BottomUnder(Bottom));   // over the panels said before it (the daily reward)
             key = (key * 4 + (root.Big ? 2 : 0) + 1) * 4099 + (long)lift;
             if (key == shownKey) return;
             shownKey = key;
             Clear(panel);
-            Key = null; Card = null; Cross = null; NotNow = null;
+            Key = null; Card = null; Cross = null; NotNow = null; CrossOn = null;
             view.Hud.Bottom(Bottom, 0f);
             if (ask != null)
             {
                 var a = JumpAskPanel.Build(root, tuning, ask, view.Hud.TapMin, lift,
-                    () => view.Driver.Sim?.Send(new Command(JumpFeature.Confirm, view.Player)), () => view.Driver.Sim?.Send(new Command(JumpFeature.NotNow, view.Player)), free);
+                    () => Send(JumpFeature.Confirm), () => Send(JumpFeature.NotNow), free, on, onOpen, () => Send(JumpFeature.ConfirmOn));
                 a.Card.transform.SetParent(panel, false);
-                Cross = a.Cross; NotNow = a.NotNow; Card = a.Card.rectTransform;
+                Cross = a.Cross; NotNow = a.NotNow; CrossOn = a.On; Card = a.Card.rectTransform;
                 view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);
                 return;
             }
             if (look.Name == null) return;
-            var (k, card) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => view.Driver.Sim?.Send(new Command(JumpFeature.Charge, view.Player)));
+            var (k, card) = JumpPanel.Build(root, look, view.Hud.TapMin, lift, () => Send(JumpFeature.Charge));
             card.transform.SetParent(panel, false);
             Key = k; Card = card.rectTransform;
             view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);

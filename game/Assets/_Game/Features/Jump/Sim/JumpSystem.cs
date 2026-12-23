@@ -33,7 +33,10 @@ namespace GD.Features.Jump.Sim
         public bool CanPay(World world, int ship) => Perks.Has(world, ship, BigPerk.FreeJumps) || CellsOf(world, ship) >= 1;
 
         /// <summary>Whether the ship can pay for this system's hole: a cell, or nothing where the hole is free (<see cref="JumpHole.Free"/>).</summary>
-        bool CanCross(World world, int ship) => Hole.Free || CanPay(world, ship);
+        bool CanCross(World world, int ship, bool on = false) => (Hole.Free && !on) || CanPay(world, ship);
+
+        /// <summary>Whether this pilot sees the hole's way on (<see cref="JumpHole.On"/>): there is one, and its technology is owned.</summary>
+        public bool LeadsOn(World world, int ship) => Hole.On.Target != null && Techs.Has(world, ship, Hole.On.Technology);
 
         void Pay(World world, int ship) { if (!Perks.Has(world, ship, BigPerk.FreeJumps)) cells.Get(ship).Count--; }
         /// <summary>Which system this is and which is Earth's.</summary>
@@ -107,9 +110,9 @@ namespace GD.Features.Jump.Sim
             var world = sim.World;
             foreach (var c in sim.Commands)
             {
-                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant && c.Type != JumpFeature.Confirm && c.Type != JumpFeature.NotNow && c.Type != JumpFeature.Earth) continue;
+                if (c.Type != JumpFeature.Charge && c.Type != JumpFeature.DebugGrant && c.Type != JumpFeature.Confirm && c.Type != JumpFeature.ConfirmOn && c.Type != JumpFeature.NotNow && c.Type != JumpFeature.Earth) continue;
                 if (!world.Alive(c.Entity) || !world.Ships.Has(c.Entity)) continue;
-                if (c.Type == JumpFeature.Confirm || c.Type == JumpFeature.NotNow) { Answer(sim, c.Entity, c.Type == JumpFeature.Confirm); continue; }
+                if (c.Type == JumpFeature.Confirm || c.Type == JumpFeature.ConfirmOn || c.Type == JumpFeature.NotNow) { Answer(sim, c.Entity, c.Type != JumpFeature.NotNow, c.Type == JumpFeature.ConfirmOn); continue; }
                 if (!drives.Has(c.Entity)) drives.Set(c.Entity, default);
                 ref var d = ref drives.Get(c.Entity);
                 if (c.Type == JumpFeature.DebugGrant) d.Owned = true;
@@ -142,14 +145,14 @@ namespace GD.Features.Jump.Sim
         }
 
         /// <summary>The answer to the hole's question: Cross arms the crossing (only for a pilot with the crossing and a cell, in the warning ring), Not now closes the question and arms nothing.</summary>
-        void Answer(Simulation sim, int ship, bool cross)
+        void Answer(Simulation sim, int ship, bool cross, bool on)
         {
             if (!drives.Has(ship)) return;
             ref var d = ref drives.Get(ship);
             d.Asking = false;
-            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || !CanCross(sim.World, ship)) return;
+            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || !CanCross(sim.World, ship, on) || (on && !LeadsOn(sim.World, ship))) return;
             if (!sim.World.Bodies.Has(ship) || !Hole.Within(sim.World.Bodies.Get(ship).Pos, Hole.Radius * tuning.WarnFactor)) return;
-            d.Asked = true; d.Armed = true;
+            d.Asked = true; d.Armed = true; d.On = on;
         }
 
         /// <summary>The player's ship (the only one with a Core <see cref="Place"/>) near the hole. Within <see cref="JumpTuning.WarnFactor"/> radii, with the crossing and a cell, it is asked once per approach (<see cref="JumpDrive.Asking"/>); the question and the arm end when it leaves that ring.
@@ -171,8 +174,8 @@ namespace GD.Features.Jump.Sim
                 var inside = Hole.Holds(pos);
                 var edge = inside != d.Inside;
                 d.Inside = inside;
-                var cell = CanCross(world, id);
-                if (!near) { d.Armed = false; d.Asked = false; d.Asking = false; }
+                var cell = CanCross(world, id, d.On);
+                if (!near) { d.Armed = false; d.On = false; d.Asked = false; d.Asking = false; }
                 else if (d.Crosses && cell && !d.Asked && !d.Armed && !d.Charging) { d.Asked = true; d.Asking = true; }
                 if (!d.Crosses || !cell) d.Asking = false;
                 if (!inside || d.Charging) continue;
@@ -187,7 +190,7 @@ namespace GD.Features.Jump.Sim
                 else
                 {
                     d.Asking = false; d.Charging = true; d.Holing = true; d.Charge = 0; d.Gate = 0;
-                    sim.Emit(new Event(JumpFeature.Charging, id, value: JumpFeature.Hole));
+                    sim.Emit(new Event(JumpFeature.Charging, id, value: d.On ? JumpFeature.HoleOn : JumpFeature.Hole));
                 }
             }
         }
@@ -197,12 +200,13 @@ namespace GD.Features.Jump.Sim
         /// <summary>A crossing: nothing stops it (no hit, no press, no flying out) but the ship's loss; the last tick spends a cell and says it is done.</summary>
         void Cross(Simulation sim, int ship, ref JumpDrive d)
         {
-            if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; return; }
+            if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Armed = false; d.On = false; d.Charge = 0; return; }
             if (++d.Charge < tuning.CrossTicks) return;
-            if (!CanCross(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
-            if (!Hole.Free) Pay(sim.World, ship);
-            d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Jumps++;
-            sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Hole));
+            var on = d.On;
+            if (!CanCross(sim.World, ship, on)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
+            if (on || !Hole.Free) Pay(sim.World, ship);
+            d.Charging = false; d.Holing = false; d.Armed = false; d.On = false; d.Charge = 0; d.Jumps++;
+            sim.Emit(new Event(JumpFeature.Done, ship, value: on ? JumpFeature.HoleOn : JumpFeature.Hole));
         }
 
         bool Lost(Simulation sim, int ship)
@@ -252,7 +256,7 @@ namespace GD.Features.Jump.Sim
 
         static void Stop(Simulation sim, int ship, ref JumpDrive d, int why)
         {
-            d.Charging = false; d.Holing = false; d.Far = false; d.Armed = false; d.Charge = 0; d.Gate = 0;
+            d.Charging = false; d.Holing = false; d.Far = false; d.Armed = false; d.On = false; d.Charge = 0; d.Gate = 0;
             Note(sim, ship, ref d, why);
         }
 

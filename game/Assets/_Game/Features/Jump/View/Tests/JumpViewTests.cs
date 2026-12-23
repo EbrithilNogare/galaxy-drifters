@@ -123,6 +123,26 @@ namespace GD.Features.Jump.View.Tests
         }
 
         [Test]
+        public void AHoleWithTwoWaysHasAKeyForEachAndTheWayOnWantsACell()
+        {
+            Hole(100f);
+            var sim = root.Driver.Sim;
+            var place = sim.World.Find<Place>().Get(1);
+            jumps.Chart(jumps.Gates, jumps.Uncharted, new JumpHole(place.Middle, 15f, "drain", "The Drain", true, new JumpOn("leaving", "The Leaving", null)));
+            At(30f);
+            Assert.That((view.Cross.Label, view.CrossOn.Label, view.CrossOn.Interactable), Is.EqualTo((UI.UiFont.Normalize("The Drain"), UI.UiFont.Normalize("The Leaving"), true)));
+            view.CrossOn.Button.onClick.Invoke();
+            root.Driver.Step(1);
+            view.Refresh();
+            var d = JumpFeature.StateOf(sim.World, 1).Value;
+            Assert.That((d.Armed, d.On, view.Asking), Is.EqualTo((true, true, false)), "the way on is armed");
+            At(100f);
+            sim.World.Find<Cells>().Get(1).Count = 0;
+            At(30f);
+            Assert.That((view.Cross.Interactable, view.CrossOn.Interactable), Is.EqualTo((true, false)), "without a cell only the free way back");
+        }
+
+        [Test]
         public void TheCoverOfAJumpGoesOverToTheNextSystemOnceAndClearsThere()
         {
             JumpArrival.Drop();

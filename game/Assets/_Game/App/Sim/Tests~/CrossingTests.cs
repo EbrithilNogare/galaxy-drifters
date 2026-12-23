@@ -41,7 +41,7 @@ namespace GD.App.Sim.Tests
             Assert.That(drain.Hole.Radius * 2f, Is.EqualTo(drain.Backdrop.Single(b => b.Model == "hole_black").Size), "as wide as the hole model's picture");
             var hole = Travel.Hole(Data, "drain");
             Assert.That((hole.Middle, hole.Radius, hole.Target, hole.Name), Is.EqualTo((drain.Middle, 15f, "swallow", "The Swallow")));
-            foreach (var s in Data.Get(StarSystem.Topic()).Where(s => s.Id != "drain" && s.Id != "swallow")) Assert.That(s.Hole, Is.Null, s.Id + " has no hole");
+            foreach (var s in Data.Get(StarSystem.Topic()).Where(s => s.Id != "drain" && s.Id != "swallow" && s.Id != "leaving")) Assert.That(s.Hole, Is.Null, s.Id + " has no hole");
             Assert.That(Travel.Hole(Data, "sol").Exists, Is.False);
             Assert.That(Travel.Hole(Data, "nowhere").Exists, Is.False);
         }

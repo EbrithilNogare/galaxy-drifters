@@ -16,5 +16,6 @@
   { "id": "kett", "system": "kett", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.7, "ores": ["aurelite", "titanium"], "weights": [1, 1], "richMin": 1.25, "richMax": 1.75, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
   { "id": "skarr", "system": "skarr", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.7, "ores": ["copper", "titanium"], "weights": [1, 1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
   { "id": "ulwen", "system": "ulwen", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.6, "ores": ["titanium", "cryonite"], "weights": [1, 1], "richMin": 1.25, "richMax": 1.75, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
-  { "id": "senn", "system": "senn", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.7, "ores": ["quartz", "copper"], "weights": [1, 1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
+  { "id": "senn", "system": "senn", "rimGap": 50, "count": 60, "beltRadius": 205, "beltShare": 0.7, "ores": ["quartz", "copper"], "weights": [1, 1], "richMin": 1.0, "richMax": 1.5, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 },
+  { "id": "leaving", "system": "leaving", "rimGap": 50, "count": 30, "beltRadius": 205, "beltShare": 0.9, "ores": ["pyrax", "voidglass"], "weights": [1, 1], "richMin": 1.5, "richMax": 2.0, "respawnSeconds": 20, "clearStation": 8, "clearShip": 14, "rockGap": 9 }
 ]

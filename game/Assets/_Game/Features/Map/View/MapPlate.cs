@@ -116,7 +116,11 @@ namespace GD.Features.Map.View
                 if (!big && !free && sim?.World.Find<Cells>() is { } cells && cells.Has(view.Player)) way.Right += ", you have " + cells.Get(view.Player).Count;
                 if (why != null) foreach (var words in UiWords.Wrap(why, PlateMaxWidth - 2 * CardPad - IconRoom, Fs)) into.Add(new Line { Name = "Why", Text = words, Ink = Palette.Dim });
             }
-            if (node.IsHole) into.Add(new Line { Name = "Sealed", Icon = "Lock", Text = "The way on is sealed" });
+            if (node.IsHole)   // where it leads and what opens it
+            {
+                var icon = "Lock";
+                foreach (var words in UiWords.Wrap(node.Hole, PlateMaxWidth - 2 * CardPad - IconRoom, Fs)) { into.Add(new Line { Name = "Hole", Icon = icon, Text = words }); icon = null; }
+            }
             else if (node.Ores.Length > 0)
             {
                 var ores = "";

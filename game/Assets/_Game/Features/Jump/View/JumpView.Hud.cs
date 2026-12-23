@@ -30,5 +30,15 @@ namespace GD.Features.Jump.View
         {
             if (Key && view.Hud.HeaderBand == null && Flight == null) Key.Button.onClick.Invoke();
         }
+
+        /// <summary>The hole's question; with its way on (<see cref="JumpSystem.LeadsOn"/>) for a pilot who knows it.</summary>
+        void AskHole(JumpSystem jumps, World world)
+        {
+            var on = jumps.LeadsOn(world, view.Player) ? jumps.Hole.On.Name : null;
+            var open = on != null && jumps.CanPay(world, view.Player);
+            Show(on == null ? AskKey : open ? AskKey - 1L : AskKey - 2L, default, jumps.Hole.Name, jumps.Hole.Free, on, open);
+        }
+
+        void Send(string answer) => view.Driver.Sim?.Send(new Command(answer, view.Player));
     }
 }

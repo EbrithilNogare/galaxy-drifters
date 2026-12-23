@@ -49,7 +49,7 @@ namespace GD.Features.Map.View.Tests
             screen.Pose(5f, "Universe-shallows");
             Assert.AreEqual("NOBODY HOSTILE | WEAPONS LOCKED", Lines(screen)["Foes"]);
             screen.Pose(5f, "Universe-drain");
-            Assert.IsTrue(Lines(screen).ContainsKey("Sealed") && !Lines(screen).ContainsKey("Ores"), "a black hole has no ore, only a sealed way");
+            Assert.IsTrue(Lines(screen).ContainsKey("Hole") && !Lines(screen).ContainsKey("Ores"), "a black hole has no ore, only where it leads");
             screen.Pose(5f, "Universe");
             CollectionAssert.IsEmpty(Lines(screen), "no card until a star is pressed");
         }

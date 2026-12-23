@@ -142,6 +142,7 @@ namespace GD.Features.Sol.Sim
         {
             yield return ("zones", Zone);
             if (Hole != null) yield return (TopicName, Hole.To);
+            if (Hole?.On != null) { yield return (TopicName, Hole.On.To); yield return ("technologies", Hole.On.Technology); }
             foreach (var c in Cast) yield return (Ships.Name, c.Class);
             foreach (var e in Encounters) yield return (Ships.Name, e.Class);
             foreach (var b in Backdrop) yield return ("layers", b.Layer);

@@ -942,6 +942,15 @@ window.GDD_DATA = {
       "quartz",
       "copper"
      ]
+    },
+    {
+     "system": "leaving",
+     "name": "The Leaving",
+     "zone": "void",
+     "resources": [
+      "pyrax",
+      "voidglass"
+     ]
     }
    ],
    "lines": [
@@ -2512,6 +2521,9 @@ window.GDD_DATA = {
    "askQuestion": "Cross to {0}?",
    "askNote": "One fuel cell. Krett hunt on the other side.",
    "askNoteFree": "The way back costs no fuel cell.",
+   "askWay": "Which way?",
+   "askNoteWays": "On costs one fuel cell, back is free.",
+   "askNoteNoCell": "No fuel cell: only the way back is open.",
    "askYes": "Cross",
    "askNo": "Not now",
    "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
@@ -5181,6 +5193,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "leaving",
+   "system": "leaving",
+   "rimGap": 50,
+   "count": 30,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "pyrax",
+    "voidglass"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -6556,6 +6590,22 @@ window.GDD_DATA = {
    "x": 240,
    "y": -129,
    "rich": 1.25
+  },
+  {
+   "id": "leaving-1",
+   "system": "leaving",
+   "ore": "pyrax",
+   "x": 78,
+   "y": 58,
+   "rich": 2
+  },
+  {
+   "id": "leaving-2",
+   "system": "leaving",
+   "ore": "voidglass",
+   "x": 84,
+   "y": -58,
+   "rich": 2
   }
  ],
  "ships": [
@@ -8360,7 +8410,7 @@ window.GDD_DATA = {
    "kind": "hole",
    "own": "nobody",
    "zone": "badlands",
-   "hole": "Leads back to the Drain at once, on to Shroud once you can cross",
+   "hole": "Back to the Drain, on to Shroud with the second Sunlighter map",
    "only": "Where you come out of the Drain"
   },
   {
@@ -8527,7 +8577,8 @@ window.GDD_DATA = {
    "kind": "hole",
    "own": "nobody",
    "zone": "void",
-   "hole": "On to the Halo with the Seal Key",
+   "rule": "dark",
+   "hole": "Back to the Swallow, on to the Halo with the Seal Key",
    "only": "The road the Sunlighters took"
   },
   {
@@ -10474,7 +10525,11 @@ window.GDD_DATA = {
    "hole": {
     "to": "drain",
     "radius": 15,
-    "free": true
+    "free": true,
+    "on": {
+     "to": "leaving",
+     "technology": "ember-map"
+    }
    },
    "backdrop": [
     {
@@ -13073,6 +13128,221 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "wenna_scout",
      "home": "thread"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "leaving",
+   "name": "The Leaving",
+   "star": "black hole",
+   "zone": "void",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Lull",
+     "type": "rocky",
+     "au": 0.5,
+     "period": 45.66,
+     "l0": 160,
+     "e": 0.02,
+     "peri": 80
+    },
+    {
+     "name": "Farewell",
+     "type": "gas",
+     "au": 0.82,
+     "period": 95.9,
+     "l0": 300,
+     "e": 0.03,
+     "peri": 10
+    },
+    {
+     "name": "The Wake",
+     "type": "belt",
+     "au": 1
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 44,
+   "startY": 34,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 460,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "hole": {
+    "to": "swallow",
+    "radius": 15,
+    "free": true
+   },
+   "backdrop": [
+    {
+     "id": "hole",
+     "model": "hole_black",
+     "layer": "hole",
+     "x": 0,
+     "y": 0,
+     "depth": 6,
+     "size": 30,
+     "tint": "#ffffff",
+     "mute": 0
+    },
+    {
+     "id": "ringwork",
+     "model": "ringwork_broken",
+     "layer": "hole",
+     "x": 0,
+     "y": 0,
+     "depth": 9,
+     "size": 80,
+     "tint": "#5d6078",
+     "mute": 0.6,
+     "turn": 270
+    },
+    {
+     "id": "lull",
+     "body": "Lull",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 98,
+     "y": 26,
+     "depth": 160,
+     "size": 7,
+     "tint": "#4c4a63",
+     "mute": 0.6
+    },
+    {
+     "id": "farewell",
+     "body": "Farewell",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -60,
+     "y": -34,
+     "depth": 140,
+     "size": 9,
+     "tint": "#5a4f78",
+     "mute": 0.6
+    }
+   ],
+   "homes": [
+    {
+     "id": "drift-near",
+     "x": 215,
+     "y": -120,
+     "radius": 25
+    },
+    {
+     "id": "drift-east",
+     "x": 340,
+     "y": 150,
+     "radius": 25
+    },
+    {
+     "id": "drift-south",
+     "x": 60,
+     "y": -350,
+     "radius": 25
+    },
+    {
+     "id": "drift-north",
+     "x": -120,
+     "y": 350,
+     "radius": 25
+    },
+    {
+     "id": "drift-west",
+     "x": -340,
+     "y": -60,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-near"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-near"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-east"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "oolm_warship",
+     "home": "drift-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "oolm_scout",
+     "home": "drift-west"
     }
    ],
    "encounters": []

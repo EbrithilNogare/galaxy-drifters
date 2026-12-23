@@ -275,7 +275,7 @@
     "startX": 70, "startY": 0, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
-    "hole": { "to": "drain", "radius": 15, "free": true },
+    "hole": { "to": "drain", "radius": 15, "free": true, "on": { "to": "leaving", "technology": "ember-map" } },
     "backdrop": [
       { "id": "hole",    "model": "hole_black", "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 30, "tint": "#ffffff", "mute": 0.0 },
       { "id": "crop",    "body": "Crop",    "model": "planet_rocky", "layer": "planets", "x": 95,  "y": 30,   "depth": 160, "size": 8, "tint": "#8a4f3c", "mute": 0.45 },
@@ -688,6 +688,49 @@
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "nursery" },
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "thread" },
       { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "thread" }
+    ],
+    "encounters": []
+  },
+  {
+    "id": "leaving", "name": "The Leaving", "star": "black hole", "zone": "void", "stationless": true,
+    "bodies": [
+      { "name": "Lull", "type": "rocky", "au": 0.5,  "period": 45.66, "l0": 160.0, "e": 0.02, "peri": 80.0 },
+      { "name": "Farewell",   "type": "gas",   "au": 0.82, "period": 95.9,  "l0": 300.0, "e": 0.03, "peri": 10.0 },
+      { "name": "The Wake",   "type": "belt",  "au": 1.0 }
+    ],
+    "backdropBodies": [],
+    "startX": 44, "startY": 34, "starX": 0, "starY": 0, "crossSeconds": 460, "orbitsTo": 1.0,
+    "stations": [],
+    "squeeze": 0.2, "skyReach": 20,
+    "hole": { "to": "swallow", "radius": 15, "free": true },
+    "backdrop": [
+      { "id": "hole",     "model": "hole_black",      "layer": "hole", "x": 0, "y": 0, "depth": 6, "size": 30, "tint": "#ffffff", "mute": 0.0 },
+      { "id": "ringwork", "model": "ringwork_broken", "layer": "hole", "x": 0, "y": 0, "depth": 9, "size": 80, "tint": "#5d6078", "mute": 0.6, "turn": 270 },
+      { "id": "lull",     "body": "Lull", "model": "planet_rocky", "layer": "planets", "x": 98,  "y": 26,  "depth": 160, "size": 7,  "tint": "#4c4a63", "mute": 0.6 },
+      { "id": "farewell", "body": "Farewell",   "model": "planet_gas",   "layer": "planets", "x": -60, "y": -34, "depth": 140, "size": 9,  "tint": "#5a4f78", "mute": 0.6 }
+    ],
+    "homes": [
+      { "id": "drift-near",  "x": 215,  "y": -120, "radius": 25 },
+      { "id": "drift-east",  "x": 340,  "y": 150,  "radius": 25 },
+      { "id": "drift-south", "x": 60,   "y": -350, "radius": 25 },
+      { "id": "drift-north", "x": -120, "y": 350,  "radius": 25 },
+      { "id": "drift-west",  "x": -340, "y": -60,  "radius": 25 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-near" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-near" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-east" },
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-south" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-north" },
+      { "class": "bigs", "kind": "crew", "foe": "oolm_warship", "home": "drift-west" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-west" },
+      { "class": "micro", "kind": "crew", "foe": "oolm_scout", "home": "drift-west" }
     ],
     "encounters": []
   },

@@ -116,5 +116,7 @@
   { "id": "senn-3", "system": "senn", "ore": "quartz", "x": 219, "y": -90, "rich": 1.25 },
   { "id": "senn-4", "system": "senn", "ore": "quartz", "x": 208, "y": -109, "rich": 1.25 },
   { "id": "senn-5", "system": "senn", "ore": "quartz", "x": 218, "y": -129, "rich": 1.25 },
-  { "id": "senn-6", "system": "senn", "ore": "quartz", "x": 240, "y": -129, "rich": 1.25 }
+  { "id": "senn-6", "system": "senn", "ore": "quartz", "x": 240, "y": -129, "rich": 1.25 },
+  { "id": "leaving-1", "system": "leaving", "ore": "pyrax", "x": 78, "y": 58, "rich": 2.0 },
+  { "id": "leaving-2", "system": "leaving", "ore": "voidglass", "x": 84, "y": -58, "rich": 2.0 }
 ]
