@@ -58,3 +58,5 @@ MonoBehaviour:
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
   - id: krett_scout
     model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
+  - id: krett_warship
+    model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}

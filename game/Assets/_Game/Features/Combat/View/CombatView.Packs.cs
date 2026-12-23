@@ -18,7 +18,7 @@ namespace GD.Features.Combat.View
 
         readonly System.Collections.Generic.Dictionary<(string, int), string> packNames = new System.Collections.Generic.Dictionary<(string, int), string>();
 
-        /// <summary>Whether this ship carries the name of its pack: the focused one of it, else the first; "Krett scout x3" while more than one is there and none is focused. The Sim says who flies together
+        /// <summary>Whether this ship carries the name of its pack: the focused one of it, else the strongest (the first of equals); "Krett scout x3" while more than one is there and none is focused, "Krett warship +2" when the others are of another kind. The Sim says who flies together
         /// (data/combat.json packReach).</summary>
         bool Speaks(Simulation sim, int id, Foe foe, Store<Fighter> fighters, out string name)
         {
@@ -27,14 +27,19 @@ namespace GD.Features.Combat.View
             packReach = packReach > 0f ? packReach : CombatTuning.Of(view.Data).PackReach / Ships.PixelsPerCell;
             var here = sim.World.Bodies.Get(id).Pos;
             var n = 1;
+            var mixed = false;
+            var strength = fighters.Get(id).HpMax;
             for (int other = 1; other < sim.World.NextId; other++)
             {
                 if (other == id || !fighters.Has(other) || !sim.World.Npcs.Has(other) || !view.Bodies.Of(other) || !foes.TryGetValue(sim.World.Npcs.Get(other).FoeId, out var kind) || kind.Pack != foe.Pack) continue;
                 if ((sim.World.Bodies.Get(other).Pos - here).Length > packReach) continue;
-                if (other < id || other == focused) return false;
+                var theirs = fighters.Get(other).HpMax;
+                if (other == focused || theirs > strength || theirs == strength && other < id) return false;
+                mixed |= kind.Id != foe.Id;
                 n++;
             }
-            if (n > 1 && !packNames.TryGetValue((foe.Id, n), out name)) packNames[(foe.Id, n)] = name = foe.Name + " x" + n;
+            var key = (foe.Id, mixed ? -n : n);
+            if (n > 1 && !packNames.TryGetValue(key, out name)) packNames[key] = name = foe.Name + (mixed ? " +" + (n - 1) : " x" + n);
             return true;
         }
         float packReach;

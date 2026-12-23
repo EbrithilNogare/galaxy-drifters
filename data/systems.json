@@ -327,6 +327,46 @@
     "encounters": []
   },
   {
+    "id": "trikk", "name": "Trikk", "star": "blue giant", "zone": "badlands",
+    "bodies": [
+      { "name": "Spall",      "type": "rocky", "au": 1.2, "period": 151.8, "l0": 120.0, "e": 0.02, "peri": 40.0 },
+      { "name": "Shiver",     "type": "gas",   "au": 2.8, "period": 541.0, "l0": 310.0, "e": 0.03, "peri": 150.0 },
+      { "name": "The Shards", "type": "belt",  "au": 3.6 }
+    ],
+    "backdropBodies": [],
+    "startX": 0, "startY": 360, "starX": 0, "starY": 0, "crossSeconds": 410, "orbitsTo": 1.0,
+    "stations": [
+      { "name": "Splinter Station", "body": "Spall", "model": "astation_krett", "x": 75, "y": 305, "cells": 110, "race": "krett" }
+    ],
+    "squeeze": 0.2, "skyReach": 20,
+    "backdrop": [
+      { "id": "sun",    "sun": "blue-giant", "layer": "planets", "x": -72, "y": 38, "depth": 190, "size": 26 },
+      { "id": "spall",  "body": "Spall",  "model": "planet_rocky", "layer": "planets", "x": 104, "y": -28, "depth": 160, "size": 8, "tint": "#4c6a78", "mute": 0.45 },
+      { "id": "shiver", "body": "Shiver", "model": "planet_gas",   "layer": "planets", "x": -118, "y": -22, "depth": 120, "size": 20, "tint": "#8ab8b4", "mute": 0.6 }
+    ],
+    "homes": [
+      { "id": "pack-west",  "x": -330, "y": 60,   "radius": 25 },
+      { "id": "guard-west", "x": -180, "y": -260, "radius": 25 },
+      { "id": "guard-south", "x": 130, "y": -330, "radius": 25 },
+      { "id": "pack-east",  "x": 350,  "y": -20,  "radius": 25 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-west" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-west" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-west" },
+      { "class": "bigs",  "kind": "crew", "foe": "krett_warship", "home": "guard-west" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "guard-west" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "guard-west" },
+      { "class": "bigs",  "kind": "crew", "foe": "krett_warship", "home": "guard-south" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "guard-south" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "guard-south" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-east" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-east" },
+      { "class": "micro", "kind": "crew", "foe": "krett_scout", "home": "pack-east" }
+    ],
+    "encounters": []
+  },
+  {
     "id": "shallows", "name": "The Shallows", "star": "orange dwarf", "zone": "haven",
     "bodies": [
       { "name": "Seam",         "type": "rocky", "au": 0.12, "period": 18.83, "l0": 75.0,  "e": 0.03, "peri": 40.0 },

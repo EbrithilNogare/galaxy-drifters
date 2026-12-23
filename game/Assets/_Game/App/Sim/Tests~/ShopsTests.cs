@@ -53,6 +53,7 @@ namespace GD.App.Sim.Tests
         {
             Assert.That(Above("Flint Station"), Is.EquivalentTo(new Dictionary<string, int> { ["thruster"] = 3, ["laser"] = 2, ["shield"] = 2, ["cargo"] = 2, ["pickup"] = 2 }));
             Assert.That(Above("Loom Station"), Is.EquivalentTo(new Dictionary<string, int> { ["repair"] = 3, ["generator"] = 2, ["heavy"] = 2, ["cargo"] = 2, ["pickup"] = 2, ["shield"] = 2 }));
+            Assert.That(Above("Splinter Station"), Is.EquivalentTo(new Dictionary<string, int> { ["laser"] = 3, ["shield"] = 3, ["heavy"] = 2, ["generator"] = 2, ["repair"] = 2, ["thruster"] = 2 }));
             Assert.That(Data.Get(Shop.Topic()).SelectMany(s => s.Items).Select(i => i.Mark), Is.All.LessThanOrEqualTo(3), "M4 is sold nowhere yet");
         }
 

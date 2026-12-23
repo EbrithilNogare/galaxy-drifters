@@ -9,7 +9,7 @@
     "ownerNames": [ { "id": "people", "text": "Earth's people" }, { "id": "nobody", "text": "Nobody" } ],
     "ruleTexts": [ { "id": "radiation", "text": "Radiation eats your shield. Your HP is safe." }, { "id": "dark", "text": "Dark: you see little, and so do they." }, { "id": "heat", "text": "Heat: your engines run slower here." } ],
     "ruleNames": [ { "id": "radiation", "text": "Radiation: shield drains" }, { "id": "dark", "text": "Dark: short sight" }, { "id": "heat", "text": "Heat: engines slow" } ],
-    "foeNames": [ { "id": "oru", "text": "Oru" }, { "id": "quiet", "text": "The Quiet One" }, { "id": "drone", "text": "Hush drone" }, { "id": "maxf", "text": "Wakeful leader" }, { "id": "bigs", "text": "Wakeful hunter" }, { "id": "kiter", "text": "Wakeful kiter" }, { "id": "mili", "text": "Wakeful raider" }, { "id": "krett_scout", "text": "Krett scout" }, { "id": "midt", "text": "mining crew" } ],
+    "foeNames": [ { "id": "oru", "text": "Oru" }, { "id": "quiet", "text": "The Quiet One" }, { "id": "drone", "text": "Hush drone" }, { "id": "maxf", "text": "Wakeful leader" }, { "id": "bigs", "text": "Wakeful hunter" }, { "id": "kiter", "text": "Wakeful kiter" }, { "id": "mili", "text": "Wakeful raider" }, { "id": "krett_warship", "text": "Krett warship" }, { "id": "krett_scout", "text": "Krett scout" }, { "id": "midt", "text": "mining crew" } ],
     "quietWords": [ { "id": "haven", "text": "weapons locked" } ],
     "foeWords": [ { "id": "frontier", "text": "calm until you shoot" }, { "id": "badlands", "text": "attack on sight" }, { "id": "void", "text": "attack on sight" } ],
     "foeWordsShort": [ { "id": "frontier", "text": "calm" }, { "id": "badlands", "text": "attack" }, { "id": "void", "text": "attack" } ],

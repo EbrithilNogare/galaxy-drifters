@@ -43,6 +43,13 @@ namespace GD.Features.Combat.View.Tests
             view.Draw();
             Assert.AreEqual("KRETT SCOUT X2", view.Marks.LabelOf(crews[0])?.Name?.ToUpperInvariant(), "a pack has one name");
             Assert.IsNull(view.Marks.LabelOf(crews[1]), "written once");
+            var (was, strong) = (fighters.Get(crews[1]).HpMax, 1000f);
+            sim.World.Npcs.Get(crews[1]).Foe = "krett_warship"; fighters.Get(crews[1]).HpMax = strong;
+            view.Draw();
+            Assert.AreEqual("KRETT WARSHIP +1", view.Marks.LabelOf(crews[1])?.Name?.ToUpperInvariant(), "the strongest speaks for a mixed pack");
+            Assert.IsNull(view.Marks.LabelOf(crews[0]));
+            sim.World.Npcs.Get(crews[1]).Foe = "krett_scout"; fighters.Get(crews[1]).HpMax = was;
+            view.Draw();
             Assert.AreEqual(CombatView.Passive.ToUpperInvariant(), view.Marks.LabelOf(crews[0]).Tag.ToUpperInvariant(), "Sol is Frontier: calm until you shoot");
             sim.World.Find<Place>().Get(1).Hostile = true;   // as in the Badlands, where they attack on sight
             view.Draw();

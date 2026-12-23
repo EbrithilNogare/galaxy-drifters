@@ -138,7 +138,7 @@ namespace GD.App.Sim.Tests
             Assert.That(field.Ores, Is.EqualTo(new[] { "aurelite", "cryonite" }));
             var star = new MapPlan(Data).Systems.Single(s => s.Id == "kilns");
             Assert.That((star.Galaxy, star.Name), Is.EqualTo(("ember", "The Kilns")));
-            Assert.That(Travel.Gates(Data, "kilns").Select(g => g.Target), Is.EqualTo(new[] { "swallow" }), "its other neighbour is not built");
+            Assert.That(Travel.Gates(Data, "kilns").Select(g => g.Target), Is.EquivalentTo(new[] { "swallow", "trikk" }));
             Assert.That((k.Start - k.Middle).Length, Is.LessThan(Chart.Radius(Data, k)), "the arrival is inside the circle");
             var sim = NewGame.Create(1, Data, out _, new SaveData { System = "kilns", X = k.Start.X, Y = k.Start.Y }, 0);
             sim.Step(600);

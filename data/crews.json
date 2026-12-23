@@ -13,5 +13,6 @@
   {"id": "earth-pilot-maxf", "class": "maxf", "kind": "pilot", "model": "crew_patrol", "color": "#2e3136", "accent": "#666b71"},
   {"id": "earth-traffic-maxf", "class": "maxf", "kind": "traffic", "model": "crew_patrol", "color": "#2e3136", "accent": "#666b71"},
   {"id": "krett-scout", "class": "micro", "foe": "krett_scout", "kind": "crew", "model": "krett_scout"},
+  {"id": "krett-warship", "class": "bigs", "foe": "krett_warship", "kind": "crew", "model": "krett_warship"},
   {"id": "mining-midt", "class": "midt", "kind": "crew", "model": "crew_miner", "color": "#6e4a2a", "accent": "#a8803f"}
 ]

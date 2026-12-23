@@ -459,7 +459,8 @@ window.GDD_DATA = {
    "archive": 10,
    "backMinutes": 60,
    "foes": [
-    "krett_scout"
+    "krett_scout",
+    "krett_warship"
    ],
    "places": [
     {
@@ -491,6 +492,37 @@ window.GDD_DATA = {
      "system": "swallow",
      "x": 420,
      "y": -330,
+     "archive": true
+    },
+    {
+     "id": "trikk-1",
+     "system": "trikk",
+     "x": -250,
+     "y": 260
+    },
+    {
+     "id": "trikk-2",
+     "system": "trikk",
+     "x": 240,
+     "y": 150
+    },
+    {
+     "id": "trikk-3",
+     "system": "trikk",
+     "x": -60,
+     "y": -60
+    },
+    {
+     "id": "trikk-4",
+     "system": "trikk",
+     "x": 290,
+     "y": -230
+    },
+    {
+     "id": "trikk-archive",
+     "system": "trikk",
+     "x": -440,
+     "y": -260,
      "archive": true
     }
    ]
@@ -820,6 +852,13 @@ window.GDD_DATA = {
    "model": "krett_scout"
   },
   {
+   "id": "krett-warship",
+   "class": "bigs",
+   "foe": "krett_warship",
+   "kind": "crew",
+   "model": "krett_warship"
+  },
+  {
    "id": "mining-midt",
    "class": "midt",
    "kind": "crew",
@@ -949,6 +988,26 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.3,
+   "pack": "krett",
+   "callSeconds": 12
+  },
+  {
+   "id": "krett_warship",
+   "class": "bigs",
+   "name": "Krett warship",
+   "color": "#8ce0c8",
+   "hull": 1000,
+   "shield": 0,
+   "dps": 70,
+   "antimatter": 3,
+   "guns": [
+    "laser",
+    "laser",
+    "laser",
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.6,
    "pack": "krett",
    "callSeconds": 12
   },
@@ -2965,6 +3024,26 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "krett_warship",
+   "drops": [
+    {
+     "resource": "boards",
+     "min": 4,
+     "max": 7
+    },
+    {
+     "resource": "lens",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "teeth",
+     "min": 2,
+     "max": 2
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -3146,6 +3225,10 @@ window.GDD_DATA = {
     {
      "id": "mili",
      "text": "Wakeful raider"
+    },
+    {
+     "id": "krett_warship",
+     "text": "Krett warship"
     },
     {
      "id": "krett_scout",
@@ -3808,6 +3891,28 @@ window.GDD_DATA = {
    ],
    "richMin": 1.5,
    "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
+  },
+  {
+   "id": "trikk",
+   "system": "trikk",
+   "rimGap": 50,
+   "count": 60,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "aurelite",
+    "copper"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.25,
+   "richMax": 1.75,
    "respawnSeconds": 20,
    "clearStation": 8,
    "clearShip": 14,
@@ -4915,6 +5020,22 @@ window.GDD_DATA = {
    "rich": 1
   },
   {
+   "id": "trikk-1",
+   "system": "trikk",
+   "ore": "aurelite",
+   "x": -45,
+   "y": 335,
+   "rich": 1.75
+  },
+  {
+   "id": "trikk-2",
+   "system": "trikk",
+   "ore": "copper",
+   "x": -40,
+   "y": 385,
+   "rich": 1.75
+  },
+  {
    "id": "swallow-1",
    "system": "swallow",
    "ore": "aurelite",
@@ -5384,6 +5505,44 @@ window.GDD_DATA = {
     {
      "module": "pickup",
      "mark": 2
+    }
+   ]
+  },
+  {
+   "id": "splinter",
+   "station": "Splinter Station",
+   "items": [
+    {
+     "module": "thruster",
+     "mark": 2
+    },
+    {
+     "module": "cargo",
+     "mark": 1
+    },
+    {
+     "module": "shield",
+     "mark": 3
+    },
+    {
+     "module": "generator",
+     "mark": 2
+    },
+    {
+     "module": "laser",
+     "mark": 3
+    },
+    {
+     "module": "heavy",
+     "mark": 2
+    },
+    {
+     "module": "repair",
+     "mark": 2
+    },
+    {
+     "module": "pickup",
+     "mark": 1
     }
    ]
   },
@@ -8783,6 +8942,193 @@ window.GDD_DATA = {
    ],
    "homes": [],
    "cast": [],
+   "encounters": []
+  },
+  {
+   "id": "trikk",
+   "name": "Trikk",
+   "star": "blue giant",
+   "zone": "badlands",
+   "bodies": [
+    {
+     "name": "Spall",
+     "type": "rocky",
+     "au": 1.2,
+     "period": 151.8,
+     "l0": 120,
+     "e": 0.02,
+     "peri": 40
+    },
+    {
+     "name": "Shiver",
+     "type": "gas",
+     "au": 2.8,
+     "period": 541,
+     "l0": 310,
+     "e": 0.03,
+     "peri": 150
+    },
+    {
+     "name": "The Shards",
+     "type": "belt",
+     "au": 3.6
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 0,
+   "startY": 360,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 410,
+   "orbitsTo": 1,
+   "stations": [
+    {
+     "name": "Splinter Station",
+     "body": "Spall",
+     "model": "astation_krett",
+     "x": 75,
+     "y": 305,
+     "cells": 110,
+     "race": "krett"
+    }
+   ],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "blue-giant",
+     "layer": "planets",
+     "x": -72,
+     "y": 38,
+     "depth": 190,
+     "size": 26
+    },
+    {
+     "id": "spall",
+     "body": "Spall",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 104,
+     "y": -28,
+     "depth": 160,
+     "size": 8,
+     "tint": "#4c6a78",
+     "mute": 0.45
+    },
+    {
+     "id": "shiver",
+     "body": "Shiver",
+     "model": "planet_gas",
+     "layer": "planets",
+     "x": -118,
+     "y": -22,
+     "depth": 120,
+     "size": 20,
+     "tint": "#8ab8b4",
+     "mute": 0.6
+    }
+   ],
+   "homes": [
+    {
+     "id": "pack-west",
+     "x": -330,
+     "y": 60,
+     "radius": 25
+    },
+    {
+     "id": "guard-west",
+     "x": -180,
+     "y": -260,
+     "radius": 25
+    },
+    {
+     "id": "guard-south",
+     "x": 130,
+     "y": -330,
+     "radius": 25
+    },
+    {
+     "id": "pack-east",
+     "x": 350,
+     "y": -20,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "guard-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "guard-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "guard-west"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "guard-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "guard-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "guard-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    }
+   ],
    "encounters": []
   },
   {
