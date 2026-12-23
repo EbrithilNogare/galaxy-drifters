@@ -17,7 +17,7 @@ namespace GD.Features.Jump.View
         /// <summary>How far away the camera is at the top (times the normal height), and how far ahead the ship runs, in its own lengths.</summary>
         const float Top = 8f, Ahead = 1f;
         /// <summary>A frame counts as at most this long: a slow one (the next system being built) skips nothing.</summary>
-        const float LongestFrame = .1f;
+        public const float LongestFrame = .1f;
         /// <summary>Seconds the ship takes to turn into the way it flies.</summary>
         const float Turning = .8f;
 

@@ -21,7 +21,7 @@ namespace GD.App.View
         SaveData basis, next;
         int player;
         JumpTuning tuning;
-        float at;
+        float left;   // seconds until the next system is built, counted as the flight counts them, so a slow device builds it at the flight's middle too
         bool froze, held;
 
         /// <summary>The save the jump leads to while the flash plays, else null.</summary>
@@ -47,7 +47,7 @@ namespace GD.App.View
                 try { next = Travel.After(data, sim, player, basis, e, DateTimeOffset.UtcNow.ToUnixTimeSeconds()); }
                 catch (Exception x) { next = null; Debug.LogWarning("jump: the next system's save could not be made (" + x.GetType().Name + "); the game goes on here"); }   // the type only: a message could hold a piece of the save
                 if (next == null) { if (froze) driver.Thaw(); froze = false; return; }
-                at = Time.unscaledTime + (e.Value != JumpFeature.Hole && tuning.LookJump == JumpFlight.Look ? tuning.Path.Half : tuning.FlashSeconds);
+                left = e.Value != JumpFeature.Hole && tuning.LookJump == JumpFlight.Look ? tuning.Path.Half : tuning.FlashSeconds;
                 DeviceSave.Hold(); held = true;   // the old system's game is not written over the jump while the flash plays
                 return;
             }
@@ -55,7 +55,7 @@ namespace GD.App.View
 
         void Update()
         {
-            if (next == null || Time.unscaledTime < at) return;
+            if (next == null || (left -= Mathf.Min(Time.unscaledDeltaTime, JumpFlight.LongestFrame)) > 0f) return;
             var save = next;
             next = null;
             Let();
