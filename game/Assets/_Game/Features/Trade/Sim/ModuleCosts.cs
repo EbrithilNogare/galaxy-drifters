@@ -8,11 +8,11 @@ namespace GD.Features.Trade.Sim
     /// (Core's <see cref="Hold"/>), salvage from Core's <see cref="Salvage"/>; Trade knows neither Mining nor Combat. A resource whose store does not exist counts as none held.</summary>
     public static class ModuleCosts
     {
-        /// <summary>The stock a resource is kept in on that ship, or null when its feature is not in the game (or the resource is an alien drop, which no store holds yet).</summary>
+        /// <summary>The stock a resource is kept in on that ship, or null when its feature is not in the game.</summary>
         public static Stock StockOf(World world, int ship, Resource resource)
         {
             if (resource.Src == Resource.Asteroid) return world.Find<Hold>() is { } holds && holds.Has(ship) ? holds.Get(ship).Items : null;
-            if (resource.Src == Resource.Salvage) return world.Find<Salvage>() is { } salvage && salvage.Has(ship) ? salvage.Get(ship).Items : null;
+            if (resource.Src == Resource.Salvage || resource.Src == Resource.Drop) return world.Find<Salvage>() is { } salvage && salvage.Has(ship) ? salvage.Get(ship).Items : null;
             return null;
         }
 

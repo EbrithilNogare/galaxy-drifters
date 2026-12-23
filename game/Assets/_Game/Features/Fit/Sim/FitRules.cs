@@ -44,7 +44,7 @@ namespace GD.Features.Fit.Sim
 
     /// <summary>The rules of fitting, ported from tools/ship-rules.js (place, remove, stats), plain functions over the data. A fitting is a list of <see cref="Placed"/>, each with the cell of its anchor
     /// (<see cref="ShipShape"/>: the inner grid floor by floor and row by row, then the engine slots, then the laser slots). Every check answers null when it is fine or the reason, in the words the Fit screen shows.</summary>
-    public sealed class FitRules
+    public sealed partial class FitRules
     {
         readonly Dictionary<string, ModuleKind> modules = new Dictionary<string, ModuleKind>();
         readonly Dictionary<int, Mark> marks = new Dictionary<int, Mark>();
@@ -102,7 +102,7 @@ namespace GD.Features.Fit.Sim
             var (f, x, y) = Where(shape, p.Cell);
             var (cf, cx, cy) = Where(shape, cell);
             var (w, h) = Size(p);
-            return cf == f && cx >= x && cx < x + w && cy >= y && cy < y + h;
+            return cf == f && cx >= x && cx < x + w && cy >= y && cy < y + h && modules[p.Module].Fills(cx - x, cy - y, p.Turned);
         }
 
         /// <summary>The index of the module that covers a cell, or -1.</summary>
@@ -125,7 +125,7 @@ namespace GD.Features.Fit.Sim
                 if (modules[fitting[i].Module].Kind != SlotKind.Inner) continue;
                 var (qf, qx, qy) = Where(shape, fitting[i].Cell);
                 var (qw, qh) = Size(fitting[i]);
-                if (qf == f && qx < x + w && x < qx + qw && qy < y + h && y < qy + qh) found.Add(i);
+                if (qf == f && Share(p, x, y, w, h, fitting[i], qx, qy, qw, qh)) found.Add(i);
             }
             return found;
         }
@@ -185,14 +185,14 @@ namespace GD.Features.Fit.Sim
             if (p.Turned || !modules.TryGetValue(p.Module, out var kind) || kind.Kind != SlotKind.Inner || !shape.Has(SlotKind.Inner, p.Cell)) return first;
             var (f, cx, cy) = Where(shape, p.Cell);
             var (w, h) = Size(p);
-            for (var turned = 0; turned < (w == h ? 1 : 2); turned++)
+            for (var turned = 0; turned < (w == h && kind.Cells == null ? 1 : 2); turned++)
             {
                 var (tw, th) = turned == 0 ? (w, h) : (h, w);
                 for (var v = 0; v < th; v++)
                     for (var u = 0; u < tw; u++)
                     {
                         int x = cx - u, y = cy - v;
-                        if (x < 0 || y < 0 || (u == 0 && v == 0 && turned == 0)) continue;
+                        if (x < 0 || y < 0 || (u == 0 && v == 0 && turned == 0) || !kind.Fills(u, v, turned == 1)) continue;
                         copy = new List<Placed>(next);
                         if (Put(shape, stock, copy, new Placed(p.Module, p.Mark, shape.W * shape.H * f + y * shape.W + x, turned == 1)) != null || copy.Count != next.Count + 1) continue;   // only free places: a swap is the plain try above
                         next.Clear(); next.AddRange(copy);
@@ -267,7 +267,7 @@ namespace GD.Features.Fit.Sim
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];
-            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0;
+            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0, shard = 0, prism = 0;
             int used = 0;
             foreach (var p in fitting)
             {
@@ -275,17 +275,18 @@ namespace GD.Features.Fit.Sim
                 var factor = marks[p.Mark].FactorFor(kind);
                 var (w, h) = Size(p);
                 use += kind.Use * (kind.Grows ? w * h : 1);
-                if (kind.Kind == SlotKind.Inner) used += w * h;
+                if (kind.Kind == SlotKind.Inner) used += kind.Cells?.Count ?? w * h;
                 shield += kind.Of("shield") * factor; regen += kind.Of("regen") * factor; dps += kind.Of("dps") * factor; thrust += kind.Of("thrust") * factor;
                 gunLevels += kind.Of("dps") * factor * p.Mark;
                 cargo += kind.Of("cargo") * factor; repair += kind.Of("repair") * factor; power += kind.Of("power") * factor; energy += kind.Of("energy") * factor; pickup += kind.Of("pickup") * factor;
                 cloak = Math.Max(cloak, kind.Of("cloak") * factor);   // two hide no longer than one
+                shard += kind.Of("shard") * factor; prism = Math.Max(prism, kind.Of("prism") * factor);   // two plates send no more back than one
                 robot = Math.Max(robot, kind.Of("robot") * factor);   // one robot flies, however many are fitted
             }
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Cloak = cloak, Robot = robot, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
                 Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,

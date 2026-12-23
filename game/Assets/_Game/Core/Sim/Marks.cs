@@ -46,8 +46,8 @@ namespace GD.Core.Sim
             return null;
         }
 
-        /// <summary>How many cells wide and high a module of this kind takes at this mark (1 × 1 unless it grows).</summary>
-        public (int w, int h) SizeFor(ModuleKind kind) => kind.Grows ? (W, H) : (1, 1);
+        /// <summary>How many cells wide and high a module of this kind takes at this mark (1 × 1 unless it grows or has a shape of its own: then the box round it).</summary>
+        public (int w, int h) SizeFor(ModuleKind kind) => kind.Grows ? (W, H) : (kind.BoxW, kind.BoxH);
 
         /// <summary>What the module's output is multiplied by at this mark: its own <see cref="ModuleKind.Factors"/> when it has them (a mark past the last one takes the last), else <see cref="Grow"/> or <see cref="Mult"/>.</summary>
         public float FactorFor(ModuleKind kind) => kind.Factors != null ? kind.Factors[System.Math.Min(Number, kind.Factors.Count) - 1] : kind.Grows ? Grow : Mult;

@@ -425,6 +425,11 @@ MonoBehaviour:
     model: {fileID: -3549473389007484678, guid: b39db406851688349b98202132ab924b, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Gun Shard
+    path: Gear/gun_shard.glb
+    model: {fileID: 5063448774607488102, guid: b95f8c4ef1c4e29fcf4d4e6a867691a9, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Cargo 1x1
     path: Gear/module_cargo_1x1.glb
     model: {fileID: -7486128472747467664, guid: 40a9631e58c1dcc4494476dbbd5c1196, type: 3}
@@ -473,6 +478,11 @@ MonoBehaviour:
     name: Module Pickup 1x1
     path: Gear/module_pickup_1x1.glb
     model: {fileID: -2801171182344570587, guid: e02241bd1d067984aa45b4be8e7c24fb, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Module Prism 2x2
+    path: Gear/module_prism_2x2.glb
+    model: {fileID: 7027742454281778708, guid: 8dd245c247682493cdc608e8b7520420, type: 3}
     parts: {fileID: 0}
   - group: Gear
     name: Module Repair 1x1

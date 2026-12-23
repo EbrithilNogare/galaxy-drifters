@@ -15,9 +15,9 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 - **Paint:** each owned ship wears a paint (`ships[].paint` in the save, `steel` at first): see Paints below.
 
 ### Three places for modules
-- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned.
+- **Inner grid:** Shield, Generator, Cargo, Repair Bot, Pickup Booster. Modules may be turned. An alien module may be no rectangle (`cells` in `modules.json`): the Krett **Prism Plate** is an L of three cells with two ways round, and another module may stand in its corner.
 - **Engine slots:** below the bottom row of each floor, not part of the grid. Only Thrusters. A thruster flame shows only on a slot with a module.
-- **Laser slots:** on the outside, only lasers (Pulse, Heavy). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
+- **Laser slots:** on the outside, only lasers (Pulse, Heavy, and the Krett Shard Laser). Each slot is a hexagonal mount on the model (anchor `laser_<n>`) and shows the gun model of its module, nothing when empty.
 
 ### Fit screen
 - The real 3D model seen nearly from above (`data/fit.json` `viewAngle`, 80°). Keys at the left, top down: Hull, then the highest floor down to 1 (a one-floor ship: Hull, 1); never lower than a finger's tap on a phone.
@@ -65,6 +65,6 @@ The 11 ship classes, the modules, fitting, power and the garage. Numbers: `data/
 
 ## Planned
 - **Side-thread paints:** Wakeful red and Hush are in the data and shown locked; the last mission of their thread (`09-world.md`) will give them (Missions does not yet).
-- **Alien modules** (`09-world.md`): odd shapes on the same grid, bought at alien home systems for Lode plus a drop.
+- **More alien modules** (`09-world.md`): two each for the Wenna, Oolm and Tesk, bought at their home systems for Lode plus their drop.
 - Shops for M4, only at far stations.
 - The ship sizes of Nano to Mid Transporter and Max came from the user; the others and all prices from Mid up are first AI values, to be tuned with `node tools/balance.js`.

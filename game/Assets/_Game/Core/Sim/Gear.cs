@@ -17,6 +17,8 @@ namespace GD.Core.Sim
         public float Cloak;
         /// <summary>Above 0: a mining robot is fitted.</summary>
         public float Robot;
+        /// <summary>The damage a second its split beams (Shard Laser) do to a second enemy, and the share of laser damage taken that goes back to who shot (Prism Plate, 0.2 = a fifth); 0 with none.</summary>
+        public float Shard, Prism;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
@@ -24,6 +26,8 @@ namespace GD.Core.Sim
             h = SimHash.Mix(SimHash.Mix(h, (SimHash.Bits(s.Dps) << 32) | SimHash.Bits(s.RepairBoost)), SimHash.Bits(s.GunLevel));
             if (s.Cloak != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Cloak));
             if (s.Robot != 0f) h = SimHash.Mix(h, ~(ulong)SimHash.Bits(s.Robot));
+            if (s.Shard != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Shard) * 31UL);
+            if (s.Prism != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Prism) * 131UL);
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 

@@ -70,6 +70,8 @@ namespace GD.Features.Combat.Sim
         public int Call;
         /// <summary>Unit vector from this ship toward whoever hit it last, and whether its shield still had points then.</summary>
         public Vec2 HitDir;
+        /// <summary>The second enemy this ship's beam splits to this tick (a Shard Laser), 0: none. Not hashed: it follows from the rest.</summary>
+        public int Split;
         public bool HitShield;
 
         internal static ulong Hash(ulong h, in Fighter f)

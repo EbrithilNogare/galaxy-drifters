@@ -673,6 +673,7 @@ window.GDD_DATA = {
    "beamOff": 0.2,
    "keepShare": 0.6,
    "packReach": 1280,
+   "shardReach": 400,
    "packPatience": 60,
    "wreckPerCell": 2,
    "wreckSize": 6,
@@ -3758,6 +3759,81 @@ window.GDD_DATA = {
    },
    "needs": {},
    "note": "Flies out and picks up nearby rocks by itself."
+  },
+  {
+   "id": "shard",
+   "name": "Shard Laser",
+   "model": "gun_shard",
+   "cat": "laser",
+   "slot": "outer",
+   "price": 900,
+   "use": 3,
+   "out": {
+    "dps": 20,
+    "shard": 10
+   },
+   "needs": {
+    "1": {
+     "teeth": 5
+    },
+    "2": {
+     "teeth": 10
+    },
+    "3": {
+     "teeth": 20
+    },
+    "4": {
+     "teeth": 40
+    }
+   },
+   "note": "Its beam splits: half of it jumps to a second enemy near the first."
+  },
+  {
+   "id": "prism",
+   "name": "Prism Plate",
+   "model": "module_prism_2x2",
+   "cat": "defense",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "price": 2500,
+   "use": 3,
+   "out": {
+    "prism": 0.1
+   },
+   "factors": [
+    1,
+    1.5,
+    2,
+    2.5
+   ],
+   "needs": {
+    "1": {
+     "teeth": 10
+    },
+    "2": {
+     "teeth": 20
+    },
+    "3": {
+     "teeth": 30
+    },
+    "4": {
+     "teeth": 60
+    }
+   },
+   "note": "Sends a fifth of the laser damage you take back to who shot."
   }
  ],
  "orefield": [
@@ -5513,12 +5589,12 @@ window.GDD_DATA = {
    "station": "Splinter Station",
    "items": [
     {
-     "module": "thruster",
-     "mark": 2
+     "module": "shard",
+     "mark": 3
     },
     {
-     "module": "cargo",
-     "mark": 1
+     "module": "prism",
+     "mark": 3
     },
     {
      "module": "shield",
@@ -5541,8 +5617,8 @@ window.GDD_DATA = {
      "mark": 2
     },
     {
-     "module": "pickup",
-     "mark": 1
+     "module": "thruster",
+     "mark": 2
     }
    ]
   },

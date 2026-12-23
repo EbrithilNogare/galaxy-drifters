@@ -23,7 +23,10 @@ namespace GD.App.Sim.Tests
         {
             var shops = Data.Get(Shop.Topic());
             Assert.That(shops.Select(s => s.Station), Is.Unique, "one entry for each station");
-            foreach (var s in shops) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
+            foreach (var s in shops.Where(s => s.Station != "Splinter Station")) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
+            var home = shops.Single(s => s.Station == "Splinter Station").Items.Select(i => i.Module).ToArray();   // the Krett home sells its own two for two of ours
+            Assert.That(home, Has.Length.EqualTo(8).And.Unique);
+            Assert.That(home.Except(Types), Is.EquivalentTo(new[] { "shard", "prism" }));
             var stations = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Select(t => t.Name).ToList();
             Assert.That(stations, Is.SupersetOf(shops.Select(s => s.Station)), "every shop belongs to a station of the data");
         }
@@ -53,7 +56,7 @@ namespace GD.App.Sim.Tests
         {
             Assert.That(Above("Flint Station"), Is.EquivalentTo(new Dictionary<string, int> { ["thruster"] = 3, ["laser"] = 2, ["shield"] = 2, ["cargo"] = 2, ["pickup"] = 2 }));
             Assert.That(Above("Loom Station"), Is.EquivalentTo(new Dictionary<string, int> { ["repair"] = 3, ["generator"] = 2, ["heavy"] = 2, ["cargo"] = 2, ["pickup"] = 2, ["shield"] = 2 }));
-            Assert.That(Above("Splinter Station"), Is.EquivalentTo(new Dictionary<string, int> { ["laser"] = 3, ["shield"] = 3, ["heavy"] = 2, ["generator"] = 2, ["repair"] = 2, ["thruster"] = 2 }));
+            Assert.That(Above("Splinter Station"), Is.EquivalentTo(new Dictionary<string, int> { ["shard"] = 3, ["prism"] = 3, ["laser"] = 3, ["shield"] = 3, ["heavy"] = 2, ["generator"] = 2, ["repair"] = 2, ["thruster"] = 2 }));
             Assert.That(Data.Get(Shop.Topic()).SelectMany(s => s.Items).Select(i => i.Mark), Is.All.LessThanOrEqualTo(3), "M4 is sold nowhere yet");
         }
 

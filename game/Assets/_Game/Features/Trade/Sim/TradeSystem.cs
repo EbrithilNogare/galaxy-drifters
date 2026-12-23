@@ -21,10 +21,6 @@ namespace GD.Features.Trade.Sim
             this.data = data;
             tuning = TradeTuning.Of(data);
             startLode = StartKit.Of(data).Lode;
-            foreach (var m in data.Get(ModuleKind.Topic()))
-                for (var mark = 1; mark <= 9; mark++)
-                    foreach (var (resource, _) in m.Needs(mark))
-                        if (Resource.Find(data, resource).Src == Resource.Drop) throw new DataException(new[] { $"modules.json: {m.Id} M{mark} needs \"{resource}\", an alien drop: no store holds it, so it could never be bought (ore or salvage only)" });
         }
 
         public void AddStores(World world)

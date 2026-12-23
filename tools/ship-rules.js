@@ -17,11 +17,11 @@
   const key = p => p.id + ':' + p.m;
 
   /** [w, h] in cells. Only growing modules get bigger. */
-  const sizeOf = (id, m) => MODULE[id].grows ? MARK[m].size : [1, 1];
+  const sizeOf = (id, m) => { const c = MODULE[id].cells; return MODULE[id].grows ? MARK[m].size : c ? [Math.max(...c.map(p => p[0])) + 1, Math.max(...c.map(p => p[1])) + 1] : [1, 1]; };
   /** What a module's output is multiplied by at a mark: the module's own `factors` (one number per mark; the Thruster has them, since thrust is the whole speed), else the mark's grow or mult. */
   const outputFactor = (id, m) => { const own = MODULE[id].factors; return own ? own[Math.min(m, own.length) - 1] : MODULE[id].grows ? MARK[m].grow : MARK[m].mult; };
   const outOf = (id, m) => Object.fromEntries(Object.entries(MODULE[id].out).map(([k, v]) => [k, v * outputFactor(id, m)]));
-  const useOf = (id, m) => { const [w, h] = sizeOf(id, m); return MODULE[id].use * w * h; };
+  const useOf = (id, m) => { const [w, h] = sizeOf(id, m); return MODULE[id].use * (MODULE[id].grows ? w * h : 1); };
   const needsOf = (id, m) => MODULE[id].needs[m] || {};
   const cargoUsed = st => Object.values(st.cargo).reduce((a, n) => a + n, 0);
   const modulePrice = (id, m) => MODULE[id].price * MARK[m].price;
@@ -42,6 +42,7 @@
   const free = (st, shipId, k) => (st.stock[k] || 0) - usedIn(setupOf(st, shipId), k);
 
   function cellsOf(p) {
+    const own = MODULE[p.id].cells; if (own) return own.map(([x, y]) => p.rot ? [p.x + y, p.y + x] : [p.x + x, p.y + y]);
     let [w, h] = sizeOf(p.id, p.m); if (p.rot) [w, h] = [h, w];
     const out = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out.push([p.x + x, p.y + y]);
     return out;

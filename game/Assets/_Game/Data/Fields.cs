@@ -56,6 +56,20 @@ namespace GD.Data
             return result;
         }
 
+        /// <summary>An array of pairs of whole numbers: <c>[[0, 0], [0, 1]]</c>.</summary>
+        public (int a, int b)[] Pairs(string name)
+        {
+            var items = Take(name).Items;
+            var result = new (int, int)[items.Count];
+            for (int i = 0; i < result.Length; i++)
+            {
+                var pair = items[i].Items;
+                if (pair.Count != 2) throw Bad(name, $"item {i} has {pair.Count} numbers, must be 2");
+                result[i] = (pair[0].AsInt(), pair[1].AsInt());
+            }
+            return result;
+        }
+
         /// <summary>An array of numbers.</summary>
         public float[] Floats(string name)
         {

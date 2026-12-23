@@ -198,7 +198,7 @@ namespace GD.Features.Combat.Sim
 
             var here = world.Bodies.Get(id).Pos;
             var was = f.Beaming;
-            f.Beaming = false;
+            f.Beaming = false; f.Split = 0;
             var phase = f.Cycle;   // where in the burst-and-rest cycle this tick is; it counts on every tick, firing or not, so toggling the guns cannot skip the rest
             f.Cycle = (f.Cycle + 1) % cycleTicks;
             if (world.Npcs.Has(id)) Think(sim, id, ref f, here);
@@ -214,7 +214,9 @@ namespace GD.Features.Combat.Sim
                 f.Beaming = true;
                 Cloaked.End(world, id);
                 if (!was) { f.Shots++; sim.Emit(new Event(Combat.Shot, id, f.Target, value: f.Dps * beamBoost * onTicks * Simulation.Dt)); }
-                Hit(sim, f.Target, id, f.Dps * beamBoost * Simulation.Dt, to.Length > 1e-4f ? to * (-1f / to.Length) : new Vec2(0, 1));
+                Beam(sim, id, f.Target, f.Dps, to);
+                var shard = world.Ships.Has(id) && world.Stats.Has(id) ? world.Stats.Get(id).Shard : 0f;
+                if (shard > 0f && (f.Split = Second(world, id, f.Target)) != 0) Beam(sim, id, f.Split, shard, world.Bodies.Get(f.Split).Pos - world.Bodies.Get(f.Target).Pos);
             }
         }
 

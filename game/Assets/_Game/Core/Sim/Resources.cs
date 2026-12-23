@@ -54,6 +54,11 @@ namespace GD.Core.Sim
         public bool Grows { get; }
         /// <summary>Its 3D model under Art/Models (the Fit screen's pictures); a module that grows adds its size, "_1x2".</summary>
         public string Model { get; }
+        /// <summary>Optional: the cells it fills (x across, y down; (0, 0) always among them) when it is no rectangle: the alien modules. One that has them never grows; turned, x and y change places. null: a rectangle.</summary>
+        public IReadOnlyList<(int x, int y)> Cells { get; }
+        /// <summary>How many cells wide and high the box round <see cref="Cells"/> is.</summary>
+        public int BoxW { get; } = 1;
+        public int BoxH { get; } = 1;
         /// <summary>What it does, one sentence (the Fit screen shows it while the module is in hand).</summary>
         public string Note { get; }
         /// <summary>Where it can be fitted.</summary>
@@ -71,6 +76,12 @@ namespace GD.Core.Sim
             Factors = f.Has("factors") ? f.Floats("factors") : null;
             Grows = f.Has("grows") && f.Bool("grows");
             Model = f.String("model");
+            if (f.Has("cells"))
+            {
+                var cells = CellsOf(f);
+                Cells = cells;
+                foreach (var (x, y) in cells) { BoxW = System.Math.Max(BoxW, x + 1); BoxH = System.Math.Max(BoxH, y + 1); }
+            }
             needs = f.NumberMaps("needs");
             Note = f.String("note");
             if (Price < 0 || Price > 100_000) throw f.Bad("price", $"is {Price}, must be 0 to 100000");
@@ -91,6 +102,28 @@ namespace GD.Core.Sim
                 foreach (var pair in mark.Value)
                     if (!(pair.Value >= 1 && pair.Value <= 1000000) || pair.Value != System.Math.Floor(pair.Value)) throw f.Bad("needs", $"M{number} {pair.Key}: {pair.Value} must be a whole number from 1 to 1000000");
             }
+        }
+
+        List<(int x, int y)> CellsOf(Fields f)
+        {
+            var cells = new List<(int x, int y)>();
+            foreach (var c in f.Pairs("cells"))
+            {
+                if (c.a < 0 || c.b < 0 || c.a > 3 || c.b > 3 || cells.Contains(c)) throw f.Bad("cells", $"[{c.a}, {c.b}] must be a cell from 0 to 3, each once");
+                cells.Add(c);
+            }
+            if (!cells.Contains((0, 0))) throw f.Bad("cells", $"must have the cell [0, 0]: it is where the module is put");
+            if (Grows || Slot != "inner") throw f.Bad("cells", $"are for a module inside the ship that does not grow");
+            return cells;
+        }
+
+        /// <summary>Does it fill that cell of its box?</summary>
+        public bool Fills(int x, int y, bool turned)
+        {
+            if (Cells == null) return true;
+            var cell = turned ? (y, x) : (x, y);
+            foreach (var c in Cells) if (c == cell) return true;
+            return false;
         }
 
         /// <summary>The model of this module at a size (w × h cells) and mark: one that grows has its own for the size ("_1x2"), and the top mark has one of its own above that ("_2x2_m4", decisions 2026-12-16).</summary>

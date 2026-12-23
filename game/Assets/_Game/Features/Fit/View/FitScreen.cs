@@ -195,7 +195,7 @@ namespace GD.Features.Fit.View
             if (sent)
             {
                 sent = false;
-                if (!landed) { marks?.Hold(null, null, false); picture?.Render(); }
+                if (!landed) { marks?.Hold(null, null, 0f); picture?.Render(); }
                 return;
             }
             ui++;

@@ -3,7 +3,7 @@
 # Level lamps use the materials level_1..level_4: the game lights the first <level> of them.
 import math
 from kit import part_def
-from shipkit import hexagon, _gun, _thruster, gdd
+from shipkit import hexagon, blade, _gun, _thruster, gdd
 from catalog import draw
 
 H = .65   # the tallest a module may be: the 5 m floor height, less a gap
@@ -338,15 +338,57 @@ def _robot(b):
             b.box(.05 + .1 * s, .0, Z, .05, .4, .09, 'metal_mid')                             # the rails it rests on
         b.box(.05, -.3, Z, .3, .05, .1, 'metal_dark')                                        # the stop behind its nozzles
 
+# ---- Prism Plate (Krett): a fan of crystal mirrors over an L of three cells; the cell at the front right (+x, +y) stays empty
+def _facet(b, angle, r0, r1, w, z, h, dark=False):
+    """A crystal blade out of the elbow along angle: narrow at the root, widest at a third, sharp at the tip; its two facets meet in a ridge that falls to the tip."""
+    c, s = math.cos(angle), math.sin(angle)
+    def at(r, side): return (c * r - s * side, s * r + c * side)
+    mid = r0 + (r1 - r0) * .38
+    a, l, t, r = at(r0, 0), at(mid, w / 2), at(r1, 0), at(mid, -w / 2)
+    m = c * mid, s * mid
+    lo, hi = ('krett_1', 'krett_2') if dark else ('krett_2', 'krett_3')
+    top = [(*a, z + h * .55), (*l, z + .05), (*t, z + .04), (*r, z + .05), (*m, z + h)]
+    base = [(*a, z), (*l, z), (*t, z), (*r, z)]
+    v = [b.vert(p) for p in base + top]
+    for f, k in (((4, 8, 5), hi), ((8, 6, 5), hi), ((4, 7, 8), lo), ((8, 7, 6), lo),
+                 ((0, 4, 5, 1), 'krett_1'), ((1, 5, 6, 2), 'krett_1'), ((2, 6, 7, 3), 'krett_1'), ((3, 7, 4, 0), 'krett_1'), ((0, 1, 2, 3), 'krett_1')): b.face([v[i] for i in f], k)
+
+def _prism_skid(b):
+    """The shared skid, cut to the L."""
+    e, g = .97, .03
+    with b.flat(): b.prism([(-e, -e), (e, -e), (e, -g), (-g, -g), (-g, e), (-e, e)], 0, Z, 'metal_dark', top='deck_plate')
+    for x, y in ((.9, -.9), (.9, -.1), (-.1, .9), (-.9, .9)):
+        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
+    b.box(-.8, -.9, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
+    for k in range(4): _rect(b, -.89 + k * .06, -.9, Z + .096, .04, .045, 'level_%d' % (k + 1))
+
+def _prism(b):
+    ox, oy = -.26, -.26                                                        # the elbow the fan grows from
+    with b.flat():                                                             # a dark tray with a lit seam: the fan lies in it like a jewel
+        e, g = .9, -.1
+        b.prism([(-.82, -.68), (e, -.68), (e, g - .06), (g - .06, g - .06), (g - .06, e), (-.82, e)], Z, .075, 'krett_1', inset=.02)
+    for x, y, sx, sy in ((.38, -.16, .92, .022), (-.16, .38, .022, .92)): _rect(b, x, y - .035 if sx > sy else y, .082, sx, sy, 'krett_glow') if sx > sy else _rect(b, x - .035, y, .082, sx, sy, 'krett_glow')
+    with b.at((ox, oy, 0)), b.allow_clip():
+        for deg, r1, w, h, dark in ((93, 1.13, .34, .3, 0), (117, 1.02, .36, .36, 1), (150, .62, .34, .3, 0), (186, .54, .32, .34, 1), (225, .56, .34, .3, 0), (264, .42, .3, .34, 1), (300, .5, .32, .3, 0), (333, .98, .36, .36, 1), (357, 1.13, .34, .3, 0)):
+            _facet(b, math.radians(deg), .1, r1, w, .07, h, dark)
+        for deg, r1, w in ((105, .62, .2), (168, .42, .18), (225, .46, .2), (282, .36, .18), (345, .62, .2)):   # the inner crown, standing on the outer blades
+            _facet(b, math.radians(deg), .06, r1, w, .2, .32, 0)
+    b.prism(hexagon(.17, ox, oy), Z, .46, 'metal_dark', top='metal_mid', inset=.03)
+    b.prism(hexagon(.1, ox, oy), .46, .52, 'krett_1', top='krett_glow', inset=.02)
+    b.box(.72, -.76, Z, .16, .2, .13, 'metal_mid', top='metal_light', inset=.02)      # the clamps that hold an alien thing on a human plate
+    b.box(-.86, .72, Z, .12, .16, .13, 'metal_mid', top='metal_light', inset=.02)
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
-           'robot': {(1, 1): _robot}}
+           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}}
 
 def module(kind, w, d, m4=False):
     def f(b):
-        _skid(b, w, d)
+        if kind == 'prism': _prism_skid(b)
+        else: _skid(b, w, d)
         MODULES[kind]['m4' if m4 else (w, d)](b)
     return f
 
@@ -359,12 +401,33 @@ def _heavy(g):
     for t in (.4, .62, .84):
         g.lathe((0, t, .18), (0, t + .06, .18), [(0, .12), (1, .12)], 6, 'metal_dark')
 
+def _shard(g):
+    """Shard Laser (Krett): the human mount, two broad crystal blades that part like a tongue, a mint seam between them."""
+    g.prism(hexagon(.3), 0, .16, 'metal_dark', top='metal_mid', inset=.05)
+    g.box(0, -.23, .1, .36, .12, .15, 'metal_mid', top='metal_light', inset=.01)
+    def ridge(pts, z0, z1, lo, hi):
+        """A crystal blade from its outline [root, outer edge, tip, inner edge]; the ridge runs from the root to the tip."""
+        r, o, p, n = pts
+        m = (r[0] * .45 + p[0] * .15 + (o[0] + n[0]) * .2, r[1] * .45 + p[1] * .15 + (o[1] + n[1]) * .2)
+        v = [g.vert((x, y, z0)) for x, y in pts] + [g.vert((x, y, z0 + .05)) for x, y in pts] + [g.vert((*m, z1))]
+        flip = (o[0] - r[0]) * (p[1] - r[1]) - (o[1] - r[1]) * (p[0] - r[0]) < 0
+        for f, k in (((4, 5, 8), lo), ((5, 6, 8), lo), ((6, 7, 8), hi), ((7, 4, 8), hi), ((0, 1, 5, 4), 'krett_1'), ((1, 2, 6, 5), 'krett_1'), ((2, 3, 7, 6), 'krett_1'), ((3, 0, 4, 7), 'krett_1'), ((3, 2, 1, 0), 'krett_1')):
+            g.face([v[i] for i in (f[::-1] if flip else f)], k)
+    with g.allow_clip():
+        for s in (-1, 1):
+            ridge([(s * .05, -.12), (s * .3, .28), (s * .24, 1.15), (s * .045, .5)], .12, .36, 'krett_2', 'krett_3')     # the fork
+            ridge([(s * .12, .06), (s * .4, .02), (s * .47, -.42), (s * .2, -.16)], .1, .28, 'krett_1', 'krett_2')      # the splinter swept back
+            ridge([(s * .2, .2), (s * .36, .3), (s * .42, .72), (s * .26, .46)], .1, .22, 'krett_2', 'krett_3')         # a small one grown beside the fork
+        g.box(0, .2, .14, .06, .62, .1, 'krett_1', top='krett_glow')
+        g.prism(hexagon(.09, 0, -.05), .16, .37, 'metal_dark', top='krett_glow', inset=.02)
+
 for kind in MODULES:
     grows = next(m for m in gdd('modules') if m['id'] == kind).get('grows')
-    for w, d in (dict.fromkeys(tuple(m['size']) for m in gdd('marks')) if grows else [(1, 1)]):
+    for w, d in (dict.fromkeys(tuple(m['size']) for m in gdd('marks')) if grows else MODULES[kind]):
         draw('module_%s_%dx%d' % (kind, w, d), 'module', module(kind, w, d))
     if grows: draw('module_%s_2x2_m4' % kind, 'module', module(kind, 2, 2, True))     # the top mark has its own machine
 draw('gun_laser', 'gun', lambda b: b.place(part_def('gun', _gun)))
 draw('gun_heavy', 'gun', lambda b: b.place(part_def('gun_heavy', _heavy)))
+draw('gun_shard', 'gun', lambda b: b.place(part_def('gun_shard', _shard)))
 draw('robot_miner', 'miner', _crab)
 draw('thruster', 'thruster', lambda b: b.place(part_def('thruster', _thruster)))

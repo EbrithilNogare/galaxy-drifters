@@ -227,7 +227,7 @@ namespace GD.Features.Trade.Tests
         }
 
         [Test]
-        public void AModuleCostThatIsNotAWholePositiveAmountOfOreOrSalvageOnAKnownMarkIsRefusedWhenTheDataLoads()
+        public void AModuleCostThatIsNotAWholePositiveAmountOfOreSalvageOrADropOnAKnownMarkIsRefusedWhenTheDataLoads()
         {
             foreach (var (from, to, words) in new[] { ("{\"cryonite\":200}", "{\"cryonite\":-1}", "-1"), ("{\"cryonite\":200}", "{\"cryonite\":0}", "0"), ("{\"cryonite\":200}", "{\"cryonite\":0.5}", "0.5"),
                 ("{\"cryonite\":200}", "{\"cryonite\":1e10}", "whole number"), ("\"3\":{\"cryonite\":200}", "\"three\":{\"cryonite\":200}", "mark number"), ("\"3\":{\"cryonite\":200}", "\"12\":{\"cryonite\":200}", "mark number"), ("{\"cryonite\":200}", "{\"cryonite\":200.5}", "whole number") })
@@ -240,8 +240,7 @@ namespace GD.Features.Trade.Tests
             }
             var drop = AppSimTests.RepoFiles();
             drop["modules"] = drop["modules"].Replace("{\"cryonite\":200}", "{\"teeth\":200}");
-            var no = Assert.Throws<GD.Data.DataException>(() => new Simulation(1, new TradeSystem(GD.Data.DataSet.Load(drop, FeatureList.Topics()))));
-            Assert.That(no.Message, Does.Contain("alien drop"), "no store holds a drop, so it could never be bought");
+            Assert.DoesNotThrow(() => new Simulation(1, new TradeSystem(GD.Data.DataSet.Load(drop, FeatureList.Topics()))), "alien drops lie with the salvage and pay for alien modules");
         }
 
         [Test]
