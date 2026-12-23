@@ -140,6 +140,7 @@ namespace GD.Core.View
         readonly List<Func<Simulation, int, bool>> angry = new List<Func<Simulation, int, bool>>();
         readonly List<MapSource> sources = new List<MapSource>();
         readonly List<LineReader> lines = new List<LineReader>();
+        readonly List<bool> under = new List<bool>();
         readonly Dictionary<string, ScreenFill> screens = new Dictionary<string, ScreenFill>();
         readonly List<SettingsSection> sections = new List<SettingsSection>();
         readonly Dictionary<string, ScreenRack> racks = new Dictionary<string, ScreenRack>();
@@ -176,8 +177,9 @@ namespace GD.Core.View
             for (int i = 0; i < sources.Count; i++) sources[i](sim, player, into);
         }
 
-        /// <summary>A line of small text under the status block (the salvage); an empty string shows nothing.</summary>
-        public void Line(LineReader read) => lines.Add(read);
+        /// <summary>A line of small text under the status block (the salvage); an empty string shows nothing. <paramref name="detail"/>: it belongs to the line above it (a goal under its order): closer to it and in the quieter colour.</summary>
+        public void Line(LineReader read, bool detail = false) { lines.Add(read); under.Add(detail); }
+        public bool IsDetail(int index) => under[index];
 
         public int LineCount => lines.Count;
 

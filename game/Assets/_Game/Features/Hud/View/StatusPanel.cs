@@ -75,9 +75,14 @@ namespace GD.Features.Hud.View
             self.amX = ax + ic + 2;
             self.juice.Add(AmStat, new StatusJuice.Rule(true, true, Palette.AntimatterText, Palette.Bad), null, root.Art, self.amX + 20 * zf, my, zf);
             self.amText = Kit.Text(root.Art, "0", self.amX, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
+            var ly = my + ic + 12 * zf;
             for (var i = 0; i < slots.LineCount; i++)
-                self.lines.Add(Kit.Text(root.Art, "", X + 4, my + ic + 12 * zf + i * 12 * zf, Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
-            slots.LinesBottom = slots.LineCount > 0 ? my + ic + 12 * zf + (slots.LineCount - 1) * 12 * zf + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
+            {
+                var detail = slots.IsDetail(i);
+                if (i > 0) ly += (detail ? 10 : 12) * zf;
+                self.lines.Add(Kit.Text(root.Art, "", X + 4, ly, detail ? Palette.Menu : Palette.Text, zf, 0, TextLook.Rim));   // with a rim: it sits over pale stations too
+            }
+            slots.LinesBottom = slots.LineCount > 0 ? ly + UiFont.Cap * zf : my + ic + 4 * zf;   // for a feature's card under the lines (Missions' Earth Control)
             self.shownLode = null;
             self.shownAm = null;
             return self;

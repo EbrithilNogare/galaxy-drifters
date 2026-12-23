@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GD.Features.Missions.View
 {
     /// <summary>Missions' View (task missions-slice; design: the "20 UI directions" page, 01 Dispatch Console without its right column, the Contracts tab as 08 Contract Exchange): the Missions screen,
-    /// the line under the HUD's status block that shows the tracked order, and the dot on the Missions button while something can be handed in (or loaded) here; while the parts of a delivery are aboard the Map marks their place (<see cref="MapKind.Goal"/>). It only turns presses into the feature's commands.</summary>
+    /// the lines under the HUD's status block that show the tracked order, and the dot on the Missions button while something can be handed in (or loaded) here; while the parts of a delivery are aboard the Map marks their place (<see cref="MapKind.Goal"/>). It only turns presses into the feature's commands.</summary>
     public static class MissionsView
     {
         public const string Screen = "Missions";
@@ -18,7 +18,9 @@ namespace GD.Features.Missions.View
             var full = new Vector2(float.PositiveInfinity, float.PositiveInfinity);   // the whole panel; the lists then take only what they need (ScreenPanel)
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<MissionsScreen>().Init(view, big), _ => full);
             var missions = view.Data.Get(MainMission.Topic());   // read once: the HUD asks every frame
-            view.Hud.Line((sim, player) => Tracked(view, missions, sim, player));
+            var lines = new List<string>();   // read top down: the first reader fills it for the ones under it
+            view.Hud.Line((sim, player) => { Tracked(view, missions, sim, player, lines); return lines.Count > 0 ? lines[0] : ""; });
+            for (var g = 1; g <= Goals; g++) { var at = g; view.Hud.Line((sim, player) => at < lines.Count ? lines[at] : "", true); }
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
             view.Hud.Flags((sim, player, into) => Flags(view, sim, player, into));
             Comms.Start(view);
@@ -49,67 +51,56 @@ namespace GD.Features.Missions.View
             return true;
         }
 
-        /// <summary>The HUD line: the open step of the teaching chain whatever is tracked (decisions 2026-12-18): its words and, for a step that counts the hold, the count ("Mine 40 Iron in the belt 12/40");
-        /// a step without a check ("rest") leaves the line to the tracked order: "Night shift: pick up 50/115 Iron"; empty when nothing is tracked.</summary>
-        static string Tracked(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
+        /// <summary>The tracked order under the HUD's status block (decisions 2026-12-23): its name, then a short line per goal, a count first: "Copper from the Narrows", "125/200 Copper", and once all of it is picked up
+        /// "0/200 to Earth Station". The open step of the teaching chain comes before whatever is tracked (decisions 2026-12-18); a step without a check ("rest") leaves the lines to the tracked order. Where to fly for it
+        /// is on the Missions screen and the Map. Empty when nothing is tracked; at most <see cref="Goals"/> goals.</summary>
+        internal static void Tracked(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<string> into)
         {
-            var line = TrackedText(view, missions, sim, player);
-            return line.Length == 0 ? line : line + Way(view, missions, sim, player);
-        }
-
-        /// <summary>When the tracked order's open step is in another system, the way there: " - 4 jumps, 4 cells" (and ", have 1" while the store holds fewer cells than that); nothing when it is here or there is no way.</summary>
-        internal static string Way(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
-        {
-            if (view.Hud.JumpsTo == null || !Of(sim, player, out var o)) return "";
-            var m = o.Track == null || o.Track == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
-            var system = m != null ? OrderFlags.Where(m, o, Home(view), res => Hold.Count(sim.World, player, res)) : o.Track != null ? ContractWhere(view, o) : null;
-            var jumps = system == null ? 0 : view.Hud.JumpsTo(system);
-            if (jumps < 1) return "";
-            if (Perks.Has(sim.World, player, BigPerk.FreeJumps)) return " - " + jumps + (jumps == 1 ? " jump" : " jumps");
-            var words = " - " + jumps + (jumps == 1 ? " jump, 1 cell" : " jumps, " + jumps + " cells");
-            var cells = sim.World.Find<Cells>();
-            return cells != null && cells.Has(player) && cells.Get(player).Count < jumps ? words + ", have " + cells.Get(player).Count : words;
-        }
-
-        /// <summary>The system of the tracked contract's open step: the exchange's, or for a delivery with its goods aboard the destination.</summary>
-        static string ContractWhere(ViewContext view, in Orders o) =>
-            o.Track.Length > 1 && int.TryParse(o.Track.Substring(1), out var i) && i >= 0 && i < o.Active.Count ? OrderFlags.Where(o.Active[i], Home(view)) : Home(view);
-
-        static string TrackedText(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player)
-        {
-            if (!Of(sim, player, out var o)) return "";
+            into.Clear();
+            if (!Of(sim, player, out var o)) return;
             var step = MissionsFeature.OpenStep(missions, o);
             if (step != null && step.Check != MissionStep.None)
             {
-                if (step.Check != MissionStep.Hold) return step.Do;
-                return step.Do + " " + Mathf.Min(Hold.Count(sim.World, player, step.Resource), step.N) + "/" + step.N;
+                into.Add(step.Do);
+                if (step.Check == MissionStep.Hold) into.Add(Count(Mathf.Min(Hold.Count(sim.World, player, step.Resource), step.N), step.N, Name(view, step.Resource)));
+                return;
             }
-            if (o.Track == null) return "";
+            if (o.Track == null) return;
+            var main = MissionsFeature.Current(missions, o);
+            var orders = o;
             if (o.Track == MissionsFeature.Main)
             {
-                var m = MissionsFeature.Current(missions, o);
-                if (m != null && m.Delivers) return m.Name + ": " + Next(view, sim, player, m, o);
-                if (m != null && m.Counts) return m.Name + ": " + Hunt(view, m, o);
-                return m == null ? "" : m.Name + ": " + Collecting(view, sim, player, m, o, MissionsFeature.Main, m.Resource, m.N, m.N - o.Progress, m.Station) + Mine(view, sim, player, m, o);
+                if (main == null) return;
+                into.Add(main.Name);
+                if (main.Kind == MainMission.Escape) into.Add(o.Progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
+                else if (main.Counts) into.Add(Count(o.Progress, main.N, main.Kind == MainMission.Sell ? Name(view, main.Resource) + " sold" : MainMission.Foe));
+                else if (main.Loads) into.Add(o.Progress < 1 ? "Load " + main.Cargo : "Carry " + main.Cargo + " to " + main.Goal.Who);
+                else if (main.Delivers) into.Add(main.Marks.Length > 0 ? Count(o.Progress, main.N, "marks") : "Fly to " + main.Goal.Who);
+                else Collecting(main.Resource, main.N, main.N - o.Progress, main.Station);
+                return;
             }
-            if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
+            if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return;
             var j = o.Active[i];
-            if (j.Delivers)
+            var tuning = ContractTuning.Of(view.Data);
+            into.Add("Contract");
+            if (!j.Delivers) { Collecting(j.Resource, j.N, j.Left, tuning.From); return; }
+            into.Add(Count(j.Aboard ? j.N : 0, j.N, Name(view, j.Resource) + " loaded"));
+            if (j.Aboard) into.Add(Count(0, j.N, "to " + tuning.Deliver?.Route(j.To)?.Name));
+
+            void Collecting(string resource, int n, int left, string station)
             {
-                var t = ContractTuning.Of(view.Data);
-                var goods = j.N + " " + Resource.Find(view.Data, j.Resource).Name;
-                return j.Aboard ? "Contract  carry " + goods + " to " + t.Deliver?.Route(j.To)?.Name : "Contract  load " + goods + " at " + t.From;
+                var picked = Mathf.Min(Picked(sim, player, main, orders, orders.Track), n);
+                into.Add(Count(picked, n, Name(view, resource)));
+                if (picked >= n) into.Add(Count(n - left, n, "to " + station));   // all of it is aboard or handed in: where it goes
             }
-            return "Contract: " + Collecting(view, sim, player, MissionsFeature.Current(missions, o), o, o.Track, j.Resource, j.N, j.Left, ContractTuning.Of(view.Data).From);
         }
 
-        /// <summary>The open half of a collect order in words: "pick up 5/200 Copper" until all of it is aboard or handed in, then "bring 200 Copper to Earth Station".</summary>
-        static string Collecting(ViewContext view, Simulation sim, int player, MainMission main, in Orders o, string order, string resource, int n, int left, string station)
-        {
-            var picked = Picked(sim, player, main, o, order);
-            var name = Resource.Find(view.Data, resource).Name;
-            return picked < n ? "pick up " + picked + "/" + n + " " + name : "bring " + left + " " + name + " to " + station;
-        }
+        /// <summary>The most lines for goals under the tracked order's name.</summary>
+        const int Goals = 2;
+
+        static string Count(int have, int of, string what) => have + "/" + of + " " + what;
+
+        static string Name(ViewContext view, string resource) => Resource.Find(view.Data, resource).Name;
 
         /// <summary>What the collect orders want, for the cargo window: the tracked one first, then the main mission and the contracts.</summary>
         static void Wants(ViewContext view, IReadOnlyList<MainMission> missions, Simulation sim, int player, List<CargoWant> into)
@@ -128,13 +119,6 @@ namespace GD.Features.Missions.View
 
         internal static int Picked(Simulation sim, int player, MainMission main, in Orders o, string order) => PickedUp.Of(main, o, order, res => Hold.Count(sim.World, player, res));
 
-        /// <summary>Where a collect mission's resource is when the hold has not enough of it and the ship is not there: ", mine it in The Narrows"; otherwise nothing.</summary>
-        internal static string Mine(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
-        {
-            if (m.PlaceSystem == null || (view.Hud.Here != null && view.Hud.Here.Id == m.PlaceSystem) || Hold.Count(sim.World, player, m.Resource) >= m.N - o.Progress) return "";
-            return ", mine it in " + m.PlaceWhere;
-        }
-
         /// <summary>The system Earth Station is in: where a contract is handed in and a delivery is loaded (the system a new game starts in).</summary>
         internal static string Home(ViewContext view) => StartKit.Of(view.Data).SystemId;
 
@@ -143,24 +127,6 @@ namespace GD.Features.Missions.View
         {
             if (!Of(sim, player, out var o)) return;
             OrderFlags.Of(view.Data, Home(view), o, res => Hold.Count(sim.World, player, res), into);
-        }
-
-        /// <summary>A hunt in words for the HUD: "destroy 5 Wakeful in The Sieve (2/5)" there; elsewhere the way is added: "destroy 5 Wakeful (2/5), go to The Sieve".</summary>
-        internal static string Hunt(ViewContext view, MainMission m, in Orders o)
-        {
-            if (m.Kind == MainMission.Escape) return o.Progress == 0 ? "wake a pack in " + m.PlaceWhere + ", wait until it calls another" : "it called the next one, get away";
-            var count = " (" + o.Progress + "/" + m.N + ")";
-            if (m.Kind == MainMission.Sell) return m.Objective(Resource.Find(view.Data, m.Resource).Name) + count;
-            return view.Hud.Here == null || view.Hud.Here.Id == m.PlaceSystem ? m.Objective() + " in " + m.PlaceWhere + count : m.Objective() + count + ", go to " + m.PlaceWhere;
-        }
-
-        /// <summary>What to do next for a delivery, in words for the HUD: load at the station, then carry it to the place with the way there ("carry the parts to the miners, 380 cells N"), or, in another system, which one.</summary>
-        internal static string Next(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
-        {
-            if (m.Loads && o.Progress < 1) return "load " + m.Cargo + " at " + m.Station;
-            var words = m.Loads ? "carry " + m.Cargo + " to " + m.Goal.Who : "fly to " + m.Goal.Who + (m.Marks.Length > 0 ? " (" + o.Progress + "/" + m.N + ")" : "");
-            if (!InSystem(view, m)) return words + " in " + m.Goal.Where;
-            return sim.World.Bodies.Has(player) ? words + ", " + Away(sim.World.Bodies.Get(player).Pos, m.To(o.Progress)) : words;
         }
 
         /// <summary>Whether the system the player is in is the delivery's (the map's sketch knows; with none the place is taken as here).</summary>
