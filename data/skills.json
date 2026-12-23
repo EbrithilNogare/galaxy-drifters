@@ -1,9 +1,9 @@
 [
-  {"id": "mining-1", "branch": "mining", "stat": "pickup-time", "step": -5, "at": [1,0]},
-  {"id": "mining-2", "branch": "mining", "stat": "pickup-time", "step": -5, "at": [2,0]},
+  {"id": "mining-1", "branch": "mining", "name": "Ore scanner", "icon": "Radar", "says": "The Map shows every rock of the system you are in", "at": [1,0], "small": "scanner"},
+  {"id": "mining-2", "branch": "mining", "stat": "pickup-time", "step": -8, "at": [2,0]},
   {"id": "mining-3", "branch": "mining", "stat": "ore", "step": 4, "at": [1,1]},
   {"id": "mining-4", "branch": "mining", "stat": "pickup-reach", "step": 5, "at": [3,0]},
-  {"id": "mining-5", "branch": "mining", "stat": "pickup-time", "step": -5, "at": [2,1]},
+  {"id": "mining-5", "branch": "mining", "stat": "pickup-time", "step": -7, "at": [2,1]},
   {"id": "mining-6", "branch": "mining", "stat": "ore", "step": 4, "at": [1,2]},
   {"id": "mining-7", "branch": "mining", "stat": "pickup-reach", "step": 5, "at": [4,0]},
   {"id": "mining-8", "branch": "mining", "stat": "cargo", "step": 5, "at": [3,1]},

@@ -27,6 +27,7 @@ namespace GD.Features.Skills.Editor
             {
                 void Show(HudView h, string id) { h.Open(SkillsView.Screen); h.GetComponentInChildren<SkillScreen>().Pose(0f, id); }
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "skills", h => Show(h, "mining-5"));
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "skills-scanner", h => Show(h, "mining-1"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "skills-sign", h => Show(h, "Sign"));
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "skills-phone", h => Show(h, "mining-5"));
                 HudShot.Take(root, cam, hud, 844, 390, true, "skills-small", h => Show(h, "free-jumps"));

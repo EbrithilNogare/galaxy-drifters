@@ -34,7 +34,7 @@ namespace GD.Features.Skills.Sim
         public static Topic<SkillStat> Topic() => new Topic<SkillStat>("skillstats", f => new SkillStat(f));
     }
 
-    /// <summary>One cell of data/skills.json. A small one changes <see cref="Stat"/> by <see cref="Step"/> percent; a big one has a name, what it <see cref="Says"/> and the rule it changes (<see cref="Big"/>, one of
+    /// <summary>One cell of data/skills.json. A small one changes <see cref="Stat"/> by <see cref="Step"/> percent, or (<c>small</c>) a rule like a big one; a big one has a name, what it <see cref="Says"/> and the rule it changes (<see cref="Big"/>, one of
     /// Core's <see cref="Perks.BigIds"/>; null: not built yet, it cannot be learned) and may need items.</summary>
     public sealed class Skill : IEntry, ILinks
     {
@@ -54,7 +54,8 @@ namespace GD.Features.Skills.Sim
         public int R { get; }
         public (string Resource, int Amount)[] Needs { get; } = Array.Empty<(string, int)>();
 
-        public bool IsBig => Stat == null;
+        /// <summary>A big cell: at the end of its branch, after seven small ones.</summary>
+        public bool IsBig { get; }
         public bool Built => Stat != null || Big != null;
 
         public Skill(Fields f)
@@ -71,10 +72,12 @@ namespace GD.Features.Skills.Sim
                 return;
             }
             Name = f.String("name"); Says = f.String("says"); Icon = f.String("icon");
-            if (f.Has("big"))
+            IsBig = !f.Has("small");
+            var rule = IsBig ? "big" : "small";
+            if (f.Has(rule))
             {
-                Big = f.String("big");
-                if (Array.IndexOf(Perks.BigIds(), Big) < 0) throw f.Bad("big", $"is \"{Big}\", which the game does not have");
+                Big = f.String(rule);
+                if (Array.IndexOf(Perks.BigIds(), Big) < 0) throw f.Bad(rule, $"is \"{Big}\", which the game does not have");
             }
             if (f.Has("gives")) Gives = f.String("gives");
             if (!f.Has("needs")) return;

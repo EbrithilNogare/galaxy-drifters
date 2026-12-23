@@ -113,7 +113,7 @@ namespace GD.Features.Skills.View
                 var cell = i;
                 Cell(s.Id, x, top, r * (on ? 1.94f : 1.86f), fill, edge, () => Choose(cell));
                 if (s.IsBig) Line(x, top, r * 1.5f, edge);
-                Mark(s.IsBig ? s.Icon : Stat(s).Icon, x, top, r, ink);
+                Mark(s.Stat == null ? s.Icon : Stat(s).Icon, x, top, r, ink);
             }
             Cell("Sign", cx, cy, r * 1.8f, Palette.Hex("#12384a"), chosen == Sign ? Palette.Chosen : Palette.Ink, () => Choose(Sign));
             Mark("Lab", cx, cy, r, Palette.Ink);
@@ -169,10 +169,10 @@ namespace GD.Features.Skills.View
             var colour = Colour(s.Branch);
             int have = plan.LearnedIn(tree, s.Branch);
             if (bottom - pad > 45 * z) Say(Branch(s.Branch).Name + " " + have + "/10", colour);   // the smallest phone has no line for it: the cell shows the colour
-            Say(s.IsBig ? s.Name : Stat(s).Name, Palette.White, 1.15f);
+            Say(s.Stat == null ? s.Name : Stat(s).Name, Palette.White, 1.15f);
             var no = tree.Has(chosen) ? null : plan.WhyNot(Sim.World, view.Player, tree, chosen) ?? Refusal(tree);
             if (no != null) Say(no, Palette.Bad);   // first of all: a small phone shows it without scrolling
-            if (s.IsBig) Say(s.Says + ".", Palette.Good);
+            if (s.Stat == null) Say(s.Says + ".", Palette.Good);
             else Say((s.Step > 0 ? "+" : "") + s.Step + " %", Palette.Good, 1.15f);
             if (tree.Has(chosen)) { y += 2 * z; Say("Learned", Palette.Label); return; }
             Say("Costs 1 point", Palette.Label);

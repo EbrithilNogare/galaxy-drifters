@@ -16,6 +16,8 @@ namespace GD.Features.Skills.View
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<SkillScreen>().Init(view, plan, big));
             view.Hud.Badge(Lab, (sim, player) => CanSpend(plan, sim, player));
             view.Hud.Badge(Screen, (sim, player) => CanSpend(plan, sim, player));   // the Lab's desk asks for it
+            foreach (var s in plan.Skills)
+                if (s.Big == "scanner") view.Hud.RocksHidden = (sim, player) => Perks.Has(sim.World, player, BigPerk.Scanner) ? null : "The skill " + s.Name + " shows the rocks here.";
         }
 
         public static bool CanSpend(SkillPlan plan, Simulation sim, int player)

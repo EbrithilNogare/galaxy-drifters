@@ -221,6 +221,9 @@ namespace GD.Core.View
         /// <summary>Where to fly for a jump to the neighbour system with this id: a point of the arc that faces it (sim, player, system); null: no arc leads there. The feature that jumps puts it here.</summary>
         public Func<Simulation, int, string, Vec2?> JumpCourse { get; set; }
 
+        /// <summary>Why the Map shows the player no rocks (the words it says about it), or null: it shows them. The feature that teaches it puts it here; none: they are shown.</summary>
+        public Func<Simulation, int, string> RocksHidden { get; set; }
+
         /// <summary>The system the skill Earth and back takes the player to now (Earth's; at Earth the one they came from), or null; and the order that starts it. The feature that jumps puts them here.</summary>
         public Func<Simulation, int, string> FarJump { get; set; }
         public Action FarPress { get; set; }

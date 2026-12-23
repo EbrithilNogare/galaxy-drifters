@@ -7018,18 +7018,20 @@ window.GDD_DATA = {
   {
    "id": "mining-1",
    "branch": "mining",
-   "stat": "pickup-time",
-   "step": -5,
+   "name": "Ore scanner",
+   "icon": "Radar",
+   "says": "The Map shows every rock of the system you are in",
    "at": [
     1,
     0
-   ]
+   ],
+   "small": "scanner"
   },
   {
    "id": "mining-2",
    "branch": "mining",
    "stat": "pickup-time",
-   "step": -5,
+   "step": -8,
    "at": [
     2,
     0
@@ -7059,7 +7061,7 @@ window.GDD_DATA = {
    "id": "mining-5",
    "branch": "mining",
    "stat": "pickup-time",
-   "step": -5,
+   "step": -7,
    "at": [
     2,
     1

@@ -137,6 +137,7 @@ namespace GD.Features.Map.View.Tests
             var you = hud.Root.GetComponentsInChildren<Image>().First(i => i.name == "You").rectTransform;
             var around = (RectTransform)you.parent;
             Assert.AreEqual(0f, (you.anchoredPosition - new Vector2(around.sizeDelta.x / 2f, -around.sizeDelta.y / 2f)).magnitude, .01f, "you are in the middle of the corner");
+            hud.Slots.RocksHidden = null;   // as with the Ore scanner
             var screen = Open(hud);
             screen.Pose(1f, "System");
             var rocks = 0;
@@ -150,8 +151,14 @@ namespace GD.Features.Map.View.Tests
         [Test]
         public void TheSystemChartShowsEveryShipAndRockAndNoFactsCard()
         {
-            var screen = Open(Game());
+            var hud = Game();
+            var screen = Open(hud);
             screen.Pose(1f, "System");
+            Assert.AreEqual(0, screen.RocksHere, "the user, 2026-12-23: no rocks before the Ore scanner is learned");
+            Assert.IsTrue(string.Join(" ", Words(screen)).ToUpperInvariant().Contains("ORE SCANNER"), "the Map says what shows them");
+            hud.Slots.RocksHidden = (_, _) => null;   // learned
+            screen.Pose(1f, "System");
+            Assert.IsFalse(string.Join(" ", Words(screen)).ToUpperInvariant().Contains("ORE SCANNER"));
             var sim = Sim();
             int ships = 0, rocks = 0;
             for (var id = 1; id < sim.World.NextId; id++)

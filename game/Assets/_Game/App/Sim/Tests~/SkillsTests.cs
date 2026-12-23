@@ -181,6 +181,19 @@ namespace GD.App.Sim.Tests
             Assert.That(Free(sim, player), Is.EqualTo(5 + 2 - 2), "five levels, the mission and the boss");
         }
 
+        /// <summary>The user, 2026-12-23: the rocks on the Map are a skill to learn early.</summary>
+        [Test]
+        public void TheOreScannerCanBeTheVeryFirstSkillAndWhoHadThatCellHasIt()
+        {
+            var sim = Game(out var player, 2);
+            Assert.That(Perks.Has(sim.World, player, BigPerk.Scanner), Is.False);
+            Assert.That(Learn(sim, player, "mining-1"), Is.Null, "one point, no items");
+            Assert.That(Perks.Has(sim.World, player, BigPerk.Scanner), Is.True);
+            var old = GD.Core.Sim.Save.Read(System.IO.File.ReadAllText(System.IO.Path.Combine(GD.Core.Sim.Tests.SaveSamples.Root(), "tests", "saves", "v16-scanner.json")), GameSave.Rules(Data));
+            sim = Game(out player, 1, old);
+            Assert.That(Perks.Has(sim.World, player, BigPerk.Scanner), Is.True, "mining-1 was 5 % of pickup time in that save");
+        }
+
         [Test]
         public void AGiverGivesItsPointOnce()
         {

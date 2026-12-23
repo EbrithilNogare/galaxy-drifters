@@ -121,6 +121,7 @@ namespace GD.Features.Map.View
             Pulse(ring, 20 * ts);
             you = ring.rectTransform;
             Say(layer, sketch.Name.ToUpperInvariant(), 16, 14, Palette.Ink, big ? 2.4f : 2f);
+            RockNote(sketch.Id);
             Live(0f);
         }
 
@@ -249,7 +250,7 @@ namespace GD.Features.Map.View
                 var dot = (big ? 7f : 5f);
                 for (var id = 1; id < world.NextId; id++)
                 {
-                    if (!world.Bodies.Has(id) || (view.Camera && !view.Camera.Sees(world, view.Player, world.Bodies.Get(id).Pos))) continue;   // in a dark system only what you see
+                    if (!world.Bodies.Has(id) || RockHidden(world, id) || (view.Camera && !view.Camera.Sees(world, view.Player, world.Bodies.Get(id).Pos))) continue;   // in a dark system only what you see
                     var p = Stage(world.Bodies.Get(id).Pos);
                     if (world.Pickups.Has(id) && world.Pickups.Get(id).Taken == 0)
                     {
