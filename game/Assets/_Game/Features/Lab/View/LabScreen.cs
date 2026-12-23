@@ -208,6 +208,7 @@ namespace GD.Features.Lab.View
         public bool StackShown(int gas, int level) => picture != null && picture.StackShown(gas, level);
         public float LiquidShare(int gas) => picture?.LiquidShare(gas) ?? 0f;
         /// <summary>The level of look the picture shows for a machine (crafter, rack, store, desk).</summary>
+        public (int stored, int room) StoreCells => picture?.Cells ?? (0, 0);
         public int MachineLook(string id) => picture?.ShownMachine(id) ?? 0;
         public Color LiquidTint(int gas) => picture?.LiquidTint(gas) ?? Color.clear;
         public bool PipeLit(int gas) => stage != null && stage.Lit(gas);

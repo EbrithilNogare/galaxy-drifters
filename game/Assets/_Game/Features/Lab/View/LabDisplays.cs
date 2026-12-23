@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace GD.Features.Lab.View
 {
     /// <summary>The displays in the room (the user's wish, card lab-displays: the info is part of the 3D scene): every machine has its own screen in the model (screen_&lt;id&gt;), and the game writes on it: a collector its
-    /// symbol, level and tank as the gas's bar (its rate or the time left where there is room); the crafter its level, job, time and progress; the queue how many jobs; the store its cells; the research its topic, time and
+    /// symbol and level and under them how much of it there is to spend (orange when the tank is full), its tank as a bar where there is room; the crafter its level, job, time and progress; the queue how many jobs; the store its cells; the research its topic, time and
     /// progress; the specimen tube the research in percent. The words are as large as the screen's own (<see cref="z"/>), smaller only when a display is too small for them. A time in orange is an upgrade's. The chosen
     /// machine's display is lit in the Chosen style. Written only when a number changed.</summary>
     public sealed partial class LabScreen
@@ -53,8 +53,8 @@ namespace GD.Features.Lab.View
             float most = big ? z : 1.6f * z;   // a desktop has room for larger words
             float High(int words, bool bar) => words * 10f - 3f + (bar ? 6f : 0f);   // at size 1: a line is 7 high, 3 apart; the bar 3
             float Fits(int words, bool bar) => Mathf.Min((d.W - 8f) / Mathf.Max(UiFont.Width(title, 1f), words > 1 ? UiFont.Width(line, 1f) : 1f), (d.H - 5f) / High(words, bar));
-            var words = line.Length > 0 && (!gas || Fits(2, true) >= z) ? 2 : 1;   // a collector's rate only where the words stay as large as the screen's
-            var bar = id != "specimen" || Fits(1, true) >= z;
+            var words = line.Length > 0 ? 2 : 1;
+            var bar = !gas && id != "specimen" || Fits(words, true) >= z;   // only where the words stay as large as the screen's: the tank's liquid is a gauge too
             d.Size = Mathf.Min(most, Fits(words, bar));
             float s = d.Size, pad = 3f, y = Mathf.Round((d.H - High(words, bar) * s) / 2f);
             var on = chosen == id;
@@ -74,7 +74,7 @@ namespace GD.Features.Lab.View
             {
                 var symbol = "";
                 for (var g = 0; g < room.Plan.Gases; g++) if (UiFont.Width(Symbol(room.Plan, g), 1f) > UiFont.Width(symbol, 1f)) symbol = Symbol(room.Plan, g);
-                return (symbol + "  L" + LabPicture.Stacks, "+8888/H");
+                return (symbol + "  L" + LabPicture.Stacks, "88888");
             }
             switch (id)
             {
@@ -87,6 +87,16 @@ namespace GD.Features.Lab.View
                     return ("Crafter 5  88 M", job);
                 default: return ("Research 5  8 H 88 M", "Wenna language");
             }
+        }
+
+        /// <summary>A name and the time left on one line: where they do not fit the time gives up its minutes, then goes: the name always stays (orange then, the card has the time).</summary>
+        static (string name, string time) Both(string name, string shorter, string time, float room, float size)
+        {
+            var cut = time.IndexOf(" H ", System.StringComparison.Ordinal);
+            var coarse = cut < 0 ? time : time.Substring(0, cut + 2);
+            bool Fit(string a, string b) => UiFont.Width(a, size) + UiFont.Width(b, size) + 2f * size <= room;
+            foreach (var a in new[] { name, shorter }) foreach (var b in new[] { time, coarse }) if (Fit(a, b)) return (a, b);
+            return (shorter, "");
         }
 
         static long Mix(long h, long v) => h * 1000003L + v;
@@ -116,7 +126,7 @@ namespace GD.Features.Lab.View
                 : d.Id == "store" ? (float)room.Cells / Mathf.Max(1, room.CellCapacity)
                 : topic < 0 ? 0f : Studied(room, topic);
             long left = d.Id == "crafter" && job >= 0 ? room.CraftLeft : research && topic >= 0 ? room.ResLeft : -1;
-            var sig = Mix(Mix(Mix(Mix(level, up < 0 ? -1 : Seconds(up)), left < 0 ? -1 : Seconds(left)), Mathf.RoundToInt(share * 500f)), gas ? LabText.PerHour(room, part, level) : d.Id == "crafter" ? job
+            var sig = Mix(Mix(Mix(Mix(level, up < 0 ? -1 : Seconds(up)), left < 0 ? -1 : Seconds(left)), Mathf.RoundToInt(share * 500f)), gas ? room.Units(part) : d.Id == "crafter" ? job
                 : d.Id == "rack" ? room.QueueCount * 100L + room.Slots : d.Id == "store" ? room.Cells * 100000L + room.CellCapacity : topic);
             var point = d.Id == "desk" && SkillPoint;
             sig = Mix(sig, point || full ? 1 : 0);
@@ -127,25 +137,22 @@ namespace GD.Features.Lab.View
             if (gas)
             {
                 title = Symbol(plan, part) + (level == 0 ? "" : "  L" + level);
-                line = level == 0 ? "Level " + plan.Opens[part] : up >= 0 ? time : full ? "Full" : "+" + LabText.PerHour(room, part, level) + "/H";
-                if (level == 0 && d.Line == null) title += "  Lv " + plan.Opens[part];
-                if (d.Line == null && full) { time = "Full"; title = Symbol(plan, part); }
-                else if (d.Line != null || up < 0) time = "";   // no second line: the time left stands beside the symbol
-                else title = Symbol(plan, part);
+                line = level == 0 ? "Level " + plan.Opens[part] : LabText.Num(room.Units(part));
+                if (up >= 0) (title, time) = Both(title, Symbol(plan, part), time, d.W - 6f, d.Size);
             }
             else if (d.Id == "crafter") { title = "Crafter " + level; line = job < 0 ? "Idle" : plan.RecipeName[job]; }
             else if (d.Id == "rack") { title = "Queue " + level; if (up < 0) time = room.QueueCount + "/" + room.Slots; }
-            else if (d.Id == "store") { title = "Store " + level; line = up >= 0 ? time : room.Cells + "/" + room.CellCapacity; time = ""; }
+            else if (d.Id == "store") { title = "Store " + level; line = room.Cells + "/" + room.CellCapacity; if (up >= 0) (title, time) = Both(title, title, time, d.W - 6f, d.Size); }
             else if (d.Id == "specimen") { title = topic < 0 ? "Idle" : Mathf.FloorToInt(share * 100f) + " %"; time = ""; }
             else { title = "Research " + level; line = point ? "Skill point" : topic < 0 ? "Idle" : plan.TopicName[topic]; }
             float inner = d.W - 6f;
             d.Time.Text = time;
-            d.Time.Color = up >= 0 || full ? Palette.Chosen : Palette.Label;
-            d.Title.Text = LabKit.Short(title, inner - (time.Length > 0 ? UiFont.Width(time, d.Size) + 4f * d.Size : 0f), d.Size);
-            if (gas && chosen != d.Id) d.Title.Color = level == 0 ? Palette.Dim : Palette.White;   // a shut collector is dim
+            d.Time.Color = up >= 0 ? Palette.Chosen : Palette.Label;
+            d.Title.Text = LabKit.Short(title, inner - (time.Length > 0 ? UiFont.Width(time, d.Size) + 2f * d.Size : 0f), d.Size);
+            if ((gas || d.Id == "store") && chosen != d.Id) d.Title.Color = level == 0 ? Palette.Dim : up >= 0 && time.Length == 0 ? Palette.Chosen : Palette.White;   // a shut collector is dim
             if (d.Line == null) return true;
             d.Line.Text = LabKit.Short(line, inner, d.Size);
-            d.Line.Color = point || full || up >= 0 && (gas || d.Id == "store") ? Palette.Chosen : gas && level == 0 ? Palette.Dim : Palette.Menu;
+            d.Line.Color = point || full ? Palette.Chosen : gas && level == 0 ? Palette.Dim : Palette.Menu;
             return true;
         }
     }

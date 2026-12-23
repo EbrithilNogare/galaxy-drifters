@@ -93,6 +93,7 @@ namespace GD.Features.Lab.View
                 flow[g] = path.ToArray();
                 shownLevel[g] = -1; shownFill[g] = -1f;
             }
+            FindCells();
             this.look = look;
             var slot0 = Node("lab_collector_" + gases[0]); var slot1 = n > 1 ? Node("lab_collector_" + gases[1]) : null;
             Metre = slot0 && slot1 ? Vector3.Distance(slot0.position, slot1.position) / look.SlotMetres : 0f;
@@ -211,6 +212,7 @@ namespace GD.Features.Lab.View
                 shownMachine[m] = level;
                 dirty = 2;
             }
+            ShowCells(room.Cells);
             for (var g = 0; g < gases.Length && g < room.Plan.Gases; g++)
             {
                 var shut = room.Level[g] <= 0;

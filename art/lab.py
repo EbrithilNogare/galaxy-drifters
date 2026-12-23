@@ -4,6 +4,7 @@
 # language booth, bench and data wall; the table's level 1..5).
 # Drawn in metres inside `with b.at(scale=K)`, so the model is in cells like every model. Objects (the game finds them by name):
 #   lab_room (shell and decor); lab_<machine> for crafter, rack, store, desk (an empty 'alts') > lab_<machine>_<L> (L 1..5) > its meshes; lab_specimen;
+#   lab_store_<L> also holds a part:lab_cell per cell it takes (the game shows the first n, from the top left, n = the cells stored);
 #   lab_collector_<gas> (an 'alts' empty at its slot) > lab_collector_<gas>_<L> (L 1..10) > part:lab_coll_<L>, part:lab_tank_<L>,
 #   part:lab_liquid_<L> (origin at the liquid's left end: the game scales it along x to the gas level);
 #   screen_<id> (the dark glass of the display of each machine, a flat face whose object leans toward the camera); flow_<gas>_<n> (the corners of the gas's floor pipe).
@@ -139,6 +140,10 @@ def liquid(b, L):
     b.lathe((0, 0, 0), (q, 0, 0), [(0, r * .88), (1, r * .88)], 12, 'liq', cap0='liq_top', cap1='liq_top')
     b.lathe((q, 0, 0), (q + .03, 0, 0), [(0, r * .93), (1, r * .93)], 12, 'machine_hi', cap0='machine_dk', cap1='machine_hi')
 
+def cell(b):
+    """A fuel cell, its foot at the middle of its cradle: a glowing body between a steel foot and a neck."""
+    lathe_z(b, 0, 0, 0, [(0, .11), (.06, .135), (.23, .135), (.3, .08)], 6, ['machine_hi', 'cell', 'machine_hi'], cap1='machine_hi')
+
 def part(name, draw):
     """A library part drawn in metres (kit.part_def), in cells in the file."""
     def fn(b):
@@ -146,6 +151,7 @@ def part(name, draw):
         mats(b)
     return kit.part_def(name, fn)
 
+part('lab_cell', cell)
 for _L in LEVELS:
     part('lab_coll_%d' % _L, lambda b, L=_L: collector(b, L))
     part('lab_tank_%d' % _L, lambda b, L=_L: tank(b, L))
@@ -218,15 +224,21 @@ def queue(b, rnd, L):
             x = -w / 2 + (k + .5) * QP; b.box(x, 0, .42, QP - .1, 1.36, .05, 'machine_hi')
             b.box(x, .5, .47, QP - .22, .1, .05, 'machine_dk'); dec(b, x, -.804, .26, QP - .3, .09, 'pip_off')
 
+CELL = .42                                                                # a cell's place in the store: its pitch across and up
+def store_at(L):
+    """Where the store's cells stand at a level, in the order they fill up: (x, height) of each foot, from the top left (the crafter hides the lowest rows); and its width and rows. The top level leaves room for its display."""
+    c = HOLDS[L - 1]; cols = (4, 5, 7, 10, 13)[L - 1]; w = cols * CELL + .2
+    free = lambda r, k: .16 + r * CELL < 2.4 or abs(-w / 2 + .1 + (k + .5) * CELL) > 1.4
+    at = [(r, k) for r in range(12) for k in range(cols) if free(r, k)][:c]
+    return [(-w / 2 + .1 + (k + .5) * CELL, .16 + r * CELL) for r, k in sorted(at, key=lambda p: (-p[0], p[1]))], w, at[-1][0] + 1
+
 def store(b, rnd, L):
-    """The cell store on the wall (y 0, the room at -y): as many fuel cells as it holds, round its display when it reaches that high."""
-    c = HOLDS[L - 1]; cols = (4, 5, 7, 10, 13)[L - 1]; w = cols * .42 + .2
-    free = lambda r, k: .16 + r * .42 < 2.4 or abs(-w / 2 + .1 + (k + .5) * .42) > 1.4
-    at = [(r, k) for r in range(12) for k in range(cols) if free(r, k)][:c]; rows = at[-1][0] + 1; h = rows * .42 + .2
+    """The cell store on the wall (y 0, the room at -y), empty: a dark bay with a cradle for every cell it holds. The cells are parts of their own (lab_cell): the game shows as many as are stored."""
+    at, w, rows = store_at(L); h = rows * CELL + .2
     b.box(0, -.21, 0, w, .42, h, 'machine_dk', top='machine'); b.box(0, -.3, h, w + .06, .62, .06, 'machine_hi')
     for e in (-1, 1): b.box(e * (w / 2 + .03), -.32, 0, .08, .62, h, 'machine')
-    for r in range(rows): b.box(0, -.52, .11 + r * .42, w - .02, .24, .05, 'machine_hi')
-    for r, k in at: x, z = -w / 2 + .1 + (k + .5) * .42, .16 + r * .42; b.cyl((x, -.54, z), (x, -.54, z + .28), .115, .115, 6, 'machine', cap1='machine_hi'); band(b, x, -.54, z + .06, .115, .14, 'cell', 6)
+    for r in range(rows): b.box(0, -.52, .11 + r * CELL, w - .02, .24, .05, 'machine')
+    for x, z in at: dec(b, x, -.436, z + .17, .3, .26, 'black'); b.cyl((x, -.54, z), (x, -.54, z + .035), .16, .16, 6, 'machine_dk', cap1='black')
 
 # ---------------------------------------------------------------- research
 TREE = [(0, 0, 0)] + [(.4 * math.cos(a), .4 * math.sin(a), 1) for a in (.4, 2.0, 3.6, 5.2)] + [(.74 * math.cos(a), .74 * math.sin(a), 2) for a in (.05, .75, 1.7, 2.35, 3.25, 3.95, 4.85, 5.55)]
@@ -309,7 +321,7 @@ def shell(b, rnd):
         for e in (-1, 1): flat(b, x, y + e * (r + .02), ln, .04, 'machine_hi', .005); flat(b, x + e * ln / 2, y, .04, r * 2, 'machine_hi', .005)
         for q in range(3): flat(b, TX + ln - .25 - q * .22, y - r + .22, .1, .26, 'hazard', .005)
         pts = [(px, py, .045) for px, py in floor_pipe(k)]; b.pipe(pts, .034, 'pipe', 6)
-        frame_screen(b, g, -4.06, y - .12, .42, 1.84, .86)
+        frame_screen(b, g, -4.06, y - .12, .47, 1.84, .97)
     qw = (QUEUE + 4) * QP
     for e in (-1, 1): flat(b, QX + qw / 2, -2.4 + e * .84, qw, .035, 'hazard', .005)
     for a in range(8):                                                   # a ring round the table's full size
@@ -368,6 +380,8 @@ def build(name='lab'):
             for n, (at, draw, first) in enumerate(parts):
                 if L < first: continue
                 _mesh('lab_%s_%d_%d' % (mname, L, n), lv, lambda b, d=draw: d(b, random.Random(2), L), (at[0] - base[0], at[1] - base[1]))
+            if mname == 'store':
+                for x, z in store_at(L)[0]: _copy('lab_cell', lv, _cells((x, -.54, z + .035)))
     _mesh('lab_specimen', root, lambda b: specimen(b, random.Random(2)), (4.2, 2.25))
     for k, g in enumerate(GAS):
         slot = _empty('lab_collector_' + g, root, _cells((SLOTS[k], D / 2, 0)), alts=True)
@@ -385,7 +399,7 @@ LAMPS = [('cool', (-6.2, .5, H - .4)), ('lab', (0, .5, H - .4)), ('cool', (6.2, 
 
 def pose(root, levels=None, fills=None, mlevel=None):
     """The model as the pictures show it: one level per gas (LAB_LEVELS, default 7,5,3,1), the machines at LAB_MACHINES (default 3), the liquids filled
-    to LAB_FILLS and tinted in the gases' own colours, as the game does. Pictures only: the export keeps every level, white liquids and full parts."""
+    to LAB_FILLS, the store to LAB_CELLS (.6) and tinted in the gases' own colours, as the game does. Pictures only: the export keeps every level, white liquids and full parts."""
     levels = levels or [int(x) for x in os.environ.get('LAB_LEVELS', '7,5,3,1').split(',')]
     fills = fills or [float(x) for x in os.environ.get('LAB_FILLS', '.8,.55,.4,.2').split(',')]
     mlevel = mlevel or int(os.environ.get('LAB_MACHINES', '3'))
@@ -394,6 +408,8 @@ def pose(root, levels=None, fills=None, mlevel=None):
             if L == mlevel: continue
             lv = next(o for o in root.children_recursive if o.name == 'lab_%s_%d' % (mname, L))
             for o in [lv] + list(lv.children_recursive): bpy.data.objects.remove(o, do_unlink=True)
+    cells = sorted((o for o in root.children_recursive if o.get('part') == 'lab_cell'), key=lambda o: (-round(o.location.z, 4), o.location.x))
+    for o in cells[round(len(cells) * float(os.environ.get('LAB_CELLS', '.6'))):]: bpy.data.objects.remove(o, do_unlink=True)      # the store part full, as the game shows it
     near = kit.snap_apart([g['color'] for g in GASES])                  # pictures draw a gas in its nearest palette colour (as gas_<id>); the game tints with the data colour
     cols = {g['id']: kit.PALETTE[near[g['color']]] for g in GASES}
     for k, g in enumerate(GAS):

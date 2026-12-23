@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace GD.Features.Lab.View.Tests
 {
-    /// <summary>A full tank gathers nothing more, so the game says it: the dot of the Lab button lights until the player looked, and the tank's display reads Full.</summary>
+    /// <summary>A full tank gathers nothing more, so the game says it: the dot of the Lab button lights until the player looked, and the amount on the tank's display turns orange.</summary>
     public class LabFullTankTests
     {
         [OneTimeSetUp]
@@ -23,7 +23,7 @@ namespace GD.Features.Lab.View.Tests
         static string Fill => LabFeature.Fill + ":gas";
 
         [Test]
-        public void AFullTankLightsTheDotOnceAndItsDisplaySaysFull()
+        public void AFullTankLightsTheDotOnceAndItsAmountTurnsOrange()
         {
             EditorSceneManager.OpenScene(ProjectSetup.BootScene);
             var root = Object.FindAnyObjectByType<GameRoot>();
@@ -45,7 +45,10 @@ namespace GD.Features.Lab.View.Tests
             var screen = hud.FrameRoot.GetComponentInChildren<LabScreen>();
             screen.Tick(0f, true);
             screen.Refresh();
-            Assert.IsTrue(Object.FindObjectsByType<UiText>(FindObjectsSortMode.None).Any(t => t.Text == "FULL"), "the tank's display says so");
+            var texts = Object.FindObjectsByType<UiText>(FindObjectsSortMode.None);
+            var amount = LabFeature.RoomOf(sim.World, 1).Units(0).ToString();
+            Assert.IsTrue(texts.Any(t => t.Text == amount && ((Color32)t.Color).Equals(Palette.Chosen)), "how much there is to spend, in orange");
+            Assert.IsFalse(texts.Any(t => t.Text == "FULL"), "never a word instead of the amount");
             hud.Close();
             Assert.IsFalse(Dot(), "seen: it does not nag");
 
