@@ -4,7 +4,8 @@ using UnityEngine.UI;
 namespace GD.UI
 {
     /// <summary>One stat as a row (docs/design-system.md → Parts; the user's round 3 picks: the icons of "Icons, no names", the bar of "Slanted", the numbers of "Numbers in the bar"): a coloured icon, then a thick
-    /// bar leaning forward with "value/max" inside it, right-aligned so the slash stands in one column on every row of the same width; the numbers are dark over the fill and light over the track.
+    /// bar leaning forward with "value/max" inside it, right-aligned so the slash stands in one column on every row of the same width; the numbers are dark over the fill and light over the track; while the fill's slanted end
+    /// runs through them they are light with a dark rim (<see cref="OnEdge"/>), which reads on both.
     /// What can happen on it, each switched on by the caller (<see cref="Init"/>): a hit (a loss) flashes the bar's edge white and leaves the lost piece pale on the track, draining after the fill;
     /// a repair (a gain) runs thin chevrons through the fill with a soft light; a full bar (a full hold) turns the icon and the edge amber with dark hazard stripes running through it; a bar that cannot fill now (<see cref="Halted"/>) shows the same amber with the stripes standing still. Never a number that jumps or floats.
     /// The HUD (top left) and the Fit screen (its stats, with <see cref="Preview"/> and even ticks) share it. Make it with <see cref="Kit.StatRow"/>; call <see cref="Set"/> with the clock every frame.</summary>
@@ -18,7 +19,7 @@ namespace GD.UI
         Image fullImage;
         Image[] ticks = new Image[0];
         RectTransform bar, low, high, repair, repairTiles, full, fullTiles;
-        UiText lowValue, lowMax, highValue, highMax, delta;
+        UiText lowValue, lowMax, highValue, highMax, edgeValue, edgeMax, delta;
         int bw, bh, slant;
         float slashX, size;
         bool hits, repairs, fills, showMax = true;
@@ -34,7 +35,9 @@ namespace GD.UI
         /// <summary>Something keeps the bar from filling (a storm in which no shield recharges): set it before <see cref="Set"/>.</summary>
         public bool Halted { get; set; }
         public bool Flashing => flash.enabled;
-        public string Value => highValue.Text + highMax.Text;
+        /// <summary>The fill's slanted end runs through the numbers now.</summary>
+        public bool OnEdge { get; private set; }
+        public string Value => OnEdge ? edgeValue.Text + edgeMax.Text : highValue.Text + highMax.Text;
 
         /// <param name="numbers">Units the numbers take from the bar's right end: the slash sits that far in, the max right of it.</param>
         /// <param name="deltaW">Room right of the bar for a change (the Fit screen's preview), 0 = none.</param>
@@ -79,6 +82,7 @@ namespace GD.UI
             high = Kit.Rect("Over track", bar, 0, 0, bw, bh); high.gameObject.AddComponent<RectMask2D>();
             lowValue = Kit.Text(low, "", slashX - 1, ty, Ink, size, 1); lowMax = Kit.Text(low, "", slashX, ty, InkMax, size);
             highValue = Kit.Text(high, "", slashX - 1, ty, Palette.White, size, 1); highMax = Kit.Text(high, "", slashX, ty, Palette.Dim, size);
+            edgeValue = Kit.Text(bar, "", slashX - 1, ty, Palette.White, size, 1, TextLook.Rim); edgeMax = Kit.Text(bar, "", slashX, ty, Palette.White, size, 0, TextLook.Rim);
             if (deltaW > 0) delta = Kit.Text(transform, "", w - deltaW + 4 * size, (h - UiFont.Cap * size) / 2f, Palette.Good, size);
             Show(0, 1, 0, 0);
         }
@@ -179,10 +183,13 @@ namespace GD.UI
                 low.sizeDelta = new Vector2(split, bh);
                 high.anchoredPosition = new Vector2(split, 0); high.sizeDelta = new Vector2(bw - split, bh);
                 string v = number.ToString(System.Globalization.CultureInfo.InvariantCulture), m = showMax ? "/" + most.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
-                lowValue.Text = highValue.Text = v; lowMax.Text = highMax.Text = m;
+                OnEdge = width > slashX - 1 - UiFont.Width(v, size) && width - slant < slashX + UiFont.Width(m, size) && width < bw;   // a whole fill's end is the bar's own, right of the numbers
+                lowValue.Text = highValue.Text = OnEdge ? "" : v; lowMax.Text = highMax.Text = OnEdge ? "" : m;
+                edgeValue.Text = OnEdge ? v : ""; edgeMax.Text = OnEdge ? m : "";
                 float ty = (bh - UiFont.Cap * size) / 2f;
                 highValue.MoveTo(slashX - 1 - split, ty); highMax.MoveTo(slashX - split, ty);
                 highValue.Color = isFull ? WarnText : gainTo >= 0f ? (gainTo > value ? Palette.Good : Palette.Bad) : Palette.White;
+                edgeValue.Color = highValue.Color;
                 lowValue.Color = gainTo >= 0f && gainTo < lagTo ? Palette.Hex("#5a0d08") : Ink;
                 icon.color = isFull || Halted ? Warn : colour;
                 edge.enabled = isFull || Halted;

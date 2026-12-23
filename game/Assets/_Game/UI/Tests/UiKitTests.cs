@@ -172,6 +172,31 @@ namespace GD.UI.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        [Test]
+        public void ANumberTheFillsSlantedEndRunsThroughIsDrawnWhole()
+        {
+            var root = new GameObject("r", typeof(RectTransform));
+            try
+            {
+                var row = Kit.StatRow(root.transform, 0, 0, 160, 14, 9, "Hp", Palette.Of(BarKind.Hp), .8f, 30, hits: false, repairs: false, fills: false);
+                int crossed = 0;
+                for (var i = 0; i <= 100; i++)
+                {
+                    row.Set(i, 100, 10f + i);
+                    Assert.AreEqual(i + "/100", row.Value, "every number is there, on the edge or not");
+                    if (row.OnEdge) crossed++;
+                }
+                Assert.IsFalse(row.OnEdge, "a full bar: dark numbers on the fill");
+                row.Set(20, 100, 200f);
+                Assert.IsFalse(row.OnEdge, "the fill ends far left of the numbers");
+                row.Set(80, 100, 201f);
+                Assert.IsTrue(row.OnEdge, "the fill ends in the numbers");
+                Assert.That(crossed, Is.InRange(10, 45), "only while it runs through them");
+                Assert.AreEqual(2, row.GetComponentsInChildren<UiText>().Count(t => t.Text != ""), "one number and one maximum, not a second pair under them");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         // ---------- icons ----------
 
         [Test]

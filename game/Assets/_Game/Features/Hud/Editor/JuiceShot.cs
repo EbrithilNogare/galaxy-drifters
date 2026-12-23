@@ -37,6 +37,9 @@ namespace GD.Features.Hud.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-2", h => Story(h, 10.7f, f => { hp = 62; shield = 20; cargo = 200; xp = 38; lode = 100500; am = 41; }, 10f));
                 hp = 62;
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-3", h => Story(h, 10.3f, f => { hp = 80; }, 10f));
+                hp = 86; shield = 50; cargo = 150; energy = 100;   // the fills end in the numbers
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "juice-edge", h => Story(h, 10.1f, f => { }, 10f));
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "juice-edge-phone", h => Story(h, 10.1f, f => { }, 10f));
                 hud.PoseTime = null;
             });
         }
