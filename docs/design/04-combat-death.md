@@ -37,10 +37,12 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - Then the **Garage opens by itself** on the lost class with a line in the game's plain voice ("Your Mili was lost with its cargo."; for the free Nano: "Your Nano was lost. A new one is ready."). There you repair the ship for 10% of its price (`01-ship.md` → Garage), fly the free Nano or board another owned ship. The Nano wakes docked, so every deal works at once.
 - The two parts do not know each other (`ShipLoss` in Core.View carries the signal): without the Garage the explosion ends at the ship; without Combat the Garage opens at once.
 
+### Species bosses
+- **Akkra** (Krett, far south in Trikk; lair `akkra` in `lairs.json`, 6000 hull): three tall crystal **spires** (600 hull, no guns) stand 34 cells round her nest. While the nest fights, they call packs of three scouts in turn, the next one some seconds after the last is dead, and later for every spire broken; 27 scouts at most. A spire's light beats faster before a call. While a spire stands she stays at home and shoots; with all three broken nobody comes any more and she charges at you. Her kill pays 10 000 Lode, 15 Antimatter, 10 Krett Teeth and 5 Relics, and she is back after an hour with new spires (`Features/Lairs/Sim/LairShips.Spires.cs`).
+
 ## Planned
 - **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
 - **Species bosses** (life, damage and loot: `bosses` → `fight` in `design/gdd-data.js`; `tools/balance.js` checks that your ship of that hour loses if it never leaves, and wins with a few pauses in 45 to 65 s of shooting):
-  - **Akkra** (Krett, Trikk): three tall crystal spires stand round her nest, and each calls a pack of three again and again. A broken spire calls nobody. With all three broken she is alone and charges at you herself.
   - **Lissa** (Wenna, Wehla): a cocoon of silk takes every hit for her, fed by four small spinners far out on long threads. When all four are dead the silk tears and she is open, until she has spun new ones.
   - **Ullo** (Oolm, Lohun): every strong hit tears off a piece of gel. The pieces swim back and each that arrives heals it; a piece you destroy never comes back.
   - **The Auditor** (Tesk, Setik): the toughest hull and the longest guns of the four, and nothing to solve. His clerks, small Tesk scouts, swarm round you and draw your fire while he keeps shooting from afar; new ones come as long as he lives.

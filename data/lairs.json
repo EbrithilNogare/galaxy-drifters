@@ -4,5 +4,9 @@
     "mines": { "count": 30, "from": 28, "to": 80, "apart": 15, "gapDegrees": 100, "gapWidth": 18, "trigger": 11, "blast": 7, "armSeconds": 1.2, "damage": 90 } },
   { "id": "quiet", "system": "fence", "x": 110, "y": -790, "radius": 20, "lode": 8000, "antimatter": 15, "backMinutes": 60, "silent": true,
     "boss": { "foe": "quiet", "class": "max", "model": "hush_boss" }, "storm": 70,
-    "drones": { "ship": { "foe": "drone", "class": "nano", "model": "hush_scout" }, "alive": 4, "stock": 12, "everySeconds": 4 } }
+    "drones": { "ship": { "foe": "drone", "class": "nano", "model": "hush_scout" }, "alive": 4, "stock": 12, "everySeconds": 4 } },
+  { "id": "akkra", "system": "trikk", "x": 50, "y": -560, "radius": 14, "lode": 10000, "antimatter": 15, "backMinutes": 60,
+    "boss": { "foe": "akkra", "class": "max", "model": "krett_boss" },
+    "spires": { "ship": { "foe": "krett_spire", "class": "mids", "model": "krett_spire" }, "count": 3, "from": 34, "firstDegrees": 90, "pack": 3, "charge": 0.95, "chargeKeep": 12 },
+    "drones": { "ship": { "foe": "krett_guard", "class": "micro", "model": "krett_scout" }, "alive": 3, "stock": 27, "everySeconds": 5 } }
 ]

@@ -26,6 +26,9 @@ namespace GD.Features.Lairs.View
             line = new TopLine(hud, root, "Lair", Top, Rank, TopLine.UnderStatus);
         }
 
+        /// <summary>A pack came: what to shoot to stop it.</summary>
+        public const string SpireText = "A spire called a pack: break the spires";
+
         public static string Fallen(string name, long lode, int antimatter) => lode > 0 ? $"{name} down: +{UiWords.Spaced(lode)} Lode" + (antimatter > 0 ? $", +{antimatter} Antimatter" : "") : $"{name} down";
 
         /// <summary>Says it until <paramref name="end"/> (ticks), instead of what it said before.</summary>

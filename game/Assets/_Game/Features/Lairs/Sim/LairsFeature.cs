@@ -11,6 +11,8 @@ namespace GD.Features.Lairs.Sim
     {
         /// <summary>A boss was destroyed: entity = the player's ship that did it (0: nobody's), other = the boss (gone now), point = where, value = the lode paid.</summary>
         public const string Fell = "lair.fell";
+        /// <summary>A spire called: entity = the spire, other = the first of the ships that came, point = where it stands, value = how many.</summary>
+        public const string Called = "lair.called";
         /// <summary>The player beat this lair's boss: entity = the player (data/skilltuning.json waits for it by name).</summary>
         public static string BeatenOf(string lair) => "lair.beaten:" + lair;
         /// <summary>A mine went off: entity = the lair, other = the mine's place in <see cref="Lair.Mines"/>, point = where it lay.</summary>

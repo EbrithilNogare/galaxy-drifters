@@ -10,8 +10,8 @@ namespace GD.Features.Lairs.View
     /// lights up when it is hit; a drone on its way home shrinks into its boss's dark before the Sim takes it in.</summary>
     public sealed partial class LairsView
     {
-        const string HushGlow = "hush_glow", Growth = "_growth";   // a laser anchor in growth, not on a mount
-        const float AsleepGlow = 0.1f, DroneBurst = 2.5f, DroneHome = 10f;
+        const string HushGlow = "hush_glow", SpireGlow = "krett_glow", Growth = "_growth";   // a laser anchor in growth, not on a mount
+        const float AsleepGlow = 0.1f, SpireBeat = 1.5f, DroneBurst = 2.5f, SpireBurst = 6f, DroneHome = 10f;
         static readonly int GlowId = Shader.PropertyToID("emissiveFactor"), SkinId = Shader.PropertyToID("baseColorFactor");
 
         sealed class ShipLook { public int Lair; public LairRole Role; public string Foe, Class; public Transform Model; public Exhaust Fire; public Material Glow; public Color Awake, Skin; public float Lit = -1f; public Transform Mouth; }
@@ -41,7 +41,8 @@ namespace GD.Features.Lairs.View
                 if (ship.Fire) ship.Fire.Thrust = Mathf.MoveTowards(ship.Fire.Thrust, Mathf.Clamp01(speed / Mathf.Max(1f, speeds.Cells(ship.Class))), 3f * Time.deltaTime);
                 if (s.Role == LairRole.Drone) ship.Model.localScale = Vector3.one * Coming(world, id, l, s);
                 if (ship.Mouth && ship.Mouth.childCount > 0) Bare(ship);
-                if (ship.Glow) Wake(ship, world.Npcs.Get(id).Silent);
+                if (ship.Glow && s.Role == LairRole.Spire) Light(ship, SpireLight(l));
+                else if (ship.Glow) Wake(ship, world.Npcs.Get(id).Silent);
             }
         }
 
@@ -59,6 +60,24 @@ namespace GD.Features.Lairs.View
             ship.Mouth = null;
         }
 
+        /// <summary>How bright a spire is: it burns while it can call, beats faster and brighter as the next call comes, and is nearly out when nobody is left to come.</summary>
+        float SpireLight(in Lair l)
+        {
+            if (!plans.TryGetValue(l.Id, out var plan) || plan.Spires == null) return 1f;
+            if (l.Stock < plan.Spires.Pack && l.DronesOut == 0) return AsleepGlow;
+            if (!l.Alarmed || l.DronesOut > 0) return 1f;
+            var near = 1f - Mathf.Clamp01(l.NextDrone / (float)LairShips.CallTicks(plan, l.SpiresUp));
+            return 1f + near * SpireBeat * (.5f + .5f * Mathf.Sin(near * near * 40f));
+        }
+
+        static void Light(ShipLook ship, float lit)
+        {
+            if (lit == ship.Lit) return;
+            ship.Lit = lit;
+            ship.Glow.SetColor(GlowId, ship.Awake * lit);
+            ModelTint.Surface(ship.Glow, ship.Skin * Mathf.Min(1f, lit));
+        }
+
         void Wake(ShipLook ship, bool silent)
         {
             var want = silent ? AsleepGlow : 1f;
@@ -72,17 +91,18 @@ namespace GD.Features.Lairs.View
         ShipLook Make(int id, in LairShip s, in Lair l)
         {
             if (!plans.TryGetValue(l.Id, out var plan)) return null;
-            var member = s.Role == LairRole.Boss ? plan.Boss : s.Role == LairRole.Escort ? plan.Escort : plan.Drones?.Ship;
+            var member = s.Role == LairRole.Boss ? plan.Boss : s.Role == LairRole.Escort ? plan.Escort : s.Role == LairRole.Spire ? plan.Spires?.Ship : plan.Drones?.Ship;
             var model = member == null ? null : set.Find(member.Model);
             if (!model) { Debug.LogError($"Lairs: no model \"{member?.Model}\" in {Models}: run LairsSetup"); return null; }
             var body = Instantiate(model);
             body.name = model.name;
             ModelParts.Fill(body, set.parts, decks: false);   // only ever drawn from outside
-            ModelParts.Mount(body, set.parts, "engine_", "part:thruster");
+            if (!member.Model.StartsWith("krett_", System.StringComparison.Ordinal)) ModelParts.Mount(body, set.parts, "engine_", "part:thruster");   // the Krett have no engine of ours: their fire comes out of the crystal
             var ship = new ShipLook { Lair = s.Lair, Role = s.Role, Foe = member.Foe, Class = member.Class, Model = body.transform, Fire = Exhaust.Fit(body) };
             ModelParts.Show(body, Side.Outside);
             foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (ModelParts.IsAnchor(t.name, "laser_") && t.name.EndsWith(Growth, System.StringComparison.Ordinal)) ship.Mouth = t;
-            if (plan.Silent && s.Role == LairRole.Boss && ModelTint.Own(body, HushGlow).TryGetValue(HushGlow, out ship.Glow)) { ship.Awake = ship.Glow.GetColor(GlowId); ship.Skin = ship.Glow.GetColor(SkinId); }
+            var glow = s.Role == LairRole.Spire ? SpireGlow : plan.Silent && s.Role == LairRole.Boss ? HushGlow : null;
+            if (glow != null && ModelTint.Own(body, glow).TryGetValue(glow, out ship.Glow)) { ship.Awake = ship.Glow.GetColor(GlowId); ship.Skin = ship.Glow.GetColor(SkinId); }
             view.Bodies.Add(id, body, heights.Npc);
             if (view.Paint.Colours(member.Paint) is { } paint) ShipPaint.Apply(body, member.Accent == null ? paint : new PaintColours(paint.Color, LairPlace.Hex(member.Accent)));
             looks[id] = ship;

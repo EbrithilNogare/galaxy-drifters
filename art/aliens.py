@@ -102,6 +102,41 @@ def krett(role):
             for x in (-3, 0, 3): b.anchor('engine', (x, -L / 2 + 2, 0))
     return f
 
+def krett_spire(b):
+    """Akkra's spire: three crystals that lean apart round a tall one, in a star of blades on a dark foot; light in the cracks between them says it still calls."""
+    def crystal(x, y, lx, ly, r, h, dark=False):
+        """A six-sided crystal from (x, y) that leans by (lx, ly): it swells, then runs out to a chisel point; its facets take turns in two shades."""
+        lo, hi = ('krett_1', 'krett_2') if dark else ('krett_2', 'krett_3')
+        at = lambda t, k: [b.vert((x + lx * t + r * k * math.cos(i * math.pi / 3 + .3), y + ly * t + r * k * math.sin(i * math.pi / 3 + .3), .3 + h * t)) for i in range(6)]
+        a, m, t = at(0, .72), at(.3, 1), at(.78, .62)
+        tip = b.vert((x + lx, y + ly, .3 + h))
+        for i in range(6):
+            j, c = (i + 1) % 6, hi if i % 2 else lo
+            b.face([a[i], a[j], m[j], m[i]], 'krett_1'); b.face([m[i], m[j], t[j], t[i]], c); b.face([t[i], t[j], tip], hi if i % 2 == 0 else 'krett_3')
+        b.face(a[::-1], 'krett_1')
+    with b.allow_clip():
+        b.prism(hexagon(3.1, phase=.2), -.9, -.1, 'krett_1', top='krett_2', inset=.5)
+        b.prism(hexagon(2.35, phase=.2), -.1, .3, 'krett_1', top='krett_glow', inset=.12)         # the light the crystals stand in...
+        for i in range(6):                                                                        # ...and the dark plates it breaks through
+            p, q = i * math.pi / 3 + .2 + .09, (i + 1) * math.pi / 3 + .2 - .09
+            b.prism([(.55 * math.cos((p + q) / 2), .55 * math.sin((p + q) / 2)), (2.12 * math.cos(p), 2.12 * math.sin(p)), (2.12 * math.cos(q), 2.12 * math.sin(q))], .3, .52, 'krett_1', top='krett_2', inset=.05)
+        for i in range(6):                                                                        # the star: a long and a short blade in turn
+            a = i * math.pi / 3 + .2
+            k_blade(b, 1.7 * math.sin(a), -1.7 * math.cos(a), a, 4.3 if i % 2 else 2.9, 1.5 if i % 2 else 1.1, -.2, .6)
+        for i in range(3):
+            a = i * 2 * math.pi / 3 + .75
+            b.box(2.35 * math.cos(a), 2.35 * math.sin(a), -.02, .34, .34, .16, 'krett_glow')
+            crystal(1.15 * math.cos(a), 1.15 * math.sin(a), 1.7 * math.cos(a), 1.7 * math.sin(a), .78, 3.3 + .5 * i, i == 1)
+        crystal(0, 0, .5, .95, 1.05, 6.6)
+        for i in range(3):                                                                        # light in the tall crystal's edges
+            a = i * 2 * math.pi / 3 + .3
+            b.lathe((.15 + 1.03 * math.cos(a), .29 + 1.03 * math.sin(a), 2.28), (.39 + .66 * math.cos(a), .74 + .66 * math.sin(a), 5.45), [(0, .02), (.3, .085), (1, .03)], 3, 'krett_glow')
+        for i in range(5):                                                                        # splinters that float round it, held by the call
+            a, r, z = i * 2 * math.pi / 5 + .5, 3.35 + .35 * (i % 2), 2.6 + .5 * (i % 3)
+            x, y = r * math.cos(a), r * math.sin(a)
+            b.lathe((x - .5 * math.sin(a), y + .5 * math.cos(a), z - .35), (x + .5 * math.sin(a), y - .5 * math.cos(a), z + .45), [(0, 0), (.4, .24), (1, 0)], 4, ['krett_2', 'krett_3'])
+        b.anchor('beam', (.5, .95, 6.9))
+
 def krett_station(b):
     with b.at(scale=(2, 2, 1.5)):          # drawn at 75 cells, shown at 150
         _krett_station(b)
@@ -406,6 +441,7 @@ SPECIES = {'krett': (krett, krett_station), 'wenna': (wenna, wenna_station), 'oo
 for sp, (ship, station) in SPECIES.items():
     for role in ROLES:
         draw('%s_%s' % (sp, role), 'alien', ship(role), role)
+draw('krett_spire', 'nest', krett_spire)
 for sp, (ship, station) in SPECIES.items():
     def flat_station(b, station=station, sp=sp):
         if sp != 'oolm': b.panels = 1.0                  # big plates are one shade each; Oolm's are round and stay smooth

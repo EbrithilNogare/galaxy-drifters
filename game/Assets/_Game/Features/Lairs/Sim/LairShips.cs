@@ -33,7 +33,7 @@ namespace GD.Features.Lairs.Sim
             foreach (var s in data.Get(GD.Core.Sim.Ships.Topic())) length[s.Id] = s.Length;
             foreach (var p in plans)
             {
-                foreach (var m in new[] { p.Boss, p.Escort, p.Drones?.Ship })
+                foreach (var m in new[] { p.Boss, p.Escort, p.Drones?.Ship, p.Spires?.Ship })
                     if (m != null && !speeds.Knows(m.Class)) throw new DataException(new[] { $"lairs.json: {p.Id}: the class \"{m.Class}\" of {m.Foe} is not in ships.json" });
                 for (ulong seed = 1; p.Mines != null && seed <= Trials; seed++)
                     if (MinePlaces(p, seed, 1).Length < p.Mines.Count)
@@ -67,7 +67,8 @@ namespace GD.Features.Lairs.Sim
                     if (l.Back == 0 && (sim.Tick == Laid || !Watched(plan))) Raise(sim, id, ref l, plan);
                 }
                 Escorts(sim, id, ref l, plan);
-                if (plan.Drones != null) Drones(sim, id, ref l, plan);
+                if (plan.Spires != null) Calls(sim, id, ref l, plan);
+                else if (plan.Drones != null) Drones(sim, id, ref l, plan);
                 Fly(l, plan);
             }
         }
@@ -81,7 +82,7 @@ namespace GD.Features.Lairs.Sim
                 var id = world.Create();
                 lairs.Set(id, new Lair
                 {
-                    Plan = p, Id = plan.Id, At = plan.At, Escort = new int[plan.EscortCount], EscortBack = new int[plan.EscortCount], Drones = new int[plan.Drones?.Alive ?? 0],
+                    Plan = p, Id = plan.Id, At = plan.At, Escort = new int[plan.EscortCount], EscortBack = new int[plan.EscortCount], Drones = new int[plan.Drones?.Alive ?? 0], Spires = new int[plan.Spires?.Count ?? 0],
                     Mines = Array.Empty<Vec2>(), Fuse = Array.Empty<int>(), Died = DiedAt(plan.Id),
                 });
             }
@@ -112,6 +113,8 @@ namespace GD.Features.Lairs.Sim
             var boss = l.Boss;
             foreach (var d in l.Drones) if (d != 0) world.Destroy(d);
             Array.Clear(l.Drones, 0, l.Drones.Length);
+            foreach (var s in l.Spires) if (s != 0) world.Destroy(s);
+            Array.Clear(l.Spires, 0, l.Spires.Length);
             for (int m = 0; m < l.Fuse.Length; m++) l.Fuse[m] = Lair.Gone;
             l.Boss = 0; l.Storm = 0f; l.Stock = 0; l.Back = plan.BackTicks; l.Died = WallClock.Second(sim);
             if (killer != 0) sim.Emit(new Event(LairsFeature.BeatenOf(plan.Id), killer));
@@ -124,6 +127,7 @@ namespace GD.Features.Lairs.Sim
             l.Lives++;
             l.Died = -1;
             l.Boss = Make(lair, plan, plan.Boss, LairRole.Boss, 0, l.At, SeedOf(plan, sim.Seed, ShipList, 0, l.Lives));
+            Stand(sim, lair, ref l, plan);
             l.Storm = plan.Storm; l.Stock = plan.Drones?.Stock ?? 0; l.NextDrone = 0;
             if (plan.Mines != null) { l.Mines = MinePlaces(plan, sim.Seed, l.Lives); l.Fuse = new int[l.Mines.Length]; }
             for (int i = 0; i < l.Escort.Length; i++) if (l.Escort[i] == 0 || !world.Alive(l.Escort[i])) Join(sim, lair, ref l, plan, i);

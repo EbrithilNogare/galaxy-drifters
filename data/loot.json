@@ -9,5 +9,8 @@
   { "id": "oru",   "drops": [ { "resource": "core", "min": 8, "max": 8 }, { "resource": "relic", "min": 5, "max": 5 } ] },
   { "id": "quiet", "drops": [ { "resource": "core", "min": 5, "max": 5 }, { "resource": "relic", "min": 10, "max": 10 } ] },
   { "id": "drone", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
+  { "id": "akkra", "drops": [ { "resource": "teeth", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
+  { "id": "krett_spire", "drops": [ { "resource": "lens", "min": 1, "max": 3 } ] },
+  { "id": "krett_guard", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
   { "id": "hive",  "drops": [ { "resource": "core", "min": 4, "max": 6 }, { "resource": "relic", "min": 6, "max": 9 } ] }
 ]

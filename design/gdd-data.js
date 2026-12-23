@@ -169,8 +169,7 @@ window.GDD = {
   bosses: [
     { id: "oru",   name: "Oru",           of: "raiders", ship: "maxf", at: "fence", lair: "oru" },
     { id: "quiet", name: "The Quiet One", of: "hush", ship: "hush_boss", at: "fence", lair: "quiet" },
-    { id: "krett", name: "Akkra",         of: "krett",                 at: "trikk",
-      fight: { hull: 6000, dps: 85, helpers: [{ what: "crystal spire", count: 3, hull: 600, dps: 0 }, { what: "Krett scout", count: 9, atOnce: 3, hull: 200, dps: 20 }], lode: 10000, antimatter: 15, loot: { teeth: 10, relic: 5 } } },
+    { id: "krett", name: "Akkra",         of: "krett", ship: "krett_boss", at: "trikk", lair: "akkra" },
     { id: "wenna", name: "Lissa",         of: "wenna",                 at: "wehla",
       fight: { hull: 9000, dps: 160, helpers: [{ what: "spinner", count: 4, hull: 800, dps: 15 }], lode: 12000, antimatter: 18, loot: { silk: 10, relic: 5 } } },
     { id: "oolm",  name: "Ullo",          of: "oolm",                  at: "lohun",
@@ -283,6 +282,7 @@ window.GDD = {
       { id: "alien",    family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk", "hush"], roles: { scout: 4, worker: 7, warship: 12, carrier: 16, boss: 22 },
         budgets: { scout: "alien_s", worker: "alien_s", warship: "alien_m", carrier: "alien_m", boss: "alien_boss" }, note: "roles = cells long" },
       { id: "lab",      family: "lab",      kinds: [],                                      size: [2.4, 2.8], budget: "labroom", note: "the Lab screen's room (the Cellar) with every machine at each of its levels; the small lab inside each ship is the ship's own part" },
+      { id: "nest",     family: "aliens",   kinds: ["krett_spire"],                         size: [9, 13],    budget: "alien_m", note: "what stands round a species boss and must be broken" },
       { id: "astation", family: "aliens",   kinds: ["krett", "wenna", "oolm", "tesk"],     size: [140, 160], budget: "station" },
       // The kept candidate races (docs/design/13-races.md): scout, worker and warship are in art/race_<id>.py; these are the working fleet and the station.
       { id: "race",     family: "races",    kinds: ["merrow", "myriad", "ossa", "sparr", "torin", "umbra"], roles: { miner: 9, fighter: 8, transporter: 15, boss: 22 },

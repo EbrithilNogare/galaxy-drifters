@@ -21,6 +21,8 @@ namespace GD.Features.Lairs.Sim
         public int EscortCount { get; }
         public MineField Mines { get; }
         public DroneBay Drones { get; }
+        /// <summary>What stands round the boss and calls its drones for it (they then come from there, not from the boss), or null.</summary>
+        public SpireRing Spires { get; }
         /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
         public float Storm { get; }
         /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
@@ -31,7 +33,7 @@ namespace GD.Features.Lairs.Sim
 
         public int BackTicks => (int)(BackMinutes * 60f * Simulation.TickRate);
         /// <summary>How far from the middle anything of the lair lies (cells).</summary>
-        public float Reach => global::System.Math.Max(Radius, global::System.Math.Max(Storm, Mines == null ? 0f : Mines.To + Mines.Trigger));
+        public float Reach => global::System.Math.Max(Radius, global::System.Math.Max(Storm, global::System.Math.Max(Mines == null ? 0f : Mines.To + Mines.Trigger, Spires?.From ?? 0f)));
 
         public LairPlan(Fields f)
         {
@@ -47,6 +49,9 @@ namespace GD.Features.Lairs.Sim
             }
             Mines = f.Has("mines") ? f.Object("mines", m => new MineField(m)) : null;
             Drones = f.Has("drones") ? f.Object("drones", d => new DroneBay(d)) : null;
+            Spires = f.Has("spires") ? f.Object("spires", s => new SpireRing(s)) : null;
+            if (Spires != null && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
+            if (Spires != null && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
             Storm = f.Has("storm") ? Range(f, "storm", 10f, 300f) : 0f;
             Lode = f.Int("lode");
             if (Lode < 0 || Lode > 10000000) throw f.Bad("lode", $"is {Lode}, must be 0 to 10000000");
@@ -138,6 +143,27 @@ namespace GD.Features.Lairs.Sim
         {
             Ship = f.Object("ship", s => new LairMember(s));
             Alive = LairPlan.Whole(f, "alive", 1, 16); Stock = LairPlan.Whole(f, "stock", 1, 200); EverySeconds = LairPlan.Range(f, "everySeconds", 0.2f, 600f);
+        }
+    }
+
+    /// <summary>The spires round a boss (Akkra's nest): <see cref="Count"/> of them stand <see cref="From"/> cells from the middle, evenly round it, the first at <see cref="FirstDegrees"/> (from east toward north). While the lair fights, one after
+    /// another they call <see cref="Pack"/> of the lair's drones, the next pack only when the last one is dead; each broken one makes the calls rarer. Until the last is broken the boss stays in the middle; then it charges: at
+    /// <see cref="Charge"/> of its class's top speed, up to <see cref="ChargeKeep"/> cells from its prey.</summary>
+    public sealed class SpireRing
+    {
+        public LairMember Ship { get; }
+        public int Count { get; }
+        public float From { get; }
+        public float FirstDegrees { get; }
+        public int Pack { get; }
+        public float Charge { get; }
+        public float ChargeKeep { get; }
+
+        internal SpireRing(Fields f)
+        {
+            Ship = f.Object("ship", s => new LairMember(s));
+            Count = LairPlan.Whole(f, "count", 1, 8); From = LairPlan.Range(f, "from", 5f, 200f); FirstDegrees = LairPlan.Range(f, "firstDegrees", 0f, 360f); Pack = LairPlan.Whole(f, "pack", 1, 8);
+            Charge = LairPlan.Range(f, "charge", 0.05f, 2f); ChargeKeep = LairPlan.Range(f, "chargeKeep", 1f, 100f);
         }
     }
 

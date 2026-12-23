@@ -24,3 +24,9 @@ MonoBehaviour:
     model: {fileID: 2867911142364656861, guid: c8f56e2ab5690bb4fb200c4158a215cc, type: 3}
   - id: hush_scout
     model: {fileID: -3050792949848154371, guid: 705fc16ecf761dd41878c7f7bea65db4, type: 3}
+  - id: krett_boss
+    model: {fileID: 450923823089314550, guid: d0cfcc49fe8c39341a2dd25eab48905c, type: 3}
+  - id: krett_scout
+    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
+  - id: krett_spire
+    model: {fileID: -1550396438356943070, guid: dfaed0c959e5c1851e4b67f52b994ebf, type: 3}

@@ -19,7 +19,7 @@ namespace GD.Features.Lairs.Editor
             void Add(string id) { if (id != null && !ids.Contains(id)) ids.Add(id); }
             foreach (var l in DataSet.Load(DataBake.Files(), FeatureList.Topics()).Get(LairPlan.Topic()))
             {
-                Add(l.Boss.Model); Add(l.Escort?.Model); Add(l.Drones?.Ship.Model);
+                Add(l.Boss.Model); Add(l.Escort?.Model); Add(l.Drones?.Ship.Model); Add(l.Spires?.Ship.Model);
                 if (l.Mines != null) Add(View.LairMines.Model);
             }
             return ids;

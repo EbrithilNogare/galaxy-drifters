@@ -12,6 +12,7 @@ namespace GD.Features.Lairs.Sim
             if (l.Boss != 0) Fly(l, plan, l.Boss);
             foreach (var e in l.Escort) if (e != 0) Fly(l, plan, e);
             foreach (var d in l.Drones) if (d != 0) Fly(l, plan, d);
+            foreach (var s in l.Spires) if (s != 0) world.Bodies.Get(s).Vel = Vec2.Zero;
             Part(l);
         }
 
@@ -25,9 +26,13 @@ namespace GD.Features.Lairs.Sim
             if (n.Follow != 0 && world.Bodies.Has(n.Follow))
             {
                 var prey = world.Bodies.Get(n.Follow);
-                want = Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, top * (s.Role == LairRole.Drone ? t.DronePace : t.Chase));
-                b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
-                KeepApart(ref b, prey, n.Keep * t.Gap);
+                if (s.Role == LairRole.Boss && plan.Spires != null) Nest(l, plan, ref b, ref n, prey, top);
+                else
+                {
+                    want = Chase(Inside(n.Follow, prey.Pos) - b.Pos, n.Keep, top * (s.Role == LairRole.Drone ? t.DronePace : t.Chase));
+                    b.Vel += (want - b.Vel) * (t.Steer * Simulation.Dt);
+                    KeepApart(ref b, prey, n.Keep * t.Gap);
+                }
             }
             else
             {

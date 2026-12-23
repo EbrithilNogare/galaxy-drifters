@@ -30,12 +30,17 @@ namespace GD.Features.Lairs.Sim
         /// <summary>Ticks of the boss's absence that are left (0 while it lives; at 0 without a boss it comes as soon as no player is near), and how many times it has come.</summary>
         public int Back, Lives;
 
+        /// <summary>The spires that stand, by their place round the boss (0: broken); empty for a lair without.</summary>
+        public int[] Spires;
+
         public const int Gone = -1;
 
         public readonly int Lying => CountFuse(0);
         public readonly int Blinking { get { var n = 0; foreach (var f in Fuse) if (f > 0) n++; return n; } }
         public readonly int DronesOut { get { var n = 0; foreach (var d in Drones) if (d != 0) n++; return n; } }
         public readonly int Escorts { get { var n = 0; foreach (var e in Escort) if (e != 0) n++; return n; } }
+
+        public readonly int SpiresUp { get { var n = 0; foreach (var s in Spires) if (s != 0) n++; return n; } }
 
         readonly int CountFuse(int value) { var n = 0; foreach (var f in Fuse) if (f == value) n++; return n; }
 
@@ -44,6 +49,7 @@ namespace GD.Features.Lairs.Sim
             h = SimHash.Mix(SimHash.Mix(SimHash.Text(h, l.Id), SimHash.Bits(l.At)), (SimHash.Bits(l.Storm) << 32) | (uint)l.Boss);
             for (int i = 0; i < l.Escort.Length; i++) h = SimHash.Mix(h, ((ulong)(uint)l.Escort[i] << 32) | (uint)l.EscortBack[i]);
             foreach (var d in l.Drones) h = SimHash.Mix(h, (uint)d);
+            foreach (var s in l.Spires) h = SimHash.Mix(h, (uint)s);
             for (int i = 0; i < l.Mines.Length; i++) h = SimHash.Mix(SimHash.Mix(h, SimHash.Bits(l.Mines[i])), (uint)l.Fuse[i]);
             h = SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)l.Blown << 32) | (uint)l.Stock), ((ulong)(uint)l.NextDrone << 1) | (l.Alarmed ? 1UL : 0UL));
             return SimHash.Mix(SimHash.Mix(h, ((ulong)(uint)l.Back << 32) | (uint)l.Lives), (ulong)l.Died);
@@ -54,7 +60,7 @@ namespace GD.Features.Lairs.Sim
                 .Add("stock", Json.Of(l.Stock)).Add("mines", Json.Of(l.Lying)).Add("blinking", Json.Of(l.Blinking)).Add("blown", Json.Of(l.Blown)).Add("storm", SimHash.ToJson(l.Storm));
     }
 
-    public enum LairRole : byte { Boss, Escort, Drone }
+    public enum LairRole : byte { Boss, Escort, Drone, Spire }
 
     /// <summary>A ship of a lair (beside Core's <see cref="Body"/> and <see cref="Npc"/>): the lair's entity, what it is there, where it flies when it hunts nobody and where its nose points (radians from east toward north, and one tick earlier,
     /// for the View to blend).</summary>
@@ -74,7 +80,7 @@ namespace GD.Features.Lairs.Sim
                 (SimHash.Bits(s.Heading) << 32) | SimHash.Bits(s.PrevHeading)), s.Seed ^ (ulong)(uint)s.Wait);
 
         internal static void State(in LairShip s, Json e) =>
-            e.Add("lairShip", Json.Of(s.Role == LairRole.Boss ? "boss" : s.Role == LairRole.Escort ? "escort" : "drone")).Add("heading", SimHash.ToJson(s.Heading));
+            e.Add("lairShip", Json.Of(s.Role == LairRole.Boss ? "boss" : s.Role == LairRole.Escort ? "escort" : s.Role == LairRole.Spire ? "spire" : "drone")).Add("heading", SimHash.ToJson(s.Heading));
     }
 
     /// <summary>The bosses that were away when the game was loaded, on the player's ship: the lair and the unix second its boss died. The lairs of this system take theirs over when they are laid out (the second tick); the others wait here for the next save.</summary>

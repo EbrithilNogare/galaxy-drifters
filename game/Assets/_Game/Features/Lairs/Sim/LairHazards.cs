@@ -83,6 +83,7 @@ namespace GD.Features.Lairs.Sim
             var prey = Prey(world, l.Boss);
             for (int i = 0; i < l.Escort.Length && prey == 0; i++) prey = Prey(world, l.Escort[i]);
             for (int i = 0; i < l.Drones.Length && prey == 0; i++) prey = Prey(world, l.Drones[i]);
+            for (int i = 0; i < l.Spires.Length && prey == 0; i++) prey = Prey(world, l.Spires[i]);
             var first = prey != 0 && !l.Alarmed;
             l.Alarmed = prey != 0;
             if (first)

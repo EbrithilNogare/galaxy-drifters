@@ -265,6 +265,11 @@ MonoBehaviour:
     model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Krett Spire
+    path: Aliens/krett_spire.glb
+    model: {fileID: -1550396438356943070, guid: dfaed0c959e5c1851e4b67f52b994ebf, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Krett Warship
     path: Aliens/krett_warship.glb
     model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}

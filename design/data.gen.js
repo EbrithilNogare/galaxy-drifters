@@ -1060,6 +1060,51 @@ window.GDD_DATA = {
    "guns": [
     "laser"
    ]
+  },
+  {
+   "id": "akkra",
+   "class": "max",
+   "name": "Akkra",
+   "color": "#8ce0c8",
+   "boss": true,
+   "hull": 6000,
+   "shield": 0,
+   "dps": 85,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.7
+  },
+  {
+   "id": "krett_spire",
+   "class": "mids",
+   "name": "Crystal spire",
+   "color": "#8ce0c8",
+   "hull": 600,
+   "shield": 0,
+   "dps": 0,
+   "antimatter": 1,
+   "guns": [],
+   "hullGuns": true
+  },
+  {
+   "id": "krett_guard",
+   "class": "micro",
+   "name": "Krett scout",
+   "color": "#8ce0c8",
+   "hull": 200,
+   "shield": 0,
+   "dps": 20,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.3
   }
  ],
  "galaxies": [
@@ -2630,6 +2675,44 @@ window.GDD_DATA = {
     "stock": 12,
     "everySeconds": 4
    }
+  },
+  {
+   "id": "akkra",
+   "system": "trikk",
+   "x": 50,
+   "y": -560,
+   "radius": 14,
+   "lode": 10000,
+   "antimatter": 15,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "akkra",
+    "class": "max",
+    "model": "krett_boss"
+   },
+   "spires": {
+    "ship": {
+     "foe": "krett_spire",
+     "class": "mids",
+     "model": "krett_spire"
+    },
+    "count": 3,
+    "from": 34,
+    "firstDegrees": 90,
+    "pack": 3,
+    "charge": 0.95,
+    "chargeKeep": 12
+   },
+   "drones": {
+    "ship": {
+     "foe": "krett_guard",
+     "class": "micro",
+     "model": "krett_scout"
+    },
+    "alive": 3,
+    "stock": 27,
+    "everySeconds": 5
+   }
   }
  ],
  "lairtuning": [
@@ -3087,6 +3170,41 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "akkra",
+   "drops": [
+    {
+     "resource": "teeth",
+     "min": 10,
+     "max": 10
+    },
+    {
+     "resource": "relic",
+     "min": 5,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "id": "krett_spire",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "krett_guard",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
    "id": "hive",
    "drops": [
     {
@@ -3212,6 +3330,18 @@ window.GDD_DATA = {
     {
      "id": "drone",
      "text": "Hush drone"
+    },
+    {
+     "id": "akkra",
+     "text": "Akkra"
+    },
+    {
+     "id": "krett_spire",
+     "text": "Crystal spire"
+    },
+    {
+     "id": "krett_guard",
+     "text": "Krett scout"
     },
     {
      "id": "maxf",
@@ -6605,6 +6735,10 @@ window.GDD_DATA = {
     {
      "id": "quiet",
      "event": "lair.beaten:quiet"
+    },
+    {
+     "id": "akkra",
+     "event": "lair.beaten:akkra"
     },
     {
      "id": "night-shift",
