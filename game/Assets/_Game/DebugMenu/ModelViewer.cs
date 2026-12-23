@@ -11,8 +11,8 @@ namespace GD.DebugMenu
 {
     /// <summary>The model viewer scene (ModelViewer.unity holds only this component; the rest is made here). Two pages. Models: pick any model of the game
     /// from the list: one at a time is made, the one before is destroyed. Drag turns the model, wheel and pinch zoom. The camera and the
-    /// sun never move: one directional light fixed in the world, almost behind the camera, a little up and to the side.
-    /// Materials: a cube, a sphere, a torus, a rock and a ship, all in the picked material (the Art/Materials ones, MaterialStage), under the game's own light and grade (data/light.json): a drag on an object turns it,
+    /// light never move. Both pages have the game's own light and grade (data/light.json).
+    /// Materials: a cube, a sphere, a torus, a rock and a ship, all in the picked material (the Art/Materials ones, MaterialStage): a drag on an object turns it,
     /// a drag on empty space turns them all, the Spin key turns them slowly, the Ship key tries the next ship.</summary>
     public sealed class ModelViewer : MonoBehaviour
     {
@@ -30,11 +30,8 @@ namespace GD.DebugMenu
         GameObject body;       // the model on show
         int deck = -1;         // -1 the outside, else the deck shown alone (0 is floor 1)
 
-        Light sun;
         MaterialStage stage;
         MaterialStage.Item dragged;      // the object a press began on (null: empty space, all turn)
-        LightTuning look;
-        Transform grade;                 // the camera's grade volume (WorldLook.Grade), on only on the Materials page
         bool materialsPage, spinning;
         int material, shipAt = -1;
         Vector3 focus;                   // where the camera looks: the model's centre sits on the pivot at the origin, the stage's is its own
@@ -44,7 +41,7 @@ namespace GD.DebugMenu
         {
             UiRoot.EnsureEventSystem();
             MakeCamera();
-            MakeSun();
+            GameLight();
             Starfield.Create(cam.transform);
             pivot = new GameObject("Pivot").transform;
 
@@ -70,47 +67,16 @@ namespace GD.DebugMenu
             cam.transform.rotation = Quaternion.Euler(Pitch, 0f, 0f); // north up, looking down at an angle; it never turns
         }
 
-        /// <summary>Fixed in the world for good: the light comes from behind the camera, a little up and from the right.</summary>
-        void MakeSun()
+        /// <summary>The game's own light (data/light.json, from the baked data): key light, ambient, studio sky for metal, and the grade, so a model looks here as it does in the game. It is fixed in the world: the model turns, the light never does.</summary>
+        void GameLight()
         {
-            sun = new GameObject("Sun").AddComponent<Light>();
-            ViewerLight();
-        }
-
-        /// <summary>The Models page's light: one sun behind the camera and a flat ambient (also the way back from the game's light of the Materials page).</summary>
-        void ViewerLight()
-        {
-            sun.type = LightType.Directional;
-            sun.shadows = LightShadows.None;
-            sun.color = Color.white;
-            sun.intensity = 1.25f;
-            sun.transform.rotation = cam.transform.rotation * Quaternion.Euler(18f, -24f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.16f, 0.17f, 0.2f);
-            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
-            RenderSettings.customReflectionTexture = null;
-            if (grade) grade.gameObject.SetActive(false);
-        }
-
-        /// <summary>The Materials page's light: the game's (data/light.json): key light, ambient, studio sky for metal, and the grade. Loaded once from the baked data; false (the viewer's light stays) when it is not there.</summary>
-        bool GameLight()
-        {
-            if (look == null)
-            {
-                var baked = Resources.Load<TextAsset>(DataOverlay.Resource);
-                if (!baked) { Debug.LogError("ModelViewer: no baked data, the Materials page keeps the viewer's light"); return false; }
-                var topic = LightTuning.Topic();
-                var files = Bundle.Read(baked.text);
-                look = LightTuning.Of(DataSet.Load(new Dictionary<string, string> { [topic.Name] = files[topic.Name] }, new Topic[] { topic }));
-            }
-            WorldLook.Apply(look, sun);
-            if (!grade)
-            {
-                WorldLook.Grade(cam, look);
-                grade = cam.transform.Find("World look");
-            }
-            if (grade) grade.gameObject.SetActive(true);
-            return true;
+            var baked = Resources.Load<TextAsset>(DataOverlay.Resource);
+            if (!baked) { Debug.LogError("ModelViewer: no baked data, so no light (run the data bake)"); return; }
+            var topic = LightTuning.Topic();
+            var files = Bundle.Read(baked.text);
+            var look = LightTuning.Of(DataSet.Load(new Dictionary<string, string> { [topic.Name] = files[topic.Name] }, new Topic[] { topic }));
+            WorldLook.Apply(look);
+            WorldLook.Grade(cam, look);
         }
 
         void Pick(int index)
@@ -123,6 +89,7 @@ namespace GD.DebugMenu
             body = Instantiate(entry.model, pivot, false);
             body.name = entry.name;
             ModelParts.Fill(body, entry.Library(parts));      // its own library when it has one (the Lab room), else parts.glb
+            WorldLook.Finish(body);                           // the materials as the game draws them
             ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
             var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
             var decks = ModelParts.Decks(body);
@@ -151,11 +118,10 @@ namespace GD.DebugMenu
             zoom = 1f;
         }
 
-        /// <summary>The Models tab (false) or the Materials tab (true): the single model is hidden or shown, the stage the other way, the light changes.</summary>
+        /// <summary>The Models tab (false) or the Materials tab (true): the single model is hidden or shown, the stage the other way.</summary>
         void SetPage(bool onMaterials)
         {
             if (onMaterials == materialsPage) return;
-            if (onMaterials && !GameLight()) { ui.SetTab(false); return; }
             materialsPage = onMaterials;
             pivot.gameObject.SetActive(!onMaterials);
             if (onMaterials)
@@ -164,11 +130,7 @@ namespace GD.DebugMenu
                 stage.Root.gameObject.SetActive(true);
                 PickMaterial(material);
             }
-            else
-            {
-                if (stage != null) stage.Root.gameObject.SetActive(false);
-                ViewerLight();
-            }
+            else if (stage != null) stage.Root.gameObject.SetActive(false);
             zoom = 1f;
             dragged = null;
         }
