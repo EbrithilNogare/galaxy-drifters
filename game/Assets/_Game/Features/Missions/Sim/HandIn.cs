@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using GD.Core.Sim;
+
+namespace GD.Features.Missions.Sim
+{
+    /// <summary>Why a hand-in is refused. <see cref="NoOrder"/>: no such mission or contract. <see cref="Station"/>: not over the dock of <see cref="HandIn.Station"/> (or, for goods aboard, not in their system).</summary>
+    public enum HandInRefusal { None, NoOrder, Hunt, Fly, Station, Aboard, NoCargo, NoRoom }
+
+    /// <summary>The one rule of <see cref="MissionsFeature.Give"/> (hand in, load, hand over), asked by the Sim before it acts and by the screens before they offer the key. It changes nothing and writes no words.</summary>
+    public readonly struct HandIn
+    {
+        public readonly HandInRefusal Refusal;
+        /// <summary>The main mission asked about, or null for a contract.</summary>
+        public readonly MainMission Main;
+        /// <summary>The contract's place in <see cref="Orders.Active"/>; -1 for the main mission.</summary>
+        public readonly int Index;
+        /// <summary>The station the next press belongs to.</summary>
+        public readonly string Station;
+        /// <summary>What comes out of the hold; null when nothing does (the goods of a delivery).</summary>
+        public readonly string Resource;
+        /// <summary>The pieces still wanted, and how many of them the hold gives now.</summary>
+        public readonly int Left, Take;
+
+        HandIn(HandInRefusal refusal, MainMission main, int index, string station, string resource, int left, int take)
+        {
+            Refusal = refusal; Main = main; Index = index; Station = station; Resource = resource; Left = left; Take = take;
+        }
+
+        public bool Exists => Refusal != HandInRefusal.NoOrder;
+        public bool Ok => Refusal == HandInRefusal.None;
+
+        /// <param name="world">Null asks only what the order wants (station, resource, left): the answer is then never <see cref="Ok"/>.</param>
+        /// <param name="system">The star system the ship is in; null when the caller does not know it, and it is then taken as the right one.</param>
+        /// <param name="order">"m" or "c&lt;index&gt;".</param>
+        public static HandIn Of(World world, ContractTuning tuning, IReadOnlyList<MainMission> missions, string system, int ship, string order, in Orders o)
+        {
+            var main = order == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
+            var index = -1;
+            if (main == null && !(order.Length > 1 && order[0] == 'c' && int.TryParse(order.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out index) && index >= 0 && index < o.Active.Count))
+                return new HandIn(HandInRefusal.NoOrder, null, -1, null, null, 0, 0);
+
+            string station, resource;
+            int left;
+            var job = main == null ? o.Active[index] : default;
+            DeliverRoute route = null;
+            if (main != null)
+            {
+                station = main.Station; resource = main.Resource; left = main.N - o.Progress;   // a delivery has no resource: left is 1 until the parts are aboard
+            }
+            else
+            {
+                station = tuning.From; resource = job.Resource; left = job.Left;
+                if (job.Delivers)   // goods of the exchange: loaded at its dock, handed over at the destination's
+                {
+                    resource = null;
+                    route = tuning.Deliver?.Route(job.To);
+                    if (route == null) return new HandIn(HandInRefusal.NoOrder, null, -1, null, null, 0, 0);
+                    if (job.Aboard) station = route.Station;
+                }
+            }
+
+            var take = 0;
+            var refusal = HandInRefusal.None;
+            if (main != null && main.Hunts) refusal = HandInRefusal.Hunt;
+            else if (main != null && main.Delivers && !main.Loads) refusal = HandInRefusal.Fly;
+            else if (!Over(world, ship, station) || (job.Delivers && job.Aboard && system != null && system != route.System)) refusal = HandInRefusal.Station;
+            else if (main != null && main.Delivers)
+            {
+                if (o.Progress >= 1) refusal = HandInRefusal.Aboard;
+            }
+            else if (job.Delivers)
+            {
+                if (!job.Aboard && Room(world, ship, o) < job.N) refusal = HandInRefusal.NoRoom;
+            }
+            else
+            {
+                take = Math.Min(Hold.Count(world, ship, resource), left);
+                if (take <= 0) refusal = HandInRefusal.NoCargo;
+            }
+            return new HandIn(refusal, main, index, station, resource, left, take);
+        }
+
+        static bool Over(World world, int ship, string station) =>
+            world != null && world.Bodies.Has(ship) && Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) && dock.Name == station;
+
+        /// <summary>The pieces of room the hold has left after the Deliver goods already aboard (they take no space, but a second load must not count the same room twice); 0 when no feature keeps a hold.</summary>
+        static int Room(World world, int ship, in Orders o)
+        {
+            if (!(world.Find<Hold>() is { } holds) || !holds.Has(ship)) return 0;
+            var room = holds.Get(ship).Capacity - holds.Get(ship).Items.Total;
+            foreach (var j in o.Active) if (j.Aboard) room -= j.N;
+            return room;
+        }
+    }
+}

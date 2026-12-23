@@ -78,11 +78,11 @@ namespace GD.Features.Missions.Sim
         }
 
         /// <summary>What <paramref name="n"/> pieces sell for at the market (Core's <see cref="Market"/>, written by Trade).</summary>
-        public static int Worth(DataSet data, in Market market, string resource, int n) => (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier));
+        public static int Worth(DataSet data, in Market market, string resource, int n) => market.Worth(Resource.Find(data, resource).Tier, n);
 
         /// <summary>The lode a collect contract of <paramref name="n"/> pieces pays: their market price times <see cref="ContractTuning.Collect"/>.</summary>
         public static int Pay(DataSet data, ContractTuning t, in Market market, string resource, int n) =>
-            (int)System.Math.Round(n * market.Value(Resource.Find(data, resource).Tier) * t.Collect);
+            market.Worth(Resource.Find(data, resource).Tier, n, t.Collect);
 
         /// <summary>The words Earth sends with a contract: its line with {n} and {ore} filled in.</summary>
         public static string Line(DataSet data, ContractTuning t, in Job j)

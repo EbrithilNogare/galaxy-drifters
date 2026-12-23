@@ -84,7 +84,7 @@ namespace GD.Features.Trade.Sim
         }
 
         /// <summary>The lode that <paramref name="n"/> pieces of a resource of that tier sell for (cut off to whole lode): the sale and the offer the screen shows.</summary>
-        public int Worth(int tier, int n) => (int)(n * ResourceValue[tier]);
+        public int Worth(int tier, int n) => new Market { ValueByTier = ResourceValue }.Worth(tier, n);
 
         /// <summary>The lode a module costs at a mark: the module's price times the mark's.</summary>
         public static int BuyPrice(ModuleKind module, Mark mark) => module.Price * mark.Price;

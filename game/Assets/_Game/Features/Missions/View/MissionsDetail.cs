@@ -213,7 +213,7 @@ namespace GD.Features.Missions.View
             var main = b.Main; var deliver = b.Deliver;
             if (!hunt)
             {
-                var can = MissionsView.CanGive(view, Sim, view.Player, o, key);
+                var can = MissionsView.Answers(view, Sim, view.Player, o, key);
                 keys.Add(new Act { Label = deliver && main.Loads || b.Carry && !b.Aboard ? "Load" : b.Carry ? "Hand over" : "Hand in", Click = () => Send(MissionsFeature.GiveOf(key)), Enabled = can, On = can });
             }
             var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first

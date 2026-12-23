@@ -163,29 +163,22 @@ namespace GD.Features.Missions.Sim
             else if (t > index) o.Track = MissionsFeature.Contract(t - 1);
         }
 
-        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its lode and emits its event.</summary>
+        /// <summary>Hands in what the hold has of the order's resource, at most what is still wanted; finishing it pays its lode and emits its event. Whether it may is <see cref="HandIn.Of"/>.</summary>
         string Give(Simulation sim, int ship, string order, ref Orders o)
         {
             var world = sim.World;
-            var main = order == MissionsFeature.Main ? MissionsFeature.Current(missions, o) : null;
-            int index = -1;
-            if (main == null && !(order.Length > 1 && order[0] == 'c' && Index(order.Substring(1), o.Active.Count, out index))) return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
-            var station = main != null ? main.Station : tuning.From;
+            var hand = HandIn.Of(world, tuning, missions, system, ship, order, o);
+            if (!hand.Ok) return Why(hand, order, o);
+            var main = hand.Main;
+            var index = hand.Index;
             if (main == null && o.Active[index].Delivers) return GiveDeliver(sim, ship, index, ref o);
-            if (main != null && main.Hunts) return "Nothing to hand in: destroy " + MainMission.Foe + " in " + main.PlaceWhere + ".";
-            if (main != null && !main.Loads && main.Delivers) return "Nothing to hand in: fly to " + main.Goal.Who + ".";
-            if (!world.Bodies.Has(ship) || !Dock.At(world, world.Bodies.Get(ship).Pos, out var dock) || dock.Name != station) return main != null && main.Delivers ? "Load " + main.Cargo + " at " + station + "." : "Hand it in at " + station + ".";
             if (main != null && main.Delivers)
             {
-                if (o.Progress >= 1) return "Already aboard.";
                 o.Progress = 1;   // aboard: Core's Hold is not touched
                 return null;
             }
-            var resource = main != null ? main.Resource : o.Active[index].Resource;
-            var left = main != null ? main.N - o.Progress : o.Active[index].Left;
-            var take = Math.Min(Hold.Count(world, ship, resource), left);
-            if (take <= 0) return "No " + Resource.Find(data, resource).Name + " in the hold.";
-            world.Find<Hold>().Get(ship).Items.Add(resource, -take);
+            var take = hand.Take;
+            world.Find<Hold>().Get(ship).Items.Add(hand.Resource, -take);
             if (main != null)
             {
                 gave.Add(ship);

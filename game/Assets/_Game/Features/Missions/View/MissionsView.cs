@@ -195,33 +195,19 @@ namespace GD.Features.Missions.View
         /// <summary>The station an order is handed in at, its resource and how many are still wanted; false when there is no such order.</summary>
         internal static bool Want(ViewContext view, in Orders o, string order, out string station, out string resource, out int left)
         {
-            station = resource = null; left = 0;
-            if (order == MissionsFeature.Main)
-            {
-                var m = MissionsFeature.Current(view.Data, o);
-                if (m == null) return false;
-                station = m.Station; resource = m.Resource; left = m.N - o.Progress;   // a delivery has no resource: left is 1 until the parts are aboard
-                return true;
-            }
-            if (!int.TryParse(order.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return false;
-            var t = ContractTuning.Of(view.Data);
-            station = t.From; resource = o.Active[i].Resource; left = o.Active[i].Left;
-            if (o.Active[i].Delivers)   // goods of the exchange: loaded at its dock, handed over at the destination's; no resource in the hold
-            {
-                var route = t.Deliver?.Route(o.Active[i].To);
-                if (o.Active[i].Aboard && route != null) station = route.Station;
-                resource = null;
-            }
-            return true;
+            var hand = Ask(view, null, 0, o, order);
+            station = hand.Station; resource = hand.Resource; left = hand.Left;
+            return hand.Exists;
         }
 
-        /// <summary>The same test the Sim makes before a hand-in: docked at the order's station with some of its resource in the hold.</summary>
-        internal static bool CanGive(ViewContext view, Simulation sim, int player, in Orders o, string order)
-        {
-            if (!Want(view, o, order, out var station, out var resource, out var left) || left <= 0 || !sim.World.Bodies.Has(player)) return false;
-            if (!Dock.At(sim.World, sim.World.Bodies.Get(player).Pos, out var dock) || dock.Name != station) return false;
-            return resource == null || Hold.Count(sim.World, player, resource) > 0;   // a delivery's parts are not in the hold
-        }
+        /// <summary>Whether the Sim would take a hand-in now (<see cref="HandIn.Of"/>).</summary>
+        internal static bool CanGive(ViewContext view, Simulation sim, int player, in Orders o, string order) => Ask(view, sim.World, player, o, order).Ok;
+
+        /// <summary>Whether the key of the order answers a press: also when only the room in the hold is missing, because the press then says how much.</summary>
+        internal static bool Answers(ViewContext view, Simulation sim, int player, in Orders o, string order) => Ask(view, sim.World, player, o, order).Refusal is HandInRefusal.None or HandInRefusal.NoRoom;
+
+        static HandIn Ask(ViewContext view, World world, int player, in Orders o, string order) =>
+            HandIn.Of(world, ContractTuning.Of(view.Data), view.Data.Get(MainMission.Topic()), view.Hud.Here?.Id, player, order, o);
 
         /// <summary>Where the dock of a station is (for Set course); false when the system has none of that name.</summary>
         internal static bool DockOf(World world, string station, out Vec2 pos)

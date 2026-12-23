@@ -46,6 +46,10 @@ namespace GD.Core.Sim
         /// <summary>The lode one piece of a resource of this tier sells for; 0 for a tier the market does not know.</summary>
         public readonly float Value(int tier) => ValueByTier != null && tier >= 0 && tier < ValueByTier.Length ? ValueByTier[tier] : 0f;
 
+        /// <summary>What <paramref name="pieces"/> of a resource of this tier are worth, cut down to whole lode (<paramref name="times"/>: a contract's share above the market). The one rule for the value of cargo: a sale and
+        /// everyone who prices cargo ask here.</summary>
+        public readonly int Worth(int tier, int pieces, float times = 1f) => (int)(float)(pieces * Value(tier) * times);   // (float): the same cut on Mono, which may keep more digits
+
         public static ulong Hash(ulong h, in Market m)
         {
             if (m.ValueByTier != null) foreach (var v in m.ValueByTier) h = SimHash.Mix(h, SimHash.Bits(v));
