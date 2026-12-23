@@ -37,6 +37,11 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 
 ## Planned
 - **Enemies of the world:** the four species, the Hush, the other bosses, with their own HP, shields and guns (`09-world.md`, `13-races.md`); their weapons for the six candidate races are not lasers (harpoons, shard volleys, bone lances, web casters, coil guns, sonic horns).
+- **Species bosses** (lives, damage and loot come from the balance script when each is built):
+  - **Akkra** (Krett, Trikk): three tall crystal spires stand round her nest, and each calls a pack of three again and again. A broken spire calls nobody. With all three broken she is alone and charges at you herself.
+  - **Lissa** (Wenna, Wehla): a cocoon of silk takes every hit for her, fed by four small spinners far out on long threads. When all four are dead the silk tears and she is open, until she has spun new ones.
+  - **Ullo** (Oolm, Lohun): every strong hit tears off a piece of gel. The pieces swim back and each that arrives heals it; a piece you destroy never comes back.
+  - **The Auditor** (Tesk, Setik): the toughest hull and the longest guns of the four, and nothing to solve. His clerks, small Tesk scouts, swarm round you and draw your fire while he keeps shooting from afar; new ones come as long as he lives.
 - **System rules** on the four species and the Hush (today only the player's ship obeys them): `03-universe-zones.md`.
 - **Enemy behaviour** beyond the built states and sight: packs, and the behaviours of `03-universe-zones.md` → Pilots and enemies.
 - **Kill XP and boss XP** (`data/xp.json` has the numbers, no event pays them yet) and the shared-kill rule.
