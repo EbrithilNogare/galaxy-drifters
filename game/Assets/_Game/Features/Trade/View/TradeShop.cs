@@ -100,7 +100,7 @@ namespace GD.Features.Trade.View
             var tw = pw - 2 * pad;
             var title = UiWords.Wrap(module.Name + " M" + m.Number, tw, 1.4f * zf);
             var (sw, sh) = m.SizeFor(module);
-            var size = (module.Cells != null ? "Size " + module.Cells.Count + " cells in an L, " : "Size " + sw + "x" + sh + ", ") + (module.Kind == SlotKind.Inner ? "grid" : module.Kind == SlotKind.Engine ? "engine slot" : "laser slot");
+            var size = (module.Cells != null ? "Size " + module.Cells.Count + (module.BoxW == 1 || module.BoxH == 1 ? " cells in a row, " : " cells in an L, ") : "Size " + sw + "x" + sh + ", ") + (module.Kind == SlotKind.Inner ? "grid" : module.Kind == SlotKind.Engine ? "engine slot" : "laser slot");
             var note = UiWords.Wrap(module.Note ?? "", tw, zf);
             var facts = new List<(string text, Color32 colour)>();
             facts.Add(terms.Reached ? ("Own " + locker.Count(id, m.Number), Palette.Dim) : ("Needs level " + m.Level, Palette.Bad));

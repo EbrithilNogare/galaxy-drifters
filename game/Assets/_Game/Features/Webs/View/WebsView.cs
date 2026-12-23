@@ -9,7 +9,7 @@ namespace GD.Features.Webs.View
 {
     /// <summary>The webs of a system (data/webs.json): long threads from a middle that is not quite the middle, rings that sag between them, some torn, and knots that glow. It lies under the ships and breathes slowly; made once for each Sim.</summary>
     [DefaultExecutionOrder(125)]
-    public sealed class WebsView : MonoBehaviour
+    public sealed partial class WebsView : MonoBehaviour
     {
         const int Spokes = 17;
         ViewContext view;
@@ -37,6 +37,7 @@ namespace GD.Features.Webs.View
             var sim = view.Driver.Sim;
             if (sim != built) Rebuild(sim);
             var now = sim == null ? 0f : (sim.Tick + view.Driver.Alpha) / Simulation.TickRate;
+            Spun(sim);
             for (int i = 0; i < nets.Count; i++) nets[i].localScale = Vector3.one * (1f + .012f * Mathf.Sin(now * .9f + i * 2f));
         }
 
@@ -99,6 +100,7 @@ namespace GD.Features.Webs.View
 
         void Clear()
         {
+            Unspin();
             foreach (var n in nets) if (n) { ModelTint.Remove(n.GetComponent<MeshFilter>().sharedMesh); ModelTint.Remove(n.gameObject); }
             nets.Clear();
         }

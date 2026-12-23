@@ -379,15 +379,60 @@ def _prism(b):
     b.box(.72, -.76, Z, .16, .2, .13, 'metal_mid', top='metal_light', inset=.02)      # the clamps that hold an alien thing on a human plate
     b.box(-.86, .72, Z, .12, .16, .13, 'metal_mid', top='metal_light', inset=.02)
 
+def _spinner_skid(b):
+    """The shared skid, a bar of three cells with the machine in the middle one."""
+    with b.flat(): b.box(1, 0, 0, 2.94, .94, Z, 'metal_dark', top='deck_plate')
+    for x in (-.4, 2.4):
+        for y in (-.4, .4):
+            b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+            b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
+    b.box(-.27, -.4, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
+    for k in range(4): _rect(b, -.36 + k * .06, -.4, Z + .096, .04, .045, 'level_%d' % (k + 1))
+
+def _spinner(b):
+    """Web Spinner (Wenna): a cocoon held between two rock hooks, threads drawn from it over both outer cells to knots that glow."""
+    with b.flat(): b.box(1, .04, Z, 2.7, .74, .04, 'wenna_1', top='wenna_1', inset=.02)
+    def thread(p, q, w=.03, m='wenna_3'):
+        """A flat ribbon seen from above."""
+        dx, dy = q[0] - p[0], q[1] - p[1]; k = w / 2 / max(1e-6, math.hypot(dx, dy)); nx, ny = -dy * k, dx * k
+        b.face([b.vert(v) for v in ((p[0] - nx, p[1] - ny, p[2]), (q[0] - nx, q[1] - ny, q[2]), (q[0] + nx, q[1] + ny, q[2]), (p[0] + nx, p[1] + ny, p[2]))], m)
+    with b.allow_clip():
+        b.lathe((.52, .04, .34), (1.48, .04, .34), [(0, .05), (.16, .18), (.4, .27), (.6, .27), (.84, .18), (1, .05)], 8, ['wenna_2', 'wenna_3', 'wenna_2', 'wenna_3', 'wenna_2'])   # the cocoon
+        for t in (.3, .5, .7):                                                                    # windings that shine through
+            x = .52 + .96 * t; r = .28 if t == .5 else .257
+            b.lathe((x - .018, .04, .34), (x + .018, .04, .34), [(0, r), (1, r)], 8, 'wenna_glow')
+        for s in (-1, 1):
+            cx = 1 + s                                                                            # the outer cell: a post of grown rock, a small net on it
+            b.lathe((cx, .04, Z), (cx, .04, .4), [(0, .2), (.45, .11), (.8, .15), (1, .06)], 6, 'wenna_2', cap1='wenna_3')
+            b.lathe((cx, .04, .4), (cx, .04, .5), [(0, .05), (.5, .075), (1, .02)], 6, 'wenna_glow')
+            knots = [(cx + .36 * math.cos(a), .04 + .31 * math.sin(a)) for a in [math.radians(d) for d in (20, 80, 140, 200, 260, 320)]]
+            for i, (x, y) in enumerate(knots):
+                b.lathe((x, y, Z), (x, y, .18), [(0, .055), (1, .026)], 4, 'wenna_2', cap1='wenna_glow')
+                n = knots[(i + 1) % 6]
+                for z, f in ((.17, 1), (.31, .58)):                                               # two rings of thread
+                    p, q = [(cx + (px - cx) * f, .04 + (py - .04) * f) for px, py in ((x, y), n)]
+                    e = [(p[k] + (q[k] - p[k]) * .06, q[k] + (p[k] - q[k]) * .06) for k in (0, 1)]        # stops short of the corner: no two in one plane
+                    thread((e[0][0], e[1][0], z), (e[0][1], e[1][1], z), .02, 'wenna_glow')
+                thread((x, y, .17), (cx + (x - cx) * .2, .04 + (y - .04) * .2, .354), .02, 'wenna_glow')
+            for y0 in (-.12, .2):                                                                 # the threads it is drawn from
+                thread((1 + s * .42, .04, .37), (cx, y0, .3), .045, 'wenna_glow')
+        for s in (-1, 1):                                                                         # the rock hooks people did not make, and the clamps they did
+            b.lathe((1 + s * .3, .4, Z), (1 + s * .16, .2, .52), [(0, .09), (.6, .06), (1, .015)], 5, 'wenna_2')
+            b.lathe((1 + s * .3, -.32, Z), (1 + s * .16, -.12, .52), [(0, .09), (.6, .06), (1, .015)], 5, 'wenna_2')
+            b.box(1 + s * .44, .4, Z, .12, .1, .12, 'metal_mid', top='metal_light', inset=.015)
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
-           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}}
+           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}}
 
 def module(kind, w, d, m4=False):
     def f(b):
         if kind == 'prism': _prism_skid(b)
+        elif kind == 'spinner':
+            with b.at((-1, 0, 0)): _spinner_skid(b); _spinner(b)     # drawn from its first cell, stands on the middle one
+            return
         else: _skid(b, w, d)
         MODULES[kind]['m4' if m4 else (w, d)](b)
     return f

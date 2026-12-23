@@ -93,10 +93,11 @@ def assemble(mid, roots):
         floor = min((o.matrix_world @ Vector(c)).z for r in roots for o in [r] + list(r.children_recursive) if o.type == 'MESH' for c in o.bound_box) + .04     # FitPicture.Plate
         w, h = shape['w'], shape['h']
         free = {(x, y) for x in range(w) for y in range(h)}
-        stock = sorted((m for m in catalog.ids('all') if any(k['slot'] == 'inner' and m.startswith('module_' + k['id']) for k in kinds)), key=lambda m: ('2x2' not in m, '1x2' not in m, m))
+        cells = lambda m: tuple(int(n) for n in m.split('_')[2].split('x'))    # module_<kind>_<w>x<h>: a bar of three takes three
+        stock = sorted((m for m in catalog.ids('all') if any(k['slot'] == 'inner' and m.startswith('module_' + k['id']) for k in kinds)), key=lambda m: (-cells(m)[0] * cells(m)[1], m))
         for i, (y, x) in enumerate((y, x) for y in range(h) for x in range(w)):
             for m in stock[i % len(stock):] + stock[:i % len(stock)]:
-                mw, mh = (2, 2) if '2x2' in m else (1, 2) if '1x2' in m else (1, 1)
+                mw, mh = cells(m)
                 tiles = {(x + a, y + b) for a in range(mw) for b in range(mh)}
                 if tiles <= free:
                     free -= tiles

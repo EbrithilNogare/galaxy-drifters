@@ -244,7 +244,7 @@ namespace GD.Features.Fit.View
         }
 
         /// <summary>How far round (degrees) a turned module lies: across the ship; one with a shape of its own looks the other way, which is what changing its x and y places does to an L.</summary>
-        float Turn(string module, bool turned) => !turned ? 0f : rules.Module(module)?.Cells != null ? 180f : 90f;
+        float Turn(string module, bool turned) => !turned ? 0f : rules.Module(module) is { Cells: not null } m && m.BoxW == m.BoxH ? 180f : 90f;
 
         /// <summary>The middle of the places a module takes, in the world, with those places added to <paramref name="cells"/>.</summary>
         Vector3 Centre(ShipShape shape, in Placed p, HashSet<int> cells)

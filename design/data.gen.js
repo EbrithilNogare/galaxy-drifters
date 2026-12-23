@@ -4268,6 +4268,53 @@ window.GDD_DATA = {
     }
    },
    "note": "Sends a fifth of the laser damage you take back to who shot."
+  },
+  {
+   "id": "spinner",
+   "name": "Web Spinner",
+   "model": "module_spinner_3x1",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "price": 2800,
+   "use": 4,
+   "out": {
+    "web": 12
+   },
+   "factors": [
+    1,
+    1.25,
+    1.5,
+    1.75
+   ],
+   "needs": {
+    "1": {
+     "silk": 10
+    },
+    "2": {
+     "silk": 20
+    },
+    "3": {
+     "silk": 30
+    },
+    "4": {
+     "silk": 60
+    }
+   },
+   "note": "Enemies near your ship fly at half their speed."
   }
  ],
  "orefield": [
@@ -6279,6 +6326,10 @@ window.GDD_DATA = {
    "station": "Skein Station",
    "items": [
     {
+     "module": "spinner",
+     "mark": 3
+    },
+    {
      "module": "repair",
      "mark": 3
     },
@@ -6300,10 +6351,6 @@ window.GDD_DATA = {
     },
     {
      "module": "shield",
-     "mark": 2
-    },
-    {
-     "module": "laser",
      "mark": 2
     },
     {

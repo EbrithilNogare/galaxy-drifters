@@ -56,7 +56,7 @@ namespace GD.Features.Webs.Sim
         public static Topic<Web> Topic() => new Topic<Web>("webs", f => new Web(f));
     }
 
-    /// <summary>Holds back every ship in a web of this system. After whoever steers (Flight, the pilots, the lairs' ships) and before Core's Motion, like the ice: it only takes speed that is over the web's limit. A system without webs does nothing.</summary>
+    /// <summary>Holds back every ship in a web of this system. After whoever steers (Flight, the pilots, the lairs' ships) and before Core's Motion, like the ice: it only takes speed that is over the web's limit. The web a Web Spinner spins round a player's ship (<see cref="ShipStats.Web"/>) goes with the ship.</summary>
     public sealed class WebsSystem : ISystem
     {
         readonly Web[] webs;
@@ -65,7 +65,7 @@ namespace GD.Features.Webs.Sim
         public WebsSystem(DataSet data, string system)
         {
             webs = WebsFeature.Of(data, system).ToArray();
-            speeds = webs.Length == 0 ? null : new ShipSpeeds(data);
+            speeds = new ShipSpeeds(data);
         }
 
         /// <summary>The webs of the system this Sim was made for.</summary>
@@ -74,6 +74,8 @@ namespace GD.Features.Webs.Sim
         public void Tick(Simulation sim)
         {
             var world = sim.World;
+            for (int p = 1; p < world.NextId; p++)
+                if (world.Ships.Has(p) && world.Stats.Has(p) && world.Stats.Get(p).Web > 0f && world.Bodies.Has(p)) Spun(world, world.Bodies.Get(p).Pos, world.Stats.Get(p).Web);
             for (int id = 1; webs.Length > 0 && id < world.NextId; id++)
             {
                 if (!world.Bodies.Has(id) || !(world.Ships.Has(id) || world.Npcs.Has(id))) continue;
@@ -87,6 +89,25 @@ namespace GD.Features.Webs.Sim
                 }
             }
         }
+
+        /// <summary>The share of its top speed an enemy keeps in the web a Web Spinner spins round a player's ship, and how fast it is held.</summary>
+        public const float SpunSlow = .5f, SpunGrip = 6f;
+
+        /// <summary>Everybody in reach that is no friend is held, the Wenna too: it is not their web.</summary>
+        void Spun(World world, Vec2 at, float reach)
+        {
+            for (int id = 1; id < world.NextId; id++)
+            {
+                if (!Caught(world, id, at, reach)) continue;
+                ref var b = ref world.Bodies.Get(id);
+                float cap = Top(world, id) * SpunSlow, speed = b.Vel.Length;
+                if (speed > cap) b.Vel = b.Vel * ((cap + (speed - cap) / (1f + SpunGrip * Simulation.Dt)) / speed);
+            }
+        }
+
+        /// <summary>Is that ship an enemy in the web of a ship at <paramref name="at"/>?</summary>
+        public static bool Caught(World world, int id, Vec2 at, float reach) =>
+            world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && world.Bodies.Has(id) && (world.Bodies.Get(id).Pos - at).Length <= reach;
 
         float Top(World world, int id)
         {

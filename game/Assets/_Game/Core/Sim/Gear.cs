@@ -19,6 +19,8 @@ namespace GD.Core.Sim
         public float Robot;
         /// <summary>The damage a second its split beams (Shard Laser) do to a second enemy, and the share of laser damage taken that goes back to who shot (Prism Plate, 0.2 = a fifth); 0 with none.</summary>
         public float Shard, Prism;
+        /// <summary>How far round the ship the web of a Web Spinner reaches, cells: enemy ships in it fly at half their speed; 0 with none.</summary>
+        public float Web;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
@@ -28,6 +30,7 @@ namespace GD.Core.Sim
             if (s.Robot != 0f) h = SimHash.Mix(h, ~(ulong)SimHash.Bits(s.Robot));
             if (s.Shard != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Shard) * 31UL);
             if (s.Prism != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Prism) * 131UL);
+            if (s.Web != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Web) * 257UL);
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 

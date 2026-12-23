@@ -520,6 +520,11 @@ MonoBehaviour:
     model: {fileID: 2724851340139390687, guid: 39086f664b1434a63a50397aa51d0168, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Spinner 3x1
+    path: Gear/module_spinner_3x1.glb
+    model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Robot Miner
     path: Gear/robot_miner.glb
     model: {fileID: -8941411844741517549, guid: f1f0b3ebd02eef447594057a8642db57, type: 3}
