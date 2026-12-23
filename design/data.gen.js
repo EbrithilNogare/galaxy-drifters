@@ -4959,6 +4959,109 @@ window.GDD_DATA = {
     }
    },
    "note": "Silk stretches: it holds twice as much as Cargo of its size."
+  },
+  {
+   "id": "lightless",
+   "name": "Lightless Drive",
+   "model": "module_lightless_3x2",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "price": 3400,
+   "use": 3,
+   "tech": "lightless-drive",
+   "out": {
+    "dim": 0.4
+   },
+   "factors": [
+    1,
+    1.125,
+    1.25,
+    1.5
+   ],
+   "needs": {
+    "1": {
+     "gel": 10
+    },
+    "2": {
+     "gel": 20
+    },
+    "3": {
+     "gel": 30
+    },
+    "4": {
+     "gel": 60
+    }
+   },
+   "note": "Always on: enemies see you from half as far."
+  },
+  {
+   "id": "budding",
+   "name": "Budding Bot",
+   "model": "module_budding_2x3",
+   "cat": "boost",
+   "slot": "inner",
+   "cells": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "price": 3200,
+   "use": 2,
+   "out": {
+    "bud": 0.12
+   },
+   "factors": [
+    1,
+    1.25,
+    1.5,
+    2
+   ],
+   "needs": {
+    "1": {
+     "gel": 10
+    },
+    "2": {
+     "gel": 20
+    },
+    "3": {
+     "gel": 30
+    },
+    "4": {
+     "gel": 60
+    }
+   },
+   "note": "Repairs the hull slowly, even in a fight."
   }
  ],
  "orefield": [
@@ -7420,7 +7523,11 @@ window.GDD_DATA = {
    "station": "Bloom Station",
    "items": [
     {
-     "module": "repair",
+     "module": "lightless",
+     "mark": 3
+    },
+    {
+     "module": "budding",
      "mark": 3
     },
     {
@@ -7429,10 +7536,6 @@ window.GDD_DATA = {
     },
     {
      "module": "pickup",
-     "mark": 3
-    },
-    {
-     "module": "cargo",
      "mark": 3
     },
     {

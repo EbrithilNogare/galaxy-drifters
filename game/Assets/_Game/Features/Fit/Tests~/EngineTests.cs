@@ -39,7 +39,7 @@ namespace GD.Features.Fit.Tests
             for (int m = 1; m <= 4; m++) Assert.That(rules.MarkOf(m).FactorFor(thruster), Is.EqualTo(thruster.Factors[m - 1]));
             Assert.That(new[] { 1, 2, 3, 4 }.Select(m => rules.Report("nano", Engines(rules, "nano", m)).Stats.Speed), Is.EqualTo(new[] { 160f, 192f, 224f, 272f }).Within(1e-3));
             foreach (var other in rules.Modules)
-                if (other.Id != "thruster" && other.Id != "prism" && other.Id != "spinner" && other.Id != "silkcargo") Assert.That(other.Factors, Is.Null, other.Id + " keeps the general factor of its mark (data/marks.json)");
+                if (other.Id != "thruster" && other.Id != "prism" && other.Id != "spinner" && other.Id != "silkcargo" && other.Id != "lightless" && other.Id != "budding") Assert.That(other.Factors, Is.Null, other.Id + " keeps the general factor of its mark (data/marks.json)");
             Assert.That(rules.MarkOf(4).FactorFor(rules.Module("laser")), Is.EqualTo(3.2f), "a laser still grows x3.2 at M4");
         }
 

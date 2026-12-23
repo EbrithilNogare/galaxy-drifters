@@ -261,7 +261,7 @@ window.GDD = {
     // Every model besides the human ships (docs/design/11-models.md). One model per kind. size = [smallest, largest] cells across;
     // budget = an id in art.budget. The Blender catalog (art/catalog.py) checks every model against both.
     models: [
-      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot", "prism", "spinner", "silkcargo"], size: [0.9, 3],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
+      { id: "module",   family: "gear",     kinds: ["shield", "generator", "cargo", "repair", "pickup", "cloak", "robot", "prism", "spinner", "silkcargo", "lightless", "budding"], size: [0.9, 3],  budget: "module", note: "one per size of marks[].size, and M4 its own (_2x2_m4); lamps show the level" },
       { id: "gun",      family: "gear",     kinds: ["laser", "heavy", "shard"],                     size: [1.4, 1.8], budget: "gun", note: "turns round its origin; reaches 1.2 cells at most" },
       { id: "miner",    family: "gear",     kinds: ["robot_miner"],                        size: [1, 1.6],   budget: "gun", note: "the mining robot in flight; its bay in the ship is module_robot" },
       { id: "thruster", family: "gear",     kinds: ["thruster"],                           size: [0.7, 1],   budget: "gun" },

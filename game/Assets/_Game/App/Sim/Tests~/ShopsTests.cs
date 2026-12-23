@@ -23,13 +23,16 @@ namespace GD.App.Sim.Tests
         {
             var shops = Data.Get(Shop.Topic());
             Assert.That(shops.Select(s => s.Station), Is.Unique, "one entry for each station");
-            foreach (var s in shops.Where(s => s.Station != "Splinter Station" && s.Station != "Skein Station")) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
+            foreach (var s in shops.Where(s => s.Station != "Splinter Station" && s.Station != "Skein Station" && s.Station != "Bloom Station")) Assert.That(s.Items.Select(i => i.Module), Is.EquivalentTo(Types), s.Station);
             var home = shops.Single(s => s.Station == "Splinter Station").Items.Select(i => i.Module).ToArray();   // the Krett home sells its own two for two of ours
             Assert.That(home, Has.Length.EqualTo(8).And.Unique);
             Assert.That(home.Except(Types), Is.EquivalentTo(new[] { "shard", "prism" }));
             var wenna = shops.Single(s => s.Station == "Skein Station").Items.Select(i => i.Module).ToArray();   // the Wenna home sells its Web Spinner for our laser and its Silk Cargo for our Cargo
             Assert.That(wenna, Has.Length.EqualTo(8).And.Unique);
             Assert.That(wenna.Except(Types), Is.EquivalentTo(new[] { "spinner", "silkcargo" }));
+            var oolm = shops.Single(s => s.Station == "Bloom Station").Items.Select(i => i.Module).ToArray();   // the Oolm home sells its Lightless Drive and Budding Bot for our Cargo and Repair Bot
+            Assert.That(oolm, Has.Length.EqualTo(8).And.Unique);
+            Assert.That(oolm.Except(Types), Is.EquivalentTo(new[] { "lightless", "budding" }));
             var stations = Data.Get(StarSystem.Topic()).SelectMany(s => s.Stations).Select(t => t.Name).ToList();
             Assert.That(stations, Is.SupersetOf(shops.Select(s => s.Station)), "every shop belongs to a station of the data");
         }

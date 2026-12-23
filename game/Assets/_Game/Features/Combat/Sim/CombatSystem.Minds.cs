@@ -92,6 +92,7 @@ namespace GD.Features.Combat.Sim
                 var d2 = d.X * d.X + d.Y * d.Y;
                 var reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer
                 reach *= Perks.Of(world, ships[i], Perk.Hidden) * LightsOut.Of(world, ships[i]);
+                if (world.Stats.Has(ships[i])) reach *= 1f - world.Stats.Get(ships[i]).Dim;   // a Lightless Drive
                 if (d2 <= reach * reach && d2 <= bestDistance) { best = ships[i]; bestDistance = d2; }
             }
             return best;

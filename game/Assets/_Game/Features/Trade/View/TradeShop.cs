@@ -100,6 +100,22 @@ namespace GD.Features.Trade.View
             else picked = -1;
         }
 
+        /// <summary>The shape of a module that is no rectangle, in a word: its longer side holds all its cells ("a row"), three of them with the fourth beside the middle ("a T") or an end ("an L"), or two and two ("a Z").</summary>
+        internal static string ShapeOf(ModuleKind m)
+        {
+            if (m.BoxW == 1 || m.BoxH == 1) return "a row";
+            if (m.BoxW == m.BoxH) return "an L";
+            int longest = 0, alone = -1;
+            for (int line = 0; line < 2; line++)
+            {
+                int n = 0, last = -1;
+                foreach (var (x, y) in m.Cells) if ((m.BoxW > m.BoxH ? y : x) == line) { n++; last = m.BoxW > m.BoxH ? x : y; }
+                longest = System.Math.Max(longest, n);
+                if (n == 1) alone = last;
+            }
+            return longest == 2 ? "a Z" : alone == 1 ? "a T" : "an L";
+        }
+
         void Popup(Simulation sim, in Purse purse, int slot, int message)
         {
             var id = ModuleAt(slot);
@@ -110,7 +126,7 @@ namespace GD.Features.Trade.View
             var locker = sim.World.Lockers.Has(view.Player) ? sim.World.Lockers.Get(view.Player).Items : new ModuleStock();
             float pad = 10 * zf, line = 12 * zf;
             var (sw, sh) = m.SizeFor(module);
-            var size = (module.Cells != null ? "Size " + module.Cells.Count + (module.BoxW == 1 || module.BoxH == 1 ? " cells in a row, " : module.BoxW == module.BoxH ? " cells in an L, " : " cells in a T, ") : "Size " + sw + "x" + sh + ", ") + (module.Kind == SlotKind.Inner ? "grid" : module.Kind == SlotKind.Engine ? "engine slot" : "laser slot");
+            var size = (module.Cells != null ? "Size " + module.Cells.Count + " cells in " + ShapeOf(module) + ", " : "Size " + sw + "x" + sh + ", ") + (module.Kind == SlotKind.Inner ? "grid" : module.Kind == SlotKind.Engine ? "engine slot" : "laser slot");
             var bh = big ? view.Hud.TapMin : 22;
             var high = h - top - message - 8 * z;   // the most the card can be
             var foot = Mathf.Ceil(6 * zf + UiFont.Cap * 2f * zf + 10 * zf + bh + pad);   // the price and the keys: always whole

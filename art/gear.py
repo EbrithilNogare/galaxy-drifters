@@ -465,16 +465,91 @@ def _silk(b):
         for (x, y, z, sx, sy), m in (((-.1, -.36, .16, .3, .16), 'mod_cargo'), ((.12, -.52, .16, .16, .24), 'metal'), ((-.12, -.55, .16, .18, .12), 'mod_cargo')):
             b.box(x, y, z, sx, sy, .24, m, inset=.012)
 
+def _bell(b, x, y, r, h, z=Z, segs=8, core='oolm_glow', turn=0.0, ribs=4):
+    """An Oolm bell on the skid, dark as their ships: a black skirt, a moss dome, a black crown round a dim core (none: `core` None), a few thin pale ribs."""
+    prof = [(0, 1.0), (.14, 1.05), (.52, .83), (.84, .46), (1, .26)]
+    b.lathe((x, y, z - .012), (x, y, z + h), [(t, r * q) for t, q in prof], segs, ['oolm_1', 'oolm_2', 'oolm_1', 'oolm_1'], cap1='oolm_1', phase=turn)
+    for k in range(ribs):
+        a = turn + math.pi / segs + 2 * math.pi * k / ribs; f = math.cos(math.pi / segs)            # along the middle of a flat side
+        pts = [(x + (r * q * f + .012) * math.cos(a), y + (r * q * f + .012) * math.sin(a), z + h * t + .012) for t, q in prof[1:4]]
+        w = .05 * r + .008; v = [(b.vert((px + w * math.sin(a), py - w * math.cos(a), pz)), b.vert((px - w * math.sin(a), py + w * math.cos(a), pz))) for px, py, pz in pts]
+        for (p0, p1), (q0, q1) in zip(v, v[1:]): b.face([p0, p1, q1, q0], 'oolm_3')
+    if core: b.lathe((x, y, z + h - .01), (x, y, z + h + r * .1), [(0, r * .17), (1, r * .09)], 5, core)
+
+def _cord(b, pts, w=.09, m='oolm_2', beads=()):
+    """A fleshy cord along points, thinner to its end; a bead of light at the points `beads`."""
+    n = len(pts)
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        b.lathe((*p, Z + w * 1.03), (*q, Z + w * 1.03 * (1 - .3 / n)), [(0, w * (1 - .5 * i / n)), (1, w * (1 - .5 * (i + 1) / n))], 4, m if i % 2 else 'oolm_1')
+    for i in beads: b.lathe((*pts[i], Z + w * 1.2), (*pts[i], Z + w * 2.1), [(0, w * .55), (1, w * .25)], 4, 'oolm_glow')
+
+def _odd_skid(b, pts, bolts, desk):
+    """The shared skid cut to an odd shape: its outline, its locks and the desk with the four level lamps."""
+    with b.flat(): b.prism(pts, 0, Z, 'metal_dark', top='deck_plate')
+    for x, y in bolts:
+        b.decal([(px, py, Z + .006) for px, py in hexagon(.05, x, y)], 'metal_black', (0, 0, 1))
+        b.decal([(px, py, Z + .012) for px, py in hexagon(.022, x, y)], 'metal_light', (0, 0, 1))
+    x, y = desk
+    b.box(x, y, Z, .3, .1, .09, 'metal_mid', top='metal_black', inset=.012)
+    for k in range(4): _rect(b, x - .09 + k * .06, y, Z + .096, .04, .045, 'level_%d' % (k + 1))
+
+def _lightless_skid(b):
+    """A Z: cells 1 and 2 of the front row, 2 and 3 of the back row."""
+    e, m, o, g = 1.47, .47, .97, .03
+    _odd_skid(b, [(-m, -o), (e, -o), (e, -g), (m, -g), (m, o), (-e, o), (-e, g), (-m, g)], ((-1.4, .9), (-1.4, .1), (1.4, -.9), (1.4, -.1), (.4, .9), (-.4, -.9)), (-1.22, .12))
+
+def _lightless(b):
+    """Lightless Drive (Oolm): a great bell over the two middle cells, dark petals folded shut over its own light so that only slits of it show; a small bell on each arm drinks the ship's light through a cord."""
+    with b.allow_clip():
+        _bell(b, 0, 0, .47, .4, segs=8, core=None, ribs=0)
+        b.lathe((0, 0, .44), (0, 0, .5), [(0, .25), (1, .2)], 8, 'oolm_glow')                      # the light it keeps in
+        n = 7
+        for k in range(n):                                                                        # the hood: petals that lean in and overlap
+            a = 2 * math.pi * k / n; c, s = math.cos(a), math.sin(a); u = (-s, c)
+            P = [(.45, .15, .3), (.36, .145, .5), (.17, .07, .6), (.04, .012, .585)]
+            v = [[b.vert((c * (r + e) - u[0] * (w * f - .05), s * (r + e) - u[1] * (w * f - .05), z + e)) for f, e in ((1, .035 * min(1, r * 4)), (-1, 0))] for r, w, z in P]     # one edge lies on the next petal
+            for i, (p, q) in enumerate(zip(v, v[1:])): b.face([p[0], p[1], q[1], q[0]], ('oolm_2', 'oolm_1', 'oolm_1')[i])
+            low = [[b.vert((c * (r + e - .02) - u[0] * (w * f - .05), s * (r + e - .02) - u[1] * (w * f - .05), z + e - .02)) for f, e in ((1, .035 * min(1, r * 4)), (-1, 0))] for r, w, z in P[:3]]     # its inner side
+            for p, q in zip(low, low[1:]): b.face([q[0], q[1], p[1], p[0]], 'oolm_1')
+        for s in (-1, 1):
+            x, y = s, -s * .5                                                                      # the arms: front left, back right
+            _bell(b, x, y, .31, .26, turn=.2 * s)
+            _cord(b, [(x - s * .26, y + s * .06), (x - s * .42, y - s * .1), (x - s * .56, y + s * .1), (x - s * .68, y + s * .16)], .075, beads=(1, 2))
+            for k in (-1, 1):                                                                      # frills that trail off the arm
+                _cord(b, [(x + s * .1, y + k * .27), (x + s * .24, y + k * .34), (x + s * .4, y + k * .3)], .045, 'oolm_3')
+        for s in (-1, 1): _cord(b, [(0, s * .44), (s * .07, s * .62), (-s * .03, s * .78), (s * .05, s * .92)], .075)   # two tails along the middle cells
+
+def _budding_skid(b):
+    """An L: a column of three cells and one cell at the right of its foot."""
+    e, g, o = .97, .03, 1.47
+    _odd_skid(b, [(-e, -o), (e, -o), (e, -.53), (-g, -.53), (-g, o), (-e, o)], ((-.9, 1.4), (-.1, 1.4), (-.9, -1.4), (.9, -1.4), (.9, -.6)), (-.28, 1.1))
+
+def _budding(b):
+    """Budding Bot (Oolm): a mother bell at the corner; buds swell on her cord up the column, each smaller; to the right one has just come loose, with feelers of its own: the next repair bot."""
+    with b.allow_clip():
+        _bell(b, -.5, -1.0, .44, .42)
+        _cord(b, [(-.5, -.62), (-.42, -.36), (-.5, -.1), (-.42, .22), (-.55, .5), (-.46, .78), (-.62, 1.02)], .11, beads=(1, 3, 5))
+        for x, y, r, h, t in ((-.5, -.14, .31, .3, .1), (-.55, .5, .225, .22, .3), (-.68, 1.05, .15, .15, 0)): _bell(b, x, y, r, h, segs=6, turn=t, ribs=3)
+        for x, y, r in ((-.2, .2, .1), (-.8, .24, .085), (-.83, -.48, .09)): b.lathe((x, y, Z - .012), (x, y, Z + r), [(0, r), (.55, r * .85), (1, r * .3)], 5, ['oolm_1', 'oolm_2'], cap1='oolm_3')   # not yet a bud
+        _bell(b, .52, -1.0, .3, .28, z=Z + .1, segs=6, turn=.15, ribs=3)                                           # the loose one stands on its feelers
+        for k in range(4):
+            a = 2 * math.pi * k / 4 + .75; c, s = math.cos(a), math.sin(a)
+            b.lathe((.52 + .22 * c, -1 + .22 * s, Z + .14), (.52 + .4 * c, -1 + .38 * s, Z), [(0, .05), (1, .022)], 4, 'oolm_3')
+        b.lathe((-.08, -1.0, Z + .13), (.22, -1.0, Z + .17), [(0, .13), (.5, .045), (1, .09)], 6, ['oolm_2', 'oolm_glow'])   # the neck between mother and child, nearly through
+
 MODULES = {'generator': {(1, 1): _generator_1x1, (1, 2): _generator_1x2, (2, 2): _generator_2x2, 'm4': _generator_m4},
            'shield': {(1, 1): _shield_1x1, (1, 2): _shield_1x2, (2, 2): _shield_2x2, 'm4': _shield_m4},
            'cargo': {(1, 1): _cargo_1x1, (1, 2): _cargo_1x2, (2, 2): _cargo_2x2, 'm4': _cargo_m4},
            'repair': {(1, 1): _repair}, 'pickup': {(1, 1): _pickup}, 'cloak': {(1, 1): _cloak},
-           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}, 'silkcargo': {(3, 2): _silk}}
+           'robot': {(1, 1): _robot}, 'prism': {(2, 2): _prism}, 'spinner': {(3, 1): _spinner}, 'silkcargo': {(3, 2): _silk},
+           'lightless': {(3, 2): _lightless}, 'budding': {(2, 3): _budding}}
 
 def module(kind, w, d, m4=False):
     def f(b):
         if kind == 'prism': _prism_skid(b)
         elif kind == 'silkcargo': _silk_skid(b)
+        elif kind == 'lightless': _lightless_skid(b)
+        elif kind == 'budding': _budding_skid(b)
         elif kind == 'spinner':
             with b.at((-1, 0, 0)): _spinner_skid(b); _spinner(b)     # drawn from its first cell, stands on the middle one
             return

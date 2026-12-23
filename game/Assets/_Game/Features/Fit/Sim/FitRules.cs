@@ -267,7 +267,7 @@ namespace GD.Features.Fit.Sim
         public FitReport Report(string ship, List<Placed> fitting)
         {
             var s = ships[ship];
-            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0, shard = 0, prism = 0, web = 0;
+            float shield = 0, regen = 0, dps = 0, thrust = 0, cargo = 0, repair = 0, power = 0, energy = 0, use = 0, gunLevels = 0, pickup = 0, cloak = 0, robot = 0, shard = 0, prism = 0, web = 0, dim = 0, bud = 0;
             int used = 0;
             foreach (var p in fitting)
             {
@@ -282,12 +282,13 @@ namespace GD.Features.Fit.Sim
                 cloak = Math.Max(cloak, kind.Of("cloak") * factor);   // two hide no longer than one
                 shard += kind.Of("shard") * factor; prism = Math.Max(prism, kind.Of("prism") * factor);   // two plates send no more back than one
                 web = Math.Max(web, kind.Of("web") * factor);   // two webs reach no farther than one
+                dim = Math.Max(dim, kind.Of("dim") * factor); bud = Math.Max(bud, kind.Of("bud") * factor);   // and two of these do no more than one
                 robot = Math.Max(robot, kind.Of("robot") * factor);   // one robot flies, however many are fitted
             }
             var supply = tuning.PowerBase + tuning.PowerPerSlot * (s.Shape.Engines + s.Shape.Outer) + power;
             return new FitReport
             {
-                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
+                Stats = new ShipStats { Cloak = cloak, Robot = robot, Shard = shard, Prism = prism, Web = web, Dim = dim, Bud = bud, Speed = ShipSpeeds.Of(thrust, s.Mass), Cargo = s.Cargo + cargo, Shield = shield, Regen = regen, Dps = dps, RepairBoost = 1 + repair / 100f, GunLevel = dps > 0 ? gunLevels / dps : 0f, PickupBoost = pickup / 100f },
                 Supply = supply, Use = use, Energy = tuning.Energy + energy,
                 Low = use > 0 ? Math.Max(tuning.MinPower, Math.Min(1f, supply / use)) : 1f,
                 Cells = s.Shape.Inner, Used = used,

@@ -435,6 +435,11 @@ MonoBehaviour:
     model: {fileID: 5063448774607488102, guid: b95f8c4ef1c4e29fcf4d4e6a867691a9, type: 3}
     parts: {fileID: 0}
   - group: Gear
+    name: Module Budding 2x3
+    path: Gear/module_budding_2x3.glb
+    model: {fileID: -8169488444690512251, guid: 06129a6c1ca8df5449f5503dc46f14e5, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
     name: Module Cargo 1x1
     path: Gear/module_cargo_1x1.glb
     model: {fileID: -7486128472747467664, guid: 40a9631e58c1dcc4494476dbbd5c1196, type: 3}
@@ -478,6 +483,11 @@ MonoBehaviour:
     name: Module Generator 2x2 M4
     path: Gear/module_generator_2x2_m4.glb
     model: {fileID: -8472023230150245585, guid: 678e1bdb29051469eb1535b8fb96a40c, type: 3}
+    parts: {fileID: 0}
+  - group: Gear
+    name: Module Lightless 3x2
+    path: Gear/module_lightless_3x2.glb
+    model: {fileID: -8379966997718694370, guid: aa273f1676f8fda4a86e172e14329668, type: 3}
     parts: {fileID: 0}
   - group: Gear
     name: Module Pickup 1x1

@@ -68,3 +68,7 @@ MonoBehaviour:
     model: {fileID: 4297782578332315913, guid: 59df01d533e31682a38c722625cf72c3, type: 3}
   - id: module_silkcargo_3x2
     model: {fileID: 8920676306166441634, guid: f74bd152f390ce643bba8bc3024ca3a8, type: 3}
+  - id: module_lightless_3x2
+    model: {fileID: -8379966997718694370, guid: aa273f1676f8fda4a86e172e14329668, type: 3}
+  - id: module_budding_2x3
+    model: {fileID: -8169488444690512251, guid: 06129a6c1ca8df5449f5503dc46f14e5, type: 3}

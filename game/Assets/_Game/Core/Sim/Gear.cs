@@ -21,6 +21,8 @@ namespace GD.Core.Sim
         public float Shard, Prism;
         /// <summary>How far round the ship the web of a Web Spinner reaches, cells: enemy ships in it fly at half their speed; 0 with none.</summary>
         public float Web;
+        /// <summary>By how much nearer enemies must be to see the ship (Lightless Drive, 0.5 = from half as far), and the share of the hull's own repair that goes on even in a fight (Budding Bot, 0.18 = 18% of it); 0 with none.</summary>
+        public float Dim, Bud;
 
         public static ulong Hash(ulong h, in ShipStats s)
         {
@@ -31,6 +33,8 @@ namespace GD.Core.Sim
             if (s.Shard != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Shard) * 31UL);
             if (s.Prism != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Prism) * 131UL);
             if (s.Web != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Web) * 257UL);
+            if (s.Dim != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Dim) * 521UL);
+            if (s.Bud != 0f) h = SimHash.Mix(h, SimHash.Bits(s.Bud) * 1031UL);
             return s.PickupBoost == 0f ? h : SimHash.Mix(h, SimHash.Bits(s.PickupBoost));   // 0 adds nothing, so replays of ships without a booster keep their hashes
         }
 
