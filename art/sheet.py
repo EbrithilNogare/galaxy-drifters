@@ -37,7 +37,7 @@ CELLS = {
     'outside': [("Game camera: the player's ship (detail layer)", 'top'), ('Game camera: other ships (no detail layer)', 'top_plain'),
                 ('3/4, Steel paint', 'q_steel'), ('3/4, Ocean paint (colours 1 and 2)', 'q_ocean'), ('Stern: no thrusters, no guns', 'rear_empty')],
     'inside': [(label % (f + 1), key % (f + 1)) for f in range(4) for label, key in
-               (('Deck %d from above', 'deck%d'), ('Deck %d: front', 'deck%d_front'), ('Deck %d: a pod', 'deck%d_pod'), ('Deck %d: beside the grid', 'deck%d_side'))],
+               (('Deck %d from above', 'deck%d'), ('Deck %d: front', 'deck%d_front'), ('Deck %d: a pod', 'deck%d_pod'), ('Deck %d: beside the grid', 'deck%d_side'))] + [('The lab, with a person of true size', 'lab')],
     'catalog': [],
 }[kind]
 meta = json.load(open(os.path.join(src, 'meta.json'))) if os.path.exists(os.path.join(src, 'meta.json')) else {}

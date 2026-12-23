@@ -83,6 +83,14 @@ if what in ('inside', 'all'):
         pw, pl = max(x for x, _ in pod) - min(x for x, _ in pod), max(y for _, y in pod) - min(y for _, y in pod)
         shot('deck%d_pod' % (f + 1), objs, (-.35, -.65, .75), .24 if pw > 1.5 else -1.6 * pl, o + pc)       # a narrow pod: stand back by its length
         shot('deck%d_side' % (f + 1), objs, (.4, -.6, .75), .24, o + edge)
+        lab = next((x for r in objs for x in tree(r) if x.type == 'EMPTY' and x.name.split('_')[0] == 'lab'), None)
+        if lab:                                                              # the lab with a person of true size in its aisle: its furniture is scaled down on small ships
+            at = lab.matrix_world.translation; k = lab.matrix_world.to_scale().x
+            b = kit.B(); shipkit.person(b, S, 0, 0, 0)
+            who = bpy.data.objects.new('lab_person', b.mesh('lab_person')); sc.collection.objects.link(who)
+            who.location = at + Vector((S.u(3.5) * k, S.u(-.6) * k, 0))
+            bpy.context.view_layer.update()
+            shot('lab', objs + [who], (.15, -.75, .75), -2.1 * S.lab[0] * k, at)
 
 json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w'))
 print('CHECK_DONE', OUT)
