@@ -120,17 +120,19 @@ namespace GD.Features.Trade.View
             var shop = ShopHere(sim);
             var foreign = Foreign(sim, out var here);
             if (shop == null || foreign) picked = -1;   // undocked: no pop-up stays open
-            StockHall(sim, purse, shop);
+            var counter = cellsHere && tab == 2;
+            hall?.ShowCounter(counter);
+            if (!counter) StockHall(sim, purse, shop);
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
             if (foreign && tab < 2) NoWords(sim, here);
             else if (tab == 1) Shop(sim, purse, shop, message);
+            else if (counter) Cells(sim, purse, message);
             else
             {
                 var panel = Kit.Card(root, 0, top, w, h - top - message, 5, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it
                 var body = Kit.Rect("Tab", panel, 8 * z, 8 * z, w - 16 * z, h - top - message - 16 * z);
-                if (tab == 0) Sell(sim, body);
-                else Cells(sim, purse, body);
+                Sell(sim, body);
             }
             if (purse.Message != null) Kit.Text(root, purse.Message, w / 2f, h - 10 * z, Palette.Bad, z, .5f);
         }
@@ -162,7 +164,7 @@ namespace GD.Features.Trade.View
             var scale = canvas ? Mathf.Max(1f, canvas.scaleFactor) : 1f;
             if (lastOwner == null && lastHall != null) lastHall.Dispose();   // a screen thrown away without OnDestroy (edit mode): its picture's layer is free again
             lastHall = null;
-            hall = TradeHall.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), (top + 4f * z) / Mathf.Max(1, h), 18f * z / Mathf.Max(1, h));
+            hall = TradeHall.Make(view, Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), (top + 4f * z) / Mathf.Max(1, h), 18f * z / Mathf.Max(1, h), (KeyH + (big ? 44f : 40f) * z) / Mathf.Max(1, h));
             if (hall == null) return;
             var image = Kit.Rect("Hall picture", root, 0, 0, w, h).gameObject.AddComponent<RawImage>();
             image.texture = hall.Texture;

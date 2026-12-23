@@ -271,6 +271,7 @@ window.GDD = {
       { id: "piece",    family: "rocks",    kinds: ["ore"],                                size: [0.2, 0.4], budget: "small" },
       { id: "wreck",    family: "loot",     kinds: ["fresh", "old"],                       size: [2, 20],    budget: "wreck", note: "cut from any ship model" },
       { id: "salvage",  family: "loot",     kinds: ["crate"],                              size: [0.3, 0.5], budget: "small" },
+      { id: "modpart",  family: "loot",     kinds: ["module_part"],                        size: [0.3, 0.5], budget: "small" },
       { id: "mine",     family: "loot",     kinds: ["raider"],                             size: [1.4, 2],   budget: "mine", note: "goes off when a ship is near (bosses: Oru)" },
       { id: "drop",     family: "loot",     kinds: ["teeth", "silk", "gel", "glyphs"],     size: [0.3, 0.5], budget: "small" },
       { id: "station",  family: "stations", kinds: ["sunflower", "town", "mast", "gate", "snail", "disc", "rings", "piers"],    size: [100, 160], budget: "station", note: "Earth Station (disc) is built at its game size, 105" },

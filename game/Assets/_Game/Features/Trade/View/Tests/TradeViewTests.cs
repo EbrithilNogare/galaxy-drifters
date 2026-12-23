@@ -19,7 +19,7 @@ namespace GD.Features.Trade.View.Tests
     /// <summary>The Trade screen's hall on the real game: the model list is current; Buy stands the station's eight items on the pedestals as the modules' models with a world-space plate each (name, mark, price in capitals);
     /// a mark above the pilot's level is dim with its level on the plate; a press opens the pop-up, whose Buy sends the Sim's command; a refusal shows under the screen; another tab or undocking closes it;
     /// on a phone every pedestal is a finger wide and high and the pop-up fits.</summary>
-    public class TradeViewTests
+    public partial class TradeViewTests
     {
         [OneTimeSetUp]
         public void Bake() => Assert.IsEmpty(DataBake.Run(), "data/ has problems");

@@ -28,24 +28,25 @@ namespace GD.Features.Trade.View
         readonly GameObject[] items = new GameObject[Slots], plates = new GameObject[Slots];
         readonly string[] stocked = new string[Slots];
         readonly Lamps lamps;
+        readonly float top, bottom, counterBottom;
         int dirty = 2;
 
         public RenderTexture Texture => picture.Texture;
 
         /// <summary>Null when the model list or the hall's model is missing from the build (TradeSetup not run) or no picture layer is free. <paramref name="top"/> and <paramref name="bottom"/>: the shares of the
         /// picture's height the GUI keeps for itself, where no pedestal goes.</summary>
-        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float bottom)
+        public static TradeHall Make(ViewContext view, int pixelsW, int pixelsH, float top, float bottom, float counterBottom)
         {
             var set = Resources.Load<ModelSet>(Models);
             var model = set ? set.Find(Model) : null;
             if (!model) { Debug.LogError($"Trade: Resources/{Models}.asset has no {Model}: run TradeSetup (Features/Trade/Editor)"); return null; }
             var picture = ShipPicture.OfModel(view, model, set.parts, "Trade picture", pixelsW, pixelsH);
-            return picture == null ? null : new TradeHall(view, picture, set, top, bottom);
+            return picture == null ? null : new TradeHall(view, picture, set, top, bottom, counterBottom);
         }
 
-        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float bottom)
+        TradeHall(ViewContext view, ShipPicture picture, ModelSet set, float top, float bottom, float counterBottom)
         {
-            this.picture = picture; this.set = set;
+            this.picture = picture; this.set = set; this.top = top; this.bottom = bottom; this.counterBottom = counterBottom;
             room = picture.Copy.transform;
             room.rotation = Facing(LightTuning.Of(view.Data));
             foreach (var t in room.GetComponentsInChildren<Transform>(true)) nodes[t.name] = t;
@@ -91,13 +92,13 @@ namespace GD.Features.Trade.View
             var box = new Bounds(room.position, Vector3.zero);
             var first = true;
             void Add(Bounds b) { if (first) { box = b; first = false; } else box.Encapsulate(b); }
-            for (var i = 0; i < Slots; i++) { if (anchors[i]) Add(PedestalBox(i)); if (plateNodes[i] && plateNodes[i].GetComponentInChildren<Renderer>() is { } r) Add(r.bounds); }
-            if (Node("sell_ore") is { } ore) Add(new Bounds(ore.position, Vector3.one * room.lossyScale.x));   // the scanner's tray: its ring may run up behind the GUI
+            for (var i = 0; i < Slots; i++) { if (counter && i != cellSlot && i != partSlot) continue; if (anchors[i]) Add(PedestalBox(i)); if (plateNodes[i] && plateNodes[i].GetComponentInChildren<Renderer>() is { } r) Add(r.bounds); }
+            if (!counter && Node("sell_ore") is { } ore) Add(new Bounds(ore.position, Vector3.one * room.lossyScale.x));   // the scanner's tray: its ring may run up behind the GUI
             if (first) box = ModelParts.BoundsOf(picture.Copy);
             var forward = Vector3.down * Mathf.Sin(Tilt * Mathf.Deg2Rad) + Back() * Mathf.Cos(Tilt * Mathf.Deg2Rad);
             cam.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
             var corners = Corners(box);
-            float x0 = .02f, x1 = .98f, y0 = bottom, y1 = 1f - top;
+            float x0 = counter ? .11f : .02f, x1 = 1f - x0, y0 = bottom, y1 = 1f - top;
             var target = box.center;
             var distance = box.size.magnitude * 1.5f;
             var tan = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
@@ -219,6 +220,8 @@ namespace GD.Features.Trade.View
         public void Dispose()
         {
             for (var i = 0; i < Slots; i++) { if (items[i]) Kill(items[i]); if (plates[i]) Kill(plates[i]); }
+            if (rack) Kill(rack);
+            if (heap) Kill(heap);
             lamps.Dispose();
             DisposeStage();
             picture.Dispose();
