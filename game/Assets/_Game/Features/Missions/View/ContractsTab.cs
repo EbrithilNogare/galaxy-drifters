@@ -39,7 +39,7 @@ namespace GD.Features.Missions.View
                 Kit.Text(root, "Contract exchange", 0, top + 13 * z, Palette.White, 2 * z);
                 int rx = w;
                 rx = Stat(rx, top, "New offers", mins <= 0 ? "now" : "in " + mins + " min", Palette.Normal);
-                rx = Stat(rx, top, "Active pays", pays + " LD", Palette.Lode);
+                rx = Stat(rx, top, "Active pays", pays + UiWords.LD, Palette.Lode);
                 Kit.Text(root, "Slots", rx, top, Palette.Dim, z, 1);
                 for (int i = 0; i < t.Slots; i++) Box(root, rx - (t.Slots - i) * 16 * z + 2 * z, top + 12 * z, 13 * z, 7 * z, i < o.Active.Count ? Fill : Line);
             }
@@ -51,7 +51,7 @@ namespace GD.Features.Missions.View
             {
                 cPays = cVs - UiFont.WidthUnits("Vs market", z) - 14 * z;
                 var zoneName = Zone("frontier").name;   // the longest
-                zones = zoneName.Length > 0 && cZone + 10 * z + UiFont.WidthUnits(zoneName, z) + 8 * z <= cPays - UiFont.WidthUnits("9999 LD", z);
+                zones = zoneName.Length > 0 && cZone + 10 * z + UiFont.WidthUnits(zoneName, z) + 8 * z <= cPays - UiFont.WidthUnits("9999" + UiWords.LD, z);
             }
             Kit.Text(root, "Job", cJob, y, Palette.Dim, z);
             if (route) Kit.Text(root, "Route", cRoute, y, Palette.Dim, z);
@@ -83,7 +83,7 @@ namespace GD.Features.Missions.View
             for (int i = 0; i < t.Slots; i++) Box(root, w - (t.Slots - i) * 16 * z + 2 * z, top, 13 * z, 7 * z, i < o.Active.Count ? Fill : Line);
             Kit.Text(root, "Slots", w - t.Slots * 16 * z - 4 * z, top, Palette.Dim, z, 1);
             int y = top + 11 * z;
-            var pay = pays + " LD";
+            var pay = pays + UiWords.LD;
             Kit.Text(root, "New offers", 0, y, Palette.Dim, z);
             Kit.Text(root, mins <= 0 ? "now" : "in " + mins + " min", UiFont.WidthUnits("New offers", z) + 8 * z, y, Palette.Normal, z);
             Kit.Text(root, pay, w, y, Palette.Lode, z, 1);
@@ -118,7 +118,7 @@ namespace GD.Features.Missions.View
             {
                 jy = 3 * z; ty = (row - 7 * z) / 2f;
                 Chip(plate.transform, ready, cJob, 12 * z);
-                if (taken) Progress(plate.transform, cJob, 23 * z, Mathf.Min(120 * z, (zones ? cZone : cPays - UiFont.WidthUnits("9999 LD", z)) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
+                if (taken) Progress(plate.transform, cJob, 23 * z, Mathf.Min(120 * z, (zones ? cZone : cPays - UiFont.WidthUnits("9999" + UiWords.LD, z)) - cJob - 12 * z), 3 * z, Have(j), Need(j), Aboard(o, id));
             }
             else
             {
@@ -139,7 +139,7 @@ namespace GD.Features.Missions.View
                 Box(plate.transform, cZone, (int)ty + z, 6 * z, 6 * z, zoneColour);
                 Kit.Text(plate.transform, zoneName, cZone + 10 * z, ty, Palette.Normal, z);
             }
-            Kit.Text(plate.transform, j.Pay + " LD", cPays, ty, Palette.Lode, z, 1);
+            Kit.Text(plate.transform, j.Pay + UiWords.LD, cPays, ty, Palette.Lode, z, 1);
             var worth = Worth(j);
             Kit.Text(plate.transform, worth <= 0 ? "-" : "+" + Mathf.RoundToInt((j.Pay - worth) * 100f / worth) + " %", cVs, ty, worth > 0 && j.Pay > worth ? Palette.Good : Palette.Dim, z, 1);
             Box(parent, 0, y + row - 1, w, 1, Palette.A(Palette.Holo, .1f));

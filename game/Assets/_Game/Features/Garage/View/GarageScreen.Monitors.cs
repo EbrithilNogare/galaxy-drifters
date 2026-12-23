@@ -94,7 +94,7 @@ namespace GD.Features.Garage.View
             var g = Hangar;
             var locked = Level < ship.Level && !g.Owns(ship.Id) && !g.HasLost(ship.Id);
             var status = Status(ship, out var colour);
-            if (locked) { status = UiWords.Spaced(ship.Price) + " LD"; colour = Palette.Dim; }   // the level it needs has its own line
+            if (locked) { status = UiWords.Spaced(ship.Price) + UiWords.LD; colour = Palette.Dim; }   // the level it needs has its own line
             var lost = g.HasLost(ship.Id);
             var metres = Mathf.Round(ship.Length * LampTuning.Of(view.Data).CellMetres);
             float y = 5f, nameSize = Fit(ship.Name, mw - 12f, 1.8f);
@@ -105,7 +105,7 @@ namespace GD.Features.Garage.View
             Kit.Text(into, status, 6, y, colour, Fit(status, mw - 12f, 1.1f)); y += 12f;
             var size = metres.ToString("0", CultureInfo.InvariantCulture) + " m long";
             Kit.Text(into, size, 6, y, Palette.Dim, Fit(size, mw - 12f, .75f)); y += 9f;
-            var need = lost ? "Repair " + UiWords.Spaced(GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, true, GarageTuning.Of(view.Data))) + " LD" : locked ? "Needs level " + ship.Level : "Level " + ship.Level;
+            var need = lost ? "Repair " + UiWords.Spaced(GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, true, GarageTuning.Of(view.Data))) + UiWords.LD : locked ? "Needs level " + ship.Level : "Level " + ship.Level;
             Kit.Text(into, need, 6, y, lost || locked ? Palette.Bad : Palette.Dim, Fit(need, mw - 12f, .75f));
         }
 
@@ -117,7 +117,7 @@ namespace GD.Features.Garage.View
             var g = Hangar;
             float y = 5f;
             Kit.Text(into, "Your hangar", 6, y, Palette.Label, .7f); y += 12f;
-            var rows = new (string, string, Color32)[] { ("Level", Level.ToString(CultureInfo.InvariantCulture), Palette.Text), ("Lode", UiWords.Spaced(Lode) + " LD", Palette.LodeText), ("Ships", (g.Owned == null ? 0 : g.Owned.Count).ToString(CultureInfo.InvariantCulture), Palette.Text) };
+            var rows = new (string, string, Color32)[] { ("Level", Level.ToString(CultureInfo.InvariantCulture), Palette.Text), ("Lode", UiWords.Spaced(Lode) + UiWords.LD, Palette.LodeText), ("Ships", (g.Owned == null ? 0 : g.Owned.Count).ToString(CultureInfo.InvariantCulture), Palette.Text) };
             foreach (var (name, value, colour) in rows)
             {
                 Kit.Text(into, name, 6, y, Palette.Dim, .8f);

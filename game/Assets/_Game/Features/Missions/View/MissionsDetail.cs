@@ -199,7 +199,7 @@ namespace GD.Features.Missions.View
             var gift = b.IsMain ? main.GivesName : null;
             int vx = x + UiFont.WidthUnits("Technology", t) + 8 * t;
             Kit.Text(Pane, "Lode", x, y + 2 * t, Palette.Dim, t);
-            if (b.Lode > 0) Kit.Text(Pane, b.Lode + " LD", vx, y, Palette.Lode, 2 * t); else Kit.Text(Pane, "None", vx, y + 2 * t, Palette.Dim, t);
+            if (b.Lode > 0) Kit.Text(Pane, b.Lode + UiWords.LD, vx, y, Palette.Lode, 2 * t); else Kit.Text(Pane, "None", vx, y + 2 * t, Palette.Dim, t);
             y += 19 * t;
             y = b.Antimatter > 0 ? Row("Antimatter", "+" + b.Antimatter, x, y, w, Palette.AntimatterText) : Row("Antimatter", "None", x, y, w, Palette.Dim);
             var xp = b.IsMain ? main.Xp : b.Tuning.Xp;

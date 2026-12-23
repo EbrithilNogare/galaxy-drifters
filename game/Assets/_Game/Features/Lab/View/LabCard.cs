@@ -278,8 +278,8 @@ namespace GD.Features.Lab.View
         /// <summary>The refusal is about the price: the card shows it in red instead of the words.</summary>
         static bool OfPrice(string no) => no != null && no.StartsWith("Not enough", StringComparison.Ordinal);
 
-        string UpCost(LabRoom room, int part, int step) => LabText.Num(room.Plan.UpGas[step]) + " " + Symbol(room.Plan, room.Plan.UpgradeGas(part)) + " + " + LabText.Lode(room.Plan.UpLode[step]) + " LD"
-            + (room.Plan.UpAntimatter[step] > 0 ? " + " + LabText.Num(room.Plan.UpAntimatter[step]) + " AM" : "");
+        string UpCost(LabRoom room, int part, int step) => LabText.Num(room.Plan.UpGas[step]) + " " + Symbol(room.Plan, room.Plan.UpgradeGas(part)) + " + " + LabText.Lode(room.Plan.UpLode[step]) + UiWords.LD
+            + (room.Plan.UpAntimatter[step] > 0 ? " + " + LabText.Num(room.Plan.UpAntimatter[step]) + UiWords.AM : "");
 
         string RecipeCost(LabPlan plan, int r)
         {

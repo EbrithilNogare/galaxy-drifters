@@ -32,9 +32,14 @@ namespace GD.UI
             if (string.IsNullOrEmpty(s)) return "";
             var c = s.ToUpperInvariant().ToCharArray();
             for (var i = 0; i < c.Length; i++)
-                if (Characters.IndexOf(c[i]) < 0) c[i] = '?';
+                if (Characters.IndexOf(c[i]) < 0 && !IsMoney(c[i])) c[i] = '?';
             return new string(c);
         }
+
+        public static bool IsMoney(char c) => c == UiWords.LodeMark || c == UiWords.AmMark;
+
+        /// <summary>The side of a currency icon standing in a line of text: a quarter more than the capitals.</summary>
+        public static float IconSide(float size) => Cap * size * 1.25f;
 
         public static TMP_FontAsset Asset()
         {
@@ -72,7 +77,8 @@ namespace GD.UI
             float fs = FontSize(size), scale = fs / a.faceInfo.pointSize, w = 0;
             var table = a.characterLookupTable;
             foreach (var ch in s)
-                if (table.TryGetValue(ch, out var c)) w += c.glyph.metrics.horizontalAdvance * scale;
+                if (IsMoney(ch)) w += IconSide(size);
+                else if (table.TryGetValue(ch, out var c)) w += c.glyph.metrics.horizontalAdvance * scale;
             return w + (s.Length - 1) * Tracking * fs * 0.01f;
         }
 

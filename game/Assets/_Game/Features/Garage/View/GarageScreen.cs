@@ -150,7 +150,7 @@ namespace GD.Features.Garage.View
             if (g.HasLost(c.Id)) { colour = Palette.Bad; return "Lost"; }
             if (Level < c.Level) { colour = Palette.Dim; return "Level " + c.Level; }
             colour = Palette.LodeText;
-            return deal ? "For sale" : UiWords.Spaced(c.Price) + " LD";   // the deal card shows the price on its own line
+            return deal ? "For sale" : UiWords.Spaced(c.Price) + UiWords.LD;   // the deal card shows the price on its own line
         }
 
         /// <summary>How wide the main monitor must be on the screen, in units, for its words to be read (its canvas is <see cref="MainUnits"/> wide).</summary>
@@ -184,7 +184,7 @@ namespace GD.Features.Garage.View
             }
             var price = GarageFeature.PriceFor(view.Driver.Sim.World, view.Player, ship, lost, GarageTuning.Of(view.Data));
             var label = lost ? "Repair" : "Price";
-            var money = UiWords.Spaced(price) + " LD";
+            var money = UiWords.Spaced(price) + UiWords.LD;
             var size = Mathf.Min(1.6f * zf, (tw - UiFont.Width(label, .9f * zf) - 8f * zf) / Mathf.Max(1f, UiFont.Width(money, 1f)));
             Kit.Text(card, label, pad, ty + UiFont.Cap * (size - .9f * zf), Palette.Dim, .9f * zf);
             Kit.Text(card, money, aw - pad, ty, Lode >= price ? Palette.LodeText : Palette.Bad, size, 1f);
@@ -205,7 +205,7 @@ namespace GD.Features.Garage.View
             var label = ship.Id == Flying ? "Flying" : mine ? "Board" : lost ? "Repair" : "Sign and pay";
             if (!mine)
             {
-                var money = UiWords.Spaced(price) + " LD";
+                var money = UiWords.Spaced(price) + UiWords.LD;
                 Kit.Text(card, money, rx + rw, ty, Lode >= price ? Palette.LodeText : Palette.Bad, Mathf.Min(1.4f * zf, rw / Mathf.Max(1f, UiFont.Width(money, 1f))), 1f);
             }
             var can = mine ? ship.Id != Flying : Lode >= price && GarageFeature.Meets(ship, lost, Level);

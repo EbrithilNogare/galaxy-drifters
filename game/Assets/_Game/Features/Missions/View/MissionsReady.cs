@@ -57,8 +57,8 @@ namespace GD.Features.Missions.View
         string PayLine(in Orders o, Brief b)
         {
             var main = b.Main;
-            var s = b.Lode > 0 ? b.Lode + " LD" : "No lode";
-            if (b.Antimatter > 0) s += " / " + b.Antimatter + " AM";
+            var s = b.Lode > 0 ? b.Lode + UiWords.LD : "No lode";
+            if (b.Antimatter > 0) s += " / " + b.Antimatter + UiWords.AM;
             s += " / XP";
             if (b.IsMain && main.GivesName != null) s += " / " + (main.Secret || b.Deliver && o.Progress < 1 ? "technology ???" : main.GivesName);
             return s;

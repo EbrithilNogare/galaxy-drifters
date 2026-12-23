@@ -86,11 +86,11 @@ namespace GD.Features.Paints.View
             if (now.Why != null)
             {
                 var y = h - 5f - UiFont.Cap * .85f;
-                if (sale) Kit.Text(into, UiWords.Spaced(p.Price) + " LD", w - 6f, y, now.Short ? Palette.Bad : Palette.LodeText, .85f, 1f);
+                if (sale) Kit.Text(into, UiWords.Spaced(p.Price) + UiWords.LD, w - 6f, y, now.Short ? Palette.Bad : Palette.LodeText, .85f, 1f);
                 Kit.Text(into, now.Why, 6f, y - (sale ? 10f : 0f), Palette.Dim, Fit(now.Why, w - 12f, .85f));
                 return Rect.zero;
             }
-            if (sale) { var price = UiWords.Spaced(p.Price) + " LD"; Kit.Text(into, price, 6f, ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, Fit(price, w - kw - 16f, 1.3f)); }
+            if (sale) { var price = UiWords.Spaced(p.Price) + UiWords.LD; Kit.Text(into, price, 6f, ky + 3f, now.Short ? Palette.Bad : Palette.LodeText, Fit(price, w - kw - 16f, 1.3f)); }
             var label = Label(now);
             var key = Kit.Button(into, w - kw - 5f, ky, (int)kw, (int)kh, label, () => { }, Fit(label, kw - 6f, 1f));   // a picture of a key: the screen makes the press area over it
             key.Interactable = now.May;

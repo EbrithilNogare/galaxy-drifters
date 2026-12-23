@@ -79,7 +79,7 @@ namespace GD.Features.Trade.View
             var price = Tuning.CellPrice;
             var can = purse.Lode >= price;
             hall.Counted(store.Count, store.Max, parts.Count);
-            hall.Plate(hall.CellSlot, "Fuel cells " + store.Count + "/" + store.Max, UiWords.Spaced(price) + " LD", Palette.White, can ? Palette.LodeText : Palette.Bad);
+            hall.Plate(hall.CellSlot, "Fuel cells " + store.Count + "/" + store.Max, UiWords.Spaced(price) + UiWords.LD, Palette.White, can ? Palette.LodeText : Palette.Bad);
             hall.Plate(hall.PartSlot, "Module parts", parts.Count + "/" + parts.Max, Palette.White, Palette.AntimatterText);
             Rect left = hall.CardBox(hall.CellSlot), right = hall.CardBox(hall.PartSlot);
             int kw = Mathf.RoundToInt(Mathf.Clamp(left.width * w, 90 * z, 180 * z)), kh = Mathf.RoundToInt(KeyH);

@@ -77,7 +77,7 @@ namespace GD.Features.Skills.View.Tests
             {
                 screen.Pose(0f, "Sign");
                 screen.Key.Button.onClick.Invoke();
-                StringAssert.AreEqualIgnoringCase("Yes, " + plan.Tuning.ResetCost + " AM", screen.Key.Label);
+                StringAssert.AreEqualIgnoringCase("Yes, " + plan.Tuning.ResetCost + UiWords.AM, screen.Key.Label);
                 Assert.AreEqual(1, SkillsFeature.Of(sim.World, 1).Value.Count, "nothing yet");
                 screen.Key.Button.onClick.Invoke();
                 root.Driver.Step(1);

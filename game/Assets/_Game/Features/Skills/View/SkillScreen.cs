@@ -209,7 +209,7 @@ namespace GD.Features.Skills.View
             var cost = plan.Tuning.CostOfReset(tree.Resets);
             var no = !AtStation() ? "Points are taken back at a station." : Refusal(tree);
             if (no != null) { y += 2 * z; Say(no, AtStation() ? Palette.Bad : Palette.Dim); }
-            Key = Kit.Button(card, pad, bottom, Mathf.FloorToInt(inner), key, sure ? "Yes, " + cost + " AM" : "Take all back", () =>
+            Key = Kit.Button(card, pad, bottom, Mathf.FloorToInt(inner), key, sure ? "Yes, " + cost + UiWords.AM : "Take all back", () =>
             {
                 if (!sure) { sure = true; Build(); return; }
                 sure = false;

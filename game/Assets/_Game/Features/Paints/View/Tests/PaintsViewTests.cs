@@ -184,7 +184,7 @@ namespace GD.Features.Paints.View.Tests
             Assert.AreEqual(steel, PlayersMain(root), "and paints nothing");
             Assert.IsNotNull(Dock(), "the ship in the dock shows Ocean");
             Assert.AreEqual("BUY PAINT", Deed().Label);
-            Assert.IsTrue(Says("20 000 LD"));
+            Assert.IsTrue(Says("20 000" + UiWords.LD));
             Press();
             Assert.IsTrue(PaintsFeature.Owns(GameData.Load(), sim.World, 1, "blue"));
             Assert.AreEqual(steel, PlayersMain(root), "buying does not paint");

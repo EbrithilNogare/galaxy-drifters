@@ -145,7 +145,7 @@ namespace GD.Features.Trade.View
         void Money(Simulation sim, in Purse purse)
         {
             var y = (th - UiFont.Cap * 1.4f * zf) / 2f;
-            var money = UiWords.Spaced(purse.Lode) + " LD";
+            var money = UiWords.Spaced(purse.Lode);
             float x = w - 4 * z;
             var am = Antimatter(sim);
             var wide = UiFont.Width(money, 1.4f * zf) + 18 * zf + (am < 0 ? 0f : 22 * zf + UiFont.Width(UiWords.Spaced(am), 1.4f * zf) + 18 * zf);

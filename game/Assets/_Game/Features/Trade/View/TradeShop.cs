@@ -78,7 +78,7 @@ namespace GD.Features.Trade.View
                 if (!terms.Reached) { hall.Plate(slot, module.Name + " M" + m.Number, "LEVEL " + m.Level, slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
                 if (!terms.Known) { hall.Plate(slot, module.Name + " M" + m.Number, "LOCKED", slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
                 var can = terms.Refusal(purse.Lode) == null && Useful(sim, id, m.Number);
-                hall.Plate(slot, module.Name + " M" + m.Number, UiWords.Spaced(terms.Price) + " LD", slot == picked ? Palette.ChosenText : can ? Palette.White : Palette.Dim,
+                hall.Plate(slot, module.Name + " M" + m.Number, UiWords.Spaced(terms.Price) + UiWords.LD, slot == picked ? Palette.ChosenText : can ? Palette.White : Palette.Dim,
                     purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad);
             }
         }
@@ -179,7 +179,7 @@ namespace GD.Features.Trade.View
             foreach (var l in title) { Kit.Text(body, l, left, ty, Palette.Text, 1.4f * zf); ty += 14 * zf; }
             if (popupText) { Facts(); ty += 6 * zf; About(); }   // in a card that scrolls, why it cannot be bought comes first
             else { About(); ty += 6 * zf; Facts(); }
-            Kit.Text(popup, UiWords.Spaced(terms.Price) + " LD", pad, ph - foot + 6 * zf, purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad, 2f * zf, 0, TextLook.Glow);
+            Kit.Text(popup, UiWords.Spaced(terms.Price) + UiWords.LD, pad, ph - foot + 6 * zf, purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad, 2f * zf, 0, TextLook.Glow);
             var kw = Mathf.RoundToInt((tw - 8 * zf) / 2f);
             popupBuy = Kit.Button(popup, pad, ph - pad - bh, kw, bh, "Buy", () => Send(TradeCommands.BuyOf(id, m.Number)), 1.2f * zf);
             popupBuy.Interactable = can;

@@ -6,6 +6,10 @@ namespace GD.UI
     /// <summary>How the GUI writes numbers and breaks text into lines: the one place each is done, so a screen never keeps its own copy (docs/design-system.md → Letters).</summary>
     public static class UiWords
     {
+        /// <summary>Lode and Antimatter after an amount: a space and a mark that <see cref="UiText"/> draws as the currency's icon (never the letters LD or AM).</summary>
+        public const char LodeMark = '\uE000', AmMark = '\uE001';
+        public const string LD = " \uE000", AM = " \uE001";
+
         /// <summary>A number with a space between thousands (1 000 000), a negative number is written as it is: the lode, prices, counts.</summary>
         public static string Spaced(long n)
         {

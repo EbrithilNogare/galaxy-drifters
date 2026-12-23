@@ -128,7 +128,7 @@ namespace GD.Features.Trade.View.Tests
                 Assert.AreEqual(item.gameObject.layer, plate.gameObject.layer, "drawn by the hall's camera");
                 var name = ModuleKind.Find(GameData.Load(), id).Name.ToUpperInvariant();
                 StringAssert.Contains(name + " M1", string.Join(" ", Words(plate)), "its name and mark, on a phone's card perhaps on two lines");
-                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), $"pedestal {slot}: its price");
+                Assert.IsTrue(Words(plate).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), $"pedestal {slot}: its price");
             }
         }
 
@@ -147,7 +147,7 @@ namespace GD.Features.Trade.View.Tests
             var copper = cells.Last();   // poured in: the ore there is least of lies on top
             UnityEngine.EventSystems.ExecuteEvents.Execute(copper.gameObject, new UnityEngine.EventSystems.PointerEventData(null), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
             Assert.AreEqual("copper", screen.Ore);
-            CollectionAssert.IsSubsetOf(new[] { "COPPER", "40 PCS", "2 LD A PIECE", "+2", "+20", "+80", "+230 LD" }, Words(screen.transform).Select(x => x.ToUpperInvariant()).ToArray());
+            CollectionAssert.IsSubsetOf(new[] { "COPPER", "40 PCS", "2" + UiWords.LD + " A PIECE", "+2", "+20", "+80", "+230" + UiWords.LD }, Words(screen.transform).Select(x => x.ToUpperInvariant()).ToArray());
             UnityEngine.UI.Button Key(string label) => screen.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.GetComponentsInChildren<UiText>().Any(t => t.Text.ToUpperInvariant() == label));
             Assert.IsFalse(Key("100").interactable, "there are only 40");
             var lode = PurseOf(root).Lode;
@@ -182,10 +182,10 @@ namespace GD.Features.Trade.View.Tests
             var plate = Node(Hall(), "Plate " + slot);
             Assert.IsNotNull(ItemOn(Hall(), slot), "it is shown: a goal");
             CollectionAssert.Contains(Words(plate), "LEVEL " + need);
-            Assert.IsFalse(Words(plate).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), "no price while it is out of reach");
+            Assert.IsFalse(Words(plate).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), "no price while it is out of reach");
             Assert.AreEqual((Color32)Palette.Dim, plate.GetComponentsInChildren<UiText>(true).First(x => x.Text == "LEVEL " + need).Color);
             var one = Enumerable.Range(0, 8).First(s => screen.MarkAt(s) == 1);
-            Assert.IsTrue(Words(Node(Hall(), "Plate " + one)).Any(w => w.EndsWith(" LD", System.StringComparison.Ordinal)), "an M1 item has its price");
+            Assert.IsTrue(Words(Node(Hall(), "Plate " + one)).Any(w => w.EndsWith(UiWords.LD, System.StringComparison.Ordinal)), "an M1 item has its price");
             screen.Pick(slot);
             Assert.AreEqual(slot, screen.Picked, "pressing it opens the pop-up");
             CollectionAssert.Contains(Words(screen.transform), "NEEDS LEVEL " + need);

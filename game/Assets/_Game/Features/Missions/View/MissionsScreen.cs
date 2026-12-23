@@ -166,7 +166,7 @@ namespace GD.Features.Missions.View
             {
                 var j = o.Active[i];
                 var dest = j.Delivers ? tuning.Deliver?.Route(j.To) : null;
-                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : Halves(o, MissionsFeature.Contract(i), j.N, j.Done, null)) + " / " + j.Pay + " LD", Have(j), Need(j), y, lw, Check(o, j), list, Picked(o, MissionsFeature.Contract(i)));
+                y = ListRow(o, MissionsFeature.Contract(i), MissionsFeature.JobName(view.Data, j), (dest != null ? tuning.From + " > " + dest.Name : Halves(o, MissionsFeature.Contract(i), j.N, j.Done, null)) + " / " + j.Pay + UiWords.LD, Have(j), Need(j), y, lw, Check(o, j), list, Picked(o, MissionsFeature.Contract(i)));
             }
             if (o.Active.Count < tuning.Slots)
             {

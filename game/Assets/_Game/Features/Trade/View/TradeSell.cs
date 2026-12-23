@@ -65,7 +65,7 @@ namespace GD.Features.Trade.View
             // everything at once
             var keyW = Mathf.RoundToInt(rw * .5f);
             Kit.Text(body, "For everything", x, h - bh, Palette.Label, .85f * zf);
-            Kit.Text(body, "+" + UiWords.Spaced(total) + " LD", x, h - bh + 12 * zf, Palette.LodeText, 1.9f * zf);
+            Kit.Text(body, "+" + UiWords.Spaced(total) + UiWords.LD, x, h - bh + 12 * zf, Palette.LodeText, 1.9f * zf);
             var all = Kit.Button(body, x + rw - keyW, h - bh, keyW, bh, "Sell all", () => Send(TradeCommands.Sell), 1.3f * zf);
             all.Interactable = most >= 0;
             all.SetOn(most >= 0);
@@ -94,7 +94,7 @@ namespace GD.Features.Trade.View
             Kit.Text(desk, res.Name, tx, pad, Palette.White, 1.6f * zf);
             Kit.Text(desk, UiWords.Spaced(held) + " pcs", w - pad, pad, Palette.White, 1.6f * zf, 1f);
             var each = Tuning.ResourceValue[res.Tier] * (100 + Perks.PercentOf(sim.World, view.Player, Perk.Sell)) / 100f;
-            Kit.Text(desk, each.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " LD a piece", tx, pad + 18 * zf, Palette.LodeText, zf);
+            Kit.Text(desk, each.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + UiWords.LD + " a piece", tx, pad + 18 * zf, Palette.LodeText, zf);
             int gap = 4 * z, n = Lots.Length + 1, kw = (w - 2 * pad - gap * (n - 1)) / n;
             for (var i = 0; i < n; i++)
             {

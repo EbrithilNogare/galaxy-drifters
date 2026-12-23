@@ -1,22 +1,26 @@
+using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GD.UI
 {
     /// <summary>A line of text in TextMesh Pro with the GUI's font (<see cref="UiFont"/>): capitals, any size, any colour, and a look (plain, a soft rim over the world, a glow).
     /// Make it with <see cref="Kit.Text"/>. <see cref="MoveTo"/> takes the point it is aligned to (align 0 left, .5 middle, 1 right) and the top of its capitals; the line is
-    /// <see cref="UiFont.Cap"/> × size high, so the same layouts that counted 7 × size still hold.</summary>
+    /// <see cref="UiFont.Cap"/> × size high, so the same layouts that counted 7 × size still hold. A money mark (<see cref="UiWords.LD"/>) is drawn as the currency's icon.</summary>
     public sealed class UiText : MonoBehaviour
     {
         string text = "";
         float size = 1, align, width;
         TextMeshProUGUI ink;
         Color32 tint = Palette.Text;
+        List<Image> icons;
 
         public float Size => size;
         /// <summary>The line's width in units.</summary>
         public float Width => width;
-        public string Text { get => text; set { value = UiFont.Normalize(value); if (value == text) return; text = value; ink.text = text; Fit(); } }
+        public string Text { get => text; set { value = UiFont.Normalize(value); if (value == text) return; text = value; Write(); Fit(); } }
         public Color32 Color { get => tint; set { tint = value; if (ink) ink.color = value; } }
         public TextMeshProUGUI Ink => ink;
 
@@ -30,14 +34,51 @@ namespace GD.UI
             ink.enableAutoSizing = false;
             ink.textWrappingMode = TextWrappingModes.NoWrap;
             ink.overflowMode = TextOverflowModes.Overflow;
-            ink.alignment = align >= .75f ? TextAlignmentOptions.BaselineRight : align >= .25f ? TextAlignmentOptions.Baseline : TextAlignmentOptions.BaselineLeft;
-            ink.margin = Vector4.zero;
             ink.richText = false; ink.parseCtrlCharacters = false; ink.extraPadding = false;
             ink.characterSpacing = UiFont.Tracking; ink.lineSpacing = 0; ink.raycastTarget = false;
             ink.fontFeatures.Clear();   // no kerning: UiFont.Width is then exact
             ink.color = color;
-            ink.text = text;
+            Write();
             MoveTo(x, y);
+        }
+
+        /// <summary>The words for TextMesh Pro: a money mark is a gap as wide as its icon.</summary>
+        void Write()
+        {
+            var shown = text;
+            var money = false;
+            foreach (var c in text) money |= UiFont.IsMoney(c);
+            if (money)
+            {
+                var gap = "<space=" + UiFont.IconSide(size).ToString("0.##", CultureInfo.InvariantCulture) + ">";
+                shown = text.Replace(UiWords.LodeMark.ToString(), gap).Replace(UiWords.AmMark.ToString(), gap);
+            }
+            ink.richText = money;
+            ink.text = shown;
+        }
+
+        TextAlignmentOptions Aligned => align >= .75f ? TextAlignmentOptions.BaselineRight : align >= .25f ? TextAlignmentOptions.Baseline : TextAlignmentOptions.BaselineLeft;
+
+        /// <summary>The icons over the gaps of the money marks, in a line that starts <paramref name="start"/> units into the rect.</summary>
+        void DrawMoney(float start)
+        {
+            var used = 0;
+            var side = UiFont.IconSide(size);
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (!UiFont.IsMoney(text[i])) continue;
+                var id = text[i] == UiWords.LodeMark ? "Lode" : "Antimatter";
+                var at = start + (i == 0 ? 0f : UiFont.Width(text.Substring(0, i), size)) + side / 2f;
+                icons ??= new List<Image>();
+                if (used == icons.Count) icons.Add(Kit.Icon(transform, id, 0, 0));
+                var icon = icons[used++];
+                icon.sprite = Icons.Sprite(id);
+                icon.gameObject.SetActive(true);
+                var r = icon.rectTransform;
+                r.sizeDelta = new Vector2(side, side);
+                r.anchoredPosition = new Vector2(at - side / 2f, -(UiFont.Cap * size * .5f - side / 2f));   // its middle on the middle of the capitals
+            }
+            for (var k = used; icons != null && k < icons.Count; k++) icons[k].gameObject.SetActive(false);
         }
 
         /// <summary>x = the point the text is aligned to, y = the top of its capitals, in units from the parent's top-left corner.</summary>
@@ -54,7 +95,13 @@ namespace GD.UI
         void Fit()
         {
             width = UiFont.Width(text, size);   // measured once a change, not every frame
-            ((RectTransform)transform).sizeDelta = new Vector2(Mathf.Ceil(width) + 2, 2 * UiFont.Cap * size);
+            var wide = Mathf.Ceil(width) + 2;
+            ((RectTransform)transform).sizeDelta = new Vector2(wide, 2 * UiFont.Cap * size);
+            // TextMesh Pro leaves a gap at the end of a line out of a right or centred line, so a line with money is set from its left, where it starts anyway.
+            var start = align * (wide - width);
+            if (ink.richText) { ink.alignment = TextAlignmentOptions.BaselineLeft; ink.margin = new Vector4(start, 0, 0, 0); }
+            else { ink.alignment = Aligned; ink.margin = Vector4.zero; }
+            DrawMoney(start);
         }
     }
 }
