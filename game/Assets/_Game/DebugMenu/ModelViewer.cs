@@ -89,6 +89,7 @@ namespace GD.DebugMenu
             body = Instantiate(entry.model, pivot, false);
             body.name = entry.name;
             ModelParts.Fill(body, entry.Library(parts));      // its own library when it has one (the Lab room), else parts.glb
+            OneLevel(body.transform);
             WorldLook.Finish(body);                           // the materials as the game draws them
             ModelParts.Show(body, Side.Outside, detail: true); // as the player's ship: with the detail layer
             var bounds = ModelParts.BoundsOf(body);          // the size and the framing are always the outside's
@@ -100,6 +101,24 @@ namespace GD.DebugMenu
             radius = Mathf.Max(0.01f, bounds.extents.magnitude);
             zoom = 1f;
             ui.Select(index);
+        }
+
+        /// <summary>The Lab room holds every level of a machine in one place ("lab_store" → "lab_store_1" to "_5"): only the highest is drawn, or they flicker through each other.</summary>
+        public static void OneLevel(Transform model)
+        {
+            foreach (Transform machine in model)
+            {
+                if (!machine.name.StartsWith("lab_", System.StringComparison.Ordinal)) continue;
+                Transform top = null;
+                var highest = 0;
+                foreach (Transform look in machine)
+                {
+                    if (!look.name.StartsWith(machine.name + "_", System.StringComparison.Ordinal) || !int.TryParse(look.name.Substring(machine.name.Length + 1), out var level)) continue;
+                    look.gameObject.SetActive(false);
+                    if (level > highest) { highest = level; top = look; }
+                }
+                if (top) top.gameObject.SetActive(true);
+            }
         }
 
         void Draw()

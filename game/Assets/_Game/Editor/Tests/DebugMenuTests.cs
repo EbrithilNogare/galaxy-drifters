@@ -161,6 +161,20 @@ namespace GD.EditorTools.Tests
         }
 
         [Test]
+        public void OfTheLabRoomOnlyTheHighestLevelOfEachMachineIsDrawn()
+        {
+            var room = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Models/Lab/lab.glb"));
+            try
+            {
+                ModelViewer.OneLevel(room.transform);
+                foreach (var (machine, top) in new[] { ("lab_store", 5), ("lab_crafter", 5), ("lab_rack", 5), ("lab_desk", 5), ("lab_collector_helium", 10), ("lab_collector_xenon", 10) })
+                    for (var l = 1; l <= top; l++) Assert.AreEqual(l == top, room.transform.Find($"{machine}/{machine}_{l}").gameObject.activeSelf, $"{machine} level {l}");
+                Assert.IsTrue(room.transform.Find("lab_desk/lab_desk_5/lab_desk_5_0").gameObject.activeSelf, "the parts of a look stay");
+            }
+            finally { Object.DestroyImmediate(room); }
+        }
+
+        [Test]
         public void TheCatalogKnowsTheCellSizeInMetres()
         {
             Assert.AreEqual(DebugMenuSetup.ReadCellMeters().Value, Catalog.metersPerUnit, 1e-4f, "the catalog's metres per cell is not art.scale.cell (run DebugMenuSetup.Run)");

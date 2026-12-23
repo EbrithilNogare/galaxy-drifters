@@ -28,7 +28,7 @@ def chunks():
     for sid in fleet.DESIGNS:
         if sid in fleet.VARIANTS: continue
         objs = fleet.build(sid)
-        bpy.data.objects.remove(objs[1])
+        for x in list(objs[1].children_recursive) + [objs[1]]: bpy.data.objects.remove(x)   # the detail layer, its parts too
         srcs.append([objs[0], objs[2]] + [o for o in objs[3:]])
     for mid in SOURCES:
         srcs.append([catalog.MODELS[mid][2]('src_' + mid)])
@@ -64,7 +64,8 @@ def hush(role):
         spots = [(0, 0)] if n == 1 else [((L * .3) * math.cos(k * 2 * math.pi / n + .4), (L * .3) * math.sin(k * 2 * math.pi / n + .4)) for k in range(n)]
         for k, (x, y) in enumerate(spots):
             p, names, cutf, c, s = pool[k % len(pool)]
-            o = chunk_object(p.copy(), names, cutf, c, dead, 'hush_body', '%s_chunk%d' % (name, k), size / s)
+            p.faces.index_update(); q = p.copy(); q.faces.ensure_lookup_table()
+            o = chunk_object(q, names, {q.faces[f.index] for f in cutf}, c, dead, 'hush_body', '%s_chunk%d' % (name, k), size / s)
             o.parent = root; o['allow_clip'] = True                        # a caught chunk, half swallowed by the growth: sunk in on purpose
             o.scale = [size / s] * 3
             o.location = (x, y, rnd.uniform(-.2, .2))

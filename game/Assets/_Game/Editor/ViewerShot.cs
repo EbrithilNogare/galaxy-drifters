@@ -25,6 +25,14 @@ namespace GD.EditorTools
             turn.Invoke(viewer, new object[] { new Vector2(60, 20) });   // turned by the hand
             Call(viewer, "LateUpdate");
             Compose(Camera.main, "../out/unity/viewer.png");
+
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var pivot = (Transform)typeof(ModelViewer).GetField("pivot", own).GetValue(viewer);
+            while (pivot.childCount > 0) Object.DestroyImmediate(pivot.GetChild(0).gameObject);   // Pick would Destroy it, which only a running game can do
+            var catalog = (ModelCatalog)typeof(ModelViewer).GetField("catalog", own).GetValue(viewer);
+            typeof(ModelViewer).GetMethod("Pick", own).Invoke(viewer, new object[] { System.Array.FindIndex(catalog.entries, e => e.model.name == "lab") });
+            Call(viewer, "LateUpdate");
+            Compose(Camera.main, "../out/unity/viewer-lab.png");   // the Lab room: one level of every machine
         }
 
         /// <summary>What the viewer shows at 1920 x 1080: the world drawn by <paramref name="cam"/> with the screen's UI over it, as a PNG at <paramref name="file"/> (relative to the game folder).</summary>
