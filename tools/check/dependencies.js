@@ -5,7 +5,9 @@ const { root, bad, read, files, short } = require('./ctx');
 
 module.exports = () => {
   const doc = read(path.join(root, 'docs/dependencies.md'));
-  const need = (name, from) => { if (!doc.includes('`' + name) && !doc.includes(name + '`')) bad.push(`${from}: dependency ${name} is not in docs/dependencies.md (one line: what it does and why)`); };
+  // the whole name, not a part of a longer one: `foo` does not document `foo-bar`
+  const listed = name => new RegExp('(?<![\\w@./-])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w/-]|\\.\\w)').test(doc);
+  const need = (name, from) => { if (!listed(name)) bad.push(`${from}: dependency ${name} is not in docs/dependencies.md (one line: what it does and why)`); };
 
   for (const p of ['package.json', 'server/package.json']) {
     const pkg = JSON.parse(read(path.join(root, p)));

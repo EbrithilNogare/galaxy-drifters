@@ -12,6 +12,10 @@ module.exports = () => {
   for (const top of new Set(all.map(f => f.split('/')[0])))
     if (!named.has(top)) bad.push(`${top} is at the top of the repository but not in the CLAUDE.md Files table (name it there, or move it)`);
 
+  for (const row of table.split('\n').filter(l => l.startsWith('| `')))   // and every path the first column names is still there
+    for (const [, p] of row.split('|')[1].matchAll(/`([^`*<]+)`/g))
+      if (!fs.existsSync(path.join(root, p))) bad.push(`CLAUDE.md Files table names ${p}, which does not exist (delete the row or fix the path)`);
+
   /* 2. Line endings are fixed for every computer (the Windows PC and the Linux cloud agree). */
   if (!/^\* text=auto eol=lf$/m.test(read(path.join(root, '.gitattributes')))) bad.push('.gitattributes must contain the line "* text=auto eol=lf"');
   // No Git LFS, ever (decisions 2026-12-10): plain git only.

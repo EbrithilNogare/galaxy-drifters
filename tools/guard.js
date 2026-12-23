@@ -55,9 +55,12 @@ const UNSAFE_CS = [
 ];
 const MAX_MB = 5;
 
+function secretName(f) {
+  for (const [re, what] of SECRET_FILE) if (re.test(f) && !EXAMPLE.test(f)) bad.push(`${f}: ${what} must never be committed`);
+}
 function check(file, buf) {
   const f = file.replaceAll('\\', '/');
-  for (const [re, what] of SECRET_FILE) if (re.test(f) && !EXAMPLE.test(f)) bad.push(`${f}: ${what} must never be committed`);
+  secretName(f);
   if (buf.length > MAX_MB * 1048576) bad.push(`${f}: ${(buf.length / 1048576).toFixed(1)} MB, more than ${MAX_MB} MB (big files do not belong in git)`);
   if (buf.subarray(0, 8000).includes(0)) return; // picture or other binary file
   const lines = buf.toString('utf8').split('\n');
@@ -85,7 +88,7 @@ if (mode === '--history') {
   const staged = mode === '--staged';
   const list = staged ? git('diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR') : git('ls-files', '-z');
   for (const f of list.toString('utf8').split('\0').filter(Boolean)) {
-    if (!staged && !require('node:fs').existsSync(path.join(root, f))) continue; // tracked but already moved or deleted on disk: nothing to scan (--history still reads it)
+    if (!staged && !require('node:fs').existsSync(path.join(root, f))) { secretName(f); continue; } // tracked but already moved or deleted on disk: only its name can be judged (--history reads the rest)
     check(f, staged ? git('show', ':' + f) : require('node:fs').readFileSync(path.join(root, f)));
   }
   const ignore = require('node:fs').readFileSync(path.join(root, '.gitignore'), 'utf8');

@@ -1,8 +1,8 @@
 # Exports the models for the game (docs/design/06-art-style.md -> Files; docs/design/11-models.md).
 # blender -b --factory-startup -P export.py -- <out dir> [all | ship | family | id ...]     (nothing = all)
 # <out> is game/Assets/_Game/Art/Models. Ships go to <out>/Ships/, catalog models to <out>/<Family>/<id>.glb (folders in Unity's
-# capitalised style). parts.glb gets the parts of this run only: export all
-# before giving it to the game. The lab room's parts (lab_*) go to Lab/lab_parts.glb instead.
+# capitalised style). parts.glb is written only by a run of all: a run of
+# some models would lose the others' parts, so it keeps the file. The lab room's parts (lab_*) go to Lab/lab_parts.glb instead.
 # <ship>.glb  its own geometry only: hull, <ship>_detail, <ship>_floor_<n>; the anchors (laser_, engine_, light_, lab);
 #             and every copy of a library part as an empty node 'part:<name>#<n>' that the game fills from parts.glb.
 # Every mesh carries baked AO in vertex colours (kit.bake_ao -> glTF COLOR_0; numbers: data/light.json -> ao).
@@ -65,6 +65,8 @@ for name, me in sorted(kit.MESHES.items()):
 for path, group in ((os.path.join(OUT, 'parts.glb'), [o for o in parts if not o.name.startswith('part:' + LAB_PARTS)]),
                     (os.path.join(OUT, 'Lab', 'lab_parts.glb'), [o for o in parts if o.name.startswith('part:' + LAB_PARTS)])):
     if not group: continue                              # a run without library parts of that kind writes no file
+    if path.endswith('%sparts.glb' % os.sep) and 'all' not in want:   # this run built only some models: the file would lose the others' parts
+        print('PARTS parts.glb kept as it is: run with "all" to write it'); continue
     for i, o in enumerate(group): o.location = ((i % 10) * 1.5, -(i // 10) * 1.5, 0)   # laid out in rows to look at; the game uses each at its own origin
     os.makedirs(os.path.dirname(path), exist_ok=True)
     export(group, path, groups=[[o] for o in group])    # each part's AO is baked alone
