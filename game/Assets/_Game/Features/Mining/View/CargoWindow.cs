@@ -127,11 +127,11 @@ namespace GD.Features.Mining.View
             back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
             back.gameObject.AddComponent<Press>().Do = PressOutside;
 
-            int left = 8, y = R(view.Hud.StatusBottom) + 6, pad = R(10 * zf);
+            int left = Mathf.RoundToInt(view.Hud.StatusLeft), y = R(view.Hud.StatusBottom) + 6, pad = R(10 * zf);
             int h = Mathf.Min(R(250 * zf), root.Height - y - 8), head = R(24 * zf);
             var cell = Mathf.Min(R(24 * zf), Mathf.FloorToInt((h - head - 2 * pad) / (.75f * (2 * HoldGrid.Side - 2) + 1f)));   // the height of one cell: nine rows of them
             float gridW = HoldGrid.Size(cell).x, gridH = HoldGrid.Size(cell).y;
-            int list = R(175 * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - 2 * left);
+            int list = R(175 * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - left - 8);
             h = R(gridH) + head + 2 * pad;
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
             panel.raycastTarget = true;   // a press on the panel is not a press outside it

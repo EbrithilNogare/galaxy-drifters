@@ -116,8 +116,8 @@ namespace GD.Features.Levels.View
             back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
             back.gameObject.AddComponent<Outside>().Do = PressOutside;
 
-            int left = 8, y = Mathf.RoundToInt(view.Hud.StatusBottom) + 6, pad = R(9 * zf);
-            int w = Mathf.Min(R(250 * zf), root.Width - 2 * left), h = Mathf.Min(R(330 * zf), root.Height - y - 8);
+            int left = Mathf.RoundToInt(view.Hud.StatusLeft), y = Mathf.RoundToInt(view.Hud.StatusBottom) + 6, pad = R(9 * zf);
+            int w = Mathf.Min(R(250 * zf), root.Width - left - 8), h = Mathf.Min(R(330 * zf), root.Height - y - 8);
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
             panel.raycastTarget = true;   // a press on the panel is not a press outside it
             card = panel.rectTransform;

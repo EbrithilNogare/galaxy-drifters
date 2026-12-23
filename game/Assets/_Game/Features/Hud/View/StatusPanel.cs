@@ -14,7 +14,9 @@ namespace GD.Features.Hud.View
     /// Level and Lode show 1 and 0 until their features put a number there. The badge and the cargo row are keys (<see cref="HudSlots.LevelPress"/>, <see cref="HudSlots.CargoPress"/>); other taps on it do nothing and never fly the ship.</summary>
     sealed class StatusPanel
     {
-        public const int X = 8, Y = 8;
+        /// <summary>How far it stands from the top and from the left edge of the glass, the same on both sides; on a phone its corner is cut so far that the screen's round corner takes nothing.</summary>
+        public static int Edge(bool big) => big ? 10 : 8;
+        static readonly (int c, int j, int g) PhoneNotch = (12, 24, 3);
         public const int Rows = 4;
 
         readonly string[] ids = { HudSlots.Hp, HudSlots.Shield, HudSlots.Energy, HudSlots.Cargo };
@@ -31,9 +33,9 @@ namespace GD.Features.Hud.View
         float amX;
 
         /// <summary>The size of the part that catches presses.</summary>
-        public static (int w, int h) Area(bool big) => big ? (Width(big) + 2 * X, 190) : (Width(big) + 2 * X, 124);
+        public static (int w, int h) Area(bool big) => big ? (Width(big) + 2 * Edge(big), 170) : (Width(big) + 2 * Edge(big), 124);
 
-        static int RowW(bool big) => big ? 250 : 158;
+        static int RowW(bool big) => big ? 175 : 158;
         static int Pad(bool big) => big ? 10 : 7;
         static int Width(bool big) => Pad(big) * 2 + LevelBadge.Width(big) + (big ? 12 : 8) + RowW(big);
         static int Height(bool big) => LevelBadge.Height(big) + 2 * (big ? 8 : 6);
@@ -42,15 +44,25 @@ namespace GD.Features.Hud.View
         public UiStatRow Row(int i) => rows[i];
         public LevelBadge Badge => level;
 
+        /// <summary>Its left edge in the safe area: as far from the glass's left edge as from its top one, past the safe area's own distance (a cut-out is mostly in the middle of the short side, far below), unless the cut-out is in this very corner.</summary>
+        public static int Left(UiRoot root)
+        {
+            var edge = Edge(root.Big);
+            if (root.InsetLeft <= 0 || root.CornerCut) return edge;
+            return Mathf.Min(edge, edge + root.InsetTop - root.InsetLeft);
+        }
+
         public static StatusPanel Build(UiRoot root, HudSlots slots)
         {
             var self = new StatusPanel();
             bool big = root.Big;
             float zf = big ? 1.6f : 1f;
             int w = Width(big), h = Height(big), pad = Pad(big), bd = LevelBadge.Width(big);
+            int Y = Edge(big), X = Left(root);
+            slots.StatusLeft = X;
             var a = Area(big);
-            Parts.Catcher(root.Art, 0, 0, a.w, a.h);
-            Kit.Notch(root.Art, X, Y, w, h, Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
+            Parts.Catcher(root.Art, X - Edge(big), 0, a.w, a.h);
+            Kit.Notch(root.Art, X, Y, w, h, big ? PhoneNotch : Frames.NotchSmall, FrameStyle.Glass);   // the notched outline (decisions 2026-12-20); its top edge is the light strip
             self.level = LevelBadge.Build(root.Art, X + pad, Y + (h - LevelBadge.Height(big)) / 2f, big);
             if (slots.LevelPress != null) self.level.Press(() => slots.LevelPress());
             var icons = new[] { "Hp", "Shield", "Energy", "Cargo" };
@@ -58,13 +70,13 @@ namespace GD.Features.Hud.View
             int rx = X + pad + bd + (big ? 12 : 8), rh = Mathf.RoundToInt(14 * zf), barH = Mathf.RoundToInt(9 * zf);
             self.rowStep = (h - 2 * pad) / (float)Rows;
             self.rowsTop = Y + pad + (self.rowStep - rh) / 2f;
-            var numbers = UiFont.WidthUnits("/0000", .8f * zf) + Mathf.RoundToInt(2 * zf);
+            var numbers = UiFont.WidthUnits("/00000", .8f * zf) + Mathf.RoundToInt(2 * zf);
             for (var i = 0; i < Rows; i++)
                 self.rows[i] = Kit.StatRow(root.Art, rx, self.rowsTop + i * self.rowStep, RowW(big), rh, barH, icons[i], Palette.Of(kinds[i]), .8f * zf, numbers,
                     hits: i < 2, repairs: i == 0 || i == 3, fills: i == 3);   // HP and the shield show hits; HP a repair and the hold a pickup (the shield's own recharge is no news); the hold its fullness
             if (slots.CargoPress != null) self.cargoGlow = CargoKey(self.rows[3].transform, RowW(big), rh, Mathf.Max(rh + 6, big ? slots.TapMin : 0), () => slots.CargoPress());
-            float my = Y + h + 8 * zf, ic = 16 * zf;
-            Kit.Cut(root.Art, X, my - 4 * zf, 180 * zf, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
+            float my = Y + h + (big ? 6 : 8) * zf, ic = (big ? 14 : 16) * zf;
+            Kit.Cut(root.Art, X, my - 4 * zf, big ? w : 180, ic + 8 * zf, Mathf.RoundToInt(4 * zf), FrameStyle.Glass);   // the currencies on their own strip of glass: readable over the Sun and the station
             slots.StatusBottom = my + ic + 4 * zf;
             Kit.Icon(root.Art, "Lode", X + 4 + ic / 2f, my + ic / 2f, ic / 24f);
             self.lodeX = X + 6 + ic;
@@ -75,7 +87,7 @@ namespace GD.Features.Hud.View
             self.amX = ax + ic + 2;
             self.juice.Add(AmStat, new StatusJuice.Rule(true, true, Palette.AntimatterText, Palette.Bad), null, root.Art, self.amX + 20 * zf, my, zf);
             self.amText = Kit.Text(root.Art, "0", self.amX, my + (ic - UiFont.Cap * zf) / 2f, Palette.AntimatterText, zf, 0, TextLook.Rim);
-            var ly = my + ic + 12 * zf;
+            var ly = my + ic + (big ? 9 : 12) * zf;
             for (var i = 0; i < slots.LineCount; i++)
             {
                 var detail = slots.IsDetail(i);

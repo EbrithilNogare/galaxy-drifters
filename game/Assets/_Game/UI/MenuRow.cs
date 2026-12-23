@@ -12,9 +12,12 @@ namespace GD.UI
         /// <summary>The map's height (a hexagon: its width is <see cref="MapWidth"/>).</summary>
         public static int MapSize(bool big) => big ? 136 : 104;
         public static int MapWidth(bool big) => Mathf.CeilToInt(Frames.HexWidth(MapSize(big)));
-        /// <summary>A key is a hexagon this high (a phone's at least data/hud.json phoneTapMin) and this wide.</summary>
-        public static int KeyHeight(bool big) => big ? 70 : 48;
+        /// <summary>A key is a hexagon this high (a phone's exactly data/hud.json phoneTapMin: as small as a finger allows, an icon without a name) and this wide.</summary>
+        public static int KeyHeight(bool big) => big ? 56 : 48;
         public static int KeyWidth(bool big) => Mathf.CeilToInt(Frames.HexWidth(KeyHeight(big)));
+
+        /// <summary>Whether the keys say their names under their icons: never on a phone, on a desktop while the letters are at least 6 real pixels high.</summary>
+        public static bool Named(bool big, float scale) => !big && UiFont.Cap * .72f * scale >= 6f;
 
         /// <summary>The map's left edge.</summary>
         public static int MapX(int artWidth, bool big) => artWidth - Margin - MapWidth(big);

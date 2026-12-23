@@ -20,7 +20,7 @@ namespace GD.Features.Hud.View
         float shownShare = -1f;
         string shownLetter;
 
-        public static int Height(bool big) => big ? 86 : 58;
+        public static int Height(bool big) => big ? 76 : 58;
         public static int Width(bool big) => Mathf.CeilToInt(Frames.HexWidth(Height(big)));
 
         /// <summary>How many step stars show now, and the class's letter (the tests read them).</summary>

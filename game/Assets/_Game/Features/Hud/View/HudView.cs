@@ -29,6 +29,8 @@ namespace GD.Features.Hud.View
         /// <summary>The id of the menu screen that is open, or null.</summary>
         public string OpenScreen => frame.Open;
         public bool OverStation => map.OverStation;
+        /// <summary>The side of the map's rim that is lit toward the station (0 to 5, clockwise from the top point), -1 for none.</summary>
+        public int StationSide => map.Side;
         /// <summary>The ships on the map corner now, without yours.</summary>
         public int ShipsOnMap => map.Ships;
         /// <summary>Where the key of that screen is on the row (its left edge, art pixels), NaN when it is not shown (the tests read it).</summary>

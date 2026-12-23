@@ -28,7 +28,7 @@ namespace GD.Features.Hud.View
         public void OnPointerExit(PointerEventData e) => Exit?.Invoke();
     }
 
-    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
+    /// <summary>The menu row beside the map (docs/design/07-ui-controls.md → GUI): hexagon glass keys (decisions 2026-12-13) with an icon and, where it can be read (<see cref="MenuRow.Named"/>), a name, Fit (the hull plan), Lab, Missions and Settings (the gear) always,
     /// Trade and Garage in amber only while over the station, on the left of the others: the row ends at the map, so keys that come and go are first and the others never move (decisions 2026-12-14). The Map opens only from the round map (decisions 2026-12-13); Achievements, Account and the Debug menu are sections inside Settings.
     /// Pointing at one says what it does; a press opens its screen.</summary>
     sealed class MenuPanel
@@ -74,12 +74,12 @@ namespace GD.Features.Hud.View
         public static MenuPanel Build(UiRoot root, Action<string> open)
         {
             var self = new MenuPanel { root = root };
-            float zf = root.Big ? 1.6f : 1f;
+            var named = MenuRow.Named(root.Big, root.Scale);
             int bw = MenuRow.KeyWidth(root.Big), bh = MenuRow.KeyHeight(root.Big);
             for (var i = 0; i < Entries.Length; i++)
             {
                 var id = Entries[i].Id;
-                var b = Kit.HexButton(root.Art, 0, MenuRow.Margin, bh, Entries[i].Title, () => open(id), .72f * zf, id, .72f * zf);
+                var b = Kit.HexButton(root.Art, 0, MenuRow.Margin, bh, named ? Entries[i].Title : null, () => open(id), .72f, id, named ? .72f : root.Big ? 1.35f : 1.05f);
                 b.SetDocked(Entries[i].AtStation);
                 var pointed = b.gameObject.AddComponent<PointedAt>();
                 pointed.Index = i; pointed.Enter = self.Show; pointed.Exit = self.Hide;

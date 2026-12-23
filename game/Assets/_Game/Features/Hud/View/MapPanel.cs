@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace GD.Features.Hud.View
 {
     /// <summary>The map in the top right corner and the place name under it: a hexagon of glass standing on a point (decisions 2026-12-13: the HUD keeps hexagons) with a line of light in the zone's colour, the ships round you as grey (calm) or orange
-    /// (angry) dots (in a dark system only those you see), you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station lights while you are away from it;
-    /// over it, "Docked" shows under the place name in amber. Pressing it opens the Map screen; it never flies the ship.</summary>
+    /// (angry) dots (in a dark system only those you see), you in the middle in cyan, the station as a large grey disc, and no resources. The side of the rim that faces the station is coloured while you are away from it (over it the amber keys
+    /// of the menu say so). On a phone the place has no name here: the rim's colour is its zone. Pressing it opens the Map screen; it never flies the ship.</summary>
     sealed class MapPanel
     {
         static readonly Color32 Me = Palette.Holo, StationGrey = Palette.Hex("#5d6676");   // a dot's colour: Palette.DotOf
@@ -18,9 +18,12 @@ namespace GD.Features.Hud.View
         readonly List<Image> dots = new List<Image>();
         RectTransform inside;
         Image station, toward, me;
-        GameObject docked;
-        int d, w;
-        float range;
+        int d, w, side = -1;
+        float range, line;
+        static float Line(bool big) => big ? 2.5f : 2f;
+
+        /// <summary>The side of the rim that is lit (0 to 5, clockwise from the top point), -1 when none is (the tests).</summary>
+        public int Side => toward.enabled ? side : -1;
 
         /// <summary>True when the player is inside the station's circle (the menu then offers Trade and Garage).</summary>
         public bool OverStation { get; private set; }
@@ -30,7 +33,6 @@ namespace GD.Features.Hud.View
             var big = root.Big;
             var self = new MapPanel { range = range, d = MenuRow.MapSize(big), w = MenuRow.MapWidth(big) };
             int x = MenuRow.MapX(root.Width, big), y = MenuRow.Margin, d = self.d, w = self.w;
-            float zf = big ? 1.6f : 1f;
             var zone = slots.PlaceName != null ? slots.PlaceColor : Palette.Holo;
             var rt = Kit.Rect("Map", root.Art, x, y, w, d);
             var glass = rt.gameObject.AddComponent<Image>();
@@ -51,23 +53,15 @@ namespace GD.Features.Hud.View
             self.me.name = "You";
             self.Place(self.me, 0f, 0f, big ? 7 : 5);   // always the middle
             var rim = Kit.Rect("Rim", root.Art, x, y, w, d).gameObject.AddComponent<Image>();
-            rim.sprite = Frames.HexRing(d, big ? 2.5f : 2f); rim.color = Palette.A(zone, .85f); rim.raycastTarget = false;
-            int td = d + 6;
-            self.toward = Kit.Rect("Toward", root.Art, x + w / 2f - Frames.HexWidth(td) / 2f, y - 3, Frames.HexWidth(td), td).gameObject.AddComponent<Image>();
-            self.toward.sprite = Frames.HexRing(td, big ? 4f : 3f); self.toward.color = Palette.Hex("#d4f5ff"); self.toward.raycastTarget = false;
-            self.toward.type = Image.Type.Filled; self.toward.fillMethod = Image.FillMethod.Radial360; self.toward.fillAmount = 1f / 6f; self.toward.fillClockwise = true;
-            self.toward.fillOrigin = (int)Image.Origin360.Top;   // one side: from the top point to the next
-            self.toward.rectTransform.pivot = new Vector2(.5f, .5f);
-            self.toward.rectTransform.anchoredPosition += new Vector2(Frames.HexWidth(td) / 2f, -td / 2f);   // turns round its middle, by sixths
-            float ty = y + d + 5 * zf;
-            if (slots.PlaceName != null)
+            rim.sprite = Frames.HexRing(d, Line(big)); rim.color = Palette.A(zone, .85f); rim.raycastTarget = false;
+            self.toward = Kit.Rect("Toward", root.Art, x, y, w, d).gameObject.AddComponent<Image>();   // the rim itself, one side of it in another colour
+            self.toward.color = Palette.Hex("#d4f5ff"); self.toward.raycastTarget = false; self.toward.enabled = false;
+            self.line = Line(big);
+            if (slots.PlaceName != null && !big)
             {
-                var pill = Kit.Banner(root.Art, slots.PlaceName, Mathf.Min(x + w / 2f, root.Width - MenuRow.Margin - UiFont.Width(slots.PlaceName, zf) / 2f - 8 * zf), ty, zone, zf);   // on glass, like the currencies: it reads over the station
+                var pill = Kit.Banner(root.Art, slots.PlaceName, Mathf.Min(x + w / 2f, root.Width - MenuRow.Margin - UiFont.Width(slots.PlaceName, 1f) / 2f - 8), y + d + 5, zone, 1f);   // on glass, like the currencies: it reads over the station
                 pill.name = "Place"; pill.raycastTarget = false;
-                ty += 16 * zf;
             }
-            self.docked = Kit.Text(root.Art, "Docked", x + w / 2f, ty, Palette.Amber, .9f * zf, .5f, TextLook.Rim).gameObject;
-            self.docked.SetActive(false);
             return self;
         }
 
@@ -124,10 +118,9 @@ namespace GD.Features.Hud.View
             toward.enabled = haveStation && !OverStation;
             if (toward.enabled)   // the side the station's direction crosses (clockwise from the top point)
             {
-                var angle = Mathf.Repeat(Mathf.Atan2(at.X, at.Y) * Mathf.Rad2Deg, 360f);
-                toward.rectTransform.localEulerAngles = new Vector3(0, 0, -60f * Mathf.Floor(angle / 60f));
+                var now = Mathf.FloorToInt(Mathf.Repeat(Mathf.Atan2(at.X, at.Y) * Mathf.Rad2Deg, 360f) / 60f) % 6;
+                if (now != side) toward.sprite = Frames.HexSide(d, line, side = now);
             }
-            if (docked.activeSelf != OverStation) docked.SetActive(OverStation);
         }
     }
 }

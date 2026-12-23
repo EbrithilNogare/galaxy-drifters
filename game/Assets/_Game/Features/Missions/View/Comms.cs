@@ -94,7 +94,7 @@ namespace GD.Features.Missions.View
             var words = UiWords.WrapChars(say, (w - 2 * pad) / (UiFont.Advance * z));
             int h = head + words.Count * 12 * z + pad;
             placedAt = view.Hud.LinesBottom;
-            int x = 8, y = Mathf.CeilToInt(placedAt) + 8;   // under the HUD's small lines
+            int x = Mathf.RoundToInt(view.Hud.StatusLeft), y = Mathf.CeilToInt(placedAt) + 8;   // under the HUD's small lines
             var card = Kit.Card(root.Art, x, y, w, h, 6, FrameStyle.Glass);
             Kit.Rule(card.transform, 10, 0, w - 20, .9f);
             Kit.Text(card.transform, From, pad, (head - UiFont.Cap * z) / 2f, Palette.Label, z);

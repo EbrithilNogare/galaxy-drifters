@@ -50,6 +50,16 @@ namespace GD.UI.Tests
         }
 
         [Test]
+        public void OnlyACutOutInTheTopLeftCornerIsACornerCut()
+        {
+            var safe = new Rect(90f, 0f, W - 90f, H);
+            Assert.IsFalse(SafeInset.Of(W, H, safe).CornerCut);
+            Assert.IsFalse(SafeInset.Of(W, H, safe, new[] { new Rect(0f, 400f, 80f, 280f) }).CornerCut, "in the middle of the short side");
+            Assert.IsFalse(SafeInset.Of(W, H, safe, new[] { new Rect(W - 80f, H - 80f, 60f, 60f) }).CornerCut, "in the right corner");
+            Assert.IsTrue(SafeInset.Of(W, H, safe, new[] { new Rect(20f, H - 80f, 60f, 60f) }).CornerCut);
+        }
+
+        [Test]
         public void TheRootIsInsetByExactlyTheCut()
         {
             var r = Made();

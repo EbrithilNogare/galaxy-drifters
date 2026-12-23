@@ -74,6 +74,22 @@ namespace GD.UI
             return Cache[(key, h, default)] = Make(px, w, ht, Vector4.zero);
         }
 
+        /// <summary>One side of <see cref="HexRing"/>, the same line from corner to corner: <paramref name="side"/> 0 to 5, clockwise from the top point (0: the upper right).</summary>
+        public static Sprite HexSide(int h, float line, int side)
+        {
+            var key = "hexside" + side + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (Cache.TryGetValue((key, h, default), out var cached) && cached) return cached;
+            int k = TexelsPerUnit, ht = h * k, w = Mathf.CeilToInt(HexWidth(h) * k);
+            var white = new Color32(255, 255, 255, 255);
+            var px = Shapes.Draw(w, ht, (x, y) => Shapes.Hexagon(x, y, w, ht), default, white, white, line * k, 0);
+            for (var i = 0; i < px.Length; i++)
+            {
+                float x = i % w + .5f - w / 2f, y = i / w + .5f - ht / 2f;   // rows from the top
+                if (Mathf.FloorToInt(Mathf.Repeat(Mathf.Atan2(x, -y) * Mathf.Rad2Deg, 360f) / 60f) != side) px[i] = default;
+            }
+            return Cache[(key, h, default)] = Make(px, w, ht, Vector4.zero);
+        }
+
         /// <summary>A soft light round a hexagon h high, reaching <paramref name="reach"/> units out (a lit hexagon key); the sprite is h + 2 reach high.</summary>
         public static Sprite HexGlow(int h, int reach, Color32 colour)
         {

@@ -5,6 +5,7 @@ using GD.Core.Sim;
 using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.View;
+using GD.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -38,6 +39,9 @@ namespace GD.Features.Hud.Editor
             {
                 Take(root, cam, hud, 1920, 1080, false, "hud-desktop");
                 Take(root, cam, hud, 2532, 1170, true, "hud-phone");
+                Take(root, cam, hud, 2532, 1170, true, "hud-phone-cut-left", h => h.Root.Apply(2532, 1170, true, SafeInset.Of(2532, 1170, new Rect(141, 63, 2532 - 141, 1170 - 63), new[] { new Rect(0, 400, 90, 370) })));
+                Take(root, cam, hud, 2532, 1170, true, "hud-phone-cut-right", h => h.Root.Apply(2532, 1170, true, SafeInset.Of(2532, 1170, new Rect(0, 63, 2532 - 141, 1170 - 63), new[] { new Rect(2442, 400, 90, 370) })));
+                Take(root, cam, hud, 2532, 1170, true, "hud-phone-cut-corner", h => h.Root.Apply(2532, 1170, true, SafeInset.Of(2532, 1170, new Rect(120, 0, 2532 - 120, 1170), new[] { new Rect(20, 1060, 80, 80) })));
                 Go(root, hud, true);
                 Take(root, cam, hud, 1920, 1080, false, "hud-station", h => h.Point(5));
                 Take(root, cam, hud, 2340, 1080, true, "hud-station-phone");
@@ -49,9 +53,31 @@ namespace GD.Features.Hud.Editor
                 zoom.SetZoom(100f);
                 Take(root, cam, hud, 1920, 1080, false, "hud-zoom-out");
                 zoom.SetZoom(1f);
+                Sides(root, cam, hud);
                 Go(root, hud, false);
             }
             finally { if (rp) rp.renderScale = scale; }
+        }
+
+        /// <summary>The map's rim with the station on each of its six sides (hud-side-0 to 5: a phone, then hud-side-desktop), and the longest numbers of a Max Transporter's hold in the shorter bars.</summary>
+        static void Sides(GameRoot root, Camera cam, HudView hud)
+        {
+            var sim = root.Driver.Sim;
+            Go(root, hud, true);
+            var station = sim.World.Bodies.Get(1).Pos;
+            for (var side = 0; side < 7; side++)
+            {
+                var angle = (30f + 60f * side) * Mathf.Deg2Rad;
+                sim.World.Bodies.Get(1) = Body.At(station - new Vec2(Mathf.Sin(angle), Mathf.Cos(angle)) * 150f);
+                root.Driver.Step(1);
+                if (side == 0) { ref var hold = ref sim.World.Find<Hold>().Get(1); hold.Capacity = 72000; hold.Items.Add("iron", 71998); }
+                if (side < 6) Take(root, cam, hud, 2340, 1080, true, "hud-side-" + side);
+                else Take(root, cam, hud, 1920, 1080, false, "hud-side-desktop");
+            }
+            ref var back = ref sim.World.Find<Hold>().Get(1);
+            back.Items.Add("iron", -back.Items.Of("iron"));
+            root.Driver.Step(1);
+            Take(root, cam, hud, 1024, 600, false, "hud-small-window");
         }
 
         /// <summary>Puts the ship on the station's middle (or back at the start) and lets the Sim and the view catch up.</summary>

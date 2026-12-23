@@ -67,6 +67,47 @@ namespace GD.Features.Hud.View.Tests
         }
 
         [Test]
+        public void TheSideOfTheMapTowardTheStationIsLitAndNoneOverIt()
+        {
+            var hud = Game(out var root);
+            var marks = new List<MapMark>();
+            hud.Slots.CollectMarks(root.Driver.Sim, 1, marks);
+            for (var side = 0; side < 6; side++)
+            {
+                var angle = (30f + 60f * side) * Mathf.Deg2Rad;
+                root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos - new Vec2(Mathf.Sin(angle), Mathf.Cos(angle)) * 150f);
+                hud.Draw();
+                Assert.AreEqual(side, hud.StationSide);
+            }
+            root.Driver.Sim.World.Bodies.Get(1) = Body.At(marks[0].Pos);
+            hud.Draw();
+            Assert.AreEqual(-1, hud.StationSide);
+        }
+
+        [Test]
+        public void OnAPhoneTheStatusBlockIsAsFarFromTheLeftEdgeAsFromTheTopUnlessACameraIsInThatCorner()
+        {
+            var hud = Game(out _);
+            const int w = 2532, h = 1170;
+            float Left(params Rect[] cuts)
+            {
+                hud.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, true);
+                hud.Root.Apply(w, h, true, SafeInset.Of(w, h, new Rect(141, 63, w - 141, h - 63), cuts));
+                return hud.Root.InsetLeft + hud.Slots.StatusLeft;
+            }
+            Assert.AreEqual(10f, Left(new Rect(0, 400, 90, 370)), "beside the camera, not behind it");
+            Assert.Greater(Left(new Rect(20, h - 100, 80, 80)), 70f, "past a camera in the corner itself");
+        }
+
+        [Test]
+        public void TheMenuKeysSayTheirNamesOnlyWhereTheyCanBeRead()
+        {
+            Assert.IsFalse(MenuRow.Named(true, 2f), "never on a phone");
+            Assert.IsTrue(MenuRow.Named(false, 1.4f), "a Full HD desktop");
+            Assert.IsFalse(MenuRow.Named(false, 1f), "a small window");
+        }
+
+        [Test]
         public void AScreenOpensWithItsTitleAndClosesAgain()
         {
             var hud = Game(out _);

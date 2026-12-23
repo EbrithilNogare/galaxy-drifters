@@ -7,7 +7,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-11-30 — Single player with NPCs for now. — User
 - 2026-12-06 — The game is Galaxy Drifters. The repository is public under CC BY-NC-ND 4.0 (`LICENSE`); third-party work keeps its own licence (`docs/credits.md`); commits use the user's own email. — User
 - 2026-12-13 — Web first, phone and desktop, landscape; portrait is accepted, not tuned; UI checked at 3840x2160, 2560x1440, 1920x1080, 844x390, 390x844. Not installable (no PWA) for now (2026-12-10). — User
-- 2026-12-19 — The Android and iOS builds turn only between landscape left and right, and their GUI keeps inside the phone's safe area (rounded corners, cut-outs); the world and its marks still fill the screen. Web on phones is unchanged. — User (playtest 5)
+- 2026-12-19 — The Android and iOS builds turn only between landscape left and right, and their GUI keeps inside the phone's safe area (rounded corners, cut-outs; the status block: 2026-12-23); the world and its marks still fill the screen. Web on phones is unchanged. — User (playtest 5)
 - 2026-12-05 — No deadline: build everything, galaxy by galaxy, the Milky Way first; if something must wait, the extra species wait first. — User
 - 2026-12-04 — The goal of the game is to own everything (all ships, the best modules); it takes about a year at 1 hour a day, fast start and slower end; looks are extra. Enemy strength depends on the place, never on the player. — User
 - 2026-12-13 — The game must not look made by AI: think as an art director and player first, weigh variants, build only from the design system, never restyle what the user likes. — User
@@ -206,6 +206,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Year plan check: the Night shift steps follow the built chain, the first Wakeful fight and the first lab job move into the first 15 minutes, Past Mars pays only the jump drive, the Narrows' Wakeful is the kiting kind. — AI
 
 ## GUI and design system
+- 2026-12-23 — Phone HUD: the status block stands as far from the left edge as from the top (past the safe area, unless a camera is in that corner), bars 30% shorter, menu keys are icons only; no Docked label anywhere, no system name on phones; the map's side toward the station is the border itself in white. Phones run at 60 FPS. — User
 - 2026-12-22 — Every menu has its own faint pattern behind its content: Missions star chart, Settings circuit traces, Achievements honeycomb, Fit blueprint marks, Lab alien pages (User); Map star chart, Trade circuit traces, Garage blueprint marks (AI).
 - 2026-12-21 — The Garage's Dry dock shows every ship at real size (a Nano sits small in the 105 m dock). — User
 - 2026-12-18 — Logo: the Stencilled crate (orange crate side, hazard stripes along the foot, rivets, stencil GD, "ORE · CLASS 3"); wordmark in Saira Stencil One. — User

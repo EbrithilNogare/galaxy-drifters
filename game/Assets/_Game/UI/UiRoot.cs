@@ -29,6 +29,8 @@ namespace GD.UI
         public int FullHeight { get; private set; }
         /// <summary>How far <see cref="Art"/> keeps in from each edge of the screen, in art pixels (rounded up: never into the unsafe part).</summary>
         public int InsetLeft { get; private set; }
+        /// <summary>True when a cut-out (a camera) lies in the top left corner itself, where the HUD's block would stand if it left the safe area.</summary>
+        public bool CornerCut { get; private set; }
         public int InsetTop { get; private set; }
         public int InsetRight { get; private set; }
         public int InsetBottom { get; private set; }
@@ -92,6 +94,7 @@ namespace GD.UI
             Canvas.scaleFactor = Scale;
             FullWidth = (int)(screenW / Scale); FullHeight = (int)(screenH / Scale);
             Full.sizeDelta = new Vector2(FullWidth, FullHeight);
+            CornerCut = inset.CornerCut;
             InsetLeft = Mathf.CeilToInt(inset.Left / Scale); InsetTop = Mathf.CeilToInt(inset.Top / Scale);
             InsetRight = Mathf.CeilToInt(inset.Right / Scale); InsetBottom = Mathf.CeilToInt(inset.Bottom / Scale);
             Width = Mathf.Max(1, FullWidth - InsetLeft - InsetRight); Height = Mathf.Max(1, FullHeight - InsetTop - InsetBottom);

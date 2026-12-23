@@ -29,6 +29,9 @@ namespace GD.Core.View
         /// <summary>The bottom of the status panel and its strip of currencies, in GUI units from the top of the safe area (the HUD sets it when it builds): the level window hangs under it.</summary>
         public float StatusBottom { get; set; }
 
+        /// <summary>The left edge of the status panel, in GUI units from the left of the safe area (below 0: it reaches into the strip beside a cut-out); what hangs under it starts there too.</summary>
+        public float StatusLeft { get; set; } = 8f;
+
         /// <summary>A feature that opens things at player levels lists them, in the order of its data.</summary>
         public void Unlocks(UnlockSource source) => unlocks.Add(source);
 

@@ -220,6 +220,7 @@ namespace GD.Features.Sound.View.Tests
             var music = game.Player.Loops.First(l => l.Sound.Id == "music");
             for (var i = 0; i < 10; i++) { music.Move(1f, 1f, 1f, 1f); yield return null; }
             var both = music.Playing.GetComponents<AudioSource>().Where(s => s.clip == music.Playing.clip).ToArray();
+            var turns = music.Turns;   // a slow machine's sound clock may have turned it already
             for (var i = 0; i < 20; i++)
             {
                 foreach (var s in both) s.Stop();   // both ran out
@@ -228,7 +229,7 @@ namespace GD.Features.Sound.View.Tests
                 Assert.AreEqual(1f, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume, 2f), .02f, "as loud as before");
                 yield return null;
             }
-            Assert.AreEqual(20, music.Turns);
+            Assert.AreEqual(turns + 20, music.Turns);
             foreach (var s in both) s.Stop();
             for (var began = Time.realtimeSinceStartup; Time.realtimeSinceStartup - began < .7f;) yield return null;
             music.Move(1f, 1f, 1f, .02f);
