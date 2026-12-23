@@ -252,7 +252,7 @@ namespace GD.Features.Sol.Tests
             Assert.That(sim.World.Bodies.Get(2).Pos, Is.EqualTo(Sol(AppSimTests.RepoData()).Stations[0].At), "the station stays where it is");
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void AFlyingGameIsStillATickThatAllocatesNothing()
         {
             var sim = Game();

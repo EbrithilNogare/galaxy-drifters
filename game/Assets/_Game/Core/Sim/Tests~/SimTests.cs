@@ -167,7 +167,7 @@ namespace GD.Core.Sim.Tests
             Assert.That(e.ToString(), Is.EqualTo("{\"ship\":\"nano\",\"cargo\":5}"), "Core's ship, then the feature's cargo: stores in the order they were added");
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void ATickAllocatesNothing()
         {
             var sim = Make(9);

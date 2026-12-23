@@ -6,7 +6,8 @@
    The projects are generated from the .asmdef files on every run, into out/dotnet/ (never inside game/):
    one netstandard2.1 / C# 9 project per asmdef with "noEngineReferences": true, made of the .cs files of its folder
    (not those of a deeper asmdef, not "~" folders), plus one test project (net10.0, NUnit 4) with every Tests~ folder.
-   Test classes run side by side, at most 8 at once: the Sim keeps no static state that changes, so a test may not either (one class's own tests run in order).
+   Test classes run side by side, at most 8 at once: the Sim keeps no static state that changes, so a test may not either (one class's own tests run in order). A test that measures the memory it takes is [NonParallelizable]:
+   another test's garbage collection moves its counter.
    The SDK is pinned by global.json. Unused private code (IDE0051, IDE0052) and warnings are errors in the Sim. */
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), game = path.join(root, 'game/Assets/_Game'), out = path.join(root, 'out/dotnet');

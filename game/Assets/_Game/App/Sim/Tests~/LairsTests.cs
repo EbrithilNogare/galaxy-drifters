@@ -261,7 +261,7 @@ namespace GD.App.Sim.Tests
             Assert.That((Lode() - lode, Xp() - xp, Am() - am), Is.EqualTo((plan.Lode, 50, plan.Antimatter)), "paid once");
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void ATickOfAFightAllocatesNothing()
         {
             var sim = Mids.Game(Data, 1, Vec2.Zero, out var player);

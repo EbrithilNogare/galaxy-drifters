@@ -174,7 +174,7 @@ namespace GD.Features.Flight.Tests
             Assert.Throws<InvalidOperationException>(() => _ = new Simulation(2, steering));
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void FlyingAllocatesNothing()
         {
             var sim = Sim(out var ship);

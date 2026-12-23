@@ -127,7 +127,7 @@ namespace GD.Features.Lab.Tests
             Assert.That(Units(RoomOf(sim, ship), "hydrogen"), Is.EqualTo(480));
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void ASteadyTickAllocatesNothingEvenWithAQueueAndAnUpgradeRunning()
         {
             var sim = Game(out var ship, rank: 8, lode: 100000);

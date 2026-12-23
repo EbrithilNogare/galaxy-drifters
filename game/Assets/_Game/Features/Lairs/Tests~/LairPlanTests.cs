@@ -184,7 +184,7 @@ namespace GD.Features.Lairs.Tests
             Assert.That(Away(sol), Is.Empty, "over by now");
         }
 
-        [Test]
+        [NonParallelizable] [Test]
         public void ATickOfACalmLairAllocatesNothing()
         {
             var sim = Game(out _);
