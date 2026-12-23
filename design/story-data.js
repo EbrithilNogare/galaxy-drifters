@@ -32,7 +32,7 @@ GDD.story = {
     { thread: "ember",  at: "ember",  kind: "find",    name: "The other side", goal: "Look around the Kilns", place: "kilns", pic: ["resource", "aurelite"],
       ask: "We can still hear you. Barely. Tell us what you see.", learn: "Blue giants, and two kinds of station. Neither was built for people." },
     { thread: "ember",  at: "ember",  kind: "collect", name: "Something for home", goal: "Sell Aurelite", n: 200, place: "kilns", pic: ["resource", "aurelite"],
-      ask: "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries Lode.", learn: "The Krett bought it. They did not ask where you came from." },
+      ask: "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries Lode.", learn: "They bought it. They did not ask where you came from." },
     { thread: "ember",  at: "ember",  kind: "hunt",    name: "Three, then four", secret: true, goal: "Leave before the fifth Krett", place: "trikk", pic: ["resource", "lens"],
       ask: "The relay picked up a pack near your ship. Three of them. Then a fourth. Leave before the fifth.", learn: "One Krett calls the next. They do not chase. They wait.", gives: "Shard Laser" },
     { thread: "ember",  at: "ember",  kind: "find",    name: "Slowly, in Wehla", secret: true, goal: "Reach the heart of Wehla", place: "wehla", pic: ["resource", "cryonite"],

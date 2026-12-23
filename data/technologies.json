@@ -1,4 +1,5 @@
 [
   { "id": "jump-drive", "name": "Jump drive", "level": 0 },
-  { "id": "crossing", "name": "Black-hole crossing", "level": 11 }
+  { "id": "crossing", "name": "Black-hole crossing", "level": 11 },
+  { "id": "shard-laser", "name": "Shard Laser", "level": 14 }
 ]

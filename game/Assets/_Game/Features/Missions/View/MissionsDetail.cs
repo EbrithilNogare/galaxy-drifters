@@ -44,7 +44,7 @@ namespace GD.Features.Missions.View
             var b = new Brief { Key = key, IsMain = key == MissionsFeature.Main, Main = MissionsFeature.Current(view.Data, o), Tuning = ContractTuning.Of(view.Data) };
             MissionsView.Want(view, o, key, out b.Station, out b.Resource, out b.Left);
             b.Deliver = b.IsMain && b.Main.Delivers;
-            b.Hunt = b.IsMain && b.Main.Hunts;   // no resource, no station, no hand-in: the kills count
+            b.Hunt = b.IsMain && b.Main.Counts;   // no resource, no station, no hand-in: the kills count
             if (!b.IsMain) b.Index = int.Parse(key.Substring(1));
             b.N = b.IsMain ? b.Main.N : o.Active[b.Index].N;
             b.Lode = b.IsMain ? b.Main.Lode : o.Active[b.Index].Pay;
@@ -95,7 +95,7 @@ namespace GD.Features.Missions.View
         }
 
         /// <summary>Which order of which kind this is, a small line over its briefing.</summary>
-        string Crumb(Brief b) => b.IsMain ? "Milky Way / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / " + (b.Carry ? "deliver" : "collect") + " / slot " + (b.Index + 1) + " of " + b.Tuning.Slots;
+        string Crumb(Brief b) => b.IsMain ? b.Main.Chapter + " / mission " + Number(b.Main) + " of " + view.Data.Get(MainMission.Topic()).Count + " / " + b.Main.Kind : "Contract / " + (b.Carry ? "deliver" : "collect") + " / slot " + (b.Index + 1) + " of " + b.Tuning.Slots;
 
         int Number(MainMission main)
         {
@@ -135,7 +135,7 @@ namespace GD.Features.Missions.View
                 say = !b.Aboard ? "Load " + b.N + " " + ResName(b.Resource) + " at " + b.Tuning.From : "Carry to " + b.Route?.Station + " in " + b.Route?.Name;
                 count = b.Aboard ? "aboard" : "not loaded"; have = b.Aboard ? 1 : 0; need = 2;
             }
-            else if (b.Hunt) { say = "Destroy " + b.N + " " + MainMission.Foe; count = o.Progress + " / " + b.N; have = o.Progress; need = b.N; }
+            else if (b.Hunt) { say = Capital(main.Objective(b.Resource == null ? null : ResName(b.Resource))); count = main.Kind == MainMission.Escape ? (o.Progress == 0 ? "wake a pack" : "get away") : o.Progress + " / " + b.N; have = o.Progress; need = b.N; }
             else   // two halves, each with its count and bar: pick up, then deliver
             {
                 var picked = Picked(o, chosen);
@@ -151,6 +151,8 @@ namespace GD.Features.Missions.View
             Progress(Pane, x, y, w, 4 * t, have, need);
             return y + 8 * t;
         }
+
+        static string Capital(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
 
         int Half(string say, int have, int need, int x, int y, int w)
         {
@@ -169,7 +171,7 @@ namespace GD.Features.Missions.View
             y = Head(Blocks[2], x, y, w);
             var zone = b.IsMain ? main.Where : b.Route?.Name;
             y = Row("Time", "No time limit", x, y, w);
-            y = zone != null ? Row("Zone", zone + (b.Hunt ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
+            y = zone != null ? Row("Zone", zone + (b.Hunt && main.Kind != MainMission.Sell ? ", enemies" : b.Deliver || b.Carry ? ", the way there" : ", ore"), x, y, w) : Row("Zone", "None", x, y, w, Palette.Dim);
             var needs = b.IsMain ? Readiness.Of(main, o) : Readiness.Of(b.Tuning, o.Active[b.Index]);
             var lv = System.Math.Max(needs.Level, b.IsMain ? main.Rec : b.Tuning.Rec);
             y = lv > 0 ? Row("Level", "Level " + lv, x, y, w) : Row("Level", "None", x, y, w, Palette.Dim);
@@ -180,7 +182,7 @@ namespace GD.Features.Missions.View
             var best = b.IsMain ? main.BestShip : b.Tuning.BestShip;
             y = best.Length > 0 ? Row("Best ship", best, x, y, w) : Row("Best ship", "Any", x, y, w);
             var ready = Check(o, b.Key);
-            if (b.Hunt) y = Row("Hand in", "None, kills count", x, y, w, Palette.Dim);
+            if (b.Hunt) y = Row("Hand in", main.Kind == MainMission.Sell ? "Sell at any station" : main.Hunts ? "None, kills count" : "None, get away", x, y, w, Palette.Dim);
             else if (b.Deliver) y = Row("Hand in", (main.Loads ? b.Station + ", then " : "") + main.Goal.Who, x, y, w);
             else if (b.Carry) y = Row("Hand in", b.Tuning.From + ", then " + b.Route?.Station, x, y, w);
             else
@@ -202,6 +204,7 @@ namespace GD.Features.Missions.View
             y = b.Antimatter > 0 ? Row("Antimatter", "+" + b.Antimatter, x, y, w, Palette.AntimatterText) : Row("Antimatter", "None", x, y, w, Palette.Dim);
             var xp = b.IsMain ? main.Xp : b.Tuning.Xp;
             y = xp > 0 ? Row("XP", "+" + xp, x, y, w, Palette.Good) : Row("XP", "None", x, y, w, Palette.Dim);
+            if (b.IsMain && main.Extra != null) y = Row("Also", main.Extra, x, y, w, Palette.Good);
             return gift == null ? Row("Technology", "None", x, y, w, Palette.Dim) : Row("Technology", main.Secret || b.Deliver && o.Progress < 1 ? "???" : gift, x, y, w, Palette.Good);
         }
 

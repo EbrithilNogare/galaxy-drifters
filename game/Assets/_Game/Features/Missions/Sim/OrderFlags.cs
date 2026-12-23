@@ -29,14 +29,14 @@ namespace GD.Features.Missions.Sim
         /// <summary>The system of the main mission's open step.</summary>
         public static string Where(MainMission m, in Orders o, string home, Func<string, int> held)
         {
-            if (m.Hunts) return m.PlaceSystem;
+            if (m.Counts) return m.PlaceSystem;
             if (m.Delivers) return m.Loads && o.Progress < 1 ? home : m.Goal.SystemId;
             return m.PlaceSystem != null && held(m.Resource) < m.N - o.Progress ? m.PlaceSystem : home;
         }
 
         /// <summary>The kind of the main mission: collect, deliver, find or hunt.</summary>
         public static string KindOf(MainMission m) =>
-            m.Hunts ? FlagKinds.Hunt : m.Kind == MainMission.Find ? FlagKinds.Find : m.Delivers ? FlagKinds.Deliver : FlagKinds.Collect;
+            m.Hunts || m.Kind == MainMission.Escape ? FlagKinds.Hunt : m.Kind == MainMission.Find ? FlagKinds.Find : m.Delivers ? FlagKinds.Deliver : FlagKinds.Collect;
 
         /// <summary>What Set course does for the order <paramref name="key"/>: the system its flag is in (the Map opens there; null when the order has no flag) and the point to point the ship at, which is only given when the step is in the system
         /// the ship is in (<paramref name="here"/>, null: not known, taken as here): <paramref name="place"/> when the order has one, else <paramref name="dock"/> (its station's dock); none when it has neither.</summary>

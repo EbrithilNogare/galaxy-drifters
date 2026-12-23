@@ -40,9 +40,9 @@ namespace GD.Features.Missions.Sim
         static void Main(DataSet data, System.Collections.Generic.List<TableSystem> chart, MainMission m, in Orders o, string home, Func<string, int> held, out TableStop next, out TableStop final)
         {
             var left = Math.Max(0, m.N - o.Progress);
-            if (m.Hunts)
+            if (m.Counts)
             {
-                next = final = Foe(chart, m.PlaceSystem, "Destroy " + Num(left));
+                next = final = m.Kind == MainMission.Sell ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Station, Name = m.Station, Words = "Sell " + Num(left) } : m.Hunts ? Foe(chart, m.PlaceSystem, "Destroy " + Num(left)) : Foe(chart, m.PlaceSystem, "Get away", "Pack");
                 return;
             }
             if (m.Delivers)
@@ -108,10 +108,10 @@ namespace GD.Features.Missions.Sim
             return middle + new Vec2(-reach * .35f, -reach * .94f);
         }
 
-        static TableStop Foe(System.Collections.Generic.List<TableSystem> chart, string systemId, string words)
+        static TableStop Foe(System.Collections.Generic.List<TableSystem> chart, string systemId, string words, string name = MainMission.Foe)
         {
             var system = TableChart.Find(chart, systemId);
-            return new TableStop { System = systemId, Kind = TableKind.Foe, Name = MainMission.Foe, Words = words, At = system?.FoeAt ?? default };
+            return new TableStop { System = systemId, Kind = TableKind.Foe, Name = name, Words = words, At = system?.FoeAt ?? default };
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

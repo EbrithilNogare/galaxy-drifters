@@ -35,6 +35,7 @@ namespace GD.Features.Missions.Sim
         {
             if (orders != null) throw new InvalidOperationException("this MissionsSystem already belongs to a Simulation: make one per Simulation (MissionsFeature.Systems)");
             orders = world.AddStore<Orders>(Orders.Hash, Orders.State);
+            techs = world.AddStore<Techs>(Techs.Hash);
         }
 
         /// <summary>A new game's orders: nothing tracked (taking the main mission, <see cref="MissionsFeature.Track"/>, is the chain's first step).</summary>
@@ -70,6 +71,8 @@ namespace GD.Features.Missions.Sim
                 ref var o = ref orders.Get(id);
                 Arrive(sim, id, ref o);
                 Hunt(sim, ref o, id);
+                Counted(sim, ref o, id);
+                Know(id, o);
                 Teach(sim, id, ref o);
             }
         }
@@ -235,7 +238,7 @@ namespace GD.Features.Missions.Sim
             foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
             foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
             var current = MissionsFeature.Current(missions, o);
-            o.Progress = current == null ? 0 : Math.Max(0, Math.Min(m.Progress, current.Delivers ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
+            o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Delivers ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
             foreach (var j in m.Contracts)
             {

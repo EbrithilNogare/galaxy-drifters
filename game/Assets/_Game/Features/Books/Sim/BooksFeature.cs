@@ -25,6 +25,9 @@ namespace GD.Features.Books.Sim
         /// <param name="system">The star system this game lays out: only its places are made.</param>
         /// <param name="scenery">False: a bare world without places.</param>
         public static ISystem[] Systems(DataSet data, string system, bool scenery) => new ISystem[] { new BooksSystem(data.Get(BookRace.Topic()), system, scenery) };
+
+        /// <summary>Gives the pieces of a mission. It must run AFTER Missions: its event lives one tick.</summary>
+        public static ISystem Gifts(DataSet data) => new BookGifts(data.Get(BookRace.Topic()));
     }
 
     /// <summary>One race's books, an entry of data/books.json: how many pieces its language needs and how many each source gives.</summary>
@@ -45,6 +48,9 @@ namespace GD.Features.Books.Sim
         /// <summary>The race's ships (ids of data/foes.json).</summary>
         public string[] Foes { get; }
         public BookPlace[] Places { get; }
+        /// <summary>Optional: the event that gives <see cref="Gift"/> pieces at once (a mission done), by its name; null: none.</summary>
+        public string GiftEvent { get; }
+        public int Gift { get; }
 
         public BookRace(Fields f)
         {
@@ -55,6 +61,7 @@ namespace GD.Features.Books.Sim
             if (Name.Length == 0 || Name.Length > 24) throw f.Bad("name", $"is \"{Name}\", must be 1 to 24 characters");
             if (!(BackMinutes >= 1 && BackMinutes <= 10080)) throw f.Bad("backMinutes", $"is {BackMinutes}, must be 1 to 10080");
             Places = f.Records("places", p => new BookPlace(p));
+            if (f.Has("giftEvent")) { GiftEvent = f.String("giftEvent"); Gift = Pieces(f, "gift", 1); }
         }
 
         static int Pieces(Fields f, string name, int least)

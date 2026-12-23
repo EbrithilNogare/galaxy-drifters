@@ -76,6 +76,7 @@ namespace GD.App.Sim
             systems.AddRange(GD.Features.Trade.Sim.TradeFeature.Systems(data));   // after Mining: the cargo it sells is this tick's
             systems.AddRange(GD.Features.Missions.Sim.MissionsFeature.Systems(data, system));   // after Trade (the market it wrote, the cargo left after a sale), before Levels: it reads the contract and mission events
             systems.AddRange(GD.Features.Jump.Sim.JumpFeature.Gift(data));   // after Missions: it reads the "mission.gave:..." event of data/jump.json giveEvents, which lives one tick, and Jump itself runs before Missions; a save made right after that tick holds the drive
+            systems.Add(GD.Features.Books.Sim.BooksFeature.Gifts(data));   // after Missions: the pieces of books a mission gives
             systems.AddRange(GD.Features.Skills.Sim.SkillsFeature.Points(data));   // after Lairs and Missions: their events give points
             systems.AddRange(GD.Features.Levels.Sim.LevelsFeature.Systems(data)); // it reads the events of Mining, Trade and Missions
             systems.AddRange(GD.Features.Daily.Sim.DailyFeature.Systems(data)); // after Missions (it reads the event of the first main mission done), before Achievements (which counts its event)

@@ -23,6 +23,9 @@ namespace GD.Features.Trade.Sim
         public const string CellBought = "cell.bought";
         /// <summary>A resource was sold: entity = the ship, other = the lode it paid, value = the pieces. One event per resource.</summary>
         public const string Sold = "cargo.sold";
+        /// <summary>The same sale with its resource in the type, "ore.sold:&lt;resource&gt;": entity = the ship, other = the lode, value = the pieces (Missions counts it).</summary>
+        public const string OreSold = "ore.sold";
+        public static string OreSoldOf(string resource) => OreSold + ":" + resource;
         /// <summary>A module was bought: entity = the ship, other = the lode it cost.</summary>
         public const string Bought = "module.bought";
         /// <summary>A module was sold back: entity = the ship, other = the lode it paid.</summary>

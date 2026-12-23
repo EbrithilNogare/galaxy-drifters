@@ -274,6 +274,6 @@ namespace GD.Features.Missions.Editor
             });
         }
 
-        static MissionsScreen Screen() =>Object.FindAnyObjectByType<MissionsScreen>();
+        internal static MissionsScreen Screen() =>Object.FindAnyObjectByType<MissionsScreen>();
     }
 }

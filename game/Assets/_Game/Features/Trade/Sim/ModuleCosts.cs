@@ -30,15 +30,18 @@ namespace GD.Features.Trade.Sim
             return missing;
         }
 
-        /// <summary>What buying a module at a mark asks of a ship, in the order the Sim refuses it: the pilot's level, the module parts, the ore and salvage, then the lode. The Sim's buy and the Trade screen's rows both read this, so a rule is changed here only.</summary>
+        /// <summary>What buying a module at a mark asks of a ship, in the order the Sim refuses it: the pilot's level, the technology, the module parts, the ore and salvage, then the lode. The Sim's buy and the Trade screen's rows both read this, so a rule is changed here only.</summary>
         public readonly struct BuyTerms
         {
             public readonly int Price, Level, Parts, PartsHave;
-            public readonly bool Reached, Enough;
+            public readonly bool Reached, Enough, Known;
+            /// <summary>What a shop says of a module whose technology the pilot does not have.</summary>
+            public const string NoTech = "Needs a technology from a mission";
             public readonly List<(Resource resource, int need, int have)> Missing;
 
-            public BuyTerms(int price, Mark mark, int level, int partsHave, List<(Resource resource, int need, int have)> missing)
+            public BuyTerms(int price, Mark mark, int level, int partsHave, List<(Resource resource, int need, int have)> missing, bool known = true)
             {
+                Known = known;
                 Price = price; Level = mark.Level; Parts = mark.Parts; PartsHave = partsHave; Missing = missing;
                 Reached = level >= mark.Level;
                 Enough = mark.Parts == 0 || partsHave >= mark.Parts;
@@ -48,6 +51,7 @@ namespace GD.Features.Trade.Sim
             public string Refusal(int lode)
             {
                 if (!Reached) return "Needs level " + Level + ".";
+                if (!Known) return NoTech + ".";
                 if (!Enough) return "Not enough module parts.";
                 var words = Words(Missing);
                 if (words != null) return words + ".";
@@ -60,7 +64,7 @@ namespace GD.Features.Trade.Sim
         {
             var mark = Mark.Find(data, number);
             var parts = world.Find<ModuleParts>();
-            return new BuyTerms(Perks.Whole(world, ship, Perk.Buy, TradeTuning.BuyPrice(module, mark)), mark, Rank.LevelOf(world, ship), parts != null && parts.Has(ship) ? parts.Get(ship).Count : -1, Missing(data, world, ship, module, number));
+            return new BuyTerms(Perks.Whole(world, ship, Perk.Buy, TradeTuning.BuyPrice(module, mark)), mark, Rank.LevelOf(world, ship), parts != null && parts.Has(ship) ? parts.Get(ship).Count : -1, Missing(data, world, ship, module, number), Techs.Has(world, ship, module.Tech));
         }
 
         /// <summary>"Missing 120 Cryonite, 10 Scrap" for what <see cref="Missing"/> found, or null when nothing is.</summary>

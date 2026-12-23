@@ -61,7 +61,7 @@ namespace GD.Features.Missions.Sim
             switch (hand.Refusal)
             {
                 case HandInRefusal.NoOrder: return order == MissionsFeature.Main ? "No mission to hand in." : "No such contract.";
-                case HandInRefusal.Hunt: return "Nothing to hand in: destroy " + MainMission.Foe + " in " + main.PlaceWhere + ".";
+                case HandInRefusal.Hunt: return "Nothing to hand in: " + (main.Hunts ? "destroy " + MainMission.Foe + " in " + main.PlaceWhere : main.Objective(main.Resource == null ? null : Resource.Find(data, main.Resource).Name)) + ".";
                 case HandInRefusal.Fly: return "Nothing to hand in: fly to " + main.Goal.Who + ".";
                 case HandInRefusal.Station:
                     if (main != null) return main.Delivers ? "Load " + main.Cargo + " at " + hand.Station + "." : "Hand it in at " + hand.Station + ".";

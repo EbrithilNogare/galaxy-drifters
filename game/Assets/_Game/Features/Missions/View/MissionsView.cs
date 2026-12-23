@@ -88,7 +88,7 @@ namespace GD.Features.Missions.View
             {
                 var m = MissionsFeature.Current(missions, o);
                 if (m != null && m.Delivers) return m.Name + ": " + Next(view, sim, player, m, o);
-                if (m != null && m.Hunts) return m.Name + ": " + Hunt(view, m, o);
+                if (m != null && m.Counts) return m.Name + ": " + Hunt(view, m, o);
                 return m == null ? "" : m.Name + ": " + Collecting(view, sim, player, m, o, MissionsFeature.Main, m.Resource, m.N, m.N - o.Progress, m.Station) + Mine(view, sim, player, m, o);
             }
             if (!int.TryParse(o.Track.Substring(1), out var i) || i < 0 || i >= o.Active.Count) return "";
@@ -147,7 +147,9 @@ namespace GD.Features.Missions.View
         /// <summary>A hunt in words for the HUD: "destroy 5 Wakeful in The Sieve (2/5)" there; elsewhere the way is added: "destroy 5 Wakeful (2/5), go to The Sieve".</summary>
         internal static string Hunt(ViewContext view, MainMission m, in Orders o)
         {
+            if (m.Kind == MainMission.Escape) return o.Progress == 0 ? "wake a pack in " + m.PlaceWhere + ", wait until it calls another" : "it called the next one, get away";
             var count = " (" + o.Progress + "/" + m.N + ")";
+            if (m.Kind == MainMission.Sell) return m.Objective(Resource.Find(view.Data, m.Resource).Name) + count;
             return view.Hud.Here == null || view.Hud.Here.Id == m.PlaceSystem ? m.Objective() + " in " + m.PlaceWhere + count : m.Objective() + count + ", go to " + m.PlaceWhere;
         }
 

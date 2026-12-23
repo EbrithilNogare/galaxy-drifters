@@ -89,6 +89,7 @@ namespace GD.App.Sim.Tests
             var at = StarSystem.Find(Data, "trikk").Stations[0].At;
             var save = new SaveData { System = "trikk", X = at.X, Y = at.Y, Level = 40, Xp = 220000, Lode = 1000000 };
             save.Lab.Done.Add("krett"); save.Lab.Parts = 4;
+            save.Missions = new MissionsSave { Done = { "three-four" } };   // it gives the Shard Laser's technology
             sim = NewGame.Create(1, Data, out player, save, 0);
             sim.Step(3);
             string Buy(string id) { sim.Send(new Command(TradeFeature.BuyOf(id, 3), player)); sim.Step(2); return sim.World.Find<Purse>().Get(player).Message; }

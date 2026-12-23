@@ -20,7 +20,7 @@ namespace GD.App.Sim.Tests
                 var at = queue.Dequeue();
                 foreach (var n in plan.Neighbours(at)) if (n >= 0 && seen.TryAdd(n, seen[at] + 1)) queue.Enqueue(n);
             }
-            return seen[plan.SystemIndex(to)];
+            return seen.TryGetValue(plan.SystemIndex(to), out var way) ? way : 0;   // no jump leads there (another galaxy, across a black hole): the way from home is not counted
         }
 
         [Test]

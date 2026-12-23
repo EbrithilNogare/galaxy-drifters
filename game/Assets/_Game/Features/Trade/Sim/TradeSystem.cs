@@ -128,6 +128,7 @@ namespace GD.Features.Trade.Sim
                 items.Add(items.IdAt(i), -n);
                 purse.Lode += lode;
                 sim.Emit(new Event(TradeFeature.Sold, c.Entity, lode, value: n));
+                sim.Emit(new Event(TradeFeature.OreSoldOf(items.IdAt(i)), c.Entity, lode, value: n));
                 sold = true;
             }
             return sold ? null : "You have nothing to sell.";

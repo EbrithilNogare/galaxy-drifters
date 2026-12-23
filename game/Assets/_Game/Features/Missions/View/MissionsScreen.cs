@@ -149,12 +149,12 @@ namespace GD.Features.Missions.View
             orders = UiScroll.Make(root, 0, top, lw, h);
             var list = orders.Content;
             var all = view.Data.Get(MainMission.Topic());
-            Kit.Text(list, "Main / Milky Way", 4 * z, y, Palette.Dim, z);
+            Kit.Text(list, "Main / " + (main ?? all[all.Count - 1]).Chapter, 4 * z, y, Palette.Dim, z);
             Kit.Text(list, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
             var mainRows = main != null ? Check(o, MissionsFeature.Main) : null;
             if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw, mainRows, list);
-            else if (main != null && main.Hunts) y = ListRow(o, MissionsFeature.Main, main.Name, "Destroy " + o.Progress + " / " + main.N + " " + MainMission.Foe, o.Progress, main.N, y, lw, mainRows, list);
+            else if (main != null && main.Counts) y = ListRow(o, MissionsFeature.Main, main.Name, main.Count(o.Progress, main.Resource == null ? null : ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list);
             else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, Halves(o, MissionsFeature.Main, main.N, o.Progress, ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list, Picked(o, MissionsFeature.Main));
             else { Kit.Text(list, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }
             y += 8 * z;

@@ -61,6 +61,8 @@ namespace GD.Core.Sim
         public int BoxH { get; } = 1;
         /// <summary>What it does, one sentence (the Fit screen shows it while the module is in hand).</summary>
         public string Note { get; }
+        /// <summary>Optional: the technology (an id of data/technologies.json) the pilot must own before a shop sells it (<see cref="Techs"/>); null: none.</summary>
+        public string Tech { get; }
         /// <summary>Where it can be fitted.</summary>
         public SlotKind Kind => Slot == "inner" ? SlotKind.Inner : Slot == "engine" ? SlotKind.Engine : SlotKind.Outer;
         public IReadOnlyDictionary<string, float> Out { get; }
@@ -84,6 +86,8 @@ namespace GD.Core.Sim
             }
             needs = f.NumberMaps("needs");
             Note = f.String("note");
+            Tech = f.Has("tech") ? f.String("tech") : null;
+            if (Tech != null && (Tech.Length < 1 || Tech.Length > 32)) throw f.Bad("tech", $"is \"{Tech}\", must be 1 to 32 characters");
             if (Price < 0 || Price > 100_000) throw f.Bad("price", $"is {Price}, must be 0 to 100000");
             if (!(Use >= 0 && Use <= 100)) throw f.Bad("use", $"is {Use}, must be 0 to 100");
             foreach (var pair in Out)

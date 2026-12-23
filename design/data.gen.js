@@ -458,6 +458,8 @@ window.GDD_DATA = {
    "ship": 2,
    "archive": 10,
    "backMinutes": 60,
+   "giftEvent": "mission.done:other-side",
+   "gift": 20,
    "foes": [
     "krett_scout",
     "krett_warship"
@@ -3541,6 +3543,79 @@ window.GDD_DATA = {
    "givesName": "Crossing black holes",
    "ask": "Something in the impossible system sends a pulse every eleven minutes, for nobody. We do not like that it is for nobody. Go and look. Carefully, please.",
    "learn": "Something older than Earth taught your ship a road through a black hole. It taught only yours."
+  },
+  {
+   "id": "other-side",
+   "xp": 60,
+   "rec": 12,
+   "bestShip": "Mid Speed",
+   "thread": "ember",
+   "name": "The other side",
+   "kind": "find",
+   "lode": 8000,
+   "antimatter": 20,
+   "extra": "20 pieces of Krett books",
+   "to": {
+    "system": "kilns",
+    "where": "The Kilns",
+    "x": 0,
+    "y": 0,
+    "radius": 90,
+    "who": "the blue giant"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "We can still hear you. Barely. Tell us what you see.",
+   "learn": "Blue giants, and two kinds of station. Neither was built for people."
+  },
+  {
+   "id": "home-aurelite",
+   "xp": 60,
+   "rec": 13,
+   "bestShip": "Mid Speed",
+   "thread": "ember",
+   "name": "Something for home",
+   "kind": "sell",
+   "station": "Loom Station",
+   "resource": "aurelite",
+   "n": 200,
+   "lode": 12000,
+   "antimatter": 20,
+   "place": {
+    "system": "kilns",
+    "where": "The Kilns"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "Earth has never held Aurelite. Sell 200 at any station that takes it. The relay carries Lode.",
+   "learn": "They bought it. They did not ask where you came from."
+  },
+  {
+   "id": "three-four",
+   "xp": 60,
+   "rec": 15,
+   "bestShip": "Mid Speed",
+   "thread": "ember",
+   "name": "Three, then four",
+   "kind": "escape",
+   "goal": "leave before the fifth Krett",
+   "lode": 20000,
+   "antimatter": 25,
+   "secret": true,
+   "place": {
+    "system": "trikk",
+    "where": "Trikk"
+   },
+   "needs": {
+    "fuel": 0,
+    "level": 14
+   },
+   "gives": "shard-laser",
+   "givesName": "Shard Laser",
+   "ask": "The relay picked up a pack near your ship. Three of them. Then a fourth. Leave before the fifth.",
+   "learn": "One Krett calls the next. They do not chase. They wait."
   }
  ],
  "modules": [
@@ -3772,6 +3847,7 @@ window.GDD_DATA = {
     "dps": 20,
     "shard": 10
    },
+   "tech": "shard-laser",
    "needs": {
     "1": {
      "teeth": 5
@@ -10215,6 +10291,11 @@ window.GDD_DATA = {
    "id": "crossing",
    "name": "Black-hole crossing",
    "level": 11
+  },
+  {
+   "id": "shard-laser",
+   "name": "Shard Laser",
+   "level": 14
   }
  ],
  "trade": [

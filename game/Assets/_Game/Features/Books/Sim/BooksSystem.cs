@@ -85,14 +85,19 @@ namespace GD.Features.Books.Sim
         void Give(Simulation sim, int ship, int race, int n, int from, Vec2 at)
         {
             if (n <= 0 || !sim.World.Ships.Has(ship)) return;
-            var b = Of(ship);
-            n = Math.Min(n, races[race].Need - b.Count[race]);
+            Add(sim, Of(ship), races[race], race, ship, n, from, at);
+        }
+
+        /// <summary>Puts pieces into the ship's count, at most what the language still needs, says so, and hands a whole book to the lab.</summary>
+        internal static void Add(Simulation sim, in BookPieces b, BookRace race, int index, int ship, int n, int from, Vec2 at)
+        {
+            n = Math.Min(n, race.Need - b.Count[index]);
             if (n <= 0) return;
-            b.Count[race] += n;
-            sim.Emit(new Event(BooksFeature.FoundOf(races[race].Id), ship, from, at, n));
-            if (b.Count[race] < races[race].Need) return;
-            sim.Emit(new Event(BooksFeature.WholeOf(races[race].Id), ship, value: races[race].Need));
-            sim.Send(new Command(BooksFeature.BookOf(races[race].Id), ship));   // the lab takes it next tick
+            b.Count[index] += n;
+            sim.Emit(new Event(BooksFeature.FoundOf(race.Id), ship, from, at, n));
+            if (b.Count[index] < race.Need) return;
+            sim.Emit(new Event(BooksFeature.WholeOf(race.Id), ship, value: race.Need));
+            sim.Send(new Command(BooksFeature.BookOf(race.Id), ship));   // the lab takes it next tick
         }
 
         BookPieces Of(int ship)

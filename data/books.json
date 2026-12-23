@@ -1,5 +1,5 @@
 [
-  { "id": "krett", "name": "Krett", "color": "#8ce0c8", "wreckModel": "krett_worker", "archiveModel": "krett_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "foes": ["krett_scout", "krett_warship"],
+  { "id": "krett", "name": "Krett", "color": "#8ce0c8", "wreckModel": "krett_worker", "archiveModel": "krett_carrier", "need": 100, "wreck": 5, "ship": 2, "archive": 10, "backMinutes": 60, "giftEvent": "mission.done:other-side", "gift": 20, "foes": ["krett_scout", "krett_warship"],
     "places": [
       { "id": "swallow-1", "system": "swallow", "x": 200,  "y": -60 },
       { "id": "swallow-2", "system": "swallow", "x": -120, "y": -180 },

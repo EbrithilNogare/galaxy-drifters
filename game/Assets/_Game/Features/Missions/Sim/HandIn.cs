@@ -63,7 +63,7 @@ namespace GD.Features.Missions.Sim
 
             var take = 0;
             var refusal = HandInRefusal.None;
-            if (main != null && main.Hunts) refusal = HandInRefusal.Hunt;
+            if (main != null && main.Counts) refusal = HandInRefusal.Hunt;
             else if (main != null && main.Delivers && !main.Loads) refusal = HandInRefusal.Fly;
             else if (!Over(world, ship, station) || (job.Delivers && job.Aboard && system != null && system != route.System)) refusal = HandInRefusal.Station;
             else if (main != null && main.Delivers)

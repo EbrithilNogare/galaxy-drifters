@@ -63,6 +63,7 @@ namespace GD.Features.Trade.View
                 hall.Stock(slot, module.ModelOf(sw, sh, m.Number));
                 var terms = ModuleCosts.Terms(view.Data, sim.World, view.Player, module, m.Number);
                 if (!terms.Reached) { hall.Plate(slot, module.Name + " M" + m.Number, "LEVEL " + m.Level, slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
+                if (!terms.Known) { hall.Plate(slot, module.Name + " M" + m.Number, "LOCKED", slot == picked ? Palette.ChosenText : Palette.Dim, Palette.Dim); continue; }
                 var can = terms.Refusal(purse.Lode) == null && Useful(sim, id, m.Number);
                 hall.Plate(slot, module.Name + " M" + m.Number, UiWords.Spaced(terms.Price) + " LD", slot == picked ? Palette.ChosenText : can ? Palette.White : Palette.Dim,
                     purse.Lode >= terms.Price ? Palette.LodeText : Palette.Bad);
@@ -103,6 +104,7 @@ namespace GD.Features.Trade.View
             var note = UiWords.Wrap(module.Note ?? "", tw, zf);
             var facts = new List<(string text, Color32 colour)>();
             facts.Add(terms.Reached ? ("Own " + locker.Count(id, m.Number), Palette.Dim) : ("Needs level " + m.Level, Palette.Bad));
+            if (!terms.Known) foreach (var l in UiWords.Wrap(ModuleCosts.BuyTerms.NoTech, tw, .9f * zf)) facts.Add((l, Palette.Bad));
             if (!Useful(sim, id, m.Number)) facts.Add(("No use on your ship now", Palette.Dim));
             if (m.Parts > 0) facts.Add(("Parts " + m.Parts + " from the lab", terms.Enough ? Palette.Dim : Palette.Bad));
             if (terms.Missing.Count > 0) foreach (var l in UiWords.Wrap(ModuleCosts.Words(terms.Missing), tw, .9f * zf)) facts.Add((l, Palette.Bad));

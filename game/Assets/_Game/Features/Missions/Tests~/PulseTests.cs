@@ -31,7 +31,7 @@ namespace GD.Features.Missions.Tests
         [Test]
         public void ItIsTheSixthMissionASecretFindAtTheSunlighterBaseThatGivesCrossingAtTheTechnologysLevel()
         {
-            Assert.That(Data.Get(MainMission.Topic()).Select(m => m.Id).Last(), Is.EqualTo("pulse"));
+            Assert.That(Data.Get(MainMission.Topic()).Where(m => m.Arc == "milky").Select(m => m.Id).Last(), Is.EqualTo("pulse"));
             Assert.That((Mission.Kind, Mission.Secret, Mission.Gives, Mission.Goal.SystemId, Mission.Goal.Radius), Is.EqualTo(("find", true, "crossing", "fence", 160f)));
             Assert.That(Mission.Needs.Level, Is.EqualTo(Data.Get(Technology.Topic()).Single(t => t.Id == "crossing").Level));
         }

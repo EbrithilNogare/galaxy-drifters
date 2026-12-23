@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GD.Core.Sim;
 
 namespace GD.Features.Missions.Sim
@@ -54,6 +55,36 @@ namespace GD.Features.Missions.Sim
             }
             if (kills == 0) return;
             o.Progress = Math.Min(o.Progress + kills, main.N);
+            o.Message = null; o.Version++;
+            if (o.Progress >= main.N) Finish(sim, ship, main, ref o);
+        }
+
+        Store<Techs> techs;
+        readonly Dictionary<int, int> told = new Dictionary<int, int>();   // by ship: how many missions were done when its technologies were written
+
+        /// <summary>Writes the pilot's technologies for the shops (Core's <see cref="Techs"/>), when a mission was done since.</summary>
+        void Know(int ship, in Orders o)
+        {
+            if (techs.Has(ship) && told.TryGetValue(ship, out var n) && n == o.MainDone.Count) return;
+            var owned = new List<string>();
+            foreach (var m in missions) if (m.Gives != null && o.MainDone.Contains(m.Id)) owned.Add(m.Gives);
+            techs.Set(ship, new Techs { Owned = owned.ToArray() });
+            told[ship] = o.MainDone.Count;
+        }
+
+        /// <summary>The other two kinds that count by themselves. A sale: every piece of its ore sold, at whatever station. An escape: 1 once a pack has called the next one in its system while the pilot fights; done when the fight is
+        /// over (Core's CombatUntil) and the ship still flies; a ship lost starts it over, and so does a game loaded in the middle.</summary>
+        void Counted(Simulation sim, ref Orders o, int ship)
+        {
+            var main = MissionsFeature.Current(missions, o);
+            if (main == null || !main.Counts || main.Hunts || !sim.World.Ships.Has(ship)) return;
+            var was = o.Progress;
+            foreach (var e in sim.Events.Items)
+                if (main.Kind == MainMission.Sell) { if (e.Entity == ship && e.Type == MissionsFeature.OreSold + ":" + main.Resource) o.Progress = (int)Math.Min((long)o.Progress + (long)e.Value, main.N); }
+                else if (e.Type == ShipEvents.Lost && e.Entity == ship) o.Progress = 0;
+                else if (e.Type == MissionsFeature.PackCalled && main.PlaceSystem == system && o.Progress == 0 && sim.World.Ships.Get(ship).CombatUntil > sim.Tick) o.Progress = 1;
+            if (main.Kind == MainMission.Escape && o.Progress == 1 && was == 1 && sim.Tick >= sim.World.Ships.Get(ship).CombatUntil) o.Progress = main.N;
+            if (o.Progress == was) return;
             o.Message = null; o.Version++;
             if (o.Progress >= main.N) Finish(sim, ship, main, ref o);
         }
