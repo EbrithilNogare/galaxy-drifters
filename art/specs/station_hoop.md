@@ -27,6 +27,9 @@ About 128 cells across with the solar wings (the rim's nodes at radius 57, the t
 ## Colour and light (Night)
 Walls and truss iron (`station_dark`), roofs one step lighter (`station_hull`), tunnels one more (`hull_dark`), ties and frames black (`metal_black`). Solar is a near-black mirror (`solar_dark`). The lit windows (`station_window`) and the lamps are the brightest things; about a third of the windows are unlit dark glass (`window_glass`). Truss rails and node tops are glossy metal (`metal_dark`), so they mirror the game's sky. Each roof has a plate or two replaced in darker steel.
 
+## Who lives there
+72 people. 10 in the control room, 12 dock crew, 8 mechanics, 6 at the tanks and the solar bays, 6 traders in the Exchange, 6 cooks, 5 medics, 4 gardeners, 3 teachers, 12 children. Everybody reaches every room through the two rings without a suit.
+
 ## Anchors
 `dock` in the middle of the deck (0, 0, TOP - 0.4). `berth` x8, one beyond each docking collar.
 

@@ -282,6 +282,8 @@ def nano_hull(b, S):
             with b.flat():
                 P = Loft(b, poly, ys, lambda y, x0, x1: [((x0 + x1) / 2 - (x1 - x0) / 4, -.12), ((x0 + x1) / 2 + (x1 - x0) / 4, -.12), (x1, .1), (x1, .6),
                          (x1 - .2, NANO_POD_TOP), (x0 + .2, NANO_POD_TOP), (x0, .6), (x0, .1)], POD_MATS)
+            if b.T.determinant() > 0:                                                       # the right pod's cabins look out: two panes for the captain, four for the crew; the store has none
+                portholes(b, P, 3, 4, 1.12, .82, 2, .25, .75); portholes(b, P, 3, 4, .5, -.66, 4, .25, .75)
             cx = sum(x for x, _ in poly) / len(poly)
             decal_rect(b, (cx, (ys[0] + ys[-1]) / 2, NANO_POD_TOP + .006), (.05, abs(ys[0] - ys[-1]) - .6), (0, 0, 1), 'paint_2')
             for yy in (ys[0] - .17, ys[-1] + .17):                                          # colour 2 end caps on the pods

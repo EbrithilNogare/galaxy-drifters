@@ -22,7 +22,7 @@ Paint: `paint_base` 58 % of the top view, `paint_1` 26 %, `paint_2` 3 %, the res
 Placed by hand, each piece with a job: the tender on its pad, a deck crane over the port hatches, a dish and two aerials on the bridge roof, the chase guns' director, the fuel and water mains along both side decks, a power trunk along each hold's guns, two stern lights, a cable run on every pylon.
 
 ## Lab anchors
-Floor 1 carries the `lab` anchor (scale 1, the full 16 x 9 m lab, right in front of the grid, its back wall at y 5.6), the nine `plate_<machine>` anchors and `light_lab` x2 (`art/specs/lab.md`).
+Floor 1 carries the `lab` anchor (its scale is the lab's scale here) and `light_lab` x2. The Lab screen shows its own room (`art/specs/lab.md`).
 
 ## Never
 Textures, round caps, smooth shading, a glowing hull, machinery scattered at random.

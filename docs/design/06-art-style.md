@@ -25,7 +25,7 @@ Named by colour, never by use: `black ink iron hull plate metal steel pale white
 - A **material** (`art.materials`) is a palette colour plus a finish `[colour, glow, metal, roughness, alpha]`. A model script names materials, never colours. `tools/check/data.js` fails on a colour literal in `art/` outside `kit.py`; `art/check_model.py` fails on a colour outside the palette.
 - Game-recoloured materials: `paint_1/2` and their `_dark` shades (`paint_base` is never recoloured: the base stays dark, decisions 2026-12-10), `vein`, `level_1..4`, `laser_glow`, `sun*` (`11-models.md`).
 - Each species and race names four colours (hull dark to light, glow) in `species[].art`.
-- **Windows:** one material `window_glass` (ink, metal 0.6, rough 0.2): dark glass that catches a glint, never lit. They sit where a crew looks out: cockpit panes on nose slopes, skylight bands on raised cabs, portholes on crew decks of the Mid classes and bigger. Stations keep warm lit windows.
+- **Windows:** one material `window_glass` (ink, metal 0.6, rough 0.2): dark glass that catches a glint, never lit. They sit where a crew looks out: cockpit panes on nose slopes, skylight bands on raised cabs, portholes on crew decks of the Mid classes and bigger, and on the Nano's cabin pod. Stations keep warm lit windows.
 
 ### Ship model recipe
 Code `art/shipkit.py`; a class adds heights and shape (`art/fleet.py`, `fleet2.py`). Skill: `ship-model`.

@@ -23,7 +23,7 @@ Paint: `paint_base` 58 % of the top view, `paint_1` 28 %, `paint_2` 5 %, the res
 No machinery fields: every piece is placed by hand and has a job. The module crane (a yellow gantry on two rails along the bay, parked aft, a trolley on it), a ram at every seam of the bay doors, a dish and two whip aerials on the bridge roof, four gas bottles behind the scoop (one per collector of the lab) and two mooring winches on the foredeck, the coolant header between the radiator plates and two stern lights on the engine house, a gun director between the upper pair and a power trunk on every battery, a cable run along every pylon.
 
 ## Lab anchors
-Floor 1 carries the `lab` anchor (scale 1: the full 16 x 9 m lab, its front wall at y 6.1) and, next to it, the nine plate anchors of the lab model (`plate_collector_hydrogen|helium|neon|xenon`, `plate_crafter`, `plate_desk`, `plate_store`, `plate_rack`, `plate_specimen`) at the top centre of each machine, and `light_lab` x2. The lab's south wall is a 1.2 m half wall so the tilted Lab screen sees in (`art/specs/lab.md`).
+Floor 1 carries the `lab` anchor (its scale is the lab's scale here) and `light_lab` x2. The Lab screen shows its own room (`art/specs/lab.md`).
 
 ## Never
 Textures, round caps, smooth shading, a glowing hull, machinery scattered at random, a window on a battery.
