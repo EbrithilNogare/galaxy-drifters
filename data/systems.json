@@ -336,7 +336,7 @@
     "encounters": []
   },
   {
-    "id": "trikk", "name": "Trikk", "star": "blue giant", "zone": "badlands",
+    "id": "trikk", "name": "Trikk", "star": "orange giant", "zone": "badlands",
     "bodies": [
       { "name": "Spall",      "type": "rocky", "au": 1.2, "period": 151.8, "l0": 120.0, "e": 0.02, "peri": 40.0 },
       { "name": "Shiver",     "type": "gas",   "au": 2.8, "period": 541.0, "l0": 310.0, "e": 0.03, "peri": 150.0 },
@@ -349,7 +349,7 @@
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun",    "sun": "blue-giant", "layer": "planets", "x": -72, "y": 38, "depth": 190, "size": 26 },
+      { "id": "sun",    "sun": "orange-giant", "layer": "planets", "x": -72, "y": 38, "depth": 190, "size": 30 },
       { "id": "spall",  "body": "Spall",  "model": "planet_rocky", "layer": "planets", "x": 104, "y": -28, "depth": 160, "size": 8, "tint": "#4c6a78", "mute": 0.45 },
       { "id": "shiver", "body": "Shiver", "model": "planet_gas",   "layer": "planets", "x": -118, "y": -22, "depth": 120, "size": 20, "tint": "#8ab8b4", "mute": 0.6 }
     ],
@@ -376,7 +376,7 @@
     "encounters": []
   },
   {
-    "id": "burn", "name": "The Burn", "star": "red dwarf", "zone": "badlands", "stationless": true,
+    "id": "burn", "name": "The Burn", "star": "dying star", "zone": "badlands", "stationless": true,
     "bodies": [
       { "name": "Scoria", "type": "rocky", "au": 1.1, "period": 133.2, "l0": 250.0, "e": 0.04, "peri": 20.0 },
       { "name": "The Slag", "type": "belt", "au": 2.6 }
@@ -386,7 +386,7 @@
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun",    "sun": "red-dwarf", "layer": "planets", "x": -70, "y": 36, "depth": 190, "size": 24 },
+      { "id": "sun",    "sun": "shedding", "layer": "planets", "x": -70, "y": 36, "depth": 190, "size": 15 },
       { "id": "scoria", "body": "Scoria", "model": "planet_rocky", "layer": "planets", "x": 88, "y": 34, "depth": 150, "size": 11, "tint": "#6a4a44", "mute": 0.55 },
       { "id": "hulk-1", "model": "krett_carrier", "layer": "hole", "x": 338, "y": 41, "depth": 13, "size": 17, "tint": "#54555c", "mute": 0.75, "turn": 231, "tilt": 36 },
       { "id": "hulk-2", "model": "wenna_scout", "layer": "hole", "x": 354, "y": 37, "depth": 16, "size": 4, "tint": "#54555c", "mute": 0.75, "turn": 238, "tilt": 28 },
@@ -450,7 +450,7 @@
     "encounters": []
   },
   {
-    "id": "wehla", "name": "Wehla", "star": "orange dwarf", "zone": "frontier",
+    "id": "wehla", "name": "Wehla", "star": "silk star", "zone": "frontier",
     "bodies": [
       { "name": "Tuft",     "type": "rocky", "au": 0.7, "period": 74.0,  "l0": 60.0,  "e": 0.02, "peri": 15.0 },
       { "name": "Skein",    "type": "gas",   "au": 1.6, "period": 255.7, "l0": 320.0, "e": 0.03, "peri": 120.0 },
@@ -463,7 +463,7 @@
     ],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun",   "sun": "orange-dwarf", "layer": "planets", "x": 70, "y": 38, "depth": 190, "size": 22 },
+      { "id": "sun",   "sun": "silk-star", "layer": "planets", "x": 70, "y": 38, "depth": 190, "size": 19 },
       { "id": "tuft",  "body": "Tuft",  "model": "planet_rocky", "layer": "planets", "x": -98, "y": -30, "depth": 160, "size": 7,  "tint": "#7a6a88", "mute": 0.45 },
       { "id": "skein", "body": "Skein", "model": "planet_gas",   "layer": "planets", "x": 116, "y": -24, "depth": 120, "size": 24, "tint": "#b8a0cc", "mute": 0.55 }
     ],
@@ -487,7 +487,7 @@
     "encounters": []
   },
   {
-    "id": "kett", "name": "Kett", "star": "blue giant", "zone": "badlands", "stationless": true,
+    "id": "kett", "name": "Kett", "star": "twin stars", "zone": "badlands", "stationless": true,
     "bodies": [
       { "name": "Flake", "type": "rocky", "au": 1.0, "period": 310.5, "l0": 80.0, "e": 0.02, "peri": 26.7 },
       { "name": "Cleave", "type": "gas", "au": 2.6, "period": 1301.6, "l0": 300.0, "e": 0.02, "peri": 100.0 },
@@ -498,7 +498,8 @@
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun", "sun": "blue-giant", "layer": "planets", "x": -66, "y": 37, "depth": 190, "size": 27 },
+      { "id": "sun", "sun": "twin-gold", "layer": "planets", "x": -66, "y": 37, "depth": 190, "size": 20 },
+      { "id": "sun-2", "sun": "white-hot", "layer": "planets", "x": -28, "y": 43, "depth": 190, "size": 10 },
       { "id": "flake", "body": "Flake", "model": "planet_rocky", "layer": "planets", "x": 98, "y": 34, "depth": 160, "size": 8, "tint": "#50707c", "mute": 0.45 },
       { "id": "cleave", "body": "Cleave", "model": "planet_gas", "layer": "planets", "x": -112, "y": -26, "depth": 120, "size": 19, "tint": "#7fb0b8", "mute": 0.6 },
       { "id": "crystal-1", "model": "krett_spire", "layer": "hole", "x": 338, "y": 47, "depth": 11, "size": 18, "tint": "#7fc8d8", "mute": 0.35, "turn": 259, "tilt": 0 },
@@ -562,7 +563,7 @@
     "encounters": []
   },
   {
-    "id": "skarr", "name": "Skarr", "star": "orange dwarf", "zone": "badlands", "stationless": true,
+    "id": "skarr", "name": "Skarr", "star": "red giant", "zone": "badlands", "stationless": true,
     "bodies": [
       { "name": "Stub", "type": "rocky", "au": 0.8, "period": 222.1, "l0": 200.0, "e": 0.02, "peri": 66.7 },
       { "name": "Dull", "type": "gas", "au": 1.9, "period": 813.1, "l0": 30.0, "e": 0.02, "peri": 10.0 },
@@ -573,7 +574,7 @@
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun", "sun": "orange-dwarf", "layer": "planets", "x": 66, "y": 38, "depth": 190, "size": 19 },
+      { "id": "sun", "sun": "red-giant", "layer": "planets", "x": 66, "y": 38, "depth": 190, "size": 34 },
       { "id": "stub", "body": "Stub", "model": "planet_rocky", "layer": "planets", "x": -96, "y": -32, "depth": 160, "size": 8, "tint": "#6a625c", "mute": 0.6 },
       { "id": "dull", "body": "Dull", "model": "planet_gas", "layer": "planets", "x": 112, "y": -28, "depth": 120, "size": 20, "tint": "#8a7a68", "mute": 0.7 },
       { "id": "dead-station", "model": "astation_krett", "layer": "hole", "x": 210, "y": -90, "depth": 46, "size": 120, "tint": "#4a4e54", "mute": 0.8, "turn": 24, "tilt": 16 },
@@ -621,7 +622,7 @@
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun", "sun": "white-hot", "layer": "planets", "x": 68, "y": 37, "depth": 190, "size": 13 },
+      { "id": "sun", "sun": "ice-dwarf", "layer": "planets", "x": 68, "y": 37, "depth": 190, "size": 8 },
       { "id": "bobbin", "body": "Bobbin", "model": "planet_rocky", "layer": "planets", "x": -98, "y": 30, "depth": 160, "size": 7, "tint": "#7a7490", "mute": 0.45 },
       { "id": "hank", "body": "Hank", "model": "planet_gas", "layer": "planets", "x": 114, "y": -26, "depth": 120, "size": 22, "tint": "#a6a8d4", "mute": 0.55 }
     ],
@@ -652,7 +653,7 @@
     "encounters": []
   },
   {
-    "id": "senn", "name": "Senn", "star": "red dwarf", "zone": "frontier", "stationless": true,
+    "id": "senn", "name": "Senn", "star": "yellow dwarf", "zone": "frontier", "stationless": true,
     "bodies": [
       { "name": "Thrum", "type": "rocky", "au": 0.5, "period": 109.8, "l0": 310.0, "e": 0.02, "peri": 103.3 },
       { "name": "Selvage", "type": "gas", "au": 1.4, "period": 514.3, "l0": 170.0, "e": 0.02, "peri": 56.7 },
@@ -663,7 +664,7 @@
     "stations": [],
     "squeeze": 0.2, "skyReach": 20,
     "backdrop": [
-      { "id": "sun", "sun": "red-dwarf", "layer": "planets", "x": -68, "y": 38, "depth": 190, "size": 20 },
+      { "id": "sun", "sun": "pale-yellow", "layer": "planets", "x": -68, "y": 38, "depth": 190, "size": 18 },
       { "id": "thrum", "body": "Thrum", "model": "planet_rocky", "layer": "planets", "x": 100, "y": 34, "depth": 160, "size": 7, "tint": "#7c5a62", "mute": 0.5 },
       { "id": "selvage", "body": "Selvage", "model": "planet_gas", "layer": "planets", "x": -112, "y": -30, "depth": 120, "size": 21, "tint": "#b48aa4", "mute": 0.6 },
       { "id": "nursery-1", "model": "wenna_carrier", "layer": "hole", "x": 229, "y": -124, "depth": 11, "size": 21, "tint": "#c0a8e0", "mute": 0.3, "turn": 13, "tilt": 8 },

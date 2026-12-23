@@ -102,6 +102,7 @@ namespace GD.Features.Sol.View
                     if (look != null) backdrop.Add(BackdropView.Sun(transform, b, look, place, squeeze, view.Camera.transform.rotation));
                     continue;
                 }
+                if (b.Model == HoleDisc.Model) { backdrop.Add(BackdropView.Hole(transform, b, place, squeeze)); continue; }
                 var model = models.Find(b.Model);
                 if (!model) { Debug.LogError($"Sol: no model \"{b.Model}\" in SolModels"); continue; }
                 backdrop.Add(BackdropView.Create(transform, b, Instantiate(model), place, squeeze));

@@ -8503,6 +8503,9 @@ window.GDD_DATA = {
    "spikeStrength": 0,
    "ring": 0,
    "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
    "steps": 0,
    "reach": 4,
    "exposure": 2,
@@ -8529,6 +8532,9 @@ window.GDD_DATA = {
    "spikeStrength": 0,
    "ring": 0,
    "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
    "steps": 0,
    "reach": 4,
    "exposure": 0.85,
@@ -8555,6 +8561,9 @@ window.GDD_DATA = {
    "spikeStrength": 0,
    "ring": 0,
    "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
    "steps": 0,
    "reach": 4,
    "exposure": 0.95,
@@ -8581,9 +8590,219 @@ window.GDD_DATA = {
    "spikeStrength": 0,
    "ring": 0,
    "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
    "steps": 0,
    "reach": 4,
    "exposure": 2.2,
+   "size": 1
+  },
+  {
+   "id": "orange-giant",
+   "seed": 5,
+   "name": "Orange giant",
+   "look": "A wide gold disc with a rough skin and dark spots, long warm streamers: a swollen star close enough to feel.",
+   "core": "#ffc46a",
+   "edge": "#8a3a12",
+   "corona": "#e07a24",
+   "limb": 1.2,
+   "grain": 0.22,
+   "grainScale": 10,
+   "spots": 0.75,
+   "facets": 0,
+   "coronaSize": 0.13,
+   "coronaStrength": 0.8,
+   "streamers": 0.6,
+   "haloSize": 0.55,
+   "haloStrength": 0.1,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1.25,
+   "size": 1
+  },
+  {
+   "id": "twin-gold",
+   "seed": 8,
+   "name": "Golden twin",
+   "look": "The bigger of two stars: a gold disc, rust at the rim.",
+   "core": "#ffc46a",
+   "edge": "#8a3a12",
+   "corona": "#e07a24",
+   "limb": 1.2,
+   "grain": 0.12,
+   "grainScale": 10,
+   "spots": 0.3,
+   "facets": 0,
+   "coronaSize": 0.1,
+   "coronaStrength": 0.8,
+   "streamers": 0.1,
+   "haloSize": 0.55,
+   "haloStrength": 0.1,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1.5,
+   "size": 1
+  },
+  {
+   "id": "red-giant",
+   "seed": 11,
+   "name": "Red giant",
+   "look": "A huge dull red disc with coarse dark patches and a wide red glow: an old star that has swollen up.",
+   "core": "#ff7a45",
+   "edge": "#6e0f08",
+   "corona": "#c02a14",
+   "limb": 1.4,
+   "grain": 0.25,
+   "grainScale": 5,
+   "spots": 0.55,
+   "facets": 0,
+   "coronaSize": 0.2,
+   "coronaStrength": 0.7,
+   "streamers": 0.4,
+   "haloSize": 0.55,
+   "haloStrength": 0.08,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1,
+   "size": 1
+  },
+  {
+   "id": "shedding",
+   "seed": 6,
+   "name": "Dying star",
+   "look": "A small white star in violet light, two torn shells of gas round it: it throws itself off, layer by layer.",
+   "core": "#ffffff",
+   "edge": "#9a4cff",
+   "corona": "#a060ff",
+   "limb": 1,
+   "grain": 0.07,
+   "grainScale": 12,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.85,
+   "coronaStrength": 1.5,
+   "streamers": 1,
+   "haloSize": 0.8,
+   "haloStrength": 0.16,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 1,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 2.2,
+   "size": 1
+  },
+  {
+   "id": "silk-star",
+   "name": "Star that spins",
+   "look": "A pearl-white star with tall arches of lilac gas on its rim, each a bundle of fine threads with light running along them.",
+   "core": "#fff8e8",
+   "edge": "#ff9ab0",
+   "corona": "#c79aff",
+   "limb": 0.9,
+   "grain": 0.08,
+   "grainScale": 14,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.1,
+   "coronaStrength": 0.8,
+   "streamers": 0.5,
+   "haloSize": 0.6,
+   "haloStrength": 0.12,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 9,
+   "loopHeight": 1.35,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1.5,
+   "size": 1
+  },
+  {
+   "id": "ice-dwarf",
+   "name": "White dwarf",
+   "look": "A tiny blinding disc in a wide icy halo: what is left of a star, as small as a world.",
+   "core": "#f2f8ff",
+   "edge": "#a8d8ff",
+   "corona": "#9fd8ff",
+   "limb": 0.4,
+   "grain": 0.07,
+   "grainScale": 12,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.25,
+   "coronaStrength": 1.3,
+   "streamers": 0,
+   "haloSize": 1.3,
+   "haloStrength": 0.25,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 7,
+   "exposure": 2.2,
+   "size": 1
+  },
+  {
+   "id": "pale-yellow",
+   "name": "Pale yellow star",
+   "look": "A calm pale disc, straw at the rim, in a soft even glow.",
+   "core": "#fffbe0",
+   "edge": "#e8c75a",
+   "corona": "#ffe9a0",
+   "limb": 0.9,
+   "grain": 0.08,
+   "grainScale": 14,
+   "spots": 0,
+   "facets": 0,
+   "coronaSize": 0.12,
+   "coronaStrength": 1.2,
+   "streamers": 0,
+   "haloSize": 0.6,
+   "haloStrength": 0.12,
+   "spikes": 0,
+   "spikeStrength": 0,
+   "ring": 0,
+   "ringRadius": 2.5,
+   "shells": 0,
+   "loops": 0,
+   "loopHeight": 0,
+   "steps": 0,
+   "reach": 4,
+   "exposure": 1.3,
    "size": 1
   }
  ],
@@ -10223,7 +10442,7 @@ window.GDD_DATA = {
   {
    "id": "trikk",
    "name": "Trikk",
-   "star": "blue giant",
+   "star": "orange giant",
    "zone": "badlands",
    "bodies": [
     {
@@ -10273,12 +10492,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "blue-giant",
+     "sun": "orange-giant",
      "layer": "planets",
      "x": -72,
      "y": 38,
      "depth": 190,
-     "size": 26
+     "size": 30
     },
     {
      "id": "spall",
@@ -10410,7 +10629,7 @@ window.GDD_DATA = {
   {
    "id": "burn",
    "name": "The Burn",
-   "star": "red dwarf",
+   "star": "dying star",
    "zone": "badlands",
    "stationless": true,
    "bodies": [
@@ -10442,12 +10661,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "red-dwarf",
+     "sun": "shedding",
      "layer": "planets",
      "x": -70,
      "y": 36,
      "depth": 190,
-     "size": 24
+     "size": 15
     },
     {
      "id": "scoria",
@@ -11005,7 +11224,7 @@ window.GDD_DATA = {
   {
    "id": "wehla",
    "name": "Wehla",
-   "star": "orange dwarf",
+   "star": "silk star",
    "zone": "frontier",
    "bodies": [
     {
@@ -11055,12 +11274,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "orange-dwarf",
+     "sun": "silk-star",
      "layer": "planets",
      "x": 70,
      "y": 38,
      "depth": 190,
-     "size": 22
+     "size": 19
     },
     {
      "id": "tuft",
@@ -11174,7 +11393,7 @@ window.GDD_DATA = {
   {
    "id": "kett",
    "name": "Kett",
-   "star": "blue giant",
+   "star": "twin stars",
    "zone": "badlands",
    "stationless": true,
    "bodies": [
@@ -11215,12 +11434,21 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "blue-giant",
+     "sun": "twin-gold",
      "layer": "planets",
      "x": -66,
      "y": 37,
      "depth": 190,
-     "size": 27
+     "size": 20
+    },
+    {
+     "id": "sun-2",
+     "sun": "white-hot",
+     "layer": "planets",
+     "x": -28,
+     "y": 43,
+     "depth": 190,
+     "size": 10
     },
     {
      "id": "flake",
@@ -11742,7 +11970,7 @@ window.GDD_DATA = {
   {
    "id": "skarr",
    "name": "Skarr",
-   "star": "orange dwarf",
+   "star": "red giant",
    "zone": "badlands",
    "stationless": true,
    "bodies": [
@@ -11783,12 +12011,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "orange-dwarf",
+     "sun": "red-giant",
      "layer": "planets",
      "x": 66,
      "y": 38,
      "depth": 190,
-     "size": 19
+     "size": 34
     },
     {
      "id": "stub",
@@ -12133,12 +12361,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "white-hot",
+     "sun": "ice-dwarf",
      "layer": "planets",
      "x": 68,
      "y": 37,
      "depth": 190,
-     "size": 13
+     "size": 8
     },
     {
      "id": "bobbin",
@@ -12294,7 +12522,7 @@ window.GDD_DATA = {
   {
    "id": "senn",
    "name": "Senn",
-   "star": "red dwarf",
+   "star": "yellow dwarf",
    "zone": "frontier",
    "stationless": true,
    "bodies": [
@@ -12335,12 +12563,12 @@ window.GDD_DATA = {
    "backdrop": [
     {
      "id": "sun",
-     "sun": "red-dwarf",
+     "sun": "pale-yellow",
      "layer": "planets",
      "x": -68,
      "y": 38,
      "depth": 190,
-     "size": 20
+     "size": 18
     },
     {
      "id": "thrum",

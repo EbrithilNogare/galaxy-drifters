@@ -40,7 +40,7 @@ namespace GD.App.Sim.Tests
             Assert.That(s.Bodies.Select(b => (b.Type, b.Name)), Is.EqualTo(new[] { ("rocky", "Cinder"), ("rocky", "Hearth"), ("gas", "Rime"), ("belt", "The Fringe") }));
             Assert.That(s.Stations.Select(t => (t.Name, t.Model, t.Body)), Is.EqualTo(new[] { ("Rime Station", "station_sunflower", "Rime") }));
             Assert.That(s.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("red-dwarf"));
-            Assert.That(data.Get(SunLook.Topic()).Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf", "blue-giant" }));
+            Assert.That(data.Get(SunLook.Topic()).Select(l => l.Id), Is.EqualTo(new[] { "white-hot", "red-dwarf", "orange-dwarf", "blue-giant", "orange-giant", "twin-gold", "red-giant", "shedding", "silk-star", "ice-dwarf", "pale-yellow" }));
             Assert.That(Chart.Radius(data, s), Is.LessThan(Chart.Radius(data, StarSystem.Find(data, "sol"))), "narrower than Sol");
             Assert.That(s.CrossSeconds, Is.InRange(400f, 500f), "loop times stay near Sol's");
             var cast = s.Cast;

@@ -33,12 +33,19 @@ namespace GD.Features.Sol.Sim
         /// <summary>A faint ring at <see cref="RingRadius"/> radii (a lens halo), 0 = none.</summary>
         public float Ring { get; }
         public float RingRadius { get; }
+        /// <summary>Gas the star has thrown off: two torn shells round it (strength, 0 = none).</summary>
+        public float Shells { get; }
+        /// <summary>Arches of glowing gas that stand on the rim (how many, 0 = none), the highest <see cref="LoopHeight"/> radii tall.</summary>
+        public float Loops { get; }
+        public float LoopHeight { get; }
         /// <summary>Flat steps of the glow (0 = smooth; 5 = the pixel-art steps of today's glow).</summary>
         public float Steps { get; }
         /// <summary>How far the glow reaches, in radii (the drawn square's half width).</summary>
         public float Reach { get; }
         public float Exposure { get; }
         public float Size { get; }
+        /// <summary>Which spots and streamers this star has (default 3).</summary>
+        public float Seed { get; }
 
         public SunLook(Fields f)
         {
@@ -50,8 +57,9 @@ namespace GD.Features.Sol.Sim
             HaloSize = Range(f, "haloSize", 0.05f, 8f); HaloStrength = Range(f, "haloStrength", 0f, 2f);
             Spikes = Range(f, "spikes", 0f, 12f); SpikeStrength = Range(f, "spikeStrength", 0f, 2f);
             Ring = Range(f, "ring", 0f, 1f); RingRadius = Range(f, "ringRadius", 1f, 8f);
+            Shells = Range(f, "shells", 0f, 2f); Loops = Range(f, "loops", 0f, 9f); LoopHeight = Range(f, "loopHeight", 0f, 4f);
             Steps = Range(f, "steps", 0f, 12f); Reach = Range(f, "reach", 1.2f, 10f); Exposure = Range(f, "exposure", 0.2f, 6f);
-            Size = Range(f, "size", 0.3f, 3f);
+            Size = Range(f, "size", 0.3f, 3f); Seed = f.Has("seed") ? Range(f, "seed", 1f, 99f) : 3f;
         }
 
         static string Hex(Fields f, string name)

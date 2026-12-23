@@ -34,13 +34,14 @@ namespace GD.Features.Sol.View
             m.SetFloat("_HaloSize", look.HaloSize); m.SetFloat("_HaloStrength", look.HaloStrength);
             m.SetFloat("_Spikes", look.Spikes); m.SetFloat("_SpikeStrength", look.SpikeStrength);
             m.SetFloat("_Ring", look.Ring); m.SetFloat("_RingRadius", look.RingRadius);
-            m.SetFloat("_Steps", look.Steps); m.SetFloat("_Reach", look.Reach); m.SetFloat("_Exposure", look.Exposure);
+            m.SetFloat("_Steps", look.Steps); m.SetFloat("_Seed", look.Seed); m.SetFloat("_Shells", look.Shells); m.SetFloat("_Loops", look.Loops); m.SetFloat("_LoopHeight", look.LoopHeight);
+            m.SetFloat("_Reach", look.Reach); m.SetFloat("_Exposure", look.Exposure);
             return m;
         }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
 
-        static Mesh Square(float half)
+        internal static Mesh Square(float half)
         {
             var mesh = new Mesh { name = "Sun" };
             mesh.SetVertices(new[] { new Vector3(-half, -half, 0), new Vector3(half, -half, 0), new Vector3(-half, half, 0), new Vector3(half, half, 0) });

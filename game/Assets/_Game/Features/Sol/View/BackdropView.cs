@@ -45,6 +45,15 @@ namespace GD.Features.Sol.View
             return new BackdropView(root, place, squeeze);
         }
 
+        /// <summary>A black hole (<see cref="HoleDisc"/>), flat under the plane.</summary>
+        public static BackdropView Hole(Transform parent, Backdrop data, SkyPlace place, float squeeze)
+        {
+            var root = new GameObject(data.Id).transform;
+            root.SetParent(parent, false);
+            HoleDisc.Create(root, place.Size * squeeze);
+            return new BackdropView(root, place, squeeze);
+        }
+
         /// <summary>Takes <paramref name="mute"/> of the colour out of every material (towards its grey), then multiplies it by <paramref name="tint"/>: the planet is a dull
         /// background (docs/design/06-art-style.md → Muted background). The emission is dulled the same way.</summary>
         static void Dull(GameObject model, string tint, float mute)
