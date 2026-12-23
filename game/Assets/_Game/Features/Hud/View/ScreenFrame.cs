@@ -15,7 +15,7 @@ namespace GD.Features.Hud.View
         public void OnPointerClick(PointerEventData e) => Do?.Invoke(e.position, e.pressEventCamera);
     }
 
-    /// <summary>The frame of a menu screen (Fit, Lab, Missions, ...): the game dimmed behind a glass panel with light brackets on its corners, the screen's icon and title and a Close key, over the whole view, so no press
+    /// <summary>The frame of a menu screen (Fit, Lab, Missions, ...): the game dimmed behind a glass panel with light brackets on its corners, the screen's icon and title and a cross that closes it, dragged by its title bar (<see cref="Moved"/>), over the whole view, so no press
     /// reaches the world and the wheel does not zoom. The panel is the full view, or as wide as the screen wishes (<see cref="ScreenWish"/>) and then as high as it asks (<see cref="ScreenPanel"/>), centred, with a lighter dim
     /// round a narrow one. What is inside comes from the feature that owns the screen (<see cref="HudSlots.Screen"/>); a screen nobody fills says,
     /// in the game's voice (docs/design/09-world.md → Voice), that it is not built yet. Its own canvas, above the HUD and below the Debug menu.</summary>
@@ -27,6 +27,22 @@ namespace GD.Features.Hud.View
         public UiRoot Root { get; }
         public string Open { get; private set; }
         public RectTransform Content { get; private set; }
+
+        RectTransform window;
+        Rect band;   // in the window: between its title and its cross
+
+        /// <summary>The player dragged the window aside: no dim, a press beside it is the game's, only the cross or Escape closes it. Opened again it stands in its usual place.</summary>
+        public bool Moved { get; private set; }
+        /// <summary>The title bar that drags the window (pictures and tests use it).</summary>
+        public UiMove Bar { get; private set; }
+
+        /// <summary>Where the warning lines stand while this screen is open (Core.View's TopLine), in the HUD's units: in the window's header, wherever it is.</summary>
+        void Head()
+        {
+            float x = window.anchoredPosition.x, y = -window.anchoredPosition.y, k = Root.Scale / Root.HudScale;
+            float left = Mathf.Max(4f, x + band.x), right = x + band.xMax;   // the part of it that is on the screen
+            slots.Header(new Rect(left * k, (y + band.y) * k, Mathf.Max(1f, right - left) * k, band.height * k), y * k);
+        }
 
         /// <summary>A press outside the panel, at a point of the screen (the HUD says what it does).</summary>
         public Action<Vector2, Camera> Outside { get; set; }
@@ -84,7 +100,7 @@ namespace GD.Features.Hud.View
             Content = null;
             if (Open == null) { slots.Header(null); return; }
             var big = Root.Big;
-            int z = big ? 2 : 1, inset = 20, edge = 12, bh = big ? tapMin : 24, bw = big ? 120 : 64, top = 10, header = top + bh + 8;
+            int z = big ? 2 : 1, inset = 20, edge = 12, bh = big ? tapMin : 24, top = 10, header = top + bh + 8;
             int full = Root.Width - 2 * inset, pw = full, y = edge, room = Root.Height - 3 * edge - header;   // room: the most the content can be high
             var wish = slots.WishOf(Open);
             if (wish != null)
@@ -99,16 +115,18 @@ namespace GD.Features.Hud.View
             dim.gameObject.AddComponent<OutsidePress>().Do = Outside;   // a press outside the panel closes it, or opens the menu key under it
             var card = Kit.Notch(Root.Art, x, y, pw, ph, Frames.NotchBig, FrameStyle.Screen);   // nearly solid: the HUD behind it must not show through; the notched outline has its own bold corners
             card.raycastTarget = true;   // a press on the panel is not a press outside it
+            window = card.rectTransform; Moved = false;
             var wall = Backdrop.Make(card.transform, 10, 10, pw - 20, ph - 20, FrameStyle.Screen.Fill);   // the screen inside names its pattern (Backdrop.Show)
+            Bar = Kit.TitleBar(window, pw, top + bh + 4, bh, 12, top, Close, () => { if (!Moved) { Moved = true; Parts.Clear(Root.Full); } Head(); });
             string title = Open, icon = null;
             if (MenuPanel.Find(Open, out var entry)) { title = entry.Title; icon = entry.Icon; }
             var tx = 16;
             if (icon != null) { Kit.Icon(card.transform, icon, 16 + 10 * z, top + bh / 2f, .85f * z); tx += 24 * z; }
             Kit.Text(card.transform, title, tx, top + (bh - 14) / 2f, Palette.Ink, 2, 0, TextLook.Glow);
             Kit.Rule(card.transform, 12, top + bh + 4, pw - 24, .25f);
-            Kit.Button(card.transform, pw - 12 - bw, top, bw, bh, Open == "Fit" ? "Fly" : "Close", Close, z);   // the Fit screen's way out is back to flying (the user's design)
-            float free = x + tx + UiFont.WidthUnits(title, 2) + 8 * z, end = x + pw - 12 - bw - 8 * z;
-            slots.Header(new Rect(free, y + top, end - free, bh), y);   // where the warning lines stand while this screen is open (Core.View's TopLine)
+            var free = tx + UiFont.WidthUnits(title, 2) + 8 * z;
+            band = new Rect(free, top, pw - 12 - bh - 8 * z - free, bh);
+            Head();
             var content = Content = Kit.Rect("Content", card.transform, 12, header, pw - 24, room);
             if (wish != null)
                 content.gameObject.AddComponent<ScreenPanel>().Init(room, wanted =>

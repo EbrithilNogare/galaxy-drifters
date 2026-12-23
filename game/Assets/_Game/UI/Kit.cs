@@ -245,6 +245,15 @@ namespace GD.UI
             return pill;
         }
 
+        /// <summary>The top of a window w wide: a bar that drags it (<see cref="UiMove"/>) and the cross at its right end, <paramref name="cross"/> units large <paramref name="edge"/> in from the right and <paramref name="top"/> from the top. Make it before what stands in the bar.</summary>
+        public static UiMove TitleBar(RectTransform window, int w, int high, int cross, int edge, int top, UnityAction close, System.Action moved)
+        {
+            var bar = Rect("Title bar", window, 0, 0, w, high).gameObject.AddComponent<Image>();
+            bar.color = Color.clear; bar.canvasRenderer.cullTransparentMesh = false;
+            Button(window, w - edge - cross, top, cross, cross, null, close, cross > 30 ? 2 : 1, "Close", cross / 30f);
+            return UiMove.On(window, bar.gameObject, high, cross + 2 * edge, moved);
+        }
+
         /// <summary>Darkens everything behind a panel; a press on it is yours to catch (add a Button).</summary>
         public static Image Dim(Transform parent, float alpha = 0.6f)
         {

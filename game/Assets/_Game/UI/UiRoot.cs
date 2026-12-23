@@ -53,6 +53,17 @@ namespace GD.UI
             set { if (value == atNormal) return; atNormal = value; Again(); }
         }
 
+        /// <summary>The scale the HUD has on this screen: a menu may be smaller (<see cref="Least"/>), so a place on it is this much another number of the HUD's units.</summary>
+        public float HudScale => shownW < 0 ? Scale : Fit(UiScale.Percent, null);
+
+        float Fit(int percent, (int w, int h)? room)
+        {
+            var scale = UiScale.Of(shownW, shownH, shownBig, percent, room);
+            if (shownInset.IsNone) return scale;
+            var need = room ?? UiScale.HudLeast(shownBig);   // the layout must fit into the safe part
+            return Mathf.Min(scale, (shownW - shownInset.Left - shownInset.Right) / (float)need.w, (shownH - shownInset.Top - shownInset.Bottom) / (float)need.h);
+        }
+
         /// <summary>The same screen, sized again at once.</summary>
         void Again()
         {
@@ -112,12 +123,7 @@ namespace GD.UI
         {
             if (screenW == shownW && screenH == shownH && big == shownBig && shownScale == UiScale.Version && inset.Equals(shownInset)) return;
             shownW = screenW; shownH = screenH; shownBig = big; shownScale = UiScale.Version; shownInset = inset;
-            Scale = UiScale.Of(screenW, screenH, big, Fixed ? UiScale.Normal : UiScale.Percent, Least);
-            if (!inset.IsNone)   // the layout must fit into the safe part
-            {
-                var need = Least ?? UiScale.HudLeast(big);
-                Scale = Mathf.Min(Scale, (screenW - inset.Left - inset.Right) / (float)need.w, (screenH - inset.Top - inset.Bottom) / (float)need.h);
-            }
+            Scale = Fit(Fixed ? UiScale.Normal : UiScale.Percent, Least);
             Big = big;
             scaler.scaleFactor = Scale;
             Canvas.scaleFactor = Scale;

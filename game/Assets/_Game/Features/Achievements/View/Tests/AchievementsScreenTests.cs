@@ -125,39 +125,54 @@ namespace GD.Features.Achievements.View.Tests
             Assert.AreEqual("mining", screen.Chosen);
         }
 
-        [Test]
-        public void AListLongerThanTheRoomScrollsToItsLastRowAndAShortOneDoesNot()
+        /// <summary>The section in a room of that height, lower than any screen gives it.</summary>
+        AchievementsScreen Low(int height)
         {
-            var screen = Open(2340, 1080, true);
+            Open(2340, 1080, true);
+            var rt = Kit.Rect("Low room", hud.FrameRoot.Art, 0, 0, 1000, height);
+            hud.Slots.ScreenOf("Achievements")(rt, true);
+            var screen = rt.GetComponentInChildren<AchievementsScreen>();
             screen.Dials["fleet"].onClick.Invoke();
-            hud.Draw();
             Assert.AreEqual(5, screen.Shown.Count);
+            return screen;
+        }
+
+        [Test]
+        public void EveryKindFitsWithoutScrollingOnTheLowestStageOfAPhone()
+        {
+            var screen = Open(1600, 720, true);
+            foreach (var kind in screen.Dials.Keys.ToArray())
+            {
+                screen.Dials[kind].onClick.Invoke();
+                hud.Draw();
+                Assert.IsFalse(screen.List.Scrolls, kind);
+            }
+        }
+
+        [Test]
+        public void AListLongerThanTheRoomScrollsToItsLastRow()
+        {
+            var screen = Low(200);
             var list = screen.List;
-            Assert.IsTrue(list.Scrolls, "five rows do not fit under the dials on a phone");
+            Assert.IsTrue(list.Scrolls);
             var max = list.Content.sizeDelta.y - list.Viewport.rect.height;
             list.Content.anchoredPosition = new Vector2(0, max);   // the end of the list (the ScrollRect clamps a drag to it)
             Canvas.ForceUpdateCanvases();
-            var rows = list.Content.GetComponentsInChildren<RectTransform>().Where(r => r.name.StartsWith("Row ")).ToArray();
-            var last = rows.Single(r => r.name == "Row " + screen.Shown.Last());
+            var last = list.Content.GetComponentsInChildren<RectTransform>().Single(r => r.name == "Row " + screen.Shown.Last());
             var bottom = list.Viewport.InverseTransformPoint(last.TransformPoint(new Vector3(0, -last.rect.height, 0))).y + list.Viewport.rect.height;
             Assert.That(max, Is.GreaterThan(0));
             Assert.That(bottom, Is.LessThanOrEqualTo(list.Viewport.rect.height + 6), "scrolled to the end, the last row stands in view");
-            screen.Dials["history"].onClick.Invoke();
-            hud.Draw();
-            Assert.IsFalse(screen.List.Scrolls, "two rows fit");
         }
 
         [Test]
         public void ARebuildBecauseACounterMovedKeepsTheScrollPlace()
         {
-            var screen = Open(2340, 1080, true);
-            screen.Dials["fleet"].onClick.Invoke();
-            hud.Draw();
+            var screen = Low(200);
             var y = Mathf.Min(40f, screen.List.Content.sizeDelta.y - screen.List.Viewport.rect.height);
             screen.List.Content.anchoredPosition = new Vector2(0, y);
             ref var a = ref Mine();
             a.Counts[System.Array.IndexOf(a.Ids, "ships")] = 2;
-            hud.Draw();
+            screen.Refresh();
             Assert.AreEqual(y, screen.List.Content.anchoredPosition.y, .01f);
             Assert.That(y, Is.GreaterThan(0));
         }
@@ -173,7 +188,12 @@ namespace GD.Features.Achievements.View.Tests
                 hud.Draw();
                 var dials = screen.Dials.Values.ToArray();
                 Assert.AreEqual(6, dials.Length);
-                foreach (var b in dials) Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, kind + ": " + b.name);
+                foreach (var b in dials)   // the drawing is smaller, what takes the press is not
+                {
+                    var reach = (RectTransform)b.transform.Find("Reach");
+                    Assert.IsTrue(reach.GetComponent<UnityEngine.UI.Image>().raycastTarget);
+                    Assert.GreaterOrEqual(Mathf.Min(reach.rect.height, reach.rect.width), min, kind + ": " + b.name);
+                }
             }
         }
 

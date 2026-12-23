@@ -16,8 +16,8 @@ namespace GD.Features.Achievements.View
             public readonly float Name, Line, Number, Percent, Count, Kind;
             public Sizes(bool big)
             {
-                Name = big ? 1.3f : 1.6f; Line = big ? 1f : 1f; Number = big ? 1.2f : 1.4f;
-                Percent = big ? 1.5f : 2.2f; Count = 1f; Kind = big ? 1f : 1.2f;
+                Name = big ? 1.2f : 1f; Line = 1f; Number = big ? 1.2f : 1f;
+                Percent = big ? 1.3f : 1.2f; Count = 1f; Kind = big ? 1.1f : 1f;
             }
         }
 
@@ -76,21 +76,21 @@ namespace GD.Features.Achievements.View
             var card = Kit.Card(parent, 0, y, w, h, 5, earned ? FrameStyle.Tint(Palette.Gold, .6f, .12f) : FrameStyle.Glass);
             card.name = "Row " + a.Id;
             var row = card.transform;
-            int mh = h - (big ? 10 : 8);
+            int mh = h - 4;
             var tint = Tint(view, a, kind);
-            Medal(row, a, tint, share, earned, mh * .433f + 12, h / 2f, mh);
-            float left = mh * .866f + 26, right = w - 14, barX = Mathf.Round(w * .5f);
+            Medal(row, a, tint, share, earned, mh * .433f + 9, h / 2f, mh);
+            float left = mh * .866f + 17, right = w - 12, barX = Mathf.Round(w * .57f);
             // the name and its line stand one over the other, together in the row's middle
             float nameSize = Mathf.Min(s.Name, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(a.Name, 1)));
-            float total = 7 * nameSize + 6 + 7 * s.Line, top = (h - total) / 2f;
+            float total = 7 * nameSize + 4 + 7 * s.Line, top = (h - total) / 2f;
             Kit.Text(row, a.Name, left, top, earned ? Palette.GoldText : Palette.Ink, nameSize);
             var line = view.Hud.DeedGives?.Invoke(a.Id) is { } gives ? a.Text + ": " + gives : a.Text;
-            Kit.Text(row, line, left, top + 7 * nameSize + 6, Palette.Dim, Mathf.Min(s.Line, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(line, 1))));
+            Kit.Text(row, line, left, top + 7 * nameSize + 4, Palette.Dim, Mathf.Min(s.Line, (barX - left - 12) / Mathf.Max(1f, UiFont.Width(line, 1))));
             float cap = 7 * s.Number;
             if (earned) { Kit.Text(row, "Earned", right, (h - cap) / 2f, Palette.Gold, s.Number, 1); return; }
             var said = UiWords.Spaced(have) + "/" + UiWords.Spaced(a.Goal);
             int numW = UiFont.WidthUnits("000 000/1 000 000", s.Number);   // one column for every row, so the bars end in one line
-            float bw = right - numW - 14 - barX, bh = big ? 12 : 10;
+            float bw = right - numW - 12 - barX, bh = big ? 8 : 6;
             Bar(row, barX, (h - bh) / 2f, bw, bh, share, kind);
             Kit.Text(row, said, right, (h - cap) / 2f, Palette.Text, s.Number, 1);
         }

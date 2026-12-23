@@ -48,16 +48,20 @@ namespace GD.Features.Mining.View
             self.transform.SetParent(parent, false);
             self.view = view;
             self.root = UiRoot.Create("Cargo window", Order, self.transform);
-            self.root.Resized += self.Rebuild;
+            self.root.Resized += () => { self.at = null; self.Rebuild(); };   // another screen: the usual place
             view.Hud.CargoPress = self.Toggle;
             return self;
         }
+
+        Vector2? at;   // where the player dragged it, until it is closed
+        /// <summary>What drags the window (pictures and tests).</summary>
+        public UiMove Bar { get; private set; }
 
         public void Toggle() => Show(!Open);
 
         public void Show(bool open)
         {
-            Open = open;
+            Open = open; at = null;
             chosen = null; scrolled = 0f;
             view.Hud.CargoOpen = open;
             Rebuild();
@@ -123,12 +127,15 @@ namespace GD.Features.Mining.View
             if (!Open || !Now(out var hold)) return;
             shown = Key();
             var zf = root.Big ? 1.6f : 1f;
-            var back = Kit.Rect("Outside", root.Full, 0, 0, root.FullWidth, root.FullHeight).gameObject.AddComponent<Image>();
-            back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
-            back.gameObject.AddComponent<Press>().Do = PressOutside;
+            if (!at.HasValue)   // dragged aside, a press beside it is the game's
+            {
+                var back = Kit.Rect("Outside", root.Full, 0, 0, root.FullWidth, root.FullHeight).gameObject.AddComponent<Image>();
+                back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
+                back.gameObject.AddComponent<Press>().Do = PressOutside;
+            }
 
             int left = Mathf.RoundToInt(view.Hud.StatusLeft), y = R(view.Hud.StatusBottom) + 6, pad = R(10 * zf);
-            int h = Mathf.Min(R(250 * zf), root.Height - y - 8), head = R(24 * zf);
+            int h = Mathf.Min(R(250 * zf), root.Height - y - 8), cross = root.Big ? view.Hud.TapMin : 20, head = Mathf.Max(R(24 * zf), cross + 12 - pad);
             var cell = Mathf.Min(R(24 * zf), Mathf.FloorToInt((h - head - 2 * pad) / (.75f * (2 * HoldGrid.Side - 2) + 1f)));   // the height of one cell: nine rows of them
             float gridW = HoldGrid.Size(cell).x, gridH = HoldGrid.Size(cell).y;
             int list = R(175 * zf), w = Mathf.Min(R(gridW) + list + 3 * pad, root.Width - left - 8);
@@ -136,11 +143,14 @@ namespace GD.Features.Mining.View
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
             panel.raycastTarget = true;   // a press on the panel is not a press outside it
             card = panel.rectTransform;
+            Bar = Kit.TitleBar(card, w, cross + 16, cross, 8, 8, () => Show(false), () => { if (!at.HasValue) Clear(root.Full); at = card.anchoredPosition; });
+            if (at.HasValue) card.anchoredPosition = at.Value;
+            var line = (cross + 16 - UiFont.Cap * 1.2f * zf) / 2f;   // the title and the numbers stand in the middle of the cross's height
 
             var total = hold.Items.Total;
-            Kit.Icon(card, "Cargo", pad + 8 * zf, pad + 6 * zf, .7f * zf);
-            Kit.Text(card, "Cargo", pad + R(20 * zf), pad + R(2 * zf), Palette.Ink, 1.2f * zf);
-            Kit.Text(card, UiWords.Spaced(total) + " / " + UiWords.Spaced(hold.Capacity), w - pad, pad + R(2 * zf), total >= hold.Capacity ? Palette.Amber : Palette.White, 1.2f * zf, 1);
+            Kit.Icon(card, "Cargo", pad + 8 * zf, (cross + 16) / 2f, .7f * zf);
+            Kit.Text(card, "Cargo", pad + R(20 * zf), line, Palette.Ink, 1.2f * zf);
+            Kit.Text(card, UiWords.Spaced(total) + " / " + UiWords.Spaced(hold.Capacity), w - 16 - cross, line, total >= hold.Capacity ? Palette.Amber : Palette.White, 1.2f * zf, 1);
 
             HoldGrid.Draw(card, view.Data, hold, pad, pad + head, cell, chosen, Choose);
             var scroll = UiScroll.Make(card, R(gridW) + 2 * pad, pad + head, w - R(gridW) - 3 * pad, h - head - 2 * pad);

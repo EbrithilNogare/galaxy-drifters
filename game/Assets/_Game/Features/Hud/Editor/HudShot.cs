@@ -54,9 +54,23 @@ namespace GD.Features.Hud.Editor
                 Take(root, cam, hud, 1920, 1080, false, "hud-zoom-out");
                 zoom.SetZoom(1f);
                 Sides(root, cam, hud);
+                Windows(root, cam, hud);
                 Go(root, hud, false);
             }
             finally { if (rp) rp.renderScale = scale; }
+        }
+
+        /// <summary>Windows dragged aside (window-*.png), and a warning line in a header that is smaller than the HUD.</summary>
+        static void Windows(GameRoot root, Camera cam, HudView hud)
+        {
+            foreach (var phone in new[] { false, true })
+                foreach (var (id, by) in new[] { ("Settings", new Vector2(340, -200)), ("Fit", new Vector2(-520, -60)) })
+                    Take(root, cam, hud, phone ? 2340 : 1920, 1080, phone, "window-" + id.ToLowerInvariant() + (phone ? "-phone" : ""), h =>
+                    {
+                        h.Open(id);
+                        h.ScreenBar.Put(((RectTransform)h.FrameRoot.Art.Find("Notch")).anchoredPosition + by);
+                    });
+            hud.Close();
         }
 
         /// <summary>The map's rim with the station on each of its six sides (hud-side-0 to 5: a phone, then hud-side-desktop), and the longest numbers of a Max Transporter's hold in the shorter bars.</summary>

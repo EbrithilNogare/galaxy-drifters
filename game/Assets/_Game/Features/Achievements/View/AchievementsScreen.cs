@@ -115,11 +115,11 @@ namespace GD.Features.Achievements.View
             shownKey = Key();
             int W = (int)root.sizeDelta.x, H = (int)root.sizeDelta.y, tap = view.Hud.TapMin;
             var s = new AchievementRows.Sizes(big);
-            int rowH = big ? Mathf.Max(tap, 60) : 52, gap = big ? 8 : 6, pad = 6;
+            int rowH = big ? 34 : 26, gap = big ? 5 : 3, pad = 4;   // a row is not pressed, so it may be lower than a finger
             float step = W / (float)kinds.Length;
-            int dh = Mathf.Min(big ? 88 : 100, Mathf.FloorToInt((step - 8) / .866f));
-            int nameH = Mathf.CeilToInt(7 * s.Kind), below = 6 + nameH + (big ? 12 : 10);
-            var least = big ? tap : 64;
+            int dh = Mathf.Min(big ? 52 : 50, Mathf.FloorToInt((step - 8) / .866f));
+            int nameH = Mathf.CeilToInt(7 * s.Kind), below = 4 + nameH + (big ? 9 : 7);
+            const int least = 44;
             if (H - pad - dh - below < rowH * 1.5f + gap) dh = Mathf.Max(least, Mathf.FloorToInt(H - pad - below - rowH * 1.5f - gap));   // a short page gives the list room first, but never makes a dial smaller than a finger
             for (var k = 0; k < kinds.Length; k++) Dial(kinds[k], now, step * (k + .5f), pad, dh, s);
 
@@ -163,15 +163,22 @@ namespace GD.Features.Achievements.View
             b.SetOn(on);
             Dials[kind.Id] = b.Button;
             var t = b.transform;
-            AchievementRows.Img(t, Frames.HexRing(dh, 2.5f), 0, 0, w, dh, Palette.A(color, .25f));
-            var ring = AchievementRows.Img(t, Frames.HexRing(dh, 2.5f), 0, 0, w, dh, color, Image.Type.Filled);
+            if (big)   // the drawing is smaller than a finger: what takes the press is not
+            {
+                float tap = view.Hud.TapMin, wide = Mathf.Max(tap, w);
+                var reach = Kit.Rect("Reach", t, (w - wide) / 2f, -pad, wide, Mathf.Max(tap, dh + pad + 4 + 7 * s.Kind)).gameObject.AddComponent<Image>();
+                reach.color = Color.clear;
+                reach.transform.SetAsFirstSibling();
+            }
+            AchievementRows.Img(t, Frames.HexRing(dh, 2f), 0, 0, w, dh, Palette.A(color, .25f));
+            var ring = AchievementRows.Img(t, Frames.HexRing(dh, 2f), 0, 0, w, dh, color, Image.Type.Filled);
             ring.fillMethod = Image.FillMethod.Radial360; ring.fillOrigin = (int)Image.Origin360.Top; ring.fillClockwise = true; ring.fillAmount = share;
             var pct = Mathf.RoundToInt(earned * 100) + "%";
             float cap = 7 * s.Percent, small = 7 * s.Count, mid = dh / 2f;
-            Kit.Text(t, pct, w / 2f, mid - cap / 2f - small / 2f - 3, Palette.Ink, s.Percent, .5f, on ? TextLook.Glow : TextLook.Plain);
+            Kit.Text(t, pct, w / 2f, mid - cap / 2f - small / 2f - 2, Palette.Ink, s.Percent, .5f, on ? TextLook.Glow : TextLook.Plain);
             Kit.Text(t, got + "/" + count, w / 2f, mid + cap / 2f - small / 2f + 1, got == count ? Palette.Gold : Palette.Dim, s.Count, .5f);
-            var name = Mathf.Min(s.Kind, (w + 20) / Mathf.Max(1f, UiFont.Width(kind.Name, 1)));
-            Kit.Text(t, kind.Name, w / 2f, dh + 6, color, name, .5f);
+            var name = Mathf.Min(s.Kind, (w + 24) / Mathf.Max(1f, UiFont.Width(kind.Name, 1)));
+            Kit.Text(t, kind.Name, w / 2f, dh + 4, color, name, .5f);
         }
     }
 }

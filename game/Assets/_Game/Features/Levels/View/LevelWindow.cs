@@ -49,16 +49,20 @@ namespace GD.Features.Levels.View
             self.view = view;
             self.tuning = LevelTuning.Of(view.Data);
             self.root = UiRoot.Create("Level window", Order, self.transform);
-            self.root.Resized += self.Rebuild;
+            self.root.Resized += () => { self.at = null; self.Rebuild(); };   // another screen: the usual place
             view.Hud.LevelPress = self.Toggle;
             return self;
         }
+
+        Vector2? at;   // where the player dragged it, until it is closed
+        /// <summary>What drags the window (pictures and tests).</summary>
+        public UiMove Bar { get; private set; }
 
         public void Toggle() => Show(!Open);
 
         public void Show(bool open)
         {
-            Open = open;
+            Open = open; at = null;
             view.Hud.LevelOpen = open;
             Rebuild();
         }
@@ -112,15 +116,21 @@ namespace GD.Features.Levels.View
             card = null; lane = null;
             if (!Open || !Now(out var x)) return;
             var zf = root.Big ? 1.6f : 1f;
-            var back = Kit.Rect("Outside", root.Full, 0, 0, root.FullWidth, root.FullHeight).gameObject.AddComponent<Image>();
-            back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
-            back.gameObject.AddComponent<Outside>().Do = PressOutside;
+            if (!at.HasValue)   // dragged aside, a press beside it is the game's
+            {
+                var back = Kit.Rect("Outside", root.Full, 0, 0, root.FullWidth, root.FullHeight).gameObject.AddComponent<Image>();
+                back.color = Color.clear; back.canvasRenderer.cullTransparentMesh = false;
+                back.gameObject.AddComponent<Outside>().Do = PressOutside;
+            }
 
             int left = Mathf.RoundToInt(view.Hud.StatusLeft), y = Mathf.RoundToInt(view.Hud.StatusBottom) + 6, pad = R(9 * zf);
             int w = Mathf.Min(R(250 * zf), root.Width - left - 8), h = Mathf.Min(R(330 * zf), root.Height - y - 8);
             var panel = Kit.Notch(root.Art, left, y, w, h, Frames.NotchSmall, FrameStyle.Screen);
             panel.raycastTarget = true;   // a press on the panel is not a press outside it
             card = panel.rectTransform;
+            var cross = root.Big ? view.Hud.TapMin : 20;
+            Bar = Kit.TitleBar(card, w, cross + 16, cross, 8, 8, () => Show(false), () => { if (!at.HasValue) Clear(root.Full); at = card.anchoredPosition; });
+            if (at.HasValue) card.anchoredPosition = at.Value;
 
             float size = .8f * zf;
             var toGo = x.Level < tuning.Last;   // the year plan's last level is behind: only the next one is left to count to
@@ -131,7 +141,7 @@ namespace GD.Features.Levels.View
             UiStatRow Row(int top, string name, string icon)
             {
                 Kit.Text(card, name, pad, top + (rowH - UiFont.Cap * size) / 2f, Palette.Label, size);
-                return Kit.StatRow(card, pad + words, top, w - 2 * pad - words, rowH, R(10 * zf), icon, Palette.Holo, size, numbers);
+                return Kit.StatRow(card, pad + words, top, w - 2 * pad - words - cross - 4, rowH, R(10 * zf), icon, Palette.Holo, size, numbers);
             }
             next = Row(pad, toNext, "Chevron");
             total = toGo ? Row(pad + R(17 * zf), toLast, "Star") : null;

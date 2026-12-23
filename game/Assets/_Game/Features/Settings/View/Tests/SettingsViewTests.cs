@@ -158,7 +158,7 @@ namespace GD.Features.Settings.View.Tests
                 screen.Show(section);
                 hud.Draw();
                 foreach (var b in hud.FrameRoot.GetComponentsInChildren<Button>(true))
-                    Assert.GreaterOrEqual(((RectTransform)b.transform).rect.height, min, $"{section}: {b.name}");
+                    Assert.GreaterOrEqual(((RectTransform)(b.transform.Find("Reach") ?? b.transform)).rect.height, min, $"{section}: {b.name}");   // what takes the press may be larger than the drawing
             }
             hud.Close();
         }

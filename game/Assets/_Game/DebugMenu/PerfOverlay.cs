@@ -40,11 +40,15 @@ namespace GD.DebugMenu
         {
             root = UiRoot.Create("Perf", 50, transform);
             var card = Kit.Card(root.Art, 8, 8, CardW, GraphH + 52, 4, FrameStyle.Glass, Corner.BottomLeft);
+            card.raycastTarget = true;   // dragged anywhere on it; a press on it is no flight order
+            var cross = root.Big ? 40 : 16;
+            UiMove.On(card.rectTransform, card.gameObject, GraphH + 52, CardW);
             graph = Kit.Rect("Graph", card.transform, 8, 8, Frames, GraphH).gameObject.AddComponent<UiRects>();
             graph.raycastTarget = false;
             line1 = Kit.Text(card.transform, "", 8, GraphH + 12, Palette.Text);
             line2 = Kit.Text(card.transform, "", 8, GraphH + 24, Palette.Dim);
             line3 = Kit.Text(card.transform, "", 8, GraphH + 36, Palette.Dim);
+            Kit.Button(card.transform, CardW - 6 - cross, 6, cross, cross, null, () => Toggle(), 1, "Close", cross / 30f);
             drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");

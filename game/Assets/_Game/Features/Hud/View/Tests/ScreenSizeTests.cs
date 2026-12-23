@@ -140,7 +140,7 @@ namespace GD.Features.Hud.View.Tests
             var hud = Game(1920, 1080, false);
             var cam = Object.FindAnyObjectByType<GameCamera>().Camera;
             var stand = 100f;
-            hud.Slots.Screen("Test", (content, _) => { }, _ => new Vector2(496, stand));   // as wide as Settings on a desktop
+            hud.Slots.Screen("Test", (content, _) => { }, _ => new Vector2(440, stand));   // too narrow for the line between the title and the cross
             var ui = UiRoot.Create("Test lines", 8);
             ui.DrawThrough(cam);
             ui.Apply(1920, 1080, false);

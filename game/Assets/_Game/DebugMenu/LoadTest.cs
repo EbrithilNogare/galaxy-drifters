@@ -74,6 +74,7 @@ namespace GD.DebugMenu
             root = UiRoot.Create("Load test", 51, transform);
             var card = Kit.Card(root.Art, 8, Lift, CardW, CardH, 4, FrameStyle.Glass, Corner.BottomLeft);
             card.raycastTarget = true;   // a press on it is the GUI's, never a move of the ship
+            UiMove.On(card.rectTransform, card.gameObject, CardH, CardW);
             line1 = Kit.Text(card.transform, "", 8, 8, Palette.Text);
             line2 = Kit.Text(card.transform, "", 8, 22, Palette.Dim);
             line3 = Kit.Text(card.transform, "", 8, 34, Palette.Dim);
