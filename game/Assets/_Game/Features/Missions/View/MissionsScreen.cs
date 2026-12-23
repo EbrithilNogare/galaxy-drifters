@@ -96,7 +96,7 @@ namespace GD.Features.Missions.View
         {
             var m = MissionsFeature.Current(view.Data, o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !Sim.World.Bodies.Has(view.Player)) return 0;
-            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.Goal).GetHashCode();
+            return MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, m.To(o.Progress)).GetHashCode();
         }
 
         /// <summary>The system the ship is in and, coarsely, where in it (the table's "You" follows).</summary>
@@ -153,7 +153,7 @@ namespace GD.Features.Missions.View
             Kit.Text(list, o.MainDone.Count + " / " + all.Count, lw - 4 * z, y, Palette.Dim, z, 1);
             y += 12 * z;
             var mainRows = main != null ? Check(o, MissionsFeature.Main) : null;
-            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, 2, y, lw, mainRows, list);
+            if (main != null && main.Delivers) y = ListRow(o, MissionsFeature.Main, main.Name, !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load at " + main.Station : "Carry to " + main.Goal.Who, o.Progress, main.Marks.Length > 0 ? main.N : 2, y, lw, mainRows, list);
             else if (main != null && main.Counts) y = ListRow(o, MissionsFeature.Main, main.Name, main.Count(o.Progress, main.Resource == null ? null : ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list);
             else if (main != null) y = ListRow(o, MissionsFeature.Main, main.Name, Halves(o, MissionsFeature.Main, main.N, o.Progress, ResName(main.Resource)), o.Progress, main.N, y, lw, mainRows, list, Picked(o, MissionsFeature.Main));
             else { Kit.Text(list, "Earth has no new orders yet.", 6 * z, y + 4 * z, Palette.Dim, z); y += rh; }

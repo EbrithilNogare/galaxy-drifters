@@ -45,6 +45,27 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
+        public void TheTrailInTheBurnIsFollowedMarkByMarkInItsOrderAndIsSaved()
+        {
+            var m = Data.Get(MainMission.Topic()).Single(x => x.Id == "map-wrecks");
+            Game("map-wrecks", "burn", StarSystem.Find(Data, "burn").Start);
+            Assert.That((Now.Progress, m.N), Is.EqualTo((0, 5)));
+            void Fly(int mark) { sim.World.Bodies.Get(player) = Body.At(m.Marks[mark].At); sim.Step(2); }
+            Fly(2);
+            Assert.That(Now.Progress, Is.Zero, "the third mark means nothing before the first");
+            Fly(0); Fly(1);
+            Assert.That(Now.Progress, Is.EqualTo(2));
+            var save = GameSave.Capture(sim, player, new SaveData(), 0);
+            sim = NewGame.Create(1, Data, out player, save, 0);
+            sim.Step(5);
+            Assert.That(Now.Progress, Is.EqualTo(2), "the marks found are saved");
+            Fly(2); Fly(3);
+            Assert.That(Done("map-wrecks"), Is.False);
+            Fly(4);
+            Assert.That((Done("map-wrecks"), Techs.Has(sim.World, player, "ember-map")), Is.EqualTo((true, true)));
+        }
+
+        [Test]
         public void AureliteSoldAtAStationCountsAndOtherOreDoesNot()
         {
             var flint = StarSystem.Find(Data, "kilns").Stations.Single(s => s.Name == "Flint Station").At;

@@ -4070,6 +4070,54 @@ window.GDD_DATA = {
    },
    "ask": "Our instruments read radiation and wreckage. We read a war.",
    "learn": "They have fought here for fifty thousand years. Neither side remembers why."
+  },
+  {
+   "id": "map-wrecks",
+   "xp": 60,
+   "rec": 25,
+   "bestShip": "Big Speed",
+   "thread": "ember",
+   "name": "A map in the wrecks",
+   "kind": "find",
+   "lode": 40000,
+   "antimatter": 30,
+   "to": {
+    "system": "burn",
+    "where": "The Burn",
+    "x": 336,
+    "y": 62,
+    "radius": 14,
+    "who": "the mark in the wrecks"
+   },
+   "trail": [
+    [
+     336,
+     62
+    ],
+    [
+     184,
+     210
+    ],
+    [
+     -205,
+     228
+    ],
+    [
+     -192,
+     -186
+    ],
+    [
+     262,
+     -206
+    ]
+   ],
+   "needs": {
+    "fuel": 0
+   },
+   "gives": "ember-map",
+   "givesName": "Second Sunlighter map",
+   "ask": "Your lab found the same pattern in wrecks of both sides. Follow it.",
+   "learn": "A Sunlighter star map. It points through the Swallow, and past it."
   }
  ],
  "modules": [
@@ -13501,6 +13549,11 @@ window.GDD_DATA = {
    "id": "silk-cargo",
    "name": "Silk Cargo",
    "level": 16
+  },
+  {
+   "id": "ember-map",
+   "name": "Second Sunlighter map",
+   "level": 0
   }
  ],
  "trade": [

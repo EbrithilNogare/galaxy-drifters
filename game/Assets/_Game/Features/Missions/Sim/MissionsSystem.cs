@@ -96,7 +96,13 @@ namespace GD.Features.Missions.Sim
         {
             var main = MissionsFeature.Current(missions, o);
             if (main != null && main.Loads && o.Progress < 1) return;
-            if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.Goal.Holds(sim.World.Bodies.Get(ship).Pos)) return;
+            if (main == null || !main.Delivers || main.Goal.SystemId != system || !sim.World.Bodies.Has(ship) || !main.To(o.Progress).Holds(sim.World.Bodies.Get(ship).Pos)) return;
+            if (o.Progress < main.Marks.Length - 1)   // a mark of a trail: it lights the next
+            {
+                sim.Emit(new Event(MissionsFeature.Marked, ship, point: main.To(o.Progress).At, value: o.Progress + 1));
+                o.Progress++; o.Version++;
+                return;
+            }
             Finish(sim, ship, main, ref o);
             o.Message = null; o.Version++;
         }
@@ -238,7 +244,7 @@ namespace GD.Features.Missions.Sim
             foreach (var mission in data.Get(MainMission.Topic())) known.Add(mission.Id);
             foreach (var id in m.Done) if (known.Contains(id) && !o.MainDone.Contains(id)) o.MainDone.Add(id);
             var current = MissionsFeature.Current(missions, o);
-            o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Delivers ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
+            o.Progress = current == null ? 0 : current.Kind == MainMission.Escape ? 0 : Math.Max(0, Math.Min(m.Progress, current.Loads ? 1 : current.N - 1));   // a delivery: 0 not loaded, 1 aboard
             o.Step = current == null ? 0 : Math.Max(0, Math.Min(m.Step, current.Steps.Length));   // past the chain's end (an old save's "done") = finished
             foreach (var j in m.Contracts)
             {

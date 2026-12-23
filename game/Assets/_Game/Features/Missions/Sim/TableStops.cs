@@ -47,7 +47,7 @@ namespace GD.Features.Missions.Sim
             }
             if (m.Delivers)
             {
-                var place = new TableStop { System = m.Goal.SystemId, Kind = m.Loads ? TableKind.Miners : TableKind.Hidden, Name = Cap(m.Goal.Who), At = m.Goal.At };
+                var place = new TableStop { System = m.Goal.SystemId, Kind = m.Loads ? TableKind.Miners : TableKind.Hidden, Name = Cap(m.Goal.Who), At = m.To(o.Progress).At };
                 if (m.Loads && o.Progress < 1)
                 {
                     next = new TableStop { System = home, Kind = TableKind.Station, Name = m.Station, Words = "Load " + m.Cargo };
@@ -55,7 +55,7 @@ namespace GD.Features.Missions.Sim
                     final = place;
                     return;
                 }
-                place.Words = m.Loads ? "Hand over" : "Fly here";
+                place.Words = m.Loads ? "Hand over" : m.Marks.Length > 0 ? "Mark " + Num(o.Progress + 1) + " of " + Num(m.N) : "Fly here";
                 next = final = place;
                 return;
             }

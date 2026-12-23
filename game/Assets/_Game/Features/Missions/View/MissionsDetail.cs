@@ -127,8 +127,8 @@ namespace GD.Features.Missions.View
             {
                 var onWay = !main.Loads || o.Progress >= 1;   // a find has nothing to load
                 say = !main.Loads ? "Fly to " + main.Goal.Who : o.Progress < 1 ? "Load " + main.Cargo + " at " + b.Station : "Carry " + main.Cargo + " to " + main.Goal.Who;
-                count = !onWay ? "not loaded" : MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.Goal) : "in " + main.Goal.Where;
-                have = o.Progress; need = 2;   // half: aboard, full: handed over (the mission is then done)
+                count = !onWay ? "not loaded" : MissionsView.InSystem(view, main) && Sim.World.Bodies.Has(view.Player) ? MissionsView.Away(Sim.World.Bodies.Get(view.Player).Pos, main.To(o.Progress)) : "in " + main.Goal.Where;
+                have = o.Progress; need = main.Marks.Length > 0 ? main.N : 2;   // half: aboard, full: handed over (the mission is then done)
             }
             else if (b.Carry)
             {
@@ -220,7 +220,7 @@ namespace GD.Features.Missions.View
                 keys.Add(new Act { Label = deliver && main.Loads || b.Carry && !b.Aboard ? "Load" : b.Carry ? "Hand over" : "Hand in", Click = () => Send(MissionsFeature.GiveOf(key)), Enabled = can, On = can });
             }
             var toPlace = deliver && (!main.Loads || o.Progress >= 1) && MissionsView.InSystem(view, main);   // the parts are aboard: the miners, else the station first
-            var place = toPlace ? main.Goal.At : (Vec2?)null;
+            var place = toPlace ? main.To(o.Progress).At : (Vec2?)null;
             keys.Add(new Act { Label = "Set course", Click = () => SetCourse(key, place, hunt ? null : station) });
             var tracked = o.Track == key;
             var taking = b.IsMain && MissionsFeature.OpenStep(view.Data, o)?.Check == MissionStep.Took;   // the chain's first step: the key that takes the order says so

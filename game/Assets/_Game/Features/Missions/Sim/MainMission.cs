@@ -33,6 +33,10 @@ namespace GD.Features.Missions.Sim
         public string Cargo { get; }
         /// <summary>Where a delivery goes (null for a collect mission).</summary>
         public Destination Goal { get; }
+        /// <summary>The marks of a find that is a trail, in the order they are found (data "trail"; the first is <see cref="Goal"/>); empty for one that has a single place. <see cref="N"/> is how many.</summary>
+        public Destination[] Marks { get; } = System.Array.Empty<Destination>();
+        /// <summary>Where the mission sends the pilot after that much progress: the next mark of a trail, else <see cref="Goal"/>.</summary>
+        public Destination To(int progress) => Marks.Length == 0 ? Goal : Marks[System.Math.Max(0, System.Math.Min(progress, Marks.Length - 1))];
         /// <summary>Where a collect mission's resource is found: a star system (an id of data/systems.json) and its name for the HUD ("The Narrows"); null for a mission that sends nowhere.</summary>
         public string PlaceSystem { get; }
         public string PlaceWhere { get; }
@@ -123,6 +127,15 @@ namespace GD.Features.Missions.Sim
                     if (Cargo.Length == 0 || Cargo.Length > 24) throw f.Bad("cargo", $"has {Cargo.Length} characters, must be 1 to 24");
                 }
                 Goal = f.Object("to", g => new Destination(g));
+                if (f.Has("trail"))
+                {
+                    var way = f.Pairs("trail");
+                    if (Kind != Find || way.Length < 2 || way.Length > 12) throw f.Bad("trail", $"has {way.Length} marks, must be 2 to 12, on a find");
+                    foreach (var (x, y) in way) if (System.Math.Abs((long)x) > 100000 || System.Math.Abs((long)y) > 100000) throw f.Bad("trail", $"{x}, {y} is not a place on the play plane");
+                    if (way[0].a != Goal.At.X || way[0].b != Goal.At.Y) throw f.Bad("trail", $"begins at {way[0].a}, {way[0].b}, must begin at the place \"to\" names");
+                    Marks = System.Array.ConvertAll(way, p => Goal.Moved(new Vec2(p.a, p.b)));
+                    N = Marks.Length;
+                }
             }
             if (f.Has("gives"))
             {

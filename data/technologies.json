@@ -2,5 +2,6 @@
   { "id": "jump-drive", "name": "Jump drive", "level": 0 },
   { "id": "crossing", "name": "Black-hole crossing", "level": 11 },
   { "id": "shard-laser", "name": "Shard Laser", "level": 14 },
-  { "id": "silk-cargo", "name": "Silk Cargo", "level": 16 }
+  { "id": "silk-cargo", "name": "Silk Cargo", "level": 16 },
+  { "id": "ember-map", "name": "Second Sunlighter map", "level": 0 }
 ]

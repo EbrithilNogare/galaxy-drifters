@@ -23,7 +23,7 @@ namespace GD.Features.Missions.View.Tests
     /// chooses another order, the picture let go with the screen, a panel as high as the lists, frames that allocate nothing, and a model list that is up to date.</summary>
     public partial class MissionsTableTests
     {
-        static readonly string[] Chain = { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse", "other-side", "home-aurelite", "three-four", "slowly-wehla", "burn" };
+        static readonly string[] Chain = { "night-shift", "past-mars", "copper", "impossible-star", "sieve", "pulse", "other-side", "home-aurelite", "three-four", "slowly-wehla", "burn", "map-wrecks" };
 
         GameRoot root;
         HudView hud;

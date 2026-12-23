@@ -22,6 +22,7 @@ namespace GD.Features.Missions.View
             view.Hud.Map((sim, player, into) => GoalMark(view, missions, sim, player, into));
             view.Hud.Flags((sim, player, into) => Flags(view, sim, player, into));
             Comms.Start(view);
+            TrailView.Start(view);
             view.Hud.Unlocks((sim, player, into) => Unlocks(view, missions, sim, player, into));
             view.Hud.Wants = (sim, player, into) => Wants(view, missions, sim, player, into);
             view.Hud.Badge(Screen, (sim, player) => CanGiveAny(view, sim, player));
@@ -157,9 +158,9 @@ namespace GD.Features.Missions.View
         internal static string Next(ViewContext view, Simulation sim, int player, MainMission m, in Orders o)
         {
             if (m.Loads && o.Progress < 1) return "load " + m.Cargo + " at " + m.Station;
-            var words = m.Loads ? "carry " + m.Cargo + " to " + m.Goal.Who : "fly to " + m.Goal.Who;
+            var words = m.Loads ? "carry " + m.Cargo + " to " + m.Goal.Who : "fly to " + m.Goal.Who + (m.Marks.Length > 0 ? " (" + o.Progress + "/" + m.N + ")" : "");
             if (!InSystem(view, m)) return words + " in " + m.Goal.Where;
-            return sim.World.Bodies.Has(player) ? words + ", " + Away(sim.World.Bodies.Get(player).Pos, m.Goal) : words;
+            return sim.World.Bodies.Has(player) ? words + ", " + Away(sim.World.Bodies.Get(player).Pos, m.To(o.Progress)) : words;
         }
 
         /// <summary>Whether the system the player is in is the delivery's (the map's sketch knows; with none the place is taken as here).</summary>
@@ -182,7 +183,7 @@ namespace GD.Features.Missions.View
             if (!Of(sim, player, out var o)) return;
             var m = MissionsFeature.Current(missions, o);
             if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
-            into.Add(new MapMark { Pos = m.Goal.At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
+            into.Add(new MapMark { Pos = m.To(o.Progress).At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
         }
 
         /// <summary>True when the ship is over a station where an order it holds cargo for can be handed in (or parts can be loaded).</summary>

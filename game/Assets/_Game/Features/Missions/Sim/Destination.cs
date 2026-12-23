@@ -23,6 +23,11 @@ namespace GD.Features.Missions.Sim
             if (!(System.Math.Abs(At.X) <= 100000 && System.Math.Abs(At.Y) <= 100000)) throw f.Bad("x", $"{At.X}, {At.Y} is not a place on the play plane");
         }
 
+        Destination(Destination like, Vec2 at) { SystemId = like.SystemId; Where = like.Where; Radius = like.Radius; Who = like.Who; At = at; }
+
+        /// <summary>The same place somewhere else in its system (the next mark of a trail).</summary>
+        internal Destination Moved(Vec2 at) => new Destination(this, at);
+
         /// <summary>Whether a ship at <paramref name="pos"/> is inside the place.</summary>
         public bool Holds(Vec2 pos) => (pos - At).Length <= Radius;
     }
