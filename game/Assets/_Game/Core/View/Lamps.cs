@@ -22,7 +22,7 @@ namespace GD.Core.View
         public static int MostPerCamera => UnityEngine.Rendering.Universal.UniversalRenderPipeline.maxVisibleAdditionalLights;
 
         /// <summary>Lamps at the anchors under <paramref name="root"/>, the model built at <paramref name="cellWorld"/> world units a cell, on <paramref name="layer"/>. URP's Forward+ draws at most
-        /// <paramref name="most"/> lights a camera (32 on web and phones): a root with more anchors keeps an even spread of that many. All are on.</summary>
+        /// <paramref name="most"/> lights a camera (32 on web and phones): in a root with more anchors the closest two of a kind become one lamp between them, as strong as both, until that many are left, so no room goes dark. All are on.</summary>
         public static Lamps Of(DataSet data, Transform root, float cellWorld, int layer, int most = int.MaxValue) => new Lamps(LampTuning.Of(data), root, cellWorld, layer, most);
 
         Lamps(LampTuning tuning, Transform root, float cellWorld, int layer, int most)
@@ -35,20 +35,49 @@ namespace GD.Core.View
                 if (parts.Length < 3 || tuning.Of(parts[1]) is not { } kind) continue;
                 anchors.Add((t, kind, parts[2]));
             }
-            var step = anchors.Count > most ? (double)anchors.Count / most : 1.0;
-            for (var i = 0.0; (int)i < anchors.Count && made.Count < most; i += step)
+            foreach (var (places, kind, tag) in Joined(anchors, most))
             {
-                var (anchor, kind, tag) = anchors[(int)i];
-                var go = new GameObject("lamp " + anchor.name) { layer = layer };
-                go.transform.SetParent(anchor, false);
+                var go = new GameObject("lamp " + places[0].name) { layer = layer };
+                go.transform.SetParent(places[0], false);
+                if (places.Count > 1) go.transform.position = Middle(places);
                 var light = go.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = ColorUtility.TryParseHtmlString(kind.Colour, out var c) ? c : Color.white;
                 light.range = tuning.Range(kind, cellWorld);
-                light.intensity = tuning.Intensity(light.range);
+                light.intensity = tuning.Intensity(light.range) * places.Count;
                 light.shadows = LightShadows.None;
                 made.Add((light, kind.Name, tag));
             }
+        }
+
+        /// <summary>The anchors as at most <paramref name="most"/> lamps: one each, or groups of near ones of the same kind.</summary>
+        static List<(List<Transform> places, LampTuning.Kind kind, string tag)> Joined(List<(Transform anchor, LampTuning.Kind kind, string tag)> anchors, int most)
+        {
+            var lamps = new List<(List<Transform> places, LampTuning.Kind kind, string tag)>();
+            foreach (var (anchor, kind, tag) in anchors) lamps.Add((new List<Transform> { anchor }, kind, tag));
+            while (lamps.Count > most)
+            {
+                int a = -1, b = -1;
+                var near = float.MaxValue;
+                for (var i = 0; i < lamps.Count; i++)
+                    for (var j = i + 1; j < lamps.Count; j++)
+                    {
+                        if (lamps[i].kind.Name != lamps[j].kind.Name) continue;
+                        var apart = (Middle(lamps[i].places) - Middle(lamps[j].places)).sqrMagnitude * (lamps[i].places.Count + lamps[j].places.Count);   // small groups first: no lamp grows far stronger than the rest
+                        if (apart < near) { near = apart; a = i; b = j; }
+                    }
+                if (a < 0) break;   // one of each kind is left
+                lamps[a].places.AddRange(lamps[b].places);
+                lamps.RemoveAt(b);
+            }
+            return lamps;
+        }
+
+        static Vector3 Middle(List<Transform> places)
+        {
+            var sum = Vector3.zero;
+            foreach (var p in places) sum += p.position;
+            return sum / places.Count;
         }
 
         /// <summary>Switches every lamp on or off.</summary>
