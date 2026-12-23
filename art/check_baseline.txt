@@ -26,9 +26,7 @@ astation_sparr	clip	astation_sparr/sparr_glow ~ astation_sparr/sparr_2
 astation_torin	clip	astation_torin/torin_2 ~ astation_torin/torin_2
 astation_torin	clip	astation_torin/torin_glow ~ astation_torin/torin_1
 astation_umbra	clip	astation_umbra/umbra_2 ~ astation_umbra/umbra_1
-astation_umbra	clip	astation_umbra/umbra_3 ~ astation_umbra/umbra_2
 astation_umbra	clip	astation_umbra/umbra_3 ~ astation_umbra/umbra_3
-astation_umbra	clip	astation_umbra/umbra_glow ~ astation_umbra/umbra_3
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_1
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_2
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_3

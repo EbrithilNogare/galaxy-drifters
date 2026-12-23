@@ -16,7 +16,7 @@ Six races beside the four species, drafted as models only: Merrow, Myriad, Ossa,
 | **Merrow** | an ocean world; swimmers | manta rays: flat diamond wings, ridge spine, whip tail | flat reefs of wing-plates, docks in the shadow between wings | coral-orange along wing edges |
 | **Ossa** | life with an outside skeleton | bone: vertebrae, rib cages, a jaw with teeth | cathedral of ribs round a spine, docks in the jaw | blood red in the joints |
 | **Torin** | magnetic life on field lines | hoops and coils: rings, crossed hoops, a rod | nested rings on a spindle, docks in the middle ring | violet where rings cross |
-| **Umbra** | cave dwellers who see with sound | ears and horns: dishes, horns, fans | a ring of listening dishes round a core | cold white on dish rims |
+| **Umbra** | cave dwellers who see with sound | ears and horns: dishes, horns, fans | a bow of nine ear fans before a round heart, the dock behind it | cold white on dish rims |
 | **Myriad** | a swarm mind of a thousand shards | many identical small tetra shards | a flock of shards in a shell, docks in the hollow | neon green on a few shards |
 | **Sparr** | zero-gravity web spinners | trusses: open triangle frames, pods on nodes | a lattice with pods at its nodes | warning yellow on the nodes |
 

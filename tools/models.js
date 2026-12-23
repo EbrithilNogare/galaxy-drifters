@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), specs = path.join(root, 'art', 'specs'), pics = path.join(root, 'design', 'renders', 'spec');
 const load = () => fs.readdirSync(specs).filter(f => f.endsWith('.md')).sort().map(f => {
-  const t = fs.readFileSync(path.join(specs, f), 'utf8'), m = t.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const t = fs.readFileSync(path.join(specs, f), 'utf8').replace(/\r\n/g, '\n'), m = t.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(f + ': no front matter');
   const meta = {}; m[1].split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
   if (meta.id + '.md' !== f) throw new Error(f + ': id must match the file name');
