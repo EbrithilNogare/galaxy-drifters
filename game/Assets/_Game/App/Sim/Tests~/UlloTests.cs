@@ -46,8 +46,8 @@ namespace GD.App.Sim.Tests
             Assert.That(Pieces, Is.Empty);
             Cut(Plan.Pieces.Per + 1f); Seconds(.2f);
             Assert.That(Pieces.Length, Is.EqualTo(2));
-            Seconds(3f);
-            foreach (var p in Pieces) Assert.That(Away(p), Is.GreaterThan(24f));
+            Seconds(2f);
+            foreach (var p in Pieces) Assert.That(Away(p), Is.GreaterThan(Plan.Pieces.Fling - 8f));
         }
 
         [Test]
@@ -63,9 +63,9 @@ namespace GD.App.Sim.Tests
         }
 
         [Test]
-        public void NoMoreThanSixAreOutTheRestWaitsAndWithHisDeathTheyAreGone()
+        public void NoMoreThanItsBayHoldsAreOutTheRestWaitsAndWithHisDeathTheyAreGone()
         {
-            Cut(9f * Plan.Pieces.Per); Seconds(1f);
+            Flesh.Cut(sim.World, Nest().Boss, (Plan.Drones.Alive + 3f) * Plan.Pieces.Per); Seconds(1f);
             Assert.That(Pieces.Length, Is.EqualTo(Plan.Drones.Alive));
             sim.World.Destroy(Pieces[0]); Seconds(.2f);
             Assert.That(Pieces.Length, Is.EqualTo(Plan.Drones.Alive), "the next comes off");

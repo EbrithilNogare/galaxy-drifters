@@ -17,12 +17,12 @@ namespace GD.App.Sim.Tests
         public (string Module, int Count)[] Inner = Array.Empty<(string, int)>();
         public override string ToString() => $"{Ship} {Laser}{Mark} " + string.Join(" ", Inner.Select(i => $"{i.Count}x{i.Module}{Mark}"));
 
-        /// <summary>The whole game in the Fence, the player in this ship at <paramref name="at"/>, its shield full.</summary>
-        public Simulation Game(DataSet data, ulong seed, Vec2 at, out int player)
+        /// <summary>The whole game in that system, the player in this ship at <paramref name="at"/>, its shield full.</summary>
+        public Simulation Game(DataSet data, ulong seed, Vec2 at, out int player, string system = "fence")
         {
             var shape = Ships.Find(data, Ship).Shape;
             var setup = new ShipSetup { Ship = Ship };
-            var save = new SaveData { System = "fence", Flying = Ship, X = at.X, Y = at.Y, Shield = 100000 };
+            var save = new SaveData { System = system, Flying = Ship, X = at.X, Y = at.Y, Shield = 100000 };
             if (Ship != "nano") save.Ships.Add(new OwnedShip { Id = Ship, Hp = (int)Ships.Find(data, Ship).Hull });
             void Put(string module, int mark, int cell, bool turned = false) { setup.Fitting.Add(new Placed(module, mark, cell, turned)); }
             for (int e = 0; e < shape.Engines; e++) Put("thruster", Mark, shape.Inner + e);
@@ -66,6 +66,8 @@ namespace GD.App.Sim.Tests
     sealed class LairPilot
     {
         public bool Rest;
+        /// <summary>It never turns from the boss to a helper.</summary>
+        public bool OnlyBoss;
         public float Range = 29f;
 
         public struct Result { public bool Won; public float Seconds, Left; public int Passes, Blown; }
@@ -75,7 +77,7 @@ namespace GD.App.Sim.Tests
             var plan = data.Get(LairPlan.Topic()).Single(l => l.Id == lairId);
             var gap = (plan.Mines?.GapDegrees ?? 90f) * MathF.PI / 180f;
             var outward = new Vec2(MathF.Cos(gap), MathF.Sin(gap));
-            var sim = kit.Game(data, seed, plan.At + outward * (plan.Reach + 110f), out var player);
+            var sim = kit.Game(data, seed, plan.At + outward * (plan.Reach + 110f), out var player, plan.System);
             sim.Step(4);
             var world = sim.World;
             var lairs = world.Find<Lair>();
@@ -101,6 +103,7 @@ namespace GD.App.Sim.Tests
                 var me = world.Bodies.Get(player).Pos;
                 var f = fighters.Get(player);
                 var target = Target(world, lairs.Get(lair), me, out var nearest);
+                if (OnlyBoss) target = boss;
                 if (Rest && resting == 0 && f.Shield < f.ShieldMax * 0.1f && nearest < 60f) { resting = 1; r.Passes++; }
                 if (resting == 1 && f.Shield > f.ShieldMax * 0.95f) resting = 0;
                 if (resting == 1)

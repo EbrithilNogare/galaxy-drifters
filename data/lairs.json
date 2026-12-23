@@ -14,6 +14,6 @@
     "spires": { "ship": { "foe": "wenna_spinner", "class": "mids", "model": "wenna_spinner" }, "count": 4, "from": 44, "firstDegrees": 45, "turn": 4, "openSeconds": 50, "charge": 0.5, "chargeKeep": 16 } },
   { "id": "ullo", "system": "lohun", "x": 520, "y": -330, "radius": 14, "lode": 16000, "antimatter": 16, "backMinutes": 60,
     "boss": { "foe": "ullo", "class": "max", "model": "oolm_boss" },
-    "drones": { "ship": { "foe": "ullo_piece", "class": "micro", "model": "oolm_piece" }, "alive": 6, "stock": 30, "everySeconds": 1 },
-    "pieces": { "per": 900, "heal": 700, "fling": 34, "pace": 4 } }
+    "drones": { "ship": { "foe": "ullo_piece", "class": "micro", "model": "oolm_piece" }, "alive": 12, "stock": 200, "everySeconds": 1 },
+    "pieces": { "per": 1500, "heal": 1450, "fling": 24, "pace": 2.5 } }
 ]

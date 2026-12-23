@@ -1596,7 +1596,7 @@ window.GDD_DATA = {
    "boss": true,
    "hull": 18000,
    "shield": 0,
-   "dps": 235,
+   "dps": 290,
    "guns": [
     "heavy",
     "heavy",
@@ -1611,7 +1611,7 @@ window.GDD_DATA = {
    "class": "micro",
    "name": "Torn gel",
    "color": "#c8d47a",
-   "hull": 400,
+   "hull": 100,
    "shield": 0,
    "dps": 0,
    "antimatter": 1,
@@ -3283,15 +3283,15 @@ window.GDD_DATA = {
      "class": "micro",
      "model": "oolm_piece"
     },
-    "alive": 6,
-    "stock": 30,
+    "alive": 12,
+    "stock": 200,
     "everySeconds": 1
    },
    "pieces": {
-    "per": 900,
-    "heal": 700,
-    "fling": 34,
-    "pace": 4
+    "per": 1500,
+    "heal": 1450,
+    "fling": 24,
+    "pace": 2.5
    }
   }
  ],
