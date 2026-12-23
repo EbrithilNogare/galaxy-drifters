@@ -72,7 +72,7 @@ namespace GD.Features.Lab.View
         {
             var room = Room;
             if (room == null) return;
-            state.Seen = room.DoneCount;   // while the screen is open the dot of the Lab button is off
+            state.Look(room);   // while the screen is open the dot of the Lab button is off
             if (Key(room) != shown) Build();
         }
 
@@ -214,6 +214,23 @@ namespace GD.Features.Lab.View
     /// <summary>What the Lab's View remembers between the screen being open and shut: how many finished things it had shown when it was last open (the dot on the Lab button).</summary>
     sealed class LabState
     {
-        public int Seen;
+        int done, full;   // what the player has seen: how many things had finished, and which tanks were full (a bit each)
+
+        public void Look(LabRoom room) { done = room.DoneCount; full = Tanks(room); }
+
+        /// <summary>Something finished or a tank filled up since the screen was last open. A tank that has room again counts as new when it fills the next time.</summary>
+        public bool News(LabRoom room)
+        {
+            var now = Tanks(room);
+            full &= now;
+            return room.DoneCount != done || now != full;
+        }
+
+        static int Tanks(LabRoom room)
+        {
+            var bits = 0;
+            for (var g = 0; g < room.Plan.Gases; g++) if (room.Full(g)) bits |= 1 << g;
+            return bits;
+        }
     }
 }

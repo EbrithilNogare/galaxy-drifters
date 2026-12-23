@@ -108,6 +108,7 @@ namespace GD.Features.Lab.View
             int part = d.Part, level = room.Level[part], job = room.QueueCount > 0 ? room.Queue[0] : -1, topic = room.ResTopic;
             var up = room.UpPart == part ? room.UpLeft : -1;   // ticks left of its upgrade
             var gas = part < plan.Gases;
+            var full = gas && up < 0 && room.Full(part);   // its collector stands still
             var research = d.Id == "desk" || d.Id == "specimen";
             var share = gas ? level == 0 || room.Capacity(part) == 0 ? 0f : (float)((double)room.Gas[part] / room.Capacity(part))
                 : d.Id == "crafter" ? job < 0 ? 0f : 1f - (float)room.CraftLeft / room.CraftTicks(job)
@@ -118,7 +119,7 @@ namespace GD.Features.Lab.View
             var sig = Mix(Mix(Mix(Mix(level, up < 0 ? -1 : Seconds(up)), left < 0 ? -1 : Seconds(left)), Mathf.RoundToInt(share * 500f)), gas ? LabText.PerHour(room, part, level) : d.Id == "crafter" ? job
                 : d.Id == "rack" ? room.QueueCount * 100L + room.Slots : d.Id == "store" ? room.Cells * 100000L + room.CellCapacity : topic);
             var point = d.Id == "desk" && SkillPoint;
-            sig = Mix(sig, point ? 1 : 0);
+            sig = Mix(sig, point || full ? 1 : 0);
             if (sig == d.Sig) return false;
             d.Sig = sig;
             d.Bar?.Set(share);
@@ -126,9 +127,10 @@ namespace GD.Features.Lab.View
             if (gas)
             {
                 title = Symbol(plan, part) + (level == 0 ? "" : "  L" + level);
-                line = level == 0 ? "Level " + plan.Opens[part] : up >= 0 ? time : "+" + LabText.PerHour(room, part, level) + "/H";
+                line = level == 0 ? "Level " + plan.Opens[part] : up >= 0 ? time : full ? "Full" : "+" + LabText.PerHour(room, part, level) + "/H";
                 if (level == 0 && d.Line == null) title += "  Lv " + plan.Opens[part];
-                if (d.Line != null || up < 0) time = "";   // no second line: the time left stands beside the symbol
+                if (d.Line == null && full) { time = "Full"; title = Symbol(plan, part); }
+                else if (d.Line != null || up < 0) time = "";   // no second line: the time left stands beside the symbol
                 else title = Symbol(plan, part);
             }
             else if (d.Id == "crafter") { title = "Crafter " + level; line = job < 0 ? "Idle" : plan.RecipeName[job]; }
@@ -138,12 +140,12 @@ namespace GD.Features.Lab.View
             else { title = "Research " + level; line = point ? "Skill point" : topic < 0 ? "Idle" : plan.TopicName[topic]; }
             float inner = d.W - 6f;
             d.Time.Text = time;
-            d.Time.Color = up >= 0 ? Palette.Chosen : Palette.Label;
+            d.Time.Color = up >= 0 || full ? Palette.Chosen : Palette.Label;
             d.Title.Text = LabKit.Short(title, inner - (time.Length > 0 ? UiFont.Width(time, d.Size) + 4f * d.Size : 0f), d.Size);
             if (gas && chosen != d.Id) d.Title.Color = level == 0 ? Palette.Dim : Palette.White;   // a shut collector is dim
             if (d.Line == null) return true;
             d.Line.Text = LabKit.Short(line, inner, d.Size);
-            d.Line.Color = point || up >= 0 && (gas || d.Id == "store") ? Palette.Chosen : gas && level == 0 ? Palette.Dim : Palette.Menu;
+            d.Line.Color = point || full || up >= 0 && (gas || d.Id == "store") ? Palette.Chosen : gas && level == 0 ? Palette.Dim : Palette.Menu;
             return true;
         }
     }

@@ -80,6 +80,8 @@ namespace GD.Features.Lab.Sim
             var gain = Gain(gas);
             return gain <= 0 ? -1 : (room + gain - 1) / gain;
         }
+        /// <summary>The tank holds all it can, so its collector stands still (a shut collector has no tank).</summary>
+        public bool Full(int gas) => Level[gas] > 0 && Gas[gas] >= Capacity(gas);
         /// <summary>Jobs in the queue that make this (<see cref="LabPlan.MakesCell"/> or <see cref="LabPlan.MakesParts"/>).</summary>
         public int Queued(int makes)
         {
