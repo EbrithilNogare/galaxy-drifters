@@ -92,6 +92,7 @@ namespace GD.Features.Sol.Sim
     public sealed partial class Pilots : ISystem, IHasStores, ISaves
     {
         readonly ShipSpeeds speeds;   // the speed of a class with a standard engine in every slot: what the pilots fly at (a share of it: pilotflight.json)
+        float engines = 1f;   // what the place leaves of the top speed of the ship whose turn it is (a hot system: Core's Conditions)
         readonly Dictionary<string, float> length = new Dictionary<string, float>();     // cells, by ship class
         readonly PilotTuning t;
         readonly float arrive, turnFrom, legMax, waitMin, waitMax, near2, wake2;
@@ -189,6 +190,7 @@ namespace GD.Features.Sol.Sim
             {
                 if (!pilots.Has(id)) continue;
                 ref var p = ref pilots.Get(id);
+                engines = Conditions.SpeedOf(world, id);
                 var think = (sim.Tick + id) % thinkTicks == 0;   // each ship thinks once a second, spread over the ticks by its number
                 if (p.Mode != Pilot.Wander) Travel(sim, id, ref p, think);
                 else if (world.Bodies.Has(id)) Fly(sim, id, ref p, ref world.Bodies.Get(id), think);
@@ -276,7 +278,8 @@ namespace GD.Features.Sol.Sim
             sim.Emit(new Event(ShipEvents.Placed, ship, point: dock));
         }
 
-        float Top(string shipClass) => speeds.Knows(shipClass) ? speeds.Cells(shipClass)
+        /// <summary>The top speed of the ship whose turn it is in <see cref="Tick"/>.</summary>
+        float Top(string shipClass) => speeds.Knows(shipClass) ? speeds.Cells(shipClass) * engines
             : throw new InvalidOperationException($"pilots: no ship class \"{shipClass}\" in data/ships.json");
     }
 }

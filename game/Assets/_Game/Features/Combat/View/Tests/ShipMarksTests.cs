@@ -68,6 +68,42 @@ namespace GD.Features.Combat.View.Tests
         }
 
         [Test]
+        public void HpStandsOverTheShieldAsOnTheStatusPanelAndAloneWhenThereIsNoShield()
+        {
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Hostile", Color.red, .5f, .5f));
+            var label = marks.LabelOf(1);
+            Assert.Greater(label.HpBar.anchoredPosition.y, label.ShieldBar.anchoredPosition.y, "HP first, the shield under it");
+            var top = label.HpBar.anchoredPosition.y;
+            Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Hostile", Color.red, .5f, -1f));
+            Assert.IsFalse(label.ShieldBar.gameObject.activeSelf, "no shield: no bar for it");
+            Assert.AreEqual(top, label.HpBar.anchoredPosition.y, "HP stays where it was");
+        }
+
+        [Test]
+        public void WhereShipsFlyCloseTheLabelOnANeighboursHullTurnsFaintAndTheFocusedOneNever()
+        {
+            Vector3 low = Vector3.zero, high = new Vector3(0f, 0f, 3f);   // the upper ship flies where the lower one's words are
+            void Both(Vector3 upper, bool focusLower) => Frame(() =>
+            {
+                marks.Label(1, low, 2f, "Crew", "Passive", Color.white, focusLower ? .5f : -1f, -1f);
+                marks.Label(2, upper, 2f, "Crew", "Passive", Color.white, -1f, -1f);
+            });
+            Both(new Vector3(20f, 0f, 3f), false);
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "apart: both solid");
+            Assert.AreEqual(1f, marks.LabelOf(2).Solid);
+            Both(high, false);
+            Assert.Less(marks.LabelOf(1).Solid, .7f, "it stands on the neighbour's hull");
+            Assert.AreEqual(1f, marks.LabelOf(2).Solid, "the neighbour's own stands over everything: solid");
+            Both(high, true);
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "the focused ship's label never fades");
+            Frame(() => { marks.Label(1, low, 2f, "Crew", "Hostile", Color.white, -1f, -1f, 1f, Color.red); marks.Label(2, high, 2f, "Crew", "Passive", Color.white, -1f, -1f); });
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "nor one with the alert mark");
+            Both(new Vector3(.3f, 0f, .1f), false);
+            Assert.Less(marks.LabelOf(2).Solid, .5f, "words on words: the farther ship's give way");
+            Assert.AreEqual(1f, marks.LabelOf(1).Solid, "and the nearer one's stay");
+        }
+
+        [Test]
         public void TheAlertMarkSitsOnTheLabelWhileAskedForAndAShipWithNoTagHasNoTagLine()
         {
             Frame(() => marks.Label(1, Vector3.zero, 2f, "Crew", "Passive", Color.white, -1f, 0f, 1f, Color.red));

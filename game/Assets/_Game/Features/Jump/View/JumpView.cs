@@ -12,9 +12,9 @@ namespace GD.Features.Jump.View
     /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
     /// as the other refusals do. When a jump is done the ship flies off (<see cref="JumpFlight"/>); the game is saved and built again in the next system by App, half way.
     /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
-    /// It tells the Map why a jump cannot be made and where to fly for it (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
+    /// It tells the Map why a jump cannot be made, where to fly for it and where the ring's arcs are (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>, <see cref="HudSlots.JumpArcs"/>; JumpView.Hud.cs, with the keyboard's J). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
     [DefaultExecutionOrder(150)]
-    public sealed class JumpView : MonoBehaviour, IPointerClaim
+    public sealed partial class JumpView : MonoBehaviour, IPointerClaim
     {
         /// <summary>The panel's canvas: under the HUD's screens (50), so an open screen covers it and takes the presses.</summary>
         public const int Order = 45;
@@ -67,14 +67,9 @@ namespace GD.Features.Jump.View
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
             self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
             view.Hud.Bottom(Bottom, 0f);
-            view.Hud.JumpNote = (sim, player, system) => JumpFeature.Of(sim) is { } j ? j.WhyNot(sim.World, player, system) : self.tuning.NoDrive;
-            view.Hud.JumpCourse = (sim, player, system) => JumpFeature.Of(sim)?.CourseTo(sim.World, player, system);
-            view.Hud.FarJump = (sim, player) => JumpFeature.Of(sim)?.FarTarget(sim.World, player);
-            view.Hud.FarPress = () => view.Driver.Sim?.Send(new Command(JumpFeature.Earth, view.Player));
+            self.Tell(view.Hud);
             return self;
         }
-
-        void Update() => Refresh();
 
         /// <summary>While the ship flies between two systems a press steers nothing: the order would wait for the clock.</summary>
         public bool Claim(Vector2 screen, Vec2 plane, int taps) => Flight != null;

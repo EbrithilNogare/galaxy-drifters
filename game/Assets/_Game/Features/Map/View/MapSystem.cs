@@ -76,22 +76,15 @@ namespace GD.Features.Map.View
             var press = tap.gameObject.AddComponent<MapTap>(); press.Init(this);
             var disc = Centered("Space", layer, mapX, mapY, 2 * mapR, 2 * mapR).gameObject.AddComponent<Image>();
             disc.sprite = Frames.Disc(); disc.color = Palette.A(Palette.Hex("#050a14"), .55f); disc.raycastTarget = false;
+            ArcLight();
+            Lanes(sketch.Id);
             var lines = Kit.Rect("Orbits", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapLines>();
             lines.raycastTarget = false;
-            RingLine(lines, mapR, 1.5f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .7f), 0f);   // the rim: the end of the system (no jumps before M6)
+            RingLine(lines, mapR, 1.5f * (big ? 1.4f : 1f), Palette.A(Palette.Holo, .7f), 0f);   // the rim: the end of the system
+            ArcLines(lines);
             lines.Add(new Vector2(mapX, mapY - mapR - 7 * ts), new Vector2(mapX, mapY - mapR + 5 * ts), 1.5f, Palette.A(Palette.Holo, .9f));   // north
             Say(layer, "N", mapX, mapY - mapR - 9 * ts - UiFont.Cap * ts, Palette.Label, ts, .5f);
-            if (sketch.Hole)
-            {
-                Halo(layer, mapX, mapY, 60 * ts, Palette.A(Palette.Chosen, .35f));
-                Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#020306"));
-                Ring(layer, mapX, mapY, 14 * ts, 14 * ts, .09f, Palette.Hex("#ffb060"));
-            }
-            else
-            {
-                Halo(layer, mapX, mapY, 70 * ts, Palette.A(Palette.Hex("#ffe9b0"), .5f));
-                Dot(layer, mapX, mapY, 11 * ts, Palette.Hex("#fff2cc"));
-            }
+            Star(sketch);
             foreach (var b in sketch.Bodies)
             {
                 var r = b.Orbit * cellPx;
@@ -107,6 +100,8 @@ namespace GD.Features.Map.View
             Stations();
             Goals();
             Sights(press);
+            PlaceArcNames();
+            LaneNames();
             foreach (var b in sketch.Bodies) if (b.Station) Planet(b);   // the station's planet is named first, after its station
             for (var i = sketch.Bodies.Length - 1; i >= 0; i--) if (sketch.Bodies[i].Kind != "belt" && !sketch.Bodies[i].Station) Planet(sketch.Bodies[i]);   // then the outer ones: where the inner ones crowd, their names give way
             rockColour = Palette.A(Palette.Hex("#8b8f95"), .9f);
@@ -116,6 +111,7 @@ namespace GD.Features.Map.View
             target = Ring(layer, 0, 0, 16 * ts, 16 * ts, .14f, Palette.A(Palette.Holo, .95f)).rectTransform;
             target.pivot = new Vector2(.5f, .5f);
             target.name = "Target";
+            ArcNames();
             ships = Kit.Rect("Ships", layer, 0, 0, W - 2, H - 2).gameObject.AddComponent<MapDots>(); ships.raycastTarget = false;
             var ring = Ring(layer, 0, 0, 20 * ts, 20 * ts, .1f, Palette.Holo);
             Pulse(ring, 20 * ts);

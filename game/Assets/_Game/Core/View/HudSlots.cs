@@ -54,6 +54,8 @@ namespace GD.Core.View
         public float Radius;
         /// <summary>The middle is a black hole, not a star: the Map draws a dark disc with a lit rim there.</summary>
         public bool Hole;
+        /// <summary>The light of the system's sun: its middle and its glow (alpha 0: not said, a warm yellow star).</summary>
+        public Color32 StarCore, StarGlow;
         public SketchBody[] Bodies = System.Array.Empty<SketchBody>();
     }
 

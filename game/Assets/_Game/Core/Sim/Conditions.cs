@@ -2,13 +2,13 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>What the place a ship is in does to it (docs/design/03-universe-zones.md → Zone rules), a component of the player's ship, set by whoever knows the rules of the system (the system rules feature) and read by
+    /// <summary>What the place a ship is in does to it (docs/design/03-universe-zones.md → Zone rules), a component of a ship, set by whoever knows the rules of the system (the system rules feature) and read by
     /// whoever flies and fights it. A ship without it is in a normal place. The factors are 1 when the thing is normal.</summary>
     public struct Conditions
     {
         /// <summary>The ship's top speed is multiplied by this.</summary>
         public float Speed;
-        /// <summary>The share of its full shield lost every second; above 0 the shield does not recharge either. Never the hull.</summary>
+        /// <summary>The share of its full shield lost every second; above 0 the shield does not recharge either. Never the hull. An enemy or a crew has no shield there at all: it lives there, its shield is long gone.</summary>
         public float ShieldDrain;
         /// <summary>Enemies see the ship from this share of their sensors' range.</summary>
         public float Sensors;
@@ -18,6 +18,9 @@ namespace GD.Core.Sim
         public float View;
         /// <summary>Up to here the sight is clear; from here to <see cref="View"/> it fades.</summary>
         public float Clear;
+
+        /// <summary>The share of its top speed that the place leaves a ship; 1 in a normal place.</summary>
+        public static float SpeedOf(World world, int id) => world.Conditions.Has(id) ? world.Conditions.Get(id).Speed : 1f;
 
         public static ulong Hash(ulong h, in Conditions c)
         {

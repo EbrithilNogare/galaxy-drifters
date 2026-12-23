@@ -1,3 +1,4 @@
+using System.Linq;
 using GD.App.View;
 using GD.Core.Sim;
 using GD.Core.View;
@@ -11,7 +12,7 @@ using UnityEngine;
 namespace GD.Features.Daily.View.Tests
 {
     /// <summary>The daily reward's panel on the real game: nothing on a new game's first day, the panel with its Take key when a reward waits (on a desktop and on a phone, inside the screen, the key a finger high), a press on Take pays the
-    /// Antimatter and the panel then shows the day done for a moment.</summary>
+    /// Antimatter and the panel then shows the day done for a moment. Closed by its cross, a key with a dot stands in its place and opens it again.</summary>
     public class DailyViewTests
     {
         const int D = 30000;
@@ -93,6 +94,37 @@ namespace GD.Features.Daily.View.Tests
             view.Refresh();
             Assert.That(view.Showing, Is.True, "the panel says what it paid");
             Assert.That(view.TakeKey, Is.Null, "and no key to take it again");
+        }
+
+        [TestCase(1920, 1080, false)]
+        [TestCase(2340, 1080, true)]
+        public void AClosedPanelLeavesAKeyWithADotThatOpensItAgain(int w, int h, bool big)
+        {
+            Wait();
+            view.DrawThrough(Object.FindAnyObjectByType<Camera>(), w, h, big);
+            view.Refresh();
+            Assert.IsNull(view.ClosedKey, "no key beside an open panel");
+            view.CrossKey.Button.onClick.Invoke();
+            view.Refresh();
+            Assert.That(view.Showing, Is.False, "the cross closes it");
+            Assert.IsNotNull(view.ClosedKey);
+            Assert.IsNotNull(view.ClosedKey.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Dot"), "with the news dot");
+            if (big) Assert.That(((RectTransform)view.ClosedKey.transform).rect.height, Is.GreaterThanOrEqualTo(HudTuning.Of(GameData.Load()).PhoneTapMin), "a finger high");
+            view.Refresh();
+            Assert.That(view.Showing, Is.False, "and it stays closed");
+            view.ClosedKey.Button.onClick.Invoke();
+            view.Refresh();
+            Assert.That(view.Showing, Is.True);
+            Assert.IsNull(view.ClosedKey);
+            view.CrossKey.Button.onClick.Invoke();
+            Send(DailyFeature.DayOf(D + 2));   // midnight passes
+            view.Refresh();
+            Assert.That(view.Showing, Is.True, "a new day shows the panel again");
+            view.CrossKey.Button.onClick.Invoke();
+            view.Refresh();
+            Send(DailyFeature.Take);
+            view.Refresh();
+            Assert.IsNull(view.ClosedKey, "nothing waits: no key");
         }
 
         [Test]

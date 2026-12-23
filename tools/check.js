@@ -2,7 +2,7 @@
 const { bad } = require('./check/ctx');
 
 /* --fast: only the quick topic, for the pre-commit hook (.githooks/pre-commit); the full run stays the gate's and GitHub's. */
-const topics = process.argv.includes('--fast') ? ['quick'] : ['quick', 'data', 'docs', 'tests', 'security', 'game', 'workflows', 'layout', 'dependencies', 'sim', 'world', 'ui-order', 'art', 'names'];
+const topics = process.argv.includes('--fast') ? ['quick'] : ['quick', 'data', 'docs', 'tests', 'security', 'game', 'workflows', 'layout', 'dependencies', 'sim', 'world', 'ui-order', 'art', 'names', 'tutorial'];
 for (const topic of topics) require(`./check/${topic}.js`)();
 
 console.log(bad.length ? `${bad.length} problem(s):\n- ${bad.join('\n- ')}` : 'All checks passed.');

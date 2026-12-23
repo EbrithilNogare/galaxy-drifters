@@ -1,7 +1,7 @@
 {
     "name": "GD.Features.Flight.View.PlayTests",
     "rootNamespace": "GD.Features.Flight.View.PlayTests",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Features.Flight.View", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.Features.Flight.View", "Unity.InputSystem", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
     "autoReferenced": false,

@@ -46,9 +46,11 @@ namespace GD.App.Sim.Tests
             sol.Step(2);
             Assert.That(sol.World.Conditions.Has(a), Is.False);
             var kilns = NewGame.In("kilns", 1, Data, out var b);
-            kilns.Step(2);
+            kilns.Step(3);
             Assert.That(kilns.World.Conditions.Get(b).Speed, Is.EqualTo(0.7f));
-            Assert.That(Enumerable.Range(1, kilns.World.NextId - 1).Count(kilns.World.Conditions.Has), Is.EqualTo(1), "the player's ship only");
+            var ships = Enumerable.Range(1, kilns.World.NextId - 1).Where(kilns.World.Npcs.Has).ToList();
+            Assert.That(ships, Is.Not.Empty);
+            Assert.That(ships.All(i => kilns.World.Conditions.Get(i).Speed == 0.7f), Is.True, "enemies, crews and pilots too");
         }
 
         static float TopReached(string rule)
@@ -80,6 +82,53 @@ namespace GD.App.Sim.Tests
             sim.Step(60 * Simulation.TickRate);
             Assert.That(Fighting(sim, ship).Shield, Is.EqualTo(0f));
             Assert.That(Fighting(sim, ship).Hp, Is.EqualTo(hull), "never the hull");
+        }
+
+        /// <summary>One enemy in a system of that rule, a second after it came.</summary>
+        static Fighter Enemy(string rule, string foe)
+        {
+            var sim = World(rule, out _, Combat.Systems(Data));
+            var id = sim.World.Create();
+            sim.World.Bodies.Set(id, Body.At(new Vec2(5000f, 0f)));
+            sim.World.Npcs.Set(id, new Npc { Class = Data.Get(Foe.Topic()).Single(f => f.Id == foe).ClassId, Foe = foe });
+            sim.Step(Simulation.TickRate);
+            return Fighting(sim, id);
+        }
+
+        [Test]
+        public void AnEnemyInRadiationHasNoShieldButKeepsItsHullAndSilk()
+        {
+            var normal = Enemy("", "bigs");
+            Assert.That(normal.ShieldMax, Is.GreaterThan(0f));
+            var burnt = Enemy("radiation", "bigs");
+            Assert.That((burnt.Shield, burnt.ShieldMax, burnt.Hp), Is.EqualTo((0f, 0f, normal.Hp)));
+            var silk = Enemy("radiation", "wenna_warship");
+            Assert.That(silk.Shield, Is.EqualTo(Data.Get(Foe.Topic()).Single(f => f.Id == "wenna_warship").Silk), "silk is no shield");
+            Assert.That(Enemy("dark", "bigs").Shield, Is.EqualTo(normal.Shield));
+        }
+
+        [Test]
+        public void HeatSlowsTheOthersAsMuchAsThePlayer()
+        {
+            float Fastest(bool cool)
+            {
+                var sim = NewGame.In("kilns", 1, Data, out _);
+                var top = 0f;
+                for (var tick = 0; tick < 20 * Simulation.TickRate; tick++)
+                {
+                    sim.Step();
+                    for (var i = 1; i < sim.World.NextId; i++)
+                    {
+                        if (!sim.World.Npcs.Has(i) || !sim.World.Bodies.Has(i)) continue;
+                        if (cool && sim.World.Conditions.Has(i)) sim.World.Conditions.Get(i).Speed = 1f;
+                        top = System.Math.Max(top, sim.World.Bodies.Get(i).Vel.Length);
+                    }
+                }
+                return top;
+            }
+            var cooled = Fastest(true);
+            Assert.That(cooled, Is.GreaterThan(1f));
+            Assert.That(Fastest(false), Is.EqualTo(cooled * 0.7f).Within(cooled * 0.05f));
         }
 
         /// <summary>A Wakeful beside a ship in a hostile place, at a share of its sensors' range.</summary>

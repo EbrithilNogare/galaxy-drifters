@@ -34,7 +34,7 @@ namespace GD.Core.View
         /// <summary>The bars of the focused ship (<see cref="Hp"/> and <see cref="Shield"/> are shares, 0 to 1; a shield below 0: the ship has none, no bar for it).</summary>
         public bool Bars;
         public float Hp, Shield;
-        /// <summary>The bar over the hull is silk, not a shield: drawn in this colour (alpha 0: a shield).</summary>
+        /// <summary>The bar under HP is silk, not a shield: drawn in this colour (alpha 0: a shield).</summary>
         public Color32 Silk;
         /// <summary>The rank of a level, as the HUD's badge shows it (null: the game has no ranks, the level's number shows) and the level it is asked for (0: no level, nothing in front of the name).</summary>
         public Func<int, RankMark?> RankOf;
@@ -49,9 +49,9 @@ namespace GD.Core.View
     }
 
     /// <summary>The label over one ship, drawn in the world (docs/design/07-ui-controls.md → Fighting): a small world-space canvas that <see cref="ShipLabels"/> puts, every frame, above the ship, turned to the camera and scaled so it keeps one size on the screen.
-    /// From the top: the name (in the colour of who the ship is, with the rank's star or the level in front of it and the alert mark beside it), its tag (HOSTILE, IN COMBAT) when it has one, and, on the ship that is focused, two thin bars, the shield over HP.
+    /// From the top: the name (in the colour of who the ship is, with the rank's star or the level in front of it and the alert mark beside it), its tag (HOSTILE, IN COMBAT) when it has one, and, on the ship that is focused, two thin bars, HP first and the shield under it (the order of the HUD's status panel; this is the one place that says it for every label).
     /// The engine moves it with the camera like any model, so it does not shimmer.</summary>
-    public sealed class ShipLabel
+    public sealed partial class ShipLabel
     {
         /// <summary>The empty part of a bar: pale over the dark of space (the round 3 mockup's track), so a bar half gone shows how much is gone.</summary>
         public static Color32 Track => new Color32(255, 255, 255, 36);
@@ -84,6 +84,9 @@ namespace GD.Core.View
         public Vector3 Position => go.transform.position;
         public Transform Transform => go.transform;
         public float BarHeight => hp.rectTransform.sizeDelta.y;
+        /// <summary>The two bars with their tracks (the tests read which stands above).</summary>
+        public RectTransform HpBar => (RectTransform)hp.transform.parent;
+        public RectTransform ShieldBar => (RectTransform)shield.transform.parent;
         /// <summary>The star in front of the name (null when the level's number shows instead, or nothing) and whether the level's number shows.</summary>
         public RankStar Badge => ranked ? star : null;
         public bool LevelShown => leveled;
@@ -135,13 +138,15 @@ namespace GD.Core.View
             canvas.renderMode = RenderMode.WorldSpace;
             root = (RectTransform)go.transform;
             root.pivot = new Vector2(.5f, 0f);   // the foot of the label is its anchor
+            room = go.AddComponent<CanvasGroup>();
+            room.blocksRaycasts = false; room.interactable = false;
             nameText = Kit.Text(root, "", 0, 0, Palette.White, look.Name, 0f, TextLook.Rim);
             tagText = Kit.Text(root, "", Width / 2f, 0, Palette.White, look.Tag, .5f, TextLook.Rim);
             tagText.gameObject.SetActive(false);
             bars = Kit.Rect("Bars", root, 0, 0, Width, 2 * look.BarH + look.Gap);
             float x = (Width - look.BarW) / 2f;
-            shield = Bar(x, 0, Palette.Of(BarKind.Shield));
-            hp = Bar(x, look.BarH + look.Gap, Palette.Of(BarKind.Hp));
+            hp = Bar(x, 0, Palette.Of(BarKind.Hp));
+            shield = Bar(x, look.BarH + look.Gap, Palette.Of(BarKind.Shield));
             bars.gameObject.SetActive(false);
             Layout();
         }
@@ -175,7 +180,6 @@ namespace GD.Core.View
             {
                 shieldless = i.Shield < 0f; shownShield = -2f; dirty = true;
                 shield.transform.parent.gameObject.SetActive(!shieldless);
-                ((RectTransform)hp.transform.parent).anchoredPosition = new Vector2((Width - look.BarW) / 2f, shieldless ? 0f : -(look.BarH + look.Gap));
             }
             if (barsOn) shield.color = i.Silk.a > 0 ? i.Silk : Palette.Of(BarKind.Shield);
             if (barsOn) { Fill(hp, i.Hp, ref shownHp); if (!shieldless) Fill(shield, i.Shield, ref shownShield); }

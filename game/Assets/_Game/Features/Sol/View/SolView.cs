@@ -144,8 +144,23 @@ namespace GD.Features.Sol.View
                     var c = chart[i];
                     bodies[i] = new SketchBody(c.Body.Name, c.Body.Type, !string.IsNullOrEmpty(c.Body.Station), c.Orbit, c.Angle);
                 }
-                hud.SystemHere(new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Hole = system.Star == "black hole", Bodies = bodies });   // the Map's chart of the whole system (decisions 2026-12-15)
+                var sketch = new SystemSketch { Id = system.Id, Name = system.Name, Middle = system.Middle, Radius = radius, Hole = system.Star == "black hole", Bodies = bodies };
+                var sun = BiggestSun();
+                if (sun != null && ColorUtility.TryParseHtmlString(sun.Core, out var core) && ColorUtility.TryParseHtmlString(sun.Corona, out var corona)) { sketch.StarCore = core; sketch.StarGlow = corona; }
+                hud.SystemHere(sketch);   // the Map's chart of the whole system (decisions 2026-12-15)
             }
+        }
+
+        /// <summary>The look of the biggest sun in the system's sky (of two, the one the eye takes for the system's), or null.</summary>
+        SunLook BiggestSun()
+        {
+            SunLook found = null;
+            var size = 0f;
+            foreach (var b in system.Backdrop)
+                if (b.Sun != null && b.Size > size)
+                    foreach (var l in view.Data.Get(SunLook.Topic()))
+                        if (l.Id == b.Sun) { found = l; size = b.Size; }
+            return found;
         }
 
         void LateUpdate() => Draw();

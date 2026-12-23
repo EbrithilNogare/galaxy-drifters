@@ -88,7 +88,7 @@ namespace GD.Features.Flight.Sim
         public static float WantedSpeed(float top, float distance, float approach) => Math.Min(top, distance * approach);
 
         /// <summary>What the place the ship is in allows of its top speed (Core's <see cref="Conditions.Speed"/>; a hot system: engines run slower), 1 in a normal place.</summary>
-        public static float SpeedFactor(World world, int id) => world.Conditions.Has(id) ? world.Conditions.Get(id).Speed : 1f;
+        public static float SpeedFactor(World world, int id) => Conditions.SpeedOf(world, id);
 
         /// <summary>The ship's top speed in cells a second: what the fitting says, or else the class's with a standard engine; times <see cref="SpeedFactor"/>.</summary>
         float Top(World world, int id)

@@ -11,7 +11,8 @@ namespace GD.Features.Daily.View
 {
     /// <summary>The daily reward's View (docs/design/08-progress.md → Daily reward): tells the Sim what calendar day it is on the player's own clock (<see cref="DailyFeature.DayOf"/>: on the first look at a Sim, and when midnight passes
     /// while the game runs; never to a frozen clock, so scenarios and pictures are not touched) and shows the panel (<see cref="DailyPanel"/>) while a reward waits: a Take key sends <see cref="DailyFeature.Take"/>, and when the Sim has paid
-    /// the panel stays a moment showing the day done and what it gave. The panel does not pause the game, and a start that finds the reward still waiting shows it again. Own canvas above the HUD; reads the state afresh every frame.</summary>
+    /// the panel stays a moment showing the day done and what it gave. Its cross closes it: while the reward still waits a key with a dot stands in its place and opens it again (for that day; a new day or a new start shows the panel).
+    /// The panel does not pause the game, and a start that finds the reward still waiting shows it again. Own canvas above the HUD; reads the state afresh every frame.</summary>
     [DefaultExecutionOrder(150)]
     public sealed class DailyView : MonoBehaviour
     {
@@ -31,7 +32,10 @@ namespace GD.Features.Daily.View
         long reportedDay = -1;
         float nextPoll;
         int shownPlace;
-        bool shownTaken;
+        bool shownTaken, shownClosed;
+        Simulation closedSim;   // the game and the day whose card the player closed
+        long closedDay;
+        UiButton closedKey;
         float thanksUntil;
         int thanksPlace;
         DailyCard card;
@@ -40,6 +44,9 @@ namespace GD.Features.Daily.View
         public bool Showing => card.Card;
         /// <summary>The Take key, or null when nothing waits (or the reward was just taken).</summary>
         public UiButton TakeKey => card.Take;
+        /// <summary>The card's cross (null when the card is not shown) and the key that stands for a closed card (null while there is none).</summary>
+        public UiButton CrossKey => card.Cross;
+        public UiButton ClosedKey => closedKey;
         /// <summary>The panel's card (null when it is not shown) and the canvas it stands in.</summary>
         public RectTransform CardRect => card.Card ? card.Card.rectTransform : null;
         public UiRoot Root => root;
@@ -94,7 +101,18 @@ namespace GD.Features.Daily.View
             bool thanks = thanksUntil > 0f && Time.unscaledTime < thanksUntil;
             if (thanksUntil > 0f && !thanks) thanksUntil = 0f;
             var want = waiting ? place : thanks ? thanksPlace : 0;
-            if (want != shownPlace || thanks != shownTaken) { shownPlace = want; shownTaken = thanks; Rebuild(); }
+            if (!waiting) closedSim = null;
+            var closed = waiting && closedSim == sim && closedDay == state.Value.Seen;
+            if (want != shownPlace || thanks != shownTaken || closed != shownClosed) { shownPlace = want; shownTaken = thanks; shownClosed = closed; Rebuild(); }
+        }
+
+        /// <summary>The card's cross: the card goes, and if its reward still waits the key stands for it (drawn at the next look).</summary>
+        void Close()
+        {
+            var sim = view.Driver.Sim;
+            var state = sim == null ? null : DailyFeature.Of(sim.World, view.Player);
+            if (!state.HasValue) return;
+            closedSim = sim; closedDay = state.Value.Seen; thanksUntil = 0f;
         }
 
         /// <summary>Draws the panel's canvas through a camera at this size (the editor's pictures).</summary>
@@ -112,10 +130,12 @@ namespace GD.Features.Daily.View
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
             card = default;
+            closedKey = null;
             view.Hud.Bottom(Bottom, 0f);
             if (shownPlace <= 0) return;
-            card = DailyPanel.Build(root, tuning, shownPlace, shownTaken, view.Hud.TapMin, () => view.Driver.Sim?.Send(new Command(DailyFeature.Take, view.Player)));
-            var rt = card.Card.rectTransform;
+            if (shownClosed) closedKey = DailyPanel.Closed(root, view.Hud.TapMin, () => closedSim = null);
+            else card = DailyPanel.Build(root, tuning, shownPlace, shownTaken, view.Hud.TapMin, () => view.Driver.Sim?.Send(new Command(DailyFeature.Take, view.Player)), Close);
+            var rt = shownClosed ? (RectTransform)closedKey.transform : card.Card.rectTransform;
             rt.anchoredPosition += new Vector2(0f, view.Hud.BottomUnder(Bottom));   // over the panels said before it (none today)
             view.Hud.Bottom(Bottom, root.Height + rt.anchoredPosition.y);   // from its top to the screen's bottom
         }

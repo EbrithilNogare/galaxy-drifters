@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GD.Features.Daily.Editor
 {
     /// <summary>The daily reward's pictures for <c>node tools/unity.js shot</c>, over the game with its HUD: day 3 on a desktop (out/unity/daily.png) and on a phone (daily-phone.png), day 12, past the row, where the longest amount (100) is
-    /// the one to take (daily-late.png, daily-late-phone.png), and day 3 just taken (daily-taken.png). The days are walked through the Sim's own commands, as the View would send them.</summary>
+    /// the one to take (daily-late.png, daily-late-phone.png), day 3 just taken (daily-taken.png) and the panel closed, its key left (daily-closed.png, daily-closed-phone.png). The days are walked through the Sim's own commands, as the View would send them.</summary>
     public static class DailyShot
     {
         [SnapshotShot(14)]
@@ -33,6 +33,9 @@ namespace GD.Features.Daily.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "daily-taken", h => Show(h, view, 1920, 1080, false));
                 day = Reach(root, day, 12);
                 Both(root, cam, hud, view, "daily-late", "daily-late-phone");
+                view.CrossKey.Button.onClick.Invoke();
+                view.Refresh();
+                Both(root, cam, hud, view, "daily-closed", "daily-closed-phone");
             });
             Send(root, DailyFeature.DebugReset);
             view.Refresh();

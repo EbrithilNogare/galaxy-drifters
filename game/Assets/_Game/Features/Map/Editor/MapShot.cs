@@ -113,6 +113,37 @@ namespace GD.Features.Map.Editor
             });
         }
 
+        /// <summary>Other systems' charts (out/unity/map-sky-*.png): the Narrows with its ice lane, red dwarf and the course to the arc home, and the Kilns under their blue giant; each on a desktop and on a phone.
+        /// The game is built afresh there from a save.</summary>
+        [SnapshotShot(211)]
+        public static void Skies(GameRoot old, Camera oldCam)
+        {
+            foreach (var system in new[] { "narrows", "kilns" })
+            {
+                EditorSceneManager.OpenScene(ProjectSetup.BootScene);
+                var root = Object.FindAnyObjectByType<GameRoot>();
+                typeof(GameRoot).GetField("carried", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, new SaveData { System = system, Level = 11 });
+                var cam = root.Show();
+                root.Driver.Freeze();
+                root.Driver.Step(2);
+                var hud = Object.FindAnyObjectByType<HudView>();
+                if (!hud) { Debug.LogError("Snapshot: the game in " + system + " has no HudView"); return; }
+                if (system == "narrows")
+                {
+                    var sim = root.Driver.Sim;
+                    var home = hud.Slots.JumpCourse(sim, 1, "sol");
+                    if (home.HasValue) sim.Send(new Command(Commands.MoveTo, 1, home.Value));
+                    root.Driver.Step(30);
+                }
+                HudShot.Crisp(() =>
+                {
+                    HudShot.Take(root, cam, hud, 1920, 1080, false, "map-sky-" + system, h => Show(h, "System"));
+                    HudShot.Take(root, cam, hud, 844, 390, true, "map-phone-sky-" + system, h => Show(h, "System"));
+                    hud.Close();
+                });
+            }
+        }
+
         static MapScreen Screen(HudView hud) => hud.FrameRoot.GetComponentInChildren<MapScreen>();
 
         /// <summary>Drags the universe's canvas by <paramref name="by"/> units (x right, y down), as far as the screen lets it.</summary>

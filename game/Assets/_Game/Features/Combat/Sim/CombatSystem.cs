@@ -193,6 +193,7 @@ namespace GD.Features.Combat.Sim
             f.Quiet++;
             var drain = world.Conditions.Has(id) ? world.Conditions.Get(id).ShieldDrain : 0f;
             if (f.Silk) Spin(ref f);
+            else if (drain > 0f && world.Npcs.Has(id)) f.Shield = f.ShieldMax = 0f;   // who lives in radiation has no shield left
             else if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
             else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
             if (f.Quiet >= quietTicks && f.Hp < f.HpMax) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * boost * Simulation.Dt);

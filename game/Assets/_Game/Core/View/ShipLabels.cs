@@ -93,6 +93,7 @@ namespace GD.Core.View
             label.Set(info);
             var p = Front(foot, radius + Push);
             label.Place(p, cam.transform.rotation, Unit(p));
+            label.Note(cam, at, radius);
         }
 
         /// <summary>How far a ship reaches from its middle, in cells, at any heading: the farthest corner of the boxes of its drawn parts (height too), at least 2. A label's foot stands this far up the screen from the ship, so it clears the hull whichever way it turns.
@@ -123,7 +124,7 @@ namespace GD.Core.View
             Label(id, model.position, reach.Radius, info);
         }
 
-        /// <summary>The frame's end: labels of ships that were not asked for are gone.</summary>
+        /// <summary>The frame's end: labels of ships that were not asked for are gone, and the others give way where ships fly close (<see cref="ShipLabel.GiveWay"/>).</summary>
         public void End()
         {
             foreach (var pair in reaches) if (pair.Value.Stamp != frame) gone.Add(pair.Key);
@@ -132,6 +133,7 @@ namespace GD.Core.View
             foreach (var pair in labels) if (pair.Value.Stamp != frame) gone.Add(pair.Key);
             foreach (var id in gone) { labels[id].Destroy(); labels.Remove(id); }
             gone.Clear();
+            foreach (var l in labels.Values) if (l.Active) l.GiveWay();
         }
 
         void Clear()

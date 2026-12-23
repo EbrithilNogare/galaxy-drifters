@@ -2,8 +2,10 @@
    (no option)        serves out/build/web (npm run unity -- build-web-dev) with Unity's headers; Chromium uses the PC's graphics card
    <scenario.json>    (npm run play -- <scenario>) also runs the scenario in the dev build through window.gd.runScenario (the C# interpreter of
                       DevTools/Scenarios), phone and desktop each: out/play/<name>/<shot>-<snapshot>.png, state-<snapshot>.json, console.log, result.json;
-                      exit 1 on a failed expectation, a page error, a phone and a desktop run that end in different Sim hashes, or a
-                      snapshot with "differs" whose picture is the same as the earlier one's (under 0.1% of the pixels changed)
+                      exit 1 on a failed expectation, a page error, a phone and a desktop run that end in different Sim hashes, a
+                      snapshot with "differs" whose picture is the same as the earlier one's (under 0.1% of the pixels changed), or a
+                      snapshot in flight (after a command that flies the ship, no screen open) whose centre is dark: the camera lost the ship (under 3% of
+                      the middle square, a fifth of the height, is lit). result.json names this file's content id and its thresholds
    --svg <files>      no game: turns SVG maps (npm run sim -- <scenario> writes them) into PNGs next to them, to look at
    --swiftshader      Chromium draws in software, the way it must in the cloud (these 3 flags, or WebGL draws black)
    --build <run-id>   serves the web artifact of a GitHub run instead (gh run download, into out/build/run-<id>/, kept)
@@ -14,7 +16,7 @@
    and 10 frames; without it (release) until the picture is calm. Either way the game must log its "data_ok" line (App/View/GameData.cs).
    A shot is black when under 1% of the canvas (0.2% once gd.ready said the game runs) has a pixel brighter than 40 of 255. WebGL that fails shows a pure black canvas or the page's
    dark grey (35,31,32); a drawn frame, even a dark one, has a lit ship or stars well above 1%. Exit 1 when a shot is black or the page threw. */
-const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), { spawnSync } = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), crypto = require('node:crypto'), { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), args = process.argv.slice(2);
 const soft = args.includes('--swiftshader'), runId = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
@@ -34,9 +36,11 @@ const SHOTS = sizes ? (sizes === 'ui' ? UI_SIZES : sizes).split(',').map(sizeSho
     userAgent: PHONE }, // a phone, as the page sees it: touch, 3x
   { name: 'desktop', viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
 ];
-const TIMEOUT = 60000, BRIGHT = 40, MIN_LIT = 0.01, MIN_LIT_READY = 0.002, CALM = 3, MIN_DIFF = 0.001;
+const TIMEOUT = 60000, BRIGHT = 40, MIN_LIT = 0.01, MIN_LIT_READY = 0.002, CALM = 3, MIN_DIFF = 0.001, CENTRE = 0.2, MIN_CENTRE = 0.03;
 // MIN_LIT_READY: with the TestBridge, gd.ready already says the game runs, so the small Nano and the stars (0.6% lit) count as drawn (user, 2026-12-10).
 // MIN_DIFF: a snapshot with "differs" changes at least 0.1% of the pixels.
+// CENTRE, MIN_CENTRE: the camera keeps the ship in the middle, so the middle square (side: 20% of the canvas's height) of a flight picture is lit
+// by the ship, the smallest one 4% and more; stars alone light under 1%. A planet behind the middle can hide a lost ship from this check.
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm', '.data': 'application/octet-stream', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 
 function findIndex(dir) { // the folder holding index.html, however deep the artifact put it
@@ -157,10 +161,47 @@ async function drawMaps(files) {
   await browser.close();
 }
 
+/** This file and its thresholds, for result.json: evidence made by a changed tool shows. The id is the one the repository gives this content. */
+function toolStamp() {
+  const text = Buffer.from(fs.readFileSync(__filename, 'utf8').replace(/\r\n/g, '\n'));
+  return { file: 'tools/play.js', blob: crypto.createHash('sha1').update(`blob ${text.length}\0`).update(text).digest('hex'),
+    thresholds: { TIMEOUT, BRIGHT, MIN_LIT, MIN_LIT_READY, CALM, MIN_DIFF, CENTRE, MIN_CENTRE } };
+}
+
+/** Which snapshots show the ship in flight: a command that flies it (move.*, pickup.take) came before and no menu screen is open (a step's "screen" opens one, "" closes it;
+    the game opens the Garage by itself when a ship is lost). Returns a function of (name, state), called once per snapshot in order. */
+function flights(scenario) {
+  let steps = [];
+  try { steps = JSON.parse(scenario.text).steps || []; } catch { /* the interpreter says what is wrong with it */ }
+  const moved = Math.min(...steps.filter(s => /^(move\.|pickup\.take)/.test(s.command?.type)).map(s => s.at));
+  let open = false;
+  return (name, state) => {
+    const step = steps.find(s => s.snapshot === name);
+    if (typeof step?.screen === 'string') open = step.screen !== '';
+    if (state?.entities?.find(e => e.id === 1)?.shipsLost?.length) open = true;
+    return !open && step?.at > moved;
+  };
+}
+
+/** The share of lit pixels in the middle square of the canvas. */
+async function centre(tool, page, png, scale) {
+  const box = await page.locator('#unity-canvas').boundingBox(), side = Math.min(box.width, box.height * CENTRE);
+  return (await analyse(tool, png, { x: box.x + (box.width - side) / 2, y: box.y + (box.height - side) / 2, width: side, height: side }, scale)).lit;
+}
+
 /** Plays the scenario in the page (gd.runScenario, the C# interpreter): one PNG per snapshot, state JSON from the first shot. Returns the run's summary. */
-async function playScenario(page, shot, scenario, out, result, note) {
+async function playScenario(tool, page, shot, scale, scenario, out, result, note) {
+  const flying = flights(scenario);
   await page.exposeFunction('__gdSnapshot', async snap => {
-    await page.screenshot({ path: path.join(out, `${shot}-${snap.name}.png`) });
+    const png = await page.screenshot({ path: path.join(out, `${shot}-${snap.name}.png`) });
+    if (flying(snap.name, snap.state)) {
+      const lit = await centre(tool, page, png, scale), ok = lit >= MIN_CENTRE;
+      (result.centre ||= []).push({ shot, snapshot: snap.name, lit: +lit.toFixed(4), ok });
+      if (!ok) {
+        const why = `${snap.name}: only ${(lit * 100).toFixed(1)}% of the centre is lit (needs ${MIN_CENTRE * 100}%): the ship is not in the middle of the picture`;
+        result.errors++; note(`[${shot}] ${why}`); console.error(`${shot}: ${why}`);
+      }
+    }
     if (shot === SHOTS[0].name) fs.writeFileSync(path.join(out, `state-${snap.name}.json`), JSON.stringify(snap.state, null, 2) + '\n');
     console.log(`${shot}: snapshot ${snap.name} at tick ${snap.tick}`);
   });
@@ -196,7 +237,7 @@ async function main() {
     return gl ? (i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : 'webgl2 (name hidden)') : 'no webgl2';
   });
   console.log(`serving ${path.relative(root, dir)} at ${url}\nWebGL: ${gpu}`);
-  const result = { build: path.relative(root, dir), mode: soft ? 'swiftshader' : 'gpu', webgl: gpu, shots: [], errors: 0 }, runs = [];
+  const result = { tool: toolStamp(), build: path.relative(root, dir), mode: soft ? 'swiftshader' : 'gpu', webgl: gpu, shots: [], errors: 0 }, runs = [];
   if (!soft && /swiftshader|llvmpipe|no webgl/i.test(gpu)) { result.errors++; console.error('no graphics card: Chromium fell back to software (use --swiftshader on a machine without one)'); }
   for (const s of SHOTS) {
     const { name, ...opts } = s;
@@ -225,7 +266,7 @@ async function main() {
         const state = await page.evaluate(() => window.gd.state());
         fs.writeFileSync(path.join(out, `${name}-state.json`), JSON.stringify(state, null, 2) + '\n');
         console.log(`${name}: gd.state() = ${JSON.stringify(state)}`);
-        if (scenario) { const run = await playScenario(page, name, scenario, out, result, note); if (run) runs.push({ shot: name, ...run }); }
+        if (scenario) { const run = await playScenario(tool, page, name, opts.deviceScaleFactor, scenario, out, result, note); if (run) runs.push({ shot: name, ...run }); }
         break;
       }
       stats = await analyse(tool, await page.screenshot({ clip: box }), { x: 0, y: 0, width: box.width, height: box.height }, opts.deviceScaleFactor);

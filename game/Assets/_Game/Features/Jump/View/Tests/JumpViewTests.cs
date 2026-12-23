@@ -75,6 +75,30 @@ namespace GD.Features.Jump.View.Tests
         }
 
         [Test]
+        public void TheKeyJStartsAndStopsTheChargeAsTheJumpKeyDoesAndOnlyWhileThatKeyIsThere()
+        {
+            var sim = root.Driver.Sim;
+            sim.Send(new Command(JumpFeature.DebugGrant, 1));
+            root.Driver.Step(1);
+            bool Charging() => (JumpFeature.StateOf(sim.World, 1) ?? default).Charging;
+            void J() { view.PressKey(); root.Driver.Step(1); view.Refresh(); }
+            view.Refresh();
+            J();
+            Assert.That((view.Key, Charging(), (JumpFeature.StateOf(sim.World, 1) ?? default).Notices), Is.EqualTo(((UI.UiButton)null, false, 0)), "outside an arc there is no key, and J does nothing");
+            InTheArc(jumps.Gates[0].Degrees);
+            J();
+            Assert.That(Charging(), Is.True, "J starts the charge");
+            J();
+            Assert.That(Charging(), Is.False, "and stops it");
+            var hud = Object.FindAnyObjectByType<HudView>();
+            hud.Draw();
+            hud.Open("Map");
+            hud.Draw();
+            J();
+            Assert.That(Charging(), Is.False, "an open screen covers the key: J does nothing");
+        }
+
+        [Test]
         public void TheHolesQuestionShowsWhileTheSimAsksAndItsKeysSendTheAnswers()
         {
             Assert.That(Hole(100f).Asking, Is.False);

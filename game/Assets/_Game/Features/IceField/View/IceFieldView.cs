@@ -33,6 +33,8 @@ namespace GD.Features.IceField.View
             self.height = HeightTuning.Of(view.Data).Rock;
             self.set = Resources.Load<ModelSet>(Models);
             if (!self.set) Debug.LogError($"IceField: Resources/{Models}.asset is missing: run IceSetup (Features/IceField/Editor)");
+            foreach (var lane in view.Data.Get(IceLane.Topic()))   // the Map draws the lanes on its chart
+                if (ColorUtility.TryParseHtmlString(lane.Tint, out var tint)) view.Hud.Lane(new LaneSketch(lane.System, lane.From, lane.To, lane.Width, tint));
             self.Draw();
             return self;
         }
