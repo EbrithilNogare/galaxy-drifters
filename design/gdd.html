@@ -70,6 +70,9 @@ td:first-child{min-width:7em}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:20px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .card img{display:block;width:100%;height:auto;background:#04070a}
+.cards.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.card .pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;padding:0}
+.card .pair img{aspect-ratio:4/3;object-fit:contain}
 .card div{padding:10px 14px 12px}
 .card b{display:block;font-size:17px}
 .card span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:2px}
@@ -91,7 +94,7 @@ td:first-child{min-width:7em}
   section.doc{margin-top:54px}
   .part.planned{padding:12px 14px 8px}
 }
-@media (max-width:600px){body{font-size:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card b{font-size:15px}.card div{padding:8px 10px 10px}.card span{font-size:12.5px}.shots{grid-template-columns:1fr}}
+@media (max-width:600px){body{font-size:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards.two{grid-template-columns:1fr}.card b{font-size:15px}.card div{padding:8px 10px 10px}.card span{font-size:12.5px}.shots{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <body>
@@ -213,11 +216,18 @@ td:first-child{min-width:7em}
 
   /* ---------- the sections of the data: the 11 ship classes, the roadmap, the open questions ---------- */
   const n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
+  const shot = (file, name) => '<a href="renders/spec/' + file + '.webp" target="_blank" rel="noopener"><img src="renders/spec/' + file + '.webp" alt="' + esc(name) + '" loading="lazy"></a>';
+  function stationsHtml() {
+    const all = (G.systems || []).flatMap(s => (s.stations || []).map(x => ({ name: x.name, model: x.model, at: s.name })));
+    if (!all.length) return '';
+    return '<section class="doc" id="stations-built"><header><p class="kick">data/systems.json</p><h2>Models: the ' + all.length + ' stations</h2><p>Every station that stands in the game, from above, as you fly over it.</p></header><div class="cards">' +
+      all.map(x => '<div class="card">' + shot(x.model + '_top', x.name) + '<div><b>' + esc(x.name) + '</b><span>' + esc(x.at) + '</span></div></div>').join('') + '</div></section>';
+  }
   function shipsHtml() {
     const ships = G.ships || [];
     if (!ships.length) return '';
-    return '<section class="doc" id="classes"><header><p class="kick">data/ships.json</p><h2>Models: the ' + ships.length + ' ship classes</h2><p>Every class is a Blender model built by the recipe; seen from above the model is the plan of its grid. Numbers: floors × inner grid, engine slots, laser slots.</p></header><div class="cards">' +
-      ships.map(s => '<div class="card"><a href="renders/spec/' + s.id + '_q.webp" target="_blank" rel="noopener"><img src="renders/spec/' + s.id + '_q.webp" alt="' + esc(s.name) + '" loading="lazy"></a><div><b>' + esc(s.name) + '</b><span>' +
+    return '<section class="doc" id="classes"><header><p class="kick">data/ships.json</p><h2>Models: the ' + ships.length + ' ship classes</h2><p>Every class is a Blender model built by the recipe, outside and inside: the rooms are planned for the people who fly it, and the grid in the middle takes the modules. Numbers: floors × inner grid, engine slots, laser slots.</p></header><div class="cards two">' +
+      ships.map(s => '<div class="card"><div class="pair">' + shot(s.id + '_q', s.name) + shot(s.id + '_inside_top', s.name + ', deck 1 from above') + '</div><div><b>' + esc(s.name) + '</b><span>' +
         n(s.floors, 'floor') + ' · ' + s.w + '×' + s.h + ' cells · ' + n(s.engines, 'engine') + ' · ' + n(s.outer, 'laser') + '</span></div></div>').join('') + '</div></section>';
   }
   function roadmapHtml() {
@@ -235,8 +245,8 @@ td:first-child{min-width:7em}
   const docsEl = document.getElementById('docs'), extra = document.getElementById('extra'), nav = document.getElementById('nav');
   if (!DOCS.length) { docsEl.innerHTML = '<p class="err">design/design.gen.js is missing or empty: run node tools/docs.js</p>'; return; }
   docsEl.innerHTML = DOCS.map(docHtml).join('');
-  extra.innerHTML = shipsHtml() + roadmapHtml() + questionsHtml();
-  const links = DOCS.map(d => [d.id, d.title]).concat([['classes', 'Ship classes'], ['roadmap', 'Roadmap'], ['questions', 'Open questions']]);
+  extra.innerHTML = shipsHtml() + stationsHtml() + roadmapHtml() + questionsHtml();
+  const links = DOCS.map(d => [d.id, d.title]).concat([['classes', 'Ship classes'], ['stations-built', 'Stations'], ['roadmap', 'Roadmap'], ['questions', 'Open questions']]);
   nav.innerHTML = '<p class="brand">Galaxy Drifters</p><p class="sub">Design document</p>' +
     links.map(([id, t], k) => (k === DOCS.length ? '<hr>' : '') + '<a href="#' + id + '" data-id="' + id + '">' + esc(t) + '</a>').join('');
   // a picture much wider than tall takes the whole row (the screens); the rest sit side by side
