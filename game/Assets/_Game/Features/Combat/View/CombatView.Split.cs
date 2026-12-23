@@ -18,5 +18,17 @@ namespace GD.Features.Combat.View
             effects.Beam(start, hit, mine ? yours : theirs, now, (now - ship.Since) / Simulation.TickRate, shooter * 7 + 91, mine);
             effects.Impact(-shooter, toId, hit, away, radius, onShield, now);   // its own trail of sparks beside the first beam's
         }
+
+        readonly System.Collections.Generic.Dictionary<string, Color> sides = new System.Collections.Generic.Dictionary<string, Color>();
+
+        /// <summary>The colour of the beam of a ship that fights another side: its species' light.</summary>
+        Color SideOf(int shooter)
+        {
+            var npcs = view.Driver.Sim.World.Npcs;
+            var id = npcs.Has(shooter) ? npcs.Get(shooter).FoeId : null;
+            if (id == null || !foes.TryGetValue(id, out var foe)) return theirs;
+            if (!sides.TryGetValue(id, out var c)) { ColorUtility.TryParseHtmlString(foe.Color, out c); sides[id] = c = Color.Lerp(c, theirs, .15f); }
+            return c;
+        }
     }
 }

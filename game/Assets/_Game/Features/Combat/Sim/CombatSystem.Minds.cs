@@ -75,7 +75,7 @@ namespace GD.Features.Combat.Sim
                 return;
             }
             var seen = mind.Guard ? Seen(world, open, openCount, here, f.Sensors) : Seen(world, watched, watchedCount, here, f.Sensors);
-            if (seen == 0) { f.Alert = 0; return; }
+            if (seen == 0) { f.Alert = 0; War(world, id, ref f, here, sim.Tick); return; }
             if (++f.Alert <= alertTicks) return;   // the beat between seeing and attacking
             Attack(world, id, seen, ref f);
         }

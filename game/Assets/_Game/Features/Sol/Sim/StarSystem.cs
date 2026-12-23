@@ -237,6 +237,9 @@ namespace GD.Features.Sol.Sim
         /// <summary>The colours of a planet's model are multiplied by this (#rrggbb) after <see cref="Mute"/> took that share of their colour away (0 = as made, 1 = grey): planets stay dull so ships stand out. A sun has neither.</summary>
         public string Tint { get; }
         public float Mute { get; }
+        /// <summary>Optional: how a wreck in the sky lies, degrees: turned on the plane, and heeled over to one side (0: as the model stands).</summary>
+        public float Turn { get; }
+        public float Tilt { get; }
 
         internal Backdrop(Fields f)
         {
@@ -251,6 +254,9 @@ namespace GD.Features.Sol.Sim
             if (!(Size >= 1 && Size <= 400)) throw f.Bad("size", $"is {Size}, must be 1 to 400 cells across");
             if (f.Has("sun")) { Sun = f.String("sun"); return; }   // a sun: its look says how it is drawn
             Model = f.String("model"); Tint = f.String("tint"); Mute = f.Float("mute");
+            Turn = f.Has("turn") ? f.Float("turn") : 0f; Tilt = f.Has("tilt") ? f.Float("tilt") : 0f;
+            if (!(Turn >= 0f && Turn <= 360f)) throw f.Bad("turn", $"is {Turn}, must be 0 to 360");
+            if (!(Tilt >= 0f && Tilt <= 90f)) throw f.Bad("tilt", $"is {Tilt}, must be 0 to 90");
             if (Tint.Length != 7 || Tint[0] != '#' || !IsHex(Tint)) throw f.Bad("tint", $"is \"{Tint}\", must be #rrggbb");
             if (!(Mute >= 0 && Mute <= 1)) throw f.Bad("mute", $"is {Mute}, must be 0 to 1");
             if (Model.Length == 0) throw f.Bad("model", $"is empty");

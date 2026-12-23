@@ -1,3 +1,3 @@
 [
-  { "id": "default", "laserRange": 645, "rangeScale": [1, 1.3333], "enemyForgets": 3000, "forgetSeconds": 10, "sensorRange": 960, "alertSeconds": 1.5, "safeMargin": 160, "shieldPause": 5, "combatSeconds": 10, "hullRepair": 0.02, "beamOn": 1.0, "beamOff": 0.2, "keepShare": 0.6, "packReach": 1280, "shardReach": 400, "packPatience": 60, "wreckPerCell": 2, "wreckSize": 6, "explosionSeconds": 2.0, "shield": "shield", "lasers": ["laser"] }
+  { "id": "default", "laserRange": 645, "rangeScale": [1, 1.3333], "enemyForgets": 3000, "forgetSeconds": 10, "sensorRange": 960, "alertSeconds": 1.5, "safeMargin": 160, "shieldPause": 5, "combatSeconds": 10, "hullRepair": 0.02, "beamOn": 1.0, "beamOff": 0.2, "keepShare": 0.6, "packReach": 1280, "shardReach": 400, "warReach": 2400, "warDamage": 0.25, "packPatience": 60, "wreckPerCell": 2, "wreckSize": 6, "explosionSeconds": 2.0, "shield": "shield", "lasers": ["laser"] }
 ]

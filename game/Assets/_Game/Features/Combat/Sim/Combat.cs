@@ -113,6 +113,9 @@ namespace GD.Features.Combat.Sim
             return w;
         }
 
+        /// <summary>Half of every kind is lost (one piece: all of it).</summary>
+        public readonly void Halve() { for (int i = 0; i < Pieces.Length; i++) Pieces[i] /= 2; }
+
         /// <summary>All the pieces, of every kind.</summary>
         public readonly int Total { get { var t = 0; if (Pieces != null) foreach (var p in Pieces) t += p; return t; } }
 

@@ -31,6 +31,7 @@ namespace GD.Features.Sol.View
             model.transform.SetParent(parent, false);
             var extent = Mathf.Max(0.001f, MaxSide(model));
             model.transform.localScale = Vector3.one * (place.Size * squeeze / extent);
+            if (data.Turn != 0f || data.Tilt != 0f) model.transform.localRotation = Quaternion.Euler(0f, data.Turn, 0f) * Quaternion.Euler(0f, 0f, data.Tilt) * model.transform.localRotation;
             Dull(model, data.Tint, data.Mute);
             return new BackdropView(model.transform, place, squeeze);
         }

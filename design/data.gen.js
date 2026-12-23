@@ -497,6 +497,30 @@ window.GDD_DATA = {
      "archive": true
     },
     {
+     "id": "burn-1",
+     "system": "burn",
+     "x": 200,
+     "y": 210
+    },
+    {
+     "id": "burn-2",
+     "system": "burn",
+     "x": -180,
+     "y": 210
+    },
+    {
+     "id": "burn-3",
+     "system": "burn",
+     "x": -220,
+     "y": -200
+    },
+    {
+     "id": "burn-4",
+     "system": "burn",
+     "x": 250,
+     "y": -190
+    },
+    {
      "id": "trikk-1",
      "system": "trikk",
      "x": -250,
@@ -676,6 +700,8 @@ window.GDD_DATA = {
    "keepShare": 0.6,
    "packReach": 1280,
    "shardReach": 400,
+   "warReach": 2400,
+   "warDamage": 0.25,
    "packPatience": 60,
    "wreckPerCell": 2,
    "wreckSize": 6,
@@ -1006,6 +1032,7 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.3,
    "pack": "krett",
+   "fights": "wenna",
    "callSeconds": 12
   },
   {
@@ -1026,6 +1053,7 @@ window.GDD_DATA = {
    "hullGuns": true,
    "keep": 0.6,
    "pack": "krett",
+   "fights": "wenna",
    "callSeconds": 12
   },
   {
@@ -1044,7 +1072,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.95,
-   "pack": "wenna"
+   "pack": "wenna",
+   "fights": "krett"
   },
   {
    "id": "wenna_warship",
@@ -1063,7 +1092,8 @@ window.GDD_DATA = {
    ],
    "hullGuns": true,
    "keep": 0.9,
-   "pack": "wenna"
+   "pack": "wenna",
+   "fights": "krett"
   },
   {
    "id": "oru",
@@ -4403,6 +4433,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "burn",
+   "system": "burn",
+   "rimGap": 50,
+   "count": 40,
+   "beltRadius": 215,
+   "beltShare": 0.7,
+   "ores": [
+    "cryonite",
+    "quartz"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -5473,6 +5525,22 @@ window.GDD_DATA = {
    "ore": "cryonite",
    "x": 100,
    "y": -35,
+   "rich": 2
+  },
+  {
+   "id": "burn-1",
+   "system": "burn",
+   "ore": "quartz",
+   "x": 330,
+   "y": 55,
+   "rich": 2
+  },
+  {
+   "id": "burn-2",
+   "system": "burn",
+   "ore": "cryonite",
+   "x": 325,
+   "y": -20,
    "rich": 2
   }
  ],
@@ -9599,6 +9667,601 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "krett_scout",
      "home": "pack-east"
+    }
+   ],
+   "encounters": []
+  },
+  {
+   "id": "burn",
+   "name": "The Burn",
+   "star": "red dwarf",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Scoria",
+     "type": "rocky",
+     "au": 1.1,
+     "period": 133.2,
+     "l0": 250,
+     "e": 0.04,
+     "peri": 20
+    },
+    {
+     "name": "The Slag",
+     "type": "belt",
+     "au": 2.6
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 360,
+   "startY": 20,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 440,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "backdrop": [
+    {
+     "id": "sun",
+     "sun": "red-dwarf",
+     "layer": "planets",
+     "x": -70,
+     "y": 36,
+     "depth": 190,
+     "size": 24
+    },
+    {
+     "id": "scoria",
+     "body": "Scoria",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 88,
+     "y": 34,
+     "depth": 150,
+     "size": 11,
+     "tint": "#6a4a44",
+     "mute": 0.55
+    },
+    {
+     "id": "hulk-1",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": 338,
+     "y": 41,
+     "depth": 13,
+     "size": 17,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 231,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-2",
+     "model": "wenna_scout",
+     "layer": "hole",
+     "x": 354,
+     "y": 37,
+     "depth": 16,
+     "size": 4,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 238,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-3",
+     "model": "krett_warship",
+     "layer": "hole",
+     "x": 368,
+     "y": 34,
+     "depth": 10,
+     "size": 12,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 260,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-4",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": 366,
+     "y": -2,
+     "depth": 10,
+     "size": 16,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 97,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-5",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 335,
+     "y": 45,
+     "depth": 10,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 262,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-6",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 348,
+     "y": 42,
+     "depth": 7,
+     "size": 7,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 322,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-7",
+     "model": "wenna_boss",
+     "layer": "hole",
+     "x": 200,
+     "y": 186,
+     "depth": 10,
+     "size": 21,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 95,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-8",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 208,
+     "y": 202,
+     "depth": 10,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 228,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-9",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 174,
+     "y": 229,
+     "depth": 7,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 72,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-10",
+     "model": "wenna_warship",
+     "layer": "hole",
+     "x": 166,
+     "y": 219,
+     "depth": 10,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 275,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-11",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 231,
+     "y": 187,
+     "depth": 7,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 304,
+     "tilt": 28
+    },
+    {
+     "id": "hulk-12",
+     "model": "wenna_warship",
+     "layer": "hole",
+     "x": 177,
+     "y": 195,
+     "depth": 7,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 231,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-13",
+     "model": "krett_boss",
+     "layer": "hole",
+     "x": -185,
+     "y": 224,
+     "depth": 16,
+     "size": 21,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 332,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-14",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": -214,
+     "y": 197,
+     "depth": 16,
+     "size": 16,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 319,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-15",
+     "model": "wenna_warship",
+     "layer": "hole",
+     "x": -198,
+     "y": 215,
+     "depth": 7,
+     "size": 12,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 270,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-16",
+     "model": "wenna_scout",
+     "layer": "hole",
+     "x": -206,
+     "y": 203,
+     "depth": 10,
+     "size": 4,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 30,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-17",
+     "model": "krett_scout",
+     "layer": "hole",
+     "x": -207,
+     "y": 192,
+     "depth": 10,
+     "size": 4,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 97,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-18",
+     "model": "wenna_scout",
+     "layer": "hole",
+     "x": -155,
+     "y": 228,
+     "depth": 13,
+     "size": 4,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 307,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-19",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": -220,
+     "y": -176,
+     "depth": 13,
+     "size": 16,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 237,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-20",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": -201,
+     "y": -215,
+     "depth": 7,
+     "size": 15,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 225,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-21",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": -203,
+     "y": -179,
+     "depth": 13,
+     "size": 15,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 100,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-22",
+     "model": "wenna_carrier",
+     "layer": "hole",
+     "x": -195,
+     "y": -219,
+     "depth": 7,
+     "size": 15,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 119,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-23",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": -189,
+     "y": -216,
+     "depth": 13,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 255,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-24",
+     "model": "wenna_scout",
+     "layer": "hole",
+     "x": -230,
+     "y": -189,
+     "depth": 7,
+     "size": 4,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 339,
+     "tilt": 0
+    },
+    {
+     "id": "hulk-25",
+     "model": "krett_carrier",
+     "layer": "hole",
+     "x": 245,
+     "y": -209,
+     "depth": 16,
+     "size": 17,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 234,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-26",
+     "model": "wenna_warship",
+     "layer": "hole",
+     "x": 278,
+     "y": -188,
+     "depth": 10,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 208,
+     "tilt": 36
+    },
+    {
+     "id": "hulk-27",
+     "model": "krett_worker",
+     "layer": "hole",
+     "x": 238,
+     "y": -203,
+     "depth": 16,
+     "size": 7,
+     "tint": "#5c5450",
+     "mute": 0.75,
+     "turn": 42,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-28",
+     "model": "krett_warship",
+     "layer": "hole",
+     "x": 251,
+     "y": -173,
+     "depth": 16,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 161,
+     "tilt": 12
+    },
+    {
+     "id": "hulk-29",
+     "model": "wenna_warship",
+     "layer": "hole",
+     "x": 241,
+     "y": -194,
+     "depth": 7,
+     "size": 12,
+     "tint": "#54555c",
+     "mute": 0.75,
+     "turn": 262,
+     "tilt": 20
+    },
+    {
+     "id": "hulk-30",
+     "model": "wenna_worker",
+     "layer": "hole",
+     "x": 214,
+     "y": -168,
+     "depth": 10,
+     "size": 7,
+     "tint": "#4a4a52",
+     "mute": 0.75,
+     "turn": 15,
+     "tilt": 0
+    }
+   ],
+   "homes": [
+    {
+     "id": "krett-north",
+     "x": -63,
+     "y": 327,
+     "radius": 14
+    },
+    {
+     "id": "wenna-north",
+     "x": -17,
+     "y": 333,
+     "radius": 14
+    },
+    {
+     "id": "krett-west",
+     "x": -331,
+     "y": -13,
+     "radius": 14
+    },
+    {
+     "id": "wenna-west",
+     "x": -329,
+     "y": 33,
+     "radius": 14
+    },
+    {
+     "id": "krett-south",
+     "x": 83,
+     "y": -326,
+     "radius": 14
+    },
+    {
+     "id": "wenna-south",
+     "x": 37,
+     "y": -334,
+     "radius": 14
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-north"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "krett_warship",
+     "home": "krett-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-west"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "wenna-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "krett-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "wenna-south"
     }
    ],
    "encounters": []

@@ -39,6 +39,7 @@ namespace GD.Features.Combat.Sim
         void Count(Simulation sim, int id, ref Fighter f)
         {
             var world = sim.World;
+            if (!world.Ships.Has(f.Target)) return;   // against the other side nobody is called
             if (f.Call == HasCalled || f.Away != 0 || PackOf(world, id) is not { } foe || foe.CallSeconds <= 0f) return;
             if (++f.Call < Ticks(foe.CallSeconds)) return;
             var here = world.Bodies.Get(id).Pos;

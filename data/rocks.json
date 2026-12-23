@@ -78,5 +78,7 @@
   { "id": "trikk-1", "system": "trikk", "ore": "aurelite", "x": -45, "y": 335, "rich": 1.75 },
   { "id": "trikk-2", "system": "trikk", "ore": "copper", "x": -40, "y": 385, "rich": 1.75 },
   { "id": "swallow-1", "system": "swallow", "ore": "aurelite", "x": 105, "y": 30, "rich": 2.0 },
-  { "id": "swallow-2", "system": "swallow", "ore": "cryonite", "x": 100, "y": -35, "rich": 2.0 }
+  { "id": "swallow-2", "system": "swallow", "ore": "cryonite", "x": 100, "y": -35, "rich": 2.0 },
+  { "id": "burn-1", "system": "burn", "ore": "quartz", "x": 330, "y": 55, "rich": 2.0 },
+  { "id": "burn-2", "system": "burn", "ore": "cryonite", "x": 325, "y": -20, "rich": 2.0 }
 ]

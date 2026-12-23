@@ -42,6 +42,9 @@ namespace GD.Features.Combat.Sim
         public float KeepShare { get; }
         /// <summary>The ships of one pack (<see cref="Foe.Pack"/>) within this many pixels of each other hunt together; a pack that was called may fly <see cref="PackPatience"/> seconds before it forgets whom it was called for.</summary>
         public float PackReach { get; }
+        /// <summary>Two sides at war (docs/design/04-combat-death.md → Two sides) fight only while a player's ship is within <see cref="WarReach"/> (pixels); they hurt each other with <see cref="WarDamage"/> of their damage, so a battle lasts.</summary>
+        public float WarReach { get; }
+        public float WarDamage { get; }
         /// <summary>How far from the enemy it hits (px) the beam of a Shard Laser jumps to a second one.</summary>
         public float ShardReach { get; }
         public float PackPatience { get; }
@@ -60,6 +63,7 @@ namespace GD.Features.Combat.Sim
             BeamOn = Min(f, "beamOn", 0.1f, 30); BeamOff = Min(f, "beamOff", 0, 30); ForgetSeconds = Min(f, "forgetSeconds", 0, 600); Shield = f.String("shield"); Lasers = f.Strings("lasers");
             SensorRange = Min(f, "sensorRange", 1, 100000); AlertSeconds = Min(f, "alertSeconds", 0, 30); SafeMargin = Min(f, "safeMargin", 0, 10000);
             KeepShare = Min(f, "keepShare", 0.05f, 1); WreckPerCell = Min(f, "wreckPerCell", 0.5f, 10); WreckSize = Min(f, "wreckSize", 0.5f, 100); ExplosionSeconds = Min(f, "explosionSeconds", 0, 10);
+            WarReach = Min(f, "warReach", 1, 100000); WarDamage = Min(f, "warDamage", 0.01f, 1);
             ShardReach = Min(f, "shardReach", 1, 100000); PackReach = Min(f, "packReach", 1, 100000); PackPatience = Min(f, "packPatience", 0, 600);
             var scale = f.Floats("rangeScale");
             if (scale.Length != 2 || !(scale[0] > 0) || !(scale[1] >= scale[0]) || scale[1] > 10) throw f.Bad("rangeScale", $"must be two numbers, the reach at level 1 and at the top level (times laserRange), above 0, the second at least the first, at most 10");
@@ -130,6 +134,8 @@ namespace GD.Features.Combat.Sim
         /// <summary>The kind of pack it flies in (the key "pack"; null: it fights alone), and after how many seconds of hunting its pack calls the next (the key "callSeconds"; 0: never).</summary>
         public string Pack { get; }
         public float CallSeconds { get; }
+        /// <summary>The kind of pack it is at war with (the key "fights", a "pack" of other foes; null: nobody): it attacks those it sees, while a player is near enough to watch (<see cref="CombatTuning.WarReach"/>).</summary>
+        public string Fights { get; }
 
         public Foe(Fields f)
         {
@@ -141,6 +147,8 @@ namespace GD.Features.Combat.Sim
             if (Pack != null && Pack.Length == 0) throw f.Bad("pack", $"is empty");
             if (f.Has("callSeconds")) CallSeconds = f.Float("callSeconds");
             if (!(CallSeconds >= 0 && CallSeconds <= 600)) throw f.Bad("callSeconds", $"is {CallSeconds}, must be 0 to 600");
+            if (f.Has("fights")) Fights = f.String("fights");
+            if (Fights != null && (Fights.Length == 0 || Fights == Pack)) throw f.Bad("fights", $"is \"{Fights}\", must be another pack than its own");
             if (CallSeconds > 0 && Pack == null) throw f.Bad("callSeconds", $"is set, but it has no pack to call");
             Id = f.String("id"); ClassId = f.Has("class") ? f.String("class") : Id; Name = f.String("name"); Color = f.String("color"); Shield = f.Float("shield");
             if (Name.Length == 0 || Name.Length > 32) throw f.Bad("name", $"is \"{Name}\", must be 1 to 32 characters");

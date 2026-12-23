@@ -18,7 +18,7 @@ namespace GD.Features.Combat.Sim
         readonly Dictionary<string, LootTable> loots = new Dictionary<string, LootTable>();
         readonly string[] salvageIds;
         readonly int[] salvagePlaces;   // where each salvage resource sits in the save's cargo list
-        readonly float range, forgets, shieldRegen, shieldOut, playerDps, sight, safeMargin, packReach;   // sight: the sensors' range of an enemy with none of its own, cells
+        readonly float range, forgets, shieldRegen, shieldOut, playerDps, sight, safeMargin, packReach, warReach;   // sight: the sensors' range of an enemy with none of its own, cells
         readonly int topMark;   // the top level of data/marks.json: a laser of it reaches farthest
         readonly int pauseTicks, quietTicks, onTicks, cycleTicks, forgetTicks, alertTicks, patienceTicks;
         readonly float beamBoost;   // dps x this while the beam burns: the average over a whole cycle is the dps
@@ -54,7 +54,7 @@ namespace GD.Features.Combat.Sim
             shieldOut = shield.Of("shield"); shieldRegen = shield.Of("regen");
             foreach (var l in t.Lasers) playerDps += ModuleKind.Find(data, l).Of("dps");
             foreach (var m in data.Get(Mark.Topic())) topMark = Math.Max(topMark, m.Number);
-            range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell; sight = t.SensorRange / Ships.PixelsPerCell; safeMargin = t.SafeMargin / Ships.PixelsPerCell; packReach = t.PackReach / Ships.PixelsPerCell;
+            range = t.Reach(1f, topMark) / Ships.PixelsPerCell; forgets = t.EnemyForgets / Ships.PixelsPerCell; sight = t.SensorRange / Ships.PixelsPerCell; safeMargin = t.SafeMargin / Ships.PixelsPerCell; packReach = t.PackReach / Ships.PixelsPerCell; warReach = t.WarReach / Ships.PixelsPerCell;
             pauseTicks = Ticks(t.ShieldPause); quietTicks = Ticks(t.CombatSeconds); forgetTicks = Ticks(t.ForgetSeconds); alertTicks = Ticks(t.AlertSeconds); patienceTicks = Ticks(t.PackPatience);
             onTicks = Math.Max(1, Ticks(t.BeamOn)); cycleTicks = onTicks + Ticks(t.BeamOff); beamBoost = (float)cycleTicks / onTicks;
         }
@@ -246,6 +246,7 @@ namespace GD.Features.Combat.Sim
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
             world.Bodies.Set(wreck, Body.At(pos));
             wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
+            if (lastHit.TryGetValue(id, out var by) && world.Npcs.Has(by)) wrecks.Get(wreck).Halve();   // fallen in a battle: half of it burnt
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             for (int p = 1; p < world.NextId; p++)
                 if (fighters.Has(p) && fighters.Get(p).Target == id) { ref var f = ref fighters.Get(p); f.Target = 0; StopBeam(ref f); }

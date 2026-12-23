@@ -228,7 +228,7 @@ namespace GD.Features.Combat.View
             if (!onShield && t != null && t.Hull != null && t.Hull.Cast(Flat(origin, target.position.y + t.MidY), Flat(target.position, target.position.y + t.MidY), out var onHull)) hit = onHull;   // one plane: the shooter's height does not slant the cast
             var spread = onShield ? 0.3f : 0.06f;   // on the hull the guns' beams meet at the burn
             var mine = shooter == view.Player;   // only your own beam is drawn over the ships (decisions 2026-12-15); theirs hide behind the hulls nearer the camera
-            var color = mine ? yours : theirs;
+            var color = mine ? yours : targetId == view.Player ? theirs : SideOf(shooter);   // red is at you; two sides at war burn in their own light
             var age = (now - ship.Since) / Simulation.TickRate;
             int n = Mathf.Max(1, ship.Guns.Length);
             for (int i = 0; i < n; i++)

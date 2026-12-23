@@ -22,6 +22,10 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 - **Impact:** on a shield, the cells of a wide cap of its ball light up and the bubble's outline shows, with a cyan flare and sparks; on the hull, exactly where the beam meets the model: orange sparks, a pale flash, small debris. The target's own state (shield points left at the last tick) picks which.
 - Pooled ribbons and one dynamic mesh for sparks: nothing allocated per frame, no textures.
 
+### Two sides
+- A foe with `fights` (`foes.json`: the Krett and the Wenna) attacks the other side on sight like a player, with its pack, while a player's ship is within `warReach` (120 cells). They hurt each other with a quarter of their damage (`warDamage`), so a battle lasts, and call no other pack for it.
+- Their beams at each other burn in their own light; red is at you. Who you shoot turns on you. A ship that falls to the other side leaves half of its loot and pays no XP.
+
 ### Damage
 1. **Shield** takes hits first and recharges also in combat. Once it reaches zero it waits `shieldPause` (5 s) before it recharges. It is invisible until hit.
 2. **HP** takes the rest. It repairs itself only outside combat (`combatSeconds`, 10 s after the last hit); Repair Bots make it faster. Single modules are never damaged.

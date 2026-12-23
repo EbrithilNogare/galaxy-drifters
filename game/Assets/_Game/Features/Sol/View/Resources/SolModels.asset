@@ -48,6 +48,26 @@ MonoBehaviour:
     model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
   - id: astation_wenna
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
+  - id: krett_carrier
+    model: {fileID: 7746425496593814727, guid: fb870aac2fd8b9542bb2fa67a70c741e, type: 3}
+  - id: wenna_scout
+    model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
+  - id: krett_warship
+    model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
+  - id: wenna_worker
+    model: {fileID: -5442530614166481505, guid: 2e1f5543592092440a079a90c719cbbb, type: 3}
+  - id: wenna_boss
+    model: {fileID: 3453896470859654945, guid: 34064c0b24eea404985a8bc3a7ac1195, type: 3}
+  - id: krett_worker
+    model: {fileID: 6954570624449710974, guid: 06e0244a80c85174daeaddc5abc26b61, type: 3}
+  - id: wenna_warship
+    model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}
+  - id: krett_boss
+    model: {fileID: 450923823089314550, guid: d0cfcc49fe8c39341a2dd25eab48905c, type: 3}
+  - id: krett_scout
+    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
+  - id: wenna_carrier
+    model: {fileID: 2336577979658688281, guid: b55413a99ddef904e974461036716c8a, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: ringed_gas
@@ -56,11 +76,3 @@ MonoBehaviour:
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
-  - id: krett_scout
-    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
-  - id: krett_warship
-    model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
-  - id: wenna_scout
-    model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
-  - id: wenna_warship
-    model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}

@@ -44,7 +44,7 @@ namespace GD.App.Sim.Tests
         {
             Assert.That((Travel.Hole(Data, "drain").Target, Travel.Hole(Data, "drain").Free), Is.EqualTo((Id, false)));
             Assert.That((Travel.Hole(Data, Id).Target, Travel.Hole(Data, Id).Free), Is.EqualTo(("drain", true)));
-            Assert.That(Travel.Gates(Data, Id).Select(g => g.Target), Is.EqualTo(new[] { "kilns" }), "the Burn is not built yet");
+            Assert.That(Travel.Gates(Data, Id).Select(g => g.Target), Is.EquivalentTo(new[] { "kilns", "burn" }), "one arc to each arm");
             Assert.That(Travel.Gates(Data, "kilns").Select(g => g.Target), Does.Contain(Id));
             foreach (var s in Data.Get(StarSystem.Topic()).Where(s => s.Hole != null && s.Stationless)) Assert.That(Travel.Hole(Data, s.Hole.To).Exists || !StarSystem.Find(Data, s.Hole.To).Stationless, s.Id + " leads somewhere one can leave");
         }
