@@ -51,7 +51,7 @@ namespace GD.Features.Sol.Tests
                 Assert.That(id, Is.GreaterThan(0), $"cast entry {i} has its ship");
                 Assert.That(pilots.Get(id).Kind, Is.EqualTo(sol.Cast[i].Kind));
                 Assert.That(sim.World.Npcs.Get(id).Friendly, Is.EqualTo(sol.Cast[i].Friendly));
-                if (sol.Cast[i].Kind == CastKind.Traffic) continue;
+                if (sol.Cast[i].Kind == CastKind.Traffic || sol.Cast[i].Kind == CastKind.Traveller) continue;   // the travellers start on their way (TravellersTests)
                 var home = sol.HomeNamed(sol.Cast[i].HomeId);
                 var at = sim.World.Bodies.Get(id).Pos;
                 Assert.That((at - home.At).Length, Is.LessThanOrEqualTo(home.Radius + 1f), $"cast entry {i} starts at its home {home.Id}");

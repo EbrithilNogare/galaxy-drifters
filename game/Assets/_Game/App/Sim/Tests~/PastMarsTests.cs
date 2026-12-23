@@ -153,8 +153,9 @@ namespace GD.App.Sim.Tests
             Assert.That((home.At - mars.At).Length, Is.GreaterThan(150f), "the far side of the home at Mars");
             foreach (var other in sol.Homes)
                 if (other.Id != home.Id) Assert.That((home.At - other.At).Length, Is.GreaterThan(home.Radius + other.Radius), other.Id + " does not touch it");
-            var tail = sol.Cast.Skip(sol.Cast.Length - 2).ToArray();
-            Assert.That(tail.Select(c => (c.Class, c.Kind, c.HomeId)), Is.All.EqualTo(("midt", CastKind.Crew, "past-mars")), "two Mining crew ships appended at the end of the cast");
+            var settled = sol.Cast.Where(c => c.Kind != CastKind.Traveller).ToArray();
+            var tail = settled.Skip(settled.Length - 2).ToArray();
+            Assert.That(tail.Select(c => (c.Class, c.Kind, c.HomeId)), Is.All.EqualTo(("midt", CastKind.Crew, "past-mars")), "two Mining crew ships at the end of the cast, before the travellers");
             Assert.That(sol.Cast.Count(c => c.HomeId == "past-mars"), Is.EqualTo(2));
         }
     }

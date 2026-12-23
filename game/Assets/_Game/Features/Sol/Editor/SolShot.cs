@@ -5,13 +5,14 @@ using GD.Core.View;
 using GD.EditorTools;
 using GD.Features.Hud.Editor;
 using GD.Features.Hud.View;
+using GD.Features.Sol.Sim;
 using GD.Features.Sol.View;
 using UnityEngine;
 
 namespace GD.Features.Sol.Editor
 {
     /// <summary>Sol's pictures for <c>node tools/unity.js shot</c> (decisions 2026-12-14): friendly pilots round you with their green name labels and ranks (out/unity/sol-friends.png, sol-friends-phone.png), and the sky
-    /// zoomed out with the planets and the Moon where they are today (sol-sky.png). The pilots it brought close fly on from where they were after.</summary>
+    /// zoomed out with the planets and the Moon where they are today (sol-sky.png), and a traveller met half way to a jump arc (sol-traveller.png). The pilots it brought close fly on from where they were after.</summary>
     public static class SolShot
     {
         [SnapshotShot(19)]
@@ -45,6 +46,16 @@ namespace GD.Features.Sol.Editor
                 zoom.SetZoom(1f);
             });
             for (var i = 0; i < friends.Count; i++) sim.World.Bodies.Get(friends[i]) = Body.At(was[i]);
+            var pilots = sim.World.Find<Pilot>();   // half way to a jump arc: the player beside a traveller who flies its route
+            for (int id = 2; id < sim.World.NextId; id++)
+            {
+                if (!pilots.Has(id) || pilots.Get(id).Kind != CastKind.Traveller || (sim.World.Bodies.Get(id).Pos).Length < 250f) continue;
+                sim.World.Bodies.Get(1) = Body.At(sim.World.Bodies.Get(id).Pos + new Vec2(-9f, -7f));
+                root.Driver.Step(30);
+                HudShot.Crisp(() => HudShot.Take(root, cam, hud, 1920, 1080, false, "sol-traveller"));
+                break;
+            }
+            sim.World.Bodies.Get(1) = Body.At(Vec2.Zero);
             root.Driver.Step(1);
             Snapshot.DrawAll(root);
         }

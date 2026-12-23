@@ -46,7 +46,9 @@
       { "id": "far-east",      "x": 520,  "y": -360, "radius": 90 },
       { "id": "jupiter-reach", "x": -700, "y": 640,  "radius": 90 },
       { "id": "mars-belt",     "x": 100,  "y": 200,  "radius": 40 },
-      { "id": "past-mars",     "x": 112,  "y": 400,  "radius": 40 }
+      { "id": "past-mars",     "x": 112,  "y": 400,  "radius": 40 },
+      { "id": "arc-east", "x": 656, "y": 15, "radius": 40 },
+      { "id": "arc-northwest", "x": -887, "y": 592, "radius": 40 }
     ],
     "cast": [
       { "class": "midt",  "kind": "crew",    "home": "inner" },
@@ -84,7 +86,21 @@
       { "class": "micro", "kind": "pilot",   "home": "jupiter-reach" },
       { "class": "mili",  "kind": "crew",    "home": "mars-belt" },
       { "class": "midt",  "kind": "crew",    "home": "past-mars" },
-      { "class": "midt",  "kind": "crew",    "home": "past-mars" }
+      { "class": "midt",  "kind": "crew",    "home": "past-mars" },
+      { "class": "micro", "kind": "traveller", "home": "arc-east", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-east", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-east", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "arc-east", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] },
+      { "class": "mili", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] },
+      { "class": "maxf", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] },
+      { "class": "micro", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] },
+      { "class": "micro", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] },
+      { "class": "mili", "kind": "traveller", "home": "mars-lane", "stops": ["jupiter-reach", "outer-west", "outer-south", "far-east"] }
     ],
     "trafficFrom": 460
   },
@@ -115,7 +131,9 @@
       { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
       { "id": "lane-east",  "x": -60,  "y": -120, "radius": 80 },
       { "id": "far-west",   "x": -600, "y": -100, "radius": 90 },
-      { "id": "raider-den", "x": -160, "y": 170,  "radius": 60 }
+      { "id": "raider-den", "x": -160, "y": 170,  "radius": 60 },
+      { "id": "arc-northeast", "x": 306, "y": 538, "radius": 40 },
+      { "id": "arc-southwest", "x": -740, "y": -551, "radius": 40 }
     ],
     "cast": [
       { "class": "micro", "kind": "pilot",   "home": "inner" },
@@ -126,7 +144,13 @@
       { "class": "maxf",  "kind": "traffic", "home": "Rime Station" },
       { "class": "mili",  "kind": "traffic", "home": "Rime Station" },
       { "class": "micro", "kind": "traffic", "home": "Rime Station" },
-      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "raider-den" }
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "raider-den" },
+      { "class": "micro", "kind": "traveller", "home": "arc-northeast", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-northeast", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-northeast", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] }
     ],
     "encounters": [
       { "class": "mili", "foe": "kiter", "count": 2 },
@@ -210,7 +234,9 @@
     "homes": [
       { "id": "inner",      "x": 0,    "y": 5,    "radius": 55 },
       { "id": "far-west",   "x": -560, "y": 120,  "radius": 90 },
-      { "id": "pirate-den", "x": 420,  "y": -380, "radius": 70 }
+      { "id": "pirate-den", "x": 420,  "y": -380, "radius": 70 },
+      { "id": "arc-southwest", "x": -607, "y": -787, "radius": 40 },
+      { "id": "arc-northwest", "x": -415, "y": 439, "radius": 40 }
     ],
     "cast": [
       { "class": "micro", "kind": "pilot",   "home": "inner" },
@@ -224,7 +250,12 @@
       { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
       { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
       { "class": "mili",  "kind": "crew",    "home": "pirate-den" },
-      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "pirate-den" }
+      { "class": "mili",  "kind": "crew",    "foe": "kiter", "home": "pirate-den" },
+      { "class": "micro", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-southwest", "stops": ["inner"] },
+      { "class": "micro", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-northwest", "stops": ["inner"] }
     ],
     "encounters": [
       { "class": "mili", "count": 2 },
@@ -804,7 +835,8 @@
     "homes": [
       { "id": "inner",       "x": 0,    "y": 5,    "radius": 55 },
       { "id": "old-shaft",   "x": -420, "y": 90,   "radius": 90 },
-      { "id": "spoil-heap",  "x": 380,  "y": -230, "radius": 90 }
+      { "id": "spoil-heap",  "x": 380,  "y": -230, "radius": 90 },
+      { "id": "arc-southeast", "x": 790, "y": -340, "radius": 40 }
     ],
     "cast": [
       { "class": "micro", "kind": "pilot",   "home": "inner" },
@@ -812,7 +844,10 @@
       { "class": "micro", "kind": "pilot",   "home": "spoil-heap" },
       { "class": "micro", "kind": "traffic", "home": "Adit Station" },
       { "class": "mili",  "kind": "traffic", "home": "Adit Station" },
-      { "class": "micro", "kind": "traffic", "home": "Adit Station" }
+      { "class": "micro", "kind": "traffic", "home": "Adit Station" },
+      { "class": "micro", "kind": "traveller", "home": "arc-southeast", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-southeast", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-southeast", "stops": ["inner"] }
     ],
     "encounters": [],
     "trafficFrom": 520
@@ -845,7 +880,8 @@
       { "id": "east-rigs",  "x": 380,  "y": 70,   "radius": 90 },
       { "id": "tailings",   "x": -400, "y": -280, "radius": 90 },
       { "id": "north-cut",  "x": -60,  "y": 430,  "radius": 90 },
-      { "id": "far-south",  "x": 240,  "y": -470, "radius": 90 }
+      { "id": "far-south",  "x": 240,  "y": -470, "radius": 90 },
+      { "id": "arc-south", "x": -204, "y": -683, "radius": 40 }
     ],
     "cast": [
       { "class": "micro", "kind": "pilot",   "home": "inner" },
@@ -856,7 +892,10 @@
       { "class": "midt",  "kind": "crew",    "home": "north-cut" },
       { "class": "micro", "kind": "traffic", "home": "Harrow Station" },
       { "class": "mili",  "kind": "traffic", "home": "Harrow Station" },
-      { "class": "micro", "kind": "traffic", "home": "Harrow Station" }
+      { "class": "micro", "kind": "traffic", "home": "Harrow Station" },
+      { "class": "micro", "kind": "traveller", "home": "arc-south", "stops": ["inner"] },
+      { "class": "mili", "kind": "traveller", "home": "arc-south", "stops": ["inner"] },
+      { "class": "maxf", "kind": "traveller", "home": "arc-south", "stops": ["inner"] }
     ],
     "encounters": [
       { "class": "mili", "count": 1 }

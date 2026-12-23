@@ -103,6 +103,7 @@ namespace GD.Features.Sol.Sim
             p.Far = !Near(at);
             var npc = Named(sim, id, new Npc { Class = m.Class, Foe = m.Foe }, m.Friendly, 0, slotOf[i], lives);
             if (m.Asleep && lives == 0) Lull(ref p, ref npc);   // one that comes back after it was killed is awake
+            if (m.Kind == CastKind.Traveller) SetOut(ref p, ref sim.World.Bodies.Get(id), lives);
             pilots.Set(id, p);
             sim.World.Npcs.Set(id, npc);
             return id;

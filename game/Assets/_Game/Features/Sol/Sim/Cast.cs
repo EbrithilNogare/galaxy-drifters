@@ -5,8 +5,8 @@ using GD.Data;
 namespace GD.Features.Sol.Sim
 {
     /// <summary>What a member of the cast does (docs/design/03-universe-zones.md → A living system): a friendly pilot patrols its sector, traffic docks at the station and leaves again,
-    /// a crew (an enemy of data/foes.json, fought by Combat) mines its part of the field and fights back when hit.</summary>
-    public enum CastKind : byte { Pilot, Traffic, Crew }
+    /// a crew (an enemy of data/foes.json, fought by Combat) mines its part of the field and fights back when hit, a traveller (friendly) flies a route between homes far apart (Pilots.Travellers).</summary>
+    public enum CastKind : byte { Pilot, Traffic, Crew, Traveller }
 
     /// <summary>A place where some of the cast live, one entry of a system's <c>homes</c>: a circle on the play plane (cells). A sector of pilots, a part of the ore field where a crew mines, a den.</summary>
     public sealed class Home
@@ -43,6 +43,8 @@ namespace GD.Features.Sol.Sim
         public string Foe { get; }
         /// <summary>The key "asleep" (only for a crew): it starts asleep, lies still and sees nothing until it is shot or the player comes within <see cref="PilotTuning.WakeRange"/>; then its whole home wakes, for good (Pilots.Sleep).</summary>
         public bool Asleep { get; }
+        /// <summary>The key "stops" (only for a traveller, which needs it): the homes it flies to after its own, one after the other, then back to its own and round again.</summary>
+        public string[] Stops { get; } = Array.Empty<string>();
         public bool Friendly => Kind != CastKind.Crew;
         /// <summary>The foe's id: <see cref="Foe"/>, else the class.</summary>
         public string FoeId => Foe ?? Class;
@@ -57,7 +59,7 @@ namespace GD.Features.Sol.Sim
         {
             Class = f.String("class");
             var kind = f.String("kind");
-            Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic or crew");
+            Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : kind == "traveller" ? CastKind.Traveller : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic, crew or traveller");
             HomeId = f.String("home");
             if (f.Has("foe"))
             {
@@ -70,6 +72,14 @@ namespace GD.Features.Sol.Sim
             {
                 Asleep = f.Bool("asleep");
                 if (Asleep && Kind != CastKind.Crew) throw f.Bad("asleep", $"is on a {kind}: only a crew sleeps");
+            }
+            if (Kind == CastKind.Traveller || f.Has("stops"))
+            {
+                Stops = f.Strings("stops");
+                if (Kind != CastKind.Traveller) throw f.Bad("stops", $"is on a {kind}: only a traveller has stops");
+                if (Stops.Length == 0 || Stops.Length > 8) throw f.Bad("stops", $"has {Stops.Length} homes, must have 1 to 8");
+                for (int i = 0; i < Stops.Length; i++)
+                    if (Stops[i] == (i == 0 ? HomeId : Stops[i - 1])) throw f.Bad("stops", $"names \"{Stops[i]}\" twice in a row");
             }
         }
 
@@ -89,6 +99,7 @@ namespace GD.Features.Sol.Sim
                     if (Array.Find(s.Stations, st => st.Name == c.HomeId) == null) throw f.Bad("cast", $"a traffic ship's home \"{c.HomeId}\" is no station of the system (traffic docks at its home)");
                 }
                 else if (s.HomeNamed(c.HomeId) == null) throw f.Bad("cast", $"names the home \"{c.HomeId}\", which is not in homes");
+                foreach (var stop in c.Stops) if (s.HomeNamed(stop) == null) throw f.Bad("cast", $"names the stop \"{stop}\", which is not in homes");
             }
         }
     }

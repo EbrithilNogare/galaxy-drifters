@@ -5,7 +5,7 @@ using GD.Data;
 namespace GD.Features.Sol.Sim
 {
     /// <summary>The ship model a pilot of another company flies, data/crews.json: its <see cref="Class"/> is a ship class of data/ships.json (the class a pilot of data/systems.json flies: its speed and size; the key "class", absent: the entry's id),
-    /// the model an id under Art/Models (decisions 2026-12-13: humans outside the player's company fly the Crew family, never the player's ship set). An entry with a <see cref="Kind"/> (the key "kind": pilot, traffic or crew) is for the cast
+    /// the model an id under Art/Models (decisions 2026-12-13: humans outside the player's company fly the Crew family, never the player's ship set). An entry with a <see cref="Kind"/> (the key "kind": pilot, traffic, crew or traveller) is for the cast
     /// members of that kind only and wins over one without (the Wakeful, who are crews, fly their class's own model); its <see cref="Paint"/> (the key "paint", an id of data/paints.json: the Wakeful wear red) is put on it by the View when a paint feature is on.
     /// A class with no entry is drawn as the class's own model. Whether a pilot is friendly is its kind in the system's cast (<see cref="CastMember.Friendly"/>), not its class. The View and Editor/SolSetup read the model.</summary>
     public sealed class Crew : IEntry, ILinks
@@ -37,7 +37,7 @@ namespace GD.Features.Sol.Sim
             if (f.Has("kind"))
             {
                 var kind = f.String("kind");
-                Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic or crew");
+                Kind = kind == "pilot" ? CastKind.Pilot : kind == "traffic" ? CastKind.Traffic : kind == "crew" ? CastKind.Crew : kind == "traveller" ? CastKind.Traveller : throw f.Bad("kind", $"is \"{kind}\": must be pilot, traffic, crew or traveller");
             }
             if (f.Has("color"))
             {

@@ -45,7 +45,7 @@ namespace GD.Features.Sol.Sim
                 id = sim.World.Create();
                 var pos = PickIn(home, ref h);
                 sim.World.Bodies.Set(id, Body.At(pos));
-                var p = new Pilot { Class = m.Class, Kind = m.Kind, Home = homeOf[at], Member = -1, Slot = slot, Heading = Heading.North, PrevHeading = Heading.North, Seed = h };
+                var p = new Pilot { Class = m.Class, Kind = m.Kind == CastKind.Traveller ? CastKind.Pilot : m.Kind, Home = homeOf[at], Member = -1, Slot = slot, Heading = Heading.North, PrevHeading = Heading.North, Seed = h };
                 p.Target = PickIn(home, ref p.Seed);
                 p.Wait = Rest(ref p.Seed);
                 p.Far = !Near(pos);

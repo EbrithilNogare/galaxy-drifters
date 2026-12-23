@@ -120,7 +120,7 @@ An AI player plays a new game on the Sim for N game hours and says when it reach
   A step's `check` names what counts: `{has, n}`, `{sold}`, `{bought}`, `{lab: "job"}`, `{lab: "collectors", level, gases}` (all collectors, or only the gases listed), `{mission}`, `{contracts}`, `{kill}`, `{level}`.
   The bot clicks without reading or hesitating, so its times are a floor for a human, not a human's time. A misspelled `check` shows **check not understood**.
   Slow or fast is information, not a failure; exit 1 only on a crash or **stuck** (30 game minutes with no XP, lode or milestone). Long runs: Nightly, below.
-- **Meetings:** the report also says how often the start kit's ship meets somebody, near the station and far out, in Sol and the Narrows: a pilot or foe coming onto a 16:9 screen at the start zoom (`Runner~/Encounters.cs`; the player is healed, nothing is changed).
+- **Meetings:** the report also says how often the start kit's ship meets somebody, near the station, far out and on the way to a jump arc, in Sol and the Narrows: a pilot or foe coming onto a 16:9 screen at the start zoom (`Runner~/Encounters.cs`; the player is healed, nothing is changed).
 - **Baseline:** `tools/playthrough-baseline.json` holds the headline numbers of one run with seed 1 (when each step was reached, where the bot ended). Every run lists what differs from it, over the hours both ran, so a change of the balance shows as a diff; `--write-baseline` writes it anew from the run.
 - **Not playable yet** (the bot cannot, so the report cannot check): Mark 3 and 4 modules, jumps beyond a neighbour, the main missions after Copper from the Narrows, daily reward, Raiders, the intro film; contract offers show only their count in the state, so it takes the last (best paid).
 

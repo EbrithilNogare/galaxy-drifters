@@ -4,12 +4,13 @@ using GD.App.Sim;
 using GD.Core.Sim;
 using GD.Data;
 using GD.Features.Combat.Sim;
+using GD.Features.Jump.Sim;
 using GD.Features.Sol.Sim;
 
 namespace GD.DevTools.Scenarios.Runner
 {
     /// <summary>How often the player meets somebody (docs/testing.md → The playthrough). The start kit's ship flies about one spot (near the station, or far out at four points seven tenths of the system's radius
-    /// from its middle) while a new game runs, and every pilot or foe that comes onto the screen is one meeting. The screen is the game camera's at the zoom a game starts with, on a 16:9 screen, the ship in its
+    /// from its middle, or on the straight way from the station to each jump arc) while a new game runs, and every pilot or foe that comes onto the screen is one meeting. The screen is the game camera's at the zoom a game starts with, on a 16:9 screen, the ship in its
     /// middle (Core's <see cref="CameraRig"/>); a ship that leaves the screen counts again only after <see cref="ForgetSeconds"/> off it. The player is healed every second, so no fight ends a measurement.
     /// It only measures: nothing of the game is changed.</summary>
     static class Encounters
@@ -31,6 +32,11 @@ namespace GD.DevTools.Scenarios.Runner
                 foreach (var (x, y) in new[] { (0f, 1f), (1f, 0f), (0f, -1f), (-1f, 0f) })
                     Watch(host, seed, id, system.Middle + new Vec2(x, y) * reach, FarRoam, farMinutes, far);
                 rows.Add(far.Row(id, "far out"));
+                var way = new Count();
+                var place = new Place { Middle = system.Middle, Radius = Chart.Radius(host.Data, system) };
+                foreach (var gate in Travel.Gates(host.Data, id))
+                    Watch(host, seed, id, system.Stations[0].At, NearRoam, farMinutes, way, JumpFeature.CourseTo(JumpTuning.Of(host.Data), gate, place, system.Stations[0].At));
+                rows.Add(way.Row(id, "on the way to a jump arc"));
             }
             return rows;
         }
@@ -48,7 +54,7 @@ namespace GD.DevTools.Scenarios.Runner
             }
         }
 
-        static void Watch(Host host, ulong seed, string system, Vec2 spot, float roam, int minutes, Count into)
+        static void Watch(Host host, ulong seed, string system, Vec2 spot, float roam, int minutes, Count into, Vec2? goal = null)
         {
             var kit = StartKit.Of(host.Data);
             var save = new SaveData { System = system, Flying = kit.Ship, X = spot.X, Y = spot.Y };
@@ -65,7 +71,8 @@ namespace GD.DevTools.Scenarios.Runner
             int warm = WarmSeconds * Simulation.TickRate, end = warm + minutes * 60 * Simulation.TickRate;
             while (sim.Tick < end)
             {
-                if (sim.Tick % (5 * Simulation.TickRate) == 0)
+                if (goal.HasValue) { if (sim.Tick >= warm && sim.Tick % (5 * Simulation.TickRate) == 0) sim.Send(new Command(Commands.MoveTo, player, goal.Value)); }
+                else if (sim.Tick % (5 * Simulation.TickRate) == 0)
                     sim.Send(new Command(Commands.MoveTo, player, spot + new Vec2(rng.NextFloat() * 2f - 1f, rng.NextFloat() * 2f - 1f) * roam));
                 if (sim.Tick % Simulation.TickRate == 0) sim.Send(new Command(Combat.Heal, player));
                 sim.Step();

@@ -1157,6 +1157,14 @@ window.GDD_DATA = {
    "accent": "#666b71"
   },
   {
+   "id": "earth-traveller-micro",
+   "class": "micro",
+   "kind": "traveller",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
    "id": "earth-pilot-mili",
    "class": "mili",
    "kind": "pilot",
@@ -1173,6 +1181,14 @@ window.GDD_DATA = {
    "accent": "#666b71"
   },
   {
+   "id": "earth-traveller-mili",
+   "class": "mili",
+   "kind": "traveller",
+   "model": "crew_hauler",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
    "id": "earth-pilot-maxf",
    "class": "maxf",
    "kind": "pilot",
@@ -1184,6 +1200,14 @@ window.GDD_DATA = {
    "id": "earth-traffic-maxf",
    "class": "maxf",
    "kind": "traffic",
+   "model": "crew_patrol",
+   "color": "#2e3136",
+   "accent": "#666b71"
+  },
+  {
+   "id": "earth-traveller-maxf",
+   "class": "maxf",
+   "kind": "traveller",
    "model": "crew_patrol",
    "color": "#2e3136",
    "accent": "#666b71"
@@ -10037,6 +10061,18 @@ window.GDD_DATA = {
      "x": 112,
      "y": 400,
      "radius": 40
+    },
+    {
+     "id": "arc-east",
+     "x": 656,
+     "y": 15,
+     "radius": 40
+    },
+    {
+     "id": "arc-northwest",
+     "x": -887,
+     "y": 592,
+     "radius": 40
     }
    ],
    "cast": [
@@ -10219,6 +10255,136 @@ window.GDD_DATA = {
      "class": "midt",
      "kind": "crew",
      "home": "past-mars"
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-east",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-east",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-east",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-east",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "mars-lane",
+     "stops": [
+      "jupiter-reach",
+      "outer-west",
+      "outer-south",
+      "far-east"
+     ]
     }
    ],
    "trafficFrom": 460
@@ -10369,6 +10535,18 @@ window.GDD_DATA = {
      "x": -160,
      "y": 170,
      "radius": 60
+    },
+    {
+     "id": "arc-northeast",
+     "x": 306,
+     "y": 538,
+     "radius": 40
+    },
+    {
+     "id": "arc-southwest",
+     "x": -740,
+     "y": -551,
+     "radius": 40
     }
    ],
    "cast": [
@@ -10417,6 +10595,54 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "kiter",
      "home": "raider-den"
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-northeast",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-northeast",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-northeast",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
     }
    ],
    "encounters": [
@@ -10809,6 +11035,18 @@ window.GDD_DATA = {
      "x": 420,
      "y": -380,
      "radius": 70
+    },
+    {
+     "id": "arc-southwest",
+     "x": -607,
+     "y": -787,
+     "radius": 40
+    },
+    {
+     "id": "arc-northwest",
+     "x": -415,
+     "y": 439,
+     "radius": 40
     }
    ],
    "cast": [
@@ -10872,6 +11110,46 @@ window.GDD_DATA = {
      "kind": "crew",
      "foe": "kiter",
      "home": "pirate-den"
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-southwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-northwest",
+     "stops": [
+      "inner"
+     ]
     }
    ],
    "encounters": [
@@ -14237,6 +14515,12 @@ window.GDD_DATA = {
      "x": 380,
      "y": -230,
      "radius": 90
+    },
+    {
+     "id": "arc-southeast",
+     "x": 790,
+     "y": -340,
+     "radius": 40
     }
    ],
    "cast": [
@@ -14269,6 +14553,30 @@ window.GDD_DATA = {
      "class": "micro",
      "kind": "traffic",
      "home": "Adit Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-southeast",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-southeast",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-southeast",
+     "stops": [
+      "inner"
+     ]
     }
    ],
    "encounters": [],
@@ -14426,6 +14734,12 @@ window.GDD_DATA = {
      "x": 240,
      "y": -470,
      "radius": 90
+    },
+    {
+     "id": "arc-south",
+     "x": -204,
+     "y": -683,
+     "radius": 40
     }
    ],
    "cast": [
@@ -14473,6 +14787,30 @@ window.GDD_DATA = {
      "class": "micro",
      "kind": "traffic",
      "home": "Harrow Station"
+    },
+    {
+     "class": "micro",
+     "kind": "traveller",
+     "home": "arc-south",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "mili",
+     "kind": "traveller",
+     "home": "arc-south",
+     "stops": [
+      "inner"
+     ]
+    },
+    {
+     "class": "maxf",
+     "kind": "traveller",
+     "home": "arc-south",
+     "stops": [
+      "inner"
+     ]
     }
    ],
    "encounters": [

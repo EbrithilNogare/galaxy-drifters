@@ -234,7 +234,7 @@ namespace GD.Features.Sol.Tests
             var store = sim.World.Find<Pilot>();
             var top = new Dictionary<int, float>();
             var speeds = new ShipSpeeds(data);
-            foreach (var id in Pilots(sim)) if (store.Get(id).Kind != CastKind.Traffic) top[id] = speeds.Cells(store.Get(id).Class) * pace;   // near and far, the whole cast but the traffic (it flies at tripPace)
+            foreach (var id in Pilots(sim)) if (store.Get(id).Kind != CastKind.Traffic && store.Get(id).Kind != CastKind.Traveller) top[id] = speeds.Cells(store.Get(id).Class) * pace;   // near and far, the whole cast but the traffic and the travellers (they fly at tripPace)
             for (int t = 0; t < 30 * 120; t++)
             {
                 sim.Step();

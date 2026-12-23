@@ -12,7 +12,7 @@ namespace GD.Features.Sol.Sim
     {
         /// <summary>The ship class, an id of data/ships.json: its model and its top speed.</summary>
         public string Class;
-        /// <summary>The point it flies to (while <see cref="Wait"/> is 0), and the ticks it still rests, and the ticks of this flight so far.</summary>
+        /// <summary>The point it flies to (while <see cref="Wait"/> is 0), and the ticks it still rests, and the ticks of this flight so far (a traveller: which stop of its route it flies to, 0 its home).</summary>
         public Vec2 Target;
         public int Wait, Leg;
         /// <summary>Where the nose points, radians from east toward north, in -π to π; <see cref="PrevHeading"/> one tick earlier (the View turns the model between the two).</summary>
@@ -45,7 +45,7 @@ namespace GD.Features.Sol.Sim
 
         internal static void State(in Pilot p, Json e)
         {
-            e.Add("pilot", Json.Of(p.Class ?? "")).Add("kind", Json.Of(p.Kind == CastKind.Crew ? "crew" : p.Kind == CastKind.Traffic ? "traffic" : "pilot"))
+            e.Add("pilot", Json.Of(p.Class ?? "")).Add("kind", Json.Of(p.Kind == CastKind.Crew ? "crew" : p.Kind == CastKind.Traffic ? "traffic" : p.Kind == CastKind.Traveller ? "traveller" : "pilot"))
                 .Add("heading", SimHash.ToJson(p.Heading)).Add("dest", SimHash.ToJson(p.Target)).Add("wait", Json.Of(p.Wait));
             if (p.Far) e.Add("far", Json.Of(true));
             if (p.Asleep) e.Add("asleep", Json.Of(true));
@@ -217,6 +217,7 @@ namespace GD.Features.Sol.Sim
                 return;
             }
             if (think) p.Far = !Near(b.Pos);
+            if (p.Kind == CastKind.Traveller) { Journey(id, ref p, ref b, think); return; }
             if (p.Far) { if (think) Drift(sim, ref p, ref b); return; }
             if (p.Wait > 0) p.Wait--;
             else if (think && ((p.Target - b.Pos).Length < arrive || p.Leg > legMax)) Decide(sim, ref p, b);
