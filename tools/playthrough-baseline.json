@@ -1,0 +1,27 @@
+{
+  "hours": 3,
+  "skill": 0.8,
+  "seed": 1,
+  "reached": {
+    "Ship: micro": "0:44:29",
+    "Night shift: first Iron": "0:00:11",
+    "Night shift: first sale": "0:07:55",
+    "Night shift: first module": "0:07:56",
+    "Raiders at the belt": "0:08:46",
+    "Night shift": "0:10:51",
+    "First lab job": "0:08:08",
+    "First contract": "0:19:27",
+    "The Mining crew": "1:09:23",
+    "Level 3": "0:50:48",
+    "Past Mars": "0:11:40"
+  },
+  "end": {
+    "level": 4,
+    "ship": "micro",
+    "owned": "nano micro",
+    "lode": 8353,
+    "contracts": 36,
+    "fights": 2,
+    "shipsLost": 0
+  }
+}

@@ -278,5 +278,23 @@ namespace GD.Features.Combat.Tests
             Assert.That(scrap, Is.InRange(1, 3), "a small ship's table");
             Assert.That(sim.World.Alive(wreck), Is.False, "the wreck breaks up and is gone");
         }
+
+        [TestCase("kiter")] [TestCase(null)]
+        public void TheWreckTheKillNamesSaysWhichEnemyDiedWhenItIsNotTheOneOfItsClass(string foe)
+        {
+            var sim = Game(out _);
+            sim.World.Npcs.Get(Crew).Foe = foe;
+            sim.World.Find<Fighter>().Get(Crew).Hp = 5; sim.World.Find<Fighter>().Get(Crew).Shield = 0;
+            Put(sim, Crew, new Vec2(10, 0)); Aim(sim, Crew);
+            var wreck = 0;
+            for (int i = 0; i < 40 && wreck == 0; i++)
+            {
+                sim.Step();
+                foreach (var e in sim.Events.Items) if (e.Type == Combat.Sim.Combat.Destroyed && e.Entity == Crew) wreck = e.Other;
+            }
+            var said = System.Linq.Enumerable.First(GD.DevTools.Scenarios.StateJson.Of(sim)["entities"].Items, e => (int)e["id"].AsFloat() == wreck);   // the kill says its wreck
+            Assert.That(sim.World.Find<Wreck>().Get(wreck).Foe, Is.EqualTo(foe));
+            Assert.That(said["wreck"].AsString() + " " + said["foe"]?.AsString(), Is.EqualTo("midt " + foe), "the wreck is of the class, and says the foe only when it is not the class's own");
+        }
     }
 }

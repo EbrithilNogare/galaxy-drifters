@@ -35,16 +35,17 @@ namespace GD.DevTools.Scenarios.Runner
 
             var host = Host.Load(".");
             var data = BotData.Read(host.Files);
-            var bot = new AiPlayer(host.NewGame(seed), data, BotPlan.Read(plan == null ? null : File.ReadAllText(plan), data), (float)skill, seed);
+            var bot = new AiPlayer(host.NewGame(seed), data, BotPlan.Read(plan == null ? null : File.ReadAllText(plan), data), (float)skill, seed, new Galaxy(host, seed));
             var clock = Stopwatch.StartNew();
             var end = (int)Math.Round(hours * 3600 * Simulation.TickRate);
             bot.Run(end);
             clock.Stop();
+            var encounters = Encounters.Measure(host, seed, new[] { data.Home, "narrows" }, 10, 3);   // the start system and the first one beyond it
 
             Directory.CreateDirectory(outDir);
             var doc = Json.Obj().Add("version", Json.Of(1)).Add("hours", Json.Of((float)hours)).Add("skill", Json.Of((float)skill)).Add("seed", Json.Of((int)seed))
                 .Add("tickRate", Json.Of(Simulation.TickRate)).Add("ticks", Json.Of(bot.Ticks)).Add("stuck", Json.Of(bot.Stuck)).Add("stuckNote", Json.Of(bot.StuckNote))
-                .Add("wallSeconds", Json.Of((float)clock.Elapsed.TotalSeconds)).Add("end", bot.Summary()).Add("milestones", bot.Ms.ToJson());
+                .Add("wallSeconds", Json.Of((float)clock.Elapsed.TotalSeconds)).Add("end", bot.Summary()).Add("milestones", bot.Ms.ToJson()).Add("encounters", encounters);
             File.WriteAllText(Path.Combine(outDir, "milestones.json"), doc + "\n");
             Console.WriteLine($"playthrough: {hours} h at skill {skill} (seed {seed}): {bot.Ticks / (double)Simulation.TickRate / 3600:0.00} game hours in {clock.Elapsed.TotalSeconds:0.0} s, {bot.Ms.Items.Count} milestones{(bot.Stuck ? ", STUCK" : "")}");
             return bot.Stuck ? 1 : 0;

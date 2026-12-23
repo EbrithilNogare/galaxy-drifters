@@ -17,8 +17,8 @@ namespace GD.DevTools.Bot
         /// The lone Wakeful (<see cref="Early"/>) is the tutorial's fight: after the first sale, with the Night shift still going. The others wait until the Night shift is done.</summary>
         Thing FightFoe()
         {
-            var late = v.MainDone >= data.Missions.Count && TutorialDone;
-            if (v.Foes.Count == 0 || !late && !Ms.Has("sold:iron")) return null;
+            var late = v.MainDone >= data.SolMissions && TutorialDone;
+            if (!Home || v.Foes.Count == 0 || !late && !Ms.Has("sold:iron")) return null;   // the bot fights at home only
             Thing foe = null;
             foreach (var f in v.Foes)
             {
@@ -79,7 +79,7 @@ namespace GD.DevTools.Bot
             Send("combat.fire", foe.Id);
             Begin(Mode.Fighting);
             Ui(2);
-            Ms.Add("fight:" + foe.Kind, sim.Tick, $"{seconds:0} s to kill, about {taken:0} damage back");
+            Ms.Add("fight:" + foe.Kind, Now, $"{seconds:0} s to kill, about {taken:0} damage back");
             return true;
         }
 
@@ -100,7 +100,7 @@ namespace GD.DevTools.Bot
                 else Begin(Mode.Idle);
                 return;
             }
-            if (v.Hp + v.Shield < (Early(foe.Kind) ? 0.1f : 0.25f) * (hull + v.ShieldMax) || sim.Tick - actionStart > FightGiveUp)
+            if (v.Hp + v.Shield < (Early(foe.Kind) ? 0.1f : 0.25f) * (hull + v.ShieldMax) || Now - actionStart > FightGiveUp)
             {
                 if (v.Firing) Send("combat.fire", fightTarget);   // the same click again stops the guns
                 GoDock();
@@ -109,7 +109,7 @@ namespace GD.DevTools.Bot
             if (Safe(foe.Pos)) { Begin(Mode.Idle); return; }   // it went into the safe zone: no fight there, leave it
             if ((foe.Pos - v.Pos).Length > 0.7f * data.Reach) Send(Commands.MoveTo, v.Id, foe.Pos);
             if (!(v.Firing && v.Target == fightTarget)) Send("combat.fire", fightTarget);
-            readyAt = sim.Tick + 10;
+            readyAt = Now + 10;
         }
     }
 }

@@ -25,25 +25,25 @@ namespace GD.DevTools.Bot
         bool KitStep()
         {
             if (kit.Count > 0) return WearKit();
-            if (sim.Tick < kitNextTry || !data.Ships.TryGetValue(v.Ship, out var ship)) return false;
+            if (Now < kitNextTry || !data.Ships.TryGetValue(v.Ship, out var ship)) return false;
             var foe = FightFoe();
             if (foe == null || !Plan(ship, foe, out var cost, out var buy, out var place) || v.Lode < cost) return false;
             if (buy != null) return Buy(buy);   // one purchase at a time: the state is read again after each
             foreach (var p in place) kit[p.Key] = p.Value;
-            kitSince = sim.Tick; kitFights = fights;
-            Ms.Add("kit:fit:" + foe.Kind, sim.Tick, $"{kit.Count} module(s) over the mining fit for {foe.Kind}");
+            kitSince = Now; kitFights = fights;
+            Ms.Add("kit:fit:" + foe.Kind, Now, $"{kit.Count} module(s) over the mining fit for {foe.Kind}");
             return WearKit();
         }
 
         /// <summary>Places the kit's modules, then waits for the new shields to charge; takes the kit off when the fight is over or it never came.</summary>
         bool WearKit()
         {
-            if (fights > kitFights || sim.Tick - kitSince > KitGiveUp)
+            if (fights > kitFights || Now - kitSince > KitGiveUp)
             {
                 foreach (var s in saved)
                     if (!v.Fitted.TryGetValue(s.Key, out var now) || now != s.Value)
                         if (Try("unfit:" + s.Key + ":" + now)) return Do("fit.place:" + s.Value, 2, new Vec2(s.Key, 0));
-                kit.Clear(); saved.Clear(); kitNextTry = sim.Tick + KitPause;
+                kit.Clear(); saved.Clear(); kitNextTry = Now + KitPause;
                 return false;
             }
             foreach (var k in kit)
@@ -54,7 +54,7 @@ namespace GD.DevTools.Bot
                 return Do("fit.place:" + k.Value, 2, new Vec2(k.Key, 0));
             }
             if (!data.Ships.TryGetValue(v.Ship, out var ship) || v.Shield >= v.ShieldMax * 0.95f && v.Hp >= ship.Hull * 0.95f) return false;
-            readyAt = sim.Tick + 60;   // the new shields charge
+            readyAt = Now + 60;   // the new shields charge
             return true;
         }
 

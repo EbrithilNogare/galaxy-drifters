@@ -106,6 +106,9 @@ namespace GD.Features.Combat.Sim
     public struct Wreck
     {
         public string Class;
+        /// <summary>Which enemy of data/foes.json died, when it is not the one named like its class (null: the foe of its <see cref="Class"/>), as <see cref="Npc.Foe"/>. The kill's event
+        /// (<see cref="Combat.Destroyed"/>) names this wreck, so this is how a listener knows whom it killed. Not saved (wrecks are not); in the hash and the state only when set.</summary>
+        public string Foe;
         public string[] Loot;
         public int[] Pieces;
         public float Size;
@@ -129,9 +132,14 @@ namespace GD.Features.Combat.Sim
             h = SimHash.Text(h, w.Class);
             if (w.Loot != null) foreach (var l in w.Loot) h = SimHash.Text(h, l);
             if (w.Pieces != null) foreach (var p in w.Pieces) h = SimHash.Mix(h, (ulong)(uint)p);
-            return SimHash.Mix(h, SimHash.Bits(w.Size));
+            h = SimHash.Mix(h, SimHash.Bits(w.Size));
+            return w.Foe != null ? SimHash.Text(h, w.Foe) : h;
         }
 
-        internal static void State(in Wreck w, Json e) => e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Total));
+        internal static void State(in Wreck w, Json e)
+        {
+            e.Add("wreck", Json.Of(w.Class ?? "")).Add("pieces", Json.Of(w.Total));
+            if (w.Foe != null) e.Add("foe", Json.Of(w.Foe));
+        }
     }
 }

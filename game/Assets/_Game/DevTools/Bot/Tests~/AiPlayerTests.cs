@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using GD.App.Sim;
 using GD.Core.Sim;
+using GD.Data;
 using GD.DevTools.Scenarios.Runner;
+using GD.Features.Sol.Sim;
 using NUnit.Framework;
 
 namespace GD.DevTools.Bot.Tests
@@ -108,6 +113,70 @@ namespace GD.DevTools.Bot.Tests
             Assert.That(bot.Stuck, Is.True);
             Assert.That(bot.Ticks, Is.InRange(AiPlayer.StuckTicks, AiPlayer.StuckTicks + 120));
             Assert.That(bot.StuckNote, Does.Contain("30 game minutes"));
+        }
+
+        /// <summary>A bot that goes on from a game in which the pilot is level 5, has the drive, a Micro and the first two main missions behind them, docked at Earth; its Sims can be left by a jump.</summary>
+        static AiPlayer Later(SaveData save, int minutes, string plan = null)
+        {
+            var host = Host.Load(Root());
+            var data = BotData.Read(host.Files);
+            var station = SolFeature.Home(host.Data).Stations[0].At;
+            save.System = "sol"; save.X = station.X; save.Y = station.Y; save.Flying = "micro"; save.Xp = 3000; save.Level = 5; save.JumpDrive = true;
+            save.Ships.Add(new OwnedShip { Id = "micro", Hp = 160 });
+            save.Missions.Done.AddRange(new[] { "night-shift", "past-mars" });
+            var fit = new List<Placed> { new Placed("shield", 1, 0), new Placed("generator", 1, 1), new Placed("cargo", 1, 2), new Placed("cargo", 1, 4), new Placed("thruster", 1, 6), new Placed("laser", 1, 7) };
+            foreach (var g in fit.GroupBy(p => p.Module)) save.Stock.Add(new Stocked(g.Key, 1, g.Count()));
+            save.Setups.Add(new ShipSetup { Ship = "micro", Fitting = fit });
+            var bot = new AiPlayer(NewGame.Create(1, host.Data, out _, save, 1_800_000_000), data, BotPlan.Read(plan, data), 0.8f, 1, new Galaxy(host, 1, "sol"));
+            bot.Run(minutes * 60 * Simulation.TickRate);
+            return bot;
+        }
+
+        [Test]
+        public void TheBotJumpsToTheNarrowsForTheCopperBuysMarkTwoThereAndHandsTheCopperInAtHome()
+        {
+            var bot = Later(new SaveData { Lode = 6000 }, 20);
+            var there = bot.Ms.TickOf("jump:narrows");
+            var module = bot.Ms.TickOf("module:cargo:2");
+            var back = bot.Ms.TickOf("jump:sol");
+            Assert.That(there, Is.GreaterThan(0), "it flew into the arc and jumped");
+            Assert.That(module, Is.GreaterThan(there), "Cargo Mark 2 is sold at the Narrows' station, and 3000 is a tenth of the next ship");
+            Assert.That(back, Is.GreaterThan(module), "it came home");
+            Assert.That(bot.Ms.TickOf("mission:copper"), Is.GreaterThan(back), "the copper is handed in at Earth");
+            var fitted = GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"];   // the Micro's setup, whatever the bot flies by now
+            Assert.That(fitted["micro_2"].AsString(), Is.EqualTo("cargo:2"), "it fitted it in two cells");
+            Assert.That(fitted["micro_4"], Is.Null, "the cell below is the module's own");
+            Assert.That(bot.Ms.TickOf("module:thruster:2"), Is.EqualTo(-1), "a Thruster Mark 2 (6000) is no detour before a ship of 31000");
+            Assert.That(bot.Stuck, Is.False);
+        }
+
+        [Test]
+        public void BeforeADearShipTheThrusterMarkTwoIsADetourTooAndItIsSoldInTheShallows()
+        {
+            var save = new SaveData { Lode = 12000 };
+            save.Missions.Done.Add("copper");
+            var bot = Later(save, 20, "{\"wants\":[{\"kind\":\"ship\",\"ship\":\"mids\",\"by\":11}]}");   // a tenth of it is more than the Thruster's 6000
+            var thruster = bot.Ms.TickOf("module:thruster:2");
+            Assert.That(thruster, Is.GreaterThan(bot.Ms.TickOf("jump:shallows")).And.GreaterThan(0));
+            Assert.That(GD.DevTools.Scenarios.StateJson.Of(bot.Sim)["entities"].Items[0]["fitted"]["micro_6"].AsString(), Is.EqualTo("thruster:2"), "over the Mark 1 in the engine slot");
+            Assert.That(bot.Ms.TickOf("module:cargo:2"), Is.GreaterThan(bot.Ms.TickOf("jump:narrows")).And.GreaterThan(thruster), "then the other neighbour's Cargo");
+            Assert.That(bot.Ms.TickOf("jump:sol"), Is.GreaterThan(thruster), "home between the two");
+        }
+
+        [Test]
+        public void TheBotStudiesABookItHasInTheLab()
+        {
+            var save = new SaveData();
+            save.Lab.Books.Add("krett");
+            var bot = Later(save, 15);
+            Assert.That(bot.Ms.TickOf("research:krett"), Is.GreaterThan(0), "ten minutes in the lab");
+        }
+
+        [Test]
+        public void AWreckCountsAsTheEnemyThatDiedNotAsItsShipClass()
+        {
+            var state = Json.Parse("{\"tick\":1,\"entities\":[{\"id\":5,\"pos\":[0,0],\"wreck\":\"mili\",\"pieces\":2,\"foe\":\"kiter\"},{\"id\":6,\"pos\":[0,0],\"wreck\":\"mili\",\"pieces\":2}]}");
+            Assert.That(BotView.Read(state).Wrecks.Select(w => w.Kind), Is.EqualTo(new[] { "kiter", "mili" }));
         }
 
         [Test]

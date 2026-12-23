@@ -10,9 +10,11 @@ namespace GD.DevTools.Bot
         /// starts with the second or third nearest.</summary>
         void Mine()
         {
+            var away = AwayNow();
+            var only = away != null && away.System == galaxy.Here && Missing(away) > 0 ? away.Resource : null;   // in the mission's system: its ore alone
             var pool = new List<Thing>();
-            foreach (var r in v.Rocks) if (r.Amount > 0 && !v.Queued.Contains(r.Id)) pool.Add(r);
-            if (pool.Count == 0) { readyAt = sim.Tick + Simulation.TickRate; return; }   // wait for the field to grow back
+            foreach (var r in v.Rocks) if (r.Amount > 0 && !v.Queued.Contains(r.Id) && (only == null || r.Kind == only)) pool.Add(r);
+            if (pool.Count == 0) { readyAt = Now + Simulation.TickRate; return; }   // wait for the field to grow back
             var from = v.Pos;
             var space = v.CargoMax - v.CargoUsed;
             int taken = 0, clicks = 0;

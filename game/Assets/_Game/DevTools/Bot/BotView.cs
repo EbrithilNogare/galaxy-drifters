@@ -26,6 +26,10 @@ namespace GD.DevTools.Bot
         public bool Firing, Upgrading, Moving;
         public Vec2 StationPos;
         public float StationRadius;
+        /// <summary>The pilot owns the jump drive; a charge runs; a study runs in the lab.</summary>
+        public bool JumpOwned, JumpCharging, Studying;
+        /// <summary>The lab's topics that wait to be studied (a whole book, a drop) and those already studied.</summary>
+        public readonly List<string> Topics = new List<string>(), Studied = new List<string>();
         public readonly Dictionary<string, int> Cargo = new Dictionary<string, int>(), Gas = new Dictionary<string, int>(), Collectors = new Dictionary<string, int>();
         public readonly Dictionary<int, string> Fitted = new Dictionary<int, string>();
         public readonly Dictionary<string, int> Free = new Dictionary<string, int>();
@@ -46,7 +50,7 @@ namespace GD.DevTools.Bot
                 if (e["ship"] != null) v.ReadMe(e);
                 else if (e["dock"] != null) { v.Dock = e["dock"].AsString(); v.StationPos = P(e); v.StationRadius = F(e, "cells") / 2f; }
                 else if (e["rock"] != null && e["taken"] == null) v.Rocks.Add(new Thing { Id = N(e, "id"), Pos = P(e), Amount = N(e, "left"), Kind = e["rock"].AsString() });
-                else if (e["wreck"] != null && e["taken"] == null) v.Wrecks.Add(new Thing { Id = N(e, "id"), Pos = P(e), Amount = N(e, "pieces"), Kind = e["wreck"].AsString() });
+                else if (e["wreck"] != null && e["taken"] == null) v.Wrecks.Add(new Thing { Id = N(e, "id"), Pos = P(e), Amount = N(e, "pieces"), Kind = e["foe"] != null ? e["foe"].AsString() : e["wreck"].AsString() });   // the enemy of data/foes.json, as below
                 else if (e["pilot"] != null && e["hp"] != null && e["friendly"] == null) v.Foes.Add(new Thing { Id = N(e, "id"), Pos = P(e), Hp = F(e, "hp"), Shield = F(e, "shield"), Kind = e["foe"] != null ? e["foe"].AsString() : e["pilot"].AsString() });   // the foe of data/foes.json (the state says it when it is not the class)
             }
             return v;
@@ -78,7 +82,12 @@ namespace GD.DevTools.Bot
                 Ints(lab["gas"], Gas); Ints(lab["levels"], Collectors);
                 Upgrading = lab["upgrade"] != null && lab["upgrade"].Kind == JsonKind.Object;
                 LabQueue = lab["queue"].Count;
+                Studying = lab["research"] != null && lab["research"].Kind == JsonKind.Object;
+                foreach (var x in lab["owned"].Items) Topics.Add(x.AsString());
+                foreach (var x in lab["done"].Items) Studied.Add(x.AsString());
             }
+            var jump = e["jump"];
+            if (jump != null) { JumpOwned = jump["owned"].AsBool(); JumpCharging = jump["charging"].AsBool(); }
             if (e["cells"] != null) { CellsCount = N(e["cells"], "count"); CellsMax = N(e["cells"], "max"); CellsQueued = N(e["cells"], "queued"); }
         }
 

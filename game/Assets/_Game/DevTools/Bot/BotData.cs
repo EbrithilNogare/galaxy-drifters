@@ -19,6 +19,8 @@ namespace GD.DevTools.Bot
         public string Id;
         public int Price, Slot;
         public float Dps, ShieldPoints, Regen;
+        /// <summary>It takes more cells at a higher mark (data/modules.json "grows"): the bot puts a Mark 2 one in two cells on top of each other.</summary>
+        public bool Grows;
     }
 
     /// <summary>The shop of a station (data/shops.json): each module of it is sold at the mark of the same index in <see cref="Marks"/>.</summary>
@@ -29,14 +31,28 @@ namespace GD.DevTools.Bot
         public int[] Marks;
     }
 
+    /// <summary>A main mission that sends the bot to mine in another system (data/missions.json "place"): <see cref="N"/> pieces of <see cref="Resource"/>, taken up from the recommended level "rec".</summary>
+    public sealed class AwayMission
+    {
+        public string System, Resource;
+        public int N, Level;
+    }
+
     /// <summary>What the bot reads from the game's data, the way a player reads a shop window: raw JSON topics (data/*.json) parsed into the few numbers it needs, never the features' code.</summary>
     public sealed class BotData
     {
         public readonly Dictionary<string, ShipInfo> Ships = new Dictionary<string, ShipInfo>();
         public readonly Dictionary<string, ModuleInfo> Modules = new Dictionary<string, ModuleInfo>();
         public readonly List<ShopInfo> Shops = new List<ShopInfo>();
-        /// <summary>The main missions in order up to the first that sends the bot to another system (data/missions.json ids), the contract slots, the pickup queue length.</summary>
+        /// <summary>The main missions in order that the bot can do (data/missions.json ids): those of the start system and collects in another (<see cref="Away"/>), up to the first it cannot. The first <see cref="SolMissions"/> of them are the start system's own. Then the contract slots, the pickup queue length.</summary>
         public readonly List<string> Missions = new List<string>();
+        public int SolMissions;
+        public readonly Dictionary<string, AwayMission> Away = new Dictionary<string, AwayMission>();
+        /// <summary>The system a new game starts in (data/start.json) and the system each station stands in (data/systems.json).</summary>
+        public string Home = "sol";
+        public readonly Dictionary<string, string> StationSystem = new Dictionary<string, string>();
+        /// <summary>Mark 2 (data/marks.json): the pilot's level it needs and what it costs next to Mark 1; one fuel cell at a station (data/trade.json).</summary>
+        public int Mark2Level = 5, Mark2Price = 20, CellPrice = 50;
         /// <summary>Where the delivery missions go (mission id → the place): the bot loads at the station, then flies there.</summary>
         public readonly Dictionary<string, Vec2> Deliveries = new Dictionary<string, Vec2>();
         public int ContractSlots = 3, PickupQueue = 8;
@@ -60,7 +76,7 @@ namespace GD.DevTools.Bot
             foreach (var m in Topic(files, "modules"))
             {
                 var slot = Str(m, "slot");
-                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2, Dps = Out(m, "dps"), ShieldPoints = Out(m, "shield"), Regen = Out(m, "regen") };
+                d.Modules[Str(m, "id")] = new ModuleInfo { Id = Str(m, "id"), Price = I(m, "price"), Slot = slot == "inner" ? 0 : slot == "engine" ? 1 : 2, Dps = Out(m, "dps"), ShieldPoints = Out(m, "shield"), Regen = Out(m, "regen"), Grows = m["grows"] != null && m["grows"].AsBool() };
             }
             foreach (var s in Topic(files, "shops"))
             {
@@ -68,10 +84,21 @@ namespace GD.DevTools.Bot
                 foreach (var x in s["items"].Items) { modules.Add(Str(x, "module")); marks.Add(I(x, "mark")); }
                 d.Shops.Add(new ShopInfo { Station = Str(s, "station"), Modules = modules.ToArray(), Marks = marks.ToArray() });
             }
+            foreach (var k in Topic(files, "start")) { d.Home = Str(k, "system"); break; }
+            foreach (var s in Topic(files, "systems"))
+                if (s["stations"] != null) foreach (var x in s["stations"].Items) d.StationSystem[Str(x, "name")] = Str(s, "id");
+            foreach (var k in Topic(files, "marks")) if (I(k, "id") == 2) { d.Mark2Level = I(k, "level"); d.Mark2Price = I(k, "price"); }
+            foreach (var k in Topic(files, "trade")) { d.CellPrice = I(k, "cellPrice"); break; }
             foreach (var m in Topic(files, "missions"))
             {
-                if (m["place"] != null) break;   // the bot plays Sol only: a mission that sends it to mine in another system (and all after it) is out of its reach
+                if (m["to"] != null && Str(m["to"], "system") != d.Home) break;   // a flight to another system: out of the bot's reach, like all after it
+                if (m["place"] != null)
+                {
+                    if (m["kind"] != null && Str(m, "kind") != "collect") break;   // the bot goes to another system only to mine what a collect asks
+                    d.Away[Str(m, "id")] = new AwayMission { System = Str(m["place"], "system"), Resource = Str(m, "resource"), N = I(m, "n"), Level = I(m, "rec") };
+                }
                 d.Missions.Add(Str(m, "id"));
+                if (d.Away.Count == 0) d.SolMissions = d.Missions.Count;
                 if (m["to"] != null) d.Deliveries[Str(m, "id")] = new Vec2(F(m["to"], "x"), F(m["to"], "y"));
             }
             foreach (var c in Topic(files, "contracts")) { d.ContractSlots = I(c, "slots"); break; }

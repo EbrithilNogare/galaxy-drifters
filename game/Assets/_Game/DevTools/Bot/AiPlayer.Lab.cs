@@ -40,6 +40,13 @@ namespace GD.DevTools.Bot
             return false;
         }
 
+        /// <summary>Studies the first topic that waits for it (a whole book, an alien drop); the lab refuses one the pilot is too low for.</summary>
+        bool StudyStep()
+        {
+            if (v.Studying || v.Topics.Count == 0 || !Try("study:" + v.Topics[0] + ":" + v.Level)) return false;
+            return Do("lab.study:" + v.Topics[0]);
+        }
+
         /// <summary>The first fuel cell as soon as the tanks hold what it takes (the tutorial's lab job); later ones only while no collector upgrade waits for the gas.</summary>
         bool LabStep()
         {
@@ -49,7 +56,7 @@ namespace GD.DevTools.Bot
             if (hydrogen < data.CellHydrogen || helium < data.CellHelium) return false;
             if (Ms.Has("lab:job") && CollectorsPending()) return false;
             if (!Try("craft:" + v.CellsCount + ":" + hydrogen)) return false;
-            craftSent = sim.Tick;
+            craftSent = Now;
             return Do("lab.craft:cell");
         }
     }

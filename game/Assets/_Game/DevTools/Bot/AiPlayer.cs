@@ -7,18 +7,20 @@ using GD.DevTools.Scenarios;
 namespace GD.DevTools.Bot
 {
     /// <summary>An AI player (task playthrough): plays a new game on the Sim like a slightly slow human, through the commands the TestBridge knows and the state document that <c>gd.state()</c> answers, nothing else.
-    /// It mines, docks, sells, hands in the mission and contracts, buys and fits modules, buys the next ship, runs the lab and fights a crew ship when it can win. <c>skill</c> (0 to 1] is how good it is next to the best it could do:
+    /// It mines, docks, sells, hands in the mission and contracts, buys and fits modules, buys the next ship, runs the lab, fights a crew ship when it can win and jumps to a neighbour system when a mission or a Mark 2 module is there. <c>skill</c> (0 to 1] is how good it is next to the best it could do:
     /// it rests (1 / skill - 1) of the time each action took and picks a worse rock now and then (1 - skill of the time), from its own seeded random numbers, so a run is the same every time.
-    /// It writes <see cref="Ms"/>: what happened first, and when. Rules of play are in AiPlayer.Dock.cs, AiPlayer.Mine.cs, AiPlayer.Fight.cs, AiPlayer.Kit.cs and AiPlayer.Lab.cs.</summary>
+    /// It writes <see cref="Ms"/>: what happened first, and when. Rules of play are in AiPlayer.Dock.cs, AiPlayer.Mine.cs, AiPlayer.Fight.cs, AiPlayer.Kit.cs, AiPlayer.Lab.cs and AiPlayer.Travel.cs.</summary>
     public sealed partial class AiPlayer
     {
         /// <summary>No progress (XP, lode or a milestone) for this many ticks: the bot is stuck and stops.</summary>
         public const int StuckTicks = 30 * 60 * Simulation.TickRate;
         const int UiTicks = 15;   // the time one click or one command takes the player
 
-        enum Mode { Idle, Mining, ToDock, Fighting }
+        enum Mode { Idle, Mining, ToDock, Fighting, Jumping }
 
-        readonly Simulation sim;
+        Simulation sim;   // the system the bot is in: a jump gives the next one (Arrive)
+        int earlier;   // the ticks played in the Sims before this one
+        bool jumped;
         readonly BotData data;
         readonly BotPlan plan;
         readonly float skill;
@@ -35,12 +37,15 @@ namespace GD.DevTools.Bot
         public bool Stuck { get; private set; }
         /// <summary>When stuck: where and with what the bot stood still.</summary>
         public string StuckNote { get; private set; } = "";
-        public int Ticks => sim.Tick;
-        /// <summary>The game time of the run so far, in ticks.</summary>
+        public int Ticks => Now;
+        /// <summary>The Sim of the system the bot is in.</summary>
         public Simulation Sim => sim;
+        /// <summary>The game time of the run so far, in ticks, over every system.</summary>
+        int Now => earlier + sim.Tick;
 
-        public AiPlayer(Simulation sim, BotData data, BotPlan plan, float skill, ulong seed)
+        public AiPlayer(Simulation sim, BotData data, BotPlan plan, float skill, ulong seed, IBotGalaxy galaxy = null)
         {
+            this.galaxy = galaxy;
             if (!(skill > 0f && skill <= 1f)) throw new ArgumentException("skill must be above 0 and at most 1");
             this.sim = sim; this.data = data; this.plan = plan; this.skill = skill;
             rng = new Rng(seed * 0x9E3779B97F4A7C15UL + 0xB07UL);
@@ -49,11 +54,13 @@ namespace GD.DevTools.Bot
         /// <summary>Plays until the game clock reaches <paramref name="endTick"/> (or the bot is stuck).</summary>
         public void Run(int endTick)
         {
-            while (sim.Tick < endTick && !Stuck)
+            while (Now < endTick && !Stuck)
             {
-                if (sim.Tick >= readyAt) Think();
+                if (Now >= readyAt) Think();
                 sim.Step();
                 for (int i = 0; i < sim.Events.Count; i++) OnEvent(sim.Events.Items[i]);
+                var next = galaxy?.Follow(sim, v == null ? 1 : v.Id, Now);
+                if (next != null) Arrive(next);
             }
         }
 
@@ -63,7 +70,7 @@ namespace GD.DevTools.Bot
             var end = BotView.Read(StateJson.Of(sim));
             var owned = Json.Arr();
             foreach (var s in end.Owned) owned.Add(Json.Of(s));
-            return Json.Obj().Add("tick", Json.Of(sim.Tick)).Add("level", Json.Of(end.Level)).Add("xp", Json.Of(end.Xp)).Add("lode", Json.Of(end.Lode)).Add("ship", Json.Of(end.Ship))
+            return Json.Obj().Add("tick", Json.Of(Now)).Add("level", Json.Of(end.Level)).Add("xp", Json.Of(end.Xp)).Add("lode", Json.Of(end.Lode)).Add("ship", Json.Of(end.Ship))
                 .Add("owned", owned).Add("contractsDone", Json.Of(end.ContractsDone)).Add("shipsLost", Json.Of(shipsLost)).Add("fights", Json.Of(fights));
         }
 
@@ -94,6 +101,10 @@ namespace GD.DevTools.Bot
                 case Mode.Fighting:
                     FightThink();
                     return;
+                case Mode.Jumping:
+                    if (v.JumpCharging) { readyAt = Now + 12; return; }
+                    mode = Mode.Idle;   // cancelled (a hit): fly in and press again
+                    break;
             }
             Decide();
         }
@@ -102,9 +113,9 @@ namespace GD.DevTools.Bot
         bool Complete()
         {
             mode = Mode.Idle;
-            var pause = (int)((sim.Tick - actionStart) * (1f / skill - 1f));
+            var pause = (int)((Now - actionStart) * (1f / skill - 1f));
             if (pause <= 0) return false;
-            readyAt = sim.Tick + pause;
+            readyAt = Now + pause;
             return true;
         }
 
@@ -117,7 +128,9 @@ namespace GD.DevTools.Bot
                 visitDone = true;
             }
             if (Deliver()) return;
+            if (TravelStep()) return;
             if (!v.Docked && full) { GoDock(); return; }
+            if (HandInStep()) return;
             if (TryFight()) return;
             Mine();
         }
@@ -129,10 +142,10 @@ namespace GD.DevTools.Bot
             Ui(1);
         }
 
-        void Begin(Mode m) { mode = m; actionStart = sim.Tick; }
+        void Begin(Mode m) { mode = m; actionStart = Now; }
 
         /// <summary>The time one more click takes the player (and the rest after it).</summary>
-        void Ui(int clicks) => readyAt = Math.Max(readyAt, sim.Tick + (int)Math.Ceiling(UiTicks * clicks / skill));
+        void Ui(int clicks) => readyAt = Math.Max(readyAt, Now + (int)Math.Ceiling(UiTicks * clicks / skill));
 
         void Send(string type, int entity, Vec2 point = default) => sim.Send(new Command(type, entity, point));
 
@@ -140,7 +153,7 @@ namespace GD.DevTools.Bot
 
         void Observe()
         {
-            var t = sim.Tick;
+            var t = Now;
             for (int l = 2; l <= v.Level; l++) Ms.Add("level:" + l, t, "XP " + v.Xp);
             foreach (var w in plan.Watch)
             {
@@ -148,6 +161,7 @@ namespace GD.DevTools.Bot
                 if (have >= w.Value) Ms.Add("has:" + w.Key + ":" + w.Value, t, have + " in the hold");
             }
             if (v.LabQueue > 0 || v.CellsCount > 0) Ms.Add("lab:job", craftSent > 0 ? craftSent : t, "fuel cell");
+            foreach (var topic in v.Studied) Ms.Add("research:" + topic, t, "studied in the lab");
             for (int l = 2; l <= 5; l++)
             {
                 int all = int.MaxValue, open = int.MaxValue, opened = 0;
@@ -180,16 +194,18 @@ namespace GD.DevTools.Bot
 
         void OnEvent(in Event e)
         {
-            var t = sim.Tick;
+            var t = Now;
             switch (e.Type)
             {
+                case "jump.done": jumped = true; break;
                 case "ore.taken": Ms.Add("ore:first", t, (int)e.Value + " pieces taken"); break;
                 case "cargo.sold": if (pendingSell != null) Ms.Add("sold:" + pendingSell, t, (int)e.Value + " for " + e.Other + " lode"); break;
                 case "module.bought": Ms.Add("module:any", t, "for " + e.Other); if (pendingModule != null) Ms.Add("module:" + pendingModule, t, "for " + e.Other); break;
                 case "ship.bought": if (pendingShip != null) Ms.Add("ship:" + pendingShip, t, "for " + e.Other); break;
                 case "mission.done":
-                    if (missionsSeen < data.Missions.Count) Ms.Add("mission:" + data.Missions[missionsSeen], t, "paid " + e.Other);
-                    missionsSeen++;
+                    var done = Math.Max(missionsSeen, v.MainDone);   // a game begun before has some behind it
+                    if (done < data.Missions.Count) Ms.Add("mission:" + data.Missions[done], t, "paid " + e.Other);
+                    missionsSeen = done + 1;
                     break;
                 case "contract.done": contractsSeen++; Ms.Add("contracts:" + contractsSeen, t, "paid " + e.Other); break;
                 case "ship.destroyed": if (e.Other > 0) kills.Add(new KeyValuePair<int, int>(e.Other, t)); break;

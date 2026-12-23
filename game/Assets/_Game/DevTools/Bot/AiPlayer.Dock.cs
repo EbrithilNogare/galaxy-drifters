@@ -8,8 +8,8 @@ namespace GD.DevTools.Bot
     {
         readonly Dictionary<string, int> tried = new Dictionary<string, int>();
 
-        /// <summary>The Night shift tutorial's first steps are done (Iron sold, a module bought): from then on the mission and the contracts are worked.</summary>
-        bool TutorialDone => Ms.Has("sold:iron") && Ms.Has("module:any");
+        /// <summary>The Night shift tutorial's first steps are done (Iron sold, a module bought; or the mission itself, in a game that was begun before): from then on the mission and the contracts are worked.</summary>
+        bool TutorialDone => v.MainDone > 0 || Ms.Has("sold:iron") && Ms.Has("module:any");
 
         /// <summary>One try of an action per state of the world: a refused command is not sent again and again (the key says what the world looked like).</summary>
         bool Try(string key)
@@ -23,8 +23,8 @@ namespace GD.DevTools.Bot
         /// <summary>One more thing to do over the station's dock, one command at a time (the state is read again after each); false when there is none.</summary>
         bool DockStep()
         {
-            if (TutorialDone && MissionStep()) return true;
-            if (SellStep() || BoardStep() || FitStep() || SpendStep() || KitStep() || BuyStep() || LabStep()) return true;
+            if (Home && TutorialDone && MissionStep()) return true;
+            if (SellStep() || BoardStep() || FitStep() || CellStep() || Mark2Step() || SpendStep() || KitStep() || BuyStep() || StudyStep() || LabStep()) return true;
             return false;
         }
 
@@ -39,8 +39,10 @@ namespace GD.DevTools.Bot
         {
             if (v.MainDone < data.Missions.Count && data.Deliveries.ContainsKey(data.Missions[v.MainDone]))
                 return v.MainProgress == 0 && Try("load:" + v.MainDone) && Do("missions.give:m");   // a delivery: load the parts at the dock, the flight is Deliver
-            if (v.MainDone < data.Missions.Count)
+            if (v.MainDone < data.SolMissions)
                 return v.CargoUsed > 0 && Try("gm:" + v.MainDone + ":" + v.CargoUsed) && Do("missions.give:m");
+            var away = AwayNow();
+            if (away != null && Have(away.Resource) > 0 && Try("gm:" + v.MainDone + ":" + Have(away.Resource))) return Do("missions.give:m");
             if (v.Offers > 0 && v.Contracts.Count < data.ContractSlots && Try("acc:" + v.Contracts.Count + ":" + v.ContractsDone + ":" + v.Offers)) return Do("missions.accept:" + (v.Offers - 1));   // the offers are sorted by pay: the last pays most
             for (int i = v.Contracts.Count - 1; i >= 0; i--)
             {
@@ -62,9 +64,10 @@ namespace GD.DevTools.Bot
 
         bool SellStep()
         {
+            var keep = AwayNow()?.Resource;   // the ore of the mission waits for the hand-in
             foreach (var c in v.Cargo)
             {
-                if (c.Value <= 0 || !Try("sell:" + c.Key + ":" + c.Value)) continue;
+                if (c.Value <= 0 || c.Key == keep || !Try("sell:" + c.Key + ":" + c.Value)) continue;
                 pendingSell = c.Key;
                 return Do("trade.sell:" + c.Key);
             }
@@ -79,13 +82,56 @@ namespace GD.DevTools.Bot
             return best != null && best != v.Ship && Try("board:" + best) && Do("garage.board:" + best);
         }
 
-        /// <summary>The first cell of a slot kind with nothing in it (the bot only handles 1x1 modules, the first marks), or -1.</summary>
+        /// <summary>The first cell of a slot kind with nothing in it, or -1. The bot fits Mark 1 (one cell) and Mark 2 (one cell, or two on top of each other when the module grows).</summary>
         int FreeCell(int slot)
         {
             if (!data.Ships.TryGetValue(v.Ship, out var s)) return -1;
             Cells(s, slot, out var from, out var to);
-            for (int c = from; c < to; c++) if (!v.Fitted.ContainsKey(c)) return c;
+            for (int c = from; c < to; c++) if (Held(s, c) == null) return c;
             return -1;
+        }
+
+        /// <summary>Whether a fitted module takes the cell below its own too: a grown Mark 2 (data/marks.json M2 is one wide and two tall).</summary>
+        bool Tall(string key) => key.EndsWith(":2", StringComparison.Ordinal) && data.Modules.TryGetValue(key.Substring(0, key.Length - 2), out var m) && m.Grows;
+
+        /// <summary>What covers a cell: the module fitted there, or the tall one of the cell above (null: nothing).</summary>
+        string Held(ShipInfo s, int cell)
+        {
+            if (v.Fitted.TryGetValue(cell, out var key)) return key;
+            return cell < s.Inner && cell % (s.W * s.H) >= s.W && v.Fitted.TryGetValue(cell - s.W, out var above) && Tall(above) ? above : null;
+        }
+
+        /// <summary>The upper of two inner cells on top of each other that hold nothing but that module at Mark 1, the pair with most of them first, or -1.</summary>
+        int PairFor(ShipInfo s, string id)
+        {
+            int best = -1, most = -1;
+            for (int c = 0; c < s.Inner; c++)
+            {
+                if (c % (s.W * s.H) >= s.W * (s.H - 1)) continue;   // the floor's last row
+                string top = Held(s, c), below = Held(s, c + s.W);
+                if (top != null && top != id + ":1" || below != null && below != id + ":1") continue;
+                var n = (top != null ? 1 : 0) + (below != null ? 1 : 0);
+                if (n > most) { most = n; best = c; }
+            }
+            return best;
+        }
+
+        /// <summary>Fits an owned Mark 2 module over its Mark 1: a tall one in two cells (the lower one is emptied first), another in the first cell of its slot with the Mark 1 or nothing.</summary>
+        bool Upgrade(string key, ModuleInfo m)
+        {
+            if (kit.Count > 0 || !data.Ships.TryGetValue(v.Ship, out var s)) return false;
+            var cell = -1;
+            if (m.Grows)
+            {
+                cell = PairFor(s, m.Id);
+                if (cell >= 0 && v.Fitted.ContainsKey(cell + s.W)) return Try("take:" + (cell + s.W) + ":" + key) && Do("fit.take", 2, new Vec2(cell + s.W, 0));
+            }
+            else
+            {
+                Cells(s, m.Slot, out var from, out var to);
+                for (int c = from; c < to && cell < 0; c++) if (Held(s, c) is var held && (held == null || held == m.Id + ":1")) cell = c;
+            }
+            return cell >= 0 && Try("fit:" + key + ":" + cell) && Do("fit.place:" + key, 2, new Vec2(cell, 0));
         }
 
         /// <summary>The cells of a slot kind: from (inclusive) to (exclusive).</summary>
@@ -98,10 +144,12 @@ namespace GD.DevTools.Bot
         /// <summary>Puts a module that is owned and not on the ship into a free cell; the very first Cargo module has no free cell on the Nano and goes over the Shield (nothing shoots at the belt); the fight kit's Cargo module, put aside for the Wakeful's Shield, stays free.</summary>
         bool FitStep()
         {
+            foreach (var kv in v.Free)   // Mark 2 first: else a Mark 1 goes back into a cell that was emptied for it
+                if (kv.Value > 0 && kv.Key.EndsWith(":2", StringComparison.Ordinal) && data.Modules.TryGetValue(kv.Key.Substring(0, kv.Key.Length - 2), out var two) && Upgrade(kv.Key, two)) return true;
             foreach (var kv in v.Free)
             {
                 var id = kv.Key.Substring(0, kv.Key.IndexOf(':'));
-                if (kv.Value <= 0 || !data.Modules.TryGetValue(id, out var m)) continue;
+                if (kv.Value <= 0 || kv.Key.EndsWith(":2", StringComparison.Ordinal) || !data.Modules.TryGetValue(id, out var m)) continue;
                 var cell = FreeCell(m.Slot);
                 if (cell < 0 && id == "cargo" && v.Owned.Count == 1 && kit.Count == 0)
                     foreach (var f in v.Fitted) if (f.Value.StartsWith("shield:", StringComparison.Ordinal)) cell = f.Key;

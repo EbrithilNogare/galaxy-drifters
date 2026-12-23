@@ -251,6 +251,7 @@ namespace GD.Features.Combat.Sim
             if (cls != null && classes.TryGetValue(cls, out var shape)) size = Math.Max(shape.Shape.W, shape.Shape.H) * t.WreckPerCell;
             world.Bodies.Set(wreck, Body.At(pos));
             wrecks.Set(wreck, Wreck.Made(cls, foe != null && loots.TryGetValue(foe, out var table) ? table.Drops : Array.Empty<Drop>(), sim.Rng, size));
+            if (foe != cls) wrecks.Get(wreck).Foe = foe;
             if (lastHit.TryGetValue(id, out var by) && world.Npcs.Has(by)) wrecks.Get(wreck).Halve();   // fallen in a battle: half of it burnt
             world.Pickups.Set(wreck, new Pickup { Radius = size / 2f, IsWreck = true });
             for (int p = 1; p < world.NextId; p++)
