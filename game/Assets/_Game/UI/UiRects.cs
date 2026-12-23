@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace GD.UI
 {
-    /// <summary>Solid rectangles in GUI units, measured from the top-left corner of its rect (hud.js fillRect): one mesh, one draw call.
+    /// <summary>Solid rectangles in GUI units, measured from the top-left corner of its rect: one mesh, one draw call.
     /// The bar's cells are drawn with it. Colours are used as given, the Graphic's own colour does not tint them.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class UiRects : MaskableGraphic

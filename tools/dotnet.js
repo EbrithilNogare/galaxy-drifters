@@ -6,8 +6,9 @@
    The projects are generated from the .asmdef files on every run, into out/dotnet/ (never inside game/):
    one netstandard2.1 / C# 9 project per asmdef with "noEngineReferences": true, made of the .cs files of its folder
    (not those of a deeper asmdef, not "~" folders), plus one test project (net10.0, NUnit 4) with every Tests~ folder.
+   Test classes run side by side, at most 8 at once: the Sim keeps no static state that changes, so a test may not either (one class's own tests run in order).
    The SDK is pinned by global.json. Unused private code (IDE0051, IDE0052) and warnings are errors in the Sim. */
-const fs = require('node:fs'), path = require('node:path'), { spawnSync } = require('node:child_process');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), game = path.join(root, 'game/Assets/_Game'), out = path.join(root, 'out/dotnet');
 
 /* NuGet pins (docs/dependencies.md): only the test tools. The Sim needs no package, so an engine-free asmdef may not list precompiled
@@ -82,9 +83,10 @@ function generate() {
         items('ProjectReference', a.refs.map(r => `Include="../${r}/${r}.csproj"`))].filter(Boolean)));
   }
   const dir = path.join(out, TESTS);
+  write(path.join(dir, 'Parallel.cs'), `[assembly: NUnit.Framework.Parallelizable(NUnit.Framework.ParallelScope.Fixtures)]\n[assembly: NUnit.Framework.LevelOfParallelism(${Math.min(8, os.availableParallelism())})]\n`);
   write(path.join(dir, TESTS + '.csproj'), project(dir,
     { ...common, TargetFramework: 'net10.0', AssemblyName: TESTS, IsPackable: 'false', IsTestProject: 'true' },
-    [items('Compile', testFiles().map(f => `Include="${rel(dir, f)}"`)), items('ProjectReference', [...list.map(a => `Include="../${a.name}/${a.name}.csproj"`), `Include="../${RUNNER}/${RUNNER}.csproj"`]),
+    [items('Compile', ['Include="Parallel.cs"', ...testFiles().map(f => `Include="${rel(dir, f)}"`)]), items('ProjectReference', [...list.map(a => `Include="../${a.name}/${a.name}.csproj"`), `Include="../${RUNNER}/${RUNNER}.csproj"`]),
       items('PackageReference', ['NUnit', 'NUnit3TestAdapter', 'Microsoft.NET.Test.Sdk'].map(pkg))].filter(Boolean)));
   const runnerDir = path.join(out, RUNNER);   // the Sim runner (docs/testing.md): one console program that plays a scenario, with every engine-free assembly
   write(path.join(runnerDir, RUNNER + '.csproj'), project(runnerDir,

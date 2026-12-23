@@ -53,13 +53,13 @@ namespace GD.EditorTools
             return ids.Distinct().ToList();
         }
 
-        /// <summary>The .glb of that id under Art/Models (stations/station_disc.glb), or null.</summary>
+        /// <summary>The .glb of that id under Art/Models (Stations/station_disc.glb), or null.</summary>
         public static GameObject Load(string id)
         {
             foreach (var guid in AssetDatabase.FindAssets($"glob:\"{id}.glb\"", new[] { ModelsFolder }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (System.IO.Path.GetFileNameWithoutExtension(path) == id && path.EndsWith(".glb")) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == id && path.EndsWith(".glb", System.StringComparison.Ordinal)) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
             }
             return null;
         }
