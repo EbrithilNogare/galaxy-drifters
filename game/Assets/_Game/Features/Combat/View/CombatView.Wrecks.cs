@@ -48,19 +48,19 @@ namespace GD.Features.Combat.View
             {
                 var model = set.Find("wreck_fresh");
                 if (!model) { Debug.LogError($"Combat: no model wreck_fresh in {Models}"); return; }
-                Show(id, wreck = WreckView.Create(id, model, data.Size, Bands(data), set.Find("salvage_crate")));
+                Show(id, wreck = WreckView.Create(id, model, data.Size, sim.Tick, Bands(data), set.Find("salvage_crate")));
             }
             var taken = sim.World.Pickups.Has(id) ? sim.World.Pickups.Get(id).Taken : 0;
             var ship = view.Bodies.Of(view.Player);
             wreck.Update(now, taken == 0 ? -1f : (now - taken) / sim.World.Pickups.Get(id).Ticks(pickup), ship ? ship.position : wreck.Root.position);
         }
 
-        /// <summary>Lets go of the wrecks whose bodies are gone (looted, or the system was left); <paramref name="all"/>: of every one.</summary>
-        void TidyWrecks(bool all = false)
+        /// <summary>Burns on the hulls of wrecks whose bodies are gone (looted) and lets go of those with nothing left; <paramref name="all"/>: of every one.</summary>
+        void TidyWrecks(float now = 0f, bool all = false)
         {
             var gone = -1;
             foreach (var pair in wrecks)
-                if (all) pair.Value.Destroy(); else if (!pair.Value.Alive) { gone = pair.Key; break; }   // one a frame is enough
+                if (all) pair.Value.Destroy(); else if (!pair.Value.Alive && !pair.Value.Burn(now)) gone = pair.Key;   // one a frame is enough
             if (all) wrecks.Clear();
             else if (gone >= 0) { wrecks[gone].Destroy(); wrecks.Remove(gone); }
         }

@@ -29,7 +29,7 @@ namespace GD.Features.Combat.View
             if (view.Driver) view.Driver.Ticked -= Kills;
             foreach (var f in felled) f.Ship.Destroy();
             felled.Clear();
-            TidyWrecks(true);
+            TidyWrecks(all: true);
         }
 
         void Blast(Vector3 at, float radius, int tick, bool hurts)

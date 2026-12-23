@@ -154,7 +154,7 @@ namespace GD.Features.Combat.View
             Lines(sim, fighters);
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
-            TidyWrecks();
+            TidyWrecks(now);
             effects.Update(now, bodyOf ??= id => view.Bodies.Of(id), shieldUp ??= id => view.Driver.Sim?.World.Find<Fighter>() is { } f && f.Has(id) && f.Get(id).Shield > 0f);
             Focus(sim, fighters);
             marks.End();

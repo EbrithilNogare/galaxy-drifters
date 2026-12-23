@@ -5,17 +5,17 @@ using UnityEngine;
 namespace GD.Features.Combat.View
 {
     /// <summary>The lost ship coming apart (docs/design/04-combat-death.md → Ship loss), the way <see cref="WreckView"/> cuts a wreck into chunks: a copy of the model that was drawn (its class, paint, guns and heading, not a stand-in), cut at its renderers.
-    /// <see cref="Pose"/> puts the pieces where they are a share <c>u</c> (0 to 1) through the break-up: every small part drifts away from the middle on its own heading and speed, turning as it goes, the big ones (the hull) hardly move and all shrink away in the last part, to nothing at 1.
+    /// <see cref="Pose"/> puts the pieces where they are a share <c>u</c> (0 to 1) through the break-up: every small part drifts away from the middle on its own heading and speed, turning as it goes, the big ones (the hull) hardly move; they glow, and in the last part all crumble to ash (<see cref="WreckHull"/>'s burn), nothing left at 1.
     /// Everything is worked out from <c>u</c> alone, so a stopped clock stops it and a picture at a moment is always the same; nothing is allocated after <see cref="Of"/>. The copy's scripts are gone (no thruster fire, no guns turning).</summary>
     public sealed class ShipBreakup
     {
-        /// <summary>How far a part flies by the end, in lengths of the ship's longest side, and the share of the way at which parts start to shrink.</summary>
-        const float Reach = 1.3f, ShrinkFrom = 0.6f, BigPart = 0.55f, SmallPart = 0.25f;
+        /// <summary>How far a part flies by the end, in lengths of the ship's longest side, and the share of the way at which parts start to turn to ash.</summary>
+        const float Reach = 1.3f, AshFrom = 0.5f, BigPart = 0.55f, SmallPart = 0.25f;
 
         readonly Transform root;
         readonly Transform[] chunks;
         readonly Vector3[] from, way;
-        readonly Vector3[] scale;
+        WreckHull.Burnt burnt;
         readonly Quaternion[] turned;
         readonly float[] spin;   // turns by the end, each part its own way
         readonly Vector3 middle;
@@ -31,9 +31,8 @@ namespace GD.Features.Combat.View
         {
             this.root = root; chunks = parts.ToArray(); this.from = from.ToArray(); this.way = way.ToArray(); this.middle = middle; this.size = size;
             this.spin = spin.ToArray();
-            scale = new Vector3[chunks.Length];
             turned = new Quaternion[chunks.Length];
-            for (int i = 0; i < chunks.Length; i++) { scale[i] = chunks[i].localScale; turned[i] = chunks[i].rotation; }
+            for (int i = 0; i < chunks.Length; i++) turned[i] = chunks[i].rotation;
         }
 
         /// <summary>A copy of a ship as it is drawn now, with no life of its own: no scripts, no thruster fire.</summary>
@@ -74,7 +73,7 @@ namespace GD.Features.Combat.View
                 way.Add(new Vector3(dir.x, 0.25f * Next(ref seed), dir.z) * (0.45f + 0.8f * Next(ref seed)));
                 spin.Add((Next(ref seed) * 2f - 1f) * 1.5f);
             }
-            return new ShipBreakup(copy.transform, parts, from, way, spin, middle, size);
+            return new ShipBreakup(copy.transform, parts, from, way, spin, middle, size) { burnt = new WreckHull.Burnt(copy.transform, extent.center, Mathf.Max(0.01f, size), 7) };
         }
 
         static float Next(ref uint s)
@@ -88,13 +87,12 @@ namespace GD.Features.Combat.View
         {
             u = Mathf.Clamp01(u);
             var fly = 1f - Mathf.Pow(1f - u, 2.5f);   // fast at first, then drifting
-            var s = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ShrinkFrom, 1f, u));
+            burnt.Set(Mathf.Clamp01(1.15f - u), Mathf.InverseLerp(AshFrom, 1f, u));
             for (int i = 0; i < chunks.Length; i++)
             {
                 if (!chunks[i]) continue;
                 chunks[i].position = from[i] + way[i] * (fly * size * Reach);
                 chunks[i].rotation = Quaternion.Euler(0f, spin[i] * 360f * fly, 0f) * turned[i];
-                chunks[i].localScale = scale[i] * Mathf.Max(0.001f, s);
             }
         }
 
@@ -104,6 +102,7 @@ namespace GD.Features.Combat.View
         public void Destroy()
         {
             if (!root) return;
+            burnt?.Destroy();
             Scrap.Kill(root.gameObject);
         }
     }

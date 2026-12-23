@@ -5,17 +5,17 @@ using UnityEngine;
 namespace GD.Features.Combat.View
 {
     /// <summary>A wreck on screen (docs/design/02-resources.md → Loot tables, 11-models.md → Loot): the destroyed ship's own model, burnt out (<see cref="WreckHull"/>), adrift from where and how it was turned; when it has crumbled to ash some of its salvage canisters wait there; a wreck whose
-    /// ship was never drawn is the stock model wreck_fresh. When looted its salvage canisters (the resource's colour on their band) fly to the ship, then the pieces drift away and shrink to nothing. Timed by the Sim's ticks.</summary>
+    /// ship was never drawn burns the stock model wreck_fresh the same way. When looted its salvage canisters (the resource's colour on their band) fly to the ship; the hull goes on burning to ash (<see cref="Burn"/>), nothing shrinks. Timed by the Sim's ticks.</summary>
     public sealed class WreckView
     {
-        const float PieceStart = 0.02f, PieceEvery = 0.07f, PieceFlight = 0.4f, Split = 0.3f;
+        const float PieceStart = 0.02f, PieceEvery = 0.07f, PieceFlight = 0.4f;
 
         readonly Transform root, hull;
         readonly List<Color> bands;
         readonly GameObject pieceModel;
         readonly int id;
-        readonly List<Transform> chunks = new List<Transform>(), pieces = new List<Transform>();
-        readonly List<Vector3> chunkAt = new List<Vector3>(), chunkWay = new List<Vector3>(), from = new List<Vector3>();
+        readonly List<Transform> pieces = new List<Transform>();
+        readonly List<Vector3> from = new List<Vector3>();
         readonly float size;
         WreckHull own;
         Quaternion turned;
@@ -38,34 +38,38 @@ namespace GD.Features.Combat.View
             var root = new GameObject("Wreck " + id).transform;
             root.position = ship.position;
             var hull = new WreckHull(ship, root, id);
-            var made = new WreckView(id, root, hull.Root, hull.Size, bands, piece) { own = hull, turned = hull.Root.localRotation, born = born };
-            made.chunks.Add(hull.Root);
-            made.chunkAt.Add(Vector3.zero);
-            made.chunkWay.Add(Vector3.zero);
-            return made;
+            return new WreckView(id, root, hull.Root, hull.Size, bands, piece) { own = hull, turned = hull.Root.localRotation, born = born };
         }
 
-        /// <summary>Lets go of what was made for it (its object goes with its body).</summary>
-        public void Destroy() { own?.Destroy(); own = null; }
+        /// <summary>Lets go of what was made for it (its object goes with its body; a hull that left it goes here).</summary>
+        public void Destroy()
+        {
+            own?.Destroy();
+            own = null;
+            if (hull && hull.parent != root) Scrap.Kill(hull.gameObject);
+        }
 
         /// <param name="cells">How many cells across the ship was: the model is scaled to it.</param>
         /// <param name="bands">The colour of each piece of loot (at most 12 fly to the ship, spread over the kinds when there are more).</param>
-        public static WreckView Create(int id, GameObject model, float cells, List<Color> bands, GameObject piece)
+        public static WreckView Create(int id, GameObject model, float cells, float born, List<Color> bands, GameObject piece)
         {
-            var root = new GameObject("Wreck " + id).transform;
-            var hull = Object.Instantiate(model, root, false).transform;
-            hull.name = model.name;
-            var extent = ModelParts.BoundsOf(hull.gameObject);
-            hull.localScale = Vector3.one * (cells / Mathf.Max(0.01f, Mathf.Max(extent.size.x, extent.size.z)));
-            var made = new WreckView(id, root, hull, cells, bands, piece);
-            foreach (var r in hull.GetComponentsInChildren<Renderer>())
-            {
-                made.chunks.Add(r.transform);
-                made.chunkAt.Add(r.transform.localPosition);
-                var way = Vector3.ProjectOnPlane(r.bounds.center - extent.center, Vector3.up);
-                made.chunkWay.Add(way.sqrMagnitude < 1e-4f ? Vector3.right : way.normalized);
-            }
+            var stock = Object.Instantiate(model).transform;
+            var extent = ModelParts.BoundsOf(stock.gameObject);
+            stock.localScale *= cells / Mathf.Max(0.01f, Mathf.Max(extent.size.x, extent.size.z));
+            stock.rotation = Quaternion.Euler(0f, id * 41f, 0f);
+            var made = Of(id, stock, born, bands, piece);
+            Object.DestroyImmediate(stock.gameObject);
             return made;
+        }
+
+        /// <summary>The hull <paramref name="now"/> ticks: adrift from the ship's own heading, cooling, turning to ash. False once nothing is left of it (or the clock went back).</summary>
+        public bool Burn(float now)
+        {
+            var age = (now - born) / GD.Core.Sim.Simulation.TickRate;
+            if (own == null || !hull || age < 0f) return false;
+            hull.localRotation = Quaternion.Euler(0f, (now - born) * (id % 2 == 0 ? 0.05f : -0.05f), 0f) * turned;
+            own.Pose(age);
+            return age < WreckHull.Gone;
         }
 
         /// <param name="now">The Sim's tick plus the share of the frame between two ticks.</param>
@@ -73,16 +77,11 @@ namespace GD.Features.Combat.View
         public void Update(float now, float taken, Vector3 ship)
         {
             if (!root) return;
-            if (own != null)
-            {
-                var age = Mathf.Max(0f, now - born);
-                hull.localRotation = Quaternion.Euler(0f, age * (id % 2 == 0 ? 0.05f : -0.05f), 0f) * turned;   // adrift, from the ship's own heading
-                own.Pose(age / GD.Core.Sim.Simulation.TickRate);
-            }
-            else hull.localRotation = Quaternion.Euler(0f, id * 41f + now * 0.05f, 0f);
+            Burn(now);
+            if (taken >= 0f && hull && hull.parent == root) hull.SetParent(root.parent, true);   // the Sim takes the wreck away when the loot is in: the hull burns on without it
             if (taken < 0f)
             {
-                var left = own == null ? 0f : Mathf.Clamp01(((now - born) / GD.Core.Sim.Simulation.TickRate - WreckHull.AshFrom) / 2f);
+                var left = Mathf.Clamp01(((now - born) / GD.Core.Sim.Simulation.TickRate - WreckHull.AshFrom) / 2f);
                 if (left <= 0f) return;
                 if (!built) Build();
                 for (int i = 0; i < pieces.Count; i += Every)   // what is left when the hull is ash: a few of its canisters, still to be picked up
@@ -106,12 +105,6 @@ namespace GD.Features.Combat.View
                 pieces[i].position = p;
                 pieces[i].localScale = Vector3.one * (3.4f - 1.6f * e);
                 pieces[i].rotation = Quaternion.Euler(0f, s * 360f, 0f);
-            }
-            var u = Mathf.Clamp01((taken - Split) / (1f - Split));
-            for (int i = 0; i < chunks.Count; i++)
-            {
-                chunks[i].localPosition = chunkAt[i] + chunkWay[i] * (u * size * 0.5f / hull.localScale.x);
-                chunks[i].localScale = Vector3.one * Mathf.Max(0.001f, 1f - u * u);
             }
         }
 
