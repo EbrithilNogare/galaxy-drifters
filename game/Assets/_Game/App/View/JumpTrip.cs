@@ -10,8 +10,8 @@ using UnityEngine;
 namespace GD.App.View
 {
     /// <summary>A finished jump becomes the next system (docs/design/05-energy-flight.md → Jumps between systems; decisions 2026-12-19): in the tick of <see cref="JumpFeature.Done"/> the clock stops (nothing happens after the captured save,
-    /// and no second jump can come), the game is captured as the save the next system starts from (<see cref="Travel.After"/>: the arc that faces back, cargo and all), the device save waits while the jump's flash plays (data/jump.json
-    /// flashSeconds), then <see cref="GameRoot.Restart"/> builds the game again from that save, the way any loaded game is built; the jump's look stays over the screen through it (<see cref="JumpArrival"/>). It never locks the game: when no save comes of the jump (an unknown system, a capture that throws), one warning
+    /// and no second jump can come), the game is captured as the save the next system starts from (<see cref="Travel.After"/>: the arc that faces back, cargo and all), the device save waits while the ship flies the first half of the way (data/jump.json
+    /// flySeconds; a crossing: its flash, flashSeconds), then <see cref="GameRoot.Restart"/> builds the game again from that save, the way any loaded game is built; the jump's look stays over the screen through it (<see cref="JumpArrival"/>). It never locks the game: when no save comes of the jump (an unknown system, a capture that throws), one warning
     /// is logged, the clock runs again and the hold is let go; the flash fades out by itself (JumpView).</summary>
     public sealed class JumpTrip : MonoBehaviour
     {
@@ -20,7 +20,8 @@ namespace GD.App.View
         SaveRules rules;
         SaveData basis, next;
         int player;
-        float flash, at;
+        JumpTuning tuning;
+        float at;
         bool froze, held;
 
         /// <summary>The save the jump leads to while the flash plays, else null.</summary>
@@ -30,7 +31,7 @@ namespace GD.App.View
         {
             var self = host.AddComponent<JumpTrip>();
             self.driver = driver; self.data = data; self.rules = rules; self.player = player; self.basis = basis;
-            self.flash = JumpTuning.Of(data).FlashSeconds;
+            self.tuning = JumpTuning.Of(data);
             driver.Ticked += self.Seen;
             return self;
         }
@@ -46,7 +47,7 @@ namespace GD.App.View
                 try { next = Travel.After(data, sim, player, basis, e, DateTimeOffset.UtcNow.ToUnixTimeSeconds()); }
                 catch (Exception x) { next = null; Debug.LogWarning("jump: the next system's save could not be made (" + x.GetType().Name + "); the game goes on here"); }   // the type only: a message could hold a piece of the save
                 if (next == null) { if (froze) driver.Thaw(); froze = false; return; }
-                at = Time.unscaledTime + flash;
+                at = Time.unscaledTime + (e.Value != JumpFeature.Hole && tuning.LookJump == JumpFlight.Look ? tuning.Path.Half : tuning.FlashSeconds);
                 DeviceSave.Hold(); held = true;   // the old system's game is not written over the jump while the flash plays
                 return;
             }

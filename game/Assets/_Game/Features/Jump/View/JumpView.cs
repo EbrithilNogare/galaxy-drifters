@@ -10,11 +10,11 @@ namespace GD.Features.Jump.View
 {
     /// <summary>The jump drive's View (docs/design/05-energy-flight.md → Jumps between systems): while the player's ship is in an arc of the jump ring the panel (<see cref="JumpPanel"/>) shows the neighbour and the Jump key, which sends
     /// <see cref="JumpFeature.Charge"/>; while it charges the key says Stop and the strip fills. A press that did nothing or a charge that stopped says why in an amber line at the top (data/jump.json, for <c>noticeSeconds</c>),
-    /// as the other refusals do. When a jump is done the screen washes out in the hologram's light for <c>flashSeconds</c> (the hyperspeed effect is a later card); the game is saved and built again in the next system by App.
+    /// as the other refusals do. When a jump is done the ship flies off (<see cref="JumpFlight"/>); the game is saved and built again in the next system by App, half way.
     /// Near a black hole, while the Sim asks (<see cref="JumpDrive.Asking"/>), the panel is the hole's question instead (<see cref="JumpAskPanel"/>): its keys send <see cref="JumpFeature.Confirm"/> and <see cref="JumpFeature.NotNow"/>.
     /// It tells the Map why a jump cannot be made and where to fly for it (<see cref="HudSlots.JumpNote"/>, <see cref="HudSlots.JumpCourse"/>). Own canvas under the screens; reads the Sim afresh every frame and builds the panel again only when what it shows changes.</summary>
     [DefaultExecutionOrder(150)]
-    public sealed class JumpView : MonoBehaviour
+    public sealed class JumpView : MonoBehaviour, IPointerClaim
     {
         /// <summary>The panel's canvas: under the HUD's screens (50), so an open screen covers it and takes the presses.</summary>
         public const int Order = 45;
@@ -37,6 +37,7 @@ namespace GD.Features.Jump.View
         bool crossing;
         JumpLookHost looks;
         float lookP, lookDoneAt = -1f, lookStrength;
+        JumpFlight flight;
         string lookDone, arrivalLook;
         float arrivalAge, arrivalStrength, arrivalHeading;
 
@@ -61,6 +62,7 @@ namespace GD.Features.Jump.View
             self.tuning = JumpTuning.Of(view.Data);
             self.root = UiRoot.Create("Jump", Order, self.transform);
             self.root.Resized += () => self.shownKey = long.MinValue;
+            view.Pointer?.AddClaim(self);
             self.Arrive();
             self.panel = Kit.Rect("Panel", self.root.Art, 0, 0, 0, 0);
             self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
@@ -74,10 +76,18 @@ namespace GD.Features.Jump.View
 
         void Update() => Refresh();
 
+        /// <summary>While the ship flies between two systems a press steers nothing: the order would wait for the clock.</summary>
+        public bool Claim(Vector2 screen, Vec2 plane, int taps) => Flight != null;
+
+        /// <summary>The flight between two systems while it lasts, else null.</summary>
+        public JumpFlight Flight => flight ? flight : null;
+
         /// <summary>The game was built by a jump that covered the screen (<see cref="JumpArrival"/>): the same look covers it from this first frame and clears over <c>flashSeconds</c>. False when no jump led here.</summary>
         public bool Arrive()
         {
-            if (!JumpArrival.Take(out var name, out var strength, out var heading) || !JumpLooks.Has(name)) return false;
+            if (!JumpArrival.Take(out var name, out var strength, out var heading)) return false;
+            if (name == JumpFlight.Look) { Begin(heading, strength); return true; }
+            if (!JumpLooks.Has(name)) return false;
             arrivalLook = name; arrivalAge = 0f; arrivalStrength = strength; arrivalHeading = heading;
             Looks.Show(name, 1f, 0f, strength, true, heading);
             return true;
@@ -162,6 +172,8 @@ namespace GD.Features.Jump.View
         /// then, if nothing came, clears over <c>flashSeconds</c>; a charge cut short ebbs away. False when the flash does it all.</summary>
         bool Look(in JumpDrive state, JumpSystem jumps, float dt)
         {
+            if (Fly(state, jumps)) return true;
+            view.Rushing = state.Charging && state.Holing;
             if (arrivalLook != null)   // the jump's look from the old system goes on over the new one: covered, then clearing (a long first frame counts as a short one)
             {
                 arrivalAge += Mathf.Min(dt, 0.05f);
@@ -195,6 +207,41 @@ namespace GD.Features.Jump.View
             }
             else lookP = Mathf.Max(0f, lookP - 3f * Time.unscaledDeltaTime);   // a charge cut short ebbs away
             return Looks.Show(name, lookP, 0f, lookStrength, state.Holing, HeadingOf(state, jumps));
+        }
+
+        /// <summary>The flight of a jump (not of a crossing): it starts when the jump is done and App stopped the clock, and says where it is, so the next system's game flies on from there. True while it flies.</summary>
+        bool Fly(in JumpDrive state, JumpSystem jumps)
+        {
+            if (tuning.LookJump != JumpFlight.Look) return false;
+            if (seenJumps < 0) seenJumps = state.Jumps;
+            if (state.Jumps != seenJumps && !crossing && view.Driver.Frozen && !flight)
+            {
+                seenJumps = state.Jumps;
+                Begin(state.Far ? ShipHeading() : HeadingOf(state, jumps), 0f);
+            }
+            if (!flight || flight.Over) { if (flightGoes) { flightGoes = false; JumpArrival.Drop(); } return false; }
+            if (!flight.Arriving) { JumpArrival.Cover(JumpFlight.Look, flight.Time, flightHeading); flightGoes = true; }
+            return true;
+        }
+
+        /// <summary>Starts the flight: out of this system, or into it from that second on (the pictures call it).</summary>
+        public JumpFlight Begin(float heading, float from) { flightHeading = heading; return flight = JumpFlight.Begin(view, tuning.Path, heading, ShipLength(), from); }
+
+        float flightHeading;
+        bool flightGoes;   // an old system's flight is on its way out
+
+        float ShipHeading()
+        {
+            var ship = view.Bodies.Of(view.Player);
+            var nose = ship ? -ship.forward : Vector3.right;   // the models' nose points along -Z (SimSpace.ModelYaw)
+            return Mathf.Atan2(nose.z, nose.x);
+        }
+
+        float ShipLength()
+        {
+            var world = view.Driver.Sim.World;
+            if (world.Ships.Has(view.Player)) foreach (var c in view.Data.Get(Ships.Topic())) if (c.Id == world.Ships.Get(view.Player).Class) return c.Length;
+            return 7f;
         }
 
         /// <summary>The way the jump leads, in radians (east 0, north up): toward the neighbour the arc faces.</summary>

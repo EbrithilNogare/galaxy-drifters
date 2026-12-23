@@ -163,8 +163,8 @@ namespace GD.Features.Sol.View
             if (sim == null || !models) return;
             var laid = SolFeature.Of(sim);
             if (laid != null && laid != system) Change(laid);
-            var focus = view.Camera.Focus;
-            var eye = view.Camera.transform.position;
+            var focus = view.Camera.SkyFocus;
+            var eye = view.Camera.SkyEye;
             foreach (var b in backdrop) b.Place(focus, eye);
 
             var stations = sim.World.Find<Station>();

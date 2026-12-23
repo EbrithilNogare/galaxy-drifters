@@ -1,7 +1,7 @@
 {
     "name": "GD.Features.Jump.Editor",
     "rootNamespace": "GD.Features.Jump.Editor",
-    "references": ["GD.App.View", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Jump.Sim", "GD.Features.Jump.View"],
+    "references": ["GD.App.View", "GD.Data", "GD.Core.Sim", "GD.Core.View", "GD.EditorTools", "GD.UI", "GD.Features.Hud.View", "GD.Features.Hud.Editor", "GD.Features.Jump.Sim", "GD.Features.Jump.View", "GD.Features.Sol.View"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

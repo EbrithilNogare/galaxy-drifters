@@ -70,11 +70,11 @@ namespace GD.Features.Jump.View.Looks
         }
     }
 
-    /// <summary>The looks to choose from (data/jump.json: <c>lookJump</c>, <c>lookCross</c>); "flash" is the plain white-out the game has (no <see cref="JumpFx"/>).</summary>
+    /// <summary>The looks to choose from (data/jump.json: <c>lookJump</c>, <c>lookCross</c>); "flash" is a plain white-out, "flight" the ship's real flight (<see cref="JumpFlight"/>; neither is a <see cref="JumpFx"/>).</summary>
     public static class JumpLooks
     {
         public const string Flash = "flash";
-        public static readonly string[] Names = { "streaks", "lens" };
+        public static readonly string[] Names = { "lens" };
 
         /// <summary>Whether the game has a look of that name ("flash" and unknown names: no).</summary>
         public static bool Has(string name) => System.Array.IndexOf(Names, name) >= 0;
@@ -82,7 +82,6 @@ namespace GD.Features.Jump.View.Looks
         /// <summary>The look of that name, or null for "flash" (and any name the game does not know).</summary>
         public static JumpFx Make(string name, uint seed = 7u) => name switch
         {
-            "streaks" => new StreaksFx(seed),
             "lens" => new LensFx(seed),
             _ => null,
         };

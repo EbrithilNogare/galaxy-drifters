@@ -12,7 +12,7 @@ What the player hears and how it is made. Numbers: `data/sounds.json` (which eve
 - **A laser hits:** a shield trembles with an electric hum, a hull burns and crackles, each as long as the beam, then it dies away.
 - **Collecting ore or salvage:** "Count up": five deep taps, each a little higher, spread over the time the break-up takes (1.4 s, shorter with a Pickup Booster or skills); a very quick one has fewer taps.
 - **A ship breaks up:** one deep boom, as long as the explosion.
-- **The jump:** "Deep choir", a low chord that slides up for 3 s as the charge begins, holds as long as the flight lasts, and slides down for 3 s on arrival or when the jump is cancelled.
+- **The jump:** "Deep choir", a low chord that hums quietly while the drive charges (`ready`), swells as the ship flies off, holds as long as the flight lasts, and slides down for 3 s while the ship brakes or when the jump is cancelled.
 - **A module or paint goes on:** short and deep.
 - **Rest:** the same sound never comes twice within its gap, and gets quieter (down to half) the more often it comes, until it had a rest.
 - **Distance:** others are heard up to `hear` pixels away (a little more than a screen), a little to the left or right.

@@ -2445,7 +2445,10 @@ window.GDD_DATA = {
    ],
    "noticeSeconds": 3,
    "flashSeconds": 0.6,
-   "lookJump": "streaks",
+   "flySeconds": 10,
+   "flyUp": 3,
+   "flyDown": 3,
+   "lookJump": "flight",
    "lookCross": "lens",
    "noDrive": "No jump drive yet. Earth sends none.",
    "noCrossing": "The hole pulls at your ship, but it knows no road through yet.",
@@ -7974,7 +7977,8 @@ window.GDD_DATA = {
    "fall": 3,
    "low": 0.667,
    "high": 1,
-   "hold": 30
+   "hold": 30,
+   "ready": 0.35
   },
   {
    "id": "blast",

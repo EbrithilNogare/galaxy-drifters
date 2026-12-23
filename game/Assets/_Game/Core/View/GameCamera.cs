@@ -15,6 +15,9 @@ namespace GD.Core.View
         public Camera Camera { get; private set; }
         /// <summary>The point on the play plane the camera looks at (Unity world space).</summary>
         public Vector3 Focus { get; private set; }
+        /// <summary>The focus and the camera's place that the sky (planets, suns) is laid out for: the camera's own, except while it has risen (<see cref="Rise"/>): then the sky stays with the system and falls behind.</summary>
+        public Vector3 SkyFocus { get; private set; }
+        public Vector3 SkyEye { get; private set; }
 
         public static GameCamera Create(Transform parent = null)
         {
@@ -107,6 +110,16 @@ namespace GD.Core.View
             // The ship is drawn `lift` cells above the plane the camera looks at, so it shows above the middle of the screen, far above it when zoomed in. Moving the camera
             // north by lift·Back/Height (same angle) puts the ship's middle on the middle of the screen at every zoom; Focus stays the point of the plane under the ship.
             transform.position = focus + new Vector3(0f, Height, -Back) * Zoom + new Vector3(0f, 0f, CameraRig.Lift(lift));
+            transform.rotation = Quaternion.LookRotation(new Vector3(0f, -Height, Back), Vector3.up);
+            SkyFocus = focus; SkyEye = transform.position;
+        }
+
+        /// <summary>Looks at this point from any height, past the limits of the zoom and over a <see cref="Hold"/> (the flight between two systems rises far above the ship); <see cref="Zoom"/> stays, so the next <see cref="LookAt"/> is back where it was.</summary>
+        public void Rise(Vector3 focus, float zoom)
+        {
+            focus.y = 0f;
+            Focus = focus;
+            transform.position = focus + new Vector3(0f, Height, -Back) * zoom + new Vector3(0f, 0f, CameraRig.Lift(lift));
             transform.rotation = Quaternion.LookRotation(new Vector3(0f, -Height, Back), Vector3.up);
         }
 

@@ -5,7 +5,7 @@
   { "id": "collect", "group": "effects", "files": ["collect_1", "collect_2", "collect_3", "collect_4", "collect_5"], "taps": true, "on": ["ore.taken", "wreck.looted"], "mine": true, "volume": 1.0, "gap": 0.1, "pitch": 0 },
   { "id": "shield", "group": "effects", "files": ["hit_shield"], "on": ["laser.shield"], "off": ["laser.rest"], "fall": 0.5, "volume": 1.0, "gap": 0.9, "pitch": 0.03 },
   { "id": "hull",   "group": "effects", "files": ["hit_hull"],   "on": ["laser.hull"], "off": ["laser.rest"], "fall": 0.5,   "volume": 1.0, "gap": 0.9, "pitch": 0.05 },
-  { "id": "jump",   "group": "effects", "files": ["jump"],   "loop": "event",  "on": ["jump.charging"], "off": ["jump.done", "jump.refused", "ship.destroyed"], "mine": true, "volume": 1.0, "rise": 3, "fall": 3, "low": 0.667, "high": 1, "hold": 30 },
+  { "id": "jump",   "group": "effects", "files": ["jump"],   "loop": "event",  "on": ["jump.charging"], "off": ["jump.done", "jump.refused", "ship.destroyed"], "mine": true, "volume": 1.0, "rise": 3, "fall": 3, "low": 0.667, "high": 1, "hold": 30, "ready": 0.35 },
   { "id": "blast",  "group": "effects", "files": ["blast"],  "on": ["ship.destroyed", "lair.blast"], "volume": 1.0, "gap": 0.2, "pitch": 0.04 },
   { "id": "fit",    "group": "effects", "files": ["fit"],    "on": ["fit.changed", "paint.worn", "ship.boarded"], "mine": true, "volume": 1.0, "gap": 0.1, "pitch": 0.04 }
 ]

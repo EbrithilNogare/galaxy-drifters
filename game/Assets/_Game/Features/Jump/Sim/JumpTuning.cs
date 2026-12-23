@@ -24,6 +24,11 @@ namespace GD.Features.Jump.Sim
         public string[] LossEvents { get; }
         public float NoticeSeconds { get; }
         public float FlashSeconds { get; }
+        /// <summary>The flight of a jump (<see cref="FlySeconds"/>, of which speeding up and slowing down), after the charge; the clock stands meanwhile.</summary>
+        public float FlySeconds { get; }
+        public float FlyUp { get; }
+        public float FlyDown { get; }
+        public JumpPath Path => new JumpPath(FlySeconds, FlyUp, FlyDown);
         /// <summary>The look of a jump and of a crossing ("flash", or a name of Features/Jump/View/Looks).</summary>
         public string LookJump { get; }
         public string LookCross { get; }
@@ -65,6 +70,8 @@ namespace GD.Features.Jump.Sim
             CrossSeconds = Range(f, "crossSeconds", 1f, 60f); CrossEvents = Events(f, "crossEvents"); LossEvents = Events(f, "lossEvents");
             NoticeSeconds = Range(f, "noticeSeconds", 0.5f, 10f);
             FlashSeconds = Range(f, "flashSeconds", 0.1f, 3f);
+            FlySeconds = Range(f, "flySeconds", 2f, 30f); FlyUp = Range(f, "flyUp", 0.5f, 10f); FlyDown = Range(f, "flyDown", 0.5f, 10f);
+            if (FlyUp > FlySeconds / 2f || FlyDown > FlySeconds / 2f) throw f.Bad("flySeconds", $"is {FlySeconds}: speeding up ({FlyUp}) and slowing down ({FlyDown}) take at most half of it each");
             LookJump = Look(f, "lookJump"); LookCross = Look(f, "lookCross");
             NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoCrossing = Words(f, "noCrossing"); NoArc = Words(f, "noArc");
             WarnFactor = Range(f, "warnFactor", 1.2f, 8f); NoConfirm = Words(f, "noConfirm");
