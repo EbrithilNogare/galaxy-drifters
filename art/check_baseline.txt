@@ -29,11 +29,6 @@ astation_umbra	clip	astation_umbra/umbra_2 ~ astation_umbra/umbra_1
 astation_umbra	clip	astation_umbra/umbra_3 ~ astation_umbra/umbra_2
 astation_umbra	clip	astation_umbra/umbra_3 ~ astation_umbra/umbra_3
 astation_umbra	clip	astation_umbra/umbra_glow ~ astation_umbra/umbra_3
-bigt	clip	bigt/metal_dark ~ bigt/paint_1_dark
-bigt	clip	bigt/metal_dark ~ bigt/paint_base_dark
-maxf_floor_1	clip	maxf_floor_1/furn_light ~ maxf_floor_1/deck_plate
-maxf_floor_1	clip	unit:charges:0 ~ maxf_floor_1/deck_plate
-maxf_floor_1	clip	unit:charges:1 ~ maxf_floor_1/deck_plate
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_1
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_2
 merrow_boss	clip	merrow_boss/merrow_2 ~ merrow_boss/merrow_3

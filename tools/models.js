@@ -17,6 +17,6 @@ else if (cmd === 'pack' && out) {
   fs.writeFileSync(path.join(out, 'models.json'), JSON.stringify(models.map((m, i) => ({ i, id: m.id, name: m.name, family: m.family, code: m.code, source: m.source || '', spec: m.spec, q: m.q, top: m.top }))));
   fs.copyFileSync(path.join(root, 'design', 'models.html'), path.join(out, 'index.html'));
   const py = "import sys,os\nfrom PIL import Image\nout,pics=sys.argv[1:3];ids=sys.argv[3:]\nfor v in ('q','top'):\n  W=10;H=(len(ids)+W-1)//W;sh=Image.new('RGB',(W*480,H*360),(7,8,11))\n  for i,m in enumerate(ids):\n    p=os.path.join(pics,m+'_'+v+'.webp')\n    if os.path.exists(p): sh.paste(Image.open(p).convert('RGB').resize((480,360)),(i%W*480,i//W*360))\n  sh.save(os.path.join(out,v+'.webp'),quality=70,method=6)\n";
-  require('child_process').execFileSync('python3', ['-c', py, out, pics, ...models.map(m => m.id)], { stdio: 'inherit' });
+  require('child_process').execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', py, out, pics, ...models.map(m => m.id)], { stdio: 'inherit' });
   console.log('packed', models.length, 'models into', out);
 } else { console.log('usage: node tools/models.js list | pack <dir>'); process.exit(1); }

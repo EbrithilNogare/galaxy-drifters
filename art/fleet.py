@@ -4,6 +4,8 @@
 import math
 import bpy
 import kit
+import shipkit
+import rooms
 from kit import B, part_def, tri_count
 from shipkit import (Ship, deck_core, hull_door, Loft, mirror, flip, span, lerp_table, hexagon, barbette, engine_mount, gun, thruster, blade, GUN,
                      decal_rect, bridge, portholes, greeble, Props, place_lab, LAB_FRONT_WALL, person, tris, check_fit, check_paint, check_plan, check_swing, check_lab)
@@ -102,6 +104,9 @@ def maxf_hull(b, S):
         for y in (5.5, -4.6):
             decal_rect(b, (sx * 6.55, y, POD_TOP + .006), (.1, .1), (0, 0, 1), m)
 
+    from fleet2 import panel, seams, lifeboats
+    b.sym(lambda: [panel(b, [(4.75, y + .55), (5.95, y + .55), (5.95, y - .55), (4.75, y - .55)], POD_TOP) for y in (3.7, -2.9)])     # armour between the four guns of a pod
+    seams(b, H, MAXF_BODY, (3.4, -.85)); lifeboats(b, S, (-3.4,), 2.0)
     slots = [(x, y, POD_TOP + MOUNT) for x, y in MAXF_GUNS]                               # 16 laser slots: four on every pod
     for x, y, _ in slots:
         barbette(b, x, y, POD_TOP, MOUNT)
@@ -144,134 +149,70 @@ def maxf_detail(b, S):
         b.box(.25, y, 2.04, S.u(.3), S.u(.3), S.u(6), 'metal'); b.box(.25, y, 2.04 + S.u(6), S.u(.6), S.u(.6), S.u(.4), 'lamp_r')
     b.lathe((-1.1, -4.2, 2.0), (-1.1, -4.2, 2.0 + S.u(2.2)), [(0, S.u(.6)), (.5, S.u(.6)), (.55, S.u(2.6)), (1, S.u(2.9))], 6, ['metal', 'metal', 'metal_light'], cap1='metal_mid')
 
+def _maxf_pods():
+    """What is in the four pods: {deck: [(right, left) of the front pods, of the rear pods]}. Deck 1: people on the right, the ship's own machines on the left; deck 2: under every gun its magazine."""
+    h = rooms.hall
+    front = h([('magazine', 4.1, 5.15, 4.4), ('gunnery', 3.35, 4.1, 3.75), ('magazine', 2.1, 3.35, 2.9)], [('magazine', 4.1, 5.05, 4.4), ('guns', 3.35, 4.1, 3.75), ('magazine', 2.2, 3.35, 2.9)], w=.26, y=(2.1, 5.3))
+    rear = h([('magazine', -2.5, -1.4, -2.2), ('gunnery', -3.25, -2.5, -2.85), ('magazine', -4.35, -3.25, -3.55)], [('magazine', -2.5, -1.5, -2.2), ('guns', -3.25, -2.5, -2.85), ('magazine', -4.2, -3.25, -3.55)], w=.26, y=(-4.35, -1.3))
+    return {0: [(h([('lounge', 4.15, 5.15, 4.55), ('cabin', 3.1, 4.15, 3.6), ('cabin', 2.1, 3.1, 2.6)], [('mess', 3.43, 5.05, 4.1), ('captain', 2.2, 2.95, 2.6)], w=.26, y=(2.1, 5.3)),
+                 h([('workshop', 4.15, 5.15, 4.55), ('power', 3.0, 4.15, 3.6), ('guns', 2.1, 3.0, 2.6)], [('hold', 3.43, 5.05, 4.1), ('servers', 2.2, 2.95, 2.6)], w=.26, y=(2.1, 5.3))),
+                (h([('gym', -2.45, -1.4, -2.1), ('bath', -3.25, -2.45, -2.8), ('med', -4.35, -3.25, -3.7)], [('briefing', -2.82, -1.5, -2.2), ('garden', -4.2, -3.3, -3.7)], w=.26, y=(-4.35, -1.3)),
+                 h([('fuel', -2.85, -1.4, -2.2), ('fuel', -4.35, -2.85, -3.6)], [('air', -2.82, -1.5, -2.2), ('store', -4.2, -3.3, -3.7)], w=.26, y=(-4.35, -1.3)))],
+            1: [(front, front), (rear, rear)]}
+
 def maxf_floor(b, S, f):
-    """One deck seen from inside: walls the full floor height (5 m, the tallest a module may be) with light caps, grated walkways,
-    rooms packed with equipment like the pixel art. Lights (light_<kind> anchors, data/lights.json) only where people work: the lab,
-    the middle of the body and the engines; the four pods are dark machinery. Furniture and machines are library parts."""
+    """Planned like a real place (spec maxf.md -> Crew and rooms): crew of 14. Deck 1: the crew lives in the right pods, the ship's machines are in the left ones, the lab and the
+    fire control room in the nose. Deck 2: the bridge in the nose, a magazine under every pair of guns. The strips beside the grid hold what is needed on the way."""
     K = deck_core(b, S, f, body=None if f == 0 else maxf_upper(S), lab_front=6.1, door_w=3.0)
-    z, u, P, cut, low_wall, wall, hx, hy, ey0, ey1, struts = K.z, K.u, K.P, K.cut, K.low_wall, K.wall, K.hx, K.hy, K.ey0, K.ey1, K.struts
-    iw = lambda y: wall(y) - S.wall                                                       # the inner face of the side wall: rows stand against it
-    D, lab_y, t = K.D, K.lab_y, K.t
-    P.walk(-2.45, hy + .12, 2.45, hy + .42)                                               # cross walkway in front of the grid
-
-    def pod(poly):
-        xs = [x for x, _ in poly]; ys = [y for _, y in poly]
-        x0, x1 = min(xs) + S.wall, max(xs) - S.wall
-        ya, yb = min(ys) + .45, max(ys) - .45
-        xc = (x0 + x1) / 2
-        sy = [y for y in struts if min(ys) < y < max(ys)][0]
-        P.walk(xc - .2, ya - .25, xc + .2, yb + .25)
-        P.walk(x0, sy - .2, xc - .2, sy + .2)
-        if f == 0:                     # gun power: capacitor banks, pipe walls, coolant tanks and pumps, no lights, no crew
-            P.bank(x1, ya, x1, yb, 1.6, 3.6, 'cells', side=-1)
-            P.bank(x0, ya, x0, sy - .3, 1.2, 3.4, 'pipes', side=1)
-            P.bank(x0, sy + .3, x0, yb, 1.2, 3.4, 'pipes', side=1)
-            for k in range(3):
-                yy = ya + .35 + k * (yb - ya - .7) / 2
-                P.tank((xc + .2 + x1 - u(1.6)) / 2 + .02, yy, r=1.5, h=3.8, m='furn_mid', glow='trim_glow')
-                if k < 2: P.pump((xc + .2 + x1 - u(1.6)) / 2 + .02, yy + (yb - ya - .7) / 4, 90)
-            for yy in (ya + .45, yb - .45):
-                P.machine((x0 + u(1.2) + xc - .2) / 2, yy, 3.4, 3.0, 3.2, m='furn_mid', glow='mod_power_glow')
-            P.fan((x0 + u(1.2) + xc - .2) / 2, (ya + yb) / 2 + (.5 if sy < (ya + yb) / 2 else -.5), 2.4)
-            P.bank(xc - .75, max(ys) - S.wall - .02, xc + .75, max(ys) - S.wall - .02, .8, 3.0, 'servers', side=-1)
-            P.bank(xc - .75, min(ys) + S.wall + .02, xc + .75, min(ys) + S.wall + .02, .8, 3.0, 'pipes', side=1)
-        else:                          # magazine, automatic and dark: racks of charges, an ammunition hoist under every gun, loader rails
-            P.bank(x1, ya, x1, yb, 1.4, 2.4, 'charges', side=-1)
-            P.bank(x0, ya, x0, sy - .3, 1.4, 2.4, 'charges', side=1)
-            P.bank(x0, sy + .3, x0, yb, 1.4, 2.4, 'charges', side=1)
-            for gx, gy in MAXF_GUNS:
-                if gx > 0 and min(ys) < gy < max(ys):
-                    P.hoist(gx, gy)
-                    decal_rect(b, ((gx + (x1 if gx > xc else x0)) / 2, gy, z + .006), (abs(gx - (x1 if gx > xc else x0)), u(.4)), (0, 0, 1), 'hazard')
-            gys = sorted(gy for gx, gy in MAXF_GUNS if gx > 0 and min(ys) < gy < max(ys))
-            for yy in (ya + .1, (gys[0] + gys[1]) / 2, yb - .1):                          # racks of charges across the bays, back to back
-                for bx0, bx1 in ((x0 + u(1.6), xc - .25), (xc + .25, x1 - u(1.6))):
-                    if abs(yy - sy) > .4 or bx0 > xc:
-                        P.bank(bx0, yy, bx1, yy, .7, 2.2, 'charges', side=1); P.bank(bx0, yy, bx1, yy, .7, 2.2, 'charges', side=-1)
-            for gx, gy in MAXF_GUNS:
-                if gx > 0 and min(ys) < gy < max(ys):
-                    P.crates(gx + (.42 if gx < xc else -.42), gy, 0, n=1, m='mod_laser')
-
-    def side():
-        P.walk(hx + .13, -hy - .1, hx + .45, hy + .12)                                    # walkway beside the grid
-        for k in range(12):                                                                # wall ribs
-            y = 3.4 - k * .65
-            b.box(wall(y) - u(.2), y, z, u(.4), u(.4), cut + .01, 'metal_dark')
-        for ya, yb in ((3.4 if f else 2.9, -2.8), (-3.35, -3.6)) if f == 0 else ((3.4, -3.6),):                 # the pipe along the wall, none across the doors to the pods
-            P.pipes(wall(ya) - u(.55), ya, wall(yb) - u(.55), yb, n=1, h0=1.2)
-        for poly in S.pods:
-            pod(poly)
-            P.ladder((min(x for x, _ in poly) + max(x for x, _ in poly)) / 2, max(y for _, y in poly) - .62, 0, up=f == 0)       # from the gun power room up to the magazine
-        if f == 0:
-            for sy in struts:                                                              # corridors through the struts
-                P.walk(hx + .45, sy - .2, wall(sy), sy + .2)
-                P.walk(wall(sy) + .14, sy - .2, 4.0, sy + .2)
-                for e in (-1, 1):
-                    low_wall(wall(sy) + .14, sy + e * .26, 4.0, sy + e * .26, .3)
-                P.door(wall(sy) - u(.3), sy, 90, w=3.0)
-            # along the side: space suits, lockers, the airlock, terminals, the stairs up, power cells
-            P.bank(iw(2.5), 2.5, iw(1.4), 1.4, 1.0, 2.2, 'suits', side=-1)
-            P.bank(iw(1.15), 1.15, iw(.95), .95, .6, 2.0, 'lockers', side=-1)
-            P.airlock_room(wall(.45) - u(3.0), wall(.45), .26, .64)
-            P.bank(iw(-.1), -.1, iw(-1.2), -1.2, .8, 1.2, 'screens', side=-1)
-            P.stairs(span(kit.offset_poly(maxf_upper(S), S.wall), -2.0)[1] - u(1.0), -2.0, 0)   # inside the narrower deck above too
-            P.bank(iw(-2.6), -2.6, iw(-2.75), -2.75, .6, 1.9, 'cells', side=-1)
-            P.lamps(hx + .45, -3.4, wall(0), 3.4, 'cool', 9)
-            # engine room at the stern: coolant tanks, conduits from the engine slots, screens on the stern wall
-            P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
-            P.tank(1.85, -4.35, r=1.4, h=3.2, m='mod_engine', glow='engine_glow'); P.tank(1.85, -3.85, r=.8, h=2.2, glow='trim_glow')
-            b.box(1.35, (ey0 + ey1) / 2, z, .5, u(.8), u(.6), 'furn_mid', top='mod_engine')
-            P.bank(1.3, S.end + .15, 2.1, S.end + .15, .7, 1.3, 'screens', side=1)
-            P.lamps(1.2, ey0, 2.2, -hy, 'teal', 8)
-        else:
-            P.walk(S.per / 2 + .13, ey0 - .05, S.per / 2 + .4, -hy - .1)
-            # along the side: computer racks at the front, life support at the back, the stairwell from deck 1
-            P.bank(iw(3.4), 3.4, iw(1.9), 1.9, .6, 2.2, 'servers', side=-1)
-            P.rail(wall(-1.65) - u(2.1), -1.65, wall(-1.65) - u(2.1), -2.35)
-            P.rail(hx + .45, -2.35, wall(-2.35) - u(.3), -2.35)                             # the stairs come up at its front end
-            P.bank(iw(-2.55), -2.55, iw(-3.4), -3.4, .6, 2.0, 'cells', side=-1)
-            P.lamps(hx + .45, -3.4, wall(0) + .05, 3.4, 'cool', 10)
-            # power room at the stern: machines with a lit top, capacitor banks
-            P.machine(1.85, -4.3, 3.2, 4.2, 2.4, glow='mod_power_glow')
-            P.bank(1.3, S.end + .15, 2.1, S.end + .15, .7, 2.0, 'cells', side=1)
-            P.lamps(1.2, ey0, 2.2, -hy, 'warm', 8)
-    b.sym(side)
-
+    K.b, K.f, K.guns = b, f, MAXF_GUNS
+    z, u, P, wall, hx, hy, struts = K.z, K.u, K.P, K.wall, K.hx, K.hy, K.struts
+    K.keep = K.P.keep = {1: [], -1: []}
+    P.walk(-2.3, hy + .12, 2.3, hy + .42)                                                 # the walkway round the grid
+    P.walk(-hx - .3, -hy - .31, hx + .3, -hy - .1)
+    for e in (-1, 1): P.walk(min(e * (hx + .13), e * (hx + .3)), -hy - .1, max(e * (hx + .13), e * (hx + .3)), hy + .12)
+    for poly, (right, left) in zip(S.pods, _maxf_pods()[f]):
+        ways = [y for y in struts if min(q[1] for q in poly) < y < max(q[1] for q in poly)] if f == 0 else []
+        for e, draw in ((1, right), (-1, left)):
+            draw(K, S, poly, e, ways)
+            P.ladder(e * (min(x for x, _ in poly) + max(x for x, _ in poly)) / 2, max(y for _, y in poly) - .55, 0, up=f == 0)
     if f == 0:
-        # the lab fills the nose (its own model on the 'lab' anchor); behind it the command room with the holo table
-        K.lab_walls(1.6, 3.2)
-        cy = (hy + .42 + lab_y - D / 2) / 2
+        for e in (-1, 1):
+            for sy in struts:                                                              # the ways through the struts
+                P.walk(min(e * (hx + .3), e * wall(sy)), sy - .2, max(e * (hx + .3), e * wall(sy)), sy + .2)
+                P.walk(min(e * (wall(sy) + .14), e * 4.0), sy - .2, max(e * (wall(sy) + .14), e * 4.0), sy + .2)
+                for k in (-1, 1): K.low_wall(e * (wall(sy) + .14), sy + k * .26, e * 4.0, sy + k * .26, .3)
+                P.door(e * (wall(sy) - u(.3)), sy, 90 * e, w=3.0)
+            P.airlock_room(e * (wall(.45) - u(3.0)), e * wall(.45), .26, .64)
+            P.stairs(e * (span(kit.offset_poly(maxf_upper(S), S.wall), -2.0)[1] - u(1.0)), -2.0, 0)     # inside the narrower deck above too
+        for e, front, rear in ((1, ('suits', 'office'), 'gym'), (-1, ('suits', 'store'), 'store')):
+            rooms.column(K, S, e, 1, hx + .3, wall, [(front[1], 1.75, 2.9, 2.3), (front[0], .7, 1.75, 1.2)])
+            rooms.column(K, S, e, 1, hx + .3, wall, [('servers' if e > 0 else 'store', -1.5, .2, -.7)])
+        K.lab_walls(1.6, 3.2)                                                              # the lab fills the nose; before it the fire control room round the holo table
+        wy = K.lab_y - K.D / 2 - K.t; cy = (hy + .42 + wy) / 2
+        with b.flat():
+            for k in range(6): b.decal([(-1.8 + .6 * k + dx, y, z + .002) for dx, y in ((.01, hy + .44), (.59, hy + .44), (.59, wy - .02), (.01, wy - .02))], 'tile_edge', (0, 0, 1))
         P.holo_table(0, cy - .03, 1.8)
         for e in (-1, 1):
-            P.bank(e * u(2.0), lab_y - D / 2 - t, e * 2.15, lab_y - D / 2 - t, .8, 1.1, 'screens', side=-1)
-            P.console(e * .45, cy - .03, -90 * e)
-            P.console(e * 1.65, cy, 0, screens=3)
-        P.seat(0, cy - .4, 0, m='furn_yellow')
-        P.lamps(-2.2, hy + .42, 2.2, lab_y - D / 2, 'cool', 9)
-        b.anchor('light_red', (0, cy, z + u(3.5)))
-        # the sensor horns' space in the very nose
-        P.bank(-.5, 6.55, .5, 6.55, .6, 1.6, 'servers', side=-1)
+            P.bank(e * u(2.6), wy, e * 1.7, wy, .8, 1.1, 'screens', side=-1)
+            for x in (.8, 1.35): P.console(e * x, cy + .05, 0, 2); P.seat(e * x, cy - .1, 0)
+        P.seat(0, cy - .36, 0, m='furn_yellow')
+        P.bank(-.5, 6.55, .5, 6.55, .6, 1.6, 'servers', side=-1)                             # the sensor horns' space in the very nose, shut
+        P.lamps(-2.0, hy + .42, 2.0, wy, 'cool', 9); P.lamps(-2.0, -3.3, 2.0, 3.3, 'cool', 13)
     else:
-        # the sensor room over the lab, a workshop behind it with a repair drone
-        low_wall(-2.0, 4.45, -u(1.6), 4.45); low_wall(u(1.6), 4.45, 2.0, 4.45)
-        P.door(0, 4.45, 0, w=3.2)
-        P.tank(0, 5.55, r=1.8, h=3.0, glow='core_glow')
-        for e in (-1, 1):
-            P.bank(e * 1.0, 4.65, e * 1.0, 5.8, .6, 2.0, 'servers', side=-e)
-            P.console(e * .5, 4.85, 180 + 30 * e); P.console(e * .62, 5.6, 90 * e)
-        P.lamps(-1.0, 4.5, 1.0, 6.2, 'cool', 8)
-        P.drone(-1.6, 4.05); P.drone(-.95, 4.05)
-        P.bank(.3, 4.43, 2.0, 4.43, .7, 1.8, 'tools', side=-1)
-        P.desk(.6, 4.05, 0, 2.4, 1.0); P.desk(1.2, 4.05, 0, 2.4, 1.0)
-        P.crates(1.85, 4.05, 0, n=2); P.crates(-2.05, 4.0, 90, n=2)
-        P.bank(-.3, 4.43, -1.3, 4.43, .7, 1.8, 'racks', side=-1)
-        P.lamps(-2.1, hy + .42, 2.1, 4.45, 'warm', 9)
+        for e, k1, k2, k3 in ((1, 'racks', 'tools', 'cells'), (-1, 'lockers', 'servers', 'cells')):
+            for kind, y0, y1 in ((k1, 3.3, 2.1), (k2, 1.1, -.3), (k3, -2.6, -3.3)):
+                x = min(wall(y0), wall(y1)) - .002
+                P.bank(e * x, y1, e * x, y0, .5 if y0 != 1.1 else .35, 2.0, kind, side=-e)
+            P.rail(e * (wall(-1.65) - u(2.1)), -1.65, e * (wall(-1.65) - u(2.1)), -2.35); P.rail(e * (hx + .3), -2.35, e * (wall(-2.35) - u(.3)), -2.35)      # the stairs from deck 1 come up here
+        rooms.bridge(K, S, 4.0, 5.55, crew=6)
+        P.lamps(-2.0, -3.3, 2.0, 3.3, 'warm', 13)
+    rooms.engine_hall(K, S, 'cool' if f == 0 else 'warm')
 
 def maxf_people(b, S, f):
     """People for the check render: crew at work, at human size (1.8 m)."""
     z = f * S.F
-    spots = {0: [(2.3, 1.0), (-.35, 4.25), (.35, 4.2), (-1.2, 4.45), (1.3, -4.2), (-2.3, -.6)],
-             1: [(.5, 4.65), (-1.0, 4.2), (2.25, 2.4), (1.5, -3.85)]}
+    spots = {0: [(2.2, 1.0), (-.35, 4.1), (.35, 4.1), (5.38, 3.4), (4.6, 4.0), (-5.38, -2.4), (-2.2, -.6)],
+             1: [(.4, 4.5), (5.38, 3.5), (2.15, 2.4), (-5.38, -2.7)]}
     for x, y in spots[f]:
         person(b, S, x, y, z)
 
@@ -966,6 +907,7 @@ def build(name, people=False):
     if '_floor_' in name:
         f = int(name.split('_floor_')[1])
         b = B(); floor(b, S, f)
+        mesh = b.mesh; b.mesh = lambda n: shipkit.strip_undersides(mesh(n))                  # a deck is only seen from above
         out = [b.build(name)]
         if people:
             p = B(); crowd(p, S, f); out.append(p.build(name + '_people'))

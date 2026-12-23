@@ -16,40 +16,40 @@ Straight lines of its own, lit windows.
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured
 
-- Size: 23.19 x 21.98 x 8.1 cells (across x along x height); lowest z -4.87, highest z 3.24.
-- Triangles: 3625.
-- Materials by surface area: `metal_dark` 29%, `hush_body` 18%, `hush_dark` 12%, `hush_light` 11%, `paint_base_dark` 10%, `paint_1_dark` 5%, `paint_base` 5%, `metal_mid` 3%.
+- Size: 23.21 x 21.05 x 8.14 cells (across x along x height); lowest z -4.88, highest z 3.25.
+- Triangles: 3576.
+- Materials by surface area: `metal_dark` 26%, `hush_body` 19%, `hush_dark` 13%, `hush_light` 11%, `paint_base_dark` 10%, `paint_base` 5%, `paint_1_dark` 5%, `paint_1` 3%.
 - Anchors:  x1, laser_0_hush_boss_growth x1.
-### Top view (front = top row, one character = 1.93 x 2 cells, left = -x)
-Height map: `.` empty, `0`..`9` = highest point from z -4.87 up in steps of 0.90.
+### Top view (front = top row, one character = 1.93 x 1.91 cells, left = -x)
+Height map: `.` empty, `0`..`9` = highest point from z -4.88 up in steps of 0.90.
 ```
-....55.5....
-..56765635..
-...6666677..
-.5.666666745
-5.667886774.
-46666887665.
-66566667662.
-.46667776666
-..77666665..
-..66666544..
-......154...
+...6.5.5....
+..56765655..
+...6676666..
+.5.666666645
+55667886774.
+56676887665.
+66566677665.
+.56667776676
+..7766676566
+..77666555..
+....6555....
 ```
 Paint map of what is seen from above:
 ```
 ............
-...ebkhd....
-...fbddddb..
-..k.acdahfb.
-gbbbaaaaabb.
-gebbaaaaafb.
-.bbaaaaadbb.
-..heacaa.db.
-..dbfhacfe..
-..ffehdb.b..
-.......b....
+...clb.e....
+...c.ccccb..
+..jhadcahgb.
+f.bbeaaaabb.
+fefbaaaaagb.
+.bbaaaaacbb.
+.fheadaafcb.
+..ecdbabgec.
+..cgchc.bh..
+....ch.b....
 ```
-Key: `a` = `hush_light`, `b` = `metal_dark`, `c` = `hush_body`, `d` = `paint_base`, `e` = `paint_1`, `f` = `paint_base_dark`, `g` = `paint_1_dark`, `h` = `metal_mid`, `k` = `hush_dark`.
+Key: `a` = `hush_light`, `b` = `metal_dark`, `c` = `paint_base`, `d` = `hush_body`, `e` = `paint_1`, `f` = `paint_1_dark`, `g` = `paint_base_dark`, `h` = `metal_mid`, `j` = `hush_dark`, `l` = `metal_black`.
 
 ### Anchors (x, y, z in cells)
 - `` at (0.00, 0.00, 0.00)

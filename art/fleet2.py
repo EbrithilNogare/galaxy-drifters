@@ -137,6 +137,86 @@ def nav_lights(b, x, ys, z):
     for sx, m in ((1, 'lamp_g'), (-1, 'lamp_r')):
         for y in ys: decal_rect(b, (sx * x, y, z + .006), (.1, .1), (0, 0, 1), m)
 
+def seams(b, H, tbl, ys, w=.03):
+    """The joints of the roof's plates: thin dark lines across at the frames (y)."""
+    for y in ys: decal_rect(b, (0, y, H.roof(y) + .010), (2 * flat(tbl, y) - .05, w), (0, 0, 1), 'metal_black')
+
+def intake(b, x, y0, y1, w, z, h, m='paint_1'):
+    """An air and coolant scoop lying on a roof at z: a dark mouth ahead (y1) under a lip, a back that sinks into the hull at y0."""
+    with b.flat(), b.allow_clip():                                                         # sunk into the roof on purpose
+        for sx in (-1, 1): b.box(x + sx * (w / 2 - .035), y1 - .16, z - .02, .07, .32, h + .02, 'metal_mid')
+        b.box(x, y1 - .16, z + h - .07, w - .14, .32, .07, 'metal_mid')
+        b.prism([(x - w / 2, y1 - .32), (x - w / 2, y0 + .3), (x - w / 4, y0), (x + w / 4, y0), (x + w / 2, y0 + .3), (x + w / 2, y1 - .32)], z - .02, z + h * .93, m + '_dark', top=m, inset=min(.09, w * .2))
+        decal_rect(b, (x, y1 - .314, z + h * .45), (w - .15, h * .8), (0, 1, 0), 'metal_black')
+        for k in range(2): decal_rect(b, (x, y1 - .7 - .24 * k, z + h * .93 + .006), (w * .5, .08), (0, 0, 1), 'metal_black')
+
+def rcs(b, x, y, z, s=1.0):
+    """A block of attitude jets: a dark cube with four short nozzles."""
+    b.box(x, y, z - .01, .15 * s, .2 * s, .1 * s, 'metal_dark', top='metal_mid')
+    for dy in (-.05, .05): decal_rect(b, (x, y + dy * s, z + .09 * s + .006), (.08 * s, .05 * s), (0, 0, 1), 'metal_black')
+
+def panel(b, pts, z, h=.071, m='paint_1', inset=.03):
+    """A flat armour panel of any outline on a flat roof."""
+    with b.flat(): b.prism(pts, z - .02, z + h, m + '_dark', top=m, inset=inset)
+
+def flaps(b, x0, x1, y0, y1, d, z, n=2, h=.05):
+    """Steering flaps along a wing's rear edge, from (x0, y0) to (x1, y1), d deep, a gap between two of them."""
+    with b.flat():
+        for k in range(n):
+            a, c = x0 + (x1 - x0) * (k + .04) / n, x0 + (x1 - x0) * (k + .96) / n
+            ya, yc = (y0 + (y1 - y0) * (t - x0) / (x1 - x0) for t in (a, c))
+            b.prism([(a, ya), (c, yc), (c, yc + d), (a, ya + d)], z - .02, z + h, 'metal_dark', top='metal_mid', inset=.02)
+
+def hatches(b, H, tbl, x0, bands, edge):
+    """What makes the roof's plates cargo hatches: a joint where the two leaves meet, hinges on the outer edge, a yellow corner mark."""
+    for y0, y1 in bands:
+        x1 = min(flat(tbl, y0), flat(tbl, y1)) - edge; ym = (y0 + y1) / 2; z = H.roof(ym) + .07
+        for sx in (-1, 1):
+            decal_rect(b, (sx * (x0 + x1) / 2, ym, z + .008), (x1 - x0 - .12, .035), (0, 0, 1), 'metal_black')
+            decal_rect(b, (sx * (x0 + .2), y0 - .16, z + .008), (.2, .05), (0, 0, 1), 'hazard')
+            for y in (ym - (y0 - y1) * .27, ym + (y0 - y1) * .27): b.box(sx * (x1 + .005), y, z - .1, .1, .22, .14, 'metal_dark', top='metal_mid')
+
+def crane(b, H, x, y0, y1, yc, xt):
+    """The ship's own cargo crane: a rail along each side of the roof (x) and a gantry over the hatches at yc, its trolley at xt."""
+    z = H.roof(yc)
+    with b.flat():
+        for sx in (-1, 1):
+            Loft(b, [(sx * x - .035, y0), (sx * x + .035, y0), (sx * x + .035, y1), (sx * x - .035, y1)], [y0 - .001, y1 + .001],
+                 lambda y, a, c: [(a, H.roof(y) - .03), (c, H.roof(y) - .03), (c, H.roof(y) + .07), (a, H.roof(y) + .07)], ['metal_dark', 'metal_mid', 'metal_light', 'metal_mid'])
+            b.box(sx * x, yc, z + .074, .16, .5, .14, 'metal_dark', top='hazard')
+            b.box(sx * x, yc, z + .21, .11, .26, .12, 'metal_mid')
+        b.box(0, yc, z + .32, 2 * x + .16, .2, .1, 'paint_2_dark', top='paint_2')
+        b.box(xt, yc, z + .2, .34, .36, .26, 'metal_dark', top='metal_light')
+        for dx in (-.09, .09): decal_rect(b, (xt + dx, yc, z + .468), (.05, .26), (0, 0, 1), 'metal_black')
+
+def tower(b, H, y0, y1, w, h):
+    """A command tower on the roof, y1 its front: a sloped block with a band of dark glass ahead and at its sides, a mast platform behind."""
+    z = H.roof((y0 + y1) / 2)
+    with b.flat():
+        b.prism([(-w, y0), (w, y0), (w, y1 - .22), (w * .6, y1), (-w * .6, y1), (-w, y1 - .22)], z - .06, z + h, 'paint_2_dark', top='paint_2', inset=.07)
+        b.prism([(-w * .6, y0 + .1), (w * .6, y0 + .1), (w * .6, y0 + .42), (-w * .6, y0 + .42)], z + h - .02, z + h + .09, 'metal_dark', top='metal_mid', inset=.03)
+    zt = z + h * .72; k = .07 * (zt - z + .06) / (h + .06)                                 # the panes lie on the sloped front, just outside of it
+    b.decal([(-w * .5, y1 - k + .024, zt - .07), (w * .5, y1 - k + .024, zt - .07), (w * .5, y1 - k + .004, zt + .05), (-w * .5, y1 - k + .004, zt + .05)], 'window_glass', (0, 1, .4))
+    for sx in (-1, 1): decal_rect(b, (sx * w * .3, y1 - .3, z + h + .008), (w * .3, .12), (0, 0, 1), 'window_glass')
+
+def lifeboats(b, S, ys, m=2.3):
+    """Lifeboats in the ledge, m metres in from its edge: a hatch ring and the boat's blunt nose, both sides."""
+    for y in ys:
+        for sx in (-1, 1):
+            x = sx * (span(S.body[0], y)[1] - S.u(m))
+            b.lathe((x, y, LEDGE - .02), (x, y, LEDGE + .14), [(.1, .2), (.35, .2), (1, .1)], 6, ['hazard', 'metal_light'], cap1='metal_dark')
+
+def radiators(b, H, x0, x1, y0, y1, n=6):
+    """Heat radiators on both sides of the roof: rows of thin bright fins over a dark tray."""
+    d = (y0 - y1) / n
+    for sx in (-1, 1):
+        xm = sx * (x0 + x1) / 2
+        with b.flat():
+            decal_rect(b, (xm, (y0 + y1) / 2, max(H.roof(y0), H.roof(y1)) + .010), (x1 - x0, y0 - y1), (0, 0, 1), 'metal_black')
+            for k in range(n):
+                y = y0 - (k + .5) * d
+                b.box(xm, y, H.roof(y) - .02, x1 - x0 - .06, d * .55, .09, 'metal_dark', top='metal_mid')
+
 # ---------------------------------------------------------------- the detail layer: a few regions, light on purpose
 def detail(b, S, regions, avoid, seed, scale=1.0, antenna=None, dish=None, cables=1, strut_z=.5):
     """regions (x0, y0, x1, y1, z, height m, density[, paint]): both sides mirrored. antenna (x, y, z), dish (x, y, z), cables: runs per strut."""
@@ -338,7 +418,7 @@ def deck(b, S, f, cfg):
     if f >= 1 and 'pods_up' in cfg: pods = cfg['pods_up']
     K = deck_core(b, S, f, body=None if f == 0 else upper_outline(cfg['tbl']), pods=pods, lab_front=cfg.get('lab_front') if f == 0 else None,
                   doors=cfg['doors'] if f == 0 and 'doors' in cfg else None)
-    K.b = b
+    K.b, K.f, K.guns = b, f, cfg.get('guns', ())
     ways = cfg.get('doors', K.struts) if f == 0 else []
     climb = cfg.get('climb', -.9)                                                          # the ladder between the decks: left wall, the same place on each
     K.keep = K.P.keep = {1: list(ways), -1: list(ways) + [climb + .4 * k for k in range(S.floors - 1)]}
@@ -365,7 +445,7 @@ def deck(b, S, f, cfg):
     for poly in cfg.get('pods_up') or (S.pods if cfg.get('podf', 1) > 1 else []):          # and one in every pod that has two decks
         if f > 1: continue
         lo, hi = min(y for _, y in poly), max(y for _, y in poly)
-        x = (min(x for x, _ in poly) + max(x for x, _ in poly)) / 2
+        x = cfg.get('pod_ladder') or (min(x for x, _ in poly) + max(x for x, _ in poly)) / 2
         for e in (-1, 1): P.ladder(e * x, pod_end(S, poly, x) - u(.5), 0, up=f == 0)
     if f == 0 and 'doors' in cfg:                                                          # pods right at the hull: a door in the one wall between them
         for y in ways:
@@ -376,7 +456,7 @@ def deck(b, S, f, cfg):
     if f == 0:
         y = AIRLOCK[S.id]; xo = min(wall(y - .2), wall(y + .2))
         P.airlock_room(max(sw + u(.2) if y < hy + .42 else 0, xo - u(3.0)), xo, y - .19, y + .19)
-    engine_room(K, S, 'cool' if f == 0 else 'warm')
+    (rooms.engine_hall if cfg.get('engine_hall') else engine_room)(K, S, 'cool' if f == 0 else 'warm')
     if f == 0: lab_front_props(K, S)
     cfg['extra'](K, f)
     return K
@@ -390,10 +470,10 @@ def TBL(S, rows, sh):
     if S.id not in _TBL: _TBL[S.id] = stations(S, rows, sh)
     return _TBL[S.id]
 
-def plates(b, H, tbl, x0, bands, m=('paint_1_dark', 'paint_1'), inner=0.0):
-    """Armour plates on both sides of the roof: bands [(y0, y1)] from x0 out to the flat roof's edge."""
+def plates(b, H, tbl, x0, bands, m=('paint_1_dark', 'paint_1'), edge=.05):
+    """Armour plates on both sides of the roof: bands [(y0, y1)] from x0 out to `edge` from the flat roof's edge."""
     for y0, y1 in bands:
-        x1 = min(flat(tbl, y0), flat(tbl, y1)) - .05
+        x1 = min(flat(tbl, y0), flat(tbl, y1)) - edge
         if x1 - x0 < .2: continue
         b.sym(lambda: roof_plate(b, H, x0, x1, y0, y1, *m))
 
@@ -545,14 +625,23 @@ def bigs_hull(b, S):
         bridge(b, H, i, j, 6.3, 5.2, 3, .35, .6)
         portholes(b, H, i, j, 3.0, .5, 3, .35, .6)
     plates(b, H, tbl, .45, [(3.2, .8), (.4, -1.8)])
+    spine(b, H, 3.3, -1.9, .3, .12)
+    seams(b, H, tbl, (4.3, 3.45, .6, -2.05))
+    roof_plate(b, H, -.26, .26, 4.2, 3.56, 'paint_2_dark', 'paint_2')
     stern(b, S, H, tbl, -3.7, 1.05)
     wing, nac = S.pods
     wing = [(max(x, 2.05), y) for x, y in wing]                                   # the part of the wing inside the body is not built
     wmats = POD_MATS[:4] + ['paint_base'] + POD_MATS[5:]
     def side():
-        pod_loft(b, wing, BIGS_WING, inset=.4, mats=wmats)
+        with b.allow_clip(): pod_loft(b, wing, BIGS_WING, inset=.4, strip=False, mats=wmats)      # its root lies inside the body
         pod_loft(b, nac, BIGS_NAC, inset=.28)
         for f in S.fins: blade(b, f, .3, .55, .95, 'paint_2_dark', 'paint_2')
+        intake(b, 2.52, .75, 2.25, .5, BIGS_WING, .34)                             # the engines breathe at the wing's root
+        panel(b, [(2.86, 1.85), (3.62, .92), (3.62, .55), (2.86, .55)], BIGS_WING)
+        panel(b, [(4.12, .5), (4.12, .72), (4.78, .98), (4.78, -.95), (4.58, -.95), (4.58, -.02)], BIGS_WING)
+        panel(b, [(4.58, -1.1), (4.78, -1.1), (4.78, -2.9), (4.58, -2.9)], BIGS_WING)
+        flaps(b, 4.5, 4.84, -3.62, -3.6, .5, BIGS_WING, n=1)
+        rcs(b, 3.6, -4.2, BIGS_NAC); rcs(b, .42, 5.9, H.roof(5.9) - .02, .8)
     b.sym(side)
     nav_lights(b, 5.0, (1.2,), BIGS_WING)
     slots = mounts(b, [g for g in BIGS_GUNS if g[0]], BIGS_NAC, .25) + [(x, y, H.roof(y) + .4) for x, y in BIGS_GUNS if not x]
@@ -561,30 +650,45 @@ def bigs_hull(b, S):
     return H, slots
 
 def bigs_detail(b, S):
-    detail(b, S, [(.35, -3.2, 1.2, -1.9, 1.6, 1.0, .7), (2.8, -4.0, 4.4, 0.2, BIGS_NAC, .8, .6, .1), (3.0, -.5, 5.0, 1.4, BIGS_WING, .8, .5, .1), (.3, 4.0, .8, 4.5, 1.4, .6, .4)],
+    detail(b, S, [(.35, -3.2, 1.2, -1.9, 1.6, 1.0, .7), (2.8, -4.0, 4.4, 0.2, BIGS_NAC, .8, .6, .1), (.3, 4.0, .8, 4.5, 1.4, .6, .4)],
            [(x, y, .5) for x, y in BIGS_GUNS], 140, antenna=(.9, -1.0, 1.6))
 
 def bigs_extra(K, f):
-    P, u = K.P, K.u
+    """Beside the grid there is only room for a corridor with things on the wall: people live in the right wing, the ship's own things are in the left, the bridge is deck 2's nose."""
+    P, u, S = K.P, K.u, K.P.S
     if f == 0:
-        rb(P, K, 3.2, 2.0, 'suits', 1.0, 2.2); rb(P, K, 1.6, .2, 'lockers', .6, 2.0); rb(P, K, -.4, -2.4, 'tools', .7, 1.8)
-        lb(P, K, 3.2, 2.0, 'screens', .6, 1.2); lb(P, K, 1.6, -.4, 'galley', .7, 1.0); lb(P, K, -.8, -2.6, 'racks', .7, 1.8)
-        P.lamps(-1.6, -3.3, 1.6, 3.6, 'cool', 8)
+        rb(P, K, 3.2, 1.9, 'suits', .9, 2.2); rb(P, K, 1.6, 0, 'lockers', .6, 2.0); rb(P, K, -1.1, -3.1, 'tools', .7, 1.8)
+        lb(P, K, 2.6, 1.9, 'pipes', .7, 2.4); lb(P, K, 1.6, .3, 'racks', .7, 1.8); lb(P, K, -1.1, -2.6, 'servers', .6, 2.0)
+        P.machine(0, 5.45, 4.2, 4.6, 2.4, glow='trim_glow'); P.tank(0, 6.05, r=.8, h=2.6, m='mod_engine', glow='trim_glow')      # the sensors' bay in the nose, shut
+        P.lamps(-1.6, -3.3, 1.6, 3.6, 'cool', 13)
     else:
-        bunks(P, K, 3.2, .2)
-        rb(P, K, -.4, -2.8, 'lockers', .6, 2.0); lb(P, K, -.4, -2.8, 'racks', .7, 1.8)
-        P.holo_table(0, 5.2, 1.1); P.console(-.6, 4.85, 0); P.console(.6, 4.85, 0); P.seat(0, 4.7, 0, m='furn_yellow')
-        P.lamps(-.8, 4.3, .8, 5.9, 'cool', 8); P.lamps(-1.6, -3.3, 1.6, 3.6, 'warm', 8)
+        for y0, y1, r, l in ((3.2, 1.7, 'racks', 'lockers'), (1.4, -.4, 'tools', 'servers'), (-.8, -2.8, 'racks', 'lockers')):
+            rb(P, K, y0, y1, r, .46, 1.8); lb(P, K, y0, y1, l, .46, 2.0)
+        rooms.bridge(K, S, 3.98, 5.3, crew=4)
+        P.lamps(-1.6, -3.3, 1.6, 3.6, 'warm', 13)
+
+def bigs_wing(outer, inner, front):
+    """A wing: rooms either side of a corridor under the nacelle, and one more in the tip beside the body, reached through the first inner room."""
+    main = rooms.hall(outer, inner, xc=3.5, w=.36)
+    def draw(K, S, poly, e, ways):
+        main(K, S, poly, e, ways)
+        cut = kit.offset_poly(poly, S.wall)
+        rooms.column(K, S, e, 1, rooms.first(cut, 1.3)[0], lambda y: rooms.first(cut, y)[1], [(front, 1.2, 2.35, 'rear')], wall=False)
+    return draw
+
+BIGS_HOME = bigs_wing([('lounge', 0, 1.0, .5), ('gym', -.95, 0, -.6), ('cabin', -1.95, -.95, -1.4), ('briefing', -2.95, -1.95, -2.4), ('bath', -3.7, -2.95, -3.3)],
+                      [('mess', -.38, 1.2, .3, 'pass'), ('captain', -1.7, -.82, -1.2), ('med', -2.6, -1.7, -2.1), ('garden', -3.7, -2.6, -3.1)], 'store')
+BIGS_WORK = bigs_wing([('workshop', 0, 1.0, .5), ('power', -1.3, 0, -.7), ('fuel', -2.6, -1.3, -1.9), ('air', -3.7, -2.6, -3.1)],
+                      [('hold', -.38, 1.2, .3, 'pass'), ('servers', -1.7, -.82, -1.2), ('store', -2.7, -1.7, -2.2), ('fuel', -3.7, -2.7, -3.2)], 'store')
+BIGS_NACELLE = rooms.hall([('magazine', -1.3, -.36, -.85), ('gunnery', -2.05, -1.3, -1.6), ('guns', -2.8, -2.05, -2.4), ('magazine', -4.25, -2.8, -3.9)], xc=3.02, landing=-.36)
 
 BIGS_CFG = dict(podf=1, ribs=(2.8, 1.4, 0, -1.4, -2.8), extra=bigs_extra, doors=[-.6], climb=-3.1, guns=[g for g in BIGS_GUNS if g[0]],
-                spots={0: [(1.8, 2.4), (-1.8, .6), (0, -3.95)], 1: [(0, 5.0), (-1.7, 2.0), (1.7, -1.5)]})
+                kinds={0: [(BIGS_HOME, BIGS_WORK)], 1: [(BIGS_NACELLE, BIGS_NACELLE)]},
+                spots={0: [(3.4, -1.6), (-3.45, -2.2), (0, -3.95), (2.75, .35), (-2.9, .2), (4.0, .3)], 1: [(.3, 4.3), (-1.7, 2.0), (1.7, -1.5), (3.02, -2.0)]})
 def bigs_floor(b, S, f):
-    tbl = TBL(S, BIGS_ROWS, .5)
-    BIGS_CFG['tbl'] = tbl
+    BIGS_CFG['tbl'] = TBL(S, BIGS_ROWS, .5)
     wing, nac = S.pods
     BIGS_CFG['pods'] = clamp_pods(S, [wing]); BIGS_CFG['pods_up'] = [nac]
-    BIGS_CFG['kinds'] = {0: [('power', 'fuel')], 1: [('mag', 'mag')]}
-    BIGS_CFG['podf'] = 1
     deck(b, S, f, BIGS_CFG)
 def bigs_people(b, S, f): crowd(b, S, f, BIGS_CFG['spots'])
 
@@ -601,11 +705,16 @@ def bigt_hull(b, S):
     sensor(b, 0, 5.6, H.roof(5.6) - .02, .3, .35)
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 6.0, 4.6, 3, .35, .6)
-    plates(b, H, tbl, .15, [(3.8, 1.8), (1.6, -.4), (-.6, -2.6), (-2.8, -4.2)])
-    with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 8.0), (0, 0, 1), 'metal_black')
+    bands = [(3.8, 2.05), (1.55, -.35), (-.55, -2.45), (-2.65, -3.65)]
+    plates(b, H, tbl, .15, bands, edge=.24); hatches(b, H, tbl, .15, bands[:3], .24)
+    with b.flat(): decal_rect(b, (0, .1, H.roof(0) + .005), (.1, 7.6), (0, 0, 1), 'metal_black')
+    seams(b, H, tbl, (4.35,))
+    crane(b, H, flat(tbl, 0) - .1, 4.1, -3.7, 1.8, .9)
     stern(b, S, H, tbl, -3.9, 1.0)
     def side():
         for poly in S.pods: pod_loft(b, [(max(x, 3.3), y) for x, y in poly], BIGT_TOP, inset=.22)
+        panel(b, [(3.62, 2.55), (4.45, 2.55), (4.45, 1.55), (3.62, 1.55)], BIGT_TOP); panel(b, [(3.62, -.75), (4.4, -.75), (4.45, -1.8), (3.62, -1.8)], BIGT_TOP); panel(b, [(3.62, -3.0), (4.45, -3.0), (4.45, -3.95), (3.62, -3.95)], BIGT_TOP)
+        for y in (3.72, .62, -4.25): rcs(b, 4.3, y, BIGT_TOP)
     b.sym(side)
     nav_lights(b, 4.4, (3.5, -4.0), BIGT_TOP)
     return H, mounts(b, BIGT_GUNS, BIGT_TOP, .3)
@@ -615,20 +724,30 @@ def bigt_detail(b, S):
            [(x, y, .5) for x, y in BIGT_GUNS], 160, antenna=(1.4, 5.2, 1.5))
 
 def bigt_extra(K, f):
-    P, u = K.P, K.u
-    ys = (3.2, 2.2, 1.2, .2, -.8, -1.8, -2.8, -3.6)
+    """The grid is the hold; round it on deck 1 are rooms: the crew's on the right, freight and stores on the left. Deck 2 has only a walkway beside the grid, the bridge is its nose."""
+    P, u, S = K.P, K.u, K.P.S
     if f == 0:
-        crate_rows(P, (2.7,), [y for y in ys if y != .2]); crate_rows(P, (-2.7,), ys, m='mod_cargo')
-        rb(P, K, 5.2, 4.7, 'suits', 1.0, 2.2); lb(P, K, 5.2, 4.7, 'lockers', .6, 2.0)
-        P.lamps(-2.4, -3.9, 2.4, 4.0, 'cool', 8)
+        rooms.column(K, S, 1, 1, K.hx + .3, K.wall, [('lounge', 3.2, 4.06, 3.6), ('mess', 2.4, 3.2, 2.7)]); rooms.column(K, S, 1, 1, K.hx + .3, K.wall, [('med', 1.1, 2.0, 1.5), ('suits', .22, 1.1, .6)])
+        rooms.column(K, S, 1, 1, K.hx + .3, K.wall, [('store', -1.2, -.22, -.7), ('store', -2.2, -1.2, -1.7)]); rooms.column(K, S, 1, 1, K.hx + .3, K.wall, [('hold', -4.0, -2.6, -3.3)])
+        rooms.column(K, S, -1, 1, K.hx + .3, K.wall, [('hold', 2.4, 4.06, 3.2)]); rooms.column(K, S, -1, 1, K.hx + .3, K.wall, [('store', .7, 2.0, 1.4), ('store', -.6, .7, 0)])
+        rooms.column(K, S, -1, 1, K.hx + .3, K.wall, [('hold', -2.2, -1.2, -1.7)]); rooms.column(K, S, -1, 1, K.hx + .3, K.wall, [('hold', -4.0, -2.6, -3.3)])
+        for e, kind in ((1, 'servers'), (-1, 'air')): rooms.column(K, S, e, 1, K.W / 2 + K.t, K.wall, [(kind, 4.44, 5.7, 'rear')], wall=False)
+        P.machine(0, 6.25, 6.0, 3.2, 2.4, glow='trim_glow')                                                              # the sensors' bay in the nose, shut
+        for e in (-1, 1): P.tank(e * u(6.5), 6.2, r=1.1, h=2.8, m='mod_engine', glow='trim_glow'); P.walk(min(e * 2.3, e * 3.3), 4.12, max(e * 2.3, e * 3.3), 4.42)
+        P.lamps(-1.9, -3.9, 1.9, 4.2, 'cool', 13)
     else:
-        crate_rows(P, (2.7, -2.7), ys, n=3)
-        rb(P, K, 5.4, 4.7, 'screens', .6, 1.2); lb(P, K, 5.4, 4.7, 'servers', .6, 2.0)
-        P.holo_table(0, 5.6, 1.1); P.console(-.7, 5.2, 0); P.console(.7, 5.2, 0)
-        P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
+        for y0, y1, r, l in ((3.9, 2.2, 'racks', 'lockers'), (1.9, .2, 'tools', 'racks'), (-.1, -.6, 'servers', 'servers'), (-1.3, -2.6, 'racks', 'racks'), (-2.9, -4.0, 'lockers', 'tools')):
+            rb(P, K, y0, y1, r, .8, 2.0); lb(P, K, y0, y1, l, .8, 2.0)
+        for e, kind in ((1, 'briefing'), (-1, 'office')): rooms.column(K, S, e, 1, .16, K.wall, [(kind, 4.46, 5.34, 4.9)])
+        P.walk(-.16, 4.42, .16, 5.38)
+        rooms.bridge(K, S, 5.38, 6.42, crew=4)
+        P.lamps(-2.2, -3.9, 2.2, 4.2, 'cool', 13)
 
-BIGT_CFG = dict(podf=1, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.0, 1.0, 0, -1.0, -4.0), extra=bigt_extra, doors=[2.2, -2.4],
-                spots={0: [(2.2, 4.2), (-2.2, 1.0), (1.0, -3.95)], 1: [(0, 5.3), (-2.0, -1.0)]})
+BIGT_CFG = dict(podf=1, engine_hall=True, ribs=(4.0, 1.0, -1.0, -4.0), extra=bigt_extra, doors=[2.2, -2.4],
+                kinds={0: [(rooms.hall([('cabin', 2.6, 3.8, 3.3), ('cabin', 1.4, 2.6, 1.85), ('bath', .55, 1.4, 1.0)], xc=3.6), rooms.hall([('workshop', 2.6, 3.8, 3.3), ('power', 1.4, 2.6, 1.85), ('air', .55, 1.4, 1.0)], xc=3.6)),
+                           (rooms.hall([('captain', -1.5, -.55, -1.0), ('office', -2.3, -1.5, -1.9), ('gym', -3.3, -2.3, -2.9), ('garden', -4.3, -3.3, -3.8)], xc=3.6),
+                            rooms.hall([('fuel', -2.0, -.55, -1.2), ('fuel', -4.08, -2.0, -3.0)], xc=3.6))]},
+                spots={0: [(2.2, 4.2), (-2.2, 1.0), (1.0, -3.95), (2.6, 2.8), (-2.55, 3.3), (4.0, -1.2), (3.6, .9)], 1: [(.3, 5.7), (-2.2, -1.0), (1.2, 4.9)]})
 def bigt_floor(b, S, f):
     BIGT_CFG['tbl'] = TBL(S, BIGT_ROWS, .7); BIGT_CFG['guns'] = BIGT_GUNS
     BIGT_CFG['pods'] = clamp_pods(S, S.pods)
@@ -645,16 +764,22 @@ MAX_GUNS = [(sx * 5.375, y) for sx in (-1, 1) for y in (3.2, 1.2, -.8, -2.8)] + 
 def max_hull(b, S):
     tbl = TBL(S, MAX_ROWS, .7)
     H = tier_hull(b, S, tbl)
-    spine(b, H, 3.9, -2.9, .35, .13)
+    spine(b, H, 2.95, -2.9, .35, .13)
+    tower(b, H, 2.98, 3.95, .52, .3)
+    seams(b, H, tbl, (4.35, 1.3, -1.3))
+    lifeboats(b, S, (3.3, 1.1, -.6, -1.4, -3.3))
     sensor(b, 0, 6.3, H.roof(6.3) - .02, .3, .35)
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 6.6, 5.7, 2, .35, .6)
         portholes(b, H, i, j, 3.5, -2.0, 4, .35, .6)
-    plates(b, H, tbl, .6, [(3.7, 1.4), (1.2, -1.2), (-1.4, -2.9)])
+    plates(b, H, tbl, .6, [(3.7, 1.42), (1.18, -1.18), (-1.42, -2.9)])
     stern(b, S, H, tbl, -3.5, 1.2)
     def side():
         struts(b, S, .55)
         for poly in S.pods: pod_loft(b, poly, MAX_TOP, inset=.3)
+        for y0, y1 in ((2.55, 1.85), (.55, -.15), (-1.45, -2.15)):                     # armour between the guns, a joint down its middle
+            for x0, x1 in ((4.62, 5.28), (5.5, 6.14)): panel(b, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], MAX_TOP)
+        for y in (4.12, -3.6): rcs(b, 5.8, y, MAX_TOP)
     b.sym(side)
     nav_lights(b, 6.2, (4.0, -3.5), MAX_TOP)
     return H, mounts(b, MAX_GUNS[:8], MAX_TOP, .25) + mounts(b, MAX_GUNS[8:], H.roof(5.3), .4)
@@ -664,19 +789,34 @@ def max_detail(b, S):
            [(x, y, .5) for x, y in MAX_GUNS], 180, antenna=(.3, -2.9, 1.65), dish=(-1.5, -4.0, 1.8))
 
 def max_extra(K, f):
-    P, u = K.P, K.u
+    """Deck 1: rooms on both sides of the grid between it and the hull. Deck 2 has only a walkway there; the bridge is its nose."""
+    P, u, S = K.P, K.u, K.P.S
+    side = lambda e, *rows: rooms.column(K, S, e, 1, K.hx + .3, K.wall, rows)
     if f == 0:
-        rb(P, K, 3.6, 2.2, 'suits', 1.0, 2.2); rb(P, K, 1.9, .9, 'lockers', .6, 2.0); rb(P, K, -.3, -2.2, 'tools', .7, 1.8)
-        lb(P, K, 3.6, 2.2, 'screens', .6, 1.2); lb(P, K, 1.9, .6, 'galley', .7, 1.0); lb(P, K, .2, -1.8, 'capsules', 2.1, 2.4); lb(P, K, -2.0, -3.0, 'racks', .7, 1.8)
-        P.lamps(-2.4, -3.9, 2.4, 4.0, 'cool', 8)
+        side(1, ('servers', 2.19, 4.06, 3.0)); side(1, ('suits', .52, 1.69, 1.1)); side(1, ('store', -2.06, .08, -1.0)); side(1, ('hold', -4.0, -2.56, -3.2))
+        side(-1, ('hold', 2.19, 4.06, 3.0)); side(-1, ('store', -.6, 1.69, .6)); side(-1, ('air', -2.06, -1.22, -1.7)); side(-1, ('hold', -4.0, -2.56, -3.2))
+        for e in (-1, 1):
+            rooms.column(K, S, e, 1, K.W / 2 + K.t, K.wall, [('gunnery', 4.44, 5.6, 'rear')], wall=False)                 # under the two guns on the nose
+            P.walk(min(e * 2.8, e * 3.5), 4.12, max(e * 2.8, e * 3.5), 4.42); P.tank(e * u(6.0), 6.35, r=1.1, h=2.8, m='mod_engine', glow='trim_glow')
+        P.machine(0, 6.35, 6.0, 3.2, 2.4, glow='trim_glow')                                                              # the sensors' bay, shut
+        P.lamps(-2.4, -3.9, 2.4, 4.2, 'cool', 13)
     else:
-        rb(P, K, 3.8, 1.0, 'servers', .6, 2.0); lb(P, K, 3.8, 1.0, 'racks', .7, 1.8)
-        bunks(P, K, .6, -3.0, (1,)); lb(P, K, .6, -3.0, 'lockers', .6, 2.0)
-        P.holo_table(0, 5.6, 1.2); P.console(-.8, 5.2, 0); P.console(.8, 5.2, 0)
-        P.lamps(-2.4, -3.9, 2.4, 4.0, 'warm', 8)
+        for y0, y1, r, l in ((3.8, 2.0, 'racks', 'lockers'), (1.7, .2, 'suits', 'tools'), (-.1, -.6, 'servers', 'servers'), (-1.3, -3.6, 'lockers', 'racks')):
+            rb(P, K, y0, y1, r, .45, 2.0); lb(P, K, y0, y1, l, .45, 2.0)
+        for e, kind in ((1, 'briefing'), (-1, 'office')): rooms.column(K, S, e, 1, .16, K.wall, [(kind, 4.46, 5.4, 4.95)])
+        P.walk(-.16, 4.42, .16, 5.44)
+        rooms.bridge(K, S, 5.44, 6.5, crew=4)
+        P.lamps(-2.4, -3.9, 2.4, 4.2, 'cool', 13)
 
-MAX_CFG = dict(podf=2, kinds={0: [('guns', 'guns')], 1: [('mag', 'mag')]}, ribs=(3.8, 2.4, .2, -1.2, -3.0), extra=max_extra,
-               spots={0: [(2.6, 1.2), (-2.4, 3.0), (0, -4.2)], 1: [(0, 5.2), (-2.4, 1.0)]})
+MAX_ARMS = rooms.hall([('magazine', 2.5, 3.6, 2.7), ('gunnery', 1.85, 2.5, 2.1), ('magazine', .55, 1.85, 1.65), ('guns', -.2, .55, .1), ('magazine', -1.5, -.2, -.4), ('gunnery', -2.15, -1.5, -1.9), ('magazine', -3.65, -2.15, -3.3)],
+                      xc=4.53, landing=3.6)
+MAX_CFG = dict(podf=2, engine_hall=True, ribs=(3.8, -3.0), extra=max_extra,
+               kinds={0: [(rooms.hall([('cabin', 2.6, 3.7, 3.0), ('cabin', 1.5, 2.6, 2.2), ('bath', .6, 1.5, 1.2), ('gym', -.6, .6, 0), ('garden', -1.6, -.6, -1.2), ('captain', -2.7, -1.6, -2.0), ('servers', -3.65, -2.7, -3.2)],
+                                      [('lounge', 2.12, 3.7, 2.8), ('mess', .0, 1.76, .9), ('med', -1.0, .0, -.4), ('cabin', -2.13, -1.0, -1.7), ('hold', -3.65, -2.49, -3.0)], y=(-3.65, 3.95)),
+                           rooms.hall([('store', 2.4, 3.7, 2.9), ('power', 1.0, 2.4, 1.5), ('fuel', -2.2, 1.0, -.4), ('air', -3.65, -2.2, -2.8)],
+                                      [('hold', 2.12, 3.7, 2.8), ('workshop', .5, 1.76, 1.1), ('guns', -2.13, .5, -.8), ('store', -3.65, -2.49, -3.0)], y=(-3.65, 3.95)))],
+                      1: [(MAX_ARMS, MAX_ARMS)]},
+               spots={0: [(2.65, 1.2), (-2.65, 3.0), (0, -4.2), (5.0, 1.0), (5.38, -.8), (-5.38, 1.2), (3.2, 3.2)], 1: [(.3, 5.8), (-2.65, 1.0), (1.4, 4.85)]})
 def max_floor(b, S, f):
     MAX_CFG['tbl'] = TBL(S, MAX_ROWS, .7); MAX_CFG['guns'] = MAX_GUNS[:8]
     deck(b, S, f, MAX_CFG)
@@ -697,11 +837,17 @@ def maxs_hull(b, S):
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 6.0, 4.8, 3, .35, .6)
         portholes(b, H, i, j, 2.8, -1.8, 3, .35, .6)
-    plates(b, H, tbl, .5, [(2.8, .8), (.5, -2.0)])
+    plates(b, H, tbl, .5, [(1.25, -.35)])
+    b.sym(lambda: intake(b, 1.12, 1.4, 3.05, 1.05, H.roof(2.0), .2))                          # eight engines breathe through two wide scoops
+    radiators(b, H, .5, flat(tbl, -1) - .05, -.5, -2.75, 7)
+    roof_plate(b, H, -.24, .24, 4.3, 3.6, 'paint_2_dark', 'paint_2')
+    seams(b, H, tbl, (4.45, 3.35, -.42))
     stern(b, S, H, tbl, -3.1, 1.6)
     def side():
         struts(b, S, .45)
-        for poly in S.pods: pod_loft(b, poly, MAXS_TOP, inset=.24)
+        for poly in S.pods: pod_loft(b, poly, MAXS_TOP, inset=.24, strip=False)
+        for y0, y1 in ((3.65, 2.55), (1.45, .35), (-.75, -1.85), (-2.95, -3.55)): panel(b, [(4.02 if y0 < 2 else 4.5, y0), (4.86, y0), (4.9, y1), (3.85 if y0 < 2 else 4.2, y1)], MAXS_TOP)
+        for y in (5.2, -3.75): rcs(b, 4.9 if y > 0 else 4.35, y, MAXS_TOP, .8)
         for f in S.fins: blade(b, f, .3, .6, .95, 'paint_2_dark', 'paint_2')
     b.sym(side)
     nav_lights(b, 5.0, (3.0,), MAXS_TOP)
@@ -712,19 +858,34 @@ def maxs_detail(b, S):
            [(x, y, .5) for x, y in MAXS_GUNS], 200, antenna=(.25, -2.5, 1.6), strut_z=.45)
 
 def maxs_extra(K, f):
+    """Beside the grid there is only a corridor with things on the wall: people live in the right pod, the ship's own things are in the left, the bridge is deck 2's nose."""
     P, u = K.P, K.u
     if f == 0:
-        rb(P, K, 3.2, 1.8, 'suits', 1.0, 2.2); rb(P, K, 1.4, .2, 'lockers', .6, 2.0); rb(P, K, -.4, -2.6, 'tools', .7, 1.8)
-        lb(P, K, 3.2, 1.8, 'screens', .6, 1.2); lb(P, K, 1.4, -.2, 'galley', .7, 1.0); lb(P, K, -.6, -2.8, 'racks', .7, 1.8)
-        P.lamps(-2.0, -3.4, 2.0, 3.8, 'cool', 8)
+        rb(P, K, 2.6, 1.8, 'suits', .9, 2.2); rb(P, K, 1.1, .25, 'lockers', .6, 2.0); rb(P, K, -.5, -1.6, 'tools', .7, 1.8); rb(P, K, -2.35, -3.0, 'pipes', .7, 2.4)
+        lb(P, K, 2.6, 1.8, 'racks', .7, 1.8); lb(P, K, 1.1, -.5, 'servers', .6, 2.0); lb(P, K, -1.2, -1.65, 'racks', .7, 1.8); lb(P, K, -2.35, -3.0, 'pipes', .7, 2.4)
+        P.machine(0, 5.1, 6.0, 4.0, 2.4, glow='trim_glow'); P.tank(0, 5.8, r=1.0, h=2.8, m='mod_engine', glow='trim_glow')                       # the sensors' bay, shut
+        P.lamps(-2.0, -3.2, 2.0, 3.2, 'cool', 13)
     else:
-        bunks(P, K, 2.75, .4)
-        rb(P, K, -.2, -2.8, 'servers', .6, 2.0); lb(P, K, -.2, -2.8, 'lockers', .6, 2.0)
-        P.holo_table(0, 4.6, 1.1); P.console(-.6, 4.25, 0); P.console(.6, 4.25, 0); P.seat(0, 4.1, 0, m='furn_yellow')
-        P.lamps(-.8, 3.8, .8, 5.2, 'cool', 8); P.lamps(-2.0, -3.4, 2.0, 3.6, 'warm', 8)
+        for y0, y1, r, l in ((2.7, 1.3, 'racks', 'lockers'), (1.0, -.4, 'tools', 'servers'), (-1.3, -2.8, 'lockers', 'racks')):
+            rb(P, K, y0, y1, r, .46, 2.0); lb(P, K, y0, y1, l, .46, 2.0)
+        rooms.bridge(K, P.S, 3.5, 4.95, crew=6)
+        P.lamps(-2.0, -3.2, 2.0, 3.2, 'warm', 13)
 
-MAXS_CFG = dict(podf=1, kinds={0: [('power', 'fuel')]}, ribs=(2.4, 1.0, -.4, -1.8, -3.2), extra=maxs_extra,
-                spots={0: [(2.0, 2.4), (-2.0, -.8), (0, -3.95)], 1: [(0, 4.2), (-1.9, 1.5), (1.9, -1.5)]})
+def maxs_pod(outer, inner):
+    """A swept pod: rooms either side of its corridor, and the forward guns' crew in its nose, through a door at the corridor's end."""
+    main = rooms.hall(outer, inner, xc=4.41, y=(-3.6, 3.2))
+    def draw(K, S, poly, e, ways):
+        main(K, S, poly, e, ways)
+        cut = kit.offset_poly(poly, S.wall)
+        rooms.column(K, S, e, -1, span(cut, 4.4)[1], lambda y: span(cut, y)[0], [('gunnery', 3.24, 4.4, ('rear', 4.6))], wall=False)
+    return draw
+
+MAXS_CFG = dict(podf=1, ribs=(2.4, 1.2, -.4, -1.2, -3.2), extra=maxs_extra,
+                kinds={0: [(maxs_pod([('lounge', 2.1, 3.2, 2.7), ('mess', .9, 2.1, 1.6), ('cabin', -.2, .9, .35), ('cabin', -1.3, -.2, -.85), ('gym', -2.4, -1.3, -1.8), ('garden', -3.45, -2.4, -2.9)],
+                                     [('store', 1.62, 2.2, 1.9), ('captain', .35, 1.26, .8), ('med', -.75, .35, -.2), ('bath', -1.82, -.75, -1.3), ('office', -3.45, -2.18, -2.9)]),
+                            maxs_pod([('hold', 2.1, 3.2, 2.7), ('workshop', .9, 2.1, 1.6), ('power', -.6, .9, .1), ('fuel', -2.2, -.6, -1.3), ('fuel', -3.45, -2.2, -2.9)],
+                                     [('servers', 1.62, 2.2, 1.9), ('store', .1, 1.26, .7), ('guns', -1.82, .1, -.8), ('air', -3.45, -2.18, -2.9)]))]},
+                spots={0: [(2.15, 2.4), (-2.15, -.8), (0, -3.95), (4.4, .5), (4.9, 1.2), (-4.4, -1.0)], 1: [(.3, 4.0), (-2.1, 1.5), (2.1, -1.5)]})
 def maxs_floor(b, S, f):
     MAXS_CFG['tbl'] = TBL(S, MAXS_ROWS, .4); MAXS_CFG['guns'] = MAXS_GUNS
     deck(b, S, f, MAXS_CFG)
@@ -743,12 +904,19 @@ def maxt_hull(b, S):
     sensor(b, 0, 7.2, H.roof(7.2) - .02, .32, .38)
     for i, j in ((6, 7), (8, 9)):
         bridge(b, H, i, j, 7.4, 6.0, 3, .35, .6)
-    plates(b, H, tbl, .15, [(4.9, 2.4), (2.1, -.5), (-.8, -3.2), (-3.4, -5.0)])
-    with b.flat(): decal_rect(b, (0, 0, H.roof(0) + .005), (.1, 10.0), (0, 0, 1), 'metal_black')
+    bands = [(4.95, 2.6), (1.95, -.4), (-.6, -2.95), (-3.15, -4.45)]
+    plates(b, H, tbl, .15, bands, edge=.24); hatches(b, H, tbl, .15, bands[:3], .24)
+    with b.flat(): decal_rect(b, (0, .2, H.roof(0) + .005), (.1, 9.4), (0, 0, 1), 'metal_black')
+    seams(b, H, tbl, (5.5,))
+    crane(b, H, flat(tbl, 0) - .1, 5.1, -4.5, 2.28, -1.1)
+    lifeboats(b, S, (4.6, 2.5, -.7, -2.9))
     stern(b, S, H, tbl, -4.7, 1.2)
     def side():
         struts(b, S, .55)
         for poly in S.pods: pod_loft(b, poly, MAXT_TOP, inset=.24)
+        for y0, y1 in ((3.05, 2.25), (-2.05, -3.2)):
+            for x0, x1 in ((5.2, 5.82), (6.0, 6.56)): panel(b, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], MAXT_TOP)
+        for y in (4.55, .8, -.4, -5.35): rcs(b, 6.2, y, MAXT_TOP)
     b.sym(side)
     nav_lights(b, 6.5, (4.2, -4.8), MAXT_TOP)
     return H, mounts(b, MAXT_GUNS, MAXT_TOP, .25)
@@ -758,25 +926,38 @@ def maxt_detail(b, S):
            [(x, y, .5) for x, y in MAXT_GUNS], 220, antenna=(1.7, 7.0, 1.6), dish=(-1.6, -5.0, 2.3), strut_z=.55)
 
 def maxt_extra(K, f):
-    P, u = K.P, K.u
-    ys = (4.2, 3.2, 2.2, 1.2, .2, -.8, -1.8, -2.8, -3.8, -4.6)
+    """Three decks. Deck 1: holds and stores between the grid and the hull, mess and lounge beside the lab. Deck 2: the officers in the nose. Deck 3: the bridge."""
+    P, u, S = K.P, K.u, K.P.S
+    side = lambda e, *rows: rooms.column(K, S, e, 1, K.hx + .3, K.wall, rows)
     if f == 0:
-        crate_rows(P, (3.05,), [y for y in ys if y != .2]); crate_rows(P, (-3.05,), ys, m='mod_cargo')
-        rb(P, K, 7.0, 5.9, 'suits', 1.0, 2.2); lb(P, K, 7.0, 5.9, 'lockers', .6, 2.0)
-        P.lamps(-3.0, -4.7, 3.0, 4.9, 'cool', 8)
-    elif f == 1:
-        crate_rows(P, (3.05, -3.05), ys, n=3)
-        rb(P, K, 7.0, 5.9, 'capsules', 2.1, 2.4); lb(P, K, 7.0, 5.9, 'capsules', 2.1, 2.4)
-        P.lamps(-3.0, -4.7, 3.0, 4.9, 'warm', 8)
+        side(1, ('store', 3.68, 4.56, 4.1)); side(1, ('hold', 1.68, 3.32, 2.4)); side(1, ('suits', .46, 1.32, .8)); side(1, ('hold', -1.7, .04, -.8)); side(1, ('hold', -3.7, -2.06, -2.9))
+        side(-1, ('store', 3.68, 4.56, 4.1)); side(-1, ('hold', 1.68, 3.32, 2.4)); side(-1, ('store', -.6, 1.32, .5)); side(-1, ('hold', -3.7, -2.06, -2.9))
+        for e, kind in ((1, 'mess'), (-1, 'lounge')):
+            rooms.column(K, S, e, 1, K.W / 2 + K.t, K.wall, [(kind, 4.96, 6.2, 'rear')], wall=False); P.walk(min(e * 2.8, e * 3.6), 4.62, max(e * 2.8, e * 3.6), 4.92)
+        P.machine(0, 7.2, 11.0, 3.6, 2.4, glow='trim_glow')                                                               # the sensors' bay, shut
+        P.lamps(-2.4, -4.4, 2.4, 4.7, 'cool', 13)
+        return
+    for y0, y1, r, l in ((4.3, 2.6, 'racks', 'lockers'), (2.3, .3, 'tools', 'racks'), (-1.3, -3.0, 'racks', 'servers'), (-3.3, -4.5, 'lockers', 'tools')):
+        rb(P, K, y0, y1, r, .6, 2.0); lb(P, K, y0, y1, l, .6, 2.0)
+    P.lamps(-2.4, -4.4, 2.4, 4.7, 'cool', 13)
+    if f == 1:
+        rooms.column(K, S, 1, 1, .16, K.wall, [('captain', 6.8, 7.75, 7.2), ('med', 5.9, 6.8, 6.4), ('garden', 4.96, 5.9, 5.4)])
+        rooms.column(K, S, -1, 1, .16, K.wall, [('office', 6.8, 7.75, 7.2), ('servers', 5.9, 6.8, 6.4), ('air', 4.96, 5.9, 5.4)])
+        P.walk(-.16, 4.92, .16, 7.75)
     else:
-        crate_rows(P, (3.05, -3.05), ys, n=3, m='mod_cargo')
-        rb(P, K, 7.0, 5.9, 'screens', .6, 1.2); lb(P, K, 7.0, 5.9, 'servers', .6, 2.0)
-        P.holo_table(0, 6.8, 1.2); P.console(-.8, 6.4, 0); P.console(.8, 6.4, 0)
-        P.lamps(-3.0, -4.7, 3.0, 4.9, 'cool', 8)
+        for e, kind in ((1, 'briefing'), (-1, 'office')): rooms.column(K, S, e, 1, .16, K.wall, [(kind, 4.96, 5.9, 5.45)])
+        P.walk(-.16, 4.92, .16, 5.94)
+        rooms.bridge(K, S, 5.94, 7.3, crew=5)
 
-MAXT_CFG = dict(podf=2, kinds={0: [('cargo', 'cargo'), ('cargo', 'cargo')], 1: [('cargo', 'cargo'), ('cargo', 'cargo')]}, ribs=(4.4, 2.2, 0, -2.2, -4.4),
-                extra=maxt_extra,
-                spots={0: [(2.8, 5.5), (-2.8, 1.0), (0, -5.1)], 1: [(0, 6.5), (-2.7, -1.0)], 2: [(0, 6.6), (2.6, 2.0)]})
+MAXT_CFG = dict(podf=2, engine_hall=True, ribs=(4.45, -4.6), extra=maxt_extra, kinds={
+                    0: [(rooms.hall([('cabin', 3.1, 4.15, 3.55), ('cabin', 2.0, 3.1, 2.5), ('bath', .8, 2.0, 1.25)], [('hold', 1.68, 3.32, 2.5), ('store', .8, 1.32, 1.05)], y=(.8, 4.3)),
+                         rooms.hall([('workshop', 2.6, 4.15, 3.1), ('power', .8, 2.6, 1.9)], [('servers', 1.68, 3.32, 2.5), ('hold', .8, 1.32, 1.05)], y=(.8, 4.3))),
+                        (rooms.hall([('cabin', -1.8, -.75, -1.3), ('bath', -2.7, -1.8, -2.3), ('hold', -5.05, -2.7, -3.3)],
+                                    [('hold', -1.7, -.75, -1.3), ('gym', -3.7, -2.06, -3.0), ('store', -5.05, -4.06, -4.6)], y=(-5.05, -.57)),
+                         rooms.hall([('fuel', -2.6, -.75, -1.5), ('fuel', -5.05, -2.6, -3.2)], [('air', -1.7, -.75, -1.3), ('guns', -3.7, -2.06, -3.0), ('store', -5.05, -4.06, -4.6)], y=(-5.05, -.57)))],
+                    1: [(rooms.hall([('magazine', 2.9, 3.98, 3.2), ('gunnery', 2.1, 2.9, 2.5), ('magazine', .8, 2.1, 1.2)], xc=5.17, landing=3.98),) * 2,
+                        (rooms.hall([('magazine', -2.0, -.88, -1.7), ('hold', -3.2, -2.0, -2.6), ('magazine', -4.35, -3.2, -3.5), ('guns', -5.05, -4.35, -4.7)], xc=5.17, landing=-.88),) * 2]},
+                spots={0: [(2.95, 4.7), (-2.65, 1.0), (0, -5.1), (2.0, 5.5), (5.88, 2.6), (-5.88, -3.0)], 1: [(0, 6.5), (-2.65, -1.0), (1.3, 7.1)], 2: [(.4, 6.5), (2.65, 2.0)]})
 def maxt_floor(b, S, f):
     MAXT_CFG['tbl'] = TBL(S, MAXT_ROWS, .7); MAXT_CFG['guns'] = MAXT_GUNS
     deck(b, S, f, MAXT_CFG)

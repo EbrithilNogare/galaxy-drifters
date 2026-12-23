@@ -44,7 +44,7 @@ def ladder(s, x, y, rot=0, up=True):
     note(s, 'ladder', local(s, x, y, rot, (0, -.7)))
     if up and not depth[0]: climbs.append((len(places) - 1, places[-1][1]))
 def bunk(s, x, y, rot=0): note(s, 'bed', local(s, x, y, rot, (-.95, 0), (.95, 0), (0, -1.5), (0, 1.5)))      # any side will do
-def walk(s, x0, y0, x1, y1, every=1.6): note(s, 'walkway %.1f' % (math.hypot(x1 - x0, y1 - y0) * s.S.m), [((x0 + x1) / 2, (y0 + y1) / 2)])
+def walk(s, x0, y0, x1, y1, every=2.2): note(s, 'walkway %.1f' % (math.hypot(x1 - x0, y1 - y0) * s.S.m), [((x0 + x1) / 2, (y0 + y1) / 2)])
 def bank(s, x0, y0, x1, y1, d, h, kind, side=1):
     if kind != 'capsules': return
     along = abs(y1 - y0) > abs(x1 - x0); f = side * s.u(d + .45)

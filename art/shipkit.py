@@ -397,11 +397,19 @@ def _key(name, a, k):
     f = lambda v: str(round(v, 3) if isinstance(v, float) else v)
     return name + ''.join(':' + f(v) for v in a) + ''.join(':%s=%s' % (kk, f(v)) for kk, v in sorted(k.items()))
 
+def open_below(draw):
+    """A library part without its undersides: rooms are only seen from above."""
+    def f(b):
+        mesh = b.mesh
+        b.mesh = lambda name: strip_undersides(mesh(name))
+        draw(b)
+    return f
+
 def part(fn):
     """A Props piece placed as a copy of one library part: fn(s, x, y, rot, *params) draws it; the key is its name and params."""
     def wrap(s, x, y, rot=0, *a, **k):
         if s.direct: return fn(s, x, y, rot, *a, **k)
-        key = part_def(_key(fn.__name__, a, k), lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, 0, *a, **k))
+        key = part_def(_key(fn.__name__, a, k), open_below(lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, 0, *a, **k)))
         s.b.place(key, (x, y, s.z), math.radians(rot))
     return wrap
 
@@ -409,7 +417,7 @@ def part_norot(fn):
     """The same for pieces without a facing: fn(s, x, y, *params); rot may still be given as a keyword."""
     def wrap(s, x, y, *a, rot=0, **k):
         if s.direct: return fn(s, x, y, *a, **k)
-        key = part_def(_key(fn.__name__, a, k), lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, *a, **k))
+        key = part_def(_key(fn.__name__, a, k), open_below(lambda b: fn(Props(b, s.S, 0, direct=True), 0, 0, *a, **k)))
         s.b.place(key, (x, y, s.z), math.radians(rot))
     return wrap
 
@@ -441,7 +449,6 @@ class Props:
         with s._at(x, y, rot):
             s.box(0, 0, w, d, .08, s.L, z=.68, chamfer=.08)
             for e in (-1, 1): s.box(e * (w / 2 - .1), 0, .12, d - .1, .68, s.DK)
-            s.box(0, .05, w - .3, .06, .4, s.DK, z=.28)
             if glow: s.face(0, -d / 2 - .015, .72, w - .3, .03, s.GLOW)       # 15 mm proud of the front: no flicker
             s.face(-w / 2 + .12, -d / 2 - .015, .72, .2, .06, s.Y)
     @part
@@ -458,19 +465,17 @@ class Props:
         with s._at(x, y, rot):
             s.b.decal([(px, py, s.u(.004)) for px, py in hexagon(s.u(.36))], s.GLOW, (0, 0, 1))
             s.b.prism(hexagon(s.u(.3)), 0, s.u(.08), s.DK)
-            s.box(0, 0, .1, .1, .34, s.DK, z=.08)
             s.box(0, 0, .55, .5, .1, m or s.L, z=.42)
             s.box(0, -.25, .5, .08, .8, s.M, z=.5)
             s.face(-.2, -.205, .9, .03, .6, s.GLOW, (0, 1, 0)); s.face(.2, -.205, .9, .03, .6, s.GLOW, (0, 1, 0))
-            for e in (-1, 1): s.box(e * .3, 0, .06, .45, .06, s.DK, z=.62)
     @part_norot
     def stool(s, x, y):
         with s._at(x, y, 0):
-            s.box(0, 0, .1, .1, .42, s.DK); s.box(0, 0, .42, .42, .07, s.L, z=.42)
+            s.box(0, 0, .42, .42, .49, s.DK, top=s.L)
     @part
     def table(s, x, y, rot=0, seats=4):
         with s._at(x, y, rot):
-            s.box(0, 0, .3, .3, .72, s.DK); s.box(0, 0, .8, .5, .05, s.DK)
+            s.box(0, 0, .3, .3, .72, s.DK)
             s.box(0, 0, 1.0, 1.8, .06, s.L, z=.72, chamfer=.25)
             s.face(0, 0, .785, .04, 1.3, s.GLOW, (0, 0, 1))
         for k in range(seats):
@@ -483,8 +488,8 @@ class Props:
         with s._at(x, y, rot):
             for e in (-1, 1): s.box(0, e * 1.06, 1.0, .08, 2.0, s.DK)
             for zz in (.25, 1.35):
-                s.box(0, 0, 1.0, 2.1, .2, s.L, z=zz)
-                s.box(0, -.15, .92, 1.6, .12, s.Y, z=zz + .2); s.box(0, .8, .7, .3, .1, s.L, z=zz + .2)
+                s.box(0, 0, 1.0, 2.1, .2, s.L if zz > 1 else s.Y, z=zz)                      # the lower bed is seen only at its edge
+            s.box(0, -.15, .92, 1.6, .12, s.Y, z=1.55); s.box(0, .8, .7, .3, .1, s.L, z=1.55)
             s.face(-.5, 0, 1.3, .02, 1.9, s.GLOW, (-1, 0, 0))
     @part
     def crate(s, x, y, rot=0, c='furn_yellow', top=None):
@@ -503,8 +508,8 @@ class Props:
     @part_norot
     def tank(s, x, y, r=1.0, h=2.8, m=None, glow=None):
         u = s.u
-        s.b.lathe((x, y, s.z), (x, y, s.z + u(h)), [(0, u(r)), (.1, u(r)), (.12, u(r * .9)), (.86, u(r * .9)), (.9, u(r)), (1, u(r * .8))], 6,
-                  [s.DK, s.Y, m or s.L, s.DK, s.DK], cap1=glow or s.M)
+        s.b.lathe((x, y, s.z), (x, y, s.z + u(h)), [(0, u(r)), (.1, u(r)), (.1, u(r * .9)), (.94, u(r * .9)), (1, u(r * .8))], 6,
+                  [s.Y, s.DK, m or s.L, s.DK], cap1=glow or s.M)
     @part
     def pump(s, x, y, rot=0):
         with s._at(x, y, rot):
@@ -554,7 +559,7 @@ class Props:
             if up:
                 s.face(0, -.45, .07, 1.2, .9, 'hazard', (0, 0, 1)); s.face(0, -.45, .09, .8, .5, 'metal_black', (0, 0, 1))
                 for e in (-1, 1): s.box(e * .32, 0, .1, .1, 4.86, s.Y)
-                for k in range(11): s.box(0, 0, .56, .06, .06, s.L, z=.35 + k * .42)
+                for k in range(7): s.box(0, 0, .56, .06, .06, s.L, z=.4 + k * .66)
             else:
                 s.face(0, 0, .07, 1.2, 1.0, 'hazard', (0, 0, 1)); s.face(0, 0, .09, .9, .7, 'metal_black', (0, 0, 1))
                 for e in (-1, 1): s.box(e * .62, 0, .06, 1.0, 1.0, s.Y)
@@ -577,21 +582,120 @@ class Props:
         """A doorway: a dark frame with yellow corners and a light strip over it."""
         with s._at(x, y, rot):
             for e in (-1, 1):
-                s.box(e * (w / 2 + .15), 0, .34, .5, 2.6, s.DK); s.box(e * (w / 2 + .15), 0, .38, .52, .26, s.Y, z=2.3)   # stops under the frame's top: no shared top face
+                s.box(e * (w / 2 + .15), 0, .34, .5, 2.62, s.DK, top=s.Y); s.face(e * (w / 2 + .15), -.266, 2.45, .34, .3, s.Y)
             s.box(0, 0, w + .6, .5, .25, s.DK, z=2.35); s.face(0, -.252, 2.47, w, .06, s.GLOW)
+
+    # ---- pieces of the big ships' rooms (art/rooms.py)
+    @part
+    def shower(s, x, y, rot=0):
+        """A shower, 1 x 1 m: a tray, a tiled back, glass at one side."""
+        with s._at(x, y, rot):
+            s.box(0, 0, 1.0, 1.0, .1, s.L); s.box(0, .46, 1.0, .08, 2.1, s.M, z=.1); s.box(.46, -.04, .06, .9, 1.9, 'glass', z=.1)
+            s.box(0, .3, .3, .3, .06, s.DK, z=2.0); s.face(0, .41, 1.2, .08, .7, s.GLOW)
+    @part
+    def toilet(s, x, y, rot=0):
+        with s._at(x, y, rot):
+            s.box(0, .28, .5, .2, 1.0, s.L); s.box(0, -.08, .42, .56, .42, s.L, chamfer=.12); s.face(0, -.1, .425, .24, .34, s.DK, (0, 0, 1))
+    @part
+    def sink(s, x, y, rot=0, w=1.2):
+        """A washstand with a lit mirror."""
+        with s._at(x, y, rot):
+            s.box(0, 0, w, .55, .85, s.L, top=s.M); s.face(0, -.02, .855, w * .5, .3, 'metal_black', (0, 0, 1))
+            s.box(0, .24, w, .06, .8, s.DK, z=1.1); s.face(0, .2, 1.5, w * .85, .6, 'glass'); s.face(0, .185, 1.84, w * .85, .05, s.GLOW)
+    @part
+    def shelf(s, x, y, rot=0, v=0, w=2.6):
+        """A pallet rack of a store, w x 1.1 m, 2.6 m high: yellow posts, two decks, crates on both; v: 0..2, another load."""
+        cols = (('furn_yellow', s.L, 'mod_cargo'), ('mod_cargo', s.M, s.L), (s.L, 'mod_cargo', s.M))[v % 3]
+        with s._at(x, y, rot):
+            for e in (-1, 1): s.box(e * (w / 2 - .05), 0, .1, 1.1, 2.6, s.Y)
+            for k, zz in enumerate((.12, 1.4)):
+                if k: s.box(0, 0, w - .2, 1.1, .1, s.DK, z=zz)
+                for j in range(2):
+                    if (j + k + v) % 4 == 3: s.box((j - .5) * w * .45, 0, .8, .8, .5, cols[2], z=zz + .1)
+                    else: s.box((j - .5) * w * .45, 0, w * .4, .96, .85 + .12 * ((j + v) % 2), cols[(j + k) % 3], z=zz + .1)
+    @part
+    def case(s, x, y, rot=0, c='furn_yellow', top=None):
+        """A plain crate of a full hold, 1.2 m, with a dark band; top = a smaller one on it (`crate` is the chamfered one for a room with few)."""
+        with s._at(x, y, rot):
+            s.box(0, 0, 1.2, 1.2, 1.0, c); s.face(0, -.615, .5, 1.2, .12, s.DK); s.face(0, 0, 1.012, .7, .7, s.DK, (0, 0, 1)) if not top else s.box(.05, 0, .95, 1.0, .8, top, z=1.0)
+    @part
+    def planter(s, x, y, rot=0, w=2.4):
+        """A hydroponic trough with greens under a lamp bar."""
+        u = s.u
+        with s._at(x, y, rot):
+            s.box(0, 0, w, .9, .55, s.L, top='rock_dark'); s.face(0, -.455, .28, w * .9, .05, s.GLOW)
+            for k in range(2):
+                px = (k - .5) * w * .46
+                s.b.lathe((u(px), 0, u(.5)), (u(px), 0, u(1.15 + .15 * (k % 2))), [(0, u(.1)), (.35, u(.5)), (1, u(.1))], 5, 'lab_leaf' if k % 2 else 'land', phase=.4 * k)
+            for e in (-1, 1): s.box(e * (w / 2 - .06), .4, .08, .08, 1.7, s.DK, z=.55)
+            s.box(0, .3, w, .28, .1, s.DK, z=2.2); s.face(0, .155, 2.25, w * .9, .06, 'lamp_y')
+    @part
+    def medbed(s, x, y, rot=0):
+        """A sick bay bed under a scanner arch, a screen at its head."""
+        with s._at(x, y, rot):
+            s.box(0, 0, .5, 1.5, .5, s.DK); s.box(0, 0, .9, 2.1, .16, s.L, z=.5, chamfer=.1); s.box(0, .75, .6, .35, .1, s.M, z=.66)
+            for e in (-1, 1): s.box(e * .62, -.2, .12, .5, 1.5, s.L)
+            s.box(0, -.2, 1.36, .5, .16, s.L, z=1.5); s.face(0, -.2, 1.665, 1.1, .1, s.GLOW, (0, 0, 1))
+            s.box(0, 1.12, .8, .06, .5, s.DK, z=1.1); s.face(0, 1.07, 1.35, .7, .4, 'screen')
+    @part
+    def helm(s, x, y, rot=0, w=4.0):
+        """The pilots' desk across the bridge's front: a middle part and two wings turned to the seats, a row of screens."""
+        with s._at(x, y, rot):
+            s.box(0, 0, w * .5, .9, .8, s.DK, top=s.L); s.face(0, -.47, .7, w * .46, .04, s.GLOW)
+            for k in (-1, 0, 1):
+                s.box(k * w * .16, .3, w * .15, .06, .45, s.DK, z=.85); s.face(k * w * .16, .255, 1.08, w * .14, .36, 'screen')
+        for e in (-1, 1):
+            a = math.radians(rot); px, py = e * w * .37, -.3
+            with s._at(x + s.u(px * math.cos(a) - py * math.sin(a)), y + s.u(px * math.sin(a) + py * math.cos(a)), rot - e * 28):
+                s.box(0, 0, w * .28, .9, .76, s.DK, top=s.L); s.box(0, .3, w * .24, .06, .45, s.DK, z=.82); s.face(0, .255, 1.05, w * .22, .36, 'screen'); s.face(0, -.47, .66, w * .24, .04, s.Y)
+    @part_norot
+    def reactor(s, x, y, r=1.7, h=3.6):
+        """The ship's reactor: a hexagonal core with lit bands in a cage of six posts on a hazard plinth."""
+        u = s.u
+        s.b.prism(hexagon(u(r * 1.45), x, y), s.z, s.z + u(.2), 'hazard', top=s.DK)
+        s.b.lathe((x, y, s.z + u(.2)), (x, y, s.z + u(h)), [(0, u(r)), (.14, u(r)), (.18, u(r * .72)), (.42, u(r * .72)), (.42, u(r * .8)), (.56, u(r * .8)), (.56, u(r * .72)), (.8, u(r * .72)), (.84, u(r)), (1, u(r * .8))], 6,
+                  [s.M, s.DK, 'core_glow', s.DK, s.L, s.DK, 'core_glow', s.DK, s.M], cap1=s.DK)
+        for k in range(6):
+            a = math.pi / 3 * k + math.pi / 6
+            s.b.box(x + u(r * 1.22) * math.cos(a), y + u(r * 1.22) * math.sin(a), s.z + u(.2), u(.22), u(.22), u(h - .5), s.Y)
+    @part
+    def loader(s, x, y, rot=0):
+        """A small electric loader: a cab, a mast, a fork with a crate."""
+        with s._at(x, y, rot):
+            s.box(0, -.5, 1.2, 1.5, .55, s.Y, z=.15, chamfer=.12); s.box(0, -.95, 1.0, .5, .45, s.DK, z=.7)
+            for e in (-1, 1): s.box(e * .42, .38, .1, .12, 2.0, s.DK, z=.1); s.box(e * .3, .95, .14, 1.0, .07, s.M, z=.1)
+            s.box(0, .98, .95, .9, .7, 'mod_cargo', z=.18); s.box(0, -.35, 1.1, .9, .06, s.M, z=1.85)
+            for e in (-1, 1): s.box(e * .5, -.75, .06, .06, 1.2, s.DK, z=.68)
+    @part
+    def bench(s, x, y, rot=0, w=2.0):
+        with s._at(x, y, rot):
+            s.box(0, 0, w, .4, .08, s.L, z=.4)
+            for e in (-1, 1): s.box(e * (w / 2 - .2), 0, .1, .34, .4, s.DK)
+    @part
+    def pingpong(s, x, y, rot=0):
+        with s._at(x, y, rot):
+            s.box(0, 0, 1.2, 1.6, .7, s.DK); s.box(0, 0, 1.5, 2.7, .06, 'mod_engine', z=.7); s.face(0, 0, .765, .04, 2.7, s.L, (0, 0, 1)); s.box(0, 0, 1.7, .04, .16, s.L, z=.76)
+    @part
+    def press(s, x, y, rot=0):
+        """A machine tool of the workshop: a bed, a gantry with a head, a control box."""
+        with s._at(x, y, rot):
+            s.box(0, 0, 2.2, 1.2, .8, s.L, top=s.DK, chamfer=.1); s.face(0, 0, .805, 1.4, .8, 'metal_black', (0, 0, 1))
+            for e in (-1, 1): s.box(e * .95, .1, .22, .5, 1.3, s.M, z=.8)
+            s.box(0, .1, 2.1, .5, .35, s.Y, z=2.1); s.box(.2, .1, .4, .4, .6, s.DK, z=1.5)
+            s.box(1.35, -.3, .35, .35, 1.3, s.DK); s.face(1.35, -.48, 1.1, .28, .24, 'screen')
 
     # ---- rows of equipment against a wall
     UNIT = {'lockers': (.6, 2.0), 'cells': (.6, 2.0), 'screens': (.8, 1.2), 'racks': (.7, 1.8), 'galley': (.7, 1.0), 'charges': (.7, 2.2),
             'capsules': (2.2, 2.4), 'suits': (1.0, 2.2), 'servers': (.6, 2.0), 'tools': (.7, 1.8), 'pipes': (1.0, 3.2)}   # standard depth, height (m)
     def bank(s, x0, y0, x1, y1, d, h, kind, side=1):
         """A row of equipment against a wall, from (x0, y0) to (x1, y1) (along x or y), d deep (m) on the given side, h tall:
-        copies of one standard unit of its kind (~0.8 m wide), stretched to fill the row, with an end panel at each end.
+        copies of one standard unit of its kind (about 0.9 m wide, screens and cells more), stretched to fill the row, with an end panel at each end.
         kind: lockers | cells | screens | racks | galley | charges | capsules | suits | servers | tools | pipes."""
         u = s.u
         d0, h0 = s.UNIT[kind]
         along_y = abs(y1 - y0) > abs(x1 - x0)
         L = abs(y1 - y0) if along_y else abs(x1 - x0)
-        n = max(1, round(L * s.S.m / (1.1 if kind == 'capsules' else .8)))
+        n = max(1, round(L * s.S.m / {'capsules': 1.1, 'screens': 1.6, 'cells': 1.2, 'pipes': 1.6}.get(kind, .9)))
         lo = min(y0, y1) if along_y else min(x0, x1)
         uw = L / n * s.S.m
         for k in range(n):
@@ -674,7 +778,7 @@ class Props:
         for i in range(nx):
             for j in range(ny):
                 s.b.anchor('light_' + kind, (x0 + (x1 - x0) * (i + .5) / nx, y0 + (y1 - y0) * (j + .5) / ny, s.z + s.u(3.5)))
-    def walk(s, x0, y0, x1, y1, every=1.6):
+    def walk(s, x0, y0, x1, y1, every=2.2):
         """A grated walkway with yellow edges, set into the deck."""
         u, z = s.u, s.z
         cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, abs(x1 - x0), abs(y1 - y0)

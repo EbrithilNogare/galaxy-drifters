@@ -11,7 +11,7 @@ sys.path.insert(0, HERE)
 import kit, catalog, fleet, shipkit
 
 if 'GD_AO' not in os.environ: kit.AO_MODE = 'final'           # the published pictures carry the game's AO
-INSIDE = {'nano': (900, 1300), 'micro': (1200, 1240), 'mili': (1300, 1200), 'mids': (1200, 1300), 'midt': (1400, 1300)}                  # ship: size of its deck's picture
+INSIDE = {'nano': (900, 1300), 'micro': (1200, 1240), 'mili': (1300, 1200), 'mids': (1200, 1300), 'midt': (1400, 1300), 'bigs': (1400, 1300), 'bigt': (1300, 1300), 'max': (1500, 1300), 'maxs': (1400, 1300), 'maxt': (1400, 1300), 'maxf': (1500, 1200)}                  # ship: size of its deck's picture
 OUT = os.path.join(HERE, '..', 'design', 'renders', 'spec')
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ids = args or sorted(f[:-3] for f in os.listdir(os.path.join(HERE, 'specs')) if f.endswith('.md')) + [i + '_inside' for i in INSIDE]
