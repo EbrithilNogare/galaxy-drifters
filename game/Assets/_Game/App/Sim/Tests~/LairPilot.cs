@@ -68,6 +68,8 @@ namespace GD.App.Sim.Tests
         public bool Rest;
         /// <summary>It never turns from the boss to a helper.</summary>
         public bool OnlyBoss;
+        /// <summary>It stops its engines and guns while the boss listens (the Listener).</summary>
+        public bool Hushes;
         public float Range = 29f;
 
         public struct Result { public bool Won; public float Seconds, Left; public int Passes, Blown; }
@@ -106,6 +108,12 @@ namespace GD.App.Sim.Tests
                 if (OnlyBoss) target = boss;
                 if (Rest && resting == 0 && f.Shield < f.ShieldMax * 0.1f && nearest < 60f) { resting = 1; r.Passes++; }
                 if (resting == 1 && f.Shield > f.ShieldMax * 0.95f) resting = 0;
+                if (Hushes && lairs.Get(lair).Listening > 0)
+                {
+                    sim.Send(new Command(Commands.Stop, player));
+                    if (f.Firing) sim.Send(new Command(CombatApi.Fire, f.Target));   // a second press: the guns stop
+                    continue;
+                }
                 if (resting == 1)
                 {
                     var away = me - world.Bodies.Get(boss).Pos;

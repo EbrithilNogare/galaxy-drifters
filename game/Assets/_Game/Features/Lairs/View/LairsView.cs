@@ -81,6 +81,7 @@ namespace GD.Features.Lairs.View
             for (int id = 1; id < world.NextId; id++) if (lairs.Has(id)) DrawPlace(id, lairs.Get(id), now);
             DrawShips(sim, lairs, now);
             DrawSilk(sim, lairs, now);
+            DrawShouts(sim, lairs, now);
             var inside = InStorm(sim, view.Player);
             if (inside && !inStorm) line.Say(LairLine.StormText, Palette.Amber, now + look.LineSeconds * Simulation.TickRate);
             inStorm = inside;
@@ -110,6 +111,7 @@ namespace GD.Features.Lairs.View
             var events = sim.Events.Items;
             for (int i = 0; i < events.Length; i++)
             {
+                Cried(sim, events[i]);
                 if (events[i].Type == LairsFeature.Blast) Blast(sim, events[i]);
                 else if (events[i].Type == LairsFeature.Fell) Fell(sim, events[i]);
                 else if (events[i].Type == LairsFeature.Torn) line.Say(LairLine.TornText, Palette.Good, sim.Tick + look.LineSeconds * Simulation.TickRate);
@@ -138,6 +140,7 @@ namespace GD.Features.Lairs.View
             foreach (var p in places.Values) { p.Mines?.Destroy(); p.Storm?.Destroy(); }
             places.Clear();
             ClearShips();
+            ClearVoices();
             line?.Stop();
             inStorm = false;
         }

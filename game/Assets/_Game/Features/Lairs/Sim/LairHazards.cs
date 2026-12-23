@@ -4,9 +4,9 @@ using GD.Data;
 
 namespace GD.Features.Lairs.Sim
 {
-    /// <summary>What a lair does to a ship before the fight of the tick: its mines (<see cref="MineField"/>) blink and go off, its storm keeps the shield from recharging (Core's <see cref="ShipStats.Regen"/> is 0 inside; the fitting feature writes it
+    /// <summary>What a lair does to a ship before the fight of the tick: its mines (<see cref="MineField"/>) blink and go off, its boss shouts at who is loud (LairHazards.Shout), its storm keeps the shield from recharging (Core's <see cref="ShipStats.Regen"/> is 0 inside; the fitting feature writes it
     /// anew each tick, so outside it is normal at once), and when one of the lair starts to hunt, every other of the same lair is told (<see cref="ShipEvents.Alarm"/>). Told once per hunt: each then gives up by itself, like any enemy.</summary>
-    public sealed class LairHazards : ISystem, IHasStores
+    public sealed partial class LairHazards : ISystem, IHasStores
     {
         readonly LairPlan[] plans;
         Store<Lair> lairs;
@@ -41,6 +41,7 @@ namespace GD.Features.Lairs.Sim
                 ref var l = ref lairs.Get(id);
                 if (l.Storm > 0f) Storm(world, l);
                 if (l.Boss != 0 && plans[l.Plan].Mines != null) Mines(sim, id, ref l, plans[l.Plan].Mines);
+                if (plans[l.Plan].Shout != null) Shout(sim, ref l, plans[l.Plan].Shout);
                 Alarm(sim, ref l);
             }
         }

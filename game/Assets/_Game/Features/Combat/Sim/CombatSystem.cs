@@ -66,6 +66,7 @@ namespace GD.Features.Combat.Sim
             if (fighters != null) throw new InvalidOperationException("this CombatSystem already belongs to a Simulation: make one per Simulation (Combat.Systems)");
             fighters = world.AddStore<Fighter>(Fighter.Hash, Fighter.State);
             wrecks = world.AddStore<Wreck>(Wreck.Hash, Wreck.State);
+            gunfire = world.AddStore<Gunfire>(Gunfire.Hash);
             salvage = world.AddStore<Salvage>(Salvage.Hash, Salvage.State);
         }
 
@@ -210,7 +211,8 @@ namespace GD.Features.Combat.Sim
             if (f.Hides) Hide(world, id, ref f);
             else if (f.Target != 0 && world.Npcs.Has(f.Target) && Cloaked.Is(world, f.Target)) { f.Target = 0; StopBeam(ref f); }   // gone from sight
             if (world.Cloaks.Has(id) && world.Cloaks.Get(id).Fresh) { world.Cloaks.Get(id).Fresh = false; StopBeam(ref f); }   // the guns stop as the cloak goes on
-            if (!f.Firing) return;
+            Sound(world, id, f);
+            if (!f.Firing || world.Npcs.Has(id) && world.Npcs.Get(id).Holds) return;
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
             if (Locked(world, id, here, f.Target)) { StopBeam(ref f); return; }   // a safe zone or a zone of locked weapons: the guns stop (a press on Fire after leaving starts them again)
             if (world.Ships.Has(id) && world.Ships.Get(id).CombatUntil < sim.Tick + 1) world.Ships.Get(id).CombatUntil = sim.Tick + 1;   // guns firing: in a fight this tick (Core's mark; the lab and the fitting read it)

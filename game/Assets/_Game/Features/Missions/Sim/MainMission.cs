@@ -67,6 +67,10 @@ namespace GD.Features.Missions.Sim
         /// <summary>The cargo is loaded at the station first (a delivery); a find has nothing to load: fly there and look.</summary>
         public bool Loads => Kind == Deliver;
 
+        /// <summary>A hunt for the boss of one lair (data "lair", an id of data/lairs.json, with "to": where it is) and its name for the screens (data "foe"); null: any ships of its system count, and they are <see cref="Foe"/>.</summary>
+        public string Lair { get; }
+        public string Prey { get; } = Foe;
+
         /// <summary>Kills of <see cref="N"/> ships in <see cref="PlaceSystem"/> finish it by itself: no hand-in, no station.</summary>
         public bool Hunts => Kind == Hunt;
 
@@ -82,6 +86,7 @@ namespace GD.Features.Missions.Sim
         /// <summary>A counting mission's line in the lists: "Destroy 3 / 5 Wakeful", "Sell 40 / 200 Aurelite"; an escape has no number to show.</summary>
         public string Count(int progress, string resourceName) =>
             Kind == Escape ? char.ToUpperInvariant(Words[0]) + Words.Substring(1)
+            : Lair != null ? "Destroy the " + Prey
             : (Kind == Sell ? "Sell " : "Destroy ") + progress.ToString(CultureInfo.InvariantCulture) + " / " + N.ToString(CultureInfo.InvariantCulture) + " " + (Kind == Sell ? resourceName : Foe);
 
         /// <summary>The place's name for the screens ("The Narrows", "The Fence"); null when the mission sends nowhere.</summary>
@@ -91,6 +96,7 @@ namespace GD.Features.Missions.Sim
         public string Objective(string resourceName = null) =>
             Kind == Escape ? Words
             : Kind == Sell ? "sell " + N.ToString(CultureInfo.InvariantCulture) + " " + resourceName
+            : Lair != null ? "destroy the " + Prey
             : Kind == Hunt ? "destroy " + N.ToString(CultureInfo.InvariantCulture) + " " + Foe
             : Kind == Find ? "fly to " + Goal.Who
             : Kind == Deliver ? "carry " + Cargo + " to " + Goal.Who
@@ -122,6 +128,14 @@ namespace GD.Features.Missions.Sim
                     (PlaceSystem, PlaceWhere) = place;
                     if (PlaceSystem.Length == 0 || PlaceSystem.Length > 32) throw f.Bad("place", $"system is \"{PlaceSystem}\", must be 1 to 32 characters");
                     if (PlaceWhere.Length == 0 || PlaceWhere.Length > 24) throw f.Bad("place", $"where has {PlaceWhere.Length} characters, must be 1 to 24");
+                }
+                else if (Kind == Hunt && f.Has("lair"))
+                {
+                    Lair = f.String("lair"); Prey = f.String("foe"); Goal = f.Object("to", g => new Destination(g));
+                    PlaceSystem = Goal.SystemId; PlaceWhere = Goal.Where;
+                    if (Lair.Length < 1 || Lair.Length > 32 || Lair.IndexOf(':') >= 0) throw f.Bad("lair", $"is \"{Lair}\", must be 1 to 32 characters without a colon");
+                    if (Prey.Length < 1 || Prey.Length > 24) throw f.Bad("foe", $"has {Prey.Length} characters, must be 1 to 24");
+                    if (N != 1) throw f.Bad("n", $"is {N}: a lair has one boss");
                 }
                 else if (Counts) throw f.Bad("place", $"is missing: a {Kind} names its system");
             }

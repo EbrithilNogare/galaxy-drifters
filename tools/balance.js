@@ -124,10 +124,10 @@ for (const place of D.universe.galaxies) for (const boss of enemiesIn(place).fil
   if (beats(first.ship, first.mark)) bad.push(`${boss.name} (boss) in ${place.name} is too easy for a ${first.ship} M${first.mark}`);
   if (!D.ships.some(s => beats(s.id, 4))) bad.push(`${boss.name} (boss) in ${place.name} cannot be beaten by any ship`);
 }
-// The built lairs (data/lairs.json, foes.json): boss, escort (half its damage: it dies first), drones or spinners. Fought standing, the ships before M2 must lose and some ship must win; how a pilot really fares: LairFightTests.
+// The built lairs (data/lairs.json, foes.json): boss, escort (half its damage: it dies first), drones or spinners, or nobody (the Listener). Fought standing, the ships before M2 must lose and some ship must win; how a pilot really fares: LairFightTests.
 for (const lair of D.lairs) {
-  const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), ring = lair.spires?.openSeconds ? lair.spires : null, helper = foe(lair.escort?.foe ?? lair.drones?.ship.foe ?? ring.ship.foe), many = lair.escort?.count ?? lair.drones?.alive ?? ring.count;
-  const all = { hp: points(boss) + points(helper) * many, dps: boss.dps + helper.dps * many / 2, loot: 0 };
+  const foe = id => D.foes.find(f => f.id === id), points = f => (f.hull || S.SHIP[f.class || f.id].hull) + f.shield, boss = foe(lair.boss.foe), ring = lair.spires?.openSeconds ? lair.spires : null, helper = foe(lair.escort?.foe ?? lair.drones?.ship.foe ?? ring?.ship.foe), many = lair.escort?.count ?? lair.drones?.alive ?? ring?.count ?? 0;
+  const all = { hp: points(boss) + (many && points(helper) * many), dps: boss.dps + (many && helper.dps * many / 2), loot: 0 };
   const against = (id, m) => { const me = S.stats(id, fill(id, m, ['shield', 'generator'])); return fight(lair.storm ? { ...me, regen: 0 } : me, all); };
   if (process.argv.includes('--enemies')) console.log(`${boss.name}: ` + B.path.map(p => [p, against(p.ship, p.mark)]).map(([p, f]) => `${p.ship} M${p.mark} ${f.win ? 'wins' : 'loses'} (${Math.round(f.time)} s)`).join(', '));
   for (const p of B.path) if (p.mark === 1 && against(p.ship, 1).win) bad.push(`${boss.name} is too easy for a ${p.ship} M1`);

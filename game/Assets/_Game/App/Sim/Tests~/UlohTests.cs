@@ -84,9 +84,9 @@ namespace GD.App.Sim.Tests
         public void GunsAreAsLoudAsFullSpeed()
         {
             Game(Empty, "voice-dark");
-            Assert.That(CombatSystem.Loudness(sim.World, player), Is.LessThan(.3f));
-            sim.World.Find<Fighter>().Get(player).Firing = true;
-            Assert.That(CombatSystem.Loudness(sim.World, player), Is.EqualTo(1f));
+            Assert.That(Noise.Of(sim.World, player), Is.LessThan(.3f));
+            sim.World.Find<Gunfire>().Get(player).On = true;
+            Assert.That(Noise.Of(sim.World, player), Is.EqualTo(1f));
         }
 
         [Test]

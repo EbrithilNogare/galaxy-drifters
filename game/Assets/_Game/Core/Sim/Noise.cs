@@ -18,7 +18,16 @@ namespace GD.Core.Sim
             return top <= .01f ? 0f : Math.Min(1f, world.Bodies.Get(ship).Vel.Length / top);
         }
 
-        /// <summary>How loud its engines are, <see cref="Idle"/> to 1.</summary>
-        public static float Engines(World world, int ship) => Idle + (1f - Idle) * Throttle(world, ship);
+        /// <summary>How loud the ship is, <see cref="Idle"/> to 1: its engines, or everything while its guns are on (<see cref="Gunfire"/>).</summary>
+        public static float Of(World world, int ship) =>
+            world.Find<Gunfire>() is { } guns && guns.Has(ship) && guns.Get(ship).On ? 1f : Idle + (1f - Idle) * Throttle(world, ship);
+    }
+
+    /// <summary>Whether the guns of a player's ship are on. Whoever fights (Combat) writes it every tick; not hashed: it follows the fight.</summary>
+    public struct Gunfire
+    {
+        public bool On;
+
+        public static ulong Hash(ulong h, in Gunfire g) => h;
     }
 }

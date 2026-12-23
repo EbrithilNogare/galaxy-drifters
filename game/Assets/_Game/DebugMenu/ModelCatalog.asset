@@ -330,6 +330,11 @@ MonoBehaviour:
     model: {fileID: 784652119605757465, guid: fa78aff4059838a4785a22892c5cc160, type: 3}
     parts: {fileID: 0}
   - group: Aliens
+    name: Umbra Boss
+    path: Aliens/umbra_boss.glb
+    model: {fileID: 8765193283922887326, guid: d7acaea3a6e8c79cb8cbe685e4fa66ff, type: 3}
+    parts: {fileID: 0}
+  - group: Aliens
     name: Umbra Scout
     path: Aliens/umbra_scout.glb
     model: {fileID: 6067011400639173971, guid: a789535911f820548869a3534a6ae9f9, type: 3}

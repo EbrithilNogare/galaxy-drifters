@@ -25,6 +25,8 @@ namespace GD.Features.Lairs.Sim
         public SpireRing Spires { get; }
         /// <summary>The boss comes off in pieces that swim back to it (its drones are the pieces), or null.</summary>
         public TornPieces Pieces { get; }
+        /// <summary>The boss listens and shouts (the Listener), or null.</summary>
+        public Shout Shout { get; }
         /// <summary>The radius of the dark storm round the lair's middle, in which a ship's shield does not recharge (0: no storm).</summary>
         public float Storm { get; }
         /// <summary>What the kill pays at once, every time: Lode and Antimatter.</summary>
@@ -53,6 +55,7 @@ namespace GD.Features.Lairs.Sim
             Drones = f.Has("drones") ? f.Object("drones", d => new DroneBay(d)) : null;
             Spires = f.Has("spires") ? f.Object("spires", s => new SpireRing(s)) : null;
             Pieces = f.Has("pieces") ? f.Object("pieces", p => new TornPieces(p)) : null;
+            Shout = f.Has("shout") ? f.Object("shout", p => new Shout(p)) : null;
             if (Pieces != null && (Drones == null || Spires != null)) throw f.Bad("pieces", $"needs drones (the ships that are the pieces) and no spires");
             if (Spires is { Pack: > 0 } && Drones == null) throw f.Bad("spires", $"needs drones: the ships they call");
             if (Spires is { Pack: > 0 } && Spires.Pack > Drones.Alive) throw f.Bad("spires", $"call {Spires.Pack}, but only {Drones.Alive} drones may be out");
@@ -163,6 +166,27 @@ namespace GD.Features.Lairs.Sim
             Per = LairPlan.Range(f, "per", 1f, 100000f); Heal = LairPlan.Range(f, "heal", 0f, 100000f); Fling = LairPlan.Range(f, "fling", 5f, 100f); Pace = LairPlan.Range(f, "pace", 0.5f, 50f);
             if (Heal >= Per) throw f.Bad("heal", $"is {Heal}, must be less than per, {Per}: else the fight never ends");
         }
+    }
+
+    /// <summary>A boss that listens and shouts (the Listener): while it fights, every <see cref="EverySeconds"/> it holds its fire and listens for <see cref="ListenSeconds"/>, then shouts. Whoever is within <see cref="Reach"/> cells takes up to <see cref="Damage"/>, by how loud
+    /// the ship is at that moment (Core's <see cref="Noise"/>); at <see cref="Quiet"/> or less it hears nobody. When it heard nobody it stays <see cref="LostSeconds"/> without firing.</summary>
+    public sealed class Shout
+    {
+        public float EverySeconds { get; }
+        public float ListenSeconds { get; }
+        public float LostSeconds { get; }
+        public float Reach { get; }
+        public float Damage { get; }
+        public float Quiet { get; }
+
+        internal Shout(Fields f)
+        {
+            EverySeconds = LairPlan.Range(f, "everySeconds", 1f, 600f); ListenSeconds = LairPlan.Range(f, "listenSeconds", 0.5f, 30f); LostSeconds = LairPlan.Range(f, "lostSeconds", 0f, 30f);
+            Reach = LairPlan.Range(f, "reach", 5f, 300f); Damage = LairPlan.Range(f, "damage", 0f, 100000f); Quiet = LairPlan.Range(f, "quiet", Noise.Idle, 0.95f);
+        }
+
+        /// <summary>What a ship that loud takes.</summary>
+        public float Hurt(float loud) => loud <= Quiet ? 0f : Damage * (loud - Quiet) / (1f - Quiet);
     }
 
     /// <summary>The spires round a boss (Akkra's nest): <see cref="Count"/> of them stand <see cref="From"/> cells from the middle, evenly round it, the first at <see cref="FirstDegrees"/> (from east toward north). While the lair fights, one after

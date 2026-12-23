@@ -75,5 +75,9 @@
     "to": { "system": "uloh", "where": "Uloh", "x": -190, "y": -90, "radius": 40, "who": "the Umbra harbour, slowly" }, "quiet": { "throttle": 0.5, "from": 130 }, "needs": { "fuel": 0 },
     "gives": "umbra-harbour", "givesName": "Umbra harbour",
     "ask": "The Umbra will open their harbour to a quiet ship. Fly in with your engines low.",
-    "learn": "Inside, nobody speaks. They listen to the station breathe." }
+    "learn": "Inside, nobody speaks. They listen to the station breathe." },
+  { "id": "the-listener", "xp": 60, "rec": 33, "bestShip": "Max", "thread": "umbra", "name": "The Listener", "kind": "hunt", "n": 1, "lode": 80000, "antimatter": 40, "lair": "listener", "foe": "Listener",
+    "to": { "system": "uloh", "where": "Uloh", "x": 470, "y": -330, "radius": 40, "who": "the Listener" }, "needs": { "fuel": 0 },
+    "ask": "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.",
+    "learn": "They thanked you without a sound. The station was louder for a while." }
 ]

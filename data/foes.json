@@ -21,5 +21,6 @@
   { "id": "lissa", "class": "max", "name": "Lissa", "color": "#d8b0f0", "boss": true, "hull": 9000, "shield": 0, "dps": 160, "reach": 900, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.8 },
   { "id": "wenna_spinner", "class": "mids", "name": "Spinner", "color": "#d8b0f0", "hull": 800, "shield": 0, "dps": 15, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.6 },
   { "id": "ullo", "class": "max", "name": "Ullo", "color": "#c8d47a", "boss": true, "hull": 18000, "shield": 0, "dps": 290, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.7 },
-  { "id": "ullo_piece", "class": "micro", "name": "Torn gel", "color": "#c8d47a", "hull": 100, "shield": 0, "dps": 0, "antimatter": 1, "guns": [], "hullGuns": true }
+  { "id": "ullo_piece", "class": "micro", "name": "Torn gel", "color": "#c8d47a", "hull": 100, "shield": 0, "dps": 0, "antimatter": 1, "guns": [], "hullGuns": true },
+  { "id": "listener", "class": "max", "name": "The Listener", "color": "#e0e8ff", "boss": true, "hull": 26000, "shield": 0, "hears": true, "sensors": 1200, "dps": 270, "guns": ["heavy", "heavy", "heavy", "heavy"], "hullGuns": true, "keep": 0.7 }
 ]

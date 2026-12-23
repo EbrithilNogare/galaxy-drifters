@@ -2,14 +2,17 @@ using GD.Core.Sim;
 
 namespace GD.Features.Combat.Sim
 {
-    /// <summary>The Umbra (docs/design/04-combat-death.md → The Umbra): they hear ships and see nothing. Neither the dark, a cloak, lights turned off nor a Lightless Drive hides a ship from them; only flying slowly does.</summary>
+    /// <summary>The Umbra (docs/design/04-combat-death.md → Hearing): they hear ships (Core's <see cref="Noise"/>) and see nothing. Neither the dark, a cloak, lights turned off nor a Lightless Drive hides a ship from them; only flying slowly with the guns off does.
+    /// This part tells Core whose guns are on.</summary>
     public sealed partial class CombatSystem
     {
-        /// <summary>How loud that ship is, <see cref="Noise.Idle"/> to 1, the share of their range from which those who hear find it: its engines, or everything while its guns are on.</summary>
-        public static float Loudness(World world, int ship)
+        Store<Gunfire> gunfire;
+
+        void Sound(World world, int id, in Fighter f)
         {
-            var fighters = world.Find<Fighter>();
-            return fighters != null && fighters.Has(ship) && fighters.Get(ship).Firing ? 1f : Noise.Engines(world, ship);
+            if (!world.Ships.Has(id)) return;
+            if (!gunfire.Has(id)) gunfire.Set(id, new Gunfire { On = f.Firing });
+            else gunfire.Get(id).On = f.Firing;
         }
     }
 }

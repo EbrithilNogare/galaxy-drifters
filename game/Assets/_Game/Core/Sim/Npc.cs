@@ -29,6 +29,8 @@ namespace GD.Core.Sim
         public bool Silent;
         /// <summary>Shelled: something takes every hit for it (Lissa's silk), so no beam hurts it while this is set (Combat); it fights as ever. In the hash and the state only when set.</summary>
         public bool Shell;
+        /// <summary>It holds its fire: it hunts as ever, but no beam burns while this is set (Combat; the Listener while he listens). In the hash and the state only when set.</summary>
+        public bool Holds;
 
         /// <summary>The id of its foe: <see cref="Foe"/>, else its class.</summary>
         public readonly string FoeId => Foe ?? Class;
@@ -39,6 +41,7 @@ namespace GD.Core.Sim
             if (n.Foe != null) h = SimHash.Text(h, n.Foe);   // mixed only when set: a game whose foes are their classes hashes as before
             if (n.Guard || n.Silent) h = SimHash.Mix(h, 0x6A00UL | (n.Guard ? 1UL : 0UL) | (n.Silent ? 2UL : 0UL));
             if (n.Shell) h = SimHash.Mix(h, 0x5E11UL);
+            if (n.Holds) h = SimHash.Mix(h, 0x401DUL);
             return n.Asleep ? SimHash.Mix(h, 0x51EEB5UL) : h;
         }
 
@@ -52,6 +55,7 @@ namespace GD.Core.Sim
             if (n.Guard) e.Add("guard", Json.Of(true));
             if (n.Silent) e.Add("silent", Json.Of(true));
             if (n.Shell) e.Add("shell", Json.Of(true));
+            if (n.Holds) e.Add("holds", Json.Of(true));
         }
     }
 }

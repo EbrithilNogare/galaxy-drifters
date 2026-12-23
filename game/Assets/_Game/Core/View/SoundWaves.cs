@@ -42,6 +42,8 @@ namespace GD.Core.View
             look.SetFloat(ClockId, clock); look.SetFloat(SpeedId, speed); look.SetFloat(EdgeId, edge);
         }
 
+        public void Destroy() { ModelTint.Remove(go); ModelTint.Remove(look); }
+
         public void Hide() { if (go) go.SetActive(false); }
 
         static Mesh Quad()

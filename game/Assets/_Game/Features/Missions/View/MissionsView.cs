@@ -75,6 +75,7 @@ namespace GD.Features.Missions.View
                 if (main == null) return;
                 into.Add(main.Name);
                 if (main.Kind == MainMission.Escape) into.Add(o.Progress == 0 ? "0/1 Wake a pack" : "1/1 Get away");
+                else if (main.Lair != null) into.Add(main.Count(o.Progress, null));
                 else if (main.Counts) into.Add(Count(o.Progress, main.N, main.Kind == MainMission.Sell ? Name(view, main.Resource) + " sold" : MainMission.Foe));
                 else if (main.Loads) into.Add(o.Progress < 1 ? "Load " + main.Cargo : "Carry " + main.Cargo + " to " + main.Goal.Who);
                 else if (main.Unseen > 0f)
@@ -159,7 +160,7 @@ namespace GD.Features.Missions.View
         {
             if (!Of(sim, player, out var o)) return;
             var m = MissionsFeature.Current(missions, o);
-            if (m == null || !m.Delivers || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
+            if (m == null || !(m.Delivers || m.Lair != null) || (m.Loads && o.Progress < 1) || !InSystem(view, m)) return;
             into.Add(new MapMark { Pos = m.To(o.Progress).At, Radius = m.Goal.Radius, Kind = MapKind.Goal, Name = m.Goal.Who });
         }
 

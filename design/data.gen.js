@@ -1702,6 +1702,26 @@ window.GDD_DATA = {
    "antimatter": 1,
    "guns": [],
    "hullGuns": true
+  },
+  {
+   "id": "listener",
+   "class": "max",
+   "name": "The Listener",
+   "color": "#e0e8ff",
+   "boss": true,
+   "hull": 26000,
+   "shield": 0,
+   "hears": true,
+   "sensors": 1200,
+   "dps": 270,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.7
   }
  ],
  "galaxies": [
@@ -3378,6 +3398,28 @@ window.GDD_DATA = {
     "fling": 24,
     "pace": 2.5
    }
+  },
+  {
+   "id": "listener",
+   "system": "uloh",
+   "x": 470,
+   "y": -330,
+   "radius": 14,
+   "lode": 14000,
+   "backMinutes": 60,
+   "boss": {
+    "foe": "listener",
+    "class": "max",
+    "model": "umbra_boss"
+   },
+   "shout": {
+    "everySeconds": 12,
+    "listenSeconds": 3.5,
+    "lostSeconds": 3,
+    "reach": 70,
+    "damage": 1500,
+    "quiet": 0.35
+   }
   }
  ],
  "lairtuning": [
@@ -4033,6 +4075,26 @@ window.GDD_DATA = {
      "max": 3
     }
    ]
+  },
+  {
+   "id": "listener",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 5,
+     "max": 5
+    },
+    {
+     "resource": "core",
+     "min": 4,
+     "max": 4
+    },
+    {
+     "resource": "relic",
+     "min": 3,
+     "max": 3
+    }
+   ]
   }
  ],
  "maptuning": [
@@ -4166,6 +4228,10 @@ window.GDD_DATA = {
     {
      "id": "ullo_piece",
      "text": "Torn gel"
+    },
+    {
+     "id": "listener",
+     "text": "The Listener"
     },
     {
      "id": "wenna_spinner",
@@ -4838,6 +4904,33 @@ window.GDD_DATA = {
    "givesName": "Umbra harbour",
    "ask": "The Umbra will open their harbour to a quiet ship. Fly in with your engines low.",
    "learn": "Inside, nobody speaks. They listen to the station breathe."
+  },
+  {
+   "id": "the-listener",
+   "xp": 60,
+   "rec": 33,
+   "bestShip": "Max",
+   "thread": "umbra",
+   "name": "The Listener",
+   "kind": "hunt",
+   "n": 1,
+   "lode": 80000,
+   "antimatter": 40,
+   "lair": "listener",
+   "foe": "Listener",
+   "to": {
+    "system": "uloh",
+    "where": "Uloh",
+    "x": 470,
+    "y": -330,
+    "radius": 40,
+    "who": "the Listener"
+   },
+   "needs": {
+    "fuel": 0
+   },
+   "ask": "The Umbra ask for one thing. Something in their lair listens too well. Make it stop listening.",
+   "learn": "They thanked you without a sound. The station was louder for a while."
   }
  ],
  "modules": [
@@ -8771,6 +8864,10 @@ window.GDD_DATA = {
     {
      "id": "ullo",
      "event": "lair.beaten:ullo"
+    },
+    {
+     "id": "the-listener",
+     "event": "mission.done:the-listener"
     },
     {
      "id": "night-shift",

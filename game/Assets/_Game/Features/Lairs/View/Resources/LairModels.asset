@@ -38,3 +38,5 @@ MonoBehaviour:
     model: {fileID: -7452404480742338186, guid: 358f7ad70fc3ec546aa0777086e94d19, type: 3}
   - id: oolm_piece
     model: {fileID: -6161646821023044808, guid: 8aa94206ba66d064daec763a61fa3ade, type: 3}
+  - id: umbra_boss
+    model: {fileID: 8765193283922887326, guid: d7acaea3a6e8c79cb8cbe685e4fa66ff, type: 3}

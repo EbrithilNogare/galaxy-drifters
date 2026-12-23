@@ -92,7 +92,7 @@ namespace GD.Features.Combat.Sim
                 var d = world.Bodies.Get(ships[i]).Pos - here;
                 var d2 = d.X * d.X + d.Y * d.Y;
                 float reach;
-                if (f.Hears) reach = sensors * Loudness(world, ships[i]);
+                if (f.Hears) reach = sensors * Noise.Of(world, ships[i]);
                 else
                 {
                     reach = world.Conditions.Has(ships[i]) ? sensors * world.Conditions.Get(ships[i]).Sensors : sensors;   // a dark system: they see it from nearer

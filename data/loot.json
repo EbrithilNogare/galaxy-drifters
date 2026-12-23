@@ -22,5 +22,6 @@
   { "id": "lissa", "drops": [ { "resource": "silk", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
   { "id": "wenna_spinner", "drops": [ { "resource": "lens", "min": 1, "max": 3 } ] },
   { "id": "ullo", "drops": [ { "resource": "gel", "min": 10, "max": 10 }, { "resource": "relic", "min": 5, "max": 5 } ] },
-  { "id": "ullo_piece", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] }
+  { "id": "ullo_piece", "drops": [ { "resource": "scrap", "min": 1, "max": 3 } ] },
+  { "id": "listener", "drops": [ { "resource": "lens", "min": 5, "max": 5 }, { "resource": "core", "min": 4, "max": 4 }, { "resource": "relic", "min": 3, "max": 3 } ] }
 ]

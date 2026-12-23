@@ -42,7 +42,7 @@ namespace GD.Features.Missions.Sim
             var left = Math.Max(0, m.N - o.Progress);
             if (m.Counts)
             {
-                next = final = m.Kind == MainMission.Sell ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Station, Name = m.Station, Words = "Sell " + Num(left) } : m.Hunts ? Foe(chart, m.PlaceSystem, "Destroy " + Num(left)) : Foe(chart, m.PlaceSystem, "Get away", "Pack");
+                next = final = m.Kind == MainMission.Sell ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Station, Name = m.Station, Words = "Sell " + Num(left) } : m.Lair != null ? new TableStop { System = m.PlaceSystem, Kind = TableKind.Foe, Name = "The " + m.Prey, Words = "Destroy", At = m.Goal.At } : m.Hunts ? Foe(chart, m.PlaceSystem, "Destroy " + Num(left)) : Foe(chart, m.PlaceSystem, "Get away", "Pack");
                 return;
             }
             if (m.Delivers)

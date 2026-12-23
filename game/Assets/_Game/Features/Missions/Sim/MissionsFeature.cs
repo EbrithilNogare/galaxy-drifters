@@ -29,6 +29,8 @@ namespace GD.Features.Missions.Sim
         public const string Spotted = "mission.spotted";
         /// <summary>The ship came too loud to a place that lets only a quiet one in (<see cref="MainMission.Quiet"/>): it has to leave and come again.</summary>
         public const string TooLoud = "mission.tooloud";
+        /// <summary>The player beat the boss of a lair ("lair.beaten:" and the lair's id; Lairs says it): the hunt for it (<see cref="MainMission.Lair"/>) is done.</summary>
+        public const string BossBeaten = "lair.beaten:";
         /// <summary>The same with the mission's id in the name, for who waits for one mission (data/skilltuning.json).</summary>
         public static string DoneOf(string mission) => MissionDone + ":" + mission;
         /// <summary>A main mission that gives something was finished (or, in a game loaded after that, is seen to be done): entity = the ship; the type is <see cref="GaveOf"/> of what it gives ("mission.gave:jump-drive"),

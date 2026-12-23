@@ -15,5 +15,8 @@
   { "id": "ullo", "system": "lohun", "x": 520, "y": -330, "radius": 14, "lode": 16000, "antimatter": 16, "backMinutes": 60,
     "boss": { "foe": "ullo", "class": "max", "model": "oolm_boss" },
     "drones": { "ship": { "foe": "ullo_piece", "class": "micro", "model": "oolm_piece" }, "alive": 12, "stock": 200, "everySeconds": 1 },
-    "pieces": { "per": 1500, "heal": 1450, "fling": 24, "pace": 2.5 } }
+    "pieces": { "per": 1500, "heal": 1450, "fling": 24, "pace": 2.5 } },
+  { "id": "listener", "system": "uloh", "x": 470, "y": -330, "radius": 14, "lode": 14000, "backMinutes": 60,
+    "boss": { "foe": "listener", "class": "max", "model": "umbra_boss" },
+    "shout": { "everySeconds": 12, "listenSeconds": 3.5, "lostSeconds": 3, "reach": 70, "damage": 1500, "quiet": 0.35 } }
 ]

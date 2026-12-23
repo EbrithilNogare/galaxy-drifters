@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GD.Features.Combat.View
 {
-    /// <summary>What the Umbra hear of you (docs/design/04-combat-death.md → The Umbra): near them your ship sends out waves as far as they hear it now. Fly slower and the circle shrinks; it turns orange when one of them is inside it, and fades once they attack: then it no longer matters.</summary>
+    /// <summary>What the Umbra hear of you (docs/design/04-combat-death.md → The Umbra): near them your ship sends out waves as far as they hear it now. Fly slower and the circle shrinks; it turns orange when one of them is inside it, and fades once they attack: then it no longer matters, but for one that holds its fire to listen.</summary>
     public sealed partial class CombatView
     {
         /// <summary>The circle is drawn while one of them is nearer than this (cells).</summary>
@@ -29,7 +29,7 @@ namespace GD.Features.Combat.View
             hint ??= new TopLine(view.Hud, UiRoot.Create("Hearing HUD", 8, transform), "Hearing", HintTop, HintRank, HintPhoneTop);
             var world = sim.World;
             var body = view.Bodies.Of(view.Player);
-            var hunted = false;
+            bool hunted = false, holds = false;
             float range = 0f, nearest = float.MaxValue;
             if (body && world.Bodies.Has(view.Player))
                 for (int id = 1; id < world.NextId; id++)
@@ -39,13 +39,14 @@ namespace GD.Features.Combat.View
                     if (away < ListenFrom) range = Mathf.Max(range, fighters.Get(id).Sensors);
                     nearest = Mathf.Min(nearest, away);
                     hunted |= fighters.Get(id).Angry && fighters.Get(id).Target == view.Player;
+                    holds |= world.Npcs.Has(id) && world.Npcs.Get(id).Holds;
                 }
             if (range > 0f && hinted != sim) { hinted = sim; hintUntil = sim.Tick + HintSeconds * Simulation.TickRate; }
             if (range > 0f && sim.Tick < hintUntil && !hunted) hint.Show(Hint, Palette.Chosen); else hint.Hide();
             if (range <= 0f) { heard.Hide(); heardTo = 0f; return; }
-            var to = range * CombatSystem.Loudness(world, view.Player);
+            var to = range * Noise.Of(world, view.Player);
             heardTo = heardTo <= 0f || view.Driver.Frozen ? to : Mathf.Lerp(heardTo, to, 1f - Mathf.Exp(-6f * Time.deltaTime));
-            heard.Draw(body.position + Vector3.down * .5f, heardTo, hunted ? hostile * .3f : nearest <= to ? hostile : SoundWaves.Pale, now / Simulation.TickRate, 4f, 14f);
+            heard.Draw(body.position + Vector3.down * .5f, heardTo, hunted && !holds ? hostile * .3f : nearest <= to ? hostile : SoundWaves.Pale, now / Simulation.TickRate, 4f, 14f);
         }
     }
 }
