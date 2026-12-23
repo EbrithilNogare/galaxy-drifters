@@ -230,5 +230,40 @@ namespace GD.Features.Map.View.Tests
                 }
             }
         }
+
+        /// <summary>The user, 2026-12-23: the Universe zooms with the wheel and two fingers, round the point under them; the words keep their size.</summary>
+        [Test]
+        public void TheWheelZoomsTheUniverseRoundThePointerAndTheWordsKeepTheirSize()
+        {
+            var hud = Game();
+            var cam = Object.FindAnyObjectByType<Camera>();
+            hud.DrawThrough(cam, 1920, 1080, false);
+            var screen = Open(hud);
+            screen.Pose(1f, "Universe");
+            Vector2 Pointer(string star)   // the star's place in the canvas's window, as a pixel of the screen
+            {
+                var p = screen.StarAt(star);
+                var window = screen.GetComponentInChildren<GD.UI.UiPan>().Window;
+                return RectTransformUtility.WorldToScreenPoint(window.GetComponentInParent<Canvas>().worldCamera, window.TransformPoint(new Vector3(p.x + window.rect.xMin, window.rect.yMax - p.y, 0)));
+            }
+            float Letters() => screen.GetComponentsInChildren<GD.UI.UiText>(true).First(t => t.name == "Name sol").Size;
+            var size = Letters();
+            var before = screen.StarAt("sol");
+            var far = Vector2.Distance(screen.StarAt("sol"), screen.StarAt("narrows"));
+            screen.ZoomBy(Pointer("sol"), 1.5f);
+            Assert.AreEqual(1.5f, screen.UniverseZoom, .01f);
+            Assert.AreEqual(0f, Vector2.Distance(before, screen.StarAt("sol")), 2f, "the star under the pointer stays there");
+            Assert.AreEqual(far * 1.5f, Vector2.Distance(screen.StarAt("sol"), screen.StarAt("narrows")), 2f);
+            Assert.AreEqual(size, Letters());
+            screen.ZoomBy(Pointer("sol"), 100f);
+            Assert.AreEqual(2.5f, screen.UniverseZoom, .01f, "no nearer than this");
+            screen.ZoomBy(Pointer("sol"), .001f);
+            Assert.AreEqual(.4f, screen.UniverseZoom, .01f, "and no farther");
+            var names = screen.GetComponentsInChildren<GD.UI.UiText>(true).Where(t => t.name.StartsWith("Name ")).Select(t => t.name).ToArray();
+            CollectionAssert.AreEqual(new[] { "Name sol" }, names, "far out only your own star says its name");
+            screen.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hit narrows").GetComponent<UnityEngine.EventSystems.IPointerClickHandler>().OnPointerClick(new UnityEngine.EventSystems.PointerEventData(null));
+            Assert.GreaterOrEqual(screen.SystemPicked, 0, "a press on a star still picks it");
+            Assert.AreEqual(.4f, screen.UniverseZoom, .01f, "and keeps the zoom");
+        }
     }
 }

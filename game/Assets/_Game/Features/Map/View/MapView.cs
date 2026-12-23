@@ -42,5 +42,7 @@ namespace GD.Features.Map.View
         public bool More;
         /// <summary>Where the Universe canvas was dragged to (its top-left corner on the stage); NaN: the next look puts your system in the middle.</summary>
         public float PanX = float.NaN, PanY;
+        /// <summary>The Universe's zoom, kept while the Map lies where it was dragged to.</summary>
+        public float Zoom = 1f;
     }
 }

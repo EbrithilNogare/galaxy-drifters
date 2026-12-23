@@ -23,6 +23,9 @@ namespace GD.UI
         public float Zoom => Canvas.localScale.x;
         public Vector2 Offset => new Vector2(Canvas.anchoredPosition.x, -Canvas.anchoredPosition.y);
 
+        /// <summary>How many units further than usual the canvas may go, for a screen with limits of its own.</summary>
+        public float Slack;
+
         /// <summary>A window x, y, w × h in <paramref name="parent"/> over a canvas cw × ch.</summary>
         public static UiPan Make(Transform parent, float x, float y, float w, float h, float cw, float ch)
         {
@@ -88,12 +91,15 @@ namespace GD.UI
         void Place(Vector2 offset)
         {
             float w = Window.sizeDelta.x, h = Window.sizeDelta.y, cw = Canvas.sizeDelta.x * Zoom, ch = Canvas.sizeDelta.y * Zoom;
-            offset.x = Mathf.Clamp(offset.x, Mathf.Min(w / 2f - cw, 0f), Mathf.Max(w / 2f, w - cw));
-            offset.y = Mathf.Clamp(offset.y, Mathf.Min(h / 2f - ch, 0f), Mathf.Max(h / 2f, h - ch));
+            offset.x = Mathf.Clamp(offset.x, Mathf.Min(w / 2f - cw, 0f) - Slack, Mathf.Max(w / 2f, w - cw) + Slack);
+            offset.y = Mathf.Clamp(offset.y, Mathf.Min(h / 2f - ch, 0f) - Slack, Mathf.Max(h / 2f, h - ch) + Slack);
             offset = new Vector2(Mathf.Round(offset.x), Mathf.Round(offset.y));   // whole units: lines and text stay sharp
             Canvas.anchoredPosition = new Vector2(offset.x, -offset.y);
             Moved?.Invoke(offset, Zoom);
         }
+
+        /// <summary>A finger is on the screen: a pinch may go on.</summary>
+        public static bool Held { get { if (Touchscreen.current is { } screen) foreach (var t in screen.touches) if (t.isInProgress) return true; return false; } }
 
         /// <summary>Pixels between the first two fingers on the screen and the point half way between them, or -1 when fewer than two touch it.</summary>
         static float FingerSpread(out Vector2 middle)

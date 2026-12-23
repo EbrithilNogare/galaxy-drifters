@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace GD.Features.Map.View.Tests
 {
-    /// <summary>The Universe on the real game (decisions 2026-12-22): one canvas of every system that only drags and cannot be lost, a press on a star opens its plate, a galaxy with no charts shows no names, no line runs between galaxies.</summary>
+    /// <summary>The Universe on the real game (decisions 2026-12-22): one canvas of every system that drags, zooms and cannot be lost, a press on a star opens its plate, a galaxy with no charts shows no names, no line runs between galaxies.</summary>
     public partial class MapViewTests
     {
         static void Press(MapScreen screen, string system)
@@ -97,7 +97,7 @@ namespace GD.Features.Map.View.Tests
         }
 
         [Test]
-        public void EverySystemIsOnOneCanvasThatOnlyDragsAndCannotBeLost()
+        public void EverySystemIsOnOneCanvasThatDragsAndCannotBeLost()
         {
             var hud = Game();
             Vector2[] Places(int w, int h, bool big)
@@ -115,8 +115,6 @@ namespace GD.Features.Map.View.Tests
             CollectionAssert.AreEqual(desk, wide, "nothing is laid out again for another screen");
             var map = Open(hud);
             var view = map.GetComponentInChildren<GD.UI.UiPan>();
-            view.ZoomAt(Vector2.zero, 2f);
-            Assert.AreEqual(1f, view.Zoom, "no wheel or pinch zoom");
             var before = view.Offset;
             view.Show(before + new Vector2(-40, -30), 1f);
             Assert.AreEqual(before + new Vector2(-40, -30), view.Offset, "the canvas moves under the window");

@@ -9,6 +9,7 @@
    zfight [id,id...]                which models show surfaces fighting for one depth, drawn like the web build: out/unity/zfight.json (Editor/ZFightShot.cs)
    run <Namespace.Class.Method>     an Editor method, e.g. GD.EditorTools.ProjectSetup.Run
    Unity's version comes from game/ProjectSettings/ProjectVersion.txt; the editor from UNITY_EXE or Unity Hub's folder.
+   Every run is silent on the speakers (game/Assets/_Game/Editor/QuietRuns.cs).
    Prints the errors of Unity's log (out/unity/<command>.log) and exits with Unity's code. */
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), { spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), game = path.join(root, 'game'), out = path.join(root, 'out', 'unity');

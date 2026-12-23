@@ -53,7 +53,7 @@ namespace GD.Features.Map.View
         {
             var gal = plan.Galaxies[g];
             float w = UiFont.WidthUnits(gal.Name.ToUpperInvariant(), NameSize), h = UiFont.Cap * NameSize;
-            if (!Charted(gal)) { w = Mathf.Max(w, UiFont.WidthUnits(NoCharts, ts)); h += 6f + UiFont.Cap * ts; }
+            if (!Charted(gal) && !FarOut) { w = Mathf.Max(w, UiFont.WidthUnits(NoCharts, ts)); h += 6f + UiFont.Cap * ts; }
             return map.Name(g, w, h);
         }
 
@@ -64,7 +64,7 @@ namespace GD.Features.Map.View
             var name = Say(canvas, gal.Name.ToUpperInvariant(), box.MidX, box.Y, Palette.Ink, NameSize, .5f);
             name.name = "Galaxy name " + gal.Id;
             starNames.Add((name, new Rect(box.X + offset.x, box.Y + offset.y, box.W, UiFont.Cap * NameSize), -1));
-            if (!Charted(gal)) Say(canvas, NoCharts, box.MidX, box.Y + UiFont.Cap * NameSize + 6f, Palette.Dim, ts, .5f);
+            if (!Charted(gal) && !FarOut) Say(canvas, NoCharts, box.MidX, box.Y + UiFont.Cap * NameSize + 6f, Palette.Dim, ts, .5f);
         }
 
         /// <summary>The words and tags of a low stage, galaxy by galaxy, so that none lies on another (no two galaxies share a part of the canvas).</summary>
@@ -89,8 +89,8 @@ namespace GD.Features.Map.View
                     input[i] = new MapLabels.Star
                     {
                         X = canvasAt[s].x - cell.X, Y = canvasAt[s].y - cell.Y,
-                        Name = charted ? UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts) : 0f,
-                        Here = charted && s == here ? UiFont.WidthUnits("You are here", ts * .9f) : 0f,
+                        Name = Named(s, charted) ? UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts) : 0f,
+                        Here = charted && s == here && !FarOut ? UiFont.WidthUnits("You are here", ts * .9f) : 0f,
                         Tag = spot == null ? 0f : MapGeometry.FlagTag(true, big, tapMin, ts, FlagCountWidth(spot)).w,
                     };
                     if (s == st.SystemPicked) picked = i;
@@ -112,7 +112,7 @@ namespace GD.Features.Map.View
         {
             if (!charted) return MapGeometry.NameBox(p.x, p.y, k, 0f, 0f);
             float cap = UiFont.Cap * ts, wide = UiFont.WidthUnits(plan.Systems[s].Name.ToUpperInvariant(), ts);
-            if (s != here) return MapGeometry.NameBox(p.x, p.y, k, wide, cap);
+            if (s != here || FarOut) return MapGeometry.NameBox(p.x, p.y, k, wide, cap);
             var w = Mathf.Max(wide, UiFont.WidthUnits("You are here", ts * .9f));
             var first = MapGeometry.NameBox(p.x, p.y, k, w, cap);
             return new Box(first.X, first.Y, first.W, MapGeometry.NameBox(p.x, p.y, k, w, cap, 1).Bottom - first.Y);
@@ -124,7 +124,7 @@ namespace GD.Features.Map.View
             var p = canvasAt[s];
             var node = plan.Systems[s];
             var tint = charted ? ZoneColour(node.Zone) : Palette.Hex("#6f86a8");
-            var k = MapGeometry.StarScale(big);
+            float full = MapGeometry.StarScale(big), k = full * Mathf.Clamp(st.Zoom, .6f, 1f);   // far out the stars are smaller, what takes a press is not
             if (node.IsHole)
             {
                 Halo(canvas, p.x, p.y, 46 * k, Palette.A(Palette.Lode, .55f));
@@ -142,7 +142,7 @@ namespace GD.Features.Map.View
                 var ring = Ring(canvas, p.x, p.y, 22 * k, 22 * k, .07f, Palette.Holo);
                 Pulse(ring, 22 * k);
             }
-            var words = laidWords == null ? WordsOf(s, p, k, charted) : laidWords[s];   // under the star, on a low stage wherever there is room (or nowhere)
+            var words = laidWords == null ? WordsOf(s, p, k, Named(s, charted)) : laidWords[s];   // under the star, on a low stage wherever there is room (or nowhere)
             if (s == st.SystemPicked)
             {
                 var (middle, radius) = MapGeometry.HexAround(p.x, p.y, k, words ?? MapGeometry.NameBox(p.x, p.y, k, 0f, 0f));
@@ -150,21 +150,21 @@ namespace GD.Features.Map.View
                 chase.At(clock);
                 hexY = middle + offset.y; hexR = radius;
             }
-            if (charted && words is Box at)
+            if (Named(s, charted) && words is Box at)
             {
                 var name = node.Name.ToUpperInvariant();
                 var label = Say(canvas, name, at.MidX, at.Y, s == st.SystemPicked ? Palette.ChosenText : s == here ? Palette.White : Palette.Menu, ts, .5f);
                 label.name = "Name " + node.Id;
                 var wide = UiFont.WidthUnits(name, ts);
                 starNames.Add((label, new Rect(at.MidX - wide / 2f + offset.x, at.Y + offset.y, wide, UiFont.Cap * ts), s));
-                if (s == here)
+                if (s == here && !FarOut)
                 {
                     var here0 = Say(canvas, "You are here", at.MidX, at.Y + UiFont.Cap * ts + 4, Palette.Holo, ts * .9f, .5f);
                     var w2 = UiFont.WidthUnits("You are here", ts * .9f);
                     starNames.Add((here0, new Rect(at.MidX - w2 / 2f + offset.x, at.Y + UiFont.Cap * ts + 4 + offset.y, w2, UiFont.Cap * ts * .9f), s));
                 }
             }
-            Hit(canvas, p.x, p.y, 44 * k, () => { st.SystemPicked = s; Build(); }).name = "Hit " + node.Id;
+            Hit(canvas, p.x, p.y, 44 * full, () => { st.SystemPicked = s; Build(); }).name = "Hit " + node.Id;
         }
     }
 }

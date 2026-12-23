@@ -117,5 +117,53 @@ namespace GD.Features.Map.Tests
                 }
             }
         });
+
+        [TestCase(.4f)] [TestCase(.75f)] [TestCase(1.6f)] [TestCase(2.5f)]
+        public void AZoomMakesTheGalaxiesLargerRoundThePointUnderThePointerAndKeepsThemOnTheStage(float zoom)
+        {
+            var (plan, tune) = Game();
+            foreach (var (name, w, h, big, keys) in Stages)
+            {
+                UniverseMap one = new UniverseMap(plan, tune, w, h, big, keys), map = new UniverseMap(plan, tune, w, h, big, keys, zoom);
+                for (var g = 0; g < plan.Galaxies.Length; g++)
+                {
+                    Assert.That(map.Picture(g).W, Is.EqualTo(one.Picture(g).W * zoom).Within(.01f), name);
+                    for (var o = 0; o < g; o++) Assert.That(map.Cell(g).Overlaps(map.Cell(o)), Is.False, name);
+                    var said = map.Name(g, 100f, 14f);
+                    Assert.That(said.Bottom, Is.LessThan(map.Picture(g).Y), name + ": the name stands over the picture");
+                }
+                // the wheel over a star in the middle of the stage: it stays under the pointer when the level is laid out again
+                float mx = (w - 2) / 2f, my = (h - 2) / 2f;
+                for (var s = 0; s < plan.Systems.Length; s++)
+                {
+                    var (x, y) = one.At(s);
+                    var (ox, oy) = one.Limit(mx - x, my - y);
+                    float px = ox + x, py = oy + y, sx = px - x * zoom, sy = py - y * zoom;   // stretched round the star
+                    var (nx, ny) = map.After(one, sx, sy);
+                    var (ax, ay) = map.At(s);
+                    if (zoom > 1f && MathF.Abs(px - mx) < 1f && MathF.Abs(py - my) < 1f)
+                    {
+                        Assert.That(nx + ax, Is.EqualTo(px).Within(1f), name + " " + plan.Systems[s].Id);
+                        Assert.That(ny + ay, Is.EqualTo(py).Within(1f), name + " " + plan.Systems[s].Id);
+                    }
+                    Assert.That(map.Limit(nx, ny), Is.EqualTo((nx, ny)), "the drag allows it");
+                }
+            }
+        }
+
+        [Test]
+        public void FarOutAllFourGalaxiesAreInView() => Each((plan, one, ww, wh, big, keys, what) =>
+        {
+            var (_, tune) = Game();
+            var map = new UniverseMap(plan, tune, ww + 2, wh + 2, big, keys, tune.ZoomFar / UniverseMap.Grown(tune, ww + 2, wh + 2, big));
+            float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
+            for (var g = 0; g < plan.Galaxies.Length; g++)
+            {
+                var p = map.Picture(g);
+                x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.Right); y0 = Math.Min(y0, p.Y); y1 = Math.Max(y1, p.Bottom);
+            }
+            TestContext.Out.WriteLine($"{what}: {x1 - x0:0} x {y1 - y0:0} of {ww} x {wh}");
+            Assert.That(x1 - x0, Is.LessThanOrEqualTo(ww), what); Assert.That(y1 - y0, Is.LessThanOrEqualTo(wh), what);
+        });
     }
 }

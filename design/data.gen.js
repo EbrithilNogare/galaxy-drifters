@@ -3664,6 +3664,11 @@ window.GDD_DATA = {
     2.7
    ],
    "phoneGrow": 1.7,
+   "universeZoom": [
+    0.4,
+    0.75,
+    2.5
+   ],
    "unchartedNote": "No charts of this galaxy yet.",
    "shake": 0.3,
    "kindNames": [

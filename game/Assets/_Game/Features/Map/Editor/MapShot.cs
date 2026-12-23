@@ -32,6 +32,13 @@ namespace GD.Features.Map.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-universe-limit", h => { Show(h, "Universe"); Drag(h, new Vector2(-100000, -100000)); });   // as far as the drag goes
                 HudShot.Take(root, cam, hud, 667, 375, true, "map-universe-phone-limit", h => { Show(h, "Universe"); Drag(h, new Vector2(100000, 100000)); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "map-card", h => Show(h, "Universe-narrows"));
+                foreach (var factor in new[] { .1f, .6f, 1.6f, 9f })   // the wheel over the middle: far out to near, a desktop and a phone, the last one with a plate open
+                    foreach (var phone in new[] { false, true })
+                        HudShot.Take(root, cam, hud, phone ? 2340 : 1920, 1080, phone, "map-wheel-" + factor.ToString(System.Globalization.CultureInfo.InvariantCulture) + (phone ? "-phone" : ""), h =>
+                        {
+                            Show(h, factor > 2f ? "Universe-narrows" : "Universe");
+                            Screen(h).ZoomBy(new Vector2(phone ? 1100 : 900, 500), factor);
+                        });
                 HudShot.Take(root, cam, hud, 667, 375, true, "map-card-phone", h => Show(h, "Universe-narrows"));
                 var far = hud.Slots.FarJump;
                 hud.Slots.FarJump = (sim, player) => "sieve";   // the way back of the skill Earth and back

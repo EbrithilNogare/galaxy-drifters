@@ -180,7 +180,7 @@ namespace GD.Features.Sound.View.Tests
             var first = music.Playing;
             var before = first.time;
             first.time = first.clip.length - 4f;   // near its end
-            var samples = new float[1024];
+            float[] samples = new float[1024], heard = new float[1024];
             var parts = new System.Collections.Generic.List<float>();   // the loudness of each quarter of a second
             float sum = 0f, began = Time.realtimeSinceStartup, power = 1f, slowest = 0f;
             var both = first.GetComponents<AudioSource>().Where(s => s.clip == first.clip).ToArray();
@@ -192,8 +192,9 @@ namespace GD.Features.Sound.View.Tests
                 slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
                 swapped |= music.Playing != first;
                 power = Mathf.Min(power, both.Sum(s => s.volume * s.volume) / Mathf.Pow(music.Sound.Volume * SoundFeature.Volume(SoundTuning.Of(GameData.Load()), root ? root.Driver.Sim.World : null, 1, "background"), 2f));   // the two together are always as loud as one
-                AudioListener.GetOutputData(samples, 0);
-                sum += samples.Sum(x => x * x) / samples.Length; n++;
+                System.Array.Clear(heard, 0, heard.Length);   // the two sources themselves: the speakers are muted in a run by command (QuietRuns)
+                foreach (var s in both) { s.GetOutputData(samples, 0); for (var i = 0; i < heard.Length; i++) heard[i] += samples[i]; }
+                sum += heard.Sum(x => x * x) / heard.Length; n++;
                 if ((int)((Time.realtimeSinceStartup - began) * 4f) == part) continue;
                 parts.Add(Mathf.Sqrt(sum / n)); sum = 0f; n = 0; part = (int)((Time.realtimeSinceStartup - began) * 4f);
             }

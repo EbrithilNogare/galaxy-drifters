@@ -31,6 +31,10 @@ namespace GD.Features.Map.Sim
         public float SpreadY { get; }
         /// <summary>How many times bigger than it fits a galaxy is on a low stage (a phone), so the names of its systems have room; the canvas drags.</summary>
         public float PhoneGrow { get; }
+        /// <summary>How far the Universe zooms out and in (1: a galaxy fits the stage), and under which zoom only the galaxies' names, your star's and the picked one's are written.</summary>
+        public float ZoomFar { get; }
+        public float ZoomNear { get; }
+        public float NamesFrom { get; }
         public string UnchartedNote { get; }
         /// <summary>How far the systems of an irregular galaxy are shaken off their hexagon grid (in hexagon units, at most).</summary>
         public float Shake { get; }
@@ -89,6 +93,9 @@ namespace GD.Features.Map.Sim
             if (u.Length != 2 || !(u[0] >= 1f && u[0] <= 8f && u[1] >= 1f && u[1] <= 8f)) throw f.Bad("universeSpread", $"must be [across, down], 1 to 8");
             SpreadX = u[0]; SpreadY = u[1];
             PhoneGrow = f.Float("phoneGrow");
+            var zoom = f.Floats("universeZoom");
+            if (zoom.Length != 3 || !(zoom[0] >= .1f && zoom[0] <= zoom[1] && zoom[1] <= 1f && zoom[2] >= 1f && zoom[2] <= 6f)) throw f.Bad("universeZoom", $"must be three numbers: out to (0.1 to 1), names from (up to 1), in to (1 to 6)");
+            ZoomFar = zoom[0]; NamesFrom = zoom[1]; ZoomNear = zoom[2];
             if (!(PhoneGrow >= 1f && PhoneGrow <= 4f)) throw f.Bad("phoneGrow", $"is {PhoneGrow}, must be 1 to 4");
             UnchartedNote = f.String("unchartedNote");
             Shake = f.Float("shake");

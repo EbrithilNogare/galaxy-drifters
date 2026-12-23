@@ -120,6 +120,7 @@ namespace GD.Features.Map.View
         {
             if (!posed) clock += dt;
             TickZoom(dt);
+            TickStretch();
             Live(dt);
             Breathe(false);
             if (chase) chase.At(clock);
