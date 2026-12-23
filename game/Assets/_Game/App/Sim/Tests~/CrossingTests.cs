@@ -33,21 +33,21 @@ namespace GD.App.Sim.Tests
         static void Put(Simulation sim, int id, Vec2 at) => sim.World.Bodies.Get(id) = Body.At(at);
 
         [Test]
-        public void TheDrainsHoleIsDataTheMiddleOfTheCircleAsWideAsItsPictureAndLeadsToTheKilns()
+        public void TheDrainsHoleIsDataTheMiddleOfTheCircleAsWideAsItsPictureAndLeadsToTheSwallow()
         {
             Assert.That(DataSet.Check(AppSimTests.RepoFiles(), FeatureList.Topics()), Is.Empty);
             var drain = StarSystem.Find(Data, "drain");
-            Assert.That((drain.Hole.To, drain.Hole.Radius), Is.EqualTo(("kilns", 15f)));
+            Assert.That((drain.Hole.To, drain.Hole.Radius), Is.EqualTo(("swallow", 15f)));
             Assert.That(drain.Hole.Radius * 2f, Is.EqualTo(drain.Backdrop.Single(b => b.Model == "hole_black").Size), "as wide as the hole model's picture");
             var hole = Travel.Hole(Data, "drain");
-            Assert.That((hole.Middle, hole.Radius, hole.Target, hole.Name), Is.EqualTo((drain.Middle, 15f, "kilns", "The Kilns")));
-            foreach (var s in Data.Get(StarSystem.Topic()).Where(s => s.Id != "drain")) Assert.That(s.Hole, Is.Null, s.Id + " has no hole");
+            Assert.That((hole.Middle, hole.Radius, hole.Target, hole.Name), Is.EqualTo((drain.Middle, 15f, "swallow", "The Swallow")));
+            foreach (var s in Data.Get(StarSystem.Topic()).Where(s => s.Id != "drain" && s.Id != "swallow")) Assert.That(s.Hole, Is.Null, s.Id + " has no hole");
             Assert.That(Travel.Hole(Data, "sol").Exists, Is.False);
             Assert.That(Travel.Hole(Data, "nowhere").Exists, Is.False);
         }
 
         [Test]
-        public void WithTheCrossingAShipInTheHoleArrivesInTheKilnsWithAValidSaveAndOneCellLess()
+        public void WithTheCrossingAShipInTheHoleArrivesInTheSwallowWithAValidSaveAndOneCellLess()
         {
             var sim = Game(true, out var p);
             Assert.That(JumpFeature.StateOf(sim.World, p).Value.Crosses, Is.True, "the mission gave it (the loaded game says so in its first tick)");
@@ -62,18 +62,18 @@ namespace GD.App.Sim.Tests
             Assert.That(done.Type, Is.EqualTo(JumpFeature.Done), "a crossing of about ten seconds");
             Assert.That(sim.World.Find<Cells>().Get(p).Count, Is.EqualTo(1));
             var save = Travel.After(Data, sim, p, null, done, 0);
-            var kilns = StarSystem.Find(Data, "kilns");
-            Assert.That((save.System, save.X, save.Y), Is.EqualTo(("kilns", kilns.Start.X, kilns.Start.Y)));
+            var swallow = StarSystem.Find(Data, "swallow");
+            Assert.That((save.System, save.X, save.Y), Is.EqualTo(("swallow", swallow.Start.X, swallow.Start.Y)));
             Assert.That(save.Achievements.Counts.Single(c => c.Id == "jumps").N, Is.EqualTo(1), "it counts as a jump");
             Assert.That(save.Missions.Done, Does.Contain("pulse"), "the missions go with the pilot");
             var text = Save.Write(save, GameSave.Rules(Data));
             var next = NewGame.Create(1, Data, out var q, Save.Read(text, GameSave.Rules(Data)), 0);
             next.Step(3);
-            Assert.That(SolFeature.Of(next).Id, Is.EqualTo("kilns"), "the next system is built");
-            Assert.That((next.World.Bodies.Get(q).Pos - kilns.Start).Length, Is.LessThan(0.5f));
+            Assert.That(SolFeature.Of(next).Id, Is.EqualTo("swallow"), "the next system is built");
+            Assert.That((next.World.Bodies.Get(q).Pos - swallow.Start).Length, Is.LessThan(0.5f));
             Assert.That(next.World.Find<Cells>().Get(q).Count, Is.EqualTo(1));
             Assert.That(JumpFeature.StateOf(next.World, q).Value.Crosses, Is.True, "the crossing is still the pilot's");
-            Assert.That(JumpFeature.Of(next).Hole.Exists, Is.False, "the Kilns has no hole");
+            Assert.That(JumpFeature.Of(next).Hole.Target, Is.EqualTo("drain"), "and the way back is there");
         }
 
         [Test]
@@ -138,7 +138,7 @@ namespace GD.App.Sim.Tests
             Assert.That(field.Ores, Is.EqualTo(new[] { "aurelite", "cryonite" }));
             var star = new MapPlan(Data).Systems.Single(s => s.Id == "kilns");
             Assert.That((star.Galaxy, star.Name), Is.EqualTo(("ember", "The Kilns")));
-            Assert.That(Travel.Gates(Data, "kilns"), Is.Empty, "its neighbours are not built");
+            Assert.That(Travel.Gates(Data, "kilns").Select(g => g.Target), Is.EqualTo(new[] { "swallow" }), "its other neighbour is not built");
             Assert.That((k.Start - k.Middle).Length, Is.LessThan(Chart.Radius(Data, k)), "the arrival is inside the circle");
             var sim = NewGame.Create(1, Data, out _, new SaveData { System = "kilns", X = k.Start.X, Y = k.Start.Y }, 0);
             sim.Step(600);

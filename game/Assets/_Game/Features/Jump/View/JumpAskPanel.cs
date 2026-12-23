@@ -20,16 +20,16 @@ namespace GD.Features.Jump.View
     public static class JumpAskPanel
     {
         /// <summary>The card for a hole leading to <paramref name="target"/> in <paramref name="root"/>'s art area, <paramref name="lift"/> GUI units over its place; <paramref name="tapMin"/> is how high a phone's key is at least (the HUD's data).</summary>
-        public static JumpAsk Build(UiRoot root, JumpTuning words, string target, int tapMin, float lift, UnityAction cross, UnityAction notNow)
+        public static JumpAsk Build(UiRoot root, JumpTuning words, string target, int tapMin, float lift, UnityAction cross, UnityAction notNow, bool free = false)
         {
             bool big = root.Big;
             float k = big ? 1.5f : 1f, ts = big ? 2f : 1f;
             int pad = R(12 * k), gap = R(14 * k), between = R(5 * k);
             int keyH = big ? Mathf.Max(tapMin, 40) : 26, keyGap = R(6 * k);
             float nameSize = ts * 1.6f;
-            string question = words.Question(target);
+            string question = words.Question(target), note = free ? words.AskNoteFree : words.AskNote;
             int keyW = Mathf.Max(Kit.KeyWidth(words.AskYes, ts, big ? 92 : 64), Kit.KeyWidth(words.AskNo, ts, big ? 92 : 64));
-            int textW = Mathf.Max(UiFont.WidthUnits(question, nameSize), Mathf.Max(UiFont.WidthUnits(words.AskTitle, ts), UiFont.WidthUnits(words.AskNote, ts * .9f)));
+            int textW = Mathf.Max(UiFont.WidthUnits(question, nameSize), Mathf.Max(UiFont.WidthUnits(words.AskTitle, ts), UiFont.WidthUnits(note, ts * .9f)));
             float cap = UiFont.Cap, textH = cap * ts + between + cap * nameSize + between + cap * ts * .9f;
             int keysH = 2 * keyH + keyGap, inner = Mathf.CeilToInt(Mathf.Max(textH, keysH));
             int w = pad + textW + gap + keyW + pad, h = pad + inner + pad;
@@ -41,7 +41,7 @@ namespace GD.Features.Jump.View
             Kit.Text(card.transform, words.AskTitle, pad, top, Palette.Amber, ts);
             float nameY = top + cap * ts + between;
             Kit.Text(card.transform, question, pad, nameY, Palette.White, nameSize);
-            Kit.Text(card.transform, words.AskNote, pad, nameY + cap * nameSize + between, Palette.Dim, ts * .9f);
+            Kit.Text(card.transform, note, pad, nameY + cap * nameSize + between, Palette.Dim, ts * .9f);
 
             int keyX = pad + textW + gap, keyTop = pad + (inner - keysH) / 2;
             var yes = Kit.Button(card.transform, keyX, keyTop, keyW, keyH, words.AskYes, cross, ts);

@@ -38,6 +38,8 @@ MonoBehaviour:
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
+  - id: krett_scout
+    model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_tree_3

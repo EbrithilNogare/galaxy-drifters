@@ -43,6 +43,11 @@ namespace GD.Features.Combat.View.Tests
             view.Draw();
             Assert.AreEqual("KRETT SCOUT X2", view.Marks.LabelOf(crews[0])?.Name?.ToUpperInvariant(), "a pack has one name");
             Assert.IsNull(view.Marks.LabelOf(crews[1]), "written once");
+            Assert.AreEqual(CombatView.Passive.ToUpperInvariant(), view.Marks.LabelOf(crews[0]).Tag.ToUpperInvariant(), "Sol is Frontier: calm until you shoot");
+            sim.World.Find<Place>().Get(1).Hostile = true;   // as in the Badlands, where they attack on sight
+            view.Draw();
+            Assert.AreEqual(CombatView.Hostile.ToUpperInvariant(), view.Marks.LabelOf(crews[0]).Tag.ToUpperInvariant());
+            sim.World.Find<Place>().Get(1).Hostile = false;
             sim.Send(new Command(Sim.Combat.Focus, crews[1]));
             root.Driver.Step(1);
             view.Draw();

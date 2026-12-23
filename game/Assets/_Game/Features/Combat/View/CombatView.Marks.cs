@@ -10,7 +10,7 @@ namespace GD.Features.Combat.View
     public sealed partial class CombatView
     {
         /// <summary>The marker's colour says who the ship is (decisions 2026-12-13, 2026-12-14): green your own company and the friendly pilots (Core's <see cref="Npc.Friendly"/>: never fought), red when you fire at it or it fights you,
-        /// orange when it is hostile (angry), grey when it is neutral (a calm Mining crew).</summary>
+        /// orange when it is hostile (angry, or in a zone where it attacks who it sees: Core's <see cref="Place"/>), grey when it is neutral (a calm Mining crew).</summary>
         public Color Mark(Simulation sim, int id, Store<Fighter> fighters)
         {
             if (id == view.Player || sim.World.Ships.Has(id)) return ally;
@@ -19,7 +19,7 @@ namespace GD.Features.Combat.View
             ref var f = ref fighters.Get(id);
             var mine = fighters.Has(view.Player) ? fighters.Get(view.Player) : default;
             if ((mine.Target == id && mine.Firing) || (f.Angry && f.Target == view.Player)) return attack;
-            return f.Angry ? hostile : neutral;
+            return f.Angry || sim.World.Find<Place>() is { } places && places.Has(view.Player) && places.Get(view.Player).Hostile ? hostile : neutral;
         }
 
         /// <summary>The ship a click marks (any other ship with a drawn body; a fighter is focused instead), or 0. Never your own: a tap on or under it flies there.</summary>

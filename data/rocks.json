@@ -68,5 +68,7 @@
   { "id": "lastlight-5", "system": "lastlight", "ore": "cobalt", "x": 14,  "y": 70,  "rich": 1.0 },
   { "id": "lastlight-6", "system": "lastlight", "ore": "iron",   "x": 104, "y": 28,  "rich": 1.0 },
   { "id": "lastlight-7", "system": "lastlight", "ore": "cobalt", "x": -20, "y": -76, "rich": 1.0 },
-  { "id": "lastlight-8", "system": "lastlight", "ore": "iron",   "x": -112,"y": -8,  "rich": 1.0 }
+  { "id": "lastlight-8", "system": "lastlight", "ore": "iron",   "x": -112,"y": -8,  "rich": 1.0 },
+  { "id": "swallow-1", "system": "swallow", "ore": "aurelite", "x": 105, "y": 30, "rich": 2.0 },
+  { "id": "swallow-2", "system": "swallow", "ore": "cryonite", "x": 100, "y": -35, "rich": 2.0 }
 ]

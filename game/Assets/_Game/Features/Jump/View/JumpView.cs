@@ -93,7 +93,7 @@ namespace GD.Features.Jump.View
             var state = JumpFeature.StateOf(world, view.Player) ?? default;
             var gate = state.Charging ? state.Gate : jumps.GateOf(world, view.Player);
             if (state.Charging && state.Holing) Show(0L, default);   // a crossing has no panel and no key: it cannot be stopped
-            else if (state.Asking && jumps.Hole.Exists) Show(AskKey, default, jumps.Hole.Name);   // the hole's question comes before an arc's panel
+            else if (state.Asking && jumps.Hole.Exists) Show(AskKey, default, jumps.Hole.Name, jumps.Hole.Free);   // the hole's question comes before an arc's panel
             else if (state.Charging && state.Far) Panel(6, jumps.Far.NameOf(jumps.FarTarget(world, view.Player)), 0f);   // a system has six arcs at most: 0 to 5
             else if (gate < 0 || gate >= jumps.Gates.Length) Show(0L, default);
             else Panel(gate, jumps.Gates[gate].Name, jumps.Gates[gate].Degrees);
@@ -112,7 +112,7 @@ namespace GD.Features.Jump.View
         /// <summary>The key of the question's panel among the panels' keys (the others are never negative).</summary>
         const long AskKey = -2L;
 
-        void Show(long key, JumpLook look, string ask = null)
+        void Show(long key, JumpLook look, string ask = null, bool free = false)
         {
             var lift = Mathf.Round(view.Hud.BottomUnder(Bottom));   // over the panels said before it (the daily reward)
             key = (key * 4 + (root.Big ? 2 : 0) + 1) * 4099 + (long)lift;
@@ -124,7 +124,7 @@ namespace GD.Features.Jump.View
             if (ask != null)
             {
                 var a = JumpAskPanel.Build(root, tuning, ask, view.Hud.TapMin, lift,
-                    () => view.Driver.Sim?.Send(new Command(JumpFeature.Confirm, view.Player)), () => view.Driver.Sim?.Send(new Command(JumpFeature.NotNow, view.Player)));
+                    () => view.Driver.Sim?.Send(new Command(JumpFeature.Confirm, view.Player)), () => view.Driver.Sim?.Send(new Command(JumpFeature.NotNow, view.Player)), free);
                 a.Card.transform.SetParent(panel, false);
                 Cross = a.Cross; NotNow = a.NotNow; Card = a.Card.rectTransform;
                 view.Hud.Bottom(Bottom, root.Height + Card.anchoredPosition.y - lift);

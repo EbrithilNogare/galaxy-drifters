@@ -146,8 +146,10 @@ namespace GD.Features.Jump.Sim
         public readonly Vec2 Middle;
         public readonly float Radius;
         public readonly string Target, Name;
+        /// <summary>Crossing it costs no fuel cell.</summary>
+        public readonly bool Free;
 
-        public JumpHole(Vec2 middle, float radius, string target, string name) { Middle = middle; Radius = radius; Target = target; Name = name; }
+        public JumpHole(Vec2 middle, float radius, string target, string name, bool free = false) { Middle = middle; Radius = radius; Target = target; Name = name; Free = free; }
 
         public bool Exists => Radius > 0f;
         public bool Holds(Vec2 pos) => Exists && (pos - Middle).Length <= Radius;

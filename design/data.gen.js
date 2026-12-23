@@ -1966,7 +1966,8 @@ window.GDD_DATA = {
    "noConfirm": "The hole waits. You have not agreed to cross.",
    "askTitle": "Hole ahead",
    "askQuestion": "Cross to {0}?",
-   "askNote": "There is no way back yet.",
+   "askNote": "One fuel cell. Krett hunt on the other side.",
+   "askNoteFree": "The way back costs no fuel cell.",
    "askYes": "Cross",
    "askNo": "Not now",
    "noCell": "No fuel cell: buy one at a station or make one in the Lab.",
@@ -3844,6 +3845,28 @@ window.GDD_DATA = {
    "clearStation": 8,
    "clearShip": 14,
    "rockGap": 9
+  },
+  {
+   "id": "swallow",
+   "system": "swallow",
+   "rimGap": 50,
+   "count": 30,
+   "beltRadius": 205,
+   "beltShare": 0.9,
+   "ores": [
+    "aurelite",
+    "cryonite"
+   ],
+   "weights": [
+    1,
+    1
+   ],
+   "richMin": 1.5,
+   "richMax": 2,
+   "respawnSeconds": 20,
+   "clearStation": 8,
+   "clearShip": 14,
+   "rockGap": 9
   }
  ],
  "paints": [
@@ -4835,6 +4858,22 @@ window.GDD_DATA = {
    "x": -112,
    "y": -8,
    "rich": 1
+  },
+  {
+   "id": "swallow-1",
+   "system": "swallow",
+   "ore": "aurelite",
+   "x": 105,
+   "y": 30,
+   "rich": 2
+  },
+  {
+   "id": "swallow-2",
+   "system": "swallow",
+   "ore": "cryonite",
+   "x": 100,
+   "y": -35,
+   "rich": 2
   }
  ],
  "ships": [
@@ -8321,7 +8360,7 @@ window.GDD_DATA = {
    "squeeze": 0.2,
    "skyReach": 20,
    "hole": {
-    "to": "kilns",
+    "to": "swallow",
     "radius": 15
    },
    "backdrop": [
@@ -8408,6 +8447,191 @@ window.GDD_DATA = {
      "count": 1
     }
    ]
+  },
+  {
+   "id": "swallow",
+   "name": "The Swallow",
+   "star": "black hole",
+   "zone": "badlands",
+   "stationless": true,
+   "bodies": [
+    {
+     "name": "Crop",
+     "type": "rocky",
+     "au": 0.45,
+     "period": 38.98,
+     "l0": 210,
+     "e": 0.03,
+     "peri": 60
+    },
+    {
+     "name": "Gizzard",
+     "type": "rocky",
+     "au": 0.8,
+     "period": 92.41,
+     "l0": 35,
+     "e": 0.02,
+     "peri": 200
+    },
+    {
+     "name": "The Grit",
+     "type": "belt",
+     "au": 1
+    }
+   ],
+   "backdropBodies": [],
+   "startX": 70,
+   "startY": 0,
+   "starX": 0,
+   "starY": 0,
+   "crossSeconds": 460,
+   "orbitsTo": 1,
+   "stations": [],
+   "squeeze": 0.2,
+   "skyReach": 20,
+   "hole": {
+    "to": "drain",
+    "radius": 15,
+    "free": true
+   },
+   "backdrop": [
+    {
+     "id": "hole",
+     "model": "hole_black",
+     "layer": "hole",
+     "x": 0,
+     "y": 0,
+     "depth": 6,
+     "size": 30,
+     "tint": "#ffffff",
+     "mute": 0
+    },
+    {
+     "id": "crop",
+     "body": "Crop",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": 95,
+     "y": 30,
+     "depth": 160,
+     "size": 8,
+     "tint": "#8a4f3c",
+     "mute": 0.45
+    },
+    {
+     "id": "gizzard",
+     "body": "Gizzard",
+     "model": "planet_rocky",
+     "layer": "planets",
+     "x": -62,
+     "y": -34,
+     "depth": 140,
+     "size": 6,
+     "tint": "#4f7a80",
+     "mute": 0.5
+    }
+   ],
+   "homes": [
+    {
+     "id": "pack-east",
+     "x": 300,
+     "y": 170,
+     "radius": 25
+    },
+    {
+     "id": "pack-south",
+     "x": 130,
+     "y": -300,
+     "radius": 25
+    },
+    {
+     "id": "pack-north",
+     "x": -160,
+     "y": 350,
+     "radius": 25
+    },
+    {
+     "id": "pack-west",
+     "x": -340,
+     "y": -130,
+     "radius": 25
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-east"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "krett_scout",
+     "home": "pack-west"
+    }
+   ],
+   "encounters": []
   },
   {
    "id": "kilns",

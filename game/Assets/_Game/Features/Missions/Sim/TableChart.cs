@@ -12,7 +12,7 @@ namespace GD.Features.Missions.Sim
     }
 
     /// <summary>A star system as the holo table needs it: its star (the middle, its two colours, or a black hole), its stations, the radius of its ore belt round the first station (0: no field) and the home
-    /// of its first enemy crew (their ship's class; null: nobody).</summary>
+    /// of its first enemy crew (their ship's model: the class's own, or an alien's of data/crews.json; null: nobody).</summary>
     public sealed class TableSystem
     {
         public string Id, Name, StarCore, StarEdge, FoeClass;
@@ -45,21 +45,28 @@ namespace GD.Features.Missions.Sim
                     if (b.Has("sun") && suns.TryGetValue(Text(b, "sun"), out var look)) { system.StarCore = look.core; system.StarEdge = look.edge; break; }
                 foreach (var t in Items(s, "stations"))
                     system.Stations.Add(new TableStation { Name = Text(t, "name"), Model = Text(t, "model"), At = new Vec2(Number(t, "x"), Number(t, "y")) });
-                Foe(s, system);
+                Foe(files, s, system);
                 found.Add(system);
             }
             return found;
         }
 
-        static void Foe(Json s, TableSystem system)
+        static void Foe(IReadOnlyDictionary<string, string> files, Json s, TableSystem system)
         {
             foreach (var c in Items(s, "cast"))
             {
                 if (Text(c, "kind") != "crew" || !c.Has("home") || !c.Has("class")) continue;
                 var home = Text(c, "home");
                 foreach (var h in Items(s, "homes"))
-                    if (Text(h, "id") == home) { system.FoeClass = Text(c, "class"); system.FoeAt = new Vec2(Number(h, "x"), Number(h, "y")); return; }
+                    if (Text(h, "id") == home) { system.FoeClass = c.Has("foe") && OwnModel(files, Text(c, "foe")) is { } own ? own : Text(c, "class"); system.FoeAt = new Vec2(Number(h, "x"), Number(h, "y")); return; }
             }
+        }
+
+        /// <summary>The model data/crews.json gives that foe (an alien), or null: it flies its class's.</summary>
+        static string OwnModel(IReadOnlyDictionary<string, string> files, string foe)
+        {
+            foreach (var crew in Entries(files, "crews")) if (crew.Has("foe") && Text(crew, "foe") == foe) return Text(crew, "model");
+            return null;
         }
 
         /// <summary>The paint the crews that fly a model wear (data/crews.json, "#rrggbb"): the miners' ship on the table is theirs. Nulls when no crew of it has one.</summary>

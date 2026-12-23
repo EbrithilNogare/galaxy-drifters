@@ -32,6 +32,9 @@ namespace GD.Features.Jump.Sim
         /// <summary>The ship has what a jump costs: a cell, or the skill that makes jumps free.</summary>
         public bool CanPay(World world, int ship) => Perks.Has(world, ship, BigPerk.FreeJumps) || CellsOf(world, ship) >= 1;
 
+        /// <summary>Whether the ship can pay for this system's hole: a cell, or nothing where the hole is free (<see cref="JumpHole.Free"/>).</summary>
+        bool CanCross(World world, int ship) => Hole.Free || CanPay(world, ship);
+
         void Pay(World world, int ship) { if (!Perks.Has(world, ship, BigPerk.FreeJumps)) cells.Get(ship).Count--; }
         /// <summary>Which system this is and which is Earth's.</summary>
         public JumpFar Far { get; }
@@ -144,7 +147,7 @@ namespace GD.Features.Jump.Sim
             if (!drives.Has(ship)) return;
             ref var d = ref drives.Get(ship);
             d.Asking = false;
-            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || !CanPay(sim.World, ship)) return;
+            if (!cross || !Hole.Exists || !d.Crosses || d.Charging || !CanCross(sim.World, ship)) return;
             if (!sim.World.Bodies.Has(ship) || !Hole.Within(sim.World.Bodies.Get(ship).Pos, Hole.Radius * tuning.WarnFactor)) return;
             d.Asked = true; d.Armed = true;
         }
@@ -168,7 +171,7 @@ namespace GD.Features.Jump.Sim
                 var inside = Hole.Holds(pos);
                 var edge = inside != d.Inside;
                 d.Inside = inside;
-                var cell = CanPay(world, id);
+                var cell = CanCross(world, id);
                 if (!near) { d.Armed = false; d.Asked = false; d.Asking = false; }
                 else if (d.Crosses && cell && !d.Asked && !d.Armed && !d.Charging) { d.Asked = true; d.Asking = true; }
                 if (!d.Crosses || !cell) d.Asking = false;
@@ -196,8 +199,8 @@ namespace GD.Features.Jump.Sim
         {
             if (Lost(sim, ship)) { d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; return; }
             if (++d.Charge < tuning.CrossTicks) return;
-            if (!CanPay(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
-            Pay(sim.World, ship);
+            if (!CanCross(sim.World, ship)) { Stop(sim, ship, ref d, JumpFeature.NoCell); return; }
+            if (!Hole.Free) Pay(sim.World, ship);
             d.Charging = false; d.Holing = false; d.Armed = false; d.Charge = 0; d.Jumps++;
             sim.Emit(new Event(JumpFeature.Done, ship, value: JumpFeature.Hole));
         }

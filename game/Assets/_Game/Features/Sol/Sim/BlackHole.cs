@@ -8,10 +8,12 @@ namespace GD.Features.Sol.Sim
     {
         public string To { get; }
         public float Radius { get; }
+        /// <summary>Crossing it costs no fuel cell (the key "free"): a hole in a system without a station, or a ship that came through with its last cell could never leave.</summary>
+        public bool Free { get; }
 
         internal BlackHole(Fields f)
         {
-            To = f.String("to"); Radius = f.Float("radius");
+            To = f.String("to"); Radius = f.Float("radius"); Free = f.Has("free") && f.Bool("free");
             if (To.Length == 0 || To.Length > 32) throw f.Bad("to", $"is \"{To}\", must be 1 to 32 characters");
             if (!(Radius >= 1 && Radius <= 200)) throw f.Bad("radius", $"is {Radius}, must be 1 to 200 cells");
         }

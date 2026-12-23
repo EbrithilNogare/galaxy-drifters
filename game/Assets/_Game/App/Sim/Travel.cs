@@ -42,7 +42,7 @@ namespace GD.App.Sim
         {
             var home = StarSystem.Find(data, system);
             if (home?.Hole == null) return default;
-            return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, StarSystem.Find(data, home.Hole.To)?.Name ?? home.Hole.To);
+            return new JumpHole(home.Middle, home.Hole.Radius, home.Hole.To, StarSystem.Find(data, home.Hole.To)?.Name ?? home.Hole.To, home.Hole.Free);
         }
 
         /// <summary>What the skill Earth and back needs: this system, the start kit's (Earth's), and the names of the systems the game can lay out.</summary>

@@ -37,6 +37,8 @@ namespace GD.Features.Jump.Sim
         public string AskTitle { get; }
         public string AskQuestion { get; }
         public string AskNote { get; }
+        /// <summary>The same line for a hole that costs no cell.</summary>
+        public string AskNoteFree { get; }
         public string AskYes { get; }
         public string AskNo { get; }
         public string NoArc { get; }
@@ -66,7 +68,7 @@ namespace GD.Features.Jump.Sim
             LookJump = Look(f, "lookJump"); LookCross = Look(f, "lookCross");
             NoDrive = Words(f, "noDrive"); NoCell = Words(f, "noCell"); NoCrossing = Words(f, "noCrossing"); NoArc = Words(f, "noArc");
             WarnFactor = Range(f, "warnFactor", 1.2f, 8f); NoConfirm = Words(f, "noConfirm");
-            AskTitle = Words(f, "askTitle"); AskQuestion = Words(f, "askQuestion"); AskNote = Words(f, "askNote"); AskYes = Words(f, "askYes"); AskNo = Words(f, "askNo");
+            AskTitle = Words(f, "askTitle"); AskQuestion = Words(f, "askQuestion"); AskNote = Words(f, "askNote"); AskNoteFree = Words(f, "askNoteFree"); AskYes = Words(f, "askYes"); AskNo = Words(f, "askNo");
             if (!AskQuestion.Contains("{0}")) throw f.Bad("askQuestion", $"must hold a {{0}} for the name of the system the hole leads to");
             Hit = Words(f, "hit"); Left = Words(f, "left"); Stopped = Words(f, "stopped");
             Uncharted = Words(f, "uncharted");
