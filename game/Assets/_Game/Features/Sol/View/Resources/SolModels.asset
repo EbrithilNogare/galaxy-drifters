@@ -78,3 +78,7 @@ MonoBehaviour:
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
   - id: maxf
     model: {fileID: 8771091787928289351, guid: 1f5be2e07fbdf4b49b5f6b1dac29f1e7, type: 3}
+  - id: oolm_scout
+    model: {fileID: -2256733997721820092, guid: 84dbc95f4771e7a4fa6779c07d98793b, type: 3}
+  - id: oolm_warship
+    model: {fileID: -3180907090196152827, guid: a563cee30aa46954d95e68e8c3a08521, type: 3}

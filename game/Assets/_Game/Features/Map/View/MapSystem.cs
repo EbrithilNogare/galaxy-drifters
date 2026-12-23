@@ -256,7 +256,7 @@ namespace GD.Features.Map.View
                     }
                     if (id == view.Player) { shipCount++; continue; }
                     if (world.Ships.Has(id)) { ships.Add(p.x, p.y, dot, Palette.DotOf(false, false)); shipCount++; continue; }
-                    if (!world.Npcs.Has(id) || world.Npcs.Get(id).Silent) continue;   // a silent one shows on no map
+                    if (!world.Npcs.Has(id) || world.Npcs.Get(id).Silent || Cloaked.Is(world, id)) continue;   // a silent or a hidden one shows on no map
                     shipCount++;
                     var colour = Palette.DotOf(view.Hud.IsAngry(sim, id), world.Npcs.Get(id).Friendly);
                     ships.Add(p.x, p.y, dot, colour);

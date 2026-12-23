@@ -101,7 +101,7 @@ namespace GD.Features.Hud.View
             var n = 0;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!world.Npcs.Has(id) || !world.Bodies.Has(id) || world.Npcs.Get(id).Silent) continue;   // a silent one shows on no map
+                if (!world.Npcs.Has(id) || !world.Bodies.Has(id) || world.Npcs.Get(id).Silent || Cloaked.Is(world, id)) continue;   // a silent or a hidden one shows on no map
                 if (camera && !camera.Sees(world, player, world.Bodies.Get(id).Pos)) continue;
                 var p = world.Bodies.Get(id).Pos - here;
                 float x = p.X / range * k, y = -p.Y / range * k;

@@ -35,6 +35,8 @@ namespace GD.Core.View
 
         /// <summary>How hard the engines work, 0 (off) to 1 (flat out).</summary>
         public float Thrust { get; set; }
+        /// <summary>No fire at all, whatever the thrust: the ship hides (<see cref="Veil"/>).</summary>
+        public bool Off { get; set; }
 
         /// <summary>A fire for every engine anchor ("engine_" + a number) of the body; call it after the thrusters are mounted (<see cref="ModelParts.Mount"/>),
         /// because a flame burns only where one of the thruster's renderers is drawn. Returns the component.</summary>
@@ -79,7 +81,7 @@ namespace GD.Core.View
             var flicker = (int)(Time.time * 15f);
             foreach (var f in flames)
             {
-                var length = LengthPixels(Thrust, flicker + f.Index);
+                var length = Off ? 0 : LengthPixels(Thrust, flicker + f.Index);
                 var on = length > 0 && Drawn(f.Nozzle);
                 f.Fire.enabled = on;
                 if (on) f.Node.localScale = new Vector3(1f, 1f, length * Pixel);

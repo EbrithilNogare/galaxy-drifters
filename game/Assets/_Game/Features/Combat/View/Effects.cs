@@ -44,12 +44,11 @@ namespace GD.Features.Combat.View
         /// <summary>Bursting ships seen now.</summary>
         public int Bursting => explosions.Alive;
 
-        /// <summary>The colour of a torn thread, and whether what covers that ship is silk (null: nobody's is): a hit on silk tears threads off, no bubble shows.</summary>
-        static readonly Color ThreadColor = new Color(.85f, .69f, .94f);
-        public System.Func<int, bool> Silken;
+        /// <summary>The colour of what covers that ship when it is no shield (silk, gel; null: a shield or nothing): a hit tears pieces of that colour off, no bubble shows.</summary>
+        public System.Func<int, Color?> Cover;
 
-        /// <summary>Threads that tore: they fly off and fade.</summary>
-        public void Tear(Vector3 at, float radius, int threads, float now) => Fling(threads * 5, 3f, 9f, .5f, 1.1f, .3f, Sparks.Shape.Streak, at + Vector3.up * radius * .3f, now / Simulation.TickRate, ThreadColor);
+        /// <summary>Pieces that were torn off the cover: they fly off and fade.</summary>
+        public void Tear(Vector3 at, float radius, int threads, float now, Color colour) => Fling(threads * 5, 3f, 9f, .5f, 1.1f, .3f, Sparks.Shape.Streak, at + Vector3.up * radius * .3f, now / Simulation.TickRate, colour);
 
         public Effects(Transform parent, BeamLook look)
         {
@@ -89,10 +88,10 @@ namespace GD.Features.Combat.View
             trail.Last = t;
             var flick = beams.Flicker(t, shooter);
             var perp = new Vector3(-outward.z, 0f, outward.x);
-            if (onShield && Silken != null && Silken(target))
+            if (onShield && Cover?.Invoke(target) is { } cover)
             {
-                bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * 0.7f, 0f, ThreadColor * 0.6f);
-                Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.4f, Sparks.Shape.Streak, ThreadColor, t);
+                bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * 0.7f, 0f, cover * 0.6f);
+                Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.4f, Sparks.Shape.Streak, cover, t);
             }
             else if (onShield)
             {

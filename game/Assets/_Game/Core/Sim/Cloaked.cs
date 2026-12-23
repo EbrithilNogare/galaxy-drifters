@@ -2,7 +2,7 @@ using GD.Data;
 
 namespace GD.Core.Sim
 {
-    /// <summary>A ship nobody sees for <see cref="Left"/> more ticks. The cloak feature writes it; Combat obeys it: enemies neither find such a ship nor go on hunting it, its own beam ends it
+    /// <summary>A ship nobody sees for <see cref="Left"/> more ticks. The cloak feature writes it for the player's ship and Combat for enemies that hide in the dark; the Views draw neither the ship nor its marks. Combat obeys it: enemies neither find such a ship nor go on hunting it, its own beam ends it
     /// (<see cref="End"/>), and the guns it had firing stop when it starts (<see cref="Fresh"/>, which Combat clears).</summary>
     public struct Cloaked
     {

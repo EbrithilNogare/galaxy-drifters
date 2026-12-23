@@ -41,6 +41,7 @@ namespace GD.Features.Combat.Sim
             damage = shell ? 0f : AtWar(sim.World, target, shooter, damage);
             ref var f = ref fighters.Get(target);
             f.Hits++; f.Quiet = 0;
+            if (f.Hides) Reveal(sim.World, target, ref f);
             if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0 || shell;
             var soaked = Math.Min(f.Shield, damage);
             f.Shield -= soaked;

@@ -76,6 +76,7 @@ namespace GD.Features.Combat.Sim
             lastHit.Clear();
             for (int id = 1; id < world.NextId; id++) Ensure(world, id);
             Survey(world);
+            dark = Dark(world);
             foreach (var c in sim.Commands) Command(world, c);
             foreach (var e in sim.Events.Items)   // a hit that is no beam (Core's ShipEvents.Struck, the rim's asteroids): the same path, shield first, then hull
                 if (e.Type == ShipEvents.Struck && world.Ships.Has(e.Entity) && fighters.Has(e.Entity) && fighters.Get(e.Entity).Hp > 0) Hit(sim, e.Entity, 0, e.Value, e.Point);
@@ -100,7 +101,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield + foe.Silk, ShieldMax = foe.Shield + foe.Silk, Silk = foe.Silk > 0, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Cover, ShieldMax = foe.Cover, Silk = foe.Silk > 0, Gel = foe.Gel > 0, Hides = foe.Hides, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }
 
@@ -143,7 +144,7 @@ namespace GD.Features.Combat.Sim
             salvage.Set(player, new Salvage { Items = GameSave.TakeCargo(salvageIds, salvagePlaces, from) });
         }
 
-        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && fighters.Get(id).Hp > 0;
+        bool Fightable(World world, int id) => world.Alive(id) && fighters.Has(id) && !world.Ships.Has(id) && fighters.Get(id).Hp > 0 && !Cloaked.Is(world, id);
 
         void Command(World world, in Command c)
         {
@@ -193,6 +194,7 @@ namespace GD.Features.Combat.Sim
             f.Quiet++;
             var drain = world.Conditions.Has(id) ? world.Conditions.Get(id).ShieldDrain : 0f;
             if (f.Silk) Spin(ref f);
+            else if (f.Gel) Grow(ref f);
             else if (drain > 0f && world.Npcs.Has(id)) f.Shield = f.ShieldMax = 0f;   // who lives in radiation has no shield left
             else if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
             else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
@@ -204,6 +206,8 @@ namespace GD.Features.Combat.Sim
             var phase = f.Cycle;   // where in the burst-and-rest cycle this tick is; it counts on every tick, firing or not, so toggling the guns cannot skip the rest
             f.Cycle = (f.Cycle + 1) % cycleTicks;
             if (world.Npcs.Has(id)) Think(sim, id, ref f, here);
+            if (f.Hides) Hide(world, id, ref f);
+            else if (f.Target != 0 && world.Npcs.Has(f.Target) && Cloaked.Is(world, f.Target)) { f.Target = 0; StopBeam(ref f); }   // gone from sight
             if (world.Cloaks.Has(id) && world.Cloaks.Get(id).Fresh) { world.Cloaks.Get(id).Fresh = false; StopBeam(ref f); }   // the guns stop as the cloak goes on
             if (!f.Firing) return;
             if (!world.Alive(f.Target) || !fighters.Has(f.Target) || fighters.Get(f.Target).Hp <= 0) { f.Target = 0; StopBeam(ref f); return; }
@@ -214,7 +218,7 @@ namespace GD.Features.Combat.Sim
             if (phase < onTicks)
             {
                 f.Beaming = true;
-                Cloaked.End(world, id);
+                if (f.Hides) Reveal(world, id, ref f); else Cloaked.End(world, id);
                 if (!was) { f.Shots++; sim.Emit(new Event(Combat.Shot, id, f.Target, value: f.Dps * beamBoost * onTicks * Simulation.Dt)); }
                 Beam(sim, id, f.Target, f.Dps, to);
                 var shard = world.Ships.Has(id) && world.Stats.Has(id) ? world.Stats.Get(id).Shard : 0f;

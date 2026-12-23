@@ -60,7 +60,7 @@ namespace GD.Features.Cloak.Sim
             var world = sim.World;
             for (int id = 1; id < world.NextId; id++)
             {
-                if (!Cloaked.Is(world, id)) continue;
+                if (!world.Ships.Has(id) || !Cloaked.Is(world, id)) continue;   // an enemy that hides is Combat's
                 ref var c = ref world.Cloaks.Get(id);
                 if (!CloakFeature.Has(world, id) || --c.Left <= 0) End(sim, id);
             }

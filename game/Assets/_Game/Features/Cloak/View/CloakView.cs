@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using GD.Core.Sim;
 using GD.Core.View;
 using GD.Features.Cloak.Sim;
@@ -18,25 +17,23 @@ namespace GD.Features.Cloak.View
         const int Order = 45;
         const string Corner = "cloak";
         const int LineTop = 140, LineRank = 4;
-        const float LineSeconds = 3f, FlashSeconds = .45f;
+        const float LineSeconds = 3f;
 
         ViewContext view;
         CloakTuning tuning;
         UiRoot root;
         TopLine line;
         Image ring;
-        Material ghost;
-        Transform hidden;
-        readonly List<(Renderer r, Material[] own)> worn = new List<(Renderer, Material[])>();
+        Veil veil;
         long shown = -1;
-        float lineUntil, since;
+        float lineUntil;
         string why;
 
         public UiButton Key { get; private set; }
         public UiRoot Root => root;
         public bool LineShown => line.Shown;
         /// <summary>The ship is drawn as an outline now.</summary>
-        public bool Ghost => hidden;
+        public bool Ghost => veil.Ship;
 
         public static CloakView Start(ViewContext view)
         {
@@ -47,9 +44,7 @@ namespace GD.Features.Cloak.View
             self.root = UiRoot.Create("Cloak", Order, self.transform);
             self.root.Resized += () => self.shown = -1;
             self.line = new TopLine(view.Hud, self.root, "Line", LineTop, LineRank);
-            var shader = Resources.Load<Shader>("Cloak");
-            if (shader) self.ghost = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
-            else Debug.LogError("Cloak: Resources/Cloak.shader is missing");
+            self.veil = new Veil();
             view.Driver.Ticked += self.Tick;
             return self;
         }
@@ -57,7 +52,7 @@ namespace GD.Features.Cloak.View
         void OnDestroy()
         {
             if (view?.Driver) view.Driver.Ticked -= Tick;
-            ModelTint.Remove(ghost);
+            veil?.Destroy();
         }
 
         void Tick(Simulation sim)
@@ -83,7 +78,8 @@ namespace GD.Features.Cloak.View
             if (sim == null) return;
             var world = sim.World;
             var on = Cloaked.Is(world, view.Player);
-            Wear(on ? view.Bodies.Of(view.Player) : null, dt);
+            var bare = veil.Wear(on ? view.Bodies.Of(view.Player) : null, dt);
+            if (bare) Repaint(bare.gameObject);
             if (why != null && Time.unscaledTime < lineUntil) line.Show(why, Palette.Amber); else line.Hide();
             int left = on ? world.Cloaks.Get(view.Player).Left : 0, seconds = (left + Simulation.TickRate - 1) / Simulation.TickRate;
             var has = CloakFeature.Has(world, view.Player);
@@ -110,32 +106,6 @@ namespace GD.Features.Cloak.View
             ring = Kit.Rect("Time left", root.Art, x, y, w, h).gameObject.AddComponent<Image>();
             ring.sprite = Frames.HexRing(h, 2f); ring.color = Palette.Chosen; ring.raycastTarget = false;
             ring.type = Image.Type.Filled; ring.fillMethod = Image.FillMethod.Radial360; ring.fillOrigin = (int)Image.Origin360.Top; ring.fillClockwise = false;
-        }
-
-        /// <summary>Puts the outline on that ship, takes it off when there is none (or the ship drawn is another one: a refit).</summary>
-        void Wear(Transform ship, float dt)
-        {
-            if (hidden != ship || (worn.Count > 0 && !worn[0].r))
-            {
-                foreach (var (r, own) in worn) if (r) r.sharedMaterials = own;
-                worn.Clear();
-                if (hidden) Repaint(hidden.gameObject);
-                hidden = ship;
-                since = 0f;
-                if (!ship || !ghost) return;
-                foreach (var r in ship.GetComponentsInChildren<MeshRenderer>(true))
-                {
-                    var own = r.sharedMaterials;
-                    worn.Add((r, own));
-                    var all = new Material[own.Length];
-                    for (int i = 0; i < all.Length; i++) all[i] = ghost;
-                    r.sharedMaterials = all;
-                }
-            }
-            if (!hidden) return;
-            since += dt;
-            ghost.SetFloat("_Clock", since);
-            ghost.SetFloat("_Flash", Mathf.Clamp01(1f - since / FlashSeconds));
         }
 
         /// <summary>A paint put on meanwhile found no paint channel on the outline: it goes on now.</summary>

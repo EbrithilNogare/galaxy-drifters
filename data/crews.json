@@ -16,5 +16,7 @@
   {"id": "krett-warship", "class": "bigs", "foe": "krett_warship", "kind": "crew", "model": "krett_warship"},
   {"id": "wenna-scout", "class": "micro", "foe": "wenna_scout", "kind": "crew", "model": "wenna_scout"},
   {"id": "wenna-warship", "class": "bigs", "foe": "wenna_warship", "kind": "crew", "model": "wenna_warship"},
+  {"id": "oolm-scout", "class": "micro", "foe": "oolm_scout", "kind": "crew", "model": "oolm_scout"},
+  {"id": "oolm-warship", "class": "bigs", "foe": "oolm_warship", "kind": "crew", "model": "oolm_warship"},
   {"id": "mining-midt", "class": "midt", "kind": "crew", "model": "crew_miner", "color": "#6e4a2a", "accent": "#a8803f"}
 ]

@@ -117,6 +117,12 @@ namespace GD.Features.Combat.Sim
         public float Shield { get; }
         /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
         public float Silk { get; }
+        /// <summary>The points of its gel, which takes the hits first and grows back all the time, also in a fight (the Oolm; the key "gel"; <see cref="Fighter.Gel"/>).</summary>
+        public float Gel { get; }
+        /// <summary>The points that take the hits before the hull does: its shield, silk or gel.</summary>
+        public float Cover => Shield + Silk + Gel;
+        /// <summary>In a dark system nobody sees it until it fires (the key "hides": true; the Oolm).</summary>
+        public bool Hides { get; }
         /// <summary>How far its guns reach, pixels (the key "reach"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.LaserRange"/>). A sniper has one.</summary>
         public float Reach { get; }
         public float Dps { get; }
@@ -158,6 +164,10 @@ namespace GD.Features.Combat.Sim
             if (f.Has("silk")) Silk = f.Float("silk");
             if (!(Silk >= 0 && Silk <= 100000)) throw f.Bad("silk", $"is {Silk}, must be 0 to 100000");
             if (Silk > 0 && Shield > 0) throw f.Bad("silk", $"is set beside a shield: a ship has one or the other");
+            if (f.Has("gel")) Gel = f.Float("gel");
+            if (!(Gel >= 0 && Gel <= 100000)) throw f.Bad("gel", $"is {Gel}, must be 0 to 100000");
+            if (Gel > 0 && Shield + Silk > 0) throw f.Bad("gel", $"is set beside a shield or silk: a ship has one of them");
+            if (f.Has("hides")) Hides = f.Bool("hides");
             if (f.Has("reach")) Reach = f.Float("reach");
             if (f.Has("reach") && !(Reach >= 1 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 1 to 2000");
             if (f.Has("hull")) Hull = f.Float("hull");

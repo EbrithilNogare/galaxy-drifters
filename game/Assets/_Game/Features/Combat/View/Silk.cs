@@ -11,7 +11,8 @@ namespace GD.Features.Combat.View
         public const int Threads = 16;
         const int Points = 28;
         static readonly Color Thread = new Color(.85f, .69f, .94f, .72f), Deep = new Color(.55f, .42f, .78f, .6f);
-        /// <summary>The colour of its bar on the name label.</summary>
+        /// <summary>The colour of a torn thread, and of its bar on the name label.</summary>
+        public static readonly Color Torn = new Color(.85f, .69f, .94f);
         public static readonly Color32 Bar = new Color32(216, 176, 240, 255);
         static Mesh[] meshes;   // by how many threads are left; shared by every ship
 

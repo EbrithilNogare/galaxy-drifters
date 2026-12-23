@@ -1117,6 +1117,20 @@ window.GDD_DATA = {
    "model": "wenna_warship"
   },
   {
+   "id": "oolm-scout",
+   "class": "micro",
+   "foe": "oolm_scout",
+   "kind": "crew",
+   "model": "oolm_scout"
+  },
+  {
+   "id": "oolm-warship",
+   "class": "bigs",
+   "foe": "oolm_warship",
+   "kind": "crew",
+   "model": "oolm_warship"
+  },
+  {
    "id": "mining-midt",
    "class": "midt",
    "kind": "crew",
@@ -1309,6 +1323,44 @@ window.GDD_DATA = {
    "keep": 0.9,
    "pack": "wenna",
    "fights": "krett"
+  },
+  {
+   "id": "oolm_scout",
+   "class": "micro",
+   "name": "Oolm drifter",
+   "color": "#c8d47a",
+   "hull": 260,
+   "shield": 0,
+   "gel": 180,
+   "hides": true,
+   "dps": 26,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.5,
+   "pack": "oolm"
+  },
+  {
+   "id": "oolm_warship",
+   "class": "bigs",
+   "name": "Oolm warship",
+   "color": "#c8d47a",
+   "hull": 1200,
+   "shield": 0,
+   "gel": 600,
+   "hides": true,
+   "dps": 95,
+   "antimatter": 4,
+   "guns": [
+    "heavy",
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.6,
+   "pack": "oolm"
   },
   {
    "id": "oru",
@@ -3529,6 +3581,41 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "oolm_scout",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "gel",
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "oolm_warship",
+   "drops": [
+    {
+     "resource": "lens",
+     "min": 6,
+     "max": 9
+    },
+    {
+     "resource": "core",
+     "min": 2,
+     "max": 4
+    },
+    {
+     "resource": "gel",
+     "min": 2,
+     "max": 2
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -3779,6 +3866,14 @@ window.GDD_DATA = {
     {
      "id": "wenna_warship",
      "text": "Wenna warship"
+    },
+    {
+     "id": "oolm_warship",
+     "text": "Oolm warship"
+    },
+    {
+     "id": "oolm_scout",
+     "text": "Oolm drifter"
     },
     {
      "id": "krett_spire",
