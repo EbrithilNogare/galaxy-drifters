@@ -1,5 +1,6 @@
 /* Check topic: game. Planted faults for the guard's rules on the game's C# and .jslib code (more of them: tools/check/security.js),
-   and every feature folder under game/Assets/_Game/Features/ has at least one test (Tests~/ for the Sim, View/Tests or View/PlayTests for the View). */
+   and every feature folder under game/Assets/_Game/Features/ has at least one test (Tests~/ for the Sim, View/Tests or View/PlayTests for the View);
+   a feature's own Sim tests (Tests~/) name no other feature, or that one could not be removed: tests across features live in game/Assets/_Game/App/Sim/Tests~/. */
 const path = require('node:path');
 const { root, bad, read, repoFiles } = require('./ctx');
 const { problems } = require('../guard.js');
@@ -39,12 +40,28 @@ const TEST_CASES = [ // [files of a feature with their text, is it reported as u
   [{ [F + 'View/PlayTests/ToyPlayTest.cs']: '    [UnityTest] public IEnumerator Plays() { }' }, 0],
 ];
 
+/* The other features a feature's Sim test names ("GD.Features.Other"), comments left out. */
+function others(file, text) {
+  const own = file.match(/\/Features\/([^/]+)\/Tests~\/.*\.cs$/)?.[1];
+  const code = text.replace(/"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, s => s[0] === '"' ? s : ' ');
+  return own ? [...new Set([...code.matchAll(/\bGD\.Features\.(\w+)/g)].map(m => m[1]))].filter(n => n !== own) : [];
+}
+const OTHER_CASES = [ // [file, text, is it reported?]
+  [F + 'Tests~/ToyTests.cs', 'using GD.Features.Trade.Sim;', 1], [F + 'Tests~/ToyTests.cs', 'var x = new GD.Features.Trade.Sim.Purse();', 1],
+  [F + 'Tests~/ToyTests.cs', 'using GD.Features.Toy.Sim;', 0], [F + 'Tests~/ToyTests.cs', '// as GD.Features.Trade does', 0],
+  [F + 'View/Tests/ToyViewTests.cs', 'using GD.Features.Hud.View;', 0], ['game/Assets/_Game/App/Sim/Tests~/AllTests.cs', 'using GD.Features.Trade.Sim;', 0],
+];
+
 module.exports = () => {
   for (const [file, line, stop] of GUARD_CASES)
     if (!!problems(file, line).length !== !!stop) bad.push(`tools/guard.js: "${line}" in ${file} should be ${stop ? 'stopped' : 'let through'}`);
   TEST_CASES.forEach(([files, reported], i) => {
     if (!!untested(Object.keys(files), f => files[f]).length !== !!reported) bad.push(`tools/check/game.js: test case ${i + 1} should ${reported ? '' : 'not '}report an untested feature`);
   });
+  for (const [file, text, reported] of OTHER_CASES)
+    if (!!others(file, text).length !== !!reported) bad.push(`tools/check/game.js: "${text}" in ${file} should ${reported ? '' : 'not '}be reported as another feature`);
+  for (const f of repoFiles().filter(f => /\/Features\/[^/]+\/Tests~\/.*\.cs$/.test(f)))
+    for (const n of others(f, read(path.join(root, f)))) bad.push(`${f} uses the feature ${n}: a feature's tests use only their own (move it to game/Assets/_Game/App/Sim/Tests~/)`);
   for (const f of untested(repoFiles(), f => read(path.join(root, f))))
     bad.push(`game/Assets/_Game/Features/${f} has no test (Tests~/ for the Sim, View/Tests/ for the View)`);
 };

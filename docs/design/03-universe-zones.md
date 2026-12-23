@@ -4,7 +4,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 
 ![System map](../../design/renders/gdd/map-system.webp)
 ![Galaxy map](../../design/renders/gdd/map-galaxy.webp)
-![Earth Station](../../design/renders/spec/station_disc_top.webp)
+![Earth Station](../../design/renders/spec/station_hoop_top.webp)
 
 ## Built
 ### Systems
@@ -27,7 +27,7 @@ The universe, Sol, the Map screen, zones, pilots, enemies and stations. Numbers:
 - **Set course** on the Map's card of a system flies the ship to the arc that faces the first system of the way there: the nearest point of the arc whose straight way keeps off the star (`JumpFeature.CourseTo`). It works without a drive; the card then says "No jump drive yet. Earth sends none.". Dimmed when no arc of your system leads that way.
 
 ### Earth Station
-- One station (`systems.json`, model `station_disc`, 105 cells across); ships fly over it, never bump into it. Its dock (a landing disc, half the station's size) shows the Trade and Garage buttons.
+- One station (`systems.json`, model `station_hoop`, 105 cells across); ships fly over it, never bump into it. Anywhere over it a ship is docked, and the Trade and Garage buttons show.
 - Docking: fly over it. A ship lost in a fight wakes here.
 - **Safe zone:** round every station (Core's `Dock`), `combat.safeMargin` beyond its own circle: no beam burns from or into it, a press on Fire there focuses the ship but is refused ("Weapons locked: station safe zone" at the top for `beam.lockedSeconds`), and an enemy hunting you stops at its rim and goes back to patrol (Frontier: calm until hit again).
 
