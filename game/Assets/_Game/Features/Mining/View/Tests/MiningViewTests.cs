@@ -43,11 +43,11 @@ namespace GD.Features.Mining.View.Tests
         }
 
         [TestCase(2), TestCase(3), TestCase(4)]
-        public void ARockIsAsWideAsItsCellsAndItsThreeVeinMaterialsGlowInIronsColour(int cells)
+        public void ARockIsAsWideAsItsCellsAndItsThreeVeinMaterialsGlowInTheOresColour(int cells)
         {
-            var iron = Resource.Find(GameData.Load(), "iron");
-            ColorUtility.TryParseHtmlString(iron.Color, out var glow);
-            var rock = RockView.Create(1, Set().Find($"ore_{iron.Look}_{cells}"), glow, Set().Find("piece_ore"), new GameObject[0]);
+            var cobalt = Resource.Find(GameData.Load(), "cobalt");
+            ColorUtility.TryParseHtmlString(cobalt.Color, out var glow);
+            var rock = RockView.Create(1, Set().Find($"ore_{cobalt.Look}_{cells}"), glow, Set().Find("piece_ore"), new GameObject[0]);
             var size = ModelParts.BoundsOf(rock.Root.gameObject).size;
             Assert.AreEqual(cells, Mathf.Max(size.x, size.z), 0.1f, "2, 3 or 4 cells across (docs/design/02-resources.md)");
             var seen = 0;
@@ -56,13 +56,13 @@ namespace GD.Features.Mining.View.Tests
                 {
                     if (!m || !m.name.StartsWith("vein")) continue;
                     var e = m.GetColor("emissiveFactor");
-                    Assert.Greater(e.r, e.b * 2f, $"{m.name} glows orange-red like iron, not white");
+                    Assert.Greater(e.b, e.r * 2f, $"{m.name} glows blue like cobalt, not white");
                     seen++;
                 }
             Assert.GreaterOrEqual(seen, 3, "vein, vein_hot and vein_dark are all on the model");
         }
 
-        [TestCase("cryonite"), TestCase("voidglass"), TestCase("nexium")]
+        [TestCase("iron"), TestCase("cryonite"), TestCase("pyrax"), TestCase("voidglass"), TestCase("nexium")]
         public void ARocksOwnLightGoesOutWithItsVeinsAndOnlyOnTheRockThatIsTaken(string ore)
         {
             var r = Resource.Find(GameData.Load(), ore);

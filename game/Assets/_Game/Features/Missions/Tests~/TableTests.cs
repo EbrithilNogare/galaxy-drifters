@@ -54,7 +54,7 @@ namespace GD.Features.Missions.Tests
         {
             var s = Plan(On(), "m");
             Assert.That(s.Things[s.Next].Kind, Is.EqualTo(TableKind.Rock));
-            Assert.That(s.Things[s.Next].Model, Is.EqualTo("ore_cubic_3"));
+            Assert.That(s.Things[s.Next].Model, Is.EqualTo("ore_boulder_3"));
             Assert.That(s.NextWords, Is.EqualTo("Mine 115 Iron"));
             Assert.That(s.Things[s.Final].Name, Is.EqualTo("Earth Station"));
             var full = Plan(On(), "m", held: 115);

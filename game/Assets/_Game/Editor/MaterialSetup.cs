@@ -98,9 +98,11 @@ namespace GD.EditorTools
             D("toon_bands", "Toon Bands", "Stylised", "flat light bands, a highlight and a rim; plain colour", "Toon", ""),
 
             // ore rocks (art/ores.py): a model's material of the same name becomes this one (LookSetup.Materials); one ore each, in its colour
+            D("ore_lava", "Molten Iron", "Ore", "Iron: a black crust over red-hot metal that slowly moves", "Lava", "_Crust=#17151a;_Hot=1.750 0.132 0.005;_Core=2.402 0.774 0.425;_Scale=0.9;_Width=0.18;_Pools=0.5;_Speed=0.4"),
             D("ore_copper", "Native Copper", "Ore", "bare copper, grown like a tree", "Metal", "_Color=#c9794a;_Metal=0.85;_Smooth=0.7;_Brush=0.3;_BrushScale=8;_Iri=0;_IriScale=1.3"),
             D("ore_comb", "Comb Rim", "Ore", "the dull gold rims of Aurelite's cells", "Metal", "_Color=#6e5a34;_Metal=0.85;_Smooth=0.4;_Brush=0.2;_BrushScale=8;_Iri=0;_IriScale=1.3"),
             D("ore_ice", "Blue Ice", "Ore", "Cryonite: frosted ice, every facet its own depth", "Crystal", "_Light=#53acfb;_Deep=#034075;_Glint=0.483 0.979 1.559;_Facets=2;_Frost=0.75"),
+            D("ore_glass", "Fire Glass", "Ore", "Pyrax: black volcanic glass with green sparks in it", "Void", "_Body=#080c06;_Star=0.996 2.379 0.355;_Nebula=0.115 0.694 0.000;_Rim=0.196 1.190 0.000;_Density=0.25;_Speed=1"),
             D("ore_void", "Void Glass", "Ore", "Voidglass: black glass with stars in it", "Void", "_Body=#0a0612;_Star=1.549 0.554 2.379;_Nebula=0.359 0.004 0.885;_Rim=0.599 0.007 1.474;_Density=0.25;_Speed=1"),
             D("ore_core", "Nexium Core", "Ore", "the light that holds a Nexium rock together", "Plasma", "_Inner=0.191 1.800 0.466;_Outer=0.001 0.725 0.056;_Scale=1.3;_Speed=1.2;_Core=0.8;_SrcBlend=1;_DstBlend=0;_ZWrite=1"),
         };

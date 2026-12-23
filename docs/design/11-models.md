@@ -38,9 +38,11 @@ Only the player's ship keeps its decks in memory; NPC ships are drawn from outsi
   - Copper **Copper tree** (`ore_tree_*`): a small stone, short copper trees all round it, green-blue tips;
   - Aurelite **Honeycomb** (`ore_comb_*`): hexagon cells with gold rims, most full of light, some empty;
   - Cryonite **Blue ice** (`ore_ice_*`): a few big frosted blocks, small stones frozen in;
-  - Voidglass **Black glass knives** (`ore_knives_*`): long blades with stars in them round a hot heart;
+  - Iron **Molten boulder** (`ore_boulder_*`): a black crust over red-hot metal that slowly moves, smaller lumps melted into its side;
+  - Pyrax **Black glass knives** (`ore_knives_*`): long blades of volcanic glass with green sparks round a hot heart;
+  - Voidglass **The held eye** (`ore_eye_*`): a smooth ball of black glass with a sky of its own, held by stone claws;
   - Nexium **Held together by light** (`ore_burst_*`): shells of a broken stone round a ball of light.
-- Still by tier, until the user picks theirs (`art/rocks.py`): Iron and Cobalt **Cubic** (`ore_cubic_*`: intergrown blocks, every third one ore), Rose Quartz and Titanium **Crack nodes** (`ore_nodes_*`: thin ore cracks, crystals where they meet), Pyrax **Basalt columns** (`ore_basalt_*`: packed hexagonal columns, a quarter of them ore).
+- Still by tier, until the user picks theirs (`art/rocks.py`): Cobalt **Cubic** (`ore_cubic_*`: intergrown blocks, every third one ore), Rose Quartz and Titanium **Crack nodes** (`ore_nodes_*`: thin ore cracks, crystals where they meet).
 - A model's material named like a row of `Editor/MaterialSetup.cs` (`basalt`, `ore_*`) becomes that shader material (`LookSetup.Materials`), shared by all rocks; after a new row run `MaterialSetup.Run`, then `LookSetup.Materials`.
 - Three plain stones (`stone_a/b/c`) are what a picked-up rock breaks into.
 - Ore piece: a crystal shard (0.3 cell) that flies to the ship.

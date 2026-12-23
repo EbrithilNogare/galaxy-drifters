@@ -23,7 +23,7 @@
     "things": [
       { "model": "nano", "at": [0, 0, 0], "pin": "origin", "yaw": 270 },
       { "model": "prop:bay", "at": [0, -0.45, 0], "yaw": 270, "size": 2.6, "move": [0.2, 0.9] },
-      { "model": "ore_cubic_4", "at": [3.0, -3.8, -0.4], "size": 3.2, "spin": 6, "tilt": 160, "tint": "#c83408" },
+      { "model": "ore_boulder_4", "at": [3.0, -3.8, -0.4], "size": 3.2, "spin": 6, "tilt": 160, "tint": "#c83408" },
       { "model": "piece_ore", "at": [2.4, -3.2, -0.4], "to": [0, -0.5, 0], "move": [0.8, 2], "size": 0.55, "count": 9, "stagger": 0.17, "scatter": 1.3, "spin": 200, "tint": "#c83408" }
     ] },
   { "id": "shop", "shows": "The station, a crate, a module slides into the grid", "line": "Sell the ore, buy a module, fit it where it fits.", "seconds": 3.4,

@@ -1,5 +1,5 @@
 # Ore rocks drawn for their ore (the user's stars of #358): ore_<look>_<cells>, 2 / 3 / 4 cells across, a richer rock has more of everything.
-# tree = Copper, comb = Aurelite, ice = Cryonite, knives = Voidglass, burst = Nexium (data/resources.json `look`). 1 unit = 1 grid cell.
+# boulder = Iron, tree = Copper, comb = Aurelite, ice = Cryonite, knives = Pyrax, eye = Voidglass, burst = Nexium (data/resources.json `look`). 1 unit = 1 grid cell.
 # Slots vein / vein_hot / vein_dark glow in the ore's colour (the game's tint) and go dark at a pickup; basalt and ore_* are shader materials of the game (Editor/MaterialSetup.cs).
 import math, random
 from mathutils import Vector as V, Matrix
@@ -18,6 +18,11 @@ def limb(b, p, q, w0, w1, m, cap):
     r = [[b.vert(frame(q - p, c) @ V((w * math.cos(pi / 2 * k), w * math.sin(pi / 2 * k), 0))) for k in range(4)] for c, w in ((p, w0), (q, w1))]
     for k in range(4): j = (k + 1) % 4; b.face((r[0][k], r[0][j], r[1][j], r[1][k]), m)
     b.face(r[1], cap)
+
+def boulder(b, r, size):
+    """A melted lump and smaller ones it has caught, one skin of crust and glow over all of them."""
+    lump(b, 1.35, 81, 'ore_lava', (1.08, .86, .68), .1, sub=3)
+    for a, q, s in ((-.45, .95, .98), (2.15, 1.12, .66), (3.75, 1.2, .42))[:size - 1]: lump(b, s, int(s * 100), 'ore_lava', (1, .92, .72), .13, (q * math.cos(a), q * math.sin(a), 0), cut=-.45)
 
 def tree(b, r, size):
     lump(b, .58, 12, 'basalt', (1, .95, .6), cut=-.3)
@@ -61,9 +66,19 @@ def knives(b, r, size):
             m = c * (.25 + t * ln * .85) + V((0, 0, .2 + 1.15 * t * (1.25 - t * .75) * (.6 + .5 * (k % 2)))); w *= f
             P.append([b.vert(m - s * w), b.vert(m + V((0, 0, .09 * (1 - t) + .01))), b.vert(m + s * w), b.vert(m - V((0, 0, .16 * (1 - t) + .01)))])
         for i in range(3):
-            for q in range(4): j = (q + 1) % 4; b.face((P[i][q], P[i][j], P[i + 1][j], P[i + 1][q]), 'vein' if q == 1 and i > 0 and k % 2 else 'ore_void')
+            for q in range(4): j = (q + 1) % 4; b.face((P[i][q], P[i][j], P[i + 1][j], P[i + 1][q]), 'vein' if q == 1 and i > 0 and k % 2 else 'ore_glass')
         b.face(P[3], 'vein')
     lump(b, .56, 104, 'vein_hot', (1, .9, .8), c=(0, 0, .42), sub=1)
+
+def eye(b, r, size):
+    """A smooth ball of black glass in a stone cup, held by claws; a richer one shows more light round the ball."""
+    b.smooth = 16; n = {2: 4, 3: 5, 4: 6}[size]; w = {2: 1.12, 3: 1, 4: .92}[size]     # the ball smooth, the stone still in facets
+    b.ico(3, .86, lambda c, n, i: 'ore_void', seed=1, center=(0, 0, .45)); lump(b, 1.2, 111, 'basalt', (1, 1, .45), cut=-.3)
+    b.lathe((0, 0, .2), (0, 0, .34), [(0, .93), (.5, 1.0 + .05 * (size - 2)), (1, .93)], 14, 'vein')
+    for k in range(n):
+        a = 2 * pi * k / n + .3 + r.uniform(-.12, .12); c = V((math.cos(a), math.sin(a), 0)); P = [c, c * 1.42 + V((0, 0, .45)), c * 1.12 + V((0, 0, 1.08)), c * .58 + V((0, 0, 1.4))]
+        for i, (r0, r1) in enumerate(((.36, .29), (.29, .19), (.19, .03))): limb(b, P[i], P[i + 1], r0 * w, r1 * w, 'basalt', 'vein_hot' if i == 2 and size == 4 else 'basalt')
+        if size > 2: limb(b, c * .95 + V((0, 0, .2)), c * 1.0 + V((0, 0, .62)), .16 * w, .02, 'vein', 'vein')
 
 def burst(b, r, size):
     b.ico(2, .84, lambda c, n, i: 'ore_core', jitter=.06, seed=3, center=(0, 0, .15)); n = {2: 8, 3: 11, 4: 15}[size]; f = math.sqrt(11 / n)
@@ -81,5 +96,5 @@ def fitted(shape, size, seed):
         b.anchor('pickup', (0, 0, max(v[2] for v in b.v[first:])))
     return f
 
-for look, seed in (('tree', 31), ('comb', 73), ('ice', 80), ('knives', 101), ('burst', 122)):
+for look, seed in (('boulder', 81), ('eye', 111), ('tree', 31), ('comb', 73), ('ice', 80), ('knives', 101), ('burst', 122)):
     for size in (2, 3, 4): draw('ore_%s_%d' % (look, size), 'rock', fitted(globals()[look], size, seed + size), allow_clip=True)

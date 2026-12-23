@@ -17,6 +17,7 @@ namespace GD.Features.Mining.View
         static readonly (string slot, string[] colours)[] Lit =
         {
             ("ore_ice", new[] { "_Light", "_Deep", "_Glint" }), ("ore_void", new[] { "_Star", "_Nebula", "_Rim" }), ("ore_core", new[] { "_Inner", "_Outer" }),
+            ("ore_lava", new[] { "_Hot", "_Core" }), ("ore_glass", new[] { "_Star", "_Nebula", "_Rim" }),
         };
 
         readonly int id;

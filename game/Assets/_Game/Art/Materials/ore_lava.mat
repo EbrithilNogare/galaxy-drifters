@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ore_lava
+  m_Shader: {fileID: 4800000, guid: 6cb84df203a90d34583f788a501219e7, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Cull: 0
+    - _Pools: 0.5
+    - _Scale: 0.9
+    - _Speed: 0.4
+    - _Width: 0.18
+    m_Colors:
+    - _Core: {r: 2.402, g: 0.774, b: 0.425, a: 1}
+    - _Crust: {r: 0.09019608, g: 0.08235294, b: 0.101960786, a: 1}
+    - _Hot: {r: 1.75, g: 0.132, b: 0.005, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

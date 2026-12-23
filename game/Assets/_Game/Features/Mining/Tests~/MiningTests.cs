@@ -51,7 +51,7 @@ namespace GD.Features.Mining.Tests
         public void ARockOfAMineralWithoutALookIsRefusedNotLeftInvisible()
         {
             var files = AppSimTests.RepoFiles();
-            files["resources"] = Replaced(files["resources"], ",\"look\":\"cubic\"", "");
+            files["resources"] = Replaced(files["resources"], ",\"look\":\"boulder\"", "");
             var data = GD.Data.DataSet.Load(files, FeatureList.Topics());
             var e = Assert.Throws<GD.Data.DataException>(() => NewGame.Create(1, data, out _));
             Assert.That(e.Message, Does.Contain("rocks.json").And.Contain("iron").And.Contain("look"));

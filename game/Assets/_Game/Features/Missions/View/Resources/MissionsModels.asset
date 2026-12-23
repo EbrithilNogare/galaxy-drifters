@@ -48,6 +48,8 @@ MonoBehaviour:
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail
     model: {fileID: -581584077046468710, guid: eb7ee419604044c45b6add4d25426454, type: 3}
+  - id: ore_boulder_3
+    model: {fileID: -2206958473226140392, guid: 53c0be774e3de4f47940dabec91b8b58, type: 3}
   - id: ore_cubic_3
     model: {fileID: 8009605340600516036, guid: 7ded1525d93effd40b46591b303bd9d3, type: 3}
   - id: ore_tree_3
@@ -58,9 +60,9 @@ MonoBehaviour:
     model: {fileID: 6198869000585887959, guid: bdcfcf1e1aeab4ff0e5e16e06ddcf9ec, type: 3}
   - id: ore_ice_3
     model: {fileID: 5227249099390458827, guid: 2bc83dfc5cfd23599c4d4316c84732d4, type: 3}
-  - id: ore_basalt_3
-    model: {fileID: 817332252769598370, guid: 4452529c176ce459eb10708cfe920f33, type: 3}
   - id: ore_knives_3
     model: {fileID: 5301874296547380620, guid: 220dce5b288bc9d142714f56806f1f21, type: 3}
+  - id: ore_eye_3
+    model: {fileID: -7833581183215060120, guid: 6a3ce204d36c7d143bc111a3c65c674f, type: 3}
   - id: ore_burst_3
     model: {fileID: -7588172960860413935, guid: b127f8af4b4a1e14e570b2fef3cb9664, type: 3}

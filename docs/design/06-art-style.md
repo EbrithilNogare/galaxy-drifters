@@ -4,7 +4,7 @@ How the world looks and how every 3D model is made: rules, palette, the ship rec
 
 ![Nano](../../design/renders/spec/nano_q.webp)
 ![Nano deck 1, inside](../../design/renders/spec/nano_inside_top.webp)
-![Rock and ore](../../design/renders/spec/ore_cubic_3_top.webp)
+![Rock and ore](../../design/renders/spec/ore_boulder_3_top.webp)
 
 ## Built
 ### The idea

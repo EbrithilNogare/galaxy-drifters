@@ -1,5 +1,5 @@
 # Rocks: ore rocks, plain stones, ore pieces (docs/design/11-models.md -> Rocks and ore). 1 unit = 1 grid cell.
-# Ore rocks, the looks without a pick yet: ore_<look>_<cells> in 2 / 3 / 4 cells: cubic, nodes, basalt (data/resources.json `look`; the picked ones: ores.py).
+# Ore rocks, the looks without a pick yet: ore_<look>_<cells> in 2 / 3 / 4 cells: cubic, nodes (data/resources.json `look`; the picked ones: ores.py).
 # The camera is about 24 degrees off straight down, so the lumps are domes cut flat a little under their middle: the budget goes on top.
 import math, random
 import bmesh
@@ -12,7 +12,7 @@ def lump(b, c, r, scale, seed, mats=('rock', 'rock_dark', 'rock_light')):
     b.smooth = 0                      # nature is faceted (11-models.md): a lump keeps its flat faces, smooth by angle would make it a blob
     b.ico(2, r, lambda ctr, n, i: mats[1] if n.z < -.2 else (mats[2] if rnd.random() < .12 else mats[0]), jitter=.18, scale=scale, seed=seed, center=c)
 
-# ---- Cubic: intergrown tumbled blocks, every third one ore (Iron). Ore blocks: `vein` sides (every other one `vein_dark`),
+# ---- Cubic: intergrown tumbled blocks, every third one ore (Cobalt). Ore blocks: `vein` sides (every other one `vein_dark`),
 # `vein_hot` top; stone blocks: `rock` / `rock_dark` sides, a few `rock_light` tops. The game sets the three vein colours.
 def cube(b, M, e, ore, k):
     h = e / 2; old = b.T; b.T = old @ M
@@ -142,38 +142,8 @@ def nodes(size, seed):
         b.anchor('pickup', (0, 0, top))
     return f
 
-# ---- Basalt columns (tier 4): packed hexagonal columns, tallest in the middle, a quarter of them ore with glowing tops.
-def basalt(size, seed):
-    def f(b):
-        b.smooth = 0
-        rnd = random.Random(seed); d = .145 * size; cols = []
-        for j in range(-4, 5):
-            for i in range(-4, 5):
-                x, y = (i + (j % 2) * .5) * d, j * d * .866
-                q = (x / (.5 * size)) ** 2 + (y / (.42 * size)) ** 2
-                if q < 1: cols.append((x, y, q))
-        ore = set(rnd.sample(range(len(cols)), max(3, len(cols) // 4)))
-        top = 0
-        for n, (x, y, q) in enumerate(cols):
-            h = (.08 + .32 * math.sqrt(1 - q)) * size * rnd.uniform(.75, 1.1)
-            if n in ore: column(b, x, y, d * .5, -.12 * size, h + .06 * size, .015 * size, lambda i: 'vein' if i % 2 else 'vein_dark', 'vein_hot')
-            else: column(b, x, y, d * .52, -.12 * size, h, .012 * size, lambda i: 'rock' if i % 3 else 'rock_dark', 'rock_light' if rnd.random() < .3 else 'rock')
-            top = max(top, h + .06 * size)
-        b.anchor('pickup', (0, 0, top))
-    return f
-
-def column(b, x, y, r, z0, z1, inset, side, top):
-    """One hexagonal column, its top a little smaller (sloped sides); side(i) paints side i."""
-    ang = [math.pi / 6 + k * math.pi / 3 for k in range(6)]
-    lo = [b.vert((x + r * math.cos(a), y + r * math.sin(a), z0)) for a in ang]
-    hi = [b.vert((x + (r - inset) * math.cos(a), y + (r - inset) * math.sin(a), z1)) for a in ang]
-    b.face(lo[::-1], 'rock_dark'); b.face(hi, top)
-    for i in range(6):
-        j = (i + 1) % 6; b.face((lo[i], lo[j], hi[j], hi[i]), side(i))
-
 for size, seed in ((2, 52), (3, 61), (4, 77)):
     draw('ore_nodes_%d' % size, 'rock', nodes(size, seed), allow_clip=True)    # nuggets sunk into the lump
-    draw('ore_basalt_%d' % size, 'rock', basalt(size, seed + 3), allow_clip=True)           # columns packed into each other
 
 def stone(size, seed, scale):
     return lambda b: lump(b, (0, 0, 0), size / 2, scale, seed)

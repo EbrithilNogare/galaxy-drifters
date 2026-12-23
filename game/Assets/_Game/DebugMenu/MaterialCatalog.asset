@@ -134,6 +134,10 @@ MonoBehaviour:
     note: flat light bands, a highlight and a rim; plain colour
     material: {fileID: 2100000, guid: a2eab656b9975324192f1bc4d5d9d86b, type: 2}
   - group: Ore
+    name: Molten Iron
+    note: 'Iron: a black crust over red-hot metal that slowly moves'
+    material: {fileID: 2100000, guid: 5ff131f9a2e10c746aa458f1e31e889e, type: 2}
+  - group: Ore
     name: Native Copper
     note: bare copper, grown like a tree
     material: {fileID: 2100000, guid: e92ec6a7dcb48764288e3ca574a3c84b, type: 2}
@@ -145,6 +149,10 @@ MonoBehaviour:
     name: Blue Ice
     note: 'Cryonite: frosted ice, every facet its own depth'
     material: {fileID: 2100000, guid: 42060c29f91883d42b0b0102d3931144, type: 2}
+  - group: Ore
+    name: Fire Glass
+    note: 'Pyrax: black volcanic glass with green sparks in it'
+    material: {fileID: 2100000, guid: f7b2324804f1582489fcdb56c5276b5a, type: 2}
   - group: Ore
     name: Void Glass
     note: 'Voidglass: black glass with stars in it'

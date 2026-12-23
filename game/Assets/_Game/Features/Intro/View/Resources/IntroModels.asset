@@ -20,8 +20,8 @@ MonoBehaviour:
     model: {fileID: -5562591347090477334, guid: f60ba5ec369a9024ba56b84ad6351037, type: 3}
   - id: robot_drone
     model: {fileID: 5904754469933959345, guid: 17e9c5727431f4fcc8f687e77c80e7c1, type: 3}
-  - id: ore_cubic_4
-    model: {fileID: 2313827925508073275, guid: 5039085203b270a498f4834c7bf8ac65, type: 3}
+  - id: ore_boulder_4
+    model: {fileID: 5414648617705749431, guid: 8a49e7a3b11eb6541aff71b29245f03a, type: 3}
   - id: piece_ore
     model: {fileID: -8184944825322100456, guid: c30a2a51f1b35e14bb8896b035accfd6, type: 3}
   - id: module_cargo_1x1

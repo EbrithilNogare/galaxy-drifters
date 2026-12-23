@@ -1949,7 +1949,7 @@ window.GDD_DATA = {
      ]
     },
     {
-     "model": "ore_cubic_4",
+     "model": "ore_boulder_4",
      "at": [
       3,
       -3.8,
@@ -5442,7 +5442,7 @@ window.GDD_DATA = {
    "tier": 1,
    "real": true,
    "color": "#f04a10",
-   "look": "cubic"
+   "look": "boulder"
   },
   {
    "id": "cobalt",
@@ -5505,7 +5505,7 @@ window.GDD_DATA = {
    "tier": 4,
    "real": false,
    "color": "#70fe04",
-   "look": "basalt"
+   "look": "knives"
   },
   {
    "id": "voidglass",
@@ -5514,7 +5514,7 @@ window.GDD_DATA = {
    "tier": 4,
    "real": false,
    "color": "#a816fd",
-   "look": "knives"
+   "look": "eye"
   },
   {
    "id": "nexium",
