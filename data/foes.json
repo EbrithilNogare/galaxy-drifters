@@ -6,6 +6,8 @@
   { "id": "maxf",   "name": "Wakeful leader",    "color": "#ff5a4f", "shield": 500, "dps": 150, "antimatter": 8, "guns": ["heavy", "heavy", "heavy", "heavy", "laser", "laser"], "keep": 0.7 },
   { "id": "krett_scout", "class": "micro", "name": "Krett scout", "color": "#8ce0c8", "hull": 200, "shield": 0, "dps": 20, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.3, "pack": "krett", "callSeconds": 12 },
   { "id": "krett_warship", "class": "bigs", "name": "Krett warship", "color": "#8ce0c8", "hull": 1000, "shield": 0, "dps": 70, "antimatter": 3, "guns": ["laser", "laser", "laser", "laser"], "hullGuns": true, "keep": 0.6, "pack": "krett", "callSeconds": 12 },
+  { "id": "wenna_scout", "class": "micro", "name": "Wenna sniper", "color": "#d8b0f0", "hull": 180, "shield": 0, "silk": 120, "dps": 16, "reach": 900, "antimatter": 1, "guns": ["laser"], "hullGuns": true, "keep": 0.95, "pack": "wenna" },
+  { "id": "wenna_warship", "class": "bigs", "name": "Wenna warship", "color": "#d8b0f0", "hull": 800, "shield": 0, "silk": 400, "dps": 60, "reach": 900, "antimatter": 3, "guns": ["heavy", "heavy"], "hullGuns": true, "keep": 0.9, "pack": "wenna" },
   { "id": "oru",    "class": "maxf", "name": "Oru",           "color": "#ff5a4f", "boss": true, "hull": 2700, "shield": 180, "dps": 130, "guns": ["heavy", "heavy", "heavy", "heavy", "laser", "laser"], "keep": 0.7 },
   { "id": "quiet",  "class": "max",  "name": "The Quiet One", "color": "#e04fc0", "boss": true, "hull": 3000, "shield": 200, "dps": 120, "guns": ["heavy", "heavy", "heavy", "heavy"], "keep": 0.7 },
   { "id": "drone",  "class": "nano", "name": "Hush drone",    "color": "#e04fc0", "shield": 0,   "dps": 8,   "guns": ["laser"] },

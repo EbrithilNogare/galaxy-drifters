@@ -111,6 +111,10 @@ namespace GD.Features.Combat.Sim
         /// <summary>Its HP when it is not its class's hull (the key "hull": a boss; 0 when the entry has none).</summary>
         public float Hull { get; }
         public float Shield { get; }
+        /// <summary>Silk round the hull instead of a shield, points (the key "silk"; <see cref="Fighter.Silk"/>).</summary>
+        public float Silk { get; }
+        /// <summary>How far its guns reach, pixels (the key "reach"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.LaserRange"/>). A sniper has one.</summary>
+        public float Reach { get; }
         public float Dps { get; }
         public string[] Guns { get; }
         /// <summary>How far it sees, pixels (the key "sensors"; 0 when the entry has none: data/combat.json's <see cref="CombatTuning.SensorRange"/>).</summary>
@@ -143,6 +147,11 @@ namespace GD.Features.Combat.Sim
             if (Color.Length != 7 || Color[0] != '#') throw f.Bad("color", $"is \"{Color}\", must be #rrggbb"); Dps = f.Float("dps"); Guns = f.Strings("guns");
             if (Shield < 0 || Shield > 100000) throw f.Bad("shield", $"is {Shield}, must be 0 to 100000");
             if (Dps < 0 || Dps > 100000) throw f.Bad("dps", $"is {Dps}, must be 0 to 100000");
+            if (f.Has("silk")) Silk = f.Float("silk");
+            if (!(Silk >= 0 && Silk <= 100000)) throw f.Bad("silk", $"is {Silk}, must be 0 to 100000");
+            if (Silk > 0 && Shield > 0) throw f.Bad("silk", $"is set beside a shield: a ship has one or the other");
+            if (f.Has("reach")) Reach = f.Float("reach");
+            if (f.Has("reach") && !(Reach >= 1 && Reach <= 2000)) throw f.Bad("reach", $"is {Reach}, must be 1 to 2000");
             if (f.Has("hull")) Hull = f.Float("hull");
             if (f.Has("hull") && !(Hull >= 1 && Hull <= 1000000)) throw f.Bad("hull", $"is {Hull}, must be 1 to 1000000");
             if (f.Has("sensors")) Sensors = f.Float("sensors");

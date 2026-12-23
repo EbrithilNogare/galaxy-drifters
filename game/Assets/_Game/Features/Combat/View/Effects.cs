@@ -44,6 +44,13 @@ namespace GD.Features.Combat.View
         /// <summary>Bursting ships seen now.</summary>
         public int Bursting => explosions.Alive;
 
+        /// <summary>The colour of a torn thread, and whether what covers that ship is silk (null: nobody's is): a hit on silk tears threads off, no bubble shows.</summary>
+        static readonly Color ThreadColor = new Color(.85f, .69f, .94f);
+        public System.Func<int, bool> Silken;
+
+        /// <summary>Threads that tore: they fly off and fade.</summary>
+        public void Tear(Vector3 at, float radius, int threads, float now) => Fling(threads * 5, 3f, 9f, .5f, 1.1f, .3f, Sparks.Shape.Streak, at + Vector3.up * radius * .3f, now / Simulation.TickRate, ThreadColor);
+
         public Effects(Transform parent, BeamLook look)
         {
             this.parent = parent; this.look = look;
@@ -82,7 +89,12 @@ namespace GD.Features.Combat.View
             trail.Last = t;
             var flick = beams.Flicker(t, shooter);
             var perp = new Vector3(-outward.z, 0f, outward.x);
-            if (onShield)
+            if (onShield && Silken != null && Silken(target))
+            {
+                bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * 0.7f, 0f, ThreadColor * 0.6f);
+                Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.4f, Sparks.Shape.Streak, ThreadColor, t);
+            }
+            else if (onShield)
             {
                 bits.Emit(Sparks.Shape.Dot, at, Vector3.zero, t, 0.07f, look.ShieldFlare * (0.8f + 0.3f * flick), 0f, shieldColor * 0.7f);
                 Scatter(ref trail.Sparks, look.ShieldSparks, dt, at, outward, perp, 1.0f, Sparks.Shape.Streak, Color.Lerp(shieldColor, Color.white, 0.45f), t);

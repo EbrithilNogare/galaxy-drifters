@@ -862,6 +862,20 @@ window.GDD_DATA = {
    "model": "krett_warship"
   },
   {
+   "id": "wenna-scout",
+   "class": "micro",
+   "foe": "wenna_scout",
+   "kind": "crew",
+   "model": "wenna_scout"
+  },
+  {
+   "id": "wenna-warship",
+   "class": "bigs",
+   "foe": "wenna_warship",
+   "kind": "crew",
+   "model": "wenna_warship"
+  },
+  {
    "id": "mining-midt",
    "class": "midt",
    "kind": "crew",
@@ -1013,6 +1027,43 @@ window.GDD_DATA = {
    "keep": 0.6,
    "pack": "krett",
    "callSeconds": 12
+  },
+  {
+   "id": "wenna_scout",
+   "class": "micro",
+   "name": "Wenna sniper",
+   "color": "#d8b0f0",
+   "hull": 180,
+   "shield": 0,
+   "silk": 120,
+   "dps": 16,
+   "reach": 900,
+   "antimatter": 1,
+   "guns": [
+    "laser"
+   ],
+   "hullGuns": true,
+   "keep": 0.95,
+   "pack": "wenna"
+  },
+  {
+   "id": "wenna_warship",
+   "class": "bigs",
+   "name": "Wenna warship",
+   "color": "#d8b0f0",
+   "hull": 800,
+   "shield": 0,
+   "silk": 400,
+   "dps": 60,
+   "reach": 900,
+   "antimatter": 3,
+   "guns": [
+    "heavy",
+    "heavy"
+   ],
+   "hullGuns": true,
+   "keep": 0.9,
+   "pack": "wenna"
   },
   {
    "id": "oru",
@@ -3130,6 +3181,41 @@ window.GDD_DATA = {
    ]
   },
   {
+   "id": "wenna_scout",
+   "drops": [
+    {
+     "resource": "scrap",
+     "min": 0,
+     "max": 2
+    },
+    {
+     "resource": "silk",
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "wenna_warship",
+   "drops": [
+    {
+     "resource": "boards",
+     "min": 4,
+     "max": 7
+    },
+    {
+     "resource": "lens",
+     "min": 4,
+     "max": 6
+    },
+    {
+     "resource": "silk",
+     "min": 2,
+     "max": 2
+    }
+   ]
+  },
+  {
    "id": "oru",
    "drops": [
     {
@@ -3334,6 +3420,14 @@ window.GDD_DATA = {
     {
      "id": "akkra",
      "text": "Akkra"
+    },
+    {
+     "id": "wenna_scout",
+     "text": "Wenna sniper"
+    },
+    {
+     "id": "wenna_warship",
+     "text": "Wenna warship"
     },
     {
      "id": "krett_spire",
@@ -5043,6 +5137,54 @@ window.GDD_DATA = {
    "ore": "cryonite",
    "x": -420,
    "y": 70,
+   "rich": 2
+  },
+  {
+   "id": "kilns-3",
+   "system": "kilns",
+   "ore": "aurelite",
+   "x": 243,
+   "y": -226,
+   "rich": 2
+  },
+  {
+   "id": "kilns-4",
+   "system": "kilns",
+   "ore": "aurelite",
+   "x": 257,
+   "y": -236,
+   "rich": 2
+  },
+  {
+   "id": "kilns-5",
+   "system": "kilns",
+   "ore": "cryonite",
+   "x": 240,
+   "y": -243,
+   "rich": 2
+  },
+  {
+   "id": "kilns-6",
+   "system": "kilns",
+   "ore": "cryonite",
+   "x": 270,
+   "y": 214,
+   "rich": 2
+  },
+  {
+   "id": "kilns-7",
+   "system": "kilns",
+   "ore": "cryonite",
+   "x": 281,
+   "y": 205,
+   "rich": 2
+  },
+  {
+   "id": "kilns-8",
+   "system": "kilns",
+   "ore": "aurelite",
+   "x": 262,
+   "y": 201,
    "rich": 2
   },
   {
@@ -9226,8 +9368,52 @@ window.GDD_DATA = {
      "mute": 0.65
     }
    ],
-   "homes": [],
-   "cast": [],
+   "homes": [
+    {
+     "id": "web-south",
+     "x": 250,
+     "y": -230,
+     "radius": 20
+    },
+    {
+     "id": "web-north",
+     "x": 270,
+     "y": 210,
+     "radius": 18
+    }
+   ],
+   "cast": [
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-south"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-south"
+    },
+    {
+     "class": "bigs",
+     "kind": "crew",
+     "foe": "wenna_warship",
+     "home": "web-north"
+    },
+    {
+     "class": "micro",
+     "kind": "crew",
+     "foe": "wenna_scout",
+     "home": "web-north"
+    }
+   ],
    "encounters": []
   },
   {
@@ -10445,6 +10631,38 @@ window.GDD_DATA = {
    ],
    "sellShare": 0.5,
    "cellPrice": 50
+  }
+ ],
+ "webs": [
+  {
+   "id": "kilns-south",
+   "system": "kilns",
+   "x": 250,
+   "y": -230,
+   "radius": 30,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 3,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
+  },
+  {
+   "id": "kilns-north",
+   "system": "kilns",
+   "x": 270,
+   "y": 210,
+   "radius": 26,
+   "slow": 0.3,
+   "grip": 5,
+   "color": "#d8b0f0",
+   "seed": 8,
+   "free": [
+    "wenna_scout",
+    "wenna_warship"
+   ]
   }
  ],
  "xp": [

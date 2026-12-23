@@ -26,6 +26,8 @@ Focus, beams, shields, HP, wrecks and losing a ship. Numbers: `data/combat.json`
 1. **Shield** takes hits first and recharges also in combat. Once it reaches zero it waits `shieldPause` (5 s) before it recharges. It is invisible until hit.
 2. **HP** takes the rest. It repairs itself only outside combat (`combatSeconds`, 10 s after the last hit); Repair Bots make it faster. Single modules are never damaged.
 - Shield points and regen come from fitted Shield modules.
+- **Silk** (the Wenna, `silk` in `foes.json`; `View/Silk.cs`): lilac threads wound round the hull, always seen. They take the hits first, and fewer are left with every hit. Silk never recharges in a fight; after 10 s without a hit it is spun again in 3 s. Radiation does not touch it.
+- **Snipers** (`reach` in `foes.json`): the Wenna shoot from 45 cells, farther than any laser of yours, and keep that distance. Fly close.
 
 ### Wrecks and loot
 - A destroyed ship leaves a wreck. Click it: its loot (Scrap from the crew, the raider and the kiter, Boards and Lenses from the hunter, Cores and Relics from the leader) flies to you, the wreck breaks apart and fades. Salvage is kept apart from the cargo (`02-resources.md`).

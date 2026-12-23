@@ -36,6 +36,8 @@ MonoBehaviour:
     model: {fileID: 4314569946369733834, guid: a5a28c90a862053469926bd179b6bc53, type: 3}
   - id: astation_wenna
     model: {fileID: -1573825781418417552, guid: 3f1d96e96158132469693962130eac4e, type: 3}
+  - id: wenna_scout
+    model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
   - id: station_town
     model: {fileID: 7443119852997016418, guid: 6e346c2154ce43547a8c289c1462a378, type: 3}
   - id: station_snail

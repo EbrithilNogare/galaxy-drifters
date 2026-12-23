@@ -35,7 +35,7 @@ namespace GD.Features.Combat.View
             var color = Mark(sim, id, fighters);
             var bars = id == focused;
             if (foes.TryGetValue(cls ?? "", out var kind) && kind.Pack != null && !Speaks(sim, id, kind, fighters, out name)) return;   // one name for a pack: three would write over each other
-            marks.Label(id, model.position, ship.Reach, name, TagOf(color), color, bars ? Share(f.Hp, f.HpMax) : -1f, bars ? f.ShieldMax > 0f ? Share(f.Shield, f.ShieldMax) : -1f : 0f, alert, hostile);
+            marks.Label(id, model.position, ship.Reach, name, TagOf(color), color, bars ? Share(f.Hp, f.HpMax) : -1f, bars ? f.ShieldMax > 0f ? Share(f.Shield, f.ShieldMax) : -1f : 0f, alert, hostile, f.Silk ? Silk.Bar : default);
         }
 
         /// <summary>The corner brackets round the focused ship, in the colour of who it is.</summary>

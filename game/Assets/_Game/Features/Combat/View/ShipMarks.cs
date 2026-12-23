@@ -42,9 +42,9 @@ namespace GD.Features.Combat.View
         }
 
         /// <summary>The label of ship <paramref name="id"/>, whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells: above it. <paramref name="hpShare"/> below 0: no bars. <paramref name="alert"/> above 0: the alert mark, that opaque.</summary>
-        public void Label(int id, Vector3 at, float radius, string name, string tag, Color32 color, float hpShare, float shieldShare, float alert = 0f, Color32 alertColor = default)
+        public void Label(int id, Vector3 at, float radius, string name, string tag, Color32 color, float hpShare, float shieldShare, float alert = 0f, Color32 alertColor = default, Color32 silk = default)
         {
-            labels.Label(id, at, radius, new LabelInfo { Name = name, Tag = tag, Color = color, Bars = hpShare >= 0f, Hp = hpShare, Shield = shieldShare, Alert = alert, AlertColor = alertColor });
+            labels.Label(id, at, radius, new LabelInfo { Name = name, Tag = tag, Color = color, Bars = hpShare >= 0f, Hp = hpShare, Shield = shieldShare, Alert = alert, AlertColor = alertColor, Silk = silk });
         }
 
         /// <summary>The corner brackets round the ship whose middle is <paramref name="at"/> and whose size on the plane is <paramref name="radius"/> cells.</summary>

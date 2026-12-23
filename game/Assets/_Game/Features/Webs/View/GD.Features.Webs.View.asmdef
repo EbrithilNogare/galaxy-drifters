@@ -1,0 +1,6 @@
+{
+    "name": "GD.Features.Webs.View",
+    "rootNamespace": "GD.Features.Webs.View",
+    "references": ["GD.Core.Sim", "GD.Core.View", "GD.Data", "GD.Features.Webs.Sim"],
+    "autoReferenced": true
+}

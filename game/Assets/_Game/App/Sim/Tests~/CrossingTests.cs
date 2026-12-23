@@ -133,7 +133,7 @@ namespace GD.App.Sim.Tests
             Assert.That((k.Name, k.Star, k.Zone, k.Stationless, k.Stations.Length), Is.EqualTo(("The Kilns", "blue giant", "frontier", false, 2)));
             Assert.That(k.Backdrop.Single(b => b.Sun != null).Sun, Is.EqualTo("blue-giant"));
             Assert.That(Data.Get(SunLook.Topic()).Select(l => l.Id), Does.Contain("blue-giant"));
-            Assert.That((k.Cast.Length, k.LoneCount, k.Hole == null), Is.EqualTo((0, 0, true)), "no aliens, no pilots yet");
+            Assert.That((k.Cast.Length, k.LoneCount, k.Hole == null), Is.EqualTo((5, 0, true)), "the Wenna at their two webs");
             var field = Data.Get(OreField.Topic()).Single(o => o.System == "kilns");
             Assert.That(field.Ores, Is.EqualTo(new[] { "aurelite", "cryonite" }));
             var star = new MapPlan(Data).Systems.Single(s => s.Id == "kilns");

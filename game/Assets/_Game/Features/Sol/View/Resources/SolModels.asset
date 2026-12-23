@@ -60,3 +60,7 @@ MonoBehaviour:
     model: {fileID: 3482984727365509275, guid: e7ec335a205993540af6147807b6b877, type: 3}
   - id: krett_warship
     model: {fileID: 6549129972575640503, guid: d745cc8cc3adbdc4789ba220fe5f496c, type: 3}
+  - id: wenna_scout
+    model: {fileID: -93688446823159971, guid: 253b0fc4c138b884cabcd88531dcc1a3, type: 3}
+  - id: wenna_warship
+    model: {fileID: 8473170527406871680, guid: d1ef872fc0401b74289e9f3e79a741a5, type: 3}

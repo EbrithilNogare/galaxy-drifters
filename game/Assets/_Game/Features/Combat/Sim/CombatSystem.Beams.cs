@@ -1,3 +1,4 @@
+using System;
 using GD.Core.Sim;
 
 namespace GD.Features.Combat.Sim
@@ -30,6 +31,31 @@ namespace GD.Features.Combat.Sim
                 if (d <= near) { near = d; best = id; }
             }
             return best;
+        }
+
+        /// <summary>One tick of a beam: damage to the shield first; what is left goes to HP. A shield that this tick emptied waits <see cref="CombatTuning.ShieldPause"/> before it recharges.
+        /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
+        void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
+        {
+            ref var f = ref fighters.Get(target);
+            f.Hits++; f.Quiet = 0;
+            if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0;
+            var soaked = Math.Min(f.Shield, damage);
+            f.Shield -= soaked;
+            f.Hp -= damage - soaked;
+            if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
+            var world = sim.World;
+            lastHit[target] = shooter;
+            if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
+            if (f.Hp <= 0) AddDead(target);
+        }
+
+        /// <summary>Seconds a torn silk takes to be spun again, once nobody has hit it for <see cref="CombatTuning.CombatSeconds"/>.</summary>
+        const float SpinSeconds = 3f;
+
+        void Spin(ref Fighter f)
+        {
+            if (f.Quiet >= quietTicks && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.ShieldMax * Simulation.Dt / SpinSeconds);
         }
     }
 }

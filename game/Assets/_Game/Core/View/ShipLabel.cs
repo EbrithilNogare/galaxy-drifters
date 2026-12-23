@@ -34,6 +34,8 @@ namespace GD.Core.View
         /// <summary>The bars of the focused ship (<see cref="Hp"/> and <see cref="Shield"/> are shares, 0 to 1; a shield below 0: the ship has none, no bar for it).</summary>
         public bool Bars;
         public float Hp, Shield;
+        /// <summary>The bar over the hull is silk, not a shield: drawn in this colour (alpha 0: a shield).</summary>
+        public Color32 Silk;
         /// <summary>The rank of a level, as the HUD's badge shows it (null: the game has no ranks, the level's number shows) and the level it is asked for (0: no level, nothing in front of the name).</summary>
         public Func<int, RankMark?> RankOf;
         public int Level;
@@ -175,6 +177,7 @@ namespace GD.Core.View
                 shield.transform.parent.gameObject.SetActive(!shieldless);
                 ((RectTransform)hp.transform.parent).anchoredPosition = new Vector2((Width - look.BarW) / 2f, shieldless ? 0f : -(look.BarH + look.Gap));
             }
+            if (barsOn) shield.color = i.Silk.a > 0 ? i.Silk : Palette.Of(BarKind.Shield);
             if (barsOn) { Fill(hp, i.Hp, ref shownHp); if (!shieldless) Fill(shield, i.Shield, ref shownShield); }
             var alert = i.Alert > 0f;
             if (alert && !pill) { MakePill(i.AlertColor); dirty = true; }

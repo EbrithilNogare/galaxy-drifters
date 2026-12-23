@@ -45,6 +45,7 @@ namespace GD.Features.Combat.View
         ShipMarks marks;
         LockedLine locked;
         Effects effects;
+        Silk silk;
         System.Func<int, Transform> bodyOf;   // made once: a lambda that captures `this` would be allocated every frame
         System.Func<int, bool> shieldUp;
         PickupTuning pickup;
@@ -79,7 +80,8 @@ namespace GD.Features.Combat.View
             if (!self.set) Debug.LogError($"Combat: Resources/{Models}.asset is missing: run ProjectSetup (Editor/CombatSetup)");
             self.marks = ShipMarks.Create(self.transform);
             var look = BeamLook.Of(view.Data);
-            self.effects = new Effects(self.transform, look);
+            self.silk = new Silk(self.transform);
+            self.effects = new Effects(self.transform, look) { Silken = self.silk.Has };
             ColorUtility.TryParseHtmlString(look.Yours, out self.yours);
             ColorUtility.TryParseHtmlString(look.Theirs, out self.theirs);
             self.ally = Palette.Ally; ColorUtility.TryParseHtmlString(look.MarkNeutral, out self.neutral);
@@ -145,6 +147,7 @@ namespace GD.Features.Combat.View
                 else if (wreckStore != null && wreckStore.Has(id)) DrawWreck(sim, id, ref wreckStore.Get(id), now);
             }
             effects.EndFrame();
+            silk.EndFrame();
             Lines(sim, fighters);
             PlayBreakup(sim, now);
             PlayFelled(sim, now);
@@ -166,6 +169,7 @@ namespace GD.Features.Combat.View
                 ships[id] = ship;
             }
             Arm(ship, GunsOf(sim, id), HullGuns(sim, id));
+            if (f.Silk && silk.Draw(id, model, ship.Radius, Share(f.Shield, f.ShieldMax)) is var torn && torn > 0) effects.Tear(model.position, ship.Radius, torn, now);
             var aimed = f.Target != 0 && view.Bodies.Of(f.Target) ? view.Bodies.Of(f.Target) : null;
             foreach (var gun in ship.Guns) Turn(gun, aimed ? aimed.position : (Vector3?)null, model);
             if (f.Beaming && aimed && fighters.Has(f.Target))

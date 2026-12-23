@@ -322,8 +322,17 @@
       { "id": "cinder", "body": "Cinder", "model": "planet_rocky", "layer": "planets", "x": -104, "y": -25, "depth": 160, "size": 7, "tint": "#8a6a58", "mute": 0.5 },
       { "id": "flue",   "body": "Flue",   "model": "planet_gas",   "layer": "planets", "x": 120, "y": -20, "depth": 120, "size": 26, "tint": "#c8b9a8", "mute": 0.65 }
     ],
-    "homes": [],
-    "cast": [],
+    "homes": [
+      { "id": "web-south", "x": 250, "y": -230, "radius": 20 },
+      { "id": "web-north", "x": 270, "y": 210, "radius": 18 }
+    ],
+    "cast": [
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-south" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-south" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-south" },
+      { "class": "bigs", "kind": "crew", "foe": "wenna_warship", "home": "web-north" },
+      { "class": "micro", "kind": "crew", "foe": "wenna_scout", "home": "web-north" }
+    ],
     "encounters": []
   },
   {

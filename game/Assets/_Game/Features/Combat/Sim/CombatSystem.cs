@@ -100,7 +100,7 @@ namespace GD.Features.Combat.Sim
             else if (world.Npcs.Has(id) && !world.Npcs.Get(id).Friendly && foes.TryGetValue(world.Npcs.Get(id).FoeId, out var foe))   // a friendly pilot is never a fighter: no focus, no beam reaches it
             {
                 var hp = foe.Hull > 0 ? foe.Hull : classes[foe.ClassId].Hull;
-                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield, ShieldMax = foe.Shield, Regen = shieldRegen, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = range * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
+                fighters.Set(id, new Fighter { Hp = hp, HpMax = hp, Shield = foe.Shield + foe.Silk, ShieldMax = foe.Shield + foe.Silk, Silk = foe.Silk > 0, Regen = shieldRegen, Reach = foe.Reach / Ships.PixelsPerCell, Dps = foe.Dps, Sensors = foe.Sensors > 0 ? foe.Sensors / Ships.PixelsPerCell : sight, Keep = (foe.Reach > 0 ? foe.Reach / Ships.PixelsPerCell : range) * (foe.Keep > 0 ? foe.Keep : t.KeepShare) });
             }
         }
 
@@ -192,7 +192,8 @@ namespace GD.Features.Combat.Sim
             if (f.ShieldDown > 0) f.ShieldDown--;
             f.Quiet++;
             var drain = world.Conditions.Has(id) ? world.Conditions.Get(id).ShieldDrain : 0f;
-            if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
+            if (f.Silk) Spin(ref f);
+            else if (drain > 0f) f.Shield = Math.Max(0f, f.Shield - f.ShieldMax * drain * Simulation.Dt);   // radiation: it drains and does not recharge
             else if (f.ShieldDown == 0 && f.Shield < f.ShieldMax) f.Shield = Math.Min(f.ShieldMax, f.Shield + f.Regen * Simulation.Dt);
             if (f.Quiet >= quietTicks && f.Hp < f.HpMax) f.Hp = Math.Min(f.HpMax, f.Hp + f.HpMax * t.HullRepair * boost * Simulation.Dt);
 
@@ -222,24 +223,7 @@ namespace GD.Features.Combat.Sim
 
         /// <summary>How far (cells) the guns of that ship reach: the fitted lasers' level (<see cref="ShipStats.GunLevel"/>) from level 1's reach to the top level's (data/combat.json rangeScale); level 1's for NPCs and for a game without the fitting feature.</summary>
         float Reach(World world, int id) => Perks.Of(world, id, Perk.Range) * (
-            world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : range);
-
-        /// <summary>One tick of a beam: damage to the shield first; what is left goes to HP. A shield that this tick emptied waits <see cref="CombatTuning.ShieldPause"/> before it recharges.
-        /// Being hit starts combat (no HP repair for <see cref="CombatTuning.CombatSeconds"/>). A hit ship that is an NPC gets angry at the shooter and fires back.</summary>
-        void Hit(Simulation sim, int target, int shooter, float damage, Vec2 towardShooter)
-        {
-            ref var f = ref fighters.Get(target);
-            f.Hits++; f.Quiet = 0;
-            if (sim.World.Ships.Has(target)) sim.World.Ships.Get(target).CombatUntil = sim.Tick + quietTicks; f.HitDir = towardShooter; f.HitShield = f.Shield > 0;
-            var soaked = Math.Min(f.Shield, damage);
-            f.Shield -= soaked;
-            f.Hp -= damage - soaked;
-            if (soaked > 0 && f.Shield <= 0) f.ShieldDown = pauseTicks;
-            var world = sim.World;
-            lastHit[target] = shooter;
-            if (world.Npcs.Has(target) && world.Ships.Has(shooter)) Attack(world, target, shooter, ref f);
-            if (f.Hp <= 0) AddDead(target);
-        }
+            world.Ships.Has(id) && world.Stats.Has(id) && world.Stats.Get(id).GunLevel > 1f ? t.Reach(world.Stats.Get(id).GunLevel, topMark) / Ships.PixelsPerCell : fighters.Get(id).Reach > 0f ? fighters.Get(id).Reach : range);
 
         void AddDead(int id)
         {

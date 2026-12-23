@@ -32,7 +32,7 @@ namespace GD.App.Sim.Tests
             Assert.That((s.Stations[0].At - s.Stations[1].At).Length, Is.InRange(140f, 170f), "side by side");
             foreach (var t in s.Stations)
                 Assert.That((t.At - s.Start).Length - t.Cells / 2f, Is.InRange(0f, 40f), t.Name + ": a few seconds of flight from the arrival");
-            Assert.That(Kilns.Cast, Is.Empty, "no aliens yet");
+            Assert.That(Kilns.Cast.Select(c => c.Foe).Distinct(), Is.EqualTo(new[] { "wenna_scout", "wenna_warship" }), "only the Wenna, at their webs");
         }
 
         [Test]

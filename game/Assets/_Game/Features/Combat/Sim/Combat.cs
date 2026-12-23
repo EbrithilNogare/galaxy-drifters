@@ -61,6 +61,10 @@ namespace GD.Features.Combat.Sim
         public float Sensors;
         /// <summary>How far an enemy holds from the ship it fights, cells (its foe's keep share of the laser reach, else data/combat.json keepShare). Not hashed: it follows the foe.</summary>
         public float Keep;
+        /// <summary>How far its guns reach when its foe has a reach of its own, cells (0: like everybody's). Not hashed: it follows the foe.</summary>
+        public float Reach;
+        /// <summary>Its "shield" is silk (the Wenna): it never recharges in a fight and radiation leaves it alone; after a quiet while (data/combat.json combatSeconds) it is spun again. Not hashed: it follows the foe.</summary>
+        public bool Silk;
         /// <summary>Presses on Fire refused so far because weapons are locked here (a station's safe zone, a zone without weapons): the View shows the line when it grows.</summary>
         public int Refused;
         /// <summary>Ticks until the shield recharges again and since the last hit taken.</summary>

@@ -32,6 +32,7 @@ namespace GD.App.View
             GD.Features.Rim.View.RimView.Start(view);
             GD.Features.Jump.View.JumpView.Start(view);
             GD.Features.IceField.View.IceFieldView.Start(view);
+            GD.Features.Webs.View.WebsView.Start(view);
             GD.Features.Books.View.BooksView.Start(view);
             GD.Features.Lairs.View.LairsView.Start(view);   // after Paints (its ships ask for a paint by name) and Combat (it draws their blasts)
             GD.Features.SystemRules.View.SystemRulesView.Start(view, RuleText(view));   // after Sol: it says which system this is
