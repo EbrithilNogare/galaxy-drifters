@@ -20,7 +20,7 @@ The **Hush** borrows pieces of other makers. The **Sunlighters** are the one mak
 ### Size and shared rules
 - 1 Blender unit = 1 grid cell = 7.27 m for every model in the play plane. On a Full HD screen a cell is about 20 px. Ore piece, salvage, drop 0.2–0.5 cells; module 1×1 to 2×2; rock 2/3/4; human ships 3 (Nano) to 14 (Max); alien scout/worker/warship/carrier/boss 4/7/12/16/22; station 105–150; black hole 30; Sunlighter base 200. Planets and suns are not to scale.
 - **Origin and axes:** middle at 0, front +Y, up +Z, play plane z = 0. Anything that turns (guns) turns round its origin.
-- **Anchors** (empty nodes): `laser_<n>`, `engine_<n>`, `light_<kind>`, `dock` (where a station's buttons appear), `berth`, `pickup`, `lab`, `plate_<name>`. Numbered front to back, left to right.
+- **Anchors** (empty nodes): `laser_<n>`, `engine_<n>`, `light_<kind>`, `dock` (where a station's buttons appear), `berth`, `pickup`, `lab`. Numbered front to back, left to right.
 - **Swapped colours** by material name: `paint_1/2`, `vein` (the mineral's colour), `level_1..4` (module lamps: the first <level> lit), `laser_glow`, `sun/sun_hot/sun_dark` (tinted by `stars[].color`).
 - One glow per model. Rocks, wrecks and the Hush are built from a seed.
 

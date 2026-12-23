@@ -318,16 +318,38 @@ def portholes(b, L, i, j, y0, y1, n, t0, t1):
     """Crew portholes along a deck: short dark panes, about a 1.2 m window each."""
     slope_dashes(b, L, i, j, y0, y1, n, t0, t1, GLASS, fill=.4, out=.01)
 
+def fold_rise(L, i, j, ya, yb, t0, t1):
+    """How far the real skin stands over a pane laid on it from ya to yb: a hull panel is twisted, and drawn as two triangles folded along
+    either diagonal, so its ridge can stand higher than the smooth surface between its corners."""
+    on = lambda r, t: (r[i][0] + (r[j][0] - r[i][0]) * t, r[i][1] + (r[j][1] - r[i][1]) * t)
+    r0, r1, top = L.ring(ya), L.ring(yb), 0.0
+    for a in range(9):
+        k = a / 8; y = ya + (yb - ya) * k
+        p, q = L.ring(y)[i], L.ring(y)[j]
+        nx, nz = q[1] - p[1], -(q[0] - p[0]); l = math.hypot(nx, nz) or 1
+        for (y_up, up), (y_lo, lo) in zip(L.secs, L.secs[1:]):
+            if y_up == y_lo or not y_lo <= y <= y_up: continue
+            s = (y_up - y) / (y_up - y_lo)
+            for c in range(9):
+                t = t0 + (t1 - t0) * c / 8
+                one = ((up[i], 1 - t), (up[j], t - s), (lo[j], s)) if t >= s else ((up[i], 1 - s), (lo[i], s - t), (lo[j], t))
+                two = ((up[i], 1 - s - t), (up[j], t), (lo[i], s)) if s + t <= 1 else ((lo[j], s + t - 1), (up[j], 1 - s), (lo[i], 1 - t))
+                (x0, z0), (x1, z1) = on(r0, t), on(r1, t)
+                for tri in (one, two):
+                    x, z = (sum(v[e] * w for v, w in tri) for e in (0, 1))
+                    top = max(top, ((x - x0 - (x1 - x0) * k) * nx + (z - z0 - (z1 - z0) * k) * nz) / l)
+    return top
+
 def slope_dashes(b, L, i, j, y0, y1, n, t0, t1, m, fill=.6, out=.006):
     """Lit or dark dashes on the face of a Loft between ring points i and j (in that order going round), from y0 to y1."""
     for k in range(n):
         ya = y0 + (y1 - y0) * (k + (1 - fill) / 2) / n; yb = y0 + (y1 - y0) * (k + (1 + fill) / 2) / n
-        pts = []
+        pts, lift = [], out + fold_rise(L, i, j, ya, yb, t0, t1)
         for y, ts in ((ya, (t0, t1)), (yb, (t1, t0))):
             r = L.ring(y); p, q = r[i], r[j]
             nx, nz = q[1] - p[1], -(q[0] - p[0]); l = math.hypot(nx, nz) or 1
             for t in ts:
-                pts.append((p[0] + (q[0] - p[0]) * t + nx / l * out, y, p[1] + (q[1] - p[1]) * t + nz / l * out))
+                pts.append((p[0] + (q[0] - p[0]) * t + nx / l * lift, y, p[1] + (q[1] - p[1]) * t + nz / l * lift))
         b.decal(pts, m, (nx / l, 0, nz / l))
 
 # ---------------------------------------------------------------- industrial detail for the player's ship (its own model)
@@ -859,18 +881,6 @@ def lab_collector(b, S, gas):
     P.box(0, 0, 2.3, .26, .24, 'furn_dark', z=3.75, top='furn_mid')
     for e in (-1, 1): P.box(e * .93, 0, .1, .2, 2.7, 'furn_mid', z=.3)          # two struts hold the tank
 
-LAB_STRIP = (-.882, .9, 1.6)          # metres: the tank's front (y), the foot and the height of its level strip
-
-def lab_strip(b, S):
-    """A tank's level strip, its own object `collector_<gas>_strip` (the Lab screen fills it to the gas level): a cyan gauge down the
-    tank's front, drawn from its origin at the foot upward, so scaling the object's height fills it from the bottom."""
-    decal_rect(b, (0, 0, S.u(LAB_STRIP[2] / 2)), (S.u(.12), S.u(LAB_STRIP[2])), (0, -1, 0), 'trim_glow')
-
-def lab_strip_at(name, S):
-    """(x, y, z) in units, in the room at scale 1, of the foot of a collector's strip."""
-    x, y = LAB_AT[name]
-    return S.u(x), S.u(y + LAB_STRIP[0]), S.u(LAB_STRIP[1])
-
 def lab_crafter(b, S):
     """The crafter: a long bench with a robot arm at its left end reaching over the work cell, finished parts on the right, a gantry behind."""
     P, u = Props(b, S, 0, direct=True), S.u
@@ -987,34 +997,12 @@ def strip_undersides(me):
     bm.to_mesh(me); bm.free(); me.update()
     return me
 
-_PLATES = {}
-def lab_plates(S):
-    """name -> (x, y, z) in units of every machine's plate point in the room at scale 1: its origin's x, y and its highest point."""
-    if not _PLATES:
-        for name in LAB_NAMES:
-            tmp = B(); lab_machine(name, tmp, S)
-            x, y = LAB_AT[name]
-            _PLATES[name] = (S.u(x), S.u(y), max(v[2] for v in tmp.v))
-    return _PLATES
-
-def lab_anchors(b, S, lab_y, z, sc):
-    """The lab's anchors on a ship's floor: `lab` (its scale is the lab's scale), a plate_<machine> at the top centre of each of the nine machines
-    (the old Lab screen put its plates there; the Lab screen now shows its own room, art/lab.py, so nothing reads them: to drop at the next ship
-    re-export, board card lab-ship-anchors), `light_lab`."""
+def place_lab(b, S, lab_y, z, sc):
+    """The lab on a ship's floor: the shared `lab` part, the anchor `lab` (its scale is the lab's) and two `light_lab`. The Lab screen shows its own room (art/lab.py)."""
+    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
     b.anchor('lab', (0, lab_y, z), scale=sc)
-    for name, (x, y, h) in lab_plates(S).items():
-        b.anchor('plate_' + name, (x * sc, lab_y + y * sc, z + h * sc))
     for x in (-S.lab[0] * sc / 4, S.lab[0] * sc / 4):
         b.anchor('light_lab', (x, lab_y, z + S.u(3.5)))
-
-def place_lab(b, S, lab_y, z, sc):
-    """The lab on a ship's floor, placed like the game does: the shared `lab` part, the four tanks' level strips as their own parts
-    (`collector_<gas>_strip`; the old Lab screen filled them, nothing does now: card lab-ship-anchors) and the lab's anchors."""
-    b.place(part_def('lab', lambda bb: lab_room(bb, S)), (0, lab_y, z), 0, (sc, sc, sc))
-    for name in LAB_NAMES[:4]:
-        x, y, h = lab_strip_at(name, S)
-        b.place(part_def(name + '_strip', lambda bb: lab_strip(bb, S)), (x * sc, lab_y + y * sc, z + h * sc), 0, (sc, sc, sc))
-    lab_anchors(b, S, lab_y, z, sc)
 
 def lab_room(b, S):
     """The lab as one mesh (the ship's `lab` part): the floor and every machine at its place; the standalone model is art/lab.py."""

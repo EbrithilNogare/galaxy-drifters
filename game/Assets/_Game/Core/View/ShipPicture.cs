@@ -175,7 +175,7 @@ namespace GD.Core.View
             ModelParts.ShowInterior(Copy, -2);   // no deck
         }
 
-        /// <summary>The node of the model whose name is <paramref name="kind"/> and a number (kind ends with an underscore: "engine_", "laser_", "plate_crafter_", "lab_"), the number being <paramref name="index"/>; false when the model has none.
+        /// <summary>The node of the model whose name is <paramref name="kind"/> and a number (kind ends with an underscore: "engine_", "laser_", "lab_"), the number being <paramref name="index"/>; false when the model has none.
         /// The name goes on with the object's name ("engine_0_nano"), which is why only the digits after the kind count.</summary>
         public bool FindAnchor(string kind, int index, out Transform node)
         {
