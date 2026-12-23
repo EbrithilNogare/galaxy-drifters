@@ -351,6 +351,7 @@ window.GDD = {
     ],
     // Guesses about playing. Replace them with measured values once the game runs.
     guess: {
+      labShare: 0.05,       // share of the income a normal player puts into the Lab's upgrades
       busy: 0.8,            // share of the time really spent working (2026-12-17: the playthrough bot at skill 0.8, humans' stand-in)
       rockGap: 150,         // px between two rocks, fitted so the model earns what the playthrough bot earns in Sol
       straight: 0.6,        // average speed compared to top speed

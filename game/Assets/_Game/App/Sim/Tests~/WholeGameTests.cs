@@ -22,8 +22,8 @@ namespace GD.App.Sim.Tests
         [Test]
         public void ALabUpgradeReallyTakesItsLodeOffThePurse()
         {
-            var sim = Ready(out var player, 6000);
-            sim.Send(new Command(LabFeature.UpgradeOf("helium"), player));   // 50 helium and 5000 lode
+            var sim = Ready(out var player, 2250);
+            sim.Send(new Command(LabFeature.UpgradeOf("helium"), player));   // 50 helium and 1250 lode
             sim.Step(3);
             var room = LabFeature.RoomOf(sim.World, player);
             Assert.That(room.UpPart, Is.GreaterThanOrEqualTo(0), room.Message);
@@ -36,12 +36,12 @@ namespace GD.App.Sim.Tests
         [Test]
         public void AnUpgradeThatTheLodeDoNotCoverTakesNothing()
         {
-            var sim = Ready(out var player, 4999);
+            var sim = Ready(out var player, 1249);
             sim.Send(new Command(LabFeature.UpgradeOf("helium"), player));
             sim.Step(3);
             var room = LabFeature.RoomOf(sim.World, player);
             Assert.That((room.UpPart, room.Message), Is.EqualTo((-1, "Not enough Lode.")));
-            Assert.That(sim.World.Find<Purse>().Get(player).Lode, Is.EqualTo(4999));
+            Assert.That(sim.World.Find<Purse>().Get(player).Lode, Is.EqualTo(1249));
             Assert.That(room.Units(room.Plan.PartOf("helium")), Is.EqualTo(108 + 10), "and no gas either");
         }
     }

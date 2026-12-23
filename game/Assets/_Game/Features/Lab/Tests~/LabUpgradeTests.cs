@@ -13,12 +13,12 @@ namespace GD.Features.Lab.Tests
         {
             var room = Room();
             Fill(room, "hydrogen", 150);
-            var wallet = new Wallet { Lode = 4999 };
+            var wallet = new Wallet { Lode = 1249 };
             room.Run("lab.upgrade:hydrogen", 1, ref wallet);
             Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen")), Is.EqualTo(("Not enough Lode.", 0, 150)), "one Lode short: nothing is paid");
-            wallet.Lode = 5000;
+            wallet.Lode = 1250;
             room.Run("lab.upgrade:hydrogen", 1, ref wallet);
-            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen"), room.UpLeft), Is.EqualTo(((string)null, 5000, 100, 18000)), "5000 lode, 50 of its own gas, 10 minutes");
+            Assert.That((room.Message, wallet.Spent, Units(room, "hydrogen"), room.UpLeft), Is.EqualTo(((string)null, 1250, 100, 18000)), "1250 lode, 50 of its own gas, 10 minutes");
             Assert.That(room.Level[0], Is.EqualTo(1), "the level comes when it is done");
             room.Advance(17999);
             Assert.That(room.Level[0], Is.EqualTo(1));
@@ -36,7 +36,7 @@ namespace GD.Features.Lab.Tests
             Fill(room, "hydrogen", 1000); Fill(room, "helium", 1000); Fill(room, "neon", 100);
             var wallet = new Wallet { Lode = 100000 };
             room.Run("lab.upgrade:crafter", 8, ref wallet);
-            Assert.That((room.Message, Units(room, "helium"), Units(room, "hydrogen"), wallet.Spent), Is.EqualTo(((string)null, 950, 1000, 5000)), "50 helium, no hydrogen");
+            Assert.That((room.Message, Units(room, "helium"), Units(room, "hydrogen"), wallet.Spent), Is.EqualTo(((string)null, 950, 1000, 1250)), "50 helium, no hydrogen");
             room.Run("lab.upgrade:hydrogen", 8, ref wallet);
             Assert.That(room.Message, Is.EqualTo("Another upgrade is running."));
             room.Run("lab.craft:parts", 8, ref wallet);
@@ -69,7 +69,7 @@ namespace GD.Features.Lab.Tests
                 Assert.That((room.Message, room.UpTo, room.UpLeft), Is.EqualTo(((string)null, level + 1, new[] { 10, 30, 120, 360 }[level - 1] * 1800)), "the step to level " + (level + 1));
                 room.Advance(room.UpLeft);
             }
-            Assert.That(wallet.Spent, Is.EqualTo(5000 + 15000 + 40000 + 100000));
+            Assert.That(wallet.Spent, Is.EqualTo(1250 + 3750 + 10000 + 25000));
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace GD.Features.Lab.Tests
             Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen"), room.UpPart), Is.EqualTo((LabRoom.NoAntimatter, 0, 49, 6900, -1)), "nothing is paid");
             premium.Amount = 60;
             room.Run("lab.upgrade:hydrogen", 36, ref wallet, ref premium);
-            Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen")), Is.EqualTo(((string)null, 350000, 10, 4400)));
+            Assert.That((room.Message, wallet.Spent, premium.Amount, Units(room, "hydrogen")), Is.EqualTo(((string)null, 87500, 10, 4400)));
         }
 
         [Test]

@@ -71,11 +71,17 @@ function income({ owned, mark, place, level }, fast) {
   }).reduce((a, b) => b.coins > a.coins ? b : a);
 }
 
+/** The Lab's upgrades (data/labtuning.json, labgases.json, labmachines.json) in the order their levels come, and what of them a pilot of a level may buy. A normal player puts A.labShare of the income into them as they open. */
+const LAB = [...D.labgases.map(g => ({ opens: g.opens, levels: D.labtuning[0].collectorLevels })), ...D.labmachines.map(() => ({ opens: 1, levels: D.labtuning[0].machineLevels }))]
+  .flatMap(m => D.labtuning[0].upgrade.lode.slice(0, m.levels - 1).map((lode, i) => ({ lode, level: Math.max(m.opens, D.labtuning[0].upgrade.level[i]) })));
+const LAB_ALL = sum(LAB, u => u.lode), labOpen = level => sum(LAB.filter(u => u.level <= level), u => u.lode);
+
 /** trick = somebody found a way to earn this many times more Lode. */
 function play(fast, trick = 1) {
-  const have = { ...R.start.modules }; let hour = 0, xp = 0, now = { ...B.path[0], owned: [R.start.ship], level: 1 };
+  const have = { ...R.start.modules }; let hour = 0, xp = 0, lab = 0, now = { ...B.path[0], owned: [R.start.ship], level: 1 };
   const earn = (coins, level = 1) => { // works until the Lode and the level are there
     const g = income(now, fast); let h = coins / g.coins / trick; const early = h;
+    const put = Math.min(coins * A.labShare / (1 - A.labShare), Math.max(0, labOpen(now.level) - lab)); lab += put; h += put / g.coins / trick;
     while (S.levelOf(xp + g.xp * h).level < level) h += 0.1;
     hour += h; xp += g.xp * h; now.level = S.levelOf(xp).level; return h - early;
   };
@@ -90,15 +96,15 @@ function play(fast, trick = 1) {
       modules += more * (S.modulePrice(id, +m) + sum(Object.entries(S.needsOf(id, +m)), ([r, k]) => k * value(S.RES[r].tier)));
     }
     waited += earn(modules * skill('buy', now.level), S.MARK[step.mark].level); now.mark = step.mark;
-    return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: jobs(step.ship, step.mark, step.place).foes };
+    return { ...step, isNew, from, rate, bought, hour, waited, price: isNew ? ship.price : 0, modules, lab, level: S.levelOf(xp).level, xp, ...income(now, fast), ship: step.ship, earner: income(now, fast).ship, foes: jobs(step.ship, step.mark, step.place).foes };
   });
 }
 
 const normal = play(false), fast = play(true), bad = [], h = n => n.toFixed(1).padStart(8), c = n => Math.round(n).toLocaleString('en').padStart(12);
 const reached = r => r.isNew ? r.bought : r.hour;
-console.log('step        place        hour    goal   level  ship price     modules     Lode/h  earned with  fast player');
+console.log('step        place        hour    goal   level  ship price     modules     the Lab     Lode/h  earned with  fast player');
 normal.forEach((r, i) => {
-  console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
+  console.log((r.ship + ' M' + r.mark).padEnd(11), r.place.padEnd(7), h(reached(r)), h(r.by), String(r.level).padStart(5), c(r.price), c(r.modules), c(r.lab), c(r.coins), r.earner.padStart(10), h(reached(fast[i])));
   if (process.argv.includes('--enemies')) console.log('   ' + r.foes.map(e => `${e.name}${e.boss ? ' (boss)' : ''}: ${e.win ? 'win' : 'LOSE'} in ${Math.round(e.time)} s`).join(', '));
   if (Math.abs(reached(r) - r.by) > Math.max(0.3, r.by * B.tolerance)) bad.push(`${r.ship} M${r.mark} comes after ${reached(r).toFixed(1)} h, the goal is ${r.by} h`);
   const common = r.foes.filter(e => !e.boss); if (!common.some(e => e.win)) bad.push(`${r.ship} M${r.mark} cannot beat any normal enemy in ${r.place}`);
