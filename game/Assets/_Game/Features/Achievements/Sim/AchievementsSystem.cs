@@ -57,7 +57,7 @@ namespace GD.Features.Achievements.Sim
                 if (stores.Has(id)) Earn(sim, id, ref stores.Get(id));
         }
 
-        static void Add(ref Achieved a, int counter, long n) { a.Counts[counter] = (int)Math.Min(GD.Core.Sim.Save.MaxSingle, a.Counts[counter] + n); a.Touched = counter; }
+        void Add(ref Achieved a, int counter, long n) { a.Counts[counter] = (int)Math.Min(GD.Core.Sim.Save.MaxSingle, a.Counts[counter] + n); if (Array.IndexOf(counterOf, counter) >= 0) a.Touched = counter; }
 
         void Earn(Simulation sim, int id, ref Achieved a)
         {

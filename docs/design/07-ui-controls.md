@@ -43,7 +43,7 @@ Flat dark glass with thin cyan light.
 
 ### Starting the game
 - No title screen: the game opens into flight at once (an HTML loader covers it while pictures load). It saves on the device.
-- The game never asks for an account. **Settings → Account:** signed out says "Saved on this device" with Sign in and New account; signed in shows the nickname, last cloud copy, Sign out, Sign out everywhere, Change password, Delete account (asks the password), Restore older copy. An account is a nickname and a password; no email, so a forgotten password cannot be recovered (`docs/security.md`).
+- The game never asks for an account. **Settings → Account:** on top the pilot's card (rank star, level, and the numbers of the game so far: ships, time played, distance, missions, destroyed, rocks, jumps, Lode made; each feature adds its own through `HudSlots.Fact`), then the save: signed out says "Saved on this device" with Sign in and New account; signed in shows the nickname, last cloud copy, Sign out, Sign out everywhere, Change password, Delete account (asks the password), Restore older copy. An account is a nickname and a password; no email, so a forgotten password cannot be recovered (`docs/security.md`).
 - Signing in copies the save to the server for other devices; the newest copy wins, silently (`12-save.md`).
 
 ## Planned

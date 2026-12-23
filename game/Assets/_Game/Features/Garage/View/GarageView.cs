@@ -13,6 +13,7 @@ namespace GD.Features.Garage.View
         {
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<GarageScreen>().Init(view, big));
             view.Hud.Unlocks((sim, player, into) => { foreach (var ship in view.Data.Get(Ships.Topic())) into.Add(new Unlock(ship.Level, Screen, ship.Name)); });
+            view.Hud.Fact("Ships", (sim, player) => { var hangars = sim.World.Find<Sim.Hangar>(); return (hangars != null && hangars.Has(player) ? hangars.Get(player).Owned.Count : 1) + " / " + view.Data.Get(Ships.Topic()).Count; });
             view.Loss.Settled += lost => GarageLoss.Offer(view, lost);
         }
 

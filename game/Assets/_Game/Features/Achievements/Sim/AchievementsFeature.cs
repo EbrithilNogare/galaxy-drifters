@@ -17,7 +17,7 @@ namespace GD.Features.Achievements.Sim
 
         public static Topic[] Topics() => new Topic[] { AchievementKind.Topic(), Counter.Topic(), Achievement.Topic() };
 
-        public static ISystem[] Systems(DataSet data) => new ISystem[] { new AchievementsSystem(data) };
+        public static ISystem[] Systems(DataSet data) => new ISystem[] { new Logbook(), new AchievementsSystem(data) };
     }
 
     /// <summary>What the player has counted and earned, on the ship that flies: one number per counter and one flag per achievement, both in the order of the data.</summary>
@@ -26,7 +26,10 @@ namespace GD.Features.Achievements.Sim
         public int[] Counts;
         public bool[] Got;
         public int Total, Last;
-        /// <summary>The counter that was added to last (its place in data/achcounts.json), or -1: the screen opens on the kind it belongs to. Not saved and not in the hash: it only says where the player was last busy in this run.</summary>
+        /// <summary>What the <see cref="Logbook"/> has not said yet: ticks of the running minute, cells of the running stretch.</summary>
+        public int Ticks;
+        public float Way;
+        /// <summary>The counter that was added to last (its place in data/achcounts.json), or -1: the screen opens on the kind it belongs to. Not saved and not in the hash: it only says where the player was last busy in this run. Only a counter that some achievement asks for: time and distance run on by themselves.</summary>
         public int Touched;
         /// <summary>The counters' ids, kept for the state document (the same array as the system's).</summary>
         public string[] Ids;
@@ -35,6 +38,7 @@ namespace GD.Features.Achievements.Sim
         {
             for (int i = 0; i < a.Counts.Length; i++) h = SimHash.Mix(h, (ulong)(uint)a.Counts[i]);
             for (int i = 0; i < a.Got.Length; i++) if (a.Got[i]) h = SimHash.Mix(h, (ulong)(uint)(i + 1));
+            h = SimHash.Mix(SimHash.Mix(h, (ulong)(uint)a.Ticks), SimHash.Bits(a.Way));
             return SimHash.Mix(h, (ulong)(uint)a.Last);
         }
 

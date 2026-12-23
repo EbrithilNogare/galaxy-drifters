@@ -99,6 +99,30 @@ window.GDD_DATA = {
    "who": "self"
   },
   {
+   "id": "missions",
+   "events": [
+    "mission.done"
+   ],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "minutes",
+   "events": [
+    "log.minute"
+   ],
+   "amount": "one",
+   "who": "self"
+  },
+  {
+   "id": "flown",
+   "events": [
+    "log.flown"
+   ],
+   "amount": "value",
+   "who": "self"
+  },
+  {
    "id": "chapters",
    "events": [],
    "amount": "one",

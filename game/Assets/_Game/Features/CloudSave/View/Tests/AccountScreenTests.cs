@@ -65,6 +65,19 @@ namespace GD.Features.CloudSave.View.Tests
         }
 
         [Test]
+        public void ThePilotsCardShowsTheLevelAndEveryNumberTheFeaturesPutThere()
+        {
+            var hud = Game();
+            foreach (var signedIn in new[] { false, true })
+            {
+                if (signedIn) SignInHere();
+                var texts = Open(hud, "Home").GetComponentsInChildren<UiText>().Select(t => t.Text).ToList();
+                CollectionAssert.IsSupersetOf(texts, new[] { "LEVEL 1", "RED DWARF", "SHIPS", "PLAYED", "FLOWN", "MISSIONS", "DESTROYED", "ROCKS", "JUMPS", "LODE MADE" });
+                CollectionAssert.IsSupersetOf(texts, new[] { "0 MIN", "0.0 KM" }, "a new game starts at nothing");
+            }
+        }
+
+        [Test]
         public void SignedInTheNicknameIsTheLargestThing()
         {
             SignInHere();

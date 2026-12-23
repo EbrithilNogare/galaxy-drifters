@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GD.Features.CloudSave.View
 {
-    /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). The one question is "is my game safe?", so the largest thing answers it:
+    /// <summary>The inside of the Account screen (the HUD's Account button; docs/design/07-ui-controls.md → Account). The largest thing answers "is my game safe?", and under it stands the pilot's card (AccountScreen.Pilot.cs: rank, level and the numbers of the game so far):
     /// signed out "Saved on this device" (and the last guest copy on the server, if any) with Sign in and New account; signed in the nickname, the last cloud copy, Sign out, Sign out everywhere,
     /// Change password and Delete account; on both, Restore older copy while the device keeps one (the copy that lost a sync, or the game a restore replaced). The forms (AccountForms.cs) are labels beside fields, one action and Back, and the message under the fields (a local check's or the server's words).
     /// Built only from the kit (Kit, UiButton, UiInput, UiText); size 2 on phones; everything fits the lowest phone panel (1800 × 810 at scale 2: 295 art pixels inside).
@@ -42,9 +42,9 @@ namespace GD.Features.CloudSave.View
             }
         }
 
-        internal void Init(Account owner, int phoneTapMin, bool isBig)
+        internal void Init(Account owner, ViewContext context, bool isBig)
         {
-            account = owner; tapMin = phoneTapMin; big = isBig;
+            account = owner; view = context; tapMin = view.Hud.TapMin; big = isBig;
             root = (RectTransform)transform;
             Build();
         }
@@ -59,6 +59,7 @@ namespace GD.Features.CloudSave.View
                 timeAt = Time.unscaledTime;
                 var line = TimeLine();
                 if (line != shownTime) time.Text = shownTime = line;
+                RefreshFacts();
             }
         }
 
@@ -72,7 +73,7 @@ namespace GD.Features.CloudSave.View
         void Build()
         {
             for (var i = root.childCount - 1; i >= 0; i--) Kill(root.GetChild(i).gameObject);
-            message.Clear(); actions.Clear(); inputs.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null;
+            message.Clear(); actions.Clear(); inputs.Clear(); facts.Clear(); time = null; nicknameInput = null; messageChars = 0; note = null;
             z = big ? 2 : 1;
             w = (int)root.sizeDelta.x; h = (int)root.sizeDelta.y;
             fh = big ? tapMin : 24;
@@ -95,13 +96,15 @@ namespace GD.Features.CloudSave.View
 
         void GuestHome()
         {
-            int line = 7 * z, notice = Account.Notice != null ? 6 * z + line : 0, total = 28 + 10 * z + line + notice + 12 * z + fh + 8 * z + MessageHeight;
+            int line = 7 * z, notice = Account.Notice != null ? 6 * z + line : 0, total = HeadHeight + HeadGap + PilotHeight + 6 * z + line + notice + 8 * z + fh + 8 * z + MessageHeight;
             int y = Top(total);
             Headline("Saved on this device", y);
-            y += 28 + 10 * z;
+            y += HeadHeight + HeadGap;
+            PilotCard(y);
+            y += PilotHeight + 6 * z;
             time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
             if (notice > 0) Kit.Text(root, Account.Notice, w / 2f, y + line + 6 * z, Palette.ChosenText, z, .5f);
-            y += line + notice + 12 * z;
+            y += line + notice + 8 * z;
             if (account.OlderCopy(out _, out _)) Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)), (RestoreKey, () => account.Show(AccountPage.Restore)));
             else Row(y, ("Sign in", () => account.Show(AccountPage.SignIn)), ("New account", () => account.Show(AccountPage.NewAccount)));
             MessageAt(w / 2, y + fh + 8 * z, w - 16);
@@ -109,24 +112,31 @@ namespace GD.Features.CloudSave.View
 
         void SignedInHome()
         {
-            int total = 28 + 10 * z + 7 * z + 8 * z + MessageHeight + 6 * z + fh + 6 * z + fh;
+            int gap = big ? 5 : 8, total = HeadHeight + HeadGap + PilotHeight + gap + 7 * z + gap + MessageHeight + 4 + fh + 6 + fh;
             int y = Top(total);
             Headline(SessionStore.Nickname ?? "", y);
-            y += 28 + 10 * z;
+            y += HeadHeight + HeadGap;
+            PilotCard(y);
+            y += PilotHeight + gap;
             time = Kit.Text(root, shownTime = TimeLine(), w / 2f, y, Palette.Dim, z, .5f);
-            y += 7 * z + 8 * z;
+            y += 7 * z + gap;
             MessageAt(w / 2, y, w - 16);
-            y += MessageHeight + 6 * z;
+            y += MessageHeight + 4;
             Row(y, ("Sign out", account.SignOut), ("Sign out everywhere", account.SignOutEverywhere));
-            if (account.OlderCopy(out _, out _)) Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)), (RestoreKey, () => account.Show(AccountPage.Restore)));
-            else Row(y + fh + 6 * z, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
+            if (account.OlderCopy(out _, out _)) Row(y + fh + 6, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)), (RestoreKey, () => account.Show(AccountPage.Restore)));
+            else Row(y + fh + 6, ("Change password", () => account.Show(AccountPage.ChangePassword)), ("Delete account", () => account.Show(AccountPage.Delete)));
         }
 
         /// <summary>The first line of a column <paramref name="total"/> high: a little air above it, none when the column fills the room.</summary>
         int Top(int total) => Math.Min(10 * z, Math.Max(0, h - total));
 
-        /// <summary>The largest line of a page: size 4, smaller when the words are wider than the page (a long nickname).</summary>
-        void Headline(string words, int y) => Kit.Text(root, words, w / 2f, y, Palette.Text, Mathf.Min(4f, (w - 8) / Mathf.Max(1f, UiFont.Width(words, 1))), .5f);
+        /// <summary>The largest line's size, and how high it is.</summary>
+        const float HeadSize = 4f;
+        const int HeadHeight = 28;
+        int HeadGap => big ? 6 : 12;
+
+        /// <summary>The largest line of a page: smaller when the words are wider than the page (a long nickname).</summary>
+        void Headline(string words, int y) => Kit.Text(root, words, w / 2f, y, Palette.Text, Mathf.Min(HeadSize, (w - 8) / Mathf.Max(1f, UiFont.Width(words, 1))), .5f);
 
         /// <summary>"Last cloud copy 2026-12-12 14:03" of the copy that applies now (the account's or the guest's), or that there is none.</summary>
         static string TimeLine()

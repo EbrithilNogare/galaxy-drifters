@@ -47,7 +47,7 @@ namespace GD.Features.CloudSave.View
             instance.tuning = tuning;
             instance.rules = GameSave.Rules(view.Data);
             var account = instance;
-            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view.Hud.TapMin, big));
+            view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AccountScreen>().Init(account, view, big));
             view.Hud.Section(Screen, Screen);   // a section of the Settings screen (the gear), not a button of its own
         }
 

@@ -38,6 +38,7 @@ namespace GD.Features.Achievements.View
             for (var i = 0; i < self.list.Length; i++) self.list[i] = view.Data.Get(Achievement.Topic())[i];
             view.Hud.Screen(Screen, (content, big) => content.gameObject.AddComponent<AchievementsScreen>().Init(view, big));
             view.Hud.Section(Screen, Screen);
+            PilotRecord.Register(view);
             view.Hud.DeedAsks = id => { foreach (var a in self.list) if (a.Id == id) return a.Text; return null; };
             self.root = UiRoot.Create("Achievement popup", 61, self.transform);
             self.root.Resized += self.Rebuild;
