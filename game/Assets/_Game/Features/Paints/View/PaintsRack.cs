@@ -37,7 +37,7 @@ namespace GD.Features.Paints.View
             if (!world.Ships.Has(player)) return 0;
             var wardrobe = world.Find<Wardrobe>() is { } s && s.Has(player) ? s.Get(player) : default;
             var flown = world.Ships.Get(player);
-            var docked = world.Bodies.Has(player) && Dock.At(world, world.Bodies.Get(player).Pos, out _);
+            var docked = world.Bodies.Has(player) && Dock.At(world, world.Bodies.Get(player).Pos, out var dock) ? Speech.Locked(world, player, dock) ? 2 : 1 : 0;
             return HashCode.Combine(wardrobe.Version, wardrobe.Owned == null ? 0 : wardrobe.Owned.Count, Wallet.FreeOf(world, player), docked, flown.Class == ship, sim.Tick < flown.CombatUntil,
                 PaintsFeature.WornBy(world, player, ship, free), tried.Of(ship));
         }
@@ -56,12 +56,14 @@ namespace GD.Features.Paints.View
             var world = sim.World;
             if (!world.Ships.Has(view.Player)) return default;
             var flown = world.Ships.Get(view.Player);
-            var docked = world.Bodies.Has(view.Player) && Dock.At(world, world.Bodies.Get(view.Player).Pos, out _);
+            Dock dock = default;
+            var docked = world.Bodies.Has(view.Player) && Dock.At(world, world.Bodies.Get(view.Player).Pos, out dock);
             var worn = PaintsFeature.WornBy(world, view.Player, ship, free);
             var p = Paint.Find(view.Data, tried.Of(ship) ?? worn);
             var now = new Now { Shown = p, Has = PaintsFeature.Owns(view.Data, world, view.Player, p.Id), Worn = p.Id == worn };
             now.Short = !now.Has && p.Price > Wallet.FreeOf(world, view.Player);
             now.Why = now.Worn ? null : !now.Has && p.Achievement != null ? (view.Hud.DeedAsks?.Invoke(p.Achievement) ?? "Earned with an achievement") + "." : !now.Has && p.Price <= 0 ? "Earned in the " + Capital(p.From) + " thread." : !docked ? "Only at a station." : now.Has && flown.Class != ship ? "Paints go on the ship you fly."
+                : !now.Has && docked && Speech.WhyNot(world, view.Player, dock) is { } speech ? speech
                 : now.Has && sim.Tick < flown.CombatUntil ? "Not during combat." : null;
             now.May = !now.Worn && now.Why == null && !now.Short;
             return now;

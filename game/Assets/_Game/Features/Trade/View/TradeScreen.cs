@@ -77,7 +77,7 @@ namespace GD.Features.Trade.View
             var hold = holds != null && holds.Has(view.Player) ? (long)Hold.Hash(0, holds.Get(view.Player)) : 0;
             var dock = Dock.At(sim.World, sim.World.Bodies.Get(view.Player).Pos, out var d) ? d.Name.GetHashCode() : 0;
             return (long)p.Lode * 1000003L ^ hold * 31 ^ (sim.World.Lockers.Has(view.Player) ? (long)Locker.Hash(7, sim.World.Lockers.Get(view.Player)) : 0) ^ p.Version * 7919L ^ (long)p.Refused << 40
-                ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim) ^ (long)dock << 24 ^ (long)Antimatter(sim) * 65599L;
+                ^ (sim.World.Spares.Has(view.Player) ? (long)Spare.Hash(11, sim.World.Spares.Get(view.Player)) : 0) ^ Held(sim) ^ (long)dock << 24 ^ Heard(sim) * 7368787L ^ (long)Antimatter(sim) * 65599L;
         }
 
         /// <summary>What the lab keeps for Trade (Core's cells and module parts) and the player's level, folded into the key, so a press on Buy shows at once.</summary>
@@ -118,11 +118,13 @@ namespace GD.Features.Trade.View
             tab = Mathf.Clamp(tab, 0, names.Length - 1);
             Kit.Tabs(root, 0, 0, th, names, tab, Show, zf, 4 * z);
             var shop = ShopHere(sim);
-            if (shop == null) picked = -1;   // undocked: no pop-up stays open
+            var foreign = Foreign(sim, out var here);
+            if (shop == null || foreign) picked = -1;   // undocked: no pop-up stays open
             StockHall(sim, purse, shop);
             Money(sim, purse);
             var message = purse.Message != null ? 16 * z : 0;
-            if (tab == 1) Shop(sim, purse, shop, message);
+            if (foreign && tab < 2) NoWords(sim, here);
+            else if (tab == 1) Shop(sim, purse, shop, message);
             else
             {
                 var panel = Kit.Card(root, 0, top, w, h - top - message, 6, FrameStyle.Screen).rectTransform;   // over the room, nearly solid: the words stay readable, the hall shows round it

@@ -8732,7 +8732,8 @@ window.GDD_DATA = {
      "model": "astation_krett",
      "x": -310,
      "y": 45,
-     "cells": 110
+     "cells": 110,
+     "race": "krett"
     },
     {
      "name": "Loom Station",

@@ -42,7 +42,7 @@ Every ship has the same lab. It is not a module: you cannot move or remove it, a
 - Every number is data in the files above. The lab's state is saved (`12-save.md`, version 3).
 
 ## Planned
-- **A known language** opens that race's stations and makes its chat plain English.
+- **A known language** makes that race's chat plain English.
 - **A drop's topic** tells what the drop is for and where it sells best.
 - **Cells pay for jumps** between systems (M6, `05-energy-flight.md`); gas is everywhere, so you can never get stuck.
 - **Recipes unlocked later by missions** (today by level only).

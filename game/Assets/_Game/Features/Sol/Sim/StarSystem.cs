@@ -202,10 +202,13 @@ namespace GD.Features.Sol.Sim
         public string Model { get; }
         public Vec2 At { get; }
         public float Cells { get; }
+        /// <summary>The race that trades here only with who speaks its language (an id of data/books.json), or null.</summary>
+        public string Race { get; }
 
         internal SystemStation(Fields f)
         {
-            Name = f.String("name"); Body = f.String("body"); Model = f.String("model"); At = StarSystem.Point(f, "x", "y"); Cells = f.Float("cells");
+            Name = f.String("name"); Body = f.String("body"); Model = f.String("model"); At = StarSystem.Point(f, "x", "y"); Cells = f.Float("cells"); Race = f.Has("race") ? f.String("race") : null;
+            if (Race == "") throw f.Bad("race", $"is empty: leave it out for a human station");
             if (Model.Length == 0) throw f.Bad("model", $"is empty");
             if (!(Cells >= 10 && Cells <= 500)) throw f.Bad("cells", $"is {Cells}, must be 10 to 500");
         }

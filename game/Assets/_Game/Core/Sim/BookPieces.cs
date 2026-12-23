@@ -2,8 +2,8 @@ using System;
 
 namespace GD.Core.Sim
 {
-    /// <summary>The pieces of alien books a player has found, by race (docs/design/09-world.md → Languages), on the player's ship. The feature that hides them (Features/Books) counts, the lab's desk shows the count; only there once a piece
-    /// was found, so a game without any hashes as before.</summary>
+    /// <summary>The pieces of alien books a player has found, by race (docs/design/09-world.md → Languages), on the player's ship. The feature that hides them (Features/Books) counts, the lab's desk and an alien station's shop show the count.
+    /// A race none was found of hashes to nothing.</summary>
     public struct BookPieces
     {
         /// <summary>The races by their id, how many pieces of each, and how many its language needs.</summary>

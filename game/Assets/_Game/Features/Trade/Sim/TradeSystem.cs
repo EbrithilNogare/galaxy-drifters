@@ -87,6 +87,8 @@ namespace GD.Features.Trade.Sim
         string Deal(Simulation sim, in Command c, in Dock dock, ref Purse purse)
         {
             if (c.Type == TradeFeature.Cell) return BuyCell(sim, c, ref purse);
+            var no = Speech.WhyNot(sim.World, c.Entity, dock);   // fuel cells are sold to everybody, the rest needs a common language
+            if (no != null) return no;
             if (c.Type.StartsWith(TradeFeature.Resell + ":", StringComparison.Ordinal)) return Resell(sim, c, ref purse);
             if (c.Type.StartsWith(TradeFeature.Sell, StringComparison.Ordinal)) return Sell(sim, c, ref purse);
             if (c.Type.StartsWith(TradeFeature.Buy + ":", StringComparison.Ordinal)) return Buy(sim, c, dock, ref purse);

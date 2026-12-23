@@ -49,7 +49,7 @@ Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighte
 ### Languages and battlefields
 Numbers: `gdd-data.js` → `languages`; what the game has: `data/books.json`, `Features/Books` (today the Krett in the Swallow: four wrecks and the archive).
 - Alien chat is English in an alien font, one per species, letter for letter; a sharp player can decode it. A known language shows plain English.
-- **A language opens the race's stations** (Krett, Wenna, Oolm, Tesk). Find 100 pieces of their books, then research it 10 minutes in the lab (`10-lab.md`). The Umbra open theirs by their side thread instead.
+- **A language opens the race's stations** (Krett, Wenna, Oolm, Tesk; built: Flint Station of the Krett, `race` in `systems.json`; a race's stations lock only once its pieces can be found). Find 100 pieces of their books, then research it 10 minutes in the lab (`10-lab.md`). The Umbra open theirs by their side thread instead.
   - Without it: docking, repair, waking there after a lost ship, fuel cells, your own ships and modules. Locked: buying modules and paints, selling cargo. Proposed: buying ships, the station's contracts and its Wanted board wait too; story missions never do (Earth sends them).
   - Until then your cargo sells at human stations, or at a race you can already read.
 - **Pieces** lie only in the race's own galaxy: in its home systems, where two races meet (both races' pieces), and at the hole you arrive by (Krett in the Swallow, Oolm in the Leaving). They take no cargo space; none drop after 100.

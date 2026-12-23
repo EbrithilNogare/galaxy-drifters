@@ -50,6 +50,7 @@ namespace GD.Features.Books.Sim
         public void Tick(Simulation sim)
         {
             var world = sim.World;
+            for (int id = 1; id < world.NextId; id++) if (world.Ships.Has(id)) Of(id);   // from the start: the count is shown as 0 too
             for (int id = 1; owed.Count > 0 && id < world.NextId; id++)
                 if (pieces.Has(id)) { foreach (var r in owed) sim.Send(new Command(BooksFeature.BookOf(races[r].Id), id)); owed.Clear(); }
             foreach (var e in sim.Events.Items)

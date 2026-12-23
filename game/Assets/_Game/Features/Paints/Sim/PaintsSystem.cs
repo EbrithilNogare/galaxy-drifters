@@ -72,9 +72,9 @@ namespace GD.Features.Paints.Sim
         {
             var world = sim.World;
             var paint = Paint.Find(data, id);
-            if (!Dock.At(world, world.Bodies.Get(c.Entity).Pos, out _)) return "Only at a station.";   // buying and painting both need the dock
+            if (!Dock.At(world, world.Bodies.Get(c.Entity).Pos, out var dock)) return "Only at a station.";   // buying and painting both need the dock
             if (paint == null) return "There is no such paint.";
-            if (verb == PaintsFeature.Buy) return Buy(sim, c.Entity, paint, ref w);
+            if (verb == PaintsFeature.Buy) return Speech.WhyNot(world, c.Entity, dock) ?? Buy(sim, c.Entity, paint, ref w);
             var ship = world.Ships.Get(c.Entity);
             if (sim.Tick < ship.CombatUntil) return "Not during combat.";
             if (!w.Owns(paint.Id)) return paint.Achievement != null ? "You earn this paint with an achievement." : paint.From.Length > 0 ? "You earn this paint with a side mission." : "Buy this paint first.";

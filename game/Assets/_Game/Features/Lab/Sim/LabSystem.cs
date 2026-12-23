@@ -10,9 +10,11 @@ namespace GD.Features.Lab.Sim
     {
         readonly DataSet data;
         readonly LabPlan plan;
+        readonly string[] races;   // the languages, by the id of their topic
         Store<Laboratory> labs;
+        Store<Tongues> tongues;
 
-        public LabSystem(DataSet data) { this.data = data; plan = new LabPlan(data); }
+        public LabSystem(DataSet data) { this.data = data; plan = new LabPlan(data); races = Array.FindAll(plan.TopicId, id => plan.TopicFrom[plan.TopicOf(id)] == LabPlan.FromBook); }
 
         /// <summary>The save's lab is this ship's, saved at <paramref name="unixNow"/>.</summary>
         public void Save(Simulation sim, int player, SaveData into, long unixNow)
@@ -31,6 +33,7 @@ namespace GD.Features.Lab.Sim
         {
             if (labs != null) throw new InvalidOperationException("this LabSystem already belongs to a Simulation: make one per Simulation (LabFeature.Systems)");
             labs = world.AddStore<Laboratory>(Laboratory.Hash, Laboratory.State);
+            tongues = world.AddStore<Tongues>(Tongues.Hash);
             world.AddStore<Cells>(Cells.Hash, Cells.State);
             world.AddStore<Xenon>(Xenon.Hash, Xenon.State);
             world.AddStore<ModuleParts>(ModuleParts.Hash, ModuleParts.State);
@@ -67,7 +70,20 @@ namespace GD.Features.Lab.Sim
                     salvage.Get(id).Items.Add(plan.TopicId[room.ResTopic], -1);   // the one that is studied is used up
                 room.Advance(1);
                 LabFeature.Push(world, id, room);
+                Speak(id, room);
                 if (room.DoneCount != finished) sim.Emit(new Event(LabFeature.Finished, id, value: room.DoneCount));
+            }
+        }
+
+        /// <summary>Tells Core how far each language is: the alien stations trade by it.</summary>
+        void Speak(int id, LabRoom room)
+        {
+            if (!tongues.Has(id)) tongues.Set(id, new Tongues { Races = races, How = new Tongue[races.Length] });
+            var how = tongues.Get(id).How;
+            for (int i = 0; i < races.Length; i++)
+            {
+                var t = plan.TopicOf(races[i]);
+                how[i] = room.Finished[t] ? Tongue.Known : room.ResTopic == t ? Tongue.Studied : room.Owned[t] ? Tongue.HasBook : Tongue.Unknown;
             }
         }
 

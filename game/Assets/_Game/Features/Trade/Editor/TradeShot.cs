@@ -35,6 +35,10 @@ namespace GD.Features.Trade.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-buy-rime", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1334, 750, true, "trade-buy-rime-phone", h => Open("Buy"));
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-popup-rime", h => Open("Buy-Pick-1"));
+                SellAs(sim, "Flint Station", "krett");
+                root.Driver.Step(2);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-foreign", h => Open("Buy"));
+                HudShot.Take(root, cam, hud, 1334, 750, true, "trade-foreign-phone", h => Open("Sell"));
                 SellAs(sim, "Earth Station");
                 Many(sim);
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "trade-sell-many", h => Open("Sell-Ore-titanium"));
@@ -50,9 +54,9 @@ namespace GD.Features.Trade.Editor
         }
 
         /// <summary>The dock the ship is over sells what another station sells (the shop is found by the dock's name).</summary>
-        static void SellAs(Simulation sim, string station)
+        static void SellAs(Simulation sim, string station, string race = null)
         {
-            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Docks.Has(id)) sim.World.Docks.Get(id).Name = station;
+            for (var id = 1; id < sim.World.NextId; id++) if (sim.World.Docks.Has(id)) { sim.World.Docks.Get(id).Name = station; sim.World.Docks.Get(id).Race = race; }
         }
 
         /// <summary>A big hold with some of every ore.</summary>

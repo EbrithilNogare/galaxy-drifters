@@ -117,8 +117,15 @@ namespace GD.Core.Sim
     {
         public float Radius;
         public string Name;
+        /// <summary>The race whose station it is (its language is <see cref="Speech"/>'s), or null: a human one.</summary>
+        public string Race;
 
-        public static ulong Hash(ulong h, in Dock d) => SimHash.Text(SimHash.Mix(h, SimHash.Bits(d.Radius)), d.Name);
+        public static ulong Hash(ulong h, in Dock d)
+        {
+            h = SimHash.Text(SimHash.Mix(h, SimHash.Bits(d.Radius)), d.Name);
+            return d.Race == null ? h : SimHash.Text(h, d.Race);
+        }
+
         public static void State(in Dock d, Json e) => e.Add("dock", Json.Of(d.Name ?? ""));
 
         /// <summary>The dock the position is inside of, or false.</summary>
