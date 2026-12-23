@@ -33,16 +33,18 @@ Textures, round caps, smooth shading, a glowing hull.
 | Life support | body, right strip, rear (y -1.6..-1.06) | air and water recycler (a machine), pipe walls |
 | Captain's cabin, 1 bed | right pod, front (y 0.9..1.33) | a bed, a desk with a stool, a locker |
 | Crew cabin, 4 beds | right pod, middle (y -0.76..0.57) | two double bunks on the outer wall, lockers |
-| Bathroom | right pod, rear (y -1.6..-1.06) | a closed box (shower and toilet) with its door to the pod corridor |
+| Bathroom | right pod, rear (y -1.6..-1.06) | a shower, a toilet and a washstand along the hull, a door to the pod corridor |
 | Store | left pod, front and middle (y -0.76..1.33) | crates in rows, two wide |
 | Fuel and power | left pod, rear (y -1.6..-1.06) | fuel pumps and power cells (the pod's old job) |
 | Sensor and comms bay | the nose in front of the lab | a closed box, serviced from outside (a hatch on its top) |
 | Lab | in front of the grid (unchanged) | the shared lab part, scaled 0.665 |
 | Engine room | behind the grid (unchanged) | power machine, coolant tank, screens on the stern wall |
 
-**Moving through it.** A corridor 1 m wide runs down each strip beside the grid (x 0.63..0.76), from the cross walkway in front of the grid to the walkway behind it. A wall 2.6 m high (x 0.76..0.80) separates the corridor from the rooms; each room has a doorway (a door frame 2 m wide) on it. At each strut (y 0.72 and -0.91) a short cross passage runs from the corridor through the hull door into the pod. Inside a pod the corridor runs along its inner side (x 1.39..1.51) with the rooms on the outer side behind a 2.6 m wall with doors. One deck: no stairs; the airlock ladder goes up to the roof hatch.
+**Moving through it.** A corridor 1 m wide runs down each strip beside the grid (x 0.63..0.76), from the cross walkway in front of the grid to the walkway behind it. A wall 2.6 m high (x 0.76..0.80) separates the corridor from the rooms; each room has a doorway (a door frame 2 m wide) on it. At each strut (y 0.72 and -0.91) a short cross passage runs from the corridor through the hull door into the pod. Inside a pod the corridor runs along its inner side (x 1.39..1.51) with the rooms on the outer side behind a 2.6 m wall with doors. One deck: no stairs, no ladders; the way out is the airlock at the hull's edge.
 
 **Light.** Cool light over the bridge, the server room, the workshop and the store; warm light over the mess, the galley, the cabins and the bathroom; teal at the engines; red at the airlock; the lab light. The crew pod has cabins, so it is lit (`06-art-style.md` rule 10: light where people live or work).
+
+**Floors.** Boards where people live, plates where they work, grating round machines, yellow bay lines where things are stored.
 
 <!-- measured:start (made by art/specfacts.py, do not edit) -->
 ## Measured

@@ -360,6 +360,10 @@ def nano_floor(b, S, f):
     P.walk(-.93, L.walk[0], .93, L.walk[1])                                               # cross walkway in front of the grid
     P.walk(-.93, -hy - .31, .93, -hy - .1)                                                # and behind it
     struts = K.struts
+    K.b, K.f, K.guns = b, f, ()
+    pod_out = lambda y: span(kit.offset_poly(S.pods[0], S.wall), y)[1]
+    strip = lambda e, y0, y1, m: rooms.Cell(K, S, e, 1, RW + u(.15), wall, y0, y1).floor(m)     # each room's floor tells its job (rooms.py)
+    podroom = lambda e, y0, y1, m, xw=PW + u(.15): rooms.Cell(K, S, e, 1, xw, pod_out, y0, y1).floor(m)
 
     def side(e):
         """One side: e = +1 right, -1 left (mirror by hand, the two sides hold different rooms)."""
@@ -394,11 +398,12 @@ def nano_floor(b, S, f):
                 P.stool(X(1.66), 1.2)
                 for yy in (.38, .07): Dr.bunk(X(1.79), yy, 0)                                 # the crew cabin: two double bunks, four beds
                 P.bank(X(x1), -.7, X(x1), -.15, .6, 2.0, 'lockers', side=-e)
-                washroom(Dr, X(1.715), -1.31, -90 * e, 3.4, 2.0)                             # the bathroom, its door to the pod corridor
+                podroom(e, .9, 1.33, rooms.HOME); podroom(e, *MID, rooms.HOME)
+                rooms.column(K, S, e, 1, PW - u(.15), pod_out, [('bath', REAR[0], -1.06, -1.42)], w=1.6)     # the bathroom: shower, toilet, washstand, its door to the pod corridor
                 P.lamps(X(1.4), .9, X(1.86), 1.33, 'warm', 4)
                 P.lamps(X(1.4), -.76, X(1.86), .57, 'warm', 5)
-                P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'warm', 5)
             else:                                                                         # left pod: the store, fuel and power at the rear
+                podroom(e, MID[0], 1.33, rooms.HOLD, PC + .02); podroom(e, *REAR, rooms.TECH)
                 P.crate(X(1.77), 1.12, 0, 'furn_yellow', 'mod_cargo'); P.crate(X(1.6), 1.12, 0, 'furn_light', None)
                 for k, yy in enumerate((.4, .23, .06, -.11, -.28, -.45, -.62)):
                     c, top = (('furn_yellow', 'furn_mid'), ('mod_cargo', None), ('furn_light', 'mod_cargo'), ('furn_mid', None), ('mod_cargo', 'mod_cargo'), ('furn_yellow', None), ('furn_light', 'furn_mid'))[k]
@@ -411,6 +416,7 @@ def nano_floor(b, S, f):
                 P.lamps(X(1.4), -.76, X(1.86), 1.33, 'cool', 6)
                 P.lamps(X(1.4), -1.6, X(1.86), -1.06, 'cool', 5)
         if e < 0:
+            strip(e, *FRONT, ('tile_edge', 'tile')); strip(e, *MID, rooms.HOME); strip(e, *REAR, rooms.WORK)
             # bridge: three seats facing the left wall under the cockpit glass, a console each; the captain's seat in the middle is yellow
             for k, yy in enumerate((1.46, 1.3, 1.14)):
                 P.console(X(.9875 - u(.45)), yy, 90)
@@ -428,6 +434,7 @@ def nano_floor(b, S, f):
             P.lamps(X(.74), MID[0], X(.98), MID[1], 'warm', 4)
             P.lamps(X(.74), REAR[0], X(.98), REAR[1], 'cool', 5)
         else:
+            strip(e, *FRONT, rooms.TECH); strip(e, NANO_AIRLOCK[1], MID[1], rooms.WORK); strip(e, MID[0], NANO_AIRLOCK[0], rooms.WORK); strip(e, *REAR, rooms.TECH)
             # server room, then the airlock lobby with suits and lockers, the workshop, life support
             P.bank(W(1.52), 1.52, W(.93), .93, .6, 2.0, 'servers', side=-1)
             P.bank(W(.55), .55, W(.4), .4, .7, 2.2, 'suits', side=-1)
@@ -444,6 +451,7 @@ def nano_floor(b, S, f):
         P.tank(X(.78), -2.75, r=.9, h=3.0, m='mod_engine', glow='engine_glow')
         P.bank(X(.12), S.end + .15, X(.62), S.end + .15, .6, 1.3, 'screens', side=1)
     side(1); side(-1)
+    rooms.engine_floor(K, S, K.ey0, S.per / 2 + .14)
     P.lamps(-.6, -1.55, .6, 1.55, 'cool', 9)                                              # the corridors and the grid
     P.lamps(-.9, -2.8, .9, -1.6, 'teal', 8)
     P.pipes(-.62, -1.95, -.62, -2.6, n=2, h0=2.2)

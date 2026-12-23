@@ -116,6 +116,8 @@ def _gym(r):
 def _bath(r):
     P = r.P
     r.floor(WET)
+    if r.w < 3:                                                                            # a narrow one: everything along the hull
+        P.shower(r.F(.55), r.Y(.6), 0); P.toilet(r.F(.42), r.Y(1.85), -90 * r.f); P.sink(r.F(.34), r.Y(3.0), -90 * r.f, .9); return
     n = max(2, min(6, int((r.w - 1.4) / 1.15)))
     for k in range(n): (P.shower if k % 2 == 0 else P.toilet)(r.F(.65 + 1.15 * k), r.Y(.55), 0)
     for k in range(max(1, min(3, int((r.l - 1.7) / 1.5)))): P.sink(r.F(.36), r.Y(2.1 + 1.5 * k), -90 * r.f)
@@ -357,11 +359,9 @@ def bridge(K, S, yb, yf, crew=4, name_plate=True):
     if wall(top) > u(3): P.bank(-wall(top) + u(.8), top, wall(top) - u(.8), top, .5, 1.6, 'screens', side=-1)      # a blunt nose: the big screens
     P.lamps(-hw * .7, yb, hw * .7, yf, 'cool', 8)
 
-def engine_hall(K, S, kind='cool'):
-    """The engine room of a wide ship, either side of the engine slot tiles: on the right the reactor and its control desk, on the left the transformer and the coolant tanks."""
+def engine_floor(K, S, y0, hw):
+    """Plates on the deck either side of the engine slot tiles (hw from the middle outwards), a yellow line along the tiles."""
     P, u, b = K.P, K.u, K.b
-    y0, y1 = K.ey0, K.ey1; hw = S.per / 2 + .14
-    P.walk(-hw, -K.hy - .31, hw, -K.hy - .1)
     ys = sorted({y0 - .08, y0 + .3, y0 + .62, -K.hy - .34} | {p[1] for p in K.body if y0 < p[1] < -K.hy - .4})
     for e in (-1, 1):
         with b.flat():
@@ -373,6 +373,13 @@ def engine_hall(K, S, kind='cool'):
                     a0, a1 = i / n + .008, (i + 1) / n - .008
                     b.decal([(f(ya, a0), ya + u(.05), P.z + .002), (f(ya, a1), ya + u(.05), P.z + .002), (f(yc, a1), yc - u(.05), P.z + .002), (f(yc, a0), yc - u(.05), P.z + .002)], 'tile', (0, 0, 1))
         decal_rect(b, (e * (hw + u(.1)), (ys[0] + ys[-1]) / 2, P.z + .005), (u(.14), ys[-1] - ys[0]), (0, 0, 1), 'furn_yellow')
+
+def engine_hall(K, S, kind='cool'):
+    """The engine room of a wide ship, either side of the engine slot tiles: on the right the reactor and its control desk, on the left the transformer and the coolant tanks."""
+    P, u, b = K.P, K.u, K.b
+    y0, y1 = K.ey0, K.ey1; hw = S.per / 2 + .14
+    P.walk(-hw, -K.hy - .31, hw, -K.hy - .1)
+    engine_floor(K, S, y0, hw)
     xw = min(K.wall(y0 + .25), K.wall(y1)); deep = (xw - hw) / u(1); ym = (y0 + y1) / 2
     r = min(1.6, deep * .16)
     xr = hw + u(deep * .52)
