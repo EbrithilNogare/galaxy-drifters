@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using System.Linq;
+using GD.Core.Sim;
+using GD.Features.Fit.Sim;
+using GD.Features.Sol.Sim;
+using GD.Features.Trade.Sim;
+using NUnit.Framework;
+
+namespace GD.App.Sim.Tests
+{
+    /// <summary>Selling a module that stands only in a ship you do not fly: it leaves that ship too, and the game still saves (docs/design/12-save.md).</summary>
+    public class SoldModuleTests
+    {
+        /// <summary>Over Earth Station in the Nano; the Micro in the garage has the only copies of a Shield and a Heavy Laser.</summary>
+        static Simulation Docked(out int player)
+        {
+            var data = AppSimTests.RepoData();
+            var at = StarSystem.Find(data, "sol").Stations[0].At;
+            var micro = Ships.Find(data, "micro").Shape;
+            var save = new SaveData { System = "sol", X = at.X, Y = at.Y, Flying = "nano" };
+            save.Ships.Add(new OwnedShip { Id = "micro", Hp = 100 });
+            save.Stock.Add(new Stocked("thruster", 1, 1)); save.Stock.Add(new Stocked("shield", 1, 1)); save.Stock.Add(new Stocked("cargo", 1, 1));
+            var setup = new ShipSetup { Ship = "micro" };
+            setup.Fitting.Add(new Placed("shield", 1, 0)); setup.Fitting.Add(new Placed("thruster", 1, micro.Inner));
+            save.Setups.Add(setup);
+            var sim = NewGame.Create(1, data, out player, save, 0);
+            sim.Step(3);
+            return sim;
+        }
+
+        static List<string> Micro(SaveData d) => d.Setups.Where(s => s.Ship == "micro").SelectMany(s => s.Fitting).Select(p => p.Module).ToList();
+
+        [Test]
+        public void AModuleSoldOutOfAnotherShipsFittingLeavesItAndTheGameStillSaves()
+        {
+            var sim = Docked(out var player);
+            Assert.That(Micro(GameSave.Capture(sim, player, null, 0)), Is.EquivalentTo(new[] { "shield", "thruster" }));
+            sim.Send(new Command(TradeFeature.ResellOf("shield", 1), player));
+            sim.Step();
+            var atOnce = GameSave.Capture(sim, player, null, 0);   // in the very tick of the sale
+            Assert.DoesNotThrow(() => Save.Write(atOnce, GameSave.Rules(AppSimTests.RepoData())));
+            Assert.That(sim.World.Lockers.Get(player).Items.Count("shield", 1), Is.EqualTo(0), "it was sold");
+            sim.Step(2);
+            var later = GameSave.Capture(sim, player, null, 0);
+            Assert.DoesNotThrow(() => Save.Write(later, GameSave.Rules(AppSimTests.RepoData())));
+            Assert.That(Micro(later), Is.EqualTo(new[] { "thruster" }), "the rest stays as it was");
+            Assert.That(FitFeature.Of(sim.World.Find<Fitted>().Get(player), "micro").Select(p => p.Module), Is.EqualTo(new[] { "thruster" }), "and the Micro does not fly with it");
+        }
+    }
+}

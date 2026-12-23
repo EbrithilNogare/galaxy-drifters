@@ -87,6 +87,7 @@ namespace GD.Features.Fit.Sim
             ref var spare = ref world.Spares.Get(id);
             if (spare.Key == key) return;
             spare.Key = key;
+            foreach (var s in fitted.Get(id).Setups) if (s.Ship != cls) s.Fitting = Owned(s, stock);   // a module sold leaves the ships that stand in the garage
             spare.Free = new ModuleStock();
             for (int i = 0; i < stock.Entries; i++)
             {
@@ -111,8 +112,20 @@ namespace GD.Features.Fit.Sim
         {
             if (!fitted.Has(player)) return;
             into.Setups = new List<ShipSetup>();
+            var stock = Locker.Of(sim.World, player).Items;
             foreach (var s in fitted.Get(player).Setups)
-                if (s.Fitting.Count > 0) into.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = new List<Placed>(s.Fitting) });
+            {
+                var kept = Owned(s, stock);   // a module sold in this very tick is gone here too: the save refuses one that is not owned
+                if (kept.Count > 0) into.Setups.Add(new ShipSetup { Ship = s.Ship, Fitting = kept });
+            }
+        }
+
+        /// <summary>That setup without the modules nobody owns any more (every setup may use all copies owned: only one ship flies).</summary>
+        List<Placed> Owned(ShipSetup s, ModuleStock stock)
+        {
+            var kept = new List<Placed>();
+            if (rules.Ship(s.Ship) is { } ship) foreach (var p in s.Fitting) rules.Keep(ship.Shape, stock, kept, p);
+            return kept;
         }
 
         /// <summary>The saved setups, made to fit today's data and the copies owned (Core loads the <see cref="Locker"/> first): a class the data lost, or a module that no longer fits as placed, is dropped.</summary>
@@ -123,11 +136,7 @@ namespace GD.Features.Fit.Sim
             var setups = new List<ShipSetup>();
             foreach (var s in from.Setups)
             {
-                var ship = rules.Ship(s.Ship);
-                if (ship == null) continue;
-                var kept = new List<Placed>();
-                foreach (var p in s.Fitting) rules.Keep(ship.Shape, stock, kept, p);
-                setups.Add(new ShipSetup { Ship = s.Ship, Fitting = kept });
+                if (rules.Ship(s.Ship) != null) setups.Add(new ShipSetup { Ship = s.Ship, Fitting = Owned(s, stock) });
             }
             fitted.Set(player, new Fitted { Setups = setups });
         }
