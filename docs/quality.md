@@ -14,12 +14,10 @@ Later (`docs/testing.md`): the Sim's `dotnet test`, the folder and dependency ma
 6. **Fast:** 60 pictures per second on a normal phone.
 7. **Starts fast, on a phone:** the first start takes at most **15 seconds**, a cached start at most **5 seconds**.
    Measured by the user's phone gate (an Android phone and an iPhone) and, for real players, by New Relic's `game_ready` event (`docs/operations.md`). If the gate fails even 15 s / 5 s, stop and ask the user.
-8. **Small:** the web download stays inside the size budget below.
+8. **Small:** the web download stays as small as it can; its size is watched.
 9. **Safe:** an old saved game still loads.
 
-**Web size budget (AI's proposal, 20 MB gzip, not yet agreed by the user):** the gzip build that GitHub Pages serves is at most **20 MB** to download.
-The current size: `build-web` lists every file's size in its run summary; failing the run over the budget is not built yet.
-When the game passes the budget, ask the user: shrink first (Addressables, textures, stripping) or raise it.
+**Web size (watched, no budget that fails a build):** `build-web` lists every file's size in its run summary. About 17 MB gzip on 2026-12-23.
 
 ## Looking is part of done
 Anything the player can see (a model, a screen, a button, an effect) is **not done until the AI has looked at it**: a picture taken by `node tools/unity.js shot`

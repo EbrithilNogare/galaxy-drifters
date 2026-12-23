@@ -54,6 +54,10 @@ namespace GD.Features.Missions.Editor
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-contracts", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabContracts); Screen()?.OpenRow(1); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabActive, MissionsFeature.Contract(0)); });
                 HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-contracts-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabContracts); Screen()?.OpenRow(0); });
+                var done = sim.World.Find<Orders>().Get(1).MainDone;   // the history time line with some of it known, and the gaps between
+                foreach (var id in new[] { "night-shift", "past-mars", "copper", "impossible-star", "three-four", "burn" }) if (!done.Contains(id)) done.Add(id);
+                HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-done", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabDone); });
+                HudShot.Take(root, cam, hud, 2340, 1080, true, "missions-done-phone", h => { h.Open(MissionsView.Screen); Screen()?.Show(MissionsScreen.TabDone); });
                 HudShot.Take(root, cam, hud, 1920, 1080, false, "missions-hud", h => h.Close());
                 HudShot.Go(root, hud, false);
             });

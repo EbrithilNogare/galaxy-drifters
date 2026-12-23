@@ -52,6 +52,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-22 — Mining crews stay attackable and fight back but never start (like attacking another player in an MMO); the map does not count them as danger. — User
 
 ## Missions and achievements
+- 2026-12-23 — The history page is a time line on the Done tab: the lines in the order things happened in the world, with a gap for what is still unknown. — User
 - 2026-12-23 — Collect contracts grow with the player: ores of the systems reached, amounts that fit the ship's hold, 1.2 times the market. — User
 - 2026-12-06 — Story: four chapters in order, one per galaxy (6, 6, 6, 4), and two side threads, the Wakeful and the Hush (4 each); missions come from Earth Station Control by relay, slower the further you go; each adds a line to the history page and some give a technology. Discovery missions only ask to look and their reward shows as unknown. — User
 - 2026-12-12 — Missions screen is the Dispatch Console (design 01) with Contract Exchange (design 08) as its Contracts tab. Contracts: collect, deliver, hunt (one per ship role); from Earth in the Milky Way and from alien stations elsewhere; taken anywhere (orders come by relay), handed in at the station. Deliver and hunt wait for places and enemies to hunt. — User
@@ -159,6 +160,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-18 — Lamps light the whole game in real time with URP Forward+ (picked from the comparison in design/renders/lights-compare: Forward lights only 8 lamps per mesh, Deferred falls back to Forward on WebGL and drops MSAA, baking flattens the light and grows the models), no shadows, MSAA kept; lamps are the models' light_<kind>_<n> anchors (art.lights). Before it ships, Forward+ is tried in a real phone browser. Performance and download size weigh first in every step; baked light plus Forward+ for the lamps that change stays a later option (card lamps-baked-plus). — User
 
 ## Map and universe
+- 2026-12-23 — Sol's planets stay as far out as they are: on some dates the outer ones are off the screen, like in the real sky. — User
 - 2026-12-23 — Every system outside the Milky Way gets its own star (list: `11-models.md`); the Tesk and the Sunlighters built rings and shells round theirs. No web round Wehla's star; the black hole must look realistic. — User
 - 2026-12-21 — The Sunlighter base shows on the Map only once the find mission is done. — User
 - 2026-12-18 — A living system: every system keeps a fixed cast of pilots and enemies over its whole area, all simulated always (far ones drift round their home, near ones decide once a second), the killed come back home after a cooldown, ships keep apart with a cheap push; no spawning or vanishing near the player (03-universe-zones.md → Pilots and enemies). — User
@@ -272,6 +274,7 @@ Add a new decision as one line under its topic: `- YYYY-MM-DD — decision. — 
 - 2026-12-19 — Remote balance numbers: the game starts at once on its last kept copy (or the bundled data) and fetches the Worker's copy in the background for the next start; only values may change (no new or removed ids, the server address never comes from the server); a build newer than the Worker ignores it; a copy that would break the device save is not used. — AI
 
 ## Tech and build
+- 2026-12-23 — The web download size is only watched (`build-web` lists it); no build fails over a budget. — User
 - 2026-12-10 — Unity 6.7 LTS, URP, IL2CPP for web, Android and iOS; GUI in uGUI built from C#, no UI Toolkit; assets by code (2026-12-09): one scene `Boot.unity`, no hand-edited prefabs, models .glb (glTFast), hand-written HLSL, no Shader Graph. Unity's MCP server is not used (2026-12-10). — User
 - 2026-12-10 — Architecture: every rule is plain C# without Unity (the Sim, one dotnet project per asmdef, bans checked by `tools/check/sim.js`); the View only draws, plays sound and turns input into commands; a mechanic is one feature folder; data in `data/*.json`, C# records are the schema; short-lived things (shots, effects) are not Sim entities and ids are never reused. Our own small JSON reader replaced Newtonsoft (+2.2 MB). — AI
 - 2026-12-11 — Dotnet tests run under the cs-CZ culture on every machine, so text that follows the machine's culture fails everywhere. — AI

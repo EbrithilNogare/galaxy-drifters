@@ -10,7 +10,8 @@ The setting, who lives where, the story and how texts sound. Lists: `design/gdd-
 - **Earth and the start.** You start at Earth Station in orbit above Earth in the real Solar System (`data/systems.json`). Earth is a grey background picture with cities on the ocean. The Moon and the planets are where they really are today (`03-universe-zones.md`).
 - **One Earth**, no human factions. Missions and contracts come from Earth Station Control by relay (`08-progress.md`).
 - **Earth's pilots** fly in Sol: friendly, with call signs and ranks. You cannot attack them. The one exception is Earth's **Mining Operation** crew (Mid Transporters round the station): not friendly, passive, they fight back if you shoot first.
-- **Missions:** two main missions (Night shift, then Past Mars: the silent miners past Mars, Sol's home `past-mars` with two Mining crew ships; the delivery needs no one alive there) and Iron contracts. Each finished main mission adds a history line (`learn` in `data/missions.json`) to the Done tab of the Missions screen.
+- **Missions:** two main missions (Night shift, then Past Mars: the silent miners past Mars, Sol's home `past-mars` with two Mining crew ships; the delivery needs no one alive there) and Iron contracts. Each finished main mission adds a history line (`learn` in `data/missions.json`) to the history time line.
+- **History time line** (the Done tab of the Missions screen): the lines stand in the order of the world's past, oldest at the top (`data/eras.json`: the Sunlighters, the other peoples, the border wars, Earth, your own time). An era is named once something in it is known, and each unknown stretch shows as one gap.
 - **Achievements:** the list is built (`08-progress.md`).
 - **Voice** (applies to every text): dark and calm. Short sentences, plain words, things left unsaid. The more frightening it is, the more politely it is said.
   - Good: "Carry this box to Cinder. If it gets heavier, do not stop." Bad: "An ancient evil awakens! Save the galaxy, hero!"
@@ -21,7 +22,7 @@ The setting, who lives where, the story and how texts sound. Lists: `design/gdd-
 
 ## Planned
 ### History
-Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighters only started first. The player learns it from story missions and a history page that fills in (the Done tab is its first form); knowing it is never needed to play.
+Nobody's history has magic in it. Everyone evolved the normal way; the Sunlighters only started first. The player learns it from story missions and the history time line that fills in; knowing it is never needed to play.
 1. **The First** (about 12 billion years ago): life starts on one of the first rocky planets. Only early; Earth is 4.5 billion years old.
 2. **The Sunlighters:** that life keeps evolving longer than anyone else has existed, learns to move stars, then to build whole solar systems.
 3. **The roads:** black holes are natural. The Sunlighters learned to cross them, left bases beside some, and moved on further than anyone can follow.

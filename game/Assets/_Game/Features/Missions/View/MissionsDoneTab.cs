@@ -7,38 +7,66 @@ using UnityEngine.UI;
 
 namespace GD.Features.Missions.View
 {
-    /// <summary>The Done tab of the Missions screen (the main missions finished, with their history lines) and the small parts the tabs share: a resource name, a progress bar.</summary>
+    /// <summary>The Done tab of the Missions screen (the history time line that the finished main missions fill in) and the small parts the tabs share: a resource name, a progress bar.</summary>
     public sealed partial class MissionsScreen
     {
         // ---- Done
 
-        /// <summary>Returns how far down it reaches (at most top + h): the panel's height on a desktop.</summary>
+        /// <summary>The history time line, oldest at the top (data/eras.json), and the contracts done. Returns how far down it reaches (at most top + h): the panel's height on a desktop.</summary>
         int Done(in Orders o, int top, int w, int h)
         {
-            var y = top;
-            if (o.MainDone.Count == 0 && o.ContractsDone == 0) { Kit.Text(root, "Nothing done yet. Earth keeps count anyway.", w / 2f, top + 40 * z, Palette.Dim, z, .5f); return top + 90 * z; }
-            Transform page = root;
-            UiScroll scroll = null;
-            if (big) { scroll = UiScroll.Make(root, 0, top, w, h); page = scroll.Content; y = 0; }   // a phone's lists are longer than its room
-            Kit.Text(page, "Main missions", 4 * z, y, Palette.Dim, z);
-            y += 12 * z;
-            foreach (var m in view.Data.Get(MainMission.Topic()))
+            var scroll = UiScroll.Make(root, 0, top, w, h);   // the line grows longer than the room
+            var page = scroll.Content;
+            var missions = view.Data.Get(MainMission.Topic());
+            int spine = 5 * z, x = 14 * z, cw = w - x, y = 0;
+            Kit.Text(page, "History", 0, y, Palette.Label, z);
+            y += 14 * z;
+            var from = y;
+            var line = Kit.Rect("Spine", page, spine, from, z, 1).gameObject.AddComponent<Image>();
+            line.color = Palette.A(Palette.Dim, .45f); line.raycastTarget = false;
+            var gap = false;   // unknown things in a row are one gap: their number is not told
+            foreach (var era in view.Data.Get(Era.Topic()))
             {
-                if (!o.MainDone.Contains(m.Id)) continue;
-                var learn = big ? UiWords.WrapChars(m.Learn, (w - 20 * z) / (UiFont.Advance * z)) : new System.Collections.Generic.List<string> { m.Learn };   // a phone's words wrap
-                var card = Kit.Card(page, 0, y, w, (17 + 11 * learn.Count + 2) * z, 5, FrameStyle.Row);
-                Kit.Text(card.transform, m.Name, 10 * z, 6 * z, Palette.White, z);
-                Kit.Text(card.transform, m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName, w - 10 * z, 6 * z, Palette.LodeText, z, 1);
-                var paid = m.Lode > 0 || m.GivesName == null ? m.Lode + " LD" : m.GivesName;
-                if (m.Antimatter > 0) Kit.Text(card.transform, m.Antimatter + " AM", w - 18 * z - UiFont.WidthUnits(paid, z), 6 * z, Palette.AntimatterText, z, 1);
-                for (int i = 0; i < learn.Count; i++) Kit.Text(card.transform, learn[i], 10 * z, (17 + 11 * i) * z, Palette.Dim, z);
-                y += (17 + 11 * learn.Count + 2 + 4) * z;
+                var named = false;
+                foreach (var id in era.Missions)
+                {
+                    if (!o.MainDone.Contains(id))
+                    {
+                        if (gap) continue;
+                        gap = true;
+                        Dot(page, spine, y + 6 * z, z, Palette.A(Palette.Dim, .45f));
+                        Kit.Text(page, "Not yet known", x, y + 2 * z, Palette.A(Palette.Dim, .6f), z);
+                        y += 18 * z;
+                        continue;
+                    }
+                    gap = false;
+                    if (!named)
+                    {
+                        named = true;
+                        Dot(page, spine, y + 6 * z, 3 * z, Palette.Label);
+                        Kit.Text(page, era.Name, x, y + 2 * z, Palette.Label, z);
+                        y += 16 * z;
+                    }
+                    MainMission m = null;
+                    foreach (var each in missions) if (each.Id == id) m = each;
+                    var words = UiWords.WrapChars(m.Learn, (cw - 16 * z) / (UiFont.Advance * z));
+                    var high = (19 + 11 * words.Count) * z;
+                    var card = Kit.Card(page, x, y, cw, high, 5, FrameStyle.Row);
+                    Kit.Text(card.transform, m.Name, 8 * z, 6 * z, Palette.Dim, z);
+                    for (int i = 0; i < words.Count; i++) Kit.Text(card.transform, words[i], 8 * z, (17 + 11 * i) * z, Palette.White, z);
+                    Dot(page, spine, y + 10 * z, 2 * z, Palette.White);
+                    y += high + 4 * z;
+                }
             }
-            y += 8 * z;
-            Kit.Text(page, "Contracts done  " + o.ContractsDone, 4 * z, y, Palette.Normal, z);
-            scroll?.SetContentHeight(y + 12 * z);
-            return Mathf.Min(y + 14 * z, top + h);
+            line.rectTransform.sizeDelta = new Vector2(z, y - from - 8 * z);
+            y += 6 * z;
+            Kit.Text(page, "Contracts done  " + o.ContractsDone, 0, y, Palette.Normal, z);
+            scroll.SetContentHeight(y + 12 * z);
+            return Mathf.Min(top + y + 12 * z, top + h);
         }
+
+        /// <summary>A mark on the time line, its middle on the line.</summary>
+        static void Dot(Transform parent, int spine, int middle, int half, Color32 colour) => Box(parent, spine - half, middle - half, 2 * half + 1, 2 * half + 1, colour);
 
         // ---- parts
 

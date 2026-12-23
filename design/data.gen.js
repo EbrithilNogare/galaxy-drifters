@@ -1301,6 +1301,55 @@ window.GDD_DATA = {
    "unlockEvent": "mission.done"
   }
  ],
+ "eras": [
+  {
+   "id": "sunlighters",
+   "name": "The Sunlighters",
+   "missions": [
+    "impossible-star",
+    "map-wrecks",
+    "pulse"
+   ]
+  },
+  {
+   "id": "peoples",
+   "name": "The other peoples",
+   "missions": [
+    "other-side",
+    "three-four",
+    "out-dark",
+    "lights-off",
+    "voice-dark",
+    "their-harbour",
+    "the-listener"
+   ]
+  },
+  {
+   "id": "wars",
+   "name": "The border wars",
+   "missions": [
+    "burn",
+    "slowly-wehla"
+   ]
+  },
+  {
+   "id": "earth",
+   "name": "Earth",
+   "missions": [
+    "copper",
+    "night-shift"
+   ]
+  },
+  {
+   "id": "now",
+   "name": "Your own time",
+   "missions": [
+    "past-mars",
+    "sieve",
+    "home-aurelite"
+   ]
+  }
+ ],
  "fit": [
   {
    "id": "default",
